@@ -146,8 +146,9 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 			)}
 			{picked === "mac" && (
 				<Thanks>
-					Open the .dmg and drag DashHub into Applications. The first time, macOS blocks it: open <b>System Settings</b>, then <b>Privacy and Security</b>, and click{" "}
-					<b>Open Anyway</b>.
+					Open the .dmg, drag DashHub into Applications and open it from there. The first time, macOS blocks it: open <b>System Settings</b>, then{" "}
+					<b>Privacy and Security</b>, and click <b>Open Anyway</b>. If macOS asks whether DashHub can find devices on your local network, allow it, or
+					DashHub can't show your pages on a Cast device.
 				</Thanks>
 			)}
 

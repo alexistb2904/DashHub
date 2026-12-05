@@ -68,7 +68,9 @@ The `DASHHUB_DATA` variable replaces it with another folder (handy for testing).
 2. Push a tag: `git tag v0.2.0 && git push origin v0.2.0`. You can also run the `release` workflow by hand from the Actions tab.
 3. `.github/workflows/release.yml` builds on Windows, macOS and Linux, signs the updates, and attaches the installers and `latest.json` to a draft release `v<version>`. Review the draft and publish it: installed apps only see the version once it's published.
 
-macOS builds are unsigned until you add the Apple secrets listed at the top of the workflow. Without a signature, macOS refuses to open the app on first launch (right click, Open, to get past it). The Windows installer isn't signed either, and SmartScreen may warn on first launch.
+macOS builds are only signed ad hoc (`bundle.macOS.signingIdentity` is `-`) until you add the Apple secrets listed at the top of the workflow. Without that ad hoc signature, an Apple silicon Mac calls a downloaded app "damaged" and only offers to move it to the Trash. With it, macOS blocks the first launch and System Settings → Privacy and Security shows **Open Anyway** (right click, Open no longer works since macOS 15). An ad hoc signature changes with every build, so macOS asks again for its permissions (local network, Accessibility) after each update. The release workflow then runs a smoke test on the macOS build: signature check, Gatekeeper verdict, the bundled server reaching `ready`, and the app starting and stopping its server.
+
+Uninstalling on macOS: turn off start at sign-in in Settings (this removes `~/Library/LaunchAgents/DashHub.plist`), quit, then move `DashHub.app` to the Trash. The data folder (below) stays, along with `~/Library/Caches/com.dashhub.desktop` and `~/Library/WebKit/com.dashhub.desktop`. The Windows installer isn't signed either, and SmartScreen may warn on first launch.
 
 ## Updates
 

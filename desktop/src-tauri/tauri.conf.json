@@ -39,6 +39,9 @@
     "resources": {
       "resources/server/": "server/"
     },
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

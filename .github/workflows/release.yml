@@ -2,9 +2,11 @@
 # along with the latest.json the app reads to update itself (see docs/BUILD.md, Updates).
 # Runs on a version tag (v0.1.0 for example) or by hand from the Actions tab.
 #
-# macOS: builds are neither signed nor notarized. Gatekeeper blocks them until you add the
-# APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD
-# and APPLE_TEAM_ID secrets (see the tauri-action documentation) and uncomment the env below.
+# macOS: builds are signed ad hoc only (signingIdentity "-" in tauri.conf.json), not notarized. Gatekeeper
+# blocks the first launch until the user clicks Open Anyway, or until you add the APPLE_CERTIFICATE,
+# APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID secrets
+# (see the tauri-action documentation) and uncomment the env below. Notarization will also need every
+# Mach-O file in resources/server signed with that identity and the hardened runtime.
 # The macOS build targets the chip of macos-latest (Apple Silicon) only.
 name: release
 
@@ -12,6 +14,10 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      replace_macos:
+        description: "Only rebuild macOS and replace its files in this existing release (v0.2.8 for example). Empty: a full release."
+        default: ""
   release:
     types: [published]
 
@@ -24,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        os: ${{ fromJSON(inputs.replace_macos && '["macos-latest"]' || '["windows-latest", "macos-latest", "ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -101,16 +107,78 @@ jobs:
           owner: ${{ steps.updates.outputs.owner }}
           repo: ${{ steps.updates.outputs.repo }}
           includeUpdaterJson: false
-          tagName: v__VERSION__
+          tagName: ${{ !inputs.replace_macos && 'v__VERSION__' || '' }}
           releaseName: DashHub v__VERSION__
           releaseBody: Installers for Windows, macOS and Linux.
           releaseDraft: true
           prerelease: ${{ contains(github.ref_name, '-beta.') }}
 
+      # Runs after the upload: if it fails, the updater job doesn't run and installed apps never see this version.
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app="$GITHUB_WORKSPACE/desktop/src-tauri/target/release/bundle/macos/DashHub.app"
+          server="$app/Contents/Resources/server/dashhub-server"
+
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign.txt"
+          grep -qE "Signature=adhoc|Authority=Developer ID" "$RUNNER_TEMP/codesign.txt"
+
+          # What a downloaded copy gets from Gatekeeper. Logged only: an ad hoc app is always rejected here.
+          ditto "$app" "$RUNNER_TEMP/quarantined/DashHub.app"
+          xattr -rw com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;" "$RUNNER_TEMP/quarantined/DashHub.app"
+          spctl --assess --type execute -vv "$RUNNER_TEMP/quarantined/DashHub.app" || true
+
+          data="$RUNNER_TEMP/server-data"
+          (sleep 120 | "$server" --managed --data "$data" > "$RUNNER_TEMP/server.out") &
+          for _ in $(seq 60); do grep -q '^DASHHUB {"event": "ready"' "$RUNNER_TEMP/server.out" && break; sleep 1; done
+          cat "$RUNNER_TEMP/server.out"
+          grep -q '^DASHHUB {"event": "ready"' "$RUNNER_TEMP/server.out" || { tail -50 "$data/dashhub.log"; exit 1; }
+          pkill -f "$data" || true
+
+          open -n "$app"
+          sleep 20
+          pid=$(pgrep -f "$server" | head -1)
+          [ -n "$pid" ] && lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN || { tail -50 "$HOME/Library/Application Support/com.dashhub.desktop/dashhub.log"; exit 1; }
+          screencapture -x "$RUNNER_TEMP/dashhub-macos.png" || true
+          osascript -e 'quit app "DashHub"' || pkill -f "$app/Contents/MacOS/"
+          for _ in $(seq 10); do pgrep -f "$server" >/dev/null || break; sleep 1; done
+          if pgrep -fl "$server"; then echo "The server outlived the app"; exit 1; fi
+
+      - name: Replace the macOS files of an existing release
+        if: runner.os == 'macOS' && inputs.replace_macos
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DASHHUB_RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
+          TAG: ${{ inputs.replace_macos }}
+        run: |
+          version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+          [ "v$version" = "$TAG" ] || { echo "This checkout builds $version, not $TAG"; exit 1; }
+          bundle=desktop/src-tauri/target/release/bundle
+          mkdir "$RUNNER_TEMP/up" && cd "$RUNNER_TEMP/up"
+          cp "$GITHUB_WORKSPACE/$bundle/dmg/DashHub_${version}_aarch64.dmg" .
+          cp "$GITHUB_WORKSPACE/$bundle/macos/DashHub.app.tar.gz" DashHub_aarch64.app.tar.gz
+          cp "$GITHUB_WORKSPACE/$bundle/macos/DashHub.app.tar.gz.sig" DashHub_aarch64.app.tar.gz.sig
+          gh release download "$TAG" -R "$RELEASES" -p latest.json
+          jq --arg sig "$(cat DashHub_aarch64.app.tar.gz.sig)"             '.platforms["darwin-aarch64"].signature = $sig | .platforms["darwin-aarch64-app"].signature = $sig' latest.json > latest.new
+          mv latest.new latest.json
+          gh release upload "$TAG" DashHub_${version}_aarch64.dmg DashHub_aarch64.app.tar.gz DashHub_aarch64.app.tar.gz.sig latest.json --clobber -R "$RELEASES"
+
+      - name: Smoke test screenshot (macOS)
+        if: runner.os == 'macOS' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-smoke-test
+          path: ${{ runner.temp }}/dashhub-macos.png
+          if-no-files-found: ignore
+
   # Each build job only uploads its installers and .sig files. latest.json is written once, after all of them,
   # so jobs finishing at the same time can't overwrite each other's platforms.
   updater:
     needs: build
+    if: ${{ !inputs.replace_macos }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

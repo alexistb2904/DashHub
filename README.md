@@ -91,7 +91,9 @@ In **Settings → Appearance**, **Restore default pages and profiles** rebuilds 
 
 DashHub lives in the notification area. Closing the window doesn't stop it, so your screen keeps working. From the tray icon you can reopen the editor, cast the page to your Cast device again, restart the server or quit.
 
-Your settings and pages are stored in `%APPDATA%\com.dashhub.desktop` on Windows and `~/.local/share/com.dashhub.desktop` on Linux.
+Your settings and pages are stored in `%APPDATA%\com.dashhub.desktop` on Windows, `~/.local/share/com.dashhub.desktop` on Linux and `~/Library/Application Support/com.dashhub.desktop` on macOS.
+
+To uninstall DashHub on macOS, first turn off **Start DashHub when you sign in** in Settings, so it stops opening at login. Quit it from its menu bar icon, then drag it from Applications to the Trash. Your settings stay in `~/Library/Application Support/com.dashhub.desktop` until you delete that folder.
 
 ### Platforms
 
