@@ -28,7 +28,7 @@ DYLIB = HERE / "native" / DYLIB_NAME
 SYMBOL = "dashhub_media_run"
 PERL = "/usr/bin/perl"
 NAME = "mediaremote"
-LOADER = ("my ($lib, $sym) = @ARGV; "
+LOADER = ("require DynaLoader; my ($lib, $sym) = @ARGV; "
           "my $h = DynaLoader::dl_load_file($lib, 0) or die DynaLoader::dl_error(); "
           "my $f = DynaLoader::dl_find_symbol($h, $sym) or die \"missing $sym\"; "
           "DynaLoader::dl_install_xsub('main::run', $f); "
