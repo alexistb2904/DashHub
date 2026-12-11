@@ -16,6 +16,8 @@ import {
   type Deck as DeckConfig, type Page, type Widget,
 } from "../core/store";
 
+const companionScreen = new URLSearchParams(location.search).get("companion") === "1";
+
 const canFullscreen = () =>
   document.fullscreenEnabled && !/CrKey|Nest ?Hub|Cast/i.test(navigator.userAgent) && !matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
 
@@ -432,7 +434,11 @@ export function Deck() {
             <Icon name="fullscreen" size={22} />
           </button>
         )}
-        {access.value === "admin" && (
+        {companionScreen && !editing.value ? (
+          <a class="rail-btn rail-editor" href="/_companion/settings" data-noswipe aria-label={t("android.screen_settings")} title={t("android.screen_settings")}>
+            <Icon name="settings" size={22} />
+          </a>
+        ) : access.value === "admin" && (
           <a class="rail-btn rail-editor" href="/edit" aria-label={t("setup.open_the_editor")} title={t("setup.open_the_editor")}>
             <Icon name="settings" size={22} />
           </a>

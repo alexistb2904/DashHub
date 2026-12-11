@@ -10,7 +10,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.http.SslError
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -54,7 +53,14 @@ class PanelActivity : Activity() {
     private lateinit var resumeUrl: String
     private val handler = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
-    private val prefs by lazy { PanelPreferences(this).read() }
+    private val storage by lazy { PanelPreferences(this) }
+    private var prefs = org.json.JSONObject()
+    private val device by lazy { DeviceState(this) }
+    private var usbTicket: String? = null
+    private var usbManagement: CompanionSession? = null
+    private var usbAck = -1L
+    private var syncFailed = false
+    private var shift = 0
     private var active = false
     private var connected = false
     private var loaded = false
@@ -77,18 +83,29 @@ class PanelActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs = storage.read()
         val initialUrl = intent.getStringExtra(PANEL_URL).orEmpty()
+        val resuming = if (intent.getBooleanExtra(RESTORE_USB, false)) LiveUsbPanel.url else null
         val usbUrl = usbScreenUrl(initialUrl)
-        usbSession = usbUrl != null
-        val startUrl = usbUrl ?: lanScreenUrl(initialUrl)
+        usbSession = usbUrl != null || resuming != null
+        val startUrl = resuming ?: usbUrl ?: lanScreenUrl(initialUrl)
         val startAddress = startUrl?.let(::parseHttp)
-        if (startAddress == null || startUrl == null) {
+        if (startAddress == null) {
             finish()
             return
         }
         address = startAddress
-        resumeUrl = dashboardUrl(address)
-        if (usbSession) intent.removeExtra(PANEL_URL)
+        resumeUrl = companionDashboardUrl(address)
+        if (usbSession) {
+            if (resuming != null) {
+                usbManagement = LiveUsbPanel.management
+                usbAck = LiveUsbPanel.ack
+            }
+            usbTicket = intent.getStringExtra(COMPANION_TICKET)
+                ?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{20,128}")) }
+            intent.removeExtra(PANEL_URL)
+            intent.removeExtra(COMPANION_TICKET)
+        }
         window.setBackgroundDrawableResource(android.R.color.black)
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -97,20 +114,6 @@ class PanelActivity : Activity() {
         root.addView(panel, FrameLayout.LayoutParams(-1, -1))
         connection = connectionNotice()
         root.addView(connection, FrameLayout.LayoutParams(-1, -1))
-        val close = Button(this).apply {
-            text = "⋯"
-            contentDescription = getString(R.string.panel_settings)
-            textSize = 23f
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(0, 0, 0, 0)
-            setTextColor(Color.WHITE)
-            background = rounded(0xd91b171f.toInt(), 12)
-            setOnClickListener { finish() }
-        }
-        val closeParams = FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END)
-        closeParams.setMargins(0, dp(8), dp(8), 0)
-        root.addView(close, closeParams)
         root.setOnApplyWindowInsetsListener { _, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
                 val mask = if (prefs.optBoolean("fullScreen")) WindowInsets.Type.displayCutout()
@@ -137,7 +140,7 @@ class PanelActivity : Activity() {
         root.addView(idle, FrameLayout.LayoutParams(-1, -1))
         applyImmersive()
         setBrightness(false)
-        panel.loadUrl(startUrl)
+        panel.loadUrl(if (usbSession) startUrl else resumeUrl)
     }
 
     @Suppress("SetJavaScriptEnabled")
@@ -159,7 +162,12 @@ class PanelActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
                 val next = parseHttp(request.url.toString()) ?: return true
-                return !sameOrigin(address, next) || next.rawPath != "/"
+                if (!sameOrigin(address, next)) return true
+                if (next.rawPath == "/_companion/settings" && next.rawQuery == null && request.method == "GET") {
+                    openSettings()
+                    return true
+                }
+                return next.rawPath != "/"
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -168,14 +176,12 @@ class PanelActivity : Activity() {
                 loaded = true
                 connected = true
                 connection.visibility = View.GONE
-                if (usbSession && !current.rawQuery.orEmpty().startsWith("usb=")) view.clearHistory()
-                CookieManager.getInstance().flush()
-                if (prefs.optBoolean("pinScreen") && !pinPrompted && active) {
-                    pinPrompted = true
-                    val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-                    if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE)
-                        runCatching { startLockTask() }
+                if (usbSession) {
+                    LiveUsbPanel.url = resumeUrl
+                    view.clearHistory()
                 }
+                CookieManager.getInstance().flush()
+                if (!waitingAccess) applyScreenPin()
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -240,6 +246,14 @@ class PanelActivity : Activity() {
             }
         }
         addView(retryButton, LinearLayout.LayoutParams(-2, dp(48)))
+        addView(Button(context).apply {
+            setText(R.string.device_settings)
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(37, 33, 42), 10)
+            setPadding(dp(18), 0, dp(18), 0)
+            setOnClickListener { openSettings() }
+        }, LinearLayout.LayoutParams(-2, dp(48)).apply { topMargin = dp(8) })
     }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
@@ -263,10 +277,26 @@ class PanelActivity : Activity() {
         }
     }
 
+    private fun applyScreenPin() {
+        if (!prefs.optBoolean("pinScreen") || !active || !loaded || pinPrompted) return
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE) {
+            pinPrompted = true
+            runCatching { startLockTask() }
+        }
+    }
+
+    private fun openSettings() {
+        if (pinPrompted) runCatching { stopLockTask() }
+        startActivity(Intent(this, MainActivity::class.java).setAction(SETTINGS_ACTION))
+        finish()
+    }
+
     private fun applyAwake() {
-        val charging = (getSystemService(Context.BATTERY_SERVICE) as BatteryManager).isCharging
+        val charging = device.charging()
         val hold = prefs.optString("awake") == "always" || (prefs.optString("awake") == "charging" && charging)
-        if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val protect = prefs.optBoolean("batteryProtection") && (!charging || (device.batteryPercent() ?: 100) < 20)
+        if (hold && !protect) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -310,7 +340,7 @@ class PanelActivity : Activity() {
         val showClock = prefs.optString("idleStyle") == "clock"
         clock.visibility = if (showClock) View.VISIBLE else View.GONE
         if (!showClock) return
-        val slot = (SystemClock.elapsedRealtime() / 60_000).toInt() % 9
+        val slot = if (prefs.optBoolean("oled")) (SystemClock.elapsedRealtime() / 60_000).toInt() % 9 else 4
         clock.translationX = dp((slot % 3 - 1) * 35).toFloat()
         clock.translationY = dp((slot / 3 - 1) * 35).toFloat()
         clock.text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
@@ -318,6 +348,7 @@ class PanelActivity : Activity() {
 
     private fun expireUsbSession() {
         usbExpired = true
+        LiveUsbPanel.clear()
         connected = false
         shouldReload = false
         wake()
@@ -409,6 +440,90 @@ class PanelActivity : Activity() {
         }
     }
 
+    private val pixelShift = object : Runnable {
+        override fun run() {
+            if (!active) return
+            val offsets = intArrayOf(0, 1, 0, -1, 0, 1, 0, -1, 0)
+            shift = (shift + 1) % offsets.size
+            val enabled = prefs.optBoolean("oled")
+            panel.translationX = if (enabled) offsets[shift] * resources.displayMetrics.density else 0f
+            panel.translationY = if (enabled) offsets[(shift + 2) % offsets.size] * resources.displayMetrics.density else 0f
+            handler.postDelayed(this, 300_000)
+        }
+    }
+
+    private val sync = Runnable { syncPreferences() }
+
+    private fun syncPreferences() {
+        if (!active || isDestroyed || syncFailed) return
+        val ticket = usbTicket
+        val current = if (usbSession) usbManagement else storage.session()?.takeIf {
+            parseHttp(it.origin)?.let { remote -> sameOrigin(address, remote) } == true
+        }
+        if (current == null && ticket == null) return
+        val revision = if (usbSession) usbAck else storage.ack()
+        val state = device.snapshot()
+        val settings = storage.displaySettings(prefs)
+        val generation = probeGeneration
+        worker.execute {
+            val paired = runCatching {
+                current ?: CompanionClient.pair(PairingLink("${address.scheme}://${address.rawAuthority}/", ticket!!))
+            }
+            val result = paired.fold(
+                onSuccess = { runCatching { CompanionClient.sync(it, state, settings, revision) } },
+                onFailure = { Result.failure(it) },
+            )
+            handler.post {
+                if (isDestroyed) return@post
+                if (usbSession && current == null && paired.isSuccess) {
+                    usbTicket = null
+                    usbManagement = paired.getOrThrow()
+                    LiveUsbPanel.management = usbManagement
+                }
+                if (!active || generation != probeGeneration) return@post
+                val response = result.getOrNull()
+                if (response == null) {
+                    val status = (result.exceptionOrNull() as? CompanionHttpError)?.status
+                    if (status in setOf(401, 403, 404, 410)) {
+                        syncFailed = true
+                        usbTicket = null
+                    } else handler.postDelayed(sync, 5_000)
+                    return@post
+                }
+                val nextRevision = response.optLong("revision", -1L)
+                val remote = response.optJSONObject("settings")
+                if (nextRevision > revision && remote != null) {
+                    val oldPin = prefs.optBoolean("pinScreen")
+                    val nextPrefs = storage.remoteSettings(prefs, remote)
+                    if (storage.save(nextPrefs)) {
+                        prefs = nextPrefs
+                        val newPin = prefs.optBoolean("pinScreen")
+                        if (newPin && !oldPin) applyScreenPin()
+                        if (!newPin && oldPin && pinPrompted) {
+                            runCatching { stopLockTask() }
+                            pinPrompted = false
+                        }
+                        device.applyAudio(remote)
+                        applyAwake()
+                        applyImmersive()
+                        root.requestApplyInsets()
+                        setBrightness(dimReason.isNotEmpty())
+                        if (dimReason.isNotEmpty()) refreshClock()
+                        if (!prefs.optBoolean("oled")) {
+                            panel.translationX = 0f
+                            panel.translationY = 0f
+                        }
+                        if (usbSession) {
+                            usbAck = nextRevision
+                            LiveUsbPanel.ack = nextRevision
+                        } else storage.acknowledge(nextRevision)
+                    }
+                }
+                handler.postDelayed(sync, 3_000)
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (!::panel.isInitialized) return
@@ -421,6 +536,7 @@ class PanelActivity : Activity() {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
             registerReceiver(power, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -428,6 +544,8 @@ class PanelActivity : Activity() {
         powerRegistered = true
         handler.post(idleTick)
         handler.post(probe)
+        handler.post(sync)
+        handler.postDelayed(pixelShift, 300_000)
     }
 
     override fun onPause() {
@@ -435,6 +553,8 @@ class PanelActivity : Activity() {
         probeGeneration++
         handler.removeCallbacks(idleTick)
         handler.removeCallbacks(probe)
+        handler.removeCallbacks(sync)
+        handler.removeCallbacks(pixelShift)
         if (powerRegistered) {
             unregisterReceiver(power)
             powerRegistered = false

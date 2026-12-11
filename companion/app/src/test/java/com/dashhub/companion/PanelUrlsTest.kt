@@ -34,6 +34,27 @@ class PanelUrlsTest {
     }
 
     @Test
+    fun pairingCodeCannotChangeOriginOrCarryAnExtraAction() {
+        val token = "z".repeat(32)
+        assertEquals(PairingLink("http://192.168.1.55:8765/", token),
+            pairingLink("http://192.168.1.55:8765/?companion_pair=$token"))
+        listOf(
+            "http://127.0.0.1:8765/?companion_pair=$token",
+            "http://pc.local/edit?companion_pair=$token",
+            "http://pc.local/?companion_pair=$token&admin=1",
+            "http://user:pass@pc.local/?companion_pair=$token",
+            "http://pc.local/?companion_pair=short",
+        ).forEach { assertNull(it, pairingLink(it)) }
+    }
+
+    @Test
+    fun companionMarkerNeverIncludesTheBootstrapTicket() {
+        val address = URI("http://127.0.0.1:50000/?usb=${"z".repeat(32)}&profile=Desk")
+        assertEquals("http://127.0.0.1:50000/?profile=Desk&companion=1", companionDashboardUrl(address))
+        assertEquals("http://pc.local/?companion=1", companionDashboardUrl(URI("http://pc.local/")))
+    }
+
+    @Test
     fun mainFrameCannotChangeOrigin() {
         val allowed = URI("https://dashhub.local/")
         assertTrue(sameOrigin(allowed, URI("https://DASHHUB.local:443/")))

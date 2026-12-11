@@ -4,6 +4,7 @@ import java.net.URI
 import java.util.Locale
 
 internal const val PANEL_URL = "dashhub_url"
+internal const val COMPANION_TICKET = "dashhub_companion_ticket"
 
 internal fun parseHttp(value: String): URI? {
     if (value.length > 1024) return null
@@ -43,3 +44,20 @@ internal fun sameOrigin(first: URI, second: URI): Boolean {
     fun port(uri: URI) = if (uri.port != -1) uri.port else if (uri.scheme.equals("https", true)) 443 else 80
     return first.scheme.equals(second.scheme, true) && first.host.equals(second.host, true) && port(first) == port(second)
 }
+
+internal data class PairingLink(val origin: String, val ticket: String)
+
+internal fun pairingLink(value: String): PairingLink? {
+    val uri = parseHttp(value) ?: return null
+    if (uri.rawPath != "/") return null
+    val token = Regex("^companion_pair=([A-Za-z0-9_-]{20,128})$")
+        .matchEntire(uri.rawQuery.orEmpty())?.groupValues?.get(1) ?: return null
+    val origin = lanScreenUrl("${uri.scheme}://${uri.rawAuthority}/") ?: return null
+    return PairingLink(origin, token)
+}
+
+internal fun companionDashboardUrl(address: URI): String =
+    dashboardUrl(address).let { it + (if ('?' in it) "&" else "?") + "companion=1" }
+
+
+internal const val RESTORE_USB = "resume_current_usb"

@@ -25,7 +25,7 @@ def free_port():
 VERSION = json.loads((ROOT / "desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
 
 
-def start(data, port):
+def start(data, port, *, companion_loopback=False):
     every = sorted(p.name for p in (ROOT / "plugins").iterdir() if (p / "plugin.py").exists() and not p.name.startswith("_"))
     (data / "settings.json").write_text(json.dumps({"port": port, "language": "en", "onboarded": True, "autostart": False, "opted": every, "seen_version": VERSION}))
     code = """
@@ -47,9 +47,13 @@ def discover_test_plugins(host):
         agents.config["codex"] = False
 
 Host.discover = discover_test_plugins
+if '--companion-loopback-fixture' in sys.argv:
+    from dashhub.routes import base
+    actual_private = base._private
+    base._private = lambda ip: ip == '127.0.0.1' or actual_private(ip)
 runpy.run_module('dashhub', run_name='__main__')
 """
-    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-loopback-fixture"] if companion_loopback else [])], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for _ in range(60):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=1).close()

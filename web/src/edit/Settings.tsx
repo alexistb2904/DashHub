@@ -6,6 +6,7 @@ import { accentOf, actionMeta, api, appearance, deck, plugins, say, state, syste
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
 import { ApiLimits } from "./Apis";
 import { CheckSpeed, Devices, General } from "./Connection";
+import { CompanionApps } from "./CompanionApps";
 import { ManageSounds, QuickSettings } from "./Extensions";
 import { Fields } from "./Fields";
 import { mutate } from "./model";
@@ -21,6 +22,7 @@ const TABS = [
   { id: "appearance", icon: "palette", label: "editor.appearance" },
   { id: "sounds", icon: "volume", label: "editor.sounds" },
   { id: "devices", icon: "devices", label: "settings.devices" },
+  { id: "companions", icon: "devices", label: "android.apps_title" },
   { id: "performance", icon: "speed", label: "settings.performance" },
   { id: "vision", icon: "eye", label: "vision.title" },
   { id: "updates", icon: "download", label: "updates.title" },
@@ -41,7 +43,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
   ["sounds", "sound-attention", "editor.sound_when_an_agent_needs_you"], ["sounds", "sound-done", "editor.sound_when_an_agent_is_done"],
   ["sounds", "sound-error", "editor.sound_when_an_agent_hits_an_error"], ["sounds", "soundboard", "sounds.manager"],
   ["devices", "screens", "setup.cast_screens"], ["devices", "browsers", "settings.browsers"], ["devices", "address", "access.address_to_open"],
-  ["devices", "android-companion", "android.title"],
+  ["companions", "android-companion", "android.pair_device"], ["companions", "android-debug", "android.adb"],
   ["devices", "others", "access.every_other_device_on_the_network"], ["devices", "network", "settings.network"],
   ["performance", "speed", "setup.check_speed"], ["performance", "limits", "settings.api_limits"],
   ["vision", "vision", "vision.title"],
@@ -328,9 +330,9 @@ function SettingsBody() {
           <>
             <header class="settings-head">
               <h3>{t(current.label)}</h3>
-              <p>{t(`settings.about_${tab}`)}</p>
+              <p>{t(tab === "companions" ? "android.about" : `settings.about_${tab}`)}</p>
             </header>
-            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices />
+            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices /> : tab === "companions" ? <CompanionApps onBrowsers={() => { setTab("devices"); setTarget("browsers"); }} />
               : tab === "performance" ? <Performance /> : tab === "vision" ? <Vision /> : tab === "updates" ? <><OldEngine /><Updates /></> : tab === "suggest" ? <div id="set-suggest"><Suggest plain /></div> : <Help mac={mac} />}
           </>
         )}

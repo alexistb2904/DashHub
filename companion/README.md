@@ -1,6 +1,6 @@
 # DashHub Companion
 
-Turn an Android phone or tablet into a dedicated DashHub screen. The desktop app still serves dashboards; the companion adds display settings and reconnects to the saved screen address. It runs on Android 8 (API 26) or newer. Windows, Linux and macOS can all host it through DashHub.
+Turn an Android 8 (API 26) or newer phone or tablet into a dedicated DashHub screen. The PC runs DashHub and serves the dashboard. The companion controls its own display and can reconnect to the same PC. The PC host works on Windows, Linux and macOS.
 
 ## Build a test APK
 
@@ -14,10 +14,20 @@ On Windows use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk
 
 ## Connect
 
-For Wi-Fi, copy the dashboard address from DashHub's Devices settings and enter it in the Android app. Save, then allow the phone in the desktop app. No Android debugging needed.
+For normal Wi-Fi, open **Settings → Companion Apps** on the PC and show a QR code. On Android, choose **Scan QR code**, grant camera permission, scan and confirm the PC address. The camera is used only on the scan screen. You can paste the same one-use pairing link under **Enter an address instead**, or enter the ordinary dashboard address to use it without native device sync. No Android debugging needed.
 
-For USB, install the APK first. Follow the **DashHub Companion** instructions under Devices on the computer. This path requires Android's USB debugging permission. The optional wireless ADB flow requires Android 11 or later and is separate from ordinary Wi-Fi. Both paths still use the same DashHub pages.
+For USB, install the APK first. Follow the **USB or wireless debugging** instructions under Companion. Android requires authorizing the PC; the app asks again before opening the tunnel. Wireless ADB requires Android 11 or later and is separate from ordinary Wi-Fi. USB resumes in the same process while the tunnel is active. Reopen from the PC after restarting either app or losing the tunnel.
 
-The companion's settings stay on the phone. The dashboard runs in its own Android WebView with no bridge into native code. If your PC address uses HTTP, connect only on a trusted local network. The app does not ignore invalid HTTPS certificates. It never keeps the USB bootstrap ticket in its settings.
+## Device and display settings
 
-The default display mode keeps the panel awake only while charging. Standby uses a low window-brightness setting and shows black or a moving clock. It does not turn off or unlock the device. Screen pinning is optional and can be exited using Android's own controls. It does not enroll the device in a managed kiosk.
+- Keep the display on while charging, while in the app, or follow Android’s timeout.
+- Battery protection restores the Android timeout when unplugged or below 20%. It cannot prevent charging past a percentage.
+- Standby reduces the window’s brightness and displays black or a clock. OLED protection shifts the panel and clock without changing Android’s global brightness. Tap to restore. The screen is still on, not locked.
+- Immersive mode hides the system bars. Android screen pinning can keep the panel in front, with an Android-controlled exit.
+- **Dedicated tablet** is an optional Home app role approved through Android. Press Home to go back to DashHub, or exit from **Device settings** and choose your old Home app. If the PC is unreachable, use the device settings button on the fallback screen. This is not a managed kiosk, and it does not unlock the phone or force boot launches.
+
+When a paired dashboard is open, it reports battery, charge, network, Internet validation, ringer and media volume. Its PC can request settings changes. Audio changes are subject to Android’s rules and the PC sees the resulting state. The Home app role cannot be set by the PC.
+
+The Wi-Fi pairing credential stays in private app storage. USB management uses a separate in-memory session. The dashboard runs in its own Android WebView with no bridge into native code. If your PC address uses HTTP, connect only on a trusted local network. The app does not ignore invalid HTTPS certificates.
+
+ZXing Core 3.5.3 decodes the QR code. Its Apache 2.0 license and attribution are packaged in `assets/licenses`.

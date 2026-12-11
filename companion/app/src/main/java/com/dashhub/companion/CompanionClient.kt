@@ -1,0 +1,157 @@
+package com.dashhub.companion
+
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.os.Build
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.math.roundToInt
+
+internal data class CompanionSession(val origin: String, val id: String, val token: String)
+internal class CompanionHttpError(val status: Int) : Exception()
+
+internal object CompanionClient {
+    fun pair(link: PairingLink): CompanionSession {
+        val result = post(link.origin, "/api/companion/pair", null, JSONObject().apply {
+            put("ticket", link.ticket)
+            val model = Build.MODEL.take(80).ifBlank { "Android" }
+            put("name", model)
+            put("model", model)
+        })
+        val id = result.getString("id")
+        val token = result.getString("token")
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(token.matches(Regex("[A-Za-z0-9_-]{20,128}")))
+        return CompanionSession(link.origin, id, token)
+    }
+
+    fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long): JSONObject =
+        post(session.origin, "/api/companion/sync", session.token, JSONObject().apply {
+            put("state", state)
+            put("settings", settings)
+            put("ack", ack)
+        })
+
+    private fun post(origin: String, path: String, token: String?, data: JSONObject): JSONObject {
+        val address = parseHttp(origin) ?: error("Invalid DashHub address")
+        val connection = URL(address.resolve(path).toString()).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = 2400
+            connection.readTimeout = 2400
+            connection.doOutput = true
+            connection.useCaches = false
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("Accept", "application/json")
+            if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
+            val payload = data.toString().toByteArray(Charsets.UTF_8)
+            connection.setFixedLengthStreamingMode(payload.size)
+            connection.outputStream.use { it.write(payload) }
+            val status = connection.responseCode
+            if (status !in 200..299) throw CompanionHttpError(status)
+            val reply = connection.inputStream.reader(Charsets.UTF_8).use {
+                val buffer = CharArray(16385)
+                var end = 0
+                while (end < buffer.size) {
+                    val count = it.read(buffer, end, buffer.size - end)
+                    if (count < 0) break
+                    end += count
+                }
+                check(end < buffer.size)
+                String(buffer, 0, end)
+            }
+            return JSONObject(reply)
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+internal class DeviceState(private val context: Context) {
+    private val battery = context.getSystemService(BatteryManager::class.java)
+    private val audio = context.getSystemService(AudioManager::class.java)
+
+    fun batteryPercent(): Int? {
+        val value = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        if (value != null && value in 0..100) return value
+        val stats = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = stats?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = stats?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        return if (level >= 0 && scale > 0) (level * 100.0 / scale).roundToInt().coerceIn(0, 100) else null
+    }
+
+    fun charging() = battery?.isCharging == true
+
+    private fun maxVolume() = audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.coerceAtLeast(1) ?: 1
+    private fun volume() = audio?.let {
+        (it.getStreamVolume(AudioManager.STREAM_MUSIC) * 100.0 / maxVolume()).roundToInt()
+    }
+    private fun ringer() = when (audio?.ringerMode) {
+        AudioManager.RINGER_MODE_NORMAL -> "normal"
+        AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
+        AudioManager.RINGER_MODE_SILENT -> "silent"
+        else -> null
+    }
+
+    fun snapshot(): JSONObject {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val capabilities = manager?.getNetworkCapabilities(manager.activeNetwork)
+        val transport = when {
+            capabilities == null -> "offline"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
+            else -> "other"
+        }
+        return JSONObject().apply {
+            put("battery", batteryPercent() ?: JSONObject.NULL)
+            put("charging", charging())
+            put("network", transport)
+            put("internet", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
+            put("ringer", ringer() ?: JSONObject.NULL)
+            put("mediaVolume", volume() ?: JSONObject.NULL)
+        }
+    }
+
+    fun applyAudio(settings: JSONObject) {
+        val manager = audio ?: return
+        val mode = when (settings.optString("ringer")) {
+            "normal" -> AudioManager.RINGER_MODE_NORMAL
+            "vibrate" -> AudioManager.RINGER_MODE_VIBRATE
+            "silent" -> AudioManager.RINGER_MODE_SILENT
+            else -> null
+        }
+        val hasPolicy = context.getSystemService(NotificationManager::class.java)
+            ?.isNotificationPolicyAccessGranted == true
+        // Android may refuse a ringer change that would cross the system's DND boundary.
+        if (mode != null && mode != manager.ringerMode &&
+            (hasPolicy || (mode != AudioManager.RINGER_MODE_SILENT && manager.ringerMode != AudioManager.RINGER_MODE_SILENT))) {
+            runCatching { manager.ringerMode = mode }
+        }
+        val volume = settings.optInt("mediaVolume", -1)
+        if (volume in 0..100 && !manager.isVolumeFixed) {
+            runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, (maxVolume() * volume / 100.0).roundToInt(), 0) }
+        }
+    }
+}
+
+internal object LiveUsbPanel {
+    var url: String? = null
+    var management: CompanionSession? = null
+    var ack = -1L
+
+    fun clear() {
+        url = null
+        management = null
+        ack = -1L
+    }
+}

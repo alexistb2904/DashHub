@@ -5,7 +5,6 @@ import { Icon } from "../core/icons";
 import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type Network, type Settings, type SettingsView } from "../core/server";
 import { api, deck, pageIndex, say, type Deck as DeckConfig } from "../core/store";
 import { AccessList, useAccess, WebAddress } from "./Access";
-import { AndroidCompanion } from "./AndroidCompanion";
 import { CastScreens } from "./Cast";
 import { mutate, saving, selected } from "./model";
 import { Group, Select, Setting, Switch } from "./ui";
@@ -261,7 +260,6 @@ export function Devices() {
       <Group id="browsers" title={t("settings.browsers")} hint={t("settings.browsers_hint")}>
         <Network view={view} save={save}><AccessList settings={s} live={live} onSave={save} bare /></Network>
       </Group>
-      <AndroidCompanion />
     </>
   );
 }

@@ -16,16 +16,51 @@ internal class PanelPreferences(context: Context) {
         return store.edit().putString("settings", sanitize(settings).toString()).commit()
     }
 
+    fun session(): CompanionSession? {
+        val origin = store.getString("origin", null)?.let(::lanScreenUrl) ?: return null
+        val id = store.getString("id", null) ?: return null
+        val token = store.getString("token", null) ?: return null
+        return CompanionSession(origin, id, token)
+    }
+
+    fun pair(session: CompanionSession): Boolean {
+        val settings = read().put("address", session.origin)
+        return store.edit().putString("origin", session.origin).putString("id", session.id)
+            .putString("token", session.token).remove("ack")
+            .putString("settings", sanitize(settings).toString()).commit()
+    }
+
+    fun forget() {
+        store.edit().remove("origin").remove("id").remove("token").remove("ack").apply()
+    }
+
+    fun ack(): Long = store.getLong("ack", -1L)
+    fun acknowledge(revision: Long) { store.edit().putLong("ack", revision).apply() }
+
+    fun displaySettings(source: JSONObject): JSONObject = sanitize(source).apply {
+        remove("address")
+    }
+
+    fun remoteSettings(current: JSONObject, changed: JSONObject): JSONObject {
+        val next = JSONObject(current.toString())
+        for (key in displaySettings(current).keys()) {
+            if (changed.has(key) && !changed.isNull(key)) next.put(key, changed.get(key))
+        }
+        return sanitize(next)
+    }
+
     private fun sanitize(value: JSONObject) = JSONObject().apply {
         put("address", lanScreenUrl(value.optString("address")) ?: "")
         put("autoOpen", value.optBoolean("autoOpen", true))
         put("fullScreen", value.optBoolean("fullScreen", true))
-        put("awake", value.optString("awake").takeIf { it in setOf("never", "charging", "always") } ?: "charging")
+        put("awake", value.optString("awake").takeIf { it in setOf("system", "charging", "always") } ?: if (value.optString("awake") == "never") "system" else "charging")
         put("idleMinutes", value.optInt("idleMinutes", 3).coerceIn(0, 60))
         put("activeBrightness", value.optInt("activeBrightness", 65).coerceIn(5, 100))
         put("idleBrightness", value.optInt("idleBrightness", 4).coerceIn(1, 20))
         put("idleStyle", if (value.optString("idleStyle") == "clock") "clock" else "black")
         put("dimOffline", value.optBoolean("dimOffline", true))
         put("pinScreen", value.optBoolean("pinScreen", false))
+        put("oled", value.optBoolean("oled", true))
+        put("batteryProtection", value.optBoolean("batteryProtection", true))
     }
 }

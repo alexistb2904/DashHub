@@ -7472,3 +7472,152 @@ button.sm-key:active {
   width: 100%;
   height: 100%;
 }
+
+.companion-list {
+  display: grid;
+  padding: 0;
+  margin-block: 4px 0;
+  list-style: none;
+}
+
+.companion-list > li {
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.companion-device-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.companion-device-name {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.companion-device-head > .icon,
+.companion-status {
+  color: var(--text-2);
+}
+
+.companion-status {
+  font-size: 12px;
+}
+
+.companion-status.on {
+  color: var(--accent-hi);
+}
+
+.companion-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 10px 0 0;
+}
+
+.companion-telemetry > div {
+  display: grid;
+  gap: 2px;
+}
+
+.companion-telemetry dt {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.companion-telemetry dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.companion-qr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.companion-qr {
+  display: block;
+  width: min(228px, 100%);
+  height: auto;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.companion-qr-alt {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 8px;
+}
+
+.companion-qr-alt input {
+  width: 100%;
+}
+
+.companion-modal .modal-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.companion-modal p {
+  margin: 0;
+}
+
+.companion-device-body {
+  display: grid;
+  gap: 18px;
+}
+
+.companion-device .set {
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 210px);
+  gap: 10px 16px;
+}
+
+.companion-device .set.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.companion-number input {
+  width: 90px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .companion-device-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .companion-device-head > .btn {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .companion-device .set {
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 130px);
+  }
+
+  .companion-qr {
+    width: min(168px, 100%);
+  }
+}
+
+.companion-address {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text-2);
+}
+
+.companion-device-actions {
+  width: 100%;
+  justify-content: flex-end;
+}
