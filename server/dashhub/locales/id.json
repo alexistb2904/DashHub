@@ -398,7 +398,7 @@
   "core.tpl_agents": "Agen AI",
   "core.tpl_agents_hint": "Sesi yang berjalan, sisa kuota, dan notifikasi.",
   "core.tpl_github": "Pull request dan CI",
-  "core.tpl_github_hint": "Workflow run, pull request terbuka, dan review yang menunggu.",
+  "core.tpl_github_hint": "CI repositori kamu, pull request kamu, dan kontribusimu.",
   "core.tpl_coding_stats": "Waktu coding",
   "core.tpl_coding_stats_hint": "Waktu per proyek dan bahasa, dengan peta panas setahun.",
   "core.tpl_deep_work": "Kerja fokus",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Lirik",
   "core.tpl_lyrics_hint": "Lirik tersinkron berukuran besar di atas pemutar ramping.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Pemutar dengan suka, acak, dan volume Spotify.",
+  "core.tpl_spotify_hint": "Pemutar dengan playlist, antrean, dan perangkatmu.",
   "core.tpl_cinema": "Bioskop rumah",
   "core.tpl_cinema_hint": "Yang diputar di Jellyfin, kecerahan, volume, dan tontonan berikutnya.",
   "core.tpl_printer": "Printer 3D",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Fokus dan kesehatan",
   "core.pack_focus_hint": "Pomodoro, kebiasaan, dan halaman tenang untuk malam hari.",
   "core.pack_minimal": "Minimal",
-  "core.pack_minimal_hint": "Jam dan cuaca untuk layar di samping tempat tidur."
+  "core.pack_minimal_hint": "Jam dan cuaca untuk layar di samping tempat tidur.",
+  "core.tpl_github_inbox": "Kotak masuk GitHub",
+  "core.tpl_github_inbox_hint": "Notifikasi, issue yang ditugaskan ke kamu, dan review yang menunggumu.",
+  "core.tpl_spotify_library": "Pustaka Spotify",
+  "core.tpl_spotify_library_hint": "Cari di Spotify, yang baru kamu putar, dan lagu teratasmu."
 }

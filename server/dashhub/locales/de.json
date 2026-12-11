@@ -398,7 +398,7 @@
   "core.tpl_agents": "KI-Agenten",
   "core.tpl_agents_hint": "Laufende Sitzungen, verbleibendes Kontingent und Benachrichtigungen.",
   "core.tpl_github": "Pull Requests und CI",
-  "core.tpl_github_hint": "Workflow-Läufe, offene Pull Requests und wartende Reviews.",
+  "core.tpl_github_hint": "Die CI deiner Repositories, deine Pull Requests und deine Beiträge.",
   "core.tpl_coding_stats": "Programmierzeit",
   "core.tpl_coding_stats_hint": "Zeit pro Projekt und Sprache, mit einem Jahreskalender.",
   "core.tpl_deep_work": "Konzentriertes Arbeiten",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Songtexte",
   "core.tpl_lyrics_hint": "Große synchronisierte Songtexte über einem schmalen Player.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Der Player mit Gefällt mir, Zufallswiedergabe und Spotify-Lautstärke.",
+  "core.tpl_spotify_hint": "Der Player mit deinen Playlists, der Warteschlange und deinen Geräten.",
   "core.tpl_cinema": "Heimkino",
   "core.tpl_cinema_hint": "Was auf Jellyfin läuft, Helligkeit, Lautstärke und was du als Nächstes schaust.",
   "core.tpl_printer": "3D-Drucker",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Fokus und Wohlbefinden",
   "core.pack_focus_hint": "Ein Pomodoro, Gewohnheiten und eine ruhige Seite für den Abend.",
   "core.pack_minimal": "Minimal",
-  "core.pack_minimal_hint": "Eine Uhr und das Wetter für einen Bildschirm am Bett."
+  "core.pack_minimal_hint": "Eine Uhr und das Wetter für einen Bildschirm am Bett.",
+  "core.tpl_github_inbox": "GitHub-Eingang",
+  "core.tpl_github_inbox_hint": "Benachrichtigungen, dir zugewiesene Issues und Reviews, die auf dich warten.",
+  "core.tpl_spotify_library": "Spotify-Bibliothek",
+  "core.tpl_spotify_library_hint": "Spotify durchsuchen, zuletzt Gehörtes und deine meistgehörten Songs."
 }

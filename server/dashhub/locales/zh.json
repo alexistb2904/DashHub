@@ -398,7 +398,7 @@
   "core.tpl_agents": "AI 智能体",
   "core.tpl_agents_hint": "运行中的会话、剩余用量和通知。",
   "core.tpl_github": "拉取请求和 CI",
-  "core.tpl_github_hint": "工作流运行、未关闭的拉取请求和待处理的评审。",
+  "core.tpl_github_hint": "仓库的 CI、你的拉取请求和你的贡献。",
   "core.tpl_coding_stats": "编程时长",
   "core.tpl_coding_stats_hint": "按项目和语言统计的时间，以及全年热力图。",
   "core.tpl_deep_work": "深度工作",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "歌词",
   "core.tpl_lyrics_hint": "大号同步歌词，配一个精简播放器。",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "带喜欢、随机播放和 Spotify 音量的播放器。",
+  "core.tpl_spotify_hint": "带有歌单、播放队列和设备的播放器。",
   "core.tpl_cinema": "家庭影院",
   "core.tpl_cinema_hint": "Jellyfin 正在播放的内容、亮度、音量和接下来看什么。",
   "core.tpl_printer": "3D 打印机",
@@ -488,5 +488,9 @@
   "core.pack_focus": "专注与健康",
   "core.pack_focus_hint": "番茄钟、习惯和一个适合晚上的安静页面。",
   "core.pack_minimal": "极简",
-  "core.pack_minimal_hint": "床头屏幕用的时钟和天气。"
+  "core.pack_minimal_hint": "床头屏幕用的时钟和天气。",
+  "core.tpl_github_inbox": "GitHub 收件箱",
+  "core.tpl_github_inbox_hint": "通知、分配给你的 issue 以及等你处理的审查。",
+  "core.tpl_spotify_library": "Spotify 音乐库",
+  "core.tpl_spotify_library_hint": "搜索 Spotify、最近播放和你最常听的歌曲。"
 }

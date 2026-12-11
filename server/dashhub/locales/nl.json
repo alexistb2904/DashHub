@@ -398,7 +398,7 @@
   "core.tpl_agents": "AI-agents",
   "core.tpl_agents_hint": "Actieve sessies, resterend gebruik en meldingen.",
   "core.tpl_github": "Pull requests en CI",
-  "core.tpl_github_hint": "Workflowruns, open pull requests en wachtende reviews.",
+  "core.tpl_github_hint": "De CI van je repositories, je pull requests en je bijdragen.",
   "core.tpl_coding_stats": "Programmeertijd",
   "core.tpl_coding_stats_hint": "Tijd per project en taal, met een jaarkalender.",
   "core.tpl_deep_work": "Diep werk",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Songtekst",
   "core.tpl_lyrics_hint": "Grote meelopende songtekst boven een smalle speler.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "De speler met liken, shuffle en het volume van Spotify.",
+  "core.tpl_spotify_hint": "De speler met je playlists, de wachtrij en je apparaten.",
   "core.tpl_cinema": "Thuisbioscoop",
   "core.tpl_cinema_hint": "Wat er op Jellyfin speelt, helderheid, volume en wat je hierna kijkt.",
   "core.tpl_printer": "3D-printer",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Focus en welzijn",
   "core.pack_focus_hint": "Een pomodoro, gewoontes en een rustige pagina voor de avond.",
   "core.pack_minimal": "Minimaal",
-  "core.pack_minimal_hint": "Een klok en het weer voor een scherm naast het bed."
+  "core.pack_minimal_hint": "Een klok en het weer voor een scherm naast het bed.",
+  "core.tpl_github_inbox": "GitHub-inbox",
+  "core.tpl_github_inbox_hint": "Meldingen, de issues die aan je zijn toegewezen en reviews die op je wachten.",
+  "core.tpl_spotify_library": "Spotify-bibliotheek",
+  "core.tpl_spotify_library_hint": "Zoeken in Spotify, wat je onlangs hebt beluisterd en je meest beluisterde nummers."
 }

@@ -398,7 +398,7 @@
   "core.tpl_agents": "AI 에이전트",
   "core.tpl_agents_hint": "실행 중인 세션, 남은 사용량, 알림.",
   "core.tpl_github": "풀 리퀘스트와 CI",
-  "core.tpl_github_hint": "워크플로 실행, 열린 풀 리퀘스트, 대기 중인 리뷰.",
+  "core.tpl_github_hint": "저장소 CI, 내 풀 리퀘스트, 내 기여.",
   "core.tpl_coding_stats": "코딩 시간",
   "core.tpl_coding_stats_hint": "프로젝트와 언어별 시간, 연간 히트맵.",
   "core.tpl_deep_work": "딥 워크",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "가사",
   "core.tpl_lyrics_hint": "얇은 플레이어 위에 큰 싱크 가사.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "좋아요, 셔플, Spotify 볼륨이 있는 플레이어.",
+  "core.tpl_spotify_hint": "플레이리스트, 대기열, 기기가 있는 플레이어.",
   "core.tpl_cinema": "홈시어터",
   "core.tpl_cinema_hint": "Jellyfin에서 재생 중인 것, 밝기, 볼륨, 다음에 볼 것.",
   "core.tpl_printer": "3D 프린터",
@@ -488,5 +488,9 @@
   "core.pack_focus": "집중과 웰빙",
   "core.pack_focus_hint": "뽀모도로, 습관, 저녁을 위한 차분한 페이지.",
   "core.pack_minimal": "미니멀",
-  "core.pack_minimal_hint": "침대 옆 화면을 위한 시계와 날씨."
+  "core.pack_minimal_hint": "침대 옆 화면을 위한 시계와 날씨.",
+  "core.tpl_github_inbox": "GitHub 받은편지함",
+  "core.tpl_github_inbox_hint": "알림, 나에게 할당된 이슈, 나를 기다리는 리뷰.",
+  "core.tpl_spotify_library": "Spotify 라이브러리",
+  "core.tpl_spotify_library_hint": "Spotify 검색, 최근 재생한 곡, 가장 많이 들은 곡."
 }

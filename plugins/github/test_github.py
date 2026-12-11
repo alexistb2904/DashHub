@@ -40,6 +40,8 @@ class FakeGitHub:
         self.reviews = [pull(7, "Fix the parser", "team/lib", author={"login": "ana"})]
         self.stars = {"me/app": 120, "team/lib": 40}
         self.modified = "Wed, 09 Dec 2026 10:00:00 GMT"
+        self.main = "SUCCESS"
+        self.queries = []
 
     def auth(self, req):
         self.calls.append((req.method, req.path, req.headers.get("Authorization"), req.headers.get("If-Modified-Since")))
@@ -54,7 +56,9 @@ class FakeGitHub:
         if self.limit:
             return web.json_response({"message": "rate"}, status=403, headers={"Retry-After": "120", "X-RateLimit-Remaining": "0"})
         query = (await req.json())["query"]
+        self.queries.append(query)
         assert "review-requested:@me" in query and "statusCheckRollup" in query and "reviewDecision" in query
+        assert "assignee:@me" in query and "contributionCalendar" in query
         mine = [
             {**pull(1, "Add the GitHub widget"), "reviewDecision": "APPROVED",
              "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": self.ci[1]}}}]}},
@@ -63,10 +67,23 @@ class FakeGitHub:
             {**pull(3, "Docs", url="https://evil.example/me/app/pull/3"), "reviewDecision": None,
              "commits": {"nodes": [{"commit": {"statusCheckRollup": None}}]}},
         ]
-        return web.json_response({"data": {
-            "viewer": {"pullRequests": {"totalCount": 3, "nodes": mine}},
+        def repo(name, state, archived=False):
+            return {"nameWithOwner": name, "isArchived": archived, "isPrivate": name == "me/app", "pushedAt": "2026-12-11T09:00:00Z",
+                    "defaultBranchRef": {"name": "main", "target": {"messageHeadline": "Ship it", "committedDate": "2026-12-11T09:00:00Z",
+                                                                    "statusCheckRollup": state and {"state": state}}}}
+        days = [{"date": f"2026-12-{d:02d}", "contributionCount": n} for d, n in ((6, 0), (7, 2), (8, 0), (9, 1), (10, 4), (11, 3))]
+        data = {
+            "viewer": {"pullRequests": {"totalCount": 3, "nodes": mine},
+                       "repositories": {"nodes": [repo("me/app", self.main), repo("me/old", "FAILURE", True), repo("me/empty", None),
+                                                  {"nameWithOwner": "bad name/x", "defaultBranchRef": {}}]},
+                       "contributionsCollection": {"contributionCalendar": {"totalContributions": 10, "weeks": [{"contributionDays": days}]}}},
             "search": {"issueCount": len(self.reviews), "nodes": self.reviews + [{}]},
-        }}, headers=self.headers())
+            "assigned": {"issueCount": 4, "nodes": [{"number": 5, "title": "Crash on start", "url": "https://127.0.0.1/me/app/issues/5",
+                                                     "updatedAt": "2026-12-11T10:00:00Z", "repository": {"nameWithOwner": "me/app"}}]},
+        }
+        if 'p0: repository(owner: "team", name: "lib")' in query:
+            data["p0"] = repo("team/lib", "PENDING")
+        return web.json_response({"data": data}, headers=self.headers())
 
     async def notifications(self, req):
         if not self.auth(req):
@@ -74,7 +91,18 @@ class FakeGitHub:
         assert req.query.get("per_page") == "50"
         if req.headers.get("If-Modified-Since") == self.modified:
             return web.Response(status=304, headers=self.headers())
-        return web.json_response([{"id": str(i)} for i in range(self.notes)], headers={**self.headers(), "Last-Modified": self.modified})
+        threads = [{"id": str(i), "reason": "mention", "updated_at": "2026-12-11T10:00:00Z", "repository": {"full_name": "team/lib"},
+                    "subject": {"title": f"Thread {i}", "type": "PullRequest", "url": f"https://127.0.0.1/repos/team/lib/pulls/{i}"}}
+                   for i in range(self.notes)]
+        threads.append({"id": "99", "repository": {"full_name": "team/lib"},
+                        "subject": {"title": "v2", "type": "Release", "url": "https://evil.example/repos/x/y/releases/1"}})
+        threads.append({"id": "nope", "subject": {}})
+        return web.json_response(threads, headers={**self.headers(), "Last-Modified": self.modified})
+
+    async def user_repos(self, req):
+        self.auth(req)
+        return web.json_response([{"full_name": "me/app", "private": True}, {"full_name": "me/old", "archived": True},
+                                  {"full_name": "bad name"}])
 
     async def repo(self, req):
         self.auth(req)
@@ -124,6 +152,7 @@ async def main():
     app.router.add_post("/graphql", fake.graphql)
     app.router.add_get("/notifications", fake.notifications)
     app.router.add_get("/repos/{owner}/{name}", fake.repo)
+    app.router.add_get("/user/repos", fake.user_repos)
     app.router.add_get("/repos/team/lib/actions/runs", fake.runs)
     runner = web.AppRunner(app)
     await runner.setup()
@@ -174,7 +203,17 @@ async def main():
     await plugin.configure()
     s = await tick(plugin)
     assert plugin.status() is None, plugin.status()
-    assert s["connected"] and s["mine"] == 3 and s["failing"] == 0 and s["to_review"] == 1 and s["unread"] == 3 and not s["unread_more"]
+    assert s["connected"] and s["mine"] == 3 and s["failing"] == 0 and s["to_review"] == 1 and s["unread"] == 5 and not s["unread_more"]
+    # assigned issues, the default branches (archived, empty and odd names left out), contributions and notification threads
+    assert s["assigned"] == 4 and s["issues"][0]["id"] == "me/app#5" and s["issues"][0]["url"].endswith("/me/app/issues/5")
+    assert [(b["repo"], b["ci"], b["recent"]) for b in s["branches"]] == [("me/app", "success", True), ("me/empty", "none", True)], s["branches"]
+    assert s["branches"][0]["url"] == "https://127.0.0.1/me/app/actions" and s["branches"][0]["private"] and s["red"] == 0
+    assert s["activity"]["today"] == 3 and s["activity"]["streak"] == 3 and s["activity"]["week"] == 10 and s["activity"]["total"] == 10
+    assert s["activity"]["start"] == "2026-12-06" and s["activity"]["days"][:2] == [0, 2] and s["streak"] == 3 and s["contributions_today"] == 3
+    notes = s["inbox"]
+    assert [n["url"] for n in notes] == [f"https://127.0.0.1/team/lib/pull/{i}" for i in range(3)] + ["https://127.0.0.1/team/lib/releases"]
+    assert notes[0] == {"id": "note/0", "title": "Thread 0", "repo": "team/lib", "type": "PullRequest", "reason": "mention",
+                        "updated": 1796983200, "url": "https://127.0.0.1/team/lib/pull/0"}
     a, b, c = s["prs"]
     assert a == {"id": "me/app#1", "title": "Add the GitHub widget", "repo": "me/app", "number": 1, "url": "https://127.0.0.1/me/app/pull/1",
                  "draft": False, "updated": 1796983200, "review": "approved", "ci": "success"}, a
@@ -187,7 +226,7 @@ async def main():
 
     # nothing changed: the notifications come from GitHub's cache
     s = await tick(plugin)
-    assert fake.calls[-1][1] == "/notifications" and fake.calls[-1][3] == fake.modified and s["unread"] == 3
+    assert fake.calls[-1][1] == "/notifications" and fake.calls[-1][3] == fake.modified and s["unread"] == 5 and len(s["inbox"]) == 4
 
     # CI turns red, a new review request: one banner each
     fake.ci[1] = "FAILURE"
@@ -207,6 +246,35 @@ async def main():
     assert s["failing"] == 1 and len(host.banners) == 2
     plugin.config["notify"] = True
 
+    # a default branch turns red: one banner that opens its Actions
+    fake.main = "FAILURE"
+    s = await tick(plugin)
+    assert s["red"] == 1 and host.banners[-1]["title"] == "CI failed on main" and host.banners[-1]["body"] == "me/app: Ship it"
+    assert host.banners[-1]["actions"] == [{"do": "github.open_item", "id": "ci/me/app"}]
+    await plugin.open_item(id="ci/me/app")
+    assert opened.pop() == "https://127.0.0.1/me/app/actions"
+    await plugin.open_item(id="note/1")
+    assert opened.pop() == "https://127.0.0.1/team/lib/pull/1"
+    banners = len(host.banners)
+    await tick(plugin)
+    assert len(host.banners) == banners
+
+    # buttons that open a GitHub page on the PC
+    await plugin.open(page="reviews")
+    await plugin.open(page="actions", repository="https://github.com/team/lib.git")
+    assert opened[-2:] == ["https://127.0.0.1/pulls/review-requested", "https://127.0.0.1/team/lib/actions"]
+    del opened[-2:]
+    for page, repo in (("actions", "a b/c"), ("nope", "")):
+        try:
+            await plugin.open(page=page, repository=repo)
+            raise AssertionError(page)
+        except ValueError:
+            pass
+
+    # the repository pickers list your repositories, archived ones left out
+    listed = json.loads((await plugin.repos_route(None)).text)
+    assert listed[0] == {"value": "me/app", "label": "me/app", "icon": "lock"} and "me/old" not in {r["value"] for r in listed}
+
     # tap on a row opens the pull request on the PC, through the hidden action only
     await plugin.open_pr(id="team/lib#9")
     assert opened == ["https://127.0.0.1/team/lib/pull/9"]
@@ -221,7 +289,8 @@ async def main():
 
     # view-only screens get no links
     seen = plugin.redact("github", s)
-    assert all(p["url"] == "" for p in seen["prs"] + seen["review_requests"]) and s["prs"][0]["url"]
+    assert all(p["url"] == "" for p in seen["prs"] + seen["review_requests"] + seen["issues"] + seen["branches"] + seen["inbox"])
+    assert s["prs"][0]["url"] and s["inbox"][0]["url"]
 
     # rate limits: GitHub's wait is respected, nothing is asked meanwhile
     fake.limit = True
@@ -289,8 +358,11 @@ async def main():
         {"type": "github.repository", "repository": "team/lib"},
         {"type": "github.repository", "repository": "https://github.com/team/lib.git"},
         {"type": "github.stars", "repository": "team/lib"},
+        {"type": "github.ci", "repos": ["team/lib", "bad name", 'x/y") { a } #']},
     ]}]}
     s = await tick(plugin)
+    assert 'p0: repository(owner: "team", name: "lib")' in fake.queries[-1] and "p1:" not in fake.queries[-1]
+    assert ("team/lib", "pending", False) in [(b["repo"], b["ci"], b["recent"]) for b in s["branches"]]
     rows = s["repos"]["team/lib/actions"]["items"]
     assert [r["status"] for r in rows] == ["pending", "failure"] and not rows[1]["url"]
     assert len([c for c in fake.calls if c[1].endswith("/runs")]) == 1
@@ -302,7 +374,10 @@ async def main():
 
     # presets and state paths the core widgets can use
     texts = {p["widget"].get("text") for p in gh.GitHub.presets}
-    assert {"{github.failing}", "{github.to_review}", "{github.unread}"} <= texts
+    assert {"{github.failing}", "{github.to_review}", "{github.unread}", "{github.assigned}", "{github.red}", "{github.streak}"} <= texts
+    assert gh.calendar({"weeks": [{"contributionDays": [{"date": "2026-12-10", "contributionCount": 2},
+                                                        {"date": "2026-12-11", "contributionCount": 0}]}]})["streak"] == 1
+    assert gh.calendar(None) is None and gh.calendar({"weeks": []}) is None
 
     await plugin.stop()
     assert not any(secret in json.dumps(host.state) + json.dumps(host.banners) for secret in SECRETS)

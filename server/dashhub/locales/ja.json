@@ -398,7 +398,7 @@
   "core.tpl_agents": "AI エージェント",
   "core.tpl_agents_hint": "実行中のセッション、残りの使用量、通知。",
   "core.tpl_github": "プルリクエストと CI",
-  "core.tpl_github_hint": "ワークフローの実行、オープンなプルリクエスト、レビュー待ち。",
+  "core.tpl_github_hint": "リポジトリの CI、プルリクエスト、コントリビューション。",
   "core.tpl_coding_stats": "コーディング時間",
   "core.tpl_coding_stats_hint": "プロジェクトと言語ごとの時間と、年間ヒートマップ。",
   "core.tpl_deep_work": "集中作業",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "歌詞",
   "core.tpl_lyrics_hint": "大きな同期歌詞と小さなプレーヤー。",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "お気に入り、シャッフル、Spotify の音量付きのプレーヤー。",
+  "core.tpl_spotify_hint": "プレイリスト、再生キュー、デバイス付きのプレーヤー。",
   "core.tpl_cinema": "ホームシアター",
   "core.tpl_cinema_hint": "Jellyfin で再生中のもの、明るさ、音量、次に観るもの。",
   "core.tpl_printer": "3D プリンター",
@@ -488,5 +488,9 @@
   "core.pack_focus": "集中とウェルビーイング",
   "core.pack_focus_hint": "ポモドーロ、習慣、夜の落ち着いたページ。",
   "core.pack_minimal": "ミニマル",
-  "core.pack_minimal_hint": "ベッドサイドの画面用に時計と天気。"
+  "core.pack_minimal_hint": "ベッドサイドの画面用に時計と天気。",
+  "core.tpl_github_inbox": "GitHub 受信箱",
+  "core.tpl_github_inbox_hint": "通知、自分に割り当てられた Issue、自分を待っているレビュー。",
+  "core.tpl_spotify_library": "Spotify ライブラリ",
+  "core.tpl_spotify_library_hint": "Spotify の検索、最近再生した曲、よく聴く曲。"
 }

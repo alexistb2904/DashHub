@@ -89,6 +89,12 @@ def go_live(x, y, w, h, studio="obs"):
                active=f"{studio}.streaming", icon_on="stop", label_on="core.starter_stop_live")
 
 
+def music(x, y, w, h, design, **props):
+    """The Spotify player when Spotify is set up (it shows what the PC plays while Spotify is idle), the PC's player otherwise."""
+    spotify = {"controls": ["shuffle", "repeat", "like"], **props} if w >= 6 and design not in ("bar", "minimal") else props
+    return opt(tile("spotify.player", x, y, w, h, design=design, **spotify), tile("media.player", x, y, w, h, design=design, **props))
+
+
 def stat(x, y, w, h, text, label, icon):
     return tile("value", x, y, w, h, text=text, label=label, icon=icon)
 
@@ -143,11 +149,11 @@ TEMPLATES = (
     # Games
     Template("game_hud", "core.tpl_game_hud", "core.tpl_game_hud_hint", "gamepad", (
         tile("rings", 0, 0, 8, 4, metrics=["cpu", "gpu", "vram", "ram"], design="card"),
-        opt(tile("discord.voice", 8, 0, 8, 7), tile("media.player", 8, 0, 8, 7, design="cover")),
+        opt(tile("discord.voice", 8, 0, 8, 7), music(8, 0, 8, 7, "cover")),
         discord_mic(0, 4, 4, 3), discord_deafen(4, 4, 4, 3),
         key(0, 7, 4, 3, "windows.screenshot", "core.screenshot", "camera"),
         volume(4, 7, 4, 3, design="rail", direction="h"),
-        tile("media.player", 8, 7, 8, 3, design="bar", seek=False),
+        music(8, 7, 8, 3, "bar", seek=False),
     )),
     Template("game_library", "core.tpl_game_library", "core.tpl_game_library_hint", "steam", (
         tile("steam.library", 0, 0, 11, 8),
@@ -254,11 +260,15 @@ TEMPLATES = (
         tile("notifications.list", 10, 6, 6, 4),
     )),
     Template("github", "core.tpl_github", "core.tpl_github_hint", "branch", (
-        tile("github.repository", 0, 0, 8, 10, feed="actions"),
-        tile("github.prs", 8, 0, 8, 6),
-        tile("github.stars", 8, 6, 8, 2),
-        stat(8, 8, 4, 2, "{github.to_review}", "github.reviews_waiting", "eye"),
-        stat(12, 8, 4, 2, "{github.failing}", "github.failing_ci", "alert"),
+        tile("github.ci", 0, 0, 8, 6),
+        tile("github.prs", 8, 0, 8, 10),
+        tile("github.activity", 0, 6, 8, 4),
+    )),
+    Template("github_inbox", "core.tpl_github_inbox", "core.tpl_github_inbox_hint", "bell", (
+        tile("github.inbox", 0, 0, 9, 10),
+        tile("github.prs", 9, 0, 7, 6, show="issues"),
+        stat(9, 6, 7, 2, "{github.to_review}", "github.reviews_waiting", "eye"),
+        stat(9, 8, 7, 2, "{github.red}", "github.red_branches", "pulse"),
     )),
     Template("coding_stats", "core.tpl_coding_stats", "core.tpl_coding_stats_hint", "chart", (
         report(0, 0, 5, 2, "coding"), report(5, 0, 7, 2, "current_project", "activity.current"), report(12, 0, 4, 2, "ai_real"),
@@ -268,7 +278,7 @@ TEMPLATES = (
     Template("deep_work", "core.tpl_deep_work", "core.tpl_deep_work_hint", "target", (
         tile("pomodoro", 0, 0, 8, 6),
         tile("agents.sessions", 8, 0, 8, 10),
-        tile("media.player", 0, 6, 8, 4, design="minimal"),
+        music(0, 6, 8, 4, "minimal"),
     )),
     # Servers and network
     Template("services", "core.tpl_services", "core.tpl_services_hint", "globe", (
@@ -331,7 +341,7 @@ TEMPLATES = (
     Template("study", "core.tpl_study", "core.tpl_study_hint", "note", (
         tile("pomodoro", 0, 0, 9, 6),
         tile("reminders.list", 9, 0, 7, 10),
-        tile("media.player", 0, 6, 9, 4, design="minimal"),
+        music(0, 6, 9, 4, "minimal"),
     )),
     Template("week", "core.tpl_week", "core.tpl_week_hint", "calendar", (
         tile("calendar.month", 0, 0, 8, 10),
@@ -384,13 +394,18 @@ TEMPLATES = (
     kit_page("music", "core.tpl_music", "core.tpl_music_hint", "music", lambda k: k.music()[1], "media"),
     Template("lyrics", "core.tpl_lyrics", "core.tpl_lyrics_hint", "type", (
         tile("media.lyrics", 0, 0, 16, 7, style="karaoke"),
-        tile("media.player", 0, 7, 16, 3, design="bar"),
+        music(0, 7, 16, 3, "bar"),
     )),
     Template("spotify", "core.tpl_spotify", "core.tpl_spotify_hint", "spotify", (
-        tile("spotify.player", 0, 0, 10, 10, design="classic"),
-        key(10, 0, 3, 3, "spotify.like", "spotify.like", "heart"),
-        key(13, 0, 3, 3, "spotify.shuffle", "spotify.shuffle", "shuffle"),
-        slider(10, 3, 6, 7, "spotify.volume", "spotify.spotify_volume", "volume", design="glass", direction="v"),
+        tile("spotify.player", 0, 0, 7, 10, design="ambient", controls=["shuffle", "repeat", "like", "add"], details=["context", "device"]),
+        tile("spotify.library", 7, 0, 9, 6, view="playlists", layout="shelf"),
+        tile("spotify.queue", 7, 6, 5, 4),
+        tile("spotify.devices", 12, 6, 4, 4),
+    )),
+    Template("spotify_library", "core.tpl_spotify_library", "core.tpl_spotify_library_hint", "search", (
+        tile("spotify.search", 0, 0, 8, 10),
+        tile("spotify.library", 8, 0, 8, 5, view="recent", layout="list"),
+        tile("spotify.library", 8, 5, 8, 5, view="top_tracks", range="short_term", layout="list"),
     )),
     Template("cinema", "core.tpl_cinema", "core.tpl_cinema_hint", "film", (
         tile("jellyfin.now", 0, 0, 10, 6),
@@ -407,7 +422,7 @@ TEMPLATES = (
         tile("clock", 12, 6, 4, 4, date=False),
     )),
     Template("workbench", "core.tpl_workbench", "core.tpl_workbench_hint", "settings", (
-        tile("media.player", 0, 0, 10, 6, design="classic"),
+        music(0, 0, 10, 6, "classic"),
         volume(10, 0, 6, 6, design="seg", direction="v"),
         tile("timer", 0, 6, 5, 4, mode="down", minutes=10),
         tile("timer", 5, 6, 5, 4, mode="up", label="core.starter_elapsed"),
@@ -418,14 +433,14 @@ TEMPLATES = (
         tile("pomodoro", 0, 0, 10, 7),
         tile("clock", 10, 0, 6, 4),
         tile("reminders.list", 10, 4, 6, 6),
-        tile("media.player", 0, 7, 10, 3, design="bar"),
+        music(0, 7, 10, 3, "bar"),
     )),
     Template("wind_down", "core.tpl_wind_down", "core.tpl_wind_down_hint", "moon", (
         tile("clock", 0, 0, 8, 6, design="words"),
         tile("weather.sun", 8, 0, 8, 3),
         tile("weather.moon", 8, 3, 8, 3),
         brightness(0, 6, 8, 4, design="glass", direction="h"),
-        tile("media.player", 8, 6, 8, 4, design="minimal"),
+        music(8, 6, 8, 4, "minimal"),
     )),
     # Minimal
     Template("nightstand", "core.tpl_nightstand", "core.tpl_nightstand_hint", "moon", (
@@ -480,7 +495,7 @@ PACKS = (
     Pack("podcast", "core.pack_podcast", "core.pack_podcast_hint", "mic-wave",
          ("podcast", "call", "mixer"), ("record_standby", "lights", "discord_voice", "agenda"), ("sonar", "voicemeeter")),
     Pack("developer", "core.pack_developer", "core.pack_developer_hint", "terminal",
-         ("dev_desk", "agents", "github"), ("coding_stats", "deep_work", "services", "pc_health", "inbox", "music"),
+         ("dev_desk", "agents", "github"), ("github_inbox", "coding_stats", "deep_work", "services", "pc_health", "inbox", "music"),
          ("github",), starters.EDITORS, True),
     Pack("homelab", "core.pack_homelab", "core.pack_homelab_hint", "devices",
          ("services", "network", "pc_health"), ("security", "github", "agents", "climate"), ("websites", "network")),
@@ -493,7 +508,7 @@ PACKS = (
          ("home_overview", "rooms", "climate"), ("security", "living_room", "google_home", "weather", "nightstand"),
          ("homeassistant", "googlehome", "hue")),
     Pack("media", "core.pack_media", "core.pack_media_hint", "film",
-         ("music", "cinema", "lyrics"), ("spotify", "living_room", "mixer", "low_light", "big_clock"),
+         ("music", "cinema", "lyrics"), ("spotify", "spotify_library", "living_room", "mixer", "low_light", "big_clock"),
          ("spotify", "jellyfin"), ("spotify",)),
     Pack("maker", "core.pack_maker", "core.pack_maker_hint", "layers",
          ("printer", "workbench"), ("focus", "security", "music", "pc_controls", "weather"), ("printers",)),
@@ -570,7 +585,7 @@ def _slots(template, ctx):
     """Static slots resolved for this setup: each `opt` picks its side, and widgets of missing extensions are replaced."""
     picked = []
     for slot in template.slots:
-        if slot[0] == "opt":
+        while slot[0] == "opt":
             primary, alternative = slot[1], slot[2]
             slot = primary if all(pid in ctx.ready for pid in _uses(primary[0], primary[5])) else alternative
         picked.append(slot)

@@ -398,7 +398,7 @@
   "core.tpl_agents": "Agenti IA",
   "core.tpl_agents_hint": "Sessioni in corso, utilizzo rimanente e notifiche.",
   "core.tpl_github": "Pull request e CI",
-  "core.tpl_github_hint": "Esecuzioni dei workflow, pull request aperte e revisioni in attesa.",
+  "core.tpl_github_hint": "La CI dei tuoi repository, le tue pull request e i tuoi contributi.",
   "core.tpl_coding_stats": "Tempo di programmazione",
   "core.tpl_coding_stats_hint": "Tempo per progetto e linguaggio, con un calendario annuale.",
   "core.tpl_deep_work": "Lavoro concentrato",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Testi",
   "core.tpl_lyrics_hint": "Testi sincronizzati in grande sopra un lettore sottile.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Il lettore con mi piace, riproduzione casuale e volume di Spotify.",
+  "core.tpl_spotify_hint": "Il player con le tue playlist, la coda e i tuoi dispositivi.",
   "core.tpl_cinema": "Home cinema",
   "core.tpl_cinema_hint": "Cosa c'è su Jellyfin, luminosità, volume e cosa guardare dopo.",
   "core.tpl_printer": "Stampante 3D",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Concentrazione e benessere",
   "core.pack_focus_hint": "Un pomodoro, le abitudini e una pagina tranquilla per la sera.",
   "core.pack_minimal": "Essenziale",
-  "core.pack_minimal_hint": "Un orologio e il meteo per uno schermo sul comodino."
+  "core.pack_minimal_hint": "Un orologio e il meteo per uno schermo sul comodino.",
+  "core.tpl_github_inbox": "Posta GitHub",
+  "core.tpl_github_inbox_hint": "Notifiche, issue assegnate a te e review che ti aspettano.",
+  "core.tpl_spotify_library": "Libreria Spotify",
+  "core.tpl_spotify_library_hint": "Cerca su Spotify, gli ascolti recenti e i tuoi brani più ascoltati."
 }

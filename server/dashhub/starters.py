@@ -67,6 +67,7 @@ class Kit:
             self.installed.setdefault(app_name(app.get("process")), app)
         self.pc = "windows" in self.enabled  # Linux exposes the portable PC actions under the same ID.
         self.media = "media" in self.enabled
+        self.spotify = "spotify" in self.enabled
         self.discord = "discord" in self.enabled
 
     def w(self, kind, x, y, width, height, **props):
@@ -87,6 +88,12 @@ class Kit:
     def volume(self, x, y, width, height, control="windows.volume", label="core.pc_sound", icon="volume", **props):
         return self.w("slider", x, y, width, height, control=control, label=label, icon=icon,
                       requires=control.split(".")[0], **props)
+
+    def player(self, x, y, width, height, fallback, **props):
+        """Spotify's player when it is set up (it shows what the PC plays while Spotify is idle), the PC's, or `fallback`."""
+        if self.spotify:
+            return self.w("spotify.player", x, y, width, height, **props)
+        return self.w("media.player", x, y, width, height, **props) if self.media else fallback
 
     def clock(self, x, y, width, height):
         return self.w("clock", x, y, width, height)
@@ -112,7 +119,7 @@ class Kit:
         widgets = [
             self.clock(0, 0, 6, 4 if weather else 6),
             w("weather.now", 0, 4, 6, 2) if weather else None,
-            w("media.player", 6, 0, 10, 4, design="ambient") if media else self.rings(6, 0, 10, 6, "cpu", "ram", "gpu", "disk"),
+            self.player(6, 0, 10, 4, self.rings(6, 0, 10, 6, "cpu", "ram", "gpu", "disk"), design="ambient"),
             w("battery.list", 0, 6, 5, 4) if (self.state.get("battery") or {}).get("devices") and "battery" in self.enabled
             else self.rings(0, 6, 5, 4, "cpu", "gpu", design="ring"),
             self.volume(5, 6, 2, 4, design="rail", direction="v") if pc else self.rings(5, 6, 2, 4, "ram", "disk"),
@@ -127,8 +134,8 @@ class Kit:
         if not pc:
             widgets[-2:] = [w("timer", 11 if discord else 7, 6, 2 if discord else 9, 4,
                               label="core.focus", minutes=25, mode="down")]
-        if media:
-            widgets.append(w("media.lyrics", 6, 4, 10, 2, style="fill"))
+        if media or self.spotify:
+            widgets.append(w("media.lyrics", 6, 4, 10, 2, style="fill", requires="media") if media else self.clock(6, 4, 10, 2))
         if discord:
             widgets.append(w("discord.voice", 13, 6, 3, 4, compact=False))
         return widgets
@@ -137,7 +144,7 @@ class Kit:
         key = self.key
         return [
             self.w("discord.voice", 0, 0, 11, 6),
-            self.w("media.player", 11, 0, 5, 6, design="cover") if self.media else self.clock(11, 0, 5, 6),
+            self.player(11, 0, 5, 6, self.clock(11, 0, 5, 6), design="cover"),
             key(0, 6, 4, 4, "core.mic", "mic", "discord.mute", active="discord.mute", icon_on="mic-off"),
             key(4, 6, 4, 4, "core.headset", "headphones", "discord.deafen", active="discord.deaf", icon_on="headphones-off"),
             self.volume(8, 6, 8, 2, "discord.output", "core.discord", "headphones", design="rail"),
@@ -146,13 +153,18 @@ class Kit:
 
     def music(self):
         """Name, widgets and required extension of the music page: Spotify when it is set up, the media session otherwise."""
-        spotify = "spotify" in self.enabled
-        return "Spotify" if spotify else "core.music", [
-            self.w("spotify.player" if spotify else "media.player", 0, 0, 7, 10, design="ambient" if spotify else "cover"),
-            self.w("media.lyrics", 7, 0, 9, 8, requires="media") if self.media else self.clock(7, 0, 9, 8),
-            self.volume(7, 8, 9, 2, "spotify.volume", label="Spotify", design="rail") if spotify else
-            self.volume(7, 8, 9, 2, design="rail") if self.pc else self.clock(7, 8, 9, 2),
-        ], "spotify" if spotify else "media"
+        if not self.spotify:
+            return "core.music", [
+                self.w("media.player", 0, 0, 7, 10, design="cover"),
+                self.w("media.lyrics", 7, 0, 9, 8) if self.media else self.clock(7, 0, 9, 8),
+                self.volume(7, 8, 9, 2, design="rail") if self.pc else self.clock(7, 8, 9, 2),
+            ], "media"
+        return "Spotify", [
+            self.w("spotify.player", 0, 0, 7, 10, design="ambient", controls=["shuffle", "repeat", "like", "add"], details=["context"]),
+            self.w("media.lyrics", 7, 0, 9, 6, requires="media") if self.media else self.w("spotify.library", 7, 0, 9, 6, view="recent"),
+            self.w("spotify.queue", 7, 6, 9, 2, design="next"),
+            self.volume(7, 8, 9, 2, "spotify.volume", label="Spotify", design="rail"),
+        ], "spotify"
 
     def channels(self):
         sonar = (self.state.get("sonar") or {}).get("monitoring") or {}
@@ -164,7 +176,7 @@ class Kit:
         return [
             *(self.volume(i * rail, 0, rail, 10, "sonar.volume", label, icon, design="glass", direction="v", channel=channel)
               for i, (channel, label, icon) in enumerate(channels)),
-            self.w("media.player", edge, 0, 16 - edge, 5, design="minimal") if self.media else self.clock(edge, 0, 16 - edge, 5),
+            self.player(edge, 0, 16 - edge, 5, self.clock(edge, 0, 16 - edge, 5), design="minimal"),
             self.key(edge, 5, 16 - edge, 3, "core.mic", "mic", "sonar.mute", active="sonar.monitoring.chatCapture.muted",
                      icon_on="mic-off", channel="chatCapture", mix="both", op="toggle") if "chatCapture" in {c[0] for c in channels} else
             self.rings(edge, 5, 16 - edge, 3, "cpu", "ram", design="ring"),
@@ -179,7 +191,7 @@ class Kit:
             w("graph", 10, 0, 6, 4, label="core.cpu", path="system.cpu", max=100, unit="%"),
             w("timer", 10, 4, 6, 2, label="core.focus", minutes=25, mode="down"),
             w("notifications.list", 10, 6, 6, 4) if "notifications" in self.enabled else self.clock(10, 6, 6, 4),
-            w("media.player", 0, 8, 10, 2, design="bar", seek=False) if self.media else self.clock(0, 8, 10, 2),
+            self.player(0, 8, 10, 2, self.clock(0, 8, 10, 2), design="bar", seek=False),
         ]
         if self.pc:
             widgets.extend([
@@ -199,7 +211,7 @@ class Kit:
               mode="up" if record else "down", minutes=5),
             self.rings(wide, 0, 16 - wide, 4, "cpu", "disk" if record else "gpu"),
             self.volume(wide, 4, 16 - wide, 3, design="rail" if record else "seg", direction="h") if pc else self.clock(wide, 4, 16 - wide, 3),
-            w("media.player", 0, 7, 8, 3, design="bar", seek=False) if self.media else self.clock(0, 7, 8, 3),
+            self.player(0, 7, 8, 3, self.clock(0, 7, 8, 3), design="bar", seek=False),
             self.capture(8, 7, 4, 3) if pc else None,
             key(12, 7, 4, 3, "core.file_explorer", "folder", "windows.explorer") if pc and record else
             key(12, 7, 4, 3, "core.task_manager_2", "cpu", "windows.task_manager") if pc else

@@ -398,7 +398,7 @@
   "core.tpl_agents": "Agentes de IA",
   "core.tpl_agents_hint": "Sessões em andamento, uso restante e notificações.",
   "core.tpl_github": "Pull requests e CI",
-  "core.tpl_github_hint": "Execuções de workflows, pull requests abertos e revisões pendentes.",
+  "core.tpl_github_hint": "A CI dos teus repositórios, os teus pull requests e as tuas contribuições.",
   "core.tpl_coding_stats": "Tempo de programação",
   "core.tpl_coding_stats_hint": "Tempo por projeto e linguagem, com um calendário do ano.",
   "core.tpl_deep_work": "Trabalho focado",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Letras",
   "core.tpl_lyrics_hint": "Letra sincronizada em tamanho grande sobre um player fino.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "O player com curtir, aleatório e o volume do Spotify.",
+  "core.tpl_spotify_hint": "O leitor com as tuas playlists, a fila e os teus dispositivos.",
   "core.tpl_cinema": "Home theater",
   "core.tpl_cinema_hint": "O que está passando no Jellyfin, brilho, volume e o que assistir depois.",
   "core.tpl_printer": "Impressora 3D",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Foco e bem-estar",
   "core.pack_focus_hint": "Um pomodoro, hábitos e uma página tranquila para a noite.",
   "core.pack_minimal": "Minimalista",
-  "core.pack_minimal_hint": "Um relógio e o clima para uma tela na cabeceira."
+  "core.pack_minimal_hint": "Um relógio e o clima para uma tela na cabeceira.",
+  "core.tpl_github_inbox": "Caixa do GitHub",
+  "core.tpl_github_inbox_hint": "Notificações, as issues atribuídas a ti e as revisões à tua espera.",
+  "core.tpl_spotify_library": "Biblioteca do Spotify",
+  "core.tpl_spotify_library_hint": "Pesquisa no Spotify, o que ouviste há pouco e as tuas músicas mais ouvidas."
 }

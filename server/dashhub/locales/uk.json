@@ -398,7 +398,7 @@
   "core.tpl_agents": "ШІ-агенти",
   "core.tpl_agents_hint": "Активні сеанси, залишок ліміту й сповіщення.",
   "core.tpl_github": "Pull request і CI",
-  "core.tpl_github_hint": "Запуски workflow, відкриті pull request і рев'ю, що чекають.",
+  "core.tpl_github_hint": "CI ваших репозиторіїв, ваші pull request і ваш внесок.",
   "core.tpl_coding_stats": "Час за кодом",
   "core.tpl_coding_stats_hint": "Час за проєктами й мовами з картою активності за рік.",
   "core.tpl_deep_work": "Глибока робота",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Текст пісні",
   "core.tpl_lyrics_hint": "Великий синхронізований текст над компактним плеєром.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Плеєр із вподобанням, перемішуванням і гучністю Spotify.",
+  "core.tpl_spotify_hint": "Плеєр із вашими плейлистами, чергою та пристроями.",
   "core.tpl_cinema": "Домашній кінотеатр",
   "core.tpl_cinema_hint": "Що йде в Jellyfin, яскравість, гучність і що дивитися далі.",
   "core.tpl_printer": "3D-принтер",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Зосередження й добробут",
   "core.pack_focus_hint": "Помодоро, звички й спокійна сторінка на вечір.",
   "core.pack_minimal": "Мінімум",
-  "core.pack_minimal_hint": "Годинник і погода для екрана біля ліжка."
+  "core.pack_minimal_hint": "Годинник і погода для екрана біля ліжка.",
+  "core.tpl_github_inbox": "Вхідні GitHub",
+  "core.tpl_github_inbox_hint": "Сповіщення, призначені вам issues і рев'ю, які чекають на вас.",
+  "core.tpl_spotify_library": "Медіатека Spotify",
+  "core.tpl_spotify_library_hint": "Пошук у Spotify, нещодавно прослухане та ваші улюблені треки."
 }

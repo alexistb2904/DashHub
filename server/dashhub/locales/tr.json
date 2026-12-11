@@ -398,7 +398,7 @@
   "core.tpl_agents": "Yapay zekâ ajanları",
   "core.tpl_agents_hint": "Çalışan oturumlar, kalan kullanım ve bildirimler.",
   "core.tpl_github": "Pull request'ler ve CI",
-  "core.tpl_github_hint": "İş akışı çalıştırmaları, açık pull request'ler ve bekleyen incelemeler.",
+  "core.tpl_github_hint": "Depolarının CI durumu, pull request'lerin ve katkıların.",
   "core.tpl_coding_stats": "Kodlama süresi",
   "core.tpl_coding_stats_hint": "Proje ve dile göre süre, yıllık ısı haritasıyla.",
   "core.tpl_deep_work": "Derin çalışma",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Şarkı sözleri",
   "core.tpl_lyrics_hint": "İnce bir oynatıcının üstünde büyük, senkronize şarkı sözleri.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Beğenme, karıştırma ve Spotify ses düzeyiyle oynatıcı.",
+  "core.tpl_spotify_hint": "Çalma listelerin, sıra ve cihazlarınla birlikte oynatıcı.",
   "core.tpl_cinema": "Ev sineması",
   "core.tpl_cinema_hint": "Jellyfin'de oynatılan, parlaklık, ses düzeyi ve sırada ne izleneceği.",
   "core.tpl_printer": "3D yazıcı",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Odak ve iyi oluş",
   "core.pack_focus_hint": "Pomodoro, alışkanlıklar ve akşam için sakin bir sayfa.",
   "core.pack_minimal": "Sade",
-  "core.pack_minimal_hint": "Başucu ekranı için saat ve hava durumu."
+  "core.pack_minimal_hint": "Başucu ekranı için saat ve hava durumu.",
+  "core.tpl_github_inbox": "GitHub gelen kutusu",
+  "core.tpl_github_inbox_hint": "Bildirimler, sana atanan issue'lar ve seni bekleyen incelemeler.",
+  "core.tpl_spotify_library": "Spotify kitaplığı",
+  "core.tpl_spotify_library_hint": "Spotify'da arama, son dinlediklerin ve en çok dinlediğin şarkılar."
 }

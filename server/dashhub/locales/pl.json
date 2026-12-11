@@ -398,7 +398,7 @@
   "core.tpl_agents": "Agenci AI",
   "core.tpl_agents_hint": "Trwające sesje, pozostały limit i powiadomienia.",
   "core.tpl_github": "Pull requesty i CI",
-  "core.tpl_github_hint": "Przebiegi workflow, otwarte pull requesty i czekające recenzje.",
+  "core.tpl_github_hint": "CI twoich repozytoriów, twoje pull requesty i twój wkład.",
   "core.tpl_coding_stats": "Czas kodowania",
   "core.tpl_coding_stats_hint": "Czas na projekt i język oraz mapa całego roku.",
   "core.tpl_deep_work": "Głęboka praca",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Tekst piosenki",
   "core.tpl_lyrics_hint": "Duży zsynchronizowany tekst nad smukłym odtwarzaczem.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "Odtwarzacz z polubieniem, losowaniem i głośnością Spotify.",
+  "core.tpl_spotify_hint": "Odtwarzacz z twoimi playlistami, kolejką i urządzeniami.",
   "core.tpl_cinema": "Kino domowe",
   "core.tpl_cinema_hint": "Co leci na Jellyfin, jasność, głośność i co obejrzeć dalej.",
   "core.tpl_printer": "Drukarka 3D",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Skupienie i dobre samopoczucie",
   "core.pack_focus_hint": "Pomodoro, nawyki i spokojna strona na wieczór.",
   "core.pack_minimal": "Minimalny",
-  "core.pack_minimal_hint": "Zegar i pogoda na ekran przy łóżku."
+  "core.pack_minimal_hint": "Zegar i pogoda na ekran przy łóżku.",
+  "core.tpl_github_inbox": "Skrzynka GitHub",
+  "core.tpl_github_inbox_hint": "Powiadomienia, przypisane do ciebie issues i recenzje, które na ciebie czekają.",
+  "core.tpl_spotify_library": "Biblioteka Spotify",
+  "core.tpl_spotify_library_hint": "Wyszukiwanie w Spotify, ostatnio słuchane i twoje najczęściej słuchane utwory."
 }

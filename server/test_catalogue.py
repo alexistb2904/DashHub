@@ -65,7 +65,7 @@ ctx = catalogue.Context(host, [{"name": "Steam", "path": "Steam.lnk", "process":
 out = catalogue.catalogue(ctx, {"steam", "obs64"})
 ids = [t["id"] for t in out["templates"]]
 assert len(ids) == len(set(ids)) == len(catalogue.TEMPLATES), "every template is offered once"
-assert 45 <= len(ids) <= 60, len(ids)
+assert 45 <= len(ids) <= 65, len(ids)
 for item in out["templates"]:
     template = catalogue.BY_ID[item["id"]]
     assert item["name"] and item["description"] and item["tags"], item["id"]
@@ -81,6 +81,17 @@ assert out["templates"][0]["page"]["widgets"][0]["id"] != catalogue.catalogue(ct
 pages = {t["id"]: t["page"] for t in out["templates"]}
 assert pages["screen_time"].get("requires") == "activity" and pages["obs_live"].get("requires") == "obs"
 assert "requires" not in pages["focus"], "a page that mixes extensions stays when one of them is turned off"
+# Once Spotify is set up, the music slots get its player, which still shows the PC's media while Spotify is idle.
+assert "media.player" in {w["type"] for w in pages["focus"]["widgets"]}
+tuned = catalogue.Context(host, [])
+tuned.ready = tuned.ready | {"spotify"}
+spotted = {t["id"]: t["page"] for t in catalogue.catalogue(tuned)["templates"]}
+for tid in ("focus", "lyrics", "study", "workbench", "game_hud", "music"):
+    check_page(spotted[tid], tid)
+    assert "media.player" not in {w["type"] for w in spotted[tid]["widgets"]}, tid
+assert [w["type"] for w in spotted["game_hud"]["widgets"]].count("spotify.player") == 2, "the Discord slot falls back to Spotify too"
+assert {"spotify.player", "spotify.queue"} <= {w["type"] for w in spotted["music"]["widgets"]}
+assert spotted["spotify_library"].get("requires") == "spotify"
 home = pages["home"]
 assert any(a.get("path") == "Steam.lnk" for w in home["widgets"] for a in w.get("actions", [])), "the home page launches a found app"
 

@@ -398,7 +398,7 @@
   "core.tpl_agents": "AI agents",
   "core.tpl_agents_hint": "Running sessions, usage left and notifications.",
   "core.tpl_github": "Pull requests and CI",
-  "core.tpl_github_hint": "Workflow runs, open pull requests and reviews waiting.",
+  "core.tpl_github_hint": "The CI of your repositories, your pull requests and your contributions.",
   "core.tpl_coding_stats": "Coding time",
   "core.tpl_coding_stats_hint": "Time per project and language, with a yearly heatmap.",
   "core.tpl_deep_work": "Deep work",
@@ -444,7 +444,7 @@
   "core.tpl_lyrics": "Lyrics",
   "core.tpl_lyrics_hint": "Large synced lyrics over a slim player.",
   "core.tpl_spotify": "Spotify",
-  "core.tpl_spotify_hint": "The player with like, shuffle and Spotify volume.",
+  "core.tpl_spotify_hint": "The player with your playlists, the queue and your devices.",
   "core.tpl_cinema": "Home cinema",
   "core.tpl_cinema_hint": "What's on Jellyfin, brightness, volume and what to watch next.",
   "core.tpl_printer": "3D printer",
@@ -488,5 +488,9 @@
   "core.pack_focus": "Focus and wellbeing",
   "core.pack_focus_hint": "A pomodoro, habits and a calm page for the evening.",
   "core.pack_minimal": "Minimal",
-  "core.pack_minimal_hint": "A clock and the weather for a bedside screen."
+  "core.pack_minimal_hint": "A clock and the weather for a bedside screen.",
+  "core.tpl_github_inbox": "GitHub inbox",
+  "core.tpl_github_inbox_hint": "Notifications, the issues assigned to you and the reviews waiting for you.",
+  "core.tpl_spotify_library": "Spotify library",
+  "core.tpl_spotify_library_hint": "Search Spotify, what you played lately and your top songs."
 }

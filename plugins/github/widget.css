@@ -316,3 +316,62 @@
     min-height: 30px;
   }
 }
+
+.github-head .lit {
+  color: var(--accent-hi);
+}
+
+/* Contributions: today, the week and the streak above a heatmap in four shades of the accent */
+.github-activity {
+  gap: 6px;
+  padding: 10px 14px 8px;
+}
+
+.github-activity-top {
+  display: flex;
+  gap: 4px 18px;
+}
+
+.github-activity-top .github-count {
+  gap: 6px;
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.github-activity-top .github-count b {
+  font-size: calc(18px * var(--ts, 1));
+}
+
+.github-heat {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.github-heat rect { fill: var(--raise); }
+.github-heat .github-heat-1 { fill: color-mix(in srgb, var(--accent-hi) 30%, var(--raise)); }
+.github-heat .github-heat-2 { fill: color-mix(in srgb, var(--accent-hi) 55%, var(--raise)); }
+.github-heat .github-heat-3 { fill: color-mix(in srgb, var(--accent-hi) 78%, var(--raise)); }
+.github-heat .github-heat-4 { fill: var(--accent-hi); }
+
+.github-activity-year {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-height: 150px) {
+  .github-activity-year {
+    display: none;
+  }
+}
+
+@container (max-height: 74px) {
+  .github-heat {
+    display: none;
+  }
+
+  .github-activity {
+    justify-content: center;
+  }
+}
