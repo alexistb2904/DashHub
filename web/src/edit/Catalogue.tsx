@@ -201,7 +201,8 @@ export function Catalogue({ data, pick, onPick, packAction, start, busy, childre
   return (
     <div class="cat">
       <div class="cat-bar">
-        <div class="cat-filters" ref={chips} role="radiogroup" aria-label={t("editor.catalogue_filter")} onKeyDown={move}>
+        <div class="cat-filters" ref={chips} role="radiogroup" aria-label={t("editor.catalogue_filter")} onKeyDown={move}
+          onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; }}>
           {choices.map(([id, icon, label]) => {
             const on = !needle && filter === id;
             return (

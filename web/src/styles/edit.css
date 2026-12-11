@@ -6844,12 +6844,11 @@ button.sm-key:active {
   display: flex;
   gap: 6px;
   min-width: 0;
-  padding: 4px 32px 8px 4px;
+  padding: 4px 32px 4px 4px;
   overflow-x: auto;
   scroll-padding-inline: 8px 40px;
   mask-image: linear-gradient(to right, rgb(0 0 0) calc(100% - 32px), transparent);
-  scrollbar-color: var(--line) transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 
 .cat-filter {
