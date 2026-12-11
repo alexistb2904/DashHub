@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "Şarkıda kelime zamanlaması yoksa tüm satırı göster",
   "media.whole_line_help": "Bu kapalıyken DashHub her kelimenin ne zaman söylendiğini satırın uzunluğundan tahmin eder. Açıkken kelime zamanlaması olmayan bir satır, tüm şarkı sözü stillerinde bir anda görünür. Kelime kelime zamanlanmış şarkılar animasyonlarını korur.",
   "media.only_the_title_and_artist_are": "LRCLIB, Unison, lrc.red ve lrcmux'a yalnızca başlık ve sanatçı gönderilir, o da yalnızca bir ekran şarkı sözlerini gösterirken.",
+  "media.now_playing_any_app": "Şimdi çalan (her uygulama)",
   "media.lyrics_text": "Şarkı sözleri",
   "media.next_text": "Sonraki",
   "media.previous": "Önceki",

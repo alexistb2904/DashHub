@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "방송이 스스로 멈췄어요",
   "obs.the_stream_stopped_by_itself_hint": "중지 요청 없이 OBS가 방송을 끝냈어요. 연결을 확인하세요.",
   "obs.password_refused": "OBS가 비밀번호를 거부했어요",
-  "obs.check_the_password": "확장 프로그램 > OBS Studio에서 확인하세요."
+  "obs.check_the_password": "확장 프로그램 > OBS Studio에서 확인하세요.",
+  "obs.setup_help": "OBS에서 도구 > WebSocket 서버 설정을 열고 WebSocket 서버 활성화를 체크하세요. OBS가 이 PC에서 실행 중이면 DashHub가 비밀번호를 자동으로 읽어요."
 }

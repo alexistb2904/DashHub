@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Wybierz scenę.",
   "hue.pick_a_color": "Wybierz kolor lub wpisz kod, np. #ff8800.",
   "hue.no_colors": "To światło świeci tylko na biało. Ustaw zamiast tego temperaturę bieli.",
-  "hue.no_white_temperature": "To światło nie może zmieniać temperatury bieli."
+  "hue.no_white_temperature": "To światło nie może zmieniać temperatury bieli.",
+  "hue.setup_help": "DashHub sam znajduje mostek Hue w twojej sieci. Za pierwszym razem naciśnij okrągły przycisk na mostku, gdy poprosi o to wiersz stanu."
 }

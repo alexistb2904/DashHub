@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "读取频道消息",
   "discord.read_channel_messages_help": "用于“频道消息”小组件。仅当页面上有此类小组件时，Discord 才会请求一次读取消息的权限（messages.read）。",
   "discord.soundboard": "音效板",
+  "discord.discord_soundboard": "Discord 音效板",
   "discord.follow_my_call": "显示我的通话聊天",
   "discord.follow_my_call_help": "在语音频道或通话中时，优先显示其聊天。",
   "discord.pinned_channels": "置顶频道",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "在 Discord 中打开频道",
   "discord.pick_a_channel": "请选择频道",
   "discord.play_a_soundboard_sound": "播放 Discord 音效板声音",
+  "discord.discord_sound": "Discord 音效",
   "discord.pick_a_sound_in_the_button_settings": "请在按键设置中选择声音",
   "discord.discord_login_refused": "Discord 登录被拒绝",
   "discord.see_the_discord_extension_on_the_pc": "请在电脑上的编辑器中打开“扩展 > Discord”查看原因。",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "正在加载声音…",
   "discord.soundboard_unavailable": "音效板不可用",
   "discord.no_sounds": "没有声音",
-  "discord.pick_sounds_in_the_editor": "请在编辑器中选择声音，或将列表留空。"
+  "discord.pick_sounds_in_the_editor": "请在编辑器中选择声音，或将列表留空。",
+  "discord.setup_help": "DashHub 需要你自己的一个小应用才能连接 Discord。免费，大约两分钟：按照下方第一个输入框下的步骤操作。"
 }

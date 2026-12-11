@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Leggi i messaggi dei canali",
   "discord.read_channel_messages_help": "Per il widget Messaggi dei canali. Discord chiede una volta il permesso di leggere i messaggi (messages.read), solo mentre un widget del genere è su una pagina.",
   "discord.soundboard": "Soundboard",
+  "discord.discord_soundboard": "Soundboard Discord",
   "discord.follow_my_call": "Mostra la chat della mia chiamata",
   "discord.follow_my_call_help": "Mentre sei in un canale vocale o in una chiamata, la sua chat compare per prima.",
   "discord.pinned_channels": "Canali fissati",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Apri un canale in Discord",
   "discord.pick_a_channel": "scegli un canale",
   "discord.play_a_soundboard_sound": "Riproduci un suono della soundboard di Discord",
+  "discord.discord_sound": "Suono Discord",
   "discord.pick_a_sound_in_the_button_settings": "scegli un suono nelle impostazioni del pulsante",
   "discord.discord_login_refused": "Accesso a Discord rifiutato",
   "discord.see_the_discord_extension_on_the_pc": "Apri Estensioni, poi Discord, nell'editor sul PC per scoprire perché.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Caricamento dei suoni…",
   "discord.soundboard_unavailable": "Soundboard non disponibile",
   "discord.no_sounds": "Nessun suono",
-  "discord.pick_sounds_in_the_editor": "Scegli i suoni nell'editor o lascia la lista vuota."
+  "discord.pick_sounds_in_the_editor": "Scegli i suoni nell'editor o lascia la lista vuota.",
+  "discord.setup_help": "Discord ha bisogno di una piccola app tutta tua prima che DashHub possa collegarsi. È gratuita e richiede circa due minuti: segui i passaggi indicati sotto il primo campo."
 }

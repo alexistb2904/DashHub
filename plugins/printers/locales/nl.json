@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "Temperaturen tonen",
   "printers.open_details_on_tap": "Details openen bij tikken",
   "printers.all_printers": "3D-printers",
+  "printers.one_printer": "Eén 3D-printer",
   "printers.choose_a_printer": "Kies een printertype en vul het adres in om je 3D-printers te zien.",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "Printer {n}",

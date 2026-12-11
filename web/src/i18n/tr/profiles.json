@@ -54,5 +54,7 @@
   "profiles.to_approve": "Sen onaylayana kadar kapalı",
   "profiles.to_approve_hint": "Bu profil içe aktarıldı. Bu öğeler PC'ni, evini veya hesaplarını kontrol edebilir, bu yüzden sen açana kadar kapalı kalırlar.",
   "profiles.turn_them_on": "Aç",
-  "profiles.one_page": "1 sayfa"
+  "profiles.one_page": "1 sayfa",
+  "profiles.from_catalogue": "Katalogdan yeni profil",
+  "profiles.profile_created": "Profil oluşturuldu: {name}"
 }

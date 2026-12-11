@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Kanaalberichten lezen",
   "discord.read_channel_messages_help": "Voor de widget Kanaalberichten. Discord vraagt één keer om toestemming om berichten te lezen (messages.read), alleen zolang zo'n widget op een pagina staat.",
   "discord.soundboard": "Soundboard",
+  "discord.discord_soundboard": "Discord-soundboard",
   "discord.follow_my_call": "Chat van mijn gesprek tonen",
   "discord.follow_my_call_help": "Zolang je in een spraakkanaal of gesprek zit, verschijnt de chat daarvan als eerste.",
   "discord.pinned_channels": "Vastgezette kanalen",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Kanaal openen in Discord",
   "discord.pick_a_channel": "kies een kanaal",
   "discord.play_a_soundboard_sound": "Geluid van de Discord-soundboard afspelen",
+  "discord.discord_sound": "Discord-geluid",
   "discord.pick_a_sound_in_the_button_settings": "kies een geluid in de instellingen van de knop",
   "discord.discord_login_refused": "Inloggen bij Discord geweigerd",
   "discord.see_the_discord_extension_on_the_pc": "Open Extensies en dan Discord in de editor op de pc om te zien waarom.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Geluiden laden…",
   "discord.soundboard_unavailable": "Soundboard niet beschikbaar",
   "discord.no_sounds": "Geen geluiden",
-  "discord.pick_sounds_in_the_editor": "Kies geluiden in de editor, of laat de lijst leeg."
+  "discord.pick_sounds_in_the_editor": "Kies geluiden in de editor, of laat de lijst leeg.",
+  "discord.setup_help": "Discord heeft een eigen kleine app nodig voordat DashHub erbij kan. Dat is gratis en kost ongeveer twee minuten: volg de stappen onder het eerste veld hieronder."
 }

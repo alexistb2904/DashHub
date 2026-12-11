@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Kies een scène.",
   "hue.pick_a_color": "Kies een kleur of vul een code in zoals #ff8800.",
   "hue.no_colors": "Deze lamp toont alleen wit. Stel in plaats daarvan de kleurtemperatuur in.",
-  "hue.no_white_temperature": "Deze lamp kan de kleurtemperatuur niet wijzigen."
+  "hue.no_white_temperature": "Deze lamp kan de kleurtemperatuur niet wijzigen.",
+  "hue.setup_help": "DashHub vindt de Hue Bridge op je netwerk vanzelf. Druk de eerste keer op de ronde knop op de bridge als de statusregel daarom vraagt."
 }

@@ -12,6 +12,7 @@
   "soundboard.nowhere_else": "ほかには再生しない",
   "soundboard.the_output_of_the_extension": "拡張機能で設定した出力",
   "soundboard.sound": "サウンド",
+  "soundboard.soundboard_sound": "サウンドボードのサウンド",
   "soundboard.sound_help": "サウンドのフォルダー内のファイル、または PC 上の任意のファイルのフルパス。",
   "soundboard.volume": "音量",
   "soundboard.percent": "%",

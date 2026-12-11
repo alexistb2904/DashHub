@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Читать сообщения каналов",
   "discord.read_channel_messages_help": "Для виджета «Сообщения каналов». Discord один раз запрашивает разрешение читать сообщения (messages.read), только пока такой виджет есть на странице.",
   "discord.soundboard": "Звуковая панель",
+  "discord.discord_soundboard": "Звуковая панель Discord",
   "discord.follow_my_call": "Показывать чат моего звонка",
   "discord.follow_my_call_help": "Пока вы в голосовом канале или звонке, его чат показывается первым.",
   "discord.pinned_channels": "Закреплённые каналы",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Открыть канал в Discord",
   "discord.pick_a_channel": "выберите канал",
   "discord.play_a_soundboard_sound": "Воспроизвести звук звуковой панели Discord",
+  "discord.discord_sound": "Звук Discord",
   "discord.pick_a_sound_in_the_button_settings": "выберите звук в настройках кнопки",
   "discord.discord_login_refused": "Discord отклонил вход",
   "discord.see_the_discord_extension_on_the_pc": "Откройте «Расширения», затем Discord в редакторе на ПК, чтобы узнать причину.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Загрузка звуков…",
   "discord.soundboard_unavailable": "Звуковая панель недоступна",
   "discord.no_sounds": "Нет звуков",
-  "discord.pick_sounds_in_the_editor": "Выберите звуки в редакторе или оставьте список пустым."
+  "discord.pick_sounds_in_the_editor": "Выберите звуки в редакторе или оставьте список пустым.",
+  "discord.setup_help": "Чтобы DashHub мог подключиться к Discord, нужно собственное небольшое приложение. Это бесплатно и занимает около двух минут: выполните шаги под первым полем ниже."
 }

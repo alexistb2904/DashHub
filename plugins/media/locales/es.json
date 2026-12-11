@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "Mostrar la línea entera cuando una canción no tiene tiempos por palabra",
   "media.whole_line_help": "Sin esto, DashHub calcula cuándo se canta cada palabra a partir de la longitud de la línea. Con esto, una línea sin tiempos por palabra aparece entera de golpe, en todos los estilos de letra. Las canciones sincronizadas palabra por palabra conservan su animación.",
   "media.only_the_title_and_artist_are": "Solo el título y el artista se envían a LRCLIB, Unison, lrc.red y lrcmux, y solo cuando una pantalla muestra la letra.",
+  "media.now_playing_any_app": "Reproduciendo ahora (cualquier app)",
   "media.lyrics_text": "Letra",
   "media.next_text": "Siguiente",
   "media.previous": "Anterior",

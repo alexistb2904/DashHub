@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "Показывать температуру",
   "printers.open_details_on_tap": "Открывать подробности по нажатию",
   "printers.all_printers": "3D-принтеры",
+  "printers.one_printer": "Один 3D-принтер",
   "printers.choose_a_printer": "Выберите тип принтера и введите его адрес, чтобы видеть свои 3D-принтеры.",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "Принтер {n}",

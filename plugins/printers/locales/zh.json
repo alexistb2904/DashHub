@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "显示温度",
   "printers.open_details_on_tap": "点按时打开详情",
   "printers.all_printers": "3D 打印机",
+  "printers.one_printer": "单台 3D 打印机",
   "printers.choose_a_printer": "选择打印机类型并输入地址，即可查看你的 3D 打印机。",
   "printers.name_problem": "{name}：{problem}",
   "printers.printer_n": "打印机 {n}",

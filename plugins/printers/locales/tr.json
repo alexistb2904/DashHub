@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "Sıcaklıkları göster",
   "printers.open_details_on_tap": "Dokununca ayrıntıları aç",
   "printers.all_printers": "3D yazıcılar",
+  "printers.one_printer": "Tek bir 3D yazıcı",
   "printers.choose_a_printer": "3D yazıcılarını görmek için bir yazıcı türü seç ve adresini gir.",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "Yazıcı {n}",

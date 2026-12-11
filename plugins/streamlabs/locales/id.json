@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Mixer Streamlabs",
   "streamlabs.sources_to_show": "Sumber yang ditampilkan",
   "streamlabs.sources_to_show_help": "Kosongkan untuk menampilkan sumber audio dari adegan saat ini.",
+  "streamlabs.streamlabs_alerts": "Alert Streamlabs",
   "streamlabs.stream_time": "Durasi siaran",
   "streamlabs.record_time": "Durasi rekaman",
   "streamlabs.dropped_frames": "Frame hilang",

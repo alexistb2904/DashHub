@@ -54,5 +54,7 @@
   "profiles.to_approve": "Dinonaktifkan sampai Anda menyetujuinya",
   "profiles.to_approve_hint": "Profil ini diimpor. Item ini dapat mengontrol PC, rumah, atau akun Anda, jadi tetap nonaktif sampai Anda mengaktifkannya.",
   "profiles.turn_them_on": "Aktifkan",
-  "profiles.one_page": "1 halaman"
+  "profiles.one_page": "1 halaman",
+  "profiles.from_catalogue": "Profil baru dari katalog",
+  "profiles.profile_created": "Profil dibuat: {name}"
 }

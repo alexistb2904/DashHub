@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "请选择场景。",
   "hue.pick_a_color": "请选择颜色，或输入颜色代码，例如 #ff8800。",
   "hue.no_colors": "这盏灯只能显示白光。请改为设置白光色温。",
-  "hue.no_white_temperature": "这盏灯无法调节白光色温。"
+  "hue.no_white_temperature": "这盏灯无法调节白光色温。",
+  "hue.setup_help": "DashHub 会自动在你的网络中找到 Hue Bridge。第一次使用时，在状态行提示后按下 Bridge 上的圆形按钮。"
 }

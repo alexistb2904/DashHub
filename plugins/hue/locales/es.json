@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Elige una escena.",
   "hue.pick_a_color": "Elige un color o escribe un código como #ff8800.",
   "hue.no_colors": "Esta luz solo muestra blanco. Ajusta su temperatura del blanco.",
-  "hue.no_white_temperature": "Esta luz no puede cambiar su temperatura del blanco."
+  "hue.no_white_temperature": "Esta luz no puede cambiar su temperatura del blanco.",
+  "hue.setup_help": "DashHub encuentra solo el Hue Bridge en tu red. La primera vez, pulsa el botón redondo del bridge cuando te lo pida la línea de estado."
 }

@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Streamlabs ミキサー",
   "streamlabs.sources_to_show": "表示するソース",
   "streamlabs.sources_to_show_help": "空欄にすると、現在のシーンの音声ソースを表示します。",
+  "streamlabs.streamlabs_alerts": "Streamlabs のアラート",
   "streamlabs.stream_time": "配信時間",
   "streamlabs.record_time": "録画時間",
   "streamlabs.dropped_frames": "ドロップフレーム",

@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "De hele regel tonen als een nummer geen timing per woord heeft",
   "media.whole_line_help": "Zonder dit schat DashHub wanneer elk woord wordt gezongen op basis van de lengte van de regel. Met dit aan verschijnt een regel zonder timing per woord in één keer, in elke songtekststijl. Nummers met timing per woord houden hun animatie.",
   "media.only_the_title_and_artist_are": "Alleen de titel en de artiest worden naar LRCLIB, Unison, lrc.red en lrcmux gestuurd, en alleen als een scherm de songtekst toont.",
+  "media.now_playing_any_app": "Nu aan het spelen (elke app)",
   "media.lyrics_text": "Songtekst",
   "media.next_text": "Volgende",
   "media.previous": "Vorige",

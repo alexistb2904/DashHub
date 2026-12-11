@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "La diretta si è fermata da sola",
   "obs.the_stream_stopped_by_itself_hint": "OBS l'ha terminata senza una richiesta di arresto. Controlla la connessione.",
   "obs.password_refused": "OBS ha rifiutato la password",
-  "obs.check_the_password": "Controllala in Estensioni, OBS Studio."
+  "obs.check_the_password": "Controllala in Estensioni, OBS Studio.",
+  "obs.setup_help": "In OBS, apri Strumenti, Impostazioni del server WebSocket e spunta Abilita il server WebSocket. Quando OBS è in esecuzione su questo PC, DashHub legge la password da solo."
 }

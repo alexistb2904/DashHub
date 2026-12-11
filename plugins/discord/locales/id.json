@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Baca pesan saluran",
   "discord.read_channel_messages_help": "Untuk widget Pesan saluran. Discord meminta izin sekali untuk membaca pesan (messages.read), hanya selama widget tersebut ada di halaman.",
   "discord.soundboard": "Soundboard",
+  "discord.discord_soundboard": "Soundboard Discord",
   "discord.follow_my_call": "Tampilkan chat panggilan saya",
   "discord.follow_my_call_help": "Selama Anda berada di saluran suara atau panggilan, chat-nya ditampilkan lebih dulu.",
   "discord.pinned_channels": "Saluran yang disematkan",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Buka saluran di Discord",
   "discord.pick_a_channel": "pilih saluran",
   "discord.play_a_soundboard_sound": "Putar suara soundboard Discord",
+  "discord.discord_sound": "Suara Discord",
   "discord.pick_a_sound_in_the_button_settings": "pilih suara di pengaturan tombol",
   "discord.discord_login_refused": "Login Discord ditolak",
   "discord.see_the_discord_extension_on_the_pc": "Buka Ekstensi, lalu Discord, di editor pada PC untuk melihat penyebabnya.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Memuat suara…",
   "discord.soundboard_unavailable": "Soundboard tidak tersedia",
   "discord.no_sounds": "Tidak ada suara",
-  "discord.pick_sounds_in_the_editor": "Pilih suara di editor, atau kosongkan daftar."
+  "discord.pick_sounds_in_the_editor": "Pilih suara di editor, atau kosongkan daftar.",
+  "discord.setup_help": "Discord memerlukan aplikasi kecil milik Anda sendiri agar DashHub bisa terhubung. Gratis dan butuh sekitar dua menit: ikuti langkah di bawah kolom pertama di bawah ini."
 }

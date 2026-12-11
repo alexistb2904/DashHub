@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "Ganze Zeile anzeigen, wenn ein Song kein Wort-Timing hat",
   "media.whole_line_help": "Ohne diese Option schätzt DashHub anhand der Zeilenlänge, wann jedes Wort gesungen wird. Mit ihr erscheint eine Zeile ohne Wort-Timing auf einmal, in jedem Songtext-Stil. Songs mit Timing pro Wort behalten ihre Animation.",
   "media.only_the_title_and_artist_are": "Nur Titel und Interpret werden an LRCLIB, Unison, lrc.red und lrcmux gesendet, und nur, wenn ein Bildschirm den Songtext zeigt.",
+  "media.now_playing_any_app": "Läuft gerade (jede App)",
   "media.lyrics_text": "Songtext",
   "media.next_text": "Weiter",
   "media.previous": "Zurück",

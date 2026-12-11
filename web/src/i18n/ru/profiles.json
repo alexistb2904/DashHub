@@ -54,5 +54,7 @@
   "profiles.to_approve": "Выключены до вашего одобрения",
   "profiles.to_approve_hint": "Этот профиль импортирован. Эти элементы могут управлять вашим ПК, домом или учётными записями, поэтому они выключены, пока вы их не включите.",
   "profiles.turn_them_on": "Включить их",
-  "profiles.one_page": "1 страница"
+  "profiles.one_page": "1 страница",
+  "profiles.from_catalogue": "Новый профиль из каталога",
+  "profiles.profile_created": "Профиль создан: {name}"
 }

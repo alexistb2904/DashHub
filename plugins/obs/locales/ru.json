@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "Трансляция остановилась сама",
   "obs.the_stream_stopped_by_itself_hint": "OBS завершил её без запроса на остановку. Проверьте подключение.",
   "obs.password_refused": "OBS отклонил пароль",
-  "obs.check_the_password": "Проверьте его в разделе «Расширения», OBS Studio."
+  "obs.check_the_password": "Проверьте его в разделе «Расширения», OBS Studio.",
+  "obs.setup_help": "В OBS откройте «Сервис», «Настройки сервера WebSocket» и отметьте «Включить сервер WebSocket». Если OBS работает на этом ПК, DashHub сам прочитает пароль."
 }

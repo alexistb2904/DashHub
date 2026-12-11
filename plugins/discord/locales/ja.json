@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "チャンネルのメッセージを読み取る",
   "discord.read_channel_messages_help": "「チャンネルのメッセージ」ウィジェット用です。このウィジェットがページにある間だけ、Discord がメッセージの読み取り権限 (messages.read) を一度求めます。",
   "discord.soundboard": "サウンドボード",
+  "discord.discord_soundboard": "Discord サウンドボード",
   "discord.follow_my_call": "通話中のチャットを表示",
   "discord.follow_my_call_help": "ボイスチャンネルや通話に参加している間は、そのチャットが最初に表示されます。",
   "discord.pinned_channels": "ピン留めしたチャンネル",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Discord でチャンネルを開く",
   "discord.pick_a_channel": "チャンネルを選んでください",
   "discord.play_a_soundboard_sound": "Discord のサウンドボードを再生",
+  "discord.discord_sound": "Discord のサウンド",
   "discord.pick_a_sound_in_the_button_settings": "ボタンの設定でサウンドを選んでください",
   "discord.discord_login_refused": "Discord のログインが拒否されました",
   "discord.see_the_discord_extension_on_the_pc": "理由を確認するには、PC のエディターで [拡張機能] の [Discord] を開いてください。",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "サウンドを読み込んでいます…",
   "discord.soundboard_unavailable": "サウンドボードを使用できません",
   "discord.no_sounds": "サウンドなし",
-  "discord.pick_sounds_in_the_editor": "エディターでサウンドを選ぶか、リストを空のままにしてください。"
+  "discord.pick_sounds_in_the_editor": "エディターでサウンドを選ぶか、リストを空のままにしてください。",
+  "discord.setup_help": "DashHub が Discord に接続するには、自分専用の小さなアプリが必要です。無料で、2 分ほどで終わります。下の最初の欄の下にある手順に従ってください。"
 }

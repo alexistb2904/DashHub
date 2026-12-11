@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "配信が自動で停止しました",
   "obs.the_stream_stopped_by_itself_hint": "停止のリクエストなしに OBS が配信を終了しました。接続を確認してください。",
   "obs.password_refused": "OBS がパスワードを拒否しました",
-  "obs.check_the_password": "[拡張機能] の [OBS Studio] で確認してください。"
+  "obs.check_the_password": "[拡張機能] の [OBS Studio] で確認してください。",
+  "obs.setup_help": "OBS の [ツール] > [WebSocket サーバー設定] を開き、[WebSocket サーバーを有効にする] にチェックを入れてください。OBS がこの PC で動いている場合、DashHub がパスワードを自動で読み取ります。"
 }

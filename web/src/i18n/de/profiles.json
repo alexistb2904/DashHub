@@ -54,5 +54,7 @@
   "profiles.to_approve": "Aus, bis du sie genehmigst",
   "profiles.to_approve_hint": "Dieses Profil wurde importiert. Diese Elemente können deinen PC, dein Zuhause oder deine Konten steuern, deshalb bleiben sie aus, bis du sie einschaltest.",
   "profiles.turn_them_on": "Einschalten",
-  "profiles.one_page": "1 Seite"
+  "profiles.one_page": "1 Seite",
+  "profiles.from_catalogue": "Neues Profil aus dem Katalog",
+  "profiles.profile_created": "Profil erstellt: {name}"
 }

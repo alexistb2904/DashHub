@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "Yayın kendiliğinden durdu",
   "obs.the_stream_stopped_by_itself_hint": "OBS durdurma isteği olmadan sonlandırdı. Bağlantını kontrol et.",
   "obs.password_refused": "OBS parolayı reddetti",
-  "obs.check_the_password": "Eklentiler, OBS Studio bölümünden kontrol et."
+  "obs.check_the_password": "Eklentiler, OBS Studio bölümünden kontrol et.",
+  "obs.setup_help": "OBS'te Araçlar, WebSocket Sunucu Ayarları'nı aç ve WebSocket sunucusunu etkinleştir seçeneğini işaretle. OBS bu PC'de çalışıyorsa DashHub parolayı kendisi okur."
 }

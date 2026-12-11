@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "Mostra la riga intera quando un brano non ha la sincronizzazione delle parole",
   "media.whole_line_help": "Senza questa opzione, DashHub stima quando viene cantata ogni parola in base alla lunghezza della riga. Con questa opzione, una riga senza sincronizzazione delle parole compare tutta insieme, in ogni stile di testo. I brani sincronizzati parola per parola mantengono la loro animazione.",
   "media.only_the_title_and_artist_are": "Solo titolo e artista vengono inviati a LRCLIB, Unison, lrc.red e lrcmux, e solo quando uno schermo mostra il testo.",
+  "media.now_playing_any_app": "In riproduzione (qualsiasi app)",
   "media.lyrics_text": "Testo",
   "media.next_text": "Successivo",
   "media.previous": "Precedente",

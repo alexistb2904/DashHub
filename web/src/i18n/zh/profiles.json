@@ -54,5 +54,7 @@
   "profiles.to_approve": "在你批准前保持关闭",
   "profiles.to_approve_hint": "此配置文件是导入的。这些项目可以控制你的电脑、家居设备或账户，因此在你开启之前保持关闭。",
   "profiles.turn_them_on": "开启它们",
-  "profiles.one_page": "1 个页面"
+  "profiles.one_page": "1 个页面",
+  "profiles.from_catalogue": "从目录新建配置文件",
+  "profiles.profile_created": "已创建配置文件：{name}"
 }

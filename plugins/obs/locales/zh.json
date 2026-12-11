@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "推流自行停止了",
   "obs.the_stream_stopped_by_itself_hint": "OBS 在没有收到停止请求的情况下结束了推流。请检查网络连接。",
   "obs.password_refused": "OBS 拒绝了密码",
-  "obs.check_the_password": "请在“扩展 > OBS Studio”中检查。"
+  "obs.check_the_password": "请在“扩展 > OBS Studio”中检查。",
+  "obs.setup_help": "在 OBS 中打开“工具 > WebSocket 服务器设置”，勾选“启用 WebSocket 服务器”。OBS 在这台电脑上运行时，DashHub 会自动读取密码。"
 }

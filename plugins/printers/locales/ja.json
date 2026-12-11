@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "温度を表示",
   "printers.open_details_on_tap": "タップで詳細を開く",
   "printers.all_printers": "3D プリンター",
+  "printers.one_printer": "3D プリンター 1 台",
   "printers.choose_a_printer": "3D プリンターを表示するには、プリンターの種類を選んでアドレスを入力してください。",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "プリンター {n}",

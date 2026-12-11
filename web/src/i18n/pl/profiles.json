@@ -54,5 +54,7 @@
   "profiles.to_approve": "Wyłączone do czasu zatwierdzenia",
   "profiles.to_approve_hint": "Ten profil został zaimportowany. Te elementy mogą sterować komputerem, domem lub kontami, więc pozostają wyłączone, dopóki ich nie włączysz.",
   "profiles.turn_them_on": "Włącz je",
-  "profiles.one_page": "1 strona"
+  "profiles.one_page": "1 strona",
+  "profiles.from_catalogue": "Nowy profil z katalogu",
+  "profiles.profile_created": "Utworzono profil: {name}"
 }

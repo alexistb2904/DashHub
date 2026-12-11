@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "Stream sam się zatrzymał",
   "obs.the_stream_stopped_by_itself_hint": "OBS zakończył go bez polecenia zatrzymania. Sprawdź połączenie.",
   "obs.password_refused": "OBS odrzucił hasło",
-  "obs.check_the_password": "Sprawdź je w Rozszerzenia, OBS Studio."
+  "obs.check_the_password": "Sprawdź je w Rozszerzenia, OBS Studio.",
+  "obs.setup_help": "W OBS otwórz Narzędzia, Ustawienia serwera WebSocket i zaznacz Włącz serwer WebSocket. Gdy OBS działa na tym komputerze, DashHub sam odczyta hasło."
 }

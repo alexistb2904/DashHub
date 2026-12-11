@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "単語のタイミングがない曲は行全体を表示",
   "media.whole_line_help": "オフの場合、DashHub は行の長さから各単語が歌われるタイミングを推測します。オンの場合、単語のタイミングがない行はどの歌詞スタイルでも一度に表示されます。単語単位のタイミングがある曲はアニメーションが維持されます。",
   "media.only_the_title_and_artist_are": "LRCLIB、Unison、lrc.red、lrcmux に送信されるのは曲名とアーティストだけで、画面に歌詞が表示されている場合のみです。",
+  "media.now_playing_any_app": "再生中 (すべてのアプリ)",
   "media.lyrics_text": "歌詞",
   "media.next_text": "次へ",
   "media.previous": "前へ",

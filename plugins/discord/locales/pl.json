@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Odczytuj wiadomości z kanałów",
   "discord.read_channel_messages_help": "Dla widżetu Wiadomości z kanałów. Discord raz prosi o zgodę na odczyt wiadomości (messages.read), tylko gdy taki widżet jest na stronie.",
   "discord.soundboard": "Soundboard",
+  "discord.discord_soundboard": "Soundboard Discorda",
   "discord.follow_my_call": "Pokazuj czat mojej rozmowy",
   "discord.follow_my_call_help": "Gdy jesteś na kanale głosowym lub w rozmowie, jej czat jest pokazywany jako pierwszy.",
   "discord.pinned_channels": "Przypięte kanały",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Otwórz kanał na Discordzie",
   "discord.pick_a_channel": "wybierz kanał",
   "discord.play_a_soundboard_sound": "Odtwórz dźwięk z soundboardu Discorda",
+  "discord.discord_sound": "Dźwięk z Discorda",
   "discord.pick_a_sound_in_the_button_settings": "wybierz dźwięk w ustawieniach przycisku",
   "discord.discord_login_refused": "Discord odrzucił logowanie",
   "discord.see_the_discord_extension_on_the_pc": "Otwórz Rozszerzenia, a potem Discord, w edytorze na komputerze, aby zobaczyć przyczynę.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Wczytywanie dźwięków…",
   "discord.soundboard_unavailable": "Soundboard niedostępny",
   "discord.no_sounds": "Brak dźwięków",
-  "discord.pick_sounds_in_the_editor": "Wybierz dźwięki w edytorze lub zostaw listę pustą."
+  "discord.pick_sounds_in_the_editor": "Wybierz dźwięki w edytorze lub zostaw listę pustą.",
+  "discord.setup_help": "Discord wymaga twojej własnej małej aplikacji, zanim DashHub się z nim połączy. To nic nie kosztuje i zajmuje około dwóch minut: wykonaj kroki opisane pod pierwszym polem poniżej."
 }

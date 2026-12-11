@@ -54,5 +54,7 @@
   "profiles.to_approve": "承認するまでオフ",
   "profiles.to_approve_hint": "このプロファイルはインポートされたものです。これらのアイテムは PC、スマートホーム、アカウントを操作できるため、オンにするまでオフのままです。",
   "profiles.turn_them_on": "オンにする",
-  "profiles.one_page": "1 ページ"
+  "profiles.one_page": "1 ページ",
+  "profiles.from_catalogue": "カタログから新しいプロファイル",
+  "profiles.profile_created": "プロファイルを作成しました: {name}"
 }

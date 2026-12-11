@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Streamlabs 混音器",
   "streamlabs.sources_to_show": "要显示的来源",
   "streamlabs.sources_to_show_help": "留空则显示当前场景的音频来源。",
+  "streamlabs.streamlabs_alerts": "Streamlabs 提醒",
   "streamlabs.stream_time": "推流时长",
   "streamlabs.record_time": "录制时长",
   "streamlabs.dropped_frames": "丢帧",

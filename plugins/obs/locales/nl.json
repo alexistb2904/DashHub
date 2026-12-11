@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "De stream is vanzelf gestopt",
   "obs.the_stream_stopped_by_itself_hint": "OBS heeft hem beëindigd zonder stopverzoek. Controleer je verbinding.",
   "obs.password_refused": "OBS heeft het wachtwoord geweigerd",
-  "obs.check_the_password": "Controleer het bij Extensies, OBS Studio."
+  "obs.check_the_password": "Controleer het bij Extensies, OBS Studio.",
+  "obs.setup_help": "Open in OBS Hulpmiddelen, WebSocket-serverinstellingen en vink WebSocket-server inschakelen aan. Als OBS op deze pc draait, leest DashHub het wachtwoord vanzelf."
 }

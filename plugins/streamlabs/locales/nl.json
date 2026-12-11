@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Streamlabs-mixer",
   "streamlabs.sources_to_show": "Te tonen bronnen",
   "streamlabs.sources_to_show_help": "Laat leeg om de audiobronnen van de huidige scène te tonen.",
+  "streamlabs.streamlabs_alerts": "Streamlabs-alerts",
   "streamlabs.stream_time": "Streamtijd",
   "streamlabs.record_time": "Opnametijd",
   "streamlabs.dropped_frames": "Overgeslagen frames",

@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "Tampilkan suhu",
   "printers.open_details_on_tap": "Buka detail saat diketuk",
   "printers.all_printers": "Printer 3D",
+  "printers.one_printer": "Satu printer 3D",
   "printers.choose_a_printer": "Pilih jenis printer dan masukkan alamatnya untuk melihat printer 3D Anda.",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "Printer {n}",

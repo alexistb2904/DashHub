@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "A transmissão parou sozinha",
   "obs.the_stream_stopped_by_itself_hint": "O OBS a encerrou sem um pedido de parada. Verifique sua conexão.",
   "obs.password_refused": "O OBS recusou a senha",
-  "obs.check_the_password": "Verifique em Extensões, OBS Studio."
+  "obs.check_the_password": "Verifique em Extensões, OBS Studio.",
+  "obs.setup_help": "No OBS, abra Ferramentas, Configurações do servidor WebSocket e marque Ativar servidor WebSocket. Quando o OBS roda neste PC, o DashHub lê a senha sozinho."
 }

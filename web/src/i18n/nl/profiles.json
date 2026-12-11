@@ -54,5 +54,7 @@
   "profiles.to_approve": "Uit tot je ze goedkeurt",
   "profiles.to_approve_hint": "Dit profiel is geïmporteerd. Deze items kunnen je pc, je huis of je accounts bedienen, dus ze blijven uit tot je ze aanzet.",
   "profiles.turn_them_on": "Aanzetten",
-  "profiles.one_page": "1 pagina"
+  "profiles.one_page": "1 pagina",
+  "profiles.from_catalogue": "Nieuw profiel uit de catalogus",
+  "profiles.profile_created": "Profiel gemaakt: {name}"
 }

@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Микшер Streamlabs",
   "streamlabs.sources_to_show": "Показываемые источники",
   "streamlabs.sources_to_show_help": "Оставьте пустым, чтобы показывать источники звука текущей сцены.",
+  "streamlabs.streamlabs_alerts": "Оповещения Streamlabs",
   "streamlabs.stream_time": "Время трансляции",
   "streamlabs.record_time": "Время записи",
   "streamlabs.dropped_frames": "Пропущенные кадры",

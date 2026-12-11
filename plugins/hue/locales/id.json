@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Pilih adegan.",
   "hue.pick_a_color": "Pilih warna, atau masukkan kode seperti #ff8800.",
   "hue.no_colors": "Lampu ini hanya menampilkan warna putih. Atur suhu putihnya saja.",
-  "hue.no_white_temperature": "Lampu ini tidak dapat mengubah suhu putihnya."
+  "hue.no_white_temperature": "Lampu ini tidak dapat mengubah suhu putihnya.",
+  "hue.setup_help": "DashHub menemukan Hue Bridge di jaringan Anda dengan sendirinya. Pertama kali, tekan tombol bulat di bridge saat baris status memintanya."
 }

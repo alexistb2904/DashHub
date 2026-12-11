@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Kanal mesajlarını oku",
   "discord.read_channel_messages_help": "Kanal mesajları widget'ı için. Discord mesajları okuma izni için bir kez sorar (messages.read), yalnızca böyle bir widget bir sayfadayken.",
   "discord.soundboard": "Ses panosu",
+  "discord.discord_soundboard": "Discord ses panosu",
   "discord.follow_my_call": "Aramamın sohbetini göster",
   "discord.follow_my_call_help": "Bir ses kanalında veya aramadayken önce onun sohbeti gösterilir.",
   "discord.pinned_channels": "Sabitlenmiş kanallar",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Discord'da bir kanal aç",
   "discord.pick_a_channel": "bir kanal seç",
   "discord.play_a_soundboard_sound": "Discord ses panosundan ses çal",
+  "discord.discord_sound": "Discord sesi",
   "discord.pick_a_sound_in_the_button_settings": "tuş ayarlarından bir ses seç",
   "discord.discord_login_refused": "Discord girişi reddedildi",
   "discord.see_the_discord_extension_on_the_pc": "Nedenini görmek için PC'deki düzenleyicide Eklentiler'i, ardından Discord'u aç.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Sesler yükleniyor…",
   "discord.soundboard_unavailable": "Ses panosu kullanılamıyor",
   "discord.no_sounds": "Ses yok",
-  "discord.pick_sounds_in_the_editor": "Düzenleyicide ses seç veya listeyi boş bırak."
+  "discord.pick_sounds_in_the_editor": "Düzenleyicide ses seç veya listeyi boş bırak.",
+  "discord.setup_help": "DashHub'ın Discord'a bağlanabilmesi için sana ait küçük bir uygulama gerekir. Ücretsizdir ve yaklaşık iki dakika sürer: aşağıdaki ilk alanın altındaki adımları izle."
 }

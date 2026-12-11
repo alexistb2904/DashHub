@@ -67,6 +67,7 @@
   "streamlabs.mixer": "Streamlabs 믹서",
   "streamlabs.sources_to_show": "표시할 소스",
   "streamlabs.sources_to_show_help": "비워 두면 현재 장면의 오디오 소스를 표시해요.",
+  "streamlabs.streamlabs_alerts": "Streamlabs 알림",
   "streamlabs.stream_time": "방송 시간",
   "streamlabs.record_time": "녹화 시간",
   "streamlabs.dropped_frames": "손실된 프레임",

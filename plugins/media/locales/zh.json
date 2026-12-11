@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "歌曲没有逐字时间轴时显示整行",
   "media.whole_line_help": "关闭时，DashHub 会根据行长推测每个字的演唱时间。开启后，没有逐字时间轴的歌词行会在所有歌词样式中整行同时显示。有逐字时间轴的歌曲保留动画。",
   "media.only_the_title_and_artist_are": "只有在屏幕显示歌词时，才会将标题和歌手发送到 LRCLIB、Unison、lrc.red 和 lrcmux。",
+  "media.now_playing_any_app": "正在播放（任意应用）",
   "media.lyrics_text": "歌词",
   "media.next_text": "下一首",
   "media.previous": "上一首",

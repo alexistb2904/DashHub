@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "장면을 선택하세요.",
   "hue.pick_a_color": "색상을 선택하거나 #ff8800 같은 코드를 입력하세요.",
   "hue.no_colors": "이 조명은 흰색만 표시해요. 대신 흰색 색온도를 설정하세요.",
-  "hue.no_white_temperature": "이 조명은 흰색 색온도를 바꿀 수 없어요."
+  "hue.no_white_temperature": "이 조명은 흰색 색온도를 바꿀 수 없어요.",
+  "hue.setup_help": "DashHub가 네트워크에서 Hue 브리지를 자동으로 찾아요. 처음에는 상태 줄에 안내가 나오면 브리지의 둥근 버튼을 누르세요."
 }

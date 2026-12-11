@@ -13,6 +13,7 @@
   "media.whole_line_without_word_timing": "단어 타이밍이 없는 노래는 줄 전체 표시",
   "media.whole_line_help": "끄면 DashHub가 줄 길이로 각 단어를 부르는 시점을 추정해요. 켜면 단어 타이밍이 없는 줄은 모든 가사 스타일에서 한 번에 표시돼요. 단어별로 타이밍이 있는 노래는 애니메이션을 유지해요.",
   "media.only_the_title_and_artist_are": "화면에 가사가 표시될 때만 제목과 아티스트만 LRCLIB, Unison, lrc.red, lrcmux로 전송돼요.",
+  "media.now_playing_any_app": "지금 재생 중(모든 앱)",
   "media.lyrics_text": "가사",
   "media.next_text": "다음",
   "media.previous": "이전",

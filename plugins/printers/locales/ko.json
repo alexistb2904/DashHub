@@ -24,6 +24,7 @@
   "printers.show_the_temperatures": "온도 표시",
   "printers.open_details_on_tap": "탭하면 세부 정보 열기",
   "printers.all_printers": "3D 프린터",
+  "printers.one_printer": "3D 프린터 한 대",
   "printers.choose_a_printer": "3D 프린터를 보려면 프린터 유형을 선택하고 주소를 입력하세요.",
   "printers.name_problem": "{name}: {problem}",
   "printers.printer_n": "프린터 {n}",

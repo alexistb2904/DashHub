@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "シーンを選んでください。",
   "hue.pick_a_color": "色を選ぶか、#ff8800 のようなコードを入力してください。",
   "hue.no_colors": "このライトは白のみです。代わりに色温度を設定してください。",
-  "hue.no_white_temperature": "このライトは色温度を変更できません。"
+  "hue.no_white_temperature": "このライトは色温度を変更できません。",
+  "hue.setup_help": "DashHub はネットワーク上の Hue ブリッジを自動で見つけます。初回は、ステータス行に表示されたらブリッジの丸いボタンを押してください。"
 }

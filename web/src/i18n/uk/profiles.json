@@ -54,5 +54,7 @@
   "profiles.to_approve": "Вимкнено, доки ви їх не схвалите",
   "profiles.to_approve_hint": "Цей профіль імпортовано. Ці елементи можуть керувати вашим ПК, домом або обліковими записами, тож вони залишаються вимкненими, доки ви їх не ввімкнете.",
   "profiles.turn_them_on": "Увімкнути їх",
-  "profiles.one_page": "1 сторінка"
+  "profiles.one_page": "1 сторінка",
+  "profiles.from_catalogue": "Новий профіль із каталогу",
+  "profiles.profile_created": "Профіль створено: {name}"
 }

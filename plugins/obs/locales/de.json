@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "Der Stream hat von selbst gestoppt",
   "obs.the_stream_stopped_by_itself_hint": "OBS hat ihn ohne Stoppanfrage beendet. Prüfe deine Verbindung.",
   "obs.password_refused": "OBS hat das Passwort abgelehnt",
-  "obs.check_the_password": "Prüfe es unter „Erweiterungen“, „OBS Studio“."
+  "obs.check_the_password": "Prüfe es unter „Erweiterungen“, „OBS Studio“.",
+  "obs.setup_help": "Öffne in OBS Werkzeuge, WebSocket-Servereinstellungen und aktiviere WebSocket-Server aktivieren. Wenn OBS auf diesem PC läuft, liest DashHub das Passwort von selbst."
 }

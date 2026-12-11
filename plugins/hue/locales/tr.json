@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Bir sahne seç.",
   "hue.pick_a_color": "Bir renk seç veya #ff8800 gibi bir kod gir.",
   "hue.no_colors": "Bu ışık yalnızca beyaz gösterir. Bunun yerine beyaz sıcaklığını ayarla.",
-  "hue.no_white_temperature": "Bu ışık beyaz sıcaklığını değiştiremez."
+  "hue.no_white_temperature": "Bu ışık beyaz sıcaklığını değiştiremez.",
+  "hue.setup_help": "DashHub ağındaki Hue Bridge'i kendisi bulur. İlk seferde, durum satırı istediğinde köprünün üstündeki yuvarlak düğmeye bas."
 }

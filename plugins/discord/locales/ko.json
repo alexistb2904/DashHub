@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "채널 메시지 읽기",
   "discord.read_channel_messages_help": "채널 메시지 위젯용이에요. 이런 위젯이 페이지에 있을 때만 Discord가 메시지 읽기 권한(messages.read)을 한 번 요청해요.",
   "discord.soundboard": "사운드보드",
+  "discord.discord_soundboard": "Discord 사운드보드",
   "discord.follow_my_call": "내 통화 채팅 표시",
   "discord.follow_my_call_help": "음성 채널이나 통화 중에는 그 채팅이 먼저 표시돼요.",
   "discord.pinned_channels": "고정한 채널",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Discord에서 채널 열기",
   "discord.pick_a_channel": "채널 선택",
   "discord.play_a_soundboard_sound": "Discord 사운드보드 사운드 재생",
+  "discord.discord_sound": "Discord 사운드",
   "discord.pick_a_sound_in_the_button_settings": "버튼 설정에서 사운드를 선택하세요",
   "discord.discord_login_refused": "Discord 로그인 거부됨",
   "discord.see_the_discord_extension_on_the_pc": "이유를 보려면 PC의 편집기에서 확장 프로그램 > Discord를 여세요.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "사운드 불러오는 중…",
   "discord.soundboard_unavailable": "사운드보드를 사용할 수 없음",
   "discord.no_sounds": "사운드 없음",
-  "discord.pick_sounds_in_the_editor": "편집기에서 사운드를 선택하거나 목록을 비워 두세요."
+  "discord.pick_sounds_in_the_editor": "편집기에서 사운드를 선택하거나 목록을 비워 두세요.",
+  "discord.setup_help": "DashHub가 Discord에 연결하려면 직접 만든 작은 앱이 필요해요. 무료이고 2분 정도 걸려요. 아래 첫 번째 칸 밑에 있는 단계를 따라 하세요."
 }

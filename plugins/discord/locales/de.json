@@ -126,6 +126,7 @@
   "discord.read_channel_messages": "Kanalnachrichten lesen",
   "discord.read_channel_messages_help": "Für das Widget „Kanalnachrichten“. Discord fragt einmal nach der Erlaubnis, Nachrichten zu lesen (messages.read), nur solange ein solches Widget auf einer Seite ist.",
   "discord.soundboard": "Soundboard",
+  "discord.discord_soundboard": "Discord-Soundboard",
   "discord.follow_my_call": "Chat meines Anrufs anzeigen",
   "discord.follow_my_call_help": "Solange du in einem Sprachkanal oder Anruf bist, wird dessen Chat zuerst angezeigt.",
   "discord.pinned_channels": "Angeheftete Kanäle",
@@ -139,6 +140,7 @@
   "discord.open_a_channel_in_discord": "Kanal in Discord öffnen",
   "discord.pick_a_channel": "wähle einen Kanal",
   "discord.play_a_soundboard_sound": "Sound aus dem Discord-Soundboard abspielen",
+  "discord.discord_sound": "Discord-Sound",
   "discord.pick_a_sound_in_the_button_settings": "wähle in den Einstellungen der Taste einen Sound",
   "discord.discord_login_refused": "Discord-Anmeldung abgelehnt",
   "discord.see_the_discord_extension_on_the_pc": "Öffne im Editor auf dem PC „Erweiterungen“, dann „Discord“, um den Grund zu sehen.",
@@ -152,5 +154,6 @@
   "discord.loading_sounds": "Sounds werden geladen …",
   "discord.soundboard_unavailable": "Soundboard nicht verfügbar",
   "discord.no_sounds": "Keine Sounds",
-  "discord.pick_sounds_in_the_editor": "Wähle im Editor Sounds aus oder lass die Liste leer."
+  "discord.pick_sounds_in_the_editor": "Wähle im Editor Sounds aus oder lass die Liste leer.",
+  "discord.setup_help": "Discord braucht eine eigene kleine App, bevor DashHub darauf zugreifen kann. Sie ist kostenlos und in etwa zwei Minuten erstellt: Folge den Schritten unter dem ersten Feld unten."
 }
