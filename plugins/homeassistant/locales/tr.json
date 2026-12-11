@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Gücü watt olarak ölçen tüm sensörleri listelemek için boş bırak. Toplam yalnızca ölçerleri seçtiğinde gösterilir; böylece tüm evi ölçen bir sayaç iki kez sayılmaz.",
   "homeassistant.no_areas_hint": "Cihazlarını Home Assistant'ta Ayarlar, Alanlar bölümünden alanlara yerleştir.",
   "homeassistant.oscillate": "Salınım yap",
-  "homeassistant.area_lights": "Oda ışıkları"
+  "homeassistant.area_lights": "Oda ışıkları",
+  "homeassistant.setup_help": "Adresi kontrol et, sonra Home Assistant'ta bir token oluştur: sol alttaki adına tıkla, Güvenlik sekmesini aç ve Uzun ömürlü erişim token'ları altındaki Token oluştur'a tıkla."
 }

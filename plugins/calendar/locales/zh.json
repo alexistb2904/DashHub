@@ -2,7 +2,7 @@
   "calendar.name": "日历",
   "calendar.description": "通过日历的私密 ICS 地址显示你的 Google、Outlook 或 iCloud 日程，无需登录。",
   "calendar.calendars": "日历",
-  "calendar.calendars_help": "每行一个：地址，或 名称 | 地址。Google 日历：进入“设置”，选择日历，点击“集成日历”，然后复制“iCal 格式的私密地址”。Outlook：进入“设置 > 日历 > 共享日历 > 发布日历”，然后复制 ICS 链接。iCloud：将日历共享为“公开日历”并复制链接（webcal:// 也可以）。也可以使用这台电脑上的 .ics 文件。你无需登录 Google 或 Microsoft：该地址提供只读访问。请像密码一样保密；你可以在日历设置中重置它。DashHub 绝不会在屏幕上显示它。DashHub 每隔几分钟从日历服务下载每个地址，除此之外不会有任何数据离开电脑。",
+  "calendar.calendars_help": "每行一个：日历的私密链接，或 名称 | 链接，例如 Work | https://…。Google 日历：打开 Settings，点击该日历，找到 Integrate calendar，然后复制 Secret address in iCal format。Outlook：进入 Settings > Calendar > Shared calendars > Publish a calendar，然后复制 ICS 链接。iCloud：将日历共享为公开日历，然后复制链接。这台电脑上的日历文件也可以使用。无需登录，DashHub 也无法修改你的日历。任何拿到链接的人都能查看这个日历，所以请不要告诉别人。如果链接泄露了，请在日历设置中重新生成一个。链接只保存在这台电脑上，也不会显示在屏幕上。",
   "calendar.days_ahead": "显示天数",
   "calendar.hide_all_day": "隐藏全天事件",
   "calendar.notify_before": "事件开始前显示横幅（分钟）",

@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "空欄にすると、電力をワットで計測するすべてのセンサーを一覧表示します。家全体の電力計を二重に数えないよう、合計は電力計を選んだ場合にのみ表示されます。",
   "homeassistant.no_areas_hint": "Home Assistant の [設定] > [エリア] で、デバイスをエリアに割り当ててください。",
   "homeassistant.oscillate": "首振り",
-  "homeassistant.area_lights": "部屋の照明"
+  "homeassistant.area_lights": "部屋の照明",
+  "homeassistant.setup_help": "アドレスを確認してから、Home Assistant でトークンを作成します。左下の自分の名前をクリックし、[セキュリティ] タブを開いて、[長期間有効なアクセストークン] の [トークンを作成] をクリックします。"
 }

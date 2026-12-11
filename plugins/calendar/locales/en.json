@@ -2,7 +2,7 @@
   "calendar.name": "Calendar",
   "calendar.description": "Shows your Google, Outlook or iCloud agenda from the calendar's private ICS address, without signing in.",
   "calendar.calendars": "Calendars",
-  "calendar.calendars_help": "One per line: the address, or Name | address. Google Calendar: Settings, pick the calendar, Integrate calendar, then copy the Secret address in iCal format. Outlook: Settings, Calendar, Shared calendars, Publish a calendar, then copy the ICS link. iCloud: share the calendar as a Public Calendar and copy its link (webcal:// works). A .ics file on this PC works too. You don't sign in to Google or Microsoft: the address gives read-only access. Keep it private like a password; you can reset it in the calendar's settings. DashHub never shows it on the screens. DashHub downloads each address from its calendar service every few minutes. Nothing else leaves the PC.",
+  "calendar.calendars_help": "One per line: the calendar's private link, or a name, a | and the link, like Work | https://…. Google Calendar: Settings, click the calendar, Integrate calendar, then copy Secret address in iCal format. Outlook: Settings, Calendar, Shared calendars, Publish a calendar, then copy the ICS link. iCloud: share the calendar as a Public Calendar and copy its link. A calendar file on this PC works too. There's nothing to sign in to, and DashHub can't change your calendar. Anyone with the link can read the calendar, so keep it to yourself. If it leaks, make a new one in the calendar's settings. The links stay on this PC and never show on the screens.",
   "calendar.days_ahead": "Days shown",
   "calendar.hide_all_day": "Hide all-day events",
   "calendar.notify_before": "Banner before an event (minutes)",

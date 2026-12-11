@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "YouTube 라이브 방송의 시청자, 좋아요, 구독자와 채팅 메시지.",
   "youtube.client_id": "클라이언트 ID",
-  "youtube.client_id_help": "Google Cloud에서 YouTube Data API v3를 켠 다음 TV 및 입력 제한 기기 유형의 OAuth 클라이언트 ID를 만드세요. 클라이언트 ID와 시크릿을 여기에 붙여넣으세요. 로그아웃하려면 클라이언트 ID를 비우고 저장하세요.",
+  "youtube.client_id_help": "내 Google Cloud 프로젝트에서 YouTube Data API v3를 켠 다음 TVs and Limited Input devices 유형의 OAuth 클라이언트 ID를 만드세요. 클라이언트 ID와 시크릿을 여기에 붙여넣으세요. 로그아웃하려면 클라이언트 ID를 비우고 저장하세요.",
   "youtube.client_secret": "클라이언트 시크릿",
   "youtube.viewers": "시청자",
   "youtube.subscribers": "구독자",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "YouTube 라이브 채팅 메시지 보내기",
   "youtube.message": "메시지",
   "youtube.type_a_message": "메시지를 입력하세요.",
-  "youtube.youre_not_live": "YouTube에서 방송 중이 아니에요."
+  "youtube.youre_not_live": "YouTube에서 방송 중이 아니에요.",
+  "youtube.setup_help": "Google은 내 Google 계정에 만든 작은 프로젝트를 통해서만 DashHub가 내 채널을 읽을 수 있게 해요. https://console.cloud.google.com 에서 만드세요. 클라이언트 ID와 시크릿을 저장하면 상태 줄에 Google에서 입력할 코드가 표시돼요."
 }

@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Speakers en schermen zoeken",
   "googlehome.find_speakers_help": "Zoekt naar Nest-speakers, Nest Hubs, Chromecasts en Google TV's op je netwerk. Die werken zonder in te loggen.",
   "googlehome.client_id": "OAuth-client-ID",
-  "googlehome.client_id_help": "Nodig om je andere apparaten te bedienen. Zet in een Google Cloud-project de Google Assistant API aan en maak dan een OAuth-client van het type Webapplicatie.",
+  "googlehome.client_id_help": "Nodig om je lampen, stekkers en andere apparaten te bedienen. Zet in je eigen Google Cloud-project de Google Assistant API aan en maak dan een OAuth-client-ID van het type Web application.",
   "googlehome.client_secret": "OAuth-clientgeheim",
   "googlehome.language": "Taal van de Assistent",
   "googlehome.language_help": "De taal die DashHub gebruikt om met Google Assistent te praten. Gebruik de taal waarin je apparaten zijn benoemd.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Lokale Cast op je netwerk. De getoonde status is live.",
   "googlehome.via_nest": "Nest, via Device Access. De getoonde status is wat het apparaat doorgeeft.",
   "googlehome.sent_x": "Verstuurd: {what}",
-  "googlehome.state_unknown": "Status onbekend"
+  "googlehome.state_unknown": "Status onbekend",
+  "googlehome.setup_help": "Speakers, Nest Hubs en Chromecasts werken zonder inloggen. Voor lampen, stekkers, kamers en de assistent vraagt Google je om in je eigen Google-account een klein project te maken, op https://console.cloud.google.com. Zodra de client-ID en het geheim zijn opgeslagen, toont de statusregel de link om in te loggen."
 }

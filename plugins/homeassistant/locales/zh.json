@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "留空则列出所有以瓦特为单位测量功率的传感器。只有在你选择电量计时才显示总计，以免全屋电量计被重复计算。",
   "homeassistant.no_areas_hint": "请在 Home Assistant 的“设置 > 区域”中将设备分配到区域。",
   "homeassistant.oscillate": "摆动",
-  "homeassistant.area_lights": "房间灯光"
+  "homeassistant.area_lights": "房间灯光",
+  "homeassistant.setup_help": "先检查地址，然后在 Home Assistant 中创建令牌：点击左下角你的名字，打开“安全”标签页，在“长期访问令牌”下点击“创建令牌”。"
 }

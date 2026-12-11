@@ -2,7 +2,7 @@
   "youtube.name": "YouTube 直播",
   "youtube.description": "你的 YouTube 直播的观众、点赞和订阅者，以及直播聊天中的消息。",
   "youtube.client_id": "客户端 ID",
-  "youtube.client_id_help": "在 Google Cloud 中开启 YouTube Data API v3，然后创建类型为“电视和受限输入设备”的 OAuth 客户端 ID。将它的客户端 ID 和密钥粘贴到这里。清空客户端 ID 并保存即可退出登录。",
+  "youtube.client_id_help": "在你的 Google Cloud 项目中开启 YouTube Data API v3，然后创建类型为 TVs and Limited Input devices 的 OAuth 客户端 ID。把它的客户端 ID 和密钥粘贴到这里。清空客户端 ID 并保存即可退出登录。",
   "youtube.client_secret": "客户端密钥",
   "youtube.viewers": "观众",
   "youtube.subscribers": "订阅者",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "发送 YouTube 直播聊天消息",
   "youtube.message": "消息",
   "youtube.type_a_message": "请输入消息。",
-  "youtube.youre_not_live": "你当前没有在 YouTube 上直播。"
+  "youtube.youre_not_live": "你当前没有在 YouTube 上直播。",
+  "youtube.setup_help": "Google 只允许 DashHub 通过你在自己的 Google 账号中创建的一个小项目来读取你的频道，地址是 https://console.cloud.google.com。保存它的客户端 ID 和密钥后，状态栏会显示一个要在 Google 上输入的代码。"
 }

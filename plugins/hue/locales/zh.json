@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "通过你网络中的 Hue Bridge 控制 Philips Hue 灯、房间和场景。",
   "hue.bridge_address": "桥接器地址",
-  "hue.bridge_address_help": "留空则自动查找桥接器（DashHub 会向 discovery.meethue.com 查询其地址）。也可以输入它的 IP 地址，可在 Hue 应用中查看。",
+  "hue.bridge_address_help": "留空的话，DashHub 会自己查找桥接器，方法是向 Philips Hue 的网站查询它的地址。如果找不到，请输入桥接器的 IP 地址，可在 Hue 应用的桥接器设置中查看。",
   "hue.connecting": "正在连接 Hue Bridge…",
   "hue.looking": "正在查找 Hue Bridge…",
   "hue.no_bridge_found": "未找到 Hue Bridge。请在设置中输入它的地址。",

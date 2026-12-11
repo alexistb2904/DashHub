@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Ağındaki Hue Bridge üzerinden Philips Hue ışıkları, odaları ve sahneleri.",
   "hue.bridge_address": "Bridge adresi",
-  "hue.bridge_address_help": "Bridge'i kendiliğinden bulmak için boş bırak (DashHub adresini discovery.meethue.com'a sorar). Ya da Hue uygulamasında gösterilen IP adresini gir.",
+  "hue.bridge_address_help": "Boş bırak, DashHub Bridge'i kendisi bulur: adresini Philips Hue'nun web sitesine sorar. Olmazsa Bridge'in IP adresini gir, Hue uygulamasındaki Bridge ayarlarında yazar.",
   "hue.connecting": "Hue Bridge'e bağlanılıyor…",
   "hue.looking": "Hue Bridge aranıyor…",
   "hue.no_bridge_found": "Hue Bridge bulunamadı. Adresini ayarlara gir.",

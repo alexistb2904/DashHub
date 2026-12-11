@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Ekranlarında takipler, abonelikler ve sohbet; ayrıca Twitch kanalın için izleyiciler, anketler, baskınlar, işaretçiler, klipler ve reklamlar.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "dev.twitch.tv/console adresinde istemci türü Public ve yönlendirme URL'si http://localhost olan bir uygulama kaydet, ardından Client ID'sini buraya yapıştır. Çıkış yapmak için bu alanı boşalt ve kaydet.",
+  "twitch.client_id_help": "dev.twitch.tv/console adresinde Register Your Application'a tıkla. OAuth Redirect URLs altına http://localhost yaz (Twitch bir tane ister, DashHub onu hiç açmaz), Client Type'ı Public yap, sonra uygulamanın Client ID'sini buraya yapıştır. Çıkış yapmak için bu alanı boşalt ve kaydet.",
   "twitch.viewers": "İzleyiciler",
   "twitch.marker": "İşaretçi",
   "twitch.clip": "Klip",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "Henüz mesaj yok",
   "twitch.chat_messages_show_up_here": "Sohbet mesajları geldikçe burada görünür.",
   "twitch.sign_in_from_extensions": "Düzenleyicideki Eklentiler'den giriş yap.",
-  "twitch.connecting_to_events": "Twitch olaylarına bağlanılıyor…"
+  "twitch.connecting_to_events": "Twitch olaylarına bağlanılıyor…",
+  "twitch.setup_help": "Twitch kanalını yalnızca kendi kaydettiğin uygulamaların kullanmasına izin verir, bu yüzden https://dev.twitch.tv/console adresinde küçük bir uygulama oluşturursun. Client ID'si kaydedilince durum satırında Twitch'te girilecek bir kod görünür."
 }

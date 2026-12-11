@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "스피커 및 화면 찾기",
   "googlehome.find_speakers_help": "네트워크에서 Nest 스피커, Nest Hub, Chromecast, Google TV를 찾아요. 로그인 없이 작동해요.",
   "googlehome.client_id": "OAuth 클라이언트 ID",
-  "googlehome.client_id_help": "다른 기기를 제어하는 데 필요해요. Google Cloud 프로젝트에서 Google Assistant API를 켠 다음 웹 애플리케이션 유형의 OAuth 클라이언트를 만드세요.",
+  "googlehome.client_id_help": "조명, 플러그 등 기기를 제어하는 데 필요해요. 직접 만든 Google Cloud 프로젝트에서 Google Assistant API를 켠 다음 Web application 유형의 OAuth 클라이언트 ID를 만드세요.",
   "googlehome.client_secret": "OAuth 클라이언트 시크릿",
   "googlehome.language": "어시스턴트 언어",
   "googlehome.language_help": "DashHub가 Google 어시스턴트와 대화할 때 쓰는 언어예요. 기기 이름에 쓴 언어로 설정하세요.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "네트워크의 로컬 Cast예요. 표시되는 상태는 실시간이에요.",
   "googlehome.via_nest": "Device Access를 통한 Nest예요. 표시되는 상태는 기기가 알려 준 상태예요.",
   "googlehome.sent_x": "보냄: {what}",
-  "googlehome.state_unknown": "상태 알 수 없음"
+  "googlehome.state_unknown": "상태 알 수 없음",
+  "googlehome.setup_help": "스피커, Nest Hub, Chromecast는 로그인 없이 쓸 수 있어요. 조명, 플러그, 방, 어시스턴트를 쓰려면 Google 정책상 내 Google 계정에 작은 프로젝트를 만들어야 해요. https://console.cloud.google.com 에서 만드세요. 클라이언트 ID와 시크릿을 저장하면 상태 줄에 로그인 링크가 표시돼요."
 }

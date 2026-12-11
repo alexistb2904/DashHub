@@ -48,7 +48,7 @@
   "streamlabs.transition": "Stüdyo modu geçişini çalıştır",
   "streamlabs.turn_on_studio_mode_first": "Önce stüdyo modunu aç.",
   "streamlabs.socket_token": "Socket API token'ı",
-  "streamlabs.socket_token_help": "İsteğe bağlı; takipler, abonelikler, bağışlar ve diğer yayın olayları için. streamlabs.com'da: Settings, API Settings, API Tokens, Your Socket API Token. DashHub bunları almak için sockets.streamlabs.com'a bağlanır.",
+  "streamlabs.socket_token_help": "İsteğe bağlı, takipler, abonelikler, bağışlar ve diğer yayın olayları için. Bunlar uygulamadan değil, Streamlabs hesabından gelir. streamlabs.com'da: Settings, API Settings, API Tokens, sonra Your Socket API Token'ı kopyala.",
   "streamlabs.show_as_a_banner": "Afiş olarak göster",
   "streamlabs.show_as_a_banner_help": "Her olay Yayın olayları listesine gider. Burada seçilen türler ekranlarda afiş olarak da gösterilir.",
   "streamlabs.follows": "Takipler",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs API token'ını reddetti",
   "streamlabs.check_the_api_token": "Eklentiler, Streamlabs Desktop bölümünden kontrol et.",
   "streamlabs.api_token_missing": "API token'ı eksik",
-  "streamlabs.add_the_api_token": "Eklentiler, Streamlabs Desktop bölümüne ekle."
+  "streamlabs.add_the_api_token": "Eklentiler, Streamlabs Desktop bölümüne ekle.",
+  "streamlabs.setup_help": "Streamlabs Desktop'ta Settings, Remote Control'ü aç, Show details'e tıkla, websocket'i aç ve API token'ını kopyala. Takipler, abonelikler ve bağışlar için yayın olayları widget'ı ayrıca streamlabs.com'daki Socket API token'ına ihtiyaç duyar."
 }

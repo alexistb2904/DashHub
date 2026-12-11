@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "ネットワーク上の Hue ブリッジを通じて、Philips Hue のライト、部屋、シーンを操作します。",
   "hue.bridge_address": "ブリッジのアドレス",
-  "hue.bridge_address_help": "空欄にするとブリッジを自動で探します (DashHub が discovery.meethue.com にアドレスを問い合わせます)。または Hue アプリに表示される IP アドレスを入力してください。",
+  "hue.bridge_address_help": "空欄のままにすると、DashHub がブリッジを自動で探します。Philips Hue の Web サイトにブリッジのアドレスを問い合わせる仕組みです。うまくいかない場合は、Hue アプリのブリッジ設定に表示される IP アドレスを入力してください。",
   "hue.connecting": "Hue ブリッジに接続しています…",
   "hue.looking": "Hue ブリッジを探しています…",
   "hue.no_bridge_found": "Hue ブリッジが見つかりません。設定でアドレスを入力してください。",

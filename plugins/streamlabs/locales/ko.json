@@ -48,7 +48,7 @@
   "streamlabs.transition": "스튜디오 모드 전환 실행",
   "streamlabs.turn_on_studio_mode_first": "먼저 스튜디오 모드를 켜세요.",
   "streamlabs.socket_token": "Socket API 토큰",
-  "streamlabs.socket_token_help": "선택 사항, 팔로우, 구독, 후원 등 방송 이벤트용이에요. streamlabs.com에서: Settings > API Settings > API Tokens > Your Socket API Token. 그러면 DashHub가 sockets.streamlabs.com에 연결해서 이벤트를 받아요.",
+  "streamlabs.socket_token_help": "선택 사항이에요. 팔로우, 구독, 후원 같은 방송 이벤트에 쓰여요. 이런 이벤트는 앱이 아니라 Streamlabs 계정에서 오거든요. streamlabs.com에서 Settings > API Settings > API Tokens를 열고 Your Socket API Token을 복사하세요.",
   "streamlabs.show_as_a_banner": "배너로 표시",
   "streamlabs.show_as_a_banner_help": "모든 이벤트는 방송 이벤트 목록에 남아요. 여기서 선택한 종류는 화면에 배너로도 표시돼요.",
   "streamlabs.follows": "팔로우",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs가 API 토큰을 거부했어요",
   "streamlabs.check_the_api_token": "확장 프로그램 > Streamlabs Desktop에서 확인하세요.",
   "streamlabs.api_token_missing": "API 토큰이 없어요",
-  "streamlabs.add_the_api_token": "확장 프로그램 > Streamlabs Desktop에서 추가하세요."
+  "streamlabs.add_the_api_token": "확장 프로그램 > Streamlabs Desktop에서 추가하세요.",
+  "streamlabs.setup_help": "Streamlabs Desktop에서 Settings > Remote Control을 열고 Show details를 클릭한 다음 웹소켓을 켜고 API 토큰을 복사하세요. 팔로우, 구독, 후원을 표시하려면 방송 이벤트 위젯에 streamlabs.com에서 받은 Socket API 토큰도 필요해요."
 }

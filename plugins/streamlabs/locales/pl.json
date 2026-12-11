@@ -48,7 +48,7 @@
   "streamlabs.transition": "Wykonaj przejście trybu studia",
   "streamlabs.turn_on_studio_mode_first": "Najpierw włącz tryb studia.",
   "streamlabs.socket_token": "Token Socket API",
-  "streamlabs.socket_token_help": "Opcjonalny, dla obserwacji, subskrypcji, napiwków i innych zdarzeń streamu. Na streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. DashHub łączy się wtedy z sockets.streamlabs.com, aby je odbierać.",
+  "streamlabs.socket_token_help": "Opcjonalny, dla obserwacji, subskrypcji, napiwków i innych zdarzeń streamu, które pochodzą z twojego konta Streamlabs, a nie z aplikacji. Na streamlabs.com: Settings, API Settings, API Tokens, a potem skopiuj Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Pokazuj jako baner",
   "streamlabs.show_as_a_banner_help": "Każde zdarzenie trafia na listę Zdarzenia streamu. Wybrane tu rodzaje pojawiają się też jako baner na ekranach.",
   "streamlabs.follows": "Obserwacje",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs odrzucił token API",
   "streamlabs.check_the_api_token": "Sprawdź go w sekcji Rozszerzenia, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Brak tokenu API",
-  "streamlabs.add_the_api_token": "Dodaj go w sekcji Rozszerzenia, Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Dodaj go w sekcji Rozszerzenia, Streamlabs Desktop.",
+  "streamlabs.setup_help": "W Streamlabs Desktop otwórz Settings, Remote Control, kliknij Show details, włącz websocket i skopiuj token API. Dla obserwacji, subskrypcji i napiwków widżet zdarzeń streamu potrzebuje też twojego Socket API token ze streamlabs.com."
 }

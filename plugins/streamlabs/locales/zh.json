@@ -48,7 +48,7 @@
   "streamlabs.transition": "执行工作室模式转场",
   "streamlabs.turn_on_studio_mode_first": "请先开启工作室模式。",
   "streamlabs.socket_token": "Socket API 令牌",
-  "streamlabs.socket_token_help": "可选，用于关注、订阅、打赏和其他直播事件。在 streamlabs.com 上：Settings > API Settings > API Tokens > Your Socket API Token。之后 DashHub 会连接 sockets.streamlabs.com 接收这些事件。",
+  "streamlabs.socket_token_help": "可选，用于关注、订阅、打赏和其他直播事件。这些事件来自你的 Streamlabs 账号，而不是应用本身。在 streamlabs.com 上打开 Settings > API Settings > API Tokens，然后复制 Your Socket API Token。",
   "streamlabs.show_as_a_banner": "以横幅显示",
   "streamlabs.show_as_a_banner_help": "所有事件都会进入“直播事件”列表。在此选择的类型还会在屏幕上以横幅显示。",
   "streamlabs.follows": "关注",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs 拒绝了 API 令牌",
   "streamlabs.check_the_api_token": "请在“扩展 > Streamlabs Desktop”中检查。",
   "streamlabs.api_token_missing": "缺少 API 令牌",
-  "streamlabs.add_the_api_token": "请在“扩展 > Streamlabs Desktop”中添加。"
+  "streamlabs.add_the_api_token": "请在“扩展 > Streamlabs Desktop”中添加。",
+  "streamlabs.setup_help": "在 Streamlabs Desktop 中打开 Settings > Remote Control，点击 Show details，开启 websocket 并复制 API 令牌。要显示关注、订阅和打赏，直播事件小组件还需要你在 streamlabs.com 上获取的 Socket API 令牌。"
 }

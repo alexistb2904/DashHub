@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Lautsprecher und Displays suchen",
   "googlehome.find_speakers_help": "Sucht in deinem Netzwerk nach Nest-Lautsprechern, Nest Hubs, Chromecasts und Google TVs. Sie funktionieren ohne Anmeldung.",
   "googlehome.client_id": "OAuth-Client-ID",
-  "googlehome.client_id_help": "Nötig, um deine anderen Geräte zu steuern. Aktiviere in einem Google Cloud-Projekt die Google Assistant API und erstelle dann einen OAuth-Client vom Typ Webanwendung.",
+  "googlehome.client_id_help": "Nötig, um deine Lichter, Steckdosen und anderen Geräte zu steuern. Aktiviere in deinem eigenen Google Cloud-Projekt die Google Assistant API und erstelle dann eine OAuth-Client-ID vom Typ Web application.",
   "googlehome.client_secret": "OAuth-Clientschlüssel",
   "googlehome.language": "Sprache des Assistant",
   "googlehome.language_help": "Die Sprache, in der DashHub mit Google Assistant spricht. Nimm die, in der deine Geräte benannt sind.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Lokales Cast in deinem Netzwerk. Der angezeigte Zustand ist live.",
   "googlehome.via_nest": "Nest, über Device Access. Der angezeigte Zustand ist der, den das Gerät meldet.",
   "googlehome.sent_x": "Gesendet: {what}",
-  "googlehome.state_unknown": "Zustand unbekannt"
+  "googlehome.state_unknown": "Zustand unbekannt",
+  "googlehome.setup_help": "Lautsprecher, Nest Hubs und Chromecasts funktionieren ohne Anmeldung. Für Lichter, Steckdosen, Räume und den Assistenten verlangt Google, dass du in deinem eigenen Google-Konto ein kleines Projekt erstellst, unter https://console.cloud.google.com. Sobald seine Client-ID und der Clientschlüssel gespeichert sind, zeigt die Statuszeile den Link zur Anmeldung."
 }

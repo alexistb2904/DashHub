@@ -2,7 +2,7 @@
   "slack.name": "Slack",
   "slack.description": "ワークスペースで作成した Slack アプリを通じて、未読のメンションとダイレクトメッセージを読み取り専用で表示します。",
   "slack.token": "User OAuth Token",
-  "slack.token_help": "https://api.slack.com/apps で Create New App、From a manifest の順にクリックします。ワークスペースを選び、JSON を選んで次のマニフェストを貼り付けます: {\"display_information\": {\"name\": \"DashHub\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"search:read\", \"users:read\", \"channels:read\", \"groups:read\", \"im:read\", \"mpim:read\", \"channels:history\", \"groups:history\", \"im:history\", \"mpim:history\"]}}} 次に Install to Workspace、Allow の順にクリックし、xoxp- で始まる User OAuth Token をコピーします。DashHub は 1 分ごとに、このトークンを使って slack.com に、あなたへのメンション、ダイレクトメッセージ、送信者の名前、既読位置を問い合わせます。トークンはこの PC 内にとどまります。",
+  "slack.token_help": "https://api.slack.com/apps で [Create New App] をクリックし、[From a manifest] を選びます。ワークスペースを選び、JSON を選んで、次のテキストを貼り付けます。読み取り専用のアクセスだけを Slack に求めるので、権限を 1 つずつ選ぶ必要はありません: {\"display_information\": {\"name\": \"DashHub\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"search:read\", \"users:read\", \"channels:read\", \"groups:read\", \"im:read\", \"mpim:read\", \"channels:history\", \"groups:history\", \"im:history\", \"mpim:history\"]}}} そのあと [Next]、[Create]、[Install to Workspace]、[Allow] の順にクリックし、xoxp- で始まる [User OAuth Token] をコピーします。DashHub は 1 分ごとに Slack を確認し、読み取りだけを行います。トークンはこの PC の中だけに保存されます。",
   "slack.notify": "新しいメンションとメッセージのバナー",
   "slack.notify_help": "バナーには送信者と場所だけが表示され、本文は表示されません。",
   "slack.mentions_widget": "Slack のメンション",

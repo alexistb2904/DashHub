@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "화면에 팔로우, 구독, 채팅을 표시하고 Twitch 채널의 시청자, 투표, 레이드, 마커, 클립, 광고를 관리해요.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "dev.twitch.tv/console에서 클라이언트 유형 Public, 리디렉션 URL http://localhost로 앱을 등록하고 Client ID를 여기에 붙여넣으세요. 로그아웃하려면 이 칸을 비우고 저장하세요.",
+  "twitch.client_id_help": "dev.twitch.tv/console에서 Register Your Application을 클릭하세요. OAuth Redirect URLs에 http://localhost를 입력하고(Twitch에서 꼭 필요하지만 DashHub가 이 주소를 열지는 않아요), Client Type을 Public으로 설정한 다음 앱의 Client ID를 여기에 붙여넣으세요. 로그아웃하려면 이 칸을 비우고 저장하세요.",
   "twitch.viewers": "시청자",
   "twitch.marker": "마커",
   "twitch.clip": "클립",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "아직 메시지가 없어요",
   "twitch.chat_messages_show_up_here": "채팅 메시지가 도착하면 여기에 표시돼요.",
   "twitch.sign_in_from_extensions": "편집기의 확장 프로그램에서 로그인하세요.",
-  "twitch.connecting_to_events": "Twitch 이벤트에 연결 중…"
+  "twitch.connecting_to_events": "Twitch 이벤트에 연결 중…",
+  "twitch.setup_help": "Twitch는 직접 등록한 앱만 내 채널을 쓸 수 있게 해요. 그래서 https://dev.twitch.tv/console 에서 작은 앱을 만들어야 해요. Client ID를 저장하면 상태 줄에 Twitch에서 입력할 코드가 표시돼요."
 }

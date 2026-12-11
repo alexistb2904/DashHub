@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Follows, subs en chat op je schermen, plus kijkers, polls, raids, markers, clips en advertenties voor je Twitch-kanaal.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "Registreer een app op dev.twitch.tv/console met het clienttype Public en de redirect-URL http://localhost, en plak daarna de Client ID hier. Maak dit veld leeg en sla op om uit te loggen.",
+  "twitch.client_id_help": "Klik op dev.twitch.tv/console op Register Your Application. Vul onder OAuth Redirect URLs http://localhost in (Twitch eist er een, DashHub opent hem nooit), zet Client Type op Public en plak dan de Client ID van de app hier. Maak dit veld leeg en sla op om uit te loggen.",
   "twitch.viewers": "Kijkers",
   "twitch.marker": "Marker",
   "twitch.clip": "Clip",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "Nog geen berichten",
   "twitch.chat_messages_show_up_here": "Chatberichten verschijnen hier zodra ze binnenkomen.",
   "twitch.sign_in_from_extensions": "Log in via Extensies in de editor.",
-  "twitch.connecting_to_events": "Verbinden met Twitch-gebeurtenissen…"
+  "twitch.connecting_to_events": "Verbinden met Twitch-gebeurtenissen…",
+  "twitch.setup_help": "Twitch laat alleen apps die je zelf registreert je kanaal gebruiken, dus je maakt een kleine op https://dev.twitch.tv/console. Zodra de Client ID is opgeslagen, toont de statusregel een code die je op Twitch invoert."
 }

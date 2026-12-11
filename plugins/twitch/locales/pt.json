@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Follows, inscrições e chat nas suas telas, além de espectadores, enquetes, raids, marcadores, clipes e anúncios do seu canal da Twitch.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "Registre um app em dev.twitch.tv/console com o tipo de cliente Public e a URL de redirecionamento http://localhost, e cole o Client ID dele aqui. Esvazie este campo e salve para sair.",
+  "twitch.client_id_help": "Em dev.twitch.tv/console clique em Register Your Application. Digite http://localhost em OAuth Redirect URLs (a Twitch exige uma, o DashHub nunca a abre), defina Client Type como Public e cole aqui o Client ID do app. Esvazie este campo e salve para sair.",
   "twitch.viewers": "Espectadores",
   "twitch.marker": "Marcador",
   "twitch.clip": "Clipe",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "Nenhuma mensagem ainda",
   "twitch.chat_messages_show_up_here": "As mensagens do chat aparecem aqui conforme chegam.",
   "twitch.sign_in_from_extensions": "Entre pela seção Extensões no editor.",
-  "twitch.connecting_to_events": "Conectando aos eventos da Twitch…"
+  "twitch.connecting_to_events": "Conectando aos eventos da Twitch…",
+  "twitch.setup_help": "A Twitch só permite que apps registrados por você usem o seu canal, então você cria um pequeno em https://dev.twitch.tv/console. Quando o Client ID dele for salvo, a linha de status mostra um código para digitar na Twitch."
 }

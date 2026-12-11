@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Światła, pomieszczenia i sceny Philips Hue, przez mostek Hue w twojej sieci.",
   "hue.bridge_address": "Adres mostka",
-  "hue.bridge_address_help": "Zostaw puste, aby mostek został znaleziony automatycznie (DashHub pyta discovery.meethue.com o jego adres). Możesz też wpisać jego adres IP widoczny w aplikacji Hue.",
+  "hue.bridge_address_help": "Zostaw puste, a DashHub sam znajdzie mostek, pytając stronę Philips Hue o jego adres. Jeśli to nie zadziała, wpisz adres IP mostka, widoczny w ustawieniach mostka w aplikacji Hue.",
   "hue.connecting": "Łączenie z mostkiem Hue…",
   "hue.looking": "Szukanie mostka Hue…",
   "hue.no_bridge_found": "Nie znaleziono mostka Hue. Wpisz jego adres w ustawieniach.",

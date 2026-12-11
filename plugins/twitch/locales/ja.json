@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Twitch チャンネルのフォロー、サブスク、チャットを画面に表示し、視聴者数、投票、レイド、マーカー、クリップ、広告を扱います。",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "dev.twitch.tv/console でクライアントタイプを Public、リダイレクト URL を http://localhost にしてアプリを登録し、その Client ID をここに貼り付けます。サインアウトするには、この欄を空にして保存します。",
+  "twitch.client_id_help": "dev.twitch.tv/console で [Register Your Application] をクリックします。[OAuth Redirect URLs] に http://localhost と入力し (Twitch で必須ですが、DashHub がこのアドレスを開くことはありません)、[Client Type] を [Public] にして、できたアプリの Client ID をここに貼り付けます。サインアウトするには、この欄を空にして保存します。",
   "twitch.viewers": "視聴者",
   "twitch.marker": "マーカー",
   "twitch.clip": "クリップ",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "メッセージはまだありません",
   "twitch.chat_messages_show_up_here": "チャットのメッセージが届くとここに表示されます。",
   "twitch.sign_in_from_extensions": "エディターの [拡張機能] からサインインしてください。",
-  "twitch.connecting_to_events": "Twitch のイベントに接続しています…"
+  "twitch.connecting_to_events": "Twitch のイベントに接続しています…",
+  "twitch.setup_help": "Twitch では、自分で登録したアプリしかチャンネルを使えません。そのため、https://dev.twitch.tv/console で小さなアプリを作ります。その Client ID を保存すると、ステータス行に Twitch で入力するコードが表示されます。"
 }

@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Знайти колонки й екрани",
   "googlehome.find_speakers_help": "Шукає колонки Nest, Nest Hub, Chromecast і Google TV у вашій мережі. Вони працюють без входу в обліковий запис.",
   "googlehome.client_id": "ID клієнта OAuth",
-  "googlehome.client_id_help": "Потрібно, щоб керувати іншими пристроями. У проєкті Google Cloud увімкніть Google Assistant API, потім створіть клієнт OAuth типу «Вебзастосунок».",
+  "googlehome.client_id_help": "Потрібно, щоб керувати світлом, розетками й іншими пристроями. У власному проєкті Google Cloud увімкніть Google Assistant API, потім створіть ID клієнта OAuth типу Web application.",
   "googlehome.client_secret": "Секрет клієнта OAuth",
   "googlehome.language": "Мова Асистента",
   "googlehome.language_help": "Мова, якою DashHub спілкується з Google Асистентом. Виберіть ту, якою названо ваші пристрої.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Локальний Cast у вашій мережі. Показано поточний стан.",
   "googlehome.via_nest": "Nest через Device Access. Показано стан, який повідомляє пристрій.",
   "googlehome.sent_x": "Надіслано: {what}",
-  "googlehome.state_unknown": "Стан невідомий"
+  "googlehome.state_unknown": "Стан невідомий",
+  "googlehome.setup_help": "Колонки, Nest Hub і Chromecast працюють без входу. Для світла, розеток, кімнат і асистента Google просить створити невеликий проєкт у вашому обліковому записі Google на https://console.cloud.google.com. Коли його ID клієнта й секрет збережено, у рядку стану з'явиться посилання для входу."
 }

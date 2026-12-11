@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "スピーカーとディスプレイを探す",
   "googlehome.find_speakers_help": "ネットワーク上の Nest スピーカー、Nest Hub、Chromecast、Google TV を探します。サインインなしで使えます。",
   "googlehome.client_id": "OAuth クライアント ID",
-  "googlehome.client_id_help": "その他のデバイスを操作するのに必要です。Google Cloud プロジェクトで Google Assistant API をオンにし、種類が「ウェブ アプリケーション」の OAuth クライアントを作成してください。",
+  "googlehome.client_id_help": "ライトやプラグなどのデバイスを操作するのに必要です。自分の Google Cloud プロジェクトで Google Assistant API をオンにし、種類が Web application の OAuth クライアント ID を作成します。",
   "googlehome.client_secret": "OAuth クライアント シークレット",
   "googlehome.language": "アシスタントの言語",
   "googlehome.language_help": "DashHub が Google アシスタントと話すときの言語です。デバイスの名前に使っている言語を選んでください。",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "ネットワーク上のローカル Cast。表示中の状態はリアルタイムです。",
   "googlehome.via_nest": "Device Access 経由の Nest。表示中の状態はデバイスが報告したものです。",
   "googlehome.sent_x": "送信済み: {what}",
-  "googlehome.state_unknown": "状態不明"
+  "googlehome.state_unknown": "状態不明",
+  "googlehome.setup_help": "スピーカー、Nest Hub、Chromecast は、サインインなしで使えます。ライト、プラグ、部屋、アシスタントを使うには、Google の仕組み上、自分の Google アカウントで小さなプロジェクトを作る必要があります。作成は https://console.cloud.google.com で行います。そのクライアント ID とシークレットを保存すると、ステータス行にサインイン用のリンクが表示されます。"
 }

@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Hoparlörleri ve ekranları bul",
   "googlehome.find_speakers_help": "Ağındaki Nest hoparlörleri, Nest Hub'ları, Chromecast'leri ve Google TV'leri arar. Giriş yapmadan çalışırlar.",
   "googlehome.client_id": "OAuth istemci kimliği",
-  "googlehome.client_id_help": "Diğer cihazlarını kontrol etmek için gerekir. Bir Google Cloud projesinde Google Assistant API'yi aç, ardından Web uygulaması türünde bir OAuth istemcisi oluştur.",
+  "googlehome.client_id_help": "Işıklarını, prizlerini ve diğer cihazlarını kontrol etmek için gerekir. Kendi Google Cloud projende Google Assistant API'yi aç, sonra Web application türünde bir OAuth istemci kimliği oluştur.",
   "googlehome.client_secret": "OAuth istemci gizli anahtarı",
   "googlehome.language": "Asistan dili",
   "googlehome.language_help": "DashHub'ın Google Asistan ile konuşurken kullandığı dil. Cihazlarına ad verdiğin dili kullan.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Ağındaki yerel Cast. Gösterilen durum canlı.",
   "googlehome.via_nest": "Device Access üzerinden Nest. Gösterilen durum, cihazın bildirdiği durumdur.",
   "googlehome.sent_x": "Gönderildi: {what}",
-  "googlehome.state_unknown": "Durum bilinmiyor"
+  "googlehome.state_unknown": "Durum bilinmiyor",
+  "googlehome.setup_help": "Hoparlörler, Nest Hub'lar ve Chromecast'ler giriş yapmadan çalışır. Işıklar, prizler, odalar ve asistan için Google, kendi Google hesabında https://console.cloud.google.com adresinde küçük bir proje oluşturmanı ister. İstemci kimliği ve gizli anahtarı kaydedilince durum satırında giriş bağlantısı görünür."
 }

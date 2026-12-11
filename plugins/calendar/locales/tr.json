@@ -2,7 +2,7 @@
   "calendar.name": "Takvim",
   "calendar.description": "Google, Outlook veya iCloud takvimini, oturum açmadan takvimin gizli ICS adresinden gösterir.",
   "calendar.calendars": "Takvimler",
-  "calendar.calendars_help": "Her satıra bir tane: adres veya Ad | adres. Google Takvim: Ayarlar, takvimi seç, Takvimi entegre et, ardından iCal biçimindeki gizli adresi kopyala. Outlook: Ayarlar, Takvim, Paylaşılan takvimler, Takvim yayımla, ardından ICS bağlantısını kopyala. iCloud: takvimi Herkese Açık Takvim olarak paylaş ve bağlantısını kopyala (webcal:// çalışır). Bu PC'deki bir .ics dosyası da olur. Google veya Microsoft'ta oturum açmazsın: adres yalnızca okuma erişimi verir. Onu bir parola gibi gizli tut; takvimin ayarlarından sıfırlayabilirsin. DashHub onu asla ekranlarda göstermez. DashHub her adresi birkaç dakikada bir kendi takvim hizmetinden indirir. Başka hiçbir şey PC'den çıkmaz.",
+  "calendar.calendars_help": "Her satıra bir tane: takvimin özel bağlantısı veya bir ad, bir | ve bağlantı, örneğin Work | https://…. Google Takvim: Settings, takvime tıkla, Integrate calendar, sonra Secret address in iCal format'ı kopyala. Outlook: Settings, Calendar, Shared calendars, Publish a calendar, sonra ICS bağlantısını kopyala. iCloud: takvimi Herkese Açık Takvim olarak paylaş ve bağlantısını kopyala. Bu PC'deki bir takvim dosyası da olur. Oturum açman gerekmez ve DashHub takvimini değiştiremez. Bağlantıya sahip olan herkes takvimi okuyabilir, bu yüzden kimseye gösterme. Sızdıysa takvimin ayarlarından yenisini oluştur. Bağlantılar bu PC'de kalır ve ekranlarda hiç gösterilmez.",
   "calendar.days_ahead": "Gösterilen günler",
   "calendar.hide_all_day": "Tüm gün süren etkinlikleri gizle",
   "calendar.notify_before": "Etkinlikten önce afiş (dakika)",

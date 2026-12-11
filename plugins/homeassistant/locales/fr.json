@@ -260,5 +260,5 @@
   "homeassistant.no_areas_hint": "Range tes appareils dans des pièces dans Home Assistant, dans Paramètres, Pièces.",
   "homeassistant.oscillate": "Oscillation",
   "homeassistant.area_lights": "Lumières d'une pièce",
-  "homeassistant.setup_help": "DashHub parle à Home Assistant avec un jeton d'accès longue durée. Vérifie l'adresse, puis crée le jeton dans ton profil Home Assistant, sous Sécurité."
+  "homeassistant.setup_help": "Vérifie l'adresse, puis crée un jeton dans Home Assistant : clique sur ton nom en bas à gauche, ouvre l'onglet Sécurité et clique sur Créer un jeton sous Jetons d'accès longue durée."
 }

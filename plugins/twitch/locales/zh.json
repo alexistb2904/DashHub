@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "在屏幕上显示关注、订阅和聊天，并管理你 Twitch 频道的观众、投票、突袭、标记、剪辑和广告。",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "在 dev.twitch.tv/console 注册一个应用，客户端类型选 Public，重定向 URL 填 http://localhost，然后将它的 Client ID 粘贴到这里。清空此字段并保存即可退出登录。",
+  "twitch.client_id_help": "在 dev.twitch.tv/console 点击 Register Your Application。在 OAuth Redirect URLs 下填入 http://localhost（Twitch 要求必填，DashHub 不会打开它），把 Client Type 设为 Public，然后把该应用的 Client ID 粘贴到这里。清空此字段并保存即可退出登录。",
   "twitch.viewers": "观众",
   "twitch.marker": "标记",
   "twitch.clip": "剪辑",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "还没有消息",
   "twitch.chat_messages_show_up_here": "聊天消息到达后会显示在这里。",
   "twitch.sign_in_from_extensions": "请在编辑器的“扩展”中登录。",
-  "twitch.connecting_to_events": "正在连接 Twitch 事件…"
+  "twitch.connecting_to_events": "正在连接 Twitch 事件…",
+  "twitch.setup_help": "Twitch 只允许你自己注册的应用使用你的频道，所以你需要在 https://dev.twitch.tv/console 创建一个小应用。保存它的 Client ID 后，状态栏会显示一个要在 Twitch 上输入的代码。"
 }

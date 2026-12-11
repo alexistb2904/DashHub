@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Kosongkan untuk menampilkan semua sensor yang mengukur daya dalam watt. Total hanya ditampilkan jika Anda memilih meterannya, agar meteran seluruh rumah tidak dihitung dua kali.",
   "homeassistant.no_areas_hint": "Masukkan perangkat Anda ke area di Home Assistant, di Pengaturan, Area.",
   "homeassistant.oscillate": "Osilasi",
-  "homeassistant.area_lights": "Lampu ruangan"
+  "homeassistant.area_lights": "Lampu ruangan",
+  "homeassistant.setup_help": "Periksa alamatnya, lalu buat token di Home Assistant: klik nama Anda di kiri bawah, buka tab Keamanan, dan klik Buat token di bawah Token akses jangka panjang."
 }

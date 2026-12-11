@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Laat leeg om elke sensor te tonen die vermogen in watt meet. Het totaal verschijnt alleen als je de meters kiest, zodat een meter voor het hele huis niet dubbel wordt geteld.",
   "homeassistant.no_areas_hint": "Zet je apparaten in ruimtes in Home Assistant, onder Instellingen, Ruimtes.",
   "homeassistant.oscillate": "Zwenken",
-  "homeassistant.area_lights": "Lampen in een ruimte"
+  "homeassistant.area_lights": "Lampen in een ruimte",
+  "homeassistant.setup_help": "Controleer het adres en maak dan in Home Assistant een token aan: klik linksonder op je naam, open het tabblad Beveiliging en klik onder Toegangstokens met lange levensduur op Token aanmaken."
 }

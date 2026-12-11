@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Відстеження, підписки й чат на ваших екранах, а також глядачі, опитування, рейди, маркери, кліпи й реклама для вашого каналу Twitch.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "Зареєструйте застосунок на dev.twitch.tv/console з типом клієнта Public і redirect URL http://localhost, потім вставте сюди його Client ID. Очистьте це поле й збережіть, щоб вийти.",
+  "twitch.client_id_help": "На dev.twitch.tv/console натисніть Register Your Application. Введіть http://localhost у поле OAuth Redirect URLs (Twitch вимагає його вказати, DashHub його ніколи не відкриває), для Client Type виберіть Public, потім вставте сюди Client ID застосунку. Щоб вийти, очистьте це поле й збережіть.",
   "twitch.viewers": "Глядачі",
   "twitch.marker": "Маркер",
   "twitch.clip": "Кліп",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "Повідомлень поки немає",
   "twitch.chat_messages_show_up_here": "Тут з'являються повідомлення чату, щойно надходять.",
   "twitch.sign_in_from_extensions": "Увійдіть через «Розширення» в редакторі.",
-  "twitch.connecting_to_events": "Під'єднання до подій Twitch…"
+  "twitch.connecting_to_events": "Під'єднання до подій Twitch…",
+  "twitch.setup_help": "Twitch дозволяє використовувати ваш канал лише застосункам, які ви зареєстрували самі, тож створіть невеликий застосунок на https://dev.twitch.tv/console. Коли його Client ID збережено, у рядку стану з'явиться код, який треба ввести на Twitch."
 }

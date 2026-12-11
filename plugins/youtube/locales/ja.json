@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "YouTube のライブ配信の視聴者数、高評価数、チャンネル登録者数と、チャットのメッセージ。",
   "youtube.client_id": "クライアント ID",
-  "youtube.client_id_help": "Google Cloud で YouTube Data API v3 をオンにし、種類が「テレビと入力機能が限定されたデバイス」の OAuth クライアント ID を作成します。そのクライアント ID とシークレットをここに貼り付けます。サインアウトするには、クライアント ID を空にして保存します。",
+  "youtube.client_id_help": "自分の Google Cloud プロジェクトで YouTube Data API v3 をオンにし、種類が TVs and Limited Input devices の OAuth クライアント ID を作成します。そのクライアント ID とシークレットをここに貼り付けます。サインアウトするには、クライアント ID を空にして保存します。",
   "youtube.client_secret": "クライアント シークレット",
   "youtube.viewers": "視聴者",
   "youtube.subscribers": "チャンネル登録者",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "YouTube のライブチャットにメッセージを送信",
   "youtube.message": "メッセージ",
   "youtube.type_a_message": "メッセージを入力してください。",
-  "youtube.youre_not_live": "YouTube で配信中ではありません。"
+  "youtube.youre_not_live": "YouTube で配信中ではありません。",
+  "youtube.setup_help": "Google では、自分の Google アカウントで作成した小さなプロジェクトを通してのみ、DashHub がチャンネルを読み取れます。作成は https://console.cloud.google.com で行います。そのクライアント ID とシークレットを保存すると、ステータス行に Google で入力するコードが表示されます。"
 }

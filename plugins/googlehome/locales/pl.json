@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Znajdź głośniki i ekrany",
   "googlehome.find_speakers_help": "Szuka w twojej sieci głośników Nest, Nest Hubów, Chromecastów i Google TV. Działają bez logowania.",
   "googlehome.client_id": "ID klienta OAuth",
-  "googlehome.client_id_help": "Potrzebne do sterowania pozostałymi urządzeniami. W projekcie Google Cloud włącz Google Assistant API, a potem utwórz klienta OAuth typu Aplikacja internetowa.",
+  "googlehome.client_id_help": "Potrzebne do sterowania światłami, wtyczkami i innymi urządzeniami. We własnym projekcie Google Cloud włącz Google Assistant API, a potem utwórz identyfikator klienta OAuth typu Web application.",
   "googlehome.client_secret": "Tajny klucz klienta OAuth",
   "googlehome.language": "Język Asystenta",
   "googlehome.language_help": "Język, w którym DashHub rozmawia z Asystentem Google. Wybierz ten, w którym nazwane są twoje urządzenia.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Lokalny Cast w twojej sieci. Pokazywany stan jest na żywo.",
   "googlehome.via_nest": "Nest przez Device Access. Pokazywany stan to ten, który zgłasza urządzenie.",
   "googlehome.sent_x": "Wysłano: {what}",
-  "googlehome.state_unknown": "Stan nieznany"
+  "googlehome.state_unknown": "Stan nieznany",
+  "googlehome.setup_help": "Głośniki, Nest Huby i Chromecasty działają bez logowania. Do świateł, wtyczek, pomieszczeń i asystenta Google wymaga utworzenia małego projektu na twoim własnym koncie Google, pod adresem https://console.cloud.google.com. Gdy jego Client ID i klucz tajny zostaną zapisane, wiersz stanu pokaże link do zalogowania."
 }

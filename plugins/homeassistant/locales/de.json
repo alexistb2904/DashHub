@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Leer lassen, um alle Sensoren aufzulisten, die Leistung in Watt messen. Die Summe erscheint nur, wenn du die Messer auswählst, damit ein Zähler fürs ganze Haus nicht doppelt gezählt wird.",
   "homeassistant.no_areas_hint": "Ordne deine Geräte in Home Assistant Bereichen zu, unter Einstellungen, Bereiche.",
   "homeassistant.oscillate": "Oszillieren",
-  "homeassistant.area_lights": "Licht eines Raums"
+  "homeassistant.area_lights": "Licht eines Raums",
+  "homeassistant.setup_help": "Prüfe die Adresse und erstelle dann in Home Assistant ein Token: Klicke unten links auf deinen Namen, öffne den Tab Sicherheit und klicke unter Langlebige Zugangs-Token auf Token erstellen."
 }

@@ -2,7 +2,7 @@
   "slack.name": "Slack",
   "slack.description": "通过你在工作区中创建的 Slack 应用，只读显示你未读的 Slack 提及和私信。",
   "slack.token": "User OAuth Token",
-  "slack.token_help": "在 https://api.slack.com/apps 点击 Create New App，然后选择 From a manifest。选择你的工作区，选择 JSON 并粘贴此清单：{\"display_information\": {\"name\": \"DashHub\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"search:read\", \"users:read\", \"channels:read\", \"groups:read\", \"im:read\", \"mpim:read\", \"channels:history\", \"groups:history\", \"im:history\", \"mpim:history\"]}}} 然后点击 Install to Workspace 和 Allow，并复制以 xoxp- 开头的 User OAuth Token。DashHub 每分钟使用此令牌向 slack.com 查询提及你的消息、你的私信、发送者的名称以及你的阅读进度。令牌保留在这台电脑上。",
+  "slack.token_help": "在 https://api.slack.com/apps 点击 Create New App，然后选择 From a manifest。选择你的工作区，选择 JSON，并粘贴下面这段文字。它只向 Slack 申请只读权限，所以你不用一项一项勾选权限：{\"display_information\": {\"name\": \"DashHub\"}, \"oauth_config\": {\"scopes\": {\"user\": [\"search:read\", \"users:read\", \"channels:read\", \"groups:read\", \"im:read\", \"mpim:read\", \"channels:history\", \"groups:history\", \"im:history\", \"mpim:history\"]}}} 然后依次点击 Next、Create、Install to Workspace 和 Allow，复制以 xoxp- 开头的 User OAuth Token。DashHub 每分钟检查一次 Slack，并且只读取。令牌保留在这台电脑上。",
   "slack.notify": "有新提及和消息时显示横幅",
   "slack.notify_help": "横幅只显示是谁在哪里发的消息，绝不显示内容。",
   "slack.mentions_widget": "Slack 提及",

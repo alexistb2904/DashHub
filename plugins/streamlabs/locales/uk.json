@@ -48,7 +48,7 @@
   "streamlabs.transition": "Виконати перехід режиму студії",
   "streamlabs.turn_on_studio_mode_first": "Спершу ввімкніть режим студії.",
   "streamlabs.socket_token": "Токен Socket API",
-  "streamlabs.socket_token_help": "Необов'язково, для відстежень, підписок, донатів та інших подій трансляції. На streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. Тоді DashHub під'єднується до sockets.streamlabs.com, щоб їх отримувати.",
+  "streamlabs.socket_token_help": "Необов'язково, для фолловів, підписок, донатів та інших подій трансляції, які надходять з вашого облікового запису Streamlabs, а не із застосунку. На streamlabs.com: Settings, API Settings, API Tokens, потім скопіюйте Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Показувати банером",
   "streamlabs.show_as_a_banner_help": "Кожна подія потрапляє в список «Події трансляції». Вибрані тут типи також показуються банером на екранах.",
   "streamlabs.follows": "Відстеження",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs відхилив API-токен",
   "streamlabs.check_the_api_token": "Перевірте його в «Розширення», Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Бракує API-токена",
-  "streamlabs.add_the_api_token": "Додайте його в «Розширення», Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Додайте його в «Розширення», Streamlabs Desktop.",
+  "streamlabs.setup_help": "У Streamlabs Desktop відкрийте Settings, Remote Control, натисніть Show details, увімкніть websocket і скопіюйте токен API. Для фолловів, підписок і донатів віджету подій трансляції також потрібен ваш Socket API token зі streamlabs.com."
 }

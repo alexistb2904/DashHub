@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Deixe vazio para listar todos os sensores que medem potência em watts. O total só aparece quando você escolhe os medidores, para que um medidor da casa toda não seja contado duas vezes.",
   "homeassistant.no_areas_hint": "Coloque seus dispositivos em áreas no Home Assistant, em Configurações, Áreas.",
   "homeassistant.oscillate": "Oscilar",
-  "homeassistant.area_lights": "Luzes do cômodo"
+  "homeassistant.area_lights": "Luzes do cômodo",
+  "homeassistant.setup_help": "Confira o endereço e crie um token no Home Assistant: clique no seu nome no canto inferior esquerdo, abra a aba Segurança e clique em Criar token, em Tokens de acesso de longa duração."
 }

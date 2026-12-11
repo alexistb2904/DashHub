@@ -48,7 +48,7 @@
   "streamlabs.transition": "Overgang van studiomodus uitvoeren",
   "streamlabs.turn_on_studio_mode_first": "Zet eerst de studiomodus aan.",
   "streamlabs.socket_token": "Socket API-token",
-  "streamlabs.socket_token_help": "Optioneel, voor follows, abonnementen, tips en de andere streamgebeurtenissen. Op streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. DashHub maakt dan verbinding met sockets.streamlabs.com om ze te ontvangen.",
+  "streamlabs.socket_token_help": "Optioneel, voor follows, abonnementen, tips en andere streamgebeurtenissen, die uit je Streamlabs-account komen en niet uit de app. Op streamlabs.com: Settings, API Settings, API Tokens, en kopieer dan Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Als banner tonen",
   "streamlabs.show_as_a_banner_help": "Elke gebeurtenis gaat naar de lijst Streamgebeurtenissen. De soorten die je hier kiest, verschijnen ook als banner op de schermen.",
   "streamlabs.follows": "Follows",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs heeft het API-token geweigerd",
   "streamlabs.check_the_api_token": "Controleer het bij Extensies, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Het API-token ontbreekt",
-  "streamlabs.add_the_api_token": "Voeg het toe bij Extensies, Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Voeg het toe bij Extensies, Streamlabs Desktop.",
+  "streamlabs.setup_help": "Open in Streamlabs Desktop Settings, Remote Control, klik op Show details, zet de websocket aan en kopieer het API-token. Voor follows, subs en tips heeft de widget met streamgebeurtenissen ook je Socket API-token van streamlabs.com nodig."
 }

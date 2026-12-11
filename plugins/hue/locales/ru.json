@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Светильники, комнаты и сцены Philips Hue через Hue Bridge в вашей сети.",
   "hue.bridge_address": "Адрес моста",
-  "hue.bridge_address_help": "Оставьте пустым, чтобы мост нашёлся сам (DashHub запрашивает его адрес у discovery.meethue.com). Или введите его IP-адрес, указанный в приложении Hue.",
+  "hue.bridge_address_help": "Оставьте пустым, и DashHub найдёт мост сам: он спросит его адрес на сайте Philips Hue. Если не получится, введите IP-адрес моста, он указан в настройках моста в приложении Hue.",
   "hue.connecting": "Подключение к Hue Bridge…",
   "hue.looking": "Поиск Hue Bridge…",
   "hue.no_bridge_found": "Hue Bridge не найден. Введите его адрес в настройках.",

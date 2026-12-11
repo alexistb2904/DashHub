@@ -48,7 +48,7 @@
   "streamlabs.transition": "Jalankan transisi mode studio",
   "streamlabs.turn_on_studio_mode_first": "Aktifkan mode studio terlebih dahulu.",
   "streamlabs.socket_token": "Token Socket API",
-  "streamlabs.socket_token_help": "Opsional, untuk follow, langganan, donasi, dan event siaran lainnya. Di streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. DashHub lalu terhubung ke sockets.streamlabs.com untuk menerimanya.",
+  "streamlabs.socket_token_help": "Opsional, untuk follow, langganan, tip, dan event stream lainnya, yang datang dari akun Streamlabs Anda, bukan dari aplikasi. Di streamlabs.com: Settings, API Settings, API Tokens, lalu salin Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Tampilkan sebagai banner",
   "streamlabs.show_as_a_banner_help": "Setiap event masuk ke daftar Event siaran. Jenis yang dipilih di sini juga tampil sebagai banner di layar.",
   "streamlabs.follows": "Follow",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs menolak token API",
   "streamlabs.check_the_api_token": "Periksa di Ekstensi, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Token API belum diisi",
-  "streamlabs.add_the_api_token": "Tambahkan di Ekstensi, Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Tambahkan di Ekstensi, Streamlabs Desktop.",
+  "streamlabs.setup_help": "Di Streamlabs Desktop, buka Settings, Remote Control, klik Show details, aktifkan websocket, dan salin token API. Untuk follow, langganan, dan tip, widget event stream juga memerlukan Socket API token Anda dari streamlabs.com."
 }

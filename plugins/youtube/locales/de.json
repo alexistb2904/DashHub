@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "Zuschauer, Likes und Abonnenten deines YouTube-Livestreams und Nachrichten in seinem Chat.",
   "youtube.client_id": "Client-ID",
-  "youtube.client_id_help": "Aktiviere in Google Cloud die YouTube Data API v3 und erstelle dann eine OAuth-Client-ID vom Typ „Fernseher und Geräte mit begrenzter Eingabe“. Füge Client-ID und Clientschlüssel hier ein. Leere die Client-ID und speichere, um dich abzumelden.",
+  "youtube.client_id_help": "Aktiviere in deinem Google Cloud-Projekt YouTube Data API v3 und erstelle dann eine OAuth-Client-ID vom Typ TVs and Limited Input devices. Füge ihre Client-ID und den Clientschlüssel hier ein. Leere die Client-ID und speichere, um dich abzumelden.",
   "youtube.client_secret": "Clientschlüssel",
   "youtube.viewers": "Zuschauer",
   "youtube.subscribers": "Abonnenten",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "Nachricht im YouTube-Livechat senden",
   "youtube.message": "Nachricht",
   "youtube.type_a_message": "Gib eine Nachricht ein.",
-  "youtube.youre_not_live": "Du bist auf YouTube nicht live."
+  "youtube.youre_not_live": "Du bist auf YouTube nicht live.",
+  "youtube.setup_help": "Google lässt DashHub deinen Kanal nur über ein kleines Projekt lesen, das du in deinem eigenen Google-Konto erstellst, unter https://console.cloud.google.com. Sobald seine Client-ID und der Clientschlüssel gespeichert sind, zeigt die Statuszeile einen Code, den du bei Google eingeben musst."
 }

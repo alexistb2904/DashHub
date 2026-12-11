@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "네트워크의 Hue 브리지를 통한 Philips Hue 조명, 방, 장면.",
   "hue.bridge_address": "브리지 주소",
-  "hue.bridge_address_help": "비워 두면 브리지를 자동으로 찾아요(DashHub가 discovery.meethue.com에 주소를 요청해요). 또는 Hue 앱에 표시된 IP 주소를 입력하세요.",
+  "hue.bridge_address_help": "비워 두면 DashHub가 브리지를 알아서 찾아요. Philips Hue 웹사이트에 브리지 주소를 물어보는 방식이에요. 잘 안 되면 Hue 앱의 브리지 설정에 표시된 IP 주소를 입력하세요.",
   "hue.connecting": "Hue 브리지에 연결 중…",
   "hue.looking": "Hue 브리지 찾는 중…",
   "hue.no_bridge_found": "Hue 브리지를 찾지 못했어요. 설정에서 주소를 입력하세요.",

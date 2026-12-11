@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "Глядачі, вподобання й підписники вашої прямої трансляції на YouTube і повідомлення в її чаті.",
   "youtube.client_id": "ID клієнта",
-  "youtube.client_id_help": "У Google Cloud увімкніть YouTube Data API v3, потім створіть ID клієнта OAuth типу «Телевізори й пристрої з обмеженим введенням». Вставте сюди його ID і секрет клієнта. Очистьте ID клієнта й збережіть, щоб вийти.",
+  "youtube.client_id_help": "У власному проєкті Google Cloud увімкніть YouTube Data API v3, потім створіть ID клієнта OAuth типу TVs and Limited Input devices. Вставте сюди його ID клієнта й секрет. Щоб вийти, очистьте ID клієнта й збережіть.",
   "youtube.client_secret": "Секрет клієнта",
   "youtube.viewers": "Глядачі",
   "youtube.subscribers": "Підписники",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "Надіслати повідомлення в чат трансляції YouTube",
   "youtube.message": "Повідомлення",
   "youtube.type_a_message": "Введіть повідомлення.",
-  "youtube.youre_not_live": "Ви не в ефірі на YouTube."
+  "youtube.youre_not_live": "Ви не в ефірі на YouTube.",
+  "youtube.setup_help": "Google дозволяє DashHub читати ваш канал лише через невеликий проєкт, який ви створюєте у своєму обліковому записі Google на https://console.cloud.google.com. Коли його ID клієнта й секрет збережено, у рядку стану з'явиться код, який треба ввести в Google."
 }

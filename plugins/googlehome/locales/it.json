@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Trova altoparlanti e schermi",
   "googlehome.find_speakers_help": "Cerca altoparlanti Nest, Nest Hub, Chromecast e Google TV nella tua rete. Funzionano senza accesso.",
   "googlehome.client_id": "ID client OAuth",
-  "googlehome.client_id_help": "Serve per controllare gli altri dispositivi. In un progetto Google Cloud, attiva la Google Assistant API, poi crea un client OAuth di tipo Applicazione web.",
+  "googlehome.client_id_help": "Serve per controllare luci, prese e altri dispositivi. Nel tuo progetto Google Cloud, attiva la Google Assistant API, poi crea un ID client OAuth di tipo Web application.",
   "googlehome.client_secret": "Segreto client OAuth",
   "googlehome.language": "Lingua dell'Assistente",
   "googlehome.language_help": "La lingua che DashHub usa per parlare con l'Assistente Google. Usa quella in cui sono nominati i tuoi dispositivi.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Cast locale nella tua rete. Lo stato mostrato è in tempo reale.",
   "googlehome.via_nest": "Nest, tramite Device Access. Lo stato mostrato è quello comunicato dal dispositivo.",
   "googlehome.sent_x": "Inviato: {what}",
-  "googlehome.state_unknown": "Stato sconosciuto"
+  "googlehome.state_unknown": "Stato sconosciuto",
+  "googlehome.setup_help": "Altoparlanti, Nest Hub e Chromecast funzionano senza accedere. Per luci, prese, stanze e assistente, Google ti chiede di creare un piccolo progetto nel tuo account Google, su https://console.cloud.google.com. Quando ID client e segreto sono salvati, la riga di stato mostra il link per accedere."
 }

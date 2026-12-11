@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "查找音箱和屏幕",
   "googlehome.find_speakers_help": "在你的网络中查找 Nest 音箱、Nest Hub、Chromecast 和 Google TV。它们无需登录即可使用。",
   "googlehome.client_id": "OAuth 客户端 ID",
-  "googlehome.client_id_help": "控制其他设备时需要。在 Google Cloud 项目中开启 Google Assistant API，然后创建类型为“Web 应用”的 OAuth 客户端。",
+  "googlehome.client_id_help": "控制灯、插座和其他设备时需要。在你自己的 Google Cloud 项目中开启 Google Assistant API，然后创建类型为 Web application 的 OAuth 客户端 ID。",
   "googlehome.client_secret": "OAuth 客户端密钥",
   "googlehome.language": "Google 助理语言",
   "googlehome.language_help": "DashHub 与 Google 助理对话时使用的语言。请使用你给设备命名时用的语言。",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "通过你网络中的本地 Cast。显示的是实时状态。",
   "googlehome.via_nest": "通过 Device Access 连接 Nest。显示的是设备报告的状态。",
   "googlehome.sent_x": "已发送：{what}",
-  "googlehome.state_unknown": "状态未知"
+  "googlehome.state_unknown": "状态未知",
+  "googlehome.setup_help": "音箱、Nest Hub 和 Chromecast 无需登录就能使用。要使用灯、插座、房间和助理，Google 要求你在自己的 Google 账号里创建一个小项目，地址是 https://console.cloud.google.com。保存它的客户端 ID 和密钥后，状态栏会显示登录链接。"
 }

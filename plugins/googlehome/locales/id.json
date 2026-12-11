@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Temukan speaker dan layar",
   "googlehome.find_speakers_help": "Mencari speaker Nest, Nest Hub, Chromecast, dan Google TV di jaringan Anda. Semuanya berfungsi tanpa login.",
   "googlehome.client_id": "ID klien OAuth",
-  "googlehome.client_id_help": "Diperlukan untuk mengontrol perangkat Anda yang lain. Di proyek Google Cloud, aktifkan Google Assistant API, lalu buat klien OAuth dengan jenis Web application.",
+  "googlehome.client_id_help": "Diperlukan untuk mengontrol lampu, stopkontak, dan perangkat lain Anda. Di proyek Google Cloud Anda sendiri, aktifkan Google Assistant API, lalu buat ID klien OAuth dengan jenis Web application.",
   "googlehome.client_secret": "Rahasia klien OAuth",
   "googlehome.language": "Bahasa Asisten",
   "googlehome.language_help": "Bahasa yang dipakai DashHub untuk berbicara dengan Google Assistant. Gunakan bahasa yang dipakai untuk menamai perangkat Anda.",
@@ -212,5 +212,6 @@
   "googlehome.via_cast": "Cast lokal di jaringan Anda. Status yang ditampilkan langsung.",
   "googlehome.via_nest": "Nest, melalui Device Access. Status yang ditampilkan adalah yang dilaporkan perangkat.",
   "googlehome.sent_x": "Terkirim: {what}",
-  "googlehome.state_unknown": "Status tidak diketahui"
+  "googlehome.state_unknown": "Status tidak diketahui",
+  "googlehome.setup_help": "Speaker, Nest Hub, dan Chromecast berfungsi tanpa login. Untuk lampu, stopkontak, ruangan, dan asisten, Google meminta Anda membuat proyek kecil di akun Google Anda sendiri, di https://console.cloud.google.com. Setelah ID klien dan rahasianya disimpan, baris status menampilkan tautan untuk login."
 }

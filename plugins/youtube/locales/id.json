@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "Penonton, suka, dan subscriber siaran live YouTube Anda, serta pesan di chat-nya.",
   "youtube.client_id": "Client ID",
-  "youtube.client_id_help": "Di Google Cloud, aktifkan YouTube Data API v3, lalu buat ID klien OAuth dengan jenis TVs and Limited Input devices. Tempel ID klien dan rahasianya di sini. Kosongkan ID klien lalu simpan untuk logout.",
+  "youtube.client_id_help": "Di proyek Google Cloud Anda, aktifkan YouTube Data API v3, lalu buat ID klien OAuth dengan jenis TVs and Limited Input devices. Tempel ID klien dan rahasianya di sini. Kosongkan ID klien lalu simpan untuk logout.",
   "youtube.client_secret": "Rahasia klien",
   "youtube.viewers": "Penonton",
   "youtube.subscribers": "Subscriber",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "Kirim pesan chat live YouTube",
   "youtube.message": "Pesan",
   "youtube.type_a_message": "Ketik pesan.",
-  "youtube.youre_not_live": "Anda tidak sedang live di YouTube."
+  "youtube.youre_not_live": "Anda tidak sedang live di YouTube.",
+  "youtube.setup_help": "Google hanya mengizinkan DashHub membaca kanal Anda lewat proyek kecil yang Anda buat di akun Google Anda sendiri, di https://console.cloud.google.com. Setelah ID klien dan rahasianya disimpan, baris status menampilkan kode untuk dimasukkan di Google."
 }

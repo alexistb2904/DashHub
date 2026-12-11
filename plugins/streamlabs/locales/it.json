@@ -48,7 +48,7 @@
   "streamlabs.transition": "Esegui la transizione della modalità studio",
   "streamlabs.turn_on_studio_mode_first": "Prima attiva la modalità studio.",
   "streamlabs.socket_token": "Token della Socket API",
-  "streamlabs.socket_token_help": "Facoltativo, per follow, abbonamenti, donazioni e gli altri eventi della diretta. Su streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. DashHub si connette poi a sockets.streamlabs.com per riceverli.",
+  "streamlabs.socket_token_help": "Facoltativo, per follow, abbonamenti, donazioni e altri eventi della diretta, che arrivano dal tuo account Streamlabs e non dall'app. Su streamlabs.com: Settings, API Settings, API Tokens, poi copia Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Mostra come banner",
   "streamlabs.show_as_a_banner_help": "Ogni evento finisce nell'elenco Eventi della diretta. I tipi scelti qui compaiono anche come banner sugli schermi.",
   "streamlabs.follows": "Follow",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs ha rifiutato il token API",
   "streamlabs.check_the_api_token": "Controllalo in Estensioni, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Manca il token API",
-  "streamlabs.add_the_api_token": "Aggiungilo in Estensioni, Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Aggiungilo in Estensioni, Streamlabs Desktop.",
+  "streamlabs.setup_help": "In Streamlabs Desktop apri Settings, Remote Control, fai clic su Show details, attiva il websocket e copia il token API. Per follow, abbonamenti e donazioni, il widget degli eventi della diretta richiede anche il tuo Socket API token di streamlabs.com."
 }

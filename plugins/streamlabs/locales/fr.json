@@ -48,7 +48,7 @@
   "streamlabs.transition": "Lancer la transition du mode studio",
   "streamlabs.turn_on_studio_mode_first": "Active d'abord le mode studio.",
   "streamlabs.socket_token": "Jeton de l'API Socket",
-  "streamlabs.socket_token_help": "Facultatif, pour les follows, les abonnements, les dons et les autres événements du direct. Sur streamlabs.com : Settings, API Settings, API Tokens, Your Socket API Token. DashHub se connecte alors à sockets.streamlabs.com pour les recevoir.",
+  "streamlabs.socket_token_help": "Facultatif, pour les follows, les abonnements, les dons et les autres événements du direct, qui viennent de ton compte Streamlabs et non de l'appli. Sur streamlabs.com : Settings, API Settings, API Tokens, puis copie Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Afficher en bannière",
   "streamlabs.show_as_a_banner_help": "Chaque événement va dans la liste Événements du direct. Les types choisis ici s'affichent aussi en bannière sur les écrans.",
   "streamlabs.follows": "Follows",
@@ -122,5 +122,5 @@
   "streamlabs.check_the_api_token": "Vérifie-le dans Extensions, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "Il manque le jeton d'API",
   "streamlabs.add_the_api_token": "Ajoute-le dans Extensions, Streamlabs Desktop.",
-  "streamlabs.setup_help": "Streamlabs Desktop doit tourner avec le contrôle à distance activé : Paramètres, Contrôle à distance, Afficher les détails. Copie le jeton d'API affiché là. Le widget des événements du direct demande aussi ton jeton Socket API de streamlabs.com."
+  "streamlabs.setup_help": "Dans Streamlabs Desktop, ouvre Settings, Remote Control, clique sur Show details, active le websocket et copie le jeton d'API. Pour les follows, les abonnements et les dons, le widget des événements du direct demande aussi ton jeton Socket API de streamlabs.com."
 }

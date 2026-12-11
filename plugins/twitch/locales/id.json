@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Follow, sub, dan chat di layar Anda, ditambah penonton, polling, raid, penanda, klip, dan iklan untuk channel Twitch Anda.",
   "twitch.client_id": "Client ID",
-  "twitch.client_id_help": "Daftarkan aplikasi di dev.twitch.tv/console dengan jenis klien Public dan URL redirect http://localhost, lalu tempel Client ID-nya di sini. Kosongkan kolom ini lalu simpan untuk logout.",
+  "twitch.client_id_help": "Di dev.twitch.tv/console, klik Register Your Application. Ketik http://localhost di bawah OAuth Redirect URLs (Twitch mewajibkannya, DashHub tidak pernah membukanya), atur Client Type ke Public, lalu tempel Client ID aplikasi di sini. Kosongkan kolom ini lalu simpan untuk logout.",
   "twitch.viewers": "Penonton",
   "twitch.marker": "Penanda",
   "twitch.clip": "Klip",
@@ -116,5 +116,6 @@
   "twitch.no_messages_yet": "Belum ada pesan",
   "twitch.chat_messages_show_up_here": "Pesan chat muncul di sini saat masuk.",
   "twitch.sign_in_from_extensions": "Login dari Ekstensi di editor.",
-  "twitch.connecting_to_events": "Menghubungkan ke event Twitch…"
+  "twitch.connecting_to_events": "Menghubungkan ke event Twitch…",
+  "twitch.setup_help": "Twitch hanya mengizinkan aplikasi yang Anda daftarkan sendiri untuk memakai kanal Anda, jadi Anda membuat aplikasi kecil di https://dev.twitch.tv/console. Setelah Client ID-nya disimpan, baris status menampilkan kode untuk dimasukkan di Twitch."
 }

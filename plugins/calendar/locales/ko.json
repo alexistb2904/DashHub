@@ -2,7 +2,7 @@
   "calendar.name": "캘린더",
   "calendar.description": "로그인 없이 캘린더의 비공개 ICS 주소로 Google, Outlook, iCloud 일정을 표시해요.",
   "calendar.calendars": "캘린더",
-  "calendar.calendars_help": "한 줄에 하나씩: 주소, 또는 이름 | 주소. Google 캘린더: 설정에서 캘린더를 선택하고 캘린더 통합으로 가서 iCal 형식의 비밀 주소를 복사하세요. Outlook: 설정 > 캘린더 > 공유 캘린더 > 캘린더 게시에서 ICS 링크를 복사하세요. iCloud: 캘린더를 공개 캘린더로 공유하고 링크를 복사하세요(webcal://도 작동해요). 이 PC의 .ics 파일도 쓸 수 있어요. Google이나 Microsoft에 로그인하지 않아요. 주소로 읽기 전용 접근만 가능해요. 비밀번호처럼 비공개로 보관하세요. 캘린더 설정에서 재설정할 수 있어요. DashHub는 이 주소를 화면에 절대 표시하지 않아요. DashHub는 몇 분마다 각 주소를 캘린더 서비스에서 다운로드해요. 그 밖에는 아무것도 PC 밖으로 나가지 않아요.",
+  "calendar.calendars_help": "한 줄에 하나씩 입력하세요. 캘린더의 비공개 링크, 또는 이름 | 링크 형식이에요 (예: Work | https://…). Google 캘린더: Settings를 열고 캘린더를 클릭한 다음 Integrate calendar에서 Secret address in iCal format을 복사하세요. Outlook: Settings > Calendar > Shared calendars > Publish a calendar로 가서 ICS 링크를 복사하세요. iCloud: 캘린더를 공개 캘린더로 공유하고 링크를 복사하세요. 이 PC에 있는 캘린더 파일도 쓸 수 있어요. 로그인할 필요가 없고 DashHub가 내 캘린더를 바꿀 수도 없어요. 링크가 있는 사람은 누구나 캘린더를 읽을 수 있으니 다른 사람에게 알려 주지 마세요. 유출됐다면 캘린더 설정에서 새 링크를 만드세요. 링크는 이 PC에만 저장되고 화면에는 표시되지 않아요.",
   "calendar.days_ahead": "표시할 일수",
   "calendar.hide_all_day": "종일 일정 숨기기",
   "calendar.notify_before": "일정 전 배너(분)",

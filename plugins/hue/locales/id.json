@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Lampu, ruangan, dan adegan Philips Hue, melalui Hue Bridge di jaringan Anda.",
   "hue.bridge_address": "Alamat Bridge",
-  "hue.bridge_address_help": "Kosongkan untuk menemukan bridge secara otomatis (DashHub meminta alamatnya dari discovery.meethue.com). Atau masukkan alamat IP-nya, yang tertera di aplikasi Hue.",
+  "hue.bridge_address_help": "Kosongkan dan DashHub menemukan bridge sendiri, dengan menanyakan alamatnya ke situs web Philips Hue. Jika tidak berhasil, masukkan alamat IP bridge, yang tertera di pengaturan bridge di aplikasi Hue.",
   "hue.connecting": "Menghubungkan ke Hue Bridge…",
   "hue.looking": "Mencari Hue Bridge…",
   "hue.no_bridge_found": "Hue Bridge tidak ditemukan. Masukkan alamatnya di pengaturan.",

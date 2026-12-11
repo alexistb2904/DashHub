@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "비워 두면 전력을 와트로 측정하는 모든 센서를 표시해요. 집 전체 전력량계가 두 번 집계되지 않도록 전력량계를 직접 선택할 때만 합계가 표시돼요.",
   "homeassistant.no_areas_hint": "Home Assistant의 설정 > 영역에서 기기를 영역에 배치하세요.",
   "homeassistant.oscillate": "회전",
-  "homeassistant.area_lights": "방 조명"
+  "homeassistant.area_lights": "방 조명",
+  "homeassistant.setup_help": "주소를 확인한 다음 Home Assistant에서 토큰을 만드세요. 왼쪽 아래에서 내 이름을 클릭하고 보안 탭을 열어 장기 액세스 토큰 아래의 토큰 만들기를 클릭하세요."
 }

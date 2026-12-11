@@ -2,7 +2,7 @@
   "calendar.name": "カレンダー",
   "calendar.description": "カレンダーの非公開 ICS アドレスから、Google、Outlook、iCloud の予定をサインインなしで表示します。",
   "calendar.calendars": "カレンダー",
-  "calendar.calendars_help": "1 行に 1 つ、アドレス、または 名前 | アドレス を入力します。Google カレンダー: [設定] でカレンダーを選び、[カレンダーの統合] で [iCal 形式の非公開アドレス] をコピーします。Outlook: [設定]、[予定表]、[共有予定表]、[予定表を公開する] で ICS リンクをコピーします。iCloud: カレンダーを公開カレンダーとして共有し、リンクをコピーします (webcal:// も使えます)。この PC 上の .ics ファイルも使えます。Google や Microsoft にサインインする必要はなく、アドレスで読み取り専用のアクセスができます。パスワードと同じように秘密にしてください。カレンダーの設定でリセットできます。DashHub がアドレスを画面に表示することはありません。DashHub は数分ごとに各アドレスからカレンダーサービス経由でダウンロードします。それ以外のデータが PC の外に出ることはありません。",
+  "calendar.calendars_help": "1 行に 1 つ入力します。カレンダーの非公開リンク、または 名前 | リンク の形で書きます (例: Work | https://…)。Google カレンダー: [Settings] を開き、カレンダーをクリックして、[Integrate calendar] の [Secret address in iCal format] をコピーします。Outlook: [Settings] > [Calendar] > [Shared calendars] > [Publish a calendar] の順に進み、ICS リンクをコピーします。iCloud: カレンダーを公開カレンダーとして共有し、そのリンクをコピーします。この PC にあるカレンダーファイルも使えます。サインインは不要で、DashHub があなたのカレンダーを変更することもありません。リンクを知っている人は誰でもカレンダーを読めるので、他の人には見せないでください。漏れてしまったら、カレンダーの設定で新しいリンクを作り直してください。リンクはこの PC の中だけに保存され、画面には表示されません。",
   "calendar.days_ahead": "表示する日数",
   "calendar.hide_all_day": "終日の予定を隠す",
   "calendar.notify_before": "予定の前にバナーを表示 (分)",

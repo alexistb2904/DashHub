@@ -260,5 +260,5 @@
   "homeassistant.no_areas_hint": "Put your devices in areas in Home Assistant, under Settings, Areas.",
   "homeassistant.oscillate": "Oscillate",
   "homeassistant.area_lights": "Room lights",
-  "homeassistant.setup_help": "DashHub talks to Home Assistant with a long-lived access token. Check the address, then create the token in your Home Assistant profile, under Security."
+  "homeassistant.setup_help": "Check the address, then create a token in Home Assistant: click your name at the bottom left, open the Security tab and click Create token under Long-lived access tokens."
 }

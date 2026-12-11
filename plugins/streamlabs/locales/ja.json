@@ -48,7 +48,7 @@
   "streamlabs.transition": "スタジオモードのトランジションを実行",
   "streamlabs.turn_on_studio_mode_first": "先にスタジオモードをオンにしてください。",
   "streamlabs.socket_token": "Socket API トークン",
-  "streamlabs.socket_token_help": "任意。フォロー、サブスク、投げ銭など配信イベント用です。streamlabs.com の [Settings] > [API Settings] > [API Tokens] > [Your Socket API Token] で取得します。DashHub は sockets.streamlabs.com に接続してイベントを受け取ります。",
+  "streamlabs.socket_token_help": "任意です。フォロー、サブスク、投げ銭などの配信イベントに使います。これらのイベントはアプリではなく Streamlabs アカウントから届きます。streamlabs.com で [Settings] > [API Settings] > [API Tokens] を開き、[Your Socket API Token] をコピーします。",
   "streamlabs.show_as_a_banner": "バナーで表示",
   "streamlabs.show_as_a_banner_help": "すべてのイベントは配信イベントのリストに記録されます。ここで選んだ種類は画面にバナーでも表示されます。",
   "streamlabs.follows": "フォロー",
@@ -120,5 +120,6 @@
   "streamlabs.api_token_refused": "Streamlabs が API トークンを拒否しました",
   "streamlabs.check_the_api_token": "[拡張機能] の [Streamlabs Desktop] で確認してください。",
   "streamlabs.api_token_missing": "API トークンがありません",
-  "streamlabs.add_the_api_token": "[拡張機能] の [Streamlabs Desktop] で追加してください。"
+  "streamlabs.add_the_api_token": "[拡張機能] の [Streamlabs Desktop] で追加してください。",
+  "streamlabs.setup_help": "Streamlabs Desktop で [Settings] > [Remote Control] を開き、[Show details] をクリックして、WebSocket をオンにし、API トークンをコピーします。フォロー、サブスク、投げ銭を表示するには、配信イベントのウィジェットに、streamlabs.com で取得する Socket API トークンも必要です。"
 }

@@ -256,5 +256,6 @@
   "homeassistant.meters_shown_help": "Zostaw puste, aby wymienić wszystkie czujniki mierzące moc w watach. Suma pojawia się tylko wtedy, gdy wybierzesz liczniki, aby licznik całego domu nie był liczony podwójnie.",
   "homeassistant.no_areas_hint": "Przypisz urządzenia do obszarów w Home Assistant, w Ustawienia, Obszary.",
   "homeassistant.oscillate": "Oscylacja",
-  "homeassistant.area_lights": "Światła w pomieszczeniu"
+  "homeassistant.area_lights": "Światła w pomieszczeniu",
+  "homeassistant.setup_help": "Sprawdź adres, a potem utwórz token w Home Assistant: kliknij swoją nazwę w lewym dolnym rogu, otwórz kartę Bezpieczeństwo i kliknij Utwórz token w sekcji Tokeny dostępu długoterminowego."
 }

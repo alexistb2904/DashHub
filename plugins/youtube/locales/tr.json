@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "YouTube canlı yayınının izleyicileri, beğenileri ve aboneleri ile sohbetindeki mesajlar.",
   "youtube.client_id": "İstemci kimliği",
-  "youtube.client_id_help": "Google Cloud'da YouTube Data API v3'ü etkinleştir, ardından TV'ler ve Sınırlı Giriş cihazları türünde bir OAuth istemci kimliği oluştur. İstemci kimliğini ve gizli anahtarını buraya yapıştır. Çıkış yapmak için istemci kimliğini boşalt ve kaydet.",
+  "youtube.client_id_help": "Kendi Google Cloud projende YouTube Data API v3'ü etkinleştir, sonra TVs and Limited Input devices türünde bir OAuth istemci kimliği oluştur. İstemci kimliğini ve gizli anahtarını buraya yapıştır. Çıkış yapmak için istemci kimliğini boşalt ve kaydet.",
   "youtube.client_secret": "İstemci gizli anahtarı",
   "youtube.viewers": "İzleyiciler",
   "youtube.subscribers": "Aboneler",
@@ -20,5 +20,6 @@
   "youtube.send_a_chat_message": "YouTube canlı sohbetine mesaj gönder",
   "youtube.message": "Mesaj",
   "youtube.type_a_message": "Bir mesaj yaz.",
-  "youtube.youre_not_live": "YouTube'da canlı yayında değilsin."
+  "youtube.youre_not_live": "YouTube'da canlı yayında değilsin.",
+  "youtube.setup_help": "Google, DashHub'ın kanalını yalnızca kendi Google hesabında https://console.cloud.google.com adresinde oluşturduğun küçük bir proje üzerinden okumasına izin verir. İstemci kimliği ve gizli anahtarı kaydedilince durum satırında Google'da girilecek bir kod görünür."
 }

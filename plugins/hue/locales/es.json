@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Luces, habitaciones y escenas de Philips Hue, a través del Hue Bridge de tu red.",
   "hue.bridge_address": "Dirección del Bridge",
-  "hue.bridge_address_help": "Déjalo vacío para encontrar el Bridge automáticamente (DashHub pide su dirección a discovery.meethue.com). O escribe su dirección IP, que aparece en la app Hue.",
+  "hue.bridge_address_help": "Déjalo vacío y DashHub encuentra el Bridge solo, pidiendo su dirección al sitio web de Philips Hue. Si no funciona, escribe la dirección IP del Bridge, que aparece en los ajustes del Bridge en la app Hue.",
   "hue.connecting": "Conectando con el Hue Bridge…",
   "hue.looking": "Buscando el Hue Bridge…",
   "hue.no_bridge_found": "No se encontró ningún Hue Bridge. Escribe su dirección en los ajustes.",
