@@ -16,6 +16,26 @@ internal class PanelPreferences(context: Context) {
         return store.edit().putString("settings", sanitize(settings).toString()).commit()
     }
 
+    fun hasSettings() = store.contains("settings")
+    fun usageMode() = UsageMode.fromKey(store.getString("usageMode", null))
+    fun suggestHome() = store.getBoolean("suggestHome", false)
+    fun dismissHome() { store.edit().remove("suggestHome").apply() }
+
+    fun applyMode(mode: UsageMode): Boolean {
+        val next = read().apply {
+            put("awake", mode.awake)
+            put("idleMinutes", mode.idleMinutes)
+            put("autoOpen", mode.autoOpen)
+            put("oled", mode.oled)
+            put("dimOffline", mode == UsageMode.DEDICATED)
+            put("idleStyle", "black")
+        }
+        // Keep the connection, pairing and any existing Android Home role.
+        return store.edit().putString("usageMode", mode.key)
+            .putBoolean("suggestHome", mode == UsageMode.DEDICATED)
+            .putString("settings", sanitize(next).toString()).commit()
+    }
+
     fun session(): CompanionSession? {
         val origin = store.getString("origin", null)?.let(::lanScreenUrl) ?: return null
         val id = store.getString("id", null) ?: return null

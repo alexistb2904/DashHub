@@ -70,4 +70,19 @@
     <string name="oled_hint">Décale légèrement le tableau de bord et l’horloge de veille. Les pixels restent éteints en veille noire.</string>
     <string name="battery_protection">Protection de la batterie</string>
     <string name="battery_hint">Suit le délai d’extinction Android hors charge ou sous 20 %. DashHub ne peut pas limiter la charge.</string>
+    <string name="usage_title">Comment utilisez-vous DashHub ?</string>
+    <string name="usage_intro">Choisissez le comportement de l’écran. Vous pourrez le modifier dans les réglages de l’appareil.</string>
+    <string name="usage_occasional">Occasionnellement</string>
+    <string name="usage_occasional_text">Vous ouvrez vous-même le tableau de bord. Android décide quand éteindre l’écran.</string>
+    <string name="usage_dedicated">Écran dédié</string>
+    <string name="usage_dedicated_text">Le tableau de bord s’ouvre au lancement, reste allumé en charge et passe au noir en veille.</string>
+    <string name="usage_custom">Réglages personnalisés</string>
+    <string name="change_usage">Choisir un mode d’utilisation</string>
+    <string name="continue_setup">Continuer</string>
+    <string name="skip_usage">Pas maintenant</string>
+    <string name="use_mode">Utiliser ce mode</string>
+    <string name="usage_home_optional">Facultatif : faites de DashHub votre appli d’accueil pour retrouver le tableau de bord avec le bouton Accueil. Android vous demandera une confirmation.</string>
+    <string name="standby_title">Veille</string>
+    <string name="usage_device_title">Utilisation de l’appareil</string>
+    <string name="option_value">%1$s · %2$s</string>
 </resources>

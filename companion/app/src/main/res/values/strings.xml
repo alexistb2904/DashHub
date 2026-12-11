@@ -70,4 +70,19 @@
     <string name="oled_hint">Moves the dashboard by a pixel and shifts the standby clock. Black standby leaves OLED pixels dark.</string>
     <string name="battery_protection">Battery protection</string>
     <string name="battery_hint">Use Android’s screen timeout when unplugged or below 20%. DashHub cannot cap the device’s charge.</string>
+    <string name="usage_title">How will you use DashHub?</string>
+    <string name="usage_intro">Choose how the screen behaves. You can change this later in Device settings.</string>
+    <string name="usage_occasional">Occasionally</string>
+    <string name="usage_occasional_text">You open the dashboard yourself. Android decides when the screen turns off.</string>
+    <string name="usage_dedicated">Dedicated screen</string>
+    <string name="usage_dedicated_text">The dashboard opens at launch, stays awake while charging, and dims to black when idle.</string>
+    <string name="usage_custom">Custom settings</string>
+    <string name="change_usage">Choose usage mode</string>
+    <string name="continue_setup">Continue</string>
+    <string name="skip_usage">Not now</string>
+    <string name="use_mode">Use this mode</string>
+    <string name="usage_home_optional">Optional: make DashHub your Home app so the Home button returns to the dashboard. Android will ask you to confirm.</string>
+    <string name="standby_title">Standby</string>
+    <string name="usage_device_title">Device use</string>
+    <string name="option_value">%1$s: %2$s</string>
 </resources>

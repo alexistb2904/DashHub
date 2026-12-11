@@ -2,6 +2,12 @@
 
 The companion shows your existing DashHub dashboard on an Android phone or tablet. Your computer still runs DashHub and owns profiles, widgets and automations. The Android app controls its own display, standby and audio. The desktop app still uses Tauri.
 
+## First launch
+
+Start with how this screen will be used. **Occasional use** follows Android's screen timeout and doesn't open the dashboard automatically. **Dedicated screen** suggests keeping the panel awake while charging, using a dim black standby screen, and opening the saved dashboard on launch. Pair over Wi-Fi first unless you need ADB.
+
+On a dedicated screen, you can separately choose DashHub as Android's Home app. Android asks before changing that role; it isn't required for pairing. You can skip the choice and return to it later. If you're updating a configured phone, your existing preferences and pairing stay in place until you choose a different mode.
+
 ## Connect over Wi-Fi (recommended)
 
 1. On the PC, open **Settings → Companion apps** and choose **Pair an Android device**.
