@@ -30,7 +30,7 @@ if sys.platform != "win32":
         def exec_module(self, module):
             pass
 
-    for name in ("asyncio", "subprocess", "aiohttp", "psutil", "PIL.Image", "pychromecast", "hid", "segno", "dbus_fast"):
+    for name in ("asyncio", "subprocess", "multiprocessing", "aiohttp", "psutil", "PIL.Image", "pychromecast", "hid", "segno", "dbus_fast"):
         importlib.import_module(name)  # these read the real platform once, when they load
     sys.meta_path.insert(0, StandIn())
     ctypes.windll = ctypes.WinDLL = MagicMock()
