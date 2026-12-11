@@ -393,5 +393,13 @@
   "editor.code_format": "Відформатувати",
   "editor.code_preview": "Попередній перегляд",
   "editor.code_done": "Готово",
-  "editor.code_insert_variable": "Вставити змінну"
+  "editor.code_insert_variable": "Вставити змінну",
+  "editor.code_unclosed": "<{tag}> ніде не закрито",
+  "editor.code_stray_close": "</{tag}> не закриває жодного відкритого тегу",
+  "editor.code_unfinished_tag": "У цього тегу немає >",
+  "editor.code_css_unclosed": "Ця { ніде не закрита",
+  "editor.code_css_extra": "Ця } нічого не закриває",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Рядок {line}: {message}",
+  "editor.code_more": "ще {n}"
 }

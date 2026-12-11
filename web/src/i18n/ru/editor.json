@@ -393,5 +393,13 @@
   "editor.code_format": "Отформатировать",
   "editor.code_preview": "Предпросмотр",
   "editor.code_done": "Готово",
-  "editor.code_insert_variable": "Вставить переменную"
+  "editor.code_insert_variable": "Вставить переменную",
+  "editor.code_unclosed": "<{tag}> нигде не закрыт",
+  "editor.code_stray_close": "</{tag}> не закрывает ни одного открытого тега",
+  "editor.code_unfinished_tag": "У этого тега нет >",
+  "editor.code_css_unclosed": "Эта { нигде не закрыта",
+  "editor.code_css_extra": "Эта } ничего не закрывает",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Строка {line}: {message}",
+  "editor.code_more": "ещё {n}"
 }

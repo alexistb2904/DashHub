@@ -393,5 +393,13 @@
   "editor.code_format": "Formatta",
   "editor.code_preview": "Anteprima",
   "editor.code_done": "Fatto",
-  "editor.code_insert_variable": "Inserisci una variabile"
+  "editor.code_insert_variable": "Inserisci una variabile",
+  "editor.code_unclosed": "<{tag}> non viene mai chiuso",
+  "editor.code_stray_close": "</{tag}> non chiude nessun tag aperto",
+  "editor.code_unfinished_tag": "A questo tag manca il >",
+  "editor.code_css_unclosed": "Questa { non viene mai chiusa",
+  "editor.code_css_extra": "Questa } non chiude nulla",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Riga {line}: {message}",
+  "editor.code_more": "+{n} altri"
 }

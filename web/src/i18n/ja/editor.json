@@ -393,5 +393,13 @@
   "editor.code_format": "整形",
   "editor.code_preview": "プレビュー",
   "editor.code_done": "完了",
-  "editor.code_insert_variable": "変数を挿入"
+  "editor.code_insert_variable": "変数を挿入",
+  "editor.code_unclosed": "<{tag}> が閉じられていません",
+  "editor.code_stray_close": "</{tag}> に対応する開始タグがありません",
+  "editor.code_unfinished_tag": "このタグに > がありません",
+  "editor.code_css_unclosed": "この { が閉じられていません",
+  "editor.code_css_extra": "この } に対応する { がありません",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "{line} 行目: {message}",
+  "editor.code_more": "ほか {n} 件"
 }

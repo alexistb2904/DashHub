@@ -393,5 +393,13 @@
   "editor.code_format": "Biçimlendir",
   "editor.code_preview": "Önizleme",
   "editor.code_done": "Bitti",
-  "editor.code_insert_variable": "Değişken ekle"
+  "editor.code_insert_variable": "Değişken ekle",
+  "editor.code_unclosed": "<{tag}> hiç kapatılmıyor",
+  "editor.code_stray_close": "</{tag}> açık bir etiketi kapatmıyor",
+  "editor.code_unfinished_tag": "Bu etiketin > işareti eksik",
+  "editor.code_css_unclosed": "Bu { hiç kapatılmıyor",
+  "editor.code_css_extra": "Bu } hiçbir şeyi kapatmıyor",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Satır {line}: {message}",
+  "editor.code_more": "+{n} tane daha"
 }

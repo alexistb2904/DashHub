@@ -393,5 +393,13 @@
   "editor.code_format": "格式化",
   "editor.code_preview": "预览",
   "editor.code_done": "完成",
-  "editor.code_insert_variable": "插入变量"
+  "editor.code_insert_variable": "插入变量",
+  "editor.code_unclosed": "<{tag}> 没有关闭",
+  "editor.code_stray_close": "</{tag}> 没有对应的开始标签",
+  "editor.code_unfinished_tag": "这个标签缺少 >",
+  "editor.code_css_unclosed": "这个 { 没有关闭",
+  "editor.code_css_extra": "这个 } 没有对应的 {",
+  "editor.code_js_error": "JavaScript：{message}",
+  "editor.code_problem_at": "第 {line} 行：{message}",
+  "editor.code_more": "另外 {n} 个"
 }

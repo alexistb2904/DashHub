@@ -393,5 +393,13 @@
   "editor.code_format": "Formatieren",
   "editor.code_preview": "Vorschau",
   "editor.code_done": "Fertig",
-  "editor.code_insert_variable": "Variable einfügen"
+  "editor.code_insert_variable": "Variable einfügen",
+  "editor.code_unclosed": "<{tag}> wird nie geschlossen",
+  "editor.code_stray_close": "</{tag}> schließt kein offenes Tag",
+  "editor.code_unfinished_tag": "Diesem Tag fehlt das >",
+  "editor.code_css_unclosed": "Diese { wird nie geschlossen",
+  "editor.code_css_extra": "Diese } schließt nichts",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Zeile {line}: {message}",
+  "editor.code_more": "+{n} weitere"
 }

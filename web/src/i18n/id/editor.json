@@ -393,5 +393,13 @@
   "editor.code_format": "Rapikan",
   "editor.code_preview": "Pratinjau",
   "editor.code_done": "Selesai",
-  "editor.code_insert_variable": "Sisipkan variabel"
+  "editor.code_insert_variable": "Sisipkan variabel",
+  "editor.code_unclosed": "<{tag}> tidak pernah ditutup",
+  "editor.code_stray_close": "</{tag}> tidak menutup tag yang terbuka",
+  "editor.code_unfinished_tag": "Tag ini tidak punya >",
+  "editor.code_css_unclosed": "{ ini tidak pernah ditutup",
+  "editor.code_css_extra": "} ini tidak menutup apa pun",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Baris {line}: {message}",
+  "editor.code_more": "+{n} lagi"
 }

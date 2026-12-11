@@ -393,5 +393,13 @@
   "editor.code_format": "정리",
   "editor.code_preview": "미리 보기",
   "editor.code_done": "완료",
-  "editor.code_insert_variable": "변수 넣기"
+  "editor.code_insert_variable": "변수 넣기",
+  "editor.code_unclosed": "<{tag}>이(가) 닫히지 않았습니다",
+  "editor.code_stray_close": "</{tag}>에 맞는 여는 태그가 없습니다",
+  "editor.code_unfinished_tag": "이 태그에 >가 없습니다",
+  "editor.code_css_unclosed": "이 {가 닫히지 않았습니다",
+  "editor.code_css_extra": "이 }에 맞는 {가 없습니다",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "{line}번째 줄: {message}",
+  "editor.code_more": "외 {n}개"
 }

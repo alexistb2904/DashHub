@@ -7338,6 +7338,7 @@ button.sm-key:active {
 
 .code-modal .spacer {
   flex: 1;
+  min-width: 0;
 }
 
 .code-modal .btn[aria-pressed="true"] {
@@ -7378,8 +7379,18 @@ button.sm-key:active {
   display: block;
 }
 
-.code-area {
+.code-gutter span.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.code-edit {
+  position: relative;
   flex: 1;
+  min-width: 0;
+}
+
+.code-area {
   height: 100%;
   min-height: 0;
   padding: 10px 12px 10px 6px;
@@ -7388,6 +7399,60 @@ button.sm-key:active {
   line-height: 1.5;
   white-space: pre;
   resize: none;
+}
+
+/* Drawn over the textarea with the same font and padding, so only the wavy lines show. The extra padding lets it
+   scroll as far as the textarea, whose scrollbars take room this layer doesn't have. */
+.code-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 10px 52px 50px 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  color: transparent;
+  font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  tab-size: 2;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.code-marks mark {
+  background: none;
+  color: transparent;
+  text-decoration: underline wavy var(--bad);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+.code-problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--bad);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.code-problem:hover {
+  background: var(--field);
+}
+
+.code-problem span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-problem b {
+  flex: none;
+  color: var(--text-2);
+  font-weight: 500;
 }
 
 .code-preview {

@@ -393,5 +393,13 @@
   "editor.code_format": "Formatuj",
   "editor.code_preview": "Podgląd",
   "editor.code_done": "Gotowe",
-  "editor.code_insert_variable": "Wstaw zmienną"
+  "editor.code_insert_variable": "Wstaw zmienną",
+  "editor.code_unclosed": "<{tag}> nie jest nigdy zamknięty",
+  "editor.code_stray_close": "</{tag}> nie zamyka żadnego otwartego znacznika",
+  "editor.code_unfinished_tag": "Temu znacznikowi brakuje >",
+  "editor.code_css_unclosed": "Ta { nie jest nigdy zamknięta",
+  "editor.code_css_extra": "Ta } niczego nie zamyka",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Wiersz {line}: {message}",
+  "editor.code_more": "+{n} więcej"
 }

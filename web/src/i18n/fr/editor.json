@@ -424,5 +424,13 @@
   "editor.code_format": "Mettre en forme",
   "editor.code_preview": "Aperçu",
   "editor.code_done": "Terminé",
-  "editor.code_insert_variable": "Insérer une variable"
+  "editor.code_insert_variable": "Insérer une variable",
+  "editor.code_unclosed": "<{tag}> n'est jamais fermée",
+  "editor.code_stray_close": "</{tag}> ne ferme aucune balise ouverte",
+  "editor.code_unfinished_tag": "Il manque le > de cette balise",
+  "editor.code_css_unclosed": "Cette { n'est jamais fermée",
+  "editor.code_css_extra": "Cette } ne ferme rien",
+  "editor.code_js_error": "JavaScript : {message}",
+  "editor.code_problem_at": "Ligne {line} : {message}",
+  "editor.code_more": "+{n} autres"
 }

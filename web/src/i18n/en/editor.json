@@ -424,5 +424,13 @@
   "editor.code_format": "Format",
   "editor.code_preview": "Preview",
   "editor.code_done": "Done",
-  "editor.code_insert_variable": "Insert a variable"
+  "editor.code_insert_variable": "Insert a variable",
+  "editor.code_unclosed": "<{tag}> is never closed",
+  "editor.code_stray_close": "</{tag}> closes no open tag",
+  "editor.code_unfinished_tag": "This tag is missing its >",
+  "editor.code_css_unclosed": "This { is never closed",
+  "editor.code_css_extra": "This } closes nothing",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Line {line}: {message}",
+  "editor.code_more": "+{n} more"
 }

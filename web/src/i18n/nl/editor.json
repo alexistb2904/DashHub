@@ -393,5 +393,13 @@
   "editor.code_format": "Opmaken",
   "editor.code_preview": "Voorbeeld",
   "editor.code_done": "Klaar",
-  "editor.code_insert_variable": "Variabele invoegen"
+  "editor.code_insert_variable": "Variabele invoegen",
+  "editor.code_unclosed": "<{tag}> wordt nooit gesloten",
+  "editor.code_stray_close": "</{tag}> sluit geen open tag",
+  "editor.code_unfinished_tag": "Deze tag mist zijn >",
+  "editor.code_css_unclosed": "Deze { wordt nooit gesloten",
+  "editor.code_css_extra": "Deze } sluit niets",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Regel {line}: {message}",
+  "editor.code_more": "+{n} meer"
 }
