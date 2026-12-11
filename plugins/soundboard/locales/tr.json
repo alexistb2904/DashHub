@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Ses panosu",
+  "soundboard.name": "Ses / Ses panosu",
   "soundboard.description": "Kendi seslerini bir tuştan PC'de, seçtiğin çıkışta çal: kulaklığın, hoparlörlerin veya Discord ya da OBS'in dinlediği sanal bir kablo.",
   "soundboard.output": "Çıkış",
   "soundboard.output_help": "Seslerin çalındığı yer. Varsayılan olarak PC'nin mikrofonudur; böylece arkadaşların ve yayının duyar. Mikrofonun sanal ikiz çıkışı yoksa ses PC'nin ses çıkışına gider. Belirli bir çıkış da seçebilirsin.",

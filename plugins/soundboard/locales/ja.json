@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "サウンドボード",
+  "soundboard.name": "サウンド / サウンドボード",
   "soundboard.description": "ボタンから自分のサウンドを PC で再生します。出力先はヘッドセット、スピーカー、Discord や OBS が聞く仮想ケーブルから選べます。",
   "soundboard.output": "出力",
   "soundboard.output_help": "サウンドの再生先です。デフォルトは PC のマイクで、友達や配信の視聴者に聞こえます。マイクに対応する仮想出力がない場合は、PC のサウンド出力で再生されます。特定の出力を選ぶこともできます。",

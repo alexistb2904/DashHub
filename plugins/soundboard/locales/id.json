@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Suara / Soundboard",
   "soundboard.description": "Putar suara Anda sendiri di PC dari tombol, di output yang Anda pilih: headset, speaker, atau kabel virtual yang didengarkan Discord atau OBS.",
   "soundboard.output": "Output",
   "soundboard.output_help": "Tempat suara diputar. Secara default ini mikrofon PC, sehingga teman dan penonton siaran Anda mendengarnya. Jika mikrofon tidak memiliki output kembaran virtual, suara diputar ke output suara PC. Anda juga dapat memilih output tertentu.",

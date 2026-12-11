@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Sound / Soundboard",
   "soundboard.description": "Spiel per Taste deine eigenen Sounds auf dem PC ab, auf der Ausgabe deiner Wahl: deinem Headset, deinen Lautsprechern oder einem virtuellen Kabel, das Discord oder OBS abhört.",
   "soundboard.output": "Ausgabe",
   "soundboard.output_help": "Wo die Sounds abgespielt werden. Standardmäßig ist es das Mikrofon des PCs, damit deine Freunde und dein Stream es hören. Hat das Mikrofon keine virtuelle Zwillingsausgabe, geht der Sound an die Audioausgabe des PCs. Du kannst auch eine bestimmte Ausgabe wählen.",

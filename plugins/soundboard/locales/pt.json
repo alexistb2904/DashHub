@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Som / Soundboard",
   "soundboard.description": "Toque seus próprios sons no PC a partir de um botão, na saída que você escolher: seu headset, seus alto-falantes ou um cabo virtual que o Discord ou o OBS escuta.",
   "soundboard.output": "Saída",
   "soundboard.output_help": "Onde os sons tocam. Por padrão é o microfone do PC, assim seus amigos e sua live ouvem. Se o microfone não tiver uma saída virtual gêmea, o som vai para a saída de som do PC. Você também pode escolher uma saída específica.",

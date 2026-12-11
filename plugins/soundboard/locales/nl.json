@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Geluid / Soundboard",
   "soundboard.description": "Speel je eigen geluiden af op de pc vanaf een knop, op de uitvoer die je kiest: je headset, je speakers of een virtuele kabel waar Discord of OBS naar luistert.",
   "soundboard.output": "Uitvoer",
   "soundboard.output_help": "Waar de geluiden afspelen. Standaard is dat de microfoon van de pc, zodat je vrienden en je stream het horen. Heeft de microfoon geen virtuele tweelinguitvoer, dan gaat het geluid naar de geluidsuitvoer van de pc. Je kunt ook een specifieke uitvoer kiezen.",

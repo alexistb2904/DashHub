@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Suono / Soundboard",
   "soundboard.description": "Riproduci i tuoi suoni sul PC da un pulsante, sull'uscita che scegli: le cuffie, gli altoparlanti o un cavo virtuale che Discord o OBS ascolta.",
   "soundboard.output": "Uscita",
   "soundboard.output_help": "Dove vengono riprodotti i suoni. Di default è il microfono del PC, così i tuoi amici e la tua diretta li sentono. Se il microfono non ha un'uscita virtuale gemella, il suono va all'uscita audio del PC. Puoi anche scegliere un'uscita specifica.",

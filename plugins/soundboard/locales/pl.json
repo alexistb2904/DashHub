@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Dźwięk / Soundboard",
   "soundboard.description": "Odtwarzaj własne dźwięki na komputerze przyciskiem, na wybranym wyjściu: słuchawkach, głośnikach lub wirtualnym kablu, którego słucha Discord albo OBS.",
   "soundboard.output": "Wyjście",
   "soundboard.output_help": "Gdzie odtwarzane są dźwięki. Domyślnie jest to mikrofon komputera, więc słyszą je znajomi i twój stream. Jeśli mikrofon nie ma bliźniaczego wirtualnego wyjścia, dźwięk trafia na wyjście dźwięku komputera. Możesz też wybrać konkretne wyjście.",

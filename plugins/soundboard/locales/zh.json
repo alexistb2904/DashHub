@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "音效板",
+  "soundboard.name": "声音 / 音效板",
   "soundboard.description": "通过按键在电脑上播放你自己的声音，输出到你选择的设备：耳机、音箱，或 Discord、OBS 监听的虚拟音频线。",
   "soundboard.output": "输出",
   "soundboard.output_help": "声音播放的位置。默认是电脑的麦克风，这样你的朋友和直播观众都能听到。如果麦克风没有对应的虚拟输出，声音会发送到电脑的声音输出。你也可以选择特定的输出。",

@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "사운드보드",
+  "soundboard.name": "사운드 / 사운드보드",
   "soundboard.description": "버튼으로 PC에서 나만의 소리를 재생해요. 헤드셋, 스피커, 또는 Discord나 OBS가 듣는 가상 케이블 중 원하는 출력으로 보낼 수 있어요.",
   "soundboard.output": "출력",
   "soundboard.output_help": "소리가 재생되는 곳이에요. 기본값은 PC 마이크라서 친구들과 방송 시청자가 들을 수 있어요. 마이크에 가상 쌍둥이 출력이 없으면 PC 사운드 출력으로 재생돼요. 특정 출력을 선택할 수도 있어요.",
