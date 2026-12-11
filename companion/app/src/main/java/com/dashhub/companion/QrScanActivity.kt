@@ -15,6 +15,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.hardware.Camera
+import android.hardware.display.DisplayManager
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
@@ -68,6 +69,7 @@ class QrScanActivity : Activity() {
     private var activeArea: Rect? = null
     private var nativeRatio = false
     private var front = false
+    private var lastDisplayRotation = -1
     private var sensorRotation = 90
     private var outputSize: Size? = null
     private var maxZoom = 1f
@@ -77,6 +79,14 @@ class QrScanActivity : Activity() {
     private var resumed = false
     private var generation = 0
     private var lastFrame = 0L
+
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (preview.display?.displayId == displayId && rotation() != lastDisplayRotation) transformPreview()
+        }
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -250,7 +260,9 @@ class QrScanActivity : Activity() {
     private fun configure(device: CameraDevice, info: CameraCharacteristics, attempt: Int, fallback: () -> Unit) {
         val streams = info.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?: return fallback()
         val size = nearest(streams.getOutputSizes(ImageFormat.YUV_420_888), 640, 480) ?: return fallback()
-        val textureSize = nearest(streams.getOutputSizes(SurfaceTexture::class.java), size.width, size.height) ?: return fallback()
+        sensorRotation = info.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
+        val textureSize = preferredPreview(streams.getOutputSizes(SurfaceTexture::class.java)?.toList().orEmpty())
+            ?: return fallback()
         val texture = preview.surfaceTexture ?: return fallback()
         texture.setDefaultBufferSize(textureSize.width, textureSize.height)
         val surface = Surface(texture).also { viewSurface = it }
@@ -283,8 +295,6 @@ class QrScanActivity : Activity() {
             else if (activeArea != null) max(1f, info.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM) ?: 1f)
             else 1f
         zoom = qrZoom(1f, maxZoom, minZoom)
-        front = info.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_FRONT
-        sensorRotation = info.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
         outputSize = textureSize
         transformPreview()
         device.createCaptureSession(listOf(surface, frames.surface), object : CameraCaptureSession.StateCallback() {
@@ -394,27 +404,41 @@ class QrScanActivity : Activity() {
         }
     }
 
-    private fun rotation(): Int = when (windowManager.defaultDisplay.rotation) {
+    private fun rotation(): Int = when ((preview.display ?: windowManager.defaultDisplay).rotation) {
         Surface.ROTATION_90 -> 90
         Surface.ROTATION_180 -> 180
         Surface.ROTATION_270 -> 270
         else -> 0
     }
 
+    private fun preferredPreview(sizes: List<Size>, maxLong: Int = 1920, maxShort: Int = 1080): Size? =
+        qrPreferredPreview(
+            sizes.map { QrFrameSize(it.width, it.height) },
+            QrFrameSize(preview.width.coerceAtLeast(1), preview.height.coerceAtLeast(1)),
+            sensorRotation, rotation(), maxLong, maxShort
+        )?.let { Size(it.width, it.height) }
+
     private fun transformPreview() {
         val size = outputSize ?: return
-        val w = preview.width.toFloat()
-        val h = preview.height.toFloat()
+        val w = preview.width
+        val h = preview.height
         if (w <= 0 || h <= 0) return
-        val angle = (sensorRotation + (if (front) rotation() else -rotation()) + 360) % 360
-        val swap = angle % 180 != 0
-        val ratio = max(w / (if (swap) size.height else size.width), h / (if (swap) size.width else size.height))
+        val rotation = rotation()
+        lastDisplayRotation = rotation
+        val oldCamera = legacy
+        val transform = if (oldCamera != null) {
+            val angle = if (front) (720 - sensorRotation - rotation) % 360
+                else (360 + sensorRotation - rotation) % 360
+            runCatching { oldCamera.setDisplayOrientation(angle) }
+            val oriented = QrFrameSize(size.width, size.height).oriented(angle)
+            qrPreviewTransform(oriented, QrFrameSize(w, h), 0, 0)
+        } else {
+            // TextureView already receives the Camera2 buffer in the sensor's natural orientation.
+            qrPreviewTransform(QrFrameSize(size.width, size.height), QrFrameSize(w, h), sensorRotation, rotation)
+        }
         preview.setTransform(Matrix().apply {
-            setTranslate(-w / 2, -h / 2)
-            postScale(size.width / w, size.height / h)
-            postRotate(angle.toFloat())
-            postScale(if (front) -ratio else ratio, ratio)
-            postTranslate(w / 2, h / 2)
+            setScale(transform.scaleX, transform.scaleY, w / 2f, h / 2f)
+            postRotate(transform.rotation.toFloat(), w / 2f, h / 2f)
         })
     }
 
@@ -431,7 +455,9 @@ class QrScanActivity : Activity() {
                 val info = Camera.CameraInfo().also { Camera.getCameraInfo(id, it) }
                 val dev = Camera.open(id).also { legacy = it }
                 val options = dev.parameters
-                val size = options.supportedPreviewSizes.orEmpty().minByOrNull { abs(it.width * it.height - 640 * 480) }
+                front = info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT
+                sensorRotation = info.orientation
+                val size = preferredPreview(options.supportedPreviewSizes.orEmpty().map { Size(it.width, it.height) }, 1280, 720)
                 if (size != null) options.setPreviewSize(size.width, size.height)
                 if (ImageFormat.NV21 in options.supportedPreviewFormats.orEmpty()) options.previewFormat = ImageFormat.NV21
                 if (Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE in options.supportedFocusModes.orEmpty()) {
@@ -443,12 +469,10 @@ class QrScanActivity : Activity() {
                 minZoom = 1f
                 maxZoom = if (options.isZoomSupported) max(1f, (options.zoomRatios?.lastOrNull() ?: 100) / 100f) else 1f
                 zoom = 1f
-                front = info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT
-                sensorRotation = info.orientation
                 outputSize = Size(actual.width, actual.height)
                 texture.setDefaultBufferSize(actual.width, actual.height)
-                transformPreview()
                 dev.setPreviewTexture(texture)
+                transformPreview()
                 dev.setPreviewCallback { data, source ->
                     if (data != null && legacy === source && isCurrent(attempt) &&
                         data.size >= actual.width * actual.height && beginFrame()) {
@@ -501,8 +525,19 @@ class QrScanActivity : Activity() {
         else instruction.setText(R.string.scan_permission)
     }
 
-    override fun onResume() { super.onResume(); resumed = true; startCamera() }
-    override fun onPause() { resumed = false; stopCamera(); super.onPause() }
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, handler)
+        startCamera()
+    }
+
+    override fun onPause() {
+        resumed = false
+        getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        stopCamera()
+        super.onPause()
+    }
     override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
 
     private fun scannerButton() = Button(this).apply {

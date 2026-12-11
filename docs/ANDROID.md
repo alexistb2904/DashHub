@@ -14,7 +14,7 @@ On a dedicated screen, you can separately choose DashHub as Android's Home app. 
 2. Open **DashHub Companion** on the phone and scan the QR code. You can paste the pairing link instead. Use the same local network on both devices. A QR code works once and expires in two minutes.
 3. The paired app can view the dashboard directly. To let the phone press dashboard controls, allow **Control** under **Settings → Devices → Browsers**, as you would for another screen.
 
-The local QR scanner prefers the standard rear camera when Android exposes several lenses. Use +/− or pinch to zoom when supported by the camera. It does not need Google Play services. If the camera is unavailable or you don't want to grant permission, paste the pairing link instead.
+The local QR scanner prefers the standard rear camera when Android exposes several lenses. It picks a preview size for the screen (up to 1080p on compatible cameras) and adjusts the preview as the screen rotates. Use +/− or pinch to zoom when supported by the camera. It does not need Google Play services. If the camera is unavailable or you don't want to grant permission, paste the pairing link instead.
 
 You can still paste an ordinary dashboard address and approve it under Browsers, but doing that alone doesn't give the PC remote control of the phone's settings. If the PC address changes, pair again or update the saved address. Use HTTP only on a trusted local network. The app does not ignore invalid HTTPS certificates.
 

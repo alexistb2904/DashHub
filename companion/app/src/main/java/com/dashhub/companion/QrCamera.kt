@@ -36,3 +36,38 @@ internal fun qrZoom(value: Float, maximum: Float, minimum: Float = 1f): Float {
     val upper = if (maximum.isFinite()) maximum.coerceAtLeast(lower) else lower
     return (if (value.isFinite()) value else 1f).coerceIn(lower, upper)
 }
+
+internal data class QrFrameSize(val width: Int, val height: Int) {
+    val area get() = width.toLong() * height
+    fun oriented(degrees: Int) = if (degrees % 180 == 0) this else QrFrameSize(height, width)
+}
+
+internal data class QrPreviewTransform(val rotation: Int, val scaleX: Float, val scaleY: Float)
+
+internal fun qrPreviewTransform(
+    buffer: QrFrameSize, view: QrFrameSize, sensorRotation: Int, displayRotation: Int
+): QrPreviewTransform {
+    val natural = buffer.oriented(sensorRotation)
+    val visible = natural.oriented(displayRotation)
+    val fill = maxOf(view.width.toFloat() / visible.width, view.height.toFloat() / visible.height)
+    return QrPreviewTransform(
+        -displayRotation, natural.width * fill / view.width, natural.height * fill / view.height
+    )
+}
+
+internal fun qrPreferredPreview(
+    sizes: List<QrFrameSize>, view: QrFrameSize, sensorRotation: Int, displayRotation: Int,
+    maxLong: Int = 1920, maxShort: Int = 1080
+): QrFrameSize? {
+    val usable = sizes.filter { it.width > 0 && it.height > 0 }
+    val bounded = usable.filter { maxOf(it.width, it.height) <= maxLong && minOf(it.width, it.height) <= maxShort }
+    if (bounded.isEmpty()) return usable.minByOrNull { it.area }
+    val idealArea = minOf(view.area, maxLong.toLong() * maxShort).coerceAtLeast(640L * 480)
+    val viewRatio = view.width.toDouble() / view.height
+    return bounded.minByOrNull {
+        val oriented = it.oriented(sensorRotation + displayRotation)
+        abs(ln(oriented.width.toDouble() / oriented.height / viewRatio)) +
+            0.3 * ln(idealArea.toDouble() / it.area).coerceAtLeast(0.0) -
+            0.01 * ln(it.area.toDouble())
+    }
+}
