@@ -1,0 +1,144 @@
+"""Companion pairing, permission boundaries and remote setting lifecycle."""
+import asyncio
+import socket
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from aiohttp import ClientSession, web
+
+from dashhub.android import AndroidBridge
+from dashhub.companion import Companions
+from dashhub.routes.base import guard
+from dashhub.routes.companion import routes
+
+
+async def run(path):
+    now = [1_000.0]
+    service = Companions(path, clock=lambda: now[0])
+    bridge = AndroidBridge()
+    settings = {"pc_ip": "127.0.0.1", "clients": [], "casts": [], "others": "none",
+                "_companion_access": service.dashboard_access}
+
+    @web.middleware
+    async def simulate_lan(req, handler):
+        return await handler(req.clone(remote="192.168.10.42") if req.headers.get("X-Test-Lan") else req)
+
+    async def role(req):
+        return web.json_response({"role": req["role"], "commands": req["commands"]})
+
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen()
+    settings["port"] = listener.getsockname()[1]
+    normal = f"http://127.0.0.1:{settings['port']}"
+    settings["hub_url"] = normal + "/"
+    app = web.Application(middlewares=[simulate_lan, guard(settings)])
+    app["settings"], app["android"], app["companion"], app["refused"] = settings, bridge, service, {}
+    app.add_routes(routes)
+    app.router.add_get("/api/test", role)
+    app.router.add_post("/api/test", role)
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    bridge.runner = runner
+    site = web.SockSite(runner, listener)
+    await site.start()
+    lan = {"X-Test-Lan": "1"}
+    calls = []
+
+    async def adb(*args, **kwargs):
+        calls.append(args)
+        return "List of devices attached\nABC123 device model:Pixel" if args[0] == "devices" else "Status: ok"
+
+    try:
+        async with ClientSession() as client:
+            async with client.post(normal + "/api/admin/companion/pair", headers=lan) as res:
+                assert res.status == 403
+            async with client.post(normal + "/api/admin/companion/pair") as res:
+                data = await res.json()
+            assert data["expires"] == 1120
+            key = data["url"].split("companion_pair=")[1]
+            async with client.get(normal + "/api/admin/companion/qr") as res:
+                assert res.status == 200 and "<svg" in await res.text()
+            url = normal + "/api/companion/pair"
+            async with client.post(url, json={"ticket": key}) as res:
+                assert res.status == 403, "host loopback is not a native LAN endpoint"
+            async with client.post(url, headers={**lan, "Origin": "http://example.test"}, json={"ticket": key}) as res:
+                assert res.status == 403
+            payload = {"ticket": key, "name": " Desk\x00 tablet ", "model": "Android"}
+            async with client.post(url, headers=lan, json=payload) as res:
+                assert res.status == 200, await res.text()
+                paired = await res.json()
+            async with client.post(url, headers=lan, json=payload) as res:
+                assert res.status == 403, "the used pairing ticket must not work twice"
+            async with client.get(normal + "/api/test", headers=lan) as res:
+                assert await res.json() == {"role": "view", "commands": False}
+            for endpoint in ("/api/test", "/api/admin/companion/pair"):
+                async with client.post(normal + endpoint, headers=lan) as res:
+                    assert res.status == 403
+            sync = "/api/companion/sync"
+            auth = {**lan, "Authorization": "Bearer " + paired["token"]}
+            async with client.post(normal + sync, headers=lan, json={}) as res:
+                assert res.status == 401
+            uid = paired["id"]
+            edit = normal + "/api/admin/companion/" + uid
+            async with client.patch(edit, json={"activeBrightness": 75, "ringer": "silent", "oled": True}) as res:
+                assert res.status == 200
+            async with client.patch(edit, json={"enableDebugging": True}) as res:
+                assert res.status == 400
+            async with client.post(normal + sync, headers=auth, json={"ack": 0, "settings": {"activeBrightness": 20}, "state": {"battery": 40, "charging": True, "network": "wifi", "internet": True, "ringer": "normal"}}) as res:
+                result = await res.json()
+                assert result["revision"] == 1 and result["settings"]["activeBrightness"] == 75
+                assert result["settings"]["ringer"] == "silent"
+            async with client.post(normal + sync, headers=auth, json={"ack": 1, "state": {"battery": 40, "ringer": "silent"}}) as res:
+                assert res.status == 200 and "ringer" not in (await res.json())["settings"]
+            async with client.get(normal + "/api/admin/companion") as res:
+                public = (await res.json())["devices"][0]
+                assert public["ack"] == 1 and public["online"] and public["state"]["battery"] == 40
+                assert public["name"] == "Desk tablet"
+                assert public["address"] == "192.168.10.42"
+                assert "hash" not in public and "token" not in public and "ip" not in public
+            assert paired["token"] not in path.read_text()
+            resumed = Companions(path)
+            assert resumed.authenticate(paired["token"], "") == uid
+            assert resumed.view(uid)["settings"]["oled"] is True
+            now[0] += 46
+            async with client.get(normal + "/api/test", headers=lan) as res:
+                assert res.status == 403
+            async with client.delete(edit) as res:
+                assert res.status == 200
+            async with client.post(normal + sync, headers=auth, json={}) as res:
+                assert res.status == 401
+
+            with patch.object(bridge, "adb", adb):
+                await bridge.start(settings, "ABC123", "", service.issue)
+                usb = f"http://127.0.0.1:{bridge.port}"
+                parms = calls[-1]
+                extra = parms[parms.index("dashhub_companion_ticket") + 1]
+                async with client.post(url, headers=lan, json={"ticket": extra}) as res:
+                    assert res.status == 403, "a USB ticket cannot be redeemed over LAN"
+                async with client.post(usb + "/api/companion/pair", json={"ticket": extra, "name": "USB tablet"}) as res:
+                    assert res.status == 200
+                    usb_pair = await res.json()
+                usb_auth = {"Authorization": "Bearer " + usb_pair["token"]}
+                async with client.post(usb + sync, headers=usb_auth, json={"ack": 0, "state": {"battery": 81}}) as res:
+                    assert res.status == 200
+                async with client.post(normal + sync, headers={**lan, **usb_auth}, json={}) as res:
+                    assert res.status == 401
+                async with client.get(usb + "/api/admin/companion", headers=usb_auth) as res:
+                    assert res.status == 403
+                await bridge.stop(settings)
+                assert service.view(usb_pair["id"])["online"] is False
+                await bridge.start(settings, "ABC123", "", service.issue)
+                usb2 = f"http://127.0.0.1:{bridge.port}"
+                async with client.post(usb2 + sync, headers=usb_auth, json={}) as res:
+                    assert res.status == 401, "a stale USB device token is tied to its old tunnel"
+                await bridge.stop(settings)
+    finally:
+        await runner.cleanup()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        asyncio.run(run(Path(tmp) / "devices.json"))
+    print("Companion pairing: QR, expiry, authorization, remote settings and USB isolation passed")

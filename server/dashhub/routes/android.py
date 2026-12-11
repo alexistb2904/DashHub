@@ -36,7 +36,7 @@ async def android_action(req):
                     profile = body.get("profile", "")
                     if not isinstance(profile, str) or len(profile) > 128:
                         raise web.HTTPBadRequest()
-                    await bridge.start(req.app["settings"], body.get("serial"), profile)
+                    await bridge.start(req.app["settings"], body.get("serial"), profile, req.app["companion"].issue)
                 case "stop":
                     await bridge.stop(req.app["settings"])
                 case _:

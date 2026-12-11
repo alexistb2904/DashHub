@@ -45,7 +45,7 @@ async def test_http():
                     assert resp.status == 403
                 async with client.get(url + "/", params={"usb": token, "profile": "Desk & monitor"}, allow_redirects=False) as resp:
                     assert resp.status == 303
-                    assert resp.headers["Location"] == "/?profile=Desk+%26+monitor"
+                    assert resp.headers["Location"] == "/?companion=1&profile=Desk+%26+monitor"
                     assert token not in str(resp.headers)
                     assert "HttpOnly" in resp.headers["Set-Cookie"]
                 async with client.get(url) as resp:

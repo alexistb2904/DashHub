@@ -108,12 +108,17 @@ class AndroidBridge:
         addr = req.transport.get_extra_info("sockname") if req.transport else None
         return bool(addr and addr[0] == "127.0.0.1" and addr[1] in self.ports)
 
-    def request(self, req):
+    def verify_request(self, req):
         host = f"127.0.0.1:{self.port}"
         if req.host != host or req.headers.get("Origin", f"http://{host}") != f"http://{host}":
             raise web.HTTPForbidden()
+        if self.port is None or req.transport.get_extra_info("sockname") != ("127.0.0.1", self.port):
+            raise web.HTTPForbidden()
         if req.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
             raise web.HTTPForbidden()
+
+    def request(self, req):
+        self.verify_request(req)
         if "usb" in req.query:
             token = req.query["usb"]
             if (req.method != "GET" or req.path != "/" or not self.bootstrap or time.monotonic() >= self.expires
@@ -122,7 +127,7 @@ class AndroidBridge:
             self.bootstrap = ""
             # Query strings never reach the dashboard, Referer, or app settings.
             profile = req.query.get("profile", "")[:128]
-            location = "/?" + urlencode({"profile": profile}) if profile else "/"
+            location = "/?" + urlencode({"companion": "1", **({"profile": profile} if profile else {})})
             resp = web.HTTPSeeOther(location, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
             resp.set_cookie(COOKIE, self.session, httponly=True, samesite="Strict", path="/")
             raise resp
@@ -145,12 +150,13 @@ class AndroidBridge:
             except AdbError:
                 pass
 
-    async def start(self, settings, serial, profile):
+    async def start(self, settings, serial, profile, issue=None):
         if not self.runner:
             raise AdbError("unavailable")
         if not isinstance(serial, str) or not SERIAL.fullmatch(serial):
             raise AdbError("device")
-        if not any(d["serial"] == serial and d["state"] == "device" for d in await self.devices()):
+        device = next((d for d in await self.devices() if d["serial"] == serial and d["state"] == "device"), None)
+        if not device:
             raise AdbError("device")
         await self.stop(settings)
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -173,8 +179,12 @@ class AndroidBridge:
             self.mapped = True
             params = {"usb": self.bootstrap, **({"profile": profile} if profile else {})}
             url = f"http://127.0.0.1:{self.port}/?{urlencode(params)}"
+            extra = ()
+            if issue:
+                ticket = issue(link=self.screen, serial=serial, transport="adb-wifi" if device["wireless"] else "usb")
+                extra = ("--es", "dashhub_companion_ticket", ticket["ticket"])
             result = await self.adb("-s", serial, "shell", "am", "start", "-W", "-n", ACTIVITY,
-                                    "--es", "dashhub_url", shlex.quote(url))
+                                    "--es", "dashhub_url", shlex.quote(url), *extra)
             if "Error type" in result or "does not exist" in result:
                 raise AdbError("app")
         except BaseException as error:

@@ -14,6 +14,7 @@ from . import i18n, overlay, power
 from .android import AndroidBridge
 from .automations import Automations
 from .cast import shown
+from .companion import Companions
 from .host import Host, plain
 from .market import app_version
 from .updates import Updates
@@ -433,6 +434,8 @@ def make_app(settings, managed=False):
     app["shown"] = {}
     app["managed"] = managed
     app["host"] = Host(settings)
+    app["companion"] = Companions(app["host"].data / "companions.json")
+    settings["_companion_access"] = app["companion"].dashboard_access
     app["host"].managed = managed
     app["ocr_install"] = OCRInstall(app["host"].data)
     app[PREVIEW_STATE] = PreviewState()

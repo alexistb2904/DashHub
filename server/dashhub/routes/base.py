@@ -13,6 +13,7 @@ from aiohttp import web
 from .. import deck, i18n
 from ..host import Host
 from ..android import SCREEN_PREFIX
+from .companion import NATIVE
 from ..paths import raw_settings
 from ..apps import installed_apps
 
@@ -48,6 +49,9 @@ def access(settings, ip):
             return client["can"] if client.get("can") in ROLES else "none"
     if settings["others"] != "none" and _private(ip):
         return settings["others"]
+    companion_access = settings.get("_companion_access")
+    if ip and companion_access and companion_access(ip):
+        return "view"
     return "none"
 
 
@@ -191,6 +195,20 @@ def guard(settings):
     async def middleware(req, handler):
         bridge = req.app.get("android")
         usb = bridge is not None and bridge.is_request(req)
+        if req.path in NATIVE:
+            if req.method != "POST" or "companion" not in req.app:
+                raise web.HTTPForbidden()
+            if usb:
+                bridge.verify_request(req)
+                if not bridge.screen:
+                    raise web.HTTPForbidden()
+                req["companion_link"] = bridge.screen
+            elif not _private(req.remote) or req.host not in hosts:
+                raise web.HTTPForbidden()
+            elif req.headers.get("Origin", f"http://{req.host}") not in (f"http://{req.host}", f"https://{req.host}"):
+                raise web.HTTPForbidden()
+            # Exact native endpoints: the ticket or bearer authenticates the device, not its IP.
+            return await handler(req)
         if usb:
             req = bridge.request(req)
         role = access(settings, req.remote)
