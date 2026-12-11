@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} kann jetzt deine Seiten sehen.",
   "access.ip_can_now_control": "{ip} kann jetzt diesen PC steuern.",
   "access.view_means": "Das Gerät sieht die Seiten, aber sein Tippen bewirkt nichts.",
-  "access.control_means": "Es kann alles, auch Apps und Befehle auf diesem PC starten."
+  "access.control_means": "Es kann alles, auch Apps und Befehle auf diesem PC starten.",
+  "access.rail": "Navigationsleiste",
+  "access.rail_hint": "Auf welcher Seite dieser Bildschirm seine Seitentasten zeigt und wie breit die Leiste ist. Auf einem hochkant gehaltenen Handy bleibt sie unten, bis du eine Seite wählst.",
+  "access.rail_side": "Position der Leiste",
+  "access.rail_size": "Breite der Leiste",
+  "access.side_left": "Links",
+  "access.side_right": "Rechts",
+  "access.side_top": "Oben",
+  "access.side_bottom": "Unten",
+  "access.size_0": "Schmal",
+  "access.size_1": "Normal",
+  "access.size_2": "Breit",
+  "access.size_3": "Sehr breit"
 }

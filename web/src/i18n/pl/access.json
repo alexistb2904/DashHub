@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} może teraz oglądać twoje strony.",
   "access.ip_can_now_control": "{ip} może teraz sterować tym komputerem.",
   "access.view_means": "urządzenie widzi strony, ale jego dotknięcia nic nie robią.",
-  "access.control_means": "może wszystko, łącznie z uruchamianiem aplikacji i poleceń na tym komputerze."
+  "access.control_means": "może wszystko, łącznie z uruchamianiem aplikacji i poleceń na tym komputerze.",
+  "access.rail": "Pasek nawigacji",
+  "access.rail_hint": "Strona, po której ten ekran pokazuje przyciski stron, i grubość paska. Na telefonie trzymanym pionowo pasek jest na dole, dopóki nie wybierzesz strony.",
+  "access.rail_side": "Położenie paska",
+  "access.rail_size": "Grubość paska",
+  "access.side_left": "Po lewej",
+  "access.side_right": "Po prawej",
+  "access.side_top": "Na górze",
+  "access.side_bottom": "Na dole",
+  "access.size_0": "Cienki",
+  "access.size_1": "Normalny",
+  "access.size_2": "Szeroki",
+  "access.size_3": "Bardzo szeroki"
 }

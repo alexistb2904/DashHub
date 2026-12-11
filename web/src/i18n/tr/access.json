@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} artık sayfalarını görebilir.",
   "access.ip_can_now_control": "{ip} artık bu PC'yi kontrol edebilir.",
   "access.view_means": "cihaz sayfaları görür ama dokunuşları hiçbir şey yapmaz.",
-  "access.control_means": "bu PC'de uygulama ve komut başlatmak dahil her şeyi yapabilir."
+  "access.control_means": "bu PC'de uygulama ve komut başlatmak dahil her şeyi yapabilir.",
+  "access.rail": "Gezinme çubuğu",
+  "access.rail_hint": "Bu ekranın sayfa düğmelerini hangi kenarda gösterdiği ve çubuğun kalınlığı. Dik tutulan bir telefonda sen bir kenar seçene kadar altta durur.",
+  "access.rail_side": "Çubuğun konumu",
+  "access.rail_size": "Çubuğun kalınlığı",
+  "access.side_left": "Solda",
+  "access.side_right": "Sağda",
+  "access.side_top": "Üstte",
+  "access.side_bottom": "Altta",
+  "access.size_0": "İnce",
+  "access.size_1": "Normal",
+  "access.size_2": "Geniş",
+  "access.size_3": "Çok geniş"
 }

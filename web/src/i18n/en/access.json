@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} can now see your pages.",
   "access.ip_can_now_control": "{ip} can now control this PC.",
   "access.view_means": "the device sees the pages, but its taps do nothing.",
-  "access.control_means": "it can do everything, starting apps and commands on this PC included."
+  "access.control_means": "it can do everything, starting apps and commands on this PC included.",
+  "access.rail": "Navigation bar",
+  "access.rail_hint": "The side where this screen shows its page buttons, and how thick the bar is. On a phone held upright it sits at the bottom until you pick a side.",
+  "access.rail_side": "Bar position",
+  "access.rail_size": "Bar thickness",
+  "access.side_left": "Left",
+  "access.side_right": "Right",
+  "access.side_top": "Top",
+  "access.side_bottom": "Bottom",
+  "access.size_0": "Thin",
+  "access.size_1": "Normal",
+  "access.size_2": "Wide",
+  "access.size_3": "Extra wide"
 }

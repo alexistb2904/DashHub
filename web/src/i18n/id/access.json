@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} sekarang dapat melihat halaman Anda.",
   "access.ip_can_now_control": "{ip} sekarang dapat mengontrol PC ini.",
   "access.view_means": "perangkat melihat halaman, tetapi ketukannya tidak berpengaruh.",
-  "access.control_means": "perangkat dapat melakukan apa saja, termasuk membuka aplikasi dan menjalankan perintah di PC ini."
+  "access.control_means": "perangkat dapat melakukan apa saja, termasuk membuka aplikasi dan menjalankan perintah di PC ini.",
+  "access.rail": "Bilah navigasi",
+  "access.rail_hint": "Sisi tempat layar ini menampilkan tombol halaman, dan seberapa tebal bilahnya. Di ponsel yang dipegang tegak, bilah ada di bawah sampai kamu memilih sisi.",
+  "access.rail_side": "Posisi bilah",
+  "access.rail_size": "Ketebalan bilah",
+  "access.side_left": "Kiri",
+  "access.side_right": "Kanan",
+  "access.side_top": "Atas",
+  "access.side_bottom": "Bawah",
+  "access.size_0": "Tipis",
+  "access.size_1": "Normal",
+  "access.size_2": "Lebar",
+  "access.size_3": "Sangat lebar"
 }

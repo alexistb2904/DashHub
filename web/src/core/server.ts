@@ -1,12 +1,12 @@
 import { signal } from "@preact/signals";
 import { t } from "./i18n";
-import { api, systemAccent } from "./store";
+import { api, systemAccent, type Rail } from "./store";
 
 export type Can = "view" | "control";
 export type Others = "none" | Can;
-export type Client = { ip: string; can: Can; commands?: boolean };
+export type Client = Rail & { ip: string; can: Can; commands?: boolean };
 /** show: "" follows the PC, "profile:<id>" or "pages:<id>,<id>" pins the screen. */
-export type CastScreen = { ip: string; name: string; show: string; patient?: boolean; commands?: boolean };
+export type CastScreen = Rail & { ip: string; name: string; show: string; patient?: boolean; commands?: boolean };
 export type Settings = {
   hub_ip: string; casts: CastScreen[]; pc_ip: string; port: number; language: string; keyboard: "auto" | "azerty" | "qwerty" | "qwertz"; onboarded: boolean; autostart: boolean; disabled: string[];
   clients: Client[]; others: Others; api_limits?: Record<string, number>; editor_accent: string;

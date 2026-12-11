@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} 现在可以查看你的页面。",
   "access.ip_can_now_control": "{ip} 现在可以控制这台电脑。",
   "access.view_means": "设备能看到页面，但点按不起作用。",
-  "access.control_means": "它可以执行所有操作，包括在这台电脑上启动应用和命令。"
+  "access.control_means": "它可以执行所有操作，包括在这台电脑上启动应用和命令。",
+  "access.rail": "导航栏",
+  "access.rail_hint": "此屏幕显示页面按钮的位置以及导航栏的粗细。竖握手机时，在你选择位置之前它会显示在底部。",
+  "access.rail_side": "导航栏位置",
+  "access.rail_size": "导航栏粗细",
+  "access.side_left": "左侧",
+  "access.side_right": "右侧",
+  "access.side_top": "顶部",
+  "access.side_bottom": "底部",
+  "access.size_0": "细",
+  "access.size_1": "标准",
+  "access.size_2": "宽",
+  "access.size_3": "很宽"
 }

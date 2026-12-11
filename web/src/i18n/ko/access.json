@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "이제 {ip}에서 페이지를 볼 수 있어요.",
   "access.ip_can_now_control": "이제 {ip}에서 이 PC를 제어할 수 있어요.",
   "access.view_means": "기기에서 페이지를 볼 수 있지만 탭해도 아무 일도 일어나지 않아요.",
-  "access.control_means": "이 PC에서 앱과 명령 실행을 포함해 모든 작업을 할 수 있어요."
+  "access.control_means": "이 PC에서 앱과 명령 실행을 포함해 모든 작업을 할 수 있어요.",
+  "access.rail": "탐색 바",
+  "access.rail_hint": "이 화면이 페이지 버튼을 표시하는 위치와 바의 두께입니다. 세로로 든 휴대폰에서는 위치를 고르기 전까지 아래에 표시됩니다.",
+  "access.rail_side": "바 위치",
+  "access.rail_size": "바 두께",
+  "access.side_left": "왼쪽",
+  "access.side_right": "오른쪽",
+  "access.side_top": "위",
+  "access.side_bottom": "아래",
+  "access.size_0": "얇게",
+  "access.size_1": "보통",
+  "access.size_2": "넓게",
+  "access.size_3": "아주 넓게"
 }

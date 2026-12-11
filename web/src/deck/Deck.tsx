@@ -31,7 +31,7 @@ function useFullscreen() {
 
 type Box = { x: number; y: number; w: number; h: number };
 
-// A phone held upright: the pages stack into a few columns and scroll, and the rail lies along the bottom.
+// A phone held upright: the pages stack into a few columns and scroll, and the rail lies along the bottom unless the screen picked a side.
 const upright = matchMedia("(max-width: 499px) and (orientation: portrait)");
 const phone = signal(upright.matches);
 upright.addEventListener("change", () => (phone.value = upright.matches));
@@ -403,7 +403,8 @@ export function Deck() {
   };
 
   return (
-    <div class={`deck deck-enter${immersive ? " immersive" : ""}${phone.value ? " phone" : ""}`} style={{ "--slide": `${slideMs}ms` }}>
+    <div class={`deck deck-enter${immersive ? " immersive" : ""}${phone.value ? " phone" : ""}`} data-side={d.screen?.side ?? (phone.value ? "bottom" : "left")}
+      style={{ "--slide": `${slideMs}ms`, "--rail": `${d.screen?.size ?? 60}px` }}>
       {immersive && (
         <button type="button" class="nav-show" data-noswipe aria-label={t("hub.show_navigation")} title={t("hub.show_navigation")}
           onClick={() => setNavFor(profile!.id)}>

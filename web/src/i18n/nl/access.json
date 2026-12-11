@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} kan nu je pagina's zien.",
   "access.ip_can_now_control": "{ip} kan deze pc nu bedienen.",
   "access.view_means": "het apparaat ziet de pagina's, maar tikken doet niets.",
-  "access.control_means": "het kan alles, ook apps en opdrachten starten op deze pc."
+  "access.control_means": "het kan alles, ook apps en opdrachten starten op deze pc.",
+  "access.rail": "Navigatiebalk",
+  "access.rail_hint": "De kant waar dit scherm zijn paginaknoppen toont en hoe dik de balk is. Op een rechtop gehouden telefoon staat hij onderaan tot je een kant kiest.",
+  "access.rail_side": "Positie van de balk",
+  "access.rail_size": "Dikte van de balk",
+  "access.side_left": "Links",
+  "access.side_right": "Rechts",
+  "access.side_top": "Boven",
+  "access.side_bottom": "Onder",
+  "access.size_0": "Smal",
+  "access.size_1": "Normaal",
+  "access.size_2": "Breed",
+  "access.size_3": "Extra breed"
 }

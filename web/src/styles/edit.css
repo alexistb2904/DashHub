@@ -3112,6 +3112,14 @@ input.auto-name {
   font-size: 12px;
 }
 
+.access-rail {
+  flex-basis: 100%;
+}
+
+.rail-picker .select {
+  min-width: 120px;
+}
+
 .access-note {
   padding-right: 8px;
   color: var(--text-2);

@@ -54,7 +54,10 @@ export type Deck = {
 	apis?: ApiSource[];
 	automations?: any[];
 	sounds?: Record<string, string>;
+	screen?: Rail;
 };
+export type Side = "left" | "right" | "top" | "bottom";
+export type Rail = { side?: Side; size?: number };
 export type Field = {
 	key: string;
 	label: string;

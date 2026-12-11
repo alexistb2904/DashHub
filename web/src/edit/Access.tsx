@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { say } from "../core/store";
-import { Switch } from "./ui";
+import { say, type Rail, type Side } from "../core/store";
+import { Select, Switch } from "./ui";
 import { getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
 
 const OTHERS: { value: Others; label: string; hint: string }[] = [
@@ -14,6 +14,22 @@ const CANS: { value: Can; label: string; hint: string }[] = [
   { value: "view", label: "access.view", hint: "access.view_means" },
   { value: "control", label: "access.control", hint: "access.control_means" },
 ];
+const SIDES: Side[] = ["left", "right", "top", "bottom"];
+const SIZES = [48, 60, 76, 96];
+
+export function RailPicker({ value, onChange }: { value: Rail; onChange: (rail: Rail) => void }) {
+  return (
+    <span class="row rail-picker">
+      <Select label={t("access.rail_side")} value={value.side ?? "left"}
+        options={SIDES.map((v) => ({ value: v, label: t(`access.side_${v}`) }))}
+        onChange={(v) => onChange({ ...value, side: v as Side })} />
+      <Select label={t("access.rail_size")} value={String(value.size ?? 60)}
+        options={SIZES.map((v, i) => ({ value: String(v), label: t(`access.size_${i}`) }))}
+        onChange={(v) => onChange({ ...value, size: Number(v) })} />
+    </span>
+  );
+}
+
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
 export function useAccess(every = 2000) {
@@ -153,6 +169,10 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
               </label>
               <button type="button" class="mini danger" disabled={busy} aria-label={t("access.remove_ip", { ip: c.ip })} title={t("access.remove_ip", { ip: c.ip })}
                 onClick={() => void put(clients.filter((x) => x.ip !== c.ip))}><Icon name="x" size={14} /></button>
+              <span class="access-opt access-rail" title={t("access.rail_hint")}>
+                <span>{t("access.rail")}</span>
+                <RailPicker value={c} onChange={(r) => !busy && void put(clients.map((x) => (x.ip === c.ip ? { ...x, ...r } : x)))} />
+              </span>
             </div>
           );
         })}

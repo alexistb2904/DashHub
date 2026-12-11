@@ -139,6 +139,9 @@ def _screen_deck(cfg, role, req):
 
     shared = _activity_shared(req)
     out["pages"] = [{**page, "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
+    settings = req.app["settings"]
+    screen = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == req.remote), {})
+    out["screen"] = {k: screen[k] for k in ("side", "size") if k in screen}
     return out
 
 

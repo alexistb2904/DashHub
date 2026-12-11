@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} でページを表示できるようになりました。",
   "access.ip_can_now_control": "{ip} でこの PC を操作できるようになりました。",
   "access.view_means": "デバイスにページは表示されますが、タップしても何も起きません。",
-  "access.control_means": "この PC でのアプリやコマンドの起動も含め、すべての操作ができます。"
+  "access.control_means": "この PC でのアプリやコマンドの起動も含め、すべての操作ができます。",
+  "access.rail": "ナビゲーションバー",
+  "access.rail_hint": "この画面がページボタンを表示する位置と、バーの太さです。縦向きのスマホでは、位置を選ぶまで下に表示されます。",
+  "access.rail_side": "バーの位置",
+  "access.rail_size": "バーの太さ",
+  "access.side_left": "左",
+  "access.side_right": "右",
+  "access.side_top": "上",
+  "access.side_bottom": "下",
+  "access.size_0": "細い",
+  "access.size_1": "標準",
+  "access.size_2": "太い",
+  "access.size_3": "とても太い"
 }

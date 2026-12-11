@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} ora può vedere le tue pagine.",
   "access.ip_can_now_control": "{ip} ora può controllare questo PC.",
   "access.view_means": "il dispositivo vede le pagine, ma i suoi tocchi non fanno nulla.",
-  "access.control_means": "può fare tutto, compreso avviare app e comandi su questo PC."
+  "access.control_means": "può fare tutto, compreso avviare app e comandi su questo PC.",
+  "access.rail": "Barra di navigazione",
+  "access.rail_hint": "Il lato in cui questo schermo mostra i pulsanti delle pagine e lo spessore della barra. Su un telefono tenuto in verticale resta in basso finché non scegli un lato.",
+  "access.rail_side": "Posizione della barra",
+  "access.rail_size": "Spessore della barra",
+  "access.side_left": "A sinistra",
+  "access.side_right": "A destra",
+  "access.side_top": "In alto",
+  "access.side_bottom": "In basso",
+  "access.size_0": "Sottile",
+  "access.size_1": "Normale",
+  "access.size_2": "Larga",
+  "access.size_3": "Molto larga"
 }
