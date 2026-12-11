@@ -27,6 +27,7 @@
   "core.the_port_must_be_a_number": "The port must be a number between 1024 and 65535.",
   "core.port_port_is_already_used_by": "Port {port} is already used by another app.",
   "core.unknown_keyboard_layout": "Unknown keyboard layout.",
+  "core.invalid_color": "That color isn't valid.",
   "core.unknown_language": "Unknown language.",
   "core.unsupported_image_format": "Unsupported image format.",
   "core.image_too_large_1_mb_max": "Image too large (1 MB max).",

@@ -990,6 +990,10 @@ a.chip {
   background: oklch(from var(--c) clamp(var(--a-lo), l, var(--a-hi)) min(calc(c + var(--a-add)), var(--a-c)) h);
 }
 
+.swatch.auto {
+  color: var(--on-accent);
+}
+
 .swatch.pick {
   background: var(--field);
   color: var(--text-2);

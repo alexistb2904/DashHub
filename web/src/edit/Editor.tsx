@@ -24,6 +24,7 @@ import { AccessAsks } from "./Access";
 import { AccentPicker, Modal, Select, Switch, ThemeField, Toast, Track } from "./ui";
 import { ExtensionUpdates } from "./ExtensionUpdates";
 import { WhatsNew } from "./WhatsNew";
+import { editorColor, loadEditorAccent } from "../core/server";
 
 const HUB = { w: 1024, h: 600 };
 const SIZES: [number, number][] = [[1, 4], [2, 2], [4, 2], [2, 4], [4, 4], [8, 4], [2, 6]];
@@ -150,7 +151,7 @@ function Stage({ page }: { page: Page }) {
 
   return (
     <div class="stage" ref={wrap} onPointerDown={(e) => { if (e.button !== 2) selected.value = null; }}>
-      <div class="hub-frame" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px` }}>
+      <div class="hub-frame deck-tint" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": deck.value!.theme.accent }}>
         <div class="hub" style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale }}>
           <nav class="rail" aria-label={t("editor.pages")}>
             {deck.value!.pages.map((p, i) => (
@@ -416,7 +417,8 @@ export function Editor() {
     });
   };
   const d = deck.value;
-  useTheme(d);
+  useTheme(d, editorColor(d?.theme.accent));
+  useEffect(loadEditorAccent, []);
   const [install, setInstall] = useState(() => new URLSearchParams(location.search).get("install") ?? undefined);
   useEffect(() => {
     const media = matchMedia("(max-width: 1179px)");

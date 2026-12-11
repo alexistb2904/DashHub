@@ -129,11 +129,11 @@ export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) 
   );
 }
 
-export function useTheme(d: DeckConfig | null) {
+export function useTheme(d: DeckConfig | null, accent?: string) {
   const tint = editing.value ? null : ambient.value;
   useEffect(() => {
-    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? d.theme.accent);
-  }, [d?.theme.accent, tint]);
+    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? accent ?? d.theme.accent);
+  }, [d?.theme.accent, tint, accent]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {

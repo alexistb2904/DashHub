@@ -6,7 +6,7 @@ import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
 import {
-  castTo, checkPort, discoverDevices, getNetwork, getSettings, restartAndOpen, saveSettings,
+  castTo, checkPort, discoverDevices, editorAccent, editorColor, getNetwork, getSettings, loadEditorAccent, restartAndOpen, saveSettings, systemAccent,
   type CastDevice, type Network, type SettingsView,
 } from "../core/server";
 import { lightAt, type Theme } from "../core/theme";
@@ -17,12 +17,13 @@ import { AgentHooks } from "../edit/AgentHooks";
 import { Fields } from "../edit/Fields";
 import { Catalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Pick } from "../edit/Catalogue";
 import { AccentPicker, ACCENTS, Switch, ThemeField } from "../edit/ui";
+import { EditorAccent } from "../edit/Settings";
 import { ember } from "../widgets/core";
 
-const STEPS = ["welcome", "linux", "macos", "pc", "hub", "apps", "market", "configure", "done"] as const;
+const STEPS = ["welcome", "linux", "macos", "pc", "hub", "apps", "market", "configure", "done", "theme"] as const;
 type Step = (typeof STEPS)[number];
 const LABELS: Record<Step, string> = {
-  welcome: "setup.welcome", linux: "setup.linux", macos: "setup.mac_title", pc: "setup.this_pc", hub: "setup.screen", apps: "editor.extensions", market: "editor.market_get", configure: "setup.configure_apps", done: "setup.your_deck",
+  welcome: "setup.welcome", linux: "setup.linux", macos: "setup.mac_title", pc: "setup.this_pc", hub: "setup.screen", apps: "editor.extensions", market: "editor.market_get", configure: "setup.configure_apps", done: "setup.your_deck", theme: "setup.your_theme",
 };
 
 type Mode = "cast" | "web";
@@ -666,9 +667,34 @@ function ConfigureApps({ apps, onReady }: { apps: string[]; onReady: Ready }) {
   );
 }
 
-function DeckStep({ ctx, starter, setStarter, pick, setPick, onData, accent, setAccent, theme, setTheme }: {
+function ThemeStep({ ctx, accent, setAccent, theme, setTheme }: {
+  ctx: Ctx; accent: string; setAccent: (c: string) => void; theme: Theme; setTheme: (next: Theme) => void;
+}) {
+  return (
+    <>
+      <h1>{t("setup.your_theme")}</h1>
+      <p class="su-lead">{t("setup.theme_intro")}</p>
+      <h2>{t("editor.theme")}</h2>
+      <ThemeField theme={theme} set={setTheme} />
+      <h2>{t("settings.screen_accent")}</h2>
+      <AccentPicker value={accent} onChange={setAccent} />
+      <h2>{t("settings.editor_accent")}</h2>
+      <EditorAccent screens={accent} />
+      <p class="su-hint">{t(editorAccent.value === "system" && systemAccent.value ? "setup.windows_colors" : "settings.editor_accent_hint")}</p>
+      {ctx.view.managed && (
+        <label class="su-switch">
+          <Switch checked={ctx.view.settings.autostart} label={t("setup.start_dashhub_when_you_sign_in")}
+            onChange={(autostart) => void save({ autostart }, ctx)} />
+          <span>{t("setup.start_dashhub_when_you_sign_in_2")}</span>
+        </label>
+      )}
+    </>
+  );
+}
+
+function DeckStep({ ctx, starter, setStarter, pick, setPick, onData }: {
   ctx: Ctx; starter: Starter; setStarter: (mode: Starter) => void; pick: Pick; setPick: (pick: Pick) => void;
-  onData: (data: CatalogueData | null) => void; accent: string; setAccent: (c: string) => void; theme: Theme; setTheme: (next: Theme) => void;
+  onData: (data: CatalogueData | null) => void;
 }) {
   const { data, error, retry } = useCatalogue();
   const onboarded = ctx.view.settings.onboarded;
@@ -707,18 +733,7 @@ function DeckStep({ ctx, starter, setStarter, pick, setPick, onData, accent, set
             on: (p) => starter === "catalogue" && pick.pack === p.id, run: usePack,
           }} />
       ) : <CatalogueState error={error} retry={retry} />}
-      <h2>{t("editor.theme")}</h2>
-      <ThemeField theme={theme} set={setTheme} />
-      <h2>{t("editor.accent_color")}</h2>
-      <AccentPicker value={accent} onChange={setAccent} />
       {onboarded && starter !== "keep" && <p class="su-hint">{t("setup.your_current_pages_are_kept_in")}</p>}
-      {ctx.view.managed && (
-        <label class="su-switch">
-          <Switch checked={ctx.view.settings.autostart} label={t("setup.start_dashhub_when_you_sign_in")}
-            onChange={(autostart) => void save({ autostart }, ctx)} />
-          <span>{t("setup.start_dashhub_when_you_sign_in_2")}</span>
-        </label>
-      )}
     </>
   );
 }
@@ -763,10 +778,16 @@ export function Setup() {
   const [starter, setStarter] = useState<Starter>("catalogue");
   const [pick, setPick] = useState<Pick>({ templates: [] });
   const [catalogue, setCatalogue] = useState<CatalogueData | null>(null);
+  const [system, setSystem] = useState<{ light?: boolean }>({});
+  // A first run starts on the Windows light or dark choice, until the owner picks something else.
+  const auto = view && !view.settings.onboarded ? system : {};
   const [picked, setAccent] = useState<string | null>(null);
   const accent = picked ?? deck.value?.theme.accent ?? ACCENTS[0];
-  useEffect(() => document.documentElement.style.setProperty("--accent-raw", accent), [accent]);
-  const [pickedTheme, setTheme] = useState<Theme | null>(null);
+  // The wizard is part of the editor: it wears the editor's accent, the screens' one shows on their swatches and preview.
+  const chrome = editorColor(accent) ?? accent;
+  useEffect(() => document.documentElement.style.setProperty("--accent-raw", chrome), [chrome]);
+  const [themeChoice, setTheme] = useState<Theme | null>(null);
+  const pickedTheme = themeChoice ?? (auto.light ? { ...deck.value?.theme, mode: "light" } as Theme : null);
   const theme: Theme = { ...(pickedTheme ?? deck.value?.theme), accent };
   const lit = lightAt(theme, new Date(), (state.value as any).weather?.sky);
   useEffect(() => applyMode(lit ? "light" : "dark"), [lit]);
@@ -782,6 +803,8 @@ export function Setup() {
   useEffect(() => {
     void api<LinuxDeps>("GET", "/api/admin/linux").then(setLinux, () => {});
     void api<MacPermissions>("GET", "/api/admin/macos/permissions").then(setMac, () => setMac({ macos: false }));
+    void api<{ light?: boolean }>("GET", "/api/admin/system-colors").then(setSystem, () => {});
+    const stop = loadEditorAccent();
     void getSettings().then((v) => {
       setView(v);
       if (v.settings.onboarded) {
@@ -794,6 +817,7 @@ export function Setup() {
       setHubLit(!!v.settings.hub_ip && v.settings.onboarded);
       if (!v.settings.hub_ip && (v.settings.clients.length || v.settings.others !== "none")) setMode("web");
     });
+    return stop;
   }, []);
   const ready = view !== null;
   useEffect(() => {
@@ -882,7 +906,7 @@ export function Setup() {
         <a class="btn ghost su-help" href="https://discord.gg/M5Wr5Np6JK" target="_blank" rel="noreferrer" title={t("setup.help_on_discord")}>
           <Icon name="discord" size={16} /><span>{t("setup.help_on_discord")}</span>
         </a>
-        {step !== "done" && <button type="button" class="btn ghost su-skipall" disabled={busy} onClick={() => go("done")}>{t("setup.skip_setup")}</button>}
+        {index < STEPS.indexOf("done") && <button type="button" class="btn ghost su-skipall" disabled={busy} onClick={() => go("done")}>{t("setup.skip_setup")}</button>}
       </nav>
 
       <main class="su-main">
@@ -898,7 +922,8 @@ export function Setup() {
           {step === "market" && <Market onInstalled={() => sessionStorage.setItem("dashhub.setup.marketRestart", "1")} />}
           {step === "configure" && <ConfigureApps apps={configurable} onReady={onReady} />}
           {step === "done" && <DeckStep ctx={ctx} starter={starter} setStarter={setStarter} pick={pick} setPick={setPick}
-            onData={setCatalogue} accent={accent} setAccent={setAccent} theme={theme} setTheme={setTheme} />}
+            onData={setCatalogue} />}
+          {step === "theme" && <ThemeStep ctx={ctx} accent={accent} setAccent={setAccent} theme={theme} setTheme={setTheme} />}
         </div>
         <footer class="su-foot">
           {step === "done" ? (
@@ -912,9 +937,13 @@ export function Setup() {
             <button type="button" class="btn ghost" disabled={busy} onClick={() => setPick({ templates: [] })}>{t("editor.catalogue_clear")}</button>
           )}
           {error && <span class="su-error" role="alert">{error}</span>}
-          {step === "done" ? (
+          {step === "theme" ? (
             <button type="button" class="btn primary" disabled={busy || (starter === "catalogue" && !pick.templates.length)} onClick={() => void finish()}>
               {busy ? t("setup.opening") : t("setup.open_the_editor")}<Icon name="chevron-right" size={16} />
+            </button>
+          ) : step === "done" ? (
+            <button type="button" class="btn su-next primary" disabled={busy || (starter === "catalogue" && !pick.templates.length)} onClick={() => void next(true)}>
+              {t("hub.continue")}<Icon name="chevron-right" size={16} />
             </button>
           ) : (
             <>

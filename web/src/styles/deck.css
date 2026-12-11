@@ -4,7 +4,9 @@
   initial-value: #6b1a22;
 }
 
-:root {
+/* .deck-tint shows the screens' accent inside the editor, which has its own. */
+:root,
+.deck-tint {
   --a-lo: 0.3;
   --a-hi: 0.42;
   --a-c: 0.14;
@@ -33,7 +35,8 @@
   color-scheme: dark;
 }
 
-:root[data-light] {
+:root[data-light],
+[data-light] .deck-tint {
   --a-lo: 0.46;
   --a-hi: 0.54;
   --a-c: 0.17;

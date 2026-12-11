@@ -264,14 +264,22 @@ export function Track({ value, min, max, step = (max - min) / 20, onChange, labe
 
 export const ACCENTS = ["#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"];
 
-export function AccentPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+// `auto` adds a first swatch for the value "system": a color the app follows rather than one the owner picked.
+export function AccentPicker({ value, onChange, auto }: {
+  value: string; onChange: (c: string) => void; auto?: { color: string; label: string; icon: string };
+}) {
+  const custom = !ACCENTS.includes(value) && !(auto && value === "system");
   return (
     <span class="swatches accents">
+      {auto && (
+        <button type="button" class={`swatch auto${value === "system" ? " on" : ""}`} style={{ "--c": auto.color }} aria-label={auto.label} title={auto.label}
+          aria-pressed={value === "system"} onClick={() => onChange("system")}><Icon name={auto.icon} size={16} /></button>
+      )}
       {ACCENTS.map((c) => (
         <button type="button" key={c} class={`swatch${value === c ? " on" : ""}`} style={{ "--c": c }} aria-label={t("editor.color_c", { c })}
           aria-pressed={value === c} onClick={() => onChange(c)} />
       ))}
-      <ColorPop value={ACCENTS.includes(value) ? "" : value} active={!ACCENTS.includes(value)} label={t("editor.other_accent_color")} onChange={(c) => c && onChange(c)} />
+      <ColorPop value={custom ? value : ""} active={custom} label={t("editor.other_accent_color")} onChange={(c) => c && onChange(c)} />
     </span>
   );
 }
