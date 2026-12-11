@@ -100,17 +100,30 @@ You get the live viewer count, likes and subscribers, and an action to post in t
 
 ## Spotify
 
-Spotify only lets apps you create yourself control your account, so you make a small one for DashHub. It's free and takes about two minutes.
+Spotify only lets apps you create yourself control your account, so you make a small one for DashHub. It's free and takes about two minutes, once. The account that owns the app needs Spotify Premium.
 
-1. In DashHub, turn on **Spotify** in **Editor → Extensions**. Its card shows an address that ends with `/p/spotify/callback`. Keep it in view.
-2. Open [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), sign in and click **Create app**.
-3. Give it a name and a description (DashHub is fine for both). Under **Redirect URIs**, paste the address from step 1 and click **Add**. Tick **Web API**, accept the terms and click **Save**.
-4. On your app's page, copy the **Client ID** and paste it in DashHub. Save.
-5. The Spotify card now shows a sign-in link. Open it on this PC and click **Agree**.
+1. In DashHub, turn on **Spotify** in **Editor → Extensions**, then open the link on its card. A guided page opens on this PC.
+2. Click **Open Spotify for Developers**, sign in and click **Create app**. The guided page shows the name, the description and the redirect URI to paste, each with a **Copy** button. Tick **Web API**, accept the terms and click **Save**.
+3. On your app's page, copy the **Client ID** and paste it in the guided page. It saves and sends you to Spotify on its own.
+4. Click **Agree**. The tab closes and every screen picks up your account.
 
-The **Now playing** widget already plays, pauses and shows the cover without any of this. The Spotify extension adds what needs your account: liking the current song, starting a playlist, adding the song to a playlist, shuffle, repeat, volume, and moving playback to another device. Playback commands need Spotify Premium, and DashHub says so when Spotify refuses.
+A screen that isn't the PC shows **Connect on the PC** instead: tap it and the guided page opens on the PC. To sign out or sign in again later, open the same page from the extension's card. Signing out deletes the saved sign-in and everything DashHub kept about your account.
 
-Once you're signed in, **Now playing** gets like, shuffle and repeat buttons whenever the music comes from Spotify. They show on wide players and in the full-screen view, and they go away when another app plays. So one player is enough for everything. If you'd rather have Spotify only, the **Spotify player** widget follows your account instead of this PC: it also works when the music plays on a phone or a speaker, with the same cover, controls and lyrics.
+Up to five other Spotify accounts can use your app: add their email under **User Management** on your app's page.
+
+**The widgets**
+
+- **Spotify player**: the cover, the controls and the lyrics of what plays on your account, on this PC, a phone or a speaker. You choose the buttons (shuffle, repeat, like, add to playlists, up next, devices, save the album, follow the artist) and a line of details (album, what it plays from, device, next song). The full-screen view adds tabs for the queue and the devices.
+- **Spotify library**: your playlists, liked songs, albums, artists, podcasts, recently played, top songs or top artists, or one playlist, as a grid, a list or a single row. Tap a song to play it, or the **⋯** button to add it to the queue, like it or add it to several playlists at once. Albums, artists and playlists open in full screen.
+- **Spotify search**: songs, artists, albums, playlists and podcasts, with the best match first.
+- **Up next**: the queue, or only the next song.
+- **Devices**: where Spotify can play, with the volume. Tap one to move the music there.
+
+For buttons, sequences and automations: play anything (a song inside its album or playlist, an album, an artist, a playlist, your liked songs), add to the queue, like, save an album, follow an artist, add to playlists, remove from a playlist, create a playlist, shuffle, repeat, move to a device, set or step the volume, jump 15 s back or 30 s forward. You can paste a Spotify link wherever DashHub asks for a song, an album or a playlist. The state is under `spotify.`: `spotify.track`, `spotify.liked`, `spotify.saved`, `spotify.following`, `spotify.context.name`, `spotify.device`, `spotify.volume`…
+
+The **Now playing** widget already plays, pauses and shows the cover without any of this. Once you're signed in, it also gets like, shuffle and repeat buttons whenever the music comes from Spotify on this PC.
+
+DashHub asks Spotify for as little as it can: what plays only while a screen shows a Spotify widget, every 2 to 30 seconds depending on whether music plays, and lists only while they're on screen. Every screen shares the same answers. If Spotify says your app used up its quota, DashHub waits as long as Spotify asks and tells you on the card. Playback commands need Spotify Premium.
 
 ## Home Assistant
 

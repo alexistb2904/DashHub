@@ -58,6 +58,10 @@ function UpdateCheck({ p }: { p: PluginInfo }) {
   );
 }
 
+// A status line often names a page to open on this PC (a sign-in, a setup page): it becomes a link.
+const linked = (text: string) => text.split(/(https?:\/\/[^\s"<>]+[^\s"<>.,;:!?)])/).map((part, i) =>
+  i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part);
+
 function Detail({ p }: { p: PluginInfo }) {
   const [draft, setDraft] = useState<Record<string, any>>(p.config ?? {});
   const [dirty, setDirty] = useState(false);
@@ -87,7 +91,7 @@ function Detail({ p }: { p: PluginInfo }) {
         {p.builtin ? <span class="tag">{t("editor.always_on")}</span> : <Switch checked={p.enabled} label={t("editor.turn_on_name", { name: p.name })} onChange={(on) => put(p.id, { enabled: on })} />}
       </header>
       {p.version && <UpdateCheck key={p.id} p={p} />}
-      {p.enabled ? p.status && <p class="plugin-status">{p.status}</p> : (
+      {p.enabled ? p.status && <p class="plugin-status">{linked(p.status)}</p> : (
         <div class="plugin-off">
           <p>{t("editor.off_it_does_nothing")}</p>
           <button type="button" class="btn primary" onClick={() => put(p.id, { enabled: true })}>{t("editor.turn_on")}</button>

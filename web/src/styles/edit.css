@@ -1659,6 +1659,11 @@ kbd {
   font-size: 13px;
 }
 
+.plugin-status a {
+  color: var(--accent-hi);
+  overflow-wrap: anywhere;
+}
+
 .ed .toast,
 .studio .toast {
   position: fixed;

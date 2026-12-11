@@ -1,0 +1,795 @@
+/* Spotify asks for its artwork to stay whole and unfiltered, with 4px corners when small and 8px when large. */
+.mp.src-spotify .mp-art {
+  filter: none;
+  border-radius: 4px;
+}
+
+.mp.src-spotify.d-art .mp-art {
+  object-fit: contain;
+  background: var(--tile);
+}
+
+.ps.src-spotify .ps-side .mp-art {
+  border-radius: 8px;
+}
+
+.sp-art {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.sp-art.big {
+  border-radius: 8px;
+}
+
+.sp-art.round {
+  border-radius: 50%;
+}
+
+.sp-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tile: a header with the Spotify mark, then the list. */
+.sp-tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 12px;
+}
+
+/* The core empty state covers its whole widget, which would hide the header and the search field. */
+:is(.sp-tile, .sp-sheet) .empty-state {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.sp-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sp-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+  text-align: left;
+}
+
+button.sp-title {
+  transition: background 180ms var(--ease), transform 120ms var(--ease);
+}
+
+button.sp-title:active {
+  background: var(--raise);
+  transform: scale(0.985);
+}
+
+.sp-title > .icon:first-child {
+  flex: none;
+}
+
+.sp-title > .icon:last-child:not(:first-child) {
+  flex: none;
+  color: var(--text-2);
+}
+
+.sp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-count {
+  flex: none;
+  color: var(--text-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--text-2);
+  transition: background 180ms var(--ease), transform 120ms var(--ease);
+}
+
+.sp-icon:active {
+  background: var(--raise);
+  transform: scale(0.93);
+}
+
+.sp-icon.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Rows: one line each, the current song on the accent fill. */
+.sp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.sp-tile > .sp-rows,
+.sp-tile > .sp-cards {
+  flex: 1;
+}
+
+.sp-row {
+  border-radius: 10px;
+  transition: background 180ms var(--ease), color 180ms var(--ease);
+}
+
+.sp-row.now {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sp-row.now :is(.sp-s, .sp-dur, .sp-index, .sp-icon, .icon) {
+  color: color-mix(in oklch, var(--on-accent) 78%, var(--accent));
+}
+
+.sp-row.open:not(.now) {
+  background: var(--raise);
+}
+
+.sp-line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sp-hit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 4px 6px 6px;
+  border-radius: 10px;
+  color: inherit;
+  text-align: left;
+  transition: transform 120ms var(--ease);
+}
+
+.sp-hit:active {
+  transform: scale(0.985);
+}
+
+.sp-hit:disabled {
+  opacity: 0.5;
+}
+
+.sp-hit > .icon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.sp-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sp-t,
+.sp-s {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-t {
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.sp-s {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.sp-e {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--text-2);
+  color: var(--tile);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.sp-index,
+.sp-dur {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-index {
+  width: 28px;
+  text-align: center;
+}
+
+.sp-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 8px 10px;
+}
+
+.sp-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(14px * var(--ts, 1));
+  transition: background 180ms var(--ease), color 180ms var(--ease), transform 120ms var(--ease);
+}
+
+.sp-row.open .sp-pill:not(.on) {
+  background: var(--tile);
+}
+
+.sp-pill:active {
+  transform: scale(0.96);
+}
+
+.sp-pill.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sp-pill:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.sp-moreload {
+  align-self: center;
+  margin: 10px auto 4px;
+}
+
+/* Cards: covers in a grid that scrolls, or a single row that the header opens in full. */
+.sp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  align-content: start;
+  gap: 14px 12px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.sp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text);
+  text-align: left;
+  transition: transform 120ms var(--ease);
+}
+
+.sp-card:active {
+  transform: scale(0.97);
+}
+
+.sp-card .sp-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+}
+
+.sp-card .sp-art.round {
+  width: 88%;
+  margin-inline: auto;
+}
+
+.sp-cardmore {
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.l-shelf .sp-cards {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  gap: 12px;
+}
+
+.l-shelf .sp-card {
+  width: min(160px, calc(100cqh - 124px));
+}
+
+.l-shelf .sp-card .sp-art {
+  width: 100%;
+}
+
+/* Skeleton while the first page loads: still blocks, nothing moves. */
+.sp-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px;
+}
+
+.sp-skeleton span {
+  height: 44px;
+  border-radius: 10px;
+  background: var(--raise);
+  opacity: 0.6;
+}
+
+.sp-skeleton span:nth-child(2n) {
+  width: 82%;
+}
+
+/* Not connected */
+.sp-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-align: center;
+}
+
+.sp-gate b {
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.sp-gate span {
+  max-width: 34ch;
+}
+
+.sp-gate .sp-pill {
+  margin-top: 6px;
+}
+
+/* Up next */
+.sp-next {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  color: var(--text);
+  text-align: left;
+}
+
+.sp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.sp-nextitem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sp-sub {
+  margin: 12px 4px 4px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.sp-queue > .sp-sub:first-child {
+  margin-top: 0;
+}
+
+.sp-queue .sp-rows {
+  overflow: visible;
+}
+
+.sp-tile .sp-queue {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* Spotify Connect */
+.sp-devicon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--raise);
+}
+
+.sp-device.now .sp-devicon {
+  background: color-mix(in oklch, var(--on-accent) 16%, transparent);
+}
+
+.sp-volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 12px 6px;
+  touch-action: none;
+}
+
+.sp-rail {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--on-accent) 22%, transparent);
+}
+
+.sp-rail span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--on-accent);
+  transition: width 90ms var(--ease);
+}
+
+.sp-pct {
+  min-width: 28px;
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Search */
+.sp-search {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.sp-field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.sp-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.sp-field input::placeholder {
+  color: var(--text-2);
+}
+
+.sp-field:focus-within {
+  box-shadow: 0 0 0 2px var(--accent-hi);
+}
+
+.sp-chips {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.sp-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.sp-results .sp-rows,
+.sp-results .sp-cards {
+  overflow: visible;
+}
+
+.sp-best {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--raise);
+  color: var(--text);
+  text-align: left;
+  transition: transform 120ms var(--ease);
+}
+
+.sp-best:active {
+  transform: scale(0.985);
+}
+
+.sp-best .sp-t {
+  font-size: calc(22px * var(--ts, 1));
+}
+
+/* Sheet */
+.sp-sheet .sp-mark .sp-title {
+  padding-right: 60px;
+  font-size: 22px;
+}
+
+.sp-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.sp-scroll .sp-rows,
+.sp-scroll .sp-cards {
+  overflow: visible;
+}
+
+.sp-scroll .sp-cards {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.sp-scroll > .sp-search {
+  height: 100%;
+}
+
+.sp-hero {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.sp-herotext {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sp-herotext h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-herotext p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-herotext .sp-desc {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sp-add {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.sp-newlist {
+  display: flex;
+  gap: 8px;
+}
+
+.sp-newlist input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+}
+
+.sp-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: 12px 0 4px;
+  background: var(--ground);
+}
+
+/* Panels beside the lyrics in the player sheet. */
+.sp-panel {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.ps.immersive :is(.sp-pill:not(.on), .sp-devicon, .sp-tick, .sp-row.open:not(.now)) {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* Small tiles: fewer words, same targets. */
+@container (max-height: 150px) {
+  .sp-tile {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 10px;
+  }
+
+  .sp-tile .sp-mark {
+    flex: 0 1 auto;
+    max-width: 45%;
+  }
+
+  .sp-cards {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .sp-card {
+    width: calc(100cqh - 16px);
+    flex: none;
+  }
+
+  .sp-card :is(.sp-t, .sp-s) {
+    display: none;
+  }
+
+  .sp-card .sp-art {
+    margin: 0;
+  }
+}
+
+@container (max-height: 74px) {
+  .sp-tile > :not(.sp-mark) {
+    display: none;
+  }
+
+  .sp-tile .sp-mark {
+    max-width: none;
+    flex: 1;
+  }
+
+  .sp-gate :is(span, .sp-pill) {
+    display: none;
+  }
+}
+
+@container (max-width: 260px) {
+  .sp-dur,
+  .sp-index {
+    display: none;
+  }
+
+  .sp-cards {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+}
+
+.sp-pick > .sp-hit {
+  width: 100%;
+  padding-right: 10px;
+}
+
+.sp-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.sp-pick.now .sp-tick {
+  background: transparent;
+  color: var(--on-accent);
+}

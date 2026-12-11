@@ -387,7 +387,7 @@ TEMPLATES = (
         tile("media.player", 0, 7, 16, 3, design="bar"),
     )),
     Template("spotify", "core.tpl_spotify", "core.tpl_spotify_hint", "spotify", (
-        tile("spotify.player", 0, 0, 10, 10, design="vinyl"),
+        tile("spotify.player", 0, 0, 10, 10, design="classic"),
         key(10, 0, 3, 3, "spotify.like", "spotify.like", "heart"),
         key(13, 0, 3, 3, "spotify.shuffle", "spotify.shuffle", "shuffle"),
         slider(10, 3, 6, 7, "spotify.volume", "spotify.spotify_volume", "volume", design="glass", direction="v"),

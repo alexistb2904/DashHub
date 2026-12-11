@@ -148,7 +148,7 @@ class Kit:
         """Name, widgets and required extension of the music page: Spotify when it is set up, the media session otherwise."""
         spotify = "spotify" in self.enabled
         return "Spotify" if spotify else "core.music", [
-            self.w("spotify.player" if spotify else "media.player", 0, 0, 7, 10, design="cover"),
+            self.w("spotify.player" if spotify else "media.player", 0, 0, 7, 10, design="ambient" if spotify else "cover"),
             self.w("media.lyrics", 7, 0, 9, 8, requires="media") if self.media else self.clock(7, 0, 9, 8),
             self.volume(7, 8, 9, 2, "spotify.volume", label="Spotify", design="rail") if spotify else
             self.volume(7, 8, 9, 2, design="rail") if self.pc else self.clock(7, 8, 9, 2),
