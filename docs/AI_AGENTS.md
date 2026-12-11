@@ -14,30 +14,27 @@ DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse
 
 Tap a session to open its log. Every file the agent touches shows up with a live diff, and the **By file** tab adds up the changes per file and checks with git whether each one is still modified or already committed. Sub-agents get their own cards with their last tool calls. When the agent supports it, you can open a sub-agent's conversation and read what it was asked, what it ran and what it found.
 
-## Install the hooks
+## Connect your agents
 
-Install the hooks in the **AI agents** step of the first run, or later in **Editor → Extensions → AI agents**. Each agent has its own card that shows the state of its hooks and lets you install, update or remove them. DashHub backs up every settings file before it changes it.
+1. Open the **AI agents** step of the first run, or later **Editor → Extensions → AI agents**.
+2. On each agent's card, click **Install hooks**. Hooks are small entries in the agent's settings that tell DashHub what the agent is doing. The card shows whether they're installed, and lets you update or remove them later. DashHub keeps a copy of the agent's settings before it changes them, and **Remove DashHub hooks** puts them back as they were.
+3. Finish on the agent's side:
+   - **Claude Code:** open a new session.
+   - **Codex:** approve DashHub once, with `/hooks` in the terminal version or **Settings → Hooks** in the desktop app. Codex asks before it lets another app follow it.
+   - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal.
+   - **The others:** restart the agent.
 
-| Agent              | File changed                                    | Permissions from DashHub |
-| ------------------ | ----------------------------------------------- | ------------------------ |
-| Claude Code        | `~/.claude/settings.json`                       | yes                      |
-| Codex              | `~/.codex/hooks.json`                           | yes                      |
-| GitHub Copilot CLI | `~/.copilot/hooks/dashhub.json`                 | yes                      |
-| Muse Code          | `~/.config/muse/settings.json`                  | yes                      |
-| OpenCode           | `~/.config/opencode/plugins/dashhub.js`         | yes                      |
-| Gemini CLI         | `~/.gemini/settings.json`                       | no, tracking only        |
-| Cursor             | `~/.cursor/hooks.json`                          | with **Cursor approvals** on |
-| Antigravity        | `~/.gemini/config/hooks.json` (group `dashhub`) | no, tracking only        |
-| Amp                | `~/.config/amp/plugins/dashhub.ts`              | no, tracking only        |
-| Hermes Agent       | `~/.hermes/plugins/dashhub/`                    | no, tracking only        |
-
-After that, open a new Claude Code session, approve the Codex hook in `/hooks` (CLI) or **Settings → Hooks** (desktop app), turn on the Hermes extension with `hermes plugins enable dashhub`, and restart the other agents.
+| Agent | Answer its requests from the screen |
+| --- | --- |
+| Claude Code, Codex, GitHub Copilot CLI, Muse Code, OpenCode | yes |
+| Cursor | yes, with **Cursor approvals** on |
+| Gemini CLI, Antigravity, Amp, Hermes Agent | no, you see what they do |
 
 The banner, the **Notifications** widget and the **AI agent sessions** widget can all allow or deny a pending request. **Details and options** shows the full action and, for Claude, any suggested permission rules with their scope. **Answer in the agent** hands the request back to the agent's own dialog, as if it had timed out.
 
-DashHub reads Codex session files for task state and usage levels, and asks the Codex app for your stored resets. The **Show Claude usage limits** switch on the Claude card adds a small Claude Code status line that passes your quotas to DashHub. It works when your plan exposes those quotas. If you already have a status line, DashHub runs it right after reading the quotas, so it looks the same, and removing the hooks puts it back as it was.
+For Codex, DashHub reads what each task is doing and how much you've used from the files Codex keeps on the PC, and asks the Codex app for your stored resets. For Claude, turn on **Show Claude usage limits** on the Claude card: Claude Code then passes your limits to DashHub through its status line (the line under the prompt). It works when your plan shows those limits. If you already have your own status line, it looks the same as before, and removing the hooks puts it back as it was.
 
-The **Read quotas from your agent accounts** option in the AI Agents settings is off by default. It reads Claude, Codex and Gemini quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't document the addresses it calls, so it may stop working. DashHub never refreshes a sign-in itself: when one expires, the quota waits until the agent renews it.
+The **Read quotas from your agent accounts** option in the AI Agents settings is off by default. It reads Claude, Codex and Gemini quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't officially allow this, so it may stop working one day. DashHub never signs in for you: when a sign-in expires, the quota waits until you use the agent again.
 
 ## Reply when Claude Code finishes
 
