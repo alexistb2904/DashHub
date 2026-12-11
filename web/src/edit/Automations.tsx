@@ -3,8 +3,9 @@ import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api, deck, say, type Action, type PluginInfo, type Sequence } from "../core/store";
-import { ActionList, CondList, condText, root, type Cond } from "./Logic";
-import { carried, Palette, type PaletteItem } from "./Palette";
+import { ActionList, CondList, condsText, root, type Cond } from "./Logic";
+import { Palette, type PaletteItem } from "./Palette";
+import { zone } from "./drag";
 import { dialog, mutate, saving, uid } from "./model";
 import { variableOptions } from "./Fields";
 import { Apis } from "./Apis";
@@ -83,8 +84,7 @@ function describe(a: Automation): string {
   if (tr.kind === "timer") return tr.timer ? t("automate.when_name_ends", { name: timerWidgets().find((o) => o.value === tr.timer)?.label ?? tr.timer }) : t("automate.when_any_timer_ends");
   if (tr.kind === "change") return tr.path ? t("automate.when_path_changes", { path: tr.path }) : t("automate.pick_a_value");
   if (tr.kind === "when") {
-    const conds = (tr.conds ?? []).filter((c) => c.path);
-    return conds.length ? conds.map(condText).join(tr.join === "or" ? ` ${t("logic.or")} ` : ` ${t("logic.and")} `) : t("logic.condition_to_pick_2");
+    return condsText(tr.conds ?? [], tr.join) || t("logic.condition_to_pick_2");
   }
   const days = tr.days?.length && tr.days.length < 7 ? tr.days.map((d) => dayName(d, "long")).join(", ") : t("logic.every_day");
   return t("logic.at_time_days", { time: tr.at || "--:--", days });
@@ -119,12 +119,10 @@ export function Step({ icon, title, hint, children, aside }: { icon: string; tit
 
 function TriggerStep({ tr, onChange, onVision }: { tr: Trigger; onChange: (p: Partial<Trigger>) => void; onVision: () => void }) {
   const vars = variableOptions();
-  const [hot, setHot] = useState(false);
   return (
     <Step icon={kindIcon(tr.kind)} title={t("automate.step_when")}>
-      <div class={`kinds${hot ? " hot" : ""}`} role="radiogroup" aria-label={t("logic.trigger")}
-        onDragOver={(e) => { if (carried.pick?.kind === "trigger") { e.preventDefault(); setHot(true); } }} onDragLeave={() => setHot(false)}
-        onDrop={() => { if (carried.pick?.kind === "trigger") onChange(withKind(tr, carried.pick.id as Kind)); setHot(false); }}>
+      <div class="kinds" role="radiogroup" aria-label={t("logic.trigger")}
+        ref={zone({ accepts: (c) => c.kind === "trigger", drop: (c) => { if (c.kind === "trigger") onChange(withKind(tr, c.id as Kind)); } })}>
         {KINDS.map(({ kind, icon, name, hint }) => (
           <button type="button" key={kind} role="radio" aria-checked={tr.kind === kind} class={`kind${tr.kind === kind ? " on" : ""}`}
             onClick={() => kind === "vision" ? onVision() : onChange(withKind(tr, kind))}>
@@ -275,7 +273,7 @@ function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
               if (editVision.role === "trigger") {
                 onChange({ ...a, enabled: false, review: true, trigger: probe });
               } else {
-                const conds = [...(a.only?.conds ?? [])];
+                const conds = (a.only?.conds ?? []).map(({ link: _, ...c }) => c);
                 const index = editVision.index ?? conds.length;
                 conds[index] = { path: "", op: "true", vision: probe };
                 onChange({ ...a, enabled: false, review: true, only: { conds, join: a.only?.join ?? "and" } });

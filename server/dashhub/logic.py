@@ -40,8 +40,16 @@ def test(state, path, op, value=None):
 
 
 def test_all(state, conds, join="and"):
-    results = [test(state, c.get("path", ""), c.get("op", "true"), c.get("value")) for c in conds or [] if isinstance(c, dict)]
-    return bool(results) and (any(results) if join == "or" else all(results))
+    """Each condition's link ("and" or "or", join when unset) ties it to the one before, and before or.
+    A condition with its own conds is a group. An empty group is left out."""
+    items = [c for c in conds or [] if isinstance(c, dict) and c.get("conds") != []]
+    found, run = False, True
+    for i, c in enumerate(items):
+        if i and (c.get("link") or join) == "or":
+            found, run = found or run, True
+        run = run and (test_all(state, c["conds"], c.get("join")) if isinstance(c.get("conds"), list)
+                       else test(state, c.get("path", ""), c.get("op", "true"), c.get("value")))
+    return bool(items) and (found or run)
 
 
 def convert(value):

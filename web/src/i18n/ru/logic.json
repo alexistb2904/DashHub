@@ -2,9 +2,7 @@
   "logic.action_on": "Действие при включении",
   "logic.add_a_state": "Добавить состояние",
   "logic.then": "Тогда",
-  "logic.at_least_one": "Хотя бы одно",
   "logic.each_tap_moves_to_the_next": "Каждое нажатие переключает на следующее состояние, затем снова на первое.",
-  "logic.how_conditions_combine": "Как объединять условия",
   "logic.gesture": "Жест",
   "logic.drag_to_move": "Перетащите, чтобы переместить",
   "logic.the_buttons_base_look_set_in": "Базовый вид кнопки, заданный в разделах «Содержимое» и «Оформление».",
@@ -22,7 +20,6 @@
   "logic.if": "Если",
   "logic.else": "Иначе",
   "logic.else_if": "Иначе если",
-  "logic.all_true": "Все истинны",
   "logic.a_note_for_yourself_never_run": "Заметка для себя, никогда не выполняется",
   "logic.condition_to_pick": "выберите условие",
   "logic.and": "и",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (копия)",
   "logic.at_time_days": "В {time}, {days}",
   "logic.n_times_1_action": "Повторов: {n}, 1 действие",
-  "logic.when_its_hidden_on_the_hub": "Когда элемент скрыт на экране, его место занимает соседний той же высоты (слева или справа) или той же ширины (сверху или снизу)."
+  "logic.when_its_hidden_on_the_hub": "Когда элемент скрыт на экране, его место занимает соседний той же высоты (слева или справа) или той же ширины (сверху или снизу).",
+  "logic.group": "Группа",
+  "logic.group_hint": "Добавить условия, которые проверяются вместе, со своим и / или",
+  "logic.remove_the_group": "Удалить группу",
+  "logic.switch_to": "Переключить на «{join}»",
+  "logic.empty_group": "Группа пуста. Перетащите сюда условие или добавьте новое.",
+  "logic.and_before_or": "И проверяется раньше ИЛИ: A И B ИЛИ C значит (A И B) ИЛИ C. Чтобы изменить порядок, используйте группу."
 }

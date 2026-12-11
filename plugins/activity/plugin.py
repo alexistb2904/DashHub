@@ -338,8 +338,8 @@ class Activity(Plugin):
             if isinstance(block.get("path"), str) and block["path"]:
                 paths.add(block["path"])
             for condition in block.get("conds") or []:
-                if isinstance(condition, dict) and isinstance(condition.get("path"), str):
-                    paths.add(condition["path"])
+                if isinstance(condition, dict):
+                    watched(condition)
 
         for auto in autos:
             if auto.get("enabled", True):

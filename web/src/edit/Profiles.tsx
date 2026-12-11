@@ -191,7 +191,7 @@ function Detail({ p, onChange, onRemove }: { p: Profile; onChange: (p: Profile) 
             <h4>{t("profiles.only_if")}</h4>
             <span class="hint">{t("profiles.only_if_hint")}</span>
             {p.only?.conds.length
-              ? <CondList conds={p.only.conds} join={p.only.join} onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })} />
+              ? <CondList flat conds={p.only.conds} join={p.only.join} onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })} />
               : <button type="button" class="btn dashed small prof-add" onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
                 <Icon name="plus" size={14} />{t("editor.condition")}
               </button>}

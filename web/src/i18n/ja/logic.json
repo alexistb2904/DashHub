@@ -2,9 +2,7 @@
   "logic.action_on": "アクション有効",
   "logic.add_a_state": "状態を追加",
   "logic.then": "次に",
-  "logic.at_least_one": "いずれか",
   "logic.each_tap_moves_to_the_next": "タップするたびに次の状態へ進み、最後の次は最初に戻ります。",
-  "logic.how_conditions_combine": "条件の組み合わせ方",
   "logic.gesture": "ジェスチャー",
   "logic.drag_to_move": "ドラッグして移動",
   "logic.the_buttons_base_look_set_in": "ボタンの基本の見た目です。[内容] と [外観] で設定します。",
@@ -22,7 +20,6 @@
   "logic.if": "If",
   "logic.else": "Else",
   "logic.else_if": "Else if",
-  "logic.all_true": "すべて",
   "logic.a_note_for_yourself_never_run": "自分用のメモ (実行されません)",
   "logic.condition_to_pick": "条件を選択",
   "logic.and": "かつ",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (コピー)",
   "logic.at_time_days": "{days} {time}",
   "logic.n_times_1_action": "{n} 回、1 個のアクション",
-  "logic.when_its_hidden_on_the_hub": "画面で非表示のときは、高さが同じ隣 (左右) か幅が同じ隣 (上下) がその場所を埋めます。"
+  "logic.when_its_hidden_on_the_hub": "画面で非表示のときは、高さが同じ隣 (左右) か幅が同じ隣 (上下) がその場所を埋めます。",
+  "logic.group": "グループ",
+  "logic.group_hint": "まとめて判定する条件を追加（独自の かつ / または）",
+  "logic.remove_the_group": "グループを削除",
+  "logic.switch_to": "「{join}」に切り替え",
+  "logic.empty_group": "このグループは空です。条件をここにドラッグするか、追加してください。",
+  "logic.and_before_or": "「かつ」は「または」より先に判定されます：A かつ B または C は (A かつ B) または C です。順序を変えるにはグループを使ってください。"
 }

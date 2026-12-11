@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import { t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
 import { api, deck, pageIndex, say, type Deck, type Page, type Widget } from "../core/store";
+import { moving, without } from "./drag";
 
 export const selected = signal<string | null>(null);
 export const dialog = signal<"plugins" | "settings" | "automations" | "profiles" | null>(null);
@@ -67,6 +68,7 @@ export function mutate(change: (draft: Deck) => void, apart = false) {
   future.length = 0;
   const draft = structuredClone(deck.value);
   change(draft);
+  if (moving.item) Object.assign(draft, without(draft, moving.item));
   known = deck.value = draft;
   count();
   scheduleSave();

@@ -2,9 +2,7 @@
   "logic.action_on": "开启时的操作",
   "logic.add_a_state": "添加状态",
   "logic.then": "执行",
-  "logic.at_least_one": "至少一个",
   "logic.each_tap_moves_to_the_next": "每次点按切换到下一个状态，最后回到第一个。",
-  "logic.how_conditions_combine": "条件组合方式",
   "logic.gesture": "手势",
   "logic.drag_to_move": "拖动以移动",
   "logic.the_buttons_base_look_set_in": "按键的基础外观，在“内容”和“外观”中设置。",
@@ -22,7 +20,6 @@
   "logic.if": "如果",
   "logic.else": "否则",
   "logic.else_if": "否则如果",
-  "logic.all_true": "全部成立",
   "logic.a_note_for_yourself_never_run": "写给自己的备注，不会执行",
   "logic.condition_to_pick": "待选条件",
   "logic.and": "且",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name}（副本）",
   "logic.at_time_days": "{days} {time}",
   "logic.n_times_1_action": "{n} 次，1 个操作",
-  "logic.when_its_hidden_on_the_hub": "在屏幕上隐藏时，高度相同的相邻项目（左侧或右侧）或宽度相同的相邻项目（上方或下方）会补上它的位置。"
+  "logic.when_its_hidden_on_the_hub": "在屏幕上隐藏时，高度相同的相邻项目（左侧或右侧）或宽度相同的相邻项目（上方或下方）会补上它的位置。",
+  "logic.group": "分组",
+  "logic.group_hint": "添加一起判断的条件，使用自己的 且 / 或",
+  "logic.remove_the_group": "移除分组",
+  "logic.switch_to": "切换为“{join}”",
+  "logic.empty_group": "此分组为空。把条件拖到这里，或添加一个。",
+  "logic.and_before_or": "“且”先于“或”判断：A 且 B 或 C 表示 (A 且 B) 或 C。要改变顺序，请使用分组。"
 }

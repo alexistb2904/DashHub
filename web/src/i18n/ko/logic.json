@@ -2,9 +2,7 @@
   "logic.action_on": "동작 켜짐",
   "logic.add_a_state": "상태 추가",
   "logic.then": "그러면",
-  "logic.at_least_one": "하나 이상",
   "logic.each_tap_moves_to_the_next": "탭할 때마다 다음 상태로 넘어가고 마지막 다음에는 첫 상태로 돌아가요.",
-  "logic.how_conditions_combine": "조건 결합 방식",
   "logic.gesture": "제스처",
   "logic.drag_to_move": "끌어서 이동",
   "logic.the_buttons_base_look_set_in": "콘텐츠와 모양에서 설정한 버튼의 기본 모양이에요.",
@@ -22,7 +20,6 @@
   "logic.if": "만약",
   "logic.else": "아니면",
   "logic.else_if": "아니면 만약",
-  "logic.all_true": "모두 참",
   "logic.a_note_for_yourself_never_run": "직접 보는 메모, 실행되지 않음",
   "logic.condition_to_pick": "조건 선택 필요",
   "logic.and": "그리고",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name}(사본)",
   "logic.at_time_days": "{time}, {days}",
   "logic.n_times_1_action": "{n}회, 동작 1개",
-  "logic.when_its_hidden_on_the_hub": "화면에서 숨겨지면 높이가 같은 옆 항목(왼쪽 또는 오른쪽)이나 너비가 같은 위아래 항목이 자리를 채워요."
+  "logic.when_its_hidden_on_the_hub": "화면에서 숨겨지면 높이가 같은 옆 항목(왼쪽 또는 오른쪽)이나 너비가 같은 위아래 항목이 자리를 채워요.",
+  "logic.group": "그룹",
+  "logic.group_hint": "함께 확인하는 조건 추가 (자체 그리고 / 또는)",
+  "logic.remove_the_group": "그룹 삭제",
+  "logic.switch_to": "{join}(으)로 전환",
+  "logic.empty_group": "이 그룹은 비어 있습니다. 조건을 여기로 끌어오거나 추가하세요.",
+  "logic.and_before_or": "'그리고'가 '또는'보다 먼저 확인됩니다: A 그리고 B 또는 C는 (A 그리고 B) 또는 C입니다. 순서를 바꾸려면 그룹을 사용하세요."
 }

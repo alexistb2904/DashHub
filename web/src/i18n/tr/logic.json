@@ -2,9 +2,7 @@
   "logic.action_on": "Eylem açık",
   "logic.add_a_state": "Durum ekle",
   "logic.then": "Sonra",
-  "logic.at_least_one": "En az biri",
   "logic.each_tap_moves_to_the_next": "Her dokunuş bir sonraki duruma geçer, sonra ilkine döner.",
-  "logic.how_conditions_combine": "Koşulların birleşimi",
   "logic.gesture": "Hareket",
   "logic.drag_to_move": "Taşımak için sürükle",
   "logic.the_buttons_base_look_set_in": "Tuşun İçerik ve Görünüm'de ayarlanan temel görünümü.",
@@ -22,7 +20,6 @@
   "logic.if": "Eğer",
   "logic.else": "Değilse",
   "logic.else_if": "Değilse eğer",
-  "logic.all_true": "Tümü doğru",
   "logic.a_note_for_yourself_never_run": "Kendine bir not, asla çalıştırılmaz",
   "logic.condition_to_pick": "seçilecek koşul",
   "logic.and": "ve",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (kopya)",
   "logic.at_time_days": "{time}, {days}",
   "logic.n_times_1_action": "{n} kez, 1 eylem",
-  "logic.when_its_hidden_on_the_hub": "Ekranda gizlendiğinde, aynı yükseklikteki (solda veya sağda) ya da aynı genişlikteki (üstte veya altta) bir komşu onun yerini alır."
+  "logic.when_its_hidden_on_the_hub": "Ekranda gizlendiğinde, aynı yükseklikteki (solda veya sağda) ya da aynı genişlikteki (üstte veya altta) bir komşu onun yerini alır.",
+  "logic.group": "Grup",
+  "logic.group_hint": "Birlikte denetlenen, kendi ve / veya bağlacı olan koşullar ekle",
+  "logic.remove_the_group": "Grubu kaldır",
+  "logic.switch_to": "{join} olarak değiştir",
+  "logic.empty_group": "Bu grup boş. Buraya bir koşul sürükle ya da bir tane ekle.",
+  "logic.and_before_or": "VE, VEYA'dan önce denetlenir: A VE B VEYA C, (A VE B) VEYA C demektir. Bunu değiştirmek için grup kullan."
 }

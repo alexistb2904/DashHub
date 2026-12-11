@@ -2,9 +2,7 @@
   "logic.action_on": "Aksi aktif",
   "logic.add_a_state": "Tambah status",
   "logic.then": "Lalu",
-  "logic.at_least_one": "Setidaknya satu",
   "logic.each_tap_moves_to_the_next": "Setiap ketukan berpindah ke status berikutnya, lalu kembali ke yang pertama.",
-  "logic.how_conditions_combine": "Cara kondisi digabungkan",
   "logic.gesture": "Gestur",
   "logic.drag_to_move": "Seret untuk memindahkan",
   "logic.the_buttons_base_look_set_in": "Tampilan dasar tombol, diatur di Konten dan Tampilan.",
@@ -22,7 +20,6 @@
   "logic.if": "Jika",
   "logic.else": "Jika tidak",
   "logic.else_if": "Jika tidak jika",
-  "logic.all_true": "Semua benar",
   "logic.a_note_for_yourself_never_run": "Catatan untuk diri sendiri, tidak pernah dijalankan",
   "logic.condition_to_pick": "kondisi belum dipilih",
   "logic.and": "dan",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (salinan)",
   "logic.at_time_days": "Pukul {time}, {days}",
   "logic.n_times_1_action": "{n} kali, 1 aksi",
-  "logic.when_its_hidden_on_the_hub": "Saat disembunyikan di layar, tetangga dengan tinggi yang sama (kiri atau kanan) atau lebar yang sama (atas atau bawah) mengisi tempatnya."
+  "logic.when_its_hidden_on_the_hub": "Saat disembunyikan di layar, tetangga dengan tinggi yang sama (kiri atau kanan) atau lebar yang sama (atas atau bawah) mengisi tempatnya.",
+  "logic.group": "Grup",
+  "logic.group_hint": "Tambahkan kondisi yang dicek bersama, dengan dan / atau sendiri",
+  "logic.remove_the_group": "Hapus grup",
+  "logic.switch_to": "Ganti ke {join}",
+  "logic.empty_group": "Grup ini kosong. Seret kondisi ke sini atau tambahkan satu.",
+  "logic.and_before_or": "DAN dicek sebelum ATAU: A DAN B ATAU C berarti (A DAN B) ATAU C. Pakai grup untuk mengubahnya."
 }

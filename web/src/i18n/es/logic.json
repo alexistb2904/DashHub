@@ -2,9 +2,7 @@
   "logic.action_on": "Acción activada",
   "logic.add_a_state": "Añadir un estado",
   "logic.then": "Entonces",
-  "logic.at_least_one": "Al menos una",
   "logic.each_tap_moves_to_the_next": "Cada toque pasa al siguiente estado y luego vuelve al primero.",
-  "logic.how_conditions_combine": "Cómo se combinan las condiciones",
   "logic.gesture": "Gesto",
   "logic.drag_to_move": "Arrastra para mover",
   "logic.the_buttons_base_look_set_in": "El aspecto base del botón, definido en Contenido y Apariencia.",
@@ -22,7 +20,6 @@
   "logic.if": "Si",
   "logic.else": "Si no",
   "logic.else_if": "Si no, si",
-  "logic.all_true": "Todas ciertas",
   "logic.a_note_for_yourself_never_run": "Una nota para ti, nunca se ejecuta",
   "logic.condition_to_pick": "condición por elegir",
   "logic.and": "y",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (copia)",
   "logic.at_time_days": "A las {time}, {days}",
   "logic.n_times_1_action": "{n} veces, 1 acción",
-  "logic.when_its_hidden_on_the_hub": "Cuando se oculta en la pantalla, un vecino de la misma altura (a la izquierda o a la derecha) o del mismo ancho (encima o debajo) ocupa su lugar."
+  "logic.when_its_hidden_on_the_hub": "Cuando se oculta en la pantalla, un vecino de la misma altura (a la izquierda o a la derecha) o del mismo ancho (encima o debajo) ocupa su lugar.",
+  "logic.group": "Grupo",
+  "logic.group_hint": "Añadir condiciones que se comprueban juntas, con su propio y / o",
+  "logic.remove_the_group": "Quitar el grupo",
+  "logic.switch_to": "Cambiar a {join}",
+  "logic.empty_group": "Este grupo está vacío. Arrastra una condición aquí o añade una.",
+  "logic.and_before_or": "Y se comprueba antes que O: A Y B O C significa (A Y B) O C. Usa un grupo para cambiarlo."
 }

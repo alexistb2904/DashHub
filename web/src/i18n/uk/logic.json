@@ -2,9 +2,7 @@
   "logic.action_on": "Дія ввімкнена",
   "logic.add_a_state": "Додати стан",
   "logic.then": "Тоді",
-  "logic.at_least_one": "Хоча б одна",
   "logic.each_tap_moves_to_the_next": "Кожен дотик перемикає на наступний стан, а потім знову на перший.",
-  "logic.how_conditions_combine": "Як поєднуються умови",
   "logic.gesture": "Жест",
   "logic.drag_to_move": "Перетягніть, щоб перемістити",
   "logic.the_buttons_base_look_set_in": "Базовий вигляд кнопки, заданий у розділах «Вміст» і «Вигляд».",
@@ -22,7 +20,6 @@
   "logic.if": "Якщо",
   "logic.else": "Інакше",
   "logic.else_if": "Інакше якщо",
-  "logic.all_true": "Усі істинні",
   "logic.a_note_for_yourself_never_run": "Нотатка для себе, ніколи не виконується",
   "logic.condition_to_pick": "умову не вибрано",
   "logic.and": "і",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (копія)",
   "logic.at_time_days": "О {time}, {days}",
   "logic.n_times_1_action": "Повторів: {n}, 1 дія",
-  "logic.when_its_hidden_on_the_hub": "Коли елемент приховано на екрані, його місце займає сусід такої самої висоти (ліворуч чи праворуч) або такої самої ширини (згори чи знизу)."
+  "logic.when_its_hidden_on_the_hub": "Коли елемент приховано на екрані, його місце займає сусід такої самої висоти (ліворуч чи праворуч) або такої самої ширини (згори чи знизу).",
+  "logic.group": "Група",
+  "logic.group_hint": "Додати умови, що перевіряються разом, зі своїм і / або",
+  "logic.remove_the_group": "Видалити групу",
+  "logic.switch_to": "Перемкнути на «{join}»",
+  "logic.empty_group": "Група порожня. Перетягніть сюди умову або додайте нову.",
+  "logic.and_before_or": "І перевіряється раніше за АБО: A І B АБО C означає (A І B) АБО C. Щоб змінити порядок, використайте групу."
 }

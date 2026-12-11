@@ -2,9 +2,7 @@
   "logic.action_on": "Action on",
   "logic.add_a_state": "Add a state",
   "logic.then": "Then",
-  "logic.at_least_one": "At least one",
   "logic.each_tap_moves_to_the_next": "Each tap moves to the next state, then back to the first.",
-  "logic.how_conditions_combine": "How conditions combine",
   "logic.gesture": "Gesture",
   "logic.drag_to_move": "Drag to move",
   "logic.the_buttons_base_look_set_in": "The button's base look, set in Content and Appearance.",
@@ -22,7 +20,6 @@
   "logic.if": "If",
   "logic.else": "Else",
   "logic.else_if": "Else if",
-  "logic.all_true": "All true",
   "logic.a_note_for_yourself_never_run": "A note for yourself, never run",
   "logic.condition_to_pick": "condition to pick",
   "logic.and": "and",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (copy)",
   "logic.at_time_days": "At {time}, {days}",
   "logic.n_times_1_action": "{n} times, 1 action",
-  "logic.when_its_hidden_on_the_hub": "When it's hidden on the screen, a neighbor with the same height (left or right) or the same width (above or below) takes its place."
+  "logic.when_its_hidden_on_the_hub": "When it's hidden on the screen, a neighbor with the same height (left or right) or the same width (above or below) takes its place.",
+  "logic.group": "Group",
+  "logic.group_hint": "Add conditions that are checked together, with their own and / or",
+  "logic.remove_the_group": "Remove the group",
+  "logic.switch_to": "Switch to {join}",
+  "logic.empty_group": "This group is empty. Drag a condition here or add one.",
+  "logic.and_before_or": "AND is checked before OR: A AND B OR C means (A AND B) OR C. Use a group to change that."
 }

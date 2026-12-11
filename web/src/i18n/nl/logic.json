@@ -2,9 +2,7 @@
   "logic.action_on": "Actie aan",
   "logic.add_a_state": "Stand toevoegen",
   "logic.then": "Dan",
-  "logic.at_least_one": "Minstens één",
   "logic.each_tap_moves_to_the_next": "Elke tik gaat naar de volgende stand en daarna terug naar de eerste.",
-  "logic.how_conditions_combine": "Hoe voorwaarden samengaan",
   "logic.gesture": "Gebaar",
   "logic.drag_to_move": "Sleep om te verplaatsen",
   "logic.the_buttons_base_look_set_in": "Het basisuiterlijk van de knop, ingesteld bij Inhoud en Uiterlijk.",
@@ -22,7 +20,6 @@
   "logic.if": "Als",
   "logic.else": "Anders",
   "logic.else_if": "Anders als",
-  "logic.all_true": "Allemaal waar",
   "logic.a_note_for_yourself_never_run": "Een notitie voor jezelf, wordt nooit uitgevoerd",
   "logic.condition_to_pick": "te kiezen voorwaarde",
   "logic.and": "en",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (kopie)",
   "logic.at_time_days": "Om {time}, {days}",
   "logic.n_times_1_action": "{n} keer, 1 actie",
-  "logic.when_its_hidden_on_the_hub": "Als het op het scherm verborgen is, neemt een buur met dezelfde hoogte (links of rechts) of dezelfde breedte (boven of onder) zijn plaats in."
+  "logic.when_its_hidden_on_the_hub": "Als het op het scherm verborgen is, neemt een buur met dezelfde hoogte (links of rechts) of dezelfde breedte (boven of onder) zijn plaats in.",
+  "logic.group": "Groep",
+  "logic.group_hint": "Voorwaarden toevoegen die samen worden gecontroleerd, met hun eigen en / of",
+  "logic.remove_the_group": "Groep verwijderen",
+  "logic.switch_to": "Wisselen naar {join}",
+  "logic.empty_group": "Deze groep is leeg. Sleep hier een voorwaarde naartoe of voeg er een toe.",
+  "logic.and_before_or": "EN gaat voor OF: A EN B OF C betekent (A EN B) OF C. Gebruik een groep om dat te veranderen."
 }

@@ -2397,14 +2397,44 @@ kbd {
   background: var(--panel);
 }
 
-.act.drop,
-.acts-end.drop {
-  box-shadow: 0 -2px 0 var(--accent-hi);
+.act.drop-before,
+.cond.drop-before,
+.acts.drop-end > .acts-foot,
+.conds.drop-end > .cond-add {
+  box-shadow: 0 -3px 0 var(--accent-hi);
 }
 
-.acts-end {
-  height: 6px;
-  margin-top: -6px;
+.act.dragging,
+.cond.dragging,
+.pal-item.dragging {
+  opacity: 0.4;
+}
+
+.btn.drop-on,
+.kinds.drop-on {
+  outline: 2px dashed var(--accent-hi);
+  outline-offset: 2px;
+}
+
+.kinds.drop-on {
+  border-radius: 12px;
+  outline-offset: 6px;
+}
+
+.drag-phantom {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--raise);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+html.drag-on,
+html.drag-on * {
+  cursor: grabbing !important;
+  user-select: none;
 }
 
 .act-row {
@@ -2428,6 +2458,7 @@ kbd {
 .act-grip:active {
   cursor: grabbing;
 }
+  touch-action: none;
 
 .act-main {
   display: flex;
@@ -2662,12 +2693,6 @@ input.act-note {
   }
 }
 
-.kinds.hot {
-  border-radius: 12px;
-  outline: 2px dashed var(--accent-hi);
-  outline-offset: 6px;
-}
-
 .mini.on {
   color: var(--accent-hi);
 }
@@ -2732,11 +2757,51 @@ input.act-note {
   font-weight: 600;
 }
 
+  align-self: flex-start;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
 .cond-path {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cond-join:hover {
+  border-color: var(--accent-hi);
+}
+
+.cond-join.or {
+  border-style: dashed;
+  color: var(--text);
+}
+
+.cond.group {
+  padding: 8px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--field) 40%, transparent);
+}
+
+.cond-group-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
   display: flex;
   align-items: center;
   gap: 6px;
 }
+.cond-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 
 .cond-path .select {
   flex: 1;

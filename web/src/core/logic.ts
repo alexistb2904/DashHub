@@ -42,11 +42,17 @@ export function test(state: State, path: string, op: string, value?: any): boole
   return ({ ">": a > b, "<": a < b, ">=": a >= b, "<=": a <= b } as Record<string, boolean>)[op] ?? false;
 }
 
-export type Cond = { path: string; op: string; value?: any };
+export type Cond = { path?: string; op?: string; value?: any; join?: "and" | "or"; link?: "and" | "or"; conds?: Cond[] };
 
+// Each link ties a condition to the one before, and is checked before or. Same as test_all on the PC.
 export function testAll(state: State, conds: Cond[], join?: string): boolean {
-  const ok = (c: Cond) => test(state, c.path, c.op, c.value);
-  return join === "or" ? conds.some(ok) : conds.every(ok);
+  const live = conds.filter((c) => !c.conds || c.conds.length);
+  let found = false, run = true;
+  live.forEach((c, i) => {
+    if (i && (c.link ?? join) === "or") { found ||= run; run = true; }
+    run &&= c.conds ? testAll(state, c.conds, c.join) : test(state, c.path ?? "", c.op ?? "true", c.value);
+  });
+  return live.length > 0 && (found || run);
 }
 
 export function render(template: string, state: State): string {

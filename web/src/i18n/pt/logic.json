@@ -2,9 +2,7 @@
   "logic.action_on": "Ação ativa",
   "logic.add_a_state": "Adicionar um estado",
   "logic.then": "Então",
-  "logic.at_least_one": "Pelo menos uma",
   "logic.each_tap_moves_to_the_next": "Cada toque passa para o próximo estado e depois volta ao primeiro.",
-  "logic.how_conditions_combine": "Como as condições se combinam",
   "logic.gesture": "Gesto",
   "logic.drag_to_move": "Arraste para mover",
   "logic.the_buttons_base_look_set_in": "A aparência base do botão, definida em Conteúdo e Aparência.",
@@ -22,7 +20,6 @@
   "logic.if": "Se",
   "logic.else": "Senão",
   "logic.else_if": "Senão se",
-  "logic.all_true": "Todas verdadeiras",
   "logic.a_note_for_yourself_never_run": "Uma nota para você, nunca executada",
   "logic.condition_to_pick": "condição a escolher",
   "logic.and": "e",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (cópia)",
   "logic.at_time_days": "Às {time}, {days}",
   "logic.n_times_1_action": "{n} vezes, 1 ação",
-  "logic.when_its_hidden_on_the_hub": "Quando ele fica oculto na tela, um vizinho com a mesma altura (à esquerda ou à direita) ou a mesma largura (acima ou abaixo) ocupa o lugar."
+  "logic.when_its_hidden_on_the_hub": "Quando ele fica oculto na tela, um vizinho com a mesma altura (à esquerda ou à direita) ou a mesma largura (acima ou abaixo) ocupa o lugar.",
+  "logic.group": "Grupo",
+  "logic.group_hint": "Adicionar condições verificadas juntas, com o próprio e / ou",
+  "logic.remove_the_group": "Remover o grupo",
+  "logic.switch_to": "Mudar para {join}",
+  "logic.empty_group": "Este grupo está vazio. Arraste uma condição para cá ou adicione uma.",
+  "logic.and_before_or": "E é verificado antes de OU: A E B OU C significa (A E B) OU C. Use um grupo para mudar isso."
 }
