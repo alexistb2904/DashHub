@@ -2462,12 +2462,12 @@ html.drag-on * {
   height: 30px;
   color: var(--text-2);
   cursor: grab;
+  touch-action: none;
 }
 
 .act-grip:active {
   cursor: grabbing;
 }
-  touch-action: none;
 
 .act-main {
   display: flex;
@@ -2761,17 +2761,12 @@ input.act-note {
 }
 
 .cond-join {
-  color: var(--accent-hi);
-  font-size: 12px;
-  font-weight: 600;
-}
-
   align-self: flex-start;
   padding: 2px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: none;
-.cond-path {
+  color: var(--accent-hi);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2801,16 +2796,21 @@ input.act-note {
   align-items: center;
   gap: 6px;
   color: var(--text-2);
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
 }
+
 .cond-add {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+.cond-path {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 
 .cond-path .select {
   flex: 1;
