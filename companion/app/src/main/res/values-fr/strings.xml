@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">DashHub Companion</string>
+    <string name="main_activity_title">DashHub Companion</string>
+    <string name="usb_title">Ouvrir DashHub depuis cet ordinateur ?</string>
+    <string name="usb_body">Continuez si vous venez de demander à DashHub sur votre ordinateur de connecter cet appareil Android.</string>
+    <string name="open_dashboard">Ouvrir le tableau de bord</string>
+    <string name="panel_settings">Retour aux réglages du compagnon</string>
+    <string name="wake_display">Réveiller l’écran DashHub</string>
+    <string name="waiting_for_pc">En attente de DashHub</string>
+    <string name="waiting_usb">Vérifiez la connexion Android dans DashHub sur votre PC. Si vous êtes en USB, laissez le câble branché.</string>
+    <string name="waiting_lan">Vérifiez que DashHub est ouvert et que les deux appareils sont sur le même réseau.</string>
+    <string name="try_again">Réessayer</string>
+    <string name="setup_subtitle">Utilisez cet appareil comme écran DashHub</string>
+    <string name="connection">Connexion</string>
+    <string name="connection_help">Sur votre PC, ouvrez Connexion dans DashHub et recopiez ici l’adresse de l’écran. Les deux appareils doivent être sur le même réseau.</string>
+    <string name="screen_address">Adresse de DashHub</string>
+    <string name="auto_open">Ouvrir le tableau de bord au lancement</string>
+    <string name="usb_help">Vous utilisez un câble ? Laissez l’adresse vide et ouvrez Compagnon Android dans DashHub sur votre PC.</string>
+    <string name="display">Écran</string>
+    <string name="immersive">Masquer les barres Android</string>
+    <string name="stay_awake">Maintenir l’écran allumé</string>
+    <string name="charging">Pendant la charge</string>
+    <string name="always">Toujours</string>
+    <string name="android_timeout">Suivre le réglage Android</string>
+    <string name="dim_after">Passer en veille après</string>
+    <string name="never">Jamais</string>
+    <plurals name="minutes"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+    <string name="active_brightness">Luminosité en utilisation</string>
+    <string name="idle_brightness">Luminosité en veille</string>
+    <string name="standby_display">Affichage en veille</string>
+    <string name="oled_black">Noir (idéal pour l’OLED)</string>
+    <string name="moving_clock">Horloge mobile</string>
+    <string name="dim_when_offline">Tamiser quand le PC est indisponible</string>
+    <string name="pin_dashboard">Demander à Android d’épingler le tableau de bord</string>
+    <string name="pin_hint">Android indique comment le désépingler. Ce réglage ne verrouille pas le téléphone.</string>
+    <string name="settings_saved">Réglages enregistrés.</string>
+    <string name="settings_error">Impossible d’enregistrer les réglages. Réessayez.</string>
+    <string name="save_settings">Enregistrer les réglages</string>
+    <string name="save_and_open">Enregistrer et ouvrir le tableau de bord</string>
+    <string name="address_error">Saisissez l’adresse affichée dans DashHub sur votre PC.</string>
+    <string name="percentage_label">%1$s · %2$d%%</string>
+    <string name="usb_reconnect_body">Cette session de débogage est terminée. Rouvrez l’écran depuis la section Android de DashHub sur votre PC.</string>
+</resources>

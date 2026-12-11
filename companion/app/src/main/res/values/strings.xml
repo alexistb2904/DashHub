@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">DashHub Companion</string>
+    <string name="main_activity_title">DashHub Companion</string>
+    <string name="usb_title">Open DashHub from this computer?</string>
+    <string name="usb_body">Continue only if you just asked DashHub on your computer to connect this Android device.</string>
+    <string name="open_dashboard">Open dashboard</string>
+    <string name="panel_settings">Back to companion settings</string>
+    <string name="wake_display">Wake the DashHub screen</string>
+    <string name="waiting_for_pc">Waiting for DashHub</string>
+    <string name="waiting_usb">Check the Android connection in DashHub on your PC. If you connected over USB, keep the cable plugged in.</string>
+    <string name="waiting_lan">Make sure DashHub is running and both devices are on the same network.</string>
+    <string name="try_again">Try again</string>
+    <string name="setup_subtitle">Use this device as a DashHub screen</string>
+    <string name="connection">Connection</string>
+    <string name="connection_help">In DashHub on your PC, open Connection and enter the screen address here. Both devices must be on the same network.</string>
+    <string name="screen_address">DashHub address</string>
+    <string name="auto_open">Open the dashboard at launch</string>
+    <string name="usb_help">Using a cable? Leave the address blank and start from Android Companion in DashHub on your PC.</string>
+    <string name="display">Display</string>
+    <string name="immersive">Hide Android bars</string>
+    <string name="stay_awake">Keep screen awake</string>
+    <string name="charging">While charging</string>
+    <string name="always">Always</string>
+    <string name="android_timeout">Use Android timeout</string>
+    <string name="dim_after">Dim after</string>
+    <string name="never">Never</string>
+    <plurals name="minutes"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+    <string name="active_brightness">Active brightness</string>
+    <string name="idle_brightness">Standby brightness</string>
+    <string name="standby_display">Standby display</string>
+    <string name="oled_black">Black (best for OLED)</string>
+    <string name="moving_clock">Moving clock</string>
+    <string name="dim_when_offline">Dim when the PC is unavailable</string>
+    <string name="pin_dashboard">Ask Android to pin the dashboard</string>
+    <string name="pin_hint">Android shows how to unpin it. This is not a managed kiosk.</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="settings_error">Could not save your settings. Try again.</string>
+    <string name="save_settings">Save settings</string>
+    <string name="save_and_open">Save and open dashboard</string>
+    <string name="address_error">Enter the screen address shown in DashHub on your PC.</string>
+    <string name="percentage_label">%1$s · %2$d%%</string>
+    <string name="usb_reconnect_body">This debugging session has ended. Reopen the panel from the Android section in DashHub on your PC.</string>
+</resources>

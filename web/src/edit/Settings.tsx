@@ -41,6 +41,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
   ["sounds", "sound-attention", "editor.sound_when_an_agent_needs_you"], ["sounds", "sound-done", "editor.sound_when_an_agent_is_done"],
   ["sounds", "sound-error", "editor.sound_when_an_agent_hits_an_error"], ["sounds", "soundboard", "sounds.manager"],
   ["devices", "screens", "setup.cast_screens"], ["devices", "browsers", "settings.browsers"], ["devices", "address", "access.address_to_open"],
+  ["devices", "android-companion", "android.title"],
   ["devices", "others", "access.every_other_device_on_the_network"], ["devices", "network", "settings.network"],
   ["performance", "speed", "setup.check_speed"], ["performance", "limits", "settings.api_limits"],
   ["vision", "vision", "vision.title"],

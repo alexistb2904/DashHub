@@ -1,0 +1,45 @@
+package com.dashhub.companion
+
+import java.net.URI
+import java.util.Locale
+
+internal const val PANEL_URL = "dashhub_url"
+
+internal fun parseHttp(value: String): URI? {
+    if (value.length > 1024) return null
+    val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return null
+    return uri.takeIf {
+        it.scheme?.lowercase(Locale.ROOT) in setOf("http", "https") &&
+            it.host != null && it.rawUserInfo == null && it.rawFragment == null &&
+            (it.port == -1 || it.port in 1..65535)
+    }
+}
+
+internal fun isLoopback(uri: URI): Boolean {
+    val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+    return host.trimEnd('.') == "localhost" || host.startsWith("127.") || host == "[::1]" ||
+        host == "0.0.0.0" || host.startsWith("[::ffff:")
+}
+
+internal fun lanScreenUrl(value: String): String? {
+    val uri = parseHttp(value) ?: return null
+    if (isLoopback(uri) || uri.rawQuery != null || uri.rawPath !in setOf("", "/")) return null
+    return "${uri.scheme.lowercase(Locale.ROOT)}://${uri.rawAuthority}/"
+}
+
+internal fun usbScreenUrl(value: String): String? {
+    val uri = parseHttp(value) ?: return null
+    if (uri.scheme != "http" || uri.host != "127.0.0.1" || uri.port !in 1024..65535 ||
+        uri.rawPath != "/" || !Regex("usb=[A-Za-z0-9_-]{20,128}(&profile=[A-Za-z0-9._~%+-]{1,384})?").matches(uri.rawQuery.orEmpty())) return null
+    return uri.toASCIIString()
+}
+
+internal fun dashboardUrl(address: URI): String {
+    val profile = address.rawQuery.orEmpty().split('&').firstOrNull { it.startsWith("profile=") }
+    return "${address.scheme}://${address.rawAuthority}/" + if (profile == null) "" else "?$profile"
+}
+
+internal fun sameOrigin(first: URI, second: URI): Boolean {
+    fun port(uri: URI) = if (uri.port != -1) uri.port else if (uri.scheme.equals("https", true)) 443 else 80
+    return first.scheme.equals(second.scheme, true) && first.host.equals(second.host, true) && port(first) == port(second)
+}

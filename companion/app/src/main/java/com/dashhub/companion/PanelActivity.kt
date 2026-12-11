@@ -1,0 +1,460 @@
+package com.dashhub.companion
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.http.SslError
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
+import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URL
+import java.text.DateFormat
+import java.util.Date
+import java.util.concurrent.Executors
+
+class PanelActivity : Activity() {
+    private lateinit var panel: WebView
+    private lateinit var root: FrameLayout
+    private lateinit var idle: FrameLayout
+    private lateinit var clock: TextView
+    private lateinit var connection: LinearLayout
+    private lateinit var connectionHint: TextView
+    private lateinit var retryButton: Button
+    private lateinit var address: URI
+    private lateinit var resumeUrl: String
+    private val handler = Handler(Looper.getMainLooper())
+    private val worker = Executors.newSingleThreadExecutor()
+    private val prefs by lazy { PanelPreferences(this).read() }
+    private var active = false
+    private var connected = false
+    private var loaded = false
+    private var shouldReload = false
+    private var waitingAccess = false
+    private var usbExpired = false
+    private var dimReason = ""
+    private var lastTouch = 0L
+    private var retries = 0
+    private var probeGeneration = 0
+    private var powerRegistered = false
+    private var usbSession = false
+    private var pinPrompted = false
+    private var suppressUntil = 0L
+    private var swallowWakeGesture = false
+
+    private val power = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = applyAwake()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val initialUrl = intent.getStringExtra(PANEL_URL).orEmpty()
+        val usbUrl = usbScreenUrl(initialUrl)
+        usbSession = usbUrl != null
+        val startUrl = usbUrl ?: lanScreenUrl(initialUrl)
+        val startAddress = startUrl?.let(::parseHttp)
+        if (startAddress == null || startUrl == null) {
+            finish()
+            return
+        }
+        address = startAddress
+        resumeUrl = dashboardUrl(address)
+        if (usbSession) intent.removeExtra(PANEL_URL)
+        window.setBackgroundDrawableResource(android.R.color.black)
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        setContentView(root)
+        panel = createPanel()
+        root.addView(panel, FrameLayout.LayoutParams(-1, -1))
+        connection = connectionNotice()
+        root.addView(connection, FrameLayout.LayoutParams(-1, -1))
+        val close = Button(this).apply {
+            text = "⋯"
+            contentDescription = getString(R.string.panel_settings)
+            textSize = 23f
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(0, 0, 0, 0)
+            setTextColor(Color.WHITE)
+            background = rounded(0xd91b171f.toInt(), 12)
+            setOnClickListener { finish() }
+        }
+        val closeParams = FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END)
+        closeParams.setMargins(0, dp(8), dp(8), 0)
+        root.addView(close, closeParams)
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val mask = if (prefs.optBoolean("fullScreen")) WindowInsets.Type.displayCutout()
+                    else WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                val safe = insets.getInsets(mask)
+                root.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            }
+            insets
+        }
+        clock = TextView(this).apply {
+            textSize = 31f
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setTextColor(Color.rgb(174, 160, 164))
+        }
+        idle = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+            contentDescription = getString(R.string.wake_display)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { wake() }
+            addView(clock, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        }
+        root.addView(idle, FrameLayout.LayoutParams(-1, -1))
+        applyImmersive()
+        setBrightness(false)
+        panel.loadUrl(startUrl)
+    }
+
+    @Suppress("SetJavaScriptEnabled")
+    private fun createPanel(): WebView = WebView(this).apply {
+        setBackgroundColor(Color.BLACK)
+        settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+        webChromeClient = WebChromeClient()
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (!request.isForMainFrame) return false
+                val next = parseHttp(request.url.toString()) ?: return true
+                return !sameOrigin(address, next) || next.rawPath != "/"
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                val current = parseHttp(url) ?: return
+                if (!sameOrigin(address, current) || shouldReload || current.rawQuery.orEmpty().startsWith("usb=")) return
+                loaded = true
+                connected = true
+                connection.visibility = View.GONE
+                if (usbSession && !current.rawQuery.orEmpty().startsWith("usb=")) view.clearHistory()
+                CookieManager.getInstance().flush()
+                if (prefs.optBoolean("pinScreen") && !pinPrompted && active) {
+                    pinPrompted = true
+                    val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                    if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE)
+                        runCatching { startLockTask() }
+                }
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) markDisconnected()
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, error: WebResourceResponse) {
+                if (!request.isForMainFrame) return
+                if (!usbSession && error.statusCode == 403) {
+                    waitingAccess = true
+                } else if (usbSession && error.statusCode in setOf(401, 403)) {
+                    expireUsbSession()
+                } else if (error.statusCode >= 500) {
+                    markDisconnected()
+                }
+            }
+
+            override fun onReceivedSslError(view: WebView, callback: SslErrorHandler, error: SslError) {
+                callback.cancel()
+                if (parseHttp(error.url)?.let { sameOrigin(address, it) } == true) markDisconnected()
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                root.removeView(view)
+                view.destroy()
+                panel = createPanel()
+                root.addView(panel, 0, FrameLayout.LayoutParams(-1, -1))
+                markDisconnected()
+                return true
+            }
+        }
+    }
+
+    private fun connectionNotice() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(24), dp(24), dp(24), dp(24))
+        setBackgroundColor(Color.rgb(16, 14, 19))
+        addView(TextView(context).apply {
+            text = getString(R.string.waiting_for_pc)
+            textSize = 22f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.rgb(241, 231, 228))
+            gravity = Gravity.CENTER
+        })
+        connectionHint = TextView(context).apply {
+            text = getString(if (usbSession) R.string.waiting_usb else R.string.waiting_lan)
+            textSize = 15f
+            setTextColor(Color.rgb(191, 179, 185))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(12))
+        }
+        addView(connectionHint)
+        retryButton = Button(context).apply {
+            text = getString(R.string.try_again)
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(107, 26, 34), 10)
+            setPadding(dp(18), 0, dp(18), 0)
+            setOnClickListener {
+                wake()
+                reloadPanel()
+            }
+        }
+        addView(retryButton, LinearLayout.LayoutParams(-2, dp(48)))
+    }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    @Suppress("DEPRECATION")
+    private fun applyImmersive() {
+        val full = prefs.optBoolean("fullScreen")
+        if (Build.VERSION.SDK_INT >= 30) {
+            val control = window.insetsController ?: return
+            control.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (full) control.hide(WindowInsets.Type.systemBars()) else control.show(WindowInsets.Type.systemBars())
+        } else {
+            window.decorView.systemUiVisibility = if (full)
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            else 0
+        }
+    }
+
+    private fun applyAwake() {
+        val charging = (getSystemService(Context.BATTERY_SERVICE) as BatteryManager).isCharging
+        val hold = prefs.optString("awake") == "always" || (prefs.optString("awake") == "charging" && charging)
+        if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun setBrightness(dim: Boolean) {
+        val preference = if (dim) prefs.optInt("idleBrightness") else prefs.optInt("activeBrightness")
+        window.attributes = window.attributes.apply { screenBrightness = preference / 100f }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            lastTouch = SystemClock.elapsedRealtime()
+            if (dimReason.isNotEmpty()) {
+                swallowWakeGesture = true
+                wake()
+            }
+        }
+        if (swallowWakeGesture) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)
+                swallowWakeGesture = false
+            return true
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    private fun wake() {
+        lastTouch = SystemClock.elapsedRealtime()
+        suppressUntil = lastTouch + 15_000
+        dimReason = ""
+        idle.visibility = View.GONE
+        setBrightness(false)
+    }
+
+    private fun dim(reason: String) {
+        dimReason = reason
+        refreshClock()
+        idle.visibility = View.VISIBLE
+        setBrightness(true)
+    }
+
+    private fun refreshClock() {
+        val showClock = prefs.optString("idleStyle") == "clock"
+        clock.visibility = if (showClock) View.VISIBLE else View.GONE
+        if (!showClock) return
+        val slot = (SystemClock.elapsedRealtime() / 60_000).toInt() % 9
+        clock.translationX = dp((slot % 3 - 1) * 35).toFloat()
+        clock.translationY = dp((slot / 3 - 1) * 35).toFloat()
+        clock.text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
+    }
+
+    private fun expireUsbSession() {
+        usbExpired = true
+        connected = false
+        shouldReload = false
+        wake()
+        connectionHint.setText(R.string.usb_reconnect_body)
+        retryButton.visibility = View.GONE
+        connection.visibility = View.VISIBLE
+        handler.removeCallbacks(probe)
+    }
+
+    private val idleTick = object : Runnable {
+        override fun run() {
+            if (!active) return
+            val now = SystemClock.elapsedRealtime()
+            val timeout = prefs.optInt("idleMinutes") * 60_000L
+            if (dimReason.isNotEmpty()) {
+                val delay = 60_000L - System.currentTimeMillis() % 60_000L
+                refreshClock()
+                handler.postDelayed(this, delay)
+                return
+            }
+            else if (now >= suppressUntil) {
+                if (!connected && !usbExpired && retries >= 2 && prefs.optBoolean("dimOffline")) dim("offline")
+                else if (timeout > 0 && now - lastTouch >= timeout) dim("idle")
+            }
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun markDisconnected() {
+        connected = false
+        shouldReload = true
+        if (!loaded || dimReason.isEmpty()) connection.visibility = View.VISIBLE
+    }
+
+    private fun reloadPanel() {
+        if (usbExpired) return
+        shouldReload = false
+        panel.loadUrl(resumeUrl)
+    }
+
+    private val probe = Runnable { checkConnection() }
+
+    private fun checkConnection() {
+        if (!active || isDestroyed || usbExpired) return
+        if (usbSession && !loaded) {
+            if (shouldReload) expireUsbSession()
+            else handler.postDelayed(probe, 3000)
+            return
+        }
+        val generation = probeGeneration
+        val probeUrl = address.resolve("/api/ping").toString()
+        val sessionCookie = if (usbSession) CookieManager.getInstance().getCookie(resumeUrl) else null
+        worker.execute {
+            val status = runCatching {
+                val conn = URL(probeUrl).openConnection() as HttpURLConnection
+                try {
+                    conn.requestMethod = "HEAD"
+                    conn.instanceFollowRedirects = false
+                    conn.connectTimeout = 1800
+                    conn.readTimeout = 1800
+                    conn.useCaches = false
+                    if (sessionCookie != null) conn.setRequestProperty("Cookie", sessionCookie)
+                    conn.responseCode
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrDefault(0)
+            val reachable = status in 200..299 || (!usbSession && status == 403)
+            handler.post {
+                if (!active || isDestroyed || generation != probeGeneration || usbExpired) return@post
+                if (usbSession && status in setOf(401, 403)) {
+                    expireUsbSession()
+                    return@post
+                }
+                if (reachable) {
+                    val recovering = retries > 0
+                    retries = 0
+                    connected = true
+                    if (recovering && dimReason == "offline") wake()
+                    val accessChanged = !usbSession && waitingAccess == (status in 200..299)
+                    if (accessChanged) waitingAccess = status == 403
+                    if (shouldReload || (loaded && (recovering || accessChanged))) reloadPanel()
+                } else {
+                    retries++
+                    if (retries == 2) markDisconnected()
+                }
+                handler.postDelayed(probe, if (reachable) 8_000 else 4_000)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::panel.isInitialized) return
+        active = true
+        probeGeneration++
+        lastTouch = SystemClock.elapsedRealtime()
+        applyImmersive()
+        applyAwake()
+        panel.onResume()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            registerReceiver(power, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(power, filter)
+        powerRegistered = true
+        handler.post(idleTick)
+        handler.post(probe)
+    }
+
+    override fun onPause() {
+        active = false
+        probeGeneration++
+        handler.removeCallbacks(idleTick)
+        handler.removeCallbacks(probe)
+        if (powerRegistered) {
+            unregisterReceiver(power)
+            powerRegistered = false
+        }
+        if (::panel.isInitialized) panel.onPause()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::panel.isInitialized) applyImmersive()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        worker.shutdownNow()
+        if (::panel.isInitialized) {
+            root.removeView(panel)
+            panel.destroy()
+        }
+        super.onDestroy()
+    }
+}
