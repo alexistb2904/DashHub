@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Varsler",
+  "notifications.mac_extension_only": "Viser DashHub utvidelsesvarsler. Systemomfattende macOS-varsler er ikke tilgjengelige.",
+  "notifications.shows_windows_and_extension_notifications_as": "Viser Windows og utvidelsesvarsler, som bannere og i en liste.",
+  "notifications.show_a_banner_when_one_arrives": "Vis et banner når en ankommer",
+  "notifications.banner_duration_in_seconds": "Bannervarighet i sekunder",
+  "notifications.tap_opens_the_app_on_the_pc": "Ved å trykke på et varsel åpnes appen på PC-en\nKun",
+  "notifications.tap_opens_the_app_hint": "Windows. Appen åpnes eller kommer på forsiden, men ikke på den eksakte meldingen: Windows lar ikke DashHub klikke på selve varslingen. Agentvarsler åpner alltid økten deres på skjermen.",
+  "notifications.open_its_app_on_the_pc": "Åpne appen på PC-en",
+  "notifications.apps_text": "Apper",
+  "notifications.all": "Alle",
+  "notifications.only_those_in_the_list": "Bare de på listen",
+  "notifications.all_except_those_in_the_list": "Alle unntatt de på listen",
+  "notifications.app_list": "Appliste",
+  "notifications.dismiss_a_notification": "Avvis et varsel",
+  "notifications.notification": "Varsling",
+  "notifications.nothing_new": "Ikke noe nytt",
+  "notifications.notifications_from_windows_and_your_extensions": "Varsler fra Windows og utvidelsene dine vises her."
+}

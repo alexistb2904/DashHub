@@ -86,7 +86,8 @@ export function KeyboardLayer() {
   }, [ask]);
 
   if (!ask) return null;
-  const rows = mode === "123" ? SYMBOLS : mode === "accents" ? ACCENTS : LETTERS[layoutFor(keyboardLayout.value)];
+  const rows = mode === "123" ? SYMBOLS : mode === "accents" ? ACCENTS : keyboardLayout.value === "auto" && lang.value === "nb"
+    ? ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"] : LETTERS[layoutFor(keyboardLayout.value)];
   const upper = shift && mode !== "123";
   const key = (ch: string) => {
     const shown = upper ? ch.toUpperCase() : ch;

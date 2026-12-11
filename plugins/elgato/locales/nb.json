@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato lys",
+  "elgato.description": "Elgato Key Light, Ring Light og Light Strip på nettverket ditt.",
+  "elgato.addresses": "Lysadresser",
+  "elgato.addresses_help": "Lys på samme nettverk finnes alene. Hvis en mangler, legg til IP-adressen, vist i Elgato Control Center.",
+  "elgato.no_light_found": "Ingen Elgato-lys funnet ennå. Sjekk at den er på og på samme nettverk, eller legg til adressen i innstillingene.",
+  "elgato.isnt_answering": "{name} svarer ikke. Sjekk at den er koblet til og på nettverket.",
+  "elgato.toggle": "Slå på eller av",
+  "elgato.turn_on": "Slå på",
+  "elgato.turn_off": "Slå av",
+  "elgato.what_to_do": "Hva du skal gjøre",
+  "elgato.light": "Lys",
+  "elgato.light_action": "Elgato lys",
+  "elgato.brightness": "Elgato lysstyrke",
+  "elgato.temperature_action": "Still inn hvittemperaturen til et Elgato-lys",
+  "elgato.kelvin": "Temperatur (K)",
+  "elgato.kelvin_help": "Fra 2900 (varmt) til 7000 (kjølig).",
+  "elgato.color_action": "Angi fargen på en Elgato Light Strip",
+  "elgato.color": "Farge",
+  "elgato.pick_a_light": "Velg et lys.",
+  "elgato.pick_a_color": "Velg en farge, eller skriv inn en kode som #ff8800.",
+  "elgato.only_the_light_strip": "Bare lysstripen viser farger. Still inn hvittemperaturen i stedet."
+}

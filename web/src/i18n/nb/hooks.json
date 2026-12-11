@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Agentkroker",
+  "hooks.hooks_not_installed": "Kroker ikke installert",
+  "hooks.hooks_installed": "Kroker installert",
+  "hooks.hook_update_available": "Hook-oppdatering tilgjengelig",
+  "hooks.settings_cannot_be_read": "Innstillinger kan ikke leses",
+  "hooks.hooks_removed": "Kroker fjernet.",
+  "hooks.hook_settings_saved": "Hook-innstillinger lagret.",
+  "hooks.checking_hooks": "Kontrollerer kroker...",
+  "hooks.could_not_read_hook_status": "Kunne ikke lese krokstatus.",
+  "hooks.try_again": "Prøv igjen",
+  "hooks.show_claude_usage_limits": "Vis Claude bruksgrenser",
+  "hooks.update_hooks": "Oppdateringskroker",
+  "hooks.install_hooks": "Installer kroker",
+  "hooks.remove_dashhub_hooks": "Fjern DashHub kroker",
+  "hooks.start_a_new_claude_code_session": "Start en ny Claude Code-økt for å laste krokene.",
+  "hooks.trust_the_hooks_in_codex_settings": "Stol på krokene i Codex-innstillinger eller med /hooks i terminalen.",
+  "hooks.updating_hooks": "Oppdaterer kroker...",
+  "hooks.restart_name_to_load_the_hooks": "Start {name} på nytt for å laste krokene.",
+  "hooks.turn_on_the_plugin_with_hermes": "Slå på plugin med hermes plugins aktiver dashhub, og start deretter Hermes på nytt.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub sporer bare økter for denne agenten. Svar på tillatelsesforespørsler i agenten.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub leser bruken, og kjører deretter din egen statuslinje, slik at den ser ut som før."
+}

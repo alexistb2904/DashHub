@@ -1,0 +1,10 @@
+{
+  "mcp.name": "AI-assistenter (MCP)",
+  "mcp.description": "La en AI-app på denne PC-en, for eksempel Claude eller Cursor, jobbe på kortstokken med deg. Be den om en knapp eller en hel side, og den bygger dem, med dine virkelige scener, enheter og apper. Den kan også trykke på knappene dine, lese hva skjermene viser og slå på utvidelser. Bare en app på denne PC-en som har adressen nedenfor kan koble til.",
+  "mcp.what_it_may_do": "Hva AI kan gjøre",
+  "mcp.what_it_may_do_help": "En AI som kan endre kortstokken kan også kjøre hvilken som helst handling, siden den kan legge til en knapp og trykke på den. Be den om å angre og den setter dekket tilbake slik den var.",
+  "mcp.only_look": "Bare se",
+  "mcp.look_and_use_the_deck": "Se, trykk på knappene og vis meldinger",
+  "mcp.use_and_change_the_deck": "Alt dette, pluss endre kortstokken og dens utvidelser",
+  "mcp.add_this_address_to_your_ai_app": "Legg til denne adressen til AI-appen din som en MCP-server (HTTP), og hold den for deg selv: {url} (oppsettveiledning: dashhub.alexistb.com/docs/mcp)"
+}

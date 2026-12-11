@@ -1,0 +1,21 @@
+{
+  "habits.name": "Vanestreker",
+  "habits.description": "Kryss av vanene dine med et trykk og hold strekene i gang.",
+  "habits.habits": "Vaner",
+  "habits.habits_help": "En per linje. Å gi nytt navn til en vane starter historien på nytt.",
+  "habits.streaks": "Streker",
+  "habits.today": "I dag",
+  "habits.todays_habits": "Dagens vaner",
+  "habits.habit": "Vane",
+  "habits.icon": "Ikon",
+  "habits.tick_off_a_habit": "Hak av en vane",
+  "habits.unknown_habit": "Denne vanen er ikke lenger på listen din.",
+  "habits.best_run": "Beste løp",
+  "habits.one_day": "1 dag",
+  "habits.n_days": "{n} dager",
+  "habits.of_n": "av {n}",
+  "habits.done_today": "Ferdig i dag",
+  "habits.all_done_today": "Alt ferdig i dag",
+  "habits.no_habits": "Ingen vaner ennå",
+  "habits.no_habits_hint": "Legg til vanene dine under Extensions."
+}

@@ -52,6 +52,6 @@ export function t(key: string, values?: Record<string, unknown>): string {
 }
 
 export function locale() {
-  const regions: Record<string, string> = { fr: "fr-FR", en: "en-US", pt: "pt-BR", zh: "zh-CN", de: "de-DE", es: "es-ES", ja: "ja-JP", ko: "ko-KR", nl: "nl-NL", pl: "pl-PL", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", id: "id-ID", it: "it-IT" };
+  const regions: Record<string, string> = { fr: "fr-FR", en: "en-US", nb: "nb-NO", pt: "pt-BR", zh: "zh-CN", de: "de-DE", es: "es-ES", ja: "ja-JP", ko: "ko-KR", nl: "nl-NL", pl: "pl-PL", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", id: "id-ID", it: "it-IT" };
   return regions[lang.value] ?? lang.value;
 }

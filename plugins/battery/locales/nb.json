@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Batterier",
+  "battery.battery_level_of_wireless_mice_headsets": "Batterinivå for trådløse mus, hodesett, telefoner og kontrollere.",
+  "battery.warn_below_this_level": "Advarsel under dette nivået (%)",
+  "battery.use_0_to_turn_warnings_off": "Bruk 0 for å slå av advarsler.",
+  "battery.devices_to_show": "Enheter som skal vises",
+  "battery.leave_empty_to_show_connected_devices": "La stå tomt for å vise tilkoblede enheter. En Bluetooth-enhet valgt her forblir på skjermen når den kobles fra, med det siste kjente nivået.",
+  "battery.bluetooth_device": "Bluetooth-enhet",
+  "battery.xbox_controller_n": "Xbox-kontroller {n}",
+  "battery.low_battery_name": "Lavt batteri: {name}",
+  "battery.level_left": "{level} % igjen.",
+  "battery.disconnected": "frakoblet, ",
+  "battery.level": "{level} %",
+  "battery.no_wireless_devices": "Ingen trådløse enheter",
+  "battery.connected_mice_headsets_and_controllers_show": "Tilkoblede mus, hodesett og kontroller dukker opp her med lading."
+}

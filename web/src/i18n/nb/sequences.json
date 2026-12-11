@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Ny sekvens",
+  "sequences.n_action": "{n} handling",
+  "sequences.n_actions": "{n} handlinger",
+  "sequences.sequence_name": "Sekvensnavn",
+  "sequences.used_once": "Brukt av 1 handling",
+  "sequences.used_n_times": "Brukes av {n}-handlinger",
+  "sequences.not_used_yet": "Ikke brukt ennå. Legg til handlingen Kjør en sekvens til en knapp eller en automatisering.",
+  "sequences.keys_that_call_it_will_show": "Knappene som kjører den vil vise en feil helt til du endrer dem.",
+  "sequences.no_sequence_yet": "Ingen sekvens ennå",
+  "sequences.a_sequence_is_a_list": "En sekvens er en liste over handlinger med et navn. Flere knapper og automatiseringer kan kjøre den, og en endring i den når alle.",
+  "sequences.create_a_sequence": "Opprett en sekvens",
+  "sequences.sequence_missing": "Manglende sekvens",
+  "sequences.save_as_sequence": "Lagre som sekvens",
+  "sequences.saved_reuse_it": "Lagret. Andre knapper kan kjøre den med handlingen Kjør en sekvens.",
+  "sequences.save": "Lagre",
+  "sequences.imported_review_hint": "Importert og slått av. Les innstillingene og slå den på.",
+  "sequences.imported_check_it": "Importert, sjekk det"
+}
