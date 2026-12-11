@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Действие",
   "spotify.what_to_play": "Что включить",
   "spotify.what_to_play_help": "Найди или вставь ссылку Spotify.",
-  "spotify.one_song": "1 трек"
+  "spotify.one_song": "1 трек",
+  "spotify.badge_quota_until": "Лимит исчерпан до {time}",
+  "spotify.badge_quota": "Лимит исчерпан",
+  "spotify.badge_rate": "Ждём Spotify",
+  "spotify.badge_offline": "Spotify недоступен"
 }

@@ -207,5 +207,9 @@
   "spotify.what_to_do": "동작",
   "spotify.what_to_play": "재생할 항목",
   "spotify.what_to_play_help": "검색하거나 Spotify 링크를 붙여넣으세요.",
-  "spotify.one_song": "1곡"
+  "spotify.one_song": "1곡",
+  "spotify.badge_quota_until": "{time}까지 할당량 초과",
+  "spotify.badge_quota": "할당량 초과",
+  "spotify.badge_rate": "Spotify 대기 중",
+  "spotify.badge_offline": "Spotify에 연결할 수 없음"
 }

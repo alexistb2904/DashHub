@@ -207,5 +207,9 @@
   "spotify.what_to_do": "操作",
   "spotify.what_to_play": "播放内容",
   "spotify.what_to_play_help": "搜索，或粘贴 Spotify 链接。",
-  "spotify.one_song": "1 首歌曲"
+  "spotify.one_song": "1 首歌曲",
+  "spotify.badge_quota_until": "配额用尽，{time} 恢复",
+  "spotify.badge_quota": "配额用尽",
+  "spotify.badge_rate": "正在等待 Spotify",
+  "spotify.badge_offline": "无法连接 Spotify"
 }

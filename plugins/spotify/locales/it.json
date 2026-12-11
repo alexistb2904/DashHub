@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Cosa fare",
   "spotify.what_to_play": "Cosa riprodurre",
   "spotify.what_to_play_help": "Cerca o incolla un link di Spotify.",
-  "spotify.one_song": "1 brano"
+  "spotify.one_song": "1 brano",
+  "spotify.badge_quota_until": "Quota esaurita fino alle {time}",
+  "spotify.badge_quota": "Quota esaurita",
+  "spotify.badge_rate": "In attesa di Spotify",
+  "spotify.badge_offline": "Spotify non raggiungibile"
 }

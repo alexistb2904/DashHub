@@ -123,7 +123,9 @@ For buttons, sequences and automations: play anything (a song inside its album o
 
 The **Now playing** widget already plays, pauses and shows the cover without any of this. Once you're signed in, it also gets like, shuffle and repeat buttons whenever the music comes from Spotify on this PC.
 
-DashHub asks Spotify for as little as it can: what plays only while a screen shows a Spotify widget, every 2 to 30 seconds depending on whether music plays, and lists only while they're on screen. Every screen shares the same answers. If Spotify says your app used up its quota, DashHub waits as long as Spotify asks and tells you on the card. Playback commands need Spotify Premium.
+DashHub asks Spotify for as little as it can, because Spotify counts every request of all the apps on your developer account together. It checks what plays only while a Spotify widget is in view on a screen: every 15 seconds while music plays (the progress bar moves on its own in between, and DashHub checks again right when the song ends), every 30 seconds while paused and every 45 seconds when nothing plays. Lists load only when they're on screen and every screen shares the same answers. If Spotify says the quota is used up, DashHub stops asking until the time Spotify gives. The widgets keep showing the last songs and lists they got, with a small **Out of quota until 18:13** badge, and the card in Extensions says the same. Playback commands need Spotify Premium.
+
+When Spotify has nothing to show (you're signed out, out of quota or nothing plays on Spotify), the Spotify player shows what this PC plays instead, like the **Now playing** widget, with its play, pause and skip buttons.
 
 ## Home Assistant
 

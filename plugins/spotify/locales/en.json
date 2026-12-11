@@ -207,5 +207,9 @@
   "spotify.what_to_do": "What to do",
   "spotify.what_to_play": "What to play",
   "spotify.what_to_play_help": "Search, or paste a Spotify link.",
-  "spotify.one_song": "1 song"
+  "spotify.one_song": "1 song",
+  "spotify.badge_quota_until": "Out of quota until {time}",
+  "spotify.badge_quota": "Out of quota",
+  "spotify.badge_rate": "Waiting for Spotify",
+  "spotify.badge_offline": "Spotify unreachable"
 }

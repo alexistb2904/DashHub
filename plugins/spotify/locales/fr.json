@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Action",
   "spotify.what_to_play": "Quoi lire",
   "spotify.what_to_play_help": "Cherche, ou colle un lien Spotify.",
-  "spotify.one_song": "1 titre"
+  "spotify.one_song": "1 titre",
+  "spotify.badge_quota_until": "Plus de quota jusqu'à {time}",
+  "spotify.badge_quota": "Plus de quota",
+  "spotify.badge_rate": "En attente de Spotify",
+  "spotify.badge_offline": "Spotify injoignable"
 }

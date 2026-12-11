@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Aktion",
   "spotify.what_to_play": "Was abspielen",
   "spotify.what_to_play_help": "Suche oder füge einen Spotify-Link ein.",
-  "spotify.one_song": "1 Song"
+  "spotify.one_song": "1 Song",
+  "spotify.badge_quota_until": "Kein Kontingent bis {time}",
+  "spotify.badge_quota": "Kontingent aufgebraucht",
+  "spotify.badge_rate": "Warte auf Spotify",
+  "spotify.badge_offline": "Spotify nicht erreichbar"
 }

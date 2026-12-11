@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Wat te doen",
   "spotify.what_to_play": "Wat af te spelen",
   "spotify.what_to_play_help": "Zoek of plak een Spotify-link.",
-  "spotify.one_song": "1 nummer"
+  "spotify.one_song": "1 nummer",
+  "spotify.badge_quota_until": "Geen quotum tot {time}",
+  "spotify.badge_quota": "Quotum op",
+  "spotify.badge_rate": "Wachten op Spotify",
+  "spotify.badge_offline": "Spotify onbereikbaar"
 }

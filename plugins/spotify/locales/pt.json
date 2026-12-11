@@ -207,5 +207,9 @@
   "spotify.what_to_do": "O que fazer",
   "spotify.what_to_play": "O que tocar",
   "spotify.what_to_play_help": "Busque ou cole um link do Spotify.",
-  "spotify.one_song": "1 música"
+  "spotify.one_song": "1 música",
+  "spotify.badge_quota_until": "Sem cota até {time}",
+  "spotify.badge_quota": "Sem cota",
+  "spotify.badge_rate": "Aguardando o Spotify",
+  "spotify.badge_offline": "Spotify inacessível"
 }

@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Ne yapılsın",
   "spotify.what_to_play": "Ne çalınsın",
   "spotify.what_to_play_help": "Ara veya bir Spotify bağlantısı yapıştır.",
-  "spotify.one_song": "1 şarkı"
+  "spotify.one_song": "1 şarkı",
+  "spotify.badge_quota_until": "Kota {time} saatine kadar doldu",
+  "spotify.badge_quota": "Kota doldu",
+  "spotify.badge_rate": "Spotify bekleniyor",
+  "spotify.badge_offline": "Spotify'a ulaşılamıyor"
 }

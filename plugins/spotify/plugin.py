@@ -27,6 +27,8 @@ SCOPES = " ".join([
 LOCAL = {"127.0.0.1", "::1"}
 CLIENT_ID = re.compile(r"[0-9a-f]{32}")
 REPEAT = {"off": "context", "context": "track", "track": "off"}
+HELD = ("quota", "rate", "offline")
+LOOKED = 75
 MESSAGES = {
     "setup": "spotify.create_an_app",
     "signed_out": "spotify.open_login_to_sign_in",
@@ -204,6 +206,7 @@ class Spotify(Plugin):
              ]),
     ]
     extends = ["media.player"]
+    reads = ("media",)
 
     async def start(self):
         self.file = self.data_dir / "spotify.token.json"
@@ -218,6 +221,7 @@ class Spotify(Plugin):
         self.cache, self.flight, self.saved, self.contexts = {}, {}, {}, {}
         self.rev = 0
         self.watched = None
+        self.seen = 0
 
     def status(self):
         if not self.config.get("client_id"):
@@ -339,7 +343,12 @@ class Spotify(Plugin):
         if task is None:
             task = self.flight[key] = asyncio.ensure_future(self.call("GET", path, params=params or None))
             task.add_done_callback(lambda _: self.flight.pop(key, None))
-        body = await asyncio.shield(task)
+        try:
+            body = await asyncio.shield(task)
+        except SpotifyError as e:
+            if hit and e.problem in HELD:
+                return hit[1]
+            raise
         self.cache[key] = (time.monotonic() + ttl, body)
         if len(self.cache) > CACHE_SIZE:
             now = time.monotonic()
@@ -371,13 +380,15 @@ class Spotify(Plugin):
             self.message = self._message(self.problem)
             return self._state()
         now = time.monotonic()
-        if now < self.due:
+        if now < self.due or not self._looked_at(now):
             return None
         try:
             player = await self.call("GET", "/me/player", params={"additional_types": "episode"})
             await self._learn(player or {})
         except SpotifyError as e:
-            self.problem, self.message, self.player, self.liked = e.problem, str(e), None, None
+            self.problem, self.message = e.problem, str(e)
+            if e.problem not in HELD:
+                self.player = self.liked = None
             self.due = max(self.until, now + (30 if e.problem in ("offline", "refused", "allowlist") else 5))
             return self._state()
         self.problem, self.player = None, player
@@ -388,14 +399,29 @@ class Spotify(Plugin):
             self.due, self.soon = min(self.due, self.soon), 0
         return self._state()
 
+    # The quota is shared by every app of the developer account: the bar moves on its own between two answers.
     @staticmethod
     def _pace(player):
         if not player:
-            return 30
+            return 45
         if not player.get("is_playing"):
-            return 12
+            return 30
         left = ((player.get("item") or {}).get("duration_ms") or 0) / 1000 - (player.get("progress_ms") or 0) / 1000
-        return max(2, min(10, left + 0.6)) if left > 0 else 10
+        return max(2, min(15, left + 0.6)) if left > 0 else 15
+
+    def _looked_at(self, now):
+        autos = (getattr(self.host, "deck", None) or {}).get("automations") or []
+        return now - self.seen < LOOKED or '"spotify' in json.dumps(autos)
+
+    async def seen_route(self, req):
+        if (req.get("role") or ("admin" if req.remote in LOCAL else "none")) == "none":
+            raise web.HTTPForbidden()
+        now = time.monotonic()
+        if now - self.seen >= LOOKED:
+            self.due = 0
+            self.host.kick(self.id)
+        self.seen = now
+        return web.Response(status=204)
 
     async def _learn(self, player):
         item = player.get("item") or {}
@@ -456,7 +482,9 @@ class Spotify(Plugin):
 
     def _state(self):
         ok = self.problem is None and bool(self.tokens)
-        p = (self.player or {}) if ok else {}
+        held = not ok and self.problem in HELD and bool(self.tokens) and bool(self.player)
+        p = (self.player or {}) if ok or held else {}
+        known = ok or held
         item, device = p.get("item") or {}, p.get("device") or {}
         volume = device.get("volume_percent")
         album = item.get("album") or {}
@@ -466,7 +494,7 @@ class Spotify(Plugin):
         album_uri, artist_uri = self._current("album"), self._current("artist")
         return {
             "connected": ok,
-            "playing": bool(p.get("is_playing")) if ok else None,
+            "playing": bool(p.get("is_playing")) if ok else False if held else None,
             "track": item.get("name"),
             "artist": names(item.get("artists")) or (item.get("show") or {}).get("name") or None,
             "album": album.get("name") or (item.get("show") or {}).get("name"),
@@ -474,7 +502,7 @@ class Spotify(Plugin):
             "pos": self.progress["pos"] if item else None,
             "at": self.progress["at"] if item else None,
             "dur": (item.get("duration_ms") or 0) / 1000 if item else None,
-            "liked": self.liked if ok else None,
+            "liked": self.liked if known else None,
             "shuffle": p.get("shuffle_state"),
             "repeat": p.get("repeat_state"),
             "device": device.get("name"),
@@ -484,8 +512,8 @@ class Spotify(Plugin):
             "kind": item.get("type"),
             "album_uri": album_uri,
             "artist_uri": artist_uri,
-            "saved": self.saved.get(album_uri) if ok and album_uri else None,
-            "following": self.saved.get(artist_uri) if ok and artist_uri else None,
+            "saved": self.saved.get(album_uri) if known and album_uri else None,
+            "following": self.saved.get(artist_uri) if known and artist_uri else None,
             "context": {"uri": ctx["uri"], "type": ctx.get("type"), "name": self.contexts.get(ctx["uri"])} if ctx.get("uri") else None,
             "device_id": device.get("id"),
             "device_type": (device.get("type") or "").lower() or None,
@@ -494,6 +522,8 @@ class Spotify(Plugin):
             "rev": self.rev,
             "reconnect": bool(self.tokens) and self._missing_scopes(),
             "problem": None if ok else self.problem,
+            "stale": held,
+            "retry": round(time.time() + self.until - time.monotonic()) if self.problem in ("quota", "rate") and self.until > time.monotonic() else None,
         }
 
     def _track(self):
@@ -519,7 +549,8 @@ class Spotify(Plugin):
                 ("GET", "login", self.login), ("GET", "callback", self.callback), ("GET", "logout", self.logout),
                 ("GET", "playlists", self.playlists_route), ("GET", "devices", self.devices_route), ("GET", "find", self.find_route),
                 ("GET", "browse", self.browse_route), ("GET", "item", self.item_route), ("GET", "search", self.search_route),
-                ("GET", "queue", self.queue_route), ("GET", "connect", self.connect_route), ("GET", "contains", self.contains_route)]
+                ("GET", "queue", self.queue_route), ("GET", "connect", self.connect_route), ("GET", "contains", self.contains_route),
+                ("GET", "seen", self.seen_route)]
 
     @staticmethod
     def _local(req):

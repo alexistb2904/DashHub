@@ -2,6 +2,8 @@ const { html, hooks, state, editing, registerWidget, Icon, Empty, openSheet, run
 const { useState, useEffect, useRef } = hooks;
 
 const sp = () => state.value.spotify ?? {};
+const HELD = ["quota", "rate", "offline"];
+const reachable = () => sp().connected || HELD.includes(sp().problem);
 const SONGS = ["track", "episode"];
 const KIND_ICON = { track: "music", episode: "mic", album: "album", artist: "user", playlist: "list", show: "mic" };
 const DEVICE_ICON = { computer: "computer", smartphone: "smartphone", tablet: "tablet", speaker: "speaker", tv: "tv",
@@ -49,8 +51,8 @@ function useList(route, params, ttl = 60_000, enabled = true) {
     ).finally(() => setBusy(false));
   };
   useEffect(() => {
-    if (sp().connected && enabled) load("", true);
-  }, [base, sp().connected, enabled]);
+    if (reachable() && enabled) load("", true);
+  }, [base, reachable(), enabled]);
   const list = pages.list;
   const last = list.at(-1);
   return {
@@ -68,10 +70,57 @@ function useOne(route, params, ttl) {
   const url = address(route, params);
   useEffect(() => {
     let alive = true;
-    if (sp().connected) fetchJSON(url, ttl).then((d) => alive && setData(d), () => alive && setData(null));
+    if (reachable()) fetchJSON(url, ttl).then((d) => alive && setData(d), () => alive && setData(null));
     return () => (alive = false);
-  }, [url, sp().connected]);
+  }, [url, reachable()]);
   return data;
+}
+
+// The hub asks Spotify only while one of its widgets is on a screen: each widget in view says so.
+
+const inView = new Set();
+let told = 0;
+
+function tell(now) {
+  if (!inView.size || document.visibilityState !== "visible" || Date.now() - told < (now ? 2_000 : 20_000)) return;
+  told = Date.now();
+  fetch("/p/spotify/seen").catch(() => {});
+}
+
+setInterval(tell, 5_000);
+document.addEventListener("visibilitychange", () => tell(true));
+
+function useInView() {
+  const [el, setEl] = useState(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => setShown(e.isIntersecting));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [el]);
+  return [setEl, shown && !!el?.isConnected, el];
+}
+
+function Seen() {
+  const [ref, shown, el] = useInView();
+  useEffect(() => {
+    if (!shown) return;
+    inView.add(el);
+    tell(true);
+    return () => inView.delete(el);
+  }, [shown, el]);
+  return html`<i class="sp-seen" ref=${ref} aria-hidden="true"></i>`;
+}
+
+function Badge({ float }) {
+  const s = sp();
+  if (s.connected || !HELD.includes(s.problem)) return null;
+  const at = s.retry && new Date(s.retry * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+  const short = t({ quota: "spotify.badge_quota", rate: "spotify.badge_rate", offline: "spotify.badge_offline" }[s.problem]);
+  const long = s.problem === "quota" && at ? t("spotify.badge_quota_until", { time: at }) : short;
+  return html`<span class=${`sp-badge${float ? " float" : ""}`} role="status" title=${`${long}. ${t(`spotify.hint_${s.problem}`)}`}>
+    <${Icon} name="timer" size=${14} /><span class="sp-long">${long}</span><span class="sp-short">${short}</span></span>`;
 }
 
 // Pieces
@@ -89,6 +138,7 @@ function Mark({ title, sub, onBack, onTitle }) {
   return html`<div class="sp-mark">
     ${onBack && html`<button class="sp-icon" aria-label=${t("spotify.back")} onClick=${onBack}><${Icon} name="chevron-left" size=${24} /></button>`}
     ${onTitle ? html`<button class="sp-title" onClick=${onTitle}>${head}<${Icon} name="chevron-right" size=${16} /></button>` : html`<span class="sp-title">${head}</span>`}
+    <${Badge} />
   </div>`;
 }
 
@@ -99,11 +149,11 @@ function Problem({ error, icon = "spotify" }) {
 function Gate({ w, children }) {
   const s = state.value.spotify;
   if (!s) return html`<${Empty} icon="spotify" title=${t("spotify.spotify_is_off")} hint=${t("spotify.turn_it_on_in_extensions")} />`;
-  if (s.connected) return children;
+  if (reachable()) return html`<${Seen} />${children}`;
   const hint = { setup: "spotify.hint_setup", signed_out: "spotify.hint_signed_out", quota: "spotify.hint_quota", rate: "spotify.hint_rate",
     offline: "spotify.hint_offline", allowlist: "spotify.hint_allowlist", premium: "spotify.this_needs_premium" }[s.problem];
   const connect = s.problem === "setup" || s.problem === "signed_out";
-  return html`<div class="sp-gate">
+  return html`<${Seen} /><div class="sp-gate">
     <${Icon} name="spotify" size=${28} />
     <b>${t(connect ? "spotify.not_connected" : "spotify.spotify_unavailable")}</b>
     ${hint && html`<span>${t(hint)}</span>`}
@@ -343,14 +393,17 @@ function Volume({ w, level }) {
 function DevicesView({ w, volume = true }) {
   const s = sp();
   const [tick, setTick] = useState(0);
+  const [ref, shown] = useInView();
   const devices = useOne("connect", { rev: s.rev, device: s.device_id, n: tick }, 4_000);
+  // The active device comes with the player state: the full list only changes when a device turns on or off.
   useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), 15_000);
+    if (!shown) return;
+    const id = setInterval(() => document.visibilityState === "visible" && setTick((n) => n + 1), 60_000);
     return () => clearInterval(id);
-  }, []);
-  if (!devices) return html`<div class="sp-skeleton" aria-busy="true"><span /><span /></div>`;
-  if (!devices.length) return html`<${Empty} icon="devices" title=${t("spotify.no_device_found")} hint=${t("spotify.no_device_hint")} />`;
-  return html`<ul class="sp-rows sp-devices">
+  }, [shown]);
+  if (!devices) return html`<div class="sp-skeleton" aria-busy="true" ref=${ref}><span /><span /></div>`;
+  if (!devices.length) return html`<i class="sp-seen" ref=${ref} aria-hidden="true"></i><${Empty} icon="devices" title=${t("spotify.no_device_found")} hint=${t("spotify.no_device_hint")} />`;
+  return html`<ul class="sp-rows sp-devices" ref=${ref}>
     ${devices.map((d) => html`<li key=${d.id} class=${`sp-row sp-device${d.active ? " now" : ""}`}>
       <button class="sp-hit" disabled=${d.restricted} aria-pressed=${d.active} onClick=${() => !d.active && act(w, "device", { device: d.id })}>
         <span class="sp-devicon"><${Icon} name=${DEVICE_ICON[d.type] ?? "speaker"} size=${24} /></span>
@@ -424,6 +477,7 @@ function OnePlaylist({ w }) {
       <button class="sp-title" onClick=${() => browse(w, { type: "playlist", uri: w.playlist, name: head?.name })}>
         <${Icon} name="spotify" size=${22} /><span class="sp-name">${head?.name ?? t("spotify.playlist")}</span><${Icon} name="chevron-right" size=${16} />
       </button>
+      <${Badge} />
       <button class="sp-icon on" aria-label=${t("spotify.play")} onClick=${() => act(w, "play", { uri: w.playlist })}><${Icon} name="play" size=${22} /></button>
     </div>
     ${blocked || html`<${Rows} w=${w} list=${{ ...list, more: null }} within=${w.playlist} editable=${head?.editable} onOpen=${(item) => browse(w, item)} current=${sp().uri} />`}
@@ -450,7 +504,7 @@ function NextCard({ w }) {
   const data = useOne("queue", { at: s.uri, rev: s.rev }, 15_000);
   const next = data?.items?.[0];
   return html`<button class="sp-next" onClick=${() => !editing.value && browse(w, { type: "queue" })}>
-    <span class="sp-kicker"><${Icon} name="spotify" size=${22} />${t("spotify.next_up")}</span>
+    <span class="sp-kicker"><${Icon} name="spotify" size=${22} />${t("spotify.next_up")}<${Badge} /></span>
     ${next ? html`<span class="sp-nextitem"><${Art} item=${next} size=${64} /><span class="sp-text"><span class="sp-t">${next.name}</span><span class="sp-s">${next.sub}</span></span></span>`
       : html`<span class="sp-s">${data ? t("spotify.queue_is_empty") : "…"}</span>`}
   </button>`;
@@ -477,23 +531,35 @@ function NextLine() {
   return next ? t("spotify.then_name", { name: next.name }) : null;
 }
 
+// With nothing live on Spotify (signed out, out of quota, nothing playing), the player shows what this PC plays.
+const fallback = () => {
+  const s = sp();
+  return !(s.connected && s.track) && !!state.value.media?.has;
+};
+const SPOTIFY = { toggle: "spotify.toggle", next: "spotify.next", prev: "spotify.prev", seek: "spotify.seek" };
+const MEDIA = { toggle: "media.toggle", next: "media.next", prev: "media.prev", seek: "media.seek" };
+
 const source = {
   id: "spotify",
   read: () => {
+    if (fallback()) return state.value.media;
     const s = sp();
     return { has: !!s.track, title: s.track, artist: s.artist, playing: !!s.playing, pos: s.pos, dur: s.dur, at: s.at, app: "spotify", can: s.can };
   },
-  path: () => ["spotify"],
+  path: () => [fallback() ? "media" : "spotify"],
   localAudio: true,
-  art: () => sp().art ?? "",
+  art: (m) => (fallback() ? `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}` : sp().art ?? ""),
   // Spotify's artwork has to stay whole: the vinyl and cover layouts crop it or put text over it.
   design: (w) => ({ vinyl: "classic", cover: "ambient" })[w.design] ?? w.design ?? "ambient",
-  actions: { toggle: "spotify.toggle", next: "spotify.next", prev: "spotify.prev", seek: "spotify.seek" },
+  get actions() {
+    return fallback() ? MEDIA : SPOTIFY;
+  },
   lyrics: (m) => `/p/media/lyrics?${new URLSearchParams({ title: m.title, artist: m.artist ?? "", dur: m.dur ?? 0 })}`,
   hint: () => t("spotify.play_something_on_spotify"),
+  badge: ({ w }) => html`<${Seen} /><${Badge} float />`,
   buttons: (m, w) => {
     const s = sp();
-    if (!s.connected) return [];
+    if (!s.connected || fallback()) return [];
     const all = {
       shuffle: { icon: "shuffle", label: t("spotify.shuffle"), active: s.shuffle, action: "spotify.shuffle", path: ["spotify", "shuffle"], disabled: s.can?.shuffle === false },
       repeat: { icon: s.repeat === "track" ? "repeat-one" : "repeat", label: t("spotify.repeat"), active: !!s.repeat && s.repeat !== "off", action: "spotify.repeat", disabled: s.can?.repeat === false },
@@ -508,7 +574,7 @@ const source = {
   },
   details: (m, w) => {
     const s = sp();
-    const pick = w.details ?? [];
+    const pick = fallback() ? [] : w.details ?? [];
     return [
       pick.includes("album") && s.album && s.album !== s.track && s.album,
       pick.includes("context") && s.context?.name && t("spotify.from_name", { name: s.context.name }),
@@ -516,11 +582,15 @@ const source = {
       pick.includes("next") && html`<${NextLine} />`,
     ].filter(Boolean);
   },
-  panels: [
+  get panels() {
+    return fallback() ? [] : PANELS;
+  },
+};
+
+const PANELS = [
     { id: "queue", icon: "queue", get label() { return t("spotify.up_next"); }, render: ({ w }) => html`<div class="sp-panel"><${QueueView} w=${w} onOpen=${(item) => browse(w, item)} /></div>` },
     { id: "devices", icon: "devices", get label() { return t("spotify.devices"); }, render: ({ w }) => html`<div class="sp-panel"><${DevicesView} w=${w} /></div>` },
-  ],
-};
+];
 
 player.register("spotify.player", source);
 

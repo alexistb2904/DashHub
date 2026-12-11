@@ -793,3 +793,87 @@ button.sp-title:active {
   background: transparent;
   color: var(--on-accent);
 }
+
+/* Quota badge and the in-view marker the hub polls by. */
+.sp-seen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.sp-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--warn) 22%, var(--raise));
+  color: var(--text);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sp-badge > .icon {
+  flex: none;
+  color: var(--warn);
+}
+
+.sp-badge.float {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 20px);
+  backdrop-filter: blur(12px);
+}
+
+.ps .sp-badge.float {
+  top: 18px;
+  right: 76px;
+}
+
+.sp-kicker .sp-badge {
+  margin-left: auto;
+}
+
+.ps.immersive .sp-badge {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.sp-short {
+  display: none;
+}
+
+/* A narrow widget keeps its title: the badge drops the time, then its words (the tooltip keeps them). */
+@container (max-width: 440px) {
+  .sp-mark .sp-badge .sp-long,
+  .sp-kicker .sp-badge .sp-long {
+    display: none;
+  }
+
+  .sp-mark .sp-badge .sp-short,
+  .sp-kicker .sp-badge .sp-short {
+    display: inline;
+  }
+}
+
+@container (max-width: 300px) {
+  .sp-badge {
+    width: 26px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  :is(.sp-mark, .sp-kicker, .mp, .ps) .sp-badge :is(.sp-long, .sp-short) {
+    display: none;
+  }
+}

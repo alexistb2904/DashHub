@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Aksi",
   "spotify.what_to_play": "Yang diputar",
   "spotify.what_to_play_help": "Cari, atau tempel tautan Spotify.",
-  "spotify.one_song": "1 lagu"
+  "spotify.one_song": "1 lagu",
+  "spotify.badge_quota_until": "Kuota habis sampai {time}",
+  "spotify.badge_quota": "Kuota habis",
+  "spotify.badge_rate": "Menunggu Spotify",
+  "spotify.badge_offline": "Spotify tidak terjangkau"
 }

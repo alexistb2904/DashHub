@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -178,7 +179,7 @@ async def main():
     redirect = f"http://127.0.0.1:{PORT}/p/spotify/callback"
 
     async def tick():
-        plugin.due = 0
+        plugin.due, plugin.seen = 0, time.monotonic()
         host.set_state("spotify", await plugin.poll())
 
     # links and URIs
@@ -271,9 +272,20 @@ async def main():
 
     fake.calls.clear()
     assert await plugin.poll() is None and not fake.calls
-    assert spotify.Spotify._pace(None) == 30 and spotify.Spotify._pace({"is_playing": False}) == 12
+    assert spotify.Spotify._pace(None) == 45 and spotify.Spotify._pace({"is_playing": False}) == 30
     assert spotify.Spotify._pace({**PLAYER, "progress_ms": 199000}) == 2
-    assert spotify.Spotify._pace({**PLAYER, "progress_ms": 0}) == 10
+    assert spotify.Spotify._pace({**PLAYER, "progress_ms": 0}) == 15
+
+    # no request while no screen shows a Spotify widget, unless an automation reads its state
+
+    plugin.due, plugin.seen = 0, 0
+    assert await plugin.poll() is None and not fake.calls
+    host.deck = {"automations": [{"when": {"path": ["spotify", "playing"]}}]}
+    assert await plugin.poll() is not None and fake.calls
+    host.deck, plugin.seen = {}, 0
+    assert await refused(plugin.seen_route, request("/p/spotify/seen", remote="192.168.1.5"))
+    resp = await plugin.seen_route(request("/p/spotify/seen", remote="192.168.1.5", role="view"))
+    assert resp.status == 204 and plugin.seen and plugin.due == 0
 
     # missing scopes ask for a new sign-in
 
@@ -422,6 +434,17 @@ async def main():
     fake.override = QUOTA
     await tick()
     assert state()["problem"] == "quota" and "quota" in plugin.status() and plugin.due >= plugin.until
+    s = state()
+    assert s["stale"] and s["track"] == "Song" and s["playing"] is False and s["connected"] is False
+    assert s["retry"] and abs(s["retry"] - time.time() - (plugin.until - time.monotonic())) < 2
+    plugin.cache["/me/playlists"] = (0, {"items": ["old"]})
+    assert await plugin.get("/me/playlists", 60) == {"items": ["old"]}
+    try:
+        await plugin.get("/me/albums", 60)
+        raise AssertionError("no error")
+    except spotify.SpotifyError as e:
+        assert e.problem == "quota"
+    plugin.cache.pop("/me/playlists")
     plugin.until = 0
     await tick()
     assert state()["connected"]

@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Co zrobić",
   "spotify.what_to_play": "Co odtworzyć",
   "spotify.what_to_play_help": "Wyszukaj lub wklej link Spotify.",
-  "spotify.one_song": "1 utwór"
+  "spotify.one_song": "1 utwór",
+  "spotify.badge_quota_until": "Limit wyczerpany do {time}",
+  "spotify.badge_quota": "Limit wyczerpany",
+  "spotify.badge_rate": "Czekam na Spotify",
+  "spotify.badge_offline": "Spotify nie odpowiada"
 }

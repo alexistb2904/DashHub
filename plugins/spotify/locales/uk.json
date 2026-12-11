@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Дія",
   "spotify.what_to_play": "Що ввімкнути",
   "spotify.what_to_play_help": "Знайди або встав посилання Spotify.",
-  "spotify.one_song": "1 трек"
+  "spotify.one_song": "1 трек",
+  "spotify.badge_quota_until": "Ліміт вичерпано до {time}",
+  "spotify.badge_quota": "Ліміт вичерпано",
+  "spotify.badge_rate": "Чекаємо на Spotify",
+  "spotify.badge_offline": "Spotify недоступний"
 }

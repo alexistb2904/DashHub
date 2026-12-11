@@ -207,5 +207,9 @@
   "spotify.what_to_do": "操作",
   "spotify.what_to_play": "再生するもの",
   "spotify.what_to_play_help": "検索するか、Spotify のリンクを貼り付けてください。",
-  "spotify.one_song": "1 曲"
+  "spotify.one_song": "1 曲",
+  "spotify.badge_quota_until": "{time} まで割り当て超過",
+  "spotify.badge_quota": "割り当て超過",
+  "spotify.badge_rate": "Spotify を待っています",
+  "spotify.badge_offline": "Spotify に接続できません"
 }

@@ -207,5 +207,9 @@
   "spotify.what_to_do": "Qué hacer",
   "spotify.what_to_play": "Qué reproducir",
   "spotify.what_to_play_help": "Busca o pega un enlace de Spotify.",
-  "spotify.one_song": "1 canción"
+  "spotify.one_song": "1 canción",
+  "spotify.badge_quota_until": "Sin cuota hasta las {time}",
+  "spotify.badge_quota": "Sin cuota",
+  "spotify.badge_rate": "Esperando a Spotify",
+  "spotify.badge_offline": "Spotify no responde"
 }
