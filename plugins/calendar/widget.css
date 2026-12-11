@@ -289,7 +289,7 @@
   }
 }
 
-@container (max-width: 190px), (max-height: 170px) {
+@container (max-width: 190px) or (max-height: 170px) {
   .cal-month .cal-head,
   .cal-grid {
     display: none;

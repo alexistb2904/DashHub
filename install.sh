@@ -292,11 +292,11 @@ EOF
     pkill -u "$(id -u)" -x dashhub-server 2>/dev/null || true
   }
 
-  has_fuse2() {
+  has_lib() { # has_lib libfuse.so.2
     local libs
     libs="$({ ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null)" || true
-    case "$libs" in *libfuse.so.2*) return 0 ;; esac
-    ls /usr/lib/libfuse.so.2* /usr/lib64/libfuse.so.2* /usr/lib/*-linux-gnu/libfuse.so.2* /lib/*-linux-gnu/libfuse.so.2* >/dev/null 2>&1
+    case "$libs" in *"$1"*) return 0 ;; esac
+    ls /usr/lib/"$1"* /usr/lib64/"$1"* /usr/lib/*-linux-gnu/"$1"* /lib/*-linux-gnu/"$1"* >/dev/null 2>&1
   }
 
   fuse2_package() {
@@ -324,18 +324,41 @@ EOF
       caution 'This account cannot open /dev/fuse (common in containers), so the AppImage cannot mount itself.'
       caution 'Start it with APPIMAGE_EXTRACT_AND_RUN=1 dashhub, or use --format deb or --format rpm.'
     fi
-    if has_fuse2; then ok 'libfuse2 is installed (the AppImage needs it)'; return 0; fi
+    if has_lib libfuse.so.2; then ok 'libfuse2 is installed (the AppImage needs it)'; return 0; fi
     pkg="$(fuse2_package "$pm")"
     caution 'The AppImage needs libfuse2 (FUSE 2), which is not installed.'
     if [ "$dry" = 1 ]; then info "Would offer to install ${pkg:-it}."; return 0; fi
     if [ -n "$pkg" ] && ask "Install $pkg now?" y; then
       if need_sudo "Installing $pkg" optional; then
-        if pkg_install "$pm" "$pkg" && has_fuse2; then ok "$pkg installed"; return 0; fi
+        if pkg_install "$pm" "$pkg" && has_lib libfuse.so.2; then ok "$pkg installed"; return 0; fi
         caution "$pkg could not be installed."
       fi
     fi
     caution 'Install libfuse2 with your package manager (Debian/Ubuntu: libfuse2t64 or libfuse2, Fedora: fuse-libs,'
     caution 'Arch: fuse2, openSUSE: libfuse2). Until then, start DashHub with APPIMAGE_EXTRACT_AND_RUN=1 dashhub'
+  }
+
+  egl_package() {
+    case "$1" in
+      apt-get) printf libegl1 ;;
+      dnf) printf libglvnd-egl ;;
+      zypper) printf libEGL1 ;;
+      pacman) printf libglvnd ;;
+    esac
+  }
+
+  check_egl() { # like every AppImage, it takes libEGL from the system's graphics drivers
+    local pm="$1" pkg
+    if has_lib libEGL.so.1; then return 0; fi
+    pkg="$(egl_package "$pm")"
+    caution 'The AppImage needs libEGL (part of the graphics drivers), which is not installed.'
+    if [ "$dry" = 1 ]; then info "Would offer to install ${pkg:-it}."; return 0; fi
+    if [ -n "$pkg" ] && ask "Install $pkg now?" y && need_sudo "Installing $pkg" optional; then
+      if pkg_install "$pm" "$pkg" && has_lib libEGL.so.1; then ok "$pkg installed"; return 0; fi
+      caution "$pkg could not be installed."
+    fi
+    caution 'Install libEGL with your package manager (Debian/Ubuntu: libegl1, Fedora: libglvnd-egl,'
+    caution 'Arch: libglvnd, openSUSE: libEGL1).'
   }
 
   offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/LINUX.md)
@@ -464,7 +487,7 @@ EOF
     esac
     fetch_verified "$asset"
 
-    if [ "$fmt" = appimage ]; then check_fuse2 "$pm"; fi
+    if [ "$fmt" = appimage ]; then check_fuse2 "$pm"; check_egl "$pm"; fi
 
     if [ "$dry" = 1 ]; then
       if [ "$fmt" = appimage ]; then offer_udev; fi
