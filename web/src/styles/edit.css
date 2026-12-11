@@ -834,7 +834,7 @@ a.chip {
   top: calc(anchor(bottom) + 6px);
   left: anchor(left);
   width: max(anchor-size(width), 240px);
-  max-height: min(360px, 60vh);
+  max-height: min(360px, 60vh, var(--room, 100vh));
   margin: 0;
   padding: 6px;
   overflow: hidden;
@@ -854,6 +854,12 @@ a.chip {
   min-width: max(anchor-size(width), 240px);
   max-width: min(36rem, calc(100vw - 24px));
   translate: var(--shift, 0px) 0;
+  position-try-fallbacks: none;
+}
+
+.select-pop.fit.up {
+  top: auto;
+  bottom: calc(anchor(top) + 6px);
 }
 
 .select-pop.fit .select-text {

@@ -31,11 +31,26 @@ type SelectProps = {
   selected?: Option;
 };
 
+const EDGE = 12, GAP = 6;
+const anchorOf = (pop: HTMLElement) => document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`)?.getBoundingClientRect();
+
+// The list may grow as tall as the roomier side of its button, and opens there when it does not fit below.
+function room(pop: HTMLElement, b: DOMRect) {
+  const below = innerHeight - EDGE - GAP - b.bottom;
+  pop.style.setProperty("--room", `${Math.floor(Math.max(below, b.top - GAP - EDGE))}px`);
+  return below;
+}
+
+const across = (b: DOMRect, w: number) => Math.max(EDGE, Math.min(b.left + w > innerWidth - EDGE ? b.right - w : b.left, innerWidth - EDGE - w));
+
 function keepOnScreen(el: HTMLElement) {
-  const edge = 12;
+  const b = anchorOf(el);
+  if (!b) return;
   el.style.setProperty("--shift", "0px");
+  const below = room(el, b);
   const r = el.getBoundingClientRect();
-  const shift = r.right > innerWidth - edge ? innerWidth - edge - r.right : r.left < edge ? edge - r.left : 0;
+  el.classList.toggle("up", r.height > below);
+  const shift = across(b, r.width) - r.left;
   if (shift) el.style.setProperty("--shift", `${Math.round(shift)}px`);
 }
 
@@ -43,21 +58,19 @@ function keepOnScreen(el: HTMLElement) {
 // so the list lands in a corner of the window or off it. There the place is worked out by hand.
 
 function place(pop: HTMLElement) {
-  const from = document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`);
-  if (!from) return;
-  const edge = 12, gap = 6;
-  const b = from.getBoundingClientRect();
+  const b = anchorOf(pop);
+  if (!b) return;
   const fit = pop.classList.contains("fit");
   const own = pop.classList.contains("info-pop") || pop.classList.contains("color-pop");
   const wide = `${Math.round(Math.max(b.width, 240))}px`;
   if (fit) pop.style.minWidth = wide;
   else if (!own) pop.style.width = wide;
   pop.style.translate = "none";
+  const below = room(pop, b);
   const r = pop.getBoundingClientRect();
-  const below = b.bottom + gap;
-  const top = below + r.height > innerHeight - edge && b.top - gap - r.height >= edge ? b.top - gap - r.height : below;
-  pop.style.top = `${Math.round(Math.max(edge, top))}px`;
-  pop.style.left = `${Math.round(Math.max(edge, Math.min(b.left, innerWidth - edge - r.width)))}px`;
+  const top = r.height > below ? b.top - GAP - r.height : b.bottom + GAP;
+  pop.style.top = `${Math.round(Math.max(EDGE, top))}px`;
+  pop.style.left = `${Math.round(across(b, r.width))}px`;
 }
 
 if (!ANCHORS && typeof document !== "undefined") {
