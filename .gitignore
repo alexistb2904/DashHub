@@ -25,3 +25,9 @@ secrets/
 
 # Promo video tooling, generated locally only
 promo/
+
+# Private notes, design thinking and release drafts, kept on this PC only
+.claude/*
+!.claude/launch.json
+DESIGN.md
+PRODUCT.md
