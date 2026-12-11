@@ -13,6 +13,7 @@
   "agents.error": "Помилка",
   "agents.working": "Працює",
   "agents.finished": "Завершено",
+  "agents.usage_limit_reached": "Ліміт вичерпано",
   "agents.idle": "Очікує",
   "agents.error_error": "Помилка: {error}",
   "agents.who_is_waiting_for_permission": "{who} чекає на дозвіл",

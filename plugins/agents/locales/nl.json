@@ -13,6 +13,7 @@
   "agents.error": "Fout",
   "agents.working": "Bezig",
   "agents.finished": "Klaar",
+  "agents.usage_limit_reached": "Limiet bereikt",
   "agents.idle": "Inactief",
   "agents.error_error": "Fout: {error}",
   "agents.who_is_waiting_for_permission": "{who} wacht op toestemming",

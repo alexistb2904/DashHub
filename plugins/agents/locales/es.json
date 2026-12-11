@@ -13,6 +13,7 @@
   "agents.error": "Error",
   "agents.working": "Trabajando",
   "agents.finished": "Terminado",
+  "agents.usage_limit_reached": "Límite alcanzado",
   "agents.idle": "Inactivo",
   "agents.error_error": "Error: {error}",
   "agents.who_is_waiting_for_permission": "{who} espera un permiso",

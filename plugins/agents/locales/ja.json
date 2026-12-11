@@ -13,6 +13,7 @@
   "agents.error": "エラー",
   "agents.working": "作業中",
   "agents.finished": "完了",
+  "agents.usage_limit_reached": "上限に達しました",
   "agents.idle": "待機中",
   "agents.error_error": "エラー: {error}",
   "agents.who_is_waiting_for_permission": "{who} が許可を待っています",

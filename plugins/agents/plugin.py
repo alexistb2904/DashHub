@@ -26,6 +26,7 @@ from .install import AGENTS, change_hooks, hook_status, refresh
 LOCAL = {"127.0.0.1", "::1"}
 ORDER = ["approval", "waiting", "error", "working", "done", "idle", "ended"]
 KEEP = 12 * 3600
+DISMISS_KEEP = 7 * 86400
 CODEX_SWEEP = 300
 CODEX_RECENT_DAYS = 3
 EMIT_GAP = 0.15
@@ -50,7 +51,7 @@ SILENT = 600
 USAGE_FRESH = 3600
 QUOTA_WINDOWS = [["all", "agents.both_windows"], ["five_hour", "agents.5_hours"], ["seven_day", "agents.7_days"]]
 USAGE_SILENT = 600
-ACCOUNTS = {"claude": 1800, "codex": 1800, "gemini": 300}
+ACCOUNTS = {"claude": 60, "codex": 60, "gemini": 300}
 MAX_DIFFS = 200
 CODEX_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.I)
 CLAUDE_EVENTS = {
@@ -219,6 +220,8 @@ class Agents(Plugin):
         self.gemini_chats = {}
         self.store = self.data_dir / "agents.usage.json"
         self.claude_usage = read_json(self.store, {})
+        self.dismissed_store = self.data_dir / "agents.dismissed.json"
+        self.dismissed = read_json(self.dismissed_store, {})
         self.claude_version = ""
         self.gemini_usage = {}
         self.account_next, self.account_task = {}, None
@@ -495,6 +498,10 @@ class Agents(Plugin):
             if pending["key"] == key and not pending["answer"].done():
                 pending["answer"].set_result(None)
         gone = self.sessions.pop(key, None)
+        now = time.time()
+        self.dismissed = {k: at for k, at in self.dismissed.items() if now - at < DISMISS_KEEP}
+        self.dismissed[f"{key[0]}:{key[1]}"] = now
+        write_json(self.dismissed_store, self.dismissed)
         for sub_key in [k for k in self.sub_files if k[:2] == key]:
             del self.sub_files[sub_key]
         for entry in (gone or {}).get("log", []):
@@ -1270,7 +1277,7 @@ class Agents(Plugin):
                 sub = self._sub(s, filename[-36:], parent["type"], parent["name"])
                 sub["conv"] = True
                 self.sub_files[(*key, filename[-36:])] = path
-            seen = False
+            seen = 0
             for raw in lines:
                 if not raw.strip():
                     continue
@@ -1280,6 +1287,7 @@ class Agents(Plugin):
                     continue
                 payload = o.get("payload") if isinstance(o.get("payload"), dict) else {}
                 kind = payload.get("type") or ""
+                stamp, limited = max(stamp_of(o.get("timestamp")), 1), False
                 if isinstance(payload.get("cwd"), str) and payload["cwd"] and not parent:
                     s["project"], s["cwd"] = project_of(payload["cwd"]), payload["cwd"][:2048]
                 if o.get("type") == "turn_context" and not parent:
@@ -1290,7 +1298,7 @@ class Agents(Plugin):
                 if o.get("type") == "response_item" and kind in ("custom_tool_call", "function_call", "local_shell_call"):
                     patch = edits.patch_text(payload.get("input") or payload.get("arguments"))
                     for file, change in edits.from_patch(patch) if patch else []:
-                        seen = True
+                        seen = max(seen, stamp)
                         self._edit(s, file, change, by=sub and (sub["name"] or sub["type"]))
                     text = tools.line(payload.get("name") or "shell", payload.get("arguments") or payload.get("input")
                                       or payload.get("action"), s.get("cwd", ""))
@@ -1316,7 +1324,7 @@ class Agents(Plugin):
                     elif kind == "patch_apply_end" and (counts := _activity_patch(payload)):
                         self._activity_marker("edit", s, payload.get("call_id"), stamp_of(o.get("timestamp")), **counts)
                 if kind in ("collab_agent_spawn_end", "collab_close_end") and not parent:
-                    seen = True
+                    seen = max(seen, stamp)
                     self._codex_collab(s, kind, payload)
                     continue
                 if kind == "token_count" and payload.get("rate_limits"):
@@ -1337,7 +1345,7 @@ class Agents(Plugin):
                     elif s.get("turn") and "took" not in s["turn"]:
                         s["turn"]["took"] = max(0, round(at - s["turn"]["at"]))
                 if sub and kind in ("task_started", "task_complete", "turn_aborted"):
-                    seen = True
+                    seen = max(seen, stamp)
                     if kind == "task_started":
                         sub.update(status="working", since=time.time())
                     else:
@@ -1347,7 +1355,11 @@ class Agents(Plugin):
                 if status:
                     self._settle(key, before=stamp_of(o.get("timestamp")))
                     asked = s.pop("asked", False)
-                    if kind == "task_complete" and payload.get("error"):
+                    error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
+                    limited = kind == "task_complete" and error.get("codex_error_info") == "usage_limit_exceeded"
+                    if limited:
+                        status = "done"
+                    elif kind == "task_complete" and payload.get("error"):
                         status = "error"
                     elif kind == "task_complete" and asked:
                         status = "waiting"
@@ -1356,15 +1368,18 @@ class Agents(Plugin):
                 elif kind in ("error", "stream_error"):
                     status = "error"
                 if status:
-                    seen = True
+                    seen = max(seen, stamp)
                     detail = str(payload.get("command") or "")[:90] if status == "approval" else ""
-                    self._set(s, status, detail, quiet=first)
+                    if status == "done" and limited:
+                        detail = self.t("agents.usage_limit_reached")
+                    self._set(s, status, detail, quiet=first or limited)
             if sub and sub["status"] == "working":
                 sub["detail"] = self._activity(sub)
             elif not sub and s["status"] == "working" and s.get("calls"):
                 s["detail"] = self._activity(s)
             s["seen"] = max(s.get("seen", 0), mtime)
-            if seen or key in self.sessions:
+            # A dismissed session comes back only for activity after the dismissal, not for a rollout Codex reopened or reread after a restart.
+            if seen > self.dismissed.get(f"codex:{key[1]}", 0) or key in self.sessions:
                 if s["project"] == "Codex":
                     s["project"] = self._codex_project(path)
                 if first:
@@ -1694,12 +1709,27 @@ class Agents(Plugin):
                 await asyncio.to_thread(self._copilot, s)
             elif key[0] == "gemini":
                 await asyncio.to_thread(self._gemini, key, s)
+        self._quiet_sessions()
         if not (self.usage_refresh_task and not self.usage_refresh_task.done()):
             if not (self.account_task and not self.account_task.done()):
                 self.account_task = asyncio.create_task(self._accounts())
             if accounts_on and not (self.quota_task and not self.quota_task.done()):
                 self.quota_task = asyncio.create_task(self._quotas())
         self._emit(soon=True)
+
+    def _quiet_sessions(self):
+        """A session still marked working after 10 minutes without a hook or a transcript write stopped without telling us
+        (a lost Stop hook, hooks sent to another Hub), so it becomes idle instead of working forever."""
+        now = time.time()
+        for key, s in list(self.sessions.items()):
+            if key[0] == "codex" or s["status"] != "working":
+                continue
+            try:
+                written = os.path.getmtime(self.transcripts[key])
+            except (KeyError, OSError):
+                written = 0
+            if now - max(s.get("seen", 0), s["since"], written) > SILENT:
+                self._set(s, "idle", quiet=True)
 
     @action("refresh_usage", "agents.refresh_usage", icon="refresh", hidden=True)
     async def refresh_usage(self):

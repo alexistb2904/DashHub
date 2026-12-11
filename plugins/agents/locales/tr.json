@@ -13,6 +13,7 @@
   "agents.error": "Hata",
   "agents.working": "Çalışıyor",
   "agents.finished": "Bitti",
+  "agents.usage_limit_reached": "Limite ulaşıldı",
   "agents.idle": "Boşta",
   "agents.error_error": "Hata: {error}",
   "agents.who_is_waiting_for_permission": "{who} izin bekliyor",

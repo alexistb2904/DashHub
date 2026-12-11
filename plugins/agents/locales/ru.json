@@ -13,6 +13,7 @@
   "agents.error": "Ошибка",
   "agents.working": "Работает",
   "agents.finished": "Закончил",
+  "agents.usage_limit_reached": "Лимит исчерпан",
   "agents.idle": "Простаивает",
   "agents.error_error": "Ошибка: {error}",
   "agents.who_is_waiting_for_permission": "{who} ждёт разрешения",

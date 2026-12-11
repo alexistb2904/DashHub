@@ -13,6 +13,7 @@
   "agents.error": "오류",
   "agents.working": "작업 중",
   "agents.finished": "완료",
+  "agents.usage_limit_reached": "한도 도달",
   "agents.idle": "유휴",
   "agents.error_error": "오류: {error}",
   "agents.who_is_waiting_for_permission": "{who}에서 권한을 기다리고 있어요",
