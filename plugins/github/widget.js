@@ -158,7 +158,9 @@ function Feed({ w }) {
     <div class="github-section github-feed">
       <h3 class="github-head">${title}<span title=${repo}>${repo}</span></h3>
       ${items.length ? html`<ul>${items.map((item) => html`
-        <li key=${item.id}>
+        <li key=${item.id} class=${name === "actions" && item.status === "failure" ? "github-tailed" : ""}>
+          ${name === "actions" && item.status === "failure" && html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
+            action="github.rerun_run" params=${{ repository: repo, run: item.id.split("/").pop() }} />`}
           <button type="button" class="github-row" disabled=${!item.url}
             onClick=${() => !editing.value && run(w, "github.open_item", { id: item.id })}>
             <i class=${`github-dot github-${item.status}`} aria-hidden="true"></i>
@@ -181,6 +183,12 @@ function Repository({ w }) {
     : html`<div class="github"><div class="github-list github-feed-tile"><${Feed} w=${w} /></div></div>`;
 }
 
+// A small button at the end of a row, for a write the row itself doesn't do (it opens the item).
+function Tail({ w, icon, label, action, params }) {
+  return html`<button type="button" class="github-tail" aria-label=${label} title=${label}
+    onClick=${() => !editing.value && run(w, action, params)}><${Icon} name=${icon} size=${18} /></button>`;
+}
+
 const notConnected = () => html`<${Empty} icon="branch" title=${t("github.not_connected")} hint=${t("github.not_connected_hint")} />`;
 
 // CI of the default branches: red first, then running, then the rest in the order GitHub pushed them.
@@ -201,7 +209,9 @@ function Branches({ w }) {
         <section class="github-section">
           <h3 class="github-head">${t("github.ci_widget")}<span class=${red ? "lit" : ""}>${red ? t("github.ci_red", { n: count(red) }) : ""}</span></h3>
           ${rows.length ? html`<ul>${rows.map((b) => html`
-            <li key=${b.id}>
+            <li key=${b.id} class=${b.ci === "failure" ? "github-tailed" : ""}>
+              ${b.ci === "failure" && html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
+                action="github.rerun" params=${{ repository: b.repo, branch: b.branch }} />`}
               <button type="button" class="github-row" disabled=${!b.url}
                 aria-label=${t("github.branch_label", { repo: b.repo, branch: b.branch, state: t(CI[b.ci] ?? CI.none) })}
                 onClick=${() => b.url && !editing.value && run(w, "github.open_item", { id: b.id })}>
@@ -231,9 +241,12 @@ function Inbox({ w }) {
     <div class="github">
       <div class="github-list github-feed-tile">
         <section class="github-section">
-          <h3 class="github-head">${t("github.inbox_widget")}<span>${count(s.unread)}${s.unread_more ? "+" : ""}</span></h3>
+          <h3 class="github-head">${t("github.inbox_widget")}<span class="github-head-end">${count(s.unread)}${s.unread_more ? "+" : ""}
+            ${s.unread > 0 && html`<button type="button" class="github-head-btn" onClick=${() => !editing.value && run(w, "github.mark_read")}>
+              <${Icon} name="check" size=${14} />${t("github.mark_all_read")}</button>`}</span></h3>
           ${notes.length ? html`<ul>${notes.map((n) => html`
-            <li key=${n.id}>
+            <li key=${n.id} class="github-tailed">
+              <${Tail} w=${w} icon="check" label=${t("github.mark_one_read")} action="github.read_thread" params=${{ id: n.id }} />
               <button type="button" class="github-row" disabled=${!n.url}
                 onClick=${() => n.url && !editing.value && run(w, "github.open_item", { id: n.id })}>
                 <${Icon} name=${NOTE_ICONS[n.type] ?? "bell"} size=${14} />

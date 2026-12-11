@@ -41,6 +41,7 @@ class FakeGitHub:
         self.stars = {"me/app": 120, "team/lib": 40}
         self.modified = "Wed, 09 Dec 2026 10:00:00 GMT"
         self.main = "SUCCESS"
+        self.writes, self.read_only = [], False
         self.queries = []
 
     def auth(self, req):
@@ -99,6 +100,21 @@ class FakeGitHub:
         threads.append({"id": "nope", "subject": {}})
         return web.json_response(threads, headers={**self.headers(), "Last-Modified": self.modified})
 
+    async def write(self, req):
+        self.auth(req)
+        self.writes.append((req.method, req.path, await req.json() if req.can_read_body else None))
+        if self.read_only:
+            return web.json_response({"message": "Resource not accessible by integration"}, status=403)
+        if req.match_info.get("workflow") == "2":
+            return web.json_response({"message": "Workflow does not have 'workflow_dispatch' trigger"}, status=422)
+        return web.Response(status=204 if "dispatches" in req.path else 205 if "notifications" in req.path else 201)
+
+    async def listing(self, req):
+        self.auth(req)
+        if req.path.endswith("/branches"):
+            return web.json_response([{"name": "main"}, {"name": "dev"}, {}])
+        return web.json_response({"workflows": [{"id": 1, "name": "CI", "state": "active"}, {"id": 2, "name": "Old", "state": "disabled_manually"}]})
+
     async def user_repos(self, req):
         self.auth(req)
         return web.json_response([{"full_name": "me/app", "private": True}, {"full_name": "me/old", "archived": True},
@@ -113,6 +129,15 @@ class FakeGitHub:
 
     async def runs(self, req):
         assert self.auth(req)
+        if req.query.get("branch"):
+            assert req.query["branch"] == "main"
+            return web.json_response({"workflow_runs": [
+                {"id": 31, "workflow_id": 1, "status": "completed", "conclusion": "failure"},
+                {"id": 30, "workflow_id": 1, "status": "completed", "conclusion": "success"},
+                {"id": 32, "workflow_id": 2, "status": "in_progress"},
+                {"id": 29, "workflow_id": 2, "status": "completed", "conclusion": "success"},
+                {"id": 28, "workflow_id": 3, "status": "completed", "conclusion": "timed_out"},
+            ]})
         assert req.query["per_page"] == "15"
         if req.headers.get("If-None-Match") == '"runs"':
             return web.Response(status=304)
@@ -153,6 +178,12 @@ async def main():
     app.router.add_get("/notifications", fake.notifications)
     app.router.add_get("/repos/{owner}/{name}", fake.repo)
     app.router.add_get("/user/repos", fake.user_repos)
+    app.router.add_post("/repos/{owner}/{name}/actions/runs/{run}/rerun-failed-jobs", fake.write)
+    app.router.add_post("/repos/{owner}/{name}/actions/workflows/{workflow}/dispatches", fake.write)
+    app.router.add_put("/notifications", fake.write)
+    app.router.add_patch("/notifications/threads/{thread}", fake.write)
+    app.router.add_get("/repos/{owner}/{name}/branches", fake.listing)
+    app.router.add_get("/repos/{owner}/{name}/actions/workflows", fake.listing)
     app.router.add_get("/repos/team/lib/actions/runs", fake.runs)
     runner = web.AppRunner(app)
     await runner.setup()
@@ -371,6 +402,37 @@ async def main():
     assert opened[-1].endswith("/team/lib/actions/runs/4")
     assert plugin.redact("github", s)["repos"]["team/lib/actions"]["items"][0]["url"] == ""
     assert (await tick(plugin))["repos"]["team/lib/actions"]["items"] == rows
+
+    # writes: re-run what failed last on the branch, start a workflow, mark notifications as read
+    await plugin.rerun(repository="team/lib")
+    assert [w[1] for w in fake.writes] == ["/repos/team/lib/actions/runs/31/rerun-failed-jobs", "/repos/team/lib/actions/runs/28/rerun-failed-jobs"]
+    await plugin.rerun_run(repository="team/lib", run="5")
+    await plugin.dispatch(repository="team/lib", workflow="1")
+    assert fake.writes[-2][1].endswith("/runs/5/rerun-failed-jobs") and fake.writes[-1] == ("POST", "/repos/team/lib/actions/workflows/1/dispatches", {"ref": "main"})
+    for call, message in ((plugin.dispatch(repository="team/lib", workflow="2"), "workflow_dispatch"),
+                          (plugin.rerun(repository="nope"), "owner/repository"), (plugin.dispatch(repository="team/lib", workflow="x"), "workflow")):
+        try:
+            await call
+            raise AssertionError(message)
+        except ValueError as e:
+            assert message in str(e), e
+    s = await tick(plugin)
+    first = s["inbox"][0]["id"]
+    await plugin.read_thread(id=first)
+    assert fake.writes[-1][:2] == ("PATCH", "/notifications/threads/0") and first not in {n["id"] for n in host.state["github"]["inbox"]}
+    await plugin.mark_read()
+    assert fake.writes[-1] == ("PUT", "/notifications", {"read": True}) and host.state["github"]["unread"] == 0
+    fake.read_only = True
+    try:
+        await plugin.rerun_run(repository="team/lib", run="5")
+        raise AssertionError("a refused write")
+    except ValueError as e:
+        assert "GitHub CLI" in str(e)
+    fake.read_only = False
+    assert [o["value"] for o in json.loads((await plugin.branches_route(type("R", (), {"query": {"repository": "team/lib"}})())).text)] == ["main", "dev"]
+    assert json.loads((await plugin.workflows_route(type("R", (), {"query": {"repository": "team/lib"}})())).text) == [
+        {"value": "1", "label": "CI", "icon": "play"}]
+    assert json.loads((await plugin.branches_route(type("R", (), {"query": {"repository": "../x"}})())).text) == []
 
     # presets and state paths the core widgets can use
     texts = {p["widget"].get("text") for p in gh.GitHub.presets}

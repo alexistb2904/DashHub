@@ -19,7 +19,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Spotify:** like the current song, start a playlist, shuffle, repeat, volume, move playback to another device, and a player that follows your account even when the music plays on a phone or a speaker.
 - **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Philips Hue and Elgato lights too.
 - **Calendar and reminders:** your agenda from Google Calendar, Outlook or iCloud, a "next up" key with a countdown, a month view, and local reminders that stay on screen until you tap them.
-- **Work:** GitHub pull requests with their checks and reviews, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
+- **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
 - **Games and films:** the Steam library with one-tap launch and friends in game, and what plays on a Jellyfin server.
 - **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends.
 - **Websites:** whether your sites answer, how fast, and when their certificate expires.
@@ -260,17 +260,23 @@ When DashHub can't adjust a display, the display list says why.
 
 ## GitHub
 
-Shows your open pull requests with their checks and reviews, the pull requests waiting for your review and the number of unread notifications. It only reads.
+Shows your open pull requests with their checks and reviews, the reviews asked of you, the issues assigned to you, the CI of your repositories, your unread notifications and your contributions. Buttons can also re-run a failed CI, start a workflow and mark notifications as read. DashHub changes nothing on GitHub until you press one of those buttons.
 
 1. Turn on **GitHub** in **Editor → Extensions**.
-2. Sign in one of two ways:
-   - **With GitHub CLI** (simplest): install it from https://cli.github.com, open a terminal, type `gh auth login` and answer its questions. Leave the token field empty in DashHub: it uses that sign-in.
-   - **With a token**: open https://github.com/settings/personal-access-tokens and click **Generate new token**. Name it DashHub, pick the repositories, and under **Permissions** set **Pull requests**, **Commit statuses** and **Metadata** to **Read-only**. Click **Generate token**, copy it and paste it in DashHub. This kind of token can't see notifications, so the unread count stays empty. Use the first way if you want it.
-3. Add the **GitHub pull requests** widget. At one button it shows the counts and opens the full list. A tap on a pull request opens it in the PC's browser.
-4. Add **GitHub stars** and enter a repository in the widget settings. The **Star counts** list in the extension settings is used for widgets without a repository.
-5. Add **GitHub repository**, enter a repository, then choose Actions and CI, commits, pull requests, issues, or releases. With a token, also set **Actions**, **Contents**, **Pull requests** or **Issues** to **Read-only** for the views you use.
+2. Sign in one of three ways:
+   - **With GitHub CLI** (simplest, everything works): install it from https://cli.github.com, open a terminal, type `gh auth login` and answer its questions. Leave the token field empty in DashHub: it uses that sign-in.
+   - **With a classic token** (everything works): open https://github.com/settings/tokens/new, name it DashHub, tick **repo**, pick an expiry and click **Generate token**. Copy it and paste it in the **Personal access token** field.
+   - **With a fine-grained token** (only the repositories you pick, no notifications): open https://github.com/settings/personal-access-tokens and click **Generate new token**. Name it DashHub and pick the repositories. Under **Permissions**, set **Metadata**, **Contents**, **Pull requests**, **Issues** and **Commit statuses** to **Read-only**, and **Actions** to **Read and write** if you want the re-run and workflow buttons. Click **Generate token**, copy it and paste it in DashHub. This kind of token can't see notifications, so that list and its count stay empty.
+3. Add the widgets you want:
+   - **GitHub pull requests**: yours, the ones waiting for your review and the issues assigned to you. At one button it shows the counts and opens the full list.
+   - **GitHub CI**: the state of the main branch of the repositories you pushed to last, or of the ones you pick. A red one gets a button that re-runs its failed jobs.
+   - **GitHub notifications**: your unread threads. Mark one or all of them as read from the widget.
+   - **GitHub contributions**: your year as a grid, with today, the week and your streak.
+   - **GitHub repository**: pick a repository, then Actions and CI, commits, pull requests, issues or releases. A failed run gets a re-run button.
+   - **GitHub stars**: pick a public repository.
+4. For keys, pick these actions: **Open a GitHub page on the PC** (notifications, pull requests, reviews, issues or a repository), **Re-run failed CI** (a repository and a branch, the main one if you leave it empty), **Run a GitHub workflow** (a repository and one of its workflows) and **Mark all GitHub notifications as read**. A workflow can only be started this way when its file lists `workflow_dispatch` under `on:`.
 
-DashHub checks GitHub every 3 minutes (you can change this under Advanced) and star counts every 20 minutes. The token stays on this PC. For GitHub Enterprise, enter your server's address under Advanced, like `https://your-server/api/v3`. Banners for failing checks or a new review request can be turned off. Screens that can only view get no links.
+A tap on a row opens it in the PC's browser. DashHub checks GitHub every 3 minutes (you can change this under Advanced) and star counts every 20 minutes. The token stays on this PC. For GitHub Enterprise, enter your server's address under Advanced, like `https://your-server/api/v3`. Banners for failing checks or a new review request can be turned off. Screens that can only view get no links.
 
 ## Slack
 

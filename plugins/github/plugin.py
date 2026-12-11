@@ -1,7 +1,8 @@
 """GitHub: your open pull requests with their review state and CI, the reviews asked of you, the issues assigned to you,
 the CI of your repositories' default branches, your unread notifications and your contributions.
 
-Read-only. Signs in with the GitHub CLI's token (read once with `gh auth token`) or a personal access token from the
+Reads, and writes only when a button asks: re-run a failed CI, start a workflow, mark notifications as read.
+Signs in with the GitHub CLI's token (read once with `gh auth token`) or a personal access token from the
 settings. Each read (every 3 minutes by default) is one GraphQL request and one REST request for the notifications
 (answered from GitHub's cache with If-Modified-Since). Optional star counts of public repositories, every 20 minutes.
 The token only ever goes in the Authorization header, to the API address in the settings, and never to the screens or the log.
@@ -248,17 +249,17 @@ class GitHub(Plugin):
             field("repo", "github.show_repo", kind="bool", default=True),
         ]),
         dict(type="github.stars", may=[], needs=[], label="github.stars_widget", icon="star", w=4, h=2, fields=[REPOSITORY]),
-        dict(type="github.repository", may=["github.open_item"], needs=["token"], label="github.repository_widget",
+        dict(type="github.repository", may=["github.open_item", "github.rerun_run"], needs=["token"], label="github.repository_widget",
              icon="branch", w=6, h=4, fields=[
                  REPOSITORY, field("feed", "github.feed", kind="select", default="actions",
                                    choices=[[key, f"github.feed_{key}"] for key in FEEDS]),
                  field("active_only", "github.active_only", kind="bool", default=False),
              ]),
-        dict(type="github.ci", may=["github.open_item"], needs=["token"], label="github.ci_widget", icon="pulse", w=6, h=4, fields=[
+        dict(type="github.ci", may=["github.open_item", "github.rerun"], needs=["token"], label="github.ci_widget", icon="pulse", w=6, h=4, fields=[
             field("repos", "github.ci_repos", kind="remote", url="/p/github/repos", multi=True, custom=True, help="github.ci_repos_help"),
             field("failing_only", "github.failing_only", kind="bool", default=False),
         ]),
-        dict(type="github.inbox", may=["github.open_item"], needs=["token"], label="github.inbox_widget", icon="bell", w=6, h=4, fields=[
+        dict(type="github.inbox", may=["github.open_item", "github.mark_read", "github.read_thread"], needs=["token"], label="github.inbox_widget", icon="bell", w=6, h=4, fields=[
             field("participating", "github.participating", kind="bool", default=False, help="github.participating_help"),
         ]),
         dict(type="github.activity", may=[], needs=["token"], label="github.activity_widget", icon="fire", w=8, h=3, fields=[]),
@@ -276,6 +277,7 @@ class GitHub(Plugin):
         button("github.open_notifications", "bell", "github.open", page="notifications"),
         button("github.open_pulls", "branch", "github.open", page="pulls"),
         button("github.open_reviews", "eye", "github.open", page="reviews"),
+        button("github.mark_all_read", "check", "github.mark_read"),
     ]
 
     async def start(self):
@@ -773,10 +775,133 @@ class GitHub(Plugin):
             raise ValueError(self.t("github.repository_help"))
         await asyncio.to_thread(open_url, f"https://{web_host(base)}/{path}")
 
+    # Writes
+
+    async def _write(self, method, path, json=None):
+        """Status and body of a write. GitHub's refusals become a message that says what to change."""
+        base = api_base(self.config.get("api"))
+        token = base and await self._auth(time.monotonic())
+        if not token:
+            raise ValueError(self.t("github.not_connected_hint"))
+        try:
+            status, _, body = await self._request(method, base + path, token, json=json)
+        except GitHubError as e:
+            if e.code == "auth":
+                self._refused()
+            raise ValueError(self.t("github.status_rate_limited" if e.code == "rate" else "github.status_refused")) from None
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            raise ValueError(self.t("github.status_offline")) from None
+        if status in (403, 404):
+            raise ValueError(self.t("github.write_refused"))
+        if status >= 400:
+            message = body.get("message") if isinstance(body, dict) else None
+            raise ValueError(self.t("github.status_error", code=fold(message, 120) or status))
+        if method != "GET":
+            self.due = 0  # the next read shows the result
+        return status, body
+
+    async def _default_branch(self, repo):
+        known = next((b["branch"] for b in self.view["branches"] if b["repo"].lower() == repo.lower()), None)
+        if known:
+            return known
+        _, body = await self._write("GET", f"/repos/{quote(repo, safe='/')}")
+        return (body or {}).get("default_branch") or "main"
+
+    @action("rerun", "github.rerun", icon="refresh", fields=[
+        {**REPOSITORY, "required": True},
+        field("branch", "github.branch", kind="remote", url="/p/github/branches?repository={repository}", custom=True,
+              help="github.branch_help"),
+    ])
+    async def rerun(self, repository="", branch=""):
+        """Re-runs the failed jobs of every workflow whose latest finished run on the branch failed."""
+        repo = repo_name(repository)
+        if not repo:
+            raise ValueError(self.t("github.repository_help"))
+        branch = str(branch or "").strip() or await self._default_branch(repo)
+        path = f"/repos/{quote(repo, safe='/')}/actions/runs"
+        _, body = await self._write("GET", f"{path}?per_page=50&branch={quote(branch, safe='')}&exclude_pull_requests=true")
+        latest = {}
+        for r in (body or {}).get("workflow_runs") or [] if isinstance(body, dict) else []:
+            if isinstance(r, dict) and r.get("status") == "completed" and isinstance(r.get("id"), int):
+                latest.setdefault(r.get("workflow_id"), r)
+        failed = [r for r in latest.values() if r.get("conclusion") in ("failure", "timed_out", "cancelled")]
+        if not failed:
+            raise ValueError(self.t("github.no_failed_run", branch=branch))
+        for r in failed:
+            await self._write("POST", f"{path}/{r['id']}/rerun-failed-jobs")
+
+    @action("rerun_run", "github.rerun", hidden=True, fields=[REPOSITORY, field("run", "github.rerun")])
+    async def rerun_run(self, repository="", run=""):
+        repo = repo_name(repository)
+        if not repo or not str(run).isdigit():
+            raise ValueError(self.t("github.pr_gone"))
+        await self._write("POST", f"/repos/{quote(repo, safe='/')}/actions/runs/{int(run)}/rerun-failed-jobs")
+
+    @action("dispatch", "github.dispatch", icon="play", fields=[
+        {**REPOSITORY, "required": True},
+        field("workflow", "github.workflow", kind="remote", url="/p/github/workflows?repository={repository}", required=True),
+        field("branch", "github.branch", kind="remote", url="/p/github/branches?repository={repository}", custom=True,
+              help="github.branch_help"),
+    ])
+    async def dispatch(self, repository="", workflow="", branch=""):
+        repo = repo_name(repository)
+        if not repo or not str(workflow).isdigit():
+            raise ValueError(self.t("github.repository_help" if not repo else "github.workflow_help"))
+        ref = str(branch or "").strip() or await self._default_branch(repo)
+        try:
+            await self._write("POST", f"/repos/{quote(repo, safe='/')}/actions/workflows/{int(workflow)}/dispatches", json={"ref": ref})
+        except ValueError as e:
+            if "workflow_dispatch" in str(e):
+                raise ValueError(self.t("github.not_dispatchable")) from None
+            raise
+
+    @action("mark_read", "github.mark_read", icon="check", fields=[])
+    async def mark_read(self):
+        await self._write("PUT", "/notifications", json={"read": True})
+        self.view.update(inbox=[], unread=0, unread_more=False)
+        self.modified = None
+        self.publish(dict(self.view))
+
+    @action("read_thread", "github.mark_one_read", hidden=True, fields=[field("id", "github.inbox_widget")])
+    async def read_thread(self, id=""):
+        thread = str(id).removeprefix("note/")
+        if not thread.isdigit():
+            raise ValueError(self.t("github.pr_gone"))
+        await self._write("PATCH", f"/notifications/threads/{thread}")
+        self.view["inbox"] = [n for n in self.view["inbox"] if n["id"] != f"note/{thread}"]
+        if isinstance(self.view.get("unread"), int):
+            self.view["unread"] = max(0, self.view["unread"] - 1)
+        self.modified = None
+        self.publish(dict(self.view))
+
     # Routes
 
     def routes(self):
-        return [("GET", "repos", self.repos_route)]
+        return [("GET", "repos", self.repos_route), ("GET", "branches", self.branches_route),
+                ("GET", "workflows", self.workflows_route)]
+
+    async def _list(self, repository, path, rows):
+        """Options read from one repository for the action pickers, or none when GitHub can't tell."""
+        repo = repo_name(repository)
+        base = api_base(self.config.get("api"))
+        if not repo or not base or time.monotonic() < self.rate_until or not (token := await self._auth(time.monotonic())):
+            return web.json_response([])
+        try:
+            status, _, body = await self._request("GET", f"{base}/repos/{quote(repo, safe='/')}/{path}", token)
+        except (GitHubError, aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response([])
+        return web.json_response(rows(body) if status == 200 else [])
+
+    async def branches_route(self, request):
+        return await self._list(request.query.get("repository"), "branches?per_page=100", lambda body: [
+            {"value": b["name"], "label": b["name"], "icon": "branch"} for b in body if isinstance(b, dict) and isinstance(b.get("name"), str)
+        ] if isinstance(body, list) else [])
+
+    async def workflows_route(self, request):
+        return await self._list(request.query.get("repository"), "actions/workflows?per_page=100", lambda body: [
+            {"value": str(w["id"]), "label": fold(w.get("name") or w.get("path"), 80), "icon": "play"}
+            for w in (body or {}).get("workflows") or [] if isinstance(w, dict) and isinstance(w.get("id"), int) and w.get("state") == "active"
+        ] if isinstance(body, dict) else [])
 
     async def repos_route(self, _):
         """Your repositories, most recently pushed first, for the repository pickers. Read again at most every 10 minutes."""

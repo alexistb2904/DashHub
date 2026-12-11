@@ -375,3 +375,54 @@
     justify-content: center;
   }
 }
+
+/* A write next to a row (re-run, mark as read): its own button, so a tap on the row still opens the item */
+.github-tailed {
+  position: relative;
+}
+
+.github-tailed .github-row {
+  padding-right: 52px;
+}
+
+.github-tail {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-2);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.github-tail:active {
+  background: var(--raise);
+  color: var(--accent-hi);
+}
+
+.github-head-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.github-head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
