@@ -602,7 +602,7 @@ function DiscordGuide() {
         <li>{t("setup.discord_open_oauth2")}</li>
         <li>{t("setup.in_oauth2_add_the_redirect_url", { url: "http://localhost" })}</li>
         <li>{t("setup.still_in_oauth2_copy_the_client")}</li>
-        <li>{t("setup.discord_reset_secret")}</li>
+        <li>{t("setup.discord_public_client")}</li>
         <li>{t("setup.discord_then_opens_a_window_on")}</li>
       </ol>
       <p class="su-hint">{t("setup.discord_full_guide")} <Link href="https://dashhub.alexistb.com/docs/discord">{t("setup.open_the_guide")}</Link></p>

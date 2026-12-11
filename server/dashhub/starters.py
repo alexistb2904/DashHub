@@ -32,7 +32,7 @@ APPS = {
 }
 
 NEEDS_CONFIG = {
-    "discord": ("client_id", "client_secret"), "weather": ("city",), "streamlabs": ("token",),
+    "discord": ("client_id",), "weather": ("city",), "streamlabs": ("token",),
     "twitch": ("client_id",), "youtube": ("client_id", "client_secret"), "spotify": ("client_id",),
     "homeassistant": ("token",),
 }

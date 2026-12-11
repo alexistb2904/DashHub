@@ -1,7 +1,10 @@
 import asyncio
+import base64
+import hashlib
 import json
 import os
 import re
+import secrets
 import struct
 import sys
 import time
@@ -54,7 +57,7 @@ class RpcError(RuntimeError):
 
 
 class LoginRefused(Exception):
-    """Cancelled, not approved in time, or the secret / redirect refused: asking again can't help until something changes."""
+    """Cancelled, not approved in time, or the code exchange refused: asking again can't help until something changes."""
 
     def __init__(self, message, prompt=False):
         super().__init__(message)
@@ -78,6 +81,13 @@ def refusal(message):
     if 'Missing "redirect_uri"' in message or "redirect_uri" in message.lower():
         return tr("discord.login_refused_redirect", error=message, redirect=REDIRECT)
     return tr("discord.login_refused", error=message)
+
+
+def pkce():
+    """A fresh S256 PKCE pair: the verifier stays here, Discord sees only the challenge."""
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    return verifier, challenge
 
 
 def snowflake(value):
@@ -152,9 +162,9 @@ class Discord:
         self.http = http
         self.on_change = on_change
         self.on_notification = on_notification
-        self.creds = {"client_id": "", "client_secret": ""}
+        self.creds = {"client_id": ""}
         self.token = None
-        self.declined, self.declined_for = set(), None  # optional scopes declined, and for which id/secret
+        self.declined, self.declined_for = set(), None  # optional scopes declined, and for which app
         try:
             self.token = json.loads(path.read_text("utf-8")) or None
         except (OSError, ValueError):
@@ -188,7 +198,7 @@ class Discord:
         self.restart = asyncio.Event()
 
     def _key(self):
-        return self.creds["client_id"], self.creds["client_secret"]
+        return (self.creds["client_id"],)
 
     def _refusal_key(self):
         return self._key() + (frozenset(self.extras),)
@@ -212,18 +222,18 @@ class Discord:
         return tok if tok and tok.get("access_token") and tok.get("client_id") in (None, self.creds["client_id"]) else None
 
     def configured(self):
-        return bool(self.creds.get("client_id") and self.creds.get("client_secret"))
+        return bool(self.creds.get("client_id"))
 
-    def configure(self, client_id, client_secret):
-        client_id, client_secret = (client_id or "").strip(), (client_secret or "").strip()
-        if (client_id, client_secret) == self._key():
+    def configure(self, client_id):
+        client_id = (client_id or "").strip()
+        if (client_id,) == self._key():
             if self.refused_for:  # saving the settings again is a way to be asked again
                 self.refused_for = None
                 self.reconnect()
             return
         if self.creds["client_id"] and client_id != self.creds["client_id"]:
             self.token = None
-        self.creds.update(client_id=client_id, client_secret=client_secret)
+        self.creds.update(client_id=client_id)
         self.refused_for = None
         self.reconnect()
 
@@ -431,8 +441,8 @@ class Discord:
 
 
     async def _exchange(self, scope=None, **fields):
-        """The token endpoint: None when it refuses the code, refresh token or secret (HTTP 400/401)."""
-        data = {"client_id": self.creds["client_id"], "client_secret": self.creds["client_secret"], **fields}
+        """The token endpoint as a public client (no secret): None when it refuses the code or refresh token (HTTP 400/401)."""
+        data = {"client_id": self.creds["client_id"], **fields}
         async with self.http.post(TOKEN_URL, data=data) as r:
             if r.status in (400, 401):
                 return None
@@ -461,9 +471,11 @@ class Discord:
         return r.get("user") or {}
 
     async def _login(self, extras):
-        """AUTHORIZE (the approval window) → token exchange → AUTHENTICATE."""
+        """AUTHORIZE (the approval window) → PKCE token exchange → AUTHENTICATE."""
         self._set(status="need_auth")
-        args = {"client_id": self.creds["client_id"], "response_type": "code", "scopes": BASE + list(extras)}
+        verifier, challenge = pkce()
+        args = {"client_id": self.creds["client_id"], "response_type": "code", "scopes": BASE + list(extras),
+                "code_challenge": challenge, "code_challenge_method": "S256"}
         try:
             grant = await self.cmd("AUTHORIZE", args, timeout=AUTH_WAIT)
         except asyncio.TimeoutError:
@@ -474,12 +486,12 @@ class Discord:
         if not code:
             raise ConnectionError(tr("discord.discord_is_not_connected"))
         try:
-            tok = await self._exchange(grant_type="authorization_code", code=code, redirect_uri=REDIRECT)
+            tok = await self._exchange(grant_type="authorization_code", code=code, redirect_uri=REDIRECT, code_verifier=verifier)
         except (aiohttp.ClientError, asyncio.TimeoutError, TokenError, ValueError) as e:
             # the code is single-use: retrying would only show the window again
             raise LoginRefused(tr("discord.login_not_finished", error=str(e) or type(e).__name__)) from None
         if not tok:
-            raise LoginRefused(tr("discord.secret_or_redirect_refused", redirect=REDIRECT))
+            raise LoginRefused(tr("discord.public_client_or_redirect_refused", redirect=REDIRECT))
         try:
             return await self._authenticate(tok, new=True)
         except (RpcError, asyncio.TimeoutError) as e:
@@ -500,9 +512,12 @@ class Discord:
                 self.declined |= missing
         if user is None and tok:
             if tok.get("expires_at", 0) - time.time() < REFRESH_BEFORE:
-                tok = await self._exchange(scope=tok.get("scope"), grant_type="refresh_token", refresh_token=tok.get("refresh_token") or "")
-                if tok:
-                    self._save(tok)  # at once: the refresh token it replaces may no longer work
+                fresh = await self._exchange(scope=tok.get("scope"), grant_type="refresh_token", refresh_token=tok.get("refresh_token") or "")
+                if fresh:
+                    self._save(fresh)  # at once: the refresh token it replaces may no longer work
+                else:
+                    print("discord: the refresh was refused, a new approval is asked once the login expires", flush=True)
+                tok = fresh or (tok if tok.get("expires_at", 0) > time.time() else None)
             if tok:
                 try:
                     user = await self._authenticate(tok)

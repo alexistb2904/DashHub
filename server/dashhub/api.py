@@ -92,6 +92,7 @@ class Plugin:
     on_demand = False  # True: the extension only publishes state, so it stops polling while no widget, automation or sequence reads it
     reads = None  # ids of the extensions whose state this one reads, ("*",) for any. None means none for a bundled extension and any for an installed one
     setup_help = None  # locale key: what to do before the extension works (where to get a token...), shown when a widget is added
+    retired = ()  # setting keys the extension dropped: erased from its saved settings when it loads
 
     def __init__(self, host, folder):
         self.host = host

@@ -13,7 +13,7 @@ from .rpc import MESSAGES, NOTIFS, TEXT_TYPES, VOICE_TYPES, Discord as Rpc
 
 LOCAL = {"127.0.0.1", "::1"}
 STATUS = {
-    "no_app": "discord.enter_the_id_and_secret_of",
+    "no_app": "discord.enter_the_id_of",
     "connecting": "discord.connecting_to_discord",
     "need_auth": "discord.discord_is_waiting_for_your_approval",
     "closed": "discord.discord_is_closed_trying_again_in",
@@ -38,10 +38,10 @@ class Discord(Plugin):
     icon = "discord"
     description = "discord.mic_deafen_voice_channel_per_person"
     setup_help = "discord.setup_help"
+    retired = ("client_secret",)  # PKCE needs no secret
     interval = 5
     settings = [
         field("client_id", "discord.application_id_client_id", help=HELP, required=True),
-        field("client_secret", "discord.application_secret_client_secret", kind="secret", required=True),
         field("hide_self", "discord.hide_me_from_the_voice_channel_list", kind="bool", default=False, quick=True),
         field("notifications", "discord.show_discord_notifications", kind="bool", default=True, help="discord.show_discord_notifications_help"),
         field("chat", "discord.read_channel_messages", kind="bool", default=True, help="discord.read_channel_messages_help"),
@@ -80,7 +80,7 @@ class Discord(Plugin):
     async def start(self):
         self.rpc = Rpc(self.data_dir / "discord.token.json", self.http, on_change=self._changed,
                        on_notification=lambda app, title, body: self.notify(title, body, app))
-        self.rpc.configure(self.config.get("client_id"), self.config.get("client_secret"))
+        self.rpc.configure(self.config.get("client_id"))
         self.lobbies, self.lobby_at, self.call_id = set(), 0, None
         self.rpc.want(self._extras(self._scan()))
         self._changed()
@@ -92,7 +92,7 @@ class Discord(Plugin):
             self.rpc.transport.close()
 
     async def configure(self):
-        self.rpc.configure(self.config.get("client_id"), self.config.get("client_secret"))
+        self.rpc.configure(self.config.get("client_id"))
         self.rpc.want(self._extras(self._scan()))
         self._changed()
 

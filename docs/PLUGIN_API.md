@@ -30,6 +30,7 @@ Subclass `Plugin` in `plugin.py`. Every subclass defined in that file is loaded 
 | `presets` | `()` | Ready-made library items, made with `button()`, `slider()` and `preset()`. |
 | `private_storage` | `False` | `True` stops other plugins from reading this plugin's keys with `storage.of()`. See [Storage](#storage). |
 | `setup_help` | `None` | Translation key of a short text that says what to do before the plugin works, for example where to create a token. It is shown, with the settings the widget still needs, when someone adds one of the plugin's widgets. |
+| `retired` | `()` | Setting keys the plugin no longer has, such as a secret it stopped needing. DashHub erases them from the plugin's saved settings when it loads, even while the plugin is off. |
 | `private_state` | `False` | `True` keeps this plugin's published state out of remote screen events, including paired devices with control. If adding a separate route for aggregate data, authorize and redact it separately. |
 
 ### Methods to override

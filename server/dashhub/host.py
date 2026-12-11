@@ -90,7 +90,10 @@ class Host:
         plugin = cls(self, folder)
         plugin.builtin = folder is None
         plugin.config = {f["key"]: f.get("default") for f in cls.settings}
-        plugin.config.update(read_json(DATA / "plugins" / f"{cls.id}.json", {}))
+        stored = read_json(DATA / "plugins" / f"{cls.id}.json", {})
+        if [k for k in cls.retired if stored.pop(k, None) is not None]:
+            write_json(DATA / "plugins" / f"{cls.id}.json", stored)
+        plugin.config.update(stored)
         self.plugins[cls.id] = plugin
         if plugin.private_state:
             self.private_state_ids.add(cls.id)
