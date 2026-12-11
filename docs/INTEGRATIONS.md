@@ -23,7 +23,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Games and films:** the Steam library with one-tap launch and friends in game, and what plays on a Jellyfin server.
 - **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends.
 - **Websites:** whether your sites answer, how fast, and when their certificate expires.
-- **Your own values:** anything a script, Home Assistant or a CI job sends to DashHub, see [Pushed values and webhooks](WEBHOOKS.md).
+- **Your own values:** anything a script, Home Assistant or a CI job sends to DashHub, see [Webhooks](WEBHOOKS.md).
 
 ## Connect an extension
 
@@ -346,9 +346,9 @@ DashHub only talks to your printers on your home network, and nothing goes to th
 
 A banner shows when a print finishes or fails (switch **Tell me when a print ends** off to stop it). For buttons and automations: `printers.printing`, `printers.any_printing`, `printers.list.0.state`, `printers.list.0.progress`…
 
-## Pushed values
+## Webhooks
 
-Scripts, Home Assistant, a CI job or any program that can send a web request can put values, banners and page changes on the screens, and run the sequences you allow. [Pushed values and webhooks](WEBHOOKS.md) explains how.
+Scripts, Home Assistant, a CI job or any program that can send a web request can put values, banners and page changes on the screens, and run the sequences you allow. [Webhooks](WEBHOOKS.md) explains how.
 
 ## What stays on the PC
 

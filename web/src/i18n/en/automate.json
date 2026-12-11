@@ -326,7 +326,7 @@
   "automate.tpl_pushgoal_desc": "When the value pushed to the visitors key reaches 100, plays a sound and shows it on the hub.",
   "automate.tpl_pushgoal_note": "Visitors goal reached",
   "automate.tpl_hookdoor": "Doorbell from a webhook",
-  "automate.tpl_hookdoor_desc": "Rings on the hub, shows a message on the PC and pauses the music. Allow it in Pushed values, then call POST /api/run/ with its name.",
+  "automate.tpl_hookdoor_desc": "Rings on the hub, shows a message on the PC and pauses the music. Allow it in Webhooks, then call POST /api/run/ with its name.",
   "automate.tpl_hookdoor_note": "Someone is at the door",
   "automate.tpl_counterreset": "Reset the counter",
   "automate.tpl_counterreset_desc": "Sets the count variable back to 0 and shows it on the hub.",

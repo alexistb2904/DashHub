@@ -279,5 +279,14 @@
   "hub.n_min": "{m} 分",
   "hub.under_a_minute": "< 1 分",
   "hub.the_pc_didnt_answer": "PC が応答しません。電源が入っていてネットワークに接続されているか確認してください。",
-  "hub.tries_again": "DashHub は 10 秒ごとに再試行し、自動で復帰します。"
+  "hub.tries_again": "DashHub は 10 秒ごとに再試行し、自動で復帰します。",
+  "hub.custom_html": "カスタム HTML",
+  "hub.html_code": "HTML、CSS、JavaScript",
+  "hub.html_code_help": "DashHub にアクセスできないサンドボックスで動きます。変数は dashhub.state か dashhub.on(state => …) で読み、ウィジェットのアクションは dashhub.press() で実行します。",
+  "hub.html_paths": "ページと共有する状態",
+  "hub.html_paths_help": "ページが読める変数 (例: media.title)。コードが引用符で書いた変数 (dashhub.state[\"media.artist\"] など) も共有されます。ページにはそれ以外は見えません。",
+  "hub.html_actions": "dashhub.press() で実行するアクション",
+  "hub.html_actions_help": "ページが PC に頼める操作です。それ以外は許可されません。",
+  "hub.html_transparent": "背景を透明にする",
+  "hub.write_some_html": "ウィジェットの設定で HTML を書いてください。"
 }

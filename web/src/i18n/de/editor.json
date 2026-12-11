@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Keine installierte Erweiterung passt. Sieh im Marktplatz nach.",
   "editor.widget_configure_later": "Später einrichten",
   "editor.widget_turn_on_hint": "Aktiviere {name}, um diesen Eintrag zu verwenden.",
-  "editor.widget_setup_required": "Einrichtung erforderlich"
+  "editor.widget_setup_required": "Einrichtung erforderlich",
+  "editor.code_open_editor": "Großen Editor öffnen",
+  "editor.code_format": "Formatieren",
+  "editor.code_preview": "Vorschau",
+  "editor.code_done": "Fertig",
+  "editor.code_insert_variable": "Variable einfügen"
 }

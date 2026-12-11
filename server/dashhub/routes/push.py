@@ -3,14 +3,14 @@
     POST|PUT /api/push/<key>    a value, as plain text, a number or a JSON object ({value, title, sub, unit, icon,
                                 level, progress, items, ttl, add, history}); ?ttl=<seconds> makes it expire
     POST     /api/push          several values at once: {"<key>": <body>, ...}, 50 at most
-    GET      /api/push          every pushed value
+    GET      /api/push          every webhook value
     GET      /api/push/<key>    one value
     DELETE   /api/push/<key>    removes one value
     POST     /api/notify        a banner: {title, text, level, page, sticky, sound}
     POST     /api/goto/<page>   shows a page (its id, its number from 1, next or prev) on every screen
     POST     /api/run/<seq>     runs a sequence the owner listed in the extension's settings
 
-From the PC no key is needed. Another machine on the network needs a key from the Pushed values extension
+From the PC no key is needed. Another machine on the network needs a key from the Webhooks extension
 (Authorization: Bearer <key>, or ?token=<key>) and the "Accept webhooks from other machines" switch. The webhook key
 opens these endpoints only; the read key opens the two GET endpoints only. The checks are in routes/base.py (webhook()).
 """
@@ -29,7 +29,7 @@ def _plugin(req):
     host = _host(req)
     plugin = host.plugins.get("push")
     if not plugin or not host.enabled(plugin) or not hasattr(plugin, "put"):
-        raise web.HTTPServiceUnavailable(text="Turn on the Pushed values extension in the editor first.\n")
+        raise web.HTTPServiceUnavailable(text="Turn on the Webhooks extension in the editor first.\n")
     return plugin
 
 

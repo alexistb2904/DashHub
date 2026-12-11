@@ -1,19 +1,19 @@
-# Pushed values and webhooks
+# Webhooks
 
-Any program that can send an HTTP request can put something on your screens, without writing an extension: a script, Home Assistant, a CI job, a game add-on, a Raspberry Pi in the cupboard. The **Pushed values** extension receives it.
+Any program that can send an HTTP request can put something on your screens, without writing an extension: a script, Home Assistant, a CI job, a game add-on, a Raspberry Pi in the cupboard. The **Webhooks** extension receives it. Turn it on in **Editor → Extensions** first. The [webhooks guide on the site](https://dashhub.alexistb.com/docs/webhooks) walks through the same steps.
 
 | You want | Use |
 | --- | --- |
-| A value of your own on a screen (a temperature, a build state, a counter) | `POST /api/push/<key>` and the **Pushed value** widget |
+| A value of your own on a screen (a temperature, a build state, a counter) | `POST /api/push/<key>` and the **Webhook value** widget |
 | Several values in one request | `POST /api/push` |
 | A banner on every screen | `POST /api/notify` |
 | A screen to show a page | `POST /api/goto/<page>` |
 | A sequence to run on the PC | `POST /api/run/<sequence>` |
 | Another program to read the values | `GET /api/push` |
-| Your own widget in HTML, CSS and JavaScript | the **Custom HTML** widget |
+| Your own widget in HTML, CSS and JavaScript | the **Custom HTML** widget, see [below](#your-own-widget-in-html) |
 | A full integration with settings, actions and its own widgets | an [extension](PLUGINS.md) |
 
-Pushed values sit next to [extensions](PLUGINS.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
+Webhooks sit next to [extensions](PLUGINS.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
 
 ## Push a value
 
@@ -37,7 +37,7 @@ curl -X POST "http://127.0.0.1:<port>/api/push/door?ttl=600" -d open    # gone a
 | `history` | `false` to keep no graph for this value. |
 | `ttl` | Seconds until the value goes away (or `?ttl=` in the address). |
 
-The widget follows the deck's colours, so a pushed value can't pick its own. Each number pushed to a key is kept with the 47 before it, for the **Graph** style of the widget. Pushing text to that key clears the graph.
+The widget follows the deck's colours, so a webhook value can't pick its own. Each number pushed to a key is kept with the 47 before it, for the **Graph** style of the widget. Pushing text to that key clears the graph.
 
 ## Several values at once
 
@@ -52,7 +52,7 @@ The body maps each key to what you would push to it alone, 50 keys at most. If o
 
 `GET /api/push` lists the values, `GET /api/push/<key>` gives one and `DELETE /api/push/<key>` removes one. Values survive a restart. A key uses letters, digits, `-` and `_`, up to 64 characters; DashHub keeps up to 200 of them.
 
-Every value is also in the live state, as `push.<key>.value`, `push.<key>.level`… so a button can show it in its label (`{push.temperature.value}°`), light up on it, and an automation can start when it changes. Buttons and automations can set or clear a value too, with **Set a pushed value** and **Remove a pushed value**.
+Every value is also in the live state, as `push.<key>.value`, `push.<key>.level`… so a button can show it in its label (`{push.temperature.value}°`), light up on it, and an automation can start when it changes. Buttons and automations can set or clear a value too, with **Set a webhook value** and **Remove a webhook value**.
 
 ## Show a banner
 
@@ -85,7 +85,7 @@ Give the sequence's name or id. From the PC, any sequence runs. From another mac
 
 From the PC itself, no key is needed. To accept webhooks from other machines on your local network, or on Tailscale:
 
-1. Open **Editor → Extensions → Pushed values** and turn on **Accept webhooks from other machines**.
+1. Open **Editor → Extensions → Webhooks** and turn on **Accept webhooks from other machines**.
 2. Copy one of the two keys shown under it:
    - the **Webhook key** pushes, removes, shows banners, changes the page and runs the sequences you allowed;
    - the **Read key** only reads the values with `GET /api/push`. Give this one to a program that only needs to read.
@@ -117,25 +117,6 @@ rest_command:
 
 Then call `rest_command.dashhub_push` from an automation with `key`, `value` and `unit`.
 
-## The Custom HTML widget
+## Your own widget in HTML
 
-The **Custom HTML** widget shows your own HTML, CSS and JavaScript, or a web page by its address.
-
-Your code runs in a sandboxed frame: it can't reach DashHub, the PC or the other widgets. It gets only what you give it in the widget's settings:
-
-- **State shared with the page**: a list of state paths, such as `media.track.title` or `push.temperature`. The page reads them in `dashhub.state`, and `dashhub.on(fn)` calls `fn` now and on every change.
-- **Actions run by dashhub.press()**: the actions a tap in your page may run on the PC. Nothing else.
-
-The page also gets the deck's colours as CSS variables: `var(--text)`, `var(--text-2)`, `var(--accent)`, `var(--accent-hi)`, `var(--on-accent)`, `var(--tile)`, `var(--raise)`, `var(--line)` and `var(--ground)`. Use them and your widget matches the others.
-
-```html
-<div id="t" style="display:grid;place-items:center;height:100%;font:500 26px system-ui;color:var(--text)"></div>
-<script>
-  dashhub.on((s) => (document.getElementById("t").textContent = `${s["push.temperature"]?.value ?? "–"}°`));
-  document.body.onclick = () => dashhub.press();
-</script>
-```
-
-A web page given by its address is shown as it is, with its own rights in the frame. Pages of DashHub itself are refused there. Some sites don't let other pages show them.
-
-Only the PC can change the widget's code: it's edited in the editor, like the rest of the deck.
+The **Custom HTML** widget is part of the core, in the library's **Websites** section, and needs no extension. It can read webhook values like any other variable, as `dashhub.state["push.temperature"]`. The [Custom HTML guide on the site](https://dashhub.alexistb.com/docs/custom-html) covers the large editor, reading values, `dashhub.press()` and the deck's colours.

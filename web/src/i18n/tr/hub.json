@@ -279,5 +279,14 @@
   "hub.n_min": "{m} dk",
   "hub.under_a_minute": "< 1 dk",
   "hub.the_pc_didnt_answer": "PC yanıt vermedi. Açık ve ağa bağlı olduğundan emin ol.",
-  "hub.tries_again": "DashHub 10 saniyede bir yeniden dener ve kendiliğinden geri gelir."
+  "hub.tries_again": "DashHub 10 saniyede bir yeniden dener ve kendiliğinden geri gelir.",
+  "hub.custom_html": "Özel HTML",
+  "hub.html_code": "HTML, CSS ve JavaScript",
+  "hub.html_code_help": "DashHub'a erişemeyen bir korumalı alanda çalışır. Değişkenleri dashhub.state ya da dashhub.on(state => …) ile oku, widget'ın eylemlerini dashhub.press() ile çalıştır.",
+  "hub.html_paths": "Sayfayla paylaşılan durum",
+  "hub.html_paths_help": "Sayfanın okuyabileceği değişkenler, örneğin media.title. Kodunun tırnak içinde yazdığı bir değişken de, dashhub.state[\"media.artist\"] gibi, paylaşılır. Sayfa başka bir şey görmez.",
+  "hub.html_actions": "dashhub.press() ile çalışan eylemler",
+  "hub.html_actions_help": "Sayfanın PC'den isteyebilecekleri. Başka hiçbir şeye izin verilmez.",
+  "hub.html_transparent": "Saydam arka plan",
+  "hub.write_some_html": "HTML'ini widget'ın ayarlarına yaz."
 }

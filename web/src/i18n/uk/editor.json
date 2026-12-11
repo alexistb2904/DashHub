@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Немає відповідних установлених розширень. Пошукайте в каталозі.",
   "editor.widget_configure_later": "Налаштувати пізніше",
   "editor.widget_turn_on_hint": "Увімкніть {name}, щоб використовувати цей елемент.",
-  "editor.widget_setup_required": "Потрібне налаштування"
+  "editor.widget_setup_required": "Потрібне налаштування",
+  "editor.code_open_editor": "Відкрити великий редактор",
+  "editor.code_format": "Відформатувати",
+  "editor.code_preview": "Попередній перегляд",
+  "editor.code_done": "Готово",
+  "editor.code_insert_variable": "Вставити змінну"
 }

@@ -7288,3 +7288,94 @@ button.sm-key:active {
     transition: none;
   }
 }
+
+/* Code editor: a plain textarea with line numbers, and the widget's live preview beside it */
+
+.code-small,
+.code-area,
+.code-gutter {
+  font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  tab-size: 2;
+}
+
+.code-open {
+  align-self: flex-start;
+  height: 30px;
+  font-size: 13px;
+}
+
+.modal.code-modal {
+  width: min(1280px, calc(100vw - 48px));
+  height: min(860px, calc(100vh - 48px));
+  max-height: none;
+}
+
+.code-modal .modal-foot > .select {
+  width: 240px;
+}
+
+.code-modal .spacer {
+  flex: 1;
+}
+
+.code-modal .btn[aria-pressed="true"] {
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.code-split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+}
+
+.code-split.with-preview {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.code-box {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.code-gutter {
+  flex: none;
+  padding: 10px 8px 10px 12px;
+  overflow: hidden;
+  color: var(--placeholder);
+  text-align: right;
+  user-select: none;
+}
+
+.code-gutter span {
+  display: block;
+}
+
+.code-area {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 12px 10px 6px;
+  border-radius: 0;
+  background: none;
+  line-height: 1.5;
+  white-space: pre;
+  resize: none;
+}
+
+.code-preview {
+  align-self: start;
+  width: 100%;
+  max-height: 100%;
+}
+
+.code-preview > .tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}

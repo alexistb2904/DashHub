@@ -279,5 +279,14 @@
   "hub.n_min": "{m} хв",
   "hub.under_a_minute": "< 1 хв",
   "hub.the_pc_didnt_answer": "ПК не відповів. Перевірте, чи він увімкнений і в мережі.",
-  "hub.tries_again": "DashHub пробує знову кожні 10 секунд і сам відновить з'єднання."
+  "hub.tries_again": "DashHub пробує знову кожні 10 секунд і сам відновить з'єднання.",
+  "hub.custom_html": "Власний HTML",
+  "hub.html_code": "HTML, CSS і JavaScript",
+  "hub.html_code_help": "Працює в пісочниці без доступу до DashHub. Читайте змінні через dashhub.state або dashhub.on(state => …), а дії віджета запускайте через dashhub.press().",
+  "hub.html_paths": "Стан, спільний зі сторінкою",
+  "hub.html_paths_help": "Змінні, які може читати сторінка, наприклад media.title. Змінна, яку ваш код пише в лапках, як dashhub.state[\"media.artist\"], теж передається. Більше сторінка нічого не бачить.",
+  "hub.html_actions": "Дії, що запускає dashhub.press()",
+  "hub.html_actions_help": "Що сторінка може попросити зробити ПК. Більше нічого не дозволено.",
+  "hub.html_transparent": "Прозорий фон",
+  "hub.write_some_html": "Напишіть свій HTML у налаштуваннях віджета."
 }

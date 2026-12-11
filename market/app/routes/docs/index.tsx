@@ -12,6 +12,8 @@ export const GUIDES: Card[] = [
 	{ to: "/docs/faq", icon: "question", title: "Questions and answers", text: "Screens that work, antivirus warnings, privacy, and what each version can do." },
 	{ to: "/docs/discord", icon: "discord", title: "Link Discord", text: "Create the small Discord app DashHub needs, one click at a time. About two minutes." },
 	{ to: "/docs/api-requests", icon: "terminal", title: "Show any web API", text: "Call an API from your PC and show its answer as a figure, a chart or a key label." },
+	{ to: "/docs/webhooks", icon: "broadcast", title: "Webhooks", text: "Send a value, a banner or a page change to your screens from a script, Home Assistant or a CI job." },
+	{ to: "/docs/custom-html", icon: "apps", title: "Custom HTML widgets", text: "Write your own widget in HTML, CSS and JavaScript, with live values and a large editor." },
 	{ to: "/docs/mcp", icon: "robot", title: "AI assistants (MCP)", text: "Let Claude or another AI app on your PC build pages, press your buttons and read your screens." },
 	{ to: "/publishing", icon: "puzzle", title: "Publish an extension", text: "Put a plugin in a public repository, push a tag and submit it once for review." },
 ];

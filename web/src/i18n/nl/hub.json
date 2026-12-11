@@ -279,5 +279,14 @@
   "hub.n_min": "{m} min",
   "hub.under_a_minute": "< 1 min",
   "hub.the_pc_didnt_answer": "De pc gaf geen antwoord. Controleer of hij aan staat en op het netwerk zit.",
-  "hub.tries_again": "DashHub probeert het elke 10 seconden opnieuw en komt vanzelf terug."
+  "hub.tries_again": "DashHub probeert het elke 10 seconden opnieuw en komt vanzelf terug.",
+  "hub.custom_html": "Eigen HTML",
+  "hub.html_code": "HTML, CSS en JavaScript",
+  "hub.html_code_help": "Draait in een sandbox zonder toegang tot DashHub. Lees variabelen met dashhub.state of dashhub.on(state => …) en start de acties van de widget met dashhub.press().",
+  "hub.html_paths": "Status gedeeld met de pagina",
+  "hub.html_paths_help": "Variabelen die de pagina mag lezen, zoals media.title. Een variabele die je code tussen aanhalingstekens noemt, zoals dashhub.state[\"media.artist\"], wordt ook gedeeld. De pagina ziet verder niets.",
+  "hub.html_actions": "Acties uitgevoerd door dashhub.press()",
+  "hub.html_actions_help": "Wat de pagina de pc mag laten doen. Verder is niets toegestaan.",
+  "hub.html_transparent": "Transparante achtergrond",
+  "hub.write_some_html": "Schrijf je HTML in de instellingen van de widget."
 }

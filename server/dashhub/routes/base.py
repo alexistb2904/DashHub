@@ -145,7 +145,7 @@ READ_PATH = re.compile(r"/api/push(/[A-Za-z0-9_-]{1,64})?")
 
 
 def webhook(req):
-    """The access a request from another machine gets with a key of the Pushed values extension: "write" with the
+    """The access a request from another machine gets with a key of the Webhooks extension: "write" with the
     webhook key, "read" with the read key on the GET endpoints, otherwise None. Keys work only from the local network
     or Tailscale, only while the owner accepts webhooks from other machines, and only on the webhook endpoints."""
     if not _webhook_path(req.path):

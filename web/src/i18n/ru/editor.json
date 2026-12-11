@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Нет подходящих установленных расширений. Поищите в каталоге.",
   "editor.widget_configure_later": "Настроить позже",
   "editor.widget_turn_on_hint": "Включите {name}, чтобы использовать этот элемент.",
-  "editor.widget_setup_required": "Требуется настройка"
+  "editor.widget_setup_required": "Требуется настройка",
+  "editor.code_open_editor": "Открыть большой редактор",
+  "editor.code_format": "Отформатировать",
+  "editor.code_preview": "Предпросмотр",
+  "editor.code_done": "Готово",
+  "editor.code_insert_variable": "Вставить переменную"
 }

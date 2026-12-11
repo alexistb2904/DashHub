@@ -118,7 +118,7 @@ On first launch, an assistant finds your screen, connects the apps you pick and 
 | [Privacy and security](docs/PRIVACY.md) | Who can connect, view or control access, and what data leaves the PC |
 | [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits |
 | [Writing a plugin](docs/PLUGINS.md) | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md) |
-| [Pushed values and webhooks](docs/WEBHOOKS.md) | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job |
+| [Webhooks](docs/WEBHOOKS.md) | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job |
 | [Build from source](docs/BUILD.md) | Running the server alone, building the desktop app and the installers |
 
 [docs/](docs/README.md) lists everything.

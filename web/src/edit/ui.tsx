@@ -169,7 +169,7 @@ export function Select(props: SelectProps) {
   );
 }
 
-export function Modal(props: { title: string; onClose: () => void; wide?: boolean; locked?: boolean; children: ComponentChildren; footer?: ComponentChildren }) {
+export function Modal(props: { title: string; onClose: () => void; wide?: boolean; locked?: boolean; class?: string; children: ComponentChildren; footer?: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -181,7 +181,7 @@ export function Modal(props: { title: string; onClose: () => void; wide?: boolea
     }
   }, []);
   return (
-    <dialog ref={ref} class={`modal${props.wide ? " wide" : ""}`} aria-label={props.title} onClose={props.onClose}
+    <dialog ref={ref} class={`modal${props.wide ? " wide" : ""}${props.class ? ` ${props.class}` : ""}`} aria-label={props.title} onClose={props.onClose}
       onCancel={(e) => { if (props.locked) e.preventDefault(); }}
       onClick={(e) => !props.locked && e.target === ref.current && ref.current?.close() }>
       <header class="modal-head">

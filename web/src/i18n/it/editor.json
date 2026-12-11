@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Nessuna estensione installata corrisponde. Cerca nel marketplace.",
   "editor.widget_configure_later": "Configura più tardi",
   "editor.widget_turn_on_hint": "Attiva {name} per usare questo elemento.",
-  "editor.widget_setup_required": "Configurazione necessaria"
+  "editor.widget_setup_required": "Configurazione necessaria",
+  "editor.code_open_editor": "Apri l'editor grande",
+  "editor.code_format": "Formatta",
+  "editor.code_preview": "Anteprima",
+  "editor.code_done": "Fatto",
+  "editor.code_insert_variable": "Inserisci una variabile"
 }

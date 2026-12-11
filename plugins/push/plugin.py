@@ -10,14 +10,14 @@ screens without writing an extension:
     curl -X POST http://127.0.0.1:<port>/api/notify -H "Content-Type: application/json" -d '{"title":"Deploy","text":"Live"}'
 
 The routes live in server/dashhub/routes/push.py; this plugin keeps the values, publishes them under `push.<key>`
-and draws the Pushed value and Custom HTML widgets.
+and draws the Webhook value widget.
 """
 
 import re
 import secrets
 import time
 
-from dashhub.api import Plugin, action, field, preset
+from dashhub.api import Plugin, action, field
 from dashhub.paths import DATA, write_json
 
 KEY = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -127,22 +127,6 @@ class Push(Plugin):
                 ["value", "push.style_value"], ["gauge", "push.style_gauge"], ["chart", "push.style_chart"], ["list", "push.style_list"]]),
             field("stale", "push.show_age", kind="bool", default=True),
         ]),
-        dict(type="push.html", label="push.custom_html", icon="window", w=4, h=4, fields=[
-            field("mode", "push.html_mode", kind="select", default="html", choices=[["html", "push.html_mode_html"], ["url", "push.html_mode_url"]]),
-            field("html", "push.html_code", kind="textarea", default="", help="push.html_code_help"),
-            field("url", "push.html_url", default="", help="push.html_url_help"),
-            field("paths", "push.html_paths", kind="list", default=[], help="push.html_paths_help"),
-            field("actions", "push.html_actions", kind="actions", help="push.html_actions_help"),
-            field("transparent", "push.html_transparent", kind="bool", default=False),
-        ]),
-    ]
-
-    presets = [
-        preset("push.html_clock", "window", "push.html", w=4, h=4, html=(
-            "<div style=\"display:grid;place-items:center;height:100%;font:500 26px system-ui;color:var(--text)\">\n"
-            "  <span id=\"t\">Hello</span>\n</div>\n<script>\n"
-            "  dashhub.on(s => document.getElementById('t').textContent = s['clock.time'] ?? 'Hello');\n</script>"),
-            paths=["clock.time"]),
     ]
 
     async def start(self):

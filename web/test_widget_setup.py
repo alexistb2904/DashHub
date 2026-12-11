@@ -27,8 +27,8 @@ def check_catalog(page):
     expect(page.locator(".lib-add").filter(has_text="Volume +")).to_have_count(0)
     nav.get_by_text("Calendar", exact=True).click()
     expect(page.locator(".lib-add").get_by_text("Reminders", exact=True)).to_have_count(1)
-    nav.get_by_text("Pushed values", exact=True).click()
-    expect(page.get_by_text("HTML clock example", exact=True)).to_be_visible()
+    nav.get_by_text("Websites", exact=True).click()
+    expect(page.locator(".lib-add").filter(has_text="Custom HTML")).to_have_count(1)
     print(f"catalog: {len(labels)} distinct widget and preset labels")
 
 

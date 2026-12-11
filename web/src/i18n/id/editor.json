@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Tidak ada ekstensi terpasang yang cocok. Cari di marketplace.",
   "editor.widget_configure_later": "Konfigurasi nanti",
   "editor.widget_turn_on_hint": "Aktifkan {name} untuk menggunakan item ini.",
-  "editor.widget_setup_required": "Perlu konfigurasi"
+  "editor.widget_setup_required": "Perlu konfigurasi",
+  "editor.code_open_editor": "Buka editor besar",
+  "editor.code_format": "Rapikan",
+  "editor.code_preview": "Pratinjau",
+  "editor.code_done": "Selesai",
+  "editor.code_insert_variable": "Sisipkan variabel"
 }

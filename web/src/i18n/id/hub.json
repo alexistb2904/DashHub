@@ -279,5 +279,14 @@
   "hub.n_min": "{m} mnt",
   "hub.under_a_minute": "< 1 mnt",
   "hub.the_pc_didnt_answer": "PC tidak merespons. Pastikan PC menyala dan terhubung ke jaringan.",
-  "hub.tries_again": "DashHub mencoba lagi setiap 10 detik dan akan tersambung kembali dengan sendirinya."
+  "hub.tries_again": "DashHub mencoba lagi setiap 10 detik dan akan tersambung kembali dengan sendirinya.",
+  "hub.custom_html": "HTML kustom",
+  "hub.html_code": "HTML, CSS, dan JavaScript",
+  "hub.html_code_help": "Berjalan di sandbox yang tidak bisa menjangkau DashHub. Baca variabel dengan dashhub.state atau dashhub.on(state => …), dan jalankan aksi widget dengan dashhub.press().",
+  "hub.html_paths": "Status yang dibagikan ke halaman",
+  "hub.html_paths_help": "Variabel yang boleh dibaca halaman, misalnya media.title. Variabel yang ditulis kodemu dalam tanda kutip, seperti dashhub.state[\"media.artist\"], juga dibagikan. Halaman tidak melihat yang lain.",
+  "hub.html_actions": "Aksi yang dijalankan dashhub.press()",
+  "hub.html_actions_help": "Apa yang dapat diminta halaman untuk dilakukan PC. Selain itu tidak diizinkan.",
+  "hub.html_transparent": "Latar transparan",
+  "hub.write_some_html": "Tulis HTML Anda di pengaturan widget."
 }

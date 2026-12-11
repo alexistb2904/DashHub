@@ -419,5 +419,10 @@
   "editor.catalogue_add_one": "Add 1 page",
   "editor.catalogue_add_n": "Add {n} pages",
   "editor.catalogue_added_one": "1 page added",
-  "editor.catalogue_added_n": "{n} pages added"
+  "editor.catalogue_added_n": "{n} pages added",
+  "editor.code_open_editor": "Open the large editor",
+  "editor.code_format": "Format",
+  "editor.code_preview": "Preview",
+  "editor.code_done": "Done",
+  "editor.code_insert_variable": "Insert a variable"
 }

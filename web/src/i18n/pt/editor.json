@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Nenhuma extensão instalada corresponde. Procure no marketplace.",
   "editor.widget_configure_later": "Configurar mais tarde",
   "editor.widget_turn_on_hint": "Ative {name} para usar este item.",
-  "editor.widget_setup_required": "Configuração necessária"
+  "editor.widget_setup_required": "Configuração necessária",
+  "editor.code_open_editor": "Abrir o editor grande",
+  "editor.code_format": "Formatar",
+  "editor.code_preview": "Pré-visualização",
+  "editor.code_done": "Concluído",
+  "editor.code_insert_variable": "Inserir uma variável"
 }

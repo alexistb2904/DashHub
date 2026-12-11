@@ -76,6 +76,18 @@ const UNIT = text("unit", "hub.unit");
 
 export const SHOW_WHEN: Field = { key: "showWhen", get label() { return t("hub.show_only_if"); }, kind: "condition" };
 
+const HTML_EXAMPLE = `<div style="display:grid;place-content:center;height:100%;text-align:center">
+  <b id="time" style="font:500 40px system-ui"></b>
+  <span id="song" style="color:var(--text-2)"></span>
+</div>
+<script>
+  const tick = () => time.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  tick();
+  setInterval(tick, 1000);
+  dashhub.on((s) => song.textContent = s["media.title"] ?? "");
+</script>
+`;
+
 export const CORE_WIDGETS: WidgetMeta[] = [
   {
     type: "button", label: "hub.empty_button", icon: "app", w: 2, h: 2,
@@ -276,6 +288,15 @@ export const CORE_WIDGETS: WidgetMeta[] = [
       { key: "zoom", label: "hub.zoom_percent", kind: "number", default: 100 },
       { key: "reload", label: "hub.reload_every_minutes", kind: "number", default: 0, help: "hub.reload_help" },
       bool("interactive", "hub.touch_the_page", true),
+    ],
+  },
+  {
+    type: "html", label: "hub.custom_html", icon: "window", w: 4, h: 4,
+    fields: [
+      text("html", "hub.html_code", { kind: "code", default: HTML_EXAMPLE, help: "hub.html_code_help" }),
+      { key: "paths", label: "hub.html_paths", kind: "paths", default: [], help: "hub.html_paths_help" },
+      { key: "actions", label: "hub.html_actions", kind: "actions", help: "hub.html_actions_help" },
+      bool("transparent", "hub.html_transparent", false),
     ],
   },
 ];

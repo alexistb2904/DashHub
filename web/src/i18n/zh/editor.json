@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "没有匹配的已安装扩展。去扩展市场看看。",
   "editor.widget_configure_later": "稍后配置",
   "editor.widget_turn_on_hint": "启用 {name} 以使用此项目。",
-  "editor.widget_setup_required": "需要配置"
+  "editor.widget_setup_required": "需要配置",
+  "editor.code_open_editor": "在大编辑器中打开",
+  "editor.code_format": "格式化",
+  "editor.code_preview": "预览",
+  "editor.code_done": "完成",
+  "editor.code_insert_variable": "插入变量"
 }

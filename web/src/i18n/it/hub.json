@@ -279,5 +279,14 @@
   "hub.n_min": "{m} min",
   "hub.under_a_minute": "< 1 min",
   "hub.the_pc_didnt_answer": "Il PC non ha risposto. Controlla che sia acceso e in rete.",
-  "hub.tries_again": "DashHub riprova ogni 10 secondi e si ricollega da solo."
+  "hub.tries_again": "DashHub riprova ogni 10 secondi e si ricollega da solo.",
+  "hub.custom_html": "HTML personalizzato",
+  "hub.html_code": "HTML, CSS e JavaScript",
+  "hub.html_code_help": "Gira in una sandbox che non può raggiungere DashHub. Leggi le variabili con dashhub.state o dashhub.on(state => …) e avvia le azioni del widget con dashhub.press().",
+  "hub.html_paths": "Stato condiviso con la pagina",
+  "hub.html_paths_help": "Le variabili che la pagina può leggere, come media.title. Anche una variabile che il tuo codice scrive tra virgolette, come dashhub.state[\"media.artist\"], viene condivisa. La pagina non vede altro.",
+  "hub.html_actions": "Azioni eseguite da dashhub.press()",
+  "hub.html_actions_help": "Cosa la pagina può chiedere al PC di fare. Nient'altro è consentito.",
+  "hub.html_transparent": "Sfondo trasparente",
+  "hub.write_some_html": "Scrivi il tuo HTML nelle impostazioni del widget."
 }

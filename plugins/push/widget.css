@@ -1,4 +1,4 @@
-/* Pushed value: one reading per tile. Fills stay neutral; a value that needs attention (warn, error) turns --accent-hi. */
+/* Webhook value: one reading per tile. Fills stay neutral; a value that needs attention (warn, error) turns --accent-hi. */
 .push {
   position: absolute;
   inset: 0;
@@ -203,20 +203,6 @@
 }
 
 /* Custom HTML */
-.push-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: var(--tile);
-}
-
-.push-frame.is-clear {
-  background: transparent;
-}
-
 @container (max-width: 150px) {
   .push {
     gap: 8px;

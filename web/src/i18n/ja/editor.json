@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "一致する拡張機能はインストールされていません。マーケットプレイスで探してください。",
   "editor.widget_configure_later": "後で設定",
   "editor.widget_turn_on_hint": "この項目を使うには {name} を有効にしてください。",
-  "editor.widget_setup_required": "設定が必要です"
+  "editor.widget_setup_required": "設定が必要です",
+  "editor.code_open_editor": "大きなエディターで開く",
+  "editor.code_format": "整形",
+  "editor.code_preview": "プレビュー",
+  "editor.code_done": "完了",
+  "editor.code_insert_variable": "変数を挿入"
 }

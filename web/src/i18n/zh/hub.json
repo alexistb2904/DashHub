@@ -279,5 +279,14 @@
   "hub.n_min": "{m} 分钟",
   "hub.under_a_minute": "< 1 分钟",
   "hub.the_pc_didnt_answer": "电脑没有响应。请检查它是否已开机并连接网络。",
-  "hub.tries_again": "DashHub 每 10 秒重试一次，连接恢复后会自动返回。"
+  "hub.tries_again": "DashHub 每 10 秒重试一次，连接恢复后会自动返回。",
+  "hub.custom_html": "自定义 HTML",
+  "hub.html_code": "HTML、CSS 和 JavaScript",
+  "hub.html_code_help": "在无法访问 DashHub 的沙盒中运行。用 dashhub.state 或 dashhub.on(state => …) 读取变量，用 dashhub.press() 运行小部件的动作。",
+  "hub.html_paths": "与页面共享的状态",
+  "hub.html_paths_help": "页面可以读取的变量，例如 media.title。代码里用引号写出的变量（如 dashhub.state[\"media.artist\"]）也会共享。页面看不到其他内容。",
+  "hub.html_actions": "dashhub.press() 运行的操作",
+  "hub.html_actions_help": "页面可以要求电脑执行的操作。其他操作一律不允许。",
+  "hub.html_transparent": "透明背景",
+  "hub.write_some_html": "请在小组件设置中编写 HTML。"
 }

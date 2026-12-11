@@ -36,6 +36,11 @@ assert cfg["profiles"] == [] and cfg["sequences"] == [] and cfg["automations"] =
 assert cfg["pages"][0]["widgets"][0]["id"] and cfg["pages"][0]["widgets"][0]["actions"][0]["then"] == [{"do": "discord.mute"}]
 assert cfg["idle"] == {"seconds": 90, "level": 0.6, "wake_only": False}
 assert cfg["sounds"] == {} and deck.clean(deck.empty())["sounds"] == {}, "sounds stay off until the owner picks one"
+old_html = {"pages": [{"id": "p", "widgets": [{"type": "push.html", "mode": "url", "url": "https://example.com"},
+                                              {"type": "push.html", "mode": "html", "html": "<b>hi</b>"}]}]}
+web_page, own = deck.clean(old_html)["pages"][0]["widgets"]
+assert web_page["type"] == "web" and web_page["url"] == "https://example.com" and "mode" not in web_page
+assert own["type"] == "html" and own["html"] == "<b>hi</b>" and "mode" not in own
 
 cfg["profiles"] = [{"name": "Stream", "pages": ["p1", "gone"], "apps": ["OBS64.exe", " "]}]
 deck.clean(cfg)

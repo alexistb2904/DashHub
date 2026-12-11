@@ -308,6 +308,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 |---|---|---|
 | `text` | One-line text | `str` |
 | `textarea` | Multi-line text | `str` |
+| `code` | Monospace text with keyboard indenting, and a button that opens it in a large editor with an HTML formatter and, for a widget field, a live preview of the widget. New after 0.3.6. | `str` |
 | `number` | Number | `int`, `float` or `None` |
 | `bool` | Switch | `bool` |
 | `select` | Dropdown of `choices` | the chosen value |
@@ -318,6 +319,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `app` | An installed app | `str` |
 | `process` | A running process, or free text | `str` |
 | `path` | A state path, with suggestions and its current value | `str` |
+| `paths` | Several state paths, picked from every variable with its current value, or typed. New after 0.3.6. | `list[str]` |
 | `page` | One of the user's pages, or next / previous | page id, `"next"` or `"prev"` |
 | `icon` | An icon from the core set | `str` |
 | `sound` | One of the built-in sounds, or none, with a button to hear it. Play it on the screen with `window.DashHub.sound(name)`. New in 0.3.0. | the sound name, or `""` for none |

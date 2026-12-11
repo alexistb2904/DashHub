@@ -7,6 +7,7 @@ import { paths, resolve } from "../core/logic";
 import { actionMeta, api, controlMeta, deck, paint, playSound, plugins, say, state, type Field } from "../core/store";
 import { LABEL_SPOTS, MAX_LABELS, keyLabels, storeLabels, type KeyLabel } from "../widgets/labels";
 import { editorPlugins } from "./catalog";
+import { CodeField } from "./Code";
 import { ActionList, States } from "./Logic";
 import { ColorPop, Modal, Select, Switch, Track, type Option } from "./ui";
 
@@ -132,6 +133,9 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
     case "textarea":
       control = <textarea id={id} rows={3} value={value ?? ""} onInput={(e) => set(e.currentTarget.value)} />;
       break;
+    case "code":
+      control = <CodeField id={id} label={f.label} value={value ?? ""} values={values} set={set} />;
+      break;
     case "number":
       control = <input id={id} type="number" value={value ?? ""} onInput={(e) => set(e.currentTarget.value === "" ? null : Number(e.currentTarget.value))} />;
       break;
@@ -214,7 +218,11 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
       );
       break;
     case "list":
-      control = <ListField value={value ?? []} suggestions={f.source ? resolve(state.value, f.source) ?? [] : []} set={set} />;
+      control = <ListField value={value ?? []} set={set}
+        options={(f.source ? resolve(state.value, f.source) ?? [] : []).map((s: string) => ({ value: s, label: s }))} />;
+      break;
+    case "paths":
+      control = <ListField value={value ?? []} options={variableOptions()} set={set} />;
       break;
     case "keys":
       control = <KeysField id={id} value={value ?? ""} set={set} />;
@@ -360,7 +368,10 @@ function useRemote(field: Field, values: Values) {
   const waiting = searching && q !== sent;
   const short = searching && q.length < min;
   const loading = !short && (waiting || options === null);
+  // "Choose above first" only when the list waits on another field that is still empty.
+  const blocked = [...(field.url ?? "").matchAll(/\{(\w+)\}/g)].some(([, key]) => key !== "query" && !values[key]);
   return {
+    empty: !searching && !loading && !(options ?? []).length ? t(blocked ? "editor.choose_above_first" : "editor.nothing_to_choose_yet") : undefined,
     options: waiting ? [] : options ?? [],
     loading,
     searching,
@@ -382,7 +393,7 @@ function RemoteField({ id, field, value, values, onChange }: { id: string; field
     <>
       <Select id={id} value={value} onChange={pick} options={remote.options} loading={remote.loading} search custom={field.custom}
         onQuery={remote.onQuery} note={remote.note} selected={kept}
-        placeholder={!remote.searching && !remote.loading && !remote.options.length ? t("editor.nothing_to_choose_yet") : t("editor.choose")} />
+        placeholder={remote.empty ?? t("editor.choose")} />
       {remote.error && <span class="hint">{remote.error}</span>}
     </>
   );
@@ -403,7 +414,7 @@ function RemoteList({ field, value, values, set }: { field: Field; value: Option
         </span>
       )}
       <Select value="" adder search options={free} loading={remote.loading} onQuery={remote.onQuery} note={remote.note}
-        placeholder={!remote.searching && !remote.loading && !remote.options.length ? t("editor.choose_above_first") : t("editor.add")}
+        placeholder={remote.empty ?? t("editor.add")}
         onChange={(id) => { const o = free.find((x) => x.value === id); if (o) set([...value, { value: o.value, label: o.label, ...(o.group ? { group: o.group } : {}) }]); }} />
       {remote.error && <span class="hint">{remote.error}</span>}
     </>
@@ -430,7 +441,7 @@ function ConditionField({ value, set }: { value?: { path?: string; op?: string; 
   );
 }
 
-function ListField({ value, suggestions, set }: { value: string[]; suggestions: string[]; set: (v: string[]) => void }) {
+function ListField({ value, options, set }: { value: string[]; options: Option[]; set: (v: string[]) => void }) {
   return (
     <>
       {value.length > 0 && (
@@ -443,7 +454,7 @@ function ListField({ value, suggestions, set }: { value: string[]; suggestions: 
         </span>
       )}
       <Select value="" adder custom placeholder={t("editor.add")} onChange={(v) => v && !value.includes(v) && set([...value, v])}
-        options={suggestions.filter((s) => !value.includes(s)).map((s) => ({ value: s, label: s }))} />
+        options={options.filter((o) => !value.includes(o.value))} />
     </>
   );
 }

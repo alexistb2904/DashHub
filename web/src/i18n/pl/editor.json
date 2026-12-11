@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Żadne zainstalowane rozszerzenie nie pasuje. Poszukaj w katalogu.",
   "editor.widget_configure_later": "Skonfiguruj później",
   "editor.widget_turn_on_hint": "Włącz {name}, aby użyć tego elementu.",
-  "editor.widget_setup_required": "Wymagana konfiguracja"
+  "editor.widget_setup_required": "Wymagana konfiguracja",
+  "editor.code_open_editor": "Otwórz duży edytor",
+  "editor.code_format": "Formatuj",
+  "editor.code_preview": "Podgląd",
+  "editor.code_done": "Gotowe",
+  "editor.code_insert_variable": "Wstaw zmienną"
 }

@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "일치하는 설치된 확장 프로그램이 없어요. 마켓플레이스에서 찾아보세요.",
   "editor.widget_configure_later": "나중에 설정",
   "editor.widget_turn_on_hint": "이 항목을 사용하려면 {name} 확장 기능을 켜세요.",
-  "editor.widget_setup_required": "설정 필요"
+  "editor.widget_setup_required": "설정 필요",
+  "editor.code_open_editor": "큰 편집기로 열기",
+  "editor.code_format": "정리",
+  "editor.code_preview": "미리 보기",
+  "editor.code_done": "완료",
+  "editor.code_insert_variable": "변수 넣기"
 }

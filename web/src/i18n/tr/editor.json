@@ -388,5 +388,10 @@
   "editor.no_extension_matches": "Eşleşen yüklü eklenti yok. Mağazaya bak.",
   "editor.widget_configure_later": "Daha sonra yapılandır",
   "editor.widget_turn_on_hint": "Bu öğeyi kullanmak için {name} uzantısını etkinleştir.",
-  "editor.widget_setup_required": "Yapılandırma gerekli"
+  "editor.widget_setup_required": "Yapılandırma gerekli",
+  "editor.code_open_editor": "Büyük düzenleyiciyi aç",
+  "editor.code_format": "Biçimlendir",
+  "editor.code_preview": "Önizleme",
+  "editor.code_done": "Bitti",
+  "editor.code_insert_variable": "Değişken ekle"
 }
