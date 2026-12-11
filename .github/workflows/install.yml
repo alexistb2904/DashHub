@@ -76,6 +76,12 @@ jobs:
           test ! -e ~/.local/bin/dashhub
           test ! -e ~/.local/share/com.dashhub.desktop
           test ! -e ~/.config/autostart/DashHub.desktop
+      - name: Why the app did not answer
+        if: failure()
+        run: |
+          tail -n 60 ~/.local/share/com.dashhub.desktop/dashhub.log || true
+          app=$(command -v dashhub || echo ~/.local/bin/dashhub)
+          timeout 25 "$app" --hidden 2>&1 | tail -n 60 || true
       - name: Stop the app
         if: always()
         run: pkill -x dashhub || true
