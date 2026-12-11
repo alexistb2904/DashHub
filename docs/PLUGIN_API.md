@@ -29,6 +29,8 @@ Subclass `Plugin` in `plugin.py`. Every subclass defined in that file is loaded 
 | `widgets` | `()` | Widgets drawn by `widget.js`. See [Widget declarations](#widget-declarations). |
 | `presets` | `()` | Ready-made library items, made with `button()`, `slider()` and `preset()`. |
 | `private_storage` | `False` | `True` stops other plugins from reading this plugin's keys with `storage.of()`. See [Storage](#storage). |
+| `setup_help` | `None` | Translation key of a short text that says what to do before the plugin works, for example where to create a token. It is shown, with the settings the widget still needs, when someone adds one of the plugin's widgets. |
+| `retired` | `()` | Setting keys the plugin no longer has, such as a secret it stopped needing. DashHub erases them from the plugin's saved settings when it loads, even while the plugin is off. |
 | `private_state` | `False` | `True` keeps this plugin's published state out of remote screen events, including paired devices with control. If adding a separate route for aggregate data, authorize and redact it separately. |
 
 ### Methods to override
@@ -295,8 +297,10 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `choices` | For `select` and `multi`: a list of `[value, label]` pairs. A bare value is used as its own label. In a `select`, `[value, label, group]` puts the option under a group heading (a translation key). |
 | `help` | Hint under the field. A translation key. |
 | `quick=True` | Settings only: also show the field in the settings of the plugin's widgets. |
-| `when="key"` | Show the field only while the switch with that key is on. |
+| `when="key"` | Show the field only while the switch with that key is on. `when="key=a|b"` shows it while that field is `a` or `b`. New after 0.3.6. |
 | `advanced=True` | Fold the field into an **Advanced options** section. |
+| `required=True` | Settings only: the plugin does nothing useful while this is empty. The editor asks for it when a widget of the plugin is added. |
+| `setup=True` | Settings only: also show this optional field alongside the missing settings in the widget setup dialog. |
 
 ### Kinds
 
@@ -304,6 +308,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 |---|---|---|
 | `text` | One-line text | `str` |
 | `textarea` | Multi-line text | `str` |
+| `code` | Monospace text with keyboard indenting, and a button that opens it in a large editor with an HTML formatter and, for a widget field, a live preview of the widget. New after 0.3.6. | `str` |
 | `number` | Number | `int`, `float` or `None` |
 | `bool` | Switch | `bool` |
 | `select` | Dropdown of `choices` | the chosen value |
@@ -314,12 +319,13 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `app` | An installed app | `str` |
 | `process` | A running process, or free text | `str` |
 | `path` | A state path, with suggestions and its current value | `str` |
+| `paths` | Several state paths, picked from every variable with its current value, or typed. New after 0.3.6. | `list[str]` |
 | `page` | One of the user's pages, or next / previous | page id, `"next"` or `"prev"` |
 | `icon` | An icon from the core set | `str` |
 | `sound` | One of the built-in sounds, or none, with a button to hear it. Play it on the screen with `window.DashHub.sound(name)`. New in 0.3.0. | the sound name, or `""` for none |
 | `bgcolor` | Background color swatches, with a free color | CSS color |
 | `range` | Slider with its value spelled out. `min`, `max` and `step` bound it; `plus`, `minus` and `zero` are the text shown for a positive, negative and zero value (`plus="s early"`). | `float` |
-| `remote` | Dropdown filled by a URL, usually one of the plugin's routes. `url` may contain `{other_field}`, replaced by that field's value. The route returns `[{"value": …, "label": …}]`, with optional `group` and `icon`. `multi=True` allows several. `custom=True` also lets the user type a value that isn't in the list. | the value, or with `multi` a list of `{"value", "label"}` |
+| `remote` | Dropdown filled by a URL, usually one of the plugin's routes. `url` may contain `{other_field}`, replaced by that field's value. The route returns `[{"value": …, "label": …}]`, with optional `group` and `icon`. `multi=True` allows several. `custom=True` also lets the user type a value that isn't in the list. A `{query}` in the `url` turns on server-side search, see [HTTP routes](PLUGINS.md#http-routes). | the value, or with `multi` a list of `{"value", "label"}` |
 | `actions` | A nested list of actions | `list` of actions |
 
 `plus`, `minus`, `zero`, `label` and `help` are all translation keys.
@@ -397,6 +403,9 @@ widgets = [dict(type="counter.big", may=["counter.add"], label="counter.big_coun
 | `w`, `h` | Default size, in half buttons. `w=2, h=2` is one button. |
 | `fields` | Settings of the widget, shown when it's selected. Values arrive as `w.<key>`. |
 | `may` | The actions `run()` may call from this widget, as full ids. The server refuses any other. Without `may`, the widget can call every action of its plugin. Declare it. |
+| `needs` | Keys of plugin settings this widget can't work without, for example `["token"]`. When one is empty, adding the widget opens a short setup window with those settings. |
+
+A plugin that reads what its widgets ask for (a repository, a calendar, a board) iterates them with `self.deck_widgets("repo")`, which yields the widget dicts of that type placed on any page.
 
 ## The widget API
 
@@ -475,7 +484,7 @@ from dashhub.api import LYRICS_STYLE, player
 widgets = [player("radio.player", "radio.player")]
 ```
 
-`player(type, label, icon="music", fields=(), may=())` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style).
+`player(type, label, icon="music", fields=(), may=(), designs=None)` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. New after 0.3.6.
 
 ```js
 const { player, state, t } = window.DashHub;
@@ -498,6 +507,14 @@ player.register("radio.player", {
 | `params(w, name)` | Optional. Parameters sent with every action. `name` is `toggle`, `next`, `prev` or `seek`. |
 | `lyrics(m)` | Optional. Address that returns the lyrics. The media plugin's route looks up any track by `title`, `artist` and `dur`. |
 | `hint(big)` | Optional. Text shown when nothing plays. `big` is true in the full-screen player. |
+| `id` | Optional. Adds the class `src-<id>` to the player, so the plugin's CSS can style it. |
+| `design(w)` | Optional. The layout to draw, when the plugin maps old or forbidden layouts to others. |
+| `buttons(m, w)` | Optional. The extra buttons, in place of the ones from `player.extend`. Same shape, plus `onClick` and `disabled`. |
+| `details(m, w)` | Optional. A short line under the artist, such as the album or what plays next. |
+| `panels(m, w)` | Optional. Tabs beside the lyrics in the full-screen player: a list of `{ id, label, icon, render }`. |
+| `badge` | Optional. A component drawn over the player, also while nothing plays and in full screen, with `{ w, m }`. For a status such as an exhausted quota. New after 0.3.6. |
+
+`m.can`, when the source sets it, turns off buttons: `{ prev: false }` disables previous, `{ seek: false }` hides the progress bar. These keys are new after 0.3.6.
 
 `player.registerLyrics(type, source)` registers a lyrics-only widget for the same source.
 

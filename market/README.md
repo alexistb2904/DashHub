@@ -64,6 +64,8 @@ The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET`
 
 Every moderation and admin action goes to the activity log at `/admin/activity`.
 
+Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The extension reviews webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review. Use a private Discord channel for review notifications.
+
 Uploaded pictures keep their Imgur delete key in the `uploads` table. They are deleted from Imgur when someone removes them from a listing, when the extension or the account is deleted, and when an upload was never attached to a listing after a day.
 
 ## Local development

@@ -375,7 +375,23 @@ def scan(path, state=None):
             message = o.get("message") if isinstance(o.get("message"), dict) else {}
             if isinstance(message.get("usage"), dict):
                 state["usage"], state["model"] = message["usage"], str(message.get("model") or "")
+                _count(state, str(message.get("id") or ""), message["usage"])
     return state
+
+
+TOTALS = {"input_tokens": "in", "output_tokens": "out", "cache_read_input_tokens": "cache_read",
+          "cache_creation_input_tokens": "cache_write"}
+
+
+def _count(state, message_id, usage):
+    """Tokens of the whole session. Claude writes one line per block of a message, each with the message's usage so
+    far: a line of the same message replaces what its earlier lines added instead of adding again."""
+    totals = dict(state.get("totals") or dict.fromkeys(TOTALS.values(), 0))
+    now = {short: int(usage.get(key) or 0) for key, short in TOTALS.items()}
+    before = state.get("last") if message_id and message_id == state.get("last_id") else None
+    for short, value in now.items():
+        totals[short] += value - (before or {}).get(short, 0)
+    state["totals"], state["last"], state["last_id"] = totals, now, message_id
 
 
 def title_of(state):

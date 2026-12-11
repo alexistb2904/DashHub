@@ -9,16 +9,17 @@ from aiohttp import web
 from dashhub import xdg
 from dashhub.api import Plugin, action, control, field, slider
 
-from .rpc import Discord as Rpc
+from .rpc import MESSAGES, NOTIFS, TEXT_TYPES, VOICE_TYPES, Discord as Rpc
 
 LOCAL = {"127.0.0.1", "::1"}
 STATUS = {
-    "no_app": "discord.enter_the_id_and_secret_of",
+    "no_app": "discord.enter_the_id_of",
     "connecting": "discord.connecting_to_discord",
     "need_auth": "discord.discord_is_waiting_for_your_approval",
     "closed": "discord.discord_is_closed_trying_again_in",
 }
-LOBBY_EVERY = 15
+LOBBY_EVERY = 10
+FAVORITES_MAX = 30
 HELP = "discord.create_an_application_at_discord_com"
 GUILD = field("guild", "discord.server", kind="remote", url="/p/discord/guilds")
 VOICE = field("channel", "discord.voice_channel", kind="remote", url="/p/discord/channels?kind=voice&guild={guild}")
@@ -28,6 +29,7 @@ ROTATE = field("rotate", "discord.cycle_through_channels_automatically", kind="b
                help="discord.otherwise_tap_a_channel_in_the")
 EVERY = field("every", "discord.seconds_on_each_channel", kind="number", default=10,
               help="discord.for_automatic_cycling_it_pauses_for")
+SOUND = field("sound", "discord.sound", kind="remote", url="/p/discord/sounds", help="discord.sound_help")
 
 
 class Discord(Plugin):
@@ -35,23 +37,27 @@ class Discord(Plugin):
     name = "discord.discord"
     icon = "discord"
     description = "discord.mic_deafen_voice_channel_per_person"
+    setup_help = "discord.setup_help"
+    retired = ("client_secret",)  # PKCE needs no secret
     interval = 5
     settings = [
-        field("client_id", "discord.application_id_client_id", help=HELP),
-        field("client_secret", "discord.application_secret_client_secret", kind="secret"),
+        field("client_id", "discord.application_id_client_id", help=HELP, required=True),
         field("hide_self", "discord.hide_me_from_the_voice_channel_list", kind="bool", default=False, quick=True),
+        field("notifications", "discord.show_discord_notifications", kind="bool", default=True, help="discord.show_discord_notifications_help"),
+        field("chat", "discord.read_channel_messages", kind="bool", default=True, help="discord.read_channel_messages_help"),
     ]
     presets = [
         slider("discord.discord_mic", "mic", "discord.input"),
         slider("discord.discord_output", "headphones", "discord.output"),
     ]
     widgets = [
-        dict(type="discord.voice", may=["discord.mute", "discord.deafen", "discord.set_volume", "discord.user_volume", "discord.user_mute", "discord.open_call"], label="discord.voice_channel", icon="discord", w=6, h=6, fields=[
+        dict(type="discord.voice", may=["discord.mute", "discord.deafen", "discord.ptt", "discord.set_volume", "discord.user_volume", "discord.user_mute", "discord.open_call"], label="discord.voice_channel", icon="discord", w=6, h=6, fields=[
             field("design", "discord.layout", kind="variant", default="list", choices=[
                 ["list", "discord.voice_list"], ["grid", "discord.voice_grid"],
                 ["spotlight", "discord.voice_spotlight"], ["faces", "discord.voice_faces"]]),
         ]),
-        dict(type="discord.channel", may=[], label="discord.channel_messages", icon="chat", w=6, h=6, fields=[
+        dict(type="discord.channel", may=["discord.open_channel"], label="discord.channel_messages", icon="chat", w=6, h=6, fields=[
+            field("call", "discord.follow_my_call", kind="bool", default=False, help="discord.follow_my_call_help"),
             GUILD, TEXTS, ROTATE, EVERY,
             field("design", "discord.layout", kind="variant", default="list", choices=[
                 ["list", "discord.chat_list"], ["cozy", "discord.chat_cozy"],
@@ -62,15 +68,21 @@ class Discord(Plugin):
              icon="mic", w=6, h=3, fields=[]),
         dict(type="discord.lobby", may=["discord.join"], label="discord.server_voice_channels", icon="group", w=6, h=6, fields=[
             GUILD,
+            field("favorites", "discord.pinned_channels", kind="remote", multi=True, url="/p/discord/channels?kind=voice&guild={guild}",
+                  help="discord.pinned_channels_help"),
             field("hide_empty", "discord.hide_empty_channels", kind="bool", default=False),
+        ]),
+        dict(type="discord.soundboard", may=["discord.play_sound"], label="discord.discord_soundboard", icon="music", w=6, h=4, fields=[
+            field("sounds", "discord.sounds_shown", kind="remote", multi=True, url="/p/discord/sounds", help="discord.sounds_shown_help"),
         ]),
     ]
 
     async def start(self):
         self.rpc = Rpc(self.data_dir / "discord.token.json", self.http, on_change=self._changed,
                        on_notification=lambda app, title, body: self.notify(title, body, app))
-        self.rpc.configure(self.config.get("client_id"), self.config.get("client_secret"))
-        self.lobbies, self.lobby_at = set(), 0
+        self.rpc.configure(self.config.get("client_id"))
+        self.lobbies, self.lobby_at, self.call_id = set(), 0, None
+        self.rpc.want(self._extras(self._scan()))
         self._changed()
         self.task = asyncio.create_task(self.rpc.run())
 
@@ -80,55 +92,100 @@ class Discord(Plugin):
             self.rpc.transport.close()
 
     async def configure(self):
-        self.rpc.configure(self.config.get("client_id"), self.config.get("client_secret"))
+        self.rpc.configure(self.config.get("client_id"))
+        self.rpc.want(self._extras(self._scan()))
         self._changed()
+
+    def _scan(self):
+        """What the deck's Discord widgets need: followed chats, servers shown, pinned channels, soundboard."""
+        out = {"chat": False, "call": False, "texts": [], "lobbies": set(), "pinned": [], "sounds": False}
+        deck = getattr(self.host, "deck", None) or {}
+        for page in deck.get("pages") or []:
+            for w in page.get("widgets") or []:
+                kind = w.get("type")
+                if kind == "discord.channel":
+                    out["chat"] = True
+                    out["call"] = out["call"] or bool(w.get("call"))
+                    out["texts"] += [c["value"] for c in w.get("channels") or []]
+                    if w.get("channel"):
+                        out["texts"].append(w["channel"])
+                elif kind == "discord.lobby" and w.get("guild"):
+                    out["lobbies"].add(w["guild"])
+                    out["pinned"] += [c["value"] for c in w.get("favorites") or []][:FAVORITES_MAX]
+                elif kind == "discord.soundboard":
+                    out["sounds"] = True
+        return out
+
+    def _extras(self, scan):
+        return ({NOTIFS} if self.config.get("notifications", True) else set()) | \
+            ({MESSAGES} if self.config.get("chat", True) and scan["chat"] else set())
 
     def _changed(self):
         state = copy.deepcopy(self.rpc.state)
         state["input_ratio"], state["output_ratio"] = state["input"] / 100, state["output"] / 100
         me = state.get("user_id")
         state["channel_id"] = self.rpc.channel_id
+        state["guild_id"] = self.rpc.guild_id
         if state["channel"] == "":
             state["channel"] = ", ".join(m["name"] for m in state["members"] if m["id"] != me) or self.t("discord.call")
         state["members"] = [{**m, "mute": state["mute"], "deaf": state["deaf"]} if m["id"] == me else m
                             for m in state["members"] if m["id"] != me or not self.config.get("hide_self")]
         self.publish(state.pop("channels"), part="chat")
         self.publish(state)
+        if getattr(self, "call_id", None) != self.rpc.channel_id:
+            self.call_id = self.rpc.channel_id
+            self.refresh()  # the call's chat and the soundboard follow at once
 
     async def poll(self):
-        wanted, lobbies = set(), set()
-        for page in self.host.deck["pages"]:
-            for w in page["widgets"]:
-                if w["type"] == "discord.channel":
-                    wanted.update(c["value"] for c in w.get("channels") or [])
-                    if w.get("channel"):
-                        wanted.add(w["channel"])
-                elif w["type"] == "discord.lobby" and w.get("guild"):
-                    lobbies.add(w["guild"])
+        scan = self._scan()
+        self.rpc.want(self._extras(scan))
+        await self.rpc.sync_notes()
+        texts = scan["texts"] + ([self.rpc.channel_id] if scan["call"] and self.rpc.channel_id else [])
+        wanted = list(dict.fromkeys(texts))
         if wanted != self.rpc.watched:
             await self.rpc.watch(wanted)
-        if lobbies and self.rpc.state["status"] == "ready" and (lobbies != self.lobbies or time.monotonic() - self.lobby_at > LOBBY_EVERY):
+        ready = self.rpc.state["status"] == "ready"
+        lobbies = scan["lobbies"]
+        if lobbies and ready and (lobbies != self.lobbies or time.monotonic() - self.lobby_at >= LOBBY_EVERY):
             self.lobbies, self.lobby_at = lobbies, time.monotonic()
             rooms = dict(self.host.state.get("discord_lobby") or {})
-            for guild in lobbies:
-                try:
-                    rooms[guild] = await self.rpc.lobby(guild)
-                except Exception as e:
-                    print("discord: voice channels of", guild, "unreadable:", repr(e), flush=True)
+            rooms.update(await self.rpc.lobby(sorted(lobbies), first=scan["pinned"]))
             self.publish({g: rooms[g] for g in lobbies if g in rooms}, part="lobby")
+        if scan["sounds"]:
+            await self._publish_sounds(ready)
+
+    async def _publish_sounds(self, ready):
+        if not ready or not self.rpc.channel_id:
+            return self.publish({"sounds": [], "error": None}, part="sounds")
+        try:
+            sounds, error = await self.rpc.sounds(), None
+        except Exception as e:
+            sounds, error = [], str(e) or type(e).__name__
+        self.publish({"sounds": sounds, "error": error}, part="sounds")
 
     def status(self):
         state = self.rpc.state
         if state["status"] == "error":
             return self.t("discord.error_error", error=state.get("error"))
+        if state["status"] == "refused":
+            return f'{state.get("error")} {self.t("discord.wont_ask_again")}'
         if state["status"] == "ready":
-            tail = "" if state.get("messages") or not self.rpc.watched else " " + self.t("discord.discord_refused_access_to_messages")
+            tail = ""
+            declined = state.get("declined") or []
+            if MESSAGES in declined and self.config.get("chat", True):
+                tail += " " + self.t("discord.discord_refused_access_to_messages")
+            if NOTIFS in declined and self.config.get("notifications", True):
+                tail += " " + self.t("discord.discord_refused_access_to_notifications")
+            if tail:
+                tail += " " + self.t("discord.turn_the_setting_off_and_on")
+            if self.rpc.renewal_refused:
+                tail += " " + self.t("discord.turn_on_public_client", url=self.rpc.portal())
             return self.t("discord.connected_as_user", user=state.get("user")) + tail
         return self.t(STATUS.get(state["status"]))
 
 
     def routes(self):
-        return [("GET", "guilds", self.list_guilds), ("GET", "channels", self.list_channels)]
+        return [("GET", "guilds", self.list_guilds), ("GET", "channels", self.list_channels), ("GET", "sounds", self.list_sounds)]
 
     async def list_guilds(self, req):
         if req.remote not in LOCAL:
@@ -143,17 +200,35 @@ class Discord(Plugin):
         if req.remote not in LOCAL:
             raise web.HTTPForbidden()
         guild = req.query.get("guild")
-        kind = 2 if req.query.get("kind") == "voice" else 0
+        kinds = VOICE_TYPES if req.query.get("kind") == "voice" else TEXT_TYPES
         if not guild:
             return web.json_response([])
         try:
             channels = await self.rpc.channels(guild)
-            name = next((g["name"] for g in await self.rpc.guilds() if g["id"] == guild), "") if kind == 0 else ""
+            name = next((g["name"] for g in await self.rpc.guilds() if g["id"] == guild), "") if kinds == TEXT_TYPES else ""
         except Exception as e:
             raise web.HTTPServiceUnavailable(text=self.t("discord.discord_is_not_responding_error", error=e))
         return web.json_response([{"value": c["id"], "label": c["name"], **({"group": name} if name else {})}
-                                  for c in channels if c.get("type") == kind])
+                                  for c in channels if c.get("type") in kinds])
 
+    async def list_sounds(self, req):
+        if req.remote not in LOCAL:
+            raise web.HTTPForbidden()
+        try:
+            sounds = await self.rpc.sounds()
+            names = {g["id"]: g["name"] for g in await self.rpc.guilds()} if any(s["guild"] for s in sounds) else {}
+        except Exception as e:
+            raise web.HTTPServiceUnavailable(text=self.t("discord.soundboard_unavailable_error", error=e))
+        return web.json_response([{"value": s["key"], "label": f'{s["emoji"]} {s["name"]}' if s["emoji"] else s["name"],
+                                   "group": names.get(s["guild"]) or (self.t("discord.another_server") if s["guild"] else "Discord")}
+                                  for s in sounds])
+
+
+    def _open_url(self, url):
+        if sys.platform == "win32":
+            os.startfile(url)
+        else:
+            xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
     @action("mute", "discord.mute_or_unmute_the_mic", icon="mic", icon_on="mic-off", short="discord.mute_text", active="discord.mute")
     async def mute(self):
@@ -175,17 +250,30 @@ class Discord(Plugin):
     async def open_call(self):
         if not self.rpc.channel_id:
             raise ValueError(self.t("discord.not_in_a_voice_channel"))
-        url = f"discord://-/channels/{self.rpc.guild_id or '@me'}/{self.rpc.channel_id}"
-        if sys.platform == "win32":
-            os.startfile(url)
-        else:
-            xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
+        self._open_url(f"discord://-/channels/{self.rpc.guild_id or '@me'}/{self.rpc.channel_id}")
+
+    @action("open_channel", "discord.open_a_channel_in_discord", hidden=True, fields=[field("channel", "discord.channel_text_2")])
+    async def open_channel(self, channel=""):
+        if not channel:
+            raise ValueError(self.t("discord.pick_a_channel"))
+        try:
+            await self.rpc.select_text(channel)
+        except Exception:
+            guild = (self.host.state.get("discord_chat") or {}).get(channel, {}).get("guild_id")
+            self._open_url(f"discord://-/channels/{guild or '@me'}/{channel}")
 
     @action("join", "discord.join_a_voice_channel", icon="volume", short="discord.join_a_channel", fields=[GUILD, VOICE])
     async def join(self, guild="", channel=""):
         if not channel:
             raise ValueError(self.t("discord.pick_a_voice_channel_in_the"))
         await self.rpc.join(channel)
+
+    @action("play_sound", "discord.play_a_soundboard_sound", icon="music", short="discord.discord_sound", fields=[SOUND])
+    async def soundboard_play(self, sound=""):
+        guild, _, sound_id = str(sound or "").rpartition(":")
+        if not sound_id.isdigit():
+            raise ValueError(self.t("discord.pick_a_sound_in_the_button_settings"))
+        await self.rpc.play_sound(sound_id, guild if guild not in ("", "0") else None)
 
     @action("set_volume", "discord.set_my_volume", hidden=True, fields=[field("side", "discord.input_or_output"), field("value", "discord.volume", kind="number")])
     async def set_volume(self, side="input", value=100):

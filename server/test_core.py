@@ -36,6 +36,11 @@ assert cfg["profiles"] == [] and cfg["sequences"] == [] and cfg["automations"] =
 assert cfg["pages"][0]["widgets"][0]["id"] and cfg["pages"][0]["widgets"][0]["actions"][0]["then"] == [{"do": "discord.mute"}]
 assert cfg["idle"] == {"seconds": 90, "level": 0.6, "wake_only": False}
 assert cfg["sounds"] == {} and deck.clean(deck.empty())["sounds"] == {}, "sounds stay off until the owner picks one"
+old_html = {"pages": [{"id": "p", "widgets": [{"type": "push.html", "mode": "url", "url": "https://example.com"},
+                                              {"type": "push.html", "mode": "html", "html": "<b>hi</b>"}]}]}
+web_page, own = deck.clean(old_html)["pages"][0]["widgets"]
+assert web_page["type"] == "web" and web_page["url"] == "https://example.com" and "mode" not in web_page
+assert own["type"] == "html" and own["html"] == "<b>hi</b>" and "mode" not in own
 
 cfg["profiles"] = [{"name": "Stream", "pages": ["p1", "gone"], "apps": ["OBS64.exe", " "]}]
 deck.clean(cfg)
@@ -366,6 +371,10 @@ async def screens():
     assert await status("GET", "192.168.1.99", "/sounds/chime.wav") == "none"
     assert await status("GET", "8.8.8.8", "/sounds/chime.wav") == 403
     assert await status("POST", "192.168.1.99", "/sounds/chime.wav") == 403
+    # Adding the Hub to a home screen opens nothing new: the manifest and the offline page follow the same rule as the Hub page.
+    for path in ("/manifest.webmanifest", "/app-icons/icon-192.png", "/sw.js", "/offline.html"):
+        assert await status("GET", "192.168.1.30", path) == "view"
+        assert await status("GET", "192.168.1.99", path) == 403 and await status("GET", "8.8.8.8", path) == 403
 
 
 asyncio.run(screens())
@@ -504,6 +513,21 @@ assert not real.enabled(real.plugins["weather"]) and real.enabled(real.plugins["
 for p in real.plugins.values():
     shadowed = [a for a in ("id", "name", "icon", "description", "category", "presets", "settings", "widgets", "extends", "credits") if callable(getattr(p, a))]
     assert not shadowed, (p.id, shadowed)
+    # The library lists each thing once: a preset changes something about the widget it places,
+    # and no two library items (short buttons included) place the same thing.
+    defaults = {w["type"]: {"w": w["w"], "h": w["h"], **{f["key"]: f["default"] for f in w.get("fields", []) if "default" in f}}
+                for w in p.widgets}
+    acts = {f"{p.id}.{k}": {f["key"]: f["default"] for f in m["fields"] if "default" in f} for k, (m, _) in p.declared("action").items()}
+    seen = {}
+    for x in RealHost._presets(p):
+        if x.get("hidden"):
+            continue
+        widget = {k: v for k, v in x["widget"].items() if k not in ("label", "icon", "iconOn")}
+        if widget["type"] in defaults:
+            assert any(defaults[widget["type"]].get(k) != v for k, v in widget.items() if k != "type"), (p.id, x["label"], "repeats its widget")
+        widget["actions"] = [{**acts.get(a["do"], {}), **a} for a in widget.get("actions", [])]
+        same = seen.setdefault(json.dumps(widget, sort_keys=True), x["label"])
+        assert same == x["label"], (p.id, x["label"], "repeats", same)
 real.opted.add("hue")
 assert real.enabled(real.plugins["hue"]) and not real.enabled(real.plugins["elgato"])
 later = RealHost({"disabled": ["weather"], "opted": []})
@@ -578,6 +602,30 @@ async def notification_tap():
 
 
 asyncio.run(notification_tap())
+
+
+async def web_app_manifest():
+    """The Hub's web app manifest: a full screen app on the dark ground, opening the profile or pages its screen is pinned to."""
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from dashhub import web as hub
+
+    app = web.Application()
+    app.add_routes(hub.routes)
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.get("/manifest.webmanifest")
+        assert resp.status == 200 and resp.content_type == "application/manifest+json"
+        plain = await resp.json(content_type=None)
+        assert plain["start_url"] == plain["id"] == "/" and plain["scope"] == "/" and plain["display"] == "fullscreen"
+        assert plain["theme_color"] == plain["background_color"] == "#08070d"
+        assert {i["purpose"] for i in plain["icons"]} == {"any", "maskable"} and all(i["src"].startswith("/app-icons/") for i in plain["icons"])
+        pinned = await (await client.get("/manifest.webmanifest", params={"pages": "a,b", "x": "javascript:1"})).json(content_type=None)
+        assert pinned["start_url"] == pinned["id"] == "/?pages=a,b"
+        profile = await (await client.get("/manifest.webmanifest", params={"profile": "p1&x=<y>"})).json(content_type=None)
+        assert profile["start_url"] == "/?profile=p1%26x%3D%3Cy%3E"
+
+
+asyncio.run(web_app_manifest())
 
 
 async def sounds():

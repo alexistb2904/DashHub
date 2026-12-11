@@ -1,0 +1,21 @@
+{
+  "habits.name": "Serie nawyków",
+  "habits.description": "Odhaczaj nawyki jednym dotknięciem i podtrzymuj serie.",
+  "habits.habits": "Nawyki",
+  "habits.habits_help": "Jeden w wierszu. Zmiana nazwy nawyku zaczyna jego historię od nowa.",
+  "habits.streaks": "Serie",
+  "habits.today": "Dziś",
+  "habits.todays_habits": "Dzisiejsze nawyki",
+  "habits.habit": "Nawyk",
+  "habits.icon": "Ikona",
+  "habits.tick_off_a_habit": "Odhacz nawyk",
+  "habits.unknown_habit": "Tego nawyku nie ma już na liście.",
+  "habits.best_run": "Rekord",
+  "habits.one_day": "1 dzień",
+  "habits.n_days": "Dni: {n}",
+  "habits.of_n": "z {n}",
+  "habits.done_today": "Zrobione dziś",
+  "habits.all_done_today": "Wszystko zrobione",
+  "habits.no_habits": "Brak nawyków",
+  "habits.no_habits_hint": "Dodaj nawyki w Rozszerzeniach."
+}

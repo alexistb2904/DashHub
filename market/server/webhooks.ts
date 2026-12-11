@@ -4,7 +4,7 @@ import { listReleases } from "./catalog";
 import { requireAdmin } from "./auth";
 import { VERSION } from "./compat";
 import { db, extensions, packs, settings, users, type User } from "./db";
-import { COMPONENTS_V2, NOTIFY_ROLE, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, withButtons, withTextLinks } from "./discord-message";
+import { COMPONENTS_V2, NOTIFY_ROLE, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message";
 import { env } from "./env";
 
 import { HOOKS, type Hook } from "../app/webhooks";
@@ -98,6 +98,13 @@ export const announcePack = (id: number) =>
 		const p = await db.query.packs.findFirst({ where: eq(packs.id, id) });
 		if (!p) return null;
 		return packMessage(env.publicUrl, { ...p, author: await author(p.authorId), requires: await requires(p.dependencies) });
+	});
+
+export const announceReview = (id: number, event: "submitted" | "updated" | "versions", versions: string[] = []) =>
+	postTo("review", async () => {
+		const e = await db.query.extensions.findFirst({ where: eq(extensions.id, id) });
+		if (!e) return null;
+		return reviewMessage(env.publicUrl, { ...e, author: await author(e.authorId) }, event, versions);
 	});
 
 /** Runs after the response so a slow or broken webhook never holds up a moderator or an author. */

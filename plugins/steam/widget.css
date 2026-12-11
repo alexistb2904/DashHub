@@ -1,0 +1,375 @@
+/* Covers keep Steam's 2:3 library shape, dimmed like cover art; the name stays underneath in case the picture can't load. */
+.steam-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--raise);
+  aspect-ratio: 2 / 3;
+}
+
+.steam-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.78) saturate(0.9);
+}
+
+.steam-cover-name {
+  display: -webkit-box;
+  padding: 6px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Library: a grid that scrolls up and down. */
+
+.steam-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(72px, 16cqw, 140px), 1fr));
+  align-content: start;
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.steam-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  border-radius: 10px;
+  transition: transform 120ms var(--ease);
+}
+
+.steam-card:active {
+  transform: scale(0.96);
+}
+
+/* the game being played: a thin ring */
+.steam-card.on .steam-cover {
+  outline: 3px solid var(--accent-hi);
+  outline-offset: -3px;
+}
+
+.steam-card-name {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+/* download progress: a neutral meter */
+.steam-bar {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  left: 6px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raise);
+}
+
+.steam-grid.names .steam-bar {
+  bottom: 28px;
+}
+
+.steam-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text-2);
+}
+
+/* A short tile shows one row; covers that don't fit whole wrap out of view, never cut in half. */
+@container (max-height: 220px) {
+  .steam-grid {
+    --ch: calc(100cqh - 20px);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+
+  .steam-grid.names {
+    --ch: calc(100cqh - 40px);
+  }
+
+  .steam-card {
+    flex: none;
+    width: calc(var(--ch) * 2 / 3);
+    min-width: 40px;
+  }
+
+  .steam-card .steam-cover {
+    height: var(--ch);
+  }
+}
+
+@container (max-height: 74px) {
+  .steam-grid,
+  .steam-grid.names {
+    --ch: calc(100cqh - 12px);
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .steam-card-name,
+  .steam-badge {
+    display: none;
+  }
+
+  .steam-grid.names .steam-bar {
+    bottom: 6px;
+  }
+}
+
+/* Game sheet */
+
+.steam-game {
+  flex-direction: row;
+  gap: 24px;
+}
+
+.steam-game-cover {
+  flex: none;
+  height: 100%;
+  max-height: 520px;
+}
+
+.steam-game-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.steam-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.steam-play,
+.steam-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  margin: auto 0 0;
+  border-radius: var(--r);
+  font-size: calc(18px * var(--ts, 1));
+}
+
+.steam-play {
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: transform 120ms var(--ease);
+}
+
+.steam-play:active {
+  transform: scale(0.98);
+}
+
+.steam-now {
+  background: var(--tile);
+  color: var(--text-2);
+}
+
+.steam-now svg {
+  color: var(--accent-hi);
+}
+
+/* Friends */
+
+.steam-friends {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.steam-friends-title {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.steam-friends ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.steam-friend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+}
+
+.steam-friend.offline,
+.steam-friend.away,
+.steam-friend.snooze {
+  opacity: 0.6;
+}
+
+.steam-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+/* a friend in game: a thin ring */
+.steam-avatar.in_game {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
+  overflow: visible;
+}
+
+.steam-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  filter: brightness(0.78) saturate(0.9);
+}
+
+.steam-friend-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.steam-friend-text b,
+.steam-friend-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-friend-text b {
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.steam-friend-text small {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.steam-friend.in_game small {
+  color: var(--accent-hi);
+}
+
+@container (max-height: 160px) {
+  .steam-friends-title {
+    display: none;
+  }
+}
+
+@container (max-width: 180px) {
+  .steam-friend-text small {
+    display: none;
+  }
+}
+
+/* One button wide: the faces alone. */
+@container (max-width: 150px) {
+  .steam-friends {
+    padding: 8px;
+  }
+
+  .steam-friend-text {
+    display: none;
+  }
+
+  .steam-friends ul {
+    flex-flow: row wrap;
+    align-content: flex-start;
+    gap: 8px;
+  }
+
+  .steam-friend {
+    height: 44px;
+  }
+}
+
+/* Half-button tile: the count only. */
+@container (max-height: 74px) {
+  .steam-friends {
+    justify-content: center;
+    padding: 0 12px;
+  }
+
+  .steam-friends ul {
+    display: none;
+  }
+
+  .steam-friends-title {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font-size: calc(16px * var(--ts, 1));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

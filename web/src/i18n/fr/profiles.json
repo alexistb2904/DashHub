@@ -54,5 +54,7 @@
   "profiles.to_approve": "Désactivés jusqu'à ta validation",
   "profiles.to_approve_hint": "Ce profil a été importé. Ces éléments peuvent piloter ton PC, ta maison ou tes comptes, ils restent éteints tant que tu ne les actives pas.",
   "profiles.turn_them_on": "Les activer",
-  "profiles.one_page": "1 page"
+  "profiles.one_page": "1 page",
+  "profiles.from_catalogue": "Nouveau profil depuis le catalogue",
+  "profiles.profile_created": "Profil créé : {name}"
 }

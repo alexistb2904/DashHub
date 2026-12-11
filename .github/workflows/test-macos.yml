@@ -46,6 +46,10 @@ jobs:
           pnpm build
       - name: Native macOS contracts
         run: python server/test_macos.py
+      - name: Now Playing helper builds and answers
+        run: |
+          python plugins/media/mediaremote.py build "$RUNNER_TEMP/libDashHubMedia.dylib"
+          python plugins/media/mediaremote.py smoke "$RUNNER_TEMP/libDashHubMedia.dylib"
       - name: Notifications regression test
         run: python plugins/notifications/test_notifications.py
       - name: Hub and editor in WebKit
@@ -95,7 +99,9 @@ jobs:
           test -x "$app/Contents/MacOS/$exe"
           test -x "$app/Contents/Resources/server/dashhub-server"
           arch="$(uname -m)"
-          for binary in "$app/Contents/MacOS/$exe" "$app/Contents/Resources/server/dashhub-server"; do
+          helper=$(find "$app/Contents/Resources/server" -name libDashHubMedia.dylib -path '*plugins/media/native/*' | head -1)
+          test -n "$helper"
+          for binary in "$app/Contents/MacOS/$exe" "$app/Contents/Resources/server/dashhub-server" "$helper"; do
             echo "Checking $binary (expected $arch)"
             /usr/bin/lipo -archs "$binary"
             /usr/bin/lipo "$binary" -verify_arch "$arch"

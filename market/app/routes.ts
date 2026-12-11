@@ -27,6 +27,8 @@ export default [
 	route("docs/faq", "routes/docs/faq.tsx"),
 	route("docs/discord", "routes/docs/discord.tsx"),
 	route("docs/api-requests", "routes/docs/api-requests.tsx"),
+	route("docs/webhooks", "routes/docs/webhooks.tsx"),
+	route("docs/custom-html", "routes/docs/custom-html.tsx"),
 	route("docs/mcp", "routes/docs/mcp.tsx"),
 	route("docs/guide.md", "routes/docs/guide.ts"),
 	route("faq", "routes/docs/faq-moved.ts"),

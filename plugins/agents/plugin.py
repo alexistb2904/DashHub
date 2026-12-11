@@ -14,24 +14,35 @@ from datetime import datetime
 
 from aiohttp import web
 
-from dashhub.api import Plugin, field
+from dashhub.api import Plugin, action, field
 from dashhub.paths import read_json, write_json
 from collections import OrderedDict
 
 from dashhub.xdg import clean_env
-from . import accounts, approvals, chats, codex_app, conversation, edits, ponytail, sources, tools
-from .approval_hook import APPROVERS
+from . import accounts, approvals, chats, codex_app, conversation, edits, pace, ponytail, quotas, sources, tools
+from .approval_hook import APPROVERS, TEST_COMMAND
 from .install import AGENTS, change_hooks, hook_status, refresh
 
 LOCAL = {"127.0.0.1", "::1"}
 ORDER = ["approval", "waiting", "error", "working", "done", "idle", "ended"]
 KEEP = 12 * 3600
+DISMISS_KEEP = 7 * 86400
 CODEX_SWEEP = 300
 CODEX_RECENT_DAYS = 3
 EMIT_GAP = 0.15
 NAMES = {"claude": "Claude", "codex": "Codex", "copilot": "Copilot", "gemini": "Gemini", "cursor": "Cursor",
          "muse": "Muse", "antigravity": "Antigravity", "opencode": "OpenCode", "amp": "Amp", "hermes": "Hermes"}
 APPROVAL_TIMEOUT = 45
+REPLY_TIMEOUT = 300
+CONFIRM_WINDOW = 10
+AWAY_AFTER = 60
+SCREEN_GRACE = 3
+QUOTA_EVERY = 180
+QUOTA_LONGEST = 900
+USAGE_REFRESH_EVERY = 60
+COST_EVERY = 900
+READING = {"read", "glob", "grep", "ls", "notebookread", "read_file", "view", "list_directory", "search_file_content"}
+SEARCHING = {"websearch", "webfetch", "google_web_search", "web_fetch"}
 RESOLVED_KEEP = 20
 PUBLIC_FIELDS = ("id", "kind", "tool", "app", "project", "expires", "since")
 PRIVATE_SESSION = ("log", "subagents", "files", "cwd")
@@ -40,7 +51,7 @@ SILENT = 600
 USAGE_FRESH = 3600
 QUOTA_WINDOWS = [["all", "agents.both_windows"], ["five_hour", "agents.5_hours"], ["seven_day", "agents.7_days"]]
 USAGE_SILENT = 600
-ACCOUNTS = {"claude": 1800, "codex": 1800, "gemini": 300}
+ACCOUNTS = {"claude": 60, "codex": 60, "gemini": 300}
 MAX_DIFFS = 200
 CODEX_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.I)
 CLAUDE_EVENTS = {
@@ -161,6 +172,11 @@ class Agents(Plugin):
         field("notify_approval", "agents.alert_me_when_a_session_needs", kind="bool", default=True, quick=True),
         field("notify_done", "agents.alert_me_when_a_session_finishes", kind="bool", default=True, quick=True),
         field("free_answer", "agents.offer_a_free_answer", kind="bool", default=True, help="agents.free_answer_hint"),
+        field("confirm_risky", "agents.confirm_risky_actions", kind="bool", default=True, help="agents.confirm_risky_hint"),
+        field("only_away", "agents.only_when_away", kind="bool", default=False, help="agents.only_when_away_hint"),
+        field("need_screen", "agents.only_with_a_screen", kind="bool", default=True, help="agents.only_with_a_screen_hint"),
+        field("reply_on_stop", "agents.reply_on_stop", kind="bool", default=False, help="agents.reply_on_stop_hint"),
+        field("cursor_approvals", "agents.cursor_approvals", kind="bool", default=False, help="agents.cursor_approvals_hint"),
         field("codex", "agents.read_codex_sessions", kind="bool", default=True),
         field("account_usage", "agents.read_account_usage_with_sign_in", kind="bool", default=True,
               help="agents.account_usage_hint"),
@@ -176,7 +192,9 @@ class Agents(Plugin):
                   choices=[["all", "agents.all_agents"], *[[agent, name] for agent, name in NAMES.items()]]),
             field("expand", "agents.open_details_on_tap", kind="bool", default=True),
         ]),
-        dict(type="agents.usage", may=[], label="agents.ai_agent_usage", icon="battery", w=4, h=4, fields=[]),
+        dict(type="agents.usage", may=["agents.refresh_usage"], label="agents.ai_agent_usage", icon="battery", w=4, h=4, fields=[
+            field("cost", "agents.show_cost", kind="bool", default=False, help="agents.show_cost_hint"),
+        ]),
     ]
 
     async def start(self):
@@ -202,11 +220,21 @@ class Agents(Plugin):
         self.gemini_chats = {}
         self.store = self.data_dir / "agents.usage.json"
         self.claude_usage = read_json(self.store, {})
+        self.dismissed_store = self.data_dir / "agents.dismissed.json"
+        self.dismissed = read_json(self.dismissed_store, {})
         self.claude_version = ""
         self.gemini_usage = {}
         self.account_next, self.account_task = {}, None
+        self.usage_backoff = set()
+        self.usage_read_at = {}
+        self.usage_refresh_task, self.usage_refresh_at = None, float("-inf")
         self.quota_seen, self.started, self.session_files, self.reset_seen = {}, time.time(), {}, set()
         self.hooked = set()
+        self.armed = {}
+        self.probe = None
+        self.providers, self.quota_next, self.quota_fails = {}, {}, {}
+        self.codexbar, self.codexbar_next, self.cost, self.cost_next = {}, 0, None, 0
+        self.quota_task = None
         asyncio.get_running_loop().run_in_executor(None, self._refresh_hooks)
 
     def _refresh_hooks(self):
@@ -218,7 +246,16 @@ class Agents(Plugin):
     async def stop(self):
         if self.emit_timer:
             self.emit_timer.cancel()
+        tasks = [task for name in ("usage_refresh_task", "account_task", "quota_task", "codex_task")
+                 if (task := getattr(self, name, None)) and not task.done()]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
         self.defer_pending_approvals()
+        if getattr(self, "probe", None):
+            self.probe.close()
+            self.probe = None
 
     def defer_pending_approvals(self):
         approvals = getattr(self, "pending", None)
@@ -229,10 +266,13 @@ class Agents(Plugin):
                 pending["answer"].set_result(None)
         approvals.clear()
 
-    def _settle(self, key, thread=None, done=None, outcome="elsewhere", prompt=None, same=True, before=float("inf")):
+    def _settle(self, key, thread=None, done=None, outcome="elsewhere", prompt=None, same=True, before=float("inf"), replies=False):
         for pending in self.pending.values():
             asked = pending["event"]
             if pending["key"] != key or pending["answer"].done() or pending["at"] > before:
+                continue
+            # A reply card is the end of a turn: only a new turn (a prompt, a tool) or the end of the session clears it.
+            if bool(pending.get("reply")) != replies:
                 continue
             if thread is not None and str(asked.get("agent_id") or "") != thread:
                 continue
@@ -260,7 +300,7 @@ class Agents(Plugin):
                 ("GET", "diff", self.diff), ("GET", "subagent", self.subagent), ("GET", "conversation", self.conversation), ("POST", "dismiss", self.dismiss),
                 ("GET", "git", self.git),
                 ("GET", "codex-limits", self.codex_limits), ("POST", "codex-reset", self.codex_reset),
-                *[("POST", agent, self.agent_hook) for agent in AGENTS],
+                *[("POST", agent, self.agent_hook) for agent in AGENTS], ("POST", "claude-reply", self.reply_hook),
                 *[("POST", f"{agent}-approval", self.approval_hook) for agent in APPROVERS]]
 
 
@@ -286,8 +326,13 @@ class Agents(Plugin):
                         kind="attention")
         elif status == "error":
             self.notify(self.t("agents.who_stopped_on_an_error", who=who), where, who, open=target, kind="error")
-        elif status == "done" and previous == "working" and self.config.get("notify_done", True):
+        elif status == "done" and previous == "working" and self.config.get("notify_done", True) and not self._replying(session):
             self.notify(self.t("agents.who_is_done", who=who), where, who, open=target, kind="done")
+
+    def _replying(self, session):
+        """True while a reply card waits for this session: its own banner says the turn is over."""
+        key = (session["agent"], session["id"])
+        return any(p.get("reply") and p["key"] == key and not p["answer"].done() for p in getattr(self, "pending", {}).values())
 
     @staticmethod
     def _log(session, entry):
@@ -386,7 +431,12 @@ class Agents(Plugin):
         tokens = conversation.context(state.get("usage"), state.get("model"), s.get("window"))
         cost, relay = state.get("cost"), state.get("relay")
         changed = (title and title != s.get("title")) or (tokens and tokens != s.get("tokens")) or (
-            cost and cost != s.get("cost")) or (relay and relay != s.get("relay"))
+            cost and cost != s.get("cost")) or (relay and relay != s.get("relay")) or (
+            state.get("totals") and state["totals"] != s.get("usage")) or (state.get("model") and state["model"] != s.get("model"))
+        if state.get("model"):
+            s["model"] = state["model"][:60]
+        if state.get("totals"):
+            s["usage"] = state["totals"]
         if title:
             s["title"] = title
         if tokens:
@@ -448,6 +498,10 @@ class Agents(Plugin):
             if pending["key"] == key and not pending["answer"].done():
                 pending["answer"].set_result(None)
         gone = self.sessions.pop(key, None)
+        now = time.time()
+        self.dismissed = {k: at for k, at in self.dismissed.items() if now - at < DISMISS_KEEP}
+        self.dismissed[f"{key[0]}:{key[1]}"] = now
+        write_json(self.dismissed_store, self.dismissed)
         for sub_key in [k for k in self.sub_files if k[:2] == key]:
             del self.sub_files[sub_key]
         for entry in (gone or {}).get("log", []):
@@ -609,7 +663,7 @@ class Agents(Plugin):
             "working": sum(s["status"] == "working" for s in sessions),
         }
         for name, usage in (("claude", self.claude_usage), ("codex", self.codex_usage[1]), ("gemini", self.gemini_usage)):
-            windows = {k: v for k, v in (usage or {}).items() if isinstance(v, dict) and v.get("resets_at", 0) > now}
+            windows = pace.windows(usage, now)
             if windows:
                 self._quota_alerts(name, windows, now)
                 state[name] = {**windows, **{k: usage[k] for k in ("plan", "credits", "stale") if usage.get(k)}}
@@ -623,10 +677,40 @@ class Agents(Plugin):
             state.setdefault("claude", {})["resets"] = banked
         for name, found in (("claude", banked), ("codex", resets)):
             self._reset_alert(name, found, now)
+        if self.config.get("account_usage", True):
+            providers = self._providers(state, now)
+            if providers:
+                state["providers"] = providers
+            if self.cost and self._wants_cost():
+                state["cost"] = self.cost
         self.publish({r["id"]: r for requests in approvals.values() for r in requests}, part="approvals")
         self.resolved = {rid: r for rid, r in self.resolved.items() if now - r["at"] < RESOLVED_KEEP}
         self.publish(dict(self.resolved), part="resolved")
         self.publish(state)
+
+    def _providers(self, state, now):
+        """Grok, Vibe, Z.ai, Ollama and CodexBar's providers, each with its live windows and their pace. A reading of
+        DashHub's own (Claude, Codex, Gemini, or a provider read directly) wins over CodexBar's."""
+        out = {}
+        for pid, found in {**self.codexbar, **self.providers}.items():
+            if pid in state:
+                continue
+            windows = {}
+            for key, w in found["windows"].items():
+                if w.get("resets_at") and w["resets_at"] <= now:
+                    continue
+                found_pace = pace.pace(w["pct"], w.get("resets_at"), pace.span_of(key, w), now)
+                windows[key] = {**w, "pace": found_pace} if found_pace else w
+            money = any(found.get(k) is not None for k in ("prepaid_usd", "left_usd", "purchased_usd", "credits"))
+            if windows or money:
+                out[pid] = {**found, "windows": windows}
+        return out
+
+    def _wants_cost(self):
+        deck = getattr(self.host, "deck", None)
+        pages = deck.get("pages") if isinstance(deck, dict) else None
+        return any(isinstance(w, dict) and w.get("type") == "agents.usage" and w.get("cost")
+                   for page in pages or () if isinstance(page, dict) for w in page.get("widgets") or ())
 
     def redact(self, key, value):
         # View-only screens see that a request waits and until when, never the command, the paths, the plan or the answers.
@@ -640,9 +724,69 @@ class Agents(Plugin):
         return value
 
     def hide_commands(self, key, value):
+        if key == "agents_approvals" and isinstance(value, dict) and any(r.get("reply") for r in value.values()):
+            # What Claude said is the conversation: a screen that may not see it gets the card without it.
+            generic = self.t("agents.reply_prompt")
+            return {rid: {**r, "detail": generic, "message": "", "questions": [{**q, "question": generic} for q in r.get("questions", [])]}
+                    if r.get("reply") else r for rid, r in value.items()}
         if key != "agents" or not isinstance(value, dict):
             return value
         return {**value, "sessions": [_without_commands(session) for session in value.get("sessions", [])]}
+
+    async def _away(self):
+        """True when the PC has had no keyboard or mouse input for a minute or is locked. Unknown counts as away, so a
+        PC whose idle time can't be read keeps sending requests to the Hub, as without the option."""
+        try:
+            if self.probe is None:
+                from dashhub.activity_native import IdleProbe
+                self.probe = IdleProbe()
+            sample = await self.probe.read(threshold=AWAY_AFTER)
+        except Exception:
+            return True
+        return bool(sample.locked) or sample.idle_seconds is None or sample.idle_seconds >= AWAY_AFTER
+
+    async def _screen(self):
+        """True while a screen (the Hub, a phone, the editor) is connected. A screen that is reconnecting gets a moment."""
+        clients = getattr(self.host, "clients", None)
+        if clients is None:
+            return True
+        for _ in range(SCREEN_GRACE * 4):
+            if clients:
+                return True
+            await asyncio.sleep(0.25)
+        return bool(clients)
+
+    async def _hand_back(self):
+        """Why a request goes straight back to the agent's own dialog, or None when the Hub may take it."""
+        if self.config.get("only_away", False) and not await self._away():
+            return "present"
+        if self.config.get("need_screen", True) and not await self._screen():
+            return "no_screen"
+        return None
+
+    async def _wait(self, req, pending):
+        """(decision, outcome) once the request is answered, expires or its hook goes away. Never a default yes."""
+        answer = pending["answer"]
+        while not answer.done():
+            remaining = pending["expires"] - time.monotonic()
+            closing = not req.transport or req.transport.is_closing()
+            if remaining <= 0 or closing:
+                return None, "disconnected" if closing else "expired"
+            await asyncio.wait({answer}, timeout=min(remaining, 1))
+        decision = answer.result()
+        return decision, pending.get("outcome") or ("answered" if decision else "deferred")
+
+    def _close(self, request_id, pending, outcome):
+        self.resolved[request_id] = {"state": outcome, "at": time.time(), "app": pending["public"]["app"]}
+        self.armed.pop(request_id, None)
+        if self.pending.pop(request_id, None) is pending:
+            key = pending["key"]
+            s = self.sessions.get(key)
+            # A hook killed by the agent means its dialog was denied or interrupted, and no later hook says so.
+            if outcome == "disconnected" and not pending.get("reply") and s and s["status"] in ("approval", "waiting") and all(
+                    p["key"] != key for p in self.pending.values()):
+                self._set(s, "idle", quiet=True)
+            self._emit()
 
     async def approval_hook(self, req):
         if req.remote not in LOCAL or req.headers.get("Origin"):
@@ -661,11 +805,22 @@ class Agents(Plugin):
             raise web.HTTPBadRequest()
         if agent == "codex" and not self.config.get("codex", True):
             return web.json_response({})
+        if agent == "cursor" and not self.config.get("cursor_approvals", False):
+            return web.json_response({})
         self.hooked.add(agent)
         kind = approvals.kind_of(agent, event)
         info = ("", "") if kind else approvals.describe(agent, event)
         if not info or len(self.pending) >= 30:
             self._event(agent, event)
+            return web.json_response({})
+        why = await self._hand_back()
+        if why:
+            if why == "present":
+                # At the PC: the agent asks in its own window, and the Hub only shows the session waiting.
+                self._set(self._session(agent, sid), "approval", what(event), quiet=True)
+                self._emit(soon=True)
+            else:
+                self._event(agent, event)
             return web.json_response({})
         tool, detail = info
         key = (agent, sid)
@@ -674,6 +829,7 @@ class Agents(Plugin):
         if cwd and session["project"] == "Session":
             session["project"] = project_of(cwd)
         extra = {}
+        risky = not kind and self.config.get("confirm_risky", True) and approvals.risky(event)
         if kind == "question":
             extra["questions"] = approvals.questions(event)
             extra["other"] = bool(self.config.get("free_answer", True))
@@ -683,13 +839,16 @@ class Agents(Plugin):
             tool, extra["plan"] = self.t("agents.plan_ready"), event["tool_input"]["plan"][:20000]
             options, decisions = approvals.plan_choices(event)
         else:
-            options, decisions = approvals.choices(agent, event)
+            # A risky action never offers a lasting rule from the Hub: that is better made at the PC, where it can be read.
+            options, decisions = approvals.choices(agent, event, rules=not risky)
+        if risky:
+            extra["risky"] = True
         self._set(session, "waiting" if kind else "approval", tool, quiet=True)
         request_id = uuid.uuid4().hex
         answer = asyncio.get_running_loop().create_future()
         pending = {
             "key": key, "answer": answer, "decisions": decisions, "transport": req.transport, "event": event, "agent": agent,
-            "at": time.time(),
+            "at": time.time(), "risky": risky,
             "expires": time.monotonic() + (ASK_TIMEOUT if kind else APPROVAL_TIMEOUT),
             "public": {"id": request_id, "kind": kind or "permission", "tool": tool, "detail": detail, "cwd": cwd,
                        "app": NAMES[agent], "project": session["project"], "options": options,
@@ -703,27 +862,91 @@ class Agents(Plugin):
                 title = "agents.who_is_waiting_for_your_answer" if kind else "agents.who_is_waiting_for_permission"
                 self.notify(self.t(title, who=NAMES[agent]), f"{session['project']} · {tool}",
                             NAMES[agent], sticky=True, approval_id=request_id, open={"agent": agent, "id": sid}, kind="attention")
-            while not answer.done():
-                remaining = pending["expires"] - time.monotonic()
-                if remaining <= 0 or not req.transport or req.transport.is_closing():
-                    # Never a default yes: an empty reply sends the request back to the agent's own dialog.
-                    outcome = "disconnected" if not req.transport or req.transport.is_closing() else "expired"
-                    return web.json_response({})
-                await asyncio.wait({answer}, timeout=min(remaining, 1))
-            decision = answer.result()
-            outcome = pending.get("outcome") or ("answered" if decision else "deferred")
+            decision, outcome = await self._wait(req, pending)
             return web.json_response({"hookSpecificOutput": {
                 "hookEventName": "PermissionRequest", "decision": decision,
             }} if decision else {})
         finally:
-            self.resolved[request_id] = {"state": outcome, "at": time.time(), "app": NAMES[agent]}
-            if self.pending.pop(request_id, None) is pending:
-                s = self.sessions.get(key)
-                # A hook killed by the agent means its dialog was denied or interrupted, and no later hook says so.
-                if outcome == "disconnected" and s and s["status"] in ("approval", "waiting") and all(
-                        p["key"] != key for p in self.pending.values()):
-                    self._set(s, "idle", quiet=True)
-                self._emit()
+            self._close(request_id, pending, outcome)
+
+    async def reply_hook(self, req):
+        """Claude Code's waiting Stop hook: with "Reply to Claude Code" on, the end of a turn becomes a card with a text
+        field. A typed reply goes back as {"decision": "block", "reason": text}, which Claude Code takes as its next
+        instruction. Done, no screen, the time running out or the session going on in the terminal end the turn as usual.
+        stop_hook_active (Claude already went on once after a Stop hook) is not a reason to stay quiet here: every
+        continuation needs a person to type it, so this can never loop by itself."""
+        if req.remote not in LOCAL or req.headers.get("Origin"):
+            raise web.HTTPForbidden()
+        if req.content_type != "application/json":
+            raise web.HTTPUnsupportedMediaType()
+        try:
+            event = await req.json()
+        except ValueError:
+            raise web.HTTPBadRequest()
+        if not isinstance(event, dict) or event.get("hook_event_name") != "Stop":
+            raise web.HTTPBadRequest()
+        sid = event.get("session_id")
+        if not isinstance(sid, str) or not sid or len(sid) > 200:
+            raise web.HTTPBadRequest()
+        if (not self.config.get("reply_on_stop", False) or str(event.get("entrypoint") or "").startswith("sdk")
+                or len(self.pending) >= 30 or await self._hand_back()):
+            return web.json_response({})
+        self.hooked.add("claude")
+        key = ("claude", sid)
+        session = self._session("claude", sid)
+        cwd = str(event.get("cwd") or "")[:2048]
+        if cwd and session["project"] == "Session":
+            session["project"] = project_of(cwd)
+        said = str(event.get("last_assistant_message") or "").strip()
+        said = said[:3000] + "…" if len(said) > 3000 else said
+        prompt = self.t("agents.reply_prompt")
+        first = next((line.strip() for line in said.splitlines() if line.strip()), "")
+        request_id = uuid.uuid4().hex
+        tool = self.t("agents.who_finished_reply", who=NAMES["claude"])
+        pending = {
+            "key": key, "answer": asyncio.get_running_loop().create_future(), "decisions": {"done": None}, "reply": True,
+            "transport": req.transport, "event": event, "agent": "claude", "at": time.time(),
+            "expires": time.monotonic() + REPLY_TIMEOUT,
+            "public": {"id": request_id, "kind": "question", "reply": True, "tool": tool,
+                       "detail": (first[:197] + "…" if len(first) > 200 else first) or prompt, "cwd": cwd, "app": NAMES["claude"],
+                       "project": session["project"], "message": said, "other": True,
+                       "questions": [{"question": said or prompt, "header": "", "options": [], "multiSelect": False}],
+                       "options": [{"id": "done", "label": self.t("agents.done_no_reply")}],
+                       "since": round(time.time()), "expires": round(time.time() + REPLY_TIMEOUT)},
+        }
+        self.pending[request_id] = pending
+        outcome = "disconnected"
+        try:
+            self._emit()
+            if self.config.get("notify_done", True):
+                self.notify(tool, session["project"], NAMES["claude"], sticky=True, approval_id=request_id,
+                            open={"agent": "claude", "id": sid}, kind="done")
+            decision, outcome = await self._wait(req, pending)
+            return web.json_response({"decision": "block", "reason": decision} if decision else {})
+        finally:
+            self._close(request_id, pending, outcome)
+
+    def _arm(self, request_id, pending, who):
+        """First tap on Allow for a risky action: the button asks for a second tap from the same screen."""
+        self.armed[request_id] = (who, time.monotonic() + CONFIRM_WINDOW)
+        pending.setdefault("labels", {o["id"]: o["label"] for o in pending["public"]["options"]})
+        pending["public"]["options"] = [{**o, "label": self.t("agents.tap_again_to_allow")} if o["id"] == "allow" else o
+                                        for o in pending["public"]["options"]]
+        self._emit()
+        try:
+            asyncio.get_running_loop().call_later(CONFIRM_WINDOW, self._disarm, request_id, pending)
+        except RuntimeError:
+            pass
+
+    def _disarm(self, request_id, pending):
+        armed = self.armed.get(request_id)
+        if armed and time.monotonic() < armed[1]:
+            return
+        self.armed.pop(request_id, None)
+        labels = pending.get("labels") or {}
+        pending["public"]["options"] = [{**o, "label": labels.get(o["id"], o["label"])} for o in pending["public"]["options"]]
+        if request_id in self.pending:
+            self._emit()
 
     async def decide(self, req):
         if req.content_type != "application/json":
@@ -744,7 +967,10 @@ class Agents(Plugin):
         ):
             raise web.HTTPConflict(text=self.t("agents.this_request_is_no_longer_pending"))
         kind = pending["public"]["kind"]
-        if kind == "question" and choice == "answer":
+        if pending.get("reply"):
+            decision = self._reply_text(choice, body)
+            pending["outcome"] = "answered"
+        elif kind == "question" and choice == "answer":
             try:
                 decision = approvals.answer(pending["agent"], pending["event"], pending["public"]["questions"], body.get("answers"))
             except ValueError:
@@ -756,14 +982,34 @@ class Agents(Plugin):
                 if not isinstance(message, str) or not message.strip():
                     raise web.HTTPBadRequest(text=self.t("agents.say_what_to_change"))
                 decision = {**decision, "message": message.strip()[:4000]}
+            if pending.get("risky") and choice == "allow":
+                armed = self.armed.get(request_id)
+                if not armed or armed[0] != (req.remote or "") or time.monotonic() >= armed[1]:
+                    self._arm(request_id, pending, req.remote or "")
+                    return web.json_response({"ok": True, "confirm": True})
         else:
             raise web.HTTPBadRequest(text=self.t("agents.this_option_isnt_available"))
         pending["answer"].set_result(decision)
         session = self.sessions.get(pending["key"])
-        if session and session["status"] in ("approval", "waiting") and choice != "defer":
+        if session and (session["status"] in ("approval", "waiting") or pending.get("reply") and decision) and choice not in ("defer", "done"):
             self._set(session, "working", quiet=True)
         self._emit()
         return web.json_response({"ok": True})
+
+    def _reply_text(self, choice, body):
+        """The reply typed on the Hub, from the session sheet ("reply") or the core question form ("answer"); None for Done."""
+        if choice == "done":
+            return None
+        if choice == "reply":
+            text = body.get("message")
+        elif choice == "answer" and isinstance(body.get("answers"), dict) and len(body["answers"]) == 1:
+            given = next(iter(body["answers"].values()))
+            text = given.get("other") if isinstance(given, dict) else None
+        else:
+            raise web.HTTPBadRequest(text=self.t("agents.this_option_isnt_available"))
+        if not isinstance(text, str) or not text.strip():
+            raise web.HTTPBadRequest(text=self.t("agents.type_a_reply"))
+        return text.strip()[:4000]
 
     def _session(self, agent, sid):
         return self.sessions.setdefault((agent, sid), {
@@ -808,6 +1054,7 @@ class Agents(Plugin):
         key = (agent, sid)
         if name == "SessionEnd":
             self._settle(key, outcome="disconnected")
+            self._settle(key, outcome="disconnected", replies=True)
             ended = self.sessions.get(key)
             self.briefs.pop(key, None)
             if ended and ended.get("log"):
@@ -820,6 +1067,9 @@ class Agents(Plugin):
         if name in TURN_EVENTS or name in TOOL_DONE:
             self._settle(key, str(e.get("agent_id") or ""), e if name in TOOL_DONE else None, prompt=e.get("prompt_id"),
                          same=name != "UserPromptSubmit")
+        if name in ("UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure") and not e.get("agent_id"):
+            # The session went on in the terminal. A late async hook of the turn that just ended is not that, hence the second.
+            self._settle(key, before=time.time() - 1, replies=True)
         s = self._session(agent, sid)
         s["seen"] = time.time()
         if name in ("Stop", "StopFailure", "UserPromptSubmit") or (agent == "gemini" and name in ("PreToolUse", "PostToolUse")):
@@ -837,6 +1087,8 @@ class Agents(Plugin):
         sub = self._claude_sub(s, e, name)
         if name in ("SubagentStart", "SubagentStop"):
             return self._emit(soon=True)
+        if not sub:
+            self._details(s, e, name)
         status = CLAUDE_EVENTS.get(name)
         detail = ""
         if name == "PermissionRequest":
@@ -887,6 +1139,32 @@ class Agents(Plugin):
                     counts = {"edits": len(changes)}
                 if counts:
                     self._activity_marker("edit", s, e.get("tool_use_id"), **counts)
+
+    @staticmethod
+    def _details(s, e, name):
+        """Turn timer, last tool and what the session is doing (reading, searching, testing, the last test result)."""
+        now = round(time.time())
+        tool = str(e.get("tool_name") or "")
+        if name == "UserPromptSubmit" or (name == "PreToolUse" and "took" in s.get("turn", {"took": 0})):
+            s["turn"] = {"at": now}
+            if name == "UserPromptSubmit":
+                s.pop("tests", None)
+        if name in ("Stop", "StopFailure") and s.get("turn") and "took" not in s["turn"]:
+            s["turn"]["took"] = max(0, now - s["turn"]["at"])
+        if name in ("Stop", "StopFailure", "SessionStart"):
+            s.pop("doing", None)
+        if name == "PreToolUse" and tool:
+            s["tool"] = tool[:60]
+            command = (e.get("tool_input") or {}).get("command") if isinstance(e.get("tool_input"), dict) else None
+            doing = ("reading" if tool.lower() in READING else "searching" if tool.lower() in SEARCHING
+                     else "testing" if isinstance(command, str) and TEST_COMMAND.search(command) else None)
+            if doing:
+                s["doing"] = doing
+            else:
+                s.pop("doing", None)
+        if name in ("PostToolUse", "PostToolUseFailure") and e.get("tests") in ("ok", "fail"):
+            s["tests"] = {"ok": e["tests"] == "ok", "at": now}
+            s.pop("doing", None)
 
     def _update(self, s, e):
         """Title, tokens and net file changes sent by the OpenCode bridge."""
@@ -999,7 +1277,7 @@ class Agents(Plugin):
                 sub = self._sub(s, filename[-36:], parent["type"], parent["name"])
                 sub["conv"] = True
                 self.sub_files[(*key, filename[-36:])] = path
-            seen = False
+            seen = 0
             for raw in lines:
                 if not raw.strip():
                     continue
@@ -1009,13 +1287,18 @@ class Agents(Plugin):
                     continue
                 payload = o.get("payload") if isinstance(o.get("payload"), dict) else {}
                 kind = payload.get("type") or ""
+                stamp, limited = max(stamp_of(o.get("timestamp")), 1), False
                 if isinstance(payload.get("cwd"), str) and payload["cwd"] and not parent:
                     s["project"], s["cwd"] = project_of(payload["cwd"]), payload["cwd"][:2048]
+                if o.get("type") == "turn_context" and not parent:
+                    s.update({k: str(payload[k])[:60] for k in ("model", "effort") if isinstance(payload.get(k), str) and payload[k]})
                 target = sub or s
+                if not parent and o.get("type") == "response_item" and kind in ("custom_tool_call", "function_call", "local_shell_call"):
+                    s["tool"] = str(payload.get("name") or "shell")[:60]
                 if o.get("type") == "response_item" and kind in ("custom_tool_call", "function_call", "local_shell_call"):
                     patch = edits.patch_text(payload.get("input") or payload.get("arguments"))
                     for file, change in edits.from_patch(patch) if patch else []:
-                        seen = True
+                        seen = max(seen, stamp)
                         self._edit(s, file, change, by=sub and (sub["name"] or sub["type"]))
                     text = tools.line(payload.get("name") or "shell", payload.get("arguments") or payload.get("input")
                                       or payload.get("action"), s.get("cwd", ""))
@@ -1041,7 +1324,7 @@ class Agents(Plugin):
                     elif kind == "patch_apply_end" and (counts := _activity_patch(payload)):
                         self._activity_marker("edit", s, payload.get("call_id"), stamp_of(o.get("timestamp")), **counts)
                 if kind in ("collab_agent_spawn_end", "collab_close_end") and not parent:
-                    seen = True
+                    seen = max(seen, stamp)
                     self._codex_collab(s, kind, payload)
                     continue
                 if kind == "token_count" and payload.get("rate_limits"):
@@ -1051,8 +1334,18 @@ class Agents(Plugin):
                 if last.get("total_tokens") and info.get("model_context_window") and not parent:
                     size, used = int(info["model_context_window"]), int(last["total_tokens"])
                     s["tokens"] = {"used": used, "size": size, "pct": min(100, round(used * 100 / size))}
+                total = info.get("total_token_usage") if isinstance(info.get("total_token_usage"), dict) else None
+                if total and not parent:
+                    s["usage"] = {short: int(total.get(name) or 0) for name, short in (
+                        ("input_tokens", "in"), ("output_tokens", "out"), ("cached_input_tokens", "cache_read"),
+                        ("reasoning_output_tokens", "reasoning"))}
+                if not parent and kind in ("task_started", "task_complete", "turn_aborted") and (at := stamp_of(o.get("timestamp"))) > 0:
+                    if kind == "task_started":
+                        s["turn"] = {"at": round(at)}
+                    elif s.get("turn") and "took" not in s["turn"]:
+                        s["turn"]["took"] = max(0, round(at - s["turn"]["at"]))
                 if sub and kind in ("task_started", "task_complete", "turn_aborted"):
-                    seen = True
+                    seen = max(seen, stamp)
                     if kind == "task_started":
                         sub.update(status="working", since=time.time())
                     else:
@@ -1062,7 +1355,11 @@ class Agents(Plugin):
                 if status:
                     self._settle(key, before=stamp_of(o.get("timestamp")))
                     asked = s.pop("asked", False)
-                    if kind == "task_complete" and payload.get("error"):
+                    error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
+                    limited = kind == "task_complete" and error.get("codex_error_info") == "usage_limit_exceeded"
+                    if limited:
+                        status = "done"
+                    elif kind == "task_complete" and payload.get("error"):
                         status = "error"
                     elif kind == "task_complete" and asked:
                         status = "waiting"
@@ -1071,15 +1368,18 @@ class Agents(Plugin):
                 elif kind in ("error", "stream_error"):
                     status = "error"
                 if status:
-                    seen = True
+                    seen = max(seen, stamp)
                     detail = str(payload.get("command") or "")[:90] if status == "approval" else ""
-                    self._set(s, status, detail, quiet=first)
+                    if status == "done" and limited:
+                        detail = self.t("agents.usage_limit_reached")
+                    self._set(s, status, detail, quiet=first or limited)
             if sub and sub["status"] == "working":
                 sub["detail"] = self._activity(sub)
             elif not sub and s["status"] == "working" and s.get("calls"):
                 s["detail"] = self._activity(s)
             s["seen"] = max(s.get("seen", 0), mtime)
-            if seen or key in self.sessions:
+            # A dismissed session comes back only for activity after the dismissal, not for a rollout Codex reopened or reread after a restart.
+            if seen > self.dismissed.get(f"codex:{key[1]}", 0) or key in self.sessions:
                 if s["project"] == "Codex":
                     s["project"] = self._codex_project(path)
                 if first:
@@ -1357,24 +1657,31 @@ class Agents(Plugin):
                 changed = True
         return changed
 
-    async def _accounts(self):
+    async def _accounts(self, force=False):
         """Account usage read with the agents' sign-in tokens. Claude is read anyway once its status line has been silent for a while (the VS Code extension never runs it)."""
         now = time.time()
         silent = now - self.claude_usage.get("at", 0) > USAGE_SILENT
         for name, every in ACCOUNTS.items():
-            if now < self.account_next.get(name, 0) or not (self.config.get("account_usage", True) or name == "claude" and silent):
+            if not (self.config.get("account_usage", True) or name == "claude" and silent):
+                continue
+            if now < self.account_next.get(name, 0) and not self._can_refresh(name, now, force):
                 continue
             self.account_next[name] = now + every
+            self.usage_backoff.discard(name)
+            self.usage_read_at[name] = now
             try:
                 found = await asyncio.to_thread(getattr(accounts, name), self.claude_version)
             except accounts.Later as wait:
                 self.account_next[name] = now + wait.seconds
+                self.usage_backoff.add(name)
                 continue
             except accounts.Stale:
+                self.usage_backoff.add(name)
                 if name == "claude" and self.claude_usage:
                     self.claude_usage["stale"] = True
                 continue
             except (OSError, ValueError, KeyError, AttributeError, TypeError):
+                self.usage_backoff.add(name)
                 continue
             if name == "claude" and found:
                 self.claude_usage = {**self.claude_usage, **found, "stale": False, "at": int(time.time())}
@@ -1402,8 +1709,107 @@ class Agents(Plugin):
                 await asyncio.to_thread(self._copilot, s)
             elif key[0] == "gemini":
                 await asyncio.to_thread(self._gemini, key, s)
-        if not (self.account_task and not self.account_task.done()):
-            self.account_task = asyncio.create_task(self._accounts())
+        self._quiet_sessions()
+        if not (self.usage_refresh_task and not self.usage_refresh_task.done()):
+            if not (self.account_task and not self.account_task.done()):
+                self.account_task = asyncio.create_task(self._accounts())
+            if accounts_on and not (self.quota_task and not self.quota_task.done()):
+                self.quota_task = asyncio.create_task(self._quotas())
+        self._emit(soon=True)
+
+    def _quiet_sessions(self):
+        """A session still marked working after 10 minutes without a hook or a transcript write stopped without telling us
+        (a lost Stop hook, hooks sent to another Hub), so it becomes idle instead of working forever."""
+        now = time.time()
+        for key, s in list(self.sessions.items()):
+            if key[0] == "codex" or s["status"] != "working":
+                continue
+            try:
+                written = os.path.getmtime(self.transcripts[key])
+            except (KeyError, OSError):
+                written = 0
+            if now - max(s.get("seen", 0), s["since"], written) > SILENT:
+                self._set(s, "idle", quiet=True)
+
+    @action("refresh_usage", "agents.refresh_usage", icon="refresh", hidden=True)
+    async def refresh_usage(self):
+        if self.usage_refresh_task and not self.usage_refresh_task.done():
+            return await asyncio.shield(self.usage_refresh_task)
+        now = time.monotonic()
+        if now - self.usage_refresh_at < USAGE_REFRESH_EVERY:
+            raise ValueError(self.t("agents.usage_refresh_cooldown"))
+        self.usage_refresh_at = now
+        self.usage_refresh_task = asyncio.create_task(self._refresh_usage())
+        await asyncio.shield(self.usage_refresh_task)
+
+    async def _refresh_usage(self):
+        running = [task for task in (self.account_task, self.quota_task) if task and not task.done()]
+        if running:
+            await asyncio.gather(*running, return_exceptions=True)
+        if self.config.get("account_usage", True):
+            await asyncio.gather(self._accounts(force=True), self._quotas(force=True))
+        elif self.config.get("codex", True) and codex_app.executable():
+            await self._codex_refresh()
+        self._emit()
+
+    def _can_refresh(self, name, now, force):
+        return (force and name not in self.usage_backoff and not self.quota_fails.get(name)
+                and now - self.usage_read_at.get(name, 0) >= USAGE_REFRESH_EVERY)
+
+    def _later(self, name, now, failed):
+        """Every 3 min while it works; after a failure 3, 6, 12 then 15 min."""
+        fails = self.quota_fails[name] = self.quota_fails.get(name, 0) + 1 if failed else 0
+        self.quota_next[name] = now + (min(QUOTA_LONGEST, QUOTA_EVERY * 2 ** (fails - 1)) if fails else QUOTA_EVERY)
+
+    async def _quotas(self, force=False):
+        """Grok, Mistral Vibe, Z.ai and Ollama Cloud quotas, then CodexBar's providers when it is installed."""
+        now = time.time()
+        for name, read in quotas.READERS.items():
+            if now < self.quota_next.get(name, 0) and not self._can_refresh(name, now, force):
+                continue
+            self.usage_backoff.discard(name)
+            self.usage_read_at[name] = now
+            try:
+                found = await asyncio.to_thread(read, now)
+            except accounts.Later as wait:
+                self.quota_next[name] = now + wait.seconds
+                self.usage_backoff.add(name)
+                continue
+            except accounts.Stale:
+                self.usage_backoff.add(name)
+                if name in self.providers:
+                    self.providers[name]["stale"] = True
+                self._later(name, now, False)
+                continue
+            except quotas.NotPlan:
+                found = None
+            except (OSError, ValueError, KeyError, AttributeError, TypeError):
+                self._later(name, now, True)
+                continue
+            self._later(name, now, False)
+            if found:
+                self.providers[name] = {**found, "at": int(now)}
+            else:
+                self.providers.pop(name, None)
+        path = await asyncio.to_thread(quotas.codexbar_path)
+        if not path:
+            self.codexbar, self.cost = {}, None
+        if path and (now >= self.quota_next.get("codexbar", 0) or self._can_refresh("codexbar", now, force)):
+            self.usage_read_at["codexbar"] = now
+            try:
+                text, _ = await asyncio.to_thread(quotas.codexbar_run, path, "usage", "--json")
+                self.codexbar = quotas.codexbar_parse(text)
+                self._later("codexbar", now, False)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                self._later("codexbar", now, True)
+        if path and self._wants_cost() and now >= self.quota_next.get("cost", 0):
+            try:
+                text, _ = await asyncio.to_thread(quotas.codexbar_run, path, "cost", "--days", "30", "--format", "json")
+                self.cost = quotas.codexbar_cost(text)
+                self._later("cost", now, False)
+                self.quota_next["cost"] = now + COST_EVERY
+            except (OSError, ValueError, subprocess.SubprocessError):
+                self._later("cost", now, True)
         self._emit(soon=True)
 
 

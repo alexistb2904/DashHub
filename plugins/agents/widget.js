@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, registerOpener, Icon, openSheet, closeSheet, Approval, Markdown, t, locale, Empty } = window.DashHub;
+const { html, hooks, state, editing, access, run, registerWidget, registerOpener, Icon, openSheet, closeSheet, Approval, Markdown, TextField, t, locale, Empty } = window.DashHub;
 
 const STATUS = {
   approval: "agents.who_is_waiting_for_permission",
@@ -92,16 +92,54 @@ const askTitle = (s) => s.approvals?.length || s.status === "approval" ? "agents
   : s.status === "waiting" ? "agents.an_answer_is_needed" : "agents.the_session_stopped";
 const askIcon = (s) => s.status === "error" ? "alert" : s.status === "waiting" ? "chat" : "lock";
 
+// The end of a Claude Code turn, with what Claude said when this screen may read the conversation. A typed reply
+// becomes Claude's next instruction; Done lets the turn end.
+function ReplyPane({ id }) {
+  const r = state.value.agents_approvals?.[id];
+  const [text, setText] = hooks.useState("");
+  const [busy, setBusy] = hooks.useState(false);
+  const [note, setNote] = hooks.useState("");
+  if (!r || r.redacted) return html`<${Approval} id=${id} expanded />`;
+  const done = r.options?.find((o) => o.id === "done");
+  async function send(choice) {
+    if (busy || editing.value) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const res = await fetch("/p/agents/decide", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(choice === "reply" ? { id, choice, message: text } : { id, choice }),
+      });
+      if (!res.ok) setNote((await res.text()) || t("agents.the_reply_wasnt_sent"));
+    } catch {
+      setNote(t("agents.the_reply_wasnt_sent"));
+    }
+    setBusy(false);
+  }
+  return html`
+    <div class="as-reply">
+      ${r.message ? html`<div class="as-reply-said">${prose(r.message)}</div>` : html`<p class="as-reply-said">${r.detail}</p>`}
+      <${TextField} multiline rows=${3} value=${text} disabled=${busy} label=${t("agents.your_reply")}
+        placeholder=${t("agents.what_should_claude_do_next")} onInput=${setText} />
+      <div class="as-reply-buttons">
+        <button class="us-btn primary" disabled=${busy || !text.trim()} onClick=${() => send("reply")}>${t("agents.send_reply")}</button>
+        ${done && html`<button class="us-btn" disabled=${busy} onClick=${() => send("done")}>${done.label}</button>`}
+      </div>
+      ${note && html`<p class="us-note" role="status">${note}</p>`}
+    </div>`;
+}
+
 function AskPane({ s }) {
   const [first, ...others] = s.approvals ?? [];
+  const reply = first && state.value.agents_approvals?.[first]?.reply ? state.value.agents_approvals[first] : null;
   return html`
     <section class="as-pane as-ask">
       <header class="as-ask-head">
-        <${Icon} name=${askIcon(s)} size=${22} />
-        <span class="as-ask-title">${t(askTitle(s))}</span>
+        <${Icon} name=${reply ? "chat" : askIcon(s)} size=${22} />
+        <span class="as-ask-title">${reply ? reply.tool : t(askTitle(s))}</span>
         ${others.length > 0 && html`<span class="as-ask-more">${t("agents.n_more", { n: others.length })}</span>`}
       </header>
-      ${first ? html`<${Approval} key=${first} id=${first} expanded />` : html`
+      ${reply ? html`<${ReplyPane} key=${first} id=${first} />` : first ? html`<${Approval} key=${first} id=${first} expanded />` : html`
         <div class="as-ask-body">
           ${s.choices ? html`<p class="as-ask-question">${s.detail}</p>` : s.detail && html`<code class="as-ask-detail">${s.detail}</code>`}
           ${s.choices?.length > 0 && html`
@@ -130,7 +168,48 @@ function EmptyPane({ s }) {
 const kilo = (n) => n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`;
 const minutes = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")}` : `${Math.round(m)} min`);
 const TESTS_TEXT = { pass: "agents.tests_passed", fail: "agents.tests_failed", stale: "agents.tests_out_of_date", none: "agents.tests_not_run" };
-const money = (n) => new Intl.NumberFormat(locale(), { style: "currency", currency: "USD" }).format(n);
+const money = (n, currency = "USD") => new Intl.NumberFormat(locale(), { style: "currency", currency }).format(n);
+const took = (sec) => (sec < 60 ? t("agents.n_sec", { n: Math.max(0, Math.round(sec)) }) : minutes(sec / 60));
+
+// Ticks every second while `live`, so a running turn's timer moves.
+function useNow(live) {
+  const [now, setNow] = hooks.useState(Date.now());
+  hooks.useEffect(() => {
+    if (!live) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [live]);
+  return now;
+}
+
+// Model, effort, the turn's timer, the session's tokens and its last tool, four to a row.
+function Facts({ s }) {
+  const running = s.turn && s.turn.took == null && ["working", "approval", "waiting"].includes(s.status);
+  const now = useNow(running);
+  const u = s.usage;
+  const rows = [
+    ["agents.model", s.model],
+    ["agents.effort", s.effort],
+    s.turn && (s.turn.took != null ? ["agents.last_turn", took(s.turn.took)] : running ? ["agents.current_turn", took(now / 1000 - s.turn.at)] : null),
+    ["agents.tokens_in_out", u && (u.in || u.out) ? `${kilo(u.in || 0)} / ${kilo(u.out || 0)}` : null],
+    ["agents.cache_read", u?.cache_read ? kilo(u.cache_read) : null],
+    ["agents.cache_written", u?.cache_write ? kilo(u.cache_write) : null],
+    ["agents.reasoning_tokens", u?.reasoning ? kilo(u.reasoning) : null],
+    ["agents.last_tool", s.tool],
+  ].filter((row) => row && row[1]);
+  if (!rows.length) return null;
+  return html`<dl class="as-facts">${rows.map(([key, value]) => html`<div key=${key}><dt>${t(key)}</dt><dd>${value}</dd></div>`)}</dl>`;
+}
+
+const DOING = { reading: "agents.doing_reading", searching: "agents.doing_searching", testing: "agents.doing_testing" };
+
+// What the session does right now, or how its last test run went (from the tests' own output, read on the PC).
+function Doing({ s }) {
+  if (s.tests && s.status !== "ended") {
+    return html`<span class=${`ag-doing ${s.tests.ok ? "ok" : "fail"}`}>${t(s.tests.ok ? "agents.tests_ok" : "agents.tests_failing")}</span>`;
+  }
+  return s.doing && s.status === "working" ? html`<span class="ag-doing">${t(DOING[s.doing])}</span>` : null;
+}
 const GIT_TEXT = { modified: "agents.still_changed", clean: "agents.committed_or_undone" };
 
 function FileList({ s, files, shown, onPick }) {
@@ -169,10 +248,21 @@ function FileList({ s, files, shown, onPick }) {
     </div>`;
 }
 
+// Folding the facts and subagents applies to every session on this screen.
+const DETAILS_KEY = "dashhub.agents.details";
+const savedDetails = () => { try { return localStorage.getItem(DETAILS_KEY) !== "hidden"; } catch { return true; } };
+
 function SessionSheet({ agent, id }) {
   const [picked, setPicked] = hooks.useState(null);
   const [talk, setTalk] = hooks.useState(null);
   const [view, setView] = hooks.useState("steps");
+  const [details, setDetails] = hooks.useState(savedDetails);
+  const toggleDetails = () => {
+    const next = !details;
+    setDetails(next);
+    if (!next) setTalk(null);
+    try { localStorage.setItem(DETAILS_KEY, next ? "shown" : "hidden"); } catch { /* private mode: kept until the sheet closes */ }
+  };
   const s = (state.value.agents?.sessions ?? []).find((x) => x.agent === agent && x.id === id);
   const request = s?.approvals?.[0];
   hooks.useEffect(() => { if (request) { setPicked(null); setTalk(null); } }, [request]);
@@ -190,6 +280,7 @@ function SessionSheet({ agent, id }) {
     || (asking ? null : view === "files" ? files[0] : changes[0] ?? files[0]);
   const added = files.reduce((n, e) => n + e.add, 0), removed = files.reduce((n, e) => n + e.del, 0);
   const pick = (diff) => { setPicked(diff); setTalk(null); };
+  const foldable = Boolean(s.model || s.effort || s.turn || s.usage || s.tool || Object.keys(s.subagents ?? {}).length);
   return html`
     <div class="sheet-body as">
       <header class="as-head">
@@ -207,9 +298,14 @@ function SessionSheet({ agent, id }) {
             ${s.ponytail.tokens > 0 && html`<span class="as-ctx">${t("agents.tokens_used", { total: kilo(s.ponytail.tokens), out: kilo(s.ponytail.out) })}</span>`}`}
           ${s.premium > 0 && html`<span class="as-ctx">${t(s.premium > 1 ? "agents.n_premium_requests" : "agents.n_premium_request", { n: s.premium })}</span>`}
           ${files.length > 0 && html`<span class="as-total">${t(files.length > 1 ? "agents.n_files" : "agents.n_file", { n: files.length })} <${Counts} add=${added} del=${removed} /></span>`}
+          ${foldable && html`
+            <button class="as-more" aria-expanded=${details} onClick=${toggleDetails}>
+              <${Icon} name=${details ? "chevron-up" : "chevron-down"} size=${18} /><span>${t(details ? "agents.hide_details" : "agents.show_details")}</span>
+            </button>`}
         </p>
+        ${details && html`<${Facts} s=${s} />`}
       </header>
-      <${SubAgents} subs=${s.subagents} open=${talk} onOpen=${(sub) => setTalk(talk === sub ? null : sub)} />
+      ${details && html`<${SubAgents} subs=${s.subagents} open=${talk} onOpen=${(sub) => setTalk(talk === sub ? null : sub)} />`}
       ${(files.length > 0 || s.talk) && html`
         <div class="as-tabs" role="tablist">
           <button role="tab" aria-selected=${view === "steps"} onClick=${() => setView("steps")}>${t("agents.steps")}</button>
@@ -469,7 +565,7 @@ function SessionRow({ s, w }) {
         onClick=${() => !editing.value && !dx && openSheet(SessionSheet, { agent: s.agent, id: s.id })}>
         <span class="ag-dot" />
         <span class="ag-main">
-          <span class="ag-project">${s.title || s.project}${running(s) > 0 && html`<span class="ag-subs"><${Icon} name="bot" size=${14} />${running(s)}</span>`}${s.tokens && html`<span class="ag-ctx" title=${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}>${t("agents.context_pct", { pct: s.tokens.pct })}</span>`}</span>
+          <span class="ag-project">${s.title || s.project}${running(s) > 0 && html`<span class="ag-subs"><${Icon} name="bot" size=${14} />${running(s)}</span>`}${s.tokens && html`<span class="ag-ctx" title=${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}>${t("agents.context_pct", { pct: s.tokens.pct })}</span>`}<${Doing} s=${s} /></span>
           <span class="ag-status">${s.title ? `${s.project} · ` : ""}${status(s)}${s.detail ? `, ${s.detail}` : ""}</span>
         </span>
       </button>
@@ -487,15 +583,16 @@ function when(resetsAt, now) {
   return t("agents.resets_in_n_d", { n: Math.round(minutes / 1440) });
 }
 
-const SPANS = { five_hour: 5 * 3600, seven_day: 7 * 86400 };
+// The server computes each window's pace (pace.py): the share of the window gone by, and whether the quota is
+// spent faster than that (over, fast), about as fast (on) or slower (calm), with when it would run out.
+const PACE_TEXT = { over: "agents.pace_over", fast: "agents.pace_fast", on: "agents.pace_on", calm: "agents.pace_calm" };
+const fullAt = (w) => (w.pace?.full_at ? w.pace.full_at * 1000 : null);
 
-// When a window fills up at the pace it has kept since it opened, or null when its reset comes first.
-function fullAt(key, w, now) {
-  const span = SPANS[key] ?? (key.startsWith("seven_day") ? SPANS.seven_day : 0);
-  const left = w.resets_at - now / 1000, spent = span - left;
-  if (!span || left <= 0 || spent < span / 10 || !(w.pct > 0 && w.pct < 100)) return null;
-  const more = spent * (100 - w.pct) / w.pct;
-  return more < left ? now + more * 1000 : null;
+function Track({ pct, pace, cls }) {
+  return html`<span class=${`${cls}-track`}>
+    <span class=${`${cls}-fill`} style=${{ width: `${Math.min(100, pct)}%` }} />
+    ${pace && html`<i class=${`${cls}-tick`} style=${{ left: `${Math.min(100, pace.elapsed * 100)}%` }} title=${t("agents.time_gone_by")} />`}
+  </span>`;
 }
 
 function fullIn(at, now) {
@@ -505,7 +602,7 @@ function fullIn(at, now) {
   return t("agents.runs_out_in_n_d", { n: Math.round(minutes / 1440) });
 }
 
-function Usage() {
+function Usage({ w = {} }) {
   const a = state.value.agents ?? {};
   const [now, setNow] = hooks.useState(Date.now());
   hooks.useEffect(() => {
@@ -516,43 +613,58 @@ function Usage() {
   for (const agent of ["claude", "codex"]) {
     for (const [key, label] of [["five_hour", t("agents.5_h")], ["seven_day", t("agents.7_d")]]) {
       const w = a[agent]?.[key];
-      if (w) rows.push({ label: `${NAMES[agent]}, ${label}`, pct: w.pct, note: when(w.resets_at, now), full: fullAt(key, w, now) });
+      if (w) rows.push({ label: `${NAMES[agent]}, ${label}`, pct: w.pct, note: when(w.resets_at, now), full: fullAt(w), pace: w.pace });
     }
   }
-  for (const [key, x] of windowsOf(a.claude).filter(([, x]) => x.label)) {
-    rows.push({ label: `${NAMES.claude}, ${t("agents.7_d")} ${x.label}`, pct: x.pct, note: when(x.resets_at, now), full: fullAt(key, x, now) });
+  for (const [, x] of windowsOf(a.claude).filter(([, x]) => x.label)) {
+    rows.push({ label: `${NAMES.claude}, ${t("agents.7_d")} ${x.label}`, pct: x.pct, note: when(x.resets_at, now), full: fullAt(x), pace: x.pace });
   }
   const gemini = windowsOf(a.gemini).sort(([, x], [, y]) => y.pct - x.pct)[0];
   if (gemini) rows.push({ label: `Gemini, ${gemini[0]}`, pct: gemini[1].pct, note: when(gemini[1].resets_at, now) });
-  if (!rows.length) {
-    return html`<${Empty} icon="battery" title=${t("agents.usage_not_known_yet")} hint=${t("agents.it_will_show_up_after_your")} />`;
+  // Every other provider (Grok, Vibe, Z.ai, Ollama, CodexBar's) shows its fullest window, and only once it has one.
+  for (const p of Object.values(a.providers ?? {})) {
+    const top = windowsOf(p.windows).sort(([, x], [, y]) => y.pct - x.pct)[0];
+    if (top) {
+      const [key, w] = top;
+      rows.push({ label: `${p.name}, ${windowLabel(key, w)}`, pct: Math.round(w.pct), note: w.resets_at ? when(w.resets_at, now) : "", full: fullAt(w), pace: w.pace });
+    }
   }
-  const top = rows.reduce((a, b) => (b.pct > a.pct ? b : a));
+  const top = rows.reduce((highest, row) => (!highest || row.pct > highest.pct ? row : highest), null);
   const stored = [...(a.codex?.resets ?? []).map((c) => ({ ...c, who: "Codex" })), ...(a.claude?.resets ?? []).map((c) => ({ ...c, who: "Claude" }))];
   const resets = stored.length;
   const soon = expiring(stored, now)[0];
-  const open = () => !editing.value && openSheet(UsageSheet);
+  const open = () => !editing.value && openSheet(UsageSheet, { w });
   return html`
     <div class="au" role="button" tabIndex="0" aria-label=${t("agents.open_agent_usage")} onClick=${open}
       onKeyDown=${(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
-      <span class=${`au-top${top.pct >= 80 ? " high" : ""}`} aria-hidden="true">
+      ${top ? html`<span class=${`au-top${top.pct >= 80 ? " high" : ""}`} aria-hidden="true">
         <b>${top.pct}<small> %</small>${soon && html`<i class="au-alert" />`}</b><span>${top.label}</span>
-      </span>
+      </span>` : html`<${Empty} icon="battery" title=${t("agents.usage_not_known_yet")} hint=${t("agents.it_will_show_up_after_your")} />`}
       ${rows.map((r) => html`
         <div key=${r.label} class=${`au-row${r.pct >= 80 ? " high" : ""}`}>
           <span class="au-label">${r.label}</span>
           <span class="au-pct">${r.pct} %</span>
-          <span class="au-track"><span class="au-fill" style=${{ width: `${Math.min(100, r.pct)}%` }} /></span>
+          <${Track} pct=${r.pct} pace=${r.pace} cls="au" />
           <span class=${`au-note${r.full ? " soon" : ""}`}>${r.full ? fullIn(r.full, now) : r.note}</span>
         </div>`)}
       ${soon ? html`
         <span class="au-resets soon" role="status"><${Icon} name="alert" size=${16} /><span class="long">${t("agents.a_reset_expires", { who: soon.who, when: within(soon.expires, now) })}</span><span class="short">${t("agents.expires_when", { when: within(soon.expires, now) })}</span></span>`
       : resets > 0 && html`
         <span class="au-resets"><${Icon} name="repeat" size=${16} /><span class="long">${t(resets > 1 ? "agents.n_resets_stored" : "agents.n_reset_stored", { n: resets })}</span><span class="short">${t(resets > 1 ? "agents.n_resets" : "agents.n_reset", { n: resets })}</span></span>`}
+      ${w.cost && a.cost && html`<span class="au-cost">${t("agents.cost_n_days", { days: a.cost.days, cost: money(a.cost.total, a.cost.currency) })}</span>`}
     </div>`;
 }
 
-const WINDOW_NAMES = { five_hour: "agents.5_hours", seven_day: "agents.7_days", seven_day_opus: "agents.7_days_opus", seven_day_sonnet: "agents.7_days_sonnet", spend_limit: "agents.extra_usage" };
+const WINDOW_NAMES = {
+  five_hour: "agents.5_hours", seven_day: "agents.7_days", seven_day_opus: "agents.7_days_opus", seven_day_sonnet: "agents.7_days_sonnet",
+  spend_limit: "agents.extra_usage", session: "agents.session_window", week: "agents.weekly", month: "agents.monthly", credits: "agents.credits",
+};
+function windowLabel(key, w) {
+  if (w.label) return key.startsWith("seven_day_") ? t("agents.7_days_model", { model: w.label }) : w.label;
+  if (WINDOW_NAMES[key]) return t(WINDOW_NAMES[key]);
+  if (w.span) return w.span < 2 * 86400 ? t("agents.n_hours", { n: Math.round(w.span / 3600) }) : t("agents.n_days", { n: Math.round(w.span / 86400) });
+  return key.replace(/_/g, " ");
+}
 const windowsOf = (usage) => Object.entries(usage ?? {})
   .filter(([, w]) => w && typeof w.pct === "number")
   .sort(([a], [b]) => (Object.keys(WINDOW_NAMES).indexOf(a) + 1 || 99) - (Object.keys(WINDOW_NAMES).indexOf(b) + 1 || 99));
@@ -623,8 +735,14 @@ function Resets({ resets, reading, failed, now }) {
 }
 
 function UsageCard({ agent, usage, now, reading, failed }) {
-  const name = NAMES[agent];
-  const credits = usage.credits;
+  const name = usage.name || NAMES[agent];
+  const credits = typeof usage.credits === "object" ? usage.credits : null;
+  const extras = [
+    usage.left_usd != null && [t("agents.included_left"), money(usage.left_usd)],
+    usage.prepaid_usd != null && [t("agents.prepaid_balance"), money(usage.prepaid_usd)],
+    usage.purchased_usd != null && [t("agents.purchased_balance"), money(usage.purchased_usd)],
+    typeof usage.credits === "number" && [t("agents.credits"), usage.credits],
+  ].filter(Boolean);
   return html`
     <section class="us-card" aria-label=${name}>
       <header class="us-head">
@@ -633,16 +751,20 @@ function UsageCard({ agent, usage, now, reading, failed }) {
       </header>
       ${usage.stale && html`<p class="us-quiet">${t("agents.usage_not_up_to_date", { who: name })}</p>`}
       <div class="us-windows">
-        ${windowsOf(usage).map(([key, w]) => [key, w, fullAt(key, w, now)]).map(([key, w, full]) => html`
-          <div key=${key} class=${`us-window${w.pct >= 80 ? " high" : ""}`}>
-            <span class="us-label">${w.label ? t("agents.7_days_model", { model: w.label }) : t(WINDOW_NAMES[key] ?? key.replace(/_/g, " "))}</span>
-            <span class="us-pct">${w.pct}<small> %</small></span>
-            <span class="us-track"><span class="us-fill" style=${{ width: `${Math.min(100, w.pct)}%` }} /></span>
-            <span class="us-reset">${when(w.resets_at, now)}<span class="us-at">${t("agents.at_time", { time: at(w.resets_at) })}</span></span>
+        ${windowsOf(usage.windows ?? usage).map(([key, w]) => [key, w, fullAt(w)]).map(([key, w, full]) => html`
+          <div key=${key} class=${`us-window${w.pct >= 80 || w.pace?.state === "over" ? " high" : ""}`}>
+            <span class="us-label">${windowLabel(key, w)}</span>
+            <span class="us-pct">${Math.round(w.pct)}<small> %</small></span>
+            <${Track} pct=${w.pct} pace=${w.pace} cls="us" />
+            ${w.resets_at > 0 && html`<span class="us-reset">${when(w.resets_at, now)}<span class="us-at">${t("agents.at_time", { time: at(w.resets_at) })}</span></span>`}
+            ${w.pace && html`<span class=${`us-reset us-pace ${w.pace.state}`}>${t(PACE_TEXT[w.pace.state])}<span class="us-at">${t("agents.pct_of_the_window_gone", { pct: Math.round(w.pace.elapsed * 100) })}</span></span>`}
             ${full && html`<span class="us-reset us-full">${t("agents.at_this_pace")}<span class="us-at">${fullIn(full, now)}, ${t("agents.at_time", { time: at(full / 1000) })}</span></span>`}
           </div>`)}
       </div>
       ${credits && html`<p class="us-credits"><span>${t("agents.credits")}</span><b>${credits.unlimited ? t("agents.unlimited") : credits.balance}</b></p>`}
+      ${extras.map(([label, value]) => html`<p key=${label} class="us-credits"><span>${label}</span><b>${value}</b></p>`)}
+      ${usage.payg && html`<p class="us-quiet">${t("agents.pay_as_you_go_is_on")}</p>`}
+      ${usage.source === "codexbar" && html`<p class="us-quiet">${t("agents.read_by_codexbar")}</p>`}
       ${agent === "claude" && usage.resets?.length > 0 && html`
         <div class="us-resets">
           <p class="us-resets-head"><${Icon} name="repeat" size=${18} /><span>${t("agents.stored_resets")}</span><b>${usage.resets.length}</b></p>
@@ -661,10 +783,25 @@ function UsageCard({ agent, usage, now, reading, failed }) {
     </section>`;
 }
 
-function UsageSheet() {
+// The last 30 days by provider, as CodexBar adds them up from the agents' logs on this PC.
+function Cost({ cost }) {
+  return html`
+    <section class="us-card" aria-label=${t("agents.cost_n_days_title", { days: cost.days })}>
+      <header class="us-head">
+        <span class="us-name">${t("agents.cost_n_days_title", { days: cost.days })}</span>
+        <span class="us-plan">${money(cost.total, cost.currency)}</span>
+      </header>
+      ${cost.providers.map((p) => html`
+        <p key=${p.name} class="us-credits"><span>${p.name}</span><b>${money(p.cost, cost.currency)} · ${kilo(p.tokens)}</b></p>`)}
+      <p class="us-quiet">${t("agents.read_by_codexbar")}</p>
+    </section>`;
+}
+
+function UsageSheet({ w }) {
   const a = state.value.agents ?? {};
   const [reading, setReading] = hooks.useState(true);
   const [failed, setFailed] = hooks.useState(false);
+  const [refreshing, setRefreshing] = hooks.useState(false);
   const [now, setNow] = hooks.useState(Date.now());
   hooks.useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000);
@@ -672,15 +809,27 @@ function UsageSheet() {
     return () => clearInterval(id);
   }, []);
   const agents = ["claude", "codex", "gemini"].filter((agent) => windowsOf(a[agent]).length || a[agent]?.resets);
+  const providers = Object.entries(a.providers ?? {});
+  const refresh = async () => {
+    setRefreshing(true);
+    try { await run(w, "agents.refresh_usage"); }
+    finally { setRefreshing(false); }
+  };
   return html`
     <div class="sheet-body us">
       <h2 class="sheet-title">${t("agents.agent_usage")}</h2>
       <p class="sheet-sub">${t("agents.quotas_go_back_to_zero_on")}</p>
-      ${agents.length ? html`
+      ${access.value !== "view" && html`
+        <button type="button" class="us-btn us-refresh" disabled=${refreshing} onClick=${refresh}>
+          <${Icon} name="refresh" size=${16} />${t(refreshing ? "agents.checking_usage" : "agents.refresh_usage")}
+        </button>`}
+      ${agents.length || providers.length ? html`
         <div class="us-grid">
           ${agents.map((agent) => html`<${UsageCard} key=${agent} agent=${agent} usage=${a[agent]} now=${now} reading=${reading} failed=${failed} />`)}
+          ${providers.map(([id, p]) => html`<${UsageCard} key=${id} agent=${id} usage=${p} now=${now} />`)}
+          ${a.cost && html`<${Cost} cost=${a.cost} />`}
         </div>`
-        : reading ? html`<${Empty} icon="battery" title=${t("agents.checking_usage")} />`
+        : reading || refreshing ? html`<${Empty} icon="battery" title=${t("agents.checking_usage")} />`
         : html`<${Empty} icon="battery" title=${t("agents.usage_not_known_yet")} hint=${t("agents.it_will_show_up_after_your")} />`}
     </div>`;
 }

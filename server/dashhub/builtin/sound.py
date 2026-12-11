@@ -149,7 +149,7 @@ class Sound(Plugin):
     name = "core.sound"
     icon = "speaker"
     description = "core.play_sounds_on_the_hub_screens"
-    presets = [button("core.play_a_sound", "bell", "sound.play", speaker="screens", sound="chime")]
+    presets = [button("core.sound_on_the_screens", "bell", "sound.play", speaker="screens", sound="chime")]
 
     @action("play", "core.play_a_sound", icon="bell", fields=[
         field("speaker", "core.where", kind="remote", url="/api/admin/speakers", default="screens"),

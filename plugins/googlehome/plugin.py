@@ -78,6 +78,8 @@ GROUP_LABELS = {"audio": "googlehome.g_audio", "group": "googlehome.g_group", "c
 
 
 HOME_ACTIONS = ["googlehome.device", "googlehome.room", "googlehome.media", "googlehome.set_volume", "googlehome.thermostat", "googlehome.thermostat_mode"]
+# Lights, rooms and the assistant go through Google sign-in. Speakers work without it.
+CLIENT = ["client_id", "client_secret"]
 
 
 class GoogleError(Exception):
@@ -299,6 +301,7 @@ class GoogleHome(Plugin):
     private_storage = True
     name = "googlehome.name"
     description = "googlehome.description"
+    setup_help = "googlehome.setup_help"
     icon = "home"
     settings = [
         field("speakers", "googlehome.find_speakers", kind="bool", default=True, help="googlehome.find_speakers_help"),
@@ -314,7 +317,7 @@ class GoogleHome(Plugin):
         dict(type="googlehome.speakers", may=["googlehome.media", "googlehome.set_volume"], label="googlehome.speakers", icon="speaker", w=4, h=4, fields=[
             field("devices", "googlehome.speakers_shown", kind="remote", url="/p/googlehome/casts", multi=True, help="googlehome.speakers_shown_help"),
         ]),
-        dict(type="googlehome.device", may=HOME_ACTIONS, label="googlehome.device", icon="lightbulb", w=2, h=2, fields=[
+        dict(type="googlehome.device", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.device", icon="lightbulb", w=2, h=2, fields=[
             field("device", "googlehome.device_name", help="googlehome.device_name_help"),
             field("kind", "googlehome.kind", kind="select", default="light", choices=[[k, KIND_LABELS[k]] for k in KINDS]),
             field("name", "googlehome.name_shown"),
@@ -323,27 +326,27 @@ class GoogleHome(Plugin):
             field("color", "googlehome.has_color", kind="bool", default=False),
             field("modes", "googlehome.modes", kind="list", help="googlehome.modes_help"),
         ]),
-        dict(type="googlehome.room", may=HOME_ACTIONS, label="googlehome.room", icon="sofa", w=4, h=4, fields=[
+        dict(type="googlehome.room", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.room", icon="sofa", w=4, h=4, fields=[
             field("room", "googlehome.room_name", help="googlehome.room_name_help"),
             field("name", "googlehome.name_shown"),
             field("devices", "googlehome.room_devices", kind="list", help="googlehome.room_devices_help"),
             field("color", "googlehome.has_color", kind="bool", default=False),
         ]),
-        dict(type="googlehome.thermostat", may=HOME_ACTIONS, label="googlehome.thermostat", icon="thermometer", w=4, h=2, fields=[
+        dict(type="googlehome.thermostat", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.thermostat", icon="thermometer", w=4, h=2, fields=[
             field("nest", "googlehome.nest_thermostat", kind="remote", url="/p/googlehome/thermostats", help="googlehome.nest_thermostat_help"),
             field("device", "googlehome.device_name", help="googlehome.thermostat_name_help"),
             field("name", "googlehome.name_shown"),
             field("modes", "googlehome.modes", kind="list", help="googlehome.thermostat_modes_help"),
         ]),
-        dict(type="googlehome.home", may=HOME_ACTIONS, label="googlehome.whole_home", icon="home", w=8, h=4, fields=[
+        dict(type="googlehome.home", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.whole_home", icon="home", w=8, h=4, fields=[
             field("rooms", "googlehome.rooms_shown", kind="remote", url="/p/googlehome/rooms", multi=True, help="googlehome.rooms_shown_help"),
         ]),
-        dict(type="googlehome.lights", may=HOME_ACTIONS, label="googlehome.lights_card", icon="lightbulb", w=4, h=4, fields=[
+        dict(type="googlehome.lights", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.lights_card", icon="lightbulb", w=4, h=4, fields=[
             field("area", "googlehome.room", kind="remote", url="/p/googlehome/rooms", help="googlehome.card_room_help"),
             field("things", "googlehome.lights_shown", kind="remote", url="/p/googlehome/things?kinds=light", multi=True, help="googlehome.shown_help"),
             field("name", "googlehome.name_shown"),
         ]),
-        dict(type="googlehome.covers", may=HOME_ACTIONS, label="googlehome.covers_card", icon="window", w=4, h=4, fields=[
+        dict(type="googlehome.covers", needs=CLIENT, may=HOME_ACTIONS, label="googlehome.covers_card", icon="window", w=4, h=4, fields=[
             field("area", "googlehome.room", kind="remote", url="/p/googlehome/rooms", help="googlehome.card_room_help"),
             field("things", "googlehome.covers_shown", kind="remote", url="/p/googlehome/things?kinds=blind,garage", multi=True,
                   help="googlehome.shown_help"),
@@ -357,13 +360,13 @@ class GoogleHome(Plugin):
             field("thing", "googlehome.tv_or_speaker", kind="remote", url="/p/googlehome/things?kinds=tv,speaker,cast"),
             field("name", "googlehome.name_shown"),
         ]),
-        dict(type="googlehome.assistant", may=["googlehome.ask", "googlehome.broadcast"], label="googlehome.assistant", icon="chat", w=4, h=4, fields=[
+        dict(type="googlehome.assistant", needs=CLIENT, may=["googlehome.ask", "googlehome.broadcast"], label="googlehome.assistant", icon="chat", w=4, h=4, fields=[
             field("quick", "googlehome.quick_commands", kind="list", help="googlehome.quick_commands_help"),
             field("broadcast", "googlehome.show_broadcast", kind="bool", default=True),
         ]),
     ]
     presets = [
-        button("googlehome.device_toggle", "lightbulb", "googlehome.device", command="toggle"),
+        button("googlehome.control_a_device", "lightbulb", "googlehome.device", command="toggle"),
         button("googlehome.speaker_play_pause", "play", "googlehome.media", command="toggle"),
         slider("googlehome.speaker_volume", "speaker", "googlehome.volume"),
     ]

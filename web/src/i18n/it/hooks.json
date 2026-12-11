@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Hook degli agenti",
+  "hooks.hooks_not_installed": "Hook non installati",
+  "hooks.hooks_installed": "Hook installati",
+  "hooks.hook_update_available": "Aggiornamento degli hook disponibile",
+  "hooks.settings_cannot_be_read": "Impossibile leggere le impostazioni",
+  "hooks.hooks_removed": "Hook rimossi.",
+  "hooks.hook_settings_saved": "Impostazioni degli hook salvate.",
+  "hooks.checking_hooks": "Verifica degli hook…",
+  "hooks.could_not_read_hook_status": "Impossibile leggere lo stato degli hook.",
+  "hooks.try_again": "Riprova",
+  "hooks.show_claude_usage_limits": "Mostra i limiti di utilizzo di Claude",
+  "hooks.update_hooks": "Aggiorna gli hook",
+  "hooks.install_hooks": "Installa gli hook",
+  "hooks.remove_dashhub_hooks": "Rimuovi gli hook di DashHub",
+  "hooks.start_a_new_claude_code_session": "Avvia una nuova sessione di Claude Code per caricare gli hook.",
+  "hooks.trust_the_hooks_in_codex_settings": "Approva gli hook nelle impostazioni di Codex o con /hooks nel terminale.",
+  "hooks.updating_hooks": "Aggiornamento degli hook…",
+  "hooks.restart_name_to_load_the_hooks": "Riavvia {name} per caricare gli hook.",
+  "hooks.turn_on_the_plugin_with_hermes": "Attiva il plugin con hermes plugins enable dashhub, poi riavvia Hermes.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub segue solo le sessioni di questo agente. Rispondi alle richieste di permesso nell'agente.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub legge l'utilizzo, poi esegue la tua status line, così appare come prima."
+}

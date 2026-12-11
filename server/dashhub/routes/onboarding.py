@@ -3,7 +3,7 @@ import sys
 
 from aiohttp import web
 
-from .. import deck, focus, starters
+from .. import catalogue, deck, focus, i18n, starters
 from ..linux import deps as linuxdeps
 from ..apps import app_icon
 from .base import NO_CACHE, _host, _installed
@@ -144,6 +144,23 @@ async def setup_apps(req):
     return web.json_response(out, headers={"Cache-Control": "no-store"})
 
 
+async def _save_icons(pages, installed):
+    """Give each app button the program's own icon, saved next to the deck."""
+    programs = {app["path"]: app for app in installed}
+    for page in pages:
+        for widget in page["widgets"]:
+            action = next((a for a in widget.get("actions", []) if a.get("do") == "windows.app"), None)
+            program = programs.get(action.get("path")) if action else None
+            if not program:
+                continue
+            try:
+                data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program["process"])
+                if data:
+                    widget["icon"] = f"img:{_save_program_icon(data, program['name'])}"
+            except (OSError, web.HTTPException):
+                pass
+
+
 async def _starter(req, landing="general", *, save_icons=False):
     host = _host(req)
     installed, physical = await asyncio.gather(_installed(req.app), asyncio.to_thread(_steelseries_audio))
@@ -152,25 +169,70 @@ async def _starter(req, landing="general", *, save_icons=False):
         available.discard("sonar")
     cfg = starters.build(available, host.state, landing, installed)
     if save_icons:
-        programs = {app["path"]: app for app in installed}
-        for page in cfg["pages"]:
-            for widget in page["widgets"]:
-                action = next((a for a in widget.get("actions", []) if a["do"] == "windows.app"), None)
-                program = programs.get(action["path"]) if action else None
-                if not program:
-                    continue
-                try:
-                    data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program["process"])
-                    if data:
-                        widget["icon"] = f"img:{_save_program_icon(data, program['name'])}"
-                except (OSError, web.HTTPException):
-                    pass
+        await _save_icons(cfg["pages"], installed)
     return cfg
 
 
-@routes.get("/api/admin/starters")
-async def preview_starter(req):
-    return web.json_response(await _starter(req))
+@routes.get("/api/admin/catalogue")
+async def get_catalogue(req):
+    installed, running = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names))
+    detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
+    ctx = catalogue.Context(_host(req), installed)
+    return web.json_response(catalogue.catalogue(ctx, detected), headers=NO_CACHE)
+
+
+async def _apply(req, ids, profile=None, mode="add"):
+    """Turn on the extensions the templates use, build their pages, and add them to the deck or replace it.
+    `build` only returns the pages and the profile, for the editor to add them itself."""
+    host = _host(req)
+    installed = await _installed(req.app)
+    ctx = catalogue.Context(host, installed)
+    templates = [catalogue.BY_ID[i] for i in ids]
+    turned_on = []
+    for template in templates:
+        for need in catalogue.build(template, ctx)[1]:
+            plugin = host.plugins.get(need["id"])
+            if plugin and not host.enabled(plugin) and need["id"] not in turned_on:
+                await host.set_enabled(need["id"], True)
+                turned_on.append(need["id"])
+    ctx = catalogue.Context(host, installed)
+    pages = [catalogue.build(t, ctx)[0] for t in templates]
+    await _save_icons(pages, installed)
+    group = None
+    if profile is not None:
+        pack = catalogue.PACK_BY_ID.get(profile.get("pack"))
+        group = catalogue.profile(profile.get("name") or (i18n.t(pack.name) if pack else ""),
+                                  profile.get("icon") or (pack.icon if pack else None), [p["id"] for p in pages], pack)
+    out = {"pages": pages, "profile": group, "enabled": turned_on}
+    if mode == "build":
+        return out
+    if mode == "replace":
+        deck.backup(host.deck)
+        cfg = {"pages": pages, "profiles": [group] if group else []}
+        if group:
+            cfg["defaultProfile"] = group["id"]
+        host.set_deck(starters.restore(host.deck, cfg))
+    else:
+        cfg = {**host.deck, "pages": [*host.deck["pages"], *pages], "profiles": [*host.deck.get("profiles", []), *([group] if group else [])]}
+        host.set_deck(cfg)
+    return {**out, "deck": host.deck}
+
+
+@routes.post("/api/admin/catalogue/apply")
+async def apply_catalogue(req):
+    try:
+        body = await req.json()
+    except ValueError:
+        raise web.HTTPBadRequest() from None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest()
+    ids, profile, mode = body.get("templates"), body.get("profile"), body.get("mode", "add")
+    if (not isinstance(ids, list) or not ids or len(ids) > 40 or not all(isinstance(i, str) and i in catalogue.BY_ID for i in ids)
+            or mode not in ("add", "replace", "build") or not (profile is None or isinstance(profile, dict))):
+        raise web.HTTPBadRequest()
+    if profile is not None and not all(isinstance(profile.get(k, ""), str) for k in ("name", "icon", "pack")):
+        raise web.HTTPBadRequest()
+    return web.json_response(await _apply(req, ids, profile, mode))
 
 
 @routes.post("/api/admin/starter")
@@ -181,9 +243,20 @@ async def use_starter(req):
         raise web.HTTPBadRequest() from None
     kind = body.get("kind") if isinstance(body, dict) else None
     landing = body.get("landing", "general") if isinstance(body, dict) else None
-    if kind not in ("blank", "default") or not isinstance(landing, str) or landing not in starters.PROFILES:
+    template = body.get("template") if isinstance(body, dict) else None
+    if kind == "template":
+        template = catalogue.ALIASES.get(template, template) if isinstance(template, str) else None
+        if template not in catalogue.BY_ID:
+            raise web.HTTPBadRequest()
+        chosen = catalogue.BY_ID[template]
+        out = await _apply(req, [template], {"name": i18n.t(chosen.name), "icon": chosen.icon}, "replace")
+        return web.json_response({"deck": out["deck"]})
+    if kind == "blank":
+        cfg = deck.empty()
+    elif kind == "default" and isinstance(landing, str) and landing in starters.PROFILES:
+        cfg = await _starter(req, landing, save_icons=True)
+    else:
         raise web.HTTPBadRequest()
-    cfg = deck.empty() if kind == "blank" else await _starter(req, landing, save_icons=True)
     host = _host(req)
     deck.backup(host.deck)
     host.set_deck(starters.restore(host.deck, cfg))

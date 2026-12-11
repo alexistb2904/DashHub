@@ -33,6 +33,11 @@ GEMINI_EVENTS = {"SessionStart": "SessionStart", "SessionEnd": "SessionEnd", "Be
 CURSOR_EVENTS = {"sessionStart": "SessionStart", "sessionEnd": "SessionEnd", "beforeSubmitPrompt": "UserPromptSubmit",
                  "preToolUse": "PreToolUse", "postToolUse": "PostToolUse", "postToolUseFailure": "PostToolUseFailure",
                  "stop": "Stop"}
+# Asked before every command Cursor runs, even the ones it would run by itself: the server answers at once unless
+# "Answer Cursor's commands from the Hub" is on, and an empty answer lets Cursor go on as it would without the hook.
+CURSOR_ASKS = ("beforeShellExecution", "beforeMCPExecution")
+APPROVAL_WAIT = 60
+REPLY_WAIT = 315
 COPILOT_EVENTS = {"sessionStart": "SessionStart", "userPromptSubmitted": "UserPromptSubmit", "preToolUse": "PreToolUse",
                   "permissionRequest": "PermissionRequest", "postToolUse": "PostToolUse", "agentStop": "Stop",
                   "sessionEnd": "SessionEnd", "notification": "Notification"}
@@ -119,7 +124,11 @@ def desired_hooks(agent, port):
     run = lambda shell, args: command(shell, SCRIPT, f"{agent} {port} {args}".strip())
     if agent == "claude":
         hooks = dict.fromkeys(CLAUDE_EVENTS, {"type": "command", "command": run("sh", ""), "async": True, "timeout": 5})
-        return {**hooks, "PermissionRequest": {"type": "command", "command": run("sh", ""), "timeout": 610}}
+        # Stop gets a second, synchronous entry beside the async one: it waits for a reply typed on the Hub. With
+        # "Reply to Claude Code" off the server answers at once, so turning the option on needs no new install.
+        reply = {"type": "command", "command": run("sh", "reply"), "timeout": REPLY_WAIT}
+        return {**hooks, "PermissionRequest": {"type": "command", "command": run("sh", ""), "timeout": 610},
+                "Stop": [hooks["Stop"], reply]}
     if agent == "codex":
         return {"PermissionRequest": {"type": "command", "command": run("cmd", ""), "timeout": 55}}
     if agent == "gemini":
@@ -128,8 +137,14 @@ def desired_hooks(agent, port):
         return {event: {"type": "command", "command": run("cmd", event),
                         "timeout": 55000 if event == "PermissionRequest" else 5000} for event in MUSE_EVENTS}
     if agent == "cursor":
-        return {event: {"command": run("cmd", name)} for event, name in CURSOR_EVENTS.items()}
+        hooks = {event: {"command": run("cmd", name)} for event, name in CURSOR_EVENTS.items()}
+        return {**hooks, **{event: {"command": run("cmd", event), "timeout": APPROVAL_WAIT} for event in CURSOR_ASKS}}
     return {}
+
+
+def entries(expected):
+    """The hooks DashHub wants on one event: one entry, or several side by side (Claude's async and waiting Stop)."""
+    return expected if isinstance(expected, list) else [expected]
 
 
 def desired_key(port):
@@ -248,7 +263,8 @@ def inspect(agent, port):
             owned = [(group, hook) for group in groups_for(settings, event)
                      for hook in group["hooks"] if owned_hook(hook)]
         installed |= bool(owned)
-        current &= len(owned) == 1 and owned[0][1] == expected and owned[0][0].get("matcher", "") in ("", "*")
+        current &= [hook for _, hook in owned] == entries(expected) and all(
+            group.get("matcher", "") in ("", "*") for group, _ in owned)
     line = statusline_state(settings) if agent == "claude" else "none"
     if line == "dashhub":
         current &= settings["statusLine"] == desired_statusline(port, chained_statusline(settings["statusLine"]))
@@ -285,7 +301,10 @@ def update_hooks(settings, agent, desired, remove):
             if foreign:
                 groups.append({**group, "hooks": foreign})
         if not remove:
-            groups.append(expected if flat else {**({"matcher": "*"} if agent in MATCHER else {}), "hooks": [expected]})
+            if flat:
+                groups.extend(entries(expected))
+            else:
+                groups.append({**({"matcher": "*"} if agent in MATCHER else {}), "hooks": entries(expected)})
         if groups:
             hooks[event] = groups
         else:

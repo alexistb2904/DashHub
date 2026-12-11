@@ -27,3 +27,17 @@ DashHub was designed on a first-generation Nest Hub: a 1024 × 600 touch screen.
 A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back by itself, waiting a little longer after each failure (up to two minutes). **Settings → Connection** shows where it's stuck: the device doesn't answer, the cast was refused, or the page shows but hasn't connected. When something's wrong it also shows a QR code of the page address, to open it in a browser instead. The QR code holds only the address: the device still has to be allowed in **Access**, and DashHub never opens access by itself. The Lenovo Smart Clock can't show cast web pages.
 
 When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
+
+## Install as an app
+
+On a phone or a tablet you can add DashHub to the home screen. It then gets the DashHub icon and the dark background while it loads, and opens on the profile or pages its address names (`?profile=` or `?pages=`).
+
+- **iPhone and iPad (Safari):** Share, then **Add to Home Screen**. The icon opens DashHub without Safari's address bar, in landscape or portrait.
+- **Android (Chrome):** menu, then **Add to home screen**. DashHub's address starts with `http://` and points at your local network, so Chrome counts the page as not secure and won't install it as a full app. Depending on the Chrome version, the icon opens DashHub full screen or in an ordinary Chrome tab.
+
+Browsers keep two things for secure pages, served over HTTPS or from the PC itself (`localhost`), and `http://<PC address>` isn't one:
+
+- **Keeping the screen on.** On a secure page DashHub asks the browser to keep the screen on while it shows, on a touch screen or when opened from its icon. Over `http://` the screen follows its own sleep timer. On Android, **Developer options → Stay awake** keeps it on while the device charges. On an iPad, set **Display & Brightness → Auto-Lock** to Never.
+- **The offline page.** If you open DashHub from its icon while the PC is off, the browser shows its own error page. Open it again once the PC is on. A page that is already open handles it by itself: it shows **PC not reachable**, then the dim clock (see above). On a secure page, DashHub also has a page of its own for that case: the time, **PC not reachable**, and a new try every 10 seconds until the PC answers.
+
+The icon, the manifest and the offline page follow the rule of the Hub page: a device that isn't allowed in **Access** gets none of them.

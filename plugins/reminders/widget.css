@@ -1,0 +1,267 @@
+/* One hue: a reminder that is due takes the accent fill, like a key that is on. */
+.rm,
+.rm-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 14px 12px;
+}
+
+.rm-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 2px;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.rm-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rm-head svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.rm-badge {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.rm-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.key.rm-item {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.rm-tick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--text-2);
+}
+
+.key.on .rm-tick {
+  color: var(--on-accent);
+}
+
+.rm-done .rm-tick {
+  border-color: var(--raise);
+  background: var(--raise);
+  color: var(--text);
+}
+
+.rm-text {
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key.on .rm-text,
+.key.on .rm-when {
+  color: var(--on-accent);
+}
+
+.rm-done .rm-text {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+
+.rm-when {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.key.rm-add {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--raise);
+  color: var(--text);
+}
+
+.rm .rm-list {
+  padding-bottom: 52px;
+}
+
+.rm-empty .empty-state {
+  flex: 1;
+}
+
+/* Sheet */
+.rm-field {
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.rm-chips,
+.rm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rm-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: calc(14px * var(--ts, 1));
+  transition: background 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.rm-chip.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rm-ask {
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.key.rm-go {
+  position: relative;
+  inset: auto;
+  min-width: 112px;
+  min-height: 64px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(16px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tight tiles */
+@container (max-width: 240px) {
+  .key.rm-item {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+
+  .rm-when {
+    grid-column: 2;
+    font-size: calc(12px * var(--ts, 1));
+  }
+
+  .rm-tick {
+    grid-row: span 2;
+  }
+}
+
+@container (max-width: 150px) {
+  .rm,
+  .rm-empty {
+    padding: 8px;
+  }
+
+  .rm-head {
+    display: none;
+  }
+
+  .key.rm-item {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 8px;
+  }
+
+  .rm-tick {
+    display: none;
+  }
+
+  .rm-when {
+    grid-column: 1;
+  }
+
+  .key.rm-add {
+    inset: auto 8px 8px auto;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@container (max-height: 150px) {
+  .rm-head {
+    display: none;
+  }
+
+  .rm-empty .es-hint {
+    display: none;
+  }
+}
+
+@container (max-height: 74px) {
+  .rm,
+  .rm-empty {
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .rm .rm-list {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .key.rm-add {
+    display: none;
+  }
+
+  .key.rm-item {
+    min-height: 44px;
+  }
+}

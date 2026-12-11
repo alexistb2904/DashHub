@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "新序列",
+  "sequences.n_action": "{n} 个操作",
+  "sequences.n_actions": "{n} 个操作",
+  "sequences.sequence_name": "序列名称",
+  "sequences.used_once": "被 1 个操作使用",
+  "sequences.used_n_times": "被 {n} 个操作使用",
+  "sequences.not_used_yet": "尚未使用。将“运行序列”操作添加到按键或自动化中。",
+  "sequences.keys_that_call_it_will_show": "运行它的按键会显示错误，直到你修改它们。",
+  "sequences.no_sequence_yet": "还没有序列",
+  "sequences.a_sequence_is_a_list": "序列是一组带名称的操作。多个按键和自动化都可以运行它，修改它会同步到所有地方。",
+  "sequences.create_a_sequence": "创建序列",
+  "sequences.sequence_missing": "序列缺失",
+  "sequences.save_as_sequence": "保存为序列",
+  "sequences.saved_reuse_it": "已保存。其他按键可通过“运行序列”操作运行它。",
+  "sequences.save": "保存",
+  "sequences.imported_review_hint": "已导入并关闭。请查看设置后再开启。",
+  "sequences.imported_check_it": "已导入，请检查"
+}

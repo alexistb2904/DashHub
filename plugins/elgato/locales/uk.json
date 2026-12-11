@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Освітлення Elgato",
+  "elgato.description": "Elgato Key Light, Ring Light і Light Strip у вашій мережі.",
+  "elgato.addresses": "Адреси світильників",
+  "elgato.addresses_help": "Світильники в тій самій мережі знаходяться самі. Якщо якогось бракує, додайте його IP-адресу з Elgato Control Center.",
+  "elgato.no_light_found": "Світильників Elgato ще не знайдено. Перевірте, чи світильник увімкнений і в тій самій мережі, або додайте його адресу в налаштуваннях.",
+  "elgato.isnt_answering": "{name} не відповідає. Перевірте, чи світильник підключений до живлення й мережі.",
+  "elgato.toggle": "Увімкнути або вимкнути",
+  "elgato.turn_on": "Увімкнути",
+  "elgato.turn_off": "Вимкнути",
+  "elgato.what_to_do": "Що зробити",
+  "elgato.light": "Світильник",
+  "elgato.light_action": "Світильник Elgato",
+  "elgato.brightness": "Яскравість Elgato",
+  "elgato.temperature_action": "Задати температуру білого світильника Elgato",
+  "elgato.kelvin": "Температура (K)",
+  "elgato.kelvin_help": "Від 2900 (тепле) до 7000 (холодне).",
+  "elgato.color_action": "Задати колір Elgato Light Strip",
+  "elgato.color": "Колір",
+  "elgato.pick_a_light": "Виберіть світильник.",
+  "elgato.pick_a_color": "Виберіть колір або введіть код, наприклад #ff8800.",
+  "elgato.only_the_light_strip": "Кольори показує лише Light Strip. Натомість задайте температуру білого."
+}

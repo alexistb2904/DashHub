@@ -1,14 +1,15 @@
+import { signal } from "@preact/signals";
 import { t } from "./i18n";
-import { api } from "./store";
+import { api, systemAccent, type Rail } from "./store";
 
 export type Can = "view" | "control";
 export type Others = "none" | Can;
-export type Client = { ip: string; can: Can; commands?: boolean };
+export type Client = Rail & { ip: string; can: Can; commands?: boolean };
 /** show: "" follows the PC, "profile:<id>" or "pages:<id>,<id>" pins the screen. */
-export type CastScreen = { ip: string; name: string; show: string; patient?: boolean; commands?: boolean };
+export type CastScreen = Rail & { ip: string; name: string; show: string; patient?: boolean; commands?: boolean };
 export type Settings = {
   hub_ip: string; casts: CastScreen[]; pc_ip: string; port: number; language: string; keyboard: "auto" | "azerty" | "qwerty" | "qwertz"; onboarded: boolean; autostart: boolean; disabled: string[];
-  clients: Client[]; others: Others; api_limits?: Record<string, number>;
+  clients: Client[]; others: Others; api_limits?: Record<string, number>; editor_accent: string;
 };
 export type AccessState = { refused: string[]; connected: string[] };
 export type SettingsView = {
@@ -24,6 +25,21 @@ export const getAccess = () => api<AccessState>("GET", "/api/admin/access");
 export const getNetwork = () => api<Network>("GET", "/api/admin/network");
 export const discoverDevices = () => api<{ devices: CastDevice[]; error?: string }>("GET", "/api/admin/discover");
 export const checkPort = (port: number | "random") => api<{ port: number; free: boolean; current?: boolean }>("GET", `/api/admin/port?port=${port}`);
+// The editor's own accent: "system" follows the PC's accent, or the screens' accent where the system gives none.
+// It is kept on this device so the editor does not open in the wrong color while it loads.
+export const editorAccent = signal(localStorage.getItem("dashhub.editor_accent") ?? "system");
+
+export const editorColor = (screens?: string) => editorAccent.value === "system" ? systemAccent.value ?? screens : editorAccent.value;
+
+export function setEditorAccent(value: string) {
+  editorAccent.value = value;
+  localStorage.setItem("dashhub.editor_accent", value);
+}
+
+export function loadEditorAccent() {
+  void getSettings().then((v) => setEditorAccent(v.settings.editor_accent ?? "system"), () => {});
+}
+
 export const castTo = (hub_ip?: string) => api<{ ok: boolean; error?: string }>("POST", "/api/admin/cast", hub_ip ? { hub_ip } : {});
 
 export async function saveSettings(patch: Partial<Settings>): Promise<SettingsView> {

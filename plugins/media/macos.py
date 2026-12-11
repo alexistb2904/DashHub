@@ -1,4 +1,8 @@
-"""Public AppleScript integration for running Music and Spotify apps only."""
+"""macOS Now Playing, first source that answers wins:
+1. the opt-in MediaRemote helper (mediaremote.py), system-wide;
+2. the nowplaying-cli tool when the user installed it, system-wide;
+3. AppleScript for the running Music and Spotify apps;
+4. system media keys, for play/pause, next and previous only."""
 import asyncio
 import math
 import tempfile
@@ -13,6 +17,10 @@ import objc
 from AppKit import NSWorkspace
 
 from dashhub.macos.builtin import _script
+
+from . import nowplaying
+from .mediaremote import NAME as MEDIAREMOTE, Helper, MediaRemoteSource
+from .nowplaying import NAME as NOWPLAYING, NowPlayingCli, find as find_cli
 
 PLAYERS = {"Music": "com.apple.Music", "Spotify": "com.spotify.client"}
 SEPARATOR = chr(31)
@@ -102,7 +110,21 @@ end run
             return None
 
 
+SCRIPTS = {"toggle": "playpause", "next": "next track", "prev": "previous track"}
+
+
+def media_key(operation):
+    """System media key for any Now Playing app (needs Accessibility). Raises PermissionError without it."""
+    from dashhub.macos import input as minput
+    minput.media_key({"toggle": "mediaplay", "next": "medianext", "prev": "mediaprev"}[operation])
+
+
 class Backend:
+    """See the module docstring for the order. `options` returns the media extension's settings."""
+
+    CLI_CHECK = 60  # how often PATH is searched again for nowplaying-cli
+    CLI_IDLE = 3  # nothing in Now Playing: ask again after this many seconds
+
     def __init__(self, http):
         self.http = http
         self.last = None
@@ -111,27 +133,92 @@ class Backend:
         self.lock = asyncio.Lock()
         self.blocked = {}
         self.art_cache = (None, None)
+        self.cli = None
+        self.cli_checked = -1e20
+        self.cli_next = 0
+        self.cli_failures = 0
+        self.options = lambda: {}
+        self.helper = None
 
     def reset(self):
         self.last = None
         self.last_at = 0
+        self.cli_next = 0
+
+    def _cli(self, now):
+        if now - self.cli_checked >= self.CLI_CHECK:
+            self.cli_checked = now
+            path = find_cli()
+            if not path:
+                self.cli = None
+            elif self.cli is None or self.cli.exe != path:
+                self.cli = NowPlayingCli(path)
+        return self.cli if self.cli and now >= self.cli_next else None
+
+    def _helper(self):
+        """The MediaRemote source while its setting is on; stopped when the setting goes off."""
+        wanted = bool((self.options() or {}).get("mediaremote"))
+        if wanted and self.helper is None:
+            self.helper = MediaRemoteSource(Helper(), nowplaying)
+        elif not wanted and self.helper is not None:
+            self.helper.helper.close()
+            self.helper = None
+        return self.helper if self.helper and self.helper.usable() else None
+
+    def _system(self, state):
+        """The system source a reading came from, to send controls and ask for artwork."""
+        source = (state or {}).get("source")
+        return self.helper if source == MEDIAREMOTE else self.cli if source == NOWPLAYING else None
+
+    async def _read_system(self, now):
+        helper = self._helper()
+        if helper is not None:
+            try:
+                return await asyncio.to_thread(helper.read)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                pass  # helper unavailable: nowplaying-cli, then AppleScript
+        cli = self._cli(now)
+        if cli is None:
+            return None
+        try:
+            state = await asyncio.to_thread(cli.read)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            self.cli_failures += 1
+            self.cli_next = now + min(5 * 2 ** min(self.cli_failures - 1, 6), 300)
+            return None
+        self.cli_failures = 0
+        self.cli_next = 0 if state else now + self.CLI_IDLE
+        return state
+
+    async def _read_script(self, name, now):
+        if self.blocked.get(name, 0) > now:
+            return None
+        try:
+            return await asyncio.to_thread(read_player, name)
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            self.blocked[name] = now + 60
+            raise
 
     async def read(self, prefer):
         async with self.lock:
             now = time.monotonic()
             if now - self.last_at < 1 and self.prefer == prefer:
                 return self.last
+            state = await self._read_system(now)
             names = await asyncio.to_thread(running)
-            candidates, errors = [], []
-            for name in names:
-                if self.blocked.get(name, 0) > now:
-                    continue
+            if state and not state.get("timed") and state["app"] in names:
+                # Music/Spotify often publish no usable position to Now Playing (macOS 15.4+): ask the app itself.
                 try:
-                    state = await asyncio.to_thread(read_player, name)
-                    if state:
-                        candidates.append(state)
+                    state = await self._read_script(state["app"], now) or state
+                except (OSError, RuntimeError, subprocess.SubprocessError):
+                    pass
+            candidates, errors = ([state], []) if state else ([], [])
+            for name in names if not state else ():
+                try:
+                    found = await self._read_script(name, now)
+                    if found:
+                        candidates.append(found)
                 except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-                    self.blocked[name] = now + 60
                     errors.append(error)
             self.last_at, self.prefer = now, prefer
             preferred = str(prefer or "").lower()
@@ -142,6 +229,21 @@ class Backend:
 
     async def art(self, prefer):
         state = await self.read(prefer)
+        system = self._system(state)
+        if system is not None:
+            key = (state["source"], state["title"], state["artist"], state.get("album"))
+            if self.art_cache[0] != key:
+                try:
+                    found = await asyncio.to_thread(system.artwork)
+                except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                    found = None
+                self.art_cache = (key, found)
+            if self.art_cache[1] or state["app"] not in PLAYERS:
+                return self.art_cache[1]
+            try:
+                state = await self._read_script(state["app"], time.monotonic()) or state
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                return None
         if state and state.get("app") == "Music":
             key = (state["title"], state["artist"], state["dur"])
             if self.art_cache[0] != key:
@@ -165,32 +267,52 @@ class Backend:
         except (OSError, asyncio.TimeoutError):
             return None
 
-    async def _action(self, prefer, script):
+    async def _control(self, prefer, operation, seconds=None):
         state = await self.read(prefer)
-        if not state:
-            raise RuntimeError("No compatible media player is available")
-        await asyncio.to_thread(tell, state["app"], script)
-        self.reset()
+        system = self._system(state)
+        if system is not None:
+            try:
+                await asyncio.to_thread(system.command, operation, seconds)
+                self.reset()
+                return
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                pass  # the player's own AppleScript, or a media key, below
+        if state and state.get("app") in PLAYERS:
+            app = state["app"]
+            if operation == "seek":
+                script = f"set player position to {max(0, seconds):.3f}"
+            elif operation == "stop":
+                # Spotify exposes pause, not a stop command. Music has a real stop.
+                script = "stop" if app == "Music" else "pause"
+            else:
+                script = SCRIPTS[operation]
+            await asyncio.to_thread(tell, app, script)
+            self.reset()
+            return
+        if operation in SCRIPTS:
+            try:
+                await asyncio.to_thread(media_key, operation)
+            except PermissionError:
+                raise RuntimeError("No compatible media player is available. Install nowplaying-cli (Homebrew) "
+                                   "or allow Accessibility so DashHub can send media keys") from None
+            self.reset()
+            return
+        raise RuntimeError("No compatible media player is available")
 
     async def toggle(self, prefer):
-        await self._action(prefer, "playpause")
+        await self._control(prefer, "toggle")
 
     async def stop(self, prefer):
-        # Spotify exposes pause, not a stop command. Music has a real stop.
-        state = await self.read(prefer)
-        if not state:
-            raise RuntimeError("No compatible media player is available")
-        await asyncio.to_thread(tell, state["app"], "stop" if state["app"] == "Music" else "pause")
-        self.reset()
+        await self._control(prefer, "stop")
 
     async def next(self, prefer):
-        await self._action(prefer, "next track")
+        await self._control(prefer, "next")
 
     async def prev(self, prefer):
-        await self._action(prefer, "previous track")
+        await self._control(prefer, "prev")
 
     async def seek(self, prefer, pos):
         seconds = float(pos)
         if not math.isfinite(seconds):
             raise ValueError("Invalid playback position")
-        await self._action(prefer, f"set player position to {max(0, seconds):.3f}")
+        await self._control(prefer, "seek", seconds)

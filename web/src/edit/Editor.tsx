@@ -4,27 +4,75 @@ import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
 import { allWidgets, BACKGROUND, SHOW_WHEN, TEXT_SIZE, widgetFor } from "../core/registry";
-import { actionMeta, api, deck, pageIndex, plugins, say, state, type Deck as DeckConfig, type Field, type Page, type Widget } from "../core/store";
+import { accentOf, actionMeta, api, deck, pageIndex, plugins, say, state, type Deck as DeckConfig, type Field, type Page, type Widget } from "../core/store";
 import { isShown, place, tileStyle, useTheme } from "../deck/Deck";
 import { AutomationStudio } from "./Automations";
 import { Gestures, States } from "./Logic";
 import { Extensions, QuickSettings } from "./Extensions";
 import { Fields } from "./Fields";
 import { Library } from "./Library";
+import { actionLabels } from "./catalog";
+import { PagesFromCatalogue } from "./Catalogue";
+import { missingFields, WidgetSetup } from "./WidgetSetup";
 import { Profiles } from "./Profiles";
 import { Settings } from "./Settings";
 import {
-  addPage, carried, copied, copyWidget, currentPage, dialog, duplicateWidget, findWidget, fits, menu, movePage, moveWidget, mutate, pasteWidget, patchWidget,
+  addPage, carried, copied, copyWidget, currentPage, dialog, duplicatePage, duplicateWidget, findWidget, fits, menu, movePage, moveWidget, mutate, pasteWidget, patchWidget,
   panels, redo, removePage, removeWidget, saveNow, saving, selected, showPanel, spotUnder, steps, undo,
 } from "./model";
 import { AccessAsks } from "./Access";
 import { AccentPicker, Modal, Select, Switch, ThemeField, Toast, Track } from "./ui";
 import { ExtensionUpdates } from "./ExtensionUpdates";
 import { WhatsNew } from "./WhatsNew";
+import { editorColor, loadEditorAccent } from "../core/server";
 
 const HUB = { w: 1024, h: 600 };
 const SIZES: [number, number][] = [[1, 4], [2, 2], [4, 2], [2, 4], [4, 4], [8, 4], [2, 6]];
 const units = (n: number) => (n / 2).toLocaleString(locale());
+
+type Side = "left" | "right";
+const PANEL_WIDTHS = "dashhub.editor.panelWidths";
+
+function readPanelWidths(): Partial<Record<Side, number>> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANEL_WIDTHS) ?? "{}");
+    return Object.fromEntries((["left", "right"] as const)
+      .filter((side) => typeof saved[side] === "number" && Number.isFinite(saved[side]))
+      .map((side) => [side, Math.max(220, Math.min(800, saved[side]))]));
+  } catch { return {}; }
+}
+
+function PanelResize({ side, onResize }: { side: Side; onResize: (side: Side, width: number) => void }) {
+  const drag = useRef<{ x: number; width: number } | null>(null);
+  useEffect(() => {
+    const stop = () => { drag.current = null; };
+    window.addEventListener("resize", stop);
+    window.addEventListener("blur", stop);
+    return () => { window.removeEventListener("resize", stop); window.removeEventListener("blur", stop); };
+  }, []);
+  const panel = () => document.querySelector<HTMLElement>(`.ed-${side}`);
+  const label = t(side === "left" ? "editor.library" : "editor.selection_settings");
+  return <div class={`ed-resize ${side}`} role="separator" aria-label={label} aria-orientation="vertical" tabindex={0}
+    onPointerDown={(e) => {
+      if (e.button !== 0) return;
+      const width = panel()?.getBoundingClientRect().width;
+      if (!width) return;
+      drag.current = { x: e.clientX, width };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }}
+    onPointerMove={(e) => {
+      if (drag.current) onResize(side, drag.current.width + (e.clientX - drag.current.x) * (side === "left" ? 1 : -1));
+    }}
+    onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+    onKeyDown={(e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = (e.key === "ArrowRight" ? 16 : -16) * (side === "left" ? 1 : -1);
+      onResize(side, (panel()?.getBoundingClientRect().width ?? 320) + delta);
+    }} />;
+}
 
 function openDialog(name: "plugins" | "settings" | "automations" | "profiles") {
   dialog.value = null;
@@ -47,7 +95,7 @@ function Stage({ page }: { page: Page }) {
 
   useLayoutEffect(() => {
     const el = wrap.current!;
-    const fit = () => setScale(Math.min(1.25, (el.clientWidth - 56) / HUB.w, (el.clientHeight - 96) / HUB.h));
+    const fit = () => setScale(Math.max(0, Math.min(1.25, (el.clientWidth - 56) / HUB.w, (el.clientHeight - 96) / HUB.h)));
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(el);
@@ -103,7 +151,7 @@ function Stage({ page }: { page: Page }) {
 
   return (
     <div class="stage" ref={wrap} onPointerDown={(e) => { if (e.button !== 2) selected.value = null; }}>
-      <div class="hub-frame" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px` }}>
+      <div class="hub-frame deck-tint" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": accentOf(deck.value!.theme) }}>
         <div class="hub" style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale }}>
           <nav class="rail" aria-label={t("editor.pages")}>
             {deck.value!.pages.map((p, i) => (
@@ -186,15 +234,19 @@ function Stepper({ label, value, min, max, text, onChange }: { label: string; va
 }
 
 function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
+  const [setup, setSetup] = useState(false);
   const meta = allWidgets().find((m) => m.type === w.type);
   const fields: Field[] = [...(meta?.fields ?? []), ...(w.type === "text" ? [] : [TEXT_SIZE]), BACKGROUND];
-  const owner = plugins.value.find((p) => p.id === w.type.split(".")[0] && p.settings?.some((f) => f.quick));
+  const owner = plugins.value.find((p) => p.id === (w.type.includes(".") ? w.type : w.control || w.actions?.[0]?.do || w.type).split(".")[0]);
+  const needsSetup = owner && (!owner.enabled || missingFields(owner, w.type).length > 0);
   const groups: [string, Field[]][] = [
     [t("editor.content"), fields.filter((f) => !APPEARANCE.has(f.key) && !BEHAVIOUR.has(f.key))],
     [t("editor.behavior"), fields.filter((f) => BEHAVIOUR.has(f.key) && !(w.type === "button" && (BUTTON_LOGIC.has(f.key) || f.key === "holdTime")))],
     [t("editor.appearance"), fields.filter((f) => APPEARANCE.has(f.key))],
   ];
-  const what = w.type === "button" ? actionMeta.value.get(w.actions?.[0]?.do)?.label ?? t("editor.button") : meta?.label ?? t("editor.extension_turned_off");
+  const actionId = w.actions?.[0]?.do;
+  const what = w.type === "button" ? actionLabels.value.get(actionId) ?? actionMeta.value.get(actionId)?.label ?? t("editor.button")
+    : meta?.label ?? t("editor.extension_turned_off");
   const tryBox = (patch: Partial<Widget>) => {
     const box = { x: w.x, y: w.y, w: w.w, h: w.h, ...patch };
     if (fits(page, box, w.id)) patchWidget(w.id, patch);
@@ -208,6 +260,12 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
         <button type="button" class="mini" title={t("editor.duplicate_ctrl_d")} aria-label={t("editor.duplicate")} onClick={() => duplicateWidget(w.id)}><Icon name="copy" size={16} /></button>
         <button type="button" class="mini danger" title={t("editor.delete_del")} aria-label={t("editor.delete")} onClick={() => removeWidget(w.id)}><Icon name="trash" size={16} /></button>
       </header>
+      {needsSetup && owner && (
+        <Section title={t("editor.widget_setup_required")}>
+          <button type="button" class="btn" onClick={() => setSetup(true)}>{t("setup.configure_apps")}</button>
+          {setup && <WidgetSetup key={owner.id} plugin={owner} type={w.type} close={() => setSetup(false)} done={() => {}} />}
+        </Section>
+      )}
       {groups.map(([title, list], i) => w.type === "button" && i === 1 ? (
         <>
           <Section key={title} title={title}>
@@ -224,7 +282,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
           <Fields fields={list} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
         </Section>
       ))}
-      {owner && (
+      {owner?.settings?.some((f) => f.quick) && (
         <Section title={t("editor.name_settings", { name: owner.name })}>
           <QuickSettings p={owner} />
           <span class="hint">{t("editor.these_settings_apply_to_the_whole")}</span>
@@ -256,12 +314,14 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 
 const SHORTCUTS = { duplicate: "Ctrl+D", copy: "Ctrl+C", paste: "Ctrl+V" };
 
-/** The menu of a tile (or of the page, with only Paste): opened by a right click, the Menu key or Shift+F10. */
-function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
+/** The menu of a tile, of a page tab, or of the grid (only Paste): opened by a right click, the Menu key or Shift+F10. */
+function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: number } }) {
   const el = useRef<HTMLDivElement>(null);
   const pages = deck.value!.pages;
   const close = () => (menu.value = null);
+  const [confirm, setConfirm] = useState(false);
   useLayoutEffect(() => {
+    setConfirm(false);
     const pop = el.current!;
     pop.showPopover();
     const r = pop.getBoundingClientRect();
@@ -283,8 +343,9 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
     </button>
   );
   const id = at.id;
+  const p = at.page;
   return (
-    <div ref={el} popover="auto" role="menu" class="select-pop tile-menu" aria-label={t("editor.widget_menu")}
+    <div ref={el} popover="auto" role="menu" class="select-pop tile-menu" aria-label={t(p === undefined ? "editor.widget_menu" : "editor.page_menu")}
       onToggle={(e) => { if (e.newState === "closed") close(); }}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => {
@@ -294,9 +355,21 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
         const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
         all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
       }}>
+      {p !== undefined && (
+        <>
+          {item("chevron-left", t("editor.move_left"), () => movePage(p, -1), undefined, p === 0)}
+          {item("chevron-right", t("editor.move_right"), () => movePage(p, 1), undefined, p === pages.length - 1)}
+          {item("copy", t("editor.duplicate"), () => duplicatePage(p))}
+          <hr />
+          <button type="button" role="menuitem" class={`select-opt${confirm ? " danger" : ""}`} disabled={pages.length < 2}
+            onClick={() => { if (!confirm) return setConfirm(true); close(); removePage(p); }}>
+            <Icon name="trash" size={16} /><span class="select-text">{confirm ? t("editor.confirm_q") : t("editor.delete_page")}</span>
+          </button>
+        </>
+      )}
       {id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
       {id && item("note", t("access.copy"), () => copyWidget(id), SHORTCUTS.copy)}
-      {item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
+      {p === undefined && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
       {id && pages.length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
       {id && pages.map((p, i) => i !== pageIndex.value && item(p.icon, p.name, () => moveWidget(id, i)))}
       {id && <hr />}
@@ -348,9 +421,40 @@ function PagePanel({ page }: { page: Page }) {
 
 
 export function Editor() {
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
+  const [panelWidths, setPanelWidths] = useState(readPanelWidths);
+  const resizePanel = (side: Side, width: number) => {
+    const max = Math.min(800, window.innerWidth < 1180 ? Math.max(0, window.innerWidth - 40) : (window.innerWidth - 280) / 2);
+    setPanelWidths((previous) => {
+      const next = { ...previous, [side]: Math.round(Math.min(max, Math.max(Math.min(220, max), width))) };
+      try { localStorage.setItem(PANEL_WIDTHS, JSON.stringify(next)); } catch { /* Storage may be unavailable. */ }
+      return next;
+    });
+  };
   const d = deck.value;
-  useTheme(d);
+  useTheme(d, editorColor(accentOf(d?.theme)));
+  useEffect(loadEditorAccent, []);
   const [install, setInstall] = useState(() => new URLSearchParams(location.search).get("install") ?? undefined);
+  useEffect(() => {
+    const media = matchMedia("(max-width: 1179px)");
+    let desktopPanels = media.matches ? null : { ...panels.peek() };
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        desktopPanels = { ...panels.peek() };
+        if (panels.peek().left && panels.peek().right) panels.value = { left: true, right: false };
+      } else {
+        if (!desktopPanels) {
+          try {
+            const saved = JSON.parse(localStorage.getItem("dashhub.editor.panels") ?? "{}");
+            desktopPanels = { left: saved.left !== false, right: saved.right !== false };
+          } catch { desktopPanels = { left: true, right: true }; }
+        }
+        panels.value = desktopPanels;
+      }
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
   useEffect(() => {
     if (location.hash === "#automations") dialog.value = "automations";
     // Without popovers no list can open, so the owner has to hear it before hunting for a setting.
@@ -364,7 +468,7 @@ export function Editor() {
       const el = e.target as HTMLElement;
       const key = e.key.toLowerCase();
       // Undo anywhere in the editor, except where the browser undoes the typing itself.
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === "z" || key === "y") && !el.closest("input, textarea, select, [contenteditable]")) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === "z" || key === "y") && !el.closest("input, textarea, select, dialog, [contenteditable]")) {
         e.preventDefault();
         if (key === "y" || e.shiftKey) redo();
         else undo();
@@ -480,7 +584,10 @@ export function Editor() {
   const rightLabel = t(right ? "editor.hide_the_settings_panel" : "editor.show_the_settings_panel");
 
   return (
-    <div class={`ed${left ? "" : " no-left"}${right ? "" : " no-right"}`}>
+    <div class={`ed${left ? "" : " no-left"}${right ? "" : " no-right"}`} style={{
+      ...(panelWidths.left && { "--left-width": `${panelWidths.left}px` }),
+      ...(panelWidths.right && { "--right-width": `${panelWidths.right}px` }),
+    }}>
       <header class="ed-top">
         <button type="button" class="btn ed-toggle" aria-pressed={left} aria-label={leftLabel} title={leftLabel} onClick={() => showPanel("left", !left)}>
           <Icon name="panel-left" size={18} />
@@ -490,17 +597,26 @@ export function Editor() {
           {d.pages.map((p, i) => (
             <button type="button" key={p.id} aria-current={i === pageIndex.value ? "page" : undefined}
               class={`pagetab${i === pageIndex.value ? " on" : ""}`}
-              onPointerDown={(e) => grab(e, i)} onClick={() => { pageIndex.value = i; selected.value = null; }}>
+              onPointerDown={(e) => grab(e, i)} onClick={() => { pageIndex.value = i; selected.value = null; }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                pageIndex.value = i;
+                selected.value = null;
+                const r = e.currentTarget.getBoundingClientRect();
+                menu.value = { x: e.clientX || r.left, y: e.clientY || r.bottom, page: i };
+              }}>
               <Icon name={p.icon} size={16} /><span>{p.name}</span>
             </button>
           ))}
         </nav>
-        <button type="button" class="pagetab add" aria-label={t("editor.new_page")} title={t("editor.new_page")} onClick={addPage}><Icon name="plus" size={16} /></button>
+        <button type="button" class="pagetab add" aria-label={t("editor.new_page")} title={t("editor.new_page")} onClick={() => addPage()}><Icon name="plus" size={16} /></button>
         <button type="button" class="mini" disabled={!steps.value.undo} aria-label={t("editor.undo")} title={t("editor.undo_ctrl_z")} onClick={undo}><Icon name="undo" size={16} /></button>
         <button type="button" class="mini" disabled={!steps.value.redo} aria-label={t("editor.redo")} title={t("editor.redo_ctrl_y")} onClick={redo}><Icon name="redo" size={16} /></button>
         {saving.value === "error"
           ? <button type="button" class="save error" title={t("editor.retry")} onClick={saveNow}><span class="save-dot" />{status} · {t("editor.retry")}</button>
           : <span class={`save ${saving.value}`}><span class="save-dot" />{status}</span>}
+        <button type="button" class="btn" aria-label={t("editor.catalogue_open")} title={t("editor.catalogue_open")} onClick={() => setCatalogueOpen(true)}><Icon name="sparkle" size={16} /></button>
+        {catalogueOpen && <PagesFromCatalogue onClose={() => setCatalogueOpen(false)} />}
         <button type="button" class="btn" title={t("profiles.profiles")} onClick={() => openDialog("profiles")}><Icon name="layers" size={16} /><span>{t("profiles.profiles")}</span></button>
         <button type="button" class="btn" title={t("automate.studio_title")} onClick={() => openDialog("automations")}><Icon name="bolt" size={16} /><span>{t("automate.studio_title")}</span></button>
         <button type="button" class="btn" title={t("editor.extensions")} onClick={() => openDialog("plugins")}><Icon name="puzzle" size={16} /><span>{t("editor.extensions")}</span></button>
@@ -515,11 +631,13 @@ export function Editor() {
       </header>
 
       <Library />
+      {left && <PanelResize side="left" onResize={resizePanel} />}
       <Stage page={page} />
 
       <aside class="ed-right" aria-label={t("editor.selection_settings")}>
         {widget ? <WidgetPanel key={widget.id} page={page} w={widget} /> : <PagePanel page={page} />}
       </aside>
+      {right && <PanelResize side="right" onResize={resizePanel} />}
 
       {dialog.value === "plugins" && (
         <Extensions install={install} onClose={() => { dialog.value = null; setInstall(undefined); }} />

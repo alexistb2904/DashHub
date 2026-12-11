@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, Icon, run, guess, openSheet, t, locale, Empty } = window.DashHub;
+const { html, hooks, state, editing, registerWidget, Icon, run, guess, openSheet, t, locale, Empty, Key } = window.DashHub;
 
 const MESSAGES = {
   no_app: ["discord.discord_isnt_connected", "discord.connect_it_from_the_editor_on"],
@@ -6,6 +6,7 @@ const MESSAGES = {
   need_auth: ["discord.discord_needs_your_ok", "discord.accept_the_request_in_the_window"],
   closed: ["discord.discord_is_closed_2", "discord.dashhub_will_connect_as_soon_as"],
   error: ["discord.discord_isnt_responding", "discord.check_that_its_running_on_the"],
+  refused: ["discord.discord_login_refused", "discord.see_the_discord_extension_on_the_pc"],
 };
 
 const empty = ([title, hint]) => html`<${Empty} icon="discord" title=${t(title)} hint=${hint && t(hint)} />`;
@@ -111,19 +112,29 @@ function Spotlight({ d, open }) {
     </div>`;
 }
 
+// Push to talk with no key bound in Discord: nobody hears you. One tap goes back to voice activity.
+const PttWarning = ({ w, d }) => d.ptt_nokey && html`
+  <button class="dv-warn" onClick=${() => !editing.value && run(w, "discord.ptt")}>
+    <${Icon} name="alert" size=${18} />
+    <span>${t("discord.push_to_talk_has_no_key")}</span>
+    <b>${t("discord.use_voice_activity")}</b>
+  </button>`;
+
 function Voice({ w }) {
   const d = state.value.discord ?? { status: "connecting", members: [] };
   if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
   if (!d.channel) return empty(["discord.not_in_a_voice_channel", "discord.join_a_channel_and_it_will"]);
   const open = (m) => !editing.value && openSheet(MemberSheet, { w, id: m.id });
   const design = w.design || (w.compact ? "faces" : "list");
-  if (design === "spotlight") return html`<${Spotlight} d=${d} open=${open} />`;
+  const warn = html`<${PttWarning} w=${w} d=${d} />`;
+  if (design === "spotlight") return html`<div class="dv-wrap"><${Spotlight} d=${d} open=${open} />${warn}</div>`;
   if (design === "faces") {
-    return html`<div class="dv dv-compact">${d.members.map((m) => html`<${Face} key=${m.id} m=${m} size=${44} onClick=${() => open(m)} />`)}</div>`;
+    return html`<div class="dv dv-compact">${d.members.map((m) => html`<${Face} key=${m.id} m=${m} size=${44} onClick=${() => open(m)} />`)}${warn}</div>`;
   }
   const grid = design === "grid";
   return html`
     <div class=${`dv dv-design-${design}`}>
+      ${warn}
       <div class="dv-head">
         <${Icon} name="volume" size=${18} />
         <span class="dv-name">${d.channel}</span>
@@ -143,6 +154,26 @@ function Voice({ w }) {
       </ul>
     </div>`;
 }
+
+// <t:unix:style> from Discord, written in this screen's language and time zone
+const STAMP = /<t:(-?\d{1,12})(?::([tTdDfFR]))?>/g;
+const UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+function stamp(seconds, style) {
+  const d = new Date(seconds * 1000);
+  if (Number.isNaN(d.getTime())) return null;
+  const loc = locale();
+  if (style === "R") {
+    const diff = seconds - Date.now() / 1000;
+    const [unit, size] = UNITS.find(([, s]) => Math.abs(diff) >= s) ?? UNITS[UNITS.length - 1];
+    return new Intl.RelativeTimeFormat(loc, { numeric: "auto" }).format(Math.round(diff / size), unit);
+  }
+  const opts = {
+    t: { timeStyle: "short" }, T: { timeStyle: "medium" }, d: { dateStyle: "short" }, D: { dateStyle: "long" },
+    F: { dateStyle: "full", timeStyle: "short" },
+  }[style] ?? { dateStyle: "long", timeStyle: "short" };
+  return d.toLocaleString(loc, opts);
+}
+const rich = (text) => (text || "").replace(STAMP, (all, s, style) => stamp(Number(s), style) ?? all);
 
 const hour = (iso) => (iso ? new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) : "");
 
@@ -188,29 +219,29 @@ function Message({ m, prev, design, media }) {
   const extra = media && html`<div class="dc-extra"><${Attachments} m=${m} /></div>`;
   if (design === "compact") {
     return html`
-      <li class="dc-msg dc-line">
+      <li class=${`dc-msg dc-line${m.mention ? " dc-mentioned" : ""}`}>
         <span class="dc-time">${hour(m.time)}</span>
-        <span class="dc-text"><b class="dc-author">${m.author}</b> ${m.text}</span>
+        <span class="dc-text"><b class="dc-author">${m.author}</b> ${rich(m.text)}</span>
         ${extra}
       </li>`;
   }
   if (design === "cozy") {
     const same = follows(m, prev);
     return html`
-      <li class=${`dc-msg dc-cozy${same ? " same" : ""}`}>
+      <li class=${`dc-msg dc-cozy${same ? " same" : ""}${m.mention ? " dc-mentioned" : ""}`}>
         ${same ? html`<span />` : html`<${Avatar} m=${{ avatar: m.avatar, name: m.author }} size=${36} />`}
         <div class="dc-body">
           ${!same && html`<div class="dc-meta"><span class="dc-author">${m.author}</span><span class="dc-time">${hour(m.time)}</span></div>`}
-          ${m.text && html`<span class="dc-text">${m.text}</span>`}
+          ${m.text && html`<span class="dc-text">${rich(m.text)}</span>`}
           ${extra}
         </div>
       </li>`;
   }
   return html`
-    <li class="dc-msg">
+    <li class=${`dc-msg${m.mention ? " dc-mentioned" : ""}`}>
       <span class="dc-author">${m.author}</span>
       <span class="dc-time">${hour(m.time)}</span>
-      ${m.text && html`<span class="dc-text">${m.text}</span>`}
+      ${m.text && html`<span class="dc-text">${rich(m.text)}</span>`}
       ${extra}
     </li>`;
 }
@@ -223,7 +254,7 @@ function Latest({ m, media }) {
         <span class="dc-author">${m.author}</span>
         <span class="dc-time">${hour(m.time)}</span>
       </div>
-      ${m.text && html`<p class="dc-big">${m.text}</p>`}
+      ${m.text && html`<p class="dc-big">${rich(m.text)}</p>`}
       ${media && html`<div class="dc-extra"><${Attachments} m=${m} /></div>`}
     </div>`;
 }
@@ -236,6 +267,8 @@ function Page({ chat, media, design }) {
   }, [count, design]);
   const body = !chat
     ? html`<p class="dc-none">${t("discord.loading_channel")}</p>`
+    : chat.error && !count
+      ? html`<p class="dc-none">${chat.error}</p>`
     : !count
       ? html`<p class="dc-none">${t("discord.no_recent_messages_in_this_channel")}</p>`
       : design === "latest"
@@ -248,14 +281,43 @@ function Page({ chat, media, design }) {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Discord ids grow with time: the longer one is newer, then the larger
+const newer = (a, b) => !!a && (!b || (a.length === b.length ? a > b : a.length > b.length));
+
+// The newest message seen in each channel, per widget, kept on this screen
+function useSeen(id) {
+  const key = `discord.seen.${id}`;
+  const [seen, setSeen] = hooks.useState(() => {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  });
+  const mark = (changes) => {
+    const next = { ...seen };
+    let changed = false;
+    for (const [cid, mid] of Object.entries(changes)) {
+      if (mid && newer(mid, next[cid])) { next[cid] = mid; changed = true; }
+    }
+    if (!changed) return;
+    setSeen(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode: kept for this session */ }
+  };
+  return [seen, mark];
+}
+
+const badgeOf = (chat, seen) => !chat ? null
+  : chat.mention && newer(chat.mention, seen) ? "mention"
+    : chat.latest && newer(chat.latest, seen) ? "unread" : null;
+
 function Channel({ w }) {
   const d = state.value.discord ?? { status: "connecting" };
   const chats = state.value.discord_chat ?? {};
-  const followed = [...(w.channels ?? []), ...(w.channel ? [{ value: w.channel, label: "" }] : [])];
+  const call = w.call === true && d.channel_id ? [{ value: d.channel_id, label: d.channel, call: true }] : [];
+  const followed = [...call, ...(w.channels ?? []), ...(w.channel ? [{ value: w.channel, label: "" }] : [])]
+    .filter((c, i, all) => all.findIndex((x) => x.value === c.value) === i);
   const many = followed.length > 1;
-  const named = new Set(followed.map((c) => c.group).filter(Boolean)).size > 1; 
+  const named = new Set(followed.map((c) => c.group).filter(Boolean)).size > 1;
   const [current, setCurrent] = hooks.useState(0);
-  const at = Math.min(current, followed.length - 1);
+  const at = Math.max(0, Math.min(current, followed.length - 1));
+  const [seen, mark] = useSeen(w.id);
   const track = hooks.useRef(null);
   const tabs = hooks.useRef(null);
   const now = hooks.useRef(0);
@@ -263,7 +325,7 @@ function Channel({ w }) {
   now.current = at;
 
   const go = (i) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: reduced() ? "auto" : "smooth" });
-  const seen = (e) => {
+  const seenAt = (e) => {
     const i = Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1));
     if (i !== now.current) setCurrent(i);
   };
@@ -280,21 +342,44 @@ function Channel({ w }) {
     }, every);
     return () => clearInterval(timer);
   }, [w.rotate, w.every, followed.length]);
+  // the channel on screen is read; a channel never seen before starts as read
+  const shown = followed[at]?.value;
+  const newest = (cid) => { const list = chats[cid]?.messages; return list?.length ? list[list.length - 1].id : null; };
+  const marks = {};
+  if (shown && !editing.value && !document.hidden) marks[shown] = newest(shown);
+  for (const c of followed) if (seen[c.value] === undefined && newest(c.value)) marks[c.value] = newest(c.value);
+  const markKey = JSON.stringify(marks);
+  hooks.useEffect(() => { mark(marks); }, [markKey]);
 
   if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
-  if (!followed.length) return empty(["discord.no_channels_followed", "discord.pick_a_server_and_channels_in"]);
-  if (!d.messages) return empty(["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]);
+  if (!followed.length) {
+    return empty(w.call === true ? ["discord.not_in_a_voice_channel", "discord.the_chat_of_your_call_shows_here"] : ["discord.no_channels_followed", "discord.pick_a_server_and_channels_in"]);
+  }
+  if (!d.messages) {
+    return empty((d.declined ?? []).includes("messages.read")
+      ? ["discord.discord_refused_access_to_messages", "discord.turn_the_setting_off_and_on"]
+      : ["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]);
+  }
   const touch = () => (touched.current = Date.now());
+  const openHere = () => !editing.value && shown && run(w, "discord.open_channel", { channel: shown });
   return html`
     <div class="dc" onPointerDown=${touch} onWheel=${touch} onKeyDown=${touch}>
-      <div class="dc-tabs" role="tablist" ref=${tabs}>
-        ${followed.map((c, i) => html`
-          <button key=${c.value} role="tab" aria-selected=${i === at} class=${`dc-tab${i === at ? " on" : ""}`} onClick=${() => go(i)}>
-            <${Icon} name="chat" size=${16} /><span>${chats[c.value]?.name || c.label || t("discord.channel_text_2")}</span>
-            ${named && c.group && html`<small>${c.group}</small>`}
-          </button>`)}
+      <div class="dc-bar">
+        <div class="dc-tabs" role="tablist" ref=${tabs}>
+          ${followed.map((c, i) => {
+            const flag = i === at ? null : badgeOf(chats[c.value], seen[c.value]);
+            return html`
+              <button key=${c.value} role="tab" aria-selected=${i === at} class=${`dc-tab${i === at ? " on" : ""}`} onClick=${() => go(i)}
+                aria-label=${flag ? t(flag === "mention" ? "discord.name_mentions_you" : "discord.name_new_messages", { name: chats[c.value]?.name || c.label || t("discord.channel_text_2") }) : null}>
+                <${Icon} name=${c.call ? "volume" : "chat"} size=${16} /><span>${chats[c.value]?.name || c.label || t("discord.channel_text_2")}</span>
+                ${named && c.group && html`<small>${c.group}</small>`}
+                ${flag && html`<i class=${`dc-badge dc-${flag}`}>${flag === "mention" ? "@" : ""}</i>`}
+              </button>`;
+          })}
+        </div>
+        <button class="dc-open" aria-label=${t("discord.open_in_discord")} onClick=${openHere}><${Icon} name="discord" size=${18} /></button>
       </div>
-      <div class=${`dc-track${many ? "" : " one"}`} ref=${track} onScroll=${seen} data-noswipe=${many ? "" : null}>
+      <div class=${`dc-track${many ? "" : " one"}`} ref=${track} onScroll=${seenAt} data-noswipe=${many ? "" : null}>
         ${followed.map((c) => html`<${Page} key=${c.value} chat=${chats[c.value]} media=${w.media !== false} design=${w.design || "list"} />`)}
       </div>
     </div>`;
@@ -334,7 +419,11 @@ function Lobby({ w }) {
   if (!w.guild) return empty(["discord.no_server_picked", "discord.pick_a_server_in_the_editor"]);
   const rooms = (state.value.discord_lobby ?? {})[w.guild];
   if (!rooms) return empty(["discord.loading_voice_channels", ""]);
-  const shown = w.hide_empty ? rooms.filter((r) => r.members.length || r.id === d.channel_id) : rooms;
+  // pinned channels first, in the order picked, and always shown
+  const pinned = (w.favorites ?? []).slice(0, 30).map((c) => c.value);
+  const rank = (r) => (pinned.includes(r.id) ? pinned.indexOf(r.id) : pinned.length);
+  const ordered = pinned.length ? [...rooms].sort((a, b) => rank(a) - rank(b)) : rooms;
+  const shown = w.hide_empty ? ordered.filter((r) => r.members.length || r.id === d.channel_id || pinned.includes(r.id)) : ordered;
   if (!shown.length) return empty(["discord.nobody_in_voice", "discord.voice_channels_with_people_show_up_here"]);
   const join = (r) => !editing.value && r.id !== d.channel_id && run(w, "discord.join", { channel: r.id });
   return html`
@@ -354,7 +443,36 @@ function Lobby({ w }) {
     </div>`;
 }
 
+// Discord's own sounds first, then the server you are in, then the others
+function Soundboard({ w }) {
+  const d = state.value.discord ?? { status: "connecting" };
+  const board = state.value.discord_sounds ?? null;
+  const [busy, setBusy] = hooks.useState(null);
+  if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
+  if (!d.channel_id) return empty(["discord.not_in_a_voice_channel", "discord.join_a_channel_to_play_sounds"]);
+  if (!board) return empty(["discord.loading_sounds", ""]);
+  if (board.error && !board.sounds.length) return empty(["discord.soundboard_unavailable", board.error]);
+  const picked = (w.sounds ?? []).map((s) => s.value);
+  const rank = (s) => (picked.length ? picked.indexOf(s.key) : !s.guild ? 0 : s.guild === d.guild_id ? 1 : 2);
+  const list = board.sounds.filter((s) => !picked.length || picked.includes(s.key)).sort((a, b) => rank(a) - rank(b));
+  if (!list.length) return empty(["discord.no_sounds", "discord.pick_sounds_in_the_editor"]);
+  const play = async (s) => {
+    if (editing.value || busy) return;
+    setBusy(s.key);
+    try { await run(w, "discord.play_sound", { sound: s.key }); } finally { setTimeout(() => setBusy(null), 600); }
+  };
+  return html`
+    <div class="ds">
+      ${list.map((s) => html`
+        <${Key} key=${s.key} label=${s.name} class=${`ds-key${busy === s.key ? " busy" : ""}`} active=${busy === s.key} onPress=${() => play(s)}>
+          <span class="ds-emoji">${s.emoji || html`<${Icon} name="music" size=${22} />`}</span>
+          <span class="ds-name">${s.name}</span>
+        </${Key}>`)}
+    </div>`;
+}
+
 registerWidget("discord.voice", Voice);
+registerWidget("discord.soundboard", Soundboard);
 registerWidget("discord.controls", Controls);
 registerWidget("discord.lobby", Lobby);
 registerWidget("discord.channel", Channel);

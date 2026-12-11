@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import html
 import ipaddress
 import json
@@ -85,12 +86,111 @@ def refused_page(ip):
                              headers={"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"})
 
 
+TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
+
+
+def _webhook_path(path):
+    return path in ("/api/push", "/api/notify") or path.startswith(("/api/push/", "/api/goto/", "/api/run/"))
+
+
+class WebhookLimits:
+    """Per-address limits for webhook senders on the network. Ten wrong keys in a minute shut the address out for five
+    minutes, right key or not, so a key can't be guessed. A sender with a key gets 60 requests per 10 seconds."""
+
+    FAILS, FAIL_WINDOW, LOCKOUT = 10, 60.0, 300.0
+    BURST, BURST_WINDOW = 60, 10.0
+
+    def __init__(self):
+        self.fails, self.locked, self.hits = {}, {}, {}
+
+    def _trim(self, table, ip, window, now):
+        times = [t for t in table.get(ip, ()) if now - t < window]
+        if times:
+            table[ip] = times
+        else:
+            table.pop(ip, None)
+        return times
+
+    def blocked(self, ip, now=None):
+        now = time.monotonic() if now is None else now
+        until = self.locked.get(ip)
+        if until and until > now:
+            return True
+        self.locked.pop(ip, None)
+        return False
+
+    def failed(self, ip, now=None):
+        now = time.monotonic() if now is None else now
+        times = self._trim(self.fails, ip, self.FAIL_WINDOW, now) + [now]
+        self.fails[ip] = times
+        if len(times) >= self.FAILS:
+            self.locked[ip] = now + self.LOCKOUT
+            self.fails.pop(ip, None)
+        if len(self.fails) > 1024:
+            self.fails.pop(next(iter(self.fails)))
+
+    def allow(self, ip, now=None):
+        now = time.monotonic() if now is None else now
+        times = self._trim(self.hits, ip, self.BURST_WINDOW, now)
+        if len(times) >= self.BURST:
+            return False
+        self.hits[ip] = times + [now]
+        if len(self.hits) > 1024:
+            self.hits.pop(next(iter(self.hits)))
+        return True
+
+
+LIMITS = WebhookLimits()
+READ_PATH = re.compile(r"/api/push(/[A-Za-z0-9_-]{1,64})?")
+
+
+def webhook(req):
+    """The access a request from another machine gets with a key of the Webhooks extension: "write" with the
+    webhook key, "read" with the read key on the GET endpoints, otherwise None. Keys work only from the local network
+    or Tailscale, only while the owner accepts webhooks from other machines, and only on the webhook endpoints."""
+    if not _webhook_path(req.path):
+        return None
+    try:
+        address = ipaddress.ip_address(req.remote or "")
+    except ValueError:
+        return None
+    if not (_private(req.remote) or address in TAILSCALE):
+        return None
+    plugin = req.app["host"].plugins.get("push") if "host" in req.app else None
+    if not plugin or not getattr(plugin, "accepts_lan", lambda: False)():
+        return None
+    given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip() or req.query.get("token", "")
+    if not given:
+        return None
+    if LIMITS.blocked(req.remote):
+        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
+                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    given = given.encode()
+    write = hmac.compare_digest(given, plugin.webhook_key().encode())
+    read_key = getattr(plugin, "read_key", lambda: "")().encode()
+    read = bool(read_key) and hmac.compare_digest(given, read_key)
+    if not (write or read):
+        LIMITS.failed(req.remote)
+        return None
+    if not LIMITS.allow(req.remote):
+        raise web.HTTPTooManyRequests(text="Slow down: 60 requests per 10 seconds at most.\n", headers={"Retry-After": "10"})
+    if write:
+        return "write"
+    return "read" if req.method in ("GET", "HEAD") and READ_PATH.fullmatch(req.path) else None
+
+
 def guard(settings):
     hosts = {f"{h}:{settings['port']}" for h in ("127.0.0.1", "localhost", settings["pc_ip"])}
 
     @web.middleware
     async def middleware(req, handler):
         role = access(settings, req.remote)
+        if role != "admin" and _webhook_path(req.path) and (level := webhook(req)):
+            # A webhook sender is a program, not a screen: no Host or Origin of ours to check, the key is the proof.
+            req["role"] = req["see"] = "webhook"
+            req["webhook"] = level
+            req["commands"] = False
+            return await handler(req)
         # Speakers on the network fetch the built-in sounds without being allowed as screens.
         if role == "none" and not (req.method == "GET" and req.path.startswith("/sounds/") and _private(req.remote)):
             _refused(req.app, req.remote)
@@ -146,6 +246,13 @@ async def _installed(app):
     return app["apps"]
 
 
+# The desktop app's tray menu items, translated here so the app needs no catalog of its own.
+# Tray menu items and their texts, written out so the i18n test sees each key in use.
+TRAY = {"open": "core.tray_open", "recast": "core.tray_recast", "uncast": "core.tray_uncast", "restart": "core.tray_restart",
+        "log": "core.tray_log", "update_install": "core.tray_update_install", "update_check": "core.tray_update_check",
+        "update_force": "core.tray_update_force", "quit": "core.tray_quit"}
+
+
 def _managed_event(event, **details):
     print("DASHHUB " + json.dumps({"event": event, **details}), file=sys.__stdout__, flush=True)
 
@@ -155,5 +262,6 @@ def _announce(app, event):
         return
     running = app["settings"]
     line = {"event": event, "port": running["port"], "url": f"http://127.0.0.1:{running['port']}/app",
-            "hub_url": running["hub_url"], "lang": i18n.current(), "autostart": raw_settings()["autostart"]}
+            "hub_url": running["hub_url"], "lang": i18n.current(), "autostart": raw_settings()["autostart"],
+            "tray": {item: i18n.t(key) for item, key in TRAY.items()}}
     _managed_event(**line)

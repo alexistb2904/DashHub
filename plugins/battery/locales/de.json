@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Akkus",
+  "battery.battery_level_of_wireless_mice_headsets": "Akkustand von kabellosen Mäusen, Headsets, Smartphones und Controllern.",
+  "battery.warn_below_this_level": "Unter diesem Stand warnen (%)",
+  "battery.use_0_to_turn_warnings_off": "0 schaltet Warnungen aus.",
+  "battery.devices_to_show": "Angezeigte Geräte",
+  "battery.leave_empty_to_show_connected_devices": "Leer lassen, um verbundene Geräte anzuzeigen. Ein hier gewähltes Bluetooth-Gerät bleibt auch getrennt mit seinem letzten bekannten Stand auf dem Bildschirm.",
+  "battery.bluetooth_device": "Bluetooth-Gerät",
+  "battery.xbox_controller_n": "Xbox-Controller {n}",
+  "battery.low_battery_name": "Akku schwach: {name}",
+  "battery.level_left": "Noch {level} %.",
+  "battery.disconnected": "getrennt, ",
+  "battery.level": "{level} %",
+  "battery.no_wireless_devices": "Keine kabellosen Geräte",
+  "battery.connected_mice_headsets_and_controllers_show": "Verbundene Mäuse, Headsets und Controller erscheinen hier mit ihrem Ladestand."
+}

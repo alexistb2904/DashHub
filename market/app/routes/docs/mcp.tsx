@@ -5,6 +5,11 @@ import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/mcp";
 
 const ADDRESS = "http://127.0.0.1:PORT/p/mcp/rpc?key=YOUR-KEY";
+const LEVELS = [
+	["Look", "Only look"],
+	["Use", "Look, press your buttons and show messages"],
+	["Change", "All of that, plus change the deck and its extensions"],
+];
 
 const TITLE = "Connect Claude or another AI app to DashHub with MCP";
 const DESCRIPTION = "Turn on DashHub's MCP server and an AI app on your PC can build pages for you, press your buttons and read what your screens show. Setup for Claude Code, Claude Desktop and other apps.";
@@ -94,7 +99,7 @@ export default function McpGuide() {
 				["on", "Turn it on"],
 				["connect", "Connect your AI app"],
 				["levels", "What the AI may do"],
-				["tools", "The tools"],
+				["tools", "Everything the AI can do"],
 				["safe", "What keeps it safe"],
 				["limits", "What it can't do"],
 				["trouble", "If something goes wrong"],
@@ -172,8 +177,7 @@ export default function McpGuide() {
 				<code>{OTHER}</code>
 			</pre>
 			<p>
-				If your app only starts servers as programs, use the <code>mcp-remote</code> bridge shown for Claude Desktop. If it prefers a header to a key in the address,
-				send <code>Authorization: Bearer YOUR-KEY</code> and leave <code>?key=</code> out.
+				If your app has no place for an address and only takes a command to start, use the <code>mcp-remote</code> bridge shown for Claude Desktop.
 			</p>
 
 			<h2 id="levels">What the AI may do</h2>
@@ -204,28 +208,18 @@ export default function McpGuide() {
 				build your deck, and go back to a lower level if you only want it to use what you built.
 			</p>
 
-			<h2 id="tools">The tools</h2>
-			<p>These are the tools the AI sees. The first column is the lowest level that allows each one.</p>
-			<table>
-				<thead>
-					<tr>
-						<th>Level</th>
-						<th>Tool</th>
-						<th>What it does</th>
-					</tr>
-				</thead>
-				<tbody>
-					{TOOLS.map(([level, tool, does]) => (
-						<tr key={tool}>
-							<td>{level}</td>
-							<td>
-								<code>{tool}</code>
-							</td>
-							<td>{does}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
+			<h2 id="tools">Everything the AI can do</h2>
+			<p>Each level can do everything the levels above it can, plus what's listed under it.</p>
+			{LEVELS.map(([level, name]) => (
+				<div key={level}>
+					<h3>{name}</h3>
+					<ul>
+						{TOOLS.filter((t) => t[0] === level).map(([, tool, does]) => (
+							<li key={tool}>{does}</li>
+						))}
+					</ul>
+				</div>
+			))}
 
 			<h2 id="safe">What keeps it safe</h2>
 			<ul>
@@ -250,7 +244,7 @@ export default function McpGuide() {
 			</ul>
 
 			<h2 id="trouble">If something goes wrong</h2>
-			<h3>The AI app says the server refused it (403)</h3>
+			<h3>The AI app says DashHub refused it</h3>
 			<p>
 				The address is incomplete or out of date. Copy it again from <strong>Extensions</strong>, key included. The number after <code>127.0.0.1:</code> changes if
 				DashHub had to move to another port.

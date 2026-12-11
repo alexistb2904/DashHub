@@ -1,23 +1,23 @@
 import { useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { plugins } from "../core/store";
+import { actionLabels, editorPlugins } from "./catalog";
 import { fuzzy } from "./search";
+import { grab } from "./drag";
 
 export type Pick = { kind: "action" | "trigger"; id: string };
 export type PaletteItem = { id: string; label: string; icon: string; kind: Pick["kind"] };
 type Group = { name: string; icon: string; items: PaletteItem[] };
 
-// What is being dragged out of the palette. A drop target reads it, because dragover cannot read the drag data.
-export const carried: { pick: Pick | null } = { pick: null };
-
 export function Palette({ triggers, onPick, autofocus }: { triggers?: PaletteItem[]; onPick: (pick: Pick) => void; autofocus?: boolean }) {
   const [query, setQuery] = useState("");
   const groups: Group[] = [
     ...(triggers?.length ? [{ name: t("automate.palette_triggers"), icon: "bolt", items: triggers }] : []),
-    ...plugins.value.map((p) => ({
+    ...editorPlugins.value.map((p) => ({
       name: p.name, icon: p.icon,
-      items: p.actions.filter((a) => !a.hidden).map((a): PaletteItem => ({ id: a.id, label: a.label, icon: a.icon ?? p.icon, kind: "action" })),
+      items: p.actions.filter((a) => !a.hidden).map((a): PaletteItem => ({
+        id: a.id, label: actionLabels.value.get(a.id) ?? a.label, icon: a.icon ?? p.icon, kind: "action",
+      })),
     })).filter((g) => g.items.length),
   ];
   const q = query.trim();
@@ -31,12 +31,9 @@ export function Palette({ triggers, onPick, autofocus }: { triggers?: PaletteIte
     <ul role="list">
       {g.items.map((item) => (
         <li key={`${item.kind}-${item.id}`}>
-          <button type="button" class="pal-item" draggable title={t("automate.palette_hint")}
-            onDragStart={(e) => {
-              carried.pick = { kind: item.kind, id: item.id };
-              e.dataTransfer?.setData("text/plain", item.label);
-            }}
-            onDragEnd={() => (carried.pick = null)} onClick={() => onPick({ kind: item.kind, id: item.id })}>
+          <button type="button" class="pal-item" title={t("automate.palette_hint")}
+            onPointerDown={(e) => grab(e, item.kind === "trigger" ? { kind: "trigger", id: item.id } : { kind: "new", id: item.id }, e.currentTarget)}
+            onClick={() => onPick({ kind: item.kind, id: item.id })}>
             <Icon name={item.icon} size={16} /><span>{item.label}</span>
           </button>
         </li>

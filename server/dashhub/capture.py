@@ -29,7 +29,7 @@ def save(everything=False):
 
 
 class Capture:
-    @action("capture", "core.take_a_screenshot_now", icon="screenshot", short="core.screenshot_2", fields=[
+    @action("capture", "core.take_a_screenshot_now", icon="screenshot", short="core.take_a_screenshot_now", fields=[
         field("screen", "core.which_pc_screen", kind="select", default="main", help="core.saved_in_pictures_screenshots",
               choices=[["main", "core.main_screen"], ["all", "core.every_pc_screen"]]),
     ])

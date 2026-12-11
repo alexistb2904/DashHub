@@ -4,6 +4,7 @@ import { type Extension, db, extensions, packs, releases } from "./db";
 import { syncPack } from "./packs";
 import { env } from "./env";
 import { describe, listTags, parseRepo, readManifest, tagDate } from "./repos";
+import { announceReview, later } from "./webhooks";
 
 async function setError(ext: Extension, message: string) {
 	await db.update(extensions).set({ syncedAt: new Date(), syncError: message }).where(eq(extensions.id, ext.id));
@@ -14,7 +15,7 @@ const REPLACED = "The repository at this address is not the one that was reviewe
 /** Reads the repository's tags and records every new one that carries a valid dashhub.json as a release.
  * A release keeps the commit its tag pointed at when it was first seen, and the listing keeps the repository it was reviewed with.
  * With `trust`, a moderator accepts the repository that is at the address now. */
-export async function syncExtension(ext: Extension, { trust = false } = {}) {
+export async function syncExtension(ext: Extension, { trust = false, notifyReview = true } = {}) {
 	if (ext.builtin) return;
 	const repo = parseRepo(ext.repoUrl);
 	if (!repo) return setError(ext, "The repository link is not a GitHub or GitLab link.");
@@ -35,6 +36,7 @@ export async function syncExtension(ext: Extension, { trust = false } = {}) {
 		const tags = await listTags(repo);
 		const known = await db.select({ tag: releases.tag, sha: releases.sha }).from(releases).where(eq(releases.extensionId, ext.id));
 		const have = new Map(known.map((k) => [k.tag, k.sha]));
+		const added: string[] = [];
 		for (const tag of tags) {
 			if (have.has(tag.name)) {
 				const sha = have.get(tag.name);
@@ -48,7 +50,7 @@ export async function syncExtension(ext: Extension, { trust = false } = {}) {
 				problems.push(manifest);
 				continue;
 			}
-			await db
+			const inserted = await db
 				.insert(releases)
 				.values({
 					extensionId: ext.id,
@@ -59,7 +61,8 @@ export async function syncExtension(ext: Extension, { trust = false } = {}) {
 					notes: (tag.notes ?? "").slice(0, 20_000),
 					publishedAt: await tagDate(repo, tag),
 				})
-				.onConflictDoNothing();
+				.onConflictDoNothing().returning({ tag: releases.tag });
+			if (inserted.length) added.push(tag.name);
 		}
 		const live = tags.map((t) => t.name);
 		await db.delete(releases).where(and(eq(releases.extensionId, ext.id), live.length ? notInArray(releases.tag, live) : undefined));
@@ -71,6 +74,7 @@ export async function syncExtension(ext: Extension, { trust = false } = {}) {
 			.update(extensions)
 			.set({ releasedAt: last, syncedAt: new Date(), syncError: problems.length ? problems.slice(0, 10).join("\n") : null })
 			.where(eq(extensions.id, ext.id));
+		if (notifyReview && ext.status === "pending" && added.length) later(announceReview(ext.id, "versions", added));
 	} catch (e) {
 		await setError(ext, (e as Error).message);
 	}

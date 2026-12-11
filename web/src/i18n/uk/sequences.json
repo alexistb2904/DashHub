@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Нова послідовність",
+  "sequences.n_action": "Дій: {n}",
+  "sequences.n_actions": "Дій: {n}",
+  "sequences.sequence_name": "Назва послідовності",
+  "sequences.used_once": "Використовується в 1 дії",
+  "sequences.used_n_times": "Використовується в діях: {n}",
+  "sequences.not_used_yet": "Ще не використовується. Додайте дію «Запустити послідовність» до кнопки або автоматизації.",
+  "sequences.keys_that_call_it_will_show": "Кнопки, що її запускають, показуватимуть помилку, доки ви їх не зміните.",
+  "sequences.no_sequence_yet": "Послідовностей ще немає",
+  "sequences.a_sequence_is_a_list": "Послідовність — це список дій з назвою. Її можуть запускати кілька кнопок і автоматизацій, і зміна в ній застосовується до всіх.",
+  "sequences.create_a_sequence": "Створити послідовність",
+  "sequences.sequence_missing": "Послідовність не знайдено",
+  "sequences.save_as_sequence": "Зберегти як послідовність",
+  "sequences.saved_reuse_it": "Збережено. Інші кнопки можуть запускати її дією «Запустити послідовність».",
+  "sequences.save": "Зберегти",
+  "sequences.imported_review_hint": "Імпортовано й вимкнено. Перегляньте її налаштування, потім увімкніть.",
+  "sequences.imported_check_it": "Імпортовано, перевірте"
+}

@@ -112,6 +112,15 @@ export type ExtensionInfo = {
 	requires: string[];
 };
 
+export function reviewMessage(site: string, e: Pick<ExtensionInfo, "slug" | "title" | "summary" | "repoUrl" | "author">, event: "submitted" | "updated" | "versions", versions: string[] = []): Message {
+	const url = `${site}/admin/extensions/${e.slug}`;
+	const kicker = event === "submitted" ? "Extension waiting for review" : event === "versions" ? "New versions waiting for review" : "Extension updated while waiting for review";
+	return {
+		components: box([header(kicker, e.title, url, e.summary), separator(), text(facts([["By", userLink(site, e.author) ?? "Unknown author"], ["New tags", versions.length ? chips(versions.slice(0, 10).map((v) => v.slice(0, 80))) : null]]))]),
+		links: [{ label: "Open review", url }, { label: "Source code", url: e.repoUrl }],
+	};
+}
+
 export function extensionMessage(site: string, e: ExtensionInfo): Message {
 	const url = `${site}/extensions/${e.slug}`;
 	return {

@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "배터리",
+  "battery.battery_level_of_wireless_mice_headsets": "무선 마우스, 헤드셋, 휴대폰, 컨트롤러의 배터리 잔량.",
+  "battery.warn_below_this_level": "이 수준 아래에서 경고(%)",
+  "battery.use_0_to_turn_warnings_off": "0이면 경고가 꺼져요.",
+  "battery.devices_to_show": "표시할 기기",
+  "battery.leave_empty_to_show_connected_devices": "비워 두면 연결된 기기를 표시해요. 여기서 선택한 Bluetooth 기기는 연결이 끊겨도 마지막 잔량과 함께 화면에 남아요.",
+  "battery.bluetooth_device": "Bluetooth 기기",
+  "battery.xbox_controller_n": "Xbox 컨트롤러 {n}",
+  "battery.low_battery_name": "배터리 부족: {name}",
+  "battery.level_left": "{level}% 남았어요.",
+  "battery.disconnected": "연결 끊김, ",
+  "battery.level": "{level}%",
+  "battery.no_wireless_devices": "무선 기기 없음",
+  "battery.connected_mice_headsets_and_controllers_show": "연결된 마우스, 헤드셋, 컨트롤러가 충전 상태와 함께 여기에 표시돼요."
+}

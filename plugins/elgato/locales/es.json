@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Luces Elgato",
+  "elgato.description": "Elgato Key Light, Ring Light y Light Strip en tu red.",
+  "elgato.addresses": "Direcciones de las luces",
+  "elgato.addresses_help": "Las luces de la misma red se encuentran solas. Si falta alguna, añade su dirección IP, que aparece en Elgato Control Center.",
+  "elgato.no_light_found": "Todavía no se encontró ninguna luz Elgato. Comprueba que está encendida y en la misma red, o añade su dirección en los ajustes.",
+  "elgato.isnt_answering": "{name} no responde. Comprueba que está enchufada y conectada a la red.",
+  "elgato.toggle": "Encender o apagar",
+  "elgato.turn_on": "Encender",
+  "elgato.turn_off": "Apagar",
+  "elgato.what_to_do": "Qué hacer",
+  "elgato.light": "Luz",
+  "elgato.light_action": "Luz Elgato",
+  "elgato.brightness": "Brillo Elgato",
+  "elgato.temperature_action": "Ajustar la temperatura del blanco de una luz Elgato",
+  "elgato.kelvin": "Temperatura (K)",
+  "elgato.kelvin_help": "De 2900 (cálida) a 7000 (fría).",
+  "elgato.color_action": "Cambiar el color de un Light Strip de Elgato",
+  "elgato.color": "Color",
+  "elgato.pick_a_light": "Elige una luz.",
+  "elgato.pick_a_color": "Elige un color o escribe un código como #ff8800.",
+  "elgato.only_the_light_strip": "Solo el Light Strip muestra colores. Ajusta la temperatura del blanco."
+}

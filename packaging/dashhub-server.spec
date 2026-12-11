@@ -56,12 +56,27 @@ hidden = {name for name in hidden if name.split(".")[0] not in ("objc", "AppKit"
 ocr_only = {"cv2", "numpy", "onnxruntime", "rapidocr_onnxruntime"}
 hidden = sorted(name for name in hidden if name.split(".")[0] not in ocr_only)
 
+# A locally built native helper (plugins/media/native/*.dylib) is never shipped: the one below is built for this machine.
 datas = [d for folder in PLUGINS.iterdir() if folder.is_dir() and shipped(folder)
-         for d in tree(folder, f"plugins/{folder.name}")] + tree(WEB, "web/dist")
+         for d in tree(folder, f"plugins/{folder.name}") if not d[0].endswith(".dylib")] + tree(WEB, "web/dist")
+binaries = []
+if sys.platform == "darwin":
+    # The opt-in MediaRemote Now Playing helper (plugins/media/mediaremote.py), compiled for this build's architecture.
+    import importlib.util
+    spec_media = importlib.util.spec_from_file_location("dashhub_build_mediaremote", PLUGINS / "media" / "mediaremote.py")
+    mediaremote = importlib.util.module_from_spec(spec_media)
+    spec_media.loader.exec_module(mediaremote)
+    helper = mediaremote.build(Path(CONF["workpath"]) / "mediaremote" / mediaremote.DYLIB_NAME)
+    binaries.append((str(helper), "plugins/media/native"))
 if sys.platform.startswith("linux"):
     datas.append((str(ROOT / "packaging" / "linux" / "70-dashhub.rules"), "linux"))
 if (SERVER / "dashhub" / "locales").exists():
     datas += tree(SERVER / "dashhub" / "locales", "dashhub/locales")
+# Time zone data for the calendar extension: dateutil's own copy everywhere, tzdata where the OS has none (Windows).
+from PyInstaller.utils.hooks import collect_data_files
+datas += collect_data_files("dateutil.zoneinfo")
+if sys.platform == "win32":
+    datas += collect_data_files("tzdata")
 
 release_conf = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
 trust_config = Path(CONF["workpath"]) / "vision-release.json"
@@ -80,6 +95,7 @@ a = Analysis(
     [str(ROOT / "packaging" / "dashhub_server.py")],
     pathex=[str(SERVER)],
     datas=datas,
+    binaries=binaries,
     hiddenimports=hidden,
     excludes=["tkinter", "cryptography", *sorted(ocr_only)],
     noarchive=False,

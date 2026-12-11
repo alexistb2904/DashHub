@@ -1,0 +1,21 @@
+{
+  "habits.name": "Sequência de hábitos",
+  "habits.description": "Marque seus hábitos com um toque e mantenha suas sequências.",
+  "habits.habits": "Hábitos",
+  "habits.habits_help": "Um por linha. Renomear um hábito reinicia o histórico dele.",
+  "habits.streaks": "Sequências",
+  "habits.today": "Hoje",
+  "habits.todays_habits": "Hábitos de hoje",
+  "habits.habit": "Hábito",
+  "habits.icon": "Ícone",
+  "habits.tick_off_a_habit": "Marcar um hábito",
+  "habits.unknown_habit": "Este hábito não está mais na sua lista.",
+  "habits.best_run": "Recorde",
+  "habits.one_day": "1 dia",
+  "habits.n_days": "{n} dias",
+  "habits.of_n": "de {n}",
+  "habits.done_today": "Feitos hoje",
+  "habits.all_done_today": "Tudo feito hoje",
+  "habits.no_habits": "Nenhum hábito ainda",
+  "habits.no_habits_hint": "Adicione seus hábitos em Extensões."
+}

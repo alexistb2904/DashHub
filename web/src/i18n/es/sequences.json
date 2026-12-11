@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Nueva secuencia",
+  "sequences.n_action": "{n} acción",
+  "sequences.n_actions": "{n} acciones",
+  "sequences.sequence_name": "Nombre de la secuencia",
+  "sequences.used_once": "La usa 1 acción",
+  "sequences.used_n_times": "La usan {n} acciones",
+  "sequences.not_used_yet": "Todavía no se usa. Añade la acción Ejecutar una secuencia a un botón o a una automatización.",
+  "sequences.keys_that_call_it_will_show": "Los botones que la ejecutan mostrarán un error hasta que los cambies.",
+  "sequences.no_sequence_yet": "Todavía no hay secuencias",
+  "sequences.a_sequence_is_a_list": "Una secuencia es una lista de acciones con nombre. Varios botones y automatizaciones pueden ejecutarla, y un cambio en ella les llega a todos.",
+  "sequences.create_a_sequence": "Crear una secuencia",
+  "sequences.sequence_missing": "Secuencia no encontrada",
+  "sequences.save_as_sequence": "Guardar como secuencia",
+  "sequences.saved_reuse_it": "Guardada. Otros botones pueden ejecutarla con la acción Ejecutar una secuencia.",
+  "sequences.save": "Guardar",
+  "sequences.imported_review_hint": "Importada y desactivada. Lee sus ajustes y luego actívala.",
+  "sequences.imported_check_it": "Importada, revísala"
+}

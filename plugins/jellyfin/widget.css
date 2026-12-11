@@ -1,0 +1,517 @@
+/* Posters keep their 2:3 shape, dimmed like cover art; the title stays underneath in case the picture can't load. */
+.jellyfin-poster {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--raise);
+  aspect-ratio: 2 / 3;
+}
+
+.jellyfin-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.78) saturate(0.9);
+}
+
+.jellyfin-poster-name {
+  display: -webkit-box;
+  padding: 6px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Seek bar: --accent-hi on a --raise track. */
+.jellyfin-bar {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--raise);
+}
+
+.jellyfin-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent-hi);
+}
+
+.jellyfin-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jellyfin-time {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transport: 48px keys on --raise, play and pause 64px wide on the accent. */
+.jellyfin-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jellyfin-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--raise);
+  color: var(--text);
+  transition: transform 120ms var(--ease), background 180ms var(--ease);
+}
+
+.jellyfin-btn:active {
+  transform: scale(0.93);
+}
+
+.jellyfin-btn.main {
+  width: 64px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Now playing */
+
+.jellyfin-now {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+}
+
+.jellyfin-now-poster {
+  height: 100%;
+}
+
+.jellyfin-now-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jellyfin-now-text,
+.jellyfin-session-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.jellyfin-now-text {
+  min-height: 44px;
+}
+
+.jellyfin-now-text b,
+.jellyfin-session-text b {
+  overflow: hidden;
+  font-size: calc(18px * var(--ts, 1));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jellyfin-now-text span,
+.jellyfin-now-text small,
+.jellyfin-session-text span,
+.jellyfin-session-text small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jellyfin-more {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Medium: the title shrinks, the times go. */
+@container (max-width: 300px) {
+  .jellyfin-time {
+    display: none;
+  }
+
+  .jellyfin-now-text b {
+    font-size: calc(16px * var(--ts, 1));
+  }
+}
+
+/* Compact: one line, no seek bar. */
+@container (max-height: 150px) {
+  .jellyfin-now {
+    align-items: center;
+    padding: 8px 12px;
+  }
+
+  .jellyfin-now .jellyfin-progress,
+  .jellyfin-now-text small {
+    display: none;
+  }
+
+  .jellyfin-now-main {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .jellyfin-now-text {
+    flex: 1;
+  }
+
+  .jellyfin-now-text b {
+    font-size: calc(16px * var(--ts, 1));
+  }
+}
+
+/* Half-button tile: the title and play or pause. */
+@container (max-height: 74px) {
+  .jellyfin-now {
+    gap: 8px;
+    padding: 4px 10px;
+  }
+
+  .jellyfin-now-poster,
+  .jellyfin-now-text span,
+  .jellyfin-more,
+  .jellyfin-now .jellyfin-btn:not(.main) {
+    display: none;
+  }
+
+  .jellyfin-now-text b {
+    font-size: calc(14px * var(--ts, 1));
+  }
+
+  .jellyfin-now .jellyfin-btn.main {
+    width: 42px;
+    height: 38px;
+    border-radius: 10px;
+  }
+}
+
+/* One button wide: the poster fills the tile behind play or pause. */
+@container (max-width: 150px) {
+  .jellyfin-now {
+    padding: 8px;
+  }
+
+  .jellyfin-now-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    opacity: 0.45;
+    aspect-ratio: auto;
+  }
+
+  .jellyfin-now .jellyfin-btn:not(.main),
+  .jellyfin-now .jellyfin-progress,
+  .jellyfin-more,
+  .jellyfin-now:has(.jellyfin-controls) .jellyfin-now-text {
+    display: none;
+  }
+
+  .jellyfin-now-main {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .jellyfin-now .jellyfin-btn.main {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@container (max-width: 150px) and (max-height: 74px) {
+  .jellyfin-now .jellyfin-btn.main {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Sheets */
+
+.jellyfin-sheet,
+.jellyfin-list {
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.jellyfin-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jellyfin-session {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.jellyfin-session .jellyfin-poster {
+  height: 120px;
+}
+
+.jellyfin-session-text {
+  flex: 1;
+  gap: 4px;
+}
+
+.jellyfin-item {
+  flex-direction: row;
+  gap: 24px;
+}
+
+.jellyfin-item-poster {
+  height: 100%;
+  max-height: 520px;
+}
+
+.jellyfin-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.jellyfin-item-text .sheet-sub {
+  margin: -8px 0 0;
+}
+
+.jellyfin-facts {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.jellyfin-overview {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  line-height: 1.45;
+}
+
+.jellyfin-play-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.jellyfin-device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  transition: transform 120ms var(--ease);
+}
+
+.jellyfin-device:active {
+  transform: scale(0.97);
+}
+
+.jellyfin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 14px;
+}
+
+.jellyfin-grid .jellyfin-card {
+  width: auto;
+}
+
+.jellyfin-grid .jellyfin-poster {
+  width: 100%;
+  height: auto;
+}
+
+.jellyfin-grid .jellyfin-bar.on-card {
+  top: auto;
+  bottom: 28px;
+}
+
+/* Shelf: posters that don't fit whole wrap out of view, never cut in half. */
+
+.jellyfin-shelf {
+  --ph: calc(100cqh - 56px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+
+.jellyfin-shelf.titles {
+  --ph: calc(100cqh - 76px);
+}
+
+.jellyfin-shelf-title {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  height: 32px;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* the heading is a 44px target without taking 44px of poster */
+.jellyfin-shelf-title::after {
+  position: absolute;
+  inset: -6px -8px;
+  content: "";
+}
+
+.jellyfin-shelf-title span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jellyfin-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.jellyfin-row {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.jellyfin-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: calc(var(--ph) * 2 / 3);
+  min-width: 44px;
+  transition: transform 120ms var(--ease);
+}
+
+.jellyfin-card:active {
+  transform: scale(0.96);
+}
+
+.jellyfin-card .jellyfin-poster {
+  width: 100%;
+  height: var(--ph);
+}
+
+/* how much was watched: a neutral meter */
+.jellyfin-bar.on-card {
+  position: absolute;
+  top: calc(var(--ph) - 10px);
+  right: 6px;
+  left: 6px;
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.jellyfin-bar.on-card i {
+  background: var(--text-2);
+}
+
+.jellyfin-card-title {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (max-height: 170px) {
+  .jellyfin-shelf,
+  .jellyfin-shelf.titles {
+    --ph: calc(100cqh - 48px);
+    gap: 2px;
+    padding: 2px 8px 8px;
+  }
+
+  .jellyfin-card-title {
+    display: none;
+  }
+}
+
+/* Half-button tile: the heading with the count, which opens the list. */
+@container (max-height: 74px) {
+  .jellyfin-shelf,
+  .jellyfin-shelf.titles {
+    justify-content: center;
+    padding: 0 12px;
+  }
+
+  .jellyfin-row {
+    display: none;
+  }
+
+  .jellyfin-shelf-title {
+    height: 44px;
+  }
+}

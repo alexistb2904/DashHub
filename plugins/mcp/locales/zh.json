@@ -1,0 +1,10 @@
+{
+  "mcp.name": "AI 助手（MCP）",
+  "mcp.description": "让这台电脑上的 AI 应用（如 Claude 或 Cursor）和你一起编辑面板。让它创建一个按键或整个页面，它会用你真实的场景、设备和应用来搭建。它还可以按下你的按键、读取屏幕显示的内容以及开启扩展。只有这台电脑上拥有下方地址的应用才能连接。",
+  "mcp.what_it_may_do": "AI 可以做什么",
+  "mcp.what_it_may_do_help": "能修改面板的 AI 也能运行任何操作，因为它可以添加一个按键再按下它。让它撤销，它就会把面板恢复原样。",
+  "mcp.only_look": "仅查看",
+  "mcp.look_and_use_the_deck": "查看、按下按键和显示消息",
+  "mcp.use_and_change_the_deck": "以上全部，并可修改面板和扩展",
+  "mcp.add_this_address_to_your_ai_app": "将此地址作为 MCP 服务器（HTTP）添加到你的 AI 应用中，请勿告诉他人：{url}（设置指南：dashhub.alexistb.com/docs/mcp）"
+}

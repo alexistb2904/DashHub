@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
@@ -6,13 +6,16 @@ import { actionMeta, api, deck, ink, plugins, say, state, type Action, type Fiel
 import { MAX_LABELS } from "../widgets/labels";
 import { saveAsSequence } from "./Sequences";
 import { Fields, variableOptions } from "./Fields";
-import { carried, Palette } from "./Palette";
+import { Palette } from "./Palette";
+import { drops, grab, zone, type Carry } from "./drag";
+import { actionLabels } from "./catalog";
 import { Modal, Select, Switch } from "./ui";
 
 import type { ComponentChildren } from "preact";
 import type { VisionSource } from "./VisionAutomation";
 
-export type Cond = { path: string; op: string; value?: string; vision?: VisionSource };
+// A condition, or a group of them (conds and join) tested as one. link ties it to the one before, join of the list when unset.
+export type Cond = { path?: string; op?: string; value?: string; vision?: VisionSource; join?: "and" | "or"; link?: "and" | "or"; conds?: Cond[] };
 type Branch = { join?: "and" | "or"; conds: Cond[]; then: Action[] };
 type Values = Record<string, any>;
 
@@ -22,6 +25,14 @@ export const ops = (): [string, string][] => [
 ];
 const needsValue = (op: string) => op !== "true" && op !== "false";
 const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => f.default !== undefined).map((f) => [f.key, f.default]));
+export const isGroup = (c: Cond) => Array.isArray(c.conds);
+const blank = (): Cond => ({ path: "", op: "true" });
+const make = (id: string): Action | undefined => {
+  const meta = actionMeta.value.get(id);
+  return meta && { do: meta.id, ...defaultsOf(meta.fields) };
+};
+const actionOf = (c: Carry) => (c.kind === "action" ? c.item : c.kind === "new" ? make(c.id) : undefined);
+const takesAction = (c: Carry) => c.kind === "action" || c.kind === "new";
 
 
 function show(v: unknown): string {
@@ -31,13 +42,19 @@ function show(v: unknown): string {
 
 export function condText(c: Cond) {
   const op = ops().find(([k]) => k === c.op)?.[1] ?? c.op;
-  return c.path ? `${c.path} ${op}${needsValue(c.op) ? ` ${c.value ?? ""}` : ""}` : t("logic.condition_to_pick");
+  return c.path ? `${c.path} ${op}${needsValue(c.op ?? "true") ? ` ${c.value ?? ""}` : ""}` : t("logic.condition_to_pick");
+}
+
+export function condsText(conds: Cond[], join?: string): string {
+  return conds.map((c) => ({ c, text: isGroup(c) ? (c.conds!.length ? `(${condsText(c.conds!, c.join)})` : "") : c.path ? condText(c) : "" }))
+    .filter((x) => x.text)
+    .map((x, i) => (i ? ` ${t((x.c.link ?? join) === "or" ? "logic.or" : "logic.and")} ${x.text}` : x.text)).join("");
 }
 
 export function summarize(a: Action): string {
   if (a.do === "flow.if") {
     const first = branchesOf(a).branches[0];
-    return first ? `${t("logic.if")} ${first.conds.map(condText).join(first.join === "or" ? ` ${t("logic.or")} ` : ` ${t("logic.and")} `)}` : "";
+    return first ? `${t("logic.if")} ${condsText(first.conds, first.join) || t("logic.condition_to_pick")}` : "";
   }
   if (a.do === "flow.call") return deck.value?.sequences?.find((s) => s.id === a.sequence)?.name ?? t("sequences.sequence_missing");
   if (a.do === "flow.repeat") {
@@ -62,63 +79,44 @@ export function summarize(a: Action): string {
 }
 
 
-let dragging: { list: object; index: number } | null = null;
-
 // The main action list on screen, so the docked palette can add to it with a click.
 export const root: { add?: (id: string) => void } = {};
 
 export function ActionList({ actions, onChange, nested, inSequence }: { actions: Action[]; onChange: (v: Action[]) => void; nested?: boolean; inSequence?: string }) {
   const [naming, setNaming] = useState<string | null>(null);
-  const list = useRef({}).current; 
-  const [over, setOver] = useState<number | null>(null);
   const [fresh, setFresh] = useState<number | null>(null);
-  const [version, setVersion] = useState(0); 
+  const [version, setVersion] = useState(0);
   const [picking, setPicking] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const add = (id: string, at = actions.length) => {
-    const meta = actionMeta.value.get(id);
-    if (!meta) return;
+  const insert = (a: Action, at = actions.length) => {
     const next = [...actions];
-    next.splice(at, 0, { do: meta.id, ...defaultsOf(meta.fields) });
+    next.splice(at, 0, a);
     onChange(next);
-    setFresh(at);
     if (at < actions.length) setVersion(version + 1);
+  };
+  const add = (id: string, at = actions.length) => {
+    const a = make(id);
+    if (!a) return;
+    insert(a, at);
+    setFresh(at);
+  };
+  const put = (c: Carry, at: number) => {
+    if (c.kind === "new") add(c.id, at);
+    else if (c.kind === "action") insert(c.item, at);
   };
   useEffect(() => {
     if (nested) return;
     root.add = add;
     return () => { if (root.add === add) root.add = undefined; };
   });
-  // A palette item dragged over this list, and not over a list nested in one of its cards.
-  const offered = (e: DragEvent) => carried.pick?.kind === "action" && (e.target as Element).closest(".acts") === box.current;
   const patch = (i: number, a: Action) => onChange(actions.map((x, j) => (j === i ? a : x)));
-  const drop = (to: number) => {
-    if (!dragging || dragging.list !== list || dragging.index === to) return;
-    const next = [...actions];
-    const [moved] = next.splice(dragging.index, 1);
-    next.splice(to > dragging.index ? to - 1 : to, 0, moved);
-    onChange(next);
-    setVersion(version + 1);
-  };
   return (
-    <div ref={box} class={`acts${nested ? " nested" : ""}`}
-      onDragOver={(e) => { if (offered(e) && !(e.target as Element).closest(".act, .acts")?.classList.contains("act")) { e.preventDefault(); setOver(actions.length); } }}
-      onDragLeave={(e) => { if (!box.current?.contains(e.relatedTarget as Node | null)) setOver(null); }}
-      onDrop={(e) => { if (offered(e) && over === actions.length) { add(carried.pick!.id); setOver(null); } }}>
+    <div class={`acts${nested ? " nested" : ""}`} ref={zone({ items: ":scope > .act", accepts: takesAction, drop: put })}>
       {actions.map((a, i) => (
-        <ActionCard key={`${version}-${i}`} a={a} startOpen={fresh === i} over={over === i}
-          onChange={(x) => patch(i, x)} onRemove={() => onChange(actions.filter((_, j) => j !== i))}
-          onDragStart={() => (dragging = { list, index: i })} onDragEnd={() => { dragging = null; setOver(null); }}
-          onDragOver={(e) => { if (dragging?.list === list || offered(e)) { e.preventDefault(); setOver(i); } }}
-          onDrop={(e) => { if (offered(e)) { e.stopPropagation(); add(carried.pick!.id, i); } else drop(i); setOver(null); }} />
+        <ActionCard key={`${drops.n}-${version}-${i}`} a={a} startOpen={fresh === i}
+          onChange={(x) => patch(i, x)} onRemove={() => onChange(actions.filter((_, j) => j !== i))} />
       ))}
-      {(actions.length > 1 || over === actions.length) && (
-        <div class={`acts-end${over === actions.length ? " drop" : ""}`}
-          onDragOver={(e) => { if (dragging?.list === list) { e.preventDefault(); setOver(actions.length); } }}
-          onDrop={() => { drop(actions.length); setOver(null); }} />
-      )}
       <div class="acts-foot">
-        <button type="button" class="btn dashed" onClick={() => setPicking(true)}><Icon name="plus" size={14} />{t("editor.add_an_action")}</button>
+        <button type="button" class="btn dashed" ref={zone({ accepts: takesAction, drop: (c) => put(c, actions.length) })} onClick={() => setPicking(true)}><Icon name="plus" size={14} />{t("editor.add_an_action")}</button>
         {!nested && actions.length > 0 && (
           <button type="button" class="btn" onClick={async () => {
             const out = await api("POST", "/api/admin/run", { actions }).catch((e) => ({ errors: [e.message] }));
@@ -145,14 +143,11 @@ export function ActionList({ actions, onChange, nested, inSequence }: { actions:
   );
 }
 
-type CardProps = {
-  a: Action; startOpen: boolean; over: boolean;
-  onChange: (a: Action) => void; onRemove: () => void;
-  onDragStart: () => void; onDragEnd: () => void; onDragOver: (e: DragEvent) => void; onDrop: (e: DragEvent) => void;
-};
+type CardProps = { a: Action; startOpen: boolean; onChange: (a: Action) => void; onRemove: () => void };
 
-function ActionCard({ a, startOpen, over, onChange, onRemove, onDragStart, onDragEnd, onDragOver, onDrop }: CardProps) {
+function ActionCard({ a, startOpen, onChange, onRemove }: CardProps) {
   const meta = actionMeta.value.get(a.do);
+  const label = actionLabels.value.get(a.do) ?? meta?.label;
   const block = a.do === "flow.if" || a.do === "flow.repeat";
   const [open, setOpen] = useState(startOpen || block);
   const [noting, setNoting] = useState(Boolean(a.note));
@@ -175,16 +170,18 @@ function ActionCard({ a, startOpen, over, onChange, onRemove, onDragStart, onDra
     body = <Fields fields={meta.fields} values={a} onChange={(p: Values) => onChange({ ...a, ...p })} />;
   }
   return (
-    <div class={`act${a.off ? " off" : ""}${block ? " block" : ""}${over ? " drop" : ""}`} onDragOver={onDragOver} onDrop={onDrop}>
+    <div class={`act${a.off ? " off" : ""}${block ? " block" : ""}`}>
       <div class="act-row">
-        <span class="act-grip" draggable title={t("logic.drag_to_move")}
-          onDragStart={(e) => { e.dataTransfer?.setData("text/plain", a.do); onDragStart(); }} onDragEnd={onDragEnd}>
+        <span class="act-grip" title={t("logic.drag_to_move")} onPointerDown={(e) => {
+          const card = e.currentTarget.closest<HTMLElement>(".act")!;
+          grab(e, { kind: "action", item: a }, card, card.querySelector<HTMLElement>(".act-row")!);
+        }}>
           <Icon name="grip" size={16} />
         </span>
         <Switch checked={!a.off} label={t("logic.action_on")} onChange={(on) => onChange({ ...a, off: on ? undefined : true, review: on ? undefined : a.review, todo: on ? undefined : a.todo })} />
         <button type="button" class="act-main" aria-expanded={open} disabled={!body} onClick={() => setOpen(!open)}>
           <Icon name={meta?.icon ?? "alert"} size={16} />
-          <span class="act-name" title={meta?.label}>{meta?.label ?? t("editor.action_unavailable_id", { id: a.do })}</span>
+          <span class="act-name" title={label}>{label ?? t("editor.action_unavailable_id", { id: a.do })}</span>
           {a.review ? <span class="act-review" title={t("sequences.imported_review_hint")}>{t("sequences.imported_check_it")}</span>
             : <span class="act-sum" title={sum}>{sum}</span>}
           {body && <span class={`act-chev${open ? " open" : ""}`}><Icon name="chevron-right" size={14} /></span>}
@@ -205,39 +202,67 @@ function ActionCard({ a, startOpen, over, onChange, onRemove, onDragStart, onDra
 }
 
 
-export function CondList({ conds, join, onChange, onVision, onEditVision }: {
+export function CondList({ conds, join, onChange, onVision, onEditVision, flat, inGroup }: {
   conds: Cond[]; join?: string; onChange: (conds: Cond[], join: "and" | "or") => void;
   onVision?: () => void; onEditVision?: (index: number) => ComponentChildren;
+  flat?: boolean; inGroup?: boolean;
 }) {
   const j = join === "or" ? "or" : "and";
+  const other = j === "or" ? "and" : "or";
+  const linkOf = (c: Cond) => c.link ?? j;
+  // Screen readings are checked in one pass, so a list holding one keeps a single and / or for every link.
+  const uniform = conds.some((c) => c.vision);
+  const flip = (i: number) => {
+    const to = linkOf(conds[i]) === "or" ? "and" : "or";
+    if (uniform) onChange(conds.map(({ link: _, ...c }) => c), to);
+    else set(i, { link: to });
+  };
+  const mixed = new Set(conds.slice(1).map(linkOf)).size > 1;
   const set = (i: number, c: Partial<Cond>) => onChange(conds.map((x, k) => (k === i ? { ...x, ...c } : x)), j);
+  const put = (c: Cond, at = conds.length) => {
+    const next = [...conds];
+    next.splice(at, 0, c);
+    onChange(next, j);
+  };
+  const remove = (i: number) => onChange(conds.filter((_, k) => k !== i), j);
+  const takes = (c: Carry) => c.kind === "cond" && !(flat && isGroup(c.item));
   const vars = variableOptions();
+  const grip = (c: Cond) => <span class="act-grip" title={t("logic.drag_to_move")}
+    onPointerDown={(e) => grab(e, { kind: "cond", item: c }, e.currentTarget.closest<HTMLElement>(".cond")!)}><Icon name="grip" size={16} /></span>;
+  const removeBtn = (i: number, label = "logic.remove_the_condition") => (
+    <button type="button" class="mini" aria-label={t(label)} title={t(label)} onClick={() => remove(i)}><Icon name="x" size={14} /></button>
+  );
   return (
-    <div class="conds">
-      {conds.length > 1 && (
-        <div class="segmented small" role="radiogroup" aria-label={t("logic.how_conditions_combine")}>
-          <button type="button" role="radio" aria-checked={j === "and"} class={j === "and" ? "on" : ""} onClick={() => onChange(conds, "and")}>{t("logic.all_true")}</button>
-          <button type="button" role="radio" aria-checked={j === "or"} class={j === "or" ? "on" : ""} onClick={() => onChange(conds, "or")}>{t("logic.at_least_one")}</button>
-        </div>
-      )}
-      {conds.map((c, i) => {
-        if (c.vision && onEditVision) return <div key={i} class="cond">
-          {i > 0 && <span class="cond-join">{t(j === "or" ? "logic.or" : "logic.and")}</span>}
+    <div class={`conds${inGroup ? " nested" : ""}`} ref={zone({ items: ":scope > .cond", accepts: takes, drop: (c, at) => c.kind === "cond" && put(c.item, at) })}>
+      {inGroup && !conds.length && <span class="hint">{t("logic.empty_group")}</span>}
+      {conds.flatMap((c, i) => {
+        const link = linkOf(c);
+        const chip = i > 0 && (
+          <button type="button" key={`j${i}`} class={`cond-join ${link}`} title={t("logic.switch_to", { join: t(link === "or" ? "logic.and" : "logic.or") })}
+            onClick={() => flip(i)}>{t(`logic.${link}`)}</button>
+        );
+        if (c.vision && onEditVision) return [chip, <div key={i} class="cond">
           <div class="cond-path">
             {onEditVision(i)}
-            <button type="button" class="mini" aria-label={t("logic.remove_the_condition")} onClick={() => onChange(conds.filter((_, k) => k !== i), j)}><Icon name="x" size={14} /></button>
+            {removeBtn(i)}
           </div>
-        </div>;
+        </div>];
+        if (isGroup(c)) return [chip, <div key={i} class="cond group">
+          <div class="cond-path">
+            {grip(c)}
+            <span class="cond-group-name"><Icon name="layers" size={14} />{t("logic.group")}</span>
+            {removeBtn(i, "logic.remove_the_group")}
+          </div>
+          <CondList flat={flat} inGroup conds={c.conds!} join={c.join} onChange={(inner, jn) => set(i, { conds: inner, join: jn })} />
+        </div>];
         const now = c.path ? resolve(state.value, c.path) : undefined;
         const options = c.path && !vars.some((v) => v.value === c.path) ? [{ value: c.path, label: c.path, group: c.path.split(".")[0] }, ...vars] : vars;
-        return (
+        return [chip, (
           <div key={i} class="cond">
-            {i > 0 && <span class="cond-join">{j === "or" ? t("logic.or") : t("logic.and")}</span>}
             <div class="cond-path">
+              {grip(c)}
               <Select value={c.path ?? ""} custom search options={options} placeholder={t("editor.choose_a_variable")} onChange={(path) => set(i, { path })} />
-              {conds.length > 1 && (
-                <button type="button" class="mini" aria-label={t("logic.remove_the_condition")} onClick={() => onChange(conds.filter((_, k) => k !== i), j)}><Icon name="x" size={14} /></button>
-              )}
+              {(conds.length > 1 || inGroup) && removeBtn(i)}
             </div>
             <div class="cond-test">
               <Select value={c.op ?? "true"} options={ops().map(([value, label]) => ({ value, label }))} onChange={(op) => set(i, { op })} />
@@ -245,10 +270,17 @@ export function CondList({ conds, join, onChange, onVision, onEditVision }: {
             </div>
             {c.path && <span class="cond-now">{t("logic.now_value", { value: now === undefined ? t("editor.no_value") : show(now) })}</span>}
           </div>
-        );
+        )];
       })}
-      <div class={onVision ? "vision-actions" : undefined}>
-        <button type="button" class="btn dashed small" onClick={() => onChange([...conds, { path: "", op: "true" }], j)}><Icon name="plus" size={14} />{t("editor.condition")}</button>
+      {mixed && <span class="hint">{t("logic.and_before_or")}</span>}
+      <div class="cond-add">
+        <button type="button" class="btn dashed small" ref={zone({ accepts: takes, drop: (c) => c.kind === "cond" && put(c.item) })}
+          onClick={() => put(blank())}><Icon name="plus" size={14} />{t("editor.condition")}</button>
+        {!flat && (
+          <button type="button" class="btn dashed small" title={t("logic.group_hint")}
+            ref={zone({ accepts: (c) => c.kind === "cond", drop: (c) => c.kind === "cond" && put({ join: other, conds: [c.item] }) })}
+            onClick={() => put({ join: other, conds: [blank(), blank()] })}><Icon name="layers" size={14} />{t("logic.group")}</button>
+        )}
         {onVision && <button type="button" class="btn dashed small" disabled={conds.filter(c => c.vision).length >= 8}
           onClick={onVision}><Icon name="eye" size={14} />{t("vision.add_condition")}</button>}
       </div>
@@ -259,7 +291,7 @@ export function CondList({ conds, join, onChange, onVision, onEditVision }: {
 
 function branchesOf(a: Action): { branches: Branch[]; otherwise: Action[] | undefined } {
   const branches: Branch[] = Array.isArray(a.branches) && a.branches.length
-    ? a.branches.map((b: Branch) => ({ join: b.join, conds: b.conds?.length ? b.conds : [{ path: "", op: "true" }], then: b.then ?? [] }))
+    ? a.branches.map((b: Branch) => ({ join: b.join, conds: b.conds?.length ? b.conds : [blank()], then: b.then ?? [] }))
     : [{ join: "and", conds: [{ path: a.path ?? "", op: a.op ?? "true", value: a.value }], then: a.then ?? [] }];
   return { branches, otherwise: Array.isArray(a.else) ? a.else : undefined };
 }
@@ -298,11 +330,19 @@ function IfBlock({ a, onChange }: { a: Action; onChange: (a: Action) => void }) 
         </section>
       )}
       <div class="if-add">
-        <button type="button" class="btn dashed small" onClick={() => save([...branches, { join: "and", conds: [{ path: "", op: "true" }], then: [] }], otherwise)}>
+        <button type="button" class="btn dashed small" onClick={() => save([...branches, { join: "and", conds: [blank()], then: [] }], otherwise)}
+          ref={zone({
+            accepts: (c) => c.kind === "cond" || takesAction(c),
+            drop: (c) => {
+              const act = actionOf(c);
+              save([...branches, { join: "and", conds: [c.kind === "cond" ? c.item : blank()], then: act ? [act] : [] }], otherwise);
+            },
+          })}>
           <Icon name="plus" size={14} />{t("logic.else_if")}
         </button>
         {otherwise === undefined && (
-          <button type="button" class="btn dashed small" onClick={() => save(branches, [])}><Icon name="plus" size={14} />{t("logic.else")}</button>
+          <button type="button" class="btn dashed small" onClick={() => save(branches, [])}
+            ref={zone({ accepts: takesAction, drop: (c) => { const act = actionOf(c); if (act) save(branches, [act]); } })}><Icon name="plus" size={14} />{t("logic.else")}</button>
         )}
       </div>
     </div>

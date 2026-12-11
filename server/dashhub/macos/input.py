@@ -21,6 +21,11 @@ MODS = {"ctrl":(59,Q.kCGEventFlagMaskControl),"control":(59,Q.kCGEventFlagMaskCo
         "option":(58,Q.kCGEventFlagMaskAlternate),"cmd":(55,Q.kCGEventFlagMaskCommand)}
 for alias in ("win","super","meta","command"):
     MODS[alias] = MODS["cmd"]
+# NX_KEYTYPE_PLAY/NEXT/PREVIOUS (IOKit hidsystem/ev_keymap.h). macOS routes these to the
+# Now Playing app, like the keyboard's own media keys. There is no stop key.
+MEDIA_KEYS = {"mediaplay": 16, "medianext": 17, "mediaprev": 18}
+SYSTEM_DEFINED = 14  # NSEventTypeSystemDefined
+AUX_CONTROL_BUTTONS = 8  # NX_SUBTYPE_AUX_CONTROL_BUTTONS
 
 
 def require_access():
@@ -49,6 +54,8 @@ def hotkey(combo):
     if len(keys) == 1 and keys[0] in ("volumeup","volumedown","volumemute"):
         from .builtin import volume_key
         return volume_key(keys[0])
+    if len(keys) == 1 and keys[0] in MEDIA_KEYS:
+        return media_key(keys[0])
     require_access()
     from .layout import mapping
     with LOCK:
@@ -77,6 +84,27 @@ def hotkey(combo):
             for code, flag in reversed(pressed):
                 flags &= ~flag
                 _key(code, False, flags)
+
+
+def _media_event(code, down):
+    from AppKit import NSEvent
+    state = 0xA if down else 0xB
+    return NSEvent.otherEventWithType_location_modifierFlags_timestamp_windowNumber_context_subtype_data1_data2_(
+        SYSTEM_DEFINED, (0, 0), state << 8, 0, 0, None, AUX_CONTROL_BUTTONS, (code << 16) | (state << 8), -1)
+
+
+def media_key(name):
+    """Press and release a system media key (play/pause, next, previous) for whatever app owns Now Playing.
+
+    With no Now Playing app, macOS may open Apple Music on play, exactly as the keyboard key does.
+    """
+    code = MEDIA_KEYS[name]
+    require_access()
+    import objc
+    with LOCK, objc.autorelease_pool():
+        for down in (True, False):
+            event = _media_event(code, down)
+            _post(event.CGEvent() if event is not None else None)
 
 
 def type_text(text):

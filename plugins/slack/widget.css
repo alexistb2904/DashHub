@@ -1,0 +1,215 @@
+.slack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 6px;
+}
+
+.slack-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.slack-sheet .slack-body {
+  min-height: 240px;
+}
+
+.slack-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  max-width: 100%;
+}
+
+.slack-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slack-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  white-space: nowrap;
+}
+
+.slack-count b {
+  color: var(--text);
+  font-size: calc(22px * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: color 180ms var(--ease);
+}
+
+.slack-count.on b {
+  color: var(--accent-hi);
+}
+
+.slack-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.slack-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms var(--ease);
+}
+
+.slack-list li:last-child .slack-row {
+  border-bottom: 0;
+}
+
+.slack-row:disabled {
+  cursor: default;
+}
+
+.slack-row:not(:disabled):active {
+  background: var(--raise);
+}
+
+.slack-dot {
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.slack-row.unread .slack-dot {
+  color: var(--accent-hi);
+}
+
+.slack-author,
+.slack-where,
+.slack-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slack-author {
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.slack-row.unread .slack-author {
+  font-weight: 500;
+}
+
+.slack-where,
+.slack-time {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.slack-time {
+  grid-column: 4;
+  font-variant-numeric: tabular-nums;
+}
+
+.slack-text {
+  grid-column: 2 / -1;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.slack-compact .slack-counts {
+  justify-content: center;
+}
+
+.slack-compact > .icon,
+.slack-compact > .slack-counts {
+  position: relative;
+}
+
+.key.on .slack-count,
+.key.on .slack-count b {
+  color: inherit;
+}
+
+/* One button wide: less padding. */
+@container (max-width: 150px) {
+  .slack {
+    padding: 8px 10px 4px;
+  }
+}
+
+/* Half-button tile: icon and figures on one line. */
+@container (max-height: 74px) {
+  .slack-compact {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .slack-compact > .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .slack-compact .slack-counts {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .slack-compact .slack-count b {
+    font-size: calc(clamp(15px, 38cqh, 22px) * var(--ts, 1));
+  }
+}
+
+.slack-total {
+  display: none;
+}
+
+/* One button wide and half a button high: the icon and the total. */
+@container (max-width: 150px) and (max-height: 74px) {
+  .slack-compact .slack-counts {
+    display: none;
+  }
+
+  .slack-compact .slack-total {
+    position: relative;
+    display: block;
+    font-size: calc(clamp(15px, 38cqh, 22px) * var(--ts, 1));
+    font-weight: 500;
+    line-height: 1;
+  }
+}
+
+@container (max-width: 260px) {
+  .slack-where {
+    display: none;
+  }
+
+  .slack-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .slack-time {
+    grid-column: 3;
+  }
+}

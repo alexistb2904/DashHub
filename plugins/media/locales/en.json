@@ -13,7 +13,7 @@
   "media.whole_line_without_word_timing": "Show the whole line when a song has no word timing",
   "media.whole_line_help": "Without this, DashHub guesses when each word is sung from the length of the line. With it, a line that comes without word timing shows up all at once, in every lyrics style. Songs timed word by word keep their animation.",
   "media.only_the_title_and_artist_are": "Only the title and artist are sent to LRCLIB, Unison, lrc.red and lrcmux, and only when a screen shows the lyrics.",
-  "media.player_text": "Player",
+  "media.now_playing_any_app": "Now playing (any app)",
   "media.lyrics_text": "Lyrics",
   "media.next_text": "Next",
   "media.previous": "Previous",
@@ -21,5 +21,7 @@
   "media.position_in_seconds": "Position in seconds",
   "media.play_something_on_spotify_or_in": "Play something on Spotify or in your browser. It will show up here, with its lyrics.",
   "media.play_something_on_spotify_or_in_2": "Play something on Spotify or in your browser.",
-  "media.look_up_lyrics_online": "Look up lyrics online"
+  "media.look_up_lyrics_online": "Look up lyrics online",
+  "media.system_now_playing_helper": "Read Now Playing from every app",
+  "media.system_now_playing_helper_help": "Shows what any app is playing, browsers and Podcasts included, through a small helper that runs inside the Perl that ships with macOS. It relies on a private Apple interface that a macOS update can break. DashHub then uses nowplaying-cli if it is installed, or Music and Spotify."
 }

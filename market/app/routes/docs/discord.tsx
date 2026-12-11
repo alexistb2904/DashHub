@@ -13,8 +13,8 @@ const STEPS = [
 	{ name: "Open the Discord developer portal", text: "Go to discord.com/developers/applications and sign in with your usual Discord account." },
 	{ name: "Create the app", text: "Click New Application, name it DashHub, tick the box to accept the terms and click Create." },
 	{ name: "Add the redirect", text: "Click OAuth2 in the menu on the left. Under Redirects, click Add Redirect, type http://localhost and click Save Changes." },
+	{ name: "Turn on Public Client", text: "Still in OAuth2, turn on Public Client and click Save Changes, so Discord doesn't ask you to approve DashHub again every week. DashHub doesn't need the Client Secret." },
 	{ name: "Copy the Client ID", text: "On the same page, under Client ID, click Copy and paste it in DashHub." },
-	{ name: "Copy the Client Secret", text: "Under Client Secret, click Reset Secret, confirm, copy the code and paste it in DashHub." },
 	{ name: "Authorize DashHub", text: "Save in DashHub. Discord opens a window on your PC and asks whether DashHub can connect. Click Authorize." },
 ];
 
@@ -62,7 +62,7 @@ export default function DiscordGuide() {
 					<ul>
 						<li>Open the Discord app on the PC that runs DashHub, and make sure you're signed in. The browser version of Discord won't do.</li>
 						<li>
-							The developer portal is only in English, so the buttons below keep their English names. You'll paste two codes into DashHub: in the setup assistant, or
+							The developer portal is only in English, so the buttons below keep their English names. You'll paste one code into DashHub: in the setup assistant, or
 							later in the editor under <strong>Extensions → Discord</strong>.
 						</li>
 					</ul>
@@ -84,13 +84,12 @@ export default function DiscordGuide() {
 							<strong>Save Changes</strong> in the bar that shows up at the bottom of the page.
 						</li>
 						<li>
-							Back at the top of the same page, under <strong>Client ID</strong>, click <strong>Copy</strong>. Paste it in the first field in DashHub,{" "}
-							<em>Application ID (Client ID)</em>.
+							Still in <strong>OAuth2</strong>, turn on <strong>Public Client</strong> and click <strong>Save Changes</strong>. Without it, Discord asks you to approve
+							DashHub again about once a week. Leave the <strong>Client Secret</strong> as it is, DashHub doesn't need it.
 						</li>
 						<li>
-							Under <strong>Client Secret</strong>, click <strong>Reset Secret</strong> and confirm with <strong>Yes, do it!</strong>. Discord may ask for your
-							two-factor code. Copy the code it shows and paste it in the second field, <em>Application secret (Client Secret)</em>. Discord shows it only once: if
-							you lose it, reset it again and paste the new one.
+							Back at the top of the same page, under <strong>Client ID</strong>, click <strong>Copy</strong>. Paste it in DashHub, in the{" "}
+							<em>Application ID (Client ID)</em> field.
 						</li>
 						<li>
 							Click <strong>Save</strong> in DashHub. A Discord window opens on your PC and asks whether DashHub can connect. Click <strong>Authorize</strong>.
@@ -112,9 +111,16 @@ export default function DiscordGuide() {
 						The redirect is missing or mistyped. Go back to <strong>OAuth2</strong>, check that <code>http://localhost</code> is listed under Redirects (no{" "}
 						<code>s</code> after http, no slash at the end), and click <strong>Save Changes</strong>.
 					</p>
-					<h3>I lost the Client Secret</h3>
+					<h3>Discord asks me to approve DashHub about once a week</h3>
 					<p>
-						Click <strong>Reset Secret</strong> again, paste the new code in DashHub and save. The old one stops working.
+						<strong>Public Client</strong> is off in your application. The Discord status in DashHub has a link straight to the right page: open it, turn on{" "}
+						<strong>Public Client</strong> and click <strong>Save Changes</strong>.
+					</p>
+					<h3>I set up Discord with an older DashHub</h3>
+					<p>
+						Older versions also asked for the Client Secret. DashHub now deletes it by itself and keeps you connected, with nothing to change. If{" "}
+						<strong>Public Client</strong> is off, Discord asks you to approve DashHub again about once a week, and the Discord status in DashHub links to the page
+						where you turn it on.
 					</p>
 					<h3>I clicked Cancel instead of Authorize</h3>
 					<p>Save the Discord settings in DashHub again. Discord shows the window a second time.</p>
@@ -126,8 +132,8 @@ export default function DiscordGuide() {
 
 					<h2 id="privacy">What stays on your PC</h2>
 					<p>
-						The Client ID, the secret and the access token Discord gives back are saved on your PC only. DashHub talks to the Discord app running on the same PC and
-						never sends them to this site.
+						Your Client ID and your Discord login are saved on your PC only. You approve once, and DashHub stays connected after a restart. DashHub talks to the
+						Discord app on the same PC and never sends any of this to this site.
 					</p>
 		</DocPage>
 	);

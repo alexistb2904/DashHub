@@ -112,6 +112,11 @@
   animation: su-in 260ms var(--ease);
 }
 
+/* The step scrolls under its own top padding: the catalogue's filter bar sticks to the very top. */
+.su-step .cat-bar {
+  top: -72px;
+}
+
 @keyframes su-in {
   from {
     opacity: 0;
@@ -160,6 +165,18 @@
   gap: 10px;
 }
 
+.su-step > .search {
+  margin-bottom: 12px;
+}
+
+.su-step > .tpl-grid {
+  margin-top: 16px;
+}
+
+.su-step .mode-view {
+  height: 136px;
+}
+
 .su-choices .su-key {
   width: 100%;
   min-height: 106px;
@@ -184,12 +201,6 @@
 .su-app-icon {
   object-fit: contain;
   margin-bottom: 4px;
-}
-
-.su-deck-modes .su-key {
-  align-items: flex-start;
-  text-align: left;
-  padding: 18px;
 }
 
 .su-app-tabs {
@@ -622,6 +633,10 @@ button.su-key:active:not(:disabled) {
     padding: 44px 40px 28px;
   }
 
+  .su-step .cat-bar {
+    top: -44px;
+  }
+
   .su-key {
     width: 136px;
   }
@@ -659,49 +674,60 @@ button.su-key:active:not(:disabled) {
   color: var(--text);
 }
 
-.su-plans {
+.su-alts {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 8px;
+  margin: -14px 0 22px;
 }
 
-.su-plan {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  width: min(212px, 100%);
+.su-alt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 14px;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
 }
 
-.su-plan-screen {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  grid-template-rows: repeat(var(--rows), 1fr);
-  gap: 3px;
-  width: 100%;
-  aspect-ratio: 1024 / 600;
-  padding: 6px;
-  border-radius: 9px;
-  background: var(--ground);
-  box-shadow: 0 0 0 1px var(--line);
+.su-alt:hover:not(.on) {
+  background: var(--field);
+  color: var(--text);
 }
 
-.su-plan-tile {
-  display: grid;
-  place-items: center;
+.su-alt.on {
+  border-color: var(--accent-hi);
+  background: color-mix(in oklab, var(--tint) 14%, transparent);
+  color: var(--text);
+}
+
+.su-picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  min-height: 0;
-  border-radius: 4px;
-  background: var(--tile);
-  color: var(--text-2);
 }
 
-.su-plan-tile.wide {
-  background: color-mix(in oklch, var(--tile), var(--raise) 45%);
+.su-picked .icon {
+  flex: none;
 }
 
-.su-plan figcaption {
-  color: var(--text-2);
-  font-size: 12px;
+.su-picked.on {
+  color: var(--text);
+}
+
+.su-picked.on .icon {
+  color: var(--accent-hi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su-alt {
+    transition: none;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -715,6 +741,10 @@ button.su-key:active:not(:disabled) {
 
   .su-step {
     padding-top: 30px;
+  }
+
+  .su-step .cat-bar {
+    top: -30px;
   }
 }
 
@@ -750,6 +780,10 @@ button.su-key:active:not(:disabled) {
 
   .su-step {
     padding: 22px 14px;
+  }
+
+  .su-step .cat-bar {
+    top: -22px;
   }
 
   .su-foot {

@@ -1,0 +1,21 @@
+{
+  "habits.name": "Rachas de hábitos",
+  "habits.description": "Marca tus hábitos con un toque y mantén tus rachas.",
+  "habits.habits": "Hábitos",
+  "habits.habits_help": "Uno por línea. Si cambias el nombre de un hábito, su historial empieza de cero.",
+  "habits.streaks": "Rachas",
+  "habits.today": "Hoy",
+  "habits.todays_habits": "Hábitos de hoy",
+  "habits.habit": "Hábito",
+  "habits.icon": "Icono",
+  "habits.tick_off_a_habit": "Marcar un hábito",
+  "habits.unknown_habit": "Este hábito ya no está en tu lista.",
+  "habits.best_run": "Mejor racha",
+  "habits.one_day": "1 día",
+  "habits.n_days": "{n} días",
+  "habits.of_n": "de {n}",
+  "habits.done_today": "Hechos hoy",
+  "habits.all_done_today": "Todo hecho hoy",
+  "habits.no_habits": "Todavía no hay hábitos",
+  "habits.no_habits_hint": "Añade tus hábitos en Extensiones."
+}

@@ -84,6 +84,7 @@ class Obs(Plugin):
     opt_in = True
     name = "obs.name"
     description = "obs.description"
+    setup_help = "obs.setup_help"
     icon = "video"
     interval = 1
     always = True

@@ -1,8 +1,16 @@
 import asyncio
 import importlib.util
+import json
+import os
+import stat
+import struct
 import sys
 import tempfile
+import time
 from pathlib import Path
+
+import aiohttp
+from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
@@ -10,6 +18,10 @@ spec = importlib.util.spec_from_file_location("dashhub_ext_discord", HERE / "plu
 discord = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = discord
 spec.loader.exec_module(discord)
+rpcmod = sys.modules[discord.Rpc.__module__]
+BACKOFF = rpcmod.backoff
+rpcmod.backoff = lambda failures: 0.01  # no real waits between reconnects
+rpcmod.REFUSED_RETRY = 0.01
 
 ME = {"id": "1", "username": "me", "global_name": "Me", "avatar": None}
 ANA = {"id": "2", "username": "ana", "avatar": None}
@@ -18,30 +30,312 @@ BOB = {"id": "3", "username": "bob", "global_name": "Bob", "avatar": "abc"}
 
 class Host:
     def __init__(self):
-        self.state, self.data = {}, Path(tempfile.mkdtemp())
+        self.state, self.data, self.deck, self.kicks = {}, Path(tempfile.mkdtemp()), {"pages": []}, 0
 
     def set_state(self, key, value):
         self.state[key] = value
+
+    def kick(self, plugin_id=None):
+        self.kicks += 1
 
 
 def vs(user, **voice):
     return {"user": user, "nick": None, "mute": False, "volume": 100, "voice_state": voice}
 
 
+class Refuse(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
+HANG = object()
+
+
+class Conn:
+    """One IPC connection, Discord's side: frames written by DashHub are answered into the reader."""
+
+    def __init__(self, server):
+        self.server, self.reader, self.buf, self.closed = server, asyncio.StreamReader(), b"", False
+
+    def write(self, data):
+        self.buf += data
+        while len(self.buf) >= 8:
+            op, n = struct.unpack("<II", self.buf[:8])
+            if len(self.buf) < 8 + n:
+                return
+            msg, self.buf = json.loads(self.buf[8:8 + n]), self.buf[8 + n:]
+            self.handle(op, msg)
+
+    def frame(self, op, payload):
+        if not self.closed:
+            data = json.dumps(payload).encode()
+            self.reader.feed_data(struct.pack("<II", op, len(data)) + data)
+
+    def handle(self, op, msg):
+        if op == 0:
+            return self.frame(1, {"cmd": "DISPATCH", "evt": "READY", "data": {"v": 1}})
+        if op != 1:
+            return
+        self.server.calls.append((msg["cmd"], msg.get("args") or {}, msg.get("evt")))
+        try:
+            data = self.server.handler(msg["cmd"], msg.get("args") or {}, msg.get("evt"))
+        except Refuse as e:
+            return self.frame(1, {"cmd": msg["cmd"], "evt": "ERROR", "nonce": msg["nonce"], "data": {"code": e.code, "message": e.message}})
+        if data is not HANG:
+            self.frame(1, {"cmd": msg["cmd"], "nonce": msg["nonce"], "data": data})
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            self.reader.feed_eof()
+
+
+class FakeDiscord:
+    """The Discord desktop app behind its local socket, with a handler for each command."""
+
+    def __init__(self, handler):
+        self.handler, self.calls, self.conns, self.running = handler, [], [], True
+
+    async def open(self):
+        if not self.running:
+            raise rpcmod.NotRunning("Discord is not running")
+        conn = Conn(self)
+        self.conns.append(conn)
+        return conn.reader, conn
+
+    def count(self, name):
+        return sum(1 for c in self.calls if c[0] == name)
+
+
+class TokenServer:
+    """discord.com's token endpoint."""
+
+    def __init__(self):
+        self.forms, self.answer = [], (400, {"error": "invalid_grant"})
+
+    async def token(self, req):
+        form = dict(await req.post())
+        self.forms.append(form)
+        status, body = self.answer(form) if callable(self.answer) else self.answer
+        return web.json_response(body, status=status)
+
+
+async def until(check, timeout=3):
+    end = time.monotonic() + timeout
+    while not check():
+        if time.monotonic() > end:
+            raise AssertionError("timed out")
+        await asyncio.sleep(0.005)
+
+
+def base_handler(auth=None, authorize=None, voice=None):
+    def handler(cmd, args, evt):
+        if cmd == "AUTHORIZE":
+            return authorize(args) if authorize else HANG
+        if cmd == "AUTHENTICATE":
+            return auth(args["access_token"])
+        if cmd == "GET_VOICE_SETTINGS":
+            return voice or {"mute": False, "deaf": False, "mode": {"type": "VOICE_ACTIVITY", "shortcut": []}}
+        if cmd == "GET_SELECTED_VOICE_CHANNEL":
+            return None
+        return {}
+    return handler
+
+
+def cancel(args):
+    raise Refuse(5000, "OAuth2 Error: access_denied: The resource owner or authorization server denied the request")
+
+
+async def login_tests(http, tokens):
+    folder = Path(tempfile.mkdtemp())
+
+    # Cancel: one approval window, then no new one until the settings change, they are saved again or Discord restarts
+    fake = FakeDiscord(base_handler(authorize=cancel))
+    rpc = discord.Rpc(folder / "a.json", http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "refused")
+    assert fake.count("AUTHORIZE") == 1, fake.calls
+    args = next(a for c, a, _ in fake.calls if c == "AUTHORIZE")
+    assert args["response_type"] == "code" and args["scopes"] == ["identify", "rpc"] and "redirect_uri" not in args, args
+    assert args["code_challenge_method"] == "S256" and len(args["code_challenge"]) == 43 and "client_secret" not in args, args
+    fake.conns[-1].close()  # Discord drops the idle connection but keeps running
+    await until(lambda: len(fake.conns) == 2)
+    await asyncio.sleep(0.05)
+    assert fake.count("AUTHORIZE") == 1 and rpc.state["status"] == "refused", fake.calls
+
+    def no_redirect(args):
+        raise Refuse(5000, 'OAuth2 Error: invalid_request: Missing "redirect_uri"')
+    fake.handler = base_handler(authorize=no_redirect)
+    rpc.configure("111")  # saved again: asked once more
+    await until(lambda: fake.count("AUTHORIZE") == 2 and rpc.state["status"] == "refused")
+    assert "OAuth2" in rpc.state["error"] and "http://localhost" in rpc.state["error"], rpc.state["error"]
+    await asyncio.sleep(0.05)
+    assert fake.count("AUTHORIZE") == 2
+
+    fake.handler = base_handler(authorize=cancel)
+    fake.running = False  # Discord quits...
+    fake.conns[-1].close()
+    await until(lambda: rpc.state["status"] == "closed")
+    fake.running = True  # ...and starts again: asked once
+    await until(lambda: fake.count("AUTHORIZE") == 3 and rpc.state["status"] == "refused")
+    await asyncio.sleep(0.05)
+    assert fake.count("AUTHORIZE") == 3
+
+    rpc.configure("111")  # saving the same settings again asks again
+    await until(lambda: fake.count("AUTHORIZE") == 4)
+    task.cancel()
+
+    # An optional scope declined: the saved login is kept and only that feature stays off
+    path = folder / "b.json"
+    path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 86400,
+                                "scope": "identify rpc", "client_id": "111"}))
+    granted = {"old": ["identify", "rpc"], "new": ["identify", "rpc", "messages.read"]}
+    fake = FakeDiscord(base_handler(auth=lambda tok: {"user": ME, "scopes": granted[tok]}, authorize=cancel,
+                                    voice={"mute": False, "deaf": False, "mode": {"type": "PUSH_TO_TALK", "shortcut": []}}))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    rpc.want({rpcmod.MESSAGES})
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    assert fake.count("AUTHORIZE") == 1 and "messages.read" in next(a for c, a, _ in fake.calls if c == "AUTHORIZE")["scopes"]
+    assert not rpc.state["messages"] and rpc.state["declined"] == ["messages.read"], rpc.state
+    assert rpc.state["ptt"] and rpc.state["ptt_nokey"], rpc.state
+    saved = json.loads(path.read_text())
+    assert saved["access_token"] == "old" and saved["declined"] == ["messages.read"], saved
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600, oct(path.stat().st_mode)
+    assert not tokens.forms, "a fresh login was refreshed"
+    rpc.want({rpcmod.MESSAGES, rpcmod.NOTIFS})
+    rpc.want({rpcmod.MESSAGES})
+    await asyncio.sleep(0.05)
+    assert fake.count("AUTHORIZE") == 1, "asked again for a declined scope"
+
+    # Turned off and on again: asked again; approved, the new login is saved once Discord took it
+    challenges = []
+    fake.handler = base_handler(auth=lambda tok: {"user": ME, "scopes": granted[tok]}, authorize=lambda args: challenges.append(args["code_challenge"]) or {"code": "abc"})
+    tokens.answer = (200, {"access_token": "new", "refresh_token": "r2", "expires_in": 604800, "scope": "identify rpc messages.read"})
+    rpc.want(set())
+    rpc.want({rpcmod.MESSAGES})
+    await until(lambda: rpc.state["status"] == "ready" and rpc.state["messages"])
+    assert fake.count("AUTHORIZE") == 2
+    form = tokens.forms[-1]
+    assert form["code"] == "abc" and form["redirect_uri"] == "http://localhost" and "client_secret" not in form, form
+    digest = rpcmod.base64.urlsafe_b64encode(rpcmod.hashlib.sha256(form["code_verifier"].encode()).digest()).rstrip(b"=").decode()
+    assert 43 <= len(form["code_verifier"]) <= 128 and digest == challenges[-1], "the verifier doesn't match the challenge"
+    saved = json.loads(path.read_text())
+    assert saved["access_token"] == "new" and saved["client_id"] == "111" and saved["declined"] == [], saved
+    task.cancel()
+
+    # A login about to expire is refreshed first and saved at once
+    path = folder / "c.json"
+    path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 120,
+                                "scope": "identify rpc", "client_id": "111"}))
+    tokens.answer = (200, {"access_token": "fresh", "refresh_token": "r3", "expires_in": 604800, "scope": "identify rpc"})
+    fake = FakeDiscord(base_handler(auth=lambda tok: {"user": ME, "scopes": ["identify", "rpc"]} if tok == "fresh" else HANG))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    form = tokens.forms[-1]
+    assert form == {"client_id": "111", "grant_type": "refresh_token", "refresh_token": "r1"}, form
+    assert json.loads(path.read_text())["access_token"] == "fresh" and fake.count("AUTHORIZE") == 0
+    assert not rpc.renewal_refused and not json.loads(path.read_text())["renewal_refused"]
+    task.cancel()
+
+    # After a restart: the saved login is used as is, nothing refreshed and no window
+    sent = len(tokens.forms)
+    fake = FakeDiscord(base_handler(auth=lambda tok: {"user": ME, "scopes": ["identify", "rpc"]} if tok == "fresh" else HANG))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    assert len(tokens.forms) == sent and fake.count("AUTHORIZE") == 0
+    task.cancel()
+
+    # Public Client off: the refresh is refused, the login is used while valid, the hint survives a restart, then a new approval
+    path = folder / "d.json"
+    path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 120,
+                                "scope": "identify rpc", "client_id": "111"}))
+    tokens.answer = (401, {"error": "invalid_client"})
+    fake = FakeDiscord(base_handler(auth=lambda tok: {"user": ME, "scopes": ["identify", "rpc"]}, authorize=lambda args: {"code": "abc"}))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    assert fake.count("AUTHORIZE") == 0 and json.loads(path.read_text())["access_token"] == "old"
+    assert rpc.renewal_refused and json.loads(path.read_text())["renewal_refused"]
+    assert rpc.portal() == "https://discord.com/developers/applications/111/oauth2"
+    task.cancel()
+    path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() - 10,
+                                "scope": "identify rpc", "client_id": "111", "renewal_refused": True}))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "refused")
+    # the code exchange works for any app (PKCE), so a refused code means the redirect is missing
+    error = rpc.state["error"]
+    assert fake.count("AUTHORIZE") == 1 and "Redirects" in error and rpc.portal() in error, rpc.state
+    assert tokens.forms[-1]["grant_type"] == "authorization_code" and "client_secret" not in tokens.forms[-1]
+    task.cancel()
+    new = (200, {"access_token": "new", "refresh_token": "r4", "expires_in": 604800, "scope": "identify rpc"})
+    tokens.answer = lambda form: (401, {"error": "invalid_client"}) if form["grant_type"] == "refresh_token" else new
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    saved = json.loads(path.read_text())
+    assert saved["access_token"] == "new" and saved["renewal_refused"] and rpc.renewal_refused, saved
+    task.cancel()
+
+
+def migration_test():
+    """An install from the secret era: the secret leaves the saved settings on load, even with Discord off."""
+    from dashhub import host as hostmod
+    data = Path(tempfile.mkdtemp())
+    (data / "plugins").mkdir()
+    saved = data / "plugins" / "discord.json"
+    saved.write_text(json.dumps({"client_id": "111", "client_secret": "s3cr3t", "hide_self": True}))
+    hostmod.DATA, h = data, hostmod.Host.__new__(hostmod.Host)
+    h.plugins, h.private_state_ids = {}, set()
+    h._add(discord.Discord, HERE)
+    assert h.plugins["discord"].config["client_id"] == "111" and "client_secret" not in h.plugins["discord"].config
+    assert json.loads(saved.read_text()) == {"client_id": "111", "hide_self": True}, saved.read_text()
+    assert "s3cr3t" not in saved.read_text() and not saved.with_suffix(".json.tmp").exists()
+    assert all(f["key"] != "client_secret" for f in discord.Discord.settings)
+
+
 async def main():
     host = Host()
     plugin = discord.Discord(host, HERE)
+    plugin.config = {"notifications": True, "chat": True}
     plugin.lobbies, plugin.lobby_at = set(), 0
     rpc = plugin.rpc = discord.Rpc(Path(tempfile.mkdtemp()) / "t.json", None, plugin._changed, lambda *_: None)
     rpc.transport = True
     rpc.state.update(status="ready", user="Me", user_id=ME["id"])
     rpc.me = ME
-    calls, chan = [], {}
+    rpc.granted = ["identify", "rpc", rpcmod.NOTIFS, rpcmod.MESSAGES]
+    calls, chan, reply = [], {}, {}
 
     async def cmd(name, args=None, evt=None, timeout=15):
         calls.append((name, (args or {}).get("channel_id"), evt))
+        if name in reply:
+            r = reply[name]
+            if isinstance(r, Exception):
+                raise r
+            return r(args or {}) if callable(r) else r
         if name == "GET_CHANNELS":
-            return {"channels": [{"id": "v1", "name": "Squad", "type": 2}, {"id": "t1", "name": "chat", "type": 0}, {"id": "v2", "name": "AFK", "type": 2}]}
+            return {"channels": [{"id": "v1", "name": "Squad", "type": 2}, {"id": "t1", "name": "chat", "type": 0},
+                                 {"id": "v2", "name": "AFK", "type": 2}, {"id": "s1", "name": "Stage", "type": 13},
+                                 {"id": "n1", "name": "news", "type": 5}]}
         if name == "GET_CHANNEL":
             return {"voice_states": [vs(ANA)] if args["channel_id"] == "v1" else []}
         return chan.get("now") if name == "GET_SELECTED_VOICE_CHANNEL" else {}
@@ -78,12 +372,26 @@ async def main():
     assert pub()["channel"] == "General" and names() == ["Bob", "Me"] and pub()["members"][0]["mute"]
     await plugin.open_call()
     assert opened[-1] == "discord://-/channels/9/g", opened
+
+    # Speaking rings: only for the channel you are in, and none carries over to another channel
+    rpc._event("SPEAKING_START", {"user_id": BOB["id"], "channel_id": "dm"})
+    assert not pub()["members"][0]["speaking"], "a ring from the channel just left"
+    rpc._event("SPEAKING_START", {"user_id": BOB["id"], "channel_id": "g"})
+    assert pub()["members"][0]["speaking"]
+    await rpc._channel()  # same channel read again: the ring stays
+    assert pub()["members"][0]["speaking"]
+    rpc._event("SPEAKING_STOP", {"user_id": BOB["id"], "channel_id": "g"})
     rpc._event("SPEAKING_START", {"user_id": ME["id"]})
     rpc._voice({"mute": True, "deaf": False})
     me = pub()["members"][1]
     assert me["speaking"] and me["mute"] and not me["deaf"], me
     rpc._event("VOICE_STATE_UPDATE", vs(ME, self_mute=True))
     assert pub()["members"][1]["speaking"]
+    chan["now"] = {"id": "g2", "name": "Other", "type": 2, "guild_id": "9", "voice_states": [vs(ME)]}
+    await rpc._channel()
+    assert not pub()["members"][0]["speaking"], "a ring carried over to another channel"
+    chan["now"] = {"id": "g", "name": "General", "type": 2, "guild_id": "9", "voice_states": [vs(BOB, self_mute=True), vs(ME)]}
+    await rpc._channel()
 
     plugin.config["hide_self"] = True
     await plugin.configure()
@@ -91,14 +399,111 @@ async def main():
     rpc._event("VOICE_STATE_CREATE", vs(ANA))
     assert names() == ["Bob", "ana"]
 
+    # Push to talk without a key: flagged for the voice widget
+    rpc._voice({"mute": False, "deaf": False, "mode": {"type": "PUSH_TO_TALK", "shortcut": []}})
+    assert pub()["ptt"] and pub()["ptt_nokey"]
+    rpc._voice({"mute": False, "deaf": False, "mode": {"type": "PUSH_TO_TALK", "shortcut": [{"type": 0, "code": 20}]}})
+    assert pub()["ptt"] and not pub()["ptt_nokey"]
+
+    # Stage channels with voice, announcement channels with text
+    class Req:
+        def __init__(self, **query):
+            self.remote, self.query = "127.0.0.1", query
+    reply["GET_GUILDS"] = {"guilds": [{"id": "9", "name": "Home"}]}
+    voice = json.loads((await plugin.list_channels(Req(guild="9", kind="voice"))).text)
+    text = json.loads((await plugin.list_channels(Req(guild="9", kind="text"))).text)
+    assert [c["value"] for c in voice] == ["v1", "v2", "s1"] and [c["value"] for c in text] == ["t1", "n1"], (voice, text)
+
     host.deck = {"pages": [{"widgets": [{"type": "discord.lobby", "guild": "9"}]}]}
-    await plugin.poll()
-    rooms = host.state["discord_lobby"]["9"]
-    assert [(r["name"], [m["name"] for m in r["members"]]) for r in rooms] == [("Squad", ["ana"]), ("AFK", [])], rooms
-    assert pub()["channel_id"] == "g"
     calls.clear()
     await plugin.poll()
-    assert not any(c[0] == "GET_CHANNELS" for c in calls), "lobby refreshed before its interval"
+    rooms = host.state["discord_lobby"]["9"]
+    assert [(r["name"], [m["name"] for m in r["members"]]) for r in rooms] == [("Squad", ["ana"]), ("AFK", []), ("Stage", [])], rooms
+    assert pub()["channel_id"] == "g"
+    assert ("SUBSCRIBE", None, "NOTIFICATION_CREATE") in calls
+    calls.clear()
+    await plugin.poll()
+    assert not any(c[0] in ("GET_CHANNELS", "GET_CHANNEL") for c in calls), "lobby refreshed before its interval"
+
+    # Occupancy within a budget: pinned channels first, then the ones asked longest ago
+    rpcmod.ROOMS_PER_PASS = 2
+    calls.clear()
+    await asyncio.sleep(0.05)  # Windows' monotonic clock ticks every ~16 ms: a pass in the same tick as the last one ties with it
+    found = await rpc.lobby(["9"], first=["s1"])
+    asked = [c[1] for c in calls if c[0] == "GET_CHANNEL"]
+    assert asked[0] == "s1" and len(asked) == 2, asked
+    calls.clear()
+    await rpc.lobby(["9"], first=["s1"])
+    assert [c[1] for c in calls if c[0] == "GET_CHANNEL"][1] != asked[1], "the budget doesn't rotate"
+    assert not any(c[0] == "GET_CHANNELS" for c in calls), "channel list read again within a minute"
+    rpcmod.ROOMS_PER_PASS = 20
+    assert found["9"][0]["members"][0]["name"] == "ana"
+
+    # Soundboard: Discord's own sounds with guild "0", server sounds with theirs; read once per 30 s
+    reply["GET_SOUNDBOARD_SOUNDS"] = {"sounds": [
+        {"sound_id": "1", "name": "quack", "emoji_name": "\U0001f986", "guild_id": "0", "available": True},
+        {"sound_id": 2, "name": "airhorn", "guild_id": "9", "emoji_id": "55", "emoji_name": "horn"},
+        {"sound_id": "3", "name": "gone", "available": False},
+        {"sound_id": "4", "name": "  ding  "},
+    ]}
+    played = []
+    reply["PLAY_SOUNDBOARD_SOUND"] = lambda args: played.append(args) or {}
+    host.deck["pages"][0]["widgets"].append({"type": "discord.soundboard"})
+    plugin.lobby_at = time.monotonic()
+    await plugin.poll()
+    board = host.state["discord_sounds"]
+    assert [(s["key"], s["name"], s["emoji"], s["guild"]) for s in board["sounds"]] == [
+        ("0:1", "quack", "\U0001f986", None), ("9:2", "airhorn", None, "9"), ("0:4", "ding", None, None)], board
+    listed = json.loads((await plugin.list_sounds(Req())).text)
+    assert listed[0] == {"value": "0:1", "label": "\U0001f986 quack", "group": "Discord"} and listed[1]["group"] == "Home", listed
+    assert sum(1 for c in calls if c[0] == "GET_SOUNDBOARD_SOUNDS") == 1, "sounds read again within 30 s"
+    await plugin.soundboard_play(sound="0:1")
+    await plugin.soundboard_play(sound="9:2")
+    assert played == [{"sound_id": "1", "guild_id": "0"}, {"sound_id": "2", "guild_id": "9"}], played
+    assert rpcmod.parse_sounds([{"sound_id": "7", "name": "a"}])[0]["key"] == "0:7", "a bare list"
+    rpc.sounds_at = 0
+    reply["GET_SOUNDBOARD_SOUNDS"] = rpcmod.RpcError("Invalid command", 4002)
+    for _ in range(2):
+        try:
+            await rpc.sounds()
+            raise AssertionError("no error")
+        except rpcmod.RpcError:
+            pass
+    assert sum(1 for c in calls if c[0] == "GET_SOUNDBOARD_SOUNDS") == 2, "unknown command asked again within 5 minutes"
+    assert rpc.sounds_error_until - time.monotonic() > 200
+
+    # Chat: the chat of the call, unread and mention marks, roles, channels, at most FOLLOW_MAX followed
+    rpc.names["555"] = "chat"
+    reply["GET_CHANNEL"] = lambda args: {"name": {"g": "General", "t1": "chat", "t2": "dev"}[args["channel_id"]], "guild_id": "9", "messages": [
+        {"id": "12", "author": ANA, "content": "hi <@&77> see <#555> <#556> <t:1700000000:R>", "mentions": [], "timestamp": "2026-01-01T10:00:00Z"},
+        {"id": "11", "author": BOB, "content": "<@1> look", "mentions": [ME], "timestamp": "2026-01-01T09:59:00Z"},
+        {"id": "13", "author": ME, "content": "me", "mentions": [], "timestamp": "2026-01-01T10:01:00Z"},
+    ]}
+    rpcmod.FOLLOW_MAX = 2
+    host.deck["pages"][0]["widgets"].append({"type": "discord.channel", "call": True, "channels": [{"value": "t1"}, {"value": "t2"}]})
+    await plugin.poll()
+    chats = host.state["discord_chat"]
+    assert rpc.watched == ["t1", "t2", "g"] and rpc.followed == ["t2", "g"], (rpc.watched, rpc.followed)
+    assert "error" in chats["t1"] and chats["g"]["name"] == "General", chats
+    g = chats["g"]
+    assert [m["id"] for m in g["messages"]] == ["11", "12", "13"] and g["latest"] == "12" and g["mention"] == "11", g
+    assert g["messages"][1]["text"] == "hi @role see #chat #channel <t:1700000000:R>", g["messages"][1]["text"]
+    assert g["messages"][0]["text"] == "@Me look" and g["messages"][2]["self"]
+    rpc._event("MESSAGE_CREATE", {"channel_id": "g", "message": {"id": "14", "author": BOB, "content": "@everyone", "mention_everyone": True}})
+    assert host.state["discord_chat"]["g"]["mention"] == "14"
+    rpcmod.FOLLOW_MAX = 25
+    reply["SELECT_TEXT_CHANNEL"] = lambda args: {}
+    await plugin.open_channel(channel="t2")
+    assert calls[-1] == ("SELECT_TEXT_CHANNEL", "t2", None)
+
+    # Linux sockets: sandboxed Discords in the runtime folder, /tmp only for the user's own sockets
+    if sys.platform != "win32":  # the paths are joined with the running system's separator
+        paths = rpcmod.ipc_paths({"XDG_RUNTIME_DIR": "/run/user/1000"}, "linux")
+        assert ("/run/user/1000/app/com.discordapp.DiscordCanary/discord-ipc-0", True) in paths
+        assert ("/run/user/1000/app/dev.vencord.Vesktop/discord-ipc-3", True) in paths
+        assert ("/run/user/1000/snap.discord-ptb/discord-ipc-9", True) in paths
+        assert ("/tmp/discord-ipc-0", False) in paths
+    assert [BACKOFF(n) for n in (1, 2, 3, 4, 9)] == [5, 10, 20, 30, 30]
 
     chan["now"] = None
     await rpc._channel()
@@ -109,6 +514,19 @@ async def main():
     except ValueError:
         pass
 
+    tokens = TokenServer()
+    app = web.Application()
+    app.router.add_post("/token", tokens.token)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    rpcmod.TOKEN_URL = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}/token"
+    async with aiohttp.ClientSession() as http:
+        await login_tests(http, tokens)
+    await runner.cleanup()
 
+
+migration_test()
 asyncio.run(main())
 print("discord: ok")

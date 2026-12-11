@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Son / Soundboard",
   "soundboard.description": "Joue tes propres sons sur le PC depuis un bouton, sur la sortie de ton choix : ton casque, tes enceintes, ou un câble virtuel écouté par Discord ou OBS.",
   "soundboard.output": "Sortie",
   "soundboard.output_help": "Là où les sons sont joués. Par défaut, c'est le micro du PC, donc ce que tes amis et ton stream entendent. Si le micro n'a pas de sortie virtuelle jumelle, le son part sur la sortie du PC. Tu peux aussi choisir une sortie précise.",
@@ -12,6 +12,7 @@
   "soundboard.nowhere_else": "Nulle part ailleurs",
   "soundboard.the_output_of_the_extension": "La sortie réglée dans l'extension",
   "soundboard.sound": "Son",
+  "soundboard.soundboard_sound": "Son de la soundboard",
   "soundboard.sound_help": "Un fichier du dossier des sons, ou le chemin complet d'un fichier ailleurs sur le PC.",
   "soundboard.volume": "Volume",
   "soundboard.percent": "%",

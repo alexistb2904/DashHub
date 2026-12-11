@@ -1,0 +1,10 @@
+{
+  "mcp.name": "KI-Assistenten (MCP)",
+  "mcp.description": "Lass eine KI-App auf diesem PC, etwa Claude oder Cursor, gemeinsam mit dir an deinem Deck arbeiten. Bitte sie um eine Taste oder eine ganze Seite, und sie baut sie mit deinen echten Szenen, Geräten und Apps. Sie kann auch deine Tasten drücken, lesen, was deine Bildschirme zeigen, und Erweiterungen aktivieren. Nur eine App auf diesem PC, die die Adresse unten hat, kann sich verbinden.",
+  "mcp.what_it_may_do": "Was die KI darf",
+  "mcp.what_it_may_do_help": "Eine KI, die das Deck ändern kann, kann auch jede Aktion ausführen, da sie eine Taste hinzufügen und drücken könnte. Bitte sie, es rückgängig zu machen, und sie stellt das Deck wieder her, wie es war.",
+  "mcp.only_look": "Nur ansehen",
+  "mcp.look_and_use_the_deck": "Ansehen, deine Tasten drücken und Nachrichten anzeigen",
+  "mcp.use_and_change_the_deck": "All das, dazu das Deck und seine Erweiterungen ändern",
+  "mcp.add_this_address_to_your_ai_app": "Füge diese Adresse deiner KI-App als MCP-Server (HTTP) hinzu und behalte sie für dich: {url} (Anleitung: dashhub.alexistb.com/docs/mcp)"
+}

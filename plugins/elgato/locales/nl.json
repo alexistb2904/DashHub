@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato-lampen",
+  "elgato.description": "Elgato Key Light, Ring Light en Light Strip op je netwerk.",
+  "elgato.addresses": "Adressen van lampen",
+  "elgato.addresses_help": "Lampen op hetzelfde netwerk worden vanzelf gevonden. Ontbreekt er een, voeg dan het IP-adres toe dat in Elgato Control Center staat.",
+  "elgato.no_light_found": "Nog geen Elgato-lamp gevonden. Controleer of hij aan staat en op hetzelfde netwerk zit, of voeg het adres toe in de instellingen.",
+  "elgato.isnt_answering": "{name} reageert niet. Controleer of hij is aangesloten en op het netwerk zit.",
+  "elgato.toggle": "Aan- of uitzetten",
+  "elgato.turn_on": "Aanzetten",
+  "elgato.turn_off": "Uitzetten",
+  "elgato.what_to_do": "Wat er moet gebeuren",
+  "elgato.light": "Lamp",
+  "elgato.light_action": "Elgato-lamp",
+  "elgato.brightness": "Elgato-helderheid",
+  "elgato.temperature_action": "Kleurtemperatuur van een Elgato-lamp instellen",
+  "elgato.kelvin": "Temperatuur (K)",
+  "elgato.kelvin_help": "Van 2900 (warm) tot 7000 (koel).",
+  "elgato.color_action": "Kleur van een Elgato Light Strip instellen",
+  "elgato.color": "Kleur",
+  "elgato.pick_a_light": "Kies een lamp.",
+  "elgato.pick_a_color": "Kies een kleur of vul een code in zoals #ff8800.",
+  "elgato.only_the_light_strip": "Alleen de Light Strip toont kleuren. Stel in plaats daarvan de kleurtemperatuur in."
+}

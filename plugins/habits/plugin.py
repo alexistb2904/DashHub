@@ -2,7 +2,7 @@ import datetime as dt
 
 from aiohttp import web
 
-from dashhub.api import Plugin, action, field, preset
+from dashhub.api import Plugin, action, field
 
 WEEKS = 21
 SCHEMA = 1
@@ -46,17 +46,13 @@ class Habits(Plugin):
 
     widgets = [
         dict(type="habits.calendar", may=[], label="habits.streaks", icon="fire", w=11, h=6, fields=[]),
-        dict(type="habits.today", may=["habits.tick"], label="habits.today", icon="check", w=5, h=6, fields=[]),
+        dict(type="habits.today", may=["habits.tick"], label="habits.todays_habits", icon="check", w=5, h=6, fields=[]),
         dict(type="habits.habit", may=["habits.tick"], label="habits.habit", icon="check", w=4, h=4, fields=[
             field("habit", "habits.habit", kind="remote", url="/p/habits/list"),
             field("icon", "habits.icon", kind="icon", default="check"),
         ]),
     ]
 
-    presets = [
-        preset("habits.streaks", "fire", "habits.calendar", w=11, h=6),
-        preset("habits.today", "check", "habits.today", w=5, h=6),
-    ]
 
     async def start(self):
         await self.storage.transaction(self._migrate)

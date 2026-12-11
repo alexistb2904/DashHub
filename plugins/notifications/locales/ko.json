@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "알림",
+  "notifications.mac_extension_only": "DashHub 확장 프로그램 알림을 표시해요. macOS 시스템 전체 알림은 사용할 수 없어요.",
+  "notifications.shows_windows_and_extension_notifications_as": "Windows 및 확장 프로그램 알림을 배너와 목록으로 표시해요.",
+  "notifications.show_a_banner_when_one_arrives": "알림이 오면 배너 표시",
+  "notifications.banner_duration_in_seconds": "배너 표시 시간(초)",
+  "notifications.tap_opens_the_app_on_the_pc": "알림을 탭하면 PC에서 해당 앱 열기",
+  "notifications.tap_opens_the_app_hint": "Windows 전용. 앱이 열리거나 앞으로 오지만 해당 메시지로 바로 가지는 않아요. Windows가 DashHub의 알림 클릭을 허용하지 않기 때문이에요. 에이전트 알림은 항상 화면에서 세션을 열어요.",
+  "notifications.open_its_app_on_the_pc": "PC에서 해당 앱 열기",
+  "notifications.apps_text": "앱",
+  "notifications.all": "전체",
+  "notifications.only_those_in_the_list": "목록에 있는 앱만",
+  "notifications.all_except_those_in_the_list": "목록에 있는 앱 제외",
+  "notifications.app_list": "앱 목록",
+  "notifications.dismiss_a_notification": "알림 닫기",
+  "notifications.notification": "알림",
+  "notifications.nothing_new": "새 알림 없음",
+  "notifications.notifications_from_windows_and_your_extensions": "Windows와 확장 프로그램의 알림이 여기에 표시돼요."
+}

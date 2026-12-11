@@ -1,11 +1,6 @@
 {
   "activity.name": "Activité",
   "activity.description": "Vois comment tu passes ton temps sur le PC. Le suivi reste sur ce PC et ne démarre que si tu l’actives.",
-  "activity.profile_general": "Activité générale",
-  "activity.profile_developer": "Suivi du développement",
-  "activity.profile_gaming": "Suivi des jeux",
-  "activity.profiles": "Profils Activity",
-  "activity.profile_help": "Ajoute un profil Activity prêt à l’emploi sans modifier tes pages.",
   "activity.screen": "Temps d’écran",
   "activity.categories": "Répartition de l’activité",
   "activity.applications": "Applications principales",

@@ -147,6 +147,22 @@ assert all(s["state"] == "installed" for s in status.values()), status
 assert install.change_hooks(install.AGENTS, port) == {}
 assert all(s["state"] == "installed" for s in install.hook_status(port).values())
 assert install.hook_status(port + 1)["gemini"]["state"] == "outdated"
+installed = json.loads(claude.read_text("utf-8"))["hooks"]["Stop"]
+assert installed[0] == {"hooks": [foreign]} and len(installed) == 2, installed
+waiting, quick = installed[1]["hooks"][1], installed[1]["hooks"][0]
+assert quick["async"] is True and "async" not in waiting and waiting["timeout"] > 300 and waiting["command"].endswith(" reply"), installed
+assert all("async" in h for e, groups in json.loads(claude.read_text("utf-8"))["hooks"].items() if e not in ("Stop", "PermissionRequest")
+           for g in groups for h in g["hooks"] if install.owned_hook(h))
+cursor_hooks = json.loads(install.config_path("cursor").read_text("utf-8"))
+assert cursor_hooks["version"] == 1
+for name in ("beforeShellExecution", "beforeMCPExecution"):
+    [entry] = cursor_hooks["hooks"][name]
+    assert entry["command"].endswith(f"cursor {port} {name}") and entry["timeout"] == 60, entry
+old_claude = json.loads(claude.read_text("utf-8"))
+old_claude["hooks"]["Stop"][1]["hooks"].pop()
+claude.write_text(json.dumps(old_claude), "utf-8")
+assert install.hook_status(port)["claude"]["state"] == "outdated", "an install from before the reply hook is offered an update"
+assert install.refresh(port) == {} and install.hook_status(port)["claude"]["state"] == "installed"
 assert install.change_hooks(install.AGENTS, port, remove=True) == {}
 assert all(s["state"] == "absent" for s in install.hook_status(port).values())
 settings = json.loads(claude.read_text("utf-8"))
@@ -210,6 +226,7 @@ assert codex.codex_usage[1]["five_hour"]["pct"] == 12
 
 
 import time
+from datetime import datetime, timezone
 from agents import accounts
 
 seen = []
@@ -365,5 +382,151 @@ assert sources.gemini_title(chat.name) == "Ajoute un cache @a.py"
 assert found[2]["answers"] == {"Quelle base ?": "SQLite"} and found[4]["text"] == "contenu"
 shaped, _ = conversation.shape(found)
 assert shaped[-1]["role"] == "assistant" and shaped[-1].get("final"), shaped
+
+# Cursor's commands, in the PermissionRequest shape, and its answers.
+shell = relay.cursor_request({"command": "npm publish", "conversation_id": "c1", "workspace_roots": ["/w"]}, "beforeShellExecution")
+shell = relay.normalize(shell, "PermissionRequest")
+assert (shell["tool_name"], shell["tool_input"], shell["session_id"], shell["cwd"]) == ("Bash", {"command": "npm publish"}, "c1", "/w")
+mcp = relay.normalize(relay.cursor_request({"mcp_server_name": "gh", "tool_name": "merge", "tool_input": '{"pr": 4}'}, "beforeMCPExecution"),
+                      "PermissionRequest")
+assert mcp["tool_name"] == "mcp__gh__merge" and mcp["tool_input"] == {"pr": 4}
+deny = {"hookSpecificOutput": {"decision": {"behavior": "deny", "message": "No"}}}
+assert relay.reply("cursor", "PermissionRequest", allow) == {"permission": "allow"}
+assert relay.reply("cursor", "PermissionRequest", deny) == {"permission": "deny", "user_message": "No", "agent_message": "No"}
+assert relay.reply("cursor", "PermissionRequest", {}) is None and relay.reply("cursor", "PermissionRequest", None) is None
+assert relay.reply("claude", "Reply", {"decision": "block", "reason": "Go on"}) == {"decision": "block", "reason": "Go on"}
+assert relay.reply("claude", "Reply", {}) is None and relay.reply("claude", "Reply", None) is None
+
+# Test runs judged in the hook, so their output never leaves it.
+ran = lambda out, name="PostToolUse", command="pytest -q": relay.normalize(
+    {"tool_name": "Bash", "tool_input": {"command": command}, "tool_response": out}, name).get("tests")
+assert ran({"stdout": "12 passed in 0.4s", "stderr": ""}) == "ok"
+assert ran({"stdout": "1 failed, 11 passed"}) == "fail" and ran({"stdout": "FAILED tests/a.py::t"}) == "fail"
+assert ran({"stdout": "Ran 3 tests\nOK (failures=0)"}) == "ok" and ran("0 errors") == "ok"
+assert ran({}, "PostToolUseFailure") == "fail" and ran({"stdout": "1 failed"}, command="ls") is None
+assert "tool_response" not in relay.normalize({"tool_name": "Bash", "tool_input": {"command": "npm test"}, "tool_response": {"stdout": "x"}}, "PostToolUse")
+
+# Pace: share of the quota used against the share of the window gone by.
+from agents import pace, quotas
+H = 3600
+assert pace.pace(50, 1000 + 2.5 * H, 5 * H, 1000) == {"elapsed": 0.5, "state": "on", "full_at": None}
+fast = pace.pace(70, 1000 + 2.5 * H, 5 * H, 1000)
+assert fast["state"] == "fast" and fast["full_at"] == 1000 + round(30 * 2.5 * H / 70), fast
+assert pace.pace(20, 1000 + 2.5 * H, 5 * H, 1000)["state"] == "calm"
+assert pace.pace(58, 1000 + 2.5 * H, 5 * H, 1000)["state"] == "on"
+over = pace.pace(90, 1000 + 2 * H, 5 * H, 1000)
+assert over["state"] == "over" and over["full_at"] == 1000 + round(10 * 3 * H / 90), over
+assert pace.pace(30, 1000 + 4.8 * H, 5 * H, 1000)["full_at"] is None, "too early to forecast"
+assert pace.pace(100, 1000 + H, 5 * H, 1000)["state"] == "over" and pace.pace(30, 1000 + 4.9 * H, 5 * H, 1000)["state"] == "calm"
+assert pace.pace(50, 0, 5 * H, 1000) is None and pace.span_of("seven_day_fable", {}) == 7 * 86400 and pace.span_of("x", {"span": 60}) == 60
+live = pace.windows({"five_hour": {"pct": 10, "resets_at": 1000 + H}, "seven_day": {"pct": 5, "resets_at": 10}, "plan": "pro"}, 1000)
+assert list(live) == ["five_hour"] and live["five_hour"]["pace"]["elapsed"] == 0.8
+
+# Quotas read with fake services: nothing is sent without a sign-in or a key.
+now = time.time()
+iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
+grok_home = Path(tempfile.mkdtemp())
+os.environ["GROK_HOME"] = str(grok_home)
+calls = []
+def fake(reply):
+    def get(url, headers):
+        calls.append((url, headers))
+        return reply(url) if callable(reply) else reply
+    return get
+assert quotas.grok(now, fake({})) is None and not calls
+(grok_home / "auth.json").write_text(json.dumps({
+    "https://auth.x.ai::old": {"key": "old", "expires_at": iso(now + 600), "auth_mode": "oidc"},
+    "https://auth.x.ai::new": {"key": "fresh", "expires_at": iso(now + 7200), "auth_mode": "oidc"},
+    "https://api.x.ai": {"key": "xai-management"}}))
+billing = {"config": {"creditUsagePercent": 42.5, "currentPeriod": {"start": iso(now - 3 * 86400), "end": iso(now + 4 * 86400)},
+                      "prepaidBalance": {"val": 1250}, "subscriptionTier": "SUPER_GROK_HEAVY"}}
+found = quotas.grok(now, fake(billing))
+assert calls[-1][1]["Authorization"] == "Bearer fresh" and calls[-1][0] == quotas.GROK
+assert found["plan"] == "SuperGrok Heavy" and found["prepaid_usd"] == 12.5 and found["windows"]["week"]["pct"] == 42.5, found
+assert found["windows"]["week"]["span"] == 7 * 86400 and "fresh" not in json.dumps(found)
+(grok_home / "auth.json").write_text(json.dumps({"https://auth.x.ai::a": {"key": "k", "expires_at": iso(now + 10)}}))
+try:
+    quotas.grok(now, fake(billing))
+    raise AssertionError("an expired Grok sign-in was sent")
+except accounts.Stale:
+    pass
+
+vibe_home = Path(tempfile.mkdtemp())
+os.environ["VIBE_HOME"] = str(vibe_home)
+os.environ.pop("MISTRAL_API_KEY", None)
+assert quotas.vibe(now, fake({})) is None
+(vibe_home / ".env").write_text('# Vibe\nMISTRAL_API_KEY="mk-1"\n')
+answers = {quotas.VIBE + "subscription": {"plan_name": "Le Chat Pro", "vibe_payg_enabled": False},
+           quotas.VIBE + "budget": {"vibe_budget": {"usage_percentage": 63.2, "reset_at": iso(now + 9 * 86400), "payg_enabled": True}}}
+found = quotas.vibe(now, fake(lambda url: answers[url]))
+assert calls[-1][1]["Authorization"] == "Bearer mk-1" and found["plan"] == "Le Chat Pro" and found["payg"] is True
+assert found["windows"]["month"]["pct"] == 63.2 and found["windows"]["month"]["span"] == 30 * 86400
+def not_vibe(url):
+    raise quotas.NotPlan()
+assert quotas.vibe(now, fake(not_vibe)) is None, "a plain API key is not a Vibe plan"
+
+os.environ["ZAI_API_KEY"] = "z"
+zai = quotas.zai(now, fake({"data": {"level": "pro", "limits": [
+    {"type": "TOKENS_LIMIT", "unit": 3, "number": 5, "percentage": 12, "nextResetTime": int((now + H) * 1000)},
+    {"type": "TOKENS_LIMIT", "unit": 6, "number": 1, "percentage": 40, "nextResetTime": int((now + 86400) * 1000)}]}}))
+assert zai["plan"] == "pro" and zai["windows"]["five_hour"] == {"pct": 12, "resets_at": int(now + H), "span": 5 * H}, zai
+assert zai["windows"]["week"]["span"] == 7 * 86400
+os.environ["OLLAMA_API_KEY"] = "o"
+ollama = quotas.ollama(now, fake({"included": {"allowance_usd": 20, "balance_usd": 12.4,
+                                               "period": {"from": iso(now - 10 * 86400), "until": iso(now + 20 * 86400)}},
+                                  "purchased": {"balance_usd": 0}}))
+assert ollama["left_usd"] == 12.4 and ollama["windows"]["month"]["pct"] == 38.0 and "purchased_usd" not in ollama, ollama
+legacy = quotas.ollama_parse({"included": {"session": {"remaining_percent": 70, "resets_at": iso(now + H)},
+                                           "weekly": {"remaining_percent": 90}}, "purchased": {"balance_usd": 5}}, now)
+assert legacy["windows"]["session"]["pct"] == 30 and legacy["windows"]["week"]["pct"] == 10 and legacy["purchased_usd"] == 5
+for name in ("ZAI_API_KEY", "OLLAMA_API_KEY"):
+    os.environ.pop(name)
+
+import http.server
+import threading
+class Limited(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        code = int(self.path.strip("/"))
+        self.send_response(code)
+        if code == 429:
+            self.send_header("Retry-After", "120")
+        self.end_headers()
+    def log_message(self, *args):
+        pass
+server = http.server.HTTPServer(("127.0.0.1", 0), Limited)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_address[1]}/"
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1"
+for code, error in ((429, accounts.Later), (401, accounts.Stale), (404, quotas.NotPlan), (500, OSError)):
+    try:
+        quotas._get(base + str(code), {})
+        raise AssertionError(code)
+    except error as raised:
+        assert code != 429 or raised.seconds == 120
+server.shutdown()
+
+bar = json.dumps([
+    {"provider": "cli"},
+    {"provider": "cursor", "usage": {"primary": {"usedPercent": 64, "windowMinutes": 43200, "resetsAt": iso(now + 86400)},
+                                     "secondary": {"usedPercent": 0, "isSyntheticPlaceholder": True}, "loginMethod": "Pro"},
+     "credits": {"remaining": 3.5}},
+    {"provider": "kimi", "usage": {"primary": {"usedPercent": 20, "windowMinutes": 300, "resetsAt": iso(now + H)},
+                                   "extraRateWindows": [{"title": "Daily", "window": {"usedPercent": 5, "windowMinutes": 1440}}]}},
+    {"provider": "warp", "error": {"message": "signed out"}}])
+found = quotas.codexbar_parse(bar)
+assert set(found) == {"cursor", "kimi"} and found["cursor"]["plan"] == "Pro" and found["cursor"]["credits"] == 3.5
+assert found["cursor"]["windows"]["43200m"]["span"] == 30 * 86400 and found["kimi"]["windows"]["five_hour"]["pct"] == 20
+assert found["kimi"]["windows"]["daily"]["label"] == "Daily"
+cost = quotas.codexbar_cost(json.dumps([{"provider": "claude", "last30DaysCostUSD": 41.2, "last30DaysTokens": 9_000_000},
+                                        {"provider": "codex", "totals": {"totalCost": 3, "totalTokens": 10}}, {"provider": "zai"}]))
+assert cost["total"] == 44.2 and [p["name"] for p in cost["providers"]] == ["Claude", "Codex"] and cost["currency"] == "USD"
+
+# Session details: Claude's tokens over the whole session, each message counted once.
+detail = Path(tempfile.mkdtemp()) / "d.jsonl"
+usage = lambda i, o: {"input_tokens": i, "output_tokens": o, "cache_read_input_tokens": 100, "cache_creation_input_tokens": 10}
+detail.write_text("\n".join(json.dumps({"type": "assistant", "message": {"id": mid, "role": "assistant", "model": "claude-x", "usage": u}})
+                            for mid, u in (("m1", usage(5, 1)), ("m1", usage(5, 40)), ("m2", usage(7, 3)))) + "\n", "utf-8")
+state = conversation.scan(detail)
+assert state["totals"] == {"in": 12, "out": 43, "cache_read": 200, "cache_write": 20} and state["model"] == "claude-x", state
 
 print("ok")

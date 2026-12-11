@@ -1,0 +1,21 @@
+{
+  "habits.name": "Серії звичок",
+  "habits.description": "Відмічайте звички одним дотиком і не переривайте серії.",
+  "habits.habits": "Звички",
+  "habits.habits_help": "По одній у рядку. Якщо перейменувати звичку, її історія почнеться заново.",
+  "habits.streaks": "Серії",
+  "habits.today": "Сьогодні",
+  "habits.todays_habits": "Сьогоднішні звички",
+  "habits.habit": "Звичка",
+  "habits.icon": "Значок",
+  "habits.tick_off_a_habit": "Відмітити звичку",
+  "habits.unknown_habit": "Цієї звички більше немає у вашому списку.",
+  "habits.best_run": "Рекорд",
+  "habits.one_day": "1 день",
+  "habits.n_days": "Днів: {n}",
+  "habits.of_n": "з {n}",
+  "habits.done_today": "Виконано сьогодні",
+  "habits.all_done_today": "Сьогодні все виконано",
+  "habits.no_habits": "Звичок ще немає",
+  "habits.no_habits_hint": "Додайте звички в розділі «Розширення»."
+}

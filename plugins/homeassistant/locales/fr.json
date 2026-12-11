@@ -29,6 +29,7 @@
   "homeassistant.alarm_code": "Code de l'alarme",
   "homeassistant.alarm_code_help": "Seulement si ton alarme demande un code pour s'armer ou se désarmer. Il reste sur ce PC.",
   "homeassistant.brightness": "Luminosité",
+  "homeassistant.light_brightness": "Luminosité d'une lumière",
   "homeassistant.brightness_of_a_light": "Luminosité d'une lumière",
   "homeassistant.light_color": "Changer la couleur d'une lumière Home Assistant",
   "homeassistant.color_or_white": "Couleur ou blanc",
@@ -53,7 +54,7 @@
   "homeassistant.service_data_help": "Facultatif, en JSON, par exemple {\"brightness_pct\": 40}.",
   "homeassistant.write_the_service_as": "Écris le service sous la forme domaine.service, par exemple light.turn_on.",
   "homeassistant.service_data_isnt_json": "Les données du service ne sont pas du JSON valide.",
-  "homeassistant.activity": "Activité",
+  "homeassistant.messages": "Messages de Home Assistant",
   "homeassistant.add_an_item": "Ajouter un élément",
   "homeassistant.add_one": "Ajouter un",
   "homeassistant.add_to_a_list": "Ajouter à une liste de tâches",
@@ -97,6 +98,7 @@
   "homeassistant.item": "Élément",
   "homeassistant.larger_view_of": "Vue agrandie de {name}",
   "homeassistant.level": "Niveau",
+  "homeassistant.device_level": "Niveau d'un appareil",
   "homeassistant.level_help": "Luminosité d'une lumière, position d'un volet ou d'une vanne, vitesse d'un ventilateur, volume d'un lecteur, consigne d'un thermostat ou d'un humidificateur, ou un nombre.",
   "homeassistant.level_of_a_device": "Niveau d'un appareil Home Assistant",
   "homeassistant.lights_off": "Éteindre les lumières d'une pièce",
@@ -257,5 +259,6 @@
   "homeassistant.meters_shown_help": "Laisse vide pour lister tous les capteurs qui mesurent une puissance en watts. Le total n'apparaît que si tu choisis les compteurs, pour ne pas compter deux fois un compteur général.",
   "homeassistant.no_areas_hint": "Range tes appareils dans des pièces dans Home Assistant, dans Paramètres, Pièces.",
   "homeassistant.oscillate": "Oscillation",
-  "homeassistant.area_lights": "Lumières d'une pièce"
+  "homeassistant.area_lights": "Lumières d'une pièce",
+  "homeassistant.setup_help": "Vérifie l'adresse, puis crée un jeton dans Home Assistant : clique sur ton nom en bas à gauche, ouvre l'onglet Sécurité et clique sur Créer un jeton sous Jetons d'accès longue durée."
 }

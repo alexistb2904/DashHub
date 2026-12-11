@@ -3,8 +3,9 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
 import type { Profile } from "../core/profiles";
-import { api, deck, say } from "../core/store";
+import { api, deck, say, type Rail } from "../core/store";
 import { Modal, Switch } from "./ui";
+import { RailPicker } from "./Access";
 
 type Phase = "off" | "idle" | "connecting" | "showing" | "waiting" | "failed";
 type Reason = "loading" | "missing" | "wrong" | "busy" | "unreachable" | "refused" | null;
@@ -176,6 +177,7 @@ function ScreenDialog({ cast, screen, url, check, onSave, onRemove, onClose }: {
   const [picked, setPicked] = useState<string[]>(kind === "pages" ? idsOf(cast.show) : []);
   const [patient, setPatient] = useState(!!cast.patient);
   const [commands, setCommands] = useState(cast.commands !== false);
+  const [rail, setRail] = useState<Rail>({ side: cast.side, size: cast.size });
   const chosen = pages.filter((p) => picked.includes(p.id));
   const show = kind === "profile" && profiles.some((p) => p.id === profile) ? `profile:${profile}`
     : kind === "pages" && chosen.length ? `pages:${chosen.map((p) => p.id).join(",")}` : "";
@@ -188,7 +190,7 @@ function ScreenDialog({ cast, screen, url, check, onSave, onRemove, onClose }: {
     <Modal title={cast.name ? `${cast.name} · ${cast.ip}` : name} onClose={onClose} footer={<>
       <button type="button" class="btn ghost danger cast-remove" onClick={onRemove}><Icon name="x" size={16} />{t("setup.remove_this_screen")}</button>
       <button type="button" class="btn" onClick={onClose}>{t("setup.cancel")}</button>
-      <button type="button" class="btn primary" disabled={!ready} onClick={() => onSave({ show, patient, commands })}>{t("editor.save")}</button>
+      <button type="button" class="btn primary" disabled={!ready} onClick={() => onSave({ show, patient, commands, ...rail })}>{t("editor.save")}</button>
     </>}>
       {screen && url ? <CastStatus screen={screen} url={url} check={check} /> : cast.name && <p class="hint">{cast.ip}</p>}
       <section class="cast-part" aria-label={t("setup.what_this_screen_shows")}>
@@ -237,6 +239,13 @@ function ScreenDialog({ cast, screen, url, check, onSave, onRemove, onClose }: {
         </span>
         <Switch checked={commands} label={t("access.show_agent_commands")} onChange={setCommands} />
       </label>
+      <div class="cast-option">
+        <span class="cast-step-text">
+          <strong>{t("access.rail")}</strong>
+          <span class="hint">{t("access.rail_hint")}</span>
+        </span>
+        <RailPicker value={rail} onChange={setRail} />
+      </div>
     </Modal>
   );
 }

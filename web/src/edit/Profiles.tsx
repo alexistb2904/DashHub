@@ -6,6 +6,7 @@ import { allWidgets } from "../core/registry";
 import { actionMeta, api, deck, plugins, say, type Action, type Deck, type Widget } from "../core/store";
 import { Fields } from "./Fields";
 import { CondList } from "./Logic";
+import { addFromCatalogue, Catalogue, CatalogueState, pickedLine, useCatalogue, type Pick } from "./Catalogue";
 import { mutate, uid } from "./model";
 import { Modal, Switch } from "./ui";
 
@@ -190,7 +191,7 @@ function Detail({ p, onChange, onRemove }: { p: Profile; onChange: (p: Profile) 
             <h4>{t("profiles.only_if")}</h4>
             <span class="hint">{t("profiles.only_if_hint")}</span>
             {p.only?.conds.length
-              ? <CondList conds={p.only.conds} join={p.only.join} onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })} />
+              ? <CondList flat conds={p.only.conds} join={p.only.join} onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })} />
               : <button type="button" class="btn dashed small prof-add" onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
                 <Icon name="plus" size={14} />{t("editor.condition")}
               </button>}
@@ -265,46 +266,47 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
   );
 }
 
-const ACTIVITY_STARTERS: Record<string, { icon: string; tiles: [string, number, number, number, number][] }> = {
-  general: { icon: "monitor", tiles: [
-    ["screen", 0, 0, 6, 2], ["current_activity", 6, 0, 6, 2], ["daily_goal", 12, 0, 4, 2],
-    ["categories", 0, 2, 8, 4], ["applications", 8, 2, 8, 4], ["timeline", 0, 6, 16, 4],
-  ] },
-  developer: { icon: "terminal", tiles: [
-    ["coding", 0, 0, 5, 2], ["current_project", 5, 0, 7, 2], ["ai_real", 12, 0, 4, 2],
-    ["coding_heatmap", 0, 2, 16, 3], ["projects", 0, 5, 8, 5], ["languages", 8, 5, 8, 5],
-  ] },
-  gaming: { icon: "gamepad", tiles: [
-    ["gaming", 0, 0, 5, 2], ["current_game", 5, 0, 7, 2], ["gaming_limit", 12, 0, 4, 2],
-    ["gaming_history", 0, 2, 16, 3], ["games", 0, 5, 8, 5], ["gaming_vs_work", 8, 5, 8, 5],
-  ] },
-};
-
-function addActivityProfile(key: string) {
-  const available = plugins.value.find((plugin) => plugin.id === "activity" && plugin.enabled);
-  const starter = ACTIVITY_STARTERS[key];
-  if (!available || !starter || !deck.value) return;
-  const name = t(`activity.profile_${key}`);
-  const page = { id: uid(), name, icon: starter.icon, cols: 8, rows: 5, requires: "activity", widgets: [] as Widget[] };
-  for (const [report, x, y, w, h] of starter.tiles) {
-    const item = available.presets.find((p) => p.widget.report === report);
-    if (!item) return;
-    page.widgets.push({ ...item.widget, type: item.widget.type, id: uid(), x, y, w, h });
-  }
-  const profile: Profile = { id: uid(), name, icon: starter.icon, pages: [page.id], apps: [], trigger: "manual" };
-  mutate((d) => {
-    d.pages.push(page);
-    d.profiles = [...(d.profiles ?? []), profile];
-  });
-  return profile.id;
+/** The catalogue in the detail pane: a profile's whole set in one click, or a few pages gathered into a new profile. */
+function FromCatalogue({ onDone, onCancel }: { onDone: (id: string) => void; onCancel: () => void }) {
+  const { data, error, retry } = useCatalogue();
+  const [pick, setPick] = useState<Pick>({ templates: [] });
+  const [busy, setBusy] = useState(false);
+  const create = async (templates: string[], pack?: string) => {
+    setBusy(true);
+    try {
+      const out = await addFromCatalogue(templates, pack ? { pack } : { name: t("profiles.new_profile"), icon: "layers" });
+      say(t("profiles.profile_created", { name: out.profile!.name }));
+      onDone(out.profile!.id);
+    } catch (e) {
+      say((e as Error).message);
+      setBusy(false);
+    }
+  };
+  const n = pick.templates.length;
+  return (
+    <div class="ext-detail prof-catalogue">
+      <h3 class="settings-title">{t("profiles.from_catalogue")}</h3>
+      {data ? (
+        <Catalogue data={data} pick={pick} onPick={setPick} busy={busy}
+          packAction={{ label: () => t("editor.catalogue_create_profile"), icon: "plus", run: (p) => void create(p.pages, p.id) }} />
+      ) : <CatalogueState error={error} retry={retry} />}
+      <div class="row end prof-catalogue-foot">
+        <span class="hint" role="status">{pickedLine(pick, null)}</span>
+        <button type="button" class="btn ghost" disabled={busy} onClick={onCancel}>{t("profiles.cancel")}</button>
+        <button type="button" class="btn primary" disabled={busy || !n} onClick={() => void create(pick.templates)}>
+          <Icon name="plus" size={14} />{t("profiles.create_a_profile")}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function Profiles({ onClose }: { onClose: () => void }) {
   const items = list();
   const [current, setCurrent] = useState<string | undefined>(items[0]?.id);
   const [incoming, setIncoming] = useState<{ file: unknown; preview: Preview } | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const activity = plugins.value.some((p) => p.id === "activity" && p.enabled);
   const selected = items.find((p) => p.id === current) ?? items[0];
   const replace = (p: Profile) => save(items.map((x) => (x.id === p.id ? p : x)));
   const add = () => {
@@ -312,12 +314,14 @@ export function Profiles({ onClose }: { onClose: () => void }) {
     save([...items, p]);
     setCurrent(p.id);
     setIncoming(null);
+    setBrowsing(false);
   };
   const read = async (file?: File) => {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
       setIncoming({ file: data, preview: await api<Preview>("POST", "/api/admin/import/preview", data) });
+      setBrowsing(false);
     } catch (e) {
       say(e instanceof SyntaxError ? t("profiles.this_file_isnt_valid_json") : (e as Error).message);
     } finally {
@@ -331,8 +335,8 @@ export function Profiles({ onClose }: { onClose: () => void }) {
           <ul class="ext-list" role="tablist" aria-label={t("profiles.profiles")}>
             {items.map((p) => (
               <li key={p.id}>
-                <button type="button" role="tab" aria-selected={!incoming && p.id === selected?.id} class={`ext-row auto-row${!incoming && p.id === selected?.id ? " on" : ""}`}
-                  onClick={() => { setCurrent(p.id); setIncoming(null); }}>
+                <button type="button" role="tab" aria-selected={!incoming && !browsing && p.id === selected?.id} class={`ext-row auto-row${!incoming && !browsing && p.id === selected?.id ? " on" : ""}`}
+                  onClick={() => { setCurrent(p.id); setIncoming(null); setBrowsing(false); }}>
                   <Icon name={p.icon} size={18} />
                   <span class="auto-row-text">
                     <span class="ext-name">{p.name || t("logic.untitled")}</span>
@@ -343,22 +347,15 @@ export function Profiles({ onClose }: { onClose: () => void }) {
             ))}
           </ul>
           <button type="button" class="btn dashed" onClick={add}><Icon name="plus" size={14} />{t("profiles.new_profile")}</button>
+          <button type="button" class={`btn${browsing ? " primary" : ""}`} aria-pressed={browsing}
+            onClick={() => { setBrowsing(true); setIncoming(null); }}><Icon name="sparkle" size={14} />{t("profiles.from_catalogue")}</button>
           <button type="button" class="btn" onClick={() => input.current?.click()}><Icon name="upload" size={14} />{t("profiles.import")}</button>
           <button type="button" class="btn ghost" onClick={() => void download().catch((e) => say(e.message))}><Icon name="download" size={14} />{t("profiles.export_every_page")}</button>
-          {activity && (
-            <select class="select-btn" aria-label={t("activity.profiles")} title={t("activity.profile_help")}
-              value="" onChange={(e) => {
-                const id = addActivityProfile(e.currentTarget.value);
-                e.currentTarget.value = "";
-                if (id) { setCurrent(id); setIncoming(null); }
-              }}>
-              <option value="">{t("activity.profiles")}</option>
-              {Object.keys(ACTIVITY_STARTERS).map((key) => <option key={key} value={key}>{t(`activity.profile_${key}`)}</option>)}
-            </select>
-          )}
           <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => void read(e.currentTarget.files?.[0])} />
         </div>
-        {incoming ? (
+        {browsing ? (
+          <FromCatalogue onCancel={() => setBrowsing(false)} onDone={(id) => { setBrowsing(false); setCurrent(id); }} />
+        ) : incoming ? (
           <ImportPreview file={incoming.file} preview={incoming.preview} onCancel={() => setIncoming(null)}
             onDone={(id) => { setIncoming(null); setCurrent(id); say(t("profiles.imported_check_the_switched_off")); }} />
         ) : selected ? (
@@ -368,7 +365,10 @@ export function Profiles({ onClose }: { onClose: () => void }) {
             <span class="es-icon"><Icon name="layers" size={26} /></span>
             <h3>{t("profiles.no_profile_yet")}</h3>
             <p>{t("profiles.a_profile_groups_pages")}</p>
-            <button type="button" class="btn primary" onClick={add}><Icon name="plus" size={14} />{t("profiles.create_a_profile")}</button>
+            <div class="row">
+              <button type="button" class="btn primary" onClick={() => setBrowsing(true)}><Icon name="sparkle" size={14} />{t("profiles.from_catalogue")}</button>
+              <button type="button" class="btn" onClick={add}><Icon name="plus" size={14} />{t("profiles.create_a_profile")}</button>
+            </div>
           </div>
         )}
       </div>

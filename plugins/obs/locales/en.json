@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "The stream stopped by itself",
   "obs.the_stream_stopped_by_itself_hint": "OBS ended it without a stop request. Check your connection.",
   "obs.password_refused": "OBS refused the password",
-  "obs.check_the_password": "Check it in Extensions, OBS Studio."
+  "obs.check_the_password": "Check it in Extensions, OBS Studio.",
+  "obs.setup_help": "In OBS, open Tools, WebSocket Server Settings and tick Enable WebSocket server. When OBS runs on this PC, DashHub reads the password by itself."
 }

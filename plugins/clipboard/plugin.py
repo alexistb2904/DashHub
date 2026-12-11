@@ -303,7 +303,7 @@ class Clipboard(Plugin):
     def _publish(self):
         self.publish({**self.info, "changed": self.changed, "time": self.time, "vars": dict(self.vars)})
 
-    @action("copy", "clipboard.copy_text", icon="copy", short="clipboard.copy", fields=[
+    @action("copy", "clipboard.copy_text", icon="copy", short="clipboard.copy_text", fields=[
         field("text", "clipboard.text", kind="textarea", help="clipboard.text_help"),
     ])
     async def copy(self, text=""):
@@ -321,7 +321,7 @@ class Clipboard(Plugin):
     async def check(self):
         await self._check()
 
-    @action("clear", "clipboard.clear_the_clipboard", icon="trash", short="clipboard.clear")
+    @action("clear", "clipboard.clear_the_clipboard", icon="trash", short="clipboard.clear_the_clipboard")
     async def clear(self):
         await self._run(self.backend.clear)
 

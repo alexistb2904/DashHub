@@ -114,7 +114,6 @@
   "hub.alignment": "Alignement",
   "hub.left": "À gauche",
   "hub.centered": "Centré",
-  "hub.ring_gauges": "Jauges en anneau",
   "hub.metrics_shown": "Mesures affichées",
   "hub.text_size": "Taille du texte",
   "hub.fit_the_text_to_the_tile": "Adapter le texte à la case",
@@ -259,7 +258,6 @@
   "hub.funnel": "Entonnoir",
   "hub.funnel_help": "Les étapes dans l'ordre. Chacune est comparée à la première.",
   "hub.steps_shown": "Étapes affichées",
-  "hub.calendar_heatmap": "Calendrier d'activité",
   "hub.heatmap_help": "Une liste avec une date par élément, comme 2026-12-06.",
   "hub.date_field": "Champ de la date",
   "hub.weeks_shown": "Semaines affichées",
@@ -280,5 +278,15 @@
   "hub.n_h": "{h} h",
   "hub.n_min": "{m} min",
   "hub.under_a_minute": "< 1 min",
-  "hub.the_pc_didnt_answer": "Le PC n'a pas répondu. Vérifie qu'il est allumé et sur le réseau."
+  "hub.the_pc_didnt_answer": "Le PC n'a pas répondu. Vérifie qu'il est allumé et sur le réseau.",
+  "hub.tries_again": "DashHub réessaie toutes les 10 secondes et revient tout seul.",
+  "hub.custom_html": "HTML personnalisé",
+  "hub.html_code": "HTML, CSS et JavaScript",
+  "hub.html_code_help": "S'exécute dans un bac à sable qui n'accède pas à DashHub. Lis les variables avec dashhub.state ou dashhub.on(state => …), et lance les actions du widget avec dashhub.press().",
+  "hub.html_paths": "État partagé avec la page",
+  "hub.html_paths_help": "Les variables que la page peut lire, comme media.title. Une variable que ton code écrit entre guillemets, comme dashhub.state[\"media.artist\"], est partagée aussi. La page ne voit rien d'autre.",
+  "hub.html_actions": "Actions lancées par dashhub.press()",
+  "hub.html_actions_help": "Ce que la page peut demander au PC. Rien d'autre n'est permis.",
+  "hub.html_transparent": "Fond transparent",
+  "hub.write_some_html": "Écris ton HTML dans les réglages du widget."
 }

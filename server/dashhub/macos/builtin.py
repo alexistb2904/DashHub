@@ -8,10 +8,11 @@ from pathlib import Path
 
 import psutil
 import objc
+from aiohttp import web
 from AppKit import NSWorkspace, NSBitmapImageRep, NSPNGFileType
 
-from .. import xdg
-from . import input as minput
+from .. import i18n, xdg
+from . import coreaudio, input as minput
 from ..api import Plugin, action, button, control, field, slider
 from ..appwatch import AppWatch
 from ..capture import Capture
@@ -121,43 +122,97 @@ def browse_program():
         return ""
 
 
-def volume_state():
+def _osascript_state():
     level, muted, mic = _script('set v to get volume settings\nreturn (output volume of v as text) & "|" & (output muted of v as text) & "|" & (input volume of v as text)').split("|")
     return (float(level) / 100 if level not in ("missing value", "") else None,
             {"true": True, "false": False}.get(muted),
             float(mic) / 100 if mic not in ("missing value", "") else None)
 
 
-def set_volume(value):
-    percent = round(min(1, max(0, float(value))) * 100)
-    _script(f"set volume output volume {percent}")
-
-
-def set_mute(muted):
-    _script("set volume output muted " + ("true" if muted else "false"))
-
-
+_slow = coreaudio.SlowReading(_osascript_state)
 _mic_previous = 0.5
 _audio_lock = threading.RLock()
 
 
-def _master_volume(volume=None, mute=None, *, microphone=False):
-    global _mic_previous
+def volume_state(force=False):
+    """(output level 0..1, output muted, input gain 0..1); None where unknown. See coreaudio.read_state."""
     with _audio_lock:
-        level, muted, mic = volume_state()
+        return coreaudio.read_state(_slow, force)
+
+
+def set_volume(value):
+    value = min(1, max(0, float(value)))
+    with _audio_lock:
+        if not coreaudio.set_volume(coreaudio.default_device(), value):
+            _script(f"set volume output volume {round(value * 100)}")
+            _slow.invalidate()
+
+
+def set_mute(muted):
+    with _audio_lock:
+        if not coreaudio.set_mute(coreaudio.default_device(), muted):
+            _script("set volume output muted " + ("true" if muted else "false"))
+            _slow.invalidate()
+
+
+def _set_input(value):
+    value = min(1, max(0, float(value)))
+    if not coreaudio.set_volume(coreaudio.default_device(True), value, True):
+        _script(f"set volume input volume {round(value * 100)}")
+        _slow.invalidate()
+
+
+def _mic_state(force=True):
+    """(gain, muted). The microphone counts as muted at zero gain or with its own mute set."""
+    _, _, mic = volume_state(force=force)
+    device = coreaudio.default_device(True)
+    flag = coreaudio.mute(device, True) if device else None
+    if mic is None and not flag and not coreaudio.can_mute(device, True):
+        raise RuntimeError("The default input does not expose a software volume")
+    return mic, bool(flag) or mic == 0
+
+
+def audio_snapshot():
+    """State for poll(): volume, muted, mic_muted and the default devices, whichever can be read."""
+    out = {}
+    level, muted, _ = volume_state()
+    if level is not None and muted is not None:
+        out.update(volume=level, muted=muted)
+    try:
+        out["mic_muted"] = _mic_state(force=False)[1]
+    except RuntimeError:
+        pass
+    defaults = default_devices()
+    if defaults:
+        out["audio"] = dict.fromkeys(defaults, True)
+    return out
+
+
+def _microphone(volume=None, mute=None):
+    global _mic_previous
+    mic, _ = _mic_state()
+    if mic:
+        _mic_previous = mic
+    if volume is not None:
+        _set_input(volume)
+    if mute is not None:
+        device = coreaudio.default_device(True)
+        # Gain first, as before (visible in System Settings); the input's own mute only for an input without gain.
+        if mic is not None and (device is None or coreaudio.can_set_volume(device, True) or not coreaudio.can_mute(device, True)):
+            _set_input(0 if mute else _mic_previous)
+            if not mute and coreaudio.mute(device, True):
+                coreaudio.set_mute(device, False, True)
+        elif not coreaudio.set_mute(device, mute, True):
+            raise RuntimeError("The default input cannot be muted")
+    mic, muted = _mic_state()
+    return mic, muted
+
+
+def _master_volume(volume=None, mute=None, *, microphone=False):
+    with _audio_lock:
         if microphone:
-            if mic is None:
-                raise RuntimeError("The default input does not expose a software volume")
-            if mic > 0:
-                _mic_previous = mic
-            if volume is not None:
-                _script(f"set volume input volume {round(min(1, max(0, float(volume))) * 100)}")
-            if mute is not None:
-                _script(f"set volume input volume {0 if mute else round(_mic_previous * 100)}")
-            _, _, mic = volume_state()
-            if mic is None:
-                raise RuntimeError("The default input does not expose a software volume")
-            return mic, mic == 0
+            return _microphone(volume, mute)
+        level, muted, _ = volume_state(force=True)
         if level is None or muted is None:
             raise RuntimeError("The default output does not expose software volume or mute")
         if volume is not None:
@@ -165,7 +220,7 @@ def _master_volume(volume=None, mute=None, *, microphone=False):
         if mute is not None:
             set_mute(mute)
         if volume is not None or mute is not None:
-            level, muted, _ = volume_state()
+            level, muted, _ = volume_state(force=True)
         return level, muted
 
 
@@ -174,13 +229,26 @@ async def master_volume(volume=None, mute=None, *, microphone=False):
 
 
 def volume_key(key):
-    level, muted, _ = volume_state()
+    level, muted, _ = volume_state(force=True)
     if level is None or muted is None:
         raise RuntimeError("The default output does not expose software volume or mute")
     if key == "volumemute":
         set_mute(not muted)
     else:
         set_volume(level + (0.0625 if key == "volumeup" else -0.0625))
+
+
+def audio_devices():
+    """([(value, name)] outputs, [(value, name)] inputs), values from coreaudio.device_value()."""
+    found = coreaudio.devices()
+    return ([(coreaudio.device_value(d["uid"], False), d["name"]) for d in found if d["output"]],
+            [(coreaudio.device_value(d["uid"], True), d["name"]) for d in found if d["input"]])
+
+
+def default_devices(switch=None):
+    if switch and not coreaudio.set_default(switch):
+        raise RuntimeError("This audio device is not available")
+    return coreaudio.default_values()
 
 
 def _close(name):
@@ -207,6 +275,7 @@ class MacOS(Capture, Plugin):
                button("core.sign_out", "user", "windows.power", what="signout"),
                button("core.volume", "volume", "windows.volume_step", step=5),
                button("core.volume_2", "volume", "windows.volume_step", step=-5),
+               button("core.sound_output", "headphones", "windows.audio_device", device="", other=""),
                button("core.app","app","windows.app",mode="toggle",path="",process=""),
                button("core.folder_or_website","folder","windows.open",target=""),
                button("core.command","terminal","windows.command",cmd="")]
@@ -217,14 +286,22 @@ class MacOS(Capture, Plugin):
     async def poll(self):
         out = {"running": await self.apps.state(self.host.deck)}
         try:
-            level, muted, mic = await asyncio.to_thread(volume_state)
-            if level is not None and muted is not None:
-                out.update(volume=level, muted=muted)
-            if mic is not None:
-                out["mic_muted"] = mic == 0
+            out.update(await asyncio.to_thread(audio_snapshot))
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
             pass
         return out
+
+    def routes(self):
+        return [("GET", "audio_devices", self._audio_devices)]
+
+    async def _audio_devices(self, req):
+        return web.json_response(await self.audio_devices(req.query.get("kind")))
+
+    async def audio_devices(self, kind=None):
+        outputs, inputs = await asyncio.to_thread(audio_devices)
+        groups = (("output", outputs, "core.outputs", "speaker"), ("input", inputs, "core.microphones", "mic"))
+        return [{"value": value, "label": label, "group": i18n.t(group), "icon": icon}
+                for name, devices, group, icon in groups if kind in (None, name) for value, label in devices]
 
     @control("volume","core.windows_master_volume",icon="volume",value="windows.volume",muted="windows.muted",tap="windows.mute")
     async def volume(self,value):
@@ -235,10 +312,20 @@ class MacOS(Capture, Plugin):
         _, muted = await master_volume()
         await master_volume(mute=not muted)
 
-    @action("mic_mute","core.mute_or_unmute_the_pc_mic",icon="mic",icon_on="mic-off",short="core.mic",active="windows.mic_muted")
+    @action("mic_mute","core.mute_or_unmute_the_pc_mic",icon="mic",icon_on="mic-off",short="core.pc_microphone",active="windows.mic_muted")
     async def mic_mute(self):
         _, muted = await master_volume(microphone=True)
         await master_volume(mute=not muted, microphone=True)
+
+    @action("audio_device", "core.switch_the_sound_device", icon="headphones", select=True, active="windows.audio.{device}", fields=[
+        field("device", "core.device", kind="remote", url="/p/windows/audio_devices"),
+        field("other", "core.second_device", kind="remote", url="/p/windows/audio_devices", help="core.a_second_press_switches_to_it"),
+    ])
+    async def audio_device(self, device="", other=""):
+        target = other if other and device in await asyncio.to_thread(default_devices) else device
+        if not target:
+            raise ValueError(i18n.t("core.pick_a_device"))
+        await asyncio.to_thread(default_devices, target)
 
     @action("volume_step","core.turn_the_pc_volume_up_or",icon="volume",fields=[field("step","core.by_how_much_in_negative_to",kind="number",default=5)])
     async def volume_step(self,step=5):
@@ -292,7 +379,7 @@ class MacOS(Capture, Plugin):
     async def screen_off(self):
         await asyncio.to_thread(_run,"/usr/bin/pmset","displaysleepnow")
 
-    @action("screenshot","core.capture_part_of_the_screen",icon="camera",short="core.screenshot_2")
+    @action("screenshot","core.capture_part_of_the_screen",icon="camera",short="core.capture_part_of_the_screen")
     async def screenshot(self):
         await asyncio.to_thread(minput.hotkey,"cmd+shift+4")
 

@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato 灯光",
+  "elgato.description": "你网络中的 Elgato Key Light、Ring Light 和 Light Strip。",
+  "elgato.addresses": "灯光地址",
+  "elgato.addresses_help": "同一网络中的灯会被自动发现。如果有灯没找到，请添加它的 IP 地址（可在 Elgato Control Center 中查看）。",
+  "elgato.no_light_found": "尚未找到 Elgato 灯。请检查它是否已开启并在同一网络中，或在设置中添加它的地址。",
+  "elgato.isnt_answering": "{name} 没有响应。请检查它是否已通电并连接网络。",
+  "elgato.toggle": "开灯或关灯",
+  "elgato.turn_on": "开灯",
+  "elgato.turn_off": "关灯",
+  "elgato.what_to_do": "操作",
+  "elgato.light": "灯",
+  "elgato.light_action": "Elgato 灯",
+  "elgato.brightness": "Elgato 亮度",
+  "elgato.temperature_action": "设置 Elgato 灯的白光色温",
+  "elgato.kelvin": "色温（K）",
+  "elgato.kelvin_help": "从 2900（暖）到 7000（冷）。",
+  "elgato.color_action": "设置 Elgato Light Strip 的颜色",
+  "elgato.color": "颜色",
+  "elgato.pick_a_light": "请选择灯。",
+  "elgato.pick_a_color": "请选择颜色，或输入颜色代码，例如 #ff8800。",
+  "elgato.only_the_light_strip": "只有 Light Strip 能显示颜色。请改为设置白光色温。"
+}

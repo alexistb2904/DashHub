@@ -232,11 +232,29 @@
     </section>
   </main>
   <script>
-    const fr = (navigator.language || "").toLowerCase().startsWith("fr");
-    const text = fr
-      ? { starting: "Démarrage…", title: "Le serveur n'a pas pu démarrer", body: "DashHub a essayé de le lancer trois fois. Le journal indique peut-être pourquoi :", retry: "Réessayer" }
-      : { starting: "Starting…", title: "The server couldn't start", body: "DashHub tried to start it three times. The log may say why:", retry: "Retry" };
-    document.documentElement.lang = fr ? "fr" : "en";
+    // One entry per language DashHub speaks (server/dashhub/i18n.py); the system language picks it, English otherwise.
+    const TEXT = {
+      en: { starting: "Starting…", title: "The server couldn't start", body: "DashHub tried to start it three times. The log may say why:", retry: "Retry" },
+      fr: { starting: "Démarrage…", title: "Le serveur n'a pas pu démarrer", body: "DashHub a essayé de le lancer trois fois. Le journal indique peut-être pourquoi :", retry: "Réessayer" },
+      zh: { starting: "正在启动…", title: "服务器无法启动", body: "DashHub 已尝试启动三次。日志中可能有原因：", retry: "重试" },
+      pt: { starting: "Iniciando…", title: "Não foi possível iniciar o servidor", body: "O DashHub tentou iniciá-lo três vezes. O log pode dizer o motivo:", retry: "Tentar de novo" },
+      it: { starting: "Avvio…", title: "Impossibile avviare il server", body: "DashHub ha provato ad avviarlo tre volte. Il log potrebbe spiegare perché:", retry: "Riprova" },
+      ru: { starting: "Запуск…", title: "Не удалось запустить сервер", body: "DashHub пытался запустить его три раза. Причина может быть в журнале:", retry: "Повторить" },
+      ko: { starting: "시작 중…", title: "서버를 시작하지 못했어요", body: "DashHub가 세 번 시작을 시도했어요. 로그에 이유가 있을 수 있어요:", retry: "다시 시도" },
+      es: { starting: "Iniciando…", title: "No se pudo iniciar el servidor", body: "DashHub intentó iniciarlo tres veces. El registro puede indicar por qué:", retry: "Reintentar" },
+      nl: { starting: "Starten…", title: "De server kon niet starten", body: "DashHub heeft het drie keer geprobeerd. Misschien staat de oorzaak in het logboek:", retry: "Opnieuw proberen" },
+      uk: { starting: "Запуск…", title: "Не вдалося запустити сервер", body: "DashHub тричі намагався його запустити. Причину може бути вказано в журналі:", retry: "Спробувати ще раз" },
+      id: { starting: "Memulai…", title: "Server tidak dapat dimulai", body: "DashHub sudah mencoba memulainya tiga kali. Log mungkin menjelaskan penyebabnya:", retry: "Coba lagi" },
+      ja: { starting: "起動しています…", title: "サーバーを起動できませんでした", body: "DashHub は 3 回起動を試みました。原因はログに記録されている可能性があります:", retry: "再試行" },
+      de: { starting: "Wird gestartet …", title: "Der Server konnte nicht starten", body: "DashHub hat dreimal versucht, ihn zu starten. Im Log steht vielleicht, warum:", retry: "Erneut versuchen" },
+      tr: { starting: "Başlatılıyor…", title: "Sunucu başlatılamadı", body: "DashHub sunucuyu üç kez başlatmayı denedi. Nedeni günlükte yazıyor olabilir:", retry: "Yeniden dene" },
+      pl: { starting: "Uruchamianie…", title: "Nie udało się uruchomić serwera", body: "DashHub próbował go uruchomić trzy razy. Przyczyna może być w dzienniku:", retry: "Spróbuj ponownie" },
+      nb: { starting: "Starter…", title: "Serveren kunne ikke starte", body: "DashHub prøvde å starte serveren tre ganger. Loggen kan forklare hvorfor:", retry: "Prøv igjen" },
+    };
+    const detected = (navigator.language || "en").toLowerCase().split("-")[0];
+    const code = detected === "no" ? "nb" : detected;
+    const text = TEXT[code] || TEXT.en;
+    document.documentElement.lang = TEXT[code] ? code : "en";
     const query = new URLSearchParams(location.search);
     const $ = (id) => document.getElementById(id);
     $("starting").textContent = text.starting;

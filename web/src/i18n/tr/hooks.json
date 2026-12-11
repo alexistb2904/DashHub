@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Ajan hook'ları",
+  "hooks.hooks_not_installed": "Hook'lar yüklü değil",
+  "hooks.hooks_installed": "Hook'lar yüklü",
+  "hooks.hook_update_available": "Hook güncellemesi var",
+  "hooks.settings_cannot_be_read": "Ayarlar okunamıyor",
+  "hooks.hooks_removed": "Hook'lar kaldırıldı.",
+  "hooks.hook_settings_saved": "Hook ayarları kaydedildi.",
+  "hooks.checking_hooks": "Hook'lar denetleniyor…",
+  "hooks.could_not_read_hook_status": "Hook durumu okunamadı.",
+  "hooks.try_again": "Tekrar dene",
+  "hooks.show_claude_usage_limits": "Claude kullanım sınırlarını göster",
+  "hooks.update_hooks": "Hook'ları güncelle",
+  "hooks.install_hooks": "Hook'ları yükle",
+  "hooks.remove_dashhub_hooks": "DashHub hook'larını kaldır",
+  "hooks.start_a_new_claude_code_session": "Hook'ları yüklemek için yeni bir Claude Code oturumu başlat.",
+  "hooks.trust_the_hooks_in_codex_settings": "Hook'ları Codex ayarlarında veya terminalde /hooks ile onayla.",
+  "hooks.updating_hooks": "Hook'lar güncelleniyor…",
+  "hooks.restart_name_to_load_the_hooks": "Hook'ları yüklemek için {name} uygulamasını yeniden başlat.",
+  "hooks.turn_on_the_plugin_with_hermes": "Eklentiyi hermes plugins enable dashhub ile aç, sonra Hermes'i yeniden başlat.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub bu ajan için yalnızca oturumları izler. İzin isteklerini ajanın kendisinde yanıtla.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub kullanımı okur, ardından kendi durum satırını çalıştırır; böylece görünüm eskisi gibi kalır."
+}

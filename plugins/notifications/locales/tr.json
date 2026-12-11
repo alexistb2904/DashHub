@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Bildirimler",
+  "notifications.mac_extension_only": "DashHub eklenti bildirimlerini gösterir. macOS'in sistem genelindeki bildirimleri kullanılamaz.",
+  "notifications.shows_windows_and_extension_notifications_as": "Windows ve eklenti bildirimlerini afiş olarak ve bir listede gösterir.",
+  "notifications.show_a_banner_when_one_arrives": "Bildirim geldiğinde afiş göster",
+  "notifications.banner_duration_in_seconds": "Saniye cinsinden afiş süresi",
+  "notifications.tap_opens_the_app_on_the_pc": "Bir bildirime dokunmak uygulamasını PC'de açar",
+  "notifications.tap_opens_the_app_hint": "Yalnızca Windows. Uygulama açılır veya öne gelir ama tam o mesajda açılmaz: Windows, DashHub'ın bildirimin kendisine tıklamasına izin vermez. Ajan bildirimleri her zaman oturumlarını ekranda açar.",
+  "notifications.open_its_app_on_the_pc": "Uygulamasını PC'de aç",
+  "notifications.apps_text": "Uygulamalar",
+  "notifications.all": "Tümü",
+  "notifications.only_those_in_the_list": "Yalnızca listedekiler",
+  "notifications.all_except_those_in_the_list": "Listedekiler hariç tümü",
+  "notifications.app_list": "Uygulama listesi",
+  "notifications.dismiss_a_notification": "Bildirimi kapat",
+  "notifications.notification": "Bildirim",
+  "notifications.nothing_new": "Yeni bir şey yok",
+  "notifications.notifications_from_windows_and_your_extensions": "Windows'tan ve eklentilerinden gelen bildirimler burada görünür."
+}

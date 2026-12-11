@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato ışıkları",
+  "elgato.description": "Ağındaki Elgato Key Light, Ring Light ve Light Strip.",
+  "elgato.addresses": "Işık adresleri",
+  "elgato.addresses_help": "Aynı ağdaki ışıklar kendiliğinden bulunur. Biri eksikse Elgato Control Center'da gösterilen IP adresini ekle.",
+  "elgato.no_light_found": "Henüz Elgato ışığı bulunamadı. Açık ve aynı ağda olduğundan emin ol ya da adresini ayarlara ekle.",
+  "elgato.isnt_answering": "{name} yanıt vermiyor. Prize takılı ve ağa bağlı olduğundan emin ol.",
+  "elgato.toggle": "Aç veya kapat",
+  "elgato.turn_on": "Aç",
+  "elgato.turn_off": "Kapat",
+  "elgato.what_to_do": "Ne yapılsın",
+  "elgato.light": "Işık",
+  "elgato.light_action": "Elgato ışığı",
+  "elgato.brightness": "Elgato parlaklığı",
+  "elgato.temperature_action": "Bir Elgato ışığının beyaz sıcaklığını ayarla",
+  "elgato.kelvin": "Sıcaklık (K)",
+  "elgato.kelvin_help": "2900 (sıcak) ile 7000 (soğuk) arası.",
+  "elgato.color_action": "Bir Elgato Light Strip'in rengini ayarla",
+  "elgato.color": "Renk",
+  "elgato.pick_a_light": "Bir ışık seç.",
+  "elgato.pick_a_color": "Bir renk seç veya #ff8800 gibi bir kod gir.",
+  "elgato.only_the_light_strip": "Yalnızca Light Strip renk gösterir. Bunun yerine beyaz sıcaklığını ayarla."
+}

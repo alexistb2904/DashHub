@@ -1,0 +1,10 @@
+{
+  "mcp.name": "AI-assistenten (MCP)",
+  "mcp.description": "Laat een AI-app op deze pc, zoals Claude of Cursor, samen met jou aan je deck werken. Vraag om een knop of een hele pagina en de app bouwt ze, met je echte scènes, apparaten en apps. Hij kan ook je knoppen indrukken, lezen wat je schermen tonen en extensies aanzetten. Alleen een app op deze pc die het adres hieronder heeft, kan verbinding maken.",
+  "mcp.what_it_may_do": "Wat de AI mag doen",
+  "mcp.what_it_may_do_help": "Een AI die het deck kan wijzigen, kan ook elke actie uitvoeren, want hij kan een knop toevoegen en indrukken. Vraag hem iets ongedaan te maken en hij zet het deck terug zoals het was.",
+  "mcp.only_look": "Alleen kijken",
+  "mcp.look_and_use_the_deck": "Kijken, je knoppen indrukken en berichten tonen",
+  "mcp.use_and_change_the_deck": "Dat alles, plus het deck en de extensies wijzigen",
+  "mcp.add_this_address_to_your_ai_app": "Voeg dit adres toe aan je AI-app als MCP-server (HTTP) en houd het voor jezelf: {url} (handleiding: dashhub.alexistb.com/docs/mcp)"
+}

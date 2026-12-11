@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Хуки агентов",
+  "hooks.hooks_not_installed": "Хуки не установлены",
+  "hooks.hooks_installed": "Хуки установлены",
+  "hooks.hook_update_available": "Доступно обновление хуков",
+  "hooks.settings_cannot_be_read": "Не удаётся прочитать настройки",
+  "hooks.hooks_removed": "Хуки удалены.",
+  "hooks.hook_settings_saved": "Настройки хуков сохранены.",
+  "hooks.checking_hooks": "Проверка хуков…",
+  "hooks.could_not_read_hook_status": "Не удалось получить состояние хуков.",
+  "hooks.try_again": "Повторить",
+  "hooks.show_claude_usage_limits": "Показывать лимиты использования Claude",
+  "hooks.update_hooks": "Обновить хуки",
+  "hooks.install_hooks": "Установить хуки",
+  "hooks.remove_dashhub_hooks": "Удалить хуки DashHub",
+  "hooks.start_a_new_claude_code_session": "Начните новый сеанс Claude Code, чтобы загрузить хуки.",
+  "hooks.trust_the_hooks_in_codex_settings": "Разрешите хуки в настройках Codex или командой /hooks в терминале.",
+  "hooks.updating_hooks": "Обновление хуков…",
+  "hooks.restart_name_to_load_the_hooks": "Перезапустите {name}, чтобы загрузить хуки.",
+  "hooks.turn_on_the_plugin_with_hermes": "Включите плагин командой hermes plugins enable dashhub, затем перезапустите Hermes.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub только отслеживает сеансы этого агента. Отвечайте на запросы разрешений в самом агенте.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub считывает использование, а затем запускает вашу собственную строку состояния, поэтому она выглядит как раньше."
+}

@@ -49,18 +49,19 @@ function usePosition(m, every = 1000) {
 
 function Buttons({ w, m, source }) {
 	const go = (action, params) => !editing.value && run(w, action, params);
-	const button = (name, action, label, cls = "") =>
+	const button = (name, action, label, cls = "", disabled = false) =>
 		html` <button
 			class="mp-btn ${cls}"
 			aria-label=${label}
+			disabled=${disabled}
 			onClick=${() => (action === "toggle" ? toggle(w, m, source) : go(source.actions[action], source.params?.(w, action)))}>
 			<${Icon} name=${name} size=${cls ? 28 : 24} />
 		</button>`;
-	const more = extras.flatMap((buttons) => buttons(m, w) ?? []);
+	const more = source.buttons ? (source.buttons(m, w) ?? []) : extras.flatMap((buttons) => buttons(m, w) ?? []);
 	return html` <div class="mp-ctrl">
-		${button("prev", "prev", t("shared.player_previous_track"))}
+		${button("prev", "prev", t("shared.player_previous_track"), "", m.can?.prev === false)}
 		${button(m.playing ? "pause" : "play", "toggle", t(m.playing ? "shared.player_pause" : "shared.player_play"), "mp-main")}
-		${button("next", "next", t("shared.player_next_track"))}
+		${button("next", "next", t("shared.player_next_track"), "", m.can?.next === false)}
 		${more.length > 0 &&
 		html` <span class="mp-more">
 			${more.map(
@@ -68,9 +69,11 @@ function Buttons({ w, m, source }) {
 					html` <button
 						class=${`mp-btn mp-extra${b.active ? " on" : ""}`}
 						aria-label=${b.label}
-						aria-pressed=${!!b.active}
+						aria-pressed=${b.onClick ? undefined : !!b.active}
 						data-badge=${b.badge}
+						disabled=${!!b.disabled}
 						onClick=${() => {
+							if (b.onClick) return !editing.value && b.onClick();
 							const done = go(b.action, b.params);
 							if (done && b.path) guess(b.path, !b.active, done);
 						}}>
@@ -127,10 +130,12 @@ function Art({ src, onClick, label }) {
 	return onClick ? html`<button class="mp-artbtn" aria-label=${label} onClick=${onClick}>${img}</button>` : img;
 }
 
-function Info({ m }) {
+function Info({ m, w, source }) {
+	const meta = source?.details?.(m, w) ?? [];
 	return html` <div class="mp-info">
 		<span class="mp-title">${m.title || t("shared.player_untitled")}</span>
 		<span class="mp-artist">${m.artist}</span>
+		${meta.length > 0 && html`<span class="mp-meta">${meta.map((x, i) => html`${i > 0 && " · "}<span>${x}</span>`)}</span>`}
 	</div>`;
 }
 
@@ -325,40 +330,64 @@ function placement(start) {
 
 // Widgets
 
-function Nothing({ source, big }) {
-	return html`<${Empty} icon="music" title=${t("shared.player_nothing_playing")} hint=${source.hint?.(big)} />`;
+function Nothing({ source, big, w }) {
+	return html`<${Empty} icon="music" title=${t("shared.player_nothing_playing")} hint=${source.hint?.(big)} />${source.badge && html`<${source.badge} w=${w} />`}`;
 }
 
-function PlayerSheet({ w, source }) {
+// A source can add panels beside the lyrics in the full-screen view (the queue, the devices...).
+function Panels({ w, m, source, panel }) {
+	const [open, setOpen] = hooks.useState(panel || "lyrics");
+	const panels = [{ id: "lyrics", icon: "type", label: t("shared.player_lyrics") }, ...source.panels];
+	const current = panels.find((p) => p.id === open) ?? panels[0];
+	return html` <div class="ps-main">
+		<div class="ps-tabs" role="tablist">
+			${panels.map(
+				(p) => html` <button
+					key=${p.id}
+					role="tab"
+					class=${`ps-tab${p === current ? " on" : ""}`}
+					aria-selected=${p === current}
+					onClick=${() => setOpen(p.id)}>
+					<${Icon} name=${p.icon} size=${20} /><span>${p.label}</span>
+				</button>`
+			)}
+		</div>
+		<div class="ps-panel">${current.id === "lyrics" ? html`<${Lines} m=${m} source=${source} style=${w.style} />` : html`<${current.render} w=${w} m=${m} />`}</div>
+	</div>`;
+}
+
+function PlayerSheet({ w, source, panel }) {
 	const m = source.read(w) ?? {};
 	const [pos, jump] = usePosition(m, 250);
-	if (!m.has) return html`<${Nothing} source=${source} big />`;
+	if (!m.has) return html`<${Nothing} source=${source} big w=${w} />`;
 	const immersive = w.immersive !== false;
-	return html` <div class=${`ps${immersive ? " immersive" : ""}`}>
+	return html` <div class=${`ps${immersive ? " immersive" : ""}${source.id ? ` src-${source.id}` : ""}`}>
 		${immersive && html`<img class="ps-bg" src=${source.art(m, w)} alt="" />`}
 		<div class="ps-side">
 			<${Art} src=${source.art(m, w)} />
-			<${Info} m=${m} />
+			<${Info} m=${m} w=${w} source=${source} />
 			<${Buttons} w=${w} m=${m} source=${source} />
 			<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />
 		</div>
-		<${Lines} m=${m} source=${source} style=${w.style} />
+		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
+		${source.panels?.length ? html`<${Panels} w=${w} m=${m} source=${source} panel=${panel} />` : html`<${Lines} m=${m} source=${source} style=${w.style} />`}
 	</div>`;
 }
 
 function Player({ w, source }) {
 	const m = source.read(w) ?? {};
 	const [pos, jump] = usePosition(m);
-	if (!m.has) return html`<${Nothing} source=${source} />`;
-	const design = w.design || "ambient";
+	if (!m.has) return html`<${Nothing} source=${source} w=${w} />`;
+	const design = source.design?.(w) ?? (w.design || "ambient");
 	const tap = w.expand === false ? () => toggle(w, m, source) : () => openSheet(PlayerSheet, { w, source });
-	const seek = w.seek !== false && design !== "minimal" && design !== "art";
-	return html` <div class=${`mp d-${design}${seek ? "" : " no-seek"}${m.playing ? " playing" : ""}`}>
+	const seek = w.seek !== false && design !== "minimal" && design !== "art" && m.can?.seek !== false;
+	return html` <div class=${`mp d-${design}${seek ? "" : " no-seek"}${m.playing ? " playing" : ""}${source.id ? ` src-${source.id}` : ""}`}>
 		${design === "ambient" && html`<img class="mp-bg" alt="" src=${source.art(m, w)} onError=${(e) => (e.currentTarget.style.visibility = "hidden")} />`}
 		${design !== "bar" &&
 		html`<${Art} src=${source.art(m, w)} onClick=${tap} label=${t(w.expand === false ? "shared.player_play_or_pause" : "shared.player_open_full_screen")} />`}
-		${design !== "art" && html`<${Info} m=${m} />`} ${design !== "minimal" && design !== "art" && html`<${Buttons} w=${w} m=${m} source=${source} />`}
+		${design !== "art" && html`<${Info} m=${m} w=${w} source=${source} />`} ${design !== "minimal" && design !== "art" && html`<${Buttons} w=${w} m=${m} source=${source} />`}
 		${seek && html`<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />`}
+		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
 	</div>`;
 }
 
@@ -370,6 +399,7 @@ function Lyrics({ w, source }) {
 
 window.DashHub.player = {
 	extend: (buttons) => extras.push(buttons),
+	sheet: (w, source, panel) => openSheet(PlayerSheet, { w, source, panel }),
 	register: (type, source) => registerWidget(type, ({ w }) => html`<${Player} w=${w} source=${source} />`),
 	registerLyrics: (type, source) => registerWidget(type, ({ w }) => html`<${Lyrics} w=${w} source=${source} />`),
 };

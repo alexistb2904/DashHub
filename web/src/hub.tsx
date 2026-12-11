@@ -5,8 +5,10 @@ import "./widgets/charts";
 import { Deck } from "./deck/Deck";
 import { effect } from "@preact/signals";
 import { access, api, connect, deck, loadPlugins, pageIndex, shownPages, watchLink } from "./core/store";
+import { homeScreen } from "./core/homescreen";
 
 await loadPlugins().catch(console.error);
+homeScreen();
 connect(true);
 watchLink();
 // API requests set to refresh when a page opens wait for this signal from the screen that shows it.

@@ -425,6 +425,32 @@
   white-space: nowrap;
 }
 
+.as-more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--tile);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.as-total ~ .as-more {
+  margin-left: 0;
+}
+
+.as-more:active {
+  transform: scale(0.97);
+}
+
 .as {
   --plus: color-mix(in oklab, oklch(from var(--accent-hi) clamp(0.68, l, 0.8) clamp(0.09, c, 0.14) 150) 82%, var(--accent-hi));
   --minus: color-mix(in oklab, oklch(from var(--accent-hi) clamp(0.62, l, 0.74) clamp(0.1, c, 0.15) 22) 82%, var(--accent-hi));
@@ -694,6 +720,11 @@
   padding-right: 60px;
 }
 
+.us > .empty-state {
+  position: static;
+  flex: 1;
+}
+
 .us-grid {
   display: grid;
   flex: 1;
@@ -841,6 +872,13 @@
 .us-btn.primary {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.us-refresh {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
 }
 
 .us-btn:active {
@@ -1283,7 +1321,7 @@
     overflow: hidden;
   }
 
-  .au > :not(.au-top) {
+  .au > :not(.au-top, .empty-state) {
     display: none;
   }
 
@@ -1889,4 +1927,108 @@
   background: var(--raise);
   color: var(--text-2);
   font-size: 13px;
+}
+
+/* Session details: a small label over each value, as many to a row as fit. */
+.as-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px 14px;
+  margin: 10px 0 0;
+  padding-right: 60px;
+}
+
+.as-facts div {
+  min-width: 0;
+}
+
+.as-facts dt {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.as-facts dd {
+  margin: 1px 0 0;
+  overflow: hidden;
+  font-size: calc(14px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What a session does right now, or how its last test run went. */
+.ag-doing {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 400;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.ag-doing.fail {
+  color: var(--accent-hi);
+}
+
+/* The share of the window gone by, as a thin mark across the usage bar. */
+.au-track,
+.us-track {
+  position: relative;
+}
+
+.au-tick,
+.us-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.us-pace.over {
+  color: var(--accent-hi);
+}
+
+.au-cost {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (max-width: 150px) {
+  .au-cost {
+    display: none;
+  }
+}
+
+/* Reply to Claude at the end of a turn. */
+.as-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.as-reply-said {
+  max-height: 40vh;
+  margin: 0;
+  overflow-y: auto;
+  font-size: calc(15px * var(--ts, 1));
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.as-reply-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }

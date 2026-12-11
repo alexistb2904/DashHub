@@ -288,6 +288,20 @@ A `remote` field fills a dropdown from such a route. A field name in braces in t
 field("channel", "discord.channel", kind="remote", url="/p/discord/channels?guild={guild}")
 ```
 
+For a list too long to send whole (every city of the world, every track of a catalog), put `{query}` in the URL. The editor then asks the route as the user types, instead of loading everything once and filtering it in the list:
+
+```python
+field("city", "weather.city", kind="remote", url="/p/weather/cities?q={query}&country={country}", debounce=300, min_chars=2)
+```
+
+- The route gets the text typed so far in `{query}` (URL encoded) and returns the matches in the same `[{"value": …, "label": …}]` shape. Other `{field}` names still work, so a search can depend on another field.
+- `debounce` is the pause in milliseconds after the last key before the route is asked. `min_chars` is how many characters must be typed first. The defaults are `300` and `2`. Use `min_chars=0` to also list something before anything is typed.
+- A request that is no longer needed is cancelled, and only the answer to the latest text is shown. The route should still keep an eye on its own cost, since every pause in typing is one request.
+- Where a field has no `{query}`, nothing changes: the list is loaded once and the editor filters it.
+- A single choice is saved as before, the value alone, plus the label next to it under `<key>_label`, so the choice keeps its name when it is not in the current results. A `multi` field already saves `{"value", "label"}` for each choice.
+- `query` is reserved in a `remote` URL: do not name a field `query` if another field's URL uses it as a dependency.
+- New after 0.3.6. A DashHub that does not know it asks the route with an empty `q`, so give a plugin that needs it a `dashhub` version in `dashhub.json` that includes it.
+
 **Security.** Routes answer every screen allowed to connect, not only the PC. Screens with view-only access can only send `GET`. A route that reads private data or changes something on the PC must check where the request comes from:
 
 ```python

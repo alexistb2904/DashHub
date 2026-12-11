@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Baterai",
+  "battery.battery_level_of_wireless_mice_headsets": "Level baterai mouse nirkabel, headset, ponsel, dan kontroler.",
+  "battery.warn_below_this_level": "Peringatkan di bawah level ini (%)",
+  "battery.use_0_to_turn_warnings_off": "Gunakan 0 untuk menonaktifkan peringatan.",
+  "battery.devices_to_show": "Perangkat yang ditampilkan",
+  "battery.leave_empty_to_show_connected_devices": "Kosongkan untuk menampilkan perangkat yang terhubung. Perangkat Bluetooth yang dipilih di sini tetap tampil di layar saat terputus, dengan level terakhir yang diketahui.",
+  "battery.bluetooth_device": "Perangkat Bluetooth",
+  "battery.xbox_controller_n": "Kontroler Xbox {n}",
+  "battery.low_battery_name": "Baterai lemah: {name}",
+  "battery.level_left": "Sisa {level}%.",
+  "battery.disconnected": "terputus, ",
+  "battery.level": "{level}%",
+  "battery.no_wireless_devices": "Tidak ada perangkat nirkabel",
+  "battery.connected_mice_headsets_and_controllers_show": "Mouse, headset, dan kontroler yang terhubung muncul di sini beserta dayanya."
+}

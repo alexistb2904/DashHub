@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "에이전트 훅",
+  "hooks.hooks_not_installed": "훅이 설치되지 않음",
+  "hooks.hooks_installed": "훅 설치됨",
+  "hooks.hook_update_available": "훅 업데이트 있음",
+  "hooks.settings_cannot_be_read": "설정을 읽을 수 없어요",
+  "hooks.hooks_removed": "훅을 제거했어요.",
+  "hooks.hook_settings_saved": "훅 설정을 저장했어요.",
+  "hooks.checking_hooks": "훅 확인 중…",
+  "hooks.could_not_read_hook_status": "훅 상태를 읽지 못했어요.",
+  "hooks.try_again": "다시 시도",
+  "hooks.show_claude_usage_limits": "Claude 사용량 한도 표시",
+  "hooks.update_hooks": "훅 업데이트",
+  "hooks.install_hooks": "훅 설치",
+  "hooks.remove_dashhub_hooks": "DashHub 훅 제거",
+  "hooks.start_a_new_claude_code_session": "훅을 불러오려면 새 Claude Code 세션을 시작하세요.",
+  "hooks.trust_the_hooks_in_codex_settings": "Codex 설정이나 터미널의 /hooks에서 훅을 신뢰하세요.",
+  "hooks.updating_hooks": "훅 업데이트 중…",
+  "hooks.restart_name_to_load_the_hooks": "훅을 불러오려면 {name}을(를) 다시 시작하세요.",
+  "hooks.turn_on_the_plugin_with_hermes": "hermes plugins enable dashhub로 플러그인을 켠 다음 Hermes를 다시 시작하세요.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub는 이 에이전트의 세션만 추적해요. 권한 요청은 에이전트에서 응답하세요.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub가 사용량을 읽은 다음 기존 상태 줄을 실행해서 이전과 똑같이 보여요."
+}

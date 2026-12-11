@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Lampu Elgato",
+  "elgato.description": "Elgato Key Light, Ring Light, dan Light Strip di jaringan Anda.",
+  "elgato.addresses": "Alamat lampu",
+  "elgato.addresses_help": "Lampu di jaringan yang sama ditemukan dengan sendirinya. Jika ada yang tidak ditemukan, tambahkan alamat IP-nya, yang tertera di Elgato Control Center.",
+  "elgato.no_light_found": "Belum ada lampu Elgato yang ditemukan. Pastikan lampu menyala dan berada di jaringan yang sama, atau tambahkan alamatnya di pengaturan.",
+  "elgato.isnt_answering": "{name} tidak merespons. Pastikan lampu tercolok dan terhubung ke jaringan.",
+  "elgato.toggle": "Nyalakan atau matikan",
+  "elgato.turn_on": "Nyalakan",
+  "elgato.turn_off": "Matikan",
+  "elgato.what_to_do": "Yang dilakukan",
+  "elgato.light": "Lampu",
+  "elgato.light_action": "Lampu Elgato",
+  "elgato.brightness": "Kecerahan Elgato",
+  "elgato.temperature_action": "Atur suhu putih lampu Elgato",
+  "elgato.kelvin": "Suhu (K)",
+  "elgato.kelvin_help": "Dari 2900 (hangat) sampai 7000 (sejuk).",
+  "elgato.color_action": "Atur warna Elgato Light Strip",
+  "elgato.color": "Warna",
+  "elgato.pick_a_light": "Pilih lampu.",
+  "elgato.pick_a_color": "Pilih warna, atau masukkan kode seperti #ff8800.",
+  "elgato.only_the_light_strip": "Hanya Light Strip yang dapat menampilkan warna. Atur suhu putihnya saja."
+}

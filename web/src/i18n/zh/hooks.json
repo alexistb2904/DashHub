@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "智能体 Hook",
+  "hooks.hooks_not_installed": "未安装 Hook",
+  "hooks.hooks_installed": "已安装 Hook",
+  "hooks.hook_update_available": "Hook 有可用更新",
+  "hooks.settings_cannot_be_read": "无法读取设置",
+  "hooks.hooks_removed": "已移除 Hook。",
+  "hooks.hook_settings_saved": "Hook 设置已保存。",
+  "hooks.checking_hooks": "正在检查 Hook…",
+  "hooks.could_not_read_hook_status": "无法读取 Hook 状态。",
+  "hooks.try_again": "重试",
+  "hooks.show_claude_usage_limits": "显示 Claude 用量限制",
+  "hooks.update_hooks": "更新 Hook",
+  "hooks.install_hooks": "安装 Hook",
+  "hooks.remove_dashhub_hooks": "移除 DashHub Hook",
+  "hooks.start_a_new_claude_code_session": "启动一个新的 Claude Code 会话以加载 Hook。",
+  "hooks.trust_the_hooks_in_codex_settings": "在 Codex 设置中或在终端用 /hooks 信任这些 Hook。",
+  "hooks.updating_hooks": "正在更新 Hook…",
+  "hooks.restart_name_to_load_the_hooks": "重启 {name} 以加载 Hook。",
+  "hooks.turn_on_the_plugin_with_hermes": "用 hermes plugins enable dashhub 开启插件，然后重启 Hermes。",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub 只跟踪此智能体的会话。请在智能体中回应权限请求。",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub 读取用量后会运行你自己的状态栏，因此看起来和以前一样。"
+}

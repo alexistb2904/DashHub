@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Urutan baru",
+  "sequences.n_action": "{n} aksi",
+  "sequences.n_actions": "{n} aksi",
+  "sequences.sequence_name": "Nama urutan",
+  "sequences.used_once": "Dipakai oleh 1 aksi",
+  "sequences.used_n_times": "Dipakai oleh {n} aksi",
+  "sequences.not_used_yet": "Belum dipakai. Tambahkan aksi Jalankan urutan ke tombol atau otomatisasi.",
+  "sequences.keys_that_call_it_will_show": "Tombol yang menjalankannya akan menampilkan galat sampai Anda mengubahnya.",
+  "sequences.no_sequence_yet": "Belum ada urutan",
+  "sequences.a_sequence_is_a_list": "Urutan adalah daftar aksi yang diberi nama. Beberapa tombol dan otomatisasi dapat menjalankannya, dan perubahan padanya berlaku untuk semuanya.",
+  "sequences.create_a_sequence": "Buat urutan",
+  "sequences.sequence_missing": "Urutan tidak ditemukan",
+  "sequences.save_as_sequence": "Simpan sebagai urutan",
+  "sequences.saved_reuse_it": "Disimpan. Tombol lain dapat menjalankannya dengan aksi Jalankan urutan.",
+  "sequences.save": "Simpan",
+  "sequences.imported_review_hint": "Diimpor dan dinonaktifkan. Baca pengaturannya, lalu aktifkan.",
+  "sequences.imported_check_it": "Diimpor, perlu diperiksa"
+}

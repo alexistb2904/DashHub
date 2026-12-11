@@ -2,7 +2,9 @@
 # along with the latest.json the app reads to update itself (see docs/BUILD.md, Updates).
 # Runs on a version tag (v0.1.0 for example) or by hand from the Actions tab, and only builds once test.yml passes.
 #
-# macOS: builds are signed ad hoc only (signingIdentity "-" in tauri.conf.json), not notarized. Gatekeeper
+# macOS: with the MACOS_SIGNING_P12_BASE64/MACOS_SIGNING_P12_PASSWORD secrets (packaging/make-macos-signing-cert.sh)
+# the app is signed with DashHub's own self-signed certificate, so Accessibility survives updates; without them it is
+# signed ad hoc (signingIdentity "-" in tauri.conf.json). Neither is notarized. Gatekeeper
 # blocks the first launch until the user clicks Open Anyway, or until you add the APPLE_CERTIFICATE,
 # APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID secrets
 # (see the tauri-action documentation) and uncomment the env below. Notarization will also need every
@@ -127,6 +129,53 @@ jobs:
           test "$(python -c 'import platform; print(platform.machine())')" = "$expected"
           /usr/bin/lipo desktop/src-tauri/resources/server/dashhub-server -verify_arch "$expected"
 
+      # macOS ties the Accessibility permission to the app's signature. With DashHub's own certificate
+      # (packaging/make-macos-signing-cert.sh, secrets MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD), every
+      # release has the same designated requirement and users keep the permission across updates. Without the secrets
+      # the app stays ad hoc signed, as before, and each update asks for Accessibility again.
+      - name: Stable macOS signing identity
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          P12_BASE64: ${{ secrets.MACOS_SIGNING_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$P12_BASE64" ] || [ -z "$P12_PASSWORD" ]; then
+            echo "::warning::No MACOS_SIGNING_P12_BASE64/MACOS_SIGNING_P12_PASSWORD secrets: ad hoc signature, users grant Accessibility again after this update."
+            exit 0
+          fi
+          echo "::add-mask::$P12_PASSWORD"
+          kc="$RUNNER_TEMP/dashhub-signing.keychain-db"
+          kcpass="$(openssl rand -hex 24)"
+          echo "::add-mask::$kcpass"
+          p12="$RUNNER_TEMP/dashhub-signing.p12"
+          trap 'rm -f "$p12"' EXIT
+          printf '%s' "$P12_BASE64" | base64 --decode > "$p12"
+          security create-keychain -p "$kcpass" "$kc"
+          security set-keychain-settings -lut 3600 "$kc"
+          security unlock-keychain -p "$kcpass" "$kc"
+          security import "$p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-certificate -a -Z "$kc" | awk '/SHA-1 hash:/ { print $3; exit }')"
+          [ -n "$identity" ] || { echo "::error::No certificate in the imported PKCS#12"; exit 1; }
+          # The bundled server posts the keyboard and mouse events and may be listed in Accessibility on its own: same
+          # certificate for its Mach-O files, the executable last. No hardened runtime: with a certificate that has no
+          # Apple team, library validation would refuse the Python extension modules.
+          server=desktop/src-tauri/resources/server
+          find "$server" -type f ! -path "$server/dashhub-server" -print0 | while IFS= read -r -d '' file; do
+            if file -b "$file" | grep -q 'Mach-O'; then
+              codesign --force --sign "$identity" --keychain "$kc" --timestamp=none "$file" \
+                || echo "::warning::$file keeps its ad hoc signature"
+            fi
+          done
+          codesign --force --sign "$identity" --keychain "$kc" --timestamp=none --identifier com.dashhub.server "$server/dashhub-server"
+          codesign --verify --strict "$server/dashhub-server"
+          # Tauri signs with this identity instead of the ad hoc "-" in tauri.conf.json.
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "DASHHUB_SIGNING_KEYCHAIN=$kc" >> "$GITHUB_ENV"
+
       - name: App and installers
         uses: tauri-apps/tauri-action@v0
         env:
@@ -165,7 +214,16 @@ jobs:
           /usr/bin/lipo "$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")" -verify_arch "$(uname -m)"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign.txt"
-          grep -qE "Signature=adhoc|Authority=Developer ID" "$RUNNER_TEMP/codesign.txt"
+          grep -qE "Signature=adhoc|Authority=Developer ID|Authority=DashHub \(self-signed\)" "$RUNNER_TEMP/codesign.txt"
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            # The requirement macOS keeps the Accessibility permission for: the same for every release.
+            requirement="$(codesign -d -r- "$app" 2>&1 | sed -n 's/^designated => //p')"
+            echo "Designated requirement: $requirement"
+            case "$requirement" in
+              *'identifier "com.dashhub.desktop"'*'certificate leaf = H"'* | *'identifier "com.dashhub.desktop"'*'certificate root = H"'*) ;;
+              *) echo "::error::Unexpected designated requirement: $requirement"; exit 1 ;;
+            esac
+          fi
 
           # What a downloaded copy gets from Gatekeeper. Logged only: an ad hoc app is always rejected here.
           ditto "$app" "$RUNNER_TEMP/quarantined/DashHub.app"
@@ -206,6 +264,11 @@ jobs:
           cp "$GITHUB_WORKSPACE/$bundle/macos/DashHub.app.tar.gz" "DashHub_${arch}.app.tar.gz"
           cp "$GITHUB_WORKSPACE/$bundle/macos/DashHub.app.tar.gz.sig" "DashHub_${arch}.app.tar.gz.sig"
           gh release upload "$TAG" "DashHub_${version}_${arch}.dmg" "DashHub_${arch}.app.tar.gz" "DashHub_${arch}.app.tar.gz.sig" --clobber -R "$RELEASES"
+
+      - name: Remove the signing keychain
+        if: runner.os == 'macOS' && always() && env.DASHHUB_SIGNING_KEYCHAIN != ''
+        shell: bash
+        run: security delete-keychain "$DASHHUB_SIGNING_KEYCHAIN" || true
 
       - name: Smoke test screenshot (macOS)
         if: runner.os == 'macOS' && always()
@@ -283,6 +346,23 @@ jobs:
           EOF
           gh release upload "v$version" latest.json --clobber -R "$RELEASES"
 
+      # install.sh and install.ps1 check every download against this file. latest.json is left out because the
+      # notes job rewrites it once the release is published.
+      - name: Checksums (SHA256SUMS.txt)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DASHHUB_RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+          mkdir "$RUNNER_TEMP/sums" && cd "$RUNNER_TEMP/sums"
+          gh release download "v$version" -R "$RELEASES"
+          rm -f latest.json SHA256SUMS.txt
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "v$version" SHA256SUMS.txt --clobber -R "$RELEASES"
+
   # Both architecture jobs upload their own assets. Only one job updates the
   # manifest, so ARM and Intel never overwrite one another's signatures.
   repair_macos_manifest:
@@ -313,6 +393,22 @@ jobs:
           path.write_text(json.dumps(data, indent=2))
           PY
           gh release upload "$TAG" latest.json --clobber -R "$RELEASES"
+
+      # The macOS files changed, so their checksums did too (see the updater job).
+      - name: Refresh SHA256SUMS.txt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DASHHUB_RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
+          TAG: ${{ inputs.replace_macos }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/sums" && cd "$RUNNER_TEMP/sums"
+          gh release download "$TAG" -R "$RELEASES"
+          rm -f latest.json SHA256SUMS.txt
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --clobber -R "$RELEASES"
 
   # The notes are written by hand while the release is a draft. Once it is published, the app's update
   # panel gets them through latest.json, without the Download table that only makes sense on GitHub.

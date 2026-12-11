@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "电池",
+  "battery.battery_level_of_wireless_mice_headsets": "无线鼠标、耳机、手机和手柄的电量。",
+  "battery.warn_below_this_level": "低于此电量时提醒（%）",
+  "battery.use_0_to_turn_warnings_off": "设为 0 关闭提醒。",
+  "battery.devices_to_show": "要显示的设备",
+  "battery.leave_empty_to_show_connected_devices": "留空则显示已连接的设备。在此选择的蓝牙设备断开后仍会显示在屏幕上，并显示最后已知的电量。",
+  "battery.bluetooth_device": "蓝牙设备",
+  "battery.xbox_controller_n": "Xbox 手柄 {n}",
+  "battery.low_battery_name": "电量低：{name}",
+  "battery.level_left": "剩余 {level}%。",
+  "battery.disconnected": "已断开，",
+  "battery.level": "{level}%",
+  "battery.no_wireless_devices": "没有无线设备",
+  "battery.connected_mice_headsets_and_controllers_show": "已连接的鼠标、耳机和手柄会和电量一起显示在这里。"
+}

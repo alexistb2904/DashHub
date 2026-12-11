@@ -6,7 +6,7 @@ import threading
 import time
 from collections import deque
 
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from aiohttp import web
 
@@ -29,6 +29,41 @@ routes = web.RouteTableDef()
 @routes.get("/")
 async def hub_page(_):
     return web.FileResponse(WEB / "index.html", headers=NO_CACHE)
+
+
+# The colour of DESIGN.md's ground: the status bar and the splash screen of a screen added to a home screen.
+APP_GROUND = "#08070d"
+
+
+def app_manifest(query):
+    """The web app manifest of the Hub page. A screen pinned to a profile or to some pages keeps them once added to its home screen."""
+    pinned = {kind: query[kind] for kind in ("profile", "pages") if query.get(kind)}
+    start = "/" + ("?" + urlencode(pinned, safe=",") if pinned else "")
+    icons = [{"src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+             {"src": "/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+             {"src": "/app-icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
+    return {"id": start, "name": "DashHub", "short_name": "DashHub", "lang": i18n.current(), "start_url": start, "scope": "/",
+            "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
+            "theme_color": APP_GROUND, "background_color": APP_GROUND, "icons": icons}
+
+
+@routes.get("/manifest.webmanifest")
+async def web_app_manifest(req):
+    return web.json_response(app_manifest(req.query), content_type="application/manifest+json", headers=NO_CACHE)
+
+
+def _shell_file(name):
+    async def handler(_):
+        path = WEB / name
+        if not path.is_file():
+            raise web.HTTPNotFound()
+        return web.FileResponse(path, headers=NO_CACHE)
+    return handler
+
+
+# Only registered where the browser allows it (localhost, or HTTPS): it shows offline.html when the PC can't be reached.
+routes.get("/sw.js")(_shell_file("sw.js"))
+routes.get("/offline.html")(_shell_file("offline.html"))
 
 
 @routes.get("/api/events")
@@ -104,6 +139,9 @@ def _screen_deck(cfg, role, req):
 
     shared = _activity_shared(req)
     out["pages"] = [{**page, "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
+    settings = req.app["settings"]
+    screen = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == req.remote), {})
+    out["screen"] = {k: screen[k] for k in ("side", "size") if k in screen}
     return out
 
 
@@ -408,6 +446,8 @@ def make_app(settings, managed=False):
     if (WEB / "assets").exists():
         app.router.add_static("/assets", WEB / "assets")
     app.router.add_static("/icons", ICONS)
+    if (WEB / "app-icons").exists():
+        app.router.add_static("/app-icons", WEB / "app-icons")
     app.cleanup_ctx.append(_lifecycle)
     app.on_shutdown.append(_close_streams)
     return app

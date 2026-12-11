@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "새 시퀀스",
+  "sequences.n_action": "동작 {n}개",
+  "sequences.n_actions": "동작 {n}개",
+  "sequences.sequence_name": "시퀀스 이름",
+  "sequences.used_once": "동작 1개에서 사용 중",
+  "sequences.used_n_times": "동작 {n}개에서 사용 중",
+  "sequences.not_used_yet": "아직 사용되지 않아요. 버튼이나 자동화에 시퀀스 실행 동작을 추가하세요.",
+  "sequences.keys_that_call_it_will_show": "이 시퀀스를 실행하는 버튼은 변경하기 전까지 오류를 표시해요.",
+  "sequences.no_sequence_yet": "아직 시퀀스가 없어요",
+  "sequences.a_sequence_is_a_list": "시퀀스는 이름이 있는 동작 목록이에요. 여러 버튼과 자동화에서 실행할 수 있고, 수정하면 모두에 반영돼요.",
+  "sequences.create_a_sequence": "시퀀스 만들기",
+  "sequences.sequence_missing": "없는 시퀀스",
+  "sequences.save_as_sequence": "시퀀스로 저장",
+  "sequences.saved_reuse_it": "저장했어요. 다른 버튼에서 시퀀스 실행 동작으로 실행할 수 있어요.",
+  "sequences.save": "저장",
+  "sequences.imported_review_hint": "가져온 후 꺼져 있어요. 설정을 확인한 다음 켜세요.",
+  "sequences.imported_check_it": "가져옴, 확인 필요"
+}

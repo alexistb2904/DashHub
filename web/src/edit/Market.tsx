@@ -63,7 +63,7 @@ function SiteLink({ url }: { url: string }) {
   );
 }
 
-export function Market({ initial }: { initial?: string }) {
+export function Market({ initial, onInstalled }: { initial?: string; onInstalled?: () => void }) {
   const [query, setQuery] = useState("");
   const [info, setInfo] = useState<Info | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "installing" | "done">("idle");
@@ -111,6 +111,8 @@ export function Market({ initial }: { initial?: string }) {
     const body = await res?.json().catch(() => ({})) ?? {};
     if (res?.ok) {
       setDoneName(body.name ?? "");
+      if (info) setList((items) => items?.map((e) => e.slug === info.slug ? { ...e, installed: true } : e) ?? null);
+      onInstalled?.();
       return setState("done");
     }
     setState("idle");
@@ -141,15 +143,16 @@ export function Market({ initial }: { initial?: string }) {
     ? [info.recommended, info.latest].filter((r, i, all): r is Release => !!r && all.findIndex((x) => x?.tag === r.tag) === i) : [];
   const canInstall = !!info && !info.builtin && !!info.latest && !info.blocked;
 
-  const restart = <button type="button" class="btn primary" onClick={() => restartAndOpen("/edit").catch((e) => say(e.message))}>{t("editor.market_restart")}</button>;
-  const later = <button type="button" class="btn ghost" onClick={close}>{t("editor.market_later")}</button>;
+  const restart = !onInstalled && <button type="button" class="btn primary" onClick={() => restartAndOpen("/edit").catch((e) => say(e.message))}>{t("editor.market_restart")}</button>;
+  const later = <button type="button" class={onInstalled ? "btn primary" : "btn ghost"} onClick={close}>{t(onInstalled ? "editor.close" : "editor.market_later")}</button>;
+  const Heading = onInstalled ? "h1" : "h3";
 
   return (
     <div class="ext-detail mk">
       <header class="ext-head">
         <span class="lib-key"><Icon name="store" size={24} /></span>
         <div class="ext-title">
-          <h3>{t("editor.market_get")}</h3>
+          <Heading>{t("editor.market_get")}</Heading>
           <p>{t("editor.market_trust")}</p>
         </div>
       </header>
@@ -218,7 +221,7 @@ export function Market({ initial }: { initial?: string }) {
         )}
       </section>
 
-      <section class="mk-section mk-manual">
+      {!onInstalled && <section class="mk-section mk-manual">
         <div class="mk-section-head"><h4>{t("editor.market_manual")}</h4></div>
         <button type="button" class={`mk-drop${dragging ? " on" : ""}`} onClick={() => picker.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
@@ -241,10 +244,10 @@ export function Market({ initial }: { initial?: string }) {
           </label>
           <button type="submit" class="btn" disabled={!zipUrl.trim()}>{t("editor.market_install")}</button>
         </form>
-      </section>
+      </section>}
 
       {manual && (
-        <Modal title={t("editor.market_manual_confirm")} onClose={close}
+        <Modal title={t("editor.market_manual_confirm")} onClose={close} locked={state === "installing"}
           footer={state === "done" ? <>{later}{restart}</> : (
             <>
               <button type="button" class="btn ghost" onClick={close}>{t("editor.market_cancel")}</button>
@@ -270,7 +273,7 @@ export function Market({ initial }: { initial?: string }) {
       )}
 
       {info && (
-        <Modal title={t("editor.market_confirm", { name: info.title })} onClose={close}
+        <Modal title={t("editor.market_confirm", { name: info.title })} onClose={close} locked={state === "installing"}
           footer={state === "done" ? <>{later}{restart}</> : (
             <>
               <SiteLink url={info.url} />

@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Agent-hooks",
+  "hooks.hooks_not_installed": "Hooks niet geïnstalleerd",
+  "hooks.hooks_installed": "Hooks geïnstalleerd",
+  "hooks.hook_update_available": "Hook-update beschikbaar",
+  "hooks.settings_cannot_be_read": "Instellingen niet leesbaar",
+  "hooks.hooks_removed": "Hooks verwijderd.",
+  "hooks.hook_settings_saved": "Hook-instellingen opgeslagen.",
+  "hooks.checking_hooks": "Hooks controleren…",
+  "hooks.could_not_read_hook_status": "Kon de status van de hooks niet lezen.",
+  "hooks.try_again": "Opnieuw proberen",
+  "hooks.show_claude_usage_limits": "Gebruikslimieten van Claude tonen",
+  "hooks.update_hooks": "Hooks bijwerken",
+  "hooks.install_hooks": "Hooks installeren",
+  "hooks.remove_dashhub_hooks": "DashHub-hooks verwijderen",
+  "hooks.start_a_new_claude_code_session": "Start een nieuwe Claude Code-sessie om de hooks te laden.",
+  "hooks.trust_the_hooks_in_codex_settings": "Vertrouw de hooks in de instellingen van Codex of met /hooks in de terminal.",
+  "hooks.updating_hooks": "Hooks bijwerken…",
+  "hooks.restart_name_to_load_the_hooks": "Start {name} opnieuw om de hooks te laden.",
+  "hooks.turn_on_the_plugin_with_hermes": "Zet de plugin aan met hermes plugins enable dashhub en start Hermes daarna opnieuw.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub volgt alleen sessies voor deze agent. Beantwoord toestemmingsverzoeken in de agent.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub leest het gebruik en voert daarna je eigen statusregel uit, zodat die er hetzelfde uitziet als eerst."
+}

@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Sound / Soundboard",
   "soundboard.description": "Play your own sounds on the PC from a button, on the output you pick: your headset, your speakers, or a virtual cable that Discord or OBS listens to.",
   "soundboard.output": "Output",
   "soundboard.output_help": "Where the sounds play. By default it is the PC's microphone, so your friends and your stream hear it. If the microphone has no virtual twin output, the sound goes to the PC's sound output. You can also pick a specific output.",
@@ -12,6 +12,7 @@
   "soundboard.nowhere_else": "Nowhere else",
   "soundboard.the_output_of_the_extension": "The output set in the extension",
   "soundboard.sound": "Sound",
+  "soundboard.soundboard_sound": "Soundboard sound",
   "soundboard.sound_help": "A file from the sounds folder, or the full path of a file anywhere on the PC.",
   "soundboard.volume": "Volume",
   "soundboard.percent": "%",

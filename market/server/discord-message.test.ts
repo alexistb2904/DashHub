@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { changelogMessages, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, withButtons, withTextLinks } from "./discord-message.ts";
+import { changelogMessages, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
 
 test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.equal(parseFeedback(null), null);
@@ -42,6 +42,16 @@ const ext = {
 	author: { username: "nova" },
 	requires: ["OBS Studio"],
 };
+
+test("review notifications distinguish submissions, edits and new tags and link to moderation", () => {
+	for (const [event, title] of [["submitted", "Extension waiting for review"], ["updated", "Extension updated while waiting for review"], ["versions", "New versions waiting for review"]] as const) {
+		const message = reviewMessage(SITE, ext, event, event === "versions" ? ["v1.2.0"] : []);
+		assert.match(JSON.stringify(message), new RegExp(title));
+		assert.equal(message.links[0].url, `${SITE}/admin/extensions/obs_plus`);
+		assert.ok(fits(withButtons(message)));
+		if (event === "versions") assert.match(JSON.stringify(message), /v1.2.0/);
+	}
+});
 
 test("a new extension is one container with a thumbnail, facts, a gallery and two buttons", () => {
 	const [box] = withButtons(extensionMessage(SITE, ext)) as { type: number; accent_color: number; components: { type: number; [k: string]: unknown }[] }[];

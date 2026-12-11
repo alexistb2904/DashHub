@@ -174,5 +174,6 @@
   "obs.the_stream_stopped_by_itself": "Le direct s'est arrêté tout seul",
   "obs.the_stream_stopped_by_itself_hint": "OBS l'a arrêté sans demande d'arrêt. Vérifie ta connexion.",
   "obs.password_refused": "OBS a refusé le mot de passe",
-  "obs.check_the_password": "Vérifie-le dans Extensions, OBS Studio."
+  "obs.check_the_password": "Vérifie-le dans Extensions, OBS Studio.",
+  "obs.setup_help": "Dans OBS, ouvre Outils, Paramètres du serveur WebSocket et coche Activer le serveur WebSocket. Quand OBS tourne sur ce PC, DashHub lit le mot de passe tout seul."
 }

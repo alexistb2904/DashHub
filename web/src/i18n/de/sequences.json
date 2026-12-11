@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Neue Sequenz",
+  "sequences.n_action": "{n} Aktion",
+  "sequences.n_actions": "{n} Aktionen",
+  "sequences.sequence_name": "Name der Sequenz",
+  "sequences.used_once": "Von 1 Aktion verwendet",
+  "sequences.used_n_times": "Von {n} Aktionen verwendet",
+  "sequences.not_used_yet": "Noch nicht verwendet. Füge einer Taste oder Automatisierung die Aktion „Sequenz ausführen“ hinzu.",
+  "sequences.keys_that_call_it_will_show": "Die Tasten, die sie ausführen, zeigen einen Fehler, bis du sie änderst.",
+  "sequences.no_sequence_yet": "Noch keine Sequenz",
+  "sequences.a_sequence_is_a_list": "Eine Sequenz ist eine Liste von Aktionen mit einem Namen. Mehrere Tasten und Automatisierungen können sie ausführen, und eine Änderung gilt für alle.",
+  "sequences.create_a_sequence": "Sequenz erstellen",
+  "sequences.sequence_missing": "Sequenz fehlt",
+  "sequences.save_as_sequence": "Als Sequenz speichern",
+  "sequences.saved_reuse_it": "Gespeichert. Andere Tasten können sie mit der Aktion „Sequenz ausführen“ starten.",
+  "sequences.save": "Speichern",
+  "sequences.imported_review_hint": "Importiert und ausgeschaltet. Prüfe die Einstellungen und schalte sie dann ein.",
+  "sequences.imported_check_it": "Importiert, bitte prüfen"
+}

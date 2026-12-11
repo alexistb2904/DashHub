@@ -1,0 +1,259 @@
+/* Webhook value: one reading per tile. Fills stay neutral; a value that needs attention (warn, error) turns --accent-hi. */
+.push {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  color: var(--text);
+  text-align: left;
+  --push-mark: var(--text-2);
+}
+
+.push.is-alert {
+  --push-mark: var(--accent-hi);
+}
+
+.push-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.push-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.push-head svg {
+  flex: none;
+  width: calc(16px * var(--ts, 1));
+  height: calc(16px * var(--ts, 1));
+}
+
+.push-title,
+.push-num,
+.push-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.push-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.push-age {
+  flex: none;
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.push-big {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.push-num {
+  font-size: calc(22px * var(--ts, 1));
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  transition: color 300ms var(--ease);
+}
+
+.push.is-alert .push-num {
+  color: var(--accent-hi);
+}
+
+.push-unit {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.push-sub {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.push-bar {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--raise);
+  overflow: hidden;
+}
+
+.push-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--push-mark);
+  transition: width 600ms var(--ease), background-color 300ms var(--ease);
+}
+
+.push-ring {
+  flex: none;
+  width: clamp(44px, min(60cqh, 40cqw), 96px);
+  aspect-ratio: 1;
+}
+
+.push-ring-track,
+.push-ring-fill {
+  fill: none;
+  stroke-width: 11;
+}
+
+.push-ring-track {
+  stroke: var(--raise);
+}
+
+.push-ring-fill {
+  stroke: var(--push-mark);
+  stroke-linecap: round;
+  transition: stroke-dasharray 600ms var(--ease), stroke 300ms var(--ease);
+}
+
+/* Series: a 1.5px line over a faint area, neutral unless the latest value needs attention. */
+.push-spark {
+  display: block;
+  width: 100%;
+  height: clamp(18px, 26cqh, 56px);
+  margin-top: 6px;
+  overflow: visible;
+}
+
+.push-spark path:first-child {
+  fill: color-mix(in oklch, var(--push-mark) 14%, transparent);
+  stroke: none;
+}
+
+.push-spark path:last-child {
+  fill: none;
+  stroke: var(--push-mark);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* List: rows of label and value, scrolled by finger only. */
+.push-list {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.push-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.push-list ul::-webkit-scrollbar {
+  display: none;
+}
+
+.push-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--raise);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.push-list li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.push-list li b {
+  flex: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.push-list li.is-alert b {
+  color: var(--accent-hi);
+}
+
+/* Custom HTML */
+@container (max-width: 150px) {
+  .push {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .push-num {
+    font-size: calc(20px * var(--ts, 1));
+  }
+
+  .push-age,
+  .push-sub {
+    display: none;
+  }
+
+  .push-gauge .push-body {
+    display: none;
+  }
+}
+
+@container (max-height: 74px) {
+  .push {
+    padding: 8px 12px;
+  }
+
+  .push-num {
+    font-size: calc(18px * var(--ts, 1));
+  }
+
+  .push-sub,
+  .push-spark {
+    display: none;
+  }
+
+  .push-bar {
+    height: 3px;
+    margin-top: 4px;
+  }
+
+  .push-ring {
+    width: 44px;
+  }
+}
+
+@container (min-width: 300px) and (min-height: 200px) {
+  .push-num {
+    font-size: calc(26px * var(--ts, 1));
+  }
+
+  .push-bar {
+    height: 6px;
+    border-radius: 3px;
+  }
+}

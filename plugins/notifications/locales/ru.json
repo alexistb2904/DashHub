@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Уведомления",
+  "notifications.mac_extension_only": "Показывает уведомления расширений DashHub. Системные уведомления macOS недоступны.",
+  "notifications.shows_windows_and_extension_notifications_as": "Показывает уведомления Windows и расширений баннерами и списком.",
+  "notifications.show_a_banner_when_one_arrives": "Показывать баннер при получении",
+  "notifications.banner_duration_in_seconds": "Длительность баннера в секундах",
+  "notifications.tap_opens_the_app_on_the_pc": "Нажатие на уведомление открывает его приложение на ПК",
+  "notifications.tap_opens_the_app_hint": "Только Windows. Приложение открывается или выходит на передний план, но не на конкретном сообщении: Windows не даёт DashHub нажать само уведомление. Уведомления агентов всегда открывают свой сеанс на экране.",
+  "notifications.open_its_app_on_the_pc": "Открыть его приложение на ПК",
+  "notifications.apps_text": "Приложения",
+  "notifications.all": "Все",
+  "notifications.only_those_in_the_list": "Только из списка",
+  "notifications.all_except_those_in_the_list": "Все, кроме тех, что в списке",
+  "notifications.app_list": "Список приложений",
+  "notifications.dismiss_a_notification": "Закрыть уведомление",
+  "notifications.notification": "Уведомление",
+  "notifications.nothing_new": "Ничего нового",
+  "notifications.notifications_from_windows_and_your_extensions": "Здесь появляются уведомления Windows и ваших расширений."
+}

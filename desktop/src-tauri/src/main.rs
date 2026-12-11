@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -55,7 +56,8 @@ struct State {
     data: PathBuf,
     splash: Url,
     page: Mutex<Option<Url>>,
-    fr: Mutex<bool>,
+    // The tray menu's text in the user's language, sent by the server (`tray` in its DASHHUB lines). English until then.
+    tray: Mutex<HashMap<String, String>>,
     updates: Mutex<Updates>,
     tray_status: Mutex<&'static str>,
     install: Mutex<Option<String>>,
@@ -112,7 +114,7 @@ fn main() {
                 data,
                 splash: Url::parse(SPLASH)?,
                 page: Mutex::new(None),
-                fr: Mutex::new(false),
+                tray: Mutex::new(HashMap::new()),
                 updates: Mutex::new(updates),
                 tray_status: Mutex::new("idle"),
                 install: Mutex::new(None),
@@ -262,34 +264,35 @@ fn retry(app: AppHandle) {
 
 fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let state = app.state::<State>();
-    let fr = *state.fr.lock().unwrap();
+    let text = state.tray.lock().unwrap().clone();
     let (supported, status) = {
         let updates = state.updates.lock().unwrap();
         (updates.reason.is_empty(), updates.status)
     };
-    let item = |id: &str, fr_text: &str, en_text: &str, enabled: bool| {
-        MenuItem::with_id(app, id, if fr { fr_text } else { en_text }, enabled, None::<&str>)
+    let item = |id: &str, en_text: &str, enabled: bool| {
+        let label = text.get(id).filter(|t| !t.is_empty()).map(String::as_str).unwrap_or(en_text);
+        MenuItem::with_id(app, id, label, enabled, None::<&str>)
     };
     let menu = Menu::with_items(app, &[
-        &item("open", "Ouvrir DashHub", "Open DashHub", true)?,
+        &item("open", "Open DashHub", true)?,
         &PredefinedMenuItem::separator(app)?,
-        &item("recast", "Afficher sur l'appareil Cast", "Show on the Cast device", true)?,
-        &item("uncast", "Retirer de l'appareil Cast", "Remove from the Cast device", true)?,
+        &item("recast", "Show on the Cast device", true)?,
+        &item("uncast", "Remove from the Cast device", true)?,
         &PredefinedMenuItem::separator(app)?,
-        &item("restart", "Redémarrer le serveur", "Restart the server", true)?,
-        &item("log", "Ouvrir le journal", "Open the log", true)?,
+        &item("restart", "Restart the server", true)?,
+        &item("log", "Open the log", true)?,
         &PredefinedMenuItem::separator(app)?,
     ])?;
     if supported {
         if status == "ready" {
-            menu.append(&item("update_install", "Redémarrer et mettre à jour", "Restart to update", true)?)?;
+            menu.append(&item("update_install", "Restart to update", true)?)?;
         } else {
-            menu.append(&item("update_check", "Rechercher les mises à jour", "Check for updates", !busy(status))?)?;
+            menu.append(&item("update_check", "Check for updates", !busy(status))?)?;
         }
-        menu.append(&item("update_force", "Forcer la mise à jour", "Force update", !busy(status))?)?;
+        menu.append(&item("update_force", "Force update", !busy(status))?)?;
         menu.append(&PredefinedMenuItem::separator(app)?)?;
     }
-    menu.append(&item("quit", "Quitter", "Quit", true)?)?;
+    menu.append(&item("quit", "Quit", true)?)?;
     Ok(menu)
 }
 fn refresh_tray(app: &AppHandle) {
@@ -432,7 +435,10 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
             }
         }
         if event == "ready" || event == "settings" {
-            *app.state::<State>().fr.lock().unwrap() = msg["lang"] == "fr";
+            if let Some(tray) = msg["tray"].as_object() {
+                *app.state::<State>().tray.lock().unwrap() =
+                    tray.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect();
+            }
             refresh_tray(app);
             autostart(app, msg["autostart"].as_bool().unwrap_or(false));
         }

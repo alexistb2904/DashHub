@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Piller",
+  "battery.battery_level_of_wireless_mice_headsets": "Kablosuz fare, kulaklık, telefon ve kumandaların pil düzeyi.",
+  "battery.warn_below_this_level": "Bu düzeyin altında uyar (%)",
+  "battery.use_0_to_turn_warnings_off": "Uyarıları kapatmak için 0 kullan.",
+  "battery.devices_to_show": "Gösterilecek cihazlar",
+  "battery.leave_empty_to_show_connected_devices": "Bağlı cihazları göstermek için boş bırak. Burada seçilen bir Bluetooth cihazı, bağlantısı kesildiğinde son bilinen düzeyiyle ekranda kalır.",
+  "battery.bluetooth_device": "Bluetooth cihazı",
+  "battery.xbox_controller_n": "Xbox kumandası {n}",
+  "battery.low_battery_name": "Pil zayıf: {name}",
+  "battery.level_left": "%{level} kaldı.",
+  "battery.disconnected": "bağlı değil, ",
+  "battery.level": "%{level}",
+  "battery.no_wireless_devices": "Kablosuz cihaz yok",
+  "battery.connected_mice_headsets_and_controllers_show": "Bağlı fareler, kulaklıklar ve kumandalar şarj düzeyleriyle burada görünür."
+}

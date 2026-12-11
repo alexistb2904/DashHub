@@ -64,13 +64,14 @@ class Streamlabs(Plugin):
     opt_in = True
     name = "streamlabs.name"
     description = "streamlabs.description"
+    setup_help = "streamlabs.setup_help"
     icon = "video"
     interval = 1
     always = True
     settings = [
         field("host", "streamlabs.address", default="127.0.0.1", help="streamlabs.address_help"),
         field("port", "streamlabs.port", kind="number", default=59650),
-        field("token", "streamlabs.token", kind="secret", help="streamlabs.token_help"),
+        field("token", "streamlabs.token", kind="secret", help="streamlabs.token_help", required=True),
         field("socket_token", "streamlabs.socket_token", kind="secret", help="streamlabs.socket_token_help"),
         field("banners", "streamlabs.show_as_a_banner", kind="multi", default=KINDS, help="streamlabs.show_as_a_banner_help", choices=[
             ["follow", "streamlabs.follows"], ["subscription", "streamlabs.subscriptions"], ["gift", "streamlabs.gift_subs"],
@@ -84,7 +85,7 @@ class Streamlabs(Plugin):
         dict(type="streamlabs.mixer", may=["streamlabs.set_volume", "streamlabs.mute"], label="streamlabs.mixer", icon="sliders", w=8, h=6, fields=[
             field("inputs", "streamlabs.sources_to_show", kind="remote", url="/p/streamlabs/inputs", multi=True, help="streamlabs.sources_to_show_help"),
         ]),
-        dict(type="streamlabs.events", may=[], label="streamlabs.stream_events", icon="bell", w=6, h=6, fields=[]),
+        dict(type="streamlabs.events", may=[], label="streamlabs.streamlabs_alerts", icon="bell", w=6, h=6, fields=[], needs=["socket_token"]),
     ]
     presets = [
         preset("streamlabs.current_scene", "video", "value", w=4, h=2, label="streamlabs.scene", icon="video", text="{streamlabs.scene}"),

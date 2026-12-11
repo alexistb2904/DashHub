@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "新しいシーケンス",
+  "sequences.n_action": "{n} 個のアクション",
+  "sequences.n_actions": "{n} 個のアクション",
+  "sequences.sequence_name": "シーケンス名",
+  "sequences.used_once": "1 個のアクションで使用中",
+  "sequences.used_n_times": "{n} 個のアクションで使用中",
+  "sequences.not_used_yet": "まだ使われていません。ボタンやオートメーションに「シーケンスを実行」アクションを追加してください。",
+  "sequences.keys_that_call_it_will_show": "これを実行するボタンは、変更するまでエラーを表示します。",
+  "sequences.no_sequence_yet": "シーケンスはまだありません",
+  "sequences.a_sequence_is_a_list": "シーケンスは名前の付いたアクションのリストです。複数のボタンやオートメーションから実行でき、変更はそのすべてに反映されます。",
+  "sequences.create_a_sequence": "シーケンスを作成",
+  "sequences.sequence_missing": "シーケンスが見つかりません",
+  "sequences.save_as_sequence": "シーケンスとして保存",
+  "sequences.saved_reuse_it": "保存しました。他のボタンからも「シーケンスを実行」アクションで実行できます。",
+  "sequences.save": "保存",
+  "sequences.imported_review_hint": "インポートしてオフにしました。設定を確認してからオンにしてください。",
+  "sequences.imported_check_it": "インポート済み、要確認"
+}

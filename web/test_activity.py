@@ -122,14 +122,20 @@ def test_browser(browser, base, data, capture):
     page.get_by_role("button", name="Coding Time", exact=False).first.hover()
     page.get_by_text("Example data", exact=True).first.wait_for()
     page.get_by_role("button", name="Profiles", exact=True).click()
-    picker = page.get_by_role("combobox", name="Activity starter profiles", exact=True)
-    for starter in ("general", "developer", "gaming"):
-        picker.select_option(starter)
+    page.get_by_role("button", name="New profile from the catalogue", exact=True).first.click()
+    catalogue = page.locator(".prof-catalogue")
+    search = catalogue.get_by_role("searchbox", name="Search pages")
+    reports = ("Screen time", "Coding time", "Gaming time")
+    for title in reports:
+        search.fill(title)
+        catalogue.locator(".cat-card").filter(has=page.get_by_text(title, exact=True)).click()
+    catalogue.get_by_role("status").filter(has_text="3 pages selected").wait_for()
+    catalogue.get_by_role("button", name="Create a profile", exact=True).click()
+    page.wait_for_function("""() => window.DashHub.deck.value.profiles.some((p) => p.trigger === 'manual' && p.pages.length === 3)""")
     page.keyboard.press("Escape")
-    page.wait_for_function("""() => window.DashHub.deck.value.profiles.filter((p) => p.trigger === 'manual').length >= 3""")
     deck = page.evaluate("window.DashHub.deck.value")
-    for title in ("General Activity", "Developer Insights", "Gaming Insights"):
-        assert any(p["name"] == title and len(p["pages"]) == 1 for p in deck["profiles"])
+    made = [p for p in deck["pages"] if p["name"] in reports]
+    assert [p["name"] for p in made] == list(reports) and all(p["requires"] == "activity" and len(p["widgets"]) == 6 for p in made)
     # Remove profiles in this test copy so all three pages are directly reachable in the rail.
     deck["profiles"] = []
     deck.pop("defaultProfile", None)
@@ -137,16 +143,16 @@ def test_browser(browser, base, data, capture):
     assert page.request.put(f"{base}/api/admin/deck", data=deck).ok
     page.goto(f"{base}/")
     page.set_viewport_size({"width": 1024, "height": 600})
-    page.get_by_role("button", name="General Activity", exact=True).click()
-    general = page.get_by_role("region", name="General Activity")
+    page.get_by_role("button", name="Screen time", exact=True).click()
+    general = page.get_by_role("region", name="Screen time")
     general.locator(".activity-timeline").wait_for()
     assert general.locator(".tile").count() == 6 and general.get_by_text("Example data").count() == 0
     assert general.get_by_text("Visual Studio Code").count() >= 1
     general.get_by_text("Loading activity…", exact=True).wait_for(state="hidden")
     if capture:
         page.screenshot(path=capture / "activity-general-1024-dark.png", animations="disabled")
-    page.get_by_role("button", name="Developer Insights", exact=True).click()
-    developer = page.get_by_role("region", name="Developer Insights")
+    page.get_by_role("button", name="Coding time", exact=True).click()
+    developer = page.get_by_role("region", name="Coding time")
     developer.locator(".heat").wait_for()
     assert developer.locator(".heat-cell").count() == 371
     developer.get_by_text("Loading activity…", exact=True).first.wait_for(state="hidden")
@@ -155,8 +161,8 @@ def test_browser(browser, base, data, capture):
     deck["theme"]["mode"] = "light"
     assert page.request.put(f"{base}/api/admin/deck", data=deck).ok
     page.set_viewport_size({"width": 1280, "height": 800})
-    page.get_by_role("button", name="Gaming Insights", exact=True).click()
-    gaming = page.get_by_role("region", name="Gaming Insights")
+    page.get_by_role("button", name="Gaming time", exact=True).click()
+    gaming = page.get_by_role("region", name="Gaming time")
     gaming.locator(".ranks").wait_for()
     assert gaming.get_by_text("Minecraft", exact=True).count() >= 1
     assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
@@ -222,7 +228,7 @@ def test_browser(browser, base, data, capture):
     page.get_by_text("Activity history deleted.", exact=True).wait_for()
     assert page.request.get(f"{base}/p/activity/metrics?period=week").json()["gaming"] == 0
     assert not errors, errors
-    print(f"Activity UI: one library tab with 10 items, 51 reports, three starter profiles, {active_calls} requests for 51 widgets, "
+    print(f"Activity UI: one library tab with 10 items, 51 reports, three report pages from the catalogue, {active_calls} requests for 51 widgets, "
           "dark/light at 1024×600/1280×800, local activation, export and deletion with test sessions.")
 
 

@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato 조명",
+  "elgato.description": "네트워크에 있는 Elgato Key Light, Ring Light, Light Strip.",
+  "elgato.addresses": "조명 주소",
+  "elgato.addresses_help": "같은 네트워크에 있는 조명은 자동으로 찾아요. 빠진 조명이 있으면 Elgato Control Center에 표시된 IP 주소를 추가하세요.",
+  "elgato.no_light_found": "아직 Elgato 조명을 찾지 못했어요. 켜져 있고 같은 네트워크에 있는지 확인하거나 설정에서 주소를 추가하세요.",
+  "elgato.isnt_answering": "{name}이(가) 응답하지 않아요. 전원이 연결돼 있고 네트워크에 있는지 확인하세요.",
+  "elgato.toggle": "켜기 또는 끄기",
+  "elgato.turn_on": "켜기",
+  "elgato.turn_off": "끄기",
+  "elgato.what_to_do": "동작",
+  "elgato.light": "조명",
+  "elgato.light_action": "Elgato 조명",
+  "elgato.brightness": "Elgato 밝기",
+  "elgato.temperature_action": "Elgato 조명의 흰색 색온도 설정",
+  "elgato.kelvin": "색온도(K)",
+  "elgato.kelvin_help": "2900(따뜻함)부터 7000(차가움)까지.",
+  "elgato.color_action": "Elgato Light Strip 색상 설정",
+  "elgato.color": "색상",
+  "elgato.pick_a_light": "조명을 선택하세요.",
+  "elgato.pick_a_color": "색상을 선택하거나 #ff8800 같은 코드를 입력하세요.",
+  "elgato.only_the_light_strip": "색상은 Light Strip만 표시할 수 있어요. 대신 흰색 색온도를 설정하세요."
+}

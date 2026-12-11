@@ -48,7 +48,7 @@
   "streamlabs.transition": "Run the studio mode transition",
   "streamlabs.turn_on_studio_mode_first": "Turn on studio mode first.",
   "streamlabs.socket_token": "Socket API token",
-  "streamlabs.socket_token_help": "Optional, for follows, subscriptions, tips and the other stream events. On streamlabs.com: Settings, API Settings, API Tokens, Your Socket API Token. DashHub then connects to sockets.streamlabs.com to receive them.",
+  "streamlabs.socket_token_help": "Optional, for follows, subscriptions, tips and other stream events, which come from your Streamlabs account rather than the app. On streamlabs.com: Settings, API Settings, API Tokens, then copy Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Show as a banner",
   "streamlabs.show_as_a_banner_help": "Every event goes to the Stream events list. The kinds picked here also show as a banner on the screens.",
   "streamlabs.follows": "Follows",
@@ -67,7 +67,7 @@
   "streamlabs.mixer": "Streamlabs mixer",
   "streamlabs.sources_to_show": "Sources to show",
   "streamlabs.sources_to_show_help": "Leave empty to show the audio sources of the current scene.",
-  "streamlabs.stream_events": "Stream events",
+  "streamlabs.streamlabs_alerts": "Streamlabs alerts",
   "streamlabs.stream_time": "Stream time",
   "streamlabs.record_time": "Recording time",
   "streamlabs.dropped_frames": "Dropped frames",
@@ -121,5 +121,6 @@
   "streamlabs.api_token_refused": "Streamlabs refused the API token",
   "streamlabs.check_the_api_token": "Check it in Extensions, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "The API token is missing",
-  "streamlabs.add_the_api_token": "Add it in Extensions, Streamlabs Desktop."
+  "streamlabs.add_the_api_token": "Add it in Extensions, Streamlabs Desktop.",
+  "streamlabs.setup_help": "In Streamlabs Desktop, open Settings, Remote Control, click Show details, turn on the websocket and copy the API token. For follows, subs and tips, the stream events widget also needs your Socket API token from streamlabs.com."
 }

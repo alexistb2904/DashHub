@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#08070d" />
+    <meta name="color-scheme" content="dark" />
+    <title>DashHub</title>
+    <!-- Shown by sw.js when the PC can't be reached. The words come from the Hub's last visit, in its language (see core/homescreen.ts). -->
+    <style>
+      html {
+        height: 100%;
+        background: #08070d;
+        color: #d8d0cd;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        height: 100%;
+        margin: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        overflow: hidden;
+        text-align: center;
+        font: 15px/1.35 "Google Sans", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+      body > :not(.bar) {
+        position: relative;
+        margin: 0;
+      }
+      .bar {
+        position: fixed;
+        inset: 0;
+        background: #15121c;
+        transform-origin: left;
+        animation: fill 10s linear forwards;
+      }
+      @keyframes fill {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      time {
+        font-size: min(112px, 22vmin);
+        font-weight: 300;
+        line-height: 1;
+      }
+      h1 {
+        font-size: min(28px, 6vmin);
+        font-weight: 400;
+        color: #a0978f;
+      }
+      p {
+        max-width: 34ch;
+        padding: 0 24px;
+        font-size: 17px;
+        color: #a0978f;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar"></div>
+    <time></time>
+    <h1></h1>
+    <p></p>
+    <script>
+      const words = (() => {
+        try {
+          return JSON.parse(localStorage.getItem("dashhub.offline") || "{}");
+        } catch {
+          return {};
+        }
+      })();
+      if (words.lang) document.documentElement.lang = words.lang;
+      document.querySelector("h1").textContent = words.title || "";
+      document.querySelector("p").textContent = words.body || "";
+      const time = document.querySelector("time");
+      const tick = () => (time.textContent = new Date().toLocaleTimeString(words.locale || undefined, { hour: "2-digit", minute: "2-digit" }));
+      tick();
+      setInterval(tick, 1000);
+
+      // The PC answers again: load the Hub. A screen it refuses gets the refusal page, which says what to do.
+      let trying = false;
+      async function retry() {
+        if (trying) return;
+        trying = true;
+        const ok = await fetch("/api/ping", { cache: "no-store", signal: AbortSignal.timeout(5000) }).then((r) => r.ok || r.status === 403, () => false);
+        trying = false;
+        if (ok) location.reload();
+        else restart();
+      }
+      const bar = document.querySelector(".bar");
+      function restart() {
+        bar.style.animation = "none";
+        void bar.offsetWidth;
+        bar.style.animation = "";
+      }
+      setInterval(retry, 10000);
+      addEventListener("online", retry);
+      addEventListener("pointerdown", retry);
+      document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && retry());
+    </script>
+  </body>
+</html>

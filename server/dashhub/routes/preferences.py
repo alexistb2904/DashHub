@@ -26,6 +26,15 @@ def _ipv4(value):
         return False
 
 
+SIDES = ("left", "right", "top", "bottom")
+
+
+def _rail(screen):
+    size = screen.get("size")
+    return {**({"side": screen["side"]} if screen.get("side") in SIDES else {}),
+            **({"size": size} if type(size) is int and 40 <= size <= 120 else {})}
+
+
 def _clients(value, errors):
     out = {}
     for client in value if isinstance(value, list) else [None]:
@@ -34,7 +43,7 @@ def _clients(value, errors):
         if not _ipv4(ip) or ip.startswith("127.") or ip == "0.0.0.0" or can not in ROLES[1:]:
             errors.append(i18n.t("core.invalid_device_address_ip", ip=ip or "?"))
             continue
-        out[ip] = {"ip": ip, "can": can, "commands": client.get("commands") is not False}
+        out[ip] = {"ip": ip, "can": can, "commands": client.get("commands") is not False, **_rail(client)}
     if len(out) > 64:
         errors.append(i18n.t("core.too_many_devices"))
     return list(out.values())
@@ -53,7 +62,7 @@ def _casts(value, errors):
         show = cast.get("show")
         out[ip] = {"ip": ip, "name": str(cast.get("name") or "")[:80],
                    "show": show if isinstance(show, str) and SHOW.fullmatch(show) else "", "patient": cast.get("patient") is True,
-                   "commands": cast.get("commands") is not False}
+                   "commands": cast.get("commands") is not False, **_rail(cast)}
     if len(out) > 16:
         errors.append(i18n.t("core.too_many_devices"))
     return list(out.values())
@@ -228,6 +237,10 @@ async def put_settings(req):
         if body["keyboard"] not in KEYBOARDS:
             errors.append(i18n.t("core.unknown_keyboard_layout"))
         patch["keyboard"] = body["keyboard"]
+    if "editor_accent" in body:
+        if body["editor_accent"] != "system" and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(body["editor_accent"])):
+            errors.append(i18n.t("core.invalid_color"))
+        patch["editor_accent"] = body["editor_accent"]
     for key in ("onboarded", "autostart"):
         if key in body:
             patch[key] = bool(body[key])
@@ -258,6 +271,7 @@ async def put_settings(req):
         _sync_casts(app)
     if "casts" in patch or "clients" in patch or "others" in patch:
         host.publish("state", dict(host.state))
+        host.publish("deck", host.deck, {s["ip"] for s in (*saved["casts"], *saved["clients"])})
     _announce(app, "settings")
     resolved_pc = saved["pc_ip"] if saved["pc_ip"] != "auto" else local_ip(saved["hub_ip"] or "192.168.0.1")
     restart = saved["port"] != running["port"] or resolved_pc != running["pc_ip"]

@@ -1,0 +1,187 @@
+.mail {
+  padding: 0;
+}
+
+.mail-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(8px, 5cqmin, 14px);
+  text-align: left;
+}
+
+.mail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mail-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+
+.mail.has-mail .mail-icon {
+  color: var(--accent-hi);
+}
+
+.mail-envelope {
+  display: block;
+  transition: color 180ms var(--ease);
+}
+
+/* An account that failed: a small mark on the envelope. */
+.mail-alert {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-hi);
+  box-shadow: 0 0 0 2px var(--tile);
+}
+
+.mail-count {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(clamp(22px, min(30cqh, 24cqw), 40px) * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.mail.has-mail .mail-count {
+  color: var(--text);
+}
+
+.mail-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* A row that does not fit whole wraps out of view instead of being cut. */
+.mail-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 30px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.mail-list li.is-unread {
+  color: var(--text);
+}
+
+.mail-list li.is-error .mail-n,
+.mail-error {
+  color: var(--accent-hi);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.mail-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-n {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-error {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One button: the envelope over the count, nothing else. */
+@container (max-width: 220px) or (max-height: 130px) {
+  .mail-list,
+  .mail-title,
+  .mail-error {
+    display: none;
+  }
+
+  .mail-in {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mail-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mail-count {
+    font-size: calc(clamp(22px, min(26cqh, 26cqw), 40px) * var(--ts, 1));
+  }
+}
+
+@container (max-height: 130px) and (min-width: 221px) {
+  .mail-head {
+    flex-direction: row;
+  }
+}
+
+@container (max-width: 150px) {
+  .mail-in {
+    padding: 8px 10px;
+  }
+}
+
+/* Half-button tile: the envelope beside the count. */
+@container (max-height: 74px) {
+  .mail-in {
+    padding: 0 10px;
+  }
+
+  .mail-head {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .mail-envelope {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mail-count {
+    font-size: calc(clamp(15px, 40cqh, 22px) * var(--ts, 1));
+  }
+}

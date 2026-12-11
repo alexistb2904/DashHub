@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Trouver les enceintes et écrans",
   "googlehome.find_speakers_help": "Cherche les enceintes Nest, Nest Hub, Chromecast et Google TV sur ton réseau. Ils fonctionnent sans connexion à Google.",
   "googlehome.client_id": "ID client OAuth",
-  "googlehome.client_id_help": "Nécessaire pour piloter tes autres appareils. Dans un projet Google Cloud, active l'API Google Assistant, puis crée un client OAuth de type Application Web.",
+  "googlehome.client_id_help": "Nécessaire pour piloter tes lumières, tes prises et tes autres appareils. Dans ton propre projet Google Cloud, active la Google Assistant API, puis crée un ID client OAuth de type Web application.",
   "googlehome.client_secret": "Code secret du client OAuth",
   "googlehome.language": "Langue de l'Assistant",
   "googlehome.language_help": "La langue que DashHub utilise pour parler à Google Assistant. Prends celle dans laquelle tes appareils sont nommés.",
@@ -81,7 +81,6 @@
   "googlehome.degrees": "Degrés",
   "googlehome.change_the_heating_mode": "Changer le mode d'un thermostat Nest",
   "googlehome.mode": "Mode",
-  "googlehome.device_toggle": "Appareil Google Home",
   "googlehome.speaker_play_pause": "Lecture ou pause d'une enceinte",
   "googlehome.speaker_volume": "Volume d'une enceinte",
   "googlehome.mute": "Couper le son",
@@ -213,5 +212,6 @@
   "googlehome.via_cast": "Cast local, sur ton réseau. L'état affiché est en direct.",
   "googlehome.via_nest": "Nest, par Device Access. L'état affiché est celui que donne l'appareil.",
   "googlehome.sent_x": "Envoyé : {what}",
-  "googlehome.state_unknown": "État inconnu"
+  "googlehome.state_unknown": "État inconnu",
+  "googlehome.setup_help": "Les enceintes, les Nest Hub et les Chromecast marchent sans connexion. Pour les lumières, les prises, les pièces et l'assistant, Google te demande de créer un petit projet dans ton propre compte Google, sur https://console.cloud.google.com. Une fois son ID client et son secret enregistrés, la ligne d'état affiche le lien pour te connecter."
 }

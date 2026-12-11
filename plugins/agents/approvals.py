@@ -4,9 +4,15 @@ from pathlib import Path
 from dashhub import i18n
 
 LOCALES = Path(__file__).parent / "locales"
+SAFE_TOOLS = {"Read", "Glob", "Grep", "LS", "WebFetch", "WebSearch", "TodoWrite", "AskUserQuestion"}
 
 
-def choices(agent, event):
+def risky(event):
+    """Every tool but the ones that only read. MCP tools and any tool an agent adds later count as risky."""
+    return event.get("tool_name") not in SAFE_TOOLS
+
+
+def choices(agent, event, rules=True):
     results = {
         "allow": {"behavior": "allow"},
         "deny": {"behavior": "deny", "message": i18n.t("agents.permission_denied_from_dashhub", LOCALES)},
@@ -23,7 +29,7 @@ def choices(agent, event):
         "userSettings": i18n.t("agents.always_allow_for_my_account", LOCALES),
     }
     suggestions = event.get("permission_suggestions")
-    if agent == "claude" and isinstance(suggestions, list):
+    if agent == "claude" and rules and isinstance(suggestions, list):
         for update in suggestions[:10]:
             if not isinstance(update, dict) or update.get("type") != "addRules" or update.get("behavior") != "allow":
                 continue

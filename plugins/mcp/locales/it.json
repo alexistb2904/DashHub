@@ -1,0 +1,10 @@
+{
+  "mcp.name": "Assistenti IA (MCP)",
+  "mcp.description": "Permetti a un'app IA su questo PC, come Claude o Cursor, di lavorare con te sulle tue pagine. Chiedile un pulsante o una pagina intera e li crea, con le tue scene, i tuoi dispositivi e le tue app reali. Può anche premere i tuoi pulsanti, leggere cosa mostrano gli schermi e attivare estensioni. Può connettersi solo un'app su questo PC che ha l'indirizzo qui sotto.",
+  "mcp.what_it_may_do": "Cosa può fare l'IA",
+  "mcp.what_it_may_do_help": "Un'IA che può modificare le pagine può anche eseguire qualsiasi azione, perché potrebbe aggiungere un pulsante e premerlo. Chiedile di annullare e rimette le pagine com'erano.",
+  "mcp.only_look": "Solo guardare",
+  "mcp.look_and_use_the_deck": "Guardare, premere i tuoi pulsanti e mostrare messaggi",
+  "mcp.use_and_change_the_deck": "Tutto questo, più modificare le pagine e le estensioni",
+  "mcp.add_this_address_to_your_ai_app": "Aggiungi questo indirizzo alla tua app IA come server MCP (HTTP), e tienilo per te: {url} (guida: dashhub.alexistb.com/docs/mcp)"
+}

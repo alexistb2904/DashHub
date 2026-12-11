@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Nuova sequenza",
+  "sequences.n_action": "{n} azione",
+  "sequences.n_actions": "{n} azioni",
+  "sequences.sequence_name": "Nome della sequenza",
+  "sequences.used_once": "Usata da 1 azione",
+  "sequences.used_n_times": "Usata da {n} azioni",
+  "sequences.not_used_yet": "Non ancora usata. Aggiungi l'azione Esegui una sequenza a un pulsante o a un'automazione.",
+  "sequences.keys_that_call_it_will_show": "I pulsanti che la eseguono mostreranno un errore finché non li modifichi.",
+  "sequences.no_sequence_yet": "Ancora nessuna sequenza",
+  "sequences.a_sequence_is_a_list": "Una sequenza è una lista di azioni con un nome. Più pulsanti e automazioni possono eseguirla, e una modifica arriva a tutti.",
+  "sequences.create_a_sequence": "Crea una sequenza",
+  "sequences.sequence_missing": "Sequenza mancante",
+  "sequences.save_as_sequence": "Salva come sequenza",
+  "sequences.saved_reuse_it": "Salvata. Altri pulsanti possono eseguirla con l'azione Esegui una sequenza.",
+  "sequences.save": "Salva",
+  "sequences.imported_review_hint": "Importata e disattivata. Leggi le sue impostazioni, poi attivala.",
+  "sequences.imported_check_it": "Importata, da controllare"
+}

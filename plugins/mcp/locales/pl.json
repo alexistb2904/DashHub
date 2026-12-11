@@ -1,0 +1,10 @@
+{
+  "mcp.name": "Asystenci AI (MCP)",
+  "mcp.description": "Pozwól aplikacji AI na tym komputerze, np. Claude lub Cursor, pracować z tobą nad układem przycisków. Poproś ją o przycisk lub całą stronę, a zbuduje je z twoimi prawdziwymi scenami, urządzeniami i aplikacjami. Może też naciskać twoje przyciski, odczytywać, co pokazują ekrany, i włączać rozszerzenia. Połączyć się może tylko aplikacja na tym komputerze, która zna poniższy adres.",
+  "mcp.what_it_may_do": "Co może robić AI",
+  "mcp.what_it_may_do_help": "AI, które może zmieniać układ, może też uruchomić dowolną akcję, bo mogłoby dodać przycisk i go nacisnąć. Poproś je o cofnięcie, a przywróci układ do poprzedniego stanu.",
+  "mcp.only_look": "Tylko patrzeć",
+  "mcp.look_and_use_the_deck": "Patrzeć, naciskać przyciski i pokazywać wiadomości",
+  "mcp.use_and_change_the_deck": "Wszystko to oraz zmieniać układ i jego rozszerzenia",
+  "mcp.add_this_address_to_your_ai_app": "Dodaj ten adres do aplikacji AI jako serwer MCP (HTTP) i nie udostępniaj go nikomu: {url} (przewodnik: dashhub.alexistb.com/docs/mcp)"
+}

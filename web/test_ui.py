@@ -28,7 +28,27 @@ VERSION = json.loads((ROOT / "desktop/src-tauri/tauri.conf.json").read_text(enco
 def start(data, port):
     every = sorted(p.name for p in (ROOT / "plugins").iterdir() if (p / "plugin.py").exists() and not p.name.startswith("_"))
     (data / "settings.json").write_text(json.dumps({"port": port, "language": "en", "onboarded": True, "autostart": False, "opted": every, "seen_version": VERSION}))
-    code = "import sys, runpy; sys.path.insert(0, 'server'); runpy.run_module('dashhub', run_name='__main__')"
+    code = """
+import runpy
+import sys
+sys.path.insert(0, 'server')
+from dashhub.host import Host
+
+discover = Host.discover
+
+async def no_accounts(*args, **kwargs):
+    pass
+
+def discover_test_plugins(host):
+    discover(host)
+    if agents := host.plugins.get("agents"):
+        agents._refresh_hooks = lambda: None
+        agents._accounts = agents._quotas = no_accounts
+        agents.config["codex"] = False
+
+Host.discover = discover_test_plugins
+runpy.run_module('dashhub', run_name='__main__')
+"""
     server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for _ in range(60):
         try:
@@ -132,7 +152,10 @@ def check_readouts(page):
         widgets: [tile("heat", "system.stats", 0, { metrics: ["cpu_temp"] }), tile("quota", "agents.usage", 4)] }] };
       // A value the PC never reports here, so its own readings do not take the guess back.
       guess(["system", "cpu_temp"], 71);
-      guess(["agents"], { claude: { five_hour: { pct: 62, resets_at: now + 9000 }, seven_day: { pct: 31, resets_at: now + 4 * 86400 } } });
+      guess(["agents"], { claude: {
+        five_hour: { pct: 62, resets_at: now + 9000, pace: { elapsed: 0.5, state: "fast", full_at: now + 92 * 60 } },
+        seven_day: { pct: 31, resets_at: now + 4 * 86400 },
+      } });
       await new Promise((r) => setTimeout(r, 400));
       const text = (css) => [...document.querySelectorAll(css)].map((el) => el.textContent);
       const out = { bars: text(".bar .bar-text .long"), notes: text(".au-note") };
@@ -154,7 +177,7 @@ def main():
                 browser_name = sys.argv[1] if len(sys.argv) > 1 else "chromium"
                 if browser_name not in ("chromium", "webkit"):
                     raise ValueError(f"Unknown test browser: {browser_name}")
-                page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000})
+                page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000}, service_workers="block")
                 # WebKit words a fetch cancelled by a reload like a refused one. The page is served from one origin, so nothing is refused.
                 note = lambda text: "due to access control checks" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
@@ -262,7 +285,7 @@ def main():
                 page.wait_for_selector("html[data-light]")
                 assert page.evaluate(swatch) != dark_swatch, "the accent swatches follow the theme"
                 check_contrast(page, "editor")
-                page.locator(".swatch.pick").click()
+                page.locator("#set-accent .swatch.pick").click()
                 page.get_by_role("slider", name="Hue", exact=True).press("ArrowRight")
                 page.keyboard.press("Escape")
                 page.wait_for_selector(".save.saved")

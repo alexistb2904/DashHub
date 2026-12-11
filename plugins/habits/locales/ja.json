@@ -1,0 +1,21 @@
+{
+  "habits.name": "習慣トラッカー",
+  "habits.description": "タップで習慣をチェックし、連続記録を伸ばします。",
+  "habits.habits": "習慣",
+  "habits.habits_help": "1 行に 1 つ。習慣の名前を変えると、その履歴は最初からになります。",
+  "habits.streaks": "連続記録",
+  "habits.today": "今日",
+  "habits.todays_habits": "今日の習慣",
+  "habits.habit": "習慣",
+  "habits.icon": "アイコン",
+  "habits.tick_off_a_habit": "習慣をチェック",
+  "habits.unknown_habit": "この習慣はもうリストにありません。",
+  "habits.best_run": "最高記録",
+  "habits.one_day": "1 日",
+  "habits.n_days": "{n} 日",
+  "habits.of_n": "/ {n}",
+  "habits.done_today": "今日の完了",
+  "habits.all_done_today": "今日はすべて完了",
+  "habits.no_habits": "習慣はまだありません",
+  "habits.no_habits_hint": "[拡張機能] で習慣を追加してください。"
+}

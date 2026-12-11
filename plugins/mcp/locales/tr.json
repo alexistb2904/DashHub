@@ -1,0 +1,10 @@
+{
+  "mcp.name": "Yapay zekâ asistanları (MCP)",
+  "mcp.description": "Bu PC'deki Claude veya Cursor gibi bir yapay zekâ uygulamasının destende seninle birlikte çalışmasına izin ver. Ondan bir tuş veya koca bir sayfa iste; gerçek sahnelerin, cihazların ve uygulamalarınla oluşturur. Tuşlarına da basabilir, ekranlarının gösterdiklerini okuyabilir ve eklentileri açabilir. Yalnızca bu PC'de aşağıdaki adrese sahip bir uygulama bağlanabilir.",
+  "mcp.what_it_may_do": "Yapay zekânın yapabilecekleri",
+  "mcp.what_it_may_do_help": "Desteyi değiştirebilen bir yapay zekâ her eylemi de çalıştırabilir, çünkü bir tuş ekleyip ona basabilir. Geri almasını istersen desteyi eski haline getirir.",
+  "mcp.only_look": "Yalnızca baksın",
+  "mcp.look_and_use_the_deck": "Baksın, tuşlarına bassın ve mesaj göstersin",
+  "mcp.use_and_change_the_deck": "Bunların hepsi, artı desteyi ve eklentilerini değiştirsin",
+  "mcp.add_this_address_to_your_ai_app": "Bu adresi yapay zekâ uygulamana MCP sunucusu (HTTP) olarak ekle ve kimseyle paylaşma: {url} (kurulum kılavuzu: dashhub.alexistb.com/docs/mcp)"
+}

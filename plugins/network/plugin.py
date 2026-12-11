@@ -264,7 +264,7 @@ class Network(Plugin):
 
     # Wake-on-LAN
 
-    @action("wake", "network.wake_a_device", icon="power", short="network.wake", active="network.wol.{device|lower}.waiting",
+    @action("wake", "network.wake_a_device", icon="power", short="network.wake_a_device", active="network.wol.{device|lower}.waiting",
             fields=[field("device", "network.device", kind="remote", url="/p/network/devices", custom=True, help="network.device_help"),
                     field("mac", "network.mac", help="network.mac_help"),
                     field("host", "network.host", help="network.host_help")])

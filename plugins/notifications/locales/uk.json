@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Сповіщення",
+  "notifications.mac_extension_only": "Показує сповіщення розширень DashHub. Системні сповіщення macOS недоступні.",
+  "notifications.shows_windows_and_extension_notifications_as": "Показує сповіщення Windows і розширень банерами та списком.",
+  "notifications.show_a_banner_when_one_arrives": "Показувати банер, коли надходить сповіщення",
+  "notifications.banner_duration_in_seconds": "Тривалість банера в секундах",
+  "notifications.tap_opens_the_app_on_the_pc": "Дотик до сповіщення відкриває його програму на ПК",
+  "notifications.tap_opens_the_app_hint": "Лише Windows. Програма відкривається або виходить на передній план, але не на конкретному повідомленні: Windows не дозволяє DashHub клацнути саме сповіщення. Сповіщення агентів завжди відкривають свій сеанс на екрані.",
+  "notifications.open_its_app_on_the_pc": "Відкрити його програму на ПК",
+  "notifications.apps_text": "Програми",
+  "notifications.all": "Усі",
+  "notifications.only_those_in_the_list": "Лише ті, що в списку",
+  "notifications.all_except_those_in_the_list": "Усі, крім тих, що в списку",
+  "notifications.app_list": "Список програм",
+  "notifications.dismiss_a_notification": "Закрити сповіщення",
+  "notifications.notification": "Сповіщення",
+  "notifications.nothing_new": "Нічого нового",
+  "notifications.notifications_from_windows_and_your_extensions": "Тут з'являються сповіщення Windows і ваших розширень."
+}

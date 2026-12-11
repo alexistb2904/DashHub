@@ -1,12 +1,13 @@
 import sys
 
+from .brightness import Brightness
 from .feeds import Feeds
 from .flow import Flow
 from .sound import Sound
 from .system import System
 from .timers import Timers
 
-BUILTIN = [Flow, Sound, System, Timers, Feeds]
+BUILTIN = [Flow, Sound, System, Timers, Feeds, Brightness]
 if sys.platform == "win32":
     from .inputs import Keyboard, Mouse
     from ..windows.builtin import Windows

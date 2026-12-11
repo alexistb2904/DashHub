@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "通知",
+  "notifications.mac_extension_only": "DashHub の拡張機能の通知を表示します。macOS のシステム全体の通知は使用できません。",
+  "notifications.shows_windows_and_extension_notifications_as": "Windows と拡張機能の通知をバナーとリストで表示します。",
+  "notifications.show_a_banner_when_one_arrives": "通知が届いたらバナーを表示",
+  "notifications.banner_duration_in_seconds": "バナーの表示時間 (秒)",
+  "notifications.tap_opens_the_app_on_the_pc": "通知をタップすると PC でそのアプリを開く",
+  "notifications.tap_opens_the_app_hint": "Windows のみ。アプリが開くか前面に来ますが、該当のメッセージまでは開きません。Windows では DashHub が通知自体をクリックできないためです。エージェントの通知は、常に画面上でそのセッションを開きます。",
+  "notifications.open_its_app_on_the_pc": "PC でアプリを開く",
+  "notifications.apps_text": "アプリ",
+  "notifications.all": "すべて",
+  "notifications.only_those_in_the_list": "リスト内のアプリのみ",
+  "notifications.all_except_those_in_the_list": "リスト内のアプリ以外すべて",
+  "notifications.app_list": "アプリのリスト",
+  "notifications.dismiss_a_notification": "通知を消去",
+  "notifications.notification": "通知",
+  "notifications.nothing_new": "新着なし",
+  "notifications.notifications_from_windows_and_your_extensions": "Windows と拡張機能の通知がここに表示されます。"
+}

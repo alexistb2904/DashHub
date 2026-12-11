@@ -1,0 +1,21 @@
+{
+  "habits.name": "Habit Streaks",
+  "habits.description": "Hake deine Gewohnheiten mit einem Tippen ab und halte deine Serien am Laufen.",
+  "habits.habits": "Gewohnheiten",
+  "habits.habits_help": "Eine pro Zeile. Wenn du eine Gewohnheit umbenennst, beginnt ihr Verlauf von vorn.",
+  "habits.streaks": "Serien",
+  "habits.today": "Heute",
+  "habits.todays_habits": "Gewohnheiten von heute",
+  "habits.habit": "Gewohnheit",
+  "habits.icon": "Symbol",
+  "habits.tick_off_a_habit": "Gewohnheit abhaken",
+  "habits.unknown_habit": "Diese Gewohnheit ist nicht mehr in deiner Liste.",
+  "habits.best_run": "Rekord",
+  "habits.one_day": "1 Tag",
+  "habits.n_days": "{n} Tage",
+  "habits.of_n": "von {n}",
+  "habits.done_today": "Heute erledigt",
+  "habits.all_done_today": "Heute alles erledigt",
+  "habits.no_habits": "Noch keine Gewohnheiten",
+  "habits.no_habits_hint": "Füge deine Gewohnheiten unter „Erweiterungen“ hinzu."
+}

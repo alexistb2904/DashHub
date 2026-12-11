@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Batterie",
+  "battery.battery_level_of_wireless_mice_headsets": "Livello della batteria di mouse wireless, cuffie, telefoni e controller.",
+  "battery.warn_below_this_level": "Avvisa sotto questo livello (%)",
+  "battery.use_0_to_turn_warnings_off": "Usa 0 per disattivare gli avvisi.",
+  "battery.devices_to_show": "Dispositivi da mostrare",
+  "battery.leave_empty_to_show_connected_devices": "Lascia vuoto per mostrare i dispositivi connessi. Un dispositivo Bluetooth scelto qui resta sullo schermo anche quando è disconnesso, con l'ultimo livello noto.",
+  "battery.bluetooth_device": "Dispositivo Bluetooth",
+  "battery.xbox_controller_n": "Controller Xbox {n}",
+  "battery.low_battery_name": "Batteria scarica: {name}",
+  "battery.level_left": "Rimane il {level}%.",
+  "battery.disconnected": "disconnesso, ",
+  "battery.level": "{level}%",
+  "battery.no_wireless_devices": "Nessun dispositivo wireless",
+  "battery.connected_mice_headsets_and_controllers_show": "Mouse, cuffie e controller connessi compaiono qui con la loro carica."
+}

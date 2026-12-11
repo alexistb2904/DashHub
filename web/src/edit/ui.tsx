@@ -26,13 +26,31 @@ type SelectProps = {
   custom?: boolean;
   adder?: boolean;
   loading?: boolean;
+  onQuery?: (query: string) => void;
+  note?: string;
+  selected?: Option;
 };
 
+const EDGE = 12, GAP = 6;
+const anchorOf = (pop: HTMLElement) => document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`)?.getBoundingClientRect();
+
+// The list may grow as tall as the roomier side of its button, and opens there when it does not fit below.
+function room(pop: HTMLElement, b: DOMRect) {
+  const below = innerHeight - EDGE - GAP - b.bottom;
+  pop.style.setProperty("--room", `${Math.floor(Math.max(below, b.top - GAP - EDGE))}px`);
+  return below;
+}
+
+const across = (b: DOMRect, w: number) => Math.max(EDGE, Math.min(b.left + w > innerWidth - EDGE ? b.right - w : b.left, innerWidth - EDGE - w));
+
 function keepOnScreen(el: HTMLElement) {
-  const edge = 12;
+  const b = anchorOf(el);
+  if (!b) return;
   el.style.setProperty("--shift", "0px");
+  const below = room(el, b);
   const r = el.getBoundingClientRect();
-  const shift = r.right > innerWidth - edge ? innerWidth - edge - r.right : r.left < edge ? edge - r.left : 0;
+  el.classList.toggle("up", r.height > below);
+  const shift = across(b, r.width) - r.left;
   if (shift) el.style.setProperty("--shift", `${Math.round(shift)}px`);
 }
 
@@ -40,21 +58,19 @@ function keepOnScreen(el: HTMLElement) {
 // so the list lands in a corner of the window or off it. There the place is worked out by hand.
 
 function place(pop: HTMLElement) {
-  const from = document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`);
-  if (!from) return;
-  const edge = 12, gap = 6;
-  const b = from.getBoundingClientRect();
+  const b = anchorOf(pop);
+  if (!b) return;
   const fit = pop.classList.contains("fit");
   const own = pop.classList.contains("info-pop") || pop.classList.contains("color-pop");
   const wide = `${Math.round(Math.max(b.width, 240))}px`;
   if (fit) pop.style.minWidth = wide;
   else if (!own) pop.style.width = wide;
   pop.style.translate = "none";
+  const below = room(pop, b);
   const r = pop.getBoundingClientRect();
-  const below = b.bottom + gap;
-  const top = below + r.height > innerHeight - edge && b.top - gap - r.height >= edge ? b.top - gap - r.height : below;
-  pop.style.top = `${Math.round(Math.max(edge, top))}px`;
-  pop.style.left = `${Math.round(Math.max(edge, Math.min(b.left, innerWidth - edge - r.width)))}px`;
+  const top = r.height > below ? b.top - GAP - r.height : b.bottom + GAP;
+  pop.style.top = `${Math.round(Math.max(EDGE, top))}px`;
+  pop.style.left = `${Math.round(across(b, r.width))}px`;
 }
 
 if (!ANCHORS && typeof document !== "undefined") {
@@ -79,13 +95,17 @@ export function Select(props: SelectProps) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const searchable = props.search ?? (props.custom || options.length > 8);
-  const current = options.find((o) => o.value === value);
+  const current = options.find((o) => o.value === value) ?? (value ? props.selected : undefined);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => `${o.label} ${o.group ?? ""} ${o.value}`.toLowerCase().includes(q)) : options;
+    return q && !props.onQuery ? options.filter((o) => `${o.label} ${o.group ?? ""} ${o.value}`.toLowerCase().includes(q)) : options;
   }, [options, query]);
   const extra = props.custom && query.trim() && !options.some((o) => o.value === query.trim()) ? query.trim() : null;
 
+  const ask = (q: string) => {
+    setQuery(q);
+    props.onQuery?.(q);
+  };
   const pick = (v: string) => {
     onChange(v);
     pop.current?.hidePopover();
@@ -124,11 +144,11 @@ export function Select(props: SelectProps) {
         onToggle={(e) => {
           const on = e.newState === "open";
           setOpen(on);
-          if (!on) setQuery("");
+          if (!on) ask("");
         }}>
         {open && searchable && (
           <input ref={search} class="select-search" placeholder={props.custom ? t("editor.search_or_type") : t("editor.search")} value={query}
-            aria-label={t("editor.search_the_list")} onInput={(e) => setQuery(e.currentTarget.value)} />
+            aria-label={t("editor.search_the_list")} onInput={(e) => ask(e.currentTarget.value)} />
         )}
         {open && (
           <div class="select-list" role="listbox" ref={list}>
@@ -154,7 +174,7 @@ export function Select(props: SelectProps) {
                 <Icon name="plus" size={16} /><span class="select-text">{t("editor.use_value", { value: extra })}</span>
               </button>
             )}
-            {!props.loading && !shown.length && !extra && <p class="select-empty">{t("editor.nothing_matches")}</p>}
+            {!props.loading && !shown.length && !extra && <p class="select-empty">{props.note ?? t("editor.nothing_matches")}</p>}
           </div>
         )}
       </div>
@@ -162,7 +182,7 @@ export function Select(props: SelectProps) {
   );
 }
 
-export function Modal(props: { title: string; onClose: () => void; wide?: boolean; children: ComponentChildren; footer?: ComponentChildren }) {
+export function Modal(props: { title: string; onClose: () => void; wide?: boolean; locked?: boolean; class?: string; children: ComponentChildren; footer?: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -174,11 +194,12 @@ export function Modal(props: { title: string; onClose: () => void; wide?: boolea
     }
   }, []);
   return (
-    <dialog ref={ref} class={`modal${props.wide ? " wide" : ""}`} aria-label={props.title} onClose={props.onClose}
-      onClick={(e) => e.target === ref.current && ref.current?.close() }>
+    <dialog ref={ref} class={`modal${props.wide ? " wide" : ""}${props.class ? ` ${props.class}` : ""}`} aria-label={props.title} onClose={props.onClose}
+      onCancel={(e) => { if (props.locked) e.preventDefault(); }}
+      onClick={(e) => !props.locked && e.target === ref.current && ref.current?.close() }>
       <header class="modal-head">
         <h2>{props.title}</h2>
-        <button type="button" class="mini" aria-label={t("editor.close")} onClick={() => ref.current?.close()}><Icon name="x" size={16} /></button>
+        <button type="button" class="mini" disabled={props.locked} aria-label={t("editor.close")} onClick={() => ref.current?.close()}><Icon name="x" size={16} /></button>
       </header>
       <div class="modal-body">{props.children}</div>
       {props.footer && <footer class="modal-foot">{props.footer}</footer>}
@@ -256,14 +277,22 @@ export function Track({ value, min, max, step = (max - min) / 20, onChange, labe
 
 export const ACCENTS = ["#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"];
 
-export function AccentPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+// `auto` adds a first swatch for the value "system": a color the app follows rather than one the owner picked.
+export function AccentPicker({ value, onChange, auto }: {
+  value: string; onChange: (c: string) => void; auto?: { color: string; label: string; icon: string };
+}) {
+  const custom = !ACCENTS.includes(value) && !(auto && value === "system");
   return (
     <span class="swatches accents">
+      {auto && (
+        <button type="button" class={`swatch auto${value === "system" ? " on" : ""}`} style={{ "--c": auto.color }} aria-label={auto.label} title={auto.label}
+          aria-pressed={value === "system"} onClick={() => onChange("system")}><Icon name={auto.icon} size={16} /></button>
+      )}
       {ACCENTS.map((c) => (
         <button type="button" key={c} class={`swatch${value === c ? " on" : ""}`} style={{ "--c": c }} aria-label={t("editor.color_c", { c })}
           aria-pressed={value === c} onClick={() => onChange(c)} />
       ))}
-      <ColorPop value={ACCENTS.includes(value) ? "" : value} active={!ACCENTS.includes(value)} label={t("editor.other_accent_color")} onChange={(c) => c && onChange(c)} />
+      <ColorPop value={custom ? value : ""} active={custom} label={t("editor.other_accent_color")} onChange={(c) => c && onChange(c)} />
     </span>
   );
 }

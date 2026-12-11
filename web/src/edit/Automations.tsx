@@ -2,14 +2,16 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { api, deck, say, type Action, type Sequence } from "../core/store";
-import { ActionList, CondList, condText, root, type Cond } from "./Logic";
-import { carried, Palette, type PaletteItem } from "./Palette";
+import { api, deck, say, type Action, type PluginInfo, type Sequence } from "../core/store";
+import { ActionList, CondList, condsText, root, type Cond } from "./Logic";
+import { Palette, type PaletteItem } from "./Palette";
+import { zone } from "./drag";
 import { dialog, mutate, saving, uid } from "./model";
 import { variableOptions } from "./Fields";
 import { Apis } from "./Apis";
 import { Sequences } from "./Sequences";
-import { missing, TEMPLATES, type Template } from "./templates";
+import { blocking, CATEGORIES, TEMPLATES, usesOf, type Category, type Template } from "./templates";
+import { WidgetSetup } from "./WidgetSetup";
 import { Modal, Select, Switch, Toast } from "./ui";
 import { VisionSourceContent } from "./Vision";
 import { describeVision, type VisionRole, type VisionSource } from "./VisionAutomation";
@@ -82,8 +84,7 @@ function describe(a: Automation): string {
   if (tr.kind === "timer") return tr.timer ? t("automate.when_name_ends", { name: timerWidgets().find((o) => o.value === tr.timer)?.label ?? tr.timer }) : t("automate.when_any_timer_ends");
   if (tr.kind === "change") return tr.path ? t("automate.when_path_changes", { path: tr.path }) : t("automate.pick_a_value");
   if (tr.kind === "when") {
-    const conds = (tr.conds ?? []).filter((c) => c.path);
-    return conds.length ? conds.map(condText).join(tr.join === "or" ? ` ${t("logic.or")} ` : ` ${t("logic.and")} `) : t("logic.condition_to_pick_2");
+    return condsText(tr.conds ?? [], tr.join) || t("logic.condition_to_pick_2");
   }
   const days = tr.days?.length && tr.days.length < 7 ? tr.days.map((d) => dayName(d, "long")).join(", ") : t("logic.every_day");
   return t("logic.at_time_days", { time: tr.at || "--:--", days });
@@ -118,12 +119,10 @@ export function Step({ icon, title, hint, children, aside }: { icon: string; tit
 
 function TriggerStep({ tr, onChange, onVision }: { tr: Trigger; onChange: (p: Partial<Trigger>) => void; onVision: () => void }) {
   const vars = variableOptions();
-  const [hot, setHot] = useState(false);
   return (
     <Step icon={kindIcon(tr.kind)} title={t("automate.step_when")}>
-      <div class={`kinds${hot ? " hot" : ""}`} role="radiogroup" aria-label={t("logic.trigger")}
-        onDragOver={(e) => { if (carried.pick?.kind === "trigger") { e.preventDefault(); setHot(true); } }} onDragLeave={() => setHot(false)}
-        onDrop={() => { if (carried.pick?.kind === "trigger") onChange(withKind(tr, carried.pick.id as Kind)); setHot(false); }}>
+      <div class="kinds" role="radiogroup" aria-label={t("logic.trigger")}
+        ref={zone({ accepts: (c) => c.kind === "trigger", drop: (c) => { if (c.kind === "trigger") onChange(withKind(tr, c.id as Kind)); } })}>
         {KINDS.map(({ kind, icon, name, hint }) => (
           <button type="button" key={kind} role="radio" aria-checked={tr.kind === kind} class={`kind${tr.kind === kind ? " on" : ""}`}
             onClick={() => kind === "vision" ? onVision() : onChange(withKind(tr, kind))}>
@@ -274,7 +273,7 @@ function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
               if (editVision.role === "trigger") {
                 onChange({ ...a, enabled: false, review: true, trigger: probe });
               } else {
-                const conds = [...(a.only?.conds ?? [])];
+                const conds = (a.only?.conds ?? []).map(({ link: _, ...c }) => c);
                 const index = editVision.index ?? conds.length;
                 conds[index] = { path: "", op: "true", vision: probe };
                 onChange({ ...a, enabled: false, review: true, only: { conds, join: a.only?.join ?? "and" } });
@@ -363,39 +362,124 @@ export function Empty({ icon, title, text, children }: { icon: string; title: st
   );
 }
 
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale());
+const tplName = (tpl: Template) => t(`automate.tpl_${tpl.id}`);
+
+function TemplateCard({ tpl, uses, onUse, onSetup }: {
+  tpl: Template; uses: PluginInfo[]; onUse: () => void; onSetup: (p: PluginInfo) => void;
+}) {
+  const blocked = blocking(uses);
+  const first = blocked[0];
+  const installed = first && !!first.actions;
+  return (
+    <li class={`tpl${first ? " blocked" : ""}`}>
+      <div class="tpl-body">
+        <div class="tpl-top">
+          <span class="tpl-icon" aria-hidden="true"><Icon name={tpl.icon} size={18} /></span>
+          <span class="tpl-kind">
+            <Icon name={tpl.kind === "automation" ? "bolt" : "play"} size={12} />
+            {t(tpl.kind === "automation" ? "automate.kind_label_automation" : "automate.kind_label_sequence")}
+          </span>
+        </div>
+        <h4>{tplName(tpl)}</h4>
+        <p>{t(`automate.tpl_${tpl.id}_desc`)}</p>
+      </div>
+      {uses.length > 0 && (
+        <ul class="tpl-uses" role="list">
+          {uses.map((p) => {
+            const off = blocked.includes(p);
+            return (
+              <li key={p.id} class={`tpl-ext${off ? " off" : ""}`}
+                title={off ? t(p.enabled ? "automate.ext_needs_setup" : "automate.ext_off", { name: p.name }) : undefined}>
+                <Icon name={p.icon || "puzzle"} size={12} />
+                {off ? t("automate.needs", { names: p.name }) : p.name}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div class="tpl-foot">
+        {!first
+          ? <button type="button" class="btn small" onClick={onUse}><Icon name="plus" size={14} />{t("automate.use_this_template")}</button>
+          : installed
+            ? <button type="button" class="btn small" onClick={() => onSetup(first)}>
+              <Icon name={first.enabled ? "settings" : "power"} size={14} />
+              {t(first.enabled ? "automate.set_up_name" : "automate.turn_on_name", { name: first.name })}
+            </button>
+            : <button type="button" class="btn small" onClick={() => (dialog.value = "plugins")}><Icon name="store" size={14} />{t("automate.get_the_extension")}</button>}
+      </div>
+    </li>
+  );
+}
+
 function Templates({ onUse }: { onUse: (tpl: Template) => void }) {
   const [only, setOnly] = useState<"all" | Template["kind"]>("all");
-  const shown = TEMPLATES.filter((x) => only === "all" || x.kind === only).map((tpl) => ({ tpl, needs: missing(tpl) }))
-    .sort((a, b) => Math.sign(a.needs.length) - Math.sign(b.needs.length));
+  const [query, setQuery] = useState("");
+  const [cat, setCat] = useState<"all" | Category>("all");
+  const [setup, setSetup] = useState<PluginInfo>();
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const all = TEMPLATES.map((tpl) => ({ tpl, uses: usesOf(tpl) }));
+  const pool = all.filter(({ tpl, uses }) => {
+    if (only !== "all" && tpl.kind !== only) return false;
+    const text = fold(`${tplName(tpl)} ${t(`automate.tpl_${tpl.id}_desc`)} ${t(`automate.tpl_group_${tpl.cat}`)} ${uses.map((p) => p.name).join(" ")}`);
+    return words.every((w) => text.includes(w));
+  });
+  const count = (c: Category) => pool.filter((x) => x.tpl.cat === c).length;
+  const shown = pool.filter((x) => cat === "all" || x.tpl.cat === cat);
+  const sections = CATEGORIES.filter((c) => cat === "all" || c.id === cat)
+    .map((c) => ({ ...c, items: shown.filter((x) => x.tpl.cat === c.id).sort((a, b) => Math.sign(blocking(a.uses).length) - Math.sign(blocking(b.uses).length)) }))
+    .filter((s) => s.items.length);
   return (
-    <div class="studio-page">
+    <div class="studio-page tpl-page">
       <header class="studio-page-head">
         <div>
           <h2>{t("automate.templates")}</h2>
           <p>{t("automate.templates_intro")}</p>
+        </div>
+        <p class="tpl-count" role="status">
+          {shown.length === TEMPLATES.length ? t("automate.n_templates", { n: TEMPLATES.length }) : t("automate.n_of_total", { n: shown.length, total: TEMPLATES.length })}
+        </p>
+      </header>
+      <div class="tpl-tools">
+        <div class="tpl-search" role="search">
+          <Icon name="search" size={16} />
+          <input type="search" value={query} spellcheck={false} autoComplete="off" aria-label={t("automate.search_templates")}
+            placeholder={t("automate.search_templates")} onInput={(e) => setQuery(e.currentTarget.value)} />
         </div>
         <div class="segmented small" role="radiogroup" aria-label={t("automate.templates")}>
           {([["all", "automate.show_all"], ["automation", "automate.show_automation"], ["sequence", "automate.show_sequence"]] as const).map(([k, label]) => (
             <button type="button" key={k} role="radio" aria-checked={only === k} class={only === k ? "on" : ""} onClick={() => setOnly(k)}>{t(label)}</button>
           ))}
         </div>
-      </header>
-      <ul class="tpl-grid" role="list">
-        {shown.map(({ tpl, needs }) => {
-          return (
-            <li key={tpl.id} class="tpl">
-              <span class="tpl-icon"><Icon name={tpl.icon} size={20} /></span>
-              <span class="tpl-kind">{t(tpl.kind === "automation" ? "automate.kind_label_automation" : "automate.kind_label_sequence")}</span>
-              <h3>{t(tpl.name)}</h3>
-              <p>{t(tpl.desc)}</p>
-              {needs.length > 0 && <span class="tpl-needs"><Icon name="puzzle" size={13} />{t("automate.needs", { names: needs.join(", ") })}</span>}
-              {needs.length
-                ? <button type="button" class="btn" onClick={() => (dialog.value = "plugins")}>{t("automate.get_the_extension")}</button>
-                : <button type="button" class="btn primary" onClick={() => onUse(tpl)}><Icon name="plus" size={14} />{t("automate.use_this_template")}</button>}
-            </li>
-          );
-        })}
-      </ul>
+      </div>
+      <div class="chips tpl-cats" role="group" aria-label={t("automate.template_category")}>
+        <button type="button" class={`chip${cat === "all" ? " on" : ""}`} aria-pressed={cat === "all"} onClick={() => setCat("all")}>
+          {t("automate.show_all")}<span class="chip-sub">{pool.length}</span>
+        </button>
+        {CATEGORIES.map((c) => (
+          <button type="button" key={c.id} class={`chip${cat === c.id ? " on" : ""}`} aria-pressed={cat === c.id} disabled={!count(c.id)} onClick={() => setCat(c.id)}>
+            <Icon name={c.icon} size={14} />{t(`automate.tpl_group_${c.id}`)}<span class="chip-sub">{count(c.id)}</span>
+          </button>
+        ))}
+      </div>
+      {!sections.length && (
+        <div class="tpl-none">
+          <p class="hint">{t("automate.no_matching_templates")}</p>
+          <button type="button" class="btn small" onClick={() => { setQuery(""); setCat("all"); setOnly("all"); }}>
+            <Icon name="refresh" size={14} />{t("automate.show_all_templates")}
+          </button>
+        </div>
+      )}
+      {sections.map((s) => (
+        <section key={s.id} class="tpl-section" aria-labelledby={`tpl-${s.id}`}>
+          <h3 id={`tpl-${s.id}`}><Icon name={s.icon} size={16} />{t(`automate.tpl_group_${s.id}`)}<span>{s.items.length}</span></h3>
+          <ul class="tpl-grid" role="list">
+            {s.items.map(({ tpl, uses }) => <TemplateCard key={tpl.id} tpl={tpl} uses={uses} onUse={() => onUse(tpl)} onSetup={setSetup} />)}
+          </ul>
+        </section>
+      ))}
+      {setup && <WidgetSetup plugin={setup} type="" close={() => setSetup(undefined)}
+        done={() => say(t("automate.ext_ready", { name: setup.name }))} />}
     </div>
   );
 }
@@ -436,7 +520,7 @@ export function AutomationStudio({ onClose }: { onClose: () => void }) {
   const go = (next: Tab, id?: string) => { setTab(next); setPick(id); };
   const use = (tpl: Template) => {
     const { actions, ...rest } = tpl.make();
-    const name = t(tpl.name);
+    const name = tplName(tpl);
     if (tpl.kind === "sequence") {
       const s: Sequence = { id: uid(), name, actions };
       mutate((d) => (d.sequences = [...(d.sequences ?? []), s]));

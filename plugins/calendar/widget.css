@@ -1,0 +1,369 @@
+/* One hue: the theme tokens only. Ongoing and today are the only accented things. */
+.cal-agenda,
+.cal-next,
+.cal-month {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.cal-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-head svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.cal-head svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.cal-head span::first-letter,
+.cal-day::first-letter,
+.cal-mini-day::first-letter {
+  text-transform: uppercase;
+}
+
+/* Agenda rows */
+.cal-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.cal-list ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-day {
+  display: block;
+  padding: 2px 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-ev {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 4px 0;
+}
+
+.cal-time {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cal-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(14px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-where,
+.cal-from {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-on .cal-time {
+  color: var(--accent-hi);
+}
+
+/* Next up */
+.cal-next {
+  justify-content: center;
+  gap: 4px;
+}
+
+.cal-label {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.cal-busy .cal-label {
+  color: var(--accent-hi);
+}
+
+.cal-big {
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(22px * var(--ts, 1));
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-sub {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cal-when {
+  color: var(--text);
+}
+
+.cal-range {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-then {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Month */
+.cal-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  text-align: center;
+}
+
+.cal-wd {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-cell b {
+  font-weight: 400;
+}
+
+.cal-past {
+  color: var(--text-2);
+}
+
+.cal-today {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cal-dots {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+}
+
+.cal-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+.cal-today .cal-dots i {
+  background: var(--on-accent);
+}
+
+.cal-mini {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  text-align: center;
+}
+
+.cal-mini b {
+  font-size: calc(clamp(20px, min(40cqh, 44cqw), 56px) * var(--ts, 1));
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-mini-day,
+.cal-mini-count {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sheet: the agenda sits on a tile panel */
+.cal-sheet .cal-list {
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--tile);
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.cal-full .cal-ev {
+  min-height: 48px;
+  align-content: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cal-full ul li:last-child {
+  border-bottom: 0;
+}
+
+.cal-full .cal-time {
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.cal-full .cal-title {
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.cal-full .cal-day {
+  padding-top: 12px;
+  font-size: calc(14px * var(--ts, 1));
+}
+
+/* Tight tiles */
+@container (max-height: 170px) {
+  .cal-big {
+    font-size: calc(18px * var(--ts, 1));
+  }
+}
+
+@container (max-width: 190px), (max-height: 170px) {
+  .cal-month .cal-head,
+  .cal-grid {
+    display: none;
+  }
+
+  .cal-mini {
+    display: flex;
+  }
+}
+
+@container (max-width: 150px) {
+  .cal-agenda,
+  .cal-next,
+  .cal-month {
+    padding: 10px 12px;
+  }
+
+  .cal-ev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cal-where,
+  .cal-from {
+    grid-column: 1;
+  }
+
+  .cal-where,
+  .cal-range,
+  .cal-then {
+    display: none;
+  }
+
+  .cal-big {
+    font-size: calc(16px * var(--ts, 1));
+  }
+}
+
+@container (max-height: 120px) {
+  .cal-agenda .cal-head,
+  .cal-then,
+  .cal-where {
+    display: none;
+  }
+}
+
+@container (max-height: 74px) {
+  .cal-agenda,
+  .cal-next,
+  .cal-month {
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+  }
+
+  .cal-label,
+  .cal-day,
+  .cal-mini-day,
+  .cal-mini-count {
+    display: none;
+  }
+
+  .cal-ev {
+    padding: 0;
+  }
+
+  .cal-big {
+    font-size: calc(15px * var(--ts, 1));
+  }
+
+  .cal-sub {
+    font-size: calc(12px * var(--ts, 1));
+  }
+
+  .cal-mini b {
+    font-size: calc(clamp(18px, min(60cqh, 40cqw), 32px) * var(--ts, 1));
+  }
+}

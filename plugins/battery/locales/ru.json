@@ -1,0 +1,16 @@
+{
+  "battery.batteries": "Батареи",
+  "battery.battery_level_of_wireless_mice_headsets": "Заряд беспроводных мышей, гарнитур, телефонов и геймпадов.",
+  "battery.warn_below_this_level": "Предупреждать ниже этого уровня (%)",
+  "battery.use_0_to_turn_warnings_off": "0 — без предупреждений.",
+  "battery.devices_to_show": "Показываемые устройства",
+  "battery.leave_empty_to_show_connected_devices": "Оставьте пустым, чтобы показывать подключённые устройства. Выбранное здесь устройство Bluetooth остаётся на экране после отключения с последним известным уровнем заряда.",
+  "battery.bluetooth_device": "Устройство Bluetooth",
+  "battery.xbox_controller_n": "Геймпад Xbox {n}",
+  "battery.low_battery_name": "Низкий заряд: {name}",
+  "battery.level_left": "Осталось {level}%.",
+  "battery.disconnected": "отключено,",
+  "battery.level": "{level}%",
+  "battery.no_wireless_devices": "Нет беспроводных устройств",
+  "battery.connected_mice_headsets_and_controllers_show": "Здесь появятся подключённые мыши, гарнитуры и геймпады с их зарядом."
+}

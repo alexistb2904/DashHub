@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Notifikasi",
+  "notifications.mac_extension_only": "Menampilkan notifikasi ekstensi DashHub. Notifikasi sistem macOS tidak tersedia.",
+  "notifications.shows_windows_and_extension_notifications_as": "Menampilkan notifikasi Windows dan ekstensi, sebagai banner dan dalam daftar.",
+  "notifications.show_a_banner_when_one_arrives": "Tampilkan banner saat notifikasi masuk",
+  "notifications.banner_duration_in_seconds": "Durasi banner dalam detik",
+  "notifications.tap_opens_the_app_on_the_pc": "Mengetuk notifikasi membuka aplikasinya di PC",
+  "notifications.tap_opens_the_app_hint": "Hanya Windows. Aplikasi terbuka atau muncul ke depan, tetapi tidak langsung di pesan tersebut: Windows tidak mengizinkan DashHub mengklik notifikasinya sendiri. Notifikasi agen selalu membuka sesinya di layar.",
+  "notifications.open_its_app_on_the_pc": "Buka aplikasinya di PC",
+  "notifications.apps_text": "Aplikasi",
+  "notifications.all": "Semua",
+  "notifications.only_those_in_the_list": "Hanya yang ada di daftar",
+  "notifications.all_except_those_in_the_list": "Semua kecuali yang ada di daftar",
+  "notifications.app_list": "Daftar aplikasi",
+  "notifications.dismiss_a_notification": "Tutup notifikasi",
+  "notifications.notification": "Notifikasi",
+  "notifications.nothing_new": "Tidak ada yang baru",
+  "notifications.notifications_from_windows_and_your_extensions": "Notifikasi dari Windows dan ekstensi Anda muncul di sini."
+}

@@ -6,6 +6,8 @@ import { Icon, ICONS } from "../core/icons";
 import { paths, resolve } from "../core/logic";
 import { actionMeta, api, controlMeta, deck, paint, playSound, plugins, say, state, type Field } from "../core/store";
 import { LABEL_SPOTS, MAX_LABELS, keyLabels, storeLabels, type KeyLabel } from "../widgets/labels";
+import { editorPlugins } from "./catalog";
+import { CodeField } from "./Code";
 import { ActionList, States } from "./Logic";
 import { ColorPop, Modal, Select, Switch, Track, type Option } from "./ui";
 
@@ -64,8 +66,13 @@ const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => 
 const toOptions = (choices: [any, string, string?][] = []): Option[] => choices.map(([value, label, group]) => ({ value: String(value), label, group }));
 
 export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
-  // A field with `when` only makes sense while the switch it names is on.
-  const fields = all.filter((f) => !f.when || Boolean(values[f.when] ?? all.find((x) => x.key === f.when)?.default));
+  // A field with `when` only makes sense while the switch it names is on, or, written "key=a|b", while that field holds one of those values.
+  const shown = (when: string) => {
+    const [key, wanted] = when.split("=");
+    const value = values[key] ?? all.find((x) => x.key === key)?.default;
+    return wanted === undefined ? Boolean(value) : wanted.split("|").includes(String(value ?? ""));
+  };
+  const fields = all.filter((f) => !f.when || shown(f.when));
   const advanced = fields.filter((f) => f.advanced);
   return (
     <div class="fields">
@@ -131,11 +138,16 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
     case "textarea":
       control = <textarea id={id} rows={3} value={value ?? ""} onInput={(e) => set(e.currentTarget.value)} />;
       break;
+    case "code":
+      control = <CodeField id={id} label={f.label} value={value ?? ""} values={values} set={set} />;
+      break;
     case "number":
       control = <input id={id} type="number" value={value ?? ""} onInput={(e) => set(e.currentTarget.value === "" ? null : Number(e.currentTarget.value))} />;
       break;
     case "secret":
-      control = <input id={id} type="password" autocomplete="off" placeholder={t("editor.leave_empty_to_keep_the_current")} value={value ?? ""} onInput={(e) => set(e.currentTarget.value)} />;
+      control = <input id={id} type="password" autocomplete="off"
+        placeholder={f.required ? undefined : t("editor.leave_empty_to_keep_the_current")}
+        value={value ?? ""} onInput={(e) => set(e.currentTarget.value)} />;
       break;
     case "select":
       control = <Select id={id} value={String(value ?? "")} options={toOptions(f.choices)} onChange={set} />;
@@ -177,7 +189,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
     case "remote":
       control = f.multi
         ? <RemoteList field={f} value={value ?? []} values={values} set={set} />
-        : <RemoteField id={id} field={f} value={value ?? ""} values={values} set={set} />;
+        : <RemoteField id={id} field={f} value={value ?? ""} values={values} onChange={onChange} />;
       break;
     case "condition":
       control = <ConditionField value={value} set={set} />;
@@ -211,7 +223,11 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
       );
       break;
     case "list":
-      control = <ListField value={value ?? []} suggestions={f.source ? resolve(state.value, f.source) ?? [] : []} set={set} />;
+      control = <ListField value={value ?? []} set={set}
+        options={(f.source ? resolve(state.value, f.source) ?? [] : []).map((s: string) => ({ value: s, label: s }))} />;
+      break;
+    case "paths":
+      control = <ListField value={value ?? []} options={variableOptions()} set={set} />;
       break;
     case "keys":
       control = <KeysField id={id} value={value ?? ""} set={set} />;
@@ -326,41 +342,71 @@ function ColorField({ value, set, colors, label }: { value: string; set: (v: str
   );
 }
 
-function RemoteField({ id, field, value, values, set }: { id: string; field: Field; value: string; values: Values; set: (v: string) => void }) {
-  const url = (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(values[key] ?? ""));
+const SEARCH_DELAY = 300;
+const SEARCH_MIN = 2;
+
+function useRemote(field: Field, values: Values) {
+  const searching = (field.url ?? "").includes("{query}");
+  const min = field.min_chars ?? SEARCH_MIN;
+  const wait = field.debounce ?? SEARCH_DELAY;
+  const [typed, setTyped] = useState("");
+  const [sent, setSent] = useState("");
   const [options, setOptions] = useState<Option[] | null>(null);
   const [error, setError] = useState("");
+  const q = typed.trim();
+  const url = searching && sent.length < min ? null
+    : (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(searching && key === "query" ? sent : values[key] ?? ""));
   useEffect(() => {
-    let alive = true;
-    setOptions(null);
+    const timer = setTimeout(() => setSent(q), q ? wait : 0);
+    return () => clearTimeout(timer);
+  }, [q, wait]);
+  useEffect(() => {
     setError("");
-    api<Option[]>("GET", url).then((list) => alive && setOptions(list)).catch((e) => alive && (setOptions([]), setError(e.message)));
-    return () => { alive = false; };
+    if (url === null) return setOptions([]);
+    const stop = new AbortController();
+    setOptions(null);
+    api<Option[]>("GET", url, undefined, stop.signal)
+      .then((list) => stop.signal.aborted || setOptions(list))
+      .catch((e) => { if (!stop.signal.aborted) { setOptions([]); setError(e.message); } });
+    return () => stop.abort();
   }, [url]);
+  const waiting = searching && q !== sent;
+  const short = searching && q.length < min;
+  const loading = !short && (waiting || options === null);
+  // "Choose above first" only when the list waits on another field that is still empty.
+  const blocked = [...(field.url ?? "").matchAll(/\{(\w+)\}/g)].some(([, key]) => key !== "query" && !values[key]);
+  return {
+    empty: !searching && !loading && !(options ?? []).length ? t(blocked ? "editor.choose_above_first" : "editor.nothing_to_choose_yet") : undefined,
+    options: waiting ? [] : options ?? [],
+    loading,
+    searching,
+    error,
+    note: error || (short ? t("editor.type_to_search", { n: min }) : searching ? t("editor.nothing_matches_query", { query: q }) : undefined),
+    onQuery: searching ? setTyped : undefined,
+  };
+}
+
+function RemoteField({ id, field, value, values, onChange }: { id: string; field: Field; value: string; values: Values; onChange: Change }) {
+  const remote = useRemote(field, values);
+  const labelKey = `${field.key}_label`;
+  const kept = typeof values[labelKey] === "string" && values[labelKey] ? { value, label: values[labelKey] as string } : undefined;
+  const pick = (v: string) => {
+    const label = remote.options.find((o) => o.value === v)?.label ?? (v === value ? kept?.label : undefined);
+    onChange({ [field.key]: v, ...(remote.searching ? { [labelKey]: label } : {}) });
+  };
   return (
     <>
-      <Select id={id} value={value} onChange={set} options={options ?? []} loading={options === null} search custom={field.custom}
-        placeholder={options && !options.length ? t("editor.nothing_to_choose_yet") : t("editor.choose")} />
-      {error && <span class="hint">{error}</span>}
+      <Select id={id} value={value} onChange={pick} options={remote.options} loading={remote.loading} search custom={field.custom}
+        onQuery={remote.onQuery} note={remote.note} selected={kept}
+        placeholder={remote.empty ?? t("editor.choose")} />
+      {remote.error && <span class="hint">{remote.error}</span>}
     </>
   );
 }
 
-function useRemote(field: Field, values: Values) {
-  const url = (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(values[key] ?? ""));
-  const [options, setOptions] = useState<Option[] | null>(null);
-  useEffect(() => {
-    let alive = true;
-    setOptions(null);
-    api<Option[]>("GET", url).then((list) => alive && setOptions(list)).catch(() => alive && setOptions([]));
-    return () => { alive = false; };
-  }, [url]);
-  return options;
-}
-
 function RemoteList({ field, value, values, set }: { field: Field; value: Option[]; values: Values; set: (v: Option[]) => void }) {
-  const options = useRemote(field, values);
-  const free = (options ?? []).filter((o) => !value.some((v) => v.value === o.value));
+  const remote = useRemote(field, values);
+  const free = remote.options.filter((o) => !value.some((v) => v.value === o.value));
   return (
     <>
       {value.length > 0 && (
@@ -372,9 +418,10 @@ function RemoteList({ field, value, values, set }: { field: Field; value: Option
           ))}
         </span>
       )}
-      <Select value="" adder search options={free} loading={options === null}
-        placeholder={options && !options.length ? t("editor.choose_above_first") : t("editor.add")}
+      <Select value="" adder search options={free} loading={remote.loading} onQuery={remote.onQuery} note={remote.note}
+        placeholder={remote.empty ?? t("editor.add")}
         onChange={(id) => { const o = free.find((x) => x.value === id); if (o) set([...value, { value: o.value, label: o.label, ...(o.group ? { group: o.group } : {}) }]); }} />
+      {remote.error && <span class="hint">{remote.error}</span>}
     </>
   );
 }
@@ -399,7 +446,7 @@ function ConditionField({ value, set }: { value?: { path?: string; op?: string; 
   );
 }
 
-function ListField({ value, suggestions, set }: { value: string[]; suggestions: string[]; set: (v: string[]) => void }) {
+function ListField({ value, options, set }: { value: string[]; options: Option[]; set: (v: string[]) => void }) {
   return (
     <>
       {value.length > 0 && (
@@ -412,7 +459,7 @@ function ListField({ value, suggestions, set }: { value: string[]; suggestions: 
         </span>
       )}
       <Select value="" adder custom placeholder={t("editor.add")} onChange={(v) => v && !value.includes(v) && set([...value, v])}
-        options={suggestions.filter((s) => !value.includes(s)).map((s) => ({ value: s, label: s }))} />
+        options={options.filter((o) => !value.includes(o.value))} />
     </>
   );
 }
@@ -709,7 +756,7 @@ function IconField({ value, set }: { value: string; set: (v: string) => void }) 
 
 function ControlField({ value, values, onChange }: { value: string; values: Values; onChange: Change }) {
   const meta = controlMeta.value.get(value);
-  const options = plugins.value.flatMap((p) => p.controls.map((c) => ({ value: c.id, label: c.label, group: p.name, icon: c.icon ?? p.icon })));
+  const options = editorPlugins.value.flatMap((p) => p.controls.map((c) => ({ value: c.id, label: c.label, group: p.name, icon: c.icon ?? p.icon })));
   return (
     <>
       <div class="field">

@@ -54,5 +54,7 @@
   "profiles.to_approve": "Turned off until you approve them",
   "profiles.to_approve_hint": "This profile was imported. These items can control your PC, your home or your accounts, so they stay off until you turn them on.",
   "profiles.turn_them_on": "Turn them on",
-  "profiles.one_page": "1 page"
+  "profiles.one_page": "1 page",
+  "profiles.from_catalogue": "New profile from the catalogue",
+  "profiles.profile_created": "Profile created: {name}"
 }

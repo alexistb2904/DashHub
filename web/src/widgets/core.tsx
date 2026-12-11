@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookup, pathOf, render, resolve, test, testAll } from "../core/logic";
@@ -185,7 +185,10 @@ function Button({ w }: WidgetProps) {
 function Slider({ w }: WidgetProps) {
   const meta = controlMeta.value.get(w.control);
   const s = state.value;
-  const remote = meta?.value ? Number(lookup(s, meta.value, w) ?? 0) : 0;
+  const brightness = w.control === "brightness.level";
+  const display = w.display || "all";
+  const level = brightness ? s.brightness?.levels?.[display] : meta?.value ? lookup(s, meta.value, w) : 0;
+  const remote = Number(level ?? 0);
   const muted = meta?.muted ? Boolean(lookup(s, meta.muted, w)) : false;
   const [local, setLocal] = useState<number | null>(null);
   const drag = useRef<{ from: number; value: number; moved: boolean } | null>(null);
@@ -226,6 +229,11 @@ function Slider({ w }: WidgetProps) {
     if (local !== null && !drag.current && Math.abs(remote - local) < 0.02) setLocal(null);
   }, [remote, local]);
   useEffect(() => () => clearTimeout(hold.current), []);
+  if (brightness && level == null) {
+    const reason = s.brightness?.displays?.find((item: { id: string }) => item.id === display)?.reason ??
+      s.brightness?.displays?.[0]?.reason;
+    return <Empty icon="sun" title={w.label || meta?.label || ""} hint={reason || s.brightness?.unavailable} />;
+  }
 
   const at = (e: PointerEvent) => (vertical ? -e.clientY : e.clientX);
   const design = w.design || "fill";
@@ -673,6 +681,59 @@ function Web({ w }: WidgetProps) {
   );
 }
 
+// The page gets `dashhub.state` (the values it may read), `dashhub.on(fn)` and `dashhub.press()`, which runs the actions set
+// on the widget. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
+const BRIDGE = `<script>(function(){var l=[];window.dashhub={state:{},on:function(f){l.push(f);try{f(window.dashhub.state)}catch(e){}},
+press:function(){parent.postMessage({dashhub:"press"},"*")}};addEventListener("message",function(e){var d=e.data;
+if(!d||d.dashhub!=="state")return;window.dashhub.state=d.state;l.forEach(function(f){try{f(d.state)}catch(x){}})})})();</script>`;
+
+// A name the code writes in quotes, such as s["media.title"], is shared as if it were listed: the owner wrote both.
+const namedIn = (code: string) => [...code.matchAll(/["'`]([a-z_][\w-]*(?:\.[\w%-]+)+)["'`]/gi)].map((m) => m[1]);
+
+// The deck's colours as CSS variables, each resolved to a plain colour first (the deck's own variables refer to others the
+// page doesn't have). Only plain colour text is copied, so nothing can break out of the style block.
+const THEME = ["--accent", "--accent-hi", "--on-accent", "--ground", "--tile", "--raise", "--line", "--text", "--text-2"];
+function theme() {
+  const probe = document.createElement("i");
+  probe.style.display = "none";
+  document.body.append(probe);
+  const out = THEME.map((name) => {
+    probe.style.color = `var(${name})`;
+    const value = getComputedStyle(probe).color;
+    return /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value) ? `${name}:${value};` : "";
+  }).join("");
+  probe.remove();
+  // A frame whose colour scheme differs from the deck's gets an opaque white backdrop, so the page takes the deck's.
+  const scheme = getComputedStyle(document.documentElement).colorScheme;
+  return /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
+}
+
+function CustomHtml({ w }: WidgetProps) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Read once: a new value would reload the page (the accent follows the album cover).
+  const colours = useMemo(theme, []);
+  const code: string = w.html ?? "";
+  const listed: string[] = Array.isArray(w.paths) ? w.paths : [];
+  const paths = useMemo(() => [...new Set([...listed, ...namedIn(code)])], [code, listed.join("\n")]);
+  const values = Object.fromEntries(paths.filter(Boolean).map((p) => [p, resolve(state.value, p)]));
+  const json = JSON.stringify(values);
+  const post = () => frame.current?.contentWindow?.postMessage({ dashhub: "state", state: values }, "*");
+  useEffect(post, [json]);
+  const pressable = (w.actions ?? []).length > 0;
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || e.data?.dashhub !== "press" || editing.value || !pressable) return;
+      fetch(`/api/press/${encodeURIComponent(w.id)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    };
+    addEventListener("message", onMessage);
+    return () => removeEventListener("message", onMessage);
+  }, [w.id, pressable]);
+  if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${BRIDGE}</head><body>${code}</body></html>`;
+  return <iframe ref={frame} class={`html-frame${w.transparent ? " is-clear" : ""}`} srcdoc={doc} title={w.label || t("hub.custom_html")} sandbox="allow-scripts" onLoad={post} />;
+}
+
 function SystemStats({ w }: WidgetProps) {
   const all = stats(state.value);
   const keys: string[] = w.metrics?.length ? w.metrics : ["cpu", "ram", "vram"];
@@ -762,6 +823,7 @@ registerWidget("gauge", Gauge);
 registerWidget("graph", Graph);
 registerWidget("text", Text);
 registerWidget("web", Web);
+registerWidget("html", CustomHtml);
 registerWidget("system.stats", SystemStats);
 registerWidget("rings", Rings);
 

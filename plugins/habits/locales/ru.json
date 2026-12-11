@@ -1,0 +1,21 @@
+{
+  "habits.name": "Серии привычек",
+  "habits.description": "Отмечайте привычки одним нажатием и не прерывайте серии.",
+  "habits.habits": "Привычки",
+  "habits.habits_help": "По одной на строку. Если переименовать привычку, её история начнётся заново.",
+  "habits.streaks": "Серии",
+  "habits.today": "Сегодня",
+  "habits.todays_habits": "Привычки на сегодня",
+  "habits.habit": "Привычка",
+  "habits.icon": "Значок",
+  "habits.tick_off_a_habit": "Отметить привычку",
+  "habits.unknown_habit": "Этой привычки больше нет в вашем списке.",
+  "habits.best_run": "Рекорд",
+  "habits.one_day": "1 день",
+  "habits.n_days": "{n} дн.",
+  "habits.of_n": "из {n}",
+  "habits.done_today": "Выполнено сегодня",
+  "habits.all_done_today": "Сегодня всё выполнено",
+  "habits.no_habits": "Привычек пока нет",
+  "habits.no_habits_hint": "Добавьте привычки в разделе «Расширения»."
+}

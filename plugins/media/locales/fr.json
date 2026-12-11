@@ -13,7 +13,7 @@
   "media.whole_line_without_word_timing": "Afficher la ligne entière quand une chanson n'a pas de minutage par mot",
   "media.whole_line_help": "Sans cette option, DashHub devine le moment de chaque mot d'après la longueur de la ligne. Avec elle, une ligne sans minutage par mot apparaît d'un seul coup, dans tous les styles de paroles. Les chansons minutées mot par mot gardent leur animation.",
   "media.only_the_title_and_artist_are": "Seuls le titre et l'artiste sont envoyés à LRCLIB, Unison, lrc.red et lrcmux, et seulement quand un écran affiche les paroles.",
-  "media.player_text": "Lecteur",
+  "media.now_playing_any_app": "Lecture en cours (toutes les applis)",
   "media.lyrics_text": "Paroles",
   "media.next_text": "Suivant",
   "media.previous": "Précédent",
@@ -21,5 +21,7 @@
   "media.position_in_seconds": "Position en secondes",
   "media.play_something_on_spotify_or_in": "Lance un titre sur Spotify ou dans ton navigateur: il s'affichera ici, avec ses paroles.",
   "media.play_something_on_spotify_or_in_2": "Lance un titre sur Spotify ou dans ton navigateur.",
-  "media.look_up_lyrics_online": "Chercher les paroles en ligne"
+  "media.look_up_lyrics_online": "Chercher les paroles en ligne",
+  "media.system_now_playing_helper": "Lire la lecture en cours de toutes les applis",
+  "media.system_now_playing_helper_help": "Affiche ce que joue n'importe quelle appli, navigateurs et Podcasts compris, grâce à un petit assistant lancé dans le Perl fourni avec macOS. Il passe par une interface privée d'Apple qu'une mise à jour de macOS peut casser. DashHub se rabat alors sur nowplaying-cli s'il est installé, ou sur Musique et Spotify."
 }

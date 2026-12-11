@@ -30,12 +30,13 @@ class YouTube(Plugin):
     opt_in = True
     name = "youtube.name"
     description = "youtube.description"
+    setup_help = "youtube.setup_help"
     icon = "video"
     interval = INTERVAL
     on_demand = True
     settings = [
-        field("client_id", "youtube.client_id", help="youtube.client_id_help"),
-        field("client_secret", "youtube.client_secret", kind="secret"),
+        field("client_id", "youtube.client_id", help="youtube.client_id_help", required=True),
+        field("client_secret", "youtube.client_secret", kind="secret", required=True),
     ]
     presets = [
         preset("youtube.viewers", "user", "value", w=4, h=2, label="youtube.viewers", icon="user", text="{youtube.viewers}"),

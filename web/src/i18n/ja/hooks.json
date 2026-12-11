@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "エージェントのフック",
+  "hooks.hooks_not_installed": "フック未インストール",
+  "hooks.hooks_installed": "フックインストール済み",
+  "hooks.hook_update_available": "フックの更新があります",
+  "hooks.settings_cannot_be_read": "設定を読み取れません",
+  "hooks.hooks_removed": "フックを削除しました。",
+  "hooks.hook_settings_saved": "フックの設定を保存しました。",
+  "hooks.checking_hooks": "フックを確認しています…",
+  "hooks.could_not_read_hook_status": "フックの状態を読み取れませんでした。",
+  "hooks.try_again": "再試行",
+  "hooks.show_claude_usage_limits": "Claude の使用量の上限を表示",
+  "hooks.update_hooks": "フックを更新",
+  "hooks.install_hooks": "フックをインストール",
+  "hooks.remove_dashhub_hooks": "DashHub のフックを削除",
+  "hooks.start_a_new_claude_code_session": "フックを読み込むには、Claude Code の新しいセッションを開始してください。",
+  "hooks.trust_the_hooks_in_codex_settings": "Codex の設定、またはターミナルの /hooks でフックを信頼してください。",
+  "hooks.updating_hooks": "フックを更新しています…",
+  "hooks.restart_name_to_load_the_hooks": "フックを読み込むには {name} を再起動してください。",
+  "hooks.turn_on_the_plugin_with_hermes": "hermes plugins enable dashhub でプラグインをオンにしてから、Hermes を再起動してください。",
+  "hooks.dashhub_only_tracks_sessions_for_this": "このエージェントでは、DashHub はセッションの追跡のみ行います。権限のリクエストにはエージェント側で応答してください。",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub が使用量を読み取ってから独自のステータスラインを実行するため、表示は以前と変わりません。"
+}

@@ -12,7 +12,7 @@ import { LinkLayer } from "./Link";
 import { STACK_COLS, stack } from "./stack";
 import { activeProfile, eligible, follow, hidesNav, pick } from "../core/profiles";
 import {
-  access, ambient, banner, ink, pinnedPages, closeSheet, effectiveProfile, enabledPlugins, openProfile, openSheet, profileChoice, say, shownPages, deck, editing, goToPage, online, pageIndex, sheet, state, toast,
+  access, accentOf, ambient, banner, ink, pinnedPages, closeSheet, effectiveProfile, enabledPlugins, openProfile, openSheet, profileChoice, say, shownPages, deck, editing, goToPage, online, pageIndex, sheet, state, toast,
   type Deck as DeckConfig, type Page, type Widget,
 } from "../core/store";
 
@@ -31,7 +31,7 @@ function useFullscreen() {
 
 type Box = { x: number; y: number; w: number; h: number };
 
-// A phone held upright: the pages stack into a few columns and scroll, and the rail lies along the bottom.
+// A phone held upright: the pages stack into a few columns and scroll, and the rail lies along the bottom unless the screen picked a side.
 const upright = matchMedia("(max-width: 499px) and (orientation: portrait)");
 const phone = signal(upright.matches);
 upright.addEventListener("change", () => (phone.value = upright.matches));
@@ -129,11 +129,12 @@ export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) 
   );
 }
 
-export function useTheme(d: DeckConfig | null) {
+export function useTheme(d: DeckConfig | null, accent?: string) {
   const tint = editing.value ? null : ambient.value;
+  const screens = accentOf(d?.theme);
   useEffect(() => {
-    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? d.theme.accent);
-  }, [d?.theme.accent, tint]);
+    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? accent ?? screens!);
+  }, [screens, tint, accent]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
@@ -402,7 +403,8 @@ export function Deck() {
   };
 
   return (
-    <div class={`deck deck-enter${immersive ? " immersive" : ""}${phone.value ? " phone" : ""}`} style={{ "--slide": `${slideMs}ms` }}>
+    <div class={`deck deck-enter${immersive ? " immersive" : ""}${phone.value ? " phone" : ""}`} data-side={d.screen?.side ?? (phone.value ? "bottom" : "left")}
+      style={{ "--slide": `${slideMs}ms`, "--rail": `${d.screen?.size ?? 60}px` }}>
       {immersive && (
         <button type="button" class="nav-show" data-noswipe aria-label={t("hub.show_navigation")} title={t("hub.show_navigation")}
           onClick={() => setNavFor(profile!.id)}>

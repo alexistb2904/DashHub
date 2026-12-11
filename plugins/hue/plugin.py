@@ -50,6 +50,7 @@ class Hue(Plugin):
     opt_in = True
     name = "hue.name"
     description = "hue.description"
+    setup_help = "hue.setup_help"
     icon = "sun"
     interval = 2
     on_demand = True

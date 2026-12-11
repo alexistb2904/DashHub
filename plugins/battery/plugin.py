@@ -182,6 +182,7 @@ def kind_of(name, source=""):
 class Battery(Plugin):
     id = "battery"
     name = "battery.batteries"
+    category = "windows"
     icon = "battery"
     description = "battery.battery_level_of_wireless_mice_headsets"
     interval = 60

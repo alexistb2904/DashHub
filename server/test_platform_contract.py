@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix="dashhub-contract-") as data:
                     "settings", "recycle", "mute", "mic_mute", "volume_step"},
         "keyboard": {"hotkey", "text"},
         "mouse": {"click", "scroll", "move"},
+        "brightness": {"set", "up", "down"},
         "clipboard": {"copy", "read", "check", "clear", "copy_image", "copy_files"},
         "media": {"toggle", "next", "prev", "seek"},
     }
@@ -32,6 +33,8 @@ with tempfile.TemporaryDirectory(prefix="dashhub-contract-") as data:
         actual = set(manifest[plugin].declared("action"))
         assert names <= actual, (plugin, actual)
     assert "volume" in manifest["windows"].declared("control")
+    assert manifest["brightness"].builtin and manifest["brightness"].category == manifest["windows"].id
+    assert "level" in manifest["brightness"].declared("control")
     for plugin in ("flow", "system", "battery", "notifications", "agents", "discord"):
         assert plugin in manifest, f"Missing {plugin}"
     if sys.platform == "darwin":

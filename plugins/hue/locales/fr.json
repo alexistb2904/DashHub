@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Les lumières, pièces et scènes Philips Hue, par le pont Hue de ton réseau.",
   "hue.bridge_address": "Adresse du pont",
-  "hue.bridge_address_help": "Laisse vide pour trouver le pont tout seul (DashHub demande son adresse à discovery.meethue.com). Ou saisis son adresse IP, visible dans l'app Hue.",
+  "hue.bridge_address_help": "Laisse vide et DashHub trouve le pont tout seul, en demandant son adresse au site de Philips Hue. Si ça ne marche pas, saisis l'adresse IP du pont, visible dans les réglages du pont de l'app Hue.",
   "hue.connecting": "Connexion au pont Hue…",
   "hue.looking": "Recherche du pont Hue…",
   "hue.no_bridge_found": "Aucun pont Hue trouvé. Saisis son adresse dans les réglages.",
@@ -31,5 +31,6 @@
   "hue.pick_a_scene": "Choisis une scène.",
   "hue.pick_a_color": "Choisis une couleur, ou saisis un code comme #ff8800.",
   "hue.no_colors": "Cette lumière n'affiche que du blanc. Règle plutôt sa température.",
-  "hue.no_white_temperature": "Cette lumière ne peut pas changer la température de son blanc."
+  "hue.no_white_temperature": "Cette lumière ne peut pas changer la température de son blanc.",
+  "hue.setup_help": "DashHub trouve tout seul le pont Hue sur ton réseau. La première fois, appuie sur le bouton rond du pont quand la ligne d'état te le demande."
 }

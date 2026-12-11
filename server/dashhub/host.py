@@ -9,7 +9,7 @@ from contextvars import ContextVar
 
 import aiohttp
 
-from . import deck, i18n, market
+from . import appearance, deck, i18n, market
 from .api import Plugin
 from .audio import AudioFeatures
 from .vision import VisionService
@@ -90,7 +90,10 @@ class Host:
         plugin = cls(self, folder)
         plugin.builtin = folder is None
         plugin.config = {f["key"]: f.get("default") for f in cls.settings}
-        plugin.config.update(read_json(DATA / "plugins" / f"{cls.id}.json", {}))
+        stored = read_json(DATA / "plugins" / f"{cls.id}.json", {})
+        if [k for k in cls.retired if stored.pop(k, None) is not None]:
+            write_json(DATA / "plugins" / f"{cls.id}.json", stored)
+        plugin.config.update(stored)
         self.plugins[cls.id] = plugin
         if plugin.private_state:
             self.private_state_ids.add(cls.id)
@@ -108,11 +111,13 @@ class Host:
         self.http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8))
         self.discover()
         self.usage.refresh()
+        self.appearance = asyncio.create_task(self._follow_appearance())
         for plugin in self.plugins.values():
             if self.enabled(plugin):
                 await self._start(plugin)
 
     async def stop(self):
+        self.appearance.cancel()
         for plugin in list(self.plugins.values()):
             await self._stop(plugin)
         await self.vision.close()
@@ -132,6 +137,15 @@ class Host:
         if plugin.interval:
             self.kicks[plugin.id] = asyncio.Event()
             self.tasks[plugin.id] = asyncio.create_task(self._poll(plugin))
+
+    async def _follow_appearance(self):
+        # The PC's accent and light or dark choice, for the editor and the screens that follow them.
+        while True:
+            try:
+                self.set_state("appearance", await asyncio.to_thread(appearance.read))
+            except Exception as e:
+                print(f"appearance: {e!r}", flush=True)
+            await asyncio.sleep(10)
 
     async def _stop(self, plugin):
         task = self.tasks.pop(plugin.id, None)
@@ -253,12 +267,13 @@ class Host:
                 "version": None if p.builtin or not p.folder else market.installed_tag(p.folder),
                 "actions": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("action").items()] if on else [],
                 "controls": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("control").items()] if on else [],
-                "widgets": [{"fields": [], **i18n.translate_widget(w, loc)} for w in p.widgets] if on else [],
-                "presets": [i18n.translate_widget(x, loc) for x in self._presets(p)] if on else [],
+                "widgets": [{"fields": [], **i18n.translate_widget(w, loc)} for w in p.widgets] if on or admin else [],
+                "presets": [i18n.translate_widget(x, loc) for x in self._presets(p)] if on or admin else [],
                 "strings": i18n.catalog(loc) if on and loc else {},
                 "script": f"/ext/{p.id}/widget.js" if on and p.folder and (p.folder / "widget.js").exists() else None,
                 "style": f"/ext/{p.id}/widget.css" if on and p.folder and (p.folder / "widget.css").exists() else None,
                 "credits": [{"name": name, "url": url} for name, url in p.credits],
+                "setup_help": i18n.t(p.setup_help, loc) if p.setup_help else None,
                 "adds": {
                     "widgets": len(p.widgets),
                     "presets": sum(not x.get("hidden") for x in self._presets(p)),
@@ -271,6 +286,7 @@ class Host:
                 entry["settings"] = [i18n.translate_field(f, loc) for f in p.settings]
                 entry["config"] = {f["key"]: ("" if f["kind"] == "secret" else p.config.get(f["key"])) for f in p.settings}
                 entry["secrets_set"] = [f["key"] for f in p.settings if f["kind"] == "secret" and p.config.get(f["key"])]
+                entry["missing"] = p.missing_settings()
             out.append(entry)
         if admin:
             for pid, error in self.extension_errors.items():

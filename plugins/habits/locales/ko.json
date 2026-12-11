@@ -1,0 +1,21 @@
+{
+  "habits.name": "습관 연속 기록",
+  "habits.description": "탭 한 번으로 습관을 체크하고 연속 기록을 이어 가세요.",
+  "habits.habits": "습관",
+  "habits.habits_help": "한 줄에 하나씩. 습관 이름을 바꾸면 기록이 처음부터 다시 시작돼요.",
+  "habits.streaks": "연속 기록",
+  "habits.today": "오늘",
+  "habits.todays_habits": "오늘의 습관",
+  "habits.habit": "습관",
+  "habits.icon": "아이콘",
+  "habits.tick_off_a_habit": "습관 체크",
+  "habits.unknown_habit": "이 습관은 더 이상 목록에 없어요.",
+  "habits.best_run": "최고 기록",
+  "habits.one_day": "1일",
+  "habits.n_days": "{n}일",
+  "habits.of_n": "/ {n}",
+  "habits.done_today": "오늘 완료",
+  "habits.all_done_today": "오늘 모두 완료",
+  "habits.no_habits": "아직 습관이 없어요",
+  "habits.no_habits_hint": "확장 프로그램에서 습관을 추가하세요."
+}

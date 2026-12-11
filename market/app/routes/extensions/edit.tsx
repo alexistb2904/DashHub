@@ -11,6 +11,7 @@ import { imageAllowed, rawImage, youtubeId } from "../../../server/markdown";
 import { dependencyOptions, readDependencies } from "../../../server/dependencies";
 import { SLUG, describe, hasFile, listTags, parseRepo, readManifest } from "../../../server/repos";
 import { syncExtension } from "../../../server/sync";
+import { announceReview, later } from "../../../server/webhooks";
 import { Icon } from "../../components/Icon";
 import { DependencyField } from "../../components/DependencyField";
 import { ImageField } from "../../components/ImageField";
@@ -185,7 +186,8 @@ async function save({ params, request }: Route.ActionArgs) {
 		await log(user.id, "submit", { type: "extension", id: saved.id, label: saved.slug });
 	}
 	await keepUploads({ extensionId: saved.id }, logo ? [...images, logo] : images);
-	if (!ext || ext.repoUrl !== saved.repoUrl) await syncExtension(saved);
+	if (!ext || ext.repoUrl !== saved.repoUrl) await syncExtension(saved, { notifyReview: false });
+	if (saved.status === "pending" && (!ext || ext.authorId === user.id)) later(announceReview(saved.id, !ext || ext.status !== "pending" ? "submitted" : "updated"));
 	if (!ext) return redirect(`/extensions/${saved.slug}?submitted`);
 	return redirect(mod && ext.authorId !== user.id ? `/admin/extensions/${saved.slug}` : `/extensions/${saved.slug}`);
 }

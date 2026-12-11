@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Find speakers and screens",
   "googlehome.find_speakers_help": "Looks for Nest speakers, Nest Hubs, Chromecasts and Google TVs on your network. They work without signing in.",
   "googlehome.client_id": "OAuth client ID",
-  "googlehome.client_id_help": "Needed to control your other devices. In a Google Cloud project, turn on the Google Assistant API, then create an OAuth client of type Web application.",
+  "googlehome.client_id_help": "Needed to control your lights, plugs and other devices. In your own Google Cloud project, turn on the Google Assistant API, then create an OAuth client ID of type Web application.",
   "googlehome.client_secret": "OAuth client secret",
   "googlehome.language": "Assistant language",
   "googlehome.language_help": "The language DashHub uses to talk to Google Assistant. Use the one your devices are named in.",
@@ -81,7 +81,6 @@
   "googlehome.degrees": "Degrees",
   "googlehome.change_the_heating_mode": "Change a Nest thermostat's mode",
   "googlehome.mode": "Mode",
-  "googlehome.device_toggle": "Google Home device",
   "googlehome.speaker_play_pause": "Play or pause a speaker",
   "googlehome.speaker_volume": "Speaker volume",
   "googlehome.mute": "Mute",
@@ -213,5 +212,6 @@
   "googlehome.via_cast": "Local Cast on your network. The state shown is live.",
   "googlehome.via_nest": "Nest, through Device Access. The state shown is the one the device reports.",
   "googlehome.sent_x": "Sent: {what}",
-  "googlehome.state_unknown": "State unknown"
+  "googlehome.state_unknown": "State unknown",
+  "googlehome.setup_help": "Speakers, Nest Hubs and Chromecasts work without signing in. For lights, plugs, rooms and the assistant, Google asks you to create a small project in your own Google account, at https://console.cloud.google.com. Once its client ID and secret are saved, the status line shows the link to sign in."
 }

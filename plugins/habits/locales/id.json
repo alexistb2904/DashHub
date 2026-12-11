@@ -1,0 +1,21 @@
+{
+  "habits.name": "Habit Streaks",
+  "habits.description": "Centang kebiasaan Anda dengan satu ketukan dan pertahankan rentetan Anda.",
+  "habits.habits": "Kebiasaan",
+  "habits.habits_help": "Satu per baris. Mengganti nama kebiasaan akan memulai ulang riwayatnya.",
+  "habits.streaks": "Rentetan",
+  "habits.today": "Hari ini",
+  "habits.todays_habits": "Kebiasaan hari ini",
+  "habits.habit": "Kebiasaan",
+  "habits.icon": "Ikon",
+  "habits.tick_off_a_habit": "Centang kebiasaan",
+  "habits.unknown_habit": "Kebiasaan ini sudah tidak ada di daftar Anda.",
+  "habits.best_run": "Rekor",
+  "habits.one_day": "1 hari",
+  "habits.n_days": "{n} hari",
+  "habits.of_n": "dari {n}",
+  "habits.done_today": "Selesai hari ini",
+  "habits.all_done_today": "Semua selesai hari ini",
+  "habits.no_habits": "Belum ada kebiasaan",
+  "habits.no_habits_hint": "Tambahkan kebiasaan Anda di Ekstensi."
+}

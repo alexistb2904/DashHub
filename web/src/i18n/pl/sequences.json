@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Nowa sekwencja",
+  "sequences.n_action": "Akcje: {n}",
+  "sequences.n_actions": "Akcje: {n}",
+  "sequences.sequence_name": "Nazwa sekwencji",
+  "sequences.used_once": "Używana przez 1 akcję",
+  "sequences.used_n_times": "Używające ją akcje: {n}",
+  "sequences.not_used_yet": "Jeszcze nieużywana. Dodaj akcję Uruchom sekwencję do przycisku lub automatyzacji.",
+  "sequences.keys_that_call_it_will_show": "Przyciski, które ją uruchamiają, będą pokazywać błąd, dopóki ich nie zmienisz.",
+  "sequences.no_sequence_yet": "Brak sekwencji",
+  "sequences.a_sequence_is_a_list": "Sekwencja to nazwana lista akcji. Może ją uruchamiać wiele przycisków i automatyzacji, a każda zmiana dotyczy ich wszystkich.",
+  "sequences.create_a_sequence": "Utwórz sekwencję",
+  "sequences.sequence_missing": "Brak sekwencji",
+  "sequences.save_as_sequence": "Zapisz jako sekwencję",
+  "sequences.saved_reuse_it": "Zapisano. Inne przyciski mogą ją uruchomić akcją Uruchom sekwencję.",
+  "sequences.save": "Zapisz",
+  "sequences.imported_review_hint": "Zaimportowana i wyłączona. Sprawdź jej ustawienia, a potem ją włącz.",
+  "sequences.imported_check_it": "Zaimportowana, sprawdź ją"
+}

@@ -1,0 +1,10 @@
+{
+  "mcp.name": "AI アシスタント (MCP)",
+  "mcp.description": "Claude や Cursor など、この PC 上の AI アプリと一緒にデッキを作れます。ボタンやページ全体を頼むと、実際のシーン、デバイス、アプリを使って作成します。ボタンを押したり、画面の表示内容を読み取ったり、拡張機能をオンにしたりすることもできます。接続できるのは、下のアドレスを知っているこの PC 上のアプリだけです。",
+  "mcp.what_it_may_do": "AI に許可する操作",
+  "mcp.what_it_may_do_help": "デッキを変更できる AI は、ボタンを追加して押せるため、どのアクションも実行できます。元に戻すよう頼めば、デッキを以前の状態に戻します。",
+  "mcp.only_look": "表示のみ",
+  "mcp.look_and_use_the_deck": "表示、ボタンの操作、メッセージの表示",
+  "mcp.use_and_change_the_deck": "上記すべてに加え、デッキと拡張機能の変更",
+  "mcp.add_this_address_to_your_ai_app": "このアドレスを MCP サーバー (HTTP) として AI アプリに追加し、他人には教えないでください: {url} (設定ガイド: dashhub.alexistb.com/docs/mcp)"
+}

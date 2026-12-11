@@ -1,0 +1,21 @@
+{
+  "habits.name": "习惯打卡",
+  "habits.description": "点按即可打卡习惯，保持连续记录。",
+  "habits.habits": "习惯",
+  "habits.habits_help": "每行一个。重命名习惯会重新开始它的记录。",
+  "habits.streaks": "连续记录",
+  "habits.today": "今天",
+  "habits.todays_habits": "今天的习惯",
+  "habits.habit": "习惯",
+  "habits.icon": "图标",
+  "habits.tick_off_a_habit": "打卡习惯",
+  "habits.unknown_habit": "此习惯已不在你的列表中。",
+  "habits.best_run": "最长连续",
+  "habits.one_day": "1 天",
+  "habits.n_days": "{n} 天",
+  "habits.of_n": "共 {n} 个",
+  "habits.done_today": "今天已完成",
+  "habits.all_done_today": "今天全部完成",
+  "habits.no_habits": "还没有习惯",
+  "habits.no_habits_hint": "请在“扩展”中添加你的习惯。"
+}

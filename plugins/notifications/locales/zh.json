@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "通知",
+  "notifications.mac_extension_only": "显示 DashHub 扩展的通知。无法显示 macOS 系统通知。",
+  "notifications.shows_windows_and_extension_notifications_as": "以横幅和列表形式显示 Windows 和扩展的通知。",
+  "notifications.show_a_banner_when_one_arrives": "收到通知时显示横幅",
+  "notifications.banner_duration_in_seconds": "横幅显示秒数",
+  "notifications.tap_opens_the_app_on_the_pc": "点按通知可在电脑上打开对应应用",
+  "notifications.tap_opens_the_app_hint": "仅限 Windows。应用会打开或切换到前台，但不会定位到具体消息：Windows 不允许 DashHub 点击通知本身。智能体通知始终会在屏幕上打开对应会话。",
+  "notifications.open_its_app_on_the_pc": "在电脑上打开对应应用",
+  "notifications.apps_text": "应用",
+  "notifications.all": "全部",
+  "notifications.only_those_in_the_list": "仅列表中的应用",
+  "notifications.all_except_those_in_the_list": "除列表中的应用外全部",
+  "notifications.app_list": "应用列表",
+  "notifications.dismiss_a_notification": "关闭通知",
+  "notifications.notification": "通知",
+  "notifications.nothing_new": "没有新通知",
+  "notifications.notifications_from_windows_and_your_extensions": "来自 Windows 和扩展的通知会显示在这里。"
+}

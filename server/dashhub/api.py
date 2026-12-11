@@ -26,13 +26,18 @@ LYRICS_STYLE = field("style", "shared.lyrics_animation", kind="variant", default
     ["pop", "shared.lyrics_pop"], ["dynamic", "shared.lyrics_dynamic"]])
 
 
-def player(type, label, icon="music", fields=(), may=()):
+PLAYER_DESIGNS = [
+    ["ambient", "shared.player_ambient"], ["vinyl", "shared.player_vinyl"], ["classic", "shared.player_classic"],
+    ["cover", "shared.player_cover"], ["minimal", "shared.player_minimal"], ["bar", "shared.player_bar"],
+    ["art", "shared.player_art"]]
+
+
+# `designs` keeps only some layouts, for a source whose artwork must stay whole (no crop, no veil over it).
+def player(type, label, icon="music", fields=(), may=(), designs=None):
     return dict(type=type, label=label, icon=icon, w=8, h=4, may=list(may), fields=[
         *fields,
-        field("design", "shared.player_layout", kind="variant", default="ambient", choices=[
-            ["ambient", "shared.player_ambient"], ["vinyl", "shared.player_vinyl"], ["classic", "shared.player_classic"],
-            ["cover", "shared.player_cover"], ["minimal", "shared.player_minimal"], ["bar", "shared.player_bar"],
-            ["art", "shared.player_art"]]),
+        field("design", "shared.player_layout", kind="variant", default=(designs or ["ambient"])[0],
+              choices=[c for c in PLAYER_DESIGNS if designs is None or c[0] in designs]),
         field("seek", "shared.player_show_progress", kind="bool", default=True),
         field("immersive", "shared.player_immersive", kind="bool", default=True),
         field("expand", "shared.player_expand", kind="bool", default=True),
@@ -91,6 +96,8 @@ class Plugin:
     vision_zones = {}  # Optional named zones; the owner calibrates rectangles separately.
     on_demand = False  # True: the extension only publishes state, so it stops polling while no widget, automation or sequence reads it
     reads = None  # ids of the extensions whose state this one reads, ("*",) for any. None means none for a bundled extension and any for an installed one
+    setup_help = None  # locale key: what to do before the extension works (where to get a token...), shown when a widget is added
+    retired = ()  # setting keys the extension dropped: erased from its saved settings when it loads
 
     def __init__(self, host, folder):
         self.host = host
@@ -113,6 +120,27 @@ class Plugin:
 
     def wanted(self):
         return False
+
+    def deck_widgets(self, *types):
+        """The widgets of this extension placed on the deck, optionally only the given types (with or without the id prefix)."""
+        wanted = {t if "." in t else f"{self.id}.{t}" for t in types}
+        for page in (getattr(self.host, "deck", None) or {}).get("pages", []):
+            for widget in page.get("widgets", []):
+                kind = widget.get("type")
+                if isinstance(kind, str) and kind.startswith(self.id + ".") and (not wanted or kind in wanted):
+                    yield widget
+
+    def missing_settings(self):
+        """Keys of the settings marked required=True, or named by a widget's needs, that are still empty."""
+        named = {k for w in self.widgets for k in w.get("needs", ())}
+        out = []
+        for f in self.settings:
+            if not (f.get("required") or f["key"] in named):
+                continue
+            value = self.config.get(f["key"], f.get("default"))
+            if value is None or (isinstance(value, str) and not value.strip()) or value == [] or value == {}:
+                out.append(f["key"])
+        return out
 
     def status(self):
         return self.error

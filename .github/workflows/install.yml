@@ -1,0 +1,156 @@
+# Runs the one-line installers (install.sh, install.ps1) for real against the latest published release:
+# download, checksum, install, start, a second run that updates a running DashHub, then an uninstall with --purge.
+name: install
+
+on:
+  pull_request:
+    paths: [install.sh, install.ps1, .github/workflows/install.yml]
+  push:
+    branches: [main]
+    paths: [install.sh, install.ps1, .github/workflows/install.yml]
+  schedule:
+    - cron: "23 5 * * 1" # weekly: the latest release against current runner images and distribution packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: shellcheck
+        run: |
+          bash -n install.sh
+          shellcheck install.sh
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $issues = Invoke-ScriptAnalyzer -Path install.ps1 -Severity Error, ParseError
+          $issues | Format-Table -AutoSize | Out-String -Width 200
+          if ($issues) { throw "PSScriptAnalyzer: $($issues.Count) error(s)" }
+
+  linux:
+    name: install.sh (Linux, ${{ matrix.format }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [deb, appimage]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: A display for the app
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb
+          Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+      - name: First install (piped, as with curl | bash)
+        run: cat install.sh | bash -s -- --yes --format ${{ matrix.format }}
+      - name: Check the running app
+        run: &check_linux |
+          pgrep -a dashhub
+          port=$(python3 -c 'import json, os; print(json.load(open(os.path.expanduser("~/.local/share/com.dashhub.desktop/settings.json")))["port"])')
+          curl -fsS "http://127.0.0.1:$port/api/ping"; echo
+          if [ "${{ matrix.format }}" = deb ]; then dpkg -S /usr/bin/dashhub; else test -x ~/.local/share/DashHub/DashHub.AppImage && test -L ~/.local/bin/dashhub; fi
+      - name: Second run updates a running DashHub
+        run: |
+          bash install.sh --yes
+          pgrep -af 'dashhub --hidden'
+      - name: Check the running app again
+        run: *check_linux
+      - name: Uninstall with --purge
+        run: |
+          bash install.sh --uninstall --purge --yes
+          if pgrep -x dashhub; then echo "DashHub still runs"; exit 1; fi
+          test ! -e /usr/bin/dashhub
+          test ! -e ~/.local/share/DashHub/DashHub.AppImage
+          test ! -e ~/.local/bin/dashhub
+          test ! -e ~/.local/share/com.dashhub.desktop
+          test ! -e ~/.config/autostart/DashHub.desktop
+      - name: Stop the app
+        if: always()
+        run: pkill -x dashhub || true
+
+  macos:
+    name: install.sh (${{ matrix.os }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: First install (piped, as with curl | bash)
+        run: cat install.sh | bash -s -- --yes
+      - name: Check the running app
+        run: &check_macos |
+          test -d /Applications/DashHub.app
+          /usr/bin/lipo /Applications/DashHub.app/Contents/Resources/server/dashhub-server -verify_arch "$(uname -m)"
+          pgrep -fl 'DashHub.app/Contents/MacOS/'
+          port=$(python3 -c 'import json, os; print(json.load(open(os.path.expanduser("~/Library/Application Support/com.dashhub.desktop/settings.json")))["port"])')
+          curl -fsS "http://127.0.0.1:$port/api/ping"; echo
+      - name: Second run updates a running DashHub
+        run: bash install.sh --yes
+      - name: Check the running app again
+        run: *check_macos
+      - name: Uninstall with --purge
+        run: |
+          bash install.sh --uninstall --purge --yes
+          if pgrep -f 'DashHub.app/Contents/MacOS/'; then echo "DashHub still runs"; exit 1; fi
+          test ! -e /Applications/DashHub.app
+          test ! -e ~/Library/LaunchAgents/DashHub.plist
+          test ! -e "$HOME/Library/Application Support/com.dashhub.desktop"
+      - name: Stop the app
+        if: always()
+        run: pkill -f 'DashHub.app/Contents/MacOS/' || true
+
+  windows:
+    name: install.ps1 (Windows)
+    needs: lint
+    runs-on: windows-latest
+    env:
+      DASHHUB_ALLOW_ADMINISTRATOR: "1" # runner accounts are administrators; the installer refuses that otherwise
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: First install (Windows PowerShell 5.1, as with irm | iex)
+        shell: powershell
+        run: Get-Content -Raw .\install.ps1 | Invoke-Expression
+      - name: Check the running app
+        shell: powershell
+        run: &check_windows |
+          Get-Process dashhub | Format-Table Id, Path -AutoSize
+          if (-not (Test-Path "$env:LOCALAPPDATA\DashHub\server\dashhub-server.exe")) { throw 'the server folder is missing' }
+          $port = (Get-Content -Raw "$env:APPDATA\com.dashhub.desktop\settings.json" | ConvertFrom-Json).port
+          (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/api/ping").Content
+      - name: Second run updates a running DashHub (PowerShell 7, with options)
+        shell: pwsh
+        run: '& ([scriptblock]::Create((Get-Content -Raw .\install.ps1))) -Yes'
+      - name: Check the running app again
+        shell: powershell
+        run: *check_windows
+      - name: Uninstall with -Purge
+        shell: powershell
+        run: |
+          & ([scriptblock]::Create((Get-Content -Raw .\install.ps1))) -Uninstall -Purge -Yes
+          Start-Sleep -Seconds 3
+          if (Get-Process dashhub -ErrorAction SilentlyContinue) { throw 'DashHub still runs' }
+          if (Test-Path "$env:LOCALAPPDATA\DashHub\dashhub.exe") { throw 'dashhub.exe is still installed' }
+          if (Test-Path "$env:APPDATA\com.dashhub.desktop") { throw 'the data folder is still there' }
+      - name: Stop the app
+        if: always()
+        shell: powershell
+        run: Get-Process dashhub, dashhub-server -ErrorAction SilentlyContinue | Stop-Process -Force

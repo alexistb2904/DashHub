@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
 import { db, extensions, packs } from "../../../server/db";
 import { HOOKS, type Hook } from "../../webhooks";
-import { announceExtension, announcePack, dashhubReleases, getHooks, requireOwner, sendChangelog, setHook, validWebhook } from "../../../server/webhooks";
+import { announceExtension, announcePack, announceReview, dashhubReleases, getHooks, requireOwner, sendChangelog, setHook, validWebhook } from "../../../server/webhooks";
 import { Head } from "../../components/admin";
 import { Icon } from "../../components/Icon";
 import type { Route } from "./+types/webhooks";
@@ -20,6 +20,10 @@ async function test(hook: Hook) {
 		const [e] = await db.select({ id: extensions.id }).from(extensions).where(eq(extensions.status, "published")).orderBy(desc(extensions.publishedAt)).limit(1);
 		if (!e) throw new Error("There's no published extension to show yet.");
 		await announceExtension(e.id);
+	} else if (hook === "review") {
+		const [e] = await db.select({ id: extensions.id }).from(extensions).where(eq(extensions.status, "pending")).orderBy(desc(extensions.updatedAt)).limit(1);
+		if (!e) throw new Error("There's no extension waiting for review to show yet.");
+		await announceReview(e.id, "submitted");
 	} else if (hook === "profiles") {
 		const [p] = await db.select({ id: packs.id }).from(packs).orderBy(desc(packs.createdAt)).limit(1);
 		if (!p) throw new Error("There's no shared profile to show yet.");
@@ -102,7 +106,7 @@ export default function AdminWebhooks({ loaderData: d }: Route.ComponentProps) {
 					<HookForm key={h} hook={h} value={d.hooks[h]} />
 				))}
 			</section>
-			<p className="hint">Only the accounts listed in ADMINS on the server see this page. The test posts the newest extension, profile or release, as people will see it.</p>
+			<p className="hint">Only the accounts listed in ADMINS on the server see this page. The test posts a recent item, as people will see it.</p>
 		</>
 	);
 }

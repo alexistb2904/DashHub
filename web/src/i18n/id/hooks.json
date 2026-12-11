@@ -1,0 +1,23 @@
+{
+  "hooks.agent_hooks": "Hook agen",
+  "hooks.hooks_not_installed": "Hook belum dipasang",
+  "hooks.hooks_installed": "Hook terpasang",
+  "hooks.hook_update_available": "Pembaruan hook tersedia",
+  "hooks.settings_cannot_be_read": "Pengaturan tidak dapat dibaca",
+  "hooks.hooks_removed": "Hook dihapus.",
+  "hooks.hook_settings_saved": "Pengaturan hook disimpan.",
+  "hooks.checking_hooks": "Memeriksa hook…",
+  "hooks.could_not_read_hook_status": "Tidak dapat membaca status hook.",
+  "hooks.try_again": "Coba lagi",
+  "hooks.show_claude_usage_limits": "Tampilkan batas pemakaian Claude",
+  "hooks.update_hooks": "Perbarui hook",
+  "hooks.install_hooks": "Pasang hook",
+  "hooks.remove_dashhub_hooks": "Hapus hook DashHub",
+  "hooks.start_a_new_claude_code_session": "Mulai sesi Claude Code baru untuk memuat hook.",
+  "hooks.trust_the_hooks_in_codex_settings": "Percayai hook di pengaturan Codex atau dengan /hooks di terminal.",
+  "hooks.updating_hooks": "Memperbarui hook…",
+  "hooks.restart_name_to_load_the_hooks": "Mulai ulang {name} untuk memuat hook.",
+  "hooks.turn_on_the_plugin_with_hermes": "Aktifkan plugin dengan hermes plugins enable dashhub, lalu mulai ulang Hermes.",
+  "hooks.dashhub_only_tracks_sessions_for_this": "DashHub hanya melacak sesi untuk agen ini. Jawab permintaan izin di agen.",
+  "hooks.dashhub_reads_the_usage_then_runs": "DashHub membaca pemakaian, lalu menjalankan status line Anda sendiri, sehingga tampilannya sama seperti sebelumnya."
+}

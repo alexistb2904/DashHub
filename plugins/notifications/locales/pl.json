@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Powiadomienia",
+  "notifications.mac_extension_only": "Pokazuje powiadomienia rozszerzeń DashHub. Powiadomienia systemowe macOS nie są dostępne.",
+  "notifications.shows_windows_and_extension_notifications_as": "Pokazuje powiadomienia Windows i rozszerzeń jako banery i na liście.",
+  "notifications.show_a_banner_when_one_arrives": "Pokazuj baner, gdy przyjdzie powiadomienie",
+  "notifications.banner_duration_in_seconds": "Czas wyświetlania banera w sekundach",
+  "notifications.tap_opens_the_app_on_the_pc": "Dotknięcie powiadomienia otwiera jego aplikację na komputerze",
+  "notifications.tap_opens_the_app_hint": "Tylko Windows. Aplikacja otwiera się lub przechodzi na wierzch, ale nie na konkretnej wiadomości: Windows nie pozwala DashHub kliknąć samego powiadomienia. Powiadomienia agentów zawsze otwierają swoją sesję na ekranie.",
+  "notifications.open_its_app_on_the_pc": "Otwórz jego aplikację na komputerze",
+  "notifications.apps_text": "Aplikacje",
+  "notifications.all": "Wszystkie",
+  "notifications.only_those_in_the_list": "Tylko te z listy",
+  "notifications.all_except_those_in_the_list": "Wszystkie oprócz tych z listy",
+  "notifications.app_list": "Lista aplikacji",
+  "notifications.dismiss_a_notification": "Odrzuć powiadomienie",
+  "notifications.notification": "Powiadomienie",
+  "notifications.nothing_new": "Nic nowego",
+  "notifications.notifications_from_windows_and_your_extensions": "Tutaj pojawiają się powiadomienia z Windows i twoich rozszerzeń."
+}

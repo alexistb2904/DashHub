@@ -88,11 +88,12 @@ class Twitch(Plugin):
     opt_in = True
     name = "twitch.name"
     description = "twitch.description"
+    setup_help = "twitch.setup_help"
     icon = "broadcast"
     interval = INTERVAL
     on_demand = True
     settings = [
-        field("client_id", "twitch.client_id", help="twitch.client_id_help"),
+        field("client_id", "twitch.client_id", help="twitch.client_id_help", required=True),
         field("banners", "twitch.banners", kind="multi", default=[kind for kind, _ in BANNERS], choices=BANNERS,
               help="twitch.banners_help", quick=True),
     ]

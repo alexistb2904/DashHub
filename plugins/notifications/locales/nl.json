@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Meldingen",
+  "notifications.mac_extension_only": "Toont meldingen van DashHub-extensies. Systeemmeldingen van macOS zijn niet beschikbaar.",
+  "notifications.shows_windows_and_extension_notifications_as": "Toont meldingen van Windows en extensies, als banners en in een lijst.",
+  "notifications.show_a_banner_when_one_arrives": "Banner tonen als er een binnenkomt",
+  "notifications.banner_duration_in_seconds": "Duur van banner in seconden",
+  "notifications.tap_opens_the_app_on_the_pc": "Tikken op een melding opent de app op de pc",
+  "notifications.tap_opens_the_app_hint": "Alleen Windows. De app opent of komt naar voren, maar niet op het precieze bericht: Windows laat DashHub niet zelf op de melding klikken. Agentmeldingen openen altijd hun sessie op het scherm.",
+  "notifications.open_its_app_on_the_pc": "App openen op de pc",
+  "notifications.apps_text": "Apps",
+  "notifications.all": "Alle",
+  "notifications.only_those_in_the_list": "Alleen die in de lijst",
+  "notifications.all_except_those_in_the_list": "Alle behalve die in de lijst",
+  "notifications.app_list": "Lijst met apps",
+  "notifications.dismiss_a_notification": "Melding sluiten",
+  "notifications.notification": "Melding",
+  "notifications.nothing_new": "Niets nieuws",
+  "notifications.notifications_from_windows_and_your_extensions": "Meldingen van Windows en je extensies verschijnen hier."
+}

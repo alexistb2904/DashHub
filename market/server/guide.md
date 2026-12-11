@@ -43,7 +43,7 @@ DashHub can call any web API from the PC and show the answer in widgets. The ful
 1. In the editor, click Automations and APIs, then API requests, then Create a request. Its name, say `weather`, makes the variable `api.weather`.
 2. Paste the address, add the key under Headers if the API needs one (usually `Authorization` with `Bearer <key>`), and click Send. The answer shows as a tree.
 3. Under What DashHub keeps, click a field in the tree to keep it with a path (such as `current.temperature_2m`), or switch to JavaScript and return what to keep from `data`.
-4. Set Every (seconds), then type `api.weather` in the Variable or List field of a widget (Key figure, Line chart, Bar chart, Pie chart, Ranking, Funnel, Activity calendar, Goal), or write `{api.weather}` in a key label.
+4. Set Every (seconds), then type `api.weather` in the Variable or List field of a widget (Key figure, Line chart, Bar chart, Pie chart, Ranking, Funnel, Calendar heatmap, Goal), or write `{api.weather}` in a key label.
 
 The address, headers and body accept `{today}`, `{today-30}`, `{now}` and any variable such as `{vars.city}`.
 

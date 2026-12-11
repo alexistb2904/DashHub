@@ -261,6 +261,8 @@ class Media(Plugin):
     ]
     settings = [
         field("prefer", "media.preferred_app", default="Music", kind="select", choices=[["Music", "Apple Music"], ["Spotify", "Spotify"]], help="media.if_several_apps_are_playing_sound") if sys.platform == "darwin" else field("prefer", "media.preferred_app", default="Spotify", help="media.if_several_apps_are_playing_sound"),
+        *([field("mediaremote", "media.system_now_playing_helper", kind="bool", default=False,
+                 help="media.system_now_playing_helper_help")] if sys.platform == "darwin" else []),
         field("ambient", "media.tint_the_whole_interface_to_match", kind="bool", default=False, quick=True),
         field(
             "offset",
@@ -296,7 +298,7 @@ class Media(Plugin):
         ),
     ]
     widgets = [
-        player("media.player", "media.player_text", may=["media.toggle", "media.next", "media.prev", "media.seek"]),
+        player("media.player", "media.now_playing_any_app", may=["media.toggle", "media.next", "media.prev", "media.seek"]),
         dict(type="media.lyrics", may=[], label="media.lyrics_text", icon="type", w=6, h=4, fields=[LYRICS_STYLE]),
     ]
 
@@ -313,6 +315,8 @@ class Media(Plugin):
     def backend(self):
         if self._backend is None:
             self._backend = make_backend(self.http)
+            if hasattr(self._backend, "options"):
+                self._backend.options = lambda: self.config
         return self._backend
 
     @property
@@ -498,7 +502,7 @@ class Media(Plugin):
     def routes(self):
         return [("GET", "art", self.art), ("GET", "lyrics", self.lyrics)]
 
-    @action("toggle", "shared.player_play_or_pause", icon="play", icon_on="pause", short="shared.player_play", active="media.playing")
+    @action("toggle", "shared.player_play_or_pause", icon="play", icon_on="pause", short="shared.player_play_or_pause", active="media.playing")
     async def toggle(self):
         await self.backend.toggle(self.prefer)
 

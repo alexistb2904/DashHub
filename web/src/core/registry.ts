@@ -10,7 +10,7 @@ import { numpad } from "./numpad";
 import { lookup, render, resolve, test } from "./logic";
 import { choices, DEFAULT_METRICS, statChoices } from "../widgets/measures";
 import { ZONES } from "../widgets/clocks";
-import { ambient, closeSheet, deck, editing, online as connected, goToPage, guess, now, openSheet, playSound, plugins, send, state, type Field, type Notif, type Widget, type WidgetMeta } from "./store";
+import { access, ambient, closeSheet, deck, editing, online as connected, goToPage, guess, now, openSheet, playSound, plugins, send, state, type Field, type Notif, type Widget, type WidgetMeta } from "./store";
 
 export type WidgetProps = { w: Widget; data?: Record<string, unknown> };
 
@@ -75,6 +75,18 @@ const FORMAT = choice("format", "hub.number_format", [["compact", "hub.format_co
 const UNIT = text("unit", "hub.unit");
 
 export const SHOW_WHEN: Field = { key: "showWhen", get label() { return t("hub.show_only_if"); }, kind: "condition" };
+
+const HTML_EXAMPLE = `<div style="display:grid;place-content:center;height:100%;text-align:center">
+  <b id="time" style="font:500 40px system-ui"></b>
+  <span id="song" style="color:var(--text-2)"></span>
+</div>
+<script>
+  const tick = () => time.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  tick();
+  setInterval(tick, 1000);
+  dashhub.on((s) => song.textContent = s["media.title"] ?? "");
+</script>
+`;
 
 export const CORE_WIDGETS: WidgetMeta[] = [
   {
@@ -232,7 +244,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
       bool("share", "hub.show_the_share", true), FORMAT, UNIT],
   },
   {
-    type: "heatmap", label: "hub.calendar_heatmap", icon: "calendar", w: 8, h: 3,
+    type: "heatmap", label: "editor.calendar_heatmap", icon: "calendar", w: 8, h: 3,
     fields: [
       text("label", "hub.title"),
       { key: "icon", label: "editor.icon", kind: "icon" },
@@ -254,7 +266,7 @@ export const CORE_WIDGETS: WidgetMeta[] = [
     ],
   },
   {
-    type: "rings", label: "hub.ring_gauges", icon: "cpu", w: 4, h: 2,
+    type: "rings", label: "editor.pc_load_rings", icon: "cpu", w: 4, h: 2,
     fields: [
       { key: "metrics", label: "hub.metrics_shown", kind: "multi", default: DEFAULT_METRICS, choicesFrom: choices,
         help: "hub.each_graphics_card_each_disk_and" },
@@ -276,6 +288,15 @@ export const CORE_WIDGETS: WidgetMeta[] = [
       { key: "zoom", label: "hub.zoom_percent", kind: "number", default: 100 },
       { key: "reload", label: "hub.reload_every_minutes", kind: "number", default: 0, help: "hub.reload_help" },
       bool("interactive", "hub.touch_the_page", true),
+    ],
+  },
+  {
+    type: "html", label: "hub.custom_html", icon: "window", w: 4, h: 4,
+    fields: [
+      text("html", "hub.html_code", { kind: "code", default: HTML_EXAMPLE, help: "hub.html_code_help" }),
+      { key: "paths", label: "hub.html_paths", kind: "paths", default: [], help: "hub.html_paths_help" },
+      { key: "actions", label: "hub.html_actions", kind: "actions", help: "hub.html_actions_help" },
+      bool("transparent", "hub.html_transparent", false),
     ],
   },
 ];
@@ -306,5 +327,5 @@ export const html = htm.bind(h);
   run: (w: Widget, action: string, params: Record<string, unknown> = {}) => send(`/api/do/${w.id}`, { do: action, ...params }),
   openSheet, closeSheet,
   keyboard, TextField, numpad, sound: playSound,
-  registerOpener, openNotification, guess, widgetFor, plugins, online: connected,
+  registerOpener, openNotification, guess, widgetFor, plugins, access, online: connected,
 };

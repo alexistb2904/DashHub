@@ -1,0 +1,23 @@
+{
+  "elgato.name": "Elgato ライト",
+  "elgato.description": "ネットワーク上の Elgato Key Light、Ring Light、Light Strip。",
+  "elgato.addresses": "ライトのアドレス",
+  "elgato.addresses_help": "同じネットワーク上のライトは自動で見つかります。見つからない場合は、Elgato Control Center に表示される IP アドレスを追加してください。",
+  "elgato.no_light_found": "Elgato ライトがまだ見つかりません。電源が入っていて同じネットワークにあるか確認するか、設定でアドレスを追加してください。",
+  "elgato.isnt_answering": "{name} が応答しません。電源に接続され、ネットワークにつながっているか確認してください。",
+  "elgato.toggle": "オン / オフ",
+  "elgato.turn_on": "オンにする",
+  "elgato.turn_off": "オフにする",
+  "elgato.what_to_do": "操作",
+  "elgato.light": "ライト",
+  "elgato.light_action": "Elgato ライト",
+  "elgato.brightness": "Elgato の明るさ",
+  "elgato.temperature_action": "Elgato ライトの色温度を設定",
+  "elgato.kelvin": "色温度 (K)",
+  "elgato.kelvin_help": "2900 (暖色) から 7000 (寒色) まで。",
+  "elgato.color_action": "Elgato Light Strip の色を設定",
+  "elgato.color": "色",
+  "elgato.pick_a_light": "ライトを選んでください。",
+  "elgato.pick_a_color": "色を選ぶか、#ff8800 のようなコードを入力してください。",
+  "elgato.only_the_light_strip": "色を表示できるのは Light Strip だけです。代わりに色温度を設定してください。"
+}

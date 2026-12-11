@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Nieuwe reeks",
+  "sequences.n_action": "{n} actie",
+  "sequences.n_actions": "{n} acties",
+  "sequences.sequence_name": "Naam van reeks",
+  "sequences.used_once": "Gebruikt door 1 actie",
+  "sequences.used_n_times": "Gebruikt door {n} acties",
+  "sequences.not_used_yet": "Nog niet gebruikt. Voeg de actie Reeks uitvoeren toe aan een knop of automatisering.",
+  "sequences.keys_that_call_it_will_show": "De knoppen die hem uitvoeren, tonen een fout tot je ze aanpast.",
+  "sequences.no_sequence_yet": "Nog geen reeks",
+  "sequences.a_sequence_is_a_list": "Een reeks is een lijst met acties met een naam. Meerdere knoppen en automatiseringen kunnen hem uitvoeren, en een wijziging geldt voor allemaal.",
+  "sequences.create_a_sequence": "Reeks maken",
+  "sequences.sequence_missing": "Reeks ontbreekt",
+  "sequences.save_as_sequence": "Opslaan als reeks",
+  "sequences.saved_reuse_it": "Opgeslagen. Andere knoppen kunnen hem uitvoeren met de actie Reeks uitvoeren.",
+  "sequences.save": "Opslaan",
+  "sequences.imported_review_hint": "Geïmporteerd en uitgeschakeld. Lees de instellingen en zet hem daarna aan.",
+  "sequences.imported_check_it": "Geïmporteerd, controleer hem"
+}

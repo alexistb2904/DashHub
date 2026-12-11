@@ -13,6 +13,7 @@
 | [MACOS.md](MACOS.md)               | Permissions, limits and the validation checklist on macOS                   |
 | [ACTIVITY.md](ACTIVITY.md)         | Set up local activity tracking, widgets, privacy, and automations           |
 | [PLUGINS.md](PLUGINS.md)           | Writing a plugin: a guided tour, from the template to your own widget       |
+| [WEBHOOKS.md](WEBHOOKS.md)         | Webhooks: put values, banners and pages on the screens from any program |
 | [PLUGIN_API.md](PLUGIN_API.md)     | Plugin reference: every attribute, decorator, field kind and widget helper  |
 | [LOGIC.md](LOGIC.md)               | How buttons, conditions, states and automations are stored and run          |
 | [BUILD.md](BUILD.md)               | Running from source, building the desktop app, releasing, and how updates work |

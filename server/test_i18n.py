@@ -7,7 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 LIT = re.compile(r'''"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`([^`$\\\n]*)`''')
 CALL = re.compile(r"\bt\(([^()]*)")
 SOURCE = "en"
-OTHERS = ("fr",)
+sys.path.insert(0, str(ROOT / "server"))
+from dashhub.i18n import LANGUAGES  # noqa: E402
+
+OTHERS = tuple(code for code in LANGUAGES if code != SOURCE)
 
 web = sorted((ROOT / "web/src/i18n" / SOURCE).glob("*.json"))
 groups = [([ROOT / "server/dashhub/locales"], list((ROOT / "server/dashhub").rglob("*.py")))]

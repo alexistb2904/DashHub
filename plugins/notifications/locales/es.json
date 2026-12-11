@@ -1,0 +1,19 @@
+{
+  "notifications.notifications": "Notificaciones",
+  "notifications.mac_extension_only": "Muestra las notificaciones de las extensiones de DashHub. Las notificaciones de todo macOS no están disponibles.",
+  "notifications.shows_windows_and_extension_notifications_as": "Muestra las notificaciones de Windows y de las extensiones, como banners y en una lista.",
+  "notifications.show_a_banner_when_one_arrives": "Mostrar un banner cuando llegue una",
+  "notifications.banner_duration_in_seconds": "Duración del banner en segundos",
+  "notifications.tap_opens_the_app_on_the_pc": "Al tocar una notificación se abre su app en el PC",
+  "notifications.tap_opens_the_app_hint": "Solo en Windows. La app se abre o pasa al primer plano, pero no en el mensaje exacto: Windows no deja que DashHub haga clic en la propia notificación. Las notificaciones de los agentes siempre abren su sesión en la pantalla.",
+  "notifications.open_its_app_on_the_pc": "Abrir su app en el PC",
+  "notifications.apps_text": "Apps",
+  "notifications.all": "Todas",
+  "notifications.only_those_in_the_list": "Solo las de la lista",
+  "notifications.all_except_those_in_the_list": "Todas menos las de la lista",
+  "notifications.app_list": "Lista de apps",
+  "notifications.dismiss_a_notification": "Descartar una notificación",
+  "notifications.notification": "Notificación",
+  "notifications.nothing_new": "Nada nuevo",
+  "notifications.notifications_from_windows_and_your_extensions": "Aquí aparecen las notificaciones de Windows y de tus extensiones."
+}

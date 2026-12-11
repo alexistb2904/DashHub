@@ -29,6 +29,7 @@
   "homeassistant.alarm_code": "Alarm code",
   "homeassistant.alarm_code_help": "Only if your alarm asks for a code to arm or disarm. It stays on this PC.",
   "homeassistant.brightness": "Brightness",
+  "homeassistant.light_brightness": "Light brightness",
   "homeassistant.brightness_of_a_light": "Brightness of a light",
   "homeassistant.light_color": "Set the color of a Home Assistant light",
   "homeassistant.color_or_white": "Color or white",
@@ -53,7 +54,7 @@
   "homeassistant.service_data_help": "Optional, in JSON, for example {\"brightness_pct\": 40}.",
   "homeassistant.write_the_service_as": "Write the service as domain.service, for example light.turn_on.",
   "homeassistant.service_data_isnt_json": "The service data isn't valid JSON.",
-  "homeassistant.activity": "Activity",
+  "homeassistant.messages": "Home Assistant messages",
   "homeassistant.add_an_item": "Add an item",
   "homeassistant.add_one": "Add one",
   "homeassistant.add_to_a_list": "Add to a to-do list",
@@ -97,6 +98,7 @@
   "homeassistant.item": "Item",
   "homeassistant.larger_view_of": "Larger view of {name}",
   "homeassistant.level": "Level",
+  "homeassistant.device_level": "Device level",
   "homeassistant.level_help": "Brightness of a light, position of a cover or a valve, speed of a fan, volume of a player, target of a thermostat or a humidifier, or a number.",
   "homeassistant.level_of_a_device": "Level of a Home Assistant device",
   "homeassistant.lights_off": "Lights off in an area",
@@ -257,5 +259,6 @@
   "homeassistant.meters_shown_help": "Leave empty to list every sensor that measures power in watts. The total only shows when you pick the meters, so a whole-home meter isn't counted twice.",
   "homeassistant.no_areas_hint": "Put your devices in areas in Home Assistant, under Settings, Areas.",
   "homeassistant.oscillate": "Oscillate",
-  "homeassistant.area_lights": "Room lights"
+  "homeassistant.area_lights": "Room lights",
+  "homeassistant.setup_help": "Check the address, then create a token in Home Assistant: click your name at the bottom left, open the Security tab and click Create token under Long-lived access tokens."
 }

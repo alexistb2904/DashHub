@@ -1,0 +1,19 @@
+{
+  "sequences.new_sequence": "Yeni dizi",
+  "sequences.n_action": "{n} eylem",
+  "sequences.n_actions": "{n} eylem",
+  "sequences.sequence_name": "Dizi adı",
+  "sequences.used_once": "1 eylem tarafından kullanılıyor",
+  "sequences.used_n_times": "{n} eylem tarafından kullanılıyor",
+  "sequences.not_used_yet": "Henüz kullanılmıyor. Bir tuşa veya otomasyona \"Dizi çalıştır\" eylemini ekle.",
+  "sequences.keys_that_call_it_will_show": "Onu çalıştıran tuşlar, sen onları değiştirene kadar hata gösterecek.",
+  "sequences.no_sequence_yet": "Henüz dizi yok",
+  "sequences.a_sequence_is_a_list": "Dizi, adı olan bir eylem listesidir. Birden fazla tuş ve otomasyon onu çalıştırabilir; üzerinde yapılan bir değişiklik hepsine yansır.",
+  "sequences.create_a_sequence": "Dizi oluştur",
+  "sequences.sequence_missing": "Dizi bulunamadı",
+  "sequences.save_as_sequence": "Dizi olarak kaydet",
+  "sequences.saved_reuse_it": "Kaydedildi. Diğer tuşlar onu \"Dizi çalıştır\" eylemiyle çalıştırabilir.",
+  "sequences.save": "Kaydet",
+  "sequences.imported_review_hint": "İçe aktarıldı ve kapatıldı. Ayarlarını oku, sonra aç.",
+  "sequences.imported_check_it": "İçe aktarıldı, kontrol et"
+}

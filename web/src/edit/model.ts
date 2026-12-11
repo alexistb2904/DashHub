@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import { t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
 import { api, deck, pageIndex, say, type Deck, type Page, type Widget } from "../core/store";
+import { moving, without } from "./drag";
 
 export const selected = signal<string | null>(null);
 export const dialog = signal<"plugins" | "settings" | "automations" | "profiles" | null>(null);
@@ -67,6 +68,7 @@ export function mutate(change: (draft: Deck) => void, apart = false) {
   future.length = 0;
   const draft = structuredClone(deck.value);
   change(draft);
+  if (moving.item) Object.assign(draft, without(draft, moving.item));
   known = deck.value = draft;
   count();
   scheduleSave();
@@ -163,7 +165,7 @@ export function duplicateWidget(id: string) {
 
 // The widget last copied, and the menu opened on a tile or on the page (no id).
 export const copied = signal<Widget | null>(null);
-export const menu = signal<{ x: number; y: number; id?: string } | null>(null);
+export const menu = signal<{ x: number; y: number; id?: string; page?: number } | null>(null);
 
 export function copyWidget(id: string) {
   const source = deck.value && findWidget(deck.value, id);
@@ -190,9 +192,20 @@ export function moveWidget(id: string, to: number) {
   say(t("editor.moved_to_page", { page: target.name }), { label: t("editor.undo"), run: undo });
 }
 
-export function addPage() {
-  mutate((d) => d.pages.push({ id: uid(), name: t("editor.page_n", { n: d.pages.length + 1 }), icon: "grid", cols: 8, rows: 5, widgets: [] }));
+export function addPage(template?: Page) {
+  mutate((d) => d.pages.push(template
+    ? { ...template, id: uid(), widgets: template.widgets.map((w) => ({ ...w, id: uid() })) }
+    : { id: uid(), name: t("editor.page_n", { n: d.pages.length + 1 }), icon: "grid", cols: 8, rows: 5, widgets: [] }));
   pageIndex.value = (deck.value?.pages.length ?? 1) - 1;
+  selected.value = null;
+}
+
+export function duplicatePage(index: number) {
+  const source = deck.value?.pages[index];
+  if (!source) return;
+  const copy = structuredClone(source);
+  mutate((d) => d.pages.splice(index + 1, 0, { ...copy, id: uid(), widgets: copy.widgets.map((w) => ({ ...w, id: uid() })) }));
+  pageIndex.value = index + 1;
   selected.value = null;
 }
 

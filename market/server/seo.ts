@@ -21,7 +21,7 @@ const listPacks = () =>
 
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
-const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/discord", "/docs/api-requests", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
+const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/discord", "/docs/api-requests", "/docs/webhooks", "/docs/custom-html", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
 
 export async function sitemap() {
 	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks()]);
@@ -87,6 +87,8 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [DashHub vs Macro Deck](${o}/compare/macro-deck): Google Cast, Sonar, Discord and AI agent approvals, compared with Macro Deck`,
 		`- [Link Discord](${o}/docs/discord): create the Discord app DashHub needs, step by step`,
 		`- [API requests](${o}/docs/api-requests): call any web API from the PC and show its answer in widgets, with a path, fields or JavaScript`,
+		`- [Webhooks](${o}/docs/webhooks): send values, banners, page changes and sequence runs to DashHub from any program over HTTP`,
+		`- [Custom HTML widgets](${o}/docs/custom-html): write a widget in HTML, CSS and JavaScript that reads DashHub values and runs actions`,
 		`- [AI assistants (MCP)](${o}/docs/mcp): turn on DashHub's MCP server so an AI app on the PC can read, use and build the deck`,
 		`- [Publishing guide](${o}/publishing): how to write and publish an extension (dashhub.json, git tags, review)`,
 		`- [Share a profile](${o}/profiles/submit): list the profiles you exported, from a public repository`,

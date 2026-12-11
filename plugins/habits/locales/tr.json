@@ -1,0 +1,21 @@
+{
+  "habits.name": "Alışkanlık serileri",
+  "habits.description": "Alışkanlıklarını tek dokunuşla işaretle ve serilerini sürdür.",
+  "habits.habits": "Alışkanlıklar",
+  "habits.habits_help": "Her satıra bir tane. Bir alışkanlığı yeniden adlandırmak geçmişini sıfırlar.",
+  "habits.streaks": "Seriler",
+  "habits.today": "Bugün",
+  "habits.todays_habits": "Bugünün alışkanlıkları",
+  "habits.habit": "Alışkanlık",
+  "habits.icon": "Simge",
+  "habits.tick_off_a_habit": "Alışkanlığı işaretle",
+  "habits.unknown_habit": "Bu alışkanlık artık listende değil.",
+  "habits.best_run": "En iyi seri",
+  "habits.one_day": "1 gün",
+  "habits.n_days": "{n} gün",
+  "habits.of_n": "/ {n}",
+  "habits.done_today": "Bugün yapılanlar",
+  "habits.all_done_today": "Bugün hepsi tamam",
+  "habits.no_habits": "Henüz alışkanlık yok",
+  "habits.no_habits_hint": "Alışkanlıklarını Eklentiler bölümünden ekle."
+}

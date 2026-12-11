@@ -1,0 +1,21 @@
+{
+  "habits.name": "Habit Streaks",
+  "habits.description": "Vink je gewoontes af met een tik en houd ze dagen op rij vol.",
+  "habits.habits": "Gewoontes",
+  "habits.habits_help": "Eén per regel. Als je een gewoonte hernoemt, begint de geschiedenis opnieuw.",
+  "habits.streaks": "Dagen op rij",
+  "habits.today": "Vandaag",
+  "habits.todays_habits": "Gewoontes van vandaag",
+  "habits.habit": "Gewoonte",
+  "habits.icon": "Pictogram",
+  "habits.tick_off_a_habit": "Gewoonte afvinken",
+  "habits.unknown_habit": "Deze gewoonte staat niet meer in je lijst.",
+  "habits.best_run": "Record",
+  "habits.one_day": "1 dag",
+  "habits.n_days": "{n} dagen",
+  "habits.of_n": "van {n}",
+  "habits.done_today": "Vandaag gedaan",
+  "habits.all_done_today": "Alles gedaan vandaag",
+  "habits.no_habits": "Nog geen gewoontes",
+  "habits.no_habits_hint": "Voeg je gewoontes toe onder Extensies."
+}

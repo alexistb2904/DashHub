@@ -1,0 +1,10 @@
+{
+  "mcp.name": "Asisten AI (MCP)",
+  "mcp.description": "Biarkan aplikasi AI di PC ini, seperti Claude atau Cursor, mengerjakan dek Anda bersama Anda. Minta tombol atau seluruh halaman dan AI akan membuatnya, dengan adegan, perangkat, dan aplikasi Anda yang sebenarnya. AI juga dapat menekan tombol Anda, membaca apa yang ditampilkan layar Anda, dan mengaktifkan ekstensi. Hanya aplikasi di PC ini yang memiliki alamat di bawah yang dapat terhubung.",
+  "mcp.what_it_may_do": "Yang boleh dilakukan AI",
+  "mcp.what_it_may_do_help": "AI yang dapat mengubah dek juga dapat menjalankan aksi apa pun, karena AI bisa menambahkan tombol lalu menekannya. Minta AI mengurungkan dan dek akan kembali seperti semula.",
+  "mcp.only_look": "Hanya melihat",
+  "mcp.look_and_use_the_deck": "Melihat, menekan tombol Anda, dan menampilkan pesan",
+  "mcp.use_and_change_the_deck": "Semua itu, ditambah mengubah dek dan ekstensinya",
+  "mcp.add_this_address_to_your_ai_app": "Tambahkan alamat ini ke aplikasi AI Anda sebagai server MCP (HTTP), dan jangan bagikan ke orang lain: {url} (panduan penyiapan: dashhub.alexistb.com/docs/mcp)"
+}

@@ -84,6 +84,9 @@ def clean(cfg):
         page.setdefault("rows", 5)
         for widget in page.setdefault("widgets", []):
             widget.setdefault("id", new_id())
+            # After 0.3.6 Custom HTML moved from the Webhooks extension to the core, and its web page mode to the Web page widget.
+            if widget.get("type") == "push.html":
+                widget["type"] = "web" if widget.pop("mode", None) == "url" else "html"
     _profiles(cfg)
     if "defaultProfile" in cfg and cfg["defaultProfile"] not in [p["id"] for p in cfg["profiles"]]:
         cfg.pop("defaultProfile")
