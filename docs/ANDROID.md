@@ -29,3 +29,9 @@ ADB is opt-in. The first implementation runs one reverse session at a time. Afte
 ## Build and validate
 
 Build the Android debug APK from the Gradle project in `companion/` (see its README). The first-pass test target is an Android phone or tablet and a desktop host on the same network. Check portrait and landscape, pairing in both View and Control, restart of the PC, both brightness settings and reconnect after unplugging USB. A managed kiosk, boot launch before unlocking, QR scanning inside the app, automatic ADB reconnect, release signing and Play Store publishing are outside this first pass.
+
+## Future: use DashHub as the home app
+
+For a dedicated tablet, optionally let the owner select DashHub Companion as Android's default Home app. Pressing Home or reaching the home screen after unlocking at boot would reopen the saved panel. Keep access to Android Settings and make restoring the previous launcher easy. Do not opt users in by default.
+
+This should work with ordinary Wi-Fi. Test boot with the PC both online and offline, return from another app, and switching back to the previous launcher on several Android versions. Becoming Home does not bypass the lock screen, remotely wake a display, or provide managed kiosk policy. Keep those behaviors separate.
