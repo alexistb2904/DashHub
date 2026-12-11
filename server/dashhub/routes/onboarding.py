@@ -74,33 +74,6 @@ def _linux_status():
     return out
 
 
-def _system_colors():
-    if sys.platform != "win32":
-        return {}
-    import winreg
-
-    def read(path, name):
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
-                return winreg.QueryValueEx(key, name)[0]
-        except OSError:
-            return None
-
-    out = {}
-    abgr = read(r"Software\Microsoft\Windows\DWM", "AccentColor")
-    if isinstance(abgr, int):
-        out["accent"] = f"#{abgr & 0xFF:02x}{abgr >> 8 & 0xFF:02x}{abgr >> 16 & 0xFF:02x}"
-    light = read(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme")
-    if light is not None:
-        out["light"] = bool(light)
-    return out
-
-
-@routes.get("/api/admin/system-colors")
-async def system_colors(_):
-    return web.json_response(await asyncio.to_thread(_system_colors), headers=NO_CACHE)
-
-
 @routes.get("/api/admin/linux")
 async def linux_status(_):
     return web.json_response(await asyncio.to_thread(_linux_status), headers={"Cache-Control": "no-store"})

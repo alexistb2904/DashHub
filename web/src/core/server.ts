@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { t } from "./i18n";
-import { api } from "./store";
+import { api, systemAccent } from "./store";
 
 export type Can = "view" | "control";
 export type Others = "none" | Can;
@@ -25,13 +25,9 @@ export const getAccess = () => api<AccessState>("GET", "/api/admin/access");
 export const getNetwork = () => api<Network>("GET", "/api/admin/network");
 export const discoverDevices = () => api<{ devices: CastDevice[]; error?: string }>("GET", "/api/admin/discover");
 export const checkPort = (port: number | "random") => api<{ port: number; free: boolean; current?: boolean }>("GET", `/api/admin/port?port=${port}`);
-export type SystemColors = { accent?: string; light?: boolean };
-export const getSystemColors = () => api<SystemColors>("GET", "/api/admin/system-colors");
-
-// The editor's own accent: "system" follows the Windows accent, or the screens' accent where the system gives none.
-// Both are kept on this device so the editor does not open in the wrong color while they load.
+// The editor's own accent: "system" follows the PC's accent, or the screens' accent where the system gives none.
+// It is kept on this device so the editor does not open in the wrong color while it loads.
 export const editorAccent = signal(localStorage.getItem("dashhub.editor_accent") ?? "system");
-export const systemAccent = signal(localStorage.getItem("dashhub.system_accent") ?? undefined);
 
 export const editorColor = (screens?: string) => editorAccent.value === "system" ? systemAccent.value ?? screens : editorAccent.value;
 
@@ -41,15 +37,7 @@ export function setEditorAccent(value: string) {
 }
 
 export function loadEditorAccent() {
-  const refresh = () => void getSystemColors().then(({ accent }) => {
-    systemAccent.value = accent;
-    if (accent) localStorage.setItem("dashhub.system_accent", accent);
-    else localStorage.removeItem("dashhub.system_accent");
-  }, () => {});
   void getSettings().then((v) => setEditorAccent(v.settings.editor_accent ?? "system"), () => {});
-  refresh();
-  window.addEventListener("focus", refresh);
-  return () => window.removeEventListener("focus", refresh);
 }
 
 export const castTo = (hub_ip?: string) => api<{ ok: boolean; error?: string }>("POST", "/api/admin/cast", hub_ip ? { hub_ip } : {});

@@ -29,7 +29,7 @@
   "settings.screen_accent": "Akzentfarbe der Bildschirme",
   "settings.editor_accent": "Akzentfarbe des Editors",
   "settings.editor_accent_hint": "Ändert nur diesen Editor. Deine Bildschirme behalten ihre eigene Farbe.",
-  "settings.accent_windows": "Windows-Akzentfarbe",
+  "settings.accent_system": "Akzentfarbe von {os}",
   "settings.accent_same_as_screens": "Wie die Bildschirme",
   "settings.kw_editor_accent": "farbe windows system app editor ton palette",
   "settings.standby": "Standby",

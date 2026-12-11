@@ -6,18 +6,18 @@ import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
 import {
-  castTo, checkPort, discoverDevices, editorAccent, editorColor, getNetwork, getSettings, loadEditorAccent, restartAndOpen, saveSettings, systemAccent,
+  castTo, checkPort, discoverDevices, editorAccent, editorColor, getNetwork, getSettings, loadEditorAccent, restartAndOpen, saveSettings,
   type CastDevice, type Network, type SettingsView,
 } from "../core/server";
 import { lightAt, type Theme } from "../core/theme";
-import { api, applyMode, deck, loadPlugins, plugins, state, type Deck, type PluginInfo } from "../core/store";
+import { accentOf, api, appearance, applyMode, deck, loadPlugins, plugins, state, systemAccent, type Deck, type PluginInfo } from "../core/store";
 import { AccessList, useAccess, WebAddress } from "../edit/Access";
 import { PageCode, useCast } from "../edit/Cast";
 import { AgentHooks } from "../edit/AgentHooks";
 import { Fields } from "../edit/Fields";
 import { Catalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Pick } from "../edit/Catalogue";
-import { AccentPicker, ACCENTS, Switch, ThemeField } from "../edit/ui";
-import { EditorAccent } from "../edit/Settings";
+import { ACCENTS, Switch, ThemeField } from "../edit/ui";
+import { EditorAccent, ScreenAccent } from "../edit/Settings";
 import { ember } from "../widgets/core";
 
 const STEPS = ["welcome", "linux", "macos", "pc", "hub", "apps", "market", "configure", "done", "theme"] as const;
@@ -677,10 +677,11 @@ function ThemeStep({ ctx, accent, setAccent, theme, setTheme }: {
       <h2>{t("editor.theme")}</h2>
       <ThemeField theme={theme} set={setTheme} />
       <h2>{t("settings.screen_accent")}</h2>
-      <AccentPicker value={accent} onChange={setAccent} />
+      <ScreenAccent value={accent} onChange={setAccent} />
       <h2>{t("settings.editor_accent")}</h2>
-      <EditorAccent screens={accent} />
-      <p class="su-hint">{t(editorAccent.value === "system" && systemAccent.value ? "setup.windows_colors" : "settings.editor_accent_hint")}</p>
+      <EditorAccent screens={accentOf({ accent })!} />
+      <p class="su-hint">{editorAccent.value === "system" && systemAccent.value
+        ? t("setup.windows_colors", { os: appearance.value?.os ?? "Windows" }) : t("settings.editor_accent_hint")}</p>
       {ctx.view.managed && (
         <label class="su-switch">
           <Switch checked={ctx.view.settings.autostart} label={t("setup.start_dashhub_when_you_sign_in")}
@@ -778,16 +779,15 @@ export function Setup() {
   const [starter, setStarter] = useState<Starter>("catalogue");
   const [pick, setPick] = useState<Pick>({ templates: [] });
   const [catalogue, setCatalogue] = useState<CatalogueData | null>(null);
-  const [system, setSystem] = useState<{ light?: boolean }>({});
   // A first run starts on the Windows light or dark choice, until the owner picks something else.
-  const auto = view && !view.settings.onboarded ? system : {};
+  const auto = view && !view.settings.onboarded ? appearance.value : undefined;
   const [picked, setAccent] = useState<string | null>(null);
   const accent = picked ?? deck.value?.theme.accent ?? ACCENTS[0];
   // The wizard is part of the editor: it wears the editor's accent, the screens' one shows on their swatches and preview.
-  const chrome = editorColor(accent) ?? accent;
+  const chrome = editorColor(accentOf({ accent })) ?? accent;
   useEffect(() => document.documentElement.style.setProperty("--accent-raw", chrome), [chrome]);
   const [themeChoice, setTheme] = useState<Theme | null>(null);
-  const pickedTheme = themeChoice ?? (auto.light ? { ...deck.value?.theme, mode: "light" } as Theme : null);
+  const pickedTheme = themeChoice ?? (auto?.light ? { ...deck.value?.theme, mode: "light" } as Theme : null);
   const theme: Theme = { ...(pickedTheme ?? deck.value?.theme), accent };
   const lit = lightAt(theme, new Date(), (state.value as any).weather?.sky);
   useEffect(() => applyMode(lit ? "light" : "dark"), [lit]);
@@ -803,8 +803,7 @@ export function Setup() {
   useEffect(() => {
     void api<LinuxDeps>("GET", "/api/admin/linux").then(setLinux, () => {});
     void api<MacPermissions>("GET", "/api/admin/macos/permissions").then(setMac, () => setMac({ macos: false }));
-    void api<{ light?: boolean }>("GET", "/api/admin/system-colors").then(setSystem, () => {});
-    const stop = loadEditorAccent();
+    loadEditorAccent();
     void getSettings().then((v) => {
       setView(v);
       if (v.settings.onboarded) {
@@ -817,7 +816,6 @@ export function Setup() {
       setHubLit(!!v.settings.hub_ip && v.settings.onboarded);
       if (!v.settings.hub_ip && (v.settings.clients.length || v.settings.others !== "none")) setMode("web");
     });
-    return stop;
   }, []);
   const ready = view !== null;
   useEffect(() => {

@@ -29,7 +29,7 @@
   "settings.screen_accent": "Accentkleur van de schermen",
   "settings.editor_accent": "Accentkleur van de editor",
   "settings.editor_accent_hint": "Verandert alleen deze editor. Je schermen houden hun eigen kleur.",
-  "settings.accent_windows": "Windows-accentkleur",
+  "settings.accent_system": "Accentkleur van {os}",
   "settings.accent_same_as_screens": "Zoals de schermen",
   "settings.kw_editor_accent": "kleur windows systeem app editor tint palet",
   "settings.standby": "Stand-by",

@@ -120,7 +120,7 @@
   "setup.your_deck": "Suas páginas",
   "setup.your_theme": "Seu tema",
   "setup.theme_intro": "Escolha claro ou escuro, uma cor para as telas e outra para este editor. Você pode mudá-las depois em Configurações.",
-  "setup.windows_colors": "O editor acompanha a cor de destaque do Windows, mesmo quando você a muda.",
+  "setup.windows_colors": "O editor acompanha a cor de destaque do {os}, mesmo quando você a muda.",
   "setup.keep_my_pages": "Manter minhas páginas",
   "setup.your_current_pages_are_kept_in": "Estas páginas substituem as suas quando você continuar. O DashHub guarda uma cópia das antigas em deck.backup.json.",
   "setup.the_deck_you_pick_shows_here": "As páginas que você escolher aparecem aqui quando você continuar.",

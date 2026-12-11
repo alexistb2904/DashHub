@@ -12,7 +12,7 @@ import { LinkLayer } from "./Link";
 import { STACK_COLS, stack } from "./stack";
 import { activeProfile, eligible, follow, hidesNav, pick } from "../core/profiles";
 import {
-  access, ambient, banner, ink, pinnedPages, closeSheet, effectiveProfile, enabledPlugins, openProfile, openSheet, profileChoice, say, shownPages, deck, editing, goToPage, online, pageIndex, sheet, state, toast,
+  access, accentOf, ambient, banner, ink, pinnedPages, closeSheet, effectiveProfile, enabledPlugins, openProfile, openSheet, profileChoice, say, shownPages, deck, editing, goToPage, online, pageIndex, sheet, state, toast,
   type Deck as DeckConfig, type Page, type Widget,
 } from "../core/store";
 
@@ -131,9 +131,10 @@ export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) 
 
 export function useTheme(d: DeckConfig | null, accent?: string) {
   const tint = editing.value ? null : ambient.value;
+  const screens = accentOf(d?.theme);
   useEffect(() => {
-    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? accent ?? d.theme.accent);
-  }, [d?.theme.accent, tint, accent]);
+    if (d) document.documentElement.style.setProperty("--accent-raw", tint ?? accent ?? screens!);
+  }, [screens, tint, accent]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {

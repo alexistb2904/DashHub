@@ -29,7 +29,7 @@
   "settings.screen_accent": "Warna aksen layar",
   "settings.editor_accent": "Warna aksen editor",
   "settings.editor_accent_hint": "Hanya mengubah editor ini. Layar Anda tetap memakai warnanya sendiri.",
-  "settings.accent_windows": "Warna aksen Windows",
+  "settings.accent_system": "Warna aksen {os}",
   "settings.accent_same_as_screens": "Sama seperti layar",
   "settings.kw_editor_accent": "warna windows sistem aplikasi editor palet",
   "settings.standby": "Siaga",

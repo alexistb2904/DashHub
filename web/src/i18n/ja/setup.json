@@ -120,7 +120,7 @@
   "setup.your_deck": "ページ",
   "setup.your_theme": "テーマ",
   "setup.theme_intro": "ライトかダーク、画面の色とこのエディターの色を選んでください。後から設定で変更できます。",
-  "setup.windows_colors": "エディターは Windows のアクセントカラーに合わせて変わります。",
+  "setup.windows_colors": "エディターは {os} のアクセントカラーに合わせて変わります。",
   "setup.keep_my_pages": "今のページを残す",
   "setup.your_current_pages_are_kept_in": "続行すると、これらのページで現在のページが置き換えられます。古いページのコピーは deck.backup.json に保存されます。",
   "setup.the_deck_you_pick_shows_here": "続行すると、選んだページがここに表示されます。",

@@ -495,6 +495,18 @@ export function applyMode(mode = localStorage.getItem("dashhub.mode") ?? "") {
 }
 applyMode();
 
+// The PC's accent and light or dark choice. The accent is kept on this device so a page does not open in the wrong color.
+export type Appearance = { os: "Windows" | "macOS" | "Linux"; accent?: string; light?: boolean };
+export const appearance = computed(() => (state.value as any).appearance as Appearance | undefined);
+export const systemAccent = computed(() => appearance.value ? appearance.value.accent : localStorage.getItem("dashhub.system_accent") ?? undefined);
+effect(() => {
+	const a = appearance.value;
+	if (a?.accent) localStorage.setItem("dashhub.system_accent", a.accent);
+	else if (a) localStorage.removeItem("dashhub.system_accent");
+});
+// "system" follows the PC's accent, or the default red where the system gives none.
+export const accentOf = (theme?: { accent: string }) => theme?.accent === "system" ? systemAccent.value ?? "#6b1a22" : theme?.accent;
+
 const minute = signal(0);
 setInterval(() => minute.value++, 20000);
 export const light = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (state.value as any).weather?.sky)));

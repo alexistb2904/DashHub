@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { OldEngine } from "../core/engine";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { actionMeta, api, deck, plugins, say, state } from "../core/store";
+import { accentOf, actionMeta, api, appearance, deck, plugins, say, state, systemAccent } from "../core/store";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
 import { ApiLimits } from "./Apis";
 import { CheckSpeed, Devices, General } from "./Connection";
@@ -14,7 +14,7 @@ import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track 
 import { Updates } from "./Updates";
 import { Vision } from "./Vision";
 import { Suggest } from "./WhatsNew";
-import { editorAccent, saveSettings, setEditorAccent, systemAccent } from "../core/server";
+import { editorAccent, saveSettings, setEditorAccent } from "../core/server";
 
 const TABS = [
   { id: "general", icon: "settings", label: "editor.general" },
@@ -51,9 +51,17 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 
 const SLEEP_LABELS: Record<string, string> = { date: "editor.sleep_show_date", weather: "editor.sleep_show_weather", hours: "editor.sleep_show_hours" };
 
+const systemLabel = () => t("settings.accent_system", { os: appearance.value?.os ?? "Windows" });
+
+// The screens' accent picker offers the PC's accent too, and keeps showing that choice on a PC whose system gives none.
+export function ScreenAccent({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  const auto = systemAccent.value || value === "system" ? { color: accentOf({ accent: "system" })!, label: systemLabel(), icon: "computer" } : undefined;
+  return <AccentPicker value={value} auto={auto} onChange={onChange} />;
+}
+
 export function EditorAccent({ screens, value = editorAccent.value, onChange }: { screens: string; value?: string; onChange?: (c: string) => void }) {
-  const system = systemAccent.value;
-  const auto = system ? { color: system, label: t("settings.accent_windows"), icon: "computer" } : { color: screens, label: t("settings.accent_same_as_screens"), icon: "tv" };
+  const auto = systemAccent.value ? { color: systemAccent.value, label: systemLabel(), icon: "computer" }
+    : { color: screens, label: t("settings.accent_same_as_screens"), icon: "tv" };
   const save = (c: string) => {
     const before = editorAccent.value;
     setEditorAccent(c);
@@ -73,10 +81,10 @@ function Appearance() {
           <ThemeField theme={d.theme} set={(next) => mutate((x) => (x.theme = next))} />
         </Setting>
         <Setting id="accent" label={t("settings.screen_accent")} hint={t("settings.accent_hint")}>
-          <AccentPicker value={d.theme.accent} onChange={(c) => mutate((x) => (x.theme.accent = c))} />
+          <ScreenAccent value={d.theme.accent} onChange={(c) => mutate((x) => (x.theme.accent = c))} />
         </Setting>
         <Setting id="editor-accent" label={t("settings.editor_accent")} hint={t("settings.editor_accent_hint")}>
-          <EditorAccent screens={d.theme.accent} />
+          <EditorAccent screens={accentOf(d.theme)!} />
         </Setting>
         <Setting id="transition" label={t("editor.page_transition")} info={t("editor.page_transition_hint")}>
           <Select label={t("editor.page_transition")} value={d.transition ?? "normal"}

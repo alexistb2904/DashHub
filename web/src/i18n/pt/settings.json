@@ -29,7 +29,7 @@
   "settings.screen_accent": "Cor de destaque das telas",
   "settings.editor_accent": "Cor de destaque do editor",
   "settings.editor_accent_hint": "Muda só este editor. Suas telas mantêm a própria cor.",
-  "settings.accent_windows": "Cor de destaque do Windows",
+  "settings.accent_system": "Cor de destaque do {os}",
   "settings.accent_same_as_screens": "Igual às telas",
   "settings.kw_editor_accent": "cor windows sistema app editor tom paleta",
   "settings.standby": "Repouso",

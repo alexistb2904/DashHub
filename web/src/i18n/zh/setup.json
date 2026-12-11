@@ -120,7 +120,7 @@
   "setup.your_deck": "你的页面",
   "setup.your_theme": "你的主题",
   "setup.theme_intro": "选择浅色或深色，再为屏幕和这个编辑器各选一个颜色。之后可以在设置中更改。",
-  "setup.windows_colors": "编辑器会跟随你的 Windows 强调色，改了也会跟着变。",
+  "setup.windows_colors": "编辑器会跟随你的 {os} 强调色，改了也会跟着变。",
   "setup.keep_my_pages": "保留我的页面",
   "setup.your_current_pages_are_kept_in": "继续后，这些页面会替换你现有的页面。DashHub 会在 deck.backup.json 中保留旧页面的副本。",
   "setup.the_deck_you_pick_shows_here": "继续后，你选择的页面会显示在这里。",

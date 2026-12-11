@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
-import { deck, type Widget } from "../core/store";
+import { accentOf, deck, type Widget } from "../core/store";
 import { tileStyle } from "../deck/Deck";
 import { variableOptions } from "./Fields";
 import { Modal, Select } from "./ui";
@@ -85,7 +85,7 @@ function Preview({ w }: { w: Widget }) {
   const Component = widgetFor(w.type);
   if (!Component) return <p class="hint">{t("editor.extension_turned_off")}</p>;
   return (
-    <div class="code-preview deck-tint" style={{ aspectRatio: `${w.w} / ${w.h}`, "--accent-raw": deck.value?.theme.accent }}>
+    <div class="code-preview deck-tint" style={{ aspectRatio: `${w.w} / ${w.h}`, "--accent-raw": accentOf(deck.value?.theme) }}>
       <div class="tile" style={tileStyle(shown)}><Component w={shown} /></div>
     </div>
   );

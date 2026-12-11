@@ -9,7 +9,7 @@ from contextvars import ContextVar
 
 import aiohttp
 
-from . import deck, i18n, market
+from . import appearance, deck, i18n, market
 from .api import Plugin
 from .audio import AudioFeatures
 from .vision import VisionService
@@ -111,11 +111,13 @@ class Host:
         self.http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8))
         self.discover()
         self.usage.refresh()
+        self.appearance = asyncio.create_task(self._follow_appearance())
         for plugin in self.plugins.values():
             if self.enabled(plugin):
                 await self._start(plugin)
 
     async def stop(self):
+        self.appearance.cancel()
         for plugin in list(self.plugins.values()):
             await self._stop(plugin)
         await self.vision.close()
@@ -135,6 +137,15 @@ class Host:
         if plugin.interval:
             self.kicks[plugin.id] = asyncio.Event()
             self.tasks[plugin.id] = asyncio.create_task(self._poll(plugin))
+
+    async def _follow_appearance(self):
+        # The PC's accent and light or dark choice, for the editor and the screens that follow them.
+        while True:
+            try:
+                self.set_state("appearance", await asyncio.to_thread(appearance.read))
+            except Exception as e:
+                print(f"appearance: {e!r}", flush=True)
+            await asyncio.sleep(10)
 
     async def _stop(self, plugin):
         task = self.tasks.pop(plugin.id, None)

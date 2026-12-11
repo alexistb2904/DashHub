@@ -29,7 +29,7 @@
   "settings.screen_accent": "Ekran vurgu rengi",
   "settings.editor_accent": "Düzenleyici vurgu rengi",
   "settings.editor_accent_hint": "Yalnızca bu düzenleyiciyi değiştirir. Ekranların kendi rengi kalır.",
-  "settings.accent_windows": "Windows vurgu rengi",
+  "settings.accent_system": "{os} vurgu rengi",
   "settings.accent_same_as_screens": "Ekranlarla aynı",
   "settings.kw_editor_accent": "renk windows sistem uygulama düzenleyici ton palet",
   "settings.standby": "Bekleme",

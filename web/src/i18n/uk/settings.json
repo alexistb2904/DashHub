@@ -29,7 +29,7 @@
   "settings.screen_accent": "Колір акценту екранів",
   "settings.editor_accent": "Колір акценту редактора",
   "settings.editor_accent_hint": "Змінює лише цей редактор. Екрани зберігають свій колір.",
-  "settings.accent_windows": "Колір акценту Windows",
+  "settings.accent_system": "Колір акценту {os}",
   "settings.accent_same_as_screens": "Як на екранах",
   "settings.kw_editor_accent": "колір windows система застосунок редактор відтінок палітра",
   "settings.standby": "Режим очікування",

@@ -4,7 +4,7 @@ import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
 import { allWidgets, BACKGROUND, SHOW_WHEN, TEXT_SIZE, widgetFor } from "../core/registry";
-import { actionMeta, api, deck, pageIndex, plugins, say, state, type Deck as DeckConfig, type Field, type Page, type Widget } from "../core/store";
+import { accentOf, actionMeta, api, deck, pageIndex, plugins, say, state, type Deck as DeckConfig, type Field, type Page, type Widget } from "../core/store";
 import { isShown, place, tileStyle, useTheme } from "../deck/Deck";
 import { AutomationStudio } from "./Automations";
 import { Gestures, States } from "./Logic";
@@ -151,7 +151,7 @@ function Stage({ page }: { page: Page }) {
 
   return (
     <div class="stage" ref={wrap} onPointerDown={(e) => { if (e.button !== 2) selected.value = null; }}>
-      <div class="hub-frame deck-tint" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": deck.value!.theme.accent }}>
+      <div class="hub-frame deck-tint" style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": accentOf(deck.value!.theme) }}>
         <div class="hub" style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale }}>
           <nav class="rail" aria-label={t("editor.pages")}>
             {deck.value!.pages.map((p, i) => (
@@ -417,7 +417,7 @@ export function Editor() {
     });
   };
   const d = deck.value;
-  useTheme(d, editorColor(d?.theme.accent));
+  useTheme(d, editorColor(accentOf(d?.theme)));
   useEffect(loadEditorAccent, []);
   const [install, setInstall] = useState(() => new URLSearchParams(location.search).get("install") ?? undefined);
   useEffect(() => {

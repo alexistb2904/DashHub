@@ -29,7 +29,7 @@
   "settings.screen_accent": "屏幕强调色",
   "settings.editor_accent": "编辑器强调色",
   "settings.editor_accent_hint": "只改变这个编辑器。屏幕保留自己的颜色。",
-  "settings.accent_windows": "Windows 强调色",
+  "settings.accent_system": "{os} 强调色",
   "settings.accent_same_as_screens": "与屏幕相同",
   "settings.kw_editor_accent": "颜色 windows 系统 应用 编辑器 色调 调色板",
   "settings.standby": "待机",

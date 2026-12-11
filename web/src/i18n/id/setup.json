@@ -120,7 +120,7 @@
   "setup.your_deck": "Halaman Anda",
   "setup.your_theme": "Tema Anda",
   "setup.theme_intro": "Pilih terang atau gelap, satu warna untuk layar dan satu untuk editor ini. Anda bisa mengubahnya nanti di Pengaturan.",
-  "setup.windows_colors": "Editor mengikuti warna aksen Windows Anda, juga saat Anda mengubahnya.",
+  "setup.windows_colors": "Editor mengikuti warna aksen {os} Anda, juga saat Anda mengubahnya.",
   "setup.keep_my_pages": "Pertahankan halaman saya",
   "setup.your_current_pages_are_kept_in": "Halaman ini menggantikan halaman Anda saat Anda melanjutkan. DashHub menyimpan salinan halaman lama di deck.backup.json.",
   "setup.the_deck_you_pick_shows_here": "Halaman yang Anda pilih muncul di sini setelah Anda melanjutkan.",

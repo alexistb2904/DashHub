@@ -29,7 +29,7 @@
   "settings.screen_accent": "화면 강조 색",
   "settings.editor_accent": "편집기 강조 색",
   "settings.editor_accent_hint": "이 편집기만 바뀌어요. 화면은 각자의 색을 유지해요.",
-  "settings.accent_windows": "Windows 강조 색",
+  "settings.accent_system": "{os} 강조 색",
   "settings.accent_same_as_screens": "화면과 같게",
   "settings.kw_editor_accent": "색 컬러 windows 시스템 앱 편집기 팔레트",
   "settings.standby": "대기",
