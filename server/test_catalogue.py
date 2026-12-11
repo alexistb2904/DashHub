@@ -151,7 +151,8 @@ async def routes():
         req, patch = request({"templates": ["agenda", "focus"], "mode": "add"})
         with patch:
             res = json.loads((await onboarding.apply_catalogue(req)).text)
-        assert len(host.deck["pages"]) == before + 2 and res["profile"] is None and calls == ["calendar"]
+        assert len(host.deck["pages"]) == before + 2 and res["profile"] is None
+        assert calls == ["calendar"] + (["media"] if host.plugins["media"].opt_in else []), calls  # the PC player is opt-in on macOS
         assert host.enabled(host.plugins["calendar"])
         req, patch = request({"templates": ["obs_live", "stream_chat"], "profile": {"pack": "streamer"}, "mode": "build"})
         with patch:
