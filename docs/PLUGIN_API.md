@@ -297,7 +297,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 | `choices` | For `select` and `multi`: a list of `[value, label]` pairs. A bare value is used as its own label. In a `select`, `[value, label, group]` puts the option under a group heading (a translation key). |
 | `help` | Hint under the field. A translation key. |
 | `quick=True` | Settings only: also show the field in the settings of the plugin's widgets. |
-| `when="key"` | Show the field only while the switch with that key is on. |
+| `when="key"` | Show the field only while the switch with that key is on. `when="key=a|b"` shows it while that field is `a` or `b`. New after 0.3.6. |
 | `advanced=True` | Fold the field into an **Advanced options** section. |
 | `required=True` | Settings only: the plugin does nothing useful while this is empty. The editor asks for it when a widget of the plugin is added. |
 | `setup=True` | Settings only: also show this optional field alongside the missing settings in the widget setup dialog. |
@@ -484,7 +484,7 @@ from dashhub.api import LYRICS_STYLE, player
 widgets = [player("radio.player", "radio.player")]
 ```
 
-`player(type, label, icon="music", fields=(), may=())` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style).
+`player(type, label, icon="music", fields=(), may=(), designs=None)` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. New after 0.3.6.
 
 ```js
 const { player, state, t } = window.DashHub;
@@ -507,6 +507,13 @@ player.register("radio.player", {
 | `params(w, name)` | Optional. Parameters sent with every action. `name` is `toggle`, `next`, `prev` or `seek`. |
 | `lyrics(m)` | Optional. Address that returns the lyrics. The media plugin's route looks up any track by `title`, `artist` and `dur`. |
 | `hint(big)` | Optional. Text shown when nothing plays. `big` is true in the full-screen player. |
+| `id` | Optional. Adds the class `src-<id>` to the player, so the plugin's CSS can style it. |
+| `design(w)` | Optional. The layout to draw, when the plugin maps old or forbidden layouts to others. |
+| `buttons(m, w)` | Optional. The extra buttons, in place of the ones from `player.extend`. Same shape, plus `onClick` and `disabled`. |
+| `details(m, w)` | Optional. A short line under the artist, such as the album or what plays next. |
+| `panels(m, w)` | Optional. Tabs beside the lyrics in the full-screen player: a list of `{ id, label, icon, render }`. |
+
+`m.can`, when the source sets it, turns off buttons: `{ prev: false }` disables previous, `{ seek: false }` hides the progress bar. These keys are new after 0.3.6.
 
 `player.registerLyrics(type, source)` registers a lyrics-only widget for the same source.
 

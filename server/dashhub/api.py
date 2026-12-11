@@ -26,13 +26,18 @@ LYRICS_STYLE = field("style", "shared.lyrics_animation", kind="variant", default
     ["pop", "shared.lyrics_pop"], ["dynamic", "shared.lyrics_dynamic"]])
 
 
-def player(type, label, icon="music", fields=(), may=()):
+PLAYER_DESIGNS = [
+    ["ambient", "shared.player_ambient"], ["vinyl", "shared.player_vinyl"], ["classic", "shared.player_classic"],
+    ["cover", "shared.player_cover"], ["minimal", "shared.player_minimal"], ["bar", "shared.player_bar"],
+    ["art", "shared.player_art"]]
+
+
+# `designs` keeps only some layouts, for a source whose artwork must stay whole (no crop, no veil over it).
+def player(type, label, icon="music", fields=(), may=(), designs=None):
     return dict(type=type, label=label, icon=icon, w=8, h=4, may=list(may), fields=[
         *fields,
-        field("design", "shared.player_layout", kind="variant", default="ambient", choices=[
-            ["ambient", "shared.player_ambient"], ["vinyl", "shared.player_vinyl"], ["classic", "shared.player_classic"],
-            ["cover", "shared.player_cover"], ["minimal", "shared.player_minimal"], ["bar", "shared.player_bar"],
-            ["art", "shared.player_art"]]),
+        field("design", "shared.player_layout", kind="variant", default=(designs or ["ambient"])[0],
+              choices=[c for c in PLAYER_DESIGNS if designs is None or c[0] in designs]),
         field("seek", "shared.player_show_progress", kind="bool", default=True),
         field("immersive", "shared.player_immersive", kind="bool", default=True),
         field("expand", "shared.player_expand", kind="bool", default=True),

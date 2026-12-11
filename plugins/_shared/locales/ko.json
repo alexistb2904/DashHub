@@ -139,5 +139,6 @@
   "shared.home_a_motion": "움직임",
   "shared.home_a_battery": "배터리 부족",
   "shared.home_a_offline": "오프라인",
-  "shared.home_lights_are_on": "조명 켜짐"
+  "shared.home_lights_are_on": "조명 켜짐",
+  "shared.player_lyrics": "가사"
 }

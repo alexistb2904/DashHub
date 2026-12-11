@@ -139,5 +139,6 @@
   "shared.home_a_motion": "Движение",
   "shared.home_a_battery": "Низкий заряд",
   "shared.home_a_offline": "Не в сети",
-  "shared.home_lights_are_on": "Свет включён"
+  "shared.home_lights_are_on": "Свет включён",
+  "shared.player_lyrics": "Текст"
 }

@@ -139,5 +139,6 @@
   "shared.home_a_motion": "動きを検知",
   "shared.home_a_battery": "バッテリー残量低下",
   "shared.home_a_offline": "オフライン",
-  "shared.home_lights_are_on": "照明オン"
+  "shared.home_lights_are_on": "照明オン",
+  "shared.player_lyrics": "歌詞"
 }

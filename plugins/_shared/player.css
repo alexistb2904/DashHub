@@ -1274,10 +1274,14 @@
 		font-size: calc(15px * var(--ts, 1));
 	}
 
+	.mp:is(.d-ambient, .d-vinyl, .d-classic):has(.mp-more) > .mp-artbtn {
+		--art: min(100cqw - 40px, 100cqh - 290px);
+	}
+
 	.mp:is(.d-ambient, .d-vinyl, .d-classic) .mp-ctrl {
-		flex-wrap: nowrap;
+		flex-wrap: wrap;
 		justify-content: center;
-		gap: 14px;
+		gap: 10px 14px;
 		max-height: none;
 	}
 
@@ -1292,7 +1296,21 @@
 	}
 
 	.mp:is(.d-ambient, .d-vinyl, .d-classic) .mp-more {
-		margin-left: 4px;
+		display: flex;
+		flex-wrap: wrap;
+		flex-basis: 100%;
+		justify-content: center;
+		gap: 4px;
+		max-height: 44px;
+		margin: 0;
+		overflow: hidden;
+	}
+
+	.mp:is(.d-ambient, .d-vinyl, .d-classic) .mp-ctrl .mp-more .mp-btn.mp-extra:not(.mp-main) {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background: transparent;
 	}
 }
 
@@ -1342,4 +1360,75 @@
 :root[data-light] .mp.d-ambient .mp-btn:not(.mp-main),
 :root[data-light] .mp.d-ambient .mp-track {
 	background: rgb(255 255 255 / 0.6);
+}
+
+/* Source hooks: a line of details, disabled transport, panels in the sheet. */
+.mp-meta {
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: calc(13px * var(--ts, 1));
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@container (max-height: 120px) {
+	.mp-meta {
+		display: none;
+	}
+}
+
+.mp-btn:disabled {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+.ps-main {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 16px;
+	min-width: 0;
+	min-height: 0;
+}
+
+.ps-tabs {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.ps-tab {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 16px;
+	border-radius: 12px;
+	background: var(--raise);
+	color: var(--text-2);
+	font-size: calc(15px * var(--ts, 1));
+	transition:
+		background 180ms var(--ease),
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.ps-tab:active {
+	transform: scale(0.96);
+}
+
+.ps-tab.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.ps.immersive .ps-tab:not(.on) {
+	background: rgb(255 255 255 / 0.12);
+}
+
+.ps-panel {
+	position: relative;
+	min-height: 0;
+	overflow: hidden;
 }

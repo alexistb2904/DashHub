@@ -66,8 +66,13 @@ const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => 
 const toOptions = (choices: [any, string, string?][] = []): Option[] => choices.map(([value, label, group]) => ({ value: String(value), label, group }));
 
 export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
-  // A field with `when` only makes sense while the switch it names is on.
-  const fields = all.filter((f) => !f.when || Boolean(values[f.when] ?? all.find((x) => x.key === f.when)?.default));
+  // A field with `when` only makes sense while the switch it names is on, or, written "key=a|b", while that field holds one of those values.
+  const shown = (when: string) => {
+    const [key, wanted] = when.split("=");
+    const value = values[key] ?? all.find((x) => x.key === key)?.default;
+    return wanted === undefined ? Boolean(value) : wanted.split("|").includes(String(value ?? ""));
+  };
+  const fields = all.filter((f) => !f.when || shown(f.when));
   const advanced = fields.filter((f) => f.advanced);
   return (
     <div class="fields">
