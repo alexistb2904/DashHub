@@ -68,6 +68,10 @@ Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. T
 
 Uploaded pictures keep their Imgur delete key in the `uploads` table. They are deleted from Imgur when someone removes them from a listing, when the extension or the account is deleted, and when an upload was never attached to a listing after a day.
 
+## Android companion downloads
+
+Attach the public release APK as `DashHub-Companion.apk` to the current stable DashHub release. The download page picks it up with the other release assets (cached for up to an hour). Debug APKs are not offered. If a release has no APK, the page links to the setup guide and browser instructions.
+
 ## Local development
 
 You need Node 24 and pnpm, and a PostgreSQL database. With Docker:

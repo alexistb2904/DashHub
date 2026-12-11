@@ -9,6 +9,7 @@ type Card = { to: string; icon: IconName; title: string; text: string };
 
 export const GUIDES: Card[] = [
 	{ to: NEST_GUIDE.path, icon: "dashboard", title: NEST_GUIDE.linkText, text: "Cast your PC dashboard to a Nest Hub without changing anything on the device." },
+	{ to: "/docs/android", icon: "phone", title: "Android Companion", text: "Pair a phone or tablet over Wi-Fi and set it up as a dedicated DashHub screen." },
 	{ to: "/docs/faq", icon: "question", title: "Questions and answers", text: "Screens that work, antivirus warnings, privacy, and what each version can do." },
 	{ to: "/docs/discord", icon: "discord", title: "Link Discord", text: "Create the small Discord app DashHub needs, one click at a time. About two minutes." },
 	{ to: "/docs/api-requests", icon: "terminal", title: "Show any web API", text: "Call an API from your PC and show its answer as a figure, a chart or a key label." },
