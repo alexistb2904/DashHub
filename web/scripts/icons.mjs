@@ -36,6 +36,9 @@ const NAMES = {
   info: "information-line", devices: "device-line", help: "question-line", palette: "palette-line",
   funnel: "filter-3-line", calendar: "calendar-line", target: "focus-3-line", api: "code-s-slash-line", ranking: "bar-chart-horizontal-line",
   undo: "arrow-go-back-line", redo: "arrow-go-forward-line",
+  "heart-fill": "heart-fill", queue: "play-list-2-line", "playlist-add": "play-list-add-line", album: "album-line",
+  history: "history-line", more: "more-fill", smartphone: "smartphone-line", computer: "computer-line", tablet: "tablet-line",
+  "repeat-one": "repeat-one-line", "user-follow": "user-follow-line", "user-unfollow": "user-unfollow-line", car: "car-line",
 };
 
 const root = join(import.meta.dirname, "..", "node_modules", "remixicon", "icons");
