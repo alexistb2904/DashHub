@@ -1,5 +1,5 @@
 {
-  "soundboard.name": "Soundboard",
+  "soundboard.name": "Lyd / Lydbrett",
   "soundboard.description": "Spill dine egne lyder på PC-en fra en knapp, på utgangen du velger: headsettet, høyttalerne eller en virtuell kabel som Discord eller OBS lytter til.",
   "soundboard.output": "Utgang",
   "soundboard.output_help": "Hvor lydene spilles. Som standard er det PC-ens mikrofon, så vennene dine og strømmen din hører den. Hvis mikrofonen ikke har noen virtuell tvillingutgang, går lyden til PC-ens lydutgang. Du kan også velge en bestemt utgang.",

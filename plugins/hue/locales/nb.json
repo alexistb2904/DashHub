@@ -2,7 +2,7 @@
   "hue.name": "Philips Hue",
   "hue.description": "Philips Hue lyser, rom og scener, gjennom Hue Bridge på nettverket ditt.",
   "hue.bridge_address": "Broadresse",
-  "hue.bridge_address_help": "La stå tomt for å finne broen på egen hånd (DashHub spør discovery.meethue.com om adressen). Eller skriv inn IP-adressen, vist i Hue-appen.",
+  "hue.bridge_address_help": "La feltet stå tomt, så finner DashHub broen selv ved å spørre nettstedet til Philips Hue om adressen. Hvis det ikke virker, skriv inn broens IP-adresse, som vises i broinnstillingene i Hue-appen.",
   "hue.connecting": "Kobler til Hue Bridge...",
   "hue.looking": "Ser etter Hue Bridge ...",
   "hue.no_bridge_found": "Ingen Hue Bridge funnet. Skriv inn adressen i innstillingene.",

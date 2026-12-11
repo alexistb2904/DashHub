@@ -48,7 +48,7 @@
   "streamlabs.transition": "Kjør studiomodusovergangen",
   "streamlabs.turn_on_studio_mode_first": "Slå på studiomodus først.",
   "streamlabs.socket_token": "Socket API-token",
-  "streamlabs.socket_token_help": "Valgfritt, for følgere, abonnementer, tips og andre strømmehendelser. På streamlabs.com: Innstillinger, API-innstillinger, API-tokens, Your Socket API-token. DashHub kobles deretter til sockets.streamlabs.com for å motta dem.",
+  "streamlabs.socket_token_help": "Valgfritt, for følgere, abonnementer, tips og andre strømhendelser, som kommer fra Streamlabs-kontoen din og ikke fra appen. På streamlabs.com: Settings, API Settings, API Tokens, og kopier Your Socket API Token.",
   "streamlabs.show_as_a_banner": "Vis som et banner",
   "streamlabs.show_as_a_banner_help": "Hver hendelse går til Stream-hendelseslisten. Typene som er valgt her, vises også som et banner på skjermene.",
   "streamlabs.follows": "Følger",
@@ -122,5 +122,5 @@
   "streamlabs.check_the_api_token": "Sjekk det i Extensions, Streamlabs Desktop.",
   "streamlabs.api_token_missing": "API-tokenet mangler",
   "streamlabs.add_the_api_token": "Legg det til i Extensions, Streamlabs Desktop.",
-  "streamlabs.setup_help": "Streamlabs Desktop må kjøre med fjernkontrollen slått på: Innstillinger, Fjernkontroll, Vis detaljer. Kopier API-tokenet som vises der. Strømhendelseswidgeten trenger også Socket API-tokenet ditt fra streamlabs.com."
+  "streamlabs.setup_help": "I Streamlabs Desktop åpner du Settings, Remote Control, klikker Show details, slår på websocket og kopierer API-tokenet. For følgere, abonnementer og tips trenger widgeten for strømhendelser også Socket API-tokenet ditt fra streamlabs.com."
 }

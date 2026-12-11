@@ -326,7 +326,7 @@
   "automate.tpl_pushgoal_desc": "Når verdien som trykkes til besøksnøkkelen når 100, spiller en lyd og viser den på huben.",
   "automate.tpl_pushgoal_note": "Besøksmål nådd",
   "automate.tpl_hookdoor": "Dørklokke fra en webhook",
-  "automate.tpl_hookdoor_desc": "Ringer på huben, viser en melding på PC-en og setter musikken på pause. Tillat den i Push-verdier, og ring deretter POST /api/run/ med navnet.",
+  "automate.tpl_hookdoor_desc": "Ringer på huben, viser en melding på PC-en og setter musikken på pause. Tillat den i Webhooks, og kall så POST /api/run/ med navnet.",
   "automate.tpl_hookdoor_note": "Noen er ved døren",
   "automate.tpl_counterreset": "Tilbakestill telleren",
   "automate.tpl_counterreset_desc": "Setter tellevariabelen tilbake til 0 og viser den på huben.",

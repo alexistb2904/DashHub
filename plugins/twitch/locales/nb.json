@@ -2,7 +2,7 @@
   "twitch.name": "Twitch",
   "twitch.description": "Følger, abonnerer og chatter på skjermene dine, pluss seere, avstemninger, raid, markører, klipp og annonser for Twitch-kanalen din.",
   "twitch.client_id": "Klient-ID",
-  "twitch.client_id_help": "Registrer en app på dev.twitch.tv/console med klienttypen Public og viderekoblings-URLen http://localhost,, lim deretter inn klient-IDen her. Tøm dette feltet og lagre for å logge av.",
+  "twitch.client_id_help": "På dev.twitch.tv/console klikker du Register Your Application. Skriv http://localhost under OAuth Redirect URLs (Twitch krever en, DashHub åpner den aldri), sett Client Type til Public, og lim inn appens Client ID her. Tøm dette feltet og lagre for å logge ut.",
   "twitch.viewers": "Seere",
   "twitch.marker": "Markør",
   "twitch.clip": "Klipp",
@@ -117,5 +117,5 @@
   "twitch.chat_messages_show_up_here": "Chat-meldinger vises her når de kommer.",
   "twitch.sign_in_from_extensions": "Logg på fra Extensions i editoren.",
   "twitch.connecting_to_events": "Kobler til Twitch-hendelser …",
-  "twitch.setup_help": "DashHub logger på Twitch gjennom en app du registrerer på https://dev.twitch.tv/console. Når klient-IDen er lagret, viser statuslinjen en kode som skal angis på Twitch."
+  "twitch.setup_help": "Twitch lar bare apper du registrerer selv bruke kanalen din, så du lager en liten en på https://dev.twitch.tv/console. Når Client ID er lagret, viser statuslinjen en kode du skal skrive inn på Twitch."
 }

@@ -260,5 +260,5 @@
   "homeassistant.no_areas_hint": "Plasser enhetene dine i områder i Home Assistant, under Innstillinger, Områder.",
   "homeassistant.oscillate": "Oscillere",
   "homeassistant.area_lights": "Romlys",
-  "homeassistant.setup_help": "DashHub snakker med Home Assistant med et langvarig tilgangstoken. Sjekk adressen, og opprett deretter tokenet i Home Assistant-profilen din, under Sikkerhet."
+  "homeassistant.setup_help": "Sjekk adressen, og lag så et token i Home Assistant: klikk på navnet ditt nederst til venstre, åpne fanen Sikkerhet og klikk Opprett token under Langvarige tilgangstokener."
 }

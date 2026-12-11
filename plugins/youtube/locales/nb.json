@@ -2,7 +2,7 @@
   "youtube.name": "YouTube Live",
   "youtube.description": "Seere, liker og abonnenter på YouTube-livestrømmen din, og meldinger i chatten.",
   "youtube.client_id": "Klient-ID",
-  "youtube.client_id_help": "I Google Cloud slår du på YouTube Data API v3, og oppretter deretter en OAuth-klient-ID av typen TV-er og begrensede inngangsenheter. Lim inn klient-IDen og hemmeligheten her. Tøm klient-ID-en og lagre for å logge av.",
+  "youtube.client_id_help": "I Google Cloud-prosjektet ditt slår du på YouTube Data API v3, og lager så en OAuth-klient-ID av typen TV-er og enheter med begrenset inndata. Lim inn klient-ID og hemmelighet her. Tøm klient-ID-en og lagre for å logge ut.",
   "youtube.client_secret": "Klienthemmelighet",
   "youtube.viewers": "Seere",
   "youtube.subscribers": "Abonnenter",
@@ -21,5 +21,5 @@
   "youtube.message": "Melding",
   "youtube.type_a_message": "Skriv inn en melding.",
   "youtube.youre_not_live": "Du er ikke direkte på YouTube.",
-  "youtube.setup_help": "DashHub når YouTube gjennom en OAuth-klient fra ditt eget Google Cloud-prosjekt, på https://console.cloud.google.com. Når klient-IDen og hemmeligheten er lagret, viser statuslinjen en kode som skal legges inn på Google."
+  "youtube.setup_help": "Google lar bare DashHub lese kanalen din gjennom et lite prosjekt du lager i din egen Google-konto, på https://console.cloud.google.com. Når klient-ID og hemmelighet er lagret, viser statuslinjen en kode du skal skrive inn hos Google."
 }

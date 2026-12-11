@@ -4,7 +4,7 @@
   "googlehome.find_speakers": "Finn høyttalere og skjermer",
   "googlehome.find_speakers_help": "Ser etter Nest-høyttalere, Nest Hubs, Chromecaster og Google TV-er på nettverket ditt. De jobber uten å logge på.",
   "googlehome.client_id": "OAuth-klient-ID",
-  "googlehome.client_id_help": "Nødvendig for å kontrollere de andre enhetene dine. I et Google Cloud-prosjekt slår du på Google Assistant API, og oppretter deretter en OAuth-klient av typen nettapplikasjon.",
+  "googlehome.client_id_help": "Trengs for å styre lys, stikkontakter og andre enheter. I ditt eget Google Cloud-prosjekt slår du på Google Assistant API, og lager så en OAuth-klient-ID av typen Webapplikasjon.",
   "googlehome.client_secret": "OAuth-klienthemmelighet",
   "googlehome.language": "Assistentspråk",
   "googlehome.language_help": "Språket DashHub bruker for å snakke med Google Assistant. Bruk den enhetene dine er navngitt i.",
@@ -213,5 +213,5 @@
   "googlehome.via_nest": "Nest, gjennom enhetstilgang. Statusen som vises er den enheten rapporterer.",
   "googlehome.sent_x": "Sendt: {what}",
   "googlehome.state_unknown": "Tilstand ukjent",
-  "googlehome.setup_help": "Høyttalere, Nest Hubs og Chromecaster fungerer uten pålogging. Lys, plugger, rom og assistenten trenger en OAuth-klient fra ditt eget Google Cloud-prosjekt, på https://console.cloud.google.com. Når den er lagret, viser statuslinjen koblingen for å logge på."
+  "googlehome.setup_help": "Høyttalere, Nest Hub og Chromecast fungerer uten pålogging. For lys, stikkontakter, rom og assistenten ber Google deg lage et lite prosjekt i din egen Google-konto, på https://console.cloud.google.com. Når klient-ID og hemmelighet er lagret, viser statuslinjen lenken for å logge på."
 }

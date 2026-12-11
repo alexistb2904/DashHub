@@ -2,9 +2,7 @@
   "logic.action_on": "Handling på",
   "logic.add_a_state": "Legg til en tilstand",
   "logic.then": "Deretter",
-  "logic.at_least_one": "Minst én",
   "logic.each_tap_moves_to_the_next": "Hvert trykk flyttes til neste tilstand, deretter tilbake til den første.",
-  "logic.how_conditions_combine": "Hvordan forholdene kombineres",
   "logic.gesture": "Gest",
   "logic.drag_to_move": "Dra for å flytte",
   "logic.the_buttons_base_look_set_in": "Knappens basisutseende, satt i Innhold og Utseende.",
@@ -22,7 +20,6 @@
   "logic.if": "If",
   "logic.else": "Annet",
   "logic.else_if": "Ellers hvis",
-  "logic.all_true": "Alt sant",
   "logic.a_note_for_yourself_never_run": "Et notat til deg selv, aldri løp",
   "logic.condition_to_pick": "tilstand å velge",
   "logic.and": "og",
@@ -56,5 +53,11 @@
   "logic.name_copy": "{name} (kopi)",
   "logic.at_time_days": "Ved {time}, {days}",
   "logic.n_times_1_action": "{n} ganger, 1 handling",
-  "logic.when_its_hidden_on_the_hub": "Når den er skjult på skjermen, tar en nabo med samme høyde (venstre eller høyre) eller samme bredde (over eller under) plassen."
+  "logic.when_its_hidden_on_the_hub": "Når den er skjult på skjermen, tar en nabo med samme høyde (venstre eller høyre) eller samme bredde (over eller under) plassen.",
+  "logic.group": "Gruppe",
+  "logic.group_hint": "Legg til betingelser som sjekkes sammen, med sitt eget og / eller",
+  "logic.remove_the_group": "Fjern gruppen",
+  "logic.switch_to": "Bytt til {join}",
+  "logic.empty_group": "Denne gruppen er tom. Dra en betingelse hit eller legg til en.",
+  "logic.and_before_or": "OG sjekkes før ELLER: A OG B ELLER C betyr (A OG B) ELLER C. Bruk en gruppe for å endre det."
 }

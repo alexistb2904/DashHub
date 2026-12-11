@@ -279,5 +279,14 @@
   "hub.n_min": "{m} min",
   "hub.under_a_minute": "< 1 min",
   "hub.the_pc_didnt_answer": "PC-en svarte ikke. Sjekk at den er på og på nettverket.",
-  "hub.tries_again": "DashHub prøver igjen hvert 10. sekund og kommer tilbake av seg selv."
+  "hub.tries_again": "DashHub prøver igjen hvert 10. sekund og kommer tilbake av seg selv.",
+  "hub.custom_html": "Egen HTML",
+  "hub.html_code": "HTML, CSS og JavaScript",
+  "hub.html_code_help": "Kjører i en sandkasse som ikke når DashHub. Les variabler med dashhub.state eller dashhub.on(state => …), og kjør widgetens handlinger med dashhub.press().",
+  "hub.html_paths": "Tilstand som deles med siden",
+  "hub.html_paths_help": "Variabler siden kan lese, som media.title. En variabel koden din nevner i anførselstegn, som dashhub.state[\"media.artist\"], deles også. Siden ser ingenting annet.",
+  "hub.html_actions": "Handlinger som dashhub.press() kjører",
+  "hub.html_actions_help": "Det siden kan be PC-en om å gjøre. Ingenting annet er tillatt.",
+  "hub.html_transparent": "Gjennomsiktig bakgrunn",
+  "hub.write_some_html": "Skriv HTML-koden i widgetens innstillinger."
 }

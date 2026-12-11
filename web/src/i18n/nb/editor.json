@@ -44,6 +44,8 @@
   "editor.move_left": "Flytt til venstre",
   "editor.move_right": "Flytt til høyre",
   "editor.confirm": "Bekreft",
+  "editor.confirm_q": "Bekreft?",
+  "editor.page_menu": "Sidehandlinger",
   "editor.delete_page": "Slett side",
   "editor.click_an_item_in_the_preview": "Klikk på et element i forhåndsvisningen for å konfigurere det.",
   "editor.theme": "Tema",
@@ -419,5 +421,18 @@
   "editor.catalogue_add_one": "Legg til 1 side",
   "editor.catalogue_add_n": "Legg til {n}-sider",
   "editor.catalogue_added_one": "1 side lagt til",
-  "editor.catalogue_added_n": "{n} sider lagt til"
+  "editor.catalogue_added_n": "{n} sider lagt til",
+  "editor.code_open_editor": "Åpne den store redigereren",
+  "editor.code_format": "Formater",
+  "editor.code_preview": "Forhåndsvisning",
+  "editor.code_done": "Ferdig",
+  "editor.code_insert_variable": "Sett inn en variabel",
+  "editor.code_unclosed": "<{tag}> lukkes aldri",
+  "editor.code_stray_close": "</{tag}> lukker ingen åpen tagg",
+  "editor.code_unfinished_tag": "Denne taggen mangler >",
+  "editor.code_css_unclosed": "Denne { lukkes aldri",
+  "editor.code_css_extra": "Denne } lukker ingenting",
+  "editor.code_js_error": "JavaScript: {message}",
+  "editor.code_problem_at": "Linje {line}: {message}",
+  "editor.code_more": "+{n} til"
 }

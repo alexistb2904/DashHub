@@ -235,7 +235,6 @@
     // One entry per language DashHub speaks (server/dashhub/i18n.py); the system language picks it, English otherwise.
     const TEXT = {
       en: { starting: "Starting…", title: "The server couldn't start", body: "DashHub tried to start it three times. The log may say why:", retry: "Retry" },
-      nb: { starting: "Starter…", title: "Serveren kunne ikke starte", body: "DashHub prøvde å starte serveren tre ganger. Loggen kan forklare hvorfor:", retry: "Prøv igjen" },
       fr: { starting: "Démarrage…", title: "Le serveur n'a pas pu démarrer", body: "DashHub a essayé de le lancer trois fois. Le journal indique peut-être pourquoi :", retry: "Réessayer" },
       zh: { starting: "正在启动…", title: "服务器无法启动", body: "DashHub 已尝试启动三次。日志中可能有原因：", retry: "重试" },
       pt: { starting: "Iniciando…", title: "Não foi possível iniciar o servidor", body: "O DashHub tentou iniciá-lo três vezes. O log pode dizer o motivo:", retry: "Tentar de novo" },
@@ -250,6 +249,7 @@
       de: { starting: "Wird gestartet …", title: "Der Server konnte nicht starten", body: "DashHub hat dreimal versucht, ihn zu starten. Im Log steht vielleicht, warum:", retry: "Erneut versuchen" },
       tr: { starting: "Başlatılıyor…", title: "Sunucu başlatılamadı", body: "DashHub sunucuyu üç kez başlatmayı denedi. Nedeni günlükte yazıyor olabilir:", retry: "Yeniden dene" },
       pl: { starting: "Uruchamianie…", title: "Nie udało się uruchomić serwera", body: "DashHub próbował go uruchomić trzy razy. Przyczyna może być w dzienniku:", retry: "Spróbuj ponownie" },
+      nb: { starting: "Starter…", title: "Serveren kunne ikke starte", body: "DashHub prøvde å starte serveren tre ganger. Loggen kan forklare hvorfor:", retry: "Prøv igjen" },
     };
     const detected = (navigator.language || "en").toLowerCase().split("-")[0];
     const code = detected === "no" ? "nb" : detected;

@@ -37,5 +37,17 @@
   "access.ip_can_now_view": "{ip} kan nå se sidene dine.",
   "access.ip_can_now_control": "{ip} kan nå kontrollere denne PC-en.",
   "access.view_means": "enheten ser sidene, men trykkene gjør ingenting.",
-  "access.control_means": "den kan gjøre alt, inkludert å starte apper og kommandoer på denne PC-en."
+  "access.control_means": "den kan gjøre alt, inkludert å starte apper og kommandoer på denne PC-en.",
+  "access.rail": "Navigasjonslinje",
+  "access.rail_hint": "Siden der denne skjermen viser sideknappene sine, og hvor tykk linjen er. På en telefon som holdes stående ligger den nederst til du velger en side.",
+  "access.rail_side": "Plassering av linjen",
+  "access.rail_size": "Tykkelse på linjen",
+  "access.side_left": "Venstre",
+  "access.side_right": "Høyre",
+  "access.side_top": "Øverst",
+  "access.side_bottom": "Nederst",
+  "access.size_0": "Tynn",
+  "access.size_1": "Normal",
+  "access.size_2": "Bred",
+  "access.size_3": "Ekstra bred"
 }
