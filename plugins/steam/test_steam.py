@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import importlib.util
 import json
 import os
@@ -133,10 +134,22 @@ def vdf_tests():
     assert not steam.avatar_ok("https://steamstatic.com.evil.example/a.jpg")
 
 
+def fake_winreg(**values):
+    def query(key, name):
+        if name not in values:
+            raise OSError(name)
+        return values[name], 4
+    return SimpleNamespace(HKEY_CURRENT_USER=0, OpenKey=lambda *a: contextlib.nullcontext(), QueryValueEx=query)
+
+
+def vdf_path(path):
+    return str(path).replace("\\", "\\\\")
+
+
 def make_tree(home):
     root = home / ".local" / "share" / "Steam"
     second = home / "mnt" / "games"
-    write(root / "steamapps" / "libraryfolders.vdf", LIBRARYFOLDERS.replace("%ROOT%", str(root)).replace("%SECOND%", str(second)))
+    write(root / "steamapps" / "libraryfolders.vdf", LIBRARYFOLDERS.replace("%ROOT%", vdf_path(root)).replace("%SECOND%", vdf_path(second)))
     write(root / "steamapps" / "appmanifest_620.acf", manifest(620, "Portal 2", played=1600000000, size=12_000_000_000))
     write(root / "steamapps" / "appmanifest_228980.acf", manifest(228980, "Steamworks Common Redistributables"))
     write(root / "steamapps" / "appmanifest_70.acf", manifest(70, "Half-Life", size=500_000_000))
@@ -311,6 +324,8 @@ async def main():
     # The game being played
     write(root / "registry.vdf", '"Registry" { "HKCU" { "Software" { "Valve" { "Steam" { "RunningAppID" "620" } } } } }')
     os.environ["HOME"] = str(home / "elsewhere")
+    if sys.platform == "win32":  # there Steam keeps RunningAppID in the registry
+        sys.modules["winreg"] = fake_winreg(RunningAppID=620)
     await plugin.poll()
     s = host.state["steam"]
     assert s["playing"] and s["running"] == "Portal 2" and s["running_id"] == "620"

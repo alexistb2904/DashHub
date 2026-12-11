@@ -9,6 +9,7 @@ import importlib
 import importlib.util
 import json
 import math
+import os
 import plistlib
 import queue
 import stat
@@ -364,10 +365,10 @@ def test_nowplaying():
     assert calls == [("get-raw",)]
 
     with tempfile.TemporaryDirectory() as temp:
-        exe = Path(temp) / "nowplaying-cli"
+        exe = Path(temp) / ("nowplaying-cli.exe" if sys.platform == "win32" else "nowplaying-cli")
         exe.write_text("#!/bin/sh\n")
         exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
-        assert nowplaying.find(temp) == str(exe)
+        assert os.path.normcase(nowplaying.find(temp)) == os.path.normcase(str(exe))
         (Path(temp) / "other").mkdir()
         with mock.patch.object(nowplaying, "EXTRA_PATHS", ()):
             assert nowplaying.find(str(Path(temp) / "other")) is None

@@ -64,7 +64,9 @@ def check_page(page, template):
 ctx = catalogue.Context(host, [{"name": "Steam", "path": "Steam.lnk", "process": "steam.exe"}])
 out = catalogue.catalogue(ctx, {"steam", "obs64"})
 ids = [t["id"] for t in out["templates"]]
-assert len(ids) == len(set(ids)) == len(catalogue.TEMPLATES), "every template is offered once"
+missing = {t.id for t in catalogue.TEMPLATES} - set(ids)
+assert len(ids) == len(set(ids)), "every template is offered once"
+assert all(not ctx.installed(catalogue.BY_ID[m].primary) for m in missing), ("offered only without its extension", missing)
 assert 45 <= len(ids) <= 65, len(ids)
 for item in out["templates"]:
     template = catalogue.BY_ID[item["id"]]

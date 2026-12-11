@@ -285,7 +285,7 @@ def main():
                 page.wait_for_selector("html[data-light]")
                 assert page.evaluate(swatch) != dark_swatch, "the accent swatches follow the theme"
                 check_contrast(page, "editor")
-                page.locator(".swatch.pick").click()
+                page.locator("#set-accent .swatch.pick").click()
                 page.get_by_role("slider", name="Hue", exact=True).press("ArrowRight")
                 page.keyboard.press("Escape")
                 page.wait_for_selector(".save.saved")
