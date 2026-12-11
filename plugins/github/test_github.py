@@ -164,10 +164,16 @@ class Host:
         self.banners.append({"app": app, "title": title, "body": body, **kw})
 
 
-def script(text):
-    path = Path(tempfile.mkdtemp()) / "gh"
-    path.write_text("#!/bin/sh\n" + text + "\n")
-    path.chmod(path.stat().st_mode | stat.S_IEXEC)
+def script(code):
+    folder = Path(tempfile.mkdtemp())
+    (folder / "gh.py").write_text("import sys, time\n" + code + "\n")
+    if sys.platform == "win32":
+        path = folder / "gh.cmd"
+        path.write_text(f'@"{sys.executable}" "{folder / "gh.py"}" %*\n')
+    else:
+        path = folder / "gh"
+        path.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{folder / "gh.py"}" "$@"\n')
+        path.chmod(path.stat().st_mode | stat.S_IEXEC)
     return str(path)
 
 
@@ -219,18 +225,18 @@ async def main():
     assert not s["connected"] and "gh auth login" in plugin.status() and not fake.calls
 
     # the GitHub CLI, signed out, then too slow
-    gh.gh_path = lambda: script("echo 'no oauth token' >&2; exit 1")
+    gh.gh_path = lambda: script("sys.exit('no oauth token')")
     await plugin.configure()
     await tick(plugin)
     assert plugin.problem == "gh_signed_out" and "isn't signed in" in plugin.status()
-    gh.GH_TIMEOUT, gh.gh_path = 0.3, lambda: script("sleep 5")
+    gh.GH_TIMEOUT, gh.gh_path = 0.3, lambda: script("time.sleep(5)")
     await plugin.configure()
     await tick(plugin)
     assert plugin.problem == "gh_timeout"
     gh.GH_TIMEOUT = 10
 
     # the CLI's token, read once
-    gh.gh_path = lambda: script(f"[ \"$1 $2\" = 'auth token' ] && [ \"$3 $4\" = '--hostname 127.0.0.1' ] && echo {CLI_TOKEN}")
+    gh.gh_path = lambda: script(f"sys.argv[1:] == ['auth', 'token', '--hostname', '127.0.0.1'] or sys.exit(1)\nprint('{CLI_TOKEN}')")
     await plugin.configure()
     s = await tick(plugin)
     assert plugin.status() is None, plugin.status()
@@ -355,13 +361,13 @@ async def main():
     plugin.gh_due = 0
     await tick(plugin)
     assert len(fake.calls) == count and plugin.problem == "refused"
-    gh.gh_path = lambda: script(f"echo {NEW_CLI_TOKEN}")
+    gh.gh_path = lambda: script(f"print('{NEW_CLI_TOKEN}')")
     plugin.gh_due = 0
     s = await tick(plugin)
     assert s["connected"] and fake.calls[-1][2] == f"Bearer {NEW_CLI_TOKEN}"
 
     # a personal access token wins over the CLI
-    gh.gh_path = lambda: script("exit 1")
+    gh.gh_path = lambda: script("sys.exit(1)")
     plugin.config["token"] = "not a token"
     await plugin.configure()
     await tick(plugin)

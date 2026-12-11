@@ -247,7 +247,9 @@ def smoke(dylib=DYLIB):
     reply = helper.request("get")
     helper.close()
     if reply is None:
-        raise SystemExit("The helper did not answer")
+        run = subprocess.run([PERL, "-e", LOADER, str(dylib), SYMBOL], input=b'{"sequence":1,"command":"get"}\n',
+                             capture_output=True, timeout=20)
+        raise SystemExit(f"The helper did not answer (exit {run.returncode}): {run.stderr.decode(errors='replace')[-2000:]}")
     print(json.dumps({k: reply.get(k) for k in ("sequence", "available", "ok")}))
     print("media:", "none" if not reply.get("media") else "an item is playing")
 
