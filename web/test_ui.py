@@ -177,7 +177,7 @@ def main():
                 browser_name = sys.argv[1] if len(sys.argv) > 1 else "chromium"
                 if browser_name not in ("chromium", "webkit"):
                     raise ValueError(f"Unknown test browser: {browser_name}")
-                page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000})
+                page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000}, service_workers="block")
                 # WebKit words a fetch cancelled by a reload like a refused one. The page is served from one origin, so nothing is refused.
                 note = lambda text: "due to access control checks" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
