@@ -248,10 +248,21 @@ function FileList({ s, files, shown, onPick }) {
     </div>`;
 }
 
+// Folding the facts and subagents applies to every session on this screen.
+const DETAILS_KEY = "dashhub.agents.details";
+const savedDetails = () => { try { return localStorage.getItem(DETAILS_KEY) !== "hidden"; } catch { return true; } };
+
 function SessionSheet({ agent, id }) {
   const [picked, setPicked] = hooks.useState(null);
   const [talk, setTalk] = hooks.useState(null);
   const [view, setView] = hooks.useState("steps");
+  const [details, setDetails] = hooks.useState(savedDetails);
+  const toggleDetails = () => {
+    const next = !details;
+    setDetails(next);
+    if (!next) setTalk(null);
+    try { localStorage.setItem(DETAILS_KEY, next ? "shown" : "hidden"); } catch { /* private mode: kept until the sheet closes */ }
+  };
   const s = (state.value.agents?.sessions ?? []).find((x) => x.agent === agent && x.id === id);
   const request = s?.approvals?.[0];
   hooks.useEffect(() => { if (request) { setPicked(null); setTalk(null); } }, [request]);
@@ -269,6 +280,7 @@ function SessionSheet({ agent, id }) {
     || (asking ? null : view === "files" ? files[0] : changes[0] ?? files[0]);
   const added = files.reduce((n, e) => n + e.add, 0), removed = files.reduce((n, e) => n + e.del, 0);
   const pick = (diff) => { setPicked(diff); setTalk(null); };
+  const foldable = Boolean(s.model || s.effort || s.turn || s.usage || s.tool || Object.keys(s.subagents ?? {}).length);
   return html`
     <div class="sheet-body as">
       <header class="as-head">
@@ -286,10 +298,14 @@ function SessionSheet({ agent, id }) {
             ${s.ponytail.tokens > 0 && html`<span class="as-ctx">${t("agents.tokens_used", { total: kilo(s.ponytail.tokens), out: kilo(s.ponytail.out) })}</span>`}`}
           ${s.premium > 0 && html`<span class="as-ctx">${t(s.premium > 1 ? "agents.n_premium_requests" : "agents.n_premium_request", { n: s.premium })}</span>`}
           ${files.length > 0 && html`<span class="as-total">${t(files.length > 1 ? "agents.n_files" : "agents.n_file", { n: files.length })} <${Counts} add=${added} del=${removed} /></span>`}
+          ${foldable && html`
+            <button class="as-more" aria-expanded=${details} onClick=${toggleDetails}>
+              <${Icon} name=${details ? "chevron-up" : "chevron-down"} size=${18} /><span>${t(details ? "agents.hide_details" : "agents.show_details")}</span>
+            </button>`}
         </p>
-        <${Facts} s=${s} />
+        ${details && html`<${Facts} s=${s} />`}
       </header>
-      <${SubAgents} subs=${s.subagents} open=${talk} onOpen=${(sub) => setTalk(talk === sub ? null : sub)} />
+      ${details && html`<${SubAgents} subs=${s.subagents} open=${talk} onOpen=${(sub) => setTalk(talk === sub ? null : sub)} />`}
       ${(files.length > 0 || s.talk) && html`
         <div class="as-tabs" role="tablist">
           <button role="tab" aria-selected=${view === "steps"} onClick=${() => setView("steps")}>${t("agents.steps")}</button>

@@ -13,6 +13,8 @@
 	"agents.error": "Error",
 	"agents.working": "Working",
 	"agents.finished": "Finished",
+	"agents.show_details": "Details",
+	"agents.hide_details": "Hide",
 	"agents.usage_limit_reached": "Usage limit reached",
 	"agents.idle": "Idle",
 	"agents.error_error": "Error: {error}",

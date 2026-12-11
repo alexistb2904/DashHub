@@ -13,6 +13,8 @@
   "agents.error": "Hata",
   "agents.working": "Çalışıyor",
   "agents.finished": "Bitti",
+  "agents.show_details": "Ayrıntılar",
+  "agents.hide_details": "Gizle",
   "agents.usage_limit_reached": "Limite ulaşıldı",
   "agents.idle": "Boşta",
   "agents.error_error": "Hata: {error}",

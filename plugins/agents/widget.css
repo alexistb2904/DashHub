@@ -425,6 +425,32 @@
   white-space: nowrap;
 }
 
+.as-more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--tile);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.as-total ~ .as-more {
+  margin-left: 0;
+}
+
+.as-more:active {
+  transform: scale(0.97);
+}
+
 .as {
   --plus: color-mix(in oklab, oklch(from var(--accent-hi) clamp(0.68, l, 0.8) clamp(0.09, c, 0.14) 150) 82%, var(--accent-hi));
   --minus: color-mix(in oklab, oklch(from var(--accent-hi) clamp(0.62, l, 0.74) clamp(0.1, c, 0.15) 22) 82%, var(--accent-hi));

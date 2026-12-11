@@ -13,6 +13,8 @@
   "agents.error": "错误",
   "agents.working": "工作中",
   "agents.finished": "已完成",
+  "agents.show_details": "详情",
+  "agents.hide_details": "隐藏",
   "agents.usage_limit_reached": "已达用量上限",
   "agents.idle": "空闲",
   "agents.error_error": "错误：{error}",

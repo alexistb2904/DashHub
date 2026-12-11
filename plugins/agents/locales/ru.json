@@ -13,6 +13,8 @@
   "agents.error": "Ошибка",
   "agents.working": "Работает",
   "agents.finished": "Закончил",
+  "agents.show_details": "Подробнее",
+  "agents.hide_details": "Скрыть",
   "agents.usage_limit_reached": "Лимит исчерпан",
   "agents.idle": "Простаивает",
   "agents.error_error": "Ошибка: {error}",

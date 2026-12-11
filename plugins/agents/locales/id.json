@@ -13,6 +13,8 @@
   "agents.error": "Galat",
   "agents.working": "Bekerja",
   "agents.finished": "Selesai",
+  "agents.show_details": "Detail",
+  "agents.hide_details": "Sembunyikan",
   "agents.usage_limit_reached": "Batas tercapai",
   "agents.idle": "Diam",
   "agents.error_error": "Galat: {error}",

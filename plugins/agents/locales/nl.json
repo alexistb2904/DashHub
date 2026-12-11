@@ -13,6 +13,8 @@
   "agents.error": "Fout",
   "agents.working": "Bezig",
   "agents.finished": "Klaar",
+  "agents.show_details": "Details",
+  "agents.hide_details": "Verbergen",
   "agents.usage_limit_reached": "Limiet bereikt",
   "agents.idle": "Inactief",
   "agents.error_error": "Fout: {error}",

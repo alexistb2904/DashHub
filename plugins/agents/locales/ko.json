@@ -13,6 +13,8 @@
   "agents.error": "오류",
   "agents.working": "작업 중",
   "agents.finished": "완료",
+  "agents.show_details": "자세히",
+  "agents.hide_details": "숨기기",
   "agents.usage_limit_reached": "한도 도달",
   "agents.idle": "유휴",
   "agents.error_error": "오류: {error}",

@@ -13,6 +13,8 @@
   "agents.error": "Błąd",
   "agents.working": "Pracuje",
   "agents.finished": "Gotowe",
+  "agents.show_details": "Szczegóły",
+  "agents.hide_details": "Ukryj",
   "agents.usage_limit_reached": "Osiągnięto limit",
   "agents.idle": "Bezczynny",
   "agents.error_error": "Błąd: {error}",

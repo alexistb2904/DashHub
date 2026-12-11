@@ -13,6 +13,8 @@
   "agents.error": "エラー",
   "agents.working": "作業中",
   "agents.finished": "完了",
+  "agents.show_details": "詳細",
+  "agents.hide_details": "隠す",
   "agents.usage_limit_reached": "上限に達しました",
   "agents.idle": "待機中",
   "agents.error_error": "エラー: {error}",
