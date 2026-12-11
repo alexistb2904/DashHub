@@ -165,7 +165,7 @@ export function duplicateWidget(id: string) {
 
 // The widget last copied, and the menu opened on a tile or on the page (no id).
 export const copied = signal<Widget | null>(null);
-export const menu = signal<{ x: number; y: number; id?: string } | null>(null);
+export const menu = signal<{ x: number; y: number; id?: string; page?: number } | null>(null);
 
 export function copyWidget(id: string) {
   const source = deck.value && findWidget(deck.value, id);
@@ -197,6 +197,15 @@ export function addPage(template?: Page) {
     ? { ...template, id: uid(), widgets: template.widgets.map((w) => ({ ...w, id: uid() })) }
     : { id: uid(), name: t("editor.page_n", { n: d.pages.length + 1 }), icon: "grid", cols: 8, rows: 5, widgets: [] }));
   pageIndex.value = (deck.value?.pages.length ?? 1) - 1;
+  selected.value = null;
+}
+
+export function duplicatePage(index: number) {
+  const source = deck.value?.pages[index];
+  if (!source) return;
+  const copy = structuredClone(source);
+  mutate((d) => d.pages.splice(index + 1, 0, { ...copy, id: uid(), widgets: copy.widgets.map((w) => ({ ...w, id: uid() })) }));
+  pageIndex.value = index + 1;
   selected.value = null;
 }
 

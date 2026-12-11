@@ -17,7 +17,7 @@ import { missingFields, WidgetSetup } from "./WidgetSetup";
 import { Profiles } from "./Profiles";
 import { Settings } from "./Settings";
 import {
-  addPage, carried, copied, copyWidget, currentPage, dialog, duplicateWidget, findWidget, fits, menu, movePage, moveWidget, mutate, pasteWidget, patchWidget,
+  addPage, carried, copied, copyWidget, currentPage, dialog, duplicatePage, duplicateWidget, findWidget, fits, menu, movePage, moveWidget, mutate, pasteWidget, patchWidget,
   panels, redo, removePage, removeWidget, saveNow, saving, selected, showPanel, spotUnder, steps, undo,
 } from "./model";
 import { AccessAsks } from "./Access";
@@ -314,12 +314,14 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 
 const SHORTCUTS = { duplicate: "Ctrl+D", copy: "Ctrl+C", paste: "Ctrl+V" };
 
-/** The menu of a tile (or of the page, with only Paste): opened by a right click, the Menu key or Shift+F10. */
-function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
+/** The menu of a tile, of a page tab, or of the grid (only Paste): opened by a right click, the Menu key or Shift+F10. */
+function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: number } }) {
   const el = useRef<HTMLDivElement>(null);
   const pages = deck.value!.pages;
   const close = () => (menu.value = null);
+  const [confirm, setConfirm] = useState(false);
   useLayoutEffect(() => {
+    setConfirm(false);
     const pop = el.current!;
     pop.showPopover();
     const r = pop.getBoundingClientRect();
@@ -341,8 +343,9 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
     </button>
   );
   const id = at.id;
+  const p = at.page;
   return (
-    <div ref={el} popover="auto" role="menu" class="select-pop tile-menu" aria-label={t("editor.widget_menu")}
+    <div ref={el} popover="auto" role="menu" class="select-pop tile-menu" aria-label={t(p === undefined ? "editor.widget_menu" : "editor.page_menu")}
       onToggle={(e) => { if (e.newState === "closed") close(); }}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => {
@@ -352,9 +355,21 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string } }) {
         const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
         all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
       }}>
+      {p !== undefined && (
+        <>
+          {item("chevron-left", t("editor.move_left"), () => movePage(p, -1), undefined, p === 0)}
+          {item("chevron-right", t("editor.move_right"), () => movePage(p, 1), undefined, p === pages.length - 1)}
+          {item("copy", t("editor.duplicate"), () => duplicatePage(p))}
+          <hr />
+          <button type="button" role="menuitem" class={`select-opt${confirm ? " danger" : ""}`} disabled={pages.length < 2}
+            onClick={() => { if (!confirm) return setConfirm(true); close(); removePage(p); }}>
+            <Icon name="trash" size={16} /><span class="select-text">{confirm ? t("editor.confirm_q") : t("editor.delete_page")}</span>
+          </button>
+        </>
+      )}
       {id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
       {id && item("note", t("access.copy"), () => copyWidget(id), SHORTCUTS.copy)}
-      {item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
+      {p === undefined && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
       {id && pages.length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
       {id && pages.map((p, i) => i !== pageIndex.value && item(p.icon, p.name, () => moveWidget(id, i)))}
       {id && <hr />}
@@ -582,20 +597,26 @@ export function Editor() {
           {d.pages.map((p, i) => (
             <button type="button" key={p.id} aria-current={i === pageIndex.value ? "page" : undefined}
               class={`pagetab${i === pageIndex.value ? " on" : ""}`}
-              onPointerDown={(e) => grab(e, i)} onClick={() => { pageIndex.value = i; selected.value = null; }}>
+              onPointerDown={(e) => grab(e, i)} onClick={() => { pageIndex.value = i; selected.value = null; }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                pageIndex.value = i;
+                selected.value = null;
+                const r = e.currentTarget.getBoundingClientRect();
+                menu.value = { x: e.clientX || r.left, y: e.clientY || r.bottom, page: i };
+              }}>
               <Icon name={p.icon} size={16} /><span>{p.name}</span>
             </button>
           ))}
         </nav>
         <button type="button" class="pagetab add" aria-label={t("editor.new_page")} title={t("editor.new_page")} onClick={() => addPage()}><Icon name="plus" size={16} /></button>
-        <button type="button" class="pagetab add" aria-label={t("editor.catalogue_open")} title={t("editor.catalogue_open")}
-          onClick={() => setCatalogueOpen(true)}><Icon name="sparkle" size={16} /></button>
-        {catalogueOpen && <PagesFromCatalogue onClose={() => setCatalogueOpen(false)} />}
         <button type="button" class="mini" disabled={!steps.value.undo} aria-label={t("editor.undo")} title={t("editor.undo_ctrl_z")} onClick={undo}><Icon name="undo" size={16} /></button>
         <button type="button" class="mini" disabled={!steps.value.redo} aria-label={t("editor.redo")} title={t("editor.redo_ctrl_y")} onClick={redo}><Icon name="redo" size={16} /></button>
         {saving.value === "error"
           ? <button type="button" class="save error" title={t("editor.retry")} onClick={saveNow}><span class="save-dot" />{status} · {t("editor.retry")}</button>
           : <span class={`save ${saving.value}`}><span class="save-dot" />{status}</span>}
+        <button type="button" class="btn" aria-label={t("editor.catalogue_open")} title={t("editor.catalogue_open")} onClick={() => setCatalogueOpen(true)}><Icon name="sparkle" size={16} /></button>
+        {catalogueOpen && <PagesFromCatalogue onClose={() => setCatalogueOpen(false)} />}
         <button type="button" class="btn" title={t("profiles.profiles")} onClick={() => openDialog("profiles")}><Icon name="layers" size={16} /><span>{t("profiles.profiles")}</span></button>
         <button type="button" class="btn" title={t("automate.studio_title")} onClick={() => openDialog("automations")}><Icon name="bolt" size={16} /><span>{t("automate.studio_title")}</span></button>
         <button type="button" class="btn" title={t("editor.extensions")} onClick={() => openDialog("plugins")}><Icon name="puzzle" size={16} /><span>{t("editor.extensions")}</span></button>

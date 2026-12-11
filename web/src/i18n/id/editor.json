@@ -44,6 +44,8 @@
   "editor.move_left": "Geser ke kiri",
   "editor.move_right": "Geser ke kanan",
   "editor.confirm": "Konfirmasi",
+  "editor.confirm_q": "Konfirmasi?",
+  "editor.page_menu": "Aksi halaman",
   "editor.delete_page": "Hapus halaman",
   "editor.click_an_item_in_the_preview": "Klik item di pratinjau untuk mengaturnya.",
   "editor.theme": "Tema",

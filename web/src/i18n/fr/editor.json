@@ -44,6 +44,8 @@
   "editor.move_left": "Avancer",
   "editor.move_right": "Reculer",
   "editor.confirm": "Confirmer",
+  "editor.confirm_q": "Confirmer ?",
+  "editor.page_menu": "Actions de la page",
   "editor.delete_page": "Supprimer la page",
   "editor.click_an_item_in_the_preview": "Clique un élément sur l'aperçu pour le régler.",
   "editor.theme": "Thème",

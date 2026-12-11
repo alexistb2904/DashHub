@@ -44,6 +44,8 @@
   "editor.move_left": "Przesuń w lewo",
   "editor.move_right": "Przesuń w prawo",
   "editor.confirm": "Potwierdź",
+  "editor.confirm_q": "Potwierdzić?",
+  "editor.page_menu": "Akcje strony",
   "editor.delete_page": "Usuń stronę",
   "editor.click_an_item_in_the_preview": "Kliknij element na podglądzie, aby go ustawić.",
   "editor.theme": "Motyw",

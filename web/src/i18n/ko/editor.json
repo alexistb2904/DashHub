@@ -44,6 +44,8 @@
   "editor.move_left": "왼쪽으로 이동",
   "editor.move_right": "오른쪽으로 이동",
   "editor.confirm": "확인",
+  "editor.confirm_q": "확인할까요?",
+  "editor.page_menu": "페이지 동작",
   "editor.delete_page": "페이지 삭제",
   "editor.click_an_item_in_the_preview": "미리 보기에서 항목을 클릭해 설정하세요.",
   "editor.theme": "테마",

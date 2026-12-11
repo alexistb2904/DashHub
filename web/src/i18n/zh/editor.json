@@ -44,6 +44,8 @@
   "editor.move_left": "左移",
   "editor.move_right": "右移",
   "editor.confirm": "确认",
+  "editor.confirm_q": "确认？",
+  "editor.page_menu": "页面操作",
   "editor.delete_page": "删除页面",
   "editor.click_an_item_in_the_preview": "点击预览中的项目进行设置。",
   "editor.theme": "主题",

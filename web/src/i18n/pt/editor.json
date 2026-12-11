@@ -44,6 +44,8 @@
   "editor.move_left": "Mover para a esquerda",
   "editor.move_right": "Mover para a direita",
   "editor.confirm": "Confirmar",
+  "editor.confirm_q": "Confirmar?",
+  "editor.page_menu": "Ações da página",
   "editor.delete_page": "Excluir página",
   "editor.click_an_item_in_the_preview": "Clique em um item na prévia para configurá-lo.",
   "editor.theme": "Tema",

@@ -44,6 +44,8 @@
   "editor.move_left": "Nach links",
   "editor.move_right": "Nach rechts",
   "editor.confirm": "Bestätigen",
+  "editor.confirm_q": "Bestätigen?",
+  "editor.page_menu": "Seitenaktionen",
   "editor.delete_page": "Seite löschen",
   "editor.click_an_item_in_the_preview": "Klicke in der Vorschau auf ein Element, um es einzurichten.",
   "editor.theme": "Design",

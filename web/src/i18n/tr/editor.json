@@ -44,6 +44,8 @@
   "editor.move_left": "Sola taşı",
   "editor.move_right": "Sağa taşı",
   "editor.confirm": "Onayla",
+  "editor.confirm_q": "Onaylıyor musun?",
+  "editor.page_menu": "Sayfa eylemleri",
   "editor.delete_page": "Sayfayı sil",
   "editor.click_an_item_in_the_preview": "Ayarlamak için önizlemede bir öğeye tıkla.",
   "editor.theme": "Tema",

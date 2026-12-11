@@ -44,6 +44,8 @@
   "editor.move_left": "Сдвинуть влево",
   "editor.move_right": "Сдвинуть вправо",
   "editor.confirm": "Подтвердить",
+  "editor.confirm_q": "Подтвердить?",
+  "editor.page_menu": "Действия со страницей",
   "editor.delete_page": "Удалить страницу",
   "editor.click_an_item_in_the_preview": "Нажмите на элемент в предпросмотре, чтобы настроить его.",
   "editor.theme": "Тема",

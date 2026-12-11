@@ -44,6 +44,8 @@
   "editor.move_left": "Move left",
   "editor.move_right": "Move right",
   "editor.confirm": "Confirm",
+  "editor.confirm_q": "Confirm?",
+  "editor.page_menu": "Page actions",
   "editor.delete_page": "Delete page",
   "editor.click_an_item_in_the_preview": "Click an item in the preview to set it up.",
   "editor.theme": "Theme",

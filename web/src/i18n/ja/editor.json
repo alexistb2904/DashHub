@@ -44,6 +44,8 @@
   "editor.move_left": "左に移動",
   "editor.move_right": "右に移動",
   "editor.confirm": "確定",
+  "editor.confirm_q": "確定しますか？",
+  "editor.page_menu": "ページの操作",
   "editor.delete_page": "ページを削除",
   "editor.click_an_item_in_the_preview": "プレビュー内のアイテムをクリックして設定します。",
   "editor.theme": "テーマ",

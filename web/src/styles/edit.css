@@ -901,6 +901,12 @@ a.chip {
   outline: none;
 }
 
+.tile-menu .select-opt.danger,
+.tile-menu .select-opt.danger:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
 .tile-menu .select-opt:disabled {
   opacity: 0.4;
 }

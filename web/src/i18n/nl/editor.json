@@ -44,6 +44,8 @@
   "editor.move_left": "Naar links",
   "editor.move_right": "Naar rechts",
   "editor.confirm": "Bevestigen",
+  "editor.confirm_q": "Bevestigen?",
+  "editor.page_menu": "Pagina-acties",
   "editor.delete_page": "Pagina verwijderen",
   "editor.click_an_item_in_the_preview": "Klik op een item in het voorbeeld om het in te stellen.",
   "editor.theme": "Thema",

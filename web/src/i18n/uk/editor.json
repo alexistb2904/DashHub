@@ -44,6 +44,8 @@
   "editor.move_left": "Перемістити ліворуч",
   "editor.move_right": "Перемістити праворуч",
   "editor.confirm": "Підтвердити",
+  "editor.confirm_q": "Підтвердити?",
+  "editor.page_menu": "Дії зі сторінкою",
   "editor.delete_page": "Видалити сторінку",
   "editor.click_an_item_in_the_preview": "Клацніть елемент у попередньому перегляді, щоб налаштувати його.",
   "editor.theme": "Тема",
