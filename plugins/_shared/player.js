@@ -330,8 +330,8 @@ function placement(start) {
 
 // Widgets
 
-function Nothing({ source, big }) {
-	return html`<${Empty} icon="music" title=${t("shared.player_nothing_playing")} hint=${source.hint?.(big)} />`;
+function Nothing({ source, big, w }) {
+	return html`<${Empty} icon="music" title=${t("shared.player_nothing_playing")} hint=${source.hint?.(big)} />${source.badge && html`<${source.badge} w=${w} />`}`;
 }
 
 // A source can add panels beside the lyrics in the full-screen view (the queue, the devices...).
@@ -359,7 +359,7 @@ function Panels({ w, m, source, panel }) {
 function PlayerSheet({ w, source, panel }) {
 	const m = source.read(w) ?? {};
 	const [pos, jump] = usePosition(m, 250);
-	if (!m.has) return html`<${Nothing} source=${source} big />`;
+	if (!m.has) return html`<${Nothing} source=${source} big w=${w} />`;
 	const immersive = w.immersive !== false;
 	return html` <div class=${`ps${immersive ? " immersive" : ""}${source.id ? ` src-${source.id}` : ""}`}>
 		${immersive && html`<img class="ps-bg" src=${source.art(m, w)} alt="" />`}
@@ -369,6 +369,7 @@ function PlayerSheet({ w, source, panel }) {
 			<${Buttons} w=${w} m=${m} source=${source} />
 			<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />
 		</div>
+		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
 		${source.panels?.length ? html`<${Panels} w=${w} m=${m} source=${source} panel=${panel} />` : html`<${Lines} m=${m} source=${source} style=${w.style} />`}
 	</div>`;
 }
@@ -376,7 +377,7 @@ function PlayerSheet({ w, source, panel }) {
 function Player({ w, source }) {
 	const m = source.read(w) ?? {};
 	const [pos, jump] = usePosition(m);
-	if (!m.has) return html`<${Nothing} source=${source} />`;
+	if (!m.has) return html`<${Nothing} source=${source} w=${w} />`;
 	const design = source.design?.(w) ?? (w.design || "ambient");
 	const tap = w.expand === false ? () => toggle(w, m, source) : () => openSheet(PlayerSheet, { w, source });
 	const seek = w.seek !== false && design !== "minimal" && design !== "art" && m.can?.seek !== false;
@@ -386,6 +387,7 @@ function Player({ w, source }) {
 		html`<${Art} src=${source.art(m, w)} onClick=${tap} label=${t(w.expand === false ? "shared.player_play_or_pause" : "shared.player_open_full_screen")} />`}
 		${design !== "art" && html`<${Info} m=${m} w=${w} source=${source} />`} ${design !== "minimal" && design !== "art" && html`<${Buttons} w=${w} m=${m} source=${source} />`}
 		${seek && html`<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />`}
+		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
 	</div>`;
 }
 
