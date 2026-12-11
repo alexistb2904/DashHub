@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LIT = re.compile(r'''"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`([^`$\\\n]*)`''')
 CALL = re.compile(r"\bt\(([^()]*)")
 SOURCE = "en"
+# The experimental companion ships a smaller set of desktop translations; others use the English fallback.
+PARTIAL_WEB = {"android"}
 sys.path.insert(0, str(ROOT / "server"))
 from dashhub.i18n import LANGUAGES  # noqa: E402
 
@@ -41,11 +43,14 @@ for ref in web + [ROOT / f"server/dashhub/locales/{SOURCE}.json"] + sorted(ROOT.
             errors.append(f"{ref.relative_to(ROOT)}: {k} should start with {ns}.")
     langs = [ref.parents[1] / lang / ref.name for lang in OTHERS] if ref.parent.name == SOURCE else [ref.with_name(f"{lang}.json") for lang in OTHERS]
     for other in langs:
+        partial = ref in web and ns in PARTIAL_WEB and other.parent.name != "fr"
+        if partial and not other.exists():
+            continue
         if not other.exists():
             errors.append(f"{other.relative_to(ROOT)} is missing")
             continue
         theirs = set(read(other))
-        for k in sorted(set(keys) - theirs):
+        for k in sorted(set(keys) - theirs) if not partial else []:
             errors.append(f"{other.relative_to(ROOT)}: missing {k}")
         for k in sorted(theirs - set(keys)):
             errors.append(f"{other.relative_to(ROOT)}: {k} is not in English")

@@ -9,6 +9,7 @@ import aiohttp
 import psutil
 from aiohttp import web
 
+from ..android import SCREEN_PREFIX
 from .. import i18n, whatsnew
 from ..cast import CastKeeper, cast_url
 from ..market import app_version
@@ -282,7 +283,7 @@ async def put_settings(req):
 async def access_route(req):
     settings, now = req.app["settings"], time.time()
     refused = [ip for ip, at in reversed(req.app["refused"].items()) if now - at < 900 and access(settings, ip) == "none"]
-    return web.json_response({"refused": refused, "connected": sorted(ip for ip in req.app["viewers"] if ip not in LOCAL)},
+    return web.json_response({"refused": refused, "connected": sorted(ip for ip in req.app["viewers"] if ip not in LOCAL and not ip.startswith(SCREEN_PREFIX))},
                              headers={"Cache-Control": "no-store"})
 
 

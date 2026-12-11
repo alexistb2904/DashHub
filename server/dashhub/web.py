@@ -11,6 +11,7 @@ from urllib.parse import urlencode, urlsplit
 from aiohttp import web
 
 from . import i18n, overlay, power
+from .android import AndroidBridge
 from .automations import Automations
 from .cast import shown
 from .host import Host, plain
@@ -425,6 +426,7 @@ def make_app(settings, managed=False):
     settings["hub_url"] = f"http://{settings['pc_ip']}:{settings['port']}/"
     app = web.Application(middlewares=[guard(settings)], client_max_size=2_000_000)
     app["settings"] = settings
+    app["android"] = AndroidBridge()
     app["refused"] = {}
     app["client_errors"] = deque(maxlen=20)
     app["viewers"] = {}
@@ -470,6 +472,7 @@ async def _run(state):
         print(f"Port {settings['port']} is busy, switching to port {port}.", flush=True)
         save_settings({"port": port})
         return RESTART
+    app["android"].runner = runner
     state["app"], state["loop"] = app, asyncio.get_running_loop()
     if state["managed"] and not state.get("listening"):
         state["listening"] = True
@@ -480,7 +483,11 @@ async def _run(state):
     try:
         await app["stop"].wait()
     finally:
-        await runner.cleanup()
+        try:
+            async with app["android"].lock:
+                await app["android"].stop(settings)
+        finally:
+            await runner.cleanup()
     return app["exit"]
 
 

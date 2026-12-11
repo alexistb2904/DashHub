@@ -12,6 +12,7 @@ from aiohttp import web
 
 from .. import deck, i18n
 from ..host import Host
+from ..android import SCREEN_PREFIX
 from ..paths import raw_settings
 from ..apps import installed_apps
 
@@ -38,6 +39,8 @@ def _private(ip):
 def access(settings, ip):
     if ip in LOCAL:
         return "admin"
+    if ip and ip.startswith(SCREEN_PREFIX):
+        return "control" if ip == settings.get("_android_usb") else "none"
     if ip and any(cast["ip"] == ip for cast in settings["casts"]):
         return "control"
     for client in settings["clients"]:
@@ -52,6 +55,8 @@ def lens(settings, ip):
     """How a client is shown the PC: the role its data is filtered for, and whether it gets the agents' commands.
     A device the owner never added gets view-style data and no commands, even when `others` lets it in."""
     role = access(settings, ip)
+    if ip and ip.startswith(SCREEN_PREFIX):
+        return ("view" if role != "none" else role), False
     if ip in LOCAL:
         return role, True
     screen = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == ip), None)
@@ -184,6 +189,10 @@ def guard(settings):
 
     @web.middleware
     async def middleware(req, handler):
+        bridge = req.app.get("android")
+        usb = bridge is not None and bridge.is_request(req)
+        if usb:
+            req = bridge.request(req)
         role = access(settings, req.remote)
         if role != "admin" and _webhook_path(req.path) and (level := webhook(req)):
             # A webhook sender is a program, not a screen: no Host or Origin of ours to check, the key is the proof.
@@ -197,10 +206,10 @@ def guard(settings):
             if req.method == "GET" and req.path == "/":
                 raise refused_page(req.remote)
             raise web.HTTPForbidden()
-        if req.host not in hosts:
+        if not usb and req.host not in hosts:
             raise web.HTTPForbidden()
         origin = req.headers.get("Origin")
-        if origin and origin.removeprefix("http://") not in hosts:
+        if not usb and origin and origin.removeprefix("http://") not in hosts:
             raise web.HTTPForbidden()
         if req.method != "GET" and not origin and req.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
             raise web.HTTPForbidden()
