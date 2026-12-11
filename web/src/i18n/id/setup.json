@@ -64,7 +64,7 @@
   "setup.your_screen": "Layar Anda",
   "setup.a_screen_near_you_becomes": "Layar di dekat Anda menjadi Stream Deck untuk PC ini: Nest Hub, tablet, atau komputer lain. Penyiapan hanya dua menit, dan Anda dapat mengubah semuanya nanti di editor.",
   "setup.still_in_oauth2_copy_the_client": "Kembali ke bagian atas halaman yang sama, di bawah Client ID, klik Copy lalu tempel di kolom di bawah.",
-  "setup.discord_public_client": "Masih di OAuth2, aktifkan Public Client dan klik Save Changes. Client Secret tidak diperlukan, jadi biarkan saja.",
+  "setup.discord_public_client": "Masih di OAuth2, aktifkan Public Client dan klik Save Changes. Tanpa itu, Discord meminta Anda menyetujui DashHub lagi sekitar seminggu sekali. Client Secret tidak diperlukan, jadi biarkan saja.",
   "setup.once_the_page_shows_on_a": "Setelah halaman tampil di perangkat Cast, DashHub akan menampilkannya kembali dengan sendirinya jika perangkat melepasnya.",
   "setup.step_n_of_total": "Langkah {n} dari {total}",
   "setup.steps": "Langkah",

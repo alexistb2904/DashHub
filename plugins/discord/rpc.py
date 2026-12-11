@@ -18,6 +18,7 @@ from dashhub import i18n
 LOCALES = Path(__file__).parent / "locales"
 REDIRECT = "http://localhost"
 TOKEN_URL = "https://discord.com/api/oauth2/token"
+PORTAL = "https://discord.com/developers/applications/{}/oauth2"
 BASE = ["identify", "rpc"]
 NOTIFS = "rpc.notifications.read"
 MESSAGES = "messages.read"
@@ -169,6 +170,7 @@ class Discord:
             self.token = json.loads(path.read_text("utf-8")) or None
         except (OSError, ValueError):
             pass
+        self.renewal_refused = bool((self.token or {}).get("renewal_refused"))  # Public Client off: a new approval about once a week
         if self.token:
             self.declined = set(self.token.get("declined") or []) & set(EXTRAS)
             if self.token.get("asked_messages") and MESSAGES not in (self.token.get("scope") or "").split():
@@ -207,6 +209,7 @@ class Discord:
         """The login, with the optional scopes declined so a restart doesn't ask for them again. Owner-only on POSIX."""
         tok = {k: v for k, v in tok.items() if k != "asked_messages"}
         tok["declined"] = sorted(self.declined)
+        tok["renewal_refused"] = self.renewal_refused
         self.token = tok
         try:
             fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -221,6 +224,9 @@ class Discord:
         tok = self.token
         return tok if tok and tok.get("access_token") and tok.get("client_id") in (None, self.creds["client_id"]) else None
 
+    def portal(self):
+        return PORTAL.format(self.creds["client_id"])
+
     def configured(self):
         return bool(self.creds.get("client_id"))
 
@@ -232,7 +238,7 @@ class Discord:
                 self.reconnect()
             return
         if self.creds["client_id"] and client_id != self.creds["client_id"]:
-            self.token = None
+            self.token, self.renewal_refused = None, False
         self.creds.update(client_id=client_id)
         self.refused_for = None
         self.reconnect()
@@ -491,7 +497,7 @@ class Discord:
             # the code is single-use: retrying would only show the window again
             raise LoginRefused(tr("discord.login_not_finished", error=str(e) or type(e).__name__)) from None
         if not tok:
-            raise LoginRefused(tr("discord.public_client_or_redirect_refused", redirect=REDIRECT))
+            raise LoginRefused(tr("discord.redirect_refused", redirect=REDIRECT, url=self.portal()))
         try:
             return await self._authenticate(tok, new=True)
         except (RpcError, asyncio.TimeoutError) as e:
@@ -513,10 +519,12 @@ class Discord:
         if user is None and tok:
             if tok.get("expires_at", 0) - time.time() < REFRESH_BEFORE:
                 fresh = await self._exchange(scope=tok.get("scope"), grant_type="refresh_token", refresh_token=tok.get("refresh_token") or "")
+                self.renewal_refused = not fresh
                 if fresh:
                     self._save(fresh)  # at once: the refresh token it replaces may no longer work
                 else:
                     print("discord: the refresh was refused, a new approval is asked once the login expires", flush=True)
+                    self._save(tok)
                 tok = fresh or (tok if tok.get("expires_at", 0) > time.time() else None)
             if tok:
                 try:

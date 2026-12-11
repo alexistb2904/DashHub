@@ -10,7 +10,7 @@ Discord only talks to apps you create yourself, so you make a small one for Dash
 2. Click **New Application** in the top right. Name it DashHub, tick the box to accept the terms and click **Create**.
 3. In the menu on the left, click **OAuth2**.
 4. Under **Redirects**, click **Add Redirect**, type `http://localhost` and click **Save Changes** in the bar at the bottom.
-5. Turn on **Public Client** and click **Save Changes** again. This lets DashHub connect with the Client ID alone, so leave the **Client Secret** as it is.
+5. Turn on **Public Client** and click **Save Changes** again. Without it, Discord asks you to approve DashHub again about once a week. Leave the **Client Secret** as it is, DashHub doesn't need it.
 6. Under **Client ID**, click **Copy** and paste it in DashHub: in the setup assistant, or later in the editor under **Extensions → Discord**.
 7. Save in DashHub. Discord opens a window on your PC asking whether DashHub can connect. Click **Authorize**.
 
@@ -22,7 +22,7 @@ If something goes wrong, the [Discord guide on the website](https://dashhub.alex
 
 ### Coming from an older DashHub
 
-Older versions also asked for the Client Secret. DashHub now deletes it by itself and keeps you connected. Do step 5 in your Discord application soon after updating: otherwise, within about a week, Discord's window shows up again and the connection fails until **Public Client** is on.
+Older versions also asked for the Client Secret. DashHub now deletes it by itself and keeps you connected, with nothing to change. If **Public Client** is off in your application, Discord asks you to approve DashHub again about once a week: the Discord status in DashHub then gives you a link to the right page to turn it on (step 5).
 
 ## Options
 
@@ -40,7 +40,8 @@ While you are in a voice channel, the **Discord soundboard** widget shows the so
 | Problem | What to try |
 |---|---|
 | "Discord login was refused … Missing redirect_uri" | Your application has no redirect. In the developer portal, open it, go to **OAuth2**, add `http://localhost` under **Redirects** and click **Save Changes**. Then save the Discord settings in DashHub again. |
-| "Discord refused the login … Turn on Public Client" | **Public Client** is off in your application. In the developer portal, open it, go to **OAuth2**, turn on **Public Client** and click **Save Changes**. Then save the Discord settings in DashHub again. |
+| "Discord refused the login … add http://localhost under Redirects" | The message has a link to your application's **OAuth2** page. Open it, add `http://localhost` under **Redirects** and click **Save Changes**. Then save the Discord settings in DashHub again. |
+| Discord asks you to approve DashHub about once a week | **Public Client** is off in your application. The Discord status in DashHub has a link to the right page: open it, turn on **Public Client** and click **Save Changes**. |
 | No approval window after a Cancel | DashHub stops asking after a Cancel. Save the Discord settings in DashHub again, or restart Discord. |
 | "Push to talk is on but no key is set" | Discord is in push to talk with no key set, so nobody hears you. Tap the warning to switch back to voice activity, or set a key in Discord. |
 | The soundboard says it isn't available | Your version of Discord doesn't let other apps use the soundboard. DashHub tries again after five minutes. |

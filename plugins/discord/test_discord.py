@@ -115,8 +115,9 @@ class TokenServer:
         self.forms, self.answer = [], (400, {"error": "invalid_grant"})
 
     async def token(self, req):
-        self.forms.append(dict(await req.post()))
-        status, body = self.answer
+        form = dict(await req.post())
+        self.forms.append(form)
+        status, body = self.answer(form) if callable(self.answer) else self.answer
         return web.json_response(body, status=status)
 
 
@@ -243,6 +244,7 @@ async def login_tests(http, tokens):
     form = tokens.forms[-1]
     assert form == {"client_id": "111", "grant_type": "refresh_token", "refresh_token": "r1"}, form
     assert json.loads(path.read_text())["access_token"] == "fresh" and fake.count("AUTHORIZE") == 0
+    assert not rpc.renewal_refused and not json.loads(path.read_text())["renewal_refused"]
     task.cancel()
 
     # After a restart: the saved login is used as is, nothing refreshed and no window
@@ -256,7 +258,7 @@ async def login_tests(http, tokens):
     assert len(tokens.forms) == sent and fake.count("AUTHORIZE") == 0
     task.cancel()
 
-    # A login from the secret era whose refresh is refused (Public Client still off): used while valid, then a new approval
+    # Public Client off: the refresh is refused, the login is used while valid, the hint survives a restart, then a new approval
     path = folder / "d.json"
     path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 120,
                                 "scope": "identify rpc", "client_id": "111"}))
@@ -268,16 +270,30 @@ async def login_tests(http, tokens):
     task = asyncio.create_task(rpc.run())
     await until(lambda: rpc.state["status"] == "ready")
     assert fake.count("AUTHORIZE") == 0 and json.loads(path.read_text())["access_token"] == "old"
+    assert rpc.renewal_refused and json.loads(path.read_text())["renewal_refused"]
+    assert rpc.portal() == "https://discord.com/developers/applications/111/oauth2"
     task.cancel()
     path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() - 10,
-                                "scope": "identify rpc", "client_id": "111"}))
+                                "scope": "identify rpc", "client_id": "111", "renewal_refused": True}))
     rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
     rpc._open = fake.open
     rpc.configure("111")
     task = asyncio.create_task(rpc.run())
     await until(lambda: rpc.state["status"] == "refused")
-    assert fake.count("AUTHORIZE") == 1 and "Public Client" in rpc.state["error"], rpc.state
+    # the code exchange works for any app (PKCE), so a refused code means the redirect is missing
+    error = rpc.state["error"]
+    assert fake.count("AUTHORIZE") == 1 and "Redirects" in error and rpc.portal() in error, rpc.state
     assert tokens.forms[-1]["grant_type"] == "authorization_code" and "client_secret" not in tokens.forms[-1]
+    task.cancel()
+    new = (200, {"access_token": "new", "refresh_token": "r4", "expires_in": 604800, "scope": "identify rpc"})
+    tokens.answer = lambda form: (401, {"error": "invalid_client"}) if form["grant_type"] == "refresh_token" else new
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready")
+    saved = json.loads(path.read_text())
+    assert saved["access_token"] == "new" and saved["renewal_refused"] and rpc.renewal_refused, saved
     task.cancel()
 
 

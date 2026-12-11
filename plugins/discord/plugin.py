@@ -178,6 +178,8 @@ class Discord(Plugin):
                 tail += " " + self.t("discord.discord_refused_access_to_notifications")
             if tail:
                 tail += " " + self.t("discord.turn_the_setting_off_and_on")
+            if self.rpc.renewal_refused:
+                tail += " " + self.t("discord.turn_on_public_client", url=self.rpc.portal())
             return self.t("discord.connected_as_user", user=state.get("user")) + tail
         return self.t(STATUS.get(state["status"]))
 

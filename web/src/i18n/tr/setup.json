@@ -64,7 +64,7 @@
   "setup.your_screen": "Ekranın",
   "setup.a_screen_near_you_becomes": "Yakınındaki bir ekran bu PC için bir Stream Deck'e dönüşür: bir Nest Hub, bir tablet veya başka bir bilgisayar. Kurulum iki dakika sürer ve her şeyi daha sonra düzenleyicide değiştirebilirsin.",
   "setup.still_in_oauth2_copy_the_client": "Aynı sayfanın en üstünde, Client ID altında Copy'ye tıkla ve aşağıdaki alana yapıştır.",
-  "setup.discord_public_client": "Hâlâ OAuth2'deyken Public Client'ı aç ve Save Changes'e tıkla. Client Secret gerekmez, ona dokunma.",
+  "setup.discord_public_client": "Hâlâ OAuth2'deyken Public Client'ı aç ve Save Changes'e tıkla. Bu olmadan Discord yaklaşık haftada bir DashHub'ı yeniden onaylamanı ister. Client Secret gerekmez, ona dokunma.",
   "setup.once_the_page_shows_on_a": "Sayfa bir Cast cihazında gösterildikten sonra, cihaz onu bırakırsa DashHub kendiliğinden geri koyar.",
   "setup.step_n_of_total": "Adım {n} / {total}",
   "setup.steps": "Adımlar",

@@ -64,7 +64,7 @@
   "setup.your_screen": "Sua tela",
   "setup.a_screen_near_you_becomes": "Uma tela perto de você vira um Stream Deck para este PC: um Nest Hub, um tablet ou outro computador. A configuração leva dois minutos, e você pode mudar tudo depois no editor.",
   "setup.still_in_oauth2_copy_the_client": "De volta ao topo da mesma página, em Client ID, clique em Copy e cole no campo abaixo.",
-  "setup.discord_public_client": "Ainda em OAuth2, ative Public Client e clique em Save Changes. Você não precisa do Client Secret, então deixe-o como está.",
+  "setup.discord_public_client": "Ainda em OAuth2, ative Public Client e clique em Save Changes. Sem ele, o Discord pede que você aprove o DashHub de novo mais ou menos uma vez por semana. Você não precisa do Client Secret, então deixe-o como está.",
   "setup.once_the_page_shows_on_a": "Depois que a página aparece em um dispositivo Cast, o DashHub a coloca de volta sozinho se o dispositivo a soltar.",
   "setup.step_n_of_total": "Etapa {n} de {total}",
   "setup.steps": "Etapas",

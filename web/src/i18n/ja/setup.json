@@ -64,7 +64,7 @@
   "setup.your_screen": "画面",
   "setup.a_screen_near_you_becomes": "手元の画面 (Nest Hub、タブレット、別のコンピューター) が、この PC の Stream Deck になります。セットアップは 2 分で終わり、後からエディターですべて変更できます。",
   "setup.still_in_oauth2_copy_the_client": "同じページの上部に戻り、Client ID の下の Copy をクリックして、下の欄に貼り付けます。",
-  "setup.discord_public_client": "OAuth2 のまま Public Client をオンにして Save Changes をクリックします。Client Secret は不要なので、そのままにしておきます。",
+  "setup.discord_public_client": "OAuth2 のまま Public Client をオンにして Save Changes をクリックします。オンにしないと、Discord は約 1 週間に 1 回、DashHub をもう一度承認するよう求めます。Client Secret は不要なので、そのままにしておきます。",
   "setup.once_the_page_shows_on_a": "ページが Cast デバイスに表示された後は、デバイスが表示をやめても DashHub が自動で表示し直します。",
   "setup.step_n_of_total": "ステップ {n} / {total}",
   "setup.steps": "ステップ",

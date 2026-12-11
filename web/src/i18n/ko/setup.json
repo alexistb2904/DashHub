@@ -64,7 +64,7 @@
   "setup.your_screen": "내 화면",
   "setup.a_screen_near_you_becomes": "Nest Hub, 태블릿, 다른 컴퓨터처럼 가까이 있는 화면이 이 PC의 Stream Deck이 돼요. 설정은 2분이면 끝나고 나중에 편집기에서 모두 바꿀 수 있어요.",
   "setup.still_in_oauth2_copy_the_client": "같은 페이지 위쪽으로 돌아가서 Client ID 아래의 Copy를 클릭하고 아래 칸에 붙여넣으세요.",
-  "setup.discord_public_client": "OAuth2에서 Public Client를 켜고 Save Changes를 클릭하세요. Client Secret은 필요 없으니 그대로 두세요.",
+  "setup.discord_public_client": "OAuth2에서 Public Client를 켜고 Save Changes를 클릭하세요. 켜지 않으면 Discord가 약 일주일에 한 번 DashHub를 다시 승인하라고 요청해요. Client Secret은 필요 없으니 그대로 두세요.",
   "setup.once_the_page_shows_on_a": "Cast 기기에 페이지가 표시되면 기기가 페이지를 닫아도 DashHub가 자동으로 다시 표시해요.",
   "setup.step_n_of_total": "{total}단계 중 {n}단계",
   "setup.steps": "단계",
