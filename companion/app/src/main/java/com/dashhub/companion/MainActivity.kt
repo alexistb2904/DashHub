@@ -14,6 +14,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -190,11 +191,13 @@ class MainActivity : Activity() {
                 pairing = false
                 val session = result.getOrNull()
                 if (session != null && store.pair(session)) {
+                    Log.i(COMPANION_LOG, "Wi-Fi pairing completed")
                     LiveUsbPanel.clear()
                     render()
                     openPanel(session.origin)
                 } else {
                     val status = (result.exceptionOrNull() as? CompanionHttpError)?.status
+                    Log.i(COMPANION_LOG, if (status in setOf(400, 401, 403, 404, 410)) "Wi-Fi pairing expired or refused" else "Wi-Fi pairing unavailable")
                     pairingError = if (status in setOf(400, 401, 403, 404, 410)) R.string.pair_code_error else R.string.pair_network_error
                     render()
                 }

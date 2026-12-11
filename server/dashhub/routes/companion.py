@@ -46,8 +46,10 @@ async def pair(req):
     try:
         result = req.app["companion"].pair(body.get("ticket"), body.get("name"), body.get("model"), _link(req), req.remote)
     except PermissionError:
+        req.app["companion"].rejected("invalid_or_expired_ticket", _link(req))
         return reply({"error": "ticket"}, 403)
     except OverflowError:
+        req.app["companion"].rejected("device_limit", _link(req))
         return reply({"error": "limit"}, 409)
     return reply(result)
 
@@ -58,6 +60,7 @@ async def sync(req):
     auth = req.headers.get("Authorization", "")
     uid = service.authenticate(auth.removeprefix("Bearer ") if auth.startswith("Bearer ") else "", _link(req))
     if uid is None:
+        service.rejected("not_paired", _link(req))
         return reply({"error": "not_paired"}, 401)
     body = await json_body(req)
     return reply(service.sync(uid, body, _link(req), req.remote))
@@ -110,3 +113,20 @@ async def forget(req):
         raise web.HTTPNotFound()
     service.forget(uid)
     return reply({"ok": True})
+
+
+
+@routes.post("/api/admin/companion/{device}/action")
+async def action(req):
+    service, uid = req.app["companion"], req.match_info["device"]
+    if uid not in service.devices:
+        raise web.HTTPNotFound()
+    try:
+        body = await json_body(req)
+        return reply(service.queue_action(uid, body.get("kind"), req.app["android"].screen))
+    except ValueError:
+        return reply({"error": "action"}, 400)
+    except BlockingIOError:
+        return reply({"error": "busy"}, 409)
+    except ConnectionError:
+        return reply({"error": "offline"}, 409)

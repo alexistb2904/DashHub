@@ -15,6 +15,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -60,6 +62,9 @@ class PanelActivity : Activity() {
     private var usbManagement: CompanionSession? = null
     private var usbAck = -1L
     private var syncFailed = false
+    private var panelPhase = ""
+    private var syncPhase = ""
+    private val wifiActions by lazy { ActionReceipts().apply { storage.lastAction()?.let(::restore) } }
     private var shift = 0
     private var active = false
     private var connected = false
@@ -95,6 +100,7 @@ class PanelActivity : Activity() {
             return
         }
         address = startAddress
+        reportPanel("connecting")
         resumeUrl = companionDashboardUrl(address)
         if (usbSession) {
             if (resuming != null) {
@@ -175,6 +181,7 @@ class PanelActivity : Activity() {
                 if (!sameOrigin(address, current) || shouldReload || current.rawQuery.orEmpty().startsWith("usb=")) return
                 loaded = true
                 connected = true
+                reportPanel(if (waitingAccess) "waiting for screen access" else "dashboard loaded")
                 connection.visibility = View.GONE
                 if (usbSession) {
                     LiveUsbPanel.url = resumeUrl
@@ -185,26 +192,35 @@ class PanelActivity : Activity() {
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) markDisconnected()
+                if (request.isForMainFrame) {
+                    reportPanel("WebView connection failed")
+                    markDisconnected()
+                }
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, error: WebResourceResponse) {
                 if (!request.isForMainFrame) return
                 if (!usbSession && error.statusCode == 403) {
                     waitingAccess = true
+                    reportPanel("waiting for screen access")
                 } else if (usbSession && error.statusCode in setOf(401, 403)) {
                     expireUsbSession()
                 } else if (error.statusCode >= 500) {
+                    reportPanel("PC responded with an error")
                     markDisconnected()
                 }
             }
 
             override fun onReceivedSslError(view: WebView, callback: SslErrorHandler, error: SslError) {
                 callback.cancel()
-                if (parseHttp(error.url)?.let { sameOrigin(address, it) } == true) markDisconnected()
+                if (parseHttp(error.url)?.let { sameOrigin(address, it) } == true) {
+                    reportPanel("invalid TLS certificate")
+                    markDisconnected()
+                }
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                reportPanel("WebView renderer restarted")
                 root.removeView(view)
                 view.destroy()
                 panel = createPanel()
@@ -348,6 +364,7 @@ class PanelActivity : Activity() {
 
     private fun expireUsbSession() {
         usbExpired = true
+        reportPanel("ADB dashboard session ended")
         LiveUsbPanel.clear()
         connected = false
         shouldReload = false
@@ -427,13 +444,19 @@ class PanelActivity : Activity() {
                     val recovering = retries > 0
                     retries = 0
                     connected = true
-                    if (recovering && dimReason == "offline") wake()
+                    if (recovering) {
+                        reportPanel("PC reachable again")
+                        if (dimReason == "offline") wake()
+                    }
                     val accessChanged = !usbSession && waitingAccess == (status in 200..299)
                     if (accessChanged) waitingAccess = status == 403
                     if (shouldReload || (loaded && (recovering || accessChanged))) reloadPanel()
                 } else {
                     retries++
-                    if (retries == 2) markDisconnected()
+                    if (retries == 2) {
+                        reportPanel("PC no longer reachable")
+                        markDisconnected()
+                    }
                 }
                 handler.postDelayed(probe, if (reachable) 8_000 else 4_000)
             }
@@ -462,6 +485,8 @@ class PanelActivity : Activity() {
         }
         if (current == null && ticket == null) return
         val revision = if (usbSession) usbAck else storage.ack()
+        val actions = if (usbSession) LiveUsbPanel.actions else wifiActions
+        val actionAck = actions.pending()
         val state = device.snapshot()
         val settings = storage.displaySettings(prefs)
         val generation = probeGeneration
@@ -470,7 +495,7 @@ class PanelActivity : Activity() {
                 current ?: CompanionClient.pair(PairingLink("${address.scheme}://${address.rawAuthority}/", ticket!!))
             }
             val result = paired.fold(
-                onSuccess = { runCatching { CompanionClient.sync(it, state, settings, revision) } },
+                onSuccess = { runCatching { CompanionClient.sync(it, state, settings, revision, actionAck) } },
                 onFailure = { Result.failure(it) },
             )
             handler.post {
@@ -485,11 +510,16 @@ class PanelActivity : Activity() {
                 if (response == null) {
                     val status = (result.exceptionOrNull() as? CompanionHttpError)?.status
                     if (status in setOf(401, 403, 404, 410)) {
+                        reportSync("device authorization ended")
                         syncFailed = true
                         usbTicket = null
-                    } else handler.postDelayed(sync, 5_000)
+                    } else {
+                        reportSync("sync temporarily unavailable")
+                        handler.postDelayed(sync, 5_000)
+                    }
                     return@post
                 }
+                reportSync("sync connected")
                 val nextRevision = response.optLong("revision", -1L)
                 val remote = response.optJSONObject("settings")
                 if (nextRevision > revision && remote != null) {
@@ -519,9 +549,42 @@ class PanelActivity : Activity() {
                         } else storage.acknowledge(nextRevision)
                     }
                 }
+                val command = response.optJSONObject("action")?.let {
+                    panelAction(it.optString("id"), it.optString("kind"))
+                }
+                if (command != null && !actions.alreadyHandled(command) && hasWindowFocus() && loaded) {
+                    val receipt = actions.record(command, launchRequestedSettings(command.kind))
+                    if (!usbSession) storage.recordAction(receipt)
+                    CompanionClient.sendReceipt(paired.getOrThrow(), device.snapshot(), storage.displaySettings(prefs),
+                        if (usbSession) usbAck else storage.ack(), receipt)
+                }
                 handler.postDelayed(sync, 3_000)
             }
         }
+    }
+
+    private fun launchRequestedSettings(kind: String): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        if (manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) return false
+        return runCatching {
+            when (kind) {
+                OPEN_COMPANION_SETTINGS -> openSettings()
+                OPEN_ANDROID_SETTINGS -> startActivity(Intent(Settings.ACTION_SETTINGS))
+                else -> return false
+            }
+        }.isSuccess
+    }
+
+    private fun reportPanel(phase: String) {
+        if (panelPhase == phase) return
+        panelPhase = phase
+        Log.i(COMPANION_LOG, phase)
+    }
+
+    private fun reportSync(phase: String) {
+        if (syncPhase == phase) return
+        syncPhase = phase
+        Log.i(COMPANION_LOG, phase)
     }
 
     override fun onResume() {
@@ -578,3 +641,5 @@ class PanelActivity : Activity() {
         super.onDestroy()
     }
 }
+
+internal const val COMPANION_LOG = "DashHubCompanion"

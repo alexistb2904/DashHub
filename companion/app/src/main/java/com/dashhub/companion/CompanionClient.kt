@@ -9,6 +9,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
+import android.os.SystemClock
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -18,6 +19,12 @@ internal data class CompanionSession(val origin: String, val id: String, val tok
 internal class CompanionHttpError(val status: Int) : Exception()
 
 internal object CompanionClient {
+    private val receipts = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    fun sendReceipt(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long, action: PanelActionAck) {
+        receipts.execute { runCatching { sync(session, state, settings, ack, action) } }
+    }
+
     fun pair(link: PairingLink): CompanionSession {
         val result = post(link.origin, "/api/companion/pair", null, JSONObject().apply {
             put("ticket", link.ticket)
@@ -32,11 +39,12 @@ internal object CompanionClient {
         return CompanionSession(link.origin, id, token)
     }
 
-    fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long): JSONObject =
+    fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long, action: PanelActionAck? = null): JSONObject =
         post(session.origin, "/api/companion/sync", session.token, JSONObject().apply {
             put("state", state)
             put("settings", settings)
             put("ack", ack)
+            if (action != null) put("actionAck", JSONObject().put("id", action.id).put("result", action.result))
         })
 
     private fun post(origin: String, path: String, token: String?, data: JSONObject): JSONObject {
@@ -78,6 +86,10 @@ internal object CompanionClient {
 internal class DeviceState(private val context: Context) {
     private val battery = context.getSystemService(BatteryManager::class.java)
     private val audio = context.getSystemService(AudioManager::class.java)
+    @Suppress("DEPRECATION")
+    private val appVersion = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    }.getOrDefault("")
 
     fun batteryPercent(): Int? {
         val value = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
@@ -119,6 +131,12 @@ internal class DeviceState(private val context: Context) {
             put("internet", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
             put("ringer", ringer() ?: JSONObject.NULL)
             put("mediaVolume", volume() ?: JSONObject.NULL)
+            put("diagnostics", JSONObject().apply {
+                put("android", Build.VERSION.RELEASE.take(48))
+                put("sdk", Build.VERSION.SDK_INT)
+                if (appVersion.isNotBlank()) put("appVersion", appVersion.take(48))
+                put("uptimeSeconds", SystemClock.elapsedRealtime() / 1000)
+            })
         }
     }
 
@@ -148,10 +166,12 @@ internal object LiveUsbPanel {
     var url: String? = null
     var management: CompanionSession? = null
     var ack = -1L
+    val actions = ActionReceipts()
 
     fun clear() {
         url = null
         management = null
         ack = -1L
+        actions.clear()
     }
 }

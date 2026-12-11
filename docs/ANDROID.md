@@ -34,3 +34,11 @@ ADB is opt-in. The desktop creates one restricted tunnel at a time; reopen it fr
 ## Build and validate
 
 Build the debug APK from the Gradle project in [`companion/`](../companion/README.md). On a real phone, test QR pairing, unplug/reconnect, Wi-Fi with no Internet, different brightness levels, return from Android Home, both charge states and ringer restrictions. The launcher role needs the device owner's approval. This project does not ship a managed kiosk, silent boot unlock, or a Play Store release.
+
+## Shortcuts and diagnostics
+
+From a connected device's PC settings, **Open companion settings** returns that phone to the companion's local configuration. **Open Android settings** opens the Android Settings app. Neither button changes Android settings. The companion must be open on the phone; requests expire if it doesn't handle them shortly.
+
+Expand **Diagnostics** at the bottom of the PC device sheet to see Android and SDK versions, the companion version, device uptime, the current connection duration and the time of its last check-in. Device uptime measures time since Android boot (not time spent in DashHub). An older APK may leave fields blank.
+
+For support, open the regular DashHub log on the PC and look for lines starting with `Companion`. These record pairing, disconnect and reconnect, shortcut requests and ACKs, rejected credentials as generic errors and ADB outcomes. Repeated authentication failures are limited; successful heartbeats are not logged. The companion lines do not include pairing codes, session credentials, addresses, device names, model names or ADB serials. Android's Logcat tag is `DashHubCompanion`. Check the rest of the log for private information before sharing it.

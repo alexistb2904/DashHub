@@ -21,9 +21,14 @@ type Preferences = {
   ringer: Ringer | null;
   mediaVolume: number | null;
 };
+type ActionKind = "open_companion_settings" | "open_android_settings";
+type DeviceAction = { id: string; kind: ActionKind; status: "pending" | "opened" | "blocked" | "expired"; expires: number };
+type Diagnostics = { android?: string; sdk?: number; appVersion?: string; uptimeSeconds?: number };
 type Device = {
   transport?: "wifi" | "usb" | "adb-wifi";
   address?: string;
+  connectedSince?: number | null;
+  action?: DeviceAction | null;
   id: string;
   name: string;
   model: string;
@@ -32,7 +37,7 @@ type Device = {
   state?: {
     battery?: number | null; charging?: boolean | null; internet?: boolean | null;
     network?: "wifi" | "mobile" | "ethernet" | "vpn" | "offline" | "other" | null;
-    ringer?: Ringer | null; mediaVolume?: number | null;
+    ringer?: Ringer | null; mediaVolume?: number | null; diagnostics?: Diagnostics | null;
   };
   settings?: Partial<Preferences>;
   revision: number;
@@ -152,14 +157,49 @@ function Telemetry({ device }: { device: Device }) {
   );
 }
 
-function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers }: {
-  device: Device; onClose: () => void; onSaved: (d: Device) => void; onForgot: (id: string) => void; onBrowsers: () => void;
+function formatDuration(seconds?: number | null) {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return label("unavailable");
+  const values = [Math.floor(seconds / 86400), Math.floor(seconds % 86400 / 3600),
+    Math.floor(seconds % 3600 / 60), Math.floor(seconds % 60)];
+  const units = ["day", "hour", "minute", "second"] as const;
+  const first = Math.max(0, values.findIndex((value, i) => value > 0 || i === units.length - 1));
+  return values.slice(first, first + 2).flatMap((value, i) => value || !i ? [
+    new Intl.NumberFormat(locale(), { style: "unit", unit: units[first + i], unitDisplay: "short" }).format(value),
+  ] : []).join(" ");
+}
+
+function DeviceDiagnostics({ device }: { device: Device }) {
+  const data = device.state?.diagnostics;
+  const since = device.connectedSince;
+  const facts = [
+    [label("diagnostics_os"), data?.android || label("unavailable")],
+    [label("diagnostics_sdk"), data?.sdk != null ? String(data.sdk) : label("unavailable")],
+    [label("diagnostics_app"), data?.appVersion || label("unavailable")],
+    [label("diagnostics_uptime"), formatDuration(data?.uptimeSeconds)],
+    [label("diagnostics_session"), formatDuration(device.online && typeof since === "number" && since > 0 ? Math.max(0, Date.now() / 1000 - since) : null)],
+    [label("diagnostics_seen"), lastSeen(device)],
+    [label("diagnostics_transport"), device.transport ? label(`transport_${device.transport}`) : label("unavailable")],
+  ];
+  return (
+    <details class="advanced set-more companion-diagnostics">
+      <summary><Icon name="chevron-down" size={14} />{label("diagnostics")}</summary>
+      <dl class="companion-telemetry">
+        {facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </details>
+  );
+}
+
+function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers, onAction }: {
+  device: Device; onClose: () => void; onSaved: (d: Device) => void; onForgot: (id: string) => void; onBrowsers: () => void; onAction: (action: DeviceAction) => void;
 }) {
   const [change, setChange] = useState<Partial<Preferences>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"save" | "forget" | null>(null);
   const [saved, setSaved] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [actionError, setActionError] = useState(false);
   const pref = { ...device.settings, ...change };
   const pending = device.revision > 0 && device.revision > (device.ack ?? -1);
   const set = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
@@ -186,6 +226,18 @@ function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers }: {
       setError(erase ? "forget" : "save");
     } finally { setBusy(false); }
   }
+  const action = device.action;
+  const canOpen = device.online && !sending && action?.status !== "pending";
+  async function openSettings(kind: ActionKind) {
+    if (!canOpen) return;
+    setSending(true);
+    setActionError(false);
+    try {
+      onAction(await api<DeviceAction>("POST", `${endpointFor(device)}/action`, { kind }));
+    } catch { setActionError(true); }
+    finally { setSending(false); }
+  }
+
   const flag = (key: "fullScreen" | "dimOffline" | "pinScreen" | "oled" | "batteryProtection", explanation?: string) => (
     <Setting label={label(key)} hint={explanation ? label(explanation) : undefined}>
       <Switch disabled={busy} label={label(key)} checked={pref[key] === true} onChange={(v) => set(key, v)} />
@@ -219,6 +271,18 @@ function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers }: {
       <div class="companion-device-body">
         <p class="hint">{label(device.online ? "online" : "device_offline")}</p>
         <Telemetry device={device} />
+        <Group title={label("phone_settings")} hint={label("phone_settings_hint")}>
+          <div class="row companion-phone-actions">
+            {(["open_companion_settings", "open_android_settings"] as const).map((kind) => (
+              <button type="button" class="btn" key={kind} disabled={!canOpen} onClick={() => void openSettings(kind)}>
+                <Icon name="settings" size={16} />{label(kind)}
+              </button>
+            ))}
+          </div>
+          {actionError ? <p class="hint warn" role="alert">{label("action_error")}</p> : action ? (
+            <p class="hint" role="status">{label(`action_${action.status}`)}</p>
+          ) : !device.online && <p class="hint">{label("action_offline")}</p>}
+        </Group>
         <Group title={label("display")}>
           {flag("fullScreen")}
           <Setting label={label("awake")}>
@@ -264,6 +328,7 @@ function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers }: {
             </div>
           </Setting>
         </Group>
+        <DeviceDiagnostics device={device} />
         {error && <p class="hint warn" role="alert">{label(error === "save" ? "save_failed" : "forget_failed")}</p>}
       </div>
     </Modal>
@@ -341,6 +406,10 @@ export function CompanionApps({ onBrowsers }: { onBrowsers: () => void }) {
       </Group>
       {pair && <PairDialog linked={linked || undefined} onClose={() => { setPair(null); setEpoch((n) => n + 1); }} />}
       {device && !failed && <DeviceDialog key={device.id} device={device} onClose={() => setSelected(null)}
+        onAction={(action) => {
+          version.current++;
+          setDevices((old) => old?.map((row) => row.id === device.id ? { ...row, action } : row) ?? []);
+        }}
         onBrowsers={() => { setSelected(null); onBrowsers(); }}
         onSaved={(next) => {
           version.current++;

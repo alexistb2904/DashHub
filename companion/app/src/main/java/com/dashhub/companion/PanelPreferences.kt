@@ -26,16 +26,26 @@ internal class PanelPreferences(context: Context) {
     fun pair(session: CompanionSession): Boolean {
         val settings = read().put("address", session.origin)
         return store.edit().putString("origin", session.origin).putString("id", session.id)
-            .putString("token", session.token).remove("ack")
+            .putString("token", session.token).remove("ack").remove("lastAction").remove("lastActionResult")
             .putString("settings", sanitize(settings).toString()).commit()
     }
 
     fun forget() {
-        store.edit().remove("origin").remove("id").remove("token").remove("ack").apply()
+        store.edit().remove("origin").remove("id").remove("token").remove("ack").remove("lastAction").remove("lastActionResult").apply()
     }
 
     fun ack(): Long = store.getLong("ack", -1L)
     fun acknowledge(revision: Long) { store.edit().putLong("ack", revision).apply() }
+
+    fun lastAction(): PanelActionAck? {
+        val id = store.getString("lastAction", null) ?: return null
+        val result = store.getString("lastActionResult", null) ?: return null
+        return PanelActionAck(id, result)
+    }
+
+    fun recordAction(action: PanelActionAck) {
+        store.edit().putString("lastAction", action.id).putString("lastActionResult", action.result).commit()
+    }
 
     fun displaySettings(source: JSONObject): JSONObject = sanitize(source).apply {
         remove("address")

@@ -20,9 +20,10 @@ async def android_action(req):
     body = await req.json()
     if not isinstance(body, dict):
         raise web.HTTPBadRequest()
+    companion, action = req.app["companion"], body.get("action")
     async with bridge.lock:
         try:
-            match body.get("action"):
+            match action:
                 case "scan":
                     return web.json_response({"devices": await bridge.devices()})
                 case "pair":
@@ -39,8 +40,12 @@ async def android_action(req):
                     await bridge.start(req.app["settings"], body.get("serial"), profile, req.app["companion"].issue)
                 case "stop":
                     await bridge.stop(req.app["settings"])
+                    companion.sweep(bridge.screen)
                 case _:
                     raise web.HTTPBadRequest()
         except AdbError as error:
+            if action in ("scan", "pair", "connect", "open", "stop"):
+                companion.log(f"ADB {action} failed", reason=str(error))
             return web.json_response({"error": str(error)}, status=422)
+    companion.log(f"ADB {action} succeeded")
     return web.json_response({"ok": True})

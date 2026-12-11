@@ -9,6 +9,8 @@ from .paths import read_json, write_json
 
 TICKET_TTL = 120
 ONLINE_TTL = 45
+ACTION_TTL = 20
+ACTIONS = ("open_companion_settings", "open_android_settings")
 MAX_DEVICES = 24
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,64}", re.ASCII)
 
@@ -49,6 +51,16 @@ def clean_settings(body, *, strict=False):
     return out
 
 
+def clean_diagnostics(body):
+    body = body if isinstance(body, dict) else {}
+    return {
+        "android": clean_text(body.get("android"))[:24] or None,
+        "appVersion": clean_text(body.get("appVersion"))[:24] or None,
+        "sdk": body["sdk"] if integer(body.get("sdk"), 1, 200) else None,
+        "uptimeSeconds": body["uptimeSeconds"] if integer(body.get("uptimeSeconds"), 0, 315_576_000) else None,
+    }
+
+
 def clean_state(body):
     body = body if isinstance(body, dict) else {}
     return {
@@ -58,6 +70,7 @@ def clean_state(body):
         "internet": body.get("internet") if type(body.get("internet")) is bool else None,
         "ringer": body.get("ringer") if body.get("ringer") in RINGERS else None,
         "mediaVolume": body["mediaVolume"] if integer(body.get("mediaVolume"), 0, 100) else None,
+        "diagnostics": clean_diagnostics(body.get("diagnostics")),
     }
 
 
@@ -68,6 +81,27 @@ class Companions:
         self.devices = data if isinstance(data, dict) else {}
         self.live = {}
         self.tickets = {}
+        self.actions = {}
+        self.last_warning = {}
+
+    def log(self, event, uid=None, *, transport=None, reason=None):
+        # Use the existing DashHub log, and never write ADB serials, URLs, credentials or user labels.
+        device = self.devices.get(uid, {})
+        safe = device.get("transport", transport)
+        fields = [f"device={uid[:8]}"] if uid else []
+        if safe in ("wifi", "usb", "adb-wifi"):
+            fields.append(f"transport={safe}")
+        if reason:
+            fields.append(f"reason={reason}")
+        suffix = " " + " ".join(fields) if fields else ""
+        print(f"Companion {event}{suffix}", flush=True)
+
+    def rejected(self, reason, link):
+        mode = "usb" if link else "wifi"
+        key, now = (reason, mode), self.clock()
+        if now - self.last_warning.get(key, -1e20) >= 30:
+            self.last_warning[key] = now
+            self.log("request rejected", transport=mode, reason=reason)
 
     def save(self):
         write_json(self.path, self.devices)
@@ -78,6 +112,7 @@ class Companions:
         ticket = secrets.token_urlsafe(24)
         self.tickets[link] = {"ticket": ticket, "expires": now + TICKET_TTL,
                               "binding": digest(serial) if serial else "", "transport": transport}
+        self.log("pairing code created", transport=transport)
         return self.tickets[link]
 
     def current(self):
@@ -109,8 +144,11 @@ class Companions:
                              "revision": old.get("revision", 0), "settings": old.get("settings", {}),
                              "pendingAudio": old.get("pendingAudio", [])}
         self.tickets.pop(link)
-        self.live[uid] = {"lastSeen": self.clock(), "state": {}, "ack": -1, "ip": ip, "link": link}
+        self.actions.pop(uid, None)
+        now = self.clock()
+        self.live[uid] = {"lastSeen": now, "connectedSince": now, "online": True, "state": {}, "ack": -1, "ip": ip, "link": link}
         self.save()
+        self.log("paired", uid)
         return {"id": uid, "token": token}
 
     def dashboard_access(self, ip):
@@ -118,13 +156,56 @@ class Companions:
         return any(not record.get("link") and record.get("ip") == ip and now - record["lastSeen"] <= ONLINE_TTL
                    for record in self.live.values())
 
+    def expire_action(self, uid):
+        action = self.actions.get(uid)
+        if action and action["status"] == "pending" and action["expires"] <= self.clock():
+            action["status"] = "expired"
+            self.log("settings shortcut expired", uid)
+
+    def sweep(self, link):
+        now = self.clock()
+        for uid, live in self.live.items():
+            closed = live.get("link") and live["link"] != link
+            expired = now - live["lastSeen"] > ONLINE_TTL
+            if live["online"] and (closed or expired):
+                live["online"] = False
+                self.log("disconnected", uid, reason="tunnel_closed" if closed else "no_heartbeat")
+            self.expire_action(uid)
+
+    def queue_action(self, uid, kind, link):
+        if kind not in ACTIONS:
+            raise ValueError("action")
+        self.sweep(link)
+        if not self.view(uid, link=link)["online"]:
+            raise ConnectionError
+        pending = self.actions.get(uid)
+        if pending and pending["status"] == "pending":
+            if pending["kind"] == kind:
+                return dict(pending)
+            raise BlockingIOError
+        command = {"id": secrets.token_hex(12), "kind": kind, "status": "pending", "expires": self.clock() + ACTION_TTL}
+        self.actions[uid] = command
+        self.log("settings shortcut queued", uid, reason=kind)
+        return dict(command)
+
     def sync(self, uid, body, link, ip):
         device = self.devices[uid]
         current = device.get("revision", 0)
         ack = body.get("ack")
         ack = ack if integer(ack, 0, current) else -1
-        self.live[uid] = {"lastSeen": self.clock(), "state": clean_state(body.get("state")),
-                          "ack": ack, "ip": ip, "link": link}
+        now, previous = self.clock(), self.live.get(uid)
+        continuous = bool(previous and previous["online"] and now - previous["lastSeen"] <= ONLINE_TTL)
+        if not continuous:
+            self.log("connected", uid)
+        self.live[uid] = {"lastSeen": now, "connectedSince": previous["connectedSince"] if continuous else now,
+                          "online": True, "state": clean_state(body.get("state")), "ack": ack, "ip": ip, "link": link}
+        self.expire_action(uid)
+        action = self.actions.get(uid)
+        action_ack = body.get("actionAck")
+        if (action and action["status"] in ("pending", "expired") and isinstance(action_ack, dict)
+                and action_ack.get("id") == action["id"] and action_ack.get("result") in ("opened", "blocked")):
+            action["status"] = action_ack["result"]
+            self.log("settings shortcut handled", uid, reason=action["status"])
         changed = False
         if (ack == current or current == 0) and isinstance(body.get("settings"), dict):
             # Display preferences are persistent; ringer and media changes are one-shot.
@@ -140,7 +221,8 @@ class Companions:
             self.save()
         pending = set(device.get("pendingAudio", ()))
         outgoing = {k: v for k, v in device["settings"].items() if k not in ("ringer", "mediaVolume") or k in pending}
-        return {"revision": current, "settings": outgoing}
+        return {"revision": current, "settings": outgoing,
+                **({"action": dict(action)} if action and action["status"] == "pending" else {})}
 
     def view(self, uid, *, link=None):
         d, live = self.devices[uid], self.live.get(uid, {})
@@ -148,10 +230,12 @@ class Companions:
         online = bool(seen and self.clock() - seen <= ONLINE_TTL)
         if live.get("link") and live["link"] != link:
             online = False
+        self.expire_action(uid)
         return {"id": uid, "name": d["name"], "model": d["model"], "transport": d["transport"],
                 "settings": d["settings"], "revision": d["revision"], "lastSeen": seen,
                 "online": online, "address": live.get("ip") if not live.get("link") else None,
-                "state": clean_state(live.get("state")), "ack": live.get("ack", -1)}
+                "state": clean_state(live.get("state")), "ack": live.get("ack", -1),
+                "connectedSince": live.get("connectedSince") if online else None, "action": self.actions.get(uid)}
 
     def patch(self, uid, patch):
         if not patch:
@@ -163,6 +247,8 @@ class Companions:
         self.save()
 
     def forget(self, uid):
+        self.log("forgotten", uid)
+        self.actions.pop(uid, None)
         del self.devices[uid]
         self.live.pop(uid, None)
         self.save()

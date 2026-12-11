@@ -1,5 +1,7 @@
 """Companion pairing, permission boundaries and remote setting lifecycle."""
 import asyncio
+import io
+from contextlib import redirect_stdout
 import socket
 import tempfile
 from pathlib import Path
@@ -90,11 +92,30 @@ async def run(path):
                 result = await res.json()
                 assert result["revision"] == 1 and result["settings"]["activeBrightness"] == 75
                 assert result["settings"]["ringer"] == "silent"
-            async with client.post(normal + sync, headers=auth, json={"ack": 1, "state": {"battery": 40, "ringer": "silent"}}) as res:
+            button = edit + "/action"
+            async with client.post(button, headers=lan, json={"kind": "open_android_settings"}) as res:
+                assert res.status == 403
+            async with client.post(button, json={"kind": "arbitrary_intent"}) as res:
+                assert res.status == 400
+            async with client.post(button, json={"kind": "open_android_settings"}) as res:
+                command = await res.json()
+                assert res.status == 200 and command["status"] == "pending"
+            async with client.post(button, json={"kind": "open_android_settings"}) as res:
+                assert (await res.json())["id"] == command["id"]
+            async with client.post(button, json={"kind": "open_companion_settings"}) as res:
+                assert res.status == 409
+            async with client.post(normal + sync, headers=auth, json={"ack": 1, "actionAck": {"id": "wrong", "result": "opened"}}) as res:
+                assert (await res.json())["action"]["id"] == command["id"]
+            diagnostics = {"android": "16", "sdk": 36, "appVersion": "0.2.1", "uptimeSeconds": 321,
+                           "serial": "PRIVATE-SERIAL"}
+            async with client.post(normal + sync, headers=auth, json={"ack": 1, "state": {"battery": 40, "ringer": "silent", "diagnostics": diagnostics},
+                                                                      "actionAck": {"id": command["id"], "result": "opened"}}) as res:
                 assert res.status == 200 and "ringer" not in (await res.json())["settings"]
             async with client.get(normal + "/api/admin/companion") as res:
                 public = (await res.json())["devices"][0]
                 assert public["ack"] == 1 and public["online"] and public["state"]["battery"] == 40
+                assert public["action"]["status"] == "opened" and public["connectedSince"] == 1000
+                assert public["state"]["diagnostics"] == {k: v for k, v in diagnostics.items() if k != "serial"}
                 assert public["name"] == "Desk tablet"
                 assert public["address"] == "192.168.10.42"
                 assert "hash" not in public and "token" not in public and "ip" not in public
@@ -102,7 +123,13 @@ async def run(path):
             resumed = Companions(path)
             assert resumed.authenticate(paired["token"], "") == uid
             assert resumed.view(uid)["settings"]["oled"] is True
+            async with client.post(button, json={"kind": "open_companion_settings"}) as res:
+                assert res.status == 200
             now[0] += 46
+            service.sweep(bridge.screen)
+            assert service.view(uid)["action"]["status"] == "expired"
+            async with client.post(button, json={"kind": "open_companion_settings"}) as res:
+                assert res.status == 409
             async with client.get(normal + "/api/test", headers=lan) as res:
                 assert res.status == 403
             async with client.delete(edit) as res:
@@ -139,6 +166,10 @@ async def run(path):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as log:
         asyncio.run(run(Path(tmp) / "devices.json"))
-    print("Companion pairing: QR, expiry, authorization, remote settings and USB isolation passed")
+        contents = log.getvalue()
+        assert "Companion paired" in contents and "Companion disconnected" in contents and "settings shortcut handled" in contents
+        for secret in ("PRIVATE-SERIAL", "192.168.10.42", "Desk tablet", "ABC123", "Bearer", "companion_pair="):
+            assert secret not in contents, secret
+    print("Companion: pairing, commands, diagnostics, log redaction and USB isolation passed")

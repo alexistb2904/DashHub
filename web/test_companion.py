@@ -49,7 +49,8 @@ def smoke(page, base, *, capture):
     ticket = parse_qs(pair_url.query)["companion_pair"][0]
     host = base
     pair = android(host, "/api/companion/pair", {"ticket": ticket, "name": "Kitchen Panel", "model": "Android test client"})
-    telemetry = {"battery": 82, "charging": True, "network": "wifi", "internet": False, "ringer": "vibrate", "mediaVolume": 20}
+    telemetry = {"battery": 82, "charging": True, "network": "wifi", "internet": False, "ringer": "vibrate", "mediaVolume": 20,
+                 "diagnostics": {"android": "14", "sdk": 34, "appVersion": "0.2.0", "uptimeSeconds": 4500}}
     assert android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])["revision"] == 0
     panel.get_by_text("82% · Charging", exact=True).wait_for()
     assert panel.get_by_text("Wi-Fi · No Internet access", exact=True).is_visible()
@@ -70,10 +71,35 @@ def smoke(page, base, *, capture):
     if capture:
         device.locator(".modal-body").evaluate("el => el.scrollTop = 0")
         device.screenshot(path=capture / "companion-device.png")
+    open_companion = device.get_by_role("button", name="Open Companion settings", exact=True)
+    open_android = device.get_by_role("button", name="Open Android settings", exact=True)
+    for button, kind, result, message in (
+        (open_companion, "open_companion_settings", "opened", "The device opened the settings screen."),
+        (open_android, "open_android_settings", "blocked", "The device couldn’t open the settings."),
+    ):
+        button.click()
+        device.get_by_text("Request sent. Waiting for the device to respond.", exact=True).wait_for()
+        assert open_companion.is_disabled() and open_android.is_disabled()
+        update_body = {"ack": update["revision"], "state": telemetry}
+        command = android(host, "/api/companion/sync", update_body, pair["token"])["action"]
+        assert command["kind"] == kind
+        android(host, "/api/companion/sync", {
+            **update_body, "actionAck": {"id": command["id"], "result": result},
+        }, pair["token"])
+        device.get_by_text(message, exact=(result == "opened")).wait_for()
+    diagnostics = device.locator(".companion-diagnostics")
+    assert not diagnostics.evaluate("el => el.open")
+    diagnostics.locator("summary").click()
+    assert diagnostics.get_by_text("0.2.0", exact=True).is_visible()
+    assert diagnostics.get_by_text("34", exact=True).is_visible()
+    assert diagnostics.get_by_text("1 hr 15 min", exact=True).is_visible()
+    if capture:
+        device.locator(".modal-body").evaluate("el => el.scrollTop = el.scrollHeight")
+        device.screenshot(path=capture / "companion-diagnostics.png")
     device.get_by_role("button", name="Forget device", exact=True).click()
     device.get_by_role("button", name="Confirm", exact=True).click()
     panel.get_by_text("No Android devices paired yet.", exact=True).wait_for()
-    print("Companion Apps: live endpoints and simulated Android client over loopback: pairing, telemetry, preferences, acknowledgement and forget passed")
+    print("Companion Apps: live endpoints and simulated Android client over loopback: pairing, telemetry, preferences, device actions, diagnostics and forget passed")
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{base}/?companion=1")
     launcher = page.get_by_role("link", name="Companion settings")

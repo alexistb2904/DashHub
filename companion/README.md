@@ -31,3 +31,9 @@ When a paired dashboard is open, it reports battery, charge, network, Internet v
 The Wi-Fi pairing credential stays in private app storage. USB management uses a separate in-memory session. The dashboard runs in its own Android WebView with no bridge into native code. If your PC address uses HTTP, connect only on a trusted local network. The app does not ignore invalid HTTPS certificates.
 
 ZXing Core 3.5.3 decodes the QR code. Its Apache 2.0 license and attribution are packaged in `assets/licenses`.
+
+## Find a connection issue
+
+The PC shows Android version, API level, Companion version and device uptime for a paired dashboard. The PC can ask a foreground Companion to open its own settings or Android Settings. These shortcuts open a screen only. They do not change Android settings or exit screen pinning.
+
+For a debug build connected to an authorized computer, run `adb logcat -s DashHubCompanion` to see connection transitions. The app does not log addresses, pairing codes, session credentials, media volume or ringer state.

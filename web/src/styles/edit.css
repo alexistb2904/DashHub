@@ -7621,3 +7621,16 @@ button.sm-key:active {
   width: 100%;
   justify-content: flex-end;
 }
+
+.companion-phone-actions {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.companion-diagnostics {
+  margin-bottom: 4px;
+}
+
+.companion-diagnostics dd {
+  overflow-wrap: anywhere;
+}

@@ -389,6 +389,7 @@ def _on_power(app, loop, event):
 async def _watch_address(app):
     while True:
         await asyncio.sleep(10)
+        app["companion"].sweep(app["android"].screen)
         if raw_settings()["pc_ip"] not in ("", "auto"):
             continue
         current = await asyncio.to_thread(local_ip, app["settings"]["hub_ip"] or "192.168.0.1")
