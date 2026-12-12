@@ -418,6 +418,12 @@ html {
 	gap: 14px;
 }
 
+.foot-get {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
 .foot-brand p {
 	max-width: 34ch;
 	font-size: 15px;

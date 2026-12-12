@@ -97,7 +97,7 @@ export const COMPARISONS = [
 			},
 			{
 				q: "Do I need to buy anything to use DashHub?",
-				a: "No. You need a PC running Windows, Linux or macOS on Apple silicon, and a screen with a browser or a Google Cast display on the same network. There is no paid tier and no account.",
+				a: "No. You need a PC running Windows, Linux or macOS on Apple silicon, and a screen on the same network: a Google Cast display, an Android device with the companion app, or anything with a browser. There is no paid tier and no account.",
 			},
 			{
 				q: "Can DashHub control OBS?",

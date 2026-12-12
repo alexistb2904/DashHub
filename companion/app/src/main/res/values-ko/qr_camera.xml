@@ -1,0 +1,5 @@
+<resources>
+    <string name="qr_zoom_out">축소</string>
+    <string name="qr_zoom_in">확대</string>
+    <string name="qr_camera_zoom">카메라 확대/축소: %1$s×</string>
+</resources>

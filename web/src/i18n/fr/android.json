@@ -2,7 +2,7 @@
   "android.title": "DashHub Companion",
   "android.hint": "Utilisez un téléphone ou une tablette Android comme écran DashHub.",
   "android.wifi": "Wi-Fi (recommandé)",
-  "android.wifi_hint": "Ouvrez le compagnon sur le même réseau. Saisissez l’adresse affichée plus haut, puis autorisez le nouvel écran dans Navigateurs. Pas besoin d’activer le débogage.",
+  "android.wifi_hint": "Ouvrez le compagnon sur le même réseau. Saisissez l’adresse affichée plus haut, puis autorisez le nouvel écran dans Tablettes, téléphones et ordinateurs. Pas besoin d’activer le débogage.",
   "android.adb": "USB et débogage sans fil",
   "android.usb": "Ouvrir sur un appareil Android",
   "android.usb_hint": "Branchez le téléphone avec un câble de données, activez le débogage USB et approuvez cet ordinateur sur le téléphone. Si DashHub Companion n’y est pas encore, DashHub peut l’installer pour vous.",

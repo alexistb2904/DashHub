@@ -19,7 +19,7 @@ const CONTENTS: [string, string][] = [
 export const loader = () => ({ origin: env.publicUrl });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-	const origin = loaderData?.origin ?? env.publicUrl;
+	const origin = loaderData?.origin ?? "";
 	return seo({
 		title: TITLE,
 		description: DESCRIPTION,
@@ -86,9 +86,9 @@ export default function AndroidGuide() {
 
 			<h2 id="dedicated">Set up a dedicated screen</h2>
 			<p>
-				The app asks how you use the device. With <strong>Now and then</strong>, you open the dashboard when you need it and Android turns
-				the screen off as usual. With <strong>Dedicated screen</strong>, the dashboard opens at launch, stays on while charging and dims to
-				black when nobody touches it. You can switch later in the app.
+				Once paired, the app opens straight to your dashboard. It then asks how you use the device. With <strong>Now and then</strong>, Android
+				turns the screen off as usual. With <strong>Dedicated screen</strong>, the screen stays on while plugged in and dims to black when
+				nobody touches it. You can switch later in the app, or turn off <strong>Open the dashboard at launch</strong>.
 			</p>
 			<p>
 				A dedicated device can also use DashHub as its Home app, so pressing Home brings the dashboard back. This is optional and Android asks you to confirm it.

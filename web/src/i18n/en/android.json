@@ -2,7 +2,7 @@
   "android.title": "DashHub Companion",
   "android.hint": "Use an Android phone or tablet as a dedicated DashHub screen.",
   "android.wifi": "Wi-Fi (recommended)",
-  "android.wifi_hint": "Open the companion on the same network. Enter the dashboard address above, then allow the new screen under Browsers. No USB debugging needed.",
+  "android.wifi_hint": "Open the companion on the same network. Enter the dashboard address above, then allow the new screen under Tablets, phones and computers. No USB debugging needed.",
   "android.adb": "USB and wireless debugging",
   "android.usb": "Open on an Android device",
   "android.usb_hint": "Plug the phone in with a data cable, turn on USB debugging and approve this computer on the phone. If DashHub Companion isn't on it yet, DashHub can install it for you.",

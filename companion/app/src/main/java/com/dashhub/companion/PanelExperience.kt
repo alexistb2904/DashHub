@@ -1,7 +1,7 @@
 package com.dashhub.companion
 
 internal enum class UsageMode(val key: String, val awake: String, val idleMinutes: Int, val autoOpen: Boolean) {
-    OCCASIONAL("occasional", "system", 0, false),
+    OCCASIONAL("occasional", "system", 0, true),
     DEDICATED("dedicated", "charging", 3, true);
 
     companion object {

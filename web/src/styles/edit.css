@@ -6003,6 +6003,26 @@ a.btn {
   justify-content: flex-end;
 }
 
+/* Narrow places such as a device dialog: the control goes under its text, a switch stays on the side. */
+.set-group {
+  container-type: inline-size;
+}
+
+@container (max-width: 620px) {
+  .set {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px 20px;
+  }
+
+  .set:has(> .set-control > .switch:only-child) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .set:not(.stack) > .set-control > .row {
+    justify-content: flex-start;
+  }
+}
+
 .set-control > .row input,
 .set-control > .row .select {
   flex: 1;

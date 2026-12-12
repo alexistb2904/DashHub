@@ -9,6 +9,8 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.http.SslError
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -87,6 +89,8 @@ class PanelActivity : Activity() {
     private val power = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = applyAwake()
     }
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.withAppLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -397,6 +401,20 @@ class PanelActivity : Activity() {
 
     private val probe = Runnable { checkConnection() }
 
+    // Coming back to the app or getting a network asks the PC at once instead of waiting for the next probe.
+    private fun probeNow() {
+        if (!active) return
+        probeGeneration++
+        handler.removeCallbacks(probe)
+        handler.post(probe)
+    }
+
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            handler.post { probeNow() }
+        }
+    }
+
     private fun checkConnection() {
         if (!active || isDestroyed || usbExpired) return
         if (usbSession && !loaded) {
@@ -433,10 +451,8 @@ class PanelActivity : Activity() {
                     val recovering = retries > 0
                     retries = 0
                     connected = true
-                    if (recovering) {
-                        reportPanel("PC reachable again")
-                        if (dimReason == "offline") wake()
-                    }
+                    if (recovering) reportPanel("PC reachable again")
+                    if (dimReason == "offline") wake()
                     val accessChanged = !usbSession && waitingAccess == (status in 200..299)
                     if (accessChanged) waitingAccess = status == 403
                     if (shouldReload || (loaded && (recovering || accessChanged))) reloadPanel()
@@ -582,9 +598,11 @@ class PanelActivity : Activity() {
         probeGeneration++
         prefs = storage.read()
         lastTouch = SystemClock.elapsedRealtime()
+        if (dimReason.isNotEmpty()) wake()
         applyImmersive()
         applyAwake()
         panel.onResume()
+        runCatching { getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(network, handler) }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
@@ -607,6 +625,7 @@ class PanelActivity : Activity() {
         handler.removeCallbacks(probe)
         handler.removeCallbacks(sync)
         handler.removeCallbacks(pixelShift)
+        runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(network) }
         if (powerRegistered) {
             unregisterReceiver(power)
             powerRegistered = false
@@ -617,7 +636,9 @@ class PanelActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && ::panel.isInitialized) applyImmersive()
+        if (!hasFocus || !::panel.isInitialized) return
+        applyImmersive()
+        probeNow()
     }
 
     override fun onDestroy() {

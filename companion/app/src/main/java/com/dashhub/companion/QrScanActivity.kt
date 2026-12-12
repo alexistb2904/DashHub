@@ -24,6 +24,7 @@ import android.hardware.camera2.CaptureRequest
 import android.media.Image
 import android.media.ImageReader
 import android.os.Build
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -89,6 +90,8 @@ class QrScanActivity : Activity() {
     }
 
     @SuppressLint("ClickableViewAccessibility")
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.withAppLanguage())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preview = TextureView(this)

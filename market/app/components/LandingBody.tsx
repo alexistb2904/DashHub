@@ -72,7 +72,7 @@ const VERSUS = [
 	},
 	{
 		topic: "The screen",
-		dashhub: "A Nest Hub over Google Cast, or any browser on your network.",
+		dashhub: "A Nest Hub over Google Cast, the Android app, or any browser on your network.",
 		deck: "Elgato's own keys, or the Stream Deck Mobile app.",
 		macro: "A browser on your network, or the Companion app over Wi-Fi or USB.",
 	},
@@ -338,7 +338,7 @@ export function LandingBody() {
 							<Arrow />
 						</a>
 					</div>
-					<p className="fine rise">Free and open source. Windows, Linux and macOS.</p>
+					<p className="fine rise">Free and open source. Windows, Linux and macOS, with an <Link to="/download#android-companion">Android app</Link> for the screen.</p>
 				</div>
 				<picture className="hero-shot rise">
 					<source media="(max-width: 700px)" srcSet="/home/hero-tall.webp" width="1080" height="1350" />
@@ -494,7 +494,7 @@ export function LandingBody() {
 					<li>
 						<h3>Put it on a screen.</h3>
 						<p>
-							Cast it to a Nest Hub or another Google Cast display in one click, or open its address in any browser on your network: a tablet, a phone, an old laptop.
+							Cast it to a Nest Hub in one click, install the Android app on a phone or tablet, or open its address in any browser on your network.
 						</p>
 					</li>
 					<li>
@@ -504,11 +504,15 @@ export function LandingBody() {
 				</ol>
 				<div className="details">
 					<div className="reveal">
-						<h3>Made for a Nest Hub. Works on any screen with a browser.</h3>
+						<h3>Shows on a Nest Hub, an Android phone or tablet, or any browser.</h3>
 						<ul className="screens">
 							<li>
 								<span>Google Nest Hub</span>
 								<span>Touch, tested every day</span>
+							</li>
+							<li>
+								<span>Android phones and tablets</span>
+								<span>DashHub Companion, full screen</span>
 							</li>
 							<li>
 								<span>Nest Hub (2nd gen)</span>
@@ -528,12 +532,12 @@ export function LandingBody() {
 							</li>
 							<li>
 								<span>Any browser</span>
-								<span>Tablet, phone, laptop, Raspberry Pi</span>
+								<span>iPad, laptop, Raspberry Pi</span>
 							</li>
 						</ul>
 						<p className="fine">
 							<Link to="/guides/google-nest-hub-dashboard">Set up DashHub on a Google Nest Hub</Link>, or <Link to="/docs/faq#without-nest">use a screen you already own</Link>.
-							On Android, the <Link to="/docs/android">companion app</Link> can keep a dedicated screen awake while it charges.
+							On Android, the <Link to="/docs/android">companion app</Link> can keep a dedicated screen awake while it's plugged in.
 						</p>
 					</div>
 					<div className="reveal">

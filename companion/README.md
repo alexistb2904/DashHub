@@ -22,13 +22,14 @@ For USB or wireless debugging, open **Settings → Companion Apps** on the PC. I
 
 ## Device and display settings
 
-- Keep the display on while charging, while in the app, or follow Android’s timeout.
+- Keep the display on while plugged in (a full battery or a charge limit still counts), while in the app, or follow Android’s timeout.
+- Once paired, launching the app opens the dashboard. Coming back to the app, or the network coming back, checks the PC at once.
 - Battery protection restores the Android timeout when unplugged or below a level you choose (30% by default, from 5% to 95%). It cannot prevent charging past a percentage.
 - Standby reduces the window’s brightness and displays black or a clock. OLED protection (on by default) shifts the panel and clock without changing Android’s global brightness. Tap to restore. The screen is still on, not locked.
 - Immersive mode hides the system bars. Android screen pinning can keep the panel in front, with an Android-controlled exit.
 - **Dedicated tablet** is an optional Home app role approved through Android. Press Home to go back to DashHub, or exit from **Device settings** and choose your old Home app. If the PC is unreachable, use the device settings button on the fallback screen. This is not a managed kiosk, and it does not unlock the phone or force boot launches.
 
-When a paired dashboard is open, it reports battery, charge, network, Internet validation, ringer and media volume. Settings changed on the PC reach the phone within a second or two while the app is open. Audio changes are subject to Android’s rules and the PC sees the resulting state. The Home app role cannot be set by the PC.
+When a paired dashboard is open, it reports battery, charge, network, Internet validation, ringer and media volume. Settings changed on the PC reach the phone within a second or two while the app is open. Switching to or from silent needs Do Not Disturb access (called Modes on recent Android). Without it, the app opens that settings page instead. The PC sees the resulting state. The Home app role cannot be set by the PC.
 
 The Wi-Fi pairing credential stays in private app storage. USB management uses a separate in-memory session. The dashboard runs in its own Android WebView with no bridge into native code. If your PC address uses HTTP, connect only on a trusted local network. The app does not ignore invalid HTTPS certificates.
 
@@ -39,3 +40,9 @@ ZXing Core 3.5.3 decodes the QR code. Its Apache 2.0 license and attribution are
 The PC shows Android version, API level, Companion version and device uptime for a paired dashboard. The PC can ask a foreground Companion to open its own settings or Android Settings. These shortcuts open a screen only. They do not change Android settings or exit screen pinning.
 
 For a debug build connected to an authorized computer, run `adb logcat -s DashHubCompanion` to see connection transitions. The app does not log addresses, pairing codes, session credentials, media volume or ringer state.
+
+## Language and permissions
+
+The app follows the device language, in the same 16 languages as DashHub on the PC. **Settings → App → Language** picks another one (on Android 13 and later, the system per-app language setting works too).
+
+On first launch the app asks for the camera (to scan the pairing code) and Do Not Disturb access (so the PC can switch the device to silent). Both can be granted later from **Settings → App**. Everything else it uses (network, media volume, vibration on key presses, keeping the screen on, brightness) is granted at install without a prompt.

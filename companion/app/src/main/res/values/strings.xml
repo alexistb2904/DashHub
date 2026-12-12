@@ -94,7 +94,7 @@
 
     <string name="usage_device_title">This device</string>
     <string name="usage_occasional">Now and then</string>
-    <string name="usage_occasional_text">You open the dashboard when you need it. Android decides when the screen turns off.</string>
+    <string name="usage_occasional_text">The screen turns off after Android’s usual delay, like any other app.</string>
     <string name="usage_dedicated">Dedicated screen</string>
     <string name="usage_dedicated_text">The dashboard opens at launch, stays on while charging and dims to black when idle.</string>
     <string name="usage_home_optional">Want the Home button to bring back the dashboard? Make DashHub the Home app. Android asks you to confirm.</string>
@@ -114,4 +114,17 @@
     <string name="scan_again_hint">For a new PC, or after removing this device on the PC.</string>
     <string name="forget_pairing">Forget this PC</string>
     <string name="forget_help">This device stops sending its status to that PC. Remove the device in DashHub on the PC to end its access there too.</string>
+    <string name="app_section">App</string>
+    <string name="language">Language</string>
+    <string name="language_device">Device language</string>
+    <string name="language_hint">The app follows the device language unless you pick one here.</string>
+    <string name="permission_camera">Camera</string>
+    <string name="permission_camera_hint">Scans the pairing code shown on your PC.</string>
+    <string name="permission_dnd">Do Not Disturb access</string>
+    <string name="permission_dnd_hint">Lets your PC switch this device to silent and back.</string>
+    <string name="permission_granted">Allowed</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permissions_title">Two permissions</string>
+    <string name="permissions_intro">DashHub uses the camera to scan the pairing code on your PC, and Do Not Disturb access so your PC can switch this device to silent. You can change both later in the app settings.</string>
+    <string name="not_now">Not now</string>
 </resources>

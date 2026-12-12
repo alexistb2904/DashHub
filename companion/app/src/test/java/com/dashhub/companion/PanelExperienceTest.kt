@@ -8,7 +8,7 @@ class PanelExperienceTest {
     fun presetsChooseLocalScreenBehaviorOnly() {
         val occasional = UsageMode.fromKey("occasional")!!
         assertEquals("system", occasional.awake)
-        assertFalse(occasional.autoOpen)
+        assertTrue(occasional.autoOpen)
         assertEquals(0, occasional.idleMinutes)
         val dedicated = UsageMode.fromKey("dedicated")!!
         assertEquals("charging", dedicated.awake)

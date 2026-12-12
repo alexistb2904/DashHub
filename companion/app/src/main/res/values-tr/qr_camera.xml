@@ -1,0 +1,5 @@
+<resources>
+    <string name="qr_zoom_out">Uzaklaştır</string>
+    <string name="qr_zoom_in">Yakınlaştır</string>
+    <string name="qr_camera_zoom">Kamera yakınlaştırma: %1$s×</string>
+</resources>

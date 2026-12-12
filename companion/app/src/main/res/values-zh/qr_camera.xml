@@ -1,0 +1,5 @@
+<resources>
+    <string name="qr_zoom_out">缩小</string>
+    <string name="qr_zoom_in">放大</string>
+    <string name="qr_camera_zoom">相机缩放：%1$s×</string>
+</resources>

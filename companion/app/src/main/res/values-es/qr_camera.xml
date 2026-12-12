@@ -1,0 +1,5 @@
+<resources>
+    <string name="qr_zoom_out">Alejar</string>
+    <string name="qr_zoom_in">Acercar</string>
+    <string name="qr_camera_zoom">Zoom de la cámara: %1$s×</string>
+</resources>

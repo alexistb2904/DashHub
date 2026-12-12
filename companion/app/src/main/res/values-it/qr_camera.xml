@@ -1,0 +1,5 @@
+<resources>
+    <string name="qr_zoom_out">Riduci zoom</string>
+    <string name="qr_zoom_in">Aumenta zoom</string>
+    <string name="qr_camera_zoom">Zoom della fotocamera: %1$s×</string>
+</resources>

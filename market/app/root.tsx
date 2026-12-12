@@ -193,10 +193,16 @@ function Footer() {
 						<span>DashHub</span>
 					</Link>
 					<p>Turn the screen on your desk into a control deck for your PC. Free and open source.</p>
-					<Link className="button primary small" to="/download">
-						<Icon name="download" size={18} />
-						Download
-					</Link>
+					<div className="foot-get">
+						<Link className="button primary small" to="/download">
+							<Icon name="download" size={18} />
+							Download
+						</Link>
+						<Link className="button small" to="/download#android-companion">
+							<Icon name="phone" size={18} />
+							Android app
+						</Link>
+					</div>
 					<a
 						href="https://www.producthunt.com/products/dashhub?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-dashhub"
 						target="_blank"

@@ -10,6 +10,7 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -102,7 +103,9 @@ internal class DeviceState(private val context: Context) {
         return if (level >= 0 && scale > 0) (level * 100.0 / scale).roundToInt().coerceIn(0, 100) else null
     }
 
-    fun charging() = battery?.isCharging == true
+    // Plugged in rather than isCharging: a full battery or a charge limit reports "not charging" on power.
+    fun charging() = (context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
 
     private fun maxVolume() = audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.coerceAtLeast(1) ?: 1
     private fun volume() = audio?.let {
@@ -114,6 +117,12 @@ internal class DeviceState(private val context: Context) {
         AudioManager.RINGER_MODE_SILENT -> "silent"
         else -> null
     }
+
+    fun dndAllowed() = context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
+
+    fun askDndAccess() = runCatching {
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess
 
     fun snapshot(): JSONObject {
         val manager = context.getSystemService(ConnectivityManager::class.java)
@@ -150,12 +159,11 @@ internal class DeviceState(private val context: Context) {
             "silent" -> AudioManager.RINGER_MODE_SILENT
             else -> null
         }
-        val hasPolicy = context.getSystemService(NotificationManager::class.java)
-            ?.isNotificationPolicyAccessGranted == true
-        // Android may refuse a ringer change that would cross the system's DND boundary.
-        if (mode != null && mode != manager.ringerMode &&
-            (hasPolicy || (mode != AudioManager.RINGER_MODE_SILENT && manager.ringerMode != AudioManager.RINGER_MODE_SILENT))) {
-            runCatching { manager.ringerMode = mode }
+        // Entering or leaving silent toggles Do Not Disturb, which Android allows only with that access.
+        if (mode != null && mode != manager.ringerMode) {
+            val crossesDnd = mode == AudioManager.RINGER_MODE_SILENT || manager.ringerMode == AudioManager.RINGER_MODE_SILENT
+            if (crossesDnd && !dndAllowed()) askDndAccess()
+            else runCatching { manager.ringerMode = mode }
         }
         val volume = settings.optInt("mediaVolume", -1)
         if (volume in 0..100 && !manager.isVolumeFixed) {

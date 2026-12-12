@@ -94,7 +94,7 @@
 
     <string name="usage_device_title">Cet appareil</string>
     <string name="usage_occasional">De temps en temps</string>
-    <string name="usage_occasional_text">Vous ouvrez le tableau de bord quand vous en avez besoin. Android décide quand éteindre l’écran.</string>
+    <string name="usage_occasional_text">L’écran s’éteint après le délai habituel d’Android, comme pour les autres applis.</string>
     <string name="usage_dedicated">Écran dédié</string>
     <string name="usage_dedicated_text">Le tableau de bord s’ouvre au lancement, reste allumé en charge et passe au noir en veille.</string>
     <string name="usage_home_optional">Le bouton Accueil peut ramener le tableau de bord : faites de DashHub l’appli d’accueil. Android vous demandera de confirmer.</string>
@@ -114,4 +114,17 @@
     <string name="scan_again_hint">Pour un autre PC, ou si l’appareil a été retiré sur le PC.</string>
     <string name="forget_pairing">Oublier ce PC</string>
     <string name="forget_help">Cet appareil n’enverra plus son état à ce PC. Retirez aussi l’appareil dans DashHub sur le PC pour lui couper l’accès.</string>
+    <string name="app_section">Application</string>
+    <string name="language">Langue</string>
+    <string name="language_device">Langue de l’appareil</string>
+    <string name="language_hint">L’appli suit la langue de l’appareil, sauf si vous en choisissez une ici.</string>
+    <string name="permission_camera">Caméra</string>
+    <string name="permission_camera_hint">Scanne le code d’association affiché sur votre PC.</string>
+    <string name="permission_dnd">Accès Ne pas déranger</string>
+    <string name="permission_dnd_hint">Permet à votre PC de passer cet appareil en silencieux, puis de rétablir la sonnerie.</string>
+    <string name="permission_granted">Autorisé</string>
+    <string name="permission_allow">Autoriser</string>
+    <string name="permissions_title">Deux autorisations</string>
+    <string name="permissions_intro">DashHub utilise la caméra pour scanner le code d’association sur votre PC, et l’accès Ne pas déranger pour que votre PC puisse passer cet appareil en silencieux. Vous pourrez changer les deux plus tard dans les réglages de l’appli.</string>
+    <string name="not_now">Plus tard</string>
 </resources>

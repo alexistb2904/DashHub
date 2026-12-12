@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import android.Manifest
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -83,6 +84,13 @@ class MainActivity : AppCompatActivity() {
     private val scan = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) result.data?.getStringExtra("qr")?.let(::pairingLink)?.let(::confirmPairing)
     }
+    private var dndNext = false
+    private val camera = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (dndNext && !device.dndAllowed()) device.askDndAccess()
+        dndNext = false
+        render()
+    }
+
     private val homeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (!homeEnabled()) disableDedicated(false) else store.dismissHome()
         render()
@@ -100,9 +108,11 @@ class MainActivity : AppCompatActivity() {
         focusSettings = savedInstanceState == null && intent.action == SETTINGS_ACTION
         render()
         if (savedInstanceState != null || routeUsb(intent) || intent.action == SETTINGS_ACTION) return
-        val autoOpen = store.read().optBoolean("autoOpen") && store.usageMode() != null
-        if (configured() && (intent.hasCategory(Intent.CATEGORY_HOME) || autoOpen)) restorePanel()
+        if (configured() && (intent.hasCategory(Intent.CATEGORY_HOME) || autoOpen())) restorePanel()
+        else askPermissionsOnce()
     }
+
+    private fun autoOpen() = store.read().optBoolean("autoOpen") && store.usageMode() != null
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("settings", showSettings)
@@ -117,7 +127,8 @@ class MainActivity : AppCompatActivity() {
             showSettings = true
             focusSettings = true
             render()
-        } else if (intent.hasCategory(Intent.CATEGORY_HOME) && !restorePanel()) render()
+        } else if ((intent.hasCategory(Intent.CATEGORY_HOME) || (intent.hasCategory(Intent.CATEGORY_LAUNCHER) && autoOpen()))
+            && configured() && !restorePanel()) render()
     }
 
     override fun onResume() {
@@ -496,6 +507,13 @@ class MainActivity : AppCompatActivity() {
             else actionRow(usage, R.string.tablet_choose, R.string.tablet_hint) { enableDedicated() }
         }
 
+        val app = group(body, R.string.app_section)
+        val languages = listOf("") + LANGUAGES
+        choiceRow(app, R.string.language, languages.map { if (it.isEmpty()) getString(R.string.language_device) else languageName(it) },
+            languages.indexOf(appLanguage()).coerceAtLeast(0), { R.string.language_hint }) { setAppLanguage(languages[it]) }
+        permissionRow(app, R.string.permission_camera, R.string.permission_camera_hint, cameraAllowed()) { askCamera(false) }
+        permissionRow(app, R.string.permission_dnd, R.string.permission_dnd_hint, device.dndAllowed()) { device.askDndAccess() }
+
         if (configured()) {
             val connection = group(body, R.string.connection)
             if (LiveUsbPanel.url == null) {
@@ -648,6 +666,45 @@ class MainActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(12) })
         row.background = ripple()
         row.setOnClickListener { click() }
+    }
+
+    // Permissions: the camera scans the pairing code, Do Not Disturb access lets the PC set the phone to silent.
+
+    private fun cameraAllowed() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    private fun askCamera(thenDnd: Boolean) {
+        val appPrefs = getSharedPreferences(APP_PREFS, MODE_PRIVATE)
+        // Once refused for good, Android no longer shows its prompt: only the app's own settings page can grant it.
+        if (appPrefs.getBoolean("cameraAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+            runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
+            return
+        }
+        appPrefs.edit().putBoolean("cameraAsked", true).apply()
+        dndNext = thenDnd
+        camera.launch(Manifest.permission.CAMERA)
+    }
+
+    private fun askPermissionsOnce() {
+        val appPrefs = getSharedPreferences(APP_PREFS, MODE_PRIVATE)
+        if (appPrefs.getBoolean("permissionsAsked", false) || (cameraAllowed() && device.dndAllowed())) return
+        appPrefs.edit().putBoolean("permissionsAsked", true).apply()
+        MaterialAlertDialogBuilder(this).setTitle(R.string.permissions_title).setMessage(R.string.permissions_intro)
+            .setNegativeButton(R.string.not_now, null)
+            .setPositiveButton(R.string.permission_allow) { _, _ ->
+                if (!cameraAllowed()) askCamera(true) else device.askDndAccess()
+            }.show()
+    }
+
+    private fun permissionRow(rows: LinearLayout, @StringRes title: Int, @StringRes hint: Int, granted: Boolean, grant: () -> Unit) {
+        val row = row(rows)
+        row.addView(labels(title, getString(hint)).first, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(text(getString(if (granted) R.string.permission_granted else R.string.permission_allow),
+            M.style.TextAppearance_Material3_LabelLarge, muted = granted).apply {
+            if (!granted) setTextColor(color(A.attr.colorPrimary))
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) })
+        if (granted) return
+        row.background = ripple()
+        row.setOnClickListener { grant() }
     }
 
     // Pairing and connection
