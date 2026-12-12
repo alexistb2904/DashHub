@@ -9,6 +9,7 @@ import { LABEL_SPOTS, MAX_LABELS, keyLabels, storeLabels, type KeyLabel } from "
 import { editorPlugins } from "./catalog";
 import { CodeField } from "./Code";
 import { ActionList, States } from "./Logic";
+import { SoundManager } from "./SoundManager";
 import { ColorPop, Modal, Select, Switch, Track, type Option } from "./ui";
 
 export function variableOptions(): Option[] {
@@ -387,7 +388,10 @@ function useRemote(field: Field, values: Values) {
 }
 
 function RemoteField({ id, field, value, values, onChange }: { id: string; field: Field; value: string; values: Values; onChange: Change }) {
-  const remote = useRemote(field, values);
+  const [manager, setManager] = useState(false);
+  const [round, setRound] = useState(0);
+  const sounds = field.url === "/p/soundboard/sounds";
+  const remote = useRemote(sounds && round ? { ...field, url: `${field.url}?r=${round}` } : field, values);
   const labelKey = `${field.key}_label`;
   const kept = typeof values[labelKey] === "string" && values[labelKey] ? { value, label: values[labelKey] as string } : undefined;
   const pick = (v: string) => {
@@ -400,6 +404,8 @@ function RemoteField({ id, field, value, values, onChange }: { id: string; field
         onQuery={remote.onQuery} note={remote.note} selected={kept}
         placeholder={remote.empty ?? t("editor.choose")} />
       {remote.error && <span class="hint">{remote.error}</span>}
+      {sounds && <button type="button" class="btn" onClick={() => setManager(true)}><Icon name="music" size={16} />{t("sounds.manage")}</button>}
+      {manager && <SoundManager onClose={() => { setManager(false); setRound(round + 1); }} />}
     </>
   );
 }
