@@ -72,7 +72,7 @@ const VERSUS = [
 	},
 	{
 		topic: "The screen",
-		dashhub: "A Nest Hub over Google Cast, the Android app, or any browser on your network.",
+		dashhub: "The Android app, any browser on your network, or a Nest Hub over Google Cast.",
 		deck: "Elgato's own keys, or the Stream Deck Mobile app.",
 		macro: "A browser on your network, or the Companion app over Wi-Fi or USB.",
 	},
@@ -127,7 +127,7 @@ function Pages() {
 		<section className="pages" id="pages" aria-labelledby="pages-title">
 			<div className="head reveal">
 				<h2 id="pages-title">One screen for everything you alt-tab to.</h2>
-				<p>Each page is a grid of keys and live widgets. Pick one to see it on the Hub.</p>
+				<p>Each page is a grid of keys and live widgets. Pick one to see it on the screen.</p>
 			</div>
 			<div className="pages-stage reveal">
 				<div className="picks" role="group" aria-label="Pages of the Hub">
@@ -151,7 +151,7 @@ function Pages() {
 									decoding="async"
 									alt={i === at ? p.alt : ""}
 								/>
-							),
+							)
 					)}
 				</div>
 				<p className="pages-say" aria-live="polite">
@@ -171,7 +171,15 @@ function Themes() {
 				<p>Pick an accent and the whole deck follows. Choose dark or light, set the hours, or let it follow the sun.</p>
 				<div className="swatches" role="group" aria-label="Accent colour">
 					{THEMES.map((t, i) => (
-						<button type="button" key={t.id} aria-pressed={i === at} aria-label={t.name} title={t.name} style={{ "--c": t.color } as React.CSSProperties} onClick={() => pick(i)} />
+						<button
+							type="button"
+							key={t.id}
+							aria-pressed={i === at}
+							aria-label={t.name}
+							title={t.name}
+							style={{ "--c": t.color } as React.CSSProperties}
+							onClick={() => pick(i)}
+						/>
 					))}
 				</div>
 			</div>
@@ -189,7 +197,7 @@ function Themes() {
 								decoding="async"
 								alt={i === at ? `The Hub home page with the ${t.name.toLowerCase()} ${t.id === "light" ? "theme" : "accent"}.` : ""}
 							/>
-						),
+						)
 				)}
 			</div>
 		</div>
@@ -304,7 +312,16 @@ function Try() {
 						/>
 					</div>
 				</div>
-				<video ref={video} hidden={!film} controls preload="none" playsInline poster="/home/film.webp" width="1280" height="720" aria-label="DashHub film, 30 seconds, with music and a voice-over">
+				<video
+					ref={video}
+					hidden={!film}
+					controls
+					preload="none"
+					playsInline
+					poster="/home/film.webp"
+					width="1280"
+					height="720"
+					aria-label="DashHub film, 30 seconds, with music and a voice-over">
 					<source src="/home/film.mp4" type="video/mp4" />
 					<track kind="captions" src="/home/film.vtt" srcLang="en" label="English" />
 				</video>
@@ -322,11 +339,11 @@ export function LandingBody() {
 			<section className="hero" aria-labelledby="hero-title">
 				<div className="hero-copy">
 					<h1 id="hero-title" className="rise">
-						The screen on your desk, <span>now a control deck for your PC.</span>
+						The phone or tablet on your desk, <span>now a control deck for your PC.</span>
 					</h1>
 					<p className="lede rise">
-						DashHub turns a Google Nest Hub, a tablet or an old phone into a touch panel for your music, Discord, your stream, your lights and your AI agents. You lay out
-						every page yourself, and it all stays on your own network.
+						DashHub turns an Android phone, a tablet, an iPad or a Google Nest Hub into a touch panel for your music, Discord, your stream, your lights and your AI
+						agents. You lay out every page yourself, and it all stays on your own network.
 					</p>
 					<div className="actions rise">
 						<Link className="button primary" to="/download">
@@ -338,7 +355,10 @@ export function LandingBody() {
 							<Arrow />
 						</a>
 					</div>
-					<p className="fine rise">Free and open source. Windows, Linux and macOS, with an <Link to="/download#android-companion">Android app</Link> for the screen.</p>
+					<p className="fine rise">
+						Free and open source, no account. Runs on Windows, Linux and macOS. The <Link to="/download#android-companion">Android Companion</Link> app pairs over
+						Wi-Fi.
+					</p>
 				</div>
 				<picture className="hero-shot rise">
 					<source media="(max-width: 700px)" srcSet="/home/hero-tall.webp" width="1080" height="1350" />
@@ -356,6 +376,87 @@ export function LandingBody() {
 
 			<Pages />
 
+			<section className="setup" id="setup" aria-labelledby="setup-title">
+				<h2 id="setup-title" className="reveal">
+					Three steps to get going.
+				</h2>
+				<ol className="track reveal">
+					<li>
+						<h3>Install it on your PC.</h3>
+						<p>
+							There's an installer for Windows, a .deb, .rpm or AppImage for Linux, and a macOS build with fewer integrations. You don't need admin rights or an
+							account.
+						</p>
+					</li>
+					<li>
+						<h3>Put it on a screen.</h3>
+						<p>Install the Android app on a phone or tablet, open its address in any browser on your network, or cast it to a Nest Hub in one click.</p>
+					</li>
+					<li>
+						<h3>Make it yours.</h3>
+						<p>Setup finds the apps on your PC, connects the ones you pick and builds your first profiles. After that you change anything in the editor.</p>
+					</li>
+				</ol>
+				<div className="details">
+					<div className="reveal">
+						<h3>Shows on an Android phone or tablet, an iPad, any browser or a Nest Hub.</h3>
+						<ul className="screens">
+							<li>
+								<span>Android phones and tablets</span>
+								<span>DashHub Companion, Android 8 or later</span>
+							</li>
+							<li>
+								<span>iPad and iPhone</span>
+								<span>In Safari, nothing to install</span>
+							</li>
+							<li>
+								<span>Any browser</span>
+								<span>Laptop, second monitor, Raspberry Pi</span>
+							</li>
+							<li>
+								<span>Amazon Echo Show</span>
+								<span>In Silk, may need reopening</span>
+							</li>
+							<li>
+								<span>Google Nest Hub (1st and 2nd gen)</span>
+								<span>Touch, tested every day</span>
+							</li>
+							<li>
+								<span>Nest Hub Max, Lenovo Smart Display</span>
+								<span>Reported, not tested here</span>
+							</li>
+							<li>
+								<span>TVs and Chromecast</span>
+								<span>As a display to watch</span>
+							</li>
+						</ul>
+						<p className="fine">
+							<Link to="/guides/old-phone-tablet-stream-deck">Use an old phone or tablet as a Stream Deck</Link>,{" "}
+							<Link to="/docs/browser">open it on an iPad or in any browser</Link>, or{" "}
+							<Link to="/guides/google-nest-hub-dashboard">set it up on a Google Nest Hub</Link>.
+						</p>
+					</div>
+					<div className="reveal">
+						<img
+							src="/home/family.webp"
+							width="1920"
+							height="1080"
+							loading="lazy"
+							decoding="async"
+							alt="DashHub on a Nest Hub, a tablet and a phone side by side, each with its own page."
+						/>
+						<h3>It stays on your network.</h3>
+						<p>
+							DashHub runs on your PC, with no account and no cloud. By default only the PC and the screen you picked can connect. You choose which other devices may
+							watch or press keys, and the editor only answers on the PC itself.
+						</p>
+						<p className="fine">
+							Data leaves the PC only when an extension needs it, such as your city for the weather, or your own Twitch, YouTube or Spotify account once you sign in.
+						</p>
+					</div>
+				</div>
+			</section>
+
 			<section className="duo agents" aria-labelledby="agents-title">
 				<img
 					className="reveal"
@@ -369,7 +470,8 @@ export function LandingBody() {
 				<div className="reveal">
 					<h2 id="agents-title">Answer your AI agents from across the desk.</h2>
 					<p>
-						Claude Code, Codex, Copilot CLI and OpenCode ask for permission on the screen. One tap allows the request, denies it, or allows it for the rest of the session.
+						Claude Code, Codex, Copilot CLI and OpenCode ask for permission on the screen. One tap allows the request, denies it, or allows it for the rest of the
+						session.
 					</p>
 					<p>Gemini CLI and others show what they're working on, and usage meters for Claude and Codex sit beside them.</p>
 					<Link className="text-link" to="/extensions/agents">
@@ -383,8 +485,8 @@ export function LandingBody() {
 				<div className="head reveal">
 					<h2 id="editor-title">You design every page.</h2>
 					<p>
-						Lay out the screen in the editor on your PC. Drag a widget in, resize it, point a key at a hotkey, an app or a command. The screen updates while you work, and
-						you never write code.
+						Lay out the screen in the editor on your PC. Drag a widget in, resize it, point a key at a hotkey, an app or a command. The screen updates while you work,
+						and you never write code.
 					</p>
 				</div>
 				<a className="editor-shot reveal" href="/demo/editor.html" aria-label="Open the demo editor">
@@ -442,8 +544,8 @@ export function LandingBody() {
 					<div>
 						<h3>There's more in the store.</h3>
 						<p>
-							It lists the extensions that ship with DashHub and the ones other people write, and the app installs them in one click. Writing your own takes a folder with a
-							Python file, plus a widget if you want one.
+							It lists the extensions that ship with DashHub and the ones other people write, and the app installs them in one click. Writing your own takes a folder
+							with a Python file, plus a widget if you want one.
 						</p>
 					</div>
 					<div className="actions">
@@ -479,87 +581,6 @@ export function LandingBody() {
 			</section>
 
 			<Try />
-
-			<section className="setup" id="setup" aria-labelledby="setup-title">
-				<h2 id="setup-title" className="reveal">
-					Three steps to get going.
-				</h2>
-				<ol className="track reveal">
-					<li>
-						<h3>Install it on your PC.</h3>
-						<p>
-							There's an installer for Windows, a .deb, .rpm or AppImage for Linux, and a macOS build with fewer integrations. You don't need admin rights or an account.
-						</p>
-					</li>
-					<li>
-						<h3>Put it on a screen.</h3>
-						<p>
-							Cast it to a Nest Hub in one click, install the Android app on a phone or tablet, or open its address in any browser on your network.
-						</p>
-					</li>
-					<li>
-						<h3>Make it yours.</h3>
-						<p>Setup finds the apps on your PC, connects the ones you pick and builds your first profiles. After that you change anything in the editor.</p>
-					</li>
-				</ol>
-				<div className="details">
-					<div className="reveal">
-						<h3>Shows on a Nest Hub, an Android phone or tablet, or any browser.</h3>
-						<ul className="screens">
-							<li>
-								<span>Google Nest Hub</span>
-								<span>Touch, tested every day</span>
-							</li>
-							<li>
-								<span>Android phones and tablets</span>
-								<span>DashHub Companion, full screen</span>
-							</li>
-							<li>
-								<span>Nest Hub (2nd gen)</span>
-								<span>Touch, tested</span>
-							</li>
-							<li>
-								<span>Nest Hub Max, Lenovo Smart Display</span>
-								<span>Reported, not tested here</span>
-							</li>
-							<li>
-								<span>TVs and Chromecast</span>
-								<span>As a display to watch</span>
-							</li>
-							<li>
-								<span>Amazon Echo Show</span>
-								<span>In Silk, may need reopening</span>
-							</li>
-							<li>
-								<span>Any browser</span>
-								<span>iPad, laptop, Raspberry Pi</span>
-							</li>
-						</ul>
-						<p className="fine">
-							<Link to="/guides/google-nest-hub-dashboard">Set up DashHub on a Google Nest Hub</Link>, or <Link to="/docs/faq#without-nest">use a screen you already own</Link>.
-							On Android, the <Link to="/docs/android">companion app</Link> can keep a dedicated screen awake while it's plugged in.
-						</p>
-					</div>
-					<div className="reveal">
-						<img
-							src="/home/family.webp"
-							width="1920"
-							height="1080"
-							loading="lazy"
-							decoding="async"
-							alt="DashHub on a Nest Hub, a tablet and a phone side by side, each with its own page."
-						/>
-						<h3>It stays on your network.</h3>
-						<p>
-							DashHub runs on your PC, with no account and no cloud. By default only the PC and the screen you picked can connect. You choose which other devices may watch or
-							press keys, and the editor only answers on the PC itself.
-						</p>
-						<p className="fine">
-							Data leaves the PC only when an extension needs it, such as your city for the weather, or your own Twitch, YouTube or Spotify account once you sign in.
-						</p>
-					</div>
-				</div>
-			</section>
 
 			<section className="close reveal" aria-labelledby="close-title">
 				<h2 id="close-title">Put that screen to work.</h2>

@@ -1360,7 +1360,7 @@ html {
 }
 
 .dl-logo {
-	border-radius: 24px;
+	border-radius: 22px;
 	animation:
 		pop 700ms var(--spring) both,
 		float 5s ease-in-out 700ms infinite;
@@ -1379,9 +1379,51 @@ html {
 	justify-content: center;
 	align-items: center;
 	gap: 10px;
+	max-width: 52ch;
 	color: var(--text-2);
 	font-size: 18px;
 	animation: rise 700ms var(--arrive) 160ms both;
+}
+
+.dl-jump {
+	margin-top: 6px;
+	animation: rise 700ms var(--arrive) 240ms both;
+}
+
+.dl-step {
+	margin-top: 64px;
+	scroll-margin-top: 90px;
+}
+
+.dl-step-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+.dl-num {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.dl-step-head h2 {
+	font-size: clamp(1.6rem, 2.6vw, 2rem);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.dl-step-head p {
+	margin-top: 4px;
+	color: var(--text-2);
+	font-size: 16px;
 }
 
 .ver {
@@ -1396,7 +1438,7 @@ html {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 16px;
-	margin-top: 48px;
+	margin-top: 24px;
 }
 
 .os-cell {
@@ -1440,11 +1482,84 @@ html {
 	transform: scale(0.98);
 }
 
-.os-tile.mine {
-	background: radial-gradient(120% 100% at 50% 0%, color-mix(in oklab, var(--accent) 65%, transparent), transparent 70%), var(--tile);
-	box-shadow:
-		0 0 0 2px var(--accent-hi),
-		0 30px 70px -30px var(--glow);
+/* The visitor's own device switches on like a key: fill, ring sweep, glyph press, badge. */
+@property --sweep {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.os-tile,
+.screen-tab {
+	isolation: isolate;
+}
+
+.os-tile.mine,
+.screen-tab.mine {
+	box-shadow: 0 30px 70px -30px var(--glow);
+}
+
+.os-tile.mine::after,
+.screen-tab.mine::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: radial-gradient(120% 100% at 50% 0%, color-mix(in oklab, var(--accent) 70%, transparent), transparent 70%);
+	animation: lit-fill 900ms var(--arrive) 450ms both;
+}
+
+.os-tile.mine::before,
+.screen-tab.mine::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 2px;
+	background: conic-gradient(from 200deg, var(--accent-hi) var(--sweep), transparent 0);
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+	pointer-events: none;
+	animation: lit-sweep 1100ms var(--arrive) 450ms both;
+}
+
+.os-tile.mine .os-glyph {
+	background: var(--accent);
+	animation: lit-press 650ms var(--spring) 450ms both;
+	transition: background-color 300ms var(--arrive) 550ms;
+}
+
+.os-tile.mine .os-badge,
+.screen-tab.mine .os-badge {
+	animation: lit-badge 600ms var(--spring) 900ms both;
+}
+
+@keyframes lit-fill {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+
+@keyframes lit-sweep {
+	to {
+		--sweep: 360deg;
+	}
+}
+
+@keyframes lit-press {
+	35% {
+		transform: scale(0.86);
+	}
+}
+
+@keyframes lit-badge {
+	from {
+		opacity: 0;
+		transform: translateY(-10px) scale(0.9);
+	}
 }
 
 .os-tile.picked {
@@ -1454,6 +1569,7 @@ html {
 .os-badge {
 	position: absolute;
 	top: 14px;
+	z-index: 1;
 	padding: 4px 10px;
 	border-radius: 999px;
 	background: var(--accent-hi);
@@ -1525,7 +1641,7 @@ html {
 	display: flex;
 	align-items: flex-start;
 	gap: 16px;
-	margin-top: 24px;
+	margin-top: 20px;
 	padding: 20px 24px;
 	border-radius: 22px;
 	background: color-mix(in oklab, oklch(45% 0.1 150) 22%, var(--tile));
@@ -1578,14 +1694,14 @@ html {
 .linux {
 	display: grid;
 	gap: 16px;
-	margin-top: 24px;
+	margin-top: 20px;
 	padding: 28px;
 	border-radius: 28px;
 	background: var(--tile);
 	animation: pop 500ms var(--arrive) both;
 }
 
-.linux h2 {
+.linux h3 {
 	font-size: 22px;
 }
 
@@ -1660,44 +1776,39 @@ html {
 }
 
 .dl-next {
-	margin-top: 72px;
-	text-align: center;
+	margin-top: 80px;
+	padding-top: 40px;
+	border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
 }
 
 .dl-next h2 {
-	font-size: clamp(1.8rem, 3vw, 2.4rem);
+	font-size: clamp(1.6rem, 2.6vw, 2rem);
+	letter-spacing: -0.02em;
 }
 
 .dl-next ol {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
-	margin: 28px 0 0;
+	gap: 32px;
+	margin: 24px 0 0;
 	padding: 0;
 	list-style: none;
-	text-align: left;
+	counter-reset: next;
 }
 
 .dl-next li {
 	display: grid;
 	align-content: start;
 	gap: 6px;
-	padding: 24px;
-	border-radius: 22px;
-	background: var(--tile);
 	color: var(--text-2);
 	font-size: 15px;
+	counter-increment: next;
 }
 
-.dl-next li span {
-	display: grid;
-	place-items: center;
-	width: 36px;
-	height: 36px;
-	margin-bottom: 8px;
-	border-radius: 12px;
-	background: var(--accent);
-	color: var(--on-accent);
+.dl-next li::before {
+	content: counter(next);
+	color: var(--accent-hi);
+	font-size: 15px;
 	font-weight: 600;
 }
 
@@ -1738,24 +1849,163 @@ html {
 	flex: none;
 }
 
-.dl-companion {
-	margin-top: 30px;
-	scroll-margin-top: 90px;
+.screen-tabs {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 24px;
 }
 
-.dl-companion h2,
-.dl-companion-actions {
-	display: flex;
+.screen-tab {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
+	column-gap: 14px;
+	row-gap: 2px;
+	padding: 16px 18px;
+	border: 0;
+	border-radius: 22px;
+	background: var(--tile);
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--line) 60%, transparent);
+	transition:
+		background-color 200ms var(--arrive),
+		box-shadow 200ms var(--arrive),
+		transform 320ms var(--spring);
+}
+
+.screen-tab:hover {
+	background: var(--raise);
+}
+
+.screen-tab:active {
+	transform: scale(0.98);
+}
+
+.screen-tab[aria-selected="true"] {
+	background: var(--raise);
+	box-shadow: 0 0 0 2px color-mix(in oklab, var(--text) 45%, transparent);
+}
+
+.screen-glyph {
+	grid-row: span 2;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 14px;
+	background: var(--raise);
+	color: var(--on-accent);
+	transition: background-color 200ms var(--arrive);
+}
+
+.screen-tab.mine .screen-glyph {
+	background: var(--accent);
+}
+
+.screen-tab.mine .screen-glyph {
+	animation: lit-press 650ms var(--spring) 450ms both;
+}
+
+.screen-tab strong {
+	align-self: end;
+	color: var(--on-accent);
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.screen-sub {
+	align-self: start;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+.screen-tab .os-badge {
+	top: -11px;
+	right: 14px;
+}
+
+.screen-panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 20px 40px;
+	margin-top: 12px;
+	padding: 28px 32px;
+	border-radius: 22px;
+	background: var(--tile);
+	animation: panel-in 320ms var(--arrive);
+}
+
+@keyframes panel-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+.screen-copy {
+	display: grid;
+	justify-items: start;
+	align-content: start;
 	gap: 10px;
 }
 
-.dl-companion h2 .icon {
-	flex-shrink: 0;
+.screen-copy h3 {
+	font-size: 22px;
+	letter-spacing: -0.015em;
 }
 
-.dl-companion-actions {
+.screen-copy p {
+	max-width: 60ch;
+	color: var(--text-2);
+	font-size: 16px;
+}
+
+.screen-copy .screen-tip {
+	color: var(--text);
+}
+
+.screen-actions {
+	display: flex;
 	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.screen-facts {
+	display: grid;
+	align-content: start;
+	gap: 12px;
+	margin: 0;
+	padding: 4px 0 0;
+	list-style: none;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.screen-facts li {
+	display: grid;
+	grid-template-columns: 10px minmax(0, 1fr);
+	gap: 12px;
+	align-items: baseline;
+}
+
+.screen-facts li::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	background: var(--accent);
+}
+
+.screen-facts strong {
+	color: var(--text);
+	font-weight: 500;
 }
 
 .dl-foot {
@@ -1780,6 +2030,47 @@ html {
 	.linux-grid,
 	.dl-next ol {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dl-next ol {
+		gap: 20px;
+	}
+
+	.screen-panel {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 24px;
+	}
+}
+
+@media (max-width: 620px) {
+	.screen-tabs {
+		gap: 8px;
+	}
+
+	.screen-tab {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		gap: 8px;
+		padding: 18px 8px 14px;
+		text-align: center;
+	}
+
+	.screen-glyph {
+		grid-row: auto;
+	}
+
+	.screen-tab strong {
+		font-size: 15px;
+	}
+
+	.screen-sub {
+		display: none;
+	}
+
+	.screen-tab .os-badge {
+		right: 50%;
+		translate: 50% 0;
+		white-space: nowrap;
 	}
 }
 

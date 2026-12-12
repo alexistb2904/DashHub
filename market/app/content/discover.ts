@@ -1,3 +1,39 @@
+export const PHONE_GUIDE = {
+	path: "/guides/old-phone-tablet-stream-deck",
+	title: "Use an old phone or tablet as a Stream Deck for your PC",
+	seoTitle: "Use an Old Phone or Tablet as a Stream Deck | DashHub",
+	description: "Turn an old Android phone or tablet into a free, open source control deck for your PC, with shortcut keys, sliders and live widgets. No account needed.",
+	linkText: "Old phone or tablet as a Stream Deck",
+} as const;
+
+export const PHONE_STEPS = [
+	{ name: "Install DashHub on your PC", text: "It runs in the tray and needs no account. The [download page](/download) has builds for Windows, Linux and macOS." },
+	{
+		name: "Get the Android Companion on the phone or tablet",
+		text: "Download the APK from the [download page](/download#android-companion). On an iPhone, an iPad or an older device, open the address DashHub shows in the browser instead.",
+	},
+	{
+		name: "Pair it over Wi-Fi",
+		text: "In DashHub, open Settings, then Companion Apps, choose Pair an Android device and scan the code with the app. With a browser, allow the device in Settings, Devices instead.",
+	},
+	{ name: "Build your first page", text: "Add a music player, an OBS scene key or a Discord widget in the editor. The screen updates while you edit." },
+];
+
+export const PHONE_QUESTIONS = [
+	{ q: "Is it free?", a: "Yes. DashHub and its Android Companion app are free and open source, with no paid tier and no account." },
+	{
+		q: "Which phones and tablets work?",
+		a: "The Companion app needs Android 8 or later. Anything else with a web browser on your network works too: an iPhone, an iPad, an older Android device or an Amazon Echo Show. The deck is designed for a 1024 × 600 screen, and landscape works best.",
+	},
+	{
+		q: "Can it stay on all day?",
+		a: "Yes, with the Companion app. Choose Dedicated screen and it stays on while plugged in, then dims to black when nobody touches it. You set its brightness and standby from your PC.",
+	},
+	{ q: "Does it work on an iPhone or iPad?", a: "Yes, in Safari. There is no iOS app, so you open the address DashHub shows and allow the device once. [See the browser guide](/docs/browser)." },
+	{ q: "Does my PC need to be on?", a: "Yes. DashHub runs on your PC and handles every action, so the screen only works while the PC is awake." },
+	{ q: "Do I need a Stream Deck?", a: "No. DashHub gives you keys, sliders and live widgets on a screen you already own. [See how it compares with Stream Deck](/compare/stream-deck)." },
+] as const;
+
 export const NEST_GUIDE = {
 	path: "/guides/google-nest-hub-dashboard",
 	title: "Turn a Google Nest Hub into a PC control panel",
@@ -15,7 +51,7 @@ export const NEST_QUESTIONS = [
 	{ q: "Do I need to jailbreak my Nest Hub or install a custom OS?", a: "No. DashHub uses Google Cast. There’s nothing to install on the Nest Hub, and you don’t need custom firmware or developer mode." },
 	{
 		q: "What if I don’t own a Nest Hub?",
-		a: "Open the address shown by DashHub on a tablet, a spare phone or a second computer. Allow the device in DashHub first. A second monitor on your PC works too: move a browser window onto it. [See the screen options](/docs/faq#which-screens).",
+		a: "Use an old phone or tablet instead. On Android, the free [Companion app](/docs/android) pairs over Wi-Fi. Any other device can open the address DashHub shows in its browser once you allow it. [See the phone and tablet guide](/guides/old-phone-tablet-stream-deck).",
 	},
 	{ q: "Will the dashboard control my PC while it’s asleep?", a: "No. DashHub needs your PC awake and running to handle actions and update live widgets." },
 	{
@@ -32,9 +68,9 @@ export const COMPARISONS = [
 		path: "/compare/stream-deck",
 		name: "Stream Deck",
 		title: "A free Stream Deck alternative for the screen you own",
-		description: "Compare DashHub with Elgato Stream Deck and Stream Deck Mobile. Turn a Nest Hub, tablet or phone into a free PC control deck with keys and live widgets.",
+		description: "Compare DashHub with Elgato Stream Deck and Stream Deck Mobile. Turn an old phone, a tablet or a Nest Hub into a free PC control deck with live widgets.",
 		intro: "If you want a control deck beside your keyboard, start with the screen that’s already there. DashHub puts OBS scene buttons, audio sliders and live status on a tablet, phone or Google Nest Hub.",
-		answer: "DashHub is free and open source, and it runs on a screen you already own: a Google Nest Hub over Cast, or a browser on a tablet, phone or second computer. You can build a deck with keys, sliders and live status without buying hardware. Keys you can find by touch are what a Stream Deck does best.",
+		answer: "DashHub is free and open source, and it runs on a screen you already own: an Android phone or tablet with the DashHub Companion app, a browser on a tablet, phone or second computer, or a Google Nest Hub over Cast. You can build a deck with keys, sliders and live status without buying hardware. Keys you can find by touch are what a Stream Deck does best.",
 		fits: {
 			dashhub: "You have a spare screen, you want live widgets beside your keys, or you run Linux.",
 			other: "You want physical keys you can press without looking, or dials and a touch strip.",
@@ -60,7 +96,7 @@ export const COMPARISONS = [
 			},
 			{
 				topic: "Which screen it runs on",
-				dashhub: "A Google Nest Hub or another Cast display, or any browser on your network: a tablet, a spare phone, a second computer or a second monitor.",
+				dashhub: "The DashHub Companion app on an Android phone or tablet, any browser on your network (a tablet, an iPad, a spare phone, a second computer or a second monitor), or a Google Nest Hub or another Cast display.",
 				other: "Elgato’s own keys, or the Stream Deck Mobile app on iOS 15 and Android 9 or newer, connected over Wi-Fi. Google Cast and browser access aren’t listed on Elgato’s pages.",
 			},
 			{
@@ -93,7 +129,7 @@ export const COMPARISONS = [
 		faq: [
 			{
 				q: "Is DashHub a free alternative to Stream Deck?",
-				a: "DashHub is free and open source under the MIT licence, and it runs on a screen you already own. It gives you keys, sliders and live widgets on a Nest Hub, tablet or phone. It doesn’t give you physical keys, which is where a Stream Deck is strongest.",
+				a: "DashHub is free and open source under the MIT licence, and it runs on a screen you already own. It gives you keys, sliders and live widgets on a phone, a tablet or a Nest Hub. It doesn’t give you physical keys, which is where a Stream Deck is strongest.",
 			},
 			{
 				q: "Do I need to buy anything to use DashHub?",
@@ -119,13 +155,13 @@ export const COMPARISONS = [
 		slug: "macro-deck",
 		path: "/compare/macro-deck",
 		name: "Macro Deck",
-		title: "A Macro Deck alternative for Google Nest Hub and tablets",
+		title: "A Macro Deck alternative for Android, tablets and Nest Hub",
 		description: "Compare DashHub and Macro Deck for a PC control deck. See how Google Cast, Sonar, AI agent approvals and Discord widgets fit your desk.",
-		intro: "Looking for a Macro Deck alternative because you have a Google Nest Hub on your desk? DashHub can cast its deck straight from the PC. You can also pull up the deck in a browser on a spare phone or tablet.",
+		intro: "Looking for a Macro Deck alternative? DashHub puts its deck on an Android phone or tablet with a free companion app, in any browser on your network, or on a Google Nest Hub cast straight from the PC.",
 		answer: "Both are free, open source and run on Windows, Linux and Apple silicon Macs. DashHub adds a documented route to a Google Nest Hub over Cast, SteelSeries Sonar sliders, a Discord widget with per-member volume, and permission requests from AI coding agents on the deck.",
 		fits: {
 			dashhub: "A Nest Hub or another Cast display is your screen, you use Sonar, or you want Claude Code and Codex requests on the deck.",
-			other: "You want a native Android or iOS Companion app with USB, or you write your plugins in .NET.",
+			other: "You want an iOS app or a USB connection, or you write your plugins in .NET.",
 		},
 		image: { src: "/shots/discord.jpg", alt: "DashHub’s Discord dashboard showing voice controls and channel activity", caption: "A Discord layout in DashHub." },
 		scenes: [
@@ -148,7 +184,7 @@ export const COMPARISONS = [
 			},
 			{
 				topic: "Connecting a screen",
-				dashhub: "Choose your Nest Hub in setup and DashHub casts the deck from the PC. Any other device opens it in a browser on the local network.",
+				dashhub: "Install the free DashHub Companion app on an Android phone or tablet and pair it over Wi-Fi, open the deck in any browser on your local network, or pick a Nest Hub in setup and DashHub casts the deck from the PC.",
 				other: "A web client in any modern browser on your network, or the Companion app over Wi-Fi or USB. Macro Deck’s documentation doesn’t mention Google Cast.",
 			},
 			{
@@ -190,11 +226,11 @@ export const COMPARISONS = [
 			},
 			{
 				q: "Is DashHub free?",
-				a: "Yes. DashHub is free and open source under the MIT licence, with no paid edition and no account. There is no companion app to buy.",
+				a: "Yes. DashHub is free and open source under the MIT licence, with no paid edition and no account. The Android Companion app is free too.",
 			},
 			{
 				q: "Is there a DashHub app for phones?",
-				a: "No. Open the address DashHub shows in the browser of a phone or tablet, or cast the deck to a Nest Hub. Nothing is installed on the phone.",
+				a: "Yes, on Android. The free DashHub Companion app (Android 8 or later) pairs over Wi-Fi. On an iPhone or iPad, open the address DashHub shows in the browser.",
 			},
 			{
 				q: "Does DashHub run on Linux and macOS?",
@@ -216,4 +252,4 @@ export function findComparison(slug: string | undefined) {
 	return COMPARISONS.find((comparison) => comparison.slug === slug);
 }
 
-export const DISCOVERY_PATHS = [NEST_GUIDE.path, ...COMPARISONS.map(({ path }) => path)];
+export const DISCOVERY_PATHS = [PHONE_GUIDE.path, NEST_GUIDE.path, ...COMPARISONS.map(({ path }) => path)];

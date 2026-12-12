@@ -4,6 +4,7 @@ export default [
 	// Site
 	index("routes/site/home.tsx"),
 	route("download", "routes/site/download.tsx"),
+	route("guides/old-phone-tablet-stream-deck", "routes/site/phone-stream-deck.tsx"),
 	route("guides/google-nest-hub-dashboard", "routes/site/nest-hub-dashboard.tsx"),
 	route("compare/:product", "routes/site/comparison.tsx"),
 
@@ -26,6 +27,8 @@ export default [
 	route("docs", "routes/docs/index.tsx"),
 	route("docs/faq", "routes/docs/faq.tsx"),
 	route("docs/android", "routes/docs/android.tsx"),
+	route("docs/cast", "routes/docs/cast.tsx"),
+	route("docs/browser", "routes/docs/browser.tsx"),
 	route("docs/discord", "routes/docs/discord.tsx"),
 	route("docs/api-requests", "routes/docs/api-requests.tsx"),
 	route("docs/webhooks", "routes/docs/webhooks.tsx"),

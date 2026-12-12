@@ -2000,39 +2000,227 @@ dialog.lightbox form {
 	color: inherit;
 }
 
-.docs-list {
+/* Docs index: a "start here" block, then task groups as rows. */
+.docs-start {
+	margin-top: 40px;
+}
+
+.docs-start-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-	gap: 16px;
-	margin: 32px 0 0;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.docs-feature {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding: 18px 22px;
+	border-radius: 22px;
+	background: var(--tile);
+	color: var(--text);
+	text-decoration: none;
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--line) 60%, transparent);
+	transition:
+		background-color 160ms var(--move),
+		transform 220ms var(--arrive);
+}
+
+.docs-feature:hover {
+	background: var(--raise);
+	transform: translateY(-2px);
+}
+
+.docs-feature > .icon {
+	margin-left: auto;
+	color: var(--text-2);
+	transition: transform 220ms var(--arrive);
+}
+
+.docs-feature:hover > .icon,
+.docs-feature:hover .docs-go .icon,
+.docs-rows a:hover > .icon:last-child {
+	transform: translateX(3px);
+}
+
+.docs-feature-text {
+	display: grid;
+	gap: 4px;
+}
+
+.docs-feature strong {
+	color: var(--on-accent);
+	font-size: 18px;
+	font-weight: 500;
+}
+
+.docs-feature span {
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.docs-feature.main {
+	grid-row: span 3;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 28px 32px;
+	background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 70%), var(--tile);
+}
+
+.docs-feature.main strong {
+	font-size: 26px;
+	letter-spacing: -0.02em;
+}
+
+.docs-feature.main > span:not(.docs-glyph, .docs-go) {
+	max-width: 40ch;
+	font-size: 16px;
+}
+
+.docs-glyph {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	background: var(--raise);
+	color: var(--on-accent);
+}
+
+.docs-feature.main .docs-glyph {
+	width: 56px;
+	height: 56px;
+	margin-bottom: 8px;
+	background: var(--accent);
+}
+
+.docs-facts {
+	display: grid;
+	gap: 8px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.docs-facts li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.docs-facts li::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--accent-hi);
+}
+
+.docs-feature.main .docs-go {
+	margin-top: auto;
+	padding-top: 12px;
+}
+
+.docs-feature .docs-go {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	color: var(--text);
+	font-weight: 500;
+}
+
+.docs-go .icon {
+	transition: transform 220ms var(--arrive);
+}
+
+.docs-section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	gap: 16px 48px;
+	margin-top: 56px;
+	padding-top: 32px;
+	border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+
+.docs-section-head p {
+	margin-top: 8px;
+	max-width: 36ch;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.docs-rows {
+	display: grid;
+	margin: -12px 0 0;
 	padding: 0;
 	list-style: none;
 }
 
-.docs-group {
-	margin-top: 40px;
-}
-
-.docs-group + .docs-list {
-	margin-top: 16px;
-}
-
-.docs-list a {
-	display: grid;
-	gap: 8px;
-	height: 100%;
+.docs-rows a {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 16px;
+	border-radius: 16px;
 	color: var(--text);
 	text-decoration: none;
-	transition: background 160ms var(--move);
+	transition: background-color 160ms var(--move);
 }
 
-.docs-list a:hover {
-	background: var(--raise);
+.docs-rows a:hover {
+	background: var(--tile);
 }
 
-.docs-list span {
+.docs-rows a > .icon:first-child {
+	color: var(--accent-hi);
+}
+
+.docs-rows a > .icon:last-child {
+	margin-left: auto;
+	color: var(--text-2);
+	transition: transform 220ms var(--arrive);
+}
+
+.docs-rows a > span {
+	display: grid;
+	gap: 2px;
+}
+
+.docs-rows strong {
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.docs-rows a > span > span {
 	color: var(--text-2);
 	font-size: 15px;
+}
+
+@media (max-width: 820px) {
+	.docs-start-grid,
+	.docs-section {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+	}
+
+	.docs-feature.main {
+		grid-row: auto;
+	}
+
+	.docs-feature.main .docs-glyph {
+		margin-bottom: 12px;
+	}
+
+	.docs-rows {
+		margin: 0 -16px;
+	}
 }
 
 /* API requests guide: the path from a request to a tile, and the editor shot. */

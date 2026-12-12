@@ -11,9 +11,9 @@ export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: land
 export function meta({ loaderData: data }: Route.MetaArgs) {
 	const origin = data?.origin ?? "";
 	const description =
-		"Turn a Google Nest Hub, tablet or spare phone into a PC control deck for OBS, Discord and music. DashHub is free and open source for Windows, Linux and macOS.";
+		"Turn an old Android phone, a tablet or a Nest Hub into keys, sliders and live widgets for your PC. Free and open source for Windows, Linux and macOS.";
 	return seo({
-		title: "DashHub | PC Control Deck for Nest Hub, Tablets and Phones",
+		title: "DashHub: PC Control Deck for Phones, Tablets and Nest Hub",
 		description,
 		origin,
 		path: "/",
@@ -34,6 +34,18 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 				license: "https://github.com/alexistb2904/DashHub/blob/main/LICENSE",
 				image: `${origin}/home/hero.webp`,
 				screenshot: `${origin}/home/editor.webp`,
+			},
+			{
+				"@context": "https://schema.org",
+				"@type": "SoftwareApplication",
+				name: "DashHub Companion",
+				description: "Turns an Android phone or tablet into a DashHub screen. Pairs over Wi-Fi with the DashHub app on your PC.",
+				url: `${origin}/docs/android`,
+				applicationCategory: "UtilitiesApplication",
+				operatingSystem: "Android 8.0 or later",
+				isAccessibleForFree: true,
+				offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+				downloadUrl: `${origin}/download#android-companion`,
 			},
 			{
 				"@context": "https://schema.org",

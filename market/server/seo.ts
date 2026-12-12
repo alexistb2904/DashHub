@@ -21,7 +21,7 @@ const listPacks = () =>
 
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
-const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/android", "/docs/discord", "/docs/api-requests", "/docs/webhooks", "/docs/custom-html", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
+const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/android", "/docs/cast", "/docs/browser", "/docs/discord", "/docs/api-requests", "/docs/webhooks", "/docs/custom-html", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
 
 export async function sitemap() {
 	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks()]);
@@ -64,7 +64,7 @@ export const robots = () =>
 		].join("\n")
 	);
 
-const ABOUT = `DashHub turns a Google Nest Hub, a tablet or any screen with a browser into a touch control deck for a PC: keys, sliders and widgets for OBS, Twitch, Spotify, Discord, Home Assistant, Philips Hue, SteelSeries Sonar and AI coding agents. It is free and open source, runs on Windows, Linux and macOS, and stays on the local network. Extensions add new keys, widgets and integrations. Each one is a Python plugin, installed from the DashHub editor in one click.`;
+const ABOUT = `DashHub turns an old Android phone, a tablet, an iPad, a second monitor or a Google Nest Hub into a touch control deck for a PC: keys, sliders and widgets for OBS, Twitch, Spotify, Discord, Home Assistant, Philips Hue, SteelSeries Sonar and AI coding agents. It is free and open source, runs on Windows, Linux and macOS, and stays on the local network. Extensions add new keys, widgets and integrations. Each one is a Python plugin, installed from the DashHub editor in one click.`;
 
 export async function llms(full: boolean, type = "text/plain") {
 	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "downloads" }), listPacks()]);
@@ -78,10 +78,13 @@ export async function llms(full: boolean, type = "text/plain") {
 		"",
 		`- [How-to guide](${o}/docs/guide.md): install DashHub, install an extension, import a profile, then write, publish and share your own, in Markdown`,
 		`- [Overview](${o}/): what DashHub is, the screens it runs on, how to install it`,
-		`- [Download](${o}/download): installers for Windows, Linux and macOS, plus the Android companion`,
+		`- [Download](${o}/download): installers for Windows, Linux and macOS, plus the Android companion and the ways to connect a screen`,
 		`- [Android Companion](${o}/docs/android): pair an Android phone or tablet over Wi-Fi and use it as a dedicated control screen`,
+		`- [Cast to a display](${o}/docs/cast): show the dashboard on a Google Nest Hub or another Google Cast display`,
+		`- [Open it in a browser](${o}/docs/browser): use a tablet, an iPad, an Echo Show or a second monitor as a DashHub screen`,
 		`- [Extensions](${o}/extensions): every extension, searchable by app or feature`,
 		`- [Profiles](${o}/profiles): ready-made layouts people share, to import in DashHub`,
+		`- [Old phone or tablet as a Stream Deck](${o}/guides/old-phone-tablet-stream-deck): turn an Android phone or tablet into a PC control deck with the free Companion app`,
 		`- [FAQ](${o}/docs/faq): screens that work, antivirus warnings, privacy, and what each version (Windows, Linux, macOS) can do`,
 		`- [Google Nest Hub dashboard](${o}/guides/google-nest-hub-dashboard): cast DashHub to a Nest Hub from a PC, with no jailbreak or custom firmware`,
 		`- [DashHub vs Stream Deck](${o}/compare/stream-deck): a free control deck on a screen you own, compared with Elgato Stream Deck and Stream Deck Mobile`,

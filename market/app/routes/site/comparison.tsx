@@ -119,8 +119,8 @@ export default function ComparisonPage({ loaderData }: Route.ComponentProps) {
 				))}
 			</dl>
 			<p>
-				Already have a Nest Hub? <Link to={NEST_GUIDE.path}>See how to cast DashHub to it</Link>. For a tablet or phone, start with the{" "}
-				<Link to="/docs/faq#without-nest">browser setup</Link>.
+				Got an old phone or tablet? <Link to="/guides/old-phone-tablet-stream-deck">Turn it into your deck</Link>. Already have a Nest Hub?{" "}
+				<Link to={NEST_GUIDE.path}>See how to cast DashHub to it</Link>.
 			</p>
 
 			<h2 id="questions">Questions</h2>

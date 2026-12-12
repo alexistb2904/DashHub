@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
-import { article, crumbs, seo } from "../../seo";
+import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/android";
 
 const PATH = "/docs/android";
-const TITLE = "DashHub Companion for Android";
-const DESCRIPTION = "Use an Android phone or tablet as a DashHub screen. Install the app, pair it over Wi-Fi and manage its display from your PC.";
+const TITLE = "Control your PC from an Android phone or tablet";
+const SEO_TITLE = "Android App to Control Your PC | DashHub Companion";
+const DESCRIPTION = "The free DashHub Companion turns an Android 8 or later phone or tablet into a touch control panel for your PC. Pair it over Wi-Fi by scanning a code.";
 const CONTENTS: [string, string][] = [
 	["install", "Get the app"],
 	["pair", "Pair over Wi-Fi"],
@@ -21,12 +22,19 @@ export const loader = () => ({ origin: env.publicUrl });
 export function meta({ loaderData }: Route.MetaArgs) {
 	const origin = loaderData?.origin ?? "";
 	return seo({
-		title: TITLE,
+		title: SEO_TITLE,
 		description: DESCRIPTION,
 		origin,
 		path: PATH,
+		type: "article",
 		jsonLd: [
-			article(origin, { title: TITLE, description: DESCRIPTION, path: PATH }),
+			article(origin, { title: SEO_TITLE, description: DESCRIPTION, path: PATH }),
+			howTo("Pair an Android phone or tablet with DashHub", [
+				{ name: "Install the app", text: "Download the APK from the DashHub download page and open it on the phone or tablet, which needs Android 8 or later." },
+				{ name: "Show a pairing code on the PC", text: "In DashHub, open Settings, Companion Apps and choose Pair an Android device." },
+				{ name: "Scan the code", text: "In the app, tap Scan the code and point the camera at the code on the PC, then confirm." },
+				{ name: "Choose what the screen can do", text: "Back on the PC, choose View to show your pages or Control to also make taps work on the PC." },
+			]),
 			crumbs(origin, [["DashHub", "/"], ["Docs", "/docs"], ["Android Companion", PATH]]),
 		],
 	});
@@ -39,7 +47,7 @@ export default function AndroidGuide() {
 			title={TITLE}
 			lede={DESCRIPTION}
 			toc={CONTENTS}
-			actions={<Link className="button" to="/download#android-companion">Android download</Link>}>
+			actions={<Link className="button primary" to="/download#android-companion">Android download</Link>}>
 			<h2 id="install">Get the app</h2>
 			<p>
 				You need a phone or tablet running Android 8 or later, and DashHub running on your PC. The PC still holds your pages,
@@ -48,7 +56,7 @@ export default function AndroidGuide() {
 			<p>
 				Download the APK from <Link to="/download#android-companion">Android Companion</Link> on the download page, then open it on the phone.
 				Android may ask you to allow installs from your browser. If you would rather use a cable, DashHub can <a href="#usb">install it for you</a>.
-				You can also skip the app and <Link to="/docs/faq#tablet">open the dashboard in the phone's browser</Link>.
+				You can also skip the app and <Link to="/docs/browser">open the dashboard in the phone's browser</Link>.
 			</p>
 
 			<h2 id="pair">Pair over Wi-Fi</h2>

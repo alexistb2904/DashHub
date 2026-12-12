@@ -36,7 +36,7 @@ const GROUPS: Group[] = [
 				id: "need",
 				q: "What do I need?",
 				a: [
-					"A PC running Windows 10 or 11, Linux, or macOS on Apple silicon. Then a second screen on the same local network: a Google Nest Hub or another Google Cast display, or anything with a web browser, such as a tablet or an Amazon Echo Show.",
+					"A PC running Windows 10 or 11, Linux, or macOS on Apple silicon. Then a second screen on the same local network: an Android phone or tablet with the DashHub Companion app, anything with a web browser (an iPad, a laptop or an Amazon Echo Show), or a Google Nest Hub or another Google Cast display.",
 				],
 			},
 			{
@@ -86,7 +86,7 @@ const GROUPS: Group[] = [
 				q: "Can I use DashHub without a Nest Hub?",
 				a: [
 					"Yes. Reuse an old phone or tablet, an iPad, a spare laptop, or a second monitor attached to your PC. You can [try the web editor](/demo/editor.html) without installing DashHub or pairing a screen.",
-					"For live controls, run DashHub on your PC. On a separate device on the same local network, open the address shown in DashHub, then allow that device in DashHub’s Access settings. For a second monitor on the same PC, open the panel in a browser and move the window over.",
+					"For live controls, run DashHub on your PC. On a separate device on the same local network, open the address shown in DashHub, then allow that device in DashHub under Settings, Devices. For a second monitor on the same PC, open the panel in a browser and move the window over.",
 				],
 			},
 			{
@@ -342,9 +342,8 @@ export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: faqC
 export function meta({ loaderData: data }: Route.MetaArgs) {
 	const origin = data?.origin ?? "";
 	return seo({
-		title: "DashHub FAQ | Nest Hub, Tablets, Setup & Compatibility",
-		description:
-			"Can you use DashHub without a Nest Hub? See how to set up a tablet, phone or spare monitor, which Cast displays work, and what DashHub needs from your PC.",
+		title: "DashHub FAQ: Phones, Tablets, Nest Hub and Setup",
+		description: "Which phones, tablets and screens work with DashHub, how to set them up, what it needs from your PC, antivirus warnings and privacy.",
 		origin,
 		path: "/docs/faq",
 		jsonLd: [
