@@ -2990,7 +2990,6 @@ span.state-name {
 input.auto-name {
   flex: 1;
   min-height: 40px;
-  background: transparent;
   font-size: 18px;
   font-weight: 600;
 }
