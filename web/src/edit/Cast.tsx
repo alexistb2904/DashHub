@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deviceLabel, discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
+import { deviceAddress, deviceLabel, discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
 import { api, say } from "../core/store";
 import { ScreenDialog, screenSummary } from "./ScreenDialog";
 
@@ -13,7 +13,6 @@ export type Screen = CastScreen & {
 };
 export type CastState = { url: string; casts: Screen[] };
 
-const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const PHASES: Record<Phase, string> = {
   off: "setup.cast_phase_idle", idle: "setup.cast_phase_idle", connecting: "setup.cast_phase_connecting",
   showing: "setup.cast_phase_showing", waiting: "setup.cast_phase_waiting", failed: "setup.cast_phase_failed",
@@ -179,8 +178,9 @@ export function CastScreens({ settings, onSave, names }: {
       setScanning(false);
     }
   };
-  const add = async (ip: string, name = "") => {
-    if (!IPV4.test(ip)) return say(t("setup.enter_an_address_like"));
+  const add = async (address: string, name = "") => {
+    const ip = address.toLowerCase();
+    if (!deviceAddress(ip)) return say(t("setup.enter_an_address_like"));
     if (await put([...saved.filter((c) => c.ip !== ip), { ip, name, show: "" }])) setOpen(ip);
   };
   const found = (devices ?? []).filter((x) => x.screen && !saved.some((c) => c.ip === x.ip));
@@ -232,7 +232,7 @@ export function CastScreens({ settings, onSave, names }: {
       <div class="field">
         <label class="label" for="cast-ip">{t("setup.cast_device_address")}</label>
         <div class="row">
-          <input id="cast-ip" inputMode="decimal" placeholder="192.168.1.20" value={draft}
+          <input id="cast-ip" placeholder="192.168.1.20" value={draft}
             onInput={(e) => setDraft(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && void add(draft.trim()).then(() => setDraft(""))} />
           <button type="button" class="btn" onClick={() => void add(draft.trim()).then(() => setDraft(""))}><Icon name="plus" size={16} />{t("setup.add_screen")}</button>
           <button type="button" class="btn ghost" disabled={scanning} onClick={() => void scan()}>

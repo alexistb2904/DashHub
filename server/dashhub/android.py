@@ -34,12 +34,12 @@ class AdbError(Exception):
 
 
 def private_endpoint(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9.]{7,15}:[0-9]{1,5}", value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9.-]{1,253}:[0-9]{1,5}", value):
         raise AdbError("address")
     address, port = value.split(":")
     try:
-        ip = ipaddress.IPv4Address(address)
-    except ValueError:
+        ip = ipaddress.IPv4Address(socket.gethostbyname(address))
+    except (OSError, ValueError):
         raise AdbError("address") from None
     if not any(ip in network for network in LAN) or not 1024 <= int(port) <= 65535:
         raise AdbError("address")

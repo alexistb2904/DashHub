@@ -18,6 +18,8 @@ export type AccessState = {
   casts?: string[];
   names?: Record<string, string>;
 };
+const ADDRESS = /^(?:(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}|(?=.{1,253}$)(?=.*[a-z])[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*)$/i;
+export const deviceAddress = (value: string) => ADDRESS.test(value);
 export const deviceLabel = (ip: string, name?: string) => name && name !== ip ? `${ip} (${name})` : ip;
 export type SettingsView = {
   settings: Settings; running: { port: number; pc_ip: string; hub_ip: string };

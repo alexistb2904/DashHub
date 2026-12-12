@@ -21,7 +21,7 @@ from .updates import Updates
 from .usage import EDITORS
 from .paths import ICONS, PLUGINS, WEB, free_port, load_settings, local_ip, raw_settings, save_settings
 from .routes import TABLES
-from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, guard, lens, screen_of, _host, _widget, _sse, _announce
+from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.extensions import _extension_updates
 from .routes.preferences import _keepers
 
@@ -409,9 +409,11 @@ async def _lifecycle(app):
         keeper.start(force=app["recast"])
     power.watch(lambda event: _on_power(app, app["loop"], event))
     watcher = asyncio.create_task(_watch_address(app))
+    names = asyncio.create_task(follow_names(app))
     checker = asyncio.create_task(_extension_updates(app))
     yield
     watcher.cancel()
+    names.cancel()
     checker.cancel()
     await app["automations"].stop()
     for keeper in app["casts"].values():
@@ -448,6 +450,7 @@ def make_app(settings, managed=False):
     app["automations"] = app["host"].automations = Automations(app["host"])
     app["casts"] = _keepers(app)
     app["stop"] = asyncio.Event()
+    app["names_changed"] = asyncio.Event()
     app["exit"] = None
     for table in (routes, *TABLES):
         app.add_routes(table)

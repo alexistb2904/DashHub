@@ -1,9 +1,11 @@
 import asyncio
+import contextlib
 import hmac
 import html
 import ipaddress
 import json
 import re
+import socket
 import sys
 import time
 import traceback
@@ -35,6 +37,35 @@ def _private(ip):
     except ValueError:
         return False
     return isinstance(address, ipaddress.IPv4Address) and address.is_private and not address.is_loopback
+
+
+NAME = re.compile(r"(?=.{1,253}$)(?=.*[a-z])[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*", re.I | re.ASCII)
+
+
+def device_address(value):
+    try:
+        return isinstance(ipaddress.ip_address(value), ipaddress.IPv4Address) and not value.startswith("127.") and value != "0.0.0.0"
+    except ValueError:
+        return bool(NAME.fullmatch(value)) and value.lower() != "localhost"
+
+
+def _lookup(name):
+    try:
+        return socket.gethostbyname(name)
+    except OSError:
+        return ""
+
+
+async def follow_names(app):
+    """Devices saved under a name: a request from the address the name points to is known by that name."""
+    settings = app["settings"]
+    while True:
+        app["names_changed"].clear()
+        names = [row["ip"] for row in (*settings["casts"], *settings["clients"]) if isinstance(row, dict) and NAME.fullmatch(str(row.get("ip", "")))]
+        found = await asyncio.gather(*(asyncio.to_thread(_lookup, name) for name in names))
+        settings["_named"] = {ip: name for name, ip in zip(names, found) if _private(ip)}
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(app["names_changed"].wait(), 30)
 
 
 def access(settings, ip):
@@ -161,17 +192,17 @@ LIMITS = WebhookLimits()
 READ_PATH = re.compile(r"/api/push(/[A-Za-z0-9_-]{1,64})?")
 
 
-def webhook(req):
+def webhook(req, remote):
     """The access a request from another machine gets with a key of the Webhooks extension: "write" with the
     webhook key, "read" with the read key on the GET endpoints, otherwise None. Keys work only from the local network
     or Tailscale, only while the owner accepts webhooks from other machines, and only on the webhook endpoints."""
     if not _webhook_path(req.path):
         return None
     try:
-        address = ipaddress.ip_address(req.remote or "")
+        address = ipaddress.ip_address(remote or "")
     except ValueError:
         return None
-    if not (_private(req.remote) or address in TAILSCALE):
+    if not (_private(remote) or address in TAILSCALE):
         return None
     plugin = req.app["host"].plugins.get("push") if "host" in req.app else None
     if not plugin or not getattr(plugin, "accepts_lan", lambda: False)():
@@ -179,7 +210,7 @@ def webhook(req):
     given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip() or req.query.get("token", "")
     if not given:
         return None
-    if LIMITS.blocked(req.remote):
+    if LIMITS.blocked(remote):
         raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
                                       headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
     given = given.encode()
@@ -187,9 +218,9 @@ def webhook(req):
     read_key = getattr(plugin, "read_key", lambda: "")().encode()
     read = bool(read_key) and hmac.compare_digest(given, read_key)
     if not (write or read):
-        LIMITS.failed(req.remote)
+        LIMITS.failed(remote)
         return None
-    if not LIMITS.allow(req.remote):
+    if not LIMITS.allow(remote):
         raise web.HTTPTooManyRequests(text="Slow down: 60 requests per 10 seconds at most.\n", headers={"Retry-After": "10"})
     if write:
         return "write"
@@ -203,6 +234,10 @@ def guard(settings):
     async def middleware(req, handler):
         bridge = req.app.get("android")
         usb = bridge is not None and bridge.is_request(req)
+        address = req.remote
+        named = settings.get("_named", {}).get(address)
+        if named:
+            req = req.clone(remote=named)
         if req.path in NATIVE:
             if req.method != "POST" or "companion" not in req.app:
                 raise web.HTTPForbidden()
@@ -211,7 +246,7 @@ def guard(settings):
                 if not bridge.screen:
                     raise web.HTTPForbidden()
                 req["companion_link"] = bridge.screen
-            elif not _private(req.remote) or req.host not in hosts:
+            elif not _private(address) or req.host not in hosts:
                 raise web.HTTPForbidden()
             elif req.headers.get("Origin", f"http://{req.host}") not in (f"http://{req.host}", f"https://{req.host}"):
                 raise web.HTTPForbidden()
@@ -220,14 +255,14 @@ def guard(settings):
         if usb:
             req = bridge.request(req)
         role = access(settings, req.remote)
-        if role != "admin" and _webhook_path(req.path) and (level := webhook(req)):
+        if role != "admin" and _webhook_path(req.path) and (level := webhook(req, address)):
             # A webhook sender is a program, not a screen: no Host or Origin of ours to check, the key is the proof.
             req["role"] = req["see"] = "webhook"
             req["webhook"] = level
             req["commands"] = False
             return await handler(req)
         # Speakers on the network fetch the built-in sounds without being allowed as screens.
-        if role == "none" and not (req.method == "GET" and req.path.startswith("/sounds/") and _private(req.remote)):
+        if role == "none" and not (req.method == "GET" and req.path.startswith("/sounds/") and _private(address)):
             _refused(req.app, req.remote)
             if req.method == "GET" and req.path == "/":
                 raise refused_page(req.remote)

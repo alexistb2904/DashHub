@@ -3,14 +3,13 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api, say } from "../core/store";
 import { ScreenDialog, screenSummary } from "./ScreenDialog";
-import { deviceLabel, getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
+import { deviceAddress, deviceLabel, getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
 
 const OTHERS: { value: Others; label: string; hint: string }[] = [
   { value: "none", label: "access.no_one", hint: "access.other_devices_get_an_error_page" },
   { value: "view", label: "access.view", hint: "access.any_device_on_your_network_can_see" },
   { value: "control", label: "access.control", hint: "access.any_device_on_your_network_can_press" },
 ];
-const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
 export function useAccess(every = 2000, enabled = true) {
   const [state, setState] = useState<AccessState>({ refused: [], connected: [] });
@@ -130,8 +129,8 @@ export function AccessList({ settings, live, onSave, refresh, bare }: {
   };
   const allow = (ip: string, can: Can = "view") => put((saved) => saved.some((c) => c.ip === ip) ? saved : [...saved, { ip, can }]);
   const add = async () => {
-    const ip = draft.trim();
-    if (!IPV4.test(ip)) return;
+    const ip = draft.trim().toLowerCase();
+    if (!deviceAddress(ip)) return;
     if (clients.some((c) => c.ip === ip)) {
       setOpen(ip);
       setDraft("");
@@ -188,9 +187,9 @@ export function AccessList({ settings, live, onSave, refresh, bare }: {
       <div class="field">
         <label class="label" for="access-ip">{t("access.device_address")}</label>
         <form class="row" onSubmit={(e) => { e.preventDefault(); void add(); }}>
-          <input id="access-ip" inputMode="decimal" placeholder="192.168.1.30" value={draft}
+          <input id="access-ip" placeholder="192.168.1.30" value={draft}
             onInput={(e) => setDraft(e.currentTarget.value)} />
-          <button type="submit" class="btn" disabled={busy || !IPV4.test(draft.trim())}><Icon name="plus" size={16} />{t("access.add")}</button>
+          <button type="submit" class="btn" disabled={busy || !deviceAddress(draft.trim())}><Icon name="plus" size={16} />{t("access.add")}</button>
         </form>
       </div>
       {editing && (

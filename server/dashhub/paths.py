@@ -88,11 +88,13 @@ def load_settings():
 
 def local_ip(toward):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        try:
-            s.connect((toward, 9))
-            return s.getsockname()[0]
-        except OSError:
-            return "127.0.0.1"
+        for target in (toward, "192.168.0.1"):
+            try:
+                s.connect((target, 9))
+                return s.getsockname()[0]
+            except OSError:
+                continue
+    return "127.0.0.1"
 
 
 def port_free(port):

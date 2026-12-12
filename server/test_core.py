@@ -22,6 +22,7 @@ from dashhub.api import Plugin, action, field  # noqa: E402
 from dashhub.host import Host  # noqa: E402
 from dashhub.builtin.feeds import Feeds  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
+from dashhub.routes import base  # noqa: E402
 from dashhub.routes.base import guard, lens  # noqa: E402
 
 OLD = {
@@ -368,6 +369,10 @@ async def screens():
     assert await status("POST", "192.168.1.31", "/api/admin/app-icon") == 403
     assert await status("GET", "192.168.1.99", "/") == 403
     assert await status("GET", "8.8.8.8", "/") == 403
+    settings["clients"].append({"ip": "tablet.lan", "can": "control"})
+    settings["_named"] = {"192.168.1.99": "tablet.lan"}
+    assert await status("POST", "192.168.1.99") == "control"
+    del settings["clients"][-1], settings["_named"]
     assert await status("GET", "192.168.1.99", "/sounds/chime.wav") == "none"
     assert await status("GET", "8.8.8.8", "/sounds/chime.wav") == 403
     assert await status("POST", "192.168.1.99", "/sounds/chime.wav") == 403
@@ -389,6 +394,12 @@ assert lens(lens_settings, "192.168.1.32") == ("view", False) and lens(lens_sett
 assert lens(lens_settings, "192.168.1.99") == ("view", False), "a device the owner never added gets no commands"
 assert lens({**lens_settings, "others": "control"}, "192.168.1.99") == ("view", False)
 assert lens({**lens_settings, "others": "none"}, "192.168.1.99") == ("none", False)
+
+
+for good in ("192.168.1.20", "tablet", "tablet.lan", "nest-hub.home.arpa"):
+    assert base.device_address(good), good
+for bad in ("", "127.0.0.1", "0.0.0.0", "localhost", "192.168.1.300", "1.2.3", "-tablet", "tablet..lan", "tab let", "::1"):
+    assert not base.device_address(bad), bad
 
 
 class Concealing(Plugin):
@@ -457,7 +468,7 @@ assert cast_url("http://pc:4000/", "profile:p1") == "http://pc:4000/?profile=p1"
 assert cast_url("http://pc:4000/", "other:x") == "http://pc:4000/"
 errors = []
 casts = preferences._casts([{"ip": "192.168.1.20", "show": "profile:p1"}, {"ip": "192.168.1.20", "name": "Hub", "show": "<script>"},
-                        {"ip": "192.168.1.21", "show": "pages:a,b"}, {"ip": "nope"}], errors)
+                        {"ip": "192.168.1.21", "show": "pages:a,b"}, {"ip": "no pe"}], errors)
 assert casts == [{"ip": "192.168.1.20", "name": "Hub", "show": "", "patient": False, "commands": True},
                  {"ip": "192.168.1.21", "name": "", "show": "pages:a,b", "patient": False, "commands": True}]
 assert len(errors) == 1

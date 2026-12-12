@@ -15,7 +15,7 @@ from ..cast import SHOW, CastKeeper, cast_url
 from ..market import app_version
 from ..updates import ACTIONS
 from ..paths import KEYBOARDS, LOG, local_ip, port_free, raw_settings, save_settings
-from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, _host, _announce
+from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, device_address, _host, _announce
 from .device_names import known_names
 
 routes = web.RouteTableDef()
@@ -40,9 +40,9 @@ def _rail(screen):
 def _clients(value, errors):
     out = {}
     for client in value if isinstance(value, list) else [None]:
-        ip = str(client.get("ip", "")).strip() if isinstance(client, dict) else ""
+        ip = str(client.get("ip", "")).strip().lower() if isinstance(client, dict) else ""
         can = client.get("can") if isinstance(client, dict) else None
-        if not _ipv4(ip) or ip.startswith("127.") or ip == "0.0.0.0" or can not in ROLES[1:]:
+        if not device_address(ip) or can not in ROLES[1:]:
             errors.append(i18n.t("core.invalid_device_address_ip", ip=ip or "?"))
             continue
         show = client.get("show")
@@ -57,8 +57,8 @@ def _clients(value, errors):
 def _casts(value, errors):
     out = {}
     for cast in value if isinstance(value, list) else [None]:
-        ip = str(cast.get("ip", "")).strip() if isinstance(cast, dict) else ""
-        if not _ipv4(ip) or ip.startswith("127.") or ip == "0.0.0.0":
+        ip = str(cast.get("ip", "")).strip().lower() if isinstance(cast, dict) else ""
+        if not device_address(ip):
             errors.append(i18n.t("core.invalid_cast_device_address"))
             continue
         show = cast.get("show")
@@ -213,8 +213,8 @@ async def put_settings(req):
         patch["casts"] = _casts(body["casts"], errors)
     elif "hub_ip" in body:
         # The setup wizard picks one screen: it goes first, the others stay.
-        ip = body["hub_ip"] or ""
-        if ip and not _ipv4(ip):
+        ip = str(body["hub_ip"] or "").strip().lower()
+        if ip and not device_address(ip):
             errors.append(i18n.t("core.invalid_cast_device_address"))
         first = next((c for c in running["casts"] if c["ip"] == ip), {"ip": ip, "name": "", "show": ""})
         patch["casts"] = [first, *(c for c in running["casts"] if c["ip"] != ip)] if ip else []
@@ -268,6 +268,7 @@ async def put_settings(req):
     if "language" in patch or "keyboard" in patch:
         host.publish("manifest", {})
     running["clients"], running["others"], running["api_limits"] = saved["clients"], saved["others"], saved["api_limits"]
+    app["names_changed"].set()
     if "casts" in patch and patch["casts"] != running["casts"]:
         running["hub_ip"], running["casts"] = saved["hub_ip"], saved["casts"]
         _sync_casts(app)
@@ -277,7 +278,7 @@ async def put_settings(req):
         host.publish("deck", host.deck)
         host.publish("manifest", {})
     _announce(app, "settings")
-    resolved_pc = saved["pc_ip"] if saved["pc_ip"] != "auto" else local_ip(saved["hub_ip"] or "192.168.0.1")
+    resolved_pc = saved["pc_ip"] if saved["pc_ip"] != "auto" else await asyncio.to_thread(local_ip, saved["hub_ip"] or "192.168.0.1")
     restart = saved["port"] != running["port"] or resolved_pc != running["pc_ip"]
     return web.json_response({**_settings_view(app), "restart": restart})
 

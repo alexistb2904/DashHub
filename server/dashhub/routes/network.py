@@ -5,8 +5,8 @@ from aiohttp import web
 from .. import i18n
 from ..cast import CastKeeper, discover, reachable
 from ..paths import free_port, local_ip, port_free
-from .base import access
-from .preferences import _interfaces, _ipv4
+from .base import access, device_address
+from .preferences import _interfaces
 
 routes = web.RouteTableDef()
 
@@ -14,7 +14,7 @@ routes = web.RouteTableDef()
 @routes.get("/api/admin/network")
 async def network(req):
     hub = req.app["settings"]["hub_ip"]
-    return web.json_response({"detected": local_ip(hub or "192.168.0.1"), "interfaces": _interfaces()})
+    return web.json_response({"detected": await asyncio.to_thread(local_ip, hub or "192.168.0.1"), "interfaces": _interfaces()})
 
 
 @routes.get("/api/admin/port")
@@ -39,9 +39,9 @@ async def discover_route(_):
 async def cast_route(req):
     body = await req.json()
     app = req.app
-    ip = body.get("ip") or body.get("hub_ip")
+    ip = str(body.get("ip") or body.get("hub_ip") or "").strip().lower()
     if ip and ip not in app["casts"]:
-        if not _ipv4(ip):
+        if not device_address(ip):
             raise web.HTTPBadRequest(text=i18n.t("core.invalid_cast_device_address"))
         trial = CastKeeper(ip, app["settings"]["hub_url"], page=app["shown"].get)
         ok = await asyncio.to_thread(trial.recast)

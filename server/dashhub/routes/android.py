@@ -1,3 +1,4 @@
+import asyncio
 import re
 
 from aiohttp import web
@@ -30,9 +31,9 @@ async def android_action(req):
                     code = body.get("code")
                     if not isinstance(code, str) or not re.fullmatch(r"[0-9]{6}", code):
                         raise AdbError("code")
-                    await bridge.adb("pair", private_endpoint(body.get("endpoint")), input_text=f"{code}\n")
+                    await bridge.adb("pair", await asyncio.to_thread(private_endpoint, body.get("endpoint")), input_text=f"{code}\n")
                 case "connect":
-                    await bridge.adb("connect", private_endpoint(body.get("endpoint")))
+                    await bridge.adb("connect", await asyncio.to_thread(private_endpoint, body.get("endpoint")))
                 case "open":
                     profile = body.get("profile", "")
                     if not isinstance(profile, str) or len(profile) > 128:

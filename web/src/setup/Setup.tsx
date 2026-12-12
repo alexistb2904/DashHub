@@ -6,7 +6,7 @@ import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
 import {
-  castTo, checkPort, discoverDevices, editorAccent, editorColor, getNetwork, getSettings, loadEditorAccent, restartAndOpen, saveSettings,
+  castTo, checkPort, deviceAddress, discoverDevices, editorAccent, editorColor, getNetwork, getSettings, loadEditorAccent, restartAndOpen, saveSettings,
   type CastDevice, type Network, type SettingsView,
 } from "../core/server";
 import { lightAt, type Theme } from "../core/theme";
@@ -373,8 +373,8 @@ function CastPick({ ctx, ip, setIp, names }: { ctx: Ctx; ip: string; setIp: (ip:
       {devices?.length === 0 && !scanning && <p class="su-hint">{t("setup.no_device_found_check_that_the")}</p>}
       {typed && (
         <div class="su-row">
-          <input class="su-port" inputMode="decimal" placeholder="192.168.1.20" aria-label={t("setup.cast_device_address")} value={ip}
-            onInput={(e) => { setIp(e.currentTarget.value.trim()); setTest("idle"); }} />
+          <input class="su-port" placeholder="192.168.1.20" aria-label={t("setup.cast_device_address")} value={ip}
+            onInput={(e) => { setIp(e.currentTarget.value.trim().toLowerCase()); setTest("idle"); }} />
         </div>
       )}
       {devices?.length === 0 && !scanning && !typed ? <NoneFound ctx={ctx} scan={scan} /> : (
@@ -402,8 +402,8 @@ function CastPickMany({ ctx, ips, setIps, names }: { ctx: Ctx; ips: string[]; se
     setTest(({ [ip]: _, ...rest }) => rest);
   };
   const add = () => {
-    const ip = draft.trim();
-    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return;
+    const ip = draft.trim().toLowerCase();
+    if (!deviceAddress(ip)) return;
     if (!ips.includes(ip)) setIps([...ips, ip]);
     setDraft("");
   };
@@ -440,7 +440,7 @@ function CastPickMany({ ctx, ips, setIps, names }: { ctx: Ctx; ips: string[]; se
       {devices?.length === 0 && !scanning && <p class="su-hint">{t("setup.no_device_found_check_that_the")}</p>}
       {manual && (
         <div class="su-row">
-          <input class="su-port" inputMode="decimal" placeholder="192.168.1.20" aria-label={t("setup.cast_device_address")} value={draft}
+          <input class="su-port" placeholder="192.168.1.20" aria-label={t("setup.cast_device_address")} value={draft}
             onInput={(e) => setDraft(e.currentTarget.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
           <button type="button" class="btn" onClick={add}><Icon name="plus" size={16} />{t("setup.add_screen")}</button>
         </div>

@@ -142,6 +142,8 @@ def test_platform_tools():
     assert [d["state"] for d in devices] == ["device", "device", "unauthorized", "offline"]
     assert devices[0]["model"] == "Pixel 6" and not devices[0]["wireless"] and devices[1]["wireless"]
     assert private_endpoint("192.168.1.20:37123") == "192.168.1.20:37123"
+    with patch("socket.gethostbyname", return_value="192.168.1.20"):
+        assert private_endpoint("tablet.lan:37123") == "192.168.1.20:37123"
     for value in (None, "127.0.0.1:38000", "1.1.1.1:38000", "192.168.0.1:9", "192.168.1.20:65536",
                   "192.168.1.20:37123;echo", "example.com:37123", "192.168.400.1:38000"):
         try:
