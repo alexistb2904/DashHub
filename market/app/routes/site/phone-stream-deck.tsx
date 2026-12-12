@@ -60,7 +60,7 @@ export default function PhoneStreamDeck() {
 			<figure className="doc-figure">
 				<img
 					src="/home/family.webp"
-					alt="DashHub on a Nest Hub, a tablet and a phone side by side, each with its own page."
+					alt="A tablet, a phone and a Google Nest Hub, each showing a DashHub page, around a laptop with the editor open."
 					width="1920"
 					height="1080"
 					decoding="async"

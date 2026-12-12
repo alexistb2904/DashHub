@@ -369,7 +369,7 @@ export function LandingBody() {
 						width="2400"
 						height="1350"
 						fetchPriority="high"
-						alt="A Google Nest Hub beside a keyboard, showing the time, the song that's playing with its lyrics, the weather and mic keys. The DashHub editor is open on the monitor behind it."
+						alt="An Android phone on a stand beside a keyboard, showing the time, the song that's playing with its lyrics, the weather and mic keys. A tablet behind it shows the audio mixer, a Google Nest Hub sits past the keyboard, and the DashHub editor is open on the monitor."
 					/>
 				</picture>
 			</section>
@@ -443,7 +443,7 @@ export function LandingBody() {
 							height="1080"
 							loading="lazy"
 							decoding="async"
-							alt="DashHub on a Nest Hub, a tablet and a phone side by side, each with its own page."
+							alt="A tablet, a phone and a Google Nest Hub, each showing a DashHub page, around a laptop with the editor open."
 						/>
 						<h3>It stays on your network.</h3>
 						<p>
@@ -574,7 +574,7 @@ export function LandingBody() {
 						height="1350"
 						loading="lazy"
 						decoding="async"
-						alt="A desk at night: a game on the PC monitor, and DashHub on a Nest Hub, a phone and a tablet around the keyboard, with music, the mixer and Discord."
+						alt="A desk at night: a game on the PC monitor, and DashHub on a Nest Hub, a phone and a tablet around the keyboard, with music and the audio mixer."
 					/>
 					<figcaption className="fine">Music on screen: Josh Woodward, CC BY 4.0. Game: Chickenhare and the Treasure of Spiking Beard, CC0.</figcaption>
 				</figure>
