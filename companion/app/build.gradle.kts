@@ -19,6 +19,23 @@ android {
         versionCode = 5
         versionName = "0.2.3"
     }
+
+    signingConfigs {
+        create("release") {
+            System.getenv("DASHHUB_ANDROID_KEYSTORE")?.let { store ->
+                storeFile = file(store)
+                storePassword = System.getenv("DASHHUB_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "dashhub"
+                keyPassword = storePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+        }
+    }
 }
 
 kotlin {

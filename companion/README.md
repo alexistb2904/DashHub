@@ -12,6 +12,8 @@ Install Android Studio or Android SDK Platform 36 and Build Tools 36.0.0, with a
 
 On Windows use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. This is a test build, not a Play Store release.
 
+The release workflow builds `DashHub-Companion.apk` with `:app:assembleRelease` and attaches it to each GitHub release. It is signed when `DASHHUB_ANDROID_KEYSTORE` points to the release keystore (alias `dashhub`) and `DASHHUB_ANDROID_KEYSTORE_PASSWORD` holds its password. Without them Gradle writes an unsigned APK that Android refuses to install.
+
 ## Connect
 
 For normal Wi-Fi, open **Settings → Companion Apps** on the PC and show a QR code. On Android, choose **Scan the code**, grant camera permission, scan and confirm the PC address. The camera is used only on the scan screen. You can paste the same one-use pairing link under **Enter a link or address**, or enter the ordinary dashboard address to use it without native device sync. No Android debugging needed.

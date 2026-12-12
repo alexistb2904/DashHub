@@ -144,7 +144,7 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 			<section className="dl-faq dl-companion" id="android-companion" aria-labelledby="android-title">
 				<div>
 					<h2 id="android-title"><Icon name="phone" size={23} /> Android Companion</h2>
-					<p>Use a phone or tablet as a DashHub screen. Requires Android 8 or later and DashHub running on your computer.</p>
+					<p>Use a phone or tablet as a DashHub screen. Requires Android 8 or later and DashHub running on your computer. With a USB cable, DashHub can also install it for you from <strong>Settings → Companion Apps</strong>.</p>
 					{!d.android && <p>No public APK is available for this release. You can still <Link to="/docs/faq#tablet">use a browser</Link>.</p>}
 				</div>
 				<div className="dl-companion-actions">

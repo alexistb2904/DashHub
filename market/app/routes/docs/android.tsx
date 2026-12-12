@@ -6,10 +6,11 @@ import type { Route } from "./+types/android";
 
 const PATH = "/docs/android";
 const TITLE = "DashHub Companion for Android";
-const DESCRIPTION = "Use an Android phone or tablet as a DashHub control deck. Pair over Wi-Fi, set up a dedicated screen, and manage its display from your PC.";
+const DESCRIPTION = "Use an Android phone or tablet as a DashHub screen. Install the app, pair it over Wi-Fi and manage its display from your PC.";
 const CONTENTS: [string, string][] = [
-	["install", "What you need"],
+	["install", "Get the app"],
 	["pair", "Pair over Wi-Fi"],
+	["usb", "Install it with a USB cable"],
 	["dedicated", "Set up a dedicated screen"],
 	["manage", "Manage the screen from your PC"],
 	["troubleshoot", "Troubleshooting"],
@@ -39,57 +40,86 @@ export default function AndroidGuide() {
 			lede={DESCRIPTION}
 			toc={CONTENTS}
 			actions={<Link className="button" to="/download#android-companion">Android download</Link>}>
-			<h2 id="install">What you need</h2>
+			<h2 id="install">Get the app</h2>
 			<p>
-				Use a phone or tablet running Android 8 or later and a desktop version of DashHub that has <strong>Settings → Companion apps</strong>.
-				Keep DashHub running on the PC: it still handles your profiles, widgets and actions.
+				You need a phone or tablet running Android 8 or later, and DashHub running on your PC. The PC still holds your pages,
+				widgets and actions. The phone only shows them.
 			</p>
 			<p>
-				Look for the APK under <Link to="/download#android-companion">Android Companion</Link> on the download page.
-				If there is no public APK yet, you can still <Link to="/docs/faq#tablet">open the dashboard in your browser</Link>.
+				Download the APK from <Link to="/download#android-companion">Android Companion</Link> on the download page, then open it on the phone.
+				Android may ask you to allow installs from your browser. If you would rather use a cable, DashHub can <a href="#usb">install it for you</a>.
+				You can also skip the app and <Link to="/docs/faq#tablet">open the dashboard in the phone's browser</Link>.
 			</p>
 
 			<h2 id="pair">Pair over Wi-Fi</h2>
+			<p>Put the phone and the PC on the same Wi-Fi network first. A guest network often blocks devices from seeing each other.</p>
 			<ol>
-				<li>Connect the phone and PC to the same local network. You do not need USB debugging for Wi-Fi pairing.</li>
-				<li>On the PC, go to <strong>Settings → Companion apps</strong> and choose <strong>Pair an Android device</strong>.</li>
-				<li>In the Android app, scan the QR code or paste the pairing link. Confirm pairing on the phone. The QR code is single-use and expires after two minutes.</li>
-				<li>If you want to press buttons on the deck, grant <strong>Control</strong> to the device under <strong>Settings → Devices → Browsers</strong> on the PC. Pairing alone gives the dashboard view access.</li>
+				<li>
+					On the PC, open <strong>Settings → Companion Apps</strong> and choose <strong>Pair an Android device</strong>.
+					During DashHub's first setup, choosing <strong>Android app</strong> as your screen opens the same place.
+				</li>
+				<li>The first step shows a code for the download page. Skip it if the app is already on the phone.</li>
+				<li>
+					In the app, tap <strong>Scan the code</strong> and point the camera at the code on the PC, then confirm.
+					No camera? Tap <strong>Enter a link or address</strong> and paste the pairing link instead.
+					Each code works once and expires after two minutes.
+				</li>
+				<li>
+					Back on the PC, choose what the screen can do. <strong>View</strong> shows your pages. <strong>Control</strong> also makes
+					its taps work on the PC. You can change this later.
+				</li>
 			</ol>
+
+			<h2 id="usb">Install it with a USB cable</h2>
+			<p>
+				If the phone doesn't have the app yet, DashHub can download it and install it over USB. This needs Android SDK Platform Tools on the PC
+				and USB debugging turned on in the phone's developer options.
+			</p>
+			<ol>
+				<li>Plug the phone into the PC with a data cable and approve the PC when the phone asks.</li>
+				<li>On the PC, open <strong>Settings → Companion Apps</strong>, expand <strong>USB</strong> and choose <strong>Find devices</strong>.</li>
+				<li>Next to the phone, choose <strong>Install</strong>. DashHub downloads the latest release and shows its progress until the app is on the phone.</li>
+			</ol>
+			<p>
+				Wireless debugging (Android 11 or later) works the same way from <strong>ADB over Wi-Fi</strong>. Turn debugging off again once you no longer need it.
+			</p>
 
 			<h2 id="dedicated">Set up a dedicated screen</h2>
 			<p>
-				Choose <strong>Occasional use</strong> if you want Android to handle the screen timeout as usual.
-				Choose <strong>Dedicated screen</strong> for a tablet that lives on your desk: it can open the saved dashboard on launch,
-				stay awake while charging and dim to a black standby screen. You can change that choice later.
+				The app asks how you use the device. With <strong>Now and then</strong>, you open the dashboard when you need it and Android turns
+				the screen off as usual. With <strong>Dedicated screen</strong>, the dashboard opens at launch, stays on while charging and dims to
+				black when nobody touches it. You can switch later in the app.
 			</p>
 			<p>
-				Android can use DashHub as its Home app if you select it in system settings. This is optional.
-				It does not unlock Android or wake a fully powered-off display.
+				A dedicated device can also use DashHub as its Home app, so pressing Home brings the dashboard back. This is optional and Android asks you to confirm it.
+				It doesn't unlock the device or wake a screen that is fully off.
 			</p>
 
 			<h2 id="manage">Manage the screen from your PC</h2>
 			<p>
-				Pick the device in <strong>Companion apps</strong> to see its battery level, charging status and network connection.
-				You can also adjust the companion's brightness, standby and OLED options, and change media volume or ringer mode where Android allows it.
-				The brightness setting affects DashHub, not the whole phone.
+				Pick the device in <strong>Companion Apps</strong> to see its battery, charging state and network. From there you can change
+				its brightness, standby, OLED protection and battery protection, switch between View and Control, and change media volume or
+				ringer mode where Android allows it. While the app is open, changes reach the phone within a second or two.
 			</p>
+			<ul>
+				<li>Brightness only applies to the dashboard. The phone's own brightness setting stays as it is.</li>
+				<li>OLED protection is on by default. It shifts the dashboard by a pixel now and then so nothing burns in.</li>
+				<li>
+					Battery protection keeps the screen on while on battery, down to the level you pick (30% by default).
+					Below it, Android turns the screen off as usual. It doesn't stop the phone from charging past a level.
+				</li>
+			</ul>
 			<p>
-				To disconnect a device permanently, forget it in <strong>Companion apps</strong>.
-				If you granted it browser control separately, remove that permission under <strong>Devices → Browsers</strong> as well.
+				To disconnect a device for good, choose <strong>Forget device</strong> in its settings on the PC. It loses access right away and has to be paired again.
 			</p>
 
 			<h2 id="troubleshoot">Troubleshooting</h2>
 			<ul>
-				<li><strong>The QR code will not scan.</strong> Paste the pairing link instead. If it has expired, create a new code on the PC.</li>
-				<li><strong>The dashboard will not connect.</strong> Check that DashHub is running and both devices are on the same local network. A guest Wi-Fi network may block access to the PC.</li>
-				<li><strong>You can see the deck but cannot use its buttons.</strong> Check the device's <strong>Control</strong> permission in <strong>Devices → Browsers</strong>.</li>
+				<li><strong>The code will not scan.</strong> Paste the pairing link instead. If two minutes have passed, show a new code on the PC.</li>
+				<li><strong>The dashboard will not connect.</strong> Check that DashHub is running on the PC and that both devices are on the same network.</li>
+				<li><strong>The buttons do nothing when tapped.</strong> Open the device in <strong>Companion Apps</strong> and switch it to <strong>Control</strong>.</li>
+				<li><strong>DashHub can't install the app over USB.</strong> Check that the phone approved the PC and shows up under <strong>Find devices</strong>, or download the APK on the phone instead.</li>
 			</ul>
-			<p>
-				For a dedicated device, <strong>Companion apps</strong> also offers optional USB and wireless ADB connections.
-				Wireless debugging requires Android 11 or later and <a href="https://developer.android.com/tools/releases/platform-tools">Android SDK Platform Tools</a> on the PC.
-				Use Wi-Fi pairing unless you specifically need ADB, and disable debugging when you no longer need it.
-			</p>
 		</DocPage>
 	);
 }
