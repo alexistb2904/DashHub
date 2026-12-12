@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { type Asset, dashhub } from "../../../server/dashhub";
+import { androidDownload } from "../../../server/android-download";
 import { env } from "../../../server/env";
 import { Icon, type IconName } from "../../components/Icon";
 import { crumbs, DISCORD, seo, webPage } from "../../seo";
@@ -13,6 +14,7 @@ export async function loader() {
 	const find = (re: RegExp) => assets.find((a) => re.test(a.name)) ?? null;
 	return {
 		version: versions[0] ?? null,
+		android: androidDownload(assets),
 		windows: find(/_x64-setup\.exe$/),
 		windows32: find(/_x86-setup\.exe$/),
 		mac: find(/_aarch64\.dmg$/),
@@ -30,7 +32,7 @@ export async function loader() {
 export function meta({ loaderData: d }: Route.MetaArgs) {
 	if (!d) return [];
 	const title = "Download DashHub for Windows, macOS and Linux";
-	const description = `Get DashHub${d.version ? ` ${d.version}` : ""}, the free touch control deck for your PC. Installers for Windows, macOS on Apple silicon and Linux.`;
+	const description = `Get DashHub${d.version ? ` ${d.version}` : ""}, the free touch control deck for your PC. Installers for Windows, macOS on Apple silicon and Linux. See also the Android companion for phones and tablets.`;
 	return seo({
 		title,
 		description,
@@ -138,6 +140,26 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 					);
 				})}
 			</div>
+
+			<section className="dl-faq dl-companion" id="android-companion" aria-labelledby="android-title">
+				<div>
+					<h2 id="android-title"><Icon name="phone" size={23} /> Android Companion</h2>
+					<p>Use a phone or tablet as a DashHub screen. Requires Android 8 or later and DashHub running on your computer.</p>
+					{!d.android && <p>No public APK is available for this release. You can still <Link to="/docs/faq#tablet">use a browser</Link>.</p>}
+				</div>
+				<div className="dl-companion-actions">
+					{d.android && (
+						<a className="button primary" href={d.android.url} data-track="download_click" data-track-os="android">
+							<Icon name="download" size={18} />
+							Download APK · {mb(d.android)}
+						</a>
+					)}
+					<Link className="button" to="/docs/android">
+						{d.android ? "Setup guide" : "Read the setup guide"}
+						<Icon name="arrow" size={18} />
+					</Link>
+				</div>
+			</section>
 
 			<div className="dl-av">
 				<Icon name="info" />
