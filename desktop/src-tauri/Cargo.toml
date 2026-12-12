@@ -1,6 +1,6 @@
 [package]
 name = "dashhub"
-version = "0.3.7"
+version = "0.3.8"
 description = "DashHub: a touch control deck for your PC, on a Nest Hub or in a browser"
 edition = "2021"
 
