@@ -321,6 +321,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       # The same key signs every release, so Android installs each new APK over the last one.
       # When versionCode hasn't moved since the last release, its APK is reused as is instead of rebuilt.
@@ -352,7 +353,13 @@ jobs:
             export DASHHUB_ANDROID_KEYSTORE="$RUNNER_TEMP/dashhub-android.jks"
             trap 'rm -f "$DASHHUB_ANDROID_KEYSTORE"' EXIT
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$DASHHUB_ANDROID_KEYSTORE"
-            (cd companion && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease)
+            # Maven Central sometimes answers 429 Too Many Requests: wait and try again before failing.
+            for attempt in 1 2 3; do
+              (cd companion && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease) && break
+              [ "$attempt" = 3 ] && exit 1
+              echo "Gradle failed (attempt $attempt), retrying in $((attempt * 60)) s."
+              sleep $((attempt * 60))
+            done
             cp companion/app/build/outputs/apk/release/app-release.apk "$apk"
           fi
           "$tools/apksigner" verify --print-certs "$apk"
