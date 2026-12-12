@@ -1732,6 +1732,26 @@ html {
 	flex: none;
 }
 
+.dl-companion {
+	margin-top: 30px;
+	scroll-margin-top: 90px;
+}
+
+.dl-companion h2,
+.dl-companion-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.dl-companion h2 .icon {
+	flex-shrink: 0;
+}
+
+.dl-companion-actions {
+	flex-wrap: wrap;
+}
+
 .dl-foot {
 	margin-top: 40px;
 	color: var(--text-2);

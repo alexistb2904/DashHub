@@ -105,6 +105,10 @@ The script downloads the latest release, checks its SHA-256 checksum and install
 
 On first launch, an assistant finds your screen, connects the apps you pick and builds your first pages. [Install and first launch](docs/SETUP.md) walks through it and lists the install script's options.
 
+### Android Companion
+
+Use an Android phone or tablet as a dedicated DashHub screen. The companion pairs over Wi-Fi, can keep the screen awake while charging and lets you adjust its display settings from the PC. DashHub still runs on your computer. See the [Android setup guide](https://dashhub.alexistb.com/docs/android) or check the [download page](https://dashhub.alexistb.com/download#android-companion) for a public APK. The browser still works without the app.
+
 ## Documentation
 
 | Guide | What's in it |

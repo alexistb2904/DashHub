@@ -93,7 +93,8 @@ const GROUPS: Group[] = [
 				id: "tablet",
 				q: "Does it work on an iPad, an iPhone or an Android tablet?",
 				a: [
-					"Yes, in the browser. Open the address DashHub shows you (http://your PC's address:port/) in Safari, Chrome, Firefox or Edge. There's nothing to install on the device. Allow it in DashHub first, since only the screens you pick may connect.",
+					"Yes, in the browser. Open the address DashHub shows you (http://your PC's address:port/) in Safari, Chrome, Firefox or Edge. Allow it in DashHub first, since only the screens you pick may connect.",
+					"On Android, you can also use the optional [companion app](/docs/android) to pair over Wi-Fi and manage the screen from your PC.",
 				],
 			},
 			{

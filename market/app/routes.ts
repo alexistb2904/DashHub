@@ -25,6 +25,7 @@ export default [
 	// Docs
 	route("docs", "routes/docs/index.tsx"),
 	route("docs/faq", "routes/docs/faq.tsx"),
+	route("docs/android", "routes/docs/android.tsx"),
 	route("docs/discord", "routes/docs/discord.tsx"),
 	route("docs/api-requests", "routes/docs/api-requests.tsx"),
 	route("docs/webhooks", "routes/docs/webhooks.tsx"),

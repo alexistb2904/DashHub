@@ -533,6 +533,7 @@ export function LandingBody() {
 						</ul>
 						<p className="fine">
 							<Link to="/guides/google-nest-hub-dashboard">Set up DashHub on a Google Nest Hub</Link>, or <Link to="/docs/faq#without-nest">use a screen you already own</Link>.
+							On Android, the <Link to="/docs/android">companion app</Link> can keep a dedicated screen awake while it charges.
 						</p>
 					</div>
 					<div className="reveal">

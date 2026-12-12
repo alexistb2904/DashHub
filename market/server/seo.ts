@@ -21,7 +21,7 @@ const listPacks = () =>
 
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
-const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/discord", "/docs/api-requests", "/docs/webhooks", "/docs/custom-html", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
+const STATIC = ["/", "/extensions", "/profiles", "/download", "/docs", "/docs/faq", "/docs/android", "/docs/discord", "/docs/api-requests", "/docs/webhooks", "/docs/custom-html", "/docs/mcp", "/publishing", "/terms", "/privacy", ...DISCOVERY_PATHS];
 
 export async function sitemap() {
 	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks()]);
@@ -78,7 +78,8 @@ export async function llms(full: boolean, type = "text/plain") {
 		"",
 		`- [How-to guide](${o}/docs/guide.md): install DashHub, install an extension, import a profile, then write, publish and share your own, in Markdown`,
 		`- [Overview](${o}/): what DashHub is, the screens it runs on, how to install it`,
-		`- [Download](${o}/download): installers for Windows, Linux and macOS`,
+		`- [Download](${o}/download): installers for Windows, Linux and macOS, plus the Android companion`,
+		`- [Android Companion](${o}/docs/android): pair an Android phone or tablet over Wi-Fi and use it as a dedicated control screen`,
 		`- [Extensions](${o}/extensions): every extension, searchable by app or feature`,
 		`- [Profiles](${o}/profiles): ready-made layouts people share, to import in DashHub`,
 		`- [FAQ](${o}/docs/faq): screens that work, antivirus warnings, privacy, and what each version (Windows, Linux, macOS) can do`,
