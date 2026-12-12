@@ -34,5 +34,6 @@
   "updates.reason_development": "Build de développement: pas de mises à jour automatiques.",
   "updates.reason_unmanaged": "Le serveur tourne sans l'appli DashHub. Les mises à jour passent par l'appli.",
   "updates.reason_config": "Les mises à jour ne sont pas configurées dans cette version.",
+  "updates.reason_store": "DashHub a été installé depuis le Microsoft Store, qui s'occupe des mises à jour.",
   "updates.reason_starting": "Chargement…"
 }

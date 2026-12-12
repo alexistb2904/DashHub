@@ -34,5 +34,6 @@
   "updates.reason_development": "Versión de desarrollo: sin actualizaciones automáticas.",
   "updates.reason_unmanaged": "El servidor se ejecuta sin la app DashHub. Las actualizaciones pasan por la app.",
   "updates.reason_config": "Las actualizaciones no están configuradas en esta versión.",
+  "updates.reason_store": "DashHub se instaló desde Microsoft Store, que se encarga de las actualizaciones.",
   "updates.reason_starting": "Cargando…"
 }

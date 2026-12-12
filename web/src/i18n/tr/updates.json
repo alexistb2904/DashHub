@@ -34,5 +34,6 @@
   "updates.reason_development": "Geliştirme sürümü: otomatik güncelleme yok.",
   "updates.reason_unmanaged": "Sunucu DashHub uygulaması olmadan çalışıyor. Güncellemeler uygulama üzerinden yapılır.",
   "updates.reason_config": "Bu sürümde güncellemeler ayarlanmamış.",
+  "updates.reason_store": "DashHub, Microsoft Store'dan yüklendi. Güncellemeleri Store yapar.",
   "updates.reason_starting": "Yükleniyor…"
 }

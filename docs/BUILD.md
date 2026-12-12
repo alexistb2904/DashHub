@@ -92,6 +92,8 @@ Settings, pages, plugin configuration, icons and the log are in the app's data f
 - macOS: `~/Library/Application Support/com.dashhub.desktop/`
 - Linux: `~/.local/share/com.dashhub.desktop/`
 
+The Microsoft Store build keeps its data in its package folder and is built by `packaging/build-msix.ps1`: see [MSIX.md](MSIX.md).
+
 The `DASHHUB_DATA` variable replaces it with another folder (handy for testing). The log is `dashhub.log` in that folder, and the tray menu's **Open the log** opens it directly.
 
 ## Releasing a version

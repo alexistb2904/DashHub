@@ -34,5 +34,6 @@
   "updates.reason_development": "Build pengembangan: tanpa pembaruan otomatis.",
   "updates.reason_unmanaged": "Server berjalan tanpa aplikasi DashHub. Pembaruan dilakukan melalui aplikasi.",
   "updates.reason_config": "Pembaruan tidak diatur di build ini.",
+  "updates.reason_store": "DashHub dipasang dari Microsoft Store, yang mengurus pembaruannya.",
   "updates.reason_starting": "Memuat…"
 }

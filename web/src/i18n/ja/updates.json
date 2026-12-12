@@ -34,5 +34,6 @@
   "updates.reason_development": "開発ビルド: 自動更新はありません。",
   "updates.reason_unmanaged": "サーバーが DashHub アプリなしで動作しています。アップデートはアプリ経由で行われます。",
   "updates.reason_config": "このビルドではアップデートが設定されていません。",
+  "updates.reason_store": "DashHub は Microsoft Store からインストールされました。アップデートは Store が行います。",
   "updates.reason_starting": "読み込んでいます…"
 }

@@ -34,5 +34,6 @@
   "updates.reason_development": "개발 빌드: 자동 업데이트 없음.",
   "updates.reason_unmanaged": "DashHub 앱 없이 서버가 실행 중이에요. 업데이트는 앱을 통해 진행돼요.",
   "updates.reason_config": "이 빌드에는 업데이트가 설정돼 있지 않아요.",
+  "updates.reason_store": "DashHub는 Microsoft Store에서 설치됐어요. 업데이트는 Store가 처리해요.",
   "updates.reason_starting": "불러오는 중…"
 }

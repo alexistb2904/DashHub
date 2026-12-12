@@ -40,6 +40,7 @@ const REASON: Record<string, string> = {
   development: "updates.reason_development",
   unmanaged: "updates.reason_unmanaged",
   config: "updates.reason_config",
+  store: "updates.reason_store",
   starting: "updates.reason_starting",
 };
 

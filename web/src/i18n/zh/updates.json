@@ -34,5 +34,6 @@
   "updates.reason_development": "开发版本：不支持自动更新。",
   "updates.reason_unmanaged": "服务器在没有 DashHub 应用的情况下运行。更新需要通过应用进行。",
   "updates.reason_config": "此版本未配置更新。",
+  "updates.reason_store": "DashHub 是从 Microsoft Store 安装的，由 Store 负责更新。",
   "updates.reason_starting": "正在加载…"
 }

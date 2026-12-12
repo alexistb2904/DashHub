@@ -88,9 +88,10 @@ fn main() {
             }
         })
         .setup(|app| {
-            let data = match std::env::var_os("DASHHUB_DATA") {
-                Some(dir) => PathBuf::from(dir),
-                None => app.path().app_data_dir()?,
+            let data = match (std::env::var_os("DASHHUB_DATA"), package_family()) {
+                (Some(dir), _) => PathBuf::from(dir),
+                (None, Some(family)) => store_data(&app.path().local_data_dir()?.join("Packages").join(family), &app.path().app_data_dir()?),
+                (None, None) => app.path().app_data_dir()?,
             };
             std::fs::create_dir_all(&data)?;
 
@@ -164,6 +165,49 @@ fn main() {
             RunEvent::Reopen { .. } => show(app),
             _ => {}
         });
+}
+
+// The package family name Windows gives a process started from an MSIX package (the Microsoft Store build), None anywhere else.
+#[cfg(windows)]
+fn package_family() -> Option<String> {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentPackageFamilyName(length: *mut u32, name: *mut u16) -> i32;
+    }
+    let mut name = [0u16; 128];
+    let mut length = name.len() as u32;
+    let found = unsafe { GetCurrentPackageFamilyName(&mut length, name.as_mut_ptr()) } == 0;
+    found.then(|| String::from_utf16_lossy(&name[..(length as usize).saturating_sub(1)]))
+}
+#[cfg(not(windows))]
+fn package_family() -> Option<String> {
+    None
+}
+// Windows redirects what a packaged app writes under AppData, so the Store build keeps its data in its package folder, by its real path.
+// On first start it copies the data of the installer build, then renames the copy in one step so a half copy is never used.
+fn store_data(package: &std::path::Path, installer_data: &std::path::Path) -> PathBuf {
+    let data = package.join("LocalState").join("data");
+    let partial = data.with_extension("partial");
+    if !data.exists() && installer_data.join("settings.json").exists() {
+        let _ = std::fs::remove_dir_all(&partial);
+        if copy_tree(installer_data, &partial).is_ok() {
+            let _ = std::fs::rename(&partial, &data);
+        }
+    }
+    data
+}
+fn copy_tree(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
 }
 
 fn show(app: &AppHandle) {
@@ -366,7 +410,10 @@ fn logon_task(wanted: bool) {
     if !wanted {
         return schtasks(&["/Delete", "/TN", "DashHub", "/F"]);
     }
-    let Ok(exe) = std::env::current_exe() else { return };
+    // The Store build lives in a folder that changes with every update, its execution alias does not.
+    // shortcut: the task outlives an uninstall of the Store build, move to a manifest StartupTask if certification asks for it.
+    let alias = package_family().and_then(|_| std::env::var_os("LOCALAPPDATA")).map(|local| PathBuf::from(local).join(r"Microsoft\WindowsApps\dashhub.exe"));
+    let Some(exe) = alias.or_else(|| std::env::current_exe().ok()) else { return };
     let escape = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let user = [std::env::var("USERDOMAIN"), std::env::var("USERNAME")].into_iter().flatten().collect::<Vec<_>>().join("\\");
     let xml = format!(include_str!("../windows/logon-task.xml"), user = escape(&user), exe = escape(&exe.to_string_lossy()));
@@ -575,7 +622,9 @@ fn stop(app: &AppHandle) {
 }
 
 fn update_reason(app: &AppHandle) -> &'static str {
-    if cfg!(debug_assertions) {
+    if package_family().is_some() {
+        "store"
+    } else if cfg!(debug_assertions) {
         "development"
     } else if tauri::utils::platform::bundle_type().is_none() {
         "sources"

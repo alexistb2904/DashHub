@@ -34,5 +34,6 @@
   "updates.reason_development": "Збірка для розробки: без автоматичних оновлень.",
   "updates.reason_unmanaged": "Сервер працює без програми DashHub. Оновлення проходять через програму.",
   "updates.reason_config": "У цій збірці оновлення не налаштовано.",
+  "updates.reason_store": "DashHub встановлено з Microsoft Store, і оновлює його Store.",
   "updates.reason_starting": "Завантаження…"
 }

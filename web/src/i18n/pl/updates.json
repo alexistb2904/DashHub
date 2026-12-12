@@ -34,5 +34,6 @@
   "updates.reason_development": "Wersja deweloperska: bez automatycznych aktualizacji.",
   "updates.reason_unmanaged": "Serwer działa bez aplikacji DashHub. Aktualizacje odbywają się przez aplikację.",
   "updates.reason_config": "W tej wersji aktualizacje nie są skonfigurowane.",
+  "updates.reason_store": "DashHub został zainstalowany ze sklepu Microsoft Store, który zajmuje się aktualizacjami.",
   "updates.reason_starting": "Wczytywanie…"
 }

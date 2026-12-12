@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Template filled by packaging/build-msix.ps1. The values in braces come from identity.json and tauri.conf.json. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop desktop2 rescap">
+  <Identity Name="{name}" Publisher="{publisher}" Version="{version}" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>{displayName}</DisplayName>
+    <PublisherDisplayName>{publisherDisplayName}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+{resources}
+  </Resources>
+  <Applications>
+    <Application Id="DashHub" Executable="dashhub.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="{displayName}" Description="{description}" BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- dashhub://install/<slug> links from the market. The app's own registry entry is private to a packaged app. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="dashhub" />
+        </uap:Extension>
+        <!-- A path that stays the same across updates, for the start at sign-in task. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="dashhub.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="dashhub.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Extensions>
+    <!-- Phones and Cast devices on the home network reach the server. The range is PORTS in server/dashhub/paths.py.
+         Every profile, because Windows files most home networks under Public. The server still refuses devices that are not allowed. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="server\dashhub-server.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" LocalPortMin="40000" LocalPortMax="48999" Profile="all" />
+    </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

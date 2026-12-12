@@ -34,5 +34,6 @@
   "updates.reason_development": "Utviklingsbygg: ingen automatiske oppdateringer.",
   "updates.reason_unmanaged": "Serveren kjører uten DashHub-appen. Oppdateringer går gjennom appen.",
   "updates.reason_config": "Oppdateringer er ikke satt opp i denne versjonen.",
+  "updates.reason_store": "DashHub ble installert fra Microsoft Store, som tar seg av oppdateringene.",
   "updates.reason_starting": "Laster ..."
 }
