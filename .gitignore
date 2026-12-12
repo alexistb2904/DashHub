@@ -1,5 +1,6 @@
 # Local data: settings, Discord secrets, log
 data/
+*.log
 
 # Dependencies and the built interface (pnpm build regenerates it)
 web/node_modules/
@@ -16,6 +17,9 @@ __pycache__/
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/design.json
+.impeccable/surfaces/
 
 # Environnement Python local
 server/.venv/
@@ -27,7 +31,6 @@ secrets/
 promo/
 
 # Private notes, design thinking and release drafts, kept on this PC only
-.claude/*
-!.claude/launch.json
+.claude/
 DESIGN.md
 PRODUCT.md
