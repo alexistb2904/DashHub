@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Masukkan alamat",
   "setup.if_yours_isnt_listed": "Jika perangkat Anda tidak ada",
   "setup.your_screen": "Layar Anda",
-  "setup.a_screen_near_you_becomes": "Layar di dekat Anda menjadi Stream Deck untuk PC ini: Nest Hub, tablet, atau komputer lain. Penyiapan hanya dua menit, dan Anda dapat mengubah semuanya nanti di editor.",
+  "setup.a_screen_near_you_becomes": "Layar di dekat Anda menjadi Stream Deck untuk PC ini: tablet, ponsel, Nest Hub, atau komputer lain. Penyiapan hanya dua menit, dan Anda dapat mengubah semuanya nanti di editor.",
   "setup.still_in_oauth2_copy_the_client": "Kembali ke bagian atas halaman yang sama, di bawah Client ID, klik Copy lalu tempel di kolom di bawah.",
   "setup.discord_public_client": "Masih di OAuth2, aktifkan Public Client dan klik Save Changes. Tanpa itu, Discord meminta Anda menyetujui DashHub lagi sekitar seminggu sekali. Client Secret tidak diperlukan, jadi biarkan saja.",
   "setup.once_the_page_shows_on_a": "Setelah halaman tampil di perangkat Cast, DashHub akan menampilkannya kembali dengan sendirinya jika perangkat melepasnya.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Halaman Anda akan muncul di sini",
   "setup.system": "Sistem",
   "setup.this_takes_a_few_seconds": "Ini memerlukan beberapa detik",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub tampil di perangkat Google Cast yang memiliki layar, seperti Nest Hub, atau di browser perangkat apa pun di jaringan Anda.",
+  "setup.dashhub_shows_up_on_a_cast": "Di mana halaman Anda akan tampil? Pilih jenis layar yang Anda miliki. Anda bisa menambah yang lain nanti di Pengaturan.",
   "setup.cast_device": "Perangkat Cast",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Browser",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (desktop)",
   "setup.mac_login": "Item login dan aktivitas latar belakang",
   "setup.mac_login_hint": "Jika Anda mengaktifkan mulai saat masuk di DashHub, pastikan macOS mengizinkan DashHub berjalan di latar belakang. Menutup jendela tidak sama dengan keluar dari aplikasi.",
-  "setup.use_a_browser_instead": "Gunakan browser saja"
+  "setup.use_a_browser_instead": "Gunakan browser saja",
+  "setup.android_app": "Aplikasi Android",
+  "setup.android_app_hint": "Ponsel atau tablet, layar penuh, tetap menyala",
+  "setup.app_tip": "Ponsel atau tablet muncul di daftar setelah dipasangkan. Anda bisa mengelolanya nanti di Pengaturan."
 }

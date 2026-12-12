@@ -77,5 +77,10 @@
   "settings.kw_discord": "bantuan dukungan pertanyaan bug kontak komunitas masalah",
   "settings.kw_suggest": "saran masukan ide fitur permintaan bug laporan kontak",
   "settings.kw_logs": "log galat debug crash diagnostik masalah laporan",
-  "settings.kw_macos": "mac izin aksesibilitas privasi keamanan"
+  "settings.kw_macos": "mac izin aksesibilitas privasi keamanan",
+  "settings.screen_name": "Nama",
+  "settings.screen_name_placeholder": "Tablet ruang tamu",
+  "settings.screen_can": "Yang bisa dilakukan",
+  "settings.cast_always_controls": "Layar Cast selalu bisa menekan tombol.",
+  "settings.screen_remove_confirm": "Hapus layar ini?"
 }

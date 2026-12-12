@@ -77,5 +77,10 @@
   "settings.kw_discord": "допомога підтримка питання помилка баг контакт спільнота проблема",
   "settings.kw_suggest": "пропозиція відгук ідея функція запит помилка баг контакт",
   "settings.kw_logs": "журнал лог помилка налагодження збій діагностика проблема звіт",
-  "settings.kw_macos": "mac дозвіл універсальний доступ конфіденційність безпека"
+  "settings.kw_macos": "mac дозвіл універсальний доступ конфіденційність безпека",
+  "settings.screen_name": "Назва",
+  "settings.screen_name_placeholder": "Планшет у вітальні",
+  "settings.screen_can": "Що він може",
+  "settings.cast_always_controls": "Екран Cast завжди може натискати кнопки.",
+  "settings.screen_remove_confirm": "Видалити цей екран?"
 }

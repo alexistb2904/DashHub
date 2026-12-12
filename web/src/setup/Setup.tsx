@@ -13,6 +13,7 @@ import { lightAt, type Theme } from "../core/theme";
 import { accentOf, api, appearance, applyMode, deck, loadPlugins, plugins, state, systemAccent, type Deck, type PluginInfo } from "../core/store";
 import { AccessList, useAccess, WebAddress } from "../edit/Access";
 import { PageCode, useCast } from "../edit/Cast";
+import { CompanionApps } from "../edit/CompanionApps";
 import { AgentHooks } from "../edit/AgentHooks";
 import { Fields } from "../edit/Fields";
 import { Catalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Pick } from "../edit/Catalogue";
@@ -26,12 +27,12 @@ const LABELS: Record<Step, string> = {
   welcome: "setup.welcome", linux: "setup.linux", macos: "setup.mac_title", pc: "setup.this_pc", hub: "setup.screen", apps: "editor.extensions", market: "editor.market_get", configure: "setup.configure_apps", done: "setup.your_deck", theme: "setup.your_theme",
 };
 
-type Mode = "cast" | "web";
+type Mode = "cast" | "web" | "app";
 type Ctx = {
   view: SettingsView; setView: (v: SettingsView) => void;
   hubLit: boolean; setHubLit: (v: boolean) => void;
   seen: string | null; setSeen: (ip: string | null) => void;
-  mode: Mode; setMode: (m: Mode) => void;
+  mode: Mode | null; setMode: (m: Mode) => void;
 };
 
 function Choice(props: { on?: boolean; icon?: string; image?: string; mark?: string; title: string; hint?: string; disabled?: boolean; onClick: () => void }) {
@@ -511,15 +512,18 @@ function Hub({ ctx, onReady }: { ctx: Ctx; onReady: (save: () => Promise<void>) 
       <div class="su-keys">
         <Choice on={ctx.mode === "cast"} icon="broadcast" title={t("setup.cast_device")} hint={t("setup.nest_hub_chromecast_tv")} onClick={() => ctx.setMode("cast")} />
         <Choice on={ctx.mode === "web"} icon="globe" title={t("setup.web_browser")} hint={t("setup.tablet_phone_other_pc")} onClick={() => ctx.setMode("web")} />
+        <Choice on={ctx.mode === "app"} icon="smartphone" title={t("setup.android_app")} hint={t("setup.android_app_hint")} onClick={() => ctx.setMode("app")} />
       </div>
-      {ctx.mode === "cast" ? <>
+      {ctx.mode === "app" && <CompanionApps />}
+      {ctx.mode === "web" && <BrowserPick ctx={ctx} />}
+      {ctx.mode === "cast" && <>
         <h2>{t("setup.how_many_screens")}</h2>
         <div class="su-keys">
           <Choice on={!many} icon="monitor" title={t("setup.one_screen")} hint={t("setup.one_screen_hint")} onClick={() => setMany(false)} />
           <Choice on={many} icon="layers" title={t("setup.several_screens")} hint={t("setup.several_screens_hint")} onClick={() => setMany(true)} />
         </div>
         {many ? <CastPickMany ctx={ctx} ips={ips} setIps={setIps} names={names.current} /> : <CastPick ctx={ctx} ip={ip} setIp={setIp} names={names.current} />}
-      </> : <BrowserPick ctx={ctx} />}
+      </>}
     </>
   );
 }
@@ -744,7 +748,7 @@ function HubPreview({ ctx, step }: { ctx: Ctx; step: Step }) {
   const lit = ctx.hubLit || !!ctx.seen;
   const tips: Partial<Record<Step, string>> = {
     pc: t("setup.only_the_devices_you_allow_can"),
-    hub: ctx.mode === "cast" ? t("setup.once_the_page_shows_on_a") : t("setup.a_device_allowed_to_view"),
+    hub: ctx.mode === "cast" ? t("setup.once_the_page_shows_on_a") : ctx.mode === "app" ? t("setup.app_tip") : ctx.mode ? t("setup.a_device_allowed_to_view") : undefined,
     done: t("setup.the_deck_you_pick_shows_here"),
   };
   return (
@@ -773,7 +777,7 @@ export function Setup() {
   const [reached, setReached] = useState(0);
   const [hubLit, setHubLit] = useState(false);
   const [seen, setSeen] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("cast");
+  const [mode, setMode] = useState<Mode | null>(null);
   const [selections, setSelections] = useState<Record<string, boolean>>({});
   const apps = useRef<string[]>([]);
   const [starter, setStarter] = useState<Starter>("catalogue");
@@ -814,7 +818,8 @@ export function Setup() {
         }
       }
       setHubLit(!!v.settings.hub_ip && v.settings.onboarded);
-      if (!v.settings.hub_ip && (v.settings.clients.length || v.settings.others !== "none")) setMode("web");
+      if (v.settings.hub_ip || v.settings.casts.length) setMode("cast");
+      else if (v.settings.clients.length || v.settings.others !== "none") setMode("web");
     });
   }, []);
   const ready = view !== null;

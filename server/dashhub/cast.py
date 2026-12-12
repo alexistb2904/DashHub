@@ -16,6 +16,7 @@ LOST_AFTER = 75
 
 
 TOUCH = re.compile(r"hub|smart display|link view|wk9", re.I)
+SHOW = re.compile(r"profile:[\w-]{1,64}|pages:[\w-]{1,64}(,[\w-]{1,64}){0,99}")
 
 
 def cast_url(hub_url, show):

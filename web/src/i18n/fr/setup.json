@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Saisir une adresse",
   "setup.if_yours_isnt_listed": "S'il n'apparaît pas",
   "setup.your_screen": "Ton écran",
-  "setup.a_screen_near_you_becomes": "Un écran près de toi devient un Stream Deck pour ce PC: un Nest Hub, une tablette ou un autre ordinateur. Le réglage prend deux minutes, et tu pourras tout changer plus tard dans l'éditeur.",
+  "setup.a_screen_near_you_becomes": "Un écran près de toi devient un Stream Deck pour ce PC: une tablette, un téléphone, un Nest Hub ou un autre ordinateur. Le réglage prend deux minutes, et tu pourras tout changer plus tard dans l'éditeur.",
   "setup.still_in_oauth2_copy_the_client": "En haut de la même page, sous Client ID, clique sur Copy et colle-le dans le champ ci-dessous.",
   "setup.discord_public_client": "Toujours dans OAuth2, active Public Client et clique sur Save Changes. Sans lui, Discord te demande d'approuver à nouveau DashHub environ une fois par semaine. Le Client Secret ne sert pas, tu peux l'ignorer.",
   "setup.once_the_page_shows_on_a": "Une fois la page affichée sur un appareil Cast, DashHub la remet toute seule s'il l'oublie.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Tes pages apparaîtront ici",
   "setup.system": "Système",
   "setup.this_takes_a_few_seconds": "Ça prend quelques secondes",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub s'affiche sur un appareil Google Cast avec écran, comme un Nest Hub, ou dans le navigateur de n'importe quel appareil de ton réseau.",
+  "setup.dashhub_shows_up_on_a_cast": "Sur quoi veux-tu afficher tes pages ? Choisis le type d'écran que tu as. Tu pourras en ajouter d'autres plus tard dans Réglages.",
   "setup.cast_device": "Appareil Cast",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Navigateur",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (application)",
   "setup.mac_login": "Ouverture et activité en arrière-plan",
   "setup.mac_login_hint": "Si tu actives le démarrage à la connexion dans DashHub, vérifie que macOS autorise son activité en arrière-plan. Fermer la fenêtre ne signifie pas quitter l'application.",
-  "setup.use_a_browser_instead": "Utiliser un navigateur à la place"
+  "setup.use_a_browser_instead": "Utiliser un navigateur à la place",
+  "setup.android_app": "Appli Android",
+  "setup.android_app_hint": "Téléphone ou tablette, plein écran, toujours allumé",
+  "setup.app_tip": "Le téléphone ou la tablette apparaît dans la liste une fois associé. Tu pourras le gérer plus tard dans Réglages."
 }

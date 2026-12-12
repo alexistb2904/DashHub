@@ -7634,3 +7634,153 @@ button.sm-key:active {
 .companion-diagnostics dd {
   overflow-wrap: anywhere;
 }
+
+.screen-modal .modal-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.screen-modal .set-group {
+  margin-top: 6px;
+}
+
+.screen-name input {
+  width: 100%;
+}
+
+.screen-remove-ask {
+  margin-right: auto;
+}
+
+.companion-status-card .cast-status-head .label {
+  margin-right: auto;
+}
+
+.companion-status-card .companion-telemetry {
+  margin: 0;
+}
+
+.companion-level {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+.companion-level .ed-track {
+  flex: 1;
+  min-width: 96px;
+}
+
+.companion-level output {
+  min-width: 4.5ch;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.pair-steps {
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.pair-steps li {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.pair-steps li.now {
+  background: var(--raise);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-hi);
+}
+
+.pair-steps li.done {
+  color: var(--text);
+}
+
+.pair-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair-steps li.done .pair-mark {
+  border-color: var(--accent-hi);
+  background: var(--accent-hi);
+  color: var(--bg, #100e13);
+}
+
+.pair-steps li.now .pair-mark {
+  border-color: var(--accent-hi);
+  color: var(--accent-hi);
+}
+
+.pair-rights {
+  display: grid;
+  gap: 8px;
+}
+
+.pair-rights .cast-choice {
+  min-height: 64px;
+}
+
+.pair-rights .cast-choice-text .wrap {
+  white-space: normal;
+}
+
+.pair-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pair-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-hi);
+  animation: pair-pulse 1.6s ease-out infinite;
+}
+
+@keyframes pair-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent-hi) 60%, transparent); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pair-pulse {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .pair-steps li span:last-child {
+    display: none;
+  }
+
+  .pair-steps li.now span:last-child {
+    display: inline;
+  }
+}
+
+.adb-device { display: grid; gap: 4px; }
+.adb-install { display: grid; gap: 6px; }
+.adb-install progress { width: 100%; height: 6px; accent-color: var(--accent); }

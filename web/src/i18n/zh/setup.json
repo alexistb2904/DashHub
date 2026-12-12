@@ -67,7 +67,7 @@
   "setup.enter_an_address": "输入地址",
   "setup.if_yours_isnt_listed": "如果你的设备不在列表中",
   "setup.your_screen": "你的屏幕",
-  "setup.a_screen_near_you_becomes": "让身边的一块屏幕成为这台电脑的 Stream Deck：Nest Hub、平板或另一台电脑都可以。设置只需两分钟，之后可以在编辑器中随时修改。",
+  "setup.a_screen_near_you_becomes": "让身边的一块屏幕成为这台电脑的 Stream Deck：平板、手机、Nest Hub 或另一台电脑都可以。设置只需两分钟，之后可以在编辑器中随时修改。",
   "setup.still_in_oauth2_copy_the_client": "回到同一页面顶部，在 Client ID 下点击 Copy，然后粘贴到下方的输入框中。",
   "setup.discord_public_client": "仍在 OAuth2 页面中，打开 Public Client 并点击 Save Changes。不打开的话，Discord 大约每周会要求你重新批准一次 DashHub。不需要 Client Secret，保持原样即可。",
   "setup.once_the_page_shows_on_a": "页面在 Cast 设备上显示后，如果设备断开，DashHub 会自动重新投放。",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "你的页面会显示在这里",
   "setup.system": "系统",
   "setup.this_takes_a_few_seconds": "这需要几秒钟",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub 可以显示在带屏幕的 Google Cast 设备（如 Nest Hub）上，也可以显示在网络中任意设备的浏览器里。",
+  "setup.dashhub_shows_up_on_a_cast": "要在哪里显示你的页面？选择你拥有的屏幕类型。之后可以在设置中添加更多屏幕。",
   "setup.cast_device": "Cast 设备",
   "setup.nest_hub_chromecast_tv": "Nest Hub、Chromecast、电视",
   "setup.web_browser": "浏览器",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify（桌面版）",
   "setup.mac_login": "登录项和后台活动",
   "setup.mac_login_hint": "如果你在 DashHub 中开启了登录时启动，请确认 macOS 允许 DashHub 在后台运行。关闭窗口并不等于退出应用。",
-  "setup.use_a_browser_instead": "改用浏览器"
+  "setup.use_a_browser_instead": "改用浏览器",
+  "setup.android_app": "Android 应用",
+  "setup.android_app_hint": "手机或平板，全屏，保持常亮",
+  "setup.app_tip": "配对完成后，手机或平板会出现在列表中。之后可在设置中管理。"
 }

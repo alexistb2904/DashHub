@@ -77,5 +77,10 @@
   "settings.kw_discord": "Hilfe Support Frage Bug Fehler Kontakt Community Problem",
   "settings.kw_suggest": "Vorschlag Feedback Idee Funktionswunsch Bug Fehlerbericht Kontakt",
   "settings.kw_logs": "Log Protokoll Fehler Debug Absturz Diagnose Problem Bericht",
-  "settings.kw_macos": "Mac Berechtigung Bedienungshilfen Datenschutz Sicherheit"
+  "settings.kw_macos": "Mac Berechtigung Bedienungshilfen Datenschutz Sicherheit",
+  "settings.screen_name": "Name",
+  "settings.screen_name_placeholder": "Tablet im Wohnzimmer",
+  "settings.screen_can": "Was es darf",
+  "settings.cast_always_controls": "Ein Cast-Bildschirm kann immer Tasten drücken.",
+  "settings.screen_remove_confirm": "Diesen Bildschirm entfernen?"
 }

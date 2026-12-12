@@ -77,5 +77,10 @@
   "settings.kw_discord": "help support question bug contact community problem",
   "settings.kw_suggest": "suggestion feedback idea feature request bug report contact",
   "settings.kw_logs": "log error debug crash diagnostic problem report",
-  "settings.kw_macos": "mac permission accessibility privacy security"
+  "settings.kw_macos": "mac permission accessibility privacy security",
+  "settings.screen_name": "Name",
+  "settings.screen_name_placeholder": "Living room tablet",
+  "settings.screen_can": "What it can do",
+  "settings.cast_always_controls": "A Cast screen can always press buttons.",
+  "settings.screen_remove_confirm": "Remove this screen?"
 }

@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Adres gir",
   "setup.if_yours_isnt_listed": "Seninki listede yoksa",
   "setup.your_screen": "Ekranın",
-  "setup.a_screen_near_you_becomes": "Yakınındaki bir ekran bu PC için bir Stream Deck'e dönüşür: bir Nest Hub, bir tablet veya başka bir bilgisayar. Kurulum iki dakika sürer ve her şeyi daha sonra düzenleyicide değiştirebilirsin.",
+  "setup.a_screen_near_you_becomes": "Yakınındaki bir ekran bu PC için bir Stream Deck'e dönüşür: bir tablet, bir telefon, bir Nest Hub veya başka bir bilgisayar. Kurulum iki dakika sürer ve her şeyi daha sonra düzenleyicide değiştirebilirsin.",
   "setup.still_in_oauth2_copy_the_client": "Aynı sayfanın en üstünde, Client ID altında Copy'ye tıkla ve aşağıdaki alana yapıştır.",
   "setup.discord_public_client": "Hâlâ OAuth2'deyken Public Client'ı aç ve Save Changes'e tıkla. Bu olmadan Discord yaklaşık haftada bir DashHub'ı yeniden onaylamanı ister. Client Secret gerekmez, ona dokunma.",
   "setup.once_the_page_shows_on_a": "Sayfa bir Cast cihazında gösterildikten sonra, cihaz onu bırakırsa DashHub kendiliğinden geri koyar.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Sayfaların burada görünecek",
   "setup.system": "Sistem",
   "setup.this_takes_a_few_seconds": "Bu birkaç saniye sürer",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub, Nest Hub gibi ekranlı bir Google Cast cihazında veya ağındaki herhangi bir cihazın tarayıcısında görünür.",
+  "setup.dashhub_shows_up_on_a_cast": "Sayfaların nerede görünsün? Sahip olduğun ekran türünü seç. Diğerlerini sonra Ayarlar'dan ekleyebilirsin.",
   "setup.cast_device": "Cast cihazı",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Tarayıcı",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (masaüstü)",
   "setup.mac_login": "Giriş öğeleri ve arka plan etkinliği",
   "setup.mac_login_hint": "DashHub'da oturum açılışında başlatmayı açarsan macOS'in DashHub'ın arka planda çalışmasına izin verdiğinden emin ol. Pencereyi kapatmak uygulamadan çıkmakla aynı şey değildir.",
-  "setup.use_a_browser_instead": "Bunun yerine tarayıcı kullan"
+  "setup.use_a_browser_instead": "Bunun yerine tarayıcı kullan",
+  "setup.android_app": "Android uygulaması",
+  "setup.android_app_hint": "Telefon veya tablet, tam ekran, hep açık",
+  "setup.app_tip": "Telefon veya tablet eşlendikten sonra listede görünür. Daha sonra Ayarlar'dan yönetebilirsin."
 }

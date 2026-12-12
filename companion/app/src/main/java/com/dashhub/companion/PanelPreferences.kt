@@ -26,7 +26,6 @@ internal class PanelPreferences(context: Context) {
             put("awake", mode.awake)
             put("idleMinutes", mode.idleMinutes)
             put("autoOpen", mode.autoOpen)
-            put("oled", mode.oled)
             put("dimOffline", mode == UsageMode.DEDICATED)
             put("idleStyle", "black")
         }
@@ -71,6 +70,12 @@ internal class PanelPreferences(context: Context) {
         remove("address")
     }
 
+    fun adopt(prefs: JSONObject, response: JSONObject, revision: Long): JSONObject? {
+        val remote = response.optJSONObject("settings") ?: return null
+        if (response.optLong("revision", -1L) <= revision) return null
+        return remoteSettings(prefs, remote).takeIf(::save)
+    }
+
     fun remoteSettings(current: JSONObject, changed: JSONObject): JSONObject {
         val next = JSONObject(current.toString())
         for (key in displaySettings(current).keys()) {
@@ -92,5 +97,6 @@ internal class PanelPreferences(context: Context) {
         put("pinScreen", value.optBoolean("pinScreen", false))
         put("oled", value.optBoolean("oled", true))
         put("batteryProtection", value.optBoolean("batteryProtection", true))
+        put("batteryFloor", value.optInt("batteryFloor", 30).coerceIn(5, 95))
     }
 }

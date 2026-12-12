@@ -332,7 +332,7 @@ function SettingsBody() {
               <h3>{t(current.label)}</h3>
               <p>{t(tab === "companions" ? "android.about" : `settings.about_${tab}`)}</p>
             </header>
-            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices /> : tab === "companions" ? <CompanionApps onBrowsers={() => { setTab("devices"); setTarget("browsers"); }} />
+            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices /> : tab === "companions" ? <CompanionApps />
               : tab === "performance" ? <Performance /> : tab === "vision" ? <Vision /> : tab === "updates" ? <><OldEngine /><Updates /></> : tab === "suggest" ? <div id="set-suggest"><Suggest plain /></div> : <Help mac={mac} />}
           </>
         )}

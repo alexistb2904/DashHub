@@ -21,7 +21,7 @@ from .updates import Updates
 from .usage import EDITORS
 from .paths import ICONS, PLUGINS, WEB, free_port, load_settings, local_ip, raw_settings, save_settings
 from .routes import TABLES
-from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, guard, lens, _host, _widget, _sse, _announce
+from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.extensions import _extension_updates
 from .routes.preferences import _keepers
 
@@ -141,9 +141,8 @@ def _screen_deck(cfg, role, req):
 
     shared = _activity_shared(req)
     out["pages"] = [{**page, "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
-    settings = req.app["settings"]
-    screen = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == req.remote), {})
-    out["screen"] = {k: screen[k] for k in ("side", "size") if k in screen}
+    screen = screen_of(req.app["settings"], req.remote) or {}
+    out["screen"] = {k: screen[k] for k in ("side", "size", "show") if screen.get(k)}
     return out
 
 
@@ -369,6 +368,7 @@ async def _close_streams(app):
         agents.defer_pending_approvals()
     for queue in list(app["host"].clients):
         queue.put_nowait((None, None))
+    app["companion"].notify()
     await app["host"].audio.close()
 
 
@@ -436,7 +436,7 @@ def make_app(settings, managed=False):
     app["managed"] = managed
     app["host"] = Host(settings)
     app["companion"] = Companions(app["host"].data / "companions.json")
-    settings["_companion_access"] = app["companion"].dashboard_access
+    settings["_companion_screen"] = app["companion"].screen_for
     app["host"].managed = managed
     app["ocr_install"] = OCRInstall(app["host"].data)
     app[PREVIEW_STATE] = PreviewState()

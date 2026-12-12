@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Wpisz adres",
   "setup.if_yours_isnt_listed": "Jeśli twojego nie ma na liście",
   "setup.your_screen": "Twój ekran",
-  "setup.a_screen_near_you_becomes": "Ekran obok ciebie staje się Stream Deckiem dla tego komputera: Nest Hub, tablet lub inny komputer. Konfiguracja zajmuje dwie minuty, a wszystko możesz później zmienić w edytorze.",
+  "setup.a_screen_near_you_becomes": "Ekran obok ciebie staje się Stream Deckiem dla tego komputera: tablet, telefon, Nest Hub lub inny komputer. Konfiguracja zajmuje dwie minuty, a wszystko możesz później zmienić w edytorze.",
   "setup.still_in_oauth2_copy_the_client": "Wróć na górę tej samej strony, pod Client ID kliknij Copy i wklej go w pole poniżej.",
   "setup.discord_public_client": "Nadal w OAuth2 włącz Public Client i kliknij Save Changes. Bez tego Discord prosi o ponowne zatwierdzenie DashHub mniej więcej raz w tygodniu. Client Secret nie jest potrzebny, więc go nie ruszaj.",
   "setup.once_the_page_shows_on_a": "Gdy strona pojawi się na urządzeniu Cast, DashHub sam ją przywróci, jeśli urządzenie ją zamknie.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Tu pojawią się twoje strony",
   "setup.system": "System",
   "setup.this_takes_a_few_seconds": "To potrwa kilka sekund",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub wyświetla się na urządzeniu Google Cast z ekranem, np. Nest Hubie, lub w przeglądarce dowolnego urządzenia w twojej sieci.",
+  "setup.dashhub_shows_up_on_a_cast": "Gdzie mają się wyświetlać twoje strony? Wybierz rodzaj ekranu, który masz. Kolejne dodasz później w Ustawieniach.",
   "setup.cast_device": "Urządzenie Cast",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, telewizor",
   "setup.web_browser": "Przeglądarka",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (aplikacja)",
   "setup.mac_login": "Rzeczy otwierane podczas logowania i działanie w tle",
   "setup.mac_login_hint": "Jeśli włączysz w DashHub uruchamianie po zalogowaniu, sprawdź, czy macOS pozwala DashHub działać w tle. Zamknięcie okna to nie to samo co zakończenie aplikacji.",
-  "setup.use_a_browser_instead": "Użyj przeglądarki"
+  "setup.use_a_browser_instead": "Użyj przeglądarki",
+  "setup.android_app": "Aplikacja na Androida",
+  "setup.android_app_hint": "Telefon lub tablet, pełny ekran, zawsze włączony",
+  "setup.app_tip": "Telefon lub tablet pojawi się na liście po sparowaniu. Później zarządzasz nim w Ustawieniach."
 }

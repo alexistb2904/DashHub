@@ -77,5 +77,10 @@
   "settings.kw_discord": "помощь поддержка вопрос баг контакт сообщество проблема",
   "settings.kw_suggest": "предложение отзыв идея функция запрос баг сообщить контакт",
   "settings.kw_logs": "журнал лог ошибка отладка сбой диагностика проблема отчёт",
-  "settings.kw_macos": "mac разрешение универсальный доступ конфиденциальность безопасность"
+  "settings.kw_macos": "mac разрешение универсальный доступ конфиденциальность безопасность",
+  "settings.screen_name": "Название",
+  "settings.screen_name_placeholder": "Планшет в гостиной",
+  "settings.screen_can": "Что он может",
+  "settings.cast_always_controls": "Экран Cast всегда может нажимать кнопки.",
+  "settings.screen_remove_confirm": "Удалить этот экран?"
 }

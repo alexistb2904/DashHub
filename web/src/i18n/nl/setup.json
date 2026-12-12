@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Adres invullen",
   "setup.if_yours_isnt_listed": "Als het jouwe er niet bij staat",
   "setup.your_screen": "Je scherm",
-  "setup.a_screen_near_you_becomes": "Een scherm bij jou in de buurt wordt een Stream Deck voor deze pc: een Nest Hub, een tablet of een andere computer. De installatie duurt twee minuten en je kunt alles later wijzigen in de editor.",
+  "setup.a_screen_near_you_becomes": "Een scherm bij jou in de buurt wordt een Stream Deck voor deze pc: een tablet, een telefoon, een Nest Hub of een andere computer. De installatie duurt twee minuten en je kunt alles later wijzigen in de editor.",
   "setup.still_in_oauth2_copy_the_client": "Ga terug naar boven op dezelfde pagina, klik onder Client ID op Copy en plak het in het veld hieronder.",
   "setup.discord_public_client": "Zet, nog steeds in OAuth2, Public Client aan en klik op Save Changes. Zonder dit vraagt Discord je ongeveer eens per week om DashHub opnieuw goed te keuren. Het Client Secret heb je niet nodig, dus laat het met rust.",
   "setup.once_the_page_shows_on_a": "Zodra de pagina op een Cast-apparaat staat, zet DashHub hem vanzelf terug als het apparaat hem laat vallen.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Je pagina's verschijnen hier",
   "setup.system": "Systeem",
   "setup.this_takes_a_few_seconds": "Dit duurt een paar seconden",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub verschijnt op een Google Cast-apparaat met een scherm, zoals een Nest Hub, of in de browser van elk apparaat op je netwerk.",
+  "setup.dashhub_shows_up_on_a_cast": "Waarop wil je je pagina's tonen? Kies het soort scherm dat je hebt. Je kunt er later meer toevoegen in Instellingen.",
   "setup.cast_device": "Cast-apparaat",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, tv",
   "setup.web_browser": "Browser",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (desktop)",
   "setup.mac_login": "Inlogonderdelen en achtergrondactiviteit",
   "setup.mac_login_hint": "Als je in DashHub starten bij inloggen aanzet, controleer dan of macOS DashHub op de achtergrond laat draaien. Het venster sluiten is niet hetzelfde als de app stoppen.",
-  "setup.use_a_browser_instead": "Liever een browser gebruiken"
+  "setup.use_a_browser_instead": "Liever een browser gebruiken",
+  "setup.android_app": "Android-app",
+  "setup.android_app_hint": "Telefoon of tablet, schermvullend, blijft aan",
+  "setup.app_tip": "De telefoon of tablet verschijnt in de lijst zodra hij gekoppeld is. Je beheert hem later in Instellingen."
 }

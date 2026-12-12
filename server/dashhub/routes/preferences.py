@@ -11,7 +11,7 @@ from aiohttp import web
 
 from ..android import SCREEN_PREFIX
 from .. import i18n, whatsnew
-from ..cast import CastKeeper, cast_url
+from ..cast import SHOW, CastKeeper, cast_url
 from ..market import app_version
 from ..updates import ACTIONS
 from ..paths import KEYBOARDS, LOG, local_ip, port_free, raw_settings, save_settings
@@ -44,13 +44,13 @@ def _clients(value, errors):
         if not _ipv4(ip) or ip.startswith("127.") or ip == "0.0.0.0" or can not in ROLES[1:]:
             errors.append(i18n.t("core.invalid_device_address_ip", ip=ip or "?"))
             continue
-        out[ip] = {"ip": ip, "can": can, "commands": client.get("commands") is not False, **_rail(client)}
+        show = client.get("show")
+        out[ip] = {"ip": ip, "can": can, "name": str(client.get("name") or "")[:80],
+                   "show": show if isinstance(show, str) and SHOW.fullmatch(show) else "",
+                   "commands": client.get("commands") is not False, **_rail(client)}
     if len(out) > 64:
         errors.append(i18n.t("core.too_many_devices"))
     return list(out.values())
-
-
-SHOW = re.compile(r"profile:[\w-]{1,64}|pages:[\w-]{1,64}(,[\w-]{1,64}){0,99}")
 
 
 def _casts(value, errors):
@@ -272,7 +272,9 @@ async def put_settings(req):
         _sync_casts(app)
     if "casts" in patch or "clients" in patch or "others" in patch:
         host.publish("state", dict(host.state))
-        host.publish("deck", host.deck, {s["ip"] for s in (*saved["casts"], *saved["clients"])})
+        # The screen's rights and pages changed: it reloads its manifest, so a view-only screen can control at once.
+        host.publish("deck", host.deck)
+        host.publish("manifest", {})
     _announce(app, "settings")
     resolved_pc = saved["pc_ip"] if saved["pc_ip"] != "auto" else local_ip(saved["hub_ip"] or "192.168.0.1")
     restart = saved["port"] != running["port"] or resolved_pc != running["pc_ip"]

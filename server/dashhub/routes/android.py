@@ -10,7 +10,7 @@ routes = web.RouteTableDef()
 @routes.get("/api/admin/android")
 async def status(req):
     bridge = req.app["android"]
-    return web.json_response({"adb": bool(bridge.adb_path()), "active": bridge.serial},
+    return web.json_response({"adb": bool(bridge.adb_path()), "active": bridge.serial, "install": bridge.install},
                              headers={"Cache-Control": "no-store"})
 
 
@@ -38,13 +38,15 @@ async def android_action(req):
                     if not isinstance(profile, str) or len(profile) > 128:
                         raise web.HTTPBadRequest()
                     await bridge.start(req.app["settings"], body.get("serial"), profile, req.app["companion"].issue)
+                case "install":
+                    bridge.begin_install(body.get("serial"))
                 case "stop":
                     await bridge.stop(req.app["settings"])
                     companion.sweep(bridge.screen)
                 case _:
                     raise web.HTTPBadRequest()
         except AdbError as error:
-            if action in ("scan", "pair", "connect", "open", "stop"):
+            if action in ("scan", "pair", "connect", "open", "install", "stop"):
                 companion.log(f"ADB {action} failed", reason=str(error))
             return web.json_response({"error": str(error)}, status=422)
     companion.log(f"ADB {action} succeeded")

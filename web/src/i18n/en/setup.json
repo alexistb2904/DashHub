@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Enter an address",
   "setup.if_yours_isnt_listed": "If yours isn't listed",
   "setup.your_screen": "Your screen",
-  "setup.a_screen_near_you_becomes": "A screen near you becomes a Stream Deck for this PC: a Nest Hub, a tablet or another computer. Setup takes two minutes, and you can change everything later in the editor.",
+  "setup.a_screen_near_you_becomes": "A screen near you becomes a Stream Deck for this PC: a tablet, a phone, a Nest Hub or another computer. Setup takes two minutes, and you can change everything later in the editor.",
   "setup.still_in_oauth2_copy_the_client": "Back at the top of the same page, under Client ID, click Copy and paste it in the field below.",
   "setup.discord_public_client": "Still in OAuth2, turn on Public Client and click Save Changes. Without it, Discord asks you to approve DashHub again about once a week. You don't need the Client Secret, so leave it alone.",
   "setup.once_the_page_shows_on_a": "Once the page shows on a Cast device, DashHub puts it back on its own if the device drops it.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Your pages will show up here",
   "setup.system": "System",
   "setup.this_takes_a_few_seconds": "This takes a few seconds",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub shows up on a Google Cast device with a screen, like a Nest Hub, or in the browser of any device on your network.",
+  "setup.dashhub_shows_up_on_a_cast": "What will show your pages? Pick the kind of screen you have. You can add others later in Settings.",
   "setup.cast_device": "Cast device",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Browser",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (desktop)",
   "setup.mac_login": "Login items and background activity",
   "setup.mac_login_hint": "If you enable start at sign-in in DashHub, check that macOS allows DashHub to run in the background. Closing the window is not the same as quitting the app.",
-  "setup.use_a_browser_instead": "Use a browser instead"
+  "setup.use_a_browser_instead": "Use a browser instead",
+  "setup.android_app": "Android app",
+  "setup.android_app_hint": "Phone or tablet, full screen, stays on",
+  "setup.app_tip": "The phone or tablet shows up in the list once it's paired. You can manage it later in Settings."
 }

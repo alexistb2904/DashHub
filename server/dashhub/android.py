@@ -10,15 +10,21 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urlencode
 
+import aiohttp
 from aiohttp import web
 
 SCREEN_PREFIX = "android-usb:"
 COOKIE = "dashhub_usb"
-ACTIVITY = "com.dashhub.companion/.MainActivity"
+PACKAGE = "com.dashhub.companion"
+ACTIVITY = f"{PACKAGE}/.MainActivity"
+RELEASE = "https://api.github.com/repos/alexistb2904/DashHub/releases/latest"
+DOWNLOADS = "https://github.com/alexistb2904/DashHub/releases/download/"
+APK_LIMIT = 80 * 1024 * 1024
 LAN = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 SERIAL = re.compile(r"[A-Za-z0-9._:\[\]-]{1,150}", re.ASCII)
 
@@ -67,6 +73,8 @@ class AndroidBridge:
         self.serial = None
         self.bootstrap = self.session = self.screen = ""
         self.expires = 0.0
+        self.install = None
+        self.installer = None
 
     @staticmethod
     def adb_path():
@@ -89,20 +97,81 @@ class AndroidBridge:
         name = "adb.exe" if sys.platform == "win32" else "adb"
         return next((found for root in roots if (found := shutil.which(str(root / "platform-tools" / name)))), None)
 
-    async def adb(self, *args, input_text=None):
+    async def adb(self, *args, input_text=None, timeout=10):
         path = self.adb_path()
         if not path:
             raise AdbError("missing")
         try:
             result = await asyncio.to_thread(subprocess.run, [path, *args], input=input_text,
-                                             capture_output=True, encoding="utf-8", errors="replace", timeout=10,
+                                             capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
                                              creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
         except (OSError, subprocess.TimeoutExpired):
             raise AdbError("command") from None
         return _verify_adb(result.stdout, result.stderr, result.returncode)
 
     async def devices(self):
-        return parse_devices(await self.adb("devices", "-l"))
+        found = parse_devices(await self.adb("devices", "-l"))
+        for device in found:
+            if device["state"] == "device":
+                try:
+                    listed = await self.adb("-s", device["serial"], "shell", "pm", "list", "packages", PACKAGE)
+                    device["installed"] = f"package:{PACKAGE}" in listed.split()
+                except AdbError:
+                    device["installed"] = None
+        return found
+
+    def begin_install(self, serial):
+        if not isinstance(serial, str) or not SERIAL.fullmatch(serial):
+            raise AdbError("device")
+        if self.install and self.install["phase"] in ("download", "install"):
+            return
+        self.install = {"serial": serial, "phase": "download", "progress": 0.0}
+        self.installer = asyncio.create_task(self._install(serial, self.install))
+
+    async def _install(self, serial, state):
+        """Fetch the companion APK from the latest GitHub release and push it with adb install."""
+        path = None
+        try:
+            timeout = aiohttp.ClientTimeout(total=600, connect=15, sock_read=30)
+            async with aiohttp.ClientSession(trust_env=True, timeout=timeout) as http:
+                async with http.get(RELEASE, headers={"Accept": "application/vnd.github+json"}) as res:
+                    if res.status != 200:
+                        raise AdbError("download")
+                    release = await res.json()
+                asset = next((a for a in release.get("assets", []) if str(a.get("name", "")).lower().endswith(".apk")), None)
+                if not asset:
+                    raise AdbError("no_apk")
+                url, size = str(asset.get("browser_download_url", "")), int(asset.get("size") or 0)
+                if not url.startswith(DOWNLOADS) or size > APK_LIMIT:
+                    raise AdbError("download")
+                fd, path = tempfile.mkstemp(suffix=".apk")
+                with os.fdopen(fd, "wb") as out:
+                    async with http.get(url) as res:
+                        if res.status != 200:
+                            raise AdbError("download")
+                        total, got = size or res.content_length or 0, 0
+                        async for chunk in res.content.iter_chunked(256 * 1024):
+                            got += len(chunk)
+                            if got > APK_LIMIT:
+                                raise AdbError("download")
+                            out.write(chunk)
+                            state["progress"] = round(got / total, 3) if total else 0.0
+            state.update(phase="install", progress=1.0)
+            try:
+                await self.adb("-s", serial, "install", "-r", path, timeout=240)
+            except AdbError:
+                raise AdbError("install") from None
+            state["phase"] = "done"
+        except AdbError as error:
+            state.update(phase="error", error=str(error))
+        except (aiohttp.ClientError, TimeoutError, OSError, ValueError, TypeError, AttributeError):
+            state.update(phase="error", error="download")
+        finally:
+            if path:
+                try:
+                    os.unlink(path)
+                except OSError:
+                    pass
 
     def is_request(self, req):
         addr = req.transport.get_extra_info("sockname") if req.transport else None

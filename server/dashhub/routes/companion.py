@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from aiohttp import web
 
-from ..companion import clean_settings
+from ..companion import clean_screen, clean_settings, integer
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -63,7 +63,14 @@ async def sync(req):
         service.rejected("not_paired", _link(req))
         return reply({"error": "not_paired"}, 401)
     body = await json_body(req)
-    return reply(service.sync(uid, body, _link(req), req.remote))
+    result = service.sync(uid, body, _link(req), req.remote)
+    # A waiting device gets nothing new now: hold the answer until the PC changes something for it.
+    if integer(body.get("wait"), 1, 60) and result["revision"] == body.get("ack") and "action" not in result:
+        await service.wait(uid, body["wait"])
+        if uid in service.devices:
+            # The settings this request carried may be stale by now: a newer sync could have sent fresher ones.
+            result = service.sync(uid, {k: v for k, v in body.items() if k != "settings"}, _link(req), req.remote)
+    return reply(result)
 
 
 def _url(req, ticket):
@@ -88,6 +95,18 @@ async def qr(req):
     return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers=NO_STORE)
 
 
+RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest"
+
+
+@routes.get("/api/admin/companion/download-qr")
+async def download_qr(req):
+    import segno
+
+    out = io.BytesIO()
+    segno.make(RELEASES, error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
+    return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
+
+
 @routes.get("/api/admin/companion")
 async def devices(req):
     service = req.app["companion"]
@@ -99,11 +118,18 @@ async def patch(req):
     service, uid = req.app["companion"], req.match_info["device"]
     if uid not in service.devices:
         raise web.HTTPNotFound()
+    body = await json_body(req)
     try:
-        service.patch(uid, clean_settings(await json_body(req), strict=True))
+        screen = clean_screen(body.pop("screen")) if "screen" in body else None
+        service.patch(uid, clean_settings(body, strict=True), screen)
     except ValueError:
         return reply({"error": "settings"}, 400)
-    return reply(service.view(uid, link=req.app["android"].screen))
+    view = service.view(uid, link=req.app["android"].screen)
+    host = req.app.get("host")
+    if screen and host and view["address"]:
+        host.publish("deck", host.deck, {view["address"]})
+        host.publish("manifest", {}, {view["address"]})
+    return reply(view)
 
 
 @routes.delete("/api/admin/companion/{device}")

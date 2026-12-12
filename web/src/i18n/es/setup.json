@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Escribir una dirección",
   "setup.if_yours_isnt_listed": "Si el tuyo no aparece",
   "setup.your_screen": "Tu pantalla",
-  "setup.a_screen_near_you_becomes": "Una pantalla cerca de ti se convierte en un Stream Deck para este PC: un Nest Hub, una tablet u otro equipo. La configuración lleva dos minutos y puedes cambiarlo todo después en el editor.",
+  "setup.a_screen_near_you_becomes": "Una pantalla cerca de ti se convierte en un Stream Deck para este PC: una tablet, un teléfono, un Nest Hub u otro equipo. La configuración lleva dos minutos y puedes cambiarlo todo después en el editor.",
   "setup.still_in_oauth2_copy_the_client": "Arriba en la misma página, en Client ID, haz clic en Copy y pégalo en el campo de abajo.",
   "setup.discord_public_client": "Todavía en OAuth2, activa Public Client y haz clic en Save Changes. Sin él, Discord te pide que vuelvas a aprobar DashHub aproximadamente una vez por semana. No necesitas el Client Secret, así que no lo toques.",
   "setup.once_the_page_shows_on_a": "Cuando la página se muestra en un dispositivo Cast, DashHub la vuelve a poner sola si el dispositivo la quita.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Tus páginas aparecerán aquí",
   "setup.system": "Sistema",
   "setup.this_takes_a_few_seconds": "Esto tarda unos segundos",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub se muestra en un dispositivo Google Cast con pantalla, como un Nest Hub, o en el navegador de cualquier dispositivo de tu red.",
+  "setup.dashhub_shows_up_on_a_cast": "¿Dónde quieres ver tus páginas? Elige el tipo de pantalla que tienes. Podrás añadir otras más tarde en Ajustes.",
   "setup.cast_device": "Dispositivo Cast",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Navegador",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (escritorio)",
   "setup.mac_login": "Ítems de inicio y actividad en segundo plano",
   "setup.mac_login_hint": "Si activas el inicio con la sesión en DashHub, comprueba que macOS permite a DashHub ejecutarse en segundo plano. Cerrar la ventana no es lo mismo que salir de la app.",
-  "setup.use_a_browser_instead": "Usar un navegador"
+  "setup.use_a_browser_instead": "Usar un navegador",
+  "setup.android_app": "App de Android",
+  "setup.android_app_hint": "Teléfono o tablet, pantalla completa, siempre encendida",
+  "setup.app_tip": "El teléfono o la tablet aparece en la lista una vez vinculado. Podrás gestionarlo más tarde en Ajustes."
 }

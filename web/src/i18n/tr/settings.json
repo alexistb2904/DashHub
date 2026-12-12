@@ -77,5 +77,10 @@
   "settings.kw_discord": "yardım destek soru hata bug iletişim topluluk sorun",
   "settings.kw_suggest": "öneri geri bildirim fikir özellik isteği hata bildir iletişim",
   "settings.kw_logs": "günlük log hata debug çökme tanılama sorun rapor",
-  "settings.kw_macos": "mac izin erişilebilirlik gizlilik güvenlik"
+  "settings.kw_macos": "mac izin erişilebilirlik gizlilik güvenlik",
+  "settings.screen_name": "Ad",
+  "settings.screen_name_placeholder": "Salondaki tablet",
+  "settings.screen_can": "Neler yapabilir",
+  "settings.cast_always_controls": "Bir Cast ekranı her zaman düğmelere basabilir.",
+  "settings.screen_remove_confirm": "Bu ekran kaldırılsın mı?"
 }

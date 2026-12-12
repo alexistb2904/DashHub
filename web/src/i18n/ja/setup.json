@@ -67,7 +67,7 @@
   "setup.enter_an_address": "アドレスを入力",
   "setup.if_yours_isnt_listed": "一覧にない場合",
   "setup.your_screen": "画面",
-  "setup.a_screen_near_you_becomes": "手元の画面 (Nest Hub、タブレット、別のコンピューター) が、この PC の Stream Deck になります。セットアップは 2 分で終わり、後からエディターですべて変更できます。",
+  "setup.a_screen_near_you_becomes": "手元の画面 (タブレット、スマートフォン、Nest Hub、別のコンピューター) が、この PC の Stream Deck になります。セットアップは 2 分で終わり、後からエディターですべて変更できます。",
   "setup.still_in_oauth2_copy_the_client": "同じページの上部に戻り、Client ID の下の Copy をクリックして、下の欄に貼り付けます。",
   "setup.discord_public_client": "OAuth2 のまま Public Client をオンにして Save Changes をクリックします。オンにしないと、Discord は約 1 週間に 1 回、DashHub をもう一度承認するよう求めます。Client Secret は不要なので、そのままにしておきます。",
   "setup.once_the_page_shows_on_a": "ページが Cast デバイスに表示された後は、デバイスが表示をやめても DashHub が自動で表示し直します。",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "ここにページが表示されます",
   "setup.system": "システム",
   "setup.this_takes_a_few_seconds": "数秒かかります",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub は、Nest Hub など画面付きの Google Cast デバイスや、ネットワーク上の任意のデバイスのブラウザーに表示されます。",
+  "setup.dashhub_shows_up_on_a_cast": "ページをどこに表示しますか？お持ちの画面の種類を選んでください。ほかの画面はあとから設定で追加できます。",
   "setup.cast_device": "Cast デバイス",
   "setup.nest_hub_chromecast_tv": "Nest Hub、Chromecast、テレビ",
   "setup.web_browser": "ブラウザー",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (デスクトップ)",
   "setup.mac_login": "ログイン項目とバックグラウンドアクティビティ",
   "setup.mac_login_hint": "DashHub でサインイン時の起動を有効にする場合は、macOS で DashHub のバックグラウンド実行が許可されているか確認してください。ウィンドウを閉じても、アプリは終了しません。",
-  "setup.use_a_browser_instead": "代わりにブラウザーを使う"
+  "setup.use_a_browser_instead": "代わりにブラウザーを使う",
+  "setup.android_app": "Android アプリ",
+  "setup.android_app_hint": "スマートフォンやタブレットで全画面、常時表示",
+  "setup.app_tip": "ペアリングが終わると、スマートフォンやタブレットがリストに表示されます。あとから設定で管理できます。"
 }

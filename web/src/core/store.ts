@@ -54,7 +54,7 @@ export type Deck = {
 	apis?: ApiSource[];
 	automations?: any[];
 	sounds?: Record<string, string>;
-	screen?: Rail;
+	screen?: Rail & { show?: string };
 };
 export type Side = "left" | "right" | "top" | "bottom";
 export type Rail = { side?: Side; size?: number };
@@ -156,7 +156,13 @@ function savedChoice(): Choice {
 /** What the PC chose for this Cast screen, from the address it opened: one profile or some pages. */
 const pinned = typeof location === "undefined" ? null : new URLSearchParams(location.search);
 const pinnedProfile = pinned?.get("profile");
-export const pinnedPages = pinned?.get("pages")?.split(",") ?? [];
+const urlPages = pinned?.get("pages")?.split(",") ?? [];
+/** What the PC set for this screen in its settings: "profile:<id>" or "pages:<id>,<id>", for a screen whose address pins nothing. */
+function screenShow(kind: "profile" | "pages") {
+	const show = deck.value?.screen?.show ?? "";
+	return show.startsWith(`${kind}:`) ? show.slice(kind.length + 1).split(",") : [];
+}
+export const pinnedPages = computed(() => (urlPages.length ? urlPages : screenShow("pages")));
 /** This screen's profile, kept in its own browser: each screen picks its own. */
 export const profileChoice = signal<Choice>(
 	pinnedProfile ? { active: pinnedProfile, manual: true, locked: true, follow: false } : typeof localStorage === "undefined" ? START : savedChoice()
@@ -166,7 +172,11 @@ if (typeof localStorage !== "undefined")
 		const { active, manual, locked, follow } = profileChoice.value;
 		localStorage.setItem(CHOICE_KEY, JSON.stringify({ version: 2, active, manual, locked, follow }));
 	});
-export const effectiveProfile = computed(() => activeProfile(deck.value?.profiles ?? [], profileChoice.value, deck.value?.defaultProfile));
+export const effectiveProfile = computed(() => {
+	const forced = pinnedProfile ? undefined : screenShow("profile")[0];
+	const choice = forced ? { active: forced, manual: true, locked: true, follow: false } : profileChoice.value;
+	return activeProfile(deck.value?.profiles ?? [], choice, deck.value?.defaultProfile);
+});
 export const enabledPlugins = computed(() => new Set(plugins.value.filter((p) => p.enabled).map((p) => p.id)));
 /** The pages this screen shows: its profile's, or all of them (always all in the editor). */
 export const shownPages = computed(() => {
@@ -175,7 +185,7 @@ export const shownPages = computed(() => {
 	if (editing.value) return d.pages;
 	const enabled = enabledPlugins.value;
 	const pages = d.pages.filter((p) => !p.requires || enabled.has(p.requires));
-	const only = d.pages.filter((p) => pinnedPages.includes(p.id));
+	const only = d.pages.filter((p) => pinnedPages.value.includes(p.id));
 	if (only.length) return only;
 	return pagesOf(pages.length ? pages : d.pages, d.profiles ?? [], effectiveProfile.value);
 });

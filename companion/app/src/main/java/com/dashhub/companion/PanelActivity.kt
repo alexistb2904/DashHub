@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
@@ -32,16 +31,18 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.widget.TextViewCompat
+import com.google.android.material.button.MaterialButton
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.Executors
+import com.google.android.material.R as M
 
 class PanelActivity : Activity() {
     private lateinit var panel: WebView
@@ -50,11 +51,12 @@ class PanelActivity : Activity() {
     private lateinit var clock: TextView
     private lateinit var connection: LinearLayout
     private lateinit var connectionHint: TextView
-    private lateinit var retryButton: Button
+    private lateinit var retryButton: MaterialButton
     private lateinit var address: URI
     private lateinit var resumeUrl: String
     private val handler = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
+    private val syncWorker = Executors.newSingleThreadExecutor()
     private val storage by lazy { PanelPreferences(this) }
     private var prefs = org.json.JSONObject()
     private val device by lazy { DeviceState(this) }
@@ -237,44 +239,32 @@ class PanelActivity : Activity() {
         setPadding(dp(24), dp(24), dp(24), dp(24))
         setBackgroundColor(Color.rgb(16, 14, 19))
         addView(TextView(context).apply {
+            TextViewCompat.setTextAppearance(this, M.style.TextAppearance_Material3_HeadlineSmall)
             text = getString(R.string.waiting_for_pc)
-            textSize = 22f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(Color.rgb(241, 231, 228))
             gravity = Gravity.CENTER
         })
         connectionHint = TextView(context).apply {
+            TextViewCompat.setTextAppearance(this, M.style.TextAppearance_Material3_BodyLarge)
             text = getString(if (usbSession) R.string.waiting_usb else R.string.waiting_lan)
-            textSize = 15f
             setTextColor(Color.rgb(191, 179, 185))
             gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, dp(12))
+            maxWidth = dp(420)
+            setPadding(0, dp(8), 0, dp(20))
         }
         addView(connectionHint)
-        retryButton = Button(context).apply {
+        retryButton = MaterialButton(context).apply {
             text = getString(R.string.try_again)
-            setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(107, 26, 34), 10)
-            setPadding(dp(18), 0, dp(18), 0)
             setOnClickListener {
                 wake()
                 reloadPanel()
             }
         }
-        addView(retryButton, LinearLayout.LayoutParams(-2, dp(48)))
-        addView(Button(context).apply {
+        addView(retryButton)
+        addView(MaterialButton(context, null, M.attr.materialButtonTonalStyle).apply {
             setText(R.string.device_settings)
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = rounded(Color.rgb(37, 33, 42), 10)
-            setPadding(dp(18), 0, dp(18), 0)
             setOnClickListener { openSettings() }
-        }, LinearLayout.LayoutParams(-2, dp(48)).apply { topMargin = dp(8) })
-    }
-
-    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(radius).toFloat()
+        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
@@ -309,10 +299,9 @@ class PanelActivity : Activity() {
     }
 
     private fun applyAwake() {
-        val charging = device.charging()
-        val hold = prefs.optString("awake") == "always" || (prefs.optString("awake") == "charging" && charging)
-        val protect = prefs.optBoolean("batteryProtection") && (!charging || (device.batteryPercent() ?: 100) < 20)
-        if (hold && !protect) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val hold = holdScreen(prefs.optString("awake"), device.charging(), device.batteryPercent(),
+            prefs.optBoolean("batteryProtection"), prefs.optInt("batteryFloor"))
+        if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -490,12 +479,12 @@ class PanelActivity : Activity() {
         val state = device.snapshot()
         val settings = storage.displaySettings(prefs)
         val generation = probeGeneration
-        worker.execute {
+        syncWorker.execute {
             val paired = runCatching {
                 current ?: CompanionClient.pair(PairingLink("${address.scheme}://${address.rawAuthority}/", ticket!!))
             }
             val result = paired.fold(
-                onSuccess = { runCatching { CompanionClient.sync(it, state, settings, revision, actionAck) } },
+                onSuccess = { runCatching { CompanionClient.sync(it, state, settings, revision, actionAck, wait = 20) } },
                 onFailure = { Result.failure(it) },
             )
             handler.post {
@@ -522,32 +511,30 @@ class PanelActivity : Activity() {
                 reportSync("sync connected")
                 val nextRevision = response.optLong("revision", -1L)
                 val remote = response.optJSONObject("settings")
-                if (nextRevision > revision && remote != null) {
-                    val oldPin = prefs.optBoolean("pinScreen")
-                    val nextPrefs = storage.remoteSettings(prefs, remote)
-                    if (storage.save(nextPrefs)) {
-                        prefs = nextPrefs
-                        val newPin = prefs.optBoolean("pinScreen")
-                        if (newPin && !oldPin) applyScreenPin()
-                        if (!newPin && oldPin && pinPrompted) {
-                            runCatching { stopLockTask() }
-                            pinPrompted = false
-                        }
-                        device.applyAudio(remote)
-                        applyAwake()
-                        applyImmersive()
-                        root.requestApplyInsets()
-                        setBrightness(dimReason.isNotEmpty())
-                        if (dimReason.isNotEmpty()) refreshClock()
-                        if (!prefs.optBoolean("oled")) {
-                            panel.translationX = 0f
-                            panel.translationY = 0f
-                        }
-                        if (usbSession) {
-                            usbAck = nextRevision
-                            LiveUsbPanel.ack = nextRevision
-                        } else storage.acknowledge(nextRevision)
+                val oldPin = prefs.optBoolean("pinScreen")
+                val nextPrefs = storage.adopt(prefs, response, revision)
+                if (nextPrefs != null) {
+                    prefs = nextPrefs
+                    val newPin = prefs.optBoolean("pinScreen")
+                    if (newPin && !oldPin) applyScreenPin()
+                    if (!newPin && oldPin && pinPrompted) {
+                        runCatching { stopLockTask() }
+                        pinPrompted = false
                     }
+                    device.applyAudio(remote!!)
+                    applyAwake()
+                    applyImmersive()
+                    root.requestApplyInsets()
+                    setBrightness(dimReason.isNotEmpty())
+                    if (dimReason.isNotEmpty()) refreshClock()
+                    if (!prefs.optBoolean("oled")) {
+                        panel.translationX = 0f
+                        panel.translationY = 0f
+                    }
+                    if (usbSession) {
+                        usbAck = nextRevision
+                        LiveUsbPanel.ack = nextRevision
+                    } else storage.acknowledge(nextRevision)
                 }
                 val command = response.optJSONObject("action")?.let {
                     panelAction(it.optString("id"), it.optString("kind"))
@@ -558,7 +545,8 @@ class PanelActivity : Activity() {
                     CompanionClient.sendReceipt(paired.getOrThrow(), device.snapshot(), storage.displaySettings(prefs),
                         if (usbSession) usbAck else storage.ack(), receipt)
                 }
-                handler.postDelayed(sync, 3_000)
+                // A pending action makes the PC answer at once: slow down until the screen can take it.
+                handler.postDelayed(sync, if (response.has("action")) 3_000 else 250)
             }
         }
     }
@@ -592,6 +580,7 @@ class PanelActivity : Activity() {
         if (!::panel.isInitialized) return
         active = true
         probeGeneration++
+        prefs = storage.read()
         lastTouch = SystemClock.elapsedRealtime()
         applyImmersive()
         applyAwake()
@@ -634,6 +623,7 @@ class PanelActivity : Activity() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         worker.shutdownNow()
+        syncWorker.shutdownNow()
         if (::panel.isInitialized) {
             root.removeView(panel)
             panel.destroy()

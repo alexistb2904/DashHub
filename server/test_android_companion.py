@@ -15,7 +15,9 @@ async def test_http():
 
     async def adb(*args, **_):
         calls.append(args)
-        return "List of devices attached\nABC123 device model:Pixel_7\n" if args[0] == "devices" else "Status: ok"
+        if args[0] == "devices":
+            return "List of devices attached\nABC123 device model:Pixel_7\n"
+        return "package:com.dashhub.companion\n" if "pm" in args else "Status: ok"
 
     async def role(req):
         return web.json_response({"role": req["role"], "see": req["see"], "commands": req["commands"]})
@@ -77,11 +79,57 @@ async def test_http():
                     assert resp.status == 403
             await bridge.stop(settings)
             assert "_android_usb" not in settings
-            assert calls[1][2:4] == ("reverse", "--no-rebind")
-            assert calls[2][2:8] == ("shell", "am", "start", "-W", "-n", "com.dashhub.companion/.MainActivity")
+            commands = [cmd[2:] for cmd in calls if cmd[0] == "-s" and "pm" not in cmd]
+            assert commands[0][:2] == ("reverse", "--no-rebind")
+            assert commands[1][:6] == ("shell", "am", "start", "-W", "-n", "com.dashhub.companion/.MainActivity")
             assert any(cmd[2:4] == ("reverse", "--remove") for cmd in calls)
     finally:
         await bridge.stop(settings)
+        await runner.cleanup()
+
+
+async def test_install():
+    apk = b"PK" + b"x" * 300_000
+
+    async def release(_):
+        return web.json_response({"assets": [{"name": "notes.txt"}, {"name": "DashHub-Companion.apk", "size": len(apk),
+                                              "browser_download_url": f"{base}/download/DashHub-Companion.apk"}]})
+
+    async def download(_):
+        return web.Response(body=apk)
+
+    app = web.Application()
+    app.router.add_get("/release", release)
+    app.router.add_get("/download/DashHub-Companion.apk", download)
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    base = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
+    bridge, pushed = AndroidBridge(), []
+
+    async def adb(*args, **_):
+        if args[0] == "devices":
+            return "List of devices attached\nABC123 device model:Pixel_7\n"
+        if "pm" in args:
+            return ""
+        with open(args[-1], "rb") as file:
+            pushed.append((args[:4], file.read()))
+        return "Performing Streamed Install\nSuccess"
+
+    try:
+        with patch.object(bridge, "adb", adb), patch("dashhub.android.RELEASE", base + "/release"), \
+                patch("dashhub.android.DOWNLOADS", base + "/download/"):
+            assert (await bridge.devices())[0]["installed"] is False
+            bridge.begin_install("ABC123")
+            await asyncio.wait_for(bridge.installer, 10)
+            assert bridge.install == {"serial": "ABC123", "phase": "done", "progress": 1.0}
+            assert pushed == [(("-s", "ABC123", "install", "-r"), apk)]
+        with patch.object(bridge, "adb", adb), patch("dashhub.android.RELEASE", base + "/release"):
+            bridge.begin_install("ABC123")
+            await asyncio.wait_for(bridge.installer, 10)
+            assert bridge.install["error"] == "download", "an APK outside the DashHub releases is never fetched"
+    finally:
         await runner.cleanup()
 
 
@@ -107,4 +155,5 @@ def test_platform_tools():
 if __name__ == "__main__":
     test_platform_tools()
     asyncio.run(test_http())
+    asyncio.run(test_install())
     print(f"Android companion: ADB fixtures and restricted HTTP transport passed ({platform.system()})")

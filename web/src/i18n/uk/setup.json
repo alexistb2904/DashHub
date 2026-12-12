@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Ввести адресу",
   "setup.if_yours_isnt_listed": "Якщо вашого немає в списку",
   "setup.your_screen": "Ваш екран",
-  "setup.a_screen_near_you_becomes": "Екран поруч із вами стає Stream Deck для цього ПК: Nest Hub, планшет або інший комп'ютер. Налаштування займає дві хвилини, а все змінити можна пізніше в редакторі.",
+  "setup.a_screen_near_you_becomes": "Екран поруч із вами стає Stream Deck для цього ПК: планшет, телефон, Nest Hub або інший комп'ютер. Налаштування займає дві хвилини, а все змінити можна пізніше в редакторі.",
   "setup.still_in_oauth2_copy_the_client": "Поверніться вгору тієї самої сторінки, під Client ID натисніть Copy і вставте в поле нижче.",
   "setup.discord_public_client": "Там само, в OAuth2, увімкніть Public Client і натисніть Save Changes. Без нього Discord приблизно раз на тиждень знову просить вас схвалити DashHub. Client Secret не потрібен, його можна не чіпати.",
   "setup.once_the_page_shows_on_a": "Щойно сторінка з'явиться на пристрої Cast, DashHub сам поверне її, якщо пристрій її скине.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Тут з'являться ваші сторінки",
   "setup.system": "Система",
   "setup.this_takes_a_few_seconds": "Це займе кілька секунд",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub показується на пристрої Google Cast з екраном, як-от Nest Hub, або в браузері будь-якого пристрою у вашій мережі.",
+  "setup.dashhub_shows_up_on_a_cast": "Де показувати ваші сторінки? Виберіть тип екрана, який у вас є. Інші можна додати пізніше в налаштуваннях.",
   "setup.cast_device": "Пристрій Cast",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, телевізор",
   "setup.web_browser": "Браузер",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (програма)",
   "setup.mac_login": "Елементи входу й фонова активність",
   "setup.mac_login_hint": "Якщо ви ввімкнули в DashHub запуск під час входу, перевірте, чи macOS дозволяє DashHub працювати у фоні. Закрити вікно — не те саме, що вийти з програми.",
-  "setup.use_a_browser_instead": "Натомість використати браузер"
+  "setup.use_a_browser_instead": "Натомість використати браузер",
+  "setup.android_app": "Застосунок для Android",
+  "setup.android_app_hint": "Телефон або планшет, на весь екран, не гасне",
+  "setup.app_tip": "Після сполучення телефон або планшет з'явиться у списку. Керувати ним можна пізніше в налаштуваннях."
 }

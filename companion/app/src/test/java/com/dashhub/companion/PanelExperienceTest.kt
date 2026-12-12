@@ -13,9 +13,18 @@ class PanelExperienceTest {
         val dedicated = UsageMode.fromKey("dedicated")!!
         assertEquals("charging", dedicated.awake)
         assertTrue(dedicated.autoOpen)
-        assertTrue(dedicated.oled)
         assertEquals(3, dedicated.idleMinutes)
         assertNull(UsageMode.fromKey("launcher"))
+    }
+
+    @Test
+    fun batteryProtectionHoldsTheScreenUntilTheChosenLevel() {
+        assertTrue(holdScreen("always", charging = false, battery = 31, protection = true, floor = 30))
+        assertFalse(holdScreen("always", charging = false, battery = 30, protection = true, floor = 30))
+        assertTrue(holdScreen("always", charging = false, battery = 5, protection = false, floor = 30))
+        assertTrue(holdScreen("always", charging = true, battery = 5, protection = true, floor = 30))
+        assertFalse(holdScreen("charging", charging = false, battery = 90, protection = false, floor = 30))
+        assertFalse(holdScreen("system", charging = true, battery = 90, protection = true, floor = 30))
     }
 
     @Test

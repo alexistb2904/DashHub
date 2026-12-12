@@ -77,5 +77,10 @@
   "settings.kw_discord": "ayuda soporte pregunta error bug contacto comunidad problema",
   "settings.kw_suggest": "sugerencia comentarios idea función petición error informe contacto",
   "settings.kw_logs": "registro error depuración bloqueo diagnóstico problema informe",
-  "settings.kw_macos": "mac permiso accesibilidad privacidad seguridad"
+  "settings.kw_macos": "mac permiso accesibilidad privacidad seguridad",
+  "settings.screen_name": "Nombre",
+  "settings.screen_name_placeholder": "Tableta del salón",
+  "settings.screen_can": "Qué puede hacer",
+  "settings.cast_always_controls": "Una pantalla Cast siempre puede pulsar botones.",
+  "settings.screen_remove_confirm": "¿Quitar esta pantalla?"
 }

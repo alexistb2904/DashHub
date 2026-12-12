@@ -20,7 +20,7 @@ async def run(path):
     service = Companions(path, clock=lambda: now[0])
     bridge = AndroidBridge()
     settings = {"pc_ip": "127.0.0.1", "clients": [], "casts": [], "others": "none",
-                "_companion_access": service.dashboard_access}
+                "_companion_screen": service.screen_for}
 
     @web.middleware
     async def simulate_lan(req, handler):
@@ -74,7 +74,7 @@ async def run(path):
             async with client.post(url, headers=lan, json=payload) as res:
                 assert res.status == 403, "the used pairing ticket must not work twice"
             async with client.get(normal + "/api/test", headers=lan) as res:
-                assert await res.json() == {"role": "view", "commands": False}
+                assert await res.json() == {"role": "view", "commands": True}
             for endpoint in ("/api/test", "/api/admin/companion/pair"):
                 async with client.post(normal + endpoint, headers=lan) as res:
                     assert res.status == 403
@@ -88,10 +88,31 @@ async def run(path):
                 assert res.status == 200
             async with client.patch(edit, json={"enableDebugging": True}) as res:
                 assert res.status == 400
+            async with client.patch(edit, json={"screen": {"can": "admin"}}) as res:
+                assert res.status == 400, "a companion can never be given the PC's own rights"
+            async with client.patch(edit, json={"screen": {"can": "control", "show": "pages:home,music", "side": "top"}}) as res:
+                assert res.status == 200 and (await res.json())["revision"] == 1, "screen rights do not resend native settings"
+            async with client.get(normal + "/api/test", headers=lan) as res:
+                assert await res.json() == {"role": "control", "commands": True}
+            async with client.patch(edit, json={"batteryFloor": 30}) as res:
+                assert (await res.json())["revision"] == 2
             async with client.post(normal + sync, headers=auth, json={"ack": 0, "settings": {"activeBrightness": 20}, "state": {"battery": 40, "charging": True, "network": "wifi", "internet": True, "ringer": "normal"}}) as res:
                 result = await res.json()
-                assert result["revision"] == 1 and result["settings"]["activeBrightness"] == 75
+                assert result["revision"] == 2 and result["settings"]["activeBrightness"] == 75
                 assert result["settings"]["ringer"] == "silent"
+            held = asyncio.ensure_future(client.post(normal + sync, headers=auth, json={"ack": 2, "wait": 20}))
+            await asyncio.sleep(0.2)
+            assert not held.done(), "a device with nothing new waits for a change"
+            async with client.patch(edit, json={"idleMinutes": 5}) as res:
+                assert res.status == 200
+            async with await asyncio.wait_for(held, 3) as res:
+                assert (await res.json())["revision"] == 3, "a PC change answers the waiting device at once"
+            held = asyncio.ensure_future(client.post(normal + sync, headers=auth, json={"ack": 3, "wait": 1, "settings": {"activeBrightness": 30}}))
+            await asyncio.sleep(0.2)
+            async with client.post(normal + sync, headers=auth, json={"ack": 3, "settings": {"activeBrightness": 50}}) as res:
+                assert res.status == 200
+            async with await asyncio.wait_for(held, 3) as res:
+                assert (await res.json())["settings"]["activeBrightness"] == 50, "a held sync never brings back the settings it carried"
             button = edit + "/action"
             async with client.post(button, headers=lan, json={"kind": "open_android_settings"}) as res:
                 assert res.status == 403
@@ -104,16 +125,16 @@ async def run(path):
                 assert (await res.json())["id"] == command["id"]
             async with client.post(button, json={"kind": "open_companion_settings"}) as res:
                 assert res.status == 409
-            async with client.post(normal + sync, headers=auth, json={"ack": 1, "actionAck": {"id": "wrong", "result": "opened"}}) as res:
+            async with client.post(normal + sync, headers=auth, json={"ack": 3, "actionAck": {"id": "wrong", "result": "opened"}}) as res:
                 assert (await res.json())["action"]["id"] == command["id"]
             diagnostics = {"android": "16", "sdk": 36, "appVersion": "0.2.1", "uptimeSeconds": 321,
                            "serial": "PRIVATE-SERIAL"}
-            async with client.post(normal + sync, headers=auth, json={"ack": 1, "state": {"battery": 40, "ringer": "silent", "diagnostics": diagnostics},
+            async with client.post(normal + sync, headers=auth, json={"ack": 3, "state": {"battery": 40, "ringer": "silent", "diagnostics": diagnostics},
                                                                       "actionAck": {"id": command["id"], "result": "opened"}}) as res:
                 assert res.status == 200 and "ringer" not in (await res.json())["settings"]
             async with client.get(normal + "/api/admin/companion") as res:
                 public = (await res.json())["devices"][0]
-                assert public["ack"] == 1 and public["online"] and public["state"]["battery"] == 40
+                assert public["ack"] == 3 and public["online"] and public["screen"]["can"] == "control" and public["state"]["battery"] == 40
                 assert public["action"]["status"] == "opened" and public["connectedSince"] == 1000
                 assert public["state"]["diagnostics"] == {k: v for k, v in diagnostics.items() if k != "serial"}
                 assert public["name"] == "Desk tablet"

@@ -77,5 +77,10 @@
   "settings.kw_discord": "hulp support vraag bug contact community probleem",
   "settings.kw_suggest": "suggestie feedback idee functie verzoek bug melden contact",
   "settings.kw_logs": "logboek log fout debug crash diagnose probleem melden",
-  "settings.kw_macos": "mac toestemming toegankelijkheid privacy beveiliging"
+  "settings.kw_macos": "mac toestemming toegankelijkheid privacy beveiliging",
+  "settings.screen_name": "Naam",
+  "settings.screen_name_placeholder": "Tablet in de woonkamer",
+  "settings.screen_can": "Wat het mag",
+  "settings.cast_always_controls": "Een Cast-scherm kan altijd op knoppen drukken.",
+  "settings.screen_remove_confirm": "Dit scherm verwijderen?"
 }

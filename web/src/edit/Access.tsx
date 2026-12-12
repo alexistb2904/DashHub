@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { say, type Rail, type Side } from "../core/store";
-import { Select, Switch } from "./ui";
+import { say } from "../core/store";
+import { ScreenDialog, screenSummary } from "./ScreenDialog";
 import { getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
 
 const OTHERS: { value: Others; label: string; hint: string }[] = [
@@ -10,26 +10,6 @@ const OTHERS: { value: Others; label: string; hint: string }[] = [
   { value: "view", label: "access.view", hint: "access.any_device_on_your_network_can_see" },
   { value: "control", label: "access.control", hint: "access.any_device_on_your_network_can_press" },
 ];
-const CANS: { value: Can; label: string; hint: string }[] = [
-  { value: "view", label: "access.view", hint: "access.view_means" },
-  { value: "control", label: "access.control", hint: "access.control_means" },
-];
-const SIDES: Side[] = ["left", "right", "top", "bottom"];
-const SIZES = [48, 60, 76, 96];
-
-export function RailPicker({ value, onChange }: { value: Rail; onChange: (rail: Rail) => void }) {
-  return (
-    <span class="row rail-picker">
-      <Select label={t("access.rail_side")} value={value.side ?? "left"}
-        options={SIDES.map((v) => ({ value: v, label: t(`access.side_${v}`) }))}
-        onChange={(v) => onChange({ ...value, side: v as Side })} />
-      <Select label={t("access.rail_size")} value={String(value.size ?? 60)}
-        options={SIZES.map((v, i) => ({ value: String(v), label: t(`access.size_${i}`) }))}
-        onChange={(v) => onChange({ ...value, size: Number(v) })} />
-    </span>
-  );
-}
-
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
 export function useAccess(every = 2000) {
@@ -121,7 +101,9 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [risky, setRisky] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
   const clients = settings.clients;
+  const editing = clients.find((c) => c.ip === open);
   const put = async (next: Client[]) => {
     setBusy(true);
     try {
@@ -152,27 +134,20 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
         ))}
         {clients.map((c) => {
           const on = live.connected.includes(c.ip);
+          const name = c.name || c.ip;
           return (
-            <div class="access-row" role="listitem" key={c.ip}>
-              <span class={`access-dot${on ? " on" : ""}`} title={on ? t("access.connected") : t("access.not_connected")} />
-              <span class="access-ip">{c.ip}</span>
-              <div class="segmented small" role="radiogroup" aria-label={t("access.what_ip_can_do", { ip: c.ip })}>
-                {CANS.map((o) => (
-                  <button type="button" key={o.value} role="radio" aria-checked={c.can === o.value} class={c.can === o.value ? "on" : ""} disabled={busy} title={t(o.hint)}
-                    onClick={() => void put(clients.map((x) => (x.ip === c.ip ? { ...x, can: o.value } : x)))}>{t(o.label)}</button>
-                ))}
-              </div>
-              <label class="access-opt" title={t("access.show_agent_commands_hint")}>
-                <span>{t("access.show_agent_commands")}</span>
-                <Switch checked={c.commands !== false} disabled={busy} label={t("access.show_agent_commands")}
-                  onChange={(v) => void put(clients.map((x) => (x.ip === c.ip ? { ...x, commands: v } : x)))} />
-              </label>
-              <button type="button" class="mini danger" disabled={busy} aria-label={t("access.remove_ip", { ip: c.ip })} title={t("access.remove_ip", { ip: c.ip })}
-                onClick={() => void put(clients.filter((x) => x.ip !== c.ip))}><Icon name="x" size={14} /></button>
-              <span class="access-opt access-rail" title={t("access.rail_hint")}>
-                <span>{t("access.rail")}</span>
-                <RailPicker value={c} onChange={(r) => !busy && void put(clients.map((x) => (x.ip === c.ip ? { ...x, ...r } : x)))} />
-              </span>
+            <div role="listitem" key={c.ip} class="access-row cast-row">
+              <button type="button" class="cast-open" aria-haspopup="dialog" onClick={() => setOpen(c.ip)}>
+                <span class={`access-dot${on ? " ok" : ""}`} />
+                <span class="cast-name">
+                  <strong>{name}</strong>
+                  <span>{screenSummary(c, "browser")}{c.name && ` · ${c.ip}`}</span>
+                </span>
+              </button>
+              <span class={`cast-link${on ? " ok" : ""}`} role="status">{t(on ? "access.connected" : "access.not_connected")}</span>
+              <button type="button" class="mini" aria-label={t("settings.manage_name", { name })} title={t("settings.manage_name", { name })} onClick={() => setOpen(c.ip)}>
+                <Icon name="settings" size={16} />
+              </button>
             </div>
           );
         })}
@@ -200,6 +175,12 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
           <button type="submit" class="btn" disabled={busy || !IPV4.test(draft.trim())}><Icon name="plus" size={16} />{t("access.add")}</button>
         </form>
       </div>
+      {editing && (
+        <ScreenDialog key={editing.ip} kind="browser" title={editing.name ? `${editing.name} · ${editing.ip}` : editing.ip} value={editing} busy={busy}
+          removeLabel={t("access.remove_ip", { ip: editing.ip })} onClose={() => setOpen(null)}
+          onRemove={() => void put(clients.filter((x) => x.ip !== editing.ip)).then(() => setOpen(null))}
+          onSave={(patch) => void put(clients.map((x) => (x.ip === editing.ip ? { ...x, ...patch, can: patch.can ?? x.can } : x))).then(() => setOpen(null))} />
+      )}
       <ul class="hint access-cans">
         <li><b>{t("access.view")}:</b> {t("access.view_means")}</li>
         <li><b>{t("access.control")}:</b> {t("access.control_means")}</li>

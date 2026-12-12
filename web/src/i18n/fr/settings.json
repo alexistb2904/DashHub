@@ -77,5 +77,10 @@
   "settings.kw_discord": "aide support question bug contact communauté problème",
   "settings.kw_suggest": "suggestion retour avis idée fonctionnalité demande bug signaler contact",
   "settings.kw_logs": "journal log erreur debug plantage diagnostic problème rapport",
-  "settings.kw_macos": "mac permission accessibilité confidentialité sécurité"
+  "settings.kw_macos": "mac permission accessibilité confidentialité sécurité",
+  "settings.screen_name": "Nom",
+  "settings.screen_name_placeholder": "Tablette du salon",
+  "settings.screen_can": "Ce qu'il peut faire",
+  "settings.cast_always_controls": "Un écran Cast peut toujours appuyer sur les boutons.",
+  "settings.screen_remove_confirm": "Retirer cet écran ?"
 }

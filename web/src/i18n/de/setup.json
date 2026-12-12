@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Adresse eingeben",
   "setup.if_yours_isnt_listed": "Falls deins nicht aufgeführt ist",
   "setup.your_screen": "Dein Bildschirm",
-  "setup.a_screen_near_you_becomes": "Ein Bildschirm in deiner Nähe wird zum Stream Deck für diesen PC: ein Nest Hub, ein Tablet oder ein anderer Computer. Die Einrichtung dauert zwei Minuten, und du kannst später alles im Editor ändern.",
+  "setup.a_screen_near_you_becomes": "Ein Bildschirm in deiner Nähe wird zum Stream Deck für diesen PC: ein Tablet, ein Smartphone, ein Nest Hub oder ein anderer Computer. Die Einrichtung dauert zwei Minuten, und du kannst später alles im Editor ändern.",
   "setup.still_in_oauth2_copy_the_client": "Oben auf derselben Seite klickst du unter Client ID auf Copy und fügst die ID in das Feld unten ein.",
   "setup.discord_public_client": "Schalte noch in OAuth2 Public Client ein und klicke auf Save Changes. Ohne ihn bittet Discord dich etwa einmal pro Woche erneut, DashHub zu genehmigen. Das Client Secret brauchst du nicht, lass es einfach, wie es ist.",
   "setup.once_the_page_shows_on_a": "Sobald die Seite auf einem Cast-Gerät angezeigt wird, stellt DashHub sie von selbst wieder her, falls das Gerät sie verliert.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Hier erscheinen deine Seiten",
   "setup.system": "System",
   "setup.this_takes_a_few_seconds": "Das dauert ein paar Sekunden",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub erscheint auf einem Google Cast-Gerät mit Bildschirm, etwa einem Nest Hub, oder im Browser jedes Geräts in deinem Netzwerk.",
+  "setup.dashhub_shows_up_on_a_cast": "Worauf sollen deine Seiten erscheinen? Wähle die Art von Bildschirm, die du hast. Weitere kannst du später in den Einstellungen hinzufügen.",
   "setup.cast_device": "Cast-Gerät",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, Fernseher",
   "setup.web_browser": "Browser",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (Desktop)",
   "setup.mac_login": "Anmeldeobjekte und Hintergrundaktivität",
   "setup.mac_login_hint": "Wenn du in DashHub den Start bei der Anmeldung aktivierst, prüfe, ob macOS DashHub im Hintergrund laufen lässt. Das Fenster zu schließen ist nicht dasselbe, wie die App zu beenden.",
-  "setup.use_a_browser_instead": "Stattdessen einen Browser verwenden"
+  "setup.use_a_browser_instead": "Stattdessen einen Browser verwenden",
+  "setup.android_app": "Android-App",
+  "setup.android_app_hint": "Smartphone oder Tablet, Vollbild, bleibt an",
+  "setup.app_tip": "Das Smartphone oder Tablet erscheint nach dem Koppeln in der Liste. Verwalten kannst du es später in den Einstellungen."
 }

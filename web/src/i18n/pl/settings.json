@@ -77,5 +77,10 @@
   "settings.kw_discord": "pomoc wsparcie pytanie błąd bug kontakt społeczność problem",
   "settings.kw_suggest": "sugestia opinia pomysł funkcja prośba błąd zgłoszenie kontakt",
   "settings.kw_logs": "dziennik log błąd debug awaria diagnostyka problem raport",
-  "settings.kw_macos": "mac zgoda dostępność prywatność bezpieczeństwo uprawnienia"
+  "settings.kw_macos": "mac zgoda dostępność prywatność bezpieczeństwo uprawnienia",
+  "settings.screen_name": "Nazwa",
+  "settings.screen_name_placeholder": "Tablet w salonie",
+  "settings.screen_can": "Co może robić",
+  "settings.cast_always_controls": "Ekran Cast zawsze może naciskać przyciski.",
+  "settings.screen_remove_confirm": "Usunąć ten ekran?"
 }

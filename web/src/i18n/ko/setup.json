@@ -67,7 +67,7 @@
   "setup.enter_an_address": "주소 입력",
   "setup.if_yours_isnt_listed": "목록에 없으면",
   "setup.your_screen": "내 화면",
-  "setup.a_screen_near_you_becomes": "Nest Hub, 태블릿, 다른 컴퓨터처럼 가까이 있는 화면이 이 PC의 Stream Deck이 돼요. 설정은 2분이면 끝나고 나중에 편집기에서 모두 바꿀 수 있어요.",
+  "setup.a_screen_near_you_becomes": "태블릿, 휴대폰, Nest Hub, 다른 컴퓨터처럼 가까이 있는 화면이 이 PC의 Stream Deck이 돼요. 설정은 2분이면 끝나고 나중에 편집기에서 모두 바꿀 수 있어요.",
   "setup.still_in_oauth2_copy_the_client": "같은 페이지 위쪽으로 돌아가서 Client ID 아래의 Copy를 클릭하고 아래 칸에 붙여넣으세요.",
   "setup.discord_public_client": "OAuth2에서 Public Client를 켜고 Save Changes를 클릭하세요. 켜지 않으면 Discord가 약 일주일에 한 번 DashHub를 다시 승인하라고 요청해요. Client Secret은 필요 없으니 그대로 두세요.",
   "setup.once_the_page_shows_on_a": "Cast 기기에 페이지가 표시되면 기기가 페이지를 닫아도 DashHub가 자동으로 다시 표시해요.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "여기에 페이지가 표시돼요",
   "setup.system": "시스템",
   "setup.this_takes_a_few_seconds": "몇 초 걸려요",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub는 Nest Hub처럼 화면이 있는 Google Cast 기기나 네트워크에 있는 모든 기기의 브라우저에 표시돼요.",
+  "setup.dashhub_shows_up_on_a_cast": "페이지를 어디에 표시할까요? 가지고 있는 화면 종류를 골라 주세요. 다른 화면은 나중에 설정에서 추가할 수 있어요.",
   "setup.cast_device": "Cast 기기",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "브라우저",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify(데스크톱)",
   "setup.mac_login": "로그인 항목 및 백그라운드 활동",
   "setup.mac_login_hint": "DashHub에서 로그인 시 시작을 켰다면 macOS가 DashHub의 백그라운드 실행을 허용하는지 확인하세요. 창을 닫는 것은 앱을 종료하는 것과 달라요.",
-  "setup.use_a_browser_instead": "대신 브라우저 사용"
+  "setup.use_a_browser_instead": "대신 브라우저 사용",
+  "setup.android_app": "Android 앱",
+  "setup.android_app_hint": "휴대폰 또는 태블릿, 전체 화면, 항상 켜짐",
+  "setup.app_tip": "페어링이 끝나면 휴대폰이나 태블릿이 목록에 나타나요. 나중에 설정에서 관리할 수 있어요."
 }

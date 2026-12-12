@@ -4,8 +4,11 @@ import { Icon } from "../core/icons";
 import { api, deck } from "../core/store";
 import { Select, Setting } from "./ui";
 
-type Device = { serial: string; state: "device" | "unauthorized" | "offline"; model: string; wireless: boolean };
+type Device = { serial: string; state: "device" | "unauthorized" | "offline"; model: string; wireless: boolean; installed?: boolean | null };
 type AndroidResult = { devices?: Device[]; error?: string };
+type Install = { serial: string; phase: "download" | "install" | "done" | "error"; progress: number; error?: string };
+type Status = { adb: boolean; active: string | null; install?: Install | null };
+const ERRORS = ["missing", "address", "device", "code", "command", "unavailable", "app", "no_apk", "download", "install"];
 
 export function AndroidDebugTools() {
   const [opened, setOpened] = useState(false);
@@ -18,14 +21,27 @@ export function AndroidDebugTools() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState(false);
+  const [install, setInstall] = useState<Install | null>(null);
   const profiles = deck.value?.profiles ?? [];
   useEffect(() => {
     if (!opened) return;
     const request = new AbortController();
-    void api<{ adb: boolean; active: string | null }>("GET", "/api/admin/android", undefined, request.signal)
-      .then(({ adb, active }) => { setAvailable(adb); setActive(active); }, () => {});
+    void api<Status>("GET", "/api/admin/android", undefined, request.signal)
+      .then(({ adb, active, install }) => { setAvailable(adb); setActive(active); setInstall(install ?? null); }, () => {});
     return () => request.abort();
   }, [opened]);
+
+  const installing = install?.phase === "download" || install?.phase === "install";
+  useEffect(() => {
+    if (!installing) return;
+    const timer = setInterval(() => {
+      void api<Status>("GET", "/api/admin/android").then(async (next) => {
+        setInstall(next.install ?? null);
+        if (next.install?.phase === "done") setDevices((await api<AndroidResult>("POST", "/api/admin/android", { action: "scan" })).devices ?? []);
+      }, () => {});
+    }, 700);
+    return () => clearInterval(timer);
+  }, [installing]);
 
   async function action(kind: string, extra: object = {}) {
     if (busy) return;
@@ -33,12 +49,13 @@ export function AndroidDebugTools() {
     setError(false);
     setStatus("");
     try {
-      const current = await api<{ adb: boolean; active: string | null }>("GET", "/api/admin/android");
+      const current = await api<Status>("GET", "/api/admin/android");
       setAvailable(current.adb);
       setActive(current.active);
       if (!current.adb && kind !== "stop") return;
       const out = await api<AndroidResult>("POST", "/api/admin/android", { action: kind, ...extra });
       if (out.devices) setDevices(out.devices);
+      if (kind === "install") setInstall({ serial: String((extra as { serial: string }).serial), phase: "download", progress: 0 });
       if (kind === "open" && "serial" in extra) {
         setActive(String(extra.serial));
         setStatus(t("android.accept_phone"));
@@ -60,7 +77,7 @@ export function AndroidDebugTools() {
       let key = "command";
       try {
         const parsed = JSON.parse(msg) as AndroidResult;
-        if (parsed.error && ["missing", "address", "device", "code", "command", "unavailable", "app"].includes(parsed.error)) key = parsed.error;
+        if (parsed.error && ERRORS.includes(parsed.error)) key = parsed.error;
       } catch { /* Older servers may return plain text. */ }
       setError(true);
       const errors: Record<string, string> = {
@@ -88,12 +105,22 @@ export function AndroidDebugTools() {
         { value: "", label: t("android.default_profile") },
         ...profiles.map((p) => ({ value: p.id, label: p.name })),
       ]} onChange={setProfile} />}
-      {found?.map((d) => <div class="row" key={d.serial}>
-        <span>{d.model || d.serial}</span>
-        {d.state === "device"
-          ? <button type="button" class="btn" disabled={busy} onClick={() => void action("open", { serial: d.serial, profile })}>{t("android.open")}</button>
-          : <span class="hint">{d.state === "unauthorized" ? t("android.authorize") : t("android.offline")}</span>}
-      </div>)}
+      {found?.map((d) => {
+        const mine = install?.serial === d.serial ? install : null;
+        const missing = d.state === "device" && d.installed === false && mine?.phase !== "done";
+        return <div key={d.serial} class="adb-device">
+          <div class="row">
+            <span>{d.model || d.serial}</span>
+            {d.state !== "device"
+              ? <span class="hint">{d.state === "unauthorized" ? t("android.authorize") : t("android.offline")}</span>
+              : missing
+                ? <button type="button" class="btn primary" disabled={busy || installing} onClick={() => void action("install", { serial: d.serial })}>{t("android.install")}</button>
+                : <button type="button" class="btn" disabled={busy || installing} onClick={() => void action("open", { serial: d.serial, profile })}>{t("android.open")}</button>}
+          </div>
+          {missing && !mine && <p class="hint">{t("android.not_installed")}</p>}
+          {mine && <InstallProgress state={mine} />}
+        </div>;
+      })}
     </>;
   };
 
@@ -122,4 +149,17 @@ export function AndroidDebugTools() {
       {status && <p class={error ? "hint warn" : "hint"} role={error ? "alert" : "status"}>{status}</p>}
     </>
   );
+}
+
+function InstallProgress({ state }: { state: Install }) {
+  const percent = Math.round(state.progress * 100);
+  if (state.phase === "error") {
+    const key = ERRORS.includes(state.error ?? "") ? `android.error_${state.error}` : "android.error_download";
+    return <p class="hint warn" role="alert">{t(key)}</p>;
+  }
+  return <div class="adb-install" role="status">
+    {state.phase !== "done" && <progress max={100} value={state.phase === "download" ? percent : undefined} />}
+    <p class="hint">{state.phase === "download" ? t("android.install_download", { n: percent })
+      : state.phase === "install" ? t("android.install_running") : t("android.install_done")}</p>
+  </div>;
 }

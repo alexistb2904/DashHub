@@ -1,10 +1,12 @@
 """Explicitly paired Android screens and revisioned, bounded native preferences."""
+import asyncio
 import hashlib
 import hmac
 import re
 import secrets
 import time
 
+from .cast import SHOW
 from .paths import read_json, write_json
 
 TICKET_TTL = 120
@@ -31,7 +33,9 @@ RINGERS = ("normal", "vibrate", "silent", None)
 MODES = ("wifi", "mobile", "ethernet", "vpn", "offline", "other", None)
 
 FLAGS = ("fullScreen", "dimOffline", "pinScreen", "oled", "batteryProtection")
-LIMITS = {"idleMinutes": (0, 60), "activeBrightness": (5, 100), "idleBrightness": (1, 20)}
+LIMITS = {"idleMinutes": (0, 60), "activeBrightness": (5, 100), "idleBrightness": (1, 20), "batteryFloor": (5, 95)}
+SIDES = ("left", "right", "top", "bottom")
+WAIT_LIMIT = 25
 CHOICES = {"awake": ("system", "charging", "always"), "idleStyle": ("black", "clock"), "ringer": RINGERS}
 
 
@@ -48,6 +52,23 @@ def clean_settings(body, *, strict=False):
             out[key] = value
         elif strict:
             raise ValueError(key)
+    return out
+
+
+def clean_screen(body):
+    """What a paired screen may do and shows, the same fields a browser or Cast screen has."""
+    if not isinstance(body, dict):
+        raise ValueError("screen")
+    out = {}
+    for key, value in body.items():
+        valid = (value in ("view", "control") if key == "can" else
+                 type(value) is bool if key == "commands" else
+                 value == "" or (isinstance(value, str) and SHOW.fullmatch(value)) if key == "show" else
+                 value in SIDES if key == "side" else
+                 integer(value, 40, 120) if key == "size" else False)
+        if not valid:
+            raise ValueError(key)
+        out[key] = value
     return out
 
 
@@ -83,6 +104,7 @@ class Companions:
         self.tickets = {}
         self.actions = {}
         self.last_warning = {}
+        self.waiters = {}
 
     def log(self, event, uid=None, *, transport=None, reason=None):
         # Use the existing DashHub log, and never write ADB serials, URLs, credentials or user labels.
@@ -142,7 +164,7 @@ class Companions:
         self.devices[uid] = {"name": clean_text(name) or "Android", "model": clean_text(model),
                              "transport": entry["transport"], "binding": binding, "hash": digest(token),
                              "revision": old.get("revision", 0), "settings": old.get("settings", {}),
-                             "pendingAudio": old.get("pendingAudio", [])}
+                             "pendingAudio": old.get("pendingAudio", []), "screen": old.get("screen", {})}
         self.tickets.pop(link)
         self.actions.pop(uid, None)
         now = self.clock()
@@ -151,10 +173,29 @@ class Companions:
         self.log("paired", uid)
         return {"id": uid, "token": token}
 
-    def dashboard_access(self, ip):
+    def screen_for(self, ip):
+        """The screen settings of the Wi-Fi companion online at this address, or None."""
         now = self.clock()
-        return any(not record.get("link") and record.get("ip") == ip and now - record["lastSeen"] <= ONLINE_TTL
-                   for record in self.live.values())
+        uid = next((uid for uid, record in self.live.items() if uid in self.devices and not record.get("link")
+                    and record.get("ip") == ip and now - record["lastSeen"] <= ONLINE_TTL), None)
+        return {"can": "view", "commands": True, "show": "", **self.devices[uid].get("screen", {})} if uid else None
+
+    def notify(self, uid=None):
+        for key in [uid] if uid else list(self.waiters):
+            for future in self.waiters.pop(key, ()):
+                if not future.done():
+                    future.set_result(None)
+
+    async def wait(self, uid, seconds):
+        """Hold a sync until the PC changes something for this device, so a change shows on the screen at once."""
+        future = asyncio.get_running_loop().create_future()
+        self.waiters.setdefault(uid, set()).add(future)
+        try:
+            await asyncio.wait_for(future, min(seconds, WAIT_LIMIT))
+        except TimeoutError:
+            pass
+        finally:
+            self.waiters.get(uid, set()).discard(future)
 
     def expire_action(self, uid):
         action = self.actions.get(uid)
@@ -185,6 +226,7 @@ class Companions:
             raise BlockingIOError
         command = {"id": secrets.token_hex(12), "kind": kind, "status": "pending", "expires": self.clock() + ACTION_TTL}
         self.actions[uid] = command
+        self.notify(uid)
         self.log("settings shortcut queued", uid, reason=kind)
         return dict(command)
 
@@ -235,16 +277,21 @@ class Companions:
                 "settings": d["settings"], "revision": d["revision"], "lastSeen": seen,
                 "online": online, "address": live.get("ip") if not live.get("link") else None,
                 "state": clean_state(live.get("state")), "ack": live.get("ack", -1),
-                "connectedSince": live.get("connectedSince") if online else None, "action": self.actions.get(uid)}
+                "connectedSince": live.get("connectedSince") if online else None, "action": self.actions.get(uid),
+                "screen": {"can": "view", "commands": True, "show": "", **d.get("screen", {})}}
 
-    def patch(self, uid, patch):
-        if not patch:
+    def patch(self, uid, patch, screen=None):
+        if not patch and not screen:
             raise ValueError("settings")
         device = self.devices[uid]
-        device["settings"] = {**device["settings"], **patch}
-        device["revision"] += 1
-        device["pendingAudio"] = sorted(set(device.get("pendingAudio", ())) | (patch.keys() & {"ringer", "mediaVolume"}))
+        if screen:
+            device["screen"] = {**device.get("screen", {}), **screen}
+        if patch:
+            device["settings"] = {**device["settings"], **patch}
+            device["revision"] += 1
+            device["pendingAudio"] = sorted(set(device.get("pendingAudio", ())) | (patch.keys() & {"ringer", "mediaVolume"}))
         self.save()
+        self.notify(uid)
 
     def forget(self, uid):
         self.log("forgotten", uid)
@@ -252,3 +299,4 @@ class Companions:
         del self.devices[uid]
         self.live.pop(uid, None)
         self.save()
+        self.notify(uid)

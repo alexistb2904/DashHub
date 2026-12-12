@@ -77,5 +77,10 @@
   "settings.kw_discord": "ajuda suporte pergunta bug contato comunidade problema",
   "settings.kw_suggest": "sugestão feedback ideia recurso pedido bug relatar contato",
   "settings.kw_logs": "log erro depuração debug travamento diagnóstico problema relatório",
-  "settings.kw_macos": "mac permissão acessibilidade privacidade segurança"
+  "settings.kw_macos": "mac permissão acessibilidade privacidade segurança",
+  "settings.screen_name": "Nome",
+  "settings.screen_name_placeholder": "Tablet da sala",
+  "settings.screen_can": "O que pode fazer",
+  "settings.cast_always_controls": "Uma tela Cast sempre pode apertar botões.",
+  "settings.screen_remove_confirm": "Remover esta tela?"
 }

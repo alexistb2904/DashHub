@@ -77,5 +77,10 @@
   "settings.kw_discord": "帮助 支持 问题 bug 联系 社区 求助",
   "settings.kw_suggest": "建议 反馈 想法 功能 请求 bug 报告 联系",
   "settings.kw_logs": "日志 错误 调试 崩溃 诊断 问题 报告 log",
-  "settings.kw_macos": "mac 权限 辅助功能 隐私 安全"
+  "settings.kw_macos": "mac 权限 辅助功能 隐私 安全",
+  "settings.screen_name": "名称",
+  "settings.screen_name_placeholder": "客厅平板",
+  "settings.screen_can": "可执行的操作",
+  "settings.cast_always_controls": "Cast 屏幕始终可以按按钮。",
+  "settings.screen_remove_confirm": "移除此屏幕？"
 }

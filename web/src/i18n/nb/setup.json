@@ -67,7 +67,7 @@
   "setup.enter_an_address": "Angi en adresse",
   "setup.if_yours_isnt_listed": "Hvis din ikke er oppført",
   "setup.your_screen": "Skjermen din",
-  "setup.a_screen_near_you_becomes": "En skjerm nær deg blir en Stream Deck for denne PC-en: en Nest Hub, et nettbrett eller en annen datamaskin. Oppsettet tar to minutter, og du kan endre alt senere i redigeringsprogrammet.",
+  "setup.a_screen_near_you_becomes": "En skjerm nær deg blir en Stream Deck for denne PC-en: et nettbrett, en telefon, en Nest Hub eller en annen datamaskin. Oppsettet tar to minutter, og du kan endre alt senere i redigeringsprogrammet.",
   "setup.still_in_oauth2_copy_the_client": "Tilbake øverst på samme side, under Client ID, klikker du Copy og limer den inn i feltet under.",
   "setup.discord_public_client": "Fortsatt under OAuth2: slå på Public Client og klikk Save Changes. Uten dette ber Discord deg godkjenne DashHub på nytt omtrent én gang i uken. Du trenger ikke Client Secret, så la den være.",
   "setup.once_the_page_shows_on_a": "Når siden vises på en Cast-enhet, setter DashHub den tilbake på egen hånd hvis enheten mister den.",
@@ -91,7 +91,7 @@
   "setup.your_pages_will_show_up_here": "Sidene dine vil vises her",
   "setup.system": "Systemet",
   "setup.this_takes_a_few_seconds": "Dette tar noen sekunder",
-  "setup.dashhub_shows_up_on_a_cast": "DashHub vises på en Google Cast-enhet med en skjerm, for eksempel en Nest Hub, eller i nettleseren til en hvilken som helst enhet på nettverket ditt.",
+  "setup.dashhub_shows_up_on_a_cast": "Hvor skal sidene dine vises? Velg hvilken type skjerm du har. Du kan legge til flere senere i Innstillinger.",
   "setup.cast_device": "Cast-enhet",
   "setup.nest_hub_chromecast_tv": "Nest Hub, Chromecast, TV",
   "setup.web_browser": "Nettleser",
@@ -254,5 +254,8 @@
   "setup.mac_media": "Apple Music / Spotify (skrivebord)",
   "setup.mac_login": "Påloggingselementer og bakgrunnsaktivitet",
   "setup.mac_login_hint": "Hvis du aktiverer start ved pålogging i DashHub, sjekk at macOS lar DashHub kjøre i bakgrunnen. Å lukke vinduet er ikke det samme som å avslutte appen.",
-  "setup.use_a_browser_instead": "Bruk en nettleser i stedet"
+  "setup.use_a_browser_instead": "Bruk en nettleser i stedet",
+  "setup.android_app": "Android-app",
+  "setup.android_app_hint": "Telefon eller nettbrett, fullskjerm, alltid på",
+  "setup.app_tip": "Telefonen eller nettbrettet dukker opp i listen når det er paret. Du kan administrere det senere i Innstillinger."
 }

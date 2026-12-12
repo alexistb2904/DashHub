@@ -1,7 +1,28 @@
 <resources>
-    <style name="Theme.DashHub" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <style name="Theme.DashHub" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#E57175</item>
+        <item name="colorOnPrimary">#2A0A0E</item>
+        <item name="colorPrimaryContainer">#6B1A22</item>
+        <item name="colorOnPrimaryContainer">#FFDAD8</item>
+        <item name="colorSecondary">#D9BFC2</item>
+        <item name="colorOnSecondary">#3B2A2E</item>
+        <item name="colorSecondaryContainer">#3B2D33</item>
+        <item name="colorOnSecondaryContainer">#F4DDE0</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#690005</item>
+        <item name="android:colorBackground">#100E13</item>
+        <item name="colorSurface">#100E13</item>
+        <item name="colorOnSurface">#F1E7E4</item>
+        <item name="colorSurfaceVariant">#2C2731</item>
+        <item name="colorOnSurfaceVariant">#BFB3B9</item>
+        <item name="colorOutline">#8A7E85</item>
+        <item name="colorOutlineVariant">#3A3340</item>
+        <item name="colorSurfaceContainerLowest">#0B0A0E</item>
+        <item name="colorSurfaceContainerLow">#18151B</item>
+        <item name="colorSurfaceContainer">#1D1A21</item>
+        <item name="colorSurfaceContainerHigh">#25212A</item>
+        <item name="colorSurfaceContainerHighest">#2F2A34</item>
         <item name="android:windowBackground">#100E13</item>
-        <item name="android:colorAccent">#E57175</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

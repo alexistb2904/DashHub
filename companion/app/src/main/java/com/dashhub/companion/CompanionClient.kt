@@ -39,22 +39,24 @@ internal object CompanionClient {
         return CompanionSession(link.origin, id, token)
     }
 
-    fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long, action: PanelActionAck? = null): JSONObject =
+    /** With [wait], the PC holds the answer until it changes something for this device, up to that many seconds. */
+    fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long, action: PanelActionAck? = null, wait: Int = 0): JSONObject =
         post(session.origin, "/api/companion/sync", session.token, JSONObject().apply {
             put("state", state)
             put("settings", settings)
             put("ack", ack)
+            if (wait > 0) put("wait", wait)
             if (action != null) put("actionAck", JSONObject().put("id", action.id).put("result", action.result))
-        })
+        }, if (wait > 0) (wait + 8) * 1000 else 2400)
 
-    private fun post(origin: String, path: String, token: String?, data: JSONObject): JSONObject {
+    private fun post(origin: String, path: String, token: String?, data: JSONObject, timeout: Int = 2400): JSONObject {
         val address = parseHttp(origin) ?: error("Invalid DashHub address")
         val connection = URL(address.resolve(path).toString()).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
             connection.instanceFollowRedirects = false
             connection.connectTimeout = 2400
-            connection.readTimeout = 2400
+            connection.readTimeout = timeout
             connection.doOutput = true
             connection.useCaches = false
             connection.setRequestProperty("Content-Type", "application/json")

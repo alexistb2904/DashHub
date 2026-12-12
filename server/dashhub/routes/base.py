@@ -47,12 +47,20 @@ def access(settings, ip):
     for client in settings["clients"]:
         if isinstance(client, dict) and client.get("ip") == ip:
             return client["can"] if client.get("can") in ROLES else "none"
+    companion = settings.get("_companion_screen")
+    screen = companion(ip) if ip and companion else None
+    if screen:
+        return screen["can"]
     if settings["others"] != "none" and _private(ip):
         return settings["others"]
-    companion_access = settings.get("_companion_access")
-    if ip and companion_access and companion_access(ip):
-        return "view"
     return "none"
+
+
+def screen_of(settings, ip):
+    """The owner's settings for one screen: a Cast device, an allowed browser or a paired Android companion."""
+    found = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == ip), None)
+    companion = settings.get("_companion_screen")
+    return found if found is not None or not ip or not companion else companion(ip)
 
 
 def lens(settings, ip):
@@ -63,7 +71,7 @@ def lens(settings, ip):
         return ("view" if role != "none" else role), False
     if ip in LOCAL:
         return role, True
-    screen = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == ip), None)
+    screen = screen_of(settings, ip)
     if screen is None:
         return ("view" if role != "none" else role), False
     return role, screen.get("commands") is not False

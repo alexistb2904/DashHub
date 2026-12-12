@@ -1,11 +1,14 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api } from "../core/store";
 import { AndroidDebugTools } from "./AndroidCompanion";
-import { Group, Modal, Select, Setting, Switch } from "./ui";
+import { ScreenDialog, screenSummary, type ScreenPrefs } from "./ScreenDialog";
+import { Group, Modal, Select, Setting, Switch, Track } from "./ui";
 
 const ENDPOINT = "/api/admin/companion";
+const RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest";
 type Ringer = "normal" | "vibrate" | "silent";
 type Preferences = {
   fullScreen: boolean;
@@ -18,6 +21,7 @@ type Preferences = {
   pinScreen: boolean;
   oled: boolean;
   batteryProtection: boolean;
+  batteryFloor: number;
   ringer: Ringer | null;
   mediaVolume: number | null;
 };
@@ -40,6 +44,7 @@ type Device = {
     ringer?: Ringer | null; mediaVolume?: number | null; diagnostics?: Diagnostics | null;
   };
   settings?: Partial<Preferences>;
+  screen?: ScreenPrefs;
   revision: number;
   ack?: number | null;
 };
@@ -47,12 +52,34 @@ type Pairing = { url: string; expires: number };
 
 const label = (key: string) => t(`android.${key}`);
 const endpointFor = (device: Device) => `${ENDPOINT}/${encodeURIComponent(device.id)}`;
+const nameOf = (device: Device) => device.name || device.model || label("unnamed");
 const percent = (n: unknown) => typeof n === "number" && Number.isFinite(n)
   ? (Math.min(100, Math.max(0, n)) / 100).toLocaleString(locale(), { style: "percent", maximumFractionDigits: 0 })
   : label("unavailable");
 const choices = (group: string, values: readonly string[]) => values.map((value) => ({ value, label: label(`${group}_${value}`) }));
+const IDLE = [0, 1, 3, 5, 15, 30, 60];
+// The phone's own defaults, shown until it reports its settings.
+const DEFAULTS: Preferences = {
+  fullScreen: true, awake: "charging", idleMinutes: 3, activeBrightness: 65, idleBrightness: 4, idleStyle: "black",
+  dimOffline: true, pinScreen: false, oled: true, batteryProtection: true, batteryFloor: 30, ringer: null, mediaVolume: null,
+};
 
-function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void }) {
+function Steps({ at }: { at: number }) {
+  return (
+    <ol class="pair-steps" aria-label={label("pair_progress")}>
+      {["pair_step_install", "pair_step_scan", "pair_step_rights"].map((key, i) => (
+        <li key={key} class={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
+          <span class="pair-mark" aria-hidden="true">{i < at ? <Icon name="check" size={14} /> : i + 1}</span>
+          <span>{label(key)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Pairing, one step at a time: get the app, scan the code, then say what the new screen may do. */
+function PairWizard({ linked, onRights, onClose }: { linked?: Device; onRights: (device: Device, can: "view" | "control") => Promise<boolean>; onClose: () => void }) {
+  const [step, setStep] = useState(0);
   const [pairing, setPairing] = useState<Pairing | null>(null);
   const [timestamp, setTimestamp] = useState(Date.now());
   const [challenge, setChallenge] = useState(0);
@@ -61,6 +88,7 @@ function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void 
   const [copied, setCopied] = useState(false);
   const [showUrl, setShowUrl] = useState(false);
   const [qrFailed, setQrFailed] = useState(false);
+  const [granted, setGranted] = useState<"view" | "control" | null>(null);
   const request = useRef<AbortController | null>(null);
   const manual = useRef<HTMLInputElement>(null);
 
@@ -87,10 +115,11 @@ function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void 
     });
   };
   useEffect(() => {
-    start();
     const timer = window.setInterval(() => setTimestamp(Date.now()), 1000);
     return () => { request.current?.abort(); clearInterval(timer); };
   }, []);
+  useEffect(() => { if (step === 1 && !pairing && !busy) start(); }, [step]);
+  useEffect(() => { if (linked && step < 2) setStep(2); }, [linked]);
   const remaining = pairing ? Math.max(0, Math.ceil(pairing.expires - timestamp / 1000)) : 0;
   const time = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
   async function copy() {
@@ -103,11 +132,28 @@ function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void 
       requestAnimationFrame(() => { manual.current?.focus(); manual.current?.select(); });
     }
   }
+  async function grant(can: "view" | "control") {
+    if (!linked || busy) return;
+    setBusy(true);
+    if (await onRights(linked, can)) setGranted(can);
+    else setFailed(true);
+    setBusy(false);
+  }
 
-  return (
-    <Modal title={label("pair_device")} class="companion-modal companion-pair" onClose={onClose}>
-      <p class="hint">{label("pair_instructions")}</p>
-      {linked ? <p role="status">{t("android.linked", { name: linked.name || linked.model || label("unnamed") })}</p> : busy ? <p role="status">{label("preparing")}</p> : failed ? (
+  const body: ComponentChildren[] = [
+    <>
+      <p>{label("pair_install_text")}</p>
+      <div class="companion-qr-row">
+        <img class="companion-qr" width={180} height={180} src={`${ENDPOINT}/download-qr`} alt={label("download_qr_alt")} />
+        <div class="companion-qr-alt">
+          <p class="hint">{label("pair_install_hint")}</p>
+          <a class="btn" href={RELEASES} target="_blank" rel="noreferrer"><Icon name="external" size={16} />{label("open_download_page")}</a>
+        </div>
+      </div>
+    </>,
+    <>
+      <p>{label("pair_instructions")}</p>
+      {busy ? <p class="hint" role="status">{label("preparing")}</p> : failed ? (
         <p class="hint warn" role="alert">{label("pair_failed")}</p>
       ) : remaining && pairing ? (
         <div class="companion-qr-row">
@@ -117,6 +163,7 @@ function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void 
           )}
           <div class="companion-qr-alt">
             {qrFailed && <p class="hint warn" role="alert">{label("qr_failed")}</p>}
+            <p class="hint pair-waiting" role="status"><span class="pair-pulse" aria-hidden="true" />{label("pair_waiting")}</p>
             <p class="hint">{t("android.expires_in", { time })}</p>
             <button type="button" class="btn" onClick={() => void copy()}>
               <Icon name="copy" size={16} />{label("copy_link")}
@@ -126,11 +173,37 @@ function PairDialog({ linked, onClose }: { linked?: Device; onClose: () => void 
           </div>
         </div>
       ) : <p class="hint" role="status">{label("expired")}</p>}
-      <p class="hint">{label("view_hint")}</p>
-      <div class="row end">
-        {!linked && !busy && (!remaining || failed) && <button type="button" class="btn primary" onClick={start}>{label("new_code")}</button>}
-        <button type="button" class="btn" onClick={onClose}>{t("editor.close")}</button>
+    </>,
+    linked && (granted ? (
+      <p role="status">{t(granted === "control" ? "android.pair_done_control" : "android.pair_done_view", { name: nameOf(linked) })}</p>
+    ) : <>
+      <p role="status">{t("android.linked", { name: nameOf(linked) })} {label("pair_rights_text")}</p>
+      <div class="pair-rights" role="group" aria-label={label("pair_step_rights")}>
+        {(["control", "view"] as const).map((can) => (
+          <button type="button" key={can} class="cast-choice" disabled={busy} onClick={() => void grant(can)}>
+            <Icon name={can === "control" ? "mouse" : "eye"} size={20} />
+            <span class="cast-choice-text">
+              <strong>{t(`access.${can}`)}</strong>
+              <span class="wrap">{t(`access.${can}_means`)}</span>
+            </span>
+          </button>
+        ))}
       </div>
+      {failed && <p class="hint warn" role="alert">{label("save_failed")}</p>}
+    </>),
+  ];
+  return (
+    <Modal title={label("pair_device")} class="companion-modal companion-pair" onClose={onClose} footer={<>
+      {step === 0 && <button type="button" class="btn primary" onClick={() => setStep(1)}>{label("pair_installed")}</button>}
+      {step === 1 && <>
+        <button type="button" class="btn ghost" onClick={() => setStep(0)}>{label("pair_back")}</button>
+        {!busy && (!remaining || failed) && <button type="button" class="btn primary" onClick={start}>{label("new_code")}</button>}
+      </>}
+      {step === 2 && granted && <button type="button" class="btn primary" onClick={onClose}>{label("pair_finish")}</button>}
+      {!(step === 2 && granted) && <button type="button" class="btn" onClick={onClose}>{t("editor.close")}</button>}
+    </>}>
+      <Steps at={granted ? 3 : step} />
+      {body[step]}
     </Modal>
   );
 }
@@ -190,42 +263,9 @@ function DeviceDiagnostics({ device }: { device: Device }) {
   );
 }
 
-function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers, onAction }: {
-  device: Device; onClose: () => void; onSaved: (d: Device) => void; onForgot: (id: string) => void; onBrowsers: () => void; onAction: (action: DeviceAction) => void;
-}) {
-  const [change, setChange] = useState<Partial<Preferences>>({});
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<"save" | "forget" | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+function DeviceStatus({ device, onAction }: { device: Device; onAction: (action: DeviceAction) => void }) {
   const [sending, setSending] = useState(false);
   const [actionError, setActionError] = useState(false);
-  const pref = { ...device.settings, ...change };
-  const pending = device.revision > 0 && device.revision > (device.ack ?? -1);
-  const set = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
-    setChange((old) => ({ ...old, [key]: value }));
-    setSaved(false);
-  };
-  async function apply(erase: boolean) {
-    if (busy) return;
-    setBusy(true);
-    setSaved(false);
-    setError(null);
-    try {
-      if (erase) {
-        await api("DELETE", endpointFor(device));
-        onForgot(device.id);
-        onClose();
-      } else {
-        const next = await api<Device>("PATCH", endpointFor(device), change);
-        onSaved(next);
-        setChange({});
-        setSaved(true);
-      }
-    } catch {
-      setError(erase ? "forget" : "save");
-    } finally { setBusy(false); }
-  }
   const action = device.action;
   const canOpen = device.online && !sending && action?.status !== "pending";
   async function openSettings(kind: ActionKind) {
@@ -237,111 +277,129 @@ function DeviceDialog({ device, onClose, onSaved, onForgot, onBrowsers, onAction
     } catch { setActionError(true); }
     finally { setSending(false); }
   }
-
-  const flag = (key: "fullScreen" | "dimOffline" | "pinScreen" | "oled" | "batteryProtection", explanation?: string) => (
-    <Setting label={label(key)} hint={explanation ? label(explanation) : undefined}>
-      <Switch disabled={busy} label={label(key)} checked={pref[key] === true} onChange={(v) => set(key, v)} />
-    </Setting>
-  );
-  const number = (key: "idleMinutes" | "activeBrightness" | "idleBrightness" | "mediaVolume", min: number, max: number, unit: string) => (
-    <Setting label={label(key)} for={`companion-pref-${key}`}>
-      <div class="row companion-number">
-        <input id={`companion-pref-${key}`} type="number" min={min} max={max} disabled={busy}
-          value={pref[key] ?? ""} placeholder={label("system_value")}
-          onChange={(e) => {
-            const n = e.currentTarget.valueAsNumber;
-            if (Number.isFinite(n)) set(key, Math.min(max, Math.max(min, Math.round(n))));
-            else if (key === "mediaVolume") set(key, null);
-          }} />
-        <span class="hint">{unit}</span>
-      </div>
-    </Setting>
-  );
-
   return (
-    <Modal title={device.name || device.model || label("unnamed")} class="companion-modal companion-device" onClose={onClose} footer={
-      <div class="row companion-device-actions">
-          <button type="button" class="btn primary" disabled={busy || !Object.keys(change).length} onClick={() => void apply(false)}>
-            {t("editor.save")}
-          </button>
-          {(pending || saved) && (
-            <span class="hint" role="status">{label(pending ? "waiting" : "acknowledged")}</span>
-          )}
-        </div>}>
-      <div class="companion-device-body">
-        <p class="hint">{label(device.online ? "online" : "device_offline")}</p>
-        <Telemetry device={device} />
-        <Group title={label("phone_settings")} hint={label("phone_settings_hint")}>
-          <div class="row companion-phone-actions">
-            {(["open_companion_settings", "open_android_settings"] as const).map((kind) => (
-              <button type="button" class="btn" key={kind} disabled={!canOpen} onClick={() => void openSettings(kind)}>
-                <Icon name="settings" size={16} />{label(kind)}
-              </button>
-            ))}
-          </div>
-          {actionError ? <p class="hint warn" role="alert">{label("action_error")}</p> : action ? (
-            <p class="hint" role="status">{label(`action_${action.status}`)}</p>
-          ) : !device.online && <p class="hint">{label("action_offline")}</p>}
-        </Group>
-        <Group title={label("display")}>
-          {flag("fullScreen")}
-          <Setting label={label("awake")}>
-            <Select label={label("awake")} value={pref.awake ?? ""} options={choices("awake", ["system", "charging", "always"])}
-              onChange={(v) => { if (!busy) set("awake", v as Preferences["awake"]); }} />
-          </Setting>
-          {number("idleMinutes", 0, 60, label("min"))}
-          {number("activeBrightness", 5, 100, "%")}
-          {number("idleBrightness", 1, 20, "%")}
-          <Setting label={label("idleStyle")}>
-            <Select label={label("idleStyle")} value={pref.idleStyle ?? ""} options={choices("idle", ["black", "clock"])}
-              onChange={(v) => { if (!busy) set("idleStyle", v as Preferences["idleStyle"]); }} />
-          </Setting>
-          {flag("dimOffline")}
-          {flag("pinScreen", "pin_hint")}
-          {flag("oled")}
-          {flag("batteryProtection")}
-        </Group>
-        <Group title={label("sound")}>
-          <Setting label={label("ringer")} hint={label("ringer_hint")}>
-            <Select label={label("ringer")} value={pref.ringer ?? "leave"}
-              options={choices("ringer", ["leave", "normal", "vibrate", "silent"])}
-              onChange={(v) => { if (!busy) set("ringer", v === "leave" ? null : v as Ringer); }} />
-          </Setting>
-          {number("mediaVolume", 0, 100, "%")}
-        </Group>
-        <Group title={label("access")}>
-          {device.address && <Setting stack label={label("browser_access")} hint={label("view_hint")}>
-            <div class="row">
-              <code class="companion-address" dir="ltr">{device.address}</code>
-              <button type="button" class="btn" onClick={onBrowsers}>
-                <Icon name="devices" size={16} />{label("open_browsers")}
-              </button>
-            </div>
-          </Setting>}
-          <Setting stack label={label("forget")} hint={label("forget_hint")}>
-            {confirm && <p class="hint warn" role="alert">{label("forget_confirm")}</p>}
-            <div class="row">
-              <button type="button" class="btn danger" disabled={busy} onClick={() => confirm ? void apply(true) : setConfirm(true)}>
-                {confirm ? t("editor.confirm") : label("forget")}
-              </button>
-              {confirm && <button type="button" class="btn" disabled={busy} onClick={() => setConfirm(false)}>{t("profiles.cancel")}</button>}
-            </div>
-          </Setting>
-        </Group>
-        <DeviceDiagnostics device={device} />
-        {error && <p class="hint warn" role="alert">{label(error === "save" ? "save_failed" : "forget_failed")}</p>}
+    <section class="cast-status companion-status-card" aria-label={label("status")}>
+      <div class="cast-status-head">
+        <span class={`access-dot${device.online ? " ok" : ""}`} />
+        <span class="label">{label(device.online ? "online" : "device_offline")}</span>
+        {device.transport && <span class="hint">{label(`transport_${device.transport}`)}</span>}
       </div>
-    </Modal>
+      <Telemetry device={device} />
+      <div class="row companion-phone-actions">
+        {(["open_companion_settings", "open_android_settings"] as const).map((kind) => (
+          <button type="button" class="btn small" key={kind} disabled={!canOpen} title={label("phone_settings_hint")} onClick={() => void openSettings(kind)}>
+            <Icon name="settings" size={14} />{label(kind)}
+          </button>
+        ))}
+      </div>
+      {actionError ? <p class="hint warn" role="alert">{label("action_error")}</p> : action ? (
+        <p class="hint" role="status">{label(`action_${action.status}`)}</p>
+      ) : !device.online && <p class="hint">{label("action_offline")}</p>}
+      <DeviceDiagnostics device={device} />
+    </section>
   );
 }
 
-export function CompanionApps({ onBrowsers }: { onBrowsers: () => void }) {
+function NativeSettings({ pref, set }: { pref: Preferences; set: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void }) {
+  const flag = (key: "fullScreen" | "dimOffline" | "pinScreen" | "oled" | "batteryProtection") => (
+    <Setting label={label(key)} hint={label(`${key}_hint`)}>
+      <Switch label={label(key)} checked={pref[key]} onChange={(v) => set(key, v)} />
+    </Setting>
+  );
+  const level = (key: "activeBrightness" | "idleBrightness" | "batteryFloor" | "mediaVolume", min: number, max: number, step: number) => (
+    <Setting label={label(key)} hint={label(`${key}_hint`)}>
+      <div class="row companion-level">
+        <Track label={label(key)} value={pref[key] ?? min} min={min} max={max} step={step}
+          onChange={(v) => set(key, Math.round(Math.min(max, Math.max(min, v)) / step) * step)} />
+        <output>{pref[key] == null ? label("system_value") : percent(pref[key])}</output>
+      </div>
+    </Setting>
+  );
+  return <>
+    <Group title={label("display")}>
+      {flag("fullScreen")}
+      <Setting label={label("awake")} hint={label(`awake_${pref.awake}_hint`)}>
+        <Select label={label("awake")} value={pref.awake} options={choices("awake", ["system", "charging", "always"])}
+          onChange={(v) => set("awake", v as Preferences["awake"])} />
+      </Setting>
+      {level("activeBrightness", 5, 100, 5)}
+      {flag("pinScreen")}
+    </Group>
+    <Group title={label("standby")}>
+      <Setting label={label("idleMinutes")} hint={label("idleMinutes_hint")}>
+        <Select label={label("idleMinutes")} value={String(pref.idleMinutes)}
+          options={IDLE.map((n) => ({ value: String(n), label: n ? t("android.minutes", { n }) : label("never") }))}
+          onChange={(v) => set("idleMinutes", Number(v))} />
+      </Setting>
+      {level("idleBrightness", 1, 20, 1)}
+      <Setting label={label("idleStyle")} hint={label("idleStyle_hint")}>
+        <Select label={label("idleStyle")} value={pref.idleStyle} options={choices("idle", ["black", "clock"])}
+          onChange={(v) => set("idleStyle", v as Preferences["idleStyle"])} />
+      </Setting>
+      {flag("dimOffline")}
+      {flag("oled")}
+    </Group>
+    <Group title={label("battery")}>
+      {flag("batteryProtection")}
+      {pref.batteryProtection && level("batteryFloor", 5, 95, 5)}
+    </Group>
+    <Group title={label("sound")}>
+      <Setting label={label("ringer")} hint={label("ringer_hint")}>
+        <Select label={label("ringer")} value={pref.ringer ?? "leave"}
+          options={choices("ringer", ["leave", "normal", "vibrate", "silent"])}
+          onChange={(v) => set("ringer", v === "leave" ? null : v as Ringer)} />
+      </Setting>
+      {level("mediaVolume", 0, 100, 5)}
+    </Group>
+  </>;
+}
+
+function DeviceDialog({ device, onClose, onSaved, onForgot, onAction }: {
+  device: Device; onClose: () => void; onSaved: (d: Device) => void; onForgot: (id: string) => void; onAction: (action: DeviceAction) => void;
+}) {
+  const [change, setChange] = useState<Partial<Preferences>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<"save" | "forget" | null>(null);
+  const pref = { ...DEFAULTS, ...device.settings, ...change };
+  const pending = device.revision > 0 && device.revision > (device.ack ?? -1);
+  const set = <K extends keyof Preferences>(key: K, value: Preferences[K]) => setChange((old) => ({ ...old, [key]: value }));
+  async function save(screen: ScreenPrefs) {
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await api<Device>("PATCH", endpointFor(device), { ...change, screen }));
+      setChange({});
+      onClose();
+    } catch { setError("save"); }
+    finally { setBusy(false); }
+  }
+  async function forget() {
+    setBusy(true);
+    try {
+      await api("DELETE", endpointFor(device));
+      onForgot(device.id);
+      onClose();
+    } catch { setError("forget"); setBusy(false); }
+  }
+  return (
+    <ScreenDialog kind="companion" title={nameOf(device)} value={device.screen ?? {}} busy={busy} dirty={Object.keys(change).length > 0}
+      status={<DeviceStatus device={device} onAction={onAction} />} removeLabel={label("forget")} onSave={(screen) => void save(screen)}
+      onRemove={() => void forget()} onClose={onClose}
+      note={error ? <span class="hint warn" role="alert">{label(error === "save" ? "save_failed" : "forget_failed")}</span>
+        : pending ? <span class="hint" role="status">{label("waiting")}</span> : null}>
+      <NativeSettings pref={pref} set={set} />
+    </ScreenDialog>
+  );
+}
+
+export function CompanionApps() {
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [pair, setPair] = useState<{ before?: Set<string> } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
   const version = useRef(0);
+  const busy = !!pair || !!selected;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -362,59 +420,67 @@ export function CompanionApps({ onBrowsers }: { onBrowsers: () => void }) {
       } finally { running = false; }
     };
     void load();
-    const timer = window.setInterval(load, 4000);
+    // Faster while a dialog is open, so a phone that just paired or saved shows at once.
+    const timer = window.setInterval(load, busy ? 1500 : 4000);
     const wake = () => void load();
     document.addEventListener("visibilitychange", wake);
     return () => { controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", wake); };
-  }, [epoch]);
+  }, [epoch, busy]);
 
+  const update = (next: Device) => {
+    version.current++;
+    setDevices((old) => old?.map((row) => row.id === next.id ? next : row) ?? [next]);
+  };
+  const rights = async (device: Device, can: "view" | "control") => {
+    try {
+      update(await api<Device>("PATCH", endpointFor(device), { screen: { can } }));
+      return true;
+    } catch { return false; }
+  };
   const device = devices?.find((d) => d.id === selected);
   const linked = pair?.before && devices?.find((d) => !pair.before?.has(d.id));
   return (
     <>
-      <Group id="android-companion" title={label("android")}>
-        <Setting label={label("pair_device")} hint={label("pair_hint")}>
-          <button type="button" class="btn primary" onClick={() => setPair({ before: devices ? new Set(devices.map((row) => row.id)) : undefined })}><Icon name="plus" size={16} />{label("pair_device")}</button>
-        </Setting>
+      <Group id="android-companion" title={label("android")} hint={label("android_hint")}>
         {failed && <p class="hint warn" role="alert">{label("list_failed")}</p>}
         {!failed && devices === null && <p class="hint" role="status">{label("loading")}</p>}
-        {!failed && devices?.length === 0 && <p class="hint" role="status">{label("empty")}</p>}
-        {!!devices?.length && <ul class="companion-list">
-          {devices.map((d) => (
-            <li key={d.id}>
-              <div class="companion-device-head">
-                <Icon name="devices" size={20} />
-                <div class="companion-device-name">
-                  <strong>{d.name || d.model || label("unnamed")}</strong>
-                  {(d.model && d.model !== d.name || d.transport) && <span class="hint">
-                    {[d.model !== d.name ? d.model : "", d.transport ? label(`transport_${d.transport}`) : ""].filter(Boolean).join(" · ")}
-                  </span>}
-                </div>
-                <span class={`companion-status${d.online && !failed ? " on" : ""}`}>
-                  {label(failed ? "unknown" : d.online ? "online" : "device_offline")}
+        <div class="access-list" role="list">
+          {devices?.map((d) => (
+            <div role="listitem" key={d.id} class="access-row cast-row">
+              <button type="button" class="cast-open" aria-haspopup="dialog" disabled={failed} onClick={() => setSelected(d.id)}>
+                <span class={`access-dot${d.online && !failed ? " ok" : ""}`} />
+                <span class="cast-name">
+                  <strong>{nameOf(d)}</strong>
+                  <span>{screenSummary(d.screen ?? {}, "companion")}{d.online && d.state?.battery != null ? ` · ${percent(d.state.battery)}` : ""}</span>
                 </span>
-                <button type="button" class="btn small" disabled={failed} aria-label={t("android.manage_device", { name: d.name || d.model || label("unnamed") })}
-                  onClick={() => setSelected(d.id)}>{label("manage")}</button>
-              </div>
-              {!failed && <Telemetry device={d} />}
-            </li>
+              </button>
+              <span class={`cast-link${d.online && !failed ? " ok" : ""}`} role="status">
+                {label(failed ? "unknown" : d.online ? "online" : "device_offline")}
+              </span>
+              <button type="button" class="mini" disabled={failed} aria-label={t("android.manage_device", { name: nameOf(d) })}
+                title={t("android.manage_device", { name: nameOf(d) })} onClick={() => setSelected(d.id)}>
+                <Icon name="settings" size={16} />
+              </button>
+            </div>
           ))}
-        </ul>}
+          {!failed && devices?.length === 0 && <p class="hint access-empty">{label("empty")}</p>}
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" onClick={() => setPair({ before: devices ? new Set(devices.map((row) => row.id)) : undefined })}>
+            <Icon name="plus" size={16} />{label("pair_device")}
+          </button>
+        </div>
       </Group>
       <Group id="android-debug" title={label("wired_title")} hint={label("wired_hint")}>
         <AndroidDebugTools />
       </Group>
-      {pair && <PairDialog linked={linked || undefined} onClose={() => { setPair(null); setEpoch((n) => n + 1); }} />}
+      {pair && <PairWizard linked={linked || undefined} onRights={rights} onClose={() => { setPair(null); setEpoch((n) => n + 1); }} />}
       {device && !failed && <DeviceDialog key={device.id} device={device} onClose={() => setSelected(null)}
         onAction={(action) => {
           version.current++;
           setDevices((old) => old?.map((row) => row.id === device.id ? { ...row, action } : row) ?? []);
         }}
-        onBrowsers={() => { setSelected(null); onBrowsers(); }}
-        onSaved={(next) => {
-          version.current++;
-          setDevices((old) => old?.map((row) => row.id === next.id ? next : row) ?? [next]);
-        }} onForgot={(id) => {
+        onSaved={update} onForgot={(id) => {
           version.current++;
           setDevices((old) => old?.filter((row) => row.id !== id) ?? []);
         }} />}

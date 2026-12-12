@@ -415,7 +415,7 @@ export function Deck() {
         </button>
       )}
       <nav class="rail" aria-label={t("editor.pages")} hidden={immersive}>
-        {(d.profiles?.length ?? 0) > 0 && !pinnedPages.length && (
+        {(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && (
           <button type="button" class={`rail-btn rail-profile${profileChoice.value.locked ? " locked" : ""}`}
             aria-label={t("hub.profile_name", { name: profile?.name ?? t("hub.all_pages") })} title={profile?.name ?? t("hub.all_pages")}
             onClick={() => openSheet(ProfileSheet)}>

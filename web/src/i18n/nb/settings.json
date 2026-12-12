@@ -77,5 +77,10 @@
   "settings.kw_discord": "hjelpe støtte spørsmål feil kontakt fellesskapsproblem",
   "settings.kw_suggest": "forslag tilbakemelding idé funksjon forespørsel feilrapport kontakt",
   "settings.kw_logs": "loggfeil feilsøkingsrapport for krasjdiagnostikk",
-  "settings.kw_macos": "mac-tillatelse tilgjengelighet personvernsikkerhet"
+  "settings.kw_macos": "mac-tillatelse tilgjengelighet personvernsikkerhet",
+  "settings.screen_name": "Navn",
+  "settings.screen_name_placeholder": "Nettbrett i stua",
+  "settings.screen_can": "Hva den kan gjøre",
+  "settings.cast_always_controls": "En Cast-skjerm kan alltid trykke på knapper.",
+  "settings.screen_remove_confirm": "Fjerne denne skjermen?"
 }

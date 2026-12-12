@@ -77,5 +77,10 @@
   "settings.kw_discord": "ヘルプ サポート 質問 バグ 連絡 コミュニティ 問題 help support bug",
   "settings.kw_suggest": "提案 フィードバック アイデア 機能リクエスト バグ報告 連絡 feedback idea feature",
   "settings.kw_logs": "ログ エラー デバッグ クラッシュ 診断 問題 報告 log error debug crash",
-  "settings.kw_macos": "Mac 権限 アクセシビリティ プライバシー セキュリティ mac permission accessibility"
+  "settings.kw_macos": "Mac 権限 アクセシビリティ プライバシー セキュリティ mac permission accessibility",
+  "settings.screen_name": "名前",
+  "settings.screen_name_placeholder": "リビングのタブレット",
+  "settings.screen_can": "できること",
+  "settings.cast_always_controls": "Cast 画面はいつでもボタンを押せます。",
+  "settings.screen_remove_confirm": "この画面を削除しますか？"
 }

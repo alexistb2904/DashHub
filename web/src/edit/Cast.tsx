@@ -2,10 +2,8 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
-import type { Profile } from "../core/profiles";
-import { api, deck, say, type Rail } from "../core/store";
-import { Modal, Switch } from "./ui";
-import { RailPicker } from "./Access";
+import { api, say } from "../core/store";
+import { ScreenDialog, screenSummary } from "./ScreenDialog";
 
 type Phase = "off" | "idle" | "connecting" | "showing" | "waiting" | "failed";
 type Reason = "loading" | "missing" | "wrong" | "busy" | "unreachable" | "refused" | null;
@@ -146,110 +144,6 @@ function CastStatus({ screen, url, check }: { screen: Screen; url: string; check
   );
 }
 
-type Show = "pc" | "profile" | "pages";
-const SHOWS: [Show, string][] = [["pc", "setup.shows_follows_the_pc"], ["profile", "setup.a_profile"], ["pages", "setup.some_pages"]];
-const showOf = (show: string): Show => (show.startsWith("profile:") ? "profile" : show.startsWith("pages:") ? "pages" : "pc");
-const idsOf = (show: string) => show.slice(show.indexOf(":") + 1).split(",");
-
-/** One line for a screen's row: what it shows, by name. */
-function summary(show: string) {
-  const d = deck.value;
-  if (showOf(show) === "profile") {
-    const profile = d?.profiles?.find((p) => p.id === idsOf(show)[0]);
-    if (profile) return t("setup.shows_profile", { name: profile.name });
-  }
-  if (showOf(show) === "pages") {
-    const pages = (d?.pages ?? []).filter((p) => idsOf(show).includes(p.id));
-    if (pages.length === 1) return t("setup.shows_page", { name: pages[0].name });
-    if (pages.length) return t("setup.shows_n_pages", { n: pages.length });
-  }
-  return t("setup.shows_follows_the_pc");
-}
-
-function ScreenDialog({ cast, screen, url, check, onSave, onRemove, onClose }: {
-  cast: CastScreen; screen?: Screen; url?: string; check: () => Promise<void>;
-  onSave: (patch: Partial<CastScreen>) => void; onRemove: () => void; onClose: () => void;
-}) {
-  const profiles = deck.value?.profiles ?? [];
-  const pages = deck.value?.pages ?? [];
-  const [kind, setKind] = useState<Show>(showOf(cast.show));
-  const [profile, setProfile] = useState(kind === "profile" ? idsOf(cast.show)[0] : profiles[0]?.id ?? "");
-  const [picked, setPicked] = useState<string[]>(kind === "pages" ? idsOf(cast.show) : []);
-  const [patient, setPatient] = useState(!!cast.patient);
-  const [commands, setCommands] = useState(cast.commands !== false);
-  const [rail, setRail] = useState<Rail>({ side: cast.side, size: cast.size });
-  const chosen = pages.filter((p) => picked.includes(p.id));
-  const show = kind === "profile" && profiles.some((p) => p.id === profile) ? `profile:${profile}`
-    : kind === "pages" && chosen.length ? `pages:${chosen.map((p) => p.id).join(",")}` : "";
-  const ready = kind === "pc" || show !== "";
-  const pagesIn = (p: Profile) => (p.pages.length ? pages.filter((x) => p.pages.includes(x.id)) : pages);
-  const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
-  const name = cast.name || cast.ip;
-
-  return (
-    <Modal title={cast.name ? `${cast.name} · ${cast.ip}` : name} onClose={onClose} footer={<>
-      <button type="button" class="btn ghost danger cast-remove" onClick={onRemove}><Icon name="x" size={16} />{t("setup.remove_this_screen")}</button>
-      <button type="button" class="btn" onClick={onClose}>{t("setup.cancel")}</button>
-      <button type="button" class="btn primary" disabled={!ready} onClick={() => onSave({ show, patient, commands, ...rail })}>{t("editor.save")}</button>
-    </>}>
-      {screen && url ? <CastStatus screen={screen} url={url} check={check} /> : cast.name && <p class="hint">{cast.ip}</p>}
-      <section class="cast-part" aria-label={t("setup.what_this_screen_shows")}>
-      <span class="label">{t("setup.what_this_screen_shows")}</span>
-      <div class="segmented" role="radiogroup" aria-label={t("setup.what_this_screen_shows")}>
-        {SHOWS.map(([value, label]) => (
-          <button type="button" key={value} role="radio" aria-checked={kind === value} class={kind === value ? "on" : ""} onClick={() => setKind(value)}>{t(label)}</button>
-        ))}
-      </div>
-      {kind === "pc" && <p class="hint">{t("setup.follows_the_pc_hint")}</p>}
-      {kind === "profile" && (profiles.length ? <>
-        <div class="cast-choices" role="radiogroup" aria-label={t("setup.a_profile")}>
-          {profiles.map((p) => (
-            <button type="button" key={p.id} role="radio" aria-checked={profile === p.id} class={`cast-choice${profile === p.id ? " on" : ""}`} onClick={() => setProfile(p.id)}>
-              <Icon name={p.icon} size={18} />
-              <span class="cast-choice-text">
-                <strong>{p.name}</strong>
-                <span>{t("setup.pages_list", { pages: pagesIn(p).map((x) => x.name).join(", ") })}</span>
-              </span>
-              {profile === p.id && <Icon name="check" size={16} />}
-            </button>
-          ))}
-        </div>
-        <p class="hint">{t("setup.profile_pages_hint")}</p>
-      </> : <p class="hint">{t("setup.no_profile_yet")}</p>)}
-      {kind === "pages" && <>
-        <span class="chips" role="group" aria-label={t("setup.some_pages")}>
-          {pages.map((p) => (
-            <button type="button" key={p.id} class={`chip${picked.includes(p.id) ? " on" : ""}`} aria-pressed={picked.includes(p.id)} onClick={() => toggle(p.id)}>{p.name}</button>
-          ))}
-        </span>
-        <p class={`hint${chosen.length ? "" : " warn"}`}>{chosen.length ? t("setup.this_screen_shows_n_pages", { n: chosen.length }) : t("setup.pick_at_least_one_page")}</p>
-      </>}
-      </section>
-      <label class="cast-option">
-        <span class="cast-step-text">
-          <strong>{t("setup.dont_interrupt")}</strong>
-          <span class="hint">{t("setup.dont_interrupt_hint")}</span>
-        </span>
-        <Switch checked={patient} label={t("setup.dont_interrupt")} onChange={setPatient} />
-      </label>
-      <label class="cast-option">
-        <span class="cast-step-text">
-          <strong>{t("access.show_agent_commands")}</strong>
-          <span class="hint">{t("access.show_agent_commands_hint")}</span>
-        </span>
-        <Switch checked={commands} label={t("access.show_agent_commands")} onChange={setCommands} />
-      </label>
-      <div class="cast-option">
-        <span class="cast-step-text">
-          <strong>{t("access.rail")}</strong>
-          <span class="hint">{t("access.rail_hint")}</span>
-        </span>
-        <RailPicker value={rail} onChange={setRail} />
-      </div>
-    </Modal>
-  );
-}
-
 /** The Cast screens DashHub keeps showing. A click on one opens what it shows: what the PC follows, one profile or some pages. */
 export function CastScreens({ settings, onSave }: { settings: Settings; onSave: (patch: Partial<Settings>) => Promise<boolean> }) {
   const { cast, check } = useCast();
@@ -303,7 +197,7 @@ export function CastScreens({ settings, onSave }: { settings: Settings; onSave: 
                 <span class={`access-dot ${state}`} />
                 <span class="cast-name">
                   <strong>{name}</strong>
-                  <span>{summary(c.show)}{c.name && ` · ${c.ip}`}</span>
+                  <span>{screenSummary(c, "cast")}{c.name && ` · ${c.ip}`}</span>
                 </span>
               </button>
               <span class={`cast-link ${state}`} role="status">{t(screen?.phase === "idle" ? PHASES.idle : LINKS[state])}</span>
@@ -345,9 +239,11 @@ export function CastScreens({ settings, onSave }: { settings: Settings; onSave: 
         </div>
       </div>
       {editing && (
-        <ScreenDialog key={editing.ip} cast={editing} screen={live.get(editing.ip)} url={cast?.url} check={check} onClose={() => setOpen(null)}
+        <ScreenDialog key={editing.ip} kind="cast" title={editing.name ? `${editing.name} · ${editing.ip}` : editing.ip} value={editing}
+          status={live.get(editing.ip) && cast?.url ? <CastStatus screen={live.get(editing.ip)!} url={cast.url} check={check} /> : null}
+          removeLabel={t("setup.remove_this_screen")} onClose={() => setOpen(null)}
           onRemove={() => void put(saved.filter((x) => x.ip !== editing.ip)).then(() => setOpen(null))}
-          onSave={(patch) => void put(saved.map((x) => (x.ip === editing.ip ? { ...x, ...patch } : x))).then((ok) => ok && setOpen(null))} />
+          onSave={(patch) => void put(saved.map((x) => (x.ip === editing.ip ? { ...x, ...patch, name: patch.name ?? x.name } : x))).then((ok) => ok && setOpen(null))} />
       )}
     </div>
   );

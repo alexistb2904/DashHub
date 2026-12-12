@@ -77,5 +77,10 @@
   "settings.kw_discord": "aiuto supporto domanda bug contatto community problema",
   "settings.kw_suggest": "suggerimento feedback idea funzione richiesta bug segnalazione contatto",
   "settings.kw_logs": "log errore debug crash diagnostica problema segnalazione",
-  "settings.kw_macos": "mac permesso accessibilità privacy sicurezza"
+  "settings.kw_macos": "mac permesso accessibilità privacy sicurezza",
+  "settings.screen_name": "Nome",
+  "settings.screen_name_placeholder": "Tablet del soggiorno",
+  "settings.screen_can": "Cosa può fare",
+  "settings.cast_always_controls": "Uno schermo Cast può sempre premere i pulsanti.",
+  "settings.screen_remove_confirm": "Rimuovere questo schermo?"
 }
