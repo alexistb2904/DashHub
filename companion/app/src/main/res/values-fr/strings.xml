@@ -141,9 +141,9 @@
     <string name="battery_state_full">Pleine</string>
     <string name="battery_state_not_charging">Ne recharge pas</string>
     <string name="battery_state_discharging">En décharge</string>
-    <string name="charge_guide_samsung">Sur les Galaxy compatibles, ouvrez Batterie → Protection de la batterie et choisissez Maximum (80–85 % ou la limite proposée la plus basse).</string>
-    <string name="charge_guide_google">Sur les Pixel compatibles, ouvrez Batterie → Optimisation de la recharge et choisissez la limite à 80 %. La protection de la Pixel Tablet peut être automatique.</string>
-    <string name="charge_guide_lenovo">Cherchez Protection ou Entretien de la batterie dans les réglages. Certaines tablettes Lenovo peuvent rester autour de 60 % sur secteur.</string>
+    <string name="charge_guide_samsung" formatted="false">Sur les Galaxy compatibles, ouvrez Batterie → Protection de la batterie et choisissez Maximum (80–85 % ou la limite proposée la plus basse).</string>
+    <string name="charge_guide_google" formatted="false">Sur les Pixel compatibles, ouvrez Batterie → Optimisation de la recharge et choisissez la limite à 80 %. La protection de la Pixel Tablet peut être automatique.</string>
+    <string name="charge_guide_lenovo" formatted="false">Cherchez Protection ou Entretien de la batterie dans les réglages. Certaines tablettes Lenovo peuvent rester autour de 60 % sur secteur.</string>
     <string name="charge_guide_asus">Cherchez Battery Care et choisissez une limite de charge plus basse si disponible. Le bypass dépend du modèle et de l’application.</string>
     <string name="charge_guide_sony">Vérifiez les réglages de préservation de la batterie. Le contrôle thermique de l’alimentation dépend du modèle et de l’application.</string>
     <string name="charge_guide_generic">Cherchez une limite de charge ou une protection de la batterie dans les réglages Android. Pour un écran dédié, choisissez la limite native la plus basse qui vous convient.</string>
@@ -158,4 +158,15 @@
     <string name="suggestion_sent">Merci pour votre suggestion !</string>
     <string name="suggestion_rate_limit">Vous avez envoyé plusieurs suggestions aujourd’hui. Réessayez demain.</string>
     <string name="suggestion_error">Impossible d’envoyer la suggestion. Vérifiez votre connexion et réessayez.</string>
+    <string name="external_charge_options">Recharge externe (expérimental)</string>
+    <string name="external_charge_options_hint">Contrôle local facultatif d’une prise Shelly Gen2+. Ajoute des cycles de batterie. Nécessite un retour automatique indépendant.</string>
+    <string name="plug_address">IP de la prise Shelly dédiée</string>
+    <string name="plug_low" formatted="false">Reprendre la charge à (%)</string>
+    <string name="plug_high" formatted="false">Suspendre la charge à (%)</string>
+    <string name="plug_setup_warning">Utilisez une prise Shelly compatible qui alimente UNIQUEMENT ce chargeur. Dans ses réglages, activez Auto ON (60–3 600 secondes), réglez son état après redémarrage sur ON et désactivez Auto OFF. La prise doit déjà autoriser le RPC local sans authentification. Ne désactivez pas sa sécurité pour utiliser cette fonction. Ce mode expérimental fonctionne uniquement lorsque le tableau de bord est actif. Le minuteur de la prise rétablit l’alimentation en cas de panne. Préférez la limite native.</string>
+    <string name="plug_disable">Désactiver</string>
+    <string name="plug_validate">Vérifier et activer</string>
+    <string name="plug_invalid">Saisissez une IPv4 privée et des seuils 35–60 / 60–85 séparés d’au moins 15 points.</string>
+    <string name="plug_validation_failed">Impossible de vérifier la prise dédiée, son identité, son état ON et son minuteur indépendant. Aucun réglage modifié.</string>
+    <string name="plug_configured">Prise vérifiée. Le contrôle expérimental démarre avec le tableau de bord.</string>
 </resources>

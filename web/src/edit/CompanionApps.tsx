@@ -36,6 +36,7 @@ type BatteryHealth = {
   status?: number | null; temperatureDeciC?: number | null; voltageMv?: number | null;
   currentUa?: number | null; averageCurrentUa?: number | null; chargeCounterUah?: number | null;
   cycleCount?: number | null; health?: number | null; thermalStatus?: number | null; thermalLevel?: number | null;
+  externalControl?: { mode: "shelly" | "monitor"; low?: number; high?: number; status?: string } | null;
   history?: { levelSamples?: number | null; above80Samples?: number | null; above90Samples?: number | null; above95Samples?: number | null;
     temperatureSamples?: number | null; hotSamples?: number | null; maxTemperatureDeciC?: number | null; hourlyMaxDeciC?: (number | null)[] | null } | null;
 };
@@ -250,6 +251,7 @@ function BatteryDetails({ health }: { health: BatteryHealth }) {
     </dl>
     {warning && <p class="hint warn" role="status">{label("battery_heat_warning")}</p>}
     <p class="hint">{label("charge_limit_not_verified")}</p>
+    {health.externalControl?.mode === "shelly" && <p class="hint">{label("shelly_experimental")} · {percent(health.externalControl.low)} – {percent(health.externalControl.high)} · {label("shelly_" + (health.externalControl.status || "waiting"))}</p>}
     {history && (observed > 0 || (history.temperatureSamples ?? 0) > 0) && <>
       <dl class="companion-telemetry">
         <div><dt>{label("battery_max_24h")}</dt><dd>{batteryTemperature(history.maxTemperatureDeciC)}</dd></div>

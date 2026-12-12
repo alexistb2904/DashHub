@@ -195,5 +195,11 @@
   "android.battery_max_24h": "Température maximale (24 h)",
   "android.battery_above90_24h": "Mesures au-dessus de 90 % (24 h)",
   "android.battery_history_graph": "Température maximale horaire de la batterie sur les dernières 24 heures",
-  "android.battery_history_hint": "Mesures uniquement pendant le fonctionnement de Companion. Les périodes manquantes ne sont pas estimées. Il ne s’agit pas d’une prédiction de santé ou de gonflement."
+  "android.battery_history_hint": "Mesures uniquement pendant le fonctionnement de Companion. Les périodes manquantes ne sont pas estimées. Il ne s’agit pas d’une prédiction de santé ou de gonflement.",
+  "android.shelly_experimental": "Contrôle externe Shelly (expérimental)",
+  "android.shelly_waiting": "En attente / non vérifié",
+  "android.shelly_charging": "Prise allumée",
+  "android.shelly_holding": "Pause de charge temporisée",
+  "android.shelly_failsafe": "Alimentation rétablie, attente du prochain cycle",
+  "android.shelly_unavailable": "Indisponible"
 }

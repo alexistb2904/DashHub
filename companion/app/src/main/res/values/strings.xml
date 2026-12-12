@@ -141,9 +141,9 @@
     <string name="battery_state_full">Full</string>
     <string name="battery_state_not_charging">Not charging</string>
     <string name="battery_state_discharging">Discharging</string>
-    <string name="charge_guide_samsung">On compatible Galaxy devices, open Battery → Battery protection and choose Maximum (80–85% or the lowest offered limit).</string>
-    <string name="charge_guide_google">On compatible Pixels, open Battery → Charging optimization and choose Limit to 80%. Pixel Tablet protection may operate automatically.</string>
-    <string name="charge_guide_lenovo">Look for Battery protection or Battery maintenance in Settings. Some Lenovo tablets can hold around 60% on continuous power.</string>
+    <string name="charge_guide_samsung" formatted="false">On compatible Galaxy devices, open Battery → Battery protection and choose Maximum (80–85% or the lowest offered limit).</string>
+    <string name="charge_guide_google" formatted="false">On compatible Pixels, open Battery → Charging optimization and choose Limit to 80%. Pixel Tablet protection may operate automatically.</string>
+    <string name="charge_guide_lenovo" formatted="false">Look for Battery protection or Battery maintenance in Settings. Some Lenovo tablets can hold around 60% on continuous power.</string>
     <string name="charge_guide_asus">Look for Battery Care and choose a lower charging limit when available. Bypass charging depends on your model and app.</string>
     <string name="charge_guide_sony">Check the battery care settings. Heat Suppression Power Control is model- and app-dependent.</string>
     <string name="charge_guide_generic">Look for a battery charge limit, battery care or charging protection in Android settings. For a dedicated display, choose the lowest practical native limit.</string>
@@ -158,4 +158,15 @@
     <string name="suggestion_sent">Thanks for your suggestion!</string>
     <string name="suggestion_rate_limit">You have sent several suggestions today. Try again tomorrow.</string>
     <string name="suggestion_error">Could not send your suggestion. Check your connection and try again.</string>
+    <string name="external_charge_options">External charging (experimental)</string>
+    <string name="external_charge_options_hint">Optional direct local Shelly Gen2+ plug control. Adds battery cycles. Requires an independent auto-on timer.</string>
+    <string name="plug_address">Dedicated Shelly plug IP</string>
+    <string name="plug_low" formatted="false">Resume charging at (%)</string>
+    <string name="plug_high" formatted="false">Pause charging at (%)</string>
+    <string name="plug_setup_warning">Use a compatible Shelly plug powering ONLY this charger. In the plug settings, enable Auto ON (60–3600 seconds), set power-on state to ON and disable Auto OFF. The plug must already allow local RPC without authentication; do not disable security to use this feature. This experimental mode works only while the dashboard is active. The plug timer restores power on failure. Native charge limits are preferable.</string>
+    <string name="plug_disable">Disable</string>
+    <string name="plug_validate">Validate and enable</string>
+    <string name="plug_invalid">Enter a private IPv4 address and thresholds 35–60 / 60–85 with at least 15 points between them.</string>
+    <string name="plug_validation_failed">Could not validate the dedicated plug, its identity, current ON state and independent timer. No changes were made.</string>
+    <string name="plug_configured">Plug verified. Experimental control starts when the dashboard is active.</string>
 </resources>

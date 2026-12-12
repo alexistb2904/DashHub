@@ -530,6 +530,7 @@ class MainActivity : AppCompatActivity() {
             if (!runCatching { startActivity(Intent("android.intent.action.POWER_USAGE_SUMMARY")) }.isSuccess)
                 runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
         }
+        actionRow(battery, R.string.external_charge_options, R.string.external_charge_options_hint) { configureChargePlug() }
         actionRow(battery, R.string.advanced_charge_options, R.string.advanced_charge_options_hint) {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d4rken-org/amply"))) }
         }
@@ -560,6 +561,64 @@ class MainActivity : AppCompatActivity() {
             if (store.session() != null) actionRow(connection, R.string.forget_pairing, R.string.forget_help) { forget() }
         }
         suggestionSettings(body)
+    }
+
+    private fun configureChargePlug() {
+        val local = ChargeControlStore(this)
+        val saved = local.read()
+        val frame = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
+        fun field(title: Int, value: String, numeric: Boolean): TextInputEditText {
+            val edit = TextInputEditText(this).apply {
+                inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                isSingleLine = true
+                setText(value)
+            }
+            frame.addView(TextInputLayout(this, null, M.attr.textInputOutlinedStyle).apply {
+                hint = getString(title)
+                addView(edit)
+            }, full(top = 8))
+            return edit
+        }
+        val address = field(R.string.plug_address, saved?.address.orEmpty(), false)
+        val low = field(R.string.plug_low, (saved?.low ?: 40).toString(), true)
+        val high = field(R.string.plug_high, (saved?.high ?: 70).toString(), true)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.external_charge_options)
+            .setMessage(R.string.plug_setup_warning)
+            .setView(frame)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton(R.string.plug_disable) { _, _ -> local.clear(); render() }
+            .setPositiveButton(R.string.plug_validate, null).create()
+        dialog.setOnShowListener {
+            val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            button.setOnClickListener {
+                val ip = privatePlugAddress(address.text?.toString().orEmpty())
+                val from = low.text?.toString()?.toIntOrNull()
+                val to = high.text?.toString()?.toIntOrNull()
+                if (ip == null || from == null || to == null || !validChargeWindow(from, to)) {
+                    address.error = getString(R.string.plug_invalid)
+                    return@setOnClickListener
+                }
+                button.isEnabled = false
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = false
+                worker.execute {
+                    val result = runCatching { ShellyRpc.validate(ip, from, to) }.getOrNull()
+                    runOnUiThread {
+                        if (isDestroyed || !dialog.isShowing) return@runOnUiThread
+                        button.isEnabled = true
+                        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = true
+                        if (result == null) address.error = getString(R.string.plug_validation_failed)
+                        else {
+                            local.save(result)
+                            dialog.dismiss()
+                            render()
+                            snack(R.string.plug_configured)
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun suggestionSettings(body: LinearLayout) {

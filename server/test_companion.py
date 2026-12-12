@@ -10,7 +10,7 @@ from unittest.mock import patch
 from aiohttp import ClientSession, web
 
 from dashhub.android import AndroidBridge
-from dashhub.companion import Companions
+from dashhub.companion import Companions, clean_state, clean_settings
 from dashhub.routes.base import guard
 from dashhub.routes.companion import routes
 
@@ -193,4 +193,23 @@ if __name__ == "__main__":
         assert "Companion paired" in contents and "Companion disconnected" in contents and "settings shortcut handled" in contents
         for secret in ("PRIVATE-SERIAL", "192.168.10.42", "Desk tablet", "ABC123", "Bearer", "companion_pair="):
             assert secret not in contents, secret
-    print("Companion: pairing, commands, diagnostics, log redaction and USB isolation passed")
+    legacy = clean_state({"battery": 40, "charging": True})
+    assert legacy["battery"] == 40 and legacy["charging"] is True and legacy["batteryHealth"] is None
+    samples = [None] * 23 + [394]
+    measured = clean_state({"batteryHealth": {
+        "plugged": True, "actuallyCharging": False, "temperatureDeciC": 394,
+        "voltageMv": 3900, "currentUa": -1000, "cycleCount": 4, "thermalLevel": 1,
+        "history": {"levelSamples": 2, "above90Samples": 1, "hourlyMaxDeciC": samples},
+        "externalControl": {"mode": "shelly", "low": 40, "high": 70, "status": "holding", "address": "private"}
+    }})["batteryHealth"]
+    assert measured["plugged"] is True and measured["actuallyCharging"] is False
+    assert measured["temperatureDeciC"] == 394 and measured["currentUa"] == -1000
+    assert measured["history"]["hourlyMaxDeciC"] == samples
+    assert measured["externalControl"] == {"mode": "shelly", "low": 40, "high": 70, "status": "holding"}
+    invalid = clean_state({"batteryHealth": {"temperatureDeciC": "bad", "thermalLevel": 99,
+        "actuallyCharging": 1, "history": {"hourlyMaxDeciC": [99] * 1000}}})["batteryHealth"]
+    assert invalid["temperatureDeciC"] is None and invalid["thermalLevel"] is None
+    assert invalid["actuallyCharging"] is None and invalid["history"]["hourlyMaxDeciC"] is None
+    assert clean_settings({"thermalProtection": True, "sleepOffline": False, "sleepIdle": True}, strict=True) == {
+        "thermalProtection": True, "sleepOffline": False, "sleepIdle": True}
+    print("Companion: pairing, commands, diagnostics, log redaction, USB isolation and battery telemetry passed")

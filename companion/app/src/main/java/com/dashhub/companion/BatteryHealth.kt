@@ -6,7 +6,6 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
-import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -81,7 +80,7 @@ internal data class BatteryReading(
         put("cycleCount", cycleCount ?: JSONObject.NULL)
         put("present", present ?: JSONObject.NULL)
         put("thermalStatus", thermalStatus ?: JSONObject.NULL)
-        put("thermalLevel", batteryThermalLevel(temperatureDeciC, thermalStatus))
+        put("thermalLevel", if (temperatureDeciC == null && thermalStatus == null) JSONObject.NULL else batteryThermalLevel(temperatureDeciC, thermalStatus))
     }
 }
 
@@ -91,6 +90,8 @@ internal class BatteryHealth(context: Context) {
     private val manager = app.getSystemService(BatteryManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
     private val history = app.getSharedPreferences("dashhub_battery_health", Context.MODE_PRIVATE)
+    private var cachedBucket = Long.MIN_VALUE
+    private var cachedHistory: JSONObject? = null
 
     fun read(): BatteryReading {
         val intent = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -127,6 +128,7 @@ internal class BatteryHealth(context: Context) {
 
     fun observe(reading: BatteryReading, now: Long = System.currentTimeMillis()): JSONObject {
         val bucket = now / 300_000L
+        if (cachedBucket == bucket) cachedHistory?.let { return it }
         val old = samples()
         val recent = old.filter { it.optLong("slot", -1) in (bucket - 287)..bucket }.toMutableList()
         if (recent.none { it.optLong("slot") == bucket } && reading.present != false &&
@@ -153,12 +155,12 @@ internal class BatteryHealth(context: Context) {
             put("hotSamples", temps.count { it >= 400 })
             put("maxTemperatureDeciC", temps.maxOrNull() ?: JSONObject.NULL)
             put("hourlyMaxDeciC", hours)
-        }
+        }.also { cachedBucket = bucket; cachedHistory = it }
     }
 
     fun snapshot(): JSONObject {
         val reading = read()
-        return reading.json().put("history", observe(reading))
+        return reading.json().put("history", observe(reading)).put("externalControl", ChargeControlStore(app).telemetry())
     }
 }
 

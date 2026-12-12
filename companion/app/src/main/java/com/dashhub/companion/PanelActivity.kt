@@ -89,6 +89,11 @@ class PanelActivity : Activity() {
     private var synced = false
     private val health by lazy { BatteryHealth(this) }
     private val cooling = CoolingPolicy()
+    private val chargeStore by lazy { ChargeControlStore(this) }
+    private val chargeController by lazy { ShellyChargeController(chargeStore) }
+    private val chargeWorker = Executors.newSingleThreadExecutor()
+    private val chargeBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var lastChargeCheck = -60_000L
     private var thermalStage = 0
     private lateinit var heatNotice: TextView
     private var timersPaused = false
@@ -255,6 +260,8 @@ class PanelActivity : Activity() {
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 reportPanel("WebView renderer restarted")
+                if (timersPaused) { view.resumeTimers(); timersPaused = false }
+                loaded = false
                 root.removeView(view)
                 view.destroy()
                 panel = createPanel()
@@ -373,6 +380,15 @@ class PanelActivity : Activity() {
     private fun refreshBatteryGuard() {
         if (!active || !::heatNotice.isInitialized) return
         val reading = health.read()
+        health.observe(reading)
+        val now = SystemClock.elapsedRealtime()
+        val chargeConfig = chargeStore.read()
+        if (chargeConfig != null && (now - lastChargeCheck >= 60_000L ||
+                reading.level?.let { it <= chargeConfig.low } == true && now - lastChargeCheck >= 15_000L) &&
+            chargeBusy.compareAndSet(false, true)) {
+            lastChargeCheck = now
+            chargeWorker.execute { try { chargeController.tick(reading) } finally { chargeBusy.set(false) } }
+        }
         val level = cooling.update(reading.temperatureDeciC, reading.thermalStatus, SystemClock.elapsedRealtime())
         val next = if (level >= 3 || prefs.optBoolean("thermalProtection", true)) level else 0
         if (next != thermalStage) {
@@ -698,6 +714,8 @@ class PanelActivity : Activity() {
         super.onResume()
         if (!::panel.isInitialized) return
         active = true
+        chargeController.running = true
+        lastChargeCheck = -60_000L
         synced = false
         probeGeneration++
         prefs = storage.read()
@@ -726,6 +744,8 @@ class PanelActivity : Activity() {
 
     override fun onPause() {
         active = false
+        chargeController.running = false
+        chargeWorker.execute { chargeController.stop() }
         probeGeneration++
         handler.removeCallbacks(idleTick)
         handler.removeCallbacks(batteryTick)
@@ -754,6 +774,9 @@ class PanelActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         worker.shutdownNow()
         syncWorker.shutdownNow()
+        chargeController.running = false
+        chargeWorker.execute { chargeController.stop() }
+        chargeWorker.shutdown()
         if (::panel.isInitialized) {
             root.removeView(panel)
             panel.destroy()

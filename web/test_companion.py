@@ -52,7 +52,7 @@ def smoke(page, base, *, capture):
     telemetry = {"battery": 82, "charging": True, "network": "wifi", "internet": False, "ringer": "vibrate", "mediaVolume": 20,
                  "diagnostics": {"android": "14", "sdk": 34, "appVersion": "0.2.0", "uptimeSeconds": 4500}}
     assert android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])["revision"] == 0
-    panel.get_by_text("82% · Charging", exact=True).wait_for()
+    panel.get_by_text("82% · Plugged in", exact=True).wait_for()
     assert panel.get_by_text("Wi-Fi · No Internet access", exact=True).is_visible()
     assert panel.get_by_text("Vibrate", exact=True).is_visible()
     assert panel.get_by_text("20%", exact=True).is_visible()
@@ -60,6 +60,11 @@ def smoke(page, base, *, capture):
         page.screenshot(path=capture / "companion-settings.png")
     panel.get_by_role("button", name="Manage Kitchen Panel").click()
     device = page.get_by_role("dialog", name="Kitchen Panel")
+    telemetry["batteryHealth"] = {"plugged": True, "actuallyCharging": False, "status": 4,
+                                  "temperatureDeciC": 294, "voltageMv": 3900, "thermalLevel": 0}
+    android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])
+    device.get_by_text("Not charging", exact=True).wait_for()
+    assert device.get_by_text("29.4°C", exact=False).is_visible() or device.get_by_text("29.4 °C", exact=False).is_visible()
     device.get_by_role("checkbox", name="Full screen").press("Space")
     device.get_by_role("spinbutton", name="Media volume").fill("57")
     device.get_by_role("button", name="Save", exact=True).click()

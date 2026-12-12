@@ -98,6 +98,15 @@ def clean_battery_health(body):
     })
     for key in ("present", "plugged", "actuallyCharging"):
         result[key] = body.get(key) if type(body.get(key)) is bool else None
+    control = body.get("externalControl")
+    if isinstance(control, dict) and control.get("mode") == "shelly":
+        low, high = control.get("low"), control.get("high")
+        result["externalControl"] = {"mode": "shelly", "low": low, "high": high,
+            "status": control.get("status") if control.get("status") in ("waiting", "charging", "holding", "failsafe", "unavailable") else "waiting"} if integer(low, 35, 60) and integer(high, 60, 85) and high - low >= 15 else None
+    elif isinstance(control, dict) and control.get("mode") == "monitor":
+        result["externalControl"] = {"mode": "monitor"}
+    else:
+        result["externalControl"] = None
     history = body.get("history")
     if isinstance(history, dict):
         counts = numbers(history, {key: (0, 288) for key in (
