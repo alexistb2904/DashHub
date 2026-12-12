@@ -21,6 +21,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -35,6 +36,7 @@ import androidx.annotation.StringRes
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
@@ -87,6 +89,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().setOnExitAnimationListener { splash ->
+            splash.iconView.animate().scaleX(1.12f).scaleY(1.12f).setDuration(260).start()
+            splash.view.animate().alpha(0f).setDuration(260).setInterpolator(DecelerateInterpolator())
+                .withEndAction { splash.remove() }.start()
+        }
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         showSettings = savedInstanceState?.getBoolean("settings") ?: (intent.action == SETTINGS_ACTION)
@@ -333,7 +340,7 @@ class MainActivity : AppCompatActivity() {
     private fun brand() = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
         addView(ImageView(context).apply {
-            setImageResource(R.mipmap.ic_launcher)
+            setImageResource(R.drawable.logo)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(32), dp(32)))
         addView(text(getString(R.string.app_name), M.style.TextAppearance_Material3_TitleMedium, muted = true).apply {
