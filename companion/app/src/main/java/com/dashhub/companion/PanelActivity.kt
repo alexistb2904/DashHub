@@ -87,9 +87,14 @@ class PanelActivity : Activity() {
     private var suppressUntil = 0L
     private var swallowWakeGesture = false
     private var synced = false
+    private val health by lazy { BatteryHealth(this) }
+    private val cooling = CoolingPolicy()
+    private var thermalStage = 0
+    private lateinit var heatNotice: TextView
+    private var timersPaused = false
 
     private val power = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = applyAwake()
+        override fun onReceive(context: Context, intent: Intent) = refreshBatteryGuard()
     }
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.withAppLanguage())
@@ -163,6 +168,15 @@ class PanelActivity : Activity() {
             setOnClickListener { wake() }
             addView(clock, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }
+        heatNotice = TextView(this).apply {
+            setText(R.string.thermal_critical_notice)
+            setTextColor(Color.WHITE)
+            textSize = 17f
+            gravity = Gravity.CENTER
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+            visibility = View.GONE
+        }
+        idle.addView(heatNotice, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         root.addView(idle, FrameLayout.LayoutParams(-1, -1))
         applyImmersive()
         setBrightness(false)
@@ -323,7 +337,10 @@ class PanelActivity : Activity() {
     }
 
     private fun applyAwake() {
-        val hold = holdScreen(prefs.optString("awake"), device.charging(), device.batteryPercent(),
+        val letSleep = thermalStage >= 3 ||
+            (dimReason == "offline" && prefs.optBoolean("sleepOffline")) ||
+            (dimReason == "idle" && prefs.optBoolean("sleepIdle"))
+        val hold = !letSleep && holdScreen(prefs.optString("awake"), device.charging(), device.batteryPercent(),
             prefs.optBoolean("batteryProtection"), prefs.optInt("batteryFloor"))
         if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -331,7 +348,52 @@ class PanelActivity : Activity() {
 
     private fun setBrightness(dim: Boolean) {
         val preference = if (dim) prefs.optInt("idleBrightness") else prefs.optInt("activeBrightness")
-        window.attributes = window.attributes.apply { screenBrightness = preference / 100f }
+        val cap = when (thermalStage) { 3 -> 5; 2 -> 20; 1 -> 40; else -> 100 }
+        val target = minOf(preference, cap) / 100f
+        if (window.attributes.screenBrightness != target)
+            window.attributes = window.attributes.apply { screenBrightness = target }
+    }
+
+    // Only the foreground Companion owns a running WebView. Restore process-wide timers
+    // before leaving this activity, so another panel cannot inherit a paused engine.
+    private fun pausePanelWork() {
+        if (!::panel.isInitialized || timersPaused || !loaded) return
+        panel.onPause()
+        panel.pauseTimers()
+        timersPaused = true
+    }
+
+    private fun resumePanelWork() {
+        if (!::panel.isInitialized || !timersPaused) return
+        panel.resumeTimers()
+        panel.onResume()
+        timersPaused = false
+    }
+
+    private fun refreshBatteryGuard() {
+        if (!active || !::heatNotice.isInitialized) return
+        val reading = health.read()
+        val level = cooling.update(reading.temperatureDeciC, reading.thermalStatus, SystemClock.elapsedRealtime())
+        val next = if (level >= 3 || prefs.optBoolean("thermalProtection", true)) level else 0
+        if (next != thermalStage) {
+            val previous = thermalStage
+            thermalStage = next
+            if (next >= 3) dim("thermal")
+            else if (previous >= 3 && dimReason == "thermal") wake()
+            if (next == 2) android.widget.Toast.makeText(this, R.string.thermal_hot_notice, android.widget.Toast.LENGTH_LONG).show()
+            setBrightness(dimReason.isNotEmpty())
+        }
+        if (thermalStage >= 3 && dimReason != "thermal") dim("thermal")
+        applyAwake()
+    }
+
+    private val batteryTick = object : Runnable {
+        override fun run() {
+            if (!active) return
+            refreshBatteryGuard()
+            if (dimReason.isNotEmpty()) pausePanelWork()
+            handler.postDelayed(this, 15_000)
+        }
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -351,23 +413,30 @@ class PanelActivity : Activity() {
     }
 
     private fun wake() {
+        if (thermalStage >= 3) return
+        resumePanelWork()
+        heatNotice.visibility = View.GONE
         lastTouch = SystemClock.elapsedRealtime()
         suppressUntil = lastTouch + 15_000
         dimReason = ""
         idle.visibility = View.GONE
         if (!connected && retries >= 2) connection.visibility = View.VISIBLE
         setBrightness(false)
+        applyAwake()
     }
 
     private fun dim(reason: String) {
-        dimReason = reason
+        dimReason = if (thermalStage >= 3) "thermal" else reason
+        heatNotice.visibility = if (dimReason == "thermal") View.VISIBLE else View.GONE
         refreshClock()
         idle.visibility = View.VISIBLE
+        pausePanelWork()
         setBrightness(true)
+        applyAwake()
     }
 
     private fun refreshClock() {
-        val showClock = prefs.optString("idleStyle") == "clock"
+        val showClock = dimReason != "thermal" && prefs.optString("idleStyle") == "clock"
         clock.visibility = if (showClock) View.VISIBLE else View.GONE
         if (!showClock) return
         val slot = if (prefs.optBoolean("oled")) (SystemClock.elapsedRealtime() / 60_000).toInt() % 9 else 4
@@ -404,7 +473,8 @@ class PanelActivity : Activity() {
                 if (!connected && !usbExpired && retries >= 2 && prefs.optBoolean("dimOffline")) dim("offline")
                 else if (timeout > 0 && now - lastTouch >= timeout) dim("idle")
             }
-            handler.postDelayed(this, 1000)
+            val due = if (timeout > 0) lastTouch + timeout else now + 8_000L
+            handler.postDelayed(this, (maxOf(due, suppressUntil) - now).coerceIn(500L, 8_000L))
         }
     }
 
@@ -491,7 +561,7 @@ class PanelActivity : Activity() {
                         return@post
                     }
                 }
-                handler.postDelayed(probe, if (reachable) 8_000 else 4_000)
+                handler.postDelayed(probe, if (dimReason.isNotEmpty() && !usbSession) 20_000 else if (reachable) 8_000 else 4_000)
             }
         }
     }
@@ -571,7 +641,7 @@ class PanelActivity : Activity() {
                     if (newPin && !oldPin) applyScreenPin()
                     if (!newPin && oldPin) unpin()
                     device.applyAudio(remote!!)
-                    applyAwake()
+                    refreshBatteryGuard()
                     applyImmersive()
                     root.requestApplyInsets()
                     setBrightness(dimReason.isNotEmpty())
@@ -634,8 +704,9 @@ class PanelActivity : Activity() {
         lastTouch = SystemClock.elapsedRealtime()
         if (dimReason.isNotEmpty()) wake()
         applyImmersive()
-        applyAwake()
-        panel.onResume()
+        refreshBatteryGuard()
+        if (dimReason.isEmpty()) panel.onResume()
+        else pausePanelWork()
         runCatching { getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(network, handler) }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_POWER_CONNECTED)
@@ -647,6 +718,7 @@ class PanelActivity : Activity() {
         else registerReceiver(power, filter)
         powerRegistered = true
         handler.post(idleTick)
+        handler.post(batteryTick)
         handler.post(probe)
         handler.post(sync)
         handler.postDelayed(pixelShift, 60_000)
@@ -656,6 +728,8 @@ class PanelActivity : Activity() {
         active = false
         probeGeneration++
         handler.removeCallbacks(idleTick)
+        handler.removeCallbacks(batteryTick)
+        resumePanelWork()
         handler.removeCallbacks(probe)
         handler.removeCallbacks(sync)
         handler.removeCallbacks(pixelShift)
@@ -676,6 +750,7 @@ class PanelActivity : Activity() {
     }
 
     override fun onDestroy() {
+        resumePanelWork()
         handler.removeCallbacksAndMessages(null)
         worker.shutdownNow()
         syncWorker.shutdownNow()

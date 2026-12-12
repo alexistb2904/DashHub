@@ -42,6 +42,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -79,6 +80,8 @@ class MainActivity : AppCompatActivity() {
     private var settingsAnchor: View? = null
     private var statusDot: View? = null
     private var statusText: TextView? = null
+    private var suggestionDraft = ""
+    private var suggestionSending = false
 
     private enum class Link { CHECKING, LIVE, OFFLINE, REVOKED }
     private enum class Step { DONE, NOW, LATER }
@@ -491,6 +494,8 @@ class MainActivity : AppCompatActivity() {
         choiceRow(standby, R.string.standby_display, listOf(getString(R.string.oled_black), getString(R.string.moving_clock)),
             styles.indexOf(prefs.optString("idleStyle")), { if (it == 1) R.string.idle_clock_hint else R.string.idle_black_hint }) { save("idleStyle", styles[it]) }
         switchRow(standby, R.string.dim_when_offline, R.string.dim_offline_hint, "dimOffline", prefs)
+        switchRow(standby, R.string.sleep_offline, R.string.sleep_offline_hint, "sleepOffline", prefs)
+        switchRow(standby, R.string.sleep_idle, R.string.sleep_idle_hint, "sleepIdle", prefs)
         switchRow(standby, R.string.oled_protection, R.string.oled_hint, "oled", prefs)
 
         val battery = group(body, R.string.battery_title)
@@ -498,6 +503,36 @@ class MainActivity : AppCompatActivity() {
         switchRow(battery, R.string.battery_protection, R.string.battery_hint, "batteryProtection", prefs) { floor.visibility = if (it) View.VISIBLE else View.GONE }
         floor = sliderRow(battery, R.string.battery_floor, R.string.battery_floor_hint, "batteryFloor", prefs, 5, 95, 5)
         floor.visibility = if (prefs.optBoolean("batteryProtection")) View.VISIBLE else View.GONE
+        switchRow(battery, R.string.thermal_protection, R.string.thermal_protection_hint, "thermalProtection", prefs)
+        val reading = BatteryHealth(this).read()
+        val summary = column().apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
+        val temp = reading.temperatureDeciC?.let { getString(R.string.battery_temp_value, it / 10.0) } ?: getString(R.string.battery_data_unavailable)
+        val state = when (reading.status) {
+            android.os.BatteryManager.BATTERY_STATUS_CHARGING -> R.string.battery_state_charging
+            android.os.BatteryManager.BATTERY_STATUS_FULL -> R.string.battery_state_full
+            android.os.BatteryManager.BATTERY_STATUS_NOT_CHARGING -> R.string.battery_state_not_charging
+            android.os.BatteryManager.BATTERY_STATUS_DISCHARGING -> R.string.battery_state_discharging
+            else -> R.string.battery_data_unavailable
+        }
+        summary.addView(text(temp + " · " + getString(state), M.style.TextAppearance_Material3_BodyMedium))
+        val guide = when (chargeGuide(Build.MANUFACTURER)) {
+            "samsung" -> R.string.charge_guide_samsung
+            "google" -> R.string.charge_guide_google
+            "lenovo" -> R.string.charge_guide_lenovo
+            "asus" -> R.string.charge_guide_asus
+            "sony" -> R.string.charge_guide_sony
+            else -> R.string.charge_guide_generic
+        }
+        summary.addView(text(getString(guide), M.style.TextAppearance_Material3_BodyMedium, muted = true), full(top = 8))
+        summary.addView(text(getString(R.string.charge_limit_disclaimer), M.style.TextAppearance_Material3_BodySmall, muted = true), full(top = 8))
+        battery.addView(summary, full())
+        actionRow(battery, R.string.open_battery_settings, null) {
+            if (!runCatching { startActivity(Intent("android.intent.action.POWER_USAGE_SUMMARY")) }.isSuccess)
+                runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }
+        actionRow(battery, R.string.advanced_charge_options, R.string.advanced_charge_options_hint) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d4rken-org/amply"))) }
+        }
 
         if (ready()) {
             val usage = group(body, R.string.usage_device_title)
@@ -524,6 +559,56 @@ class MainActivity : AppCompatActivity() {
             actionRow(connection, R.string.usb_question, null) { usbHelp() }
             if (store.session() != null) actionRow(connection, R.string.forget_pairing, R.string.forget_help) { forget() }
         }
+        suggestionSettings(body)
+    }
+
+    private fun suggestionSettings(body: LinearLayout) {
+        val section = group(body, R.string.suggestions)
+        val content = column().apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
+        content.addView(text(getString(R.string.suggestion_privacy), M.style.TextAppearance_Material3_BodySmall, muted = true), full(bottom = 12))
+        val input = TextInputEditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            minLines = 3
+            maxLines = 6
+            gravity = Gravity.TOP
+            filters = arrayOf(android.text.InputFilter.LengthFilter(SuggestionClient.MAX_LENGTH))
+            setText(suggestionDraft)
+            isEnabled = !suggestionSending
+        }
+        val field = TextInputLayout(this, null, M.attr.textInputOutlinedStyle).apply {
+            hint = getString(R.string.suggestion_hint)
+            isCounterEnabled = true
+            counterMaxLength = SuggestionClient.MAX_LENGTH
+            addView(input)
+        }
+        content.addView(field, full())
+        val send = filledButton(R.string.suggestion_send) {
+            val message = suggestionDraft.trim()
+            if (suggestionSending || message.isBlank()) return@filledButton
+            suggestionSending = true
+            input.isEnabled = false
+            render()
+            worker.execute {
+                val status = runCatching { SuggestionClient.send(applicationContext, message) }.getOrDefault(0)
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    suggestionSending = false
+                    if (status == 200) suggestionDraft = ""
+                    render()
+                    snack(when (status) {
+                        200 -> R.string.suggestion_sent
+                        429 -> R.string.suggestion_rate_limit
+                        else -> R.string.suggestion_error
+                    })
+                }
+            }
+        }.apply { isEnabled = !suggestionSending && suggestionDraft.isNotBlank() }
+        input.doAfterTextChanged {
+            suggestionDraft = it?.toString().orEmpty()
+            send.isEnabled = !suggestionSending && suggestionDraft.isNotBlank()
+        }
+        content.addView(send, full(top = 8))
+        section.addView(content, full())
     }
 
     private fun group(body: LinearLayout, @StringRes title: Int): LinearLayout {

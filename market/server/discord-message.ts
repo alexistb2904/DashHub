@@ -62,6 +62,7 @@ const SYSTEMS = new Map([
 	["win32", "Windows"],
 	["linux", "Linux"],
 	["darwin", "macOS"],
+	["android", "Android"],
 ]);
 
 export function parseFeedback(body: unknown): Feedback | null {
@@ -93,7 +94,7 @@ const tame = (v: unknown) =>
 
 /** The suggestion sits in a code block, so nothing in it renders as a link, a mention or formatting. */
 export const feedbackMessage = (f: Feedback): Message => ({
-	components: box([text("### Suggestion\n```\n" + f.text.replace(/`{3}/g, "'''") + "\n```"), text(`-# DashHub ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : ""))]),
+	components: box([text("### Suggestion\n```\n" + f.text.replace(/`{3}/g, "'''") + "\n```"), text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : ""))]),
 	links: [],
 });
 

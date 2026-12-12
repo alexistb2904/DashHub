@@ -28,6 +28,12 @@ internal class PanelPreferences(context: Context) {
             put("autoOpen", mode.autoOpen)
             put("dimOffline", mode == UsageMode.DEDICATED)
             put("idleStyle", "black")
+            put("sleepOffline", mode == UsageMode.DEDICATED)
+            if (mode == UsageMode.DEDICATED) {
+                put("activeBrightness", 40)
+                put("idleBrightness", 2)
+                put("thermalProtection", true)
+            }
         }
         // Keep the connection, pairing and any existing Android Home role.
         return store.edit().putString("usageMode", mode.key)
@@ -96,6 +102,9 @@ internal class PanelPreferences(context: Context) {
         put("dimOffline", value.optBoolean("dimOffline", true))
         put("pinScreen", value.optBoolean("pinScreen", false))
         put("oled", value.optBoolean("oled", true))
+        put("thermalProtection", value.optBoolean("thermalProtection", true))
+        put("sleepOffline", value.optBoolean("sleepOffline", false))
+        put("sleepIdle", value.optBoolean("sleepIdle", false))
         put("batteryProtection", value.optBoolean("batteryProtection", true))
         put("batteryFloor", value.optInt("batteryFloor", 30).coerceIn(5, 95))
     }

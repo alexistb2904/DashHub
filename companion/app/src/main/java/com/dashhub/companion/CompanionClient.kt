@@ -89,6 +89,7 @@ internal object CompanionClient {
 internal class DeviceState(private val context: Context) {
     private val battery = context.getSystemService(BatteryManager::class.java)
     private val audio = context.getSystemService(AudioManager::class.java)
+    private val batteryHealth by lazy { BatteryHealth(context) }
     @Suppress("DEPRECATION")
     private val appVersion = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
@@ -138,6 +139,7 @@ internal class DeviceState(private val context: Context) {
         return JSONObject().apply {
             put("battery", batteryPercent() ?: JSONObject.NULL)
             put("charging", charging())
+            put("batteryHealth", batteryHealth.snapshot())
             put("network", transport)
             put("internet", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
             put("ringer", ringer() ?: JSONObject.NULL)

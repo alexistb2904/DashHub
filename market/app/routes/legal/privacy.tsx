@@ -76,7 +76,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<p>We count how many times each extension is downloaded. The counter is a number per extension, with nothing about who downloaded it.</p>
 				<h3>Suggestions from the app</h3>
 				<p>
-					When you send a suggestion from the DashHub app, the app sends us your message, its version, your system (Windows, macOS or Linux) and your language. We read
+					When you send a suggestion from the DashHub app, the app sends us your message, its version, your system (Windows, macOS, Linux or Android) and your language. We read
 					it in a private Discord channel. It carries no name and no account, so we can't answer it. Our server uses your IP address for a day to limit how many messages
 					one address can send, and doesn't keep it with the message. Legal basis: our legitimate interest in improving DashHub (article 6(1)(f)).
 				</p>

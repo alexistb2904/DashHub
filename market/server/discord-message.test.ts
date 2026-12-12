@@ -130,3 +130,10 @@ test("notes too long for five messages end with a link to the full notes", () =>
 	for (const m of msgs) assert.ok(fits(withButtons(m)));
 	assert.match(JSON.stringify(msgs.at(-1)), /read the full notes on GitHub/);
 });
+
+test("Android Companion suggestions use the existing private feedback format", () => {
+    const feedback = parseFeedback({ text: "A suggestion", version: "0.3.0", os: "android", lang: "fr", system: "Android 15" });
+    if (!feedback) throw new Error("feedback not parsed");
+    const rendered = JSON.stringify(feedbackMessage(feedback));
+    if (feedback.os !== "Android" || !rendered.includes("DashHub Companion") || !rendered.includes("Android 15")) throw new Error("incorrect Android metadata");
+});

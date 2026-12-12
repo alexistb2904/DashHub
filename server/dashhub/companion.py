@@ -32,7 +32,7 @@ def integer(value, low, high):
 RINGERS = ("normal", "vibrate", "silent", None)
 MODES = ("wifi", "mobile", "ethernet", "vpn", "offline", "other", None)
 
-FLAGS = ("fullScreen", "dimOffline", "pinScreen", "oled", "batteryProtection")
+FLAGS = ("fullScreen", "dimOffline", "pinScreen", "oled", "batteryProtection", "thermalProtection", "sleepOffline", "sleepIdle")
 LIMITS = {"idleMinutes": (0, 60), "activeBrightness": (5, 100), "idleBrightness": (1, 20), "batteryFloor": (5, 95)}
 SIDES = ("left", "right", "top", "bottom")
 WAIT_LIMIT = 25
@@ -82,10 +82,41 @@ def clean_diagnostics(body):
     }
 
 
+def clean_battery_health(body):
+    if not isinstance(body, dict):
+        return None
+
+    def numbers(data, limits):
+        return {key: data[key] if integer(data.get(key), *bounds) else None
+                for key, bounds in limits.items()}
+
+    result = numbers(body, {
+        "status": (2, 5), "temperatureDeciC": (-400, 1000), "voltageMv": (1, 20000),
+        "currentUa": (-50_000_000, 50_000_000), "averageCurrentUa": (-50_000_000, 50_000_000),
+        "chargeCounterUah": (0, 100_000_000), "health": (2, 20),
+        "cycleCount": (1, 100_000), "thermalStatus": (0, 6), "thermalLevel": (0, 3),
+    })
+    for key in ("present", "plugged", "actuallyCharging"):
+        result[key] = body.get(key) if type(body.get(key)) is bool else None
+    history = body.get("history")
+    if isinstance(history, dict):
+        counts = numbers(history, {key: (0, 288) for key in (
+            "levelSamples", "above80Samples", "above90Samples", "above95Samples", "temperatureSamples", "hotSamples")})
+        counts.update(numbers(history, {"maxTemperatureDeciC": (-400, 1000)}))
+        hourly = history.get("hourlyMaxDeciC")
+        counts["hourlyMaxDeciC"] = ([v if integer(v, -400, 1000) else None for v in hourly]
+                                    if isinstance(hourly, list) and len(hourly) == 24 else None)
+        result["history"] = counts
+    else:
+        result["history"] = None
+    return result
+
+
 def clean_state(body):
     body = body if isinstance(body, dict) else {}
     return {
         "battery": body["battery"] if integer(body.get("battery"), 0, 100) else None,
+        "batteryHealth": clean_battery_health(body.get("batteryHealth")),
         "charging": body.get("charging") if type(body.get("charging")) is bool else None,
         "network": body.get("network") if body.get("network") in MODES else None,
         "internet": body.get("internet") if type(body.get("internet")) is bool else None,
