@@ -470,6 +470,7 @@ jobs:
           python3 - <<'EOF'
           import json, os, re
           notes = re.split(r"^## Download", os.environ["BODY"].replace(chr(13), ""), flags=re.M)[0].strip()
+          notes = re.sub(r"!\[[^\]]*\]\([^)]*\)\s*", "", notes).strip()
           notes = re.sub(r"\[([^\]]+)\]\([^)]+\)", lambda m: m.group(1), notes)
           data = json.load(open("latest.json"))
           data["notes"] = notes or data["notes"]
