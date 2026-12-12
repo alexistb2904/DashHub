@@ -448,8 +448,9 @@
 }
 
 .ps-side .mp-art {
-	width: 100%;
+	width: min(100%, 100dvh - 330px);
 	height: auto;
+	align-self: center;
 	border-radius: var(--r);
 	box-shadow: 0 18px 40px rgb(0 0 0 / calc(0.5 * var(--depth)));
 }
@@ -1235,6 +1236,56 @@
 .ps-side .mp-extra {
 	width: 48px;
 	height: 48px;
+}
+
+/* Phones: on a short or narrow screen the cover shrinks beside the title, so the controls stay on screen. */
+@media (max-height: 460px), (max-width: 700px) {
+	.ps {
+		grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+		gap: 24px;
+		padding: 16px 72px 16px 20px;
+	}
+
+	.ps-side {
+		display: grid;
+		grid-template: "art info" auto "ctrl ctrl" auto "seek seek" auto / 72px minmax(0, 1fr);
+		align-content: center;
+		gap: 10px 14px;
+	}
+
+	.ps-side .mp-art {
+		width: 72px;
+		height: 72px;
+	}
+
+	.ps-side .mp-title {
+		font-size: calc(18px * var(--ts, 1));
+	}
+
+	.ps-side .mp-btn {
+		width: 48px;
+		height: 48px;
+	}
+
+	.ps-side .mp-main {
+		width: 64px;
+	}
+
+	.ps-side .mp-extra {
+		width: 40px;
+		height: 40px;
+	}
+
+	.ps-side .mp-seek {
+		height: 36px;
+	}
+}
+
+@media (max-width: 700px) and (min-height: 461px) {
+	.ps {
+		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+		padding: 72px 20px 20px;
+	}
 }
 
 @container (min-width: 200px) and (min-height: 300px) and (max-aspect-ratio: 5 / 4) {

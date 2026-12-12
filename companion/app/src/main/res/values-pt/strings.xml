@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Escurecer quando o PC não estiver disponível</string>
     <string name="dim_offline_hint">Escurece a tela enquanto o PC está desligado ou fora de alcance.</string>
     <string name="oled_protection">Proteção OLED</string>
-    <string name="oled_hint">Move o painel um pixel de vez em quando para nada ficar marcado na tela.</string>
+    <string name="oled_hint">Move a tela inteira alguns pixels a cada minuto para nada ficar marcado.</string>
     <string name="battery_title">Bateria</string>
     <string name="battery_protection">Proteção da bateria</string>
     <string name="battery_hint">Na bateria, a tela só fica ligada acima do nível que você escolher. Abaixo dele, vale o tempo normal do Android. O DashHub não pode limitar o carregamento.</string>

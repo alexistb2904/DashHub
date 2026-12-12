@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Demp når PC-en ikke er tilgjengelig</string>
     <string name="dim_offline_hint">Demper skjermen mens PC-en er av eller utenfor rekkevidde.</string>
     <string name="oled_protection">OLED-beskyttelse</string>
-    <string name="oled_hint">Flytter dashbordet én piksel av og til, så ingenting brenner seg fast i skjermen.</string>
+    <string name="oled_hint">Flytter hele skjermen noen piksler hvert minutt, så ingenting brenner seg fast.</string>
     <string name="battery_title">Batteri</string>
     <string name="battery_protection">Batteribeskyttelse</string>
     <string name="battery_hint">På batteri står skjermen bare på over nivået du velger. Under det gjelder Androids vanlige tid. DashHub kan ikke begrense ladingen.</string>

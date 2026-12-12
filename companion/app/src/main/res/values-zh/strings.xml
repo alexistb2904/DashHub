@@ -85,7 +85,7 @@
     <string name="dim_when_offline">电脑不可用时调暗</string>
     <string name="dim_offline_hint">电脑关机或无法连接时，调暗屏幕。</string>
     <string name="oled_protection">OLED 保护</string>
-    <string name="oled_hint">不时将仪表板移动一个像素，防止屏幕烧屏。</string>
+    <string name="oled_hint">每分钟将整个屏幕移动几个像素，防止烧屏。</string>
     <string name="battery_title">电池</string>
     <string name="battery_protection">电池保护</string>
     <string name="battery_hint">使用电池时，只有电量高于你选择的值，屏幕才会保持常亮。低于该值时，按 Android 设置的时间关闭。DashHub 无法限制充电。</string>

@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Beklemedeyken ekranın parlaklığı.",
   "android.idleStyle_hint": "Siyah, OLED piksellerini kapalı tutar. Saat her dakika biraz yer değiştirir.",
   "android.dimOffline_hint": "Bu PC'ye ulaşılamadığında ekranı karartır, PC geri gelince uyandırır.",
-  "android.oled_hint": "Hiçbir şey ekrana yanıp kalmasın diye paneli ara sıra bir piksel kaydırır.",
+  "android.oled_hint": "Hiçbir şey ekrana yanıp kalmasın diye tüm ekranı her dakika birkaç piksel kaydırır.",
   "android.batteryProtection_hint": "Pildeyken ekran yalnızca aşağıdaki seviyenin üstünde açık kalır. Altında Android ekranı her zamanki gibi kapatır.",
   "android.batteryFloor": "Ekranı şu seviyeye kadar açık tut",
   "android.batteryFloor_hint": "Pil bu seviyenin altındayken cihaz, ekranını Android'in süresinden sonra kapatır.",

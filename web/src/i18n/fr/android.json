@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Luminosité de l'écran en veille.",
   "android.idleStyle_hint": "Le noir laisse les pixels OLED éteints. L'horloge se déplace un peu chaque minute.",
   "android.dimOffline_hint": "Baisse l'écran quand ce PC est injoignable et le rallume quand il revient.",
-  "android.oled_hint": "Décale le tableau de bord d'un pixel de temps en temps pour que rien ne marque l'écran.",
+  "android.oled_hint": "Décale tout l'écran de quelques pixels chaque minute pour que rien ne le marque.",
   "android.batteryProtection_hint": "Sur batterie, l'écran reste allumé seulement au-dessus du niveau ci-dessous. En dessous, Android l'éteint comme d'habitude.",
   "android.batteryFloor": "Garder l'écran allumé jusqu'à",
   "android.batteryFloor_hint": "Sous ce niveau de batterie, l'appareil éteint l'écran après le délai d'Android.",

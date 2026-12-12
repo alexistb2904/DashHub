@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "スタンバイ中の画面の明るさです。",
   "android.idleStyle_hint": "黒では OLED のピクセルが消灯したままです。時計は 1 分ごとに少しずつ動きます。",
   "android.dimOffline_hint": "この PC に接続できないときは画面を暗くし、PC が戻ると復帰します。",
-  "android.oled_hint": "ダッシュボードをときどき 1 ピクセルずらし、焼き付きを防ぎます。",
+  "android.oled_hint": "画面全体を毎分数ピクセルずつずらし、焼き付きを防ぎます。",
   "android.batteryProtection_hint": "バッテリー駆動時は、下で設定した残量を上回っている間だけ画面をオンのままにします。下回ると Android が通常どおりオフにします。",
   "android.batteryFloor": "画面をオンに保つ最低残量",
   "android.batteryFloor_hint": "バッテリー残量がこれを下回ると、Android の設定時間が過ぎた後に画面がオフになります。",

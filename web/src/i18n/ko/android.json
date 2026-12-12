@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "대기 중일 때의 화면 밝기예요.",
   "android.idleStyle_hint": "검은 화면은 OLED 픽셀을 꺼 둬요. 시계는 1분마다 조금씩 움직여요.",
   "android.dimOffline_hint": "이 PC에 연결할 수 없으면 화면을 어둡게 하고, PC가 다시 연결되면 화면을 깨워요.",
-  "android.oled_hint": "번인이 남지 않도록 가끔 대시보드를 1픽셀씩 옮겨요.",
+  "android.oled_hint": "번인이 생기지 않도록 화면 전체를 1분마다 몇 픽셀씩 옮겨요.",
   "android.batteryProtection_hint": "배터리로 쓸 때는 아래 수준보다 높을 때만 화면이 켜져 있어요. 그보다 낮으면 Android가 평소처럼 화면을 꺼요.",
   "android.batteryFloor": "화면을 켜 둘 최소 배터리",
   "android.batteryFloor_hint": "배터리가 이 수준보다 낮으면 Android에 설정된 시간이 지난 후 화면이 꺼져요.",

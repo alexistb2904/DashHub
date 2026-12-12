@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Atenuar si el PC no está disponible</string>
     <string name="dim_offline_hint">Atenúa la pantalla mientras el PC está apagado o fuera de alcance.</string>
     <string name="oled_protection">Protección OLED</string>
-    <string name="oled_hint">Desplaza el panel un píxel de vez en cuando para que nada quede marcado en la pantalla.</string>
+    <string name="oled_hint">Desplaza toda la pantalla unos píxeles cada minuto para que nada quede marcado.</string>
     <string name="battery_title">Batería</string>
     <string name="battery_protection">Protección de la batería</string>
     <string name="battery_hint">Con batería, la pantalla solo sigue encendida por encima del nivel que elijas. Por debajo, se aplica el tiempo habitual de Android. DashHub no puede limitar la carga.</string>

@@ -86,6 +86,7 @@ class PanelActivity : Activity() {
     private var pinPrompted = false
     private var suppressUntil = 0L
     private var swallowWakeGesture = false
+    private var synced = false
 
     private val power = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = applyAwake()
@@ -99,6 +100,12 @@ class PanelActivity : Activity() {
         val initialUrl = intent.getStringExtra(PANEL_URL).orEmpty()
         val resuming = if (intent.getBooleanExtra(RESTORE_USB, false)) LiveUsbPanel.url else null
         val usbUrl = usbScreenUrl(initialUrl)
+        // Restored after process death: its one-shot USB link and ticket are spent, so go back to the app.
+        if (savedInstanceState != null && usbUrl != null && LiveUsbPanel.url == null) {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
         usbSession = usbUrl != null || resuming != null
         val startUrl = resuming ?: usbUrl ?: lanScreenUrl(initialUrl)
         val startAddress = startUrl?.let(::parseHttp)
@@ -118,6 +125,12 @@ class PanelActivity : Activity() {
                 ?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{20,128}")) }
             intent.removeExtra(PANEL_URL)
             intent.removeExtra(COMPANION_TICKET)
+            intent.putExtra(RESTORE_USB, true)
+            // Cookies ignore the port: drop the old USB session so a link to another local port can't receive it.
+            if (usbUrl != null) CookieManager.getInstance().apply {
+                setCookie("http://127.0.0.1", "dashhub_usb=; Max-Age=0; Path=/")
+                flush()
+            }
         }
         window.setBackgroundDrawableResource(android.R.color.black)
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
@@ -297,8 +310,14 @@ class PanelActivity : Activity() {
         }
     }
 
+    private fun unpin() {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
+        pinPrompted = false
+    }
+
     private fun openSettings() {
-        if (pinPrompted) runCatching { stopLockTask() }
+        unpin()
         startActivity(Intent(this, MainActivity::class.java).setAction(SETTINGS_ACTION))
         finish()
     }
@@ -336,6 +355,7 @@ class PanelActivity : Activity() {
         suppressUntil = lastTouch + 15_000
         dimReason = ""
         idle.visibility = View.GONE
+        if (!connected && retries >= 2) connection.visibility = View.VISIBLE
         setBrightness(false)
     }
 
@@ -451,19 +471,24 @@ class PanelActivity : Activity() {
                     return@post
                 }
                 if (reachable) {
-                    val recovering = retries > 0
+                    if (retries >= 2) reportPanel("PC reachable again")
                     retries = 0
                     connected = true
-                    if (recovering) reportPanel("PC reachable again")
                     if (dimReason == "offline") wake()
-                    val accessChanged = !usbSession && waitingAccess == (status in 200..299)
+                    // Right after a resume the PC may not know this address again until the first sync lands.
+                    val accessChanged = !usbSession && synced && waitingAccess == (status in 200..299)
                     if (accessChanged) waitingAccess = status == 403
-                    if (shouldReload || (loaded && (recovering || accessChanged))) reloadPanel()
+                    if (shouldReload || (loaded && accessChanged)) reloadPanel()
                 } else {
                     retries++
                     if (retries == 2) {
                         reportPanel("PC no longer reachable")
                         markDisconnected()
+                    }
+                    // The cable or the PC's USB link is gone, and its adb tunnel never comes back by itself.
+                    if (usbSession && retries >= 4) {
+                        expireUsbSession()
+                        return@post
                     }
                 }
                 handler.postDelayed(probe, if (reachable) 8_000 else 4_000)
@@ -471,15 +496,20 @@ class PanelActivity : Activity() {
         }
     }
 
+    // OLED protection moves the whole screen (dashboard, PC screens and standby) one dp a minute,
+    // back and forth across a 5 by 5 grid of positions up to 2 dp from the centre, so no pixel stays lit the same way.
     private val pixelShift = object : Runnable {
         override fun run() {
             if (!active) return
-            val offsets = intArrayOf(0, 1, 0, -1, 0, 1, 0, -1, 0)
-            shift = (shift + 1) % offsets.size
+            shift = (shift + 1) % 48
+            val step = if (shift < 25) shift else 48 - shift
+            val row = step / 5
+            val column = if (row % 2 == 0) step % 5 else 4 - step % 5
             val enabled = prefs.optBoolean("oled")
-            panel.translationX = if (enabled) offsets[shift] * resources.displayMetrics.density else 0f
-            panel.translationY = if (enabled) offsets[(shift + 2) % offsets.size] * resources.displayMetrics.density else 0f
-            handler.postDelayed(this, 300_000)
+            val dp = resources.displayMetrics.density
+            root.translationX = if (enabled) (column - 2) * dp else 0f
+            root.translationY = if (enabled) (row - 2) * dp else 0f
+            handler.postDelayed(this, 60_000)
         }
     }
 
@@ -498,6 +528,7 @@ class PanelActivity : Activity() {
         val state = device.snapshot()
         val settings = storage.displaySettings(prefs)
         val generation = probeGeneration
+        if (current == null) usbTicket = null
         syncWorker.execute {
             val paired = runCatching {
                 current ?: CompanionClient.pair(PairingLink("${address.scheme}://${address.rawAuthority}/", ticket!!))
@@ -508,8 +539,9 @@ class PanelActivity : Activity() {
             )
             handler.post {
                 if (isDestroyed) return@post
+                // A pairing that never reached the PC may try the ticket again.
+                if (current == null && paired.exceptionOrNull().let { it != null && it !is CompanionHttpError }) usbTicket = ticket
                 if (usbSession && current == null && paired.isSuccess) {
-                    usbTicket = null
                     usbManagement = paired.getOrThrow()
                     LiveUsbPanel.management = usbManagement
                 }
@@ -528,6 +560,7 @@ class PanelActivity : Activity() {
                     return@post
                 }
                 reportSync("sync connected")
+                synced = true
                 val nextRevision = response.optLong("revision", -1L)
                 val remote = response.optJSONObject("settings")
                 val oldPin = prefs.optBoolean("pinScreen")
@@ -536,10 +569,7 @@ class PanelActivity : Activity() {
                     prefs = nextPrefs
                     val newPin = prefs.optBoolean("pinScreen")
                     if (newPin && !oldPin) applyScreenPin()
-                    if (!newPin && oldPin && pinPrompted) {
-                        runCatching { stopLockTask() }
-                        pinPrompted = false
-                    }
+                    if (!newPin && oldPin) unpin()
                     device.applyAudio(remote!!)
                     applyAwake()
                     applyImmersive()
@@ -547,8 +577,8 @@ class PanelActivity : Activity() {
                     setBrightness(dimReason.isNotEmpty())
                     if (dimReason.isNotEmpty()) refreshClock()
                     if (!prefs.optBoolean("oled")) {
-                        panel.translationX = 0f
-                        panel.translationY = 0f
+                        root.translationX = 0f
+                        root.translationY = 0f
                     }
                     if (usbSession) {
                         usbAck = nextRevision
@@ -598,6 +628,7 @@ class PanelActivity : Activity() {
         super.onResume()
         if (!::panel.isInitialized) return
         active = true
+        synced = false
         probeGeneration++
         prefs = storage.read()
         lastTouch = SystemClock.elapsedRealtime()
@@ -618,7 +649,7 @@ class PanelActivity : Activity() {
         handler.post(idleTick)
         handler.post(probe)
         handler.post(sync)
-        handler.postDelayed(pixelShift, 300_000)
+        handler.postDelayed(pixelShift, 60_000)
     }
 
     override fun onPause() {

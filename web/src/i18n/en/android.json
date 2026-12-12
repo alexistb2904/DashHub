@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "How bright the screen stays in standby.",
   "android.idleStyle_hint": "Black keeps OLED pixels off. The clock moves a little every minute.",
   "android.dimOffline_hint": "Dims the screen when this PC can't be reached, and wakes it when the PC is back.",
-  "android.oled_hint": "Shifts the dashboard by a pixel now and then so nothing stays burned in.",
+  "android.oled_hint": "Moves the whole screen by a few pixels every minute so nothing burns into it.",
   "android.batteryProtection_hint": "On battery, the screen only stays on above the level below. Under it, Android turns it off as usual.",
   "android.batteryFloor": "Keep the screen on down to",
   "android.batteryFloor_hint": "Below this battery level, the device turns its screen off after Android's delay.",

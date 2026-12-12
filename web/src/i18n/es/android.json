@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Brillo de la pantalla en reposo.",
   "android.idleStyle_hint": "El negro mantiene apagados los píxeles OLED. El reloj se mueve un poco cada minuto.",
   "android.dimOffline_hint": "Atenúa la pantalla cuando no se puede contactar con este PC y la activa cuando vuelve.",
-  "android.oled_hint": "Desplaza el panel un píxel de vez en cuando para que nada quede marcado.",
+  "android.oled_hint": "Desplaza toda la pantalla unos píxeles cada minuto para que nada quede marcado.",
   "android.batteryProtection_hint": "Con batería, la pantalla solo sigue encendida por encima del nivel de abajo. Por debajo, Android la apaga como siempre.",
   "android.batteryFloor": "Mantener la pantalla encendida hasta",
   "android.batteryFloor_hint": "Por debajo de este nivel de batería, el dispositivo apaga la pantalla tras el tiempo de Android.",

@@ -85,7 +85,7 @@
     <string name="dim_when_offline">PC를 사용할 수 없을 때 어둡게 하기</string>
     <string name="dim_offline_hint">PC가 꺼져 있거나 연결할 수 없는 동안 화면을 어둡게 해요.</string>
     <string name="oled_protection">OLED 보호</string>
-    <string name="oled_hint">화면에 번인이 생기지 않도록 가끔 대시보드를 1픽셀씩 옮겨요.</string>
+    <string name="oled_hint">번인이 생기지 않도록 화면 전체를 1분마다 몇 픽셀씩 옮겨요.</string>
     <string name="battery_title">배터리</string>
     <string name="battery_protection">배터리 보호</string>
     <string name="battery_hint">배터리로 쓸 때는 선택한 수준보다 높을 때만 화면이 켜져 있어요. 그보다 낮으면 Android에 설정된 시간이 적용돼요. DashHub는 충전을 제한할 수 없어요.</string>

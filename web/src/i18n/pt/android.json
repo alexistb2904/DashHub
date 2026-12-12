@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Brilho da tela em repouso.",
   "android.idleStyle_hint": "O preto mantém os pixels OLED apagados. O relógio se move um pouco a cada minuto.",
   "android.dimOffline_hint": "Escurece a tela quando este PC não pode ser alcançado e a reativa quando o PC volta.",
-  "android.oled_hint": "Move o painel um pixel de vez em quando para nada ficar marcado.",
+  "android.oled_hint": "Move a tela inteira alguns pixels a cada minuto para nada ficar marcado.",
   "android.batteryProtection_hint": "Na bateria, a tela só fica ligada acima do nível abaixo. Abaixo dele, o Android desliga a tela como de costume.",
   "android.batteryFloor": "Manter a tela ligada até",
   "android.batteryFloor_hint": "Abaixo deste nível de bateria, o dispositivo desliga a tela depois do tempo do Android.",

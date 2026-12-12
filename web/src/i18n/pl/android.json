@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Jasność ekranu w czuwaniu.",
   "android.idleStyle_hint": "Czarny ekran wyłącza piksele OLED. Zegar co minutę lekko się przesuwa.",
   "android.dimOffline_hint": "Przyciemnia ekran, gdy ten komputer jest nieosiągalny, i wybudza go, gdy komputer wróci.",
-  "android.oled_hint": "Co jakiś czas przesuwa panel o piksel, aby nic się nie wypaliło.",
+  "android.oled_hint": "Co minutę przesuwa cały ekran o kilka pikseli, aby nic się nie wypaliło.",
   "android.batteryProtection_hint": "Na baterii ekran nie gaśnie tylko powyżej poziomu ustawionego niżej. Poniżej Android wyłącza go jak zwykle.",
   "android.batteryFloor": "Nie wygaszaj ekranu do poziomu",
   "android.batteryFloor_hint": "Poniżej tego poziomu baterii urządzenie wyłącza ekran po czasie ustawionym w Androidzie.",

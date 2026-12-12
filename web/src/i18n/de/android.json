@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Wie hell der Bildschirm im Standby bleibt.",
   "android.idleStyle_hint": "Schwarz lässt OLED-Pixel aus. Die Uhr wandert jede Minute ein wenig.",
   "android.dimOffline_hint": "Dunkelt den Bildschirm ab, wenn dieser PC nicht erreichbar ist, und weckt ihn, sobald der PC zurück ist.",
-  "android.oled_hint": "Verschiebt das Dashboard ab und zu um einen Pixel, damit sich nichts einbrennt.",
+  "android.oled_hint": "Verschiebt den ganzen Bildschirm jede Minute um ein paar Pixel, damit sich nichts einbrennt.",
   "android.batteryProtection_hint": "Im Akkubetrieb bleibt der Bildschirm nur oberhalb des unten gewählten Ladestands an. Darunter schaltet Android ihn wie gewohnt aus.",
   "android.batteryFloor": "Bildschirm an lassen bis",
   "android.batteryFloor_hint": "Unter diesem Akkustand schaltet das Gerät den Bildschirm nach der Android-Wartezeit aus.",

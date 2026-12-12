@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Attenua quando il PC non è disponibile</string>
     <string name="dim_offline_hint">Attenua lo schermo mentre il PC è spento o non raggiungibile.</string>
     <string name="oled_protection">Protezione OLED</string>
-    <string name="oled_hint">Sposta la dashboard di un pixel ogni tanto perché niente resti impresso sullo schermo.</string>
+    <string name="oled_hint">Sposta tutto lo schermo di qualche pixel ogni minuto perché niente resti impresso.</string>
     <string name="battery_title">Batteria</string>
     <string name="battery_protection">Protezione batteria</string>
     <string name="battery_hint">A batteria, lo schermo resta acceso solo sopra il livello che scegli. Al di sotto vale il solito tempo di Android. DashHub non può limitare la ricarica.</string>

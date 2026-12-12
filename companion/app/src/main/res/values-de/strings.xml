@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Abdunkeln, wenn der PC nicht erreichbar ist</string>
     <string name="dim_offline_hint">Dunkelt den Bildschirm ab, solange der PC aus oder außer Reichweite ist.</string>
     <string name="oled_protection">OLED-Schutz</string>
-    <string name="oled_hint">Verschiebt das Dashboard ab und zu um einen Pixel, damit sich nichts einbrennt.</string>
+    <string name="oled_hint">Verschiebt den ganzen Bildschirm jede Minute um ein paar Pixel, damit sich nichts einbrennt.</string>
     <string name="battery_title">Akku</string>
     <string name="battery_protection">Akkuschutz</string>
     <string name="battery_hint">Im Akkubetrieb bleibt der Bildschirm nur oberhalb des gewählten Ladestands an. Darunter gilt die übliche Android-Wartezeit. DashHub kann das Laden nicht begrenzen.</string>

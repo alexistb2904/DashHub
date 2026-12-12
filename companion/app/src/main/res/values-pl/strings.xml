@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Przyciemnij, gdy komputer jest niedostępny</string>
     <string name="dim_offline_hint">Przyciemnia ekran, gdy komputer jest wyłączony lub poza zasięgiem.</string>
     <string name="oled_protection">Ochrona OLED</string>
-    <string name="oled_hint">Co jakiś czas przesuwa panel o piksel, aby nic nie wypaliło się na ekranie.</string>
+    <string name="oled_hint">Co minutę przesuwa cały ekran o kilka pikseli, aby nic się nie wypaliło.</string>
     <string name="battery_title">Bateria</string>
     <string name="battery_protection">Ochrona baterii</string>
     <string name="battery_hint">Na baterii ekran pozostaje włączony tylko powyżej wybranego poziomu. Poniżej obowiązuje zwykły czas z Androida. DashHub nie może ograniczyć ładowania.</string>

@@ -85,7 +85,7 @@
     <string name="dim_when_offline">PC が使えないときは暗くする</string>
     <string name="dim_offline_hint">PC の電源がオフのときや接続できないとき、画面を暗くします。</string>
     <string name="oled_protection">OLED 保護</string>
-    <string name="oled_hint">ダッシュボードをときどき 1 ピクセルずらし、画面の焼き付きを防ぎます。</string>
+    <string name="oled_hint">画面全体を毎分数ピクセルずつずらし、焼き付きを防ぎます。</string>
     <string name="battery_title">バッテリー</string>
     <string name="battery_protection">バッテリー保護</string>
     <string name="battery_hint">バッテリー駆動時は、選んだ残量を上回っている間だけ画面をオンのままにします。下回ると Android の通常の時間が適用されます。DashHub は充電を制限できません。</string>

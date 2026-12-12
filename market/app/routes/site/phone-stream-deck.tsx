@@ -90,7 +90,7 @@ export default function PhoneStreamDeck() {
 			<h2 id="desk">Make it a desk screen</h2>
 			<p>
 				When the Companion app asks how you use the device, choose <strong>Dedicated screen</strong>. The screen then stays on while plugged in and dims to black
-				when nobody touches it. From your PC you set its brightness and standby, and OLED protection shifts the deck by a pixel now and then so nothing burns in.
+				when nobody touches it. From your PC you set its brightness and standby, and OLED protection moves the whole screen by a few pixels every minute so nothing burns in.
 			</p>
 			<p>The deck is designed for a 1024 × 600 screen and stretches to fill bigger ones. Landscape works best, so a stand or a wall mount helps.</p>
 

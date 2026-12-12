@@ -50,7 +50,7 @@
         </activity-alias>
         <activity
             android:name=".PanelActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|density|layoutDirection"
             android:exported="false" />
     </application>
 </manifest>

@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Затемнювати, коли ПК недоступний</string>
     <string name="dim_offline_hint">Затемнює екран, поки ПК вимкнений або поза досяжністю.</string>
     <string name="oled_protection">Захист OLED</string>
-    <string name="oled_hint">Час від часу зсуває панель на піксель, щоб нічого не вигоряло.</string>
+    <string name="oled_hint">Щохвилини зсуває весь екран на кілька пікселів, щоб нічого не вигоряло.</string>
     <string name="battery_title">Батарея</string>
     <string name="battery_protection">Захист батареї</string>
     <string name="battery_hint">Від батареї екран залишається ввімкненим лише вище вибраного рівня. Нижче діє звичайний час Android. DashHub не може обмежити заряджання.</string>

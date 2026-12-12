@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Hoe helder het scherm blijft in stand-by.",
   "android.idleStyle_hint": "Zwart houdt OLED-pixels uit. De klok verschuift elke minuut een beetje.",
   "android.dimOffline_hint": "Dimt het scherm als deze pc niet bereikbaar is en wekt het zodra de pc terug is.",
-  "android.oled_hint": "Verschuift het dashboard af en toe een pixel, zodat er niets inbrandt.",
+  "android.oled_hint": "Verschuift het hele scherm elke minuut een paar pixels, zodat er niets inbrandt.",
   "android.batteryProtection_hint": "Op de batterij blijft het scherm alleen aan boven het niveau hieronder. Daaronder zet Android het zoals gewoonlijk uit.",
   "android.batteryFloor": "Scherm aan laten tot",
   "android.batteryFloor_hint": "Onder dit batterijniveau zet het apparaat het scherm uit na de vertraging van Android.",

@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Dim when the PC is unavailable</string>
     <string name="dim_offline_hint">Dims the screen while the PC is off or out of reach.</string>
     <string name="oled_protection">OLED protection</string>
-    <string name="oled_hint">Shifts the dashboard by a pixel now and then so nothing burns into the screen.</string>
+    <string name="oled_hint">Moves the whole screen by a few pixels every minute so nothing burns into it.</string>
     <string name="battery_title">Battery</string>
     <string name="battery_protection">Battery protection</string>
     <string name="battery_hint">On battery, the screen stays on only above the level you pick. Below it, Android’s usual delay applies. DashHub can’t limit charging.</string>

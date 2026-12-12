@@ -1,6 +1,7 @@
 package com.dashhub.companion
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -71,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     private var pairingError = 0
     private var link = Link.CHECKING
     private var live = 0
+    private var pendingSave: Runnable? = null
     private var dragging = false
     private var stale = false
     private val scrolls = mutableListOf<ScrollView>()
@@ -139,6 +141,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         live++
+        pendingSave?.run()
         handler.removeCallbacksAndMessages(null)
         super.onPause()
     }
@@ -516,10 +519,8 @@ class MainActivity : AppCompatActivity() {
 
         if (configured()) {
             val connection = group(body, R.string.connection)
-            if (LiveUsbPanel.url == null) {
-                actionRow(connection, R.string.scan_again, R.string.scan_again_hint) { openScanner() }
-                actionRow(connection, R.string.enter_address, null) { askAddress() }
-            }
+            actionRow(connection, R.string.scan_again, R.string.scan_again_hint) { openScanner() }
+            actionRow(connection, R.string.enter_address, null) { askAddress() }
             actionRow(connection, R.string.usb_question, null) { usbHelp() }
             if (store.session() != null) actionRow(connection, R.string.forget_pairing, R.string.forget_help) { forget() }
         }
@@ -580,6 +581,7 @@ class MainActivity : AppCompatActivity() {
         row.setOnClickListener {
             toggle.toggle()
             save(key, toggle.isChecked)
+            if (key == "pinScreen" && !toggle.isChecked) unpin()
             changed?.invoke(toggle.isChecked)
         }
         row.accessibilityDelegate = object : View.AccessibilityDelegate() {
@@ -636,13 +638,17 @@ class MainActivity : AppCompatActivity() {
             contentDescription = getString(title, start)
             setLabelFormatter { "${it.roundToInt()}%" }
         }
-        val saveLater = Runnable { save(key, slider.value.roundToInt()) }
+        val saveLater = Runnable {
+            pendingSave = null
+            save(key, slider.value.roundToInt())
+        }
         slider.addOnChangeListener { _, value, fromUser ->
             caption.text = getString(title, value.roundToInt())
             slider.contentDescription = caption.text
             if (fromUser) {
                 handler.removeCallbacks(saveLater)
                 handler.postDelayed(saveLater, 400)
+                pendingSave = saveLater
             }
         }
         slider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
@@ -727,11 +733,17 @@ class MainActivity : AppCompatActivity() {
         screens.firstOrNull { runCatching { startActivity(Intent(it)) }.isSuccess }
     }
 
+    private fun unpin() {
+        val manager = getSystemService(ActivityManager::class.java)
+        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
+    }
+
     private fun forget() {
         MaterialAlertDialogBuilder(this).setTitle(R.string.forget_pairing).setMessage(R.string.forget_help)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.forget_pairing) { _, _ ->
                 store.forget()
+                LiveUsbPanel.clear()
                 store.save(store.read().put("address", ""))
                 link = Link.CHECKING
                 render()

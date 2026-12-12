@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Luminosità dello schermo in standby.",
   "android.idleStyle_hint": "Il nero tiene spenti i pixel OLED. L'orologio si sposta un po' ogni minuto.",
   "android.dimOffline_hint": "Attenua lo schermo quando questo PC non è raggiungibile e lo riattiva quando il PC torna.",
-  "android.oled_hint": "Sposta la dashboard di un pixel ogni tanto perché niente resti impresso.",
+  "android.oled_hint": "Sposta tutto lo schermo di qualche pixel ogni minuto perché niente resti impresso.",
   "android.batteryProtection_hint": "A batteria, lo schermo resta acceso solo sopra il livello qui sotto. Al di sotto, Android lo spegne come al solito.",
   "android.batteryFloor": "Schermo acceso fino al",
   "android.batteryFloor_hint": "Sotto questo livello di batteria, il dispositivo spegne lo schermo dopo il tempo di Android.",

@@ -111,7 +111,7 @@ export default function AndroidGuide() {
 			</p>
 			<ul>
 				<li>Brightness only applies to the dashboard. The phone's own brightness setting stays as it is.</li>
-				<li>OLED protection is on by default. It shifts the dashboard by a pixel now and then so nothing burns in.</li>
+				<li>OLED protection is on by default. It moves the whole screen by a few pixels every minute so nothing burns in.</li>
 				<li>
 					Battery protection keeps the screen on while on battery, down to the level you pick (30% by default).
 					Below it, Android turns the screen off as usual. It doesn't stop the phone from charging past a level.

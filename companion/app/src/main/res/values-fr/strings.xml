@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Baisser quand le PC est indisponible</string>
     <string name="dim_offline_hint">Baisse l’écran tant que le PC est éteint ou hors d’atteinte.</string>
     <string name="oled_protection">Protection OLED</string>
-    <string name="oled_hint">Décale de temps en temps le tableau de bord d’un pixel pour que rien ne marque l’écran.</string>
+    <string name="oled_hint">Décale tout l’écran de quelques pixels chaque minute pour que rien ne le marque.</string>
     <string name="battery_title">Batterie</string>
     <string name="battery_protection">Protection de la batterie</string>
     <string name="battery_hint">Sur batterie, l’écran ne reste allumé qu’au-dessus du niveau choisi. En dessous, le délai Android s’applique. DashHub ne peut pas limiter la charge.</string>

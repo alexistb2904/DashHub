@@ -85,7 +85,7 @@
     <string name="dim_when_offline">PC kullanılamıyorken karart</string>
     <string name="dim_offline_hint">PC kapalıyken veya erişilemezken ekranı karartır.</string>
     <string name="oled_protection">OLED koruması</string>
-    <string name="oled_hint">Hiçbir şey ekrana yanıp kalmasın diye paneli ara sıra bir piksel kaydırır.</string>
+    <string name="oled_hint">Hiçbir şey ekrana yanıp kalmasın diye tüm ekranı her dakika birkaç piksel kaydırır.</string>
     <string name="battery_title">Pil</string>
     <string name="battery_protection">Pil koruması</string>
     <string name="battery_hint">Pildeyken ekran yalnızca seçtiğin seviyenin üstünde açık kalır. Altında Android’in olağan süresi geçerlidir. DashHub şarjı sınırlayamaz.</string>

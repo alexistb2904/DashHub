@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Seberapa terang layar saat siaga.",
   "android.idleStyle_hint": "Hitam membuat piksel OLED tetap mati. Jam bergeser sedikit setiap menit.",
   "android.dimOffline_hint": "Meredupkan layar saat PC ini tidak dapat dijangkau, dan membangunkannya saat PC kembali.",
-  "android.oled_hint": "Menggeser dasbor satu piksel sesekali agar tidak ada yang membekas.",
+  "android.oled_hint": "Menggeser seluruh layar beberapa piksel setiap menit agar tidak ada yang membekas.",
   "android.batteryProtection_hint": "Saat memakai baterai, layar hanya tetap menyala di atas level di bawah ini. Di bawahnya, Android mematikan layar seperti biasa.",
   "android.batteryFloor": "Biarkan layar menyala hingga",
   "android.batteryFloor_hint": "Di bawah level baterai ini, perangkat mematikan layarnya setelah waktu tunggu Android.",

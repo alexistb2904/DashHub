@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Redupkan saat PC tidak tersedia</string>
     <string name="dim_offline_hint">Meredupkan layar saat PC mati atau di luar jangkauan.</string>
     <string name="oled_protection">Perlindungan OLED</string>
-    <string name="oled_hint">Menggeser dasbor satu piksel sesekali agar tidak ada yang membekas di layar.</string>
+    <string name="oled_hint">Menggeser seluruh layar beberapa piksel setiap menit agar tidak ada yang membekas.</string>
     <string name="battery_title">Baterai</string>
     <string name="battery_protection">Perlindungan baterai</string>
     <string name="battery_hint">Saat memakai baterai, layar hanya tetap menyala di atas level yang Anda pilih. Di bawahnya, waktu tunggu Android yang biasa berlaku. DashHub tidak dapat membatasi pengisian daya.</string>

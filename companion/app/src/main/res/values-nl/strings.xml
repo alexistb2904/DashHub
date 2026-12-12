@@ -85,7 +85,7 @@
     <string name="dim_when_offline">Dimmen als de pc niet bereikbaar is</string>
     <string name="dim_offline_hint">Dimt het scherm zolang de pc uit of buiten bereik is.</string>
     <string name="oled_protection">OLED-bescherming</string>
-    <string name="oled_hint">Verschuift het dashboard af en toe een pixel, zodat er niets inbrandt.</string>
+    <string name="oled_hint">Verschuift het hele scherm elke minuut een paar pixels, zodat er niets inbrandt.</string>
     <string name="battery_title">Batterij</string>
     <string name="battery_protection">Batterijbescherming</string>
     <string name="battery_hint">Op de batterij blijft het scherm alleen aan boven het niveau dat je kiest. Daaronder geldt de gewone vertraging van Android. DashHub kan het opladen niet begrenzen.</string>

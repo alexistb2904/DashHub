@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "待机时屏幕的亮度。",
   "android.idleStyle_hint": "黑屏会让 OLED 像素保持关闭。时钟每分钟轻微移动一次。",
   "android.dimOffline_hint": "无法连接到这台电脑时调暗屏幕，电脑恢复连接后唤醒屏幕。",
-  "android.oled_hint": "不时将仪表板移动一个像素，避免烧屏。",
+  "android.oled_hint": "每分钟将整个屏幕移动几个像素，防止烧屏。",
   "android.batteryProtection_hint": "使用电池时，只有电量高于下方设置的值，屏幕才会保持常亮。低于该值时，Android 会照常关闭屏幕。",
   "android.batteryFloor": "保持屏幕常亮的最低电量",
   "android.batteryFloor_hint": "电量低于此值时，设备会在 Android 设置的时间后关闭屏幕。",

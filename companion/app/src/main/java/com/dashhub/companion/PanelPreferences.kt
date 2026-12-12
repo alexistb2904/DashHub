@@ -72,7 +72,7 @@ internal class PanelPreferences(context: Context) {
 
     fun adopt(prefs: JSONObject, response: JSONObject, revision: Long): JSONObject? {
         val remote = response.optJSONObject("settings") ?: return null
-        if (response.optLong("revision", -1L) <= revision) return null
+        if (response.optLong("revision", -1L) == revision) return null
         return remoteSettings(prefs, remote).takeIf(::save)
     }
 

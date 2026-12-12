@@ -155,7 +155,7 @@
   "android.idleBrightness_hint": "Hvor lys skjermen er i hvilemodus.",
   "android.idleStyle_hint": "Svart skjerm holder OLED-pikslene av. Klokken flytter seg litt hvert minutt.",
   "android.dimOffline_hint": "Demper skjermen når denne PC-en ikke kan nås, og vekker den når PC-en er tilbake.",
-  "android.oled_hint": "Flytter dashbordet én piksel av og til, så ingenting brenner seg fast.",
+  "android.oled_hint": "Flytter hele skjermen noen piksler hvert minutt, så ingenting brenner seg fast.",
   "android.batteryProtection_hint": "På batteri står skjermen bare på over nivået nedenfor. Under det slår Android den av som vanlig.",
   "android.batteryFloor": "Hold skjermen på ned til",
   "android.batteryFloor_hint": "Under dette batterinivået slår enheten av skjermen etter Androids tid.",
