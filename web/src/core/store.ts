@@ -384,6 +384,10 @@ export function goToSleep() {
 export const playSound = (name?: string) => void (name && name !== "none" && new Audio(`/sounds/${name}.wav`).play().catch(() => {}));
 
 export function connect(sounds = false) {
+	// A screen turned back on, or its network coming back, asks the PC at once instead of waiting for the next ping.
+	const recheck = () => document.visibilityState === "visible" && void check();
+	document.addEventListener("visibilitychange", recheck);
+	window.addEventListener("online", recheck);
 	const source = new EventSource(`/api/events${location.search}`);
 	if (sounds) source.addEventListener("sound", (e) => void new Audio(JSON.parse((e as MessageEvent).data).url).play().catch(() => {}));
 	source.addEventListener("time", (e) => (clockOffset = Number((e as MessageEvent).data) - performance.now() / 1000));

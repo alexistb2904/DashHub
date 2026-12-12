@@ -12,7 +12,7 @@ Install Android Studio or Android SDK Platform 36 and Build Tools 36.0.0, with a
 
 On Windows use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. This is a test build, not a Play Store release.
 
-The release workflow builds `DashHub-Companion.apk` with `:app:assembleRelease` and attaches it to each GitHub release. It is signed when `DASHHUB_ANDROID_KEYSTORE` points to the release keystore (alias `dashhub`) and `DASHHUB_ANDROID_KEYSTORE_PASSWORD` holds its password. Without them Gradle writes an unsigned APK that Android refuses to install.
+The release workflow builds `DashHub-Companion.apk` with `:app:assembleRelease` and attaches it to each GitHub release. It is signed when `DASHHUB_ANDROID_KEYSTORE` points to the release keystore (alias `dashhub`) and `DASHHUB_ANDROID_KEYSTORE_PASSWORD` holds its password. Without them Gradle writes an unsigned APK that Android refuses to install. When `versionCode` in `app/build.gradle.kts` is the same as in the previous release's APK, the workflow attaches that APK again instead of rebuilding, so bump `versionCode` (and `versionName`) whenever the app changes.
 
 ## Connect
 

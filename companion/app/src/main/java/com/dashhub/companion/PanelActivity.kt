@@ -80,6 +80,7 @@ class PanelActivity : Activity() {
     private var lastTouch = 0L
     private var retries = 0
     private var probeGeneration = 0
+    private var probeRound = 0
     private var powerRegistered = false
     private var usbSession = false
     private var pinPrompted = false
@@ -402,9 +403,10 @@ class PanelActivity : Activity() {
     private val probe = Runnable { checkConnection() }
 
     // Coming back to the app or getting a network asks the PC at once instead of waiting for the next probe.
+    // Only the probe loop restarts: the settings long poll keeps running.
     private fun probeNow() {
         if (!active) return
-        probeGeneration++
+        probeRound++
         handler.removeCallbacks(probe)
         handler.post(probe)
     }
@@ -423,6 +425,7 @@ class PanelActivity : Activity() {
             return
         }
         val generation = probeGeneration
+        val round = probeRound
         val probeUrl = address.resolve("/api/ping").toString()
         val sessionCookie = if (usbSession) CookieManager.getInstance().getCookie(resumeUrl) else null
         worker.execute {
@@ -442,7 +445,7 @@ class PanelActivity : Activity() {
             }.getOrDefault(0)
             val reachable = status in 200..299 || (!usbSession && status == 403)
             handler.post {
-                if (!active || isDestroyed || generation != probeGeneration || usbExpired) return@post
+                if (!active || isDestroyed || generation != probeGeneration || round != probeRound || usbExpired) return@post
                 if (usbSession && status in setOf(401, 403)) {
                     expireUsbSession()
                     return@post

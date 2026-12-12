@@ -323,6 +323,7 @@ jobs:
           java-version: 21
 
       # The same key signs every release, so Android installs each new APK over the last one.
+      # When versionCode hasn't moved since the last release, its APK is reused as is instead of rebuilt.
       - name: Android Companion APK
         shell: bash
         env:
@@ -332,18 +333,29 @@ jobs:
           DASHHUB_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DASHHUB_ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$DASHHUB_ANDROID_KEYSTORE_PASSWORD" ]; then
-            echo "::error::No DASHHUB_ANDROID_KEYSTORE_BASE64/DASHHUB_ANDROID_KEYSTORE_PASSWORD secrets: the release would have no APK."
-            exit 1
-          fi
-          export DASHHUB_ANDROID_KEYSTORE="$RUNNER_TEMP/dashhub-android.jks"
-          trap 'rm -f "$DASHHUB_ANDROID_KEYSTORE"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$DASHHUB_ANDROID_KEYSTORE"
           version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
-          (cd companion && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease)
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' companion/app/build.gradle.kts)
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           apk="$RUNNER_TEMP/DashHub-Companion.apk"
-          cp companion/app/build/outputs/apk/release/app-release.apk "$apk"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "$apk"
+          previous=$(gh release list -R "$RELEASES" --exclude-drafts --limit 30 --json tagName -q '.[].tagName' | grep -vx "v$version" | head -1 || true)
+          old="$RUNNER_TEMP/previous/DashHub-Companion.apk"
+          if [ -n "$previous" ] && gh release download "$previous" -R "$RELEASES" -p DashHub-Companion.apk -D "$RUNNER_TEMP/previous" \
+            && [ "$("$tools/aapt2" dump badging "$old" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")" = "$code" ]; then
+            echo "Companion versionCode $code is unchanged since $previous: reusing its APK."
+            cp "$old" "$apk"
+          else
+            echo "Companion versionCode $code is new: building the APK."
+            if [ -z "$KEYSTORE_BASE64" ] || [ -z "$DASHHUB_ANDROID_KEYSTORE_PASSWORD" ]; then
+              echo "::error::No DASHHUB_ANDROID_KEYSTORE_BASE64/DASHHUB_ANDROID_KEYSTORE_PASSWORD secrets: the release would have no APK."
+              exit 1
+            fi
+            export DASHHUB_ANDROID_KEYSTORE="$RUNNER_TEMP/dashhub-android.jks"
+            trap 'rm -f "$DASHHUB_ANDROID_KEYSTORE"' EXIT
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$DASHHUB_ANDROID_KEYSTORE"
+            (cd companion && ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease)
+            cp companion/app/build/outputs/apk/release/app-release.apk "$apk"
+          fi
+          "$tools/apksigner" verify --print-certs "$apk"
           gh release upload "v$version" "$apk" --clobber -R "$RELEASES"
 
       - name: Updater file
