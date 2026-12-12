@@ -133,8 +133,10 @@ internal class ShellyChargeController(private val store: ChargeControlStore) : C
         val ok = runCatching {
             val rpc = ShellyRpc(owned.address)
             check(rpc.identity() == owned.deviceId)
-            rpc.set(true)
-            check(rpc.status().optBoolean("output"))
+            if (!rpc.status().getBoolean("output")) {
+                rpc.set(true)
+                check(rpc.status().getBoolean("output"))
+            }
         }.isSuccess
         if (ok) ownedCut = null
         store.report(owned, if (ok) "charging" else "failsafe")
@@ -154,6 +156,7 @@ internal class ShellyChargeController(private val store: ChargeControlStore) : C
         if (!running) { restore(); return }
         val level = reading.level
         if (level == null || reading.present == false || reading.plugged == null ||
+            (reading.temperatureDeciC == null && reading.thermalStatus == null) ||
             batteryThermalLevel(reading.temperatureDeciC, reading.thermalStatus) >= 2) {
             restore()
             store.report(current, "waiting")
@@ -180,6 +183,7 @@ internal class ShellyChargeController(private val store: ChargeControlStore) : C
             if (!output) { store.report(current, "waiting"); return } // never override someone else's off state
             if (armed && level >= current.high && reading.plugged == true && running) {
                 val timer = rpc.failSafeSeconds()
+                if (!running) return
                 // Mark before sending: even an ambiguous network failure may have cut power.
                 ownedCut = current
                 armed = false

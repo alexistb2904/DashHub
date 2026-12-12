@@ -12,6 +12,7 @@ from ..builtin.sound import SOUNDS, wav
 from ..paths import ICONS, raw_settings
 from ..apps import app_icon, browse_program, process_for, process_list, running_apps
 from .base import LOCAL, ICON_TYPES, _host, _installed
+from .device_names import address_label, known_names
 
 routes = web.RouteTableDef()
 
@@ -66,17 +67,22 @@ async def sequences(req):
 
 @routes.get("/api/admin/screens")
 async def screens(req):
-    names = {cast["ip"]: cast["name"] for cast in req.app["settings"]["casts"]}
-    names.update({c["ip"]: c.get("name") for c in req.app["settings"]["clients"] if isinstance(c, dict) and c.get("ip") and c["ip"] not in names})
-    return web.json_response([{"value": ip, "label": names.get(ip) or ip, "icon": "tv"} for ip in sorted((set(names) | set(req.app["viewers"])) - LOCAL)])
+    app = req.app
+    configured = {c["ip"] for c in (*app["settings"]["casts"], *app["settings"]["clients"]) if isinstance(c, dict) and c.get("ip")}
+    names = known_names(app, configured | app["viewers"].keys())
+    return web.json_response([{"value": ip, "label": address_label(ip, names), "icon": "tv"}
+                              for ip in sorted((configured | names.keys() | app["viewers"].keys()) - LOCAL)])
 
 
 @routes.get("/api/admin/speakers")
 async def speakers(req):
-    host, names = _host(req), {cast["ip"]: cast["name"] for cast in req.app["settings"]["casts"]}
+    app = req.app
+    host = _host(req)
+    addresses = {cast["ip"] for cast in app["settings"]["casts"]} | app["viewers"].keys()
+    names = known_names(app, addresses)
     out = [{"value": "screens", "label": i18n.t("core.every_screen"), "icon": "monitor"}]
-    out += [{"value": f"screen:{ip}", "label": names.get(ip) or ip, "group": i18n.t("core.one_screen"), "icon": "tv"}
-            for ip in sorted((set(names) | set(req.app["viewers"])) - LOCAL)]
+    out += [{"value": f"screen:{ip}", "label": address_label(ip, names), "group": i18n.t("core.one_screen"), "icon": "tv"}
+            for ip in sorted(addresses - LOCAL)]
     for plugin in host.plugins.values():
         if not host.enabled(plugin) or type(plugin).speakers is Plugin.speakers:
             continue

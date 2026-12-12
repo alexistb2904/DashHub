@@ -127,4 +127,57 @@
     <string name="permissions_title">To tillatelser</string>
     <string name="permissions_intro">DashHub bruker kameraet til å skanne tilkoblingskoden på PC-en, og tilgang til Ikke forstyrr så PC-en kan sette enheten på lydløs. Du kan endre begge senere i appinnstillingene.</string>
     <string name="not_now">Ikke nå</string>
+    <string name="thermal_protection">Adaptiv kjøling</string>
+    <string name="thermal_protection_hint">Reduserer lysstyrken når batteriet eller Android blir varmt. Kritisk kjøling gjelder alltid.</string>
+    <string name="thermal_hot_notice">Batteriet eller enheten er varm. DashHub har redusert lysstyrken.</string>
+    <string name="thermal_critical_notice">Enheten er for varm. DashHub har satt visningen på pause. Koble fra laderen hvis det er trygt, og la enheten kjøle seg ned. Slutt å bruke et oppsvulmet eller skadet batteri.</string>
+    <string name="sleep_offline">La skjermen slå seg av når PC-en ikke er tilgjengelig</string>
+    <string name="sleep_offline_hint">Bruker Androids tidsavbrudd i stedet for å holde en svart skjerm tent. Vekk enheten som vanlig.</string>
+    <string name="sleep_idle">La skjermen slå seg av i hvilemodus</string>
+    <string name="sleep_idle_hint">Bruker Androids tidsavbrudd i hvilemodus. Bruk av/på-knappen eller den vanlige Android-bevegelsen for å komme tilbake.</string>
+    <string name="battery_temp_value">Batteri: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Ikke tilgjengelig</string>
+    <string name="battery_state_charging">Lader</string>
+    <string name="battery_state_full">Fullt</string>
+    <string name="battery_state_not_charging">Lader ikke</string>
+    <string name="battery_state_discharging">Lades ut</string>
+    <string name="charge_guide_samsung" formatted="false">På kompatible Galaxy-enheter åpner du Batteri → Batteribeskyttelse og velger Maksimum (80–85 % eller den laveste grensen som tilbys).</string>
+    <string name="charge_guide_google" formatted="false">På kompatible Pixel-enheter åpner du Batteri → Ladeoptimalisering og velger Begrens til 80 %. På Pixel Tablet kan beskyttelsen virke automatisk.</string>
+    <string name="charge_guide_lenovo" formatted="false">Se etter Batteribeskyttelse eller Batterivedlikehold i Innstillinger. Noen Lenovo-nettbrett kan holde seg rundt 60 % når de står på strøm hele tiden.</string>
+    <string name="charge_guide_asus">Se etter Battery Care og velg en lavere ladegrense hvis det finnes. Bypass-lading avhenger av modellen og appen.</string>
+    <string name="charge_guide_sony">Sjekk innstillingene for batteripleie. Heat Suppression Power Control avhenger av modellen og appen.</string>
+    <string name="charge_guide_generic">Se etter ladegrense, batteripleie eller ladebeskyttelse i Android-innstillingene. For en dedikert skjerm velger du den laveste innebygde grensen som passer for deg.</string>
+    <string name="charge_limit_disclaimer">DashHub overvåker batteriet, men kan ikke kontrollere eller håndheve en innebygd ladegrense eller bypass. Sjekk innstillingene på enheten. Bruk aldri et oppsvulmet batteri.</string>
+    <string name="open_battery_settings">Åpne batteriinnstillingene i Android</string>
+    <string name="advanced_charge_options">Avansert ladekontroll</string>
+    <string name="advanced_charge_options_hint">Valgfritt eksternt verktøy (Amply). Kompatible enheter kan bruke ADB eller Shizuku uten root. Sjekk listen over støttede enheter først.</string>
+    <string name="suggestions">Forslag</string>
+    <string name="suggestion_privacy">Send et forslag direkte til DashHub-teamet. Meldingen din, appversjonen, språket og Android-versjonen sendes til nettstedet vårt og en privat Discord-kanal. Du trenger ingen konto. Vi kan ikke svare. Unngå personopplysninger.</string>
+    <string name="suggestion_hint">Forslaget ditt</string>
+    <string name="suggestion_send">Send forslag</string>
+    <string name="suggestion_sent">Takk for forslaget!</string>
+    <string name="suggestion_rate_limit">Du har sendt flere forslag i dag. Prøv igjen i morgen.</string>
+    <string name="suggestion_error">Kunne ikke sende forslaget. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="external_charge_options">Ekstern lading (eksperimentelt)</string>
+    <string name="external_charge_options_hint">Valgfri direkte lokal styring av en Shelly Gen2+-plugg. Gir flere ladesykluser. Krever en uavhengig tidsbryter som slår på igjen automatisk.</string>
+    <string name="plug_address">IP til den dedikerte Shelly-pluggen</string>
+    <string name="plug_low" formatted="false">Gjenoppta lading ved (%)</string>
+    <string name="plug_high" formatted="false">Sett lading på pause ved (%)</string>
+    <string name="plug_setup_warning">Bruk en kompatibel Shelly-plugg som BARE gir strøm til denne laderen. I innstillingene for pluggen slår du på Auto ON (60–3600 sekunder), setter tilstanden ved oppstart til ON og slår av Auto OFF. Pluggen må allerede tillate lokal RPC uten autentisering. Ikke slå av sikkerheten for å bruke denne funksjonen. Denne eksperimentelle modusen virker bare mens dashbordet er aktivt. Hvis noe svikter, slår tidsbryteren i pluggen strømmen på igjen. Innebygde ladegrenser er å foretrekke.</string>
+    <string name="plug_disable">Slå av</string>
+    <string name="plug_validate">Kontroller og slå på</string>
+    <string name="plug_invalid">Skriv inn en privat IPv4-adresse og terskler på 35–60 / 60–85 med minst 15 poeng mellom dem.</string>
+    <string name="plug_validation_failed">Kunne ikke kontrollere den dedikerte pluggen, identiteten, gjeldende ON-tilstand og den uavhengige tidsbryteren. Ingenting ble endret.</string>
+    <string name="plug_configured">Pluggen er kontrollert. Den eksperimentelle styringen starter når dashbordet er aktivt.</string>
+    <string name="battery_high_charge_notice">Batteriet er nesten fulladet. For en skjerm som alltid står i strøm, bør du slå på en innebygd ladegrense hvis det finnes.</string>
+    <string name="update_version">Companion-versjon %1$s</string>
+    <string name="update_check">Se etter oppdateringer</string>
+    <string name="update_checking">Ser etter oppdateringer …</string>
+    <string name="update_check_failed">Kunne ikke se etter oppdateringer på GitHub. Prøv igjen senere.</string>
+    <string name="update_current">Ingen oppdatering tilgjengelig.</string>
+    <string name="update_available">Versjon %1$s er tilgjengelig.</string>
+    <string name="update_install">Last ned og installer</string>
+    <string name="update_downloading">Laster ned og kontrollerer oppdateringen …</string>
+    <string name="update_install_failed">Kunne ikke klargjøre oppdateringen. Prøv igjen.</string>
+    <string name="update_panel_notice">Companion %1$s er tilgjengelig i appinnstillingene.</string>
 </resources>

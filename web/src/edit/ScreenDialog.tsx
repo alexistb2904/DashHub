@@ -72,9 +72,9 @@ type Props = {
   dirty?: boolean;
   busy?: boolean;
   note?: ComponentChildren;
-  removeLabel: string;
+  removeLabel?: string;
   onSave: (patch: ScreenPrefs) => void;
-  onRemove: () => void;
+  onRemove?: () => void;
   onClose: () => void;
 };
 
@@ -113,7 +113,7 @@ export function ScreenDialog({ kind, title, value, status, children, dirty, busy
         <button type="button" class="btn" disabled={busy} onClick={() => setRemoving(false)}>{t("setup.cancel")}</button>
         <button type="button" class="btn danger" disabled={busy} onClick={onRemove}>{removeLabel}</button>
       </> : <>
-        <button type="button" class="btn ghost danger cast-remove" disabled={busy} onClick={() => setRemoving(true)}><Icon name="x" size={16} />{removeLabel}</button>
+        {onRemove && <button type="button" class="btn ghost danger cast-remove" disabled={busy} onClick={() => setRemoving(true)}><Icon name="x" size={16} />{removeLabel}</button>}
         {note}
         <button type="button" class="btn" onClick={onClose}>{t("setup.cancel")}</button>
         <button type="button" class="btn primary" disabled={busy || !ready || !(changed || dirty)} onClick={() => onSave(next)}>{t("editor.save")}</button>

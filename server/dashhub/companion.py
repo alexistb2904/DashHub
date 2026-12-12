@@ -15,6 +15,8 @@ ACTION_TTL = 20
 ACTIONS = ("open_companion_settings", "open_android_settings")
 MAX_DEVICES = 24
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,64}", re.ASCII)
+SCREEN_DEFAULTS = {"can": "view", "commands": True, "show": ""}
+SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size")
 
 
 def digest(value):
@@ -213,12 +215,30 @@ class Companions:
         self.log("paired", uid)
         return {"id": uid, "token": token}
 
-    def screen_for(self, ip):
-        """The screen settings of the Wi-Fi companion online at this address, or None."""
+    def wifi_devices(self):
+        """Only authenticated, current Wi-Fi addresses can link an IP policy to a device."""
         now = self.clock()
-        uid = next((uid for uid, record in self.live.items() if uid in self.devices and not record.get("link")
-                    and record.get("ip") == ip and now - record["lastSeen"] <= ONLINE_TTL), None)
-        return {"can": "view", "commands": True, "show": "", **self.devices[uid].get("screen", {})} if uid else None
+        devices = {}
+        for uid, record in self.live.items():
+            if uid in self.devices and not record.get("link") and record.get("ip") and now - record["lastSeen"] <= ONLINE_TTL:
+                devices.setdefault(record["ip"], uid)
+        return devices
+
+    def browser_client(self, uid, clients):
+        ip = self.live.get(uid, {}).get("ip")
+        if self.wifi_devices().get(ip) == uid:
+            return next((c for c in clients if isinstance(c, dict) and c.get("ip") == ip), None)
+        return None
+
+    def screen_for(self, ip):
+        """The fallback when there is no explicit browser policy at this address."""
+        uid = self.wifi_devices().get(ip)
+        return self.screen(uid) if uid else None
+
+    def screen(self, uid, clients=()):
+        client = self.browser_client(uid, clients) if clients else None
+        values = client if client is not None else self.devices[uid].get("screen", {})
+        return {**SCREEN_DEFAULTS, **{key: values[key] for key in SCREEN_KEYS if key in values}}
 
     def notify(self, uid=None):
         for key in [uid] if uid else list(self.waiters):
@@ -306,7 +326,7 @@ class Companions:
         return {"revision": current, "settings": outgoing,
                 **({"action": dict(action)} if action and action["status"] == "pending" else {})}
 
-    def view(self, uid, *, link=None):
+    def view(self, uid, *, link=None, clients=()):
         d, live = self.devices[uid], self.live.get(uid, {})
         seen = live.get("lastSeen")
         online = bool(seen and self.clock() - seen <= ONLINE_TTL)
@@ -318,7 +338,7 @@ class Companions:
                 "online": online, "address": live.get("ip") if not live.get("link") else None,
                 "state": clean_state(live.get("state")), "ack": live.get("ack", -1),
                 "connectedSince": live.get("connectedSince") if online else None, "action": self.actions.get(uid),
-                "screen": {"can": "view", "commands": True, "show": "", **d.get("screen", {})}}
+                "screen": self.screen(uid, clients)}
 
     def patch(self, uid, patch, screen=None):
         if not patch and not screen:

@@ -170,4 +170,14 @@
     <string name="plug_validation_failed">Could not validate the dedicated plug, its identity, current ON state and independent timer. No changes were made.</string>
     <string name="plug_configured">Plug verified. Experimental control starts when the dashboard is active.</string>
     <string name="battery_high_charge_notice">Battery is near full charge. For a permanently plugged-in display, enable a native charge limit if available.</string>
+    <string name="update_version">Companion version %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_check_failed">Couldn’t check GitHub for updates. Try again later.</string>
+    <string name="update_current">No update available.</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_downloading">Downloading and verifying the update…</string>
+    <string name="update_install_failed">Couldn’t prepare this update. Try again.</string>
+    <string name="update_panel_notice">Companion %1$s is available in app settings.</string>
 </resources>

@@ -4,6 +4,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { accentOf, actionMeta, api, appearance, deck, plugins, say, state, systemAccent } from "../core/store";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
+import { useAccess } from "./Access";
 import { ApiLimits } from "./Apis";
 import { CheckSpeed, Devices, General } from "./Connection";
 import { CompanionApps } from "./CompanionApps";
@@ -15,7 +16,7 @@ import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track 
 import { Updates } from "./Updates";
 import { Vision } from "./Vision";
 import { Suggest } from "./WhatsNew";
-import { editorAccent, saveSettings, setEditorAccent } from "../core/server";
+import { deviceLabel, editorAccent, saveSettings, setEditorAccent } from "../core/server";
 
 const TABS = [
   { id: "general", icon: "settings", label: "editor.general" },
@@ -235,6 +236,8 @@ function SettingsBody() {
   const [active, setActive] = useState(0);
   const [target, setTarget] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
+  const searching = query.trim() !== "";
+  const [live, refreshAccess] = useAccess(3000, tab === "devices" || searching);
   useEffect(() => { void api<{ macos: boolean }>("GET", "/api/admin/macos/permissions").then((v) => setMac(v.macos), () => {}); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -264,17 +267,23 @@ function SettingsBody() {
   }, [target]);
 
   const found = useMemo(() => {
-    if (!query.trim()) return [];
-    return INDEX.filter(([, id]) => id !== "macos" || mac)
+    if (!searching) return [];
+    const settings = INDEX.filter(([, id]) => id !== "macos" || mac)
       .map(([at, id, label]) => {
         const name = t(label), where = t(TABS.find((x) => x.id === at)!.label);
         return { at, id, name, where, score: fuzzy(query, `${name} ${where} ${t(`settings.kw_${id.replace(/-/g, "_")}`)}`) + fuzzy(query, name) };
-      })
-      .filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
-  }, [query, mac]);
+      });
+    const casts = new Set(live.casts ?? []);
+    const ips = new Set([...(live.clients ?? []).map((c) => c.ip), ...live.refused, ...casts]);
+    const devices = [...ips].map((ip) => {
+      const name = deviceLabel(ip, live.names?.[ip]);
+      return { at: "devices" as const, id: `${casts.has(ip) ? "cast" : "device"}-${ip}`, name,
+        where: t("settings.devices"), score: 2 * fuzzy(query, name) };
+    });
+    return [...settings, ...devices].filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 8);
+  }, [query, mac, live, searching]);
   const go = (r: (typeof found)[number]) => { setTab(r.at); setQuery(""); setTarget(r.id); };
   const current = TABS.find((x) => x.id === tab)!;
-  const searching = query.trim() !== "";
 
   return (
     <div class={`ext settings${tab === "vision" && !searching ? " vision-settings" : ""}`}>
@@ -332,7 +341,7 @@ function SettingsBody() {
               <h3>{t(current.label)}</h3>
               <p>{t(tab === "companions" ? "android.about" : `settings.about_${tab}`)}</p>
             </header>
-            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices /> : tab === "companions" ? <CompanionApps />
+            {tab === "general" ? <General /> : tab === "appearance" ? <Appearance /> : tab === "sounds" ? <><Sounds /><Soundboard /></> : tab === "devices" ? <Devices live={live} refresh={refreshAccess} /> : tab === "companions" ? <CompanionApps />
               : tab === "performance" ? <Performance /> : tab === "vision" ? <Vision /> : tab === "updates" ? <><OldEngine /><Updates /></> : tab === "suggest" ? <div id="set-suggest"><Suggest plain /></div> : <Help mac={mac} />}
           </>
         )}

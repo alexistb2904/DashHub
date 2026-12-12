@@ -476,7 +476,7 @@ function CastFailed({ ip }: { ip: string }) {
 
 function BrowserPick({ ctx }: { ctx: Ctx }) {
   const s = ctx.view.settings;
-  const live = useAccess();
+  const [live, refreshAccess] = useAccess();
   const [net, setNet] = useState<Network | null>(null);
   useEffect(() => void getNetwork().then(setNet), []);
   const allowed = live.connected.find((ip) => s.clients.some((c) => c.ip === ip)) ?? (s.others !== "none" ? live.connected[0] : undefined);
@@ -488,7 +488,7 @@ function BrowserPick({ ctx }: { ctx: Ctx }) {
       <p class="su-hint">{t("setup.echo_show_hint")}</p>
       <h2>{t("access.who_can_use_it")}</h2>
       <p class="su-hint su-hint-top">{t("access.only_devices_you_allow")}</p>
-      <AccessList settings={s} live={live} onSave={(patch) => save(patch, ctx)} />
+      <AccessList settings={s} live={live} onSave={(patch) => save(patch, ctx)} refresh={refreshAccess} />
       <FixedNote text={t("access.dashhub_recognizes_devices_by_their_ip")} />
     </>
   );

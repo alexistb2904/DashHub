@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
+import { deviceLabel, discoverDevices, type CastDevice, type CastScreen, type Settings } from "../core/server";
 import { api, say } from "../core/store";
 import { ScreenDialog, screenSummary } from "./ScreenDialog";
 
@@ -145,7 +145,9 @@ function CastStatus({ screen, url, check }: { screen: Screen; url: string; check
 }
 
 /** The Cast screens DashHub keeps showing. A click on one opens what it shows: what the PC follows, one profile or some pages. */
-export function CastScreens({ settings, onSave }: { settings: Settings; onSave: (patch: Partial<Settings>) => Promise<boolean> }) {
+export function CastScreens({ settings, onSave, names }: {
+  settings: Settings; onSave: (patch: Partial<Settings>) => Promise<boolean>; names?: Record<string, string>;
+}) {
   const { cast, check } = useCast();
   const [devices, setDevices] = useState<CastDevice[] | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -190,14 +192,14 @@ export function CastScreens({ settings, onSave }: { settings: Settings; onSave: 
         {saved.map((c) => {
           const screen = live.get(c.ip);
           const state = link(screen);
-          const name = c.name || c.ip;
+          const name = deviceLabel(c.ip, c.name || names?.[c.ip]);
           return (
-            <div role="listitem" key={c.ip} class="access-row cast-row">
+            <div role="listitem" key={c.ip} id={`set-cast-${c.ip}`} class="access-row cast-row">
               <button type="button" class="cast-open" aria-haspopup="dialog" onClick={() => setOpen(c.ip)}>
                 <span class={`access-dot ${state}`} />
                 <span class="cast-name">
                   <strong>{name}</strong>
-                  <span>{screenSummary(c, "cast")}{c.name && ` · ${c.ip}`}</span>
+                  <span>{screenSummary(c, "cast")}</span>
                 </span>
               </button>
               <span class={`cast-link ${state}`} role="status">{t(screen?.phase === "idle" ? PHASES.idle : LINKS[state])}</span>
@@ -220,7 +222,7 @@ export function CastScreens({ settings, onSave }: { settings: Settings; onSave: 
           <span class="chips">
             {found.map((x) => (
               <button type="button" key={x.ip} class="chip" onClick={() => void add(x.ip, x.name)}>
-                <Icon name="plus" size={14} />{x.name} · {x.ip}
+                <Icon name="plus" size={14} />{deviceLabel(x.ip, x.name)}
               </button>
             ))}
           </span>
@@ -239,7 +241,7 @@ export function CastScreens({ settings, onSave }: { settings: Settings; onSave: 
         </div>
       </div>
       {editing && (
-        <ScreenDialog key={editing.ip} kind="cast" title={editing.name ? `${editing.name} · ${editing.ip}` : editing.ip} value={editing}
+        <ScreenDialog key={editing.ip} kind="cast" title={deviceLabel(editing.ip, editing.name || names?.[editing.ip])} value={editing}
           status={live.get(editing.ip) && cast?.url ? <CastStatus screen={live.get(editing.ip)!} url={cast.url} check={check} /> : null}
           removeLabel={t("setup.remove_this_screen")} onClose={() => setOpen(null)}
           onRemove={() => void put(saved.filter((x) => x.ip !== editing.ip)).then(() => setOpen(null))}

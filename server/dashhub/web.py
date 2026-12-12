@@ -422,6 +422,7 @@ async def _lifecycle(app):
 
 def make_app(settings, managed=False):
     from .vision_packs import OCRInstall
+    from .routes.device_names import DeviceNames
     from .routes.vision import PREVIEW_STATE, PreviewState
 
     ICONS.mkdir(parents=True, exist_ok=True)
@@ -430,6 +431,7 @@ def make_app(settings, managed=False):
     app["settings"] = settings
     app["android"] = AndroidBridge()
     app["refused"] = {}
+    app["device_names"] = DeviceNames()
     app["client_errors"] = deque(maxlen=20)
     app["viewers"] = {}
     app["shown"] = {}

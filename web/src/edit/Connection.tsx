@@ -2,9 +2,9 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type Network, type Settings, type SettingsView } from "../core/server";
+import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type AccessState, type Network, type Settings, type SettingsView } from "../core/server";
 import { api, deck, pageIndex, say, type Deck as DeckConfig } from "../core/store";
-import { AccessList, useAccess, WebAddress } from "./Access";
+import { AccessList, WebAddress } from "./Access";
 import { CastScreens } from "./Cast";
 import { mutate, saving, selected } from "./model";
 import { Group, Select, Setting, Switch } from "./ui";
@@ -247,18 +247,17 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
   );
 }
 
-export function Devices() {
+export function Devices({ live, refresh }: { live: AccessState; refresh: () => void }) {
   const { view, save } = useSettings();
-  const live = useAccess(3000);
   if (!view) return null;
   const s = view.settings;
   return (
     <>
       <Group id="screens" title={t("setup.cast_screens")} hint={t("setup.each_screen_can_follow_the_pc")}>
-        <CastScreens settings={s} onSave={save} />
+        <CastScreens settings={s} onSave={save} names={live.names} />
       </Group>
       <Group id="browsers" title={t("settings.browsers")} hint={t("settings.browsers_hint")}>
-        <Network view={view} save={save}><AccessList settings={s} live={live} onSave={save} bare /></Network>
+        <Network view={view} save={save}><AccessList settings={s} live={live} onSave={save} refresh={refresh} bare /></Network>
       </Group>
     </>
   );

@@ -85,13 +85,16 @@ internal data class BatteryReading(
 }
 
 /** A five-minute, on-device rolling sample window. Missing/offline time is never invented. */
-internal class BatteryHealth(context: Context) {
+internal class BatteryHealth private constructor(context: Context) {
     private val app = context.applicationContext
     private val manager = app.getSystemService(BatteryManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
     private val history = app.getSharedPreferences("dashhub_battery_health", Context.MODE_PRIVATE)
+    private val chargeControl = ChargeControlStore(app)
     private var cachedBucket = Long.MIN_VALUE
     private var cachedHistory: JSONObject? = null
+    private var cachedLevel: Int? = null
+    private var cachedTemperature: Int? = null
 
     fun read(): BatteryReading {
         val intent = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -101,10 +104,9 @@ internal class BatteryHealth(context: Context) {
             ?.takeIf { it != Int.MIN_VALUE }
         val present = intent?.takeIf { it.hasExtra(BatteryManager.EXTRA_PRESENT) }
             ?.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)
-        val level = property(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
-            ?: extra(BatteryManager.EXTRA_LEVEL)?.let { n ->
-                extra(BatteryManager.EXTRA_SCALE)?.takeIf { it > 0 }?.let { scale -> (100L * n / scale).toInt().takeIf { it in 0..100 } }
-            }
+        val level = extra(BatteryManager.EXTRA_LEVEL)?.let { n ->
+            extra(BatteryManager.EXTRA_SCALE)?.takeIf { it > 0 && n in 0..it }?.let { scale -> (100L * n + scale / 2) / scale }
+        }?.toInt() ?: property(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
         return BatteryReading(
             level = level.takeUnless { present == false },
             plugged = extra(BatteryManager.EXTRA_PLUGGED)?.let { it != 0 },
@@ -126,23 +128,31 @@ internal class BatteryHealth(context: Context) {
         List(array.length()) { array.getJSONObject(it) }
     }.getOrDefault(emptyList())
 
+    @Synchronized
     fun observe(reading: BatteryReading, now: Long = System.currentTimeMillis()): JSONObject {
         val bucket = now / 300_000L
-        if (cachedBucket == bucket) cachedHistory?.let { return it }
-        val old = samples()
-        val recent = old.filter { it.optLong("slot", -1) in (bucket - 287)..bucket }.toMutableList()
-        if (recent.none { it.optLong("slot") == bucket } && reading.present != false &&
-            (reading.level != null || reading.temperatureDeciC != null)) {
-            recent.add(JSONObject().put("slot", bucket)
-                .put("level", reading.level ?: JSONObject.NULL)
-                .put("temp", reading.temperatureDeciC ?: JSONObject.NULL))
+        val level = reading.level.takeUnless { reading.present == false }
+        val temperature = reading.temperatureDeciC.takeUnless { reading.present == false }
+        if (cachedBucket == bucket && (level == null || cachedLevel != null) &&
+            (temperature == null || cachedTemperature?.let { it >= temperature } == true)) {
+            cachedHistory?.let { return it }
+        }
+        val recent = samples().filter { it.optLong("slot", -1) in (bucket - 287)..bucket }.toMutableList()
+        val sample = recent.firstOrNull { it.optLong("slot") == bucket }
+        val previousLevel = sample?.optInt("level", -1)?.takeIf { it in 0..100 }
+        val previousTemperature = sample?.optInt("temp", Int.MIN_VALUE)?.takeIf { it in -400..1000 }
+        val sampledLevel = previousLevel ?: level
+        val maxTemperature = listOfNotNull(previousTemperature, temperature).maxOrNull()
+        if (sampledLevel != previousLevel || maxTemperature != previousTemperature) {
+            val current = sample ?: JSONObject().put("slot", bucket).also { recent.add(it) }
+            current.put("level", sampledLevel ?: JSONObject.NULL).put("temp", maxTemperature ?: JSONObject.NULL)
             history.edit().putString("samples", JSONArray(recent).toString()).apply()
         }
         val levels = recent.mapNotNull { it.optInt("level", -1).takeIf { v -> v in 0..100 } }
         val temps = recent.mapNotNull { it.optInt("temp", Int.MIN_VALUE).takeIf { v -> v in -400..1000 } }
         val hours = JSONArray()
         for (h in 23 downTo 0) {
-            val max = recent.filter { it.optLong("slot") / 12 == bucket / 12 - h }
+            val max = recent.filter { (bucket - it.optLong("slot")) / 12 == h.toLong() }
                 .mapNotNull { it.optInt("temp", Int.MIN_VALUE).takeIf { v -> v in -400..1000 } }.maxOrNull()
             hours.put(max ?: JSONObject.NULL)
         }
@@ -155,12 +165,22 @@ internal class BatteryHealth(context: Context) {
             put("hotSamples", temps.count { it >= 400 })
             put("maxTemperatureDeciC", temps.maxOrNull() ?: JSONObject.NULL)
             put("hourlyMaxDeciC", hours)
-        }.also { cachedBucket = bucket; cachedHistory = it }
+        }.also {
+            cachedBucket = bucket
+            cachedLevel = sampledLevel
+            cachedTemperature = maxTemperature
+            cachedHistory = it
+        }
     }
 
-    fun snapshot(): JSONObject {
-        val reading = read()
-        return reading.json().put("history", observe(reading)).put("externalControl", ChargeControlStore(app).telemetry())
+    fun snapshot(reading: BatteryReading): JSONObject =
+        reading.json().put("history", observe(reading)).put("externalControl", chargeControl.telemetry())
+
+    companion object {
+        private var instance: BatteryHealth? = null
+        @Synchronized
+        fun get(context: Context): BatteryHealth =
+            instance ?: BatteryHealth(context).also { instance = it }
     }
 }
 

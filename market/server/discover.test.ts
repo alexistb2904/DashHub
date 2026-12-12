@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { COMPARISONS, DISCOVERY_PATHS, NEST_GUIDE, findComparison } from "../app/content/discover.ts";
+import { COMPARISONS, DISCOVERY_PATHS, NEST_GUIDE, PHONE_GUIDE, findComparison } from "../app/content/discover.ts";
 
 test("discovery pages have distinct paths, titles and descriptions", () => {
-	const pages = [NEST_GUIDE, ...COMPARISONS];
+	const pages = [PHONE_GUIDE, NEST_GUIDE, ...COMPARISONS];
 	assert.equal(new Set(DISCOVERY_PATHS).size, pages.length);
 	assert.equal(new Set(pages.map((page) => page.title)).size, pages.length);
 	assert.equal(new Set(pages.map((page) => page.description)).size, pages.length);

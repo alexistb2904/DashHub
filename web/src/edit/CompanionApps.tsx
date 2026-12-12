@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
+import { deviceLabel } from "../core/server";
 import { api } from "../core/store";
 import { AndroidDebugTools } from "./AndroidCompanion";
 import { ScreenDialog, screenSummary, type ScreenPrefs } from "./ScreenDialog";
@@ -508,7 +509,7 @@ export function CompanionApps() {
               <button type="button" class="cast-open" aria-haspopup="dialog" disabled={failed} onClick={() => setSelected(d.id)}>
                 <span class={`access-dot${d.online && !failed ? " ok" : ""}`} />
                 <span class="cast-name">
-                  <strong>{nameOf(d)}</strong>
+                  <strong>{d.online && d.address ? deviceLabel(d.address, nameOf(d)) : nameOf(d)}</strong>
                   <span>{screenSummary(d.screen ?? {}, "companion")}{d.online && d.state?.battery != null ? ` · ${percent(d.state.battery)}` : ""}</span>
                 </span>
               </button>

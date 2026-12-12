@@ -134,7 +134,7 @@ By default, `https://github.com/<this repository>/releases/latest/download/lates
 - variable `DASHHUB_RELEASES_REPO`: `owner/name` of that public repository;
 - secret `DASHHUB_RELEASES_TOKEN`: a fine-grained token limited to that repository, with read and write access to Contents.
 
-The workflow then publishes the draft in that repository and builds its address into the apps it compiles.
+The workflow then publishes the draft in that repository and builds its address into the apps it compiles. The same manifest includes the Companion APK's version code and checksum. The downloads badge excludes the manifest, signatures and checksum file.
 
 ### Building an AppImage locally
 

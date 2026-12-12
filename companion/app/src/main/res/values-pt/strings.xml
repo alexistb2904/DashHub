@@ -127,4 +127,57 @@
     <string name="permissions_title">Duas permissões</string>
     <string name="permissions_intro">O DashHub usa a câmera para escanear o código de pareamento no seu PC, e o acesso ao Não perturbe para que seu PC possa colocar este dispositivo no silencioso. Você pode mudar as duas depois nas configurações do app.</string>
     <string name="not_now">Agora não</string>
+    <string name="thermal_protection">Resfriamento adaptativo</string>
+    <string name="thermal_protection_hint">Reduz o brilho da tela quando a bateria ou o Android esquenta. O resfriamento crítico vale sempre.</string>
+    <string name="thermal_hot_notice">A temperatura da bateria ou do dispositivo está alta. O DashHub reduziu o brilho da tela.</string>
+    <string name="thermal_critical_notice">Dispositivo quente demais. O DashHub suspendeu a tela. Tire o carregador da tomada se for seguro e deixe o dispositivo esfriar. Pare de usar uma bateria estufada ou danificada.</string>
+    <string name="sleep_offline">Permitir que a tela desligue quando o PC não estiver disponível</string>
+    <string name="sleep_offline_hint">Usa o tempo do Android em vez de manter uma tela preta acesa. Ative o dispositivo como de costume.</string>
+    <string name="sleep_idle">Permitir que a tela desligue em repouso</string>
+    <string name="sleep_idle_hint">Usa o tempo do Android em repouso. Para voltar, use o botão liga/desliga ou o gesto normal do Android.</string>
+    <string name="battery_temp_value">Bateria: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Indisponível</string>
+    <string name="battery_state_charging">Carregando</string>
+    <string name="battery_state_full">Cheia</string>
+    <string name="battery_state_not_charging">Sem carregar</string>
+    <string name="battery_state_discharging">Descarregando</string>
+    <string name="charge_guide_samsung" formatted="false">Nos Galaxy compatíveis, abra Bateria → Proteção da bateria e escolha Máxima (80–85% ou o menor limite oferecido).</string>
+    <string name="charge_guide_google" formatted="false">Nos Pixel compatíveis, abra Bateria → Otimização de carregamento e escolha Limitar a 80%. No Pixel Tablet, a proteção pode funcionar sozinha.</string>
+    <string name="charge_guide_lenovo" formatted="false">Procure Proteção da bateria ou Manutenção da bateria nas configurações. Alguns tablets Lenovo conseguem ficar em torno de 60% quando ligados direto na tomada.</string>
+    <string name="charge_guide_asus">Procure Battery Care e escolha um limite de carga menor, se houver. O carregamento em bypass depende do modelo e do app.</string>
+    <string name="charge_guide_sony">Confira as configurações de cuidado com a bateria. O Heat Suppression Power Control depende do modelo e do app.</string>
+    <string name="charge_guide_generic">Procure um limite de carga, cuidado com a bateria ou proteção de carregamento nas configurações do Android. Para uma tela dedicada, escolha o menor limite nativo que funcione para você.</string>
+    <string name="charge_limit_disclaimer">O DashHub monitora as condições da bateria, mas não consegue verificar nem impor um limite de carga nativo ou o bypass. Confira as configurações do dispositivo. Nunca use uma bateria estufada.</string>
+    <string name="open_battery_settings">Abrir configurações de bateria do Android</string>
+    <string name="advanced_charge_options">Controle avançado de carga</string>
+    <string name="advanced_charge_options_hint">Ferramenta externa opcional (Amply). Dispositivos compatíveis podem usar ADB ou Shizuku sem root. Confira antes a lista de compatibilidade.</string>
+    <string name="suggestions">Sugestões</string>
+    <string name="suggestion_privacy">Envie uma sugestão direto para a equipe do DashHub. Sua mensagem, a versão do app, o idioma e a versão do Android são enviados para o nosso site e para um canal privado no Discord. Não precisa de conta. Não conseguimos responder. Evite informações pessoais.</string>
+    <string name="suggestion_hint">Sua sugestão</string>
+    <string name="suggestion_send">Enviar sugestão</string>
+    <string name="suggestion_sent">Obrigado pela sugestão!</string>
+    <string name="suggestion_rate_limit">Você já enviou várias sugestões hoje. Tente de novo amanhã.</string>
+    <string name="suggestion_error">Não foi possível enviar sua sugestão. Confira sua conexão e tente de novo.</string>
+    <string name="external_charge_options">Carregamento externo (experimental)</string>
+    <string name="external_charge_options_hint">Controle local direto e opcional de uma tomada Shelly Gen2+. Aumenta os ciclos da bateria. Exige um timer independente de religamento automático.</string>
+    <string name="plug_address">IP da tomada Shelly dedicada</string>
+    <string name="plug_low" formatted="false">Retomar o carregamento em (%)</string>
+    <string name="plug_high" formatted="false">Pausar o carregamento em (%)</string>
+    <string name="plug_setup_warning">Use uma tomada Shelly compatível que alimente SOMENTE este carregador. Nas configurações da tomada, ative Auto ON (60–3600 segundos), defina o estado ao ligar como ON e desative Auto OFF. A tomada já precisa permitir RPC local sem autenticação. Não desative a segurança para usar este recurso. Este modo experimental só funciona enquanto o painel está ativo. Se houver falha, o timer da tomada religa a energia. Limites de carga nativos são a melhor opção.</string>
+    <string name="plug_disable">Desativar</string>
+    <string name="plug_validate">Validar e ativar</string>
+    <string name="plug_invalid">Digite um endereço IPv4 privado e limites de 35–60 / 60–85 com pelo menos 15 pontos de diferença.</string>
+    <string name="plug_validation_failed">Não foi possível validar a tomada dedicada, a identidade dela, o estado ON atual e o timer independente. Nada foi alterado.</string>
+    <string name="plug_configured">Tomada verificada. O controle experimental começa quando o painel estiver ativo.</string>
+    <string name="battery_high_charge_notice">A bateria está quase cheia. Para uma tela que fica sempre na tomada, ative um limite de carga nativo, se houver.</string>
+    <string name="update_version">Companion versão %1$s</string>
+    <string name="update_check">Procurar atualizações</string>
+    <string name="update_checking">Procurando atualizações…</string>
+    <string name="update_check_failed">Não foi possível procurar atualizações no GitHub. Tente de novo mais tarde.</string>
+    <string name="update_current">Nenhuma atualização disponível.</string>
+    <string name="update_available">A versão %1$s está disponível.</string>
+    <string name="update_install">Baixar e instalar</string>
+    <string name="update_downloading">Baixando e verificando a atualização…</string>
+    <string name="update_install_failed">Não foi possível preparar esta atualização. Tente de novo.</string>
+    <string name="update_panel_notice">O Companion %1$s está disponível nas configurações do app.</string>
 </resources>

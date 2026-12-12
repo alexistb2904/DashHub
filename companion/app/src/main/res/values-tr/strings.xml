@@ -127,4 +127,57 @@
     <string name="permissions_title">İki izin</string>
     <string name="permissions_intro">DashHub, PC’ndeki eşleme kodunu taramak için kamerayı, PC’nin bu cihazı sessize alabilmesi için de Rahatsız Etmeyin erişimini kullanır. İkisini de daha sonra uygulama ayarlarından değiştirebilirsin.</string>
     <string name="not_now">Şimdi değil</string>
+    <string name="thermal_protection">Uyarlanabilir soğutma</string>
+    <string name="thermal_protection_hint">Pil veya Android ısındığında ekran parlaklığını düşürür. Kritik soğutma her zaman devrededir.</string>
+    <string name="thermal_hot_notice">Pil veya cihaz sıcaklığı yüksek. DashHub ekran parlaklığını düşürdü.</string>
+    <string name="thermal_critical_notice">Cihaz çok sıcak. DashHub ekranı durdurdu. Güvenliyse şarj aletini çıkar ve cihazın soğumasını bekle. Şişmiş veya hasarlı bir pili kullanma.</string>
+    <string name="sleep_offline">PC çevrimdışıyken ekranın kapanmasına izin ver</string>
+    <string name="sleep_offline_hint">Siyah bir ekranı açık tutmak yerine Android’in ekran zaman aşımını kullanır. Cihazı her zamanki gibi uyandır.</string>
+    <string name="sleep_idle">Beklemede ekranın kapanmasına izin ver</string>
+    <string name="sleep_idle_hint">Beklemede Android’in ekran zaman aşımını kullanır. Geri dönmek için güç düğmesine bas veya Android’in olağan uyandırma hareketini kullan.</string>
+    <string name="battery_temp_value">Pil: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Kullanılamıyor</string>
+    <string name="battery_state_charging">Şarj oluyor</string>
+    <string name="battery_state_full">Dolu</string>
+    <string name="battery_state_not_charging">Şarj olmuyor</string>
+    <string name="battery_state_discharging">Boşalıyor</string>
+    <string name="charge_guide_samsung" formatted="false">Uyumlu Galaxy cihazlarda Pil → Pil koruması’nı aç ve Maksimum’u seç (%80–85 veya sunulan en düşük sınır).</string>
+    <string name="charge_guide_google" formatted="false">Uyumlu Pixel cihazlarda Pil → Şarj optimizasyonu’nu aç ve %80 ile sınırla’yı seç. Pixel Tablet’te koruma kendiliğinden çalışabilir.</string>
+    <string name="charge_guide_lenovo" formatted="false">Ayarlar’da Pil koruması veya Pil bakımı’nı ara. Bazı Lenovo tabletler sürekli güçteyken %60 civarında kalabilir.</string>
+    <string name="charge_guide_asus">Battery Care’i bul ve varsa daha düşük bir şarj sınırı seç. Pili atlayarak şarj etme, modeline ve uygulamaya bağlıdır.</string>
+    <string name="charge_guide_sony">Pil bakımı ayarlarını kontrol et. Heat Suppression Power Control modele ve uygulamaya bağlıdır.</string>
+    <string name="charge_guide_generic">Android ayarlarında pil şarj sınırı, pil bakımı veya şarj koruması ara. Özel bir ekran için işine yarayan en düşük yerleşik sınırı seç.</string>
+    <string name="charge_limit_disclaimer">DashHub pilin durumunu izler ama yerleşik bir şarj sınırını veya pili atlayarak şarjı doğrulayamaz ve uygulayamaz. Cihaz ayarlarını kontrol et. Şişmiş bir pili asla kullanma.</string>
+    <string name="open_battery_settings">Android pil ayarlarını aç</string>
+    <string name="advanced_charge_options">Gelişmiş şarj kontrolü</string>
+    <string name="advanced_charge_options_hint">İsteğe bağlı harici araç (Amply). Uyumlu cihazlar root olmadan ADB veya Shizuku kullanabilir. Önce destek listesine bak.</string>
+    <string name="suggestions">Öneriler</string>
+    <string name="suggestion_privacy">Önerini doğrudan DashHub ekibine gönder. Mesajın, uygulama sürümü, dil ve Android sürümü sitemize ve özel Discord kanalımıza gönderilir. Hesap gerekmez. Yanıt veremiyoruz. Kişisel bilgi yazma.</string>
+    <string name="suggestion_hint">Önerin</string>
+    <string name="suggestion_send">Öneriyi gönder</string>
+    <string name="suggestion_sent">Önerin için teşekkürler!</string>
+    <string name="suggestion_rate_limit">Bugün birkaç öneri gönderdin. Yarın tekrar dene.</string>
+    <string name="suggestion_error">Önerin gönderilemedi. Bağlantını kontrol et ve tekrar dene.</string>
+    <string name="external_charge_options">Harici şarj (deneysel)</string>
+    <string name="external_charge_options_hint">Shelly Gen2+ prizin isteğe bağlı, doğrudan yerel kontrolü. Pil döngüsü ekler. Bağımsız bir otomatik açma zamanlayıcısı gerekir.</string>
+    <string name="plug_address">Özel Shelly prizinin IP’si</string>
+    <string name="plug_low" formatted="false">Şarjı sürdürme seviyesi (%)</string>
+    <string name="plug_high" formatted="false">Şarjı duraklatma seviyesi (%)</string>
+    <string name="plug_setup_warning">YALNIZCA bu şarj aletini besleyen uyumlu bir Shelly priz kullan. Priz ayarlarında Auto ON’u aç (60–3600 saniye), güç geldiğindeki durumu ON yap ve Auto OFF’u kapat. Priz, kimlik doğrulama olmadan yerel RPC’ye zaten izin veriyor olmalı. Bu özelliği kullanmak için güvenliği kapatma. Bu deneysel mod yalnızca panel etkinken çalışır. Bir arızada prizin zamanlayıcısı gücü geri verir. Yerleşik şarj sınırları daha iyi bir seçimdir.</string>
+    <string name="plug_disable">Devre dışı bırak</string>
+    <string name="plug_validate">Doğrula ve etkinleştir</string>
+    <string name="plug_invalid">Özel bir IPv4 adresi ve aralarında en az 15 puan olan 35–60 / 60–85 eşikleri gir.</string>
+    <string name="plug_validation_failed">Özel priz, kimliği, şu anki ON durumu ve bağımsız zamanlayıcısı doğrulanamadı. Hiçbir değişiklik yapılmadı.</string>
+    <string name="plug_configured">Priz doğrulandı. Deneysel kontrol, panel etkin olduğunda başlar.</string>
+    <string name="battery_high_charge_notice">Pil neredeyse dolu. Sürekli prize takılı bir ekran için varsa yerleşik şarj sınırını aç.</string>
+    <string name="update_version">Companion sürümü %1$s</string>
+    <string name="update_check">Güncellemeleri denetle</string>
+    <string name="update_checking">Güncellemeler denetleniyor…</string>
+    <string name="update_check_failed">GitHub’da güncellemeler denetlenemedi. Daha sonra tekrar dene.</string>
+    <string name="update_current">Güncelleme yok.</string>
+    <string name="update_available">%1$s sürümü kullanılabilir.</string>
+    <string name="update_install">İndir ve yükle</string>
+    <string name="update_downloading">Güncelleme indiriliyor ve doğrulanıyor…</string>
+    <string name="update_install_failed">Bu güncelleme hazırlanamadı. Tekrar dene.</string>
+    <string name="update_panel_notice">Companion %1$s uygulama ayarlarında kullanılabilir.</string>
 </resources>

@@ -1,9 +1,9 @@
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { say } from "../core/store";
+import { api, say } from "../core/store";
 import { ScreenDialog, screenSummary } from "./ScreenDialog";
-import { getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
+import { deviceLabel, getAccess, getSettings, saveSettings, type AccessState, type Can, type Client, type Others, type Settings, type SettingsView } from "../core/server";
 
 const OTHERS: { value: Others; label: string; hint: string }[] = [
   { value: "none", label: "access.no_one", hint: "access.other_devices_get_an_error_page" },
@@ -12,16 +12,19 @@ const OTHERS: { value: Others; label: string; hint: string }[] = [
 ];
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 
-export function useAccess(every = 2000) {
+export function useAccess(every = 2000, enabled = true) {
   const [state, setState] = useState<AccessState>({ refused: [], connected: [] });
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision((n) => n + 1), []);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     const poll = () => getAccess().then((s) => alive && setState(s)).catch(() => {});
     void poll();
     const id = setInterval(poll, every);
     return () => { alive = false; clearInterval(id); };
-  }, [every]);
-  return state;
+  }, [every, enabled, revision]);
+  return [state, refresh] as const;
 }
 
 // Devices the owner said "not now" to, until the editor is reloaded.
@@ -29,27 +32,31 @@ const ignored = new Set<string>();
 
 /** A device that was refused asks here, so the owner can let it in without opening the settings. */
 export function AccessAsks() {
-  const [ip, setIp] = useState<string | null>(null);
+  const [request, setRequest] = useState<{ ip: string; label: string } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
     const poll = () => {
       if (document.visibilityState !== "visible") return;
-      getAccess().then((s) => alive && setIp(s.refused.find((x) => !ignored.has(x)) ?? null)).catch(() => {});
+      getAccess().then((s) => {
+        const ip = s.refused.find((x) => !ignored.has(x));
+        if (alive) setRequest(ip ? { ip, label: deviceLabel(ip, s.names?.[ip]) } : null);
+      }).catch(() => {});
     };
     poll();
     const id = setInterval(poll, 10000);
     document.addEventListener("visibilitychange", poll);
     return () => { alive = false; clearInterval(id); document.removeEventListener("visibilitychange", poll); };
   }, []);
-  if (!ip) return null;
+  if (!request) return null;
+  const { ip, label } = request;
   const allow = async (can: Can) => {
     setBusy(true);
     try {
       const { settings } = await getSettings();
       await saveSettings({ clients: [...settings.clients.filter((c) => c.ip !== ip), { ip, can }] });
-      say(t(can === "control" ? "access.ip_can_now_control" : "access.ip_can_now_view", { ip }));
-      setIp(null);
+      say(t(can === "control" ? "access.ip_can_now_control" : "access.ip_can_now_view", { ip: label }));
+      setRequest(null);
     } catch (e) {
       say((e as Error).message);
     } finally {
@@ -58,11 +65,11 @@ export function AccessAsks() {
   };
   return (
     <div class="access-ask" role="alert">
-      <span class="access-ask-text"><b>{t("access.ip_wants_to_connect", { ip })}</b><span class="hint">{t("access.view_or_control_short")}</span></span>
+      <span class="access-ask-text"><b>{t("access.ip_wants_to_connect", { ip: label })}</b><span class="hint">{t("access.view_or_control_short")}</span></span>
       <div class="row">
         <button type="button" class="btn" disabled={busy} onClick={() => void allow("view")}>{t("access.allow_view")}</button>
         <button type="button" class="btn" disabled={busy} onClick={() => void allow("control")}>{t("access.allow_control")}</button>
-        <button type="button" class="mini" aria-label={t("access.not_now")} title={t("access.not_now")} onClick={() => { ignored.add(ip); setIp(null); }}><Icon name="x" size={14} /></button>
+        <button type="button" class="mini" aria-label={t("access.not_now")} title={t("access.not_now")} onClick={() => { ignored.add(ip); setRequest(null); }}><Icon name="x" size={14} /></button>
       </div>
     </div>
   );
@@ -97,27 +104,38 @@ export function WebAddress({ view, detected, bare }: { view: SettingsView; detec
   );
 }
 
-export function AccessList({ settings, live, onSave, bare }: { settings: Settings; live: AccessState; onSave: (patch: Partial<Settings>) => Promise<unknown>; bare?: boolean }) {
+export function AccessList({ settings, live, onSave, refresh, bare }: {
+  settings: Settings; live: AccessState; onSave: (patch: Partial<Settings>) => Promise<unknown>; refresh: () => void; bare?: boolean;
+}) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [risky, setRisky] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const clients = settings.clients;
+  const clients: NonNullable<AccessState["clients"]> = live.clients ?? settings.clients;
+  const label = (ip: string, name?: string) => deviceLabel(ip, name || live.names?.[ip]);
   const editing = clients.find((c) => c.ip === open);
-  const put = async (next: Client[]) => {
+  const put = async (next: (saved: Client[]) => Client[]) => {
     setBusy(true);
     try {
-      await onSave({ clients: next });
+      const { settings: saved } = await getSettings();
+      const ok = (await onSave({ clients: next(saved.clients) })) !== false;
+      if (ok) refresh();
+      return ok;
+    } catch (e) {
+      say((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }
   };
-  const allow = (ip: string, can: Can = "view") => put([...clients.filter((c) => c.ip !== ip), { ip, can }]);
+  const allow = (ip: string, can: Can = "view") => put((saved) => saved.some((c) => c.ip === ip) ? saved : [...saved, { ip, can }]);
   const add = async () => {
     const ip = draft.trim();
     if (!IPV4.test(ip)) return;
-    await allow(ip);
-    setDraft("");
+    if (clients.some((c) => c.ip === ip)) {
+      setOpen(ip);
+      setDraft("");
+    } else if (await allow(ip)) setDraft("");
   };
   const asking = live.refused.filter((ip) => !settings.casts.some((c) => c.ip === ip) && !clients.some((c) => c.ip === ip));
   const others = OTHERS.find((o) => o.value === settings.others) ?? OTHERS[0];
@@ -128,20 +146,20 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
         {!bare && settings.casts.map((c) => (
           <div class="access-row" role="listitem" key={c.ip}>
             <span class={`access-dot${live.connected.includes(c.ip) ? " on" : ""}`} />
-            <span class="access-ip" title={c.name || undefined}>{c.ip}</span>
+            <span class="access-ip">{label(c.ip, c.name)}</span>
             <span class="access-note">{t("access.cast_device_can_control")}</span>
           </div>
         ))}
         {clients.map((c) => {
           const on = live.connected.includes(c.ip);
-          const name = c.name || c.ip;
+          const name = label(c.ip, c.name);
           return (
-            <div role="listitem" key={c.ip} class="access-row cast-row">
+            <div role="listitem" key={c.ip} id={`set-device-${c.ip}`} class="access-row cast-row">
               <button type="button" class="cast-open" aria-haspopup="dialog" onClick={() => setOpen(c.ip)}>
                 <span class={`access-dot${on ? " ok" : ""}`} />
                 <span class="cast-name">
                   <strong>{name}</strong>
-                  <span>{screenSummary(c, "browser")}{c.name && ` · ${c.ip}`}</span>
+                  <span>{screenSummary(c, c.companionId ? "companion" : "browser")}</span>
                 </span>
               </button>
               <span class={`cast-link${on ? " ok" : ""}`} role="status">{t(on ? "access.connected" : "access.not_connected")}</span>
@@ -159,8 +177,8 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
           <span class="label">{t("access.tried_to_connect")}</span>
           <span class="chips">
             {asking.map((ip) => (
-              <button type="button" class="chip" key={ip} disabled={busy} onClick={() => void allow(ip)}>
-                <Icon name="plus" size={14} />{t("access.allow_ip", { ip })}
+              <button type="button" class="chip" key={ip} id={`set-device-${ip}`} disabled={busy} onClick={() => void allow(ip)}>
+                <Icon name="plus" size={14} />{t("access.allow_ip", { ip: label(ip) })}
               </button>
             ))}
           </span>
@@ -176,10 +194,28 @@ export function AccessList({ settings, live, onSave, bare }: { settings: Setting
         </form>
       </div>
       {editing && (
-        <ScreenDialog key={editing.ip} kind="browser" title={editing.name ? `${editing.name} · ${editing.ip}` : editing.ip} value={editing} busy={busy}
-          removeLabel={t("access.remove_ip", { ip: editing.ip })} onClose={() => setOpen(null)}
-          onRemove={() => void put(clients.filter((x) => x.ip !== editing.ip)).then(() => setOpen(null))}
-          onSave={(patch) => void put(clients.map((x) => (x.ip === editing.ip ? { ...x, ...patch, can: patch.can ?? x.can } : x))).then(() => setOpen(null))} />
+        <ScreenDialog key={`${editing.ip}:${editing.companionId ?? ""}`} kind={editing.companionId ? "companion" : "browser"}
+          title={label(editing.ip, editing.name)} value={editing} busy={busy} onClose={() => setOpen(null)}
+          removeLabel={t("access.remove_ip", { ip: editing.ip })}
+          onRemove={editing.companionId ? undefined : () => {
+            void put((saved) => saved.filter((x) => x.ip !== editing.ip)).then((ok) => { if (ok) setOpen(null); });
+          }}
+          onSave={async (patch) => {
+            if (editing.companionId) {
+              setBusy(true);
+              try {
+                await api("PATCH", `/api/admin/companion/${encodeURIComponent(editing.companionId)}`, { screen: patch });
+                refresh();
+                setOpen(null);
+              } catch (e) {
+                say((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            } else if (await put((saved) => saved.map((x) => x.ip === editing.ip ? { ...x, ...patch, can: patch.can ?? x.can } : x))) {
+              setOpen(null);
+            }
+          }} />
       )}
       <ul class="hint access-cans">
         <li><b>{t("access.view")}:</b> {t("access.view_means")}</li>

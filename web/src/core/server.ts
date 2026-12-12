@@ -11,7 +11,14 @@ export type Settings = {
   hub_ip: string; casts: CastScreen[]; pc_ip: string; port: number; language: string; keyboard: "auto" | "azerty" | "qwerty" | "qwertz"; onboarded: boolean; autostart: boolean; disabled: string[];
   clients: Client[]; others: Others; api_limits?: Record<string, number>; editor_accent: string;
 };
-export type AccessState = { refused: string[]; connected: string[] };
+export type AccessState = {
+  refused: string[];
+  connected: string[];
+  clients?: (Client & { companionId?: string })[];
+  casts?: string[];
+  names?: Record<string, string>;
+};
+export const deviceLabel = (ip: string, name?: string) => name && name !== ip ? `${ip} (${name})` : ip;
 export type SettingsView = {
   settings: Settings; running: { port: number; pc_ip: string; hub_ip: string };
   language: string; languages: Record<string, string>; system_language: string; managed: boolean; log: string;

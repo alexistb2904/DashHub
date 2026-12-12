@@ -16,9 +16,14 @@ android {
         applicationId = "com.dashhub.companion"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.3.1"
+        versionCode = 8
+        versionName = "0.3.2"
+        val releasesRepo = System.getenv("DASHHUB_RELEASES_REPO") ?: "alexistb2904/DashHub"
+        require(releasesRepo.matches(Regex("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+")))
+        buildConfigField("String", "RELEASES_REPO", "\"$releasesRepo\"")
     }
+
+    buildFeatures { buildConfig = true }
 
     signingConfigs {
         create("release") {
@@ -49,4 +54,5 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250107")
 }

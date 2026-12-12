@@ -21,6 +21,7 @@ class PanelExperienceTest {
     fun batteryProtectionHoldsTheScreenUntilTheChosenLevel() {
         assertTrue(holdScreen("always", charging = false, battery = 31, protection = true, floor = 30))
         assertFalse(holdScreen("always", charging = false, battery = 30, protection = true, floor = 30))
+        assertFalse(holdScreen("always", charging = false, battery = null, protection = true, floor = 30))
         assertTrue(holdScreen("always", charging = false, battery = 5, protection = false, floor = 30))
         assertTrue(holdScreen("always", charging = true, battery = 5, protection = true, floor = 30))
         assertFalse(holdScreen("charging", charging = false, battery = 90, protection = false, floor = 30))

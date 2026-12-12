@@ -14,6 +14,8 @@ On Windows use `gradlew.bat`. The debug APK is written to `app/build/outputs/apk
 
 The release workflow builds `DashHub-Companion.apk` with `:app:assembleRelease` and attaches it to each GitHub release. It is signed when `DASHHUB_ANDROID_KEYSTORE` points to the release keystore (alias `dashhub`) and `DASHHUB_ANDROID_KEYSTORE_PASSWORD` holds its password. Without them Gradle writes an unsigned APK that Android refuses to install. When `versionCode` in `app/build.gradle.kts` is the same as in the previous release's APK, the workflow attaches that APK again instead of rebuilding, so bump `versionCode` (and `versionName`) whenever the app changes.
 
+Companion checks GitHub Releases while open. In its app settings, you can also check manually and download a newer APK. The shared `latest.json` describes the APK's own `versionCode`, so a desktop release carrying the same Companion version does not trigger an Android download. Android requires permission to install from Companion and confirmation in the system installer.
+
 ## Connect
 
 For normal Wi-Fi, open **Settings → Companion Apps** on the PC and show a QR code. On Android, choose **Scan the code**, grant camera permission, scan and confirm the PC address. The camera is used only on the scan screen. You can paste the same one-use pairing link under **Enter a link or address**, or enter the ordinary dashboard address to use it without native device sync. No Android debugging needed.

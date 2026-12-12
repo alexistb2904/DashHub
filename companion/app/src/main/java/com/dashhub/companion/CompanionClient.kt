@@ -3,11 +3,9 @@ package com.dashhub.companion
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
@@ -87,26 +85,12 @@ internal object CompanionClient {
 }
 
 internal class DeviceState(private val context: Context) {
-    private val battery = context.getSystemService(BatteryManager::class.java)
     private val audio = context.getSystemService(AudioManager::class.java)
-    private val batteryHealth by lazy { BatteryHealth(context) }
+    private val batteryHealth by lazy { BatteryHealth.get(context) }
     @Suppress("DEPRECATION")
     private val appVersion = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     }.getOrDefault("")
-
-    fun batteryPercent(): Int? {
-        val value = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        if (value != null && value in 0..100) return value
-        val stats = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level = stats?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = stats?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        return if (level >= 0 && scale > 0) (level * 100.0 / scale).roundToInt().coerceIn(0, 100) else null
-    }
-
-    // Plugged in rather than isCharging: a full battery or a charge limit reports "not charging" on power.
-    fun charging() = (context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
 
     private fun maxVolume() = audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.coerceAtLeast(1) ?: 1
     private fun volume() = audio?.let {
@@ -136,10 +120,12 @@ internal class DeviceState(private val context: Context) {
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
             else -> "other"
         }
+        val battery = batteryHealth.read()
         return JSONObject().apply {
-            put("battery", batteryPercent() ?: JSONObject.NULL)
-            put("charging", charging())
-            put("batteryHealth", batteryHealth.snapshot())
+            put("battery", battery.level ?: JSONObject.NULL)
+            // Legacy field consumed as external power, including when a charge limit is reached.
+            put("charging", battery.plugged ?: JSONObject.NULL)
+            put("batteryHealth", batteryHealth.snapshot(battery))
             put("network", transport)
             put("internet", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
             put("ringer", ringer() ?: JSONObject.NULL)

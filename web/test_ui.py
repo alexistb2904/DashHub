@@ -25,7 +25,7 @@ def free_port():
 VERSION = json.loads((ROOT / "desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
 
 
-def start(data, port, *, companion_loopback=False):
+def start(data, port, *, companion_lan=False):
     every = sorted(p.name for p in (ROOT / "plugins").iterdir() if (p / "plugin.py").exists() and not p.name.startswith("_"))
     (data / "settings.json").write_text(json.dumps({"port": port, "language": "en", "onboarded": True, "autostart": False, "opted": every, "seen_version": VERSION}))
     code = """
@@ -47,13 +47,27 @@ def discover_test_plugins(host):
         agents.config["codex"] = False
 
 Host.discover = discover_test_plugins
-if '--companion-loopback-fixture' in sys.argv:
-    from dashhub.routes import base
-    actual_private = base._private
-    base._private = lambda ip: ip == '127.0.0.1' or actual_private(ip)
+if '--companion-lan-fixture' in sys.argv:
+    from aiohttp import web
+    from dashhub import web as dashweb
+    from dashhub.routes import device_names
+
+    @web.middleware
+    async def simulated_phone(req, handler):
+        if req.remote == '127.0.0.1' and req.headers.get('X-Test-Companion') == 'android':
+            req = req.clone(remote='192.168.10.42')
+        return await handler(req)
+
+    make_app = dashweb.make_app
+    def app_with_phone(*args, **kwargs):
+        app = make_app(*args, **kwargs)
+        app.middlewares.insert(0, simulated_phone)
+        return app
+    dashweb.make_app = app_with_phone
+    device_names._reverse_name = lambda ip: 'workshop.local' if ip == '192.168.10.43' else ''
 runpy.run_module('dashhub', run_name='__main__')
 """
-    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-loopback-fixture"] if companion_loopback else [])], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-lan-fixture"] if companion_lan else [])], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for _ in range(60):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=1).close()

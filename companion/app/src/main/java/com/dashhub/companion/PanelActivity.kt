@@ -87,7 +87,7 @@ class PanelActivity : Activity() {
     private var suppressUntil = 0L
     private var swallowWakeGesture = false
     private var synced = false
-    private val health by lazy { BatteryHealth(this) }
+    private val health by lazy { BatteryHealth.get(this) }
     private val cooling = CoolingPolicy()
     private val chargeStore by lazy { ChargeControlStore(this) }
     private val chargeController by lazy { ShellyChargeController(chargeStore) }
@@ -99,6 +99,23 @@ class PanelActivity : Activity() {
     private var highChargeNoticeShown = false
     private lateinit var heatNotice: TextView
     private var timersPaused = false
+    private val updates by lazy { CompanionUpdates.get(this) }
+    private var shownUpdate = 0L
+
+    private val updateTick = object : Runnable {
+        override fun run() {
+            if (!active) return
+            updates.check {
+                val release = updates.result?.getOrNull()
+                if (active && dimReason.isEmpty() && release != null && release.versionCode != shownUpdate) {
+                    shownUpdate = release.versionCode
+                    android.widget.Toast.makeText(this@PanelActivity,
+                        getString(R.string.update_panel_notice, release.versionName), android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            handler.postDelayed(this, 60 * 60_000L)
+        }
+    }
 
     private val power = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refreshBatteryGuard()
@@ -345,11 +362,11 @@ class PanelActivity : Activity() {
         finish()
     }
 
-    private fun applyAwake() {
+    private fun applyAwake(reading: BatteryReading = health.read()) {
         val letSleep = thermalStage >= 3 ||
             (dimReason == "offline" && prefs.optBoolean("sleepOffline")) ||
             (dimReason == "idle" && prefs.optBoolean("sleepIdle"))
-        val hold = !letSleep && holdScreen(prefs.optString("awake"), device.charging(), device.batteryPercent(),
+        val hold = !letSleep && holdScreen(prefs.optString("awake"), reading.plugged == true, reading.level,
             prefs.optBoolean("batteryProtection"), prefs.optInt("batteryFloor"))
         if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -406,7 +423,7 @@ class PanelActivity : Activity() {
             setBrightness(dimReason.isNotEmpty())
         }
         if (thermalStage >= 3 && dimReason != "thermal") dim("thermal")
-        applyAwake()
+        applyAwake(reading)
     }
 
     private val batteryTick = object : Runnable {
@@ -747,6 +764,7 @@ class PanelActivity : Activity() {
         }
         handler.post(idleTick)
         handler.post(batteryTick)
+        handler.post(updateTick)
         handler.post(probe)
         handler.post(sync)
         handler.postDelayed(pixelShift, 60_000)
@@ -759,6 +777,7 @@ class PanelActivity : Activity() {
         probeGeneration++
         handler.removeCallbacks(idleTick)
         handler.removeCallbacks(batteryTick)
+        handler.removeCallbacks(updateTick)
         if (Build.VERSION.SDK_INT >= 29) runCatching { thermalObserver?.stop() }
         thermalObserver = null
         resumePanelWork()

@@ -127,4 +127,57 @@
     <string name="permissions_title">两项权限</string>
     <string name="permissions_intro">DashHub 使用相机扫描电脑上的配对二维码，并使用勿扰模式访问权限，让电脑可以将此设备切换为静音。两者之后都可以在应用设置中更改。</string>
     <string name="not_now">以后再说</string>
+    <string name="thermal_protection">自适应降温</string>
+    <string name="thermal_protection_hint">电池或 Android 变热时降低屏幕亮度。严重过热时的降温保护始终生效。</string>
+    <string name="thermal_hot_notice">电池或设备温度较高。DashHub 已降低屏幕亮度。</string>
+    <string name="thermal_critical_notice">设备过热。DashHub 已暂停显示。在安全的情况下拔掉充电器，让设备降温。请勿继续使用鼓包或损坏的电池。</string>
+    <string name="sleep_offline">电脑离线时允许屏幕关闭</string>
+    <string name="sleep_offline_hint">按 Android 屏幕超时设置关闭屏幕，不再让黑屏一直亮着。照常唤醒设备即可。</string>
+    <string name="sleep_idle">待机时允许屏幕关闭</string>
+    <string name="sleep_idle_hint">待机时按 Android 屏幕超时设置关闭屏幕。按电源键或用 Android 的常用唤醒手势即可返回。</string>
+    <string name="battery_temp_value">电池：%1$.1f °C</string>
+    <string name="battery_data_unavailable">无法获取</string>
+    <string name="battery_state_charging">正在充电</string>
+    <string name="battery_state_full">已充满</string>
+    <string name="battery_state_not_charging">未在充电</string>
+    <string name="battery_state_discharging">正在放电</string>
+    <string name="charge_guide_samsung" formatted="false">在兼容的 Galaxy 设备上，打开“电池”→“电池保护”，选择“最大”（80–85% 或可选的最低上限）。</string>
+    <string name="charge_guide_google" formatted="false">在兼容的 Pixel 上，打开“电池”→“充电优化”，选择“限制为 80%”。Pixel Tablet 的保护功能可能会自动运行。</string>
+    <string name="charge_guide_lenovo" formatted="false">在设置中查找“电池保护”或“电池维护”。部分 Lenovo 平板在持续供电时可将电量保持在 60% 左右。</string>
+    <string name="charge_guide_asus">查找 Battery Care，如有较低的充电上限就选它。旁路充电是否可用取决于机型和应用。</string>
+    <string name="charge_guide_sony">查看电池保养设置。Heat Suppression Power Control 是否可用取决于机型和应用。</string>
+    <string name="charge_guide_generic">在 Android 设置中查找电池充电上限、电池保养或充电保护。用作专用屏幕时，选择你能接受的最低系统上限。</string>
+    <string name="charge_limit_disclaimer">DashHub 会监测电池状况，但无法确认或强制执行系统自带的充电上限或旁路充电。请检查设备设置。切勿使用鼓包的电池。</string>
+    <string name="open_battery_settings">打开 Android 电池设置</string>
+    <string name="advanced_charge_options">高级充电控制</string>
+    <string name="advanced_charge_options_hint">可选的外部工具（Amply）。兼容的设备无需 root 即可使用 ADB 或 Shizuku。请先查看它的支持列表。</string>
+    <string name="suggestions">建议</string>
+    <string name="suggestion_privacy">直接向 DashHub 团队发送建议。你的留言、应用版本、语言和 Android 版本会发送到我们的网站和私密 Discord 频道。无需账号。我们无法回复。请不要填写个人信息。</string>
+    <string name="suggestion_hint">你的建议</string>
+    <string name="suggestion_send">发送建议</string>
+    <string name="suggestion_sent">感谢你的建议！</string>
+    <string name="suggestion_rate_limit">你今天已发送多条建议。请明天再试。</string>
+    <string name="suggestion_error">无法发送你的建议。请检查网络连接后重试。</string>
+    <string name="external_charge_options">外部充电（实验性）</string>
+    <string name="external_charge_options_hint">可选功能，在本地直接控制 Shelly Gen2+ 插座。会增加电池循环次数。需要独立的自动开启定时器。</string>
+    <string name="plug_address">专用 Shelly 插座的 IP</string>
+    <string name="plug_low" formatted="false">恢复充电的电量 (%)</string>
+    <string name="plug_high" formatted="false">暂停充电的电量 (%)</string>
+    <string name="plug_setup_warning">请使用只为这个充电器供电的兼容 Shelly 插座。在插座设置中启用 Auto ON（60–3600 秒），将通电后的状态设为 ON，并停用 Auto OFF。插座必须已经允许无需身份验证的本地 RPC。不要为了使用此功能而关闭安全设置。此实验模式仅在仪表板运行时有效。出现故障时，插座的定时器会恢复供电。更建议使用系统自带的充电上限。</string>
+    <string name="plug_disable">停用</string>
+    <string name="plug_validate">验证并启用</string>
+    <string name="plug_invalid">请输入私有 IPv4 地址，以及相差至少 15 个百分点的阈值（35–60 / 60–85）。</string>
+    <string name="plug_validation_failed">无法验证专用插座及其身份、当前 ON 状态和独立定时器。未做任何更改。</string>
+    <string name="plug_configured">插座已验证。仪表板运行时，实验性控制就会开始。</string>
+    <string name="battery_high_charge_notice">电池即将充满。如果屏幕长期插着电源，请启用系统自带的充电上限（如有）。</string>
+    <string name="update_version">Companion 版本 %1$s</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_check_failed">无法在 GitHub 上检查更新。请稍后重试。</string>
+    <string name="update_current">没有可用的更新。</string>
+    <string name="update_available">版本 %1$s 已可用。</string>
+    <string name="update_install">下载并安装</string>
+    <string name="update_downloading">正在下载并验证更新…</string>
+    <string name="update_install_failed">无法准备此更新。请重试。</string>
+    <string name="update_panel_notice">Companion %1$s 已可在应用设置中更新。</string>
 </resources>

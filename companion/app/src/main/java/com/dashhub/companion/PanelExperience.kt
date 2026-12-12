@@ -11,7 +11,7 @@ internal enum class UsageMode(val key: String, val awake: String, val idleMinute
 
 internal fun holdScreen(awake: String, charging: Boolean, battery: Int?, protection: Boolean, floor: Int): Boolean {
     val wanted = awake == "always" || (awake == "charging" && charging)
-    return wanted && (charging || !protection || (battery ?: 100) > floor)
+    return wanted && (charging || !protection || (battery != null && battery > floor))
 }
 
 internal fun isExpandedPanel(availableDp: Int, fontScale: Float): Boolean =

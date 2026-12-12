@@ -127,4 +127,57 @@
     <string name="permissions_title">Due autorizzazioni</string>
     <string name="permissions_intro">DashHub usa la fotocamera per scansionare il codice di associazione sul tuo PC e l’accesso a Non disturbare perché il tuo PC possa mettere questo dispositivo in silenzioso. Puoi cambiare entrambe in seguito nelle impostazioni dell’app.</string>
     <string name="not_now">Non ora</string>
+    <string name="thermal_protection">Raffreddamento adattivo</string>
+    <string name="thermal_protection_hint">Riduce la luminosità dello schermo quando la batteria o Android si scaldano. Il raffreddamento critico resta sempre attivo.</string>
+    <string name="thermal_hot_notice">La temperatura della batteria o del dispositivo è alta. DashHub ha ridotto la luminosità dello schermo.</string>
+    <string name="thermal_critical_notice">Dispositivo troppo caldo. DashHub ha sospeso lo schermo. Scollega il caricabatterie se puoi farlo in sicurezza e lascia raffreddare il dispositivo. Non usare più una batteria gonfia o danneggiata.</string>
+    <string name="sleep_offline">Consenti lo spegnimento dello schermo quando il PC non è disponibile</string>
+    <string name="sleep_offline_hint">Usa il timeout di Android invece di tenere acceso uno schermo nero. Riattiva il dispositivo come al solito.</string>
+    <string name="sleep_idle">Consenti lo spegnimento dello schermo in standby</string>
+    <string name="sleep_idle_hint">Usa il timeout di Android in standby. Per tornare, premi il tasto di accensione o usa il solito gesto di Android.</string>
+    <string name="battery_temp_value">Batteria: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Non disponibile</string>
+    <string name="battery_state_charging">In carica</string>
+    <string name="battery_state_full">Carica</string>
+    <string name="battery_state_not_charging">Non in carica</string>
+    <string name="battery_state_discharging">In scarica</string>
+    <string name="charge_guide_samsung" formatted="false">Sui Galaxy compatibili, apri Batteria → Protezione batteria e scegli Massima (80–85% o il limite più basso disponibile).</string>
+    <string name="charge_guide_google" formatted="false">Sui Pixel compatibili, apri Batteria → Ottimizzazione della ricarica e scegli Limita all’80%. Sul Pixel Tablet la protezione può attivarsi da sola.</string>
+    <string name="charge_guide_lenovo" formatted="false">Cerca Protezione batteria o Manutenzione batteria nelle impostazioni. Alcuni tablet Lenovo possono restare intorno al 60% se sempre collegati alla corrente.</string>
+    <string name="charge_guide_asus">Cerca Battery Care e scegli un limite di ricarica più basso, se disponibile. La ricarica in bypass dipende dal modello e dall’app.</string>
+    <string name="charge_guide_sony">Controlla le impostazioni per la cura della batteria. Heat Suppression Power Control dipende dal modello e dall’app.</string>
+    <string name="charge_guide_generic">Cerca un limite di ricarica, la cura della batteria o la protezione della ricarica nelle impostazioni Android. Per uno schermo dedicato, scegli il limite nativo più basso che ti va bene.</string>
+    <string name="charge_limit_disclaimer">DashHub controlla le condizioni della batteria, ma non può verificare né imporre un limite di ricarica nativo o il bypass. Controlla le impostazioni del dispositivo. Non usare mai una batteria gonfia.</string>
+    <string name="open_battery_settings">Apri le impostazioni della batteria di Android</string>
+    <string name="advanced_charge_options">Controllo avanzato della ricarica</string>
+    <string name="advanced_charge_options_hint">Strumento esterno facoltativo (Amply). I dispositivi compatibili possono usare ADB o Shizuku senza root. Controlla prima l’elenco dei dispositivi supportati.</string>
+    <string name="suggestions">Suggerimenti</string>
+    <string name="suggestion_privacy">Invia un suggerimento direttamente al team di DashHub. Il tuo messaggio, la versione dell’app, la lingua e la versione di Android vengono inviati al nostro sito e a un canale Discord privato. Non serve un account. Non possiamo rispondere. Evita le informazioni personali.</string>
+    <string name="suggestion_hint">Il tuo suggerimento</string>
+    <string name="suggestion_send">Invia suggerimento</string>
+    <string name="suggestion_sent">Grazie per il tuo suggerimento!</string>
+    <string name="suggestion_rate_limit">Oggi hai già inviato diversi suggerimenti. Riprova domani.</string>
+    <string name="suggestion_error">Impossibile inviare il suggerimento. Controlla la connessione e riprova.</string>
+    <string name="external_charge_options">Ricarica esterna (sperimentale)</string>
+    <string name="external_charge_options_hint">Controllo locale diretto e facoltativo di una presa Shelly Gen2+. Aggiunge cicli alla batteria. Richiede un timer di riaccensione automatica indipendente.</string>
+    <string name="plug_address">IP della presa Shelly dedicata</string>
+    <string name="plug_low" formatted="false">Riprendi la ricarica al (%)</string>
+    <string name="plug_high" formatted="false">Sospendi la ricarica al (%)</string>
+    <string name="plug_setup_warning">Usa una presa Shelly compatibile che alimenti SOLO questo caricabatterie. Nelle impostazioni della presa, attiva Auto ON (60–3600 secondi), imposta lo stato all’accensione su ON e disattiva Auto OFF. La presa deve già consentire l’RPC locale senza autenticazione. Non disattivare la sicurezza per usare questa funzione. Questa modalità sperimentale funziona solo mentre la dashboard è attiva. In caso di guasto, il timer della presa ripristina l’alimentazione. Sono preferibili i limiti di ricarica nativi.</string>
+    <string name="plug_disable">Disattiva</string>
+    <string name="plug_validate">Verifica e attiva</string>
+    <string name="plug_invalid">Inserisci un indirizzo IPv4 privato e soglie 35–60 / 60–85 con almeno 15 punti di distanza.</string>
+    <string name="plug_validation_failed">Impossibile verificare la presa dedicata, la sua identità, lo stato ON attuale e il timer indipendente. Non è stato modificato nulla.</string>
+    <string name="plug_configured">Presa verificata. Il controllo sperimentale parte quando la dashboard è attiva.</string>
+    <string name="battery_high_charge_notice">La batteria è quasi carica. Per uno schermo sempre collegato alla corrente, attiva un limite di ricarica nativo, se disponibile.</string>
+    <string name="update_version">Companion versione %1$s</string>
+    <string name="update_check">Cerca aggiornamenti</string>
+    <string name="update_checking">Ricerca di aggiornamenti…</string>
+    <string name="update_check_failed">Impossibile cercare aggiornamenti su GitHub. Riprova più tardi.</string>
+    <string name="update_current">Nessun aggiornamento disponibile.</string>
+    <string name="update_available">È disponibile la versione %1$s.</string>
+    <string name="update_install">Scarica e installa</string>
+    <string name="update_downloading">Download e verifica dell’aggiornamento…</string>
+    <string name="update_install_failed">Impossibile preparare l’aggiornamento. Riprova.</string>
+    <string name="update_panel_notice">Companion %1$s è disponibile nelle impostazioni dell’app.</string>
 </resources>

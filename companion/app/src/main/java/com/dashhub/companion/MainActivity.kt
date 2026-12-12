@@ -82,6 +82,11 @@ class MainActivity : AppCompatActivity() {
     private var statusText: TextView? = null
     private var suggestionDraft = ""
     private var suggestionSending = false
+    private val updates by lazy { CompanionUpdates.get(this) }
+    private var updateButton: MaterialButton? = null
+    private var updateStatus: TextView? = null
+    private var installFailed = false
+    private var resumed = false
 
     private enum class Link { CHECKING, LIVE, OFFLINE, REVOKED }
     private enum class Step { DONE, NOW, LATER }
@@ -99,6 +104,11 @@ class MainActivity : AppCompatActivity() {
     private val homeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (!homeEnabled()) disableDedicated(false) else store.dismissHome()
         render()
+    }
+    private val allowUpdates = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (packageManager.canRequestPackageInstalls()) {
+            updates.result?.getOrNull()?.let(::installUpdate)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -138,11 +148,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        resumed = true
         render()
         startLive()
+        updates.check { if (resumed) paintUpdate() }
+        paintUpdate()
     }
 
     override fun onPause() {
+        resumed = false
         live++
         pendingSave?.run()
         handler.removeCallbacksAndMessages(null)
@@ -257,6 +271,8 @@ class MainActivity : AppCompatActivity() {
         settingsAnchor = null
         statusDot = null
         statusText = null
+        updateButton = null
+        updateStatus = null
         val expanded = isExpandedPanel(resources.configuration.screenWidthDp, resources.configuration.fontScale)
         val ready = ready()
         val head = header(ready)
@@ -504,7 +520,7 @@ class MainActivity : AppCompatActivity() {
         floor = sliderRow(battery, R.string.battery_floor, R.string.battery_floor_hint, "batteryFloor", prefs, 5, 95, 5)
         floor.visibility = if (prefs.optBoolean("batteryProtection")) View.VISIBLE else View.GONE
         switchRow(battery, R.string.thermal_protection, R.string.thermal_protection_hint, "thermalProtection", prefs)
-        val batteryHealth = BatteryHealth(this)
+        val batteryHealth = BatteryHealth.get(this)
         val reading = batteryHealth.read()
         val summary = column().apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
         val temp = reading.temperatureDeciC?.let { getString(R.string.battery_temp_value, it / 10.0) } ?: getString(R.string.battery_data_unavailable)
@@ -556,6 +572,17 @@ class MainActivity : AppCompatActivity() {
             languages.indexOf(appLanguage()).coerceAtLeast(0), { R.string.language_hint }) { setAppLanguage(languages[it]) }
         permissionRow(app, R.string.permission_camera, R.string.permission_camera_hint, cameraAllowed()) { askCamera(false) }
         permissionRow(app, R.string.permission_dnd, R.string.permission_dnd_hint, device.dndAllowed()) { device.askDndAccess() }
+        val update = row(app)
+        val details = column()
+        updateStatus = text("", M.style.TextAppearance_Material3_BodySmall, muted = true).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        details.addView(text(getString(R.string.update_version, BuildConfig.VERSION_NAME), M.style.TextAppearance_Material3_BodyMedium))
+        details.addView(updateStatus)
+        updateButton = textButton(R.string.update_check) { updateAction() }
+        details.addView(updateButton, wrap().apply { marginStart = -dp(12) })
+        update.addView(details, full())
+        paintUpdate()
 
         if (configured()) {
             val connection = group(body, R.string.connection)
@@ -565,6 +592,51 @@ class MainActivity : AppCompatActivity() {
             if (store.session() != null) actionRow(connection, R.string.forget_pairing, R.string.forget_help) { forget() }
         }
         suggestionSettings(body)
+    }
+
+    private fun paintUpdate() {
+        val available = updates.result?.getOrNull()
+        val message = when {
+            updates.downloading -> getString(R.string.update_downloading)
+            updates.checking -> getString(R.string.update_checking)
+            installFailed -> getString(R.string.update_install_failed)
+            available != null -> getString(R.string.update_available, available.versionName)
+            updates.result?.isFailure == true -> getString(R.string.update_check_failed)
+            updates.result != null -> getString(R.string.update_current)
+            else -> ""
+        }
+        updateStatus?.text = message
+        updateStatus?.visibility = if (message.isEmpty()) View.GONE else View.VISIBLE
+        updateButton?.isEnabled = !updates.checking && !updates.downloading
+        updateButton?.setText(if (available == null) R.string.update_check else R.string.update_install)
+    }
+
+    private fun updateAction() {
+        installFailed = false
+        val release = updates.result?.getOrNull()
+        if (release == null) {
+            updates.check(manual = true) { if (resumed) paintUpdate() }
+        } else if (packageManager.canRequestPackageInstalls()) {
+            installUpdate(release)
+        } else {
+            val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null))
+            installFailed = runCatching { allowUpdates.launch(settings) }.isFailure
+        }
+        paintUpdate()
+    }
+
+    private fun installUpdate(release: CompanionRelease) {
+        updates.download(release) { result ->
+            if (isDestroyed) return@download
+            installFailed = result.isFailure
+            if (resumed) {
+                result.getOrNull()?.let { file ->
+                    installFailed = runCatching { startActivity(updates.installer(file)) }.isFailure
+                }
+                paintUpdate()
+            }
+        }
+        paintUpdate()
     }
 
     private fun configureChargePlug() {

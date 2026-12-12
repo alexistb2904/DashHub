@@ -127,4 +127,57 @@
     <string name="permissions_title">Twee rechten</string>
     <string name="permissions_intro">DashHub gebruikt de camera om de koppelingscode op je pc te scannen, en toegang tot Niet storen zodat je pc dit apparaat op stil kan zetten. Je kunt beide later wijzigen in de app-instellingen.</string>
     <string name="not_now">Niet nu</string>
+    <string name="thermal_protection">Adaptieve koeling</string>
+    <string name="thermal_protection_hint">Verlaagt de schermhelderheid als de batterij of Android warm wordt. Kritieke koeling blijft altijd actief.</string>
+    <string name="thermal_hot_notice">De temperatuur van de batterij of het apparaat is hoog. DashHub heeft de schermhelderheid verlaagd.</string>
+    <string name="thermal_critical_notice">Apparaat te heet. DashHub heeft de weergave onderbroken. Haal de oplader eruit als dat veilig kan en laat het apparaat afkoelen. Gebruik een opgezwollen of beschadigde batterij niet meer.</string>
+    <string name="sleep_offline">Scherm mag uitgaan als de pc niet bereikbaar is</string>
+    <string name="sleep_offline_hint">Gebruikt de time-out van Android in plaats van een zwart scherm te laten branden. Wek het apparaat zoals je gewend bent.</string>
+    <string name="sleep_idle">Scherm mag uitgaan in stand-by</string>
+    <string name="sleep_idle_hint">Gebruikt in stand-by de time-out van Android. Gebruik de aan/uit-knop of het gewone Android-gebaar om terug te keren.</string>
+    <string name="battery_temp_value">Batterij: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Niet beschikbaar</string>
+    <string name="battery_state_charging">Laadt op</string>
+    <string name="battery_state_full">Vol</string>
+    <string name="battery_state_not_charging">Laadt niet op</string>
+    <string name="battery_state_discharging">Ontlaadt</string>
+    <string name="charge_guide_samsung" formatted="false">Open op compatibele Galaxy-apparaten Batterij → Batterijbescherming en kies Maximum (80–85% of de laagste limiet die wordt aangeboden).</string>
+    <string name="charge_guide_google" formatted="false">Open op compatibele Pixels Batterij → Optimalisatie voor opladen en kies Beperken tot 80%. Op de Pixel Tablet kan de bescherming automatisch werken.</string>
+    <string name="charge_guide_lenovo" formatted="false">Zoek in Instellingen naar Batterijbescherming of Batterijonderhoud. Sommige Lenovo-tablets blijven rond 60% als ze continu aan de stroom hangen.</string>
+    <string name="charge_guide_asus">Zoek naar Battery Care en kies een lagere laadlimiet als die er is. Bypass-laden hangt af van je model en de app.</string>
+    <string name="charge_guide_sony">Bekijk de instellingen voor batterijverzorging. Heat Suppression Power Control hangt af van het model en de app.</string>
+    <string name="charge_guide_generic">Zoek in de Android-instellingen naar een laadlimiet, batterijverzorging of laadbescherming. Kies voor een vast scherm de laagste ingebouwde limiet die voor jou werkt.</string>
+    <string name="charge_limit_disclaimer">DashHub houdt de batterij in de gaten, maar kan een ingebouwde laadlimiet of bypass niet controleren of afdwingen. Controleer de instellingen van je apparaat. Gebruik nooit een opgezwollen batterij.</string>
+    <string name="open_battery_settings">Batterij-instellingen van Android openen</string>
+    <string name="advanced_charge_options">Geavanceerde laadregeling</string>
+    <string name="advanced_charge_options_hint">Optionele externe tool (Amply). Compatibele apparaten kunnen ADB of Shizuku gebruiken zonder root. Bekijk eerst de lijst met ondersteunde apparaten.</string>
+    <string name="suggestions">Suggesties</string>
+    <string name="suggestion_privacy">Stuur een suggestie rechtstreeks naar het DashHub-team. Je bericht, de app-versie, de taal en de Android-versie worden naar onze site en een besloten Discord-kanaal gestuurd. Je hebt geen account nodig. We kunnen niet antwoorden. Deel geen persoonlijke gegevens.</string>
+    <string name="suggestion_hint">Je suggestie</string>
+    <string name="suggestion_send">Suggestie versturen</string>
+    <string name="suggestion_sent">Bedankt voor je suggestie!</string>
+    <string name="suggestion_rate_limit">Je hebt vandaag al meerdere suggesties gestuurd. Probeer het morgen opnieuw.</string>
+    <string name="suggestion_error">Kan je suggestie niet versturen. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="external_charge_options">Extern opladen (experimenteel)</string>
+    <string name="external_charge_options_hint">Optionele directe lokale bediening van een Shelly Gen2+-stekker. Zorgt voor extra laadcycli. Vereist een onafhankelijke timer die automatisch weer inschakelt.</string>
+    <string name="plug_address">IP van de aparte Shelly-stekker</string>
+    <string name="plug_low" formatted="false">Opladen hervatten bij (%)</string>
+    <string name="plug_high" formatted="false">Opladen pauzeren bij (%)</string>
+    <string name="plug_setup_warning">Gebruik een compatibele Shelly-stekker die ALLEEN deze oplader voedt. Zet in de instellingen van de stekker Auto ON aan (60–3600 seconden), zet de status na inschakelen op ON en zet Auto OFF uit. De stekker moet lokale RPC al zonder authenticatie toestaan. Schakel geen beveiliging uit om deze functie te gebruiken. Deze experimentele modus werkt alleen zolang het dashboard actief is. Gaat er iets mis, dan zet de timer van de stekker de stroom weer aan. Een ingebouwde laadlimiet heeft de voorkeur.</string>
+    <string name="plug_disable">Uitschakelen</string>
+    <string name="plug_validate">Controleren en inschakelen</string>
+    <string name="plug_invalid">Voer een privé-IPv4-adres in en drempels van 35–60 / 60–85 met minstens 15 punten ertussen.</string>
+    <string name="plug_validation_failed">Kan de aparte stekker, de identiteit, de huidige ON-status en de onafhankelijke timer niet controleren. Er is niets gewijzigd.</string>
+    <string name="plug_configured">Stekker gecontroleerd. De experimentele bediening start zodra het dashboard actief is.</string>
+    <string name="battery_high_charge_notice">De batterij is bijna vol. Zet voor een scherm dat altijd aan de stroom hangt een ingebouwde laadlimiet aan als die er is.</string>
+    <string name="update_version">Companion-versie %1$s</string>
+    <string name="update_check">Controleren op updates</string>
+    <string name="update_checking">Controleren op updates…</string>
+    <string name="update_check_failed">Kan op GitHub niet controleren op updates. Probeer het later opnieuw.</string>
+    <string name="update_current">Geen update beschikbaar.</string>
+    <string name="update_available">Versie %1$s is beschikbaar.</string>
+    <string name="update_install">Downloaden en installeren</string>
+    <string name="update_downloading">Update downloaden en controleren…</string>
+    <string name="update_install_failed">Kan deze update niet voorbereiden. Probeer het opnieuw.</string>
+    <string name="update_panel_notice">Companion %1$s is beschikbaar in de app-instellingen.</string>
 </resources>

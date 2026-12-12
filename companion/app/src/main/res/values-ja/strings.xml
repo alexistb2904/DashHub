@@ -127,4 +127,57 @@
     <string name="permissions_title">2 つの権限</string>
     <string name="permissions_intro">DashHub は、PC のペアリングコードをスキャンするためにカメラを使い、PC からこのデバイスを消音にできるようにサイレント モードへのアクセスを使います。どちらも後からアプリの設定で変更できます。</string>
     <string name="not_now">後で</string>
+    <string name="thermal_protection">適応冷却</string>
+    <string name="thermal_protection_hint">バッテリーや Android が熱くなると画面の明るさを下げます。危険な温度での冷却は常に働きます。</string>
+    <string name="thermal_hot_notice">バッテリーまたはデバイスの温度が高くなっています。DashHub が画面の明るさを下げました。</string>
+    <string name="thermal_critical_notice">デバイスが熱くなりすぎています。DashHub が表示を停止しました。安全であれば充電器を外し、デバイスを冷ましてください。膨らんだバッテリーや損傷したバッテリーは使わないでください。</string>
+    <string name="sleep_offline">PC がオフラインのときは画面のオフを許可する</string>
+    <string name="sleep_offline_hint">黒い画面を点灯したままにせず、Android の画面消灯時間を使います。復帰するときは通常どおりデバイスを起こしてください。</string>
+    <string name="sleep_idle">スタンバイ中は画面のオフを許可する</string>
+    <string name="sleep_idle_hint">スタンバイ中は Android の画面消灯時間を使います。戻るには電源ボタンを押すか、Android の通常の操作で画面をオンにしてください。</string>
+    <string name="battery_temp_value">バッテリー：%1$.1f °C</string>
+    <string name="battery_data_unavailable">取得できません</string>
+    <string name="battery_state_charging">充電中</string>
+    <string name="battery_state_full">フル充電</string>
+    <string name="battery_state_not_charging">充電していません</string>
+    <string name="battery_state_discharging">放電中</string>
+    <string name="charge_guide_samsung" formatted="false">対応する Galaxy デバイスでは、「バッテリー」→「バッテリーの保護」を開き、「最大」（80～85%、または選べる中で最も低い上限）を選びます。</string>
+    <string name="charge_guide_google" formatted="false">対応する Pixel では、「バッテリー」→「充電の最適化」を開き、「80% に制限」を選びます。Pixel Tablet では保護が自動で働く場合があります。</string>
+    <string name="charge_guide_lenovo" formatted="false">設定で「バッテリー保護」または「バッテリーのメンテナンス」を探してください。一部の Lenovo タブレットは、電源につないだままでも 60% 前後を保てます。</string>
+    <string name="charge_guide_asus">Battery Care を探し、選べる場合は低めの充電上限を選んでください。バイパス充電が使えるかどうかは機種とアプリによります。</string>
+    <string name="charge_guide_sony">バッテリーケアの設定を確認してください。Heat Suppression Power Control（HS パワーコントロール）が使えるかどうかは機種とアプリによります。</string>
+    <string name="charge_guide_generic">Android の設定で、充電の上限、バッテリーケア、充電保護といった項目を探してください。専用の画面として使うなら、無理のない範囲で最も低い上限を選びます。</string>
+    <string name="charge_limit_disclaimer">DashHub はバッテリーの状態を監視しますが、デバイス側の充電上限やバイパス充電を確認したり強制したりはできません。デバイスの設定を確認してください。膨らんだバッテリーは絶対に使わないでください。</string>
+    <string name="open_battery_settings">Android のバッテリー設定を開く</string>
+    <string name="advanced_charge_options">高度な充電制御</string>
+    <string name="advanced_charge_options_hint">任意で使える外部ツール（Amply）です。対応デバイスでは root なしで ADB または Shizuku を使える場合があります。先に対応機種の一覧を確認してください。</string>
+    <string name="suggestions">ご提案</string>
+    <string name="suggestion_privacy">DashHub チームに提案を直接送れます。メッセージ、アプリのバージョン、言語、Android のバージョンが、私たちのサイトと非公開の Discord チャンネルに送信されます。アカウントは不要です。返信はできません。個人情報は書かないでください。</string>
+    <string name="suggestion_hint">提案の内容</string>
+    <string name="suggestion_send">提案を送信</string>
+    <string name="suggestion_sent">ご提案ありがとうございます。</string>
+    <string name="suggestion_rate_limit">今日はすでに何件か提案を送信しています。明日もう一度お試しください。</string>
+    <string name="suggestion_error">提案を送信できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="external_charge_options">外部充電（試験運用）</string>
+    <string name="external_charge_options_hint">Shelly Gen2+ プラグをローカルで直接制御する任意の機能です。バッテリーの充放電サイクルが増えます。独立した自動オンタイマーが必要です。</string>
+    <string name="plug_address">専用の Shelly プラグの IP</string>
+    <string name="plug_low" formatted="false">充電を再開する残量 (%)</string>
+    <string name="plug_high" formatted="false">充電を一時停止する残量 (%)</string>
+    <string name="plug_setup_warning">この充電器だけに給電している対応 Shelly プラグを使ってください。プラグの設定で Auto ON（60～3600 秒）を有効にし、電源投入時の状態を ON にして、Auto OFF を無効にします。プラグは認証なしのローカル RPC をすでに許可している必要があります。この機能のためにセキュリティを無効にしないでください。この試験運用モードが働くのは、ダッシュボードが動作している間だけです。障害が起きた場合は、プラグのタイマーが給電を元に戻します。デバイス側の充電上限を使うほうが適しています。</string>
+    <string name="plug_disable">無効にする</string>
+    <string name="plug_validate">確認して有効にする</string>
+    <string name="plug_invalid">プライベート IPv4 アドレスと、15 ポイント以上離したしきい値（35～60 / 60～85）を入力してください。</string>
+    <string name="plug_validation_failed">専用プラグ、その識別情報、現在の ON 状態、独立したタイマーを確認できませんでした。何も変更していません。</string>
+    <string name="plug_configured">プラグを確認しました。ダッシュボードが動作すると、試験運用の制御が始まります。</string>
+    <string name="battery_high_charge_notice">バッテリーがほぼフル充電です。常に電源につないで使う画面では、デバイス側の充電上限があれば有効にしてください。</string>
+    <string name="update_version">Companion バージョン %1$s</string>
+    <string name="update_check">アップデートを確認</string>
+    <string name="update_checking">アップデートを確認しています…</string>
+    <string name="update_check_failed">GitHub でアップデートを確認できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="update_current">アップデートはありません。</string>
+    <string name="update_available">バージョン %1$s を利用できます。</string>
+    <string name="update_install">ダウンロードしてインストール</string>
+    <string name="update_downloading">アップデートをダウンロードして検証しています…</string>
+    <string name="update_install_failed">このアップデートを準備できませんでした。もう一度お試しください。</string>
+    <string name="update_panel_notice">Companion %1$s をアプリの設定から入手できます。</string>
 </resources>

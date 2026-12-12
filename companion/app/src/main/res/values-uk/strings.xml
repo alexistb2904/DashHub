@@ -127,4 +127,57 @@
     <string name="permissions_title">Два дозволи</string>
     <string name="permissions_intro">DashHub використовує камеру, щоб сканувати код сполучення на ПК, і доступ до режиму «Не турбувати», щоб ПК міг вмикати на пристрої беззвучний режим. Обидва дозволи можна змінити пізніше в налаштуваннях застосунку.</string>
     <string name="not_now">Не зараз</string>
+    <string name="thermal_protection">Адаптивне охолодження</string>
+    <string name="thermal_protection_hint">Зменшує яскравість екрана, коли батарея або Android нагріваються. Критичний захист від перегріву працює завжди.</string>
+    <string name="thermal_hot_notice">Батарея або пристрій сильно нагрілися. DashHub зменшив яскравість екрана.</string>
+    <string name="thermal_critical_notice">Пристрій перегрівся. DashHub вимкнув показ. Від’єднайте зарядний пристрій, якщо це безпечно, і дайте пристрою охолонути. Не користуйтеся здутою або пошкодженою батареєю.</string>
+    <string name="sleep_offline">Дозволити вимкнення екрана, коли ПК недоступний</string>
+    <string name="sleep_offline_hint">Замість чорного ввімкненого екрана діє тайм-аут Android. Вмикайте пристрій як зазвичай.</string>
+    <string name="sleep_idle">Дозволити вимкнення екрана в режимі очікування</string>
+    <string name="sleep_idle_hint">У режимі очікування діє тайм-аут Android. Щоб повернутися, натисніть кнопку живлення або ввімкніть екран звичним жестом Android.</string>
+    <string name="battery_temp_value">Батарея: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Недоступно</string>
+    <string name="battery_state_charging">Заряджається</string>
+    <string name="battery_state_full">Заряджена</string>
+    <string name="battery_state_not_charging">Не заряджається</string>
+    <string name="battery_state_discharging">Розряджається</string>
+    <string name="charge_guide_samsung" formatted="false">На сумісних пристроях Galaxy відкрийте «Батарея» → «Захист батареї» і виберіть «Максимум» (80–85% або найнижче із запропонованих обмежень).</string>
+    <string name="charge_guide_google" formatted="false">На сумісних Pixel відкрийте «Батарея» → «Оптимізація заряджання» і виберіть «Обмежити до 80%». На Pixel Tablet захист може вмикатися автоматично.</string>
+    <string name="charge_guide_lenovo" formatted="false">Знайдіть у налаштуваннях пункт «Захист батареї» або «Обслуговування батареї». Деякі планшети Lenovo за постійного живлення тримають заряд близько 60%.</string>
+    <string name="charge_guide_asus">Знайдіть Battery Care і виберіть нижче обмеження заряджання, якщо воно є. Живлення в обхід батареї залежить від моделі та застосунку.</string>
+    <string name="charge_guide_sony">Перевірте налаштування догляду за батареєю. Функція Heat Suppression Power Control залежить від моделі та застосунку.</string>
+    <string name="charge_guide_generic">Знайдіть у налаштуваннях Android обмеження заряду, догляд за батареєю або захист заряджання. Для окремого екрана виберіть найнижче обмеження, яке вам підходить.</string>
+    <string name="charge_limit_disclaimer">DashHub стежить за станом батареї, але не може перевірити чи забезпечити роботу вбудованого обмеження заряджання або живлення в обхід батареї. Перевірте налаштування пристрою. Ніколи не користуйтеся здутою батареєю.</string>
+    <string name="open_battery_settings">Відкрити налаштування батареї Android</string>
+    <string name="advanced_charge_options">Розширене керування заряджанням</string>
+    <string name="advanced_charge_options_hint">Необов’язковий сторонній інструмент (Amply). На сумісних пристроях він може працювати через ADB або Shizuku без root. Спершу перевірте список підтримуваних пристроїв.</string>
+    <string name="suggestions">Пропозиції</string>
+    <string name="suggestion_privacy">Надішліть пропозицію безпосередньо команді DashHub. Ваше повідомлення, версія застосунку, мова та версія Android передаються на наш сайт і в закритий канал Discord. Обліковий запис не потрібен. Відповісти ми не зможемо. Не вказуйте особисті дані.</string>
+    <string name="suggestion_hint">Ваша пропозиція</string>
+    <string name="suggestion_send">Надіслати пропозицію</string>
+    <string name="suggestion_sent">Дякуємо за пропозицію!</string>
+    <string name="suggestion_rate_limit">Сьогодні ви вже надіслали кілька пропозицій. Спробуйте ще раз завтра.</string>
+    <string name="suggestion_error">Не вдалося надіслати пропозицію. Перевірте підключення і спробуйте ще раз.</string>
+    <string name="external_charge_options">Зовнішнє заряджання (експериментально)</string>
+    <string name="external_charge_options_hint">Необов’язкове пряме локальне керування розеткою Shelly Gen2+. Додає цикли батареї. Потрібен незалежний таймер автоввімкнення.</string>
+    <string name="plug_address">IP-адреса виділеної розетки Shelly</string>
+    <string name="plug_low" formatted="false">Відновлювати заряджання за (%)</string>
+    <string name="plug_high" formatted="false">Призупиняти заряджання за (%)</string>
+    <string name="plug_setup_warning">Використовуйте сумісну розетку Shelly, від якої живиться ЛИШЕ цей зарядний пристрій. У налаштуваннях розетки ввімкніть Auto ON (60–3600 секунд), задайте стан ON після подачі живлення і вимкніть Auto OFF. Розетка вже має дозволяти локальний RPC без автентифікації. Не вимикайте захист заради цієї функції. Цей експериментальний режим працює, лише поки панель активна. У разі збою таймер розетки повертає живлення. Краще використовувати вбудоване обмеження заряджання.</string>
+    <string name="plug_disable">Вимкнути</string>
+    <string name="plug_validate">Перевірити й увімкнути</string>
+    <string name="plug_invalid">Введіть приватну адресу IPv4 і пороги 35–60 / 60–85 з різницею щонайменше 15 пунктів.</string>
+    <string name="plug_validation_failed">Не вдалося перевірити виділену розетку, її ідентифікатор, поточний стан ON і незалежний таймер. Нічого не змінено.</string>
+    <string name="plug_configured">Розетку перевірено. Експериментальне керування почнеться, коли панель стане активною.</string>
+    <string name="battery_high_charge_notice">Батарея майже повністю заряджена. Якщо екран постійно підключено до живлення, увімкніть вбудоване обмеження заряджання, якщо воно є.</string>
+    <string name="update_version">Версія Companion: %1$s</string>
+    <string name="update_check">Перевірити оновлення</string>
+    <string name="update_checking">Перевірка оновлень…</string>
+    <string name="update_check_failed">Не вдалося перевірити оновлення на GitHub. Спробуйте пізніше.</string>
+    <string name="update_current">Оновлень немає.</string>
+    <string name="update_available">Доступна версія %1$s.</string>
+    <string name="update_install">Завантажити й установити</string>
+    <string name="update_downloading">Завантаження та перевірка оновлення…</string>
+    <string name="update_install_failed">Не вдалося підготувати оновлення. Спробуйте ще раз.</string>
+    <string name="update_panel_notice">Companion %1$s доступний у налаштуваннях застосунку.</string>
 </resources>

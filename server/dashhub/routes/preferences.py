@@ -16,6 +16,7 @@ from ..market import app_version
 from ..updates import ACTIONS
 from ..paths import KEYBOARDS, LOG, local_ip, port_free, raw_settings, save_settings
 from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, _host, _announce
+from .device_names import known_names
 
 routes = web.RouteTableDef()
 
@@ -283,10 +284,20 @@ async def put_settings(req):
 
 @routes.get("/api/admin/access")
 async def access_route(req):
-    settings, now = req.app["settings"], time.time()
-    refused = [ip for ip, at in reversed(req.app["refused"].items()) if now - at < 900 and access(settings, ip) == "none"]
-    return web.json_response({"refused": refused, "connected": sorted(ip for ip in req.app["viewers"] if ip not in LOCAL and not ip.startswith(SCREEN_PREFIX))},
-                             headers={"Cache-Control": "no-store"})
+    app = req.app
+    settings, now = app["settings"], time.time()
+    refused = [ip for ip, at in reversed(app["refused"].items()) if now - at < 900 and access(settings, ip) == "none"]
+    service = app.get("companion")
+    wifi = service.wifi_devices() if service else {}
+    clients = {c["ip"]: c for c in settings["clients"] if isinstance(c, dict) and c.get("ip")}
+    for ip, uid in wifi.items():
+        if ip not in clients:
+            clients[ip] = {"ip": ip, "companionId": uid, **service.screen(uid)}
+    casts = [c["ip"] for c in settings["casts"]]
+    connected = sorted(ip for ip in set(app["viewers"]) | wifi.keys() if ip not in LOCAL and not ip.startswith(SCREEN_PREFIX))
+    names = known_names(app, dict.fromkeys([*clients, *casts, *refused, *connected]), wifi)
+    return web.json_response({"refused": refused, "connected": connected, "clients": list(clients.values()),
+                              "casts": casts, "names": names}, headers={"Cache-Control": "no-store"})
 
 
 @routes.post("/api/admin/restart")

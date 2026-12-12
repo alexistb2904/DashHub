@@ -127,4 +127,57 @@
     <string name="permissions_title">두 가지 권한</string>
     <string name="permissions_intro">DashHub는 PC의 페어링 코드를 스캔하기 위해 카메라를 사용하고, PC에서 이 기기를 무음으로 바꿀 수 있도록 방해 금지 모드 접근 권한을 사용해요. 둘 다 나중에 앱 설정에서 바꿀 수 있어요.</string>
     <string name="not_now">나중에</string>
+    <string name="thermal_protection">적응형 냉각</string>
+    <string name="thermal_protection_hint">배터리나 Android가 뜨거워지면 화면 밝기를 낮춰요. 위험한 온도에서는 냉각이 항상 작동해요.</string>
+    <string name="thermal_hot_notice">배터리 또는 기기 온도가 높아요. DashHub가 화면 밝기를 낮췄어요.</string>
+    <string name="thermal_critical_notice">기기가 너무 뜨거워요. DashHub가 화면 표시를 중단했어요. 안전하다면 충전기를 뽑고 기기를 식히세요. 부풀었거나 손상된 배터리는 사용하지 마세요.</string>
+    <string name="sleep_offline">PC가 오프라인일 때 화면 꺼짐 허용</string>
+    <string name="sleep_offline_hint">검은 화면을 켜 두지 않고 Android 화면 자동 꺼짐을 사용해요. 평소처럼 기기를 깨우세요.</string>
+    <string name="sleep_idle">대기 중 화면 꺼짐 허용</string>
+    <string name="sleep_idle_hint">대기 중에는 Android 화면 자동 꺼짐을 사용해요. 돌아오려면 전원 버튼을 누르거나 평소 Android에서 쓰는 방법으로 화면을 켜세요.</string>
+    <string name="battery_temp_value">배터리: %1$.1f °C</string>
+    <string name="battery_data_unavailable">확인할 수 없음</string>
+    <string name="battery_state_charging">충전 중</string>
+    <string name="battery_state_full">가득 참</string>
+    <string name="battery_state_not_charging">충전 안 함</string>
+    <string name="battery_state_discharging">방전 중</string>
+    <string name="charge_guide_samsung" formatted="false">호환되는 Galaxy 기기에서는 배터리 → 배터리 보호를 열고 최대(80~85% 또는 선택할 수 있는 가장 낮은 한도)를 선택하세요.</string>
+    <string name="charge_guide_google" formatted="false">호환되는 Pixel에서는 배터리 → 충전 최적화를 열고 80%로 제한을 선택하세요. Pixel Tablet은 보호 기능이 자동으로 작동할 수 있어요.</string>
+    <string name="charge_guide_lenovo" formatted="false">설정에서 배터리 보호 또는 배터리 유지 관리를 찾아보세요. 일부 Lenovo 태블릿은 전원에 계속 연결해도 60% 정도를 유지할 수 있어요.</string>
+    <string name="charge_guide_asus">Battery Care를 찾아 가능하면 더 낮은 충전 한도를 선택하세요. 바이패스 충전은 모델과 앱에 따라 달라요.</string>
+    <string name="charge_guide_sony">배터리 관리 설정을 확인하세요. Heat Suppression Power Control은 모델과 앱에 따라 달라요.</string>
+    <string name="charge_guide_generic">Android 설정에서 배터리 충전 한도, 배터리 관리, 충전 보호 항목을 찾아보세요. 전용 화면으로 쓴다면 쓰기에 무리가 없는 가장 낮은 한도를 선택하세요.</string>
+    <string name="charge_limit_disclaimer">DashHub는 배터리 상태를 살피지만 기기 자체의 충전 한도나 바이패스 충전을 확인하거나 강제할 수는 없어요. 기기 설정을 확인하세요. 부푼 배터리는 절대 사용하지 마세요.</string>
+    <string name="open_battery_settings">Android 배터리 설정 열기</string>
+    <string name="advanced_charge_options">고급 충전 제어</string>
+    <string name="advanced_charge_options_hint">선택 사항인 외부 도구(Amply)예요. 호환되는 기기는 루팅 없이 ADB나 Shizuku를 사용할 수 있어요. 먼저 지원 목록을 확인하세요.</string>
+    <string name="suggestions">제안</string>
+    <string name="suggestion_privacy">DashHub 팀에 제안을 바로 보내세요. 메시지, 앱 버전, 언어, Android 버전이 저희 사이트와 비공개 Discord 채널로 전송돼요. 계정은 필요 없어요. 답장은 드릴 수 없어요. 개인 정보는 적지 마세요.</string>
+    <string name="suggestion_hint">제안 내용</string>
+    <string name="suggestion_send">제안 보내기</string>
+    <string name="suggestion_sent">제안해 주셔서 감사해요!</string>
+    <string name="suggestion_rate_limit">오늘 제안을 여러 번 보냈어요. 내일 다시 시도하세요.</string>
+    <string name="suggestion_error">제안을 보내지 못했어요. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="external_charge_options">외부 충전(실험 기능)</string>
+    <string name="external_charge_options_hint">Shelly Gen2+ 플러그를 로컬에서 직접 제어하는 선택 기능이에요. 배터리 사이클이 늘어나요. 독립적인 자동 켜짐 타이머가 필요해요.</string>
+    <string name="plug_address">전용 Shelly 플러그 IP</string>
+    <string name="plug_low" formatted="false">충전 재개 수준 (%)</string>
+    <string name="plug_high" formatted="false">충전 일시중지 수준 (%)</string>
+    <string name="plug_setup_warning">이 충전기에만 전원을 공급하는 호환 Shelly 플러그를 사용하세요. 플러그 설정에서 Auto ON(60~3600초)을 켜고, 전원이 들어올 때의 상태를 ON으로 설정하고, Auto OFF를 끄세요. 플러그가 이미 인증 없는 로컬 RPC를 허용하고 있어야 해요. 이 기능을 쓰려고 보안을 끄지 마세요. 이 실험 모드는 대시보드가 활성 상태일 때만 작동해요. 문제가 생기면 플러그 타이머가 전원을 다시 켜요. 기기 자체의 충전 한도를 쓰는 편이 더 좋아요.</string>
+    <string name="plug_disable">사용 중지</string>
+    <string name="plug_validate">확인 후 사용</string>
+    <string name="plug_invalid">사설 IPv4 주소와 15포인트 이상 차이 나는 임계값(35~60 / 60~85)을 입력하세요.</string>
+    <string name="plug_validation_failed">전용 플러그와 그 식별 정보, 현재 ON 상태, 독립 타이머를 확인하지 못했어요. 아무것도 바뀌지 않았어요.</string>
+    <string name="plug_configured">플러그를 확인했어요. 대시보드가 활성 상태가 되면 실험 제어가 시작돼요.</string>
+    <string name="battery_high_charge_notice">배터리가 거의 가득 찼어요. 전원에 계속 연결해 두는 화면이라면 기기 자체의 충전 한도가 있을 때 켜 두세요.</string>
+    <string name="update_version">Companion 버전 %1$s</string>
+    <string name="update_check">업데이트 확인</string>
+    <string name="update_checking">업데이트 확인 중…</string>
+    <string name="update_check_failed">GitHub에서 업데이트를 확인하지 못했어요. 나중에 다시 시도하세요.</string>
+    <string name="update_current">업데이트가 없어요.</string>
+    <string name="update_available">%1$s 버전을 사용할 수 있어요.</string>
+    <string name="update_install">다운로드 및 설치</string>
+    <string name="update_downloading">업데이트를 다운로드하고 검증하는 중…</string>
+    <string name="update_install_failed">이 업데이트를 준비하지 못했어요. 다시 시도하세요.</string>
+    <string name="update_panel_notice">Companion %1$s을(를) 앱 설정에서 받을 수 있어요.</string>
 </resources>

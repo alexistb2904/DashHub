@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from aiohttp import web
 
 from ..companion import clean_screen, clean_settings, integer
+from ..paths import save_settings
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
@@ -109,26 +110,43 @@ async def download_qr(req):
 
 @routes.get("/api/admin/companion")
 async def devices(req):
-    service = req.app["companion"]
-    return reply({"devices": [service.view(uid, link=req.app["android"].screen) for uid in service.devices]})
+    app = req.app
+    service = app["companion"]
+    return reply({"devices": [service.view(uid, link=app["android"].screen, clients=app["settings"]["clients"])
+                              for uid in service.devices]})
 
 
 @routes.patch("/api/admin/companion/{device}")
 async def patch(req):
-    service, uid = req.app["companion"], req.match_info["device"]
+    app = req.app
+    service, uid = app["companion"], req.match_info["device"]
     if uid not in service.devices:
         raise web.HTTPNotFound()
     body = await json_body(req)
+    if uid not in service.devices:
+        raise web.HTTPNotFound()
     try:
         screen = clean_screen(body.pop("screen")) if "screen" in body else None
-        service.patch(uid, clean_settings(body, strict=True), screen)
+        native = clean_settings(body, strict=True)
+        if not native and not screen:
+            raise ValueError("settings")
     except ValueError:
         return reply({"error": "settings"}, 400)
-    view = service.view(uid, link=req.app["android"].screen)
-    host = req.app.get("host")
-    if screen and host and view["address"]:
-        host.publish("deck", host.deck, {view["address"]})
-        host.publish("manifest", {}, {view["address"]})
+    settings = app["settings"]
+    client = service.browser_client(uid, settings["clients"]) if screen else None
+    if client is not None:
+        # The explicit IP policy already decides what the browser can see and do.
+        clients = [{**c, **screen} if c is client else c for c in settings["clients"]]
+        settings["clients"] = save_settings({"clients": clients})["clients"]
+    if native or (screen and client is None):
+        service.patch(uid, native, None if client is not None else screen)
+    view = service.view(uid, link=app["android"].screen, clients=settings["clients"])
+    host = app.get("host")
+    if screen and host and view["online"] and service.wifi_devices().get(view["address"]) == uid:
+        targets = {view["address"]}
+        host.publish("state", dict(host.state), targets)
+        host.publish("deck", host.deck, targets)
+        host.publish("manifest", {}, targets)
     return reply(view)
 
 

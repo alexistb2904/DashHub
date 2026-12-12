@@ -326,10 +326,12 @@ jobs:
       # The same key signs every release, so Android installs each new APK over the last one.
       # When versionCode hasn't moved since the last release, its APK is reused as is instead of rebuilt.
       - name: Android Companion APK
+        id: companion
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.DASHHUB_RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
           RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
+          DASHHUB_RELEASES_REPO: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
           KEYSTORE_BASE64: ${{ secrets.DASHHUB_ANDROID_KEYSTORE_BASE64 }}
           DASHHUB_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DASHHUB_ANDROID_KEYSTORE_PASSWORD }}
         run: |
@@ -363,6 +365,15 @@ jobs:
             cp companion/app/build/outputs/apk/release/app-release.apk "$apk"
           fi
           "$tools/apksigner" verify --print-certs "$apk"
+          badging=$("$tools/aapt2" dump badging "$apk" | sed -n '/^package: /p')
+          actual_code=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$badging")
+          actual_name=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          test "$actual_code" = "$code"
+          test -n "$actual_name"
+          echo "version_code=$actual_code" >> "$GITHUB_OUTPUT"
+          echo "version_name=$actual_name" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s "$apk")" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           gh release upload "v$version" "$apk" --clobber -R "$RELEASES"
 
       - name: Updater file
@@ -370,7 +381,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DASHHUB_RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
           RELEASES: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
+          ANDROID_VERSION_CODE: ${{ steps.companion.outputs.version_code }}
+          ANDROID_VERSION_NAME: ${{ steps.companion.outputs.version_name }}
+          ANDROID_APK_SIZE: ${{ steps.companion.outputs.size }}
+          ANDROID_APK_SHA256: ${{ steps.companion.outputs.sha256 }}
         run: |
+          set -euo pipefail
           version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
           mkdir updater && cd updater
           gh release download "v$version" -R "$RELEASES" -p '*.sig'
@@ -392,7 +408,15 @@ jobs:
           if missing:
               sys.exit(f"No signature for {', '.join(missing)}")
           now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-          print(json.dumps({"version": v, "notes": "Installers for Windows, macOS and Linux.", "pub_date": now, "platforms": platforms}, indent=2))
+          android = {
+              "versionCode": int(os.environ["ANDROID_VERSION_CODE"]),
+              "versionName": os.environ["ANDROID_VERSION_NAME"],
+              "size": int(os.environ["ANDROID_APK_SIZE"]),
+              "sha256": os.environ["ANDROID_APK_SHA256"],
+              "url": base + "DashHub-Companion.apk",
+          }
+          print(json.dumps({"version": v, "notes": "Installers for Windows, macOS and Linux.", "pub_date": now,
+                            "platforms": platforms, "android": android}, indent=2))
           EOF
           gh release upload "v$version" latest.json --clobber -R "$RELEASES"
 

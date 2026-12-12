@@ -10,9 +10,13 @@ from urllib.request import ProxyHandler, Request, build_opener
 from playwright.sync_api import sync_playwright
 from test_ui import free_port, start
 
+PHONE_IP = "192.168.10.42"
+PHONE_LABEL = f"{PHONE_IP} (Kitchen Panel)"
+PHONE_HEADERS = {"X-Test-Companion": "android"}
+
 
 def android(url, path, body, token=""):
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", **PHONE_HEADERS}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = Request(url + path, json.dumps(body).encode(), headers, method="POST")
@@ -20,12 +24,29 @@ def android(url, path, body, token=""):
         return json.load(response)
 
 
+def screen_deck(url, headers=None):
+    request = Request(url + "/api/events", headers=headers or {})
+    with build_opener(ProxyHandler({})).open(request, timeout=5) as response:
+        for line in response:
+            if line.strip() == b"event: deck":
+                return json.loads(response.readline().removeprefix(b"data: "))
+    raise AssertionError("The dashboard never received its screen configuration")
+
+
 def smoke(page, base, *, capture):
     page.set_default_timeout(9_000)
     errors, links = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: links.append(r) if r.url.endswith("/api/admin/companion/pair") and r.request.method == "POST" else None)
+    deck = screen_deck(base)
+    test_page = {"id": "test-companion-page", "name": "Second screen page", "widgets": []}
+    deck["pages"].append(test_page)
+    deck["profiles"].append({"id": "test-companion-profile", "name": "Companion test profile", "pages": [test_page["id"]]})
+    assert page.request.put(f"{base}/api/admin/deck", data=deck).ok
     page.goto(f"{base}/edit")
+    saved = page.request.put(f"{base}/api/admin/settings",
+                             data={"clients": [{"ip": PHONE_IP, "can": "view"}, {"ip": "192.168.10.43", "can": "view"}]})
+    assert saved.ok
     page.get_by_role("button", name="Settings", exact=True).click()
     page.get_by_role("tab", name="Companion Apps", exact=True).click()
     panel = page.get_by_role("tabpanel")
@@ -34,6 +55,7 @@ def smoke(page, base, *, capture):
     assert panel.get_by_text("ADB over Wi-Fi", exact=True).is_visible()
     panel.get_by_role("button", name="Pair an Android device", exact=True).click()
     pairing = page.get_by_role("dialog", name="Pair an Android device")
+    pairing.get_by_role("button", name="The app is installed", exact=True).click()
     image = pairing.get_by_role("img", name="One-time QR code for DashHub Companion")
     image.wait_for()
     image.evaluate("el => el.decode()")
@@ -52,27 +74,31 @@ def smoke(page, base, *, capture):
     telemetry = {"battery": 82, "charging": True, "network": "wifi", "internet": False, "ringer": "vibrate", "mediaVolume": 20,
                  "diagnostics": {"android": "14", "sdk": 34, "appVersion": "0.2.0", "uptimeSeconds": 4500}}
     assert android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])["revision"] == 0
-    panel.get_by_text("82% · Plugged in", exact=True).wait_for()
-    assert panel.get_by_text("Wi-Fi · No Internet access", exact=True).is_visible()
-    assert panel.get_by_text("Vibrate", exact=True).is_visible()
-    assert panel.get_by_text("20%", exact=True).is_visible()
+    panel.get_by_text("82%", exact=False).wait_for()
     if capture:
         page.screenshot(path=capture / "companion-settings.png")
     panel.get_by_role("button", name="Manage Kitchen Panel").click()
     device = page.get_by_role("dialog", name="Kitchen Panel")
+    assert device.get_by_text("82% · Plugged in", exact=True).is_visible()
+    assert device.get_by_text("Wi-Fi · No Internet access", exact=True).is_visible()
+    assert device.get_by_text("Vibrate", exact=True).is_visible()
+    assert device.get_by_text("20%", exact=True).is_visible()
     telemetry["batteryHealth"] = {"plugged": True, "actuallyCharging": False, "status": 4,
                                   "temperatureDeciC": 294, "voltageMv": 3900, "thermalLevel": 0}
     android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])
     device.get_by_text("Not charging", exact=True).wait_for()
     assert device.get_by_text("29.4°C", exact=False).is_visible() or device.get_by_text("29.4 °C", exact=False).is_visible()
     device.get_by_role("checkbox", name="Full screen").press("Space")
-    device.get_by_role("spinbutton", name="Media volume").fill("57")
+    device.get_by_role("slider", name="Media volume").press("ArrowRight")
     device.get_by_role("button", name="Save", exact=True).click()
-    device.get_by_text("Waiting for the device to confirm.", exact=True).wait_for()
+    device.wait_for(state="hidden")
+    panel.get_by_role("button", name="Manage Kitchen Panel").click()
+    pending = device.get_by_text("Waiting for the device to confirm.", exact=True)
+    pending.wait_for()
     update = android(host, "/api/companion/sync", {"ack": 0, "state": telemetry}, pair["token"])
-    assert update["settings"] == {"fullScreen": True, "mediaVolume": 57}
-    android(host, "/api/companion/sync", {"ack": update["revision"], "state": {**telemetry, "mediaVolume": 57}}, pair["token"])
-    device.get_by_text("Device received the settings.", exact=True).wait_for()
+    assert update["settings"] == {"fullScreen": False, "mediaVolume": 5}, update["settings"]
+    android(host, "/api/companion/sync", {"ack": update["revision"], "state": {**telemetry, "mediaVolume": 5}}, pair["token"])
+    pending.wait_for(state="hidden")
     if capture:
         device.locator(".modal-body").evaluate("el => el.scrollTop = 0")
         device.screenshot(path=capture / "companion-device.png")
@@ -101,10 +127,73 @@ def smoke(page, base, *, capture):
     if capture:
         device.locator(".modal-body").evaluate("el => el.scrollTop = el.scrollHeight")
         device.screenshot(path=capture / "companion-diagnostics.png")
+
+    device.get_by_role("radio", name="Control", exact=True).click()
+    device.get_by_role("checkbox", name="Show agent commands").press("Space")
+    device.get_by_role("radio", name="Some pages", exact=True).click()
+    pages = device.get_by_role("group", name="Some pages").get_by_role("button")
+    pages.nth(0).click()
+    pages.nth(1).click()
+    device.get_by_role("button", name="Bar position").click()
+    device.get_by_role("option", name="Top", exact=True).click()
+    device.get_by_role("button", name="Bar thickness").click()
+    device.get_by_role("option", name="Wide", exact=True).click()
+    device.get_by_role("button", name="Save", exact=True).click()
+    device.wait_for(state="hidden")
+    capabilities = page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()
+    assert capabilities["access"] == "control"
+    screen = screen_deck(base, PHONE_HEADERS)["screen"]
+    assert screen["side"] == "top" and screen["size"] == 76
+    assert screen["show"].startswith("pages:") and len(screen["show"][6:].split(",")) == 2
+
+    page.get_by_role("tab", name="Devices", exact=True).click()
+    panel.get_by_role("button", name=f"Settings for {PHONE_LABEL}", exact=True).click()
+    ip_settings = page.get_by_role("dialog", name=PHONE_LABEL)
+    assert ip_settings.get_by_role("radio", name="Control", exact=True).get_attribute("aria-checked") == "true"
+    assert not ip_settings.get_by_role("checkbox", name="Show agent commands").is_checked()
+    assert ip_settings.get_by_role("group", name="Some pages").get_by_role("button", pressed=True).count() == 2
+    assert ip_settings.get_by_role("button", name="Bar position").inner_text() == "Top"
+    ip_settings.get_by_role("radio", name="View", exact=True).click()
+    ip_settings.get_by_role("radio", name="A profile", exact=True).click()
+    ip_settings.get_by_role("radiogroup", name="A profile", exact=True).get_by_role("radio", name="Companion test profile", exact=False).click()
+    ip_settings.get_by_role("button", name="Save", exact=True).click()
+    ip_settings.wait_for(state="hidden")
+    assert page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()["access"] == "view"
+    assert screen_deck(base, PHONE_HEADERS)["screen"]["show"] == "profile:test-companion-profile"
+
+    search = page.get_by_role("searchbox", name="Search settings")
+    search.fill("Kitchen Panel")
+    panel.get_by_role("button", name=PHONE_LABEL, exact=False).wait_for()
+    search.fill(PHONE_IP)
+    panel.get_by_role("button", name=PHONE_LABEL, exact=False).wait_for()
+    search.fill("workshop.local")
+    panel.get_by_role("button", name="192.168.10.43 (workshop.local)", exact=False).wait_for()
+    screen_choices = page.request.get(f"{base}/api/admin/screens").json()
+    assert any(option["value"] == PHONE_IP and option["label"] == PHONE_LABEL for option in screen_choices)
+    assert any(option["value"] == "192.168.10.43" and option["label"] == "192.168.10.43 (workshop.local)" for option in screen_choices)
+
+    page.get_by_role("tab", name="Companion Apps", exact=True).click()
+    panel.get_by_role("button", name="Manage Kitchen Panel").click()
+    assert device.get_by_role("radio", name="View", exact=True).get_attribute("aria-checked") == "true"
+    assert device.get_by_role("radio", name="A profile", exact=True).get_attribute("aria-checked") == "true"
+    assert not device.get_by_role("checkbox", name="Show agent commands").is_checked()
+    page.keyboard.press("Escape")
+    assert page.request.put(f"{base}/api/admin/settings", data={"clients": []}).ok
+    page.get_by_role("tab", name="Devices", exact=True).click()
+    panel.get_by_role("button", name=f"Settings for {PHONE_LABEL}", exact=True).click()
+    ip_settings.get_by_role("radio", name="Control", exact=True).click()
+    ip_settings.get_by_role("button", name="Save", exact=True).click()
+    ip_settings.wait_for(state="hidden")
+    assert page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()["access"] == "control"
+    assert page.request.get(f"{base}/api/admin/settings").json()["settings"]["clients"] == []
+
+    page.get_by_role("tab", name="Companion Apps", exact=True).click()
+    panel.get_by_role("button", name="Manage Kitchen Panel").click()
+    assert device.get_by_role("radio", name="Control", exact=True).get_attribute("aria-checked") == "true"
     device.get_by_role("button", name="Forget device", exact=True).click()
-    device.get_by_role("button", name="Confirm", exact=True).click()
+    device.get_by_role("button", name="Forget device", exact=True).click()
     panel.get_by_text("No Android devices paired yet.", exact=True).wait_for()
-    print("Companion Apps: live endpoints and simulated Android client over loopback: pairing, telemetry, preferences, device actions, diagnostics and forget passed")
+    print("Companion Apps: pairing, telemetry, preferences, device actions, diagnostics, synchronized screen rights and device search passed")
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{base}/?companion=1")
     launcher = page.get_by_role("link", name="Companion settings")
@@ -127,8 +216,7 @@ def main():
         args.capture.mkdir(parents=True, exist_ok=True)
     port = free_port()
     with tempfile.TemporaryDirectory() as temp:
-        # Test-only fixture: the production native endpoints still require a real private LAN peer.
-        server = start(Path(temp), port, companion_loopback=True)
+        server = start(Path(temp), port, companion_lan=True)
         try:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=args.chromium)

@@ -1,5 +1,5 @@
-import { type Break, VERSION, compare } from "./compat";
-import { env } from "./env";
+import { type Break, VERSION, compare } from "./compat.ts";
+import { env } from "./env.ts";
 
 export type Asset = { name: string; url: string; size: number };
 type Info = { breaks: Break[]; versions: string[]; assets: Asset[]; downloads: number; at: number };
@@ -24,10 +24,10 @@ async function load(): Promise<Info> {
 	if (!releases) return { breaks, versions: cache?.versions ?? [], assets: cache?.assets ?? [], downloads: cache?.downloads ?? 0, at: Date.now() };
 	releases.sort((a, b) => compare(b.tag_name.replace(/^v/, ""), a.tag_name.replace(/^v/, "")));
 	const assets = (releases[0]?.assets ?? []).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size }));
-	// The updater fetches latest.json at every check, so only the packages count.
+	// Update checks fetch latest.json. Exclude release metadata from the download badge.
 	const downloads = releases
 		.flatMap((r) => r.assets ?? [])
-		.filter((a) => !/\.(json|sig)$/.test(a.name))
+		.filter((a) => a.name !== "SHA256SUMS.txt" && !/\.(json|sig)$/.test(a.name))
 		.reduce((n, a) => n + a.download_count, 0);
 	return { breaks: breaks.sort((a, b) => compare(a.version, b.version)), versions: releases.map((r) => r.tag_name.replace(/^v/, "")), assets, downloads, at: Date.now() };
 }

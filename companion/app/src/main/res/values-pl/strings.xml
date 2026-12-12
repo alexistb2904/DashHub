@@ -127,4 +127,57 @@
     <string name="permissions_title">Dwa uprawnienia</string>
     <string name="permissions_intro">DashHub używa aparatu, aby skanować kod parowania na komputerze, oraz dostępu do trybu Nie przeszkadzać, aby komputer mógł wyciszać to urządzenie. Oba możesz później zmienić w ustawieniach aplikacji.</string>
     <string name="not_now">Nie teraz</string>
+    <string name="thermal_protection">Adaptacyjne chłodzenie</string>
+    <string name="thermal_protection_hint">Zmniejsza jasność ekranu, gdy bateria lub Android się nagrzewa. Chłodzenie krytyczne działa zawsze.</string>
+    <string name="thermal_hot_notice">Temperatura baterii lub urządzenia jest wysoka. DashHub zmniejszył jasność ekranu.</string>
+    <string name="thermal_critical_notice">Urządzenie jest zbyt gorące. DashHub wstrzymał wyświetlanie. Odłącz ładowarkę, jeśli to bezpieczne, i poczekaj, aż urządzenie ostygnie. Nie używaj spuchniętej ani uszkodzonej baterii.</string>
+    <string name="sleep_offline">Pozwól wyłączyć ekran, gdy komputer jest niedostępny</string>
+    <string name="sleep_offline_hint">Używa czasu wygaszania Androida zamiast podświetlać czarny ekran. Wybudź urządzenie tak jak zwykle.</string>
+    <string name="sleep_idle">Pozwól wyłączyć ekran w czuwaniu</string>
+    <string name="sleep_idle_hint">W czuwaniu używa czasu wygaszania Androida. Aby wrócić, naciśnij przycisk zasilania lub wykonaj zwykły gest wybudzania Androida.</string>
+    <string name="battery_temp_value">Bateria: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Niedostępne</string>
+    <string name="battery_state_charging">Ładowanie</string>
+    <string name="battery_state_full">Naładowana</string>
+    <string name="battery_state_not_charging">Nie ładuje się</string>
+    <string name="battery_state_discharging">Rozładowywanie</string>
+    <string name="charge_guide_samsung" formatted="false">Na zgodnych urządzeniach Galaxy otwórz Bateria → Ochrona baterii i wybierz Maksymalna (80–85% lub najniższy dostępny limit).</string>
+    <string name="charge_guide_google" formatted="false">Na zgodnych Pixelach otwórz Bateria → Optymalizacja ładowania i wybierz Ogranicz do 80%. Na Pixel Tablecie ochrona może działać automatycznie.</string>
+    <string name="charge_guide_lenovo" formatted="false">Poszukaj w Ustawieniach opcji Ochrona baterii lub Konserwacja baterii. Niektóre tablety Lenovo przy stałym zasilaniu utrzymują około 60%.</string>
+    <string name="charge_guide_asus">Poszukaj opcji Battery Care i wybierz niższy limit ładowania, jeśli jest dostępny. Ładowanie z pominięciem baterii zależy od modelu i aplikacji.</string>
+    <string name="charge_guide_sony">Sprawdź ustawienia ochrony baterii. Funkcja Heat Suppression Power Control zależy od modelu i aplikacji.</string>
+    <string name="charge_guide_generic">Poszukaj w ustawieniach Androida limitu ładowania, ochrony baterii lub ochrony ładowania. Dla stałego ekranu wybierz najniższy systemowy limit, który ci odpowiada.</string>
+    <string name="charge_limit_disclaimer">DashHub monitoruje stan baterii, ale nie może sprawdzić ani wymusić systemowego limitu ładowania ani ładowania z pominięciem baterii. Sprawdź ustawienia urządzenia. Nigdy nie używaj spuchniętej baterii.</string>
+    <string name="open_battery_settings">Otwórz ustawienia baterii Androida</string>
+    <string name="advanced_charge_options">Zaawansowane sterowanie ładowaniem</string>
+    <string name="advanced_charge_options_hint">Opcjonalne narzędzie zewnętrzne (Amply). Zgodne urządzenia mogą używać ADB lub Shizuku bez roota. Najpierw sprawdź listę obsługiwanych urządzeń.</string>
+    <string name="suggestions">Sugestie</string>
+    <string name="suggestion_privacy">Wyślij sugestię bezpośrednio do zespołu DashHub. Twoja wiadomość, wersja aplikacji, język i wersja Androida trafiają na naszą stronę i na prywatny kanał Discord. Konto nie jest potrzebne. Nie możemy odpowiedzieć. Nie podawaj danych osobowych.</string>
+    <string name="suggestion_hint">Twoja sugestia</string>
+    <string name="suggestion_send">Wyślij sugestię</string>
+    <string name="suggestion_sent">Dziękujemy za sugestię!</string>
+    <string name="suggestion_rate_limit">Dziś wysłano już kilka sugestii. Spróbuj ponownie jutro.</string>
+    <string name="suggestion_error">Nie udało się wysłać sugestii. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="external_charge_options">Ładowanie zewnętrzne (eksperymentalne)</string>
+    <string name="external_charge_options_hint">Opcjonalne bezpośrednie lokalne sterowanie gniazdkiem Shelly Gen2+. Zwiększa liczbę cykli baterii. Wymaga niezależnego timera automatycznego włączania.</string>
+    <string name="plug_address">IP osobnego gniazdka Shelly</string>
+    <string name="plug_low" formatted="false">Wznów ładowanie przy (%)</string>
+    <string name="plug_high" formatted="false">Wstrzymaj ładowanie przy (%)</string>
+    <string name="plug_setup_warning">Użyj zgodnego gniazdka Shelly, które zasila TYLKO tę ładowarkę. W ustawieniach gniazdka włącz Auto ON (60–3600 sekund), ustaw stan po włączeniu zasilania na ON i wyłącz Auto OFF. Gniazdko musi już zezwalać na lokalne RPC bez uwierzytelniania. Nie wyłączaj zabezpieczeń, aby użyć tej funkcji. Ten eksperymentalny tryb działa tylko wtedy, gdy panel jest aktywny. W razie awarii timer gniazdka przywraca zasilanie. Lepiej używać systemowych limitów ładowania.</string>
+    <string name="plug_disable">Wyłącz</string>
+    <string name="plug_validate">Sprawdź i włącz</string>
+    <string name="plug_invalid">Wpisz prywatny adres IPv4 i progi 35–60 / 60–85 oddalone o co najmniej 15 punktów.</string>
+    <string name="plug_validation_failed">Nie udało się sprawdzić osobnego gniazdka, jego tożsamości, bieżącego stanu ON i niezależnego timera. Nic nie zmieniono.</string>
+    <string name="plug_configured">Gniazdko sprawdzone. Eksperymentalne sterowanie rusza, gdy panel jest aktywny.</string>
+    <string name="battery_high_charge_notice">Bateria jest prawie pełna. Dla ekranu stale podłączonego do zasilania włącz systemowy limit ładowania, jeśli jest dostępny.</string>
+    <string name="update_version">Wersja Companion: %1$s</string>
+    <string name="update_check">Sprawdź aktualizacje</string>
+    <string name="update_checking">Sprawdzanie aktualizacji…</string>
+    <string name="update_check_failed">Nie udało się sprawdzić aktualizacji w GitHub. Spróbuj ponownie później.</string>
+    <string name="update_current">Brak dostępnych aktualizacji.</string>
+    <string name="update_available">Dostępna jest wersja %1$s.</string>
+    <string name="update_install">Pobierz i zainstaluj</string>
+    <string name="update_downloading">Pobieranie i weryfikowanie aktualizacji…</string>
+    <string name="update_install_failed">Nie udało się przygotować tej aktualizacji. Spróbuj ponownie.</string>
+    <string name="update_panel_notice">Companion %1$s jest dostępny w ustawieniach aplikacji.</string>
 </resources>

@@ -127,4 +127,57 @@
     <string name="permissions_title">Zwei Berechtigungen</string>
     <string name="permissions_intro">DashHub nutzt die Kamera, um den Kopplungscode auf deinem PC zu scannen, und den Zugriff auf „Bitte nicht stören“, damit dein PC dieses Gerät stumm schalten kann. Beides kannst du später in den App-Einstellungen ändern.</string>
     <string name="not_now">Nicht jetzt</string>
+    <string name="thermal_protection">Adaptive Kühlung</string>
+    <string name="thermal_protection_hint">Verringert die Bildschirmhelligkeit, wenn der Akku oder Android heiß wird. Die Kühlung im kritischen Bereich greift immer.</string>
+    <string name="thermal_hot_notice">Die Temperatur von Akku oder Gerät ist hoch. DashHub hat die Bildschirmhelligkeit verringert.</string>
+    <string name="thermal_critical_notice">Gerät zu heiß. DashHub hat die Anzeige ausgesetzt. Zieh das Ladegerät ab, wenn das gefahrlos möglich ist, und lass das Gerät abkühlen. Verwende keinen aufgeblähten oder beschädigten Akku mehr.</string>
+    <string name="sleep_offline">Bildschirm ausschalten lassen, wenn der PC nicht erreichbar ist</string>
+    <string name="sleep_offline_hint">Nutzt das Android-Zeitlimit, statt einen schwarzen Bildschirm leuchten zu lassen. Wecke das Gerät wie gewohnt.</string>
+    <string name="sleep_idle">Bildschirm im Standby ausschalten lassen</string>
+    <string name="sleep_idle_hint">Nutzt im Standby das Android-Zeitlimit. Mit der Ein/Aus-Taste oder der üblichen Android-Geste weckst du das Gerät wieder.</string>
+    <string name="battery_temp_value">Akku: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Nicht verfügbar</string>
+    <string name="battery_state_charging">Lädt</string>
+    <string name="battery_state_full">Voll</string>
+    <string name="battery_state_not_charging">Lädt nicht</string>
+    <string name="battery_state_discharging">Entlädt</string>
+    <string name="charge_guide_samsung" formatted="false">Öffne auf kompatiblen Galaxy-Geräten „Akku“ → „Akkuschutz“ und wähle „Maximum“ (80–85% oder das niedrigste angebotene Limit).</string>
+    <string name="charge_guide_google" formatted="false">Öffne auf kompatiblen Pixel-Geräten „Akku“ → „Ladeoptimierung“ und wähle „Auf 80% begrenzen“. Beim Pixel Tablet kann der Schutz automatisch arbeiten.</string>
+    <string name="charge_guide_lenovo" formatted="false">Suche in den Einstellungen nach „Akkuschutz“ oder „Akkupflege“. Manche Lenovo-Tablets halten am Dauerstrom etwa 60%.</string>
+    <string name="charge_guide_asus">Suche nach „Battery Care“ und wähle ein niedrigeres Ladelimit, wenn verfügbar. Bypass-Laden hängt von Modell und App ab.</string>
+    <string name="charge_guide_sony">Prüfe die Einstellungen zur Akkupflege. „Heat Suppression Power Control“ hängt von Modell und App ab.</string>
+    <string name="charge_guide_generic">Suche in den Android-Einstellungen nach einem Ladelimit, Akkupflege oder Ladeschutz. Wähle für einen festen Bildschirm das niedrigste native Limit, das für dich praktikabel ist.</string>
+    <string name="charge_limit_disclaimer">DashHub überwacht den Akkuzustand, kann ein natives Ladelimit oder Bypass-Laden aber weder prüfen noch erzwingen. Prüfe die Einstellungen deines Geräts. Verwende niemals einen aufgeblähten Akku.</string>
+    <string name="open_battery_settings">Android-Akkueinstellungen öffnen</string>
+    <string name="advanced_charge_options">Erweiterte Ladesteuerung</string>
+    <string name="advanced_charge_options_hint">Optionales externes Tool (Amply). Kompatible Geräte können ADB oder Shizuku ohne Root nutzen. Prüfe zuerst die Liste der unterstützten Geräte.</string>
+    <string name="suggestions">Vorschläge</string>
+    <string name="suggestion_privacy">Sende einen Vorschlag direkt an das DashHub-Team. Deine Nachricht, die App-Version, die Sprache und die Android-Version werden an unsere Website und einen privaten Discord-Kanal gesendet. Du brauchst kein Konto. Wir können nicht antworten. Gib keine persönlichen Daten an.</string>
+    <string name="suggestion_hint">Dein Vorschlag</string>
+    <string name="suggestion_send">Vorschlag senden</string>
+    <string name="suggestion_sent">Danke für deinen Vorschlag!</string>
+    <string name="suggestion_rate_limit">Du hast heute schon mehrere Vorschläge gesendet. Versuche es morgen wieder.</string>
+    <string name="suggestion_error">Dein Vorschlag konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="external_charge_options">Externes Laden (experimentell)</string>
+    <string name="external_charge_options_hint">Optionale direkte lokale Steuerung einer Shelly-Steckdose (Gen2+). Verursacht zusätzliche Ladezyklen. Erfordert einen unabhängigen Timer zum automatischen Einschalten.</string>
+    <string name="plug_address">IP der dedizierten Shelly-Steckdose</string>
+    <string name="plug_low" formatted="false">Laden fortsetzen bei (%)</string>
+    <string name="plug_high" formatted="false">Laden pausieren bei (%)</string>
+    <string name="plug_setup_warning">Verwende eine kompatible Shelly-Steckdose, die NUR dieses Ladegerät versorgt. Aktiviere in den Einstellungen der Steckdose „Auto ON“ (60–3600 Sekunden), stelle den Zustand nach dem Einschalten auf ON und deaktiviere „Auto OFF“. Die Steckdose muss lokales RPC bereits ohne Authentifizierung erlauben. Schalte für diese Funktion keine Sicherheitsfunktionen ab. Dieser experimentelle Modus funktioniert nur, solange das Dashboard aktiv ist. Bei einem Fehler stellt der Timer der Steckdose die Stromversorgung wieder her. Native Ladelimits sind vorzuziehen.</string>
+    <string name="plug_disable">Deaktivieren</string>
+    <string name="plug_validate">Prüfen und aktivieren</string>
+    <string name="plug_invalid">Gib eine private IPv4-Adresse und Schwellenwerte von 35–60 / 60–85 mit mindestens 15 Punkten Abstand ein.</string>
+    <string name="plug_validation_failed">Die dedizierte Steckdose, ihre Identität, der aktuelle ON-Zustand und der unabhängige Timer konnten nicht geprüft werden. Es wurde nichts geändert.</string>
+    <string name="plug_configured">Steckdose geprüft. Die experimentelle Steuerung startet, sobald das Dashboard aktiv ist.</string>
+    <string name="battery_high_charge_notice">Der Akku ist fast voll. Aktiviere für einen dauerhaft eingesteckten Bildschirm ein natives Ladelimit, falls verfügbar.</string>
+    <string name="update_version">Companion-Version %1$s</string>
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_check_failed">GitHub konnte nicht auf Updates geprüft werden. Versuche es später erneut.</string>
+    <string name="update_current">Kein Update verfügbar.</string>
+    <string name="update_available">Version %1$s ist verfügbar.</string>
+    <string name="update_install">Herunterladen und installieren</string>
+    <string name="update_downloading">Update wird heruntergeladen und geprüft…</string>
+    <string name="update_install_failed">Das Update konnte nicht vorbereitet werden. Versuche es erneut.</string>
+    <string name="update_panel_notice">Companion %1$s ist in den App-Einstellungen verfügbar.</string>
 </resources>

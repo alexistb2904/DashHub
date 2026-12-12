@@ -127,4 +127,57 @@
     <string name="permissions_title">Два разрешения</string>
     <string name="permissions_intro">DashHub использует камеру, чтобы сканировать код сопряжения на ПК, и доступ к режиму «Не беспокоить», чтобы ПК мог включать на устройстве беззвучный режим. Оба разрешения можно изменить позже в настройках приложения.</string>
     <string name="not_now">Не сейчас</string>
+    <string name="thermal_protection">Адаптивное охлаждение</string>
+    <string name="thermal_protection_hint">Снижает яркость экрана, когда батарея или Android нагреваются. Критическая защита от перегрева работает всегда.</string>
+    <string name="thermal_hot_notice">Батарея или устройство сильно нагрелись. DashHub снизил яркость экрана.</string>
+    <string name="thermal_critical_notice">Устройство перегрелось. DashHub отключил показ. Отсоедините зарядное устройство, если это безопасно, и дайте устройству остыть. Не пользуйтесь вздувшейся или повреждённой батареей.</string>
+    <string name="sleep_offline">Разрешить выключение экрана, когда ПК недоступен</string>
+    <string name="sleep_offline_hint">Вместо чёрного включённого экрана действует тайм-аут Android. Включайте устройство как обычно.</string>
+    <string name="sleep_idle">Разрешить выключение экрана в ожидании</string>
+    <string name="sleep_idle_hint">В ожидании действует тайм-аут Android. Чтобы вернуться, нажмите кнопку питания или включите экран привычным жестом Android.</string>
+    <string name="battery_temp_value">Батарея: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Недоступно</string>
+    <string name="battery_state_charging">Заряжается</string>
+    <string name="battery_state_full">Заряжена</string>
+    <string name="battery_state_not_charging">Не заряжается</string>
+    <string name="battery_state_discharging">Разряжается</string>
+    <string name="charge_guide_samsung" formatted="false">На совместимых устройствах Galaxy откройте «Батарея» → «Защита батареи» и выберите «Максимум» (80–85% или самый низкий из предложенных пределов).</string>
+    <string name="charge_guide_google" formatted="false">На совместимых Pixel откройте «Батарея» → «Оптимизация зарядки» и выберите «Ограничить до 80%». На Pixel Tablet защита может включаться автоматически.</string>
+    <string name="charge_guide_lenovo" formatted="false">Найдите в настройках пункт «Защита батареи» или «Обслуживание батареи». Некоторые планшеты Lenovo при постоянном питании держат заряд около 60%.</string>
+    <string name="charge_guide_asus">Найдите Battery Care и выберите более низкий предел зарядки, если он есть. Питание в обход батареи зависит от модели и приложения.</string>
+    <string name="charge_guide_sony">Проверьте настройки ухода за батареей. Функция Heat Suppression Power Control зависит от модели и приложения.</string>
+    <string name="charge_guide_generic">Найдите в настройках Android предел зарядки, уход за батареей или защиту зарядки. Для отдельного экрана выберите самый низкий подходящий вам предел.</string>
+    <string name="charge_limit_disclaimer">DashHub следит за состоянием батареи, но не может проверить или обеспечить работу встроенного предела зарядки или питания в обход батареи. Проверьте настройки устройства. Никогда не пользуйтесь вздувшейся батареей.</string>
+    <string name="open_battery_settings">Открыть настройки батареи Android</string>
+    <string name="advanced_charge_options">Расширенное управление зарядкой</string>
+    <string name="advanced_charge_options_hint">Необязательный сторонний инструмент (Amply). На совместимых устройствах он может работать через ADB или Shizuku без root. Сначала проверьте список поддерживаемых устройств.</string>
+    <string name="suggestions">Предложения</string>
+    <string name="suggestion_privacy">Отправьте предложение напрямую команде DashHub. Ваше сообщение, версия приложения, язык и версия Android передаются на наш сайт и в закрытый канал Discord. Аккаунт не нужен. Ответить мы не сможем. Не указывайте личные данные.</string>
+    <string name="suggestion_hint">Ваше предложение</string>
+    <string name="suggestion_send">Отправить предложение</string>
+    <string name="suggestion_sent">Спасибо за предложение!</string>
+    <string name="suggestion_rate_limit">Сегодня вы уже отправили несколько предложений. Повторите попытку завтра.</string>
+    <string name="suggestion_error">Не удалось отправить предложение. Проверьте подключение и повторите попытку.</string>
+    <string name="external_charge_options">Внешняя зарядка (экспериментально)</string>
+    <string name="external_charge_options_hint">Необязательное прямое локальное управление розеткой Shelly Gen2+. Добавляет циклы батареи. Нужен независимый таймер автовключения.</string>
+    <string name="plug_address">IP-адрес выделенной розетки Shelly</string>
+    <string name="plug_low" formatted="false">Возобновлять зарядку при (%)</string>
+    <string name="plug_high" formatted="false">Приостанавливать зарядку при (%)</string>
+    <string name="plug_setup_warning">Используйте совместимую розетку Shelly, от которой питается ТОЛЬКО это зарядное устройство. В настройках розетки включите Auto ON (60–3600 секунд), задайте состояние ON при подаче питания и отключите Auto OFF. Розетка уже должна разрешать локальный RPC без аутентификации. Не отключайте защиту ради этой функции. Этот экспериментальный режим работает, только пока панель активна. При сбое таймер розетки возвращает питание. Лучше использовать встроенный предел зарядки.</string>
+    <string name="plug_disable">Отключить</string>
+    <string name="plug_validate">Проверить и включить</string>
+    <string name="plug_invalid">Введите частный адрес IPv4 и пороги 35–60 / 60–85 с разницей не менее 15 пунктов.</string>
+    <string name="plug_validation_failed">Не удалось проверить выделенную розетку, её идентификатор, текущее состояние ON и независимый таймер. Ничего не изменено.</string>
+    <string name="plug_configured">Розетка проверена. Экспериментальное управление начнётся, когда панель станет активной.</string>
+    <string name="battery_high_charge_notice">Батарея почти полностью заряжена. Если экран постоянно подключён к питанию, включите встроенный предел зарядки, если он есть.</string>
+    <string name="update_version">Версия Companion: %1$s</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_check_failed">Не удалось проверить обновления на GitHub. Повторите попытку позже.</string>
+    <string name="update_current">Обновлений нет.</string>
+    <string name="update_available">Доступна версия %1$s.</string>
+    <string name="update_install">Скачать и установить</string>
+    <string name="update_downloading">Скачивание и проверка обновления…</string>
+    <string name="update_install_failed">Не удалось подготовить обновление. Повторите попытку.</string>
+    <string name="update_panel_notice">Companion %1$s доступен в настройках приложения.</string>
 </resources>

@@ -127,4 +127,57 @@
     <string name="permissions_title">Dua izin</string>
     <string name="permissions_intro">DashHub menggunakan kamera untuk memindai kode penyambungan di PC Anda, dan akses Jangan Ganggu agar PC Anda dapat mengalihkan perangkat ini ke mode senyap. Anda dapat mengubah keduanya nanti di pengaturan aplikasi.</string>
     <string name="not_now">Lain kali</string>
+    <string name="thermal_protection">Pendinginan adaptif</string>
+    <string name="thermal_protection_hint">Mengurangi kecerahan layar saat baterai atau Android panas. Pendinginan kritis selalu berlaku.</string>
+    <string name="thermal_hot_notice">Suhu baterai atau perangkat tinggi. DashHub telah mengurangi kecerahan layar.</string>
+    <string name="thermal_critical_notice">Perangkat terlalu panas. DashHub telah menghentikan tampilan. Cabut pengisi daya jika aman dan biarkan perangkat mendingin. Jangan gunakan baterai yang menggembung atau rusak.</string>
+    <string name="sleep_offline">Izinkan layar mati saat PC offline</string>
+    <string name="sleep_offline_hint">Menggunakan waktu tunggu layar Android, bukan membiarkan layar hitam tetap menyala. Bangunkan perangkat seperti biasa.</string>
+    <string name="sleep_idle">Izinkan layar mati saat siaga</string>
+    <string name="sleep_idle_hint">Menggunakan waktu tunggu layar Android saat siaga. Tekan tombol daya atau gunakan gestur bangun Android yang biasa untuk kembali.</string>
+    <string name="battery_temp_value">Baterai: %1$.1f °C</string>
+    <string name="battery_data_unavailable">Tidak tersedia</string>
+    <string name="battery_state_charging">Mengisi daya</string>
+    <string name="battery_state_full">Penuh</string>
+    <string name="battery_state_not_charging">Tidak mengisi daya</string>
+    <string name="battery_state_discharging">Daya berkurang</string>
+    <string name="charge_guide_samsung" formatted="false">Di perangkat Galaxy yang kompatibel, buka Baterai → Perlindungan baterai dan pilih Maksimum (80–85% atau batas terendah yang ditawarkan).</string>
+    <string name="charge_guide_google" formatted="false">Di Pixel yang kompatibel, buka Baterai → Pengoptimalan pengisian daya dan pilih Batasi hingga 80%. Perlindungan di Pixel Tablet dapat berjalan otomatis.</string>
+    <string name="charge_guide_lenovo" formatted="false">Cari Perlindungan baterai atau Pemeliharaan baterai di Pengaturan. Beberapa tablet Lenovo dapat bertahan di sekitar 60% saat terus tercolok.</string>
+    <string name="charge_guide_asus">Cari Battery Care dan pilih batas pengisian daya yang lebih rendah jika tersedia. Pengisian bypass bergantung pada model dan aplikasinya.</string>
+    <string name="charge_guide_sony">Periksa pengaturan perawatan baterai. Heat Suppression Power Control bergantung pada model dan aplikasinya.</string>
+    <string name="charge_guide_generic">Cari batas pengisian baterai, perawatan baterai, atau perlindungan pengisian daya di pengaturan Android. Untuk layar khusus, pilih batas bawaan terendah yang masih nyaman dipakai.</string>
+    <string name="charge_limit_disclaimer">DashHub memantau kondisi baterai, tetapi tidak dapat memeriksa atau memaksakan batas pengisian bawaan maupun pengisian bypass. Periksa pengaturan perangkat Anda. Jangan pernah menggunakan baterai yang menggembung.</string>
+    <string name="open_battery_settings">Buka pengaturan baterai Android</string>
+    <string name="advanced_charge_options">Kontrol pengisian daya lanjutan</string>
+    <string name="advanced_charge_options_hint">Alat eksternal opsional (Amply). Perangkat yang kompatibel dapat memakai ADB atau Shizuku tanpa root. Periksa dulu daftar dukungannya.</string>
+    <string name="suggestions">Saran</string>
+    <string name="suggestion_privacy">Kirim saran langsung ke tim DashHub. Pesan Anda, versi aplikasi, bahasa, dan versi Android dikirim ke situs kami dan channel Discord pribadi. Tidak perlu akun. Kami tidak dapat membalas. Jangan sertakan informasi pribadi.</string>
+    <string name="suggestion_hint">Saran Anda</string>
+    <string name="suggestion_send">Kirim saran</string>
+    <string name="suggestion_sent">Terima kasih atas saran Anda!</string>
+    <string name="suggestion_rate_limit">Anda sudah mengirim beberapa saran hari ini. Coba lagi besok.</string>
+    <string name="suggestion_error">Saran Anda tidak dapat dikirim. Periksa koneksi Anda, lalu coba lagi.</string>
+    <string name="external_charge_options">Pengisian daya eksternal (eksperimental)</string>
+    <string name="external_charge_options_hint">Kontrol lokal langsung untuk steker Shelly Gen2+, opsional. Menambah siklus baterai. Memerlukan timer nyala otomatis yang terpisah.</string>
+    <string name="plug_address">IP steker Shelly khusus</string>
+    <string name="plug_low" formatted="false">Lanjutkan pengisian daya pada (%)</string>
+    <string name="plug_high" formatted="false">Jeda pengisian daya pada (%)</string>
+    <string name="plug_setup_warning">Gunakan steker Shelly kompatibel yang HANYA memberi daya ke pengisi daya ini. Di pengaturan steker, aktifkan Auto ON (60–3600 detik), setel status saat daya masuk ke ON, dan nonaktifkan Auto OFF. Steker harus sudah mengizinkan RPC lokal tanpa autentikasi. Jangan nonaktifkan keamanan untuk memakai fitur ini. Mode eksperimental ini hanya berfungsi selama dasbor aktif. Timer steker memulihkan daya jika terjadi kegagalan. Batas pengisian bawaan lebih disarankan.</string>
+    <string name="plug_disable">Nonaktifkan</string>
+    <string name="plug_validate">Validasi dan aktifkan</string>
+    <string name="plug_invalid">Masukkan alamat IPv4 privat dan ambang 35–60 / 60–85 dengan selisih minimal 15 poin.</string>
+    <string name="plug_validation_failed">Steker khusus, identitasnya, status ON saat ini, dan timer terpisahnya tidak dapat divalidasi. Tidak ada yang diubah.</string>
+    <string name="plug_configured">Steker terverifikasi. Kontrol eksperimental dimulai saat dasbor aktif.</string>
+    <string name="battery_high_charge_notice">Baterai hampir penuh. Untuk layar yang selalu tercolok, aktifkan batas pengisian bawaan jika tersedia.</string>
+    <string name="update_version">Companion versi %1$s</string>
+    <string name="update_check">Periksa pembaruan</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_check_failed">Tidak dapat memeriksa pembaruan di GitHub. Coba lagi nanti.</string>
+    <string name="update_current">Tidak ada pembaruan.</string>
+    <string name="update_available">Versi %1$s tersedia.</string>
+    <string name="update_install">Download dan instal</string>
+    <string name="update_downloading">Mendownload dan memverifikasi pembaruan…</string>
+    <string name="update_install_failed">Pembaruan ini tidak dapat disiapkan. Coba lagi.</string>
+    <string name="update_panel_notice">Companion %1$s tersedia di pengaturan aplikasi.</string>
 </resources>
