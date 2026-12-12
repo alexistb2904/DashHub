@@ -169,4 +169,5 @@
     <string name="plug_invalid">Enter a private IPv4 address and thresholds 35–60 / 60–85 with at least 15 points between them.</string>
     <string name="plug_validation_failed">Could not validate the dedicated plug, its identity, current ON state and independent timer. No changes were made.</string>
     <string name="plug_configured">Plug verified. Experimental control starts when the dashboard is active.</string>
+    <string name="battery_high_charge_notice">Battery is near full charge. For a permanently plugged-in display, enable a native charge limit if available.</string>
 </resources>

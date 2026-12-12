@@ -11,9 +11,9 @@ internal fun privatePlugAddress(raw: String): String? {
     val parts = raw.trim().split('.')
     if (parts.size != 4 || parts.any { it.isEmpty() || it.length > 3 || it.any { c -> c !in '0'..'9' } }) return null
     val values = parts.map { it.toIntOrNull()?.takeIf { n -> n in 0..255 } ?: return null }
-    val private = values[0] == 10 || (values[0] == 172 && values[1] in 16..31) ||
+    val isPrivate = values[0] == 10 || (values[0] == 172 && values[1] in 16..31) ||
         (values[0] == 192 && values[1] == 168)
-    return if (private && values.last() in 1..254) values.joinToString(".") else null
+    return if (isPrivate && values.last() in 1..254) values.joinToString(".") else null
 }
 
 internal fun validChargeWindow(low: Int, high: Int) = low in 35..60 && high in 60..85 && high - low >= 15
@@ -40,7 +40,7 @@ internal class ChargeControlStore(context: Context) {
     }
     fun telemetry(): JSONObject {
         val config = read() ?: return JSONObject().put("mode", "monitor")
-        val fresh = System.currentTimeMillis() - prefs.getLong("updated", 0) in 0..120_000L
+        val fresh = System.currentTimeMillis() - prefs.getLong("updated", 0) in 0L..120_000L
         return JSONObject().put("mode", "shelly").put("low", config.low).put("high", config.high)
             .put("status", if (fresh) prefs.getString("status", "waiting") else "waiting")
     }

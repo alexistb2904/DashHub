@@ -201,5 +201,6 @@
   "android.shelly_charging": "Outlet on",
   "android.shelly_holding": "Timed charging pause",
   "android.shelly_failsafe": "Power restored, waiting for next cycle",
-  "android.shelly_unavailable": "Unavailable"
+  "android.shelly_unavailable": "Unavailable",
+  "android.battery_high_charge_warning": "Repeated samples above 90% while using Companion. Consider a native charge limit for a dedicated display."
 }

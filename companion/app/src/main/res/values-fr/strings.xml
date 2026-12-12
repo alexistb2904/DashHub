@@ -169,4 +169,5 @@
     <string name="plug_invalid">Saisissez une IPv4 privée et des seuils 35–60 / 60–85 séparés d’au moins 15 points.</string>
     <string name="plug_validation_failed">Impossible de vérifier la prise dédiée, son identité, son état ON et son minuteur indépendant. Aucun réglage modifié.</string>
     <string name="plug_configured">Prise vérifiée. Le contrôle expérimental démarre avec le tableau de bord.</string>
+    <string name="battery_high_charge_notice">La batterie est presque pleine. Pour un écran branché en permanence, activez une limite de charge native si elle est disponible.</string>
 </resources>

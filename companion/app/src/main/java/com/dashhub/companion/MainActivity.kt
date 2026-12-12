@@ -504,7 +504,8 @@ class MainActivity : AppCompatActivity() {
         floor = sliderRow(battery, R.string.battery_floor, R.string.battery_floor_hint, "batteryFloor", prefs, 5, 95, 5)
         floor.visibility = if (prefs.optBoolean("batteryProtection")) View.VISIBLE else View.GONE
         switchRow(battery, R.string.thermal_protection, R.string.thermal_protection_hint, "thermalProtection", prefs)
-        val reading = BatteryHealth(this).read()
+        val batteryHealth = BatteryHealth(this)
+        val reading = batteryHealth.read()
         val summary = column().apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
         val temp = reading.temperatureDeciC?.let { getString(R.string.battery_temp_value, it / 10.0) } ?: getString(R.string.battery_data_unavailable)
         val state = when (reading.status) {
@@ -515,6 +516,9 @@ class MainActivity : AppCompatActivity() {
             else -> R.string.battery_data_unavailable
         }
         summary.addView(text(temp + " · " + getString(state), M.style.TextAppearance_Material3_BodyMedium))
+        if (reading.plugged == true && (reading.level ?: 0) >= 95) {
+            summary.addView(text(getString(R.string.battery_high_charge_notice), M.style.TextAppearance_Material3_BodySmall, muted = true), full(top = 8))
+        }
         val guide = when (chargeGuide(Build.MANUFACTURER)) {
             "samsung" -> R.string.charge_guide_samsung
             "google" -> R.string.charge_guide_google

@@ -95,6 +95,8 @@ class PanelActivity : Activity() {
     private val chargeBusy = java.util.concurrent.atomic.AtomicBoolean(false)
     private var lastChargeCheck = -60_000L
     private var thermalStage = 0
+    private var thermalObserver: SystemThermalObserver? = null
+    private var highChargeNoticeShown = false
     private lateinit var heatNotice: TextView
     private var timersPaused = false
 
@@ -380,7 +382,11 @@ class PanelActivity : Activity() {
     private fun refreshBatteryGuard() {
         if (!active || !::heatNotice.isInitialized) return
         val reading = health.read()
-        health.observe(reading)
+        val history = health.observe(reading)
+        if (!highChargeNoticeShown && reading.plugged == true && (reading.level ?: 0) >= 95 && history.optInt("above90Samples") >= 12) {
+            highChargeNoticeShown = true
+            android.widget.Toast.makeText(this, R.string.battery_high_charge_notice, android.widget.Toast.LENGTH_LONG).show()
+        }
         val now = SystemClock.elapsedRealtime()
         val chargeConfig = chargeStore.read()
         if (chargeConfig != null && (now - lastChargeCheck >= 60_000L ||
@@ -735,6 +741,10 @@ class PanelActivity : Activity() {
             registerReceiver(power, filter, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(power, filter)
         powerRegistered = true
+        if (Build.VERSION.SDK_INT >= 29) {
+            thermalObserver = SystemThermalObserver(this) { handler.post { refreshBatteryGuard() } }
+            runCatching { thermalObserver?.start() }
+        }
         handler.post(idleTick)
         handler.post(batteryTick)
         handler.post(probe)
@@ -749,6 +759,8 @@ class PanelActivity : Activity() {
         probeGeneration++
         handler.removeCallbacks(idleTick)
         handler.removeCallbacks(batteryTick)
+        if (Build.VERSION.SDK_INT >= 29) runCatching { thermalObserver?.stop() }
+        thermalObserver = null
         resumePanelWork()
         handler.removeCallbacks(probe)
         handler.removeCallbacks(sync)

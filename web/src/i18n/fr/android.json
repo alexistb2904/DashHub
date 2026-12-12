@@ -201,5 +201,6 @@
   "android.shelly_charging": "Prise allumée",
   "android.shelly_holding": "Pause de charge temporisée",
   "android.shelly_failsafe": "Alimentation rétablie, attente du prochain cycle",
-  "android.shelly_unavailable": "Indisponible"
+  "android.shelly_unavailable": "Indisponible",
+  "android.battery_high_charge_warning": "Plusieurs mesures au-dessus de 90 % pendant l’utilisation de Companion. Envisagez une limite de charge native pour un écran dédié."
 }

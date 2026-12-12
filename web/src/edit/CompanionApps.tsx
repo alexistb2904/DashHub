@@ -262,6 +262,7 @@ function BatteryDetails({ health }: { health: BatteryHealth }) {
         {[350, 400, 450].map((v) => <line key={v} x1={0} x2={240} y1={60 - v / 10} y2={60 - v / 10} stroke="currentColor" opacity={0.14} stroke-dasharray="3 3" />)}
         {hourly.map((v, i) => v == null ? null : <circle key={i} cx={5 + i * 10} cy={Math.max(3, Math.min(57, 60 - v / 10))} r={2.5} fill="currentColor" />)}
       </svg>}
+      {health.plugged && (history.above90Samples ?? 0) >= 12 && <p class="hint warn" role="status">{label("battery_high_charge_warning")}</p>}
       <p class="hint">{label("battery_history_hint")}</p>
     </>}
   </>;

@@ -164,6 +164,15 @@ internal class BatteryHealth(context: Context) {
     }
 }
 
+/** API 29-only type isolated so Android 8/9 never instantiate it. */
+@androidx.annotation.RequiresApi(29)
+internal class SystemThermalObserver(context: Context, onChange: () -> Unit) {
+    private val manager = context.getSystemService(PowerManager::class.java)
+    private val listener = PowerManager.OnThermalStatusChangedListener { onChange() }
+    fun start() { manager?.addThermalStatusListener(listener) }
+    fun stop() { manager?.removeThermalStatusListener(listener) }
+}
+
 internal fun chargeGuide(manufacturer: String): String = when (manufacturer.lowercase(java.util.Locale.ROOT)) {
     "samsung" -> "samsung"
     "google" -> "google"
