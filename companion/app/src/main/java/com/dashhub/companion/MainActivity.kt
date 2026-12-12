@@ -651,7 +651,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun usbHelp() {
         MaterialAlertDialogBuilder(this).setTitle(R.string.usb_connection).setMessage(R.string.usb_connection_help)
-            .setPositiveButton(android.R.string.ok, null).show()
+            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.developer_settings) { _, _ -> openDeveloperSettings() }.show()
+    }
+
+    // Developer options only exist once Build number was tapped, so start from About phone until then.
+    private fun openDeveloperSettings() {
+        val enabled = Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+        val screens = listOfNotNull(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.takeIf { enabled },
+            Settings.ACTION_DEVICE_INFO_SETTINGS, Settings.ACTION_SETTINGS)
+        screens.firstOrNull { runCatching { startActivity(Intent(it)) }.isSuccess }
     }
 
     private fun forget() {

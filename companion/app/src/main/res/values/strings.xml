@@ -39,8 +39,10 @@
     <string name="address_help">Paste the pairing link from your PC, or the address of its dashboard. Both devices must be on the same network.</string>
     <string name="address_error">Enter the link or the address shown in DashHub on your PC.</string>
     <string name="connect_action">Connect</string>
-    <string name="usb_connection">USB or wireless debugging</string>
-    <string name="usb_connection_help">On your PC, open DashHub, then Settings, Companion Apps. Plug in a data cable and turn on USB debugging, or on Android 11 and later use Wireless debugging in Developer options. Start the connection on the PC, then confirm it here. Pairing over Wi-Fi needs none of this.</string>
+    <string name="usb_connection">Connect with a cable or wireless debugging</string>
+    <string name="developer_settings">Open Android settings</string>
+    <string name="close">Close</string>
+    <string name="usb_connection_help">Only worth it for a screen that stays plugged into the PC. For normal use, close this and pair over Wi-Fi with the code.\n\n<b>Turn on debugging (once)</b>\n1. In Android settings, open About phone and tap Build number 7 times.\n2. Open Developer options (often under System) and turn on USB debugging, or Wireless debugging.\n\n<b>With a USB cable</b>\n1. Plug the phone into the PC with a data cable.\n2. On the PC, open DashHub, then Settings, Companion Apps, USB, and choose Find devices.\n3. Tap Allow on the phone, then choose Open DashHub on the PC (or Install if the app is missing).\n\n<b>With wireless debugging (Android 11 and later)</b>\n1. In Wireless debugging, tap Pair device with pairing code.\n2. On the PC, under ADB over Wi-Fi, enter the address and code shown on the phone and choose Pair.\n3. Enter the IP address and port from the main Wireless debugging screen, choose Connect, then Open DashHub.\n\nWhen this app asks, confirm the connection.</string>
     <string name="scan_instruction">Point the camera at the code on your PC.</string>
     <string name="scan_wrong_code">This is not a DashHub pairing code. On your PC, open Settings, Companion Apps, Pair an Android device.</string>
     <string name="scan_camera_error">Camera unavailable. You can enter the link or address instead.</string>

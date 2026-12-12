@@ -39,8 +39,10 @@
     <string name="address_help">Collez le lien d’association affiché par votre PC, ou l’adresse de son tableau de bord. Les deux appareils doivent être sur le même réseau.</string>
     <string name="address_error">Saisissez le lien ou l’adresse affichés dans DashHub sur votre PC.</string>
     <string name="connect_action">Se connecter</string>
-    <string name="usb_connection">USB ou débogage sans fil</string>
-    <string name="usb_connection_help">Sur votre PC, ouvrez DashHub, puis Réglages, Applications compagnons. Branchez un câble de données et activez le débogage USB, ou utilisez le débogage sans fil dans les Options pour les développeurs (Android 11 et plus). Lancez la connexion sur le PC, puis confirmez ici. L’association en Wi-Fi n’a besoin de rien de tout ça.</string>
+    <string name="usb_connection">Connexion par câble ou débogage sans fil</string>
+    <string name="developer_settings">Ouvrir les paramètres Android</string>
+    <string name="close">Fermer</string>
+    <string name="usb_connection_help">Utile seulement pour un écran qui reste branché au PC. Pour un usage normal, fermez ceci et associez en Wi-Fi avec le code.\n\n<b>Activer le débogage (une seule fois)</b>\n1. Dans les paramètres Android, ouvrez À propos du téléphone et touchez 7 fois Numéro de build.\n2. Ouvrez Options pour les développeurs (souvent dans Système) et activez Débogage USB, ou Débogage sans fil.\n\n<b>Avec un câble USB</b>\n1. Branchez le téléphone au PC avec un câble de données.\n2. Sur le PC, ouvrez DashHub, puis Réglages, Applications compagnons, USB, et choisissez Chercher des appareils.\n3. Touchez Autoriser sur le téléphone, puis choisissez Ouvrir DashHub sur le PC (ou Installer si l’appli manque).\n\n<b>Avec le débogage sans fil (Android 11 et plus)</b>\n1. Dans Débogage sans fil, touchez Associer l’appareil avec un code d’association.\n2. Sur le PC, dans ADB en Wi-Fi, saisissez l’adresse et le code affichés sur le téléphone et choisissez Associer.\n3. Saisissez l’adresse IP et le port de l’écran principal Débogage sans fil, choisissez Connecter, puis Ouvrir DashHub.\n\nQuand cette appli vous le demande, confirmez la connexion.</string>
     <string name="scan_instruction">Pointez la caméra vers le code affiché sur votre PC.</string>
     <string name="scan_wrong_code">Ce n’est pas un code d’association DashHub. Sur votre PC, ouvrez Réglages, Applications compagnons, Associer un appareil Android.</string>
     <string name="scan_camera_error">Caméra indisponible. Vous pouvez saisir le lien ou l’adresse à la place.</string>
