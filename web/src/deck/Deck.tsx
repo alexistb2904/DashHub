@@ -435,7 +435,7 @@ export function Deck() {
           </button>
         )}
         {companionScreen && !editing.value ? (
-          <a class="rail-btn rail-editor" href="/_companion/settings" data-noswipe aria-label={t("android.screen_settings")} title={t("android.screen_settings")}>
+          <a class="rail-btn rail-editor rail-companion" href="/_companion/settings" data-noswipe aria-label={t("android.screen_settings")} title={t("android.screen_settings")}>
             <Icon name="settings" size={22} />
           </a>
         ) : access.value === "admin" && (

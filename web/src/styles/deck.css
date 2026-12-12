@@ -213,6 +213,18 @@ button {
   box-shadow: 0 12px 0 var(--shell);
 }
 
+/* The companion app's way back to its own settings stays in sight too, just before the role. */
+.rail-companion {
+  position: sticky;
+  bottom: 0;
+  background: var(--shell);
+  box-shadow: 0 12px 0 var(--shell);
+}
+
+.rail-companion:has(+ .rail-view) {
+  bottom: calc(var(--rail, 60px) - 8px);
+}
+
 .rail-view + .rail-off {
   margin-top: 0;
 }
@@ -290,6 +302,16 @@ button {
   right: 0;
   bottom: auto;
   box-shadow: 12px 0 0 var(--shell);
+}
+
+.deck:is([data-side="top"], [data-side="bottom"]) .rail-companion {
+  right: 0;
+  bottom: auto;
+  box-shadow: 12px 0 0 var(--shell);
+}
+
+.deck:is([data-side="top"], [data-side="bottom"]) .rail-companion:has(+ .rail-view) {
+  right: calc(var(--rail, 60px) - 8px);
 }
 
 .deck.immersive {
