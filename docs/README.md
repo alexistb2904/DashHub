@@ -4,6 +4,7 @@
 | ---------------------------------- | --------------------------------------------------------------------------- |
 | [SETUP.md](SETUP.md)               | Installing DashHub, the first-run assistant, themes and platform support    |
 | [SCREENS.md](SCREENS.md)           | Which screens work: Cast displays, browsers, Echo Show                      |
+| [ANDROID.md](ANDROID.md)           | The Android Companion app: pairing, dedicated tablet mode, USB and ADB      |
 | [AI_AGENTS.md](AI_AGENTS.md)       | Following AI coding agents from the Hub and installing their hooks          |
 | [DISCORD.md](DISCORD.md)           | Linking Discord, step by step                                               |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | Every other app and device: streaming, music, smart home, network, batteries |
