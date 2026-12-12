@@ -102,6 +102,8 @@ const VERSUS = [
 	},
 ];
 
+const widths = (name: string) => `/home/${name}-800.webp 800w, /home/${name}-1200.webp 1200w, /home/${name}-1600.webp 1600w, /home/${name}.webp 2400w`;
+
 function Arrow() {
 	return (
 		<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -145,8 +147,10 @@ function Pages() {
 									key={p.id}
 									className={i === at ? "on" : undefined}
 									src={`/home/job-${p.id}.webp`}
-									width="1600"
-									height="900"
+									srcSet={widths(`job-${p.id}`)}
+									sizes="(max-width: 1000px) 100vw, 950px"
+									width="2400"
+									height="1350"
 									loading="lazy"
 									decoding="async"
 									alt={i === at ? p.alt : ""}
@@ -361,11 +365,17 @@ export function LandingBody() {
 					</p>
 				</div>
 				<picture className="hero-shot rise">
-					<source media="(max-width: 700px)" srcSet="/home/hero-tall.webp" width="1080" height="1350" />
+					<source
+						media="(max-width: 700px)"
+						srcSet="/home/hero-tall-720.webp 720w, /home/hero-tall-1080.webp 1080w, /home/hero-tall.webp 1440w"
+						sizes="100vw"
+						width="1440"
+						height="1800"
+					/>
 					<img
 						src="/home/hero.webp"
-						srcSet="/home/hero-1200.webp 1200w, /home/hero.webp 2400w"
-						sizes="(max-width: 1000px) 100vw, min(70vw, 930px)"
+						srcSet={widths("hero")}
+						sizes="(max-width: 1000px) 100vw, min(70vw, 980px)"
 						width="2400"
 						height="1350"
 						fetchPriority="high"
@@ -439,8 +449,10 @@ export function LandingBody() {
 					<div className="reveal">
 						<img
 							src="/home/family.webp"
-							width="1920"
-							height="1080"
+							srcSet={widths("family")}
+							sizes="(max-width: 1000px) 100vw, 620px"
+							width="2400"
+							height="1350"
 							loading="lazy"
 							decoding="async"
 							alt="A tablet, a phone and a Google Nest Hub, each showing a DashHub page, around a laptop with the editor open."
@@ -461,8 +473,10 @@ export function LandingBody() {
 				<img
 					className="reveal"
 					src="/home/agents.webp"
-					width="1920"
-					height="1080"
+					srcSet={widths("agents")}
+					sizes="(max-width: 1000px) 100vw, 730px"
+					width="2400"
+					height="1350"
 					loading="lazy"
 					decoding="async"
 					alt="A Nest Hub listing AI agent sessions. Claude is waiting for permission to run a command, with Allow, Deny and Allow for this session keys."
@@ -568,7 +582,7 @@ export function LandingBody() {
 				<figure className="reveal">
 					<img
 						src="/home/desk.webp"
-						srcSet="/home/desk-1200.webp 1200w, /home/desk.webp 2400w"
+						srcSet={widths("desk")}
 						sizes="(max-width: 1320px) 100vw, 1180px"
 						width="2400"
 						height="1350"
