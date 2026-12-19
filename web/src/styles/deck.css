@@ -674,6 +674,60 @@ button {
 	translate: -50% -50%;
 }
 
+.hold-slider {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(320px, calc(100vw - 32px));
+	max-width: none;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: var(--r);
+	background: var(--tile);
+	color: var(--text);
+	overflow: hidden;
+}
+
+.hold-slider::backdrop {
+	background: rgb(0 0 0 / 45%);
+}
+
+.hold-slider-track {
+	position: relative;
+	height: 86px;
+	container-type: size;
+}
+
+.hold-slider > form {
+	position: absolute;
+	top: 0;
+	right: 0;
+}
+
+.hold-slider > form > button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+}
+
+.hold-slider.h .slider-label {
+	right: 44px;
+}
+
+.hold-slider.h .slider.rail .slider-pct {
+	right: 52px;
+}
+
+.hold-slider.v {
+	width: 136px;
+}
+
+.hold-slider.v .hold-slider-track {
+	height: min(360px, calc(100vh - 120px));
+	margin-top: 44px;
+}
+
 .slider {
 	position: absolute;
 	inset: 0;

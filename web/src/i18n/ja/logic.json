@@ -4,6 +4,8 @@
   "logic.then": "次に",
   "logic.each_tap_moves_to_the_next": "タップするたびに次の状態へ進み、最後の次は最初に戻ります。",
   "logic.gesture": "ジェスチャー",
+  "logic.replace_slider": "スライダーを置き換えますか？",
+  "logic.replacing_the_slider_resets_its_settings": "{current} とその設定が削除されます。{next} には初期設定が使われます。",
   "logic.drag_to_move": "ドラッグして移動",
   "logic.the_buttons_base_look_set_in": "ボタンの基本の見た目です。[内容] と [外観] で設定します。",
   "logic.the_first_state_whose_condition_is": "条件が真になった最初の状態が表示されます。該当がなければデフォルトの状態です。",

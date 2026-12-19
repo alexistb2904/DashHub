@@ -840,6 +840,10 @@ class LinkClient:
         if widget.get("review"):
             return {"refused": True}
         if op == "control":
+            if data.get("hold") is True:
+                widget = deck.hold_slider(widget)
+                if not widget:
+                    return {"missing": True}
             if not rights.get(permissions.page_right(widget.get("control"))):
                 return {"refused": True}
             try:

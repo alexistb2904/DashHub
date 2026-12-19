@@ -516,6 +516,17 @@ def find(cfg, wid):
     return next((widget for widget in tiles.every(cfg) if widget.get("id") == wid), None)
 
 
+def hold_slider(widget):
+    slider = widget.get("holdSlider")
+    if widget.get("type") == "button" and isinstance(slider, dict) and isinstance(slider.get("control"), str) and slider["control"]:
+        return slider
+    return {}
+
+
+def widget_controls(widget):
+    return tuple(name for name in (widget.get("control"), hold_slider(widget).get("control")) if isinstance(name, str) and name)
+
+
 def all_actions(cfg):
     for widget in tiles.every(cfg):
         for key in ("actions", "holdActions", "doubleActions", "leftActions", "rightActions"):

@@ -421,15 +421,18 @@ async def press(req):
 
 @routes.post("/api/control/{wid}")
 async def control(req):
-    if away := await _asked(req, "control", body=True):
+    hold = req.query.get("hold") == "1"
+    if away := await _asked(req, "control", body=True, hold=hold):
         return away
     host, widget = _host(req), _widget(req)
     _acting(req, widget)
+    if widget.get("review"):
+        raise web.HTTPForbidden()
+    if hold:
+        widget = deck.hold_slider(widget)
     mirrored = host.mirror and host.mirror.on and widget.get("control") in host.mirror.controls
     if widget.get("control") not in host.controls and not mirrored and not host.aimed(widget.get("control")):
         raise web.HTTPNotFound()
-    if widget.get("review"):
-        raise web.HTTPForbidden()
     try:
         await host.set_control(widget, (await req.json())["value"])
     except (OSError, RuntimeError) as e:

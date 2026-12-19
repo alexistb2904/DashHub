@@ -47,6 +47,7 @@ type KeyProps = {
 	holdMs?: number;
 	onPress: () => void;
 	onHold?: () => void;
+	onOpenSlider?: () => void;
 	onDouble?: () => void;
 	children: ComponentChildren;
 };
@@ -86,6 +87,12 @@ export function Key(props: KeyProps) {
 			style={{ ...ink(props.background, true), ...props.style }}
 			aria-label={props.label}
 			aria-pressed={props.active}
+			aria-keyshortcuts={props.onOpenSlider ? "Shift+Enter" : undefined}
+			onKeyDown={(e) => {
+				if (!props.onOpenSlider || editing.value || e.key !== "Enter" || e.altKey || e.ctrlKey || e.metaKey) return;
+				if (e.shiftKey || e.repeat) e.preventDefault();
+				if (e.shiftKey && !e.repeat) props.onOpenSlider();
+			}}
 			onPointerDown={(e) => {
 				if (editing.value) return;
 				const el = e.currentTarget;
@@ -179,7 +186,15 @@ function Button({ w, data }: WidgetProps) {
 			.filter(Boolean)
 			.join(", ") || w.type;
 	const run = async (gesture: string, confirm: unknown) => (confirm !== "tap" || (await askConfirm(what))) && send(`/api/press/${w.id}?gesture=${gesture}`, undefined, what);
-	return (
+	const [showSlider, setShowSlider] = useState(false);
+	const control = w.holdSlider?.control;
+	const sliderMeta = controlMeta.value.get(aimedId(control, w)!) ?? controlMeta.value.get(control);
+	const slider = sliderMeta && !w.review;
+	const hasHold = !!w.holdActions?.length;
+	const onHold = slider || hasHold ? async () => {
+		if ((!hasHold || await run("hold", w.holdConfirm)) && slider) setShowSlider(true);
+	} : undefined;
+	const button = (
 		<Key
 			active={active}
 			background={background}
@@ -190,7 +205,8 @@ function Button({ w, data }: WidgetProps) {
 				const done = run("tap", w.confirm);
 				if (meta?.active && !w.cycle && (w.confirm ?? "none") === "none") guess(pathOf(meta.active, args), meta.select || !on, done);
 			}}
-			onHold={w.holdActions?.length ? () => void run("hold", w.holdConfirm) : undefined}
+			onHold={onHold}
+			onOpenSlider={slider ? () => setShowSlider(true) : undefined}
 			onDouble={w.doubleActions?.length ? () => void run("double", w.doubleConfirm) : undefined}>
 			{icon &&
 				(w.iconSize === "fill" && icon.startsWith("img:") ? (
@@ -208,9 +224,44 @@ function Button({ w, data }: WidgetProps) {
 			})}
 		</Key>
 	);
+	return (
+		<>
+			{button}
+			{showSlider && slider && (
+				<HoldSlider
+					w={{ ...w.holdSlider, id: w.id, machine: w.machine, direction: w.holdSlider.direction === "v" ? "v" : "h", swipePages: false, label: sliderMeta.label, icon: sliderMeta.icon || "sliders" }}
+					data={s}
+					close={() => setShowSlider(false)}
+				/>
+			)}
+		</>
+	);
 }
 
-function Slider({ w, data }: WidgetProps) {
+function HoldSlider({ w, data, close }: WidgetProps & { close: () => void }) {
+	const dialog = useRef<HTMLDialogElement>(null);
+	useLayoutEffect(() => dialog.current?.showModal(), []);
+	return (
+		<dialog
+			class={`hold-slider ${w.direction}`}
+			ref={dialog}
+			data-noswipe
+			aria-label={w.label}
+			onClose={close}
+			onClick={(e) => {
+				if (e.target === e.currentTarget) e.currentTarget.close();
+			}}>
+			<div class="hold-slider-track">
+				<Slider w={w} data={data} popup />
+			</div>
+			<form method="dialog">
+				<button type="submit" aria-label={t("editor.close")}><Icon name="x" size={20} /></button>
+			</form>
+		</dialog>
+	);
+}
+
+function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const meta = controlMeta.value.get(aimedId(w.control, w)!) ?? controlMeta.value.get(w.control);
 	const s = data ?? state.value;
 	const brightness = w.control === "brightness.level";
@@ -235,7 +286,7 @@ function Slider({ w, data }: WidgetProps) {
 			return;
 		}
 		f.busy = true;
-		api("POST", `/api/control/${w.id}`, { value: v })
+		api("POST", `/api/control/${w.id}${popup ? "?hold=1" : ""}`, { value: v })
 			.catch((e) => {
 				say(e.message);
 				setLocal(null);
@@ -342,7 +393,7 @@ function Slider({ w, data }: WidgetProps) {
 				data-noswipe
 				aria-label={t(muted ? "hub.unmute_name" : "hub.mute_name", { name: w.label ?? "" })}
 				aria-pressed={muted}
-				disabled={!meta?.tap}
+				disabled={popup || !meta?.tap}
 				onClick={() => {
 					if (editing.value) return;
 					const done = send(`/api/tap/${w.id}`);

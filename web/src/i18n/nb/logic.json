@@ -4,6 +4,8 @@
   "logic.then": "Deretter",
   "logic.each_tap_moves_to_the_next": "Hvert trykk flyttes til neste tilstand, deretter tilbake til den første.",
   "logic.gesture": "Gest",
+  "logic.replace_slider": "Erstatte glidebryteren?",
+  "logic.replacing_the_slider_resets_its_settings": "Dette fjerner {current} og innstillingene for den. {next} starter med standardinnstillingene.",
   "logic.drag_to_move": "Dra for å flytte",
   "logic.the_buttons_base_look_set_in": "Knappens basisutseende, satt i Innhold og Utseende.",
   "logic.the_first_state_whose_condition_is": "Den første tilstanden hvis tilstand er sann, vises. Ellers er standardtilstanden.",

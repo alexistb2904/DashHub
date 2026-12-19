@@ -4,6 +4,8 @@
 	"logic.then": "Lalu",
 	"logic.each_tap_moves_to_the_next": "Setiap ketukan berpindah ke status berikutnya, lalu kembali ke yang pertama.",
 	"logic.gesture": "Gestur",
+	"logic.replace_slider": "Ganti penggeser?",
+	"logic.replacing_the_slider_resets_its_settings": "Ini akan menghapus {current} beserta setelannya. {next} akan menggunakan setelan bawaan.",
 	"logic.drag_to_move": "Seret untuk memindahkan",
 	"logic.the_buttons_base_look_set_in": "Tampilan dasar tombol, diatur di Konten dan Tampilan.",
 	"logic.the_first_state_whose_condition_is": "Status pertama yang kondisinya benar akan ditampilkan. Jika tidak ada, status default.",

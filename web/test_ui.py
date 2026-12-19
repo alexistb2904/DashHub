@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,6 +187,75 @@ def check_readouts(page):
     print("readouts: temperature and quota forecast")
 
 
+def open_loaded(page, url):
+    # WebKit logs an extension import cut short by the next navigation as an error.
+    page.goto(url)
+    page.wait_for_function("window.DashHub?.plugins.value.length > 0")
+
+
+def check_hold_slider(page, base):
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    widget = {"id": "hold-slider-test", "type": "button", "label": "Slider test", "icon": "lightbulb",
+              "x": 0, "y": 0, "w": 2, "h": 2,
+              "actions": [{"do": "homeassistant.light", "light": "light.test"}],
+              "holdSlider": {"control": "homeassistant.brightness", "light": "light.test", "design": "seg"}}
+    fixture = {**before, "profiles": [], "pages": [
+        {"id": "hold-slider-page", "name": "Slider test", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}
+    ]}
+    writes = f"{base}/api/admin/deck"
+    presses = "**/api/press/hold-slider-test?*"
+    gestures = []
+
+    def press(route):
+        gestures.append(route.request.url.rsplit("=", 1)[-1])
+        route.fulfill(json={"client": [], "errors": []})
+
+    page.route(presses, press)
+    try:
+        assert page.request.put(writes, data=fixture).ok
+        open_loaded(page, f"{base}/")
+        button = page.get_by_role("region", name="Slider test").get_by_role("button", name="Slider test", exact=True)
+        expect(button).to_have_attribute("aria-keyshortcuts", "Shift+Enter")
+        button.press("Shift+Enter")
+        popup = page.get_by_role("dialog", name="Brightness of a light")
+        expect(popup.get_by_role("slider")).to_be_focused()
+        page.keyboard.press("Escape")
+        page.locator("dialog.hold-slider").wait_for(state="detached")
+        expect(button).to_be_focused()
+        assert gestures == [], gestures
+        button.focus()
+        with page.expect_response(presses):
+            page.keyboard.down("Enter")
+            page.keyboard.down("Enter")
+            page.keyboard.up("Enter")
+        assert gestures == ["tap"], gestures
+
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Slider test,']").click()
+        page.get_by_role("tab", name="Long press").click()
+        page.get_by_role("button", name="Add an action", exact=True).click()
+        picker = page.get_by_role("dialog", name="Add an action")
+        picker.get_by_role("searchbox").fill("Level of a Home Assistant device")
+        picker.get_by_role("button", name="Level of a Home Assistant device", exact=True).click()
+        confirmation = page.get_by_role("dialog", name="Replace slider?")
+        expect(confirmation.get_by_text("This removes Brightness of a light and its settings. Level of a Home Assistant device starts with its default settings.")).to_be_visible()
+        confirmation.get_by_role("button", name="Cancel", exact=True).click()
+        expect(picker).to_be_visible()
+        picker.get_by_role("searchbox").fill("Level of a Home Assistant device")
+        picker.get_by_role("button", name="Level of a Home Assistant device", exact=True).click()
+        with page.expect_response(writes) as saved:
+            confirmation.get_by_role("button", name="Confirm", exact=True).click()
+        assert saved.value.ok
+        slider = saved.value.request.post_data_json["pages"][0]["widgets"][0]["holdSlider"]
+        assert slider["control"] == "homeassistant.level" and "light" not in slider and slider["design"] == "seg", slider
+    finally:
+        page.unroute(presses, press)
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    print("sliders: replacement names both sliders, and Shift+Enter opens and focuses the slider without a tap")
+
+
 def main():
     port = free_port()
     with tempfile.TemporaryDirectory() as tmp:
@@ -213,6 +282,7 @@ def main():
                 print(f"hub: {pages.count()} pages")
                 check_agent_conversation(page, Path(tmp))
                 check_readouts(page)
+                check_hold_slider(page, base)
 
                 guessed = page.evaluate("""async () => {
                   const { guess, state } = window.DashHub;

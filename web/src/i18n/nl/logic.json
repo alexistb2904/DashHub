@@ -4,6 +4,8 @@
   "logic.then": "Dan",
   "logic.each_tap_moves_to_the_next": "Elke tik gaat naar de volgende stand en daarna terug naar de eerste.",
   "logic.gesture": "Gebaar",
+  "logic.replace_slider": "Schuifregelaar vervangen?",
+  "logic.replacing_the_slider_resets_its_settings": "Hiermee verwijder je {current} en de bijbehorende instellingen. {next} begint met de standaardinstellingen.",
   "logic.drag_to_move": "Sleep om te verplaatsen",
   "logic.the_buttons_base_look_set_in": "Het basisuiterlijk van de knop, ingesteld bij Inhoud en Uiterlijk.",
   "logic.the_first_state_whose_condition_is": "De eerste stand waarvan de voorwaarde waar is, wordt getoond. Anders de standaardstand.",

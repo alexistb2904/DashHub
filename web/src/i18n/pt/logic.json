@@ -4,6 +4,8 @@
   "logic.then": "Então",
   "logic.each_tap_moves_to_the_next": "Cada toque passa para o próximo estado e depois volta ao primeiro.",
   "logic.gesture": "Gesto",
+  "logic.replace_slider": "Substituir o controle deslizante?",
+  "logic.replacing_the_slider_resets_its_settings": "Isso remove {current} e suas configurações. {next} começa com as configurações padrão.",
   "logic.drag_to_move": "Arraste para mover",
   "logic.the_buttons_base_look_set_in": "A aparência base do botão, definida em Conteúdo e Aparência.",
   "logic.the_first_state_whose_condition_is": "É exibido o primeiro estado cuja condição for verdadeira. Senão, o estado padrão.",

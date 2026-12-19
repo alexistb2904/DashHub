@@ -4,6 +4,8 @@
   "logic.then": "执行",
   "logic.each_tap_moves_to_the_next": "每次点按切换到下一个状态，最后回到第一个。",
   "logic.gesture": "手势",
+  "logic.replace_slider": "替换滑块吗？",
+  "logic.replacing_the_slider_resets_its_settings": "这会移除 {current} 及其设置。{next} 将使用默认设置。",
   "logic.drag_to_move": "拖动以移动",
   "logic.the_buttons_base_look_set_in": "按键的基础外观，在“内容”和“外观”中设置。",
   "logic.the_first_state_whose_condition_is": "显示第一个条件成立的状态。都不成立时显示默认状态。",

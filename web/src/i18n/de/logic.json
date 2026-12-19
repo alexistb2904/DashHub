@@ -4,6 +4,8 @@
 	"logic.then": "Dann",
 	"logic.each_tap_moves_to_the_next": "Jedes Tippen wechselt zum nächsten Zustand und dann zurück zum ersten.",
 	"logic.gesture": "Geste",
+	"logic.replace_slider": "Regler ersetzen?",
+	"logic.replacing_the_slider_resets_its_settings": "Dadurch werden {current} und die zugehörigen Einstellungen entfernt. {next} startet mit den Standardeinstellungen.",
 	"logic.drag_to_move": "Zum Verschieben ziehen",
 	"logic.the_buttons_base_look_set_in": "Das Grundaussehen der Taste, festgelegt unter „Inhalt“ und „Aussehen“.",
 	"logic.the_first_state_whose_condition_is": "Angezeigt wird der erste Zustand, dessen Bedingung wahr ist. Sonst der Standardzustand.",

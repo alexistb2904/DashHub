@@ -4,6 +4,8 @@
   "logic.then": "Sonra",
   "logic.each_tap_moves_to_the_next": "Her dokunuş bir sonraki duruma geçer, sonra ilkine döner.",
   "logic.gesture": "Hareket",
+  "logic.replace_slider": "Kaydırıcı değiştirilsin mi?",
+  "logic.replacing_the_slider_resets_its_settings": "Bu işlem {current} öğesini ve ayarlarını kaldırır. {next} varsayılan ayarlarla başlar.",
   "logic.drag_to_move": "Taşımak için sürükle",
   "logic.the_buttons_base_look_set_in": "Tuşun İçerik ve Görünüm'de ayarlanan temel görünümü.",
   "logic.the_first_state_whose_condition_is": "Koşulu doğru olan ilk durum gösterilir. Hiçbiri değilse varsayılan durum.",

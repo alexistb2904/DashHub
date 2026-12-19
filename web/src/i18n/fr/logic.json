@@ -4,6 +4,8 @@
 	"logic.then": "Alors",
 	"logic.each_tap_moves_to_the_next": "Chaque appui passe à l'état suivant, puis revient au premier.",
 	"logic.gesture": "Geste",
+	"logic.replace_slider": "Remplacer le curseur ?",
+	"logic.replacing_the_slider_resets_its_settings": "{current} et ses réglages seront supprimés. {next} utilisera ses réglages par défaut.",
 	"logic.drag_to_move": "Glisser pour déplacer",
 	"logic.the_buttons_base_look_set_in": "L'apparence de base du bouton, réglée dans Contenu et Apparence.",
 	"logic.the_first_state_whose_condition_is": "Le premier état dont la condition est vraie s'affiche. Sinon, l'état par défaut.",

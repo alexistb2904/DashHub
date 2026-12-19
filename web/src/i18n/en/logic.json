@@ -4,6 +4,8 @@
 	"logic.then": "Then",
 	"logic.each_tap_moves_to_the_next": "Each tap moves to the next state, then back to the first.",
 	"logic.gesture": "Gesture",
+	"logic.replace_slider": "Replace slider?",
+	"logic.replacing_the_slider_resets_its_settings": "This removes {current} and its settings. {next} starts with its default settings.",
 	"logic.drag_to_move": "Drag to move",
 	"logic.the_buttons_base_look_set_in": "The button's base look, set in Content and Appearance.",
 	"logic.the_first_state_whose_condition_is": "The first state whose condition is true is shown. Otherwise, the default state.",

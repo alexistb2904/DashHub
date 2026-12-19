@@ -832,7 +832,7 @@ def machine_use(w, bound):
     """(acts on a machine, shows its readings, shows only its system readings), like machineUse in deck/Deck.tsx."""
     plugin = lambda value: str(value or "").partition(".")[0]  # noqa: E731
     acts = any(plugin(a.get("do")) in bound for k in GESTURES for a in w.get(k) or [] if isinstance(a, dict)) \
-        or plugin(w.get("control")) in bound
+        or any(plugin(name) in bound for name in deck.widget_controls(w))
     rest = json.dumps({k: v for k, v in w.items() if k not in GESTURES}, default=str)
     own = plugin(w.get("type")) in bound and plugin(w.get("type")) != "system"
     reads = own or w.get("type") == "rings" or bool(re.search(r"\b(system|media|windows)\.", rest))

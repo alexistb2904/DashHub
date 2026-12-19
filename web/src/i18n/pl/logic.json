@@ -4,6 +4,8 @@
   "logic.then": "Wtedy",
   "logic.each_tap_moves_to_the_next": "Każde dotknięcie przechodzi do następnego stanu, a na końcu wraca do pierwszego.",
   "logic.gesture": "Gest",
+  "logic.replace_slider": "Zastąpić suwak?",
+  "logic.replacing_the_slider_resets_its_settings": "Spowoduje to usunięcie suwaka {current} i jego ustawień. Suwak {next} użyje ustawień domyślnych.",
   "logic.drag_to_move": "Przeciągnij, aby przesunąć",
   "logic.the_buttons_base_look_set_in": "Podstawowy wygląd przycisku, ustawiony w Treści i Wyglądzie.",
   "logic.the_first_state_whose_condition_is": "Pokazywany jest pierwszy stan, którego warunek jest spełniony. W przeciwnym razie stan domyślny.",

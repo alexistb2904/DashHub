@@ -156,7 +156,8 @@ const plugin = (id?: unknown) => String(id ?? "").split(".")[0];
 const GESTURES = ["actions", "holdActions", "doubleActions", "leftActions", "rightActions"];
 
 function machineUse(w: Widget, bound: string[]) {
-	const acts = GESTURES.some((k) => (w[k] ?? []).some((a: any) => bound.includes(plugin(a?.do)))) || bound.includes(plugin(w.control));
+	const acts = GESTURES.some((k) => (w[k] ?? []).some((a: any) => bound.includes(plugin(a?.do)))) ||
+		[w.control, w.type === "button" ? w.holdSlider?.control : undefined].some((name) => bound.includes(plugin(name)));
 	const rest = JSON.stringify(Object.fromEntries(Object.entries(w).filter(([k]) => !GESTURES.includes(k))));
 	const own = bound.includes(plugin(w.type)) && plugin(w.type) !== "system";
 	const reads = w.type === "rings" || /\b(system|media|windows)\./.test(rest);

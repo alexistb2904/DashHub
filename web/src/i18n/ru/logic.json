@@ -4,6 +4,8 @@
   "logic.then": "Тогда",
   "logic.each_tap_moves_to_the_next": "Каждое нажатие переключает на следующее состояние, затем снова на первое.",
   "logic.gesture": "Жест",
+  "logic.replace_slider": "Заменить ползунок?",
+  "logic.replacing_the_slider_resets_its_settings": "Ползунок {current} и его настройки будут удалены. Для ползунка {next} будут использованы настройки по умолчанию.",
   "logic.drag_to_move": "Перетащите, чтобы переместить",
   "logic.the_buttons_base_look_set_in": "Базовый вид кнопки, заданный в разделах «Содержимое» и «Оформление».",
   "logic.the_first_state_whose_condition_is": "Показывается первое состояние, условие которого истинно. Иначе — состояние по умолчанию.",

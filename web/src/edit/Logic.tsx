@@ -2,7 +2,8 @@ import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
-import { actionMeta, api, deck, hosting, ink, say, state, type Action, type Field, type Widget } from "../core/store";
+import { CORE_WIDGETS, translateField } from "../core/registry";
+import { actionMeta, api, controlMeta, deck, hosting, ink, say, state, type Action, type Field, type Widget } from "../core/store";
 import { MAX_LABELS } from "../widgets/labels";
 import { actionLabels } from "./catalog";
 import { drops, grab, zone, type Carry } from "./drag";
@@ -35,6 +36,10 @@ export const ops = (): [string, string][] => [
 	["contains", t("editor.contains")],
 ];
 const needsValue = (op: string) => op !== "true" && op !== "false";
+const sliderLook = (): Field[] =>
+	CORE_WIDGETS.find((m) => m.type === "slider")!
+		.fields.filter((f) => f.key === "design" || f.key === "direction" || f.key === "showValue")
+		.map((f) => translateField(f.key === "direction" ? { ...f, choices: f.choices!.filter(([v]) => v !== "auto"), default: "h" } : f));
 const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => f.default !== undefined).map((f) => [f.key, f.default]));
 export const isGroup = (c: Cond) => Array.isArray(c.conds);
 const blank = (): Cond => ({ path: "", op: "true" });
@@ -89,7 +94,11 @@ export function summarize(a: Action): string {
 		.map((f) => {
 			const v = a[f.key];
 			if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) return "";
-			if (f.kind === "buttons") return (v as { label?: string }[]).map((b) => b?.label).filter(Boolean).join(" / ");
+			if (f.kind === "buttons")
+				return (v as { label?: string }[])
+					.map((b) => b?.label)
+					.filter(Boolean)
+					.join(" / ");
 			if (f.kind === "bool") return v ? f.label : "";
 			if (f.kind === "select" || f.kind === "variant") return f.choices?.find(([k]) => String(k) === String(v))?.[1] ?? show(v);
 			if (f.kind === "keys") return String(v).split("+").join(" + ");
@@ -102,11 +111,28 @@ export function summarize(a: Action): string {
 
 export const root: { add?: (id: string) => void } = {};
 
-export function ActionList({ actions, onChange, nested, inSequence }: { actions: Action[]; onChange: (v: Action[]) => void; nested?: boolean; inSequence?: string }) {
+export function ActionList({
+	actions,
+	onChange,
+	nested,
+	inSequence,
+	onSlider,
+	currentSlider,
+	children,
+}: {
+	actions: Action[];
+	onChange: (v: Action[]) => void;
+	nested?: boolean;
+	inSequence?: string;
+	onSlider?: (id: string) => void;
+	currentSlider?: string;
+	children?: ComponentChildren;
+}) {
 	const [naming, setNaming] = useState<string | null>(null);
 	const [fresh, setFresh] = useState<number | null>(null);
 	const [version, setVersion] = useState(0);
-	const [picking, setPicking] = useState(false);
+	const [picking, setPicking] = useState<boolean | string>(false);
+	const replacement = typeof picking === "string" ? picking : undefined;
 	const insert = (a: Action, at = actions.length) => {
 		const next = [...actions];
 		next.splice(at, 0, a);
@@ -142,6 +168,7 @@ export function ActionList({ actions, onChange, nested, inSequence }: { actions:
 					onRemove={() => onChange(actions.filter((_, j) => j !== i))}
 				/>
 			))}
+			{children}
 			<div class="acts-foot">
 				<button type="button" class="btn dashed" ref={zone({ accepts: takesAction, drop: (c) => put(c, actions.length) })} onClick={() => setPicking(true)}>
 					<Icon name="plus" size={14} />
@@ -167,14 +194,53 @@ export function ActionList({ actions, onChange, nested, inSequence }: { actions:
 				)}
 			</div>
 			{picking && (
-				<Modal title={t("editor.add_an_action")} onClose={() => setPicking(false)}>
-					<Palette
-						autofocus
-						onPick={(pick) => {
-							add(pick.id);
-							setPicking(false);
-						}}
-					/>
+				<Modal
+					title={t(replacement ? "logic.replace_slider" : "editor.add_an_action")}
+					onClose={() => setPicking(false)}
+					footer={
+						replacement && (
+							<>
+								<button type="button" class="btn ghost" autofocus onClick={() => setPicking(true)}>
+									{t("profiles.cancel")}
+								</button>
+								<button
+									type="button"
+									class="btn"
+									onClick={() => {
+										onSlider?.(replacement);
+										setPicking(false);
+									}}>
+									{t("editor.confirm")}
+								</button>
+							</>
+						)
+					}>
+					{replacement ? (
+						<p>
+							{t("logic.replacing_the_slider_resets_its_settings", {
+								current: controlMeta.value.get(currentSlider ?? "")?.label ?? currentSlider,
+								next: controlMeta.value.get(replacement)?.label ?? replacement,
+							})}
+						</p>
+					) : (
+						<Palette
+							autofocus
+							onSlider={
+								onSlider &&
+								((id) => {
+									if (currentSlider && currentSlider !== id) setPicking(id);
+									else {
+										onSlider(id);
+										setPicking(false);
+									}
+								})
+							}
+							onPick={(pick) => {
+								add(pick.id);
+								setPicking(false);
+							}}
+						/>
+					)}
 				</Modal>
 			)}
 			{naming !== null && (
@@ -606,18 +672,58 @@ export function Gestures({ w, onChange, hold, confirms }: { w: Widget; onChange:
 	const [tab, setTab] = useState(0);
 	const gestures = w.y >= dialTop(currentPage()) ? [...GESTURES, ...TURNS] : GESTURES;
 	const [key, , hint] = gestures[tab] ?? gestures[0];
+	const canShowSlider = w.type === "button" && key === "holdActions";
+	const slider = canShowSlider ? w.holdSlider : undefined;
+	const meta = controlMeta.value.get(slider?.control);
+	const count = (k: string) => (w[k]?.length ?? 0) + Number(w.type === "button" && k === "holdActions" && !!w.holdSlider?.control);
 	return (
 		<div class="gestures">
 			<div class="segmented" role="tablist" aria-label={t("logic.gesture")}>
 				{gestures.map(([k, label], i) => (
 					<button type="button" key={k} role="tab" aria-selected={i === tab} class={i === tab ? "on" : ""} onClick={() => setTab(i)}>
 						{t(label)}
-						{(w[k]?.length ?? 0) > 0 && <span class="badge">{w[k].length}</span>}
+						{count(k) > 0 && <span class="badge">{count(k)}</span>}
 					</button>
 				))}
 			</div>
 			{hint && <span class="hint">{t(hint)}</span>}
-			<ActionList key={key} actions={w[key] ?? []} onChange={(v) => onChange({ [key]: v, ...namedAfter(w, key, v) })} />
+			<ActionList
+				key={key}
+				actions={w[key] ?? []}
+				onChange={(v) => onChange({ [key]: v, ...namedAfter(w, key, v) })}
+				currentSlider={slider?.control}
+				onSlider={
+					canShowSlider
+						? (control) => {
+								const picked = controlMeta.value.get(control);
+								if (picked && slider?.control !== control)
+									onChange({
+										holdSlider: { control, ...defaultsOf(picked.fields), design: slider?.design, direction: slider?.direction, showValue: slider?.showValue },
+									});
+							}
+						: undefined
+				}>
+				{slider?.control && (
+					<div class="act">
+						<div class="act-row">
+							<span class="act-main">
+								<Icon name="sliders" size={16} />
+								<span class="act-name">{meta?.label ?? slider.control}</span>
+							</span>
+							<button
+								type="button"
+								class="mini danger"
+								aria-label={t("editor.remove_name", { name: t("editor.slider") })}
+								onClick={() => onChange({ holdSlider: undefined })}>
+								<Icon name="trash" size={14} />
+							</button>
+						</div>
+						<div class="act-body">
+							<Fields fields={[...(meta?.fields ?? []), ...sliderLook()]} values={slider} onChange={(patch) => onChange({ holdSlider: { ...slider, ...patch } })} />
+						</div>
+					</div>
+				)}
+			</ActionList>
 			{key === "holdActions" && hold}
 			{confirms && CONFIRM_OF[key] && (w[key]?.length ?? 0) > 0 && (
 				<>
