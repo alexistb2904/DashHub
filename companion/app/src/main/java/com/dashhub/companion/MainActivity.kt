@@ -1384,6 +1384,13 @@ class MainActivity : AppCompatActivity() {
         incoming.removeExtra(COMPANION_TICKET)
         val address = usbScreenUrl(requested) ?: return true
         usbPrompt?.dismiss()
+        // Recents replays the original intent and its old link: that one goes through the prompt again.
+        if (incoming.component?.className?.endsWith(".UsbWake") == true &&
+            incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            LiveUsbPanel.clear()
+            openPanel(address, ticket)
+            return true
+        }
         usbPrompt = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.usb_title)
             .setMessage(R.string.usb_body)

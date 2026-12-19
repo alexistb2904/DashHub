@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Zmniejsza jasność ekranu, gdy urządzenie jest gorące. Chłodzenie krytyczne działa zawsze.",
 	"android.sleepOffline": "Pozwól wyłączyć ekran, gdy komputer jest offline",
 	"android.sleepOffline_hint": "Używa czasu ustawionego w Androidzie w czuwaniu offline. Wybudź urządzenie jak zwykle.",
+	"android.usbWake": "Wybudzaj przez USB po uruchomieniu DashHub",
+	"android.usbWake_hint": "Po uruchomieniu DashHub przywraca połączenie USB z tym tabletem i włącza jego ekran. Blokada zostaje: PIN lub wzór nadal trzeba wpisać. Debugowanie USB musi być już dozwolone dla tego komputera.",
 	"android.sleepIdle": "Pozwól wyłączyć ekran w czuwaniu",
 	"android.sleepIdle_hint": "Używa w czuwaniu zwykłego czasu wygaszania ekranu z Androida.",
 	"android.battery_plugged": "Podłączone do zasilania",

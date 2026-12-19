@@ -39,6 +39,14 @@ This needs the Android app. Browsers don't give web pages these sensors, so a ph
 
 Enable **Dedicated tablet** in the companion and choose DashHub as your Home app in Android when asked. After unlocking, Home returns to DashHub, which can wait for the PC and reconnect. Use the companion settings to open Android's Home app settings and change back. This is separate from optional screen pinning and from a managed Android Enterprise kiosk. A dedicated tablet left on its charger turns its screen back on when the PC comes back, and skips Android's swipe screen. While the screen is off, a notification shows that it is waiting for the PC. This stops as soon as the tablet is unplugged. DashHub never bypasses a PIN, pattern or password, so leave the tablet without a screen lock if it should come back by itself.
 
+How the Wi-Fi wake works and where it stops:
+
+- It starts when the dashboard leaves the screen because the display turned off, in **Dedicated screen** mode, on a Wi-Fi connection, with the charger plugged in. A USB tunnel never starts it.
+- The tablet asks the PC every 10 seconds. It lights the screen once it has seen the PC away and then answering again, so a PC that only restarts DashHub between two checks won't wake it.
+- Unplugging the charger ends the wait for good. Plugging it back in doesn't restart it: turn the screen on once.
+- It needs the **Turn the screen on** and **Run in the background** permissions that the companion asks for in Dedicated screen mode. Some brands still stop background apps aggressively. Exclude DashHub from battery optimization on those.
+- The wait keeps Wi-Fi and the processor awake for up to 24 hours. After that Android may delay the checks.
+
 ## USB and ADB over Wi-Fi
 
 These alternatives are under **Settings → Companion apps** for dedicated devices. Normal Wi-Fi does not require either. Install the companion APK and Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). DashHub looks for ADB on the PATH and in usual Android SDK locations. Windows may require the phone's USB driver; Linux may require Android USB rules. Restart DashHub after installing Platform Tools or changing its PATH.
@@ -46,11 +54,26 @@ These alternatives are under **Settings → Companion apps** for dedicated devic
 - **USB:** enable USB debugging, connect a data cable and accept this computer's authorization on the phone. Find the device on the PC, choose a profile, and open DashHub. Confirm the pairing on the phone. Use **Close the tunnel** to revoke this live connection.
 - **ADB over Wi-Fi (Android 11+):** enable **Wireless debugging** and open the pairing-code dialog. In DashHub enter the dialog's address and six-digit code. Then connect using the address on Android's main Wireless debugging screen, which may have a different port. Select the connected device and open DashHub.
 
-ADB is opt-in. The desktop creates one restricted tunnel at a time; reopen it from the PC after restarting DashHub or losing the reverse mapping. The companion doesn't get desktop admin rights through localhost. The Android app uses a separate, one-time native pairing ticket for telemetry and settings on each new tunnel. It never gives that token to the dashboard WebView. Disable debugging on a phone once you no longer need it. Never open ADB ports to the Internet.
+ADB is opt-in. The desktop creates one restricted tunnel at a time. Reopen it from the PC after losing the reverse mapping, or after restarting DashHub unless the tablet wakes over USB (below). The companion doesn't get desktop admin rights through localhost. The Android app uses a separate, one-time native pairing ticket for telemetry and settings on each new tunnel. It never gives that token to the dashboard WebView. Disable debugging on a phone once you no longer need it. Never open ADB ports to the Internet.
+
+### Wake a USB tablet when DashHub starts
+
+Open the tablet under **Settings → Companion apps** and turn on **Wake over USB when DashHub starts**. The switch only appears for a tablet paired over a USB cable, and it is off by default. Tablets without it behave as before.
+
+Each time DashHub starts, it looks for that tablet among the ADB devices for about three minutes. It only takes a device that is plugged in by cable, already authorized for USB debugging on this PC and has the same serial number as the one that was paired. It then rebuilds the USB tunnel, sends `KEYCODE_WAKEUP` to turn the screen on and opens the dashboard with the profile chosen the last time the tunnel was opened from the PC.
+
+Limits:
+
+- It never unlocks Android. With no screen lock, a dedicated tablet shows the dashboard directly. With a PIN, pattern or password, the screen lights up on the lock screen and the dashboard is behind it. Unlock within two minutes, or the phone's settings and battery reports won't pair for that tunnel (the dashboard itself still loads).
+- Only one tablet is woken, since DashHub runs one USB tunnel at a time. If several tablets have the option on, the first one found wins.
+- A tablet that is not plugged in, not yet authorized, or only reachable over ADB over Wi-Fi is skipped. Nothing is retried after the first three minutes.
+- Companion 0.3.7 and older still open, but behind the usual confirmation on the phone. Newer versions skip it because only ADB and system apps may call the entry point DashHub uses.
+- ADB trusts the serial number a USB device reports. Someone with physical access to the PC who plugs in a device faking the tablet's serial within those three minutes would get its tunnel and its dashboard profile. Leave the option off on a PC in a shared space.
+- A PC USB port often stops powering the tablet while the PC is off. The tablet then runs on battery until DashHub starts again.
 
 ## Build and validate
 
-Build the debug APK from the Gradle project in [`companion/`](../companion/README.md). On a real phone, test QR pairing, unplug/reconnect, Wi-Fi with no Internet, different brightness levels, return from Android Home, both charge states and ringer restrictions. The launcher role needs the device owner's approval. This project does not ship a managed kiosk, silent boot unlock, or a Play Store release.
+Build the debug APK from the Gradle project in [`companion/`](../companion/README.md). On a real phone, test QR pairing, unplug/reconnect, Wi-Fi with no Internet, different brightness levels, return from Android Home, both charge states and ringer restrictions. The launcher role needs the device owner's approval. For the wake features, also test on a tablet on its charger in Dedicated screen mode: shut the PC down, let the tablet's screen go off, turn the PC back on and check that the dashboard returns without touching the tablet. Repeat over USB with **Wake over USB when DashHub starts** on, then with a PIN set (the lock screen must stay), then unplugged from the charger over Wi-Fi (the screen must stay off). This project does not ship a managed kiosk, silent boot unlock, or a Play Store release.
 
 ## Shortcuts and diagnostics
 

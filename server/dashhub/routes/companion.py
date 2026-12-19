@@ -151,10 +151,13 @@ async def patch(req):
     if uid not in service.devices:
         raise web.HTTPNotFound()
     try:
+        wake = body.pop("usbWake", None)
         screen = clean_screen(body.pop("screen")) if "screen" in body else None
         native = clean_settings(body, strict=True)
-        if not native and not screen:
+        if not native and not screen and wake is None:
             raise ValueError("settings")
+        if wake is not None:
+            service.set_usb_wake(uid, wake)
     except ValueError:
         return reply({"error": "settings"}, 400)
     settings = app["settings"]

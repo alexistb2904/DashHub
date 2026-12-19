@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Baja el brillo de la pantalla cuando hay calor. La refrigeración crítica se aplica siempre.",
 	"android.sleepOffline": "Permitir apagar la pantalla cuando el PC está sin conexión",
 	"android.sleepOffline_hint": "Usa el tiempo de Android en el reposo sin conexión. Activa el dispositivo como siempre.",
+	"android.usbWake": "Activar por USB al iniciar DashHub",
+	"android.usbWake_hint": "Al iniciarse, DashHub restablece el enlace USB con esta tableta y enciende su pantalla. El bloqueo se mantiene: hay que seguir introduciendo el PIN o el patrón. La depuración USB debe estar ya permitida para este PC.",
 	"android.sleepIdle": "Permitir apagar la pantalla en reposo",
 	"android.sleepIdle_hint": "Usa el tiempo de apagado normal de Android en reposo.",
 	"android.battery_plugged": "Enchufado",

@@ -785,6 +785,7 @@ async def _run(state):
         save_settings({"port": port})
         return RESTART
     app["android"].runner = runner
+    app["usb_wake"] = asyncio.create_task(app["android"].wake_usb(settings, app["companion"]))
     state["app"], state["loop"] = app, asyncio.get_running_loop()
     if settings.get("_server"):
         import signal
@@ -809,6 +810,7 @@ async def _run(state):
     try:
         await app["stop"].wait()
     finally:
+        app["usb_wake"].cancel()
         try:
             async with app["android"].lock:
                 await app["android"].stop(settings)

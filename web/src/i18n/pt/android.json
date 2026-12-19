@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Reduz o brilho da tela quando esquenta. O resfriamento crítico sempre se aplica.",
 	"android.sleepOffline": "Permitir desligar a tela quando o PC estiver off-line",
 	"android.sleepOffline_hint": "Usa o tempo do Android no repouso off-line. Reative o dispositivo normalmente.",
+	"android.usbWake": "Acordar por USB quando o DashHub inicia",
+	"android.usbWake_hint": "Ao iniciar, o DashHub restabelece a ligação USB com este tablet e acende a tela. O bloqueio continua: o PIN ou o padrão ainda precisa ser digitado. A depuração USB já precisa estar permitida para este PC.",
 	"android.sleepIdle": "Permitir desligar a tela em repouso",
 	"android.sleepIdle_hint": "Usa o tempo normal de tela do Android em repouso.",
 	"android.battery_plugged": "Na tomada",

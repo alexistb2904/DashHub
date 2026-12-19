@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Senker lysstyrken når enheten er varm. Kritisk kjøling gjelder alltid.",
 	"android.sleepOffline": "La skjermen slå seg av når PC-en er frakoblet",
 	"android.sleepOffline_hint": "Bruker Androids tid i frakoblet hvilemodus. Vekk enheten som vanlig.",
+	"android.usbWake": "Vekk via USB når DashHub starter",
+	"android.usbWake_hint": "Når DashHub starter, kobles USB-forbindelsen til nettbrettet opp igjen og skjermen slås på. Låseskjermen blir værende: PIN eller mønster må fortsatt tastes inn. USB-feilsøking må allerede være tillatt for denne PC-en.",
 	"android.sleepIdle": "La skjermen slå seg av i hvilemodus",
 	"android.sleepIdle_hint": "Bruker Androids vanlige tidsavbrudd for skjermen i hvilemodus.",
 	"android.battery_plugged": "Koblet til strøm",

@@ -1,10 +1,13 @@
 import asyncio
 import platform
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from aiohttp import ClientSession, CookieJar, web
 
 from dashhub.android import AdbError, AndroidBridge, parse_devices, private_endpoint
+from dashhub.companion import Companions, digest
 from dashhub.routes.base import guard
 
 
@@ -132,6 +135,64 @@ async def test_install():
         await runner.cleanup()
 
 
+async def test_usb_wake():
+    tablet, other = "TABLETSERIAL432197", "OTHERSERIAL998877"
+    service = Companions(Path(tempfile.mkdtemp()).resolve() / "companions.json")
+    service.devices = {
+        "usb1": {"name": "Tab", "model": "", "transport": "usb", "binding": digest(tablet), "hash": "", "revision": 0, "settings": {}},
+        "wifi1": {"name": "Wall", "model": "", "transport": "wifi", "binding": "", "hash": "", "revision": 0, "settings": {}},
+    }
+    try:
+        service.set_usb_wake("wifi1", True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("only a USB tablet can be woken over ADB")
+    settings = {"port": 44444, "pc_ip": "127.0.0.1", "clients": [], "casts": [], "others": "control"}
+    runner = web.AppRunner(web.Application(), access_log=None)
+    await runner.setup()
+    bridge = AndroidBridge()
+    bridge.runner = runner
+    calls, alias = [], {"ok": True}
+
+    async def adb(*args, **_):
+        calls.append(args)
+        if args[0] == "devices":
+            return f"List of devices attached\n{other} device model:Phone\n{tablet} device model:Tab\n"
+        if "pm" in args:
+            return "package:com.dashhub.companion\n"
+        if "com.dashhub.companion/.UsbWake" in args and not alias["ok"]:
+            raise AdbError("command")
+        return "Starting: Intent"
+
+    try:
+        with patch.object(bridge, "adb", adb):
+            await bridge.wake_usb(settings, service, tries=1)
+            assert calls == [], "without the option nothing reaches ADB"
+            service.set_usb_wake("usb1", True)
+            service.devices["usb1"]["profile"] = "desk"
+            await bridge.wake_usb(settings, service, tries=1)
+            assert bridge.serial == tablet
+            sent = [c[2:] for c in calls if c[0] == "-s" and "pm" not in c]
+            assert all(c[1] == tablet for c in calls if c[0] == "-s" and "pm" not in c)
+            assert sent[0][:2] == ("reverse", "--no-rebind")
+            assert sent[1] == ("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+            assert sent[2][:5] == ("shell", "am", "start", "-n", "com.dashhub.companion/.UsbWake")
+            assert "profile=desk" in " ".join(sent[2])
+            assert not any("dismiss-keyguard" in " ".join(c) or "unlock" in " ".join(c) for c in calls)
+            assert service.tickets[bridge.screen]["profile"] == "desk"
+            await bridge.stop(settings)
+            calls.clear()
+            alias["ok"] = False
+            await bridge.wake_usb(settings, service, tries=1)
+            sent = [c[2:] for c in calls if c[0] == "-s" and "pm" not in c]
+            assert sent[-1][:6] == ("shell", "am", "start", "-W", "-n", "com.dashhub.companion/.MainActivity"), \
+                "an older Companion still opens behind its prompt"
+    finally:
+        await bridge.stop(settings)
+        await runner.cleanup()
+
+
 def test_platform_tools():
     devices = parse_devices("List of devices attached\n"
                            "ABC123 device product:foo model:Pixel_6 transport_id:1\n"
@@ -157,4 +218,5 @@ if __name__ == "__main__":
     test_platform_tools()
     asyncio.run(test_http())
     asyncio.run(test_install())
+    asyncio.run(test_usb_wake())
     print(f"Android companion: ADB fixtures and restricted HTTP transport passed ({platform.system()})")

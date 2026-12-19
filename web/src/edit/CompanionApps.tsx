@@ -60,6 +60,7 @@ type BatteryHealth = {
 };
 type Device = {
 	transport?: "wifi" | "usb" | "adb-wifi";
+	usbWake?: boolean;
 	address?: string;
 	connectedSince?: number | null;
 	action?: DeviceAction | null;
@@ -647,6 +648,7 @@ function DeviceDialog({
 	onAction: (action: DeviceAction) => void;
 }) {
 	const [change, setChange] = useState<Partial<Preferences>>({});
+	const [wake, setWake] = useState(!!device.usbWake);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<"save" | "forget" | null>(null);
 	const pref = { ...DEFAULTS, ...device.settings, ...change };
@@ -657,7 +659,7 @@ function DeviceDialog({
 		setError(null);
 		try {
 			if (name !== undefined && name !== device.name) await api("PUT", "/api/admin/devices/name", { device: `a:${device.id}`, name });
-			onSaved(await api<Device>("PATCH", endpointFor(device), { ...change, screen }));
+			onSaved(await api<Device>("PATCH", endpointFor(device), { ...change, screen, ...(wake !== !!device.usbWake ? { usbWake: wake } : {}) }));
 			setChange({});
 			onClose();
 		} catch {
@@ -685,7 +687,7 @@ function DeviceDialog({
 			value={{ ...device.screen, name: device.name }}
 			suggest={device.model}
 			busy={busy}
-			dirty={Object.keys(change).length > 0}
+			dirty={Object.keys(change).length > 0 || wake !== !!device.usbWake}
 			status={<DeviceStatus device={device} onAction={onAction} />}
 			removeLabel={label("forget")}
 			onSave={(screen) => void save(screen)}
@@ -702,6 +704,11 @@ function DeviceDialog({
 					</span>
 				) : null
 			}>
+			{device.transport === "usb" && (
+				<Setting label={label("usbWake")} hint={label("usbWake_hint")}>
+					<Switch label={label("usbWake")} checked={wake} onChange={setWake} />
+				</Setting>
+			)}
 			<NativeSettings pref={pref} set={set} />
 		</ScreenDialog>
 	);

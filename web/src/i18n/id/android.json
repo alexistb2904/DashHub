@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Menurunkan kecerahan layar saat panas. Pendinginan kritis selalu berlaku.",
 	"android.sleepOffline": "Izinkan layar mati saat PC offline",
 	"android.sleepOffline_hint": "Memakai waktu tunggu Android saat siaga offline. Bangunkan perangkat seperti biasa.",
+	"android.usbWake": "Bangunkan lewat USB saat DashHub dimulai",
+	"android.usbWake_hint": "Saat dimulai, DashHub memulihkan tautan USB ke tablet ini dan menyalakan layarnya. Kunci layar tetap ada: PIN atau pola tetap harus dimasukkan. Debugging USB harus sudah diizinkan untuk PC ini.",
 	"android.sleepIdle": "Izinkan layar mati saat siaga",
 	"android.sleepIdle_hint": "Memakai waktu tunggu layar Android yang biasa saat siaga.",
 	"android.battery_plugged": "Tercolok",

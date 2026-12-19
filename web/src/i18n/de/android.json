@@ -174,6 +174,8 @@
 	"android.thermalProtection_hint": "Senkt die Bildschirmhelligkeit bei Hitze. Die Kühlung im kritischen Bereich greift immer.",
 	"android.sleepOffline": "Bildschirm darf ausgehen, wenn der PC offline ist",
 	"android.sleepOffline_hint": "Nutzt im Offline-Standby die Android-Wartezeit. Wecke das Gerät wie gewohnt.",
+	"android.usbWake": "Beim Start von DashHub über USB aufwecken",
+	"android.usbWake_hint": "Beim Start stellt DashHub die USB-Verbindung zu diesem Tablet wieder her und schaltet den Bildschirm ein. Die Sperre bleibt: PIN oder Muster müssen weiterhin eingegeben werden. USB-Debugging muss für diesen PC bereits erlaubt sein.",
 	"android.sleepIdle": "Bildschirm darf im Standby ausgehen",
 	"android.sleepIdle_hint": "Nutzt im Standby die normale Android-Wartezeit.",
 	"android.battery_plugged": "Am Strom",

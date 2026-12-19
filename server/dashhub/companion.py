@@ -183,12 +183,12 @@ class Companions:
     def save(self):
         write_json(self.path, self.devices)
 
-    def issue(self, *, link="", serial="", transport="wifi"):
+    def issue(self, *, link="", serial="", transport="wifi", profile=""):
         now = self.clock()
         self.tickets = {k: v for k, v in self.tickets.items() if v["expires"] > now}
         ticket = secrets.token_urlsafe(24)
         self.tickets[link] = {"ticket": ticket, "expires": now + TICKET_TTL,
-                              "binding": digest(serial) if serial else "", "transport": transport}
+                              "binding": digest(serial) if serial else "", "transport": transport, "profile": profile}
         self.log("pairing code created", transport=transport)
         return self.tickets[link]
 
@@ -221,7 +221,8 @@ class Companions:
                              "transport": entry["transport"], "binding": binding, "hash": digest(token),
                              "revision": old.get("revision", 0), "settings": old.get("settings", {}),
                              "pendingAudio": old.get("pendingAudio", []), "audioAt": old.get("audioAt", 0),
-                             "screen": old.get("screen", {})}
+                             "screen": old.get("screen", {}), "usbWake": old.get("usbWake", False),
+                             "profile": entry.get("profile", "")}
         self.tickets.pop(link)
         self.actions.pop(uid, None)
         now = self.clock()
@@ -373,7 +374,7 @@ class Companions:
                 "online": online, "address": live.get("ip") if not live.get("link") else None,
                 "state": clean_state(live.get("state")), "ack": live.get("ack", -1),
                 "connectedSince": live.get("connectedSince") if online else None, "action": self.actions.get(uid),
-                "screen": self.screen(uid, clients)}
+                "screen": self.screen(uid, clients), "usbWake": d.get("usbWake", False)}
 
     def patch(self, uid, patch, screen=None):
         if not patch and not screen:
@@ -389,6 +390,16 @@ class Companions:
                 device["audioAt"] = self.clock()
         self.save()
         self.notify(uid)
+
+    def set_usb_wake(self, uid, on):
+        if type(on) is not bool or (on and self.devices[uid].get("transport") != "usb"):
+            raise ValueError("usbWake")
+        self.devices[uid]["usbWake"] = on
+        self.save()
+
+    def usb_wakes(self):
+        return [(uid, d["binding"], d.get("profile", "")) for uid, d in self.devices.items()
+                if d.get("usbWake") and d.get("transport") == "usb" and d.get("binding")]
 
     def forget(self, uid):
         self.log("forgotten", uid)
