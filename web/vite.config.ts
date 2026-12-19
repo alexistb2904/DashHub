@@ -20,6 +20,17 @@ const oldColors = {
   },
 };
 
+// The server refuses a Host or an Origin that is not its own. Only a request from this dev page gets the server's Origin, so another site still can't post through the proxy.
+const TARGET = "http://127.0.0.1:47615";
+const SERVER = {
+  target: TARGET,
+  changeOrigin: true,
+  configure: (proxy: any) =>
+    proxy.on("proxyReq", (out: any, req: any) => {
+      if (req.headers.origin === `http://${req.headers.host}`) out.setHeader("origin", TARGET);
+    }),
+};
+
 export default defineConfig({
   plugins: [preact()],
   css: { postcss: { plugins: [oldColors] } },
@@ -27,5 +38,5 @@ export default defineConfig({
     target: "chrome106",
     rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html") } },
   },
-  server: { proxy: { "/api": "http://127.0.0.1:47615", "/ext": "http://127.0.0.1:47615", "/p": "http://127.0.0.1:47615", "/icons": "http://127.0.0.1:47615", "/photos": "http://127.0.0.1:47615" } },
+  server: { proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos"].map((path) => [path, SERVER])) },
 });
