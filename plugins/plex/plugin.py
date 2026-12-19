@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub.api import Plugin, action, button, field, player
+from dashhub.api import Plugin, action, button, field, player, read_capped
 
 LOCAL = {"127.0.0.1", "::1"}
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -141,7 +141,7 @@ class Plex(Plugin):
                     raise PlexError("missing" if r.status == 404 else "server")
                 if raw:
                     kind = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
-                    body = await r.content.read(MAX_ART + 1)
+                    body = await read_capped(r, MAX_ART)
                     if kind not in ART_TYPES or len(body) > MAX_ART:
                         raise PlexError("server")
                     return body, kind

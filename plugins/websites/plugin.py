@@ -8,7 +8,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub import keyart
-from dashhub.api import Plugin, action, button, field, preset
+from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 # Injected in the tests: `clock` paces the checks, `wall` dates the changes shown to the user.
 clock = time.monotonic
@@ -250,7 +250,7 @@ class Websites(Plugin):
                 if not low <= r.status < high:
                     return False, r.status, ms, self.t("websites.answered_status", status=r.status)
                 if keyword:
-                    body = text(await r.content.read(BODY_LIMIT), r.charset)
+                    body = text((await read_capped(r, BODY_LIMIT))[:BODY_LIMIT], r.charset)
                     if keyword.casefold() not in body.casefold():
                         return False, r.status, ms, self.t("websites.keyword_missing", keyword=keyword)
                 return True, r.status, ms, None

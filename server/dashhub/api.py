@@ -10,6 +10,17 @@ from .storage import Storage
 _ids = itertools.count(1)
 
 
+async def read_capped(r, limit):
+    """The whole body of an aiohttp response or request, or a little past limit when it is longer.
+    content.read(n) stops at the first chunk that arrives, so it cut pictures and pages short."""
+    data = bytearray()
+    async for chunk in r.content.iter_chunked(65536):
+        data += chunk
+        if len(data) > limit:
+            break
+    return bytes(data)
+
+
 def field(key, label, kind="text", default=None, choices=None, help=None, **extra):
     out = {"key": key, "label": label, "kind": kind, **extra}
     if default is not None:

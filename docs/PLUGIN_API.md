@@ -63,6 +63,7 @@ All are optional.
 | `self.folder` | `pathlib.Path` of the plugin folder. |
 | `self.host` | The host. `self.host.state` holds the live state of every plugin. Treat it as read-only. |
 | `self.http` | Shared `aiohttp.ClientSession`, 8-second total timeout. |
+| `await read_capped(r, limit)` | From `dashhub.api`: the whole body of an `aiohttp` response or request, or a little more than `limit` bytes when it is longer, so check `len(body) > limit`. Use it instead of `r.content.read(n)`, which returns only the first chunk that arrived. |
 | `self.data_dir` | `pathlib.Path` of a folder for files, shared by every plugin. Prefix your file names with the plugin id. |
 | `self.storage` | The plugin's own database, kept across restarts and updates of the plugin. See [Storage](#storage). |
 | `self.publish(state, part=None)` | Sets the plugin's state, published as `<id>`, or as `<id>_<part>` with `part`. Sent to screens only when it changed. |

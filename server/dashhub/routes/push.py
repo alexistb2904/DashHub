@@ -20,6 +20,7 @@ import json
 from aiohttp import web
 
 from .. import i18n
+from ..api import read_capped
 from .base import _host
 
 routes = web.RouteTableDef()
@@ -37,7 +38,7 @@ def _plugin(req):
 async def _body(req):
     if req.content_length and req.content_length > MAX_BODY:
         raise web.HTTPRequestEntityTooLarge(max_size=MAX_BODY, actual_size=req.content_length)
-    raw = await req.content.read(MAX_BODY + 1)
+    raw = await read_capped(req, MAX_BODY)
     if len(raw) > MAX_BODY:
         raise web.HTTPRequestEntityTooLarge(max_size=MAX_BODY, actual_size=len(raw))
     text = raw.decode("utf-8", "replace")

@@ -6,7 +6,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub.api import Plugin, action, button, field, player
+from dashhub.api import Plugin, action, button, field, player, read_capped
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
 MAX_ART = 2 << 20
@@ -114,7 +114,7 @@ class Kodi(Plugin):
                     raise KodiError("not_kodi")
                 if kw.get("json") is None:
                     kind = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
-                    body = await r.content.read(MAX_ART + 1)
+                    body = await read_capped(r, MAX_ART)
                     if kind not in ART_TYPES or len(body) > MAX_ART:
                         raise KodiError("not_kodi")
                     return body, kind

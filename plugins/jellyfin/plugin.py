@@ -14,7 +14,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub import keyart
-from dashhub.api import Plugin, action, button, field, preset
+from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 LOCAL = {"127.0.0.1", "::1"}
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -228,7 +228,7 @@ class Jellyfin(Plugin):
                     kind = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
                     if kind not in POSTER_TYPES or (r.content_length or 0) > MAX_POSTER:
                         raise JellyfinError("server")
-                    body = await r.content.read(MAX_POSTER + 1)
+                    body = await read_capped(r, MAX_POSTER)
                     if len(body) > MAX_POSTER:
                         raise JellyfinError("server")
                     return body, kind

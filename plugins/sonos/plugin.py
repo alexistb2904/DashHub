@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 import aiohttp
 from aiohttp import web
 
-from dashhub.api import Plugin, action, button, control, field, player, slider
+from dashhub.api import Plugin, action, button, control, field, player, read_capped, slider
 from dashhub.interfaces import interface_of, networks, refresh_allowed
 
 PORT = 1400
@@ -341,7 +341,7 @@ class Sonos(Plugin):
             try:
                 async with self.http.get(url, timeout=TIMEOUT) as r:
                     kind = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
-                    body = await r.content.read(MAX_ART + 1)
+                    body = await read_capped(r, MAX_ART)
                     if r.status != 200 or kind not in ART_TYPES or len(body) > MAX_ART:
                         raise web.HTTPNotFound()
             except BAD:
