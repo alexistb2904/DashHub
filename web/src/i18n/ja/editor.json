@@ -546,6 +546,7 @@
 	"editor.color_auto": "自動",
 	"editor.black": "黒",
 	"editor.folder_choose": "フォルダーを選択",
+	"editor.folder_add": "フォルダーを追加",
 	"editor.folder_use": "このフォルダーを使う",
 	"editor.folder_one_photo": "ここに1枚、サブフォルダーも含む",
 	"editor.folder_n_photos": "ここに{n}枚、サブフォルダーも含む",

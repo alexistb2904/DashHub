@@ -546,6 +546,7 @@
 	"editor.color_auto": "自动",
 	"editor.black": "黑色",
 	"editor.folder_choose": "选择文件夹",
+	"editor.folder_add": "添加文件夹",
 	"editor.folder_use": "使用此文件夹",
 	"editor.folder_one_photo": "此处 1 张照片，另含子文件夹",
 	"editor.folder_n_photos": "此处 {n} 张照片，另含子文件夹",

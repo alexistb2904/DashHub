@@ -546,6 +546,7 @@
 	"editor.color_auto": "Автоматически",
 	"editor.black": "Чёрный",
 	"editor.folder_choose": "Выбрать папку",
+	"editor.folder_add": "Добавить папку",
 	"editor.folder_use": "Использовать эту папку",
 	"editor.folder_one_photo": "Здесь 1 фото, плюс вложенные папки",
 	"editor.folder_n_photos": "Фото здесь: {n}, плюс вложенные папки",

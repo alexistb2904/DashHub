@@ -546,6 +546,7 @@
 	"editor.color_auto": "Automatisch",
 	"editor.black": "Zwart",
 	"editor.folder_choose": "Kies een map",
+	"editor.folder_add": "Map toevoegen",
 	"editor.folder_use": "Deze map gebruiken",
 	"editor.folder_one_photo": "1 foto hier, plus submappen",
 	"editor.folder_n_photos": "{n} foto's hier, plus submappen",

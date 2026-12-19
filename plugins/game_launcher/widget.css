@@ -38,8 +38,13 @@
   font-weight: 600;
 }
 
+.steam-cover.art .steam-cover-mark {
+  display: none;
+}
+
 .steam-cover.logo .steam-cover-name {
   align-self: end;
+  max-height: 40%;
   padding-bottom: 12%;
 }
 
@@ -169,15 +174,14 @@
   flex: none;
   flex-direction: column;
   gap: 20px;
-  width: clamp(180px, 24vw, 360px);
+  width: clamp(180px, min(24vw, 38vh), 360px);
   min-height: 0;
   overflow-y: auto;
 }
 
 .steam-game-cover {
   flex: none;
-  width: min(100%, 38vh);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  width: 100%;
 }
 
 .steam-stats {
@@ -275,6 +279,139 @@
   color: var(--accent-hi);
 }
 
+.steam-side .steam-play {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.steam-stat-sub {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.steam-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.steam-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 0 22px;
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  transition: transform 120ms var(--ease);
+}
+
+.steam-more svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.steam-more:active {
+  transform: scale(0.97);
+}
+
+.steam-shuffle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--raise) 90%, transparent);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  transition: transform 120ms var(--ease);
+}
+
+.steam-shuffle[aria-expanded="true"] {
+  z-index: 3;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.steam-shuffle-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.4);
+}
+
+.steam-shuffle-menu {
+  position: absolute;
+  right: 10px;
+  bottom: 62px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 20px);
+  padding: 6px;
+  border-radius: var(--r);
+  background: var(--raise);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+.steam-shuffle-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-shuffle-menu button:active {
+  background: var(--line);
+}
+
+.steam-shuffle-menu svg {
+  flex: none;
+  color: var(--accent-hi);
+}
+
+@container (max-height: 170px) {
+  .steam-shuffle-menu {
+    right: 62px;
+    bottom: 6px;
+  }
+}
+
+.steam-shuffle:active {
+  transform: scale(0.92);
+}
+
+@container (max-height: 74px) {
+  .steam-shuffle {
+    display: none;
+  }
+}
+
+@container (max-width: 130px) {
+  .steam-shuffle {
+    display: none;
+  }
+}
+
 .steam-about {
   display: flex;
   flex: 1;
@@ -324,12 +461,90 @@
   font-weight: 600;
 }
 
+.steam-tags .steam-rating {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.steam-rating svg {
+  display: inline-block;
+  margin-right: 5px;
+  color: var(--accent-hi);
+  vertical-align: -3px;
+}
+
+.steam-rating b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.steam-tags .steam-age {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.steam-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  list-style: none;
+}
+
+.steam-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.steam-features svg {
+  flex: none;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.steam-tags + .steam-features,
+.steam-meta + .steam-features {
+  margin-top: -6px;
+}
+
 .steam-shots {
   display: flex;
   flex: none;
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+}
+
+.steam-about > .steam-credit {
+  margin-top: -10px;
+  font-size: calc(12.5px * var(--ts, 1));
+  opacity: 0.8;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .steam-shots,
+  .steam-about,
+  .steam-side,
+  .steam-game,
+  .disc-scroll,
+  .disc-picks {
+    scrollbar-width: none;
+  }
+
+  .steam-shots::-webkit-scrollbar,
+  .steam-about::-webkit-scrollbar,
+  .steam-side::-webkit-scrollbar,
+  .steam-game::-webkit-scrollbar,
+  .disc-scroll::-webkit-scrollbar,
+  .disc-picks::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .steam-shots img {
@@ -446,8 +661,28 @@
     white-space: normal;
   }
 
-  .steam-play {
-    align-self: stretch;
+  .steam-side {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 16px;
+    align-items: start;
+  }
+
+  .steam-side .steam-play {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: calc(100% + 56px);
+  }
+
+  .steam-side .steam-stats {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .steam-more {
+    flex: 1 1 0;
+    min-width: max-content;
+    padding: 0 14px;
   }
 
   .steam-about {
@@ -609,5 +844,1627 @@
     font-size: calc(16px * var(--ts, 1));
     overflow-wrap: anywhere;
     text-wrap: balance;
+  }
+}
+
+/* ── Continue ── */
+
+.steam-continue {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 16px 18px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f3ece9;
+}
+
+.steam-continue-art,
+.steam-continue-blur {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steam-continue-blur {
+  opacity: 0.6;
+}
+
+.steam-continue::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.2) 62%, transparent),
+    linear-gradient(to right, rgb(0 0 0 / 0.4), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.steam-continue-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.steam-continue-cover {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  max-width: 30%;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+.steam-continue-text {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.steam-continue-text small {
+  color: rgb(255 255 255 / 0.78);
+  font-size: calc(12px * var(--ts, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.steam-continue.on .steam-continue-text small {
+  color: #fff;
+  font-weight: 600;
+}
+
+.steam-continue.on .steam-continue-text small::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--accent-hi);
+  content: "";
+  animation: steam-live 1.6s var(--ease) infinite alternate;
+}
+
+@keyframes steam-live {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.steam-continue-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(clamp(16px, 13cqh, 34px) * var(--ts, 1));
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.steam-continue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: calc(14px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.steam-continue-meta:empty {
+  display: none;
+}
+
+.steam-continue-session {
+  color: #fff;
+  font-weight: 600;
+}
+
+.steam-continue-play {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: calc(17px * var(--ts, 1));
+  transition: transform 120ms var(--ease);
+}
+
+.steam-continue-play.stop {
+  background: rgb(20 18 18 / 0.72);
+  color: #f3ece9;
+}
+
+.steam-continue-play.stop svg {
+  color: var(--accent-hi);
+}
+
+.steam-continue-play:active {
+  transform: scale(0.96);
+}
+
+@container (max-width: 360px) {
+  .steam-continue-play {
+    padding: 0;
+  }
+
+  .steam-continue-play span {
+    display: none;
+  }
+}
+
+@container (max-height: 170px) {
+  .steam-continue {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .steam-continue-meta {
+    display: none;
+  }
+
+  .steam-continue-play {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+
+  .steam-continue-play span {
+    display: none;
+  }
+}
+
+@container (max-height: 110px) {
+  .steam-continue-text small,
+  .steam-continue-cover {
+    display: none;
+  }
+
+  .steam-continue-text b {
+    font-size: calc(16px * var(--ts, 1));
+  }
+}
+
+@container (max-width: 220px) {
+  .steam-continue-cover,
+  .steam-continue-text small {
+    display: none;
+  }
+
+  .steam-continue-text b {
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* ── Free games ── */
+
+.steam-free {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.steam-free-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 10px;
+  background: var(--raise);
+  color: #f3ece9;
+  text-align: left;
+  container-type: size;
+  transition: transform 120ms var(--ease);
+}
+
+button.steam-free-card:active {
+  transform: scale(0.97);
+}
+
+.steam-free-card img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.steam-free-card.next img {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+
+.steam-free-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.1) 58%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.steam-free-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.steam-free-tag.next {
+  background: rgb(0 0 0 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+
+.steam-free-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.steam-free-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.steam-free-text small {
+  color: rgb(255 255 255 / 0.82);
+  font-size: calc(12.5px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-height: 96px) {
+  .steam-free-text small {
+    display: none;
+  }
+
+  .steam-free-text b {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container (max-height: 70px) {
+  .steam-free-tag {
+    display: none;
+  }
+}
+
+/* ── Stats ── */
+
+.steam-numbers {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px 26px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.steam-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steam-kpis li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.steam-kpis b {
+  font-size: calc(26px * var(--ts, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.steam-kpis small,
+.steam-numbers h3 {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.steam-kpis small {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.steam-numbers h3 {
+  margin: 0 0 10px;
+}
+
+.steam-top ol,
+.steam-disks ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steam-top li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.steam-top li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-top li small {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.steam-top li i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent-hi);
+}
+
+.steam-disk {
+  display: grid;
+  gap: 5px;
+}
+
+.steam-disk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.steam-disk-head b {
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.steam-disk-head small,
+.steam-disk-games {
+  color: var(--text-2);
+  font-size: calc(12.5px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.steam-disk-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raise);
+}
+
+.steam-disk-bar i {
+  flex: none;
+  background: color-mix(in oklab, var(--text-2) 45%, transparent);
+}
+
+.steam-disk-bar i.games {
+  background: var(--accent-hi);
+}
+
+.steam-disk-games::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--accent-hi);
+  content: "";
+}
+
+@container (min-width: 480px) {
+  .steam-numbers.disks {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .steam-numbers.disks .steam-kpis {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 260px) {
+  .steam-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steam-kpis b {
+    font-size: calc(21px * var(--ts, 1));
+  }
+}
+
+@container (max-width: 260px) and (max-height: 150px) {
+  .steam-kpis li:nth-child(3) {
+    display: none;
+  }
+}
+
+@container (max-height: 150px) {
+  .steam-numbers {
+    align-content: center;
+  }
+
+  .steam-top,
+  .steam-disks {
+    display: none;
+  }
+}
+
+/* ── Discover ── */
+
+.steam-discover {
+  --disc-back:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 6px, transparent 6px 14px),
+    linear-gradient(160deg, color-mix(in oklab, var(--accent) 85%, #fff 10%), color-mix(in oklab, var(--accent) 55%, #000));
+}
+
+.steam-discover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px;
+  background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--accent) 32%, transparent), transparent 72%);
+  color: var(--text);
+  text-align: center;
+}
+
+.steam-discover-deck {
+  position: relative;
+  flex: none;
+  width: clamp(40px, 26cqmin, 92px);
+  aspect-ratio: 2 / 3;
+}
+
+.steam-discover-deck i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--disc-back);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16), 0 6px 16px rgb(0 0 0 / 0.35);
+  color: rgb(255 255 255 / 0.85);
+  transform-origin: 50% 90%;
+  transition: transform 260ms var(--ease);
+}
+
+.steam-discover-deck i:nth-child(1) {
+  transform: translateX(-22%) rotate(-12deg);
+}
+
+.steam-discover-deck i:nth-child(2) {
+  transform: translateX(20%) rotate(10deg);
+}
+
+.steam-discover:active .steam-discover-deck i:nth-child(1) {
+  transform: translateX(-34%) rotate(-20deg);
+}
+
+.steam-discover:active .steam-discover-deck i:nth-child(2) {
+  transform: translateX(32%) rotate(18deg);
+}
+
+.steam-discover:active .steam-discover-deck i:nth-child(3) {
+  transform: translateY(-8%);
+}
+
+.steam-discover-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.steam-discover-text b {
+  font-size: calc(17px * var(--ts, 1));
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.steam-discover-text small {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-wrap: balance;
+}
+
+.steam-discover .disc-mark {
+  width: clamp(40px, 34cqmin, 96px);
+}
+
+.steam-discover:active .disc-mark-face {
+  transform: scale(0.94);
+}
+
+.disc-mark-face {
+  transition: transform 160ms var(--ease);
+}
+
+@container (min-aspect-ratio: 3 / 2) and (min-width: 280px) {
+  .steam-discover {
+    flex-direction: row;
+    gap: clamp(14px, 6cqw, 32px);
+    text-align: left;
+  }
+
+  .steam-discover .disc-mark {
+    width: clamp(40px, 46cqh, 120px);
+  }
+}
+
+@container (max-height: 150px) {
+  .steam-discover-text small {
+    display: none;
+  }
+}
+
+@container (max-width: 150px) {
+  .steam-discover-text small {
+    display: none;
+  }
+
+  .steam-discover-text b {
+    font-size: calc(14px * var(--ts, 1));
+  }
+}
+
+.disc {
+  gap: 16px;
+}
+
+.disc-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.disc-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.disc-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.disc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.disc-chip {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  transition: transform 120ms var(--ease), background-color 160ms var(--ease);
+}
+
+.disc-chip.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.disc-chip:active {
+  transform: scale(0.95);
+}
+
+.disc .disc-go {
+  align-self: center;
+  width: min(100%, 420px);
+  min-width: 0;
+}
+
+.disc-drawn {
+  display: grid;
+  grid-template:
+    "title actions" auto
+    "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 16px;
+}
+
+.disc-drawn .sheet-title {
+  grid-area: title;
+  padding-right: 0;
+}
+
+.disc-stage {
+  position: relative;
+  grid-area: stage;
+  align-self: stretch;
+  min-height: 0;
+  container-type: size;
+}
+
+/* the Steam mark while Steam is asked */
+
+.disc-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  aspect-ratio: 1;
+}
+
+.disc-mark-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #2a475e, #1b2838 55%, #11161d);
+  box-shadow:
+    inset 0 0 0 1px rgb(102 192 244 / 0.28),
+    0 10px 28px -10px rgb(0 0 0 / 0.75);
+  color: #c7d5e0;
+}
+
+.disc-mark-face svg {
+  width: 52%;
+  height: 52%;
+}
+
+.disc-mark-face::after {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(110deg, transparent 42%, rgb(199 229 255 / 0.32) 50%, transparent 58%);
+  content: "";
+  transform: translateX(-70%);
+  pointer-events: none;
+}
+
+.disc-mark-ring {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 40%, rgb(102 192 244 / 0.15) 55%, #66c0f4 92%, transparent 93%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+}
+
+.disc-mark.spin .disc-mark-ring {
+  animation: disc-spin 1.1s linear infinite;
+}
+
+.disc-mark.spin svg {
+  animation: disc-breathe 1.4s ease-in-out infinite alternate;
+}
+
+.disc-mark.spin .disc-mark-face::after {
+  animation: disc-sweep 2.2s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+
+.disc-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.disc-wait .disc-mark {
+  width: clamp(96px, 30cqmin, 150px);
+}
+
+.disc-wait p {
+  min-height: 1.4em;
+  margin: 0;
+}
+
+.disc-wait.out {
+  animation: disc-out 300ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+@keyframes disc-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes disc-breathe {
+  from {
+    transform: scale(0.94);
+  }
+
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes disc-sweep {
+  0%,
+  35% {
+    transform: translateX(-70%);
+  }
+
+  100% {
+    transform: translateX(70%);
+  }
+}
+
+@keyframes disc-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* the picks: wide panels over each game's hero art */
+
+.disc-picks {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+  width: min(100%, 1100px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.disc-pick {
+  flex: 1 1 0;
+  min-height: 78px;
+  max-height: 150px;
+}
+
+.disc-pick-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  padding: 9px 18px 9px 9px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #11161d;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.7);
+  color: #fff;
+  text-align: left;
+  container-type: size;
+  isolation: isolate;
+  transition: transform 160ms var(--ease);
+}
+
+.disc-pick-btn:active {
+  transform: scale(0.985);
+}
+
+.disc-pick-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.disc-pick-art img {
+  position: absolute;
+  top: 0;
+  left: -24px;
+  width: calc(100% + 48px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  transition: transform 400ms var(--ease);
+}
+
+.disc-pick-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(10 14 20 / 0.94) 0, rgb(10 14 20 / 0.78) 32%, rgb(10 14 20 / 0.2) 72%, rgb(10 14 20 / 0.05));
+  content: "";
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .disc-pick-btn:hover .disc-pick-art img {
+    transform: translateX(-10px) scale(1.03);
+  }
+}
+
+.disc-pick-cover {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1b2838;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.55);
+}
+
+.disc-pick-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.disc-pick-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.disc-pick-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(21px * var(--ts, 1));
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.disc-pick-text small {
+  overflow: hidden;
+  color: rgb(230 238 245 / 0.82);
+  font-size: calc(14px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.disc-pick-score {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-end;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgb(10 14 20 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.disc-pick-btn::after {
+  position: absolute;
+  inset: 0 -40%;
+  z-index: 1;
+  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.2) 50%, transparent 58%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.disc-pick.rare .disc-pick-btn {
+  box-shadow:
+    0 0 0 2px #e8b64c,
+    0 8px 26px -8px rgb(232 182 76 / 0.55);
+}
+
+.disc-pick.rare .disc-pick-score {
+  background: linear-gradient(135deg, #f6d57e, #c8902a);
+  box-shadow: none;
+  color: #241600;
+  text-shadow: none;
+}
+
+.disc-pick.rare .disc-pick-btn::after {
+  background: linear-gradient(100deg, transparent 40%, rgb(255 226 150 / 0.34) 50%, transparent 60%);
+}
+
+@container (max-height: 96px) {
+  .disc-pick-text b {
+    font-size: calc(17px * var(--ts, 1));
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container (max-height: 52px) {
+  .disc-pick-cover {
+    display: none;
+  }
+}
+
+@container (max-width: 420px) {
+  .disc-pick-btn {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  .disc-pick-score {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    align-self: auto;
+    padding: 2px 8px;
+    font-size: calc(11.5px * var(--ts, 1));
+  }
+
+  .disc-pick-text {
+    padding-top: 14px;
+  }
+
+  .disc-pick-text b {
+    font-size: calc(17px * var(--ts, 1));
+  }
+
+  .disc-pick-text small {
+    font-size: calc(12.5px * var(--ts, 1));
+  }
+}
+
+/* landing: each panel slides in from the right, its art drifting slower than the panel, then a light passes over it */
+
+.disc-picks.land .disc-pick {
+  animation: disc-in 640ms cubic-bezier(0.16, 1, 0.3, 1) calc(180ms + var(--i) * 90ms) both;
+}
+
+.disc-picks.land .disc-pick-art img {
+  animation: disc-drift 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(180ms + var(--i) * 90ms) both;
+}
+
+.disc-picks.land .disc-pick-btn::after {
+  animation: disc-pass 760ms ease-out calc(520ms + var(--i) * 90ms) both;
+}
+
+@keyframes disc-in {
+  from {
+    opacity: 0;
+    transform: translateX(96px);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes disc-drift {
+  from {
+    transform: translateX(-24px) scale(1.08);
+  }
+}
+
+@keyframes disc-pass {
+  from {
+    opacity: 1;
+    transform: translateX(-70%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(70%);
+  }
+}
+
+.disc-actions {
+  display: flex;
+  grid-area: actions;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.disc-drawn .disc-actions {
+  margin-right: 60px;
+}
+
+.disc-actions .steam-more:disabled {
+  opacity: 0.45;
+}
+
+.disc-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.disc-empty b {
+  color: var(--text);
+  font-size: calc(17px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.disc-empty span {
+  max-width: 44ch;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4 / 5) {
+  .disc-drawn {
+    grid-template:
+      "title" auto
+      "stage" minmax(0, 1fr)
+      "actions" auto / minmax(0, 1fr);
+  }
+
+  .disc-drawn .sheet-title {
+    padding-right: 60px;
+  }
+
+  .disc-drawn .disc-actions {
+    margin-right: 0;
+  }
+
+  .disc-drawn .disc-actions {
+    flex-wrap: nowrap;
+  }
+
+  .disc-drawn .disc-actions .steam-more {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .disc-drawn .disc-actions svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-mark-ring {
+    display: none;
+  }
+
+  .disc-mark.spin svg,
+  .disc-mark.spin .disc-mark-face::after,
+  .disc-wait.out,
+  .disc-picks.land .disc-pick,
+  .disc-picks.land .disc-pick-art img,
+  .disc-picks.land .disc-pick-btn::after {
+    animation: none !important;
+  }
+
+  .disc-wait.out {
+    opacity: 0;
+  }
+}
+
+/* ── Random pick ── */
+
+.steam-random .steam-discover-deck {
+  margin-inline: 9cqmin;
+}
+
+.steam-random .steam-discover-deck i {
+  overflow: hidden;
+  background: var(--raise);
+}
+
+.steam-random .steam-discover-deck i:empty,
+.steam-random .steam-discover-deck i:has(> svg) {
+  background: var(--disc-back);
+}
+
+.steam-random .steam-discover-deck .steam-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.steam-random .steam-cover-name {
+  display: none;
+}
+
+.steam-random-dot {
+  position: absolute;
+  right: -22%;
+  bottom: -10%;
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 15cqmin, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--tile), 0 4px 12px rgb(0 0 0 / 0.35);
+  color: var(--on-accent);
+  transition: transform 260ms var(--ease);
+}
+
+.steam-random:active .steam-random-dot {
+  transform: rotate(180deg) scale(0.92);
+}
+
+.steam-pick {
+  display: grid;
+  grid-template:
+    "card text" auto
+    "card actions" auto / auto minmax(0, 30rem);
+  place-content: center;
+  gap: 24px 44px;
+  isolation: isolate;
+}
+
+.steam-pick-card {
+  grid-area: card;
+  align-self: center;
+  height: min(64vh, 440px);
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.25),
+    0 18px 40px -8px rgb(0 0 0 / 0.55);
+  animation: pick-in 520ms cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+
+.steam-pick-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.steam-pick-cover::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  content: "";
+  transform: translateX(-120%);
+  animation: pick-glint 760ms 280ms var(--ease) both;
+  pointer-events: none;
+}
+
+@keyframes pick-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-70deg) translateX(-12%) scale(0.88);
+  }
+}
+
+@keyframes pick-glint {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.steam-pick-text {
+  grid-area: text;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.steam-pick-text .sheet-title {
+  padding-right: 0;
+  font-size: calc(30px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.steam-pick-text p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.steam-pick-text p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.steam-pick-actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.steam-pick-actions .steam-play {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.steam-pick-actions .steam-more {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+.steam-pick-actions button:disabled {
+  opacity: 0.5;
+}
+
+.steam-pick-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: calc(17px * var(--ts, 1));
+  text-align: center;
+}
+
+.steam-pick-empty b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4 / 5) {
+  .steam-pick {
+    grid-template:
+      "card" auto
+      "text" auto
+      "actions" auto / minmax(0, 30rem);
+    gap: 20px;
+    padding-top: calc(72px + var(--safe-t));
+  }
+
+  .steam-pick-card {
+    justify-self: center;
+    height: min(40vh, 340px);
+  }
+
+  .steam-pick-text {
+    align-items: center;
+    text-align: center;
+  }
+
+  .steam-pick-text .sheet-title {
+    font-size: calc(24px * var(--ts, 1));
+  }
+
+  .steam-pick-text p {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-pick-card {
+    animation-name: pick-fade;
+  }
+
+  .steam-pick-cover::after {
+    display: none;
+  }
+}
+
+@keyframes pick-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Steam store lists ── */
+
+.store {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.store-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.store-head b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.store-head .disc-mark {
+  width: 28px;
+}
+
+.store-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.store-item {
+  flex: none;
+  height: 56px;
+  animation: store-in 560ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 55ms) both;
+}
+
+@container (min-height: 340px) {
+  .store-item {
+    height: 68px;
+  }
+}
+
+@container (max-width: 260px) {
+  .store-art {
+    display: none;
+  }
+
+  .store-btn {
+    padding-left: 12px;
+  }
+}
+
+.store-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px 0 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--text);
+  text-align: left;
+  isolation: isolate;
+  transition: transform 160ms var(--ease);
+}
+
+.store-btn:active {
+  transform: scale(0.98);
+}
+
+.store-art {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  background: #1b2838;
+}
+
+.store-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.store-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.store-text b {
+  overflow: hidden;
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.store-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.store-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.store-price b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.store-price s {
+  opacity: 0.75;
+}
+
+.store-off {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #267a3c;
+  color: #fff;
+  font-weight: 700;
+}
+
+.store-owned {
+  overflow: hidden;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--text);
+  font-size: calc(11.5px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* on a large tile: a sideways strip of wide art, one or two rows */
+
+.store.strip .store-list {
+  display: grid;
+  grid-auto-columns: calc((100cqh - 62px - (var(--rows) - 1) * 10px) / var(--rows) * 1.9);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: 10px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.store.strip .store-item {
+  height: auto;
+  scroll-snap-align: start;
+}
+
+.store.strip .store-btn {
+  display: block;
+  padding: 0;
+  border-radius: 12px;
+  background: #11161d;
+  color: #fff;
+}
+
+.store.strip .store-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.store.strip .store-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(10 14 20 / 0.94), rgb(10 14 20 / 0.55) 38%, transparent 68%);
+  content: "";
+}
+
+.store.strip .store-text {
+  position: absolute;
+  inset: auto 12px 10px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.store.strip .store-text b {
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.store.strip .store-meta {
+  color: rgb(230 238 245 / 0.85);
+}
+
+.store.strip .store-price b {
+  color: #fff;
+}
+
+.store.strip .store-off {
+  text-shadow: none;
+}
+
+@keyframes store-in {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .store-list {
+    scrollbar-width: none;
+  }
+
+  .store-list::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-item {
+    animation: none;
   }
 }

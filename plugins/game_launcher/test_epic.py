@@ -73,6 +73,13 @@ def parser_tests(home):
     items = launchers.eglv2_catalog(json.dumps(CATALOG))
     assert set(items) == {"item1", "engine"} and items["item1"]["title"] == "Owl Patrol"
     assert launchers.eglv2_catalog("[]") == {} and launchers.eglv2_catalog("{") == {} and launchers.eglv2_catalog('{"items": []}') == {}
+    last = launchers.eglv2_last(json.dumps({"acc1": {"ns1:item1:Owl": "2026-05-05T17:23:51.742+00:00", "fn:x:F": "2026-11-15T15:49:08.697027300+00:00"},
+                                            "acc2": {"ns1:item1:Owl": "2026-06-01T00:00:00Z", "bad": "soon"}, "acc3": []}))
+    assert last == {"ns1:item1:Owl": 1780272000, "fn:x:F": 1794757748}, last
+    assert launchers.eglv2_last("{") == {} and launchers.eglv2_last("[]") == {}
+    sizes = launchers.eglv2_sizes(json.dumps({"entries": [{"app_id": {"itemId": "item1"}, "bytes": 7940978266.0}, {"app_id": {"itemId": "z"}, "bytes": "big"}, 3]}))
+    assert sizes == {"item1": 7.9} and launchers.eglv2_sizes("{") == {} and launchers.eglv2_sizes('{"entries": {}}') == {}
+    assert found["Owl"]["target"] == "ns1:item1:Owl"
     assert launchers.epic_is_game(items["item1"]) and launchers.epic_is_game(None) and launchers.epic_is_game({})
     assert not launchers.epic_is_game(items["engine"])
 
@@ -139,6 +146,8 @@ async def main():
     (data / "cache" / "prod").mkdir(parents=True)
     (data / "installations.jsonl").write_text(text)
     (data / "cache" / "prod" / "catalog-cache.json").write_text(json.dumps(CATALOG))
+    (data / "last-played.json").write_text(json.dumps({"acc": {"ns1:item1:Owl": "2026-06-01T00:00:00Z"}}))
+    (data / "cache" / "disk-size-cache.json").write_text(json.dumps({"entries": [{"app_id": {"itemId": "item1"}, "bytes": 12.5e9}]}))
     images.mkdir(parents=True)
     (images / f"{MD5}.jpg").write_bytes(b"\xff\xd8tall")
     legacy = home / "Manifests"
@@ -165,6 +174,7 @@ async def main():
     assert set(library) == {"epic:Owl", "epic:Kart", "epic:Sugar"}, library
     assert library["epic:Owl"]["name"] == "Owl Patrol" and library["epic:Kart"]["name"] == "Kart" and library["epic:Kart"]["state"] == "updating"
     assert library["epic:Sugar"]["name"] == "Sugar Rush", "a game only the old launcher knows still shows"
+    assert library["epic:Owl"]["last"] == 1780272000 and library["epic:Owl"]["size"] == 12.5 and library["epic:Kart"]["last"] == 0
 
     page = json.loads((await get(plugin._details, id="epic:Owl", lang="en")).body)
     assert page == {"text": "Fly the night shift.", "released": "2020-11-05", "developer": "Moth & Lantern"}, page

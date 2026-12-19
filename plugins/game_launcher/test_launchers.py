@@ -141,6 +141,8 @@ def parser_tests(home):
         write(assets / f"Square150.scale-{scale}.png", PNG + bytes([scale]))
     assert launchers.logo_file(home / "xbox", "Assets\\Square150.png").name == "Square150.scale-200.png"
     assert launchers.logo_file(home / "xbox", "Assets\\Nope.png") is None
+    assert launchers.logo_file(home / "xbox", "Assets\\..\\Assets\\Square150.png") is None, "a logo path never climbs out of the game"
+    assert launchers.logo_file(home / "xbox", "\\\\evil.example\\share\\Square150.png") is None, "nor names a network share"
 
     libs = launchers.clean_libraries([
         {"id": "0123abcd", "name": "  Mix  ", "sources": ["epic", "steam", "bogus"], "hidden": ["epic:Sugar", "", 5],
@@ -172,6 +174,55 @@ def parser_tests(home):
     assert launchers.heroic_gog(json.dumps({"installed": [{"appName": "7", "install_path": "C:\\GOG\\Keep"}]}), "")[0]["name"] == "Keep"
     assert launchers.heroic_sideload(json.dumps({"games": [{"app_name": "abc", "title": "itch game", "folder_name": "/g"}, {"app_name": "x"}]}))[0]["runner"] == "sideload"
     assert launchers.heroic_epic("{") == [] and launchers.heroic_gog("[]", "") == []
+    assert launchers.heroic_times(json.dumps({"Quail": {"firstPlayed": "2023-01-01T00:00:00.000Z", "lastPlayed": "2023-11-14T22:13:20.000Z", "totalPlayed": 95},
+                                              "Bare": {"lastPlayed": "nope"}, "Odd": 3})) == {"Quail": (1700000000, 95), "Bare": (0, 0)}
+    assert launchers.heroic_times("{") == {} and launchers.iso_stamp("2023-11-14 22:13:20") == 1700000000 and launchers.iso_stamp(None) == 0
+    import sqlite3
+    galaxy = home / "galaxy-2.0.db"
+    con = sqlite3.connect(galaxy)
+    con.executescript("CREATE TABLE LastPlayedDates (gameReleaseKey TEXT, lastPlayedDate TEXT); CREATE TABLE GameTimes (releaseKey TEXT, minutesInGame INTEGER);"
+                      "INSERT INTO LastPlayedDates VALUES ('gog_1207658924', '2023-11-14 22:13:20'), ('steam_620', '2023-11-14 22:13:20');"
+                      "INSERT INTO GameTimes VALUES ('gog_1207658924', 754), ('gog_x', 3);")
+    con.commit()
+    con.close()
+    assert launchers.galaxy_times(galaxy) == {"1207658924": (1700000000, 754)} and launchers.galaxy_times(home / "none.db") == {}
+    big = home / "sized"
+    write(big / "a" / "b" / "data.pak", b"")
+    with open(big / "a" / "b" / "data.pak", "r+b") as f:
+        f.truncate(250_000_000)
+    write(big / "small.txt", b"x" * 10)
+    now = 1_800_000_000
+    shelf = [{"name": "b", "last": now - 100 * 86400, "minutes": 50, "size": 3, "features": ["coop"]},
+             {"name": "A", "last": 0, "minutes": 0, "size": 9, "features": []},
+             {"name": "c", "last": now - 86400, "minutes": 500, "size": 0, "features": ["solo", "coop"]}]
+    names = lambda show="", order="": [g["name"] for g in launchers.arrange(shelf, show, order, now)]
+    assert names() == ["b", "A", "c"] and names(order="name") == ["A", "b", "c"] and names(order="playtime") == ["c", "b", "A"]
+    assert names(order="size") == ["A", "b", "c"] and names("new") == ["A"] and names("recent") == ["c"] and names("forgotten") == ["b"]
+    assert names("coop", "name") == ["b", "c"] and names("solo") == ["c"]
+    import psutil
+    me = Path(psutil.Process().exe())
+    running = launchers.find_running({"me": (me, True), "drive": (Path(me.anchor), False), "other": (home / "nothing.exe", True)})
+    assert set(running) == {"me"} and running["me"] <= time.time(), running
+    placed = launchers.drives([(big, 1.5), (big / "a", 2.0)])
+    assert len(placed) == 1 and placed[0]["games"] == 2 and placed[0]["games_gb"] == 3.5 and placed[0]["total_gb"] > 0, placed
+    lib = home / "limits"
+    for n in range(50):
+        write(lib / "Huge" / f"file{n:03}.pak", b"")
+    write(lib / "Keep" / "goggame-1.info", b"{}")
+    write(lib / "Keep" / "deep" / "goggame-2.info", b"{}")
+    for n in range(5):
+        (lib / "Many" / f"sub{n}").mkdir(parents=True)
+    left = [5]
+    assert len(list(launchers.entries(lib / "Huge", 100, left))) == 5 and left == [0], "the scan's shared budget stops the reading"
+    assert len(list(launchers.entries(lib / "Huge", 3, [100]))) == 3, "a folder's own limit stops the reading"
+    is_info = lambda name: name.startswith("goggame-") and name.endswith(".info")
+    assert [f.name for _, f in launchers.marked([lib], is_info)] == ["goggame-1.info"], "never deeper than the folders right inside"
+    assert [d.name for d in launchers.children(lib / "Many")] == [f"sub{n}" for n in range(5)]
+    launchers.PICKED_CHILDREN = 2
+    assert len(launchers.children(lib / "Many")) == 2
+    launchers.PICKED_CHILDREN = 200
+    assert launchers.marked([home / "missing"], is_info) == [] and launchers.folder_size(lib, seconds=-1) is None
+    assert launchers.folder_size(big) == 0.3 and launchers.folder_size(big, most=2) is None and launchers.folder_size(home / "none") is None
     assert launchers.heroic_url("Quail", "legendary") == "heroic://launch?appName=Quail&runner=legendary"
     assert [p.name for p in launchers.heroic_folders(home, "linux")] == ["heroic", "heroic"] and launchers.lutris_folders(home, "win32") == []
     db = lutris_db(home / "lutris")
@@ -302,6 +353,16 @@ async def main():
     lutris = home / "lutris"
     lutris_db(lutris)
     write(lutris / "coverart" / "supertux.jpg", b"tux")
+    write(heroic / "store" / "timestamp.json", json.dumps({"Quail": {"lastPlayed": "2023-11-14T22:14:20.000Z", "totalPlayed": 42}}))
+    galaxy = home / "galaxy-2.0.db"
+    import sqlite3
+    con = sqlite3.connect(galaxy)
+    con.executescript("CREATE TABLE GameTimes (releaseKey TEXT, minutesInGame INTEGER); INSERT INTO GameTimes VALUES ('gog_1207658924', 754);")
+    con.commit()
+    con.close()
+    launchers.galaxy_db = lambda: galaxy
+    with open(home / "GOG" / "Witcher" / "data.pak", "wb") as f:
+        f.truncate(250_000_000)
     launchers.heroic_folders = lambda: [heroic]
     launchers.lutris_folders = lambda: [lutris]
     from dashhub import apps, photos
@@ -313,6 +374,8 @@ async def main():
     host.launchers(str(root), *steam.SOURCES)
     host.plugins["games"] = plugin
     await plugin.start()
+    # the Steam of the PC running the test may be playing a game right now
+    plugin.library.running = lambda root: ""
     await plugin.poll()
     assert host.state["games_libraries"] == [] and not any(g["source"] == "custom" for g in host.state["games_library"])
 
@@ -347,19 +410,64 @@ async def main():
     solitaire, minecraft, portal = "custom:aaaaaaaaaaaa", "custom:bbbbbbbbbbbb", "custom:cccccccccccc"
     family = "Microsoft.624F8B84B80_8wekyb3d8bbwe"
     assert [(g["id"], g["source"]) for g in library] == [
-        (shortcut, "shortcut"), ("lutris:3", "lutris"), ("620", "steam"), ("shortcut:300", "shortcut"), (celeste, "shortcut"),
-        ("xbox:Microsoft.SunriseBaseGame_8wekyb3d8bbwe", "xbox"), ("epic:Sugar", "epic"), ("xbox:" + family, "xbox"),
-        (minecraft, "custom"), (portal, "custom"), ("heroic:legendary.Quail", "heroic"), (solitaire, "custom"), ("gog:1207658924", "gog")], \
+        (shortcut, "shortcut"), ("lutris:3", "lutris"), ("620", "steam"), ("shortcut:300", "shortcut"), ("heroic:legendary.Quail", "heroic"),
+        (celeste, "shortcut"), ("xbox:Microsoft.SunriseBaseGame_8wekyb3d8bbwe", "xbox"), ("epic:Sugar", "epic"), ("xbox:" + family, "xbox"),
+        (minecraft, "custom"), (portal, "custom"), (solitaire, "custom"), ("gog:1207658924", "gog")], \
         [(g["id"], g["name"]) for g in library]
     by = {g["id"]: g for g in library}
     assert by["xbox:Microsoft.SunriseBaseGame_8wekyb3d8bbwe"]["name"] == "Forza Horizon 5" and by["epic:Sugar"]["name"] == "Hades II"
     assert by["lutris:3"]["minutes"] == 150 and by["lutris:3"]["last"] == 1700000400 and by[portal]["name"] == "Portal 2"
+    assert by["heroic:legendary.Quail"]["last"] == 1700000060 and by["heroic:legendary.Quail"]["minutes"] == 42
+    assert by["gog:1207658924"]["minutes"] == 754 and by["gog:1207658924"]["last"] == 0
+    await asyncio.wait_for(plugin.measuring, 30)
+    assert {g["id"]: g["size"] for g in host.state["games_library"]}["gog:1207658924"] == 0.3, "a GOG game's folder is measured"
+    assert json.loads(plugin._sizes_file.read_text())["gog:1207658924"]["gb"] == 0.3 and "epic:Sugar" not in json.loads(plugin._sizes_file.read_text()), "a launcher that gives the size is trusted"
     assert by["xbox:" + family]["fit"] == "logo" and by[minecraft]["fit"] == "logo" and "fit" not in by[solitaire]
     assert library[0]["last"] == 1700000500 and library[0]["state"] == "ready" and library[0]["minutes"] == 0
     s = host.state["games"]
     assert s["games"] == 13 and s["last_game"] == "Heroic: Fortnite"
     assert plugin.found == {"steam", "epic", "gog", "xbox", "heroic", "lutris"}, plugin.found
     assert "flatpak" not in json.dumps(host.state) and str(script) not in json.dumps(host.state)
+    assert by["620"]["store"] and by["xbox:" + family]["store"] and not by["gog:1207658924"]["store"] and not by[solitaire]["store"]
+    assert by["gog:1207658924"]["folder"] and not by[solitaire]["folder"] and by["620"]["features"] == []
+    assert isinstance(host.state["games_disks"], list) and host.state["games"]["running_since"] == 0
+    await plugin.open_store("620")
+    await plugin.open_store("xbox:" + family)
+    assert opened[-2:] == ["steam://store/620", f"ms-windows-store://pdp/?PFN={family}"], opened
+    await refused(plugin.open_store("gog:1207658924"), "store")
+    await plugin.open_folder("gog:1207658924")
+    assert Path(opened[-1]).resolve() == (home / "GOG" / "Witcher").resolve()
+    assert opened[-1].endswith(os.sep), "Windows would run a Witcher.exe beside the folder without the ending separator"
+    await refused(plugin.open_folder(solitaire), "folder")
+    picked, real_launch = [], plugin.launch
+    async def fake_launch(game=""):
+        picked.append(game)
+    plugin.launch = fake_launch
+    plugin.feats["gog:1207658924"] = {"at": time.time(), "f": ["coop"]}
+    plugin._decorate()
+    await plugin.random_game()
+    await plugin.random_game()
+    assert len(picked) == 1, "a second press right after the first must not start another game"
+    found, real_poll = plugin.games, plugin.poll
+    async def slow_poll():
+        await asyncio.sleep(0)
+        plugin.games = found
+    plugin.games, plugin.poll, plugin.random_at = [], slow_poll, 0.0
+    await asyncio.gather(plugin.random_game(), plugin.random_game())
+    plugin.poll = real_poll
+    assert len(picked) == 2, "two presses while the library loads must start one game"
+    for _ in range(20):
+        plugin.random_at = 0.0
+        await plugin.random_game()
+    assert not any(g.startswith("custom:") for g in picked) and len(set(picked)) > 1, picked
+    picked.clear()
+    plugin.random_at = 0.0
+    await plugin.random_game(show="coop")
+    assert picked == ["gog:1207658924"]
+    plugin.random_at = 0.0
+    await refused(plugin.random_game(show="coop", launcher="epic"), "")
+    plugin.launch = real_launch
+    opened.clear()
 
     ids = lambda w: [g["id"] for g in plugin.games_of(w)]
     assert ids({"type": "games.library"}) == [g["id"] for g in library]
@@ -368,8 +476,8 @@ async def main():
     assert ids({"type": "games.library", "launcher": "shortcut"}) == [shortcut, "shortcut:300", celeste]
     assert ids({"type": "games.library", "launcher": "epic", "games": [{"value": "620"}]}) == []
     assert ids({"type": "games.library", "launcher": "epic", "mine": True}) == ids({"type": "games.library", "mine": True}), "my libraries win"
-    assert ids({"type": "games.library", "mine": True, "libraries": ["0123abcd"]}) == ["620", minecraft, "heroic:legendary.Quail", solitaire]
-    assert ids({"type": "games.library", "mine": True}) == ["620", minecraft, portal, "heroic:legendary.Quail", solitaire]
+    assert ids({"type": "games.library", "mine": True, "libraries": ["0123abcd"]}) == ["620", "heroic:legendary.Quail", minecraft, solitaire]
+    assert ids({"type": "games.library", "mine": True}) == ["620", "heroic:legendary.Quail", minecraft, portal, solitaire]
     assert ids({"type": "games.programs"}) == [minecraft, portal, solitaire]
     assert ids({"type": "games.programs", "libraries": ["4567cdef"]}) == [portal]
     faces = plugin.stream_deck({"type": "games.programs", "libraries": ["4567cdef"]}, 2, 1)["faces"]
@@ -449,6 +557,28 @@ async def main():
     host.enabled = lambda p: p is not plugin
     assert ext.status()[0] == "warn", "a launcher says so when the library itself is off"
     host.enabled = lambda p: True
+
+    more = home / "D"
+    write(more / "SteamLibrary" / "steamapps" / "appmanifest_400.acf", '"AppState" { "appid" "400" "name" "Portal" "StateFlags" "4" }')
+    task = [{"category": "game", "type": "FileTask", "isPrimary": True, "path": "keep.exe"}]
+    write(more / "GOG" / "Keep" / "goggame-1450000000.info", json.dumps({"gameId": "1450000000", "rootGameId": "1450000000", "name": "The Quiet Keep", "playTasks": task}))
+    write(more / "GOG" / "Keep" / "goggame-1450000001.info", json.dumps({"gameId": "1450000001", "rootGameId": "1450000000", "name": "Keep DLC", "playTasks": task}))
+    write(more / "Epic" / "Owl Patrol" / ".egstore" / "0A1B.mancpn", json.dumps({"AppName": "Owl", "CatalogNamespace": "ns9", "CatalogItemId": "item9"}))
+    write(more / "Xbox" / "Halo2" / "Content" / "appxmanifest.xml", APPX.format(name="Halo Two").replace("624F8B84B80", "HaloTwo"))
+    write(more / "GOG" / "Trap" / "goggame-1450000002.info", "[" * 100000)
+    assert launchers.folder_list([str(more), str(more), "relative", "", None, 3]) == [more]
+    host.launchers(str(root), "gog", "epic", "xbox")
+    host.plugins["steam"].config["libraries"] = [str(more / "SteamLibrary" / "steamapps"), "relative/path"]
+    host.plugins["gog"].config = {"folders": [str(more / "GOG")]}
+    host.plugins["epic"].config = {"folders": [str(more / "Epic")]}
+    host.plugins["xbox"].config = {"folders": [str(more / "Xbox" / "Halo2"), str(xbox)]}
+    await plugin.poll()
+    found = {g["id"]: g for g in host.state["games_library"]}
+    assert {"400", "gog:1450000000", "epic:Owl", "xbox:Microsoft.HaloTwo_8wekyb3d8bbwe"} <= set(found), sorted(found)
+    assert "gog:1450000001" not in found, "an add-on folder is no game, and a file nested too deep to read doesn't stop the scan"
+    assert found["epic:Owl"]["name"] == "Owl Patrol" and found["gog:1450000000"]["name"] == "The Quiet Keep" and found["400"]["name"] == "Portal"
+    assert [g["id"] for g in host.state["games_library"]].count("xbox:" + family) == 1, "a folder found twice gives one game"
+    assert plugin.how["epic:Owl"]["url"].startswith("com.epicgames.launcher://apps/ns9%3Aitem9%3AOwl")
 
     host.launchers(str(home / "no steam"), *steam.SOURCES)
     await plugin.poll()

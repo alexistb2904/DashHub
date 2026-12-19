@@ -9630,6 +9630,30 @@ button.sm-key:active {
 	gap: 6px;
 }
 
+.folders,
+.folders-list {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+.folders-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.folders-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 48px;
+	padding: 5px;
+	border-radius: 10px;
+	background: var(--field);
+}
+
 .entries-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;

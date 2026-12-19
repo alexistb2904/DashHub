@@ -546,6 +546,7 @@
 	"editor.color_auto": "Otomatis",
 	"editor.black": "Hitam",
 	"editor.folder_choose": "Pilih folder",
+	"editor.folder_add": "Tambahkan folder",
 	"editor.folder_use": "Gunakan folder ini",
 	"editor.folder_one_photo": "1 foto di sini, ditambah subfolder",
 	"editor.folder_n_photos": "{n} foto di sini, ditambah subfolder",

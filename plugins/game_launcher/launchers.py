@@ -8,8 +8,10 @@ import re
 import secrets
 import struct
 import sys
+import time
 import xml.etree.ElementTree as ElementTree
 import zlib
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -146,9 +148,92 @@ def epic_manifest(text):
     name = str(item.get("DisplayName") or "").strip() or app
     size = item.get("InstallSize")
     return {"key": app, "name": name[:200], "catalog": catalog, "dir": str(item.get("InstallLocation") or "") or None,
-            "size": round(size / 1e9, 1) if isinstance(size, (int, float)) and size > 0 else 0,
+            "size": round(size / 1e9, 1) if isinstance(size, (int, float)) and 0 < size < 1e15 else 0,
             "state": "updating" if item.get("bIsIncompleteInstall") else "ready",
             "url": f"com.epicgames.launcher://apps/{quote(namespace, safe='')}%3A{quote(catalog, safe='')}%3A{quote(app, safe='')}?action=launch&silent=true"}
+
+
+def folder_list(value, most=20):
+    """The folders a launcher's "Extra folders" setting names: absolute paths only, each once."""
+    out = []
+    for item in value if isinstance(value, list) else []:
+        text = str(item or "").strip().strip('"')
+        path = Path(expand(text)) if text else None
+        if path and path.is_absolute() and path not in out:
+            out.append(path)
+    return out[:most]
+
+
+# Hard limits on what a scan of the user's extra folders reads: one level below the folder picked, never deeper, so a game's own
+# thousands of files are never walked to find the one file that names it.
+PICKED_CHILDREN, FOLDER_ENTRIES, SCAN_ENTRIES = 200, 400, 20_000
+
+
+def entries(folder, most, left):
+    """At most most entries of a folder, each one taken from left[0], the budget the whole scan shares."""
+    try:
+        with os.scandir(folder) as found:
+            for n, entry in enumerate(found):
+                if n >= most or left[0] <= 0:
+                    return
+                left[0] -= 1
+                yield entry
+    except OSError:
+        return
+
+
+def children(folder, left=None):
+    """The folders right inside a folder, at most PICKED_CHILDREN of them."""
+    left = left if left is not None else [SCAN_ENTRIES]
+    return sorted(Path(e.path) for e in entries(folder, SCAN_ENTRIES, left) if e.is_dir(follow_symlinks=False))[:PICKED_CHILDREN]
+
+
+def with_children(folder, left=None):
+    """A folder the user picked, then the folders inside it: the game's own folder or the library that holds it both work."""
+    return [folder, *children(folder, left)] if Path(folder).is_dir() else []
+
+
+def marked(tops, match, inside=""):
+    """The files that name a launcher's games (match on the name) in each picked folder and the folders right inside it, or in
+    their subfolder inside. At most FOLDER_ENTRIES entries are read in each folder and SCAN_ENTRIES in all, so a huge folder
+    can't stall the scan. Gives (game folder, file) pairs."""
+    left, out = [SCAN_ENTRIES], []
+    for top in tops:
+        for folder in with_children(top, left):
+            for entry in entries(folder / inside if inside else folder, FOLDER_ENTRIES, left):
+                if match(entry.name) and entry.is_file(follow_symlinks=False):
+                    out.append((folder, Path(entry.path)))
+    return out
+
+
+def epic_mancpn(text, folder):
+    """An Epic game found by its own folder: .egstore/<id>.mancpn names it in the catalog, the folder names it on screen."""
+    try:
+        item = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(item, dict):
+        return None
+    app, namespace, catalog = (str(item.get(k) or "") for k in ("AppName", "CatalogNamespace", "CatalogItemId"))
+    if not all(EPIC_PART.fullmatch(p) for p in (app, namespace, catalog)):
+        return None
+    return {"key": app, "name": Path(folder).name[:200] or app, "catalog": catalog, "dir": str(folder), "size": 0, "state": "ready",
+            "url": f"com.epicgames.launcher://apps/{quote(namespace, safe='')}%3A{quote(catalog, safe='')}%3A{quote(app, safe='')}?action=launch&silent=true"}
+
+
+def gog_folder_game(text, folder):
+    """A GOG game found by its own folder, from its goggame-<id>.info. None for an add-on, which names another root game."""
+    try:
+        info = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(info, dict):
+        return None
+    gid, root = str(info.get("gameId") or ""), str(info.get("rootGameId") or info.get("gameId") or "")
+    name = str(info.get("name") or "").strip()
+    if not gid.isdigit() or gid != root or not name or not gog_info(text):
+        return None
+    return {"key": gid, "name": name[:200], "dir": str(folder), "exe": None, "args": "", "cwd": None}
 
 
 EGLV2 = "com.epicgames.eglv2"
@@ -210,7 +295,7 @@ def eglv2_installs(text):
         if not entry.get("complete") and not entry.get("version"):
             continue
         games.append({"key": app, "name": unquote_path(folder).replace("\\", "/").rstrip("/").rsplit("/", 1)[-1][:200] or app,
-                      "catalog": item, "dir": folder, "size": 0, "state": "ready" if entry.get("complete") else "updating",
+                      "catalog": item, "target": f"{namespace}:{item}:{app}", "dir": folder, "size": 0, "state": "ready" if entry.get("complete") else "updating",
                       "url": f"com.epicgames.launcher://apps/{quote(namespace, safe='')}%3A{quote(item, safe='')}%3A{quote(app, safe='')}?action=launch&silent=true"})
     return games
 
@@ -224,6 +309,39 @@ def eglv2_catalog(text):
     if not isinstance(items, dict):
         return {}
     return {str(k): v["item"] for k, v in items.items() if isinstance(v, dict) and isinstance(v.get("item"), dict)}
+
+
+def iso_stamp(value):
+    """Seconds since 1970 of an ISO date, read as UTC when it names no zone. 0 when it isn't a date."""
+    try:
+        when = datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(value)).replace("Z", "+00:00"))
+    except ValueError:
+        return 0
+    return int((when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp())
+
+
+def eglv2_last(text):
+    """last-played.json of the rebuilt Epic launcher: per account, namespace:item:app and an ISO date. The latest of all accounts."""
+    try:
+        accounts = json.loads(text)
+    except ValueError:
+        return {}
+    last = {}
+    for played in accounts.values() if isinstance(accounts, dict) else ():
+        for target, when in played.items() if isinstance(played, dict) else ():
+            if stamp := iso_stamp(when):
+                last[target] = max(last.get(target, 0), stamp)
+    return last
+
+
+def eglv2_sizes(text):
+    """cache/disk-size-cache.json of the rebuilt Epic launcher: the size on disk in GB by catalog item id."""
+    try:
+        entries = json.loads(text).get("entries")
+    except (ValueError, AttributeError):
+        return {}
+    return {str(e["app_id"]["itemId"]): round(e["bytes"] / 1e9, 1) for e in entries if isinstance(e, dict) and isinstance(e.get("app_id"), dict)
+            and e["app_id"].get("itemId") and isinstance(e.get("bytes"), (int, float)) and 0 < e["bytes"] < 1e15} if isinstance(entries, list) else {}
 
 
 def epic_is_game(item):
@@ -317,6 +435,143 @@ def heroic_folders(home=None, platform=None):
     return [home / ".config" / "heroic", home / ".var" / "app" / "com.heroicgameslauncher.hgl" / "config" / "heroic"]
 
 
+def heroic_times(text):
+    """store/timestamp.json of Heroic: per app name, when it was last played and its minutes of play."""
+    try:
+        apps = json.loads(text)
+    except ValueError:
+        return {}
+    out = {}
+    for app, t in apps.items() if isinstance(apps, dict) else ():
+        if isinstance(t, dict):
+            minutes = t.get("totalPlayed")
+            out[str(app)] = (iso_stamp(t.get("lastPlayed")), int(minutes) if isinstance(minutes, (int, float)) and minutes > 0 else 0)
+    return out
+
+
+def galaxy_db():
+    return Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "GOG.com" / "Galaxy" / "storage" / "galaxy-2.0.db"
+
+
+def galaxy_times(db):
+    """Per GOG game id, when GOG Galaxy last started it and its minutes of play, read from Galaxy's database without writing to it."""
+    import sqlite3
+
+    if not Path(db).is_file():
+        return {}
+    out = {}
+    try:
+        con = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=1)
+    except sqlite3.Error:
+        return {}
+    try:
+        for query, at in (("SELECT gameReleaseKey, lastPlayedDate FROM LastPlayedDates", 0), ("SELECT releaseKey, minutesInGame FROM GameTimes", 1)):
+            try:
+                rows = con.execute(query).fetchall()
+            except sqlite3.Error:
+                continue
+            for key, value in rows:
+                gid = str(key or "").removeprefix("gog_")
+                if not gid.isdigit() or not str(key).startswith("gog_"):
+                    continue
+                last, minutes = out.get(gid, (0, 0))
+                out[gid] = (max(last, iso_stamp(value)), minutes) if at == 0 else (last, max(minutes, int(value) if isinstance(value, (int, float)) else 0))
+    finally:
+        con.close()
+    return out
+
+
+def folder_size(folder, most=200_000, seconds=20):
+    """A folder's size on disk in GB, links not followed. None when it holds more than most entries, takes longer than seconds
+    to read (a slow network drive) or can't be read."""
+    total, seen, todo, until = 0, 0, [str(folder)], time.monotonic() + seconds
+    while todo:
+        if time.monotonic() > until:
+            return None
+        try:
+            with os.scandir(todo.pop()) as entries:
+                for entry in entries:
+                    seen += 1
+                    if seen > most:
+                        return None
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            todo.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False):
+                            total += entry.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        continue
+        except OSError:
+            if not seen:
+                return None
+    return round(total / 1e9, 1)
+
+
+def find_running(targets):
+    """The games with a process started from their folder, or from their exact program, each with when its oldest one started.
+    targets maps a game id to (folder or program, exact)."""
+    import psutil
+
+    wanted = [(gid, os.path.normcase(os.path.normpath(str(path))), exact) for gid, (path, exact) in targets.items()
+              if Path(path).parent != Path(path)]
+    found = {}
+    if not wanted:
+        return found
+    for proc in psutil.process_iter(["exe", "create_time"]):
+        exe = proc.info.get("exe")
+        if not exe:
+            continue
+        exe = os.path.normcase(os.path.normpath(exe))
+        for gid, path, exact in wanted:
+            if exe == path if exact else exe.startswith(path + os.sep):
+                found[gid] = min(found.get(gid, float("inf")), proc.info.get("create_time") or time.time())
+                break
+    return found
+
+
+def drives(placed):
+    """Per drive that holds games: how many, their size, and the drive's own size and free space, all in GB.
+    placed is a list of (folder, size in GB)."""
+    import psutil
+
+    try:
+        mounts = sorted({os.path.normcase(p.mountpoint): p.mountpoint for p in psutil.disk_partitions(all=False)}.items(), key=lambda m: -len(m[0]))
+    except OSError:
+        return []
+    sums = {}
+    for folder, gb in placed:
+        path = os.path.normcase(os.path.normpath(str(folder)))
+        mount = next((real for key, real in mounts if path == key.rstrip("\\/") or path.startswith(key.rstrip("\\/") + os.sep) or key in ("/", "\\")), None)
+        if mount:
+            count, total = sums.get(mount, (0, 0.0))
+            sums[mount] = (count + 1, total + (gb or 0))
+    out = []
+    for mount, (count, total) in sums.items():
+        try:
+            usage = psutil.disk_usage(mount)
+        except OSError:
+            continue
+        out.append({"drive": mount, "games": count, "games_gb": round(total, 1), "total_gb": round(usage.total / 1e9, 1), "free_gb": round(usage.free / 1e9, 1)})
+    return sorted(out, key=lambda d: d["drive"])
+
+
+FORGOTTEN, RECENT = 90 * 86400, 14 * 86400
+
+
+def arrange(games, show="", order="", now=None):
+    """A library widget's filter and order, the same as pick in widget.js. show: new, recent, forgotten or a feature. order: name,
+    playtime or size, else the most recently played first."""
+    now = now or time.time()
+    keep = {"new": lambda g: not g["last"] and not g["minutes"], "recent": lambda g: g["last"] and now - g["last"] < RECENT,
+            "forgotten": lambda g: g["last"] and now - g["last"] >= FORGOTTEN}.get(show) or (lambda g: show in (g.get("features") or [])) if show else None
+    games = [g for g in games if keep(g)] if keep else list(games)
+    if order == "name":
+        return sorted(games, key=lambda g: g["name"].casefold())
+    if order in ("playtime", "size"):
+        return sorted(games, key=lambda g: -(g["minutes"] if order == "playtime" else g["size"] or 0))
+    return games
+
+
 def heroic_url(app, runner):
     return f"heroic://launch?appName={quote(app, safe='')}&runner={runner}"
 
@@ -334,7 +589,7 @@ def heroic_epic(text):
         size = item.get("install_size")
         out.append({"key": str(app), "name": (str(item.get("title") or "").strip() or str(app))[:200],
                     "dir": str(item.get("install_path") or "") or None, "runner": "legendary",
-                    "size": round(size / 1e9, 1) if isinstance(size, (int, float)) and size > 0 else 0})
+                    "size": round(size / 1e9, 1) if isinstance(size, (int, float)) and 0 < size < 1e15 else 0})
     return out
 
 
@@ -486,7 +741,11 @@ def xbox_folders():
 
 def logo_file(content, logo):
     """A manifest's logo path, or the scaled copy Windows ships (StoreLogo.scale-200.png for StoreLogo.png)."""
-    path = Path(content) / logo.replace("\\", "/")
+    inner = Path(logo.replace("\\", "/"))
+    # a logo named by a network or outside path is never touched: asking a \\server share for it would sign this PC in there
+    if inner.anchor or ".." in inner.parts:
+        return None
+    path = Path(content) / inner
     if path.is_file():
         return path
     try:

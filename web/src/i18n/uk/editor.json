@@ -546,6 +546,7 @@
 	"editor.color_auto": "Автоматично",
 	"editor.black": "Чорний",
 	"editor.folder_choose": "Вибрати теку",
+	"editor.folder_add": "Додати теку",
 	"editor.folder_use": "Використати цю теку",
 	"editor.folder_one_photo": "Тут 1 фото, плюс вкладені теки",
 	"editor.folder_n_photos": "Фото тут: {n}, плюс вкладені теки",

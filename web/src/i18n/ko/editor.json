@@ -546,6 +546,7 @@
 	"editor.color_auto": "자동",
 	"editor.black": "검은색",
 	"editor.folder_choose": "폴더 선택",
+	"editor.folder_add": "폴더 추가",
 	"editor.folder_use": "이 폴더 사용",
 	"editor.folder_one_photo": "여기에 1장, 하위 폴더 포함",
 	"editor.folder_n_photos": "여기에 {n}장, 하위 폴더 포함",

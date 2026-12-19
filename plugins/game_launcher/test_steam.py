@@ -300,8 +300,21 @@ async def main():
     reads = dict(library.files)
     assert library.scan(root) == games and library.files == reads
 
+    big = os.urandom(300_000)
+
+    async def chunked(req):
+        resp = web.StreamResponse()
+        await resp.prepare(req)
+        try:
+            for i in range(0, len(big), 4096):
+                await resp.write(big[i:i + 4096])
+        except ConnectionError:
+            pass
+        return resp
+
     fake = FakeSteam()
     app = web.Application()
+    app.router.add_get("/big", chunked)
     app.router.add_get("/{method:.+/v[12]/}", fake.handle)
     app.router.add_get("/avatar/{n}.jpg", fake.avatar)
     app.router.add_get("/cdn/{appid}/library_600x900.jpg", fake.cdn)
@@ -321,6 +334,10 @@ async def main():
 
     host = Host()
     host.http = aiohttp.ClientSession()
+    async with host.http.get(url + "/big") as r:
+        assert await steam.read_capped(r, 1 << 20) == big
+    async with host.http.get(url + "/big") as r:
+        assert 1000 < len(await steam.read_capped(r, 1000)) < len(big)
     plugin, games = steam.Steam(host, HERE), steam.Games(host, HERE)
     host.plugins = {"games": games, "steam": plugin}
     plugin.config, games.config = {"folder": str(root)}, {}
@@ -331,7 +348,7 @@ async def main():
         await p.poll()
     s, g = host.state["steam"], host.state["games"]
     assert s == {"found": True, "api": False, "connected": False, "friends_online": 0, "friends_in_game": 0}, s
-    assert g == {"games": 3, "running": "", "running_id": "", "playing": False, "last_game": "Portal 2"}, g
+    assert g == {"games": 3, "running": "", "running_id": "", "playing": False, "last_game": "Portal 2", "running_since": 0}, g
     assert plugin.status() is None and games.status() is None and games.found == {"steam"}
     assert [g["id"] for g in host.state["games_library"]] == ["620", "1145360", "70"] and fake.calls == []
     assert [p["widget"]["actions"][0] for p in games.presets] == [{"do": "games.launch", "game": "620"}, {"do": "games.launch", "game": "1145360"}]

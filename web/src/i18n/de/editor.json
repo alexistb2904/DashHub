@@ -546,6 +546,7 @@
 	"editor.color_auto": "Automatisch",
 	"editor.black": "Schwarz",
 	"editor.folder_choose": "Ordner wählen",
+	"editor.folder_add": "Ordner hinzufügen",
 	"editor.folder_use": "Diesen Ordner verwenden",
 	"editor.folder_one_photo": "1 Foto hier, plus Unterordner",
 	"editor.folder_n_photos": "{n} Fotos hier, plus Unterordner",

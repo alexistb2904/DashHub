@@ -546,6 +546,7 @@
 	"editor.color_auto": "Automático",
 	"editor.black": "Preto",
 	"editor.folder_choose": "Escolher uma pasta",
+	"editor.folder_add": "Adicionar uma pasta",
 	"editor.folder_use": "Usar esta pasta",
 	"editor.folder_one_photo": "1 foto aqui, mais as subpastas",
 	"editor.folder_n_photos": "{n} fotos aqui, mais as subpastas",

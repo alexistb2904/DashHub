@@ -126,12 +126,17 @@ def test_extensions():
     assert ("xbox" in host.plugins) == ("gog" in host.plugins) == (sys.platform == "win32")
     assert ("lutris" in host.plugins) == (sys.platform not in ("win32", "darwin"))
     steam = host.plugins["steam"]
-    assert [f["key"] for f in steam.settings] == ["key", "account", "notify", "shortcuts", "folder"] and steam.retired == ("sources", "cdn")
-    assert [w["type"] for w in host.plugins["games"].widgets] == ["games.library", "games.programs"]
-    assert set(host.plugins["games"].declared("action")) == {"launch", "stop"} and not steam.declared("action")
+    assert [f["key"] for f in steam.settings] == ["key", "account", "notify", "shortcuts", "folder", "libraries"] and steam.retired == ("sources", "cdn")
+    assert [(f["key"], f["kind"]) for f in host.plugins["epic"].settings] == [("folders", "folders")], "each launcher takes extra folders"
+    assert [w["type"] for w in host.plugins["games"].widgets] == ["games.library", "games.programs", "games.continue", "games.free", "games.random", "games.steam_store", "games.discover", "games.stats"]
+    assert host.widget_meta("games.stats")["may"] == [] and host.widget_meta("games.free")["may"] == ["games.free_game"], "a widget that only shows starts nothing"
+    assert set(host.plugins["games"].declared("action")) == {"launch", "stop", "store", "folder", "random", "free_game", "discover_open"} and not steam.declared("action")
     plugins = {p["id"]: p for p in host.manifest(True)["plugins"]}
     assert [plugins[i]["category"] for i in ("games", "gameservers", "gamestate", "steam", "epic")] == ["games", "games", "games", "steam", "epic"]
     assert plugins["games"]["name"] == "Game" and plugins["epic"]["name"] == "Epic Games" and plugins["epic"]["description"]
+    labels = [p["label"] for p in plugins["games"]["presets"] if p["kind"] == "button"]
+    assert {"Play", "Stop game", "Store page", "Game folder"} <= set(labels) and len(labels) == len(set(labels)), labels
+    assert "Random game" not in labels, "the random widget owns that name, a button with it would show as Random game · Games"
     assert plugins["epic"]["icon"] == "epic" and plugins["steam"]["icon"] == "steam" and plugins["games"]["icon"] == "gamepad"
     assert plugins["epic"]["presets"] == [{"label": "Epic Games library", "icon": "epic", "kind": "widget", "keywords": [],
                                            "widget": {"type": "games.library", "w": 8, "h": 4, "launcher": "epic"}}]

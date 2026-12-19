@@ -546,6 +546,7 @@
 	"editor.color_auto": "Automatisk",
 	"editor.black": "Svart",
 	"editor.folder_choose": "Velg en mappe",
+	"editor.folder_add": "Legg til en mappe",
 	"editor.folder_use": "Bruk denne mappen",
 	"editor.folder_one_photo": "1 bilde her, pluss undermapper",
 	"editor.folder_n_photos": "{n} bilder her, pluss undermapper",

@@ -546,6 +546,7 @@
 	"editor.color_auto": "Otomatik",
 	"editor.black": "Siyah",
 	"editor.folder_choose": "Klasör seç",
+	"editor.folder_add": "Klasör ekle",
 	"editor.folder_use": "Bu klasörü kullan",
 	"editor.folder_one_photo": "Burada 1 fotoğraf, alt klasörler de dahil",
 	"editor.folder_n_photos": "Burada {n} fotoğraf, alt klasörler de dahil",
