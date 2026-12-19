@@ -3135,7 +3135,6 @@ button {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	filter: brightness(0.8);
 }
 
 .key:has(.key-fill) .key-label:not(.at) {
@@ -3146,6 +3145,10 @@ button {
 	padding: 3px 6px;
 	border-radius: 8px;
 	background: rgb(0 0 0 / 0.6);
+}
+
+.key:has(.key-fill) .key-label.at {
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
 }
 
 @container (max-width: 150px) {

@@ -43,7 +43,6 @@
 	border-radius: 10px;
 	background: var(--raise);
 	object-fit: cover;
-	filter: brightness(0.78) saturate(0.9);
 }
 
 .mp:not(.d-cover, .d-art) > .mp-artbtn,

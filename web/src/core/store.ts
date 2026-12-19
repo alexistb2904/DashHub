@@ -736,11 +736,11 @@ export function ink(picked?: string, fill = false) {
 // Only a name the server gave out becomes a URL: a deck mirrored from elsewhere can hold any text there.
 export const photoUrl = (name: unknown) => (typeof name === "string" && /^([0-9a-f]{24}|[0-9a-f]{32})\.(webp|jpg|png|gif)$/.test(name) ? `/photos/${name}` : undefined);
 
-// A veil of at least 25% plus a shadow keeps light text readable on any photo, a white sky included, in either theme.
+// The veil is exactly the dim the owner picked, so 0% shows the photo as is. The text shadow keeps light text readable.
 export function onPhoto(name: unknown, dim: number) {
 	const url = photoUrl(name);
 	if (!url) return {};
-	const veil = `rgb(0 0 0 / ${(0.25 + Math.min(0.8, Math.max(0, dim)) * 0.75).toFixed(2)})`;
+	const veil = `rgb(0 0 0 / ${Math.min(0.8, Math.max(0, dim)).toFixed(2)})`;
 	return {
 		background: `linear-gradient(${veil}, ${veil}), url("${url}") center / cover no-repeat, #171718`,
 		"--on-photo": 1,
