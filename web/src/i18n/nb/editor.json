@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Denne widgeten kunne ikke lastes ned. Prøv igjen om litt.",
   "editor.widget_store_html": "Egen HTML",
   "editor.widget_store_runs": "Kjører handlinger",
-  "editor.widget_store_preview": "Forhåndsvisning",
   "editor.widget_store_copy": "Kopier",
   "editor.widget_store_add": "Legg til",
   "editor.widget_store_copied": "Kopiert. Nå kan du lime den inn: høyreklikk på et tomt sted på en side, eller trykk Ctrl+V.",

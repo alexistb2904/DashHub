@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Impossibile scaricare questo widget. Riprova tra un momento.",
   "editor.widget_store_html": "HTML personalizzato",
   "editor.widget_store_runs": "Esegue azioni",
-  "editor.widget_store_preview": "Anteprima",
   "editor.widget_store_copy": "Copia",
   "editor.widget_store_add": "Aggiungi",
   "editor.widget_store_copied": "Copiato. Ora incollalo: fai clic destro su un punto vuoto di una pagina, oppure premi Ctrl+V.",

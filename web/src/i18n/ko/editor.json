@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "이 위젯을 다운로드하지 못했어요. 잠시 후 다시 시도하세요.",
   "editor.widget_store_html": "사용자 지정 HTML",
   "editor.widget_store_runs": "동작 실행",
-  "editor.widget_store_preview": "미리보기",
   "editor.widget_store_copy": "복사",
   "editor.widget_store_add": "추가",
   "editor.widget_store_copied": "복사했어요. 이제 붙여넣으세요. 페이지의 빈 곳을 오른쪽 클릭하거나 Ctrl+V를 누르세요.",

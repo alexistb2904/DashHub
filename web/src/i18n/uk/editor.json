@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Не вдалося завантажити цей віджет. Спробуйте ще раз трохи згодом.",
   "editor.widget_store_html": "Власний HTML",
   "editor.widget_store_runs": "Запускає дії",
-  "editor.widget_store_preview": "Перегляд",
   "editor.widget_store_copy": "Копіювати",
   "editor.widget_store_add": "Додати",
   "editor.widget_store_copied": "Скопійовано. Тепер вставте: клацніть правою кнопкою на порожньому місці сторінки або натисніть Ctrl+V.",

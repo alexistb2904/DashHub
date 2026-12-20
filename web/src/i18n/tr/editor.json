@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Bu widget indirilemedi. Biraz sonra yeniden dene.",
   "editor.widget_store_html": "Özel HTML",
   "editor.widget_store_runs": "Eylem çalıştırır",
-  "editor.widget_store_preview": "Önizleme",
   "editor.widget_store_copy": "Kopyala",
   "editor.widget_store_add": "Ekle",
   "editor.widget_store_copied": "Kopyalandı. Şimdi yapıştır: bir sayfada boş bir yere sağ tıkla veya Ctrl+V'ye bas.",

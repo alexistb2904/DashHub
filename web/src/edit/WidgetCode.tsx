@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { allWidgets, widgetFor } from "../core/registry";
@@ -483,21 +483,54 @@ export async function updateSharedWidget(slug: string, targets: string[]) {
 	}, true);
 }
 
+// Previews load as cards scroll into view, a few at a time, through the same check as a paste: shared HTML runs with no network and no actions.
+const previews = new Map<string, Promise<Widget>>();
+let loading = 0;
+const waiting: (() => void)[] = [];
+async function storePreview(slug: string) {
+	if (!previews.has(slug)) {
+		const run = (async () => {
+			if (loading >= 3) await new Promise<void>((go) => waiting.push(go));
+			loading++;
+			try {
+				const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: (await sharedCode(slug)).text });
+				return { ...out.widget, id: `store-${slug}`, x: 0, y: 0 };
+			} finally {
+				loading--;
+				waiting.shift()?.();
+			}
+		})();
+		previews.set(slug, run);
+		run.catch(() => previews.delete(slug));
+	}
+	return previews.get(slug)!;
+}
+
 function SharedCard({ item }: { item: SharedWidget }) {
-	const [shown, setShown] = useState<Widget | "busy" | null>(null);
+	const [shown, setShown] = useState<Widget | "failed" | null>(null);
+	const [seen, setSeen] = useState(false);
+	const card = useRef<HTMLLIElement>(null);
 	const flags = item.flags ?? {};
 	const fail = (e: unknown) => say((e as Error).message || t("editor.widget_store_failed"));
-	const preview = async () => {
-		if (shown) return setShown(null);
-		setShown("busy");
-		try {
-			const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: (await sharedCode(item.slug)).text });
-			setShown({ ...out.widget, id: `store-${item.slug}`, x: 0, y: 0 });
-		} catch (e) {
-			setShown(null);
-			fail(e);
-		}
-	};
+	useEffect(() => {
+		const el = card.current;
+		if (!el) return;
+		const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { rootMargin: "200px" });
+		watch.observe(el);
+		return () => watch.disconnect();
+	}, []);
+	useEffect(() => {
+		if (!seen || shown) return;
+		let live = true;
+		storePreview(item.slug).then(
+			(w) => live && setShown(w),
+			() => live && setShown("failed")
+		);
+		return () => {
+			live = false;
+		};
+	}, [seen, shown, item.slug]);
+	const ratio = shown && shown !== "failed" ? `${shown.w} / ${shown.h}` : `${item.preview?.w ?? 2} / ${item.preview?.h ?? 2}`;
 	const add = async () => {
 		try {
 			const { text, share } = await sharedCode(item.slug);
@@ -518,7 +551,7 @@ function SharedCard({ item }: { item: SharedWidget }) {
 		}
 	};
 	return (
-		<li class="widget-card">
+		<li class="widget-card" ref={card}>
 			<div class="widget-card-head">
 				<span class="lib-key">
 					<Icon name={item.preview?.icon || "grid"} size={22} />
@@ -534,7 +567,15 @@ function SharedCard({ item }: { item: SharedWidget }) {
 					{flags.runs && <span class="badge">{t("editor.widget_store_runs")}</span>}
 				</span>
 			)}
-			{shown && shown !== "busy" && <Preview w={shown} />}
+			<div class="widget-card-preview" style={{ aspectRatio: ratio }} aria-busy={!shown}>
+				{shown && shown !== "failed" && seen ? (
+					<Preview w={shown} />
+				) : (
+					<span class="widget-card-stub">
+						<Icon name={shown === "failed" ? "alert" : item.preview?.icon || "grid"} size={28} />
+					</span>
+				)}
+			</div>
 			{asking && <HtmlWarning />}
 			<span class="widget-card-tools">
 				{asking && (
@@ -542,10 +583,6 @@ function SharedCard({ item }: { item: SharedWidget }) {
 						{t("profiles.cancel")}
 					</button>
 				)}
-				<button type="button" class="btn small ghost" aria-busy={shown === "busy"} aria-expanded={!!shown && shown !== "busy"} onClick={preview}>
-					<Icon name="eye" size={14} />
-					{t("editor.widget_store_preview")}
-				</button>
 				<button type="button" class={`btn small ${asking ? "primary" : "ghost"}`} onClick={copy}>
 					<Icon name="copy" size={14} />
 					{t(asking ? "editor.widget_html_copy_anyway" : "editor.widget_store_copy")}

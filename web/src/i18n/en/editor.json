@@ -643,7 +643,6 @@
 	"editor.widget_store_failed": "This widget could not be downloaded. Try again in a moment.",
 	"editor.widget_store_html": "Custom HTML",
 	"editor.widget_store_runs": "Runs actions",
-	"editor.widget_store_preview": "Preview",
 	"editor.widget_store_copy": "Copy",
 	"editor.widget_store_add": "Add",
 	"editor.widget_store_copied": "Copied. Now paste it: right click an empty spot on a page, or press Ctrl+V.",

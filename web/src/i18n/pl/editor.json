@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Nie udało się pobrać tego widżetu. Spróbuj ponownie za chwilę.",
   "editor.widget_store_html": "Własny HTML",
   "editor.widget_store_runs": "Uruchamia akcje",
-  "editor.widget_store_preview": "Podgląd",
   "editor.widget_store_copy": "Kopiuj",
   "editor.widget_store_add": "Dodaj",
   "editor.widget_store_copied": "Skopiowano. Teraz wklej: kliknij prawym przyciskiem puste miejsce na stronie lub naciśnij Ctrl+V.",

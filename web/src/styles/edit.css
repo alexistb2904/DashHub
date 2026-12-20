@@ -11822,8 +11822,26 @@ button.sm-key:active {
 	background: color-mix(in srgb, var(--accent-hi) 35%, transparent);
 }
 
+.widget-card-preview {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	max-height: 220px;
+	overflow: hidden;
+}
+
 .widget-card .code-preview {
 	max-height: 220px;
+}
+
+.widget-card-stub {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	border-radius: calc(10px * var(--round));
+	background: color-mix(in srgb, var(--text) 4%, transparent);
+	color: var(--text-2);
 }
 
 .widget-card-tools {

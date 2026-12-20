@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "No se pudo descargar este widget. Inténtalo de nuevo en un momento.",
   "editor.widget_store_html": "HTML personalizado",
   "editor.widget_store_runs": "Ejecuta acciones",
-  "editor.widget_store_preview": "Vista previa",
   "editor.widget_store_copy": "Copiar",
   "editor.widget_store_add": "Añadir",
   "editor.widget_store_copied": "Copiado. Ahora pégalo: haz clic derecho en un sitio vacío de una página o pulsa Ctrl+V.",

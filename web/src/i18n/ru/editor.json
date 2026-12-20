@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "Не удалось скачать этот виджет. Повторите попытку чуть позже.",
   "editor.widget_store_html": "Собственный HTML",
   "editor.widget_store_runs": "Запускает действия",
-  "editor.widget_store_preview": "Предпросмотр",
   "editor.widget_store_copy": "Копировать",
   "editor.widget_store_add": "Добавить",
   "editor.widget_store_copied": "Скопировано. Теперь вставьте: щёлкните правой кнопкой по пустому месту страницы или нажмите Ctrl+V.",

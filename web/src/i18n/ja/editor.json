@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "このウィジェットをダウンロードできませんでした。少し待ってからもう一度お試しください。",
   "editor.widget_store_html": "カスタム HTML",
   "editor.widget_store_runs": "操作を実行",
-  "editor.widget_store_preview": "プレビュー",
   "editor.widget_store_copy": "コピー",
   "editor.widget_store_add": "追加",
   "editor.widget_store_copied": "コピーしました。ページの空いている場所を右クリックするか、Ctrl+V で貼り付けてください。",

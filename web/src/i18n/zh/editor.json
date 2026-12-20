@@ -643,7 +643,6 @@
   "editor.widget_store_failed": "无法下载此小组件。请稍后再试。",
   "editor.widget_store_html": "自定义 HTML",
   "editor.widget_store_runs": "运行操作",
-  "editor.widget_store_preview": "预览",
   "editor.widget_store_copy": "复制",
   "editor.widget_store_add": "添加",
   "editor.widget_store_copied": "已复制。现在粘贴它：在页面空白处右键，或按 Ctrl+V。",
