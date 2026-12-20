@@ -45,6 +45,11 @@ MUTE = fourcc("mute")  # kAudioDevicePropertyMute
 # kAudioHardwareServiceDeviceProperty_VirtualMainVolume ('vmvc'): the level the
 # menu bar, System Settings and AppleScript's "output volume" show and move.
 VIRTUAL_MAIN = fourcc("vmvc")
+RUNNING_SOMEWHERE = fourcc("gone")  # kAudioDevicePropertyDeviceIsRunningSomewhere
+PROCESSES = fourcc("prs#")  # kAudioHardwarePropertyProcessObjectList, macOS 14 and later
+PROCESS_PID = fourcc("ppid")
+RECORDING = fourcc("piri")  # kAudioProcessPropertyIsRunningInput
+PLAYING = fourcc("piro")  # kAudioProcessPropertyIsRunningOutput
 
 
 class Address(ctypes.Structure):
@@ -304,6 +309,17 @@ def devices(h=None):
         out.append({"id": device, "uid": uid, "name": h.string(device, NAME) or uid,
                     "output": outputs > 0, "input": inputs > 0})
     return out
+
+
+def process_pids(selector=RECORDING, h=None):
+    """The processes recording (RECORDING) or playing (PLAYING) audio now, None where the system cannot say."""
+    h = h or hal()
+    if h is None:
+        return None
+    objects = h.u32_list(SYSTEM, PROCESSES)
+    if not objects and not h.has(SYSTEM, PROCESSES):
+        return None
+    return [pid for pid in (h.u32(obj, PROCESS_PID) for obj in objects if h.u32(obj, selector)) if pid]
 
 
 INPUT_PREFIX = "in:"

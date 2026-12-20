@@ -161,7 +161,7 @@ class PcIntegration:
             self.next_device = now + DEVICE_EVERY
             mic, cam = await asyncio.gather(sensors.microphone(), sensors.camera())
             d["mic"], d["mic_apps"] = (None, []) if mic is None else (bool(mic), [a for a in mic if a])
-            d["camera"], d["camera_apps"] = (None, []) if cam is None else (bool(cam), cam)
+            d["camera"], d["camera_apps"] = (None, []) if cam is None else (bool(cam), [a for a in cam if a])
         # Strict: profiles have an "apps" key too, and reading every app's volume is only for the sliders and the mixer.
         if usage is not None and usage.reads(self.id, "app_level", "app_muted", "mixer", strict=True):
             self._mix(await controls.apps())

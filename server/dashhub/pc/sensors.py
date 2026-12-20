@@ -161,14 +161,24 @@ async def _linux_mic():
 
 
 def _mac_mic():
-    from dashhub.macos import coreaudio as ca
+    from dashhub.macos import activity, coreaudio as ca
 
     h = ca.hal()
+    pids = ca.process_pids(ca.RECORDING, h)
+    if pids is not None:
+        return activity.app_names(pids)
     device = ca.default_device(True, h)
     if not device:
         return None
-    running = h.u32(device, ca.fourcc("gone"))  # kAudioDevicePropertyDeviceIsRunningSomewhere
+    running = h.u32(device, ca.RUNNING_SOMEWHERE)
     return None if running is None else ([""] if running else [])
+
+
+def _mac_camera():
+    from dashhub.macos import activity
+
+    on = activity.camera_on()
+    return None if on is None else ([""] if on else [])
 
 
 async def microphone():
@@ -187,6 +197,8 @@ async def camera():
     try:
         if sys.platform == "win32":
             return await asyncio.to_thread(_windows_apps, "webcam")
+        if sys.platform == "darwin":
+            return await asyncio.to_thread(_mac_camera)
         if sys.platform.startswith("linux"):
             return await asyncio.to_thread(camera_pids)
     except (OSError, RuntimeError, ImportError):
