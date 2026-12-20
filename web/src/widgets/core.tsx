@@ -301,17 +301,61 @@ function HoldSlider({ w, data, close }: WidgetProps & { close: () => void }) {
 	);
 }
 
+type Mate = Record<string, any>;
+const sliderOf = (x: Mate): Mate => (x.type === "slider" ? x : x.type === "button" && x.holdSlider?.control ? x.holdSlider : {});
+
+// The apps a slider set to "others" leaves alone: those the other sliders of its page set with the same control on the same
+// machine. Same rule as deck.with_others on the PC.
+function othersSkip(wid: string): string[] {
+	for (const page of deck.value?.pages ?? []) {
+		const mates: Mate[] = (page.widgets ?? []).flatMap((x: Mate) => (x.type === "stack" && Array.isArray(x.children) ? [x, ...x.children] : [x]));
+		const me = mates.find((x) => x.id === wid);
+		if (!me) continue;
+		const aim = (x: Mate) => `${sliderOf(x).control}|${x.machine || page.machine || ""}`;
+		return mates
+			.filter((x) => x !== me && aim(x) === aim(me))
+			.flatMap((x) => {
+				const s = sliderOf(x);
+				return (s.target || "app") === "app" ? [s.app] : s.target === "group" && Array.isArray(s.apps) ? s.apps : [];
+			})
+			.filter((a): a is string => typeof a === "string");
+	}
+	return [];
+}
+
 function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const meta = controlMeta.value.get(aimedId(w.control, w)!) ?? controlMeta.value.get(w.control);
 	const s = data ?? state.value;
 	const brightness = w.control === "brightness.level";
 	const display = w.display || "all";
 	const params = withDefaults(meta?.fields, w);
-	const level = brightness ? s.brightness?.levels?.[display] : meta?.value ? lookup(s, meta.value, params) : 0;
+	// A group or the other apps: the slider shows the loudest of them, and moving it moves them all by the same step.
+	const many = !!meta?.pool && !!meta.value && (params.target === "group" || params.target === "others");
+	const of = (template: string | undefined, app: string) => (template ? lookup(s, template, { ...params, app }) : undefined);
+	const skip = many && params.target === "others" ? othersSkip(w.id) : [];
+	const members: string[] = !many
+		? []
+		: params.target === "group"
+			? (Array.isArray(params.apps) ? params.apps : [])
+			: ((lookup(s, meta!.pool!, params) as string[] | undefined) ?? []).filter((a) => !skip.includes(a));
+	const levels = members.map((m) => of(meta?.value, m)).filter((v): v is number => typeof v === "number");
+	const level = brightness
+		? s.brightness?.levels?.[display]
+		: many
+			? levels.length
+				? Math.max(...levels)
+				: null
+			: meta?.value
+				? lookup(s, meta.value, params)
+				: 0;
 	const sent = useRef<number | null>(null);
 	// A level the source cannot read keeps the last one set here: shown as 0, the next drag would start from 0.
 	const remote = level == null ? (sent.current ?? 0) : Number(level);
-	const muted = meta?.muted ? Boolean(lookup(s, meta.muted, params)) : false;
+	const muted = many
+		? levels.length > 0 && members.every((m) => typeof of(meta?.value, m) !== "number" || Boolean(of(meta?.muted, m)))
+		: meta?.muted
+			? Boolean(lookup(s, meta.muted, params))
+			: false;
 	const [local, setLocal] = useState<number | null>(null);
 	const drag = useRef<{ from: number; value: number; moved: boolean; x: number; y: number } | null>(null);
 	const flight = useRef<{ busy: boolean; next: number | null }>({ busy: false, next: null });
@@ -436,7 +480,7 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 				data-noswipe
 				aria-label={t(muted ? "hub.unmute_name" : "hub.mute_name", { name: w.label ?? "" })}
 				aria-pressed={muted}
-				disabled={popup || !meta?.tap}
+				disabled={popup || !meta?.tap || many}
 				onClick={() => {
 					if (editing.value) return;
 					const done = send(`/api/tap/${w.id}`);

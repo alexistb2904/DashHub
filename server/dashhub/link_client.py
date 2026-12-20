@@ -352,7 +352,8 @@ class LinkClient:
                 plugin = self.host.plugins.get(name.partition(".")[0])
                 shown = Host._meta(meta, plugin.folder / "locales" if plugin and plugin.folder else None)
                 out.append({"id": name, "label": shown["label"], "icon": meta.get("icon") or (plugin.icon if plugin else None),
-                            "value": meta.get("value"), "muted": meta.get("muted"), "tap": meta.get("tap"), "fields": shown["fields"]})
+                            "value": meta.get("value"), "muted": meta.get("muted"), "tap": meta.get("tap"), "pool": meta.get("pool"),
+                            "fields": shown["fields"]})
             return out
 
     def start(self):
@@ -840,10 +841,12 @@ class LinkClient:
         if widget.get("review"):
             return {"refused": True}
         if op == "control":
+            wid = widget.get("id")
             if data.get("hold") is True:
                 widget = deck.hold_slider(widget)
                 if not widget:
                     return {"missing": True}
+            widget = deck.with_others(host.deck, wid, widget)
             if not rights.get(permissions.page_right(widget.get("control"))):
                 return {"refused": True}
             try:

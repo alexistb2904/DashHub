@@ -119,6 +119,7 @@ export type Meta = {
 	value?: string;
 	muted?: string;
 	tap?: string;
+	pool?: string;
 	short?: string;
 	hidden?: boolean;
 };

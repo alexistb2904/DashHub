@@ -821,12 +821,13 @@ class StreamDecks:
         out = {"client": [], "errors": []}
         if w.get("review") or (w.get("control") not in self.host.controls and not self.host.aimed(w.get("control"))):
             return out
+        many = meta.get("pool") and keyart._defaults(meta, w).get("target") in ("group", "others")
         if part == "mute":
-            return await self.host.run([{**w, "do": meta["tap"]}]) if meta.get("tap") else out
+            return await self.host.run([{**w, "do": meta["tap"]}]) if meta.get("tap") and not many else out
         level = min(max(level + (part if isinstance(part, float) else STEP if part == "more" else -STEP), 0), 1)
         keyart.HELD[w["id"]] = (level, time.monotonic() + 2)
         try:
-            await self.host.set_control(w, level)
+            await self.host.set_control(decks.with_others(self.deck, w["id"], w), level)
         except (OSError, RuntimeError) as e:
             out["errors"].append(str(e))
         self.host.kick()

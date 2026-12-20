@@ -307,7 +307,7 @@ export function Fields({ fields: all, values, onChange }: { fields: Field[]; val
 		const value = values[key] ?? all.find((x) => x.key === key)?.default;
 		return wanted === undefined ? Boolean(value) : wanted.split("|").includes(String(value ?? ""));
 	};
-	const fields = all.filter((f) => !f.when || shown(f.when));
+	const fields = all.filter((f) => f.kind !== "hidden" && (!f.when || shown(f.when)));
 	const advanced = fields.filter((f) => f.advanced);
 	return (
 		<div class="fields">

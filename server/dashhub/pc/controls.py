@@ -267,6 +267,18 @@ async def set_app_volume(app, level):
         raise RuntimeError("core.pc_app_not_playing")
 
 
+def spread(volumes):
+    """How far below the loudest each app is."""
+    top = max(volumes.values())
+    return {app: volume - top for app, volume in volumes.items()}
+
+
+def shifted(spread, level):
+    """The loudest lands on `level` and every other app keeps its distance to it, as far as 0 and 100 allow."""
+    level = max(0, min(100, round(float(level))))
+    return {app: max(0, min(100, level + below)) for app, below in spread.items()}
+
+
 async def set_app_mute(app, mute):
     if sys.platform == "win32":
         found = await asyncio.to_thread(_windows_set, app, None, mute)

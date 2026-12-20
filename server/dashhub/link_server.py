@@ -83,7 +83,7 @@ def _field(field):
     if not isinstance(field, dict) or not isinstance(field.get("key"), str):
         return None
     keep = ("key", "label", "kind", "default", "help", "placeholder", "min", "max", "step", "multi", "unit", "choices", "advanced",
-            "fields", "plus", "minus", "zero", "url", "suggest", "showIf", "hideIf")
+            "fields", "plus", "minus", "zero", "url", "suggest", "showIf", "hideIf", "when")
     out = {k: field[k] for k in keep if k in field}
     out.setdefault("kind", "text")
     out.setdefault("label", out["key"])
@@ -126,7 +126,7 @@ def clean_levels(items):
         text = lambda key: str(item[key])[:120] if isinstance(item.get(key), str) and item[key] else None  # noqa: E731
         out.append({"id": item["id"], "label": str(item.get("label") or item["id"])[:120], "right": right,
                     "icon": item["icon"] if ICON.fullmatch(str(item.get("icon") or "")) else None,
-                    "value": text("value"), "muted": text("muted"), "tap": text("tap"), "fields": [f for f in map(_field, item.get("fields") or []) if f]})
+                    "value": text("value"), "muted": text("muted"), "tap": text("tap"), "pool": text("pool"), "fields": [f for f in map(_field, item.get("fields") or []) if f]})
         if len(out) >= MAX_ACTIONS:
             break
     return out
@@ -440,7 +440,8 @@ class LinkHub:
                     "icon": item.get("icon"), "hidden": not rights.get(item["right"], False), "target": pid,
                     "value": f"{pid}.state.{item['value']}" if item.get("value") else None,
                     "muted": f"{pid}.state.{item['muted']}" if item.get("muted") else None,
-                    "tap": f"{pid}.{item['tap']}" if item.get("tap") else None}
+                    "tap": f"{pid}.{item['tap']}" if item.get("tap") else None,
+                    "pool": f"{pid}.state.{item['pool']}" if item.get("pool") else None}
 
             async def set_level(value, _id=item["id"], **params):
                 await self.relay(cid, "link.control", {"control": _id, "value": value, "widget": params})

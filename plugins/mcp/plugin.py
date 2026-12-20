@@ -303,7 +303,7 @@ class Mcp(Plugin):
                     if a.get("hidden") or (extension and p["id"] != extension) or not all(word in about for word in words):
                         continue
                     found.setdefault(p["id"], []).append(
-                        {"id": a["id"], "name": a["label"], "for": "slider" if kind == "controls" else "button", "params": [brief(f) for f in a["fields"]]}
+                        {"id": a["id"], "name": a["label"], "for": "slider" if kind == "controls" else "button", "params": [brief(f) for f in a["fields"] if f.get("kind") != "hidden"]}
                         if words or extension else f"{a['id']}: {a['label']}" + (" (slider control)" if kind == "controls" else ""))
         if not found:
             raise LookupError("Nothing matches. list_extensions shows which extensions are on.")
@@ -363,7 +363,7 @@ class Mcp(Plugin):
         _, widget = where(self.host.deck, id)
         if widget.get("control") not in self.host.controls or widget.get("review"):
             raise LookupError("This widget is not a working slider.")
-        await self.host.set_control(widget, float(percent) / 100)
+        await self.host.set_control(deck.with_others(self.host.deck, id, widget), float(percent) / 100)
         return f"Set to {round(float(percent))} %."
 
     async def tool_set_variable(self, name, value):

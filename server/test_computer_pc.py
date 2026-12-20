@@ -326,9 +326,177 @@ async def mixer():
     assert shared_state({"windows": {"volume": 0.5, "mixer": [], "app_muted": {}, "apps": {}}}) == {"windows": {"volume": 0.5}}
     assert next(w for w in PcIntegration.widgets if w["type"] == "windows.mixer")["may"] == ["windows.app_volume", "windows.app_mute"]
 
+
+class FakeVolume:
+    def __init__(self, level, muted, log, name):
+        self.level, self.muted, self.log, self.name = level, muted, log, name
+
+    def GetMasterVolume(self):
+        return self.level
+
+    def GetMute(self):
+        return int(self.muted)
+
+    def SetMasterVolume(self, level, _context):
+        self.level = level
+        self.log.append(("volume", self.name, round(level * 100)))
+
+    def SetMute(self, muted, _context):
+        self.log.append(("mute", self.name, muted))
+
+
+def fake_pycaw(log):
+    import types
+
+    def session(name, level, muted, state=1):
+        process = types.SimpleNamespace(name=lambda: name, exe=lambda: "")
+        return types.SimpleNamespace(Process=process, State=state, SimpleAudioVolume=FakeVolume(level, muted, log, name))
+
+    sessions = [session("Spotify.exe", 0.8, False), session("Discord.exe", 0.4, True), session("Discord.exe", 0.4, True),
+                session("steam.exe", 1.0, False, state=0)]
+    comtypes = types.ModuleType("comtypes")
+    comtypes.CoInitialize = comtypes.CoUninitialize = lambda: None
+    pycaw = types.ModuleType("pycaw.pycaw")
+    pycaw.AudioUtilities = types.SimpleNamespace(GetAllSessions=lambda: sessions)
+    return {"comtypes": comtypes, "pycaw": types.ModuleType("pycaw"), "pycaw.pycaw": pycaw}
+
+
+SINK_INPUTS = [
+    {"index": 1, "mute": False, "corked": False, "properties": {"application.name": "Spotify"}, "volume": {"front-left": {"value_percent": "80%"}}},
+    {"index": 2, "mute": True, "corked": False, "properties": {"application.name": "Discord"}, "volume": {"front-left": {"value_percent": "40%"}}},
+    {"index": 3, "mute": True, "corked": False, "properties": {"application.name": "Discord"}, "volume": {"front-left": {"value_percent": "40%"}}},
+    {"index": 4, "mute": False, "corked": True, "properties": {"application.name": "steam"}, "volume": {"front-left": {"value_percent": "100%"}}},
+]
+
+
+async def app_groups():
+    """A group or the other apps move by the same step, through the real Windows and Linux paths, and never change mute."""
+    from dashhub import xdg
+
+    assert controls.spread({"a": 80, "b": 40}) == {"a": 0, "b": -40}
+    assert controls.shifted({"a": 0, "b": -40}, 60) == {"a": 60, "b": 20}
+    assert controls.shifted({"a": 0, "b": -40}, 100) == {"a": 100, "b": 60}
+    assert controls.shifted({"a": 0, "b": -70}, 50) == {"a": 50, "b": 0}
+    assert controls.shifted({"a": 0}, 140) == {"a": 100}
+
+    real = (controls._run, controls.sys.platform, xdg.which, {k: sys.modules.get(k) for k in ("comtypes", "pycaw", "pycaw.pycaw")})
+    log = []
+
+    async def run(*cmd, timeout=10):
+        if cmd[:3] == ("pactl", "-f", "json"):
+            return json.dumps(SINK_INPUTS)
+        log.append(cmd[1:])
+        return ""
+
+    try:
+        controls._run, xdg.which = run, lambda name: f"/usr/bin/{name}"
+        for platform in ("linux", "win32"):
+            log.clear()
+            controls.sys.platform = platform
+            if platform == "win32":
+                sys.modules.update(fake_pycaw(log))
+            plugin = Pc(Host(), None)
+            await plugin.start()
+            plugin.probe = Probe()
+
+            await plugin.app_level(0.6, target="group", apps=["spotify", "discord", "gone_432197"])
+            if platform == "linux":
+                assert log == [("set-sink-input-volume", "1", "60%"), ("set-sink-input-volume", "2", "20%"),
+                               ("set-sink-input-volume", "3", "20%")], log
+            else:
+                assert log == [("volume", "Spotify.exe", 60), ("volume", "Discord.exe", 20), ("volume", "Discord.exe", 20)], log
+            assert plugin.data["apps"]["spotify"] == 0.6 and plugin.data["apps"]["discord"] == 0.2
+
+            log.clear()
+            await plugin.app_level(0.5, target="others", skip=["spotify"])
+            touched = {entry[1] for entry in log}
+            assert touched == ({"2", "3"} if platform == "linux" else {"Discord.exe"}), f"others: only the playing apps no slider sets: {log}"
+            assert all("mute" not in entry[0] for entry in log), "moving a group never changes mute"
+
+            log.clear()
+            await plugin.app_level(0.3, app="spotify")
+            assert len(log) == 1 and log[0][-1] in ("30%", 30), f"a slider for one app works as before: {log}"
+
+            try:
+                await plugin.app_level(0.5, target="others", skip=["spotify", "discord"])
+                raise AssertionError("no error")
+            except RuntimeError as e:
+                assert "none of them is playing" in str(e), e
+            await plugin.stop()
+    finally:
+        controls._run, controls.sys.platform, xdg.which = real[:3]
+        for name, module in real[3].items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+
+    mix = {"loud": {"name": "Loud", "volume": 80, "muted": False, "playing": True, "exe": ""},
+           "soft": {"name": "Soft", "volume": 40, "muted": True, "playing": True, "exe": ""}}
+    real = (controls.apps, controls.set_app_volume, controls.sys.platform)
+
+    async def apps():
+        return mix
+
+    async def set_volume(app, level):
+        mix[app]["volume"] = level
+
+    try:
+        controls.apps, controls.set_app_volume, controls.sys.platform = apps, set_volume, "linux"
+        plugin = Pc(Host(), None)
+        await plugin.start()
+        group = {"target": "group", "apps": ["loud", "soft"]}
+        await plugin.app_level(0.2, **group)
+        assert (mix["loud"]["volume"], mix["soft"]["volume"]) == (20, 0)
+        await plugin.app_level(0.8, **group)
+        assert (mix["loud"]["volume"], mix["soft"]["volume"]) == (80, 40), "an app held at 0 gets its distance back"
+        mix["soft"]["volume"] = 70
+        await plugin.app_level(0.5, **group)
+        assert (mix["loud"]["volume"], mix["soft"]["volume"]) == (50, 40), "a volume changed elsewhere sets the new mix"
+        assert mix["soft"]["muted"] is True
+        controls.sys.platform = "darwin"
+        try:
+            await plugin.app_level(0.5, **group)
+            raise AssertionError("no error")
+        except RuntimeError as e:
+            assert "macOS" in str(e), e
+        await plugin.stop()
+    finally:
+        controls.apps, controls.set_app_volume, controls.sys.platform = real
+
+    from dashhub import deck
+
+    cfg = {"pages": [{"id": "p", "widgets": [
+        {"id": "a", "type": "slider", "control": "windows.app_level", "app": "spotify"},
+        {"id": "b", "type": "slider", "control": "windows.app_level", "target": "group", "apps": ["discord", "chrome"]},
+        {"id": "c", "type": "slider", "control": "windows.app_level", "target": "others", "skip": ["evil_432197"]},
+        {"id": "d", "type": "slider", "control": "windows.app_level", "app": "obs", "machine": "pc:other"},
+        {"id": "e", "type": "stack", "children": [{"id": "f", "type": "button", "holdSlider": {"control": "windows.app_level", "app": "vlc"}}]},
+        {"id": "g", "type": "slider", "control": "windows.volume"}]},
+        {"id": "q", "widgets": [{"id": "h", "type": "slider", "control": "windows.app_level", "app": "teams"}]}]}
+    widgets = {w["id"]: w for w in deck.tiles.every(cfg)}
+    assert deck.with_others(cfg, "c", widgets["c"])["skip"] == ["chrome", "discord", "spotify", "vlc"], "same page, same PC, stacks and hold sliders included"
+    assert "skip" not in deck.with_others(cfg, "a", {**widgets["a"], "skip": ["x"]}), "a saved skip is never trusted"
+    assert deck.with_others(cfg, "f", {"control": "windows.app_level", "target": "others"})["skip"] == ["chrome", "discord", "spotify"]
+
+    import types
+
+    from dashhub import keyart
+
+    meta = {"value": "windows.apps.{app}", "muted": "windows.app_muted.{app}", "pool": "windows.playing", "fields": [{"key": "target", "default": "app"}]}
+    screen = types.SimpleNamespace(deck={}, mirror=types.SimpleNamespace(deck=cfg), controls={"windows.app_level": (meta, None)}, state={"windows": {
+        "apps": {"spotify": 0.8, "discord": 0.4, "chrome": 0.9, "obs": 0.5}, "app_muted": {"spotify": True, "discord": True},
+        "playing": ["chrome", "discord", "obs", "spotify"]}})
+    level, muted, _ = keyart.level_of(screen, {"control": "windows.app_level", "target": "group", "apps": ["spotify", "discord", "gone"]})
+    assert (round(level, 2), muted) == (0.8, True), "a Stream Deck slider shows the loudest of its group, muted when all are"
+    level, muted, _ = keyart.level_of(screen, widgets["c"])
+    assert (round(level, 2), muted) == (0.5, False), "other apps on a Stream Deck leave out what the page's other sliders set"
+
+
 parsing()
 discovery()
 packets()
 asyncio.run(plugin_flow())
 asyncio.run(mixer())
+asyncio.run(app_groups())
 print("computer pc: ok")

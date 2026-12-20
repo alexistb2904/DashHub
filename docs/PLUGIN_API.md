@@ -365,7 +365,7 @@ An exception shows `"<label>: <message>"` on the screen that ran the action.
 ## `@control`
 
 ```python
-@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None)
+@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)
 ```
 
 Turns a method into a slider control, run as `<plugin id>.<id>`. The method is called as `method(value=<0..1>, **fields)`.
@@ -375,9 +375,12 @@ Turns a method into a slider control, run as `<plugin id>.<id>`. The method is c
 | `value` | State path of the slider's position, between 0 and 1. |
 | `muted` | State path. While true, the slider shows as muted. |
 | `tap` | Action run when the user taps the slider's icon, with the slider's fields as parameters. |
+| `pool` | State path of a list of keys, the ones playing now. With it, a slider can set a group of keys or the other ones. |
 | `fields`, `icon` | As for actions. |
 
 `{field}` in `value` and `muted` is replaced by that field's value.
+
+A control with `pool` declares the fields `target` (`"app"`, `"group"` or `"others"`), `app`, `apps` (a list) and `skip` (kind `"hidden"`), and its `value` and `muted` paths use `{app}`. For a group or the other keys the slider shows the highest value, and shows as muted only when every key is. DashHub fills `skip` with the keys the other sliders of the same page set with the same control on the same machine, so the method of a slider set to `"others"` reaches the keys of `pool` that are not in `skip`. The Computer extension's `windows.app_level` is the example.
 
 ## Presets
 

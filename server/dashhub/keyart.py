@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
-from . import i18n, logic
+from . import deck, i18n, logic
 from .paths import ICONS, read_json
 
 SUPPORT = {"button": "full", "dial": "full", "timer": "timer", "pomodoro": "timer", "slider": "slider",
@@ -381,14 +381,29 @@ HELD = {}
 
 def level_of(host, w):
     state, meta = host.state, (host.controls.get(w.get("control")) or ({},))[0]
+    params = _defaults(meta, w)
+    muted = bool(_lookup(state, meta["muted"], params)) if meta.get("muted") else False
     if w.get("control") == "brightness.level":
         level = ((state.get("brightness") or {}).get("levels") or {}).get(w.get("display") or "all")
+    elif meta.get("pool") and meta.get("value") and params.get("target") in ("group", "others"):
+        # A group or the other apps show the loudest of them, muted only when every one is. Same as the slider on a screen.
+        if params["target"] == "group":
+            members = [a for a in params.get("apps") or () if isinstance(a, str)]
+        else:
+            real = getattr(host, "_host", host)
+            decks = (getattr(real, "deck", None), getattr(getattr(real, "mirror", None), "deck", None))
+            cfg = next((d for d in decks if d and deck.find(d, w.get("id"))), {})
+            skip = set(deck.with_others(cfg, w.get("id"), w)["skip"])
+            members = [a for a in _lookup(state, meta["pool"], params) or () if isinstance(a, str) and a not in skip]
+        found = [m for m in members if isinstance(_lookup(state, meta["value"], {**params, "app": m}), (int, float))]
+        level = max((_lookup(state, meta["value"], {**params, "app": m}) for m in found), default=None)
+        muted = bool(found) and all(_lookup(state, meta["muted"], {**params, "app": m}) for m in found) if meta.get("muted") else False
     else:
-        level = _lookup(state, meta["value"], _defaults(meta, w)) if meta.get("value") else 0
+        level = _lookup(state, meta["value"], params) if meta.get("value") else 0
     held = HELD.get(w.get("id"))
     if held and held[1] > time.monotonic():
         level = held[0]
-    return _part(_number(level)), bool(_lookup(state, meta["muted"], _defaults(meta, w))) if meta.get("muted") else False, meta
+    return _part(_number(level)), muted, meta
 
 
 def _axis(w):

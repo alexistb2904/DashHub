@@ -80,10 +80,11 @@ def slider(label, icon, control, w=2, h=6, keywords=(), **params):
             "widget": {"type": "slider", "w": w, "h": h, "label": label, "icon": icon, "control": control, **params}}
 
 
-def control(id, label, fields=(), value=None, muted=None, tap=None, icon=None):
+def control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None):
+    # pool: the state path of the keys a slider set to "others" may reach, with the `target`, `app`, `apps` and `skip` fields.
     def wrap(fn):
         fn._dh = {"kind": "control", "id": id, "label": label, "fields": list(fields),
-                  "value": value, "muted": muted, "tap": tap, "icon": icon}
+                  "value": value, "muted": muted, "tap": tap, "icon": icon, "pool": pool}
         return fn
     return wrap
 

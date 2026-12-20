@@ -428,8 +428,10 @@ async def control(req):
     _acting(req, widget)
     if widget.get("review"):
         raise web.HTTPForbidden()
+    wid = widget.get("id")
     if hold:
         widget = deck.hold_slider(widget)
+    widget = deck.with_others(host.deck_for(devices.for_ip(req.app, req.remote)), wid, widget)
     mirrored = host.mirror and host.mirror.on and widget.get("control") in host.mirror.controls
     if widget.get("control") not in host.controls and not mirrored and not host.aimed(widget.get("control")):
         raise web.HTTPNotFound()

@@ -523,6 +523,33 @@ def hold_slider(widget):
     return {}
 
 
+def with_others(cfg, wid, slider):
+    """A slider set to "others" skips the apps the other sliders of its page already set with the same control on the same
+    machine. `skip` is never taken from the saved slider."""
+    slider = {k: v for k, v in slider.items() if k != "skip"}
+    if slider.get("target") != "others":
+        return slider
+    pages = cfg.get("pages") if isinstance(cfg, dict) else None
+    for page in pages if isinstance(pages, list) else ():
+        mates = list(tiles.of(page))
+        me = next((w for w in mates if w.get("id") == wid), None)
+        if me is None:
+            continue
+        aim = lambda w: (w.get("control") if w.get("type") == "slider" else hold_slider(w).get("control"), w.get("machine") or page.get("machine"))  # noqa: E731
+        skip = set()
+        for w in mates:
+            if w is me or aim(w) != aim(me):
+                continue
+            s = w if w.get("type") == "slider" else hold_slider(w)
+            target = s.get("target") or "app"
+            if target == "app" and isinstance(s.get("app"), str):
+                skip.add(s["app"])
+            elif target == "group" and isinstance(s.get("apps"), list):
+                skip.update(a for a in s["apps"] if isinstance(a, str))
+        return {**slider, "skip": sorted(skip)}
+    return {**slider, "skip": []}
+
+
 def widget_controls(widget):
     return tuple(name for name in (widget.get("control"), hold_slider(widget).get("control")) if isinstance(name, str) and name)
 
