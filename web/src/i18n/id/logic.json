@@ -519,5 +519,22 @@
 	"logic.pin_set": "Pilih kode PIN",
 	"logic.button_text": "Teks tombol",
 	"logic.remove_this_button": "Hapus tombol ini",
-	"logic.add_a_button": "Tambah tombol"
+	"logic.add_a_button": "Tambah tombol",
+	"logic.var_top_cpu": "Aplikasi paling sibuk menurut CPU",
+	"logic.var_top_ram": "Aplikasi paling sibuk menurut memori",
+	"logic.var_ram_mb": "Memori (MB)",
+	"logic.var_cores_load": "Beban per inti",
+	"logic.var_core_max": "Inti tersibuk",
+	"logic.var_cpu_mhz": "Kecepatan prosesor (MHz)",
+	"logic.var_cpu_mhz_max": "Kecepatan maksimum prosesor (MHz)",
+	"logic.var_cpu_watts": "Daya prosesor (W)",
+	"logic.var_gpu_watts": "Daya grafis (W)",
+	"logic.var_gpu_watts_max": "Batas daya grafis (W)",
+	"logic.var_gpu_mhz": "Kecepatan grafis (MHz)",
+	"logic.var_on_battery": "Memakai baterai",
+	"logic.var_pc_battery": "Baterai PC",
+	"logic.var_pc_battery_seconds": "Sisa waktu baterai",
+	"logic.var_disk_read": "Baca disk (MB/dtk)",
+	"logic.var_disk_write": "Tulis disk (MB/dtk)",
+	"logic.var_uptime_seconds": "Waktu sejak menyala"
 }

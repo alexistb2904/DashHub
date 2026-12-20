@@ -529,5 +529,15 @@
   "automate.api_js_help": "data には応答が入っています。ウィジェットに表示したい内容を返してください。スクリプトはこの PC 上でネットワークやファイルにアクセスせずに実行され、既定では最大 1 秒です (設定、パフォーマンス、API リクエストの制限)。",
   "automate.ran_on_name": "{name} で実行しました。",
   "automate.api_not_shown": "まだどのウィジェットにも表示されていません。「ウィジェットに表示」を押すか、ウィジェットの変数欄で {name} を選んでください。",
-  "automate.ran_by_server": "サーバーが実行しました。"
+  "automate.ran_by_server": "サーバーが実行しました。",
+  "automate.tpl_hog": "CPU を占有するアプリ",
+  "automate.tpl_hog_desc": "CPU を 1 分間 50% 以上使い続けたアプリを知らせます。通知は最大 15 分に 1 回です。",
+  "automate.tpl_hog_note": "CPU を多く使っているアプリがあります",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} が {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "バッテリー駆動のノート PC",
+  "automate.tpl_unplugged_desc": "ノート PC の電源を抜くと、画面の明るさを 40% に下げます。",
+  "automate.tpl_lowbatt": "ノート PC のバッテリー残量低下",
+  "automate.tpl_lowbatt_desc": "バッテリー駆動中に残量が 20% まで下がると PC で知らせます。最大 30 分に 1 回です。",
+  "automate.tpl_lowbatt_note": "バッテリー残量が少なくなっています",
+  "automate.tpl_lowbatt_body": "残り {system.pc_battery}%"
 }

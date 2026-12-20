@@ -519,5 +519,22 @@
   "logic.pin_set": "PIN コードを決める",
   "logic.button_text": "ボタンのテキスト",
   "logic.remove_this_button": "このボタンを削除",
-  "logic.add_a_button": "ボタンを追加"
+  "logic.add_a_button": "ボタンを追加",
+  "logic.var_top_cpu": "CPU を最も使うアプリ",
+  "logic.var_top_ram": "メモリを最も使うアプリ",
+  "logic.var_ram_mb": "メモリ (MB)",
+  "logic.var_cores_load": "コアごとの負荷",
+  "logic.var_core_max": "最も忙しいコア",
+  "logic.var_cpu_mhz": "プロセッサのクロック (MHz)",
+  "logic.var_cpu_mhz_max": "プロセッサの最大クロック (MHz)",
+  "logic.var_cpu_watts": "プロセッサの消費電力 (W)",
+  "logic.var_gpu_watts": "グラフィックの消費電力 (W)",
+  "logic.var_gpu_watts_max": "グラフィックの電力上限 (W)",
+  "logic.var_gpu_mhz": "グラフィックのクロック (MHz)",
+  "logic.var_on_battery": "バッテリー駆動中",
+  "logic.var_pc_battery": "PC のバッテリー",
+  "logic.var_pc_battery_seconds": "バッテリー残り時間",
+  "logic.var_disk_read": "ディスク読み込み (MB/s)",
+  "logic.var_disk_write": "ディスク書き込み (MB/s)",
+  "logic.var_uptime_seconds": "起動からの時間"
 }

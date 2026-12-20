@@ -529,5 +529,15 @@
 	"automate.api_js_help": "data holds the answer. Return what your widgets should show. The script runs on this PC with no network or file access, for one second at most by default (Settings, Performance, API request limits).",
 	"automate.ran_on_name": "Ran on {name}.",
 	"automate.api_not_shown": "No widget shows it yet. Press \"Show in a widget\", or pick {name} in the Variable field of a widget.",
-	"automate.ran_by_server": "Run by the server."
+	"automate.ran_by_server": "Run by the server.",
+	"automate.tpl_hog": "App hogging the CPU",
+	"automate.tpl_hog_desc": "Tells you which app keeps the CPU above 50% for a minute, at most once every 15 minutes.",
+	"automate.tpl_hog_note": "An app is using a lot of CPU",
+	"automate.tpl_hog_body": "{system.top_cpu.0.name} at {system.top_cpu.0.cpu}%",
+	"automate.tpl_unplugged": "Laptop on battery",
+	"automate.tpl_unplugged_desc": "Lowers the screen brightness to 40% as soon as the laptop is unplugged.",
+	"automate.tpl_lowbatt": "Low laptop battery",
+	"automate.tpl_lowbatt_desc": "Warns you on the PC when the laptop runs on battery and drops to 20%, at most every 30 minutes.",
+	"automate.tpl_lowbatt_note": "Your battery is running low",
+	"automate.tpl_lowbatt_body": "{system.pc_battery}% left"
 }

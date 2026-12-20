@@ -519,5 +519,22 @@
 	"logic.pin_set": "Elegir el código PIN",
 	"logic.button_text": "Texto del botón",
 	"logic.remove_this_button": "Quitar este botón",
-	"logic.add_a_button": "Añadir un botón"
+	"logic.add_a_button": "Añadir un botón",
+	"logic.var_top_cpu": "Apps que más CPU usan",
+	"logic.var_top_ram": "Apps que más memoria usan",
+	"logic.var_ram_mb": "Memoria (MB)",
+	"logic.var_cores_load": "Carga por núcleo",
+	"logic.var_core_max": "Núcleo más cargado",
+	"logic.var_cpu_mhz": "Frecuencia del procesador (MHz)",
+	"logic.var_cpu_mhz_max": "Frecuencia máxima del procesador (MHz)",
+	"logic.var_cpu_watts": "Consumo del procesador (W)",
+	"logic.var_gpu_watts": "Consumo gráfico (W)",
+	"logic.var_gpu_watts_max": "Límite de consumo gráfico (W)",
+	"logic.var_gpu_mhz": "Frecuencia gráfica (MHz)",
+	"logic.var_on_battery": "Con batería",
+	"logic.var_pc_battery": "Batería del PC",
+	"logic.var_pc_battery_seconds": "Batería restante",
+	"logic.var_disk_read": "Lectura del disco (MB/s)",
+	"logic.var_disk_write": "Escritura del disco (MB/s)",
+	"logic.var_uptime_seconds": "Tiempo desde el arranque"
 }

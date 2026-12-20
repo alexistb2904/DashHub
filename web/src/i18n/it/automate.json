@@ -529,5 +529,15 @@
   "automate.api_js_help": "data contiene la risposta. Restituisci ciò che i tuoi widget devono mostrare. Lo script viene eseguito su questo PC senza accesso a rete e file, per al massimo un secondo per impostazione predefinita (Impostazioni, Prestazioni, Limiti delle richieste API).",
   "automate.ran_on_name": "Eseguita su {name}.",
   "automate.api_not_shown": "Nessun widget la mostra ancora. Premi \"Mostra in un widget\" oppure scegli {name} nel campo Variabile di un widget.",
-  "automate.ran_by_server": "Eseguita dal server."
+  "automate.ran_by_server": "Eseguita dal server.",
+  "automate.tpl_hog": "App che monopolizza la CPU",
+  "automate.tpl_hog_desc": "Ti dice quale app tiene la CPU sopra il 50% per un minuto, al massimo una volta ogni 15 minuti.",
+  "automate.tpl_hog_note": "Un’app sta usando molta CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} al {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "Portatile a batteria",
+  "automate.tpl_unplugged_desc": "Abbassa la luminosità dello schermo al 40% appena scolleghi il portatile.",
+  "automate.tpl_lowbatt": "Batteria del portatile scarica",
+  "automate.tpl_lowbatt_desc": "Ti avvisa sul PC quando il portatile va a batteria e scende al 20%, al massimo ogni 30 minuti.",
+  "automate.tpl_lowbatt_note": "La batteria sta per finire",
+  "automate.tpl_lowbatt_body": "Resta il {system.pc_battery}%"
 }

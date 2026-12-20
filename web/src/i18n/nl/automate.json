@@ -529,5 +529,15 @@
   "automate.api_js_help": "data bevat het antwoord. Geef terug wat je widgets moeten tonen. Het script draait op deze pc zonder netwerk- of bestandstoegang, standaard hooguit één seconde (Instellingen, Prestaties, Limieten voor API-verzoeken).",
   "automate.ran_on_name": "Uitgevoerd op {name}.",
   "automate.api_not_shown": "Nog geen widget toont hem. Druk op \"Tonen in een widget\" of kies {name} in het veld Variabele van een widget.",
-  "automate.ran_by_server": "Uitgevoerd door de server."
+  "automate.ran_by_server": "Uitgevoerd door de server.",
+  "automate.tpl_hog": "App die de CPU opslokt",
+  "automate.tpl_hog_desc": "Vertelt je welke app de CPU een minuut boven 50% houdt, hooguit eens per 15 minuten.",
+  "automate.tpl_hog_note": "Een app gebruikt veel CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} op {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "Laptop op accu",
+  "automate.tpl_unplugged_desc": "Zet de helderheid van het scherm op 40% zodra je de laptop loskoppelt.",
+  "automate.tpl_lowbatt": "Laptopaccu bijna leeg",
+  "automate.tpl_lowbatt_desc": "Waarschuwt je op de pc als de laptop op accu werkt en naar 20% zakt, hooguit eens per 30 minuten.",
+  "automate.tpl_lowbatt_note": "Je accu is bijna leeg",
+  "automate.tpl_lowbatt_body": "Nog {system.pc_battery}%"
 }

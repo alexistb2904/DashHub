@@ -529,5 +529,15 @@
 	"automate.api_js_help": "data berisi jawabannya. Kembalikan apa yang harus ditampilkan widgetmu. Skrip berjalan di PC ini tanpa akses jaringan atau file, paling lama satu detik secara bawaan (Pengaturan, Kinerja, Batas permintaan API).",
 	"automate.ran_on_name": "Dijalankan di {name}.",
 	"automate.api_not_shown": "Belum ada widget yang menampilkannya. Tekan \"Tampilkan di widget\" atau pilih {name} di kolom Variabel widget.",
-	"automate.ran_by_server": "Dijalankan oleh server."
+	"automate.ran_by_server": "Dijalankan oleh server.",
+	"automate.tpl_hog": "Aplikasi yang memonopoli CPU",
+	"automate.tpl_hog_desc": "Memberi tahu aplikasi mana yang membuat CPU di atas 50% selama satu menit, paling sering sekali tiap 15 menit.",
+	"automate.tpl_hog_note": "Ada aplikasi yang memakai banyak CPU",
+	"automate.tpl_hog_body": "{system.top_cpu.0.name} di {system.top_cpu.0.cpu}%",
+	"automate.tpl_unplugged": "Laptop memakai baterai",
+	"automate.tpl_unplugged_desc": "Menurunkan kecerahan layar ke 40% begitu laptop dicabut dari listrik.",
+	"automate.tpl_lowbatt": "Baterai laptop lemah",
+	"automate.tpl_lowbatt_desc": "Memperingatkan di PC saat laptop memakai baterai dan turun ke 20%, paling sering tiap 30 menit.",
+	"automate.tpl_lowbatt_note": "Baterai hampir habis",
+	"automate.tpl_lowbatt_body": "Tersisa {system.pc_battery}%"
 }

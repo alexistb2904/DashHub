@@ -2898,6 +2898,38 @@ button {
 	background: color-mix(in oklab, var(--accent-hi) 75%, var(--raise));
 }
 
+.core-grid {
+	display: grid;
+	flex: 1;
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+	gap: max(2px, min(5px, 1.2cqw));
+	min-height: 0;
+}
+
+.core {
+	position: relative;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--raise);
+}
+
+.core::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--text-2);
+	transform: scaleY(var(--v));
+	transform-origin: bottom;
+	transition:
+		transform 600ms var(--ease),
+		background 300ms var(--ease);
+}
+
+.core.high::after {
+	background: var(--accent-hi);
+}
+
 .heat-grid {
 	display: grid;
 	flex: 1;

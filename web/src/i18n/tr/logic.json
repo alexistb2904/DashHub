@@ -519,5 +519,22 @@
   "logic.pin_set": "PIN kodunu seçin",
   "logic.button_text": "Düğme metni",
   "logic.remove_this_button": "Bu düğmeyi kaldır",
-  "logic.add_a_button": "Düğme ekle"
+  "logic.add_a_button": "Düğme ekle",
+  "logic.var_top_cpu": "En çok CPU kullanan uygulamalar",
+  "logic.var_top_ram": "En çok bellek kullanan uygulamalar",
+  "logic.var_ram_mb": "Bellek (MB)",
+  "logic.var_cores_load": "Çekirdek başına yük",
+  "logic.var_core_max": "En yoğun çekirdek",
+  "logic.var_cpu_mhz": "İşlemci hızı (MHz)",
+  "logic.var_cpu_mhz_max": "Azami işlemci hızı (MHz)",
+  "logic.var_cpu_watts": "İşlemci gücü (W)",
+  "logic.var_gpu_watts": "Grafik gücü (W)",
+  "logic.var_gpu_watts_max": "Grafik güç sınırı (W)",
+  "logic.var_gpu_mhz": "Grafik hızı (MHz)",
+  "logic.var_on_battery": "Pilde",
+  "logic.var_pc_battery": "Bilgisayar pili",
+  "logic.var_pc_battery_seconds": "Kalan pil süresi",
+  "logic.var_disk_read": "Disk okuma (MB/sn)",
+  "logic.var_disk_write": "Disk yazma (MB/sn)",
+  "logic.var_uptime_seconds": "Açılıştan beri geçen süre"
 }

@@ -519,5 +519,22 @@
   "logic.pin_set": "Velg PIN-koden",
   "logic.button_text": "Knappetekst",
   "logic.remove_this_button": "Fjern denne knappen",
-  "logic.add_a_button": "Legg til en knapp"
+  "logic.add_a_button": "Legg til en knapp",
+  "logic.var_top_cpu": "Apper som bruker mest CPU",
+  "logic.var_top_ram": "Apper som bruker mest minne",
+  "logic.var_ram_mb": "Minne (MB)",
+  "logic.var_cores_load": "Belastning per kjerne",
+  "logic.var_core_max": "Travleste kjerne",
+  "logic.var_cpu_mhz": "Prosessorklokke (MHz)",
+  "logic.var_cpu_mhz_max": "Høyeste prosessorklokke (MHz)",
+  "logic.var_cpu_watts": "Prosessoreffekt (W)",
+  "logic.var_gpu_watts": "Grafikkeffekt (W)",
+  "logic.var_gpu_watts_max": "Grense for grafikkeffekt (W)",
+  "logic.var_gpu_mhz": "Grafikkklokke (MHz)",
+  "logic.var_on_battery": "På batteri",
+  "logic.var_pc_battery": "PC-batteri",
+  "logic.var_pc_battery_seconds": "Gjenværende batteritid",
+  "logic.var_disk_read": "Disklesing (MB/s)",
+  "logic.var_disk_write": "Diskskriving (MB/s)",
+  "logic.var_uptime_seconds": "Tid siden oppstart"
 }

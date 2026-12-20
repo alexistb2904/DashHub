@@ -529,5 +529,15 @@
 	"automate.api_js_help": "data contiene la respuesta. Devuelve lo que deben mostrar tus widgets. El script se ejecuta en este PC sin acceso a la red ni a archivos, durante un segundo como máximo por defecto (Ajustes, Rendimiento, Límites de solicitudes API).",
 	"automate.ran_on_name": "Ejecutada en {name}.",
 	"automate.api_not_shown": "Ningún widget la muestra todavía. Pulsa \"Mostrar en un widget\" o elige {name} en el campo Variable de un widget.",
-	"automate.ran_by_server": "Ejecutada por el servidor."
+	"automate.ran_by_server": "Ejecutada por el servidor.",
+	"automate.tpl_hog": "App que acapara la CPU",
+	"automate.tpl_hog_desc": "Te dice qué app mantiene la CPU por encima del 50 % durante un minuto, como mucho cada 15 minutos.",
+	"automate.tpl_hog_note": "Una app está usando mucha CPU",
+	"automate.tpl_hog_body": "{system.top_cpu.0.name} al {system.top_cpu.0.cpu} %",
+	"automate.tpl_unplugged": "Portátil con batería",
+	"automate.tpl_unplugged_desc": "Baja el brillo de la pantalla al 40 % en cuanto desenchufas el portátil.",
+	"automate.tpl_lowbatt": "Batería del portátil baja",
+	"automate.tpl_lowbatt_desc": "Te avisa en el PC cuando el portátil va con batería y baja al 20 %, como mucho cada 30 minutos.",
+	"automate.tpl_lowbatt_note": "Te queda poca batería",
+	"automate.tpl_lowbatt_body": "Queda un {system.pc_battery} %"
 }

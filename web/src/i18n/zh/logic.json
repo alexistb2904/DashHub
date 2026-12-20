@@ -519,5 +519,22 @@
   "logic.pin_set": "设定 PIN 码",
   "logic.button_text": "按钮文字",
   "logic.remove_this_button": "移除此按钮",
-  "logic.add_a_button": "添加按钮"
+  "logic.add_a_button": "添加按钮",
+  "logic.var_top_cpu": "CPU 占用最高的应用",
+  "logic.var_top_ram": "内存占用最高的应用",
+  "logic.var_ram_mb": "内存 (MB)",
+  "logic.var_cores_load": "每个核心的负载",
+  "logic.var_core_max": "最忙的核心",
+  "logic.var_cpu_mhz": "处理器频率 (MHz)",
+  "logic.var_cpu_mhz_max": "处理器最高频率 (MHz)",
+  "logic.var_cpu_watts": "处理器功耗 (W)",
+  "logic.var_gpu_watts": "显卡功耗 (W)",
+  "logic.var_gpu_watts_max": "显卡功耗上限 (W)",
+  "logic.var_gpu_mhz": "显卡频率 (MHz)",
+  "logic.var_on_battery": "使用电池",
+  "logic.var_pc_battery": "电脑电池",
+  "logic.var_pc_battery_seconds": "剩余电池时间",
+  "logic.var_disk_read": "磁盘读取 (MB/s)",
+  "logic.var_disk_write": "磁盘写入 (MB/s)",
+  "logic.var_uptime_seconds": "开机以来的时间"
 }

@@ -529,5 +529,15 @@
   "automate.api_js_help": "data 保存响应内容。请返回你的小组件应显示的内容。脚本在这台电脑上运行，无法访问网络和文件，默认最多运行一秒（设置、性能、API 请求限制）。",
   "automate.ran_on_name": "已在 {name} 上运行。",
   "automate.api_not_shown": "还没有小组件显示它。点击“在小组件中显示”，或在小组件的变量字段中选择 {name}。",
-  "automate.ran_by_server": "由服务器运行。"
+  "automate.ran_by_server": "由服务器运行。",
+  "automate.tpl_hog": "占用 CPU 的应用",
+  "automate.tpl_hog_desc": "当某个应用让 CPU 连续一分钟高于 50% 时告诉你是哪一个，最多每 15 分钟一次。",
+  "automate.tpl_hog_note": "有应用占用大量 CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} 占用 {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "笔记本使用电池时",
+  "automate.tpl_unplugged_desc": "笔记本一拔掉电源，就把屏幕亮度调到 40%。",
+  "automate.tpl_lowbatt": "笔记本电量低",
+  "automate.tpl_lowbatt_desc": "笔记本使用电池且电量降到 20% 时在电脑上提醒你，最多每 30 分钟一次。",
+  "automate.tpl_lowbatt_note": "电池电量不足",
+  "automate.tpl_lowbatt_body": "剩余 {system.pc_battery}%"
 }

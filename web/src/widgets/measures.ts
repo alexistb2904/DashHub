@@ -119,6 +119,39 @@ export function stats(s: State): Stat[] {
 	const nics = Object.entries(sys.nic ?? {}) as [string, any][];
 	if (nics.length > 1) for (const [k, n] of nics) out.push(net(`net:${k}`, n.name, `${t("hub.network")}, ${n.name}`, n.down, n.up));
 	out.push({ key: "swap", name: t("hub.page_file"), label: t("hub.page_file"), text: percent(sys.swap), ratio: (sys.swap ?? 0) / 100 });
+	if (sys.core_max != null) out.push({ key: "core_max", name: t("hub.busiest_core"), label: t("hub.busiest_core"), text: percent(sys.core_max), ratio: sys.core_max / 100 });
+	if (sys.cpu_mhz)
+		out.push({
+			key: "cpu_mhz",
+			name: t("hub.cpu_clock"),
+			label: t("hub.cpu_clock"),
+			text: t("hub.n_ghz", { n: (sys.cpu_mhz / 1000).toFixed(2) }),
+			ratio: sys.cpu_mhz / (sys.cpu_mhz_max || 5000),
+			alert: 2,
+		});
+	if (sys.cpu_watts != null)
+		out.push({ key: "cpu_watts", name: t("hub.cpu_power"), label: t("hub.cpu_power"), text: t("hub.n_w", { n: sys.cpu_watts }), ratio: sys.cpu_watts / 150, alert: 2 });
+	if (sys.disk_read != null) {
+		const io = (sys.disk_read ?? 0) + (sys.disk_write ?? 0);
+		out.push({
+			key: "disk_io",
+			name: t("hub.disk_activity"),
+			label: t("hub.disk_activity"),
+			text: t("hub.read_r_write_w_mb_s", { r: sys.disk_read, w: sys.disk_write ?? 0 }),
+			short: t("hub.n_mb_s", { n: Math.round(io * 10) / 10 }),
+			ratio: Math.min(0.84, io / 500),
+		});
+	}
+	if (sys.pc_battery != null)
+		out.push({
+			key: "pc_battery",
+			name: t("hub.battery"),
+			label: t("hub.battery_of_this_pc"),
+			text: sys.on_battery ? percent(sys.pc_battery) : t("hub.n_plugged_in", { n: sys.pc_battery }),
+			short: percent(sys.pc_battery),
+			ratio: sys.pc_battery / 100,
+			alert: 2,
+		});
 	const heat = (key: string, name: string, label: string, c?: number) => c != null && out.push({ key, name, label, text: t("hub.n_c", { n: c }), ratio: c / 100 });
 	heat("cpu_temp", t("hub.cpu_temp"), t("hub.cpu_temperature"), sys.cpu_temp);
 	const gpus: any[] = sys.gpus?.length ? sys.gpus : [sys];
@@ -127,6 +160,16 @@ export function stats(s: State): Stat[] {
 			key = i ? `:${i + 1}` : "",
 			card = g.name ? `, ${g.name}` : "";
 		heat(`gpu_temp${key}`, `${t("hub.gpu_temp")}${n}`, `${t("hub.gpu_temperature")}${n}${card}`, g.gpu_temp);
+		if (g.gpu_watts != null)
+			out.push({
+				key: `gpu_watts${key}`,
+				name: `${t("hub.gpu_power")}${n}`,
+				label: `${t("hub.gpu_power")}${n}${card}`,
+				text: g.gpu_watts_max ? t("hub.n_of_max_w", { n: g.gpu_watts, max: g.gpu_watts_max }) : t("hub.n_w", { n: g.gpu_watts }),
+				short: t("hub.n_w", { n: Math.round(g.gpu_watts) }),
+				ratio: g.gpu_watts / (g.gpu_watts_max || 300),
+				alert: 2,
+			});
 		// A fan at full speed is not an alert: the temperature next to it says whether something is wrong.
 		if (g.gpu_fan != null)
 			out.push({

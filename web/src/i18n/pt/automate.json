@@ -529,5 +529,15 @@
   "automate.api_js_help": "data contém a resposta. Retorne o que seus widgets devem mostrar. O script roda neste PC sem acesso à rede nem a arquivos, por no máximo um segundo por padrão (Configurações, Desempenho, Limites de requisições de API).",
   "automate.ran_on_name": "Executada em {name}.",
   "automate.api_not_shown": "Nenhum widget a mostra ainda. Toque em \"Mostrar em um widget\" ou escolha {name} no campo Variável de um widget.",
-  "automate.ran_by_server": "Executada pelo servidor."
+  "automate.ran_by_server": "Executada pelo servidor.",
+  "automate.tpl_hog": "App que domina a CPU",
+  "automate.tpl_hog_desc": "Diz qual app mantém a CPU acima de 50% por um minuto, no máximo uma vez a cada 15 minutos.",
+  "automate.tpl_hog_note": "Um app está usando muita CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} em {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "Notebook na bateria",
+  "automate.tpl_unplugged_desc": "Baixa o brilho da tela para 40% assim que o notebook é desconectado da tomada.",
+  "automate.tpl_lowbatt": "Bateria do notebook fraca",
+  "automate.tpl_lowbatt_desc": "Avisa no PC quando o notebook está na bateria e cai para 20%, no máximo a cada 30 minutos.",
+  "automate.tpl_lowbatt_note": "Sua bateria está acabando",
+  "automate.tpl_lowbatt_body": "Restam {system.pc_battery}%"
 }

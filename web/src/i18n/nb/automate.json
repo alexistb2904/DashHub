@@ -529,5 +529,15 @@
   "automate.api_js_help": "data inneholder svaret. Returner det widgetene dine skal vise. Skriptet kjører på denne PC-en uten tilgang til nettverk eller filer, som standard i høyst ett sekund (Innstillinger, Ytelse, Grenser for API-forespørsler).",
   "automate.ran_on_name": "Kjørt på {name}.",
   "automate.api_not_shown": "Ingen widget viser den ennå. Trykk «Vis i en widget», eller velg {name} i Variabel-feltet til en widget.",
-  "automate.ran_by_server": "Kjørt av serveren."
+  "automate.ran_by_server": "Kjørt av serveren.",
+  "automate.tpl_hog": "App som legger beslag på CPU-en",
+  "automate.tpl_hog_desc": "Forteller deg hvilken app som holder CPU-en over 50 % i ett minutt, høyst én gang hvert 15. minutt.",
+  "automate.tpl_hog_note": "En app bruker mye CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} på {system.top_cpu.0.cpu} %",
+  "automate.tpl_unplugged": "Bærbar på batteri",
+  "automate.tpl_unplugged_desc": "Senker skjermlysstyrken til 40 % så snart den bærbare kobles fra strømmen.",
+  "automate.tpl_lowbatt": "Lavt batteri på bærbar",
+  "automate.tpl_lowbatt_desc": "Varsler deg på PC-en når den bærbare går på batteri og faller til 20 %, høyst hvert 30. minutt.",
+  "automate.tpl_lowbatt_note": "Batteriet er nesten tomt",
+  "automate.tpl_lowbatt_body": "{system.pc_battery} % igjen"
 }

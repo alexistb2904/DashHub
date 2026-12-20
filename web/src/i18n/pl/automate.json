@@ -529,5 +529,15 @@
   "automate.api_js_help": "data zawiera odpowiedź. Zwróć to, co mają pokazywać Twoje widżety. Skrypt działa na tym komputerze bez dostępu do sieci i plików, domyślnie najwyżej przez sekundę (Ustawienia, Wydajność, Limity zapytań API).",
   "automate.ran_on_name": "Uruchomiona na {name}.",
   "automate.api_not_shown": "Żaden widżet jej jeszcze nie pokazuje. Naciśnij \"Pokaż w widżecie\" albo wybierz {name} w polu Zmienna widżetu.",
-  "automate.ran_by_server": "Uruchomiona przez serwer."
+  "automate.ran_by_server": "Uruchomiona przez serwer.",
+  "automate.tpl_hog": "Aplikacja zajmująca CPU",
+  "automate.tpl_hog_desc": "Mówi, która aplikacja trzyma CPU powyżej 50% przez minutę, najwyżej raz na 15 minut.",
+  "automate.tpl_hog_note": "Aplikacja mocno obciąża CPU",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} na poziomie {system.top_cpu.0.cpu}%",
+  "automate.tpl_unplugged": "Laptop na baterii",
+  "automate.tpl_unplugged_desc": "Zmniejsza jasność ekranu do 40%, gdy tylko odłączysz laptop od zasilania.",
+  "automate.tpl_lowbatt": "Niski poziom baterii laptopa",
+  "automate.tpl_lowbatt_desc": "Ostrzega na komputerze, gdy laptop działa na baterii i spada do 20%, najwyżej co 30 minut.",
+  "automate.tpl_lowbatt_note": "Bateria jest prawie rozładowana",
+  "automate.tpl_lowbatt_body": "Zostało {system.pc_battery}%"
 }
