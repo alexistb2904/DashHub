@@ -131,7 +131,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 		setList(null);
 		fetch("/api/admin/market")
 			.then((r) => (r.ok ? r.json() : Promise.reject()))
-			.then((b) => setList(b.extensions))
+			.then((b) => (b.offline ? setListFailed(true) : setList(b.extensions)))
 			.catch(() => setListFailed(true));
 	};
 	const look = async (text: string) => {

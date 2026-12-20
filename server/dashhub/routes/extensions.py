@@ -26,7 +26,7 @@ async def market_list(req):
         found = await _market_get(req.app, URL(f"{market.MARKET}/api/v1/extensions"), 300)
         found = found.get("extensions")
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, AttributeError):
-        raise web.HTTPBadGateway() from None
+        return web.json_response({"extensions": [], "offline": True}, headers={"Cache-Control": "no-store"})
     host = _host(req)
     plugins = host.plugins.keys() | host.extension_errors.keys()
     items = [{**e, "installed": e.get("slug") in plugins} for e in found if isinstance(e, dict)] if isinstance(found, list) else []

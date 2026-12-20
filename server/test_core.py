@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE))
 
+import aiohttp  # noqa: E402
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
@@ -639,6 +640,13 @@ async def shared_themes():
             raise AssertionError(bad)
         except web.HTTPBadRequest:
             pass
+    class Down(Res):
+        def raise_for_status(self): raise aiohttp.ClientResponseError(None, (), status=502)
+
+    host.http.get = mock.Mock(return_value=Down())
+    for route, path in ((extensions.share_list, "/api/admin/shares?kind=widget"), (extensions.market_list, "/api/admin/market")):
+        res = await route(make_mocked_request("GET", path, app=app))
+        assert res.status == 200 and json.loads(res.body)["offline"] is True, "a market that is down or redeploying reads as offline, never as an error"
     for slug in ("../admin", "UPPER", "a" * 65):
         try:
             await extensions.share_get(make_mocked_request("GET", "/api/admin/shares/x", app=app, match_info={"slug": slug}))
