@@ -73,15 +73,15 @@ if sys.platform == "win32":
     assert len({name.lower() for name in own} & names) >= len(own) * 0.8, (own, names)
 
 root = Path(tempfile.mkdtemp())
-for zone, name, energy in (("intel-rapl:0", "package-0", 1_000_000), ("intel-rapl:0:0", "core", 5), ("intel-rapl:1", "dram", 7)):
+for zone, name, energy in (("zone0", "package-0", 1_000_000), ("zone0-0", "core", 5), ("zone1", "dram", 7)):
     (root / zone).mkdir()
     (root / zone / "name").write_text(name)
     (root / zone / "energy_uj").write_text(str(energy))
     (root / zone / "max_energy_range_uj").write_text("10000000")
-rapl = power.RaplPower(str(root / "intel-rapl:*"))
+rapl = power.RaplPower(str(root / "zone*"))
 assert len(rapl.zones) == 1 and rapl.read() is None
 rapl.last = (rapl.last[0] - 2, [9_000_000])
-(root / "intel-rapl:0" / "energy_uj").write_text("1000000")
+(root / "zone0" / "energy_uj").write_text("1000000")
 assert rapl.read() == 1.0, "the counter wraps at its range: 2 J over 2 s"
 assert power.RaplPower(str(root / "missing*")).read() is None
 
@@ -114,7 +114,7 @@ async def extras(deck, editing=False, passes=1):
     probe = system.System.__new__(system.System)
     probe.host = fake_host(deck, editing)
     probe.processes = probe.clock = probe.monitor = None
-    probe.rapl = power.RaplPower(str(root / "intel-rapl:*"))
+    probe.rapl = power.RaplPower(str(root / "zone*"))
     probe.disk_activity = power.DiskActivity()
     probe.top, probe.top_at, probe.monitored, probe.monitor_at = {}, 0.0, {}, -system.PROCESS_EVERY
     out = {}
