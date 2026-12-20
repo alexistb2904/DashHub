@@ -16,6 +16,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server"))
 
 from dashhub import i18n, paths
+from dashhub.xdg import clean_env
 
 LOCALES = Path(__file__).parent / "locales"
 BRIDGES = Path(__file__).parent / "bridges"
@@ -116,13 +117,24 @@ HOMES = {"copilot": ".copilot", "antigravity": ".gemini/antigravity", "opencode"
          "hermes": ".hermes", "grok": ".grok", "kiro": ".kiro", "zcode": ".zcode", "cline": "Documents/Cline", "pi": ".pi"}
 
 
-def found(agent):
+# Skill and MCP installers write these into every agent's folder, so they do not show the agent is on this PC.
+SHARED = {"skills", "skill", "mcp-config.json", "mcp.json", "mcp_config.json"}
+
+
+def used(folder):
     try:
-        if agent == "cline" and (Path.home() / ".cline").is_dir():
-            return True
-        return (Path.home() / HOMES[agent] if agent in HOMES else config_path(agent).parent).is_dir()
+        return any(entry.name not in SHARED for entry in folder.iterdir())
     except OSError:
         return False
+
+
+def found(agent):
+    if agent == "gemini":
+        # ~/.gemini is also Antigravity's folder, so only the command or the CLI's own settings tell Gemini CLI is here.
+        return bool(shutil.which("gemini", path=clean_env().get("PATH"))) or config_path("gemini").is_file()
+    if agent == "cline" and used(Path.home() / ".cline"):
+        return True
+    return used(Path.home() / HOMES[agent] if agent in HOMES else config_path(agent).parent)
 
 
 def light_python():
