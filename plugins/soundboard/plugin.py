@@ -63,8 +63,11 @@ elif sys.platform.startswith("linux"):
 
         return lambda: proc.returncode is None and proc.kill(), asyncio.ensure_future(wait())
 
+elif sys.platform == "darwin":
+    from dashhub.macos.player import play_file as play
+
 else:
-    raise ImportError("The soundboard needs Windows or Linux")
+    raise ImportError("The soundboard needs Windows, macOS or Linux")
 
 
 class Soundboard(Plugin):

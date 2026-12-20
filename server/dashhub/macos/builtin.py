@@ -250,6 +250,15 @@ def default_devices(switch=None):
     return coreaudio.default_values()
 
 
+def audio_defaults():
+    found = coreaudio.devices()
+    out_id, in_id = coreaudio.default_device(False), coreaudio.default_device(True)
+    speaker = next(((d["uid"], d["name"]) for d in found if d["id"] == out_id and d["output"]), None)
+    # A loopback device such as BlackHole is both an input and an output: playing to it reaches the apps that record it.
+    twin = next(((d["uid"], d["name"]) for d in found if d["id"] == in_id and d["output"]), None)
+    return {"pc": speaker, "mic": twin}
+
+
 def _close(name):
     if not name or name in ("com.dashhub.desktop", "dashhub", "dashhub-server"):
         raise ValueError("Select an application other than DashHub")
@@ -300,6 +309,9 @@ class MacOS(PcIntegration, Capture, Plugin):
 
     async def _audio_devices(self, req):
         return web.json_response(await self.audio_devices(req.query.get("kind")))
+
+    async def audio_defaults(self):
+        return await asyncio.to_thread(audio_defaults)
 
     async def audio_devices(self, kind=None):
         outputs, inputs = await asyncio.to_thread(audio_devices)
