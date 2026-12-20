@@ -680,5 +680,16 @@
   "core.pin_wrong": "Yanlış PIN kodu.",
   "core.buttons": "Düğmeler",
   "core.pc_notify_buttons_help": "En fazla 3. Bir tıklama o düğmenin eylemlerini çalıştırır ve metnini flow.answer içine koyar, “Bir değer değiştiğinde” otomasyonu için.",
-  "core.answer_within_seconds": "Yanıt bekle (saniye)"
+  "core.answer_within_seconds": "Yanıt bekle (saniye)",
+  "core.busiest_core": "En yoğun çekirdek",
+  "core.cpu_clock": "CPU saat hızı",
+  "core.cpu_power": "CPU gücü",
+  "core.gpu_power": "GPU gücü",
+  "core.gpu_clock": "GPU saat hızı",
+  "core.disk_activity": "Disk etkinliği",
+  "core.laptop_battery": "Dizüstü pili",
+  "core.busiest_apps": "En yoğun uygulamalar",
+  "core.sort_by": "Sıralama",
+  "core.rows_shown": "Gösterilen satırlar",
+  "core.cpu_cores": "CPU çekirdekleri"
 }

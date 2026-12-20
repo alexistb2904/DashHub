@@ -680,5 +680,16 @@
   "core.pin_wrong": "Kode PIN salah.",
   "core.buttons": "Tombol",
   "core.pc_notify_buttons_help": "Maksimal 3. Klik menjalankan aksi tombol itu dan menaruh teksnya di flow.answer, untuk otomatisasi dengan “Nilai berubah”.",
-  "core.answer_within_seconds": "Tunggu jawaban (detik)"
+  "core.answer_within_seconds": "Tunggu jawaban (detik)",
+  "core.busiest_core": "Inti tersibuk",
+  "core.cpu_clock": "Kecepatan CPU",
+  "core.cpu_power": "Daya CPU",
+  "core.gpu_power": "Daya GPU",
+  "core.gpu_clock": "Kecepatan GPU",
+  "core.disk_activity": "Aktivitas disk",
+  "core.laptop_battery": "Baterai laptop",
+  "core.busiest_apps": "Aplikasi tersibuk",
+  "core.sort_by": "Urutkan menurut",
+  "core.rows_shown": "Baris yang ditampilkan",
+  "core.cpu_cores": "Inti CPU"
 }

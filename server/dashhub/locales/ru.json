@@ -680,5 +680,16 @@
   "core.pin_wrong": "Неверный PIN-код.",
   "core.buttons": "Кнопки",
   "core.pc_notify_buttons_help": "До 3. Щелчок запускает действия этой кнопки и записывает её текст в flow.answer для автоматизации «Изменилось значение».",
-  "core.answer_within_seconds": "Ждать ответа (секунды)"
+  "core.answer_within_seconds": "Ждать ответа (секунды)",
+  "core.busiest_core": "Самое загруженное ядро",
+  "core.cpu_clock": "Частота ЦП",
+  "core.cpu_power": "Мощность ЦП",
+  "core.gpu_power": "Мощность ГП",
+  "core.gpu_clock": "Частота ГП",
+  "core.disk_activity": "Активность диска",
+  "core.laptop_battery": "Батарея ноутбука",
+  "core.busiest_apps": "Самые активные приложения",
+  "core.sort_by": "Сортировать по",
+  "core.rows_shown": "Показывать строк",
+  "core.cpu_cores": "Ядра ЦП"
 }

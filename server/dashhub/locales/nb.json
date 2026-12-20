@@ -680,5 +680,16 @@
   "core.pin_wrong": "Feil PIN-kode.",
   "core.buttons": "Knapper",
   "core.pc_notify_buttons_help": "Opptil 3. Et klikk kjører knappens handlinger og legger teksten i flow.answer, for en automatisering på «En verdi endres».",
-  "core.answer_within_seconds": "Vent på svar (sekunder)"
+  "core.answer_within_seconds": "Vent på svar (sekunder)",
+  "core.busiest_core": "Travleste kjerne",
+  "core.cpu_clock": "CPU-klokke",
+  "core.cpu_power": "CPU-effekt",
+  "core.gpu_power": "GPU-effekt",
+  "core.gpu_clock": "GPU-klokke",
+  "core.disk_activity": "Diskaktivitet",
+  "core.laptop_battery": "Batteri på bærbar",
+  "core.busiest_apps": "Travleste apper",
+  "core.sort_by": "Sorter etter",
+  "core.rows_shown": "Rader som vises",
+  "core.cpu_cores": "CPU-kjerner"
 }

@@ -680,5 +680,16 @@
   "core.pin_wrong": "Código PIN incorrecto.",
   "core.buttons": "Botones",
   "core.pc_notify_buttons_help": "Hasta 3. Un clic ejecuta las acciones de ese botón y guarda su texto en flow.answer, para una automatización con «Cambia un valor».",
-  "core.answer_within_seconds": "Esperar respuesta (segundos)"
+  "core.answer_within_seconds": "Esperar respuesta (segundos)",
+  "core.busiest_core": "Núcleo más cargado",
+  "core.cpu_clock": "Frecuencia de la CPU",
+  "core.cpu_power": "Consumo de la CPU",
+  "core.gpu_power": "Consumo de la GPU",
+  "core.gpu_clock": "Frecuencia de la GPU",
+  "core.disk_activity": "Actividad del disco",
+  "core.laptop_battery": "Batería del portátil",
+  "core.busiest_apps": "Apps más activas",
+  "core.sort_by": "Ordenar por",
+  "core.rows_shown": "Filas mostradas",
+  "core.cpu_cores": "Núcleos de la CPU"
 }

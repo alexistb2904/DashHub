@@ -680,5 +680,16 @@
   "core.pin_wrong": "Wrong PIN code.",
   "core.buttons": "Buttons",
   "core.pc_notify_buttons_help": "Up to 3. A click runs that button's actions and puts its text in flow.answer, for an automation on “A value changes”.",
-  "core.answer_within_seconds": "Wait for an answer (seconds)"
+  "core.answer_within_seconds": "Wait for an answer (seconds)",
+  "core.busiest_core": "Busiest core",
+  "core.cpu_clock": "CPU clock",
+  "core.cpu_power": "CPU power",
+  "core.gpu_power": "GPU power",
+  "core.gpu_clock": "GPU clock",
+  "core.disk_activity": "Disk activity",
+  "core.laptop_battery": "Laptop battery",
+  "core.busiest_apps": "Busiest apps",
+  "core.sort_by": "Sort by",
+  "core.rows_shown": "Rows shown",
+  "core.cpu_cores": "CPU cores"
 }

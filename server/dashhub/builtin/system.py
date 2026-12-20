@@ -11,12 +11,16 @@ import psutil
 
 from .. import deck, focus
 from ..api import Plugin, field, preset
+from . import power
+from .processes import Processes
 
 METRICS = [["cpu", "core.cpu"], ["ram", "core.memory"], ["gpu", "core.gpu"], ["vram", "core.video_memory"],
            ["disk", "core.system_disk"], ["net", "core.network"], ["swap", "core.page_file"],
-           ["cpu_temp", "core.cpu_temperature"], ["gpu_temp", "core.gpu_temperature"], ["gpu_fan", "core.gpu_fan"]]
+           ["cpu_temp", "core.cpu_temperature"], ["gpu_temp", "core.gpu_temperature"], ["gpu_fan", "core.gpu_fan"],
+           ["core_max", "core.busiest_core"], ["cpu_mhz", "core.cpu_clock"], ["cpu_watts", "core.cpu_power"], ["gpu_watts", "core.gpu_power"],
+           ["disk_io", "core.disk_activity"], ["pc_battery", "core.laptop_battery"]]
 if sys.platform == "darwin":
-    METRICS = [metric for metric in METRICS if metric[0] not in ("vram", "gpu_fan")]
+    METRICS = [metric for metric in METRICS if metric[0] not in ("vram", "gpu_fan", "cpu_mhz", "cpu_watts", "gpu_watts")]
 GB = 2 ** 30
 
 
@@ -73,8 +77,16 @@ HARDWARE_TTL = 30
 IDLE_CHECK = 1
 HOOK_SAFETY = 5
 WATCH_EVERY = 2
-GPU_KEYS = ("gpu", "vram", "gpus", "card", "vram_used", "vram_total", "gpu_temp", "gpu_fan")
-SENSOR_KEYS = ("gpu_temp", "gpu_fan")
+POWER_KEYS = ("gpu_watts", "gpu_watts_max", "gpu_mhz")
+GPU_KEYS = ("gpu", "vram", "gpus", "card", "vram_used", "vram_total", "gpu_temp", "gpu_fan", *POWER_KEYS)
+SENSOR_KEYS = ("gpu_temp", "gpu_fan", *POWER_KEYS)
+PROCESS_EVERY = 3
+TOP = 10
+CORE_KEYS = ("cores_load", "core_max")
+CLOCK_KEYS = ("cpu_mhz", "cpu_mhz_max")
+BATTERY_KEYS = ("on_battery", "pc_battery", "pc_battery_seconds")
+DISK_KEYS = ("disk_read", "disk_write", "disk_io")
+MONITOR_KEYS = ("cpu_temp", "cpu_watts")
 
 
 def cached(fn):
@@ -202,20 +214,25 @@ class Nvml:
             self.lib = lib
             break
 
-    def sensors(self, handle):
-        out, value = {}, ctypes.c_uint()
-        for key, read in (("gpu_temp", lambda: self.lib.nvmlDeviceGetTemperature(handle, 0, ctypes.byref(value))),
-                          ("gpu_fan", lambda: self.lib.nvmlDeviceGetFanSpeed(handle, ctypes.byref(value)))):
+    def sensors(self, handle, power=False):
+        out, value, lib = {}, ctypes.c_uint(), self.lib
+        reads = [("gpu_temp", lambda: lib.nvmlDeviceGetTemperature(handle, 0, ctypes.byref(value)), 1),
+                 ("gpu_fan", lambda: lib.nvmlDeviceGetFanSpeed(handle, ctypes.byref(value)), 1)]
+        if power:
+            reads += [("gpu_watts", lambda: lib.nvmlDeviceGetPowerUsage(handle, ctypes.byref(value)), 1000),
+                      ("gpu_watts_max", lambda: lib.nvmlDeviceGetEnforcedPowerLimit(handle, ctypes.byref(value)), 1000),
+                      ("gpu_mhz", lambda: lib.nvmlDeviceGetClockInfo(handle, 0, ctypes.byref(value)), 1)]
+        for key, read, scale in reads:
             try:
                 if read() == 0:
-                    out[key] = int(value.value)
+                    out[key] = round(value.value / scale, 1 if key == "gpu_watts" else None)
             except AttributeError:
                 pass
         return out
 
 
-def amd_sensors(device):
-    out = {}
+def amd_sensors(device, watts=False):
+    out = power.amd_power(device) if watts else {}
     for key, name, scale in (("gpu_temp", "temp1_input", 1000), ("gpu_fan", "pwm1", 2.55)):
         for path in glob.glob(f"{device}/hwmon/hwmon*/{name}"):
             try:
@@ -245,7 +262,7 @@ class LinuxGpus:
         self.nvml = Nvml()
         self.amd = [os.path.dirname(p) for p in sorted(glob.glob("/sys/class/drm/card[0-9]*/device/gpu_busy_percent"))]
 
-    def read(self):
+    def read(self, watts=False):
         cards = []
         lib = self.nvml.lib
         for handle, name in self.nvml.handles:
@@ -254,7 +271,7 @@ class LinuxGpus:
                 continue
             cards.append((mem.total, {"name": name, "gpu": int(util.gpu), "vram_used": round(mem.used / GB, 1),
                                       "vram_total": round(mem.total / GB, 1), "vram": round(mem.used / mem.total * 100) if mem.total else 0,
-                                      **self.nvml.sensors(handle)}))
+                                      **self.nvml.sensors(handle, watts)}))
         for device in self.amd:
             try:
                 busy = int(open(f"{device}/gpu_busy_percent").read())
@@ -263,7 +280,7 @@ class LinuxGpus:
             except (OSError, ValueError):
                 continue
             card = {"name": "AMD GPU", "gpu": busy, "vram_used": round(used / GB, 1), "vram_total": round(total / GB, 1),
-                    "vram": round(used / total * 100) if total else 0, **amd_sensors(device)}
+                    "vram": round(used / total * 100) if total else 0, **amd_sensors(device, watts)}
             cards.append((total, card))
         return [card for _, card in sorted(cards, key=lambda c: -c[0])]
 
@@ -286,18 +303,53 @@ class System(Plugin):
         preset("core.gpu_temperature", "thermometer", "gauge", w=4, h=2, label="core.gpu_temperature", path="system.gpu_temp", max=100, unit="°C", keywords=["gpu", "temp", "temperature"]),
         preset("core.pc_uptime", "clock", "value", label="core.uptime", icon="clock", text="{system.uptime}"),
         preset("core.processes", "app", "value", label="core.processes", icon="app", text="{system.processes}"),
+        preset("core.busiest_core", "cpu", "gauge", w=4, h=2, label="core.busiest_core", path="system.core_max", max=100, unit="%",
+               keywords=["cpu", "core", "thread", "load"]),
+        preset("core.cpu_clock", "cpu", "value", label="core.cpu_clock", icon="cpu", text="{system.cpu_mhz} MHz",
+               keywords=["cpu", "clock", "frequency", "mhz", "ghz"]),
+        preset("core.cpu_power", "bolt", "gauge", w=4, h=2, label="core.cpu_power", path="system.cpu_watts", max=150, unit="W",
+               keywords=["cpu", "power", "watts", "energy"]),
+        preset("core.gpu_power", "bolt", "gauge", w=4, h=2, label="core.gpu_power", path="system.gpu_watts", max=300, unit="W",
+               keywords=["gpu", "power", "watts", "energy"]),
+        preset("core.gpu_clock", "monitor", "value", label="core.gpu_clock", icon="monitor", text="{system.gpu_mhz} MHz",
+               keywords=["gpu", "clock", "frequency", "mhz"]),
+        preset("core.disk_activity", "disk", "value", label="core.disk_activity", icon="disk", text="↓ {system.disk_read}  ↑ {system.disk_write} MB/s",
+               keywords=["disk", "drive", "ssd", "read", "write", "io"]),
+        preset("core.laptop_battery", "battery", "gauge", w=4, h=2, label="core.laptop_battery", path="system.pc_battery", max=100, unit="%",
+               alert=101, keywords=["battery", "laptop", "power", "charge"]),
     ]
+    if sys.platform == "darwin":
+        presets = [p for p in presets if p["label"] not in ("core.cpu_power", "core.gpu_power", "core.cpu_clock", "core.gpu_clock")]
+    elif not power.RaplPower().zones:
+        presets = [p for p in presets if p["label"] != "core.cpu_power"]
+    if not power.battery():
+        presets = [p for p in presets if p["label"] != "core.laptop_battery"]
     if sys.platform == "darwin":
         presets = [p for p in presets if p["widget"].get("path") != "system.vram"]
     if not sys.platform.startswith("linux") and sys.platform != "darwin":
         presets = [p for p in presets if p["widget"].get("path") != "system.cpu_temp"]
-    widgets = [dict(type="system.stats", label="core.pc_load_bars", icon="cpu", w=4, h=2, keywords=["cpu", "gpu", "ram", "vram", "load"], fields=[
-        field("metrics", "core.metrics_shown", kind="multi", choices=METRICS, default=["cpu", "ram", "disk"] if sys.platform == "darwin" else ["cpu", "ram", "vram"]),
-    ])]
+    widgets = [
+        dict(type="system.stats", label="core.pc_load_bars", icon="cpu", w=4, h=2, keywords=["cpu", "gpu", "ram", "vram", "load"], fields=[
+            field("metrics", "core.metrics_shown", kind="multi", choices=METRICS, default=["cpu", "ram", "disk"] if sys.platform == "darwin" else ["cpu", "ram", "vram"]),
+        ]),
+        dict(type="system.top", label="core.busiest_apps", icon="app", w=4, h=4, keywords=["process", "task", "manager", "cpu", "ram", "memory", "app"], fields=[
+            field("sort", "core.sort_by", kind="variant", default="cpu", choices=[["cpu", "core.cpu"], ["ram", "core.memory"]]),
+            field("rows", "core.rows_shown", kind="range", default=5, min=1, max=TOP, step=1),
+        ]),
+        dict(type="system.cores", label="core.cpu_cores", icon="cpu", w=4, h=2, keywords=["cpu", "core", "thread", "load", "processor"]),
+    ]
 
     @property
     def interval(self):
         return deck.checks(self.host.deck)["system"]
+
+    @property
+    def always(self):
+        return "system" in self.host.usage.automated
+
+    def _wants(self, keys, kind=None):
+        usage = self.host.usage
+        return usage.everything or usage.editing() or bool(usage.words.intersection(keys)) or kind in usage.types
 
     async def start(self):
         self.launches = focus.LaunchWatch()
@@ -322,6 +374,10 @@ class System(Plugin):
         except Exception:
             self.gpu = None
         self.linux_gpu = LinuxGpus() if sys.platform.startswith("linux") else None
+        self.processes = self.clock = self.monitor = None
+        self.rapl = power.RaplPower() if sys.platform.startswith("linux") else None
+        self.disk_activity = power.DiskActivity()
+        self.top, self.top_at, self.monitored, self.monitor_at = {}, 0.0, {}, -PROCESS_EVERY
         self.nvml = None
         self.mac_gpu = None
         if sys.platform == "darwin":
@@ -373,13 +429,16 @@ class System(Plugin):
             "processes": len(psutil.pids()),
             "cores": psutil.cpu_count(),
             "uptime": self._since(now - psutil.boot_time()),
+            "uptime_seconds": round(now - psutil.boot_time()),
             **board_sensors(),
         }
         usage = self.host.usage
+        await self._extras(out)
         if self.mac_gpu and usage.reads("system", "cpu_temp", "gpu_temp"):
             from ..macos.hardware import temperatures
             out.update(await asyncio.to_thread(temperatures))
         gpu = usage.reads("system", *GPU_KEYS)
+        watts = self._wants(POWER_KEYS)
         if self.gpu and self.nvml is None and usage.reads("system", *SENSOR_KEYS, strict=True):
             self.nvml = await asyncio.to_thread(Nvml)
         if self.gpu and gpu:
@@ -406,7 +465,7 @@ class System(Plugin):
                         card.update(vram_total=round(total / GB, 1), vram=round(bytes_used / total * 100))
                     cards.append((total, card))
                 gpus = [card for _, card in sorted(cards, key=lambda c: -c[0])]
-                read = {name: self.nvml.sensors(handle) for handle, name in self.nvml.handles} if self.nvml else {}
+                read = {name: self.nvml.sensors(handle, watts) for handle, name in self.nvml.handles} if self.nvml else {}
                 for card in gpus:
                     card.update(read.get(card["name"], {}))
                 if gpus:
@@ -416,7 +475,7 @@ class System(Plugin):
                 pass
         if self.linux_gpu and gpu:
             try:
-                gpus = await asyncio.to_thread(self.linux_gpu.read)
+                gpus = await asyncio.to_thread(self.linux_gpu.read, watts)
                 if gpus:
                     out["gpus"] = gpus
                     out.update({k: v for k, v in gpus[0].items() if k != "name"})
@@ -437,6 +496,46 @@ class System(Plugin):
         running = await asyncio.to_thread(focus.running_names) if watched else set()
         out["profile_launches"] = self.launches.update(watched, running)
         return {**out, **self.front}
+
+    async def _extras(self, out):
+        mono = time.monotonic()
+        if self._wants(CORE_KEYS, "system.cores"):
+            cores = [round(c) for c in psutil.cpu_percent(None, percpu=True)]
+            out.update(cores_load=cores, core_max=max(cores, default=0))
+        if self._wants(CLOCK_KEYS):
+            self.clock = self.clock or power.CpuClock()
+            if mhz := self.clock.read():
+                out["cpu_mhz"] = mhz
+            if self.clock.top:
+                out["cpu_mhz_max"] = self.clock.top
+        if self.rapl and self._wants(("cpu_watts",)) and (watts := self.rapl.read()) is not None:
+            out["cpu_watts"] = watts
+        if sys.platform == "win32":
+            if not self._wants(MONITOR_KEYS):
+                self.monitored = {}
+            elif mono - self.monitor_at >= PROCESS_EVERY:
+                self.monitor, self.monitor_at = self.monitor or power.HardwareMonitor(), mono
+                try:
+                    self.monitored = await asyncio.to_thread(self.monitor.read)
+                except Exception:
+                    self.monitored = {}
+            out.update(self.monitored)
+        if self._wants(BATTERY_KEYS):
+            out.update(power.battery())
+        if self._wants(DISK_KEYS):
+            out.update(self.disk_activity.read())
+        else:
+            self.disk_activity.last = None
+        if self._wants(("top_cpu", "top_ram"), "system.top"):
+            if mono >= self.top_at:
+                self.processes = self.processes or Processes()
+                ready, by_cpu, by_ram = await asyncio.to_thread(self.processes.read, TOP)
+                self.top = {"top_cpu": by_cpu, "top_ram": by_ram} if ready else {**self.top, "top_ram": by_ram}
+                self.top_at = mono + (PROCESS_EVERY if ready else 1)
+            out.update(self.top)
+        elif self.processes:
+            self.processes.reset()
+            self.top, self.top_at = {}, 0.0
 
     async def stop(self):
         for task in (self.follower, self.watcher):
