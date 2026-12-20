@@ -465,8 +465,9 @@ def check_widget_code(page, base):
 
 HTML_MANIFEST = {"actions": [{"do": "flow.delay", "ms": 10, "note": "Wait a moment 640192"}, {"do": "windows.command", "cmd": "calc 640192"}],
                  "settings": [{"key": "greet", "label": "Greeting 640192", "type": "text", "default": "hello 640192"}]}
-HTML_BODY = ('<b id="out"></b><i id="born"></i><script>document.getElementById("born").textContent = String(Math.random());'
-             'dashhub.on(function (s, o) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",") });'
+HTML_BODY = ('<b id="out"></b><i id="born"></i><u id="look"></u><script>document.getElementById("born").textContent = String(Math.random());'
+             'dashhub.on(function (s, o, th) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",");'
+             'document.getElementById("look").textContent = th.mode + "|" + /^rgb/.test(th.accent) + "|" + /^rgb/.test(th.text) });'
              'var t = dashhub.state["media.title"], c = dashhub.state["system.cpu"]; document.onclick = function () { dashhub.press(1) }</script>')
 
 
@@ -553,10 +554,14 @@ def check_html_widget(page, base):
         assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w, "settings": {"greet": "again 640192"}}]}]}).ok
         expect(frame.locator("#out")).to_have_text("again 640192|system.cpu", timeout=10000)
         assert frame.locator("#born").inner_text() == born, "a new setting reaches the page without reloading it"
+        for mode in ("dark", "light"):
+            assert page.request.put(writes, data={**fixture, "theme": {**(before.get("theme") or {}), "mode": mode}, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w}]}]}).ok
+            expect(frame.locator("#look")).to_have_text(f"{mode}|true|true", timeout=10000)
+        assert frame.locator("#born").inner_text() == born, "the screen's colours and mode reach the page without reloading it"
     finally:
         assert page.request.put(writes, data=before).ok
         open_loaded(page, f"{base}/")
-    print("custom HTML: actions from the code added on a click and reviewed, settings reach the page, a denied variable stays home")
+    print("custom HTML: actions from the code added on a click and reviewed, settings and the screen's colours and mode reach the page, a denied variable stays home")
 
 
 RTC_CALL = ('try { var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:127.0.0.1:PORT" }] }); pc.createDataChannel("x");'

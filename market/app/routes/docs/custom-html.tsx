@@ -142,6 +142,11 @@ const GAUGE = `<div class="gauge">
 }
 </script>`;
 
+const THEME = `dashhub.on((s, settings, theme) => {
+  ctx.fillStyle = theme.accent;
+  document.body.classList.toggle("light", theme.mode === "light");
+});`;
+
 const POSITION = `const played = s["media.pos"] + (s["media.playing"] ? dashhub.now() / 1000 - s["media.at"] : 0);`;
 
 const TITLE = "Custom HTML widgets in DashHub";
@@ -434,9 +439,18 @@ export default function CustomHtmlGuide() {
 				</tbody>
 			</table>
 			<p>
-				When the accent follows the album cover, these variables change while the page runs, without a reload. The page itself is transparent, so the tile's
-				background shows through. Turn on <strong>Transparent background</strong> to remove that too.
+				When the accent follows the album cover, or the theme or the light and dark mode change, these variables change while the page runs, without a reload.
+				The page itself is transparent, so the tile's background shows through. Turn on <strong>Transparent background</strong> to remove that too.
 			</p>
+			<p>
+				To use the colors in JavaScript, in a canvas for example, read <code>dashhub.theme</code>. It holds <code>accent</code>, <code>accent_hi</code>,{" "}
+				<code>on_accent</code>, <code>text</code>, <code>text_2</code>, <code>tile</code>, <code>raise</code>, <code>ground</code> and <code>line</code>, each
+				as <code>rgb()</code>, and <code>mode</code>, <code>"light"</code> or <code>"dark"</code>. <code>dashhub.on</code> passes it as its third argument
+				whenever it changes:
+			</p>
+			<pre>
+				<code>{THEME}</code>
+			</pre>
 
 			<h2 id="examples">Examples</h2>
 			<h3>A player with its own keys</h3>
@@ -488,7 +502,7 @@ export default function CustomHtmlGuide() {
 							<code>dashhub.on(fn)</code>
 						</td>
 						<td>
-							Calls <code>fn(state, settings)</code> right away, then after every change to a shared variable or a setting.
+							Calls <code>fn(state, settings, theme)</code> right away, then after every change to a shared variable, a setting or the screen's colors.
 						</td>
 					</tr>
 					<tr>
@@ -496,6 +510,15 @@ export default function CustomHtmlGuide() {
 							<code>dashhub.settings</code>
 						</td>
 						<td>The values of the settings the code declares, by key.</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.theme</code>
+						</td>
+						<td>
+							The screen's colors as <code>rgb()</code> values, plus <code>mode</code>, which is <code>"light"</code> or <code>"dark"</code>. See{" "}
+							<a href="#colors">Match the deck's colors</a>.
+						</td>
 					</tr>
 					<tr>
 						<td>

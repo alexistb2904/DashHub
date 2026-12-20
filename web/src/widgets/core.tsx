@@ -1,12 +1,32 @@
-import type { ComponentChildren } from "preact";
 import { signal } from "@preact/signals";
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { actionMeta, aimedId, ambient, autoAccent, api, now as clockNow, controlMeta, editing, guess, ink, legible, playSound, say, send, state, textInk, type Rule } from "../core/store";
+import {
+	actionMeta,
+	aimedId,
+	ambient,
+	api,
+	autoAccent,
+	now as clockNow,
+	controlMeta,
+	deck,
+	editing,
+	guess,
+	ink,
+	legible,
+	light,
+	playSound,
+	say,
+	send,
+	state,
+	textInk,
+	type Rule,
+} from "../core/store";
 import { plainColor } from "../core/theme";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { readManifest, settingValues, sharedPaths } from "./htmlManifest";
@@ -197,9 +217,12 @@ function Button({ w, data }: WidgetProps) {
 	const sliderMeta = controlMeta.value.get(aimedId(control, w)!) ?? controlMeta.value.get(control);
 	const slider = sliderMeta && !w.review;
 	const hasHold = !!w.holdActions?.length;
-	const onHold = slider || hasHold ? async () => {
-		if ((!hasHold || await run("hold", w.holdConfirm)) && slider) setShowSlider(true);
-	} : undefined;
+	const onHold =
+		slider || hasHold
+			? async () => {
+					if ((!hasHold || (await run("hold", w.holdConfirm))) && slider) setShowSlider(true);
+				}
+			: undefined;
 	const button = (
 		<Key
 			active={active}
@@ -235,7 +258,15 @@ function Button({ w, data }: WidgetProps) {
 			{button}
 			{showSlider && slider && (
 				<HoldSlider
-					w={{ ...w.holdSlider, id: w.id, machine: w.machine, direction: w.holdSlider.direction === "v" ? "v" : "h", swipePages: false, label: sliderMeta.label, icon: sliderMeta.icon || "sliders" }}
+					w={{
+						...w.holdSlider,
+						id: w.id,
+						machine: w.machine,
+						direction: w.holdSlider.direction === "v" ? "v" : "h",
+						swipePages: false,
+						label: sliderMeta.label,
+						icon: sliderMeta.icon || "sliders",
+					}}
 					data={s}
 					close={() => setShowSlider(false)}
 				/>
@@ -261,7 +292,9 @@ function HoldSlider({ w, data, close }: WidgetProps & { close: () => void }) {
 				<Slider w={w} data={data} popup />
 			</div>
 			<form method="dialog">
-				<button type="submit" aria-label={t("editor.close")}><Icon name="x" size={20} /></button>
+				<button type="submit" aria-label={t("editor.close")}>
+					<Icon name="x" size={20} />
+				</button>
 			</form>
 		</dialog>
 	);
@@ -415,7 +448,11 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 					{w.label}
 				</span>
 			)}
-			{(w.showValue !== false || muted) && <span class="slider-pct" data-fit>{muted ? t("hub.muted") : pct}</span>}
+			{(w.showValue !== false || muted) && (
+				<span class="slider-pct" data-fit>
+					{muted ? t("hub.muted") : pct}
+				</span>
+			)}
 		</div>
 	);
 }
@@ -549,7 +586,9 @@ function WorldClock({ w }: WidgetProps) {
 							{cityOf(zone)}
 							<small>{[days ? t(days > 0 ? "hub.tomorrow" : "hub.yesterday") : "", shift].filter(Boolean).join(", ")}</small>
 						</span>
-						<span class="world-time" data-fit>{now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: w.hours === "12" })}</span>
+						<span class="world-time" data-fit>
+							{now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: w.hours === "12" })}
+						</span>
 					</div>
 				);
 			})}
@@ -876,30 +915,96 @@ function Web({ w }: WidgetProps) {
 }
 
 // The page gets `dashhub.state` (the values it may read), `dashhub.settings` (the values of the settings its code declares),
-// `dashhub.on(fn)`, called with both at once and on every change, `dashhub.press()`, which runs the actions set on the widget
+// `dashhub.theme` (the screen's colours and whether it is in light or dark mode), `dashhub.on(fn)`, called with all three at once and on every change, `dashhub.press()`, which runs the actions set on the widget
 // (all of them, or the one whose number it gives), and `dashhub.now()`, the PC's clock in milliseconds, which the times in the
 // state are measured on. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
-const bridge = (settings: string, up: string) => `<script>(function(){var l=[],o=0,d=window.dashhub={state:{},settings:${settings},on:function(f){l.push(f);try{f(d.state,d.settings)}catch(e){}},
-press:function(n){${up}.postMessage({dashhub:"press",only:n},"*")},now:function(){return Date.now()+o}};addEventListener("message",function(e){var m=e.data;
-if(!m)return;if(m.dashhub==="theme")document.documentElement.style.cssText=m.css;if(m.dashhub!=="state")return;o=m.now-Date.now();
-d.state=m.state;d.settings=m.settings;l.forEach(function(f){try{f(d.state,d.settings)}catch(x){}})})})();</script>`;
+const bridge = (settings: string, theme: string, up: string) => `<script>
+  (function () {
+    var l = [],
+      o = 0,
+      d = window.dashhub = {
+        state: {},
+        settings: ${settings},
+        theme: ${theme},
+
+        on: function (f) {
+          l.push(f);
+          try {
+            f(d.state, d.settings, d.theme);
+          } catch (e) {}
+        },
+
+        press: function (n) {
+          ${up}.postMessage({ dashhub: "press", only: n }, "*");
+        },
+
+        now: function () {
+          return Date.now() + o;
+        }
+      };
+
+    function tell() {
+      l.forEach(function (f) {
+        try {
+          f(d.state, d.settings, d.theme);
+        } catch (x) {}
+      });
+    }
+
+    addEventListener("message", function (e) {
+      var m = e.data;
+      if (!m) return;
+
+      if (m.dashhub === "theme") {
+        document.documentElement.style.cssText = m.css;
+        if (m.theme) {
+          d.theme = m.theme;
+          tell();
+        }
+        return;
+      }
+
+      if (m.dashhub !== "state") return;
+
+      o = m.now - Date.now();
+      d.state = m.state;
+      d.settings = m.settings;
+      tell();
+    });
+  })();
+</script>`;
 
 // The deck's colours as CSS variables, each resolved to a plain colour first (the deck's own variables refer to others the
 // page doesn't have). Only plain colour text is copied, so nothing can break out of the style block.
 const THEME = ["--accent", "--accent-hi", "--on-accent", "--ground", "--tile", "--raise", "--line", "--text", "--text-2"];
-function theme() {
+// Whatever form the browser computes (oklch, color()), the page reads plain rgb() it can parse.
+let pixel: CanvasRenderingContext2D | null = null;
+function asRgb(value: string) {
+	pixel ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+	if (!pixel) return value;
+	pixel.clearRect(0, 0, 1, 1);
+	pixel.fillStyle = value;
+	pixel.fillRect(0, 0, 1, 1);
+	const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+	return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 100) / 100})`;
+}
+
+function palette() {
 	const probe = document.createElement("i");
 	probe.style.display = "none";
 	document.body.append(probe);
-	const out = THEME.map((name) => {
+	const colours = THEME.map((name) => {
 		probe.style.color = `var(${name})`;
 		const value = getComputedStyle(probe).color;
-		return /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value) ? `${name}:${value};` : "";
-	}).join("");
+		return [name, /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value) ? value : ""];
+	}).filter(([, value]) => value);
 	probe.remove();
+	const out = colours.map(([name, value]) => `${name}:${value};`).join("");
 	// A frame whose colour scheme differs from the deck's gets an opaque white backdrop, so the page takes the deck's.
 	const scheme = getComputedStyle(document.documentElement).colorScheme;
-	return /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
+	const css = /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
+	const info = { mode: light.peek() ? "light" : "dark", ...Object.fromEntries(colours.map(([name, value]) => [name.slice(2).replace("-", "_"), asRgb(value)])) };
+	return { css, info };
 }
 
 // Code pasted from someone else reaches only the origins its owner approved, none at first. The browser holds that line, so an
@@ -928,23 +1033,161 @@ export const blockedBy = signal<Record<string, string[]>>({});
 // 2. A frame the code adds is taken out before its page loads, also inside a shadow root: a frame is another page, whose constructors are intact.
 //    Every shadow root is watched from its creation, so the declarative kind, which the lock would never see, is switched off wherever HTML is parsed.
 // The code may change any built-in afterwards, so the lock keeps its own copies and never looks one up again.
-const RTC_LOCK = `<script>(function(){var W=window,D=document,O=Object,F=Function.prototype,U=F.bind.bind(F.call),app=U(F.apply),def=O.defineProperty,desc=O.getOwnPropertyDescriptor,none=function(){},gone={value:void 0,writable:false,configurable:false};
-O.getOwnPropertyNames(W).concat("RTCPeerConnection","webkitRTCPeerConnection","mozRTCPeerConnection","RTCDataChannel").forEach(function(k){if(/RTC/.test(k)&&(desc(W,k)||{configurable:true}).configurable)def(W,k,{get:none,set:none,configurable:false})});
-var qs=U(Document.prototype.querySelector),fq=U(DocumentFragment.prototype.querySelector),rm=U(Element.prototype.remove),MO=MutationObserver,watch=U(MO.prototype.observe),mk=O.create,opt=mk(null),
-rt=Node.prototype.getRootNode?U(Node.prototype.getRootNode):function(){return D},tg=desc(MutationRecord.prototype,"target"),SEL="iframe,frame,object,embed,fencedframe,portal";
-tg=tg&&tg.get?U(tg.get):function(r){return r.target};
-var mo=new MO(function(rs){for(var i=0,t,p,e;i<rs.length;i++){t=rt(tg(rs[i]));if(t!==p){p=t;try{for(;e=(t===D?qs:fq)(t,SEL);)rm(e)}catch(x){}}}if(W[0]!==void 0&&(e=qs(D,"*")))rm(e)});
-opt.childList=opt.subtree=true;watch(mo,D,opt);
-var E=Element.prototype,at=E.attachShadow&&U(E.attachShadow);
-if(at)def(E,"attachShadow",{value:function(i){var o=mk(null),r;o.mode=i.mode;o.delegatesFocus=!!i.delegatesFocus;if(i.slotAssignment)o.slotAssignment=i.slotAssignment;r=at(this,o);watch(mo,r,opt);return r},writable:false,configurable:false});
-["createShadowRoot","webkitCreateShadowRoot"].forEach(function(k){if(k in E)def(E,k,gone)});
-var S=String,cc=U(S.prototype.charCodeAt),cut=U(S.prototype.slice),T="shadowroot",tail="",
-clean=function(s){s=S(s);for(var i=0,j;i+10<=s.length;i++){for(j=0;j<10&&(cc(s,i+j)|32)===cc(T,j);j++);if(j===10)s=cut(s,0,i+6)+"-"+cut(s,i+6)}return s},
-wr=function(f,nl){return function(){for(var s="",i=0;i<arguments.length;i++)s+=S(arguments[i]);s=clean(s);if(clean(tail+s)!==tail+s)s="-"+s;tail=nl?"":cut(tail+s,-9);return f(this,s)}};
-[E,W.ShadowRoot&&ShadowRoot.prototype,Document,Document.prototype,W.DOMParser&&DOMParser.prototype].forEach(function(P){P&&O.getOwnPropertyNames(P).forEach(function(k){
-var f=desc(P,k).value;if(typeof f!=="function"||!/HTML|^write|^parseFromString$/.test(k)||k==="insertAdjacentHTML"||k==="getHTML")return;
-def(P,k,/^stream/.test(k)?gone:{value:/^write/.test(k)?wr(U(f),k!=="write"):function(){for(var i=0;i<arguments.length;i++)if(!i||typeof arguments[i]==="string")arguments[i]=clean(arguments[i]);return app(f,this,arguments)},writable:false,configurable:false})})});
-var ce=Document.prototype.createElement;Document.prototype.createElement=function(){var e=app(ce,this,arguments);try{if(e.localName==="script")e.nonce="dashhub"}catch(x){}return e}})();</script>`;
+const RTC_LOCK = `<script>
+(function () {
+  var W = window,
+    D = document,
+    O = Object,
+    F = Function.prototype,
+    U = F.bind.bind(F.call),
+    app = U(F.apply),
+    def = O.defineProperty,
+    desc = O.getOwnPropertyDescriptor,
+    none = function () {},
+    gone = { value: void 0, writable: false, configurable: false };
+
+  O.getOwnPropertyNames(W)
+    .concat(
+      "RTCPeerConnection",
+      "webkitRTCPeerConnection",
+      "mozRTCPeerConnection",
+      "RTCDataChannel"
+    )
+    .forEach(function (k) {
+      if (/RTC/.test(k) && (desc(W, k) || { configurable: true }).configurable) {
+        def(W, k, { get: none, set: none, configurable: false });
+      }
+    });
+
+  var qs = U(Document.prototype.querySelector),
+    fq = U(DocumentFragment.prototype.querySelector),
+    rm = U(Element.prototype.remove),
+    MO = MutationObserver,
+    watch = U(MO.prototype.observe),
+    mk = O.create,
+    opt = mk(null),
+    rt = Node.prototype.getRootNode
+      ? U(Node.prototype.getRootNode)
+      : function () {
+          return D;
+        },
+    tg = desc(MutationRecord.prototype, "target"),
+    SEL = "iframe,frame,object,embed,fencedframe,portal";
+
+  tg = tg && tg.get
+    ? U(tg.get)
+    : function (r) {
+        return r.target;
+      };
+
+  var mo = new MO(function (rs) {
+    for (var i = 0, t, p, e; i < rs.length; i++) {
+      t = rt(tg(rs[i]));
+      if (t !== p) {
+        p = t;
+        try {
+          for (; (e = (t === D ? qs : fq)(t, SEL)); ) rm(e);
+        } catch (x) {}
+      }
+    }
+
+    if (W[0] !== void 0 && (e = qs(D, "*"))) rm(e);
+  });
+
+  opt.childList = opt.subtree = true;
+  watch(mo, D, opt);
+
+  var E = Element.prototype,
+    at = E.attachShadow && U(E.attachShadow);
+
+  if (at) {
+    def(E, "attachShadow", {
+      value: function (i) {
+        var o = mk(null), r;
+        o.mode = i.mode;
+        o.delegatesFocus = !!i.delegatesFocus;
+        if (i.slotAssignment) o.slotAssignment = i.slotAssignment;
+        r = at(this, o);
+        watch(mo, r, opt);
+        return r;
+      },
+      writable: false,
+      configurable: false
+    });
+  }
+
+  ["createShadowRoot", "webkitCreateShadowRoot"].forEach(function (k) {
+    if (k in E) def(E, k, gone);
+  });
+
+  var S = String,
+    cc = U(S.prototype.charCodeAt),
+    cut = U(S.prototype.slice),
+    T = "shadowroot",
+    tail = "",
+    clean = function (s) {
+      s = S(s);
+      for (var i = 0, j; i + 10 <= s.length; i++) {
+        for (j = 0; j < 10 && (cc(s, i + j) | 32) === cc(T, j); j++);
+        if (j === 10) s = cut(s, 0, i + 6) + "-" + cut(s, i + 6);
+      }
+      return s;
+    },
+    wr = function (f, nl) {
+      return function () {
+        for (var s = "", i = 0; i < arguments.length; i++) s += S(arguments[i]);
+        s = clean(s);
+        if (clean(tail + s) !== tail + s) s = "-" + s;
+        tail = nl ? "" : cut(tail + s, -9);
+        return f(this, s);
+      };
+    };
+
+  [
+    E,
+    W.ShadowRoot && ShadowRoot.prototype,
+    Document,
+    Document.prototype,
+    W.DOMParser && DOMParser.prototype
+  ].forEach(function (P) {
+    P && O.getOwnPropertyNames(P).forEach(function (k) {
+      var f = desc(P, k).value;
+
+      if (
+        typeof f !== "function" ||
+        !/HTML|^write|^parseFromString$/.test(k) ||
+        k === "insertAdjacentHTML" ||
+        k === "getHTML"
+      ) return;
+
+      def(P, k, /^stream/.test(k) ? gone : {
+        value: /^write/.test(k)
+          ? wr(U(f), k !== "write")
+          : function () {
+              for (var i = 0; i < arguments.length; i++) {
+                if (!i || typeof arguments[i] === "string") {
+                  arguments[i] = clean(arguments[i]);
+                }
+              }
+              return app(f, this, arguments);
+            },
+        writable: false,
+        configurable: false
+      });
+    });
+  });
+
+  var ce = Document.prototype.createElement;
+
+  Document.prototype.createElement = function () {
+    var e = app(ce, this, arguments);
+    try {
+      if (e.localName === "script") e.nonce = "dashhub";
+    } catch (x) {}
+    return e;
+  };
+})();
+</script>`;
 const nonced = (page: string) => page.replace(/<script(?=[\s/>])/gi, "<script nonce=dashhub");
 // The attribute keeps its name and loses its value, so no root is made, and a script that names a variable shadowRoot still runs.
 const noDeclarativeRoots = (code: string) => code.replace(/shadowroot(?:mode)?(?=\s*=)/gi, "$&/**/");
@@ -953,25 +1196,68 @@ const noDeclarativeRoots = (code: string) => code.replace(/shadowroot(?:mode)?(?
 // that address. The policy of the frame around it does: that shell only holds the page and follows the deck's colours.
 // The page inherits the shell's policy on top of its own, so both carry the approved origins. Neither names a frame source: a page
 // framed from an approved origin would run under no policy at all and reach any address from there.
-const sharedShell = (page: string, colours: string, policy: string) =>
-	`<!doctype html><html><head>${policy}${reporter("parent")}<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent}iframe{display:block;width:100%;height:100%;border:0}</style>
-<script>addEventListener("message",function(e){var d=e.data;if(e.source===parent&&d&&d.dashhub==="theme")document.documentElement.style.cssText=d.css})</script></head>
-<body><iframe sandbox="allow-scripts" srcdoc="${page.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></iframe></body></html>`;
+const sharedShell = (page: string, colours: string, policy: string) => `<!doctype html>
+<html>
+  <head>
+    ${policy}
+    ${reporter("parent")}
+
+    <style>
+      :root {
+        ${colours}
+      }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: transparent;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+
+    <script>
+      addEventListener("message", function (e) {
+        var d = e.data;
+
+        if (e.source === parent && d && d.dashhub === "theme") {
+          document.documentElement.style.cssText = d.css;
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <iframe
+      sandbox="allow-scripts"
+      srcdoc="${page.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"
+    ></iframe>
+  </body>
+</html>`;
 
 function CustomHtml({ w }: WidgetProps) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	// Read once for the page itself: a new value there would reload it. Later colours (the accent follows the album cover) are sent to it.
-	const colours = useMemo(theme, []);
+	const { css: colours, info: firstTheme } = useMemo(palette, []);
 	const inner = () => {
 		const win = frame.current?.contentWindow;
 		return w.shared ? (win?.length ? win[0] : undefined) : win;
 	};
-	const paint = () => new Set([frame.current?.contentWindow, inner()]).forEach((win) => win?.postMessage({ dashhub: "theme", css: theme() }, "*"));
-	const tint = (ambient.value ?? autoAccent.value);
+	const paint = () => {
+		const { css, info } = palette();
+		new Set([frame.current?.contentWindow, inner()]).forEach((win) => win?.postMessage({ dashhub: "theme", css, theme: win === inner() ? info : undefined }, "*"));
+	};
+	const tint = ambient.value ?? autoAccent.value;
+	const look = JSON.stringify(deck.value?.theme ?? null);
+	const mode = light.value;
 	useEffect(() => {
 		const later = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(later);
-	}, [tint]);
+	}, [tint, look, mode]);
 	const code: string = w.html ?? "";
 	const own = JSON.stringify([w.paths, w.settings, w.denied]);
 	const { paths, settings, asks } = useMemo(() => {
@@ -1006,7 +1292,7 @@ function CustomHtml({ w }: WidgetProps) {
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
 	const lock = !!w.shared && !(asks.includes("webrtc") && Array.isArray(w.grants) && w.grants.includes("webrtc"));
 	const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
 	const page = lock ? nonced(plain) : plain;
 	const doc = w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
 	return (
