@@ -166,14 +166,12 @@ def check_themes(page, base):
     page.evaluate("() => { const { state } = window.DashHub; state.value = { ...state.value, flow_theme: { dashhub_theme: 1, name: 'x', accent: 'red' } }; }")
     wait_token(page, "--ground", paper["light"]["ground"], "an invalid theme from the server is ignored")
 
-    photo = page.evaluate("""async () => {
-      const c = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-      const g = c.getContext("2d");
-      g.fillStyle = "#1e5adc";
-      g.fillRect(0, 0, 64, 64);
-      const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-      return (await (await fetch("/api/admin/photo", { method: "POST", body: blob })).json()).name;
-    }""")
+    # Built here: WebKit on the Intel Mac runner draws no PNG from a canvas.
+    png = io.BytesIO()
+    Image.new("RGB", (64, 64), (0x1E, 0x5A, 0xDC)).save(png, "PNG")
+    sent = page.request.post(f"{base}/api/admin/photo", data=png.getvalue(), headers={"Content-Type": "image/png"})
+    assert sent.ok, sent.text()
+    photo = sent.json()["name"]
     page.evaluate(PUT_DECK, {"theme": {"image": photo, "auto": "photo"}})
     page.reload()
     page.wait_for_selector("nav.rail")
