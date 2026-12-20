@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 
 from .sensors import slug
 
@@ -101,10 +102,32 @@ def mac_wifi_device(text):
     return m[1] if m else None
 
 
+IOBLUETOOTH = "/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth"
+
+
+def _mac_bluetooth(turn):
+    """The power switch System Settings uses, read and set without any extra tool."""
+    import ctypes
+
+    lib = ctypes.CDLL(IOBLUETOOTH)
+    read, write = lib.IOBluetoothPreferenceGetControllerPowerState, lib.IOBluetoothPreferenceSetControllerPowerState
+    read.restype, write.argtypes = ctypes.c_int, [ctypes.c_int]
+    on = wanted_state(turn, bool(read()))
+    write(1 if on else 0)
+    for _ in range(20):
+        if bool(read()) == on:
+            return
+        time.sleep(0.1)
+    raise RuntimeError("core.pc_mac_bluetooth_refused")
+
+
 async def _mac_radio(kind, turn):
     if kind == "bluetooth":
-        if not _have("blueutil"):
-            raise RuntimeError("core.pc_needs_blueutil")
+        try:
+            return await asyncio.to_thread(_mac_bluetooth, turn)
+        except (OSError, AttributeError, RuntimeError) as e:
+            if not _have("blueutil"):
+                raise RuntimeError(str(e) if str(e).startswith("core.") else "core.pc_needs_blueutil")
         on = (await _run("blueutil", "--power")).strip() == "1"
         await _run("blueutil", "--power", "1" if wanted_state(turn, on) else "0")
         return

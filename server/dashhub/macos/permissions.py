@@ -9,6 +9,7 @@ PANES = {
     "network": "Privacy_LocalNetwork",
     "screen": "Privacy_ScreenCapture",
     "files": "Privacy_FilesAndFolders",
+    "fulldisk": "Privacy_AllFiles",
     "login": None,
 }
 

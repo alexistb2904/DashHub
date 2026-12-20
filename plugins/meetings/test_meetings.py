@@ -138,6 +138,12 @@ async def main():
     mic[0], cam[0] = ["chrome"], ["chrome"]
     host.set_state("meetings", await plugin.poll())
     assert s() == {"in_call": True, "app": "meet", "mic": True, "camera": True}
+    mic[0], cam[0] = ["zoom.us"], [""]
+    host.set_state("meetings", await plugin.poll())
+    assert s() == {"in_call": True, "app": "zoom", "mic": True, "camera": True}
+    mic[0], cam[0] = ["Spotify"], [""]
+    host.set_state("meetings", await plugin.poll())
+    assert s() == {"in_call": False, "app": None, "mic": False, "camera": False}
     mic[0], cam[0] = ["MSTeams", "chrome"], None
     host.set_state("meetings", await plugin.poll())
     assert s() == {"in_call": True, "app": "teams", "mic": True, "camera": None}

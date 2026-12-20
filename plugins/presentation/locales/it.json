@@ -1,9 +1,10 @@
 {
   "presentation.name": "Telecomando per presentazioni",
-  "presentation.description": "Diapositiva successiva e precedente, schermo nero e timer per PowerPoint, Google Slides e PDF. Su Windows mostra anche il numero della diapositiva e le note del relatore di una presentazione PowerPoint.",
+  "presentation.description": "Diapositiva successiva e precedente, schermo nero e timer per PowerPoint, Keynote, Google Slides e PDF. Con PowerPoint su Windows o su Mac, e con Keynote, mostra anche il numero della diapositiva e le note del relatore.",
   "presentation.app": "App di presentazione",
-  "presentation.app_help": "Da questa dipendono i tasti inviati. La presentazione deve essere la finestra in primo piano. Numeri e note arrivano solo da PowerPoint su Windows.",
+  "presentation.app_help": "Da questo dipendono i tasti inviati. La presentazione deve essere la finestra in primo piano. Il numero della diapositiva e le note vengono da PowerPoint e Keynote, e su Mac, macOS chiede una volta di lasciarli leggere a DashHub.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Telecomando per presentazioni",

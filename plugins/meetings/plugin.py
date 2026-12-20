@@ -146,10 +146,13 @@ class Meetings(Plugin):
         return [app for app, kind in (("teams", "teams"), ("zoom", "zoom"), ("meet", "browser")) if kind in kinds]
 
     def _state(self):
-        calls = self._holding(self.mic) + [a for a in self._holding(self.cam) if a not in self._holding(self.mic)]
+        talking = self._holding(self.mic)
+        calls = talking + [a for a in self._holding(self.cam) if a not in talking]
+        # macOS says a camera is on but not which app holds it: during a call, it is the call's.
+        filming = bool(self._holding(self.cam)) or (bool(talking) and "" in (self.cam or ()))
         return {"in_call": bool(calls), "app": calls[0] if calls else None,
-                "mic": None if self.mic is None else bool(self._holding(self.mic)),
-                "camera": None if self.cam is None else bool(self._holding(self.cam))}
+                "mic": None if self.mic is None else bool(talking),
+                "camera": None if self.cam is None else filming}
 
     async def _pick(self, app, front):
         if app in KEYS:

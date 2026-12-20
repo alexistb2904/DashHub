@@ -64,7 +64,7 @@ PRIVATE_METHODS = ("ISteamUser/GetFriendList", "IPlayerService/GetRecentlyPlayed
 SOURCES = ("shortcut", "epic", "gog", "xbox", "heroic", "lutris")
 WINDOWS, MAC = sys.platform == "win32", sys.platform == "darwin"
 # a launcher that cannot be on this system has no extension here, and no entry in the widget's list
-HERE = {"steam": True, "shortcut": True, "epic": True, "gog": WINDOWS, "xbox": WINDOWS, "heroic": True, "lutris": not (WINDOWS or MAC)}
+HERE = {"steam": True, "shortcut": True, "epic": True, "gog": WINDOWS or MAC, "xbox": WINDOWS, "heroic": True, "lutris": not (WINDOWS or MAC)}
 LAUNCHER_CHOICES = [[s, f"games.source_{s}"] for s in ("steam", *SOURCES) if HERE[s]]
 RANDOM_PAUSE = 10
 SHOW_CHOICES = [["", "games.show_all"], ["new", "games.show_new"], ["recent", "games.show_recent"], ["forgotten", "games.show_forgotten"],
@@ -1434,7 +1434,7 @@ class Games(_Images, Plugin):
                 await asyncio.to_thread(start_appx, how["appx"])
             elif how.get("gog"):
                 found = await asyncio.to_thread(launchers.gog_launch, how["gog"])
-                if not found or not found[0].is_file():
+                if not found or not found[0].exists():
                     raise RuntimeError(self.t("games.program_missing"))
                 await asyncio.to_thread(start_program, *found)
             elif how.get("program"):

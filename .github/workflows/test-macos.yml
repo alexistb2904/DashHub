@@ -63,6 +63,18 @@ jobs:
                   pnpm build
             - name: Native macOS contracts
               run: python server/test_macos.py
+            - name: Loopback audio device
+              if: matrix.os == 'macos-15'
+              env:
+                  HOMEBREW_NO_AUTO_UPDATE: "1"
+                  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+              run: |
+                  brew install --cask blackhole-2ch
+                  sudo killall coreaudiod
+                  for _ in $(seq 20); do system_profiler SPAudioDataType | grep -q BlackHole && break; sleep 1; done
+            - name: Sound through the loopback device
+              if: matrix.os == 'macos-15'
+              run: python server/test_macos_loopback.py
             - name: Now Playing helper builds and answers
               run: |
                   python plugins/media/mediaremote.py build "$RUNNER_TEMP/libDashHubMedia.dylib"

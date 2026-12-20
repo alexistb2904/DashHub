@@ -146,6 +146,40 @@ def test_coreaudio():
     assert len(hal.writes) == writes
     assert ca.default_values(h=hal) == {"BuiltInSpeakerDevice", "in:BuiltInMicrophoneDevice"}
 
+    G = ca.GLOBAL
+    hal = FakeHAL({(ca.SYSTEM, ca.PROCESSES, G, M): [70, 71, 72, 73], (70, ca.PROCESS_PID, G, M): 501, (70, ca.RECORDING, G, M): 1,
+                   (71, ca.PROCESS_PID, G, M): 502, (71, ca.RECORDING, G, M): 0, (71, ca.PLAYING, G, M): 1,
+                   (72, ca.PROCESS_PID, G, M): 503, (73, ca.RECORDING, G, M): 1})
+    assert ca.process_pids(ca.RECORDING, h=hal) == [501] and ca.process_pids(ca.PLAYING, h=hal) == [502]
+    assert ca.process_pids(h=FakeHAL({})) is None
+    assert ca.process_pids(h=FakeHAL({(ca.SYSTEM, ca.PROCESSES, G, M): []})) == []
+
+
+def test_activity():
+    from ctypes import c_uint32, memmove, sizeof
+    from dashhub.macos import activity
+
+    class FakeCMIO:
+        def __init__(self, devices, running):
+            self.devices, self.running = devices, running
+
+        def CMIOObjectGetPropertyDataSize(self, obj, address, qsize, qdata, size):
+            size._obj.value = 4 * len(self.devices)
+            return 0
+
+        def CMIOObjectGetPropertyData(self, obj, address, qsize, qdata, size, used, data):
+            selector = address._obj.selector
+            values = self.devices if selector == activity.DEVICES else [int(obj in self.running)]
+            raw = (c_uint32 * len(values))(*values)
+            memmove(data, raw, min(size, sizeof(raw)))
+            used._obj.value = min(size, sizeof(raw))
+            return 0
+
+    assert activity.camera_on(FakeCMIO([7, 8], {8})) is True
+    assert activity.camera_on(FakeCMIO([7, 8], set())) is False
+    assert activity.camera_on(FakeCMIO([], set())) is False
+    assert activity.responsible(-5) == -5 or sys.platform == "darwin"
+
 
 def ctypes_size():
     import ctypes
@@ -243,9 +277,16 @@ def test_smc():
     assert sensor.find_keys(apple_silicon=True)
     assert sorted(map(smc.key_name, sensor.cpu)) == ["Te05", "Tp01"]
     assert sorted(map(smc.key_name, sensor.gpu)) == ["Tg0f", "Tg1f"]
-    assert sensor.read() == (55.0, 40.0)
+    assert sensor.read() == (55.0, 40.0, None) and sensor.fans == []
     intel = smc.SMC(FakeSMC({"TC0P": sp78(45.5), "TG0P": sp78(50.0), "TC0D": sp78(0)}))
-    assert intel.find_keys(apple_silicon=False) and intel.read() == (45.5, 50.0)
+    assert intel.find_keys(apple_silicon=False) and intel.read() == (45.5, 50.0, None)
+    fans = {**keys, "#KEY": ("ui32", struct.pack(">I", 10)), "FNum": ("ui8 ", b"\x02"), "F0Ac": flt(1203.6), "F1Ac": flt(0.0), "F2Ac": flt(9000.0)}
+    cooled = smc.SMC(FakeSMC(fans))
+    assert cooled.find_keys(apple_silicon=True) and list(map(smc.key_name, cooled.fans)) == ["F0Ac", "F1Ac"]
+    assert cooled.read() == (55.0, 40.0, 1204)
+    old = smc.SMC(FakeSMC({"FNum": ("ui8 ", b"\x01"), "F0Ac": ("fpe2", struct.pack(">H", 1800 * 4))}))
+    assert old.find_keys(apple_silicon=False) and old.read() == (None, None, 1800)
+    assert smc.fan_speed([None, float("nan"), -1, 25000]) is None and smc.fan_speed([0.0]) == 0
     assert not smc.SMC(FakeSMC({"#KEY": ("ui32", struct.pack(">I", 0))})).find_keys()
     assert not smc.SMC(lambda data: None).find_keys()
 
@@ -256,6 +297,7 @@ def test_smc():
     now[0] += 60
     opener.side_effect, opener.return_value = None, sensor
     assert temps.read() == {"cpu_temp": 55.0, "gpu_temp": 40.0}
+    assert smc.Temperatures(lambda: cooled).read() == {"cpu_temp": 55.0, "gpu_temp": 40.0, "fan_rpm": 1204}
     gone = SimpleNamespace(read=mock.Mock(side_effect=OSError("closed")), dispose=mock.Mock())
     temps = smc.Temperatures(lambda: gone, clock=lambda: now[0])
     assert temps.read() == {} and gone.dispose.called and temps.smc is None
@@ -473,6 +515,7 @@ def test_mediaremote():
 
 
 test_coreaudio()
+test_activity()
 test_slow_volume_reading()
 test_smc()
 test_nowplaying()
@@ -717,8 +760,56 @@ def test_media():
     asyncio.run(verify())
 
 
+def test_system_apis():
+    import ctypes
+    import wave
+    from dashhub import i18n
+    from dashhub.builtin import brightness
+    from dashhub.macos import activity, player
+    from dashhub.pc import controls
+
+    assert set(macos.audio_defaults()) == {"pc", "mic"}
+    assert isinstance(ca.process_pids(ca.RECORDING), list) and isinstance(ca.process_pids(ca.PLAYING), list)
+    assert activity.camera_on() in (True, False)
+    assert activity.app_name(os.getpid()) and activity.app_names([os.getpid()]) == []
+    assert activity.responsible(os.getpid()) > 0
+    assert brightness.mac_panel() is not None and isinstance(brightness.mac_displays(), dict)
+    from dashhub.macos import ddc
+    assert isinstance(ddc.screens.levels(), list)
+    assert hasattr(ctypes.CDLL(controls.IOBLUETOOTH), "IOBluetoothPreferenceSetControllerPowerState")
+    assert hasattr(ctypes.CDLL(macos.LOGIN), "SACLockScreenImmediate")
+    assert i18n.mac_language() in i18n.LANGUAGES
+    with mock.patch.object(macos.xdg, "spawn") as spawn:
+        macos.run_as_admin("touch '/tmp/a b'")
+        args = spawn.call_args.args[0]
+        assert args[0] == "/usr/bin/osascript" and args[-2:] == ["--", "touch '/tmp/a b'"]
+
+    async def sounds():
+        with tempfile.TemporaryDirectory() as temp:
+            tone, broken = Path(temp) / "tone.wav", Path(temp) / "broken.mp3"
+            with wave.open(str(tone), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(22050)
+                w.writeframes(b"\0\0" * 11025)
+            broken.write_bytes(b"not a sound")
+            stop, done = await player.play_file(broken, "", 0)
+            assert await asyncio.wait_for(done, 2) is False
+            if not any(d["output"] for d in ca.devices()):
+                return
+            stop, done = await player.play_file(tone, "", 0)
+            assert not done.done()
+            assert await asyncio.wait_for(done, 5) is True
+            stop, done = await player.play_file(tone, "", 0)
+            stop()
+            assert await asyncio.wait_for(done, 1) is True
+
+    asyncio.run(sounds())
+
+
 test_input()
 test_permissions()
+test_system_apis()
 assert isinstance(machardware.controllers(), list)
 test_apps()
 test_audio()

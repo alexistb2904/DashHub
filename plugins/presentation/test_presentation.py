@@ -70,6 +70,14 @@ async def main():
     await fails(plugin.black_screen(), "black screen")
     assert sent == ["pagedown", "pageup"] and not (await plugin.poll())["can_black"]
 
+    plugin.config = {"app": "keynote"}
+    sent.clear()
+    await plugin.next()
+    await plugin.previous()
+    await plugin.black_screen()
+    assert sent == ["right", "left", "b"] and plugin.black is True
+    await plugin.black_screen()
+
     plugin.config = {"app": "nonsense"}
     sent.clear()
     await plugin.next()
@@ -159,6 +167,13 @@ Notes.fail = True
 assert pr.powerpoint()["notes"] == ""
 for name in ("pythoncom", "win32com", "win32com.client"):
     del sys.modules[name]
+
+assert pr.parse_show("3\t12\tFirst line\rSecond") == {"slide": 3, "slides": 12, "notes": "First line\nSecond", "black": None}
+assert pr.parse_show("") is None and pr.parse_show("x\t2\t") is None and pr.parse_show("1\t4") == {"slide": 1, "slides": 4, "notes": "", "black": None}
+if sys.platform == "darwin":
+    shows = pr.MacShows()
+    assert asyncio.run(shows.read("keynote")) is None and asyncio.run(shows.read("powerpoint")) is None
+    assert asyncio.run(shows.read("pdf")) is None
 
 asyncio.run(main())
 print("presentation: ok")

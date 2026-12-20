@@ -1,9 +1,10 @@
 {
   "presentation.name": "Sunum kumandası",
-  "presentation.description": "PowerPoint, Google Slaytlar ve PDF'ler için sonraki ve önceki slayt, siyah ekran ve süre sayacı. Windows'ta PowerPoint gösterisinin slayt numarasını ve konuşmacı notlarını da gösterir.",
+  "presentation.description": "PowerPoint, Keynote, Google Slaytlar ve PDF'ler için sonraki ve önceki slayt, siyah ekran ve konuşma zamanlayıcısı. Windows'ta veya Mac'te PowerPoint ile ve Keynote ile slayt numarasını ve konuşmacı notlarını da gösterir.",
   "presentation.app": "Sunum uygulaması",
-  "presentation.app_help": "Gönderilen tuşlar buna bağlıdır. Slayt gösterisi öndeki pencere olmalıdır. Slayt numaraları ve notlar yalnızca Windows'taki PowerPoint'ten gelir.",
+  "presentation.app_help": "Gönderilen tuşlar buna bağlıdır. Slayt gösterisi öndeki pencere olmalıdır. Slayt numaraları ve notlar PowerPoint ile Keynote'tan gelir, Mac'te macOS bunları okumak için DashHub'a bir kez izin ister.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slaytlar",
   "presentation.pdf": "PDF",
   "presentation.remote": "Sunum kumandası",

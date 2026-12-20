@@ -1,9 +1,10 @@
 {
   "presentation.name": "Pilot do prezentacji",
-  "presentation.description": "Następny i poprzedni slajd, czarny ekran i minutnik dla PowerPointa, Google Slides i plików PDF. W Windows pokazuje też numer slajdu i notatki prelegenta z pokazu PowerPointa.",
+  "presentation.description": "Następny i poprzedni slajd, czarny ekran i minutnik dla PowerPointa, Keynote, Prezentacji Google i plików PDF. Z PowerPointem w Windows lub na Macu oraz z Keynote pokazuje też numer slajdu i notatki prelegenta.",
   "presentation.app": "Aplikacja do prezentacji",
-  "presentation.app_help": "Od niej zależą wysyłane klawisze. Pokaz musi być oknem na wierzchu. Numery slajdów i notatki pochodzą tylko z PowerPointa w Windows.",
+  "presentation.app_help": "Od tego zależą wysyłane klawisze. Pokaz slajdów musi być oknem na pierwszym planie. Numery slajdów i notatki pochodzą z PowerPointa i Keynote, a na Macu macOS raz pyta, czy DashHub może je czytać.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Pilot do prezentacji",

@@ -6,12 +6,15 @@ from dashhub.api import Plugin, action, button, field
 from dashhub.builtin.inputs import winput
 
 APPS = [["powerpoint", "presentation.powerpoint"], ["google", "presentation.google_slides"], ["pdf", "presentation.pdf"]]
+if sys.platform == "darwin":
+    APPS.insert(1, ["keynote", "presentation.keynote"])
 # PowerPoint and PDF viewers in full screen take what presenter clickers send. Google Slides wants the arrows,
 # since Page Down can leave the slide show in some browsers.
 KEYS = {
     "powerpoint": {"next": "pagedown", "previous": "pageup", "black": "b"},
     "google": {"next": "right", "previous": "left", "black": "b"},
     "pdf": {"next": "pagedown", "previous": "pageup"},
+    "keynote": {"next": "right", "previous": "left", "black": "b"},
 }
 NOTES_MAX = 4000
 BLACK_SCREEN, RUNNING = 3, 1
@@ -49,6 +52,70 @@ def powerpoint():
         pythoncom.CoUninitialize()
 
 
+QUIET = 30
+MAC_BUNDLES = {"powerpoint": "com.microsoft.Powerpoint", "keynote": "com.apple.iWork.Keynote"}
+MAC_SCRIPTS = {
+    "keynote": """tell application id "com.apple.iWork.Keynote"
+    if not playing then return ""
+    set d to front document
+    set s to current slide of d
+    set n to ""
+    try
+        set n to presenter notes of s as text
+    end try
+    return (slide number of s as text) & tab & ((count of slides of d) as text) & tab & n
+end tell""",
+    "powerpoint": """tell application id "com.microsoft.Powerpoint"
+    if (count of slide show windows) is 0 then return ""
+    set i to slide index of slide of slideshow view of slide show window 1
+    set p to active presentation
+    set n to ""
+    try
+        set n to content of text range of text frame of place holder 2 of notes page of slide i of p
+    end try
+    return (i as text) & tab & ((count of slides of p) as text) & tab & n
+end tell""",
+}
+
+
+def parse_show(text):
+    slide, _, rest = str(text or "").partition("\t")
+    total, _, notes = rest.partition("\t")
+    if not slide.strip().isdigit() or not total.strip().isdigit():
+        return None
+    return {"slide": int(slide), "slides": int(total), "notes": notes.replace("\r", "\n").strip()[:NOTES_MAX], "black": None}
+
+
+class MacShows:
+    """Reads the slide show through Apple events, in this process and only while the app already runs. NSAppleScript is only
+    safe on the main thread, which runs the event loop, so each script waits two seconds at most."""
+
+    def __init__(self, clock=time.monotonic):
+        self.scripts, self.quiet, self.clock = {}, {}, clock
+
+    def _read(self, app):
+        import objc
+        from AppKit import NSRunningApplication
+        from Foundation import NSAppleScript
+
+        with objc.autorelease_pool():
+            if not NSRunningApplication.runningApplicationsWithBundleIdentifier_(MAC_BUNDLES[app]):
+                return None
+            if app not in self.scripts:
+                self.scripts[app] = NSAppleScript.alloc().initWithSource_(f"with timeout of 2 seconds\n{MAC_SCRIPTS[app]}\nend timeout")
+            result, error = self.scripts[app].executeAndReturnError_(None)
+            if error or result is None:
+                # Until Automation is allowed, or while the app is busy, each try would hold the server two seconds.
+                self.quiet[app] = self.clock() + QUIET
+                return None
+            return parse_show(result.stringValue())
+
+    async def read(self, app):
+        if app not in MAC_BUNDLES or self.clock() < self.quiet.get(app, 0):
+            return None
+        return self._read(app)
+
+
 class Presentation(Plugin):
     id = "presentation"
     name = "presentation.name"
@@ -71,6 +138,7 @@ class Presentation(Plugin):
 
     async def start(self):
         self.black, self.show, self.ends, self.left, self.total, self.alarm = False, None, None, None, None, None
+        self.mac = MacShows() if sys.platform == "darwin" else None
         self.publish(self._state())
 
     async def stop(self):
@@ -81,8 +149,11 @@ class Presentation(Plugin):
         return {**value, "notes": None} if key == self.id and isinstance(value, dict) else value
 
     async def poll(self):
-        self.show = await asyncio.to_thread(powerpoint) if sys.platform == "win32" and self._app() == "powerpoint" else None
-        if self.show:
+        if self.mac:
+            self.show = await self.mac.read(self._app())
+        else:
+            self.show = await asyncio.to_thread(powerpoint) if sys.platform == "win32" and self._app() == "powerpoint" else None
+        if self.show and self.show["black"] is not None:
             self.black = self.show["black"]
         return self._state()
 

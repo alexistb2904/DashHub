@@ -5,9 +5,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-if sys.platform == "darwin":
-    raise SystemExit(0)
-
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())

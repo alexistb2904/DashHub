@@ -23,8 +23,24 @@ _asked = ContextVar("language", default=None)
 _catalogs = {}
 
 
+def short_code(code):
+    short = str(code or "").replace("-", "_").split("_")[0].lower()
+    return "nb" if short in ("no", "nn") else short
+
+
+def mac_language():
+    try:
+        from Foundation import NSLocale
+
+        return next((short for short in map(short_code, NSLocale.preferredLanguages() or ()) if short in LANGUAGES), "")
+    except Exception:
+        return ""
+
+
 def system_language():
     code = ""
+    if sys.platform == "darwin":
+        code = mac_language()
     if sys.platform == "win32":
         try:
             import ctypes
@@ -39,8 +55,7 @@ def system_language():
             code = locale.getlocale()[0] or ""
         except ValueError:
             code = ""
-    short = code.replace("-", "_").split("_")[0].lower()
-    short = "nb" if short == "no" else short
+    short = short_code(code)
     return short if short in LANGUAGES else "en"
 
 

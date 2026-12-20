@@ -1,5 +1,6 @@
 """macOS computer actions. Preserve the existing windows.* action namespace."""
 import asyncio
+import ctypes
 import plistlib
 import shlex
 import subprocess
@@ -16,6 +17,7 @@ from . import coreaudio, input as minput
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
 from ..appwatch import AppWatch
+from ..deck import all_actions
 from ..capture import Capture
 
 
@@ -173,16 +175,18 @@ def _mic_state(force=True):
     return mic, bool(flag) or mic == 0
 
 
-def audio_snapshot():
+def audio_snapshot(volume=True, mic=True, devices=True):
     out = {}
-    level, muted, _ = volume_state()
-    if level is not None and muted is not None:
-        out.update(volume=level, muted=muted)
-    try:
-        out["mic_muted"] = _mic_state(force=False)[1]
-    except RuntimeError:
-        pass
-    defaults = default_devices()
+    if volume:
+        level, muted, _ = volume_state()
+        if level is not None and muted is not None:
+            out.update(volume=level, muted=muted)
+    if mic:
+        try:
+            out["mic_muted"] = _mic_state(force=False)[1]
+        except RuntimeError:
+            pass
+    defaults = default_devices() if devices else None
     if defaults:
         out["audio"] = dict.fromkeys(defaults, True)
     return out
@@ -250,6 +254,49 @@ def default_devices(switch=None):
     return coreaudio.default_values()
 
 
+SETTINGS_PAGES = {
+    "": ("core.home", ""),
+    "sound": ("core.sound", "com.apple.Sound-Settings.extension"),
+    "display": ("core.display", "com.apple.Displays-Settings.extension"),
+    "bluetooth": ("core.mac_bluetooth", "com.apple.BluetoothSettings"),
+    "network": ("core.network", "com.apple.Network-Settings.extension"),
+    "notifications": ("core.notifications", "com.apple.Notifications-Settings.extension"),
+    "battery": ("core.mac_battery", "com.apple.Battery-Settings.extension"),
+    "windowsupdate": ("core.mac_software_update", "com.apple.Software-Update-Settings.extension"),
+    "privacy": ("core.mac_privacy", "com.apple.settings.PrivacySecurity.extension"),
+    "accessibility": ("core.mac_accessibility", "com.apple.preference.security?Privacy_Accessibility"),
+    "automation": ("core.automation", "com.apple.preference.security?Privacy_Automation"),
+}
+ADMIN_SCRIPT = ("on run argv", "do shell script (item 1 of argv) with administrator privileges", "end run")
+LOGIN = "/System/Library/PrivateFrameworks/login.framework/login"
+
+
+def lock_screen():
+    try:
+        fn = ctypes.CDLL(LOGIN).SACLockScreenImmediate
+    except (OSError, AttributeError):
+        return minput.hotkey("ctrl+cmd+q")
+    fn.restype = ctypes.c_int32
+    if fn() != 0:
+        minput.hotkey("ctrl+cmd+q")
+
+
+def run_as_admin(cmd):
+    args = ["/usr/bin/osascript"]
+    for line in ADMIN_SCRIPT:
+        args += ["-e", line]
+    return xdg.spawn([*args, "--", cmd], cwd=str(Path.home()))
+
+
+def audio_defaults():
+    found = coreaudio.devices()
+    out_id, in_id = coreaudio.default_device(False), coreaudio.default_device(True)
+    speaker = next(((d["uid"], d["name"]) for d in found if d["id"] == out_id and d["output"]), None)
+    # A loopback device such as BlackHole is both an input and an output: playing to it reaches the apps that record it.
+    twin = next(((d["uid"], d["name"]) for d in found if d["id"] == in_id and d["output"]), None)
+    return {"pc": speaker, "mic": twin}
+
+
 def _close(name):
     if not name or name in ("com.dashhub.desktop", "dashhub", "dashhub-server"):
         raise ValueError("Select an application other than DashHub")
@@ -282,14 +329,21 @@ class MacOS(PcIntegration, Capture, Plugin):
 
     async def start(self):
         self.apps = AppWatch(process_of, running_processes)
+        self.audio_deck = self.audio_used = None
         await self.pc_start()
 
     async def poll(self):
+        if self.host.deck is not self.audio_deck:
+            self.audio_deck = self.host.deck
+            self.audio_used = any(a.get("do") == "windows.audio_device" for a in all_actions(self.audio_deck))
         out = {"running": await self.apps.state(self.host.deck)}
-        try:
-            out.update(await asyncio.to_thread(audio_snapshot))
-        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
-            pass
+        reads = self.host.usage.reads
+        wanted = (reads("windows", "volume", "muted", "mute"), reads("windows", "mic_muted", "mic_mute"), self.audio_used)
+        if any(wanted):
+            try:
+                out.update(await asyncio.to_thread(audio_snapshot, *wanted))
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+                pass
         return await self.pc_poll(out)
 
     async def stop(self):
@@ -300,6 +354,9 @@ class MacOS(PcIntegration, Capture, Plugin):
 
     async def _audio_devices(self, req):
         return web.json_response(await self.audio_devices(req.query.get("kind")))
+
+    async def audio_defaults(self):
+        return await asyncio.to_thread(audio_defaults)
 
     async def audio_devices(self, kind=None):
         outputs, inputs = await asyncio.to_thread(audio_devices)
@@ -366,16 +423,17 @@ class MacOS(PcIntegration, Capture, Plugin):
         target = target if target.startswith(("http://","https://")) else str(Path(target).expanduser().resolve())
         await asyncio.to_thread(_run,"/usr/bin/open",target)
 
-    @action("command","core.run_a_command",icon="terminal",fields=[field("cmd","core.command",kind="textarea"),field("admin","core.run_as_administrator",kind="bool",default=False)])
+    @action("command","core.run_a_command",icon="terminal",fields=[field("cmd","core.command",kind="textarea"),
+            field("admin","core.run_as_administrator",kind="bool",default=False,help="core.mac_asks_for_the_password_each_time")])
     async def command(self,cmd="",admin=False):
-        if admin:
-            raise RuntimeError("Elevated commands are not supported on macOS")
-        if cmd:
+        if cmd and admin:
+            run_as_admin(cmd)
+        elif cmd:
             xdg.spawn(cmd,shell=True,cwd=str(Path.home()))
 
     @action("lock","core.lock_the_pc",icon="lock",short="core.lock")
     async def lock(self):
-        await asyncio.to_thread(minput.hotkey,"ctrl+cmd+q")
+        await asyncio.to_thread(lock_screen)
 
     @action("sleep","core.put_the_pc_to_sleep",icon="moon",short="core.sleep")
     async def sleep(self):
@@ -406,14 +464,11 @@ class MacOS(PcIntegration, Capture, Plugin):
         await asyncio.to_thread(_run,"/usr/bin/open",str(Path.home()))
 
     @action("settings","core.open_a_windows_settings_page",icon="settings",short="core.settings",fields=[
-        field("page","core.page",kind="select",default="",choices=[["","core.home"],["accessibility","Accessibility"],["automation","Automation"],["network","core.network"],["sound","core.sound"]])])
+        field("page","core.page",kind="select",default="",choices=[[key,label] for key,(label,_) in SETTINGS_PAGES.items()])])
     async def open_settings(self,page=""):
-        urls = {"accessibility":"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-                "automation":"x-apple.systempreferences:com.apple.preference.security?Privacy_Automation",
-                "network":"x-apple.systempreferences:com.apple.Network-Settings.extension",
-                "sound":"x-apple.systempreferences:com.apple.Sound-Settings.extension"}
-        if page in urls:
-            await asyncio.to_thread(_run,"/usr/bin/open",urls[page])
+        pane = SETTINGS_PAGES.get(page, ("", ""))[1]
+        if pane:
+            await asyncio.to_thread(_run,"/usr/bin/open","x-apple.systempreferences:"+pane)
         else:
             await asyncio.to_thread(_run,"/usr/bin/open","-a","System Settings")
 

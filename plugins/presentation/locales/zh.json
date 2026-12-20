@@ -1,9 +1,10 @@
 {
   "presentation.name": "演示遥控器",
-  "presentation.description": "为 PowerPoint、Google 幻灯片和 PDF 提供下一张、上一张、黑屏和演讲计时器。在 Windows 上，还会显示 PowerPoint 放映的幻灯片编号和演讲者备注。",
+  "presentation.description": "为 PowerPoint、Keynote、Google 幻灯片和 PDF 提供上一张和下一张幻灯片、黑屏和演讲计时器。在 Windows 或 Mac 上使用 PowerPoint，以及使用 Keynote 时，还会显示幻灯片编号和演讲者备注。",
   "presentation.app": "演示应用",
-  "presentation.app_help": "发送的按键取决于它。放映必须是最前面的窗口。幻灯片编号和备注仅来自 Windows 上的 PowerPoint。",
+  "presentation.app_help": "发送的按键取决于此。幻灯片放映必须是最前面的窗口。幻灯片编号和备注来自 PowerPoint 和 Keynote，在 Mac 上，macOS 会询问一次是否允许 DashHub 读取。",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google 幻灯片",
   "presentation.pdf": "PDF",
   "presentation.remote": "演示遥控器",
