@@ -226,7 +226,7 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 
 			<section className="section-gap stack" aria-labelledby="data-title">
 				<h2 id="data-title">Your data</h2>
-				<p className="hint">Download a copy of everything we store about you: your account, your extensions, your likes and your comments.</p>
+				<p className="hint">Download a copy of everything we store about you: your account, your extensions, your likes, your ratings and your comments.</p>
 				<div className="actions">
 					<a className="btn" href="/account/export" download>
 						<Icon name="download" size={18} />
@@ -242,7 +242,7 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 				<div className="danger-zone">
 					<h2>Delete your account</h2>
 					<p>
-						This deletes your account, your extensions and their versions, your likes and your comments, right away. It can't be undone. People who already installed
+						This deletes your account, your extensions and their versions, your likes, your ratings and your comments, right away. It can't be undone. People who already installed
 						one of your extensions keep their copy.
 					</p>
 					<Form method="post">

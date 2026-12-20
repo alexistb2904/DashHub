@@ -40,6 +40,13 @@ export function readChanges(raw: unknown): { value: string | null } | { error: s
 	return { value: text || null };
 }
 
+/** A rating from a form: a whole number of stars from 1 to 5, or null. */
+export const readStars = (raw: unknown) => (typeof raw === "string" && /^[1-5]$/.test(raw) ? Number(raw) : null);
+
+/** "4.3 out of 5, 12 ratings", or "No ratings yet". */
+export const ratingText = (average: number | null, total: number) =>
+	!total || average == null ? "No ratings yet" : `${average.toFixed(1)} out of 5, ${total} ${total === 1 ? "rating" : "ratings"}`;
+
 const canon = (v: unknown): unknown =>
 	Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, canon(x)])) : v;
 

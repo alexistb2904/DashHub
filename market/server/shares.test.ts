@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, parseShareRevisions, previewOf, readChanges, readDescription, readShare, readTheme, readWidget, widgetFlags } from "./shares.ts";
+import { MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, parseShareRevisions, previewOf, ratingText, readChanges, readDescription, readShare, readStars, readTheme, readWidget, widgetFlags } from "./shares.ts";
+
+test("reads a rating of 1 to 5 whole stars only", () => {
+	assert.equal(readStars("1"), 1);
+	assert.equal(readStars("5"), 5);
+	for (const bad of ["0", "6", "4.5", " 3", "", "03", null, 3]) assert.equal(readStars(bad), null);
+});
+
+test("words the average rating", () => {
+	assert.equal(ratingText(null, 0), "No ratings yet");
+	assert.equal(ratingText(4, 1), "4.0 out of 5, 1 rating");
+	assert.equal(ratingText(4.25, 12), "4.3 out of 5, 12 ratings");
+});
 
 test("cleans a theme and keeps only known fields", () => {
 	const t = readTheme({

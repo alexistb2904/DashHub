@@ -1,10 +1,14 @@
+import { and, eq, gt, sql } from "drizzle-orm";
 import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, data, useFetcher } from "react-router";
+import { log } from "../../../server/audit";
 import { canModerate, getUser } from "../../../server/auth";
+import { db, shareComments, shareRatings, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";
-import { readableShare } from "../../../server/share-store";
-import { KINDS, isRisky } from "../../../server/shares";
+import { listShareComments, readableShare, shareRating } from "../../../server/share-store";
+import { KINDS, isRisky, ratingText, readStars } from "../../../server/shares";
+import { Comments } from "../../components/Comments";
 import { Gallery } from "../../components/Gallery";
 import { Icon } from "../../components/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
@@ -16,7 +20,76 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const [row, user] = await Promise.all([readableShare(request, params.slug), getUser(request)]);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
 	const { share, author } = row;
-	return { share, html: share.description ? renderMarkdown(share.description) : "", author, owner: user?.id === share.authorId, mod: canModerate(user), origin: env.publicUrl };
+	const [talk, rating, mine] = await Promise.all([
+		listShareComments(share.id),
+		shareRating(share.id),
+		user ? db.query.shareRatings.findFirst({ where: and(eq(shareRatings.userId, user.id), eq(shareRatings.shareId, share.id)), columns: { stars: true } }) : undefined,
+	]);
+	return {
+		share,
+		html: share.description ? renderMarkdown(share.description) : "",
+		author,
+		owner: user?.id === share.authorId,
+		mod: canModerate(user),
+		me: user && { id: user.id, mod: canModerate(user) },
+		comments: talk,
+		rating,
+		mine: mine?.stars ?? null,
+		origin: env.publicUrl,
+	};
+}
+
+export async function action({ params, request }: Route.ActionArgs) {
+	const user = await getUser(request);
+	if (!user) return data({ error: "Sign in first." }, { status: 401 });
+	const kind = new URL(request.url).pathname.startsWith("/widgets") ? "widget" : "theme";
+	const row = await readableShare(request, params.slug);
+	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
+	const { share } = row;
+	const form = await request.formData();
+	const intent = form.get("intent");
+
+	if (intent === "rate" || intent === "unrate") {
+		if (user.id === share.authorId) return data({ error: `You can't rate your own ${KINDS[kind].one}.` }, { status: 403 });
+		const mine = and(eq(shareRatings.userId, user.id), eq(shareRatings.shareId, share.id));
+		if (intent === "unrate") await db.delete(shareRatings).where(mine);
+		else {
+			const stars = readStars(form.get("stars"));
+			if (!stars) return data({ error: "Pick 1 to 5 stars." }, { status: 400 });
+			await db
+				.insert(shareRatings)
+				.values({ userId: user.id, shareId: share.id, stars })
+				.onConflictDoUpdate({ target: [shareRatings.userId, shareRatings.shareId], set: { stars, updatedAt: new Date() } });
+		}
+		return { ok: true };
+	}
+
+	if (intent === "comment") {
+		const body = String(form.get("body") ?? "").trim();
+		if (body.length < 2 || body.length > 2000) return data({ error: "A comment is 2 to 2,000 characters." }, { status: 400 });
+		const [{ recent }] = await db
+			.select({ recent: sql<number>`count(*)::int` })
+			.from(shareComments)
+			.where(and(eq(shareComments.userId, user.id), gt(shareComments.createdAt, new Date(Date.now() - 10 * 60_000))));
+		if (recent >= 5) return data({ error: "That's a lot of comments in a short time. Try again in a few minutes." }, { status: 429 });
+		await db.insert(shareComments).values({ shareId: share.id, userId: user.id, body });
+		return { ok: true, posted: true };
+	}
+
+	if (intent === "delete-comment") {
+		const id = Number(form.get("id"));
+		const where = canModerate(user) ? eq(shareComments.id, id) : and(eq(shareComments.id, id), eq(shareComments.userId, user.id));
+		const [gone] = await db
+			.delete(shareComments)
+			.where(and(where, eq(shareComments.shareId, share.id)))
+			.returning();
+		if (gone && gone.userId !== user.id) {
+			const by = await db.query.users.findFirst({ where: eq(users.id, gone.userId), columns: { username: true } });
+			await log(user.id, "delete-comment", { type: "user", id: gone.userId, label: by?.username ?? "someone" }, `On ${share.slug}: ${gone.body.slice(0, 300)}`);
+		}
+		return { ok: true };
+	}
+	return data({ error: "Unknown action." }, { status: 400 });
 }
 
 function copyText(text: string, done: (on: boolean) => void) {
@@ -165,6 +238,12 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							<Icon name="download" size={16} />
 							{count(share.downloads)} {share.downloads === 1 ? "download" : "downloads"}
 						</span>
+						{d.rating.ratings > 0 && (
+							<span>
+								<Icon name="starFill" size={16} />
+								{ratingText(d.rating.rating, d.rating.ratings)}
+							</span>
+						)}
 						<span>
 							Version {share.revision}, updated {date(share.updatedAt)}
 						</span>
@@ -241,9 +320,12 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							)}
 						</details>
 					</section>
+
+					<Comments items={d.comments} me={d.me} authorId={share.authorId} next={`${k.path}/${share.slug}`} share={share.slug} />
 				</div>
 
 				<aside className="ext-side">
+					<Rate key={d.mine ?? 0} d={d} />
 					{flags && (flags.html || flags.runs.length > 0 || !!flags.addresses?.length) && (
 						<section className="panel" aria-labelledby="runs-title">
 							<h2 id="runs-title">What it runs</h2>
@@ -346,5 +428,60 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				</aside>
 			</div>
 		</main>
+	);
+}
+
+function Rate({ d }: { d: Route.ComponentProps["loaderData"] }) {
+	const f = useFetcher<typeof action>();
+	const [pick, setPick] = useState(d.mine ?? 0);
+	const error = f.data && "error" in f.data ? f.data.error : null;
+	const k = KINDS[d.share.kind];
+	return (
+		<section className="panel" aria-labelledby="rate-title">
+			<h2 id="rate-title">Ratings</h2>
+			<p className="rating-sum">
+				<Icon name="starFill" size={18} />
+				{ratingText(d.rating.rating, d.rating.ratings)}
+			</p>
+			{d.owner ? (
+				<p className="hint">You can't rate your own {k.one}.</p>
+			) : d.me ? (
+				<f.Form method="post" className="rate">
+					<fieldset>
+						<legend>Your rating</legend>
+						<div className="stars">
+							{[1, 2, 3, 4, 5].map((n) => (
+								<label key={n}>
+									<input className="sr" type="radio" name="stars" value={n} required checked={pick === n} onChange={() => setPick(n)} />
+									<Icon name={n <= pick ? "starFill" : "star"} size={26} />
+									<span className="sr">
+										{n} {n === 1 ? "star" : "stars"}
+									</span>
+								</label>
+							))}
+						</div>
+					</fieldset>
+					<div className="row">
+						<button className="btn primary" name="intent" value="rate" disabled={f.state !== "idle"}>
+							{d.mine ? "Change rating" : "Rate it"}
+						</button>
+						{d.mine && (
+							<button className="btn quiet" name="intent" value="unrate" formNoValidate disabled={f.state !== "idle"}>
+								Remove my rating
+							</button>
+						)}
+					</div>
+					{error && (
+						<p className="error-text" role="alert">
+							{error}
+						</p>
+					)}
+				</f.Form>
+			) : (
+				<p className="hint">
+					<Link to={`/login?next=${k.path}/${d.share.slug}%23rate-title`}>Sign in</Link> to rate it.
+				</p>
+			)}
+		</section>
 	);
 }

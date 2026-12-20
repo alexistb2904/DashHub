@@ -2,7 +2,8 @@ import { and, count, desc, eq, gt, ne } from "drizzle-orm";
 import { Link, data, redirect, useFetcher } from "react-router";
 import { activity, log } from "../../../server/audit";
 import { USERNAME, requireAdmin } from "../../../server/auth";
-import { comments, db, extensions, likes, sessions, users } from "../../../server/db";
+import { comments, db, extensions, likes, sessions, shareComments, shares, users } from "../../../server/db";
+import { KINDS } from "../../../server/shares";
 import { purgeUploads } from "../../../server/imgur";
 import { isOwner } from "../../../server/webhooks";
 import { ActivityLog } from "../../components/Activity";
@@ -19,7 +20,7 @@ async function find(id: string) {
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const me = await requireAdmin(request);
 	const user = await find(params.id);
-	const [exts, said, log, [{ live }], [{ liked }]] = await Promise.all([
+	const [exts, said, sharesSaid, log, [{ live }], [{ liked }]] = await Promise.all([
 		db
 			.select({
 				id: extensions.id,
@@ -44,6 +45,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			.where(eq(comments.userId, user.id))
 			.orderBy(desc(comments.createdAt))
 			.limit(10),
+		db
+			.select({ id: shareComments.id, body: shareComments.body, createdAt: shareComments.createdAt, slug: shares.slug, title: shares.title, kind: shares.kind })
+			.from(shareComments)
+			.innerJoin(shares, eq(shares.id, shareComments.shareId))
+			.where(eq(shareComments.userId, user.id))
+			.orderBy(desc(shareComments.createdAt))
+			.limit(10),
 		activity({ aboutUser: user.id, limit: 20 }),
 		db
 			.select({ live: count() })
@@ -51,8 +59,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 			.where(and(eq(sessions.userId, user.id), gt(sessions.expiresAt, new Date()))),
 		db.select({ liked: count() }).from(likes).where(eq(likes.userId, user.id)),
 	]);
-	const [{ commentCount }] = await db.select({ commentCount: count() }).from(comments).where(eq(comments.userId, user.id));
-	return { user, exts, comments: said, commentCount, likes: liked, sessions: live, log: log.rows, self: me.id === user.id };
+	const [[{ extCount }], [{ shareCount }]] = await Promise.all([
+		db.select({ extCount: count() }).from(comments).where(eq(comments.userId, user.id)),
+		db.select({ shareCount: count() }).from(shareComments).where(eq(shareComments.userId, user.id)),
+	]);
+	const latest = [
+		...said.map((c) => ({ ...c, key: `e${c.id}`, path: `/extensions/${c.slug}` })),
+		...sharesSaid.map((c) => ({ ...c, key: `s${c.id}`, path: `${KINDS[c.kind].path}/${c.slug}` })),
+	]
+		.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+		.slice(0, 10);
+	return { user, exts, comments: latest, commentCount: extCount + shareCount, likes: liked, sessions: live, log: log.rows, self: me.id === user.id };
 }
 
 type Result = { ok?: string; error?: string; field?: string };
@@ -238,9 +255,9 @@ export default function AdminUser({ loaderData: d }: Route.ComponentProps) {
 						{d.comments.length ? (
 							<ul className="log plain">
 								{d.comments.map((c) => (
-									<li key={c.id}>
+									<li key={c.key}>
 										<div>
-											On <Link to={`/extensions/${c.slug}#comments-title`}>{c.title}</Link>
+											On <Link to={`${c.path}#comments-title`}>{c.title}</Link>
 											<span className="detail">{c.body}</span>
 										</div>
 										<Ago at={c.createdAt} />

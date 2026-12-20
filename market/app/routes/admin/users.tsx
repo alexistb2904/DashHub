@@ -14,7 +14,7 @@ type Sort = keyof typeof SORTS;
 const pick = <T extends string>(keys: readonly T[], v: string | null, fallback: T) => keys.find((k) => k === v) ?? fallback;
 
 const extCount = sql<number>`(select count(*)::int from extensions e where e.author_id = "users"."id")`;
-const commentCount = sql<number>`(select count(*)::int from comments c where c.user_id = "users"."id")`;
+const commentCount = sql<number>`((select count(*)::int from comments c where c.user_id = "users"."id") + (select count(*)::int from share_comments c where c.user_id = "users"."id"))`;
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const me = await requireAdmin(request);

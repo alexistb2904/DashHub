@@ -60,7 +60,7 @@ export default function Terms({ loaderData: d }: Route.ComponentProps) {
 					<li>You can delete your account at any time from your account page.</li>
 					<li>
 						We can suspend or delete any account, at any time, without notice and without giving a reason, in particular when these terms are broken. Deleting an
-						account also deletes its extensions, likes and comments.
+						account also deletes its extensions, likes, ratings and comments.
 					</li>
 				</ul>
 
@@ -103,7 +103,7 @@ export default function Terms({ loaderData: d }: Route.ComponentProps) {
 				<ul>
 					<li>Break the law, or help someone else break it, through the site.</li>
 					<li>Try to get into accounts, data or parts of the site you're not allowed to reach, or test the site's security without our written agreement.</li>
-					<li>Overload the site, scrape it in a way that slows it down, or inflate downloads, likes or comments with scripts or fake accounts.</li>
+					<li>Overload the site, scrape it in a way that slows it down, or inflate downloads, likes, ratings or comments with scripts or fake accounts.</li>
 					<li>Use the site to spread malware or to deceive people.</li>
 				</ul>
 

@@ -1056,6 +1056,60 @@ a.tag:hover {
 	gap: 12px;
 }
 
+.rating-sum {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+}
+
+.rate {
+	display: grid;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.rate fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+
+.rate legend {
+	margin-bottom: 4px;
+	font-size: 14px;
+}
+
+.rate .stars {
+	display: flex;
+	gap: 2px;
+	color: var(--accent);
+}
+
+.rate .stars label {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.rate .stars label:hover {
+	background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.rate .stars label:has(:focus-visible) {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 1px;
+}
+
+.rate .row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
 dialog {
 	width: min(540px, calc(100vw - 32px));
 	padding: 24px;

@@ -10,6 +10,7 @@ import { comments, db, extensions, likes, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { plainText, renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/sync";
+import { Comments } from "../../components/Comments";
 import { Gallery } from "../../components/Gallery";
 import { Icon } from "../../components/Icon";
 import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion } from "../../components/Install";
@@ -376,7 +377,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 						</section>
 					)}
 
-					<Comments d={d} />
+					<Comments items={d.comments} me={d.me} authorId={ext.authorId} next={`/extensions/${ext.slug}`} extension={ext.slug} />
 				</div>
 
 				<aside className="ext-side">
@@ -496,88 +497,3 @@ const UNPUBLISHED = {
 	rejected: "This extension was not accepted.",
 	published: "",
 };
-
-function Comments({ d }: { d: Route.ComponentProps["loaderData"] }) {
-	const post = useFetcher<typeof action>();
-	const error = post.data && "error" in post.data ? post.data.error : null;
-	return (
-		<section aria-labelledby="comments-title">
-			<h2 id="comments-title">Comments {d.comments.length > 0 && <span className="hint">({d.comments.length})</span>}</h2>
-			{d.me ? (
-				<post.Form
-					method="post"
-					className="comment-form"
-					data-track="comment"
-					data-track-extension={d.ext.slug}
-					key={post.data && "posted" in post.data ? d.comments.length : "form"}>
-					<label className="sr" htmlFor="comment-body">
-						Your comment
-					</label>
-					<textarea
-						id="comment-body"
-						name="body"
-						required
-						minLength={2}
-						maxLength={2000}
-						placeholder="Share how you use it, a question for the author, or a problem you hit."
-						aria-invalid={!!error}
-					/>
-					<div className="row">
-						<span className="hint">Plain text. Be kind, the author does this for free.</span>
-						<button className="btn primary" name="intent" value="comment" disabled={post.state !== "idle"}>
-							{post.state !== "idle" ? "Posting…" : "Post comment"}
-						</button>
-					</div>
-					{error && (
-						<p className="error-text" role="alert">
-							{error}
-						</p>
-					)}
-				</post.Form>
-			) : (
-				<p className="hint">
-					<Link to={`/login?next=/extensions/${d.ext.slug}%23comments-title`}>Sign in</Link> to comment.
-				</p>
-			)}
-			{d.comments.length > 0 ? (
-				<ol className="comments">
-					{d.comments.map((c) => (
-						<li key={c.id} className="comment">
-							{c.avatarUrl ? (
-								<img className="avatar" src={c.avatarUrl} width="36" height="36" alt="" loading="lazy" referrerPolicy="no-referrer" />
-							) : (
-								<span className="avatar" style={{ width: 36, height: 36 }} />
-							)}
-							<div>
-								<header>
-									<Link to={`/u/${c.username}`}>{c.username}</Link>
-									{c.userId === d.ext.authorId && <span className="tag">Author</span>}
-									{c.role !== "user" && <span className="tag">{c.role === "admin" ? "Admin" : "Moderator"}</span>}
-									<time dateTime={new Date(c.createdAt).toISOString()}>{date(c.createdAt)}</time>
-									{d.me && (d.me.id === c.userId || d.me.mod) && <DeleteComment id={c.id} />}
-								</header>
-								<p>{c.body}</p>
-							</div>
-						</li>
-					))}
-				</ol>
-			) : (
-				<p className="hint" style={{ marginTop: 16 }}>
-					No comments yet.
-				</p>
-			)}
-		</section>
-	);
-}
-
-function DeleteComment({ id }: { id: number }) {
-	const f = useFetcher();
-	return (
-		<f.Form method="post">
-			<input type="hidden" name="id" value={id} />
-			<button className="btn quiet" name="intent" value="delete-comment" aria-label="Delete this comment" disabled={f.state !== "idle"}>
-				<Icon name="trash" size={16} />
-			</button>
-		</f.Form>
-	);
-}

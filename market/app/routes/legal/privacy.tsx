@@ -54,8 +54,8 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				</p>
 				<h3>What you publish</h3>
 				<p>
-					Your extensions (texts, picture links, video link, repository link, versions read from the repository), your likes and your comments, each with its date. Your
-					extensions and comments are public, and your likes are counted publicly. Pictures and logos you upload through the site are converted to WebP and stored on Imgur
+					Your extensions (texts, picture links, video link, repository link, versions read from the repository), your likes, your ratings and your comments, each with its date. Your
+					extensions and comments are public, your likes are counted publicly, and your ratings count toward the public average. Pictures and logos you upload through the site are converted to WebP and stored on Imgur
 					(see Third parties), or on our own server when Imgur refuses them. We keep SVG files on our own server, along with SVG files linked from GitHub, GitLab or
 					Discord. We delete them when you remove them, delete the
 					extension or delete your account. Legal basis: the contract.
@@ -127,7 +127,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 
 				<h2>How long we keep it</h2>
 				<ul>
-					<li>Your account, extensions, likes and comments: until you delete them or your account.</li>
+					<li>Your account, extensions, likes, ratings and comments: until you delete them or your account.</li>
 					<li>Sessions: 30 days, or until you sign out.</li>
 					<li>Review messages: as long as the extension. The moderation log: as long as the site runs.</li>
 					<li>Suggestions from the app: as long as we keep the Discord channel they arrive in.</li>

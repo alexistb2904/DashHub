@@ -1,7 +1,7 @@
 import { Form, Link } from "react-router";
 import { env } from "../../../server/env";
 import { listShares } from "../../../server/share-store";
-import { type Kind, SORTS, type Sort, readSort } from "../../../server/shares";
+import { type Kind, SORTS, type Sort, ratingText, readSort } from "../../../server/shares";
 import { Icon } from "../../components/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
 import { count, crumbs, itemList, seo } from "../../seo";
@@ -127,6 +127,13 @@ export default function Shares({ loaderData: d }: Route.ComponentProps) {
 												{count(s.downloads)}
 												<span className="sr">downloads</span>
 											</span>
+											{s.ratings > 0 && s.rating != null && (
+												<span title={ratingText(s.rating, s.ratings)}>
+													<Icon name="starFill" size={15} />
+													<span aria-hidden="true">{s.rating.toFixed(1)}</span>
+													<span className="sr">{ratingText(s.rating, s.ratings)}</span>
+												</span>
+											)}
 											{s.flags && s.flags.risky.length > 0 && (
 												<span title="Runs actions that reach outside DashHub">
 													<Icon name="alert" size={15} />

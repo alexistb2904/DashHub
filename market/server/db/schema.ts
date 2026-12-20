@@ -1,6 +1,7 @@
 import type { Dependency } from "../../app/dependencies";
 import type { Flags, Preview } from "../shares";
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, smallint, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 export const role = pgEnum("role", ["user", "moderator", "admin"]);
 export const status = pgEnum("status", ["pending", "changes", "published", "hidden", "rejected"]);
@@ -208,6 +209,38 @@ export const shares = pgTable(
 		updatedAt: stamp("updated_at").notNull().defaultNow(),
 	},
 	(t) => [index().on(t.kind, t.blocked), index().on(t.authorId)]
+);
+
+export const shareComments = pgTable(
+	"share_comments",
+	{
+		id: serial("id").primaryKey(),
+		shareId: integer("share_id")
+			.notNull()
+			.references(() => shares.id, { onDelete: "cascade" }),
+		userId: integer("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		body: text("body").notNull(),
+		createdAt: stamp("created_at").notNull().defaultNow(),
+	},
+	(t) => [index().on(t.shareId, t.createdAt)]
+);
+
+export const shareRatings = pgTable(
+	"share_ratings",
+	{
+		userId: integer("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		shareId: integer("share_id")
+			.notNull()
+			.references(() => shares.id, { onDelete: "cascade" }),
+		stars: smallint("stars").notNull(),
+		createdAt: stamp("created_at").notNull().defaultNow(),
+		updatedAt: stamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [primaryKey({ columns: [t.userId, t.shareId] }), index().on(t.shareId), check("share_ratings_stars", sql`${t.stars} between 1 and 5`)]
 );
 
 /** Pictures uploaded to Imgur. The delete hash is the only way to take one down again. */

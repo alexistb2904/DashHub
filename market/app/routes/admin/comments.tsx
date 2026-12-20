@@ -1,8 +1,9 @@
-import { and, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { Form, Link, useFetcher } from "react-router";
 import { log } from "../../../server/audit";
 import { requireModerator } from "../../../server/auth";
-import { comments, db, extensions, users } from "../../../server/db";
+import { comments, db, extensions, shareComments, shares, users } from "../../../server/db";
+import { KINDS } from "../../../server/shares";
 import { Ago, Head, Pager, UserCell, query } from "../../components/admin";
 import { Icon } from "../../components/Icon";
 import type { Route } from "./+types/comments";
@@ -14,15 +15,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const sp = new URL(request.url).searchParams;
 	const q = sp.get("q")?.trim().slice(0, 80) ?? "";
 	const slug = sp.get("extension")?.trim() || "";
+	const share = sp.get("share")?.trim() || "";
 	const userId = Number(sp.get("user")) || 0;
 	const page = Math.max(1, Number(sp.get("page")) || 1);
-	const filters: (SQL | undefined)[] = [
-		q ? ilike(comments.body, `%${q.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
-		slug ? eq(extensions.slug, slug) : undefined,
-		userId ? eq(comments.userId, userId) : undefined,
-	];
-	const where = and(...filters);
-	const [rows, [{ total }]] = await Promise.all([
+	const words = q ? `%${q.replace(/[%_\\]/g, "\\$&")}%` : "";
+	const extWhere = share ? sql`false` : and(words ? ilike(comments.body, words) : undefined, slug ? eq(extensions.slug, slug) : undefined, userId ? eq(comments.userId, userId) : undefined);
+	const shareWhere = slug ? sql`false` : and(words ? ilike(shareComments.body, words) : undefined, share ? eq(shares.slug, share) : undefined, userId ? eq(shareComments.userId, userId) : undefined);
+	const upTo = page * SIZE;
+	const [extRows, shareRows, [{ extTotal }], [{ shareTotal }]] = await Promise.all([
 		db
 			.select({
 				id: comments.id,
@@ -33,21 +33,46 @@ export async function loader({ request }: Route.LoaderArgs) {
 				avatarUrl: users.avatarUrl,
 				slug: extensions.slug,
 				title: extensions.title,
+				kind: sql<"extension" | "theme" | "widget">`'extension'`,
 			})
 			.from(comments)
 			.innerJoin(users, eq(users.id, comments.userId))
 			.innerJoin(extensions, eq(extensions.id, comments.extensionId))
-			.where(where)
+			.where(extWhere)
 			.orderBy(desc(comments.createdAt), desc(comments.id))
-			.limit(SIZE)
-			.offset((page - 1) * SIZE),
+			.limit(upTo),
 		db
-			.select({ total: sql<number>`count(*)::int` })
+			.select({
+				id: shareComments.id,
+				body: shareComments.body,
+				createdAt: shareComments.createdAt,
+				userId: users.id,
+				username: users.username,
+				avatarUrl: users.avatarUrl,
+				slug: shares.slug,
+				title: shares.title,
+				kind: sql<"extension" | "theme" | "widget">`${shares.kind}::text`,
+			})
+			.from(shareComments)
+			.innerJoin(users, eq(users.id, shareComments.userId))
+			.innerJoin(shares, eq(shares.id, shareComments.shareId))
+			.where(shareWhere)
+			.orderBy(desc(shareComments.createdAt), desc(shareComments.id))
+			.limit(upTo),
+		db
+			.select({ extTotal: sql<number>`count(*)::int` })
 			.from(comments)
 			.innerJoin(extensions, eq(extensions.id, comments.extensionId))
-			.where(where),
+			.where(extWhere),
+		db
+			.select({ shareTotal: sql<number>`count(*)::int` })
+			.from(shareComments)
+			.innerJoin(shares, eq(shares.id, shareComments.shareId))
+			.where(shareWhere),
 	]);
-	const scope = slug ? (rows[0]?.title ?? slug) : userId ? (rows[0]?.username ?? "this user") : null;
+	const rows = [...extRows, ...shareRows].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(upTo - SIZE, upTo);
+	const total = extTotal + shareTotal;
+	const scope = slug || share ? (rows[0]?.title ?? (slug || share)) : userId ? (rows[0]?.username ?? "this user") : null;
 	return {
 		rows: rows.map((r) => ({ ...r, user: { id: r.userId, username: r.username, avatarUrl: r.avatarUrl } })),
 		total,
@@ -55,6 +80,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		pages: Math.max(1, Math.ceil(total / SIZE)),
 		q,
 		slug,
+		share,
 		userId,
 		scope,
 	};
@@ -62,7 +88,20 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
 	const me = await requireModerator(request);
-	const id = Number((await request.formData()).get("id"));
+	const form = await request.formData();
+	const id = Number(form.get("id"));
+	if (form.get("kind") === "share") {
+		const [row] = await db
+			.select({ body: shareComments.body, userId: users.id, username: users.username, slug: shares.slug })
+			.from(shareComments)
+			.innerJoin(users, eq(users.id, shareComments.userId))
+			.innerJoin(shares, eq(shares.id, shareComments.shareId))
+			.where(eq(shareComments.id, id));
+		if (!row) return { ok: true };
+		await db.delete(shareComments).where(eq(shareComments.id, id));
+		await log(me.id, "delete-comment", { type: "user", id: row.userId, label: row.username }, `On ${row.slug}: ${row.body.slice(0, 300)}`);
+		return { ok: true };
+	}
 	const [row] = await db
 		.select({ body: comments.body, userId: users.id, username: users.username, slug: extensions.slug })
 		.from(comments)
@@ -76,13 +115,13 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function AdminComments({ loaderData: d }: Route.ComponentProps) {
-	const current = { q: d.q || undefined, extension: d.slug || undefined, user: d.userId || undefined, page: d.page };
+	const current = { q: d.q || undefined, extension: d.slug || undefined, share: d.share || undefined, user: d.userId || undefined, page: d.page };
 	const to = (change: Record<string, string | number | undefined>) => query("/admin/comments", current, change);
 	return (
 		<>
 			<Head
 				title="Comments"
-				sub={d.scope ? `Comments ${d.slug ? "on" : "by"} ${d.scope}, newest first.` : "Every comment on the site, newest first. Deleting one is logged."}>
+				sub={d.scope ? `Comments ${d.slug || d.share ? "on" : "by"} ${d.scope}, newest first.` : "Every comment on the site, newest first. Deleting one is logged."}>
 				{d.scope && (
 					<Link className="btn" to="/admin/comments">
 						Show all comments
@@ -92,6 +131,7 @@ export default function AdminComments({ loaderData: d }: Route.ComponentProps) {
 			<div className="filters">
 				<Form method="get" role="search">
 					{current.extension && <input type="hidden" name="extension" value={current.extension} />}
+					{current.share && <input type="hidden" name="share" value={current.share} />}
 					{current.user && <input type="hidden" name="user" value={current.user} />}
 					<label className="sr" htmlFor="cq">
 						Search comments
@@ -116,7 +156,11 @@ export default function AdminComments({ loaderData: d }: Route.ComponentProps) {
 							</thead>
 							<tbody>
 								{d.rows.map((c) => (
-									<Row key={c.id} c={c} on={to({ extension: c.slug, user: undefined, page: undefined })} />
+									<Row
+										key={`${c.kind}-${c.id}`}
+										c={c}
+										on={to(c.kind === "extension" ? { extension: c.slug, share: undefined, user: undefined, page: undefined } : { share: c.slug, extension: undefined, user: undefined, page: undefined })}
+									/>
 								))}
 							</tbody>
 						</table>
@@ -147,7 +191,7 @@ function Row({ c, on }: { c: Route.ComponentProps["loaderData"]["rows"][number];
 			<td>
 				<Link to={on}>{c.title}</Link>
 				<span className="sub">
-					<Link to={`/extensions/${c.slug}#comments-title`}>See it on the page</Link>
+					<Link to={`${c.kind === "extension" ? "/extensions" : KINDS[c.kind].path}/${c.slug}#comments-title`}>See it on the page</Link>
 				</span>
 			</td>
 			<td className="muted">
@@ -156,6 +200,7 @@ function Row({ c, on }: { c: Route.ComponentProps["loaderData"]["rows"][number];
 			<td className="num">
 				<f.Form method="post">
 					<input type="hidden" name="id" value={c.id} />
+					{c.kind !== "extension" && <input type="hidden" name="kind" value="share" />}
 					<button className="btn quiet" aria-label={`Delete the comment by ${c.user.username}`}>
 						<Icon name="trash" size={16} />
 						Delete

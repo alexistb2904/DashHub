@@ -2,11 +2,10 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { canModerate, getUser } from "./auth";
 import { PRIVATE, json } from "./api";
 import { cached, forget, limited } from "./cache";
-import { db, shares, users } from "./db";
+import { db, shareComments, shareRatings, shares, users } from "./db";
 import { shareDownloads } from "./downloads";
 import { env } from "./env";
 import { KINDS, type Kind, type Sort } from "./shares";
-
 
 const TTL = 60_000;
 
@@ -28,6 +27,8 @@ export const listShares = (kind: Kind, q: string, sort: Sort) =>
 				flags: shares.flags,
 				preview: shares.preview,
 				author: users.username,
+				rating: sql<number | null>`(select round(avg(r.stars), 1)::float8 from share_ratings r where r.share_id = ${shares.id})`,
+				ratings: sql<number>`(select count(*)::int from share_ratings r where r.share_id = ${shares.id})`,
 			})
 			.from(shares)
 			.innerJoin(users, eq(users.id, shares.authorId))
@@ -51,6 +52,31 @@ export const getShare = (slug: string) =>
 			.where(eq(shares.slug, slug));
 		return row ?? null;
 	});
+
+export const listShareComments = (shareId: number) =>
+	db
+		.select({
+			id: shareComments.id,
+			body: shareComments.body,
+			createdAt: shareComments.createdAt,
+			userId: shareComments.userId,
+			username: users.username,
+			avatarUrl: users.avatarUrl,
+			role: users.role,
+		})
+		.from(shareComments)
+		.innerJoin(users, eq(users.id, shareComments.userId))
+		.where(eq(shareComments.shareId, shareId))
+		.orderBy(desc(shareComments.createdAt))
+		.limit(200);
+
+export async function shareRating(shareId: number) {
+	const [row] = await db
+		.select({ rating: sql<number | null>`round(avg(${shareRatings.stars}), 1)::float8`, ratings: sql<number>`count(*)::int` })
+		.from(shareRatings)
+		.where(eq(shareRatings.shareId, shareId));
+	return row;
+}
 
 export const forgetShares = () => forget("share:");
 
@@ -78,6 +104,8 @@ export const apiItem = (r: Row) => ({
 	author: r.author,
 	image: r.image,
 	downloads: r.downloads,
+	rating: r.rating,
+	ratings: r.ratings,
 	createdAt: r.createdAt.toISOString(),
 	revision: r.revision,
 	updatedAt: r.updatedAt.toISOString(),
@@ -106,7 +134,7 @@ export async function shareResponse(request: Request, slug: string, download: bo
 	const headers: Record<string, string> = { "cache-control": row.open ? DATA_CACHE : PRIVATE, etag: tag };
 	if (row.open && request.headers.get("if-none-match") === tag) return new Response(null, { status: 304, headers });
 	if (!download) {
-		const item = apiItem({ ...share, image: share.images[0] ?? null, author: author.username });
+		const item = apiItem({ ...share, ...(await shareRating(share.id)), image: share.images[0] ?? null, author: author.username });
 		return json({ ...item, data: share.data }, { headers });
 	}
 	if (row.open && !limited(request, `share:${share.id}`, 1, 60 * 60_000)) shareDownloads.add(share.id);

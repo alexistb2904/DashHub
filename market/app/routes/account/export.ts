@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 import { requireUser } from "../../../server/auth";
-import { comments, db, extensions, likes, reviewMessages, uploads } from "../../../server/db";
+import { comments, db, extensions, likes, reviewMessages, shareComments, shareRatings, shares, uploads } from "../../../server/db";
 import type { Route } from "./+types/export";
 
 /** Everything stored about the signed-in person, as one JSON file (GDPR right of access). */
 export async function loader({ request }: Route.LoaderArgs) {
 	const user = await requireUser(request);
-	const [exts, liked, said, review, pictures] = await Promise.all([
+	const [exts, liked, said, review, pictures, shareSaid, rated] = await Promise.all([
 		db.select().from(extensions).where(eq(extensions.authorId, user.id)),
 		db.select({ extension: extensions.slug, at: likes.createdAt }).from(likes).innerJoin(extensions, eq(extensions.id, likes.extensionId)).where(eq(likes.userId, user.id)),
 		db
@@ -20,8 +20,18 @@ export async function loader({ request }: Route.LoaderArgs) {
 			.innerJoin(extensions, eq(extensions.id, reviewMessages.extensionId))
 			.where(eq(reviewMessages.userId, user.id)),
 		db.select({ url: uploads.url, at: uploads.createdAt }).from(uploads).where(eq(uploads.userId, user.id)),
+		db
+			.select({ share: shares.slug, kind: shares.kind, body: shareComments.body, at: shareComments.createdAt })
+			.from(shareComments)
+			.innerJoin(shares, eq(shares.id, shareComments.shareId))
+			.where(eq(shareComments.userId, user.id)),
+		db
+			.select({ share: shares.slug, kind: shares.kind, stars: shareRatings.stars, at: shareRatings.createdAt, updated_at: shareRatings.updatedAt })
+			.from(shareRatings)
+			.innerJoin(shares, eq(shares.id, shareRatings.shareId))
+			.where(eq(shareRatings.userId, user.id)),
 	]);
-	const body = JSON.stringify({ exported_at: new Date(), account: user, extensions: exts, likes: liked, comments: said, review_messages: review, uploads: pictures }, null, 2);
+	const body = JSON.stringify({ exported_at: new Date(), account: user, extensions: exts, likes: liked, comments: said, share_comments: shareSaid, ratings: rated, review_messages: review, uploads: pictures }, null, 2);
 	return new Response(body, {
 		headers: {
 			"content-type": "application/json; charset=utf-8",
