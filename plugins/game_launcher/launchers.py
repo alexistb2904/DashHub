@@ -387,7 +387,39 @@ def gog_game(gid, values):
             "args": str(values.get("launchParam") or ""), "cwd": str(values.get("workingDir") or "") or None}
 
 
+def galaxy_installed(db):
+    """The GOG games GOG Galaxy installed, from its database, in the shape of the Windows registry entries gog_game reads."""
+    import sqlite3
+
+    if not Path(db).is_file():
+        return {}
+    try:
+        con = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=1)
+    except sqlite3.Error:
+        return {}
+    try:
+        rows = con.execute("SELECT i.productId, i.installationPath, d.title FROM InstalledBaseProducts i "
+                           "LEFT JOIN LimitedDetails d ON d.productId = i.productId").fetchall()
+    except sqlite3.Error:
+        return {}
+    finally:
+        con.close()
+    return {str(gid): {"path": str(path), "gameName": str(title or Path(str(path)).stem)} for gid, path, title in rows if gid and path}
+
+
+def mac_app(folder):
+    folder = Path(folder)
+    if folder.suffix == ".app":
+        return folder
+    try:
+        return next(iter(sorted(folder.glob("*.app"))), None)
+    except OSError:
+        return None
+
+
 def gog_registry():
+    if sys.platform == "darwin":
+        return galaxy_installed(galaxy_db())
     if sys.platform != "win32":
         return {}
     try:
@@ -423,7 +455,8 @@ def gog_launch(game):
     if game.get("exe"):
         exe = Path(game["exe"])
         return exe, game.get("args") or "", Path(game["cwd"]) if game.get("cwd") else exe.parent
-    return None
+    app = mac_app(folder) if sys.platform == "darwin" else None
+    return (app, "", app.parent) if app else None
 
 
 def heroic_folders(home=None, platform=None):
@@ -450,6 +483,8 @@ def heroic_times(text):
 
 
 def galaxy_db():
+    if sys.platform == "darwin":
+        return Path("/Users/Shared/GOG.com/Galaxy/Storage/galaxy-2.0.db")
     return Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "GOG.com" / "Galaxy" / "storage" / "galaxy-2.0.db"
 
 

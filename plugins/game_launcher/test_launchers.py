@@ -186,6 +186,20 @@ def parser_tests(home):
     con.commit()
     con.close()
     assert launchers.galaxy_times(galaxy) == {"1207658924": (1700000000, 754)} and launchers.galaxy_times(home / "none.db") == {}
+    assert launchers.galaxy_installed(galaxy) == {} and launchers.galaxy_installed(home / "none.db") == {}
+    con = sqlite3.connect(galaxy)
+    con.executescript("CREATE TABLE InstalledBaseProducts (productId INTEGER, installationPath TEXT); CREATE TABLE LimitedDetails (productId INTEGER, title TEXT);"
+                      "INSERT INTO InstalledBaseProducts VALUES (1207658924, '/Applications/Unreal Gold.app'), (42, '/Games/Untitled');"
+                      "INSERT INTO LimitedDetails VALUES (1207658924, 'Unreal Gold');")
+    con.commit()
+    con.close()
+    installed = launchers.galaxy_installed(galaxy)
+    assert installed == {"1207658924": {"path": "/Applications/Unreal Gold.app", "gameName": "Unreal Gold"},
+                         "42": {"path": "/Games/Untitled", "gameName": "Untitled"}}
+    assert launchers.gog_game("1207658924", installed["1207658924"])["name"] == "Unreal Gold"
+    write(home / "GOG" / "Quake.app" / "Contents" / "Info.plist", b"")
+    assert launchers.mac_app(home / "GOG") == home / "GOG" / "Quake.app" and launchers.mac_app(home / "none") is None
+    assert launchers.mac_app(home / "GOG" / "Quake.app") == home / "GOG" / "Quake.app"
     big = home / "sized"
     write(big / "a" / "b" / "data.pak", b"")
     with open(big / "a" / "b" / "data.pak", "r+b") as f:
