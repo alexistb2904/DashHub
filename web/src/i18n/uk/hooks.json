@@ -25,5 +25,21 @@
   "hooks.install_for": "Установити для {list}",
   "hooks.hooks_on_for": "Хуки встановлено для {list}",
   "hooks.manage": "Керувати",
-  "hooks.other_agents": "Інші агенти ({n})"
+  "hooks.other_agents": "Інші агенти ({n})",
+  "hooks.turn_on_hooks_in_cline": "У Cline увімкніть хуки в Settings, Features, а потім увімкніть кожен хук DashHub на вкладці Hooks.",
+  "hooks.reload_pi": "Виконайте /reload у Pi або перезапустіть його, щоб завантажити розширення.",
+  "hooks.wsl_title": "Агенти у WSL",
+  "hooks.wsl_hint": "Claude Code і Codex у WSL теж можуть з'являтися тут. У списку лише дистрибутиви, запущені зараз.",
+  "hooks.wsl_done": "Хуки встановлено. Відкрийте нову сесію у WSL, щоб завантажити їх. Codex один раз попросить їм довіритися.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "Claude Code на іншому ПК",
+  "hooks.other_pcs_hint": "Стежте за сесіями Claude Code на іншому ПК у вашій мережі та відповідайте тут на його запити. Додайте ПК, а потім вставте на ньому його налаштування.",
+  "hooks.pc_name": "Назва ПК",
+  "hooks.pc_name_example": "Робочий ноутбук",
+  "hooks.name_the_pc_first": "Спочатку дайте ПК назву.",
+  "hooks.add_pc": "Додати ПК",
+  "hooks.paste_these_settings": "На {name} відкрийте ~/.claude/settings.json і додайте ці хуки поруч із наявними. Потім відкрийте там нову сесію Claude Code.",
+  "hooks.settings_for": "Налаштування для {name}",
+  "hooks.key_shown_once": "Ключ у цих налаштуваннях показано лише зараз, і він передається вашою мережею без шифрування. Видаліть ПК, щоб вимкнути його.",
+  "hooks.remove_pc": "Видалити"
 }

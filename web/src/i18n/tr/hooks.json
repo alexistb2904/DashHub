@@ -25,5 +25,21 @@
   "hooks.install_for": "{list} için yükle",
   "hooks.hooks_on_for": "Hook'lar yüklü: {list}",
   "hooks.manage": "Yönet",
-  "hooks.other_agents": "Diğer ajanlar ({n})"
+  "hooks.other_agents": "Diğer ajanlar ({n})",
+  "hooks.turn_on_hooks_in_cline": "Cline'da Settings, Features altında hook'ları aç, ardından Hooks sekmesinde her DashHub hook'unu etkinleştir.",
+  "hooks.reload_pi": "Uzantıyı yüklemek için Pi'de /reload çalıştır ya da Pi'yi yeniden başlat.",
+  "hooks.wsl_title": "WSL'deki ajanlar",
+  "hooks.wsl_hint": "WSL'de çalışan Claude Code ve Codex de burada görünebilir. Yalnızca şu an çalışan dağıtımlar listelenir.",
+  "hooks.wsl_done": "Hook'lar kuruldu. Yüklemek için WSL'de yeni bir oturum aç. Codex onlara güvenmeni bir kez ister.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "Başka bir PC'deki Claude Code",
+  "hooks.other_pcs_hint": "Ağındaki başka bir PC'nin Claude Code oturumlarını izle ve isteklerini buradan yanıtla. PC'yi ekle, ardından ayarlarını o PC'ye yapıştır.",
+  "hooks.pc_name": "PC adı",
+  "hooks.pc_name_example": "Ofis dizüstüsü",
+  "hooks.name_the_pc_first": "Önce PC'ye bir ad ver.",
+  "hooks.add_pc": "PC'yi ekle",
+  "hooks.paste_these_settings": "{name} üzerinde ~/.claude/settings.json dosyasını aç ve bu hook'ları mevcut olanların yanına ekle. Sonra orada yeni bir Claude Code oturumu başlat.",
+  "hooks.settings_for": "{name} için ayarlar",
+  "hooks.key_shown_once": "Bu ayarlardaki anahtar yalnızca şimdi gösterilir ve ağında şifrelenmeden dolaşır. Kapatmak için PC'yi kaldır.",
+  "hooks.remove_pc": "Kaldır"
 }

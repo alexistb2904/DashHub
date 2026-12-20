@@ -25,5 +25,21 @@
   "hooks.install_for": "为 {list} 安装",
   "hooks.hooks_on_for": "已为 {list} 安装 Hook",
   "hooks.manage": "管理",
-  "hooks.other_agents": "其他智能体 ({n})"
+  "hooks.other_agents": "其他智能体 ({n})",
+  "hooks.turn_on_hooks_in_cline": "在 Cline 的 Settings、Features 中打开钩子，然后在 Hooks 标签页中逐个打开 DashHub 钩子。",
+  "hooks.reload_pi": "在 Pi 中运行 /reload 或重新启动它，以加载扩展。",
+  "hooks.wsl_title": "WSL 中的智能体",
+  "hooks.wsl_hint": "在 WSL 中运行的 Claude Code 和 Codex 也可以显示在这里。只列出正在运行的发行版。",
+  "hooks.wsl_done": "钩子已安装。在 WSL 中开始新会话即可加载。Codex 会请你信任一次。",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "另一台电脑上的 Claude Code",
+  "hooks.other_pcs_hint": "在这里查看你网络中另一台电脑的 Claude Code 会话并回应它的请求。先添加这台电脑，再把设置粘贴到那台电脑上。",
+  "hooks.pc_name": "电脑名称",
+  "hooks.pc_name_example": "办公室笔记本",
+  "hooks.name_the_pc_first": "请先给电脑起个名字。",
+  "hooks.add_pc": "添加电脑",
+  "hooks.paste_these_settings": "在 {name} 上打开 ~/.claude/settings.json，把这些钩子添加到你已有的钩子旁边。然后在那里开始新的 Claude Code 会话。",
+  "hooks.settings_for": "{name} 的设置",
+  "hooks.key_shown_once": "这些设置中的密钥只在现在显示，并会在你的网络中以未加密的方式传输。移除这台电脑即可停用它。",
+  "hooks.remove_pc": "移除"
 }

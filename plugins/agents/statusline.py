@@ -34,8 +34,14 @@ def chained(raw):
 
 raw = sys.stdin.read()
 port = sys.argv[1] if len(sys.argv) > 1 else "47615"
+body = raw
+if os.environ.get("CLAUDE_CONFIG_DIR"):
+    try:
+        body = json.dumps({**json.loads(raw), "config_dir": os.environ["CLAUDE_CONFIG_DIR"][:1024]})
+    except (ValueError, TypeError):
+        pass
 try:
-    request = urllib.request.Request(f"http://127.0.0.1:{port}/p/agents/statusline", raw.encode("utf-8"), {"Content-Type": "application/json"})
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/p/agents/statusline", body.encode("utf-8"), {"Content-Type": "application/json"})
     urllib.request.urlopen(request, timeout=1)
 except Exception:
     pass

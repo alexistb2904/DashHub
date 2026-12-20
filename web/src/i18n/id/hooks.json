@@ -25,5 +25,21 @@
 	"hooks.install_for": "Pasang untuk {list}",
 	"hooks.hooks_on_for": "Hook terpasang untuk {list}",
 	"hooks.manage": "Kelola",
-	"hooks.other_agents": "Agen lain ({n})"
+	"hooks.other_agents": "Agen lain ({n})",
+	"hooks.turn_on_hooks_in_cline": "Di Cline, nyalakan hook di Settings, Features, lalu nyalakan setiap hook DashHub di tab Hooks.",
+	"hooks.reload_pi": "Jalankan /reload di Pi, atau buka ulang, untuk memuat ekstensinya.",
+	"hooks.wsl_title": "Agen di WSL",
+	"hooks.wsl_hint": "Claude Code dan Codex yang berjalan di WSL juga bisa muncul di sini. Hanya distribusi yang sedang berjalan yang ditampilkan.",
+	"hooks.wsl_done": "Hook terpasang. Buka sesi baru di WSL untuk memuatnya. Codex akan sekali meminta kamu memercayainya.",
+	"hooks.wsl_name": "WSL {name}",
+	"hooks.other_pcs": "Claude Code di PC lain",
+	"hooks.other_pcs_hint": "Ikuti sesi Claude Code dari PC lain di jaringanmu dan jawab permintaannya di sini. Tambahkan PC-nya, lalu tempel pengaturannya di PC itu.",
+	"hooks.pc_name": "Nama PC",
+	"hooks.pc_name_example": "Laptop kantor",
+	"hooks.name_the_pc_first": "Beri nama PC ini dulu.",
+	"hooks.add_pc": "Tambahkan PC",
+	"hooks.paste_these_settings": "Di {name}, buka ~/.claude/settings.json dan tambahkan hook ini di samping yang sudah ada. Lalu buka sesi Claude Code baru di sana.",
+	"hooks.settings_for": "Pengaturan untuk {name}",
+	"hooks.key_shown_once": "Kunci di pengaturan ini hanya ditampilkan sekarang dan melewati jaringanmu tanpa enkripsi. Hapus PC ini untuk mematikannya.",
+	"hooks.remove_pc": "Hapus"
 }

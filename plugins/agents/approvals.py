@@ -4,7 +4,9 @@ from pathlib import Path
 from dashhub import i18n
 
 LOCALES = Path(__file__).parent / "locales"
-SAFE_TOOLS = {"Read", "Glob", "Grep", "LS", "WebFetch", "WebSearch", "TodoWrite", "AskUserQuestion"}
+SAFE_TOOLS = {"Read", "Glob", "Grep", "LS", "WebFetch", "WebSearch", "TodoWrite", "AskUserQuestion", "read_file", "list_directory", "glob",
+              "grep", "search_file_content", "fs_read", "view", "ls"}
+ASKING = {"claude", "opencode", "qwen", "workbuddy", "zcode", "kiro"}
 
 
 def risky(event):
@@ -28,8 +30,11 @@ def choices(agent, event, rules=True):
         "projectSettings": i18n.t("agents.always_allow_for_this_project", LOCALES),
         "userSettings": i18n.t("agents.always_allow_for_my_account", LOCALES),
     }
+    if agent == "opencode" and rules:
+        options.append({"id": "always", "label": i18n.t("agents.allow_for_this_session", LOCALES)})
+        results["always"] = {"behavior": "allow", "remember": "session"}
     suggestions = event.get("permission_suggestions")
-    if agent == "claude" and rules and isinstance(suggestions, list):
+    if agent in ("claude", "zcode") and rules and isinstance(suggestions, list):
         for update in suggestions[:10]:
             if not isinstance(update, dict) or update.get("type") != "addRules" or update.get("behavior") != "allow":
                 continue
@@ -84,7 +89,7 @@ def kind_of(agent, event):
     tool, args = event.get("tool_name"), event.get("tool_input")
     if not isinstance(args, dict):
         return None
-    if tool == "AskUserQuestion" and agent in ("claude", "opencode") and questions(event):
+    if tool == "AskUserQuestion" and agent in ASKING and questions(event):
         return "question"
     if tool == "ExitPlanMode" and agent == "claude" and isinstance(args.get("plan"), str):
         return "plan"
@@ -135,6 +140,21 @@ def answer(agent, event, asked, answers):
         lists.append(picked)
     decision = {"behavior": "allow", "updatedInput": {**event["tool_input"], "answers": joined}}
     return {**decision, "lists": lists} if agent == "opencode" else decision
+
+
+def codex_question(arguments):
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except ValueError:
+            return None
+    found = arguments.get("questions") if isinstance(arguments, dict) else None
+    first = found[0] if isinstance(found, list) and found and isinstance(found[0], dict) else None
+    text = first.get("question") if first else None
+    if not isinstance(text, str) or not text.strip():
+        return None
+    choices = [o["label"].strip()[:60] for o in first.get("options") or [] if isinstance(o, dict) and isinstance(o.get("label"), str)][:4]
+    return {"text": text.strip()[:200], "choices": choices}
 
 
 def plan_choices(event):

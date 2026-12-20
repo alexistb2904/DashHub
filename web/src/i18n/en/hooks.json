@@ -25,5 +25,21 @@
 	"hooks.install_for": "Install for {list}",
 	"hooks.hooks_on_for": "Hooks installed for {list}",
 	"hooks.manage": "Manage",
-	"hooks.other_agents": "Other agents ({n})"
+	"hooks.other_agents": "Other agents ({n})",
+	"hooks.turn_on_hooks_in_cline": "In Cline, turn on hooks in Settings, Features, then switch on each DashHub hook in the Hooks tab.",
+	"hooks.reload_pi": "Run /reload in Pi, or start it again, to load the extension.",
+	"hooks.wsl_title": "Agents in WSL",
+	"hooks.wsl_hint": "Claude Code and Codex running in WSL can show up here too. Only the distributions running now are listed.",
+	"hooks.wsl_done": "Hooks installed. Start a new session in WSL to load them. Codex asks you once to trust them.",
+	"hooks.wsl_name": "WSL {name}",
+	"hooks.other_pcs": "Claude Code on another PC",
+	"hooks.other_pcs_hint": "Follow the Claude Code sessions of another PC on your network and answer its requests here. Add the PC, then paste its settings on it.",
+	"hooks.pc_name": "PC name",
+	"hooks.pc_name_example": "Office laptop",
+	"hooks.name_the_pc_first": "Give the PC a name first.",
+	"hooks.add_pc": "Add the PC",
+	"hooks.paste_these_settings": "On {name}, open ~/.claude/settings.json and add these hooks next to the ones you already have. Then start a new Claude Code session there.",
+	"hooks.settings_for": "Settings for {name}",
+	"hooks.key_shown_once": "The key in these settings is shown only now and travels unencrypted on your network. Remove the PC to turn it off.",
+	"hooks.remove_pc": "Remove"
 }

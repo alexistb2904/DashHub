@@ -25,5 +25,21 @@
   "hooks.install_for": "Installa per {list}",
   "hooks.hooks_on_for": "Hook installati per {list}",
   "hooks.manage": "Gestisci",
-  "hooks.other_agents": "Altri agenti ({n})"
+  "hooks.other_agents": "Altri agenti ({n})",
+  "hooks.turn_on_hooks_in_cline": "In Cline, attiva gli hook in Settings, Features, poi attiva ogni hook di DashHub nella scheda Hooks.",
+  "hooks.reload_pi": "Esegui /reload in Pi, o riavvialo, per caricare l'estensione.",
+  "hooks.wsl_title": "Agenti in WSL",
+  "hooks.wsl_hint": "Anche Claude Code e Codex in WSL possono comparire qui. Sono elencate solo le distribuzioni in esecuzione adesso.",
+  "hooks.wsl_done": "Hook installati. Apri una nuova sessione in WSL per caricarli. Codex ti chiede una volta di fidarti di loro.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "Claude Code su un altro PC",
+  "hooks.other_pcs_hint": "Segui le sessioni di Claude Code di un altro PC della tua rete e rispondi qui alle sue richieste. Aggiungi il PC, poi incolla le sue impostazioni su di esso.",
+  "hooks.pc_name": "Nome del PC",
+  "hooks.pc_name_example": "Portatile dell'ufficio",
+  "hooks.name_the_pc_first": "Prima dai un nome al PC.",
+  "hooks.add_pc": "Aggiungi il PC",
+  "hooks.paste_these_settings": "Su {name}, apri ~/.claude/settings.json e aggiungi questi hook accanto a quelli che hai già. Poi apri lì una nuova sessione di Claude Code.",
+  "hooks.settings_for": "Impostazioni per {name}",
+  "hooks.key_shown_once": "La chiave di queste impostazioni è mostrata solo ora e viaggia in chiaro sulla tua rete. Rimuovi il PC per disattivarla.",
+  "hooks.remove_pc": "Rimuovi"
 }

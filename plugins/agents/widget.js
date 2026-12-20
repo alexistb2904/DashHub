@@ -13,7 +13,10 @@ const status = (s) => t(STATUS[s.status], { who: NAMES[s.agent] });
 const NAMES = {
   claude: "Claude", codex: "Codex", copilot: "Copilot", gemini: "Gemini", cursor: "Cursor",
   muse: "Muse", antigravity: "Antigravity", opencode: "OpenCode", amp: "Amp", hermes: "Hermes",
+  grok: "Grok", qwen: "Qwen", workbuddy: "WorkBuddy", zcode: "ZCode", kiro: "Kiro", kimi: "Kimi",
+  vibe: "Vibe", cline: "Cline", commandcode: "Command Code", droid: "Droid", auggie: "Auggie", pi: "Pi",
 };
+const machineName = (m) => (m.startsWith("wsl:") ? t("agents.wsl_name", { name: m.slice(4) }) : m);
 const ATTENTION = ["approval", "waiting", "error"];
 const hour = (t) => new Date(t * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
@@ -285,6 +288,10 @@ function SessionSheet({ agent, id }) {
           <span class=${`as-dot ${s.status}`} />${status(s)}
           ${s.title && html`<span class="as-project"><${Icon} name="folder" size=${14} />${s.project}</span>`}
           ${s.branch && html`<span class="as-project"><${Icon} name="branch" size=${14} />${s.branch}</span>`}
+          ${s.machine && html`<span class="as-project"><${Icon} name="computer" size=${14} />${machineName(s.machine)}</span>`}
+          ${s.account && html`<span class="as-project"><${Icon} name="user" size=${14} />${s.account}</span>`}
+          ${s.pr && html`<a class="as-project" href=${s.pr.url} target="_blank" rel="noopener noreferrer"><${Icon} name="branch" size=${14} />${t("agents.pr_number", { n: s.pr.number })}</a>`}
+          ${s.background > 0 && html`<span class="as-ctx">${t("agents.background_running", { n: s.background })}</span>`}
           ${s.relay && html`<span class="as-project"><${Icon} name="bot" size=${14} />${t("agents.started_by", { who: s.relay })}</span>`}
           ${s.tokens && html`<span class="as-ctx">${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}</span>`}
           ${s.cost > 0 && html`<span class="as-ctx">${money(s.cost)}</span>`}
@@ -562,7 +569,7 @@ function SessionRow({ s, w }) {
         <span class="ag-dot" />
         <span class="ag-main">
           <span class="ag-project">${s.title || s.project}${running(s) > 0 && html`<span class="ag-subs"><${Icon} name="bot" size=${14} />${running(s)}</span>`}${s.tokens && html`<span class="ag-ctx" title=${t("agents.context_used", { used: kilo(s.tokens.used), size: kilo(s.tokens.size), pct: s.tokens.pct })}>${t("agents.context_pct", { pct: s.tokens.pct })}</span>`}<${Doing} s=${s} /></span>
-          <span class="ag-status">${s.title ? `${s.project} · ` : ""}${status(s)}${s.detail ? `, ${s.detail}` : ""}</span>
+          <span class="ag-status">${s.machine ? `${machineName(s.machine)} · ` : ""}${s.title ? `${s.project} · ` : ""}${status(s)}${s.detail ? `, ${s.detail}` : ""}</span>
         </span>
       </button>
       <button class="ag-x" aria-label=${t("agents.remove_project_from_the_list", { project: s.title || s.project })} onClick=${() => remove(-1)}>

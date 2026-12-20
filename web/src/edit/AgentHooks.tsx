@@ -16,6 +16,18 @@ const AGENTS = [
 	{ id: "opencode", name: "OpenCode", icon: "terminal", approve: true, next: RESTART },
 	{ id: "amp", name: "Amp", icon: "terminal", approve: false, next: RESTART },
 	{ id: "hermes", name: "Hermes Agent", icon: "bot", approve: false, next: "hooks.turn_on_the_plugin_with_hermes" },
+	{ id: "grok", name: "Grok", icon: "terminal", approve: false, next: RESTART },
+	{ id: "qwen", name: "Qwen Code", icon: "terminal", approve: true, next: RESTART },
+	{ id: "workbuddy", name: "WorkBuddy", icon: "terminal", approve: true, next: RESTART },
+	{ id: "zcode", name: "ZCode", icon: "bot", approve: true, next: RESTART },
+	{ id: "kiro", name: "Kiro", icon: "bot", approve: true, next: RESTART },
+	{ id: "kimi", name: "Kimi Code", icon: "terminal", approve: false, next: RESTART },
+	{ id: "vibe", name: "Mistral Vibe", icon: "terminal", approve: false, next: RESTART },
+	{ id: "cline", name: "Cline", icon: "bot", approve: false, next: "hooks.turn_on_hooks_in_cline" },
+	{ id: "commandcode", name: "Command Code", icon: "terminal", approve: false, next: RESTART },
+	{ id: "droid", name: "Factory Droid", icon: "terminal", approve: false, next: RESTART },
+	{ id: "auggie", name: "Auggie", icon: "terminal", approve: false, next: RESTART },
+	{ id: "pi", name: "Pi", icon: "terminal", approve: false, next: "hooks.reload_pi" },
 ] as const;
 type AgentInfo = (typeof AGENTS)[number];
 type Agent = AgentInfo["id"];

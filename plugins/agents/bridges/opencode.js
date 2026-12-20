@@ -76,7 +76,7 @@ export const DashHubPlugin = async ({ directory = "", serverUrl } = {}) => {
       tool_name: String(p.permission || p.type || ""), tool_input: { ...(p.metadata ?? {}), patterns: p.patterns } }, PERMISSION_WAIT);
     const said = decision(out);
     if (said === "ask") return;
-    const reply = said === "allow" ? "once" : "reject";
+    const reply = said === "allow" ? (answer(out)?.remember === "session" ? "always" : "once") : "reject";
     await post([`/permission/${p.id}/reply`, `/api/session/${p.sessionID}/permission/${p.id}/reply`], { reply, decision: reply });
   }
 
