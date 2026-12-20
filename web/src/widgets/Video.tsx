@@ -7,8 +7,7 @@ import { Empty } from "./core";
 
 export const FFMPEG_URL = "https://ffmpeg.org/download.html";
 
-export const videoUrl = (name: unknown) =>
-	typeof name === "string" && /^([0-9a-f]{24}|[0-9a-f]{32})\.(mp4|m4v|mov|webm|mkv|avi)$/.test(name) ? `/videos/${name}` : undefined;
+export const videoUrl = (name: unknown) => (typeof name === "string" && /^([0-9a-f]{24}|[0-9a-f]{32})\.(mp4|m4v|mov|webm|mkv|avi)$/.test(name) ? `/videos/${name}` : undefined);
 
 // Plays only while the tile is on screen: another page, a hidden tab or a screen gone to sleep costs nothing.
 function useShown(el: { current: HTMLElement | null }) {

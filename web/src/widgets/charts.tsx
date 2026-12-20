@@ -336,14 +336,18 @@ function Goal({ w, data }: WidgetProps) {
 					<circle cx="50" cy="50" r="42" pathLength="100" />
 					{ratio > 0 && <circle class="goal-fill" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray={`${ratio * 100} 100`} />}
 				</svg>
-				<span class="goal-pct" data-fit>{format(ratio * 100, "percent")}</span>
+				<span class="goal-pct" data-fit>
+					{format(ratio * 100, "percent")}
+				</span>
 			</span>
 			<span class="goal-text" aria-hidden="true">
 				<span class="value-head">
 					{w.icon && <Icon name={w.icon} size={18} />}
 					<span>{w.label}</span>
 				</span>
-				<span class="goal-value" data-fit>{format(value, w.format, w.unit)}</span>
+				<span class="goal-value" data-fit>
+					{format(value, w.format, w.unit)}
+				</span>
 				<span class="goal-of">{t("hub.of_goal", { goal: format(goal, w.format, w.unit) })}</span>
 			</span>
 		</div>

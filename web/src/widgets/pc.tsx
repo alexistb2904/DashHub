@@ -95,7 +95,12 @@ function SystemCores({ w, data }: WidgetProps) {
 				role="img"
 				aria-label={t("hub.cores_busiest_n", { count: loads.length, n: percent(busiest) })}>
 				{loads.map((v, i) => (
-					<span key={i} class={`core${v >= 85 ? " high" : ""}`} title={`${t("hub.core_n", { n: i + 1 })}, ${percent(v)}`} style={{ "--v": Math.min(100, Math.max(0, v)) / 100 }} />
+					<span
+						key={i}
+						class={`core${v >= 85 ? " high" : ""}`}
+						title={`${t("hub.core_n", { n: i + 1 })}, ${percent(v)}`}
+						style={{ "--v": Math.min(100, Math.max(0, v)) / 100 }}
+					/>
 				))}
 			</span>
 		</div>
