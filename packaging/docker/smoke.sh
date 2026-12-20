@@ -27,9 +27,11 @@ web() { curl -s --noproxy '*' -o /dev/null -w "%{http_code}" "$@"; }
 
 start
 wait_healthy
-# The banner comes just after the port opens, a moment later on a slow arm64 runner.
-for _ in $(seq 1 30); do docker logs "$NAME" 2>&1 | grep -q "DashHub server is running" && break; sleep 1; done
-docker logs "$NAME" 2>&1 | grep -q "DashHub server is running" || fail "no start banner"
+# The banner comes just after the port opens, a moment later on a slow arm64 runner. grep reads the whole log: with -q it
+# stops at the banner, docker logs dies writing the lines after it, and pipefail calls that a failure.
+banner() { docker logs "$NAME" 2>&1 | grep "DashHub server is running" >/dev/null; }
+for _ in $(seq 1 30); do banner && break; sleep 1; done
+banner || fail "no start banner"
 code=$(docker exec "$NAME" cat /data/server/setup-code.txt) || fail "no setup code file"
 [ "$(docker exec "$NAME" id -u)" != "0" ] || fail "the server runs as root"
 [ "$(web "http://127.0.0.1:$PORT/edit")" = "302" ] || fail "the editor is served over plain HTTP"
@@ -41,7 +43,7 @@ jar=$(mktemp)
   -d "{\"code\":\"$code\",\"password\":\"a long smoke password\"}" "https://127.0.0.1:$TLS/api/login")" = "200" ] || fail "setup with the code failed"
 [ "$(web -k -b "$jar" "https://127.0.0.1:$TLS/api/admin/hosting")" = "200" ] || fail "the session does not open the admin API"
 version=$(tr -d '[:space:]' < "$(dirname "$0")/../../server/VERSION")
-curl -fsk --noproxy '*' -b "$jar" "https://127.0.0.1:$TLS/api/admin/updates" | grep -q "\"current\": \"$version\"" || fail "the Updates tab does not show the server version $version"
+curl -fsk --noproxy '*' -b "$jar" "https://127.0.0.1:$TLS/api/admin/updates" | grep "\"current\": \"$version\"" >/dev/null || fail "the Updates tab does not show the server version $version"
 
 started=$(date +%s)
 docker stop -t 20 "$NAME" >/dev/null

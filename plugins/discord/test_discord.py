@@ -116,7 +116,8 @@ class TokenServer:
         return web.json_response(body, status=status)
 
 
-async def until(check, timeout=3):
+# Seconds of room: the Intel Mac runner is slow to answer the fake Discord.
+async def until(check, timeout=15):
     end = time.monotonic() + timeout
     while not check():
         if time.monotonic() > end:
