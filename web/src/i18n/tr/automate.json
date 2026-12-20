@@ -529,5 +529,15 @@
   "automate.api_js_help": "data yanıtı tutar. Widget'larının göstermesi gerekeni döndür. Betik bu PC'de ağ ve dosya erişimi olmadan, varsayılan olarak en fazla bir saniye çalışır (Ayarlar, Performans, API isteği sınırları).",
   "automate.ran_on_name": "{name} üzerinde çalıştırıldı.",
   "automate.api_not_shown": "Henüz hiçbir widget göstermiyor. \"Bir widget'ta göster\"e bas veya bir widget'ın Değişken alanında {name} seç.",
-  "automate.ran_by_server": "Sunucu tarafından çalıştırıldı."
+  "automate.ran_by_server": "Sunucu tarafından çalıştırıldı.",
+  "automate.tpl_hog": "CPU’yu tüketen uygulama",
+  "automate.tpl_hog_desc": "CPU’yu bir dakika boyunca %50’nin üstünde tutan uygulamayı söyler, en fazla 15 dakikada bir.",
+  "automate.tpl_hog_note": "Bir uygulama çok CPU kullanıyor",
+  "automate.tpl_hog_body": "{system.top_cpu.0.name} %{system.top_cpu.0.cpu}",
+  "automate.tpl_unplugged": "Pille çalışan dizüstü",
+  "automate.tpl_unplugged_desc": "Dizüstü fişten çekilir çekilmez ekran parlaklığını %40’a indirir.",
+  "automate.tpl_lowbatt": "Dizüstü pili azaldı",
+  "automate.tpl_lowbatt_desc": "Dizüstü pille çalışırken %20’ye düşünce bilgisayarda uyarır, en fazla 30 dakikada bir.",
+  "automate.tpl_lowbatt_note": "Pilin azalıyor",
+  "automate.tpl_lowbatt_body": "%{system.pc_battery} kaldı"
 }

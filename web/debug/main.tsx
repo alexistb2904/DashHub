@@ -8,6 +8,7 @@ import "../src/widgets/Mixer";
 import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";
+import "../src/widgets/pc";
 import { PageGrid } from "../src/deck/Deck";
 import { Icon } from "../src/core/icons";
 import { allWidgets } from "../src/core/registry";

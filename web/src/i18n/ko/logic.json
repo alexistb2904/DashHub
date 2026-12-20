@@ -519,5 +519,22 @@
   "logic.pin_set": "PIN 코드 정하기",
   "logic.button_text": "버튼 텍스트",
   "logic.remove_this_button": "이 버튼 삭제",
-  "logic.add_a_button": "버튼 추가"
+  "logic.add_a_button": "버튼 추가",
+  "logic.var_top_cpu": "CPU를 가장 많이 쓰는 앱",
+  "logic.var_top_ram": "메모리를 가장 많이 쓰는 앱",
+  "logic.var_ram_mb": "메모리(MB)",
+  "logic.var_cores_load": "코어별 부하",
+  "logic.var_core_max": "가장 바쁜 코어",
+  "logic.var_cpu_mhz": "프로세서 클럭(MHz)",
+  "logic.var_cpu_mhz_max": "프로세서 최대 클럭(MHz)",
+  "logic.var_cpu_watts": "프로세서 전력(W)",
+  "logic.var_gpu_watts": "그래픽 전력(W)",
+  "logic.var_gpu_watts_max": "그래픽 전력 한도(W)",
+  "logic.var_gpu_mhz": "그래픽 클럭(MHz)",
+  "logic.var_on_battery": "배터리 사용 중",
+  "logic.var_pc_battery": "PC 배터리",
+  "logic.var_pc_battery_seconds": "남은 배터리 시간",
+  "logic.var_disk_read": "디스크 읽기(MB/s)",
+  "logic.var_disk_write": "디스크 쓰기(MB/s)",
+  "logic.var_uptime_seconds": "시작 후 경과 시간"
 }

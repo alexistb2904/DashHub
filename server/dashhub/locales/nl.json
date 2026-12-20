@@ -680,5 +680,16 @@
   "core.pin_wrong": "Verkeerde pincode.",
   "core.buttons": "Knoppen",
   "core.pc_notify_buttons_help": "Maximaal 3. Een klik voert de acties van die knop uit en zet de tekst in flow.answer, voor een automatisering op ‘Een waarde verandert’.",
-  "core.answer_within_seconds": "Wachten op antwoord (seconden)"
+  "core.answer_within_seconds": "Wachten op antwoord (seconden)",
+  "core.busiest_core": "Drukste kern",
+  "core.cpu_clock": "CPU-kloksnelheid",
+  "core.cpu_power": "CPU-vermogen",
+  "core.gpu_power": "GPU-vermogen",
+  "core.gpu_clock": "GPU-kloksnelheid",
+  "core.disk_activity": "Schijfactiviteit",
+  "core.laptop_battery": "Laptopaccu",
+  "core.busiest_apps": "Drukste apps",
+  "core.sort_by": "Sorteren op",
+  "core.rows_shown": "Getoonde rijen",
+  "core.cpu_cores": "CPU-kernen"
 }

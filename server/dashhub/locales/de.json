@@ -680,5 +680,16 @@
   "core.pin_wrong": "Falscher PIN-Code.",
   "core.buttons": "Schaltflächen",
   "core.pc_notify_buttons_help": "Bis zu 3. Ein Klick führt die Aktionen dieser Schaltfläche aus und legt ihren Text in flow.answer ab, für eine Automation mit „Ein Wert ändert sich“.",
-  "core.answer_within_seconds": "Auf Antwort warten (Sekunden)"
+  "core.answer_within_seconds": "Auf Antwort warten (Sekunden)",
+  "core.busiest_core": "Stärkster Kern",
+  "core.cpu_clock": "CPU-Takt",
+  "core.cpu_power": "CPU-Leistung",
+  "core.gpu_power": "GPU-Leistung",
+  "core.gpu_clock": "GPU-Takt",
+  "core.disk_activity": "Datenträgeraktivität",
+  "core.laptop_battery": "Laptop-Akku",
+  "core.busiest_apps": "Aktivste Apps",
+  "core.sort_by": "Sortieren nach",
+  "core.rows_shown": "Angezeigte Zeilen",
+  "core.cpu_cores": "CPU-Kerne"
 }

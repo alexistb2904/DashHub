@@ -8,6 +8,7 @@ import "./widgets/Mixer";
 import "./widgets/Video";
 import "./widgets/Stack";
 import "./widgets/charts";
+import "./widgets/pc";
 import { Deck } from "./deck/Deck";
 import { effect } from "@preact/signals";
 import { access, api, connect, deck, loadPlugins, pageIndex, shownPages, watchLink } from "./core/store";

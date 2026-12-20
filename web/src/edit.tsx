@@ -7,6 +7,7 @@ import "./core/fit";
 import "./styles/deck.css";
 import "./styles/edit.css";
 import "./widgets/charts";
+import "./widgets/pc";
 import "./widgets/core";
 import "./widgets/Gallery";
 import "./widgets/Mixer";

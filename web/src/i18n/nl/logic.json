@@ -519,5 +519,22 @@
   "logic.pin_set": "Pincode kiezen",
   "logic.button_text": "Knoptekst",
   "logic.remove_this_button": "Deze knop verwijderen",
-  "logic.add_a_button": "Knop toevoegen"
+  "logic.add_a_button": "Knop toevoegen",
+  "logic.var_top_cpu": "Apps met de meeste CPU",
+  "logic.var_top_ram": "Apps met het meeste geheugen",
+  "logic.var_ram_mb": "Geheugen (MB)",
+  "logic.var_cores_load": "Belasting per kern",
+  "logic.var_core_max": "Drukste kern",
+  "logic.var_cpu_mhz": "Processorsnelheid (MHz)",
+  "logic.var_cpu_mhz_max": "Maximale processorsnelheid (MHz)",
+  "logic.var_cpu_watts": "Processorvermogen (W)",
+  "logic.var_gpu_watts": "Grafisch vermogen (W)",
+  "logic.var_gpu_watts_max": "Limiet grafisch vermogen (W)",
+  "logic.var_gpu_mhz": "Grafische kloksnelheid (MHz)",
+  "logic.var_on_battery": "Op accu",
+  "logic.var_pc_battery": "Pc-accu",
+  "logic.var_pc_battery_seconds": "Resterende accutijd",
+  "logic.var_disk_read": "Schijf lezen (MB/s)",
+  "logic.var_disk_write": "Schijf schrijven (MB/s)",
+  "logic.var_uptime_seconds": "Tijd sinds opstarten"
 }

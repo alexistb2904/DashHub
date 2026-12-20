@@ -680,5 +680,16 @@
   "core.pin_wrong": "PIN 코드가 틀렸습니다.",
   "core.buttons": "버튼",
   "core.pc_notify_buttons_help": "최대 3개. 클릭하면 그 버튼의 동작이 실행되고 텍스트가 flow.answer에 들어갑니다. ‘값이 바뀌면’ 자동화에서 쓸 수 있습니다.",
-  "core.answer_within_seconds": "응답 대기 시간(초)"
+  "core.answer_within_seconds": "응답 대기 시간(초)",
+  "core.busiest_core": "가장 바쁜 코어",
+  "core.cpu_clock": "CPU 클럭",
+  "core.cpu_power": "CPU 전력",
+  "core.gpu_power": "GPU 전력",
+  "core.gpu_clock": "GPU 클럭",
+  "core.disk_activity": "디스크 활동",
+  "core.laptop_battery": "노트북 배터리",
+  "core.busiest_apps": "가장 바쁜 앱",
+  "core.sort_by": "정렬 기준",
+  "core.rows_shown": "표시할 줄 수",
+  "core.cpu_cores": "CPU 코어"
 }

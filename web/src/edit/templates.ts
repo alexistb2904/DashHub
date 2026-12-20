@@ -322,6 +322,17 @@ export const TEMPLATES: Template[] = [
 		cooldown: 86400,
 		actions: [notify(t("automate.tpl_diskfull_note"))],
 	})),
+	automation("hog", "system", "cpu", () => ({
+		trigger: watch([cond("system.top_cpu.0.cpu", ">", "50")], 60),
+		cooldown: 900,
+		actions: [notify(t("automate.tpl_hog_note"), t("automate.tpl_hog_body"))],
+	})),
+	automation("unplugged", "system", "battery", () => ({ trigger: watch([cond("system.on_battery", "true")]), actions: [bright(40)] })),
+	automation("lowbatt", "system", "battery", () => ({
+		trigger: watch([cond("system.on_battery", "true"), cond("system.pc_battery", "<=", "20")]),
+		cooldown: 1800,
+		actions: [pcNote(t("automate.tpl_lowbatt_note"), t("automate.tpl_lowbatt_body"))],
+	})),
 	automation("micwarn", "system", "mic-off", () => ({
 		trigger: watch([cond("windows.mic_muted", "true")]),
 		actions: [desktop(t("automate.tpl_micwarn_note"), "", "bottom-right")],

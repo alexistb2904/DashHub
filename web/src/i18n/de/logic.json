@@ -519,5 +519,22 @@
 	"logic.pin_set": "PIN-Code festlegen",
 	"logic.button_text": "Text der Schaltfläche",
 	"logic.remove_this_button": "Diese Schaltfläche entfernen",
-	"logic.add_a_button": "Schaltfläche hinzufügen"
+	"logic.add_a_button": "Schaltfläche hinzufügen",
+	"logic.var_top_cpu": "Apps mit der höchsten CPU-Last",
+	"logic.var_top_ram": "Apps mit dem meisten Arbeitsspeicher",
+	"logic.var_ram_mb": "Arbeitsspeicher (MB)",
+	"logic.var_cores_load": "Last je Kern",
+	"logic.var_core_max": "Stärkster Kern",
+	"logic.var_cpu_mhz": "Prozessortakt (MHz)",
+	"logic.var_cpu_mhz_max": "Maximaler Prozessortakt (MHz)",
+	"logic.var_cpu_watts": "Prozessorleistung (W)",
+	"logic.var_gpu_watts": "Grafikleistung (W)",
+	"logic.var_gpu_watts_max": "Grafik-Leistungsgrenze (W)",
+	"logic.var_gpu_mhz": "Grafiktakt (MHz)",
+	"logic.var_on_battery": "Im Akkubetrieb",
+	"logic.var_pc_battery": "PC-Akku",
+	"logic.var_pc_battery_seconds": "Restliche Akkulaufzeit",
+	"logic.var_disk_read": "Datenträger lesen (MB/s)",
+	"logic.var_disk_write": "Datenträger schreiben (MB/s)",
+	"logic.var_uptime_seconds": "Zeit seit dem Start"
 }

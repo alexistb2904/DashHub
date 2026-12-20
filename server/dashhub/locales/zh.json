@@ -680,5 +680,16 @@
   "core.pin_wrong": "PIN 码错误。",
   "core.buttons": "按钮",
   "core.pc_notify_buttons_help": "最多 3 个。点击后运行该按钮的动作，并把其文字写入 flow.answer，可用于“某个值发生变化”的自动化。",
-  "core.answer_within_seconds": "等待回答（秒）"
+  "core.answer_within_seconds": "等待回答（秒）",
+  "core.busiest_core": "最忙的核心",
+  "core.cpu_clock": "CPU 频率",
+  "core.cpu_power": "CPU 功耗",
+  "core.gpu_power": "GPU 功耗",
+  "core.gpu_clock": "GPU 频率",
+  "core.disk_activity": "磁盘活动",
+  "core.laptop_battery": "笔记本电池",
+  "core.busiest_apps": "最活跃的应用",
+  "core.sort_by": "排序方式",
+  "core.rows_shown": "显示的行数",
+  "core.cpu_cores": "CPU 核心"
 }

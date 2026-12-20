@@ -529,5 +529,15 @@
 	"automate.api_js_help": "data enthält die Antwort. Gib zurück, was deine Widgets anzeigen sollen. Das Skript läuft auf diesem PC ohne Netzwerk- und Dateizugriff, standardmäßig höchstens eine Sekunde (Einstellungen, Leistung, Grenzen für API-Anfragen).",
 	"automate.ran_on_name": "Auf {name} ausgeführt.",
 	"automate.api_not_shown": "Noch kein Widget zeigt sie an. Drücke \"In einem Widget anzeigen\" oder wähle {name} im Feld Variable eines Widgets.",
-	"automate.ran_by_server": "Vom Server ausgeführt."
+	"automate.ran_by_server": "Vom Server ausgeführt.",
+	"automate.tpl_hog": "App mit hoher CPU-Last",
+	"automate.tpl_hog_desc": "Sagt dir, welche App die CPU eine Minute lang über 50 % hält, höchstens alle 15 Minuten.",
+	"automate.tpl_hog_note": "Eine App braucht viel CPU",
+	"automate.tpl_hog_body": "{system.top_cpu.0.name} bei {system.top_cpu.0.cpu} %",
+	"automate.tpl_unplugged": "Laptop im Akkubetrieb",
+	"automate.tpl_unplugged_desc": "Senkt die Bildschirmhelligkeit auf 40 %, sobald der Laptop vom Strom getrennt wird.",
+	"automate.tpl_lowbatt": "Laptop-Akku fast leer",
+	"automate.tpl_lowbatt_desc": "Warnt dich am PC, wenn der Laptop im Akkubetrieb auf 20 % fällt, höchstens alle 30 Minuten.",
+	"automate.tpl_lowbatt_note": "Dein Akku ist fast leer",
+	"automate.tpl_lowbatt_body": "Noch {system.pc_battery} %"
 }

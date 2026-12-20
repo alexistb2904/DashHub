@@ -519,5 +519,22 @@
   "logic.pin_set": "Задати PIN-код",
   "logic.button_text": "Текст кнопки",
   "logic.remove_this_button": "Прибрати цю кнопку",
-  "logic.add_a_button": "Додати кнопку"
+  "logic.add_a_button": "Додати кнопку",
+  "logic.var_top_cpu": "Застосунки, що найбільше навантажують ЦП",
+  "logic.var_top_ram": "Застосунки, що займають найбільше пам’яті",
+  "logic.var_ram_mb": "Пам’ять (МБ)",
+  "logic.var_cores_load": "Навантаження за ядрами",
+  "logic.var_core_max": "Найзавантаженіше ядро",
+  "logic.var_cpu_mhz": "Частота процесора (МГц)",
+  "logic.var_cpu_mhz_max": "Макс. частота процесора (МГц)",
+  "logic.var_cpu_watts": "Потужність процесора (Вт)",
+  "logic.var_gpu_watts": "Потужність графіки (Вт)",
+  "logic.var_gpu_watts_max": "Ліміт потужності графіки (Вт)",
+  "logic.var_gpu_mhz": "Частота графіки (МГц)",
+  "logic.var_on_battery": "Від батареї",
+  "logic.var_pc_battery": "Батарея ПК",
+  "logic.var_pc_battery_seconds": "Залишок часу батареї",
+  "logic.var_disk_read": "Читання диска (МБ/с)",
+  "logic.var_disk_write": "Запис диска (МБ/с)",
+  "logic.var_uptime_seconds": "Час від запуску"
 }

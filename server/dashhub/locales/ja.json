@@ -680,5 +680,16 @@
   "core.pin_wrong": "PIN コードが違います。",
   "core.buttons": "ボタン",
   "core.pc_notify_buttons_help": "最大 3 つ。クリックするとそのボタンのアクションが実行され、テキストが flow.answer に入ります。「値が変わったとき」の自動化で使えます。",
-  "core.answer_within_seconds": "回答を待つ時間（秒）"
+  "core.answer_within_seconds": "回答を待つ時間（秒）",
+  "core.busiest_core": "最も忙しいコア",
+  "core.cpu_clock": "CPU クロック",
+  "core.cpu_power": "CPU 消費電力",
+  "core.gpu_power": "GPU 消費電力",
+  "core.gpu_clock": "GPU クロック",
+  "core.disk_activity": "ディスクの動作",
+  "core.laptop_battery": "ノート PC のバッテリー",
+  "core.busiest_apps": "よく動いているアプリ",
+  "core.sort_by": "並べ替え",
+  "core.rows_shown": "表示する行数",
+  "core.cpu_cores": "CPU コア"
 }

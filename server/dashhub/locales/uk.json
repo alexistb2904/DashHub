@@ -680,5 +680,16 @@
   "core.pin_wrong": "Неправильний PIN-код.",
   "core.buttons": "Кнопки",
   "core.pc_notify_buttons_help": "До 3. Клік запускає дії цієї кнопки й записує її текст у flow.answer для автоматизації «Змінюється значення».",
-  "core.answer_within_seconds": "Чекати відповіді (секунди)"
+  "core.answer_within_seconds": "Чекати відповіді (секунди)",
+  "core.busiest_core": "Найзавантаженіше ядро",
+  "core.cpu_clock": "Частота ЦП",
+  "core.cpu_power": "Потужність ЦП",
+  "core.gpu_power": "Потужність ГП",
+  "core.gpu_clock": "Частота ГП",
+  "core.disk_activity": "Активність диска",
+  "core.laptop_battery": "Батарея ноутбука",
+  "core.busiest_apps": "Найактивніші застосунки",
+  "core.sort_by": "Сортувати за",
+  "core.rows_shown": "Показувати рядків",
+  "core.cpu_cores": "Ядра ЦП"
 }
