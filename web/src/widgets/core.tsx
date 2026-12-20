@@ -273,7 +273,9 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const display = w.display || "all";
 	const params = withDefaults(meta?.fields, w);
 	const level = brightness ? s.brightness?.levels?.[display] : meta?.value ? lookup(s, meta.value, params) : 0;
-	const remote = Number(level ?? 0);
+	const sent = useRef<number | null>(null);
+	// A level the source cannot read keeps the last one set here: shown as 0, the next drag would start from 0.
+	const remote = level == null ? (sent.current ?? 0) : Number(level);
 	const muted = meta?.muted ? Boolean(lookup(s, meta.muted, params)) : false;
 	const [local, setLocal] = useState<number | null>(null);
 	const drag = useRef<{ from: number; value: number; moved: boolean; x: number; y: number } | null>(null);
@@ -305,6 +307,7 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	};
 	const set = (v: number, final: boolean) => {
 		const next = v < 0.01 ? 0 : v > 0.99 ? 1 : v;
+		sent.current = next;
 		setLocal(next);
 		push(next);
 		clearTimeout(hold.current);

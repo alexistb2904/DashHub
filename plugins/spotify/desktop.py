@@ -210,7 +210,7 @@ class Desktop:
     async def devices(self):
         listed = (await self.cli("devices", "list")).get("devices") or []
         return [{"id": d.get("device_id"), "name": d.get("name") or "", "type": str(d.get("device_type") or "").replace("_", ""),
-                 "is_active": bool(d.get("is_active")), "volume_percent": d.get("volume"), "is_restricted": False,
+                 "is_active": bool(d.get("is_active")), "is_self": bool(d.get("is_self")), "volume_percent": d.get("volume"), "is_restricted": False,
                  "supports_volume": not (d.get("capabilities") or {}).get("disable_volume")}
                 for d in listed if isinstance(d, dict) and d.get("device_id")]
 
@@ -245,7 +245,8 @@ class Desktop:
         now, devices, live = await asyncio.gather(self.cli("now-playing"), self.devices(), self.live())
         current = now.get("currently_playing") if isinstance(now.get("currently_playing"), dict) else {}
         uri = current.get("uri")
-        device = next((d for d in devices if d["is_active"]), {})
+        # After a while paused no device is active, yet the CLI still sets this PC's volume: its level must not read as unknown
+        device = next((d for d in devices if d["is_active"]), None) or next((d for d in devices if d["is_self"]), {})
         if not isinstance(uri, str) or not uri.startswith("spotify:"):
             # no song loaded, yet the volume still works and its slider needs the level
             return {"is_playing": False, "device": device} if device else None
