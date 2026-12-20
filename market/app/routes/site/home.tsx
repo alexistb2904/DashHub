@@ -42,7 +42,7 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 				description: "Turns an Android phone or tablet into a DashHub screen. Pairs over Wi-Fi with the DashHub app on your PC.",
 				url: `${origin}/docs/android`,
 				applicationCategory: "UtilitiesApplication",
-				operatingSystem: "Android 6.0 or later",
+				operatingSystem: "Android 5.0 or later",
 				isAccessibleForFree: true,
 				offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
 				downloadUrl: `${origin}/download#android-companion`,

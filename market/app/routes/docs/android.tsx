@@ -7,7 +7,7 @@ import type { Route } from "./+types/android";
 const PATH = "/docs/android";
 const TITLE = "Control your PC from an Android phone or tablet";
 const SEO_TITLE = "Android App to Control Your PC | DashHub Companion";
-const DESCRIPTION = "The free DashHub Companion turns an Android 6 or later phone or tablet into a touch control panel for your PC. Pair it over Wi-Fi by scanning a code.";
+const DESCRIPTION = "The free DashHub Companion turns an Android 5 or later phone or tablet into a touch control panel for your PC. Pair it over Wi-Fi by scanning a code.";
 const CONTENTS: [string, string][] = [
 	["install", "Get the app"],
 	["pair", "Pair over Wi-Fi"],
@@ -30,7 +30,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		jsonLd: [
 			article(origin, { title: SEO_TITLE, description: DESCRIPTION, path: PATH }),
 			howTo("Pair an Android phone or tablet with DashHub", [
-				{ name: "Install the app", text: "Download the APK from the DashHub download page and open it on the phone or tablet, which needs Android 6 or later." },
+				{ name: "Install the app", text: "Download the APK from the DashHub download page and open it on the phone or tablet, which needs Android 5 or later." },
 				{ name: "Show a pairing code on the PC", text: "In DashHub, open Settings, Companion Apps and choose Pair an Android device." },
 				{ name: "Scan the code", text: "In the app, tap Scan the code and point the camera at the code on the PC, then confirm." },
 				{ name: "Choose what the screen can do", text: "Back on the PC, choose View to show your pages or Control to also make taps work on the PC." },
@@ -50,7 +50,7 @@ export default function AndroidGuide() {
 			actions={<Link className="button primary" to="/download#android-companion">Android download</Link>}>
 			<h2 id="install">Get the app</h2>
 			<p>
-				You need a phone or tablet running Android 6 or later, and DashHub running on your PC. The PC still holds your pages,
+				You need a phone or tablet running Android 5 or later, and DashHub running on your PC. The PC still holds your pages,
 				widgets and actions. The phone only shows them.
 			</p>
 			<p>

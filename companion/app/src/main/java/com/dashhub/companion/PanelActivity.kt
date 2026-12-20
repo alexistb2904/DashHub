@@ -321,6 +321,14 @@ class PanelActivity : ComponentActivity() {
                 }
             }
 
+            // Android 5 only calls this older overload, and only for the main frame.
+            @Deprecated("Deprecated in Java")
+            override fun onReceivedError(view: WebView, errorCode: Int, description: String?, failingUrl: String?) {
+                if (Build.VERSION.SDK_INT >= 23) return
+                reportPanel("WebView connection failed")
+                markDisconnected()
+            }
+
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, error: WebResourceResponse) {
                 if (!request.isForMainFrame) return
                 if (!usbSession && error.statusCode == 403) {
@@ -415,7 +423,7 @@ class PanelActivity : ComponentActivity() {
     private fun applyScreenPin() {
         if (!prefs.optBoolean("pinScreen") || !active || !loaded || pinPrompted) return
         val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE) {
+        if (manager.lockTask() == ActivityManager.LOCK_TASK_MODE_NONE) {
             pinPrompted = true
             runCatching { startLockTask() }
         }
@@ -433,7 +441,7 @@ class PanelActivity : ComponentActivity() {
 
     private fun unpin() {
         val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
+        if (manager.lockTask() == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
         pinPrompted = false
     }
 
@@ -816,7 +824,7 @@ class PanelActivity : ComponentActivity() {
 
     private fun launchRequestedSettings(kind: String): Boolean {
         val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        if (manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) return false
+        if (manager.lockTask() != ActivityManager.LOCK_TASK_MODE_NONE) return false
         return runCatching {
             when (kind) {
                 OPEN_COMPANION_SETTINGS -> openSettings()
@@ -877,7 +885,7 @@ class PanelActivity : ComponentActivity() {
         if (dimReason.isNotEmpty()) pausePanelWork()
         else if (!pageHeld) panel.onResume()
         runCatching {
-            val connectivity = getSystemService(ConnectivityManager::class.java)
+            val connectivity = ContextCompat.getSystemService(this, ConnectivityManager::class.java)
             if (Build.VERSION.SDK_INT >= 26) connectivity?.registerDefaultNetworkCallback(network, handler)
             else connectivity?.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), network)
         }
@@ -937,7 +945,7 @@ class PanelActivity : ComponentActivity() {
         handler.removeCallbacks(probe)
         handler.removeCallbacks(sync)
         handler.removeCallbacks(pixelShift)
-        runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(network) }
+        runCatching { ContextCompat.getSystemService(this, ConnectivityManager::class.java)?.unregisterNetworkCallback(network) }
         if (powerRegistered) {
             unregisterReceiver(power)
             powerRegistered = false
@@ -945,7 +953,7 @@ class PanelActivity : ComponentActivity() {
         if (ownsPanel()) panel.onPause()
         // A dedicated screen that goes dark on power is turned back on when the PC returns.
         if (!usbSession && storage.usageMode() == UsageMode.DEDICATED && health.read().plugged == true &&
-            getSystemService(PowerManager::class.java)?.isInteractive == false)
+            ContextCompat.getSystemService(this, PowerManager::class.java)?.isInteractive == false)
             runCatching { ContextCompat.startForegroundService(this, Intent(this, PcWatchService::class.java).putExtra(PANEL_URL, named.toString())) }
     }
 
@@ -953,7 +961,7 @@ class PanelActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun applyLockScreen() {
         val open = storage.usageMode() == UsageMode.DEDICATED &&
-            getSystemService(KeyguardManager::class.java)?.isKeyguardSecure == false
+            ContextCompat.getSystemService(this, KeyguardManager::class.java)?.isKeyguardSecure == false
         val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
         if (open) window.addFlags(flags) else window.clearFlags(flags)
     }

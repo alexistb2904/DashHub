@@ -1,4 +1,4 @@
-// Chromium 106, the WebView frozen on Android 6, has no oklch() and no relative colours. There the accent and the tile inks
+// Chromium 95, the last WebView on Android 5, has no oklch() and no relative colours. There the accent and the tile inks
 // are worked out here and handed to CSS as hex.
 export const RELATIVE = typeof CSS === "undefined" || CSS.supports("color", "oklch(from red l c h)");
 

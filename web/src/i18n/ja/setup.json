@@ -250,7 +250,7 @@
 	"setup.step_connect": "接続",
 	"setup.device_title": "DashHub をどこに表示しますか?",
 	"setup.device_lead": "PC の近くに置くデバイスを選んでください。ほかのデバイスは、あとで設定から追加できます。",
-	"setup.device_phone_hint": "Android 6 以降の最新の Chrome",
+	"setup.device_phone_hint": "Android 5 以降の最新の Chrome",
 	"setup.device_cast": "Nest Hub または Cast 画面",
 	"setup.want_title": "何を表示したいですか?",
 	"setup.want_lead": "気になるものにチェックを入れてください。DashHub がそれぞれのページを作成し、必要なものをオンにします。すべてエディターで変更できます。",

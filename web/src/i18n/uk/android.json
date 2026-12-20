@@ -132,7 +132,7 @@
 	"android.pair_step_install": "Установіть застосунок",
 	"android.pair_step_scan": "Відскануйте код",
 	"android.pair_step_rights": "Виберіть права",
-	"android.pair_install_text": "Установіть DashHub Companion на телефон або планшет (Android 6 або новіший). Відскануйте цей код його камерою, щоб відкрити сторінку завантаження.",
+	"android.pair_install_text": "Установіть DashHub Companion на телефон або планшет (Android 5 або новіший). Відскануйте цей код його камерою, щоб відкрити сторінку завантаження.",
 	"android.pair_install_hint": "Завантажте файл із розширенням .apk і відкрийте його. Android може попросити дозволити встановлення з браузера.",
 	"android.download_qr_alt": "QR-код сторінки завантаження DashHub Companion",
 	"android.open_download_page": "Відкрити сторінку завантаження",

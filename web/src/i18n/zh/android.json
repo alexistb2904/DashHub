@@ -132,7 +132,7 @@
 	"android.pair_step_install": "获取应用",
 	"android.pair_step_scan": "扫描二维码",
 	"android.pair_step_rights": "选择它能做什么",
-	"android.pair_install_text": "在手机或平板（Android 6 或更高版本）上安装 DashHub Companion。用它的相机扫描此二维码，即可打开下载页面。",
+	"android.pair_install_text": "在手机或平板（Android 5 或更高版本）上安装 DashHub Companion。用它的相机扫描此二维码，即可打开下载页面。",
 	"android.pair_install_hint": "下载以 .apk 结尾的文件并打开。Android 可能会请你允许从浏览器安装应用。",
 	"android.download_qr_alt": "DashHub Companion 下载页面的二维码",
 	"android.open_download_page": "打开下载页面",

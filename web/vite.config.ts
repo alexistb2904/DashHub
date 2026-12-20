@@ -3,14 +3,28 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { DERIVED, plain } from "./src/core/oklch";
 
-// Chromium 106, the WebView frozen on Android 6, has neither color-mix() nor relative colours, and Lightning CSS cannot lower one built on a var().
+// Chromium 95, the last WebView on Android 5, has neither color-mix() nor relative colours, and Lightning CSS cannot lower one built on a var().
+// It also lacks the translate property, and drops a whole rule when one of its selectors uses :has().
 const oldColors = {
   postcssPlugin: "old-colors",
-  Once(root: any, { AtRule }: any) {
+  Once(root: any, { AtRule, list }: any) {
+    root.walkRules((rule: any) => {
+      const has = rule.selectors.filter((s: string) => s.includes(":has("));
+      if (!has.length || has.length === rule.selectors.length) return;
+      rule.before(rule.clone({ selectors: has }));
+      rule.selectors = rule.selectors.filter((s: string) => !s.includes(":has("));
+    });
     root.walkRules((rule: any) => {
       if (rule.parent?.type === "atrule" && /keyframes$/.test(rule.parent.name)) return;
       const groups = new Map<string, any[]>();
       rule.each((decl: any) => {
+        if (decl.type === "decl" && decl.prop === "translate") {
+          const test = "not (translate: 0)";
+          const parts = list.space(decl.value);
+          const value = decl.value.trim() === "none" ? "none" : `${parts.length > 2 ? "translate3d" : "translate"}(${parts.join(", ")})`;
+          groups.set(test, [...(groups.get(test) ?? []), decl.clone({ prop: "transform", value })]);
+          return;
+        }
         if (decl.type !== "decl" || !decl.value.includes("var(") || !decl.value.match(DERIVED)) return;
         const test = /[a-z]+\(\s*from\s/.test(decl.value) ? "not (color: oklch(from red l c h))" : "not (color: color-mix(in srgb, red, red))";
         groups.set(test, [...(groups.get(test) ?? []), decl.clone({ value: plain(decl.value) })]);
@@ -35,7 +49,7 @@ export default defineConfig({
   plugins: [preact()],
   css: { postcss: { plugins: [oldColors] } },
   build: {
-    target: "chrome106",
+    target: "chrome95",
     rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html") } },
   },
   server: { proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos"].map((path) => [path, SERVER])) },

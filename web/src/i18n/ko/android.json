@@ -132,7 +132,7 @@
 	"android.pair_step_install": "앱 받기",
 	"android.pair_step_scan": "코드 스캔",
 	"android.pair_step_rights": "할 수 있는 작업 선택",
-	"android.pair_install_text": "휴대폰이나 태블릿(Android 6 이상)에 DashHub Companion을 설치하세요. 그 기기의 카메라로 이 코드를 스캔하면 다운로드 페이지가 열려요.",
+	"android.pair_install_text": "휴대폰이나 태블릿(Android 5 이상)에 DashHub Companion을 설치하세요. 그 기기의 카메라로 이 코드를 스캔하면 다운로드 페이지가 열려요.",
 	"android.pair_install_hint": ".apk로 끝나는 파일을 다운로드해서 여세요. Android에서 브라우저의 앱 설치를 허용하라고 요청할 수 있어요.",
 	"android.download_qr_alt": "DashHub Companion 다운로드 페이지 QR 코드",
 	"android.open_download_page": "다운로드 페이지 열기",

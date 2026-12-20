@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import android.app.ActivityManager
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
@@ -22,6 +23,14 @@ internal fun holdScreen(awake: String, charging: Boolean, battery: Int?, protect
 
 internal fun isExpandedPanel(availableDp: Int, fontScale: Float): Boolean =
     availableDp >= (680 * fontScale.coerceAtLeast(1f)).toInt()
+
+// Android 5 only says whether a lock is on. DashHub is never device owner, so that lock is screen pinning.
+@Suppress("DEPRECATION")
+internal fun ActivityManager.lockTask() = when {
+    Build.VERSION.SDK_INT >= 23 -> lockTaskModeState
+    isInLockTaskMode -> ActivityManager.LOCK_TASK_MODE_PINNED
+    else -> ActivityManager.LOCK_TASK_MODE_NONE
+}
 
 internal fun Context.isHomeApp(): Boolean {
     if (Build.VERSION.SDK_INT >= 29) return getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_HOME) == true

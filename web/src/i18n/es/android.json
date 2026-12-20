@@ -132,7 +132,7 @@
 	"android.pair_step_install": "Instala la app",
 	"android.pair_step_scan": "Escanea el código",
 	"android.pair_step_rights": "Elige qué puede hacer",
-	"android.pair_install_text": "Instala DashHub Companion en el teléfono o la tablet (Android 6 o posterior). Escanea este código con su cámara para abrir la página de descarga.",
+	"android.pair_install_text": "Instala DashHub Companion en el teléfono o la tablet (Android 5 o posterior). Escanea este código con su cámara para abrir la página de descarga.",
 	"android.pair_install_hint": "Descarga el archivo que termina en .apk y ábrelo. Puede que Android te pida permitir instalaciones desde el navegador.",
 	"android.download_qr_alt": "Código QR de la página de descarga de DashHub Companion",
 	"android.open_download_page": "Abrir la página de descarga",

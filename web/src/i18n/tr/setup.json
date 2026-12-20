@@ -250,7 +250,7 @@
 	"setup.step_connect": "Bağlan",
 	"setup.device_title": "DashHub nerede görünsün?",
 	"setup.device_lead": "PC'nin yanında duracak cihazı seç. Daha fazlasını sonra Ayarlar'dan ekleyebilirsin.",
-	"setup.device_phone_hint": "Android 6 veya üstü, güncel bir Chrome'da",
+	"setup.device_phone_hint": "Android 5 veya üstü, güncel bir Chrome'da",
 	"setup.device_cast": "Nest Hub veya Cast ekranı",
 	"setup.want_title": "Ne görmek istiyorsun?",
 	"setup.want_lead": "Önemsediklerini işaretle. DashHub her biri için bir sayfa oluşturur ve gerekeni açar. Her şeyi düzenleyicide değiştirebilirsin.",

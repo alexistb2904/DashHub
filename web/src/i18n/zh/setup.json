@@ -250,7 +250,7 @@
 	"setup.step_connect": "连接",
 	"setup.device_title": "DashHub 要显示在哪里？",
 	"setup.device_lead": "选择放在电脑旁边的设备。之后可以在设置中添加更多。",
-	"setup.device_phone_hint": "Android 6 及以上，使用最新版 Chrome",
+	"setup.device_phone_hint": "Android 5 及以上，使用最新版 Chrome",
 	"setup.device_cast": "Nest Hub 或 Cast 屏幕",
 	"setup.want_title": "你想看到什么？",
 	"setup.want_lead": "勾选你关心的内容。DashHub 会为每一项创建一个页面，并打开所需的功能。一切都可以在编辑器中更改。",

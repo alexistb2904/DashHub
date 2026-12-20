@@ -5,6 +5,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.File
+import java.security.MessageDigest
+import java.security.cert.CertificateFactory
 
 class CompanionUpdatesTest {
     private val repo = "alexistb2904/DashHub"
@@ -36,6 +39,17 @@ class CompanionUpdatesTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             companionRelease(manifest(hash = "invalid"), 7, repo)
+        }
+    }
+
+    @Test fun bundledRootsAreTheExpectedCertificates() {
+        val expected = mapOf(
+            "isrg_root_x1" to "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",
+            "usertrust_ecc" to "4ff460d54b9c86dabfbcfc5712e0400d2bed3fbc4d4fbdaa86e06adcd2a9ad7a",
+        )
+        for ((name, sha256) in expected) {
+            val cert = File("src/main/res/raw/$name.pem").inputStream().use { CertificateFactory.getInstance("X.509").generateCertificate(it) }
+            assertEquals(name, sha256, MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) })
         }
     }
 }

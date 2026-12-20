@@ -132,7 +132,7 @@
 	"android.pair_step_install": "アプリを入手",
 	"android.pair_step_scan": "コードをスキャン",
 	"android.pair_step_rights": "できることを選ぶ",
-	"android.pair_install_text": "スマートフォンかタブレットに DashHub Companion をインストールします (Android 6 以降)。そのカメラでこのコードをスキャンすると、ダウンロードページが開きます。",
+	"android.pair_install_text": "スマートフォンかタブレットに DashHub Companion をインストールします (Android 5 以降)。そのカメラでこのコードをスキャンすると、ダウンロードページが開きます。",
 	"android.pair_install_hint": "末尾が .apk のファイルをダウンロードして開きます。ブラウザーからのインストールを許可するよう Android から求められる場合があります。",
 	"android.download_qr_alt": "DashHub Companion ダウンロードページの QR コード",
 	"android.open_download_page": "ダウンロードページを開く",

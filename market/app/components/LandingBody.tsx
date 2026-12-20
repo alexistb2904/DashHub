@@ -432,7 +432,7 @@ export function LandingBody() {
 						<ul className="screens">
 							<li>
 								<span>Android phones and tablets</span>
-								<span>DashHub Companion, Android 6 or later</span>
+								<span>DashHub Companion, Android 5 or later</span>
 							</li>
 							<li>
 								<span>iPad and iPhone</span>

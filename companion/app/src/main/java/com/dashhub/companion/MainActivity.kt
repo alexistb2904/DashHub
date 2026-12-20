@@ -1,5 +1,7 @@
 package com.dashhub.companion
 
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityManager
@@ -586,7 +588,7 @@ class MainActivity : AppCompatActivity() {
             else -> getString(R.string.status_checking, host())
         }
         val tone = when {
-            usb || paired && link == Link.LIVE -> getColor(R.color.live)
+            usb || paired && link == Link.LIVE -> ContextCompat.getColor(this, R.color.live)
             paired && link != Link.CHECKING -> color(A.attr.colorError)
             else -> color(M.attr.colorOutline)
         }
@@ -1151,7 +1153,7 @@ class MainActivity : AppCompatActivity() {
 
     // Permissions: the camera scans the pairing code, Do Not Disturb access lets the PC set the phone to silent.
 
-    private fun cameraAllowed() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    private fun cameraAllowed() = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun appDetails() {
         runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
@@ -1160,7 +1162,7 @@ class MainActivity : AppCompatActivity() {
     private fun askCamera() {
         val appPrefs = getSharedPreferences(APP_PREFS, MODE_PRIVATE)
         // Once refused for good, Android no longer shows its prompt: only the app's own settings page can grant it.
-        if (appPrefs.getBoolean("cameraAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) return appDetails()
+        if (appPrefs.getBoolean("cameraAsked", false) && !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.CAMERA)) return appDetails()
         appPrefs.edit().putBoolean("cameraAsked", true).apply()
         camera.launch(Manifest.permission.CAMERA)
     }
@@ -1175,7 +1177,7 @@ class MainActivity : AppCompatActivity() {
             checkSelfPermission(Manifest.permission.TURN_SCREEN_ON) == PackageManager.PERMISSION_GRANTED)
     }
 
-    private fun backgroundAllowed() = getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) != false
+    private fun backgroundAllowed() = Build.VERSION.SDK_INT < 23 || ContextCompat.getSystemService(this, PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) != false
 
     @Suppress("BatteryLife")
     private fun askBackground() {
@@ -1190,9 +1192,9 @@ class MainActivity : AppCompatActivity() {
         val dedicated = store.usageMode() == UsageMode.DEDICATED
         return listOfNotNull(
             Permission("camera", R.string.permission_camera, R.string.permission_camera_hint, cameraAllowed()) { askCamera() },
-            Permission("dnd", R.string.permission_dnd, R.string.permission_dnd_hint, device.dndAllowed()) { device.askDndAccess() },
+            Permission("dnd", R.string.permission_dnd, R.string.permission_dnd_hint, device.dndAllowed()) { device.askDndAccess() }.takeIf { Build.VERSION.SDK_INT >= 23 },
             Permission("screen", R.string.permission_screen, R.string.permission_screen_hint, screenOnAllowed()) { appDetails() }.takeIf { dedicated },
-            Permission("background", R.string.permission_background, R.string.permission_background_hint, backgroundAllowed()) { askBackground() }.takeIf { dedicated },
+            Permission("background", R.string.permission_background, R.string.permission_background_hint, backgroundAllowed()) { askBackground() }.takeIf { dedicated && Build.VERSION.SDK_INT >= 23 },
         )
     }
 
@@ -1261,8 +1263,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun unpin() {
-        val manager = getSystemService(ActivityManager::class.java)
-        if (manager.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
+        val manager = ContextCompat.getSystemService(this, ActivityManager::class.java)!!
+        if (manager.lockTask() == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { stopLockTask() }
     }
 
     private fun forget() {

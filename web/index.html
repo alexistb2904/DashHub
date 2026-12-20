@@ -43,12 +43,19 @@
 		<!-- Replaced as soon as the page starts. Still here after a few seconds means this browser couldn't run it. -->
 		<div id="app">
 			<div class="too-old" role="alert">
-				<p lang="en">This browser is too old for DashHub. Open this page in Chrome or Edge 106 or newer, Firefox 121 or newer, or Safari 17 or newer. On Android, update Android System WebView and Chrome from the Play Store.</p>
+				<p lang="en">This browser is too old for DashHub. Open this page in Chrome or Edge 95 or newer, Firefox 121 or newer, or Safari 17 or newer. On Android, update Android System WebView and Chrome from the Play Store.</p>
 				<p lang="fr">
-					Ce navigateur est trop ancien pour DashHub. Ouvre cette page dans Chrome ou Edge 106 ou plus récent, Firefox 121 ou plus récent, ou Safari 17 ou plus récent. Sur Android, mets à jour Android System WebView et Chrome depuis le Play Store.
+					Ce navigateur est trop ancien pour DashHub. Ouvre cette page dans Chrome ou Edge 95 ou plus récent, Firefox 121 ou plus récent, ou Safari 17 ou plus récent. Sur Android, mets à jour Android System WebView et Chrome depuis le Play Store.
 				</p>
 			</div>
 		</div>
+		<!-- The minifier drops the prefixed animation that WebViews before Chromium 43 need, so a plain script shows the message there. -->
+		<script>
+			setTimeout(function () {
+				var old = document.querySelector(".too-old");
+				if (old) old.style.visibility = "visible";
+			}, 8000);
+		</script>
 		<script type="module" src="/src/hub.tsx"></script>
 	</body>
 </html>

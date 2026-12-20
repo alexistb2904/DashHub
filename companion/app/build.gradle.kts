@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.dashhub.companion"
-        minSdk = 23
+        minSdk = 21
         targetSdk = 36
         versionCode = 13
         versionName = "0.3.7"

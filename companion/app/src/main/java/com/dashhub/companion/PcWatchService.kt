@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import androidx.core.content.ContextCompat
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -32,9 +33,9 @@ class PcWatchService : Service() {
     }
 
     private fun watch(named: java.net.URI) {
-        val power = getSystemService(PowerManager::class.java)
+        val power = ContextCompat.getSystemService(this, PowerManager::class.java)!!
         val cpu = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dashhub:watch").apply { acquire(24 * 3_600_000L) }
-        val wifi = applicationContext.getSystemService(WifiManager::class.java)
+        val wifi = ContextCompat.getSystemService(applicationContext, WifiManager::class.java)
             ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "dashhub:watch")?.apply { acquire() }
         try {
             var down = false

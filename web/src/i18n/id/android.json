@@ -132,7 +132,7 @@
 	"android.pair_step_install": "Dapatkan aplikasinya",
 	"android.pair_step_scan": "Pindai kode",
 	"android.pair_step_rights": "Pilih yang dapat dilakukannya",
-	"android.pair_install_text": "Instal DashHub Companion di ponsel atau tablet (Android 6 atau lebih baru). Pindai kode ini dengan kameranya untuk membuka halaman download.",
+	"android.pair_install_text": "Instal DashHub Companion di ponsel atau tablet (Android 5 atau lebih baru). Pindai kode ini dengan kameranya untuk membuka halaman download.",
 	"android.pair_install_hint": "Download file yang berakhiran .apk, lalu buka. Android mungkin meminta Anda mengizinkan penginstalan dari browser.",
 	"android.download_qr_alt": "Kode QR halaman download DashHub Companion",
 	"android.open_download_page": "Buka halaman download",

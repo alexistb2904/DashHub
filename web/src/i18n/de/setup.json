@@ -250,7 +250,7 @@
 	"setup.step_connect": "Verbinden",
 	"setup.device_title": "Wo soll DashHub erscheinen?",
 	"setup.device_lead": "Wähle das Gerät, das neben deinem PC stehen wird. Weitere kannst du später in den Einstellungen hinzufügen.",
-	"setup.device_phone_hint": "Android 6 oder neuer, in einem aktuellen Chrome",
+	"setup.device_phone_hint": "Android 5 oder neuer, in einem aktuellen Chrome",
 	"setup.device_cast": "Nest Hub oder Cast-Bildschirm",
 	"setup.want_title": "Was möchtest du sehen?",
 	"setup.want_lead": "Hake an, was dir wichtig ist. DashHub erstellt für jedes eine Seite und aktiviert, was dafür nötig ist. Alles lässt sich im Editor ändern.",

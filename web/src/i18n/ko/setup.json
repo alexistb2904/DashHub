@@ -250,7 +250,7 @@
 	"setup.step_connect": "연결",
 	"setup.device_title": "DashHub를 어디에 표시할까요?",
 	"setup.device_lead": "PC 가까이에 둘 기기를 선택하세요. 나중에 설정에서 더 추가할 수 있어요.",
-	"setup.device_phone_hint": "Android 6 이상, 최신 Chrome에서",
+	"setup.device_phone_hint": "Android 5 이상, 최신 Chrome에서",
 	"setup.device_cast": "Nest Hub 또는 Cast 화면",
 	"setup.want_title": "무엇을 보고 싶으세요?",
 	"setup.want_lead": "관심 있는 것을 체크하세요. DashHub가 항목마다 페이지를 만들고 필요한 기능을 켜요. 모든 것은 편집기에서 바꿀 수 있어요.",

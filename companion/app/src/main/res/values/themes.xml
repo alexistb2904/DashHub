@@ -23,7 +23,7 @@
         <item name="colorSurfaceContainerHigh">#25212A</item>
         <item name="colorSurfaceContainerHighest">#2F2A34</item>
         <item name="android:windowBackground">#100E13</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 
@@ -32,7 +32,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_animated</item>
         <item name="windowSplashScreenAnimationDuration">590</item>
         <item name="postSplashScreenTheme">@style/Theme.DashHub</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 </resources>

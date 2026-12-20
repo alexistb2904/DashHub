@@ -1,3 +1,4 @@
+import "./core/legacy";
 import { render } from "preact";
 import "./styles/deck.css";
 import "./core/fit";
@@ -14,6 +15,7 @@ import { homeScreen } from "./core/homescreen";
 
 // This module runs, so the browser is recent enough: a slow start must not show the "too old" page.
 document.querySelector(".too-old")?.remove();
+if (!CSS.supports("container-type", "inline-size")) await import("container-query-polyfill").catch(console.error);
 await loadPlugins().catch(console.error);
 homeScreen();
 connect(true);

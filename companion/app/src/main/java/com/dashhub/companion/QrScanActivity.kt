@@ -1,5 +1,7 @@
 package com.dashhub.companion
 
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -177,8 +179,8 @@ class QrScanActivity : Activity() {
         }
         setContentView(frame)
         updateZoomControls()
-        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.CAMERA), 1)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 1)
         }
     }
 
@@ -208,9 +210,9 @@ class QrScanActivity : Activity() {
 
     private fun startCamera() {
         if (!resumed || !preview.isAvailable || opening || camera != null || legacy != null ||
-            checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
+            ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
         instruction.setText(R.string.scan_instruction)
-        val manager = getSystemService(CameraManager::class.java)
+        val manager = ContextCompat.getSystemService(this, CameraManager::class.java)!!
         val choices = runCatching { ranked(manager) }.getOrDefault(emptyList())
         val attempt = ++generation
         opening = true
@@ -531,13 +533,13 @@ class QrScanActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
-        getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, handler)
+        ContextCompat.getSystemService(this, DisplayManager::class.java)!!.registerDisplayListener(displayListener, handler)
         startCamera()
     }
 
     override fun onPause() {
         resumed = false
-        getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
+        ContextCompat.getSystemService(this, DisplayManager::class.java)!!.unregisterDisplayListener(displayListener)
         stopCamera()
         super.onPause()
     }

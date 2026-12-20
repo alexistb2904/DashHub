@@ -1,6 +1,6 @@
 # DashHub Companion
 
-Turn an Android 6 (API 23) or newer phone or tablet into a dedicated DashHub screen. The PC runs DashHub and serves the dashboard. The companion controls its own display and can reconnect to the same PC. The PC host works on Windows, Linux and macOS.
+Turn an Android 5 (API 21) or newer phone or tablet into a dedicated DashHub screen. The PC runs DashHub and serves the dashboard. The companion controls its own display and can reconnect to the same PC. The PC host works on Windows, Linux and macOS.
 
 ## Build a test APK
 

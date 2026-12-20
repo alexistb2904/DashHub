@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import androidx.core.content.ContextCompat
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -353,7 +354,7 @@ class AppDrawerActivity : AppCompatActivity() {
         query = ""
         searchInput.setText("")
         searchInput.clearFocus()
-        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(searchInput.windowToken, 0)
+        ContextCompat.getSystemService(this, InputMethodManager::class.java)?.hideSoftInputFromWindow(searchInput.windowToken, 0)
         refresh()
     }
 
@@ -464,7 +465,7 @@ class AppDrawerActivity : AppCompatActivity() {
             }
             setOnEditorActionListener { view, action, _ ->
                 if (action != EditorInfo.IME_ACTION_SEARCH) return@setOnEditorActionListener false
-                getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
+                ContextCompat.getSystemService(this@AppDrawerActivity, InputMethodManager::class.java)?.hideSoftInputFromWindow(view.windowToken, 0)
                 true
             }
         }

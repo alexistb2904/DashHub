@@ -109,7 +109,7 @@ if (!ANCHORS && typeof document !== "undefined") {
 	document.addEventListener("toggle", watch, true);
 }
 
-// Chromium 106, the WebView frozen on Android 6, has no popovers. There an open one wears the popover-open class and is opened,
+// Chromium 95, the last WebView on Android 5, has no popovers. There an open one wears the popover-open class and is opened,
 // light dismissed and announced (beforetoggle, toggle) here.
 if (!POPOVERS && typeof document !== "undefined") {
 	const opened = () => Array.from(document.querySelectorAll<HTMLElement>("[popover].popover-open"));

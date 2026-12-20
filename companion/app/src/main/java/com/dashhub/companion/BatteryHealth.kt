@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -87,8 +88,8 @@ internal data class BatteryReading(
 /** A five-minute, on-device rolling sample window. Missing/offline time is never invented. */
 internal class BatteryHealth private constructor(context: Context) {
     private val app = context.applicationContext
-    private val manager = app.getSystemService(BatteryManager::class.java)
-    private val power = app.getSystemService(PowerManager::class.java)
+    private val manager = ContextCompat.getSystemService(app, BatteryManager::class.java)
+    private val power = ContextCompat.getSystemService(app, PowerManager::class.java)
     private val history = app.getSharedPreferences("dashhub_battery_health", Context.MODE_PRIVATE)
     private val chargeControl = ChargeControlStore(app)
     private var cachedBucket = Long.MIN_VALUE
@@ -187,7 +188,7 @@ internal class BatteryHealth private constructor(context: Context) {
 /** API 29-only type isolated so Android 8/9 never instantiate it. */
 @androidx.annotation.RequiresApi(29)
 internal class SystemThermalObserver(context: Context, onChange: () -> Unit) {
-    private val manager = context.getSystemService(PowerManager::class.java)
+    private val manager = ContextCompat.getSystemService(context, PowerManager::class.java)
     private val listener = PowerManager.OnThermalStatusChangedListener { onChange() }
     fun start() { manager?.addThermalStatusListener(listener) }
     fun stop() { manager?.removeThermalStatusListener(listener) }

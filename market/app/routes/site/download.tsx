@@ -346,7 +346,7 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 								</div>
 							</div>
 							<ul className="screen-facts">
-								<li>Android 6 or later, phone or tablet</li>
+								<li>Android 5 or later, phone or tablet</li>
 								<li>Stays on while plugged in, dims when idle</li>
 								{d.android && (
 									<li>

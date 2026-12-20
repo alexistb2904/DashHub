@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import androidx.core.content.ContextCompat
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -106,8 +107,14 @@ internal object CompanionClient {
     }
 }
 
+// Android 5 has no default network handle: the connected network of the active type stands in.
+@Suppress("DEPRECATION")
+private fun ConnectivityManager.defaultCapabilities() = if (Build.VERSION.SDK_INT >= 23) getNetworkCapabilities(activeNetwork)
+    else activeNetworkInfo?.takeIf { it.isConnected }?.let { active -> allNetworks.firstOrNull { getNetworkInfo(it)?.type == active.type } }
+        ?.let(::getNetworkCapabilities)
+
 internal class DeviceState(private val context: Context) {
-    private val audio = context.getSystemService(AudioManager::class.java)
+    private val audio = ContextCompat.getSystemService(context, AudioManager::class.java)
     private val batteryHealth by lazy { BatteryHealth.get(context) }
     @Suppress("DEPRECATION")
     private val appVersion = runCatching {
@@ -125,15 +132,16 @@ internal class DeviceState(private val context: Context) {
         else -> null
     }
 
-    fun dndAllowed() = context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
+    // Before Android 6 there is no Do Not Disturb access to ask for: silent mode needs nothing.
+    fun dndAllowed() = Build.VERSION.SDK_INT < 23 || ContextCompat.getSystemService(context, NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
 
     fun askDndAccess() = runCatching {
         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
 
     fun snapshot(): JSONObject {
-        val manager = context.getSystemService(ConnectivityManager::class.java)
-        val capabilities = manager?.getNetworkCapabilities(manager.activeNetwork)
+        val manager = ContextCompat.getSystemService(context, ConnectivityManager::class.java)
+        val capabilities = manager?.defaultCapabilities()
         val transport = when {
             capabilities == null -> "offline"
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
@@ -149,7 +157,7 @@ internal class DeviceState(private val context: Context) {
             put("charging", battery.plugged ?: JSONObject.NULL)
             put("batteryHealth", batteryHealth.snapshot(battery))
             put("network", transport)
-            put("internet", capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true)
+            put("internet", capabilities?.hasCapability(if (Build.VERSION.SDK_INT >= 23) NetworkCapabilities.NET_CAPABILITY_VALIDATED else NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
             put("ringer", ringer() ?: JSONObject.NULL)
             put("mediaVolume", volume() ?: JSONObject.NULL)
             put("diagnostics", JSONObject().apply {

@@ -250,7 +250,7 @@
 	"setup.step_connect": "Подключение",
 	"setup.device_title": "Где должен появиться DashHub?",
 	"setup.device_lead": "Выберите устройство, которое будет стоять рядом с вашим ПК. Другие можно добавить позже в Настройках.",
-	"setup.device_phone_hint": "Android 6 или новее, в актуальном Chrome",
+	"setup.device_phone_hint": "Android 5 или новее, в актуальном Chrome",
 	"setup.device_cast": "Nest Hub или экран Cast",
 	"setup.want_title": "Что вы хотите видеть?",
 	"setup.want_lead": "Отметьте то, что вам важно. DashHub создаёт страницу для каждого пункта и включает всё необходимое. Всё можно изменить в редакторе.",

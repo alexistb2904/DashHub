@@ -213,15 +213,15 @@ internal class CompanionUpdates private constructor(private val app: Context) {
         return bytes.copyOf(size)
     }
 
-    // GitHub release assets use a Let's Encrypt chain whose ISRG Root X1 Android only trusts from 7.1.1.
+    // GitHub release assets use a Let's Encrypt chain whose ISRG Root X1 Android only trusts from 7.1.1,
+    // and github.com a Sectigo chain whose USERTrust ECC root Android 5.0 lacks.
     private val legacyTls: SSLSocketFactory? by lazy {
         if (Build.VERSION.SDK_INT > 25) return@lazy null
         val store = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
         val system = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
         for (alias in system.aliases()) store.setCertificateEntry(alias, system.getCertificate(alias))
-        app.resources.openRawResource(R.raw.isrg_root_x1).use {
-            store.setCertificateEntry("isrg_root_x1", CertificateFactory.getInstance("X.509").generateCertificate(it))
-        }
+        for ((name, raw) in listOf("isrg_root_x1" to R.raw.isrg_root_x1, "usertrust_ecc" to R.raw.usertrust_ecc))
+            app.resources.openRawResource(raw).use { store.setCertificateEntry(name, CertificateFactory.getInstance("X.509").generateCertificate(it)) }
         val trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
         SSLContext.getInstance("TLS").apply { init(null, trust.trustManagers, null) }.socketFactory
     }

@@ -73,7 +73,7 @@ export default function PhoneStreamDeck() {
 			<h2 id="need">What you need</h2>
 			<ul>
 				<li>A PC running Windows, Linux or macOS on Apple silicon.</li>
-				<li>An Android phone or tablet running Android 6 or later, or any device with a web browser.</li>
+				<li>An Android phone or tablet running Android 5 or later, or any device with a web browser.</li>
 				<li>Both on the same Wi-Fi network.</li>
 			</ul>
 

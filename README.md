@@ -54,7 +54,7 @@ DashHub runs on your PC (Windows, Linux or macOS) and shows pages of widgets and
 
 <img src="docs/media/showcase-free.webp" alt="The Android app is free. So is everything else. An Android phone showing a Claude Code permission request, with a tablet showing the audio mixer behind it" width="100%">
 
-Install DashHub Companion on a phone or tablet running Android 6 or later, scan the QR code the PC shows, and the device becomes a full-screen deck. It pairs over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The app can keep the screen awake while it charges and dim it to a clock or a black screen when nobody touches it. On a tablet that stays on the desk, you can make DashHub the Android Home app.
+Install DashHub Companion on a phone or tablet running Android 5 or later, scan the QR code the PC shows, and the device becomes a full-screen deck. It pairs over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The app can keep the screen awake while it charges and dim it to a clock or a black screen when nobody touches it. On a tablet that stays on the desk, you can make DashHub the Android Home app.
 
 <img src="docs/media/showcase-companion.webp" alt="Set the phone's screen from your PC. The Companion Apps settings in the DashHub editor list a desk phone and an old tablet, next to the display settings: full screen, keep screen awake while charging and active brightness" width="100%">
 

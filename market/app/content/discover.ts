@@ -23,7 +23,7 @@ export const PHONE_QUESTIONS = [
 	{ q: "Is it free?", a: "Yes. DashHub and its Android Companion app are free and open source, with no paid tier and no account." },
 	{
 		q: "Which phones and tablets work?",
-		a: "The Companion app needs Android 6 or later. Anything else with a web browser on your network works too: an iPhone, an iPad, an older Android device or an Amazon Echo Show. The deck is designed for a 1024 × 600 screen, and landscape works best.",
+		a: "The Companion app needs Android 5 or later. Anything else with a web browser on your network works too: an iPhone, an iPad, an older Android device or an Amazon Echo Show. The deck is designed for a 1024 × 600 screen, and landscape works best.",
 	},
 	{
 		q: "Can it stay on all day?",
@@ -234,7 +234,7 @@ export const COMPARISONS = [
 			},
 			{
 				q: "Is there a DashHub app for phones?",
-				a: "Yes, on Android. The free DashHub Companion app (Android 6 or later) pairs over Wi-Fi. On an iPhone or iPad, open the address DashHub shows in the browser.",
+				a: "Yes, on Android. The free DashHub Companion app (Android 5 or later) pairs over Wi-Fi. On an iPhone or iPad, open the address DashHub shows in the browser.",
 			},
 			{
 				q: "Does DashHub run on Linux and macOS?",

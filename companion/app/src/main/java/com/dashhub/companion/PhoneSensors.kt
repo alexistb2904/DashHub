@@ -1,5 +1,6 @@
 package com.dashhub.companion
 
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -7,7 +8,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 
 internal class PhoneSensors(context: Context, private val changed: (urgent: Boolean) -> Unit, private val approached: () -> Unit) : SensorEventListener {
-    private val manager = context.getSystemService(SensorManager::class.java)
+    private val manager = ContextCompat.getSystemService(context, SensorManager::class.java)
     val readings = SensorReadings()
 
     fun start() {
