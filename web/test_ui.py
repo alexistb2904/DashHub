@@ -463,6 +463,178 @@ def check_widget_code(page, base):
     print("widget code: copy, paste with review, size and version limits, shared HTML kept off the network")
 
 
+HTML_MANIFEST = {"actions": [{"do": "flow.delay", "ms": 10, "note": "Wait a moment 640192"}, {"do": "windows.command", "cmd": "calc 640192"}],
+                 "settings": [{"key": "greet", "label": "Greeting 640192", "type": "text", "default": "hello 640192"}]}
+HTML_BODY = ('<b id="out"></b><i id="born"></i><script>document.getElementById("born").textContent = String(Math.random());'
+             'dashhub.on(function (s, o) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",") });'
+             'var t = dashhub.state["media.title"], c = dashhub.state["system.cpu"]; document.onclick = function () { dashhub.press(1) }</script>')
+
+
+def check_html_widget(page, base):
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    widget = {"id": "html-test-551902", "type": "html", "label": "Html test 551902", "x": 0, "y": 0, "w": 2, "h": 2, "html": "<b>empty</b>"}
+    fixture = {**before, "profiles": [], "pages": [{"id": "html-page", "name": "Html test", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}]}
+    writes = f"{base}/api/admin/deck"
+    saved = lambda: page.evaluate("window.DashHub.deck.value.pages[0].widgets[0]")
+    try:
+        assert page.request.put(writes, data=fixture).ok
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Html test 551902,']").click()
+        code = page.get_by_label("HTML, CSS and JavaScript", exact=True)
+        code.fill(HTML_BODY)
+        expect(page.get_by_text("The code calls dashhub.press(), but this widget has no action yet.")).to_be_visible(timeout=10000)
+        code.fill(f'<script type="application/json" id="dashhub">{json.dumps(HTML_MANIFEST)}</script>{HTML_BODY}')
+        add = page.get_by_role("button", name="Add these actions")
+        expect(add).to_be_enabled(timeout=10000)
+        expect(page.locator(".html-asked-list li").nth(1)).to_contain_text("Added switched off")
+        assert not saved().get("actions"), "nothing is added before the owner's click"
+        add.click()
+        page.wait_for_function("""() => { const a = window.DashHub.deck.value.pages[0].widgets[0].actions;
+          return a?.length === 2 && a[0].do === "flow.delay" && a[0].note === "Wait a moment 640192" && !a[0].off
+            && a[1].do === "windows.command" && a[1].off === true && a[1].review === true }""", timeout=10000)
+        expect(page.get_by_text("The code calls dashhub.press(), but this widget has no action yet.")).to_have_count(0)
+        expect(page.get_by_role("button", name="Use these actions")).to_have_count(0)
+
+        greeting = page.get_by_label("Greeting 640192", exact=True)
+        expect(greeting).to_have_value("hello 640192")
+        greeting.fill("hi 640192")
+        stop = page.get_by_role("button", name="Stop sharing media.title", exact=True)
+        expect(stop).to_contain_text("from the code")
+        stop.click()
+        page.get_by_role("button", name="Share media.title again", exact=True).wait_for()
+        page.wait_for_selector(".save.saved")
+        w = saved()
+        assert w["settings"] == {"greet": "hi 640192"} and w["denied"] == ["media.title"], w
+
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w, "actions": [{"do": "flow.delay", "ms": 1}]}]}]}).ok
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Html test 551902,']").click()
+        use = page.get_by_role("button", name="Use these actions")
+        expect(use).to_be_enabled(timeout=10000)
+        expect(page.get_by_text("Wait a moment 640192")).to_be_visible()
+        expect(page.locator(".html-asked-list li").nth(1)).to_contain_text("Added switched off")
+        assert page.evaluate("""() => [...document.querySelectorAll('.html-asked, .html-asked *')].every((e) => e.scrollWidth <= e.clientWidth + 1
+          || getComputedStyle(e).overflowX === 'visible')"""), "the list of actions the code asks for fits the panel"
+        use.click()
+        expect(page.locator(".html-asked")).to_have_count(0, timeout=10000)
+        page.wait_for_function("""() => { const a = window.DashHub.deck.value.pages[0].widgets[0].actions;
+          return a?.length === 2 && a[0].ms === 10 && a[1].off === true && a[1].review === true }""", timeout=10000)
+        if not page.locator(".act-note").count():
+            page.locator(".act-notebtn").first.click()
+        page.locator(".act-note").first.fill("my own note 640192")
+        page.wait_for_function("window.DashHub.deck.value.pages[0].widgets[0].actions[0].note === 'my own note 640192'", timeout=10000)
+        expect(page.locator(".html-asked")).to_have_count(0)
+
+        wake = f'<script type="application/json" id="dashhub">{json.dumps({"actions": [{"do": "network.wake", "device": "nas-640192"}]})}</script>{HTML_BODY}'
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**widget, "html": wake}]}]}).ok
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Html test 551902,']").click()
+        expect(add).to_be_enabled(timeout=10000)
+        assert not saved().get("actions"), "opening a widget never adds the actions of its code"
+        add.click()
+        page.wait_for_function("""() => { const a = window.DashHub.deck.value.pages[0].widgets[0].actions;
+          return a?.length === 1 && a[0].off === true && a[0].review === true }""", timeout=10000)
+        page.wait_for_selector(".save.saved")
+        press = lambda: page.request.post(f"{base}/api/press/{widget['id']}?only=1").json()
+        assert press() == {"client": [], "errors": []}, "an action still under review never runs"
+        page.locator(".act").first.get_by_label("Action on", exact=True).check(force=True)
+        page.wait_for_function("!window.DashHub.deck.value.pages[0].widgets[0].actions[0].off", timeout=10000)
+        page.wait_for_selector(".save.saved")
+        assert press()["errors"], "the action runs once it is switched on (and finds no such device)"
+
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w}]}]}).ok
+        open_loaded(page, f"{base}/")
+        frame = page.frame_locator(".tile[data-type='html'] iframe")
+        expect(frame.locator("#out")).to_have_text("hi 640192|system.cpu", timeout=10000)
+        born = frame.locator("#born").inner_text()
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w, "settings": {"greet": "again 640192"}}]}]}).ok
+        expect(frame.locator("#out")).to_have_text("again 640192|system.cpu", timeout=10000)
+        assert frame.locator("#born").inner_text() == born, "a new setting reaches the page without reloading it"
+    finally:
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    print("custom HTML: actions from the code added on a click and reviewed, settings reach the page, a denied variable stays home")
+
+
+RTC_CALL = ('try { var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:127.0.0.1:PORT" }] }); pc.createDataChannel("x");'
+            ' pc.createOffer().then(function (o) { return pc.setLocalDescription(o) }); SAID("called") } catch (e) { SAID("none") }')
+RTC_KID = "<script>" + RTC_CALL.replace("SAID", "void").replace('"', "'") + "; parent.postMessage('kid 640192', '*')</" + "script>"
+RTC_BODY = ('<b id="out"></b><script type="application/json" id="dashhub">{"permissions": ["webrtc", "camera"]}</script><script>'
+            'var seen = [], note = function (x) { seen.push(x); document.getElementById("out").textContent = seen.join(" ") };'
+            'var said = function (x) { note("page:" + x) };' + RTC_CALL.replace("SAID", "said") + ';'
+            'addEventListener("message", function (e) { if (e.data === "kid 640192") note("kid:ran") });'
+            'var kid = document.createElement("iframe"); kid.srcdoc = ' + json.dumps(RTC_KID).replace("</", "<\\/") + '; document.body.appendChild(kid);'
+            'setTimeout(function () { note("frames:" + window.length); note("done") }, 1500)</script>')
+
+
+def check_shared_webrtc(page, base):
+    # No policy holds WebRTC back, so the shared page is tried for real, against a listener on this machine and nothing else.
+    listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    listener.bind(("127.0.0.1", 0))
+    listener.setblocking(False)
+
+    def arrived(seconds):
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            try:
+                listener.recvfrom(2048)
+                return True
+            except BlockingIOError:
+                page.wait_for_timeout(100)
+        return False
+
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    widget = {"id": "rtc-test-551902", "type": "html", "label": "Rtc test 551902", "x": 0, "y": 0, "w": 2, "h": 2, "shared": True,
+              "html": RTC_BODY.replace("PORT", str(listener.getsockname()[1]))}
+    fixture = {**before, "profiles": [], "pages": [{"id": "rtc-page", "name": "Rtc test", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}]}
+    writes = f"{base}/api/admin/deck"
+    saved = lambda: page.evaluate("window.DashHub.deck.value.pages[0].widgets[0]")
+    has_rtc = control = False
+    try:
+        assert page.request.put(writes, data=fixture).ok
+        open_loaded(page, f"{base}/")
+        shell = page.frame_locator(".tile[data-type='html'] iframe")
+        expect(shell.frame_locator("iframe").locator("#out")).to_have_text("page:none frames:0 done", timeout=20000)
+        inner = shell.locator("iframe").get_attribute("srcdoc")
+        assert "script-src-elem 'nonce-dashhub'" in inner and "<script nonce=dashhub>" in inner, "a javascript: address runs nowhere in a locked page"
+        assert not arrived(3), "a shared page reached the listener through WebRTC, from itself or from a frame it added"
+
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Rtc test 551902,']").click()
+        expect(page.get_by_text("This widget asks to use WebRTC")).to_be_visible(timeout=10000)
+        page.get_by_role("button", name="Not now", exact=True).click()
+        expect(page.get_by_text("WebRTC is off for this widget.")).to_be_visible(timeout=10000)
+        page.wait_for_selector(".save.saved")
+        assert saved().get("refused") == ["webrtc"] and not saved().get("grants"), saved()
+        assert not arrived(2), "refusing WebRTC leaves the editor's preview locked too"
+        page.get_by_role("button", name="Allow", exact=True).click()
+        expect(page.get_by_text("This widget can use WebRTC")).to_be_visible(timeout=10000)
+        page.wait_for_selector(".save.saved")
+        assert saved().get("grants") == ["webrtc"] and not saved().get("refused"), saved()
+        out = page.frame_locator(".ed-grid iframe.html-frame").first.frame_locator("iframe").locator("#out")
+        expect(out).to_contain_text("kid:ran", timeout=20000)
+        has_rtc = "page:called" in out.inner_text()
+        assert has_rtc or page.context.browser.browser_type.name != "chromium", "once allowed, the page gets WebRTC back"
+        # The engine decides which interface it sends from, so the packet of an allowed page is noted, not required.
+        control = has_rtc and arrived(10)
+        page.get_by_role("button", name="Turn off WebRTC", exact=True).click()
+        expect(page.get_by_text("WebRTC is off for this widget.")).to_be_visible(timeout=10000)
+        page.wait_for_selector(".save.saved")
+        assert saved().get("refused") == ["webrtc"] and not saved().get("grants"), saved()
+    finally:
+        listener.close()
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    proof = "its packet arrives once allowed" if control else "this browser has no WebRTC" if not has_rtc else "no packet seen even once allowed, so the silence proves little here"
+    print(f"shared HTML and WebRTC: constructors gone, added frame removed, nothing sent until the owner allows it ({proof})")
+
+
 def main():
     port = free_port()
     with tempfile.TemporaryDirectory() as tmp:
@@ -666,6 +838,8 @@ def main():
                 assert page.evaluate("() => window.DashHub.deck.value.theme.mode") == "sun", "the sunrise to sunset choice is saved"
                 print("light mode: editor and hub readable, text follows the key colour")
                 check_widget_code(page, base)
+                check_html_widget(page, base)
+                check_shared_webrtc(page, base)
                 check_themes(page, base)
         finally:
             if errors:

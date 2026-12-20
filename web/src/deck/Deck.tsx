@@ -576,11 +576,14 @@ function SheetLayer() {
 let updatesTold = false;
 
 function useUpdatesBanner() {
-	const list = state.value.extension_updates as { title: string; to: { version: string } }[] | undefined;
+	const list = [
+		...((state.value.extension_updates ?? []) as { title: string; to: { version: string } }[]).map((u) => `${u.title} ${u.to.version}`),
+		...((state.value.share_updates ?? []) as { title: string }[]).map((u) => u.title),
+	];
 	useEffect(() => {
-		if (updatesTold || !list?.length || banner.value) return;
+		if (updatesTold || !list.length || banner.value) return;
 		updatesTold = true;
-		const names = list.map((u) => `${u.title} ${u.to.version}`).join(", ");
+		const names = list.join(", ");
 		banner.value = {
 			id: "extension-updates",
 			app: "DashHub",
@@ -588,7 +591,7 @@ function useUpdatesBanner() {
 			body: t(hosting.value === "server" ? "hub.ext_updates_body_server" : "hub.ext_updates_body", { names }),
 			time: Date.now() / 1000,
 		};
-	}, [list, banner.value]);
+	}, [list.join("\n"), banner.value]);
 }
 
 export function Deck() {

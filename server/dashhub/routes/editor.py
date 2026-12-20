@@ -373,6 +373,15 @@ async def widget_code_check(req):
         raise web.HTTPBadRequest(text=str(e)) from None
 
 
+@routes.post("/api/admin/widget-code/actions")
+async def widget_code_actions(req):
+    body = await _widget_code_body(req)
+    try:
+        return web.json_response(widget_code.review_actions(body.get("actions"), _host(req)))
+    except ValueError as e:
+        raise web.HTTPBadRequest(text=str(e)) from None
+
+
 @routes.post("/api/admin/run")
 async def admin_run(req):
     return web.json_response(await _host(req).run((await req.json()).get("actions", [])))

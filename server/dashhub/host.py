@@ -675,6 +675,7 @@ class Host:
         cfg = deck.clean(cfg)
         deck.save(cfg)
         self.deck = cfg
+        self.set_state("share_updates", market.share_updates(cfg, self.state.get("share_updates") or []))
         self.usage.changed()
         automations = getattr(self, "automations", None)
         if automations:

@@ -5,8 +5,9 @@ import { Icon } from "../core/icons";
 import { allWidgets, widgetFor } from "../core/registry";
 import { actionMeta, api, deck, plugins, say, type Action, type Widget } from "../core/store";
 import { actionLabels } from "./catalog";
-import { addPreset, copyWidget, dialog, findWidget, isDial, spotUnder, stackOf, storeSlug, type Spot } from "./model";
+import { addPreset, copyWidget, dialog, fetchShare, findWidget, isDial, mutate, spotUnder, stackOf, storeSlug, uid, type ShareOrigin, type Spot } from "./model";
 import { blockedBy, ORIGIN } from "../widgets/core";
+import { keptAnswers, newlyShared, readManifest, sharedPaths } from "../widgets/htmlManifest";
 import { Preview } from "./Code";
 import { Modal } from "./ui";
 
@@ -16,7 +17,7 @@ const GESTURES = ["actions", "holdActions", "doubleActions", "leftActions", "rig
 type Checked = { widget: Widget; review: string[]; missing: string[]; html: boolean; addresses: string[] };
 
 // Where the pasted widget goes: a spot of the grid (a drop from the library) or a point of the screen (a right click).
-export const pasteCode = signal<{ spot?: Spot; screen?: { x: number; y: number }; text?: string } | null>(null);
+export const pasteCode = signal<{ spot?: Spot; screen?: { x: number; y: number }; text?: string; share?: ShareOrigin } | null>(null);
 
 export function parseCode(text: string): Record<string, any> | null {
 	try {
@@ -67,7 +68,7 @@ function* walk(list?: Action[]): Generator<Action> {
 	}
 }
 
-const readable = (id: string) => actionLabels.value.get(id) ?? actionMeta.value.get(id)?.label ?? allWidgets().find((m) => m.type === id)?.label ?? id;
+export const readable = (id: string) => actionLabels.value.get(id) ?? actionMeta.value.get(id)?.label ?? allWidgets().find((m) => m.type === id)?.label ?? id;
 const pluginName = (id: string) => plugins.value.find((p) => p.id === id)?.name ?? id;
 
 export const originOf = (url: string) => {
@@ -92,6 +93,8 @@ const plainAddress = (url: string) => {
 let probes = 0;
 const probeId = (run: number, i: number) => `code-probe-${run}-${i}`;
 const htmlIn = (w: Widget) => [w, ...((w.children as Widget[] | undefined) ?? [])].filter((x) => x.type === "html");
+const asksFor = (w: Widget, permission: string) => readManifest(w.html ?? "").permissions.includes(permission);
+const held = (w: Widget, key: string): string[] => (Array.isArray(w[key]) ? w[key].filter((p: unknown) => typeof p === "string") : []);
 
 // The shared HTML runs in a hidden frame with no network at all for as long as the window is open. Every request the browser
 // refuses is reported, however the code hid or built its address, and joins the list the owner approves.
@@ -100,7 +103,7 @@ function Probe({ w, run }: { w: Widget; run: number }) {
 	return Html ? (
 		<div class="widget-code-probe" aria-hidden="true" inert>
 			{htmlIn(w).map((x, i) => (
-				<Html key={probeId(run, i)} w={{ ...x, id: probeId(run, i), shared: true, allow: undefined }} />
+				<Html key={probeId(run, i)} w={{ ...x, id: probeId(run, i), shared: true, allow: undefined, grants: undefined }} />
 			))}
 		</div>
 	) : null;
@@ -168,6 +171,12 @@ function Summary({ code, out, addresses, probing }: { code: Record<string, any>;
 						<span>{t("editor.widget_code_html_note")}</span>
 					</p>
 				)
+			)}
+			{htmlIn(w).some((x) => asksFor(x, "webrtc")) && (
+				<p class="hint sd-note">
+					<Icon name="alert" size={16} />
+					<span>{t("editor.widget_rtc_paste")}</span>
+				</p>
 			)}
 		</>
 	);
@@ -263,6 +272,7 @@ export function PasteCode() {
 		// Adding past the list is the owner's trust in those origins, and in them only: the policy of the frame refuses any other.
 		const allow = [...new Set(addresses.map(originOf).filter((o): o is string => !!o))];
 		if (allow.length) for (const x of htmlIn(w)) x.allow = allow;
+		if (at.share && text === at.text) for (const x of [w, ...((w.children as Widget[] | undefined) ?? [])]) x.share = at.share;
 		const spot = at.spot ?? (at.screen && spotUnder.find?.(at.screen.x, at.screen.y, w.w, w.h));
 		close();
 		addPreset(w, spot ? { x: spot.x, y: spot.y, mid: spot.mid } : undefined);
@@ -322,6 +332,13 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 	const allowed: string[] = Array.isArray(w.allow) ? w.allow.filter((o: unknown) => typeof o === "string" && ORIGIN.test(o)) : [];
 	const refused = [...new Set((blockedBy.value[w.id] ?? []).map(originOf).filter((o): o is string => !!o && !allowed.includes(o)))];
 	useEffect(() => setSure(false), [w.id, refused.join(" ")]);
+	const reads = w.type === "html" && w.shared ? sharedPaths(w).shared : [];
+	const rtc = w.type === "html" && w.shared && asksFor(w, "webrtc") ? (held(w, "grants").includes("webrtc") ? "on" : held(w, "refused").includes("webrtc") ? "off" : "ask") : null;
+	const answer = (allow: boolean) => {
+		const without = (key: string, add: boolean) => [...held(w, key).filter((p) => p !== "webrtc"), ...(add ? ["webrtc"] : [])];
+		const kept = (list: string[]) => (list.length ? list : undefined);
+		onChange({ grants: kept(without("grants", allow)), refused: kept(without("refused", !allow)) });
+	};
 	return (
 		<>
 			{w.type === "html" && w.shared && (
@@ -338,6 +355,19 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 							))}
 						</ul>
 					)}
+					{reads.length > 0 && (
+						<>
+							<span>{t("editor.widget_shared_reads")}</span>
+							<ul class="import-review widget-code-addresses">
+								{reads.map((p) => (
+									<li key={p}>
+										<Icon name="eye" size={14} />
+										<code dir="ltr">{p}</code>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
 					{refused.length > 0 && (
 						<>
 							<span>{t("editor.widget_blocked")}</span>
@@ -353,6 +383,21 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 								{t(sure ? "editor.confirm_q" : "editor.widget_allow_these")}
 							</button>
 						</>
+					)}
+					{rtc && (
+						<span class="widget-rtc">
+							<span>{t(`editor.widget_rtc_${rtc}`)}</span>
+							{rtc !== "on" && (
+								<button type="button" class="btn small" onClick={() => answer(true)}>
+									{t("editor.widget_review_allow")}
+								</button>
+							)}
+							{rtc !== "off" && (
+								<button type="button" class="btn small ghost" onClick={() => answer(false)}>
+									{t(rtc === "on" ? "editor.widget_rtc_stop" : "access.not_now")}
+								</button>
+							)}
+						</span>
 					)}
 				</div>
 			)}
@@ -391,9 +436,51 @@ function loadSharedWidgets() {
 }
 
 async function sharedCode(slug: string) {
-	const r = await fetch(`/api/admin/shares/${encodeURIComponent(slug)}`);
-	if (!r.ok) throw new Error(t("editor.widget_store_failed"));
-	return JSON.stringify(await r.json(), null, 2);
+	const got = await fetchShare(slug).catch(() => Promise.reject(new Error(t("editor.widget_store_failed"))));
+	return { text: JSON.stringify(got.data, null, 2), share: got.share };
+}
+
+const HTML_CHOICES = ["allow", "denied", "settings", "paths", "transparent"];
+
+// An update takes the new code and keeps where the widget sits, its size and what the owner chose for it.
+function merged(old: Widget, fresh: Widget, share: ShareOrigin): Widget {
+	const next: Widget = { ...fresh, id: old.id, x: old.x, y: old.y, w: old.w, h: old.h, share };
+	if (old.machine) next.machine = old.machine;
+	if (old.type === "html" && fresh.type === "html") {
+		for (const key of HTML_CHOICES) if (old[key] !== undefined) next[key] = old[key];
+		// The owner's actions stay as they are, none included: the widget's settings offer the new ones, an update never switches them on.
+		next.actions = Array.isArray(old.actions) ? old.actions : [];
+		// The owner agreed to what the old code read: a variable the new code newly names waits for them, like a new address does.
+		const more = newlyShared(old, next);
+		if (more.length) next.denied = [...(Array.isArray(next.denied) ? next.denied : []), ...more];
+		Object.assign(next, keptAnswers(old, next.html ?? ""));
+	}
+	if (old.type === "stack" && fresh.type === "stack") {
+		const kids: Widget[] = old.children ?? [];
+		const theirs = kids.filter((c) => c.share?.slug === share.slug);
+		next.children = [
+			...((fresh.children ?? []) as Widget[]).map((c, i) => (theirs[i]?.type === c.type ? merged(theirs[i], c, share) : { ...c, id: uid(), share })),
+			...kids.filter((c) => c.share?.slug !== share.slug),
+		];
+	}
+	return next;
+}
+
+export async function updateSharedWidget(slug: string, targets: string[]) {
+	const { data, share } = await fetchShare(slug);
+	if (!share) throw new Error();
+	const fresh = (await api<Checked>("POST", "/api/admin/widget-code/check", { code: data })).widget;
+	const ids = new Set(targets);
+	const mine = (w: Widget) => ids.has(w.id) && w.share?.slug === slug;
+	mutate((d) => {
+		for (const p of d.pages)
+			p.widgets = p.widgets.map((w) => {
+				if (mine(w)) return merged(w, fresh, share);
+				// A stack never holds a stack: a new code that became one only replaces widgets placed on the page itself.
+				if (w.children && fresh.type !== "stack") w.children = w.children.map((c: Widget) => (mine(c) ? merged(c, fresh, share) : c));
+				return w;
+			});
+	}, true);
 }
 
 function SharedCard({ item }: { item: SharedWidget }) {
@@ -404,7 +491,7 @@ function SharedCard({ item }: { item: SharedWidget }) {
 		if (shown) return setShown(null);
 		setShown("busy");
 		try {
-			const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: await sharedCode(item.slug) });
+			const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: (await sharedCode(item.slug)).text });
 			setShown({ ...out.widget, id: `store-${item.slug}`, x: 0, y: 0 });
 		} catch (e) {
 			setShown(null);
@@ -413,9 +500,9 @@ function SharedCard({ item }: { item: SharedWidget }) {
 	};
 	const add = async () => {
 		try {
-			const text = await sharedCode(item.slug);
+			const { text, share } = await sharedCode(item.slug);
 			dialog.value = null;
-			pasteCode.value = { text };
+			pasteCode.value = { text, share };
 		} catch (e) {
 			fail(e);
 		}
@@ -425,7 +512,7 @@ function SharedCard({ item }: { item: SharedWidget }) {
 		if (flags.html && !asking) return setAsking(true);
 		setAsking(false);
 		try {
-			say(t((await writeClipboard(await sharedCode(item.slug))) ? "editor.widget_store_copied" : "editor.widget_code_copy_failed"));
+			say(t((await writeClipboard((await sharedCode(item.slug)).text)) ? "editor.widget_store_copied" : "editor.widget_code_copy_failed"));
 		} catch (e) {
 			fail(e);
 		}

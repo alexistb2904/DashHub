@@ -813,8 +813,9 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 		h: 4,
 		fields: [
 			text("html", "hub.html_code", { kind: "code", default: HTML_EXAMPLE, help: "hub.html_code_help" }),
-			{ key: "paths", label: "hub.html_paths", kind: "paths", default: [], help: "hub.html_paths_help" },
-			{ key: "actions", label: "hub.html_actions", kind: "actions", help: "hub.html_actions_help" },
+			{ key: "settings", label: "hub.html_settings", kind: "htmlsettings" },
+			{ key: "paths", label: "hub.html_paths", kind: "htmlpaths", help: "hub.html_paths_help" },
+			{ key: "actions", label: "hub.html_actions", kind: "htmlactions", help: "hub.html_actions_help" },
 			bool("transparent", "hub.html_transparent", false),
 		],
 	},

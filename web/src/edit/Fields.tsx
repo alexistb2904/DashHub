@@ -10,6 +10,7 @@ import { editorPlugins } from "./catalog";
 import { CodeField } from "./Code";
 import { DevicesField } from "./DevicesField";
 import { GameLibrariesField } from "./GameLibraries";
+import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { fuzzy } from "./search";
@@ -415,6 +416,9 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			</div>
 		);
 	}
+	if (f.kind === "htmlsettings") return <HtmlSettings field={f} values={values} onChange={onChange} />;
+	if (f.kind === "htmlpaths") return <HtmlPaths field={f} values={values} onChange={onChange} />;
+	if (f.kind === "htmlactions") return <HtmlActions field={f} values={values} onChange={onChange} />;
 	if (f.kind === "buttons") return <ButtonsField field={f} value={Array.isArray(value) ? value : []} set={set} />;
 	if (f.kind === "rules") {
 		return (

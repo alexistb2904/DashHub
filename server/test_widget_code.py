@@ -128,6 +128,41 @@ assert card["addresses"] == ["https://cdn-884213.invalid/a.png", "//api-884213.i
 assert widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>local 884213</b>"}}, host)["addresses"] == []
 sneaky = widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>884213</b>", "allow": ["https://evil-884213.invalid"]}}, host)["widget"]
 assert "allow" not in sneaky and sneaky["shared"], "pasted code never approves its own origins"
+granted = {"type": "html", "html": "<b>rtc 884213</b>", "shared": True, "grants": ["webrtc"], "refused": ["webrtc"]}
+for pasted in (widget_code.check({"dashhub_widget": 1, "widget": granted}, host)["widget"], widget_code.export(granted, host)["widget"],
+               widget_code.check({"dashhub_widget": 1, "widget": {"type": "stack", "children": [granted]}}, host)["widget"]["children"][0]):
+    assert "grants" not in pasted and "refused" not in pasted, "shared code never carries an answer to what it asks its owner"
+forged = widget_code.check({"dashhub_widget": 1, "widget": {"type": "button", "share": {"slug": "sun-clock-4821", "revision": 1}}}, host)["widget"]
+assert "share" not in forged and "share" not in widget_code.export({"type": "button", "share": {"slug": "sun-clock-4821", "revision": 2}}, host)["widget"], "the store origin is never shared nor pasted"
 refused('{"dashhub_widget":1,"widget":{"type":"button","looks":[{"conds":[' + '{"conds":[' * 400 + "]}" * 400 + "]}]}}", "core.widget_code_invalid")
 refused("[" * 5000, "core.widget_code_invalid")
+
+asked = [{"do": "ops.note", "text": "asked 551902", "note": "Say hello", "off": False, "review": False},
+         {"do": "windows.command", "cmd": "calc 551902", "off": False},
+         {"do": "flow.if", "then": [{"do": "windows.lock"}]}, "junk", {"do": 5}] + [{"do": "ops.note"}] * 40
+reviewed = widget_code.review_actions(asked, host)
+first, command, branch = reviewed["actions"][:3]
+assert len(reviewed["actions"]) == widget_code.MAX_ACTIONS, "a code asks for a bounded number of actions"
+assert first == {"do": "ops.note", "text": "asked 551902", "note": "Say hello", "off": False}, "a plain action keeps its text and its note"
+assert command["off"] is True and command["review"] is True, "the code alone never switches a sensitive action on"
+assert branch["then"][0]["off"] is True and "off" not in branch, "a sensitive action inside a branch waits too"
+assert set(reviewed["review"]) == {"windows.command", "windows.lock"}, reviewed["review"]
+assert asked[1]["off"] is False, "the review works on a copy"
+for bad in ("media.toggle", None, [{"do": "ops.note", "then": 5}], [{"do": "ops.note", "branches": 7}]):
+    try:
+        widget_code.review_actions(bad, host)
+        raise AssertionError(f"{bad!r} was accepted")
+    except ValueError as e:
+        assert str(e) == widget_code.i18n.t("core.widget_code_invalid")
+
+
+class Clip(Ops):
+    id = "clipboard"
+
+
+host.plugins["clipboard"] = Clip(host, None)
+held = widget_code.review_actions([{"do": "clipboard.read", "name": "grab551902"}, {"do": "clipboard.clear"}], host)
+assert held["actions"][0]["off"] is True and held["review"] == ["clipboard.read"] and "off" not in held["actions"][1], "a page never reads the clipboard on its own say"
+grab = widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>grab551902</b>", "actions": [{"do": "clipboard.read"}]}}, host)
+assert grab["widget"]["actions"][0]["off"] is True and grab["review"] == ["clipboard.read"], "nor does a pasted widget"
 print("widget code: ok")

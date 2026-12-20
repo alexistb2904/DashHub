@@ -86,6 +86,7 @@ jobs:
                   node --test web/tests/idle.test.mjs
                   node --test web/tests/theme.test.mjs
                   node --test web/tests/looks.test.mjs
+                  node --test web/tests/htmlManifest.test.mjs
                   python web/test_ui.py
                   python web/test_dynamic_lyrics.py
 

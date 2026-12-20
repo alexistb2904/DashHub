@@ -118,7 +118,6 @@ function deduplicate(categories: Category[]): Category[] {
 const HOME: Record<string, [string, string]> = {
 	rings: ["windows", "system.stats"],
 	web: ["websites", "websites.status"],
-	html: ["websites", "web"],
 	"games.programs": ["core", "button"],
 };
 

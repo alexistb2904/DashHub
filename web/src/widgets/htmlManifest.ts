@@ -1,0 +1,139 @@
+// What the code of a Custom HTML widget declares in <script type="application/json" id="dashhub">. That block is plain data the
+// browser never runs, and it is read here as text: anything malformed is dropped field by field, nothing throws.
+import type { Action } from "../core/store";
+
+export type SettingType = "text" | "number" | "bool" | "select" | "color" | "path";
+export type HtmlSetting = { key: string; label: string; type: SettingType; default: unknown; min?: number; max?: number; step?: number; options?: [string, string][] };
+export type HtmlManifest = { actions: Action[]; settings: HtmlSetting[]; permissions: string[] };
+
+const MAX_ACTIONS = 32;
+const MAX_SETTINGS = 24;
+const MAX_OPTIONS = 50;
+const KEY = /^[a-z][a-z0-9_]{0,31}$/i;
+const PATH = /^[a-z_][\w-]*(?:\.[\w%-]+)*$/i;
+const TYPES: SettingType[] = ["text", "number", "bool", "select", "color", "path"];
+// What shared code may ask its owner for. An entry that is not listed here grants nothing and is dropped.
+const PERMISSIONS = ["webrtc"];
+const OPENER = /<script\b([^>]{0,300})>/gi;
+
+const attr = (attrs: string, name: string) => {
+	const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(attrs);
+	return m ? (m[1] ?? m[2] ?? m[3]).trim() : undefined;
+};
+const isManifest = (attrs: string) => attr(attrs, "id") === "dashhub" && attr(attrs, "type")?.toLowerCase() === "application/json";
+// Linear on purpose: a lazy match of every <script ... </script> pair is quadratic on code with many openers and no closer.
+function manifestBlock(code: string): { start: number; end: number; body: string } | undefined {
+	for (const m of code.matchAll(OPENER)) {
+		if (!isManifest(m[1])) continue;
+		const from = m.index! + m[0].length;
+		const close = /<\/script\s*>/gi;
+		close.lastIndex = from;
+		const c = close.exec(code);
+		return c ? { start: m.index!, end: c.index + c[0].length, body: code.slice(from, c.index) } : undefined;
+	}
+}
+const isObject = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
+const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
+
+function option(o: unknown): [string, string] | undefined {
+	if (typeof o === "string") return [o.slice(0, 500), o.slice(0, 60)];
+	if (Array.isArray(o) && typeof o[0] === "string") return [o[0].slice(0, 500), (typeof o[1] === "string" ? o[1] : o[0]).slice(0, 60)];
+}
+
+function setting(s: unknown): HtmlSetting | undefined {
+	if (!isObject(s) || typeof s.key !== "string" || !KEY.test(s.key) || !TYPES.includes(s.type)) return;
+	const out: HtmlSetting = { key: s.key, label: (text(s.label, 60) ?? "").trim() || s.key, type: s.type, default: undefined };
+	if (s.type === "number") for (const k of ["min", "max", "step"] as const) if (finite(s[k])) out[k] = s[k];
+	if (s.type === "select") {
+		const options = (Array.isArray(s.options) ? s.options : []).map(option).filter((o): o is [string, string] => !!o);
+		out.options = options.filter(([v], i) => options.findIndex(([x]) => x === v) === i).slice(0, MAX_OPTIONS);
+		if (!out.options.length) return;
+	}
+	out.default = fit(out, s.default) ?? fit(out, undefined, true);
+	return out;
+}
+
+function fit(s: HtmlSetting, v: unknown, fallback = false): unknown {
+	switch (s.type) {
+		case "number": {
+			const n = finite(v) ? v : fallback ? (s.min ?? 0) : undefined;
+			return n === undefined ? undefined : Math.min(s.max ?? Infinity, Math.max(s.min ?? -Infinity, n));
+		}
+		case "bool":
+			return typeof v === "boolean" ? v : fallback ? false : undefined;
+		case "select":
+			return s.options!.some(([x]) => x === v) ? v : fallback ? s.options![0][0] : undefined;
+		case "path":
+			return typeof v === "string" && v.length <= 200 && PATH.test(v) ? v : fallback ? "" : undefined;
+		case "color":
+			return typeof v === "string" && v && v.length <= 80 ? v : fallback ? "" : undefined;
+		default:
+			return typeof v === "string" ? v.slice(0, 500) : fallback ? "" : undefined;
+	}
+}
+
+export function readManifest(code: string): HtmlManifest {
+	const out: HtmlManifest = { actions: [], settings: [], permissions: [] };
+	const block = manifestBlock(code);
+	let data: unknown;
+	try {
+		data = block && JSON.parse(block.body);
+	} catch {
+		return out;
+	}
+	if (!isObject(data)) return out;
+	if (Array.isArray(data.actions))
+		out.actions = data.actions
+			.filter((a: unknown): a is Action => isObject(a) && typeof a.do === "string" && /^[\w-]+(?:\.[\w-]+)+$/.test(a.do) && a.do.length <= 80)
+			.slice(0, MAX_ACTIONS)
+			.map(({ off, review, note, ...a }: Action) => (typeof note === "string" && note.trim() ? { ...a, note: note.slice(0, 200) } : a));
+	if (Array.isArray(data.permissions)) out.permissions = PERMISSIONS.filter((p) => data.permissions.includes(p));
+	if (Array.isArray(data.settings)) {
+		const seen = new Set<string>();
+		for (const s of data.settings) {
+			const one = setting(s);
+			if (one && !seen.has(one.key.toLowerCase()) && out.settings.length < MAX_SETTINGS) {
+				seen.add(one.key.toLowerCase());
+				out.settings.push(one);
+			}
+		}
+	}
+	return out;
+}
+
+export function settingValues(settings: HtmlSetting[], saved: unknown): Record<string, unknown> {
+	const own = isObject(saved) ? saved : {};
+	return Object.fromEntries(settings.map((s) => [s.key, fit(s, own[s.key]) ?? s.default]));
+}
+
+// A name the code writes in quotes, such as s["media.title"], is shared as if it were listed: the owner wrote both.
+export const namedIn = (code: string) => [...code.matchAll(/["'`]([a-z_][\w-]*(?:\.[\w%-]+)+)["'`]/gi)].map((m) => m[1]);
+
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "") : []);
+
+export function sharedPaths(w: Record<string, unknown>) {
+	const code = typeof w.html === "string" ? w.html : "";
+	const listed = [...new Set(strings(w.paths))];
+	const { settings } = readManifest(code);
+	const values = settingValues(settings, w.settings);
+	const picked = settings.filter((s) => s.type === "path").map((s) => values[s.key] as string);
+	// The names in the block itself are action ids and settings, not variables.
+	const block = manifestBlock(code);
+	const rest = block ? code.slice(0, block.start) + code.slice(block.end) : code;
+	const found = [...new Set([...namedIn(rest), ...picked])].filter((p) => p && !listed.includes(p));
+	const held = new Set(strings(w.denied));
+	const all = [...listed, ...found];
+	return { shared: all.filter((p) => !held.has(p)), listed, found, denied: all.filter((p) => held.has(p)) };
+}
+
+// The owner's answer about a permission lasts only while the code still asks for it.
+export function keptAnswers(old: Record<string, unknown>, html: string): Record<string, string[]> {
+	const asks = readManifest(html).permissions;
+	return Object.fromEntries(["grants", "refused"].map((key) => [key, strings(old[key]).filter((p) => asks.includes(p))] as const).filter(([, list]) => list.length));
+}
+
+export function newlyShared(old: Record<string, unknown>, next: Record<string, unknown>) {
+	const had = new Set(sharedPaths(old).shared);
+	return sharedPaths(next).shared.filter((p) => !had.has(p));
+}

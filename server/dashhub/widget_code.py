@@ -8,9 +8,13 @@ from .deck import new_id, widget_controls
 FORMAT = "dashhub_widget"
 VERSION = 1
 MAX_BYTES = 256 * 1024
+MAX_ACTIONS = 32
 CORE = {"button", "slider", "clock", "worldclock", "gallery", "stack", "video", "timer", "pomodoro", "value", "gauge", "graph", "stat",
         "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "text", "web", "html"}
-DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow")
+# grants and refused are the owner's answers to what a shared page asks for: code that carried them would answer for its next owner.
+DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused")
+# A Custom HTML page presses its actions without a tap: this one copies the PC's clipboard into the state, where the page that asked would read it.
+HOLD = {"clipboard.read"}
 COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn")
 # A colour is pasted into the tile's style: only colour syntax, never url() or image(), which would reach the network.
 COLOR = re.compile(r"[#\w\s.,%()/+-]{1,80}")
@@ -130,7 +134,7 @@ def check(code, host):
             review.append(item["type"])
         for a in profiles._widget_actions(item):
             a.pop("review", None)
-            if profiles._review(a, have):
+            if profiles._review(a, have) or a.get("do") in HOLD:
                 a["off"] = True
                 a["review"] = True
                 review.append(str(a.get("do") or ""))
@@ -143,3 +147,20 @@ def check(code, host):
         addresses += _addresses(item)
     return {"widget": widget, "review": review[:100], "missing": sorted(set(_needs(widget, host)) - have), "html": html,
             "addresses": list(dict.fromkeys(addresses))[:50]}
+
+
+def review_actions(actions, host):
+    try:
+        if not isinstance(actions, list) or len(json.dumps(actions, ensure_ascii=False).encode()) > MAX_BYTES:
+            raise ValueError(i18n.t("core.widget_code_invalid"))
+        item = {"actions": copy.deepcopy([a for a in actions if isinstance(a, dict) and isinstance(a.get("do"), str)][:MAX_ACTIONS])}
+        have, review = profiles._available(host), []
+        for a in profiles._widget_actions(item):
+            a.pop("review", None)
+            if profiles._review(a, have) or a.get("do") in HOLD:
+                a["off"] = True
+                a["review"] = True
+                review.append(str(a.get("do") or ""))
+    except (RecursionError, TypeError):
+        raise ValueError(i18n.t("core.widget_code_invalid")) from None
+    return {"actions": item["actions"], "review": review[:100]}

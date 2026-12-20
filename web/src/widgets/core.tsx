@@ -9,6 +9,7 @@ import { registerWidget, type WidgetProps } from "../core/registry";
 import { actionMeta, aimedId, ambient, autoAccent, api, now as clockNow, controlMeta, editing, guess, ink, legible, playSound, say, send, state, textInk, type Rule } from "../core/store";
 import { plainColor } from "../core/theme";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
+import { readManifest, settingValues, sharedPaths } from "./htmlManifest";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
 import { ringPlan } from "./ringPlan";
@@ -874,16 +875,14 @@ function Web({ w }: WidgetProps) {
 	);
 }
 
-// The page gets `dashhub.state` (the values it may read), `dashhub.on(fn)`, `dashhub.press()`, which runs the actions set on the
-// widget (all of them, or the one whose number it gives), and `dashhub.now()`, the PC's clock in milliseconds, which the times in
-// the state are measured on. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
-const BRIDGE = `<script>(function(){var l=[],o=0;window.dashhub={state:{},on:function(f){l.push(f);try{f(window.dashhub.state)}catch(e){}},
-press:function(n){parent.postMessage({dashhub:"press",only:n},"*")},now:function(){return Date.now()+o}};addEventListener("message",function(e){var d=e.data;
-if(!d)return;if(d.dashhub==="theme")document.documentElement.style.cssText=d.css;if(d.dashhub!=="state")return;o=d.now-Date.now();
-window.dashhub.state=d.state;l.forEach(function(f){try{f(d.state)}catch(x){}})})})();</script>`;
-
-// A name the code writes in quotes, such as s["media.title"], is shared as if it were listed: the owner wrote both.
-const namedIn = (code: string) => [...code.matchAll(/["'`]([a-z_][\w-]*(?:\.[\w%-]+)+)["'`]/gi)].map((m) => m[1]);
+// The page gets `dashhub.state` (the values it may read), `dashhub.settings` (the values of the settings its code declares),
+// `dashhub.on(fn)`, called with both at once and on every change, `dashhub.press()`, which runs the actions set on the widget
+// (all of them, or the one whose number it gives), and `dashhub.now()`, the PC's clock in milliseconds, which the times in the
+// state are measured on. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
+const bridge = (settings: string, up: string) => `<script>(function(){var l=[],o=0,d=window.dashhub={state:{},settings:${settings},on:function(f){l.push(f);try{f(d.state,d.settings)}catch(e){}},
+press:function(n){${up}.postMessage({dashhub:"press",only:n},"*")},now:function(){return Date.now()+o}};addEventListener("message",function(e){var m=e.data;
+if(!m)return;if(m.dashhub==="theme")document.documentElement.style.cssText=m.css;if(m.dashhub!=="state")return;o=m.now-Date.now();
+d.state=m.state;d.settings=m.settings;l.forEach(function(f){try{f(d.state,d.settings)}catch(x){}})})})();</script>`;
 
 // The deck's colours as CSS variables, each resolved to a plain colour first (the deck's own variables refer to others the
 // page doesn't have). Only plain colour text is copied, so nothing can break out of the style block.
@@ -912,15 +911,43 @@ const ownServer = (origin: string) => {
 	const u = new URL(origin);
 	return portOf(u) === portOf(location) && (u.hostname === location.hostname || /^(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0)$/.test(u.hostname));
 };
-const sharedPolicy = (allow?: unknown) => {
+const sharedPolicy = (allow?: unknown, locked = false) => {
 	const o = (Array.isArray(allow) ? allow : []).filter((x): x is string => typeof x === "string" && ORIGIN.test(x) && !ownServer(x)).join(" ");
 	const plus = o ? ` ${o}` : "";
-	return `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'${plus}; style-src 'unsafe-inline'${plus}; img-src data: blob:${plus}; font-src data:${plus}; media-src data: blob:${plus}${o ? `; connect-src ${o}` : ""}">`;
+	// Without 'unsafe-inline' for script elements, a javascript: address runs nowhere. In WebKit one would replace the page with a new one, where the lock below never ran.
+	const scripts = locked ? `; script-src-elem 'nonce-dashhub'${plus}; script-src-attr 'unsafe-inline'; worker-src 'none'` : "";
+	return `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'${plus}${scripts}; style-src 'unsafe-inline'${plus}; img-src data: blob:${plus}; font-src data:${plus}; media-src data: blob:${plus}${o ? `; connect-src ${o}` : ""}">`;
 };
 // What the browser refused, sent up before the code runs: the owner sees what a shared widget tried to reach.
 const reporter = (up: string) =>
 	`<script>(function(){var to=${up},post=to.postMessage.bind(to);addEventListener("securitypolicyviolation",function(e){post({dashhub:"blocked",url:String(e.blockedURI||"")},"*")},true)})()</script>`;
 export const blockedBy = signal<Record<string, string[]>>({});
+
+// No policy covers WebRTC, which sends data to any address. Shared code that the owner did not allow to use it runs after this lock.
+// 1. The WebRTC constructors of the page are gone for good.
+// 2. A frame the code adds is taken out before its page loads, also inside a shadow root: a frame is another page, whose constructors are intact.
+//    Every shadow root is watched from its creation, so the declarative kind, which the lock would never see, is switched off wherever HTML is parsed.
+// The code may change any built-in afterwards, so the lock keeps its own copies and never looks one up again.
+const RTC_LOCK = `<script>(function(){var W=window,D=document,O=Object,F=Function.prototype,U=F.bind.bind(F.call),app=U(F.apply),def=O.defineProperty,desc=O.getOwnPropertyDescriptor,none=function(){},gone={value:void 0,writable:false,configurable:false};
+O.getOwnPropertyNames(W).concat("RTCPeerConnection","webkitRTCPeerConnection","mozRTCPeerConnection","RTCDataChannel").forEach(function(k){if(/RTC/.test(k)&&(desc(W,k)||{configurable:true}).configurable)def(W,k,{get:none,set:none,configurable:false})});
+var qs=U(Document.prototype.querySelector),fq=U(DocumentFragment.prototype.querySelector),rm=U(Element.prototype.remove),MO=MutationObserver,watch=U(MO.prototype.observe),mk=O.create,opt=mk(null),
+rt=Node.prototype.getRootNode?U(Node.prototype.getRootNode):function(){return D},tg=desc(MutationRecord.prototype,"target"),SEL="iframe,frame,object,embed,fencedframe,portal";
+tg=tg&&tg.get?U(tg.get):function(r){return r.target};
+var mo=new MO(function(rs){for(var i=0,t,p,e;i<rs.length;i++){t=rt(tg(rs[i]));if(t!==p){p=t;try{for(;e=(t===D?qs:fq)(t,SEL);)rm(e)}catch(x){}}}if(W[0]!==void 0&&(e=qs(D,"*")))rm(e)});
+opt.childList=opt.subtree=true;watch(mo,D,opt);
+var E=Element.prototype,at=E.attachShadow&&U(E.attachShadow);
+if(at)def(E,"attachShadow",{value:function(i){var o=mk(null),r;o.mode=i.mode;o.delegatesFocus=!!i.delegatesFocus;if(i.slotAssignment)o.slotAssignment=i.slotAssignment;r=at(this,o);watch(mo,r,opt);return r},writable:false,configurable:false});
+["createShadowRoot","webkitCreateShadowRoot"].forEach(function(k){if(k in E)def(E,k,gone)});
+var S=String,cc=U(S.prototype.charCodeAt),cut=U(S.prototype.slice),T="shadowroot",tail="",
+clean=function(s){s=S(s);for(var i=0,j;i+10<=s.length;i++){for(j=0;j<10&&(cc(s,i+j)|32)===cc(T,j);j++);if(j===10)s=cut(s,0,i+6)+"-"+cut(s,i+6)}return s},
+wr=function(f,nl){return function(){for(var s="",i=0;i<arguments.length;i++)s+=S(arguments[i]);s=clean(s);if(clean(tail+s)!==tail+s)s="-"+s;tail=nl?"":cut(tail+s,-9);return f(this,s)}};
+[E,W.ShadowRoot&&ShadowRoot.prototype,Document,Document.prototype,W.DOMParser&&DOMParser.prototype].forEach(function(P){P&&O.getOwnPropertyNames(P).forEach(function(k){
+var f=desc(P,k).value;if(typeof f!=="function"||!/HTML|^write|^parseFromString$/.test(k)||k==="insertAdjacentHTML"||k==="getHTML")return;
+def(P,k,/^stream/.test(k)?gone:{value:/^write/.test(k)?wr(U(f),k!=="write"):function(){for(var i=0;i<arguments.length;i++)if(!i||typeof arguments[i]==="string")arguments[i]=clean(arguments[i]);return app(f,this,arguments)},writable:false,configurable:false})})});
+var ce=Document.prototype.createElement;Document.prototype.createElement=function(){var e=app(ce,this,arguments);try{if(e.localName==="script")e.nonce="dashhub"}catch(x){}return e}})();</script>`;
+const nonced = (page: string) => page.replace(/<script(?=[\s/>])/gi, "<script nonce=dashhub");
+// The attribute keeps its name and loses its value, so no root is made, and a script that names a variable shadowRoot still runs.
+const noDeclarativeRoots = (code: string) => code.replace(/shadowroot(?:mode)?(?=\s*=)/gi, "$&/**/");
 
 // Shared code runs one frame deeper. Its own policy does not stop it from opening an address in its frame, with what it read in
 // that address. The policy of the frame around it does: that shell only holds the page and follows the deck's colours.
@@ -946,11 +973,16 @@ function CustomHtml({ w }: WidgetProps) {
 		return () => cancelAnimationFrame(later);
 	}, [tint]);
 	const code: string = w.html ?? "";
-	const listed: string[] = Array.isArray(w.paths) ? w.paths : [];
-	const paths = useMemo(() => [...new Set([...listed, ...namedIn(code)])], [code, listed.join("\n")]);
-	const values = Object.fromEntries(paths.filter(Boolean).map((p) => [p, resolve(state.value, p)]));
-	const json = JSON.stringify(values);
-	const post = () => inner()?.postMessage({ dashhub: "state", state: values, now: clockNow() * 1000 }, "*");
+	const own = JSON.stringify([w.paths, w.settings, w.denied]);
+	const { paths, settings, asks } = useMemo(() => {
+		const manifest = readManifest(code);
+		return { paths: sharedPaths(w).shared, settings: settingValues(manifest.settings, w.settings), asks: manifest.permissions };
+	}, [code, own]);
+	// Only the first settings are written in the page, so a new value reaches it as a message instead of a reload.
+	const first = useMemo(() => JSON.stringify(settings).replace(/</g, "\\u003c"), [code]);
+	const values = Object.fromEntries(paths.map((p) => [p, resolve(state.value, p)]));
+	const json = JSON.stringify([values, settings]);
+	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
 	const pressable = (w.actions ?? []).length > 0;
 	// Before the frame loads: shared code can be refused something in its first instant, and that report must not be lost.
@@ -972,15 +1004,16 @@ function CustomHtml({ w }: WidgetProps) {
 	// A changed list of approved origins is a new policy: the page reloads under it.
 	const allowKey = Array.isArray(w.allow) ? w.allow.join(" ") : "";
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
-	const policy = sharedPolicy(w.allow);
-	const page = `<!doctype html><html><head>${w.shared ? policy + reporter("parent.parent") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${w.shared ? BRIDGE.replace("parent.postMessage", "parent.parent.postMessage") : BRIDGE}</head><body>${code}</body></html>`;
-	const doc = w.shared ? sharedShell(page, colours, policy) : page;
+	const lock = !!w.shared && !(asks.includes("webrtc") && Array.isArray(w.grants) && w.grants.includes("webrtc"));
+	const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
+	const page = lock ? nonced(plain) : plain;
+	const doc = w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
 	return (
 		<iframe
 			ref={frame}
 			class={`html-frame${w.transparent ? " is-clear" : ""}`}
-			key={allowKey}
+			key={`${allowKey}|${lock}`}
 			srcdoc={doc}
 			title={w.label || t("hub.custom_html")}
 			sandbox="allow-scripts"

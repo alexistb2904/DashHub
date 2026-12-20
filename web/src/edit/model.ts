@@ -13,6 +13,15 @@ export const storeSlug = signal<string | undefined>(new URLSearchParams(location
 
 export const uid = () => Math.random().toString(16).slice(2, 10);
 
+export type ShareOrigin = { slug: string; revision: number };
+
+export async function fetchShare(slug: string): Promise<{ data: unknown; share?: ShareOrigin }> {
+	const r = await fetch(`/api/admin/shares/${encodeURIComponent(slug)}`);
+	if (!r.ok) throw new Error();
+	const revision = Number(r.headers.get("X-Share-Revision"));
+	return { data: await r.json(), share: Number.isInteger(revision) && revision > 0 ? { slug, revision } : undefined };
+}
+
 export const surface = signal<"screens" | "streamdeck">(new URLSearchParams(location.search).get("surface") === "streamdeck" ? "streamdeck" : "screens");
 export const onSurface = (p: Page) => (surface.value === "streamdeck") === (p.target === "streamdeck");
 // A Stream Deck key is one whole button (two grid units), so its widgets move and grow by whole keys.

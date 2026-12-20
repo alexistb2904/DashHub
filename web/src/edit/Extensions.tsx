@@ -7,7 +7,7 @@ import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
 import { computerBrightness, editorPlugins } from "./catalog";
-import { UpdatesPane, type ExtensionUpdate } from "./ExtensionUpdates";
+import { extensionUpdates, shareUpdates, UpdatesPane, type ExtensionUpdate } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
 import { groupByCategory, type Grouped } from "./groups";
 import { loadSetup, setupView } from "./machines";
@@ -614,7 +614,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 	const [query, setQuery] = useState("");
 	const all = sections(catalog);
 	const selected = groupOf(all, current) ?? groupOf(all, catalog[0]?.id);
-	const updates = ((state.value.extension_updates ?? []) as ExtensionUpdate[]).length;
+	const updates = extensionUpdates().length + shareUpdates().length;
 	const searching = query.trim() !== "";
 	const brightnessName = computerBrightness.value?.name ?? "";
 	const scoreOf = (p: PluginInfo) =>

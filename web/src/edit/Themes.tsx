@@ -4,7 +4,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, light, say } from "../core/store";
 import { asLook, contrast, fontFace, fontOf, FONTS, LOOK_BYTES, readLook, slug, type Look, type Palette, type Theme } from "../core/theme";
-import { dialog, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
+import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
 import { CssField } from "./Code";
 import { ColorPop, Modal, Select, Track } from "./ui";
 
@@ -246,10 +246,10 @@ const installing = signal("");
 async function installShared(slugName: string) {
 	installing.value = slugName;
 	try {
-		const r = await fetch(`/api/admin/shares/${encodeURIComponent(slugName)}`);
-		const look = readLook(r.ok ? await r.json() : null);
+		const { data, share } = await fetchShare(slugName);
+		const look = readLook(data);
 		if (typeof look === "string") return say(t("settings.theme_store_failed"));
-		take(await fontFor(look), true);
+		take(await fontFor(share ? { ...look, share } : look), true);
 	} catch {
 		say(t("settings.theme_store_failed"));
 	} finally {
@@ -257,8 +257,30 @@ async function installShared(slugName: string) {
 	}
 }
 
+export async function updateSharedTheme(slug: string, targets: string[]) {
+	const { data, share } = await fetchShare(slug);
+	const look = readLook(data);
+	if (!share || typeof look === "string") throw new Error();
+	const { look: fresh } = await fontFor(look);
+	mutate((x) => {
+		x.themes = (x.themes ?? []).map((l) => {
+			if (!targets.includes(l?.id) || l.share?.slug !== slug) return l;
+			const next = { ...fresh, id: l.id, share };
+			if (x.theme.look?.id === l.id) {
+				if (!ownCss(x.theme)) {
+					if (next.css) x.theme.css = next.css;
+					else delete x.theme.css;
+				}
+				x.theme.look = next;
+				x.theme.accent = next.accent;
+			}
+			return next;
+		});
+	}, true);
+}
+
 function CommunityCard({ look }: { look: Look }) {
-	const own = savedLooks().find((l) => l.id === look.id);
+	const own = savedLooks().find((l) => l.id === look.id) ?? asLook((deck.value?.themes ?? []).find((l) => l?.share?.slug === look.id));
 	const busy = installing.value === look.id;
 	return (
 		<li class={`look-card${own && currentLook()?.id === own.id ? " on" : ""}`} style={{ "--tools": 0 }}>

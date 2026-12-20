@@ -1,7 +1,6 @@
 import asyncio
 import copy
 import json
-import re
 import shutil
 import tempfile
 import time
@@ -17,7 +16,6 @@ from ..paths import USER_PLUGINS, bundled
 from .base import _host
 
 routes = web.RouteTableDef()
-SHARE_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 
 @routes.get("/api/admin/market")
@@ -50,17 +48,22 @@ async def share_list(req):
 @routes.get("/api/admin/shares/{slug}")
 async def share_get(req):
     slug = req.match_info["slug"]
-    if not SHARE_SLUG.fullmatch(slug):
+    if not market.SHARE_SLUG.fullmatch(slug):
         raise web.HTTPNotFound()
+    # The details give the data and its revision together, the download is still asked so the market counts it.
     try:
-        data = await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}/download"), 300)
+        info = await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}"), 300)
+        await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}/download"), 300)
     except aiohttp.ClientResponseError as e:
         raise (web.HTTPNotFound() if e.status == 404 else web.HTTPBadGateway()) from None
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
         raise web.HTTPBadGateway() from None
+    data = info.get("data") if isinstance(info, dict) else None
     if not isinstance(data, dict):
         raise web.HTTPBadGateway()
-    return web.json_response(data, headers={"Cache-Control": "no-store"})
+    revision = info.get("revision")
+    known = {"X-Share-Revision": str(revision)} if type(revision) is int and revision > 0 else {}
+    return web.json_response(data, headers={"Cache-Control": "no-store", **known})
 
 
 @routes.get("/api/admin/market/{slug}")
@@ -108,18 +111,29 @@ async def _check_extension_updates(app, only=None):
     host = app["host"]
     have = await asyncio.to_thread(market.installed_tags)
     asked = {only: have[only]} if only in have else {} if only else have
-    if asked:
+    # The widgets and themes from the market's shares ride along on the full check: still one request.
+    shares = {} if only else dict(list(market.share_origins(host.deck).items())[:100])
+    if asked or shares:
         version = market.app_version(app["updates"].snapshot())
-        query = {"have": ",".join(f"{slug}@{tag}" for slug, tag in asked.items()), **({"dashhub": version} if version else {})}
+        query = {**({"have": ",".join(f"{slug}@{tag}" for slug, tag in asked.items())} if asked else {}),
+                 **({"shares": ",".join(f"{slug}@{rev}" for slug, rev in shares.items())} if shares else {}),
+                 **({"dashhub": version} if version else {})}
         async with host.http.get(URL(f"{market.MARKET}/api/v1/updates").with_query(query)) as res:
             res.raise_for_status()
-            found = (await res.json()).get("updates")
-        if not isinstance(found, list):
+            answer = await res.json()
+        found, changed = answer.get("updates"), answer.get("shares") or []
+        if not isinstance(found, list) or not isinstance(changed, list):
             raise ValueError("updates")
         fresh = [u for u in found if isinstance(u, dict) and u.get("slug") in asked
                  and isinstance(u.get("to"), dict) and isinstance(u["to"].get("tag"), str)]
         kept = [u for u in host.state.get("extension_updates") or [] if u["slug"] in have and u["slug"] not in asked]
         host.set_state("extension_updates", kept + fresh)
+        if not only:
+            newer = [u for u in changed if isinstance(u, dict) and u.get("slug") in shares and u.get("kind") in ("theme", "widget")
+                     and type(u.get("to")) is int]
+            host.set_state("share_updates", market.share_updates(host.deck, newer))
+    elif not only:
+        host.set_state("share_updates", [])
     return [u for u in host.state.get("extension_updates") or [] if not only or u["slug"] == only]
 
 

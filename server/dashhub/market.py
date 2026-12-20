@@ -7,6 +7,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from . import tiles
 from .paths import BUNDLE, USER_PLUGINS, bundled, read_json
 
 # shortcut: placeholder domain, set the real marketplace address before the release that ships this.
@@ -18,6 +19,7 @@ MAX_ZIP = 20_000_000
 MAX_FILES = 2000
 MAX_UNPACKED = 80_000_000
 RELEASE = ".dashhub-release.json"
+SHARE_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 
 class Refused(Exception):
@@ -105,3 +107,37 @@ def install(files, slug, root=USER_PLUGINS, tag=None):
         shutil.rmtree(old, ignore_errors=True)
     finally:
         shutil.rmtree(temp, ignore_errors=True)
+
+
+# ---- Widgets and themes added from the market's shares: each keeps {"share": {"slug", "revision"}}.
+
+def _origin(item):
+    share = item.get("share") if isinstance(item, dict) else None
+    slug, revision = (share.get("slug"), share.get("revision")) if isinstance(share, dict) else (None, None)
+    ok = isinstance(slug, str) and SHARE_SLUG.fullmatch(slug) and type(revision) is int and revision > 0
+    return (slug, revision) if ok else None
+
+
+def _shared(cfg):
+    themes = cfg.get("themes") if isinstance(cfg, dict) else None
+    for kind, items in (("widget", tiles.every(cfg)), ("theme", themes if isinstance(themes, list) else ())):
+        for item in items:
+            origin = _origin(item)
+            if origin and isinstance(item.get("id"), str):
+                yield kind, item["id"], *origin
+
+
+def share_origins(cfg):
+    lowest = {}
+    for _, _, slug, revision in _shared(cfg):
+        lowest[slug] = min(revision, lowest.get(slug, revision))
+    return lowest
+
+
+def share_updates(cfg, found):
+    out = []
+    for u in found:
+        targets = [iid for kind, iid, slug, revision in _shared(cfg) if kind == u["kind"] and slug == u["slug"] and revision < u["to"]]
+        if targets:
+            out.append({**u, "targets": targets})
+    return out

@@ -15,6 +15,7 @@ export type Look = {
 	blur?: number;
 	opacity?: number;
 	css?: string;
+	share?: { slug: string; revision: number };
 };
 export type Theme = {
 	accent: string;
