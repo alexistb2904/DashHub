@@ -434,7 +434,7 @@ class System(Plugin):
         }
         usage = self.host.usage
         await self._extras(out)
-        if self.mac_gpu and usage.reads("system", "cpu_temp", "gpu_temp"):
+        if self.mac_gpu and usage.reads("system", "cpu_temp", "gpu_temp", "fan_rpm"):
             from ..macos.hardware import temperatures
             out.update(await asyncio.to_thread(temperatures))
         gpu = usage.reads("system", *GPU_KEYS)

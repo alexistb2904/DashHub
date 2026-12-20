@@ -1,9 +1,10 @@
-"""CPU and GPU temperatures from the System Management Controller, without root.
+"""CPU and GPU temperatures and fan speeds from the System Management Controller, without root.
 
 On Apple silicon the CPU is the average of the "Tp*", "Te*" and "Ts*" float keys
 (except "Ts?P", which do not follow the load) and the GPU the average of "Tg*".
 The SMC exposes these to unprivileged readers from macOS 14. Intel Macs use the
-classic fixed-point "sp78" keys (TC0P/TC0D... and TG0P/TG0D...).
+classic fixed-point "sp78" keys (TC0P/TC0D... and TG0P/TG0D...). "FNum" counts the fans and
+"F<n>Ac" holds each one's speed in RPM, a float or, on older Intel Macs, "fpe2" fixed point.
 
 Apple documents neither the keys nor the AppleSMC user client: everything here is
 read-only, bounded and fails soft (None), and importing it is safe on every OS.
@@ -36,6 +37,9 @@ def key_name(code):
 
 FLT = fourcc("flt ")
 SP78 = fourcc("sp78")
+FPE2 = fourcc("fpe2")
+UI8 = fourcc("ui8 ")
+MAX_FANS = 8
 
 
 def is_cpu_key(key):
@@ -57,7 +61,14 @@ def decode(data_type, data):
         return struct.unpack("<f", data)[0]
     if data_type == SP78 and len(data) == 2:
         return struct.unpack(">h", data)[0] / 256
+    if data_type == FPE2 and len(data) == 2:
+        return struct.unpack(">H", data)[0] / 4
     return None
+
+
+def fan_speed(values):
+    valid = [v for v in values if v is not None and math.isfinite(v) and 0 <= v < 20000]
+    return round(max(valid)) if valid else None
 
 
 def request(key=0, command=0, size=0, index=0):
@@ -73,7 +84,7 @@ def request(key=0, command=0, size=0, index=0):
 class SMC:
     def __init__(self, call):
         self.call = call
-        self.cpu, self.gpu = [], []
+        self.cpu, self.gpu, self.fans = [], [], []
 
     def raw(self, key, wanted=None):
         info = self.call(request(key, READ_KEY_INFO))
@@ -88,15 +99,21 @@ class SMC:
         return data_type, bytes(out[48:48 + size])
 
     def value(self, key):
-        found = self.raw(key, (FLT, SP78))
+        found = self.raw(key, (FLT, SP78, FPE2))
         return decode(*found) if found else None
+
+    def find_fans(self):
+        count = self.raw(fourcc("FNum"), (UI8,))
+        total = count[1][0] if count and count[1] else 0
+        self.fans = [code for code in (fourcc(f"F{i}Ac") for i in range(min(total, MAX_FANS))) if self.value(code) is not None]
 
     def find_keys(self, apple_silicon=True):
         self.cpu, self.gpu = [], []
+        self.find_fans()
         if not apple_silicon:
             for names, target in ((INTEL_CPU, self.cpu), (INTEL_GPU, self.gpu)):
                 target.extend(code for code in map(fourcc, names) if average([self.value(code)]) is not None)
-            return bool(self.cpu or self.gpu)
+            return bool(self.cpu or self.gpu or self.fans)
         count = self.raw(fourcc("#KEY"))
         total = struct.unpack(">I", count[1])[0] if count and len(count[1]) == 4 else 0
         for index in range(min(total, MAX_KEYS)):
@@ -111,14 +128,15 @@ class SMC:
             if self.raw(code, (FLT,)) is None:
                 continue
             (self.cpu if cpu else self.gpu).append(code)
-        return bool(self.cpu or self.gpu)
+        return bool(self.cpu or self.gpu or self.fans)
 
     def read(self):
         cpu = [self.value(k) for k in self.cpu]
         gpu = [self.value(k) for k in self.gpu]
-        if all(v is None for v in cpu + gpu):
-            raise OSError("The SMC answered no temperature key")
-        return average(cpu), average(gpu)
+        fans = [self.value(k) for k in self.fans]
+        if all(v is None for v in cpu + gpu + fans):
+            raise OSError("The SMC answered no temperature or fan key")
+        return average(cpu), average(gpu), fan_speed(fans)
 
 
 class _IOKit:
@@ -208,10 +226,10 @@ class Temperatures:
                     self.failed_at = self.clock()
                     return {}
             try:
-                cpu, gpu = self.smc.read()
+                cpu, gpu, fan = self.smc.read()
             except (OSError, ValueError, struct.error, ctypes.ArgumentError):
                 # The connection is gone (sleep, SMC reset): open it again later.
                 getattr(self.smc, "dispose", lambda: None)()
                 self.smc, self.failed_at = None, self.clock()
                 return {}
-            return {k: v for k, v in (("cpu_temp", cpu), ("gpu_temp", gpu)) if v is not None}
+            return {k: v for k, v in (("cpu_temp", cpu), ("gpu_temp", gpu), ("fan_rpm", fan)) if v is not None}
