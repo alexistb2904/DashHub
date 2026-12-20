@@ -5,16 +5,15 @@ type Props = {
 	name: string;
 	initial: string[];
 	max: number;
-	uploads: boolean;
 	square?: boolean;
 	describedBy?: string;
 	invalid?: boolean;
 	required?: string;
 };
 
-const TYPES = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg";
+const TYPES = "image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,.svg";
 
-export function ImageField({ name, initial, max, uploads, square, describedBy, invalid, required }: Props) {
+export function ImageField({ name, initial, max, square, describedBy, invalid, required }: Props) {
 	const [urls, setUrls] = useState(initial);
 	const [busy, setBusy] = useState(0);
 	const [errors, setErrors] = useState<string[]>([]);
@@ -29,22 +28,36 @@ export function ImageField({ name, initial, max, uploads, square, describedBy, i
 		if (!list.length) return;
 		setErrors(files.length > list.length ? [`Only ${max === 1 ? "one picture" : `${max} pictures`} fit here.`] : []);
 		setBusy((b) => b + list.length);
-		await Promise.all(
-			list.map(async (file) => {
-				const body = new FormData();
-				body.set("image", file);
-				try {
-					const res = await fetch("/api/uploads", { method: "POST", body });
-					const out = (await res.json()) as { url?: string; error?: string };
-					if (out.url) setUrls((u) => [...u, out.url!].slice(0, max));
-					else setErrors((e) => [...e, `${file.name}: ${out.error ?? "the upload failed."}`]);
-				} catch {
-					setErrors((e) => [...e, `${file.name}: the connection dropped. Try again.`]);
-				} finally {
-					setBusy((b) => b - 1);
-				}
-			})
-		);
+		for (const file of list) {
+			const body = new FormData();
+			body.set("image", file);
+			try {
+				const res = await fetch("/api/uploads", { method: "POST", body });
+				const out = (await res.json().catch(() => ({ error: `the site answered ${res.status}. Try again in a minute.` }))) as { url?: string; error?: string };
+				if (out.url) setUrls((u) => [...u, out.url!].slice(0, max));
+				else setErrors((e) => [...e, `${file.name}: ${out.error ?? "the upload failed."}`]);
+			} catch {
+				setErrors((e) => [...e, `${file.name}: the connection dropped. Try again.`]);
+			} finally {
+				setBusy((b) => b - 1);
+			}
+		}
+	};
+
+	const images = (files: Iterable<File>) => [...files].filter((f) => f.type.startsWith("image/"));
+
+	const pasteButton = async () => {
+		try {
+			const files: File[] = [];
+			for (const item of await navigator.clipboard.read()) {
+				const type = item.types.find((t) => t.startsWith("image/"));
+				if (type) files.push(new File([await item.getType(type)], `pasted.${type.split("/")[1].replace("svg+xml", "svg")}`, { type }));
+			}
+			if (files.length) void send(files);
+			else setErrors(["There's no picture in the clipboard. Copy one first."]);
+		} catch {
+			setErrors(["The browser didn't share the clipboard. Click the upload box and press Ctrl+V instead."]);
+		}
 	};
 
 	const add = () => {
@@ -65,7 +78,15 @@ export function ImageField({ name, initial, max, uploads, square, describedBy, i
 		});
 
 	return (
-		<div className={`imagefield${square ? " square" : ""}`} aria-invalid={invalid || undefined}>
+		<div
+			className={`imagefield${square ? " square" : ""}`}
+			aria-invalid={invalid || undefined}
+			onPaste={(e) => {
+				const files = images(e.clipboardData.files);
+				if (!files.length || room < 1) return;
+				e.preventDefault();
+				void send(files);
+			}}>
 			<input type="hidden" name={name} value={urls.join("\n")} data-required={required ? "" : undefined} data-label={required} />
 			<ul className="tiles" aria-describedby={describedBy}>
 				{urls.map((url, i) => (
@@ -98,7 +119,7 @@ export function ImageField({ name, initial, max, uploads, square, describedBy, i
 						<span>Uploading…</span>
 					</li>
 				))}
-				{room > 0 && uploads && (
+				{room > 0 && (
 					<li
 						className={`tile drop${over ? " over" : ""}`}
 						onDragOver={(e) => {
@@ -114,7 +135,7 @@ export function ImageField({ name, initial, max, uploads, square, describedBy, i
 						<button type="button" onClick={() => input.current?.click()}>
 							<Icon name="upload" />
 							<span>{square ? "Upload a logo" : "Upload pictures"}</span>
-							<small>or drop {square ? "it" : "them"} here. PNG, JPEG, WebP or GIF up to 5 MB, or SVG up to 512 KB.</small>
+							<small>drop or paste {square ? "it" : "them"} here. PNG, JPEG, WebP or GIF up to 10 MB, SVG up to 512 KB.</small>
 						</button>
 						<input
 							ref={input}
@@ -146,11 +167,15 @@ export function ImageField({ name, initial, max, uploads, square, describedBy, i
 								add();
 							}
 						}}
-						placeholder={uploads ? "Or paste a link from GitHub, GitLab or Imgur" : "Paste a link from GitHub, GitLab or Imgur"}
+						placeholder="Or paste a link from GitHub, GitLab or Imgur"
 						spellCheck={false}
 					/>
 					<button type="button" className="btn" onClick={add}>
 						Add
+					</button>
+					<button type="button" className="btn" onClick={() => void pasteButton()}>
+						<Icon name="paste" size={16} />
+						Paste picture
 					</button>
 				</div>
 			)}

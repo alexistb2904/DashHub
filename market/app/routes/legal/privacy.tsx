@@ -55,8 +55,9 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<h3>What you publish</h3>
 				<p>
 					Your extensions (texts, picture links, video link, repository link, versions read from the repository), your likes and your comments, each with its date. Your
-					extensions and comments are public, and your likes are counted publicly. Pictures and logos you upload through the site are stored on Imgur (see Third parties),
-					except SVG files, which we keep on our own server, along with SVG files linked from GitHub, GitLab or Discord. We delete them when you remove them, delete the
+					extensions and comments are public, and your likes are counted publicly. Pictures and logos you upload through the site are converted to WebP and stored on Imgur
+					(see Third parties), or on our own server when Imgur refuses them. We keep SVG files on our own server, along with SVG files linked from GitHub, GitLab or
+					Discord. We delete them when you remove them, delete the
 					extension or delete your account. Legal basis: the contract.
 				</p>
 				<h3>Review and moderation</h3>
@@ -111,7 +112,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 						address when your browser loads them. We ask browsers not to send them the page you were on.
 					</li>
 					<li>
-						<strong>Imgur</strong> hosts the pictures and logos you upload. We send them without any Imgur account and keep, for each one, the key that deletes it. When
+						<strong>Imgur</strong> hosts most of the pictures and logos you upload. We send them without any Imgur account and keep, for each one, the key that deletes it. When
 						you remove a picture, delete the extension or delete your account, we delete the picture from Imgur too.
 					</li>
 					<li>

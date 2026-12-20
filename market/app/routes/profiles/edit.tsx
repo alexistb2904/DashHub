@@ -5,7 +5,7 @@ import { canModerate, requireUser } from "../../../server/auth";
 import { limitedKey } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
 import { dependencyOptions, readDependencies } from "../../../server/dependencies";
-import { importSvgs, keepUploads, localSvg, purgeUploads, uploadsEnabled } from "../../../server/imgur";
+import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
 import { imageAllowed, rawImage } from "../../../server/markdown";
 import { freeSlug, readPack } from "../../../server/packs";
 import { DependencyField } from "../../components/DependencyField";
@@ -25,7 +25,7 @@ async function load(params: { slug?: string }, request: Request) {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const { pack } = await load(params, request);
-	return { pack: pack && { ...pack, files: pack.files.length }, uploads: uploadsEnabled(), options: await dependencyOptions() };
+	return { pack: pack && { ...pack, files: pack.files.length }, options: await dependencyOptions() };
 }
 
 type Errors = Partial<Record<"title" | "summary" | "description" | "repo" | "images" | "tags" | "dependencies", string>>;
@@ -113,7 +113,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 		await log(user.id, "submit", { type: "pack", id: saved.id, label: saved.slug });
 		later(announcePack(saved.id));
 	}
-	await keepUploads({ packId: saved.id }, images);
+	await keepUploads({ packId: saved.id }, images, user.id);
 	return redirect(`/profiles/${saved.slug}`);
 }
 
@@ -203,7 +203,6 @@ export default function PackEdit({ loaderData: d, actionData }: Route.ComponentP
 								name="images"
 								initial={pack?.images ?? []}
 								max={8}
-								uploads={d.uploads}
 								required="a picture"
 								describedBy={e.images ? "images-error" : "images-hint"}
 								invalid={!!e.images}

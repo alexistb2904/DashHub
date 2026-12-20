@@ -1574,7 +1574,13 @@ dialog.lightbox form {
 
 .imagefield .linkrow {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
+}
+
+.imagefield .linkrow input {
+	flex: 1 1 220px;
+	min-width: 0;
 }
 
 .imagefield .linkrow .btn {

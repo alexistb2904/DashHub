@@ -3,7 +3,7 @@ import { env } from "../../../server/env";
 import { crumbs, seo, webPage } from "../../seo";
 import type { Route } from "./+types/terms";
 
-export const UPDATED = "4 December 2026";
+export const UPDATED = "20 December 2026";
 
 export const loader = () => ({ origin: env.publicUrl, operator: env.operator, contact: env.contactEmail });
 

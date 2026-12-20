@@ -19,10 +19,16 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 2. Create the two OAuth apps:
    - GitHub: Settings, Developer settings, OAuth Apps. Callback URL: `https://<your domain>/auth/github/callback`.
    - Discord: Developer Portal, your application, OAuth2. Redirect: `https://<your domain>/auth/discord/callback`. The site only asks for the `identify` scope.
-3. In Coolify, add a resource from this Git repository with the **Dockerfile** build pack:
+3. In Coolify, add a resource from this Git repository with the **Docker Compose** build pack:
    - Base directory: `/` (the build needs `web/`, `market/demo` and `plugins/` for the live demo on the landing page)
-   - Dockerfile location: `/market/Dockerfile`
-   - Port: `3000`
+   - Docker Compose location: `/market/docker-compose.yaml`
+   - Give the `market` service its domain, on port `3000`.
+
+   The pictures the site keeps itself go to `/srv/dashhub-market/uploads` on the server, so they survive redeploys. The site runs as uid 1000, so create that folder once on the server (over SSH, not in the container) before the first deploy:
+
+   ```sh
+   sudo mkdir -p /srv/dashhub-market/uploads && sudo chown 1000:1000 /srv/dashhub-market/uploads
+   ```
 4. Set the environment variables below, then deploy. The server creates and updates its tables on startup.
 5. Sign in once with the account listed in `ADMINS`. It becomes admin, and the shield in the top bar opens the admin area.
 
@@ -46,7 +52,8 @@ docker run -p 3000:3000 --env-file market/.env dashhub-market
 | `GITLAB_TOKEN` | no | Only needed if GitLab starts limiting requests |
 | `RYBBIT_HOST`, `RYBBIT_SITE_ID` | no | Rybbit analytics. The script loads from `RYBBIT_HOST/api/script.js` |
 | `RYBBIT_API_KEY` | no | Lets the admin show Rybbit's numbers: visitors, pages, custom events, funnels and retention. Create it in Rybbit, Settings, API keys |
-| `IMGUR_CLIENT_ID` | advised | Lets people upload logos and pictures, stored on Imgur without an account. Register an app at api.imgur.com/oauth2/addclient ("Anonymous usage without user authorization"). Without it, the forms take links only |
+| `IMGUR_CLIENT_ID` | optional | Sends uploaded logos and pictures to Imgur, without an account. Register an app at api.imgur.com/oauth2/addclient ("Anonymous usage without user authorization"). Without it, or when Imgur refuses a picture, the site keeps it in `UPLOAD_DIR` |
+| `UPLOAD_DIR` | optional | Folder for the pictures the site keeps itself, `/app/uploads` in the Docker image. Put it on a persistent volume |
 | `OPERATOR_NAME` | advised | Who runs the site, shown in the terms and the privacy policy |
 | `CONTACT_EMAIL` | advised | Where people send reports and data requests. Without it the legal pages point to GitHub issues |
 | `SYNC_MINUTES` | no | How often repositories are read, 30 by default |
@@ -66,7 +73,7 @@ Every moderation and admin action goes to the activity log at `/admin/activity`.
 
 Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The extension reviews webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review. Use a private Discord channel for review notifications.
 
-Uploaded pictures keep their Imgur delete key in the `uploads` table. They are deleted from Imgur when someone removes them from a listing, when the extension or the account is deleted, and when an upload was never attached to a listing after a day.
+Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, up to 200 pictures an account, and only while the disk has 2 GB free. They are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
 
 ## Android companion downloads
 

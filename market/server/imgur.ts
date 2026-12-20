@@ -1,16 +1,107 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, isNull, lt, notInArray, or } from "drizzle-orm";
+import { mkdir, readFile, statfs, unlink, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import sharp from "sharp";
+import { and, count, eq, inArray, isNull, like, lt, notInArray, or } from "drizzle-orm";
 import { db, extensions, uploads } from "./db";
 import { env } from "./env";
 import { imageAllowed } from "./markdown";
 import { bounded } from "./repos";
 import { MAX_SVG, cleanSvg } from "./svg";
 
-export const MAX_UPLOAD = 5 * 1024 * 1024;
-export const UPLOAD_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+export const MAX_UPLOAD = 10 * 1024 * 1024;
+const MAX_WEBP = 4 * 1024 * 1024;
+const MAX_SIDE = 1920;
+const MAX_FRAMES = 500;
+const MAX_LOCAL = 200;
+const MIN_FREE = 2 * 1024 ** 3;
+const FORMATS = ["png", "jpeg", "webp", "gif", "avif"];
 const API = "https://api.imgur.com/3/image";
+const DIR = resolve(env.uploadDir);
+const LOCAL = /^[0-9a-f-]{36}\.webp$/;
 
-export const uploadsEnabled = () => !!env.imgurClientId;
+/** Shown to the person as written. Any other error may carry a path or a query, so it only goes to the log. */
+export class Refused extends Error {}
+
+let busy = 0;
+const waiting: (() => void)[] = [];
+
+/** sharp shares four threads with every file read and DNS lookup of the site, so only two pictures are shrunk at a time. */
+export async function compress(input: Buffer) {
+	if (busy >= 2) await new Promise<void>((go) => waiting.push(go));
+	else busy++;
+	try {
+		return await shrink(input);
+	} finally {
+		const next = waiting.shift();
+		if (next) next();
+		else busy--;
+	}
+}
+
+/** Every picture is shrunk to WebP first, so Imgur and the disk only ever get small files. */
+async function shrink(input: Buffer) {
+	const image = sharp(input, { animated: true, limitInputPixels: 50_000_000 });
+	const meta = await image.metadata().catch((e: Error) => {
+		if (/pixel limit/i.test(e.message)) throw new Error("This picture is too large. Keep it under 50 megapixels.");
+		return null;
+	});
+	if (!meta?.format || !FORMATS.includes(meta.format)) throw new Error("Use a PNG, JPEG, WebP, GIF, AVIF or SVG file.");
+	// A tiny file can hold 100,000 one pixel frames, which pass the pixel limit and take minutes to encode.
+	if ((meta.pages ?? 1) > MAX_FRAMES) throw new Error(`This animation has too many frames. Keep it under ${MAX_FRAMES}.`);
+	const out = await image
+		.rotate()
+		.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+		.webp({ quality: 80, effort: 4 })
+		.timeout({ seconds: 20 })
+		.toBuffer()
+		.catch(() => null);
+	if (!out) throw new Error("This picture couldn't be read. Try another file.");
+	if (out.length > MAX_WEBP) throw new Error("This picture is still over 4 MB once compressed. Use a shorter animation or a smaller picture.");
+	return out;
+}
+
+let imgurPausedUntil = 0;
+
+export async function storePicture(webp: Buffer, userId: number) {
+	if (env.imgurClientId && Date.now() > imgurPausedUntil)
+		try {
+			return await upload(new File([new Uint8Array(webp)], "image.webp", { type: "image/webp" }), userId);
+		} catch (e) {
+			imgurPausedUntil = Date.now() + 15 * 60_000;
+			console.error("Imgur upload failed, keeping pictures on this server for 15 minutes:", (e as Error).message);
+		}
+	return storeLocal(webp, userId);
+}
+
+async function storeLocal(webp: Buffer, userId: number) {
+	const [{ kept }] = await db
+		.select({ kept: count() })
+		.from(uploads)
+		.where(and(eq(uploads.userId, userId), like(uploads.url, `${env.publicUrl}/img/%`)));
+	if (kept >= MAX_LOCAL) throw new Refused("You've uploaded a lot of pictures. Remove some from your listings first.");
+	await mkdir(DIR, { recursive: true });
+	const disk = await statfs(DIR);
+	if (disk.bavail * disk.bsize < MIN_FREE) throw new Refused("The site is short on space for pictures right now. Paste a link instead.");
+	const file = `${randomUUID()}.webp`;
+	await writeFile(resolve(DIR, file), webp, { flag: "wx" });
+	const url = `${env.publicUrl}/img/${file}`;
+	await db
+		.insert(uploads)
+		.values({ userId, url, deleteHash: "" })
+		.catch(async (e: Error) => {
+			await unlink(resolve(DIR, file)).catch(() => undefined);
+			throw e;
+		});
+	return url;
+}
+
+export const readLocal = (file: string) => (LOCAL.test(file) ? readFile(resolve(DIR, file)).catch(() => null) : Promise.resolve(null));
+
+const localFile = (url: string) => {
+	const file = url.startsWith(`${env.publicUrl}/img/`) ? url.slice(`${env.publicUrl}/img/`.length) : "";
+	return LOCAL.test(file) ? resolve(DIR, file) : null;
+};
 
 const auth = () => ({ authorization: `Client-ID ${env.imgurClientId}` });
 
@@ -18,7 +109,7 @@ export async function upload(file: File, userId: number) {
 	const body = new FormData();
 	body.set("image", file, file.name || "image");
 	body.set("type", "file");
-	const res = await fetch(API, { method: "POST", headers: auth(), body, signal: AbortSignal.timeout(30_000) });
+	const res = await fetch(API, { method: "POST", headers: auth(), body, signal: AbortSignal.timeout(15_000) });
 	const json = (await res.json().catch(() => null)) as { data?: { link?: string; deletehash?: string; error?: string | { message?: string } } } | null;
 	const link = json?.data?.link?.replace(/^http:/, "https:");
 	if (!res.ok || !link || !json?.data?.deletehash) {
@@ -29,7 +120,7 @@ export async function upload(file: File, userId: number) {
 	return link;
 }
 
-export const localSvg = (src: string) => src.startsWith(`${env.publicUrl}/svg/`);
+export const localSvg = (src: string) => src.startsWith(`${env.publicUrl}/svg/`) || localFile(src) !== null;
 
 /** Imgur won't take SVG files, so the site keeps them itself, cleaned of anything but the drawing. */
 export async function storeSvg(source: string, userId: number) {
@@ -57,9 +148,11 @@ export async function importSvgs(urls: string[], userId: number) {
 	return out;
 }
 
-async function destroy(rows: { id: number; deleteHash: string }[]) {
+async function destroy(rows: { id: number; url: string; deleteHash: string }[]) {
 	for (const row of rows) {
 		if (!row.deleteHash) {
+			const file = localFile(row.url);
+			if (file) await unlink(file).catch((e: NodeJS.ErrnoException) => e.code === "ENOENT" || console.error("Couldn't delete a picture:", e.message));
 			await db.delete(uploads).where(eq(uploads.id, row.id));
 			continue;
 		}
@@ -69,16 +162,16 @@ async function destroy(rows: { id: number; deleteHash: string }[]) {
 	}
 }
 
-export async function keepUploads(owner: { extensionId: number } | { packId: number } | { shareId: number }, kept: string[]) {
+export async function keepUploads(owner: { extensionId: number } | { packId: number } | { shareId: number }, kept: string[], userId: number) {
 	const column = "packId" in owner ? uploads.packId : "shareId" in owner ? uploads.shareId : uploads.extensionId;
 	const id = "packId" in owner ? owner.packId : "shareId" in owner ? owner.shareId : owner.extensionId;
 	if (kept.length)
 		await db
 			.update(uploads)
 			.set(owner)
-			.where(and(inArray(uploads.url, kept), isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId)));
+			.where(and(inArray(uploads.url, kept), eq(uploads.userId, userId), isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId)));
 	const dropped = await db
-		.select({ id: uploads.id, deleteHash: uploads.deleteHash })
+		.select({ id: uploads.id, url: uploads.url, deleteHash: uploads.deleteHash })
 		.from(uploads)
 		.where(and(eq(column, id), kept.length ? notInArray(uploads.url, kept) : undefined));
 	await destroy(dropped);
@@ -95,7 +188,7 @@ export async function purgeUploads(opts: { extensionIds?: number[]; packIds?: nu
 	if (!filters.length) return;
 	await destroy(
 		await db
-			.select({ id: uploads.id, deleteHash: uploads.deleteHash })
+			.select({ id: uploads.id, url: uploads.url, deleteHash: uploads.deleteHash })
 			.from(uploads)
 			.where(or(...filters))
 	);
@@ -105,9 +198,9 @@ export async function cleanUploads() {
 	const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 	await destroy(
 		await db
-			.select({ id: uploads.id, deleteHash: uploads.deleteHash })
+			.select({ id: uploads.id, url: uploads.url, deleteHash: uploads.deleteHash })
 			.from(uploads)
-			.where(and(isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId), lt(uploads.createdAt, dayAgo), uploadsEnabled() ? undefined : eq(uploads.deleteHash, "")))
+			.where(and(isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId), lt(uploads.createdAt, dayAgo)))
 			.limit(50)
 	);
 }

@@ -15,6 +15,7 @@ export const env = {
 	rybbitSiteId: read("RYBBIT_SITE_ID"),
 	rybbitApiKey: read("RYBBIT_API_KEY"),
 	imgurClientId: read("IMGUR_CLIENT_ID"),
+	uploadDir: read("UPLOAD_DIR", "uploads"),
 	dashhubRepo: read("DASHHUB_REPO", "alexistb2904/DashHub"),
 	breaksUrl: read("BREAKS_URL", "https://raw.githubusercontent.com/alexistb2904/DashHub/main/docs/plugin-api-breaks.json"),
 	contactEmail: read("CONTACT_EMAIL"),

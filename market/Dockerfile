@@ -49,6 +49,7 @@ COPY --from=deps /src/market/node_modules node_modules
 COPY --from=build /src/market/package.json ./
 COPY --from=build /src/market/build build
 COPY --from=build /src/market/drizzle drizzle
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/robots.txt').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"

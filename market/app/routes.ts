@@ -88,6 +88,7 @@ export default [
 	route("api/v1/shares/:slug/download", "routes/api/share-download.ts"),
 	route("api/v1/badge/downloads", "routes/api/badge.ts"),
 	route("svg/:file", "routes/api/svg.ts"),
+	route("img/:file", "routes/api/img.ts"),
 
 	route("sitemap.xml", "routes/seo/sitemap.ts"),
 	route("robots.txt", "routes/seo/robots.ts"),

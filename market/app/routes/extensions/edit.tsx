@@ -5,7 +5,7 @@ import { log } from "../../../server/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
 import { db, extensions, releases } from "../../../server/db";
-import { importSvgs, keepUploads, localSvg, purgeUploads, uploadsEnabled } from "../../../server/imgur";
+import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
 import { say, thread } from "../../../server/review";
 import { imageAllowed, rawImage, youtubeId } from "../../../server/markdown";
 import { dependencyOptions, readDependencies } from "../../../server/dependencies";
@@ -36,7 +36,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		ext,
 		mod: canModerate(user),
 		owner: !ext || ext.authorId === user.id,
-		uploads: uploadsEnabled(),
 		options: await dependencyOptions(ext?.slug),
 		thread: ext ? await thread(ext.id, false) : [],
 	};
@@ -185,7 +184,7 @@ async function save({ params, request }: Route.ActionArgs) {
 		await say(saved.id, user.id, "submit", s("note"));
 		await log(user.id, "submit", { type: "extension", id: saved.id, label: saved.slug });
 	}
-	await keepUploads({ extensionId: saved.id }, logo ? [...images, logo] : images);
+	await keepUploads({ extensionId: saved.id }, logo ? [...images, logo] : images, user.id);
 	if (!ext || ext.repoUrl !== saved.repoUrl) await syncExtension(saved, { notifyReview: false });
 	if (saved.status === "pending" && (!ext || ext.authorId === user.id)) later(announceReview(saved.id, !ext || ext.status !== "pending" ? "submitted" : "updated"));
 	if (!ext) return redirect(`/extensions/${saved.slug}?submitted`);
@@ -331,7 +330,6 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									initial={lines(draft?.logo) ?? (ext?.logo ? [ext.logo] : [])}
 									max={1}
 									square
-									uploads={d.uploads}
 									describedBy={e.logo ? "logo-error" : "logo-hint"}
 									invalid={!!e.logo}
 								/>
@@ -404,13 +402,11 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									name="images"
 									initial={lines(draft?.images) ?? ext?.images ?? []}
 									max={8}
-									uploads={d.uploads}
 									describedBy={e.images ? "images-error" : "images-hint"}
 									invalid={!!e.images}
 								/>
 								<small id="images-hint">
 									Up to 8. The first one is the cover, use the arrows to change the order. 16:9 screenshots look best.
-									{!d.uploads && d.mod && " Moderators only: uploading is off until IMGUR_CLIENT_ID is set on the server, so people can only paste links."}
 								</small>
 								<Err name="images" />
 							</div>
