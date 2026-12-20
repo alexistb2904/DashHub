@@ -9,8 +9,8 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel.
 - **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
-- **Your PC:** open and close apps, lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. It also shows the graphics card's temperature and fan speed (NVIDIA on Windows and Linux, AMD on Linux) and the CPU temperature on Linux and macOS. Windows doesn't give the CPU temperature to apps without a driver, so DashHub doesn't show one there.
-- **Notifications:** Windows or Linux desktop notifications, with a short banner and a list you can filter by app.
+- **Your PC:** open and close apps, lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. It also shows the graphics card's temperature and fan speed (NVIDIA on Windows and Linux, AMD on Linux), the CPU temperature on Linux and macOS, and the fan speed on Linux and macOS. Windows doesn't give the CPU temperature to apps without a driver, so DashHub doesn't show one there.
+- **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
 - **Batteries:** Bluetooth devices, Logitech G HUB, Xbox controllers and PS5 controllers.
 - **Weather:** current conditions and an hourly forecast.
 - **Streaming and recording:** OBS Studio and Streamlabs Desktop scenes, sources, an audio mixer, stream and recording timers, dropped frames, bitrate, replay buffer and studio mode. OBS adds a live monitor of the program, filters, transitions, chapter markers and screenshots. A change made in OBS or Streamlabs shows up on the screen too.
@@ -23,7 +23,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Game state:** your health, armor, money or gold, level and kills live from Counter-Strike 2, Dota 2 and League of Legends.
 - **Games and films:** a game library with one-tap launch for Steam, Epic Games, GOG, Xbox and any other game, Steam friends in game, and what plays on a Jellyfin or Plex server or on Kodi.
 - **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends.
-- **Presentations:** next and previous slide, a black screen and a talk timer for PowerPoint, Google Slides and PDFs, with the slide number and the speaker notes of a PowerPoint slide show on Windows.
+- **Presentations:** next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs, with the slide number and the speaker notes of a PowerPoint slide show on Windows or a Mac and of a Keynote slide show.
 - **Video calls:** mute, camera, raised hand and leave in Microsoft Teams, Zoom and Google Meet, sent as each app's own keyboard shortcut to its window, and whether you're in a call, read from the apps using the microphone and the camera. Teams removed its local API for outside controls in June 2026, so DashHub can't read whether you're muted.
 - **Websites:** whether your sites answer, how fast, and when their certificate expires.
 - **Game servers:** who plays on a Minecraft or Steam server, its map, its message of the day and its ping.
@@ -200,10 +200,10 @@ The built-in **Computer** extension also tells automations what the PC is doing,
 
 - `windows.locked`, `windows.idle` (seconds without keyboard or mouse) and `windows.away`, true once the PC is locked or idle for longer than **Away after**.
 - `windows.slept_at` and `windows.woke_at`, the time of the last sleep and wake. A `change` trigger on `windows.woke_at` runs something each time the PC wakes up.
-- `windows.mic` and `windows.camera`, with the apps using them in `windows.mic_apps` and `windows.camera_apps`. Windows and Linux name the apps. A Mac only tells whether its microphone is in use, and not its camera.
+- `windows.mic` and `windows.camera`, with the apps using them in `windows.mic_apps` and `windows.camera_apps`. Windows, Linux and macOS 14 or later name the apps using the microphone. A Mac tells when a camera is on, but not which app holds it.
 - `windows.commands.<name>`, the output of your **Command sensors**, one per line like `updates = checkupdates | wc -l`. They run on this PC at the interval you pick, and only you can change the list.
 
-It also adds actions: turn the screens back on, switch Wi-Fi or Bluetooth (on a Mac, Bluetooth needs `blueutil`), and set or mute the volume of one app, also as a slider (Windows and Linux). The **App mixer** widget shows a slider and a mute button for each app playing sound, with its icon.
+It also adds actions: turn the screens back on, switch Wi-Fi or Bluetooth, and set or mute the volume of one app, also as a slider (Windows and Linux). The **App mixer** widget shows a slider and a mute button for each app playing sound, with its icon.
 
 In its settings, **Show this PC in Home Assistant** publishes the sensors you pick to an MQTT broker, often the Mosquitto add-on, with Home Assistant's discovery, so the PC shows up as a device with its sensors and buttons. The buttons can lock the PC, put it to sleep, turn the screens off or on, or run the sequences you pick. Anyone who can publish on the broker can press them, so only pick what you would run from your phone. Taking a sensor or a button off the list removes it from Home Assistant, and the device reads as unavailable while DashHub is closed.
 
@@ -310,7 +310,7 @@ Add **Screen brightness** from **Computer** in the widget library. In the slider
 
 - **Windows:** a laptop screen works as is. For an external monitor, open the monitor's own menu with the buttons on the monitor and turn on **DDC/CI** if it has that option. It's what lets the PC change the monitor's brightness.
 - **Linux:** install `brightnessctl` (for a laptop screen) and `ddcutil` (for external monitors) from your software center or package manager. For external monitors, some distributions also need your account in the `i2c` group: run `sudo usermod -aG i2c $USER`, then sign out and back in.
-- **macOS:** install the `brightness` tool with `brew install brightness`. It works with displays whose brightness macOS can change.
+- **macOS:** the built-in screen and Apple displays work as is. On a Mac with Apple silicon, external monitors work over **DDC/CI** too, so turn it on in the monitor's own menu if it has that option. On an Intel Mac, install the `brightness` tool with `brew install brightness` for external monitors.
 
 When DashHub can't adjust a display, the display list says why.
 
@@ -439,7 +439,7 @@ DashHub needs Kodi 18 or later.
 
 Lists the games installed on this PC and starts them in one tap: Steam's, the non-Steam games added to Steam, those of Epic Games, GOG, Xbox, Heroic and Lutris, and any program you add yourself. With a Steam key, it also shows which friends are online and what they play.
 
-In **Editor → Extensions**, **Game** holds the library, and each launcher is an extension of its own: **Steam**, **Epic Games**, **GOG**, **Xbox**, **Heroic** and **Lutris**. While a launcher is on, its games are in the library. Turn it off to leave them out. GOG and Xbox (PC Game Pass and the Microsoft Store) are listed on Windows only and Lutris on Linux only. Epic Games is read on Windows and macOS, and also on Linux with Epic's rebuilt launcher. Heroic (its Epic, GOG and added games) is read on every system.
+In **Editor → Extensions**, **Game** holds the library, and each launcher is an extension of its own: **Steam**, **Epic Games**, **GOG**, **Xbox**, **Heroic** and **Lutris**. While a launcher is on, its games are in the library. Turn it off to leave them out. GOG is listed on Windows and macOS, Xbox (PC Game Pass and the Microsoft Store) on Windows only and Lutris on Linux only. Epic Games is read on Windows and macOS, and also on Linux with Epic's rebuilt launcher. Heroic (its Epic, GOG and added games) is read on every system.
 
 1. Turn on **Game** and the launchers you use. DashHub finds Steam by itself (if it doesn't, set **Steam folder** under Steam's advanced settings).
 2. Add the **Game library** widget, or a ready-made button for a recently played game. The widget shows every game.
