@@ -123,7 +123,8 @@ def test_extensions():
     assert host.plugins["games"].folder.name == "game_launcher" and "games" not in host.extension_errors and not (paths.DATA / "ran").exists(), \
         "an extension installed under an id DashHub now ships is not run"
     assert "weather_extra" in host.extension_errors, "any other broken extension still shows"
-    assert ("xbox" in host.plugins) == ("gog" in host.plugins) == (sys.platform == "win32")
+    assert ("xbox" in host.plugins) == (sys.platform == "win32")
+    assert ("gog" in host.plugins) == (sys.platform in ("win32", "darwin"))
     assert ("lutris" in host.plugins) == (sys.platform not in ("win32", "darwin"))
     steam = host.plugins["steam"]
     assert [f["key"] for f in steam.settings] == ["key", "account", "notify", "shortcuts", "folder", "libraries"] and steam.retired == ("sources", "cdn")
