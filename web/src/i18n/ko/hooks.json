@@ -25,5 +25,21 @@
   "hooks.install_for": "{list}에 설치",
   "hooks.hooks_on_for": "{list}에 훅 설치됨",
   "hooks.manage": "관리",
-  "hooks.other_agents": "다른 에이전트 ({n})"
+  "hooks.other_agents": "다른 에이전트 ({n})",
+  "hooks.turn_on_hooks_in_cline": "Cline의 Settings, Features에서 훅을 켠 다음 Hooks 탭에서 DashHub 훅을 하나씩 켜세요.",
+  "hooks.reload_pi": "확장을 불러오려면 Pi에서 /reload를 실행하거나 Pi를 다시 시작하세요.",
+  "hooks.wsl_title": "WSL의 에이전트",
+  "hooks.wsl_hint": "WSL에서 실행 중인 Claude Code와 Codex도 여기에 표시할 수 있습니다. 지금 실행 중인 배포판만 나열됩니다.",
+  "hooks.wsl_done": "훅을 설치했습니다. 불러오려면 WSL에서 새 세션을 시작하세요. Codex는 한 번 신뢰할지 묻습니다.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "다른 PC의 Claude Code",
+  "hooks.other_pcs_hint": "네트워크에 있는 다른 PC의 Claude Code 세션을 보고 그 요청에 여기서 답하세요. PC를 추가한 다음 그 PC에 설정을 붙여 넣으세요.",
+  "hooks.pc_name": "PC 이름",
+  "hooks.pc_name_example": "회사 노트북",
+  "hooks.name_the_pc_first": "먼저 PC 이름을 정하세요.",
+  "hooks.add_pc": "PC 추가",
+  "hooks.paste_these_settings": "{name}에서 ~/.claude/settings.json을 열고 이미 있는 훅 옆에 이 훅들을 추가하세요. 그런 다음 그곳에서 새 Claude Code 세션을 시작하세요.",
+  "hooks.settings_for": "{name} 설정",
+  "hooks.key_shown_once": "이 설정의 키는 지금만 표시되며 네트워크에서 암호화되지 않은 채 전달됩니다. 끄려면 PC를 삭제하세요.",
+  "hooks.remove_pc": "삭제"
 }

@@ -11069,3 +11069,26 @@ button.sm-key:active {
 		transition: none;
 	}
 }
+
+.agent-places {
+	display: grid;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.agent-places > form input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.agent-snippet {
+	display: grid;
+	gap: 8px;
+}
+
+.agent-snippet textarea {
+	box-sizing: border-box;
+	width: 100%;
+	font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+	font-size: 12px;
+}

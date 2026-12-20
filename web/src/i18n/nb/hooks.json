@@ -25,5 +25,21 @@
   "hooks.install_for": "Installer for {list}",
   "hooks.hooks_on_for": "Kroker installert for {list}",
   "hooks.manage": "Administrer",
-  "hooks.other_agents": "Andre agenter ({n})"
+  "hooks.other_agents": "Andre agenter ({n})",
+  "hooks.turn_on_hooks_in_cline": "I Cline slår du på hooker under Settings, Features, og deretter slår du på hver DashHub-hook i fanen Hooks.",
+  "hooks.reload_pi": "Kjør /reload i Pi, eller start det på nytt, for å laste inn utvidelsen.",
+  "hooks.wsl_title": "Agenter i WSL",
+  "hooks.wsl_hint": "Claude Code og Codex i WSL kan også vises her. Bare distribusjoner som kjører nå, står i listen.",
+  "hooks.wsl_done": "Hooker installert. Start en ny økt i WSL for å laste dem inn. Codex ber deg én gang om å stole på dem.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "Claude Code på en annen PC",
+  "hooks.other_pcs_hint": "Følg Claude Code-øktene på en annen PC i nettverket ditt og svar på forespørslene her. Legg til PC-en, og lim deretter inn innstillingene på den.",
+  "hooks.pc_name": "Navn på PC-en",
+  "hooks.pc_name_example": "Kontor-PC",
+  "hooks.name_the_pc_first": "Gi PC-en et navn først.",
+  "hooks.add_pc": "Legg til PC-en",
+  "hooks.paste_these_settings": "På {name} åpner du ~/.claude/settings.json og legger til disse hookene ved siden av dem du allerede har. Start deretter en ny Claude Code-økt der.",
+  "hooks.settings_for": "Innstillinger for {name}",
+  "hooks.key_shown_once": "Nøkkelen i disse innstillingene vises bare nå og går ukryptert gjennom nettverket ditt. Fjern PC-en for å slå den av.",
+  "hooks.remove_pc": "Fjern"
 }

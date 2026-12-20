@@ -25,5 +25,21 @@
   "hooks.install_for": "{list} にインストール",
   "hooks.hooks_on_for": "{list} のフックをインストール済み",
   "hooks.manage": "管理",
-  "hooks.other_agents": "その他のエージェント ({n})"
+  "hooks.other_agents": "その他のエージェント ({n})",
+  "hooks.turn_on_hooks_in_cline": "Cline の Settings、Features でフックをオンにしてから、Hooks タブで DashHub の各フックをオンにしてください。",
+  "hooks.reload_pi": "拡張機能を読み込むには、Pi で /reload を実行するか、Pi を起動し直してください。",
+  "hooks.wsl_title": "WSL のエージェント",
+  "hooks.wsl_hint": "WSL で動いている Claude Code と Codex もここに表示できます。表示されるのは、いま起動しているディストリビューションだけです。",
+  "hooks.wsl_done": "フックを入れました。読み込むには WSL で新しいセッションを始めてください。Codex は一度だけ信頼するかどうかを確認します。",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "ほかの PC の Claude Code",
+  "hooks.other_pcs_hint": "ネットワーク内のほかの PC で動く Claude Code のセッションを見て、その確認にここから答えられます。PC を追加してから、その PC に設定を貼り付けてください。",
+  "hooks.pc_name": "PC の名前",
+  "hooks.pc_name_example": "会社のノート PC",
+  "hooks.name_the_pc_first": "先に PC の名前を付けてください。",
+  "hooks.add_pc": "PC を追加",
+  "hooks.paste_these_settings": "{name} で ~/.claude/settings.json を開き、いまあるフックの横にこれらのフックを追加してください。そのあと、そこで Claude Code の新しいセッションを始めてください。",
+  "hooks.settings_for": "{name} の設定",
+  "hooks.key_shown_once": "この設定のキーが表示されるのはいまだけで、ネットワーク上を暗号化されずに流れます。止めるには PC を削除してください。",
+  "hooks.remove_pc": "削除"
 }

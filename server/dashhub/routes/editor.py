@@ -55,6 +55,58 @@ async def agents_install(req):
     return web.json_response({"ok": not errors, "hooks": hooks, "errors": errors})
 
 
+@routes.get("/api/admin/agents/remote")
+async def agents_remote(req):
+    plugin = _agents_plugin(req)
+    return web.json_response({"pcs": plugin.remote_list()})
+
+
+@routes.post("/api/admin/agents/remote")
+async def agents_remote_add(req):
+    plugin = _agents_plugin(req)
+    try:
+        body = await req.json()
+        name = body["name"]
+        if not isinstance(name, str):
+            raise ValueError()
+    except (ValueError, KeyError, TypeError):
+        raise web.HTTPBadRequest()
+    running = req.app["settings"]
+    try:
+        added = plugin.remote_add(name, f"{running['pc_ip']}:{running['port']}")
+    except ValueError as error:
+        raise web.HTTPBadRequest(text=str(error))
+    return web.json_response({**added, "pcs": plugin.remote_list()})
+
+
+@routes.delete("/api/admin/agents/remote/{pid}")
+async def agents_remote_remove(req):
+    plugin = _agents_plugin(req)
+    plugin.remote_remove(req.match_info["pid"])
+    return web.json_response({"pcs": plugin.remote_list()})
+
+
+@routes.get("/api/admin/agents/wsl")
+async def agents_wsl(req):
+    plugin = _agents_plugin(req)
+    return web.json_response({"distros": await asyncio.to_thread(plugin.wsl_status, raw_settings()["port"])})
+
+
+@routes.post("/api/admin/agents/wsl")
+async def agents_wsl_change(req):
+    plugin = _agents_plugin(req)
+    try:
+        body = await req.json()
+        distro, remove = body["distro"], body.get("remove", False)
+        if not isinstance(distro, str) or not isinstance(remove, bool):
+            raise ValueError()
+    except (ValueError, KeyError, TypeError):
+        raise web.HTTPBadRequest()
+    port = raw_settings()["port"]
+    errors = await asyncio.to_thread(plugin.wsl_change, distro, port, remove)
+    return web.json_response({"ok": not errors, "errors": errors, "distros": await asyncio.to_thread(plugin.wsl_status, port)})
+
+
 @routes.put("/api/admin/deck")
 async def put_deck(req):
     host = _host(req)

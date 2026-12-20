@@ -25,5 +25,21 @@
   "hooks.install_for": "Installeren voor {list}",
   "hooks.hooks_on_for": "Hooks geïnstalleerd voor {list}",
   "hooks.manage": "Beheren",
-  "hooks.other_agents": "Andere agents ({n})"
+  "hooks.other_agents": "Andere agents ({n})",
+  "hooks.turn_on_hooks_in_cline": "Zet in Cline de hooks aan onder Settings, Features en zet daarna elke DashHub-hook aan op het tabblad Hooks.",
+  "hooks.reload_pi": "Voer /reload uit in Pi of start het opnieuw om de extensie te laden.",
+  "hooks.wsl_title": "Agents in WSL",
+  "hooks.wsl_hint": "Claude Code en Codex in WSL kunnen hier ook verschijnen. Alleen distributies die nu draaien staan in de lijst.",
+  "hooks.wsl_done": "Hooks geïnstalleerd. Start een nieuwe sessie in WSL om ze te laden. Codex vraagt je één keer ze te vertrouwen.",
+  "hooks.wsl_name": "WSL {name}",
+  "hooks.other_pcs": "Claude Code op een andere pc",
+  "hooks.other_pcs_hint": "Volg de Claude Code-sessies van een andere pc in je netwerk en beantwoord de verzoeken hier. Voeg de pc toe en plak daarna de instellingen erop.",
+  "hooks.pc_name": "Naam van de pc",
+  "hooks.pc_name_example": "Laptop op kantoor",
+  "hooks.name_the_pc_first": "Geef de pc eerst een naam.",
+  "hooks.add_pc": "Pc toevoegen",
+  "hooks.paste_these_settings": "Open op {name} het bestand ~/.claude/settings.json en voeg deze hooks toe naast de hooks die je al hebt. Start daar daarna een nieuwe Claude Code-sessie.",
+  "hooks.settings_for": "Instellingen voor {name}",
+  "hooks.key_shown_once": "De sleutel in deze instellingen wordt alleen nu getoond en gaat onversleuteld over je netwerk. Verwijder de pc om hem uit te zetten.",
+  "hooks.remove_pc": "Verwijderen"
 }

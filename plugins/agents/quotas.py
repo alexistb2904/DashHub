@@ -1,4 +1,5 @@
-"""Read-only quotas of more agent accounts (Grok, Mistral Vibe, Z.ai, Ollama Cloud) and of CodexBar.
+"""Read-only quotas of more agent accounts (Grok, Mistral Vibe, Z.ai, Ollama Cloud, Copilot, Kimi, MiniMax, OpenCode Go,
+Cline, Kiro, Antigravity) and of CodexBar.
 
 Each reader returns None when the account is not set up on this PC, else
 {"name", "plan", "windows": {key: {"pct", "resets_at", "span"}}, ...}. Keys and tokens are read from the files and
@@ -10,8 +11,10 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -49,8 +52,9 @@ def _pct(value):
     return round(min(100.0, max(0.0, value)), 1)
 
 
-def _get(url, headers):
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "DashHub", **headers})
+def _get(url, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    request = urllib.request.Request(url, data, headers={"Accept": "application/json", "User-Agent": "DashHub", **headers})
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             return json.load(response)
@@ -299,7 +303,435 @@ def ollama(now, get=_get):
     return found
 
 
-READERS = {"grok": grok, "vibe": vibe, "zai": zai, "ollama": ollama}
+def _json_file(path):
+    try:
+        found = json.loads(Path(path).read_text("utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    return found if isinstance(found, dict) else None
+
+
+def _first(*values):
+    return next((v for v in values if v not in (None, "")), None)
+
+
+GITHUB_TOKEN = re.compile(r"^(gho_|ghu_|github_pat_)[A-Za-z0-9_]{20,}$")
+_gh_token = [0.0, None]
+
+
+def copilot_folders():
+    base = os.environ.get("XDG_CONFIG_HOME") or (os.environ.get("LOCALAPPDATA") if sys.platform == "win32" else None)
+    return [Path(base or Path.home() / ".config") / "github-copilot"]
+
+
+def _gh(run=subprocess.run):
+    if time.time() < _gh_token[0]:
+        return _gh_token[1]
+    path = shutil.which("gh")
+    token = None
+    if path:
+        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        try:
+            done = run([path, "auth", "token"], capture_output=True, timeout=10, creationflags=flags, stdin=subprocess.DEVNULL)
+            text = done.stdout.decode("utf-8", "replace").strip() if not done.returncode else ""
+            token = text if GITHUB_TOKEN.match(text) else None
+        except (OSError, subprocess.SubprocessError):
+            token = None
+    _gh_token[:] = [time.time() + 3600, token]
+    return token
+
+
+def copilot_token(run=subprocess.run):
+    for name in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+        key = _env_key(name)
+        if key and GITHUB_TOKEN.match(key):
+            return key
+    for folder in copilot_folders():
+        for name in ("apps.json", "hosts.json"):
+            found = _json_file(folder / name) or {}
+            for host, entry in found.items():
+                token = entry.get("oauth_token") if host.startswith("github.com") and isinstance(entry, dict) else None
+                if isinstance(token, str) and token:
+                    return token
+    return _gh(run)
+
+
+def copilot_parse(body):
+    if not isinstance(body, dict) or not isinstance(body.get("quota_snapshots"), dict):
+        return None
+    if body.get("access_type_sku") == "subscription_ended":
+        return None
+    reset = _epoch(body.get("quota_reset_date_utc") or body.get("quota_reset_date")) if (body.get("quota_reset_date_utc") or body.get("quota_reset_date")) else None
+    windows = {}
+    for name, key in (("premium_interactions", "month"), ("chat", "chat"), ("completions", "completions")):
+        snap = body["quota_snapshots"].get(name)
+        if not isinstance(snap, dict) or snap.get("unlimited") is True:
+            continue
+        left = _number(snap.get("percent_remaining"))
+        if left is None:
+            total, remaining = _number(snap.get("entitlement")), _number(snap.get("remaining"))
+            left = remaining / total * 100 if total and remaining is not None else None
+        if left is None:
+            continue
+        label = {"chat": "Chat", "completions": "Completions"}.get(name)
+        windows[key] = {**_window(100 - left, reset, 30 * DAY), **({"label": label} if label else {})}
+    if not windows:
+        return None
+    plan = body.get("copilot_plan")
+    return {"name": "Copilot", "plan": plan.replace("_", " ") if isinstance(plan, str) and plan else None, "windows": windows}
+
+
+def copilot(now, get=_get, run=subprocess.run):
+    if not (Path.home() / ".copilot").is_dir() and not any(f.is_dir() for f in copilot_folders()):
+        return None
+    token = copilot_token(run)
+    if not token:
+        return None
+    found = copilot_parse(get("https://api.github.com/copilot_internal/user", {
+        "Authorization": f"token {token}", "Editor-Version": "vscode/1.96.2", "Editor-Plugin-Version": "copilot-chat/0.26.7",
+        "X-Github-Api-Version": "2025-04-01"}))
+    return found
+
+
+UNITS = {"TIME_UNIT_SECOND": 1, "TIME_UNIT_MINUTE": 60, "TIME_UNIT_HOUR": 3600, "TIME_UNIT_DAY": DAY, "TIME_UNIT_WEEK": 7 * DAY}
+_kimi_host = []
+
+
+def kimi_token(now):
+    key = _env_key("KIMI_CODE_API_KEY")
+    if key:
+        return key
+    homes = [Path(os.environ.get("KIMI_CODE_HOME") or Path.home() / ".kimi-code"), Path.home() / ".kimi"]
+    for home in homes:
+        files = sorted((home / "credentials").glob("*.json")) if (home / "credentials").is_dir() else []
+        files.sort(key=lambda f: f.name != "kimi-code.json")
+        for file in files:
+            found = _json_file(file) or {}
+            token = _first(found.get("access_token"), found.get("accessToken"))
+            if not isinstance(token, str):
+                continue
+            expires = _epoch(_first(found.get("expires_at"), found.get("expiresAt"))) if _first(found.get("expires_at"), found.get("expiresAt")) else None
+            if expires and expires - now < TOKEN_MARGIN:
+                raise Stale()
+            return token
+    return None
+
+
+def _span(window):
+    if not isinstance(window, dict):
+        return None
+    duration = _number(window.get("duration"))
+    return int(duration * UNITS.get(str(window.get("timeUnit") or ""), 60)) if duration else None
+
+
+def _used(detail):
+    if not isinstance(detail, dict):
+        return None
+    limit, used, remaining = _number(detail.get("limit")), _number(detail.get("used")), _number(detail.get("remaining"))
+    if used is None and limit and remaining is not None:
+        used = limit - remaining
+    return used / limit * 100 if limit and used is not None else None
+
+
+def kimi_parse(body):
+    if not isinstance(body, dict):
+        return None
+    windows = {}
+    for entry in body.get("limits") if isinstance(body.get("limits"), list) else ():
+        if not isinstance(entry, dict):
+            continue
+        span, pct = _span(entry.get("window")), _used(entry.get("detail"))
+        if pct is None:
+            continue
+        key = "five_hour" if span == 5 * 3600 else _kind(span) if span and span >= 6 * DAY else f"{round((span or 0) / 3600)}h"
+        windows[key] = _window(pct, _epoch(entry["detail"].get("resetTime")) if entry["detail"].get("resetTime") else None, span)
+    pct = _used(body.get("usage"))
+    if pct is not None and "week" not in windows:
+        reset = body["usage"].get("resetTime")
+        windows["week"] = _window(pct, _epoch(reset) if reset else None, 7 * DAY)
+    return {"name": "Kimi", "plan": None, "windows": windows} if windows else None
+
+
+def kimi(now, get=_get):
+    token = kimi_token(now)
+    if not token:
+        return None
+    hosts = _kimi_host or ["https://api.kimi.com", "https://api.kimi.ai"]
+    for i, host in enumerate(hosts):
+        try:
+            found = kimi_parse(get(f"{host}/coding/v1/usages", {"Authorization": f"Bearer {token}"}))
+        except (Stale, NotPlan):
+            if i + 1 < len(hosts):
+                continue
+            raise
+        _kimi_host[:] = [host]
+        if found is None:
+            raise OSError("unrecognized reply")
+        return found
+    return None
+
+
+def _percent(value):
+    if isinstance(value, str):
+        value = value.strip().rstrip("%")
+        try:
+            value = float(value)
+        except ValueError:
+            return None
+    return _number(value)
+
+
+def minimax_parse(body):
+    if not isinstance(body, dict):
+        return None
+    status = (body.get("base_resp") or {}).get("status_code") if isinstance(body.get("base_resp"), dict) else 0
+    if status:
+        raise NotPlan()
+    entries = [e for e in body.get("model_remains") or [] if isinstance(e, dict)]
+    entry = next((e for e in entries if e.get("model_name") == "general"), entries[0] if entries else None)
+    if not entry:
+        return None
+    windows = {}
+    for key, used, total, count, end, state, span in (
+            ("five_hour", "current_interval_used_percent", "current_interval_total_count", "current_interval_used_count", "end_time",
+             "current_interval_status", 5 * 3600),
+            ("week", "current_weekly_used_percent", "current_weekly_total_count", "current_weekly_used_count", "weekly_end_time",
+             "current_weekly_status", 7 * DAY)):
+        if entry.get(state) == 3:
+            continue
+        pct = _percent(entry.get(used))
+        if pct is None and _number(entry.get(total)):
+            pct = (_number(entry.get(count)) or 0) / _number(entry[total]) * 100
+        if pct is not None:
+            windows[key] = _window(pct, _epoch(entry.get(end)) if entry.get(end) else None, span)
+    return {"name": "MiniMax", "plan": None, "windows": windows} if windows else None
+
+
+def minimax(now, get=_get):
+    key = _env_key("MINIMAX_CODING_API_KEY") or _env_key("MINIMAX_API_KEY")
+    if not key or key.startswith("sk-api"):
+        return None
+    hosts = [h for h in (os.environ.get("MINIMAX_API_HOST", "").rstrip("/"),) if h.startswith("https://")] or [
+        "https://api.minimax.io", "https://api.minimaxi.com"]
+    for i, host in enumerate(hosts):
+        try:
+            found = minimax_parse(get(f"{host}/backend/account/token_plan/remains_percent", {"Authorization": f"Bearer {key}"}))
+        except (Stale, NotPlan):
+            if i + 1 < len(hosts):
+                continue
+            raise
+        if found is None:
+            raise OSError("unrecognized reply")
+        return found
+    return None
+
+
+def opencode_key():
+    key = _env_key("OPENCODE_GO_API_KEY")
+    if key:
+        return key
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "opencode" / "auth.json"
+    found = _json_file(data) or {}
+    for name in ("opencode-go", "opencode_go"):
+        entry = found.get(name)
+        if isinstance(entry, dict) and isinstance(entry.get("key"), str) and entry["key"]:
+            return entry["key"]
+    return None
+
+
+def opencode_parse(body):
+    if not isinstance(body, dict):
+        return None
+    body = body.get("data") if isinstance(body.get("data"), dict) else body
+    windows = {}
+    for name, key, span in (("rolling", "five_hour", 5 * 3600), ("weekly", "week", 7 * DAY), ("monthly", "month", 30 * DAY)):
+        meter = body.get(name)
+        pct = _number(meter.get("percent")) if isinstance(meter, dict) else None
+        if pct is not None:
+            windows[key] = _window(pct, _epoch(meter.get("resetsAt")) if meter.get("resetsAt") else None, span)
+    return {"name": "OpenCode Go", "plan": None, "windows": windows} if windows else None
+
+
+def opencodego(now, get=_get):
+    key = opencode_key()
+    if not key:
+        return None
+    headers = {"Authorization": f"Bearer {key}"}
+    try:
+        body = get("https://opencode.ai/inference/go/v1/usage", headers)
+    except NotPlan:
+        body = get("https://opencode.ai/zen/go/v1/usage", headers)
+    found = opencode_parse(body)
+    if found is None:
+        raise OSError("unrecognized reply")
+    return found
+
+
+def cline_token():
+    key = _env_key("CLINE_API_KEY")
+    if key:
+        return key
+    data = Path(os.environ.get("CLINE_DATA_DIR") or Path(os.environ.get("CLINE_DIR") or Path.home() / ".cline") / "data")
+    path = os.environ.get("CLINE_PROVIDER_SETTINGS_PATH") or data / "settings" / "providers.json"
+    found = _json_file(path) or {}
+    entry = ((found.get("providers") or {}).get("cline") or {}) if isinstance(found.get("providers"), dict) else {}
+    settings = entry.get("settings") if isinstance(entry.get("settings"), dict) else entry
+    auth = settings.get("auth") if isinstance(settings.get("auth"), dict) else {}
+    token = _first(auth.get("accessToken"), settings.get("apiKey"), auth.get("apiKey"))
+    return token if isinstance(token, str) else None
+
+
+def cline_parse(body):
+    if not isinstance(body, dict):
+        return None
+    body = body.get("data") if isinstance(body.get("data"), dict) else body
+    windows = {}
+    for name, key, span in (("five_hour", "five_hour", 5 * 3600), ("weekly", "week", 7 * DAY), ("monthly", "month", 30 * DAY)):
+        meter = body.get(name)
+        pct = _number(meter.get("percentUsed")) if isinstance(meter, dict) else None
+        if pct is not None:
+            windows[key] = _window(pct, _epoch(meter.get("resetsAt")) if meter.get("resetsAt") else None, span)
+    return {"name": "Cline", "plan": None, "windows": windows} if windows else None
+
+
+def cline(now, get=_get):
+    token = cline_token()
+    if not token:
+        return None
+    return cline_parse(get("https://api.cline.bot/api/v1/users/me/plan/usage-limits", {"Authorization": f"Bearer {token}"}))
+
+
+def kiro_databases():
+    if sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    elif sys.platform == "win32":
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home())
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    return [base / "kiro-cli" / "data.sqlite3"]
+
+
+def _kiro_value(db, table, key):
+    try:
+        with sqlite3.connect(f"{Path(db).as_uri()}?mode=ro", uri=True, timeout=2) as connection:
+            row = connection.execute(f"SELECT value FROM {table} WHERE key = ?", (key,)).fetchone()
+    except sqlite3.Error:
+        return None
+    try:
+        return json.loads(row[0]) if row else None
+    except (ValueError, TypeError):
+        return None
+
+
+def kiro_auth(now):
+    ide = _json_file(Path.home() / ".aws" / "sso" / "cache" / "kiro-auth-token.json")
+    if ide and ide.get("accessToken"):
+        auth = {"token": ide["accessToken"], "expires": _epoch(ide.get("expiresAt")) if ide.get("expiresAt") else None,
+                "arn": ide.get("profileArn"), "region": ide.get("region")}
+    else:
+        auth = None
+        for db in kiro_databases():
+            if not db.is_file():
+                continue
+            token = _kiro_value(db, "auth_kv", "kirocli:odic:token") or {}
+            profile = _kiro_value(db, "state", "api.codewhisperer.profile") or {}
+            if isinstance(token, dict) and token.get("access_token"):
+                expires = _first(token.get("expires_at"), token.get("expiresAt"))
+                auth = {"token": token["access_token"], "expires": _epoch(expires) if expires else None,
+                        "arn": profile.get("arn") if isinstance(profile, dict) else None, "region": token.get("region")}
+                break
+    if auth and auth["expires"] and auth["expires"] - now < TOKEN_MARGIN:
+        raise Stale()
+    return auth
+
+
+def kiro_parse(body):
+    if not isinstance(body, dict):
+        return None
+    rows = [r for r in body.get("usageBreakdownList") or [] if isinstance(r, dict)]
+    row = next((r for r in rows if r.get("resourceType") == "CREDIT"), rows[0] if rows else None)
+    if not row:
+        return None
+    used = _number(_first(row.get("currentUsageWithPrecision"), row.get("currentUsage")))
+    limit = _number(_first(row.get("usageLimitWithPrecision"), row.get("usageLimit")))
+    if used is None or not limit:
+        return None
+    overage = _number(_first(row.get("currentOveragesWithPrecision"), row.get("currentOverages"))) or 0
+    reset = _first(row.get("nextDateReset"), body.get("nextDateReset"))
+    plan = (body.get("subscriptionInfo") or {}).get("subscriptionTitle") if isinstance(body.get("subscriptionInfo"), dict) else None
+    return {"name": "Kiro", "plan": plan if isinstance(plan, str) and plan else None,
+            "windows": {"month": _window((used - overage) / limit * 100, _epoch(reset) if reset else None, 30 * DAY)}}
+
+
+def kiro(now, get=_get):
+    auth = kiro_auth(now)
+    if not auth:
+        return None
+    region = auth.get("region") if isinstance(auth.get("region"), str) and re.fullmatch(r"[a-z]{2}-[a-z]+-\d", auth["region"]) else "us-east-1"
+    host = "https://codewhisperer.us-east-1.amazonaws.com/" if region == "us-east-1" else f"https://q.{region}.amazonaws.com/"
+    found = kiro_parse(get(host, {"Authorization": f"Bearer {auth['token']}", "Content-Type": "application/x-amz-json-1.0",
+                                  "X-Amz-Target": "AmazonCodeWhispererService.GetUsageLimits"},
+                           {**({"profileArn": auth["arn"]} if auth.get("arn") else {})}))
+    if found is None:
+        raise OSError("unrecognized reply")
+    return found
+
+
+LEFT_KEYS = ("remaining_fraction", "remainingFraction")
+LEFT_PCT = ("remaining_percent", "remainingPercent", "percent_remaining", "percentRemaining")
+USED_PCT = ("used_percent", "usedPercent", "percent_used", "percentUsed")
+LABEL_KEYS = ("displayName", "display_name", "label", "name", "model", "group", "bucketId", "bucket_id")
+RESET_KEYS = ("reset_time", "resetTime", "resets_at", "resetsAt", "reset_at")
+
+
+def antigravity_parse(body, now):
+    windows = {}
+
+    def visit(node, depth):
+        if depth > 6 or len(windows) >= 8:
+            return
+        if isinstance(node, list):
+            for item in node:
+                visit(item, depth + 1)
+            return
+        if not isinstance(node, dict):
+            return
+        node = {**node, **(node["remaining"] if isinstance(node.get("remaining"), dict) else {})}
+        left = next((_number(node[k]) for k in LEFT_KEYS if _number(node.get(k)) is not None), None)
+        pct = (100 - left * 100) if left is not None else None
+        if pct is None:
+            left = next((_number(node[k]) for k in LEFT_PCT if _number(node.get(k)) is not None), None)
+            pct = 100 - left if left is not None else next((_number(node[k]) for k in USED_PCT if _number(node.get(k)) is not None), None)
+        label = next((node[k] for k in LABEL_KEYS if isinstance(node.get(k), str) and node[k].strip()), None)
+        if pct is not None and label:
+            reset = next((node[k] for k in RESET_KEYS if node.get(k)), None)
+            seconds = _number(node.get("reset_in_seconds"))
+            resets_at = _epoch(reset) if reset else int(now + seconds) if seconds else None
+            windows[_slug(label)] = {**_window(pct, resets_at, None), "label": label.strip()[:40]}
+            return
+        for value in node.values():
+            visit(value, depth + 1)
+
+    visit(body, 0)
+    return {"name": "Antigravity", "plan": None, "windows": windows} if windows else None
+
+
+def antigravity(now, get=None, run=None):
+    path = shutil.which("agy")
+    if not path:
+        return None
+    text, code = (run or codexbar_run)(path, "usage", "--json")
+    if code:
+        return None
+    try:
+        return antigravity_parse(json.loads(text), now)
+    except ValueError:
+        raise OSError("unrecognized reply")
+
+
+READERS = {"grok": grok, "vibe": vibe, "zai": zai, "ollama": ollama, "copilot": copilot, "kimi": kimi, "minimax": minimax,
+           "opencodego": opencodego, "cline": cline, "kiro": kiro, "antigravity": antigravity}
+EVERY = {"antigravity": 900, "copilot": 600, "kiro": 600}
 
 
 CODEXBAR_NAMES = {

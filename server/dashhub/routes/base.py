@@ -293,6 +293,27 @@ def webhook(req, remote):
     return "read" if req.method in ("GET", "HEAD") and READ_PATH.fullmatch(req.path) else None
 
 
+AGENT_REMOTE = "/p/agents/remote"
+
+
+def agent_pc(req, remote):
+    """The PC an AI agent's event comes from, when it carries the key of a PC added in the AI agents settings. Keys work only
+    from this PC, the local network or Tailscale."""
+    if not (remote in LOCAL or _private(remote) or _tailnet(remote)):
+        return None
+    plugin = req.app["host"].plugins.get("agents") if "host" in req.app else None
+    given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+    if not plugin or not hasattr(plugin, "remote_key") or not given or len(given) > 200:
+        return None
+    if LIMITS.blocked(remote):
+        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
+                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    pc = plugin.remote_key(given)
+    if not pc:
+        LIMITS.failed(remote)
+    return pc
+
+
 # On a DashHub server, paths anyone on the network may reach: the health check, the editor's sign-in and the PCs' link.
 SERVER_PUBLIC = {"/healthz", "/login", "/api/login", "/api/logout", "/link/ca", "/link/pair", "/link/ws"}
 SESSION_LOOPBACK = "127.0.0.1"
@@ -363,6 +384,14 @@ def guard(settings):
             elif req.headers.get("Origin", f"http://{req.host}") not in (f"http://{req.host}", f"https://{req.host}"):
                 raise web.HTTPForbidden()
             # Exact native endpoints: the ticket or bearer authenticates the device, not its IP.
+            return await handler(req)
+        if req.path == AGENT_REMOTE and not usb:
+            pc = agent_pc(req, address)
+            if not pc or req.method != "POST":
+                raise web.HTTPForbidden()
+            req["agent_pc"] = pc
+            req["role"] = req["see"] = "webhook"
+            req["commands"] = False
             return await handler(req)
         if server:
             if req.path in SERVER_PUBLIC or (req.path.startswith("/link/") and req.secure):

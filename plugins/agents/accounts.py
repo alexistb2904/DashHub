@@ -2,9 +2,13 @@
 Tokens are never refreshed here (a refresh would sign the agent out), an expired token only skips the reading."""
 
 import base64
+import getpass
+import hashlib
 import json
 import os
 import re
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -51,9 +55,57 @@ def _window(w):
     return {"pct": round(w["utilization"]), "resets_at": _epoch(w.get("resets_at"))}
 
 
-def claude(version=""):
-    folder = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    oauth = json.loads((folder / ".credentials.json").read_text("utf-8")).get("claudeAiOauth") or {}
+KEYCHAIN = "Claude Code-credentials"
+_keychain = {}
+
+
+def keychain_service(folder, custom):
+    if not custom:
+        return KEYCHAIN
+    return f"{KEYCHAIN}-{hashlib.sha256(str(Path(folder).expanduser().resolve()).encode()).hexdigest()[:8]}"
+
+
+def keychain_read(service, run=subprocess.run):
+    """Claude Code's sign-in from the macOS keychain, read with /usr/bin/security, which Claude Code itself allowed on the item.
+    The value stays in memory until it expires and is never written anywhere."""
+    kept = _keychain.get(service)
+    if kept and kept[0] > time.time():
+        return kept[1]
+    try:
+        done = run(["/usr/bin/security", "find-generic-password", "-s", service, "-a", getpass.getuser(), "-w"],
+                   capture_output=True, timeout=10, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if done.returncode:
+        return None
+    try:
+        oauth = json.loads(done.stdout.decode("utf-8", "replace")).get("claudeAiOauth") or {}
+    except (ValueError, AttributeError):
+        return None
+    expires = (oauth.get("expiresAt") or 0) / 1000
+    if oauth.get("accessToken") and expires > time.time():
+        for old in [k for k, v in _keychain.items() if v[0] <= time.time()]:
+            del _keychain[old]
+        _keychain[service] = (expires, oauth)
+    return oauth
+
+
+def claude_oauth(folder=None, keychain=False):
+    custom = folder is not None or bool(os.environ.get("CLAUDE_CONFIG_DIR"))
+    folder = Path(folder or os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    try:
+        return json.loads((folder / ".credentials.json").read_text("utf-8")).get("claudeAiOauth") or {}
+    except FileNotFoundError:
+        if not (keychain and sys.platform == "darwin"):
+            raise
+    oauth = keychain_read(keychain_service(folder, custom))
+    if oauth is None:
+        raise Stale()
+    return oauth
+
+
+def claude(version="", folder=None, keychain=False):
+    oauth = claude_oauth(folder, keychain)
     token = oauth.get("accessToken")
     if not token or (oauth.get("expiresAt") or 0) / 1000 < time.time():
         raise Stale()
@@ -89,8 +141,8 @@ def _jwt_expiry(token):
         return 0
 
 
-def codex(_version=""):
-    folder = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+def codex(_version="", folder=None, keychain=False):
+    folder = Path(folder or os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     tokens = json.loads((folder / "auth.json").read_text("utf-8")).get("tokens") or {}
     token = tokens.get("access_token")
     if not token or _jwt_expiry(token) < time.time():
@@ -113,7 +165,7 @@ GEMINI = "https://cloudcode-pa.googleapis.com/v1internal:"
 _gemini_project = {}
 
 
-def gemini(_version=""):
+def gemini(_version="", folder=None, keychain=False):
     folder = Path(os.environ.get("GEMINI_CLI_HOME") or Path.home()) / ".gemini"
     creds = json.loads((folder / "oauth_creds.json").read_text("utf-8"))
     token = creds.get("access_token")

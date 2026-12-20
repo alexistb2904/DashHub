@@ -5,6 +5,7 @@ import { restartAndOpen } from "../core/server";
 import { api, editingServer, hosting, plugins, say, state, type PluginInfo } from "../core/store";
 import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
+import { AgentPlaces } from "./AgentPlaces";
 import { computerBrightness, editorPlugins } from "./catalog";
 import { UpdatesPane, type ExtensionUpdate } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
@@ -283,6 +284,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 			{local && p.id === "agents" && (
 				<section aria-label={t("hooks.agent_hooks")}>
 					<AgentHooks />
+					<AgentPlaces />
 				</section>
 			)}
 			<section class={p.enabled ? undefined : "ext-off"}>

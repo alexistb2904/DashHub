@@ -2,7 +2,7 @@
 
 <img src="media/agents.webp" alt="The work page with agent sessions and a pending permission request, next to the agent usage sheet with Claude and Codex quotas and two stored Codex resets" width="100%">
 
-DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse, Antigravity, OpenCode, Amp and Hermes Agent through their hooks. Each session shows its real name and what it's doing right now.
+DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse, Antigravity, OpenCode, Amp, Hermes Agent, Grok, Qwen Code, WorkBuddy, ZCode, Kiro, Kimi Code, Mistral Vibe, Cline, Command Code, Factory Droid, Auggie and Pi through their hooks. Each session shows its real name and what it's doing right now, on this PC, in WSL or on another PC of your network.
 
 - Answer permission requests from the Hub: allow, deny, or allow for the rest of the session, without switching windows on the PC.
 - Answer Claude Code's multiple-choice questions and review its plans from the Hub. You can approve a plan, refuse it, or send back what should change.
@@ -22,19 +22,38 @@ Tap a session to open its log. Every file the agent touches shows up with a live
    - **Claude Code:** open a new session.
    - **Codex:** approve DashHub once, with `/hooks` in the terminal version or **Settings → Hooks** in the desktop app. Codex asks before it lets another app follow it.
    - **Hermes Agent:** run `hermes plugins enable dashhub` once in a terminal.
+   - **Cline:** turn on hooks in **Settings → Features**, then switch on each DashHub hook in the **Hooks** tab.
+   - **Pi:** run `/reload`, or start Pi again.
    - **The others:** restart the agent.
 
 | Agent | Answer its requests from the screen |
 | --- | --- |
-| Claude Code, Codex, GitHub Copilot CLI, Muse Code, OpenCode | yes |
+| Claude Code, Codex, GitHub Copilot CLI, Muse Code, OpenCode, Qwen Code, WorkBuddy, ZCode, Kiro | yes |
 | Cursor | yes, with **Cursor approvals** on |
-| Gemini CLI, Antigravity, Amp, Hermes Agent | no, you see what they do |
+| Antigravity | its terminal commands, with **Antigravity approvals** on |
+| Gemini CLI, Amp, Hermes Agent, Grok, Kimi Code, Mistral Vibe, Cline, Command Code, Factory Droid, Auggie, Pi | no, you see what they do |
+
+Claude Code, OpenCode, Qwen Code, WorkBuddy, ZCode and Kiro also send their multiple-choice questions to the Hub. When Codex or Mistral Vibe asks you something, the session shows the question and its choices, and you answer in the agent. For OpenCode, **Allow for this session** stops it asking again for the same action until the session ends.
 
 The banner, the **Notifications** widget and the **AI agent sessions** widget can all allow or deny a pending request. **Details and options** shows the full action and, for Claude, any suggested permission rules with their scope. **Answer in the agent** hands the request back to the agent's own dialog, as if it had timed out.
 
 For Codex, DashHub reads what each task is doing and how much you've used from the files Codex keeps on the PC, and asks the Codex app for your stored resets. For Claude, turn on **Show Claude usage limits** on the Claude card: Claude Code then passes your limits to DashHub through its status line (the line under the prompt). It works when your plan shows those limits. If you already have your own status line, it looks the same as before, and removing the hooks puts it back as it was.
 
 The **Read quotas from your agent accounts** option in the AI Agents settings is off by default. It reads Claude, Codex and Gemini quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't officially allow this, so it may stop working one day. DashHub never signs in for you: when a sign-in expires, the quota waits until you use the agent again.
+
+## WSL
+
+On Windows, Claude Code and Codex running in WSL show up too. Open **Editor → Extensions → AI agents → Agents in WSL** while the distribution is running, and install the hooks there. They start DashHub on Windows to send each event, so they work whatever the WSL network mode. Sessions from WSL carry the name of their distribution.
+
+## Claude Code on another PC
+
+Open **Claude Code on another PC**, name the PC and select **Add the PC**. Paste the settings it shows into `~/.claude/settings.json` on that PC, next to the hooks you already have, then start a new session there. Its sessions appear with the PC's name, and you can answer its permission requests and questions from the Hub.
+
+The settings use Claude Code's HTTP hooks with a key of their own. The key is shown once, works only from your local network or Tailscale, and travels unencrypted on it. Remove the PC to turn its key off. DashHub never reads files on the other PC, so its sessions show no conversation or git state.
+
+## Several accounts
+
+Folders named `.claude-<name>` or `.codex-<name>` in your home folder count as more accounts: Claude Code started with `CLAUDE_CONFIG_DIR` pointing at one of them gets the same hooks, its sessions show the account's name, and the usage sheet has a card for each account. Add other folders in **Other account folders**.
 
 ## Reply when Claude Code finishes
 
@@ -49,6 +68,8 @@ Turn on **Cursor approvals** to allow or deny Cursor's shell and MCP commands fr
 - **Confirm risky actions** (on by default): allowing a file write, a shell command or an MCP tool takes a second tap. Risky requests can't be made into lasting rules from the Hub.
 - **Only when I'm away**: if you used the PC in the last minute, requests stay in the agent's own prompt.
 - **Only with a screen on** (on by default): if no Hub screen is connected, requests stay in the agent's own prompt.
+
+On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain** to read quotas from there too. macOS may ask once.
 
 ## Session details and pace
 
@@ -66,5 +87,12 @@ With **Read quotas from your agent accounts** on, the Hub also reads:
 - Mistral Vibe, with `MISTRAL_API_KEY` or `~/.vibe/.env`
 - Z.ai, with `ZAI_API_KEY`
 - Ollama, with `OLLAMA_API_KEY`
+- GitHub Copilot premium requests, with the sign-in of the Copilot editor plugins or the GitHub CLI
+- Kimi Code, with `KIMI_CODE_API_KEY` or the sign-in in `~/.kimi-code/credentials`
+- MiniMax, with a plan key in `MINIMAX_CODING_API_KEY` or `MINIMAX_API_KEY`
+- OpenCode Go, with `OPENCODE_GO_API_KEY` or the key OpenCode saved
+- Cline, with `CLINE_API_KEY` or the sign-in in `~/.cline/data/settings/providers.json`
+- Kiro credits, with the sign-in of the Kiro IDE or of kiro-cli
+- Antigravity, by running its own `agy usage --json` every 15 minutes
 
 Each is read every 3 minutes, and less often after errors. Keys stay on the PC. If CodexBar is installed, the Hub uses its readings for any provider it can't read itself. Turn on **Cost** in the Usage widget to see the last 30 days of spend.
