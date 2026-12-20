@@ -235,46 +235,110 @@ function pack(list: string[], size: number) {
 
 type Card = { accent: number; size: number; children: Component[] };
 
-export function changelogMessages(site: string, r: { version: string; notes: string; url: string; date: string }): Message[] {
-	const [intro, ...parts] = ("\n" + r.notes.trim()).split(/\n## /);
-	const lead = pack(blocks(intro.replace(/DashHub installs (this|the) update by itself[^\n]*/i, "")), BUDGET - 300);
-	const head = header(`<@&${NOTIFY_ROLE}> · New DashHub version · ${r.date}`, `DashHub ${r.version}`, r.url, "", `${site}/logo.png`);
-	const cards: Card[] = [{ accent: ACCENT, size: 300 + (lead[0]?.length ?? 0), children: lead.length ? [head, separator(), text(lead[0])] : [head] }];
+/** What a release tag is about: v1.2.3 for DashHub, server-v0.1.4 for DashHub Server, android-v0.3.8 for Companion. */
+export const RELEASE_TAG = /^(?:(server|android)-)?v(\d+\.\d+\.\d+)$/;
+export function productOf(tag: string) {
+	const [, kind, version = tag.replace(/^v/, "")] = tag.match(RELEASE_TAG) ?? [];
+	if (kind === "server") return { name: "DashHub Server", version, update: null, download: false };
+	if (kind === "android") return { name: "DashHub Companion", version, update: "Companion finds the update by itself in its settings.", download: true };
+	return { name: "DashHub", version, update: "DashHub installs it by itself: click **Restart to update** in Settings or in the tray menu.", download: true };
+}
+
+const cells = (row: string) =>
+	row
+		.trim()
+		.replace(/^\||\|$/g, "")
+		.split(/(?<!\\)\|/)
+		.map((c) => c.trim());
+
+/** Discord shows no tables: each row becomes a line, its first cell in bold, under a small line naming the columns. */
+export function untable(notes: string) {
+	return notes.replace(/^\|.*\|[ \t]*\n\|[ \t:|-]*-[ \t:|-]*\|[ \t]*\n((?:\|.*\|[ \t]*(?:\n|$))*)/gm, (all, rows: string) => {
+		const head = cells(all.split("\n")[0]).filter(Boolean);
+		const lines = rows
+			.split("\n")
+			.filter((r) => r.trim())
+			.map((r) => cells(r).filter(Boolean))
+			.filter((r) => r.length)
+			.map(([first, ...rest]) => [first.includes("**") ? first : `**${first}**`, ...rest].join(" · "));
+		return [head.length ? `-# ${head.join(" · ")}` : "", ...lines].filter(Boolean).join("\n") + "\n";
+	});
+}
+
+/** Pictures leave the text and show in a gallery under it. A picture inside a link, like a badge, stays a plain link. */
+export function pictures(notes: string) {
+	const found: string[] = [];
+	const take = (url: string) => (found.push(url.replace(/&amp;/g, "&")), "");
+	const rest = notes
+		.replace(/\[!\[([^\]]*)\]\([^)]*\)\]\(([^)\s]+)[^)]*\)/g, (_, alt: string, href: string) => `[${alt.trim() || "Link"}](${href})`)
+		.replace(/!\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g, (_, url: string) => take(url))
+		.replace(/<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi, (_, url: string) => take(url))
+		.replace(/<\/?(?:p|div|picture|source)\b[^>]*>/gi, "")
+		.replace(/[ \t]+$/gm, "")
+		.replace(/\n{3,}/g, "\n\n");
+	return { text: rest, images: [...new Set(found)].filter(shown).slice(0, 10) };
+}
+
+const pictured = (images: string[], alt: string): Component[] => (images.length ? [{ type: 12, items: images.map((url) => ({ media: { url }, description: alt })) }] : []);
+
+export function changelogMessages(site: string, r: { tag: string; notes: string; url: string; date: string }): Message[] {
+	const product = productOf(r.tag);
+	const title = `${product.name} ${product.version}`;
+	const [intro, ...parts] = ("\n" + untable(r.notes.trim())).split(/\n## /);
+	const top = pictures(intro.replace(/(?:DashHub|Companion) (?:installs|finds) (?:this|the|its own) update by itself[^\n]*/i, ""));
+	const lead = pack(blocks(top.text), BUDGET - 300);
+	const head = header(`<@&${NOTIFY_ROLE}> · New ${product.name} version · ${r.date}`, title, r.url, "", `${site}/logo.png`);
+	const cards: Card[] = [
+		{ accent: ACCENT, size: 300 + (lead[0]?.length ?? 0), children: [...(lead.length ? [head, separator(), text(lead[0])] : [head]), ...pictured(top.images, title)] },
+	];
 	for (const chunk of lead.slice(1)) cards.push({ accent: ACCENT, size: chunk.length, children: [text(chunk)] });
 	for (const part of parts) {
-		const [title, ...rest] = part.split("\n");
-		const name = title.replace(/^#+\s*/, "").trim();
+		const [heading, ...rest] = part.split("\n");
+		const name = heading.replace(/^#+\s*/, "").trim();
 		const [, icon, accent] = SECTIONS.find(([re]) => re.test(name)) ?? [null, "📌", ACCENT];
-		pack(blocks(rest.join("\n")), BUDGET - 100).forEach((chunk, i) =>
-			cards.push({ accent, size: chunk.length + 100, children: [text(`## ${icon} ${name}${i ? " (continued)" : ""}`), separator(), text(chunk)] })
+		const body = pictures(rest.join("\n"));
+		const chunks = pack(blocks(body.text), BUDGET - 100);
+		if (!chunks.length && body.images.length) chunks.push("");
+		chunks.forEach((chunk, i) =>
+			cards.push({
+				accent,
+				size: chunk.length + 100,
+				children: [text(`## ${icon} ${name}${i ? " (continued)" : ""}`), ...(chunk ? [separator(), text(chunk)] : []), ...(i ? [] : pictured(body.images, name))],
+			})
 		);
 	}
 	const foot = (more: boolean) => ({
 		accent: ACCENT,
 		size: 300,
-		children: [text(`${more ? `Too long for Discord: [read the full notes on GitHub](${r.url}).\n` : ""}-# DashHub installs it by itself: click **Restart to update** in Settings or in the tray menu.`)],
+		children: [text([more ? `Too long for Discord: [read the full notes on GitHub](${r.url}).` : "", product.update ? `-# ${product.update}` : ""].filter(Boolean).join("\n") || `-# ${title}`)],
 	});
 	let messages: Card[][] = [];
 	let used = Infinity;
+	let pieces = 0;
+	// Room is left for the buttons under the last card.
 	for (const c of [...cards, foot(false)]) {
-		if (used + c.size > BUDGET || messages.at(-1)!.length >= 8) messages.push([]), (used = 0);
+		const count = measure(box(c.children)).count;
+		if (used + c.size > BUDGET || pieces + count > MAX_COMPONENTS - 6) messages.push([]), (used = 0), (pieces = 0);
 		messages.at(-1)!.push(c);
 		used += c.size;
+		pieces += count;
 	}
 	if (messages.length > MAX_MESSAGES) messages = [...messages.slice(0, MAX_MESSAGES - 1), [foot(true)]];
 	return messages.map((list, i) => ({
 		components: list.flatMap((c) => box(c.children, c.accent)),
 		links:
 			i === messages.length - 1
-				? [
-						{ label: "Download", url: `${site}/download` },
-						{ label: "Release on GitHub", url: r.url },
-					]
+				? [...(product.download ? [{ label: "Download", url: `${site}/download` }] : []), { label: "Release on GitHub", url: r.url }]
 				: [],
 	}));
 }
 
 export function fits(components: unknown[]): boolean {
+	const { count, chars } = measure(components);
+	return count <= MAX_COMPONENTS && chars <= MAX_TEXT;
+}
+
+function measure(components: unknown[]) {
 	let count = 0;
 	let chars = 0;
 	const walk = (c: unknown) => {
@@ -289,5 +353,5 @@ export function fits(components: unknown[]): boolean {
 		}
 	};
 	components.forEach(walk);
-	return count <= MAX_COMPONENTS && chars <= MAX_TEXT;
+	return { count, chars };
 }

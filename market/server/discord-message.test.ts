@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { changelogMessages, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
+import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
 
 test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.equal(parseFeedback(null), null);
@@ -100,7 +100,7 @@ test("without buttons, the links are written out as text", () => {
 	assert.match(JSON.stringify(box), /1 profile \(Stream\) · 3 pages · 20 widgets/);
 });
 
-const release = (notes: string) => changelogMessages(SITE, { version: "0.2.8", notes, url: "https://github.com/x/releases/tag/v0.2.8", date: "Dec 5, 2026" });
+const release = (notes: string, tag = "v0.2.8") => changelogMessages(SITE, { tag, notes, url: `https://github.com/x/releases/tag/${tag}`, date: "Dec 5, 2026" });
 const item = (n: number) => `- **Feature ${n}.** ${"Some words about it. ".repeat(12)}`;
 
 test("a release becomes several messages, one coloured card per section, the role pinged once", () => {
@@ -129,6 +129,42 @@ test("notes too long for five messages end with a link to the full notes", () =>
 	assert.equal(msgs.length, 5);
 	for (const m of msgs) assert.ok(fits(withButtons(m)));
 	assert.match(JSON.stringify(msgs.at(-1)), /read the full notes on GitHub/);
+});
+
+test("server and Companion tags get their own name, update line and buttons", () => {
+	const server = JSON.stringify(release("Server notes.\n\n## What's new\n\n- **Themes.** On served screens.", "server-v0.1.4").map(withButtons));
+	assert.ok(server.includes("[DashHub Server 0.1.4]") && server.includes("New DashHub Server version"));
+	assert.ok(!server.includes("Restart to update") && !server.includes('"label":"Download"') && server.includes('"label":"Release on GitHub"'));
+	const companion = JSON.stringify(release("Companion notes. Companion finds its own update by itself from the app settings.", "android-v0.3.8").map(withButtons));
+	assert.ok(companion.includes("[DashHub Companion 0.3.8]") && companion.includes("Companion finds the update by itself") && companion.includes('"label":"Download"'));
+	assert.ok(!companion.includes("from the app settings"));
+	assert.deepEqual(["v0.4.5", "server-v0.1.4", "android-v0.3.8", "v0.4.5-beta", "server-0.1.4", "ios-v1.0.0"].map((t) => RELEASE_TAG.test(t)), [true, true, true, false, false, false]);
+	assert.deepEqual(productOf("server-v0.1.4"), { name: "DashHub Server", version: "0.1.4", update: null, download: false });
+});
+
+test("tables become lines Discord can show", () => {
+	const all = JSON.stringify(release("## What's new\n\n| System | File | Notes |\n| --- | :---: | --- |\n| **Windows** | `setup.exe` | Recommended. |\n| Linux | `x.deb` | |\n\nAfter the table."));
+	assert.ok(!all.includes("| --- |") && !all.includes("| Linux"));
+	assert.ok(all.includes("-# System · File · Notes\\n**Windows** · `setup.exe` · Recommended.\\n**Linux** · `x.deb`"));
+	assert.ok(all.includes("After the table."));
+});
+
+test("pictures in the notes show in a gallery, and a badge stays a link", () => {
+	const notes =
+		"Intro.\n\n![Themes](https://cdn.example/themes.png)\n\n## What's new\n\n- **Store.** New.\n\n<img src=\"https://cdn.example/store.png\" width=\"600\">\n![Logo](https://cdn.example/logo.svg)\n![Local](http://cdn.example/a.png)\n\n[![Download DashHub](https://a.fsdn.com/button.svg)](https://sourceforge.net/projects/dashhub/files/)";
+	const out = release(notes).map(withButtons);
+	for (const o of out) assert.ok(fits(o));
+	const all = JSON.stringify(out);
+	assert.ok(all.includes('{"type":12,"items":[{"media":{"url":"https://cdn.example/themes.png"},"description":"DashHub 0.2.8"}]}'));
+	assert.ok(all.includes('{"type":12,"items":[{"media":{"url":"https://cdn.example/store.png"},"description":"What\'s new"}]}'));
+	assert.ok(!all.includes("logo.svg") && !all.includes("http://cdn.example") && !all.includes("![") && !all.includes("<img"));
+	assert.ok(all.includes("[Download DashHub](https://sourceforge.net/projects/dashhub/files/)"));
+	assert.deepEqual(pictures("![a](https://x.example/1.png) ![b](https://x.example/1.png)").images, ["https://x.example/1.png"]);
+});
+
+test("many pictured sections still fit Discord's component limit", () => {
+	const notes = Array.from({ length: 12 }, (_, i) => `## Part ${i}\n\n- **Item.** Words.\n\n![p](https://cdn.example/${i}.png)`).join("\n\n");
+	for (const m of release(notes)) assert.ok(fits(withButtons(m)));
 });
 
 test("Android Companion suggestions use the existing private feedback format", () => {

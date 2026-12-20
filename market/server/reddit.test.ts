@@ -28,3 +28,8 @@ test("the Reddit link drops the text when it would be too long", () => {
 	assert.ok(submitLink("T & t", "body").endsWith("submit?type=TEXT&title=T%20%26%20t&text=body"));
 	assert.ok(submitLink("T", "x".repeat(7000)).endsWith("title=T"));
 });
+
+test("a server release is titled with the server's name", () => {
+	const post = redditPost("https://dashhub.example", "a/b", { tag: "server-v0.1.4", body: "Themes reach the screens the server serves.", url: "https://github.com/a/b/releases/tag/server-v0.1.4" });
+	assert.equal(post.title, "DashHub Server 0.1.4: Themes reach the screens the server serves");
+});

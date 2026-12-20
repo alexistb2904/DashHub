@@ -2,9 +2,8 @@ import { eq, inArray } from "drizzle-orm";
 import { categoryName } from "../app/categories";
 import { listReleases } from "./catalog";
 import { requireAdmin } from "./auth";
-import { VERSION } from "./compat";
 import { db, extensions, packs, settings, users, type User } from "./db";
-import { COMPONENTS_V2, NOTIFY_ROLE, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message";
+import { COMPONENTS_V2, NOTIFY_ROLE, RELEASE_TAG, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message";
 import { env } from "./env";
 
 import { HOOKS, type Hook } from "../app/webhooks";
@@ -131,7 +130,7 @@ export async function dashhubReleases(): Promise<GithubRelease[]> {
 
 /** One release read again from GitHub. Throws unless its tag still exists and the release is public and stable. */
 export async function stableRelease(tag: string): Promise<GithubRelease> {
-	if (!VERSION.test(tag) || /[-+]/.test(tag)) throw new Error(`${tag || "That"} isn't a stable version tag.`);
+	if (!RELEASE_TAG.test(tag)) throw new Error(`${tag || "That"} isn't a stable version tag.`);
 	const [release, ref] = await Promise.all([github(`releases/tags/${tag}`), github(`git/ref/tags/${tag}`)]);
 	if (ref.status === 404) throw new Error(`The tag ${tag} isn't on GitHub any more.`);
 	if (release.status === 404) throw new Error(`${tag} has no published release on GitHub.`);
@@ -145,7 +144,7 @@ export async function sendChangelog(release: GithubRelease, notes: string) {
 	const url = (await getHooks()).changelogs;
 	if (!url) throw new Error("Add the Changelogs webhook first.");
 	const date = new Date(release.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-	const messages = changelogMessages(env.publicUrl, { version: release.tag.replace(/^v/, ""), notes, url: release.url, date });
+	const messages = changelogMessages(env.publicUrl, { tag: release.tag, notes, url: release.url, date });
 	// One after the other, so they show up in order. Only the first one pings the role.
 	for (const [i, m] of messages.entries()) await post(url, m, i ? [] : [NOTIFY_ROLE]);
 }
