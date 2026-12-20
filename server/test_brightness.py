@@ -37,5 +37,29 @@ async def test_controls():
             raise AssertionError("an unknown display was accepted")
 
 
+def test_mac_panel():
+    class Panel:
+        def __init__(self):
+            self.levels = {1: 0.25, 2: None}
+
+        def DisplayServicesCanChangeBrightness(self, display):
+            return display in self.levels
+
+        def DisplayServicesGetBrightness(self, display, out):
+            if self.levels.get(display) is None:
+                return 1000
+            out._obj.value = self.levels[display]
+            return 0
+
+        def DisplayServicesSetBrightness(self, display, value):
+            self.levels[display] = value
+            return 0
+
+    panel = Panel()
+    assert brightness.panel_level(panel, 1) == 25
+    assert brightness.panel_level(panel, 2) is None and brightness.panel_level(panel, 3) is None
+
+
+test_mac_panel()
 asyncio.run(test_controls())
 print("brightness: ok")

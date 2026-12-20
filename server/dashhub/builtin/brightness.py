@@ -1,4 +1,5 @@
 import asyncio
+import ctypes
 import math
 import re
 import subprocess
@@ -88,22 +89,58 @@ def linux_displays(target=None, value=0, relative=False):
     return result
 
 
-def mac_displays(target=None, value=0, relative=False):
+DISPLAY_SERVICES = "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices"
+_panel = None
+
+
+def mac_panel():
+    """Apple's own brightness control, which drives built-in screens and Apple displays without any extra tool."""
+    global _panel
+    if _panel is None:
+        try:
+            lib = ctypes.CDLL(DISPLAY_SERVICES)
+            lib.DisplayServicesCanChangeBrightness.argtypes, lib.DisplayServicesCanChangeBrightness.restype = [ctypes.c_uint32], ctypes.c_bool
+            lib.DisplayServicesGetBrightness.argtypes = [ctypes.c_uint32, ctypes.POINTER(ctypes.c_float)]
+            lib.DisplayServicesSetBrightness.argtypes = [ctypes.c_uint32, ctypes.c_float]
+            lib.DisplayServicesGetBrightness.restype = lib.DisplayServicesSetBrightness.restype = ctypes.c_int32
+            _panel = lib
+        except (OSError, AttributeError):
+            _panel = False
+    return _panel or None
+
+
+def panel_level(lib, display):
+    value = ctypes.c_float(0)
+    if not lib.DisplayServicesCanChangeBrightness(display) or lib.DisplayServicesGetBrightness(display, ctypes.byref(value)):
+        return None
+    return percentage(value.value * 100)
+
+
+def mac_displays(target=None, value=0, relative=False, panel=None):
     from Quartz import CGDisplayIsBuiltin, CGGetOnlineDisplayList
 
     status, displays, _ = CGGetOnlineDisplayList(32, None, None)
     if status:
         return {}
-    exe = xdg.which("brightness")
-    answer = command(exe, "-l") if exe else ""
-    indices = dict(re.findall(r"^display (\d+): .*\bID (0x[0-9a-f]+)", answer or "", re.M))
-    levels = dict(re.findall(r"^display (\d+): brightness ([0-9.]+)", answer or "", re.M))
+    panel = panel or mac_panel()
+    exe, answer = xdg.which("brightness"), None
     result = {}
     for n, display in enumerate(displays):
         key = f"mac_{display:x}"
         if target not in (None, "all", key):
             continue
         name = "core.brightness_internal" if CGDisplayIsBuiltin(display) else f"Display {n + 1}"
+        level = panel_level(panel, display) if panel else None
+        if level is not None:
+            if target is not None:
+                new = percentage(level + value if relative else value)
+                level = panel_level(panel, display) if panel.DisplayServicesSetBrightness(display, new / 100) == 0 else None
+            result[key] = (name, level, "core.brightness_unsupported")
+            continue
+        if exe and answer is None:
+            answer = command(exe, "-l") or ""
+        indices = dict(re.findall(r"^display (\d+): .*\bID (0x[0-9a-f]+)", answer or "", re.M))
+        levels = dict(re.findall(r"^display (\d+): brightness ([0-9.]+)", answer or "", re.M))
         index = next((i for i, identifier in indices.items() if int(identifier, 16) == display), None)
         level = percentage(float(levels[index]) * 100) if index in levels else None
         if level is not None and target is not None:
