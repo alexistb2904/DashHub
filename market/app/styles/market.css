@@ -2158,9 +2158,34 @@ dialog.lightbox form {
 }
 
 .share-preview {
+	position: relative;
 	overflow: hidden;
 	border-radius: 16px;
 	aspect-ratio: 16 / 9;
+}
+
+.widget-live {
+	position: absolute;
+	inset: 0;
+}
+
+.widget-live iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	color-scheme: dark;
+	opacity: 0;
+	transition: opacity 320ms var(--arrive);
+}
+
+.widget-live.on iframe {
+	opacity: 1;
+}
+
+.widget-live.on .widget-tile {
+	visibility: hidden;
 }
 
 .share-code {

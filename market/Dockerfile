@@ -36,7 +36,7 @@ RUN cd market && pnpm install --frozen-lockfile
 COPY market market
 COPY --from=demo /src/market/demo/dist/assets market/public/demo/assets
 COPY --from=demo /src/market/demo/dist/media market/public/demo/media
-COPY --from=demo /src/market/demo/dist/hub.html /src/market/demo/dist/editor.html market/public/demo/
+COPY --from=demo /src/market/demo/dist/hub.html /src/market/demo/dist/editor.html /src/market/demo/dist/widget.html market/public/demo/
 # Forms are refused behind the HTTPS proxy unless the build knows the public address.
 ARG PUBLIC_URL
 RUN test -n "$PUBLIC_URL" || (echo "PUBLIC_URL must be available at build time, or every form on the site fails." && exit 1)

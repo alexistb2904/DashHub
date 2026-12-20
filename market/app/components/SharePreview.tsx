@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from "react";
 import { BASE, type Preview, fontOf } from "../../server/shares";
 import { Icon } from "./Icon";
 
@@ -66,6 +67,42 @@ export function WidgetTile({ p }: { p: Preview }) {
 				{emoji(p.icon) ? <span className="widget-emoji">{p.icon}</span> : <Icon name={p.type === "html" ? "terminal" : "apps"} size={28} />}
 				{p.label && <span className="widget-label">{p.label}</span>}
 			</span>
+		</span>
+	);
+}
+
+// The widget itself, drawn by the real Hub in /demo/widget.html over the still drawing, which stays until the frame has drawn it.
+// Custom HTML runs there the way DashHub runs shared code: in a frame of its own with no origin, no network and no WebRTC.
+export function LiveWidget({ p, widget, slug, still }: { p: Preview; widget?: unknown; slug?: string; still?: boolean }) {
+	const frame = useRef<HTMLIFrameElement>(null);
+	const name = useId();
+	const [mounted, setMounted] = useState(false);
+	const [drawn, setDrawn] = useState(false);
+	useEffect(() => {
+		const onMessage = async (e: MessageEvent) => {
+			const win = frame.current?.contentWindow;
+			if (e.origin !== location.origin || !win || e.data?.dashhub !== "preview" || e.data.frame !== name) return;
+			if (!e.data.ready) return setDrawn(e.data.drawn === true);
+			const data = widget ?? (slug ? await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null)?.data?.widget;
+			if (data) win.postMessage({ widget: data }, location.origin);
+		};
+		addEventListener("message", onMessage);
+		setMounted(true);
+		return () => removeEventListener("message", onMessage);
+	}, []);
+	return (
+		<span className={`widget-live${drawn ? " on" : ""}`}>
+			<WidgetTile p={p} />
+			{mounted && (
+				<iframe
+					ref={frame}
+					src={`/demo/widget.html#${encodeURIComponent(name)}`}
+					title={still ? "" : "Live preview of the widget"}
+					loading="lazy"
+					sandbox="allow-scripts allow-same-origin"
+					{...(still ? { tabIndex: -1, "aria-hidden": true } : {})}
+				/>
+			)}
 		</span>
 	);
 }

@@ -3,7 +3,7 @@ import { env } from "../../../server/env";
 import { listShares } from "../../../server/share-store";
 import { type Kind, SORTS, type Sort, readSort } from "../../../server/shares";
 import { Icon } from "../../components/Icon";
-import { ThemeThumb, WidgetTile } from "../../components/SharePreview";
+import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
 import { count, crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 
@@ -110,7 +110,7 @@ export default function Shares({ loaderData: d }: Route.ComponentProps) {
 										) : s.image ? (
 											<img src={s.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
 										) : (
-											<WidgetTile p={s.preview} />
+											<LiveWidget p={s.preview} slug={s.slug} still />
 										)}
 										{s.flags?.html && <span className="badge">HTML</span>}
 									</div>

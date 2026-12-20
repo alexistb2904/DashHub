@@ -7,7 +7,7 @@ import { readableShare } from "../../../server/share-store";
 import { KINDS, isRisky } from "../../../server/shares";
 import { Gallery } from "../../components/Gallery";
 import { Icon } from "../../components/Icon";
-import { ThemeThumb, WidgetTile } from "../../components/SharePreview";
+import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/share";
 
@@ -206,7 +206,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							</div>
 						) : (
 							<div className="share-preview">
-								<WidgetTile p={share.preview} />
+								<LiveWidget p={share.preview} widget={share.data.widget} />
 							</div>
 						)}
 					</section>
