@@ -15,7 +15,7 @@ def store(home=None):
     paths = [Path(home or Path.home()) / "Library" / "Group Containers" / "group.com.apple.usernoted" / "db2" / "db"]
     try:
         paths.append(Path(os.confstr(DARWIN_USER_DIR)) / "com.apple.notificationcenter" / "db2" / "db")
-    except (ValueError, OSError, TypeError):
+    except (ValueError, OSError, TypeError, AttributeError):
         pass
     return next((p for p in paths if p.exists()), None)
 
