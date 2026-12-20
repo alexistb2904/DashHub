@@ -237,6 +237,12 @@ async def test_desktop_mode():
             plugin.due = 0
             s = await plugin.poll()
             assert s["track"] is None and s["playing"] is False and s["volume"] == 0.6, "no song loaded still gives the volume"
+        idle = {"devices": [{"device_id": "nest", "name": "Nest", "device_type": "cast_audio", "volume": 0, "is_active": False},
+                            {"device_id": "pc", "name": "PC", "device_type": "computer", "volume": 60, "is_active": False, "is_self": True}]}
+        with patch.dict(CLI_ANSWERS, {"devices": idle}):
+            plugin.due = 0
+            s = await plugin.poll()
+            assert s["volume"] == 0.6 and s["device"] == "PC", "paused long enough that no device is active, this PC's volume still shows"
         plugin.due = 0
         await plugin.poll()
 
