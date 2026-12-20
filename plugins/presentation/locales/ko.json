@@ -1,9 +1,10 @@
 {
   "presentation.name": "프레젠테이션 리모컨",
-  "presentation.description": "PowerPoint, Google 프레젠테이션, PDF에서 다음/이전 슬라이드, 검은 화면, 발표 타이머를 씁니다. Windows에서는 PowerPoint 슬라이드 쇼의 슬라이드 번호와 발표자 노트도 보여 줍니다.",
+  "presentation.description": "PowerPoint, Keynote, Google 프레젠테이션, PDF에서 다음 및 이전 슬라이드, 검은 화면, 발표 타이머를 제공합니다. Windows나 Mac의 PowerPoint와 Keynote에서는 슬라이드 번호와 발표자 노트도 보여 줍니다.",
   "presentation.app": "프레젠테이션 앱",
-  "presentation.app_help": "보내는 키가 이 설정에 따라 달라집니다. 슬라이드 쇼가 맨 앞 창이어야 합니다. 슬라이드 번호와 노트는 Windows의 PowerPoint에서만 가져옵니다.",
+  "presentation.app_help": "보내는 키가 이 설정에 따라 달라집니다. 슬라이드 쇼가 맨 앞 창이어야 합니다. 슬라이드 번호와 노트는 PowerPoint와 Keynote에서 가져오며, Mac에서는 macOS가 DashHub의 읽기 허용을 한 번 묻습니다.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google 프레젠테이션",
   "presentation.pdf": "PDF",
   "presentation.remote": "프레젠테이션 리모컨",

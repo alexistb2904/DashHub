@@ -1,9 +1,10 @@
 {
   "presentation.name": "Mando de presentación",
-  "presentation.description": "Diapositiva siguiente y anterior, pantalla negra y un temporizador para PowerPoint, Google Slides y PDF. En Windows también muestra el número de diapositiva y las notas del orador de una presentación de PowerPoint.",
+  "presentation.description": "Diapositiva siguiente y anterior, pantalla negra y temporizador para PowerPoint, Keynote, Google Slides y PDF. Con PowerPoint en Windows o en Mac, y con Keynote, también muestra el número de diapositiva y las notas del orador.",
   "presentation.app": "App de presentación",
-  "presentation.app_help": "De ella dependen las teclas enviadas. La presentación debe ser la ventana en primer plano. Los números de diapositiva y las notas solo vienen de PowerPoint en Windows.",
+  "presentation.app_help": "Las teclas enviadas dependen de ello. La presentación debe ser la ventana en primer plano. El número de diapositiva y las notas vienen de PowerPoint y Keynote, y en un Mac, macOS pregunta una vez si DashHub puede leerlos.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Mando de presentación",

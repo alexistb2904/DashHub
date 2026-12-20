@@ -1,9 +1,10 @@
 {
   "presentation.name": "Presentatie-afstandsbediening",
-  "presentation.description": "Volgende en vorige dia, een zwart scherm en een timer voor PowerPoint, Google Slides en pdf's. Op Windows toont hij ook het dianummer en de sprekersnotities van een PowerPoint-diavoorstelling.",
+  "presentation.description": "Volgende en vorige dia, zwart scherm en timer voor PowerPoint, Keynote, Google Slides en pdf's. Met PowerPoint op Windows of een Mac, en met Keynote, toont ze ook het dianummer en de notities van de spreker.",
   "presentation.app": "Presentatie-app",
-  "presentation.app_help": "De verstuurde toetsen hangen hiervan af. De diavoorstelling moet het voorste venster zijn. Dianummers en notities komen alleen uit PowerPoint op Windows.",
+  "presentation.app_help": "De verzonden toetsen hangen hiervan af. De diavoorstelling moet het voorste venster zijn. Dianummers en notities komen uit PowerPoint en Keynote, en op een Mac vraagt macOS één keer of DashHub ze mag lezen.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "Pdf",
   "presentation.remote": "Presentatie-afstandsbediening",

@@ -1,9 +1,10 @@
 {
   "presentation.name": "プレゼンリモコン",
-  "presentation.description": "PowerPoint、Google スライド、PDF で次・前のスライド、黒い画面、発表タイマーを使えます。Windows では PowerPoint のスライドショーのスライド番号と発表者ノートも表示します。",
+  "presentation.description": "PowerPoint、Keynote、Google スライド、PDF で次・前のスライド、黒い画面、発表タイマーを使えます。Windows や Mac の PowerPoint と Keynote では、スライド番号と発表者ノートも表示します。",
   "presentation.app": "プレゼンアプリ",
-  "presentation.app_help": "送信するキーはこれで決まります。スライドショーを最前面のウィンドウにしてください。スライド番号とノートは Windows の PowerPoint からのみ取得します。",
+  "presentation.app_help": "送信するキーはこれで決まります。スライドショーを最前面のウィンドウにしてください。スライド番号とノートは PowerPoint と Keynote から取得し、Mac では DashHub が読み取ってよいかを macOS が一度だけ確認します。",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google スライド",
   "presentation.pdf": "PDF",
   "presentation.remote": "プレゼンリモコン",

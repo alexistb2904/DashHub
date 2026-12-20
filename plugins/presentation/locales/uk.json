@@ -1,9 +1,10 @@
 {
   "presentation.name": "Пульт для презентацій",
-  "presentation.description": "Наступний і попередній слайд, чорний екран і таймер виступу для PowerPoint, Google Slides і PDF. У Windows також показує номер слайда й нотатки доповідача з показу PowerPoint.",
+  "presentation.description": "Наступний і попередній слайд, чорний екран і таймер для PowerPoint, Keynote, Google Презентацій і PDF. З PowerPoint у Windows або на Mac і з Keynote також показує номер слайда та нотатки доповідача.",
   "presentation.app": "Застосунок для презентацій",
-  "presentation.app_help": "Від нього залежать клавіші, що надсилаються. Показ слайдів має бути активним вікном. Номери слайдів і нотатки беруться лише з PowerPoint у Windows.",
+  "presentation.app_help": "Від цього залежать надіслані клавіші. Показ слайдів має бути вікном на передньому плані. Номери слайдів і нотатки беруться з PowerPoint і Keynote, а на Mac macOS один раз питає дозвіл для DashHub.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Пульт для презентацій",

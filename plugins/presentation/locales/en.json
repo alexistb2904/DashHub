@@ -1,9 +1,10 @@
 {
   "presentation.name": "Presentation remote",
-  "presentation.description": "Next and previous slide, a black screen and a talk timer for PowerPoint, Google Slides and PDFs. On Windows, it also shows the slide number and the speaker notes of a PowerPoint slide show.",
+  "presentation.description": "Next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs. With PowerPoint on Windows or a Mac, and with Keynote, it also shows the slide number and the speaker notes.",
   "presentation.app": "Presentation app",
-  "presentation.app_help": "The keys sent depend on it. The slide show must be the window in front. Slide numbers and notes come from PowerPoint on Windows only.",
+  "presentation.app_help": "The keys sent depend on it. The slide show must be the window in front. Slide numbers and notes come from PowerPoint and Keynote, and on a Mac, macOS asks once to let DashHub read them.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Presentation remote",

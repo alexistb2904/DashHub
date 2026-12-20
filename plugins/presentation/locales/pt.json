@@ -1,9 +1,10 @@
 {
   "presentation.name": "Controle de apresentação",
-  "presentation.description": "Slide seguinte e anterior, tela preta e um cronômetro para PowerPoint, Google Slides e PDFs. No Windows, também mostra o número do slide e as anotações do orador de uma apresentação do PowerPoint.",
+  "presentation.description": "Slide seguinte e anterior, tela preta e cronômetro para PowerPoint, Keynote, Google Slides e PDFs. Com o PowerPoint no Windows ou no Mac, e com o Keynote, também mostra o número do slide e as anotações do apresentador.",
   "presentation.app": "App de apresentação",
-  "presentation.app_help": "As teclas enviadas dependem dele. A apresentação precisa ser a janela em primeiro plano. Números de slide e anotações só vêm do PowerPoint no Windows.",
+  "presentation.app_help": "As teclas enviadas dependem disso. A apresentação precisa ser a janela da frente. O número do slide e as anotações vêm do PowerPoint e do Keynote, e no Mac, o macOS pede uma vez para deixar o DashHub lê-los.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Controle de apresentação",

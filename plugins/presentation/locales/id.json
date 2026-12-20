@@ -1,9 +1,10 @@
 {
   "presentation.name": "Remote presentasi",
-  "presentation.description": "Slide berikutnya dan sebelumnya, layar hitam, dan pengatur waktu untuk PowerPoint, Google Slides, dan PDF. Di Windows, juga menampilkan nomor slide dan catatan pembicara dari tayangan PowerPoint.",
+  "presentation.description": "Slide berikutnya dan sebelumnya, layar hitam, dan pengatur waktu untuk PowerPoint, Keynote, Google Slides, dan PDF. Dengan PowerPoint di Windows atau Mac, dan dengan Keynote, ia juga menampilkan nomor slide dan catatan pembicara.",
   "presentation.app": "Aplikasi presentasi",
-  "presentation.app_help": "Tombol yang dikirim bergantung padanya. Tayangan slide harus menjadi jendela paling depan. Nomor slide dan catatan hanya dari PowerPoint di Windows.",
+  "presentation.app_help": "Tombol yang dikirim bergantung padanya. Tayangan slide harus menjadi jendela paling depan. Nomor slide dan catatan berasal dari PowerPoint dan Keynote, dan di Mac, macOS bertanya sekali untuk mengizinkan DashHub membacanya.",
   "presentation.powerpoint": "PowerPoint",
+  "presentation.keynote": "Keynote",
   "presentation.google_slides": "Google Slides",
   "presentation.pdf": "PDF",
   "presentation.remote": "Remote presentasi",
