@@ -2238,7 +2238,8 @@ dialog.lightbox form {
 	opacity: 1;
 }
 
-.widget-live.on .widget-tile {
+.widget-live.on .widget-tile,
+.widget-live.on > img {
 	visibility: hidden;
 }
 
@@ -2317,12 +2318,18 @@ dialog.lightbox form {
 	flex: 1 1 180px;
 }
 
-.share-check .theme-thumb,
-.share-check .widget-stage {
+.share-check > .theme-thumb,
+.share-check > .widget-stage {
 	flex: none;
 	width: 160px;
 	height: 100px;
 	min-height: 0;
+	border-radius: 10px;
+}
+
+.share-check .share-preview {
+	flex: none;
+	width: min(100%, 320px);
 	border-radius: 10px;
 }
 

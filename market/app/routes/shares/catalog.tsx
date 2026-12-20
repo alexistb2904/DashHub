@@ -107,10 +107,10 @@ export default function Shares({ loaderData: d }: Route.ComponentProps) {
 									<div className="cover">
 										{d.kind === "theme" ? (
 											<ThemeThumb p={s.preview} />
-										) : s.image ? (
+										) : s.image && s.flags?.html ? (
 											<img src={s.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
 										) : (
-											<LiveWidget p={s.preview} slug={s.slug} still />
+											<LiveWidget p={s.preview} slug={s.slug} image={s.image ?? undefined} still />
 										)}
 										{s.flags?.html && <span className="badge">HTML</span>}
 									</div>

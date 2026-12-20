@@ -74,26 +74,41 @@ export function WidgetTile({ p }: { p: Preview }) {
 // The widget itself, drawn by the real Hub in /demo/widget.html over the still drawing, which stays until the frame has drawn it.
 // Custom HTML runs there the way DashHub runs shared code: in a frame of its own with no origin, no network and no WebRTC.
 // It does not run in a card (`still`): one share whose code loops would freeze the whole catalog for every visitor.
-export function LiveWidget({ p, widget, slug, still }: { p: Preview; widget?: unknown; slug?: string; still?: boolean }) {
+// A card loads its frame only once it scrolls into view, so a long catalog draws just what is on screen.
+// The author's picture, when there is one, stays under the frame for widgets the demo cannot draw (web pages, plugins).
+export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widget?: unknown; slug?: string; still?: boolean; image?: string }) {
+	const box = useRef<HTMLSpanElement>(null);
 	const frame = useRef<HTMLIFrameElement>(null);
+	const latest = useRef(widget);
+	const ready = useRef(false);
 	const name = useId();
 	const [mounted, setMounted] = useState(false);
 	const [drawn, setDrawn] = useState(false);
+	latest.current = widget;
 	useEffect(() => {
 		const onMessage = async (e: MessageEvent) => {
 			const win = frame.current?.contentWindow;
 			if (e.origin !== location.origin || !win || e.data?.dashhub !== "preview" || e.data.frame !== name) return;
 			if (!e.data.ready) return setDrawn(e.data.drawn === true);
-			const data = widget ?? (slug ? await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null)?.data?.widget;
+			ready.current = true;
+			const data = latest.current ?? (slug ? await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null)?.data?.widget;
 			if (data) win.postMessage({ widget: data, code: !still }, location.origin);
 		};
 		addEventListener("message", onMessage);
-		setMounted(true);
-		return () => removeEventListener("message", onMessage);
+		if (!still) setMounted(true);
+		const seen = new IntersectionObserver(
+			(entries) => entries.some((e) => e.isIntersecting) && (setMounted(true), seen.disconnect()),
+			{ rootMargin: "100px" },
+		);
+		if (still && box.current) seen.observe(box.current);
+		return () => (removeEventListener("message", onMessage), seen.disconnect());
 	}, []);
+	useEffect(() => {
+		if (ready.current && widget) frame.current?.contentWindow?.postMessage({ widget, code: !still }, location.origin);
+	}, [widget]);
 	return (
-		<span className={`widget-live${drawn ? " on" : ""}`}>
-			<WidgetTile p={p} />
+		<span ref={box} className={`widget-live${drawn ? " on" : ""}`}>
+			{image ? <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <WidgetTile p={p} />}
 			{mounted && !(still && p.type === "html") && (
 				<iframe
 					ref={frame}

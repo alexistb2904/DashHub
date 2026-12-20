@@ -11,7 +11,7 @@ import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, previewOf
 import { Icon } from "../../components/Icon";
 import { ImageField } from "../../components/ImageField";
 import { useRequired } from "../../components/required";
-import { ThemeThumb, WidgetTile } from "../../components/SharePreview";
+import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
 import type { Route } from "./+types/edit";
 
 const kindOf = (v: unknown): Kind => (v === "widget" ? "widget" : "theme");
@@ -124,9 +124,15 @@ function Check({ kind, code }: { kind: Kind; code: string }) {
 		);
 	const p = previewOf(kind, read.data);
 	return (
-		<div className="share-check" role="status">
-			{kind === "theme" ? <ThemeThumb p={p} /> : <WidgetTile p={p} />}
-			<div>
+		<div className="share-check">
+			{kind === "theme" ? (
+				<ThemeThumb p={p} />
+			) : (
+				<div className="share-preview">
+					<LiveWidget p={p} widget={(read.data as { widget?: unknown }).widget} />
+				</div>
+			)}
+			<div role="status">
 				<strong>
 					{kind === "theme" ? "Theme" : "Widget"} "{read.data.name}" looks right.
 				</strong>
