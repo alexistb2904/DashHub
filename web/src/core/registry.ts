@@ -84,6 +84,44 @@ export const BACKGROUND: Field = {
 	kind: "bgcolor",
 };
 
+export const TILE_STYLE: Field[] = [
+	{
+		key: "opacity",
+		get label() {
+			return t("editor.tile_opacity");
+		},
+		kind: "select",
+		default: "",
+		get choices(): [string, string][] {
+			return [
+				["", t("editor.style_like_theme")],
+				["1", t("editor.tile_opacity_solid")],
+				["0.85", "85 %"],
+				["0.7", "70 %"],
+				["0.5", "50 %"],
+				["0.3", "30 %"],
+			];
+		},
+	} as Field,
+	{
+		key: "corners",
+		get label() {
+			return t("editor.tile_corners");
+		},
+		kind: "select",
+		default: "",
+		get choices(): [string, string][] {
+			return [
+				["", t("editor.style_like_theme")],
+				["0", t("editor.corners_square")],
+				["6", t("editor.corners_small")],
+				["14", t("editor.corners_medium")],
+				["24", t("editor.corners_large")],
+			];
+		},
+	} as Field,
+];
+
 export const INK: Field[] = [
 	{
 		key: "textColor",

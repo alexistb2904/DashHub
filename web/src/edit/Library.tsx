@@ -8,6 +8,7 @@ import { qualifyLabels } from "./catalog";
 import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
 import { fuzzy } from "./search";
 import { badgeOf, noteOf, shot } from "./StreamDeck";
+import { pasteCode } from "./WidgetCode";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
 
 const units = (n: number) => (n / 2).toLocaleString(locale());
@@ -121,6 +122,9 @@ const HOME: Record<string, [string, string]> = {
 	"games.programs": ["core", "button"],
 };
 
+// Not a widget: the entry opens the paste dialog for the spot it was dropped on.
+const CODE = "code";
+
 export function useCategories(): Category[] {
 	return useMemo(() => {
 		const essentials = t("editor.essentials");
@@ -148,6 +152,14 @@ export function useCategories(): Category[] {
 						base: { ...item.base, design: v },
 					})),
 				];
+			}).concat({
+				key: CODE,
+				label: t("editor.widget_from_code"),
+				icon: "api",
+				hint: t("editor.widget_from_code_hint"),
+				base: { type: CODE, w: 2, h: 2 },
+				from: essentials,
+				source: essentials,
 			}),
 		};
 		const groups = new Map<string, PluginInfo[]>();
@@ -243,7 +255,7 @@ function Thumb({ w, h, icon }: { w: number; h: number; icon: string }) {
 const GRID = { w: 940, h: 576, gap: 8 };
 const span = (room: number, cells: number, n: number) => ((room - (cells - 1) * GRID.gap) / cells) * n + (n - 1) * GRID.gap;
 const PEEK = { w: 280, h: 220 };
-const NO_PEEK = new Set(["web"]);
+const NO_PEEK = new Set(["web", CODE]);
 
 function KeyPeek({ item, top, left }: { item: Item; top: number; left: number }) {
 	const size = keySized(currentPage()!, item.base);
@@ -341,6 +353,7 @@ export function Library() {
 		setRecent([i.key, ...recent.filter((k) => byKey.get(k) !== i)].slice(0, 8));
 	};
 	const add = (i: Item, at?: Spot) => {
+		if (i.key === CODE) return void (pasteCode.value = { spot: at });
 		const page = currentPage();
 		const plugin = plugins.value.find((p) => p.id === i.owner);
 		if (plugin && page && (!at || fits(page, { ...at, w: i.base.w, h: i.base.h })) && (!plugin.enabled || missingFields(plugin, i.base.type).length)) {
@@ -360,6 +373,7 @@ export function Library() {
 	const favoriteItems = new Set(pick(favorites));
 	const star = (item: Item) => setFavorites(favoriteItems.has(item) ? favorites.filter((k) => byKey.get(k) !== item) : [...favorites, item.key]);
 	const peekAt = (item: Item | null, el?: HTMLElement) => {
+		if (keys && item?.key === CODE) item = null;
 		clearTimeout(timer.current);
 		const top = el?.getBoundingClientRect().top ?? 0;
 		const left = (aside.current?.getBoundingClientRect().right ?? 0) + 10;

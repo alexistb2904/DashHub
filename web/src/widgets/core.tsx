@@ -2,10 +2,11 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
+import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { actionMeta, aimedId, ambient, api, now as clockNow, controlMeta, editing, guess, ink, legible, playSound, say, send, state, textInk, type Rule } from "../core/store";
+import { actionMeta, aimedId, ambient, autoAccent, api, now as clockNow, controlMeta, editing, guess, ink, legible, playSound, say, send, state, textInk, type Rule } from "../core/store";
+import { plainColor } from "../core/theme";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
@@ -174,8 +175,11 @@ function Button({ w, data }: WidgetProps) {
 		if (typeof rule.active === "boolean") active = rule.active;
 	}
 	if (active && w.bgOn && !rule?.color) background = w.bgOn;
-	const textColor = (active && w.textColorOn) || w.textColor;
-	const iconColor = (active && w.iconColorOn) || w.iconColor;
+	// A conditional look of the tile goes over the button's own states.
+	const dress: Record<string, any> = w.looks?.length ? lookOf({ looks: w.looks }, s) : {};
+	if (dress.bg) background = dress.bg;
+	const textColor = plainColor(dress.textColor || (active && w.textColorOn) || w.textColor);
+	const iconColor = plainColor(dress.iconColor || (active && w.iconColorOn) || w.iconColor);
 	const tint = { ...textInk(textColor), ...(textColor ? { "--on-accent": textColor } : {}), ...(iconColor ? { "--icon": iconColor } : {}) };
 	const texts = keyLabels(w, rule).map((l) => ({ ...l, text: render(l.text, s) }));
 	const shown = w.showLabel === false ? [] : texts.filter((l) => l.text);
@@ -895,12 +899,26 @@ function theme() {
 	return /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
 }
 
+// Code pasted from someone else stays off the network until the owner allows it: the policy comes first, before the code can act.
+const SHARED_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:">`;
+
+// Shared code runs one frame deeper. Its own policy does not stop it from opening an address in its frame, with what it read in
+// that address. The policy of the frame around it does: that shell only holds the page and follows the deck's colours.
+const sharedShell = (page: string, colours: string) =>
+	`<!doctype html><html><head>${SHARED_CSP}<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent}iframe{display:block;width:100%;height:100%;border:0}</style>
+<script>addEventListener("message",function(e){var d=e.data;if(e.source===parent&&d&&d.dashhub==="theme")document.documentElement.style.cssText=d.css})</script></head>
+<body><iframe sandbox="allow-scripts" srcdoc="${page.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></iframe></body></html>`;
+
 function CustomHtml({ w }: WidgetProps) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	// Read once for the page itself: a new value there would reload it. Later colours (the accent follows the album cover) are sent to it.
 	const colours = useMemo(theme, []);
-	const paint = () => frame.current?.contentWindow?.postMessage({ dashhub: "theme", css: theme() }, "*");
-	const tint = ambient.value;
+	const inner = () => {
+		const win = frame.current?.contentWindow;
+		return w.shared ? (win?.length ? win[0] : undefined) : win;
+	};
+	const paint = () => new Set([frame.current?.contentWindow, inner()]).forEach((win) => win?.postMessage({ dashhub: "theme", css: theme() }, "*"));
+	const tint = (ambient.value ?? autoAccent.value);
 	useEffect(() => {
 		const later = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(later);
@@ -910,21 +928,22 @@ function CustomHtml({ w }: WidgetProps) {
 	const paths = useMemo(() => [...new Set([...listed, ...namedIn(code)])], [code, listed.join("\n")]);
 	const values = Object.fromEntries(paths.filter(Boolean).map((p) => [p, resolve(state.value, p)]));
 	const json = JSON.stringify(values);
-	const post = () => frame.current?.contentWindow?.postMessage({ dashhub: "state", state: values, now: clockNow() * 1000 }, "*");
+	const post = () => inner()?.postMessage({ dashhub: "state", state: values, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
 	const pressable = (w.actions ?? []).length > 0;
 	useEffect(() => {
 		const onMessage = (e: MessageEvent) => {
-			if (e.source !== frame.current?.contentWindow || e.data?.dashhub !== "press" || editing.value || !pressable) return;
+			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;
 			const only = Number.isInteger(e.data.only) && e.data.only > 0 ? `?only=${e.data.only}` : "";
 			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, undefined, w.label || t("hub.custom_html"));
 		};
 		addEventListener("message", onMessage);
 		return () => removeEventListener("message", onMessage);
-	}, [w.id, pressable]);
+	}, [w.id, pressable, w.shared]);
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
-	const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${BRIDGE}</head><body>${code}</body></html>`;
+	const page = `<!doctype html><html><head>${w.shared ? SHARED_CSP : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${w.shared ? BRIDGE.replace("parent.postMessage", "parent.parent.postMessage") : BRIDGE}</head><body>${code}</body></html>`;
+	const doc = w.shared ? sharedShell(page, colours) : page;
 	return (
 		<iframe
 			ref={frame}

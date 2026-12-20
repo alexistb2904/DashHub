@@ -17,6 +17,7 @@ import { fuzzy } from "./search";
 import { SoundManager } from "./SoundManager";
 import { openStreamDeck } from "./StreamDeck";
 import { Modal, Switch } from "./ui";
+import { themesWanted } from "./Themes";
 import { ExtensionVision } from "./Vision";
 
 const LOCAL_BASE = "/api/admin/plugin";
@@ -584,7 +585,7 @@ type Tab = "installed" | "store" | "updates";
 
 export function Extensions({ onClose, install }: { onClose: () => void; install?: string }) {
 	const catalog = editorPlugins.value.map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
-	const [tab, setTab] = useState<Tab>(install ? "store" : "installed");
+	const [tab, setTab] = useState<Tab>(install || themesWanted.peek() ? "store" : "installed");
 	const [wanted, setWanted] = useState(install);
 	const openStore =
 		hosting.value === "server"

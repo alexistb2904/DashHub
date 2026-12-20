@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { KeyboardLayer } from "../core/keyboard";
-import { resolve, testAll } from "../core/logic";
+import { lookOf, resolve, testAll } from "../core/logic";
 import { Boot } from "../core/logo";
 import { NumpadLayer } from "../core/numpad";
 import { activeProfile, eligible, followAll, hidesNav, lingering, pick, watches } from "../core/profiles";
@@ -14,6 +14,8 @@ import {
 	access,
 	aimOf,
 	ambient,
+	autoAccent,
+	lookOverride,
 	backdrop,
 	banner,
 	closeSheet,
@@ -50,6 +52,7 @@ import {
 	type PluginInfo,
 	type Widget,
 } from "../core/store";
+import { plainColor } from "../core/theme";
 import { Approval } from "../widgets/Approval";
 import { LinkLayer, useClock } from "./Link";
 import { SaverFace } from "./Saver";
@@ -146,10 +149,21 @@ export function isShown(w: Widget): boolean {
 	return !(rule?.path || rule?.conds?.length) || testAll(state.value, [rule]);
 }
 
-export function tileStyle(w: Widget) {
+export function tileStyle(widget: Widget) {
+	const w = widget.looks?.length ? lookOf(widget, state.value) : widget;
 	const scale = TEXT_SIZES[w.textSize] ?? 1;
 	const photo = w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
-	return { ...ink(w.bg), ...photo, ...textInk(w.textColor), ...(w.iconColor ? { "--icon": w.iconColor } : {}), ...(scale !== 1 ? { "--ts": scale } : {}) };
+	const { background, ...inks } = ink(w.bg) as Record<string, string>;
+	return {
+		...inks,
+		...(background ? { "--tile-bg": background } : {}),
+		...photo,
+		...textInk(w.textColor),
+		...(plainColor(w.iconColor) ? { "--icon": w.iconColor } : {}),
+		...(scale !== 1 ? { "--ts": scale } : {}),
+		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : {}),
+		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
+	};
 }
 
 const plugin = (id?: unknown) => String(id ?? "").split(".")[0];
@@ -295,8 +309,8 @@ export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) 
 }
 
 export function useTheme(d: DeckConfig | null, accent?: string) {
-	const tint = editing.value ? null : ambient.value;
-	const screens = accentOf(d?.theme);
+	const tint = editing.value ? null : (ambient.value ?? autoAccent.value);
+	const screens = (editing.value ? undefined : lookOverride.value?.accent) ?? accentOf(d?.theme);
 	useEffect(() => {
 		if (d) applyAccent(tint ?? accent ?? screens);
 	}, [screens, tint, accent]);

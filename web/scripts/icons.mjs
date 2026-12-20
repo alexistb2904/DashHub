@@ -152,6 +152,7 @@ const NAMES = {
 	devices: "device-line",
 	help: "question-line",
 	palette: "palette-line",
+	edit: "pencil-line",
 	funnel: "filter-3-line",
 	calendar: "calendar-line",
 	target: "focus-3-line",

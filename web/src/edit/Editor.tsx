@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
-import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, translateField, widgetFor } from "../core/registry";
+import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField, widgetFor } from "../core/registry";
 import { editorColor } from "../core/server";
+import { asLook } from "../core/theme";
 import {
 	accentOf,
 	actionMeta,
@@ -92,7 +93,10 @@ import { reopen as openDialog, Settings } from "./Settings";
 import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
 import { Menu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./WhatsNew";
+import { ThemeButton, ThemeEditor } from "./Themes";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
+import { Looks } from "./Looks";
+import { copyWidgetCode, parseCode, pasteCode, PasteCode, SharedNotice } from "./WidgetCode";
 
 const HUB = { w: 1024, h: 600 };
 const KEY = 116,
@@ -290,7 +294,6 @@ function Stage({ page }: { page: Page }) {
 			ref={grid}
 			style={{ "--cols": page.cols * 2, "--rows": page.rows * 2 }}
 			onContextMenu={(e) => {
-				if (!copied.value) return;
 				e.preventDefault();
 				selected.value = null;
 				menu.value = { x: e.clientX, y: e.clientY };
@@ -427,6 +430,8 @@ const APPEARANCE = new Set([
 	"bgOn",
 	"bgImage",
 	"bgDim",
+	"opacity",
+	"corners",
 	"textColor",
 	"iconColor",
 	"textColorOn",
@@ -443,6 +448,8 @@ const APPEARANCE = new Set([
 	"textFit",
 	"look",
 ]);
+// What "Use the theme's style" clears: the tile's own colours, transparency and corners.
+const OWN_STYLE = ["bg", "bgOn", "opacity", "corners", "textColor", "iconColor", "textColorOn", "iconColorOn"];
 const BEHAVIOUR = new Set(["actions", "holdActions", "holdTime", "doubleActions", "confirm", "holdConfirm", "doubleConfirm", "leftActions", "rightActions", "rules", "cycle", "expand", "swipePages"]);
 const BUTTON_LOGIC = new Set(["actions", "holdActions", "doubleActions", "confirm", "holdConfirm", "doubleConfirm", "leftActions", "rightActions", "rules", "cycle"]);
 const LIT = new Set(["iconOn", "bgOn", "textColorOn", "iconColorOn"]);
@@ -608,6 +615,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 		...(w.type === "text" ? [] : [TEXT_SIZE]),
 		TEXT_FIT,
 		BACKGROUND,
+		...(page.target ? [] : TILE_STYLE),
 		...(page.target ? [] : INK),
 		...(["gallery", "video", "web", "html"].includes(w.type) || page.target ? [] : BACKGROUND_PHOTO),
 		...(styled
@@ -724,6 +732,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					<span>{t("streamdeck.note_dial")}</span>
 				</p>
 			)}
+			<SharedNotice w={w} onChange={(patch) => patchWidget(w.id, patch)} />
 			{needsSetup && owner && (
 				<Section title={t("editor.widget_setup_required")}>
 					<button type="button" class="btn" onClick={() => setSetup(true)}>
@@ -767,6 +776,12 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					list.length > 0 && (
 						<Section key={title} title={title}>
 							<Fields fields={list} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
+							{i === 2 && OWN_STYLE.some((k) => w[k] !== undefined && w[k] !== "") && (
+								<button type="button" class="btn small tile-style-reset" onClick={() => patchWidget(w.id, Object.fromEntries(OWN_STYLE.map((k) => [k, undefined])))}>
+									<Icon name="palette" size={14} />
+									{t("editor.style_reset")}
+								</button>
+							)}
 						</Section>
 					)
 				)
@@ -783,6 +798,11 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 				<Fields fields={stack || page.target ? [SHOW_WHEN] : [SHOW_WHEN, translateField(GIVE_TO)]} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
 				<span class="hint">{t(stack ? "editor.stack_child_condition" : "logic.when_its_hidden_on_the_hub")}</span>
 			</Section>
+			{!page.target && !isStack && (
+				<Section title={t("editor.conditional_appearance")} closed={!w.looks?.length}>
+					<Looks w={w} onChange={(patch) => patchWidget(w.id, patch)} />
+				</Section>
+			)}
 			{!stack && (
 				<Section title={t("editor.size_and_position")} closed>
 					<span class="chips">
@@ -891,7 +911,9 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: numb
 			)}
 			{id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
 			{id && item("note", t("access.copy"), () => copyWidget(id), SHORTCUTS.copy)}
-			{p === undefined && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
+			{id && item("api", t("editor.widget_code_copy"), () => void copyWidgetCode(id, nameOf(findWidget(deck.value!, id)!)))}
+			{p === undefined && !id && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
+			{p === undefined && !id && item("api", t("editor.widget_code_paste"), () => (pasteCode.value = { screen: { x: at.x, y: at.y } }))}
 			{id && pages.filter(onSurface).length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
 			{id && pages.map((p, i) => i !== pageIndex.value && onSurface(p) && item(p.icon, p.name, () => moveWidget(id, i)))}
 			{id && <hr />}
@@ -1217,7 +1239,7 @@ export function Editor() {
 		});
 	};
 	const d = deck.value;
-	useTheme(d, editorColor(accentOf(d?.theme)));
+	useTheme(d, editorColor(accentOf(d?.theme), asLook(d?.theme.look)?.editor));
 	const install = storeSlug.value;
 	useEffect(() => {
 		const media = matchMedia("(max-width: 1179px)");
@@ -1260,9 +1282,11 @@ export function Editor() {
 			}
 			if (el.closest("input, textarea, select, dialog, [popover]") || dialog.value) return;
 			const combo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
-			if (combo && key === "v" && copied.value) {
-				e.preventDefault();
-				return pasteWidget();
+			// The paste event says whether the clipboard holds widget code, the internal copy follows when no event comes.
+			if (combo && key === "v") {
+				clearTimeout(pasteLater);
+				pasteLater = window.setTimeout(() => copied.value && pasteWidget(), 150);
+				return;
 			}
 			if (!selected.value) return;
 			const page = currentPage();
@@ -1287,8 +1311,22 @@ export function Editor() {
 				if (r) menu.value = { x: r.left + r.width / 2, y: r.top + r.height / 2, id: w.id };
 			}
 		};
+		const onPaste = (e: ClipboardEvent) => {
+			if ((e.target as HTMLElement).closest?.("input, textarea, select, dialog, [popover], [contenteditable]") || dialog.value) return;
+			clearTimeout(pasteLater);
+			const text = e.clipboardData?.getData("text") ?? "";
+			if (parseCode(text.trim())) {
+				e.preventDefault();
+				pasteCode.value = { text };
+			} else if (copied.value) pasteWidget();
+		};
+		let pasteLater = 0;
 		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
+		window.addEventListener("paste", onPaste);
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			window.removeEventListener("paste", onPaste);
+		};
 	}, []);
 
 	const tabsOf = (d?.pages ?? []).map((p, i) => ({ p, i })).filter(({ p }) => onSurface(p));
@@ -1351,7 +1389,6 @@ export function Editor() {
 		},
 		{ icon: "bolt", label: t("automate.studio_title"), run: () => openDialog("automations") },
 		{ icon: "puzzle", label: t("editor.extensions"), run: () => openDialog("plugins") },
-		{ icon: "settings", label: t("editor.settings"), run: () => openDialog("settings") },
 	];
 	const leftLabel = t(left ? "editor.hide_the_library" : "editor.show_the_library");
 	const rightLabel = t(right ? "editor.hide_the_settings_panel" : "editor.show_the_settings_panel");
@@ -1407,6 +1444,12 @@ export function Editor() {
 					</span>
 				)}
 				<span class="ed-top-gap" />
+				<button type="button" class="btn ed-find" onClick={openPalette} aria-label={t("editor.cmdk_title")} title={`${t("editor.cmdk_title")} (${paletteKeys})`}>
+					<Icon name="search" size={16} />
+					<span>{t("editor.cmdk_open")}</span>
+					<kbd>{paletteKeys}</kbd>
+				</button>
+				<span class="ed-top-gap" />
 				<button type="button" class="mini" disabled={!steps.value.undo} aria-label={t("editor.undo")} title={t("editor.undo_ctrl_z")} onClick={undo}>
 					<Icon name="undo" size={16} />
 				</button>
@@ -1426,11 +1469,7 @@ export function Editor() {
 						<span>{status}</span>
 					</span>
 				)}
-				<button type="button" class="btn ed-find" onClick={openPalette} aria-label={t("editor.cmdk_title")} title={`${t("editor.cmdk_title")} (${paletteKeys})`}>
-					<Icon name="search" size={16} />
-					<span>{t("editor.cmdk_open")}</span>
-					<kbd>{paletteKeys}</kbd>
-				</button>
+				<span class="ed-sep" />
 				<span class="ed-tools">
 					{tools.map((tool) => (
 						<button type="button" key={tool.label} class="btn" onClick={tool.run}>
@@ -1440,6 +1479,10 @@ export function Editor() {
 					))}
 				</span>
 				<Menu class="ed-more" label={t("editor.more_tools")} icon="menu" items={tools} />
+				<ThemeButton />
+				<button type="button" class="btn ed-icon" aria-label={t("editor.settings")} title={t("editor.settings")} onClick={() => openDialog("settings")}>
+					<Icon name="settings" size={18} />
+				</button>
 				<button
 					type="button"
 					class="btn ed-open"
@@ -1486,10 +1529,12 @@ export function Editor() {
 			)}
 			{dialog.value === "profiles" && <Profiles onClose={() => (dialog.value = null)} />}
 			{dialog.value === "settings" && <Settings onClose={() => (dialog.value = null)} />}
+			<ThemeEditor />
 			{!dialog.value && !install && <ExtensionUpdates />}
 			{!dialog.value && !install && <WhatsNew />}
 			{!dialog.value && <AccessAsks />}
 			{menu.value && <TileMenu at={menu.value} />}
+			{pasteCode.value && <PasteCode />}
 			<Toast />
 		</div>
 	);

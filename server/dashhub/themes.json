@@ -1,0 +1,58 @@
+[
+  {
+    "dashhub_theme": 1,
+    "id": "ink",
+    "name": "Ink",
+    "author": "DashHub",
+    "accent": "#4f7fe0",
+    "dark": { "ground": "#080b12", "tile": "#121824", "text": "#dbe3ef" },
+    "light": { "ground": "#dce2ec", "tile": "#f2f5fa", "text": "#18202d" },
+    "radius": 12
+  },
+  {
+    "dashhub_theme": 1,
+    "id": "moss",
+    "name": "Moss",
+    "author": "DashHub",
+    "accent": "#5f8f4a",
+    "dark": { "ground": "#0a0d09", "tile": "#151b13", "text": "#dfe6d6" },
+    "light": { "ground": "#dfe4d6", "tile": "#f3f5ed", "text": "#1d2819" },
+    "font": "rounded",
+    "radius": 20
+  },
+  {
+    "dashhub_theme": 1,
+    "id": "paper",
+    "name": "Paper",
+    "author": "DashHub",
+    "accent": "#b4492f",
+    "dark": { "ground": "#13100d", "tile": "#1e1915", "text": "#ede4d6" },
+    "light": { "ground": "#e8e0d2", "tile": "#f8f3ea", "text": "#2a211a" },
+    "font": "serif",
+    "radius": 6
+  },
+  {
+    "dashhub_theme": 1,
+    "id": "terminal",
+    "name": "Terminal",
+    "author": "DashHub",
+    "accent": "#d99a2b",
+    "dark": { "ground": "#050504", "tile": "#100f0c", "text": "#ebdfc2" },
+    "light": { "ground": "#e2dfd4", "tile": "#f5f3eb", "text": "#1d1b15" },
+    "font": "mono",
+    "radius": 2
+  },
+  {
+    "dashhub_theme": 1,
+    "id": "glass",
+    "name": "Glass",
+    "author": "DashHub",
+    "accent": "#8273ea",
+    "dark": { "ground": "#0c0b13", "tile": "#1a1827", "text": "#e7e4f3" },
+    "light": { "ground": "#dcd9e8", "tile": "#f5f3fb", "text": "#201c33" },
+    "font": "rounded",
+    "radius": 22,
+    "blur": 14,
+    "opacity": 0.6
+  }
+]

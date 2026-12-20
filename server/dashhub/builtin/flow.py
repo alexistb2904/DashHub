@@ -2,7 +2,7 @@ import asyncio
 import contextvars
 import time
 
-from .. import devices, i18n, overlay
+from .. import devices, i18n, overlay, themes
 from ..api import Plugin, action, button, field
 from ..logic import convert, render, test_all
 
@@ -158,6 +158,16 @@ class Flow(Plugin):
     ])
     def profile_off(self, profile=""):
         return {"client": [{"do": "flow.profile", "profile": profile, "on": False}]}
+
+    # Kept in the state, not sent once: a screen that reconnects during a game still wears the game's theme.
+    @action("theme", "core.switch_theme", icon="palette", fields=[
+        field("theme", "core.theme", kind="remote", url="/api/admin/theme-choices"),
+    ])
+    def theme(self, theme=""):
+        look = None if theme in ("", "usual") else themes.find(self.host.deck, theme)
+        if theme not in ("", "usual") and not look:
+            raise ValueError(i18n.t("core.this_theme_no_longer_exists"))
+        self.publish(look, "theme")
 
     @action("call", "core.run_a_sequence", icon="play", fields=[
         field("sequence", "core.sequence", kind="remote", url="/api/admin/sequences"),

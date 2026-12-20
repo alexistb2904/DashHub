@@ -60,7 +60,7 @@ function room(pop: HTMLElement, b: DOMRect) {
 
 const across = (b: DOMRect, w: number) => Math.max(EDGE, Math.min(b.left + w > innerWidth - EDGE ? b.right - w : b.left, innerWidth - EDGE - w));
 
-function keepOnScreen(el: HTMLElement) {
+export function keepOnScreen(el: HTMLElement) {
 	const b = anchorOf(el);
 	if (!b) return;
 	el.style.setProperty("--shift", "0px");

@@ -1,5 +1,5 @@
-"""Photos for backgrounds and the gallery: files named by their content's hash, so the deck only holds short names and
-the same photo on the server and on a linked PC is the same file. Only bitmap formats, never SVG."""
+"""Photos for backgrounds and the gallery, and the font files of themes: files named by their content's hash, so the deck only
+holds short names and the same file on the server and on a linked PC is the same file. Only bitmap formats, never SVG."""
 
 import contextlib
 import hashlib
@@ -16,8 +16,10 @@ from .paths import DATA, read_json, write_json
 FOLDER = DATA / "photos"
 MAX_BYTES = 5_000_000
 MAX_FILES = 2000
-NAME = re.compile(r"[0-9a-f]{24}\.(?:webp|jpg|png|gif)")
-TYPES = {"webp": "image/webp", "jpg": "image/jpeg", "png": "image/png", "gif": "image/gif"}
+NAME = re.compile(r"[0-9a-f]{24}\.(?:webp|jpg|png|gif|woff2|woff|ttf|otf)")
+IMAGE = re.compile(r"[0-9a-f]{24}\.(?:webp|jpg|png|gif)")
+TYPES = {"webp": "image/webp", "jpg": "image/jpeg", "png": "image/png", "gif": "image/gif",
+         "woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf", "otf": "font/otf"}
 # A photo no page uses is deleted once it has been unused this long in a row: an undo, a restored backup or a page
 # put back within that time finds it again. Not a .json file, or its names would count as used.
 GRACE_SECONDS = 7 * 86400
@@ -43,7 +45,7 @@ def kind(data):
         return "gif"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp"
-    return None
+    return {b"wOF2": "woff2", b"wOFF": "woff", b"\x00\x01\x00\x00": "ttf", b"true": "ttf", b"OTTO": "otf"}.get(data[:4])
 
 
 def name_of(data):

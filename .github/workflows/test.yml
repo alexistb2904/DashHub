@@ -84,6 +84,8 @@ jobs:
                   node --test web/tests/groups.test.mjs
                   node --test web/tests/covers.test.mjs
                   node --test web/tests/idle.test.mjs
+                  node --test web/tests/theme.test.mjs
+                  node --test web/tests/looks.test.mjs
                   python web/test_ui.py
                   python web/test_dynamic_lyrics.py
 
