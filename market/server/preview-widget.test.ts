@@ -10,7 +10,7 @@ test("a shared Custom HTML widget is previewed shared, with nothing its author g
 			{ type: "stack" },
 			{ type: "clock", textColor: "#fff", actions: [{ do: "flow.page" }] },
 		],
-	})!;
+	}, true)!;
 	assert.equal(w.w, 24);
 	assert.equal(w.h, 2);
 	assert.equal(w.id, "preview-0");
@@ -28,4 +28,19 @@ test("web pages, dials and non widgets are not previewed", () => {
 	assert.equal(untrusted({ type: "stack", children: [{ type: "web" }] }), null);
 	assert.equal(untrusted({ type: "dial" }), null);
 	assert.equal(untrusted("html"), null);
+});
+
+test("Custom HTML runs only where the page asks for it, never in a card of the catalog", () => {
+	const html = { type: "html", html: "<script>for(;;){}</script>" };
+	assert.equal(untrusted(html), null);
+	assert.equal(untrusted({ type: "stack", children: [{ type: "clock" }, html] }), null);
+	assert.equal(untrusted(html, true)!.shared, true);
+	assert.equal(untrusted({ type: "clock" })!.type, "clock");
+});
+
+test("long lists and texts are cut before the Hub draws them, the code of a Custom HTML widget is not", () => {
+	const w = untrusted({ type: "stack", children: [{ type: "worldclock", zones: Array(40000).fill("UTC"), label: "x".repeat(9000) }, { type: "html", html: "y".repeat(9000) }] }, true)!;
+	assert.equal(w.children[0].zones.length, 50);
+	assert.equal(w.children[0].label.length, 2000);
+	assert.equal(w.children[1].html.length, 9000);
 });

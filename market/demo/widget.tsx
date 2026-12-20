@@ -39,7 +39,7 @@ connect();
 
 addEventListener("message", (e) => {
 	if (e.origin !== location.origin || !e.data || !("widget" in e.data)) return;
-	const w = untrusted(e.data.widget) as Widget | null;
+	const w = untrusted(e.data.widget, e.data.code === true) as Widget | null;
 	if (!w || !widgetFor(w.type)) return tell({ drawn: false });
 	render(<View w={w} />, document.getElementById("app")!);
 	const wait = setInterval(() => deck.value && (clearInterval(wait), requestAnimationFrame(() => tell({ drawn: true }))), 50);

@@ -73,6 +73,7 @@ export function WidgetTile({ p }: { p: Preview }) {
 
 // The widget itself, drawn by the real Hub in /demo/widget.html over the still drawing, which stays until the frame has drawn it.
 // Custom HTML runs there the way DashHub runs shared code: in a frame of its own with no origin, no network and no WebRTC.
+// It does not run in a card (`still`): one share whose code loops would freeze the whole catalog for every visitor.
 export function LiveWidget({ p, widget, slug, still }: { p: Preview; widget?: unknown; slug?: string; still?: boolean }) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	const name = useId();
@@ -84,7 +85,7 @@ export function LiveWidget({ p, widget, slug, still }: { p: Preview; widget?: un
 			if (e.origin !== location.origin || !win || e.data?.dashhub !== "preview" || e.data.frame !== name) return;
 			if (!e.data.ready) return setDrawn(e.data.drawn === true);
 			const data = widget ?? (slug ? await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null)?.data?.widget;
-			if (data) win.postMessage({ widget: data }, location.origin);
+			if (data) win.postMessage({ widget: data, code: !still }, location.origin);
 		};
 		addEventListener("message", onMessage);
 		setMounted(true);
@@ -93,7 +94,7 @@ export function LiveWidget({ p, widget, slug, still }: { p: Preview; widget?: un
 	return (
 		<span className={`widget-live${drawn ? " on" : ""}`}>
 			<WidgetTile p={p} />
-			{mounted && (
+			{mounted && !(still && p.type === "html") && (
 				<iframe
 					ref={frame}
 					src={`/demo/widget.html#${encodeURIComponent(name)}`}
