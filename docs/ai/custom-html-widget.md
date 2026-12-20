@@ -1,0 +1,238 @@
+# DashHub Custom HTML widget: agent reference
+
+Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing.
+Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `web/src/widgets/core.tsx` (`CustomHtml`, `bridge`), `web/src/widgets/htmlManifest.ts`.
+
+## Runtime
+
+- Widget type `html`. Default size `w:4 h:4` grid cells (1 to 24 each). Fields: `html` (code), `settings` (values by key), `paths` (extra shared variables), `denied` (unshared ones), `actions`, `transparent` (bool).
+- Code is a page BODY: tags, `<style>`, `<script>`, any order. DashHub wraps it in `<!doctype html><html><head>` with `meta charset=utf-8`, `meta viewport width=device-width`, the bridge script, and `html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}`.
+- NEVER write `<html>`, `<head>`, `<body>`, `<!doctype>`.
+- Rendered in `<iframe srcdoc sandbox="allow-scripts">`: opaque origin. Blocked: `localStorage`/`sessionStorage`/`indexedDB`/cookies (access throws), `alert`/`confirm`/`prompt`, form submission, popups/`window.open`, top navigation, access to `parent` DOM, DashHub API, other widgets.
+- Own code (typed or pasted in the field): no CSP. Network, CDN scripts, web fonts, images, WebRTC all allowed. `fetch` works only if the API answers CORS `Access-Control-Allow-Origin: *` (origin is `null`).
+- Shared code (from market or pasted widget code, `shared:true`): runs one frame deeper under CSP `default-src 'none'`. Only origins in `allow` (owner approved, empty at first) are reachable for script, style, img, font, media, connect. `img`/`media` also allow `data:` `blob:`, `font` allows `data:`. DashHub's own server is NEVER reachable. Blocked URLs are reported to the editor (`Allow them`). Unless `permissions:["webrtc"]` is granted by the owner: no `RTCPeerConnection`, no nested `iframe/frame/object/embed`, no declarative shadow roots, `javascript:` URLs dead, `worker-src 'none'`, only inline `<script>` and `on*=` attributes plus origins in `allow`.
+- MUST write code that works as shared code: inline everything (SVG inline, images as `data:`), no external fonts, no `fetch` unless the user is told which origin to allow.
+
+## Bridge: global `dashhub` (exists before user code runs)
+
+| Member             | Type   | Notes                                                                                                                                                                |
+| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dashhub.state`    | object | Shared variables keyed by full dotted name. `{}` until first message (shortly after load). Missing value: `undefined`.                                               |
+| `dashhub.settings` | object | Manifest setting values by `key`. Present at load.                                                                                                                   |
+| `dashhub.theme`    | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, tile, raise, ground, line}` as `rgb()` or `rgba()` strings.                                      |
+| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme)` immediately, then on every state, setting or theme change. Exceptions in `fn` are swallowed silently. Multiple listeners allowed. |
+| `dashhub.press()`  | void   | Runs all widget `actions` in order.                                                                                                                                  |
+| `dashhub.press(n)` | void   | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all. No payload possible.                                   |
+| `dashhub.now()`    | number | PC clock in ms. Use instead of `Date.now()` for state timestamps.                                                                                                    |
+
+Transport (internal, do not call directly): parent posts `{dashhub:"state",state,settings,now}` and `{dashhub:"theme",css,theme}`. Page posts `{dashhub:"press",only:n}`, which becomes `POST /api/press/{widgetId}?only=n`.
+
+- `press` is ignored in the editor preview and when the widget has no actions. Test on a screen.
+- Page CANNOT run anything outside its `actions` list, send values, or write state.
+
+## Which variables reach the page
+
+Only these, minus names in `denied`:
+
+1. Every quoted string literal (`"` `'` or backtick) in the code matching `[a-z_][\w-]*(\.[\w%-]+)+`, outside the manifest block. Example `s["media.title"]`.
+2. Names in the widget `paths` field.
+3. Values picked in `path` settings.
+
+- MUST write names whole as literals. `s["push."+k]` is NOT detected (add to `paths` instead).
+- Side effect: any quoted dotted literal (`"logo.png"`) is also requested. Harmless, avoid when easy.
+- Value is resolved by dotted path in the state tree, so `push.temperature` gives an object `{value,unit,level,at}`. Read numbers as `Number(v?.value ?? v)`.
+
+Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `system.cpu` `system.ram` (%), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions.
+Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
+
+## Manifest
+
+First `<script type="application/json" id="dashhub">` in the code. Parsed as JSON text, never executed. Invalid JSON: whole manifest ignored. Bad entries: dropped one by one.
+
+```json
+{
+	"actions": [{ "do": "media.toggle", "note": "Play or pause" }],
+	"settings": [{ "key": "source", "label": "Variable", "type": "path", "default": "system.cpu" }],
+	"permissions": ["webrtc"]
+}
+```
+
+- `actions`: max 32. Each `{do, ...options, note?}` in DashHub's stored action format. `do` matches `^[\w-]+(\.[\w-]+)+$`, max 80 chars. `note` max 200. `off`/`review` stripped. Get exact option fields by copying a configured button as code. The owner MUST click `Add these actions` (or `Use these actions`) in the editor. Risky actions (commands, power, keys, open app, `clipboard.read`...) arrive switched off in shared code.
+- `settings`: max 24. `key` matches `^[a-z][a-z0-9_]{0,31}$` (case insensitive), unique ignoring case. `label` max 60 (empty: shows key).
+- `permissions`: only `"webrtc"`, others ignored. Only matters for shared code. Owner picks Allow or Not now.
+
+| type     | extra keys                                                                               | panel field                                | page value                      | default when missing or invalid                     |
+| -------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- | --------------------------------------------------- |
+| `text`   |                                                                                          | text box                                   | string, max 500                 | `""`                                                |
+| `number` | `min` `max` `step`                                                                       | slider if `min` and `max`, else number box | number clamped to min/max       | `min` or `0`                                        |
+| `bool`   |                                                                                          | switch                                     | boolean                         | `false`                                             |
+| `select` | `options`: `["a",...]` or `[["value","Label"],...]`, max 50, value max 500, label max 60 | dropdown                                   | chosen value                    | first option (no valid option: setting dropped)     |
+| `color`  |                                                                                          | swatches with Auto                         | CSS color string, `""` for Auto | `""`, so write `settings.c \|\| "var(--accent-hi)"` |
+| `path`   |                                                                                          | variable picker                            | variable name (also shared)     | `""`. Value: `state[settings.key]`                  |
+
+## Theme
+
+CSS variables on `:root`, live updated (accent may follow album art, theme, light/dark): `--text` `--text-2` `--accent` `--accent-hi` `--on-accent` `--tile` `--raise` `--ground` `--line`.
+
+- MUST use these instead of fixed colors (fixed colors only for semantic states like warning red).
+- Body is transparent, tile background shows through. `transparent:true` removes the tile background too.
+- Canvas or JS colors: read `theme` from the `dashhub.on` third arg and redraw on change.
+
+## Sizing and layout
+
+- Page fills the tile: `html,body{height:100%}`. Tile pixel size varies with screen (old phones, tablets, Nest Hub 1024x600) and grid span.
+- MUST: root element `height:100%; box-sizing:border-box`, flex or grid, `min-width:0`, text ellipsis, `clamp()`/`%`/`min()` sizes, no fixed px width for the whole layout.
+- Touch targets at least 44px. Reset `button` with `border:0;background:none;color:inherit;font:inherit`.
+- Elements with an `id` are globals (`title.textContent`). NEVER rely on that for ids that collide with window props (`name`, `status`, `top`, `parent`, `length`, `close`, `open`): use `document.getElementById`.
+
+## Performance
+
+- Targets include old Android phones. Update DOM in `dashhub.on`, not in a tight loop. Timers at 500 ms or slower, `requestAnimationFrame` only while animating. Prefer CSS transitions. No heavy libraries when a few lines do it.
+- `dashhub.on` fires on every shared variable change: keep it cheap, set `textContent`, not `innerHTML`.
+
+## Minimal example
+
+```html
+<button id="card"><b id="t">Nothing playing</b><span id="a"></span></button>
+<style>
+	#card {
+		display: grid;
+		align-content: center;
+		gap: 4px;
+		width: 100%;
+		height: 100%;
+		padding: 16px;
+		box-sizing: border-box;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+	}
+	b {
+		font-size: 20px;
+	}
+	span {
+		color: var(--text-2);
+	}
+</style>
+<script>
+	dashhub.on((s) => {
+		t.textContent = s["media.title"] || "Nothing playing";
+		a.textContent = s["media.artist"] ?? "";
+	});
+	card.onclick = () => dashhub.press();
+</script>
+<script type="application/json" id="dashhub">
+	{ "actions": [{ "do": "media.toggle", "note": "Play or pause" }] }
+</script>
+```
+
+## Settings + state example (gauge, per button actions pattern: `onclick="dashhub.press(2)"`)
+
+```html
+<div class="g">
+	<svg viewBox="0 0 120 64">
+		<path class="k" d="M10 58A50 50 0 0 1 110 58" pathLength="100" />
+		<path id="arc" d="M10 58A50 50 0 0 1 110 58" pathLength="100" /></svg
+	><b id="val">?</b><span id="cap"></span>
+</div>
+<style>
+	.g {
+		display: grid;
+		place-items: center;
+		align-content: center;
+		height: 100%;
+		padding: 12px;
+		box-sizing: border-box;
+	}
+	svg {
+		width: min(100%, 220px);
+	}
+	path {
+		fill: none;
+		stroke-width: 10;
+		stroke-linecap: round;
+	}
+	.k {
+		stroke: var(--raise);
+	}
+	#arc {
+		stroke-dasharray: 0 100;
+		transition: stroke-dasharray 0.4s;
+	}
+	b {
+		margin-top: -1.4em;
+		font-size: 28px;
+		font-variant-numeric: tabular-nums;
+	}
+	span {
+		color: var(--text-2);
+	}
+</style>
+<script>
+	dashhub.on((s, c) => {
+		const raw = s[c.source],
+			n = Number(raw?.value ?? raw),
+			ok = raw != null && Number.isFinite(n);
+		const pct = ok ? Math.min(Math.max((n / (c.max || 100)) * 100, 0), 100) : 0;
+		arc.style.strokeDasharray = pct + " 100";
+		arc.style.stroke = pct > c.warn ? "#ef6b5b" : c.color || "var(--accent-hi)";
+		val.textContent = ok ? Math.round(n) : "?";
+		cap.textContent = c.label;
+	});
+</script>
+<script type="application/json" id="dashhub">
+	{
+		"settings": [
+			{ "key": "source", "label": "Variable", "type": "path", "default": "system.cpu" },
+			{ "key": "label", "label": "Name", "type": "text", "default": "CPU" },
+			{ "key": "max", "label": "Full scale", "type": "number", "default": 100 },
+			{ "key": "warn", "label": "Warn above (%)", "type": "number", "default": 85, "min": 0, "max": 100, "step": 5 },
+			{ "key": "color", "label": "Arc color", "type": "color", "default": "" }
+		]
+	}
+</script>
+```
+
+## Sharing (widget code)
+
+Pasteable JSON (editor paste, or `.json` file, max 256 KB):
+
+```json
+{
+	"dashhub_widget": 1,
+	"name": "CPU gauge",
+	"widget": { "type": "html", "w": 4, "h": 4, "html": "<div>...</div>", "settings": {}, "paths": [], "actions": [], "transparent": false },
+	"needs": []
+}
+```
+
+- `name` max 60. `needs`: extension ids the widget or its actions require (core actions need none). `w`/`h` clamped 1 to 24, default 2.
+- Import strips `id x y machine review off shared allow share grants refused`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
+- Publish: https://dashhub.alexistb.com/share?kind=widget (account, 10 shares per day, public at once). Description takes Markdown: list actions to switch on, origins to allow, settings. New versions show in the store `Updates`, keeping user settings, allowed origins and actions.
+- NEVER put secrets, tokens, personal names or LAN addresses in shared code.
+
+## Common errors
+
+| Symptom                     | Cause                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Value always `undefined`    | Name built dynamically, typo, name in `denied`, extension off, or read before first state (use `dashhub.on`).   |
+| Blank tile                  | Script error (stops that script, `on` callbacks swallow errors). Large editor lists problems with line numbers. |
+| Tap does nothing            | In editor preview, no actions added, action switched off, `press(n)` beyond list.                               |
+| `SecurityError` on storage  | Opaque origin. Keep state in variables.                                                                         |
+| Shared widget loads nothing | Origin not in `allow`, API without CORS, or external font/image. Inline assets.                                 |
+| Settings missing in panel   | Invalid JSON, wrong `id`/`type` on the block, bad `key`, unknown `type`, select without options.                |
+| Manifest not applied        | Only the first `id="dashhub"` block counts.                                                                     |
+
+## Checklist
+
+- [ ] Body only, no `<html>`/`<head>`.
+- [ ] Root fills tile (`height:100%`, `box-sizing:border-box`), no overflow at small sizes.
+- [ ] Colors from `var(--...)`, text on accent uses `--on-accent`.
+- [ ] Every variable name is a whole string literal, all reads have a fallback.
+- [ ] All rendering inside `dashhub.on`. Time math with `dashhub.now()`.
+- [ ] Manifest is valid JSON with `type="application/json" id="dashhub"`, keys valid, actions in stored format.
+- [ ] `press(n)` indexes match the `actions` order.
+- [ ] No storage, alerts, popups, forms. No external assets unless documented as origins to allow.
+- [ ] Timers 500 ms or slower, no heavy libraries.

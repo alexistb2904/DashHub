@@ -2238,6 +2238,14 @@ dialog.lightbox form {
 	opacity: 1;
 }
 
+.card .cover .widget-live iframe,
+.share-check .widget-live iframe {
+	width: 250%;
+	height: 250%;
+	transform: scale(0.4);
+	transform-origin: 0 0;
+}
+
 .widget-live.on .widget-tile,
 .widget-live.on > img {
 	visibility: hidden;
