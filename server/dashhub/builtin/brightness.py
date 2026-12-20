@@ -116,31 +116,58 @@ def panel_level(lib, display):
     return percentage(value.value * 100)
 
 
-def mac_displays(target=None, value=0, relative=False, panel=None):
+def mac_displays(target=None, value=0, relative=False, panel=None, external=None):
     from Quartz import CGDisplayIsBuiltin, CGGetOnlineDisplayList
 
     status, displays, _ = CGGetOnlineDisplayList(32, None, None)
     if status:
         return {}
     panel = panel or mac_panel()
-    exe, answer = xdg.which("brightness"), None
-    result = {}
+    result, others = {}, []
     for n, display in enumerate(displays):
+        key = f"mac_{display:x}"
+        level = panel_level(panel, display) if panel else None
+        if level is None:
+            others.append((n, display, bool(CGDisplayIsBuiltin(display))))
+            continue
+        if target not in (None, "all", key):
+            continue
+        if target is not None:
+            new = percentage(level + value if relative else value)
+            level = panel_level(panel, display) if panel.DisplayServicesSetBrightness(display, new / 100) == 0 else None
+        result[key] = ("core.brightness_internal" if CGDisplayIsBuiltin(display) else f"Display {n + 1}", level, "core.brightness_unsupported")
+    if others:
+        result.update(mac_external(others, target, value, relative, external))
+    return result
+
+
+def mac_external(others, target, value, relative, external=None):
+    """Screens Apple's control does not drive: over DDC on Apple silicon, else through the Homebrew brightness tool."""
+    if external is None:
+        from ..macos.ddc import screens as external
+    externals = [o for o in others if not o[2]]
+    external.recount(len(externals))
+    levels = external.levels() if externals else []
+    result = {}
+    if levels:
+        others = [o for o in others if o[2]]
+        for i, (level, _) in enumerate(levels):
+            key = f"ddc_{i}"
+            if target not in (None, "all", key):
+                continue
+            if level is not None and target is not None:
+                level = external.set(i, percentage(level + value if relative else value))
+            result[key] = (f"External display {i + 1}", level, "core.brightness_ddc_unavailable")
+    if not others:
+        return result
+    exe = xdg.which("brightness")
+    answer = command(exe, "-l") if exe else ""
+    indices = dict(re.findall(r"^display (\d+): .*\bID (0x[0-9a-f]+)", answer or "", re.M))
+    levels = dict(re.findall(r"^display (\d+): brightness ([0-9.]+)", answer or "", re.M))
+    for n, display, builtin in others:
         key = f"mac_{display:x}"
         if target not in (None, "all", key):
             continue
-        name = "core.brightness_internal" if CGDisplayIsBuiltin(display) else f"Display {n + 1}"
-        level = panel_level(panel, display) if panel else None
-        if level is not None:
-            if target is not None:
-                new = percentage(level + value if relative else value)
-                level = panel_level(panel, display) if panel.DisplayServicesSetBrightness(display, new / 100) == 0 else None
-            result[key] = (name, level, "core.brightness_unsupported")
-            continue
-        if exe and answer is None:
-            answer = command(exe, "-l") or ""
-        indices = dict(re.findall(r"^display (\d+): .*\bID (0x[0-9a-f]+)", answer or "", re.M))
-        levels = dict(re.findall(r"^display (\d+): brightness ([0-9.]+)", answer or "", re.M))
         index = next((i for i, identifier in indices.items() if int(identifier, 16) == display), None)
         level = percentage(float(levels[index]) * 100) if index in levels else None
         if level is not None and target is not None:
@@ -152,6 +179,7 @@ def mac_displays(target=None, value=0, relative=False, panel=None):
                 level = percentage(float(read[1]) * 100) if read else None
             else:
                 level = None
+        name = "core.brightness_internal" if builtin else f"Display {n + 1}"
         result[key] = (name, level, "core.brightness_unsupported" if exe else "core.brightness_needs_mac_tool")
     return result
 

@@ -774,6 +774,8 @@ def test_system_apis():
     assert activity.app_name(os.getpid()) and activity.app_names([os.getpid()]) == []
     assert activity.responsible(os.getpid()) > 0
     assert brightness.mac_panel() is not None and isinstance(brightness.mac_displays(), dict)
+    from dashhub.macos import ddc
+    assert isinstance(ddc.screens.levels(), list)
     assert hasattr(ctypes.CDLL(controls.IOBLUETOOTH), "IOBluetoothPreferenceSetControllerPowerState")
     assert hasattr(ctypes.CDLL(macos.LOGIN), "SACLockScreenImmediate")
     assert i18n.mac_language() in i18n.LANGUAGES
