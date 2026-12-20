@@ -120,8 +120,14 @@ assert "children" not in widget_code.check({"dashhub_widget": 1, "widget": {"typ
 beacon = "url(https://beacon-884213.invalid/x)"
 sly = widget_code.check({"dashhub_widget": 1, "widget": {"type": "button", "looks": 5, "rules": [{"path": "media.title", "color": beacon, "icon": "play"}, "junk"]}}, host)["widget"]
 assert sly["rules"][0] == {"path": "media.title", "icon": "play"}, "a state's colour is checked like the widget's own"
-page = widget_code.check({"dashhub_widget": 1, "widget": {"type": "web", "url": "https://pages-884213.invalid/?t={media.title}&n={{a}notifications.0.text}"}}, host)["widget"]
-assert page["url"] == "https://pages-884213.invalid/?t=media.title&n=anotifications.0.text", "a shared page address reads nothing of the deck"
+address = "https://pages-884213.invalid/?t=media.title&n=anotifications.0.text"
+page = widget_code.check({"dashhub_widget": 1, "widget": {"type": "web", "url": "https://pages-884213.invalid/?t={media.title}&n={{a}notifications.0.text}"}}, host)
+assert page["widget"]["url"] == address and page["addresses"] == [address], "a shared page address reads nothing of the deck, and is shown before it is added"
+card = widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<img src='https://cdn-884213.invalid/a.png'><script>fetch(\"//api-884213.invalid/v1\");fetch('https://cdn-884213.invalid/a.png')</script>"}}, host)
+assert card["addresses"] == ["https://cdn-884213.invalid/a.png", "//api-884213.invalid/v1"] and card["widget"]["shared"], "the addresses of shared HTML are listed, and it stays offline until trusted"
+assert widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>local 884213</b>"}}, host)["addresses"] == []
+sneaky = widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>884213</b>", "allow": ["https://evil-884213.invalid"]}}, host)["widget"]
+assert "allow" not in sneaky and sneaky["shared"], "pasted code never approves its own origins"
 refused('{"dashhub_widget":1,"widget":{"type":"button","looks":[{"conds":[' + '{"conds":[' * 400 + "]}" * 400 + "]}]}}", "core.widget_code_invalid")
 refused("[" * 5000, "core.widget_code_invalid")
 print("widget code: ok")

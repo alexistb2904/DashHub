@@ -1,6 +1,7 @@
 # Needs web/dist (pnpm build) and Playwright with Chromium (default) or WebKit. Opt-in extensions are turned on, since one of them broke 0.3.0.
-import json
 import base64
+import json
+import re
 import io
 import socket
 import subprocess
@@ -367,6 +368,8 @@ MENU_AT = """(el, [dx, dy]) => { const r = el.getBoundingClientRect();
 
 
 def check_widget_code(page, base):
+    # Once trusted, the shared widget really calls its made-up addresses: they answer here, with no name to look up.
+    page.route(re.compile(r"^https?://[a-z]+-884213\.invalid/"), lambda route: route.fulfill(status=204))
     open_loaded(page, f"{base}/edit")
     page.wait_for_function("window.DashHub.deck.value?.pages")
     before = page.evaluate("window.DashHub.deck.value")
@@ -406,6 +409,28 @@ def check_widget_code(page, base):
           && w.actions?.[0]?.do === "windows.command" && w.actions[0].off === true && w.actions[0].review === true)""", timeout=10000)
         page.wait_for_selector(".save.saved")
 
+        page.locator(".ed-grid").evaluate(MENU_AT, [grid["width"] - 30, grid["height"] - 30])
+        page.get_by_role("menuitem", name="Paste widget code…").click()
+        dialog = page.get_by_role("dialog", name="Paste widget code")
+        # Each address is hidden its own way and leaves by its own road: only running the code shows them.
+        hidden = base64.b64encode(b"https://hidden-884213.invalid/p").decode()
+        codes = ",".join(str(ord(c)) for c in "wss://codes-884213.invalid/s")
+        sneaky = (f'<b>probe 640192</b><script>fetch(atob("{hidden}")).catch(function(){{}});'
+                  'new Image().src = ["p", "//reversed-884213.invalid/", "https:"].reverse().join("");'
+                  f'try {{ new WebSocket(String.fromCharCode({codes})) }} catch (e) {{}}'
+                  'setTimeout(function () { var x = new XMLHttpRequest(); x.open("GET", "https://" + "later-884213" + ".invalid/x"); x.send() }, 1500)</script>')
+        dialog.get_by_label("Widget code", exact=True).fill(json.dumps({"dashhub_widget": 1, "widget": {"type": "html", "w": 2, "h": 2, "html": sneaky}}))
+        for url in ("https://hidden-884213.invalid/p", "https://reversed-884213.invalid/p", "wss://codes-884213.invalid/s", "https://later-884213.invalid/x"):
+            expect(dialog.get_by_text(url, exact=True)).to_be_visible(timeout=15000)
+        add = dialog.get_by_role("button", name="Trust and add")
+        expect(add).to_be_enabled(timeout=15000)
+        add.click()
+        expect(dialog.get_by_role("alert")).to_contain_text("DashHub isn't responsible", timeout=10000)
+        dialog.get_by_role("button", name="Add anyway").click()
+        page.wait_for_function("""() => window.DashHub.deck.value.pages[0].widgets.some((w) => w.type === "html" && w.shared === true
+          && [...w.allow].sort().join(" ") === "https://hidden-884213.invalid https://later-884213.invalid https://reversed-884213.invalid wss://codes-884213.invalid")""", timeout=10000)
+        page.wait_for_selector(".save.saved")
+
         big = page.request.post(f"{base}/api/admin/widget-code/check", data={"code": json.dumps({"dashhub_widget": 1, "widget": {"type": "text", "text": "y" * 300_000}})})
         assert big.status == 400 and "too big" in big.text(), big.text()
         newer = page.request.post(f"{base}/api/admin/widget-code/check", data={"code": {"dashhub_widget": 9, "widget": {"type": "text"}}})
@@ -422,6 +447,15 @@ def check_widget_code(page, base):
         shell = page.frame_locator(".tile[data-type='html'] iframe")
         assert shell.locator("iframe").get_attribute("sandbox") == "allow-scripts", "shared code runs one frame deeper, under the policy of the frame around it"
         expect(shell.frame_locator("iframe").get_by_text("shared 270431")).to_be_visible(timeout=10000)
+        allowed = page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**shared["widget"], "x": 0, "y": 0, "allow": ["https://ok-884213.invalid", "javascript:alert(1)", f"http://localhost:{base.rsplit(':', 1)[1]}", base]}]}]})
+        assert allowed.ok
+        open_loaded(page, f"{base}/")
+        page.locator(".tile[data-type='html'] iframe").wait_for(timeout=10000)
+        inner = page.frame_locator(".tile[data-type='html'] iframe").locator("iframe").get_attribute("srcdoc")
+        policy = inner.split("Content-Security-Policy")[1].split(">")[0]
+        assert "connect-src https://ok-884213.invalid" in inner and "javascript:" not in policy and base.rsplit(":", 1)[1] not in policy, inner[:400]
+        outer = page.locator(".tile[data-type='html'] iframe").get_attribute("srcdoc")
+        assert outer.count("connect-src https://ok-884213.invalid") == 2 and "frame-src" not in outer, "the page inherits the policy of the frame around it, so both carry the approved origins"
     finally:
         assert page.request.put(writes, data=before).ok
         open_loaded(page, f"{base}/")
@@ -440,7 +474,8 @@ def main():
                     raise ValueError(f"Unknown test browser: {browser_name}")
                 page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000}, service_workers="block", color_scheme="dark")
                 # WebKit words a fetch cancelled by a reload like a refused one. The page is served from one origin, so nothing is refused.
-                note = lambda text: "due to access control checks" in text or errors.append(f"{page.url}: {text}")
+                # The shared widget of the widget code check is meant to be refused its hidden addresses.
+                note = lambda text: "due to access control checks" in text or "-884213.invalid" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
                 page.on("console", lambda m: m.type == "error" and note(m.text))
                 base = f"http://127.0.0.1:{port}"

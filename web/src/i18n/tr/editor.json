@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Widget kodunu yapıştır",
   "editor.widget_code_label": "Widget kodu",
   "editor.widget_code_placeholder": "Kodu buraya yapıştır: { \"dashhub_widget\": 1 ile başlar",
-  "editor.widget_code_hint": "Widget'ı ekleyene kadar hiçbir şey çalışmaz. PC'ni değiştirebilecek eylemler, sen kontrol edene kadar kapalı kalır.",
+  "editor.widget_code_hint": "Bilgisayarınızı değiştirebilecek eylemler siz kontrol edene kadar kapalı kalır. Özel HTML, neye bağlandığını görmek için burada ağı olmayan bir korumalı alanda denenir.",
   "editor.widget_code_not_code": "Bu bir widget kodu değil. DashHub'dan veya mağazadan yeniden kopyala.",
   "editor.widget_code_too_large": "Bu widget kodu çok büyük. Sınır 256 KB.",
   "editor.widget_code_runs": "Ne çalıştırıyor",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Koddan widget",
   "editor.widget_from_code_hint": "Paylaşılan kodu yapıştır",
   "editor.widget_shared_offline": "Bu widget paylaşılan koddan geldi, bu yüzden ağı kullanamaz.",
-  "editor.widget_allow_network": "Ağa izin ver",
   "editor.widget_review_note": "Bu widget paylaşılan koddan geldi. Eylemleri sen izin verene kadar kapalı kalır.",
   "editor.widget_review_allow": "İzin ver",
   "editor.widgets": "Widget'lar",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Önizleme",
   "editor.widget_store_copy": "Kopyala",
   "editor.widget_store_add": "Ekle",
-  "editor.widget_store_copied": "Kopyalandı. Şimdi yapıştır: bir sayfada boş bir yere sağ tıkla veya Ctrl+V'ye bas."
+  "editor.widget_store_copied": "Kopyalandı. Şimdi yapıştır: bir sayfada boş bir yere sağ tıkla veya Ctrl+V'ye bas.",
+  "editor.widget_code_addresses": "Şu adreslere bağlanıyor",
+  "editor.widget_code_addresses_hint": "Bu adresler widget'ı yapan kişiye ait, DashHub'a değil. Yalnızca onlara güveniyorsan ekle.",
+  "editor.widget_code_add_trusted": "Güven ve ekle",
+  "editor.widget_code_probing": "Neye bağlandığı kontrol ediliyor…",
+  "editor.widget_shared_origins": "Bu widget paylaşılan koddan geldi. Yalnızca şu adreslere ulaşabilir:",
+  "editor.widget_blocked": "Şu adreslere ulaşmaya çalıştı, engellendiler:",
+  "editor.widget_allow_these": "İzin ver",
+  "editor.widget_html_warning": "Bu widget başka birinin yazdığı kodu çalıştırır ve bu kod zarar verebilir. Eklemeden önce okuyun. Paylaşılan widget'lar yayınlanmadan önce incelenmez. Zararlı olanları bulduğumuz anda kaldırırız, ancak DashHub başkalarının paylaştıklarından sorumlu değildir.",
+  "editor.widget_html_add_anyway": "Yine de ekle",
+  "editor.widget_html_copy_anyway": "Yine de kopyala"
 }

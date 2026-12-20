@@ -11745,3 +11745,38 @@ button.sm-key:active {
 .widget-card-tools .primary {
 	margin-inline-start: auto;
 }
+
+.widget-code-probe {
+	position: fixed;
+	left: -10000px;
+	top: 0;
+	width: 320px;
+	height: 200px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.widget-code-probe > * {
+	width: 100%;
+	height: 100%;
+}
+
+.widget-origins {
+	flex-wrap: wrap;
+}
+
+.widget-origins > ul {
+	flex-basis: 100%;
+}
+
+.widget-html-warning {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+}
+
+.widget-html-warning > svg {
+	flex: none;
+	margin-top: 2px;
+}

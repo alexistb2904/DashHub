@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Widgetcode plakken",
   "editor.widget_code_label": "Widgetcode",
   "editor.widget_code_placeholder": "Plak de code hier: hij begint met { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Er draait niets totdat je de widget toevoegt. Acties die je pc kunnen veranderen blijven uit totdat je ze hebt gecontroleerd.",
+  "editor.widget_code_hint": "Acties die je pc kunnen wijzigen blijven uit totdat je ze controleert. Eigen HTML wordt hier in een sandbox zonder netwerk uitgeprobeerd, om te zien waarmee het verbinding maakt.",
   "editor.widget_code_not_code": "Dit is geen widgetcode. Kopieer hem opnieuw uit DashHub of de winkel.",
   "editor.widget_code_too_large": "Deze widgetcode is te groot. De limiet is 256 KB.",
   "editor.widget_code_runs": "Wat hij uitvoert",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget uit code",
   "editor.widget_from_code_hint": "Gedeelde code plakken",
   "editor.widget_shared_offline": "Deze widget komt uit gedeelde code en kan dus het netwerk niet gebruiken.",
-  "editor.widget_allow_network": "Netwerk toestaan",
   "editor.widget_review_note": "Deze widget komt uit gedeelde code. De acties blijven uit totdat je ze toestaat.",
   "editor.widget_review_allow": "Toestaan",
   "editor.widgets": "Widgets",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Voorbeeld",
   "editor.widget_store_copy": "Kopiëren",
   "editor.widget_store_add": "Toevoegen",
-  "editor.widget_store_copied": "Gekopieerd. Plak hem nu: klik met rechts op een lege plek op een pagina of druk op Ctrl+V."
+  "editor.widget_store_copied": "Gekopieerd. Plak hem nu: klik met rechts op een lege plek op een pagina of druk op Ctrl+V.",
+  "editor.widget_code_addresses": "Het maakt verbinding met deze adressen",
+  "editor.widget_code_addresses_hint": "Ze zijn van wie de widget heeft gemaakt, niet van DashHub. Voeg hem alleen toe als je ze vertrouwt.",
+  "editor.widget_code_add_trusted": "Vertrouwen en toevoegen",
+  "editor.widget_code_probing": "Controleren waarmee het verbinding maakt…",
+  "editor.widget_shared_origins": "Deze widget komt uit gedeelde code. Hij kan alleen deze adressen bereiken:",
+  "editor.widget_blocked": "Hij probeerde deze adressen te bereiken, die zijn geblokkeerd:",
+  "editor.widget_allow_these": "Toestaan",
+  "editor.widget_html_warning": "Deze widget voert code uit die iemand anders heeft geschreven, en die code kan schade aanrichten. Lees hem voordat je hem toevoegt. Gedeelde widgets worden niet gecontroleerd voordat ze verschijnen. We verwijderen schadelijke zodra we ze vinden, maar DashHub is niet verantwoordelijk voor wat anderen delen.",
+  "editor.widget_html_add_anyway": "Toch toevoegen",
+  "editor.widget_html_copy_anyway": "Toch kopiëren"
 }

@@ -105,9 +105,24 @@ test("flags what the app holds for a check: chat actions, controls and home widg
 });
 
 test("a plain widget runs nothing and is not HTML", () => {
-	assert.deepEqual(widgetFlags({ type: "clock" }), { html: false, runs: [], risky: [] });
+	assert.deepEqual(widgetFlags({ type: "clock" }), { html: false, runs: [], risky: [], addresses: [] });
 	const read = readShare("widget", JSON.stringify({ dashhub_widget: 1, name: "Mute", widget: { type: "button", actions: [{ do: "api.run" }, { do: "network.wake" }] } }));
 	assert.deepEqual((read as { flags: { risky: string[] } }).flags.risky, ["api.run", "network.wake"]);
+});
+
+test("lists the addresses a widget connects to, without changing them", () => {
+	const flags = widgetFlags({
+		type: "stack",
+		children: [
+			{ type: "html", html: '<img src="https://cdn-884213.invalid/a.png"><script>fetch("//api-884213.invalid/v1")</script>' },
+			{ type: "web", url: "https://page-884213.invalid/{entity}" },
+			{ type: "html", html: "<b>local 884213</b>" },
+		],
+	});
+	assert.deepEqual(flags.addresses, ["https://cdn-884213.invalid/a.png", "//api-884213.invalid/v1", "https://page-884213.invalid/{entity}"]);
+	assert.equal(flags.html, true);
+	const odd = widgetFlags({ type: "html", html: '<img src="https://api.spotify.com@evil-884213.invalid/x"><img src="https://pаypal-884213.invalid/">' });
+	assert.deepEqual(odd.addresses, ["https://evil-884213.invalid/x", "https://xn--pypal-884213-x9j.invalid/"]);
 });
 
 test("previews stay small", () => {

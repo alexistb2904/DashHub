@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "粘贴小组件代码",
   "editor.widget_code_label": "小组件代码",
   "editor.widget_code_placeholder": "把代码粘贴到这里，它以 { \"dashhub_widget\": 1 开头",
-  "editor.widget_code_hint": "在你添加小组件之前，不会运行任何内容。可能改动你电脑的操作会保持关闭，直到你检查过。",
+  "editor.widget_code_hint": "可能更改电脑的操作在你检查前保持关闭。自定义 HTML 会在这里一个没有网络的沙盒中试运行，以查看它会连接到哪里。",
   "editor.widget_code_not_code": "这不是小组件代码。请从 DashHub 或商店重新复制。",
   "editor.widget_code_too_large": "此小组件代码太大。上限为 256 KB。",
   "editor.widget_code_runs": "它会运行什么",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "来自代码的小组件",
   "editor.widget_from_code_hint": "粘贴分享的代码",
   "editor.widget_shared_offline": "此小组件来自分享的代码，因此不能使用网络。",
-  "editor.widget_allow_network": "允许使用网络",
   "editor.widget_review_note": "此小组件来自分享的代码。在你允许之前，它的操作会保持关闭。",
   "editor.widget_review_allow": "允许",
   "editor.widgets": "小组件",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "预览",
   "editor.widget_store_copy": "复制",
   "editor.widget_store_add": "添加",
-  "editor.widget_store_copied": "已复制。现在粘贴它：在页面空白处右键，或按 Ctrl+V。"
+  "editor.widget_store_copied": "已复制。现在粘贴它：在页面空白处右键，或按 Ctrl+V。",
+  "editor.widget_code_addresses": "它会连接到这些地址",
+  "editor.widget_code_addresses_hint": "这些地址属于小组件的作者，而不是 DashHub。只有在你信任它们时才添加。",
+  "editor.widget_code_add_trusted": "信任并添加",
+  "editor.widget_code_probing": "正在检查它会连接到哪里…",
+  "editor.widget_shared_origins": "这个小组件来自共享代码。它只能访问这些地址：",
+  "editor.widget_blocked": "它尝试访问这些地址，已被拦截：",
+  "editor.widget_allow_these": "允许",
+  "editor.widget_html_warning": "这个小组件会运行别人编写的代码，这些代码可能有害。添加前请先阅读代码。共享的小组件在发布前不会经过审核。我们一发现有害的小组件就会删除，但 DashHub 不对他人分享的内容负责。",
+  "editor.widget_html_add_anyway": "仍然添加",
+  "editor.widget_html_copy_anyway": "仍然复制"
 }

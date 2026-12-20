@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
 import { env } from "../../../server/env";
@@ -18,21 +18,65 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	return { share, author, owner: user?.id === share.authorId, mod: canModerate(user), origin: env.publicUrl };
 }
 
-function CopyButton({ text }: { text: string }) {
+function copyText(text: string, done: (on: boolean) => void) {
+	navigator.clipboard.writeText(text).then(() => {
+		done(true);
+		setTimeout(() => done(false), 2000);
+	});
+}
+
+// Taking a widget with custom HTML asks first: it is someone else's code, and the warning only shows when it matters.
+function TakeButtons({ text, slug, html }: { text: string; slug: string; html: boolean }) {
 	const [done, setDone] = useState(false);
+	const [ask, setAsk] = useState<"copy" | "download">("copy");
+	const box = useRef<HTMLDialogElement>(null);
+	const href = `/api/v1/shares/${slug}/download`;
+	const confirm = (what: "copy" | "download") => (e: { preventDefault: () => void }) => {
+		if (!html) return what === "copy" && copyText(text, setDone);
+		e.preventDefault();
+		setAsk(what);
+		box.current?.showModal();
+	};
 	return (
-		<button
-			type="button"
-			className="button primary"
-			onClick={() =>
-				navigator.clipboard.writeText(text).then(() => {
-					setDone(true);
-					setTimeout(() => setDone(false), 2000);
-				})
-			}>
-			<Icon name={done ? "check" : "copy"} />
-			{done ? "Copied" : "Copy code"}
-		</button>
+		<>
+			<button type="button" className="button primary" onClick={confirm("copy")}>
+				<Icon name={done ? "check" : "copy"} />
+				{done ? "Copied" : "Copy code"}
+			</button>
+			<a className="button" href={href} download={`${slug}.json`} onClick={confirm("download")}>
+				<Icon name="download" />
+				Download .json
+			</a>
+			{html && (
+				<dialog ref={box} aria-labelledby="take-title">
+					<h2 id="take-title">Check the code first</h2>
+					<p>
+						This widget runs HTML code written by someone else, and that code could do harm. Read it before you {ask === "copy" ? "copy" : "download"} it. Shared
+						widgets aren't reviewed before they appear. We remove harmful ones when we find them, but DashHub isn't responsible for what people share.
+					</p>
+					<div className="actions">
+						<form method="dialog">
+							<button className="btn">Cancel</button>
+						</form>
+						{ask === "copy" ? (
+							<button
+								type="button"
+								className="btn primary"
+								onClick={() => {
+									copyText(text, setDone);
+									box.current?.close();
+								}}>
+								Copy anyway
+							</button>
+						) : (
+							<a className="btn primary" href={href} download={`${slug}.json`} onClick={() => box.current?.close()}>
+								Download anyway
+							</a>
+						)}
+					</div>
+				</dialog>
+			)}
+		</>
 	);
 }
 
@@ -123,13 +167,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					</div>
 				</div>
 				<div className="ext-actions">
-					{!share.blocked && <CopyButton text={code} />}
-					{!share.blocked && (
-						<a className="button" href={`/api/v1/shares/${share.slug}/download`} download={`${share.slug}.json`}>
-							<Icon name="download" />
-							Download .json
-						</a>
-					)}
+					{!share.blocked && <TakeButtons text={code} slug={share.slug} html={!!flags?.html} />}
 					{d.owner && (
 						<Link className="button" to={`${k.path}/${share.slug}/edit`}>
 							<Icon name="edit" />
@@ -195,7 +233,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				</div>
 
 				<aside className="ext-side">
-					{flags && (flags.html || flags.runs.length > 0) && (
+					{flags && (flags.html || flags.runs.length > 0 || !!flags.addresses?.length) && (
 						<section className="panel" aria-labelledby="runs-title">
 							<h2 id="runs-title">What it runs</h2>
 							<ul className="share-flags">
@@ -222,6 +260,22 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 									</li>
 								)}
 							</ul>
+							{!!flags.addresses?.length && (
+								<>
+									<h3 className="share-flags-title">Connects to</h3>
+									<ul className="share-flags">
+										{flags.addresses.map((url) => (
+											<li key={url}>
+												<Icon name="external" size={18} />
+												<code>{url}</code>
+											</li>
+										))}
+									</ul>
+									<p className="hint">
+										These addresses belong to whoever made the widget, not to DashHub. When you add it, DashHub runs it a few seconds without network, shows you every address it tries, and then lets it reach only the ones you approve.
+									</p>
+								</>
+							)}
 							{flags.risky.length > 0 && <p className="hint">The highlighted actions reach outside DashHub. Only add this widget if you trust what they do.</p>}
 						</section>
 					)}

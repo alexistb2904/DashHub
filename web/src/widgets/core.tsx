@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
@@ -899,13 +900,31 @@ function theme() {
 	return /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
 }
 
-// Code pasted from someone else stays off the network until the owner allows it: the policy comes first, before the code can act.
-const SHARED_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:">`;
+// Code pasted from someone else reaches only the origins its owner approved, none at first. The browser holds that line, so an
+// address the code hides or builds later is refused all the same. The policy comes first, before the code can act.
+export const ORIGIN = /^(?:https?|wss?):\/\/[a-z0-9.-]+(?::\d{1,5})?$/i;
+const portOf = (u: { port: string; protocol: string }) => u.port || (/^(?:https|wss):$/.test(u.protocol) ? "443" : "80");
+// Never DashHub's own server: shared code would read it with the hub's address.
+const ownServer = (origin: string) => {
+	const u = new URL(origin);
+	return portOf(u) === portOf(location) && (u.hostname === location.hostname || /^(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0)$/.test(u.hostname));
+};
+const sharedPolicy = (allow?: unknown) => {
+	const o = (Array.isArray(allow) ? allow : []).filter((x): x is string => typeof x === "string" && ORIGIN.test(x) && !ownServer(x)).join(" ");
+	const plus = o ? ` ${o}` : "";
+	return `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'${plus}; style-src 'unsafe-inline'${plus}; img-src data: blob:${plus}; font-src data:${plus}; media-src data: blob:${plus}${o ? `; connect-src ${o}` : ""}">`;
+};
+// What the browser refused, sent up before the code runs: the owner sees what a shared widget tried to reach.
+const reporter = (up: string) =>
+	`<script>(function(){var to=${up},post=to.postMessage.bind(to);addEventListener("securitypolicyviolation",function(e){post({dashhub:"blocked",url:String(e.blockedURI||"")},"*")},true)})()</script>`;
+export const blockedBy = signal<Record<string, string[]>>({});
 
 // Shared code runs one frame deeper. Its own policy does not stop it from opening an address in its frame, with what it read in
 // that address. The policy of the frame around it does: that shell only holds the page and follows the deck's colours.
-const sharedShell = (page: string, colours: string) =>
-	`<!doctype html><html><head>${SHARED_CSP}<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent}iframe{display:block;width:100%;height:100%;border:0}</style>
+// The page inherits the shell's policy on top of its own, so both carry the approved origins. Neither names a frame source: a page
+// framed from an approved origin would run under no policy at all and reach any address from there.
+const sharedShell = (page: string, colours: string, policy: string) =>
+	`<!doctype html><html><head>${policy}${reporter("parent")}<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent}iframe{display:block;width:100%;height:100%;border:0}</style>
 <script>addEventListener("message",function(e){var d=e.data;if(e.source===parent&&d&&d.dashhub==="theme")document.documentElement.style.cssText=d.css})</script></head>
 <body><iframe sandbox="allow-scripts" srcdoc="${page.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></iframe></body></html>`;
 
@@ -931,8 +950,15 @@ function CustomHtml({ w }: WidgetProps) {
 	const post = () => inner()?.postMessage({ dashhub: "state", state: values, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
 	const pressable = (w.actions ?? []).length > 0;
-	useEffect(() => {
+	// Before the frame loads: shared code can be refused something in its first instant, and that report must not be lost.
+	useLayoutEffect(() => {
 		const onMessage = (e: MessageEvent) => {
+			if (w.shared && e.data?.dashhub === "blocked" && (e.source === inner() || e.source === frame.current?.contentWindow)) {
+				const url = String(e.data.url).slice(0, 300);
+				const seen = blockedBy.peek()[w.id] ?? [];
+				if (/^(?:https?|wss?):/i.test(url) && !seen.includes(url) && seen.length < 50) blockedBy.value = { ...blockedBy.peek(), [w.id]: [...seen, url] };
+				return;
+			}
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;
 			const only = Number.isInteger(e.data.only) && e.data.only > 0 ? `?only=${e.data.only}` : "";
 			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, undefined, w.label || t("hub.custom_html"));
@@ -940,14 +966,18 @@ function CustomHtml({ w }: WidgetProps) {
 		addEventListener("message", onMessage);
 		return () => removeEventListener("message", onMessage);
 	}, [w.id, pressable, w.shared]);
+	// A changed list of approved origins is a new policy: the page reloads under it.
+	const allowKey = Array.isArray(w.allow) ? w.allow.join(" ") : "";
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
-	const page = `<!doctype html><html><head>${w.shared ? SHARED_CSP : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+	const policy = sharedPolicy(w.allow);
+	const page = `<!doctype html><html><head>${w.shared ? policy + reporter("parent.parent") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${w.shared ? BRIDGE.replace("parent.postMessage", "parent.parent.postMessage") : BRIDGE}</head><body>${code}</body></html>`;
-	const doc = w.shared ? sharedShell(page, colours) : page;
+	const doc = w.shared ? sharedShell(page, colours, policy) : page;
 	return (
 		<iframe
 			ref={frame}
 			class={`html-frame${w.transparent ? " is-clear" : ""}`}
+			key={allowKey}
 			srcdoc={doc}
 			title={w.label || t("hub.custom_html")}
 			sandbox="allow-scripts"

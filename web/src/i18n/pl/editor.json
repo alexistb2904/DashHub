@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Wklej kod widżetu",
   "editor.widget_code_label": "Kod widżetu",
   "editor.widget_code_placeholder": "Wklej kod tutaj: zaczyna się od { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Nic się nie uruchomi, dopóki nie dodasz widżetu. Akcje, które mogą zmienić twój komputer, pozostają wyłączone, dopóki ich nie sprawdzisz.",
+  "editor.widget_code_hint": "Akcje, które mogą zmienić komputer, pozostają wyłączone, dopóki ich nie sprawdzisz. Własny HTML jest tu testowany w piaskownicy bez sieci, aby zobaczyć, z czym się łączy.",
   "editor.widget_code_not_code": "To nie jest kod widżetu. Skopiuj go ponownie z DashHub lub ze sklepu.",
   "editor.widget_code_too_large": "Ten kod widżetu jest za duży. Limit to 256 KB.",
   "editor.widget_code_runs": "Co uruchamia",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widżet z kodu",
   "editor.widget_from_code_hint": "Wklej udostępniony kod",
   "editor.widget_shared_offline": "Ten widżet pochodzi z udostępnionego kodu, więc nie może korzystać z sieci.",
-  "editor.widget_allow_network": "Zezwól na sieć",
   "editor.widget_review_note": "Ten widżet pochodzi z udostępnionego kodu. Jego akcje pozostają wyłączone, dopóki na to nie pozwolisz.",
   "editor.widget_review_allow": "Zezwól",
   "editor.widgets": "Widżety",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Podgląd",
   "editor.widget_store_copy": "Kopiuj",
   "editor.widget_store_add": "Dodaj",
-  "editor.widget_store_copied": "Skopiowano. Teraz wklej: kliknij prawym przyciskiem puste miejsce na stronie lub naciśnij Ctrl+V."
+  "editor.widget_store_copied": "Skopiowano. Teraz wklej: kliknij prawym przyciskiem puste miejsce na stronie lub naciśnij Ctrl+V.",
+  "editor.widget_code_addresses": "Łączy się z tymi adresami",
+  "editor.widget_code_addresses_hint": "Należą do autora widżetu, nie do DashHub. Dodaj go tylko, jeśli im ufasz.",
+  "editor.widget_code_add_trusted": "Ufam, dodaj",
+  "editor.widget_code_probing": "Sprawdzanie, z czym się łączy…",
+  "editor.widget_shared_origins": "Ten widżet pochodzi z udostępnionego kodu. Może łączyć się tylko z tymi adresami:",
+  "editor.widget_blocked": "Próbował połączyć się z tymi adresami, które zostały zablokowane:",
+  "editor.widget_allow_these": "Zezwól",
+  "editor.widget_html_warning": "Ten widżet uruchamia kod napisany przez kogoś innego, a ten kod może wyrządzić szkody. Przeczytaj go, zanim go dodasz. Udostępnione widżety nie są sprawdzane przed publikacją. Usuwamy szkodliwe, gdy tylko je znajdziemy, ale DashHub nie odpowiada za to, co udostępniają inni.",
+  "editor.widget_html_add_anyway": "Dodaj mimo to",
+  "editor.widget_html_copy_anyway": "Kopiuj mimo to"
 }

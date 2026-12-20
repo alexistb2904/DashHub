@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "ウィジェットコードを貼り付け",
   "editor.widget_code_label": "ウィジェットコード",
   "editor.widget_code_placeholder": "ここにコードを貼り付けてください。{ \"dashhub_widget\": 1 で始まります",
-  "editor.widget_code_hint": "ウィジェットを追加するまでは何も実行されません。PC を変更できる操作は、確認するまでオフのままです。",
+  "editor.widget_code_hint": "PC を変更できるアクションは、確認するまでオフのままです。カスタム HTML は、接続先を確認するために、ネットワークのないサンドボックスでここで試されます。",
   "editor.widget_code_not_code": "ウィジェットコードではありません。DashHub またはストアからもう一度コピーしてください。",
   "editor.widget_code_too_large": "このウィジェットコードは大きすぎます。上限は 256 KB です。",
   "editor.widget_code_runs": "実行される内容",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "コードからのウィジェット",
   "editor.widget_from_code_hint": "共有コードを貼り付け",
   "editor.widget_shared_offline": "このウィジェットは共有コードから作られたため、ネットワークを使えません。",
-  "editor.widget_allow_network": "ネットワークを許可",
   "editor.widget_review_note": "このウィジェットは共有コードから作られました。許可するまで、操作はオフのままです。",
   "editor.widget_review_allow": "許可",
   "editor.widgets": "ウィジェット",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "プレビュー",
   "editor.widget_store_copy": "コピー",
   "editor.widget_store_add": "追加",
-  "editor.widget_store_copied": "コピーしました。ページの空いている場所を右クリックするか、Ctrl+V で貼り付けてください。"
+  "editor.widget_store_copied": "コピーしました。ページの空いている場所を右クリックするか、Ctrl+V で貼り付けてください。",
+  "editor.widget_code_addresses": "次のアドレスに接続します",
+  "editor.widget_code_addresses_hint": "これらはウィジェットの作成者のもので、DashHub のものではありません。信頼できる場合にのみ追加してください。",
+  "editor.widget_code_add_trusted": "信頼して追加",
+  "editor.widget_code_probing": "接続先を確認しています…",
+  "editor.widget_shared_origins": "このウィジェットは共有コードから追加されました。次のアドレスにのみ接続できます：",
+  "editor.widget_blocked": "次のアドレスへの接続を試みましたが、ブロックされました：",
+  "editor.widget_allow_these": "許可する",
+  "editor.widget_html_warning": "このウィジェットは他の人が書いたコードを実行します。そのコードが害を及ぼす可能性があります。追加する前にコードを読んでください。共有されたウィジェットは公開前に審査されません。有害なものは見つけ次第削除しますが、DashHub は他の人が共有したものについて責任を負いません。",
+  "editor.widget_html_add_anyway": "それでも追加",
+  "editor.widget_html_copy_anyway": "それでもコピー"
 }

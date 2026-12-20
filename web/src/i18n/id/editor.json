@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Tempel kode widget",
   "editor.widget_code_label": "Kode widget",
   "editor.widget_code_placeholder": "Tempel kodenya di sini: diawali dengan { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Tidak ada yang berjalan sampai Anda menambahkan widget. Aksi yang bisa mengubah PC Anda tetap mati sampai Anda memeriksanya.",
+  "editor.widget_code_hint": "Tindakan yang dapat mengubah PC Anda tetap mati sampai Anda memeriksanya. HTML kustom dicoba di sini dalam sandbox tanpa jaringan, untuk melihat ke mana ia terhubung.",
   "editor.widget_code_not_code": "Ini bukan kode widget. Salin lagi dari DashHub atau toko.",
   "editor.widget_code_too_large": "Kode widget ini terlalu besar. Batasnya 256 KB.",
   "editor.widget_code_runs": "Yang dijalankannya",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget dari kode",
   "editor.widget_from_code_hint": "Tempel kode yang dibagikan",
   "editor.widget_shared_offline": "Widget ini berasal dari kode yang dibagikan, jadi tidak bisa memakai jaringan.",
-  "editor.widget_allow_network": "Izinkan jaringan",
   "editor.widget_review_note": "Widget ini berasal dari kode yang dibagikan. Aksinya tetap mati sampai Anda mengizinkannya.",
   "editor.widget_review_allow": "Izinkan",
   "editor.widgets": "Widget",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Pratinjau",
   "editor.widget_store_copy": "Salin",
   "editor.widget_store_add": "Tambah",
-  "editor.widget_store_copied": "Disalin. Sekarang tempel: klik kanan area kosong di halaman, atau tekan Ctrl+V."
+  "editor.widget_store_copied": "Disalin. Sekarang tempel: klik kanan area kosong di halaman, atau tekan Ctrl+V.",
+  "editor.widget_code_addresses": "Widget ini terhubung ke alamat berikut",
+  "editor.widget_code_addresses_hint": "Alamat ini milik pembuat widget, bukan DashHub. Tambahkan hanya jika Anda memercayainya.",
+  "editor.widget_code_add_trusted": "Percaya dan tambahkan",
+  "editor.widget_code_probing": "Memeriksa ke mana widget ini terhubung…",
+  "editor.widget_shared_origins": "Widget ini berasal dari kode bersama. Widget hanya bisa menjangkau alamat berikut:",
+  "editor.widget_blocked": "Widget mencoba menjangkau alamat berikut, yang diblokir:",
+  "editor.widget_allow_these": "Izinkan",
+  "editor.widget_html_warning": "Widget ini menjalankan kode yang ditulis orang lain, dan kode itu bisa berbahaya. Baca kodenya sebelum menambahkannya. Widget yang dibagikan tidak ditinjau sebelum muncul. Kami menghapus yang berbahaya begitu kami menemukannya, tetapi DashHub tidak bertanggung jawab atas apa yang dibagikan orang lain.",
+  "editor.widget_html_add_anyway": "Tetap tambahkan",
+  "editor.widget_html_copy_anyway": "Tetap salin"
 }

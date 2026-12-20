@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Incolla codice widget",
   "editor.widget_code_label": "Codice del widget",
   "editor.widget_code_placeholder": "Incolla qui il codice: inizia con { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Non viene eseguito nulla finché non aggiungi il widget. Le azioni che possono modificare il tuo PC restano disattivate finché non le controlli.",
+  "editor.widget_code_hint": "Le azioni che possono modificare il PC restano disattivate finché non le controlli. L'HTML personalizzato viene provato qui in una sandbox senza rete, per vedere a cosa si collega.",
   "editor.widget_code_not_code": "Questo non è un codice widget. Copialo di nuovo da DashHub o dallo store.",
   "editor.widget_code_too_large": "Questo codice widget è troppo grande. Il limite è 256 KB.",
   "editor.widget_code_runs": "Cosa esegue",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget da codice",
   "editor.widget_from_code_hint": "Incolla un codice condiviso",
   "editor.widget_shared_offline": "Questo widget arriva da un codice condiviso, quindi non può usare la rete.",
-  "editor.widget_allow_network": "Consenti la rete",
   "editor.widget_review_note": "Questo widget arriva da un codice condiviso. Le sue azioni restano disattivate finché non le consenti.",
   "editor.widget_review_allow": "Consenti",
   "editor.widgets": "Widget",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Anteprima",
   "editor.widget_store_copy": "Copia",
   "editor.widget_store_add": "Aggiungi",
-  "editor.widget_store_copied": "Copiato. Ora incollalo: fai clic destro su un punto vuoto di una pagina, oppure premi Ctrl+V."
+  "editor.widget_store_copied": "Copiato. Ora incollalo: fai clic destro su un punto vuoto di una pagina, oppure premi Ctrl+V.",
+  "editor.widget_code_addresses": "Si collega a questi indirizzi",
+  "editor.widget_code_addresses_hint": "Appartengono a chi ha creato il widget, non a DashHub. Aggiungilo solo se ti fidi.",
+  "editor.widget_code_add_trusted": "Fidati e aggiungi",
+  "editor.widget_code_probing": "Controllo a cosa si collega…",
+  "editor.widget_shared_origins": "Questo widget viene da codice condiviso. Può raggiungere solo questi indirizzi:",
+  "editor.widget_blocked": "Ha provato a raggiungere questi indirizzi, che sono stati bloccati:",
+  "editor.widget_allow_these": "Consentili",
+  "editor.widget_html_warning": "Questo widget esegue codice scritto da qualcun altro, e quel codice potrebbe fare danni. Leggilo prima di aggiungerlo. I widget condivisi non vengono controllati prima della pubblicazione. Rimuoviamo quelli dannosi appena li troviamo, ma DashHub non è responsabile di ciò che condividono gli altri.",
+  "editor.widget_html_add_anyway": "Aggiungi comunque",
+  "editor.widget_html_copy_anyway": "Copia comunque"
 }

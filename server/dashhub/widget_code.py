@@ -10,11 +10,22 @@ VERSION = 1
 MAX_BYTES = 256 * 1024
 CORE = {"button", "slider", "clock", "worldclock", "gallery", "stack", "video", "timer", "pomodoro", "value", "gauge", "graph", "stat",
         "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "text", "web", "html"}
-DROP = ("id", "x", "y", "machine", "review", "off", "shared")
+DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow")
 COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn")
 # A colour is pasted into the tile's style: only colour syntax, never url() or image(), which would reach the network.
 COLOR = re.compile(r"[#\w\s.,%()/+-]{1,80}")
 FETCHES = re.compile(r"(url|image|image-set|src|var)\s*\(", re.I)
+# The addresses a shared widget names, shown before it is added: whoever adds it decides whether to trust them.
+ADDRESS = re.compile(r"""(?:\b(?:https?|wss?):)?//[^\s"'`<>()\\]{3,300}""", re.I)
+
+
+def _addresses(item):
+    found = []
+    if item["type"] == "html" and isinstance(item.get("html"), str):
+        found += [m.group(0).rstrip(".,;") for m in ADDRESS.finditer(item["html"])]
+    if item["type"] == "web" and isinstance(item.get("url"), str) and item["url"].strip():
+        found.append(item["url"].strip()[:300])
+    return found
 
 
 def _needs(widget, host):
@@ -108,7 +119,7 @@ def check(code, host):
         size = widget.get(key)
         widget[key] = min(max(size, 1), 24) if isinstance(size, int) and not isinstance(size, bool) else 2
     have = profiles._available(host)
-    review, html = [], False
+    review, html, addresses = [], False, []
     for item in tiles.of({"widgets": [widget]}):
         for key in DROP:
             item.pop(key, None)
@@ -129,4 +140,6 @@ def check(code, host):
         # A page address filled from the deck's readings would send them to whoever wrote the code.
         if item["type"] == "web" and isinstance(item.get("url"), str):
             item["url"] = item["url"].replace("{", "").replace("}", "")
-    return {"widget": widget, "review": review[:100], "missing": sorted(set(_needs(widget, host)) - have), "html": html}
+        addresses += _addresses(item)
+    return {"widget": widget, "review": review[:100], "missing": sorted(set(_needs(widget, host)) - have), "html": html,
+            "addresses": list(dict.fromkeys(addresses))[:50]}

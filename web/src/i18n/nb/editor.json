@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Lim inn widgetkode",
   "editor.widget_code_label": "Widgetkode",
   "editor.widget_code_placeholder": "Lim inn koden her: den begynner med { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Ingenting kjører før du legger til widgeten. Handlinger som kan endre PC-en din, forblir av til du har sjekket dem.",
+  "editor.widget_code_hint": "Handlinger som kan endre PC-en din forblir av til du sjekker dem. Egen HTML prøves her i en sandkasse uten nettverk, for å se hva den kobler seg til.",
   "editor.widget_code_not_code": "Dette er ikke widgetkode. Kopier den på nytt fra DashHub eller butikken.",
   "editor.widget_code_too_large": "Denne widgetkoden er for stor. Grensen er 256 KB.",
   "editor.widget_code_runs": "Hva den kjører",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget fra kode",
   "editor.widget_from_code_hint": "Lim inn delt kode",
   "editor.widget_shared_offline": "Denne widgeten kom fra delt kode, så den kan ikke bruke nettverket.",
-  "editor.widget_allow_network": "Tillat nettverk",
   "editor.widget_review_note": "Denne widgeten kom fra delt kode. Handlingene forblir av til du tillater dem.",
   "editor.widget_review_allow": "Tillat",
   "editor.widgets": "Widgeter",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Forhåndsvisning",
   "editor.widget_store_copy": "Kopier",
   "editor.widget_store_add": "Legg til",
-  "editor.widget_store_copied": "Kopiert. Nå kan du lime den inn: høyreklikk på et tomt sted på en side, eller trykk Ctrl+V."
+  "editor.widget_store_copied": "Kopiert. Nå kan du lime den inn: høyreklikk på et tomt sted på en side, eller trykk Ctrl+V.",
+  "editor.widget_code_addresses": "Den kobler seg til disse adressene",
+  "editor.widget_code_addresses_hint": "De tilhører den som laget widgeten, ikke DashHub. Legg den bare til hvis du stoler på dem.",
+  "editor.widget_code_add_trusted": "Stol på og legg til",
+  "editor.widget_code_probing": "Sjekker hva den kobler seg til…",
+  "editor.widget_shared_origins": "Denne widgeten kommer fra delt kode. Den kan bare nå disse adressene:",
+  "editor.widget_blocked": "Den prøvde å nå disse adressene, som ble blokkert:",
+  "editor.widget_allow_these": "Tillat dem",
+  "editor.widget_html_warning": "Denne widgeten kjører kode som noen andre har skrevet, og den koden kan gjøre skade. Les den før du legger den til. Delte widgeter blir ikke gjennomgått før de dukker opp. Vi fjerner skadelige så snart vi finner dem, men DashHub er ikke ansvarlig for det andre deler.",
+  "editor.widget_html_add_anyway": "Legg til likevel",
+  "editor.widget_html_copy_anyway": "Kopier likevel"
 }

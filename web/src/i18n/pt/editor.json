@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Colar código de widget",
   "editor.widget_code_label": "Código do widget",
   "editor.widget_code_placeholder": "Cole o código aqui: ele começa com { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Nada é executado até você adicionar o widget. As ações que podem alterar seu PC ficam desativadas até você revisá-las.",
+  "editor.widget_code_hint": "Ações que podem alterar seu PC ficam desativadas até você verificá-las. O HTML personalizado é testado aqui em uma sandbox sem rede, para ver a que ele se conecta.",
   "editor.widget_code_not_code": "Isto não é um código de widget. Copie-o de novo do DashHub ou da loja.",
   "editor.widget_code_too_large": "Este código de widget é grande demais. O limite é 256 KB.",
   "editor.widget_code_runs": "O que ele executa",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget a partir de código",
   "editor.widget_from_code_hint": "Colar código compartilhado",
   "editor.widget_shared_offline": "Este widget veio de um código compartilhado, então não pode usar a rede.",
-  "editor.widget_allow_network": "Permitir a rede",
   "editor.widget_review_note": "Este widget veio de um código compartilhado. As ações dele ficam desativadas até você permitir.",
   "editor.widget_review_allow": "Permitir",
   "editor.widgets": "Widgets",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Prévia",
   "editor.widget_store_copy": "Copiar",
   "editor.widget_store_add": "Adicionar",
-  "editor.widget_store_copied": "Copiado. Agora cole: clique com o botão direito em um espaço vazio de uma página, ou pressione Ctrl+V."
+  "editor.widget_store_copied": "Copiado. Agora cole: clique com o botão direito em um espaço vazio de uma página, ou pressione Ctrl+V.",
+  "editor.widget_code_addresses": "Ele se conecta a estes endereços",
+  "editor.widget_code_addresses_hint": "Eles pertencem a quem criou o widget, não ao DashHub. Adicione só se você confiar neles.",
+  "editor.widget_code_add_trusted": "Confiar e adicionar",
+  "editor.widget_code_probing": "Verificando a que ele se conecta…",
+  "editor.widget_shared_origins": "Este widget veio de um código compartilhado. Ele só pode acessar estes endereços:",
+  "editor.widget_blocked": "Ele tentou acessar estes endereços, que foram bloqueados:",
+  "editor.widget_allow_these": "Permitir",
+  "editor.widget_html_warning": "Este widget executa código escrito por outra pessoa, e esse código pode causar danos. Leia-o antes de adicionar. Widgets compartilhados não são revisados antes de aparecer. Removemos os nocivos assim que os encontramos, mas o DashHub não é responsável pelo que as pessoas compartilham.",
+  "editor.widget_html_add_anyway": "Adicionar mesmo assim",
+  "editor.widget_html_copy_anyway": "Copiar mesmo assim"
 }

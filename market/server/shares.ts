@@ -16,7 +16,9 @@ export type Theme = {
 	opacity?: number;
 };
 export type Widget = { dashhub_widget: 1; name: string; widget: { type: string; [key: string]: unknown }; needs?: string[] };
-export type Flags = { html: boolean; runs: string[]; risky: string[] };
+export type Flags = { html: boolean; runs: string[]; risky: string[]; addresses?: string[] };
+// Same pattern as server/dashhub/widget_code.py: the addresses a widget names, listed before anyone adds it.
+const ADDRESS = /(?:\b(?:https?|wss?):)?\/\/[^\s"'`<>()\\]{3,300}/gi;
 export type Kind = "theme" | "widget";
 
 export const KINDS: Record<Kind, { path: string; one: string; many: string }> = {
@@ -128,14 +130,29 @@ export const isRisky = (id: string) => RISKY.has(id) || RISKY_ENDS.some((end) =>
 const ACTION_LISTS = new Set(["actions", "holdActions", "doubleActions", "leftActions", "rightActions", "then", "else"]);
 
 /** What a widget does beyond drawing itself, read from every child, look and nested action. */
+// A name before an @ or look-alike letters would pass for another site: such an address is shown as the browser reads it.
+function plainAddress(url: string) {
+	if (/^[\x21-\x7e]+$/.test(url) && !url.includes("@")) return url;
+	try {
+		const u = new URL(url.startsWith("//") ? `https:${url}` : url);
+		u.username = u.password = "";
+		return u.href;
+	} catch {
+		return url;
+	}
+}
+
 export function widgetFlags(widget: unknown): Flags {
 	const runs = new Set<string>();
+	const addresses = new Set<string>();
 	let html = false;
 	const walk = (v: unknown, inActions: boolean, depth: number): void => {
 		if (depth > 64 || !v || typeof v !== "object") return;
 		if (Array.isArray(v)) return v.forEach((x) => walk(x, inActions, depth + 1));
 		const o = v as Record<string, unknown>;
 		if (o.type === "html") html = true;
+		if (o.type === "html" && typeof o.html === "string") for (const m of o.html.matchAll(ADDRESS)) addresses.add(plainAddress(m[0].replace(/[.,;]+$/, "")));
+		if (o.type === "web" && typeof o.url === "string" && o.url.trim()) addresses.add(plainAddress(o.url.trim().slice(0, 300)));
 		if (inActions && typeof o.do === "string" && o.do) runs.add(o.do.slice(0, 80));
 		// A slider's control and a Home Assistant or Google Home widget act without an action list: the app holds them for a check too.
 		if (!inActions && typeof o.control === "string" && o.control) runs.add(o.control.slice(0, 80));
@@ -144,7 +161,7 @@ export function widgetFlags(widget: unknown): Flags {
 	};
 	walk(widget, false, 0);
 	const list = [...runs].sort();
-	return { html, runs: list, risky: list.filter(isRisky) };
+	return { html, runs: list, risky: list.filter(isRisky), addresses: [...addresses].slice(0, 50) };
 }
 
 /** The widget as stored, or a sentence saying what is wrong with it. */

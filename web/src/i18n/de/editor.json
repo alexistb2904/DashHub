@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Widget-Code einfügen",
   "editor.widget_code_label": "Widget-Code",
   "editor.widget_code_placeholder": "Füge den Code hier ein: Er beginnt mit { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Nichts wird ausgeführt, bis du das Widget hinzufügst. Aktionen, die deinen PC verändern können, bleiben aus, bis du sie geprüft hast.",
+  "editor.widget_code_hint": "Aktionen, die deinen PC verändern können, bleiben aus, bis du sie prüfst. Eigenes HTML wird hier in einer Sandbox ohne Netzwerk ausprobiert, um zu sehen, womit es sich verbindet.",
   "editor.widget_code_not_code": "Das ist kein Widget-Code. Kopiere ihn noch einmal aus DashHub oder dem Store.",
   "editor.widget_code_too_large": "Dieser Widget-Code ist zu groß. Das Limit liegt bei 256 KB.",
   "editor.widget_code_runs": "Was es ausführt",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget aus Code",
   "editor.widget_from_code_hint": "Geteilten Code einfügen",
   "editor.widget_shared_offline": "Dieses Widget stammt aus geteiltem Code und kann deshalb das Netzwerk nicht nutzen.",
-  "editor.widget_allow_network": "Netzwerk erlauben",
   "editor.widget_review_note": "Dieses Widget stammt aus geteiltem Code. Seine Aktionen bleiben aus, bis du sie erlaubst.",
   "editor.widget_review_allow": "Erlauben",
   "editor.widgets": "Widgets",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Vorschau",
   "editor.widget_store_copy": "Kopieren",
   "editor.widget_store_add": "Hinzufügen",
-  "editor.widget_store_copied": "Kopiert. Jetzt einfügen: Klicke mit der rechten Maustaste auf eine freie Stelle einer Seite oder drücke Strg+V."
+  "editor.widget_store_copied": "Kopiert. Jetzt einfügen: Klicke mit der rechten Maustaste auf eine freie Stelle einer Seite oder drücke Strg+V.",
+  "editor.widget_code_addresses": "Es verbindet sich mit diesen Adressen",
+  "editor.widget_code_addresses_hint": "Sie gehören der Person, die das Widget erstellt hat, nicht DashHub. Füge es nur hinzu, wenn du ihnen vertraust.",
+  "editor.widget_code_add_trusted": "Vertrauen und hinzufügen",
+  "editor.widget_code_probing": "Prüfe, womit es sich verbindet…",
+  "editor.widget_shared_origins": "Dieses Widget stammt aus geteiltem Code. Es kann nur diese Adressen erreichen:",
+  "editor.widget_blocked": "Es hat versucht, diese Adressen zu erreichen, sie wurden blockiert:",
+  "editor.widget_allow_these": "Erlauben",
+  "editor.widget_html_warning": "Dieses Widget führt Code aus, den jemand anderes geschrieben hat, und dieser Code könnte Schaden anrichten. Lies ihn, bevor du das Widget hinzufügst. Geteilte Widgets werden vor der Veröffentlichung nicht geprüft. Wir entfernen schädliche, sobald wir sie finden, aber DashHub ist nicht verantwortlich für das, was andere teilen.",
+  "editor.widget_html_add_anyway": "Trotzdem hinzufügen",
+  "editor.widget_html_copy_anyway": "Trotzdem kopieren"
 }

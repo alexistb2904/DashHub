@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Coller un code de widget",
   "editor.widget_code_label": "Code du widget",
   "editor.widget_code_placeholder": "Colle le code ici : il commence par { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Rien ne s'exécute tant que tu n'as pas ajouté le widget. Les actions qui peuvent modifier ton PC restent désactivées tant que tu ne les as pas vérifiées.",
+  "editor.widget_code_hint": "Les actions qui peuvent modifier votre PC restent désactivées jusqu'à ce que vous les vérifiiez. Le HTML personnalisé est testé ici dans un bac à sable sans réseau, pour voir à quoi il se connecte.",
   "editor.widget_code_not_code": "Ce n'est pas un code de widget. Copie-le à nouveau depuis DashHub ou la boutique.",
   "editor.widget_code_too_large": "Ce code de widget est trop gros. La limite est de 256 Ko.",
   "editor.widget_code_runs": "Ce qu'il exécute",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Widget depuis un code",
   "editor.widget_from_code_hint": "Coller un code partagé",
   "editor.widget_shared_offline": "Ce widget vient d'un code partagé, il ne peut donc pas utiliser le réseau.",
-  "editor.widget_allow_network": "Autoriser le réseau",
   "editor.widget_review_note": "Ce widget vient d'un code partagé. Ses actions restent désactivées tant que tu ne les autorises pas.",
   "editor.widget_review_allow": "Autoriser",
   "editor.widgets": "Widgets",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Aperçu",
   "editor.widget_store_copy": "Copier",
   "editor.widget_store_add": "Ajouter",
-  "editor.widget_store_copied": "Copié. Colle-le maintenant : clic droit sur un emplacement vide d'une page, ou appuie sur Ctrl+V."
+  "editor.widget_store_copied": "Copié. Colle-le maintenant : clic droit sur un emplacement vide d'une page, ou appuie sur Ctrl+V.",
+  "editor.widget_code_addresses": "Il se connecte à ces adresses",
+  "editor.widget_code_addresses_hint": "Elles appartiennent à la personne qui a créé le widget, pas à DashHub. Ajoute-le seulement si tu leur fais confiance.",
+  "editor.widget_code_add_trusted": "Faire confiance et ajouter",
+  "editor.widget_code_probing": "Vérification de ce à quoi il se connecte…",
+  "editor.widget_shared_origins": "Ce widget vient d'un code partagé. Il peut seulement joindre ces adresses :",
+  "editor.widget_blocked": "Il a essayé de joindre ces adresses, qui ont été bloquées :",
+  "editor.widget_allow_these": "Les autoriser",
+  "editor.widget_html_warning": "Ce widget exécute du code écrit par quelqu'un d'autre, et ce code pourrait être malveillant. Lisez-le avant de l'ajouter. Les widgets partagés ne sont pas vérifiés avant leur publication. Nous retirons ceux qui sont malveillants dès que nous les trouvons, mais DashHub n'est pas responsable de ce que les gens partagent.",
+  "editor.widget_html_add_anyway": "Ajouter quand même",
+  "editor.widget_html_copy_anyway": "Copier quand même"
 }

@@ -1,18 +1,19 @@
 import { signal } from "@preact/signals";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { allWidgets } from "../core/registry";
+import { allWidgets, widgetFor } from "../core/registry";
 import { actionMeta, api, deck, plugins, say, type Action, type Widget } from "../core/store";
 import { actionLabels } from "./catalog";
 import { addPreset, copyWidget, dialog, findWidget, isDial, spotUnder, stackOf, storeSlug, type Spot } from "./model";
+import { blockedBy, ORIGIN } from "../widgets/core";
 import { Preview } from "./Code";
 import { Modal } from "./ui";
 
 const MAX_BYTES = 256 * 1024;
 const GESTURES = ["actions", "holdActions", "doubleActions", "leftActions", "rightActions"];
 
-type Checked = { widget: Widget; review: string[]; missing: string[]; html: boolean };
+type Checked = { widget: Widget; review: string[]; missing: string[]; html: boolean; addresses: string[] };
 
 // Where the pasted widget goes: a spot of the grid (a drop from the library) or a point of the screen (a right click).
 export const pasteCode = signal<{ spot?: Spot; screen?: { x: number; y: number }; text?: string } | null>(null);
@@ -69,7 +70,43 @@ function* walk(list?: Action[]): Generator<Action> {
 const readable = (id: string) => actionLabels.value.get(id) ?? actionMeta.value.get(id)?.label ?? allWidgets().find((m) => m.type === id)?.label ?? id;
 const pluginName = (id: string) => plugins.value.find((p) => p.id === id)?.name ?? id;
 
-function Summary({ code, out }: { code: Record<string, any>; out: Checked }) {
+export const originOf = (url: string) => {
+	try {
+		const origin = new URL(url.startsWith("//") ? `https:${url}` : url).origin;
+		return ORIGIN.test(origin) ? origin : undefined;
+	} catch {
+		return undefined;
+	}
+};
+
+// The list shows the site that gets approved: a name before an @, look-alike letters or an odd spelling would pass for another one.
+const plainAddress = (url: string) => {
+	const origin = originOf(url);
+	const full = url.startsWith("//") ? `https:${url}` : url;
+	if (!origin || (/^[\x21-\x7e]+$/.test(url) && full.toLowerCase().startsWith(origin) && /^(?:[/?#]|$)/.test(full.slice(origin.length)))) return url;
+	const u = new URL(full);
+	u.username = u.password = "";
+	return u.href;
+};
+
+let probes = 0;
+const probeId = (run: number, i: number) => `code-probe-${run}-${i}`;
+const htmlIn = (w: Widget) => [w, ...((w.children as Widget[] | undefined) ?? [])].filter((x) => x.type === "html");
+
+// The shared HTML runs in a hidden frame with no network at all for as long as the window is open. Every request the browser
+// refuses is reported, however the code hid or built its address, and joins the list the owner approves.
+function Probe({ w, run }: { w: Widget; run: number }) {
+	const Html = widgetFor("html");
+	return Html ? (
+		<div class="widget-code-probe" aria-hidden="true" inert>
+			{htmlIn(w).map((x, i) => (
+				<Html key={probeId(run, i)} w={{ ...x, id: probeId(run, i), shared: true, allow: undefined }} />
+			))}
+		</div>
+	) : null;
+}
+
+function Summary({ code, out, addresses, probing }: { code: Record<string, any>; out: Checked; addresses: string[]; probing: boolean }) {
 	const w = out.widget;
 	const all = [w, ...(Array.isArray(w.children) ? w.children : [])];
 	const actions = all.flatMap((x) => GESTURES.flatMap((k) => [...walk(x[k])])).filter((a) => a.do);
@@ -106,11 +143,31 @@ function Summary({ code, out }: { code: Record<string, any>; out: Checked }) {
 					<span class="hint">{t("editor.widget_code_review_hint")}</span>
 				</section>
 			)}
-			{out.html && (
-				<p class="hint sd-note">
-					<Icon name="shield" size={16} />
-					<span>{t("editor.widget_code_html_note")}</span>
+			{probing && (
+				<p class="hint" aria-busy="true">
+					{t("editor.widget_code_probing")}
 				</p>
+			)}
+			{addresses.length > 0 ? (
+				<section>
+					<h4>{t("editor.widget_code_addresses")}</h4>
+					<ul class="import-review widget-code-addresses">
+						{addresses.map((url) => (
+							<li key={url}>
+								<Icon name="globe" size={14} />
+								<code dir="ltr">{url}</code>
+							</li>
+						))}
+					</ul>
+					<span class="hint warn">{t("editor.widget_code_addresses_hint")}</span>
+				</section>
+			) : (
+				out.html && (
+					<p class="hint sd-note">
+						<Icon name="shield" size={16} />
+						<span>{t("editor.widget_code_html_note")}</span>
+					</p>
+				)
 			)}
 		</>
 	);
@@ -178,11 +235,34 @@ export function PasteCode() {
 			ask.abort();
 		};
 	}, [raw]);
+	const [probing, setProbing] = useState(false);
+	const run = useMemo(() => ++probes, [out]);
+	useEffect(() => {
+		if (!out || !htmlIn(out.widget).length) return;
+		setProbing(true);
+		const done = setTimeout(() => setProbing(false), 3000);
+		return () => {
+			clearTimeout(done);
+			const { ...rest } = blockedBy.peek();
+			htmlIn(out.widget).forEach((_, i) => delete rest[probeId(run, i)]);
+			blockedBy.value = rest;
+		};
+	}, [out]);
+	const tried = out ? htmlIn(out.widget).flatMap((_, i) => blockedBy.value[probeId(run, i)] ?? []) : [];
+	const addresses = [...new Set([...(out?.addresses ?? []), ...tried].map(plainAddress))];
 	const needs: string[] = Array.isArray(code?.needs) ? code!.needs.filter((id: unknown) => typeof id === "string") : [];
 	const missing = out ? out.missing : needs.filter((id) => !plugins.value.some((p) => p.id === id && p.enabled));
+	const html = !!out && htmlIn(out.widget).length > 0;
+	const [warned, setWarned] = useState(false);
+	// An address that shows up after the warning asks again: nothing is approved that was not on the list when it was confirmed.
+	useEffect(() => setWarned(false), [out, addresses.join("\n")]);
 	const add = () => {
 		if (!out) return;
+		if (html && !warned) return setWarned(true);
 		const w = out.widget;
+		// Adding past the list is the owner's trust in those origins, and in them only: the policy of the frame refuses any other.
+		const allow = [...new Set(addresses.map(originOf).filter((o): o is string => !!o))];
+		if (allow.length) for (const x of htmlIn(w)) x.allow = allow;
 		const spot = at.spot ?? (at.screen && spotUnder.find?.(at.screen.x, at.screen.y, w.w, w.h));
 		close();
 		addPreset(w, spot ? { x: spot.x, y: spot.y, mid: spot.mid } : undefined);
@@ -198,9 +278,9 @@ export function PasteCode() {
 					<button type="button" class="btn ghost" onClick={close}>
 						{t("profiles.cancel")}
 					</button>
-					<button type="button" class="btn primary" disabled={!out} onClick={add}>
+					<button type="button" class="btn primary" disabled={!out || probing} onClick={add}>
 						<Icon name="plus" size={14} />
-						{t("editor.widget_code_add")}
+						{t(warned ? "editor.widget_html_add_anyway" : addresses.length ? "editor.widget_code_add_trusted" : "editor.widget_code_add")}
 					</button>
 				</>
 			}>
@@ -220,24 +300,60 @@ export function PasteCode() {
 					{error}
 				</p>
 			)}
-			{out && code && <Summary code={code} out={out} />}
+			{out && code && <Summary code={code} out={out} addresses={addresses} probing={probing} />}
+			{warned && <HtmlWarning />}
+			{out && <Probe w={out.widget} run={run} />}
 			<Missing ids={missing} close={close} />
 		</Modal>
 	);
 }
 
+function HtmlWarning() {
+	return (
+		<p class="hint warn widget-html-warning" role="alert">
+			<Icon name="alert" size={16} />
+			<span>{t("editor.widget_html_warning")}</span>
+		</p>
+	);
+}
+
 export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Record<string, unknown>) => void }) {
 	const [sure, setSure] = useState(false);
-	useEffect(() => setSure(false), [w.id]);
+	const allowed: string[] = Array.isArray(w.allow) ? w.allow.filter((o: unknown) => typeof o === "string" && ORIGIN.test(o)) : [];
+	const refused = [...new Set((blockedBy.value[w.id] ?? []).map(originOf).filter((o): o is string => !!o && !allowed.includes(o)))];
+	useEffect(() => setSure(false), [w.id, refused.join(" ")]);
 	return (
 		<>
 			{w.type === "html" && w.shared && (
-				<div class="hint sd-note">
+				<div class="hint sd-note widget-origins">
 					<Icon name="shield" size={16} />
-					<span>{t("editor.widget_shared_offline")}</span>
-					<button type="button" class={`btn small${sure ? " danger" : ""}`} onClick={() => (sure ? onChange({ shared: undefined }) : setSure(true))}>
-						{t(sure ? "editor.confirm_q" : "editor.widget_allow_network")}
-					</button>
+					<span>{t(allowed.length ? "editor.widget_shared_origins" : "editor.widget_shared_offline")}</span>
+					{allowed.length > 0 && (
+						<ul class="import-review widget-code-addresses">
+							{allowed.map((o) => (
+								<li key={o}>
+									<Icon name="globe" size={14} />
+									<code dir="ltr">{o}</code>
+								</li>
+							))}
+						</ul>
+					)}
+					{refused.length > 0 && (
+						<>
+							<span>{t("editor.widget_blocked")}</span>
+							<ul class="import-review widget-code-addresses">
+								{refused.map((o) => (
+									<li key={o}>
+										<Icon name="alert" size={14} />
+										<code dir="ltr">{o}</code>
+									</li>
+								))}
+							</ul>
+							<button type="button" class={`btn small${sure ? " danger" : ""}`} onClick={() => (sure ? onChange({ allow: [...allowed, ...refused] }) : setSure(true))}>
+								{t(sure ? "editor.confirm_q" : "editor.widget_allow_these")}
+							</button>
+						</>
+					)}
 				</div>
 			)}
 			{w.review && (
@@ -304,7 +420,10 @@ function SharedCard({ item }: { item: SharedWidget }) {
 			fail(e);
 		}
 	};
+	const [asking, setAsking] = useState(false);
 	const copy = async () => {
+		if (flags.html && !asking) return setAsking(true);
+		setAsking(false);
 		try {
 			say(t((await writeClipboard(await sharedCode(item.slug))) ? "editor.widget_store_copied" : "editor.widget_code_copy_failed"));
 		} catch (e) {
@@ -329,14 +448,20 @@ function SharedCard({ item }: { item: SharedWidget }) {
 				</span>
 			)}
 			{shown && shown !== "busy" && <Preview w={shown} />}
+			{asking && <HtmlWarning />}
 			<span class="widget-card-tools">
+				{asking && (
+					<button type="button" class="btn small ghost" onClick={() => setAsking(false)}>
+						{t("profiles.cancel")}
+					</button>
+				)}
 				<button type="button" class="btn small ghost" aria-busy={shown === "busy"} aria-expanded={!!shown && shown !== "busy"} onClick={preview}>
 					<Icon name="eye" size={14} />
 					{t("editor.widget_store_preview")}
 				</button>
-				<button type="button" class="btn small ghost" onClick={copy}>
+				<button type="button" class={`btn small ${asking ? "primary" : "ghost"}`} onClick={copy}>
 					<Icon name="copy" size={14} />
-					{t("editor.widget_store_copy")}
+					{t(asking ? "editor.widget_html_copy_anyway" : "editor.widget_store_copy")}
 				</button>
 				<button type="button" class="btn small primary" onClick={add}>
 					<Icon name="plus" size={14} />

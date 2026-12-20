@@ -614,7 +614,7 @@
   "editor.widget_code_paste_title": "Вставити код віджета",
   "editor.widget_code_label": "Код віджета",
   "editor.widget_code_placeholder": "Вставте код сюди: він починається з { \"dashhub_widget\": 1",
-  "editor.widget_code_hint": "Нічого не запуститься, доки ви не додасте віджет. Дії, які можуть змінити ваш ПК, лишаються вимкненими, доки ви їх не перевірите.",
+  "editor.widget_code_hint": "Дії, які можуть змінити ваш ПК, залишаються вимкненими, доки ви їх не перевірите. Власний HTML перевіряється тут у пісочниці без мережі, щоб побачити, до чого він підключається.",
   "editor.widget_code_not_code": "Це не код віджета. Скопіюйте його знову з DashHub або магазину.",
   "editor.widget_code_too_large": "Код віджета завеликий. Ліміт: 256 КБ.",
   "editor.widget_code_runs": "Що він запускає",
@@ -624,7 +624,6 @@
   "editor.widget_from_code": "Віджет із коду",
   "editor.widget_from_code_hint": "Вставити код, яким поділилися",
   "editor.widget_shared_offline": "Цей віджет отримано із спільного коду, тому він не може використовувати мережу.",
-  "editor.widget_allow_network": "Дозволити мережу",
   "editor.widget_review_note": "Цей віджет отримано зі спільного коду. Його дії лишаються вимкненими, доки ви їх не дозволите.",
   "editor.widget_review_allow": "Дозволити",
   "editor.widgets": "Віджети",
@@ -640,5 +639,15 @@
   "editor.widget_store_preview": "Перегляд",
   "editor.widget_store_copy": "Копіювати",
   "editor.widget_store_add": "Додати",
-  "editor.widget_store_copied": "Скопійовано. Тепер вставте: клацніть правою кнопкою на порожньому місці сторінки або натисніть Ctrl+V."
+  "editor.widget_store_copied": "Скопійовано. Тепер вставте: клацніть правою кнопкою на порожньому місці сторінки або натисніть Ctrl+V.",
+  "editor.widget_code_addresses": "Він підключається до цих адрес",
+  "editor.widget_code_addresses_hint": "Вони належать авторові віджета, а не DashHub. Додавайте його, лише якщо довіряєте їм.",
+  "editor.widget_code_add_trusted": "Довіряти й додати",
+  "editor.widget_code_probing": "Перевіряємо, до чого він підключається…",
+  "editor.widget_shared_origins": "Цей віджет отримано зі спільного коду. Він може звертатися лише до цих адрес:",
+  "editor.widget_blocked": "Він намагався звернутися до цих адрес, їх заблоковано:",
+  "editor.widget_allow_these": "Дозволити",
+  "editor.widget_html_warning": "Цей віджет запускає код, написаний кимось іншим, і цей код може зашкодити. Прочитайте його, перш ніж додавати. Спільні віджети не перевіряються перед публікацією. Ми видаляємо шкідливі, щойно їх знаходимо, але DashHub не відповідає за те, чим діляться інші.",
+  "editor.widget_html_add_anyway": "Усе одно додати",
+  "editor.widget_html_copy_anyway": "Усе одно скопіювати"
 }
