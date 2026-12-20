@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
 import { env } from "../../../server/env";
+import { renderMarkdown } from "../../../server/markdown";
 import { readableShare } from "../../../server/share-store";
 import { KINDS, isRisky } from "../../../server/shares";
 import { Gallery } from "../../components/Gallery";
@@ -15,7 +16,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const [row, user] = await Promise.all([readableShare(request, params.slug), getUser(request)]);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
 	const { share, author } = row;
-	return { share, author, owner: user?.id === share.authorId, mod: canModerate(user), origin: env.publicUrl };
+	return { share, html: share.description ? renderMarkdown(share.description) : "", author, owner: user?.id === share.authorId, mod: canModerate(user), origin: env.publicUrl };
 }
 
 function copyText(text: string, done: (on: boolean) => void) {
@@ -164,7 +165,15 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							<Icon name="download" size={16} />
 							{count(share.downloads)} {share.downloads === 1 ? "download" : "downloads"}
 						</span>
+						<span>
+							Version {share.revision}, updated {date(share.updatedAt)}
+						</span>
 					</div>
+					{share.changes && (
+						<p className="hint pre">
+							<strong>What changed.</strong> {share.changes}
+						</p>
+					)}
 				</div>
 				<div className="ext-actions">
 					{!share.blocked && <TakeButtons text={code} slug={share.slug} html={!!flags?.html} />}
@@ -208,7 +217,9 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 						</section>
 					)}
 
-					<section aria-labelledby="use-title">
+						{d.html && <section aria-label="Description" className="prose" dangerouslySetInnerHTML={{ __html: d.html }} />}
+
+						<section aria-labelledby="use-title">
 						<h2 id="use-title">Add it to DashHub</h2>
 						{theme ? (
 							<p className="prose">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_BYTES, previewOf, readShare, readTheme, readWidget, widgetFlags } from "./shares.ts";
+import { MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, parseShareRevisions, previewOf, readChanges, readDescription, readShare, readTheme, readWidget, widgetFlags } from "./shares.ts";
 
 test("cleans a theme and keeps only known fields", () => {
 	const t = readTheme({
@@ -128,4 +128,32 @@ test("lists the addresses a widget connects to, without changing them", () => {
 test("previews stay small", () => {
 	const p = previewOf("widget", { dashhub_widget: 1, name: "x", widget: { type: "button", w: 2, h: 1, bg: "#123", label: "Hi", html: "<b>big</b>", corners: 8 } });
 	assert.deepEqual(p, { type: "button", w: 2, h: 1, icon: undefined, label: "Hi", bg: "#123", corners: 8, opacity: undefined });
+});
+
+test("a description is optional, trimmed and 10,000 characters at most", () => {
+	assert.deepEqual(readDescription(undefined), { value: null });
+	assert.deepEqual(readDescription("  \n "), { value: null });
+	assert.deepEqual(readDescription("  ## Setup\n1. Add it  "), { value: "## Setup\n1. Add it" });
+	assert.deepEqual(readDescription("a".repeat(MAX_DESCRIPTION)), { value: "a".repeat(MAX_DESCRIPTION) });
+	assert.ok("error" in readDescription("a".repeat(MAX_DESCRIPTION + 1)));
+});
+
+test("nextRevision bumps only when the code changes, whatever the key order", () => {
+	assert.equal(nextRevision({ a: 1, b: { c: [1, 2], d: 2 } }, { b: { d: 2, c: [1, 2] }, a: 1 }, 3), 3);
+	assert.equal(nextRevision({ a: 1 }, { a: 2 }, 3), 4);
+	assert.equal(nextRevision({ a: [1, 2] }, { a: [2, 1] }, 1), 2);
+});
+
+test("readChanges trims, empties to null and caps the length", () => {
+	assert.deepEqual(readChanges(undefined), { value: null });
+	assert.deepEqual(readChanges("  fixed it \n"), { value: "fixed it" });
+	assert.ok("error" in readChanges("a".repeat(MAX_CHANGES + 1)));
+});
+
+test("parseShareRevisions keeps good pairs and ignores bad ones", () => {
+	const m = parseShareRevisions("mic-mute@2,Bad Slug@1,ok-theme@0,x@-1,y@1.5,noat,z@,dark-2@12");
+	assert.deepEqual([...m], [["mic-mute", 2], ["dark-2", 12]]);
+	assert.equal(parseShareRevisions(null).size, 0);
+	const many = Array.from({ length: 150 }, (_, i) => `s${i}@1`).join(",");
+	assert.equal(parseShareRevisions(many).size, 100);
 });

@@ -57,6 +57,20 @@
       "when": 1797768343644,
       "tag": "0007_shares",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797780948355,
+      "tag": "0008_share_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797781271111,
+      "tag": "0009_tense_captain_universe",
+      "breakpoints": true
     }
   ]
 }

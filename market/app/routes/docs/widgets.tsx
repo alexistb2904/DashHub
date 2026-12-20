@@ -113,13 +113,14 @@ export default function WidgetsGuide() {
 			<p>
 				A <Link to="/docs/custom-html">Custom HTML widget</Link> is real code, so one that comes from shared code gets extra care. Before you add it, DashHub runs it
 				for a few seconds in a hidden frame with no network at all and notes every address it tries to reach, even one hidden in its code. The window lists those
-				addresses with the ones written in plain sight.
+				addresses with the ones written in plain sight. The guide also shows how the code can <Link to="/docs/custom-html#manifest">declare its actions and settings</Link>.
 			</p>
 			<ul>
-				<li>No address: the widget runs offline, as it is.</li>
+				<li>No address: the widget is added with no address approved.</li>
 				<li>
-					Some addresses: they belong to whoever made the widget, not to DashHub. Click <strong>Trust and add</strong> only if you trust them. The widget can then
-					reach those sites and no others, so an address it tries later is still blocked.
+					Some addresses: they belong to whoever made the widget, not to DashHub. Click <strong>Trust and add</strong> only if you trust them. The browser then
+					lets it make requests to those sites only, so a request to another address is still blocked. WebRTC stays off too, unless the widget{" "}
+					<Link to="/docs/custom-html#permissions">asks for it</Link> and you allow it in the editor. Check the variables it reads as well.
 				</li>
 				<li>
 					If the widget tries a new address once it is on your screen, select it in the editor: the side panel lists what was blocked, and{" "}

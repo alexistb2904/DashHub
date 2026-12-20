@@ -4,10 +4,10 @@ import { Form, Link, data, redirect, useNavigation } from "react-router";
 import { log } from "../../../server/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { db, shares } from "../../../server/db";
-import { importSvgs, keepUploads, localSvg, purgeUploads, uploadsEnabled } from "../../../server/imgur";
+import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
 import { imageAllowed, rawImage } from "../../../server/markdown";
 import { forgetShares, freeShareSlug } from "../../../server/share-store";
-import { KINDS, type Kind, previewOf, readShare } from "../../../server/shares";
+import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
 import { Icon } from "../../components/Icon";
 import { ImageField } from "../../components/ImageField";
 import { useRequired } from "../../components/required";
@@ -27,13 +27,12 @@ async function load(params: { slug?: string }, request: Request) {
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const { share } = await load(params, request);
 	return {
-		share: share && { slug: share.slug, kind: share.kind, title: share.title, summary: share.summary, tags: share.tags, images: share.images, code: JSON.stringify(share.data, null, 2) },
+		share: share && { slug: share.slug, kind: share.kind, title: share.title, summary: share.summary, description: share.description ?? "", tags: share.tags, images: share.images, code: JSON.stringify(share.data, null, 2) },
 		kind: share?.kind ?? kindOf(new URL(request.url).searchParams.get("kind")),
-		uploads: uploadsEnabled(),
 	};
 }
 
-type Errors = Partial<Record<"code" | "title" | "summary" | "tags" | "images", string>>;
+type Errors = Partial<Record<"code" | "title" | "summary" | "description" | "changes" | "tags" | "images", string>>;
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const { user, share } = await load(params, request);
@@ -64,10 +63,14 @@ export async function action({ params, request }: Route.ActionArgs) {
 	];
 	let images = [...new Set(s("images").split(/\s+/).filter(Boolean).map(rawImage))];
 	const read = readShare(kind, s("code"));
+	const description = readDescription(f.get("description"));
+	const changes = readChanges(share ? f.get("changes") : null);
 
 	if (typeof read === "string") errors.code = read;
 	if (title.length < 2 || title.length > 60) errors.title = "A title is 2 to 60 characters.";
 	if (summary.length < 10 || summary.length > 200) errors.summary = "Write one sentence of 10 to 200 characters.";
+	if ("error" in description) errors.description = description.error;
+	if ("error" in changes) errors.changes = changes.error;
 	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = "Up to 8 tags of 24 characters at most.";
 	if (images.length > 6) errors.images = "Up to 6 pictures.";
 	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = "Each picture must be an https link from GitHub, GitLab, Imgur or Discord.";
@@ -81,12 +84,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 		if (today >= 10) errors.code = "You shared 10 themes and widgets in the last day. Come back tomorrow for the next ones.";
 	}
 	if (!Object.keys(errors).length) images = await importSvgs(images, user.id).catch((e: Error) => ((errors.images = e.message), images));
-	if (Object.keys(errors).length || typeof read === "string") return data({ errors }, { status: 400 });
+	if (Object.keys(errors).length || typeof read === "string" || "error" in description || "error" in changes) return data({ errors }, { status: 400 });
 
-	const values = { title, summary, tags, images, data: read.data, flags: read.flags, preview: previewOf(kind, read.data), updatedAt: new Date() };
+	const values = { title, summary, description: description.value, tags, images, data: read.data, flags: read.flags, preview: previewOf(kind, read.data), updatedAt: new Date() };
 	let saved;
 	if (share) {
-		[saved] = await db.update(shares).set(values).where(eq(shares.id, share.id)).returning();
+		const revision = nextRevision(share.data, read.data, share.revision);
+		const bumped = revision !== share.revision;
+		[saved] = await db
+			.update(shares)
+			.set({ ...values, revision, ...(bumped && { changes: changes.value }) })
+			.where(eq(shares.id, share.id))
+			.returning();
 		await log(user.id, "edit", { type: "share", id: share.id, label: share.slug });
 	} else {
 		[saved] = await db
@@ -95,7 +104,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 			.returning();
 		await log(user.id, "submit", { type: "share", id: saved.id, label: saved.slug });
 	}
-	await keepUploads({ shareId: saved.id }, images);
+	await keepUploads({ shareId: saved.id }, images, user.id);
 	forgetShares();
 	return redirect(`${KINDS[kind].path}/${saved.slug}`);
 }
@@ -237,13 +246,32 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 							<small id="tags-hint">Comma separated. They help search.</small>
 							<Err name="tags" />
 						</label>
-						<div className="field">
-							<span>Pictures</span>
+							<label className="field">
+								<span>Description</span>
+								<textarea
+									{...field("description")}
+									rows={8}
+									maxLength={MAX_DESCRIPTION}
+									defaultValue={share?.description}
+									placeholder={"## Setup\n\n1. Add the action…\n2. Allow the address…"}
+								/>
+								<small id="description-hint">Optional. Markdown works: steps, lists, links. Say which actions to add, addresses to allow or settings to change.</small>
+								<Err name="description" />
+							</label>
+							{share && (
+								<label className="field">
+									<span>What changed</span>
+									<textarea {...field("changes")} rows={3} maxLength={MAX_CHANGES} placeholder="Fixed the button colour on light themes." />
+									<small id="changes-hint">Optional. A short plain note people see when an update is waiting. Kept only when the code changes.</small>
+									<Err name="changes" />
+								</label>
+							)}
+							<div className="field">
+								<span>Pictures</span>
 							<ImageField
 								name="images"
 								initial={share?.images ?? []}
 								max={6}
-								uploads={d.uploads}
 								describedBy={e.images ? "images-error" : "images-hint"}
 								invalid={!!e.images}
 							/>

@@ -46,7 +46,7 @@ export const GUIDES: Card[] = [
 		to: "/docs/custom-html",
 		icon: "apps",
 		title: "Custom HTML widgets",
-		text: "Write your own widget in HTML, CSS and JavaScript, with live values and a large editor.",
+		text: "Write your own widget in HTML, CSS and JavaScript, with live variables, actions on a tap and settings of its own.",
 		group: "build",
 	},
 	{ to: "/docs/themes", icon: "sparkle", title: "Themes", text: "Change the colors, font and corners of your screens, make your own and share it.", group: "build" },

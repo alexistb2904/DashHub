@@ -31,6 +31,42 @@ export type Sort = keyof typeof SORTS;
 export const readSort = (v: string | null): Sort => (v === "new" ? "new" : "popular");
 
 export const MAX_BYTES = 256 * 1024;
+export const MAX_DESCRIPTION = 10_000;
+export const MAX_CHANGES = 500;
+
+export function readChanges(raw: unknown): { value: string | null } | { error: string } {
+	const text = typeof raw === "string" ? raw.trim() : "";
+	if (text.length > MAX_CHANGES) return { error: `The note is limited to ${MAX_CHANGES} characters.` };
+	return { value: text || null };
+}
+
+const canon = (v: unknown): unknown =>
+	Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, canon(x)])) : v;
+
+/** The revision after an edit: one more only when the code itself changed. */
+export const nextRevision = (oldData: unknown, newData: unknown, revision: number) =>
+	JSON.stringify(canon(oldData)) === JSON.stringify(canon(newData)) ? revision : revision + 1;
+
+const SHARE_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** The `shares` query of the update check: `slug@revision` pairs, at most 100, bad ones ignored. */
+export function parseShareRevisions(raw: string | null): Map<string, number> {
+	const out = new Map<string, number>();
+	for (const pair of (raw ?? "").split(",").slice(0, 100)) {
+		const at = pair.lastIndexOf("@");
+		const slug = pair.slice(0, at);
+		const rev = pair.slice(at + 1);
+		if (at > 0 && SHARE_SLUG.test(slug) && /^[1-9]\d{0,8}$/.test(rev)) out.set(slug, Number(rev));
+	}
+	return out;
+}
+
+/** The description as stored: null when empty, or an error text when it is too long. */
+export function readDescription(raw: unknown): { value: string | null } | { error: string } {
+	const text = typeof raw === "string" ? raw.trim() : "";
+	if (text.length > MAX_DESCRIPTION) return { error: "The description is limited to 10,000 characters." };
+	return { value: text || null };
+}
 
 export const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1a1314", text: "#d8d0cd" },

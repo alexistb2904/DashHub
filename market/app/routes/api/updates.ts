@@ -1,5 +1,9 @@
+import { and, eq, inArray } from "drizzle-orm";
 import { installInfo, json, overLimit } from "../../../server/api";
 import { VERSION } from "../../../server/compat";
+import { db, shares, users } from "../../../server/db";
+import { env } from "../../../server/env";
+import { KINDS, parseShareRevisions } from "../../../server/shares";
 import type { Route } from "./+types/updates";
 
 const SLUG = /^[a-z][a-z0-9_]{1,39}$/;
@@ -30,5 +34,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 		if (installed !== -1 && installed <= target) return [];
 		return [{ slug: info.slug, title: info.title, author: info.author, url: info.url, repo: info.repo, from: have.get(info.slug), to, notice: info.notice }];
 	});
-	return json({ updates });
+	const known = parseShareRevisions(params.get("shares"));
+	const rows = known.size
+		? await db
+				.select({ slug: shares.slug, kind: shares.kind, title: shares.title, revision: shares.revision, changes: shares.changes, updatedAt: shares.updatedAt, author: users.username })
+				.from(shares)
+				.innerJoin(users, eq(users.id, shares.authorId))
+				.where(and(inArray(shares.slug, [...known.keys()]), eq(shares.blocked, false)))
+		: [];
+	const changed = rows
+		.filter((r) => r.revision > (known.get(r.slug) ?? Infinity))
+		.map((r) => ({ slug: r.slug, kind: r.kind, title: r.title, author: r.author, url: `${env.publicUrl}${KINDS[r.kind].path}/${r.slug}`, from: known.get(r.slug), to: r.revision, updatedAt: r.updatedAt.toISOString(), changes: r.changes }));
+	return json({ updates, shares: changed });
 }
