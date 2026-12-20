@@ -269,11 +269,29 @@ def _mac(fullscreen, details=False):
     name = name_of(pid)
     if not fullscreen or not name:
         return Window(name, pid=pid) if details else Window(name)
-    full = _run("osascript", "-e", 'tell application "System Events"', "-e",
-                f'get value of attribute "AXFullScreen" of front window of (first application process whose unix id is {pid})',
-                "-e", "end tell").strip()
-    state = {"true": True, "false": False}.get(full)
+    state = _ax_fullscreen(pid)
+    if state is None:
+        full = _run("osascript", "-e", 'tell application "System Events"', "-e",
+                    f'get value of attribute "AXFullScreen" of front window of (first application process whose unix id is {pid})',
+                    "-e", "end tell").strip()
+        state = {"true": True, "false": False}.get(full)
     return Window(name, state, pid) if details else Window(name, state)
+
+
+def _ax_fullscreen(pid):
+    # In process: osascript would start a process and a WindowServer client on every check.
+    try:
+        import ApplicationServices as ax
+
+        if not pid or not ax.AXIsProcessTrusted():
+            return None
+        err, window = ax.AXUIElementCopyAttributeValue(ax.AXUIElementCreateApplication(int(pid)), "AXFocusedWindow", None)
+        if err or window is None:
+            return None
+        err, value = ax.AXUIElementCopyAttributeValue(window, "AXFullScreen", None)
+        return bool(value) if not err and value is not None else None
+    except Exception:
+        return None
 
 
 def _x11(fullscreen, details=False):

@@ -80,13 +80,14 @@ async def _mac_watch():
     # slice so NSWorkspace can deliver native sleep/wake notifications.
     import asyncio
     import objc
-    from AppKit import NSWorkspace, NSWorkspaceWillSleepNotification, NSWorkspaceDidWakeNotification
+    from AppKit import NSWorkspace, NSWorkspaceWillSleepNotification, NSWorkspaceDidWakeNotification, NSWorkspaceWillPowerOffNotification
     from Foundation import NSDate, NSRunLoop
 
     center = NSWorkspace.sharedWorkspace().notificationCenter()
     tokens = []
     try:
-        for name, event in ((NSWorkspaceWillSleepNotification, "sleep"), (NSWorkspaceDidWakeNotification, "wake")):
+        for name, event in ((NSWorkspaceWillSleepNotification, "sleep"), (NSWorkspaceDidWakeNotification, "wake"),
+                            (NSWorkspaceWillPowerOffNotification, "sleep")):
             tokens.append(center.addObserverForName_object_queue_usingBlock_(name, None, None,
                            lambda _notification, event=event: _emit(event)))
         while True:
