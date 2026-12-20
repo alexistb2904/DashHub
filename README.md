@@ -101,9 +101,9 @@ Spotify, Twitch, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google 
 
 Drag a widget in, resize it, point a key at a hotkey or an app, and the screen updates while you edit. A key can run several actions in a row and branch on a condition. Automations run on their own at a set time, when a condition turns true, or when you press a keyboard shortcut or click a mouse button in any app. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md).
 
-### Dark at night, light by day
+### Make it look like you
 
-<img src="docs/media/showcase-themes.webp" alt="The same DashHub page split in two: dark on the left, light on the right" width="100%">
+<img width="3840" height="2160" alt="58ab0297-fe65-4373-abe3-719c18abfa85" src="https://github.com/user-attachments/assets/691bb38a-b96c-4b41-b0c5-70dbadb27c10" />
 
 Pick a theme, set the hours, or let it follow the sun. The accent colour is yours to choose too.
 
