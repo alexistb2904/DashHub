@@ -161,8 +161,11 @@ def check_themes(page, base):
     page.evaluate(PUT_DECK, {"theme": {"look": paper, "accent": paper["accent"], "mode": "light"}})
     page.reload()
     page.wait_for_selector("nav.rail")
-    page.evaluate("(look) => { const { state } = window.DashHub; state.value = { ...state.value, flow_theme: look }; }", ink)
+    switch = lambda theme: page.request.post(f"{base}/api/admin/run", data={"actions": [{"do": "flow.theme", "theme": theme}]})
+    assert switch("ink").ok
     wait_token(page, "--ground", ink["light"]["ground"], "an automation switches the screens to another theme")
+    assert switch("usual").ok
+    wait_token(page, "--ground", paper["light"]["ground"], "an automation puts the usual theme back")
     page.evaluate("() => { const { state } = window.DashHub; state.value = { ...state.value, flow_theme: { dashhub_theme: 1, name: 'x', accent: 'red' } }; }")
     wait_token(page, "--ground", paper["light"]["ground"], "an invalid theme from the server is ignored")
 
