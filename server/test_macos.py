@@ -760,8 +760,54 @@ def test_media():
     asyncio.run(verify())
 
 
+def test_system_apis():
+    import ctypes
+    import wave
+    from dashhub import i18n
+    from dashhub.builtin import brightness
+    from dashhub.macos import activity, player
+    from dashhub.pc import controls
+
+    assert set(macos.audio_defaults()) == {"pc", "mic"}
+    assert isinstance(ca.process_pids(ca.RECORDING), list) and isinstance(ca.process_pids(ca.PLAYING), list)
+    assert activity.camera_on() in (True, False)
+    assert activity.app_name(os.getpid()) and activity.app_names([os.getpid()]) == []
+    assert activity.responsible(os.getpid()) > 0
+    assert brightness.mac_panel() is not None and isinstance(brightness.mac_displays(), dict)
+    assert hasattr(ctypes.CDLL(controls.IOBLUETOOTH), "IOBluetoothPreferenceSetControllerPowerState")
+    assert hasattr(ctypes.CDLL(macos.LOGIN), "SACLockScreenImmediate")
+    assert i18n.mac_language() in i18n.LANGUAGES
+    with mock.patch.object(macos.xdg, "spawn") as spawn:
+        macos.run_as_admin("touch '/tmp/a b'")
+        args = spawn.call_args.args[0]
+        assert args[0] == "/usr/bin/osascript" and args[-2:] == ["--", "touch '/tmp/a b'"]
+
+    async def sounds():
+        with tempfile.TemporaryDirectory() as temp:
+            tone, broken = Path(temp) / "tone.wav", Path(temp) / "broken.mp3"
+            with wave.open(str(tone), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(22050)
+                w.writeframes(b"\0\0" * 11025)
+            broken.write_bytes(b"not a sound")
+            stop, done = await player.play_file(broken, "", 0)
+            assert await asyncio.wait_for(done, 2) is False
+            if not any(d["output"] for d in ca.devices()):
+                return
+            stop, done = await player.play_file(tone, "", 0)
+            assert not done.done()
+            assert await asyncio.wait_for(done, 5) is True
+            stop, done = await player.play_file(tone, "", 0)
+            stop()
+            assert await asyncio.wait_for(done, 1) is True
+
+    asyncio.run(sounds())
+
+
 test_input()
 test_permissions()
+test_system_apis()
 assert isinstance(machardware.controllers(), list)
 test_apps()
 test_audio()
