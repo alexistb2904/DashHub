@@ -70,6 +70,19 @@ export function testAll(state: State, conds: Cond[], join?: string): boolean {
 	return live.length > 0 && (found || run);
 }
 
+export type LookStyle = { bg?: string; textColor?: string; iconColor?: string; opacity?: string; corners?: string };
+export type Look = { name?: string; join?: "and" | "or"; conds: Cond[]; style: LookStyle };
+export const LOOK_KEYS = ["bg", "textColor", "iconColor", "opacity", "corners"] as const;
+
+// The first rule that holds dresses the widget, an empty value keeps the widget's own.
+export function lookOf<T extends Record<string, any>>(w: T, state: State): T {
+	const looks = w.looks as Look[] | undefined;
+	const rule = Array.isArray(looks) ? looks.find((r) => r && Array.isArray(r.conds) && testAll(state, r.conds, r.join)) : undefined;
+	if (!rule?.style) return w;
+	const style = Object.fromEntries(LOOK_KEYS.flatMap((k) => (rule.style[k] === undefined || rule.style[k] === "" ? [] : [[k, rule.style[k]]])));
+	return { ...w, ...style };
+}
+
 export function render(template: string, state: State): string {
 	return String(template ?? "").replace(/\{([\w.]+)\}/g, (_, path) => {
 		const v = resolve(state, path);

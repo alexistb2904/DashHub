@@ -69,14 +69,14 @@ async function destroy(rows: { id: number; deleteHash: string }[]) {
 	}
 }
 
-export async function keepUploads(owner: { extensionId: number } | { packId: number }, kept: string[]) {
-	const column = "packId" in owner ? uploads.packId : uploads.extensionId;
-	const id = "packId" in owner ? owner.packId : owner.extensionId;
+export async function keepUploads(owner: { extensionId: number } | { packId: number } | { shareId: number }, kept: string[]) {
+	const column = "packId" in owner ? uploads.packId : "shareId" in owner ? uploads.shareId : uploads.extensionId;
+	const id = "packId" in owner ? owner.packId : "shareId" in owner ? owner.shareId : owner.extensionId;
 	if (kept.length)
 		await db
 			.update(uploads)
 			.set(owner)
-			.where(and(inArray(uploads.url, kept), isNull(uploads.extensionId), isNull(uploads.packId)));
+			.where(and(inArray(uploads.url, kept), isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId)));
 	const dropped = await db
 		.select({ id: uploads.id, deleteHash: uploads.deleteHash })
 		.from(uploads)
@@ -84,11 +84,12 @@ export async function keepUploads(owner: { extensionId: number } | { packId: num
 	await destroy(dropped);
 }
 
-export async function purgeUploads(opts: { extensionIds?: number[]; packIds?: number[]; userId?: number }) {
+export async function purgeUploads(opts: { extensionIds?: number[]; packIds?: number[]; shareIds?: number[]; userId?: number }) {
 	const ids = opts.extensionIds ?? (opts.userId ? (await db.select({ id: extensions.id }).from(extensions).where(eq(extensions.authorId, opts.userId))).map((e) => e.id) : []);
 	const filters = [
 		ids.length ? inArray(uploads.extensionId, ids) : undefined,
 		opts.packIds?.length ? inArray(uploads.packId, opts.packIds) : undefined,
+		opts.shareIds?.length ? inArray(uploads.shareId, opts.shareIds) : undefined,
 		opts.userId ? eq(uploads.userId, opts.userId) : undefined,
 	].filter(Boolean);
 	if (!filters.length) return;
@@ -106,7 +107,7 @@ export async function cleanUploads() {
 		await db
 			.select({ id: uploads.id, deleteHash: uploads.deleteHash })
 			.from(uploads)
-			.where(and(isNull(uploads.extensionId), isNull(uploads.packId), lt(uploads.createdAt, dayAgo), uploadsEnabled() ? undefined : eq(uploads.deleteHash, "")))
+			.where(and(isNull(uploads.extensionId), isNull(uploads.packId), isNull(uploads.shareId), lt(uploads.createdAt, dayAgo), uploadsEnabled() ? undefined : eq(uploads.deleteHash, "")))
 			.limit(50)
 	);
 }

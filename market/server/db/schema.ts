@@ -1,9 +1,11 @@
 import type { Dependency } from "../../app/dependencies";
+import type { Flags, Preview } from "../shares";
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 export const role = pgEnum("role", ["user", "moderator", "admin"]);
 export const status = pgEnum("status", ["pending", "changes", "published", "hidden", "rejected"]);
 export const level = pgEnum("level", ["info", "warning", "danger"]);
+export const shareKind = pgEnum("share_kind", ["theme", "widget"]);
 
 const stamp = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 
@@ -177,12 +179,41 @@ export const packs = pgTable("packs", {
 	syncError: text("sync_error"),
 });
 
+/** Themes and widgets pasted on the site. Like profiles they go live without a review. */
+export const shares = pgTable(
+	"shares",
+	{
+		id: serial("id").primaryKey(),
+		kind: shareKind("kind").notNull(),
+		slug: text("slug").notNull().unique(),
+		title: text("title").notNull(),
+		summary: text("summary").notNull(),
+		tags: text("tags").array().notNull().default([]),
+		images: text("images").array().notNull().default([]),
+		data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+		flags: jsonb("flags").$type<Flags | null>(),
+		preview: jsonb("preview").$type<Preview>().notNull(),
+		authorId: integer("author_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		downloads: integer("downloads").notNull().default(0),
+		blocked: boolean("blocked").notNull().default(false),
+		blockReason: text("block_reason"),
+		notice: text("notice"),
+		noticeLevel: level("notice_level").notNull().default("info"),
+		createdAt: stamp("created_at").notNull().defaultNow(),
+		updatedAt: stamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [index().on(t.kind, t.blocked), index().on(t.authorId)]
+);
+
 /** Pictures uploaded to Imgur. The delete hash is the only way to take one down again. */
 export const uploads = pgTable("uploads", {
 	id: serial("id").primaryKey(),
 	userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
 	extensionId: integer("extension_id").references(() => extensions.id, { onDelete: "set null" }),
 	packId: integer("pack_id").references(() => packs.id, { onDelete: "set null" }),
+	shareId: integer("share_id").references(() => shares.id, { onDelete: "set null" }),
 	url: text("url").notNull().unique(),
 	deleteHash: text("delete_hash").notNull(),
 	body: text("body"),
@@ -205,3 +236,4 @@ export type User = typeof users.$inferSelect;
 export type Extension = typeof extensions.$inferSelect;
 export type Release = typeof releases.$inferSelect;
 export type Pack = typeof packs.$inferSelect;
+export type Share = typeof shares.$inferSelect;

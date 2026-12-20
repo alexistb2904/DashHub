@@ -1,10 +1,12 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { createPortal } from "preact/compat";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
-import { accentOf, deck, light, type Widget } from "../core/store";
-import { tileStyle } from "../deck/Deck";
+import { accentOf, backdrop, deck, light, type Widget } from "../core/store";
+import { customSheet } from "../core/theme";
+import { PageGrid, tileStyle } from "../deck/Deck";
 import { variableOptions } from "./Fields";
 import { Modal, Select } from "./ui";
 
@@ -143,7 +145,7 @@ function jsProblem(script: Script, line: number, col: number, message: string): 
 	return { from, to: from + Math.max(1, word), message: t("editor.code_js_error", { message }) };
 }
 
-function useProblems(code: string, frame: { current: HTMLIFrameElement | null }, ready: boolean): Problem[] {
+function useProblems(code: string, frame: { current: HTMLIFrameElement | null }, ready: boolean, css = false): Problem[] {
 	const [problems, setProblems] = useState<Problem[]>([]);
 	useEffect(() => {
 		const id = Math.random();
@@ -156,6 +158,7 @@ function useProblems(code: string, frame: { current: HTMLIFrameElement | null },
 			setProblems([...found, ...js].sort((a, b) => a.from - b.from));
 		};
 		const timer = window.setTimeout(() => {
+			if (css) return setProblems(cssProblems(code, 0));
 			({ problems: found, scripts } = checkHtml(code));
 			if (!scripts.length || !win || !ready) return setProblems(found);
 			window.addEventListener("message", reply);
@@ -165,7 +168,7 @@ function useProblems(code: string, frame: { current: HTMLIFrameElement | null },
 			clearTimeout(timer);
 			window.removeEventListener("message", reply);
 		};
-	}, [code, ready]);
+	}, [code, ready, css]);
 	return problems;
 }
 
@@ -234,7 +237,7 @@ function onKey(e: KeyboardEvent, set: (v: string) => void) {
 	}
 }
 
-function Preview({ w }: { w: Widget }) {
+export function Preview({ w }: { w: Widget }) {
 	const [shown, setShown] = useState(w);
 	useEffect(() => {
 		const id = window.setTimeout(() => setShown(w), 400);
@@ -251,12 +254,99 @@ function Preview({ w }: { w: Widget }) {
 	);
 }
 
+// The screens' own stylesheet, to read before overriding it.
+const DECK_CSS = "https://github.com/alexistb2904/DashHub/blob/main/web/src/styles/deck.css";
+const CSS_SNIPPETS: [string, string][] = [
+	["--accent-raw", "var(--accent-raw)"],
+	["--ground", "var(--ground)"],
+	["--tile", "var(--tile)"],
+	["--text", "var(--text)"],
+	["--text-2", "var(--text-2)"],
+	["--line", "var(--line)"],
+	["--r", "var(--r)"],
+	["--font", "var(--font)"],
+	[".deck", ".deck {\n  \n}"],
+	[".rail", ".rail {\n  \n}"],
+	[".rail-btn.on", ".rail-btn.on {\n  \n}"],
+	[".tile", ".tile {\n  \n}"],
+	['.tile[data-type="clock"]', '.tile[data-type="clock"] {\n  \n}'],
+	[".key-label", ".key-label {\n  \n}"],
+];
+
+// The page root of the screens is the preview's box here: :root, html and body rules land on it.
+// :host goes there too: it is the one selector that would reach out of the shadow root and lay the preview over the editor.
+const onStage = (css: string) =>
+	customSheet(css)
+		.replace(/:host\b/gi, ".css-stage")
+		.replace(/(^|[\s,{}])(:root|html|body)(?=[\s,{.:#[>~+]|$)/g, "$1.css-stage");
+
+// A copy of the screens in a shadow root: the CSS being typed dresses it and nothing else of the editor.
+function CssPreview({ css }: { css: string }) {
+	const host = useRef<HTMLDivElement>(null);
+	const [root, setRoot] = useState<ShadowRoot | null>(null);
+	const [shown, setShown] = useState(css);
+	useEffect(() => {
+		const id = window.setTimeout(() => setShown(css), 300);
+		return () => clearTimeout(id);
+	}, [css]);
+	useLayoutEffect(() => {
+		const shadow = host.current!.shadowRoot ?? host.current!.attachShadow({ mode: "open" });
+		for (const sheet of document.querySelectorAll('link[rel="stylesheet"], style')) shadow.appendChild(sheet.cloneNode(true));
+		setRoot(shadow);
+	}, []);
+	const d = deck.value!;
+	const page = d.pages.find((p) => !p.target) ?? d.pages[0];
+	const scale = 0.42;
+	return (
+		<div ref={host} class="code-preview css-preview" style={{ aspectRatio: "1024 / 600" }}>
+			{root &&
+				createPortal(
+					<>
+						<style>{`:host{display:block;overflow:hidden;border-radius:12px}${onStage(shown)}`}</style>
+						<div
+							class={`hub css-stage deck-tint${backdrop(d.theme) ? " photo" : ""}`}
+							data-light={light.value ? "" : undefined}
+							inert
+							style={{ width: "1024px", height: "600px", transform: `scale(${scale})`, "--k": scale, "--accent-raw": accentOf(d.theme), ...backdrop(d.theme) }}>
+							<nav class="rail">
+								{d.pages
+									.filter((p) => !p.target)
+									.slice(0, 5)
+									.map((p) => (
+										<span key={p.id} class={`rail-btn${p === page ? " on" : ""}`}>
+											<Icon name={p.icon} size={24} />
+										</span>
+									))}
+							</nav>
+							<PageGrid page={page} live={false} />
+						</div>
+					</>,
+					root as unknown as Element
+				)}
+		</div>
+	);
+}
+
 const PREVIEW_KEY = "dashhub.code-preview";
 
-function CodeModal({ label, value, values, set, onClose }: { label: string; value: string; values: Record<string, any>; set: (v: string) => void; onClose: () => void }) {
+function CodeModal({
+	label,
+	value,
+	values,
+	set,
+	onClose,
+	css = false,
+}: {
+	label: string;
+	value: string;
+	values: Record<string, any>;
+	set: (v: string) => void;
+	onClose: () => void;
+	css?: boolean;
+}) {
 	const area = useRef<HTMLTextAreaElement>(null);
 	const gutter = useRef<HTMLDivElement>(null);
-	const canPreview = Boolean(values.type);
+	const canPreview = css || Boolean(values.type);
 	const [preview, setPreview] = useState(() => canPreview && localStorage.getItem(PREVIEW_KEY) !== "0");
 	const toggle = () => {
 		localStorage.setItem(PREVIEW_KEY, preview ? "0" : "1");
@@ -266,7 +356,7 @@ function CodeModal({ label, value, values, set, onClose }: { label: string; valu
 	const checker = useRef<HTMLIFrameElement>(null);
 	const marks = useRef<HTMLDivElement>(null);
 	const [ready, setReady] = useState(false);
-	const problems = useProblems(value, checker, ready);
+	const problems = useProblems(value, checker, ready, css);
 	const lineOf = (at: number) => value.slice(0, at).split("\n").length;
 	const bad = new Map<number, string>();
 	for (const p of problems) bad.set(lineOf(p.from), [bad.get(lineOf(p.from)), p.message].filter(Boolean).join("\n"));
@@ -282,7 +372,7 @@ function CodeModal({ label, value, values, set, onClose }: { label: string; valu
 		const el = area.current;
 		if (!path || !el) return;
 		const { selectionStart: a, selectionEnd: b } = el;
-		const text = variableText(el.value.slice(0, a), path);
+		const text = css ? path : variableText(el.value.slice(0, a), path);
 		edit(el, text, a, b, [a + text.length, a + text.length], set);
 	};
 	const format = () => {
@@ -305,11 +395,29 @@ function CodeModal({ label, value, values, set, onClose }: { label: string; valu
 			onClose={onClose}
 			footer={
 				<>
-					<Select value="" label={t("editor.code_insert_variable")} placeholder={t("editor.code_insert_variable")} options={variableOptions()} onChange={insert} />
-					<button type="button" class="btn" onClick={format}>
-						<Icon name="sparkle" size={14} />
-						{t("editor.code_format")}
-					</button>
+					{css ? (
+						<>
+							<Select
+								value=""
+								label={t("settings.custom_css_insert")}
+								placeholder={t("settings.custom_css_insert")}
+								options={CSS_SNIPPETS.map(([label, value]) => ({ value, label }))}
+								onChange={insert}
+							/>
+							<a class="btn ghost" href={DECK_CSS} target="_blank" rel="noopener noreferrer">
+								<Icon name="external" size={14} />
+								{t("settings.custom_css_source")}
+							</a>
+						</>
+					) : (
+						<>
+							<Select value="" label={t("editor.code_insert_variable")} placeholder={t("editor.code_insert_variable")} options={variableOptions()} onChange={insert} />
+							<button type="button" class="btn" onClick={format}>
+								<Icon name="sparkle" size={14} />
+								{t("editor.code_format")}
+							</button>
+						</>
+					)}
 					<span class="spacer" role="status">
 						{first && (
 							<button
@@ -363,9 +471,9 @@ function CodeModal({ label, value, values, set, onClose }: { label: string; valu
 							}}
 						/>
 					</div>
-					<iframe ref={checker} hidden srcdoc={CHECKER} sandbox="allow-scripts" onLoad={() => setReady(true)} />
+					{!css && <iframe ref={checker} hidden srcdoc={CHECKER} sandbox="allow-scripts" onLoad={() => setReady(true)} />}
 				</div>
-				{preview && <Preview w={values as Widget} />}
+				{preview && (css ? <CssPreview css={value} /> : <Preview w={values as Widget} />)}
 			</div>
 		</Modal>
 	);
@@ -390,6 +498,32 @@ export function CodeField({ id, label, value, values, set }: { id: string; label
 				{t("editor.code_open_editor")}
 			</button>
 			{open && <CodeModal label={label} value={value} values={values} set={set} onClose={() => setOpen(false)} />}
+		</>
+	);
+}
+
+// The custom CSS of the screens: the same editor as the HTML widget, with the screens previewed beside it.
+export function CssField({ id, label, value, set }: { id: string; label: string; value: string; set: (v: string) => void }) {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<textarea
+				id={id}
+				class="code-small"
+				rows={6}
+				value={value}
+				spellcheck={false}
+				wrap="off"
+				aria-label={label}
+				placeholder={".tile {\n  border: 1px solid var(--line);\n}"}
+				onInput={(e) => set(e.currentTarget.value)}
+				onKeyDown={(e) => onKey(e, set)}
+			/>
+			<button type="button" class="btn code-open" onClick={() => setOpen(true)}>
+				<Icon name="fullscreen" size={14} />
+				{t("editor.code_open_editor")}
+			</button>
+			{open && <CodeModal css label={label} value={value} values={{}} set={set} onClose={() => setOpen(false)} />}
 		</>
 	);
 }

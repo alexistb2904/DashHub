@@ -1,4 +1,5 @@
-import { cached } from "./cache";
+import { getUser, canModerate } from "./auth";
+import { cached, limited, tooMany } from "./cache";
 import { advise } from "./compat";
 import { getExtension, listReleases } from "./catalog";
 import { dashhub } from "./dashhub";
@@ -11,6 +12,15 @@ export const json = (data: unknown, init: ResponseInit = {}) =>
 		...init,
 		headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "public, max-age=60", ...init.headers },
 	});
+
+export const LIST_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
+export const PRIVATE = "private, no-store";
+
+/** A 429 once an address goes past its share of the bucket. Moderators pass, and the session is only read once the limit is hit. */
+export async function overLimit(request: Request, bucket: string, max: number) {
+	if (!limited(request, bucket, max)) return null;
+	return canModerate(await getUser(request)) ? null : tooMany();
+}
 
 export const installInfo = (slug: string, app: string | null) => cached(`info:${slug}:${app}`, 60_000, () => loadInstallInfo(slug, app));
 

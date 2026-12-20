@@ -73,6 +73,9 @@ export default function Packs({ loaderData: d }: Route.ComponentProps) {
 						Layouts other people built in DashHub. Download one, then import it from the Profiles panel. They go live without a review, so check what a profile does
 						before you use it.
 					</p>
+					<p className="hint">
+						New here? Read the <Link to="/docs/profiles">profile guide</Link>.
+					</p>
 				</div>
 				<Link className="button primary" to="/profiles/submit">
 					<Icon name="upload" />

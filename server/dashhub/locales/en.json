@@ -698,5 +698,17 @@
   "core.busiest_apps": "Busiest apps",
   "core.sort_by": "Sort by",
   "core.rows_shown": "Rows shown",
-  "core.cpu_cores": "CPU cores"
+  "core.cpu_cores": "CPU cores",
+  "core.switch_theme": "Switch theme",
+  "core.theme": "Theme",
+  "core.usual_theme": "Usual theme",
+  "core.this_theme_no_longer_exists": "This theme no longer exists.",
+  "core.font_not_installed": "This font isn't installed on this PC.",
+  "core.font_too_large": "This font file is too big. The limit is 5 MB.",
+  "core.font_not_a_font": "This file isn't a font. Use a .woff2, .woff, .ttf or .otf file.",
+  "core.widget_code_invalid": "This isn't widget code. Copy it again from DashHub or the store.",
+  "core.widget_code_too_large": "This widget code is too big. The limit is 256 KB.",
+  "core.widget_code_newer": "This widget was made for a newer DashHub. Update DashHub to add it.",
+  "core.widget_code_needs_extension": "This widget needs the {name} extension. Install it from the store, then paste the code again.",
+  "core.widget_code_unknown_type": "This version of DashHub doesn't know the widget type \"{type}\". Update DashHub to add it."
 }

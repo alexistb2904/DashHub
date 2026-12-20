@@ -6,7 +6,7 @@ import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
 import { activeProfile, landingPage, pagesOf, restoreChoice, START, switchProfile, type Choice, type Profile } from "./profiles";
 import { flat, flatten, RELATIVE, shift } from "./oklch";
-import { lightAt, type Theme } from "./theme";
+import { asLook, customSheet, lightAt, lookSheet, pickAccent, plainColor, type Look, type Theme } from "./theme";
 
 export type Action = { do: string; [key: string]: any };
 export type Rule = {
@@ -45,6 +45,7 @@ export type ApiSource = {
 };
 export type Deck = {
 	theme: Theme;
+	themes?: Look[];
 	idle: Idle;
 	checks?: "minimal" | "light" | "balanced" | "fast" | "custom";
 	checks_custom?: { automations?: number; system?: number; focus?: number };
@@ -720,7 +721,7 @@ export function paint(bg: string) {
 }
 
 export function ink(picked?: string, fill = false) {
-	if (!picked) return {};
+	if (!picked || !plainColor(picked)) return {};
 	const bg = paint(picked);
 	const tone = (dark: number, light: number, c = 0.01) =>
 		RELATIVE ? `oklch(from ${bg} clamp(${dark}, calc((0.56 - l) * 999), ${light}) ${c} h)` : shift(flat(bg), (l) => [l < 0.56 ? light : dark, c]);
@@ -758,7 +759,8 @@ export function onPhoto(name: unknown, dim: number) {
 }
 
 // A text colour the owner picked is kept as is, the secondary text is the same colour a little fainter.
-export const textInk = (color?: string) => (color ? { "--text": color, "--text-2": RELATIVE ? `color-mix(in srgb, ${color} 72%, transparent)` : color, color } : {});
+export const textInk = (color?: string) =>
+	color && plainColor(color) ? { "--text": color, "--text-2": RELATIVE ? `color-mix(in srgb, ${color} 72%, transparent)` : color, color } : {};
 
 export function backdrop(theme?: Theme) {
 	const url = photoUrl(theme?.image);
@@ -843,8 +845,55 @@ export const systemLight = computed(() => appearance.value?.light ?? deviceLight
 const minute = signal(0);
 setInterval(() => minute.value++, 20000);
 export const light = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (state.value as any).weather?.sky, systemLight.value)));
-// The editor wears this computer's light or dark choice. The screens' own shows in its previews, through .deck-tint.
+// The editor wears the screens' light or dark mode. Left on the default, it keeps this computer's, so a light desktop does not open a dark editor.
 effect(() => {
-	if (editing.value) applyMode(systemLight.value ? "light" : "dark");
+	if (editing.value) applyMode((deck.value?.theme.mode ? light.value : systemLight.value) ? "light" : "dark");
 	else if (deck.value) applyMode(light.value ? "light" : "dark");
+});
+
+export const lookOverride = computed(() => asLook((state.value as any).flow_theme));
+const lookStyle = document.head.appendChild(document.createElement("style"));
+const customStyle = document.head.appendChild(document.createElement("style"));
+const SAFE = new URLSearchParams(location.search).has("safe");
+effect(() => {
+	const look = editing.value ? asLook(deck.value?.theme.look) : (lookOverride.value ?? asLook(deck.value?.theme.look));
+	// ?safe drops the theme too: it is the way back from one that left the page unreadable.
+	const css = SAFE ? "" : lookSheet(look, editing.value);
+	if (lookStyle.textContent !== css) lookStyle.textContent = css;
+});
+effect(() => {
+	const th = deck.value?.theme;
+	const css = editing.value || SAFE || th?.cssOff ? "" : customSheet(lookOverride.value?.css ?? th?.css);
+	if (customStyle.textContent !== css) customStyle.textContent = css;
+});
+
+// Apart from ambient, which the music players own: their tint, when on, wins over this one.
+export const autoAccent = signal<string | null>(null);
+const picked = new Map<string, string | null>();
+const autoSource = computed(() => {
+	const th = deck.value?.theme;
+	if (editing.value || !th?.auto) return "";
+	const media = (state.value as any).media;
+	if (th.auto === "music" && media?.has && media.title) return `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}`;
+	return photoUrl(th.image) ?? "";
+});
+effect(() => {
+	const url = autoSource.value;
+	if (!url || picked.has(url)) return void (autoAccent.value = picked.get(url) ?? null);
+	const img = new Image();
+	img.src = url;
+	img.decode()
+		.then(
+			() => {
+				const pen = Object.assign(document.createElement("canvas"), { width: 32, height: 32 }).getContext("2d", { willReadFrequently: true })!;
+				pen.drawImage(img, 0, 0, 32, 32);
+				return pickAccent(pen.getImageData(0, 0, 32, 32).data) ?? null;
+			},
+			() => null
+		)
+		.then((color) => {
+			if (picked.size >= 50) picked.delete(picked.keys().next().value!);
+			picked.set(url, color);
+			if (autoSource.value === url) autoAccent.value = color;
+		});
 });

@@ -122,7 +122,7 @@ def clean(cfg):
     for key in ("from", "to"):
         if not (isinstance(theme.get(key), str) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", theme[key])):
             theme.pop(key, None)
-    if not (isinstance(theme.get("image"), str) and photos.NAME.fullmatch(theme["image"])):
+    if not (isinstance(theme.get("image"), str) and photos.IMAGE.fullmatch(theme["image"])):
         theme.pop("image", None)
         theme.pop("dim", None)
     elif "dim" in theme:
@@ -322,13 +322,13 @@ def _idle(cfg):
     for key in ("bg", "bg2"):
         if not (isinstance(idle.get(key), str) and COLOR.fullmatch(idle[key])):
             idle.pop(key, None)
-    if isinstance(idle.get("image"), str) and photos.NAME.fullmatch(idle["image"]):
+    if isinstance(idle.get("image"), str) and photos.IMAGE.fullmatch(idle["image"]):
         idle["dim"] = float(_number(idle.get("dim"), 0, 0.8, 0.35))
     else:
         idle.pop("image", None)
         idle.pop("dim", None)
     shown = idle.get("photos")
-    idle["photos"] = [n for n in shown if isinstance(n, str) and photos.NAME.fullmatch(n)][:200] if isinstance(shown, list) else []
+    idle["photos"] = [n for n in shown if isinstance(n, str) and photos.IMAGE.fullmatch(n)][:200] if isinstance(shown, list) else []
     if not idle["photos"]:
         idle.pop("photos")
     if (every := _number(idle.get("every"), 3, 3600, None)) is None:

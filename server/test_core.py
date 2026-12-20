@@ -618,6 +618,37 @@ async def extension_check():
 asyncio.run(extension_check())
 
 
+async def shared_themes():
+    class Res:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_): pass
+        def raise_for_status(self): pass
+        async def json(self): return {"items": [{"slug": "night-owl-7341", "title": "Night owl"}, "junk", {"title": "no slug"}]}
+
+    host = mock.Mock()
+    host.http.get = mock.Mock(return_value=Res())
+    app = web.Application()
+    app["host"] = host
+    for _ in range(2):
+        res = await extensions.share_list(make_mocked_request("GET", "/api/admin/shares?kind=theme", app=app))
+        assert [i["slug"] for i in json.loads(res.body)["items"]] == ["night-owl-7341"]
+    assert host.http.get.call_count == 1, "the list is cached"
+    for bad in ("?kind=extension", ""):
+        try:
+            await extensions.share_list(make_mocked_request("GET", f"/api/admin/shares{bad}", app=app))
+            raise AssertionError(bad)
+        except web.HTTPBadRequest:
+            pass
+    for slug in ("../admin", "UPPER", "a" * 65):
+        try:
+            await extensions.share_get(make_mocked_request("GET", "/api/admin/shares/x", app=app, match_info={"slug": slug}))
+            raise AssertionError(slug)
+        except web.HTTPNotFound:
+            pass
+
+asyncio.run(shared_themes())
+
+
 async def notification_tap():
     from aiohttp.test_utils import TestClient, TestServer
 

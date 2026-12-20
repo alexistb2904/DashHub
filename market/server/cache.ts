@@ -11,6 +11,8 @@ export function cached<T>(key: string, ms: number, load: () => Promise<T>): Prom
 	return value;
 }
 
+export const forget = (prefix: string) => [...store.keys()].forEach((k) => k.startsWith(prefix) && store.delete(k));
+
 const hits = new Map<string, { at: number; n: number }>();
 
 // The proxy appends the real address last, earlier entries come from the client.

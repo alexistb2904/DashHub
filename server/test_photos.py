@@ -23,6 +23,9 @@ def test_store():
     assert photos.NAME.fullmatch(name) and name.endswith(".png") and photos.find(name).read_bytes() == PNG
     assert photos.store(PNG) == name
     assert photos.store(WEBP).endswith(".webp")
+    font = photos.store(b"wOF2" + b"font-bytes-918273645" * 8)
+    assert font.endswith(".woff2") and photos.find(font) and not photos.IMAGE.fullmatch(font), "a theme font is kept, never taken for an image"
+    assert photos.store(b"OTTO" + b"x" * 64).endswith(".otf") and photos.store(b"\x00\x01\x00\x00" + b"y" * 64).endswith(".ttf")
     for bad in (b"<svg xmlns='http://www.w3.org/2000/svg'/>", b"", b"GIF8"):
         try:
             photos.store(bad)

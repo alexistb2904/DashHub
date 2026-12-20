@@ -7,11 +7,12 @@ import hashlib
 import json
 import os
 import re
+import struct
 from urllib.parse import urlencode
 
 from aiohttp import web
 
-from .. import deck, devices, i18n, photos, profiles
+from .. import deck, devices, fonts, i18n, photos, profiles, themes, widget_code
 from ..builtin.sound import SOUNDS, wav
 from ..paths import ICONS, raw_settings
 from ..apps import app_icon, browse_program, process_for, process_list, running_apps
@@ -166,6 +167,56 @@ async def profile_choices(req):
     return web.json_response([{"value": p["id"], "label": p.get("name") or p["id"], "icon": p.get("icon") or "layers"} for p in cfg.get("profiles") or []])
 
 
+@routes.get("/api/admin/themes")
+async def theme_list(req):
+    return web.json_response(themes.BUILTIN)
+
+
+@routes.get("/api/admin/theme-choices")
+async def theme_choices(req):
+    cfg = _server_deck(req) or _host(req).deck
+    return web.json_response([{"value": "usual", "label": i18n.t("core.usual_theme"), "icon": "undo"},
+                              *({"value": t["id"], "label": t.get("name") or t["id"], "icon": "palette"} for t in themes.every(cfg))])
+
+
+@routes.get("/api/admin/fonts")
+async def font_list(req):
+    found = await asyncio.to_thread(fonts.installed)
+    return web.json_response([{"value": name, "label": name} for name in sorted(found, key=str.casefold)])
+
+
+@routes.post("/api/admin/fonts")
+async def font_upload(req):
+    data = await req.clone(client_max_size=photos.MAX_BYTES + 1).read()
+    try:
+        found = fonts.names(data)
+        # A WOFF keeps its names compressed: its family is the file name the editor sends.
+        if not found and photos.kind(data) not in ("woff", "woff2"):
+            raise ValueError
+        name = await asyncio.to_thread(photos.store, data)
+    except photos.TooLarge:
+        raise web.HTTPRequestEntityTooLarge(photos.MAX_BYTES, len(data), text=i18n.t("core.font_too_large")) from None
+    except photos.Full:
+        raise web.HTTPInsufficientStorage(text=i18n.t("core.photo_too_many")) from None
+    except (ValueError, struct.error):
+        raise web.HTTPUnsupportedMediaType(text=i18n.t("core.font_not_a_font")) from None
+    return web.json_response({"name": name, "family": found[0] if found else None})
+
+
+@routes.post("/api/admin/fonts/use")
+async def font_use(req):
+    try:
+        family = (await req.json())["family"]
+        name = await asyncio.to_thread(fonts.store, family)
+    except (ValueError, KeyError, TypeError, LookupError, OSError):
+        raise web.HTTPNotFound(text=i18n.t("core.font_not_installed")) from None
+    except photos.TooLarge:
+        raise web.HTTPRequestEntityTooLarge(photos.MAX_BYTES, 0, text=i18n.t("core.font_too_large")) from None
+    except photos.Full:
+        raise web.HTTPInsufficientStorage(text=i18n.t("core.photo_too_many")) from None
+    return web.json_response({"name": name, "family": fonts.find(family)})
+
+
 @routes.get("/api/admin/server-actions")
 async def server_actions(req):
     mirror = _host(req).mirror
@@ -292,6 +343,34 @@ async def import_profile(req):
     except (ConnectionError, TimeoutError):
         raise web.HTTPServiceUnavailable(text=i18n.t("core.server_no_answer")) from None
     return web.json_response({"ok": True, "profile": pid, "deck": cfg if remote else host.deck, "rev": rev})
+
+
+async def _widget_code_body(req):
+    try:
+        body = await req.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text=i18n.t("core.widget_code_invalid"))
+    return body
+
+
+@routes.post("/api/admin/widget-code/export")
+async def widget_code_export(req):
+    body = await _widget_code_body(req)
+    try:
+        return web.json_response(widget_code.export(body.get("widget"), _host(req), body.get("name")))
+    except ValueError as e:
+        raise web.HTTPBadRequest(text=str(e)) from None
+
+
+@routes.post("/api/admin/widget-code/check")
+async def widget_code_check(req):
+    body = await _widget_code_body(req)
+    try:
+        return web.json_response(widget_code.check(body.get("code"), _host(req)))
+    except ValueError as e:
+        raise web.HTTPBadRequest(text=str(e)) from None
 
 
 @routes.post("/api/admin/run")

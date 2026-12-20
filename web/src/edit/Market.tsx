@@ -4,7 +4,11 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { restartAndOpen } from "../core/server";
 import { say } from "../core/store";
+import { ThemeStore, themesWanted } from "./Themes";
 import { Modal } from "./ui";
+import { WidgetStore } from "./WidgetCode";
+
+const SHELVES = { extensions: ["puzzle", "editor.extensions"], themes: ["palette", "settings.themes"], widgets: ["grid", "editor.widgets"] } as const;
 
 type Dependency = { kind: "extension"; slug: string; title: string; url: string; available: boolean; installed?: boolean } | { kind: "app"; name: string; url: string };
 type Release = { tag: string; version: string; dashhub: string; published_at: string; notes: string; download: string };
@@ -116,6 +120,11 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 	const [doneName, setDoneName] = useState("");
 	const [dragging, setDragging] = useState(false);
 	const picker = useRef<HTMLInputElement>(null);
+	const [shelf, setShelf] = useState<"extensions" | "themes" | "widgets">(() => {
+		const wanted = themesWanted.peek() && !initial;
+		themesWanted.value = false;
+		return wanted ? "themes" : "extensions";
+	});
 
 	const load = () => {
 		setListFailed(false);
@@ -218,6 +227,49 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 	);
 	const Heading = onInstalled ? "h1" : "h3";
 
+	const shelfBar = !onInstalled && (
+		<div class="segmented mk-shelf" role="tablist" aria-label={t("editor.market_get")}>
+			{(["extensions", "themes", "widgets"] as const).map((id) => (
+				<button type="button" key={id} role="tab" class={shelf === id ? "on" : ""} aria-selected={shelf === id} onClick={() => setShelf(id)}>
+					<Icon name={SHELVES[id][0]} size={16} />
+					<span>{t(SHELVES[id][1])}</span>
+				</button>
+			))}
+		</div>
+	);
+	if (shelf === "widgets")
+		return (
+			<div class="ext-detail mk">
+				<header class="ext-head">
+					<span class="lib-key">
+						<Icon name="grid" size={24} />
+					</span>
+					<div class="ext-title">
+						<Heading>{t("editor.widget_store")}</Heading>
+						<p>{t("editor.widget_store_trust")}</p>
+					</div>
+					{shelfBar}
+				</header>
+				<WidgetStore />
+			</div>
+		);
+	if (shelf === "themes")
+		return (
+			<div class="ext-detail mk">
+				<header class="ext-head">
+					<span class="lib-key">
+						<Icon name="palette" size={24} />
+					</span>
+					<div class="ext-title">
+						<Heading>{t("settings.themes")}</Heading>
+						<p>{t("settings.theme_store_trust")}</p>
+					</div>
+					{shelfBar}
+				</header>
+				<ThemeStore />
+			</div>
+		);
+
 	return (
 		<div class="ext-detail mk">
 			<header class="ext-head">
@@ -228,6 +280,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 					<Heading>{t("editor.market_get")}</Heading>
 					<p>{t("editor.market_trust")}</p>
 				</div>
+				{shelfBar}
 			</header>
 
 			<form

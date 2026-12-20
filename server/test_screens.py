@@ -21,6 +21,23 @@ assert flow.prev_page() == {"client": [{"do": "flow.page", "page": "prev"}]}
 assert flow.profile_on("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": True}]}
 assert flow.profile_off("game") == {"client": [{"do": "flow.profile", "profile": "game", "on": False}]}
 
+from dashhub import themes  # noqa: E402
+
+assert len(themes.BUILTIN) >= 4 and all(t["dashhub_theme"] == 1 and t["dark"] and t["light"] for t in themes.BUILTIN)
+mine = {"dashhub_theme": 1, "id": "arcade-night-432197", "name": "Arcade", "accent": "#ff3366"}
+published = []
+flow.host = SimpleNamespace(deck={"themes": [mine, {"id": "ink", "name": "Fake ink"}, "junk"]}, set_state=lambda k, v: published.append((k, v)))
+flow.theme("arcade-night-432197")
+flow.theme("ink")
+flow.theme("usual")
+assert published == [("flow_theme", mine), ("flow_theme", themes.find({}, "ink")), ("flow_theme", None)], published
+assert published[1][1]["name"] == "Ink", "a saved theme never shadows a built-in one"
+try:
+    flow.theme("gone-theme-918273")
+    raise AssertionError("a missing theme is refused")
+except ValueError:
+    pass
+
 DECK = {"pages": [{"id": "p1", "name": "Home"}, {"id": "p2", "name": "Music"}], "profiles": [{"id": "game", "name": "Gaming"}]}
 assert screens.clean({"page": "p2", "profile": "game", "asleep": False}, DECK) == {
     "page": "p2", "page_name": "Music", "profile": "game", "profile_name": "Gaming", "asleep": False, "hidden": False}

@@ -1,6 +1,7 @@
 # Needs web/dist (pnpm build) and Playwright with Chromium (default) or WebKit. Opt-in extensions are turned on, since one of them broke 0.3.0.
-import json
 import base64
+import json
+import re
 import io
 import socket
 import subprocess
@@ -110,6 +111,109 @@ def check_contrast(page, where):
     assert seen["light"] and seen["scheme"] == "light", f"{where}: light mode gives a light ground: {seen}"
     low = {k: round(v, 2) for k, v in seen["pairs"].items() if v < 4.5}
     assert not low, f"{where}: text under 4.5:1 in light mode: {low}"
+
+
+PUT_DECK = """async (change) => {
+  const { deck } = window.DashHub;
+  const next = structuredClone(deck.value);
+  for (const k of change.drop ?? []) delete next.theme[k];
+  Object.assign(next.theme, change.theme ?? {});
+  if ("themes" in change) next.themes = change.themes;
+  const r = await fetch("/api/admin/deck", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, rev: null }) });
+  if (!r.ok) throw new Error(await r.text());
+}"""
+THEME_KEYS = ["mode", "look", "previous", "css", "cssOff", "auto", "image", "dim"]
+
+
+def wait_token(page, name, value, where):
+    try:
+        page.wait_for_function("([n, v]) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() === v", arg=[name, value], timeout=10000)
+    except Exception:
+        seen = page.evaluate("(n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()", name)
+        raise AssertionError(f"{where}: {name} is {seen!r}, not {value!r}") from None
+
+
+def check_themes(page, base):
+    page.goto(f"{base}/edit")
+    page.wait_for_selector(".ed-grid")
+    looks = page.evaluate("fetch('/api/admin/themes').then((r) => r.json())")
+    paper, ink = (next(look for look in looks if look["id"] == want) for want in ("paper", "ink"))
+    page.evaluate(PUT_DECK, {"drop": THEME_KEYS, "themes": []})
+    page.reload()
+    page.wait_for_selector(".ed-grid")
+
+    page.locator(".ed-top").get_by_role("button", name="Theme", exact=True).click()
+    page.locator(".look-pop .look-opt", has_text="Paper").click()
+    wait_token(page, "--ground", paper["dark"]["ground"], "two clicks put Paper on the editor")
+    page.wait_for_selector(".save.saved")
+    page.goto(f"{base}/")
+    page.wait_for_selector("nav.rail")
+    wait_token(page, "--ground", paper["dark"]["ground"], "the hub wears Paper")
+    assert "Palatino" in page.evaluate("getComputedStyle(document.body).fontFamily"), "the theme's font reaches the hub"
+
+    for look in looks:
+        page.evaluate(PUT_DECK, {"theme": {"look": look, "accent": look["accent"], "mode": "light"}})
+        page.reload()
+        page.wait_for_selector("nav.rail")
+        wait_token(page, "--ground", look["light"]["ground"], f"{look['id']} in light mode")
+        check_contrast(page, f"theme {look['id']}")
+
+    page.evaluate(PUT_DECK, {"theme": {"look": paper, "accent": paper["accent"], "mode": "light"}})
+    page.reload()
+    page.wait_for_selector("nav.rail")
+    page.evaluate("(look) => { const { state } = window.DashHub; state.value = { ...state.value, flow_theme: look }; }", ink)
+    wait_token(page, "--ground", ink["light"]["ground"], "an automation switches the screens to another theme")
+    page.evaluate("() => { const { state } = window.DashHub; state.value = { ...state.value, flow_theme: { dashhub_theme: 1, name: 'x', accent: 'red' } }; }")
+    wait_token(page, "--ground", paper["light"]["ground"], "an invalid theme from the server is ignored")
+
+    # Built here: WebKit on the Intel Mac runner draws no PNG from a canvas.
+    png = io.BytesIO()
+    Image.new("RGB", (64, 64), (0x1E, 0x5A, 0xDC)).save(png, "PNG")
+    sent = page.request.post(f"{base}/api/admin/photo", data=png.getvalue(), headers={"Content-Type": "image/png"})
+    assert sent.ok, sent.text()
+    photo = sent.json()["name"]
+    page.evaluate(PUT_DECK, {"theme": {"image": photo, "auto": "photo"}})
+    page.reload()
+    page.wait_for_selector("nav.rail")
+    page.wait_for_function("[\"#1e5adc\", \"rgb(30, 90, 220)\"].includes(getComputedStyle(document.documentElement).getPropertyValue(\"--accent-raw\").trim())", timeout=10000)
+    check_contrast(page, "accent from the background photo")
+    page.evaluate(PUT_DECK, {"drop": ["auto", "image"]})
+
+    page.evaluate(PUT_DECK, {"theme": {"css": "@import url(https://example.invalid/x.css); body { visibility: hidden }"}})
+    page.reload()
+    page.wait_for_function("getComputedStyle(document.body).visibility === 'hidden'")
+    assert "@import" not in page.evaluate("[...document.querySelectorAll('style')].map((s) => s.textContent).join('')"), "custom CSS never loads anything"
+    page.goto(f"{base}/?safe")
+    page.wait_for_selector("nav.rail")
+    assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "?safe skips the custom CSS"
+    page.goto(f"{base}/edit")
+    page.wait_for_selector(".ed-grid")
+    assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "the editor never wears the custom CSS"
+    page.evaluate(PUT_DECK, {"theme": {"cssOff": True}})
+    page.goto(f"{base}/")
+    page.wait_for_selector("nav.rail")
+    assert page.evaluate("getComputedStyle(document.body).visibility") == "visible", "the switch turns the custom CSS off"
+    page.evaluate(PUT_DECK, {"drop": ["mode"]})
+
+    page.goto(f"{base}/edit")
+    page.wait_for_selector(".ed-grid")
+    page.get_by_role("button", name="Extensions", exact=True).click()
+    page.get_by_role("tab", name="Store", exact=True).click()
+    page.get_by_role("tab", name="Themes", exact=True).click()
+    page.wait_for_selector(".look-cards .look-card >> nth=5")
+    picker = page.locator(".look-store input[type=file]")
+    picker.set_input_files({"name": "broken.json", "mimeType": "application/json", "buffer": b"{not json"})
+    page.locator(".look-store [role=alert]").wait_for()
+    picker.set_input_files({"name": "evil.json", "mimeType": "application/json",
+                            "buffer": json.dumps({"dashhub_theme": 1, "name": "Evil", "accent": "#fff", "dark": {"ground": "#000", "tile": "#111", "text": "red;}body{display:none"}}).encode()})
+    page.locator(".look-store [role=alert]").wait_for()
+    arcade = {"dashhub_theme": 1, "name": "Arcade 432197", "accent": "#ff3366", "dark": {"ground": "#0a0410", "tile": "#1a0b26", "text": "#f4e9ff"}}
+    picker.set_input_files({"name": "arcade.json", "mimeType": "application/json", "buffer": json.dumps(arcade).encode()})
+    page.locator(".look-card", has_text="Arcade 432197").wait_for()
+    wait_token(page, "--ground", "#0a0410", "an imported theme is applied")
+    page.keyboard.press("Escape")
+    page.evaluate(PUT_DECK, {"drop": THEME_KEYS, "themes": []})
+    print("themes: two-click picker, hub, light contrast, automation, custom CSS, import")
 
 
 def check_agent_conversation(page, data):
@@ -256,6 +360,106 @@ def check_hold_slider(page, base):
     print("sliders: replacement names both sliders, and Shift+Enter opens and focuses the slider without a tap")
 
 
+# WebKit on Windows fires no contextmenu for a right click, so the event is sent as the browser would.
+MENU_AT = """(el, [dx, dy]) => { const r = el.getBoundingClientRect();
+  el.dispatchEvent(new MouseEvent("contextmenu", { clientX: r.left + dx, clientY: r.top + dy, bubbles: true, cancelable: true, button: 2 })); }"""
+
+
+def check_widget_code(page, base):
+    # Once trusted, the shared widget really calls its made-up addresses: they answer here, with no name to look up.
+    page.route(re.compile(r"^https?://[a-z]+-884213\.invalid/"), lambda route: route.fulfill(status=204))
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    secret = "shutdown-918273-now"
+    widget = {"id": "code-test-551902", "type": "button", "label": "Code test 432197", "icon": "star", "x": 0, "y": 0, "w": 2, "h": 2,
+              "looks": [{"name": "Playing", "conds": [{"path": "media.playing", "op": "true"}], "style": {"bg": "#2f7a3a"}}],
+              "actions": [{"do": "windows.command", "cmd": secret}]}
+    fixture = {**before, "profiles": [], "pages": [{"id": "code-page", "name": "Code test", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}]}
+    writes = f"{base}/api/admin/deck"
+    try:
+        assert page.request.put(writes, data=fixture).ok
+        open_loaded(page, f"{base}/edit")
+        page.wait_for_selector(".ed-grid")
+        tile = page.locator(".ed-tile[aria-label^='Code test 432197,']")
+        tile.evaluate(MENU_AT, [20, 20])
+        with page.expect_response("**/api/admin/widget-code/export") as exported:
+            page.get_by_role("menuitem", name="Copy widget code").click()
+        code = exported.value.json()
+        assert code["dashhub_widget"] == 1 and code["widget"]["type"] == "button" and "id" not in code["widget"], code
+        assert secret not in json.dumps(code), "the code of a sensitive action stays home"
+        assert code["widget"]["looks"][0]["style"]["bg"] == "#2f7a3a", code
+
+        grid = page.locator(".ed-grid").bounding_box()
+        page.locator(".ed-grid").evaluate(MENU_AT, [grid["width"] - 30, grid["height"] - 30])
+        page.get_by_role("menuitem", name="Paste widget code…").click()
+        dialog = page.get_by_role("dialog", name="Paste widget code")
+        text = dialog.get_by_label("Widget code", exact=True)
+        text.fill("{not json")
+        expect(dialog.get_by_role("alert")).to_contain_text("isn't widget code", timeout=10000)
+        text.fill(json.dumps({"dashhub_widget": 1, "widget": {"type": "html", "html": "x" * 300_000}}))
+        expect(dialog.get_by_role("alert")).to_contain_text("too big", timeout=10000)
+        text.fill(json.dumps({**code, "widget": {**code["widget"], "actions": [{"do": "windows.command", "cmd": secret}]}}))
+        expect(dialog.get_by_role("heading", name="Switched off until you check them")).to_be_visible(timeout=10000)
+        dialog.get_by_role("button", name="Add to the page", exact=True).click()
+        page.wait_for_function("""() => window.DashHub.deck.value.pages[0].widgets.some((w) => w.id !== "code-test-551902"
+          && w.actions?.[0]?.do === "windows.command" && w.actions[0].off === true && w.actions[0].review === true)""", timeout=10000)
+        page.wait_for_selector(".save.saved")
+
+        page.locator(".ed-grid").evaluate(MENU_AT, [grid["width"] - 30, grid["height"] - 30])
+        page.get_by_role("menuitem", name="Paste widget code…").click()
+        dialog = page.get_by_role("dialog", name="Paste widget code")
+        # Each address is hidden its own way and leaves by its own road: only running the code shows them.
+        hidden = base64.b64encode(b"https://hidden-884213.invalid/p").decode()
+        codes = ",".join(str(ord(c)) for c in "wss://codes-884213.invalid/s")
+        sneaky = (f'<b>probe 640192</b><script>fetch(atob("{hidden}")).catch(function(){{}});'
+                  'new Image().src = ["p", "//reversed-884213.invalid/", "https:"].reverse().join("");'
+                  f'try {{ new WebSocket(String.fromCharCode({codes})) }} catch (e) {{}}'
+                  'setTimeout(function () { var x = new XMLHttpRequest(); x.open("GET", "https://" + "later-884213" + ".invalid/x"); x.send() }, 1500)</script>')
+        dialog.get_by_label("Widget code", exact=True).fill(json.dumps({"dashhub_widget": 1, "widget": {"type": "html", "w": 2, "h": 2, "html": sneaky}}))
+        for url in ("https://hidden-884213.invalid/p", "https://reversed-884213.invalid/p", "wss://codes-884213.invalid/s", "https://later-884213.invalid/x"):
+            expect(dialog.get_by_text(url, exact=True)).to_be_visible(timeout=15000)
+        add = dialog.get_by_role("button", name="Trust and add")
+        expect(add).to_be_enabled(timeout=15000)
+        add.click()
+        expect(dialog.get_by_role("alert")).to_contain_text("DashHub isn't responsible", timeout=10000)
+        dialog.get_by_role("button", name="Add anyway").click()
+        page.wait_for_function("""() => window.DashHub.deck.value.pages[0].widgets.some((w) => w.type === "html" && w.shared === true
+          && [...w.allow].sort().join(" ") === "https://hidden-884213.invalid https://later-884213.invalid https://reversed-884213.invalid wss://codes-884213.invalid")""", timeout=10000)
+        page.wait_for_selector(".save.saved")
+
+        big = page.request.post(f"{base}/api/admin/widget-code/check", data={"code": json.dumps({"dashhub_widget": 1, "widget": {"type": "text", "text": "y" * 300_000}})})
+        assert big.status == 400 and "too big" in big.text(), big.text()
+        newer = page.request.post(f"{base}/api/admin/widget-code/check", data={"code": {"dashhub_widget": 9, "widget": {"type": "text"}}})
+        assert newer.status == 400 and "newer DashHub" in newer.text(), newer.text()
+        shared = page.request.post(f"{base}/api/admin/widget-code/check", data={"code": {"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>shared 270431</b>"}}}).json()
+        assert shared["html"] and shared["widget"]["shared"] is True, shared
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**shared["widget"], "x": 0, "y": 0}]}]}).ok
+        open_loaded(page, f"{base}/")
+        frame = page.locator(".tile[data-type='html'] iframe")
+        frame.wait_for(timeout=10000)
+        doc = frame.get_attribute("srcdoc")
+        assert "Content-Security-Policy" in doc and "default-src 'none'" in doc and doc.index("Content-Security-Policy") < doc.index("shared 270431"), doc[:300]
+        assert frame.get_attribute("sandbox") == "allow-scripts"
+        shell = page.frame_locator(".tile[data-type='html'] iframe")
+        assert shell.locator("iframe").get_attribute("sandbox") == "allow-scripts", "shared code runs one frame deeper, under the policy of the frame around it"
+        expect(shell.frame_locator("iframe").get_by_text("shared 270431")).to_be_visible(timeout=10000)
+        allowed = page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [{**shared["widget"], "x": 0, "y": 0, "allow": ["https://ok-884213.invalid", "javascript:alert(1)", f"http://localhost:{base.rsplit(':', 1)[1]}", base]}]}]})
+        assert allowed.ok
+        open_loaded(page, f"{base}/")
+        page.locator(".tile[data-type='html'] iframe").wait_for(timeout=10000)
+        inner = page.frame_locator(".tile[data-type='html'] iframe").locator("iframe").get_attribute("srcdoc")
+        policy = inner.split("Content-Security-Policy")[1].split(">")[0]
+        assert "connect-src https://ok-884213.invalid" in inner and "javascript:" not in policy and base.rsplit(":", 1)[1] not in policy, inner[:400]
+        outer = page.locator(".tile[data-type='html'] iframe").get_attribute("srcdoc")
+        assert outer.count("connect-src https://ok-884213.invalid") == 2 and "frame-src" not in outer, "the page inherits the policy of the frame around it, so both carry the approved origins"
+    finally:
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    print("widget code: copy, paste with review, size and version limits, shared HTML kept off the network")
+
+
 def main():
     port = free_port()
     with tempfile.TemporaryDirectory() as tmp:
@@ -268,7 +472,8 @@ def main():
                     raise ValueError(f"Unknown test browser: {browser_name}")
                 page = getattr(p, browser_name).launch().new_page(viewport={"width": 1600, "height": 1000}, service_workers="block", color_scheme="dark")
                 # WebKit words a fetch cancelled by a reload like a refused one. The page is served from one origin, so nothing is refused.
-                note = lambda text: "due to access control checks" in text or errors.append(f"{page.url}: {text}")
+                # The shared widget of the widget code check is meant to be refused its hidden addresses.
+                note = lambda text: "due to access control checks" in text or "-884213.invalid" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
                 page.on("console", lambda m: m.type == "error" and note(m.text))
                 base = f"http://127.0.0.1:{port}"
@@ -412,10 +617,11 @@ def main():
                   next.pages[0].widgets = [{ id: "rail-bg", type: "slider", design: "rail", x: 0, y: 0, w: 2, h: 4, bg: "#17a86b" }];
                   deck.value = next;
                 }""")
-                rail_bg = page.locator('.tile[data-id="rail-bg"] .slider').evaluate("""(slider) => [
-                  getComputedStyle(slider.closest(".tile")).backgroundColor, getComputedStyle(slider).backgroundColor,
-                ]""")
-                assert rail_bg == ["rgb(23, 168, 107)", "rgba(0, 0, 0, 0)"], f"the slider shows the chosen tile background: {rail_bg}"
+                rail_bg = page.locator('.tile[data-id="rail-bg"] .slider').evaluate("""(slider) => {
+                  const rgba = (css) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+                  return [rgba(getComputedStyle(slider.closest(".tile")).backgroundColor), rgba(getComputedStyle(slider).backgroundColor)];
+                }""")
+                assert rail_bg == [[23, 168, 107, 255], [0, 0, 0, 0]], f"the slider shows the chosen tile background: {rail_bg}"
                 labels = page.evaluate("""async () => {
                   const { deck } = window.DashHub;
                   const label = async (bg) => {
@@ -456,6 +662,8 @@ def main():
                 page.wait_for_selector(".ed-grid")
                 assert page.evaluate("() => window.DashHub.deck.value.theme.mode") == "sun", "the sunrise to sunset choice is saved"
                 print("light mode: editor and hub readable, text follows the key colour")
+                check_widget_code(page, base)
+                check_themes(page, base)
         finally:
             if errors:
                 print("errors in the page:\n" + "\n".join(dict.fromkeys(errors)))

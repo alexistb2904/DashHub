@@ -1,12 +1,13 @@
-import { installInfo, json } from "../../../server/api";
-import { limited, tooMany } from "../../../server/cache";
+import { installInfo, json, overLimit } from "../../../server/api";
 import { VERSION } from "../../../server/compat";
 import type { Route } from "./+types/updates";
 
 const SLUG = /^[a-z][a-z0-9_]{1,39}$/;
 
 export async function loader({ request }: Route.LoaderArgs) {
-	if (limited(request, "updates", 30)) return tooMany();
+	// Several DashHub installs can share one public address, so this bucket is wider than the others.
+	const busy = await overLimit(request, "updates", 300);
+	if (busy) return busy;
 	const params = new URL(request.url).searchParams;
 	const v = params.get("dashhub");
 	const app = v && VERSION.test(v) ? v.replace(/^v/, "") : null;

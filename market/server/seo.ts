@@ -2,7 +2,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "./catalog";
 import { DISCOVERY_PATHS } from "../app/content/discover";
 import type { Dependency } from "../app/dependencies";
-import { db, packs, users } from "./db";
+import { db, packs, shares, users } from "./db";
+import { KINDS } from "./shares";
 import { env } from "./env";
 import guideText from "./guide.md?raw";
 
@@ -27,12 +28,22 @@ const listPacks = () =>
 		.orderBy(desc(packs.downloads))
 		.limit(5000);
 
+const listShared = () =>
+	db
+		.select({ kind: shares.kind, slug: shares.slug, updatedAt: shares.updatedAt })
+		.from(shares)
+		.where(eq(shares.blocked, false))
+		.orderBy(desc(shares.downloads))
+		.limit(5000);
+
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
 const STATIC = [
 	"/",
 	"/extensions",
 	"/profiles",
+	"/themes",
+	"/widgets",
 	"/download",
 	"/docs",
 	"/docs/faq",
@@ -43,6 +54,9 @@ const STATIC = [
 	"/docs/api-requests",
 	"/docs/webhooks",
 	"/docs/custom-html",
+	"/docs/themes",
+	"/docs/profiles",
+	"/docs/widgets",
 	"/docs/mcp",
 	"/docs/server",
 	"/docs/server/link-pc",
@@ -55,13 +69,14 @@ const STATIC = [
 ];
 
 export async function sitemap() {
-	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks()]);
+	const [{ items }, shared, community] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks(), listShared()]);
 	const url = (loc: string, lastmod?: Date | null) => `<url><loc>${env.publicUrl}${loc}</loc>${lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : ""}</url>`;
 	const body = [
 		...STATIC.map((p) => url(p)),
 		...CATEGORIES.map((c) => url(`/extensions?category=${c.id}`.replace("&", "&amp;"))),
 		...items.map((e) => url(`/extensions/${e.slug}`, e.releasedAt ?? e.publishedAt)),
 		...shared.map((p) => url(`/profiles/${p.slug}`, p.updatedAt ?? p.createdAt)),
+		...community.map((s) => url(`${KINDS[s.kind].path}/${s.slug}`, s.updatedAt)),
 	].join("");
 	return text(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, "application/xml");
 }
@@ -115,6 +130,8 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [Open it in a browser](${o}/docs/browser): use a tablet, an iPad, an Echo Show or a second monitor as a DashHub screen`,
 		`- [Extensions](${o}/extensions): every extension, searchable by app or feature`,
 		`- [Profiles](${o}/profiles): ready-made layouts people share, to import in DashHub`,
+		`- [Themes](${o}/themes): color themes people share, with their fonts and corner styles, to import in DashHub`,
+		`- [Widgets](${o}/widgets): single widgets people share as code, to paste in the DashHub editor`,
 		`- [Old phone or tablet as a Stream Deck](${o}/guides/old-phone-tablet-stream-deck): turn an Android phone or tablet into a PC control deck with the free Companion app`,
 		`- [DashHub Server](${o}/docs/server): run DashHub with Docker on a Raspberry Pi, a NAS or a Linux server so screens, Cast and automations stay on while every PC is off`,
 		`- [Link a PC to the server](${o}/docs/server/link-pc): copy a PC's pages to a DashHub server, run its actions from the server's screens, and set the rights of each side`,
@@ -128,11 +145,15 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [API requests](${o}/docs/api-requests): call any web API from the PC and show its answer in widgets, with a path, fields or JavaScript`,
 		`- [Webhooks](${o}/docs/webhooks): send values, banners, page changes and sequence runs to DashHub from any program over HTTP`,
 		`- [Custom HTML widgets](${o}/docs/custom-html): write a widget in HTML, CSS and JavaScript that reads DashHub values and runs actions`,
+		`- [Themes guide](${o}/docs/themes): pick, make, import and share a theme, with its fonts, limits and automatic accent`,
+		`- [Profiles guide](${o}/docs/profiles): export, import and share a profile, and what the app reviews on import`,
+		`- [Widgets guide](${o}/docs/widgets): copy, paste and share a widget as code, and what the app checks when you paste`,
 		`- [AI assistants (MCP)](${o}/docs/mcp): turn on DashHub's MCP server so an AI app on the PC can read, use and build the deck`,
 		`- [Publishing guide](${o}/publishing): how to write and publish an extension (dashhub.json, git tags, review)`,
 		`- [Share a profile](${o}/profiles/submit): list the profiles you exported, from a public repository`,
 		`- [Source code](https://github.com/alexistb2904/DashHub): the app, the plugin API and its documentation`,
 		`- [Extensions API](${o}/api/v1/extensions): JSON list of published extensions`,
+		`- [Themes and widgets API](${o}/api/v1/shares?kind=theme): JSON list of shared themes, or widgets with kind=widget`,
 		"",
 		"## Extensions",
 		"",

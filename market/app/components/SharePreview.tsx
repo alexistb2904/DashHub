@@ -1,0 +1,71 @@
+import { BASE, type Preview, fontOf } from "../../server/shares";
+import { Icon } from "./Icon";
+
+const light = (hex: string) => {
+	const n = parseInt(hex.slice(1), 16);
+	return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 160;
+};
+
+// The hub of DashHub drawn from a theme's palette, like the thumbnails in the app's theme picker.
+export function ThemeThumb({ p, mode = p.dark || !p.light ? "dark" : "light", big }: { p: Preview; mode?: "dark" | "light"; big?: boolean }) {
+	const c = p[mode] ?? BASE[mode];
+	const r = p.radius ?? 14;
+	const accent = p.accent ?? "#6b1a22";
+	return (
+		<span
+			className={`theme-thumb${big ? " big" : ""}`}
+			aria-hidden="true"
+			style={
+				{
+					"--lg": c.ground,
+					"--lt": c.tile,
+					"--lx": c.text,
+					"--la": accent,
+					"--lon": light(accent) ? "#1a1314" : "#fff",
+					"--lr": `${big ? Math.round(r * 0.6) : Math.max(r ? 1 : 0, Math.round(r / 3))}px`,
+					"--lo": p.opacity ?? 1,
+					fontFamily: fontOf(p.font),
+				} as React.CSSProperties
+			}>
+			<i className="theme-rail">
+				<b />
+				<b />
+				<b />
+			</i>
+			<i className="theme-tiles">
+				<b className="on">Aa</b>
+				<b>12°</b>
+				<b>{big && <Icon name="house" size={26} />}</b>
+				<b>{big && <Icon name="music" size={26} />}</b>
+			</i>
+		</span>
+	);
+}
+
+const PAINT = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab)\([\d.,%\s/a-z-]{1,60}\))$/i;
+const emoji = (s?: string) => (s && /[^\x00-\x7f]/.test(s) && [...s].length <= 4 ? s : null);
+
+// A still drawing of the top widget from its code: its size, color, corners, opacity, icon and text. Nothing in it runs.
+export function WidgetTile({ p }: { p: Preview }) {
+	const w = Math.min(8, Math.max(1, p.w ?? 2)),
+		h = Math.min(8, Math.max(1, p.h ?? 2));
+	const bg = p.bg && PAINT.test(p.bg) ? p.bg : undefined;
+	return (
+		<span className="widget-stage" aria-hidden="true">
+			<span
+				className="widget-tile"
+				style={
+					{
+						aspectRatio: `${w} / ${h}`,
+						width: `min(72cqw, ${(72 * w) / h}cqh)`,
+						...(bg ? { "--wb": bg } : {}),
+						...(p.corners !== undefined ? { borderRadius: `${Math.min(40, Math.max(0, p.corners))}px` } : {}),
+						...(p.opacity !== undefined && p.opacity > 0 ? { "--wo": Math.min(1, p.opacity) } : {}),
+					} as React.CSSProperties
+				}>
+				{emoji(p.icon) ? <span className="widget-emoji">{p.icon}</span> : <Icon name={p.type === "html" ? "terminal" : "apps"} size={28} />}
+				{p.label && <span className="widget-label">{p.label}</span>}
+			</span>
+		</span>
+	);
+}

@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import re
 import shutil
 import tempfile
 import time
@@ -16,6 +17,7 @@ from ..paths import USER_PLUGINS, bundled
 from .base import _host
 
 routes = web.RouteTableDef()
+SHARE_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 
 @routes.get("/api/admin/market")
@@ -29,6 +31,36 @@ async def market_list(req):
     plugins = host.plugins.keys() | host.extension_errors.keys()
     items = [{**e, "installed": e.get("slug") in plugins} for e in found if isinstance(e, dict)] if isinstance(found, list) else []
     return web.json_response({"extensions": items}, headers={"Cache-Control": "no-store"})
+
+
+# Themes and widgets shared on the market: the list is kept 5 minutes, so browsing the store costs the market one request.
+@routes.get("/api/admin/shares")
+async def share_list(req):
+    kind = req.query.get("kind")
+    if kind not in ("theme", "widget"):
+        raise web.HTTPBadRequest()
+    try:
+        found = (await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares").with_query({"kind": kind, "sort": "popular"}), 300)).get("items")
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, AttributeError):
+        return web.json_response({"items": [], "offline": True}, headers={"Cache-Control": "no-store"})
+    items = [i for i in found if isinstance(i, dict) and isinstance(i.get("slug"), str)] if isinstance(found, list) else []
+    return web.json_response({"items": items}, headers={"Cache-Control": "no-store"})
+
+
+@routes.get("/api/admin/shares/{slug}")
+async def share_get(req):
+    slug = req.match_info["slug"]
+    if not SHARE_SLUG.fullmatch(slug):
+        raise web.HTTPNotFound()
+    try:
+        data = await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}/download"), 300)
+    except aiohttp.ClientResponseError as e:
+        raise (web.HTTPNotFound() if e.status == 404 else web.HTTPBadGateway()) from None
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+        raise web.HTTPBadGateway() from None
+    if not isinstance(data, dict):
+        raise web.HTTPBadGateway()
+    return web.json_response(data, headers={"Cache-Control": "no-store"})
 
 
 @routes.get("/api/admin/market/{slug}")

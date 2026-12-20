@@ -155,6 +155,29 @@ html {
 	color: var(--on-accent);
 }
 
+.top-menu-list a.rich {
+	height: auto;
+	min-height: 52px;
+	padding: 8px 14px;
+	white-space: normal;
+}
+
+.top-menu-list a.rich span {
+	display: grid;
+	gap: 1px;
+}
+
+.top-menu-list a.rich small {
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.top-menu-list:has(.rich) {
+	width: max-content;
+	max-width: min(320px, calc(100vw - 2 * var(--pad)));
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.top-menu[open] .top-menu-list {
 		animation: top-menu-in 180ms var(--arrive);
@@ -372,7 +395,7 @@ html {
 		justify-content: center;
 	}
 
-	.top-menu-list {
+	.top-menu.end .top-menu-list {
 		left: auto;
 		right: 0;
 	}

@@ -15,13 +15,6 @@ const fill = (range: number, rows: { day: string; value: number }[]) => {
 	return days(range).map((day) => ({ day, value: map.get(day) ?? 0 }));
 };
 
-export async function countDownload(extensionId: number) {
-	await db
-		.insert(downloadsDaily)
-		.values({ extensionId, day: iso(new Date()), count: 1 })
-		.onConflictDoUpdate({ target: [downloadsDaily.extensionId, downloadsDaily.day], set: { count: sql`${downloadsDaily.count} + 1` } });
-}
-
 export async function downloadsSeries(range: number, extensionId?: number) {
 	const from = days(range)[0];
 	const rows = await db

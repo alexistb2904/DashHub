@@ -141,8 +141,13 @@ claude.parent.mkdir(parents=True)
 foreign = {"type": "command", "command": "echo mine"}
 claude.write_text(json.dumps({"model": "x", "hooks": {"Stop": [{"hooks": [foreign]}]}}), "utf-8")
 port = 8765
+(Path(home) / ".hermes" / "skills").mkdir(parents=True)
+(Path(home) / ".gemini" / "antigravity" / "brain").mkdir(parents=True)
+install.clean_env = lambda: {"PATH": ""}
 fresh = install.hook_status(port)
 assert fresh["claude"]["found"] and not fresh["amp"]["found"], fresh
+assert not fresh["hermes"]["found"], "a folder a skill installer made is not Hermes"
+assert fresh["antigravity"]["found"] and not fresh["gemini"]["found"], "Antigravity alone is not Gemini CLI"
 assert install.change_hooks(install.AGENTS, port) == {}
 status = install.hook_status(port)
 assert all(s["state"] == "installed" for s in status.values()), status

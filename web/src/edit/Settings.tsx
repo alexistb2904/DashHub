@@ -4,6 +4,7 @@ import { OldEngine } from "../core/engine";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { PHOTO_DIM } from "../core/registry";
+import { LOOK_BYTES } from "../core/theme";
 import { accentOf, actionMeta, api, appearance, deck, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver } from "../core/store";
 import { OVERLAYS, SAVERS } from "../deck/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
@@ -22,6 +23,8 @@ import { rank } from "./search";
 import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track } from "./ui";
 import { Updates } from "./Updates";
 import { Vision } from "./Vision";
+import { CssField } from "./Code";
+import { LookSettings } from "./Themes";
 import { Suggest } from "./WhatsNew";
 import { deviceLabel, editorAccent, setEditorAccent } from "../core/server";
 
@@ -52,8 +55,11 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["general", "pin", "settings.pin_code"],
 	["general", "setup-again", "setup.run_setup_again"],
 	["general", "restore", "editor.restore_default_layout"],
-	["appearance", "theme", "editor.theme"],
+	["appearance", "look", "settings.theme_look"],
+	["appearance", "theme", "settings.theme_mode"],
 	["appearance", "accent", "settings.screen_accent"],
+	["appearance", "auto-accent", "settings.auto_accent"],
+	["appearance", "custom-css", "settings.custom_css"],
 	["appearance", "editor-accent", "settings.editor_accent"],
 	["appearance", "photo", "settings.background_photo"],
 	["appearance", "transition", "editor.page_transition"],
@@ -192,6 +198,43 @@ export function EditorAccent({ screens, value = editorAccent.value, onChange }: 
 	return <AccentPicker value={value} auto={auto} onChange={onChange ?? setEditorAccent} />;
 }
 
+// The owner's own CSS: kept to the screens, never the editor, so a broken rule can always be turned off from here.
+function CustomCss() {
+	const th = deck.value!.theme;
+	const [text, setText] = useState(th.css ?? "");
+	useEffect(() => {
+		const id = setTimeout(() => {
+			if (text === (deck.value!.theme.css ?? "")) return;
+			mutate((x) => {
+				if (text.trim()) x.theme.css = text.slice(0, LOOK_BYTES);
+				else delete x.theme.css;
+			});
+		}, 600);
+		return () => clearTimeout(id);
+	}, [text]);
+	return (
+		<Setting id="custom-css" stack label={t("settings.custom_css")} hint={t("settings.custom_css_hint")}>
+			<CssField id="custom-css" label={t("settings.custom_css")} value={text} set={(v) => setText(v.slice(0, LOOK_BYTES))} />
+			<div class="look-css-bar">
+				<span class="look-css-switch">
+					<Switch
+						checked={!th.cssOff}
+						label={t("settings.custom_css_use")}
+						onChange={(v) =>
+							mutate((x) => {
+								if (v) delete x.theme.cssOff;
+								else x.theme.cssOff = true;
+							})
+						}
+					/>
+					<span aria-hidden="true">{t("settings.custom_css_use")}</span>
+				</span>
+				<span class="hint">{t("settings.custom_css_safe")}</span>
+			</div>
+		</Setting>
+	);
+}
+
 const SAVER_ICONS: Record<Saver, string> = { dim: "moon", clock: "clock", photos: "image", page: "grid", black: "eye-off" };
 const setIdle = (change: (idle: Idle) => void) => mutate((x) => change(x.idle));
 
@@ -206,11 +249,31 @@ function Appearance() {
 	return (
 		<>
 			<Group title={t("settings.look")}>
-				<Setting id="theme" stack label={t("editor.theme")}>
+				<Setting id="look" stack label={t("settings.theme_look")} hint={t("settings.theme_builtin_hint")}>
+					<LookSettings />
+				</Setting>
+				<Setting id="theme" stack label={t("settings.theme_mode")} hint={t("settings.theme_mode_hint")}>
 					<ThemeField theme={d.theme} set={(next) => mutate((x) => (x.theme = next))} />
 				</Setting>
 				<Setting id="accent" label={t("settings.screen_accent")} hint={t("settings.accent_hint")}>
 					<ScreenAccent value={d.theme.accent} onChange={(c) => mutate((x) => (x.theme.accent = c))} />
+				</Setting>
+				<Setting id="auto-accent" label={t("settings.auto_accent")} hint={t("settings.auto_accent_hint")}>
+					<Select
+						label={t("settings.auto_accent")}
+						value={d.theme.auto ?? ""}
+						options={[
+							{ value: "", label: t("settings.auto_accent_off") },
+							{ value: "photo", label: t("settings.auto_accent_photo"), icon: "image" },
+							{ value: "music", label: t("settings.auto_accent_music"), icon: "music" },
+						]}
+						onChange={(v) =>
+							mutate((x) => {
+								if (v === "photo" || v === "music") x.theme.auto = v;
+								else delete x.theme.auto;
+							})
+						}
+					/>
 				</Setting>
 				<Setting id="editor-accent" label={t("settings.editor_accent")} hint={t("settings.editor_accent_hint")}>
 					<EditorAccent screens={accentOf(d.theme)!} />
@@ -483,6 +546,13 @@ function Appearance() {
 					)}
 				</Setting>
 			</Group>
+			<details class="advanced look-advanced" open={!!d.theme.css || undefined}>
+				<summary>
+					{t("settings.theme_advanced")}
+					<Icon name="chevron-down" size={14} />
+				</summary>
+				<CustomCss />
+			</details>
 		</>
 	);
 }

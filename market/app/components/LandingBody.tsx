@@ -582,7 +582,8 @@ export function LandingBody() {
 						<h3>There's more in the store.</h3>
 						<p>
 							It lists the extensions that ship with DashHub and the ones other people write, and the app installs them in one click. Writing your own takes a folder
-							with a Python file, plus a widget if you want one.
+							with a Python file, plus a widget if you want one. People also share <Link to="/profiles">profiles</Link>, <Link to="/themes">themes</Link> and{" "}
+							<Link to="/widgets">single widgets</Link> you can add as they are.
 						</p>
 					</div>
 					<div className="actions">
