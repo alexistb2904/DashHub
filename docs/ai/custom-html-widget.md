@@ -19,13 +19,14 @@ Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `we
 | ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dashhub.state`    | object | Shared variables keyed by full dotted name. `{}` until first message (shortly after load). Missing value: `undefined`.                                               |
 | `dashhub.settings` | object | Manifest setting values by `key`. Present at load.                                                                                                                   |
-| `dashhub.theme`    | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, tile, raise, ground, line}` as `rgb()` or `rgba()` strings.                                      |
-| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme)` immediately, then on every state, setting or theme change. Exceptions in `fn` are swallowed silently. Multiple listeners allowed. |
+| `dashhub.theme`    | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, icon, tile, tile_bg, raise, ground, line}` as `rgb()` or `rgba()` strings. Read inside the tile: `text`, `text_2`, `icon`, `tile_bg` already include the owner's picks and the active look. |
+| `dashhub.tile`     | object | How the owner dressed the tile: `{transparent: bool, own_background, own_text_color, own_icon_color: bool (owner or active look picked one, the drawn value is in theme.tile_bg, text, icon), photo: bool (background photo), text_size: number (0.85, 1, 1.2, 1.45), opacity: 0..1 or null, corners: px or null, look: 1 based index of the active conditional look or null, look_name: string or null}`. With `transparent`, `own_background` and `photo` are false and `theme.tile_bg` holds the deck's tile colour. Looks can test variables the widget was denied, so `look` reveals whether such a condition holds. |
+| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme, tile)` immediately, then on every state, setting, theme or tile change. Exceptions in `fn` are swallowed silently. Multiple listeners allowed. |
 | `dashhub.press()`  | void   | Runs all widget `actions` in order.                                                                                                                                  |
 | `dashhub.press(n)` | void   | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all. No payload possible.                                   |
 | `dashhub.now()`    | number | PC clock in ms. Use instead of `Date.now()` for state timestamps.                                                                                                    |
 
-Transport (internal, do not call directly): parent posts `{dashhub:"state",state,settings,now}` and `{dashhub:"theme",css,theme}`. Page posts `{dashhub:"press",only:n}`, which becomes `POST /api/press/{widgetId}?only=n`.
+Transport (internal, do not call directly): parent posts `{dashhub:"state",state,settings,tile,now}` and `{dashhub:"theme",css,theme}`. Page posts `{dashhub:"press",only:n}`, which becomes `POST /api/press/{widgetId}?only=n`.
 
 - `press` is ignored in the editor preview and when the widget has no actions. Test on a screen.
 - Page CANNOT run anything outside its `actions` list, send values, or write state.
@@ -72,11 +73,14 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
 
 ## Theme
 
-CSS variables on `:root`, live updated (accent may follow album art, theme, light/dark): `--text` `--text-2` `--accent` `--accent-hi` `--on-accent` `--tile` `--raise` `--ground` `--line`.
+CSS variables on `:root`, live updated (accent may follow album art, theme, light/dark, the tile's own colours and active look): `--text` `--text-2` `--icon` `--accent` `--accent-hi` `--on-accent` `--tile` `--tile-bg` `--raise` `--ground` `--line`, plus `--ts` (text size scale, number).
+
+- Text size: `font-size: calc(14px * var(--ts))` follows the widget's Text size setting.
 
 - MUST use these instead of fixed colors (fixed colors only for semantic states like warning red).
-- Body is transparent, tile background shows through. `transparent:true` removes the tile background too.
-- Canvas or JS colors: read `theme` from the `dashhub.on` third arg and redraw on change.
+- Body is transparent, tile background (colour, opacity, photo) shows through. `transparent:true` removes the tile background and its blur: the page sits on the deck. Check `dashhub.tile.transparent` to add your own backdrop when needed.
+- NEVER paint a full opaque background on `body` unless the design needs it: it hides the owner's background choice.
+- Canvas or JS colors: read `theme` (third arg) and `tile` (fourth arg) from `dashhub.on` and redraw on change.
 
 ## Sizing and layout
 

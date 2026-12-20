@@ -641,10 +641,6 @@ button {
 	height: 100%;
 	border: 0;
 	border-radius: inherit;
-	background: var(--tile);
-}
-
-.html-frame.is-clear {
 	background: transparent;
 }
 

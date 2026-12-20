@@ -436,21 +436,83 @@ export default function CustomHtmlGuide() {
 						</td>
 						<td>Tile background, raised parts, page background and borders</td>
 					</tr>
+					<tr>
+						<td>
+							<code>var(--icon)</code>, <code>var(--tile-bg)</code>
+						</td>
+						<td>The icon color and the background picked for this widget, or the deck's when none is</td>
+					</tr>
+					<tr>
+						<td>
+							<code>var(--ts)</code>
+						</td>
+						<td>The widget's Text size as a number, 1 by default: <code>font-size: calc(14px * var(--ts))</code></td>
+					</tr>
 				</tbody>
 			</table>
 			<p>
-				When the accent follows the album cover, or the theme or the light and dark mode change, these variables change while the page runs, without a reload.
-				The page itself is transparent, so the tile's background shows through. Turn on <strong>Transparent background</strong> to remove that too.
+				These variables are read inside the widget's own tile, so a text or icon color picked for this widget, or set by one of its conditional looks,
+				replaces the deck's. They also change while the page runs, without a reload, when the accent follows the album cover or when the theme or the light and
+				dark mode change. The page itself is transparent, so the tile's background (its color, opacity or photo) shows through. Turn on{" "}
+				<strong>Transparent background</strong> to remove that background too, and the widget sits directly on the deck.
 			</p>
 			<p>
 				To use the colors in JavaScript, in a canvas for example, read <code>dashhub.theme</code>. It holds <code>accent</code>, <code>accent_hi</code>,{" "}
-				<code>on_accent</code>, <code>text</code>, <code>text_2</code>, <code>tile</code>, <code>raise</code>, <code>ground</code> and <code>line</code>, each
-				as <code>rgb()</code>, and <code>mode</code>, <code>"light"</code> or <code>"dark"</code>. <code>dashhub.on</code> passes it as its third argument
-				whenever it changes:
+				<code>on_accent</code>, <code>text</code>, <code>text_2</code>, <code>icon</code>, <code>tile</code>, <code>tile_bg</code>, <code>raise</code>,{" "}
+				<code>ground</code> and <code>line</code>, each as <code>rgb()</code> (<code>rgba()</code> for a see-through color), and <code>mode</code>,{" "}
+				<code>"light"</code> or <code>"dark"</code>. <code>dashhub.on</code> passes it as its third argument whenever it changes:
 			</p>
 			<pre>
 				<code>{THEME}</code>
 			</pre>
+			<p>
+				To see how the widget was set up, read <code>dashhub.tile</code>. <code>dashhub.on</code> passes it as its fourth argument.
+			</p>
+			<table>
+				<tbody>
+					<tr>
+						<td>
+							<code>transparent</code>
+						</td>
+						<td><code>true</code> when <strong>Transparent background</strong> is on</td>
+					</tr>
+					<tr>
+						<td>
+							<code>own_background</code>, <code>own_text_color</code>, <code>own_icon_color</code>
+						</td>
+						<td>
+							<code>true</code> when a color was picked for this widget or set by its conditional look. The color itself is in <code>dashhub.theme</code>, as{" "}
+							<code>tile_bg</code>, <code>text</code> and <code>icon</code>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<code>photo</code>
+						</td>
+						<td>
+							<code>true</code> when the tile has a background photo
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<code>text_size</code>
+						</td>
+						<td>The Text size, as 0.85, 1, 1.2 or 1.45</td>
+					</tr>
+					<tr>
+						<td>
+							<code>opacity</code>, <code>corners</code>
+						</td>
+						<td>The values picked, or <code>null</code></td>
+					</tr>
+					<tr>
+						<td>
+							<code>look</code>, <code>look_name</code>
+						</td>
+						<td>The position, counting from 1, and the name of the conditional look that applies right now, or <code>null</code> when none does</td>
+					</tr>
+				</tbody>
+			</table>
 
 			<h2 id="examples">Examples</h2>
 			<h3>A player with its own keys</h3>
@@ -502,7 +564,8 @@ export default function CustomHtmlGuide() {
 							<code>dashhub.on(fn)</code>
 						</td>
 						<td>
-							Calls <code>fn(state, settings, theme)</code> right away, then after every change to a shared variable, a setting or the screen's colors.
+							Calls <code>fn(state, settings, theme, tile)</code> right away, then after every change to a shared variable, a setting, the screen's colors or
+							the widget's look.
 						</td>
 					</tr>
 					<tr>
@@ -516,8 +579,16 @@ export default function CustomHtmlGuide() {
 							<code>dashhub.theme</code>
 						</td>
 						<td>
-							The screen's colors as <code>rgb()</code> values, plus <code>mode</code>, which is <code>"light"</code> or <code>"dark"</code>. See{" "}
+							The tile's colors as <code>rgb()</code> values, plus <code>mode</code>, which is <code>"light"</code> or <code>"dark"</code>. See{" "}
 							<a href="#colors">Match the deck's colors</a>.
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.tile</code>
+						</td>
+						<td>
+							How the widget's tile was set up: transparent background, colors, text size, opacity, corners and the conditional look in use.
 						</td>
 					</tr>
 					<tr>

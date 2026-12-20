@@ -3,9 +3,9 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
+import { lookIndex, lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
-import { registerWidget, type WidgetProps } from "../core/registry";
+import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
 import {
 	actionMeta,
 	aimedId,
@@ -20,6 +20,7 @@ import {
 	ink,
 	legible,
 	light,
+	photoUrl,
 	playSound,
 	say,
 	send,
@@ -915,10 +916,11 @@ function Web({ w }: WidgetProps) {
 }
 
 // The page gets `dashhub.state` (the values it may read), `dashhub.settings` (the values of the settings its code declares),
-// `dashhub.theme` (the screen's colours and whether it is in light or dark mode), `dashhub.on(fn)`, called with all three at once and on every change, `dashhub.press()`, which runs the actions set on the widget
+// `dashhub.theme` (the tile's colours and whether it is in light or dark mode), `dashhub.tile` (how the owner dressed the tile),
+// `dashhub.on(fn)`, called with all four at once and on every change, `dashhub.press()`, which runs the actions set on the widget
 // (all of them, or the one whose number it gives), and `dashhub.now()`, the PC's clock in milliseconds, which the times in the
 // state are measured on. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
-const bridge = (settings: string, theme: string, up: string) => `<script>
+const bridge = (settings: string, theme: string, tile: string, up: string) => `<script>
   (function () {
     var l = [],
       o = 0,
@@ -926,11 +928,12 @@ const bridge = (settings: string, theme: string, up: string) => `<script>
         state: {},
         settings: ${settings},
         theme: ${theme},
+        tile: ${tile},
 
         on: function (f) {
           l.push(f);
           try {
-            f(d.state, d.settings, d.theme);
+            f(d.state, d.settings, d.theme, d.tile);
           } catch (e) {}
         },
 
@@ -946,7 +949,7 @@ const bridge = (settings: string, theme: string, up: string) => `<script>
     function tell() {
       l.forEach(function (f) {
         try {
-          f(d.state, d.settings, d.theme);
+          f(d.state, d.settings, d.theme, d.tile);
         } catch (x) {}
       });
     }
@@ -969,14 +972,17 @@ const bridge = (settings: string, theme: string, up: string) => `<script>
       o = m.now - Date.now();
       d.state = m.state;
       d.settings = m.settings;
+      d.tile = m.tile;
       tell();
     });
   })();
 </script>`;
 
-// The deck's colours as CSS variables, each resolved to a plain colour first (the deck's own variables refer to others the
+// The tile's colours as CSS variables, each resolved to a plain colour first (the deck's own variables refer to others the
 // page doesn't have). Only plain colour text is copied, so nothing can break out of the style block.
-const THEME = ["--accent", "--accent-hi", "--on-accent", "--ground", "--tile", "--raise", "--line", "--text", "--text-2"];
+// Read inside the tile, so the text, icon and background colours the owner picked, or a matching look, reach the page.
+const THEME = ["--accent", "--accent-hi", "--on-accent", "--ground", "--tile", "--tile-bg", "--raise", "--line", "--text", "--text-2", "--icon"];
+const FALLBACK: Record<string, string> = { "--tile-bg": "var(--tile)", "--icon": "var(--text)" };
 // Whatever form the browser computes (oklch, color()), the page reads plain rgb() it can parse.
 let pixel: CanvasRenderingContext2D | null = null;
 function asRgb(value: string) {
@@ -989,19 +995,21 @@ function asRgb(value: string) {
 	return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 100) / 100})`;
 }
 
-function palette() {
+function palette(at?: Element | null) {
 	const probe = document.createElement("i");
 	probe.style.display = "none";
-	document.body.append(probe);
+	(at ?? document.body).append(probe);
 	const colours = THEME.map((name) => {
-		probe.style.color = `var(${name})`;
+		probe.style.color = `var(${name}${FALLBACK[name] ? `, ${FALLBACK[name]}` : ""})`;
 		const value = getComputedStyle(probe).color;
 		return [name, /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value) ? value : ""];
 	}).filter(([, value]) => value);
 	probe.remove();
-	const out = colours.map(([name, value]) => `${name}:${value};`).join("");
+	const look = getComputedStyle(at ?? document.documentElement);
+	const ts = Math.min(3, Math.max(0.5, parseFloat(look.getPropertyValue("--ts")) || 1));
+	const out = colours.map(([name, value]) => `${name}:${value};`).join("") + `--ts:${ts};`;
 	// A frame whose colour scheme differs from the deck's gets an opaque white backdrop, so the page takes the deck's.
-	const scheme = getComputedStyle(document.documentElement).colorScheme;
+	const scheme = look.colorScheme;
 	const css = /^[a-z ]+$/.test(scheme) ? `${out}color-scheme:${scheme};` : out;
 	const info = { mode: light.peek() ? "light" : "dark", ...Object.fromEntries(colours.map(([name, value]) => [name.slice(2).replace("-", "_"), asRgb(value)])) };
 	return { css, info };
@@ -1248,16 +1256,34 @@ function CustomHtml({ w }: WidgetProps) {
 		return w.shared ? (win?.length ? win[0] : undefined) : win;
 	};
 	const paint = () => {
-		const { css, info } = palette();
+		const { css, info } = palette(frame.current?.parentElement);
 		new Set([frame.current?.contentWindow, inner()]).forEach((win) => win?.postMessage({ dashhub: "theme", css, theme: win === inner() ? info : undefined }, "*"));
 	};
 	const tint = ambient.value ?? autoAccent.value;
 	const look = JSON.stringify(deck.value?.theme ?? null);
 	const mode = light.value;
+	const at = lookIndex(w.looks, state.value);
+	const dress = at < 0 ? w : lookOf(w, state.value);
+	const picked = (c: unknown) => typeof c === "string" && !!plainColor(c);
+	// Which colours the owner picked. The colours as drawn are in `theme`, measured inside the tile.
+	const tile = {
+		transparent: !!w.transparent,
+		own_background: !w.transparent && picked(dress.bg),
+		own_text_color: picked(dress.textColor),
+		own_icon_color: picked(dress.iconColor),
+		photo: !w.transparent && !!photoUrl(w.bgImage),
+		text_size: TEXT_SIZES[w.textSize] ?? 1,
+		opacity: Number(dress.opacity) > 0 ? Math.min(1, Number(dress.opacity)) : null,
+		corners: dress.corners !== undefined && dress.corners !== "" && Number(dress.corners) >= 0 ? Math.min(40, Number(dress.corners)) : null,
+		look: at < 0 ? null : at + 1,
+		look_name: at < 0 ? null : String(w.looks[at]?.name ?? "") || null,
+	};
+	const dressed = JSON.stringify(tile);
+	const drawn = JSON.stringify([dress.bg, dress.textColor, dress.iconColor, w.textSize, w.transparent, w.bgImage]);
 	useEffect(() => {
 		const later = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(later);
-	}, [tint, look, mode]);
+	}, [tint, look, mode, drawn]);
 	const code: string = w.html ?? "";
 	const own = JSON.stringify([w.paths, w.settings, w.denied]);
 	const { paths, settings, asks } = useMemo(() => {
@@ -1266,9 +1292,10 @@ function CustomHtml({ w }: WidgetProps) {
 	}, [code, own]);
 	// Only the first settings are written in the page, so a new value reaches it as a message instead of a reload.
 	const first = useMemo(() => JSON.stringify(settings).replace(/</g, "\\u003c"), [code]);
+	const firstTile = useMemo(() => dressed.replace(/</g, "\\u003c"), [code]);
 	const values = Object.fromEntries(paths.map((p) => [p, resolve(state.value, p)]));
-	const json = JSON.stringify([values, settings]);
-	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, now: clockNow() * 1000 }, "*");
+	const json = JSON.stringify([values, settings, tile]);
+	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, tile, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
 	const pressable = (w.actions ?? []).length > 0;
 	// Before the frame loads: shared code can be refused something in its first instant, and that report must not be lost.
@@ -1292,13 +1319,13 @@ function CustomHtml({ w }: WidgetProps) {
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
 	const lock = !!w.shared && !(asks.includes("webrtc") && Array.isArray(w.grants) && w.grants.includes("webrtc"));
 	const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), firstTile, w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
 	const page = lock ? nonced(plain) : plain;
 	const doc = w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
 	return (
 		<iframe
 			ref={frame}
-			class={`html-frame${w.transparent ? " is-clear" : ""}`}
+			class="html-frame"
 			key={`${allowKey}|${lock}`}
 			srcdoc={doc}
 			title={w.label || t("hub.custom_html")}

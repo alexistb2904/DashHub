@@ -152,8 +152,9 @@ export function isShown(w: Widget): boolean {
 export function tileStyle(widget: Widget) {
 	const w = widget.looks?.length ? lookOf(widget, state.value) : widget;
 	const scale = TEXT_SIZES[w.textSize] ?? 1;
-	const photo = w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
-	const { background, ...inks } = ink(w.bg) as Record<string, string>;
+	const clear = w.type === "html" && !!w.transparent;
+	const photo = !clear && w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
+	const { background, ...inks } = ink(clear ? undefined : w.bg) as Record<string, string>;
 	return {
 		...inks,
 		...(background ? { "--tile-bg": background } : {}),
@@ -163,6 +164,7 @@ export function tileStyle(widget: Widget) {
 		...(scale !== 1 ? { "--ts": scale } : {}),
 		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : {}),
 		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
+		...(clear ? { background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" } : {}),
 	};
 }
 

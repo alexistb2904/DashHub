@@ -75,9 +75,11 @@ export type Look = { name?: string; join?: "and" | "or"; conds: Cond[]; style: L
 export const LOOK_KEYS = ["bg", "textColor", "iconColor", "opacity", "corners"] as const;
 
 // The first rule that holds dresses the widget, an empty value keeps the widget's own.
+export const lookIndex = (looks: unknown, state: State) =>
+	Array.isArray(looks) ? (looks as Look[]).findIndex((r) => r && Array.isArray(r.conds) && testAll(state, r.conds, r.join)) : -1;
+
 export function lookOf<T extends Record<string, any>>(w: T, state: State): T {
-	const looks = w.looks as Look[] | undefined;
-	const rule = Array.isArray(looks) ? looks.find((r) => r && Array.isArray(r.conds) && testAll(state, r.conds, r.join)) : undefined;
+	const rule = (w.looks as Look[] | undefined)?.[lookIndex(w.looks, state)];
 	if (!rule?.style) return w;
 	const style = Object.fromEntries(LOOK_KEYS.flatMap((k) => (rule.style[k] === undefined || rule.style[k] === "" ? [] : [[k, rule.style[k]]])));
 	return { ...w, ...style };

@@ -474,9 +474,10 @@ def check_widget_code(page, base):
 
 HTML_MANIFEST = {"actions": [{"do": "flow.delay", "ms": 10, "note": "Wait a moment 640192"}, {"do": "windows.command", "cmd": "calc 640192"}],
                  "settings": [{"key": "greet", "label": "Greeting 640192", "type": "text", "default": "hello 640192"}]}
-HTML_BODY = ('<b id="out"></b><i id="born"></i><u id="look"></u><script>document.getElementById("born").textContent = String(Math.random());'
-             'dashhub.on(function (s, o, th) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",");'
-             'document.getElementById("look").textContent = th.mode + "|" + /^rgb/.test(th.accent) + "|" + /^rgb/.test(th.text) });'
+HTML_BODY = ('<b id="out"></b><i id="born"></i><u id="look"></u><s id="tile"></s><script>document.getElementById("born").textContent = String(Math.random());'
+             'dashhub.on(function (s, o, th, ti) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",");'
+             'document.getElementById("look").textContent = th.mode + "|" + /^rgb/.test(th.accent) + "|" + /^rgb/.test(th.text);'
+             'document.getElementById("tile").textContent = [ti.transparent, ti.own_text_color, th.text, ti.text_size, ti.look, ti.look_name, ti.own_icon_color, th.icon].join("|") });'
              'var t = dashhub.state["media.title"], c = dashhub.state["system.cpu"]; document.onclick = function () { dashhub.press(1) }</script>')
 
 
@@ -567,10 +568,15 @@ def check_html_widget(page, base):
             assert page.request.put(writes, data={**fixture, "theme": {**(before.get("theme") or {}), "mode": mode}, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w}]}]}).ok
             expect(frame.locator("#look")).to_have_text(f"{mode}|true|true", timeout=10000)
         assert frame.locator("#born").inner_text() == born, "the screen's colours and mode reach the page without reloading it"
+        dressed = {**widget, **w, "transparent": True, "textColor": "#ff0000", "textSize": "l",
+                   "looks": [{"name": "Always 640192", "conds": [{"path": "nothing.here_640192", "op": "false"}], "style": {"iconColor": "#00ff00"}}]}
+        assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [dressed]}]}).ok
+        expect(frame.locator("#tile")).to_have_text("true|true|rgb(255, 0, 0)|1.2|1|Always 640192|true|rgb(0, 255, 0)", timeout=10000)
+        assert page.evaluate("getComputedStyle(document.querySelector(\".tile[data-type='html']\")).backgroundImage === 'none' && getComputedStyle(document.querySelector(\".tile[data-type='html']\")).backgroundColor === 'rgba(0, 0, 0, 0)'"), "a transparent custom HTML tile draws no background"
     finally:
         assert page.request.put(writes, data=before).ok
         open_loaded(page, f"{base}/")
-    print("custom HTML: actions from the code added on a click and reviewed, settings and the screen's colours and mode reach the page, a denied variable stays home")
+    print("custom HTML: actions from the code added on a click and reviewed, settings, the screen's colours and mode and the tile's own look reach the page, a transparent tile draws nothing, a denied variable stays home")
 
 
 RTC_CALL = ('try { var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:127.0.0.1:PORT" }] }); pc.createDataChannel("x");'
