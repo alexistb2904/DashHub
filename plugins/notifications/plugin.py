@@ -1,3 +1,4 @@
+import asyncio
 import html
 import os
 import re
@@ -18,12 +19,17 @@ if sys.platform == "win32":
 else:
     from dashhub import dbus
 
+    if sys.platform == "darwin":
+        from . import macos as mac
+
     RULE = "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"
     TAGS = re.compile(r"<[^>]+>")
 
 
 APP_ID = re.compile(r"[\w.!{}\\ :-]{1,300}")
+BUNDLE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,200}")
 RECHECK = 60
+OPENS = ("win32", "darwin")
 
 
 def _stamp():
@@ -48,8 +54,10 @@ class Notifications(Plugin):
     settings = [
         field("banner", "notifications.show_a_banner_when_one_arrives", kind="bool", default=True, quick=True),
         field("seconds", "notifications.banner_duration_in_seconds", kind="number", default=6, quick=True),
+        *([field("mac_system", "notifications.show_the_macs_notifications", kind="bool", default=False, quick=True,
+                 help="notifications.mac_full_disk_access_help")] if sys.platform == "darwin" else []),
         *([field("open_app", "notifications.tap_opens_the_app_on_the_pc", kind="bool", default=False,
-                 help="notifications.tap_opens_the_app_hint")] if sys.platform == "win32" else []),
+                 help="notifications.tap_opens_the_app_hint")] if sys.platform in OPENS else []),
         field("mode", "notifications.apps_text", kind="select", default="all", quick=True,
               choices=[["all", "notifications.all"], ["only", "notifications.only_those_in_the_list"], ["except", "notifications.all_except_those_in_the_list"]]),
         field("apps", "notifications.app_list", kind="list", default=[], source="notifications.apps", quick=True),
@@ -65,6 +73,7 @@ class Notifications(Plugin):
         self.monitor = None
         self.count = 0
         self.app_ids = OrderedDict()
+        self.mac_after, self.mac_denied = None, False
         self.host.notify_sink = self.push
 
     async def stop(self):
@@ -75,6 +84,11 @@ class Notifications(Plugin):
 
     async def configure(self):
         self.publish(self._state())
+
+    def status(self):
+        if self.mac_denied:
+            return self.t("notifications.mac_needs_full_disk_access")
+        return self.error
 
     def _allowed(self, item):
         mode, apps = self.config.get("mode", "all"), self.config.get("apps") or []
@@ -104,8 +118,12 @@ class Notifications(Plugin):
     @action("open_app", "notifications.open_its_app_on_the_pc", hidden=True, fields=[field("id", "notifications.notification")])
     def open_app(self, id=""):
         app_id = self.app_ids.get(str(id))
-        if sys.platform == "win32" and self.config.get("open_app") and app_id and APP_ID.fullmatch(app_id):
+        if not self.config.get("open_app") or not app_id:
+            return
+        if sys.platform == "win32" and APP_ID.fullmatch(app_id):
             subprocess.Popen(["explorer.exe", f"shell:AppsFolder\\{app_id}"])
+        elif sys.platform == "darwin" and BUNDLE_ID.fullmatch(app_id):
+            subprocess.Popen(["/usr/bin/open", "-b", app_id], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def stream_deck(self, w, wide, high):
         items = list(reversed((self.host.state.get("notifications") or {}).get("list") or []))[:wide * high]
@@ -114,9 +132,7 @@ class Notifications(Plugin):
 
     async def poll(self):
         if sys.platform == "darwin":
-            # macOS has no public API for reading other apps\x27 notifications.
-            # Keep DashHub\x27s own extension banners/history working without D-Bus.
-            return self._state()
+            return await self._poll_mac()
         if sys.platform != "win32":
             return await self._poll_dbus()
         # Reading the action center costs about 1 ms of CPU per toast, while Windows writes its store on disk when one arrives.
@@ -155,6 +171,41 @@ class Notifications(Plugin):
             pass
         return {"id": n.id, "app": app, "title": texts[0] if texts else app,
                 "body": " ".join(texts[1:]), "time": n.creation_time.timestamp()}
+
+    async def _poll_mac(self):
+        if not self.config.get("mac_system"):
+            self.mac_after, self.mac_denied = None, False
+            return self._state()
+        try:
+            first, items = await asyncio.to_thread(self._read_mac)
+            self.mac_denied = False
+        except (PermissionError, OSError):
+            self.mac_denied, first, items = True, False, []
+        for item in items:
+            self.app_ids[str(item["id"])] = item.pop("bundle")
+            if first:
+                self.apps.add(item["app"])
+                self.history = (self.history + [item])[-40:]
+            else:
+                self._arrive(item)
+        while len(self.app_ids) > 200:
+            self.app_ids.popitem(last=False)
+        return self._state()
+
+    def _read_mac(self):
+        db = mac.store()
+        if db is None:
+            raise PermissionError("no notification database")
+        mark, now = mac.stamp(db), time.monotonic()
+        if self.mac_after is not None and mark is not None and mark == self.stamp and now - self.read_at < RECHECK:
+            return False, []
+        first = self.mac_after is None
+        if first:
+            self.mac_after = max(0, mac.last_id(db) - 15)
+        found, self.mac_after = mac.records(db, self.mac_after)
+        self.stamp, self.read_at = mark, now
+        return first, [{"id": f"m{n['rec']}", "app": mac.app_name(n["bundle"]), "bundle": n["bundle"], "title": n["title"] or mac.app_name(n["bundle"]),
+                        "body": n["body"], "time": n["time"]} for n in found]
 
     async def _poll_dbus(self):
         if self.monitor is None or not self.monitor.connected:
