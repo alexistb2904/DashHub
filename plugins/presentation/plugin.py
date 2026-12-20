@@ -52,6 +52,7 @@ def powerpoint():
         pythoncom.CoUninitialize()
 
 
+QUIET = 30
 MAC_BUNDLES = {"powerpoint": "com.microsoft.Powerpoint", "keynote": "com.apple.iWork.Keynote"}
 MAC_SCRIPTS = {
     "keynote": """tell application id "com.apple.iWork.Keynote"
@@ -86,13 +87,11 @@ def parse_show(text):
 
 
 class MacShows:
-    """Reads the slide show through Apple events, in this process, and only while the app already runs."""
+    """Reads the slide show through Apple events, in this process and only while the app already runs. NSAppleScript is only
+    safe on the main thread, which runs the event loop, so each script waits two seconds at most."""
 
-    def __init__(self):
-        from concurrent.futures import ThreadPoolExecutor
-
-        self.thread = ThreadPoolExecutor(1, thread_name_prefix="presentation")
-        self.scripts = {}
+    def __init__(self, clock=time.monotonic):
+        self.scripts, self.quiet, self.clock = {}, {}, clock
 
     def _read(self, app):
         import objc
@@ -103,14 +102,18 @@ class MacShows:
             if not NSRunningApplication.runningApplicationsWithBundleIdentifier_(MAC_BUNDLES[app]):
                 return None
             if app not in self.scripts:
-                self.scripts[app] = NSAppleScript.alloc().initWithSource_(MAC_SCRIPTS[app])
+                self.scripts[app] = NSAppleScript.alloc().initWithSource_(f"with timeout of 2 seconds\n{MAC_SCRIPTS[app]}\nend timeout")
             result, error = self.scripts[app].executeAndReturnError_(None)
-            return parse_show(result.stringValue()) if result is not None and not error else None
+            if error or result is None:
+                # Until Automation is allowed, or while the app is busy, each try would hold the server two seconds.
+                self.quiet[app] = self.clock() + QUIET
+                return None
+            return parse_show(result.stringValue())
 
     async def read(self, app):
-        if app not in MAC_BUNDLES:
+        if app not in MAC_BUNDLES or self.clock() < self.quiet.get(app, 0):
             return None
-        return await asyncio.get_running_loop().run_in_executor(self.thread, self._read, app)
+        return self._read(app)
 
 
 class Presentation(Plugin):
@@ -141,8 +144,6 @@ class Presentation(Plugin):
     async def stop(self):
         if self.alarm:
             self.alarm.cancel()
-        if self.mac:
-            self.mac.thread.shutdown(wait=False)
 
     def redact(self, key, value):
         return {**value, "notes": None} if key == self.id and isinstance(value, dict) else value

@@ -174,7 +174,6 @@ if sys.platform == "darwin":
     shows = pr.MacShows()
     assert asyncio.run(shows.read("keynote")) is None and asyncio.run(shows.read("powerpoint")) is None
     assert asyncio.run(shows.read("pdf")) is None
-    shows.thread.shutdown()
 
 asyncio.run(main())
 print("presentation: ok")
