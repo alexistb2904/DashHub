@@ -607,7 +607,7 @@ def check_shared_webrtc(page, base):
 
         open_loaded(page, f"{base}/edit")
         page.locator(".ed-tile[aria-label^='Rtc test 551902,']").click()
-        expect(page.get_by_text("This widget asks to use WebRTC")).to_be_visible(timeout=10000)
+        expect(page.get_by_text("This widget wants to use WebRTC")).to_be_visible(timeout=10000)
         page.get_by_role("button", name="Not now", exact=True).click()
         expect(page.get_by_text("WebRTC is off for this widget.")).to_be_visible(timeout=10000)
         page.wait_for_selector(".save.saved")
