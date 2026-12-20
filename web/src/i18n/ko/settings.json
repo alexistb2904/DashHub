@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "이 편집기만 바뀌어요. 화면은 각자의 색을 유지해요.",
   "settings.accent_system": "{os} 강조 색",
   "settings.accent_same_as_screens": "화면과 같게",
+
+  "settings.accent_same_as_theme": "테마와 같게",
   "settings.kw_editor_accent": "색 컬러 windows 시스템 앱 편집기 팔레트",
   "settings.standby": "대기",
   "settings.dim_after": "화면 어둡게 전환까지",
@@ -239,7 +241,7 @@
   "settings.theme_get": "클릭해서 설치",
   "settings.theme_installed": "설치됨",
   "settings.theme_store_failed": "이 테마를 다운로드하지 못했어요. 잠시 후 다시 시도하세요.",
-  "settings.theme_color_editor": "편집기",
+  "settings.theme_color_editor": "편집기 강조색",
   "settings.theme_color_editor_clear": "PC와 같게",
   "settings.theme_css": "사용자 지정 CSS",
   "settings.theme_css_hint": "테마를 공유하면 함께 전달돼요. 화면만 바꾸고, 이 편집기는 절대 바꾸지 않아요. 다른 웹사이트로 가는 링크는 제거돼요.",

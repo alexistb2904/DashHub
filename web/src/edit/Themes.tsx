@@ -4,6 +4,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, light, say } from "../core/store";
 import { asLook, contrast, fontFace, fontOf, FONTS, LOOK_BYTES, readLook, slug, type Look, type Palette, type Theme } from "../core/theme";
+import { setEditorAccent } from "../core/server";
 import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
 import { CssField } from "./Code";
 import { ColorPop, Modal, Select, Track } from "./ui";
@@ -51,6 +52,7 @@ function wear(x: { theme: Theme }, look: Look | undefined, css: "theirs" | "mine
 	if (look) {
 		x.theme.look = look;
 		x.theme.accent = look.accent;
+		if (look.editor) setEditorAccent("system");
 	} else {
 		delete x.theme.look;
 		x.theme.accent = DEFAULT_ACCENT;
@@ -120,6 +122,7 @@ function updateLook(id: string, change: (look: Look) => Look) {
 				if (next.css) x.theme.css = next.css;
 				else delete x.theme.css;
 			}
+			if (next.editor && next.editor !== x.theme.look.editor) setEditorAccent("system");
 			x.theme.look = next;
 			x.theme.accent = next.accent;
 		}

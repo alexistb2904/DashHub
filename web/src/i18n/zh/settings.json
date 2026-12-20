@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "只改变这个编辑器。屏幕保留自己的颜色。",
   "settings.accent_system": "{os} 强调色",
   "settings.accent_same_as_screens": "与屏幕相同",
+
+  "settings.accent_same_as_theme": "与主题相同",
   "settings.kw_editor_accent": "颜色 windows 系统 应用 编辑器 色调 调色板",
   "settings.standby": "待机",
   "settings.dim_after": "屏幕变暗时间",
@@ -239,7 +241,7 @@
   "settings.theme_get": "点击安装",
   "settings.theme_installed": "已安装",
   "settings.theme_store_failed": "无法下载此主题。请稍后再试。",
-  "settings.theme_color_editor": "编辑器",
+  "settings.theme_color_editor": "编辑器强调色",
   "settings.theme_color_editor_clear": "与电脑相同",
   "settings.theme_css": "自定义 CSS",
   "settings.theme_css_hint": "分享主题时会一起带上。它只改变屏幕，绝不会改变这个编辑器。指向其他网站的链接会被移除。",

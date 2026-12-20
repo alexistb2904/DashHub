@@ -34,6 +34,8 @@
 	"settings.editor_accent_hint": "Only changes this editor. Your screens keep their own color.",
 	"settings.accent_system": "{os} accent color",
 	"settings.accent_same_as_screens": "Same as the screens",
+
+	"settings.accent_same_as_theme": "Same as the theme",
 	"settings.kw_editor_accent": "color colour windows system app editor tint palette",
 	"settings.standby": "Standby",
 	"settings.dim_after": "Dim the screen after",
@@ -239,7 +241,7 @@
 	"settings.theme_get": "Click to install",
 	"settings.theme_installed": "Installed",
 	"settings.theme_store_failed": "This theme could not be downloaded. Try again in a moment.",
-	"settings.theme_color_editor": "Editor",
+	"settings.theme_color_editor": "Editor accent",
 	"settings.theme_color_editor_clear": "Same as the PC",
 	"settings.theme_css": "Custom CSS",
 	"settings.theme_css_hint": "Comes with the theme when you share it. It only changes the screens, never this editor. Links to other websites are removed.",

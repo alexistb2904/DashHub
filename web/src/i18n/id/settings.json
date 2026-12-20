@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Hanya mengubah editor ini. Layar Anda tetap memakai warnanya sendiri.",
   "settings.accent_system": "Warna aksen {os}",
   "settings.accent_same_as_screens": "Sama seperti layar",
+
+  "settings.accent_same_as_theme": "Sama seperti tema",
   "settings.kw_editor_accent": "warna windows sistem aplikasi editor palet",
   "settings.standby": "Siaga",
   "settings.dim_after": "Redupkan layar setelah",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Klik untuk memasang",
   "settings.theme_installed": "Terpasang",
   "settings.theme_store_failed": "Tema ini tidak dapat diunduh. Coba lagi sebentar lagi.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Aksen editor",
   "settings.theme_color_editor_clear": "Sama seperti PC",
   "settings.theme_css": "CSS kustom",
   "settings.theme_css_hint": "Ikut terbawa saat Anda membagikan tema. Hanya mengubah layar, tidak pernah editor ini. Tautan ke situs web lain dihapus.",

@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Muda só este editor. Suas telas mantêm a própria cor.",
   "settings.accent_system": "Cor de destaque do {os}",
   "settings.accent_same_as_screens": "Igual às telas",
+
+  "settings.accent_same_as_theme": "Igual ao tema",
   "settings.kw_editor_accent": "cor windows sistema app editor tom paleta",
   "settings.standby": "Repouso",
   "settings.dim_after": "Escurecer a tela depois de",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Clique para instalar",
   "settings.theme_installed": "Instalado",
   "settings.theme_store_failed": "Não foi possível baixar este tema. Tente de novo daqui a pouco.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Destaque do editor",
   "settings.theme_color_editor_clear": "Igual ao PC",
   "settings.theme_css": "CSS personalizado",
   "settings.theme_css_hint": "Vai junto com o tema quando você o compartilha. Ele só muda as telas, nunca este editor. Links para outros sites são removidos.",

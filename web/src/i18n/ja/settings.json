@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "このエディターだけが変わります。画面の色はそのままです。",
   "settings.accent_system": "{os} のアクセントカラー",
   "settings.accent_same_as_screens": "画面と同じ",
+
+  "settings.accent_same_as_theme": "テーマと同じ",
   "settings.kw_editor_accent": "色 カラー windows システム アプリ エディター パレット",
   "settings.standby": "スタンバイ",
   "settings.dim_after": "画面を暗くするまでの時間",
@@ -239,7 +241,7 @@
   "settings.theme_get": "クリックしてインストール",
   "settings.theme_installed": "インストール済み",
   "settings.theme_store_failed": "このテーマをダウンロードできませんでした。少し待ってからもう一度お試しください。",
-  "settings.theme_color_editor": "エディター",
+  "settings.theme_color_editor": "エディターのアクセント",
   "settings.theme_color_editor_clear": "PC に合わせる",
   "settings.theme_css": "カスタム CSS",
   "settings.theme_css_hint": "テーマを共有すると一緒に含まれます。変わるのは画面だけで、このエディターは変わりません。他のウェブサイトへのリンクは削除されます。",

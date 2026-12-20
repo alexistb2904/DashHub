@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Cambia solo questo editor. Gli schermi mantengono il loro colore.",
   "settings.accent_system": "Colore d'accento di {os}",
   "settings.accent_same_as_screens": "Come gli schermi",
+
+  "settings.accent_same_as_theme": "Come il tema",
   "settings.kw_editor_accent": "colore windows sistema app editor tinta tavolozza",
   "settings.standby": "Standby",
   "settings.dim_after": "Abbassa la luminosità dopo",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Fai clic per installare",
   "settings.theme_installed": "Installato",
   "settings.theme_store_failed": "Impossibile scaricare questo tema. Riprova tra un momento.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Accento dell'editor",
   "settings.theme_color_editor_clear": "Come il PC",
   "settings.theme_css": "CSS personalizzato",
   "settings.theme_css_hint": "Viene incluso nel tema quando lo condividi. Cambia solo gli schermi, mai questo editor. I link ad altri siti web vengono rimossi.",

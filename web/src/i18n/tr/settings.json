@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Yalnızca bu düzenleyiciyi değiştirir. Ekranların kendi rengi kalır.",
   "settings.accent_system": "{os} vurgu rengi",
   "settings.accent_same_as_screens": "Ekranlarla aynı",
+
+  "settings.accent_same_as_theme": "Temayla aynı",
   "settings.kw_editor_accent": "renk windows sistem uygulama düzenleyici ton palet",
   "settings.standby": "Bekleme",
   "settings.dim_after": "Ekranı şu süreden sonra karart",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Yüklemek için tıkla",
   "settings.theme_installed": "Yüklü",
   "settings.theme_store_failed": "Bu tema indirilemedi. Biraz sonra yeniden dene.",
-  "settings.theme_color_editor": "Düzenleyici",
+  "settings.theme_color_editor": "Düzenleyici vurgusu",
   "settings.theme_color_editor_clear": "PC'deki gibi",
   "settings.theme_css": "Özel CSS",
   "settings.theme_css_hint": "Temayı paylaştığında onunla birlikte gelir. Yalnızca ekranları değiştirir, bu düzenleyiciyi asla. Başka sitelere giden bağlantılar kaldırılır.",

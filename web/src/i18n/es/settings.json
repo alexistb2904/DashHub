@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Solo cambia este editor. Tus pantallas mantienen su propio color.",
   "settings.accent_system": "Color de acento de {os}",
   "settings.accent_same_as_screens": "Igual que las pantallas",
+
+  "settings.accent_same_as_theme": "Igual que el tema",
   "settings.kw_editor_accent": "color windows sistema app editor tono paleta",
   "settings.standby": "Reposo",
   "settings.dim_after": "Atenuar la pantalla después de",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Haz clic para instalar",
   "settings.theme_installed": "Instalado",
   "settings.theme_store_failed": "No se pudo descargar este tema. Inténtalo de nuevo en un momento.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Acento del editor",
   "settings.theme_color_editor_clear": "Igual que el PC",
   "settings.theme_css": "CSS personalizado",
   "settings.theme_css_hint": "Se incluye con el tema cuando lo compartes. Solo cambia las pantallas, nunca este editor. Se quitan los enlaces a otros sitios web.",

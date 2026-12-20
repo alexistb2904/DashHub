@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Endrer bare denne redigereren. Skjermene beholder sin egen farge.",
   "settings.accent_system": "Aksentfargen i {os}",
   "settings.accent_same_as_screens": "Samme som skjermene",
+
+  "settings.accent_same_as_theme": "Samme som temaet",
   "settings.kw_editor_accent": "farge vinduer system app redigerer fargetone palett color colour",
   "settings.standby": "Standby",
   "settings.dim_after": "Demp skjermen etter",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Klikk for å installere",
   "settings.theme_installed": "Installert",
   "settings.theme_store_failed": "Dette temaet kunne ikke lastes ned. Prøv igjen om litt.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Aksent i redigereren",
   "settings.theme_color_editor_clear": "Som PC-en",
   "settings.theme_css": "Egen CSS",
   "settings.theme_css_hint": "Følger med temaet når du deler det. Den endrer bare skjermene, aldri denne editoren. Lenker til andre nettsteder fjernes.",

@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Ne change que cet éditeur. Tes écrans gardent leur propre couleur.",
   "settings.accent_system": "Couleur d'accent de {os}",
   "settings.accent_same_as_screens": "Comme les écrans",
+
+  "settings.accent_same_as_theme": "Comme le thème",
   "settings.kw_editor_accent": "couleur windows système appli éditeur teinte palette",
   "settings.standby": "Veille",
   "settings.dim_after": "Assombrir l'écran après",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Clique pour installer",
   "settings.theme_installed": "Installé",
   "settings.theme_store_failed": "Impossible de télécharger ce thème. Réessaie dans un moment.",
-  "settings.theme_color_editor": "Éditeur",
+  "settings.theme_color_editor": "Accent de l'éditeur",
   "settings.theme_color_editor_clear": "Comme le PC",
   "settings.theme_css": "CSS personnalisé",
   "settings.theme_css_hint": "Il accompagne le thème quand tu le partages. Il ne modifie que les écrans, jamais cet éditeur. Les liens vers d'autres sites sont supprimés.",

@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Verandert alleen deze editor. Je schermen houden hun eigen kleur.",
   "settings.accent_system": "Accentkleur van {os}",
   "settings.accent_same_as_screens": "Zoals de schermen",
+
+  "settings.accent_same_as_theme": "Zoals het thema",
   "settings.kw_editor_accent": "kleur windows systeem app editor tint palet",
   "settings.standby": "Stand-by",
   "settings.dim_after": "Scherm dimmen na",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Klik om te installeren",
   "settings.theme_installed": "Geïnstalleerd",
   "settings.theme_store_failed": "Dit thema kon niet worden gedownload. Probeer het zo meteen opnieuw.",
-  "settings.theme_color_editor": "Editor",
+  "settings.theme_color_editor": "Accent van de editor",
   "settings.theme_color_editor_clear": "Zoals de pc",
   "settings.theme_css": "Aangepaste CSS",
   "settings.theme_css_hint": "Wordt meegedeeld met het thema als je het deelt. Het verandert alleen de schermen, nooit deze editor. Links naar andere websites worden verwijderd.",

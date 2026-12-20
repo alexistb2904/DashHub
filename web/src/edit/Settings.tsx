@@ -4,7 +4,7 @@ import { OldEngine } from "../core/engine";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { PHOTO_DIM } from "../core/registry";
-import { LOOK_BYTES } from "../core/theme";
+import { asLook, LOOK_BYTES } from "../core/theme";
 import { accentOf, actionMeta, api, appearance, deck, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver } from "../core/store";
 import { OVERLAYS, SAVERS } from "../deck/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
@@ -191,8 +191,10 @@ export function ScreenAccent({ value, onChange }: { value: string; onChange: (c:
 	return <AccentPicker value={value} auto={auto} onChange={onChange} />;
 }
 
-export function EditorAccent({ screens, value = editorAccent.value, onChange }: { screens: string; value?: string; onChange?: (c: string) => void }) {
-	const auto = systemAccent.value
+export function EditorAccent({ screens, themed, value = editorAccent.value, onChange }: { screens: string; themed?: string; value?: string; onChange?: (c: string) => void }) {
+	const auto = themed
+		? { color: themed, label: t("settings.accent_same_as_theme"), icon: "palette" }
+		: systemAccent.value
 		? { color: systemAccent.value, label: systemLabel(), icon: "computer" }
 		: { color: screens, label: t("settings.accent_same_as_screens"), icon: "tv" };
 	return <AccentPicker value={value} auto={auto} onChange={onChange ?? setEditorAccent} />;
@@ -276,7 +278,7 @@ function Appearance() {
 					/>
 				</Setting>
 				<Setting id="editor-accent" label={t("settings.editor_accent")} hint={t("settings.editor_accent_hint")}>
-					<EditorAccent screens={accentOf(d.theme)!} />
+					<EditorAccent screens={accentOf(d.theme)!} themed={asLook(d.theme.look)?.editor} />
 				</Setting>
 				<Setting id="photo" for="theme-photo" label={t("settings.background_photo")} hint={t("settings.background_photo_hint")}>
 					<PhotoField

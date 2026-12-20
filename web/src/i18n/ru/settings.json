@@ -34,6 +34,8 @@
   "settings.editor_accent_hint": "Меняет только этот редактор. Экраны сохраняют свой цвет.",
   "settings.accent_system": "Цвет акцента {os}",
   "settings.accent_same_as_screens": "Как у экранов",
+
+  "settings.accent_same_as_theme": "Как в теме",
   "settings.kw_editor_accent": "цвет windows система приложение редактор оттенок палитра",
   "settings.standby": "Ожидание",
   "settings.dim_after": "Затемнять экран через",
@@ -239,7 +241,7 @@
   "settings.theme_get": "Нажмите, чтобы установить",
   "settings.theme_installed": "Установлена",
   "settings.theme_store_failed": "Не удалось скачать эту тему. Повторите попытку чуть позже.",
-  "settings.theme_color_editor": "Редактор",
+  "settings.theme_color_editor": "Акцент редактора",
   "settings.theme_color_editor_clear": "Как на ПК",
   "settings.theme_css": "Свой CSS",
   "settings.theme_css_hint": "Передаётся вместе с темой, когда вы ею делитесь. Меняет только экраны, но не этот редактор. Ссылки на другие сайты удаляются.",
