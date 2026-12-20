@@ -1,7 +1,8 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import { Form, Link, data, redirect, useNavigation } from "react-router";
 import { USERNAME, cookie, requireUser } from "../../../server/auth";
-import { db, extensions, packs, users } from "../../../server/db";
+import { db, extensions, packs, shares, users } from "../../../server/db";
+import { KINDS } from "../../../server/shares";
 import { purgeUploads } from "../../../server/imgur";
 import { log } from "../../../server/audit";
 import { Icon } from "../../components/Icon";
@@ -29,7 +30,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 		.from(packs)
 		.where(eq(packs.authorId, user.id))
 		.orderBy(desc(packs.createdAt));
-	return { user: { username: user.username, avatarUrl: user.avatarUrl, provider: user.provider, createdAt: user.createdAt }, mine, shared };
+	const community = await db
+		.select({ kind: shares.kind, slug: shares.slug, title: shares.title, downloads: shares.downloads, blocked: shares.blocked, createdAt: shares.createdAt })
+		.from(shares)
+		.where(eq(shares.authorId, user.id))
+		.orderBy(desc(shares.createdAt));
+	return { user: { username: user.username, avatarUrl: user.avatarUrl, provider: user.provider, createdAt: user.createdAt }, mine, shared, community };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -181,6 +187,39 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 					<div className="empty">
 						<strong>You haven't shared a profile yet.</strong>
 						Export one from DashHub and <Link to="/profiles/submit">share it here</Link>.
+					</div>
+				)}
+			</section>
+
+			<section className="section-gap" aria-labelledby="community-title">
+				<div className="shelf-head">
+					<h2 id="community-title">Your themes and widgets</h2>
+					<Link className="btn primary" to="/share">
+						<Icon name="add" size={18} />
+						Share one
+					</Link>
+				</div>
+				{d.community.length ? (
+					<ul className="rows">
+						{d.community.map((s) => (
+							<li key={s.slug}>
+								<div className="grow">
+									<Link to={`${KINDS[s.kind].path}/${s.slug}`}>{s.title}</Link>
+									<span className="sub">
+										{s.kind === "theme" ? "Theme" : "Widget"}, {s.downloads} downloads, shared {date(s.createdAt)}
+										{s.blocked ? "\nTurned off by the moderators." : ""}
+									</span>
+								</div>
+								<Link className="btn" to={`${KINDS[s.kind].path}/${s.slug}/edit`}>
+									Edit
+								</Link>
+							</li>
+						))}
+					</ul>
+				) : (
+					<div className="empty">
+						<strong>You haven't shared a theme or a widget yet.</strong>
+						Copy one from DashHub and <Link to="/share">share it here</Link>.
 					</div>
 				)}
 			</section>

@@ -1005,6 +1005,49 @@
 	object-fit: cover;
 }
 
+.pack-admin .thumb {
+	width: 48px;
+	height: 32px;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.pack-admin .thumb .theme-thumb {
+	gap: 2px;
+	padding: 3px;
+}
+
+.pack-admin .thumb .theme-rail {
+	padding: 1px;
+	gap: 1px;
+}
+
+.pack-admin .thumb .theme-tiles {
+	gap: 2px;
+	font-size: 0;
+}
+
+.pack-admin .thumb .theme-tiles b {
+	padding: 0;
+	font-size: 0;
+}
+
+.pack-admin .thumb .widget-stage {
+	min-height: 0;
+	background: var(--ground);
+}
+
+.pack-admin .thumb .widget-tile {
+	gap: 0;
+	padding: 0;
+	border-radius: 3px;
+	font-size: 0;
+}
+
+.pack-admin .thumb .widget-tile > * {
+	display: none;
+}
+
 .pack-admin .what {
 	display: grid;
 	min-width: 0;
@@ -1036,6 +1079,10 @@
 @media (max-width: 760px) {
 	.pack-admin summary {
 		grid-template-columns: 48px minmax(0, 1fr);
+	}
+
+	.pack-admin summary > :nth-child(n + 3) {
+		grid-column: 2;
 	}
 
 	.pack-controls {

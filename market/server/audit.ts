@@ -1,7 +1,7 @@
 import { and, desc, eq, or } from "drizzle-orm";
 import { audit, db, users } from "./db";
 
-export type Target = { type: "extension" | "user" | "comment" | "pack"; id: number | null; label: string };
+export type Target = { type: "extension" | "user" | "comment" | "pack" | "share"; id: number | null; label: string };
 
 export async function log(actorId: number | null, action: string, target: Target, detail?: string | null) {
 	await db.insert(audit).values({ actorId, action, targetType: target.type, targetId: target.id, targetLabel: target.label, detail: detail?.slice(0, 2000) || null });

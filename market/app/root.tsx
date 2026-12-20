@@ -5,7 +5,7 @@ import { getUser } from "../server/auth";
 import { dashhub } from "../server/dashhub";
 import { env } from "../server/env";
 import type { Route } from "./+types/root";
-import { Icon } from "./components/Icon";
+import { Icon, type IconName } from "./components/Icon";
 import { useNonce } from "./nonce";
 import { useTracking } from "./track";
 import "./styles/site.css";
@@ -70,7 +70,8 @@ function Header() {
 	const root = useRoot();
 	const user = root?.user;
 	const { pathname, search } = useLocation();
-	const q = pathname === "/extensions" ? (new URLSearchParams(search).get("q") ?? "") : "";
+	const area = SEARCH.find((a) => pathname.startsWith(a.path)) ?? SEARCH[0];
+	const q = pathname === area.path ? (new URLSearchParams(search).get("q") ?? "") : "";
 	const bar = useRef<HTMLElement>(null);
 	useEffect(() => {
 		const el = bar.current!;
@@ -89,14 +90,17 @@ function Header() {
 					{root?.version && <small>v{root.version}</small>}
 				</Link>
 				<nav className="top-nav" aria-label="Site">
-					<NavLink to="/extensions">
-						<Icon name="apps" size={18} />
-						Store
-					</NavLink>
-					<NavLink to="/profiles">
-						<Icon name="dashboard" size={18} />
-						Profiles
-					</NavLink>
+					<Menu at={pathname} icon="apps" label="Store" current={SEARCH.some((a) => pathname.startsWith(a.path)) || pathname === "/share"}>
+						{SEARCH.map((a) => (
+							<NavLink key={a.path} to={a.path} className="rich">
+								<Icon name={a.icon} size={18} />
+								<span>
+									{a.label}
+									<small>{a.hint}</small>
+								</span>
+							</NavLink>
+						))}
+					</Menu>
 					<a href="/demo/editor.html">
 						<Icon name="play" size={18} />
 						Try it
@@ -105,14 +109,35 @@ function Header() {
 						<Icon name="book" size={18} />
 						Docs
 					</NavLink>
-					<Community at={pathname} />
+					<Menu at={pathname} icon="team" label="Community" current={pathname === "/publishing"} end>
+						<NavLink to="/publishing">
+							<Icon name="rocket" size={18} />
+							Publish an extension
+						</NavLink>
+						<NavLink to="/share">
+							<Icon name="upload" size={18} />
+							Share a theme or widget
+						</NavLink>
+						<a href={DISCORD}>
+							<Icon name="discord" size={18} />
+							Discord
+						</a>
+						<a href={REDDIT}>
+							<Icon name="reddit" size={18} />
+							Reddit
+						</a>
+						<a href="https://github.com/alexistb2904/DashHub">
+							<Icon name="github" size={18} />
+							GitHub
+						</a>
+					</Menu>
 				</nav>
-				<Form method="get" action="/extensions" role="search" className="top-search" key={q}>
+				<Form method="get" action={area.path} role="search" className="top-search" key={area.path + q}>
 					<Icon name="search" size={18} />
 					<label className="sr" htmlFor="top-q">
-						Search extensions
+						Search {area.label.toLowerCase()}
 					</label>
-					<input id="top-q" type="search" name="q" defaultValue={q} placeholder="Search the store" autoComplete="off" />
+					<input id="top-q" type="search" name="q" defaultValue={q} placeholder={`Search ${area.label.toLowerCase()}`} autoComplete="off" />
 				</Form>
 				<div className="top-account">
 					{user && (user.role === "admin" || user.role === "moderator") && (
@@ -139,7 +164,14 @@ function Header() {
 	);
 }
 
-function Community({ at }: { at: string }) {
+const SEARCH: { path: string; label: string; hint: string; icon: IconName }[] = [
+	{ path: "/extensions", label: "Extensions", hint: "New keys, widgets and apps to control", icon: "puzzle" },
+	{ path: "/profiles", label: "Profiles", hint: "Whole layouts ready to import", icon: "dashboard" },
+	{ path: "/themes", label: "Themes", hint: "Colors, fonts and corners", icon: "sparkle" },
+	{ path: "/widgets", label: "Widgets", hint: "Single widgets to paste on a page", icon: "apps" },
+];
+
+function Menu({ at, icon, label, current, end, children }: { at: string; icon: IconName; label: string; current: boolean; end?: boolean; children: React.ReactNode }) {
 	const menu = useRef<HTMLDetailsElement>(null);
 	useEffect(() => {
 		const close = (e: Event) => {
@@ -154,30 +186,13 @@ function Community({ at }: { at: string }) {
 	}, []);
 	useEffect(() => menu.current?.removeAttribute("open"), [at]);
 	return (
-		<details className="top-menu" ref={menu}>
-			<summary aria-current={at === "/publishing" ? "page" : undefined}>
-				<Icon name="team" size={18} />
-				Community
+		<details className={`top-menu${end ? " end" : ""}`} ref={menu}>
+			<summary aria-current={current ? "page" : undefined}>
+				<Icon name={icon} size={18} />
+				{label}
 				<Icon name="chevron" size={16} />
 			</summary>
-			<div className="top-menu-list">
-				<NavLink to="/publishing">
-					<Icon name="rocket" size={18} />
-					Publish an extension
-				</NavLink>
-				<a href={DISCORD}>
-					<Icon name="discord" size={18} />
-					Discord
-				</a>
-				<a href={REDDIT}>
-					<Icon name="reddit" size={18} />
-					Reddit
-				</a>
-				<a href="https://github.com/alexistb2904/DashHub">
-					<Icon name="github" size={18} />
-					GitHub
-				</a>
-			</div>
+			<div className="top-menu-list">{children}</div>
 		</details>
 	);
 }
@@ -209,13 +224,15 @@ function Footer() {
 				</div>
 				<nav aria-label="Store">
 					<h2>Store</h2>
-					<Link to="/extensions">Browse extensions</Link>
-					<Link to="/extensions?sort=new">New arrivals</Link>
-					<Link to="/extensions?sort=likes">Most liked</Link>
+					<Link to="/extensions">Extensions</Link>
+					<Link to="/profiles">Profiles</Link>
+					<Link to="/themes">Themes</Link>
+					<Link to="/widgets">Widgets</Link>
 				</nav>
 				<nav aria-label="Make">
 					<h2>Make</h2>
 					<Link to="/publishing">Publish an extension</Link>
+					<Link to="/share">Share a theme or widget</Link>
 					<a href="/demo/editor.html">Try the editor</a>
 					<a href="https://github.com/alexistb2904/DashHub">Source code</a>
 				</nav>

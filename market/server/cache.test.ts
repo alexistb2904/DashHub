@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cached, limited } from "./cache.ts";
+import { cached, forget, limited } from "./cache.ts";
 
 test("one load per key while fresh", async () => {
 	let n = 0;
@@ -21,4 +21,14 @@ test("limits each address per bucket, last forwarded entry wins", () => {
 	assert.equal(limited(from("2.2.2.2"), "t", 2), false);
 	assert.equal(limited(from("2.2.2.2"), "t", 2), true);
 	assert.equal(limited(from("3.3.3.3"), "t", 2), false);
+});
+
+test("forget drops the keys under a prefix only", async () => {
+	let n = 0;
+	const load = async () => ++n;
+	await cached("share:list:a", 60_000, load);
+	await cached("other:a", 60_000, load);
+	forget("share:");
+	assert.equal(await cached("share:list:a", 60_000, load), 3);
+	assert.equal(await cached("other:a", 60_000, load), 2);
 });

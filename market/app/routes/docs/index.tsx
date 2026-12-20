@@ -49,6 +49,9 @@ export const GUIDES: Card[] = [
 		text: "Write your own widget in HTML, CSS and JavaScript, with live values and a large editor.",
 		group: "build",
 	},
+	{ to: "/docs/themes", icon: "sparkle", title: "Themes", text: "Change the colors, font and corners of your screens, make your own and share it.", group: "build" },
+	{ to: "/docs/profiles", icon: "dashboard", title: "Profiles", text: "Export a whole setup, import one from someone else and share yours.", group: "build" },
+	{ to: "/docs/widgets", icon: "copy", title: "Copy and share widgets", text: "Copy a widget as code, paste it on another page and share it on the site.", group: "build" },
 	{ to: "/publishing", icon: "puzzle", title: "Publish an extension", text: "Put a plugin in a public repository, push a tag and submit it once for review.", group: "build" },
 	{ to: PHONE_GUIDE.path, icon: "phone", title: PHONE_GUIDE.linkText, text: "Turn the phone or tablet in your drawer into a free control deck for your PC.", group: "ideas" },
 	{
@@ -95,7 +98,7 @@ const of = (g: Group) => GUIDES.filter((c) => c.group === g);
 
 const SECTIONS: { id: string; title: string; text: string; items: Card[] }[] = [
 	{ id: "apps", title: "Connect your apps", text: "Bring in Discord, any web API, your own scripts or an AI assistant.", items: of("apps") },
-	{ id: "build", title: "Build your own", text: "Write a widget in HTML, or share a plugin with everyone through the store.", items: of("build") },
+	{ id: "build", title: "Build your own", text: "Write a widget in HTML, make a theme, and share your profiles, widgets and plugins.", items: of("build") },
 	{
 		id: "compare",
 		title: "Ideas and comparisons",
