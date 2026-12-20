@@ -36,10 +36,13 @@ if sys.platform == "win32":
         player.play()
         return lambda: (player.close(), finish(True)()), done
 
+elif sys.platform == "darwin":
+    from dashhub.macos.player import play_stream as play
+
 else:
     from dashhub.xdg import clean_env, die_with_parent
 
-    ORPHAN = {"preexec_fn": die_with_parent} if sys.platform.startswith("linux") else {}
+    ORPHAN = {"preexec_fn": die_with_parent}
 
     PLAYERS = (("mpv", "--no-video", "--really-quiet"), ("ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"),
                ("gst-play-1.0", "--quiet"), ("cvlc", "--quiet", "--play-and-exit"))

@@ -169,9 +169,45 @@ def parsing():
     assert radio.stream_title(b"StreamTitle='';") is None and radio.stream_title(b"\0" * 16) is None
 
 
+async def mac_streams():
+    import math
+    import struct
+    import subprocess
+    import wave
+
+    from aiohttp import web
+
+    folder = Path(tempfile.mkdtemp())
+    with wave.open(str(folder / "tone.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(22050)
+        w.writeframes(b"".join(struct.pack("<h", int(2000 * math.sin(i / 8))) for i in range(22050 * 8)))
+    subprocess.run(["/usr/bin/afconvert", "-f", "adts", "-d", "aac", str(folder / "tone.wav"), str(folder / "tone.aac")], check=True)
+    app = web.Application()
+    app.router.add_static("/", folder)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    port = site._server.sockets[0].getsockname()[1]
+    try:
+        stop, done = await radio.play(f"http://127.0.0.1:{port}/tone.aac", volume=0)
+        await asyncio.sleep(3)
+        assert not done.done(), "the stream stopped by itself"
+        stop()
+        assert await asyncio.wait_for(done, 5) is True
+        stop, done = await radio.play(f"http://127.0.0.1:{port}/missing.aac", volume=0)
+        assert await asyncio.wait_for(done, 25) is False
+    finally:
+        await runner.cleanup()
+
+
 async def players():
     if sys.platform == "win32":
         return
+    if sys.platform == "darwin":
+        return await mac_streams()
     folder = Path(tempfile.mkdtemp())
     log = folder / "args"
     (folder / "mpv").write_text(f"#!/bin/sh\necho \"$@\" > '{log}'\nexec /bin/sleep 30\n")
