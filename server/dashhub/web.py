@@ -13,7 +13,7 @@ from urllib.parse import urlencode, urlsplit
 
 from aiohttp import web
 
-from . import deck, devices, i18n, overlay, photos, power, screens
+from . import deck, devices, display_failover, i18n, overlay, photos, power, screens
 from .android import AndroidBridge
 from .automations import Automations
 from .cast import shown
@@ -288,6 +288,14 @@ async def feeds_shape(req):
         return web.json_response({"ok": False, "error": explain(e)})
 
 
+@routes.get(display_failover.READY_PATH, allow_head=False)
+async def display_ready(req):
+    # The guard verifies the requesting Origin and the screen before this read-only route.
+    return web.Response(text=display_failover.READY_MARKER, headers={
+        "Access-Control-Allow-Origin": req.headers["Origin"], "Vary": "Origin", "Cache-Control": "no-store",
+    })
+
+
 @routes.get("/api/ping")
 async def ping(_):
     return web.Response(text="ok", headers=NO_CACHE)
@@ -317,6 +325,9 @@ async def manifest(req):
                 "edit": bool(mirror and mirror.editable), "pages": client.config["pages"], "screens": dict(client.config["screens"]),
                 "decks": {"pc": _deck_summary(host.deck), "server": _deck_summary(mirror.server_deck if mirror and mirror.on else None)}}
     out = {**host.manifest(admin=role == "admin"), "access": role, "hosting": hosting, "link": link}
+    peer = display_failover.origin(req.app["settings"].get("display_failover"))
+    if peer and role in ("view", "control") and screen_of(req.app["settings"], req.remote):
+        out["display_failover"] = peer
     if cid := _source(req):
         out["plugins"] = host.hub.page_plugins(cid)
     mirror = host.mirror

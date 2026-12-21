@@ -249,5 +249,8 @@
   "settings.theme_css_ask_text": "{name} kendi özel CSS'iyle geliyor. Ekranların için yazdığın CSS'in yerine geçecek.",
   "settings.theme_css_keep": "Benimkini koru",
   "settings.theme_css_replace": "Temanın CSS'ini kullan",
-  "settings.theme_show_all": "Tüm temalarını göster ({n})"
+  "settings.theme_show_all": "Tüm temalarını göster ({n})",
+	"settings.display_failover": "Ekran yedek adresi",
+	"settings.display_failover_hint": "Her DashHub'a diğerinin adresini girin ve ekrana ikisinde de izin verin. Kapatmak için boş bırakın.",
+	"settings.display_failover_save": "Adresi kaydet"
 }

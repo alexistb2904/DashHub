@@ -710,5 +710,6 @@
   "core.widget_code_too_large": "Код виджета слишком большой. Лимит: 256 КБ.",
   "core.widget_code_newer": "Этот виджет создан для более новой версии DashHub. Обновите DashHub, чтобы добавить его.",
   "core.widget_code_needs_extension": "Для этого виджета нужно расширение {name}. Установите его из магазина, затем вставьте код снова.",
-  "core.widget_code_unknown_type": "Эта версия DashHub не знает тип виджета «{type}». Обновите DashHub, чтобы добавить его."
+  "core.widget_code_unknown_type": "Эта версия DashHub не знает тип виджета «{type}». Обновите DashHub, чтобы добавить его.",
+  "core.invalid_display_failover": "Укажите локальный IPv4-адрес. HTTP(S) и порт необязательны, путь указывать нельзя."
 }

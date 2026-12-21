@@ -9,7 +9,7 @@ import aiohttp
 from aiohttp import web
 
 from ..android import SCREEN_PREFIX
-from .. import i18n, whatsnew
+from .. import display_failover, i18n, whatsnew
 from ..cast import SHOW, CastKeeper, cast_url
 from ..deck import SAVERS
 from ..market import app_version
@@ -262,6 +262,12 @@ async def put_settings(req):
         elif port != running["port"] and not port_free(port):
             errors.append(i18n.t("core.port_port_is_already_used_by", port=port))
         patch["port"] = port
+    if "display_failover" in body:
+        peer = display_failover.origin(body["display_failover"])
+        if peer is None:
+            errors.append(i18n.t("core.invalid_display_failover"))
+        else:
+            patch["display_failover"] = peer
     if "language" in body:
         if body["language"] not in ("auto", *i18n.LANGUAGES):
             errors.append(i18n.t("core.unknown_language"))
@@ -291,7 +297,9 @@ async def put_settings(req):
     host = _host(req)
     if "language" in patch:
         i18n.set_language(saved["language"])
-    if "language" in patch or "keyboard" in patch:
+    if "display_failover" in patch:
+        running["display_failover"] = saved["display_failover"]
+    if "language" in patch or "keyboard" in patch or "display_failover" in patch:
         host.publish("manifest", {})
     for gone in {c["ip"] for c in running["clients"]} - {c["ip"] for c in saved["clients"]}:
         app["refused"].pop(gone, None)

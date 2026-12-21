@@ -710,5 +710,6 @@
   "core.widget_code_too_large": "Код віджета завеликий. Ліміт: 256 КБ.",
   "core.widget_code_newer": "Цей віджет створено для новішої версії DashHub. Оновіть DashHub, щоб додати його.",
   "core.widget_code_needs_extension": "Для цього віджета потрібне розширення {name}. Установіть його з магазину, потім вставте код знову.",
-  "core.widget_code_unknown_type": "Ця версія DashHub не знає тип віджета «{type}». Оновіть DashHub, щоб додати його."
+  "core.widget_code_unknown_type": "Ця версія DashHub не знає тип віджета «{type}». Оновіть DashHub, щоб додати його.",
+  "core.invalid_display_failover": "Вкажіть локальну IPv4-адресу. HTTP(S) і порт необов’язкові, шлях не додавайте."
 }

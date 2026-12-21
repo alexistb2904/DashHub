@@ -249,5 +249,8 @@
   "settings.theme_css_ask_text": "{name} には独自のカスタム CSS が付いています。画面用に書いたあなたの CSS は置き換えられます。",
   "settings.theme_css_keep": "自分の CSS を残す",
   "settings.theme_css_replace": "テーマの CSS を使う",
-  "settings.theme_show_all": "自分のテーマ {n} 件をすべて表示"
+  "settings.theme_show_all": "自分のテーマ {n} 件をすべて表示",
+	"settings.display_failover": "画面の予備アドレス",
+	"settings.display_failover_hint": "両方の DashHub に相手のアドレスを設定し、両方で画面を許可してください。空欄で無効になります。",
+	"settings.display_failover_save": "アドレスを保存"
 }

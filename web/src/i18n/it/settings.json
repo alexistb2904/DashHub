@@ -249,5 +249,8 @@
   "settings.theme_css_ask_text": "{name} include un suo CSS personalizzato. Sostituirà il CSS che hai scritto per i tuoi schermi.",
   "settings.theme_css_keep": "Tieni il mio",
   "settings.theme_css_replace": "Usa il CSS del tema",
-  "settings.theme_show_all": "Mostra tutti i {n} temi"
+  "settings.theme_show_all": "Mostra tutti i {n} temi",
+	"settings.display_failover": "Indirizzo di riserva per gli schermi",
+	"settings.display_failover_hint": "Imposta su ogni DashHub l’indirizzo dell’altro e autorizza lo schermo su entrambi. Lascia vuoto per disattivare.",
+	"settings.display_failover_save": "Salva indirizzo"
 }

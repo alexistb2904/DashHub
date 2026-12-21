@@ -278,6 +278,18 @@ export function General() {
 function Network({ view, save, children }: { view: SettingsView; save: Save; children: ComponentChildren }) {
 	const [net, setNet] = useState<Network | null>(null);
 	const [port, setPort] = useState(String(view.settings.port));
+	const peer = view.settings.display_failover ?? "";
+	const [backup, setBackup] = useState(peer);
+	const [savingBackup, setSavingBackup] = useState(false);
+	useEffect(() => setBackup(peer), [peer]);
+	const saveBackup = async () => {
+		setSavingBackup(true);
+		try {
+			await save({ display_failover: backup.trim() });
+		} finally {
+			setSavingBackup(false);
+		}
+	};
 	const [portFree, setPortFree] = useState<boolean | null>(null);
 	const [busy, setBusy] = useState(false);
 	const s = view.settings;
@@ -348,6 +360,15 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
 							/>
 						</Setting>
 					))}
+				<Setting id="display-failover" for="conn-display-failover" label={t("settings.display_failover")} hint={t("settings.display_failover_hint")}>
+					<div class="row">
+						<input id="conn-display-failover" type="text" inputMode="url" spellcheck={false} autoComplete="off" maxLength={160}
+							placeholder="http://192.168.1.20:8770" value={backup} onInput={(e) => setBackup(e.currentTarget.value)} />
+						<button type="button" class="btn" disabled={savingBackup || backup.trim() === peer} onClick={() => void saveBackup()}>
+							{t("settings.display_failover_save")}
+						</button>
+					</div>
+				</Setting>
 				<Setting
 					id="port"
 					for="conn-port"

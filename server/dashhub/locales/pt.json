@@ -710,5 +710,6 @@
   "core.widget_code_too_large": "Este código de widget é grande demais. O limite é 256 KB.",
   "core.widget_code_newer": "Este widget foi feito para uma versão mais nova do DashHub. Atualize o DashHub para adicioná-lo.",
   "core.widget_code_needs_extension": "Este widget precisa da extensão {name}. Instale-a pela loja e cole o código de novo.",
-  "core.widget_code_unknown_type": "Esta versão do DashHub não conhece o tipo de widget \"{type}\". Atualize o DashHub para adicioná-lo."
+  "core.widget_code_unknown_type": "Esta versão do DashHub não conhece o tipo de widget \"{type}\". Atualize o DashHub para adicioná-lo.",
+  "core.invalid_display_failover": "Indique um IPv4 local com HTTP(S) e porta opcionais, sem caminho."
 }

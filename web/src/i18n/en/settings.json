@@ -249,5 +249,8 @@
 	"settings.theme_css_ask_text": "{name} comes with its own custom CSS. It will replace the CSS you wrote for your screens.",
 	"settings.theme_css_keep": "Keep mine",
 	"settings.theme_css_replace": "Use the theme's CSS",
-	"settings.theme_show_all": "Show all {n} of your themes"
+	"settings.theme_show_all": "Show all {n} of your themes",
+	"settings.display_failover": "Backup display address",
+	"settings.display_failover_hint": "Set each DashHub's address on the other and allow this screen on both. Leave blank to turn off.",
+	"settings.display_failover_save": "Save address"
 }

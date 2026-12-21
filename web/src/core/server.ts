@@ -12,6 +12,7 @@ export type Settings = {
 	casts: CastScreen[];
 	pc_ip: string;
 	interfaces: string[];
+	display_failover?: string;
 	port: number;
 	language: string;
 	keyboard: "auto" | "azerty" | "qwerty" | "qwertz";

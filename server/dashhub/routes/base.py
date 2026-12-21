@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from .. import deck, devices, i18n
+from .. import deck, devices, display_failover, i18n
 from ..host import Host
 from ..android import SCREEN_PREFIX
 from .companion import NATIVE
@@ -437,7 +437,13 @@ def guard(settings):
         if not usb and req.host.lower() not in hosts:
             raise web.HTTPForbidden(text=_unknown_host(server))
         origin = req.headers.get("Origin")
-        if not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
+        if req.path == display_failover.READY_PATH:
+            # One credential-free probe for an explicitly paired screen and the configured reciprocal origin.
+            peer = display_failover.origin(settings.get("display_failover"))
+            if (usb or req.method != "GET" or req.query_string or role not in ("view", "control")
+                    or not screen_of(settings, req.remote) or not peer or origin != peer):
+                raise web.HTTPForbidden()
+        elif not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
             raise web.HTTPForbidden()
         if req.method != "GET" and not origin and req.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
             raise web.HTTPForbidden()

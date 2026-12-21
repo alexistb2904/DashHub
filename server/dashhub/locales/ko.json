@@ -710,5 +710,6 @@
   "core.widget_code_too_large": "이 위젯 코드가 너무 커요. 한도는 256 KB예요.",
   "core.widget_code_newer": "이 위젯은 더 최신 DashHub용으로 만들어졌어요. 추가하려면 DashHub를 업데이트하세요.",
   "core.widget_code_needs_extension": "이 위젯에는 {name} 확장 프로그램이 필요해요. 스토어에서 설치한 뒤 코드를 다시 붙여넣으세요.",
-  "core.widget_code_unknown_type": "이 버전의 DashHub는 위젯 유형 \"{type}\"을(를) 몰라요. 추가하려면 DashHub를 업데이트하세요."
+  "core.widget_code_unknown_type": "이 버전의 DashHub는 위젯 유형 \"{type}\"을(를) 몰라요. 추가하려면 DashHub를 업데이트하세요.",
+  "core.invalid_display_failover": "로컬 IPv4 주소를 입력하세요. HTTP(S)와 포트는 선택 사항이며 경로는 입력하지 마세요."
 }

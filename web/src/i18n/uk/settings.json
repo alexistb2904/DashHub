@@ -249,5 +249,8 @@
   "settings.theme_css_ask_text": "Тема «{name}» має власний CSS. Він замінить CSS, який ви написали для своїх екранів.",
   "settings.theme_css_keep": "Залишити мій",
   "settings.theme_css_replace": "Використати CSS теми",
-  "settings.theme_show_all": "Показати всі теми ({n})"
+  "settings.theme_show_all": "Показати всі теми ({n})",
+	"settings.display_failover": "Резервна адреса для екранів",
+	"settings.display_failover_hint": "Вкажіть у кожному DashHub адресу іншого й дозвольте екран на обох. Залиште порожнім, щоб вимкнути.",
+	"settings.display_failover_save": "Зберегти адресу"
 }
