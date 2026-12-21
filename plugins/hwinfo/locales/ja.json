@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "この Windows PC の温度を HWiNFO から読み取ります。",
+  "hwinfo.setup": "HWiNFO をセンサーモードで開き、Shared Memory Support を有効にして起動したままにします。無料の 64 ビット版で測定値を共有できるのは最大 12 時間です。",
+  "hwinfo.cpu": "CPU 温度 (HWiNFO)",
+  "hwinfo.gpu": "GPU 温度 (HWiNFO)"
+}

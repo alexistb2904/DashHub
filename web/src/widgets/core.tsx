@@ -883,11 +883,13 @@ export function Bar({ label, text, short, ratio, alert = 0.85 }: { label: string
 }
 
 function Gauge({ w, data }: WidgetProps) {
-	const raw = Number(resolve(data ?? state.value, w.path ?? "") ?? 0);
+	const value = resolve(data ?? state.value, w.path ?? "");
+	const raw = Number(value ?? 0);
 	const max = Number(w.max) || 100;
+	const unavailable = w.unit === "°C" && (value == null || !Number.isFinite(raw));
 	return (
 		<div class="bars">
-			<Bar label={w.label || w.path} text={`${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim()} ratio={raw / max} alert={(Number(w.alert) || 85) / 100} />
+			<Bar label={w.label || w.path} text={unavailable ? "—" : `${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim()} ratio={unavailable ? 0 : raw / max} alert={(Number(w.alert) || 85) / 100} />
 		</div>
 	);
 }

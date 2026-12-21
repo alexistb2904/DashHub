@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "Leest temperaturen uit HWiNFO op deze Windows-pc.",
+  "hwinfo.setup": "Open HWiNFO in de sensormodus, zet Shared Memory Support aan en laat HWiNFO draaien. De gratis 64-bitsversie deelt metingen maximaal 12 uur.",
+  "hwinfo.cpu": "CPU-temperatuur (HWiNFO)",
+  "hwinfo.gpu": "GPU-temperatuur (HWiNFO)"
+}

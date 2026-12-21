@@ -9,7 +9,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel.
 - **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
-- **Your PC:** open and close apps, lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. It also shows the graphics card's temperature and fan speed (NVIDIA on Windows and Linux, AMD on Linux), the CPU temperature on Linux and macOS, and the fan speed on Linux and macOS. Windows doesn't give the CPU temperature to apps without a driver, so DashHub doesn't show one there.
+- **Your PC:** open and close apps, lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM); CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
 - **Batteries:** Bluetooth devices, Logitech G HUB, Xbox controllers and PS5 controllers.
 - **Weather:** current conditions and an hourly forecast.
@@ -29,6 +29,15 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Game servers:** who plays on a Minecraft or Steam server, its map, its message of the day and its ping.
 - **Home lab:** Docker containers and Proxmox VE virtual machines with their CPU and memory, and buttons to restart, stop or start them, the monitors of an Uptime Kuma status page, what Pi-hole or AdGuard Home blocks, with a button to pause it, and which Tailscale devices are online.
 - **Your own values:** anything a script, Home Assistant or a CI job sends to DashHub, see [Webhooks](WEBHOOKS.md).
+
+
+## Windows hardware temperatures
+
+Add **GPU temperature** from the Computer widget library. DashHub reads NVIDIA's driver directly and can also read a GPU's main temperature through Windows WDDM when the driver reports it. If neither source has a reading, the gauge shows a dash instead of 0 °C. For more than one GPU, the hardware bars can show per-card readings when available.
+
+For CPU temperature, start [HWiNFO](https://www.hwinfo.com/) in Sensors mode, enable **Shared Memory Support** in its settings and leave it running. In DashHub, turn on **Extensions → HWiNFO**. The CPU and GPU temperature presets with “HWiNFO” in the name use that source only. The regular CPU temperature preset prefers HWiNFO when enabled; it can also use the existing LibreHardwareMonitor or OpenHardwareMonitor feed. No CPU reading is shown if none of these sources provides one. The HWiNFO extension also exposes individual temperature sensors as `hwinfo.temperatures.<sensor_id>.value`.
+
+DashHub only reads the local feed. It doesn't install or launch HWiNFO, enable sharing, or reset [its free edition's 12-hour shared-memory limit](https://www.hwinfo.com/licenses/). No DashHub admin elevation is needed to read the feed when HWiNFO permits access.
 
 ## Connect an extension
 

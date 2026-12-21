@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "读取此 Windows 电脑上 HWiNFO 的温度数据。",
+  "hwinfo.setup": "以传感器模式打开 HWiNFO，启用 Shared Memory Support 并保持程序运行。免费 64 位版最多共享读数 12 小时。",
+  "hwinfo.cpu": "CPU 温度（HWiNFO）",
+  "hwinfo.gpu": "GPU 温度（HWiNFO）"
+}

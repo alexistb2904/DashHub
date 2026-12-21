@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "Membaca suhu dari HWiNFO pada PC Windows ini.",
+  "hwinfo.setup": "Buka HWiNFO dalam mode sensor, aktifkan Shared Memory Support, lalu biarkan tetap berjalan. Edisi 64-bit gratis membagikan data hingga 12 jam.",
+  "hwinfo.cpu": "Suhu CPU (HWiNFO)",
+  "hwinfo.gpu": "Suhu GPU (HWiNFO)"
+}

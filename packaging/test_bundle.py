@@ -59,6 +59,10 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
                 manifest = json.load(response)
             plugins = {p["id"]: p for p in manifest["plugins"]}
             assert {"windows", "keyboard", "mouse", "system", "clipboard", "agents", "media", "notifications", "battery", "discord"} <= plugins.keys()
+            if sys.platform == "win32":
+                assert "hwinfo" in plugins and not plugins["hwinfo"]["enabled"], "Bundled Windows sensors are optional"
+            else:
+                assert "hwinfo" not in plugins
             assert manifest["access"] == "admin"
             assert "windows.app" in {a["id"] for a in plugins["windows"]["actions"]}
             assert plugins["parser_check"]["enabled"] and plugins["parser_check"]["removable"]

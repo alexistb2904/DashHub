@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "Зчитує температури з HWiNFO на цьому ПК з Windows.",
+  "hwinfo.setup": "Відкрийте HWiNFO в режимі датчиків, увімкніть Shared Memory Support і залиште програму запущеною. Безкоштовна 64-бітна версія передає показники до 12 годин.",
+  "hwinfo.cpu": "Температура ЦП (HWiNFO)",
+  "hwinfo.gpu": "Температура ГП (HWiNFO)"
+}

@@ -40,7 +40,17 @@ def vram_sizes():
     return sizes
 
 
-LUID = re.compile(r"luid_0x[0-9a-f]+_0x([0-9a-f]+)", re.I)
+LUID = re.compile(r"luid_0x([0-9a-f]+)_0x([0-9a-f]+)", re.I)
+
+
+def gpu_luid(name):
+    match = LUID.search(name)
+    return tuple(int(part, 16) for part in match.groups()) if match else None
+
+
+def readable_hwinfo(host):
+    plugin = host.plugins.get("hwinfo")
+    return plugin if plugin and host.enabled(plugin) else None
 
 
 def adapter(luid):
@@ -224,7 +234,7 @@ class Nvml:
                       ("gpu_mhz", lambda: lib.nvmlDeviceGetClockInfo(handle, 0, ctypes.byref(value)), 1)]
         for key, read, scale in reads:
             try:
-                if read() == 0:
+                if read() == 0 and (key != "gpu_temp" or 0 < value.value < 150):
                     out[key] = round(value.value / scale, 1 if key == "gpu_watts" else None)
             except AttributeError:
                 pass
@@ -326,7 +336,7 @@ class System(Plugin):
         presets = [p for p in presets if p["label"] != "core.laptop_battery"]
     if sys.platform == "darwin":
         presets = [p for p in presets if p["widget"].get("path") != "system.vram"]
-    if not sys.platform.startswith("linux") and sys.platform != "darwin":
+    if not sys.platform.startswith("linux") and sys.platform not in ("darwin", "win32"):
         presets = [p for p in presets if p["widget"].get("path") != "system.cpu_temp"]
     widgets = [
         dict(type="system.stats", label="core.pc_load_bars", icon="cpu", w=4, h=2, keywords=["cpu", "gpu", "ram", "vram", "load"], fields=[
@@ -379,6 +389,7 @@ class System(Plugin):
         self.disk_activity = power.DiskActivity()
         self.top, self.top_at, self.monitored, self.monitor_at = {}, 0.0, {}, -PROCESS_EVERY
         self.nvml = None
+        self.gpu_temperature_at, self.gpu_temperatures = -PROCESS_EVERY, {}
         self.mac_gpu = None
         if sys.platform == "darwin":
             from ..macos.hardware import MacGpus
@@ -439,40 +450,13 @@ class System(Plugin):
             out.update(await asyncio.to_thread(temperatures))
         gpu = usage.reads("system", *GPU_KEYS)
         watts = self._wants(POWER_KEYS)
-        if self.gpu and self.nvml is None and usage.reads("system", *SENSOR_KEYS, strict=True):
-            self.nvml = await asyncio.to_thread(Nvml)
-        if self.gpu and gpu:
-            try:
-                query, mem_counter, load_counter = self.gpu
-                self.pdh.CollectQueryData(query)
-                used = {}
-                for name, value in self.pdh.GetFormattedCounterArray(mem_counter, self.pdh.PDH_FMT_LARGE).items():
-                    used[int(LUID.search(name).group(1), 16)] = value
-                load = {}
-                for name, value in self.pdh.GetFormattedCounterArray(load_counter, self.pdh.PDH_FMT_DOUBLE).items():
-                    luid = int(LUID.search(name).group(1), 16)
-                    load[luid] = load.get(luid, 0) + value
-                cards = []
-                for luid, bytes_used in used.items():
-                    if luid not in self.cards:
-                        name, total = adapter(luid) or ("GPU", 0)
-                        self.cards[luid] = (name, next((v for v in sorted(self.sizes) if total <= v <= total * 1.1), total or max(self.sizes, default=0)))
-                    name, total = self.cards[luid]
-                    if name.startswith("Microsoft"):
-                        continue
-                    card = {"name": name, "gpu": round(min(load.get(luid, 0), 100)), "vram_used": round(bytes_used / GB, 1)}
-                    if total:
-                        card.update(vram_total=round(total / GB, 1), vram=round(bytes_used / total * 100))
-                    cards.append((total, card))
-                gpus = [card for _, card in sorted(cards, key=lambda c: -c[0])]
-                read = {name: self.nvml.sensors(handle, watts) for handle, name in self.nvml.handles} if self.nvml else {}
-                for card in gpus:
-                    card.update(read.get(card["name"], {}))
-                if gpus:
-                    out["gpus"] = gpus
-                    out.update({k: v for k, v in gpus[0].items() if k != "name"})
-            except Exception:
-                pass
+        if sys.platform == "win32" and gpu:
+            temps = usage.reads("system", "gpu_temp", strict=True) or usage.editing()
+            sensors = temps or usage.reads("system", *SENSOR_KEYS, strict=True)
+            gpus = await self._windows_gpus(temps, sensors, watts)
+            if gpus:
+                out["gpus"] = gpus
+                out.update({k: v for k, v in gpus[0].items() if k != "name"})
         if self.linux_gpu and gpu:
             try:
                 gpus = await asyncio.to_thread(self.linux_gpu.read, watts)
@@ -497,6 +481,73 @@ class System(Plugin):
         out["profile_launches"] = self.launches.update(watched, running)
         return {**out, **self.front}
 
+    async def _windows_gpus(self, temps, sensors, watts):
+        cards = []
+        if self.gpu:
+            try:
+                query, mem_counter, load_counter = self.gpu
+                self.pdh.CollectQueryData(query)
+                used = {luid: value for name, value in self.pdh.GetFormattedCounterArray(mem_counter, self.pdh.PDH_FMT_LARGE).items()
+                        if (luid := gpu_luid(name)) is not None}
+                load = {}
+                for name, value in self.pdh.GetFormattedCounterArray(load_counter, self.pdh.PDH_FMT_DOUBLE).items():
+                    if (luid := gpu_luid(name)) is not None:
+                        load[luid] = load.get(luid, 0) + value
+                for luid in dict.fromkeys((*used, *load)):
+                    bytes_used = used.get(luid)
+                    if luid not in self.cards:
+                        name, total = adapter(luid[1]) or ("GPU", 0)
+                        self.cards[luid] = (name, next((v for v in sorted(self.sizes) if total <= v <= total * 1.1),
+                                                       total or max(self.sizes, default=0)))
+                    name, total = self.cards[luid]
+                    if name.startswith("Microsoft"):
+                        continue
+                    card = {"name": name, "gpu": round(min(load.get(luid, 0), 100))}
+                    if bytes_used is not None:
+                        card["vram_used"] = round(bytes_used / GB, 1)
+                        if total:
+                            card["vram"] = round(bytes_used / total * 100)
+                    if total:
+                        card["vram_total"] = round(total / GB, 1)
+                    cards.append((total, luid, card))
+            except Exception:
+                pass
+        if sensors:
+            if self.nvml is None:
+                self.nvml = await asyncio.to_thread(Nvml)
+            native = await asyncio.to_thread(lambda: {name: self.nvml.sensors(handle, watts) for handle, name in self.nvml.handles})
+            if not cards:
+                return [{"name": name, **values} for name, values in native.items() if values]
+            missing = []
+            for _, luid, card in cards:
+                card.update(native.get(card["name"], {}))
+                if temps and "gpu_temp" not in card:
+                    missing.append(luid)
+            if missing:
+                from ..windows import gpu_temperature
+                now = time.monotonic()
+                if now - self.gpu_temperature_at >= PROCESS_EVERY:
+                    self.gpu_temperature_at = now
+                    self.gpu_temperatures = await asyncio.to_thread(gpu_temperature.read, missing)
+                for _, luid, card in cards:
+                    if luid in self.gpu_temperatures:
+                        card.setdefault("gpu_temp", self.gpu_temperatures[luid])
+        return [card for _, _, card in sorted(cards, key=lambda row: -row[0])]
+
+    async def _windows_hardware(self):
+        monitor = self.monitor or power.HardwareMonitor()
+        self.monitor = monitor
+        try:
+            values = await asyncio.to_thread(monitor.read)
+        except Exception:
+            values = {}
+        hwinfo = readable_hwinfo(self.host)
+        if hwinfo:
+            snapshot = await asyncio.to_thread(hwinfo.sample)
+            if "cpu_temp" in snapshot:
+                values["cpu_temp"] = snapshot["cpu_temp"]
+        return values
+
     async def _extras(self, out):
         mono = time.monotonic()
         if self._wants(CORE_KEYS, "system.cores"):
@@ -514,11 +565,8 @@ class System(Plugin):
             if not self._wants(MONITOR_KEYS):
                 self.monitored = {}
             elif mono - self.monitor_at >= PROCESS_EVERY:
-                self.monitor, self.monitor_at = self.monitor or power.HardwareMonitor(), mono
-                try:
-                    self.monitored = await asyncio.to_thread(self.monitor.read)
-                except Exception:
-                    self.monitored = {}
+                self.monitor_at = mono
+                self.monitored = await self._windows_hardware()
             out.update(self.monitored)
         if self._wants(BATTERY_KEYS):
             out.update(power.battery())

@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "Bu Windows bilgisayardaki sıcaklıkları HWiNFO'dan okur.",
+  "hwinfo.setup": "HWiNFO'yu sensör modunda açın, Shared Memory Support seçeneğini etkinleştirin ve uygulamayı açık bırakın. Ücretsiz 64 bit sürüm ölçümleri en fazla 12 saat paylaşır.",
+  "hwinfo.cpu": "CPU sıcaklığı (HWiNFO)",
+  "hwinfo.gpu": "GPU sıcaklığı (HWiNFO)"
+}

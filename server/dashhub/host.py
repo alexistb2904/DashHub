@@ -103,7 +103,8 @@ class Host:
         folders = [f for root in (PLUGINS, USER_PLUGINS) if root.exists() for f in sorted(root.iterdir()) if not (root == PLUGINS and f.name in RETIRED)]
         for folder in folders:
             file = folder / "plugin.py"
-            if SERVER and folder.parent == PLUGINS and folder.name in SESSION_ONLY:
+            if folder.parent == PLUGINS and (SERVER and folder.name in SESSION_ONLY or
+                                               folder.name == "hwinfo" and sys.platform != "win32"):
                 continue
             if folder.name.startswith(("_", ".")) or not file.exists() or any(p.folder and p.folder.name == folder.name for p in self.plugins.values()):
                 continue

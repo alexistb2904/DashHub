@@ -1,0 +1,6 @@
+{
+  "hwinfo.description": "Odczytuje temperatury z HWiNFO na tym komputerze z systemem Windows.",
+  "hwinfo.setup": "Uruchom HWiNFO w trybie czujników, włącz Shared Memory Support i pozostaw program otwarty. Bezpłatna wersja 64-bitowa udostępnia odczyty przez maksymalnie 12 godzin.",
+  "hwinfo.cpu": "Temperatura CPU (HWiNFO)",
+  "hwinfo.gpu": "Temperatura GPU (HWiNFO)"
+}
