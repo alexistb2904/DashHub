@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/custom-html";
@@ -214,10 +215,8 @@ export default function CustomHtmlGuide() {
 					drag it where you want it. It needs no extension.
 				</li>
 				<li>
-					In its settings on the right, select all the code under <strong>HTML, CSS and JavaScript</strong> and paste this instead:
-					<pre>
-						<code>{QUICK}</code>
-					</pre>
+					Click <strong>Copy</strong> below, then replace the code under <strong>HTML, CSS and JavaScript</strong> in the widget settings.
+					<DocCodeBlock language="HTML">{QUICK}</DocCodeBlock>
 				</li>
 				<li>
 					The tile shows the song at once. Under <strong>Actions run by dashhub.press()</strong>, the editor lists <em>Play or pause</em>, read from the last
@@ -258,9 +257,7 @@ export default function CustomHtmlGuide() {
 				The page gets DashHub's variables in <code>dashhub.state</code>, each under its full name. Read them with <code>dashhub.on</code>: it calls your function
 				right away, then again after every change, so the page is never out of date.
 			</p>
-			<pre>
-				<code>{ON}</code>
-			</pre>
+			<DocCodeBlock language="JavaScript">{ON}</DocCodeBlock>
 			<h3>Which variables reach the page</h3>
 			<ul>
 				<li>
@@ -291,7 +288,7 @@ export default function CustomHtmlGuide() {
 				Both list every variable DashHub has right now, grouped by extension, with its current value. Type to search: <code>media</code>, <code>system</code> or{" "}
 				<code>weather</code> narrows the list fast. A few that often help:
 			</p>
-			<table>
+			<DocTable label="Shared variables">
 				<thead>
 					<tr>
 						<th>Name</th>
@@ -337,7 +334,7 @@ export default function CustomHtmlGuide() {
 						</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>The list depends on the extensions you turned on. A variable with no value yet comes through as <code>undefined</code>, so plan a fallback.</p>
 
 			<h2 id="press">Run actions</h2>
@@ -366,9 +363,7 @@ export default function CustomHtmlGuide() {
 				Your code can say what it needs in a JSON block. Someone who pastes it then gets a ready widget, with its actions in place and its own settings in the
 				panel. Put the block anywhere in the code:
 			</p>
-			<pre>
-				<code>{MANIFEST}</code>
-			</pre>
+			<DocCodeBlock language="HTML">{MANIFEST}</DocCodeBlock>
 			<p>
 				DashHub reads the block as plain text and never runs it. Only the first block with the id <code>dashhub</code> counts, and a block that isn't valid JSON is
 				ignored.
@@ -403,9 +398,7 @@ export default function CustomHtmlGuide() {
 				A widget that someone else shared can't use WebRTC, the browser feature behind calls and live streams, because WebRTC can send data to any server. If
 				your widget needs it, ask for it:
 			</p>
-			<pre>
-				<code>{PERMISSIONS}</code>
-			</pre>
+			<DocCodeBlock language="HTML">{PERMISSIONS}</DocCodeBlock>
 			<p>
 				Whoever adds the widget sees the request in the editor and picks <strong>Allow</strong> or <strong>Not now</strong>. WebRTC works only after they
 				allow it, and they can turn it off again later. <code>webrtc</code> is the only permission for now, and any other entry is ignored. Your own widget
@@ -416,7 +409,7 @@ export default function CustomHtmlGuide() {
 			<p>
 				The page gets the deck's colors as CSS variables. Use them instead of fixed colors and the widget follows the deck, theme changes included.
 			</p>
-			<table>
+			<DocTable label="Theme colors">
 				<tbody>
 					<tr>
 						<td>
@@ -437,7 +430,7 @@ export default function CustomHtmlGuide() {
 						<td>Tile background, raised parts, page background and borders</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				When the accent follows the album cover, or the theme or the light and dark mode change, these variables change while the page runs, without a reload.
 				The page itself is transparent, so the tile's background shows through. Turn on <strong>Transparent background</strong> to remove that too.
@@ -448,9 +441,7 @@ export default function CustomHtmlGuide() {
 				as <code>rgb()</code>, and <code>mode</code>, <code>"light"</code> or <code>"dark"</code>. <code>dashhub.on</code> passes it as its third argument
 				whenever it changes:
 			</p>
-			<pre>
-				<code>{THEME}</code>
-			</pre>
+			<DocCodeBlock language="JavaScript">{THEME}</DocCodeBlock>
 
 			<h2 id="examples">Examples</h2>
 			<h3>A player with its own keys</h3>
@@ -458,18 +449,14 @@ export default function CustomHtmlGuide() {
 				Three buttons, each running its own action with <code>dashhub.press(n)</code>, and a progress bar that moves on the PC's clock. The bar updates twice a
 				second, which stays light on an old phone.
 			</p>
-			<pre>
-				<code>{PLAYER}</code>
-			</pre>
+			<DocCodeBlock language="HTML">{PLAYER}</DocCodeBlock>
 			<h3>A gauge you set up from the panel</h3>
 			<p>
 				This one has no action and five settings. Pick any variable under <strong>Variable</strong>, such as <code>system.cpu</code> or a webhook value: the gauge reads it, and{" "}
 				<strong>Warn above</strong> shows as a slider because it has a <code>min</code> and a <code>max</code>. <strong>Arc color</strong> left on Auto uses the
 				deck's accent.
 			</p>
-			<pre>
-				<code>{GAUGE}</code>
-			</pre>
+			<DocCodeBlock language="HTML">{GAUGE}</DocCodeBlock>
 			<p>
 				In these examples, elements are reached by their <code>id</code>, such as <code>title.textContent</code>, which keeps short scripts short. An id that
 				matches a built-in name like <code>name</code>, <code>status</code> or <code>top</code> doesn't work that way: use{" "}
@@ -480,7 +467,7 @@ export default function CustomHtmlGuide() {
 			<p>
 				Every page gets a <code>dashhub</code> object before your code runs.
 			</p>
-			<table>
+			<DocTable label="Page API">
 				<thead>
 					<tr>
 						<th>Name</th>
@@ -541,19 +528,17 @@ export default function CustomHtmlGuide() {
 						<td>The PC's clock, in milliseconds.</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<h3 id="clock">Follow a position in time</h3>
 			<p>
 				Some variables are tied to a moment. <code>media.pos</code> is the position in the track at the moment <code>media.at</code>, in seconds on the PC's clock.
 				A phone or a tablet rarely has exactly the PC's time, so use <code>dashhub.now()</code> where you would write <code>Date.now()</code>:
 			</p>
-			<pre>
-				<code>{POSITION}</code>
-			</pre>
+			<DocCodeBlock language="JavaScript">{POSITION}</DocCodeBlock>
 			<p>Every screen then shows the same position, and the page needs no update between two changes.</p>
 
 			<h2 id="settings">Setting types</h2>
-			<table>
+			<DocTable label="Setting types">
 				<thead>
 					<tr>
 						<th>Type</th>
@@ -615,7 +600,7 @@ export default function CustomHtmlGuide() {
 						</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				Each setting has a <code>key</code>, a <code>label</code>, a <code>type</code> and a <code>default</code>. Without a default, a number starts at its{" "}
 				<code>min</code> or 0, a switch is off, a select takes its first option, and the rest start empty.

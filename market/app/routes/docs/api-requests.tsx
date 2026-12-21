@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/api-requests";
 
@@ -110,9 +111,7 @@ export default function ApiGuide() {
 						</li>
 						<li>
 							Leave the method on <strong>GET</strong> and paste this address in the long field. Change the latitude and longitude to your town.
-							<pre>
-								<code>{WEATHER}</code>
-							</pre>
+							<DocCodeBlock language="URL">{WEATHER}</DocCodeBlock>
 						</li>
 						<li>
 							Click <strong>Send</strong>. The right side shows the status (200 means it worked), how long the API took to answer, and the answer itself as a tree you can
@@ -151,7 +150,7 @@ export default function ApiGuide() {
 
 					<h3 id="path">With a path</h3>
 					<p>Click a field in the tree to fill in its path, or type one. Leave the path empty to keep the whole answer.</p>
-					<table>
+					<DocTable label="Field paths">
 						<thead>
 							<tr>
 								<th>You write</th>
@@ -202,7 +201,7 @@ export default function ApiGuide() {
 								<td>The total of every price</td>
 							</tr>
 						</tbody>
-					</table>
+					</DocTable>
 					<p>
 						Filters compare with <code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> and <code>&lt;=</code>. <code>~</code>{" "}
 						keeps the items whose field contains a text (a regular expression, case ignored) and <code>!~</code> the items whose field doesn't. A path can end with{" "}
@@ -215,16 +214,12 @@ export default function ApiGuide() {
 						Open <strong>Fields to keep</strong> to build new fields, one per line, as <code>name = path</code>. When the path gives a list, each line runs on every item,
 						so you get a list of smaller objects. On GitHub's list of releases, this keeps the version and the downloads of each one:
 					</p>
-					<pre>
-						<code>{"version = tag_name\ndownloads = assets.*.download_count | sum"}</code>
-					</pre>
+					<DocCodeBlock language="Field map">{"version = tag_name\ndownloads = assets.*.download_count | sum"}</DocCodeBlock>
 					<p>
 						Turn on <strong>Read the fields from the whole value</strong> when each line should look at the whole list, for example to add up downloads per system across
 						every release:
 					</p>
-					<pre>
-						<code>{"windows = *.assets[name~\\.exe$].download_count | sum\nlinux = *.assets[name~AppImage].download_count | sum"}</code>
-					</pre>
+					<DocCodeBlock language="Field map">{"windows = *.assets[name~\\.exe$].download_count | sum\nlinux = *.assets[name~AppImage].download_count | sum"}</DocCodeBlock>
 
 					<h3 id="js">With JavaScript</h3>
 					<p>
@@ -232,13 +227,9 @@ export default function ApiGuide() {
 						expression works too, such as <code>data.items.length</code>.
 					</p>
 					<p>Open-Meteo sends the hours and the temperatures of the day as two separate lists. With this address:</p>
-					<pre>
-						<code>{HOURS}</code>
-					</pre>
+					<DocCodeBlock language="URL">{HOURS}</DocCodeBlock>
 					<p>this script pairs them into one list that a line chart can draw:</p>
-					<pre>
-						<code>{HOURS_JS}</code>
-					</pre>
+					<DocCodeBlock language="JavaScript">{HOURS_JS}</DocCodeBlock>
 					<p>
 						In JavaScript mode, clicking a field in the tree writes the line that returns it, such as <code>return data.hourly.time;</code>, as a starting point.
 					</p>
@@ -249,7 +240,7 @@ export default function ApiGuide() {
 
 					<h2 id="widgets">Show it on a page</h2>
 					<p>Every widget that shows data has a field for the variable. Type the name of the request there, with the path to a field when you need one.</p>
-					<table>
+					<DocTable label="Widgets that display API data">
 						<thead>
 							<tr>
 								<th>Widget</th>
@@ -298,7 +289,7 @@ export default function ApiGuide() {
 								</td>
 							</tr>
 						</tbody>
-					</table>
+					</DocTable>
 					<p>
 						Leave <strong>Label field</strong> empty to number the items, and <strong>Value field</strong> empty to take the first number of each item. A line chart
 						draws one line per value field when you separate several with commas.
@@ -360,7 +351,7 @@ export default function ApiGuide() {
 						as well. For an API that expects a POST, pick it in the method menu: a <strong>Body</strong> field appears for what to send.
 					</p>
 					<p>The address, the headers and the body can hold these, which DashHub fills in each time the request runs:</p>
-					<table>
+					<DocTable label="Request placeholders">
 						<tbody>
 							<tr>
 								<td>
@@ -391,7 +382,7 @@ export default function ApiGuide() {
 								</td>
 							</tr>
 						</tbody>
-					</table>
+					</DocTable>
 					<p>
 						That last one lets you chain requests. Some services, Google's among them, hand out access tokens that expire after an hour. A first request can fetch a fresh
 						token every 50 minutes, and the second one sends it in its header as <code>{"Bearer {api.login.access_token}"}</code>.
@@ -403,31 +394,21 @@ export default function ApiGuide() {
 						the key with yours.
 					</p>
 					<h3>Downloads of each GitHub release</h3>
-					<pre>
-						<code>https://api.github.com/repos/OWNER/REPO/releases?per_page=100</code>
-					</pre>
+					<DocCodeBlock language="URL">{"https://api.github.com/repos/OWNER/REPO/releases?per_page=100"}</DocCodeBlock>
 					<p>Kept with JavaScript, leaving out signature and update files:</p>
-					<pre>
-						<code>{RELEASES_JS}</code>
-					</pre>
+					<DocCodeBlock language="JavaScript">{RELEASES_JS}</DocCodeBlock>
 					<p>
 						Show it in a bar chart with <code>version</code> as the label field and <code>downloads</code> as the value field.
 					</p>
 					<h3>Stars of a GitHub repository</h3>
-					<pre>
-						<code>https://api.github.com/repos/OWNER/REPO</code>
-					</pre>
+					<DocCodeBlock language="URL">{"https://api.github.com/repos/OWNER/REPO"}</DocCodeBlock>
 					<p>Kept with fields:</p>
-					<pre>
-						<code>{"stars = stargazers_count\nforks = forks_count\nissues = open_issues_count"}</code>
-					</pre>
+					<DocCodeBlock language="Field map">{"stars = stargazers_count\nforks = forks_count\nissues = open_issues_count"}</DocCodeBlock>
 					<p>
 						A key figure on <code>api.github_repo.stars</code> shows the count.
 					</p>
 					<h3>Visitors on a site, with Rybbit</h3>
-					<pre>
-						<code>{"https://app.rybbit.io/api/sites/SITE_ID/overview?start_date={today-29}&end_date={today}&time_zone=UTC"}</code>
-					</pre>
+					<DocCodeBlock language="URL">{"https://app.rybbit.io/api/sites/SITE_ID/overview?start_date={today-29}&end_date={today}&time_zone=UTC"}</DocCodeBlock>
 					<p>
 						Add the header <code>Authorization</code> with <code>Bearer</code> and your Rybbit API key, and set the path to <code>data</code>. Your widgets then read
 						fields such as <code>api.rybbit.users</code> or <code>api.rybbit.pageviews</code> for the last 30 days.
@@ -442,7 +423,7 @@ export default function ApiGuide() {
 						Limits keep an API that sends too much, or a script that never ends, from slowing down your PC. These are the defaults. Change them in DashHub's 
 						<strong>Settings</strong>, on the <strong>API requests</strong> tab.
 					</p>
-					<table>
+					<DocTable label="API request limits">
 						<thead>
 							<tr>
 								<th>Limit</th>
@@ -479,7 +460,7 @@ export default function ApiGuide() {
 								<td>10 seconds</td>
 							</tr>
 						</tbody>
-					</table>
+					</DocTable>
 
 					<h2 id="privacy">Keys and privacy</h2>
 					<ul>
