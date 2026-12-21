@@ -53,7 +53,7 @@ body:
     attributes:
       label: DashHub version
       description: In Settings, Updates.
-      placeholder: "0.4.5"
+      placeholder: "0.4.6"
     validations:
       required: true
   - type: dropdown
@@ -74,7 +74,7 @@ body:
     attributes:
       label: Screen
       description: The device and app or browser that shows the pages, if it matters.
-      placeholder: Pixel 4a with Companion 0.3.8, Nest Hub, iPad with Safari 17...
+      placeholder: Pixel 4a with Companion 0.3.9, Nest Hub, iPad with Safari 17...
   - type: textarea
     id: logs
     attributes:
