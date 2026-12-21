@@ -1,0 +1,11 @@
+{
+  "sensors.name": "硬件传感器",
+  "sensors.description": "显示此电脑的温度和风扇转速。",
+  "sensors.setup": "添加传感器读数卡片并选择传感器。",
+  "sensors.widget": "传感器读数",
+  "sensors.choose": "传感器",
+  "sensors.cpu": "CPU 温度",
+  "sensors.gpu": "GPU 温度",
+  "sensors.fan": "风扇转速",
+  "sensors.unavailable": "暂无读数"
+}

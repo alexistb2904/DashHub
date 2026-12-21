@@ -1,4 +1,6 @@
+from functools import lru_cache
 import glob
+import threading
 import sys
 import time
 
@@ -117,15 +119,27 @@ def monitor_values(rows):
 
 class HardwareMonitor:
     def __init__(self):
-        self.namespace, self.checked = None, -MONITOR_RETRY
+        self.namespace, self.checked = None, float("-inf")
+        self.lock, self.sampled_at, self.snapshot = threading.Lock(), float("-inf"), ("", [])
 
     def read(self):
+        return monitor_values(self.sample()[1])
+
+    def sample(self):
+        with self.lock:
+            now = time.monotonic()
+            if now - self.sampled_at >= 2:
+                self.sampled_at = now
+                self.snapshot = self._read_rows()
+            return self.snapshot
+
+    def _read_rows(self):
         if self.namespace:
             names = [self.namespace]
         elif time.monotonic() - self.checked >= MONITOR_RETRY:
             names, self.checked = HARDWARE_MONITORS, time.monotonic()
         else:
-            return {}
+            return "", []
         import pythoncom
         import win32com.client
 
@@ -135,16 +149,25 @@ class HardwareMonitor:
                 try:
                     service = win32com.client.GetObject(f"winmgmts:{namespace}")
                     rows = [(s.Identifier, s.Name, s.SensorType, s.Value) for s in
-                            service.ExecQuery("SELECT Identifier, Name, SensorType, Value FROM Sensor WHERE SensorType='Temperature' OR SensorType='Power'")]
+                            service.ExecQuery("SELECT Identifier, Name, SensorType, Value FROM Sensor WHERE SensorType='Temperature' OR SensorType='Power' OR SensorType='Fan'")]
                 except Exception:
                     if namespace == self.namespace:
                         self.namespace = None
                     continue
+                if not rows:
+                    self.namespace = None
+                    continue
                 self.namespace = namespace
-                return monitor_values(rows)
-            return {}
+                return namespace.rsplit("\\", 1)[-1], rows
+            return "", []
         finally:
             pythoncom.CoUninitialize()
+
+
+@lru_cache(maxsize=1)
+def hardware_monitor():
+    return HardwareMonitor()
+
 
 def battery():
     try:

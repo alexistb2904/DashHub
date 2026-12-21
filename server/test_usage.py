@@ -270,3 +270,10 @@ asyncio.run(check_debounce())
 asyncio.run(check_automations_idle())
 asyncio.run(check_network_on_call())
 print("usage: ok")
+
+host = host_with(deck(widget("sensors.reading"), widget("sensors.reading", sensor="gpu"),
+                      widget("sensors.reading", sensor="linux_storage1")), plugin("system"), plugin("sensors", reads=("system",)))
+watcher = Usage(host)
+watcher.refresh()
+assert watcher.sensor_defaults == {"cpu", "gpu"}
+assert watcher.used >= {"system", "sensors"}

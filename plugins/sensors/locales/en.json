@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Hardware Sensors",
+  "sensors.description": "Shows temperatures and fan speeds from this computer.",
+  "sensors.setup": "Add a Sensor reading tile and choose a sensor.",
+  "sensors.widget": "Sensor reading",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "CPU temperature",
+  "sensors.gpu": "GPU temperature",
+  "sensors.fan": "Fan speed",
+  "sensors.unavailable": "No sensor reading"
+}

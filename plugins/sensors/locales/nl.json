@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Hardwaresensoren",
+  "sensors.description": "Toont temperaturen en ventilatorsnelheden van deze computer.",
+  "sensors.setup": "Voeg een sensortegel toe en kies een sensor.",
+  "sensors.widget": "Sensorwaarde",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "CPU-temperatuur",
+  "sensors.gpu": "GPU-temperatuur",
+  "sensors.fan": "Ventilatorsnelheid",
+  "sensors.unavailable": "Geen meetwaarde"
+}

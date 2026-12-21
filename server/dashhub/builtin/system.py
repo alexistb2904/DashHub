@@ -445,13 +445,14 @@ class System(Plugin):
         }
         usage = self.host.usage
         await self._extras(out)
-        if self.mac_gpu and usage.reads("system", "cpu_temp", "gpu_temp", "fan_rpm"):
+        sensor_defaults = getattr(usage, "sensor_defaults", ())
+        if self.mac_gpu and (sensor_defaults or usage.reads("system", "cpu_temp", "gpu_temp", "fan_rpm")):
             from ..macos.hardware import temperatures
             out.update(await asyncio.to_thread(temperatures))
-        gpu = usage.reads("system", *GPU_KEYS)
+        gpu = "gpu" in sensor_defaults or usage.reads("system", *GPU_KEYS)
         watts = self._wants(POWER_KEYS)
         if sys.platform == "win32" and gpu:
-            temps = usage.reads("system", "gpu_temp", strict=True) or usage.editing()
+            temps = "gpu" in sensor_defaults or usage.reads("system", "gpu_temp", strict=True) or usage.editing()
             sensors = temps or usage.reads("system", *SENSOR_KEYS, strict=True)
             gpus = await self._windows_gpus(temps, sensors, watts)
             if gpus:
@@ -535,7 +536,7 @@ class System(Plugin):
         return [card for _, _, card in sorted(cards, key=lambda row: -row[0])]
 
     async def _windows_hardware(self):
-        monitor = self.monitor or power.HardwareMonitor()
+        monitor = self.monitor or power.hardware_monitor()
         self.monitor = monitor
         try:
             values = await asyncio.to_thread(monitor.read)
@@ -562,7 +563,7 @@ class System(Plugin):
         if self.rapl and self._wants(("cpu_watts",)) and (watts := self.rapl.read()) is not None:
             out["cpu_watts"] = watts
         if sys.platform == "win32":
-            if not self._wants(MONITOR_KEYS):
+            if not self._wants(MONITOR_KEYS) and "cpu" not in getattr(self.host.usage, "sensor_defaults", ()):
                 self.monitored = {}
             elif mono - self.monitor_at >= PROCESS_EVERY:
                 self.monitor_at = mono

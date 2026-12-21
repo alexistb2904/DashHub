@@ -1,0 +1,11 @@
+{
+  "sensors.name": "ハードウェアセンサー",
+  "sensors.description": "このパソコンの温度とファンの回転数を表示します。",
+  "sensors.setup": "センサー値のタイルを追加し、センサーを選んでください。",
+  "sensors.widget": "センサー値",
+  "sensors.choose": "センサー",
+  "sensors.cpu": "CPU 温度",
+  "sensors.gpu": "GPU 温度",
+  "sensors.fan": "ファン回転数",
+  "sensors.unavailable": "測定値なし"
+}

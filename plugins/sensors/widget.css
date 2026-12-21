@@ -1,0 +1,36 @@
+.dh-sensor {
+	display: grid;
+	align-content: center;
+	gap: 0.3em;
+	width: 100%;
+	min-width: 0;
+	padding: 0.65em;
+}
+
+.dh-sensor-name {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	color: var(--text-2);
+	font-size: 0.8em;
+}
+
+.dh-sensor-name svg {
+	flex-shrink: 0;
+}
+
+.dh-sensor-value {
+	font-size: 1.65em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 650;
+	line-height: 1;
+}
+
+.dh-sensor-value small {
+	margin-inline-start: 0.3em;
+	color: var(--text-2);
+	font-size: 0.52em;
+}

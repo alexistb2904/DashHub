@@ -20,7 +20,7 @@ def bundled(plugin):
 class Usage:
     def __init__(self, host):
         self.host = host
-        self.words = self.types = self.used = self.automated = frozenset()
+        self.words = self.types = self.used = self.automated = self.sensor_defaults = frozenset()
         self.everything = True
         self.holds = {}
         self.timer = None
@@ -42,7 +42,10 @@ class Usage:
         self.words = frozenset(WORD.findall(json.dumps([cfg, theirs, watched], ensure_ascii=False)))
         autos = [a for a in cfg.get("automations") or [] if isinstance(a, dict) and a.get("enabled", True)]
         self.automated = frozenset(WORD.findall(json.dumps(autos, ensure_ascii=False)))
-        self.types = frozenset(w["type"] for c in (cfg, theirs) for w in tiles.every(c) if isinstance(w.get("type"), str))
+        widgets = [w for c in (cfg, theirs) for w in tiles.every(c) if isinstance(w.get("type"), str)]
+        self.types = frozenset(w["type"] for w in widgets)
+        self.sensor_defaults = frozenset((w.get("sensor") or "cpu") for w in widgets if w["type"] == "sensors.reading"
+                                         and (w.get("sensor") or "cpu") in ("cpu", "gpu", "fan"))
         prefixes = {w.partition("_")[0] for w in self.words} | self.words
         used = {p.id for p in plugins.values() if p.id in prefixes}
         for kind in self.types:

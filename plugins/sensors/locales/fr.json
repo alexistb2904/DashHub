@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Capteurs matériels",
+  "sensors.description": "Affiche les températures et la vitesse des ventilateurs du PC.",
+  "sensors.setup": "Ajoutez une tuile Mesure d’un capteur, puis choisissez un capteur.",
+  "sensors.widget": "Mesure d’un capteur",
+  "sensors.choose": "Capteur",
+  "sensors.cpu": "Température CPU",
+  "sensors.gpu": "Température GPU",
+  "sensors.fan": "Vitesse du ventilateur",
+  "sensors.unavailable": "Aucune mesure"
+}

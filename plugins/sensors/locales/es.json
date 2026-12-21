@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Sensores de hardware",
+  "sensors.description": "Muestra las temperaturas y la velocidad de los ventiladores del equipo.",
+  "sensors.setup": "Añade un bloque de lectura y elige un sensor.",
+  "sensors.widget": "Lectura del sensor",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "Temperatura de CPU",
+  "sensors.gpu": "Temperatura de GPU",
+  "sensors.fan": "Velocidad del ventilador",
+  "sensors.unavailable": "Sin lectura"
+}

@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Hardwaresensoren",
+  "sensors.description": "Zeigt Temperaturen und Lüfterdrehzahlen dieses Computers.",
+  "sensors.setup": "Füge eine Sensorwert-Kachel hinzu und wähle einen Sensor.",
+  "sensors.widget": "Sensorwert",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "CPU-Temperatur",
+  "sensors.gpu": "GPU-Temperatur",
+  "sensors.fan": "Lüfterdrehzahl",
+  "sensors.unavailable": "Kein Messwert"
+}

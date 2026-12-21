@@ -131,12 +131,17 @@ class SMC:
         return bool(self.cpu or self.gpu or self.fans)
 
     def read(self):
-        cpu = [self.value(k) for k in self.cpu]
-        gpu = [self.value(k) for k in self.gpu]
-        fans = [self.value(k) for k in self.fans]
-        if all(v is None for v in cpu + gpu + fans):
+        cpu = {k: self.value(k) for k in self.cpu}
+        gpu = {k: self.value(k) for k in self.gpu}
+        fans = {k: self.value(k) for k in self.fans}
+        self.details = {}
+        if all(v is None for group in (cpu, gpu, fans) for v in group.values()):
             raise OSError("The SMC answered no temperature or fan key")
-        return average(cpu), average(gpu), fan_speed(fans)
+        for group, values, normalize in (("cpu", cpu, average), ("gpu", gpu, average), ("fan", fans, fan_speed)):
+            for code, value in values.items():
+                if (valid := normalize([value])) is not None:
+                    self.details[key_name(code)] = (group, valid)
+        return average(cpu.values()), average(gpu.values()), fan_speed(fans.values())
 
 
 class _IOKit:
@@ -198,6 +203,7 @@ class Temperatures:
         self.smc = None
         self.failed_at = None
         self.lock = threading.Lock()
+        self.sampled_at, self.snapshot = float("-inf"), ({}, {})
 
     @staticmethod
     def _open():
@@ -214,22 +220,33 @@ class Temperatures:
         return smc
 
     def read(self):
+        return self.sample()[0]
+
+    def sample(self):
         with self.lock:
-            if self.smc is None:
-                if self.failed_at is not None and self.clock() - self.failed_at < self.RETRY:
-                    return {}
-                try:
-                    self.smc = self.opener()
-                except (OSError, AttributeError, ValueError, ctypes.ArgumentError):
-                    self.smc = None
-                if self.smc is None:
-                    self.failed_at = self.clock()
-                    return {}
-            try:
-                cpu, gpu, fan = self.smc.read()
-            except (OSError, ValueError, struct.error, ctypes.ArgumentError):
-                # The connection is gone (sleep, SMC reset): open it again later.
-                getattr(self.smc, "dispose", lambda: None)()
-                self.smc, self.failed_at = None, self.clock()
+            now = self.clock()
+            if now - self.sampled_at >= 2:
+                values = self._read()
+                details = getattr(self.smc, "details", {}) if values else {}
+                self.sampled_at, self.snapshot = now, (values, details)
+            return self.snapshot
+
+    def _read(self):
+        if self.smc is None:
+            if self.failed_at is not None and self.clock() - self.failed_at < self.RETRY:
                 return {}
-            return {k: v for k, v in (("cpu_temp", cpu), ("gpu_temp", gpu), ("fan_rpm", fan)) if v is not None}
+            try:
+                self.smc = self.opener()
+            except (OSError, AttributeError, ValueError, ctypes.ArgumentError):
+                self.smc = None
+            if self.smc is None:
+                self.failed_at = self.clock()
+                return {}
+        try:
+            cpu, gpu, fan = self.smc.read()
+        except (OSError, ValueError, struct.error, ctypes.ArgumentError):
+            # The connection is gone (sleep, SMC reset): open it again later.
+            getattr(self.smc, "dispose", lambda: None)()
+            self.smc, self.failed_at = None, self.clock()
+            return {}
+        return {k: v for k, v in (("cpu_temp", cpu), ("gpu_temp", gpu), ("fan_rpm", fan)) if v is not None}

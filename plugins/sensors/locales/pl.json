@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Czujniki sprzętowe",
+  "sensors.description": "Pokazuje temperatury i prędkości wentylatorów komputera.",
+  "sensors.setup": "Dodaj kafelek odczytu i wybierz czujnik.",
+  "sensors.widget": "Odczyt czujnika",
+  "sensors.choose": "Czujnik",
+  "sensors.cpu": "Temperatura CPU",
+  "sensors.gpu": "Temperatura GPU",
+  "sensors.fan": "Prędkość wentylatora",
+  "sensors.unavailable": "Brak odczytu"
+}

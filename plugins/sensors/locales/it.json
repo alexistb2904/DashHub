@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Sensori hardware",
+  "sensors.description": "Mostra le temperature e la velocità delle ventole del computer.",
+  "sensors.setup": "Aggiungi un riquadro di lettura e scegli un sensore.",
+  "sensors.widget": "Lettura del sensore",
+  "sensors.choose": "Sensore",
+  "sensors.cpu": "Temperatura CPU",
+  "sensors.gpu": "Temperatura GPU",
+  "sensors.fan": "Velocità della ventola",
+  "sensors.unavailable": "Nessuna lettura"
+}

@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Donanım Sensörleri",
+  "sensors.description": "Bilgisayarın sıcaklıklarını ve fan hızlarını gösterir.",
+  "sensors.setup": "Bir sensör ölçümü kutucuğu ekleyin ve sensörü seçin.",
+  "sensors.widget": "Sensör ölçümü",
+  "sensors.choose": "Sensör",
+  "sensors.cpu": "CPU sıcaklığı",
+  "sensors.gpu": "GPU sıcaklığı",
+  "sensors.fan": "Fan hızı",
+  "sensors.unavailable": "Ölçüm yok"
+}

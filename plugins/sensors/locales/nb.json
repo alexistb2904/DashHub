@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Maskinvaresensorer",
+  "sensors.description": "Viser temperaturer og viftehastigheter fra denne datamaskinen.",
+  "sensors.setup": "Legg til en sensorflis og velg en sensor.",
+  "sensors.widget": "Sensorverdi",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "CPU-temperatur",
+  "sensors.gpu": "GPU-temperatur",
+  "sensors.fan": "Viftehastighet",
+  "sensors.unavailable": "Ingen måling"
+}

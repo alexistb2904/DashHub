@@ -297,6 +297,7 @@ def test_smc():
     now[0] += 60
     opener.side_effect, opener.return_value = None, sensor
     assert temps.read() == {"cpu_temp": 55.0, "gpu_temp": 40.0}
+    assert temps.sample()[1]["Te05"][0] == "cpu" and temps.sample()[1]["Tg0f"][0] == "gpu"
     assert smc.Temperatures(lambda: cooled).read() == {"cpu_temp": 55.0, "gpu_temp": 40.0, "fan_rpm": 1204}
     gone = SimpleNamespace(read=mock.Mock(side_effect=OSError("closed")), dispose=mock.Mock())
     temps = smc.Temperatures(lambda: gone, clock=lambda: now[0])

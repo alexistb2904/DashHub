@@ -1,0 +1,11 @@
+{
+  "sensors.name": "하드웨어 센서",
+  "sensors.description": "이 컴퓨터의 온도와 팬 속도를 표시합니다.",
+  "sensors.setup": "센서 측정값 타일을 추가하고 센서를 선택하세요.",
+  "sensors.widget": "센서 측정값",
+  "sensors.choose": "센서",
+  "sensors.cpu": "CPU 온도",
+  "sensors.gpu": "GPU 온도",
+  "sensors.fan": "팬 속도",
+  "sensors.unavailable": "측정값 없음"
+}

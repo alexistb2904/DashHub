@@ -1,0 +1,11 @@
+{
+  "sensors.name": "Sensor Perangkat Keras",
+  "sensors.description": "Menampilkan suhu dan kecepatan kipas komputer ini.",
+  "sensors.setup": "Tambahkan ubin pembacaan sensor dan pilih sensornya.",
+  "sensors.widget": "Pembacaan sensor",
+  "sensors.choose": "Sensor",
+  "sensors.cpu": "Suhu CPU",
+  "sensors.gpu": "Suhu GPU",
+  "sensors.fan": "Kecepatan kipas",
+  "sensors.unavailable": "Tidak ada pembacaan"
+}
