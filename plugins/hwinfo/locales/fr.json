@@ -1,6 +1,6 @@
 {
   "hwinfo.description": "Lit les températures de HWiNFO sur ce PC Windows.",
-  "hwinfo.setup": "Ouvrez HWiNFO en mode Capteurs, activez Shared Memory Support dans ses réglages et laissez HWiNFO tourner. La version gratuite 64 bits partage les mesures pendant 12 h au maximum.",
+  "hwinfo.setup": "Ouvre HWiNFO en mode Capteurs, active Shared Memory Support dans ses réglages et laisse HWiNFO tourner. La version gratuite 64 bits partage les mesures pendant 12 h au maximum.",
   "hwinfo.cpu": "Température CPU (HWiNFO)",
   "hwinfo.gpu": "Température GPU (HWiNFO)"
 }

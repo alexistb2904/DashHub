@@ -250,6 +250,18 @@ export function General() {
 						onChange={(language) => void save({ language })}
 					/>
 				</Setting>
+				<Setting id="time-format" label={t("setup.time_format")}>
+					<Select
+						label={t("setup.time_format")}
+						value={s.time_format}
+						options={[
+							{ value: "auto", label: t("setup.time_format_auto") },
+							{ value: "24", label: t("hub.24_hour") },
+							{ value: "12", label: t("hub.12_hour") },
+						]}
+						onChange={(time_format) => void save({ time_format: time_format as Settings["time_format"] })}
+					/>
+				</Setting>
 				<Setting id="keyboard" label={t("setup.screen_keyboard")} hint={t("setup.screen_keyboard_hint")}>
 					<Select
 						label={t("setup.screen_keyboard")}

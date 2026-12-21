@@ -198,7 +198,7 @@
 	"automate.api_failed_status": "L'API a répondu avec le code {status}, tes widgets gardent donc leur dernière valeur.",
 	"automate.api_imported_check": "Cette requête vient d'un profil importé et reste coupée tant que tu ne l'actives pas. Vérifie l'adresse et ajoute ta propre clé avant.",
 	"automate.api_run_auto": "Toute seule",
-	"automate.api_run_manual": "Depuis un bouton ou une automatisation",
+	"automate.api_run_manual": "Bouton ou automatisation",
 	"automate.api_run_manual_help": "Elle ne part jamais toute seule. Ajoute l'action Envoyer une requête API à un bouton ou à une automatisation, pour un webhook ou une commande. Sa réponse reste lisible sous api.{name}.",
 	"automate.api_fill_in": "À remplir avant de l'activer : {fields}.",
 	"automate.api_todo_url": "adresse",

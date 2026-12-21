@@ -772,6 +772,7 @@ def make_app(settings, managed=False):
 async def _run(state):
     settings = load_settings()
     i18n.set_language(settings["language"])
+    i18n.set_time_format(settings["time_format"])
     app = make_app(settings, state["managed"])
     app["loop"] = asyncio.get_running_loop()
     app["recast"] = state.get("hub_url") not in (None, settings["hub_url"])

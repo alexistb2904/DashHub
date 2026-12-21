@@ -38,7 +38,7 @@ import { openPalette, paletteKeys } from "./CommandPalette";
 import { Extensions, QuickSettings } from "./Extensions";
 import { ExtensionUpdates } from "./ExtensionUpdates";
 import { FeedbackBadge } from "./FeedbackInbox";
-import { Fields } from "./Fields";
+import { Fields, visibleFields } from "./Fields";
 import { Library } from "./Library";
 import { condsText, Gestures, States } from "./Logic";
 import { autoLine } from "./machines";
@@ -672,7 +672,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 	const extSection = own && extKeys.length > 0 && (
 		<Section title={t("editor.name_settings", { name: own.name })} closed={!urgent.current && !own.settings!.some((f) => f.quick)}>
 			{gaps.length > 0 && (
-				<p class="hint warn" role="status">
+				<p class={own.setup_help ? "hint" : "hint warn"} role="status">
 					{own.setup_help || t("editor.ext_settings_needed")}
 				</p>
 			)}
@@ -709,7 +709,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 				</span>
 				<span class="lib-text">
 					<span>{nameOf(w)}</span>
-					<span class="lib-hint">{what}</span>
+					{what !== nameOf(w) && <span class="lib-hint">{what}</span>}
 				</span>
 				{!stack && !page.target && !isStack && !isDial(w) && (
 					<button type="button" class="mini" title={t("editor.stack_make_hint")} aria-label={t("editor.stack_make")} onClick={() => makeStack(w.id)}>
@@ -787,7 +787,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 						</Section>
 					</>
 				) : (
-					list.length > 0 && (
+					visibleFields(list, w).length > 0 && (
 						<Section key={title} title={title}>
 							<Fields fields={list} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
 							{i === 2 && OWN_STYLE.some((k) => w[k] !== undefined && w[k] !== "") && (
@@ -1353,13 +1353,18 @@ export function Editor() {
 	}, [here?.id, surface.value, tabsOf.length, keysOn]);
 
 	const top = useRef<HTMLElement>(null);
+	const [narrow, setNarrow] = useState(false);
 	const fit = () => {
 		const el = top.current;
 		if (!el) return;
+		el.removeAttribute("data-narrow");
 		for (const level of ["wide", "menu", "tight"]) {
 			el.dataset.fit = level;
 			if (el.scrollWidth <= el.clientWidth) break;
 		}
+		const over = el.scrollWidth > el.clientWidth;
+		el.toggleAttribute("data-narrow", over);
+		setNarrow(over);
 	};
 	useEffect(() => {
 		const el = top.current;
@@ -1403,6 +1408,11 @@ export function Editor() {
 		},
 		{ icon: "bolt", label: t("automate.studio_title"), run: () => openDialog("automations") },
 		{ icon: "puzzle", label: t("editor.extensions"), run: () => openDialog("plugins") },
+	];
+	// The buttons a narrow bar hides.
+	const hidden: MenuItem[] = [
+		{ icon: "search", label: t("editor.cmdk_open"), run: openPalette },
+		{ icon: "external", label: t("setup.open_dashboard"), run: () => window.open("/", "_blank", "noopener") },
 	];
 	const leftLabel = t(left ? "editor.hide_the_library" : "editor.show_the_library");
 	const rightLabel = t(right ? "editor.hide_the_settings_panel" : "editor.show_the_settings_panel");
@@ -1492,7 +1502,7 @@ export function Editor() {
 						</button>
 					))}
 				</span>
-				<Menu class="ed-more" label={t("editor.more_tools")} icon="menu" items={tools} />
+				<Menu class="ed-more" label={t("editor.more_tools")} icon="menu" items={narrow ? [...tools, ...hidden] : tools} />
 				<ThemeButton />
 				<button type="button" class="btn ed-icon" aria-label={t("editor.settings")} title={t("editor.settings")} onClick={() => openDialog("settings")}>
 					<Icon name="settings" size={18} />
@@ -1501,10 +1511,7 @@ export function Editor() {
 				<button
 					type="button"
 					class="btn ed-open"
-					disabled={saving.value === "saving"}
-					onClick={() => {
-						location.href = "/";
-					}}
+					onClick={() => window.open("/", "_blank", "noopener")}
 					title={t("setup.open_dashboard")}>
 					<Icon name="external" size={16} />
 					<span>{t("editor.open_hub")}</span>

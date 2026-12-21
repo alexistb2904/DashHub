@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
+import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api, hosting, say } from "../core/store";
 import { GRANT_HINT, GRANT_LABEL, Screens, type Device, type Grants, type Overview, type ScreensTab } from "./DeviceMap";
@@ -172,7 +172,7 @@ function older(mine?: string | null, server?: string) {
 
 function when(at?: number) {
 	if (!at) return t("hosting.never");
-	return new Date(at * 1000).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+	return new Date(at * 1000).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
 }
 
 function Copy({ value, label }: { value: string; label: string }) {
@@ -1347,7 +1347,7 @@ function LinkPanel({ view, refresh, onScreens }: { view: LinkView; refresh: () =
 					<span>
 						{t("hosting.pending_here", {
 							what: t(POWER_LABEL[view.pending.what] ?? "hosting.power_shutdown"),
-							time: new Date(view.pending.at * 1000).toLocaleTimeString(),
+							time: new Date(view.pending.at * 1000).toLocaleTimeString(locale()),
 						})}
 					</span>
 					<button type="button" class="btn primary" onClick={() => void cancel()}>

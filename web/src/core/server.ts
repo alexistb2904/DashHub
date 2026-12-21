@@ -15,6 +15,7 @@ export type Settings = {
 	display_failover?: string;
 	port: number;
 	language: string;
+	time_format: "auto" | "24" | "12";
 	keyboard: "auto" | "azerty" | "qwerty" | "qwertz";
 	onboarded: boolean;
 	autostart: boolean;

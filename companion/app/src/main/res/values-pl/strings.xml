@@ -169,6 +169,9 @@
     <string name="feedback_waiting">Oczekiwanie na odpowiedź</string>
     <string name="feedback_available">Już dostępne</string>
     <string name="feedback_image">Obraz od zespołu DashHub</string>
+    <string name="feedback_talk">To miejsce na krótkie opinie, dlatego nie ma tu pola odpowiedzi. Jeśli chcesz o tym pogadać, wpadnij na Discorda albo Reddita.</string>
+    <string name="feedback_number">Opinia %1$d</string>
+    <string name="feedback_yours">Twoja wiadomość</string>
     <string name="feedback_sent_with_inbox">Wysłano. Odpowiedzi pojawią się w sekcji Moje opinie.</string>
     <string name="feedback_retry">Spróbuj ponownie</string>
     <string name="feedback_missing">Ta opinia nie jest już dostępna.</string>

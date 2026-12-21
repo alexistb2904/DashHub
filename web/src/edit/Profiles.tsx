@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
+import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { appName, STATE_HOLD, type Profile, type Trigger } from "../core/profiles";
 import { allWidgets } from "../core/registry";
@@ -144,7 +144,7 @@ const TRIGGER_HINTS = {
 };
 const hoursLine = (p: Profile) => {
 	const days = p.days?.length && p.days.length < 7 ? ` · ${p.days.map((d) => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: "short" })).join(", ")}` : "";
-	return t("profiles.from_to", { from: p.from ?? "06:00", to: p.to ?? "09:00" }) + days;
+	return t("profiles.from_to", { from: clockTime(p.from ?? "06:00"), to: clockTime(p.to ?? "09:00") }) + days;
 };
 
 function Hours({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) {

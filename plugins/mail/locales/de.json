@@ -1,5 +1,5 @@
 {
-  "mail.name": "Mail",
+  "mail.name": "E-Mail",
   "mail.description": "Zählt die ungelesenen E-Mails in deinen Postfächern über IMAP. DashHub öffnet nie eine Nachricht und markiert keine als gelesen.",
   "mail.gmail": "Gmail",
   "mail.outlook": "Outlook, Hotmail",

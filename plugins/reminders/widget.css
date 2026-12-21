@@ -130,7 +130,7 @@
 }
 
 .rm .rm-list {
-  padding-bottom: 52px;
+  margin-bottom: 52px;
 }
 
 .rm-empty .empty-state {
@@ -210,6 +210,10 @@
     display: none;
   }
 
+  .rm .rm-list {
+    margin-bottom: 44px;
+  }
+
   .key.rm-item {
     grid-template-columns: minmax(0, 1fr);
     padding: 6px 8px;
@@ -248,7 +252,7 @@
   }
 
   .rm .rm-list {
-    padding-bottom: 0;
+    margin-bottom: 0;
     overflow: hidden;
   }
 

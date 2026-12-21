@@ -515,7 +515,7 @@
 	"logic.var_asleep": "En veille",
 	"logic.var_any_asleep": "Un écran est en veille",
 	"logic.var_all_asleep": "Tous les écrans sont en veille",
-	"logic.pin_missing": "Choisissez d'abord un code PIN, sinon ce bouton ne se lance pas.",
+	"logic.pin_missing": "Choisis d'abord un code PIN, sinon ce bouton ne se lance pas.",
 	"logic.pin_set": "Choisir le code PIN",
 	"logic.button_text": "Texte du bouton",
 	"logic.remove_this_button": "Retirer ce bouton",

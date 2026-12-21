@@ -38,7 +38,7 @@ function itemsOf(p: PluginInfo, from: string): Item[] {
 			key: m.type,
 			label: m.label,
 			icon: m.icon,
-			hint: t("editor.widget_w_h", { w: units(m.w), h: units(m.h) }),
+			hint: `${units(m.w)} × ${units(m.h)}`,
 			base: newWidget(m.type) ?? { type: m.type, w: m.w, h: m.h },
 			from: at,
 			source: p.name,
@@ -148,7 +148,7 @@ export function useCategories(): Category[] {
 					...styles.map(([v, name]) => ({
 						...item,
 						key: `clock:${v}`,
-						label: `${item.label} (${t(name).split(":")[0].toLowerCase()})`,
+						label: `${item.label} (${t(name).split(":")[0].trim().toLowerCase()})`,
 						base: { ...item.base, design: v },
 					})),
 				];
@@ -241,12 +241,13 @@ function carry(e: PointerEvent, item: Item, put: (at?: Spot) => void, dragged: {
 
 function Thumb({ w, h, icon }: { w: number; h: number; icon: string }) {
 	const k = 30 / Math.max(w, h);
-	const tw = Math.max(8, w * k),
-		th = Math.max(8, h * k);
-	const size = Math.min(16, Math.min(tw, th) - 4);
+	const tw = Math.max(16, w * k),
+		th = Math.max(16, h * k);
 	return (
 		<span class="lib-thumb" aria-hidden="true">
-			<span style={{ width: `${tw}px`, height: `${th}px` }}>{size >= 9 && <Icon name={icon} size={size} />}</span>
+			<span style={{ width: `${tw}px`, height: `${th}px` }}>
+				<Icon name={icon} size={Math.min(16, tw - 4, th - 4)} />
+			</span>
 		</span>
 	);
 }

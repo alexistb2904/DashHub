@@ -2118,6 +2118,21 @@ button.steam-free-card:active {
   transform: rotate(180deg) scale(0.92);
 }
 
+@container (max-height: 150px) {
+  .steam-random {
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .steam-random .steam-discover-deck {
+    width: 30px;
+  }
+
+  .steam-random-dot {
+    width: 24px;
+  }
+}
+
 .steam-pick {
   display: grid;
   grid-template:

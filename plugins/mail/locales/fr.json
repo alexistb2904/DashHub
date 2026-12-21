@@ -1,5 +1,5 @@
 {
-  "mail.name": "Mail",
+  "mail.name": "E-mails",
   "mail.description": "Compte les e-mails non lus de tes boîtes par IMAP. DashHub n'ouvre aucun message et n'en marque aucun comme lu.",
   "mail.gmail": "Gmail",
   "mail.outlook": "Outlook, Hotmail",

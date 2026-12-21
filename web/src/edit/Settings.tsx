@@ -17,7 +17,7 @@ import { Screens } from "./DeviceMap";
 import { Hosting, hostingTab } from "./Hosting";
 import { LAST_EXTENSION, ManageSounds, QuickSettings } from "./Extensions";
 import { editorPlugins } from "./catalog";
-import { Fields, PhotoField } from "./Fields";
+import { Fields, PhotoField, TimeSelect } from "./Fields";
 import { dialog, mutate } from "./model";
 import { rank } from "./search";
 import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track } from "./ui";
@@ -34,7 +34,7 @@ const TABS = [
 	{ id: "sounds", icon: "volume", label: "editor.sounds" },
 	{ id: "devices", icon: "devices", label: "settings.devices" },
 	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked" },
-	{ id: "companions", icon: "devices", label: "android.apps_title" },
+	{ id: "companions", icon: "smartphone", label: "android.apps_title" },
 	{ id: "performance", icon: "speed", label: "settings.performance" },
 	{ id: "vision", icon: "eye", label: "vision.title" },
 	{ id: "updates", icon: "download", label: "updates.title" },
@@ -50,6 +50,7 @@ const labelOf = (s: (typeof TABS)[number]) => t(s.id === "hosting" ? hostingTab(
 // Every setting the search can land on: its tab, the id of its row and its label. Its other names live in settings.kw_<id>.
 const INDEX: [tab: Tab, id: string, label: string][] = [
 	["general", "language", "setup.language"],
+	["general", "time-format", "setup.time_format"],
 	["general", "keyboard", "setup.screen_keyboard"],
 	["general", "autostart", "setup.start_dashhub_when_you_sign_in"],
 	["general", "pin", "settings.pin_code"],
@@ -491,14 +492,9 @@ function Appearance() {
 						{d.idle.night && (
 							<>
 								<label for="saver-from">{t("editor.theme_light_from")}</label>
-								<input
-									id="saver-from"
-									type="time"
-									value={d.idle.night.from}
-									onInput={(e) => setIdle((x) => (x.night!.from = e.currentTarget.value || x.night!.from))}
-								/>
+								<TimeSelect id="saver-from" label={t("editor.theme_light_from")} value={d.idle.night.from} onChange={(from) => setIdle((x) => (x.night!.from = from))} />
 								<label for="saver-to">{t("editor.theme_light_to")}</label>
-								<input id="saver-to" type="time" value={d.idle.night.to} onInput={(e) => setIdle((x) => (x.night!.to = e.currentTarget.value || x.night!.to))} />
+								<TimeSelect id="saver-to" label={t("editor.theme_light_to")} value={d.idle.night.to} onChange={(to) => setIdle((x) => (x.night!.to = to))} />
 							</>
 						)}
 					</div>

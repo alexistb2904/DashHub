@@ -169,6 +169,9 @@
     <string name="feedback_waiting">En attente d’une réponse</string>
     <string name="feedback_available">Déjà disponible</string>
     <string name="feedback_image">Image de l’équipe DashHub</string>
+    <string name="feedback_talk">Ici, c’est pour les petits retours rapides, il n’y a donc pas de champ pour répondre. Si tu veux en discuter, passe nous voir sur Discord ou Reddit.</string>
+    <string name="feedback_number">Feedback %1$d</string>
+    <string name="feedback_yours">Ton message</string>
     <string name="feedback_sent_with_inbox">Envoyé. Les réponses apparaîtront dans Mes feedbacks.</string>
     <string name="feedback_retry">Réessayer</string>
     <string name="feedback_missing">Ce feedback n’est plus disponible.</string>

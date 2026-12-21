@@ -519,8 +519,9 @@ function Clock({ w }: WidgetProps) {
 	const now = useNow(Boolean(w.seconds) && ["digital", "analog", "binary"].includes(design));
 	const zone = zoneOk(w.zone);
 	const wall = wallTime(now, zone);
-	const h12 = w.hours === "12";
-	const time = now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", second: w.seconds ? "2-digit" : undefined, hour12: h12 });
+	const hour12 = w.hours ? w.hours === "12" : undefined;
+	const h12 = hour12 ?? new Intl.DateTimeFormat(locale(), { hour: "numeric" }).resolvedOptions().hour12;
+	const time = now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", second: w.seconds ? "2-digit" : undefined, hour12 });
 	const date = (long: boolean) => now.toLocaleDateString(locale(), { timeZone: zone, weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short" });
 	const place = w.label || (zone ? cityOf(zone) : "");
 	const foot = (place || w.date !== false) && (
@@ -553,7 +554,7 @@ function Clock({ w }: WidgetProps) {
 		);
 	}
 	if (design === "hour") {
-		const hour = now.toLocaleTimeString(locale(), { timeZone: zone, hour: "numeric", hour12: h12 });
+		const hour = now.toLocaleTimeString(locale(), { timeZone: zone, hour: "numeric", hour12 });
 		return (
 			<div class="clock hour">
 				<span class="clock-time" aria-label={time} data-fit>
@@ -633,7 +634,7 @@ function WorldClock({ w }: WidgetProps) {
 							<small>{[days ? t(days > 0 ? "hub.tomorrow" : "hub.yesterday") : "", shift].filter(Boolean).join(", ")}</small>
 						</span>
 						<span class="world-time" data-fit>
-							{now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: w.hours === "12" })}
+							{now.toLocaleTimeString(locale(), { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: w.hours ? w.hours === "12" : undefined })}
 						</span>
 					</div>
 				);
@@ -1463,10 +1464,12 @@ function Rings({ w, data }: WidgetProps) {
 				rings.slice(0, plan.shown).map((r) => {
 					const v = r.level === undefined || r.level === null ? null : Math.round(Math.min(100, Math.max(0, r.level)));
 					const label = `${r.name}, ${v === null ? "…" : t("hub.n", { n: v })}`;
+					const [before, after] = t("hub.n", { n: "|" }).split("|");
 					const value = (
 						<>
+							{v !== null && before && <small>{before}</small>}
 							{v ?? "…"}
-							{v !== null && <small>%</small>}
+							{v !== null && after && <small>{after}</small>}
 						</>
 					);
 					const arc = (path: string, cls: string) => (

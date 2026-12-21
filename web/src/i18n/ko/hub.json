@@ -78,6 +78,7 @@
 	"hub.show_seconds": "초 표시",
 	"hub.show_date": "날짜 표시",
 	"hub.format": "형식",
+	"hub.format_general": "일반 설정과 동일",
 	"hub.24_hour": "24시간",
 	"hub.12_hour": "12시간",
 	"hub.clock_digital": "디지털: 큰 숫자",

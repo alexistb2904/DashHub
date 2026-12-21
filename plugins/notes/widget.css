@@ -54,8 +54,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
-  padding: 0 0 52px;
+  margin: 0 0 52px;
+  padding: 0;
   overflow-y: auto;
   list-style: none;
   scrollbar-width: none;
@@ -194,6 +194,10 @@ textarea.nt-field {
     padding: 8px;
   }
 
+  .nt-list {
+    margin-bottom: 44px;
+  }
+
   .key.nt-item {
     grid-template-columns: minmax(0, 1fr);
     padding: 6px 8px;
@@ -222,7 +226,7 @@ textarea.nt-field {
 
 @container (max-height: 90px) {
   .nt-list {
-    padding-bottom: 0;
+    margin-bottom: 0;
   }
 
   .key.nt-add {

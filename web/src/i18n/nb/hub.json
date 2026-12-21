@@ -78,6 +78,7 @@
 	"hub.show_seconds": "Vis sekunder",
 	"hub.show_date": "Vis dato",
 	"hub.format": "Format",
+	"hub.format_general": "Samme som den generelle innstillingen",
 	"hub.24_hour": "24-timers",
 	"hub.12_hour": "12-timers",
 	"hub.clock_digital": "Digital: store tall",

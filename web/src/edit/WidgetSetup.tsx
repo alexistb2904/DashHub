@@ -60,7 +60,7 @@ export function WidgetSetup({ plugin, type, close, done }: { plugin: PluginInfo;
 			{fields.length > 0 && !form.some((f) => f.help && f.help === plugin.setup_help) && <p class="hint">{plugin.setup_help || t("editor.widget_setup_required")}</p>}
 			{!!form.length && (
 				<Fields
-					fields={form.map((f) => ({ ...f, advanced: false, required: fields.includes(f) }))}
+					fields={form.map((f) => ({ ...f, advanced: false, required: fields.includes(f), saved: plugin.secrets_set?.includes(f.key) }))}
 					values={{ ...plugin.config, ...values }}
 					onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
 				/>

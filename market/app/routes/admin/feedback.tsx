@@ -1,18 +1,23 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { useEffect, useRef } from "react";
 import { data, Form, Link, useNavigation } from "react-router";
 import { db, feedbackTickets } from "../../../server/db";
 import { activeFeedback, addFeedbackReply, getReplies } from "../../../server/feedback-store";
-import { boundedBody, feedbackImage, MAX_IMAGES, MAX_REPLIES, MAX_UPLOAD_IMAGE, replyParts } from "../../../server/feedback-content";
+import { boundedBody, feedbackImage, MAX_IMAGES, MAX_REPLIES, MAX_UPLOAD_IMAGE, QUESTION, replyParts } from "../../../server/feedback-content";
 import { env } from "../../../server/env";
 import { requireOwner } from "../../../server/webhooks";
-import { Head } from "../../components/admin";
+import { Ago, Head, Pager, Tabs, n, query as link } from "../../components/admin";
+import { Icon } from "../../components/Icon";
 import type { Route } from "./+types/feedback";
 
 const ITEMS = 40;
+const VIEWS = { open: "To answer", notes: "Just feedback", answered: "Answered", all: "All" } as const;
+type View = keyof typeof VIEWS;
 const statuses = ["replied", "already_available"] as const;
 const ticketId = (value: string | null) => value && /^\d{1,9}$/.test(value) ? Number(value) : 0;
 const noStore = { "cache-control": "private, no-store" };
-const readable = { id: feedbackTickets.id, text: feedbackTickets.message, info: feedbackTickets.info, status: feedbackTickets.status,
+const question = sql<boolean>`${feedbackTickets.message} ~* ${QUESTION}`;
+const readable = { question, id: feedbackTickets.id, text: feedbackTickets.message, info: feedbackTickets.info, status: feedbackTickets.status,
 	count: feedbackTickets.replyCount, date: feedbackTickets.createdAt };
 
 export const meta = () => [{ title: "App feedback · DashHub Admin" }, { name: "robots", content: "noindex, nofollow" }];
@@ -21,12 +26,23 @@ export async function loader({ request }: Route.LoaderArgs) {
 	await requireOwner(request);
 	const query = new URL(request.url).searchParams;
 	const id = ticketId(query.get("id"));
-	const page = Math.min(450, Math.max(0, ticketId(query.get("page"))));
-	const rows = await db.select(readable).from(feedbackTickets).where(activeFeedback())
-		.orderBy(desc(feedbackTickets.id)).offset(page * ITEMS).limit(ITEMS + 1);
+	const view = (Object.keys(VIEWS) as View[]).find((value) => value === query.get("view")) ?? "open";
+	const [counts] = await db.select({
+		open: sql<number>`count(*) filter (where ${feedbackTickets.replyCount} = 0 and ${question})::int`,
+		notes: sql<number>`count(*) filter (where ${feedbackTickets.replyCount} = 0 and not ${question})::int`,
+		all: sql<number>`count(*)::int`,
+	}).from(feedbackTickets).where(activeFeedback());
+	const totals = { ...counts, answered: counts.all - counts.open - counts.notes };
+	const pages = Math.max(1, Math.ceil(totals[view] / ITEMS));
+	const page = Math.min(pages, Math.max(1, ticketId(query.get("page"))));
+	const unanswered = eq(feedbackTickets.replyCount, 0);
+	const wanted = { open: and(unanswered, question), notes: and(unanswered, sql`not ${question}`), answered: gt(feedbackTickets.replyCount, 0), all: undefined }[view];
+	const rows = await db.select(readable).from(feedbackTickets).where(and(activeFeedback(), wanted))
+		.orderBy(desc(feedbackTickets.id)).offset((page - 1) * ITEMS).limit(ITEMS);
 	const [ticket] = id ? await db.select(readable).from(feedbackTickets).where(and(eq(feedbackTickets.id, id), activeFeedback())).limit(1) : [];
 	const replies = ticket ? await getReplies(ticket.id) : [];
-	return data({ rows: rows.slice(0, ITEMS), page, next: rows.length > ITEMS, ticket, id, replies }, { headers: noStore });
+	const canReply = !!ticket && ticket.count < MAX_REPLIES;
+	return data({ rows, view, totals, page, pages, ticket, id, replies, canReply }, { headers: noStore });
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -60,35 +76,85 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function AppFeedback({ loaderData: d, actionData }: Route.ComponentProps) {
-	const busy = useNavigation().state !== "idle";
-	return <div className="admin-page">
-		<Head title="App feedback" />
-		<p className="hint">Replies appear only in the DashHub installation that sent the suggestion. Tickets expire after 90 days.</p>
-		{d.id && !d.ticket ? <p>This ticket has expired or doesn't exist.</p> : null}
-		{d.ticket && <section className="control" key={d.ticket.id}>
-			<h2>Feedback #{d.ticket.id}</h2>
-			<p className="hint">{d.ticket.info.join(" · ")}</p>
-			<p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{d.ticket.text}</p>
-			{d.replies.map((reply) => <details key={reply.id}>
-				<summary>Reply · {new Date(reply.createdAt).toISOString().slice(0, 10)}{reply.images.length ? ` · ${reply.images.length} image(s)` : ""}</summary>
-				<p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{reply.text}</p>
-				{reply.links.map((link) => <p key={link}><a href={link} target="_blank" rel="noopener noreferrer">{link}</a></p>)}
-				{reply.images.map((image, index) => <img key={index} src={`data:image/webp;base64,${image}`} alt="Reply attachment" width={240} loading="lazy" decoding="async" />)}
-			</details>)}
-			{d.ticket.count < MAX_REPLIES && <Form className="control" method="post" encType="multipart/form-data" key={`${d.ticket.id}-${d.ticket.count}`}>
-				<input type="hidden" name="id" value={d.ticket.id} />
-				<label>Reply<textarea name="text" rows={6} maxLength={4000} placeholder="Tell them what to do next, or where the feature already is." /></label>
-				<label>Links (one HTTPS link per line)<textarea name="links" rows={2} maxLength={4900} /></label>
-				<label>Images (PNG, JPEG or WebP, up to 2 MB each)<input name="images" type="file" accept="image/png,image/jpeg,image/webp" multiple /></label>
-				<label>Status<select name="status" defaultValue="replied"><option value="replied">Replied</option><option value="already_available">Already available</option></select></label>
-				<button type="submit" className="btn primary" disabled={busy}>Send to the app</button>
-			</Form>}
-			{actionData?.error && <p role="alert">{actionData.error}</p>}
-			{actionData?.ok && <p role="status">Reply saved. It will appear in the app.</p>}
-		</section>}
-		<h2>Recent feedback</h2>
-		{!d.rows.length && <p>No feedback on this page.</p>}
-		<ul>{d.rows.map((ticket) => <li key={ticket.id}><Link to={`?id=${ticket.id}&page=${d.page}`}>#{ticket.id} · {ticket.text.slice(0, 110)}</Link> <span className="hint">{ticket.count ? `${ticket.count} reply(s)` : "New"}</span></li>)}</ul>
-		<nav aria-label="Feedback pages">{d.page > 0 && <Link className="btn" to={`?page=${d.page - 1}`}>Previous</Link>}{d.next && <Link className="btn" to={`?page=${d.page + 1}`}>Next</Link>}</nav>
-	</div>;
+	const navigation = useNavigation();
+	const busy = navigation.state !== "idle";
+	const pane = useRef<HTMLElement>(null);
+	const saved = useRef<HTMLParagraphElement>(null);
+	useEffect(() => {
+		if (!d.id || !matchMedia("(max-width: 1100px)").matches) return;
+		pane.current?.scrollIntoView({ behavior: "instant", block: "start" });
+		pane.current?.focus({ preventScroll: true });
+	}, [d.id]);
+	useEffect(() => {
+		if (actionData?.ok) saved.current?.scrollIntoView({ behavior: "instant", block: "nearest" });
+	}, [actionData, d.replies.length]);
+	const current = { view: d.view === "open" ? undefined : d.view, page: d.page };
+	const to = (change: Record<string, string | number | undefined>) => link("/admin/feedback", current, change);
+	const t = d.ticket;
+	return <>
+		<Head title="App feedback" sub="Replies appear only in the DashHub installation that sent the suggestion. Tickets expire after 90 days." />
+		<div className="filters">
+			<Tabs label="Show" items={(Object.keys(VIEWS) as View[]).map((view) => ({
+				label: VIEWS[view], count: d.totals[view], current: d.view === view,
+				to: to({ view: view === "open" ? undefined : view, page: undefined }),
+			}))} />
+		</div>
+		<div className={`inbox${d.id ? " reading" : ""}`}>
+			<section className="box flush inbox-list" aria-label="Feedback">
+				{d.rows.length ? <ul>{d.rows.map((row) => <li key={row.id}>
+					<Link to={to({ id: row.id, page: d.page })} aria-current={row.id === d.id ? "true" : undefined} preventScrollReset>
+						<span className="text">{row.text}</span>
+						<small>
+							<span>#{row.id} · <Ago at={row.date} /></span>
+							{row.count ? <span className="state"><Icon name="check" size={14} />{n(row.count)} {row.count === 1 ? "reply" : "replies"}</span>
+								: d.view === "all" && <span className={row.question ? "state open" : "state"}>{row.question ? "To answer" : "Just feedback"}</span>}
+						</small>
+					</Link>
+				</li>)}</ul> : <p className="a-empty">
+					<strong>{d.view === "open" ? "Nothing left to answer." : "No feedback here."}</strong>
+					{d.view === "answered" ? "Tickets move here after your first reply."
+						: d.view === "open" ? "Questions and requests sent from the app show up here."
+						: d.view === "notes" ? "Thanks and kind words show up here." : "Suggestions sent from the app will show up here."}
+				</p>}
+				{d.rows.length > 0 && <Pager page={d.page} pages={d.pages} total={d.totals[d.view]} href={(page) => to({ page })} noun={["ticket", "tickets"]} />}
+			</section>
+
+			{(d.id > 0 || d.rows.length > 0) && <section className="box inbox-ticket" aria-label="Ticket" key={d.id} ref={pane} tabIndex={-1}>
+				{d.id > 0 && <Link className="crumb inbox-back" to={to({ page: d.page })}><Icon name="back" size={16} />Back to the list</Link>}
+				{!t ? <p className="a-empty">{d.id ? <><strong>Ticket #{d.id} isn't here.</strong>It has expired or never existed.</>
+					: <><strong>No ticket open.</strong>Pick a suggestion to read it and answer.</>}</p> : <>
+					<header className="inbox-head">
+						<h2>Feedback #{t.id}</h2>
+						<span className="tag">{t.count === 0 ? (t.question ? "To answer" : "Just feedback") : t.status === "already_available" ? "Already available" : "Replied"}</span>
+						<p className="hint"><Ago at={t.date} /> · {t.info.join(" · ")}</p>
+					</header>
+					<p className="inbox-message">{t.text}</p>
+					{d.replies.map((reply) => <article className="inbox-reply" key={reply.id}>
+						<p className="hint">Your reply · <Ago at={reply.createdAt} /></p>
+						{reply.text && <p className="inbox-message">{reply.text}</p>}
+						{reply.links.map((url) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{url}</a>)}
+						{reply.images.length > 0 && <div className="images">{reply.images.map((image, index) => <img key={index} src={`data:image/webp;base64,${image}`} alt="Reply attachment" height={160} loading="lazy" decoding="async" />)}</div>}
+					</article>)}
+					{actionData?.ok && <p className="inbox-saved" role="status" ref={saved}><Icon name="check" size={18} />Reply saved. It will appear in the app.</p>}
+					{d.canReply ? <Form className="decide" method="post" encType="multipart/form-data" preventScrollReset key={`${t.id}-${t.count}`}>
+						<input type="hidden" name="id" value={t.id} />
+						<label className="field"><span>{t.count ? "Add another reply" : "Reply"}</span><textarea name="text" rows={5} maxLength={4000} placeholder="Tell them what to do next, or where the feature already is." /></label>
+						<details className="inbox-extras">
+							<summary><Icon name="add" size={16} />Links and images</summary>
+							<label className="field"><span>Links</span><textarea name="links" rows={2} maxLength={4900} /><small>One HTTPS link per line, eight at most.</small></label>
+							<label className="field"><span>Images</span><input name="images" type="file" accept="image/png,image/jpeg,image/webp" multiple /><small>Two PNG, JPEG or WebP, up to 2 MB each.</small></label>
+						</details>
+						{actionData?.error && <p className="error-text" role="alert">{actionData.error}</p>}
+						<div className="row">
+							<label className="inbox-status"><span>Mark as</span><select name="status" defaultValue={t.status === "already_available" ? t.status : "replied"}><option value="replied">Replied</option><option value="already_available">Already available</option></select></label>
+							<button type="submit" className="btn primary" disabled={busy}>{navigation.formMethod ? "Sending" : "Send to the app"}</button>
+						</div>
+					</Form> : <>
+						{actionData?.error && <p className="error-text" role="alert">{actionData.error}</p>}
+						<p className="hint inbox-limit">This ticket reached its reply limit.</p>
+					</>}
+				</>}
+			</section>}
+		</div>
+	</>;
 }

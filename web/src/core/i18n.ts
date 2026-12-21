@@ -26,6 +26,7 @@ async function fetchLanguage(code: string) {
 }
 
 export const lang = signal("en");
+export const timeFormat = signal<"auto" | "24" | "12">("auto");
 // Bumped when a table changes, so t() re-renders even when the language code itself stays the same.
 const revision = signal(0);
 let table = FALLBACK;
@@ -83,5 +84,9 @@ export function locale() {
 		id: "id-ID",
 		it: "it-IT",
 	};
-	return regions[lang.value] ?? lang.value;
+	const region = regions[lang.value] ?? lang.value;
+	return timeFormat.value === "auto" ? region : `${region}-u-hc-h${timeFormat.value === "24" ? 23 : 12}`;
 }
+
+/** A stored "HH:MM" as the time format setting writes it. */
+export const clockTime = (time: string) => new Date(`2000-01-01T${time}`).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });

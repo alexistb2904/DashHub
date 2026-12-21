@@ -1,5 +1,5 @@
 {
-  "lights.name": "Lights",
+  "lights.name": "Işıklar",
   "lights.description": "Ağındaki Govee, WiZ, LIFX ve Nanoleaf ışıkları ve OpenRGB ile bilgisayarının RGB aydınlatması.",
   "lights.setup_help": "Aynı ağdaki ışıklar kendiliğinden bulunur. Govee için Govee Home uygulamasında LAN Kontrolü'nü aç. Nanoleaf için durum satırı istediğinde güç düğmesini 5 ila 7 saniye basılı tut. OpenRGB için SDK sunucusunu başlat.",
   "lights.detected": "Bulunan ışıklar",

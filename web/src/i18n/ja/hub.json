@@ -78,6 +78,7 @@
 	"hub.show_seconds": "秒を表示",
 	"hub.show_date": "日付を表示",
 	"hub.format": "形式",
+	"hub.format_general": "全般の設定に合わせる",
 	"hub.24_hour": "24 時間制",
 	"hub.12_hour": "12 時間制",
 	"hub.clock_digital": "デジタル: 大きな数字",

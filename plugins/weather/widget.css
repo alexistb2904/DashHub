@@ -424,13 +424,12 @@ div.wv {
   }
 }
 
-@container (max-height: 80px) {
+@container (max-height: 120px) {
   .wh li {
     justify-content: center;
     padding: 2px 0;
   }
 
-  .wh .icon,
   .wh-plot svg {
     display: none;
   }
@@ -443,6 +442,12 @@ div.wv {
   .wh-temp {
     top: 50% !important;
     transform: translate(-50%, -50%);
+  }
+}
+
+@container (max-height: 80px) {
+  .wh .icon {
+    display: none;
   }
 }
 

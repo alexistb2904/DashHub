@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Niemiecka",
 	"setup.screen_keyboard_hint": "Otwiera się na Nest Hubie, gdy trzeba coś wpisać, np. własną odpowiedź dla agenta.",
 	"setup.language": "Język",
+	"setup.time_format": "Format godziny",
+	"setup.time_format_auto": "Zależnie od języka",
 	"setup.the_screen_loads_its_pages_from": "Ekran wczytuje strony z tego komputera. DashHub znalazł adres komputera w sieci i wybrał losowo wolny port. Jeśli wszystko działa, zostaw je bez zmian.",
 	"setup.the_screen_loads_its_pages_from_server": "Ekran ładuje swoje strony z tego serwera. DashHub znalazł adres serwera w sieci i wybrał losowo wolny port. Jeśli wszystko działa, zostaw je bez zmian.",
 	"setup.the_device_didnt_answer_check_that": "Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone i w tej samej sieci co ten komputer, a potem spróbuj ponownie.",

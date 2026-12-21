@@ -50,6 +50,7 @@
   "settings.more_about_this": "Докладніше про цей параметр",
   "settings.kw_soundboard": "звукова панель soundboard мікрофон myinstants завантажити звуки меми керування перейменувати видалити",
   "settings.kw_language": "мова українська англійська французька переклад локаль",
+  "settings.kw_time_format": "час годинник 24 12 am pm формат",
   "settings.kw_keyboard": "azerty qwerty qwertz розкладка набір введення клавіші віртуальна",
   "settings.kw_autostart": "автозапуск запуск старт windows вхід автоматично відкривати",
   "settings.kw_setup_again": "майстер помічник налаштування перший запуск переналаштувати програми створити знову",

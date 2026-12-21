@@ -49,5 +49,8 @@
   "updates.feedback_waiting": "Yanıt bekleniyor",
   "updates.feedback_available": "Zaten mevcut",
   "updates.feedback_image": "DashHub ekibinden görsel",
+  "updates.feedback_talk": "Burası kısa geri bildirimler için, bu yüzden yanıt alanı yok. Üzerine konuşmak istersen Discord'a ya da Reddit'e uğra, bekleriz.",
+  "updates.feedback_number": "Geri bildirim {number}",
+  "updates.feedback_yours": "Mesajın",
   "updates.feedback_privacy": "Yanıtları bu kurulumda Geri bildirimlerim bölümünden hesap açmadan okuyabilirsin. Kayıt 90 gün sonra silinir."
 }

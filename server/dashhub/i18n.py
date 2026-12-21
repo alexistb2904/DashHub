@@ -17,7 +17,10 @@ CORE = Path(__file__).resolve().parent / "locales"
 LANGUAGES = {code: label for code, label in ALL_LANGUAGES.items() if code == "en" or (CORE / f"{code}.json").exists()}
 SHARED = PLUGINS / "_shared" / "locales"
 
+TIME_FORMATS = ("auto", "24", "12")
+
 _lang = SOURCE
+_time_format = "auto"
 # The language of the PC or server a request comes from, when it is not this machine's own.
 _asked = ContextVar("language", default=None)
 _catalogs = {}
@@ -68,6 +71,21 @@ def set_language(setting):
     _lang = resolve(setting)
     _catalogs.clear()
     return _lang
+
+
+def set_time_format(setting):
+    global _time_format
+    _time_format = setting if setting in TIME_FORMATS else "auto"
+
+
+def half_day():
+    return _time_format == "12" or (_time_format == "auto" and current() in ("en", "ko"))
+
+
+def hour_minute(hour, minute):
+    if half_day():
+        return f"{hour % 12 or 12}:{minute:02} {'PM' if hour >= 12 else 'AM'}"
+    return f"{hour:02}:{minute:02}"
 
 
 def current():

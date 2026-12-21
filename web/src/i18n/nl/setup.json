@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Duits",
 	"setup.screen_keyboard_hint": "Opent op de Nest Hub als je iets moet typen, zoals je eigen antwoord aan een agent.",
 	"setup.language": "Taal",
+	"setup.time_format": "Tijdnotatie",
+	"setup.time_format_auto": "Volgens de taal",
 	"setup.the_screen_loads_its_pages_from": "Het scherm laadt zijn pagina's van deze pc. DashHub heeft het adres van de pc op het netwerk gevonden en willekeurig een vrije poort gekozen. Als alles werkt, laat je ze zoals ze zijn.",
 	"setup.the_screen_loads_its_pages_from_server": "Het scherm laadt zijn pagina's van deze server. DashHub heeft het adres van de server op het netwerk gevonden en willekeurig een vrije poort gekozen. Als alles werkt, laat ze dan zo.",
 	"setup.the_device_didnt_answer_check_that": "Het apparaat gaf geen antwoord. Controleer of het aan staat en op hetzelfde netwerk zit als deze pc en probeer het opnieuw.",

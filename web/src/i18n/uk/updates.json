@@ -49,5 +49,8 @@
   "updates.feedback_waiting": "Очікує на відповідь",
   "updates.feedback_available": "Уже доступно",
   "updates.feedback_image": "Зображення від команди DashHub",
+  "updates.feedback_talk": "Тут можна залишити короткий відгук, тому поля для відповіді немає. Якщо хочеться обговорити докладніше, завітайте в Discord або на Reddit.",
+  "updates.feedback_number": "Відгук {number}",
+  "updates.feedback_yours": "Ваше повідомлення",
   "updates.feedback_privacy": "Відповіді можна прочитати без облікового запису в розділі «Мої відгуки» цієї інсталяції. Термін звернення — 90 днів."
 }

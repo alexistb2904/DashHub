@@ -50,6 +50,7 @@
   "settings.more_about_this": "이 설정에 대해 더 알아보기",
   "settings.kw_soundboard": "사운드보드 마이크 myinstants 다운로드 소리 효과음 밈 관리 이름 바꾸기 삭제 soundboard",
   "settings.kw_language": "언어 한국어 영어 프랑스어 번역 로캘 language english translate locale",
+  "settings.kw_time_format": "시간 시계 24 12 오전 오후 형식",
   "settings.kw_keyboard": "azerty qwerty qwertz 배열 입력 타이핑 키 가상 layout keys virtual",
   "settings.kw_autostart": "시작 부팅 실행 windows 로그인 자동 열기 시작 프로그램",
   "settings.kw_setup_again": "마법사 도우미 처음 설정 초기 설정 재설정 앱 다시 만들기",

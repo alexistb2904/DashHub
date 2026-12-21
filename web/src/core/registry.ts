@@ -375,10 +375,11 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 				"hours",
 				"hub.format",
 				[
+					["", "hub.format_general"],
 					["24", "hub.24_hour"],
 					["12", "hub.12_hour"],
 				],
-				"24"
+				""
 			),
 		],
 	},
@@ -394,10 +395,11 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 				"hours",
 				"hub.format",
 				[
+					["", "hub.format_general"],
 					["24", "hub.24_hour"],
 					["12", "hub.12_hour"],
 				],
-				"24"
+				""
 			),
 		],
 	},

@@ -638,6 +638,29 @@ export function Deck() {
 		settle();
 	}, [at]);
 	useEffect(() => () => clearTimeout(settling.current), []);
+	const rail = useRef<HTMLElement>(null);
+	const booted = Boolean(d && !intro);
+	useEffect(() => {
+		const bar = rail.current;
+		if (!bar) return;
+		// Not scrollIntoView: it can scroll the whole deck, and it ignores the sticky end buttons that cover the last page.
+		const reveal = () => {
+			const on = bar.querySelector(".rail-btn.on")?.getBoundingClientRect();
+			if (!on) return;
+			const box = bar.getBoundingClientRect();
+			const end = bar.querySelector(".rail-end")?.getBoundingClientRect();
+			const row = getComputedStyle(bar).flexDirection === "row";
+			const from = (row ? box.left : box.top) + 12;
+			const to = row ? (end?.width ? end.left : box.right - 12) : (end?.height ? end.top : box.bottom) - 12;
+			const [start, stop] = row ? [on.left, on.right] : [on.top, on.bottom];
+			const by = stop > to ? stop - to : Math.min(0, start - from);
+			if (by) bar.scrollBy(row ? { left: by } : { top: by });
+		};
+		reveal();
+		const watch = new ResizeObserver(reveal);
+		watch.observe(bar);
+		return () => watch.disconnect();
+	}, [at, booted]);
 	if (!d || intro) return <Boot text={t("hub.connecting_to_pc")} />;
 
 	const pages = shownPages.value;
@@ -664,7 +687,7 @@ export function Deck() {
 					{!online.value && <span class="nav-show-off" />}
 				</button>
 			)}
-			<nav class="rail" aria-label={t("editor.pages")} hidden={immersive}>
+			<nav class="rail" ref={rail} aria-label={t("editor.pages")} hidden={immersive}>
 				{(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && (
 					<button
 						type="button"

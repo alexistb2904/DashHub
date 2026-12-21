@@ -104,14 +104,25 @@ function saveLook(look: Look, apply = true) {
 	return kept;
 }
 
-export function duplicateLook(look?: Look, named?: string) {
+function copyOf(look?: Look, named?: string): Look {
 	const from = look ?? { dashhub_theme: 1 as const, id: "dashhub", name: lookName(), accent: deck.value?.theme.accent ?? DEFAULT_ACCENT, ...BASE };
 	const { author: _, ...rest } = from;
 	const name = (named ?? t("settings.theme_copy_of", { name: lookName(look) })).slice(0, 40);
-	return saveLook({ ...rest, dark: from.dark ?? BASE.dark, light: from.light ?? BASE.light, id: slug(name), name });
+	return { ...rest, dark: from.dark ?? BASE.dark, light: from.light ?? BASE.light, id: freeId(slug(name)), name };
 }
 
+export const duplicateLook = (look?: Look, named?: string) => saveLook(copyOf(look, named));
+
+// Customize on a theme that cannot change shows a copy, saved on the first change only.
+const draft = signal<Look | null>(null);
+
 function updateLook(id: string, change: (look: Look) => Look) {
+	const unsaved = draft.peek();
+	if (unsaved?.id === id) {
+		if (JSON.stringify(change(structuredClone(unsaved))) === JSON.stringify(unsaved)) return;
+		draft.value = null;
+		saveLook(unsaved);
+	}
 	mutate((x) => {
 		const at = (x.themes ?? []).findIndex((l) => l?.id === id);
 		const next = at >= 0 && asLook(change(structuredClone(x.themes![at])));
@@ -338,9 +349,10 @@ export const editingLook = signal<string | null>(null);
 
 // Only a theme of the owner's own can change: a built-in one is duplicated first, so it is always there to go back to.
 export function editLook(look?: Look) {
-	const own = look && isSaved(look) ? look : duplicateLook(look);
-	if (own.id !== currentLook()?.id) applyLook(own);
-	editingLook.value = own.id;
+	const own = look && isSaved(look) ? look : null;
+	draft.value = own ? null : copyOf(look);
+	if (own && own.id !== currentLook()?.id) applyLook(own);
+	editingLook.value = (own ?? draft.value!).id;
 }
 
 export const createLook = () => (editingLook.value = duplicateLook(currentLook(), t("settings.theme_new_name")).id);
@@ -816,7 +828,7 @@ function Slider({ label, text, ...rest }: { label: string; text: string; value: 
 }
 
 export function ThemeEditor() {
-	const look = savedLooks().find((l) => l.id === editingLook.value);
+	const look = draft.value?.id === editingLook.value ? draft.value : savedLooks().find((l) => l.id === editingLook.value);
 	return (
 		<>
 			{look && <LookDialog key={look.id} look={look} />}
@@ -838,7 +850,10 @@ function LookDialog({ look }: { look: Look }) {
 			wide
 			class="look-dialog"
 			title={t("settings.theme_edit_title")}
-			onClose={() => (editingLook.value = null)}
+			onClose={() => {
+				editingLook.value = null;
+				draft.value = null;
+			}}
 			footer={
 				<>
 					<button type="button" class="btn" onClick={() => exportLook(look)}>
@@ -936,8 +951,11 @@ function LookDialog({ look }: { look: Look }) {
 						</div>
 						<p class="hint">{t("settings.theme_blur_hint")}</p>
 					</div>
-					<details class="look-group look-css-fold" open={!!look.css}>
-						<summary>{t("settings.theme_css")}</summary>
+					<details class="advanced look-group look-css-fold" open={!!look.css}>
+						<summary>
+							{t("settings.theme_css")}
+							<Icon name="chevron-down" size={14} />
+						</summary>
 						<p class="hint">{t("settings.theme_css_hint")}</p>
 						<CssField id={`look-css-${look.id}`} label={t("settings.theme_css")} value={look.css ?? ""} set={(v) => updateLook(look.id, (l) => ({ ...l, css: v }))} />
 					</details>

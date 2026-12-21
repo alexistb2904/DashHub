@@ -1,7 +1,7 @@
 import { computed, signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
+import { clockTime, locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
 import { paths, resolve } from "../core/logic";
 import { actionMeta, api, controlMeta, deck, editingServer, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
@@ -181,15 +181,17 @@ export function VarButton({ target, value, set }: { target: { current: HTMLInput
 
 // "7", "7h30", "730" or "07:30" read as 07:30, in 24 h. Undefined when it is not a time.
 export function readTime(text: string): string | undefined {
-	const m = /^(\d{1,2})(?:\s*[:hH.]\s*|(?=\d{2}$))?(\d{2})?\s*$/.exec(text.trim());
-	if (!m || Number(m[1]) > 23 || Number(m[2] ?? 0) > 59) return undefined;
-	return `${m[1].padStart(2, "0")}:${m[2] ?? "00"}`;
+	const half = /\s*([ap])\.?(?:m\.?)?$/i.exec(text.trim());
+	const m = /^(\d{1,2})(?:\s*[:hH.]\s*|(?=\d{2}$))?(\d{2})?\s*$/.exec(text.trim().slice(0, half?.index));
+	if (!m || Number(m[1]) > (half ? 12 : 23) || (half && !Number(m[1])) || Number(m[2] ?? 0) > 59) return undefined;
+	const hour = half ? (Number(m[1]) % 12) + (half[1].toLowerCase() === "p" ? 12 : 0) : Number(m[1]);
+	return `${String(hour).padStart(2, "0")}:${m[2] ?? "00"}`;
 }
 
 const QUARTERS = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
 
 export function TimeSelect({ id, value, label, onChange }: { id?: string; value: string; label?: string; onChange: (time: string) => void }) {
-	const options = (QUARTERS.includes(value) || !value ? QUARTERS : [...QUARTERS, value].sort()).map((x) => ({ value: x, label: x }));
+	const options = (QUARTERS.includes(value) || !value ? QUARTERS : [...QUARTERS, value].sort()).map((x) => ({ value: x, label: clockTime(x) }));
 	return (
 		<Select
 			id={id}
@@ -301,14 +303,18 @@ const ON_COLORS: [string, string][] = [
 const defaultsOf = (fields: Field[]) => Object.fromEntries(fields.filter((f) => f.default !== undefined).map((f) => [f.key, f.default]));
 const toOptions = (choices: [any, string, string?][] = []): Option[] => choices.map(([value, label, group]) => ({ value: String(value), label, group }));
 
-export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
+export function visibleFields(all: Field[], values: Values) {
 	// A field with `when` only makes sense while the switch it names is on, or, written "key=a|b", while that field holds one of those values.
 	const shown = (when: string) => {
 		const [key, wanted] = when.split("=");
 		const value = values[key] ?? all.find((x) => x.key === key)?.default;
 		return wanted === undefined ? Boolean(value) : wanted.split("|").includes(String(value ?? ""));
 	};
-	const fields = all.filter((f) => f.kind !== "hidden" && (!f.when || shown(f.when)));
+	return all.filter((f) => f.kind !== "hidden" && (!f.when || shown(f.when)));
+}
+
+export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
+	const fields = visibleFields(all, values);
 	const advanced = fields.filter((f) => f.advanced);
 	return (
 		<div class="fields">
@@ -433,11 +439,11 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "control") return <ControlField value={value ?? ""} values={values} onChange={onChange} />;
 	if (f.kind === "videostatus") return <VideoStatus />;
 	if (f.kind === "gamelibs") return <GameLibrariesField field={f} value={Array.isArray(value) ? value : []} set={set} />;
+	if (f.kind === "gameedit") return <GameEditField field={f} />;
 	if (f.kind === "devices") {
 		return (
 			<>
 				<DevicesField field={f} />
-	if (f.kind === "gameedit") return <GameEditField field={f} />;
 				{f.help && <span class="hint">{linked(f.help)}</span>}
 			</>
 		);
@@ -470,7 +476,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 					id={id}
 					type="password"
 					autocomplete="off"
-					placeholder={f.required ? undefined : t("editor.leave_empty_to_keep_the_current")}
+					placeholder={!f.required && f.saved ? t("editor.leave_empty_to_keep_the_current") : undefined}
 					value={value ?? ""}
 					onInput={(e) => set(e.currentTarget.value)}
 				/>
@@ -776,7 +782,8 @@ function VariantField({ label, value, choices, set }: { label: string; value: st
 	return (
 		<div class="variants" role="group" aria-label={label}>
 			{choices.map(([v, text]) => {
-				const [name, ...rest] = text.split(": ");
+				const [head, ...rest] = text.split(": ");
+				const name = head.trimEnd();
 				const on = String(v) === value;
 				return (
 					<button type="button" key={v} class={`variant${on ? " on" : ""}`} aria-pressed={on} onClick={() => set(String(v))}>

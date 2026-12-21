@@ -1,5 +1,5 @@
 {
-  "mail.name": "Mail",
+  "mail.name": "Posta",
   "mail.description": "Conta le email non lette nelle tue caselle tramite IMAP. DashHub non apre mai un messaggio e non lo segna mai come letto.",
   "mail.gmail": "Gmail",
   "mail.outlook": "Outlook, Hotmail",

@@ -49,5 +49,8 @@
 	"updates.feedback_waiting": "Wartet auf eine Antwort",
 	"updates.feedback_available": "Bereits verfügbar",
 	"updates.feedback_image": "Bild vom DashHub-Team",
+	"updates.feedback_talk": "Hier geht es um kurzes Feedback, deshalb gibt es kein Antwortfeld. Wenn du darüber reden möchtest, schau gern auf Discord oder Reddit vorbei.",
+	"updates.feedback_number": "Feedback {number}",
+	"updates.feedback_yours": "Deine Nachricht",
 	"updates.feedback_privacy": "Antworten findest du ohne Konto unter Mein Feedback auf dieser Installation. Das Ticket läuft nach 90 Tagen ab."
 }

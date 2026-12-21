@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Tysk",
 	"setup.screen_keyboard_hint": "Åpnes på Nest Hub når du trenger å skrive noe, for eksempel ditt eget svar til en agent.",
 	"setup.language": "Språk",
+	"setup.time_format": "Tidsformat",
+	"setup.time_format_auto": "Etter språket",
 	"setup.the_screen_loads_its_pages_from": "Skjermen laster inn sidene fra denne PC-en. DashHub fant PC-ens adresse på nettverket og valgte en ledig port tilfeldig. Hvis alt fungerer, la dem være som de er.",
 	"setup.the_screen_loads_its_pages_from_server": "Skjermen laster sidene sine fra denne serveren. DashHub fant adressen til serveren på nettverket og valgte en ledig port tilfeldig. Hvis alt fungerer, la dem stå som de er.",
 	"setup.the_device_didnt_answer_check_that": "Enheten svarte ikke. Sjekk at den er på og på samme nettverk som denne PC-en, og prøv på nytt.",

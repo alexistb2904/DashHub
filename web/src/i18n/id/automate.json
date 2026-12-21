@@ -198,7 +198,7 @@
 	"automate.api_failed_status": "API merespons dengan status {status}, jadi widget Anda tetap menampilkan nilai terakhir.",
 	"automate.api_imported_check": "Permintaan ini berasal dari profil yang diimpor dan tetap nonaktif sampai Anda mengaktifkannya. Periksa alamatnya dan tambahkan kunci Anda sendiri terlebih dahulu.",
 	"automate.api_run_auto": "Otomatis",
-	"automate.api_run_manual": "Dari tombol atau otomatisasi",
+	"automate.api_run_manual": "Tombol atau otomatisasi",
 	"automate.api_run_manual_help": "Tidak pernah berjalan sendiri. Tambahkan aksi Kirim permintaan API ke tombol atau otomatisasi, untuk webhook atau perintah. Responsnya tetap disimpan sebagai api.{name}.",
 	"automate.api_fill_in": "Isi sebelum mengaktifkannya: {fields}.",
 	"automate.api_todo_url": "alamat",

@@ -336,7 +336,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 			{(local || server.admin) && (
 				<section>
 					<h4>{t("editor.settings")}</h4>
-					{p.setup_help && <p class="hint">{p.setup_help}</p>}
+					{p.setup_help && !here.some((f) => f.help === p.setup_help) && <p class="hint">{p.setup_help}</p>}
 					{!p.settings?.length ? (
 						!p.setup_help && <p class="hint">{t("editor.this_extension_has_no_settings")}</p>
 					) : (
@@ -347,7 +347,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 								</p>
 							))}
 							<Fields
-								fields={here.map((f) => (f.key === p.status_field && p.status_level === "error" && p.status ? { ...f, error: p.status } : f))}
+								fields={here.map((f) => ({ ...f, saved: p.secrets_set?.includes(f.key), ...(f.key === p.status_field && p.status_level === "error" && p.status ? { error: p.status } : {}) }))}
 								values={draft}
 								onChange={change}
 							/>
@@ -765,6 +765,7 @@ export function QuickSettings({ p, only, bare }: { p: PluginInfo; only?: string[
 		.filter((f) => (only ? only.includes(f.key) : f.quick))
 		.map((f) => (only && f.key === p.status_field && p.status_level && p.status_level !== "ok" && p.status ? { ...f, error: p.status } : f))
 		.map((f) => (bare ? { ...f, help: undefined } : f))
+		.map((f) => ({ ...f, saved: p.secrets_set?.includes(f.key) }))
 		.map((f) => (p.missing?.includes(f.key) ? { ...f, advanced: false } : f));
 	const { draft, change, error } = useAutosave(p);
 	if (!fields.length) return null;

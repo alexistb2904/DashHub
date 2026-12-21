@@ -126,13 +126,13 @@ function Card({ item, on, onToggle }: { item: Template; on: boolean; onToggle: (
 			<button type="button" class={`cat-card${on ? " on" : ""}`} aria-pressed={on} onClick={onToggle}>
 				<span class="cat-shot">
 					<PagePreview page={item.page} />
-					<span class="cat-check" aria-hidden="true">
-						<Icon name={on ? "check" : "plus"} size={14} />
-					</span>
 				</span>
 				<span class="cat-title">
 					<Icon name={item.icon} size={16} />
 					<span>{item.name}</span>
+					<span class="cat-check" aria-hidden="true">
+						<Icon name={on ? "check" : "plus"} size={14} />
+					</span>
 				</span>
 				<span class="cat-desc">{item.description}</span>
 				<Needs needs={item.needs} />

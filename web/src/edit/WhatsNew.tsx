@@ -4,12 +4,11 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Logo } from "../core/logo";
 import { api } from "../core/store";
-import { FeedbackInbox, refreshFeedback } from "./FeedbackInbox";
+import { DISCORD, FeedbackInbox, refreshFeedback } from "./FeedbackInbox";
 import { Modal } from "./ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
 const MAX = 1000;
-const DISCORD = "https://discord.gg/M5Wr5Np6JK";
 
 type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; repo: string; url: string };
 

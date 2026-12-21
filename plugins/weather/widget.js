@@ -1,6 +1,7 @@
 const { html, hooks, state, registerWidget, Icon, Key, openSheet, t, locale, now, Empty } = window.DashHub;
 
 const dayName = (iso, i, style = "long") => (i === 0 && style === "long" ? t("weather.today") : new Date(`${iso}T12:00`).toLocaleDateString(locale(), { weekday: style }));
+const hm = (time) => time && new Date(`2000-01-01T${time}`).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
 const fmt = (n, digits = 0) => (n == null ? "-" : Number(n).toLocaleString(locale(), { maximumFractionDigits: digits }));
 const weather = () => state.value.weather ?? {};
 const ready = (w) => w.temp !== undefined;
@@ -126,7 +127,7 @@ function Hours({ w: widget }) {
     <ol ref=${ref} class="wh" style=${{ "--n": count }}>
       ${hours.map((h, i) => html`
         <li key=${h.time} class=${i === 0 ? "now" : ""}>
-          <span class="wh-time">${i === 0 ? t("weather.now") : h.time}</span>
+          <span class="wh-time">${i === 0 ? t("weather.now") : hm(h.time)}</span>
           <${Icon} name=${h.icon} size=${22} />
           <span class="wh-plot">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -191,7 +192,7 @@ function Wind({ w: widget }) {
     </div>`);
 }
 
-const clock = (ts, offset) => new Date((ts + offset) * 1000).toISOString().slice(11, 16);
+const clock = (ts, offset) => hm(new Date((ts + offset) * 1000).toISOString().slice(11, 16));
 const duration = (s) => t("weather.h_min", { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) });
 
 function Sun({ w: widget }) {
@@ -264,9 +265,9 @@ function rainSentence(soon) {
   if (!wet.includes(true)) return ["weather.no_rain_for_2_hours", {}];
   if (wet[0]) {
     const stop = wet.indexOf(false);
-    return stop < 0 ? ["weather.rain_for_2_hours", {}] : ["weather.rain_stops_around", { time: soon[stop].time }];
+    return stop < 0 ? ["weather.rain_for_2_hours", {}] : ["weather.rain_stops_around", { time: hm(soon[stop].time) }];
   }
-  return ["weather.rain_from", { time: soon[wet.indexOf(true)].time }];
+  return ["weather.rain_from", { time: hm(soon[wet.indexOf(true)].time) }];
 }
 
 function Rain({ w: widget }) {
@@ -283,7 +284,7 @@ function Rain({ w: widget }) {
         ${soon.map((s) => html`<span key=${s.time} class=${s.mm >= WET ? "wet" : ""} style=${{ "--h": `${Math.max(4, (s.mm / top) * 100)}%` }} />`)}
       </div>
       <span class="wr-ticks" aria-hidden="true">
-        <span>${t("weather.now")}</span><span>${soon[4]?.time ?? ""}</span><span>${t("weather.in_2_h")}</span>
+        <span>${t("weather.now")}</span><span>${hm(soon[4]?.time) ?? ""}</span><span>${t("weather.in_2_h")}</span>
       </span>
     </div>`);
 }
@@ -372,7 +373,7 @@ function Forecast() {
       <ol class="wf-hours" aria-label=${t("weather.next_hours")}>
         ${(w.hours ?? []).slice(0, 12).map((h) => html`
           <li key=${h.time}>
-            <span class="wf-time">${h.time}</span>
+            <span class="wf-time">${hm(h.time)}</span>
             <${Icon} name=${h.icon} size=${26} />
             <span class="wf-temp">${h.temp}°</span>
             <span class="wf-rain"><${Icon} name="drop" size=${13} />${t("weather.n", { n: h.rain ?? 0 })}</span>
@@ -399,7 +400,8 @@ function Now({ w: widget }) {
     <span class="wx-temp">${w.temp}°</span>
     <span class="wx-text">
       <span class="wx-cond" data-fit="0.8">${w.condition}</span>
-      <span class="wx-more" data-fit="0.8">${t("weather.city_low_to_high", { city: w.city, low: w.low, high: w.high })}</span>
+      <span class="wx-more" data-fit="0.8">${w.city}</span>
+      <span class="wx-more" data-fit="0.8">${t("weather.city_low_to_high", { city: "", low: w.low, high: w.high }).replace(/^[\s,、，]+/, "")}</span>
     </span>`;
   if (widget.expand === false) return html`<div class="wx">${body}</div>`;
   return html`<${Key} class="wx" label=${t("weather.weather_in_city_open_the_forecast", { city: w.city })} onPress=${() => openSheet(Forecast)}>${body}<//>`;

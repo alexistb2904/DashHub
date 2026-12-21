@@ -1,5 +1,5 @@
 {
-  "lights.name": "Lights",
+  "lights.name": "Освещение",
   "lights.description": "Лампы Govee, WiZ, LIFX и Nanoleaf в вашей сети и RGB-подсветка ПК через OpenRGB.",
   "lights.setup_help": "Лампы в той же сети находятся сами. Для Govee включите управление по LAN в приложении Govee Home. Для Nanoleaf удерживайте кнопку питания 5–7 секунд, когда об этом попросит строка состояния. Для OpenRGB запустите его SDK-сервер.",
   "lights.detected": "Найденные лампы",

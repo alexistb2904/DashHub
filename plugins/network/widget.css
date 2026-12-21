@@ -212,7 +212,7 @@
 }
 
 @container (max-height: 200px) {
-  .net-speed-when {
+  .net-speed > .net-speed-label {
     display: none;
   }
 }
@@ -225,7 +225,6 @@
 
 @container (max-height: 160px) {
   .net-speed-side,
-  .net-speed > .net-speed-label,
   .net-speed-error {
     display: none;
   }

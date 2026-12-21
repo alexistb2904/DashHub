@@ -177,6 +177,7 @@ const NAMES = {
 	car: "car-line",
 	github: "github-line",
 	slack: "slack-line",
+	reddit: "reddit-line",
 };
 
 // Brands Remix Icon lacks, from Simple Icons (CC0)

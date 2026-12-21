@@ -1,5 +1,5 @@
 {
-  "mail.name": "Mail",
+  "mail.name": "E-mail",
   "mail.description": "Telt de ongelezen e-mails in je mailboxen via IMAP. DashHub opent nooit een bericht en markeert er nooit een als gelezen.",
   "mail.gmail": "Gmail",
   "mail.outlook": "Outlook, Hotmail",

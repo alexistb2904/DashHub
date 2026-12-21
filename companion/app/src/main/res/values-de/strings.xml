@@ -169,6 +169,9 @@
     <string name="feedback_waiting">Wartet auf eine Antwort</string>
     <string name="feedback_available">Bereits verfügbar</string>
     <string name="feedback_image">Bild vom DashHub-Team</string>
+    <string name="feedback_talk">Hier geht es um kurzes Feedback, deshalb gibt es kein Antwortfeld. Wenn du darüber reden möchtest, schau gern auf Discord oder Reddit vorbei.</string>
+    <string name="feedback_number">Feedback %1$d</string>
+    <string name="feedback_yours">Deine Nachricht</string>
     <string name="feedback_sent_with_inbox">Gesendet. Antworten erscheinen unter Mein Feedback.</string>
     <string name="feedback_retry">Erneut versuchen</string>
     <string name="feedback_missing">Dieses Feedback ist nicht mehr verfügbar.</string>

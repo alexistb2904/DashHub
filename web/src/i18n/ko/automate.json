@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API가 상태 {status}(으)로 응답해서 위젯은 마지막 값을 유지해요.",
   "automate.api_imported_check": "이 요청은 가져온 프로필에 포함돼 있어서 직접 켜기 전까지 꺼져 있어요. 먼저 주소를 확인하고 본인 키를 추가하세요.",
   "automate.api_run_auto": "자동으로",
-  "automate.api_run_manual": "버튼 또는 자동화에서",
+  "automate.api_run_manual": "버튼 또는 자동화",
   "automate.api_run_manual_help": "자동으로 실행되지 않아요. 웹훅이나 명령을 위해 버튼이나 자동화에 API 요청 보내기 동작을 추가하세요. 응답은 그래도 api.{name}에 저장돼요.",
   "automate.api_fill_in": "켜기 전에 입력하세요: {fields}.",
   "automate.api_todo_url": "주소",

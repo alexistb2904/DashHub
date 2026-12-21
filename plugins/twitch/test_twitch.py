@@ -259,7 +259,7 @@ async def main():
     assert s["started"] == 1796378400 and s["followers"] == 99 and plugin.status() is None
     assert s["followers_only"] is True and s["slow"] is False and s["emote_only"] is False and s["subscribers_only"] is False
     assert re.fullmatch(r"\d+:\d\d", s["uptime"]) and s["shield"] is False and s["events"] is True
-    assert s["next_ad"] == 1796380200 and s["ad_at"] == time.strftime("%H:%M", time.localtime(1796380200)) and s["snoozes"] == 2
+    assert s["next_ad"] == 1796380200 and s["ad_at"] == i18n.hour_minute(*time.localtime(1796380200)[3:5]) and s["snoozes"] == 2
     assert set(s) == set(tw.BLANK) and json.loads(file.read_text("utf-8"))["user_id"] == "42" and fake.validations == 1
 
     await event("channel.follow", {"user_name": "Alex"}, "Alex followed", icon="user-add")
@@ -505,7 +505,7 @@ async def main():
 
     await plugin.snooze_ad()
     assert fake.last() == ("POST", "/channels/ads/schedule/snooze", {"broadcaster_id": "42"}, None)
-    assert state()["next_ad"] == 1796380500 and state()["snoozes"] == 1 and state()["ad_at"] == time.strftime("%H:%M", time.localtime(1796380500))
+    assert state()["next_ad"] == 1796380500 and state()["snoozes"] == 1 and state()["ad_at"] == i18n.hour_minute(*time.localtime(1796380500)[3:5])
     fake.fail = {("POST", "/channels/ads/schedule/snooze"): 429}
     await refuses(plugin.snooze_ad(), RuntimeError, "No snooze left")
     fake.fail = {("POST", "/channels/ads/schedule/snooze"): 400}

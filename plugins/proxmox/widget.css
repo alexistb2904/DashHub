@@ -33,7 +33,7 @@
 }
 
 .proxmox.is-bad .proxmox-led,
-.is-bad .proxmox-dot {
+li.is-bad .proxmox-dot {
   background: var(--accent-hi);
 }
 
@@ -54,7 +54,7 @@
 }
 
 .proxmox.is-bad .proxmox-big,
-.is-bad .proxmox-num {
+li.is-bad .proxmox-num {
   color: var(--accent-hi);
 }
 

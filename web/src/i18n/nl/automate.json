@@ -198,7 +198,7 @@
   "automate.api_failed_status": "De API antwoordde met status {status}, dus je widgets houden hun laatste waarde.",
   "automate.api_imported_check": "Dit verzoek kwam mee met een geïmporteerd profiel en blijft uit tot je het aanzet. Controleer eerst het adres en voeg je eigen sleutel toe.",
   "automate.api_run_auto": "Vanzelf",
-  "automate.api_run_manual": "Via een knop of een automatisering",
+  "automate.api_run_manual": "Knop of automatisering",
   "automate.api_run_manual_help": "Het draait nooit vanzelf. Voeg de actie API-verzoek versturen toe aan een knop of automatisering, voor een webhook of een opdracht. Het antwoord wordt nog steeds bewaard als api.{name}.",
   "automate.api_fill_in": "Vul in voordat je het aanzet: {fields}.",
   "automate.api_todo_url": "adres",

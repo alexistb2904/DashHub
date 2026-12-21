@@ -92,7 +92,7 @@ function commands(): Result[] {
 			"monitor",
 			"editor.open_hub",
 			() => {
-				location.href = "/";
+				window.open("/", "_blank", "noopener");
 			},
 		],
 	];

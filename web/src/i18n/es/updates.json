@@ -49,5 +49,8 @@
 	"updates.feedback_waiting": "En espera de una respuesta",
 	"updates.feedback_available": "Ya disponible",
 	"updates.feedback_image": "Imagen del equipo de DashHub",
+	"updates.feedback_talk": "Este espacio es para comentarios rápidos, por eso no hay un campo para responder. Si te apetece charlarlo, pásate por Discord o Reddit.",
+	"updates.feedback_number": "Comentario {number}",
+	"updates.feedback_yours": "Tu mensaje",
 	"updates.feedback_privacy": "Puedes leer las respuestas en Mis comentarios en esta instalación, sin una cuenta. El ticket caduca a los 90 días."
 }

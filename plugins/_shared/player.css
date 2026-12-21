@@ -580,6 +580,10 @@
 	opacity: 0.45;
 }
 
+.ly:has(~ .ly-credit) {
+	height: calc(100% - 10px * var(--ts, 1) - 7px);
+}
+
 .ps > .ly-credit {
 	position: absolute;
 }
@@ -1403,13 +1407,13 @@
 	color: var(--text);
 }
 
-:root[data-light] .mp-bg {
+:is(:root[data-light], .deck-tint[data-light]) .mp-bg:not(.deck-tint:not([data-light]) *) {
 	filter: blur(40px) saturate(1.5) brightness(1.2);
 	opacity: 0.45;
 }
 
-:root[data-light] .mp.d-ambient .mp-btn:not(.mp-main),
-:root[data-light] .mp.d-ambient .mp-track {
+:is(:root[data-light], .deck-tint[data-light]) .mp.d-ambient .mp-btn:not(.mp-main):not(.deck-tint:not([data-light]) *),
+:is(:root[data-light], .deck-tint[data-light]) .mp.d-ambient .mp-track:not(.deck-tint:not([data-light]) *) {
 	background: rgb(255 255 255 / 0.6);
 }
 

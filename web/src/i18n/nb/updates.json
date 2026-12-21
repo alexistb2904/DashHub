@@ -49,5 +49,8 @@
   "updates.feedback_waiting": "Venter på svar",
   "updates.feedback_available": "Allerede tilgjengelig",
   "updates.feedback_image": "Bilde fra DashHub-teamet",
+  "updates.feedback_talk": "Her er det plass til korte tilbakemeldinger, så det er ikke noe svarfelt. Vil du prate mer om det, er du velkommen innom på Discord eller Reddit.",
+  "updates.feedback_number": "Tilbakemelding {number}",
+  "updates.feedback_yours": "Meldingen din",
   "updates.feedback_privacy": "Du kan lese svar i Mine tilbakemeldinger på denne installasjonen, uten konto. Saken utløper etter 90 dager."
 }

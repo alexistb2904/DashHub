@@ -49,5 +49,8 @@
   "updates.feedback_waiting": "返信待ち",
   "updates.feedback_available": "利用可能",
   "updates.feedback_image": "DashHub チームからの画像",
+  "updates.feedback_talk": "ここは気軽にひとこと送るための場所なので、返信欄はありません。ゆっくり話したいときは、Discord か Reddit に気軽に遊びに来てください。",
+  "updates.feedback_number": "フィードバック {number}",
+  "updates.feedback_yours": "送った内容",
   "updates.feedback_privacy": "このインストールの「自分のフィードバック」で、アカウントなしで返信を読めます。チケットは90日で期限切れになります。"
 }

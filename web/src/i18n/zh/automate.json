@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API 返回了状态码 {status}，小组件会保留上一次的值。",
   "automate.api_imported_check": "此请求随导入的配置文件而来，在你开启之前保持关闭。请先检查地址并填入你自己的密钥。",
   "automate.api_run_auto": "自动运行",
-  "automate.api_run_manual": "由按键或自动化运行",
+  "automate.api_run_manual": "按键或自动化",
   "automate.api_run_manual_help": "它不会自行运行。将“发送 API 请求”操作添加到按键或自动化中，可用于 Webhook 或命令。它的响应仍会保存为 api.{name}。",
   "automate.api_fill_in": "开启前请填写：{fields}。",
   "automate.api_todo_url": "地址",

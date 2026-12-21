@@ -1,7 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ANCHORS, POPOVERS } from "../core/engine";
-import { t } from "../core/i18n";
+import { clockTime, t } from "../core/i18n";
+import { TimeSelect } from "./Fields";
 import { Icon } from "../core/icons";
 import { hush, toast, toastActions } from "../core/store";
 import type { Theme } from "../core/theme";
@@ -168,7 +169,10 @@ export function Select(props: SelectProps) {
 	const current = options.find((o) => o.value === value) ?? (value ? props.selected : undefined);
 	const shown = useMemo(() => {
 		const q = query.trim().toLowerCase();
-		return q && !props.onQuery ? options.filter((o) => `${o.label} ${o.group ?? ""} ${o.value}`.toLowerCase().includes(q)) : options;
+		if (!q || props.onQuery) return options;
+		const found = options.filter((o) => `${o.label} ${o.group ?? ""} ${o.value}`.toLowerCase().includes(q));
+		const starts = (o: Option) => Number(o.label.toLowerCase().startsWith(q));
+		return found.some((o) => o.group) ? found : found.sort((a, b) => starts(b) - starts(a));
 	}, [options, query]);
 	const extra = props.custom && query.trim() && !options.some((o) => o.value === query.trim()) ? query.trim() : null;
 
@@ -575,12 +579,12 @@ export function ThemeField({ theme, set }: { theme: Theme; set: (next: Theme) =>
 					{theme.mode === "hours" ? (
 						<div class="row mode-hours">
 							<label for="light-from">{t("editor.theme_light_from")}</label>
-							<input id="light-from" type="time" value={theme.from ?? "09:00"} onInput={(e) => set({ ...theme, from: e.currentTarget.value })} />
+							<TimeSelect id="light-from" label={t("editor.theme_light_from")} value={theme.from ?? "09:00"} onChange={(from) => set({ ...theme, from })} />
 							<label for="light-to">{t("editor.theme_light_to")}</label>
-							<input id="light-to" type="time" value={theme.to ?? "18:00"} onInput={(e) => set({ ...theme, to: e.currentTarget.value })} />
+							<TimeSelect id="light-to" label={t("editor.theme_light_to")} value={theme.to ?? "18:00"} onChange={(to) => set({ ...theme, to })} />
 						</div>
 					) : (
-						theme.mode === "sun" && <span class="hint">{t("editor.theme_sun_hint", { from: theme.from ?? "09:00", to: theme.to ?? "18:00" })}</span>
+						theme.mode === "sun" && <span class="hint">{t("editor.theme_sun_hint", { from: clockTime(theme.from ?? "09:00"), to: clockTime(theme.to ?? "18:00") })}</span>
 					)}
 				</>
 			)}

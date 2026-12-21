@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API {status} durum koduyla yanıt verdi, bu yüzden widget'ların son değerlerini koruyor.",
   "automate.api_imported_check": "Bu istek içe aktarılan bir profille geldi ve sen açana kadar kapalı kalır. Önce adresi kontrol et ve kendi anahtarını ekle.",
   "automate.api_run_auto": "Kendi kendine",
-  "automate.api_run_manual": "Bir tuştan veya otomasyondan",
+  "automate.api_run_manual": "Tuş veya otomasyon",
   "automate.api_run_manual_help": "Asla kendi kendine çalışmaz. Bir webhook veya komut için bir tuşa ya da otomasyona \"API isteği gönder\" eylemini ekle. Yanıtı yine api.{name} olarak tutulur.",
   "automate.api_fill_in": "Açmadan önce doldur: {fields}.",
   "automate.api_todo_url": "adres",

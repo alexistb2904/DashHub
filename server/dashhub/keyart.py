@@ -540,9 +540,13 @@ def _city(zone):
     return str(zone or "").rpartition("/")[2].replace("_", " ")
 
 
+def _half(w):
+    return str(w["hours"]) == "12" if w.get("hours") else i18n.half_day()
+
+
 def _clock(host, w, wide, high):
     keys, now, design = wide * high, _now(w.get("zone")), w.get("design") or "digital"
-    half, seconds = str(w.get("hours")) == "12", bool(w.get("seconds"))
+    half, seconds = _half(w), bool(w.get("seconds"))
     hour, minute, second = str(now.hour % 12 or 12) if half else f"{now.hour:02}", f"{now.minute:02}", f"{now.second:02}"
     place, day = w.get("label") or _city(w.get("zone")), _date(now) if w.get("date", True) is not False else ""
     if design == "words":
@@ -561,7 +565,7 @@ def _clock(host, w, wide, high):
         return {"faces": [_big(f"{hour}:{minute}", place or (day if seconds else ""), foot=f":{second}" if seconds else day)]}
     more = [text for text in (second if seconds else "", day, place) if text][:keys - 2]
     faces = [_big(hour, "" if place in more else place, foot="" if day in more else day),
-             _big(minute, now.strftime("%p") if half else "", foot=f":{second}" if seconds and second not in more[:1] else "")]
+             _big(minute, ("PM" if now.hour >= 12 else "AM") if half else "", foot=f":{second}" if seconds and second not in more[:1] else "")]
     faces += [face for text in more for face in _say(text, 1)]
     for row in ("top", "foot"):
         if any(face.get(row) for face in faces):
@@ -578,7 +582,7 @@ def _world(host, w, wide, high):
             continue
         gap = round((at.utcoffset() - here).total_seconds() / 60)
         shift = f"{'+' if gap > 0 else '−'}{abs(gap) // 60}{f':{abs(gap) % 60:02}' if abs(gap) % 60 else ''} h" if gap else ""
-        time_ = at.strftime("%I:%M").lstrip("0") if str(w.get("hours")) == "12" else at.strftime("%H:%M")
+        time_ = at.strftime("%I:%M").lstrip("0") if _half(w) else at.strftime("%H:%M")
         faces.append(_big(time_, _city(zone), foot=shift, icon="moon" if at.hour < 7 or at.hour >= 20 else "sun"))
     return {"faces": faces or [{"t": "icon", "icon": "globe", "off": True}]}
 

@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, tiles
+from dashhub import i18n, keyart, tiles
 from dashhub.api import Plugin, action, button, control, field, player, slider
 from dashhub.paths import DATA, read_json, write_json
 
@@ -316,7 +316,7 @@ class Spotify(Plugin):
     def _message(self, problem, code=0):
         wait = max(1, math.ceil(self.until - time.monotonic()))
         return self.t(MESSAGES[problem], uri=self._url("callback"), login=self._url("login"), setup=self._url("setup"),
-                      n=wait, time=time.strftime("%H:%M", time.localtime(time.time() + wait)), code=code)
+                      n=wait, time=i18n.hour_minute(*time.localtime(time.time() + wait)[3:5]), code=code)
 
     def _error(self, problem, code=0):
         return SpotifyError(problem, self._message(problem, code))

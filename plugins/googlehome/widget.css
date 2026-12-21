@@ -158,6 +158,21 @@
   min-width: 0;
 }
 
+.gh-ask input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+}
+
+.gh-ask input::placeholder {
+  color: var(--text-2);
+}
+
 .gh-quick {
   flex-wrap: nowrap;
   overflow-x: auto;

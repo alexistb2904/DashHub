@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Alemão",
 	"setup.screen_keyboard_hint": "Abre no Nest Hub quando você precisa digitar algo, como sua própria resposta a um agente.",
 	"setup.language": "Idioma",
+	"setup.time_format": "Formato de hora",
+	"setup.time_format_auto": "Conforme o idioma",
 	"setup.the_screen_loads_its_pages_from": "A tela carrega as páginas deste PC. O DashHub encontrou o endereço do PC na rede e escolheu uma porta livre aleatória. Se tudo funcionar, deixe como está.",
 	"setup.the_screen_loads_its_pages_from_server": "A tela carrega suas páginas a partir deste servidor. O DashHub encontrou o endereço do servidor na rede e escolheu uma porta livre ao acaso. Se tudo funciona, deixe como está.",
 	"setup.the_device_didnt_answer_check_that": "O dispositivo não respondeu. Verifique se ele está ligado e na mesma rede deste PC e tente de novo.",

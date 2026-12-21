@@ -8,7 +8,7 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub import i18n, keyart
 from dashhub.api import Plugin, action, button, field, preset
 
 API = "https://api.twitch.tv/helix"
@@ -323,7 +323,7 @@ class Twitch(Plugin):
 
     def _ads(self, ads):
         due = stamp((ads or {}).get("next_ad_at"))
-        return {"next_ad": due, "ad_at": time.strftime("%H:%M", time.localtime(due)) if due else None,
+        return {"next_ad": due, "ad_at": i18n.hour_minute(*time.localtime(due)[3:5]) if due else None,
                 "snoozes": (ads or {}).get("snooze_count")}
 
     async def _me(self):

@@ -88,8 +88,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
-  padding: 0 0 52px;
+  margin: 0 0 52px;
+  padding: 0;
   overflow-y: auto;
   list-style: none;
   scrollbar-width: none;
@@ -184,7 +184,7 @@
 }
 
 .radio-results {
-  padding-bottom: 0;
+  margin-bottom: 0;
 }
 
 .radio-found {

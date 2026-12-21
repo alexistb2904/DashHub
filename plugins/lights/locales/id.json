@@ -1,5 +1,5 @@
 {
-  "lights.name": "Lights",
+  "lights.name": "Lampu",
   "lights.description": "Lampu Govee, WiZ, LIFX, dan Nanoleaf di jaringanmu, serta lampu RGB PC-mu lewat OpenRGB.",
   "lights.setup_help": "Lampu di jaringan yang sama ditemukan otomatis. Untuk Govee, nyalakan LAN Control di aplikasi Govee Home. Untuk Nanoleaf, tahan tombol dayanya 5 sampai 7 detik saat baris status memintanya. Untuk OpenRGB, jalankan server SDK-nya.",
   "lights.detected": "Lampu yang ditemukan",

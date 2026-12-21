@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Jerman",
 	"setup.screen_keyboard_hint": "Terbuka di Nest Hub saat Anda perlu mengetik sesuatu, seperti jawaban Anda sendiri untuk agen.",
 	"setup.language": "Bahasa",
+	"setup.time_format": "Format waktu",
+	"setup.time_format_auto": "Sesuai bahasa",
 	"setup.the_screen_loads_its_pages_from": "Layar memuat halamannya dari PC ini. DashHub menemukan alamat PC di jaringan dan memilih port kosong secara acak. Jika semuanya berfungsi, biarkan seperti apa adanya.",
 	"setup.the_screen_loads_its_pages_from_server": "Layar memuat halamannya dari server ini. DashHub menemukan alamat server di jaringan dan memilih port kosong secara acak. Jika semuanya berfungsi, biarkan saja.",
 	"setup.the_device_didnt_answer_check_that": "Perangkat tidak merespons. Pastikan perangkat menyala dan berada di jaringan yang sama dengan PC ini, lalu coba lagi.",

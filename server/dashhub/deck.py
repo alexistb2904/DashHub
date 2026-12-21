@@ -172,8 +172,19 @@ def clean(cfg):
         auto.setdefault("actions", [])
     migrate_http(cfg)
     migrate_games(cfg)
+    migrate_clocks(cfg)
     _apis(cfg)
     return cfg
+
+
+def migrate_clocks(cfg):
+    if cfg.get("clocks_follow"):
+        return
+    for page in cfg["pages"]:
+        for widget in tiles.of(page):
+            if widget.get("type") in ("clock", "worldclock") and widget.get("hours") == "24":
+                del widget["hours"]
+    cfg["clocks_follow"] = True
 
 
 # ---- The game library, before 0.4.4 part of the Steam extension ----
@@ -578,4 +589,5 @@ def empty():
         "profiles": [],
         "sequences": [],
         "automations": [],
+        "clocks_follow": True,
     }

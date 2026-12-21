@@ -841,8 +841,10 @@ def main():
                 page.get_by_role("button", name="Settings", exact=True).click()
                 page.get_by_role("tab", name="Appearance", exact=True).click()
                 page.get_by_role("radio", name="Auto", exact=True).click()
-                page.locator("#light-from").fill("07:30")
-                page.locator("#light-to").fill("07:31")
+                for button, at, option in (("#light-from", "07:30", "07:30 AM"), ("#light-to", "07:31", "07:31")):
+                    page.locator(button).click()
+                    page.locator(f"{button} ~ .select-pop input").fill(at)
+                    page.locator(f"{button} ~ .select-pop .select-opt", has_text=option).click()
                 page.wait_for_selector(".save.saved")
                 page.wait_for_selector(".hub-frame:not([data-light])", state="attached")
                 page.reload()

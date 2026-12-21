@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "德语",
 	"setup.screen_keyboard_hint": "需要输入内容时（例如给智能体写回答）在 Nest Hub 上弹出。",
 	"setup.language": "语言",
+	"setup.time_format": "时间格式",
+	"setup.time_format_auto": "跟随语言",
 	"setup.the_screen_loads_its_pages_from": "屏幕从这台电脑加载页面。DashHub 已找到这台电脑在网络中的地址，并随机选择了一个空闲端口。如果一切正常，保持不变即可。",
 	"setup.the_screen_loads_its_pages_from_server": "屏幕会从此服务器加载页面。DashHub 在网络中找到了服务器的地址，并随机选了一个空闲端口。如果一切正常，保持原样即可。",
 	"setup.the_device_didnt_answer_check_that": "设备没有响应。请检查它是否已开启并与这台电脑在同一网络中，然后重试。",

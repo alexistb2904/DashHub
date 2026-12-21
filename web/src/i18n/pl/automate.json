@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API odpowiedziało kodem {status}, więc widżety zachowują ostatnią wartość.",
   "automate.api_imported_check": "To żądanie pochodzi z zaimportowanego profilu i pozostaje wyłączone, dopóki go nie włączysz. Najpierw sprawdź adres i dodaj własny klucz.",
   "automate.api_run_auto": "Samodzielnie",
-  "automate.api_run_manual": "Przyciskiem lub automatyzacją",
+  "automate.api_run_manual": "Przycisk lub automatyzacja",
   "automate.api_run_manual_help": "Nigdy nie uruchamia się samo. Dodaj akcję Wyślij żądanie API do przycisku lub automatyzacji, dla webhooka lub polecenia. Odpowiedź nadal jest dostępna jako api.{name}.",
   "automate.api_fill_in": "Uzupełnij przed włączeniem: {fields}.",
   "automate.api_todo_url": "adres",

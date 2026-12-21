@@ -78,6 +78,7 @@
 	"hub.show_seconds": "显示秒",
 	"hub.show_date": "显示日期",
 	"hub.format": "格式",
+	"hub.format_general": "跟随通用设置",
 	"hub.24_hour": "24 小时制",
 	"hub.12_hour": "12 小时制",
 	"hub.clock_digital": "数字：大号数字",

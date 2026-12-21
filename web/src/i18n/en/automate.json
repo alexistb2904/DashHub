@@ -198,7 +198,7 @@
 	"automate.api_failed_status": "The API answered with status {status}, so your widgets keep their last value.",
 	"automate.api_imported_check": "This request came with an imported profile and stays off until you turn it on. Check the address and add your own key first.",
 	"automate.api_run_auto": "On its own",
-	"automate.api_run_manual": "From a button or an automation",
+	"automate.api_run_manual": "Button or automation",
 	"automate.api_run_manual_help": "It never runs by itself. Add the action Send an API request to a button or an automation, for a webhook or a command. Its answer is still kept as api.{name}.",
 	"automate.api_fill_in": "Fill in before turning it on: {fields}.",
 	"automate.api_todo_url": "address",

@@ -1,5 +1,5 @@
 {
-  "lights.name": "Lights",
+  "lights.name": "灯光",
   "lights.description": "网络中的 Govee、WiZ、LIFX 和 Nanoleaf 灯，以及通过 OpenRGB 控制的电脑 RGB 灯效。",
   "lights.setup_help": "同一网络中的灯会自动找到。Govee 需在 Govee Home 应用中打开局域网控制。Nanoleaf 在状态行提示时按住电源键 5 到 7 秒。OpenRGB 需启动其 SDK 服务器。",
   "lights.detected": "已找到的灯",

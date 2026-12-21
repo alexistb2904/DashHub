@@ -49,5 +49,8 @@
   "updates.feedback_waiting": "Oczekiwanie na odpowiedź",
   "updates.feedback_available": "Już dostępne",
   "updates.feedback_image": "Obraz od zespołu DashHub",
+  "updates.feedback_talk": "To miejsce na krótkie opinie, dlatego nie ma tu pola odpowiedzi. Jeśli chcesz o tym pogadać, wpadnij na Discorda albo Reddita.",
+  "updates.feedback_number": "Opinia {number}",
+  "updates.feedback_yours": "Twoja wiadomość",
   "updates.feedback_privacy": "Odpowiedzi znajdziesz w sekcji Moje opinie w tej instalacji, bez konta. Zgłoszenie wygasa po 90 dniach."
 }

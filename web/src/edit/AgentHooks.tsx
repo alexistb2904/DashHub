@@ -126,7 +126,7 @@ export function AgentHooks({ onInstalled }: { onInstalled?: (installed: boolean)
 	const shown = found.length ? found : AGENTS;
 	const others = found.length ? AGENTS.filter((a) => !found.includes(a)) : [];
 	const todo = shown.filter((a) => hooks[a.id].state !== "installed");
-	const installable = todo.filter((a) => hooks[a.id].state !== "error");
+	const installable = shown.filter((a) => hooks[a.id].state === "absent");
 	const on = AGENTS.filter((a) => hooks[a.id].state === "installed");
 
 	const message = (agent: Agent | "all") =>
@@ -244,10 +244,11 @@ export function AgentHooks({ onInstalled }: { onInstalled?: (installed: boolean)
 				<div class="hook-cta-text">
 					<strong>{t("hooks.connect_your_agents")}</strong>
 					<p>{t(found.length ? "hooks.connect_hint" : "hooks.none_found")}</p>
+					{found.length > 0 && installable.length > 0 && <p>{t("hooks.not_installed_yet", { list: listOf(installable) })}</p>}
 				</div>
 				{found.length > 0 && installable.length > 0 && (
 					<button type="button" class="btn primary" disabled={busy !== null} onClick={() => void change(installable)}>
-						{t("hooks.install_for", { list: listOf(installable) })}
+						{t("hooks.install_all", { n: installable.length })}
 					</button>
 				)}
 			</div>

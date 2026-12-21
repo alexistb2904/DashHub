@@ -169,6 +169,9 @@
     <string name="feedback_waiting">En espera de una respuesta</string>
     <string name="feedback_available">Ya disponible</string>
     <string name="feedback_image">Imagen del equipo de DashHub</string>
+    <string name="feedback_talk">Este espacio es para comentarios rápidos, por eso no hay un campo para responder. Si te apetece charlarlo, pásate por Discord o Reddit.</string>
+    <string name="feedback_number">Comentario %1$d</string>
+    <string name="feedback_yours">Tu mensaje</string>
     <string name="feedback_sent_with_inbox">Enviado. Las respuestas aparecerán en Mis comentarios.</string>
     <string name="feedback_retry">Reintentar</string>
     <string name="feedback_missing">Este comentario ya no está disponible.</string>

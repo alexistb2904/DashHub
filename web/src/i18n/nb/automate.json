@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API svarte med status {status}, slik at widgetene dine beholder sin siste verdi.",
   "automate.api_imported_check": "Denne forespørselen kom med en importert profil og forblir av til du slår den på. Sjekk adressen og legg til din egen nøkkel først.",
   "automate.api_run_auto": "På egen hånd",
-  "automate.api_run_manual": "Fra en knapp eller en automatisering",
+  "automate.api_run_manual": "Knapp eller automatisering",
   "automate.api_run_manual_help": "Den går aldri av seg selv. Legg til handlingen Send en API-forespørsel til en knapp eller en automatisering, for en webhook eller en kommando. Svaret beholdes fortsatt som api.{name}.",
   "automate.api_fill_in": "Fyll ut før du slår den på: {fields}.",
   "automate.api_todo_url": "adresse",

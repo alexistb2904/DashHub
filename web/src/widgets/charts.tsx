@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
+import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
 import { registerWidget, type WidgetProps } from "../core/registry";
@@ -47,6 +47,7 @@ export function format(n: number | null | undefined, how = "compact", unit = "")
 }
 
 export function nice(label: string) {
+	if (/^([01]\d|2[0-3]):[0-5]\d$/.test(label)) return clockTime(label);
 	if (!/^\d{4}-\d{2}-\d{2}/.test(label)) return label;
 	const d = new Date(`${label.slice(0, 10)}T12:00:00`);
 	return Number.isNaN(d.getTime()) ? label : d.toLocaleDateString(locale(), { day: "numeric", month: "short" });

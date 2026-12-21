@@ -10,7 +10,7 @@ import time
 from dateutil import tz
 from dateutil.relativedelta import relativedelta
 
-from dashhub import keyart
+from dashhub import i18n, keyart
 from dashhub.api import Plugin, action, button, field
 
 REPEATS = ("none", "daily", "weekdays", "weekly", "monthly")
@@ -338,7 +338,7 @@ class Reminders(Plugin):
 
         def when(i):
             at = dt.datetime.fromtimestamp(i["when"], dt.timezone(dt.timedelta(seconds=i.get("offset") or 0)))
-            return at.strftime("%H:%M") if at.date().isoformat() == s.get("today") else f"{at.day}/{at.month:02}"
+            return i18n.hour_minute(at.hour, at.minute) if at.date().isoformat() == s.get("today") else f"{at.day}/{at.month:02}"
 
         return {"faces": [{"t": "words", "text": i["text"], "top": when(i), "icon": "repeat" if i["repeat"] != "none" else None, "fill": keyart.ALERT if i["overdue"] else None,
                            "off": i["done"], "do": None if i["done"] else [{"do": "reminders.done", "id": i["id"]}]} for i in items[:wide * high]]}

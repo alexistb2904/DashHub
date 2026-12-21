@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "ドイツ語",
 	"setup.screen_keyboard_hint": "エージェントへの回答など、文字を入力する必要があるときに Nest Hub で開きます。",
 	"setup.language": "言語",
+	"setup.time_format": "時刻の表示形式",
+	"setup.time_format_auto": "言語に合わせる",
 	"setup.the_screen_loads_its_pages_from": "画面はこの PC からページを読み込みます。DashHub はネットワーク上の PC のアドレスを見つけ、空いているポートをランダムに選びました。問題なく動作していれば、そのままにしてください。",
 	"setup.the_screen_loads_its_pages_from_server": "画面はこのサーバーからページを読み込みます。DashHub はネットワーク上のサーバーのアドレスを見つけ、空いているポートをランダムに選びました。問題なく動いていれば、そのままにしてください。",
 	"setup.the_device_didnt_answer_check_that": "デバイスが応答しません。電源が入っていて、この PC と同じネットワークにあるか確認してから、もう一度お試しください。",

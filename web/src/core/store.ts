@@ -1,7 +1,7 @@
 import { computed, effect, signal } from "@preact/signals";
 import type { ComponentType } from "preact";
 import { DisplayFailover, probeBackup } from "./displayFailover";
-import { setLanguage, t } from "./i18n";
+import { setLanguage, t, timeFormat } from "./i18n";
 import { keyboardLayout, type Layout } from "./keyboard";
 import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
@@ -106,6 +106,7 @@ export type Field = {
 	choicesFrom?: (state: any, current: any[]) => [any, string][];
 	placeholder?: string;
 	error?: string;
+	saved?: boolean;
 	icons?: Record<string, string>;
 	recommend?: string;
 	programs?: boolean;
@@ -522,6 +523,7 @@ export async function loadPlugins() {
 	const data = await api<{
 		plugins: PluginInfo[];
 		lang: string;
+		time_format?: typeof timeFormat.value;
 		keyboard?: Layout;
 		access?: string;
 		display_failover?: string;
@@ -539,6 +541,7 @@ export async function loadPlugins() {
 	document.documentElement.toggleAttribute("data-view-only", viewOnly);
 	setLanguage(data.lang, Object.assign({}, data.strings, ...data.plugins.map((p) => p.strings ?? {})));
 	keyboardLayout.value = data.keyboard ?? "auto";
+	timeFormat.value = data.time_format ?? "auto";
 	const load = async (url: string | null | undefined, from: string) => {
 		if (!url || loaded.has(url)) return;
 		loaded.add(url);

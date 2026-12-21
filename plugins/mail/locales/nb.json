@@ -1,5 +1,5 @@
 {
-  "mail.name": "Mail",
+  "mail.name": "E-post",
   "mail.description": "Teller uleste e-poster i postboksene dine over IMAP. DashHub åpner aldri en melding eller merker en som lest.",
   "mail.gmail": "Gmail",
   "mail.outlook": "Outlook, Hotmail",

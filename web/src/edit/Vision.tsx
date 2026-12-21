@@ -876,8 +876,11 @@ function Calibration({ pack, plugin, onShowPack, editor }: { pack: Pack | null; 
 							{pickerError}
 						</p>
 					)}
-					<details class="vision-preset vision-adjust">
-						<summary>{t("vision.adjust_region")}</summary>
+					<details class="advanced vision-preset vision-adjust">
+						<summary>
+							{t("vision.adjust_region")}
+							<Icon name="chevron-down" size={14} />
+						</summary>
 						<div class="vision-grid vision-coordinates">
 							{AXES.map((axis, i) => (
 								<label class="field" key={axis}>
@@ -1117,8 +1120,11 @@ function Calibration({ pack, plugin, onShowPack, editor }: { pack: Pack | null; 
 					</div>
 				)}
 				{!editor && !plugin && (valid || !!exportZones) && (
-					<details class="vision-preset vision-export">
-						<summary>{t("vision.region_config")}</summary>
+					<details class="advanced vision-preset vision-export">
+						<summary>
+							{t("vision.region_config")}
+							<Icon name="chevron-down" size={14} />
+						</summary>
 						<div class="vision-export-add">
 							<label class="field">
 								<span class="label">{t("vision.export_name")}</span>
@@ -1202,8 +1208,11 @@ function VisionSurface({ editor }: { editor?: SourceEditor }) {
 	return (
 		<div class="vision">
 			<Calibration pack={pack} onShowPack={revealPack} editor={editor} />
-			<details class="vision-workflow vision-pack" ref={packDetails}>
-				<summary>{t("vision.pack")}</summary>
+			<details class="advanced vision-workflow vision-pack" ref={packDetails}>
+				<summary>
+					{t("vision.pack")}
+					<Icon name="chevron-down" size={14} />
+				</summary>
 				<OcrPack onStatus={setPack} />
 			</details>
 		</div>
@@ -1251,8 +1260,11 @@ export function ExtensionVision({ plugin }: { plugin: string }) {
 	}, [open]);
 	if (!available) return null;
 	return (
-		<details class="vision-workflow" onToggle={(e) => setOpen(e.currentTarget.open)}>
-			<summary>{t("vision.profile_title")}</summary>
+		<details class="advanced vision-workflow" onToggle={(e) => setOpen(e.currentTarget.open)}>
+			<summary>
+				{t("vision.profile_title")}
+				<Icon name="chevron-down" size={14} />
+			</summary>
 			{open && <Calibration pack={pack} plugin={plugin} />}
 		</details>
 	);

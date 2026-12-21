@@ -14,7 +14,7 @@ from aiohttp import web
 from dateutil import tz
 from dateutil.rrule import rrulestr
 
-from dashhub import keyart
+from dashhub import i18n, keyart
 from dashhub.api import Plugin, field
 
 try:
@@ -674,7 +674,7 @@ class Calendar(Plugin):
 
         def at(ts, e, hour=False):
             moment = dt.datetime.fromtimestamp(ts, dt.timezone(dt.timedelta(seconds=e.get("offset") or 0)))
-            return moment.strftime("%H:%M") if hour or moment.date() == today else f"{moment.day}/{moment.month:02}"
+            return i18n.hour_minute(moment.hour, moment.minute) if hour or moment.date() == today else f"{moment.day}/{moment.month:02}"
 
         if w.get("type") == "calendar.agenda":
             return {"faces": [{"t": "words", "text": e["title"] or "…", "fill": "on" if e["now"] else None,

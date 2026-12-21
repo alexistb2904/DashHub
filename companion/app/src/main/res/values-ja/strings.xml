@@ -169,6 +169,9 @@
     <string name="feedback_waiting">返信待ち</string>
     <string name="feedback_available">利用可能</string>
     <string name="feedback_image">DashHub チームからの画像</string>
+    <string name="feedback_talk">ここは気軽にひとこと送るための場所なので、返信欄はありません。ゆっくり話したいときは、Discord か Reddit に気軽に遊びに来てください。</string>
+    <string name="feedback_number">フィードバック %1$d</string>
+    <string name="feedback_yours">送った内容</string>
     <string name="feedback_sent_with_inbox">送信しました。返信は「自分のフィードバック」に表示されます。</string>
     <string name="feedback_retry">もう一度試す</string>
     <string name="feedback_missing">このフィードバックは利用できなくなりました。</string>

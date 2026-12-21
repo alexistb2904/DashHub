@@ -7,7 +7,7 @@
   "weather.fahrenheit": "Fahrenheit (°F)",
   "weather.open_the_forecast_on_tap": "Ouvrir les prévisions au toucher",
   "weather.enter_a_city_to_turn_on": "Indique une ville pour activer la météo.",
-  "weather.error_error": "Erreur: {error}",
+  "weather.error_error": "Erreur : {error}",
   "weather.clear_sky": "Ciel dégagé",
   "weather.partly_cloudy": "Peu nuageux",
   "weather.overcast": "Couvert",

@@ -1,5 +1,5 @@
 {
-  "lights.name": "Lights",
+  "lights.name": "조명",
   "lights.description": "네트워크의 Govee, WiZ, LIFX, Nanoleaf 조명과 OpenRGB를 통한 PC의 RGB 조명.",
   "lights.setup_help": "같은 네트워크의 조명은 자동으로 찾습니다. Govee는 Govee Home 앱에서 LAN 제어를 켜세요. Nanoleaf는 상태 줄에 안내가 나오면 전원 버튼을 5~7초 동안 누르세요. OpenRGB는 SDK 서버를 시작하세요.",
   "lights.detected": "찾은 조명",

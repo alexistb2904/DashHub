@@ -228,7 +228,6 @@ function rooms() {
     const r = known(`room_${rk}`);
     room.lights = lights.map(([k]) => k);
     room.lit = lights.length ? on.length : r.on ? 1 : 0;
-    room.assumed = true;
     room.level = on.length ? Math.round(on.reduce((sum, [, th]) => sum + (th.level?.value ?? 100), 0) / on.length) : r.on ? r.level ?? 100 : 0;
   }
   return out;
@@ -267,8 +266,10 @@ function send(w, k, intent, value) {
 }
 
 function roomSend(w, rk, intent, value) {
-  const room = rooms()[rk]?.name;
-  if (room) act(w, "room", { room, command: intent, ...(value === undefined ? {} : { value: String(value) }) });
+  const room = rooms()[rk];
+  if (!room) return;
+  const command = intent === "toggle" ? (room.lit ? "off" : "on") : intent;
+  act(w, "room", { room: room.name, command, ...(value === undefined ? {} : { value: String(value) }) });
 }
 
 const provider = {

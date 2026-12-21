@@ -169,6 +169,9 @@
     <string name="feedback_waiting">답변 대기 중</string>
     <string name="feedback_available">이미 사용 가능</string>
     <string name="feedback_image">DashHub 팀이 보낸 이미지</string>
+    <string name="feedback_talk">이곳은 간단한 피드백을 위한 공간이라 답장 입력란이 없어요. 더 이야기하고 싶다면 Discord나 Reddit에 편하게 들러 주세요.</string>
+    <string name="feedback_number">피드백 %1$d</string>
+    <string name="feedback_yours">보낸 메시지</string>
     <string name="feedback_sent_with_inbox">보냈습니다. 답변은 내 피드백에 표시됩니다.</string>
     <string name="feedback_retry">다시 시도</string>
     <string name="feedback_missing">이 피드백은 더 이상 볼 수 없습니다.</string>

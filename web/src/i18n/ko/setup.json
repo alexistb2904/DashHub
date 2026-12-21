@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "독일어",
 	"setup.screen_keyboard_hint": "에이전트에게 직접 답변을 입력할 때처럼 무언가를 입력해야 하면 Nest Hub에 열려요.",
 	"setup.language": "언어",
+	"setup.time_format": "시간 형식",
+	"setup.time_format_auto": "언어에 따름",
 	"setup.the_screen_loads_its_pages_from": "화면은 이 PC에서 페이지를 불러와요. DashHub가 네트워크에서 PC 주소를 찾고 사용 가능한 포트를 무작위로 골랐어요. 모두 잘 작동하면 그대로 두세요.",
 	"setup.the_screen_loads_its_pages_from_server": "화면은 이 서버에서 페이지를 불러와요. DashHub가 네트워크에서 서버의 주소를 찾고 비어 있는 포트를 무작위로 골랐어요. 모두 잘 작동하면 그대로 두세요.",
 	"setup.the_device_didnt_answer_check_that": "기기가 응답하지 않았어요. 기기가 켜져 있고 이 PC와 같은 네트워크에 있는지 확인한 다음 다시 시도하세요.",

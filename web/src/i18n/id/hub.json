@@ -78,6 +78,7 @@
 	"hub.show_seconds": "Tampilkan detik",
 	"hub.show_date": "Tampilkan tanggal",
 	"hub.format": "Format",
+	"hub.format_general": "Sama dengan pengaturan umum",
 	"hub.24_hour": "24 jam",
 	"hub.12_hour": "12 jam",
 	"hub.clock_digital": "Digital: angka besar",

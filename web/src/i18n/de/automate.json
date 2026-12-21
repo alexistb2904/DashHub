@@ -198,7 +198,7 @@
 	"automate.api_failed_status": "Die API hat mit Status {status} geantwortet, deshalb behalten deine Widgets ihren letzten Wert.",
 	"automate.api_imported_check": "Diese Anfrage kam mit einem importierten Profil und bleibt aus, bis du sie einschaltest. Prüfe zuerst die Adresse und trag deinen eigenen Schlüssel ein.",
 	"automate.api_run_auto": "Von selbst",
-	"automate.api_run_manual": "Per Taste oder Automatisierung",
+	"automate.api_run_manual": "Taste oder Automatisierung",
 	"automate.api_run_manual_help": "Sie läuft nie von selbst. Füge einer Taste oder Automatisierung die Aktion „API-Anfrage senden“ hinzu, für einen Webhook oder einen Befehl. Ihre Antwort wird trotzdem als api.{name} gespeichert.",
 	"automate.api_fill_in": "Vor dem Einschalten ausfüllen: {fields}.",
 	"automate.api_todo_url": "Adresse",

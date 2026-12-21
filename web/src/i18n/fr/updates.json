@@ -11,7 +11,7 @@
 	"updates.status_installing": "Installation… DashHub va redémarrer.",
 	"updates.status_error": "La mise à jour n'a pas abouti. Vérifie la connexion et réessaie.",
 	"updates.progress": "{done} sur {total}",
-	"updates.last_check": "Dernière recherche: {time}",
+	"updates.last_check": "Dernière recherche : {time}",
 	"updates.notes_for": "Nouveautés de la version {version}",
 	"updates.updated": "DashHub a été mis à jour",
 	"updates.now_on": "Tu es maintenant sur la version {version}",
@@ -30,8 +30,8 @@
 	"updates.check": "Rechercher",
 	"updates.update_now": "Mettre à jour",
 	"updates.restart": "Redémarrer et mettre à jour",
-	"updates.reason_sources": "DashHub a été installé depuis les sources. Pour le mettre à jour: git pull, puis relance packaging/install-linux.sh.",
-	"updates.reason_development": "Build de développement: pas de mises à jour automatiques.",
+	"updates.reason_sources": "DashHub a été installé depuis les sources. Pour le mettre à jour : git pull, puis relance packaging/install-linux.sh.",
+	"updates.reason_development": "Build de développement : pas de mises à jour automatiques.",
 	"updates.reason_unmanaged": "Le serveur tourne sans l'appli DashHub. Les mises à jour passent par l'appli.",
 	"updates.reason_config": "Les mises à jour ne sont pas configurées dans cette version.",
 	"updates.reason_store": "DashHub a été installé depuis le Microsoft Store, qui s'occupe des mises à jour.",
@@ -49,5 +49,8 @@
 	"updates.feedback_waiting": "En attente d’une réponse",
 	"updates.feedback_available": "Déjà disponible",
 	"updates.feedback_image": "Image de l’équipe DashHub",
+	"updates.feedback_talk": "Ici, c’est pour les petits retours rapides, il n’y a donc pas de champ pour répondre. Si tu veux en discuter, passe nous voir sur Discord ou Reddit.",
+	"updates.feedback_number": "Feedback {number}",
+	"updates.feedback_yours": "Ton message",
 	"updates.feedback_privacy": "Tu peux lire les réponses dans Mes feedbacks sur cette installation, sans compte. Le ticket expire après 90 jours."
 }

@@ -198,7 +198,7 @@
   "automate.api_failed_status": "API がステータス {status} を返したため、ウィジェットは前回の値を表示し続けます。",
   "automate.api_imported_check": "このリクエストはインポートしたプロファイルに含まれていたもので、オンにするまでオフのままです。先にアドレスを確認し、自分のキーを追加してください。",
   "automate.api_run_auto": "自動",
-  "automate.api_run_manual": "ボタンまたはオートメーションから",
+  "automate.api_run_manual": "ボタンまたはオートメーション",
   "automate.api_run_manual_help": "自動では実行されません。Webhook やコマンドの場合は、ボタンやオートメーションに「API リクエストを送信」アクションを追加してください。応答は api.{name} として保存されます。",
   "automate.api_fill_in": "オンにする前に入力してください: {fields}",
   "automate.api_todo_url": "アドレス",

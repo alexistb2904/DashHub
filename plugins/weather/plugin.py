@@ -146,7 +146,7 @@ class Weather(Plugin):
             return {"faces": [{"t": "icon", "icon": x.get("icon") or "cloud", "foot": x.get("city") or ""},
                               keyart.big(f"{x['temp']}°", foot=f"{x.get('low')}° / {x.get('high')}°")] + more[:keys - 2]}
         if kind == "hours":
-            return {"faces": [keyart.big(f"{h['temp']}°", self.t("weather.now") if i == 0 else h["time"], icon=h["icon"],
+            return {"faces": [keyart.big(f"{h['temp']}°", self.t("weather.now") if i == 0 else hm(h["time"]), icon=h["icon"],
                                          foot=self.t("weather.n", n=h["rain"]) if w.get("rain") is not False and h.get("rain") is not None else "")
                               for i, h in enumerate((x.get("hours") or [])[:keys])]}
         if kind == "days":
@@ -166,14 +166,14 @@ class Weather(Plugin):
             soon = [keyart.number(s.get("mm")) for s in x.get("soon") or []]
             wet = [mm >= 0.1 for mm in soon]
             change = next((i for i, v in enumerate(wet) if v != (wet[0] if wet else False)), None)
-            text = x["soon"][change]["time"] if change is not None else keyart.fmt(sum(soon), unit=units.get("rain") or "")
+            text = hm(x["soon"][change]["time"]) if change is not None else keyart.fmt(sum(soon), unit=units.get("rain") or "")
             bars = {"t": "bars", "values": soon or [0]}
             head = keyart.big(text, icon="rain" if any(wet) else "cloud")
             return {"faces": [{**head, "mini": bars}]} if keys == 1 else {"faces": [head], "body": bars}
         if kind == "air":
             return self._deck_air(x, w, keys)
         p = x.get("place") or {}
-        here = time.strftime("%H:%M", time.gmtime(time.time() + keyart.number(p.get("offset"))))
+        here = clock_at(time.time() + keyart.number(p.get("offset")))
         faces = [keyart.big(here, p.get("name") or x.get("city") or "", icon="map-pin")] + keyart.say(p.get("country") or "", 1)
         if p.get("elevation") is not None:
             faces.append(keyart.big(str(p["elevation"]), icon="flag", foot=units.get("height") or ""))
@@ -191,7 +191,7 @@ class Weather(Plugin):
         rise, down, now = sky.get("rise"), sky.get("set"), time.time()
         if not rise or not down:
             return keyart.away("sun")
-        at = lambda ts: time.strftime("%H:%M", time.gmtime(ts + offset))
+        at = lambda ts: clock_at(ts + offset)
         up = rise <= now < down
         if keys == 1:
             nxt = down if up else rise if now < rise else sky.get("next_rise") or rise
@@ -221,6 +221,15 @@ class Weather(Plugin):
         pollen = sorted(((v, k) for k, v in (air.get("pollen") or {}).items() if v >= 1), reverse=True) if w.get("pollen") is not False else []
         parts += [keyart.big(keyart.fmt(v), self.t(f"weather.pollen_{k}"), icon="leaf") for v, k in pollen]
         return {"faces": ([ring] + parts)[:keys]}
+
+def hm(text):
+    return i18n.hour_minute(int(text[:2]), int(text[3:5]))
+
+
+def clock_at(ts):
+    at = time.gmtime(ts)
+    return i18n.hour_minute(at.tm_hour, at.tm_min)
+
 
 def label(place):
     return ", ".join(dict.fromkeys(p for p in (place.get("name"), place.get("admin1"), place.get("country")) if p))

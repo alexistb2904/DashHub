@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Deutsch",
 	"setup.screen_keyboard_hint": "Öffnet sich auf dem Nest Hub, wenn du etwas eingeben musst, etwa deine eigene Antwort an einen Agenten.",
 	"setup.language": "Sprache",
+	"setup.time_format": "Zeitformat",
+	"setup.time_format_auto": "Je nach Sprache",
 	"setup.the_screen_loads_its_pages_from": "Der Bildschirm lädt seine Seiten von diesem PC. DashHub hat die Adresse des PCs im Netzwerk gefunden und zufällig einen freien Port gewählt. Wenn alles funktioniert, lass beides so.",
 	"setup.the_screen_loads_its_pages_from_server": "Der Bildschirm lädt seine Seiten von diesem Server. DashHub hat die Adresse des Servers im Netzwerk gefunden und zufällig einen freien Port gewählt. Wenn alles funktioniert, lass sie so.",
 	"setup.the_device_didnt_answer_check_that": "Das Gerät hat nicht geantwortet. Prüfe, ob es eingeschaltet und im selben Netzwerk wie dieser PC ist, und versuch es dann noch einmal.",

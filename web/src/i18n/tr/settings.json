@@ -50,6 +50,7 @@
   "settings.more_about_this": "Bu ayar hakkında daha fazla bilgi",
   "settings.kw_soundboard": "ses panosu soundboard mikrofon mic myinstants indir sesler caps yönetici yeniden adlandır sil",
   "settings.kw_language": "dil Türkçe İngilizce Fransızca çeviri yerel ayar",
+  "settings.kw_time_format": "saat zaman 24 12 am pm biçim",
   "settings.kw_keyboard": "azerty qwerty qwertz düzen yazma tuşlar sanal",
   "settings.kw_autostart": "başlangıç açılış başlat windows oturum otomatik aç",
   "settings.kw_setup_again": "sihirbaz kurulum asistan ilk çalıştırma yeniden yapılandır uygulamalar yeniden oluştur",

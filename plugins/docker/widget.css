@@ -33,7 +33,7 @@
 }
 
 .docker.is-bad .docker-led,
-.is-bad .docker-dot {
+li.is-bad .docker-dot {
   background: var(--accent-hi);
 }
 
@@ -54,7 +54,7 @@
 }
 
 .docker.is-bad .docker-big,
-.is-bad .docker-num {
+li.is-bad .docker-num {
   color: var(--accent-hi);
 }
 

@@ -78,6 +78,7 @@
 	"hub.show_seconds": "Seconden tonen",
 	"hub.show_date": "Datum tonen",
 	"hub.format": "Notatie",
+	"hub.format_general": "Zoals de algemene instelling",
 	"hub.24_hour": "24-uurs",
 	"hub.12_hour": "12-uurs",
 	"hub.clock_digital": "Digitaal: grote cijfers",

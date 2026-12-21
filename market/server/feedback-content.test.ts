@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receipt, receiptHash, replyParts, feedbackImage, boundedBody } from "./feedback-content.ts";
+import { receipt, receiptHash, replyParts, feedbackImage, boundedBody, QUESTION } from "./feedback-content.ts";
 import sharp from "sharp";
+
+test("questions and requests are told apart from kind words", () => {
+	const question = new RegExp(QUESTION.replaceAll("\\y", "\\b"), "i");
+	for (const text of ["Would it be possible", "Can you add OBS", "It doesn\u2019t start", "Est-ce prévu", "いつですか？"]) assert.match(text, question, text);
+	for (const text of ["Simply great", "Thanks a lot", "Very nice work", "Super application, merci", "A comfortable table"]) assert.doesNotMatch(text, question, text);
+});
 
 test("ticket capability is random, validated, and not stored as-is", () => {
     const a = receipt(), b = receipt();

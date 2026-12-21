@@ -15,7 +15,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub import i18n, keyart, xdg
 from dashhub.api import Plugin, action, field, preset
 
 API = "https://api.trello.com/1"
@@ -310,7 +310,7 @@ class Trello(Plugin):
 
         def due(c):
             at = datetime.fromtimestamp(c["due"])
-            return at.strftime("%H:%M") if at.date() == datetime.now().date() else f"{at.day}/{at.month:02}"
+            return i18n.hour_minute(at.hour, at.minute) if at.date() == datetime.now().date() else f"{at.day}/{at.month:02}"
 
         return {"faces": [keyart.big(str(late), icon="alert", fill=keyart.ALERT if late else None), keyart.big(str(today), icon="clock")]
                 + [{"t": "words", "text": c["name"], "top": due(c), "fill": keyart.ALERT if c["due"] < now else None} for c in cards]}

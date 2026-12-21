@@ -198,7 +198,7 @@
   "automate.api_failed_status": "A API respondeu com o status {status}, então seus widgets mantêm o último valor.",
   "automate.api_imported_check": "Esta requisição veio com um perfil importado e fica desativada até você ativá-la. Confira o endereço e adicione sua própria chave antes.",
   "automate.api_run_auto": "Sozinha",
-  "automate.api_run_manual": "A partir de um botão ou automação",
+  "automate.api_run_manual": "Botão ou automação",
   "automate.api_run_manual_help": "Nunca roda sozinha. Adicione a ação Enviar uma requisição de API a um botão ou automação, para um webhook ou comando. A resposta continua guardada como api.{name}.",
   "automate.api_fill_in": "Preencha antes de ativar: {fields}.",
   "automate.api_todo_url": "endereço",

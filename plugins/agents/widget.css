@@ -1222,14 +1222,23 @@
   }
 }
 
-@container (max-width: 299px) and (max-height: 300px) {
-  .au-note {
-    display: none;
-  }
-}
-
 .au-resets .short {
   display: none;
+}
+
+@container (max-width: 299px) and (max-height: 300px) {
+  .au {
+    gap: 8px 16px;
+  }
+
+  .au-note,
+  .au-resets .long {
+    display: none;
+  }
+
+  .au-resets .short {
+    display: inline;
+  }
 }
 
 @container (max-width: 150px) {

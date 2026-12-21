@@ -301,6 +301,10 @@ async def put_settings(req):
         if body["language"] not in ("auto", *i18n.LANGUAGES):
             errors.append(i18n.t("core.unknown_language"))
         patch["language"] = body["language"]
+    if "time_format" in body:
+        if body["time_format"] not in i18n.TIME_FORMATS:
+            errors.append(i18n.t("core.unknown_time_format"))
+        patch["time_format"] = body["time_format"]
     if "keyboard" in body:
         if body["keyboard"] not in KEYBOARDS:
             errors.append(i18n.t("core.unknown_keyboard_layout"))
@@ -326,9 +330,11 @@ async def put_settings(req):
     host = _host(req)
     if "language" in patch:
         i18n.set_language(saved["language"])
+    if "time_format" in patch:
+        i18n.set_time_format(saved["time_format"])
     if "display_failover" in patch:
         running["display_failover"] = saved["display_failover"]
-    if "language" in patch or "keyboard" in patch or "display_failover" in patch:
+    if "language" in patch or "time_format" in patch or "keyboard" in patch or "display_failover" in patch:
         host.publish("manifest", {})
     for gone in {c["ip"] for c in running["clients"]} - {c["ip"] for c in saved["clients"]}:
         app["refused"].pop(gone, None)

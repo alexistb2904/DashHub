@@ -1,9 +1,12 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
+import { Icon } from "../core/icons";
 import { api } from "../core/store";
 import { Modal } from "./ui";
 
+export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
+const REDDIT = "https://www.reddit.com/r/DashHubApp";
 const ENDPOINT = "/api/admin/feedback";
 
 type Ticket = { id: number; text: string; sent: number; count: number; status: string; unread: boolean };
@@ -56,28 +59,31 @@ const imageIsSafe = (value: string) => typeof value === "string" && value.length
 
 export function FeedbackInbox() {
 	const [open, setOpen] = useState(false);
-	const [id, setId] = useState<number | null>(null);
+	const [picked, setPicked] = useState<{ id: number; number: number } | null>(null);
 	const [thread, setThread] = useState<Thread | null>(null);
 	const [error, setError] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const current = useRef(0);
+	const body = useRef<HTMLDivElement>(null);
+	useEffect(() => { body.current?.focus(); }, [picked]);
 	const show = () => {
 		setOpen(true);
-		setId(null);
+		setPicked(null);
+		setThread(null);
 		setError(false);
 		setBusy(true);
 		const request = ++current.current;
 		void refreshFeedback().catch(() => { if (request === current.current) setError(true); })
 			.finally(() => { if (request === current.current) setBusy(false); });
 	};
-	const load = async (ticket: number) => {
+	const load = async (id: number, number: number) => {
 		const request = ++current.current;
-		setId(ticket);
+		setPicked({ id, number });
 		setThread(null);
 		setError(false);
 		setBusy(true);
 		try {
-			const result = await api<Thread>("GET", `${ENDPOINT}/${ticket}`);
+			const result = await api<Thread>("GET", `${ENDPOINT}/${id}`);
 			if (request === current.current) setThread(result);
 			void refreshFeedback().catch(() => {});
 		} catch {
@@ -90,21 +96,27 @@ export function FeedbackInbox() {
 	const tickets = inbox.value?.tickets ?? [];
 	return <>
 		<button type="button" class="btn" onClick={show}>{t("updates.feedback_inbox")}{inbox.value?.unread ? ` (${inbox.value.unread})` : ""}</button>
-		{open && <Modal title={t("updates.feedback_inbox")} wide onClose={close}>
-			<div class="feedback-inbox" aria-busy={busy}>
-				{id !== null && <button type="button" class="btn" onClick={show}>{t("updates.feedback_back")}</button>}
+		{open && <Modal title={picked ? t("updates.feedback_number", { number: picked.number }) : t("updates.feedback_inbox")} wide onClose={close}>
+			<div class="feedback-inbox" ref={body} tabIndex={-1} aria-busy={busy}>
+				{picked && <button type="button" class="btn" onClick={show}>{t("updates.feedback_back")}</button>}
 				{error && <p role="alert" class="hint warn">{t("updates.feedback_error")}</p>}
 				{busy && <p class="hint" role="status">{t("updates.feedback_loading")}</p>}
-				{!busy && !error && id === null && (!tickets.length ? <p class="hint">{t("updates.feedback_empty")}</p> :
-					<ul class="feedback-list">{tickets.map((ticket) => <li key={ticket.id}><button type="button" class="btn" onClick={() => void load(ticket.id)}>
-						<span>{ticket.text}</span><small>{day(ticket.sent * 1000)} · {ticket.unread ? t("updates.feedback_unread") : ticket.count ? t("updates.feedback_replied") : t("updates.feedback_waiting")}</small>
+				{!busy && !error && !picked && (!tickets.length ? <p class="hint">{t("updates.feedback_empty")}</p> :
+					<ul class="feedback-list">{tickets.map((ticket, i) => <li key={ticket.id}><button type="button" onClick={() => void load(ticket.id, tickets.length - i)}>
+						<strong>{t("updates.feedback_number", { number: tickets.length - i })}</strong>
+						<span class={`feedback-state${ticket.unread ? " unread" : ""}`}>{ticket.unread ? t("updates.feedback_unread") : ticket.count ? t("updates.feedback_replied") : t("updates.feedback_waiting")}</span>
+						<span class="feedback-excerpt">{ticket.text}</span>
+						<small>{day(ticket.sent * 1000)}</small>
 					</button></li>)}</ul>)}
-				{thread && <section>
-					<p class="feedback-text">{thread.text}</p>
+				{thread && <section class="feedback-thread">
+					<article class="feedback-message">
+						<header><h3>{t("updates.feedback_yours")}</h3><small>{day(thread.sent * 1000)}</small></header>
+						<p class="feedback-text">{thread.text}</p>
+					</article>
 					{thread.status === "already_available" && <p class="hint">{t("updates.feedback_available")}</p>}
 					{!thread.replies.length && <p class="hint">{t("updates.feedback_waiting")}</p>}
-					{thread.replies.map((reply) => <article class="feedback-reply" key={reply.id}>
-						<small>{t("updates.feedback_replied")} · {day(reply.createdAt)}</small>
+					{thread.replies.map((reply) => <article class="feedback-message reply" key={reply.id}>
+						<header><h3>{t("updates.feedback_replied")}</h3><small>{day(reply.createdAt)}</small></header>
 						<ReplyText text={reply.text} />
 						{!!reply.links.length && <ul>{reply.links.map((raw) => {
 							const link = safeLink(raw);
@@ -112,6 +124,21 @@ export function FeedbackInbox() {
 						})}</ul>}
 						{reply.images.filter(imageIsSafe).map((src, i) => <img key={i} src={`data:image/webp;base64,${src}`} alt={t("updates.feedback_image")} loading="lazy" decoding="async" />)}
 					</article>)}
+					{!!thread.replies.length && <div class="feedback-talk">
+						<p>{t("updates.feedback_talk")}</p>
+						<div class="wn-actions">
+							<a class="btn" href={DISCORD} target="_blank" rel="noreferrer">
+								<Icon name="discord" size={16} />
+								Discord
+								<Icon name="external" size={14} />
+							</a>
+							<a class="btn" href={REDDIT} target="_blank" rel="noreferrer">
+								<Icon name="reddit" size={16} />
+								Reddit
+								<Icon name="external" size={14} />
+							</a>
+						</div>
+					</div>}
 				</section>}
 			</div>
 		</Modal>}

@@ -78,6 +78,7 @@
 	"hub.show_seconds": "Mostrar los segundos",
 	"hub.show_date": "Mostrar la fecha",
 	"hub.format": "Formato",
+	"hub.format_general": "Como en los ajustes generales",
 	"hub.24_hour": "24 horas",
 	"hub.12_hour": "12 horas",
 	"hub.clock_digital": "Digital: números grandes",

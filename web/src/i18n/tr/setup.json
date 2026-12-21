@@ -43,6 +43,8 @@
 	"setup.keyboard_german": "Almanca",
 	"setup.screen_keyboard_hint": "Bir ajana kendi yanıtını yazmak gibi bir şey yazman gerektiğinde Nest Hub'da açılır.",
 	"setup.language": "Dil",
+	"setup.time_format": "Saat biçimi",
+	"setup.time_format_auto": "Dile göre",
 	"setup.the_screen_loads_its_pages_from": "Ekran sayfalarını bu PC'den yükler. DashHub PC'nin ağdaki adresini buldu ve rastgele boş bir bağlantı noktası seçti. Her şey çalışıyorsa olduğu gibi bırak.",
 	"setup.the_screen_loads_its_pages_from_server": "Ekran sayfalarını bu sunucudan yükler. DashHub, sunucunun adresini ağda buldu ve rastgele boş bir port seçti. Her şey çalışıyorsa olduğu gibi bırak.",
 	"setup.the_device_didnt_answer_check_that": "Cihaz yanıt vermedi. Açık ve bu PC ile aynı ağda olduğundan emin ol, sonra tekrar dene.",

@@ -151,7 +151,7 @@
   "editor.import_an_image": "导入图片",
   "editor.use_a_program_icon": "使用程序图标",
   "editor.app_icon_unavailable": "无法获取此程序的图标。请选择其他程序。",
-  "editor.search_icons_for_example_mic_play": "搜索图标（例如 mic、play、lock）",
+  "editor.search_icons_for_example_mic_play": "搜索图标",
   "editor.search_icons": "搜索图标",
   "editor.your_images": "你的图片",
   "editor.dashhub_icons": "DashHub 图标",

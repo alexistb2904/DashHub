@@ -7,7 +7,7 @@
   "battery.leave_empty_to_show_connected_devices": "Laisse vide pour afficher les appareils connectés. Un appareil Bluetooth choisi ici reste affiché déconnecté, avec son dernier niveau connu.",
   "battery.bluetooth_device": "Appareil Bluetooth",
   "battery.xbox_controller_n": "Manette Xbox {n}",
-  "battery.low_battery_name": "Batterie faible: {name}",
+  "battery.low_battery_name": "Batterie faible : {name}",
   "battery.level_left": "Il reste {level} %.",
   "battery.disconnected": "déconnecté, ",
   "battery.level": "{level} %",

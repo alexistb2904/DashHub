@@ -25,8 +25,8 @@ CORE = {
     "button": (2, 2, "label, icon, iconOn, iconSize s|m|l|fill, iconFit cover|contain, actions, holdActions, doubleActions, cycle (bool: each tap moves to the next rule), "
                      "rules [{name, conds: [{path, op, value}], join and|or, label, icon, color, active}]"),
     "slider": (2, 6, "control (a control id from list_actions), label, icon, design fill|glass|rail|seg, direction auto|v|h, showValue, swipePages (vertical: sideways swipe changes page, default true)"),
-    "clock": (4, 2, "design digital|analog|hour|words|binary, zone (IANA name, empty for local time), label, seconds, date, hours 24|12"),
-    "worldclock": (4, 4, "zones [IANA names], hours 24|12"),
+    "clock": (4, 2, "design digital|analog|hour|words|binary, zone (IANA name, empty for local time), label, seconds, date, hours 24|12 (empty follows the general setting)"),
+    "worldclock": (4, 4, "zones [IANA names], hours 24|12 (empty follows the general setting)"),
     "timer": (4, 2, "label, mode down|up, minutes"),
     "pomodoro": (4, 2, "work, rest, long (minutes), rounds"),
     "value": (2, 2, "label, icon, text (with {state.path} placeholders), fit"),
