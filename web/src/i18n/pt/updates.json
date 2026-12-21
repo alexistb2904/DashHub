@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Resposta do DashHub",
   "updates.feedback_waiting": "A aguardar uma resposta",
   "updates.feedback_available": "Já disponível",
-  "updates.feedback_image": "Imagem da equipa DashHub"
+  "updates.feedback_image": "Imagem da equipa DashHub",
+  "updates.feedback_privacy": "Podes ler as respostas em O meu feedback nesta instalação, sem conta. O pedido expira após 90 dias."
 }

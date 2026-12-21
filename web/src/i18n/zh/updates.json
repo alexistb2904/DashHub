@@ -48,5 +48,6 @@
   "updates.feedback_replied": "DashHub 回复",
   "updates.feedback_waiting": "等待回复",
   "updates.feedback_available": "已可使用",
-  "updates.feedback_image": "DashHub 团队发送的图片"
+  "updates.feedback_image": "DashHub 团队发送的图片",
+  "updates.feedback_privacy": "无需账号，即可在此安装的「我的反馈」中查看回复。反馈单将在 90 天后过期。"
 }

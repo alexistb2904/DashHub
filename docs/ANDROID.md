@@ -97,4 +97,4 @@ Open Android battery settings from Companion. Samsung, Pixel, Lenovo, ASUS and S
 
 ## Suggestions
 
-A text field at the bottom of Companion settings sends a suggestion only when you tap Send. It uses the same HTTPS marketplace endpoint, rate limits and private Discord webhook as desktop. It sends the text, Companion version, language and Android version, never pairing tokens or battery history. No PC connection is required. Failed sends keep the draft in the current activity.
+In **About → Suggestions**, send feedback or read replies in **My feedback**. The app sends your message, Companion version, language and Android version only when you tap Send. The site stores a private ticket and can notify the team in Discord. Only this installation can read the reply, with no account or PC pairing required. Tickets expire after 90 days. Failed sends keep your draft, and feedback from older versions won't appear retroactively.

@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Antwoord van DashHub",
   "updates.feedback_waiting": "Wacht op antwoord",
   "updates.feedback_available": "Al beschikbaar",
-  "updates.feedback_image": "Afbeelding van het DashHub-team"
+  "updates.feedback_image": "Afbeelding van het DashHub-team",
+  "updates.feedback_privacy": "Je leest antwoorden zonder account in Mijn feedback op deze installatie. Het ticket verloopt na 90 dagen."
 }

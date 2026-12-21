@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Ответ DashHub",
   "updates.feedback_waiting": "Ожидает ответа",
   "updates.feedback_available": "Уже доступно",
-  "updates.feedback_image": "Изображение от команды DashHub"
+  "updates.feedback_image": "Изображение от команды DashHub",
+  "updates.feedback_privacy": "Ответы можно прочитать без учётной записи в разделе «Мои отзывы» в этой установке. Срок обращения — 90 дней."
 }

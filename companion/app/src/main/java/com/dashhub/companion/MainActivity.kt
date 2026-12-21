@@ -107,6 +107,9 @@ class MainActivity : AppCompatActivity() {
     private val statusViews = mutableListOf<Pair<View, TextView>>()
     private var suggestionDraft = ""
     private var suggestionSending = false
+    private val feedbackWorker = Executors.newSingleThreadExecutor()
+    private var feedbackUnread = 0
+    private var feedbackChecked = 0L
     private val updates by lazy { CompanionUpdates.get(this) }
     private val updateViews = mutableListOf<Pair<TextView, MaterialButton>>()
     private var updateCard: View? = null
@@ -224,6 +227,7 @@ class MainActivity : AppCompatActivity() {
         usbPrompt?.dismiss()
         worker.shutdownNow()
         poller.shutdownNow()
+        feedbackWorker.shutdown()
         super.onDestroy()
     }
 
@@ -974,14 +978,15 @@ class MainActivity : AppCompatActivity() {
             input.isEnabled = false
             render()
             worker.execute {
-                val status = runCatching { SuggestionClient.send(applicationContext, message) }.getOrDefault(0)
+                val result = runCatching { SuggestionClient.send(applicationContext, message) }.getOrDefault(SuggestionClient.Sent(0))
+                val status = result.status
                 runOnUiThread {
                     if (isDestroyed) return@runOnUiThread
                     suggestionSending = false
                     if (status == 200) suggestionDraft = ""
                     render()
                     snack(when (status) {
-                        200 -> R.string.suggestion_sent
+                        200 -> if (result.ticket) R.string.feedback_sent_with_inbox else R.string.suggestion_sent
                         429 -> R.string.suggestion_rate_limit
                         else -> R.string.suggestion_error
                     })
@@ -993,6 +998,32 @@ class MainActivity : AppCompatActivity() {
             send.isEnabled = !suggestionSending && suggestionDraft.isNotBlank()
         }
         content.addView(send, full(top = 8))
+        fun paintInbox(button: MaterialButton) {
+            button.text = if (feedbackUnread > 0) getString(R.string.feedback_inbox_count, feedbackUnread)
+            else getString(R.string.feedback_inbox)
+        }
+        lateinit var inbox: MaterialButton
+        inbox = textButton(R.string.feedback_inbox) {
+            FeedbackDialog(this, feedbackWorker) { unread ->
+                feedbackUnread = unread
+                paintInbox(inbox)
+            }.show()
+        }
+        paintInbox(inbox)
+        content.addView(inbox, full())
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (feedbackChecked == 0L || now - feedbackChecked > 60_000L) {
+            feedbackChecked = now
+            feedbackWorker.execute {
+                val unread = runCatching { SuggestionClient.inbox(applicationContext).count { it.unread } }.getOrNull()
+                runOnUiThread {
+                    if (!isDestroyed && unread != null) {
+                        feedbackUnread = unread
+                        paintInbox(inbox)
+                    }
+                }
+            }
+        }
         section.addView(content, full())
     }
 

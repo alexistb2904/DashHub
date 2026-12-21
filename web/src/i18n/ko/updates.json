@@ -48,5 +48,6 @@
   "updates.feedback_replied": "DashHub 답변",
   "updates.feedback_waiting": "답변 대기 중",
   "updates.feedback_available": "이미 사용 가능",
-  "updates.feedback_image": "DashHub 팀이 보낸 이미지"
+  "updates.feedback_image": "DashHub 팀이 보낸 이미지",
+  "updates.feedback_privacy": "계정 없이 이 설치의 내 피드백에서 답변을 볼 수 있습니다. 티켓은 90일 후 만료됩니다."
 }

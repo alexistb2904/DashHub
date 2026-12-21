@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Svar fra DashHub",
   "updates.feedback_waiting": "Venter på svar",
   "updates.feedback_available": "Allerede tilgjengelig",
-  "updates.feedback_image": "Bilde fra DashHub-teamet"
+  "updates.feedback_image": "Bilde fra DashHub-teamet",
+  "updates.feedback_privacy": "Du kan lese svar i Mine tilbakemeldinger på denne installasjonen, uten konto. Saken utløper etter 90 dager."
 }

@@ -48,5 +48,6 @@
 	"updates.feedback_replied": "Respuesta de DashHub",
 	"updates.feedback_waiting": "En espera de una respuesta",
 	"updates.feedback_available": "Ya disponible",
-	"updates.feedback_image": "Imagen del equipo de DashHub"
+	"updates.feedback_image": "Imagen del equipo de DashHub",
+	"updates.feedback_privacy": "Puedes leer las respuestas en Mis comentarios en esta instalación, sin una cuenta. El ticket caduca a los 90 días."
 }

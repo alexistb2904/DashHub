@@ -57,7 +57,7 @@ export function Suggest({ plain }: { plain?: boolean }) {
 				<span class="label">{t("updates.suggest_label")}</span>
 				<textarea rows={4} maxLength={MAX} value={text} placeholder={t("updates.suggest_placeholder")} onInput={(e) => setText(e.currentTarget.value)} />
 			</label>
-			<p class="hint">{t("updates.suggest_hint")}</p>
+			<p class="hint">{t("updates.suggest_hint")} {t("updates.feedback_privacy")}</p>
 			{error && (
 				<p class="hint warn" role="alert">
 					{error}

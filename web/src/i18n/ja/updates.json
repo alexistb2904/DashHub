@@ -48,5 +48,6 @@
   "updates.feedback_replied": "DashHub からの返信",
   "updates.feedback_waiting": "返信待ち",
   "updates.feedback_available": "利用可能",
-  "updates.feedback_image": "DashHub チームからの画像"
+  "updates.feedback_image": "DashHub チームからの画像",
+  "updates.feedback_privacy": "このインストールの「自分のフィードバック」で、アカウントなしで返信を読めます。チケットは90日で期限切れになります。"
 }

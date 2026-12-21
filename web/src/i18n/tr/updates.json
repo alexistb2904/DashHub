@@ -48,5 +48,6 @@
   "updates.feedback_replied": "DashHub yanıtı",
   "updates.feedback_waiting": "Yanıt bekleniyor",
   "updates.feedback_available": "Zaten mevcut",
-  "updates.feedback_image": "DashHub ekibinden görsel"
+  "updates.feedback_image": "DashHub ekibinden görsel",
+  "updates.feedback_privacy": "Yanıtları bu kurulumda Geri bildirimlerim bölümünden hesap açmadan okuyabilirsin. Kayıt 90 gün sonra silinir."
 }

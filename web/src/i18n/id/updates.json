@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Balasan DashHub",
   "updates.feedback_waiting": "Menunggu balasan",
   "updates.feedback_available": "Sudah tersedia",
-  "updates.feedback_image": "Gambar dari tim DashHub"
+  "updates.feedback_image": "Gambar dari tim DashHub",
+  "updates.feedback_privacy": "Kamu bisa membaca balasan di Masukan saya pada instalasi ini tanpa akun. Tiket kedaluwarsa setelah 90 hari."
 }

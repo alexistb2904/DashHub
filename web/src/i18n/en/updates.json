@@ -48,5 +48,6 @@
 	"updates.feedback_replied": "DashHub reply",
 	"updates.feedback_waiting": "Waiting for a reply",
 	"updates.feedback_available": "Already available",
-	"updates.feedback_image": "Image from the DashHub team"
+	"updates.feedback_image": "Image from the DashHub team",
+	"updates.feedback_privacy": "You can read replies in My feedback on this installation, without an account. The ticket expires after 90 days."
 }

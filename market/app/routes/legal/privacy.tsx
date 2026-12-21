@@ -77,9 +77,10 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<p>We count how many times each extension is downloaded. The counter is a number per extension, with nothing about who downloaded it.</p>
 				<h3>Suggestions from the app</h3>
 				<p>
-					When you send a suggestion from the DashHub app, the app sends us your message, its version, your system (Windows, macOS, Linux or Android) and your language. We read
-					it in a private Discord channel. It carries no name and no account, so we can't answer it. Our server uses your IP address for a day to limit how many messages
-					one address can send, and doesn't keep it with the message. Legal basis: our legitimate interest in improving DashHub (article 6(1)(f)).
+					When you send a suggestion from DashHub or its Android companion, the app sends your message, app version, language and a short description of the system.
+					It carries no name or account. The site stores a private ticket so replies can appear in My feedback on the installation that sent it. We store a hash of the
+					access key, and the private Discord notification doesn't include the key. We use your IP address for up to a day to limit submissions, and don't store it with
+					the ticket. Legal basis: our legitimate interest in improving DashHub (article 6(1)(f)).
 				</p>
 				<h3>Server logs</h3>
 				<p>
@@ -130,7 +131,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 					<li>Your account, extensions, likes, ratings and comments: until you delete them or your account.</li>
 					<li>Sessions: 30 days, or until you sign out.</li>
 					<li>Review messages: as long as the extension. The moderation log: as long as the site runs.</li>
-					<li>Private desktop tickets and replies: 90 days. Suggestions sent to Discord: as long as we keep the private channel they arrive in.</li>
+					<li>Private feedback tickets and replies: 90 days. Suggestions sent to Discord: as long as we keep the private channel they arrive in.</li>
 					<li>Server logs: 30 days at most.</li>
 					<li>Database backups, if any: deleted data disappears from them within 30 days.</li>
 				</ul>

@@ -48,5 +48,6 @@
   "updates.feedback_replied": "Відповідь DashHub",
   "updates.feedback_waiting": "Очікує на відповідь",
   "updates.feedback_available": "Уже доступно",
-  "updates.feedback_image": "Зображення від команди DashHub"
+  "updates.feedback_image": "Зображення від команди DashHub",
+  "updates.feedback_privacy": "Відповіді можна прочитати без облікового запису в розділі «Мої відгуки» цієї інсталяції. Термін звернення — 90 днів."
 }

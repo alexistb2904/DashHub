@@ -103,10 +103,10 @@ The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the pri
 
 ### App feedback replies
 
-The existing suggestion webhook still delivers notifications. New desktop clients request a private ticket;
+The existing suggestion webhook still delivers notifications. New desktop and Android Companion clients request a private ticket;
 visit `/admin/feedback` (an owner account from `ADMINS` is required) to read it and reply. The app reads
 replies in **My feedback** under its existing suggestion form. Replies can include free text, up to eight
 HTTPS links, and two still images (PNG, JPEG or WebP, up to 2 MB each). Images are re-encoded as WebP
 and carried inline as Base64, so no remote image host sees the recipient. The ticket secret is stored
-only on the desktop, never in Discord or in a browser URL. Tickets and replies expire after 90 days.
-Earlier submissions and Companion versions without inbox support continue through Discord only.
+only on the installation that sent it, never in Discord or in a browser URL. Tickets and replies expire after 90 days.
+Earlier submissions and versions without inbox support continue through Discord only.
