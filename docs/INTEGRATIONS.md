@@ -457,9 +457,9 @@ DashHub needs Kodi 18 or later.
 
 ## Games and Steam
 
-Lists the games installed on this PC and starts them in one tap: Steam's, the non-Steam games added to Steam, those of Epic Games, GOG, Xbox, Heroic and Lutris, and any program you add yourself. With a Steam key, it also shows which friends are online and what they play.
+Lists the games installed on this PC and starts them in one tap: Steam's, the non-Steam games added to Steam, those of Epic Games, GOG, Xbox, Heroic, Lutris, the Riot Client, Battle.net, the EA app, Ubisoft Connect, Amazon Games, itch.io and Rockstar Games, and any program you add yourself. With a Steam key, it also shows which friends are online and what they play.
 
-In **Editor → Extensions**, **Game** holds the library, and each launcher is an extension of its own: **Steam**, **Epic Games**, **GOG**, **Xbox**, **Heroic** and **Lutris**. While a launcher is on, its games are in the library. Turn it off to leave them out. GOG is listed on Windows and macOS, Xbox (PC Game Pass and the Microsoft Store) on Windows only and Lutris on Linux only. Epic Games is read on Windows and macOS, and also on Linux with Epic's rebuilt launcher. Heroic (its Epic, GOG and added games) is read on every system.
+In **Editor → Extensions**, **Game** holds the library, and each launcher is an extension of its own: **Steam**, **Epic Games**, **GOG**, **Xbox**, **Heroic**, **Lutris**, **Riot Client**, **Battle.net**, **EA app**, **Ubisoft Connect**, **Amazon Games**, **itch.io** and **Rockstar Games**. While a launcher is on, its games are in the library. Turn it off to leave them out. GOG and the Riot Client are listed on Windows and macOS. Xbox (PC Game Pass and the Microsoft Store), Battle.net, the EA app, Ubisoft Connect, Amazon Games and Rockstar Games are on Windows only, and Lutris on Linux only. itch.io is read on every system. Epic Games is read on Windows and macOS, and also on Linux with Epic's rebuilt launcher. Heroic (its Epic, GOG and added games) is read on every system.
 
 1. Turn on **Game** and the launchers you use. DashHub finds Steam by itself (if it doesn't, set **Steam folder** under Steam's advanced settings).
 2. Add the **Game library** widget, or a ready-made button for a recently played game. The widget shows every game.
@@ -468,13 +468,18 @@ In **Editor → Extensions**, **Game** holds the library, and each launcher is a
    - Both Epic launchers work, the classic one and the one Epic rebuilt in 2026. Covers come from the launcher's files when it keeps one: the art you set in Steam for a non-Steam game, the cover Epic's rebuilt launcher already downloaded, the logo of an Xbox game, Lutris's cover. The others show their name.
    - **Use my libraries** shows only the libraries you pick. **Manage libraries** opens a window where you make them: give each a name, pick the launchers whose games it holds, add programs (an app of this PC, a file you browse to, or a link that starts a game in its launcher, such as one from Battle.net or the EA app) with a cover you upload, and hide the games you don't want. One widget can hold Steam, Epic and a few programs, another only your programs.
 3. The **Program library** widget, in **Essentials**, shows only the programs of the libraries you pick, or of every library.
-4. For friends:
+4. To change how a game looks, click its pencil in **Manage libraries**, or **Edit games** in **Game**'s settings.
+   - Give it another name, your own cover, wide picture, logo and icon, a description, tags, a star rating and a note. The arrow next to a field puts it back to automatic.
+   - If DashHub took the game for another one, pick the right one under **Steam game**: search by name, paste a Steam store link, or say it isn't on Steam.
+   - Your rating and your note show on the game's page, on every screen that can see your games.
+   - For games no store sells, you can add a free **SteamGridDB** key in **Game**'s settings to get covers from there.
+5. For friends:
    1. Open steamcommunity.com/dev/apikey, type `localhost` as the domain name, agree to the terms and click **Register**. Copy the key into DashHub.
    2. Enter your Steam profile link (or your custom name) in Steam's settings in DashHub.
    3. In Steam, set your friends list to **Public** in your profile's privacy settings.
    4. Add the **Steam friends** widget.
 
-Your library is read from this PC, and nothing about it is sent. Only the editor on this PC can see a program's path or change a library. With a key, DashHub asks Steam about once a minute, while a Steam widget is on screen, for your friends and what they play. Covers and game pages missing on this PC come from Steam's, GOG's or Microsoft's store only if **Get missing covers and game details online** is on in **Game**'s settings: then a game from Epic, GOG, Xbox, Heroic, Lutris or one you added gets a page like Steam's, with its cover, description and screenshots, matched by name on Steam's store when no other store knows it. What they send is kept on this PC, so the pages still show offline. Epic's descriptions come from the catalog Epic's launcher or Heroic keeps on this PC.
+Your library is read from this PC, and nothing about it is sent. Only the editor on this PC can see a program's path or change a library. With a key, DashHub asks Steam about once a minute, while a Steam widget is on screen, for your friends and what they play. Covers and game pages missing on this PC come from Steam's, GOG's or Microsoft's store only if **Get missing covers and game details online** is on in **Game**'s settings: then a game from Epic, GOG, Xbox, Heroic, Lutris or one you added gets a page like Steam's, with its cover, description and screenshots, matched by name on Steam's store when no other store knows it. What they send is kept on this PC, so the pages still show offline. Epic's descriptions come from the catalog Epic's launcher or Heroic keeps on this PC. If you rename a game, the new name is the one searched, and SteamGridDB is asked only with your key.
 
 ## 3D printers (Klipper, OctoPrint, Bambu Lab)
 

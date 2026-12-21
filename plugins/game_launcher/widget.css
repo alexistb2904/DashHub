@@ -169,6 +169,11 @@
   pointer-events: none;
 }
 
+/* a dark cover greys the light theme until the text no longer reads */
+[data-light] .steam-backdrop {
+  opacity: 0.15;
+}
+
 .steam-side {
   display: flex;
   flex: none;
@@ -519,6 +524,47 @@
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+}
+
+.steam-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: min(80ch, 100%);
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.steam-mine p {
+  margin: 0;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.steam-stars {
+  display: flex;
+  gap: 2px;
+  color: var(--text-2);
+}
+
+.steam-stars i {
+  display: flex;
+  opacity: 0.35;
+}
+
+.steam-stars i.on {
+  color: var(--accent-hi);
+  opacity: 1;
+}
+
+.steam-about > p {
+  white-space: pre-line;
 }
 
 .steam-about > .steam-credit {
@@ -950,6 +996,22 @@
   text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.steam-continue-logo {
+  align-self: flex-start;
+  width: auto;
+  max-width: min(70%, 420px);
+  height: auto;
+  max-height: clamp(28px, 30cqh, 120px);
+  margin-bottom: 4px;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55));
+}
+
+.steam-continue-logo.wait {
+  display: none;
 }
 
 .steam-continue-meta {

@@ -394,7 +394,7 @@ def galaxy_installed(db):
     if not Path(db).is_file():
         return {}
     try:
-        con = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=1)
+        con = sqlite3.connect(f"file:{quote(Path(db).as_posix(), safe='/:')}?mode=ro", uri=True, timeout=1)
     except sqlite3.Error:
         return {}
     try:
@@ -420,22 +420,9 @@ def mac_app(folder):
 def gog_registry():
     if sys.platform == "darwin":
         return galaxy_installed(galaxy_db())
-    if sys.platform != "win32":
-        return {}
-    try:
-        import winreg
-    except ImportError:
-        return {}
     out = {}
     for path in (r"SOFTWARE\WOW6432Node\GOG.com\Games", r"SOFTWARE\GOG.com\Games"):
-        try:
-            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as games:
-                for i in range(winreg.QueryInfoKey(games)[0]):
-                    gid = winreg.EnumKey(games, i)
-                    with winreg.OpenKey(games, gid) as key:
-                        out[gid] = {winreg.EnumValue(key, j)[0]: winreg.EnumValue(key, j)[1] for j in range(winreg.QueryInfoKey(key)[1])}
-        except OSError:
-            continue
+        out.update(registry_tree("HKEY_LOCAL_MACHINE", path))
     return out
 
 
@@ -496,7 +483,7 @@ def galaxy_times(db):
         return {}
     out = {}
     try:
-        con = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=1)
+        con = sqlite3.connect(f"file:{quote(Path(db).as_posix(), safe='/:')}?mode=ro", uri=True, timeout=1)
     except sqlite3.Error:
         return {}
     try:
@@ -673,7 +660,7 @@ def lutris_games(db):
     import sqlite3
 
     try:
-        con = sqlite3.connect(f"file:{Path(db).as_posix()}?mode=ro", uri=True, timeout=1)
+        con = sqlite3.connect(f"file:{quote(Path(db).as_posix(), safe='/:')}?mode=ro", uri=True, timeout=1)
     except sqlite3.Error:
         return []
     try:
@@ -700,6 +687,265 @@ def lutris_art(folder, slug):
             if path.is_file():
                 return path
     return None
+
+
+# ---- launchers known by the registry or by a small data file of their own
+
+UNINSTALL = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+RIOT_NAMES = {"league_of_legends": "League of Legends", "valorant": "VALORANT", "bacon": "Legends of Runeterra", "lion": "2XKO"}
+RIOT_PART = re.compile(r"[a-z0-9_]{1,40}")
+ITCH_KINDS = ("game", "tool", "")
+
+
+def registry_tree(hive, path):
+    """The keys right under a registry key, each with its values: {key name: {value name: value}}. Empty off Windows."""
+    if sys.platform != "win32":
+        return {}
+    try:
+        import winreg
+    except ImportError:
+        return {}
+    out = {}
+    try:
+        with winreg.OpenKey(getattr(winreg, hive), path) as top:
+            for i in range(winreg.QueryInfoKey(top)[0]):
+                name = winreg.EnumKey(top, i)
+                try:
+                    with winreg.OpenKey(top, name) as key:
+                        out[name] = dict(winreg.EnumValue(key, j)[:2] for j in range(winreg.QueryInfoKey(key)[1]))
+                except OSError:
+                    continue
+    except OSError:
+        pass
+    return out
+
+
+def uninstall_entries():
+    """The installed apps Windows lists, 64 and 32 bit, for the PC and the user: Battle.net, the EA app and Rockstar leave
+    their games only there."""
+    out = {}
+    for hive, path in (("HKEY_LOCAL_MACHINE", UNINSTALL), ("HKEY_LOCAL_MACHINE", UNINSTALL.replace("SOFTWARE", r"SOFTWARE\WOW6432Node")),
+                       ("HKEY_CURRENT_USER", UNINSTALL)):
+        out.update(registry_tree(hive, path))
+    return out
+
+
+def clean_title(name):
+    return re.sub(r"[™®©]", "", str(name or "")).strip()[:200]
+
+
+def icon_program(value):
+    """The program a DisplayIcon value names, without its quotes or its icon number ("C:\\Game\\game.exe",0)."""
+    return unquote_path(re.sub(r",\s*-?\d+$", "", str(value or "").strip()))
+
+
+def battlenet_played(text):
+    """Battle.net.config: per game id, when Battle.net last started it."""
+    try:
+        games = json.loads(text).get("Games")
+    except (ValueError, AttributeError):
+        return {}
+    out = {}
+    for uid, item in games.items() if isinstance(games, dict) else ():
+        last = str(item.get("LastPlayed") or "") if isinstance(item, dict) else ""
+        if last.isdigit():
+            out[str(uid)] = int(last)
+    return out
+
+
+def battlenet_config(home=None):
+    return Path(os.environ.get("APPDATA") or Path(home or Path.home()) / "AppData" / "Roaming") / "Battle.net" / "Battle.net.config"
+
+
+def battlenet_games(entries, played=None):
+    """The games Battle.net installed: each has an uninstall entry that runs Blizzard Uninstaller.exe --uid=<id>."""
+    out, played = [], played or {}
+    for values in entries.values():
+        found = re.search(r"Blizzard Uninstaller\.exe\"?\s.*?--uid=([A-Za-z0-9_.-]{1,60})", str(values.get("UninstallString") or ""), re.I)
+        if not found or found[1] == "battle.net" or not values.get("InstallLocation"):
+            continue
+        uid = found[1]
+        out.append({"key": uid, "name": clean_title(values.get("DisplayName")) or uid, "dir": str(values["InstallLocation"]),
+                    "last": played.get(uid.replace(".", "_"), played.get(uid, 0)), "url": f"battlenet://game/{uid}"})
+    return out
+
+
+def ea_games(entries):
+    """The games the EA app installed: their uninstall entry runs a Cleanup.exe under Common Files\\EAInstaller, and names
+    the game's program as its icon, the same program the EA app's own shortcut starts."""
+    out = []
+    for key, values in entries.items():
+        exe = icon_program(values.get("DisplayIcon"))
+        if "\\eainstaller\\" not in str(values.get("UninstallString") or "").lower() or not values.get("InstallLocation") \
+                or not exe.lower().endswith(".exe"):
+            continue
+        name = clean_title(values.get("DisplayName"))
+        gid = re.sub(r"[^A-Za-z0-9-]", "", key).lower()[:60]
+        if name and gid:
+            out.append({"key": gid, "name": name, "dir": str(values["InstallLocation"]), "program": exe})
+    return out
+
+
+def rockstar_games(entries):
+    """The games the Rockstar Games Launcher installed: their uninstall entry runs uninstall.exe -uninstall=<title>. The
+    launcher starts each one by its folder, as its own shortcuts do."""
+    titles, launcher = [], None
+    for values in entries.values():
+        found = re.search(r"uninstall\.exe\"?\s.*?-uninstall=([A-Za-z0-9_]{1,40})", str(values.get("UninstallString") or ""), re.I)
+        folder = str(values.get("InstallLocation") or "").rstrip("\\/")
+        if not found or not folder or "rockstar" not in str(values.get("Publisher") or "").lower():
+            continue
+        if found[1] == "launcher":
+            launcher = folder
+        else:
+            titles.append((found[1], values, folder))
+    out = []
+    for title, values, folder in titles:
+        start = {"program": str(Path(launcher) / "LauncherPatcher.exe"), "args": f'-launchTitleInFolder "{folder}"'} if launcher \
+            else {"program": icon_program(values.get("DisplayIcon")), "args": ""}
+        if start["program"]:
+            out.append({"key": title, "name": clean_title(values.get("DisplayName")) or title, "dir": folder, **start})
+    return out
+
+
+def ubisoft_games(installs, entries):
+    """The games of Ubisoft Connect: Launcher\\Installs\\<id> holds the folder, the uninstall entry "Uplay Install <id>" the name."""
+    out = []
+    for gid, values in installs.items():
+        folder = str(values.get("InstallDir") or "")
+        if not gid.isdigit() or not folder:
+            continue
+        name = clean_title((entries.get(f"Uplay Install {gid}") or {}).get("DisplayName")) or Path(folder.replace("\\", "/").rstrip("/")).name or gid
+        out.append({"key": gid, "name": name, "dir": folder, "url": f"uplay://launch/{gid}/0"})
+    return out
+
+
+def riot_folders(platform=None):
+    platform = platform or sys.platform
+    if platform == "win32":
+        return [Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "Riot Games"]
+    if platform == "darwin":
+        return [Path("/Users/Shared/Riot Games")]
+    return []
+
+
+def small_text(path):
+    try:
+        return path.read_text("utf-8", errors="replace") if path.is_file() and path.stat().st_size <= MAX_FILE else ""
+    except OSError:
+        return ""
+
+
+def same_folder(a, b):
+    return str(a).replace("\\", "/").rstrip("/").casefold() == str(b).replace("\\", "/").rstrip("/").casefold()
+
+
+def riot_client_ok(top, client, uninstall):
+    """Any account of the PC can create the folder RiotClientInstalls.json is in, so the program it names is trusted only when
+    Windows lists it as the one that uninstalls a Riot game, or when the file belongs to this user or to root."""
+    if sys.platform == "win32":
+        programs = (re.match(r'\s*(?:"([^"]+)"|(.+?\.exe)(?:\s|$))', str(v.get("UninstallString") or ""), re.I) for v in uninstall.values())
+        return Path(client).name.casefold() == "riotclientservices.exe" and any(m and same_folder(m[1] or m[2], client) for m in programs)
+    try:
+        return (Path(top) / "RiotClientInstalls.json").stat().st_uid in (0, os.getuid())
+    except OSError:
+        return False
+
+
+def riot_games(top, uninstall):
+    """The games of the Riot Client. Metadata/<product>.<patchline>/<product>.<patchline>.product_settings.yaml names each
+    game's folder, RiotClientInstalls.json the Riot Client that starts it with --launch-product and --launch-patchline."""
+    top = Path(top)
+    try:
+        clients = json.loads(small_text(top / "RiotClientInstalls.json") or "{}")
+    except ValueError:
+        clients = {}
+    clients = clients if isinstance(clients, dict) else {}
+    linked = clients.get("associated_client") if isinstance(clients.get("associated_client"), dict) else {}
+    out = []
+    for entry in sorted(entries(top / "Metadata", FOLDER_ENTRIES, [FOLDER_ENTRIES]), key=lambda e: e.name):
+        product, _, line = entry.name.rpartition(".")
+        if not RIOT_PART.fullmatch(product or "-") or not RIOT_PART.fullmatch(line) or product == "riot_client":
+            continue
+        found = re.search(r"^product_install_full_path:[ \t]*['\"]?([^'\"\r\n]+?)['\"]?[ \t]*$",
+                          small_text(Path(entry.path) / f"{entry.name}.product_settings.yaml"), re.M)
+        if not found:
+            continue
+        folder = found[1]
+        client = next((str(c) for f, c in linked.items() if same_folder(f, folder)), None) or clients.get("rc_default") or clients.get("rc_live")
+        if not client or not riot_client_ok(top, client, uninstall):
+            continue
+        name = RIOT_NAMES.get(product) or product.replace("_", " ").title()
+        out.append({"key": entry.name, "name": name if line == "live" else f"{name} ({line.upper()})", "dir": folder, "program": str(client),
+                    "args": f"--launch-product={product} --launch-patchline={line}"})
+    return out
+
+
+def read_rows(db, query):
+    """The rows a query gives from a launcher's sqlite database, read without writing to it. [] when the file or the table is missing."""
+    import sqlite3
+
+    if not Path(db).is_file():
+        return []
+    try:
+        con = sqlite3.connect(f"file:{quote(Path(db).as_posix(), safe='/:')}?mode=ro", uri=True, timeout=1)
+    except sqlite3.Error:
+        return []
+    try:
+        return con.execute(query).fetchall()
+    except sqlite3.Error:
+        return []
+    finally:
+        con.close()
+
+
+def amazon_folders(home=None, platform=None):
+    if (platform or sys.platform) != "win32":
+        return []
+    return [Path(os.environ.get("LOCALAPPDATA") or Path(home or Path.home()) / "AppData" / "Local") / "Amazon Games" / "Data" / "Games" / "Sql"]
+
+
+def amazon_games(db):
+    """The games Amazon Games installed, from its GameInstallInfo.sqlite."""
+    out = []
+    for gid, name, folder in read_rows(db, "SELECT Id, ProductTitle, InstallDirectory FROM DbSet WHERE Installed = 1"):
+        if EPIC_PART.fullmatch(str(gid or "")) and name:
+            out.append({"key": str(gid), "name": clean_title(name), "dir": str(folder or "") or None, "url": f"amazon-games://play/{gid}"})
+    return out
+
+
+def itch_folders(home=None, platform=None):
+    home, platform = Path(home or Path.home()), platform or sys.platform
+    if platform == "win32":
+        return [Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming") / "itch"]
+    if platform == "darwin":
+        return [home / "Library" / "Application Support" / "itch"]
+    return [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "itch", home / ".var" / "app" / "io.itch.itch" / "config" / "itch"]
+
+
+def itch_games(db):
+    """The games the itch app installed, from butler's database: each cave is one install, its verdict names the folder and
+    the program to start."""
+    rows = read_rows(db, "SELECT g.id, g.title, g.classification, c.verdict, c.last_touched_at, c.seconds_run, c.custom_install_folder, "
+                         "c.install_folder_name, l.path FROM caves c JOIN games g ON g.id = c.game_id LEFT JOIN install_locations l ON l.id = c.install_location_id")
+    out = []
+    for gid, title, kind, verdict, last, seconds, custom, sub, location in rows:
+        if not isinstance(gid, int) or not title or str(kind or "") not in ITCH_KINDS:
+            continue
+        try:
+            verdict = json.loads(verdict or "{}")
+        except (ValueError, TypeError):
+            verdict = {}
+        verdict = verdict if isinstance(verdict, dict) else {}
+        folder = str(verdict.get("basePath") or custom or (Path(location) / sub if location and sub else "") or "")
+        found = next((c for c in verdict.get("candidates") or [] if isinstance(c, dict) and c.get("path")), None)
+        if not folder or not found:
+            continue
+        size = verdict.get("totalSize")
+        out.append({"key": str(gid), "name": clean_title(title), "dir": folder, "program": str(Path(folder) / str(found["path"])),
+                    "last": iso_stamp(last) if last else 0, "minutes": int(seconds) // 60 if isinstance(seconds, int) and seconds > 0 else 0,
+                    "size": round(size / 1e9, 1) if isinstance(size, (int, float)) and 0 < size < 1e15 else 0})
+    return out
 
 
 CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz"
@@ -790,7 +1036,7 @@ def logo_file(content, logo):
     return scaled[-1] if scaled else None
 
 
-LIBRARY_SOURCES = ("steam", "shortcut", "epic", "gog", "xbox", "heroic", "lutris")
+LIBRARY_SOURCES = ("steam", "shortcut", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar")
 PHOTO = re.compile(r"[0-9a-f]{24}\.(?:webp|jpg|png|gif)")
 MAX_LIBRARIES, MAX_PROGRAMS, MAX_HIDDEN = 50, 200, 2000
 

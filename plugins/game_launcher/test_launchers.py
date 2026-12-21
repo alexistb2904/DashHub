@@ -356,6 +356,8 @@ async def main():
     launchers.eglv2_roots = lambda: []
     launchers.gog_registry = lambda: gog
     launchers.xbox_folders = lambda: [xbox]
+    launchers.uninstall_entries, launchers.registry_tree = dict, lambda *a: {}
+    launchers.riot_folders = launchers.amazon_folders = launchers.itch_folders = list
     opened, programs, appx = [], [], []
     steam.open_url = opened.append
     steam.start_appx = appx.append

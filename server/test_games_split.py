@@ -110,7 +110,8 @@ def test_settings():
 
 
 def test_extensions():
-    ids = {"games", "steam", *GAME_LAUNCHERS}
+    windows = {"battlenet", "ea", "ubisoft", "amazon", "rockstar"}
+    ids = {"games", "steam", *GAME_LAUNCHERS, "riot", "itch", *windows}
     assert set(paths.FOLDERS) == ids and {paths.bundled(i).name for i in ids} == {"game_launcher"}
     assert "games" in permissions.MACHINE_PLUGINS and "steam" in permissions.MACHINE_PLUGINS
     for name in ("games", "weather_extra"):
@@ -118,7 +119,7 @@ def test_extensions():
         (paths.USER_PLUGINS / name / "plugin.py").write_text(f"open({str(paths.DATA / 'ran')!r}, 'w').close() if {name == 'games'} else None\n", "utf-8")
     host = Host({"disabled": ["heroic"], "opted": [], "port": 0})
     host.discover()
-    assert ids - {"gog", "xbox", "lutris"} <= set(host.plugins), "the launchers every system can have"
+    assert ids - {"gog", "xbox", "lutris", "riot", *windows} <= set(host.plugins), "the launchers every system can have"
     assert "steam" in RETIRED, "an update can leave the old plugins/steam behind"
     assert host.plugins["games"].folder.name == "game_launcher" and "games" not in host.extension_errors and not (paths.DATA / "ran").exists(), \
         "an extension installed under an id DashHub now ships is not run"
@@ -126,6 +127,7 @@ def test_extensions():
     assert ("xbox" in host.plugins) == (sys.platform == "win32")
     assert ("gog" in host.plugins) == (sys.platform in ("win32", "darwin"))
     assert ("lutris" in host.plugins) == (sys.platform not in ("win32", "darwin"))
+    assert all((w in host.plugins) == (sys.platform == "win32") for w in windows) and ("riot" in host.plugins) == (sys.platform in ("win32", "darwin"))
     steam = host.plugins["steam"]
     assert [f["key"] for f in steam.settings] == ["key", "account", "notify", "shortcuts", "folder", "libraries"] and steam.retired == ("sources", "cdn")
     assert [(f["key"], f["kind"]) for f in host.plugins["epic"].settings] == [("folders", "folders")], "each launcher takes extra folders"

@@ -10929,6 +10929,8 @@ button.sm-key:active {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
 	width: 100%;
 	min-height: 40px;
 	padding: 8px 10px;
@@ -10974,7 +10976,8 @@ button.sm-key:active {
 	flex-direction: column;
 	gap: 24px;
 	min-height: 0;
-	padding-bottom: 4px;
+	margin: -4px -4px 0;
+	padding: 4px;
 	overflow-y: auto;
 }
 
@@ -11060,7 +11063,7 @@ button.sm-key:active {
 	background: none;
 }
 
-.gl-cover img {
+.gl-cover > img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -11125,6 +11128,49 @@ button.sm-key:active {
 	color: var(--text-2);
 	font-size: 22px;
 	font-weight: 600;
+.gl-games li {
+	position: relative;
+}
+
+/* the round is 26px like the eye, its target 44px */
+.gl-pencil {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 0.6);
+	color: #fff;
+	opacity: 0;
+	transition: opacity 140ms var(--ease);
+}
+
+.gl-pencil::after {
+	position: absolute;
+	inset: -9px;
+	content: "";
+}
+
+.gl-games li:hover .gl-pencil,
+.gl-pencil:focus-visible,
+.gl-game:focus-visible + .gl-pencil {
+	opacity: 1;
+}
+
+.gl-pencil:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+@media (hover: none) {
+	.gl-pencil {
+		opacity: 1;
+	}
+}
+
 	transition:
 		opacity 160ms var(--ease),
 		filter 160ms var(--ease);
@@ -11138,11 +11184,11 @@ button.sm-key:active {
 	object-fit: cover;
 }
 
-.gl-art.logo img {
-	inset: 22% 20%;
-	width: 60%;
-	height: auto;
-	aspect-ratio: 1;
+:is(.gl-art, .ge-thumb, .ge-pic) img.logo {
+	inset: 0;
+	width: 72%;
+	height: 72%;
+	margin: auto;
 	object-fit: contain;
 }
 
@@ -11157,6 +11203,10 @@ button.sm-key:active {
 
 .gl-eye {
 	position: absolute;
+:is(.gl-art, .ge-thumb, .ge-pic) img.wait {
+	visibility: hidden;
+}
+
 	top: 6px;
 	right: 6px;
 	display: grid;
@@ -11244,9 +11294,242 @@ button.sm-key:active {
 	margin-top: 12px;
 }
 
+	.gl-pencil,
 .agent-places > form input {
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+/* ── Game editor: one game's own name, pictures, text, tags, rating and note ── */
+
+.ge-list ul {
+	overflow-x: hidden;
+}
+
+.ge-list > .gl-search {
+	flex: none;
+}
+
+.ge-list .gl-item {
+	min-height: 48px;
+	padding: 6px 10px 6px 6px;
+}
+
+.ge-thumb {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 26px;
+	aspect-ratio: 2 / 3;
+	overflow: hidden;
+	border-radius: calc(5px * var(--round));
+	background: var(--raise);
+}
+
+.ge-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ge-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent-hi);
+}
+
+.gl-item.on .ge-dot {
+	background: var(--on-accent);
+}
+
+.ge-edit .gl-head {
+	flex-wrap: wrap;
+}
+
+.ge-edit .gl-head .gl-name {
+	flex: 1 1 220px;
+}
+
+.ge-edit .gl-head + .ge-source {
+	margin-top: -18px;
+}
+
+.ge-art {
+	display: grid;
+	grid-template-columns: minmax(96px, 0.75fr) 1.9fr 1.3fr minmax(84px, 0.6fr);
+	align-items: end;
+	gap: 12px;
+}
+
+.ge-slot {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.ge-pic {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	overflow: hidden;
+	border-radius: calc(10px * var(--round));
+	background: var(--raise);
+	color: var(--text-2);
+}
+
+.ge-slot.cover .ge-pic {
+	aspect-ratio: 2 / 3;
+}
+
+.ge-slot.wide .ge-pic {
+	aspect-ratio: 31 / 10;
+}
+
+.ge-slot.logo .ge-pic {
+	aspect-ratio: 2 / 1;
+}
+
+/* logos are drawn to sit on dark art, in the light theme too */
+.ge-slot.logo .ge-pic:not(.none) {
+	background: #161414;
+}
+
+.ge-slot.icon .ge-pic {
+	aspect-ratio: 1;
+}
+
+.ge-pic.none {
+	border: 1px dashed var(--line);
+	background: none;
+}
+
+.ge-pic img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ge-slot.logo .ge-pic img {
+	inset: 10%;
+	width: 80%;
+	height: 80%;
+	object-fit: contain;
+}
+
+.ge-pic:is(:hover, :focus-visible) .gl-cover-hint,
+.ge-pic[aria-busy="true"] .gl-cover-hint {
+	opacity: 1;
+}
+
+.ge-pic:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+.ge-slot-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	min-height: 30px;
+}
+
+.ge-slot-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.ge-slot-name small {
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ge-slot-name,
+.ge-slot-name small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ge-row-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 30px;
+}
+
+.ge-stars {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+
+.ge-star {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: calc(10px * var(--round));
+	color: var(--text-2);
+	opacity: 0.45;
+	transition:
+		color 140ms var(--ease),
+		opacity 140ms var(--ease),
+		background 140ms var(--ease);
+}
+
+.ge-star:hover {
+	background: var(--field);
+	opacity: 0.8;
+}
+
+.ge-star.on {
+	color: var(--accent-hi);
+	opacity: 1;
+}
+
+.ge-star:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 1px;
+}
+
+.ge-unrate {
+	margin-left: 8px;
+}
+
+@media (max-width: 720px) {
+	.ge-list ul {
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	.ge-art {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: end;
+		gap: 12px 8px;
+	}
+
+	.ge-list .gl-item {
+		min-height: 44px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ge-star {
+		transition: none;
+	}
 }
 
 .agent-snippet {

@@ -115,6 +115,33 @@ def parser_tests():
     assert details.epic_catcache(b"!!") == {}
     search = {"items": [{"type": "app", "name": "Tux Kart", "id": 1}, {"type": "app", "name": "Tux Kart Deluxe™", "id": 2}]}
     assert details.steam_match(search, "Tux Kart Deluxe") == "2" and details.steam_match(search, "Tux") is None and details.steam_match(None, "x") is None
+    found = lambda *names: {"items": [{"type": "app", "name": n, "id": 100 + i} for i, n in enumerate(names)]}
+    assert details.steam_match(found("The Witcher 3: Wild Hunt", "The Witcher 3: Wild Hunt - Blood and Wine"), "The Witcher® 3: Wild Hunt GOTY Edition") == "100"
+    assert details.steam_match(found("FINAL FANTASY VII", "FINAL FANTASY VII REMAKE"), "Final Fantasy 7") == "100"
+    assert details.steam_match(found("Ori and the Blind Forest"), "Ori & the Blind Forest") == "100"
+    assert details.steam_match(found("Assassin's Creed® II"), "Assassins Creed 2") == "100"
+    assert details.steam_match(found("Pokémon Quest"), "Pokemon Quest") == "100" and details.steam_match(found("Prey"), "Prey (2017)") == "100"
+    assert details.steam_match(found("Tom Clancy's Ghost Recon® Breakpoint", "Tom Clancy’s Ghost Recon® Breakpoint Year 1 Pass"), "Ghost Recon® Breakpoint") == "100"
+    assert details.steam_match(found("Mortal Kombat 11", "Mortal Kombat 11 Ultimate"), "Mortal Kombat 11 Ultimate Edition") == "101"
+    for near, name in ((("Halo: The Master Chief Collection",), "Halo"), (("Tom Clancy's Rainbow Six Siege",), "Tom Clancy's The Division"), (("Portal 2",), "Portal"), (("DOOM Eternal",), "Doom"),
+                       (("Skyrim", "Skyrim Special Edition"), "Skyrim Anniversary Edition")):
+        assert details.steam_match(found(*near), name) is None, f"{name} matched another game"
+    assert details.steam_match({"items": [{"type": "dlc", "name": "Portal", "id": 5}]}, "Portal") is None
+    assert details.steam_choices(found("Tux Kart", "")) == [{"value": "100", "label": "Tux Kart"}]
+    grid = {"success": True, "data": [{"id": 9, "name": "Tiny Farm"}, {"id": "x", "name": "Tiny Farm"}]}
+    assert details.griddb_match(grid, "Tiny Farm™") == "9" and details.griddb_match({**grid, "success": False}, "Tiny Farm") is None
+    pictures = {"success": True, "data": [{"url": "https://evil.example/a.png"}, {"url": "https://cdn2.steamgriddb.com/grid/a.png"}]}
+    assert details.griddb_url(pictures) == "https://cdn2.steamgriddb.com/grid/a.png" and details.griddb_url(None) is None
+
+    mine = steam.overrides
+    assert mine.clean({"shortcut:1": {"stars": True}, "custom:abc": {"stars": 3, "match": "0"}, "1" * 11: {"name": "x"}, "steam:": {"name": "x"},
+                       "epic:a b": "x"}) == {"custom:abc": {"stars": 3}}
+    long = mine.clean({"epic:a": {"text": "a\r\n\n\n\nb\x07" + "x" * 3000, "name": "n" * 500, "tags": ["Cozy", "cozy", "", 5, *map(str, range(20))]}})["epic:a"]
+    assert long["text"].startswith("a\n\nbxx") and len(long["text"]) == 2000 and len(long["name"]) == 120 and long["tags"][:2] == ["Cozy", "0"] and len(long["tags"]) == 12
+    assert mine.clean({"4242": {"match": "77", "match_name": "x", "cover": "../../a.jpg", "logo": "0123456789abcdef01234567.png"}}) == {
+        "4242": {"logo": "0123456789abcdef01234567.png"}}, "a Steam game is matched to nothing, and a picture is a photo's name"
+    assert mine.version({"match": "1"}) != mine.version({"match": "2"}) and mine.version({"stars": 3}) == ""
+    assert mine.version({}) == "" and mine.version({"cover": "a"}) != mine.version({"icon": "a"})
 
 
 class Host:
@@ -143,6 +170,133 @@ async def get(route, **query):
     req = Req(role="control")
     req.query, req.remote = query, "192.168.1.20"
     return await route(req)
+
+
+async def send(route, body=None, role="admin", **query):
+    class Req(dict):
+        async def json(self):
+            return body
+    req = Req(role=role)
+    req.query, req.remote = query, "192.168.1.20"
+    return await route(req)
+
+
+async def overrides_tests(plugin, host, ids, calls, url):
+    """What the user changes about a game in the editor: kept clean, shown everywhere, and the Steam game they picked."""
+    steam.HERO, steam.LOGO = url + "/img/hero/{appid}.jpg", url + "/img/logo/{appid}.png"
+    body = lambda r: json.loads(r.body)
+    shot, other = steam.photos.store(b"\x89PNG\r\n\x1a\n" + b"mine" * 10), steam.photos.store(b"\xff\xd8\xff" + b"gone" * 10)
+    nowhere, coral, kart = ids["Nowhere Game"], ids["Coral Racers"], ids["Tux Kart Deluxe"]
+    for route, args in ((plugin._save_overrides, {}), (plugin._overrides_route, {}), (plugin._steam_search, {"q": "Tux"})):
+        try:
+            await send(route, {}, role="control", **args)
+            raise AssertionError(f"{route.__name__} answered a screen")
+        except web.HTTPForbidden:
+            pass
+    for wrong in (None, [], {}, {"overrides": None}):
+        try:
+            await send(plugin._save_overrides, wrong)
+            raise AssertionError(f"{wrong} was taken for a wish to lose every change")
+        except web.HTTPBadRequest:
+            pass
+    saved = body(await send(plugin._save_overrides, {"overrides": {
+        nowhere: {"name": "  Somewhere   Game ", "cover": shot, "icon": "../../etc/passwd", "tags": ["Cozy"], "stars": 9, "note": "Chapter 3",
+                  "text": "My words.", "match": "4242", "match_name": "Tux Kart Deluxe"},
+        coral: {"wide": other}, kart: {"match": "none", "icon": shot, "stars": 4}, "../x": {"name": "bad"}, ids["Skyward Ruins"]: {"name": ""}}}))
+    assert saved["overrides"] == {nowhere: {"name": "Somewhere Game", "cover": shot, "tags": ["Cozy"], "note": "Chapter 3", "text": "My words.", "match": "4242",
+                                            "match_name": "Tux Kart Deluxe"}, coral: {"wide": other}, kart: {"match": "none", "icon": shot, "stars": 4}}, saved
+    assert {g["id"]: g["name"] for g in saved["games"]}[nowhere] == "Nowhere Game", "the editor sees the launcher's own name"
+    shown = {g["id"]: g for g in host.state["games_library"]}
+    assert shown[nowhere]["name"] == "Somewhere Game" and shown[nowhere]["auto"] == "Nowhere Game" and shown[nowhere]["art"] and "art" not in shown[ids["Skyward Ruins"]]
+    assert sorted(p.name for p in plugin._own_art.iterdir()) == sorted([shot, other])
+    assert json.loads((plugin.data_dir / "game-overrides.json").read_text())[coral] == {"wide": other}
+
+    assert (await get(plugin._cover, id=nowhere)).body.endswith(b"mine")
+    assert (await get(plugin._cover, id=nowhere, auto="1")).body == JPG + b"/img/steam/4242.jpg", "the Steam game the user picked gives the cover"
+    assert (await get(plugin._cover, id=nowhere, wide="1")).body == JPG + b"/img/hero/4242.jpg"
+    assert (await get(plugin._cover, id=nowhere, logo="1")).body == JPG + b"/img/logo/4242.png"
+    assert (await get(plugin._cover, id=coral, wide="1")).body.endswith(b"gone") and (await get(plugin._cover, id=kart, icon="1")).body.endswith(b"mine")
+    for missing in ({"id": nowhere, "icon": "1"}, {"id": ids["Skyward Ruins"], "logo": "1"}):
+        try:
+            await get(plugin._cover, **missing)
+            raise AssertionError(f"a picture for {missing}")
+        except web.HTTPNotFound:
+            pass
+    assert "&icon=1&v=" in plugin._deck_url(kart) and plugin._deck_url(ids["Skyward Ruins"]).endswith("?id=" + steam.quote(ids["Skyward Ruins"], safe=""))
+
+    page = body(await get(plugin._details, id=nowhere, lang="en"))
+    assert page["text"] == "My words." and page["genres"] == ["Cozy"] and page["note"] == "Chapter 3" and "source" not in page and "stars" not in page, page
+    raw = body(await get(plugin._details, id=nowhere, lang="en", raw="1"))
+    assert raw["text"] == "Karts & penguins." and raw["genres"] == ["Racing"] and "note" not in raw, raw
+    asked = len(calls)
+    plugin.pages = {k: v for k, v in plugin.pages.items() if not k.startswith(kart + "|")}
+    kart_page = body(await get(plugin._details, id=kart, lang="en"))
+    assert kart_page == {"stars": 4} and not any(c.startswith("/search") for c in calls[asked:]), "a game the user says Steam doesn't sell was looked up there"
+
+    assert body(await send(plugin._steam_search, q="  Tux  Kart Deluxe ")) == [{"value": "4242", "label": "Tux Kart Deluxe"}]
+    assert body(await send(plugin._steam_search, q="https://store.steampowered.com/app/4242/Tux/")) == [{"value": "4242", "label": "Tux Kart Deluxe"}]
+    assert body(await send(plugin._steam_search, q="")) == []
+
+    plugin.discovered = []
+    try:
+        await send(plugin._details, id="4242", lang="en")
+        raise AssertionError("a store page for a game nobody searched")
+    except web.HTTPNotFound:
+        pass
+    await send(plugin._steam_search, q="Tux Kart Deluxe")
+    assert body(await send(plugin._details, id="4242", lang="en", raw="1"))["text"] == "Karts & penguins.", "the game just picked is previewed before it is saved"
+    assert (await get(plugin._cover, id="4242", logo="1", auto="1")).body == JPG + b"/img/logo/4242.png"
+
+    # a nickname no store knows still finds the game by the launcher's own name, and a picked match wins over the launcher's page and cover
+    sky = ids["Skyward Ruins"]
+    before = {g["id"]: g for g in host.state["games_library"]}[sky].get("art")
+    await send(plugin._save_overrides, {"overrides": {kart: {"name": "Friday karts"}, sky: {"match": "4242"}}})
+    assert (await get(plugin._cover, id=kart)).body == JPG + b"/img/steam/4242.jpg" and body(await get(plugin._details, id=kart, lang="en"))["genres"] == ["Racing"]
+    steam.HERO = url + "/img/gone/steam/apps/{appid}/library_hero.jpg"
+    plugin.pages = {k: v for k, v in plugin.pages.items() if not k.startswith(sky + "|")}
+    assert (await get(plugin._cover, id=sky, wide="1")).body == JPG + b"/img/header/4242.jpg", "a game without a hero picture shows its header"
+    assert (await get(plugin._cover, id=sky)).body == JPG + b"/img/steam/4242.jpg" and body(await get(plugin._details, id=sky, lang="en"))["text"] == "Karts & penguins."
+    assert before is None and {g["id"]: g for g in host.state["games_library"]}[sky]["art"], "a screen keeps the old cover for a day"
+
+    # Steam refuses for a while: the picked game keeps its pictures, and its page is asked again the next day
+    plugin.pages = {k: v for k, v in plugin.pages.items() if not k.startswith(sky + "|")}
+    plugin.store, real, steam.STORE = {}, steam.STORE, url + "/refused"
+    await get(plugin._details, id=sky, lang="en")
+    steam.STORE = real
+    page = plugin.pages[f"{sky}|en|4"]
+    assert page["keep"] == steam.MISS_KEEP and page["page"]["cover"].endswith("/4242.jpg"), page
+    plugin.offline_at = 0.0
+
+    # a page asked before the user changed the match is not kept for the new one
+    plugin.pages = {k: v for k, v in plugin.pages.items() if not k.startswith(sky + "|")}
+    online = plugin._online_page
+
+    async def slow(*args):
+        plugin.overrides = {**plugin.overrides, sky: {"match": "none"}}
+        return await online(*args)
+
+    before, plugin._online_page = plugin.overrides, slow
+    await get(plugin._details, id=sky, lang="en")
+    plugin._online_page, plugin.overrides = online, before
+    assert not any(k.startswith(sky + "|") for k in plugin.pages), "the old match's page was kept"
+
+    assert (await plugin._installed("Friday karts"))["id"] == kart == (await plugin._installed("Tux Kart Deluxe"))["id"], "a button that names the game lost it"
+
+    # two editors open at once: each sends only what it changed
+    both = await asyncio.gather(send(plugin._save_overrides, {"overrides": {coral: {"wide": other}}}), send(plugin._save_overrides, {"overrides": {sky: {"note": "Mine"}}}))
+    assert {kart, coral, sky} <= set(plugin.overrides) and all(r.status == 200 for r in both), plugin.overrides
+    assert (plugin._own_art / other).is_file()
+
+    kept = body(await send(plugin._save_overrides, {"overrides": {nowhere: {"cover": shot}, kart: None, coral: None, sky: None}}))
+    assert list(kept["overrides"]) == [nowhere] and [p.name for p in plugin._own_art.iterdir()] == [shot], "a picture no game uses stayed"
+    shown = {g["id"]: g for g in host.state["games_library"]}
+    assert shown[nowhere]["name"] == "Nowhere Game" and "auto" not in shown[nowhere]
+    plugin._decorate()
+    assert shown[nowhere]["name"] == "Nowhere Game"
+    await send(plugin._save_overrides, {"overrides": {}})
+    assert list(plugin.overrides) == [nowhere], "nothing changed, nothing lost"
+    await send(plugin._save_overrides, {"overrides": {nowhere: None}})
+    assert not list(plugin._own_art.iterdir())
 
 
 async def main():
@@ -189,6 +343,8 @@ async def main():
             return web.json_response({"new_releases": {"items": [item(5550123, "Moss &amp; Moths"), item(5550123, "Moss &amp; Moths"), item("x", "Bad"),
                                                                  item(5550456, "Soundtrack", type=6)]},
                                       "top_sellers": {"items": [item(5550789, "Quiet Keep", discounted=True, discount_percent=50)]}, "status": 1})
+        if path.startswith("/img/gone/"):
+            raise web.HTTPNotFound()
         if path.startswith("/img/"):
             return web.Response(body=JPG + path.encode(), content_type="image/jpeg")
         raise web.HTTPNotFound()
@@ -206,7 +362,7 @@ async def main():
     details.XBOX = url + "/xbox?f={family}&m={market}&l={language}"
     details.STEAM_SEARCH = url + "/search?term={term}&l={language}"
     steam.STORE = url + "/store"
-    steam.CDN = url + "/img/steam/{appid}.jpg"
+    steam.CDN, steam.HEADER = url + "/img/steam/{appid}.jpg", url + "/img/header/{appid}.jpg"
     real_ok = details.image_ok
     details.image_ok = lambda u: real_ok(u) or str(u).startswith(url + "/img/")
     GOG_GAME["_links"]["boxArtImage"]["href"] = url + "/img/gogbox.jpg"
@@ -248,6 +404,8 @@ async def main():
     launchers.epic_folders = lambda: []
     launchers.eglv2_roots = lambda: []
     launchers.gog_registry = lambda: {}
+    launchers.uninstall_entries, launchers.registry_tree = dict, lambda *a: {}
+    launchers.riot_folders = launchers.amazon_folders = launchers.itch_folders = list
 
     host = Host()
     host.http = aiohttp.ClientSession()
@@ -354,6 +512,8 @@ async def main():
             raise AssertionError(f"a picture for {missing}")
         except web.HTTPNotFound:
             pass
+
+    await overrides_tests(plugin, host, ids, calls, url)
 
     await host.http.close()
     await runner.cleanup()

@@ -3,17 +3,18 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api, photoUrl, say, type Field } from "../core/store";
 import { AppBadge, AppPicker, usePhotoUpload } from "./Fields";
+import { CoverImg, GameEditor } from "./GameEditor";
 import { Modal } from "./ui";
 
 type Program = { id: string; name: string; path: string; process: string; cover: string };
 type Lib = { id: string; name: string; sources: string[]; programs: Program[]; hidden: string[] };
-type Game = { id: string; name: string; source: string; fit?: string };
+type Game = { id: string; name: string; source: string; fit?: string; art?: string };
 type Data = { libraries: Lib[]; games: Game[] };
 
-const SOURCES = ["steam", "shortcut", "epic", "gog", "xbox", "heroic", "lutris"];
+const SOURCES = ["steam", "shortcut", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"];
 const hex = (n: number) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const pid = (p: Program) => `custom:${p.id}`;
-const coverRoute = (id: string) => `/p/games/cover?id=${encodeURIComponent(id)}`;
+const coverRoute = (id: string, v?: string) => `/p/games/cover?id=${encodeURIComponent(id)}${v ? `&v=${v}` : ""}`;
 
 // A cover just uploaded is one of DashHub's photos; once saved, the library keeps its own copy and serves it.
 function useCover(p: Program | undefined, fallback: string) {
@@ -71,6 +72,7 @@ export function GameLibrariesField({ field: f, value, set }: { field: Field & { 
 					data={data}
 					programsOnly={!!f.programs}
 					onClose={() => setOpen(false)}
+					onEdited={load}
 					onSaved={(next, made) => {
 						setData(next);
 						const kept = chosen.filter((id) => next.libraries.some((l) => l.id === id));
@@ -84,11 +86,12 @@ export function GameLibrariesField({ field: f, value, set }: { field: Field & { 
 	);
 }
 
-function LibraryManager({ base, data, programsOnly, onClose, onSaved }: { base: string; data: Data; programsOnly: boolean; onClose: () => void; onSaved: (d: Data, made?: string) => void }) {
+function LibraryManager({ base, data, programsOnly, onClose, onEdited, onSaved }: { base: string; data: Data; programsOnly: boolean; onClose: () => void; onEdited: () => void; onSaved: (d: Data, made?: string) => void }) {
 	const [libs, setLibs] = useState<Lib[]>(() => structuredClone(data.libraries));
 	const [sel, setSel] = useState<string | null>(data.libraries[0]?.id ?? null);
 	const [saving, setSaving] = useState(false);
 	const [made, setMade] = useState<string>();
+	const [editing, setEditing] = useState<string | null>(null);
 	const dirty = JSON.stringify(libs) !== JSON.stringify(data.libraries);
 	const lib = libs.find((l) => l.id === sel) ?? null;
 	const patch = (next: Partial<Lib>) => setLibs((all) => all.map((l) => (l.id === sel ? { ...l, ...next } : l)));
@@ -154,7 +157,7 @@ function LibraryManager({ base, data, programsOnly, onClose, onSaved }: { base: 
 					</button>
 				</nav>
 				{lib ? (
-					<LibraryEditor key={lib.id} lib={lib} games={data.games} programsOnly={programsOnly} patch={patch} remove={remove} />
+					<LibraryEditor key={lib.id} lib={lib} games={data.games} programsOnly={programsOnly} patch={patch} remove={remove} edit={setEditing} />
 				) : (
 					<div class="gl-empty">
 						<Icon name={programsOnly ? "app" : "gamepad"} size={32} />
@@ -166,11 +169,12 @@ function LibraryManager({ base, data, programsOnly, onClose, onSaved }: { base: 
 					</div>
 				)}
 			</div>
+			{editing && <GameEditor base={base} start={editing} onClose={() => setEditing(null)} onSaved={onEdited} />}
 		</Modal>
 	);
 }
 
-function LibraryEditor({ lib, games, programsOnly, patch, remove }: { lib: Lib; games: Game[]; programsOnly: boolean; patch: (p: Partial<Lib>) => void; remove: () => void }) {
+function LibraryEditor({ lib, games, programsOnly, patch, remove, edit }: { lib: Lib; games: Game[]; programsOnly: boolean; patch: (p: Partial<Lib>) => void; remove: () => void; edit: (id: string) => void }) {
 	const [picking, setPicking] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const name = useRef<HTMLInputElement>(null);
@@ -275,6 +279,11 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove }: { lib: Lib; 
 											<Icon name={off ? "eye-off" : "eye"} size={14} />
 										</span>
 									</button>
+									{games.some((x) => x.id === g.id) && (
+										<button type="button" class="gl-pencil" aria-label={t("games.edit_game", { name: g.name })} title={t("games.edit_game", { name: g.name })} onClick={() => edit(g.id)}>
+											<Icon name="edit" size={14} />
+										</button>
+									)}
 								</li>
 							);
 						})}
@@ -311,10 +320,10 @@ function LibraryEditor({ lib, games, programsOnly, patch, remove }: { lib: Lib; 
 }
 
 function Art({ game, program }: { game: Game; program?: Program }) {
-	const [src, fail] = useCover(program, coverRoute(game.id));
+	const [src, fail] = useCover(program, coverRoute(game.id, game.art));
 	return (
-		<span class={`gl-art${game.fit === "logo" || (program && !program.cover) ? " logo" : ""}`} aria-hidden="true">
-			{src ? <img key={src} src={src} alt="" loading="lazy" decoding="async" onError={fail} /> : <span>{(game.name || "?").slice(0, 1).toUpperCase()}</span>}
+		<span class="gl-art" aria-hidden="true">
+			{src ? <CoverImg key={src} src={src} logo={!program?.cover && game.fit === "logo"} onError={fail} /> : <span>{(game.name || "?").slice(0, 1).toUpperCase()}</span>}
 		</span>
 	);
 }

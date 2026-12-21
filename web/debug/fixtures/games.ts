@@ -29,6 +29,8 @@ const make: MakeFixture = (T) => {
 			"/p/games/games": games(12, false).map((g) => ({ value: g.id, label: g.name, icon: "gamepad" })),
 			"/p/games/details": {
 				genres: ["Puzzle", "Co-op", "Adventure"],
+				stars: 4,
+				note: "Stuck in chamber 14. Try the blue gel on the ceiling first.",
 				released: "18 Apr, 2011",
 				developer: "Northwind Studio",
 				score: 95,

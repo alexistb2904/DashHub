@@ -43,7 +43,8 @@ DATA = _data_dir()
 PLUGINS = BUNDLE / "plugins"
 USER_PLUGINS = DATA / "extensions"
 # bundled extensions whose folder is not their id
-FOLDERS = dict.fromkeys(("games", "steam", "epic", "gog", "xbox", "heroic", "lutris"), "game_launcher")
+FOLDERS = dict.fromkeys(("games", "steam", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"),
+                        "game_launcher")
 
 
 def bundled(pid):

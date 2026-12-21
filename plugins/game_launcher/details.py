@@ -5,6 +5,7 @@ import base64
 import html
 import json
 import re
+import unicodedata
 from urllib.parse import quote, urlencode, urlsplit
 
 GOG_PRODUCT = "https://api.gog.com/products/{id}?expand=description,screenshots&locale={locale}"
@@ -33,7 +34,9 @@ DISCOVER_GENRES = {"action": 19, "adventure": 21, "rpg": 122, "strategy": 9, "si
 DISCOVER_MODES = {"solo": 4182, "coop": 1685, "multi": 3859}
 STEAM_SEARCH = "https://store.steampowered.com/api/storesearch/?term={term}&l={language}&cc=US"
 IMAGE_HOSTS = (".steamstatic.com", ".akamaihd.net", ".gog-statics.com", ".gog.com", ".epicgames.com", ".unrealengine.com",
-               ".s-microsoft.com")
+               ".s-microsoft.com", ".steamgriddb.com")
+GRIDDB = "https://www.steamgriddb.com/api/v2"
+GRIDDB_ART = {"cover": "/grids/game/{id}?dimensions=600x900", "wide": "/heroes/game/{id}", "logo": "/logos/game/{id}"}
 MARKETS = {"en": "US", "fr": "FR", "de": "DE", "es": "ES", "it": "IT", "pt": "BR", "nl": "NL", "pl": "PL", "ru": "RU", "uk": "UA",
            "tr": "TR", "ja": "JP", "zh": "CN", "ko": "KR", "id": "ID", "nb": "NO"}
 
@@ -104,13 +107,68 @@ def same_name(name):
     return re.sub(r"[^\w]+", " ", re.sub(r"[™®©]", "", str(name or ""))).strip().casefold()
 
 
+# Words a store adds after a game's title for one of its versions: "GOTY Edition", "Director's Cut", "Remastered"...
+EDITION = re.compile(r"(?: (?:goty|game of the year|definitive|deluxe|complete|enhanced|ultimate|gold|special|anniversary|collectors|digital|"
+                     r"standard|premium|legendary|remastered|directors cut|hd|edition|version))+$")
+NAMED_EDITION = re.compile(r"(?: (?:edition|version))+$")
+# Names a publisher puts before a title, which a launcher often leaves out
+AUTHOR = re.compile(r"^(?:tom clancys|sid meiers) (?=\w)")
+ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "xi": "11", "xii": "12", "xiii": "13",
+         "xiv": "14", "xv": "15", "xvi": "16"}
+
+
+def title_key(name, level=0):
+    """A title the way stores write it in so many ways: accents, ™, apostrophes and "&" left out. Level 1 also drops a leading
+    "The" or "Tom Clancy's", a year in brackets and a last "Edition", and reads a Roman numeral as a number. Level 2 drops every edition word."""
+    # before NFKD, which spells ™ as "TM"
+    text = re.sub(r"[™®©'’`]", "", str(name or ""))
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).replace("&", " and ")
+    if level:
+        text = re.sub(r"\(\s*(?:19|20)\d\d\s*\)", " ", text)
+    words = re.sub(r"[\W_]+", " ", text).casefold().split()
+    if not level:
+        return " ".join(words)
+    words = [ROMAN.get(w, w) for w in words]
+    words = " ".join(words[1:] if words[:1] == ["the"] and len(words) > 1 else words)
+    return (EDITION if level > 1 else NAMED_EDITION).sub("", AUTHOR.sub("", words)) or words
+
+
+def steam_results(found):
+    items = (found.get("items") or []) if isinstance(found, dict) else []
+    return [(str(i["id"]), plain(i.get("name"), 120)) for i in items if isinstance(i, dict) and i.get("type") == "app" and re.fullmatch(r"\d{1,10}", str(i.get("id", "")))]
+
+
 def steam_match(found, name):
-    """The app id Steam's store search gives for this exact name, or None: a near match could be another game."""
-    want = same_name(name)
-    for item in (found.get("items") or []) if isinstance(found, dict) else []:
-        if isinstance(item, dict) and item.get("type") == "app" and same_name(item.get("name")) == want and str(item.get("id", "")).isdigit():
-            return str(item["id"])
+    """The app id Steam's store search gives for this name."""
+    return best(steam_results(found), name)
+
+
+def best(results, name):
+    """The id of the (id, title) that is this game: the same title first, else the only one that differs by its edition, a "The"
+    or a numeral. Two of those is no match, since a near match could be another game."""
+    for level in (0, 1, 2):
+        want = title_key(name, level)
+        hits = list(dict.fromkeys(appid for appid, title in results if want and title_key(title, level) == want))
+        if hits and (len(hits) == 1 or not level):
+            return hits[0]
     return None
+
+
+def griddb_match(found, name):
+    """The SteamGridDB game of this name, from its search."""
+    items = (found.get("data") or []) if isinstance(found, dict) and found.get("success") else []
+    return best([(str(i["id"]), plain(i.get("name"), 120)) for i in items if isinstance(i, dict) and re.fullmatch(r"\d{1,10}", str(i.get("id", "")))], name)
+
+
+def griddb_url(found):
+    """The first picture of a SteamGridDB list, only from its own image hosts."""
+    items = (found.get("data") or []) if isinstance(found, dict) and found.get("success") else []
+    return next((i["url"] for i in items if isinstance(i, dict) and image_ok(i.get("url"))), None)
+
+
+def steam_choices(found):
+    """A Steam store search as the editor's list to pick the right game from."""
+    return [{"value": appid, "label": title} for appid, title in steam_results(found) if title][:10]
 
 
 def pegi(age):

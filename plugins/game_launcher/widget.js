@@ -1,9 +1,9 @@
 const { html, hooks, state, registerWidget, run, Icon, Empty, openSheet, closeSheet, t, locale, editing, useCoverGrid, now } = window.DashHub;
 
 const games = () => state.value.games;
-const BRANDS = ["steam", "epic", "gog", "xbox", "heroic", "lutris"];
+const BRANDS = ["steam", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"];
 const brand = (source, other) => (BRANDS.includes(source) ? source : other);
-const cover = (id) => `/p/games/cover?id=${encodeURIComponent(id)}`;
+const cover = (id, v) => `/p/games/cover?id=${encodeURIComponent(id)}${v ? `&v=${v}` : ""}`;
 const day = (ts) => new Date(ts * 1000).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 const FEATURES = { solo: "user", multi: "group", coop: "user-add", crossplay: "devices", achievements: "trophy", cloud: "cloud", controller: "gamepad", vr: "eye" };
 const lang = () => locale().split("-")[0];
@@ -39,7 +39,7 @@ function Cover({ game, cls, src, fallback }) {
     <span class=${`steam-cover ${game.fit === "logo" ? "logo" : ""} ${cls ?? ""}`} aria-hidden="true">
       ${game.fit === "logo" && html`<span class="steam-cover-mark">${(game.name || "?").slice(0, 1).toUpperCase()}</span>`}
       <span class="steam-cover-name" data-fit="0.6">${game.name}</span>
-      <img src=${src ?? cover(game.id)} alt="" loading="lazy" decoding="async"
+      <img src=${src ?? cover(game.id, game.art)} alt="" loading="lazy" decoding="async"
         onError=${(e) => {
           const img = e.currentTarget;
           if (fallback && !img.dataset.fallback) {
@@ -127,6 +127,14 @@ function SheetLayout({ backdrop, art, title, main, stats, actions, page }) {
         <h2 class="sheet-title">${title}</h2>
         ${more.length > 0 && html`<div class="steam-actions">${more}</div>`}
         <div class="steam-about">
+          ${(page.stars > 0 || page.note) && html`
+            <section class="steam-mine" aria-label=${t("games.your_note")}>
+              ${page.stars > 0 && html`
+                <span class="steam-stars" role="img" aria-label=${t("games.your_rating", { n: page.stars })}>
+                  ${[1, 2, 3, 4, 5].map((n) => html`<i key=${n} class=${n <= page.stars ? "on" : ""}><${Icon} name=${n <= page.stars ? "star-fill" : "star"} size=${18} /></i>`)}
+                </span>`}
+              ${page.note && html`<p>${page.note}</p>`}
+            </section>`}
           ${(page.score || rating || page.age || page.genres?.length > 0) && html`
             <ul class="steam-tags">
               ${page.score && html`<li class="steam-score">Metacritic ${page.score}</li>`}
@@ -166,7 +174,7 @@ function GameSheet({ w, id, close }) {
   const act = (name) => !editing.value && run(w, name, { game: game.id });
   return html`
     <${SheetLayout} page=${page} title=${game.name}
-      backdrop=${html`<${Backdrop} key=${`b${game.id}`} src=${cover(game.id)} />`}
+      backdrop=${html`<${Backdrop} key=${`b${game.id}`} src=${cover(game.id, game.art)} />`}
       art=${html`<${Cover} key=${game.id} game=${game} cls="steam-game-cover" />`}
       main=${running
         ? html`<button class="steam-play steam-stop" onClick=${() => act("games.stop")}><${Icon} name="stop" size=${26} />${t("games.stop")}</button>`
@@ -287,7 +295,7 @@ function PickSheet({ w, pool, close }) {
   const custom = game.source === "custom";
   return html`
     <div class="sheet-body steam-pick">
-      <${Backdrop} key=${`p${game.id}`} src=${cover(game.id)} />
+      <${Backdrop} key=${`p${game.id}`} src=${cover(game.id, game.art)} />
       <div class="steam-pick-card" key=${game.id}>
         <${Cover} game=${game} cls="steam-pick-cover" />
       </div>
@@ -401,6 +409,16 @@ function Continue({ w }) {
   return html`<${ContinueCard} key=${game.id} w=${w} game=${game} running=${s.running_id === game.id} since=${s.running_since} />`;
 }
 
+// The game's logo over its wide art, as launchers show it, and its name until a logo loads or when it has none.
+function Title({ game }) {
+  const [logo, setLogo] = hooks.useState("wait");
+  return html`
+    ${logo !== "none" && html`
+      <img class=${`steam-continue-logo${logo === "wait" ? " wait" : ""}`} src=${`${cover(game.id, game.art)}&logo=1`} alt=${game.name} decoding="async"
+        onLoad=${() => setLogo("shown")} onError=${() => setLogo("none")} />`}
+    ${logo !== "shown" && html`<b>${game.name}</b>`}`;
+}
+
 function ContinueCard({ w, game, running, since }) {
   const [art, setArt] = hooks.useState(true);
   useTick(running && since > 0);
@@ -412,12 +430,12 @@ function ContinueCard({ w, game, running, since }) {
   return html`
     <div class=${`steam-continue${art ? "" : " no-art"}${running ? " on" : ""}`}>
       ${art
-        ? html`<img class="steam-continue-art" src=${`${cover(game.id)}&wide=1`} alt="" decoding="async" onError=${() => setArt(false)} />`
-        : html`<${Backdrop} src=${cover(game.id)} cls="steam-continue-blur" /><${Cover} game=${game} cls="steam-continue-cover" />`}
+        ? html`<img class="steam-continue-art" src=${`${cover(game.id, game.art)}&wide=1`} alt="" decoding="async" onError=${() => setArt(false)} />`
+        : html`<${Backdrop} src=${cover(game.id, game.art)} cls="steam-continue-blur" /><${Cover} game=${game} cls="steam-continue-cover" />`}
       <button class="steam-continue-open" aria-label=${game.name} onClick=${() => !editing.value && openSheet(GameSheet, { w, id: game.id })} />
       <div class="steam-continue-text">
         <small>${running ? t("games.playing_now") : `${t("games.last_played")} · ${ago(game.last)}`}</small>
-        <b>${game.name}</b>
+        <${Title} key=${`${game.id}${game.art ?? ""}`} game=${game} />
         <span class="steam-continue-meta">
           ${running && since > 0 && html`<span class="steam-continue-session">${t("games.this_session", { time: clock(clockNow() - since) })}</span>`}
           ${game.minutes > 0 && html`<span>${t("games.in_total", { time: playtime(game.minutes) })}</span>`}

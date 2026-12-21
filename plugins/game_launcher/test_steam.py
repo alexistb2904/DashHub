@@ -326,7 +326,7 @@ async def main():
     url = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}"
     fake.avatar_base = url
     steam.API = url
-    steam.CDN = url + "/cdn/{appid}/library_600x900.jpg"
+    steam.CDN, steam.HEADER = url + "/cdn/{appid}/library_600x900.jpg", url + "/none/{appid}/header.jpg"
     steam.STORE = url + "/store"
     steam.avatar_ok = lambda u: u.startswith(url + "/avatar/")
     opened = []

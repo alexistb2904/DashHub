@@ -9,6 +9,7 @@ import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "
 import { editorPlugins } from "./catalog";
 import { CodeField } from "./Code";
 import { DevicesField } from "./DevicesField";
+import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
 import { ActionList, CondList, States, type Cond } from "./Logic";
@@ -436,6 +437,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 		return (
 			<>
 				<DevicesField field={f} />
+	if (f.kind === "gameedit") return <GameEditField field={f} />;
 				{f.help && <span class="hint">{linked(f.help)}</span>}
 			</>
 		);
@@ -992,7 +994,7 @@ function ConditionField({ value, set }: { value?: Cond; set: (v: unknown) => voi
 	);
 }
 
-function ListField({ value, options, set }: { value: string[]; options: Option[]; set: (v: string[]) => void }) {
+export function ListField({ value, options, set }: { value: string[]; options: Option[]; set: (v: string[]) => void }) {
 	return (
 		<>
 			{value.length > 0 && (
