@@ -30,6 +30,7 @@ import {
 } from "../core/store";
 import { plainColor } from "../core/theme";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
+import { cpuTemperatureSetup } from "./cpuTemperature";
 import { readManifest, settingValues, sharedPaths } from "./htmlManifest";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
@@ -883,13 +884,34 @@ export function Bar({ label, text, short, ratio, alert = 0.85 }: { label: string
 }
 
 function Gauge({ w, data }: WidgetProps) {
-	const value = resolve(data ?? state.value, w.path ?? "");
+	const readings = data ?? state.value;
+	const value = resolve(readings, w.path ?? "");
 	const raw = Number(value ?? 0);
 	const max = Number(w.max) || 100;
 	const unavailable = w.unit === "°C" && (value == null || !Number.isFinite(raw));
+	const cpuTemp = w.path === "system.cpu_temp" || w.path === "hwinfo.cpu_temp";
+	const missingCpuTemp = cpuTemp && (value == null || !Number.isFinite(raw));
+	const setup = missingCpuTemp ? cpuTemperatureSetup(w, readings.system?.platform) : undefined;
+	if (setup) {
+		return (
+			<div class="cpu-temperature-empty" title={setup.hint}>
+				<span class="cpu-temperature-name">{w.label || w.path}</span>
+				<span class="cpu-temperature-status">
+					<Icon name="alert" size={14} />
+					<strong>{t("hub.cpu_temperature_unavailable")}</strong>
+				</span>
+				<span class="cpu-temperature-sources">{setup.sources.join(" · ")}</span>
+			</div>
+		);
+	}
 	return (
 		<div class="bars">
-			<Bar label={w.label || w.path} text={unavailable ? "—" : `${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim()} ratio={unavailable ? 0 : raw / max} alert={(Number(w.alert) || 85) / 100} />
+			<Bar
+				label={w.label || w.path}
+				text={missingCpuTemp ? t("hub.cpu_temperature_unavailable") : unavailable ? "—" : `${Math.round(raw * 10) / 10} ${w.unit ?? ""}`.trim()}
+				ratio={unavailable || missingCpuTemp ? 0 : raw / max}
+				alert={(Number(w.alert) || 85) / 100}
+			/>
 		</div>
 	);
 }

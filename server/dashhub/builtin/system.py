@@ -426,6 +426,7 @@ class System(Plugin):
             self.net = (now, counters, cards)
         drives = disks()
         out = {
+            "platform": sys.platform,
             "cpu": round(psutil.cpu_percent(None)),
             "ram": round(mem.percent),
             "ram_used": round(mem.used / GB, 1),
@@ -547,6 +548,12 @@ class System(Plugin):
             snapshot = await asyncio.to_thread(hwinfo.sample)
             if "cpu_temp" in snapshot:
                 values["cpu_temp"] = snapshot["cpu_temp"]
+        if "cpu_temp" not in values:
+            from ..windows.sensor_exports import cpu_temperature
+
+            temp = await asyncio.to_thread(cpu_temperature)
+            if temp is not None:
+                values["cpu_temp"] = temp
         return values
 
     async def _extras(self, out):

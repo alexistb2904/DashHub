@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "Sumber eksternal",
+	"hub.cpu_temperature_source": "Sumber suhu",
+	"hub.cpu_temperature_unavailable": "Tidak tersedia",
+	"hub.cpu_temperature_windows_setup": "Jalankan LibreHardwareMonitor atau OpenHardwareMonitor, aktifkan berbagi sensor CPU di AIDA64, atau aktifkan Shared Memory Support di HWiNFO dan ekstensi DashHub-nya.",
+	"hub.cpu_temperature_linux_setup": "Di Linux, kernel harus menyediakan sensor suhu CPU melalui hwmon, misalnya coretemp (Intel) atau k10temp (AMD).",
+	"hub.cpu_temperature_macos_setup": "macOS menggunakan Apple SMC. Pembacaan tersedia pada model yang menyediakan sensor suhu CPU yang kompatibel.",
 	"hub.permission_request": "Permintaan izin",
 	"hub.permission_needed": "Perlu izin",
 	"hub.hide_banner": "Sembunyikan banner",

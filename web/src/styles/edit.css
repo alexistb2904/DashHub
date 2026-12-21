@@ -340,6 +340,20 @@ button.save:hover {
 	font-size: 12px;
 }
 
+.lib-cpu-source {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.lib-text > .lib-cpu-hint {
+	white-space: normal;
+}
+
+.lib-cpu-source .icon {
+	flex: none;
+}
+
 .stage {
 	grid-area: stage;
 	display: flex;
@@ -8857,6 +8871,22 @@ button.sm-key:active {
 
 .sd-note .icon {
 	flex: none;
+}
+
+.insp-cpu-source {
+	margin: 0 16px 14px;
+	color: var(--text);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.insp-cpu-source > .icon {
+	margin-block-start: 1px;
+}
+
+.insp-cpu-source p {
+	margin: 3px 0 0;
+	color: var(--text-2);
 }
 
 .sd-badge {

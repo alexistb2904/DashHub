@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "Ekstern sensorkilde",
+	"hub.cpu_temperature_source": "Temperaturkilde",
+	"hub.cpu_temperature_unavailable": "Utilgjengelig",
+	"hub.cpu_temperature_windows_setup": "Start LibreHardwareMonitor eller OpenHardwareMonitor, del CPU-sensorene i AIDA64 eller slå på Shared Memory Support i HWiNFO og DashHub-utvidelsen.",
+	"hub.cpu_temperature_linux_setup": "På Linux må kjernen eksponere en CPU-temperatursensor via hwmon, for eksempel coretemp (Intel) eller k10temp (AMD).",
+	"hub.cpu_temperature_macos_setup": "macOS bruker Apple SMC. Målingen er tilgjengelig på modeller som eksponerer en kompatibel CPU-temperatursensor.",
 	"hub.permission_request": "Tillatelsesforespørsel",
 	"hub.permission_needed": "Tillatelse kreves",
 	"hub.hide_banner": "Skjul banner",

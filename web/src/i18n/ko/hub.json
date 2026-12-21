@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "외부 센서 소스",
+	"hub.cpu_temperature_source": "온도 소스",
+	"hub.cpu_temperature_unavailable": "사용할 수 없음",
+	"hub.cpu_temperature_windows_setup": "LibreHardwareMonitor 또는 OpenHardwareMonitor를 실행하거나 AIDA64에서 CPU 센서 공유를 켜거나 HWiNFO의 Shared Memory Support와 DashHub 확장 기능을 활성화하세요.",
+	"hub.cpu_temperature_linux_setup": "Linux에서는 커널이 hwmon을 통해 coretemp(Intel) 또는 k10temp(AMD) 같은 CPU 온도 센서를 제공해야 합니다.",
+	"hub.cpu_temperature_macos_setup": "macOS에서는 Apple SMC를 사용합니다. 호환되는 CPU 온도 센서를 제공하는 모델에서 측정할 수 있습니다.",
 	"hub.permission_request": "권한 요청",
 	"hub.permission_needed": "권한 필요",
 	"hub.hide_banner": "배너 숨기기",

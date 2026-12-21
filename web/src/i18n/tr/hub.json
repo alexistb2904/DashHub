@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "Harici kaynak",
+	"hub.cpu_temperature_source": "Sıcaklık kaynağı",
+	"hub.cpu_temperature_unavailable": "Kullanılamıyor",
+	"hub.cpu_temperature_windows_setup": "LibreHardwareMonitor veya OpenHardwareMonitor’u çalıştırın, AIDA64’te CPU sensörlerini paylaşın ya da HWiNFO’da Shared Memory Support’u ve DashHub uzantısını etkinleştirin.",
+	"hub.cpu_temperature_linux_setup": "Linux’ta çekirdek, hwmon üzerinden coretemp (Intel) veya k10temp (AMD) gibi bir CPU sıcaklık sensörü sunmalıdır.",
+	"hub.cpu_temperature_macos_setup": "macOS, Apple SMC’yi kullanır. Ölçüm, uyumlu bir CPU sıcaklık sensörü sunan modellerde kullanılabilir.",
 	"hub.permission_request": "İzin isteği",
 	"hub.permission_needed": "İzin gerekiyor",
 	"hub.hide_banner": "Afişi gizle",

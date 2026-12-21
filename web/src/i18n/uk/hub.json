@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "Зовнішнє джерело",
+	"hub.cpu_temperature_source": "Джерело температури",
+	"hub.cpu_temperature_unavailable": "Недоступно",
+	"hub.cpu_temperature_windows_setup": "Запустіть LibreHardwareMonitor або OpenHardwareMonitor, увімкніть експорт датчиків ЦП в AIDA64 або увімкніть Shared Memory Support у HWiNFO та його розширення в DashHub.",
+	"hub.cpu_temperature_linux_setup": "У Linux ядро має надавати датчик температури ЦП через hwmon, наприклад coretemp (Intel) або k10temp (AMD).",
+	"hub.cpu_temperature_macos_setup": "У macOS використовується Apple SMC. Покази доступні на моделях, що надають сумісний датчик температури ЦП.",
 	"hub.permission_request": "Запит дозволу",
 	"hub.permission_needed": "Потрібен дозвіл",
 	"hub.hide_banner": "Сховати банер",

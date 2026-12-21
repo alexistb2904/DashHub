@@ -76,6 +76,12 @@ def aida():
            b"<volt><id>VCPU</id><label>CPU Voltage</label><value>1.3</value></volt>")
     parsed = sensor_exports.parse_aida(raw + b"\0")
     assert parsed == [("TCPUPKG", "CPU Package", 51, "°C"), ("FCPU", "CPU Fan", 0, "rpm")]
+    cpu = b"<temp><id>TCPU</id><label>CPU</label><value>67</value></temp>"
+    board = b"<temp><id>TMOBO</id><label>Motherboard</label><value>95</value></temp>"
+    with patch.object(sensor_exports, "aida_snapshot", side_effect=[raw + cpu + board + b"\0", cpu + b"\0", board + b"\0"]):
+        assert sensor_exports.cpu_temperature() == 51
+        assert sensor_exports.cpu_temperature() == 67
+        assert sensor_exports.cpu_temperature() is None
     assert len(plugin.aida_rows(raw + b"\0")) == 2
     assert not sensor_exports.parse_aida(raw)
     assert not sensor_exports.parse_aida(b"<!DOCTYPE readings>" + raw + b"\0")

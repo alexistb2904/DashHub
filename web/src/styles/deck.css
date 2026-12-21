@@ -1708,6 +1708,63 @@ button {
 	color: var(--accent-hi);
 }
 
+.cpu-temperature-empty {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: safe center;
+	gap: 4px;
+	padding: 10px 12px;
+}
+
+.cpu-temperature-empty > span {
+	flex-shrink: 0;
+}
+
+.cpu-temperature-name {
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cpu-temperature-status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text);
+	font-size: 14px;
+	line-height: 1.2;
+}
+
+.cpu-temperature-status .icon {
+	flex: none;
+	color: var(--warn);
+}
+
+.cpu-temperature-sources {
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+@container (max-height: 98px) {
+	.cpu-temperature-empty {
+		gap: 2px;
+		padding-block: 5px;
+	}
+}
+
+@container (max-height: 76px) or (max-width: 140px) {
+	.cpu-temperature-sources {
+		display: none;
+	}
+}
+
 @container (max-width: 150px) {
 	.clock,
 	.value {

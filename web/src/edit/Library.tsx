@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { CORE_WIDGETS, widgetFor } from "../core/registry";
-import { accentOf, actionMeta, deck, hosting, light, plugins, type PluginInfo, type Widget } from "../core/store";
+import { accentOf, actionMeta, deck, hosting, light, plugins, readings, scoped, type PluginInfo, type Widget } from "../core/store";
 import { tileStyle } from "../deck/Deck";
+import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
 import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
 import { fuzzy } from "./search";
@@ -434,12 +435,14 @@ export function Library() {
 		);
 	};
 
+	const cpuPlatform = scoped(readings(), currentPage()?.machine).system?.platform;
 	const rows = (c: Category, shared = sharedBadge(c)) => (
 		<ul class="lib-rows">
 			{c.items.map((i) => {
 				const on = favoriteItems.has(i);
 				const own = keys ? badgeOf(i.base.type) : "";
 				const badge = own === shared ? "" : own;
+				const cpuSetup = cpuTemperatureSetup(i.base, cpuPlatform);
 				const label = t(on ? "editor.remove_name_from_favorites" : "editor.add_name_to_favorites", { name: i.label });
 				return (
 					<li key={i.key} class="lib-row">
@@ -456,8 +459,10 @@ export function Library() {
 							<Thumb w={i.base.w} h={i.base.h} icon={i.icon} />
 							<span class="lib-text">
 								<span>{i.label}</span>
-								<span class="lib-hint">
-									{badge ? (
+								<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
+									{cpuSetup ? (
+										<span class="lib-cpu-source" title={cpuSetup.hint}><Icon name="info" size={12} />{cpuSetup.label}</span>
+									) : badge ? (
 										<span class="sd-badge">{badge}</span>
 									) : c.mixed ? (
 										`${i.from} · ${i.hint}`

@@ -76,3 +76,13 @@ def aida_snapshot(name=MAPPING):
                 k.UnmapViewOfFile(view)
     finally:
         k.CloseHandle(handle)
+
+
+def cpu_temperature():
+    try:
+        rows = parse_aida(aida_snapshot())
+    except OSError:
+        return None
+    temps = {ident: value for ident, _, value, unit in rows if unit == "°C" and 0 < value < 150}
+    packages = [value for ident, value in temps.items() if re.fullmatch(r"TCPU\d*PKG", ident)]
+    return max(packages, default=temps.get("TCPU"))

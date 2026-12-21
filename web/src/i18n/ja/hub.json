@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "外部センサーソース",
+	"hub.cpu_temperature_source": "温度の取得元",
+	"hub.cpu_temperature_unavailable": "利用不可",
+	"hub.cpu_temperature_windows_setup": "LibreHardwareMonitor または OpenHardwareMonitor を起動するか、AIDA64 で CPU センサーを共有するか、HWiNFO の Shared Memory Support と DashHub 拡張機能を有効にしてください。",
+	"hub.cpu_temperature_linux_setup": "Linux ではカーネルが hwmon 経由で coretemp（Intel）や k10temp（AMD）などの CPU 温度センサーを公開する必要があります。",
+	"hub.cpu_temperature_macos_setup": "macOS では Apple SMC を使用します。対応する CPU 温度センサーを公開するモデルで測定できます。",
 	"hub.permission_request": "許可のリクエスト",
 	"hub.permission_needed": "許可が必要です",
 	"hub.hide_banner": "バナーを隠す",

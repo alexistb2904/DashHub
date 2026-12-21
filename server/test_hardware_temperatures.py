@@ -137,6 +137,8 @@ asyncio.run(windows_gpus())
 
 
 async def monitor_priority():
+    from dashhub.windows import sensor_exports
+
     sensor = SimpleNamespace(folder=None, sample=lambda: {"cpu_temp": 48.5})
     obj = object.__new__(system.System)
     obj.host = SimpleNamespace(plugins={"hwinfo": sensor}, enabled=lambda p: True)
@@ -145,8 +147,11 @@ async def monitor_priority():
         assert await obj._windows_hardware() == {"cpu_temp": 48.5, "cpu_watts": 29}
     with patch.object(system, "readable_hwinfo", return_value=None):
         assert await obj._windows_hardware() == {"cpu_temp": 56, "cpu_watts": 29}
-        obj.monitor.read = dict
-        assert await obj._windows_hardware() == {}
+        obj.monitor.read = lambda: {"cpu_watts": 29}
+        with patch.object(sensor_exports, "cpu_temperature", return_value=51.5):
+            assert await obj._windows_hardware() == {"cpu_temp": 51.5, "cpu_watts": 29}
+        with patch.object(sensor_exports, "cpu_temperature", return_value=None):
+            assert await obj._windows_hardware() == {"cpu_watts": 29}
 
 
 asyncio.run(monitor_priority())

@@ -1,4 +1,10 @@
 {
+	"hub.cpu_temperature_external_source": "外部传感器来源",
+	"hub.cpu_temperature_source": "温度来源",
+	"hub.cpu_temperature_unavailable": "不可用",
+	"hub.cpu_temperature_windows_setup": "请运行 LibreHardwareMonitor 或 OpenHardwareMonitor，启用 AIDA64 的 CPU 传感器共享，或启用 HWiNFO 的 Shared Memory Support 和对应的 DashHub 扩展。",
+	"hub.cpu_temperature_linux_setup": "Linux 内核需要通过 hwmon 提供 CPU 温度传感器，例如 coretemp（Intel）或 k10temp（AMD）。",
+	"hub.cpu_temperature_macos_setup": "macOS 使用 Apple SMC。只有提供兼容 CPU 温度传感器的机型才能读取温度。",
 	"hub.permission_request": "权限请求",
 	"hub.permission_needed": "需要权限",
 	"hub.hide_banner": "隐藏横幅",
