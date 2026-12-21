@@ -9,13 +9,15 @@ from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
 from dashhub import paths
+from dashhub.companion import clean_screen
 from dashhub.display_failover import READY_MARKER, READY_PATH, origin
 from dashhub.routes.base import guard
-from dashhub.routes.preferences import put_settings
+from dashhub.routes.preferences import _casts, put_settings
 from dashhub.web import display_ready, manifest
 
 HOST = "192.168.3.8:8770"
 PEER = "http://192.168.3.9:8770"
+OVERRIDE = "http://192.168.3.12:8770"
 SCREEN = "192.168.3.10"
 
 
@@ -63,6 +65,35 @@ async def main():
         assert '"display_failover": "' + PEER + '"' in meta.text
         other = await call("/api/manifest", source=None, ip="192.168.3.11", handler=manifest)
         assert "display_failover" not in other.text
+        errors = []
+        cast, = _casts([{"ip": SCREEN, "display_failover": OVERRIDE + "/"}], errors)
+        assert not errors and cast["display_failover"] == OVERRIDE
+        companion = clean_screen({"display_failover": OVERRIDE + "/"})
+        assert companion["display_failover"] == OVERRIDE
+        client = {"ip": SCREEN, "can": "view", **companion}
+        rules = [
+            {"casts": [cast]},
+            {"_companion_screen": lambda ip: client if ip == SCREEN else None},
+            {"clients": [client]},
+        ]
+        for rule in rules:
+            settings.update({"casts": [], "clients": [], "_companion_screen": None, **rule})
+            assert (await call(READY_PATH)).status == 403
+            assert (await call(READY_PATH, source=OVERRIDE)).headers["Access-Control-Allow-Origin"] == OVERRIDE
+            meta = await call("/api/manifest", source=None, handler=manifest)
+            assert json.loads(meta.text)["display_failover"] == OVERRIDE
+
+        inherited = "192.168.3.11"
+        settings["clients"].append({"ip": inherited, "can": "view"})
+        meta = await call("/api/manifest", source=None, ip=inherited, handler=manifest)
+        assert json.loads(meta.text)["display_failover"] == PEER
+        settings["display_failover"] = ""
+        assert (await call(READY_PATH, source=OVERRIDE)).status == 200
+        assert (await call(READY_PATH, ip=inherited)).status == 403
+
+        settings["display_failover"] = PEER
+        settings["clients"] = [{"ip": SCREEN, "can": "view", "display_failover": ""}]
+        assert (await call(READY_PATH)).status == 200
         settings["display_failover"] = ""
         assert (await call(READY_PATH)).status == 403
 
@@ -71,7 +102,7 @@ async def test_settings():
     with TemporaryDirectory() as folder, patch.object(paths, "SETTINGS", Path(folder) / "settings.json"):
         paths.write_json(paths.SETTINGS, {**paths.DEFAULTS, "port": 8770})
         running = {**paths.raw_settings(), "pc_ip": "192.168.3.8"}
-        host = SimpleNamespace(publish=Mock())
+        host = SimpleNamespace(publish=Mock(), state={}, deck={})
         app = {"settings": running, "host": host, "managed": False, "refused": {}, "names_changed": asyncio.Event()}
 
         async def change(value):
@@ -85,6 +116,19 @@ async def test_settings():
         assert running["display_failover"] == paths.raw_settings()["display_failover"] == PEER
         assert (await change("")).status == 200
         assert running["display_failover"] == paths.raw_settings()["display_failover"] == ""
+
+        async def change_screen(value):
+            return await put_settings(SimpleNamespace(app=app, json=AsyncMock(return_value={
+                "clients": [{"ip": SCREEN, "can": "view", "display_failover": value}],
+            })))
+
+        assert (await change_screen(OVERRIDE + "/")).status == 200
+        assert running["clients"] == paths.raw_settings()["clients"]
+        assert running["clients"][0]["display_failover"] == OVERRIDE
+        assert (await change_screen("https://example.org")).status == 400
+        assert running["clients"][0]["display_failover"] == OVERRIDE
+        assert (await change_screen("")).status == 200
+        assert "display_failover" not in paths.raw_settings()["clients"][0]
 
 
 if __name__ == "__main__":

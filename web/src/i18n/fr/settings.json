@@ -252,5 +252,7 @@
   "settings.theme_show_all": "Afficher les {n} thèmes",
 	"settings.display_failover": "Adresse de secours des écrans",
 	"settings.display_failover_hint": "Renseigne l’adresse de chaque DashHub sur l’autre et autorise l’écran sur les deux. Laisse vide pour désactiver.",
-	"settings.display_failover_save": "Enregistrer l’adresse"
+	"settings.display_failover_save": "Enregistrer l’adresse",
+	"settings.screen_display_failover": "Adresse de secours de cet écran",
+	"settings.screen_display_failover_hint": "Laisse vide pour utiliser l’adresse de secours par défaut."
 }

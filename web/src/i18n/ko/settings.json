@@ -250,6 +250,8 @@
   "settings.theme_css_keep": "내 것 유지",
   "settings.theme_css_replace": "테마의 CSS 사용",
   "settings.theme_show_all": "내 테마 {n}개 모두 보기",
+	"settings.screen_display_failover": "이 화면의 백업 주소",
+	"settings.screen_display_failover_hint": "기본 백업 주소를 사용하려면 비워 두세요.",
 	"settings.display_failover": "화면 예비 주소",
 	"settings.display_failover_hint": "각 DashHub에 상대 주소를 설정하고 두 곳에서 화면을 허용하세요. 비워 두면 꺼집니다.",
 	"settings.display_failover_save": "주소 저장"

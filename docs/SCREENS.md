@@ -61,7 +61,11 @@ same network. This also applies to the dashboard inside an active Cast session.
 A reachable backup does not take over while the current dashboard is working. If neither host
 responds, the screen stays in standby and retries with a delay. A switch opens the other
 installation's dashboard; it does not copy layout, permissions or commands. Nothing is replayed.
-An empty backup address disables this on that installation.
+
+The network setting is the default for all paired screens. To override it, open a browser, Cast,
+or Wi-Fi Companion screen's settings and set **Backup address for this screen**. Clear that field
+to use the default again. If both fields are empty, the screen has no backup. On the backup
+installation, the same screen's effective address must point back to the original installation.
 
 This needs an already loaded screen. It does not start a Cast session that has ended or open a
 browser tab that has been closed. Browser and Cast security policies still apply: an HTTPS page

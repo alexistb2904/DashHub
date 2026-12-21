@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useId, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import type { Can } from "../core/server";
@@ -10,7 +10,7 @@ import { saverLabel } from "../deck/Saver";
 import { loadSetup, pilotOf, setupOverview } from "./machines";
 import { Modal, Select, Switch } from "./ui";
 
-export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | "" };
+export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
 export type ScreenKind = "cast" | "browser" | "companion";
 
 export const CAN_LABEL: Record<Can, string> = { view: "access.shows_only", control: "access.shows_and_controls" };
@@ -110,6 +110,7 @@ type Props = {
 	device?: string;
 	title: string;
 	value: ScreenPrefs;
+	defaultBackup?: string;
 	suggest?: string;
 	status?: ComponentChildren;
 	children?: ComponentChildren;
@@ -122,10 +123,12 @@ type Props = {
 	onClose: () => void;
 };
 
-export function ScreenDialog({ kind, device, title, value, suggest, status, children, dirty, busy, note, removeLabel, onSave, onRemove, onClose }: Props) {
+export function ScreenDialog({ kind, device, title, value, defaultBackup, suggest, status, children, dirty, busy, note, removeLabel, onSave, onRemove, onClose }: Props) {
 	const source = sourceOf(device);
 	const { profiles, pages } = choicesFor(source);
 	const [name, setName] = useState(value.name ?? "");
+	const [backup, setBackup] = useState(value.display_failover ?? "");
+	const backupId = useId();
 	const [show, setShow] = useState<Show>(showOf(value.show));
 	const [chosenProfile, setProfile] = useState(show === "profile" ? idsOf(value.show!)[0] : "");
 	const profile = profiles.some((p) => p.id === chosenProfile) ? chosenProfile : (profiles[0]?.id ?? "");
@@ -158,10 +161,11 @@ export function ScreenDialog({ kind, device, title, value, suggest, status, chil
 		size: s.size,
 		saver: s.saver ?? "",
 		name: s.name?.trim() ?? "",
+		display_failover: s.display_failover?.trim() ?? "",
 		...(kind !== "cast" && { can: s.can ?? "view" }),
 		...(kind === "cast" && { patient: !!s.patient }),
 	});
-	const next = tidy({ name, show: shown, can, commands, patient, saver, ...rail });
+	const next = tidy({ name, show: shown, can, commands, patient, saver, display_failover: backup, ...rail });
 	const changed = JSON.stringify(next) !== JSON.stringify(tidy(value)) || pilot !== pilotWas;
 	const save = async () => {
 		if (pilot !== pilotWas) {
@@ -223,6 +227,18 @@ export function ScreenDialog({ kind, device, title, value, suggest, status, chil
 					</button>
 				)}
 			</label>
+			<div class="field">
+				<label class="label" for={backupId}>{t("settings.screen_display_failover")}</label>
+				<input
+					id={backupId}
+					aria-describedby={`${backupId}-hint`}
+					value={backup}
+					maxLength={160}
+					placeholder={defaultBackup || "http://192.168.1.20:8770"}
+					onInput={(e) => setBackup(e.currentTarget.value)}
+				/>
+				<span class="hint" id={`${backupId}-hint`}>{t("settings.screen_display_failover_hint")}</span>
+			</div>
 			<section class="cast-part" aria-label={t("setup.what_this_screen_shows")}>
 				<span class="label">{t("setup.what_this_screen_shows")}</span>
 				<div class="segmented" role="radiogroup" aria-label={t("setup.what_this_screen_shows")}>

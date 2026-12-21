@@ -119,6 +119,13 @@ def screen_of(settings, ip):
     return found if found is not None or not ip or not companion else companion(ip)
 
 
+def display_peer(settings, ip):
+    screen = screen_of(settings, ip)
+    if screen is None:
+        return None
+    return display_failover.origin(screen.get("display_failover") or settings.get("display_failover"))
+
+
 def lens(settings, ip):
     """How a client is shown the PC: the role its data is filtered for, and whether it gets the agents' commands.
     A device the owner never added gets view-style data and no commands, even when `others` lets it in."""
@@ -439,9 +446,9 @@ def guard(settings):
         origin = req.headers.get("Origin")
         if req.path == display_failover.READY_PATH:
             # One credential-free probe for an explicitly paired screen and the configured reciprocal origin.
-            peer = display_failover.origin(settings.get("display_failover"))
+            peer = display_peer(settings, req.remote)
             if (usb or req.method != "GET" or req.query_string or role not in ("view", "control")
-                    or not screen_of(settings, req.remote) or not peer or origin != peer):
+                    or not peer or origin != peer):
                 raise web.HTTPForbidden()
         elif not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
             raise web.HTTPForbidden()

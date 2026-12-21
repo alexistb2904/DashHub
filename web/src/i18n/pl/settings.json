@@ -250,6 +250,8 @@
   "settings.theme_css_keep": "Zachowaj mój",
   "settings.theme_css_replace": "Użyj CSS motywu",
   "settings.theme_show_all": "Pokaż wszystkie twoje motywy ({n})",
+	"settings.screen_display_failover": "Adres zapasowy dla tego ekranu",
+	"settings.screen_display_failover_hint": "Pozostaw puste, aby użyć domyślnego adresu zapasowego.",
 	"settings.display_failover": "Zapasowy adres ekranu",
 	"settings.display_failover_hint": "W każdym DashHub wpisz adres drugiej instalacji i zezwól na ekran w obu. Pozostaw puste, aby wyłączyć.",
 	"settings.display_failover_save": "Zapisz adres"

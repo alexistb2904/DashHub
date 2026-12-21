@@ -250,6 +250,8 @@
   "settings.theme_css_keep": "保留我的",
   "settings.theme_css_replace": "使用主题的 CSS",
   "settings.theme_show_all": "显示你的全部 {n} 个主题",
+	"settings.screen_display_failover": "此屏幕的备用地址",
+	"settings.screen_display_failover_hint": "留空以使用默认备用地址。",
 	"settings.display_failover": "屏幕备用地址",
 	"settings.display_failover_hint": "在两台 DashHub 上分别填入对方的地址，并在两边授权该屏幕。留空可关闭。",
 	"settings.display_failover_save": "保存地址"

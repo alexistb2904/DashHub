@@ -333,6 +333,7 @@ export function AccessList({
 					device={editing.companionId ? `a:${editing.companionId}` : `b:${editing.ip}`}
 					title={label(editing.ip, editing.name)}
 					value={editing}
+					defaultBackup={settings.display_failover}
 					suggest={live.names?.[editing.ip]}
 					busy={busy}
 					onClose={() => setOpen(null)}

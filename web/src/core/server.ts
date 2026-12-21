@@ -4,9 +4,9 @@ import { api, systemAccent, type Rail } from "./store";
 
 export type Can = "view" | "control";
 export type Others = "none" | Can;
-export type Client = Rail & { ip: string; can: Can; commands?: boolean; name?: string; show?: string };
+export type Client = Rail & { ip: string; can: Can; commands?: boolean; name?: string; show?: string; display_failover?: string };
 /** show: "" follows the PC, "profile:<id>" or "pages:<id>,<id>" pins the screen. */
-export type CastScreen = Rail & { ip: string; name: string; show: string; patient?: boolean; commands?: boolean };
+export type CastScreen = Rail & { ip: string; name: string; show: string; patient?: boolean; commands?: boolean; display_failover?: string };
 export type Settings = {
 	hub_ip: string;
 	casts: CastScreen[];

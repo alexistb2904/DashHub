@@ -252,5 +252,7 @@
 	"settings.theme_show_all": "Show all {n} of your themes",
 	"settings.display_failover": "Backup display address",
 	"settings.display_failover_hint": "Set each DashHub's address on the other and allow this screen on both. Leave blank to turn off.",
-	"settings.display_failover_save": "Save address"
+	"settings.display_failover_save": "Save address",
+	"settings.screen_display_failover": "Backup address for this screen",
+	"settings.screen_display_failover_hint": "Leave blank to use the default backup address."
 }

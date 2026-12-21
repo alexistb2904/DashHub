@@ -7,6 +7,7 @@ import time
 
 from .cast import SHOW
 from .deck import SAVERS
+from .display_failover import origin
 from .paths import read_json, write_json
 from .screens import _slug
 
@@ -19,7 +20,7 @@ MAX_DEVICES = 24
 MAX_LUX = 200_000
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,64}", re.ASCII)
 SCREEN_DEFAULTS = {"can": "view", "commands": True, "show": ""}
-SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "saver")
+SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "saver", "display_failover")
 
 
 def digest(value):
@@ -65,12 +66,15 @@ def clean_screen(body):
         raise ValueError("screen")
     out = {}
     for key, value in body.items():
+        if key == "display_failover":
+            value = origin(value)
         valid = (value in ("view", "control") if key == "can" else
                  type(value) is bool if key == "commands" else
                  value == "" or (isinstance(value, str) and SHOW.fullmatch(value)) if key == "show" else
                  value in SIDES if key == "side" else
                  integer(value, 40, 120) if key == "size" else
-                 value in ("", *SAVERS) if key == "saver" else False)
+                 value in ("", *SAVERS) if key == "saver" else
+                 value is not None if key == "display_failover" else False)
         if not valid:
             raise ValueError(key)
         out[key] = value

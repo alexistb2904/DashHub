@@ -25,7 +25,7 @@ from .updates import ServerUpdates, Updates
 from .usage import EDITORS
 from .paths import DATA, ICONS, PLUGINS, WEB, free_port, load_settings, offered, raw_settings, save_settings, server_ports
 from .routes import TABLES
-from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
+from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, display_peer, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.companion import publish_phones
 from .routes.extensions import _extension_updates
 from .routes.preferences import _keepers, follow_addresses
@@ -325,8 +325,7 @@ async def manifest(req):
                 "edit": bool(mirror and mirror.editable), "pages": client.config["pages"], "screens": dict(client.config["screens"]),
                 "decks": {"pc": _deck_summary(host.deck), "server": _deck_summary(mirror.server_deck if mirror and mirror.on else None)}}
     out = {**host.manifest(admin=role == "admin"), "access": role, "hosting": hosting, "link": link}
-    peer = display_failover.origin(req.app["settings"].get("display_failover"))
-    if peer and role in ("view", "control") and screen_of(req.app["settings"], req.remote):
+    if role in ("view", "control") and (peer := display_peer(req.app["settings"], req.remote)):
         out["display_failover"] = peer
     if cid := _source(req):
         out["plugins"] = host.hub.page_plugins(cid)

@@ -250,6 +250,8 @@
   "settings.theme_css_keep": "Manter o meu",
   "settings.theme_css_replace": "Usar o CSS do tema",
   "settings.theme_show_all": "Mostrar os {n} temas",
+	"settings.screen_display_failover": "Endereço de reserva para este ecrã",
+	"settings.screen_display_failover_hint": "Deixe em branco para usar o endereço de reserva predefinido.",
 	"settings.display_failover": "Endereço alternativo dos ecrãs",
 	"settings.display_failover_hint": "Defina em cada DashHub o endereço do outro e permita o ecrã em ambos. Deixe em branco para desativar.",
 	"settings.display_failover_save": "Guardar endereço"

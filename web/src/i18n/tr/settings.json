@@ -250,6 +250,8 @@
   "settings.theme_css_keep": "Benimkini koru",
   "settings.theme_css_replace": "Temanın CSS'ini kullan",
   "settings.theme_show_all": "Tüm temalarını göster ({n})",
+	"settings.screen_display_failover": "Bu ekran için yedek adres",
+	"settings.screen_display_failover_hint": "Varsayılan yedek adresi kullanmak için boş bırakın.",
 	"settings.display_failover": "Ekran yedek adresi",
 	"settings.display_failover_hint": "Her DashHub'a diğerinin adresini girin ve ekrana ikisinde de izin verin. Kapatmak için boş bırakın.",
 	"settings.display_failover_save": "Adresi kaydet"
