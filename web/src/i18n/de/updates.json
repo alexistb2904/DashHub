@@ -38,5 +38,15 @@
 	"updates.reason_starting": "Wird geladen …",
 	"updates.server_heading": "DashHub Server {version}",
 	"updates.server_how": "Zum Aktualisieren lade das neue Image und starte den Container neu (docker compose pull, dann docker compose up -d). Deine Daten bleiben in ihrem Volume.",
-	"updates.server_guide": "Anleitung zum Aktualisieren"
+	"updates.server_guide": "Anleitung zum Aktualisieren",
+	"updates.feedback_inbox": "Mein Feedback",
+	"updates.feedback_unread": "Ungelesene Antwort",
+	"updates.feedback_back": "Zurück zum Feedback",
+	"updates.feedback_error": "Das Feedback konnte nicht geladen werden. Versuch es gleich noch einmal.",
+	"updates.feedback_loading": "Feedback wird geladen…",
+	"updates.feedback_empty": "Noch kein Feedback auf dieser Installation.",
+	"updates.feedback_replied": "Antwort von DashHub",
+	"updates.feedback_waiting": "Wartet auf eine Antwort",
+	"updates.feedback_available": "Bereits verfügbar",
+	"updates.feedback_image": "Bild vom DashHub-Team"
 }

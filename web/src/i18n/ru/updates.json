@@ -38,5 +38,15 @@
   "updates.reason_starting": "Загрузка…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "Чтобы обновить, скачайте новый образ и перезапустите контейнер (docker compose pull, затем docker compose up -d). Данные остаются в томе.",
-  "updates.server_guide": "Как обновить"
+  "updates.server_guide": "Как обновить",
+  "updates.feedback_inbox": "Мои отзывы",
+  "updates.feedback_unread": "Непрочитанный ответ",
+  "updates.feedback_back": "Назад к отзывам",
+  "updates.feedback_error": "Не удалось загрузить отзывы. Повторите попытку через минуту.",
+  "updates.feedback_loading": "Загрузка отзывов…",
+  "updates.feedback_empty": "В этой установке пока нет отзывов.",
+  "updates.feedback_replied": "Ответ DashHub",
+  "updates.feedback_waiting": "Ожидает ответа",
+  "updates.feedback_available": "Уже доступно",
+  "updates.feedback_image": "Изображение от команды DashHub"
 }

@@ -1,0 +1,42 @@
+import asyncio
+import tempfile
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from dashhub import feedback
+
+
+async def run():
+    token = "A" * 43
+    other = "B" * 43
+    with tempfile.TemporaryDirectory() as temp, patch.object(feedback, "FILE", Path(temp) / "feedback.json"):
+        remote = AsyncMock(side_effect=[
+            (200, {"ok": True, "ticket": {"id": 13, "token": token}}),
+            (200, {"tickets": [{"id": 13, "status": "already_available", "count": 1}]}),
+            (200, {"tickets": [{"id": 13, "status": "already_available", "count": 1}],
+                   "replies": [{"id": 3, "text": "Open settings", "links": ["https://example.com/help"], "images": ["data"]}]}),
+            (200, {"tickets": [{"id": 13, "status": "already_available", "count": 1}]}),
+            (200, {"ok": True}),  # Older marketplace.
+        ])
+        with patch.object(feedback, "request", remote):
+            assert await feedback.listing() == {"tickets": [], "unread": 0}
+            remote.assert_not_called()
+            assert await feedback.send({"text": "Can this be done?"}) == (200, True)
+            assert feedback.local_tickets()[0]["token"] == token
+            listing = await feedback.listing()
+            assert listing["unread"] == 1 and token not in str(listing)
+            assert await feedback.thread(32) is None
+            thread = await feedback.thread(13)
+            assert thread["replies"][0]["links"] == ["https://example.com/help"]
+            assert token not in str(thread) and other not in str(thread)
+            assert await feedback.listing() == {"tickets": [{**listing["tickets"][0], "unread": False}], "unread": 0}
+            assert await feedback.send({"text": "Old market"}) == (200, False)
+            assert remote.await_args_list[0].args[1]["receipt"] is True
+            assert remote.await_args_list[2].args[1] == {"receipts": [token], "detail": True}
+        assert not feedback.remember({"id": 99, "token": "short"}, "Invalid")
+        with patch.object(feedback.time, "time", return_value=feedback.time.time() + feedback.LIFETIME + 1):
+            assert feedback.local_tickets() == []
+    print("Feedback inbox: receipt isolation, reply, unread tracking, older-market fallback and expiry pass")
+
+
+asyncio.run(run())

@@ -130,7 +130,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 					<li>Your account, extensions, likes, ratings and comments: until you delete them or your account.</li>
 					<li>Sessions: 30 days, or until you sign out.</li>
 					<li>Review messages: as long as the extension. The moderation log: as long as the site runs.</li>
-					<li>Suggestions from the app: as long as we keep the Discord channel they arrive in.</li>
+					<li>Private desktop tickets and replies: 90 days. Suggestions sent to Discord: as long as we keep the private channel they arrive in.</li>
 					<li>Server logs: 30 days at most.</li>
 					<li>Database backups, if any: deleted data disappears from them within 30 days.</li>
 				</ul>

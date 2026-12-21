@@ -56,7 +56,8 @@ export default function Admin({ loaderData: d }: Route.ComponentProps) {
 							<span className="group">Announcements</span>
 							{item("/admin/changelogs", "megaphone", "Changelogs")}
 							{item("/admin/reddit", "reddit", "Reddit post")}
-							{item("/admin/webhooks", "discord", "Webhooks")}
+							{item("/admin/feedback", "chat", "App feedback")}
+						{item("/admin/webhooks", "discord", "Webhooks")}
 						</>
 					)}
 				</nav>

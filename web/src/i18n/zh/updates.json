@@ -38,5 +38,15 @@
   "updates.reason_starting": "正在加载…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "要更新，请拉取新镜像并重启容器（先 docker compose pull，再 docker compose up -d）。你的数据保留在卷中。",
-  "updates.server_guide": "更新指南"
+  "updates.server_guide": "更新指南",
+  "updates.feedback_inbox": "我的反馈",
+  "updates.feedback_unread": "未读回复",
+  "updates.feedback_back": "返回反馈",
+  "updates.feedback_error": "无法加载反馈，请稍后重试。",
+  "updates.feedback_loading": "正在加载反馈…",
+  "updates.feedback_empty": "此安装尚无反馈。",
+  "updates.feedback_replied": "DashHub 回复",
+  "updates.feedback_waiting": "等待回复",
+  "updates.feedback_available": "已可使用",
+  "updates.feedback_image": "DashHub 团队发送的图片"
 }

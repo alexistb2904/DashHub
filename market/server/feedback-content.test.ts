@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { receipt, receiptHash, replyParts, feedbackImage, boundedBody } from "./feedback-content.ts";
+import sharp from "sharp";
+
+test("ticket capability is random, validated, and not stored as-is", () => {
+    const a = receipt(), b = receipt();
+    assert.notEqual(a, b);
+    assert.notEqual(receiptHash(a), a);
+    assert.equal(receiptHash("not-a-ticket"), null);
+    assert.equal(receiptHash(a)?.length, 64);
+});
+
+test("plain text and HTTPS links are accepted, executable URLs are not", () => {
+    assert.deepEqual(replyParts("  Go to Settings. ", "https://dashhub.alexistb.com/docs\nhttps://github.com/alexistb2904/DashHub")?.links.length, 2);
+    assert.equal(replyParts("text", "javascript:alert(1)"), null);
+    assert.equal(replyParts("text", "https://name:password@example.org/"), null);
+    assert.equal(replyParts("x".repeat(4001), ""), null);
+});
+
+test("image bytes are verified, resized and re-encoded as WebP", async () => {
+    const png = await sharp({ create: {width: 1800, height: 900, channels: 3, background: "blue"} }).png().toBuffer();
+    const res = await feedbackImage(new File([new Uint8Array(png)], "pic.png", {type:"image/png"}));
+    assert.ok(res);
+    const meta = await sharp(Buffer.from(res, "base64")).metadata();
+    assert.equal(meta.format, "webp");
+    assert.equal(meta.width, 1600);
+    assert.equal(await feedbackImage(new File(["<svg/>"], "fake.png", {type:"image/png"})), null);
+});
+
+test("body cap does not trust a missing length header", async () => {
+    assert.equal(await boundedBody(new Request("https://example.com", {method:"POST",body:"x".repeat(40)}), 30), null);
+    assert.equal((await boundedBody(new Request("https://example.com", {method:"POST",body:"abc"}), 30))?.length, 3);
+});

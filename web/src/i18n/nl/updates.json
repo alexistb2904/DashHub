@@ -38,5 +38,15 @@
   "updates.reason_starting": "Laden…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "Haal om bij te werken de nieuwe image op en herstart de container (docker compose pull, daarna docker compose up -d). Je gegevens blijven in hun volume.",
-  "updates.server_guide": "Handleiding voor bijwerken"
+  "updates.server_guide": "Handleiding voor bijwerken",
+  "updates.feedback_inbox": "Mijn feedback",
+  "updates.feedback_unread": "Ongelezen antwoord",
+  "updates.feedback_back": "Terug naar feedback",
+  "updates.feedback_error": "Feedback laden is mislukt. Probeer het zo opnieuw.",
+  "updates.feedback_loading": "Feedback laden…",
+  "updates.feedback_empty": "Nog geen feedback op deze installatie.",
+  "updates.feedback_replied": "Antwoord van DashHub",
+  "updates.feedback_waiting": "Wacht op antwoord",
+  "updates.feedback_available": "Al beschikbaar",
+  "updates.feedback_image": "Afbeelding van het DashHub-team"
 }

@@ -273,3 +273,23 @@ export type Extension = typeof extensions.$inferSelect;
 export type Release = typeof releases.$inferSelect;
 export type Pack = typeof packs.$inferSelect;
 export type Share = typeof shares.$inferSelect;
+
+export const feedbackTickets = pgTable("feedback_tickets", {
+	id: serial("id").primaryKey(),
+	receiptHash: text("receipt_hash").notNull().unique(),
+	message: text("message").notNull(),
+	info: text("info").array().notNull().default([]),
+	status: text("status").notNull().default("open"),
+	replyCount: integer("reply_count").notNull().default(0),
+	createdAt: stamp("created_at").notNull().defaultNow(),
+	expiresAt: stamp("expires_at").notNull().default(sql`now() + interval '90 days'`),
+}, (t) => [index("feedback_expiry_idx").on(t.expiresAt)]);
+
+export const feedbackReplies = pgTable("feedback_replies", {
+	id: serial("id").primaryKey(),
+	ticketId: integer("ticket_id").notNull().references(() => feedbackTickets.id, { onDelete: "cascade" }),
+	message: text("message").notNull(),
+	links: text("links").array().notNull().default([]),
+	images: text("images").array().notNull().default([]),
+	createdAt: stamp("created_at").notNull().defaultNow(),
+}, (t) => [index("feedback_ticket_idx").on(t.ticketId)]);

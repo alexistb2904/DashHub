@@ -5,7 +5,6 @@ import sys
 
 import aiohttp
 
-from .market import MARKET
 from .paths import FROZEN
 
 REPO = os.getenv("DASHHUB_RELEASES_REPO", "alexistb2904/DashHub")
@@ -68,9 +67,3 @@ def system(env=None):
     elif sys.platform == "darwin":
         found["system"] = f"macOS {platform.mac_ver()[0]}"
     return {key: value[:80] for key, value in found.items() if value}
-
-
-async def send_feedback(payload):
-    async with aiohttp.ClientSession(timeout=TIMEOUT) as http:
-        async with http.post(f"{MARKET}/api/v1/feedback", json=payload) as r:
-            return r.status

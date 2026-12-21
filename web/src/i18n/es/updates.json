@@ -38,5 +38,15 @@
 	"updates.reason_starting": "Cargando…",
 	"updates.server_heading": "DashHub Server {version}",
 	"updates.server_how": "Para actualizar, descarga la nueva imagen y reinicia el contenedor (docker compose pull y luego docker compose up -d). Tus datos se quedan en su volumen.",
-	"updates.server_guide": "Guía de actualización"
+	"updates.server_guide": "Guía de actualización",
+	"updates.feedback_inbox": "Mis comentarios",
+	"updates.feedback_unread": "Respuesta sin leer",
+	"updates.feedback_back": "Volver a los comentarios",
+	"updates.feedback_error": "No se pudieron cargar los comentarios. Inténtalo en un momento.",
+	"updates.feedback_loading": "Cargando comentarios…",
+	"updates.feedback_empty": "Aún no hay comentarios en esta instalación.",
+	"updates.feedback_replied": "Respuesta de DashHub",
+	"updates.feedback_waiting": "En espera de una respuesta",
+	"updates.feedback_available": "Ya disponible",
+	"updates.feedback_image": "Imagen del equipo de DashHub"
 }

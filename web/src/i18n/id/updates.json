@@ -38,5 +38,15 @@
   "updates.reason_starting": "Memuat…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "Untuk memperbarui, tarik image baru lalu mulai ulang kontainer (docker compose pull, lalu docker compose up -d). Datamu tetap di volumenya.",
-  "updates.server_guide": "Panduan pembaruan"
+  "updates.server_guide": "Panduan pembaruan",
+  "updates.feedback_inbox": "Masukan saya",
+  "updates.feedback_unread": "Balasan belum dibaca",
+  "updates.feedback_back": "Kembali ke masukan",
+  "updates.feedback_error": "Masukan tidak dapat dimuat. Coba lagi sebentar.",
+  "updates.feedback_loading": "Memuat masukan…",
+  "updates.feedback_empty": "Belum ada masukan di instalasi ini.",
+  "updates.feedback_replied": "Balasan DashHub",
+  "updates.feedback_waiting": "Menunggu balasan",
+  "updates.feedback_available": "Sudah tersedia",
+  "updates.feedback_image": "Gambar dari tim DashHub"
 }

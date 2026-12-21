@@ -38,5 +38,15 @@
   "updates.reason_starting": "読み込んでいます…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "更新するには、新しいイメージを取得してコンテナを再起動します (docker compose pull のあと docker compose up -d)。データはボリュームに残ります。",
-  "updates.server_guide": "更新ガイド"
+  "updates.server_guide": "更新ガイド",
+  "updates.feedback_inbox": "自分のフィードバック",
+  "updates.feedback_unread": "未読の返信",
+  "updates.feedback_back": "フィードバックに戻る",
+  "updates.feedback_error": "フィードバックを読み込めませんでした。少し待ってから再試行してください。",
+  "updates.feedback_loading": "フィードバックを読み込み中…",
+  "updates.feedback_empty": "このインストールにはまだフィードバックがありません。",
+  "updates.feedback_replied": "DashHub からの返信",
+  "updates.feedback_waiting": "返信待ち",
+  "updates.feedback_available": "利用可能",
+  "updates.feedback_image": "DashHub チームからの画像"
 }

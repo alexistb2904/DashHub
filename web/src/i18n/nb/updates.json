@@ -38,5 +38,15 @@
   "updates.reason_starting": "Laster ...",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "For å oppdatere, hent det nye bildet og start containeren på nytt (docker compose pull, deretter docker compose up -d). Dataene dine blir værende i volumet.",
-  "updates.server_guide": "Oppdateringsveiledning"
+  "updates.server_guide": "Oppdateringsveiledning",
+  "updates.feedback_inbox": "Mine tilbakemeldinger",
+  "updates.feedback_unread": "Ulest svar",
+  "updates.feedback_back": "Tilbake til tilbakemeldinger",
+  "updates.feedback_error": "Kunne ikke laste tilbakemeldingene. Prøv igjen om litt.",
+  "updates.feedback_loading": "Laster tilbakemeldinger…",
+  "updates.feedback_empty": "Ingen tilbakemeldinger i denne installasjonen ennå.",
+  "updates.feedback_replied": "Svar fra DashHub",
+  "updates.feedback_waiting": "Venter på svar",
+  "updates.feedback_available": "Allerede tilgjengelig",
+  "updates.feedback_image": "Bilde fra DashHub-teamet"
 }

@@ -9,7 +9,7 @@ import aiohttp
 from aiohttp import web
 
 from ..android import SCREEN_PREFIX
-from .. import i18n, whatsnew
+from .. import feedback, i18n, whatsnew
 from ..cast import SHOW, CastKeeper, cast_url
 from ..deck import SAVERS
 from ..market import app_version
@@ -189,14 +189,36 @@ async def send_feedback(req):
     if isinstance(web_engine, str) and web_engine:
         payload["web"] = web_engine[:120]
     try:
-        status = await whatsnew.send_feedback(payload)
-    except (aiohttp.ClientError, asyncio.TimeoutError):
-        status = 0
+        status, ticket = await feedback.send(payload)
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        status, ticket = 0, False
     if status == 429:
         raise web.HTTPTooManyRequests(text=i18n.t("core.feedback_too_many"))
     if status != 200:
         raise web.HTTPBadGateway(text=i18n.t("core.feedback_not_sent"))
-    return web.json_response({"ok": True})
+    return web.json_response({"ok": True, "ticket": ticket})
+
+
+FEEDBACK_HEADERS = {"Cache-Control": "private, no-store"}
+
+
+@routes.get("/api/admin/feedback")
+async def feedback_list(req):
+    try:
+        return web.json_response(await feedback.listing(), headers=FEEDBACK_HEADERS)
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        raise web.HTTPBadGateway(headers=FEEDBACK_HEADERS) from None
+
+
+@routes.get(r"/api/admin/feedback/{ticket:\d{1,9}}")
+async def feedback_thread(req):
+    try:
+        result = await feedback.thread(int(req.match_info["ticket"]))
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        raise web.HTTPBadGateway(headers=FEEDBACK_HEADERS) from None
+    if result is None:
+        raise web.HTTPNotFound(headers=FEEDBACK_HEADERS)
+    return web.json_response(result, headers=FEEDBACK_HEADERS)
 
 
 @routes.get("/api/admin/settings")

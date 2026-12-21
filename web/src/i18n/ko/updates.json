@@ -38,5 +38,15 @@
   "updates.reason_starting": "불러오는 중…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "업데이트하려면 새 이미지를 받고 컨테이너를 다시 시작하세요 (docker compose pull 후 docker compose up -d). 데이터는 볼륨에 그대로 남습니다.",
-  "updates.server_guide": "업데이트 안내"
+  "updates.server_guide": "업데이트 안내",
+  "updates.feedback_inbox": "내 피드백",
+  "updates.feedback_unread": "읽지 않은 답변",
+  "updates.feedback_back": "피드백으로 돌아가기",
+  "updates.feedback_error": "피드백을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+  "updates.feedback_loading": "피드백 불러오는 중…",
+  "updates.feedback_empty": "이 설치에는 아직 피드백이 없습니다.",
+  "updates.feedback_replied": "DashHub 답변",
+  "updates.feedback_waiting": "답변 대기 중",
+  "updates.feedback_available": "이미 사용 가능",
+  "updates.feedback_image": "DashHub 팀이 보낸 이미지"
 }

@@ -38,5 +38,15 @@
 	"updates.reason_starting": "Chargement…",
 	"updates.server_heading": "DashHub Server {version}",
 	"updates.server_how": "Pour mettre à jour, récupère la nouvelle image et redémarre le conteneur (docker compose pull, puis docker compose up -d). Tes données restent dans leur volume.",
-	"updates.server_guide": "Guide de mise à jour"
+	"updates.server_guide": "Guide de mise à jour",
+	"updates.feedback_inbox": "Mes feedbacks",
+	"updates.feedback_unread": "Réponse non lue",
+	"updates.feedback_back": "Retour aux feedbacks",
+	"updates.feedback_error": "Impossible de charger les feedbacks. Réessaie dans un instant.",
+	"updates.feedback_loading": "Chargement des feedbacks…",
+	"updates.feedback_empty": "Aucun feedback sur cette installation.",
+	"updates.feedback_replied": "Réponse de DashHub",
+	"updates.feedback_waiting": "En attente d’une réponse",
+	"updates.feedback_available": "Déjà disponible",
+	"updates.feedback_image": "Image de l’équipe DashHub"
 }

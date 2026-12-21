@@ -38,5 +38,15 @@
   "updates.reason_starting": "Yükleniyor…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "Güncellemek için yeni imajı çek ve konteyneri yeniden başlat (docker compose pull, ardından docker compose up -d). Verilerin biriminde kalır.",
-  "updates.server_guide": "Güncelleme rehberi"
+  "updates.server_guide": "Güncelleme rehberi",
+  "updates.feedback_inbox": "Geri bildirimlerim",
+  "updates.feedback_unread": "Okunmamış yanıt",
+  "updates.feedback_back": "Geri bildirimlere dön",
+  "updates.feedback_error": "Geri bildirimler yüklenemedi. Biraz sonra tekrar dene.",
+  "updates.feedback_loading": "Geri bildirimler yükleniyor…",
+  "updates.feedback_empty": "Bu kurulumda henüz geri bildirim yok.",
+  "updates.feedback_replied": "DashHub yanıtı",
+  "updates.feedback_waiting": "Yanıt bekleniyor",
+  "updates.feedback_available": "Zaten mevcut",
+  "updates.feedback_image": "DashHub ekibinden görsel"
 }

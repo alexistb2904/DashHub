@@ -74,6 +74,7 @@ export default [
 		route("activity", "routes/admin/activity.tsx"),
 		route("changelogs", "routes/admin/changelogs.tsx"),
 		route("reddit", "routes/admin/reddit.tsx"),
+		route("feedback", "routes/admin/feedback.tsx"),
 		route("webhooks", "routes/admin/webhooks.tsx"),
 	]),
 
@@ -81,6 +82,7 @@ export default [
 	route("api/v1/extensions", "routes/api/list.ts"),
 	route("api/v1/updates", "routes/api/updates.ts"),
 	route("api/v1/feedback", "routes/api/feedback.ts"),
+	route("api/v1/feedback/inbox", "routes/api/feedback-inbox.ts"),
 	route("api/v1/extensions/:slug", "routes/api/extension.ts"),
 	route("api/v1/extensions/:slug/download/:tag", "routes/api/download.ts"),
 	route("api/v1/shares", "routes/api/shares.ts"),

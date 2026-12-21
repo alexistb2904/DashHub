@@ -38,5 +38,15 @@
   "updates.reason_starting": "Wczytywanie…",
   "updates.server_heading": "DashHub Server {version}",
   "updates.server_how": "Aby zaktualizować, pobierz nowy obraz i uruchom ponownie kontener (docker compose pull, potem docker compose up -d). Twoje dane zostają w wolumenie.",
-  "updates.server_guide": "Instrukcja aktualizacji"
+  "updates.server_guide": "Instrukcja aktualizacji",
+  "updates.feedback_inbox": "Moje opinie",
+  "updates.feedback_unread": "Nieprzeczytana odpowiedź",
+  "updates.feedback_back": "Wróć do opinii",
+  "updates.feedback_error": "Nie udało się wczytać opinii. Spróbuj ponownie za chwilę.",
+  "updates.feedback_loading": "Wczytywanie opinii…",
+  "updates.feedback_empty": "Brak opinii w tej instalacji.",
+  "updates.feedback_replied": "Odpowiedź DashHub",
+  "updates.feedback_waiting": "Oczekiwanie na odpowiedź",
+  "updates.feedback_available": "Już dostępne",
+  "updates.feedback_image": "Obraz od zespołu DashHub"
 }
