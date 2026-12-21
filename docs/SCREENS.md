@@ -43,3 +43,31 @@ Browsers keep two things for secure pages, served over HTTPS or from the PC itse
 - **The offline page.** If you open DashHub from its icon while the PC is off, the browser shows its own error page. Open it again once the PC is on. A page that is already open handles it by itself: it shows **PC not reachable**, then the dim clock (see above). On a secure page, DashHub also has a page of its own for that case: the time, **PC not reachable**, and a new try every 10 seconds until the PC answers.
 
 The icon, the manifest and the offline page follow the rule of the Hub page: a device that isn't allowed in **Access** gets none of them.
+
+## Backup address for a screen
+
+If the dashboard stays open while its host goes offline, it can switch to a second DashHub on the
+same network. This also applies to the dashboard inside an active Cast session.
+
+1. Open **Settings → Devices → Browsers → Network** on both installations.
+2. In **Backup display address**, enter the other installation's screen address (for example
+   `http://192.168.1.20:8770`) and save. Use the actual IP, scheme and port the screen uses on each
+   installation. Use two different addresses, and use the same scheme on both for compatibility.
+3. Allow the same display on both installations. Keep the display paired to the active Cast sender;
+   on the other installation, you can allow the Cast device's IP as a browser
+   with the permissions you want without making both installations Cast senders.
+4. Open the dashboard once before restarting or shutting down its host.
+
+A reachable backup does not take over while the current dashboard is working. If neither host
+responds, the screen stays in standby and retries with a delay. A switch opens the other
+installation's dashboard; it does not copy layout, permissions or commands. Nothing is replayed.
+
+The network setting is the default for all paired screens. To override it, open a browser, Cast,
+or Wi-Fi Companion screen's settings and set **Backup address for this screen**. Clear that field
+to use the default again. If both fields are empty, the screen has no backup. On the backup
+installation, the same screen's effective address must point back to the original installation.
+
+This needs an already loaded screen. It does not start a Cast session that has ended or open a
+browser tab that has been closed. Browser and Cast security policies still apply: an HTTPS page
+cannot probe an HTTP backup, and the endpoints need to be reachable from the screen itself.
+This is separate from the server's fallback between linked PCs' pages.

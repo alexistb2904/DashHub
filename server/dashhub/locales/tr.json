@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Bu widget kodu çok büyük. Sınır 256 KB.",
   "core.widget_code_newer": "Bu widget daha yeni bir DashHub için yapılmış. Eklemek için DashHub'ı güncelle.",
   "core.widget_code_needs_extension": "Bu widget için {name} eklentisi gerekiyor. Mağazadan yükle, sonra kodu yeniden yapıştır.",
-  "core.widget_code_unknown_type": "DashHub'ın bu sürümü \"{type}\" widget türünü bilmiyor. Eklemek için DashHub'ı güncelle."
+  "core.widget_code_unknown_type": "DashHub'ın bu sürümü \"{type}\" widget türünü bilmiyor. Eklemek için DashHub'ı güncelle.",
+  "core.invalid_display_failover": "Yerel bir IPv4 adresi girin. HTTP(S) ve port isteğe bağlıdır; yol eklemeyin."
 }

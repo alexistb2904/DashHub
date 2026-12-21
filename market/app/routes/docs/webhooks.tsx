@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/webhooks";
 
@@ -83,7 +84,7 @@ export default function WebhooksGuide() {
 			]}
 		>
 			<h2 id="what">What you can send</h2>
-			<table>
+			<DocTable label="Webhook types">
 				<thead>
 					<tr>
 						<th>You want</th>
@@ -128,7 +129,7 @@ export default function WebhooksGuide() {
 						</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				Turn on the Webhooks extension first, in the editor under <strong>Extensions</strong>. Its settings live there too. If you want DashHub to fetch data on a
 				schedule rather than wait for it, use <Link to="/docs/api-requests">API requests</Link> instead.
@@ -142,9 +143,7 @@ export default function WebhooksGuide() {
 				</li>
 				<li>
 					From a terminal on the PC, send a value to the key <code>temperature</code>:
-					<pre>
-						<code>{FIRST}</code>
-					</pre>
+					<DocCodeBlock>{FIRST}</DocCodeBlock>
 				</li>
 				<li>
 					In the editor, open the library, go to <strong>Webhooks</strong> and add <strong>Webhook value</strong> to a page. In its settings, choose{" "}
@@ -159,10 +158,8 @@ export default function WebhooksGuide() {
 
 			<h2 id="value">What a value can hold</h2>
 			<p>Plain text or a number is the value. A JSON object can say more:</p>
-			<pre>
-				<code>{RICH}</code>
-			</pre>
-			<table>
+			<DocCodeBlock>{RICH}</DocCodeBlock>
+			<DocTable label="Webhook JSON fields">
 				<thead>
 					<tr>
 						<th>Field</th>
@@ -231,19 +228,15 @@ export default function WebhooksGuide() {
 						</td>
 					</tr>
 				</tbody>
-			</table>
-			<pre>
-				<code>{TTL}</code>
-			</pre>
+			</DocTable>
+			<DocCodeBlock>{TTL}</DocCodeBlock>
 			<p>
 				A key uses letters, digits, <code>-</code> and <code>_</code>, up to 64 characters. DashHub keeps up to 200 keys, and the values survive a restart.{" "}
 				<code>DELETE /api/push/KEY</code> removes one.
 			</p>
 
 			<h2 id="many">Several values at once</h2>
-			<pre>
-				<code>{MANY}</code>
-			</pre>
+			<DocCodeBlock>{MANY}</DocCodeBlock>
 			<p>
 				The body maps each key to what you would send to it alone, 50 keys at most. If one key or value is refused, DashHub keeps none of them.
 			</p>
@@ -269,9 +262,7 @@ export default function WebhooksGuide() {
 			</p>
 
 			<h2 id="banner">Show a banner</h2>
-			<pre>
-				<code>{NOTIFY}</code>
-			</pre>
+			<DocCodeBlock>{NOTIFY}</DocCodeBlock>
 			<p>
 				<code>title</code> and <code>text</code> make the banner, and <code>page</code> is the page a tap opens. A <code>level</code> of <code>warn</code> or{" "}
 				<code>error</code> plays the sound you chose for those in <strong>Settings</strong>, <strong>Sounds</strong>. <code>{'"sound": false'}</code> keeps it silent
@@ -279,15 +270,11 @@ export default function WebhooksGuide() {
 			</p>
 
 			<h2 id="page">Switch the page</h2>
-			<pre>
-				<code>{GOTO}</code>
-			</pre>
+			<DocCodeBlock>{GOTO}</DocCodeBlock>
 			<p>Every screen showing the deck switches. Screens showing the editor don't move.</p>
 
 			<h2 id="run">Run a sequence</h2>
-			<pre>
-				<code>{RUN}</code>
-			</pre>
+			<DocCodeBlock>{RUN}</DocCodeBlock>
 			<p>
 				Give the sequence's name or id. From the PC, any sequence runs. From another machine, only the ones you tick under{" "}
 				<strong>Sequences other programs can run</strong> in the extension's settings. The others answer 404, like a name that doesn't exist. A sequence does what its
@@ -306,9 +293,7 @@ export default function WebhooksGuide() {
 				</li>
 				<li>
 					Send the key with each request, in a header, or in the address for senders that can't set headers:
-					<pre>
-						<code>{REMOTE}</code>
-					</pre>
+					<DocCodeBlock>{REMOTE}</DocCodeBlock>
 					<p>
 						Add <code>?token=KEY</code> to the address instead of the header if you must, but a header stays out of proxy and router logs.
 					</p>
@@ -322,13 +307,9 @@ export default function WebhooksGuide() {
 
 			<h2 id="examples">Examples</h2>
 			<h3>Python</h3>
-			<pre>
-				<code>{PYTHON}</code>
-			</pre>
+			<DocCodeBlock>{PYTHON}</DocCodeBlock>
 			<h3>Home Assistant</h3>
-			<pre>
-				<code>{HOME_ASSISTANT}</code>
-			</pre>
+			<DocCodeBlock>{HOME_ASSISTANT}</DocCodeBlock>
 			<p>
 				Then call <code>rest_command.dashhub_push</code> from an automation with <code>key</code>, <code>value</code> and <code>unit</code>.
 			</p>

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-reference";
@@ -81,7 +82,7 @@ export default function ServerReference() {
 			<p>
 				Set them under <code>environment:</code> in your Compose file, then run <code>docker compose up -d</code> again.
 			</p>
-			<table>
+			<DocTable label="Environment variables">
 				<thead>
 					<tr>
 						<th>Variable</th>
@@ -100,7 +101,7 @@ export default function ServerReference() {
 						</tr>
 					))}
 				</tbody>
-			</table>
+			</DocTable>
 
 			<h2 id="security">Security</h2>
 			<ul>
@@ -161,21 +162,15 @@ export default function ServerReference() {
 
 			<h2 id="password">Forgot the password</h2>
 			<p>Run this next to your Compose file:</p>
-			<pre>
-				<code>{RESET}</code>
-			</pre>
+			<DocCodeBlock>{RESET}</DocCodeBlock>
 			<p>Without Docker:</p>
-			<pre>
-				<code>{RESET_SYSTEMD}</code>
-			</pre>
+			<DocCodeBlock>{RESET_SYSTEMD}</DocCodeBlock>
 			<p>
 				It erases the password and every session, then prints a new setup code. The running server picks it up at once: open the editor and enter the code. The code
 				survives a restart until you use it.
 			</p>
 			<p>To sign out every browser without touching the password:</p>
-			<pre>
-				<code>{SESSIONS}</code>
-			</pre>
+			<DocCodeBlock>{SESSIONS}</DocCodeBlock>
 
 			<h2 id="update">Update</h2>
 			<p>
@@ -183,19 +178,13 @@ export default function ServerReference() {
 				one at start and then daily, and shows the release notes. It never updates itself, so you update the host. Your data stays where it is in every case.
 			</p>
 			<p>With the published image:</p>
-			<pre>
-				<code>{UPDATE_IMAGE}</code>
-			</pre>
+			<DocCodeBlock>{UPDATE_IMAGE}</DocCodeBlock>
 			<p>
 				Built from a checkout (the root <code>docker-compose.yaml</code> or Coolify), check out the new version tag and build again:
 			</p>
-			<pre>
-				<code>{UPDATE_SOURCE}</code>
-			</pre>
+			<DocCodeBlock>{UPDATE_SOURCE}</DocCodeBlock>
 			<p>Without Docker:</p>
-			<pre>
-				<code>{UPDATE_SYSTEMD}</code>
-			</pre>
+			<DocCodeBlock>{UPDATE_SYSTEMD}</DocCodeBlock>
 			<p>
 				Replace <code>server-v0.1.5</code> with the version shown in <strong>Settings</strong>, <strong>Updates</strong>.
 			</p>

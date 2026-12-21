@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "此小组件代码太大。上限为 256 KB。",
   "core.widget_code_newer": "此小组件是为更新版本的 DashHub 制作的。请更新 DashHub 后再添加。",
   "core.widget_code_needs_extension": "此小组件需要扩展 {name}。请先从商店安装，再重新粘贴代码。",
-  "core.widget_code_unknown_type": "此版本的 DashHub 不认识小组件类型“{type}”。请更新 DashHub 后再添加。"
+  "core.widget_code_unknown_type": "此版本的 DashHub 不认识小组件类型“{type}”。请更新 DashHub 后再添加。",
+  "core.invalid_display_failover": "请输入本地 IPv4 地址，可包含 HTTP(S) 和端口，但不要包含路径。"
 }

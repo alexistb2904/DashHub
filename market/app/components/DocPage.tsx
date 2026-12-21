@@ -3,6 +3,14 @@ import { Link } from "react-router";
 
 type Props = { crumb: ReactNode; title: string; lede: ReactNode; toc: [id: string, label: string][]; actions?: ReactNode; children: ReactNode };
 
+export function DocTable({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div className="doc-table" role="region" aria-label={label} tabIndex={0}>
+			<table>{children}</table>
+		</div>
+	);
+}
+
 export function DocPage({ crumb, title, lede, toc, actions, children }: Props) {
 	return (
 		<main id="main" className="page">

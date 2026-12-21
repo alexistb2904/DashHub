@@ -9,7 +9,7 @@ import aiohttp
 from aiohttp import web
 
 from ..android import SCREEN_PREFIX
-from .. import feedback, i18n, whatsnew
+from .. import display_failover, feedback, i18n, whatsnew
 from ..cast import SHOW, CastKeeper, cast_url
 from ..deck import SAVERS
 from ..market import app_version
@@ -38,6 +38,13 @@ def _rail(screen):
             **({"saver": screen["saver"]} if screen.get("saver") in SAVERS else {})}
 
 
+def _backup(screen, errors):
+    peer = display_failover.origin(screen.get("display_failover", ""))
+    if peer is None:
+        errors.append(i18n.t("core.invalid_display_failover"))
+    return {"display_failover": peer} if peer else {}
+
+
 def _clients(value, errors):
     out = {}
     for client in value if isinstance(value, list) else [None]:
@@ -49,7 +56,7 @@ def _clients(value, errors):
         show = client.get("show")
         out[ip] = {"ip": ip, "can": can, "name": str(client.get("name") or "")[:80],
                    "show": show if isinstance(show, str) and SHOW.fullmatch(show) else "",
-                   "commands": client.get("commands") is not False, **_rail(client)}
+                   "commands": client.get("commands") is not False, **_rail(client), **_backup(client, errors)}
     if len(out) > 64:
         errors.append(i18n.t("core.too_many_devices"))
     return list(out.values())
@@ -65,7 +72,7 @@ def _casts(value, errors):
         show = cast.get("show")
         out[ip] = {"ip": ip, "name": str(cast.get("name") or "")[:80],
                    "show": show if isinstance(show, str) and SHOW.fullmatch(show) else "", "patient": cast.get("patient") is True,
-                   "commands": cast.get("commands") is not False, **_rail(cast)}
+                   "commands": cast.get("commands") is not False, **_rail(cast), **_backup(cast, errors)}
     if len(out) > 16:
         errors.append(i18n.t("core.too_many_devices"))
     return list(out.values())
@@ -284,6 +291,12 @@ async def put_settings(req):
         elif port != running["port"] and not port_free(port):
             errors.append(i18n.t("core.port_port_is_already_used_by", port=port))
         patch["port"] = port
+    if "display_failover" in body:
+        peer = display_failover.origin(body["display_failover"])
+        if peer is None:
+            errors.append(i18n.t("core.invalid_display_failover"))
+        else:
+            patch["display_failover"] = peer
     if "language" in body:
         if body["language"] not in ("auto", *i18n.LANGUAGES):
             errors.append(i18n.t("core.unknown_language"))
@@ -313,7 +326,9 @@ async def put_settings(req):
     host = _host(req)
     if "language" in patch:
         i18n.set_language(saved["language"])
-    if "language" in patch or "keyboard" in patch:
+    if "display_failover" in patch:
+        running["display_failover"] = saved["display_failover"]
+    if "language" in patch or "keyboard" in patch or "display_failover" in patch:
         host.publish("manifest", {})
     for gone in {c["ip"] for c in running["clients"]} - {c["ip"] for c in saved["clients"]}:
         app["refused"].pop(gone, None)

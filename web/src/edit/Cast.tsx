@@ -261,6 +261,7 @@ export function CastScreens({ settings, onSave, names }: { settings: Settings; o
 					device={`c:${editing.ip}`}
 					title={deviceLabel(editing.ip, editing.name || names?.[editing.ip])}
 					value={editing}
+					defaultBackup={settings.display_failover}
 					suggest={devices?.find((x) => x.ip === editing.ip)?.name || names?.[editing.ip]}
 					status={live.get(editing.ip) && cast?.url ? <CastStatus screen={live.get(editing.ip)!} url={cast.url} check={check} /> : null}
 					removeLabel={t("setup.remove_this_screen")}

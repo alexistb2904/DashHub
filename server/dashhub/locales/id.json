@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Kode widget ini terlalu besar. Batasnya 256 KB.",
   "core.widget_code_newer": "Widget ini dibuat untuk DashHub yang lebih baru. Perbarui DashHub untuk menambahkannya.",
   "core.widget_code_needs_extension": "Widget ini membutuhkan ekstensi {name}. Pasang dari toko, lalu tempel kodenya lagi.",
-  "core.widget_code_unknown_type": "DashHub versi ini tidak mengenal jenis widget \"{type}\". Perbarui DashHub untuk menambahkannya."
+  "core.widget_code_unknown_type": "DashHub versi ini tidak mengenal jenis widget \"{type}\". Perbarui DashHub untuk menambahkannya.",
+  "core.invalid_display_failover": "Masukkan alamat IPv4 lokal, dengan HTTP(S) dan port jika perlu, tanpa jalur."
 }

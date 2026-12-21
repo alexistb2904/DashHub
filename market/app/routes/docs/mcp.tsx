@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/mcp";
 
@@ -132,9 +133,7 @@ export default function McpGuide() {
 				</li>
 				<li>
 					The extension now shows an address that looks like this. Copy all of it, key included.
-					<pre>
-						<code>{ADDRESS}</code>
-					</pre>
+					<DocCodeBlock>{ADDRESS}</DocCodeBlock>
 				</li>
 			</ol>
 			<p>
@@ -148,9 +147,7 @@ export default function McpGuide() {
 
 			<h3>Claude Code</h3>
 			<p>Run this once in a terminal, then start Claude Code:</p>
-			<pre>
-				<code>{CLAUDE_CODE}</code>
-			</pre>
+			<DocCodeBlock>{CLAUDE_CODE}</DocCodeBlock>
 			<p>
 				Add <code>--scope user</code> to have it in every project. Type <code>/mcp</code> in Claude Code to check that <code>dashhub</code> is connected.
 			</p>
@@ -161,9 +158,7 @@ export default function McpGuide() {
 				<a href="https://nodejs.org">Node.js</a> on the PC. In Claude Desktop, open <strong>Settings</strong>, <strong>Developer</strong>,{" "}
 				<strong>Edit Config</strong>, add this to <code>claude_desktop_config.json</code> and restart Claude Desktop:
 			</p>
-			<pre>
-				<code>{CLAUDE_DESKTOP}</code>
-			</pre>
+			<DocCodeBlock>{CLAUDE_DESKTOP}</DocCodeBlock>
 			<p>
 				A connector added from Claude's website won't work here: it is called from the internet, and DashHub only answers apps on your PC.
 			</p>
@@ -173,15 +168,13 @@ export default function McpGuide() {
 				Any app that takes an MCP server by its address works, as long as it supports the HTTP kind (also called Streamable HTTP). Most of them read a block like
 				this one from their MCP settings file:
 			</p>
-			<pre>
-				<code>{OTHER}</code>
-			</pre>
+			<DocCodeBlock>{OTHER}</DocCodeBlock>
 			<p>
 				If your app has no place for an address and only takes a command to start, use the <code>mcp-remote</code> bridge shown for Claude Desktop.
 			</p>
 
 			<h2 id="levels">What the AI may do</h2>
-			<table>
+			<DocTable label="AI permission levels">
 				<thead>
 					<tr>
 						<th>Level</th>
@@ -202,7 +195,7 @@ export default function McpGuide() {
 						<td>All of the above, plus add, edit and remove widgets and pages, run any action, and turn extensions on or change their settings.</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				At the last level the AI can run any action DashHub has, and that includes opening apps and running commands on your PC. Pick it when you want the AI to
 				build your deck, and go back to a lower level if you only want it to use what you built.

@@ -249,5 +249,10 @@
   "settings.theme_css_ask_text": "{name} est fourni avec son propre CSS personnalisé. Il remplacera le CSS que tu as écrit pour tes écrans.",
   "settings.theme_css_keep": "Garder le mien",
   "settings.theme_css_replace": "Utiliser le CSS du thème",
-  "settings.theme_show_all": "Afficher les {n} thèmes"
+  "settings.theme_show_all": "Afficher les {n} thèmes",
+	"settings.display_failover": "Adresse de secours des écrans",
+	"settings.display_failover_hint": "Renseigne l’adresse de chaque DashHub sur l’autre et autorise l’écran sur les deux. Laisse vide pour désactiver.",
+	"settings.display_failover_save": "Enregistrer l’adresse",
+	"settings.screen_display_failover": "Adresse de secours de cet écran",
+	"settings.screen_display_failover_hint": "Laisse vide pour utiliser l’adresse de secours par défaut."
 }

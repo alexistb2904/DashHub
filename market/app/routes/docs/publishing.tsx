@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { article, crumbs, howTo, seo } from "../../seo";
@@ -69,28 +70,24 @@ export default function Publishing() {
 
 					<h2 id="repository">2. Put it in a public repository</h2>
 					<p>Use GitHub or GitLab. The root of the repository is the plugin folder itself:</p>
-					<pre>
-						<code>{`my_extension/          the repository
+					<DocCodeBlock>{`my_extension/          the repository
   plugin.py            required
   dashhub.json         required
   locales/en.json      required
   locales/fr.json
   widget.js
   widget.css
-  README.md`}</code>
-					</pre>
+  README.md`}</DocCodeBlock>
 					<p>
 						The folder name on people's PCs is the name you pick here, so the plugin's <code>id</code>, the name in <code>dashhub.json</code> and the name on this site
 						are the same word: lowercase letters, digits and <code>_</code>, starting with a letter.
 					</p>
 
 					<h2 id="manifest">3. Add dashhub.json</h2>
-					<pre>
-						<code>{`{
+					<DocCodeBlock>{`{
   "id": "my_extension",
   "dashhub": "0.2.8"
-}`}</code>
-					</pre>
+}`}</DocCodeBlock>
 					<p>
 						<code>dashhub</code> is the oldest DashHub version this release runs on, usually the one you built and tested it with. People on an older DashHub are
 						offered your previous release instead, both on install and as an update. So if version 1.1 uses something new in DashHub 0.2.9, set it to{" "}
@@ -108,10 +105,8 @@ export default function Publishing() {
 							the tagged commit has a <code>dashhub.json</code> at the root, with the right <code>id</code> and a DashHub version in <code>dashhub</code>.
 						</li>
 					</ul>
-					<pre>
-						<code>{`git tag v1.0.0
-git push origin v1.0.0`}</code>
-					</pre>
+					<DocCodeBlock>{`git tag v1.0.0
+git push origin v1.0.0`}</DocCodeBlock>
 					<p className="note">
 						<Icon name="tag" size={18} />
 						<span>

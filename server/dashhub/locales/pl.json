@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Ten kod widżetu jest za duży. Limit to 256 KB.",
   "core.widget_code_newer": "Ten widżet powstał dla nowszej wersji DashHub. Zaktualizuj DashHub, aby go dodać.",
   "core.widget_code_needs_extension": "Ten widżet wymaga rozszerzenia {name}. Zainstaluj je ze sklepu, a potem wklej kod ponownie.",
-  "core.widget_code_unknown_type": "Ta wersja DashHub nie zna typu widżetu \"{type}\". Zaktualizuj DashHub, aby go dodać."
+  "core.widget_code_unknown_type": "Ta wersja DashHub nie zna typu widżetu \"{type}\". Zaktualizuj DashHub, aby go dodać.",
+  "core.invalid_display_failover": "Podaj lokalny adres IPv4, opcjonalnie z HTTP(S) i portem, bez ścieżki."
 }

@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Deze widgetcode is te groot. De limiet is 256 KB.",
   "core.widget_code_newer": "Deze widget is gemaakt voor een nieuwere DashHub. Werk DashHub bij om hem toe te voegen.",
   "core.widget_code_needs_extension": "Deze widget heeft de extensie {name} nodig. Installeer hem via de winkel en plak de code daarna opnieuw.",
-  "core.widget_code_unknown_type": "Deze versie van DashHub kent het widgettype \"{type}\" niet. Werk DashHub bij om het toe te voegen."
+  "core.widget_code_unknown_type": "Deze versie van DashHub kent het widgettype \"{type}\" niet. Werk DashHub bij om het toe te voegen.",
+  "core.invalid_display_failover": "Voer een lokaal IPv4-adres in, eventueel met HTTP(S) en poort, zonder pad."
 }

@@ -249,5 +249,10 @@
   "settings.theme_css_ask_text": "{name} dilengkapi CSS kustomnya sendiri. CSS itu akan menggantikan CSS yang Anda tulis untuk layar Anda.",
   "settings.theme_css_keep": "Pertahankan milik saya",
   "settings.theme_css_replace": "Pakai CSS tema",
-  "settings.theme_show_all": "Tampilkan semua {n} tema Anda"
+  "settings.theme_show_all": "Tampilkan semua {n} tema Anda",
+	"settings.screen_display_failover": "Alamat cadangan untuk layar ini",
+	"settings.screen_display_failover_hint": "Kosongkan untuk menggunakan alamat cadangan bawaan.",
+	"settings.display_failover": "Alamat cadangan layar",
+	"settings.display_failover_hint": "Masukkan alamat DashHub yang lain pada masing-masing dan izinkan layar di keduanya. Kosongkan untuk menonaktifkan.",
+	"settings.display_failover_save": "Simpan alamat"
 }

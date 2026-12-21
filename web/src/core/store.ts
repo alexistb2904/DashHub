@@ -1,5 +1,6 @@
 import { computed, effect, signal } from "@preact/signals";
 import type { ComponentType } from "preact";
+import { DisplayFailover, probeBackup } from "./displayFailover";
 import { setLanguage, t } from "./i18n";
 import { keyboardLayout, type Layout } from "./keyboard";
 import { askPin } from "./numpad";
@@ -515,6 +516,7 @@ export function goToPage(target: string | number) {
 }
 
 const loaded = new Set<string>();
+const displayFailover = new DisplayFailover();
 
 export async function loadPlugins() {
 	const data = await api<{
@@ -522,12 +524,14 @@ export async function loadPlugins() {
 		lang: string;
 		keyboard?: Layout;
 		access?: string;
+		display_failover?: string;
 		hosting?: string;
 		link?: LinkInfo | null;
 		strings?: Record<string, string>;
 		shared?: string[];
 		server_machines?: Record<string, string[]>;
 	}>("GET", editingServer ? "/api/manifest?deck=server" : "/api/manifest");
+	if (!editing.value) displayFailover.configure(data.display_failover, location.origin);
 	viewOnly = data.access === "view";
 	access.value = (data.access as typeof access.value) ?? "control";
 	hosting.value = data.hosting === "server" ? "server" : "local";
@@ -564,19 +568,31 @@ export const PING_EVERY = 30;
 const SLEEP_PING_EVERY = 30;
 let muted = false;
 let pingTimer = 0;
+let eventStreamClosed = false;
+let pinging: Promise<void> | null = null;
 
 function schedule() {
 	clearTimeout(pingTimer);
-	pingTimer = window.setTimeout(() => void check(), (link.value === "sleep" ? SLEEP_PING_EVERY : PING_EVERY) * 1000);
+	const usualDelay = (link.value === "sleep" ? SLEEP_PING_EVERY : PING_EVERY) * 1000;
+	pingTimer = window.setTimeout(() => void check(), displayFailover.retryDelay ?? usualDelay);
 }
 
-export async function check(tap = false) {
-	const ok = await fetch("/api/ping", { cache: "no-store", signal: AbortSignal.timeout(5000) }).then(
-		(r) => r.ok,
-		() => false
+export function check(tap = false) {
+	if (pinging) return pinging;
+	pinging = checkLink(tap).finally(() => (pinging = null));
+	return pinging;
+}
+
+async function checkLink(tap: boolean) {
+	const status = await fetch("/api/ping", { cache: "no-store", signal: AbortSignal.timeout(5000) }).then(
+		(r) => r.status,
+		() => 0
 	);
+	const ok = status >= 200 && status < 300;
 	if (ok) {
-		if ((link.value !== "up" || muted) && !online.value) return location.reload();
+		displayFailover.recovered();
+		if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed))
+			&& (!displayFailover.enabled || !document.hidden)) return location.reload();
 		muted = false;
 		link.value = "up";
 	} else if (tap || (link.value === "up" && !muted)) {
@@ -585,6 +601,14 @@ export async function check(tap = false) {
 		link.value = "sleep";
 	}
 	cycle.value++;
+	// A sleeping host can leave the old SSE socket looking open until its TCP timeout. Trust explicit pings here.
+	if (!ok && (status === 0 || status >= 500)) {
+		const moved = await displayFailover.missed(() => !document.hidden, probeBackup, (url) => location.replace(url));
+		if (moved) return;
+	} else if (!ok) {
+		// An explicit refusal (e.g. revoked access) isn't an outage.
+		displayFailover.recovered();
+	}
 	schedule();
 }
 
@@ -618,14 +642,25 @@ export function connect(sounds = false) {
 			void audio.play().catch(() => {});
 		});
 	}
-	source.addEventListener("time", (e) => (clockOffset = Number((e as MessageEvent).data) - performance.now() / 1000));
+	source.addEventListener("time", (e) => {
+		clockOffset = Number((e as MessageEvent).data) - performance.now() / 1000;
+		displayFailover.recovered();
+	});
 	source.onopen = () => {
+		eventStreamClosed = false;
+		displayFailover.recovered();
 		online.value = true;
 		muted = false;
 		link.value = "up";
 	};
 	source.onerror = () => {
 		online.value = false;
+		eventStreamClosed = source.readyState === EventSource.CLOSED;
+		if (displayFailover.enabled) {
+			// Keep the dashboard loaded so both machines can be checked while its sleep face is showing.
+			if (!document.hidden && !displayFailover.retryDelay) void check();
+			return;
+		}
 		// A hidden screen waits to be shown again: reloading in the background only gets it refused over and over.
 		const reload = (): void => (document.hidden ? document.addEventListener("visibilitychange", reload, { once: true }) : location.reload());
 		if (source.readyState === EventSource.CLOSED) setTimeout(reload, 5000);

@@ -249,5 +249,10 @@
   "settings.theme_css_ask_text": "{name} kommer med sin egen CSS. Den erstatter CSS-en du har skrevet for skjermene dine.",
   "settings.theme_css_keep": "Behold min",
   "settings.theme_css_replace": "Bruk temaets CSS",
-  "settings.theme_show_all": "Vis alle {n} temaene dine"
+  "settings.theme_show_all": "Vis alle {n} temaene dine",
+	"settings.screen_display_failover": "Reserveadresse for denne skjermen",
+	"settings.screen_display_failover_hint": "La feltet stå tomt for å bruke standard reserveadresse.",
+	"settings.display_failover": "Reserveadresse for skjermer",
+	"settings.display_failover_hint": "Legg inn adressen til den andre i hver DashHub, og tillat skjermen på begge. La stå tomt for å slå av.",
+	"settings.display_failover_save": "Lagre adressen"
 }

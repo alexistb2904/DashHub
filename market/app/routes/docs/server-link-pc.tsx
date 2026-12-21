@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
@@ -213,7 +213,7 @@ export default function ServerLinkGuide() {
 				You choose a role in <strong>Link a PC</strong>, and you can change it later with the <strong>Rights</strong> button on the PC's row in <strong>Settings</strong>,{" "}
 				<strong>Server</strong>. The first PC starts on <em>Editor</em>, the next ones on <em>Screens only</em>.
 			</p>
-			<table>
+			<DocTable label="Linked PC roles">
 				<thead>
 					<tr>
 						<th>Role</th>
@@ -234,11 +234,11 @@ export default function ServerLinkGuide() {
 						<td>Every right</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				<strong>Details</strong>, under the roles, shows each right as a switch. A mix that matches no role shows as <em>Custom</em>.
 			</p>
-			<table>
+			<DocTable label="Linked PC rights">
 				<thead>
 					<tr>
 						<th>Right</th>
@@ -278,7 +278,7 @@ export default function ServerLinkGuide() {
 						<td>The PC can rename or remove the other PCs and change their rights, never its own.</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				A PC that may edit the server's pages but not control the PCs can't add or change an automation or a sequence that starts a PC's action. A PC without the edit right
 				gets the server's pages without the URL, headers and body of their API requests, like a screen does.
@@ -289,7 +289,7 @@ export default function ServerLinkGuide() {
 				Each PC keeps its own rights in its own data folder and checks every request. The server only sees a copy and can't change it. In DashHub on the PC,{" "}
 				<strong>Settings</strong>, <strong>Linked server</strong> offers three presets:
 			</p>
-			<table>
+			<DocTable label="Local permission presets">
 				<thead>
 					<tr>
 						<th>Right</th>
@@ -348,7 +348,7 @@ export default function ServerLinkGuide() {
 						<td>on</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 			<p>
 				Sleep, shutdown, restart and approved commands can each be changed on their own. <em>Allow everything</em> asks for confirmation and lists what it allows. A shared
 				extension runs on the PC: its widgets show on the server's pages and its settings stay on the PC.

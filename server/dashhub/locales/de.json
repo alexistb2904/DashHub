@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Dieser Widget-Code ist zu groß. Das Limit liegt bei 256 KB.",
   "core.widget_code_newer": "Dieses Widget wurde für eine neuere DashHub-Version gemacht. Aktualisiere DashHub, um es hinzuzufügen.",
   "core.widget_code_needs_extension": "Dieses Widget braucht die Erweiterung {name}. Installiere sie aus dem Store und füge den Code dann noch einmal ein.",
-  "core.widget_code_unknown_type": "Diese DashHub-Version kennt den Widget-Typ „{type}\" nicht. Aktualisiere DashHub, um ihn hinzuzufügen."
+  "core.widget_code_unknown_type": "Diese DashHub-Version kennt den Widget-Typ „{type}\" nicht. Aktualisiere DashHub, um ihn hinzuzufügen.",
+  "core.invalid_display_failover": "Gib eine lokale IPv4-Adresse ein, optional mit HTTP(S) und Port, ohne Pfad."
 }

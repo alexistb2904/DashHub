@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { SERVER_PAGES, ServerLinks } from "../../components/ServerDocs";
@@ -122,22 +123,16 @@ export default function ServerGuide() {
 			<ol>
 				<li>
 					<p>Download the Compose file and start the container:</p>
-					<pre>
-						<code>{START}</code>
-					</pre>
+					<DocCodeBlock>{START}</DocCodeBlock>
 					<p>
 						Before <code>docker compose up</code>, open <code>compose.yaml</code> and set <code>TZ</code> to your time zone. Schedules and automations follow it. It
 						reads <code>Europe/Paris</code> by default.
 					</p>
-					<pre>
-						<code>{TZ}</code>
-					</pre>
+					<DocCodeBlock>{TZ}</DocCodeBlock>
 				</li>
 				<li>
 					<p>The log shows the two addresses of the server and a setup code:</p>
-					<pre>
-						<code>{LOG}</code>
-					</pre>
+					<DocCodeBlock>{LOG}</DocCodeBlock>
 					<p>
 						The first address is for screens and Cast, over plain HTTP. The second one is the editor, over HTTPS. If you lose the code, it stays in{" "}
 						<code>setup-code.txt</code> until you use it.
@@ -188,9 +183,7 @@ export default function ServerGuide() {
 
 			<h2 id="build">Build the image yourself</h2>
 			<p>To build from the source instead of pulling the image, for example to try a branch:</p>
-			<pre>
-				<code>{BUILD}</code>
-			</pre>
+			<DocCodeBlock>{BUILD}</DocCodeBlock>
 			<p>
 				The <code>docker-compose.yaml</code> at the root of the repository builds from your checkout, with host networking. After a <code>git pull</code>, run{" "}
 				<code>docker compose up -d --build</code> again. Your data volume is kept.
@@ -202,9 +195,7 @@ export default function ServerGuide() {
 				certificate authority and the linked PCs. Back up that volume and you keep everything. With the published Compose file, the container is named <code>dashhub</code>,
 				so this command saves the volume to the current folder:
 			</p>
-			<pre>
-				<code>{BACKUP}</code>
-			</pre>
+			<DocCodeBlock>{BACKUP}</DocCodeBlock>
 			<p>The archive holds the private key of the server's authority. Store it where only you can read it.</p>
 
 			<h2 id="next">Next steps</h2>

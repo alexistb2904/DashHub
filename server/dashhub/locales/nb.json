@@ -718,5 +718,6 @@
   "core.widget_code_too_large": "Denne widgetkoden er for stor. Grensen er 256 KB.",
   "core.widget_code_newer": "Denne widgeten er laget for en nyere versjon av DashHub. Oppdater DashHub for å legge den til.",
   "core.widget_code_needs_extension": "Denne widgeten trenger utvidelsen {name}. Installer den fra butikken, og lim inn koden på nytt.",
-  "core.widget_code_unknown_type": "Denne versjonen av DashHub kjenner ikke widgettypen «{type}». Oppdater DashHub for å legge den til."
+  "core.widget_code_unknown_type": "Denne versjonen av DashHub kjenner ikke widgettypen «{type}». Oppdater DashHub for å legge den til.",
+  "core.invalid_display_failover": "Skriv inn en lokal IPv4-adresse, eventuelt med HTTP(S) og port, uten sti."
 }

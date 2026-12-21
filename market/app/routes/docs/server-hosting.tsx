@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocCodeBlock } from "../../components/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
@@ -82,7 +83,7 @@ export default function ServerHostingGuide() {
 	return (
 		<DocPage crumb={<ServerCrumb page="Other setups" />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
 			<h2 id="choose">Pick a setup</h2>
-			<table>
+			<DocTable label="Hosting setups">
 				<thead>
 					<tr>
 						<th>Your machine</th>
@@ -120,7 +121,7 @@ export default function ServerHostingGuide() {
 						<td>Yes</td>
 					</tr>
 				</tbody>
-			</table>
+			</DocTable>
 
 			<h2 id="cast">Docker networking and Cast</h2>
 			<p>Cast needs two things from the network:</p>
@@ -141,16 +142,12 @@ export default function ServerHostingGuide() {
 
 			<h2 id="bridge">Bridge networking</h2>
 			<p>Use this when host networking isn't available. Download the bridge file, set your address, then start it:</p>
-			<pre>
-				<code>{BRIDGE}</code>
-			</pre>
+			<DocCodeBlock>{BRIDGE}</DocCodeBlock>
 			<p>
 				In the file, publish both ports with the same number on both sides, and set <code>DASHHUB_ADDRESS</code> to the Docker host's address on your network. Screens, PCs
 				and the certificate all use it.
 			</p>
-			<pre>
-				<code>{BRIDGE_ENV}</code>
-			</pre>
+			<DocCodeBlock>{BRIDGE_ENV}</DocCodeBlock>
 			<p>
 				Browsers, phones, the Android app, the editor and linked PCs all work. Cast discovery by mDNS doesn't work. The editor also looks for Cast devices at every
 				address in the /24 around <code>DASHHUB_ADDRESS</code>, so it still finds the TVs on that network. A macvlan network gives the container its own address on
@@ -192,9 +189,7 @@ export default function ServerHostingGuide() {
 				</li>
 			</ol>
 			<h3>On any other Docker host</h3>
-			<pre>
-				<code>{VPS}</code>
-			</pre>
+			<DocCodeBlock>{VPS}</DocCodeBlock>
 			<p>Replace 100.64.0.5 with the host's private address.</p>
 			<p className="note">
 				<Icon name="alert" size={18} />
@@ -214,21 +209,15 @@ export default function ServerHostingGuide() {
 				A Stream Deck plugged into the server stays on day and night and works as it does on a PC, once the Stream Deck extension is on. In Docker, pass the USB bus to the
 				container and let its user open it. Add this to the <code>dashhub</code> service in your Compose file:
 			</p>
-			<pre>
-				<code>{USB}</code>
-			</pre>
+			<DocCodeBlock>{USB}</DocCodeBlock>
 			<p>Then install DashHub's udev rules on the host, from a checkout of the repository:</p>
-			<pre>
-				<code>{UDEV}</code>
-			</pre>
+			<DocCodeBlock>{UDEV}</DocCodeBlock>
 
 			<h2 id="systemd">Without Docker</h2>
 			<p>
 				On a Linux machine with Python 3.11 or newer and Node 22, install DashHub in <code>/opt/dashhub</code> and run it as a systemd service:
 			</p>
-			<pre>
-				<code>{SYSTEMD}</code>
-			</pre>
+			<DocCodeBlock>{SYSTEMD}</DocCodeBlock>
 			<p>
 				The service runs as the <code>dashhub</code> user, keeps its data in <code>/var/lib/dashhub</code>, restarts after a crash and stops cleanly on shutdown. The setup
 				code shows in <code>journalctl</code>. Set the <Link to="/docs/server/reference#settings">environment variables</Link> with{" "}

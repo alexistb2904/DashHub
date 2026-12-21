@@ -267,6 +267,14 @@ const GROUPS: Group[] = [
 				],
 			},
 			{
+				id: "custom-html",
+				q: "Can I build my own widget without writing an extension?",
+				a: [
+					"Yes. Add Custom HTML from the Essentials section of the editor and paste your HTML, CSS and JavaScript into the widget settings. The widget can read the DashHub variables you share with it and run configured actions when tapped.",
+					"The [Custom HTML guide](/docs/custom-html) has copyable examples for a media player and a gauge, plus a reference for adding your own settings.",
+				],
+			},
+			{
 				id: "write",
 				q: "Can I write my own extension?",
 				a: [

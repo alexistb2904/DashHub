@@ -249,5 +249,10 @@
   "settings.theme_css_ask_text": "У темы «{name}» есть собственный CSS. Он заменит CSS, который вы написали для своих экранов.",
   "settings.theme_css_keep": "Оставить мой",
   "settings.theme_css_replace": "Использовать CSS темы",
-  "settings.theme_show_all": "Показать все темы ({n})"
+  "settings.theme_show_all": "Показать все темы ({n})",
+	"settings.screen_display_failover": "Резервный адрес для этого экрана",
+	"settings.screen_display_failover_hint": "Оставьте поле пустым, чтобы использовать резервный адрес по умолчанию.",
+	"settings.display_failover": "Резервный адрес для экранов",
+	"settings.display_failover_hint": "На каждом DashHub укажите адрес другого и разрешите экран на обоих. Оставьте пустым для отключения.",
+	"settings.display_failover_save": "Сохранить адрес"
 }

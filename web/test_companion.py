@@ -11,6 +11,9 @@ from test_ui import free_port, start
 PHONE_IP = "192.168.10.42"
 PHONE_LABEL = f"{PHONE_IP} (Kitchen Panel)"
 PHONE_HEADERS = {"X-Test-Companion": "android"}
+DEFAULT_BACKUP = "http://192.168.10.50:8770"
+PHONE_BACKUP = "http://192.168.10.51:8770"
+BACKUP_FIELD = "Backup address for this screen"
 
 
 def android(url, path, body, token=""):
@@ -43,7 +46,8 @@ def smoke(page, base, *, capture):
     assert page.request.put(f"{base}/api/admin/deck", data=deck).ok
     page.goto(f"{base}/edit")
     saved = page.request.put(f"{base}/api/admin/settings",
-                             data={"clients": [{"ip": PHONE_IP, "can": "view"}, {"ip": "192.168.10.43", "can": "view"}]})
+                             data={"clients": [{"ip": PHONE_IP, "can": "view"}, {"ip": "192.168.10.43", "can": "view"}],
+                                   "display_failover": DEFAULT_BACKUP})
     assert saved.ok
     page.get_by_role("button", name="Settings", exact=True).click()
     page.get_by_role("tab", name="Companion Apps", exact=True).click()
@@ -126,7 +130,7 @@ def smoke(page, base, *, capture):
         device.locator(".modal-body").evaluate("el => el.scrollTop = el.scrollHeight")
         device.screenshot(path=capture / "companion-diagnostics.png")
 
-    device.get_by_role("radio", name="Control", exact=True).click()
+    device.get_by_role("radio", name="Display and control", exact=True).click()
     device.get_by_role("checkbox", name="Show agent commands").press("Space")
     device.get_by_role("radio", name="Some pages", exact=True).click()
     pages = device.get_by_role("group", name="Some pages").get_by_role("button")
@@ -136,28 +140,46 @@ def smoke(page, base, *, capture):
     device.get_by_role("option", name="Top", exact=True).click()
     device.get_by_role("button", name="Bar thickness").click()
     device.get_by_role("option", name="Wide", exact=True).click()
+    device.get_by_role("textbox", name=BACKUP_FIELD, exact=True).fill(PHONE_BACKUP)
     device.get_by_role("button", name="Save", exact=True).click()
     device.wait_for(state="hidden")
     capabilities = page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()
     assert capabilities["access"] == "control"
+    assert capabilities["display_failover"] == PHONE_BACKUP
     screen = screen_deck(base, PHONE_HEADERS)["screen"]
     assert screen["side"] == "top" and screen["size"] == 76
     assert screen["show"].startswith("pages:") and len(screen["show"][6:].split(",")) == 2
 
     page.get_by_role("tab", name="Devices", exact=True).click()
-    panel.get_by_role("button", name=f"Settings for {PHONE_LABEL}", exact=True).click()
-    ip_settings = page.get_by_role("dialog", name=PHONE_LABEL)
-    assert ip_settings.get_by_role("radio", name="Control", exact=True).get_attribute("aria-checked") == "true"
+    panel.get_by_role("button", name="Settings for Kitchen Panel", exact=True).click()
+    ip_settings = device
+    assert ip_settings.get_by_role("radio", name="Display and control", exact=True).get_attribute("aria-checked") == "true"
     assert not ip_settings.get_by_role("checkbox", name="Show agent commands").is_checked()
     assert ip_settings.get_by_role("group", name="Some pages").get_by_role("button", pressed=True).count() == 2
     assert ip_settings.get_by_role("button", name="Bar position").inner_text() == "Top"
-    ip_settings.get_by_role("radio", name="View", exact=True).click()
+    backup = ip_settings.get_by_role("textbox", name=BACKUP_FIELD, exact=True)
+    assert backup.input_value() == PHONE_BACKUP
+    backup.fill("")
+    ip_settings.get_by_role("radio", name="Display only", exact=True).click()
     ip_settings.get_by_role("radio", name="A profile", exact=True).click()
     ip_settings.get_by_role("radiogroup", name="A profile", exact=True).get_by_role("radio", name="Companion test profile", exact=False).click()
     ip_settings.get_by_role("button", name="Save", exact=True).click()
     ip_settings.wait_for(state="hidden")
-    assert page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()["access"] == "view"
+    capabilities = page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()
+    assert capabilities["access"] == "view"
+    assert capabilities["display_failover"] == DEFAULT_BACKUP
     assert screen_deck(base, PHONE_HEADERS)["screen"]["show"] == "profile:test-companion-profile"
+
+    page.get_by_role("tab", name="Devices", exact=True).click()
+    panel.get_by_role("button", name="Settings for workshop.local", exact=True).click()
+    browser_settings = page.get_by_role("dialog", name="192.168.10.43 (workshop.local)")
+    browser_backup = browser_settings.get_by_role("textbox", name=BACKUP_FIELD, exact=True)
+    assert browser_backup.get_attribute("placeholder") == DEFAULT_BACKUP
+    browser_backup.fill(PHONE_BACKUP)
+    browser_settings.get_by_role("button", name="Save", exact=True).click()
+    browser_settings.wait_for(state="hidden")
+    clients = page.request.get(f"{base}/api/admin/settings").json()["settings"]["clients"]
+    assert next(client for client in clients if client["ip"] == "192.168.10.43")["display_failover"] == PHONE_BACKUP
 
     search = page.get_by_role("searchbox", name="Search settings")
     search.fill("Kitchen Panel")
@@ -172,14 +194,14 @@ def smoke(page, base, *, capture):
 
     page.get_by_role("tab", name="Companion Apps", exact=True).click()
     panel.get_by_role("button", name="Manage Kitchen Panel").click()
-    assert device.get_by_role("radio", name="View", exact=True).get_attribute("aria-checked") == "true"
+    assert device.get_by_role("radio", name="Display only", exact=True).get_attribute("aria-checked") == "true"
     assert device.get_by_role("radio", name="A profile", exact=True).get_attribute("aria-checked") == "true"
     assert not device.get_by_role("checkbox", name="Show agent commands").is_checked()
     page.keyboard.press("Escape")
     assert page.request.put(f"{base}/api/admin/settings", data={"clients": []}).ok
     page.get_by_role("tab", name="Devices", exact=True).click()
-    panel.get_by_role("button", name=f"Settings for {PHONE_LABEL}", exact=True).click()
-    ip_settings.get_by_role("radio", name="Control", exact=True).click()
+    panel.get_by_role("button", name="Settings for Kitchen Panel", exact=True).click()
+    ip_settings.get_by_role("radio", name="Display and control", exact=True).click()
     ip_settings.get_by_role("button", name="Save", exact=True).click()
     ip_settings.wait_for(state="hidden")
     assert page.request.get(f"{base}/api/manifest", headers=PHONE_HEADERS).json()["access"] == "control"
@@ -187,7 +209,7 @@ def smoke(page, base, *, capture):
 
     page.get_by_role("tab", name="Companion Apps", exact=True).click()
     panel.get_by_role("button", name="Manage Kitchen Panel").click()
-    assert device.get_by_role("radio", name="Control", exact=True).get_attribute("aria-checked") == "true"
+    assert device.get_by_role("radio", name="Display and control", exact=True).get_attribute("aria-checked") == "true"
     device.get_by_role("button", name="Forget device", exact=True).click()
     device.get_by_role("button", name="Forget device", exact=True).click()
     panel.get_by_text("No Android devices paired yet.", exact=True).wait_for()

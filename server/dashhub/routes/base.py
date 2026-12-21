@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from .. import deck, devices, i18n
+from .. import deck, devices, display_failover, i18n
 from ..host import Host
 from ..android import SCREEN_PREFIX
 from .companion import NATIVE
@@ -117,6 +117,13 @@ def screen_of(settings, ip):
     found = next((s for s in (*settings["casts"], *settings["clients"]) if isinstance(s, dict) and s.get("ip") == ip), None)
     companion = settings.get("_companion_screen")
     return found if found is not None or not ip or not companion else companion(ip)
+
+
+def display_peer(settings, ip):
+    screen = screen_of(settings, ip)
+    if screen is None:
+        return None
+    return display_failover.origin(screen.get("display_failover") or settings.get("display_failover"))
 
 
 def lens(settings, ip):
@@ -437,7 +444,13 @@ def guard(settings):
         if not usb and req.host.lower() not in hosts:
             raise web.HTTPForbidden(text=_unknown_host(server))
         origin = req.headers.get("Origin")
-        if not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
+        if req.path == display_failover.READY_PATH:
+            # One credential-free probe for an explicitly paired screen and the configured reciprocal origin.
+            peer = display_peer(settings, req.remote)
+            if (usb or req.method != "GET" or req.query_string or role not in ("view", "control")
+                    or not peer or origin != peer):
+                raise web.HTTPForbidden()
+        elif not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
             raise web.HTTPForbidden()
         if req.method != "GET" and not origin and req.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
             raise web.HTTPForbidden()

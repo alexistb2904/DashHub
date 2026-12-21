@@ -249,5 +249,10 @@
   "settings.theme_css_ask_text": "{name} bringt ein eigenes CSS mit. Es ersetzt das CSS, das du für deine Bildschirme geschrieben hast.",
   "settings.theme_css_keep": "Meins behalten",
   "settings.theme_css_replace": "CSS des Designs verwenden",
-  "settings.theme_show_all": "Alle {n} Designs anzeigen"
+  "settings.theme_show_all": "Alle {n} Designs anzeigen",
+	"settings.screen_display_failover": "Ersatzadresse für diesen Bildschirm",
+	"settings.screen_display_failover_hint": "Leer lassen, um die Standard-Ersatzadresse zu verwenden.",
+	"settings.display_failover": "Ersatzadresse für Bildschirme",
+	"settings.display_failover_hint": "Trage auf jedem DashHub die Adresse des anderen ein und erlaube den Bildschirm auf beiden. Leer lassen zum Deaktivieren.",
+	"settings.display_failover_save": "Adresse speichern"
 }
