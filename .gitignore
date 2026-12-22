@@ -29,6 +29,7 @@ secrets/
 
 # Promo video tooling, generated locally only
 promo/
+showcase/
 
 # Private notes, design thinking and release drafts, kept on this PC only
 .claude/
