@@ -39,7 +39,7 @@ def parse_reply(raw, code):
         if raw[i - 1] == 0x88 and raw[i] == 0x02 and raw[i + 1] == 0 and raw[i + 2] == code:
             maximum = raw[i + 4] << 8 | raw[i + 5]
             current = raw[i + 6] << 8 | raw[i + 7]
-            return (current, maximum) if maximum else None
+            return (current, maximum) if maximum or code != BRIGHTNESS else None
     return None
 
 
@@ -125,23 +125,39 @@ class Screens:
             self.found = self.native.services() if self.native else []
         return self.found
 
-    def recount(self, externals):
+    def recount(self, externals, refresh=False):
         """Looks for the screens again when macOS reports another number of external screens."""
         with self.lock:
-            if self.found is not None and len(self.found) != externals:
+            if self.found is not None and (refresh or len(self.found) != externals):
                 for service in self.found if self.native else ():
                     self.native.cf.CFRelease(service)
                 self.found = None
 
-    def _level(self, service):
+    def _vcp(self, service, code):
         for _ in range(TRIES):
-            if self.native.write(service, get_packet(BRIGHTNESS)):
+            if self.native.write(service, get_packet(code)):
                 self.sleep(REPLY_WAIT)
-                reply = parse_reply(self.native.read(service) or b"", BRIGHTNESS)
+                reply = parse_reply(self.native.read(service) or b"", code)
                 if reply:
                     return reply
             self.sleep(REPLY_WAIT)
         return None
+
+    def _level(self, service):
+        return self._vcp(service, BRIGHTNESS)
+
+    def get_input(self):
+        with self.lock:
+            services = self._services()
+            reply = self._vcp(services[0], 0x60) if len(services) == 1 else None
+            return reply[0] if reply and reply[0] else None
+
+    def set_input(self, value):
+        with self.lock:
+            services = self._services()
+            if len(services) != 1 or not self._vcp(services[0], 0x60):
+                return False
+            return self.native.write(services[0], set_packet(0x60, value))
 
     def levels(self):
         """[(current percent or None, maximum)] for each external screen, in the order the system lists them."""
