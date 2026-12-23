@@ -1,4 +1,5 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
+import { pruneSessions } from "./auth";
 import builtin from "./builtin.json";
 import { db, extensions, migrateDb } from "./db";
 import { pruneFeedback } from "./feedback-store";
@@ -40,9 +41,12 @@ export function init() {
 	ready ??= (async () => {
 		await migrateDb();
 		await seedBuiltin();
-		const clearExpiredFeedback = () => void pruneFeedback().catch(() => console.error("Could not purge expired feedback."));
-		clearExpiredFeedback();
-		setInterval(clearExpiredFeedback, 86_400_000).unref();
+		const clearExpired = () => {
+			void pruneFeedback().catch(() => console.error("Could not purge expired feedback."));
+			void pruneSessions().catch(() => console.error("Could not purge expired sessions."));
+		};
+		clearExpired();
+		setInterval(clearExpired, 86_400_000).unref();
 		startSync();
 	})();
 	return ready;

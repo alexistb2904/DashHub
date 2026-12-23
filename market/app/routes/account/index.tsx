@@ -31,7 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		.where(eq(packs.authorId, user.id))
 		.orderBy(desc(packs.createdAt));
 	const community = await db
-		.select({ kind: shares.kind, slug: shares.slug, title: shares.title, downloads: shares.downloads, blocked: shares.blocked, createdAt: shares.createdAt })
+		.select({ kind: shares.kind, slug: shares.slug, title: shares.title, downloads: shares.downloads, blocked: shares.blocked, review: shares.review, createdAt: shares.createdAt })
 		.from(shares)
 		.where(eq(shares.authorId, user.id))
 		.orderBy(desc(shares.createdAt));
@@ -207,6 +207,7 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 									<Link to={`${KINDS[s.kind].path}/${s.slug}`}>{s.title}</Link>
 									<span className="sub">
 										{s.kind === "theme" ? "Theme" : "Widget"}, {s.downloads} downloads, shared {date(s.createdAt)}
+										{s.review === "waiting" ? "\nIts HTML code is waiting for a moderator." : s.review ? "\nA moderator refused its HTML code." : ""}
 										{s.blocked ? "\nTurned off by the moderators." : ""}
 									</span>
 								</div>
@@ -226,7 +227,7 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 
 			<section className="section-gap stack" aria-labelledby="data-title">
 				<h2 id="data-title">Your data</h2>
-				<p className="hint">Download a copy of everything we store about you: your account, your extensions, your likes, your ratings and your comments.</p>
+				<p className="hint">Download a copy of everything we store about you: your account, what you published, your likes, your ratings, your comments, your review messages and the moderation decisions about your account.</p>
 				<div className="actions">
 					<a className="btn" href="/account/export" download>
 						<Icon name="download" size={18} />
@@ -242,8 +243,8 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 				<div className="danger-zone">
 					<h2>Delete your account</h2>
 					<p>
-						This deletes your account, your extensions and their versions, your likes, your ratings and your comments, right away. It can't be undone. People who already installed
-						one of your extensions keep their copy.
+						This deletes your account, your extensions, profiles, themes and widgets, your likes, your ratings and your comments, right away. It can't be undone. People who already
+						installed something you published keep their copy. The moderation log keeps your username, as the <Link to="/privacy">privacy policy</Link> explains.
 					</p>
 					<Form method="post">
 						<label className="sr" htmlFor="confirm">

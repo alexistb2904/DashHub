@@ -55,7 +55,8 @@ docker run -p 3000:3000 --env-file market/.env dashhub-market
 | `IMGUR_CLIENT_ID` | optional | Sends uploaded logos and pictures to Imgur, without an account. Register an app at api.imgur.com/oauth2/addclient ("Anonymous usage without user authorization"). Without it, or when Imgur refuses a picture, the site keeps it in `UPLOAD_DIR` |
 | `UPLOAD_DIR` | optional | Folder for the pictures the site keeps itself, `/app/uploads` in the Docker image. Put it on a persistent volume |
 | `OPERATOR_NAME` | advised | Who runs the site, shown in the terms and the privacy policy |
-| `CONTACT_EMAIL` | advised | Where people send reports and data requests. Without it the legal pages point to GitHub issues |
+| `CONTACT_EMAIL` | advised | Where people send reports and data requests. `contact@alexistb.com` by default |
+| `HOSTING_PROVIDER` | advised | Name, address and phone number of the company that hosts the site, shown in the terms. French law (LCEN) requires it. CloudFive by default |
 | `SYNC_MINUTES` | no | How often repositories are read, 30 by default |
 | `DASHHUB_REPO` | no | Where DashHub releases are read from, `alexistb2904/DashHub` by default |
 | `BREAKS_URL` | no | Where the list of breaking API changes is read from |
@@ -71,7 +72,7 @@ The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET`
 
 Every moderation and admin action goes to the activity log at `/admin/activity`.
 
-Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The extension reviews webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review. Use a private Discord channel for review notifications.
+Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The extension reviews webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review, and widgets whose HTML code is new or changed. Use a private Discord channel for review notifications.
 
 Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, up to 200 pictures an account, and only while the disk has 2 GB free. They are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
 

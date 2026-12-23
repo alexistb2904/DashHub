@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lt } from "drizzle-orm";
 import { redirect } from "react-router";
 import { type User, db, sessions, users } from "./db";
 import { env } from "./env";
@@ -95,6 +95,8 @@ async function freeUsername(base: string) {
 	return `${clean}${randomBytes(3).toString("hex")}`;
 }
 
+export class Suspended extends Error {}
+
 export async function signIn(p: Provider, profile: Profile) {
 	const admin = env.admins.includes(`${p}:${profile.id}`);
 	let user = await db.query.users.findFirst({ where: and(eq(users.provider, p), eq(users.providerId, profile.id)) });
@@ -117,7 +119,7 @@ export async function signIn(p: Provider, profile: Profile) {
 			})
 			.returning();
 	}
-	if (user.banned) throw new Error(user.banReason ? `This account has been suspended: ${user.banReason}` : "This account has been suspended.");
+	if (user.banned) throw new Suspended(user.banReason ?? "");
 	const token = randomBytes(32).toString("base64url");
 	await db.insert(sessions).values({ id: hash(token), userId: user.id, expiresAt: new Date(Date.now() + SESSION_DAYS * DAY) });
 	return cookie("sid", token, SESSION_DAYS * 24 * 60 * 60);
@@ -142,6 +144,8 @@ export async function getUser(request: Request): Promise<User | null> {
 			.catch(() => {});
 	return user;
 }
+
+export const pruneSessions = () => db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
 
 export async function signOut(request: Request) {
 	const token = readCookie(request, "sid");

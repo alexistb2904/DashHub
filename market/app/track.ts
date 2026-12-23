@@ -3,9 +3,13 @@ import { useEffect } from "react";
 type Props = Record<string, string>;
 declare global {
 	interface Window {
+		__RYBBIT_OPTOUT__?: boolean;
 		rybbit?: { event: (name: string, props?: Props) => void };
 	}
 }
+
+/** Runs before Rybbit's deferred script: honors the browser's signals, and erases the unused id that script stores. The privacy policy describes both. */
+export const PRIVACY_SCRIPT = `if(navigator.globalPrivacyControl||navigator.doNotTrack==="1")window.__RYBBIT_OPTOUT__=true;addEventListener("load",()=>{try{localStorage.removeItem("rybbit-visitor-id")}catch{}});`;
 
 /** Custom Rybbit events. They carry the extension name and never anything about the person. */
 export const track = (name: string, props?: Props) => window.rybbit?.event(name, props);

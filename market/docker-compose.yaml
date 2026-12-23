@@ -24,6 +24,7 @@ services:
             RYBBIT_API_KEY: ${RYBBIT_API_KEY:-}
             OPERATOR_NAME: ${OPERATOR_NAME:-}
             CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+            HOSTING_PROVIDER: ${HOSTING_PROVIDER:-}
             SYNC_MINUTES: ${SYNC_MINUTES:-}
             DASHHUB_REPO: ${DASHHUB_REPO:-}
             BREAKS_URL: ${BREAKS_URL:-}

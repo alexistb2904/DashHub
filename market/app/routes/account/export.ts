@@ -1,12 +1,12 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { requireUser } from "../../../server/auth";
-import { comments, db, extensions, likes, reviewMessages, shareComments, shareRatings, shares, uploads } from "../../../server/db";
+import { audit, comments, db, extensions, likes, packs, reviewMessages, shareComments, shareRatings, shares, uploads } from "../../../server/db";
 import type { Route } from "./+types/export";
 
 /** Everything stored about the signed-in person, as one JSON file (GDPR right of access). */
 export async function loader({ request }: Route.LoaderArgs) {
 	const user = await requireUser(request);
-	const [exts, liked, said, review, pictures, shareSaid, rated] = await Promise.all([
+	const [exts, liked, said, review, pictures, shareSaid, rated, profiles, shared, decisions] = await Promise.all([
 		db.select().from(extensions).where(eq(extensions.authorId, user.id)),
 		db.select({ extension: extensions.slug, at: likes.createdAt }).from(likes).innerJoin(extensions, eq(extensions.id, likes.extensionId)).where(eq(likes.userId, user.id)),
 		db
@@ -30,8 +30,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 			.from(shareRatings)
 			.innerJoin(shares, eq(shares.id, shareRatings.shareId))
 			.where(eq(shareRatings.userId, user.id)),
+		db.select().from(packs).where(eq(packs.authorId, user.id)),
+		db.select().from(shares).where(eq(shares.authorId, user.id)),
+		db
+			.select({ action: audit.action, detail: audit.detail, at: audit.createdAt })
+			.from(audit)
+			.where(and(eq(audit.targetType, "user"), eq(audit.targetId, user.id)))
+			.orderBy(desc(audit.createdAt)),
 	]);
-	const body = JSON.stringify({ exported_at: new Date(), account: user, extensions: exts, likes: liked, comments: said, share_comments: shareSaid, ratings: rated, review_messages: review, uploads: pictures }, null, 2);
+	const body = JSON.stringify({ exported_at: new Date(), account: user, extensions: exts, profiles, themes_and_widgets: shared, likes: liked, comments: said, share_comments: shareSaid, ratings: rated, review_messages: review, uploads: pictures, account_decisions: decisions }, null, 2);
 	return new Response(body, {
 		headers: {
 			"content-type": "application/json; charset=utf-8",

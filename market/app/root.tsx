@@ -7,7 +7,7 @@ import { env } from "../server/env";
 import type { Route } from "./+types/root";
 import { Icon, type IconName } from "./components/Icon";
 import { useNonce } from "./nonce";
-import { useTracking } from "./track";
+import { PRIVACY_SCRIPT, useTracking } from "./track";
 import "./styles/site.css";
 import "./styles/market.css";
 import "./styles/store.css";
@@ -47,7 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<meta name="color-scheme" content="dark" />
 				<meta name="theme-color" content="#0b0708" />
-				<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+				<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js");' + (root?.rybbit ? PRIVACY_SCRIPT : "") }} />
 				<Meta />
 				<Links />
 				{root?.rybbit && <script src={`${root.rybbit.host}/api/script.js`} data-site-id={root.rybbit.site} defer nonce={nonce} />}
@@ -84,7 +84,7 @@ function Header() {
 	return (
 		<header className="top" ref={bar}>
 			<div className="top-in">
-				<Link className="brand" to="/" aria-label="DashHub home">
+				<Link className="brand" to="/">
 					<img src="/logo.svg" width="30" height="30" alt="" />
 					<span>DashHub</span>
 					{root?.version && <small>v{root.version}</small>}
@@ -244,6 +244,7 @@ function Footer() {
 					<Link to="/guides/google-nest-hub-dashboard">Google Nest Hub setup</Link>
 					<Link to="/compare/stream-deck">Stream Deck comparison</Link>
 					<Link to="/compare/macro-deck">Macro Deck comparison</Link>
+					<Link to="/compare/phonebox">PhoneBox comparison</Link>
 					<a href={DISCORD}>Discord server</a>
 					<a href={REDDIT}>Reddit community</a>
 				</nav>

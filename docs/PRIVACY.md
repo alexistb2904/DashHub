@@ -10,7 +10,44 @@
 - DashHub only listens to your keyboard and mouse while one of your automations starts on a shortcut or a click. It compares each press with those shortcuts, on your PC, and keeps or sends nothing.
 - A screen can only run the actions of widgets you set up. It can't send arbitrary commands.
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
-- Data leaves your PC only when an integration needs it: your city name goes to Open-Meteo for the weather, the track title and artist go to the lyrics sites (LRCLIB, Unison, lrc.red and lrcmux), and Discord runs its own sign-in. The Twitch, YouTube and Spotify extensions talk to those services with your own account, and only once you've signed in. The Streamlabs extension connects to sockets.streamlabs.com only if you give it a Socket API token. With no bridge address set, the Hue extension asks discovery.meethue.com where your bridge is. The Google Home extension sends the commands you give it to Google Assistant once you've signed in, and finds your Google speakers on the local network without any account. While the PC is off, the screen asks Open-Meteo for the weather itself, with your city's coordinates. If you turn on **Show this PC in Home Assistant**, the sensors you pick go to your own MQTT broker. After an update, the editor reads that version's release notes from GitHub. When you send a suggestion from that window or from Settings, the DashHub site receives only your text, the app version, your language and a short description of your setup: the system and its version (on Linux, the distribution and the desktop), the kind of package, the processor type and the web engine.
+- DashHub has no analytics, no advertising and no account. Your layouts, keys, activity history and sign-ins stay on your PC. The next section lists what leaves it.
+
+## What leaves your PC
+
+The website and its store have their own [privacy policy](https://dashhub.alexistb.com/privacy).
+
+**DashHub itself**
+
+| When | Where | What |
+| --- | --- | --- |
+| At startup and every six hours, unless you turn automatic updates off. A DashHub server checks once a day | GitHub | A request for the latest version. After an update, the editor also reads its release notes there |
+| At startup and every 15 minutes, if you installed something from the store | dashhub.alexistb.com | The names and versions of those extensions, themes and widgets, and your DashHub version |
+| When you open the store or install from it | dashhub.alexistb.com, then GitHub or GitLab for the files | What you open or install, and your DashHub version |
+| When you install the Companion app or a text recognition pack from DashHub | GitHub | A download request |
+| When you send a suggestion or read the replies | dashhub.alexistb.com | Your text, the app version, your language and a short description of your setup: the system and its version (on Linux, the distribution and the desktop), the kind of package, the processor type and the web engine |
+
+**Extensions included with DashHub**, only while you use them
+
+| Extension | Where | What |
+| --- | --- | --- |
+| Weather | Open-Meteo | Your city name, then its coordinates. While the PC is off, the screen asks Open-Meteo itself |
+| Media, for lyrics | LRCLIB, Unison, lrc.red and lrcmux | The track title, artist and length |
+| Games | Steam, GOG, Epic Games, Microsoft and Wikipedia, plus SteamGridDB if you add a key | The games you have, to find covers, descriptions and ratings. Turn off **Get missing covers and game details online** to stop it |
+| AI agents, for quotas | The provider of each agent you use, such as Anthropic, OpenAI, GitHub, Google, xAI or Mistral | A usage request made with the sign-in that agent already keeps on your PC. Turn off **Read quotas from your agent accounts** to stop it |
+| Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, GitHub, Tailscale | That service | What the widget or key needs, with the account or token you gave |
+| Google Home | Google | The commands you give it, once you've signed in. It finds Google speakers on the local network without any account |
+| Streamlabs | sockets.streamlabs.com | Your Socket API token, only if you give one |
+| Hue | discovery.meethue.com | A request for your bridge's address, only when you haven't set one |
+| Markets | CoinGecko and Twelve Data | The coins and symbols you follow, and your Twelve Data key |
+| Radio | Radio Browser and the station | Your search and the station you play |
+| Soundboard | myinstants.com | Your search and the sounds you download |
+| Network, for the speed test | Cloudflare | Test data |
+| Mail, calendar, RSS, websites and API requests | The addresses you enter | What that server needs, including the sign-in you typed |
+| Home Assistant, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, your MQTT broker and other services you host | The address you enter | Your commands and the sign-in you typed. If you turn on **Show this PC in Home Assistant**, the sensors you pick go to your own MQTT broker |
+
+Any service you contact sees your IP address. HTML and web page widgets, and extensions made by other people, can contact any address they contain, so read what they do before you add them.
+
+## Resources
 
 The server uses about 50 MB of memory and less than 0.2% of the CPU. The compiled interface is under 20 KB compressed.
 

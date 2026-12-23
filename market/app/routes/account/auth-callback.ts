@@ -1,5 +1,5 @@
 import { redirect } from "react-router";
-import { PROVIDERS, type Provider, cookie, fetchProfile, readCookie, safeNext, signIn } from "../../../server/auth";
+import { PROVIDERS, type Provider, Suspended, cookie, fetchProfile, readCookie, safeNext, signIn } from "../../../server/auth";
 import type { Route } from "./+types/auth-callback";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -17,7 +17,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		const session = await signIn(p, await fetchProfile(p, code));
 		return redirect(safeNext(readCookie(request, "oauth_next")), { headers: [...clear, ["Set-Cookie", session]] });
 	} catch (e) {
-		const reason = (e as Error).message.includes("suspended") ? "banned" : "failed";
-		return redirect(`/login?error=${reason}`, { headers: clear });
+		if (!(e instanceof Suspended)) return redirect("/login?error=failed", { headers: clear });
+		return redirect("/login?error=banned", { headers: [...clear, ["Set-Cookie", cookie("ban_reason", encodeURIComponent(e.message), 600)]] });
 	}
 }
