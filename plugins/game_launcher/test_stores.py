@@ -2,6 +2,7 @@ import asyncio
 import importlib.util
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -40,7 +41,8 @@ UBISOFT = {"11903": {"InstallDir": "E:/Ghost Recon Breakpoint/", "Language": "fr
 
 
 def riot_entry(client):
-    return {"Riot Game valorant.live": {"DisplayName": "VALORANT", "UninstallString": f'"{client}" --uninstall-product=valorant --uninstall-patchline=live'}}
+    return {f"Riot Game {product}.{line}": {"UninstallString": f'"{client}" --uninstall-product={product} --uninstall-patchline={line}'}
+            for product, line in (("league_of_legends", "live"), ("league_of_legends", "pbe"), ("valorant", "live"))}
 
 
 def write(path, text):
@@ -55,6 +57,7 @@ def riot(top, games):
     write(top / "RiotClientInstalls.json", json.dumps({"associated_client": {f"{(games / 'League of Legends').as_posix()}/": client.as_posix()},
                                                        "rc_default": client.as_posix(), "rc_live": client.as_posix()}))
     for name, folder in (("league_of_legends.live", "League of Legends"), ("valorant.live", "VALORANT/live"), ("league_of_legends.pbe", "PBE")):
+        (games / folder).mkdir(parents=True, exist_ok=True)
         write(top / "Metadata" / name / f"{name}.product_settings.yaml",
               f"auto_patching_enabled_by_player: false\nproduct_install_full_path: \"{(games / folder).as_posix()}\"\nproduct_install_root: \"{games.as_posix()}\"\nsettings:\n  create_shortcut: true\n")
     write(top / "Metadata" / "riot_client.live" / "riot_client.live.product_settings.yaml", f"product_install_full_path: {client.parent.as_posix()}\n")
@@ -119,6 +122,8 @@ def parser_tests(home):
     try:
         launchers.sys.platform = "win32"
         assert len(launchers.riot_games(top, riot_entry(client))) == 3
+        listed = {k: v for k, v in riot_entry(client).items() if k != "Riot Game valorant.live"}
+        assert [g["key"] for g in launchers.riot_games(top, listed)] == ["league_of_legends.live", "league_of_legends.pbe"], "a game Windows doesn't list is not installed"
         assert launchers.riot_games(top, {}) == launchers.riot_games(top, riot_entry("C:\\other\\RiotClientServices.exe")) == [], "a client Windows doesn't know would start"
         launchers.sys.platform = "darwin"
         launchers.os.getuid = lambda: 501
@@ -162,6 +167,10 @@ async def main():
     launchers.itch_folders = list
     launchers.battlenet_config = lambda: config
 
+    # the folders of the fixtures that name a Windows drive exist, those in the temp folder are really looked for
+    isdir, gone = os.path.isdir, set()
+    os.path.isdir = lambda p: isdir(p) if home in Path(p).parents else Path(p) not in gone
+    (games / "celeste-classic").mkdir()
     sources = ["riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"]
     found, how = steam.Library().others(None, sources, [], home / "covers", {"amazon": [home / "amazon"], "itch": [home / "itch"]})
     by = {g["id"]: g for g in found}
@@ -174,6 +183,11 @@ async def main():
     assert how["riot:valorant.live"]["program"].resolve() == client.resolve() and how["riot:valorant.live"]["stop"].resolve() == (games / "VALORANT" / "live").resolve()
     assert how["rockstar:gta5_gen9"]["args"].startswith("-launchTitleInFolder ")
     assert steam.Library().others(None, [], [], home / "covers")[0] == [], "a launcher turned off finds nothing"
+    shutil.rmtree(games / "PBE")
+    gone |= {Path("D:\\Call of Duty"), Path("E:/Ghost Recon Breakpoint/")}
+    left = {g["id"] for g in steam.Library().others(None, sources, [], home / "covers", {"amazon": [home / "amazon"], "itch": [home / "itch"]})[0]}
+    assert set(by) - left == {"riot:league_of_legends.pbe", "battlenet:auks", "ubisoft:11903"}, "a game whose folder was deleted is not installed"
+    os.path.isdir = isdir
     assert all(s in steam.RANK and s in launchers.LIBRARY_SOURCES for s in sources)
 
     started = []

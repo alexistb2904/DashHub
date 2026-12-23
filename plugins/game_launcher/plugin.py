@@ -431,7 +431,8 @@ class Library:
 
         def add(source, key, game, fit=None, **info):
             gid = f"{source}:{key}"
-            if gid in how:
+            # launchers keep the record of a game whose folder was deleted
+            if gid in how or (info.get("stop") and not info.get("exact") and not os.path.isdir(info["stop"])):
                 return
             games.append({"id": gid, "name": game["name"], "last": game.get("last", 0), "size": game.get("size", 0),
                           "state": game.get("state", "ready"), "progress": None, "minutes": game.get("minutes", 0), "source": source,
@@ -465,7 +466,7 @@ class Library:
                 sizes = (self._read(data / "cache" / "disk-size-cache.json", MAX_LOCALCONFIG, launchers.eglv2_sizes) or {}) if installs else {}
                 for game in installs:
                     item = catalog.get(game["catalog"])
-                    if game["key"] in newer or not launchers.epic_is_game(item) or not Path(game["dir"]).is_dir():
+                    if game["key"] in newer or not launchers.epic_is_game(item) or not os.path.isdir(game["dir"]):
                         continue
                     newer.add(game["key"])
                     game = {**game, "last": last.get(game["target"], 0), "size": sizes.get(game["catalog"], 0)}
@@ -541,7 +542,8 @@ class Library:
                 if not db.is_file():
                     continue
                 for game in launchers.lutris_games(db):
-                    add("lutris", game["key"], game, url=f"lutris:rungameid/{game['key']}", stop=Path(game["dir"]) if game["dir"] else None,
+                    add("lutris", game["key"], game, url=f"lutris:rungameid/{game['key']}",
+                        stop=Path(game["dir"]) if game["dir"] and Path(game["dir"]).is_absolute() else None,
                         cover=launchers.lutris_art(top, game["slug"]), cover_base=top)
         uninstall = launchers.uninstall_entries() if {"riot", "battlenet", "ea", "ubisoft", "rockstar"} & set(sources) else {}
         if "riot" in sources:

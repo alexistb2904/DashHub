@@ -854,7 +854,8 @@ def riot_client_ok(top, client, uninstall):
 
 def riot_games(top, uninstall):
     """The games of the Riot Client. Metadata/<product>.<patchline>/<product>.<patchline>.product_settings.yaml names each
-    game's folder, RiotClientInstalls.json the Riot Client that starts it with --launch-product and --launch-patchline."""
+    game's folder, RiotClientInstalls.json the Riot Client that starts it with --launch-product and --launch-patchline.
+    Riot keeps that file for games that are not installed, so Windows must list the game too."""
     top = Path(top)
     try:
         clients = json.loads(small_text(top / "RiotClientInstalls.json") or "{}")
@@ -872,6 +873,8 @@ def riot_games(top, uninstall):
         if not found:
             continue
         folder = found[1]
+        if sys.platform == "win32" and f"Riot Game {entry.name}" not in uninstall:
+            continue
         client = next((str(c) for f, c in linked.items() if same_folder(f, folder)), None) or clients.get("rc_default") or clients.get("rc_live")
         if not client or not riot_client_ok(top, client, uninstall):
             continue

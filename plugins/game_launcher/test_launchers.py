@@ -62,13 +62,13 @@ APPX = '''<?xml version="1.0" encoding="utf-8"?>
 GAME_CONFIG = '''<?xml version="1.0"?><Game configVersion="1"><ShellVisuals DefaultDisplayName="Forza Horizon 5" /></Game>'''
 
 
-def lutris_db(folder):
+def lutris_db(folder, game="/games/supertux"):
     import sqlite3
 
     folder.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(folder / "pga.db")
     con.execute("CREATE TABLE games (id INTEGER, name TEXT, slug TEXT, runner TEXT, installed INTEGER, lastplayed INTEGER, playtime REAL, directory TEXT)")
-    con.executemany("INSERT INTO games VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [(3, "SuperTux", "supertux", "linux", 1, 1700000400, 2.5, "/games/supertux"),
+    con.executemany("INSERT INTO games VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [(3, "SuperTux", "supertux", "linux", 1, 1700000400, 2.5, game),
                                                                         (4, "Removed", "removed", "wine", 0, 0, 0, "")])
     con.commit()
     con.close()
@@ -322,7 +322,7 @@ def make_pc(home):
     os.symlink(home / "secret.png", config / "grid" / "301p.png")
 
     epic = home / "Epic" / "Manifests"
-    write(epic / "A.item", epic_item("Fortnite", "Fortnite"))
+    write(epic / "A.item", epic_item("Fortnite", "Fortnite", InstallLocation=str(home / "Fortnite")))
     write(epic / "B.item", epic_item("Sugar", "Hades II", InstallLocation=str(home / "Hades II")))
     write(epic / "C.item", epic_item("Dlc", "Hades II Pack", MainGameAppName="Sugar"))
 
@@ -367,7 +367,9 @@ async def main():
     heroic = home / "heroic"
     write(heroic / "legendaryConfig" / "legendary" / "installed.json", json.dumps({"Quail": {"title": "Rocket League", "install_path": str(home / "rl")}}))
     lutris = home / "lutris"
-    lutris_db(lutris)
+    lutris_db(lutris, str(home / "supertux"))
+    for folder in ("rl", "supertux", "Hades II", "Fortnite"):
+        (home / folder).mkdir()
     write(lutris / "coverart" / "supertux.jpg", b"tux")
     write(heroic / "store" / "timestamp.json", json.dumps({"Quail": {"lastPlayed": "2023-11-14T22:14:20.000Z", "totalPlayed": 42}}))
     galaxy = home / "galaxy-2.0.db"

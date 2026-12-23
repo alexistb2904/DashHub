@@ -376,15 +376,17 @@ async def main():
     XBOX["Products"][0]["LocalizedProperties"][0]["Images"][1]["Uri"] = url + "/img/xboxposter.jpg"
 
     home = Path(tempfile.mkdtemp())
+    for folder in ("sky", "keep"):
+        (home / folder).mkdir()
     heroic = home / "heroic"
     legendary = heroic / "legendaryConfig" / "legendary"
     (legendary / "metadata").mkdir(parents=True)
-    (legendary / "installed.json").write_text(json.dumps({"Sky": {"title": "Skyward Ruins", "install_path": "/g/sky"}}))
+    (legendary / "installed.json").write_text(json.dumps({"Sky": {"title": "Skyward Ruins", "install_path": str(home / "sky")}}))
     (legendary / "metadata" / "Sky.json").write_text(json.dumps({"app_name": "Sky", "metadata": {**EPIC_ITEM, "keyImages": [
         {"type": "DieselGameBoxTall", "url": url + "/img/epictall.jpg"}]}}))
     gog_store = heroic / "gog_store"
     gog_store.mkdir()
-    (gog_store / "installed.json").write_text(json.dumps({"installed": [{"appName": "1450000000", "install_path": "/g/keep"}]}))
+    (gog_store / "installed.json").write_text(json.dumps({"installed": [{"appName": "1450000000", "install_path": str(home / "keep")}]}))
     (gog_store / "library.json").write_text(json.dumps({"games": [{"app_name": "1450000000", "title": "The Quiet Keep"}]}))
     lutris = home / "lutris"
     lutris.mkdir()

@@ -152,7 +152,8 @@ async def main():
     (images / f"{MD5}.jpg").write_bytes(b"\xff\xd8tall")
     legacy = home / "Manifests"
     legacy.mkdir()
-    for app, name in (("Owl", "Owl Patrol (old)"), ("Sugar", "Sugar Rush")):
+    (home / "Sugar").mkdir()
+    for app, name in (("Owl", "Owl Patrol (old)"), ("Sugar", "Sugar Rush"), ("Gone", "Removed since")):
         (legacy / f"{app}.item").write_text(json.dumps({"AppName": app, "DisplayName": name, "CatalogNamespace": "ns", "CatalogItemId": "old" + app,
                                                         "InstallLocation": str(home / app), "AppCategories": ["public", "games"]}))
     launchers.eglv2_roots = lambda: [(data, images)]
