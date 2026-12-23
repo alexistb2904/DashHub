@@ -262,7 +262,7 @@ def preview(data, host):
                for page in pages for w in tiles.of(page) if _review_widget(w, host)]
     review += [{"page": "", "item": f"api.{a['name']}", "action": f"{a.get('method') or 'GET'} {urlsplit(str(a['url'])).netloc}"}
                for a in apis]
-    builtin = {p.id for p in host.plugins.values() if p.builtin}
+    builtin = {p.id for p in host.plugins.values() if p.builtin and host.enabled(p)}
     needs -= builtin | {""}
     return {
         "name": str(profile.get("name") or i18n.t("core.imported_profile"))[:60],

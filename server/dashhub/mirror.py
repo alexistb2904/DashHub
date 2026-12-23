@@ -83,9 +83,9 @@ class Mirror:
         return f"pc:{cid}" if cid and self.client.config.get("server") else None
 
     def owned(self, key):
-        """A reading this PC makes itself: its own extensions win over the server's."""
+        """A reading this PC makes itself: its own extensions win over the server's, and the server's hardware is never passed off as this PC's."""
         plugin = self.host.plugins.get(key.partition("_")[0])
-        return bool(plugin and not plugin.id.startswith("pc-") and self.host.enabled(plugin))
+        return bool(plugin and not plugin.id.startswith("pc-") and (plugin.id in ("system", "windows") or self.host.enabled(plugin)))
 
     @property
     def wanted(self):

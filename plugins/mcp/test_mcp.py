@@ -249,7 +249,7 @@ async def main():
     host.deck = copy.deepcopy(host.deck)
     assert (await call("undo"))[1] and len(host.deck["pages"]) == 2
 
-    assert (await call("configure_extension", id="mcp", enabled=False))[1] and (await call("configure_extension", id="windows", enabled=False))[1]
+    assert (await call("configure_extension", id="mcp", enabled=False))[1] and not host.toggled
     assert (await call("configure_extension", id="obs", settings={"nope": 1}))[1] and (await call("configure_extension", id="nope"))[1] and not host.toggled
     assert await call("configure_extension", id="twitch", enabled=True, settings={"port": 1}) == ({"on": False, "status": None}, False)
     assert host.toggled == [("twitch", True)] and host.configured == [("twitch", {"port": 1})]

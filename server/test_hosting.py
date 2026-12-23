@@ -1340,16 +1340,16 @@ async def test_server_extensions():
         assert (await LinkHub._plugins(hub, cid, admin, {"op": "fetch", "url": url})) == {"status": 404}, url
     assert fetched == [("/p/tool/rooms?q=a", "admin"), ("/p/tool/detected?refresh=1", "admin")], "the admin role only reads the lists the extension's settings offer"
     assert (await LinkHub._plugins(hub, cid, admin, {"op": "enable", "pid": "tool", "on": True})) == {"ok": True}
-    assert toggled == [("tool", True)]
-    for bad in ({"op": "enable", "pid": "clock", "on": False}, {"op": "config", "pid": "tool", "values": "x"}):
-        try:
-            await LinkHub._plugins(hub, cid, admin, bad)
-            raise AssertionError(f"accepted {bad}")
-        except ValueError:
-            pass
+    assert (await LinkHub._plugins(hub, cid, admin, {"op": "enable", "pid": "clock", "on": False})) == {"ok": True}
+    assert toggled == [("tool", True), ("clock", False)], "DashHub's own extensions turn off like the others"
+    try:
+        await LinkHub._plugins(hub, cid, admin, {"op": "config", "pid": "tool", "values": "x"})
+        raise AssertionError("accepted values that are not a dict")
+    except ValueError:
+        pass
     assert (await LinkHub._plugins(hub, cid, admin, {"op": "enable", "pid": "pc-0a1b2c3d", "on": False}))["missing"]
     assert (await LinkHub._plugins(hub, cid, admin, {"op": "enable", "pid": "gone", "on": True}))["missing"]
-    assert toggled == [("tool", True)], "a builtin or a PC's own extension is never toggled"
+    assert toggled == [("tool", True), ("clock", False)], "a linked PC is not an extension to toggle"
     await LinkHub._plugins(hub, cid, admin, {"op": "config", "pid": "tool", "values": {"token": "", "count": 3}})
     assert host.plugins["tool"].config == {"token": "s3cret", "count": 3, "key": "pla1n"}, "the empty placeholder keeps the saved secret"
     await LinkHub._plugins(hub, cid, admin, {"op": "config", "pid": "tool", "values": {"token": "", "key": "renamed"}})

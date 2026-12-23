@@ -110,7 +110,7 @@ assert system.LUID.search("luid_0xffffffff_0x00001234_phys_0").groups() == ("fff
 
 async def windows_gpus():
     obj = object.__new__(system.System)
-    obj.gpu = (1, "memory", "load")
+    obj.gpu, obj.gpu_ready = (1, "memory", "load"), True
     obj.cards = {(0, 1): ("NVIDIA Test", 8 * system.GB), (1, 1): ("AMD Test", 0)}
     obj.sizes = []
     obj.pdh = SimpleNamespace(CollectQueryData=lambda _: None, PDH_FMT_LARGE=1, PDH_FMT_DOUBLE=2,

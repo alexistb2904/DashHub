@@ -137,6 +137,8 @@ export type PluginInfo = {
 	system?: boolean;
 	version?: string | null;
 	enabled: boolean;
+	// Turned on on this PC. `enabled` is also true when only the server it shows runs it.
+	here?: boolean;
 	status: string | null;
 	status_level?: "ok" | "warn" | "error" | null;
 	status_field?: string | null;

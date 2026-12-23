@@ -1348,7 +1348,7 @@ class LinkHub:
         plugin = self.host.plugins.get(pid)
         if plugin is None or pid.startswith("pc-"):
             return {"ok": False, "missing": True}
-        if op == "enable" and not plugin.builtin:
+        if op == "enable":
             await self.host.set_enabled(pid, data.get("on") is True)
         elif op == "config" and isinstance(data.get("values"), dict):
             values = data["values"]

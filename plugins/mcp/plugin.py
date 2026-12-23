@@ -340,7 +340,7 @@ class Mcp(Plugin):
 
     async def tool_get_extension(self, id):
         p = self._extension(id)
-        return {"id": p["id"], "name": p["name"], "does": p["description"], "on": p["enabled"], "status": p["status"], "always_on": p["builtin"],
+        return {"id": p["id"], "name": p["name"], "does": p["description"], "on": p["enabled"], "status": p["status"],
                 "settings": [brief(f) for f in p.get("settings") or []], "values": p.get("config") or {}, "secrets_set": p.get("secrets_set") or []}
 
     def _ran(self, out, done):
@@ -501,8 +501,8 @@ class Mcp(Plugin):
                 raise ValueError(f"Unknown settings: {', '.join(sorted(unknown))}. get_extension gives the keys.")
             await self.host.set_config(id, settings)
         if enabled is not None:
-            if plugin.builtin:
-                raise ValueError("This extension is part of DashHub and stays on.")
+            if plugin.id.startswith("pc-"):
+                raise ValueError("This is a linked PC, not an extension: unlink it in DashHub instead.")
             await self.host.set_enabled(id, bool(enabled))
         on = self.host.enabled(plugin)
         return {"on": on, "status": plugin.status() if on else None}

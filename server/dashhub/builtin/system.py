@@ -349,6 +349,13 @@ class System(Plugin):
         dict(type="system.cores", label="core.cpu_cores", icon="cpu", w=4, h=2, keywords=["cpu", "core", "thread", "load", "processor"]),
     ]
 
+    def __init__(self, host, folder):
+        super().__init__(host, folder)
+        self.gpu = None
+        self.front, self.focus_listeners, self.focus_wake = {}, {}, asyncio.Event()
+        self.launches = focus.LaunchWatch()
+        self.follower = self.watcher = None
+
     @property
     def interval(self):
         return deck.checks(self.host.deck)["system"]
@@ -362,27 +369,13 @@ class System(Plugin):
         return usage.everything or usage.editing() or bool(usage.words.intersection(keys)) or kind in usage.types
 
     async def start(self):
-        self.launches = focus.LaunchWatch()
-        self.front = {}
-        self.focus_listeners = {}
-        self.gpu = None
+        self.gpu_ready = False
         self.cards = {}
         self.sizes = vram_sizes()
         self.net = (time.time(), *nics())
         self.speed = (0.0, 0.0)
         self.nic_speed = {}
         psutil.cpu_percent(None)
-        try:
-            import win32pdh
-
-            self.pdh = win32pdh
-            query = win32pdh.OpenQuery()
-            self.gpu = (query,
-                        win32pdh.AddEnglishCounter(query, r"\GPU Adapter Memory(*)\Dedicated Usage"),
-                        win32pdh.AddEnglishCounter(query, r"\GPU Engine(*engtype_3D)\Utilization Percentage"))
-            win32pdh.CollectQueryData(query)
-        except Exception:
-            self.gpu = None
         self.linux_gpu = LinuxGpus() if sys.platform.startswith("linux") else None
         self.processes = self.clock = self.monitor = None
         self.rapl = power.RaplPower() if sys.platform.startswith("linux") else None
@@ -394,15 +387,36 @@ class System(Plugin):
         if sys.platform == "darwin":
             from ..macos.hardware import MacGpus
             self.mac_gpu = MacGpus()
-        loop, wake = asyncio.get_running_loop(), asyncio.Event()
+        self.follow()
+
+    def follow(self):
+        if self.follower:
+            return
+        loop, wake = asyncio.get_running_loop(), self.focus_wake
 
         def woken():
             if not loop.is_closed():
                 loop.call_soon_threadsafe(wake.set)
 
-        self.focus_wake = wake
         self.watcher = asyncio.create_task(focus.watch(woken, details=lambda: any(self.focus_listeners.values())))
         self.follower = asyncio.create_task(self._follow(wake))
+
+    def _open_gpu(self):
+        if self.gpu:
+            return
+        try:
+            import win32pdh
+
+            self.pdh = win32pdh
+            query = win32pdh.OpenQuery()
+            self.gpu = (query,
+                        win32pdh.AddEnglishCounter(query, r"\GPU Adapter Memory(*)\Dedicated Usage"),
+                        win32pdh.AddEnglishCounter(query, r"\GPU Engine(*engtype_3D)\Utilization Percentage"))
+            win32pdh.CollectQueryData(query)
+            # A load is measured between two collections: read at once, the first one is always 0.
+            time.sleep(0.25)
+        except Exception:
+            self.gpu = None
 
     def _since(self, seconds):
         hours, minutes = int(seconds // 3600), int(seconds % 3600 // 60)
@@ -477,14 +491,19 @@ class System(Plugin):
                 pass
         if "gpus" in out:
             out["card"] = {str(i + 1): card for i, card in enumerate(out["gpus"])}
-        profiles = self.host.profiles()
-        watched = {focus.app_name(app) for p in profiles if deck.profile_trigger(p) == "launch" for app in p["apps"]} - {""}
-        running = await asyncio.to_thread(focus.running_names) if watched else set()
-        out["profile_launches"] = self.launches.update(watched, running)
+        out["profile_launches"] = await self._launched()
         return {**out, **self.front}
+
+    async def _launched(self):
+        watched = {focus.app_name(app) for p in self.host.profiles() if deck.profile_trigger(p) == "launch" for app in p["apps"]} - {""}
+        running = await asyncio.to_thread(focus.running_names) if watched else set()
+        return self.launches.update(watched, running)
 
     async def _windows_gpus(self, temps, sensors, watts):
         cards = []
+        if not self.gpu_ready:
+            self.gpu_ready = True
+            await asyncio.to_thread(self._open_gpu)
         if self.gpu:
             try:
                 query, mem_counter, load_counter = self.gpu
@@ -594,8 +613,15 @@ class System(Plugin):
             self.top, self.top_at = {}, 0.0
 
     async def stop(self):
-        for task in (self.follower, self.watcher):
-            task.cancel()
+        if self.gpu:
+            self.pdh.CloseQuery(self.gpu[0])
+            self.gpu = None
+        self.gpu_ready = False
+        self.front = {}
+        if self.host.enabled(self):
+            for task in (self.follower, self.watcher):
+                task.cancel()
+            self.follower = self.watcher = None
 
     def subscribe_focus(self, listener, *, details=False):
         self.focus_listeners[listener] = details
@@ -640,7 +666,13 @@ class System(Plugin):
             if self.host.watched():
                 front = window if profiles_need else None
                 found = {} if front is None else {"focus": front.app, **({} if front.fullscreen is None else {"fullscreen": front.fullscreen})}
-                if found != self.front:
+                if not self.host.enabled(self):
+                    if profiles:
+                        try:
+                            self.host.set_state("system", {"profile_launches": dict(await self._launched()), **found})
+                        except psutil.Error:
+                            pass
+                elif found != self.front:
                     self.front = found
                     current = self.host.state.get("system")
                     if current is not None:

@@ -531,7 +531,7 @@ class Context:
                 "setup": bool(plugin and plugin.missing_settings())}
 
 
-def _uses(kind, props):
+def _uses(kind, props, off=()):
     found = []
     if "." in kind:
         found.append(kind.split(".")[0])
@@ -541,7 +541,7 @@ def _uses(kind, props):
         if "." in str(action.get("do", "")):
             found.append(action["do"].split(".")[0])
     found.extend(re.findall(r"\{([a-z]+)[._]", str(props.get("text") or "")))
-    return [pid for pid in dict.fromkeys(found) if pid not in BUILTIN]
+    return [pid for pid in dict.fromkeys(found) if pid not in BUILTIN or pid in off]
 
 
 def _activity(ctx, props):
@@ -619,8 +619,9 @@ def build(template, ctx):
     if template.primary or (len(owners) == 1 and None not in owners):
         page["requires"] = template.primary or owners.pop()
     needs = [template.primary] if template.primary else []
+    off = {pid for pid, plugin in ctx.host.plugins.items() if pid in BUILTIN and not ctx.host.enabled(plugin)}
     for widget in widgets:
-        needs.extend(pid for pid in _uses(widget["type"], widget) if pid not in needs)
+        needs.extend(pid for pid in _uses(widget["type"], widget, off) if pid not in needs)
     if not template.kit:
         for slot in template.slots:
             if slot[0] != "opt":

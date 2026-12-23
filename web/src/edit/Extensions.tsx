@@ -6,7 +6,6 @@ import { api, editingServer, hosting, plugins, say, state, type PluginInfo } fro
 import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
-import { computerBrightness, editorPlugins } from "./catalog";
 import { extensionUpdates, shareUpdates, UpdatesPane, type ExtensionUpdate } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
 import { groupByCategory, type Grouped } from "./groups";
@@ -221,7 +220,6 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 		api("PUT", `${local ? LOCAL_BASE : SERVER_BASE}/${p.id}`, { enabled: on })
 			.then(server?.reload)
 			.catch((e) => say(e.message));
-	const brightness = local && p.id === "windows" ? computerBrightness.value : undefined;
 	const here = (p.settings ?? []).filter((f) => local || !f.server_only).map((f) => (local || (f.kind !== "remote" && f.kind !== "devices") ? f : { ...f, url: SERVER_BASE + f.url }));
 	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only);
 	const { widgets, presets, actions, controls } = p.adds;
@@ -255,7 +253,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 					</h3>
 					<p>{p.description}</p>
 				</div>
-				{p.builtin ? (
+				{p.id.startsWith("pc-") ? (
 					<span class="tag">{t("editor.always_on")}</span>
 				) : (
 					(local || server.admin) && <Switch checked={p.enabled} label={t("editor.turn_on_name", { name: p.name })} onChange={toggle} />
@@ -326,12 +324,6 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 					</p>
 				)}
 			</section>
-			{brightness && (
-				<section>
-					<h4>{brightness.name}</h4>
-					<p class="hint">{brightness.description}</p>
-				</section>
-			)}
 			{local && p.id === "activity" && p.enabled && <ActivityHistory />}
 			{(local || server.admin) && (
 				<section>
@@ -584,7 +576,7 @@ export const LAST_EXTENSION = "dashhub.editor.lastExtension";
 type Tab = "installed" | "store" | "updates";
 
 export function Extensions({ onClose, install }: { onClose: () => void; install?: string }) {
-	const catalog = editorPlugins.value.map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
+	const catalog = plugins.value.map((p) => ({ ...p, enabled: p.here ?? p.enabled })).map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
 	const [tab, setTab] = useState<Tab>(install || themesWanted.peek() ? "store" : "installed");
 	const [wanted, setWanted] = useState(install);
 	const openStore =
@@ -616,9 +608,8 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 	const selected = groupOf(all, current) ?? groupOf(all, catalog[0]?.id);
 	const updates = extensionUpdates().length + shareUpdates().length;
 	const searching = query.trim() !== "";
-	const brightnessName = computerBrightness.value?.name ?? "";
 	const scoreOf = (p: PluginInfo) =>
-		fuzzy(query, `${p.name} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name) + (p.id === "windows" ? fuzzy(query, brightnessName) : 0);
+		fuzzy(query, `${p.name} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name);
 	// A merged entry is found by any of its extensions, and opens on the one that matches best.
 	const hits = new Map<Group, { id: string; score: number }>();
 	if (searching)

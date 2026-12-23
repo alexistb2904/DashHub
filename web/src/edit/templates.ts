@@ -414,7 +414,7 @@ export function usesOf(tpl: Template): PluginInfo[] {
 	for (const root of roots) {
 		const id = byId.has(root) ? root : root.split("_")[0];
 		const p = byId.get(id);
-		if (p && !p.builtin) out.set(id, p);
+		if (p && (!p.builtin || !p.enabled)) out.set(id, p);
 		else if (!p && !["vars", "states", "timer"].includes(id)) out.set(id, { id, name: id, icon: "puzzle", enabled: false, builtin: false } as PluginInfo);
 	}
 	return [...out.values()];

@@ -150,7 +150,7 @@ class Host:
     def enabled(self, plugin):
         if plugin.opt_in:
             return plugin.id in self.opted
-        return plugin.builtin or plugin.id not in self.disabled
+        return plugin.id not in self.disabled
 
     def working(self, plugin_id):
         plugin = self.plugins.get(plugin_id)
@@ -164,6 +164,9 @@ class Host:
         for plugin in self.plugins.values():
             if self.enabled(plugin) and not self.on_call(plugin):
                 await self._start(plugin)
+        # App profiles and Activity follow the active window even when the Hardware readings are off.
+        if system := self.plugins.get("system"):
+            system.follow()
         await self.sync_running()
 
     async def stop(self):
@@ -321,7 +324,7 @@ class Host:
 
     async def set_enabled(self, plugin_id, on):
         plugin = self.plugins[plugin_id]
-        if plugin.builtin or on == self.enabled(plugin):
+        if plugin.id.startswith("pc-") or on == self.enabled(plugin):
             return
         # Off is written in both sets: on a server, a first use must not turn back on what an admin turned off.
         if on:
@@ -449,7 +452,7 @@ class Host:
             files = shown and p.folder and _first(served, p.folder)
             entry = {
                 "id": p.id, "name": i18n.t(p.name, loc), "icon": p.icon, "description": i18n.t(p.description, loc),
-                "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "enabled": on, **self._status(p),
+                "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "enabled": on, "here": self.enabled(p), **self._status(p),
                 "version": None if p.builtin or not p.folder else market.installed_tag(p.folder),
                 "actions": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("action").items()] if on else [],
                 "controls": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("control").items()] if on else [],
@@ -614,7 +617,8 @@ class Host:
     def _chime(self, kind):
         sounds = self.deck.get("sounds") or {}
         sound = sounds.get(kind if kind in deck.SOUND_EVENTS else "notify") or sounds.get("notify")
-        if not sound or sound == "none":
+        player = self.plugins.get("sound")
+        if not sound or sound == "none" or (player and not self.enabled(player)):
             return
         try:
             loop = asyncio.get_running_loop()
