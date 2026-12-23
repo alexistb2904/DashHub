@@ -16,8 +16,8 @@ android {
         applicationId = "com.dashhub.companion"
         minSdk = 21
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.3.9"
+        versionCode = 16
+        versionName = "0.3.10"
         val releasesRepo = System.getenv("DASHHUB_RELEASES_REPO") ?: "alexistb2904/DashHub"
         require(releasesRepo.matches(Regex("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+")))
         buildConfigField("String", "RELEASES_REPO", "\"$releasesRepo\"")
