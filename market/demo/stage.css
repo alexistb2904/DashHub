@@ -1,0 +1,47 @@
+/* Every page of the stage fits, so a swipe up or down belongs to the landing page. */
+[data-stage] .deck.phone .page {
+  overflow: hidden;
+  overscroll-behavior: auto;
+}
+
+/* The phone is drawn smaller than life on the page, so the keys to tap first get more height. */
+[data-stage] .approval-buttons button {
+  min-height: 52px;
+}
+
+/* However many rows a page has, they fill the phone. */
+[data-stage] .deck.phone .grid.stack {
+  height: 100%;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+/* The phone on the page has a lens in its screen and round corners, so the deck keeps the insets such a phone reports. */
+[data-stage] .deck.phone {
+  --safe-t: 22px;
+  --safe-b: 8px;
+}
+
+[data-stage] .deck.phone .rail {
+  justify-content: space-between;
+  gap: 0;
+  padding-inline: 18px;
+}
+
+[data-stage] .deck.phone .rail-end {
+  display: none;
+}
+
+/* An open session is one column on this small screen: the question first, then the steps that led to it. */
+[data-stage] .as-body {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  overflow: hidden auto;
+}
+
+[data-stage] .as-side {
+  order: -1;
+}
+
+[data-stage] .as-side:not(:has(button)) {
+  display: none;
+}

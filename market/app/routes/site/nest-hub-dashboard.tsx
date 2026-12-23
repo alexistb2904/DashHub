@@ -89,7 +89,8 @@ export default function NestHubDashboard() {
 
 			<h2 id="nest-next">See what fits your desk</h2>
 			<p>
-				<Link to="/compare/stream-deck">Compare DashHub with Stream Deck</Link> or <Link to="/compare/macro-deck">Macro Deck</Link>. See the{" "}
+				<Link to="/compare/stream-deck">Compare DashHub with Stream Deck</Link>, <Link to="/compare/macro-deck">Macro Deck</Link> or{" "}
+				<Link to="/compare/phonebox">PhoneBox</Link>. See the{" "}
 				<Link to="/docs/faq#which-screens">compatibility notes</Link> for other Cast displays.
 			</p>
 		</DocPage>

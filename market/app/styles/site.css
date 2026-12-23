@@ -135,7 +135,7 @@ p {
 }
 
 .button.primary:hover {
-	background: color-mix(in oklab, var(--accent) 86%, #e57175);
+	background: color-mix(in oklab, var(--accent) 86%, var(--accent-hi));
 }
 
 .button svg {

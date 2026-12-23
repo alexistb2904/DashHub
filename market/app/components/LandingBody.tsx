@@ -1,108 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { BRANDS } from "../content/brands";
-import { CHECKED } from "../content/discover";
+import type { Latest } from "../../server/latest";
+import { BRANDS, FIRST } from "../content/brands";
+import { CHECKED, VERSUS, type Cell } from "../content/discover";
+import { date } from "../seo";
 import { Icon } from "./Icon";
+import { LiveWidget, ThemeThumb } from "./SharePreview";
+import { Stage } from "./Stage";
 
-const PAGES = [
-	{
-		id: "music",
-		name: "Music",
-		text: "Cover art, controls and lyrics that light up as they're sung, from Spotify or whatever plays on your PC. You can skip a track without leaving your game.",
-		alt: "A Nest Hub showing the music page: the album cover, the lyrics with the current line lit, playback keys and a volume slider.",
-	},
-	{
-		id: "discord",
-		name: "Discord",
-		text: "See who's in the voice channel and who's talking. Mute, deafen or leave, read the text channel and set each friend's volume.",
-		alt: "A Nest Hub showing the Discord page: the members of a voice channel, the text channel, volume sliders and keys to mute, deafen and leave.",
-	},
-	{
-		id: "mixer",
-		name: "Mixer",
-		text: "SteelSeries Sonar channels, the Windows volume and Discord's output become faders. Drag one, or tap its icon to mute it.",
-		alt: "A Nest Hub showing the mixer page: five tall faders for Master, Game, Chat, Mic and Media beside the player and mute keys.",
-	},
-	{
-		id: "stream",
-		name: "Stream",
-		text: "OBS scenes, the go-live key, dropped frames and the audio mix share one page. Twitch chat and alerts are one swipe away.",
-		alt: "A Nest Hub showing the OBS page: the program preview, scene keys, stream and recording timers, audio levels and an End stream key.",
-	},
-	{
-		id: "pc",
-		name: "Your PC",
-		text: "Lock it, put it to sleep, open apps and run commands. CPU, GPU, memory and the batteries of your mouse and controller stay in view.",
-		alt: "A Nest Hub showing the PC page: keys to lock, sleep and turn the screen off, system load gauges, the player and battery levels.",
-	},
-	{
-		id: "home",
-		name: "Smart home",
-		text: "Lights, thermostats, locks and scenes from Home Assistant sit next to your PC keys.",
-		alt: "A Nest Hub showing the Home Assistant page: a camera, a light slider, two thermostats, door locks and scene keys.",
-	},
+const RIVAL = { deck: "Stream Deck", macro: "Macro Deck", phonebox: "PhoneBox" };
+type Rival = keyof typeof RIVAL;
+const RIVALS = Object.keys(RIVAL) as Rival[];
+
+/* What the mark says, for people who hear the table. A plain "No" is already in words. */
+const MARK = { yes: "Yes: ", part: "In part: ", none: "" };
+
+const SCREENS = [
+	["Android phone or tablet", "With the DashHub app, Android 5 or later"],
+	["iPad or iPhone", "In Safari, nothing to install"],
+	["Any browser", "A laptop, a second monitor, a Raspberry Pi"],
+	["Google Nest Hub", "Cast to it from your PC"],
+	["Elgato Stream Deck", "Over USB, keys and dials"],
 ];
 
-const THEMES = [
-	{ id: "red", name: "Oxblood", color: "#8e2530" },
-	{ id: "amber", name: "Amber", color: "#b0781f" },
-	{ id: "green", name: "Green", color: "#2f7d4f" },
-	{ id: "teal", name: "Teal", color: "#1f7f86" },
-	{ id: "blue", name: "Blue", color: "#2f5fb3" },
-	{ id: "violet", name: "Violet", color: "#6a4bb5" },
-	{ id: "light", name: "Light", color: "#e9dfdb" },
-];
+const KIND = { extension: "Extension", theme: "Theme", widget: "Widget", profile: "Profile" };
 
-const DEMO = [
-	{ name: "Home", page: 0 },
-	{ name: "Music", page: 2 },
-	{ name: "Discord", page: 1 },
-	{ name: "AI agents", page: 3, approval: true },
-	{ name: "Mixer", page: 4 },
-	{ name: "Your PC", page: 5 },
-	{ name: "Stream", page: 0, profile: "stream" },
-];
-
-const VERSUS = [
-	{
-		topic: "To start",
-		dashhub: "Free and open source, with no account.",
-		deck: "The software is free. The hardware starts around $100.",
-		macro: "Free and open source. The phone apps need a one-time licence.",
-	},
-	{
-		topic: "The screen",
-		dashhub: "The Android app, any browser on your network, a Nest Hub over Google Cast, or the keys of an Elgato Stream Deck.",
-		deck: "Elgato's own keys, or the Stream Deck Mobile app.",
-		macro: "A browser on your network, or the Companion app over Wi-Fi or USB.",
-	},
-	{
-		topic: "Your system",
-		dashhub: "Windows, Linux and macOS on Apple silicon.",
-		deck: "Windows and macOS.",
-		macro: "Windows, Linux and macOS on Apple silicon.",
-	},
-	{
-		topic: "Live on the page",
-		dashhub: "Synced lyrics, your Discord voice channel, notifications, weather and system load beside your keys.",
-		deck: "Keys can show live data through plugins.",
-		macro: "Widgets such as a clock, weather, a music player and gauges.",
-	},
-	{
-		topic: "Extensions",
-		dashhub: "Python extensions, free, installed in one click from the store.",
-		deck: "Plugins, profiles and icon packs on the Elgato Marketplace, from free to paid.",
-		macro: "Plugins written with a .NET SDK, listed in its plugin store.",
-	},
-	{
-		topic: "Strongest at",
-		dashhub: "Live widgets beside your keys, on a screen you already own.",
-		deck: "Physical keys you can find by touch, plus dials.",
-		macro: "A native Android and iOS app over USB, and plugins in .NET.",
-	},
-];
-
-const widths = (name: string) => `/home/${name}-800.webp 800w, /home/${name}-1200.webp 1200w, /home/${name}-1600.webp 1600w, /home/${name}.webp 2400w`;
+const DESK_SET = "/home/desk-800.webp 800w, /home/desk-1000.webp 1000w, /home/desk-1200.webp 1200w, /home/desk-1600.webp 1600w, /home/desk.webp 2400w";
 
 function Arrow() {
 	return (
@@ -112,158 +35,330 @@ function Arrow() {
 	);
 }
 
-// The picked index, and every index picked so far: a picture is only fetched once it has been asked for.
-function usePick() {
-	const [at, setAt] = useState(0);
-	const [seen, setSeen] = useState([0]);
-	const pick = (i: number) => {
-		setAt(i);
-		setSeen((s) => (s.includes(i) ? s : [...s, i]));
-	};
-	return [at, seen, pick] as const;
-}
-
-function Pages() {
-	const [at, seen, pick] = usePick();
+function Setup() {
 	return (
-		<section className="pages" id="pages" aria-labelledby="pages-title">
-			<div className="head reveal">
-				<h2 id="pages-title">One screen for everything you alt-tab to.</h2>
-				<p>Each page is a grid of keys and live widgets. Pick one to see it on the screen.</p>
-			</div>
-			<div className="pages-stage reveal">
-				<div className="picks" role="group" aria-label="Pages of the Hub">
-					{PAGES.map((p, i) => (
-						<button type="button" key={p.id} aria-pressed={i === at} onClick={() => pick(i)}>
-							{p.name}
-						</button>
+		<section className="setup" id="setup" aria-labelledby="setup-title">
+			<h2 id="setup-title">Three steps to get going.</h2>
+			<ol className="steps">
+				<li>
+					<h3>Install it on your PC.</h3>
+					<p>On Windows or Linux, or on a Mac with fewer integrations. No admin rights needed.</p>
+				</li>
+				<li>
+					<h3>Open it on a screen.</h3>
+					<p>Install the Android app, open its address in a browser on your network, or cast it to a Nest Hub.</p>
+				</li>
+				<li>
+					<h3>Make it yours.</h3>
+					<p>Setup finds the apps on your PC and builds your first pages. You can change anything later.</p>
+				</li>
+			</ol>
+			<div className="where">
+				<h3>Use a screen you already have.</h3>
+				<ul>
+					{SCREENS.map(([name, how]) => (
+						<li key={name}>
+							<strong>{name}</strong>
+							<span>{how}</span>
+						</li>
 					))}
-				</div>
-				<div className="pages-view">
-					{PAGES.map(
-						(p, i) =>
-							seen.includes(i) && (
-								<img
-									key={p.id}
-									className={i === at ? "on" : undefined}
-									src={`/home/job-${p.id}.webp`}
-									srcSet={widths(`job-${p.id}`)}
-									sizes="(max-width: 1000px) 100vw, 950px"
-									width="2400"
-									height="1350"
-									loading="lazy"
-									decoding="async"
-									alt={i === at ? p.alt : ""}
-								/>
-							)
-					)}
-				</div>
-				<p className="pages-say" aria-live="polite">
-					{PAGES[at].text}
+				</ul>
+				<p className="fine">
+					Step by step: <Link to="/guides/old-phone-tablet-stream-deck">old phone or tablet</Link>, <Link to="/docs/browser">iPad or browser</Link>,{" "}
+					<Link to="/guides/google-nest-hub-dashboard">Google Nest Hub</Link>.
 				</p>
 			</div>
 		</section>
 	);
 }
 
-function Themes() {
-	const [at, seen, pick] = usePick();
+function Network() {
 	return (
-		<div className="themes reveal">
+		<section className="network" aria-labelledby="network-title">
+			<svg
+				viewBox="0 0 520 260"
+				role="img"
+				aria-label="Your PC, phone, tablet and Nest Hub talk to each other inside your home network. The internet is outside, reached only by the extensions that need it.">
+				<rect className="net-home" x="2" y="2" width="360" height="256" rx="28" />
+				<path className="net-wire" d="M122 124h64M186 56h68M186 130h58M186 200h58M186 56v144" />
+				<path className="net-out" d="M362 130h74" />
+				<g className="net-pc">
+					<rect x="34" y="94" width="88" height="58" rx="8" />
+					<path d="M78 152v18M58 172h40" />
+				</g>
+				<rect className="net-screen" x="254" y="32" width="26" height="48" rx="6" />
+				<rect className="net-screen" x="244" y="108" width="60" height="44" rx="6" />
+				<rect className="net-screen" x="244" y="182" width="56" height="36" rx="8" />
+				<path className="net-screen" d="M258 222h28" />
+				<circle className="net-web" cx="472" cy="130" r="34" />
+				<path className="net-web" d="M438 130h68M472 96c-22 20-22 48 0 68M472 96c22 20 22 48 0 68" />
+				<text x="34" y="200">
+					Your PC
+				</text>
+				<text x="26" y="36">
+					Your network
+				</text>
+				<text x="472" y="190" textAnchor="middle">
+					Internet
+				</text>
+			</svg>
 			<div>
-				<h3>Your colour, dark at night and light by day.</h3>
-				<p>Pick an accent and the whole deck follows. Choose dark or light, set the hours, or let it follow the sun.</p>
-				<div className="swatches" role="group" aria-label="Accent colour">
-					{THEMES.map((t, i) => (
-						<button
-							type="button"
-							key={t.id}
-							aria-pressed={i === at}
-							aria-label={t.name}
-							title={t.name}
-							style={{ "--c": t.color } as React.CSSProperties}
-							onClick={() => pick(i)}
-						/>
-					))}
-				</div>
+				<h2 id="network-title">It stays on your network.</h2>
+				<p>
+					DashHub runs on your PC, with no account and no cloud. You choose which screens can connect. Data leaves the PC only when an extension needs it, such
+					as your city for the weather.
+				</p>
 			</div>
-			<div className="themes-view">
-				{THEMES.map(
-					(t, i) =>
-						seen.includes(i) && (
-							<img
-								key={t.id}
-								className={i === at ? "on" : undefined}
-								src={`/home/theme-${t.id}.webp`}
-								width="1536"
-								height="900"
-								loading="lazy"
-								decoding="async"
-								alt={i === at ? `The Hub home page with the ${t.name.toLowerCase()} ${t.id === "light" ? "theme" : "accent"}.` : ""}
-							/>
-						)
-				)}
+		</section>
+	);
+}
+
+function Editor() {
+	return (
+		<section className="editor" aria-labelledby="editor-title">
+			<div className="editor-copy">
+				<h2 id="editor-title">You design every page.</h2>
+				<p>
+					Drag widgets and keys where you want them, without writing code. Make a set of pages for games, work or streaming, and the screen switches when you
+					change apps.
+				</p>
+				<a className="button" href="/demo/editor.html">
+					Try the editor
+					<Arrow />
+				</a>
+				<p className="fine">It works best on a computer, and nothing you do there leaves your browser.</p>
 			</div>
-		</div>
+			<a className="editor-shot" href="/demo/editor.html" tabIndex={-1} aria-hidden="true">
+				<img
+					src="/home/editor.webp"
+					srcSet="/home/editor-800.webp 800w, /home/editor-1000.webp 1000w, /home/editor-1200.webp 1200w, /home/editor.webp 2400w"
+					sizes="(max-width: 1000px) 104vw, 67vw"
+					width="2400"
+					height="1350"
+					loading="lazy"
+					decoding="async"
+					alt=""
+				/>
+			</a>
+		</section>
+	);
+}
+
+function Apps({ list }: { list: typeof BRANDS }) {
+	return (
+		<ul>
+			{list.map((b) => {
+				const app = (
+					<>
+						<span
+							className={`home-icon${b.dark ? " dark" : ""}${b.wide ? " wide" : ""}`}
+							style={b.color ? ({ "--brand": b.color } as React.CSSProperties) : undefined}>
+							<svg aria-hidden="true">
+								<use href={`/home/apps.svg#${b.icon}`} />
+							</svg>
+						</span>
+						{b.name}
+					</>
+				);
+				return <li key={b.icon}>{b.slug ? <Link to={`/extensions/${b.slug}`}>{app}</Link> : <span className="app">{app}</span>}</li>;
+			})}
+		</ul>
+	);
+}
+
+function Extensions() {
+	return (
+		<section className="apps" id="extensions" aria-labelledby="apps-title">
+			<div className="apps-head">
+				<h2 id="apps-title">Works with the apps you already run.</h2>
+				<Link className="text-link" to="/extensions">
+					See every extension
+					<Arrow />
+				</Link>
+			</div>
+			<div className="launcher">
+				<Apps list={BRANDS.slice(0, FIRST)} />
+				<details>
+					<summary>
+						<span className="closed">Show all {BRANDS.length}</span>
+						<span className="opened">Show fewer</span>
+						<Icon name="chevron" size={20} />
+					</summary>
+					<Apps list={BRANDS.slice(FIRST)} />
+				</details>
+			</div>
+		</section>
+	);
+}
+
+function Look({ item }: { item: Latest }) {
+	const [broken, setBroken] = useState(false);
+	const { kind, path, image, logo, preview } = item;
+	if (kind === "theme" && preview) return <ThemeThumb p={preview} />;
+	if (kind === "widget" && preview) return <LiveWidget p={preview} slug={path.split("/").pop()} still image={image ?? undefined} />;
+	const picture = kind === "extension" ? (logo ?? image) : image;
+	if (picture && !broken)
+		return (
+			<img
+				className={picture === logo ? "logo" : undefined}
+				src={picture}
+				onError={() => setBroken(true)}
+				/* It may have failed before the page came alive. */
+				ref={(img) => void (img?.complete && !img.naturalWidth && img.decode().catch(() => setBroken(true)))}
+				width={picture === logo ? 96 : 640}
+				height={picture === logo ? 96 : 360}
+				alt=""
+				loading="lazy"
+				decoding="async"
+				referrerPolicy="no-referrer"
+			/>
+		);
+	return <Icon name={kind === "extension" ? "apps" : "folder"} size={36} />;
+}
+
+function Contributions({ latest }: { latest: Latest[] }) {
+	return (
+		<section className="latest" aria-labelledby="latest-title">
+			<div className="latest-head">
+				<h2 id="latest-title">Latest contributions.</h2>
+				<p>Made and shared by people who use DashHub. Add one from the store, or publish yours.</p>
+			</div>
+			<ul>
+				{latest.map((item) => (
+					<li key={item.path}>
+						<Link to={item.path}>
+							<span className="look">
+								<Look item={item} />
+							</span>
+							<span className="what">
+								<small>{KIND[item.kind]}</small>
+								<strong>{item.title}</strong>
+								<small>{[item.author, date(item.at)].filter(Boolean).join(", ")}</small>
+							</span>
+						</Link>
+					</li>
+				))}
+			</ul>
+			<div className="actions">
+				<Link className="button" to="/extensions">
+					Browse the store
+				</Link>
+				<Link className="text-link" to="/publishing">
+					Publish yours
+					<Arrow />
+				</Link>
+			</div>
+		</section>
+	);
+}
+
+function Mark({ cell }: { cell: Cell }) {
+	return (
+		<td className={cell.mark}>
+			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+				{cell.mark === "yes" ? <path d="m4 10.5 4 4 8-9" /> : cell.mark === "part" ? <path d="M4 10c2-3 4-3 6 0s4 3 6 0" /> : <path d="M6 10h8" />}
+			</svg>
+			{MARK[cell.mark] && <span className="sr">{MARK[cell.mark]}</span>}
+			{cell.text}
+		</td>
 	);
 }
 
 function Versus() {
-	const [other, setOther] = useState<"deck" | "macro">("deck");
+	const [other, setOther] = useState<Rival>("deck");
 	return (
 		<section className="versus" id="compare" aria-labelledby="versus-title">
-			<div className="head reveal">
-				<h2 id="versus-title">A control deck on a screen you already own.</h2>
-				<p>Most people look at Stream Deck and Macro Deck first. Both are good, and each one fits a different desk.</p>
+			<div className="versus-head">
+				<h2 id="versus-title">The whole deck, for free.</h2>
+				<p>The only one of the four that does all of this for free.</p>
 			</div>
 			<div className="switch" role="group" aria-label="Compare DashHub with">
-				<button type="button" aria-pressed={other === "deck"} onClick={() => setOther("deck")}>
-					Stream Deck
-				</button>
-				<button type="button" aria-pressed={other === "macro"} onClick={() => setOther("macro")}>
-					Macro Deck
-				</button>
+				{RIVALS.map((id) => (
+					<button type="button" key={id} aria-pressed={other === id} onClick={() => setOther(id)}>
+						{RIVAL[id]}
+					</button>
+				))}
 			</div>
-			<table className="reveal" data-other={other}>
+			<table data-other={other}>
+				<caption className="sr">What DashHub, Stream Deck, Macro Deck and PhoneBox can do</caption>
 				<thead>
 					<tr>
 						<td />
 						<th scope="col">DashHub</th>
-						<th scope="col">Stream Deck</th>
-						<th scope="col">Macro Deck</th>
+						{RIVALS.map((id) => (
+							<th scope="col" key={id}>
+								{RIVAL[id]}
+							</th>
+						))}
 					</tr>
 				</thead>
 				<tbody>
 					{VERSUS.map((row) => (
 						<tr key={row.topic}>
 							<th scope="row">{row.topic}</th>
-							<td>{row.dashhub}</td>
-							<td>{row.deck}</td>
-							<td>{row.macro}</td>
+							<Mark cell={row.dashhub} />
+							{RIVALS.map((id) => (
+								<Mark cell={row[id]} key={id} />
+							))}
 						</tr>
 					))}
 				</tbody>
+				<tfoot>
+					<tr>
+						<td />
+						<td>
+							<Link className="button primary" to="/download">
+								<Icon name="download" size={20} />
+								<span>
+									Download<span> DashHub</span>
+								</span>
+							</Link>
+						</td>
+						<td />
+						<td />
+						<td />
+					</tr>
+				</tfoot>
 			</table>
-			<p className="fine reveal">
-				Checked in {CHECKED}. Read the full comparison with <Link to="/compare/stream-deck">Stream Deck</Link> or <Link to="/compare/macro-deck">Macro Deck</Link>, sources
-				included.
+			<p className="fine">
+				Checked in {CHECKED} on each project’s own pages. Read the full comparison with{" "}
+				<Link to="/compare/stream-deck">Stream Deck</Link>, <Link to="/compare/macro-deck">Macro Deck</Link> or <Link to="/compare/phonebox">PhoneBox</Link>, with
+				sources.
 			</p>
-			<div className="more reveal" id="stream-deck">
+			<div className="drive" id="stream-deck">
+				<div className="keypad" aria-hidden="true">
+					{[
+						"cover",
+						"cover",
+						"mic",
+						"headphones",
+						"volume",
+						"cover",
+						"cover",
+						"play",
+						"music",
+						"lightbulb",
+						"broadcast",
+						"robot",
+						"computer",
+						"folder",
+						"sliders",
+					].map((name, i) =>
+						name === "cover" ? (
+							<i key={i} className="cover" style={{ backgroundPosition: `${(i % 5) * 100}% ${i > 4 ? 100 : 0}%` }} />
+						) : (
+							<i key={i}>
+								<Icon name={name as "mic"} size={24} />
+							</i>
+						)
+					)}
+				</div>
 				<div>
 					<h3>Already own a Stream Deck? DashHub can drive it.</h3>
-					<p>
-						Plug it in over USB and DashHub takes the place of the Elgato app. The keys run the same actions as your screens, and most widgets* spread over several
-						keys, like the music player, a gauge or your Discord voice channel. On a Stream Deck +, each dial gets a job per page and the touch strip shows what it
-						controls.
-					</p>
-					<p className="fine">
-						* Web pages, camera pictures and a few lists only show their icon and name on the keys. DashHub and the Elgato app can't use the same Stream Deck at
-						once.
-					</p>
-				</div>
-				<div className="actions">
-					<Link className="button" to="/compare/stream-deck">
+					<p>Plug it in over USB and DashHub replaces the Elgato app. Its keys run the same actions as your screens, and most widgets work on it too.</p>
+					<Link className="text-link" to="/compare/stream-deck">
 						How it compares
+						<Arrow />
 					</Link>
 				</div>
 			</div>
@@ -271,356 +366,80 @@ function Versus() {
 	);
 }
 
-function Try() {
+function Film() {
 	const [film, setFilm] = useState(false);
-	const [at, setAt] = useState(0);
-	const frame = useRef<HTMLIFrameElement>(null);
-	const video = useRef<HTMLVideoElement>(null);
-
-	useEffect(() => {
-		const el = frame.current!;
-		const screen = el.parentElement!;
-		const scale = new ResizeObserver(() => el.style.setProperty("--s", String(screen.clientWidth / 1024)));
-		scale.observe(screen);
-		return () => scale.disconnect();
-	}, []);
-
-	const tell = (message: object) => frame.current?.contentWindow?.postMessage(message, location.origin);
-	const go = (i: number) => {
-		setAt(i);
-		const page = DEMO[i];
-		tell({ profile: page.profile ?? "general", page: page.page });
-		if (page.approval) setTimeout(() => tell({ approval: true }), 700);
-	};
-	const show = (next: boolean) => {
-		setFilm(next);
-		if (!next) video.current?.pause();
-	};
-
 	return (
-		<section className="try" id="try" aria-labelledby="try-title">
-			<div className="head reveal">
-				<h2 id="try-title">Try it right here.</h2>
-				<p>This is the real Hub on made-up data. Tap a key, drag a fader, swipe the pages.</p>
-			</div>
-			<div className="try-stage reveal">
-				<div className="try-bar">
-					<div className="switch" role="group" aria-label="What to show">
-						<button type="button" aria-pressed={!film} onClick={() => show(false)}>
-							Live demo
-						</button>
-						<button type="button" aria-pressed={film} onClick={() => show(true)}>
-							<Icon name="play" size={16} />
-							The 30-second film
-						</button>
-					</div>
-					<div className="jump" role="group" aria-label="Pages of the demo" hidden={film}>
-						{DEMO.map((p, i) => (
-							<button type="button" key={p.name} aria-pressed={i === at} onClick={() => go(i)}>
-								{p.name}
-							</button>
-						))}
-					</div>
-				</div>
-				<div className="bezel" hidden={film}>
-					<div className="screen">
-						<iframe
-							ref={frame}
-							src="/demo/hub.html"
-							title="The DashHub Hub, running on made-up data. You can tap it."
-							width="1024"
-							height="600"
-							loading="lazy"
-							onLoad={() => tell({ profile: "general" })}
-						/>
-					</div>
-				</div>
-				<video
-					ref={video}
-					hidden={!film}
-					controls
-					preload="none"
-					playsInline
-					poster="/home/film.webp"
-					width="1280"
-					height="720"
-					aria-label="DashHub film, 30 seconds, with music and a voice-over">
-					<source src="/home/film.mp4" type="video/mp4" />
-					<track kind="captions" src="/home/film.vtt" srcLang="en" label="English" />
-				</video>
-			</div>
-			<p className="fine reveal">
-				Want to build a page yourself? <a href="/demo/editor.html">Open the demo editor</a>. It works best on a computer, and nothing you do there leaves your browser.
-			</p>
-		</section>
-	);
-}
-
-export function LandingBody() {
-	return (
-		<main id="main" className="home">
-			<section className="hero" aria-labelledby="hero-title">
-				<div className="hero-copy">
-					<h1 id="hero-title" className="rise">
-						The phone or tablet on your desk, <span>now a control deck for your PC.</span>
-					</h1>
-					<p className="lede rise">
-						DashHub turns an Android phone, a tablet, an iPad or a Google Nest Hub into a touch panel for your music, Discord, your stream, your lights and your AI
-						agents. You lay out every page yourself, and it all stays on your own network.
-					</p>
-					<div className="actions rise">
-						<Link className="button primary" to="/download">
-							<Icon name="download" size={20} />
-							Download DashHub
-						</Link>
-						<a className="button" href="/demo/editor.html">
-							Try the editor
-							<Arrow />
-						</a>
-					</div>
-					<p className="fine rise">
-						Free and open source, no account. Runs on Windows, Linux and macOS. The <Link to="/download#android-companion">Android Companion</Link> app pairs over
-						Wi-Fi, and an <a href="#stream-deck">Elgato Stream Deck</a> plugs in over USB.
-					</p>
-				</div>
-				<picture className="hero-shot rise">
-					<source
-						media="(max-width: 700px)"
-						srcSet="/home/hero-tall-720.webp 720w, /home/hero-tall-1080.webp 1080w, /home/hero-tall.webp 1440w"
-						sizes="100vw"
-						width="1440"
-						height="1800"
-					/>
-					<img
-						src="/home/hero.webp"
-						srcSet={widths("hero")}
-						sizes="(max-width: 1000px) 100vw, min(70vw, 980px)"
-						width="2400"
-						height="1350"
-						fetchPriority="high"
-						alt="An Android phone on a stand beside a keyboard, showing the time, the song that's playing with its lyrics, the weather and mic keys. A tablet behind it shows the audio mixer, a Google Nest Hub sits past the keyboard, and the DashHub editor is open on the monitor."
-					/>
-				</picture>
-			</section>
-
-			<Pages />
-
-			<section className="setup" id="setup" aria-labelledby="setup-title">
-				<h2 id="setup-title" className="reveal">
-					Three steps to get going.
-				</h2>
-				<ol className="track reveal">
-					<li>
-						<h3>Install it on your PC.</h3>
-						<p>
-							There's an installer for Windows, a .deb, .rpm or AppImage for Linux, and a macOS build with fewer integrations. You don't need admin rights or an
-							account.
-						</p>
-					</li>
-					<li>
-						<h3>Put it on a screen.</h3>
-						<p>Install the Android app on a phone or tablet, open its address in any browser on your network, or cast it to a Nest Hub in one click.</p>
-					</li>
-					<li>
-						<h3>Make it yours.</h3>
-						<p>Setup finds the apps on your PC, connects the ones you pick and builds your first profiles. After that you change anything in the editor.</p>
-					</li>
-				</ol>
-				<div className="details">
-					<div className="reveal">
-						<h3>Shows on an Android phone or tablet, an iPad, any browser, a Nest Hub or a Stream Deck.</h3>
-						<ul className="screens">
-							<li>
-								<span>Android phones and tablets</span>
-								<span>DashHub Companion, Android 5 or later</span>
-							</li>
-							<li>
-								<span>iPad and iPhone</span>
-								<span>In Safari, nothing to install</span>
-							</li>
-							<li>
-								<span>Any browser</span>
-								<span>Laptop, second monitor, Raspberry Pi</span>
-							</li>
-							<li>
-								<span>Amazon Echo Show</span>
-								<span>In Silk, may need reopening</span>
-							</li>
-							<li>
-								<span>Google Nest Hub (1st and 2nd gen)</span>
-								<span>Touch, tested every day</span>
-							</li>
-							<li>
-								<span>Nest Hub Max, Lenovo Smart Display</span>
-								<span>Reported, not tested here</span>
-							</li>
-							<li>
-								<span>Elgato Stream Deck</span>
-								<span>Over USB, keys and dials (most widgets)</span>
-							</li>
-							<li>
-								<span>TVs and Chromecast</span>
-								<span>As a display to watch</span>
-							</li>
-						</ul>
-						<p className="fine">
-							<Link to="/guides/old-phone-tablet-stream-deck">Use an old phone or tablet as a Stream Deck</Link>,{" "}
-							<Link to="/docs/browser">open it on an iPad or in any browser</Link>, or{" "}
-							<Link to="/guides/google-nest-hub-dashboard">set it up on a Google Nest Hub</Link>.
-						</p>
-					</div>
-					<div className="reveal">
-						<img
-							src="/home/family.webp"
-							srcSet={widths("family")}
-							sizes="(max-width: 1000px) 100vw, 620px"
-							width="2400"
-							height="1350"
-							loading="lazy"
-							decoding="async"
-							alt="A tablet, a phone and a Google Nest Hub, each showing a DashHub page, around a laptop with the editor open."
-						/>
-						<h3>It stays on your network.</h3>
-						<p>
-							DashHub runs on your PC, with no account and no cloud. By default only the PC and the screen you picked can connect. You choose which other devices may
-							watch or press keys, and the editor only answers on the PC itself.
-						</p>
-						<p className="fine">
-							Data leaves the PC only when an extension needs it, such as your city for the weather, or your own Twitch, YouTube or Spotify account once you sign in.
-						</p>
-					</div>
-				</div>
-			</section>
-
-			<section className="duo agents" aria-labelledby="agents-title">
-				<img
-					className="reveal"
-					src="/home/agents.webp"
-					srcSet={widths("agents")}
-					sizes="(max-width: 1000px) 100vw, 730px"
-					width="2400"
-					height="1350"
-					loading="lazy"
-					decoding="async"
-					alt="A Nest Hub listing AI agent sessions. Claude is waiting for permission to run a command, with Allow, Deny and Allow for this session keys."
-				/>
-				<div className="reveal">
-					<h2 id="agents-title">Answer your AI agents from across the desk.</h2>
-					<p>
-						Claude Code, Codex, Copilot CLI and OpenCode ask for permission on the screen. One tap allows the request, denies it, or allows it for the rest of the
-						session.
-					</p>
-					<p>Gemini CLI and others show what they're working on, and usage meters for Claude and Codex sit beside them.</p>
-					<Link className="text-link" to="/extensions/agents">
-						See the AI agents extension
-						<Arrow />
-					</Link>
-				</div>
-			</section>
-
-			<section className="editor" aria-labelledby="editor-title">
-				<div className="head reveal">
-					<h2 id="editor-title">You design every page.</h2>
-					<p>
-						Lay out the screen in the editor on your PC. Drag a widget in, resize it, point a key at a hotkey, an app or a command. The screen updates while you work,
-						and you never write code.
-					</p>
-				</div>
-				<a className="editor-shot reveal" href="/demo/editor.html" aria-label="Open the demo editor">
-					<img
-						src="/home/editor.webp"
-						srcSet="/home/editor-1200.webp 1200w, /home/editor.webp 2400w"
-						sizes="(max-width: 1320px) 100vw, 1180px"
-						width="2400"
-						height="1350"
-						loading="lazy"
-						decoding="async"
-						alt="The DashHub editor: the widget library on the left, the Hub page in the middle and the settings of the selected item on the right."
-					/>
-					<span>
-						Open the demo editor
-						<Arrow />
-					</span>
-				</a>
-				<dl className="notes reveal">
-					<div>
-						<dt>Profiles</dt>
-						<dd>Group pages into profiles, one for games, one for work, one for the stream. The screen switches when the app in front changes.</dd>
-					</div>
-					<div>
-						<dt>Actions</dt>
-						<dd>A key can chain actions, branch on a variable and run a second list on a long press.</dd>
-					</div>
-					<div>
-						<dt>Automations</dt>
-						<dd>Automations run on their own, at a set time or when something changes on the PC.</dd>
-					</div>
-				</dl>
-				<Themes />
-			</section>
-
-			<section className="apps" id="extensions" aria-labelledby="apps-title">
-				<div className="head reveal">
-					<h2 id="apps-title">Works with the apps you already run.</h2>
-					<p>Turn an extension on, sign in if it asks, and its keys and widgets show up in the editor.</p>
-				</div>
-				<ul className="logos reveal">
-					{BRANDS.map((b) => (
-						<li key={b.name}>
-							<Link to={`/extensions/${b.slug}`} className={b.mono ? "mono" : undefined} style={{ "--brand": b.color } as React.CSSProperties}>
-								<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-									<path d={b.path} fill="currentColor" />
-								</svg>
-								{b.name}
-							</Link>
-						</li>
-					))}
-				</ul>
-				<p className="also reveal">Also Codex, Copilot CLI and OpenCode, Govee, WiZ, LIFX and Nanoleaf lights, internet radio, Windows notifications, the batteries of your mouse and controller, the weather and any web API.</p>
-				<div className="more reveal">
-					<div>
-						<h3>There's more in the store.</h3>
-						<p>
-							It lists the extensions that ship with DashHub and the ones other people write, and the app installs them in one click. Writing your own takes a folder
-							with a Python file, plus a widget if you want one. People also share <Link to="/profiles">profiles</Link>, <Link to="/themes">themes</Link> and{" "}
-							<Link to="/widgets">single widgets</Link> you can add as they are.
-						</p>
-					</div>
-					<div className="actions">
-						<Link className="button primary" to="/extensions">
-							Browse the store
-						</Link>
-						<Link className="button" to="/publishing">
-							Write an extension
-						</Link>
-					</div>
-				</div>
-			</section>
-
-			<Versus />
-
-			<section className="desk" aria-labelledby="desk-title">
-				<h2 id="desk-title" className="reveal">
-					Your game stays on the monitor. Everything else moves to the screens around it.
-				</h2>
-				<figure className="reveal">
+		<section className="desk" aria-labelledby="desk-title">
+			<figure>
+				{film ? (
+					<video
+						ref={(video) => video?.focus()}
+						controls
+						autoPlay
+						playsInline
+						poster="/home/film.webp"
+						width="1280"
+						height="720"
+						aria-label="DashHub film, 30 seconds, with music and a voice-over">
+						<source src="/home/film.mp4" type="video/mp4" />
+						<track kind="captions" src="/home/film.vtt" srcLang="en" label="English" />
+					</video>
+				) : (
 					<img
 						src="/home/desk.webp"
-						srcSet={widths("desk")}
-						sizes="(max-width: 1320px) 100vw, 1180px"
+						srcSet={DESK_SET}
+						sizes="(max-width: 1000px) 100vw, 61vw"
 						width="2400"
 						height="1350"
 						loading="lazy"
 						decoding="async"
 						alt="A desk at night: a game on the PC monitor, and DashHub on a Nest Hub, a phone and a tablet around the keyboard, with music and the audio mixer."
 					/>
-					<figcaption className="fine">Music on screen: Josh Woodward, CC BY 4.0. Game: Chickenhare and the Treasure of Spiking Beard, CC0.</figcaption>
-				</figure>
-			</section>
+				)}
+				<figcaption className="fine">Music on screen: Josh Woodward, CC BY 4.0. Game: Chickenhare and the Treasure of Spiking Beard, CC0.</figcaption>
+			</figure>
+			<div className="desk-copy">
+				<h2 id="desk-title">Your game stays on the monitor. Everything else moves to the screens around it.</h2>
+				<button type="button" className="button" onClick={() => setFilm(true)} hidden={film}>
+					<Icon name="play" size={20} />
+					Watch the 30-second film
+				</button>
+			</div>
+		</section>
+	);
+}
 
-			<Try />
-
-			<section className="close reveal" aria-labelledby="close-title">
+export function LandingBody({ latest }: { latest: Latest[] }) {
+	return (
+		<main id="main" className="home">
+			<Stage>
+				<div className="hero-copy">
+					<h1 id="hero-title">
+						Turn an old phone or tablet into <span>a control deck for your PC.</span>
+					</h1>
+					<p className="lede">Skip songs, mute Discord and switch OBS scenes with one tap, without leaving your game.</p>
+					<div className="actions">
+						<Link className="button primary" to="/download">
+							<Icon name="download" size={20} />
+							Download DashHub
+						</Link>
+						<a className="button to-editor" href="/demo/editor.html">
+							Try the editor
+							<Arrow />
+						</a>
+					</div>
+					<p className="free">Free and open source, no account.</p>
+					<p className="fine">Works with Android, iPad, Google Nest Hub or any browser. Your PC can run Windows, Linux or macOS.</p>
+				</div>
+			</Stage>
+			<Setup />
+			<Film />
+			<Editor />
+			<Extensions />
+			{latest.length > 0 && <Contributions latest={latest} />}
+			<Network />
+			<Versus />
+			<section className="close" aria-labelledby="close-title">
 				<h2 id="close-title">Put that screen to work.</h2>
 				<div className="actions">
 					<Link className="button primary" to="/download">

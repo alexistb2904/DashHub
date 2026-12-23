@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1140"/><stop offset=".55" stop-color="#6d1f4e"/><stop offset="1" stop-color="#c2455a"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2452"/><stop offset="1" stop-color="#1b0b2a"/></linearGradient>
+<filter id="b"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="600" height="600" fill="url(#sky)"/>
+<circle cx="300" cy="290" r="150" fill="#ff9a6a" opacity=".55" filter="url(#b)"/>
+<circle cx="300" cy="290" r="128" fill="url(#sun)"/>
+<rect y="330" width="600" height="270" fill="url(#sea)"/>
+<g fill="#ff8f6b" opacity=".75"><rect x="150" y="344" width="300" height="7"/><rect x="176" y="366" width="248" height="6"/><rect x="204" y="388" width="192" height="5"/><rect x="232" y="410" width="136" height="4"/><rect x="258" y="430" width="84" height="3"/></g>
+<path d="M0 600 L0 470 L150 350 L262 452 L420 318 L600 478 L600 600Z" fill="#120a1c"/>
+</svg>

@@ -72,7 +72,7 @@ export default function PhoneStreamDeck() {
 
 			<h2 id="need">What you need</h2>
 			<ul>
-				<li>A PC running Windows, Linux or macOS on Apple silicon.</li>
+				<li>A PC running Windows, Linux or macOS (Apple silicon or Intel).</li>
 				<li>An Android phone or tablet running Android 5 or later, or any device with a web browser.</li>
 				<li>Both on the same Wi-Fi network.</li>
 			</ul>
@@ -114,7 +114,8 @@ export default function PhoneStreamDeck() {
 
 			<h2 id="next">Compare and other screens</h2>
 			<p>
-				<Link to="/compare/stream-deck">Compare DashHub with Stream Deck</Link> or <Link to="/compare/macro-deck">Macro Deck</Link>. Have a Nest Hub instead?{" "}
+				<Link to="/compare/stream-deck">Compare DashHub with Stream Deck</Link>, <Link to="/compare/macro-deck">Macro Deck</Link> or{" "}
+				<Link to="/compare/phonebox">PhoneBox</Link>. Have a Nest Hub instead?{" "}
 				<Link to={NEST_GUIDE.path}>Cast DashHub to it</Link>. On an iPad or another tablet, <Link to="/docs/browser">open it in the browser</Link>.
 			</p>
 		</DocPage>

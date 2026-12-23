@@ -16,47 +16,105 @@
 	color: var(--text-2);
 }
 
-.prose .vs-row {
-	margin-top: 20px;
-	padding-bottom: 20px;
-	border-bottom: 1px solid var(--line);
-}
-
-.prose .vs-row h3 {
-	margin-top: 0;
-}
-
-.vs-row dl {
+.prose .vs-reasons {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 12px;
-	margin: 12px 0 0;
+	gap: 22px;
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
 }
 
-.vs-row dl > div {
-	padding: 12px 16px;
-	border-radius: 12px;
-	border: 1px solid var(--line);
+.prose .vs-reasons h3 {
+	margin: 0 0 4px;
+	font-size: 20px;
 }
 
-.vs-row dl > div:first-child {
-	border-color: transparent;
-	background: var(--tile);
+.vs-reasons p {
+	margin: 0;
 }
 
-.vs-row dt {
-	margin-bottom: 4px;
+.vs-table {
+	width: 100%;
+	margin-top: 18px;
+	border-collapse: separate;
+	border-spacing: 0;
+	text-align: left;
+}
+
+.vs-table :is(th, td) {
+	padding: 13px 16px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: top;
+}
+
+.vs-table tbody th {
+	width: 32%;
+	padding-left: 0;
+	font-weight: 500;
+	color: var(--text-2);
+}
+
+.vs-table :is(td, th):nth-child(2) {
+	width: 38%;
+	border-bottom-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+	background: color-mix(in oklab, var(--accent) 34%, var(--shell));
 	font-weight: 600;
 	color: var(--text);
 }
 
-.vs-row dd {
-	margin: 0;
+.vs-table thead th {
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--text-2);
+}
+
+.vs-table thead th:nth-child(2) {
+	border-radius: 14px 14px 0 0;
+	font-size: 18px;
+}
+
+.vs-table tbody tr:last-child td:nth-child(2) {
+	border-bottom-color: transparent;
+	border-radius: 0 0 14px 14px;
+}
+
+.vs-table tbody td:nth-child(2) {
+	position: relative;
+	padding-left: 44px;
+}
+
+.vs-table td:nth-child(2) svg {
+	position: absolute;
+	top: 13px;
+	left: 16px;
+	color: var(--accent-hi);
+}
+
+.vs-table td:nth-child(3) {
+	font-size: 15px;
+	color: var(--text-2);
+}
+
+.vs-looks {
+	display: grid;
+	gap: 22px;
+	margin-top: 18px;
 }
 
 @media (max-width: 560px) {
-	.vs-row dl {
-		grid-template-columns: 1fr;
+	.vs-table :is(th, td),
+	.vs-table tbody td:nth-child(2),
+	.vs-table td:nth-child(3) {
+		padding: 11px 10px;
+		font-size: 14px;
+	}
+
+	.vs-table tbody th {
+		padding-left: 0;
+	}
+
+	.vs-table td:nth-child(2) svg {
+		display: none;
 	}
 }
 
@@ -68,38 +126,24 @@
 	margin-top: 14px;
 }
 
-.vs-fit,
 .vs-map {
 	display: grid;
 	gap: 12px;
 	margin: 16px 0 0;
 }
 
-.vs-fit {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.vs-fit > div,
 .vs-map > div {
 	padding: 12px 16px;
 	border-radius: 12px;
 	background: var(--tile);
 }
 
-.vs-fit dt,
 .vs-map dt {
 	margin-bottom: 4px;
 	font-weight: 600;
 	color: var(--text);
 }
 
-.vs-fit dd,
 .vs-map dd {
 	margin: 0;
-}
-
-@media (max-width: 560px) {
-	.vs-fit {
-		grid-template-columns: 1fr;
-	}
 }

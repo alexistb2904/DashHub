@@ -91,6 +91,14 @@ export const faqPage = (items: { q: string; a: string }[]) => ({
 	mainEntity: items.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 });
 
+export const app = ({ name, url, os }: { name: string; url: string; os: string }) => ({
+	"@type": "SoftwareApplication",
+	name,
+	url,
+	applicationCategory: "UtilitiesApplication",
+	operatingSystem: os,
+});
+
 export const webPage = (origin: string, { name, description, path, type = "WebPage" }: { name: string; description: string; path: string; type?: string }) => ({
 	"@context": ctx,
 	"@type": type,

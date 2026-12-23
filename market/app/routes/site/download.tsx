@@ -10,6 +10,7 @@ import type { Route } from "./+types/download";
 
 type Desktop = "windows" | "mac" | "linux";
 type Os = Desktop | "android";
+type Chip = "arm" | "intel";
 
 export async function loader() {
 	const { versions, assets } = await dashhub();
@@ -18,8 +19,8 @@ export async function loader() {
 		version: versions[0] ?? null,
 		android: androidDownload(assets),
 		windows: find(/_x64-setup\.exe$/),
-		windows32: find(/_x86-setup\.exe$/),
 		mac: find(/_aarch64\.dmg$/),
+		macIntel: find(/_x64\.dmg$/),
 		appimage: find(/\.AppImage$/),
 		deb: find(/_amd64\.deb$/),
 		rpm: find(/\.x86_64\.rpm$/),
@@ -38,7 +39,7 @@ export async function loader() {
 export function meta({ loaderData: d }: Route.MetaArgs) {
 	if (!d) return [];
 	const title = "Download DashHub for Windows, macOS, Linux and Android";
-	const description = "Free DashHub installers for Windows, Linux and macOS on Apple silicon, plus the Android Companion app that turns a phone or tablet into your deck.";
+	const description = "Free DashHub installers for Windows, Linux and macOS (Apple silicon and Intel), plus the Android Companion app that turns a phone or tablet into your deck.";
 	return seo({
 		title,
 		description,
@@ -65,6 +66,16 @@ function detect(): Os | null {
 	return null;
 }
 
+// Only Chromium tells the chip. Safari and Firefox say Intel on every Mac.
+async function macChip(): Promise<Chip | null> {
+	const { userAgentData } = navigator as Navigator & {
+		userAgentData?: { getHighEntropyValues?: (hints: string[]) => Promise<{ platform?: string; architecture?: string }> };
+	};
+	const ua = await userAgentData?.getHighEntropyValues?.(["architecture"]).catch(() => null);
+	if (ua?.platform !== "macOS") return null;
+	return ua.architecture === "arm" ? "arm" : ua.architecture === "x86" ? "intel" : null;
+}
+
 const mb = (a: Asset) => `${Math.round(a.size / 1e6)} MB`;
 const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 type Screen = "cast" | "android" | "browser";
@@ -77,14 +88,24 @@ const SCREENS: { id: Screen; name: string; sub: string; icon: IconName }[] = [
 export default function Download({ loaderData: d }: Route.ComponentProps) {
 	const [mine, setMine] = useState<Os | null>(null);
 	const [picked, setPicked] = useState<Os | null>(null);
-	useEffect(() => setMine(detect()), []);
+	const [chip, setChip] = useState<Chip | null>(null);
+	const [askMac, setAskMac] = useState(false);
 	useEffect(() => {
-		if (picked === "linux") document.getElementById("linux-steps")?.scrollIntoView({ behavior: smooth(), block: "nearest" });
-	}, [picked]);
+		setMine(detect());
+		macChip().then(setChip);
+	}, []);
+	useEffect(() => {
+		const panel = askMac ? "mac-chips" : picked === "linux" ? "linux-steps" : null;
+		if (panel) document.getElementById(panel)?.scrollIntoView({ behavior: smooth(), block: "nearest" });
+	}, [picked, askMac]);
+
+	const bothMacs = d.mac && d.macIntel;
+	const mac = !d.macIntel || (d.mac && chip !== "intel") ? d.mac : d.macIntel;
+	const macNote = bothMacs && !chip ? "Apple silicon or Intel" : mac === d.macIntel && mac ? "Intel processor" : "Apple silicon (M1 and later)";
 
 	const tiles: { os: Desktop; name: string; icon: IconName; file: Asset | null; note: string }[] = [
 		{ os: "windows", name: "Windows", icon: "windows", file: d.windows, note: "Windows 10 and 11, 64-bit" },
-		{ os: "mac", name: "macOS", icon: "apple", file: d.mac, note: "Apple silicon (M1 and later)" },
+		{ os: "mac", name: "macOS", icon: "apple", file: mac, note: macNote },
 		{ os: "linux", name: "Linux", icon: "linux", file: d.appimage ?? d.deb, note: "AppImage, .deb or .rpm" },
 	];
 	const phone = mine === "android";
@@ -143,6 +164,8 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 				<div className="os-grid">
 					{tiles.map((t, i) => {
 						const linux = t.os === "linux";
+						const ask = t.os === "mac" && bothMacs && !chip;
+						const open = linux ? picked === "linux" : askMac;
 						const body = (
 							<>
 								{mine === t.os && <span className="os-badge">Your computer</span>}
@@ -153,7 +176,7 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 								<span className="os-note">{t.note}</span>
 								<span className="os-cta">
 									<Icon name={linux ? "terminal" : "download"} size={18} />
-									{linux ? "See the options" : t.file ? `Download · ${mb(t.file)}` : "Open the releases"}
+									{linux ? "See the options" : ask ? "Choose your Mac" : t.file ? `Download · ${mb(t.file)}` : "Open the releases"}
 								</span>
 							</>
 						);
@@ -161,14 +184,17 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						const style = { "--i": i } as React.CSSProperties;
 						return (
 							<div key={t.os} className="os-cell">
-								{linux ? (
+								{linux || ask ? (
 									<button
 										type="button"
 										className={cls}
 										style={style}
-										aria-expanded={picked === "linux"}
-										aria-controls="linux-steps"
-										onClick={() => setPicked(picked === "linux" ? null : "linux")}>
+										aria-expanded={open}
+										aria-controls={linux ? "linux-steps" : "mac-chips"}
+										onClick={() => {
+											setAskMac(!linux && !open);
+											setPicked(linux && !open ? "linux" : null);
+										}}>
 										{body}
 									</button>
 								) : (
@@ -176,29 +202,73 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 										className={cls}
 										style={style}
 										href={t.file?.url ?? d.releases}
-										onClick={() => setPicked(t.os)}
+										onClick={() => {
+											setAskMac(false);
+											setPicked(t.os);
+										}}
 										data-track="download_click"
 										data-track-os={t.os}>
 										{body}
 									</a>
 								)}
-								{t.os === "windows" && d.windows32 && (
+								{ask && d.mac && d.macIntel && (
+									<noscript>
+										<p className="os-alt">
+											<a href={d.mac.url}>Apple silicon</a> or <a href={d.macIntel.url}>Intel</a>
+										</p>
+									</noscript>
+								)}
+								{t.os === "mac" && bothMacs && chip && (
 									<p className="os-alt">
-										Older 32-bit PC?{" "}
-										<a href={d.windows32.url} onClick={() => setPicked("windows")}>
-											Get the x86 version
-										</a>
+										For another Mac?{" "}
+										<button type="button" aria-expanded={askMac} aria-controls="mac-chips" onClick={() => setAskMac(!askMac)}>
+											Choose the version
+										</button>
 									</p>
 								)}
 								{t.os === "mac" && (
 									<p className="os-alt">
-										Nobody has tested this build on a real Mac yet. If you try it, <a href={d.issues}>tell us what works and what doesn't</a>.
+										The Mac version is new and has only run on a few Macs. If you try it, <a href={d.issues}>tell us what works and what doesn't</a>.
 									</p>
 								)}
 							</div>
 						);
 					})}
 				</div>
+
+				{askMac && d.mac && d.macIntel && (
+					<section className="linux" id="mac-chips" aria-labelledby="mac-title">
+						<h3 id="mac-title">Which Mac do you have?</h3>
+						<div className="linux-grid two">
+							{[
+								{ name: "Apple silicon", hint: "M1 and later", file: d.mac },
+								{ name: "Intel", hint: "Most Macs from before late 2020", file: d.macIntel },
+							].map((m) => (
+								<a
+									key={m.name}
+									className="pkg"
+									href={m.file.url}
+									onClick={() => {
+										setAskMac(false);
+										setPicked("mac");
+									}}
+									data-track="download_click"
+									data-track-os="mac">
+									<strong>{m.name}</strong>
+									<span className="os-note">{m.hint}</span>
+									<span className="btn">
+										<Icon name="download" size={18} />
+										.dmg · {mb(m.file)}
+									</span>
+								</a>
+							))}
+						</div>
+						<p className="os-note">
+							Not sure? Open the Apple menu, then <b>About This Mac</b>. If the chip is an Apple M1 or later, take Apple silicon. If it names an Intel processor, take
+							Intel.
+						</p>
+					</section>
+				)}
 
 				{picked === "windows" && (
 					<Thanks>

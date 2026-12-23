@@ -1646,8 +1646,18 @@ html {
 	text-align: center;
 }
 
-.os-alt a {
+.os-alt a,
+.os-alt button {
 	color: var(--text);
+}
+
+.os-alt button {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
 }
 
 .thanks {
@@ -1736,6 +1746,20 @@ html {
 
 .pkg strong {
 	font-weight: 500;
+}
+
+.linux-grid.two {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+a.pkg {
+	color: var(--text);
+	text-decoration: none;
+	transition: background-color 200ms var(--arrive);
+}
+
+a.pkg:hover {
+	background: var(--raise);
 }
 
 .linux-note,

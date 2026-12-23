@@ -93,7 +93,7 @@ The full list is in [Apps and devices](docs/INTEGRATIONS.md).
 
 <img src="docs/media/christmas/extensions.webp" alt="An advent calendar with the icon of an app behind each door, under a sign that reads: 50+ extensions" width="100%">
 
-Spotify, Twitch, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, OpenRGB, Steam, Jellyfin, Plex, Kodi, Docker, Proxmox, Voicemeeter, SteelSeries Sonar, GitHub, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
+Spotify, Twitch, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, OpenRGB, Steam, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
 
 ### Build every page yourself
 
@@ -119,20 +119,23 @@ Only the PC and the screens you allow can connect, each one as view only or with
 
 ## How it compares
 
-DashHub, [Macro Deck](https://macro-deck.app) and [PhoneBox](https://github.com/ersinkoc/phonebox) are all open source decks for a spare screen. The table shows what each project's own site and README said in December 2026. "Not listed" means those pages don't mention it.
+|                                         |            DashHub            |        Stream Deck        |       Macro Deck       |   PhoneBox   |
+| --------------------------------------- | :---------------------------: | :-----------------------: | :--------------------: | :----------: |
+| **Price**                               | **Free, everything included** |     Keys from $59.99      | Free, phone app $8.99  |     Free     |
+| **Android phone or tablet**             |        ✅ **Free app**        |        6 free keys        | Paid app, or a browser |      ✅      |
+| **iPhone, iPad, any browser**           |              ✅               |   iOS app, 6 free keys    |           ✅           |      ✅      |
+| **Google Nest Hub**                     |              ✅               |            ❌             |           ❌           |      ❌      |
+| **Drives a Stream Deck**                |              ✅               |            ✅             |     With a plugin      |      ❌      |
+| **Live stats from CS2, Dota 2 and LoL** |              ✅               |  With plugins, some paid  |           ❌           |      ❌      |
+| **Allow or deny Claude Code and Codex** |              ✅               | With a third-party plugin |           ❌           |      ✅      |
+| **Lyrics in time with the music**       |      ✅ **Word by word**      |            ❌             |     With a plugin      | Line by line |
+| **Extension store**                     |        ✅ **All free**        |       Free and paid       |           ✅           |      ❌      |
+| **Windows, Linux and macOS**            |              ✅               |         No Linux          |           ✅           |      ✅      |
+| **Open source**                         |   ✅ **PC and phone apps**    |      Plugin SDK only      |   Not the phone apps   |      ✅      |
 
-| | DashHub | Macro Deck | PhoneBox |
-| --- | --- | --- | --- |
-| Android app | Free | Paid after a 7 day trial | Free |
-| iPhone and iPad | Browser, added to the home screen | App, paid after a 7 day trial | Experimental, built from source |
-| Any browser on your network | Yes | Yes, with fewer features than the app | Not listed |
-| Nest Hub and Cast screens | Yes | Not listed | Not listed |
-| Answer AI agent requests | Yes | Not listed | Yes |
-| Lyrics synced to the music | Yes | Not listed | Yes |
-| Extension store | Yes | Yes | Not listed |
-| Licence | MIT | Apache 2.0 | MIT |
+DashHub is the only one of the four that does all of this for free. Checked in December 2026.
 
-The site has longer comparisons: [DashHub vs Macro Deck](https://dashhub.alexistb.com/compare/macro-deck) and [DashHub vs Stream Deck](https://dashhub.alexistb.com/compare/stream-deck).
+See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com/compare/stream-deck), [DashHub vs Macro Deck](https://dashhub.alexistb.com/compare/macro-deck) and [DashHub vs PhoneBox](https://dashhub.alexistb.com/compare/phonebox).
 
 ## Get started
 
@@ -156,21 +159,21 @@ Then put it on a screen: install the [Android app](docs/ANDROID.md), cast to a N
 
 ## Documentation
 
-| Guide | What's in it |
-| --- | --- |
-| [Install and first launch](docs/SETUP.md) | The setup assistant, themes, where your data lives, what works on each platform |
-| [Screens](docs/SCREENS.md) | Cast displays, browsers, Echo Show, and what happens when the PC sleeps |
-| [Android Companion](docs/ANDROID.md) | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC |
-| [AI agents](docs/AI_AGENTS.md) | What the Hub shows for each agent, and how to install the hooks |
-| [Link Discord](docs/DISCORD.md) | Creating the small Discord app DashHub needs, step by step |
-| [Apps and devices](docs/INTEGRATIONS.md) | OBS, Streamlabs, Twitch, YouTube, Spotify, Home Assistant, Google Home, lights, network, batteries |
-| [The editor](docs/EDITOR.md) | Pages, profiles, sequences, importing and exporting a profile |
-| [Privacy and security](docs/PRIVACY.md) | Who can connect, view or control access, and what data leaves the PC |
-| [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits |
-| [DashHub Server](docs/SERVER.md) | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it |
-| [Writing a plugin](docs/PLUGINS.md) | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md) |
-| [Webhooks](docs/WEBHOOKS.md) | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job |
-| [Build from source](docs/BUILD.md) | Running the server alone, building the desktop app and the installers |
+| Guide                                             | What's in it                                                                                       |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [Install and first launch](docs/SETUP.md)         | The setup assistant, themes, where your data lives, what works on each platform                    |
+| [Screens](docs/SCREENS.md)                        | Cast displays, browsers, Echo Show, and what happens when the PC sleeps                            |
+| [Android Companion](docs/ANDROID.md)              | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC         |
+| [AI agents](docs/AI_AGENTS.md)                    | What the Hub shows for each agent, and how to install the hooks                                    |
+| [Link Discord](docs/DISCORD.md)                   | Creating the small Discord app DashHub needs, step by step                                         |
+| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Streamlabs, Twitch, YouTube, Spotify, Home Assistant, Google Home, lights, network, batteries |
+| [The editor](docs/EDITOR.md)                      | Pages, profiles, sequences, importing and exporting a profile                                      |
+| [Privacy and security](docs/PRIVACY.md)           | Who can connect, view or control access, and what data leaves the PC                               |
+| [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits                                                         |
+| [DashHub Server](docs/SERVER.md)                  | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it                       |
+| [Writing a plugin](docs/PLUGINS.md)               | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md)                      |
+| [Webhooks](docs/WEBHOOKS.md)                      | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job            |
+| [Build from source](docs/BUILD.md)                | Running the server alone, building the desktop app and the installers                              |
 
 [docs/](docs/README.md) lists everything.
 

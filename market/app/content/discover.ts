@@ -62,195 +62,274 @@ export const NEST_QUESTIONS = [
 
 export const CHECKED = "December 2026";
 
-export const COMPARISONS = [
+export type Cell = { mark: "yes" | "part" | "none"; text: string };
+
+const yes = (text: string): Cell => ({ mark: "yes", text });
+const part = (text: string): Cell => ({ mark: "part", text });
+const no: Cell = { mark: "none", text: "No" };
+
+export const VERSUS: { topic: string; dashhub: Cell; deck: Cell; macro: Cell; phonebox: Cell }[] = [
+	{ topic: "Price", dashhub: yes("Free, everything included"), deck: part("Keys from $59.99, phone app free up to 6 keys"), macro: part("Free, phone app $8.99"), phonebox: yes("Free") },
+	{ topic: "Android phones and tablets", dashhub: yes("Free app"), deck: part("6 free keys"), macro: part("Paid app, or a browser"), phonebox: yes("Free app") },
+	{ topic: "iPad, iPhone and any browser", dashhub: yes("Free"), deck: part("iOS app, 6 free keys"), macro: yes("Free"), phonebox: yes("Free") },
+	{ topic: "Google Nest Hub", dashhub: yes("Cast from your PC"), deck: no, macro: no, phonebox: no },
+	{ topic: "Drives a Stream Deck", dashhub: yes("Included"), deck: yes("Yes"), macro: part("With a plugin"), phonebox: no },
+	{ topic: "Health, kills and money from your match", dashhub: yes("CS2, Dota 2, League of Legends"), deck: part("With plugins, some paid"), macro: no, phonebox: no },
+	{ topic: "Answers Claude Code and Codex", dashhub: yes("Allow or deny with a tap"), deck: part("With a third-party plugin"), macro: no, phonebox: yes("Yes") },
+	{ topic: "Lyrics in time with the music", dashhub: yes("Word by word"), deck: no, macro: part("With a plugin"), phonebox: yes("Line by line") },
+	{ topic: "Extension store", dashhub: yes("Everything is free"), deck: part("Free and paid"), macro: yes("Yes"), phonebox: no },
+	{ topic: "Windows, Linux and macOS", dashhub: yes("All three"), deck: part("No Linux version"), macro: yes("All three"), phonebox: yes("All three") },
+	{ topic: "Open source", dashhub: yes("PC and phone apps"), deck: part("Plugin SDK only"), macro: part("Not the phone apps"), phonebox: yes("Yes") },
+];
+
+export const RIVALS = [
+	{ name: "Elgato Stream Deck", url: "https://www.elgato.com/us/en/s/stream-deck-app", os: "Windows, macOS" },
+	{ name: "Macro Deck", url: "https://macro-deck.app/", os: "Windows, macOS, Linux" },
+	{ name: "PhoneBox", url: "https://github.com/ersinkoc/phonebox", os: "Windows, macOS, Linux" },
+] as const;
+
+export type Shot = { src: string; small: string; alt: string; width?: number; height?: number; credit?: string };
+
+export type Comparison = {
+	slug: string;
+	path: string;
+	name: string;
+	title: string;
+	description: string;
+	intro: string;
+	image: Shot;
+	reasons: { title: string; text: string }[];
+	rows: { topic: string; dashhub: string; other: Cell }[];
+	looks?: { title: string; text: string; dashhub: Shot; other: Shot; credit: string };
+	scenes: { title: string; text: string; image: Shot }[];
+	moveOver: { from: string; to: string }[];
+	faq: { q: string; a: string }[];
+	sources: { href: string; label: string }[];
+};
+
+const FAMILY: Shot = {
+	src: "/home/family-1600.webp", small: "/home/family-800.webp",
+	alt: "The same DashHub deck on a tablet, a phone and a Nest Hub, with its editor open on a laptop",
+	width: 1600,
+	height: 900,
+	credit: "Music on screen: Josh Woodward, CC BY 4.0.",
+};
+const DESK: Shot = {
+	src: "/shots/every-screen.webp", small: "/shots/every-screen-800.webp",
+	alt: "A game on the monitor, with DashHub on a Nest Hub, a phone and a tablet around the keyboard",
+	width: 1600,
+	height: 900,
+	credit: "Music on screen: Josh Woodward, CC BY 4.0. Game: Chickenhare and the Treasure of Spiking Beard, CC0.",
+};
+const GAMES: Shot = { src: "/shots/games.webp", small: "/shots/games-800.webp", alt: "A DashHub page for gaming: a library with Counter-Strike 2, Elden Ring, Cyberpunk 2077 and seven more games, health, armor and money from a Counter-Strike 2 match, a Discord voice channel, volume sliders and the song playing", credit: "Game covers belong to their publishers, who aren’t affiliated with DashHub." };
+const HOMELAB: Shot = { src: "/shots/homelab.webp", small: "/shots/homelab-800.webp", alt: "A DashHub page for a home lab: Docker containers, Proxmox VE machines, Uptime Kuma monitors, Pi-hole blocking, network pings and a key that wakes the NAS" };
+const DEVELOPER: Shot = { src: "/shots/developer.webp", small: "/shots/developer-800.webp", alt: "A DashHub page for developers: GitHub pull requests with their CI, agent sessions with a permission request to allow or deny, a focus timer and keys for the editor and terminal" };
+const SECOND: Shot = { src: "/shots/second-screen.webp", small: "/shots/second-screen-800.webp", alt: "A DashHub page for the desk: clock, weather, agenda, the song playing with its lyrics, notifications, lights and app keys" };
+const WORK: Shot = { src: "/shots/work.webp", small: "/shots/work-800.webp", alt: "A DashHub page for work: Microsoft Teams call keys, the current meeting and agenda, Trello cards, reminders and Slack mentions" };
+
+export const COMPARISONS: Comparison[] = [
 	{
 		slug: "stream-deck",
 		path: "/compare/stream-deck",
 		name: "Stream Deck",
 		title: "A free Stream Deck alternative for the screen you own",
-		description: "Compare DashHub with Elgato Stream Deck and Stream Deck Mobile. Use a phone, a tablet or a Nest Hub as a free PC control deck, or run your Stream Deck with DashHub.",
-		intro: "If you want a control deck beside your keyboard, start with the screen that’s already there. DashHub puts OBS scene buttons, audio sliders and live status on a tablet, phone or Google Nest Hub.",
-		answer: "DashHub is free and open source, and it runs on a screen you already own: an Android phone or tablet with the DashHub Companion app, a browser on a tablet, phone or second computer, or a Google Nest Hub over Cast. You can build a deck with keys, sliders and live status without buying hardware. If you already own a Stream Deck, DashHub can drive it over USB in place of the Elgato app, with the same actions as your screens and most widgets spread across its keys (web pages and camera pictures only show their name there).",
-		fits: {
-			dashhub: "You have a spare screen, you want live widgets beside your keys, you run Linux, or you own a Stream Deck and want DashHub on its keys.",
-			other: "You want the Elgato app with its plugins and marketplace, or Stream Deck Mobile on an iPhone.",
-		},
-		image: { src: "/shots/obs.jpg", alt: "An OBS dashboard in DashHub with scenes, audio levels and stream stats", caption: "An OBS layout in DashHub." },
-		scenes: [
-			{
-				title: "At a streaming desk",
-				text: "Put your OBS scenes and mic control on one page. Leave room for dropped frames and an audio meter so you can check the stream without switching windows.",
-				image: { src: "/shots/obs.jpg", alt: "An OBS dashboard in DashHub with scenes, audio levels and stream stats", caption: "An OBS layout in DashHub." },
-			},
-			{
-				title: "Mixing audio while you play",
-				text: "Put your SteelSeries Sonar channels on tall sliders, with mute keys beside them. Pull Game down in the middle of a match without leaving it.",
-				image: { src: "/shots/sonar.jpg", alt: "A DashHub audio page with five tall sliders for Master, Game, Chat, Media and Mic, and mute and volume keys beside them", caption: "Audio sliders and mute keys on a DashHub page." },
-			},
+		description: "DashHub vs Stream Deck: as many keys as you want on an old phone, tablet or Nest Hub, with live widgets, for free. It runs on a Stream Deck you own too.",
+		intro: "Before you spend $59.99 or more on keys, try the phone in your drawer. DashHub turns it into a deck with as many keys as you want, sliders and live widgets. It’s free.",
+		image: FAMILY,
+		reasons: [
+			{ title: "Nothing to buy", text: "An old Android phone, a tablet, an iPad or a Nest Hub becomes the deck. No key limit, no subscription, no account." },
+			{ title: "A whole screen to use", text: "A pull request, a chat or the lyrics of a song don’t fit on one small key. On DashHub each gets the room it needs, beside your keys." },
+			{ title: "Keep the keys you have", text: "Already own a Stream Deck? Plug it in. DashHub runs its keys, and your phone becomes the second half of the same deck." },
 		],
 		rows: [
+			{ topic: "Price", dashhub: "Free, everything included", other: part("From $59.99 for the 6-key Mini") },
+			{ topic: "Keys on a phone", dashhub: "As many as you want", other: part("6 free, up to 64 with a paid plan") },
+			{ topic: "Old Android phones", dashhub: "Android 5 and later", other: part("Android 9 and later") },
+			{ topic: "iPad, laptop, any browser", dashhub: "Yes", other: part("iPhone and iPad app only") },
+			{ topic: "Google Nest Hub", dashhub: "Yes, cast from your PC", other: no },
+			{ topic: "Stream Deck keys, dials and touch strip", dashhub: "Yes, over USB", other: yes("Yes") },
+			{ topic: "Widgets of any size", dashhub: "Chat, lyrics, calendar, cameras, graphs", other: part("One picture per key") },
+			{ topic: "Answers Claude Code and Codex", dashhub: "Included", other: part("With a third-party plugin") },
+			{ topic: "Linux", dashhub: "Yes", other: no },
+			{ topic: "Account", dashhub: "None", other: part("Needed for the Marketplace") },
+			{ topic: "Open source", dashhub: "Yes, MIT", other: part("Plugin SDK only") },
+		],
+		scenes: [
 			{
-				topic: "What you pay to start",
-				dashhub: "Nothing. DashHub is free and open source under the MIT licence, with no paid edition, no subscription and no account.",
-				other: "The Stream Deck software is free, and the hardware starts around $100 (the Neo was listed at $99.99 on elgato.com in December 2026). Stream Deck Mobile includes 6 free keys and unlocks up to 64 with an upgrade.",
+				title: "For developers",
+				text: "Your pull requests and their CI stay in view while you code. When Claude Code or Codex asks for permission, you read the command and tap Allow or Deny without leaving your editor. A failed build restarts from a key.",
+				image: DEVELOPER,
 			},
 			{
-				topic: "Which screen it runs on",
-				dashhub: "The DashHub Companion app on an Android phone or tablet, any browser on your network (a tablet, an iPad, a spare phone, a second computer or a second monitor), a Google Nest Hub or another Cast display, or the keys, dials and touch strip of an Elgato Stream Deck over USB.",
-				other: "Elgato’s own keys, or the Stream Deck Mobile app on iOS 15 and Android 9 or newer, connected over Wi-Fi. Google Cast and browser access aren’t listed on Elgato’s pages.",
+				title: "For streamers",
+				text: "Scenes, audio levels, Twitch chat and alerts share one page. You see dropped frames before your viewers tell you about them. It works with OBS and Streamlabs, and shows your viewers on Twitch, Kick and YouTube.",
+				image: { src: "/shots/obs.jpg", small: "/shots/obs-800.webp", alt: "A DashHub page with the live program, scenes, audio levels and stream health" },
 			},
 			{
-				topic: "Which systems it runs on",
-				dashhub: "Windows, Linux and macOS on Apple silicon.",
-				other: "Elgato lists Windows and macOS. Linux isn’t listed on the Stream Deck pages we checked.",
-			},
-			{
-				topic: "How you lay it out",
-				dashhub: "Pages with a free grid. Widgets come in half-button steps, so a music player or a voice channel gets room beside your keys.",
-				other: "A fixed grid of keys on the hardware. Stream Deck Mobile Pro offers vertical, horizontal or square layouts, from a full grid of 64 keys to one big button.",
-			},
-			{
-				topic: "What it can show live",
-				dashhub: "Now playing with synced lyrics, Discord voice, notifications, weather, system load, and Claude and Codex sessions, all as widgets that sit beside your keys.",
-				other: "Keys can show live data through plugins, for example CPU, GPU and RAM usage from third-party hardware monitors.",
-			},
-			{
-				topic: "Adding integrations",
-				dashhub: "Extensions are Python plugins. Install one in a click from this site’s marketplace, free.",
-				other: "The Elgato Marketplace lists plugins, profiles and icon packs, from free to paid.",
+				title: "For calls",
+				text: "Mute, camera, raised hand and leave for Teams, Zoom and Google Meet, with your next meeting beside them.",
+				image: WORK,
 			},
 		],
 		moveOver: [
-			{ from: "A key", to: "A button with a label and its actions." },
-			{ from: "Multi Action", to: "A button with several actions chained in order." },
-			{ from: "Key Logic, press and hold", to: "A tap runs one list of actions. A long press runs a second list." },
-			{ from: "Profiles and pages", to: "Pages on a free grid. Profiles you export can be shared and imported." },
+			{ from: "A key", to: "A button with a label, an icon and its actions." },
+			{ from: "Multi Action", to: "A button that runs several actions in order, with conditions and loops if you need them." },
+			{ from: "Key Logic", to: "Separate actions for a tap, a double tap and a long press." },
+			{ from: "Profiles and folders", to: "Pages and profiles. They can switch by themselves with the app in front." },
 		],
 		faq: [
-			{
-				q: "Is DashHub a free alternative to Stream Deck?",
-				a: "DashHub is free and open source under the MIT licence, and it runs on a screen you already own. It gives you keys, sliders and live widgets on a phone, a tablet or a Nest Hub. For physical keys, it can also drive an Elgato Stream Deck you already own.",
-			},
-			{
-				q: "Can DashHub control my Stream Deck?",
-				a: "Yes. Turn on the Stream Deck extension and plug the Stream Deck in. DashHub draws your pages on its keys, with the same actions as your screens, and on a Stream Deck + it runs the dials and the touch strip too. Most widgets have a version drawn for keys. Web pages, camera pictures and a few lists only show their name. Only one program can use the device at a time, so DashHub offers to close the Elgato app first. The Stream Deck Studio and the Pedal aren’t supported yet.",
-			},
-			{
-				q: "Do I need to buy anything to use DashHub?",
-				a: "No. You need a PC running Windows, Linux or macOS on Apple silicon, and a screen on the same network: a Google Cast display, an Android device with the companion app, or anything with a browser. There is no paid tier and no account.",
-			},
-			{
-				q: "Can DashHub control OBS?",
-				a: "Yes. The OBS extension puts scenes, audio levels and stream stats on a page, beside the keys you use most.",
-			},
-			{
-				q: "Does DashHub run on Linux?",
-				a: "Yes. DashHub has builds for Windows, Linux and macOS on Apple silicon. The macOS build has fewer integrations than the other two.",
-			},
+			{ q: "Is there a free alternative to Stream Deck?", a: "Yes. DashHub is free and open source, and it runs on a phone, tablet or Nest Hub you already own. There’s no key limit, no paid plan and no account." },
+			{ q: "Can I use my phone as a Stream Deck?", a: "Yes. Install the free DashHub Companion app on Android 5 or later, scan the code on your PC and the phone becomes a full-screen deck. On an iPhone or iPad, open DashHub in the browser." },
+			{ q: "Can DashHub control my Stream Deck?", a: "Yes. Turn on the Stream Deck extension and plug it in. DashHub draws your pages on its keys, and runs the dials and touch strip of a Stream Deck +. Most widgets have a version drawn for keys. Only one program can use the keys at a time, so DashHub offers to close the Elgato app first. The Stream Deck Studio and the Pedal aren’t supported yet." },
+			{ q: "Does DashHub work on Linux?", a: "Yes. DashHub runs on Windows, Linux and macOS. Elgato’s Stream Deck software is for Windows and macOS." },
+			{ q: "What do real keys do better?", a: "You can find them without looking. If that matters to you, use a Stream Deck with DashHub and keep a phone beside it for everything that needs a screen." },
 		],
 		sources: [
+			{ href: "https://www.elgato.com/us/en/p/stream-deck-mini", label: "Elgato Stream Deck Mini" },
 			{ href: "https://www.elgato.com/us/en/s/stream-deck-mobile", label: "Elgato Stream Deck Mobile" },
+			{ href: "https://help.elgato.com/hc/en-us/articles/19662381509261-Stream-Deck-Mobile-Pro", label: "Elgato Stream Deck Mobile Pro" },
 			{ href: "https://www.elgato.com/us/en/s/stream-deck-app", label: "Elgato Stream Deck software" },
-			{ href: "https://www.elgato.com/us/en/p/stream-deck-neo-black", label: "Elgato Stream Deck Neo" },
 			{ href: "https://marketplace.elgato.com/", label: "Elgato Marketplace" },
+			{ href: "https://github.com/paultyng/agentsd", label: "agentsd, a third-party Claude Code plugin for Stream Deck" },
 		],
 	},
 	{
 		slug: "macro-deck",
 		path: "/compare/macro-deck",
 		name: "Macro Deck",
-		title: "A Macro Deck alternative for Android, tablets and Nest Hub",
-		description: "Compare DashHub and Macro Deck for a PC control deck. See how Google Cast, Sonar, AI agent approvals and Discord widgets fit your desk.",
-		intro: "Looking for a Macro Deck alternative? DashHub puts its deck on an Android phone or tablet with a free companion app, in any browser on your network, or on a Google Nest Hub cast straight from the PC.",
-		answer: "Both are free, open source and run on Windows, Linux and Apple silicon Macs. DashHub adds a documented route to a Google Nest Hub over Cast, SteelSeries Sonar sliders, a Discord widget with per-member volume, and permission requests from AI coding agents on the deck.",
-		fits: {
-			dashhub: "A Nest Hub or another Cast display is your screen, you use Sonar, or you want Claude Code and Codex requests on the deck.",
-			other: "You want an iOS app or a USB connection, or you write your plugins in .NET.",
-		},
-		image: { src: "/shots/discord.jpg", alt: "DashHub’s Discord dashboard showing voice controls and channel activity", caption: "A Discord layout in DashHub." },
-		scenes: [
-			{
-				title: "A dashboard you can glance at",
-				text: "Keep your Discord voice channel and who’s talking in view while you work. Add the buttons you use most, then put music or stream controls on a page of their own.",
-				image: { src: "/shots/discord.jpg", alt: "DashHub’s Discord dashboard showing voice controls and channel activity", caption: "A Discord layout in DashHub." },
-			},
-			{
-				title: "Watching your coding agents",
-				text: "Keep your Claude Code or Codex sessions on a page of their own. When an agent asks for permission, the request shows up on the deck and you answer with a tap: allow, deny, or allow for the rest of the session.",
-				image: { src: "/shots/agents.jpg", alt: "A DashHub page listing agent sessions, with a permission request offering Allow, Deny and Allow for this session, beside usage meters and system load", caption: "Agent sessions and a permission request in DashHub." },
-			},
+		title: "A Macro Deck alternative with a free phone app",
+		description: "DashHub vs Macro Deck: a free Android app, a Nest Hub over Cast, 13 game launchers, live match stats and home lab widgets, all included and open source.",
+		intro: "Macro Deck puts buttons on your phone. DashHub puts your games, your music, your servers and your home beside the buttons, and its phone app is free.",
+		image: DESK,
+		reasons: [
+			{ title: "The phone app is free", text: "Macro Deck’s app costs $8.99 after a 7-day trial. DashHub Companion costs nothing, runs on Android 5 and later, and its code is open." },
+			{ title: "Made for the evening too", text: "Start a game from any of 13 launchers, watch your health and kills on the side, and turn Discord down without leaving the match." },
+			{ title: "Your servers on one page", text: "Docker, Proxmox, Uptime Kuma, Pi-hole and Tailscale come with DashHub. You turn them on, with no plugin to look for." },
 		],
 		rows: [
+			{ topic: "Android app", dashhub: "Free", other: part("$8.99 after a 7-day trial") },
+			{ topic: "Any browser", dashhub: "Yes", other: yes("Yes") },
+			{ topic: "Google Nest Hub", dashhub: "Yes, cast from your PC", other: no },
+			{ topic: "Stream Deck keys", dashhub: "Included", other: part("With a plugin") },
+			{ topic: "Game library", dashhub: "Steam, Epic, GOG, Xbox and 9 more", other: part("Steam") },
+			{ topic: "Live match stats", dashhub: "CS2, Dota 2, League of Legends", other: no },
+			{ topic: "Home lab", dashhub: "Docker, Proxmox, Uptime Kuma, Pi-hole, Tailscale", other: part("AdGuard Home, ping and Wake on LAN") },
+			{ topic: "Lyrics in time with the music", dashhub: "Included, word by word", other: part("With a plugin") },
+			{ topic: "GitHub, Slack and Trello", dashhub: "Included", other: no },
+			{ topic: "Answers Claude Code and Codex", dashhub: "Yes, allow or deny with a tap", other: no },
+			{ topic: "Runs on a Raspberry Pi", dashhub: "Yes, with Docker", other: no },
+			{ topic: "Conditions, loops and variables", dashhub: "Yes", other: yes("Yes") },
+			{ topic: "Open source", dashhub: "PC and phone apps", other: part("Not the phone apps") },
+		],
+		scenes: [
 			{
-				topic: "What it costs",
-				dashhub: "Free and open source under the MIT licence. Every way of showing the deck is included, with nothing to unlock.",
-				other: "Macro Deck and its web client are free and open source under Apache 2.0. The Android and iOS Companion apps are optional and need a one-time licence after a 7-day trial.",
+				title: "While you play",
+				text: "Pick a game from the couch or the desk and DashHub starts it, whichever launcher it’s in. During the match, the phone shows who’s talking on Discord, your volumes, and your health, kills and money in Counter-Strike 2, Dota 2 or League of Legends.",
+				image: GAMES,
 			},
 			{
-				topic: "Connecting a screen",
-				dashhub: "Install the free DashHub Companion app on an Android phone or tablet and pair it over Wi-Fi, open the deck in any browser on your local network, or pick a Nest Hub in setup and DashHub casts the deck from the PC.",
-				other: "A web client in any modern browser on your network, or the Companion app over Wi-Fi or USB. Macro Deck’s documentation doesn’t mention Google Cast.",
+				title: "For your home lab",
+				text: "See which container stopped and restart it with a tap. Check your virtual machines, your monitors and what Pi-hole blocks, then wake the NAS over the network. DashHub can also run on the Pi or the NAS itself, so the screen stays on when your PC is off.",
+				image: HOMELAB,
 			},
 			{
-				topic: "What it can show live",
-				dashhub: "A Discord widget with the voice channel and each member’s volume, plus synced lyrics, notifications, weather, batteries and system load.",
-				other: "Built-in integrations include Discord, OBS Studio, Twitch, Spotify and Home Assistant, with widgets such as a clock, weather, a music player and gauges.",
-			},
-			{
-				topic: "Audio mixing",
-				dashhub: "Sliders for SteelSeries Sonar, with a monitoring mix and a streaming mix for every channel.",
-				other: "Voicemeeter is among its built-in integrations. SteelSeries Sonar isn’t listed on the pages we read.",
-			},
-			{
-				topic: "AI coding agents",
-				dashhub: "Permission requests from Claude Code, Codex, GitHub Copilot CLI, Muse Code and OpenCode appear on the deck, and you allow or deny them with a tap.",
-				other: "Agent approvals aren’t among the integrations we found.",
-			},
-			{
-				topic: "Writing your own",
-				dashhub: "Extensions are Python. Put one in a public repository, push a tag and submit it once. It reaches the marketplace after review.",
-				other: "Plugins use a .NET SDK, and the plugin store reviews every plugin before listing it.",
-			},
-			{
-				topic: "Who can open the deck",
-				dashhub: "By default only the PC and your chosen Cast device can connect. You can allow other devices by IP, view only or with control, and the editor answers on the PC itself.",
-				other: "The documentation describes opening the host’s address in a browser on your local network. We didn’t find per-device access rules in the pages we read.",
+				title: "As a second screen",
+				text: "Music with its lyrics, the weather, your notifications and the lights of the room. The monitor stays free for what you’re doing.",
+				image: SECOND,
 			},
 		],
 		moveOver: [
 			{ from: "An action button", to: "A button with one or several actions." },
-			{ from: "Folders and profiles", to: "Pages on a free grid. Profiles you export can be shared and imported." },
-			{ from: "Variables and conditions", to: "Variables that a button can branch on." },
-			{ from: "Plugins", to: "Extensions, installed from the editor in one click." },
+			{ from: "Folders and profiles", to: "Pages and profiles. They can switch by themselves with the app in front." },
+			{ from: "Variables, conditions and loops", to: "The same, in the button editor and in automations." },
+			{ from: "Plugins", to: "Extensions. Most of what you need is included, and the store has the rest." },
 		],
 		faq: [
-			{
-				q: "Is DashHub a good Macro Deck alternative for a Nest Hub?",
-				a: "If the Nest Hub is your screen, yes. DashHub casts the deck from your PC, and there is nothing to install on the Nest Hub. Macro Deck’s documentation describes a web client and a Companion app, and doesn’t mention Google Cast.",
-			},
-			{
-				q: "Is DashHub free?",
-				a: "Yes. DashHub is free and open source under the MIT licence, with no paid edition and no account. The Android Companion app is free too.",
-			},
-			{
-				q: "Is there a DashHub app for phones?",
-				a: "Yes, on Android. The free DashHub Companion app (Android 5 or later) pairs over Wi-Fi. On an iPhone or iPad, open the address DashHub shows in the browser.",
-			},
-			{
-				q: "Does DashHub run on Linux and macOS?",
-				a: "Yes. DashHub has builds for Windows, Linux and macOS on Apple silicon. The macOS build has fewer integrations than the other two.",
-			},
+			{ q: "Is DashHub a good alternative to Macro Deck?", a: "Yes. You keep buttons, sliders, widgets, variables, conditions and loops. You add a free Android app, Nest Hub support, a library for 13 game launchers, live match stats and home lab widgets." },
+			{ q: "Is the DashHub Android app really free?", a: "Yes. There’s no trial and no licence to buy. It needs Android 5 or later and pairs with a QR code." },
+			{ q: "Can I use DashHub on a Nest Hub?", a: "Yes. DashHub casts your deck from the PC to the Nest Hub. You install nothing on it, and its touch screen works your PC. Macro Deck has no Google Cast support." },
+			{ q: "Can DashHub run on a Raspberry Pi?", a: "Yes. DashHub Server runs in Docker on a Raspberry Pi 4 or 5, a NAS or a Linux server. Your screens, schedules and automations stay on while the PC is off." },
+			{ q: "Does it work on an iPhone or iPad?", a: "Yes, in Safari, for free. Open the address DashHub shows, allow the device once, and add it to the home screen." },
 		],
 		sources: [
-			{ href: "https://macro-deck.app/", label: "Macro Deck homepage" },
+			{ href: "https://macro-deck.app/integrations", label: "Macro Deck integrations" },
+			{ href: "https://macro-deck.app/store", label: "Macro Deck Store" },
+			{ href: "https://macro-deck.app/compare", label: "Macro Deck prices and platforms" },
 			{ href: "https://docs.macro-deck.app/guide/companion-app/", label: "Macro Deck Companion documentation" },
 			{ href: "https://docs.macro-deck.app/guide/compatibility/", label: "Macro Deck compatibility" },
-			{ href: "https://github.com/Macro-Deck-App/Macro-Deck", label: "Macro Deck on GitHub" },
 		],
 	},
-] as const;
-
-export type Comparison = (typeof COMPARISONS)[number];
+	{
+		slug: "phonebox",
+		path: "/compare/phonebox",
+		name: "PhoneBox",
+		title: "A PhoneBox alternative with a cleaner look and more screens",
+		description: "DashHub vs PhoneBox: cleaner pages, a Nest Hub and a Stream Deck as well as your phone, a store in one click, live match stats and lights. Free and open source.",
+		intro: "Both turn an old phone into a panel for your PC, for free. DashHub looks better on your desk, works on more screens, and has a store to add to it.",
+		image: FAMILY,
+		reasons: [
+			{ title: "Pages you want to look at", text: "One icon set, one palette and text that fits its tile. Pick your colour and the whole deck follows, or let it take the colours of the song that’s playing." },
+			{ title: "More than a phone", text: "The same deck runs on your phone, a tablet, a browser, a Nest Hub and the keys of a Stream Deck, all at the same time." },
+			{ title: "A store, not a folder", text: "Open the store, press install. Extensions, themes, layouts and widgets made by other people, all free." },
+		],
+		looks: {
+			title: "See the difference",
+			text: "The same idea in both: the time, the weather, the music and your shortcuts.",
+			dashhub: SECOND,
+			other: { src: "/shots/phonebox-dashboard.webp", small: "/shots/phonebox-dashboard-800.webp", alt: "PhoneBox’s dashboard page: a clock, a player, four gauges and twelve shortcut keys with emoji icons", width: 1560, height: 720 },
+			credit: "PhoneBox picture: the Dashboard page in its own guide, MIT licence.",
+		},
+		rows: [
+			{ topic: "Price", dashhub: "Free", other: yes("Free") },
+			{ topic: "Android app, over Wi-Fi or USB", dashhub: "Yes", other: yes("Yes") },
+			{ topic: "iPhone, iPad and browsers", dashhub: "Yes", other: yes("Yes") },
+			{ topic: "Google Nest Hub", dashhub: "Yes, cast from your PC", other: no },
+			{ topic: "Stream Deck keys", dashhub: "Yes, over USB", other: no },
+			{ topic: "Store with one-click install", dashhub: "Extensions, themes, layouts, widgets", other: no },
+			{ topic: "Live match stats", dashhub: "CS2, Dota 2, League of Legends", other: no },
+			{ topic: "Twitch, Kick and YouTube Live", dashhub: "Viewers on all three, Twitch chat and alerts", other: no },
+			{ topic: "Hue, Govee, WiZ, LIFX, Nanoleaf lights", dashhub: "Directly on your network", other: part("Through Home Assistant") },
+			{ topic: "Proxmox and Tailscale devices", dashhub: "Included", other: no },
+			{ topic: "Lyrics in time with the music", dashhub: "Word by word", other: part("Line by line") },
+			{ topic: "Answers Claude Code and Codex", dashhub: "Yes", other: yes("Yes") },
+		],
+		scenes: [
+			{
+				title: "While you play",
+				text: "Your game library, your Discord friends and your volumes on the phone, and your health, kills and money live from Counter-Strike 2, Dota 2 or League of Legends.",
+				image: GAMES,
+			},
+			{
+				title: "At home",
+				text: "Turn on the lamp, warm up the living room, see who’s at the door. DashHub talks to Philips Hue, Govee, WiZ, LIFX, Nanoleaf, Sonos, Google Home and Home Assistant. Over MQTT, your PC shows up in Home Assistant too, with its sensors and buttons.",
+				image: { src: "/shots/homeassistant.jpg", small: "/shots/homeassistant-800.webp", alt: "A DashHub page for the home, with the porch camera, lights, thermostats, a shopping list and music" },
+			},
+			{
+				title: "For your home lab",
+				text: "Containers, virtual machines, monitors, blocked queries and the devices of your tailnet on one page, with keys to restart or wake them.",
+				image: HOMELAB,
+			},
+		],
+		moveOver: [
+			{ from: "Shortcuts and macros", to: "Buttons with one or several actions, conditions and loops." },
+			{ from: "Pages and templates", to: "Pages on a free grid, and layouts from the store." },
+			{ from: "Rules", to: "Automations that run when something changes, or on a schedule." },
+			{ from: "Custom HTML", to: "The Custom HTML widget. It reads DashHub values and runs actions." },
+		],
+		faq: [
+			{ q: "What is the best PhoneBox alternative?", a: "DashHub does the same job on an old phone, over Wi-Fi or USB, and it’s free too. It adds the Nest Hub, the Stream Deck, a one-click store, live match stats, stream alerts and direct control of your lights." },
+			{ q: "Does DashHub work over USB like PhoneBox?", a: "Yes. Wi-Fi is the quick way: scan a code and you’re done. If you prefer a cable, turn on USB in the Companion Apps settings." },
+			{ q: "Can I answer Claude Code from my phone?", a: "Yes. When Claude Code, Codex, GitHub Copilot CLI, OpenCode or another supported agent asks for permission, the request appears on the deck and you tap Allow or Deny." },
+			{ q: "Can I keep PhoneBox while I try DashHub?", a: "Yes. They’re separate programs, so you can install DashHub, build a page and decide." },
+		],
+		sources: [
+			{ href: "https://github.com/ersinkoc/phonebox", label: "PhoneBox README" },
+			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md", label: "PhoneBox guide" },
+			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/CONTROL-DECK.md", label: "PhoneBox Control Deck documentation" },
+			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/COMMUNITY-ADDONS.md", label: "PhoneBox community add-ons" },
+		],
+	},
+];
 
 export function findComparison(slug: string | undefined) {
 	return COMPARISONS.find((comparison) => comparison.slug === slug);

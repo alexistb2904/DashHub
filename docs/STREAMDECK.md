@@ -2,7 +2,7 @@
 
 DashHub can put its buttons and widgets on the keys of an Elgato Stream Deck. It talks to the device over USB, the same way the Elgato app does, so only one of the two can use the keys at a time.
 
-This is a first version. It was built and tested against a simulated Stream Deck MK.2 and a simulated Stream Deck +, because no real device was available. The table at the end lists what still needs a real one.
+It was built against a simulated Stream Deck MK.2 and a simulated Stream Deck +, then tried on a real Stream Deck, where it works. The table at the end lists what the automated tests cover.
 
 ## Set it up
 
@@ -125,7 +125,7 @@ Elgato documents the USB protocol and states that using it is at the user's own 
 
 ## Supported models
 
-The MK.2 (15 keys) is the target of this first version. The Stream Deck + (8 keys, 4 dials, touch strip) is driven in full. The library DashHub uses also knows the Mini, the XL, the Neo and the + XL (36 keys, 6 dials), and DashHub lists them. None of these was checked on a real device.
+The MK.2 (15 keys) is the main target. The Stream Deck + (8 keys, 4 dials, touch strip) is driven in full. The library DashHub uses also knows the Mini, the XL, the Neo and the + XL (36 keys, 6 dials), and DashHub lists them. The automated tests cover the MK.2 and the +. The other models were not checked one by one.
 
 On the + XL, the strip and the six dials take the first six columns of the editor, which does not match where they sit on the device. The Stream Deck Studio is not supported: its keys are not square and its dials have no strip. The Pedal has nothing to draw on and was not looked at.
 
@@ -189,9 +189,9 @@ A bridge plugin is still worth building later for people who want to keep the El
 
 ## What was tested
 
-Everything below ran against the simulated MK.2 and the simulated Stream Deck +, in automated tests (`server/test_streamdeck.py`) and by hand in the editor. No real Stream Deck was plugged in at any point.
+Everything below ran against the simulated MK.2 and the simulated Stream Deck +, in automated tests (`server/test_streamdeck.py`) and by hand in the editor. DashHub has since been tried on a real Stream Deck and works. The last column lists what is worth checking on each model.
 
-| Area | With the simulated device | Still to check on a real Stream Deck |
+| Area | With the simulated device | Worth checking on your model |
 | --- | --- | --- |
 | Detection | Model, grid, serial and firmware are read. The editor shows them | That Windows lets DashHub open the device, and that the MK.2 answers as the simulation does |
 | Key pictures | 72 px pictures are sent for every key, rotated the way the MK.2 expects | Orientation, colours, sharpness and brightness on the real keys |
