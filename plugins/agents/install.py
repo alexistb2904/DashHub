@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Lock
@@ -491,15 +492,33 @@ def update_hooks(settings, agent, desired, remove):
         settings.pop("hooks", None)
 
 
+def unchanged(path, text):
+    return path.is_file() and path.read_bytes() == text.replace("\n", os.linesep).encode("utf-8")
+
+
 def save(path, settings):
-    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    if unchanged(path, text):
+        return
     if path.exists():
-        backup = path.with_name(f"{path.name}.avant-dashhub-{time.time_ns()}")
-        shutil.copy2(path, backup)
-    write(path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+        shutil.copy2(path, path.with_name(f"{path.name}.avant-dashhub-{time.time_ns()}"))
+    write(path, text)
+    prune_backups(path)
+
+
+def prune_backups(path):
+    pattern = re.compile(re.escape(path.name) + r"\.avant-dashhub-([0-9]+)")
+    with suppress(OSError):
+        found = [(int(match[1]), file) for file in path.parent.iterdir() if (match := pattern.fullmatch(file.name))]
+        # The oldest backup is the user's file before DashHub touched it.
+        for _, file in sorted(found)[1:-RECENT_BACKUPS]:
+            with suppress(OSError):
+                file.unlink()
 
 
 def write(path, text):
+    if unchanged(path, text):
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     file = NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False, mode="w", encoding="utf-8")
     temporary = Path(file.name)
@@ -573,6 +592,7 @@ def codex_homes():
 
 
 EXTRA_HOMES = {}
+RECENT_BACKUPS = 5
 
 
 def change_settings(agent, port, path, *, make=None, remove=False, statusline=None, dry_run=False):
