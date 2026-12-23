@@ -4,7 +4,7 @@ python packaging/build.py             compile web/ (pnpm build), puis le serveur
 python packaging/build.py --skip-web  reuses web/dist as it is
 
 Output: desktop/src-tauri/resources/server/dashhub-server(.exe), ready for cargo tauri build.
-Requires: python -m pip install -r server/requirements.txt pyinstaller, and pnpm for web/.
+Requires: python -m pip install -r server/requirements.txt pyinstaller, pnpm for web/ and cargo for the license list.
 """
 import argparse
 import shutil
@@ -41,6 +41,7 @@ def main():
 
     shutil.rmtree(TARGET, ignore_errors=True)
     shutil.copytree(BUILD / "dist" / "dashhub-server", TARGET, symlinks=True)
+    run([sys.executable, ROOT / "packaging" / "licenses.py", TARGET / "licenses"], ROOT)
     exe = TARGET / ("dashhub-server.exe" if sys.platform == "win32" else "dashhub-server")
     assert exe.exists(), f"{exe} is missing after the build"
     size = sum(f.stat().st_size for f in TARGET.rglob("*") if f.is_file())

@@ -1,0 +1,18 @@
+DashHub Companion is under the MIT License and includes these libraries, unmodified:
+
+AndroidX (core-splashscreen, recyclerview and the libraries they use)
+Copyright The Android Open Source Project. https://github.com/androidx/androidx
+
+Material Components for Android
+Copyright The Android Open Source Project. https://github.com/material-components/material-components-android
+
+Kotlin standard library and kotlinx.coroutines
+Copyright JetBrains s.r.o. and contributors. https://github.com/JetBrains/kotlin and https://github.com/Kotlin/kotlinx.coroutines
+
+Annotations and small classes these libraries need: Error Prone annotations, Guava ListenableFuture, JSpecify
+Copyright Google LLC, The Guava Authors and The JSpecify Authors. https://github.com/google/error-prone, https://github.com/google/guava and https://github.com/jspecify/jspecify
+
+ZXing
+Copyright ZXing authors. https://github.com/zxing/zxing
+
+All of them are under the Apache License, Version 2.0. The text is in ZXing-LICENSE.txt, next to this file.

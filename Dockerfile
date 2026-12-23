@@ -27,6 +27,11 @@ COPY server/ server/
 COPY plugins/ plugins/
 COPY desktop/src-tauri/tauri.conf.json desktop/src-tauri/tauri.conf.json
 COPY --from=web /src/web/dist web/dist
+COPY LICENSE packaging/licenses.py /tmp/licenses/packaging/
+RUN --mount=type=bind,from=web,source=/src/web,target=/src/web \
+    mkdir -p /tmp/licenses/server && cp server/requirements.txt /tmp/licenses/server/ \
+    && python /tmp/licenses/packaging/licenses.py /app/licenses --web /src/web --no-desktop \
+    && cp /tmp/licenses/packaging/LICENSE /app/LICENSE && rm -rf /tmp/licenses
 RUN useradd --system --uid 1000 --home-dir /data --shell /usr/sbin/nologin dashhub \
     && mkdir -p /data && chown dashhub:dashhub /data
 USER dashhub

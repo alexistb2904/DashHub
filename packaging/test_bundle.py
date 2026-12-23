@@ -20,6 +20,8 @@ for bundled in exe.parent.rglob("*"):
     assert not (name.endswith(".onnx") or {"cv2", "onnxruntime", "rapidocr_onnxruntime", "numpy"}.intersection(parts)
                 or "opencv" in name or "onnxruntime" in name or "external-plugins/" in name or "dashhub-ocr" in name), f"Unexpected OCR payload: {name}"
 assert (exe.parent / "_internal" / "vision-release.json").is_file(), "Missing bundled OCR trust configuration"
+for listed, library in (("python", "zeroconf"), ("web", "preact"), ("desktop", "tauri")):
+    assert library in (exe.parent / "licenses" / f"{listed}.txt").read_text("utf-8"), f"Missing license of {library}"
 with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
