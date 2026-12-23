@@ -78,12 +78,23 @@ routes.get("/sw.js")(_shell_file("sw.js"))
 routes.get("/offline.html")(_shell_file("offline.html"))
 
 
+class ScreenQueue(asyncio.Queue):
+    """What a screen has yet to receive. Readings that wait join in one message, so a screen that stopped reading
+    (asleep, out of Wi-Fi) holds the last ones and not every one since."""
+
+    def _put(self, item):
+        if item[0] == "state" and self._queue and self._queue[-1][0] == "state":
+            self._queue[-1] = ("state", {**self._queue[-1][1], **item[1]})
+        else:
+            super()._put(item)
+
+
 @routes.get("/api/events")
 async def events(req):
     host, settings, viewers = _host(req), req.app["settings"], req.app["viewers"]
     resp = web.StreamResponse(headers={"Content-Type": "text/event-stream", **NO_CACHE})
     await resp.prepare(req)
-    queue = asyncio.Queue()
+    queue = ScreenQueue()
     queue.ip = req.remote
     queue.editing = urlsplit(req.headers.get("Referer", "")).path.startswith(EDITORS)
     device = devices.for_ip(req.app, req.remote)
@@ -249,7 +260,7 @@ async def audio_events(req):
 async def feeds_open(req):
     feeds = _host(req).plugins.get("api")
     body = await req.json()
-    if feeds and isinstance(body, dict):
+    if feeds and _host(req).enabled(feeds) and isinstance(body, dict):
         feeds.opened_page(str(body.get("page", "")))
     return web.json_response({"ok": True})
 

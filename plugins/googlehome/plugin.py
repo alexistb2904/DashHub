@@ -8,10 +8,6 @@ from urllib.parse import unquote, urlencode
 
 import aiohttp
 import certifi
-import h2.config
-import h2.connection
-import h2.events
-import h2.exceptions
 from aiohttp import web
 
 from dashhub import i18n, keyart
@@ -189,6 +185,10 @@ def page_text(page):
 
 
 async def grpc(host, path, message, token, timeout=25):
+    import h2.config
+    import h2.connection
+    import h2.events
+
     context = ssl.create_default_context(cafile=certifi.where())
     context.set_alpn_protocols(["h2"])
     reader, writer = await asyncio.wait_for(asyncio.open_connection(host, 443, ssl=context, server_hostname=host), 10)
@@ -529,6 +529,8 @@ class GoogleHome(Plugin):
             return self.oauth["access"]
 
     async def assist(self, text, follow=False):
+        from h2.exceptions import ProtocolError
+
         text = str(text or "").strip()
         if not text:
             raise ValueError(self.t("googlehome.write_a_command"))
@@ -539,7 +541,7 @@ class GoogleHome(Plugin):
                 token = await self._token(token)
                 try:
                     headers, messages = await grpc(ASSISTANT, ASSIST, assist_request(text[:500], self._language(), state), token)
-                except (OSError, asyncio.TimeoutError, h2.exceptions.ProtocolError):
+                except (OSError, asyncio.TimeoutError, ProtocolError):
                     raise GoogleError(self.t("googlehome.assistant_isnt_answering")) from None
                 code = headers.get("grpc-status", "0" if messages else "")
                 if code != "16":

@@ -330,17 +330,21 @@ def readable(path):
     return re.search(rb'"type"\s*:\s*"(assistant|user)"', head) is not None
 
 
+def _lines(path, state, size):
+    """The whole lines from state["offset"] to `size`, one at a time: a long session writes hundreds of megabytes."""
+    with open(path, "rb") as f:
+        f.seek(state["offset"])
+        while state["offset"] < size and (raw := f.readline()).endswith(b"\n"):
+            state["offset"] += len(raw)
+            yield raw
+
+
 def scan(path, state=None):
     state = dict(state or {"offset": 0})
     size = os.path.getsize(path)
     if size < state["offset"]:
         state = {"offset": 0}
-    with open(path, "rb") as f:
-        f.seek(state["offset"])
-        chunk = f.read(size - state["offset"])
-    end = chunk.rfind(b"\n") + 1
-    state["offset"] += end
-    for raw in chunk[:end].split(b"\n"):
+    for raw in _lines(path, state, size):
         title = b'-title"' in raw or b'"summary"' in raw
         user = not state.get("first") and b'"user"' in raw
         usage = b'"usage"' in raw and b'"assistant"' in raw

@@ -5,8 +5,6 @@ import re
 
 import aiohttp
 from aiohttp import web
-from zeroconf import IPVersion, ServiceStateChange
-from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
 
 from dashhub.api import Plugin, action, button, control, field, slider
 from dashhub.interfaces import interface_of, networks, refresh_allowed
@@ -84,6 +82,8 @@ class Elgato(Plugin):
     async def _listen(self):
         if not MDNS:
             return
+        from zeroconf.asyncio import AsyncServiceBrowser, AsyncZeroconf
+
         ips = list(dict.fromkeys(n["ip"] for n in await self._nets()))
         for options in ({"interfaces": ips}, {}) if ips else ({},):
             try:
@@ -141,7 +141,7 @@ class Elgato(Plugin):
                                   "scanned": [{"name": n["name"], "ip": n["ip"], "kind": n["kind"]} for n in nets]})
 
     def _seen(self, zeroconf, service_type, name, state_change):
-        if state_change is ServiceStateChange.Removed:
+        if state_change.name == "Removed":
             self.found.pop(name, None)
         else:
             self.found[name] = None
@@ -153,6 +153,9 @@ class Elgato(Plugin):
     async def _poll(self):
         for name, address in list(self.found.items()):
             if address is None:
+                from zeroconf import IPVersion
+                from zeroconf.asyncio import AsyncServiceInfo
+
                 info = AsyncServiceInfo(SERVICE, name)
                 if self.zc and await info.async_request(self.zc.zeroconf, 1000) and info.parsed_addresses(IPVersion.V4Only):
                     self.found[name] = f"{info.parsed_addresses(IPVersion.V4Only)[0]}:{info.port}"

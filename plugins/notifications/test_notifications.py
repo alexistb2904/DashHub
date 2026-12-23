@@ -154,8 +154,10 @@ async def main():
     listener = SimpleNamespace(request_access_async=mock.AsyncMock(), get_notifications_async=toasts)
     item = lambda n: {"id": n.id, "app": "App", "title": str(n.id), "body": "", "time": n.id}
     with mock.patch.object(mod.sys, "platform", "win32"), mock.patch.object(mod, "_stamp", lambda: stamp[0]), \
-            mock.patch.object(mod, "UserNotificationListener", SimpleNamespace(current=listener), create=True), \
-            mock.patch.object(mod, "NotificationKinds", SimpleNamespace(TOAST=1), create=True), mock.patch.object(win, "_read", item):
+            mock.patch.dict(sys.modules, {
+                "winsdk.windows.ui.notifications": SimpleNamespace(NotificationKinds=SimpleNamespace(TOAST=1)),
+                "winsdk.windows.ui.notifications.management": SimpleNamespace(UserNotificationListener=SimpleNamespace(current=listener)),
+            }), mock.patch.object(win, "_read", item):
         await win.poll()
         await win.poll()
         assert len(reads) == 1

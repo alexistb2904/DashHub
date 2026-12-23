@@ -31,14 +31,12 @@ async def _pulse():
             proc.kill()
         await proc.wait()
 
-async def _wasapi():
-    from ctypes import POINTER, byref, c_ubyte, c_ulonglong, string_at
+# comtypes keeps every interface class it ever sees, so this one is made once and not at each capture.
+@cache
+def _capture_client():
+    from ctypes import POINTER, c_ubyte, c_ulonglong
     from ctypes.wintypes import DWORD, UINT
-    import comtypes
     from comtypes import COMMETHOD, GUID, HRESULT, IUnknown
-    from pycaw.api.audioclient import IAudioClient, WAVEFORMATEX
-    from pycaw.api.mmdeviceapi import IMMDeviceEnumerator
-    from pycaw.constants import CLSID_MMDeviceEnumerator
 
     class IAudioCaptureClient(IUnknown):
         _iid_ = GUID("{C8ADBD64-E71E-48a0-A4DE-185C395CD317}")
@@ -53,6 +51,16 @@ async def _wasapi():
             COMMETHOD([], HRESULT, "GetNextPacketSize", (["out"], POINTER(UINT), "frames")),
         ]
 
+    return IAudioCaptureClient
+
+async def _wasapi():
+    from ctypes import byref, string_at
+    import comtypes
+    from pycaw.api.audioclient import IAudioClient, WAVEFORMATEX
+    from pycaw.api.mmdeviceapi import IMMDeviceEnumerator
+    from pycaw.constants import CLSID_MMDeviceEnumerator
+
+    IAudioCaptureClient = _capture_client()
     devices = comtypes.CoCreateInstance(CLSID_MMDeviceEnumerator, IMMDeviceEnumerator, comtypes.CLSCTX_INPROC_SERVER)
     endpoint = devices.GetDefaultAudioEndpoint(0, 1)
     endpoint_id = endpoint.GetId()

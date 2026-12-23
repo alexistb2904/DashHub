@@ -12,8 +12,6 @@ import time
 
 import aiohttp
 from aiohttp import web
-from zeroconf import IPVersion, ServiceStateChange
-from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
 
 from dashhub.api import Plugin, action, button, control, field, slider
 
@@ -526,6 +524,8 @@ class Lights(Plugin):
     def _browse(self):
         if not MDNS or self.zc or "nanoleaf" not in self._brands():
             return
+        from zeroconf.asyncio import AsyncServiceBrowser, AsyncZeroconf
+
         nets = networks()
         for ips in ([n["ip"] for n in nets], [n["ip"] for n in nets if n["kind"] == "lan"], None):
             if ips == []:
@@ -539,7 +539,7 @@ class Lights(Plugin):
                 self.zc = None
 
     def _seen(self, zeroconf, service_type, name, state_change):
-        if state_change is ServiceStateChange.Removed:
+        if state_change.name == "Removed":
             self.found.pop(name, None)
         else:
             self.found[name] = None
@@ -547,6 +547,9 @@ class Lights(Plugin):
     async def _resolve(self):
         for name, address in list(self.found.items()):
             if address is None:
+                from zeroconf import IPVersion
+                from zeroconf.asyncio import AsyncServiceInfo
+
                 info = AsyncServiceInfo(NANOLEAF_SERVICE, name)
                 if await info.async_request(self.zc.zeroconf, 1000) and info.parsed_addresses(IPVersion.V4Only):
                     ip = info.parsed_addresses(IPVersion.V4Only)[0]

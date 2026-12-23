@@ -96,6 +96,10 @@ with open(story, "a", encoding="utf-8") as f:
     f.write(json.dumps(lines[0]) + "\n" + json.dumps({"type": "ai-title", "aiTitle": "Newer"}) + "\n")
 state = conversation.scan(story, state)
 assert conversation.title_of(state) == "Mine" and conversation.title_of({"first": "Fix it"}) == "Fix it"
+with open(story, "a", encoding="utf-8") as f:
+    f.write('{"type": "ai-title", "aiTi')
+half = conversation.scan(story, state)
+assert half["offset"] == state["offset"] < os.path.getsize(story), "a line still being written waits for its end"
 
 asked = [{"question": "Pick?", "header": "", "options": [{"label": "A, B"}, {"label": "C"}], "multiSelect": True},
          {"question": "One?", "header": "", "options": [{"label": "X"}], "multiSelect": False}]

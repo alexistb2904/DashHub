@@ -27,14 +27,14 @@ def clean(name):
     return name + "_" if name.upper() in RESERVED else name
 
 if sys.platform == "win32":
-    from winsdk.windows.devices.enumeration import DeviceInformation
-    from winsdk.windows.media.core import MediaSource
-    from winsdk.windows.media.playback import MediaPlayer
-    from winsdk.windows.storage import StorageFile
-
     RENDER = "\\\\?\\SWD#MMDEVAPI#{}#{{e6327cad-dcec-4949-ae8a-991e976a79d2}}"
 
     async def play(path, device, volume):
+        from winsdk.windows.devices.enumeration import DeviceInformation
+        from winsdk.windows.media.core import MediaSource
+        from winsdk.windows.media.playback import MediaPlayer
+        from winsdk.windows.storage import StorageFile
+
         loop, player = asyncio.get_running_loop(), MediaPlayer()
         done = loop.create_future()
 

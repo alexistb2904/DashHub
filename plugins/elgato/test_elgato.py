@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import aiohttp
+import zeroconf.asyncio
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
@@ -105,7 +106,7 @@ async def main():
     plugin.config = {"addresses": [f"127.0.0.1:{p1}", f"localhost:{p1}", f"127.0.0.1:{p2}", " "]}
     await plugin.start()
     elgato.MDNS, elgato.SETTLE = True, 0
-    elgato.AsyncZeroconf, elgato.AsyncServiceBrowser = FakeZeroconf, FakeBrowser
+    zeroconf.asyncio.AsyncZeroconf, zeroconf.asyncio.AsyncServiceBrowser = FakeZeroconf, FakeBrowser
     await plugin._listen()
     assert FakeZeroconf.made == [{"interfaces": ["127.0.0.1", "100.64.0.9"]}]
     await plugin._unlisten()

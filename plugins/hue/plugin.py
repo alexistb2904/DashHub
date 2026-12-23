@@ -6,7 +6,6 @@ import socket
 
 import aiohttp
 from aiohttp import web
-from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
 
 from dashhub.api import Plugin, action, button, control, field, slider
 from dashhub.interfaces import interface_of, networks, refresh_allowed
@@ -50,6 +49,8 @@ def xy(color):
 
 
 async def browse(net):
+    from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
+
     names = set()
     zc = None
     try:

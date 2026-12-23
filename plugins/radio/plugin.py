@@ -19,11 +19,11 @@ MAX_FAVORITES = 60
 SEEN = 300
 
 if sys.platform == "win32":
-    from winsdk.windows.foundation import Uri
-    from winsdk.windows.media.core import MediaSource
-    from winsdk.windows.media.playback import MediaPlayer
-
     async def play(url):
+        from winsdk.windows.foundation import Uri
+        from winsdk.windows.media.core import MediaSource
+        from winsdk.windows.media.playback import MediaPlayer
+
         loop, player = asyncio.get_running_loop(), MediaPlayer()
         done = loop.create_future()
 

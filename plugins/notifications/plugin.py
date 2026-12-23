@@ -11,9 +11,6 @@ from dashhub import keyart
 from dashhub.api import Plugin, action, field
 
 if sys.platform == "win32":
-    from winsdk.windows.ui.notifications import KnownNotificationBindings, NotificationKinds
-    from winsdk.windows.ui.notifications.management import UserNotificationListener
-
     STORE = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Notifications", name)
              for name in ("wpndatabase.db", "wpndatabase.db-wal")]
 else:
@@ -139,6 +136,9 @@ class Notifications(Plugin):
         stamp, now = _stamp(), time.monotonic()
         if self.seen is not None and stamp is not None and stamp == self.stamp and now - self.read_at < RECHECK:
             return self._state()
+        from winsdk.windows.ui.notifications import NotificationKinds
+        from winsdk.windows.ui.notifications.management import UserNotificationListener
+
         listener = UserNotificationListener.current
         if self.seen is None:
             await listener.request_access_async()
@@ -158,6 +158,8 @@ class Notifications(Plugin):
         return self._state()
 
     def _read(self, n):
+        from winsdk.windows.ui.notifications import KnownNotificationBindings
+
         try:
             info = n.app_info
             app = info.display_info.display_name

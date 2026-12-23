@@ -101,6 +101,10 @@ class Host:
         for cls in BUILTIN:
             self._add(cls, None)
         folders = [f for root in (PLUGINS, USER_PLUGINS) if root.exists() for f in sorted(root.iterdir()) if not (root == PLUGINS and f.name in RETIRED)]
+        if sys.platform == "win32":
+            from .windows import winrt
+
+            winrt.trim(USER_PLUGINS)
         for folder in folders:
             file = folder / "plugin.py"
             if folder.parent == PLUGINS and (SERVER and folder.name in SESSION_ONLY or

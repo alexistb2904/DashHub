@@ -12,9 +12,6 @@ from urllib.parse import urlencode
 
 import aiohttp
 from aiohttp import web
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import padding
 
 from dashhub import keyart
 from dashhub.api import Plugin, action, field, preset
@@ -284,10 +281,16 @@ class Kick(Plugin):
                 text = (json.loads(text).get("data") or {}).get("public_key") or text
             except ValueError:
                 pass
+            from cryptography.hazmat.primitives import serialization
+
             self.key, self.key_at = serialization.load_pem_public_key(text.encode()), time.monotonic() + KEY_EVERY
         return self.key
 
     async def _genuine(self, headers, body):
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import padding
+
         try:
             signature = base64.b64decode(headers.get("Kick-Event-Signature", ""), validate=True)
         except ValueError:
