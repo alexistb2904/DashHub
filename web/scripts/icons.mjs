@@ -195,6 +195,7 @@ const BRANDS = {
 	docker: "docker",
 	elgato: "elgato",
 	googlehome: "googlehome",
+	grafana: "grafana",
 	homeassistant: "homeassistant",
 	hue: "philipshue",
 	jellyfin: "jellyfin",

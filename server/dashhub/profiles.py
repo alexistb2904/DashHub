@@ -15,7 +15,7 @@ SENSITIVE = {"windows.command", "windows.open", "windows.app", "windows.power", 
              "windows.recycle", "keyboard.text", "keyboard.hotkey", "network.wake", "youtube.chat",
              "twitch.chat", "twitch.announce", "twitch.raid", "twitch.ad", "twitch.shoutout", "twitch.title", "twitch.category",
              "docker.power", "proxmox.power"}
-SENSITIVE_PLUGINS = {"homeassistant", "googlehome"}
+SENSITIVE_PLUGINS = {"homeassistant", "googlehome", "mqtt"}
 # The sensitive actions that stop or delete something: a new button for one of them asks before it runs.
 ASK_FIRST = {"windows.power", "windows.sleep", "windows.close_window", "windows.recycle"}
 GESTURES = ("actions", "holdActions", "doubleActions", "leftActions", "rightActions")

@@ -1,0 +1,149 @@
+.mqtt-value,
+.mqtt-list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(8px, 5cqmin, 14px);
+}
+
+.mqtt-value {
+  justify-content: center;
+}
+
+.mqtt-value.is-stale .mqtt-number {
+  color: var(--text-2);
+}
+
+.mqtt-name,
+.mqtt-ago {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mqtt-ago {
+  font-size: calc(11px * var(--ts, 1));
+}
+
+.mqtt-number {
+  display: block;
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(clamp(13px, min(34cqh, 140cqw / var(--n, 6)), 72px) * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.mqtt-spark {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  max-height: 56px;
+}
+
+.mqtt-spark polyline {
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mqtt-list ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.mqtt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mqtt-row:last-child {
+  border-bottom: 0;
+}
+
+.mqtt-row.is-off {
+  opacity: 0.55;
+}
+
+.mqtt-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  font-size: calc(14px * var(--ts, 1));
+  text-align: left;
+}
+
+.mqtt-main svg {
+  flex: none;
+}
+
+.mqtt-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mqtt-state {
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mqtt-press {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--raise);
+}
+
+.mqtt-press[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@container (max-height: 120px) {
+  .mqtt-spark,
+  .mqtt-ago {
+    display: none;
+  }
+}
+
+@container (max-width: 100px) or (max-height: 80px) {
+  .mqtt-value .mqtt-name {
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mqtt-value {
+    gap: 0;
+    padding-block: 2px;
+  }
+}

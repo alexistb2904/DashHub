@@ -133,7 +133,7 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 | push                                                                           | webhooks             | soundboard                                                | audio                                   |
 | habits, reminders, notes                                                       | data                 | steam                                                     | files                                   |
 | docker                                                                         | Docker socket or API |                                                           |                                         |
-| uptimekuma, adblock, proxmox                                                   | LAN                  |                                                           |                                         |
+| uptimekuma, adblock, proxmox, grafana                                          | LAN                  |                                                           |                                         |
 | tailscale                                                                      | local API or API     |                                                           |                                         |
 
 **3.2 "Used" on the server**

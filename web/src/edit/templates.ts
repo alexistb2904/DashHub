@@ -123,6 +123,10 @@ export const TEMPLATES: Template[] = [
 		trigger: watch([cond("websites.down", ">", "0")], 30),
 		actions: [pcNote(t("automate.tpl_sitedown_note"), t("automate.tpl_sitedown_body")), sound("alert")],
 	})),
+	automation("grafanafire", "developer", "grafana", () => ({
+		trigger: watch([cond("grafana.firing", ">", "0")]),
+		actions: [desktop(t("automate.tpl_grafanafire_note"), "{grafana.alerts.0.name}"), sound("alert")],
+	})),
 	sequence("health", "developer", "globe", () => [{ do: "websites.check" }, notify(t("automate.tpl_health"), "{websites.up}/{websites.total}")]),
 	automation("agentwait", "developer", "bot", () => ({
 		trigger: watch([cond("agents.attention", ">", "0")]),
