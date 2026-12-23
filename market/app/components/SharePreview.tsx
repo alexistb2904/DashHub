@@ -112,7 +112,7 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 	}, [widget]);
 	return (
 		<span ref={box} className={`widget-live${drawn ? " on" : ""}`}>
-			{image ? <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <WidgetTile p={p} />}
+			{image ? <img src={image} width="640" height="360" alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <WidgetTile p={p} />}
 			{mounted && (
 				<iframe
 					ref={frame}

@@ -1,14 +1,15 @@
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
+import { useState } from "react";
 import { Form, Link, data, useFetcher } from "react-router";
 import { log } from "../../../server/audit";
 import { requireModerator } from "../../../server/auth";
 import { db, shares, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/imgur";
 import { forgetShares } from "../../../server/share-store";
-import { KINDS } from "../../../server/shares";
+import { type Draft, KINDS, acceptCode } from "../../../server/shares";
 import { Ago, Head, UserCell, n } from "../../components/admin";
 import { Icon } from "../../components/Icon";
-import { ThemeThumb, WidgetTile } from "../../components/SharePreview";
+import { LiveWidget, ThemeThumb, WidgetTile } from "../../components/SharePreview";
 import { LEVELS, type Level } from "../../status";
 import type { Route } from "./+types/shares";
 
@@ -29,6 +30,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 			downloads: shares.downloads,
 			html: sql<boolean>`coalesce((${shares.flags}->>'html')::boolean, false)`,
 			risky: sql<number>`coalesce(jsonb_array_length(${shares.flags}->'risky'), 0)`,
+			approved: shares.approved,
+			review: shares.review,
+			revision: shares.revision,
+			waiting: sql<Draft | null>`case when ${shares.review} = 'waiting' then coalesce(${shares.draft}, jsonb_build_object('data', ${shares.data}, 'flags', ${shares.flags}, 'preview', ${shares.preview}, 'changes', null)) end`,
+			updatedAt: shares.updatedAt,
 			blocked: shares.blocked,
 			blockReason: shares.blockReason,
 			notice: shares.notice,
@@ -59,6 +65,27 @@ export async function action({ request }: Route.ActionArgs) {
 	const fail = (error: string, field?: string) => data<Result>({ error, field }, { status: 400 });
 
 	switch (String(f.get("intent"))) {
+		case "approve":
+		case "refuse": {
+			const accept = f.get("intent") === "approve";
+			const reason = String(f.get("reason") ?? "")
+				.trim()
+				.slice(0, 500);
+			if (!accept && reason.length < 2) return fail("Tell the author why.", "reason");
+			const done = await db.transaction(async (tx) => {
+				const [now] = await tx.select().from(shares).where(eq(shares.id, share.id)).for("update");
+				if (now?.review !== "waiting" || String(now.updatedAt.getTime()) !== f.get("seen")) return false;
+				await tx
+					.update(shares)
+					.set(accept ? { ...acceptCode(now), updatedAt: new Date(), ...(!now.approved && { createdAt: new Date() }) } : { review: "refused", reviewNote: reason })
+					.where(eq(shares.id, share.id));
+				return true;
+			});
+			if (!done) return fail("This code changed or was reviewed since you opened the page. Reload it and look again.");
+			forgetShares();
+			await log(me.id, accept ? "approve" : "reject", target, reason || null);
+			return { ok: accept ? "Accepted. It's public." : "Refused. The author sees why." };
+		}
 		case "block": {
 			const reason = String(f.get("reason") ?? "")
 				.trim()
@@ -113,12 +140,64 @@ function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
 
 type Row = Route.ComponentProps["loaderData"]["rows"][number];
 
+function CodeReview({ s, waiting }: { s: Row; waiting: Draft }) {
+	const f = useFetcher<Result>();
+	const [run, setRun] = useState(false);
+	const { flags, preview, data: code, changes } = waiting;
+	return (
+		<f.Form method="post" className="control review-code">
+			<input type="hidden" name="slug" value={s.slug} />
+			<input type="hidden" name="seen" value={new Date(s.updatedAt).getTime()} />
+			<h3>
+				<Icon name="flag" size={16} />
+				{s.approved ? `New code. People get version ${s.revision} until you accept it.` : "New widget. Nobody sees it until you accept it."}
+			</h3>
+			{changes && <p className="pre">{changes}</p>}
+			{!!flags?.runs.length && <p>Can run: {flags.runs.join(", ")}</p>}
+			{!!flags?.addresses?.length && <p className="pre">Connects to: {flags.addresses.join(", ")}</p>}
+			<pre tabIndex={0} aria-label="Code of the widget">
+				<code>{html(code)}</code>
+			</pre>
+			{run ? (
+				<div className="share-preview">
+					<LiveWidget p={preview} widget={(code as { widget?: unknown }).widget} />
+				</div>
+			) : (
+				<div className="row">
+					<button type="button" className="btn" onClick={() => setRun(true)}>
+						<Icon name="play" size={16} />
+						Run the preview
+					</button>
+				</div>
+			)}
+			<textarea name="reason" maxLength={500} aria-label="Why you refuse it" placeholder="Needed to refuse. The author sees it." aria-invalid={f.data?.field === "reason"} />
+			<div className="row">
+				<button className="btn primary" name="intent" value="approve" disabled={f.state !== "idle"}>
+					Accept
+				</button>
+				<button className="btn danger" name="intent" value="refuse" disabled={f.state !== "idle"}>
+					Refuse
+				</button>
+				<Feedback f={f} />
+			</div>
+		</f.Form>
+	);
+}
+
+/* The HTML of a widget sits on one line inside its JSON, which nobody can read. */
+const html = (code: Draft["data"]) => {
+	const parts: string[] = [];
+	const rest = JSON.stringify(code, (key, v) => (key === "html" && typeof v === "string" ? `(HTML ${parts.push(v)})` : v), 2);
+	return [...parts.map((p, i) => `HTML ${i + 1}\n\n${p}`), rest].join("\n\n");
+};
+
 function Controls({ s, admin }: { s: Row; admin: boolean }) {
 	const block = useFetcher<Result>();
 	const notice = useFetcher<Result>();
 	const other = useFetcher<Result>();
 	return (
 		<div className="pack-controls">
+			{s.waiting && <CodeReview key={String(s.updatedAt)} s={s} waiting={s.waiting} />}
 			<block.Form method="post" className="control">
 				<input type="hidden" name="slug" value={s.slug} />
 				<h3>
@@ -187,7 +266,7 @@ function Controls({ s, admin }: { s: Row; admin: boolean }) {
 export default function AdminShares({ loaderData: d }: Route.ComponentProps) {
 	return (
 		<>
-			<Head title="Themes and widgets" sub="Shared themes and widgets go live without a review. Turn one off, add a notice, or delete it." />
+			<Head title="Themes and widgets" sub="The HTML code of a widget waits for you before it goes public. Everything else goes live without a review. Turn one off, add a notice, or delete it." />
 			<div className="filters">
 				<Form method="get" role="search">
 					<label className="sr" htmlFor="sq">
@@ -201,7 +280,7 @@ export default function AdminShares({ loaderData: d }: Route.ComponentProps) {
 					<ul className="pack-admin">
 						{d.rows.map((s) => (
 							<li key={s.id}>
-								<details open={d.rows.length === 1}>
+								<details open={d.rows.length === 1 || s.slug === d.q}>
 									<summary>
 										{s.image ? (
 											<img src={s.image} alt="" width="48" height="32" loading="lazy" referrerPolicy="no-referrer" />
@@ -216,6 +295,8 @@ export default function AdminShares({ loaderData: d }: Route.ComponentProps) {
 										</span>
 										<UserCell user={{ id: s.authorId, username: s.username, avatarUrl: s.avatarUrl }} />
 										<span className="flags">
+											{s.review === "waiting" && <span className="flag warn">To review</span>}
+											{s.review === "refused" && <span className="flag danger">Refused</span>}
 											{s.blocked && <span className="flag danger">Off</span>}
 											{s.notice && <span className="flag">Notice</span>}
 											{s.html && <span className="flag">HTML</span>}

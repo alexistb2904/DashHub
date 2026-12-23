@@ -17,7 +17,7 @@ const COPY: Record<Kind, { title: string; heading: string; lede: string; descrip
 	widget: {
 		title: "DashHub widgets shared by the community",
 		heading: "Widgets",
-		lede: "Single widgets other people built, with their colors, text and rules. Copy the code and paste it on a page in the DashHub editor. They go live without a review, so check what one runs before you add it.",
+		lede: "Single widgets other people built, with their colors, text and rules. Copy the code and paste it on a page in the DashHub editor. A moderator checks the ones with HTML code before they appear. The others go live right away, so check what one runs before you add it.",
 		description: "Ready-made DashHub widgets: buttons, displays and custom HTML tiles. Copy the code and paste it in the DashHub editor.",
 	},
 };

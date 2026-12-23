@@ -3,11 +3,13 @@ import { useMemo, useState } from "react";
 import { Form, Link, data, redirect, useNavigation } from "react-router";
 import { log } from "../../../server/audit";
 import { canModerate, requireUser } from "../../../server/auth";
+import { limitedKey } from "../../../server/cache";
 import { db, shares } from "../../../server/db";
 import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server/imgur";
 import { imageAllowed, rawImage } from "../../../server/markdown";
 import { forgetShares, freeShareSlug } from "../../../server/share-store";
-import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
+import { announceShareReview, later } from "../../../server/webhooks";
+import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
 import { Icon } from "../../components/Icon";
 import { ImageField } from "../../components/ImageField";
 import { useRequired } from "../../components/required";
@@ -25,9 +27,10 @@ async function load(params: { slug?: string }, request: Request) {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-	const { share } = await load(params, request);
+	const { user, share } = await load(params, request);
 	return {
-		share: share && { slug: share.slug, kind: share.kind, title: share.title, summary: share.summary, description: share.description ?? "", tags: share.tags, images: share.images, code: JSON.stringify(share.data, null, 2) },
+		staff: canModerate(user),
+		share: share && { slug: share.slug, kind: share.kind, title: share.title, summary: share.summary, description: share.description ?? "", tags: share.tags, images: share.images, code: JSON.stringify(share.draft?.data ?? share.data, null, 2), refused: share.review === "refused" ? (share.reviewNote ?? "") : null },
 		kind: share?.kind ?? kindOf(new URL(request.url).searchParams.get("kind")),
 	};
 }
@@ -75,7 +78,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 	if (images.length > 6) errors.images = "Up to 6 pictures.";
 	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = "Each picture must be an https link from GitHub, GitLab, Imgur or Discord.";
 
-	// A share goes public with no review, so one account adds a few a day.
+	// Most shares go public with no review, so one account adds a few a day.
 	if (!share && !canModerate(user) && !Object.keys(errors).length) {
 		const [{ today }] = await db
 			.select({ today: count() })
@@ -86,26 +89,29 @@ export async function action({ params, request }: Route.ActionArgs) {
 	if (!Object.keys(errors).length) images = await importSvgs(images, user.id).catch((e: Error) => ((errors.images = e.message), images));
 	if (Object.keys(errors).length || typeof read === "string" || "error" in description || "error" in changes) return data({ errors }, { status: 400 });
 
-	const values = { title, summary, description: description.value, tags, images, data: read.data, flags: read.flags, preview: previewOf(kind, read.data), updatedAt: new Date() };
+	const values = { title, summary, description: description.value, tags, images };
+	const sent = { data: read.data, flags: read.flags, preview: previewOf(kind, read.data), changes: changes.value };
 	let saved;
+	let before: typeof share = null;
 	if (share) {
-		const revision = nextRevision(share.data, read.data, share.revision);
-		const bumped = revision !== share.revision;
-		[saved] = await db
-			.update(shares)
-			.set({ ...values, revision, ...(bumped && { changes: changes.value }) })
-			.where(eq(shares.id, share.id))
-			.returning();
+		/* The listing may have been reviewed or edited since the request began, and what is public is decided on its state now. */
+		[before, saved] = await db.transaction(async (tx) => {
+			const [now] = await tx.select().from(shares).where(eq(shares.id, share.id)).for("update");
+			if (!now) throw new Response("Not found", { status: 404 });
+			const [after] = await tx.update(shares).set({ ...values, ...placeCode(now, sent, canModerate(user)), updatedAt: new Date() }).where(eq(shares.id, share.id)).returning();
+			return [now, after];
+		});
 		await log(user.id, "edit", { type: "share", id: share.id, label: share.slug });
 	} else {
 		[saved] = await db
 			.insert(shares)
-			.values({ ...values, kind, slug: await freeShareSlug(title, kind), authorId: user.id })
+			.values({ ...values, ...firstCode(sent, canModerate(user)), kind, slug: await freeShareSlug(title, kind), authorId: user.id })
 			.returning();
 		await log(user.id, "submit", { type: "share", id: saved.id, label: saved.slug });
 	}
 	await keepUploads({ shareId: saved.id }, images, user.id);
 	forgetShares();
+	if (saved.review === "waiting" && before?.review !== "waiting" && !limitedKey(`review:${saved.id}`, 3, 60 * 60_000)) later(announceShareReview(saved.id));
 	return redirect(`${KINDS[kind].path}/${saved.slug}`);
 }
 
@@ -113,7 +119,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 	return [{ title: d?.share ? `Edit ${d.share.title}` : "Share a theme or a widget" }, { name: "robots", content: "noindex" }];
 }
 
-function Check({ kind, code }: { kind: Kind; code: string }) {
+function Check({ kind, code, staff }: { kind: Kind; code: string; staff: boolean }) {
 	const read = useMemo(() => (code.trim() ? readShare(kind, code) : null), [kind, code]);
 	if (!read) return null;
 	if (typeof read === "string")
@@ -136,7 +142,7 @@ function Check({ kind, code }: { kind: Kind; code: string }) {
 				<strong>
 					{kind === "theme" ? "Theme" : "Widget"} "{read.data.name}" looks right.
 				</strong>
-				{read.flags?.html && <p className="hint">It runs its own HTML code. The page will say so.</p>}
+				{read.flags?.html && <p className="hint">It runs its own HTML code{staff ? ". The page will say so." : ", so a moderator checks it before people see it."}</p>}
 				{!!read.flags?.runs.length && <p className="hint">It can run {read.flags.runs.join(", ")}. The page lists these for visitors.</p>}
 			</div>
 		</div>
@@ -173,9 +179,18 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 			<h1>{share ? `Edit ${share.title}` : "Share a theme or a widget"}</h1>
 			<p className="lede">
 				{share
-					? "Changes show up right away, and people who already added it keep their copy."
-					: "It goes live right away, with no review. The site checks the code and lists what a widget runs, so people know before they add it."}
+					? "Changes show up right away, except HTML code, which a moderator checks first. People who already added it keep their copy."
+					: "It goes live right away, except a widget with HTML code, which a moderator checks first. The site lists what a widget runs, so people know before they add it."}
 			</p>
+
+			{share?.refused != null && (
+				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
+					<Icon name="forbid" />
+					<div>
+						<strong>A moderator refused this code.</strong> {share.refused && <span className="pre">{share.refused} </span>}Change it and save to send it again.
+					</div>
+				</div>
+			)}
 
 			<div className="split">
 				<Form method="post" className="form" noValidate onSubmit={onSubmit}>
@@ -222,7 +237,7 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 								onChange={(ev) => ev.target.files?.[0]?.text().then(paste)}
 							/>
 						</label>
-						<Check kind={kind} code={code} />
+						<Check kind={kind} code={code} staff={d.staff} />
 					</fieldset>
 
 					<fieldset>

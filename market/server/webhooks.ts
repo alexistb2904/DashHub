@@ -2,8 +2,8 @@ import { eq, inArray } from "drizzle-orm";
 import { categoryName } from "../app/categories";
 import { listReleases } from "./catalog";
 import { requireAdmin } from "./auth";
-import { db, extensions, packs, settings, users, type User } from "./db";
-import { COMPONENTS_V2, NOTIFY_ROLE, RELEASE_TAG, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message";
+import { db, extensions, packs, settings, shares, users, type User } from "./db";
+import { COMPONENTS_V2, NOTIFY_ROLE, RELEASE_TAG, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "./discord-message";
 import { env } from "./env";
 
 import { HOOKS, type Hook } from "../app/webhooks";
@@ -104,6 +104,13 @@ export const announceReview = (id: number, event: "submitted" | "updated" | "ver
 		const e = await db.query.extensions.findFirst({ where: eq(extensions.id, id) });
 		if (!e) return null;
 		return reviewMessage(env.publicUrl, { ...e, author: await author(e.authorId) }, event, versions);
+	});
+
+export const announceShareReview = (id: number) =>
+	postTo("review", async () => {
+		const s = await db.query.shares.findFirst({ where: eq(shares.id, id) });
+		if (!s) return null;
+		return shareReviewMessage(env.publicUrl, { ...s, author: await author(s.authorId), update: !!s.draft, addresses: (s.draft ?? s).flags?.addresses ?? [] });
 	});
 
 /** Runs after the response so a slow or broken webhook never holds up a moderator or an author. */

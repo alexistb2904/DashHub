@@ -139,7 +139,7 @@ export default function WidgetsGuide() {
 				<li>Paste the code or pick the file, add a title and a one-line summary, then click Share it. Add a screenshot if you can, it becomes the cover.</li>
 			</ol>
 			<p>
-				It goes public right away, with no review. You can edit or delete it at any time, and people who already added it keep their copy. The moderators can turn
+				It goes public right away, unless it runs its own HTML code: a moderator checks that code first, and again each time you change it. You can edit or delete it at any time, and people who already added it keep their copy. The moderators can turn
 				off a listing that breaks the rules. Before sharing, read the code and remove any private text, such as an address or a name.
 			</p>
 

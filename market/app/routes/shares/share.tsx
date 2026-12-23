@@ -19,7 +19,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	const kind = new URL(request.url).pathname.startsWith("/widgets") ? "widget" : "theme";
 	const [row, user] = await Promise.all([readableShare(request, params.slug), getUser(request)]);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
-	const { share, author } = row;
+	const { author } = row;
+	const { draft, review, reviewNote, ...share } = row.share;
+	const insider = !!user && (user.id === share.authorId || canModerate(user));
 	const [talk, rating, mine] = await Promise.all([
 		listShareComments(share.id),
 		shareRating(share.id),
@@ -27,6 +29,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	]);
 	return {
 		share,
+		review: insider && review ? { status: review, note: reviewNote, update: share.approved } : null,
 		html: share.description ? renderMarkdown(share.description) : "",
 		author,
 		owner: user?.id === share.authorId,
@@ -125,8 +128,8 @@ function TakeButtons({ text, slug, html }: { text: string; slug: string; html: b
 				<dialog ref={box} aria-labelledby="take-title">
 					<h2 id="take-title">Check the code first</h2>
 					<p>
-						This widget runs HTML code written by someone else, and that code could do harm. Read it before you {ask === "copy" ? "copy" : "download"} it. Shared
-						widgets aren't reviewed before they appear. We remove harmful ones when we find them, but DashHub isn't responsible for what people share.
+						This widget runs HTML code written by someone else, and that code could do harm. Read it before you {ask === "copy" ? "copy" : "download"} it. A
+						moderator looks at widgets like this one before they appear, but can miss something, and DashHub isn't responsible for what people share.
 					</p>
 					<div className="actions">
 						<form method="dialog">
@@ -164,7 +167,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 		origin: d.origin,
 		path,
 		image: d.share.images[0],
-		noindex: d.share.blocked,
+		noindex: d.share.blocked || !d.share.approved,
 		jsonLd: [
 			{
 				"@context": "https://schema.org",
@@ -220,6 +223,21 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				</div>
 			)}
 
+			{d.review && (
+				<div className={`banner notice-${d.review.status === "waiting" ? "info" : "danger"}`} style={{ marginBottom: 16 }} role="note">
+					<Icon name={d.review.status === "waiting" ? "time" : "forbid"} />
+					<div>
+						<strong>
+							{d.review.status === "waiting" ? "Waiting for a moderator." : "A moderator refused this code."}
+						</strong>{" "}
+						{d.review.note && <span className="pre">{d.review.note} </span>}
+						{d.review.update
+							? `The new HTML code isn't public. People still get version ${share.revision}.`
+							: "Widgets with HTML code are checked before they appear. Only you and the moderators can see this page."}
+					</div>
+				</div>
+			)}
+
 			<header className="ext-head solo">
 				<div>
 					<h1>{share.title}</h1>
@@ -255,7 +273,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					)}
 				</div>
 				<div className="ext-actions">
-					{!share.blocked && <TakeButtons text={code} slug={share.slug} html={!!flags?.html} />}
+					{!share.blocked && share.approved && <TakeButtons text={code} slug={share.slug} html={!!flags?.html} />}
 					{d.owner && (
 						<Link className="button" to={`${k.path}/${share.slug}/edit`}>
 							<Icon name="edit" />

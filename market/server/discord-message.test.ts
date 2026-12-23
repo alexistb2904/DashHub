@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
+import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
 
 test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.equal(parseFeedback(null), null);
@@ -51,6 +51,14 @@ test("review notifications distinguish submissions, edits and new tags and link 
 		assert.ok(fits(withButtons(message)));
 		if (event === "versions") assert.match(JSON.stringify(message), /v1.2.0/);
 	}
+});
+
+test("a widget with HTML code waits in the review channel with its addresses and a link to moderation", () => {
+	const message = shareReviewMessage(SITE, { slug: "launches", title: "Launches", summary: "The next rocket.", author: { username: "nova" }, update: false, addresses: ["https://example.com/a"] });
+	assert.match(JSON.stringify(message), /HTML widget waiting for review.*example\.com/);
+	assert.equal(message.links[0].url, `${SITE}/admin/shares?q=launches`);
+	assert.ok(fits(withButtons(message)));
+	assert.match(JSON.stringify(shareReviewMessage(SITE, { slug: "a", title: "A", summary: "B", author: null, update: true, addresses: [] })), /changed, waiting for review/);
 });
 
 test("a new extension is one container with a thumbnail, facts, a gallery and two buttons", () => {

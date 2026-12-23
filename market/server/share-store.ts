@@ -36,6 +36,7 @@ export const listShares = (kind: Kind, q: string, sort: Sort) =>
 				and(
 					eq(shares.kind, kind),
 					eq(shares.blocked, false),
+					eq(shares.approved, true),
 					q ? or(ilike(shares.title, like), ilike(shares.summary, like), sql`${q.toLowerCase()} = any(${shares.tags})`) : undefined
 				)
 			)
@@ -114,11 +115,11 @@ export const apiItem = (r: Row) => ({
 	url: `${env.publicUrl}${KINDS[r.kind].path}/${r.slug}`,
 });
 
-/** The share as one person may see it: a blocked one only shows to its author and the moderators. */
+/** The share as one person may see it: a blocked or waiting one only shows to its author and the moderators. */
 export async function readableShare(request: Request, slug: string) {
 	const row = await getShare(slug);
 	if (!row) return null;
-	if (!row.share.blocked) return { ...row, open: true };
+	if (!row.share.blocked && row.share.approved) return { ...row, open: true };
 	const user = await getUser(request);
 	return user && (user.id === row.share.authorId || canModerate(user)) ? { ...row, open: false } : null;
 }

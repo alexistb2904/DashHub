@@ -54,6 +54,39 @@ const canon = (v: unknown): unknown =>
 export const nextRevision = (oldData: unknown, newData: unknown, revision: number) =>
 	JSON.stringify(canon(oldData)) === JSON.stringify(canon(newData)) ? revision : revision + 1;
 
+export type Review = "waiting" | "refused";
+export type Draft = { data: Theme | Widget; flags: Flags | null; preview: Preview; changes: string | null };
+type Placed = { data: unknown; revision: number; approved: boolean; review: Review | null; reviewNote: string | null; draft: Draft | null };
+
+const publicNow = (next: Draft, staff: boolean) => staff || !next.flags?.html;
+
+/** The code of a new listing. */
+export function firstCode({ changes, ...code }: Draft, staff: boolean) {
+	const approved = publicNow({ changes, ...code }, staff);
+	return { ...code, approved, review: approved ? null : ("waiting" as const) };
+}
+
+/** Where the code of an edit goes. A widget's own HTML waits for a moderator: a new one stays private, and an accepted one keeps its public code until the change is accepted. */
+export function placeCode(old: Placed, next: Draft, staff: boolean) {
+	const { changes, ...code } = next;
+	const same = (data: unknown) => nextRevision(data, next.data, 0) === 0;
+	if (publicNow(next, staff) || (old.approved && same(old.data))) {
+		const revision = old.approved ? nextRevision(old.data, next.data, old.revision) : old.revision;
+		return { ...code, revision, ...(revision !== old.revision && { changes }), approved: true, review: null, reviewNote: null, draft: null };
+	}
+	if (!old.approved) return { ...code, approved: false, ...(!same(old.data) && { review: "waiting" as const, reviewNote: null }) };
+	return old.draft && same(old.draft.data) ? { draft: { ...next, changes: changes ?? old.draft.changes } } : { draft: next, review: "waiting" as const, reviewNote: null };
+}
+
+/** What accepting the waiting code changes. */
+export const acceptCode = ({ draft, revision }: Pick<Placed, "draft" | "revision">) => ({
+	...(draft && { ...draft, revision: revision + 1 }),
+	approved: true,
+	review: null,
+	reviewNote: null,
+	draft: null,
+});
+
 const SHARE_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** The `shares` query of the update check: `slug@revision` pairs, at most 100, bad ones ignored. */
@@ -190,7 +223,9 @@ export function widgetFlags(widget: unknown): Flags {
 	const addresses = new Set<string>();
 	let html = false;
 	const walk = (v: unknown, inActions: boolean, depth: number): void => {
-		if (depth > 64 || !v || typeof v !== "object") return;
+		if (!v || typeof v !== "object") return;
+		/* Nobody can say what lies deeper, so a moderator looks. */
+		if (depth > 64) return void (html = true);
 		if (Array.isArray(v)) return v.forEach((x) => walk(x, inActions, depth + 1));
 		const o = v as Record<string, unknown>;
 		if (o.type === "html") html = true;

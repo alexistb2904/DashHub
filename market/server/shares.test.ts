@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, nextRevision, parseShareRevisions, previewOf, ratingText, readChanges, readDescription, readShare, readStars, readTheme, readWidget, widgetFlags } from "./shares.ts";
+import { type Draft, MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, acceptCode, firstCode, nextRevision, parseShareRevisions, placeCode, previewOf, ratingText, readChanges, readDescription, readShare, readStars, readTheme, readWidget, widgetFlags } from "./shares.ts";
 
 test("reads a rating of 1 to 5 whole stars only", () => {
 	assert.equal(readStars("1"), 1);
@@ -168,4 +168,41 @@ test("parseShareRevisions keeps good pairs and ignores bad ones", () => {
 	assert.equal(parseShareRevisions(null).size, 0);
 	const many = Array.from({ length: 150 }, (_, i) => `s${i}@1`).join(",");
 	assert.equal(parseShareRevisions(many).size, 100);
+});
+
+test("the HTML code of a widget waits for a moderator and never replaces the accepted one by itself", () => {
+	const code = (html: string | null): Draft => {
+		const widget = html === null ? { type: "button" } : { type: "stack", children: [{ type: "html", html }] };
+		const read = readShare("widget", JSON.stringify({ dashhub_widget: 1, name: "Test", widget }));
+		if (typeof read === "string") throw new Error(read);
+		return { ...read, preview: previewOf("widget", read.data), changes: null };
+	};
+	type Row = Parameters<typeof placeCode>[0];
+	const save = (old: Row | null, next: Draft, staff = false): Row => ({ ...(old ?? { revision: 1, reviewNote: null, draft: null }), ...(old ? placeCode(old, next, staff) : firstCode(next, staff)) }) as Row;
+
+	assert.equal(save(null, code(null)).approved, true);
+	assert.equal(save(null, code("a"), true).approved, true);
+	const sent = save(null, code("a"));
+	assert.deepEqual([sent.approved, sent.review], [false, "waiting"]);
+
+	const refused: Row = { ...sent, review: "refused", reviewNote: "Why" };
+	assert.deepEqual([save(refused, code("a")).review, save(refused, code("a")).reviewNote], ["refused", "Why"]);
+	assert.deepEqual([save(refused, code("b")).approved, save(refused, code("b")).review], [false, "waiting"]);
+	assert.equal(save(refused, code(null)).approved, true);
+
+	const live: Row = { ...sent, ...acceptCode(sent) } as Row;
+	assert.deepEqual([live.approved, live.review, live.revision], [true, null, 1]);
+	const changed = save(live, code("b"));
+	assert.deepEqual([changed.approved, changed.review, changed.revision], [true, "waiting", 1]);
+	assert.deepEqual(changed.data, code("a").data);
+	assert.equal(save({ ...changed, review: "refused" }, code("b")).review, "refused");
+	assert.equal(save(changed, code("a")).draft, null);
+	assert.equal(save(changed, { ...code("b"), changes: "Clearer" }).draft?.changes, "Clearer");
+	let deep: unknown = { type: "html", html: "x" };
+	for (let i = 0; i < 40; i++) deep = { type: "stack", children: [deep] };
+	assert.equal(widgetFlags(deep).html, true);
+
+	const accepted = { ...changed, ...acceptCode(changed) } as Row;
+	assert.deepEqual([accepted.data, accepted.revision, accepted.draft], [code("b").data, 2, null]);
+	assert.equal(save(accepted, code("c"), true).revision, 3);
 });

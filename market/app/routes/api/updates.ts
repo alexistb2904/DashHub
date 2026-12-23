@@ -40,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 				.select({ slug: shares.slug, kind: shares.kind, title: shares.title, revision: shares.revision, changes: shares.changes, updatedAt: shares.updatedAt, author: users.username })
 				.from(shares)
 				.innerJoin(users, eq(users.id, shares.authorId))
-				.where(and(inArray(shares.slug, [...known.keys()]), eq(shares.blocked, false)))
+				.where(and(inArray(shares.slug, [...known.keys()]), eq(shares.blocked, false), eq(shares.approved, true)))
 		: [];
 	const changed = rows
 		.filter((r) => r.revision > (known.get(r.slug) ?? Infinity))

@@ -780,6 +780,28 @@
 	min-height: 72px;
 }
 
+.review-code {
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+.review-code .share-preview {
+	max-width: 560px;
+}
+
+.review-code pre {
+	max-height: 420px;
+	margin: 0;
+	padding: 14px;
+	overflow: auto;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .control .state {
 	color: var(--text);
 	font-size: 13px;

@@ -1,5 +1,5 @@
 import type { Dependency } from "../../app/dependencies";
-import type { Flags, Preview } from "../shares";
+import type { Draft, Flags, Preview, Review } from "../shares";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, smallint, text, timestamp, unique } from "drizzle-orm/pg-core";
 
@@ -180,7 +180,7 @@ export const packs = pgTable("packs", {
 	syncError: text("sync_error"),
 });
 
-/** Themes and widgets pasted on the site. Like profiles they go live without a review. */
+/** Themes and widgets pasted on the site. They go live without a review, except the HTML code of a widget: `approved` is false until a moderator accepts the first one, and `draft` holds a later change while the accepted code stays public. */
 export const shares = pgTable(
 	"shares",
 	{
@@ -197,6 +197,10 @@ export const shares = pgTable(
 		data: jsonb("data").$type<Record<string, unknown>>().notNull(),
 		flags: jsonb("flags").$type<Flags | null>(),
 		preview: jsonb("preview").$type<Preview>().notNull(),
+		approved: boolean("approved").notNull().default(true),
+		review: text("review").$type<Review | null>(),
+		reviewNote: text("review_note"),
+		draft: jsonb("draft").$type<Draft | null>(),
 		authorId: integer("author_id")
 			.notNull()
 			.references(() => users.id, { onDelete: "cascade" }),

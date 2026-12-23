@@ -1,7 +1,7 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import { Link } from "react-router";
 import { requireModerator } from "../../../server/auth";
-import { db, extensions, users } from "../../../server/db";
+import { db, extensions, shares, users } from "../../../server/db";
 import { Ago, ExtCell, Head, StatusBadge, Tabs, UserCell, n } from "../../components/admin";
 import type { Route } from "./+types/queue";
 
@@ -11,7 +11,13 @@ type View = keyof typeof VIEWS;
 export async function loader({ request }: Route.LoaderArgs) {
 	await requireModerator(request);
 	const view = (Object.keys(VIEWS) as View[]).find((v) => v === new URL(request.url).searchParams.get("status")) ?? "pending";
-	const [rows, counts] = await Promise.all([
+	const [widgets, rows, counts] = await Promise.all([
+		db
+			.select({ slug: shares.slug, title: shares.title, approved: shares.approved, updatedAt: shares.updatedAt, authorId: users.id, username: users.username, avatarUrl: users.avatarUrl })
+			.from(shares)
+			.innerJoin(users, eq(users.id, shares.authorId))
+			.where(eq(shares.review, "waiting"))
+			.orderBy(asc(shares.updatedAt)),
 		db
 			.select({
 				id: extensions.id,
@@ -40,13 +46,13 @@ export async function loader({ request }: Route.LoaderArgs) {
 			.where(inArray(extensions.status, Object.keys(VIEWS) as View[]))
 			.groupBy(extensions.status),
 	]);
-	return { view, rows, counts: Object.fromEntries(counts.map((c) => [c.status, c.n])) as Partial<Record<View, number>> };
+	return { view, rows, widgets, counts: Object.fromEntries(counts.map((c) => [c.status, c.n])) as Partial<Record<View, number>> };
 }
 
 export default function Queue({ loaderData: d }: Route.ComponentProps) {
 	return (
 		<>
-			<Head title="Review queue" sub="Every first submission waits here. Once an extension is published, its new versions skip the queue." />
+			<Head title="Review queue" sub="Every first submission of an extension waits here, and the HTML code of widgets each time it changes. New versions of a published extension skip the queue." />
 			<div className="filters">
 				<Tabs
 					label="Show"
@@ -54,10 +60,51 @@ export default function Queue({ loaderData: d }: Route.ComponentProps) {
 						label: VIEWS[v],
 						to: v === "pending" ? "/admin/review" : `/admin/review?status=${v}`,
 						current: d.view === v,
-						count: d.counts[v] ?? 0,
+						count: (d.counts[v] ?? 0) + (v === "pending" ? d.widgets.length : 0),
 					}))}
 				/>
 			</div>
+			{d.view === "pending" && d.widgets.length > 0 && (
+				<section className="box flush" aria-label="Widgets with HTML code">
+					<div className="table-wrap">
+						<table className="table">
+							<thead>
+								<tr>
+									<th>Widget with HTML code</th>
+									<th>Author</th>
+									<th>What is new</th>
+									<th>Waiting since</th>
+									<th>
+										<span className="sr">Open</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{d.widgets.map((w) => (
+									<tr key={w.slug}>
+										<td>
+											<Link to={`/widgets/${w.slug}`}>{w.title}</Link>
+										</td>
+										<td>
+											<UserCell user={{ id: w.authorId, username: w.username, avatarUrl: w.avatarUrl }} />
+										</td>
+										<td>{w.approved ? "A change to its code" : "A new widget"}</td>
+										<td className="muted">
+											<Ago at={w.updatedAt} />
+										</td>
+										<td className="num">
+											<Link className="btn" to={`/admin/shares?q=${encodeURIComponent(w.slug)}`}>
+												Review
+											</Link>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			)}
+			{(d.rows.length > 0 || d.view !== "pending" || !d.widgets.length) && (
 			<section className="box flush" aria-label={VIEWS[d.view]}>
 				{d.rows.length ? (
 					<div className="table-wrap">
@@ -109,6 +156,7 @@ export default function Queue({ loaderData: d }: Route.ComponentProps) {
 					</p>
 				)}
 			</section>
+			)}
 		</>
 	);
 }

@@ -32,7 +32,7 @@ const listShared = () =>
 	db
 		.select({ kind: shares.kind, slug: shares.slug, updatedAt: shares.updatedAt })
 		.from(shares)
-		.where(eq(shares.blocked, false))
+		.where(and(eq(shares.blocked, false), eq(shares.approved, true)))
 		.orderBy(desc(shares.downloads))
 		.limit(5000);
 
@@ -123,7 +123,7 @@ export async function llms(full: boolean, type = "text/plain") {
 		"## Pages",
 		"",
 		`- [How-to guide](${o}/docs/guide.md): install DashHub, install an extension, import a profile, then write, publish and share your own, in Markdown`,
-		`- [Overview](${o}/): what DashHub is, the screens it runs on, how to install it`,
+		`- [Overview](${o}/): a live DashHub beside a PC that reacts to it, the screens it runs on, how to install it, and how it compares`,
 		`- [Download](${o}/download): installers for Windows, Linux and macOS, plus the Android companion and the ways to connect a screen`,
 		`- [Android Companion](${o}/docs/android): pair an Android phone or tablet over Wi-Fi and use it as a dedicated control screen`,
 		`- [Cast to a display](${o}/docs/cast): show the dashboard on a Google Nest Hub or another Google Cast display`,
@@ -141,6 +141,7 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [Google Nest Hub dashboard](${o}/guides/google-nest-hub-dashboard): cast DashHub to a Nest Hub from a PC, with no jailbreak or custom firmware`,
 		`- [DashHub vs Stream Deck](${o}/compare/stream-deck): a free control deck on a screen you own, compared with Elgato Stream Deck and Stream Deck Mobile, and how DashHub drives a Stream Deck over USB`,
 		`- [DashHub vs Macro Deck](${o}/compare/macro-deck): Google Cast, Sonar, Discord and AI agent approvals, compared with Macro Deck`,
+		`- [DashHub vs PhoneBox](${o}/compare/phonebox): two free, open source panels for an old phone, compared on screens, widgets, AI agents and add-ons`,
 		`- [Link Discord](${o}/docs/discord): create the Discord app DashHub needs, step by step`,
 		`- [API requests](${o}/docs/api-requests): call any web API from the PC and show its answer in widgets, with a path, fields or JavaScript`,
 		`- [Webhooks](${o}/docs/webhooks): send values, banners, page changes and sequence runs to DashHub from any program over HTTP`,

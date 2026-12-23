@@ -1,8 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
-import { db, extensions, packs } from "../../../server/db";
+import { db, extensions, packs, shares } from "../../../server/db";
 import { HOOKS, type Hook } from "../../webhooks";
-import { announceExtension, announcePack, announceReview, dashhubReleases, getHooks, requireOwner, sendChangelog, setHook, validWebhook } from "../../../server/webhooks";
+import { announceExtension, announcePack, announceReview, announceShareReview, dashhubReleases, getHooks, requireOwner, sendChangelog, setHook, validWebhook } from "../../../server/webhooks";
 import { Head } from "../../components/admin";
 import { Icon } from "../../components/Icon";
 import type { Route } from "./+types/webhooks";
@@ -21,8 +21,9 @@ async function test(hook: Hook) {
 		await announceExtension(e.id);
 	} else if (hook === "review") {
 		const [e] = await db.select({ id: extensions.id }).from(extensions).where(eq(extensions.status, "pending")).orderBy(desc(extensions.updatedAt)).limit(1);
-		if (!e) throw new Error("There's no extension waiting for review to show yet.");
-		await announceReview(e.id, "submitted");
+		const [s] = e ? [] : await db.select({ id: shares.id }).from(shares).where(eq(shares.review, "waiting")).orderBy(desc(shares.updatedAt)).limit(1);
+		if (!e && !s) throw new Error("There's nothing waiting for review to show yet.");
+		await (e ? announceReview(e.id, "submitted") : announceShareReview(s.id));
 	} else if (hook === "profiles") {
 		const [p] = await db.select({ id: packs.id }).from(packs).orderBy(desc(packs.createdAt)).limit(1);
 		if (!p) throw new Error("There's no shared profile to show yet.");

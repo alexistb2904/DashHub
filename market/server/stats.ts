@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gte, isNotNull, lt, sql, sum } from "drizzle-orm";
-import { comments, db, downloadsDaily, extensions, likes, users } from "./db";
+import { comments, db, downloadsDaily, extensions, likes, shares, users } from "./db";
 
 const DAY = 86_400_000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -91,15 +91,22 @@ export async function marketStats(range: number) {
 }
 
 export async function attentionStats() {
-	const [waiting] = await db
-		.select({ n: count(), oldest: sql<Date | null>`min(${extensions.createdAt})` })
-		.from(extensions)
-		.where(eq(extensions.status, "pending"));
+	const [[waiting], [widgets]] = await Promise.all([
+		db
+			.select({ n: count(), oldest: sql<string | null>`min(${extensions.createdAt})` })
+			.from(extensions)
+			.where(eq(extensions.status, "pending")),
+		db
+			.select({ n: count(), oldest: sql<string | null>`min(${shares.updatedAt})` })
+			.from(shares)
+			.where(eq(shares.review, "waiting")),
+	]);
+	const oldest = [waiting.oldest, widgets.oldest].flatMap((d) => (d ? [+new Date(d)] : []));
 	const [changes, failing, blocked, locked] = await Promise.all([
 		db.$count(extensions, eq(extensions.status, "changes")),
 		db.$count(extensions, and(eq(extensions.builtin, false), eq(extensions.status, "published"), isNotNull(extensions.syncError))),
 		db.$count(extensions, eq(extensions.blocked, true)),
 		db.$count(extensions, eq(extensions.locked, true)),
 	]);
-	return { waiting: waiting.n, oldest: waiting.oldest ? new Date(waiting.oldest) : null, changes, failing, blocked, locked };
+	return { waiting: waiting.n + widgets.n, oldest: oldest.length ? new Date(Math.min(...oldest)) : null, changes, failing, blocked, locked };
 }

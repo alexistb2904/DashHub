@@ -119,6 +119,18 @@ export function reviewMessage(site: string, e: Pick<ExtensionInfo, "slug" | "tit
 	};
 }
 
+export function shareReviewMessage(site: string, s: { slug: string; title: string; summary: string; author: { username: string } | null; update: boolean; addresses: string[] }): Message {
+	const url = `${site}/admin/shares?q=${s.slug}`;
+	return {
+		components: box([
+			header(s.update ? "HTML widget changed, waiting for review" : "HTML widget waiting for review", s.title, url, s.summary),
+			separator(),
+			text(facts([["By", userLink(site, s.author) ?? "Unknown author"], ["Connects to", s.addresses.length ? chips(s.addresses.slice(0, 5).map((a) => a.slice(0, 80))) : null]])),
+		]),
+		links: [{ label: "Open review", url }],
+	};
+}
+
 export function extensionMessage(site: string, e: ExtensionInfo): Message {
 	const url = `${site}/extensions/${e.slug}`;
 	return {
