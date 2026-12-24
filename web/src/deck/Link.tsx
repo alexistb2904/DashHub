@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { PING_EVERY, carryOn, check, cycle, deck, goToSleep, link, state } from "../core/store";
+import { PING_EVERY, carryOn, check, cycle, deck, goToSleep, link, live as state } from "../core/store";
 
 export const SLEEP_SHOWS = ["date", "weather", "hours"];
 export const sleepShows = (): string[] => deck.value?.idle.sleep ?? ["date", "weather"];
@@ -100,12 +100,13 @@ export function SleepFace({ shows, weather, onWake, style }: { shows: string[]; 
 	);
 }
 
-export function LinkLayer() {
+// Covered: the Android app watches the PC itself and shows its own screen, so this one would only flash before it.
+export function LinkLayer({ covered = false }: { covered?: boolean }) {
 	const mode = link.value;
 	const shows = sleepShows();
 	const live = useLiveWeather(mode === "sleep" && (shows.includes("weather") || shows.includes("hours")));
 	const now = useClock(mode === "down");
-	if (mode === "up") return null;
+	if (mode === "up" || (covered && mode === "down")) return null;
 	// Until Open-Meteo answers, the last weather the PC sent, without its hours: they may be old.
 	if (mode === "sleep") return <SleepFace shows={shows} weather={live ?? { ...state.value.weather, hours: undefined }} onWake={() => void check(true)} />;
 	return (

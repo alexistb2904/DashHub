@@ -43,7 +43,7 @@ import {
 	scoped,
 	sheet,
 	shownPages,
-	state,
+	live as state,
 	systemOf,
 	textInk,
 	toast,
@@ -352,10 +352,15 @@ function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 		else if (woke.current && d.idle.wake === "home") openProfile();
 	}, [on]);
 	const dims = on && mode === "dim";
+	const saver = on && !dims ? mode : "";
+	useLayoutEffect(() => {
+		if (saver) document.documentElement.dataset.covered = saver;
+		return () => void delete document.documentElement.dataset.covered;
+	}, [saver]);
 	return (
 		<>
 			<div class={`dim${dims && d.idle.wake_only ? " on" : ""}`} style={{ opacity: dims ? 1 - (d.idle.level ?? 0.2) : 0 }} />
-			{on && mode !== "dim" && <SaverFace idle={d.idle} mode={mode} wakes={d.idle.wake_only} />}
+			{saver && <SaverFace idle={d.idle} mode={saver} wakes={d.idle.wake_only} />}
 		</>
 	);
 }
@@ -556,7 +561,19 @@ function useFollow() {
 function SheetLayer() {
 	const current = sheet.value;
 	const last = useRef(current);
+	const box = useRef<HTMLDivElement>(null);
+	// What changed while the sheet was not drawn would glide in now. It lands at once, as if the sheet had stayed drawn.
+	if (current && box.current?.classList.contains("gone")) {
+		box.current.classList.remove("gone");
+		box.current.dispatchEvent(new Event("wake"));
+		for (const a of box.current.getAnimations({ subtree: true })) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+	}
 	if (current) last.current = current;
+	useEffect(() => {
+		if (current) return;
+		const id = setTimeout(() => box.current?.classList.add("gone"), 400);
+		return () => clearTimeout(id);
+	}, [current]);
 	useEffect(() => {
 		if (!current) return;
 		const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSheet();
@@ -566,7 +583,7 @@ function SheetLayer() {
 	const shown = last.current;
 	const Component = shown?.component;
 	return (
-		<div class={`sheet${current ? " show" : ""}`} role="dialog" aria-modal="true" aria-hidden={!current} inert={!current} data-noswipe>
+		<div ref={box} class={`sheet${current ? " show" : ""}`} role="dialog" aria-modal="true" aria-hidden={!current} inert={!current} data-noswipe>
 			{Component && <Component {...shown!.props} close={closeSheet} />}
 			<button class="sheet-close" aria-label={t("editor.close")} onClick={closeSheet}>
 				<Icon name="x" size={24} />
@@ -605,7 +622,8 @@ export function Deck() {
 	useEffect(() => void (dimmed.value = dim), [dim]);
 	useFollow();
 	useUpdatesBanner();
-	const [intro, setIntro] = useState(true);
+	// The Android app has already shown its own opening screen.
+	const [intro, setIntro] = useState(!companionScreen);
 	const [navFor, setNavFor] = useState<string | null>(null);
 	const profileId = effectiveProfile.value;
 	useEffect(() => {
@@ -832,7 +850,7 @@ export function Deck() {
 				{toast.value}
 			</div>
 			<Standby d={d} on={dim} />
-			<LinkLayer />
+			<LinkLayer covered={companionScreen} />
 		</div>
 	);
 }

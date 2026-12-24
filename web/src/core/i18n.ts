@@ -31,6 +31,7 @@ export const timeFormat = signal<"auto" | "24" | "12">("auto");
 const revision = signal(0);
 let table = FALLBACK;
 let fromPlugins: Record<string, string> = {};
+let borrowed: Record<string, string> = {};
 let wanted = "en";
 
 export function setLanguage(code: string, pluginStrings: Record<string, string> = {}) {
@@ -57,10 +58,16 @@ export function setLanguage(code: string, pluginStrings: Record<string, string> 
 	);
 }
 
+/** The texts of extensions that are off, kept apart: the next manifest replaces the ones of the extensions that are on. */
+export function borrowStrings(strings: Record<string, string>) {
+	borrowed = { ...borrowed, ...strings };
+	revision.value++;
+}
+
 export function t(key: string, values?: Record<string, unknown>): string {
 	void lang.value;
 	void revision.value;
-	let out = table[key] ?? fromPlugins[key] ?? key;
+	let out = table[key] ?? fromPlugins[key] ?? borrowed[key] ?? key;
 	if (values) out = out.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 	return out;
 }

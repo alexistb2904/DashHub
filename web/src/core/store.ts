@@ -1,7 +1,7 @@
-import { computed, effect, signal } from "@preact/signals";
+import { computed, effect, signal, type Signal } from "@preact/signals";
 import type { ComponentType } from "preact";
 import { DisplayFailover, probeBackup } from "./displayFailover";
-import { setLanguage, t, timeFormat } from "./i18n";
+import { borrowStrings, setLanguage, t, timeFormat } from "./i18n";
 import { keyboardLayout, type Layout } from "./keyboard";
 import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
@@ -21,6 +21,8 @@ export type Rule = {
 	icon?: string;
 	color?: string;
 	active?: boolean;
+	/** Replaces the confirmation of the tap in this state. */
+	confirm?: "none" | "tap";
 };
 export type Widget = { id: string; type: string; x: number; y: number; w: number; h: number; machine?: string; [key: string]: any };
 export type Page = { id: string; name: string; icon: string; cols: number; rows: number; widgets: Widget[]; requires?: string; target?: "streamdeck"; machine?: string };
@@ -186,6 +188,36 @@ export type Sheet = { component: ComponentType<any>; props: Record<string, any> 
 
 export const deck = signal<Deck | null>(null);
 export const state = signal<State>({});
+const cells = new Map<string, Signal<unknown>>();
+const names = signal("");
+effect(() => {
+	const next = state.value;
+	names.value = Object.keys(next).join("|");
+	for (const [key, cell] of cells) cell.value = next[key];
+});
+function cellOf(key: string) {
+	let cell = cells.get(key);
+	if (!cell) cells.set(key, (cell = signal<unknown>(state.peek()[key])));
+	return cell;
+}
+const view: State = new Proxy(
+	{},
+	{
+		get: (_, key) => (typeof key === "string" ? cellOf(key).value : undefined),
+		has: (_, key) => (void names.value, key in state.peek()),
+		ownKeys: () => (void names.value, Reflect.ownKeys(state.peek())),
+		getOwnPropertyDescriptor: (_, key) => (typeof key === "string" && void cellOf(key).value, Reflect.getOwnPropertyDescriptor(state.peek(), key)),
+	}
+);
+/** The same readings as `state`, but a component is drawn again only when a key it read changes. */
+export const live = {
+	get value() {
+		// A label such as "5 min ago" has no timer of its own, so every reader is also drawn again with the clock.
+		void minute.value;
+		return view;
+	},
+	peek: () => state.peek(),
+};
 export const plugins = signal<PluginInfo[]>([]);
 export const online = signal(false);
 export const banner = signal<Notif | null>(null);
@@ -269,6 +301,8 @@ export const linkInfo = signal<LinkInfo | null>(null);
  * `busy` while the editor holds changes not saved yet: until then it keeps its own pages over the ones that arrive. */
 export const deckRev: { value: string | null; busy: boolean } = { value: null, busy: false };
 export const editingServer = typeof location !== "undefined" && new URLSearchParams(location.search).get("deck") === "server";
+/** The tutorial: the editor runs on made-up pages that never leave this window. */
+export const practicing = typeof location !== "undefined" && new URLSearchParams(location.search).has("tour");
 
 export function openSheet(component: ComponentType<any>, props: Record<string, any> = {}) {
 	if (!editing.value) sheet.value = { component, props };
@@ -360,7 +394,7 @@ const guesses = new Map<string, { path: string[]; value: unknown; was: unknown }
 const at = (node: any, path: string[]) => path.reduce((n, seg) => n?.[seg], node);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-function setIn(node: any, [key, ...rest]: string[], value: unknown): any {
+export function setIn(node: any, [key, ...rest]: string[], value: unknown): any {
 	const copy = Array.isArray(node) ? [...node] : { ...node };
 	copy[key] = rest.length ? setIn(node?.[key] ?? {}, rest, value) : value;
 	return copy;
@@ -452,6 +486,9 @@ export function scoped(base: State, target?: string): State {
 	return found.aim.startsWith("pc:") ? overlay(next, found.aim) : next;
 }
 
+/** Example readings laid over the real ones while the catalogue shows a page whose extensions have nothing to say yet. */
+export const sample = signal<State>({});
+
 function show() {
 	const page = shownPages.peek()[pageIndex.peek()];
 	let next = scoped(real, page?.machine);
@@ -465,21 +502,21 @@ function show() {
 	}
 	const profile = effectiveProfile.peek();
 	// This screen's own page, profile and sleep, for the conditions it tests itself. The PC knows every screen's under "screens".
-	next = {
-		...next,
-		screen: {
-			page: page?.id ?? "",
-			page_name: page?.name ?? "",
-			profile: profile ?? "",
-			profile_name: deck.peek()?.profiles?.find((p) => p.id === profile)?.name ?? "",
-			asleep: asleep.peek(),
-		},
+	const screen = {
+		page: page?.id ?? "",
+		page_name: page?.name ?? "",
+		profile: profile ?? "",
+		profile_name: deck.peek()?.profiles?.find((p) => p.id === profile)?.name ?? "",
+		asleep: asleep.peek(),
 	};
+	const was = state.peek().screen;
+	next = { ...next, screen: same(screen, was) ? was : screen };
+	Object.assign(next, sample.value);
 	for (const g of guesses.values()) next = setIn(next, g.path, g.value);
 	state.value = next;
 }
 effect(() => {
-	void [deck.value, pageIndex.value, shownPages.value, profileBy.value, plugins.value, effectiveProfile.value, asleep.value];
+	void [deck.value, pageIndex.value, shownPages.value, profileBy.value, plugins.value, effectiveProfile.value, asleep.value, sample.value];
 	show();
 });
 
@@ -519,7 +556,36 @@ export function goToPage(target: string | number) {
 }
 
 const loaded = new Set<string>();
+const sheets = new Map<string, HTMLElement>();
 const displayFailover = new DisplayFailover();
+
+async function load(url: string | null | undefined, from: string) {
+	if (!url || loaded.has(url)) return;
+	loaded.add(url);
+	if (/\.css(\?|$)/.test(url)) {
+		const old = RELATIVE ? null : await fetch(url).then((r) => (r.ok ? r.text() : null), () => null);
+		const sheet = old === null ? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }) : Object.assign(document.createElement("style"), { textContent: flatten(old, url) });
+		// An extension updated while this page is open comes back at a new address: its old styles leave once the new ones apply.
+		const file = url.split("?")[0];
+		const before = sheets.get(file);
+		sheets.set(file, sheet);
+		sheet.addEventListener("load", () => before?.remove());
+		return void document.head.append(sheet);
+	}
+	try {
+		await import(/* @vite-ignore */ url);
+	} catch (e) {
+		console.error(`${from}: ${url} failed to load`, e);
+	}
+}
+
+/** Loads what draws the widgets of extensions that are off, without turning them on. */
+export async function borrowWidgets(ids: string[]) {
+	if (!ids.length) return;
+	const found = await api<Record<string, { strings: Record<string, string>; files: string[] }>>("GET", `/api/admin/catalogue/widgets?ids=${ids}`);
+	borrowStrings(Object.assign({}, ...Object.values(found).map((x) => x.strings)));
+	await Promise.all(Object.entries(found).flatMap(([id, x]) => x.files.map((url) => load(url, `Extension ${id}`))));
+}
 
 export async function loadPlugins() {
 	const data = await api<{
@@ -544,20 +610,6 @@ export async function loadPlugins() {
 	setLanguage(data.lang, Object.assign({}, data.strings, ...data.plugins.map((p) => p.strings ?? {})));
 	keyboardLayout.value = data.keyboard ?? "auto";
 	timeFormat.value = data.time_format ?? "auto";
-	const load = async (url: string | null | undefined, from: string) => {
-		if (!url || loaded.has(url)) return;
-		loaded.add(url);
-		if (/\.css(\?|$)/.test(url)) {
-			const old = RELATIVE ? null : await fetch(url).then((r) => (r.ok ? r.text() : null), () => null);
-			const sheet = old === null ? Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }) : Object.assign(document.createElement("style"), { textContent: flatten(old, url) });
-			return void document.head.append(sheet);
-		}
-		try {
-			await import(/* @vite-ignore */ url);
-		} catch (e) {
-			console.error(`${from}: ${url} failed to load`, e);
-		}
-	};
 	await Promise.all((data.shared ?? []).map((url) => load(url, "Shared code")));
 	await Promise.all(data.plugins.flatMap((p) => [load(p.style, `Extension ${p.id}`), load(p.script, `Extension ${p.id}`)]));
 	const shared = data.server_machines;
@@ -574,6 +626,16 @@ const SLEEP_PING_EVERY = 30;
 let muted = false;
 let pingTimer = 0;
 let eventStreamClosed = false;
+// The PC refused this screen while it was hidden. Its page is still good: only the stream has to open again.
+let refusedAway = false;
+let lastHeard = 0;
+let build: string | null = null;
+let reopen = () => {};
+let hangUp = () => {};
+// Two pages can be open on one device: this names the page to the PC.
+const TAB = Math.random().toString(36).slice(2);
+// The PC sends its clock every 20 seconds, so a longer silence means the stream is dead even if the browser sees it open.
+const SILENCE_MS = 60_000;
 let pinging: Promise<void> | null = null;
 
 function schedule() {
@@ -596,10 +658,12 @@ async function checkLink(tap: boolean) {
 	const ok = status >= 200 && status < 300;
 	if (ok) {
 		displayFailover.recovered();
-		if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed))
+		if (refusedAway) resume();
+		else if (!online.value && (link.value !== "up" || muted || (displayFailover.enabled && eventStreamClosed))
 			&& (!displayFailover.enabled || !document.hidden)) return location.reload();
 		muted = false;
 		link.value = "up";
+		if (lastHeard && performance.now() - lastHeard > SILENCE_MS) reopen();
 	} else if (tap || (link.value === "up" && !muted)) {
 		link.value = "down";
 	} else if (link.value === "down") {
@@ -633,7 +697,35 @@ export function connect(sounds = false) {
 	const recheck = () => document.visibilityState === "visible" && void check();
 	document.addEventListener("visibilitychange", recheck);
 	window.addEventListener("online", recheck);
-	const source = new EventSource(`/api/events${location.search}`);
+	listen(sounds);
+	if (editing.value) restWhileHidden();
+	else tellScreen();
+}
+
+// A proxy whose DashHub is restarting answers with an error page: loaded in place of the Hub, nothing would ever leave it.
+function resume() {
+	if (!refusedAway) return;
+	refusedAway = false;
+	reopen();
+	void loadPlugins().catch(console.error);
+}
+
+async function reloadWhenBack(away: boolean) {
+	const status = await fetch("/api/ping", { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(5000) }).then(
+		// A redirect is a sign-in page: the reload has to reach it.
+		(r) => (r.type === "opaqueredirect" ? 401 : r.status),
+		() => 0
+	);
+	if (away && status >= 200 && status < 300) resume();
+	else if ((status >= 200 && status < 300) || status === 401 || status === 403) location.reload();
+	else setTimeout(() => void reloadWhenBack(away), 5000);
+}
+
+function listen(sounds: boolean) {
+	lastHeard = performance.now();
+	const query = new URLSearchParams(location.search);
+	query.set("tab", TAB);
+	const source = new EventSource(`/api/events?${query}`);
 	if (sounds) {
 		const channels = new Map<string, HTMLAudioElement>();
 		source.addEventListener("sound", (e) => {
@@ -648,6 +740,7 @@ export function connect(sounds = false) {
 		});
 	}
 	source.addEventListener("time", (e) => {
+		lastHeard = performance.now();
 		clockOffset = Number((e as MessageEvent).data) - performance.now() / 1000;
 		displayFailover.recovered();
 	});
@@ -667,10 +760,14 @@ export function connect(sounds = false) {
 			return;
 		}
 		// A hidden screen waits to be shown again: reloading in the background only gets it refused over and over.
-		const reload = (): void => (document.hidden ? document.addEventListener("visibilitychange", reload, { once: true }) : location.reload());
-		if (source.readyState === EventSource.CLOSED) setTimeout(reload, 5000);
+		if (source.readyState !== EventSource.CLOSED) return;
+		const away = (refusedAway = document.hidden);
+		const reload = (): void => {
+			if (document.hidden) document.addEventListener("visibilitychange", reload, { once: true });
+			else if (!away || refusedAway) void reloadWhenBack(away);
+		};
+		setTimeout(reload, 5000);
 	};
-	let build: string | null = null;
 	source.addEventListener("build", (e) => {
 		const next = (e as MessageEvent).data;
 		if (build !== null && build !== next) location.reload();
@@ -679,12 +776,15 @@ export function connect(sounds = false) {
 	source.addEventListener("deck", (e) => {
 		const next = JSON.parse((e as MessageEvent).data);
 		// An editor with nothing left to save takes pages changed elsewhere (a restore, an import, another window).
-		if (editing.value && deck.value && (deckRev.busy || !next.rev || next.rev === deckRev.value)) return;
+		if (editing.value && deck.value && (practicing || deckRev.busy || !next.rev || next.rev === deckRev.value)) return;
 		deckRev.value = next.rev ?? null;
 		deck.value = next;
 	});
+	// The first message holds every reading this screen may see: older ones that are not in it are gone.
+	let fresh = true;
 	source.addEventListener("state", (e) => {
-		const next = { ...real };
+		const next = fresh ? {} : { ...real };
+		fresh = false;
 		for (const [key, value] of Object.entries(JSON.parse((e as MessageEvent).data))) {
 			if (value === null) delete next[key];
 			else next[key] = value;
@@ -706,33 +806,89 @@ export function connect(sounds = false) {
 		clearTimeout(reload);
 		reload = window.setTimeout(() => void loadPlugins(), 250);
 	});
-	if (!editing.value) tellScreen();
+	hangUp = () => {
+		clearTimeout(reload);
+		source.close();
+	};
+	reopen = () => {
+		hangUp();
+		listen(sounds);
+	};
+}
+
+// An open editor keeps every reading of the PC going, so one left in the background lets go of them.
+function restWhileHidden() {
+	let timer = 0,
+		resting = false;
+	document.addEventListener("visibilitychange", () => {
+		clearTimeout(timer);
+		if (document.hidden)
+			timer = window.setTimeout(() => {
+				resting = true;
+				lastHeard = 0;
+				hangUp();
+			}, 60_000);
+		else if (resting) {
+			resting = false;
+			reopen();
+		}
+	});
 }
 
 // The PC drops a screen it has not heard from in 10 minutes, so an unchanged screen still says it every 4.
 function tellScreen() {
-	const hidden = signal(document.visibilityState !== "visible");
-	document.addEventListener("visibilitychange", () => (hidden.value = document.visibilityState !== "visible"));
+	const hidden = signal(false),
+		unseen = signal(false);
+	const look = () => {
+		hidden.value = document.visibilityState !== "visible";
+		unseen.value = false;
+		if (!hidden.value) return;
+		// Some displays call a page hidden while they show it. Only a page that draws no frame is out of sight.
+		let drawn = false;
+		requestAnimationFrame(() => (drawn = true));
+		setTimeout(() => (unseen.value = document.hidden && !drawn), 5000);
+	};
+	look();
+	document.addEventListener("visibilitychange", look);
 	let timer = 0,
 		body = "",
-		sent = "";
-	const tell = () => {
-		sent = body;
-		void fetch("/api/screen", { method: "POST", headers: { "Content-Type": "application/json" }, body }).then(
-			(r) => void (r.ok || (sent = "")),
-			() => void (sent = "")
+		sent = "",
+		busy = false,
+		resting = false;
+	// One report at a time: "hidden" arriving after "shown" would leave a page in view with old values.
+	const tell = async () => {
+		if (busy || body === sent || !online.value) return;
+		busy = true;
+		const report = (sent = body),
+			away = unseen.value;
+		const ok = await fetch("/api/screen", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: report,
+			signal: AbortSignal.timeout(10_000),
+		}).then(
+			(r) => r.ok,
+			() => false
 		);
+		busy = false;
+		if (ok) resting = away;
+		else sent = "";
+		if (body !== report) void tell();
+		else if (!ok && resting && !away) timer = window.setTimeout(tell, 3000);
 	};
 	effect(() => {
-		if (!online.value) return void (sent = "");
+		if (!online.value) return void ((sent = ""), (resting = false));
 		const pages = shownPages.value,
 			page = pages[Math.min(pageIndex.value, pages.length - 1)];
 		if (!page) return;
-		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value });
+		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value, unseen: unseen.value, tab: TAB });
 		clearTimeout(timer);
-		timer = window.setTimeout(() => body !== sent && tell(), 300);
+		timer = window.setTimeout(tell, resting && !unseen.value ? 0 : 300);
 	});
-	setInterval(() => body && online.value && tell(), 240_000);
+	setInterval(() => {
+		sent = "";
+		void tell();
+	}, 240_000);
 }
 
 const LIGHT_TINTS: Record<string, string> = {
@@ -775,12 +931,22 @@ export function ink(picked?: string, fill = false) {
 	};
 }
 
+// The sides photos.py makes copies for.
+const SIDES = [320, 640, 960, 1280, 1600, 1920, 2560];
+// A background covers the screen either way up: its address stays the same when the screen turns, or it would blink.
+const SCREEN = Math.max(screen.width, screen.height, innerWidth, innerHeight) * devicePixelRatio;
+
 // Only a name the server gave out becomes a URL: a deck mirrored from elsewhere can hold any text there.
-export const photoUrl = (name: unknown) => (typeof name === "string" && /^([0-9a-f]{24}|[0-9a-f]{32})\.(webp|jpg|png|gif)$/.test(name) ? `/photos/${name}` : undefined);
+// Given the box it fills, in real pixels, the PC sends a copy that still covers it. A copy loses the HDR layer, so an HDR screen gets the photo itself.
+export function photoUrl(name: unknown, width = 0, height = width) {
+	if (typeof name !== "string" || !/^([0-9a-f]{24}|[0-9a-f]{32})\.(webp|jpg|png|gif)$/.test(name)) return undefined;
+	const [w, h] = [width, height].map((side) => SIDES.find((s) => s >= side));
+	return `/photos/${name}${width && w && h && !matchMedia("(dynamic-range: high)").matches ? `?w=${w}&h=${h}` : ""}`;
+}
 
 // The veil is exactly the dim the owner picked, so 0% shows the photo as is. The text shadow keeps light text readable.
 export function onPhoto(name: unknown, dim: number) {
-	const url = photoUrl(name);
+	const url = photoUrl(name, SCREEN);
 	if (!url) return {};
 	const veil = `rgb(0 0 0 / ${Math.min(0.8, Math.max(0, dim)).toFixed(2)})`;
 	return {
@@ -804,7 +970,7 @@ export const textInk = (color?: string) =>
 	color && plainColor(color) ? { "--text": color, "--text-2": RELATIVE ? `color-mix(in srgb, ${color} 72%, transparent)` : color, color } : {};
 
 export function backdrop(theme?: Theme) {
-	const url = photoUrl(theme?.image);
+	const url = photoUrl(theme?.image, SCREEN);
 	return url ? { "--photo": `url("${url}")`, "--photo-dim": theme!.dim ?? 0.3 } : undefined;
 }
 
@@ -885,7 +1051,7 @@ export const systemLight = computed(() => appearance.value?.light ?? deviceLight
 
 const minute = signal(0);
 setInterval(() => minute.value++, 20000);
-export const light = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (state.value as any).weather?.sky, systemLight.value)));
+export const light = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (readings() as any).weather?.sky, systemLight.value)));
 // The editor wears the screens' light or dark mode. Left on the default, it keeps this computer's, so a light desktop does not open a dark editor.
 effect(() => {
 	if (editing.value) applyMode((deck.value?.theme.mode ? light.value : systemLight.value) ? "light" : "dark");
