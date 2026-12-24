@@ -2,11 +2,19 @@
 
 <img src="media/editor.webp" alt="The DashHub editor with a widget library on the left, a live preview of the Hub in the middle and the settings of the selected music player on the right" width="100%">
 
+The first time you open the editor, a short tutorial walks you through it on a practice page: place a widget, move and resize it, add a page, hide the side bar. Do what the card asks and it moves on by itself. Nothing you do there touches your own pages, and you can leave it at any step.
+
+**Settings → Tutorials** plays it again, whole or by chapter: first steps, buttons that do more, profiles, themes and screensaver, extensions, automations and API requests.
+
 Pages slide with a swipe. Widgets go anywhere on a free grid in half-button steps, from 0.5 × 2 up to 4 × 2 and beyond.
 
 A button can run several actions in a row, branch on a condition, do something else on a long press or a double tap, and change its look when a variable changes. Automations run actions on their own at startup, at a set time, when a condition turns true, or when you press a keyboard shortcut or click a mouse button.
 
 **Profiles** group pages, for streaming, work or games. Each screen can select a profile manually or follow the triggers configured in the editor. **Sequences** are named action lists that several buttons can call, so you fix them in one place. A profile exports to a JSON file you can import on another PC (see [Import and export](#import-and-export)).
+
+**Page catalogue** has more than a hundred ready-made pages, and profiles that group them. Under **Activities** you find profiles for gaming, Discord, streaming, sim racing, office work, calls, music, the smart home and more. Some open by themselves: Gamer while a game runs, Calls and presentations during a call, Bedside and desk clock from 9 PM to 7 AM. Under **Programs** there is a profile for Photoshop, Premiere Pro, After Effects, Illustrator, DaVinci Resolve, Blender, Figma, Audacity, VS Code, IntelliJ IDEA, Excel, PowerPoint, web browsers, Minecraft, BeamNG.drive and rally games, with the shortcuts of each program on big keys. It opens when the program comes to the front. If you changed a shortcut in the program, edit its key.
+
+**Create this profile** adds the profile with the pages you ticked. A second line on a key, such as "Hold: every track", says what a long press does.
 
 Every integration lives in its own extension folder, and you turn each one on or off in the editor. DashHub's own extensions (sound, hardware, keyboard, mouse, computer...) are on from the start and can be turned off the same way. A simple extension is a Python file of about thirty lines: start from the template in [plugins/_template/](../plugins/_template/) and read [PLUGINS.md](PLUGINS.md).
 

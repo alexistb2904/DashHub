@@ -61,6 +61,7 @@ CPU and GPU temperatures and fan speeds are read from the System Management Cont
 ## Not available on macOS
 
 - SteelSeries Sonar and Voicemeeter: both are Windows-only programs with Windows-only APIs. The Linux Arctis mixer is also left out.
+- **Keep a window on top**: macOS doesn't let an app keep another app's window on top.
 - Per-app volume: macOS has no per-app volume API. It needs either Core Audio process taps (macOS 14.2 and later), which means a dedicated audio engine with device switching and safe restoration, or a virtual audio driver. Both are large projects; neither is started, and none should ship without an explicit opt-in and real-device testing. FineTune (process taps) and Background Music (driver) are reference designs, not dependencies.
 - Claude account usage when the credentials live only in the Keychain: DashHub does not read the Keychain.
 - Hibernate: macOS chooses on its own when to hibernate, and changing that needs root.
@@ -70,7 +71,7 @@ CPU and GPU temperatures and fan speeds are read from the System Management Cont
 On first launch the macOS onboarding step explains each permission, requests Accessibility explicitly and can request Music/Spotify Automation while the target app is open. It checks Accessibility for real and links to the System Settings panes. Network access is checked in the screen discovery step, not inferred from the TCC database. Reopen the guide from Editor > Settings > macOS permissions; your layout stays. Grant only what the features you use need:
 
 - Local Network: device discovery and Cast.
-- Accessibility: keyboard and mouse events, media keys, some window actions and the keyboard and mouse triggers. If a trigger still reports that DashHub cannot listen, also allow DashHub under Input Monitoring.
+- Accessibility: keyboard and mouse events, media keys, moving windows and restoring layouts, some other window actions and the keyboard and mouse triggers. If a trigger still reports that DashHub cannot listen, also allow DashHub under Input Monitoring.
 - Automation: Apple Music/Spotify and System Events/Finder commands, when macOS asks.
 - Screen & System Audio Recording: lets Dynamic lyrics react to local playback on macOS 13 or later. Restart DashHub after granting it. Timed lyrics still drive the animation without it.
 - Full Disk Access: only for **Show the Mac's notifications**.

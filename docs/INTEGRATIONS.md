@@ -9,25 +9,26 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel.
 - **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
-- **Your PC:** open and close apps, lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM); CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
+- **Your PC:** open and close apps, move and snap windows, save a window layout and bring it back (see [Windows and layouts](#windows-and-layouts)), lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM). CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
 - **Batteries:** Bluetooth devices, Logitech G HUB, Xbox controllers and PS5 controllers.
 - **Weather:** current conditions and an hourly forecast.
 - **Streaming and recording:** OBS Studio and Streamlabs Desktop scenes, sources, an audio mixer, stream and recording timers, dropped frames, bitrate, replay buffer and studio mode. OBS adds a live monitor of the program, filters, transitions, chapter markers and screenshots. A change made in OBS or Streamlabs shows up on the screen too.
-- **Stream alerts:** a follow, a sub, bits, a raid or a tip shows as a banner on every screen, and a widget keeps the list. They come from Twitch or from your Streamlabs account, and you pick which kinds get a banner.
-- **Twitch, Kick and YouTube:** viewers, followers or subscribers, the Twitch and Kick chat on screen, stream markers, clips, polls, raids, ads, chat messages and chat modes.
+- **Stream alerts:** a follow, a sub, bits, a raid or a tip shows as a banner on every screen, and a widget keeps the list. They come from Twitch, Kick or your Streamlabs account, and you pick which kinds get a banner.
+- **Twitch, Kick and YouTube:** a live card with the viewers of the last hour, and the chat on screen, where you can write, delete a message, time someone out or ban them. Keys change the title, and on Twitch add stream markers, clips, polls, raids, ads and chat modes.
 - **Spotify:** like the current song, start a playlist, shuffle, repeat, volume, move playback to another device, and a player that follows your account even when the music plays on a phone or a speaker.
-- **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Sonos speakers get a player, the volume of each room and grouping. Philips Hue, Elgato, Govee, WiZ, LIFX and Nanoleaf lights too, and the RGB lighting of your PC through OpenRGB.
+- **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, the history of a sensor, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Sonos speakers get a player, the volume of each room and grouping. Philips Hue, Elgato, Govee, WiZ, LIFX and Nanoleaf lights too, WLED strips with their presets and effects, and the RGB lighting of your PC through OpenRGB.
 - **Calendar and reminders:** your agenda from Google Calendar, Outlook or iCloud, a "next up" key with a countdown, a month view, and local reminders that stay on screen until you tap them.
-- **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
+- **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, GitLab pipelines, merge requests and to-dos, Jira and Linear issues with the current sprint or cycle, your Todoist tasks, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
 - **Game state:** your health, armor, money or gold, level and kills live from Counter-Strike 2, Dota 2 and League of Legends.
-- **Games and films:** a game library with one-tap launch for Steam, Epic Games, GOG, Xbox and any other game, Steam friends in game, and what plays on a Jellyfin or Plex server or on Kodi.
+- **Sim racing:** dashes, a track map, opponents, delta, tyres, fuel, stints and flags from Assetto Corsa, Competizione, AC EVO, AC Rally, iRacing, Le Mans Ultimate, RaceRoom, Automobilista 2, F1, Forza, DiRT Rally 2.0 and BeamNG.drive.
+- **Games and films:** a game library with one-tap launch for Steam, Epic Games, GOG, Xbox and any other game, Steam friends in game, what plays on a Jellyfin or Plex server or on Kodi, and the episodes and films Sonarr and Radarr expect, download and add.
 - **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends.
 - **Presentations:** next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs, with the slide number and the speaker notes of a PowerPoint slide show on Windows or a Mac and of a Keynote slide show.
 - **Video calls:** mute, camera, raised hand and leave in Microsoft Teams, Zoom and Google Meet, sent as each app's own keyboard shortcut to its window, and whether you're in a call, read from the apps using the microphone and the camera. Teams removed its local API for outside controls in June 2026, so DashHub can't read whether you're muted.
 - **Websites:** whether your sites answer, how fast, and when their certificate expires.
 - **Game servers:** who plays on a Minecraft or Steam server, its map, its message of the day and its ping.
-- **Home lab:** Docker containers and Proxmox VE virtual machines with their CPU and memory, and buttons to restart, stop or start them, your Grafana dashboards and alerts, the monitors of an Uptime Kuma status page, what Pi-hole or AdGuard Home blocks, with a button to pause it, and which Tailscale devices are online.
+- **Home lab:** Docker containers and Proxmox VE virtual machines with their CPU and memory, and buttons to restart, stop or start them, your Grafana dashboards and alerts, the monitors of an Uptime Kuma status page, what Pi-hole or AdGuard Home blocks, with a button to pause it, the space, disks and health of a Synology, TrueNAS or Unraid NAS, the downloads of qBittorrent or Transmission, and which Tailscale devices are online.
 - **Your own values:** anything a script, Home Assistant or a CI job sends to DashHub, see [Webhooks](WEBHOOKS.md).
 
 
@@ -70,14 +71,17 @@ Each one is an extension you turn on in **Editor → Extensions**. Its card says
 
 Both give you: scenes and a key that goes back to the previous one, showing or hiding a source, mic and audio source mutes, a volume slider per audio source, recording, streaming, the replay buffer (start, stop, save), studio mode with its transition, switching scene collection, changing the text of a text source and refreshing a browser source.
 
-Both also come with four widgets:
+Both also come with five widgets:
 
 - **Status:** stream and recording timers, dropped frames, bitrate, CPU and frame rate, with a warning line when frames drop. OBS also shows free disk space, memory, rendering lag and encoding lag.
 - **Audio mixer:** one row per audio source, with its volume and mute.
 - **Scenes:** a grid of your scenes, the current one lit.
+- **Monitor:** the picture of the program. OBS can also show the preview or one source. In real time you pick 10, 15, 30 or 60 images per second, and it's the default at 30. A refresh every 0.5 to 5 seconds is lighter. The resolution follows the size of the widget, or you set 480p, 720p or 1080p. 1080p at 60 images per second can take a full processor core or more on the PC. A picture that doesn't move, and a screen that is asleep or on another page, cost very little.
 - **History:** warnings, plus the recordings, replays and screenshots OBS saved. In Streamlabs it's also where stream alerts go.
 
-OBS adds: pausing a recording, the virtual camera, the preview scene, filters, the transition and its duration, profiles, audio monitoring, media sources (play, pause, restart, stop, next, previous), chapter markers, splitting the recording file, screenshots, OBS hotkeys by name and projectors. Its **Monitor** widget shows the program, the preview or one source, refreshed every 0.5 to 5 seconds. Its mixer can show live level meters, off by default.
+OBS adds: pausing a recording, the virtual camera, the preview scene, filters, the transition and its duration, profiles, audio monitoring, media sources (play, pause, restart, stop, next, previous), chapter markers, splitting the recording file, screenshots, OBS hotkeys by name and projectors. Its mixer can show live level meters, off by default.
+
+**The monitor in Streamlabs** reads the picture of its virtual camera, so Streamlabs and DashHub have to run on the same Windows PC. Install the camera once in Streamlabs, under **Settings → Virtual Webcam**. Then tap the widget to start it, or use the **Virtual camera** action. While it's on, other apps can use it as a webcam too.
 
 **Stream alerts from Streamlabs.** Follows, subs and tips don't come from the Streamlabs app on your PC but from your Streamlabs account, so they need a second code. On streamlabs.com, open **Settings → API Settings → API Tokens**, copy **Your Socket API Token** and paste it in the extension's settings. You then get follows, subscriptions, gifted subs, bits, tips, raids, hosts, Super Chats and YouTube members. Each one goes to the **Streamlabs alerts** widget, and the kinds you tick in the settings also show as a banner on every screen. The **Send a test event** action adds a made-up one, so you can see how it looks before going live.
 
@@ -91,45 +95,85 @@ OBS adds: pausing a recording, the virtual camera, the preview scene, filters, t
 - Streamlabs only has toggles for recording, streaming and the replay buffer. DashHub checks the current state first, so **Start** never stops a recording. Streamlabs can't pause a recording.
 - In OBS, the replay buffer and the virtual camera have to be set up in OBS first. Until then their keys say so.
 
-## Twitch, Kick and YouTube
+## Twitch
 
-**Twitch.** Twitch only lets apps you register yourself use your channel, so you make a small one for DashHub. It's free and takes about two minutes.
+Twitch only lets apps you register yourself use your channel, so you make a small one for DashHub. It's free and takes about two minutes.
 
-1. Open [dev.twitch.tv/console](https://dev.twitch.tv/console), sign in with your Twitch account and click **Register Your Application**.
-2. Name it DashHub. If Twitch says the name is taken, add something to it, like DashHub Sam.
-3. Under **OAuth Redirect URLs**, type `http://localhost`. Twitch won't create the app without one, even though DashHub never opens it.
-4. Pick any **Category**, set **Client Type** to **Public** and click **Create**.
-5. Click **Manage** next to your new app, copy the **Client ID** and paste it in DashHub, under **Editor → Extensions → Twitch**. Save.
-6. The Twitch card shows a short code. Open twitch.tv/activate, type the code and click **Authorize**.
+1. In **Editor → Extensions**, turn on **Twitch** and open the setup page linked on its card, on the PC that runs DashHub.
+2. Click **Open the Twitch console**. The page gives you each value to put in Twitch's form, with a **Copy** button. Twitch asks for two-factor authentication before it lets you register an app: the **Security settings** button takes you there if it's off.
+3. Copy the app's **Client ID** back into the setup page and click **Save**.
+4. The page shows a code. Click **Open Twitch**, check that Twitch shows the same code and allow DashHub. The last step turns to **Connected** by itself.
 
-You get the viewer count, followers, title and game, how long you've been live and the time before the next ad. The actions: a stream marker, a clip, an ad, pushing the next ad back 5 minutes, a chat message, an announcement, the chat modes (slow, emote only, followers only, subscribers only), shield mode, the stream title and category, a shoutout, a raid and a poll.
+On a [DashHub Server](SERVER.md), which has no setup page, register the app at [dev.twitch.tv/console](https://dev.twitch.tv/console) with `http://localhost` under **OAuth Redirect URLs** and **Public** as the **Client Type**. Paste its Client ID in the extension's settings, and the card shows the code.
 
-Twitch also sends your channel's events as they happen: follows, subscriptions, gifted subs, bits, raids, channel point redemptions, hype trains, polls and predictions, plus the start and end of the stream. Each one goes to the **Twitch events** widget, and the kinds you tick in the settings also show as a banner on every screen. The **Twitch chat** widget shows the chat as it comes in. If you signed in with an earlier version, DashHub shows a new code once, because events and chat need you to approve more.
+You get three widgets:
 
-**Kick.** Kick, like Twitch, only lets apps you register yourself use your channel.
+- **Twitch live card:** viewers, how long you've been live, title, category, followers and the next ad. A line behind the numbers draws the viewers of the last hour, and you can turn it off.
+- **Twitch chat:** the chat as it comes in, with bits highlighted. Tap **Write a message** to answer. Tap a line to delete it, time its author out for 10 minutes or ban them. Scroll up to read back: the chat waits for you, then returns to the latest messages after a minute.
+- **Twitch events:** follows, subscriptions, gifted subs, bits, raids, channel point redemptions, hype trains, polls, predictions and the start and end of the stream. The kinds you tick in the settings also show as a banner on every screen.
 
-1. On kick.com, open **Settings → Developer** and create an app named DashHub.
-2. Paste its **Client ID** and **Client Secret** in DashHub, under **Editor → Extensions → Kick**, and save. The Kick card then shows a redirect address such as `http://localhost:<port>/p/kick/callback`.
-3. Add that address to the app's **Redirect URLs** in Kick, with the **channel:read** and **events:subscribe** scopes, then open the sign-in address the card shows.
-
-You get the live state, the viewer count, the title, the category, how long you've been live and the number of subscribers. Kick sends follows, subs, gifted subs, Kicks, the start and end of the stream and the chat only to a public web address, never to a PC directly. To get them, turn on **Enable Webhooks** in your Kick app and enter an address that reaches `/p/kick/webhook` on this PC, for example a Cloudflare tunnel to `http://localhost:<port>` with an ingress rule limited to that path and its **HTTP Host Header** set to `localhost:<port>`, since DashHub refuses requests addressed to another name. Don't expose the rest of DashHub this way. DashHub checks Kick's signature on every event and ignores the others. The **Kick events** and **Kick chat** widgets then work like the Twitch ones. The chat is read-only.
-
-**YouTube.** Google only lets DashHub read your channel through a project you create in your own Google account. It's free and takes about five minutes.
-
-1. Open [console.cloud.google.com](https://console.cloud.google.com) and sign in. In the project menu at the top, click **New project**, name it DashHub and click **Create**.
-2. In the search bar at the top, type **YouTube Data API v3**, open it and click **Enable**.
-3. Open the menu, then **APIs & Services → OAuth consent screen**. Fill in an app name (DashHub) and your email, choose **External**, and add your own Google account as a test user. While the project is private, Google only lets the accounts on that list sign in.
-4. Go to **Credentials → Create credentials → OAuth client ID**, choose **TVs and Limited Input devices** and click **Create**.
-5. Copy the **Client ID** and the **Client secret** into DashHub, under **Editor → Extensions → YouTube**. Save.
-6. The YouTube card shows a code and an address. Open the address, type the code and choose your account. Google warns that it hasn't verified the app: that's expected, since you made it yourself. Click **Continue**.
-
-You get the live viewer count, likes and subscribers, and an action to post in the live chat.
+The actions: a stream marker, a clip, an ad, pushing the next ad back 5 minutes, a chat message, an announcement, the chat modes (slow, emote only, followers only, subscribers only), shield mode, the stream title and category, a shoutout, a raid and a poll.
 
 - No ready-made key posts in chat, runs an ad, starts a raid or a poll, or changes the title. Those are actions you add yourself.
 - Ads, polls, subscriptions and channel points need an affiliate or partner channel. Twitch refuses them otherwise.
-- DashHub doesn't show YouTube Super Chats and new members by itself, because checking for them often would use up your daily YouTube allowance. If your YouTube channel is linked to Streamlabs, the Streamlabs extension shows them.
-- YouTube limits how much each project can ask per day. DashHub checks your numbers once a minute and pauses for an hour if the limit runs out. Sending a chat message uses far more of it than reading.
-- While your Google project is in **Testing**, Google signs you out after seven days. DashHub then shows a new code.
+- If you signed in with an earlier version, everything keeps working. To delete messages and ban from the chat widget, click **Sign in again** on the setup page.
+- Screens with view-only access can't write or moderate.
+
+## Kick
+
+Kick also wants an app of your own. Three steps give you the live card and the actions. A fourth one, optional, brings the chat and the events to your screens.
+
+1. In **Editor → Extensions**, turn on **Kick** and open the setup page linked on its card.
+2. Click **Open Kick's Developer tab**, create an app and copy the values the page gives you. Tick the permissions for the channel, the chat, the rewards, moderation and events. The tab only opens with two-factor authentication turned on in your Kick account.
+3. Copy the **Client ID** and the **Client Secret** back into the setup page and click **Save and sign in**. Allow your app, and Kick brings you back to the page.
+
+You get the **Kick live card** (viewers, time live, title, category, subscribers) and actions for a chat message, the title, the category, and channel rewards, which you can create and turn on or off. Kick only lets DashHub change the rewards DashHub created.
+
+**To get the chat and the events on your screens,** go on to the last step of the page. Kick only sends them to an address on the internet, so the PC needs a tunnel, a small program that gives it one.
+
+1. Click **Turn it on**. DashHub opens a separate entrance for the tunnel that only accepts messages signed by Kick. Your pages and settings can't be reached through it.
+2. If the PC has no tunnel yet, install [Tailscale](https://tailscale.com/download) (free, and the address never changes) or cloudflared (no account, but a new address at every start), then come back to the page.
+3. Copy the command the page shows and run it in a terminal.
+4. In your Kick app, turn on **Enable Webhooks**, paste the address and save. The page gives you the address with Tailscale. cloudflared prints it in the terminal.
+5. Click **Test it**. DashHub writes a short message in your chat and waits for Kick to send it back. When it arrives, the page says so.
+
+The **Kick chat** and **Kick events** widgets then work like the Twitch ones: follows, subs, gifted subs, Kicks, channel rewards and the start and end of the stream.
+
+- If the PC is off for a day, Kick stops sending. DashHub asks for them again at every start, then checks once an hour.
+- With cloudflared, paste the new address in your Kick app each time you start the tunnel.
+- An address you already set up to `/p/kick/webhook` keeps working.
+- If you signed in with an earlier version, writing in the chat, changing the title and moderating ask you to tick those permissions in your Kick app, then to sign in again.
+- The page needs a browser on the PC itself, so Kick doesn't run on a DashHub Server.
+
+## YouTube
+
+Google only lets DashHub read your channel through a small project in your own Google account. It's free, Google asks for no card, and it takes about three minutes.
+
+1. In **Editor → Extensions**, turn on **YouTube Live** and open the setup page linked on its card.
+2. Click **Open Google Cloud** and sign in with the account that owns your channel. Google's page creates the project for you. Choose **Desktop app** as the application type, accept the terms and click **Continue**.
+3. Google shows a client ID and a client secret, once. Copy both into the setup page and click **Save**.
+4. Click **Open YouTube Data API v3**, check that your new project is selected at the top and click **Enable**.
+5. Click **Sign in with Google** and allow your app. Google brings you back to the setup page.
+
+If the page says the YouTube API is off, wait a minute after enabling it and click **Check again**.
+
+On a [DashHub Server](SERVER.md), which has no setup page, create an OAuth client of type **TVs and Limited Input devices** in a Google Cloud project where YouTube Data API v3 is on. Paste its client ID and secret in the extension's settings, and the card shows a code to type at Google.
+
+You get two widgets:
+
+- **YouTube live card:** viewers, time live, title, likes and subscribers, with the viewers of the last hour drawn behind.
+- **YouTube live chat:** messages, with Super Chats, Super Stickers, gifts and new members highlighted. You can write, delete a message, time someone out or ban them, as with the Twitch chat.
+
+There are also actions to post in the live chat and to change the stream's title.
+
+**Google signs you out every week?** That happens with a project made the older way, whose status is **Testing**. Open [Audience](https://console.cloud.google.com/auth/audience), click **Publish app** and confirm, then sign in once more. Google may warn that it hasn't verified the app: it's yours, so click **Advanced** and go on. A project made with the steps above doesn't have this limit.
+
+**What it uses of your daily allowance.** Google gives each project 10,000 units a day, counted from midnight Pacific time.
+
+- The numbers cost about 120 units an hour while you're live and a screen shows them.
+- The chat costs up to 1,800 units an hour, and only while a screen shows it. With the slowdown described below, a day's allowance covers about eight hours of chat.
+- A message you send costs 20 units, a deleted one 20, a ban 200 and a new title 2.
+- Past half of the allowance the chat refreshes less often. Near the end it pauses and says until when, and the numbers go on.
 
 ## Spotify
 
@@ -171,32 +215,35 @@ When Spotify has nothing to show (you're signed out, out of quota or nothing pla
 
 ## Home Assistant
 
-1. In DashHub, turn on **Home Assistant** in **Editor → Extensions** and enter the address you open Home Assistant at, like `http://homeassistant.local:8123`.
-2. In Home Assistant, click your name at the bottom left, open the **Security** tab and scroll to **Long-lived access tokens**. Click **Create token**, name it DashHub and copy it. Home Assistant shows it only once.
-3. Paste it in DashHub and save.
+1. In DashHub, turn on **Home Assistant** in **Editor → Extensions**.
+2. Click the address field. DashHub looks for Home Assistant on your network for about two seconds, then lists what it found. Pick yours. If the list stays empty, type the address you open Home Assistant at, like `http://homeassistant.local:8123`.
+3. In Home Assistant, click your name at the bottom left, open the **Security** tab and scroll to **Long-lived access tokens**. Click **Create token**, name it DashHub and copy it. Home Assistant shows it only once.
+4. Paste it in DashHub and save. After a few seconds the message at the top of the extension goes away. Add a **Device or sensor** widget: its list shows your lights, plugs and sensors.
 
 Widgets:
 
-- **Device:** a tile for any device or sensor. It shows the state or the value, a tap does the usual thing (a light turns on or off, a script runs) and a long press opens its controls: brightness, color and effect for a light, target and mode for a thermostat, position for a cover, source and volume for a speaker, and so on.
+- **Device or sensor:** a tile for any device or sensor. It shows the state or the value, a tap does the usual thing (a light turns on or off, a script runs) and a long press opens its controls: brightness, color and effect for a light, target and mode for a thermostat or a water heater, position and slats for a blind, start and dock for a vacuum or a robot mower, source and volume for a speaker. The weather, a calendar's next event, a person or an update get a tile too. On a sensor with a number, the long press shows its last 24 hours.
 - **Whole home:** every area that has devices, as a grid of rooms with the temperature and how many lights are on. A tap opens the room with its devices sorted by kind, and a long press turns its lights on or off. The top line counts what needs a look: a leak, smoke, an open door or window, an unlocked lock, a low battery, a device that went offline, and motion if you ask for it.
 - **Room:** the lights of one area with a brightness slider and colors, then the area's devices. A tap uses a device and a long press opens its controls. A device you add to the area in Home Assistant shows up on its own, or you can pick the ones you want.
 - **Lights** and **Blinds and doors:** every light or cover of an area, or of the whole home, each with its own slider and buttons, plus a button for all of them at once.
 - **Sensors:** an area's temperature, humidity, doors, windows and leaks at a glance, with alerts in color.
+- **Sensor history:** the curve of one sensor over 3 hours, 12 hours, a day or a week, with its lowest and highest value.
 - **Scenes**, **Remote** (power, volume, playback, channels and inputs of a TV or a speaker), **Alarm** (arm in any mode or disarm in one tap) and **Power use** (what each meter draws right now, biggest first).
-- **Thermostat** and **Camera** (a picture refreshed every few seconds).
-- **Speaker:** the DashHub player for a Home Assistant media player, with cover, controls, seeking and lyrics.
-- **To-do list:** tick items off and add new ones.
-- **Home Assistant activity:** the banners your automations sent and the answers from Assist.
+- **Thermostat:** for a thermostat, an air conditioner or a water heater.
+- **Camera:** a picture refreshed every few seconds. A tap opens the camera large, live when it can.
+- **Speaker or TV player:** the DashHub player for a Home Assistant media player, with cover, controls, seeking and lyrics.
+- **To-do list:** tick items off and add new ones. Dates show next to the items that have one, in color once they are late.
+- **Home Assistant messages:** the banners your automations sent and the answers from Assist.
 
 Actions:
 
 - **Lights:** on, off, a brightness slider, a color, or a white from warm to cool.
 - **Scenes and scripts.**
 - **Any device:** switches, fans, locks, covers, alarms, media players and so on, with one action that turns it on or off (lock or unlock, open or close, arm or disarm). If your alarm needs a code, enter it in the extension's advanced settings.
-- **Send a command:** open, close or stop a cover or a valve, lock or unlock, arm an alarm in a given mode, start or dock a vacuum, play, pause or skip on a speaker, trigger an automation, press a button, start a timer.
+- **Send a command:** open, close or stop a cover or a valve, tilt the slats of a blind, lock or unlock, arm an alarm in a given mode, start or dock a vacuum or a mower, play, pause or skip on a speaker, trigger an automation, press a button, start a timer.
 - **Set a level:** brightness, cover position, fan speed, volume, thermostat target or a number, as an action or as a slider.
-- **Set a temperature**, **Pick an option** (a select, an input source, a thermostat mode) and **Turn a room on or off**.
-- **Send a notification** to a phone, **Say a text** on a speaker, **Ask Assist** a sentence, **Add to a list** and **Fire an event** that an automation can start from.
+- **Set a thermostat**, **Pick an option** (a select, an input source, the mode, fan or swing of an air conditioner, the suction of a vacuum) and **Turn an area on or off**, which also takes a whole floor.
+- **Send a notification** to a phone, **Say a text** on a speaker, **Ask Assist** a sentence, **Add to a to-do list** and **Fire an event** that an automation can start from.
 - **Call a service:** any Home Assistant service, for what the actions above don't cover.
 
 **Banners from Home Assistant.** An automation can show a banner on your screens, for a doorbell or a finished wash. In the automation editor, click the three dots, then **Edit in YAML**, and add this action:
@@ -206,11 +253,29 @@ Actions:
   event_data:
     title: Doorbell
     message: Someone is at the front door
+    camera: camera.front_door
 ```
 
-This only works when the token comes from an administrator account. You can change the event name in the extension's settings. DashHub can also show the notifications Home Assistant adds to its own panel.
+The `camera` line is optional. With it, a tap on the banner opens that camera live. Replace `camera.front_door` with the name of yours, which you find in Home Assistant in **Settings → Devices & services → Entities**.
 
-DashHub only follows the devices your pages use, so a big installation doesn't slow the screens down. The whole home card, and the lights, blinds, sensors and scenes cards when no area is picked, follow the devices of every area.
+Banners only work when the token comes from an administrator account. You can change the event name in the extension's settings. DashHub can also show the notifications Home Assistant adds to its own panel.
+
+**If it doesn't connect,** the extension says why:
+
+| Message | What to do |
+| --- | --- |
+| Home Assistant refused the access token | Create a new token (step 3) and paste it. DashHub tries a wrong token only once, because Home Assistant can block a PC that insists. |
+| Home Assistant isn't answering | Open the address in a browser on the PC that runs DashHub. If the page doesn't open there either, try the address with numbers from the list, like `http://192.168.1.20:8123`. |
+| Start the address with http:// or https:// | Change the start of the address as the message says. |
+| The certificate isn't trusted | If it is your own server at home, turn on **Accept a self-signed certificate** in the advanced settings. |
+| Home Assistant blocks this PC | Open the file `ip_bans.yaml` in Home Assistant's configuration folder, remove the lines with this PC's address, then restart Home Assistant. |
+
+**Good to know**
+
+- DashHub only follows the devices your pages use, and the lights it counts, so a big installation doesn't slow the screens down. The **Whole home** card, and the lights, blinds, sensors and scenes cards when no area is picked, follow the devices of every area.
+- Lights react right away. Sensors refresh every 2 seconds at most, and a history curve every 5 minutes.
+- Four live cameras can be open at the same time. On a screen that reaches your PC through a DashHub server, a camera shows pictures instead of live video.
+- The weather tile shows the current weather, without the forecast. **Power use** shows what is drawn now, without the totals of the day.
 
 Locks, alarms, doors and gates work like the rest: what goes on your screens is your call. Keep in mind that anyone who can touch a screen with control access can press the key. When you import a profile from someone else, keys that act on any device, send a command, set a level or call a service arrive switched off until you check them.
 
@@ -249,6 +314,39 @@ The built-in **Computer** extension also tells automations what the PC is doing,
 It also adds actions: turn the screens back on, switch Wi-Fi or Bluetooth, and set or mute the volume of one app, also as a slider (Windows and Linux). The **App mixer** widget shows a slider and a mute button for each app playing sound, with its icon.
 
 In its settings, **Show this PC in Home Assistant** publishes the sensors you pick to an MQTT broker, often the Mosquitto add-on, with Home Assistant's discovery, so the PC shows up as a device with its sensors and buttons. The buttons can lock the PC, put it to sleep, turn the screens off or on, or run the sequences you pick. Anyone who can publish on the broker can press them, so only pick what you would run from your phone. Taking a sensor or a button off the list removes it from Home Assistant, and the device reads as unavailable while DashHub is closed.
+
+## Windows and layouts
+
+The built-in **Computer** extension also moves the windows of your PC from a tile. There's nothing to install on Windows.
+
+1. In the editor, open **Computer** in the widget library and add **Left half**, **Right half** or **Next screen**. For the rest, add a **Button** and choose one of the actions below.
+2. Leave **Window** empty to act on the window you're using, or pick an app.
+3. Press the tile.
+
+**Move, snap or minimize a window** puts it on a half, a third, two thirds or a quarter of the screen. It can also center it, give it the full height, maximize, minimize or restore it, and send it to another screen. A window sent to another screen keeps its place, so a right half stays a right half.
+
+**Bring an app to the front** shows the window of an app and opens the app only when it's closed. When the app is already in front, another press shows its next window, minimizes it or does nothing, as you prefer.
+
+**Keep a window on top** turns it on or off for one window.
+
+The **Open windows** widget lists what's open, with the icon of each app. Tap a window to show it, and tap the one in front to minimize it. View-only screens see the names of the apps but not the window titles.
+
+### Save and restore a layout
+
+1. Place your windows the way you like them.
+2. Run **Save the window layout** with a name, like `Work`.
+3. Add a button with **Restore a window layout** and pick that name.
+
+Turn on **Open the apps that are closed** to have DashHub start the missing apps first. Each one gets up to 25 seconds to show its window. If a screen is unplugged, its windows go to the main one, at the same place. A layout holds the apps and the positions of their windows. Titles aren't saved, only a scrambled fingerprint that tells two windows of the same app apart. You can keep 30 layouts.
+
+### What each system allows
+
+- **Windows**: a window that runs as administrator can't be moved unless DashHub runs as administrator too. Windows on another virtual desktop are left alone.
+- **macOS**: allow DashHub in **System Settings → Privacy & Security → Accessibility**. macOS doesn't let an app keep another app's window on top.
+- **Linux with X11, or KDE Plasma on Wayland**: everything works.
+- **GNOME on Wayland**: GNOME hides windows from other apps. Install the [Window Calls](https://extensions.gnome.org/extension/4724/window-calls/) extension, then log out and back in.
+- **Sway and Hyprland**: a window you place becomes a floating window. There's no minimize and no always on top.
+- **Other Wayland desktops**: they give apps no way to move windows, and the tile says so.
 
 ## Google Home
 
@@ -297,6 +395,29 @@ The **Lights** extension drives these brands on your local network, without any 
 - **OpenRGB:** turn on the SDK server in OpenRGB (**SDK Server → Start Server**). Each device (keyboard, mouse, RAM…) shows up as one light with one color. If OpenRGB runs on another computer, enter its address in the settings.
 
 If a light is missing, add its IP address in the settings. TP-Link Tapo lights aren't supported: they only answer with your TP-Link account.
+
+## WLED
+
+Drives LED strips and panels that run [WLED](https://kno.wled.ge), over your local network and without an account.
+
+1. Set up the light with the WLED app first, so it's on the same network as the PC.
+2. In **Editor → Extensions → WLED**, turn the extension on. Your lights show up under **Detected lights** after a few seconds.
+3. If one is missing, enter its IP address under **Light addresses**. WLED shows it on its own page, under **Info**. A name like `wled-desk.local` works too.
+4. Add a widget:
+   - **WLED strip** shows one light with its real colors. Slide a finger along the strip to change the brightness, and tap a preset to play it. Tap the name of the light to open the colors, the effects, the palettes, the speed and intensity, the night light, sync and the segments. A light with a single segment doesn't show that last part.
+   - **WLED lights** lists all your lights, to switch each one or all of them.
+
+Buttons and automations can switch a light, set its brightness, color or white, play a preset, a playlist, an effect or a palette, go to the next preset, change one segment, start the night light and turn sync on or off. Pick **All WLED lights** to act on every light. With a preset, each light then plays its own preset of that name. The brightness, the effect speed and the effect intensity can also go on a slider or a knob.
+
+A few things to know:
+
+- Save your presets in WLED first. DashHub plays them but doesn't create or change them. It lists the first 60 of each light.
+- While an effect runs, the strip shows a fresh picture of the LEDs every 2 seconds. WLED only sends this picture to one screen at a time, so the **Peek** preview on its own page stops. Turn off **Moving colors** in the widget to leave it alone.
+- With **sync** on, your other WLED lights copy this one if they're set to receive in WLED.
+- The night light fades out over the time you pick, then turns the light off.
+- DashHub follows up to 32 lights. It connects to them only while a screen or an automation uses them.
+
+DashHub talks straight to your lights. Nothing goes through the internet.
 
 ## Sonos
 Turn the **Sonos** extension on and your speakers are found on your local network, with no account. Add the **Sonos player** widget for what plays in a room, with its artwork, controls and lyrics, and the **Sonos rooms** widget for the volume and mute of each room. On a room, the group button picks which other rooms play along.
@@ -377,6 +498,40 @@ Shows your open pull requests with their checks and reviews, the reviews asked o
 
 A tap on a row opens it in the PC's browser. DashHub checks GitHub every 3 minutes (you can change this under Advanced) and star counts every 20 minutes. The token stays on this PC. For GitHub Enterprise, enter your server's address under Advanced, like `https://your-server/api/v3`. Banners for failing checks or a new review request can be turned off. Screens that can only view get no links.
 
+## GitLab
+
+Shows the pipelines of your projects with the stage and the job that failed, the merge requests waiting for your review, your own ones, your to-dos and the issues assigned to you. It works with GitLab.com and with your own GitLab server.
+
+1. Create a token. Open https://gitlab.com/-/user_settings/personal_access_tokens?name=DashHub&scopes=read_api. The name and the **read_api** box are already filled in. With your own server, replace `gitlab.com` with its address.
+   - If GitLab asks which kind of token you want, pick **Legacy token**.
+   - **read_api** is enough to see everything, and DashHub can't change anything with it.
+   - Tick **api** instead if you want the buttons that retry, cancel or run a pipeline and mark to-dos as done.
+2. Click **Generate token** and copy it. GitLab shows it only once.
+3. In **Editor → Extensions → GitLab**, turn it on and paste the token. For your own server, also enter its address, like `https://gitlab.example.com`.
+4. Add a widget:
+   - **GitLab pipelines** shows the latest pipeline on the main branch of each project: a dot for each stage, and the job to look at when one fails. Pick up to 12 projects, or leave the list empty to follow your 8 most recently active ones. **My pipelines** shows the ones you started instead, on any branch.
+   - **Merge requests** lists the ones you still have to review, then yours, with what holds each one back: a conflict, open threads, a missing approval.
+   - **To-dos** is your GitLab to-do list. A check mark removes a line.
+   - **Assigned issues** lists yours, with their due date.
+5. For keys, pick these actions: **Open a GitLab page on the PC**, **Run a GitLab pipeline** (a project, a branch and variables if it needs some), **Retry a failed GitLab pipeline**, **Cancel a GitLab pipeline** and **Mark all GitLab to-dos as done**.
+
+Tap a line to open it in the PC's browser. On the smallest tile, each widget shows one number or one state, and a tap opens the list. A narrow tile leaves out the retry, cancel and check buttons.
+
+A banner tells you when a pipeline fails on the main branch of a project, when the pipeline of one of your merge requests fails, and when someone asks you for a review. You can turn banners off in the settings.
+
+DashHub checks GitLab every 2 minutes, every 30 seconds while a pipeline runs, and every 5 minutes when only the banners need it. A project whose main branch has no pipeline is checked every 10 minutes.
+
+**In your automations.** `gitlab.red` is the number of projects whose pipeline failed, `gitlab.running` the number of pipelines running, `gitlab.to_review` the reviews you owe, `gitlab.todos` your to-dos and `gitlab.failing` your merge requests with a failed pipeline.
+
+**If something is missing**
+
+- GitLab tokens expire, after a year at most by default. The extension warns you two weeks before.
+- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under Advanced.
+- An address in plain `http` only works on your own network.
+- GitLab 17.6 or newer is best. Before that, reviews you have already done stay in the list. Before GitLab 16, the extension may not work.
+
+The token stays in DashHub and only goes to your GitLab.
+
 ## Slack
 
 Shows your unread Slack mentions and direct messages, through a small Slack app you create in your own workspace. It only reads, it's free and it takes about three minutes.
@@ -399,6 +554,68 @@ Shows your Trello cards by due date (overdue, today, this week, later). It only 
 4. If you like, pick boards, "only cards assigned to me" and how many days ahead. Then add the **Trello cards** widget. Tapping a card opens it on the PC.
 
 DashHub checks your boards every 5 minutes. The key and the token stay on this PC. Screens that can only view get no card links.
+
+## Todoist
+
+Your Todoist tasks on your screens. Tick them off with a tap, add new ones in plain words, and see what comes next.
+
+1. Open Todoist in a browser or on your computer. Click your picture, then **Settings → Integrations → Developer**, and click **Copy API token**. The phone app doesn't show the token.
+2. In DashHub, under **Editor → Extensions → Todoist**, turn it on, paste the token and save.
+3. Add the **Todoist tasks** widget to a page. Choose what it shows: today and overdue, the next 7 days, one project, or a filter. The projects and the filters you saved in Todoist are in the lists. You can also type a filter yourself, like `p1 & today`.
+4. For one big key, add **Next Todoist task**. For a number, add the value tiles: today, overdue, done today.
+
+What you can do:
+
+- **Tap a task** to tick it. You have 5 seconds to tap it again and undo. Todoist only hears about it after that, so an undo never breaks a repeating task. A repeating task moves on to its next date.
+- **Hold a task** to move it to today, tomorrow or next week, or to open it on the PC. Its time and its repeat stay the same.
+- **Tap +** and write as you would in Todoist: `Call the dentist tomorrow at 10`, `Water the plants every Monday #Home`. Use the language of your Todoist account. The buttons set the day and the priority without typing.
+- **Add a task** is also an action for a button, handy for something you write down often.
+
+The circles use the Todoist colors: red for priority 1, orange for 2, blue for 3. When a task with a time is due, a banner shows up, as long as a Todoist widget is on one of your pages. Tap the banner to tick the task.
+
+DashHub asks Todoist once a minute for what changed, and only while a screen uses it. A list shows 50 tasks at most. In today and the next 7 days, tasks given to someone else in a shared project are left out. The token stays on this PC, but it opens your whole Todoist account, so don't share it. **Issue a new API token** in Todoist cancels the old one, and also signs you out of Todoist everywhere. This extension is not created by, affiliated with, or supported by Todoist.
+
+## Jira
+
+Shows your open Jira issues, a saved filter or your team's sprint, and lets you change an issue's status from the screen. Works with Jira Cloud and with a company server (Data Center 8.14 or later).
+
+For Jira Cloud (your address ends in `atlassian.net`):
+
+1. Open https://id.atlassian.com/manage-profile/security/api-tokens and click **Create API token**. Give it a name and an end date (a year at most), then copy it.
+2. In **Editor → Extensions → Jira**, enter your Jira address (`mycompany.atlassian.net`), the email you sign in with, and the token. Save.
+3. Add the **Jira issues** or **Jira sprint or board** widget.
+
+For a company server:
+
+1. In Jira, click your picture, open **Profile**, then **Personal access tokens**, and click **Create token**.
+2. In **Editor → Extensions → Jira**, set **Where your Jira runs** to **A company server**, enter its address and the token. Save.
+3. If DashHub says it doesn't know the server's certificate, turn on **Accept a self-signed certificate**, only if the server is your company's.
+
+**Jira issues** shows one list: your open issues, what is due within 7 days, what you reported, watch or finished this week, or one of your saved filters. You can also type a JQL search. **Jira sprint or board** shows how much is done, the days left and the issues. The small upright mark on the bar is today: if it's ahead of the filled part, the sprint is running late. A Kanban board shows its issues without days.
+
+Tap an issue to move it to another status, assign it to yourself or open it on the PC. Only the statuses Jira allows at that moment are listed. When Jira wants more details for a move, the button has an arrow and opens the issue on the PC.
+
+You can also add a button that moves the issue you're working on (your first issue in progress) to a status you choose, and tiles for the number of open, late and in progress issues.
+
+A banner shows up when an issue is assigned to you. In the settings, choose whether that works only while Jira is on one of your pages, always, or never. It needs a connected screen.
+
+DashHub reads your issues every 2 minutes and a sprint every 5 minutes, and nothing while no page uses Jira. A list shows its first 40 issues and counts up to 100, a sprint counts up to 1,000. When a board has several sprints running, the first one is shown. The token stays on this PC and is only sent to your Jira, or to Atlassian's own address if you made a token with scopes. Screens that can only view see the titles but can't change anything.
+
+## Linear
+
+Shows your Linear issues, your team's cycle and your inbox, and lets you change a status or a priority from the screen.
+
+1. In Linear, open https://linear.app/settings/account/security and create a personal API key with read and write access. With read access only, you can look but not change anything.
+2. Paste it in **Editor → Extensions → Linear** and save.
+3. Add the **Linear issues**, **Linear cycle** or **Linear inbox** widget.
+
+**Linear issues** shows your open issues, what is due within 7 days, what you created, follow or finished this week, a team or one of your saved views. **Linear cycle** shows how much is done, the days left and the issues. The small upright mark on the bar is today: if it's ahead of the filled part, the cycle is running late. If you don't pick a team, it shows your first team with a cycle running. **Linear inbox** shows your notifications, with a tap to open one on the PC and a check to mark it as read.
+
+Tap an issue to change its status or its priority, assign it to yourself or open it on the PC. You can also add a button that moves the issue you're working on (your first issue in progress) to a status you choose, and tiles for the number of open, late and unread items.
+
+A banner shows up when someone assigns you an issue or mentions you. It follows your Linear inbox, so a notification you turned off in Linear gives no banner. In the settings, choose whether that works only while Linear is on one of your pages, always, or never. It needs a connected screen.
+
+DashHub reads everything in one request every 2 minutes, and nothing while no page uses Linear. Lists show their first 40 issues. A list of yours counts up to 100, a team or view up to 50, a cycle up to 750. The key stays on this PC and is only sent to Linear. Screens that can only view see the titles but can't change anything.
 
 ## Websites
 
@@ -430,6 +647,184 @@ Shows what happens in your match while you play Counter-Strike 2, Dota 2 or Leag
 3. For Dota 2, add `-gamestateintegration` to its launch options in Steam. Restart the game.
 League of Legends needs no setup: during a match, DashHub reads the game's own data at `127.0.0.1:2999`. Nothing leaves the PC for any of the three games.
 The values are in the `gamestate` state, for the **Value**, **Gauge** and **Stat** widgets and for automations: `game`, `live`, `health`, `health_percent`, `armor`, `money` (CS2), `gold` (Dota 2, League), `kills`, `deaths`, `assists`, `kda`, `level`, `alive`, `respawn`, `map`, `phase`, and per game `round_phase`, `bomb`, `weapon`, `ammo` (CS2), `mana`, `last_hits`, `gpm`, `clock` (Dota 2, League). The library also has a health gauge and keys for K/D/A, money and gold.
+
+## Sim racing
+
+Turns a phone or tablet into a racing dash: gear, revs, shift lights, the gap to your best lap, tyres, fuel, flags, a track map and the cars around you. DashHub finds the running game by itself.
+
+1. Turn on **Sim racing** in **Editor → Extensions**.
+2. Set up your game with the list below. Tap an empty dash to read the same steps on the screen.
+3. Add the **Racing dash** widget. For a phone on a wheel stand, give it a page of its own and make it fill the page. It works upright and on its side.
+4. No game at hand? Set **Demo drive** to a GT race, a formula race or a rally stage, and place your widgets while it runs. A real game takes over as soon as it starts.
+
+### Games and their setup
+
+| Game | What to do |
+| --- | --- |
+| Assetto Corsa, Assetto Corsa EVO, Assetto Corsa Rally | Nothing to set. |
+| Assetto Corsa Competizione | Nothing for your own car. To see the other cars, open `Documents\Assetto Corsa Competizione\Config\broadcasting.json`, set `updListenerPort` to `9000` (the name is spelled that way), keep the connection password of the file as it is, and restart ACC. |
+| iRacing | Nothing to set. |
+| Le Mans Ultimate | In **Settings → Gameplay**, turn **Enable Plugins** on. |
+| RaceRoom | Nothing to set. |
+| Automobilista 2, Project CARS 2 | In **Options → System**, set **Shared Memory** to **Project CARS 2**. |
+| F1 23, F1 24, F1 25 and its 2026 season pack | In **Game Options → Settings → Telemetry Settings**, turn **UDP Telemetry** on and **UDP Broadcast Mode** off. Enter `127.0.0.1` as the **UDP IP Address** and `20777` as the **UDP Port**, set **UDP Send Rate** to 60 Hz and **UDP Format** to the newest year. |
+| Forza Motorsport | In **Settings → Gameplay & HUD**, under **UDP Race Telemetry**, turn **Data Out** on, enter `127.0.0.1` and `20777`, and set **Data Out Packet Format** to **Dash**. |
+| Forza Horizon | In **Settings → HUD and Gameplay**, at the bottom, turn **Data Out** on, then enter `127.0.0.1` and `20777`. |
+| DiRT Rally 2.0 | Close the game, open `Documents\My Games\DiRT Rally 2.0\hardwaresettings\hardware_settings_config.xml`, and make the `udp` line read `enabled="true" extradata="3" ip="127.0.0.1" port="20777"`. |
+| BeamNG.drive | In **Options → Protocols**, turn on the **OutGauge UDP protocol**, then enter `127.0.0.1` and `20777`. |
+
+F1, Forza, DiRT Rally 2.0 and BeamNG.drive send their data to an address, so they can run on another machine. The other games only share it inside the Windows PC they run on, so DashHub has to run there too.
+
+**The game runs on a console or another PC?** Set **The game runs on** to **A console or another PC**, and enter this PC's address in the game instead of `127.0.0.1`. The setup screen of the widget shows it. Your firewall may ask you to let DashHub receive data.
+
+**You also use SimHub?** The games that need no address can feed both programs at once. For the others, only one program can listen on a port, and DashHub tells you when it's taken. Either have SimHub forward its telemetry to another port and enter that port in DashHub, or let DashHub listen and enter SimHub's port in **Also send it to port**.
+
+### What each game shares
+
+DashHub leaves out what a game doesn't send, and it clears the live values when you pause or watch a replay. Your lap times and your fuel use stay if you're back within half an hour.
+
+| Game | Car | Track | Other cars | Tyres |
+| --- | --- | --- | --- | --- |
+| Assetto Corsa | name, class | name, map from the game's files | no | temperatures in three places, pressures, wear |
+| Assetto Corsa Competizione | name, class | name | yes, with the setting above | temperature, pressures, brakes |
+| Assetto Corsa EVO | name | name, layout | positions on track only | temperatures in three places, pressures, brakes |
+| Assetto Corsa Rally | name | name | no | temperature, pressures, brakes |
+| iRacing | name, class | name, layout | yes | only as they were at your last stop |
+| Le Mans Ultimate | name, class | name | yes | temperatures in three places, pressures, wear, brakes |
+| RaceRoom | a number | name, layout | yes | temperatures in three places, pressures, wear, brakes |
+| Automobilista 2, Project CARS 2 | name, class | name, layout | yes | temperature, pressures, wear, brakes, and three places in Automobilista 2 |
+| F1 23 to F1 25 | team | name | yes | core and surface temperatures, pressures, wear, brakes |
+| Forza | a number, and the class in Horizon | a number in Motorsport | no | temperature, and wear in Motorsport |
+| DiRT Rally 2.0 | a mark made of its revs and gears | a mark made of the length and the start of the stage | no | brakes |
+| BeamNG.drive | no | no | no | no |
+
+### Widgets
+
+- **Racing dash:** four designs. **Digital** and **Race car** have up to nine values to pick, **Analog** has a rev counter and a speedometer, and **Rev arc** fits a small tile. The rev counter takes its range from the car, the speedometer starts at 320 km/h or 200 mph and grows for a faster car, and the shift lights follow its own shift point when the game gives it. A change to the traction control, the ABS, the engine map or the brake bias shows large for a moment.
+- **Track map:** the **Full track**, a close view that can **Follow my car**, a **Ring**, a **Line** and a bare **Outline**. Colour the track by sector times, by your speed or by the time you win and lose. A rally stage shows as your way to the finish.
+- **Opponents:** the cars around you on track with their gap in seconds, or the race order.
+- **Radar:** the cars beside you.
+- **Flags and pit limiter:** fills its tile with the colour of the flag.
+- **Tyres**, **Fuel and battery**, **Timing and sectors**, **Lap times** and **Stints**.
+
+**Track map:** in Assetto Corsa, the drawing comes from the game's own files. Everywhere else, DashHub draws the track during your first clean lap, then keeps it on this PC for next time. A lap that the game invalidates, or with a trip to the pits or a jump, doesn't count. Forza Horizon doesn't say which track you're on, so its map isn't kept for next time. BeamNG.drive has no map.
+
+**Fuel:** the use per lap is the average of your last five full laps. Out laps, in laps, laps that don't count and laps behind the safety car are left out. **Laps of fuel to keep** is added to the fuel to put in. In a timed race, the number of laps left is worked out from your own pace, so it can be one lap off. If you are a lap down, your race ends sooner than DashHub thinks and the fuel to add is too high by that lap. F1 cars can't refuel, so nothing to add shows there. In a car with virtual energy, the laps left follow whichever runs out first.
+
+**Gap to your best lap:** the usual one compares you with your best valid lap since you got on track, at the same place on the track. It appears after your first full lap. On a rally stage, it compares you with your best run on that stage with the same car, as long as you keep playing. When the game has a delta of its own, you can pick it too, as **Game's delta**.
+
+**Sectors:** green is your own best and yellow is slower. Purple is the best of your class, so it only shows in games that share the times of the others, or when you drive alone.
+
+### Smoothness
+
+**Updates** sets how often the needles, the speed and the rev lights move: 10, 20, 30 or 60 times a second. 20 is the default and moves smoothly, because the screen fills in between two updates. 60 is quicker to react and uses more battery. Tyres, fuel and times keep their own slower pace, and a screen only receives what its page shows.
+
+DashHub listens to the game only while a screen shows one of these widgets, or while an automation or another part of your setup uses its values. If you filled in **Also send it to port**, it keeps listening so the other program gets everything. Nothing leaves this PC, except to your own screens.
+
+### Pages that follow the car or the track
+
+Every value below works in the **Value**, **Gauge** and **Stat** widgets as `{simracing.car}`, in the rules of a button and in automations. In **Automations and APIs**, use one as the condition that opens a page or a profile. For example:
+
+- `simracing.on` is true: open your racing page when a race starts.
+- `simracing.game` is `acc`: the page made for Competizione.
+- `simracing.car_id` is `ferrari_296_gt3`, or `simracing.car_class` is `GT3`: the page of that car or class.
+- `simracing.track_id` is `spa`: the notes you keep for that track.
+- `simracing.session` is `qualifying`: the big delta instead of the fuel.
+
+To know the exact text for your car or track, put `{simracing.car_id}` and `{simracing.track_id}` in a **Value** tile and drive.
+
+### Every value
+
+A name is always there, and empty (`null` in HTML) when the game doesn't give it. Speeds, temperatures, pressures and volumes follow the units of the settings. A screen receives a group only when its page uses it.
+
+| Group | Names |
+| --- | --- |
+| `simracing` | `on`, `status` (off, driving, paused, replay, watching), `demo`, `game` (ac, acc, ace, acr, iracing, lmu, raceroom, ams2, pc2, f1, forza, horizon, dr2, beamng), `title` |
+| | `car`, `car_id`, `car_class`, `track`, `track_id`, `layout`, `length` (metres), `session` (practice, qualifying, race, hotlap, time_attack, drift, drag, stage, cruise), `driver` |
+| | `position`, `cars`, `class_position`, `class_cars`, `gap` and `gap_behind` (seconds) |
+| | `lap`, `laps`, `laps_to_go`, `time_left`, `distance_left` (metres, in a stage), `last`, `best`, `valid`, `lap_kind` (out, in), `sectors` (how many), `driver_time_left` |
+| | `flag` (yellow, blue, white, green, red, black, orange, checkered, penalty, sc, vsc, formation, slippery), `yellow_sectors`, `pit` (limiter, lane), `pits`, `pits_to_do`, `incidents`, `warnings`, `penalties`, `beside` (left, right, both, two_left, two_right), `aid` (drs, overtake), `aid_on` |
+| | `unit`, `temp`, `pressure`, `volume` (the units of the settings), `problem` |
+| `simracing_live` | `gear`, `speed`, `rpm`, `lights` (0 to 15), `shift`, `time`, `delta` (to your best lap), `delta_last` (to the lap before), `delta_game`, `predicted`, `spot` (0 to 1 along the lap), `throttle`, `brake`, `clutch`, `steer` (-100 to 100), `boost` |
+| `simracing_motion` | `g_lateral`, `g_longitudinal`, `g_vertical`, `x`, `y` (metres, as on the map), `heading` (degrees). The side a positive `g_lateral` points to depends on the game. |
+| `simracing_car` | `max_rpm`, `shift_rpm`, `max_boost`, `tc`, `tc_cut`, `tc_on`, `abs`, `abs_on`, `map`, `bias` (front, in %), `water`, `oil`, `oil_pressure`, `damage` (%), `lights`, `wiper`, `tyre_set`, `power`, `torque` |
+| `simracing_tyres` | `compound`, `age`, `stop` (true when they date from your last stop), `cold`, `hot`, `low`, `high`, then `fl`, `fr`, `rl` and `rr`, and the same four in `wheels`. Each has `temp`, `inner`, `middle`, `outer`, `surface`, `pressure`, `wear` (%), `brake` and `heat` (1 is ideal, in Assetto Corsa EVO). Example: `simracing_tyres.fl.pressure`. |
+| `simracing_fuel` | `level`, `unit`, `percent`, `capacity`, `per_lap`, `last_lap`, `laps`, `margin` (laps to spare), `to_finish`, `add`, `battery` (%), `energy` (virtual energy, in %) |
+| `simracing_sectors` | `number`, `now` and `last` (lists of `time` and `mark`: best, own, slow, or empty on a lap that doesn't count), `best`, `ideal` |
+| `simracing_weather` | `air`, `track`, `sky`, `rain`, `rain_10` and `rain_30` (in ten and thirty minutes), `rain_percent`, `wetness` (1 to 7, iRacing), `grip`, `grip_level`, `wind` |
+| `simracing_cars` | `me`, `classes` and `list`. Each car has `id`, `me`, `number`, `driver`, `short`, `car`, `class`, `color`, `position`, `class_position`, `lap`, `laps_ahead`, `to_leader` and `laps_down` (races only), `spot`, `gap`, `metres`, `pit`, `pace`, `last`, `best`, `compound`. |
+| `simracing_spots` | `me`, `heading` and `cars`, ten times a second: one `[id, x, y, spot]` for each car |
+| `simracing_track` | `id`, `name`, `layout`, `length`, `closed`, `source` (file, learned), `learning` (%), `box` (`[x, y, width, height]`), `path` (an SVG path in metres), `points` (`[x, y, spot]`), `sectors`, `corners` (`[name, start, end]`) |
+| `simracing_laps` | the last 30 laps: `[number, seconds, 1 or 0 when it doesn't count, "out", "in" or null]` |
+| `simracing_stints` | one entry for each stint: `n`, `laps`, `time`, `best`, `average` |
+| `simracing_raw` | everything else the game holds, under the game's own fields. Put `{simracing_raw}` in a **Value** tile to look at it. It can change with the game, and it's only sent while something reads it. |
+
+View-only screens don't see the names of the drivers.
+
+### A custom HTML dash
+
+Paste this in an **HTML** widget. It shows the gear, the speed, the delta and the track with every car on it, takes the colour of your car or class, and flashes blue at the shift point. `dashhub.on` runs again each time one of the values you name changes, up to 60 times a second, and nothing is drawn twice. Write each name in full and between quotes, since that's how DashHub knows which values to send.
+
+```html
+<style>
+  #dash { display: grid; grid-template: 1fr auto / 1fr 1fr; gap: 3%; height: 100%; box-sizing: border-box; padding: 4%; border-top: 1.5vh solid var(--team, var(--accent)); font-variant-numeric: tabular-nums; }
+  #gear { font: 700 min(58vh, 30vw) / 1 system-ui; text-align: center; }
+  #dash.shift #gear { color: #4a7dff; }
+  #map { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+  #map path { fill: none; stroke: var(--text-2); stroke-width: 6; vector-effect: non-scaling-stroke; }
+  #map circle { fill: var(--text); }
+  #map .me { fill: var(--team, var(--accent)); }
+  #low { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 600 min(9vh, 5vw) system-ui; }
+</style>
+<div id="dash">
+  <div id="gear"></div>
+  <svg id="map"><path /><g></g></svg>
+  <div id="low"><span id="speed"></span><span id="delta"></span><span id="where"></span></div>
+</div>
+<script>
+  // One colour per car or per class. Read simracing.car_id on a Value tile to know yours.
+  const TEAMS = { ferrari_296_gt3: "#e0202a", GT4: "#4a90ff" };
+  const $ = (id) => document.getElementById(id);
+  const road = document.querySelector("#map path"), cars = document.querySelector("#map g");
+  let drawn, spots;
+
+  dashhub.on((s) => {
+    const dash = $("dash");
+    dash.classList.toggle("shift", s["simracing_live.shift"] === true);
+    $("gear").textContent = s["simracing_live.gear"] ?? "-";
+    $("speed").textContent = `${s["simracing_live.speed"] ?? "-"} ${s["simracing.unit"] === "mph" ? "mph" : "km/h"}`;
+    const delta = s["simracing_live.delta"];
+    $("delta").textContent = delta == null ? "" : (delta > 0 ? "+" : "") + delta.toFixed(2);
+    $("where").textContent = s["simracing.track"] ?? "";
+    const team = TEAMS[s["simracing.car_id"]] ?? TEAMS[s["simracing.car_class"]];
+    team ? dash.style.setProperty("--team", team) : dash.style.removeProperty("--team");
+
+    // The drawing of the track changes with the track, so it is only set when it is a new one
+    const path = s["simracing_track.path"], box = s["simracing_track.box"];
+    if (path !== drawn) {
+      drawn = path;
+      road.setAttribute("d", path ?? "");
+      if (box) $("map").setAttribute("viewBox", `${box[0] - 60} ${box[1] - 60} ${box[2] + 120} ${box[3] + 120}`);
+    }
+    // The cars move ten times a second: [id, x, y, share of the lap]
+    const list = s["simracing_spots.cars"] ?? [], me = s["simracing_spots.me"], now = JSON.stringify(list);
+    if (now === spots) return;
+    spots = now;
+    while (cars.children.length < list.length) cars.append(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+    [...cars.children].forEach((dot, i) => {
+      const [id, x, y] = list[i] ?? [];
+      dot.style.display = x == null ? "none" : "";
+      if (x == null) return;
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+      dot.setAttribute("r", id === me ? 32 : 20);
+      dot.setAttribute("class", id === me ? "me" : "");
+    });
+  });
+</script>
+```
+
+Set **Demo drive** to a GT race to try it without a game.
 
 ## Mail
 
@@ -477,6 +872,32 @@ Shows what plays on Kodi, with its artwork, and play/pause, next, previous and s
 3. Add the **Kodi player** widget.
 
 DashHub needs Kodi 18 or later.
+
+## Sonarr and Radarr
+
+Follows your library of series (Sonarr) and films (Radarr): what comes out soon, what is on the way, what was just added and what is missing. You can connect both apps or only one.
+
+1. In Sonarr, open **Settings → General** and copy the **API Key**. Anyone with this key can control the app, so keep it like a password.
+2. In **Editor → Extensions → Sonarr and Radarr**, turn it on and pick the address in the list. The list shows the app if DashHub finds it on this PC or on the server you already entered for the other app. Otherwise, type the address you open in your browser, like `http://192.168.1.10:8989`, or `http://192.168.1.10/sonarr` if it has something after the port.
+3. Paste the key and save. Do the same for Radarr, which usually answers on port 7878.
+4. Add a widget:
+   - **Coming up** shows the episodes of the next two weeks and the films of the next two months, as posters, a list or a week calendar. A check mark means it's already in your library.
+   - **On the way** shows each download with its progress and time left. Stuck ones come first, with the reason. Tap the widget to check again, or to remove a stuck download and let the app look for another one.
+   - **Recently added** shows the latest episodes and films in your library.
+   - **Missing** counts what you follow and don't have yet. Tap it to search for one title or for everything.
+   - **Library health** shows the warnings of both apps, and can refresh your library.
+
+Turn on **Banner when something is added** to be told when an episode or a film reaches your library. Buttons and automations can also search for a missing title, search for everything missing or refresh the apps, and a value widget or an automation can use `arr.queue`, `arr.stuck`, `arr.missing`, `arr.warnings` or `arr.out_today`.
+
+A few things to know:
+
+- The app only looks at its downloads once a minute, so the progress moves in steps.
+- DashHub reads the queue every 30 seconds and the other lists every 10 minutes, or as soon as something is added.
+- Radarr counts films that aren't out yet as missing. They come last in the list, marked **Not out yet**.
+- After you remove a stuck download, the app only searches for another one if **Redownload Failed** is on in its **Settings → Download Clients**.
+- If your server uses a certificate you made yourself, turn on **Accept a self-signed certificate** in the advanced settings.
+
+DashHub only talks to your own Sonarr and Radarr, and the keys stay on this PC. Posters go through DashHub, so screens never see the address or the keys. View-only screens don't see the reasons and warnings, which can name folders.
 
 ## Games and Steam
 
@@ -582,6 +1003,31 @@ Shows how many DNS queries your ad blocker handled and blocked, and pauses block
 
 The counts cover the period your blocker shows on its own dashboard, usually the last 24 hours. The password stays on this PC and only goes to your blocker. For a blocker outside your home, use an address that starts with `https`, so the password can't be read on the way. Pi-hole 5 and older aren't supported, since their API is gone in version 6.
 
+## qBittorrent and Transmission
+
+Shows what your download client is doing, on your PC or NAS: total speed, time left, the progress of each download, what just finished and the free disk space. Pause everything or one torrent, slow it all down during a call or a game, add a magnet link, and get a banner when a download ends.
+
+1. Turn on remote access in your client:
+   - **qBittorrent**: open **Tools → Options → WebUI** and tick **Web User Interface (Remote control)**. Note the port (8080 unless you changed it) and set a user name and password. With qBittorrent 5.2 or later, you can also click **Generate API key** under **Authentication** and copy the key.
+   - **Transmission**: open **Preferences → Remote** and tick **Allow remote access**. The port is 9091 unless you changed it. If you set a user name and password there, note them. From another PC, also allow the address of the PC DashHub runs on.
+2. In **Editor → Extensions → Downloads (qBittorrent and Transmission)**, turn it on and pick your **Download client**.
+3. Open the **Address** list. A client running on the same computer as DashHub is already in it. For a NAS or another PC, type the address you open its web page at, like `http://192.168.1.20:8080`.
+4. Paste the **API key**, or enter the **User name** and **Password**. Leave them all empty if the web page opens without asking.
+5. Add the **Downloads** widget. On a large tile, each download is a bar that fills up, with **Pause all** and **Slow mode** below. On a small tile, the whole tile fills up. Tap it for the full list, where you can pause or remove one torrent and paste a magnet link.
+
+There are also four actions for buttons and automations:
+
+- **Pause or resume downloads**, for all of them or the torrent you pick. Finished torrents keep sharing.
+- **Slow mode** turns on the alternative speed limits set in your client. Transmission calls this turtle mode.
+- **Add a magnet link**.
+- **Remove a torrent** keeps the files on the disk, unless you turn on **Also delete the files**.
+
+By default, the banner at the end of a download appears while a page or an automation uses the extension. Set **Tell me when a download ends** to **Always** to get it without a widget. A banner needs a screen that is connected.
+
+qBittorrent and Transmission can lock out a computer that sends too many wrong passwords. DashHub tries a refused password once, then waits until you save the settings again. If qBittorrent says you are banned, wait an hour or restart it.
+
+The password and the key stay on this PC and only go to your client. Names of downloads are hidden on view-only screens. If your client is outside your home, use an address that starts with `https`. If your own client has a certificate that browsers warn about, turn on **Accept a self-signed certificate**. DashHub shows up to 40 downloads and the 12 latest finished ones, works with qBittorrent 4.1 or later and Transmission 3.00 or later, and only adds magnet links, not `.torrent` files.
+
 ## Proxmox VE
 
 Lists the virtual machines and containers of a Proxmox VE server or cluster, with their state, CPU and memory, and starts, shuts down or reboots them.
@@ -593,6 +1039,40 @@ Lists the virtual machines and containers of a Proxmox VE server or cluster, wit
 5. Add the **Proxmox guests** widget. Tap it to see every guest with **Start**, or **Reboot** and **Shut down**, which ask for a second tap. **Start or stop a Proxmox guest** is also an action for buttons, with **Stop now** for a guest that won't shut down.
 
 The token stays on this PC and only goes to your server. Starting and stopping are marked as sensitive: on a page you import, these buttons stay off until you approve them. Templates are left out.
+
+## NAS (Synology, TrueNAS, Unraid)
+
+Shows up to four NAS: free space, state of each volume, temperature and health of each disk, processor, memory, network speed and alerts. It can also restart or shut down a Synology or a TrueNAS.
+
+First prepare an account or a key on the NAS, made only for DashHub:
+
+- **Synology (DSM 7).** In DSM, open **Control Panel → User & Group → Create** and make an account named `dashhub` with a long password. Put it in the **administrators** group, because DSM shows its disks to nobody else. On the next pages, choose **No access** for every shared folder and **Deny** for every application. DashHub can't type a 2-step code, so leave 2-step sign-in off for this account. If DSM asks every administrator for one, take this account out of that rule under **Control Panel → Security → Account**.
+- **TrueNAS (25.04 or newer).** Open **Credentials → Users** and add a user with the **Readonly Admin** role. Sign in as that user, open the menu at the top right, then **My API Keys → Add**, and copy the key: TrueNAS shows it only once. The **Restart** and **Shut down** buttons need the **Full Admin** role instead.
+- **Unraid (7.2 or newer).** Open **Settings → Management Access → API Keys**, create a key with the **Viewer** role and copy it.
+
+Then, in DashHub:
+
+1. Turn on **NAS** in **Editor → Extensions** and choose the brand for **NAS 1**.
+2. Pick the NAS in the **Address** list, or type its address, like `192.168.1.20`. If you open it with another port in your browser, paste the whole address, like `https://192.168.1.20:5051`.
+3. Enter the account and its password for a Synology, the user and the key for a TrueNAS, or the key for an Unraid.
+4. A NAS usually comes with a certificate that only it vouches for. If the address is your own NAS on your home network, tick **Accept a self-signed certificate**.
+5. NAS 2 to 4 are under **Advanced options**.
+
+There are three widgets. **NAS overview** shows one NAS, or all of them in a list, with the front of the machine and one light per disk. **NAS volumes** shows how full each volume or pool is. **NAS disks** shows each disk with its temperature. When there isn't room for everything, the ones that need a look come first. Tap a widget for the details, the apps and the two power buttons, which ask for a second tap. **Restart or shut down a NAS** is also an action for buttons, and it is marked as sensitive: on a page you import, it stays off until you approve it.
+
+A banner shows once for a damaged volume, a failing or hot disk, or a volume that is almost full. The limits (90 % and 55 °C, 15 °C more for an SSD) are under **Advanced options**. DashHub only looks while a screen shows a NAS. To be told the rest of the time, turn on **Keep checking when no widget shows a NAS**: it then looks every half hour while a screen is on.
+
+Good to know:
+
+- While a widget is shown, DashHub reads the disks every minute, which can keep them from going to sleep. Leave the widget off a page that stays on all night if you want your disks to rest.
+- Unraid has no way to let another app restart it or shut it down, so it has no power buttons.
+- Apps and containers are listed for TrueNAS and Unraid, not for Synology.
+- A NAS that refuses the password is asked again after half an hour, so that it doesn't block your PC. Save the settings to try at once.
+- If a Synology did block it, open **Control Panel → Security → Protection** in DSM and remove your PC from the block list.
+
+The password and the keys stay on this PC and only go to your NAS. DashHub signs out of DSM two minutes after the last look. Nothing goes to an online service, and the serial numbers never reach your screens.
+
+For buttons and automations: `nas.ok`, `nas.trouble` (how many NAS have a problem), `nas.online`, `nas.list.0.pct` (space used), `nas.list.0.temp`, `nas.list.0.health`…
 
 ## Grafana
 

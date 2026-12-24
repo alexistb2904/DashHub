@@ -81,8 +81,9 @@ DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen othe
 - Music, with lyrics synced word by word
 - Discord: who's talking, mute, deafen, a text channel
 - Your audio mixer as faders: SteelSeries Sonar, Windows volume, Discord output
-- Streaming: OBS and Streamlabs scenes, Twitch chat, alerts for follows and subs
-- Your PC: apps, power keys, CPU and GPU load
+- Streaming: OBS and Streamlabs scenes, Twitch, Kick and YouTube chat, alerts for follows and subs
+- Your PC: apps, windows and saved window layouts, power keys, CPU and GPU load
+- Sim racing: a live dash for F1, Forza, Assetto Corsa and iRacing
 - Buttons and macros: a hotkey, an app, a command, or several actions in a row
 
 The full list is in [Apps and devices](docs/INTEGRATIONS.md).
@@ -93,13 +94,13 @@ The full list is in [Apps and devices](docs/INTEGRATIONS.md).
 
 <img src="docs/media/christmas/extensions.webp" alt="An advent calendar with the icon of an app behind each door, under a sign that reads: 50+ extensions" width="100%">
 
-Spotify, Twitch, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, OpenRGB, Steam, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
+Spotify, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, GitLab, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
 
 ### Build every page yourself
 
 <img src="docs/media/christmas/editor.webp" alt="The DashHub editor with its widget library, a page and the settings of the music player. The player widget is lifted off the page, and a phone shows the same page" width="100%">
 
-Drag a widget in, resize it, point a key at a hotkey or an app, and the screen updates while you edit. A key can run several actions in a row and branch on a condition. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md).
+Drag a widget in, resize it, point a key at a hotkey or an app, and the screen updates while you edit. A key can run several actions in a row and branch on a condition. The page catalogue also has ready-made profiles for gaming, streaming, sim racing, office work, music and the smart home, and for programs such as Photoshop, Premiere Pro, After Effects, DaVinci Resolve, Blender, Figma, VS Code, PowerPoint and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md).
 
 ### Automate your PC and your home
 
@@ -166,7 +167,7 @@ Then put it on a screen: install the [Android app](docs/ANDROID.md), cast to a N
 | [Android Companion](docs/ANDROID.md)              | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC         |
 | [AI agents](docs/AI_AGENTS.md)                    | What the Hub shows for each agent, and how to install the hooks                                    |
 | [Link Discord](docs/DISCORD.md)                   | Creating the small Discord app DashHub needs, step by step                                         |
-| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Streamlabs, Twitch, YouTube, Spotify, Home Assistant, Google Home, lights, network, batteries |
+| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Twitch, Kick, YouTube, Spotify, Home Assistant, lights, work apps, sim racing, windows, NAS   |
 | [The editor](docs/EDITOR.md)                      | Pages, profiles, sequences, importing and exporting a profile                                      |
 | [Privacy and security](docs/PRIVACY.md)           | Who can connect, view or control access, and what data leaves the PC                               |
 | [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits                                                         |

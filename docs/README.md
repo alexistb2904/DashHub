@@ -7,7 +7,7 @@
 | [ANDROID.md](ANDROID.md)           | The Android Companion app: pairing, dedicated tablet mode, USB and ADB         |
 | [AI_AGENTS.md](AI_AGENTS.md)       | Following AI coding agents from the Hub and installing their hooks             |
 | [DISCORD.md](DISCORD.md)           | Linking Discord, step by step                                                  |
-| [INTEGRATIONS.md](INTEGRATIONS.md) | Every other app and device: streaming, music, smart home, network, batteries   |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Every other app and device: streaming, music, smart home, work, NAS, windows   |
 | [EDITOR.md](EDITOR.md)             | The editor, profiles, sequences, import and export                             |
 | [STREAMDECK.md](STREAMDECK.md)     | Elgato Stream Deck keys: setup, the Elgato app, what was tested                |
 | [PRIVACY.md](PRIVACY.md)           | Who can connect, and what data leaves the PC                                   |

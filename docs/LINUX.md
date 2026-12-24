@@ -64,6 +64,7 @@ On Arch and Manjaro, the build needs `webkit2gtk-4.1 libayatana-appindicator lib
 | Apps                                               | the `.desktop` entries of your menu, Flatpak included. An app shows as open when its process runs                                |
 | Lock, sleep, shut down, restart, sign out          | systemd-logind, and KDE or GNOME for a clean sign-out                                                                            |
 | Screen off, show desktop, close window, screenshot | KDE (KWin, Spectacle, kscreen-doctor), or GNOME and X11 equivalents                                                              |
+| Move windows, window layouts, open windows         | X11, and KDE, Sway or Hyprland on Wayland. GNOME on Wayland needs the [Window Calls](https://extensions.gnome.org/extension/4724/window-calls/) extension. See [Windows and layouts](INTEGRATIONS.md#windows-and-layouts) |
 | Keyboard and mouse                                 | a virtual device on `/dev/uinput`, so it works on Wayland. Shortcuts follow your keyboard layout (AZERTY, QWERTZ…)               |
 | Keyboard and mouse triggers                        | the event devices in `/dev/input`, with the optional rule above. Not tried on a real desktop yet, only the reading code was tested |
 | Now playing                                        | MPRIS: Spotify, Firefox, Chrome, VLC and any other player that shows up in your desktop's media controls                         |

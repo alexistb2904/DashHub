@@ -33,7 +33,7 @@ Every file in `docs/` and what it is for. AI agents: start with the `ai/` files,
 | [EDITOR.md](EDITOR.md)                         | The editor, profiles, sequences, import and export                                |
 | [AI_AGENTS.md](AI_AGENTS.md)                   | Following AI coding agents from the Hub and installing their hooks                |
 | [DISCORD.md](DISCORD.md)                       | Linking Discord, step by step                                                     |
-| [INTEGRATIONS.md](INTEGRATIONS.md)             | Every other app and device: streaming, music, smart home, network, batteries      |
+| [INTEGRATIONS.md](INTEGRATIONS.md)             | Every other app and device: streaming, music, smart home, work, NAS, windows      |
 | [ACTIVITY.md](ACTIVITY.md)                     | Local activity tracking, widgets, privacy and automations                         |
 | [STREAMDECK.md](STREAMDECK.md)                 | Elgato Stream Deck keys: setup, the Elgato app, what was tested                   |
 | [STREAMDECK_TEST_FR.md](STREAMDECK_TEST_FR.md) | Test protocol for the Stream Deck build, in French, for testers with the hardware |
