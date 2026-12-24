@@ -1,0 +1,279 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Downloads",
+    "icon": "qbittorrent",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "torrents-1",
+        "type": "torrents.downloads",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 10,
+        "requires": "torrents",
+        "buttons": true,
+        "finished": true
+      },
+      {
+        "id": "torrents-2",
+        "type": "gauge",
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 1,
+        "requires": "torrents",
+        "label": "All downloads",
+        "path": "torrents.percent",
+        "max": 100,
+        "unit": "%",
+        "alert": 101
+      },
+      {
+        "id": "torrents-3",
+        "type": "value",
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 3,
+        "requires": "torrents",
+        "label": "Uploading",
+        "icon": "arrow-up",
+        "text": "{torrents.up_mb} MB/s"
+      },
+      {
+        "id": "torrents-4",
+        "type": "clock",
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      {
+        "id": "torrents-5",
+        "type": "button",
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "requires": "torrents",
+        "label": "Slow for a call",
+        "icon": "walk",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "torrents.slow",
+            "what": "on"
+          }
+        ]
+      },
+      {
+        "id": "torrents-6",
+        "type": "button",
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "requires": "torrents",
+        "label": "Full speed",
+        "icon": "rocket",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "torrents.slow",
+            "what": "off"
+          }
+        ]
+      },
+      {
+        "id": "torrents-7",
+        "type": "button",
+        "x": 8,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "requires": "torrents",
+        "label": "Pause Ubuntu",
+        "icon": "pause",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "torrents.pause",
+            "torrent": "7777777777777777777777777777777777777771",
+            "what": "pause"
+          }
+        ]
+      },
+      {
+        "id": "torrents-8",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "requires": "torrents",
+        "label": "Resume open movies",
+        "icon": "play",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "torrents.pause",
+            "torrent": "7777777777777777777777777777777777777776",
+            "what": "resume"
+          }
+        ]
+      },
+      {
+        "id": "torrents-9",
+        "type": "button",
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 2,
+        "requires": "torrents",
+        "label": "Get Cosmos Laundromat",
+        "icon": "download",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "torrents.add",
+            "link": "magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056&dn=Cosmos+Laundromat"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "torrents": {
+      "connected": true,
+      "problem": "",
+      "kind": "qbittorrent",
+      "down": 14100000,
+      "up": 2400000,
+      "down_mb": 14.1,
+      "up_mb": 2.4,
+      "slow": false,
+      "free": 1840000000000,
+      "total": 6,
+      "downloading": 3,
+      "paused": false,
+      "faults": 0,
+      "percent": 59,
+      "eta": 1020
+    },
+    "torrents_list": [
+      {
+        "id": "7777777777777777777777777777777777777771",
+        "name": "ubuntu-26.04-desktop-amd64.iso",
+        "state": "downloading",
+        "percent": 82,
+        "size": 6100000000,
+        "down": 8600000,
+        "eta": 120
+      },
+      {
+        "id": "7777777777777777777777777777777777777772",
+        "name": "Big Buck Bunny 4K",
+        "state": "downloading",
+        "percent": 46,
+        "size": 2300000000,
+        "down": 3100000,
+        "eta": 420
+      },
+      {
+        "id": "7777777777777777777777777777777777777773",
+        "name": "Night of the Living Dead (1968)",
+        "state": "downloading",
+        "percent": 27,
+        "size": 4200000000,
+        "down": 2400000,
+        "eta": 1260
+      },
+      {
+        "id": "7777777777777777777777777777777777777774",
+        "name": "debian-13.2.0-amd64-netinst.iso",
+        "state": "stalled",
+        "percent": 12,
+        "size": 780000000,
+        "down": 0,
+        "eta": null
+      },
+      {
+        "id": "7777777777777777777777777777777777777775",
+        "name": "Fedora Workstation 44",
+        "state": "queued",
+        "percent": 0,
+        "size": 2600000000,
+        "down": 0,
+        "eta": null
+      },
+      {
+        "id": "7777777777777777777777777777777777777776",
+        "name": "Blender Open Movies",
+        "state": "paused",
+        "percent": 71,
+        "size": 18400000000,
+        "down": 0,
+        "eta": null
+      }
+    ],
+    "torrents_done": [
+      {
+        "id": "7777777777777777777777777777777777777714",
+        "name": "Sintel 4K",
+        "size": 3900000000
+      },
+      {
+        "id": "7777777777777777777777777777777777777715",
+        "name": "archlinux-2026.12.01-x86_64.iso",
+        "size": 1400000000
+      },
+      {
+        "id": "7777777777777777777777777777777777777716",
+        "name": "Nosferatu (1922)",
+        "size": 2700000000
+      },
+      {
+        "id": "7777777777777777777777777777777777777717",
+        "name": "Tears of Steel 4K",
+        "size": 6300000000
+      }
+    ]
+  },
+  "routes": {
+    "/p/torrents/list": [
+      {
+        "value": "7777777777777777777777777777777777777771",
+        "label": "ubuntu-26.04-desktop-amd64.iso",
+        "group": "Downloads"
+      },
+      {
+        "value": "7777777777777777777777777777777777777772",
+        "label": "Big Buck Bunny 4K",
+        "group": "Downloads"
+      },
+      {
+        "value": "7777777777777777777777777777777777777773",
+        "label": "Night of the Living Dead (1968)",
+        "group": "Downloads"
+      },
+      {
+        "value": "7777777777777777777777777777777777777774",
+        "label": "debian-13.2.0-amd64-netinst.iso",
+        "group": "Downloads"
+      },
+      {
+        "value": "7777777777777777777777777777777777777775",
+        "label": "Fedora Workstation 44",
+        "group": "Downloads"
+      },
+      {
+        "value": "7777777777777777777777777777777777777776",
+        "label": "Blender Open Movies",
+        "group": "Downloads"
+      }
+    ]
+  }
+}

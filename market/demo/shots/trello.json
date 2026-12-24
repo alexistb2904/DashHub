@@ -1,0 +1,510 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Trello",
+    "icon": "trello",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "tre-1",
+        "type": "trello.board",
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 10,
+        "requires": "trello",
+        "board": "",
+        "labels": true,
+        "where": true
+      },
+      {
+        "id": "tre-2",
+        "type": "value",
+        "x": 9,
+        "y": 0,
+        "w": 2,
+        "h": 3,
+        "requires": "trello",
+        "label": "Overdue",
+        "icon": "alert",
+        "text": "{trello.overdue}"
+      },
+      {
+        "id": "tre-3",
+        "type": "value",
+        "x": 11,
+        "y": 0,
+        "w": 2,
+        "h": 3,
+        "requires": "trello",
+        "label": "Today",
+        "icon": "clock",
+        "text": "{trello.due_today}"
+      },
+      {
+        "id": "tre-4",
+        "type": "value",
+        "x": 13,
+        "y": 0,
+        "w": 3,
+        "h": 3,
+        "requires": "trello",
+        "label": "This week",
+        "icon": "calendar",
+        "text": "{trello.this_week}"
+      },
+      {
+        "id": "tre-5",
+        "type": "trello.board",
+        "x": 9,
+        "y": 3,
+        "w": 7,
+        "h": 5,
+        "requires": "trello",
+        "board": "b2",
+        "labels": true,
+        "where": false
+      },
+      {
+        "id": "tre-6",
+        "type": "button",
+        "x": 9,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "Open Shop launch",
+        "icon": "cart",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "https://trello.com/b/shop-launch"
+          }
+        ]
+      },
+      {
+        "id": "tre-7",
+        "type": "button",
+        "x": 13,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "label": "Open Kitchen build",
+        "icon": "home",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "https://trello.com/b/kitchen-build"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "trello": {
+      "connected": true,
+      "cards": [
+        {
+          "id": "c1",
+          "name": "Answer the packaging quote",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "Waiting",
+          "due": 1796230800.0,
+          "group": "overdue",
+          "overdue": true,
+          "labels": [
+            {
+              "name": "",
+              "color": "red"
+            }
+          ],
+          "url": "https://boards.example/c1"
+        },
+        {
+          "id": "c2",
+          "name": "Photograph the blue mugs",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "Doing",
+          "due": 1796337000.0,
+          "group": "today",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "purple"
+            },
+            {
+              "name": "",
+              "color": "sky"
+            }
+          ],
+          "url": "https://boards.example/c2"
+        },
+        {
+          "id": "c3",
+          "name": "Order the worktop samples",
+          "board_id": "b2",
+          "board": "Kitchen build",
+          "list": "To do",
+          "due": 1796338740.0,
+          "group": "today",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "orange"
+            }
+          ],
+          "url": "https://boards.example/c3"
+        },
+        {
+          "id": "c4",
+          "name": "Write the shipping page",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "Doing",
+          "due": 1796400000.0,
+          "group": "week",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "blue"
+            }
+          ],
+          "url": "https://boards.example/c4"
+        },
+        {
+          "id": "c5",
+          "name": "Electrician visit",
+          "board_id": "b2",
+          "board": "Kitchen build",
+          "list": "Booked",
+          "due": 1796457600.0,
+          "group": "week",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "green"
+            },
+            {
+              "name": "",
+              "color": "yellow"
+            }
+          ],
+          "url": "https://boards.example/c5"
+        },
+        {
+          "id": "c6",
+          "name": "Test the checkout on a phone",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "To do",
+          "due": 1796641200.0,
+          "group": "week",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "blue"
+            },
+            {
+              "name": "",
+              "color": "red"
+            }
+          ],
+          "url": "https://boards.example/c6"
+        },
+        {
+          "id": "c7",
+          "name": "Choose the wall colour",
+          "board_id": "b2",
+          "board": "Kitchen build",
+          "list": "Ideas",
+          "due": 1796749200.0,
+          "group": "week",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "pink"
+            }
+          ],
+          "url": "https://boards.example/c7"
+        },
+        {
+          "id": "c8",
+          "name": "Send the launch newsletter",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "To do",
+          "due": 1797062400.0,
+          "group": "later",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "purple"
+            }
+          ],
+          "url": "https://boards.example/c8"
+        },
+        {
+          "id": "c9",
+          "name": "Oven delivery",
+          "board_id": "b2",
+          "board": "Kitchen build",
+          "list": "Booked",
+          "due": 1797318000.0,
+          "group": "later",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "green"
+            }
+          ],
+          "url": "https://boards.example/c9"
+        },
+        {
+          "id": "c10",
+          "name": "Plan the opening week",
+          "board_id": "b1",
+          "board": "Shop launch",
+          "list": "Ideas",
+          "due": 1797584400.0,
+          "group": "later",
+          "overdue": false,
+          "labels": [
+            {
+              "name": "",
+              "color": "sky"
+            },
+            {
+              "name": "",
+              "color": "lime"
+            }
+          ],
+          "url": "https://boards.example/c10"
+        }
+      ],
+      "by_board": {
+        "b1": [
+          {
+            "id": "c1",
+            "name": "Answer the packaging quote",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "Waiting",
+            "due": 1796230800.0,
+            "group": "overdue",
+            "overdue": true,
+            "labels": [
+              {
+                "name": "",
+                "color": "red"
+              }
+            ],
+            "url": "https://boards.example/c1"
+          },
+          {
+            "id": "c2",
+            "name": "Photograph the blue mugs",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "Doing",
+            "due": 1796337000.0,
+            "group": "today",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "purple"
+              },
+              {
+                "name": "",
+                "color": "sky"
+              }
+            ],
+            "url": "https://boards.example/c2"
+          },
+          {
+            "id": "c4",
+            "name": "Write the shipping page",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "Doing",
+            "due": 1796400000.0,
+            "group": "week",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "blue"
+              }
+            ],
+            "url": "https://boards.example/c4"
+          },
+          {
+            "id": "c6",
+            "name": "Test the checkout on a phone",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "To do",
+            "due": 1796641200.0,
+            "group": "week",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "blue"
+              },
+              {
+                "name": "",
+                "color": "red"
+              }
+            ],
+            "url": "https://boards.example/c6"
+          },
+          {
+            "id": "c8",
+            "name": "Send the launch newsletter",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "To do",
+            "due": 1797062400.0,
+            "group": "later",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "purple"
+              }
+            ],
+            "url": "https://boards.example/c8"
+          },
+          {
+            "id": "c10",
+            "name": "Plan the opening week",
+            "board_id": "b1",
+            "board": "Shop launch",
+            "list": "Ideas",
+            "due": 1797584400.0,
+            "group": "later",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "sky"
+              },
+              {
+                "name": "",
+                "color": "lime"
+              }
+            ],
+            "url": "https://boards.example/c10"
+          }
+        ],
+        "b2": [
+          {
+            "id": "c3",
+            "name": "Order the worktop samples",
+            "board_id": "b2",
+            "board": "Kitchen build",
+            "list": "To do",
+            "due": 1796338740.0,
+            "group": "today",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "orange"
+              }
+            ],
+            "url": "https://boards.example/c3"
+          },
+          {
+            "id": "c5",
+            "name": "Electrician visit",
+            "board_id": "b2",
+            "board": "Kitchen build",
+            "list": "Booked",
+            "due": 1796457600.0,
+            "group": "week",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "green"
+              },
+              {
+                "name": "",
+                "color": "yellow"
+              }
+            ],
+            "url": "https://boards.example/c5"
+          },
+          {
+            "id": "c7",
+            "name": "Choose the wall colour",
+            "board_id": "b2",
+            "board": "Kitchen build",
+            "list": "Ideas",
+            "due": 1796749200.0,
+            "group": "week",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "pink"
+              }
+            ],
+            "url": "https://boards.example/c7"
+          },
+          {
+            "id": "c9",
+            "name": "Oven delivery",
+            "board_id": "b2",
+            "board": "Kitchen build",
+            "list": "Booked",
+            "due": 1797318000.0,
+            "group": "later",
+            "overdue": false,
+            "labels": [
+              {
+                "name": "",
+                "color": "green"
+              }
+            ],
+            "url": "https://boards.example/c9"
+          }
+        ]
+      },
+      "count": 10,
+      "overdue": 1,
+      "due_today": 2,
+      "this_week": 4
+    }
+  },
+  "routes": {
+    "/p/trello/widget-boards": [
+      {
+        "value": "",
+        "label": "Boards"
+      },
+      {
+        "value": "b1",
+        "label": "Shop launch"
+      },
+      {
+        "value": "b2",
+        "label": "Kitchen build"
+      }
+    ]
+  }
+}

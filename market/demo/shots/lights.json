@@ -1,0 +1,389 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "Lights",
+  "icon": "lightbulb",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "w1",
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 10,
+    "requires": "lights",
+    "type": "lights.list",
+    "title": ""
+   },
+   {
+    "id": "w2",
+    "x": 6,
+    "y": 0,
+    "w": 2,
+    "h": 6,
+    "requires": "lights",
+    "type": "slider",
+    "label": "Desk",
+    "icon": "lightbulb",
+    "control": "lights.brightness",
+    "light": "a"
+   },
+   {
+    "id": "w3",
+    "x": 8,
+    "y": 0,
+    "w": 2,
+    "h": 6,
+    "requires": "lights",
+    "type": "slider",
+    "label": "Panels",
+    "icon": "palette",
+    "control": "lights.brightness",
+    "light": "b"
+   },
+   {
+    "id": "w4",
+    "x": 10,
+    "y": 0,
+    "w": 2,
+    "h": 6,
+    "requires": "lights",
+    "type": "slider",
+    "label": "Ceiling",
+    "icon": "lightbulb",
+    "control": "lights.brightness",
+    "light": "d"
+   },
+   {
+    "id": "w5",
+    "x": 12,
+    "y": 0,
+    "w": 2,
+    "h": 6,
+    "requires": "lights",
+    "type": "slider",
+    "label": "Keyboard",
+    "icon": "keyboard",
+    "control": "lights.brightness",
+    "light": "e"
+   },
+   {
+    "id": "w6",
+    "x": 14,
+    "y": 0,
+    "w": 2,
+    "h": 6,
+    "requires": "lights",
+    "type": "slider",
+    "label": "Shelf",
+    "icon": "sparkle",
+    "control": "lights.brightness",
+    "light": "f"
+   },
+   {
+    "id": "w7",
+    "x": 6,
+    "y": 6,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Desk strip",
+    "icon": "lightbulb",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "a",
+      "mode": "toggle"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Desk strip",
+      "conds": [
+       {
+        "path": "lights.on.a",
+        "op": "true"
+       }
+      ],
+      "active": true
+     }
+    ]
+   },
+   {
+    "id": "w8",
+    "x": 8,
+    "y": 6,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Wall panels",
+    "icon": "palette",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "b",
+      "mode": "toggle"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Wall panels",
+      "conds": [
+       {
+        "path": "lights.on.b",
+        "op": "true"
+       }
+      ],
+      "active": true
+     }
+    ]
+   },
+   {
+    "id": "w9",
+    "x": 10,
+    "y": 6,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Reading lamp",
+    "icon": "moon",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "c",
+      "mode": "toggle"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Reading lamp",
+      "conds": [
+       {
+        "path": "lights.on.c",
+        "op": "true"
+       }
+      ],
+      "active": true
+     }
+    ]
+   },
+   {
+    "id": "w10",
+    "x": 12,
+    "y": 6,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Ceiling",
+    "icon": "sun",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "d",
+      "mode": "toggle"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Ceiling",
+      "conds": [
+       {
+        "path": "lights.on.d",
+        "op": "true"
+       }
+      ],
+      "active": true
+     }
+    ]
+   },
+   {
+    "id": "w11",
+    "x": 14,
+    "y": 6,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Keyboard",
+    "icon": "keyboard",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "e",
+      "mode": "toggle"
+     }
+    ],
+    "rules": [
+     {
+      "name": "Keyboard",
+      "conds": [
+       {
+        "path": "lights.on.e",
+        "op": "true"
+       }
+      ],
+      "active": true
+     }
+    ]
+   },
+   {
+    "id": "w12",
+    "x": 6,
+    "y": 8,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Sunset",
+    "icon": "fire",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.color",
+      "light": "b",
+      "color": "#ff8800"
+     }
+    ]
+   },
+   {
+    "id": "w13",
+    "x": 8,
+    "y": 8,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Ocean",
+    "icon": "drop",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.color",
+      "light": "b",
+      "color": "#2277ff"
+     }
+    ]
+   },
+   {
+    "id": "w14",
+    "x": 10,
+    "y": 8,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Forest",
+    "icon": "leaf",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.color",
+      "light": "b",
+      "color": "#33aa55"
+     }
+    ]
+   },
+   {
+    "id": "w15",
+    "x": 12,
+    "y": 8,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "Warm white",
+    "icon": "sun",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.white",
+      "light": "a",
+      "kelvin": 2700
+     }
+    ]
+   },
+   {
+    "id": "w16",
+    "x": 14,
+    "y": 8,
+    "w": 2,
+    "h": 2,
+    "requires": "lights",
+    "type": "button",
+    "label": "All off",
+    "icon": "power",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "lights.light",
+      "light": "all",
+      "mode": "off"
+     }
+    ]
+   }
+  ]
+ },
+ "state": {
+  "lights": {
+   "connected": true,
+   "on": {
+    "a": true,
+    "b": true,
+    "c": false,
+    "d": true,
+    "e": true,
+    "f": true
+   },
+   "brightness": {
+    "a": 0.8,
+    "b": 1,
+    "c": 0,
+    "d": 0.55,
+    "e": 0.7,
+    "f": 0.4
+   },
+   "names": {
+    "a": "Desk strip",
+    "b": "Wall panels",
+    "c": "Reading lamp",
+    "d": "Ceiling",
+    "e": "Keyboard",
+    "f": "Shelf strip"
+   },
+   "brands": {
+    "a": "Govee",
+    "b": "Nanoleaf",
+    "c": "WiZ",
+    "d": "LIFX",
+    "e": "OpenRGB",
+    "f": "Govee"
+   },
+   "colors": {
+    "a": true,
+    "b": true,
+    "c": false,
+    "d": true,
+    "e": true,
+    "f": true
+   },
+   "whites": {
+    "a": true,
+    "b": false,
+    "c": true,
+    "d": true,
+    "e": false,
+    "f": true
+   }
+  }
+ }
+}

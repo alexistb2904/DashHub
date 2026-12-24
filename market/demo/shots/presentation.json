@@ -1,0 +1,127 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Presentation",
+    "icon": "monitor",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "pre-1",
+        "type": "presentation.remote",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 7,
+        "requires": "presentation",
+        "minutes": 20
+      },
+      {
+        "id": "pre-2",
+        "type": "clock",
+        "x": 10,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      {
+        "id": "pre-3",
+        "type": "goal",
+        "x": 10,
+        "y": 3,
+        "w": 6,
+        "h": 4,
+        "requires": "presentation",
+        "label": "Slides shown",
+        "icon": "layers",
+        "path": "presentation.slide",
+        "goal": 24
+      },
+      {
+        "id": "pre-4",
+        "type": "button",
+        "x": 0,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "presentation",
+        "label": "Previous slide",
+        "icon": "prev",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "presentation.previous"
+          }
+        ]
+      },
+      {
+        "id": "pre-5",
+        "type": "button",
+        "x": 3,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "presentation",
+        "label": "Black screen",
+        "icon": "eye-off",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "presentation.black"
+          }
+        ]
+      },
+      {
+        "id": "pre-6",
+        "type": "button",
+        "x": 6,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "presentation",
+        "label": "Reset the timer",
+        "icon": "timer",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "presentation.stop_timer"
+          }
+        ]
+      },
+      {
+        "id": "pre-7",
+        "type": "button",
+        "x": 9,
+        "y": 7,
+        "w": 7,
+        "h": 3,
+        "requires": "presentation",
+        "label": "Next slide",
+        "icon": "next",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "presentation.next"
+          }
+        ],
+        "bg": "#6b1a22"
+      }
+    ]
+  },
+  "state": {
+    "presentation": {
+      "app": "powerpoint",
+      "slide": 7,
+      "slides": 24,
+      "black": false,
+      "can_black": true,
+      "notes": "Start with the question from the front row last year: why does a screen need a mouse?\n\nShow the before and after photo. Leave it up for a few seconds, no talking.\n\nThe three numbers to say out loud: 40 desks, 6 weeks, 1 cable.\n\nThen hand over to Mika for the demo.",
+      "timer": {
+        "ends": 1796422008000.0,
+        "left": null,
+        "total": 1200,
+        "over": false
+      }
+    }
+  }
+}

@@ -1,0 +1,464 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "Work call",
+  "icon": "webcam",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "w1",
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 5,
+    "requires": "meetings",
+    "type": "meetings.controls",
+    "app": "auto"
+   },
+   {
+    "id": "w2",
+    "x": 0,
+    "y": 5,
+    "w": 5,
+    "h": 5,
+    "requires": "notes",
+    "type": "notes.list",
+    "list": "Agenda",
+    "show": "checklist"
+   },
+   {
+    "id": "w3",
+    "x": 5,
+    "y": 5,
+    "w": 5,
+    "h": 3,
+    "requires": "calendar",
+    "type": "calendar.next",
+    "expand": true
+   },
+   {
+    "id": "w4",
+    "x": 5,
+    "y": 8,
+    "w": 5,
+    "h": 2,
+    "requires": "system",
+    "type": "system.stats",
+    "metrics": [
+     "cpu",
+     "ram"
+    ]
+   },
+   {
+    "id": "w5",
+    "x": 10,
+    "y": 0,
+    "w": 3,
+    "h": 7,
+    "requires": "windows",
+    "type": "slider",
+    "label": "Volume",
+    "icon": "volume",
+    "control": "windows.volume"
+   },
+   {
+    "id": "w6",
+    "x": 13,
+    "y": 0,
+    "w": 3,
+    "h": 7,
+    "requires": "discord",
+    "type": "slider",
+    "label": "Speakers",
+    "icon": "headphones",
+    "control": "discord.output"
+   },
+   {
+    "id": "w7",
+    "x": 10,
+    "y": 7,
+    "w": 6,
+    "h": 3,
+    "type": "clock"
+   }
+  ]
+ },
+ "state": {
+  "calendar": {
+   "configured": true,
+   "events": [
+    {
+     "id": "e1",
+     "title": "Weekly studio call",
+     "start": 1796419800,
+     "end": 1796423400,
+     "all_day": false,
+     "day": "2026-12-04",
+     "days": null,
+     "location": "Zoom",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": true
+    },
+    {
+     "id": "e2",
+     "title": "Farmers market",
+     "start": 1796459400,
+     "end": 1796464800,
+     "all_day": false,
+     "day": "2026-12-05",
+     "days": null,
+     "location": "Old harbor",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e3",
+     "title": "Climbing with Theo",
+     "start": 1796479200,
+     "end": 1796486400,
+     "all_day": false,
+     "day": "2026-12-05",
+     "days": null,
+     "location": "North Wall gym",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e4",
+     "title": "Family lunch",
+     "start": 1796556600,
+     "end": 1796567400,
+     "all_day": false,
+     "day": "2026-12-06",
+     "days": null,
+     "location": "",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e5",
+     "title": "Sprint planning",
+     "start": 1796634000,
+     "end": 1796637600,
+     "all_day": false,
+     "day": "2026-12-07",
+     "days": null,
+     "location": "Room 4B",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e6",
+     "title": "Design review",
+     "start": 1796648400,
+     "end": 1796652000,
+     "all_day": false,
+     "day": "2026-12-07",
+     "days": null,
+     "location": "",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e7",
+     "title": "Dentist",
+     "start": 1796715000,
+     "end": 1796717700,
+     "all_day": false,
+     "day": "2026-12-08",
+     "days": null,
+     "location": "12 Mill Street",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e8",
+     "title": "Product demo",
+     "start": 1796828400,
+     "end": 1796832000,
+     "all_day": false,
+     "day": "2026-12-09",
+     "days": null,
+     "location": "",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    }
+   ],
+   "next": {
+    "id": "e2",
+    "title": "Farmers market",
+    "start": 1796459400,
+    "end": 1796464800,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "Old harbor",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   "current": {
+    "id": "e1",
+    "title": "Weekly studio call",
+    "start": 1796419800,
+    "end": 1796423400,
+    "all_day": false,
+    "day": "2026-12-04",
+    "days": null,
+    "location": "Zoom",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": true
+   },
+   "now": true,
+   "today_count": 1,
+   "minutes_to_next": 636,
+   "count": 8,
+   "days": 7,
+   "today": "2026-12-04",
+   "offset": 3600,
+   "month": {
+    "2026-12-04": 1,
+    "2026-12-05": 2,
+    "2026-12-06": 1,
+    "2026-12-07": 2,
+    "2026-12-08": 1,
+    "2026-12-09": 1,
+    "2026-12-01": 2,
+    "2026-12-02": 1,
+    "2026-12-12": 1,
+    "2026-12-15": 3,
+    "2026-12-18": 1,
+    "2026-12-24": 2,
+    "2026-12-25": 1
+   },
+   "months": {
+    "cal-personal": {
+     "2026-12-04": 1,
+     "2026-12-05": 2,
+     "2026-12-06": 1,
+     "2026-12-07": 2,
+     "2026-12-08": 1,
+     "2026-12-09": 1,
+     "2026-12-01": 2,
+     "2026-12-02": 1,
+     "2026-12-12": 1,
+     "2026-12-15": 3,
+     "2026-12-18": 1,
+     "2026-12-24": 2,
+     "2026-12-25": 1
+    },
+    "cal-work": {}
+   },
+   "today_counts": {
+    "cal-personal": 1,
+    "cal-work": 1
+   },
+   "updated": 1796421120,
+   "offline": false,
+   "problem": "",
+   "calendars": [
+    {
+     "name": "Personal",
+     "ok": true
+    },
+    {
+     "name": "Work",
+     "ok": true
+    }
+   ]
+  },
+  "calendar_events": [
+   {
+    "id": "e1",
+    "title": "Weekly studio call",
+    "start": 1796419800,
+    "end": 1796423400,
+    "all_day": false,
+    "day": "2026-12-04",
+    "days": null,
+    "location": "Zoom",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": true
+   },
+   {
+    "id": "e2",
+    "title": "Farmers market",
+    "start": 1796459400,
+    "end": 1796464800,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "Old harbor",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e3",
+    "title": "Climbing with Theo",
+    "start": 1796479200,
+    "end": 1796486400,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "North Wall gym",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e4",
+    "title": "Family lunch",
+    "start": 1796556600,
+    "end": 1796567400,
+    "all_day": false,
+    "day": "2026-12-06",
+    "days": null,
+    "location": "",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e5",
+    "title": "Sprint planning",
+    "start": 1796634000,
+    "end": 1796637600,
+    "all_day": false,
+    "day": "2026-12-07",
+    "days": null,
+    "location": "Room 4B",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e6",
+    "title": "Design review",
+    "start": 1796648400,
+    "end": 1796652000,
+    "all_day": false,
+    "day": "2026-12-07",
+    "days": null,
+    "location": "",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e7",
+    "title": "Dentist",
+    "start": 1796715000,
+    "end": 1796717700,
+    "all_day": false,
+    "day": "2026-12-08",
+    "days": null,
+    "location": "12 Mill Street",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e8",
+    "title": "Product demo",
+    "start": 1796828400,
+    "end": 1796832000,
+    "all_day": false,
+    "day": "2026-12-09",
+    "days": null,
+    "location": "",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   }
+  ],
+  "meetings": {
+   "in_call": true,
+   "app": "zoom",
+   "mic": true,
+   "camera": true
+  },
+  "notes": {
+   "lists": {
+    "agenda": {
+     "name": "Agenda",
+     "note": "",
+     "items": [
+      {
+       "id": "a0",
+       "text": "Ship date for the new map",
+       "done": true
+      },
+      {
+       "id": "a1",
+       "text": "Who reviews the lighting?",
+       "done": false
+      },
+      {
+       "id": "a2",
+       "text": "Budget for sound",
+       "done": false
+      },
+      {
+       "id": "a3",
+       "text": "Next demo",
+       "done": false
+      }
+     ],
+     "left": 3
+    }
+   },
+   "left": 3
+  }
+ },
+ "routes": {
+  "/p/notes/lists": []
+ }
+}

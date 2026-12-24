@@ -1,0 +1,783 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "Markets",
+  "icon": "chart",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "w1",
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 5,
+    "requires": "markets",
+    "type": "markets.watch",
+    "assets": [
+     {
+      "value": "crypto:bitcoin",
+      "label": "Bitcoin (BTC)"
+     }
+    ]
+   },
+   {
+    "id": "w2",
+    "x": 0,
+    "y": 5,
+    "w": 4,
+    "h": 5,
+    "requires": "markets",
+    "type": "markets.watch",
+    "assets": [
+     {
+      "value": "crypto:ethereum",
+      "label": "Ethereum (ETH)"
+     }
+    ]
+   },
+   {
+    "id": "w3",
+    "x": 4,
+    "y": 5,
+    "w": 4,
+    "h": 5,
+    "requires": "markets",
+    "type": "markets.watch",
+    "assets": [
+     {
+      "value": "crypto:solana",
+      "label": "Solana (SOL)"
+     }
+    ]
+   },
+   {
+    "id": "w4",
+    "x": 8,
+    "y": 0,
+    "w": 8,
+    "h": 7,
+    "requires": "markets",
+    "type": "markets.watch",
+    "assets": [
+     {
+      "value": "crypto:bitcoin",
+      "label": "Bitcoin (BTC)"
+     },
+     {
+      "value": "crypto:ethereum",
+      "label": "Ethereum (ETH)"
+     },
+     {
+      "value": "crypto:solana",
+      "label": "Solana (SOL)"
+     },
+     {
+      "value": "crypto:cardano",
+      "label": "Cardano (ADA)"
+     },
+     {
+      "value": "crypto:litecoin",
+      "label": "Litecoin (LTC)"
+     },
+     {
+      "value": "crypto:dogecoin",
+      "label": "Dogecoin (DOGE)"
+     }
+    ]
+   },
+   {
+    "id": "w5",
+    "x": 8,
+    "y": 7,
+    "w": 8,
+    "h": 3,
+    "type": "clock"
+   }
+  ]
+ },
+ "state": {
+  "markets": {
+   "currency": "usd",
+   "stocks_need_key": false,
+   "problem": null,
+   "assets": {
+    "crypto_bitcoin": {
+     "value": "crypto:bitcoin",
+     "kind": "crypto",
+     "name": "Bitcoin",
+     "symbol": "BTC",
+     "price": 67250.5,
+     "change": 2.35,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 65670.1133
+      },
+      {
+       "time": "01:00",
+       "price": 66120.3298
+      },
+      {
+       "time": "02:00",
+       "price": 66017.905
+      },
+      {
+       "time": "03:00",
+       "price": 66159.0522
+      },
+      {
+       "time": "04:00",
+       "price": 66495.6945
+      },
+      {
+       "time": "05:00",
+       "price": 66225.6839
+      },
+      {
+       "time": "06:00",
+       "price": 65936.6764
+      },
+      {
+       "time": "07:00",
+       "price": 66124.604
+      },
+      {
+       "time": "08:00",
+       "price": 65989.6684
+      },
+      {
+       "time": "09:00",
+       "price": 65669.7854
+      },
+      {
+       "time": "10:00",
+       "price": 65971.9169
+      },
+      {
+       "time": "11:00",
+       "price": 66288.7549
+      },
+      {
+       "time": "12:00",
+       "price": 66201.5955
+      },
+      {
+       "time": "13:00",
+       "price": 66528.3509
+      },
+      {
+       "time": "14:00",
+       "price": 67057.7727
+      },
+      {
+       "time": "15:00",
+       "price": 66991.1977
+      },
+      {
+       "time": "16:00",
+       "price": 66951.4309
+      },
+      {
+       "time": "17:00",
+       "price": 67267.7659
+      },
+      {
+       "time": "18:00",
+       "price": 67092.2976
+      },
+      {
+       "time": "19:00",
+       "price": 66689.2584
+      },
+      {
+       "time": "20:00",
+       "price": 66827.3809
+      },
+      {
+       "time": "21:00",
+       "price": 66861.0016
+      },
+      {
+       "time": "22:00",
+       "price": 66550.1105
+      },
+      {
+       "time": "23:00",
+       "price": 66775.2025
+      },
+      {
+       "time": "00:00",
+       "price": 67235.5208
+      }
+     ]
+    },
+    "crypto_ethereum": {
+     "value": "crypto:ethereum",
+     "kind": "crypto",
+     "name": "Ethereum",
+     "symbol": "ETH",
+     "price": 3480.12,
+     "change": -1.2,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 3548.9454
+      },
+      {
+       "time": "01:00",
+       "price": 3533.7893
+      },
+      {
+       "time": "02:00",
+       "price": 3532.5375
+      },
+      {
+       "time": "03:00",
+       "price": 3539.4746
+      },
+      {
+       "time": "04:00",
+       "price": 3516.0479
+      },
+      {
+       "time": "05:00",
+       "price": 3496.7165
+      },
+      {
+       "time": "06:00",
+       "price": 3503.3683
+      },
+      {
+       "time": "07:00",
+       "price": 3493.4316
+      },
+      {
+       "time": "08:00",
+       "price": 3477.5299
+      },
+      {
+       "time": "09:00",
+       "price": 3494.0762
+      },
+      {
+       "time": "10:00",
+       "price": 3507.3814
+      },
+      {
+       "time": "11:00",
+       "price": 3498.9973
+      },
+      {
+       "time": "12:00",
+       "price": 3511.3089
+      },
+      {
+       "time": "13:00",
+       "price": 3529.2871
+      },
+      {
+       "time": "14:00",
+       "price": 3514.8388
+      },
+      {
+       "time": "15:00",
+       "price": 3504.173
+      },
+      {
+       "time": "16:00",
+       "price": 3511.3401
+      },
+      {
+       "time": "17:00",
+       "price": 3493.3902
+      },
+      {
+       "time": "18:00",
+       "price": 3468.7873
+      },
+      {
+       "time": "19:00",
+       "price": 3474.5258
+      },
+      {
+       "time": "20:00",
+       "price": 3473.979
+      },
+      {
+       "time": "21:00",
+       "price": 3457.956
+      },
+      {
+       "time": "22:00",
+       "price": 3470.5034
+      },
+      {
+       "time": "23:00",
+       "price": 3490.8031
+      },
+      {
+       "time": "00:00",
+       "price": 3484.1083
+      }
+     ]
+    },
+    "crypto_solana": {
+     "value": "crypto:solana",
+     "kind": "crypto",
+     "name": "Solana",
+     "symbol": "SOL",
+     "price": 162.4,
+     "change": 4.1,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 156.2589
+      },
+      {
+       "time": "01:00",
+       "price": 156.42
+      },
+      {
+       "time": "02:00",
+       "price": 156.9205
+      },
+      {
+       "time": "03:00",
+       "price": 156.0997
+      },
+      {
+       "time": "04:00",
+       "price": 155.713
+      },
+      {
+       "time": "05:00",
+       "price": 156.5679
+      },
+      {
+       "time": "06:00",
+       "price": 156.6195
+      },
+      {
+       "time": "07:00",
+       "price": 156.5091
+      },
+      {
+       "time": "08:00",
+       "price": 157.8561
+      },
+      {
+       "time": "09:00",
+       "price": 158.8271
+      },
+      {
+       "time": "10:00",
+       "price": 158.7438
+      },
+      {
+       "time": "11:00",
+       "price": 159.595
+      },
+      {
+       "time": "12:00",
+       "price": 160.5198
+      },
+      {
+       "time": "13:00",
+       "price": 159.9251
+      },
+      {
+       "time": "14:00",
+       "price": 159.6724
+      },
+      {
+       "time": "15:00",
+       "price": 160.2605
+      },
+      {
+       "time": "16:00",
+       "price": 159.7269
+      },
+      {
+       "time": "17:00",
+       "price": 159.1208
+      },
+      {
+       "time": "18:00",
+       "price": 159.995
+      },
+      {
+       "time": "19:00",
+       "price": 160.4886
+      },
+      {
+       "time": "20:00",
+       "price": 160.3209
+      },
+      {
+       "time": "21:00",
+       "price": 161.463
+      },
+      {
+       "time": "22:00",
+       "price": 162.727
+      },
+      {
+       "time": "23:00",
+       "price": 162.6404
+      },
+      {
+       "time": "00:00",
+       "price": 163.0644
+      }
+     ]
+    },
+    "crypto_cardano": {
+     "value": "crypto:cardano",
+     "kind": "crypto",
+     "name": "Cardano",
+     "symbol": "ADA",
+     "price": 0.6241,
+     "change": 0.8,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 0.6191
+      },
+      {
+       "time": "01:00",
+       "price": 0.6199
+      },
+      {
+       "time": "02:00",
+       "price": 0.616
+      },
+      {
+       "time": "03:00",
+       "price": 0.6146
+      },
+      {
+       "time": "04:00",
+       "price": 0.618
+      },
+      {
+       "time": "05:00",
+       "price": 0.6179
+      },
+      {
+       "time": "06:00",
+       "price": 0.6175
+      },
+      {
+       "time": "07:00",
+       "price": 0.6222
+      },
+      {
+       "time": "08:00",
+       "price": 0.6246
+      },
+      {
+       "time": "09:00",
+       "price": 0.6228
+      },
+      {
+       "time": "10:00",
+       "price": 0.6246
+      },
+      {
+       "time": "11:00",
+       "price": 0.6262
+      },
+      {
+       "time": "12:00",
+       "price": 0.6222
+      },
+      {
+       "time": "13:00",
+       "price": 0.6203
+      },
+      {
+       "time": "14:00",
+       "price": 0.6217
+      },
+      {
+       "time": "15:00",
+       "price": 0.619
+      },
+      {
+       "time": "16:00",
+       "price": 0.6169
+      },
+      {
+       "time": "17:00",
+       "price": 0.6204
+      },
+      {
+       "time": "18:00",
+       "price": 0.622
+      },
+      {
+       "time": "19:00",
+       "price": 0.621
+      },
+      {
+       "time": "20:00",
+       "price": 0.6249
+      },
+      {
+       "time": "21:00",
+       "price": 0.6282
+      },
+      {
+       "time": "22:00",
+       "price": 0.6262
+      },
+      {
+       "time": "23:00",
+       "price": 0.6264
+      },
+      {
+       "time": "00:00",
+       "price": 0.6284
+      }
+     ]
+    },
+    "crypto_litecoin": {
+     "value": "crypto:litecoin",
+     "kind": "crypto",
+     "name": "Litecoin",
+     "symbol": "LTC",
+     "price": 88.35,
+     "change": -0.6,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 88.7411
+      },
+      {
+       "time": "01:00",
+       "price": 88.2186
+      },
+      {
+       "time": "02:00",
+       "price": 88.1438
+      },
+      {
+       "time": "03:00",
+       "price": 88.68
+      },
+      {
+       "time": "04:00",
+       "price": 88.6722
+      },
+      {
+       "time": "05:00",
+       "price": 88.6251
+      },
+      {
+       "time": "06:00",
+       "price": 89.2345
+      },
+      {
+       "time": "07:00",
+       "price": 89.3917
+      },
+      {
+       "time": "08:00",
+       "price": 88.98
+      },
+      {
+       "time": "09:00",
+       "price": 89.0959
+      },
+      {
+       "time": "10:00",
+       "price": 89.1312
+      },
+      {
+       "time": "11:00",
+       "price": 88.4421
+      },
+      {
+       "time": "12:00",
+       "price": 88.1735
+      },
+      {
+       "time": "13:00",
+       "price": 88.3809
+      },
+      {
+       "time": "14:00",
+       "price": 88.0295
+      },
+      {
+       "time": "15:00",
+       "price": 87.8378
+      },
+      {
+       "time": "16:00",
+       "price": 88.4132
+      },
+      {
+       "time": "17:00",
+       "price": 88.6059
+      },
+      {
+       "time": "18:00",
+       "price": 88.4461
+      },
+      {
+       "time": "19:00",
+       "price": 88.9176
+      },
+      {
+       "time": "20:00",
+       "price": 89.2025
+      },
+      {
+       "time": "21:00",
+       "price": 88.7262
+      },
+      {
+       "time": "22:00",
+       "price": 88.6199
+      },
+      {
+       "time": "23:00",
+       "price": 88.7441
+      },
+      {
+       "time": "00:00",
+       "price": 88.1466
+      }
+     ]
+    },
+    "crypto_dogecoin": {
+     "value": "crypto:dogecoin",
+     "kind": "crypto",
+     "name": "Dogecoin",
+     "symbol": "DOGE",
+     "price": 0.1623,
+     "change": 5.4,
+     "currency": "USD",
+     "updated": 1796421210,
+     "chart": [
+      {
+       "time": "00:00",
+       "price": 0.1524
+      },
+      {
+       "time": "01:00",
+       "price": 0.153
+      },
+      {
+       "time": "02:00",
+       "price": 0.1545
+      },
+      {
+       "time": "03:00",
+       "price": 0.1549
+      },
+      {
+       "time": "04:00",
+       "price": 0.1552
+      },
+      {
+       "time": "05:00",
+       "price": 0.1566
+      },
+      {
+       "time": "06:00",
+       "price": 0.157
+      },
+      {
+       "time": "07:00",
+       "price": 0.1564
+      },
+      {
+       "time": "08:00",
+       "price": 0.1569
+      },
+      {
+       "time": "09:00",
+       "price": 0.1572
+      },
+      {
+       "time": "10:00",
+       "price": 0.1564
+      },
+      {
+       "time": "11:00",
+       "price": 0.1565
+      },
+      {
+       "time": "12:00",
+       "price": 0.1575
+      },
+      {
+       "time": "13:00",
+       "price": 0.1574
+      },
+      {
+       "time": "14:00",
+       "price": 0.1577
+      },
+      {
+       "time": "15:00",
+       "price": 0.1593
+      },
+      {
+       "time": "16:00",
+       "price": 0.16
+      },
+      {
+       "time": "17:00",
+       "price": 0.1601
+      },
+      {
+       "time": "18:00",
+       "price": 0.1612
+      },
+      {
+       "time": "19:00",
+       "price": 0.1618
+      },
+      {
+       "time": "20:00",
+       "price": 0.1611
+      },
+      {
+       "time": "21:00",
+       "price": 0.1613
+      },
+      {
+       "time": "22:00",
+       "price": 0.1618
+      },
+      {
+       "time": "23:00",
+       "price": 0.1611
+      },
+      {
+       "time": "00:00",
+       "price": 0.161
+      }
+     ]
+    }
+   }
+  }
+ },
+ "routes": {
+  "/p/markets/search": []
+ }
+}

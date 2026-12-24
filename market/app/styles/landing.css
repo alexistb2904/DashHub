@@ -1734,6 +1734,13 @@
 	transition: transform 240ms var(--arrive);
 }
 
+.home-icon img {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	object-fit: cover;
+}
+
 .home-icon svg {
 	width: 52%;
 	aspect-ratio: 1;

@@ -1,0 +1,463 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "GitLab",
+    "icon": "gitlab",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "gl-1",
+        "type": "gitlab.pipelines",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 7,
+        "requires": "gitlab",
+        "projects": [],
+        "show": "main",
+        "failing_only": false
+      },
+      {
+        "id": "gl-2",
+        "type": "gitlab.merges",
+        "x": 6,
+        "y": 0,
+        "w": 5,
+        "h": 7,
+        "requires": "gitlab",
+        "show": "both",
+        "drafts": true
+      },
+      {
+        "id": "gl-3",
+        "type": "gitlab.todos",
+        "x": 11,
+        "y": 0,
+        "w": 5,
+        "h": 5,
+        "requires": "gitlab"
+      },
+      {
+        "id": "gl-4",
+        "type": "gitlab.issues",
+        "x": 11,
+        "y": 5,
+        "w": 5,
+        "h": 5,
+        "requires": "gitlab"
+      },
+      {
+        "id": "gl-5",
+        "type": "button",
+        "x": 0,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "gitlab",
+        "label": "Retry checkout",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "gitlab.retry",
+            "project": "harborlab/checkout",
+            "branch": "main"
+          }
+        ]
+      },
+      {
+        "id": "gl-6",
+        "type": "button",
+        "x": 2,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "gitlab",
+        "label": "Deploy docs",
+        "icon": "rocket",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "gitlab.run",
+            "project": "harborlab/docs",
+            "branch": "main",
+            "variables": [
+              "DEPLOY=true"
+            ]
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "gl-7",
+        "type": "button",
+        "x": 4,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "gitlab",
+        "label": "Stop api",
+        "icon": "stop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "gitlab.cancel",
+            "project": "harborlab/platform/api",
+            "branch": "main"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "gl-8",
+        "type": "button",
+        "x": 6,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "gitlab",
+        "label": "Test website",
+        "icon": "play",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "gitlab.run",
+            "project": "harborlab/website",
+            "branch": "main",
+            "variables": []
+          }
+        ]
+      },
+      {
+        "id": "gl-9",
+        "type": "button",
+        "x": 8,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "gitlab",
+        "label": "Open merge requests",
+        "icon": "branch",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "gitlab.open",
+            "page": "merges",
+            "project": ""
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "gitlab": {
+      "connected": true,
+      "problem": "",
+      "write": true,
+      "red": 1,
+      "running": 1,
+      "to_review": 3,
+      "todos": 5,
+      "mine": 4,
+      "failing": 1,
+      "issues": 5
+    },
+    "gitlab_pipelines": [
+      {
+        "id": "harborlab/checkout/1041",
+        "project": "harborlab/checkout",
+        "ref": "main",
+        "status": "failed",
+        "title": "",
+        "stages": "ssfkk",
+        "at": "test",
+        "step": 3,
+        "job": "checkout-e2e",
+        "time": 1796420520,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/platform/api/1042",
+        "project": "harborlab/platform/api",
+        "ref": "main",
+        "status": "running",
+        "title": "",
+        "stages": "ssrww",
+        "at": "build",
+        "step": 3,
+        "job": "",
+        "time": 1796421060,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/mobile-app/1038",
+        "project": "harborlab/mobile-app",
+        "ref": "main",
+        "status": "manual",
+        "title": "",
+        "stages": "sssm",
+        "at": "deploy",
+        "step": 4,
+        "job": "",
+        "time": 1796418420,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/website/1036",
+        "project": "harborlab/website",
+        "ref": "main",
+        "status": "success",
+        "title": "Update the pricing table",
+        "stages": "ssss",
+        "at": "",
+        "step": 0,
+        "job": "",
+        "time": 1796415540,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/storefront/1035",
+        "project": "harborlab/storefront",
+        "ref": "main",
+        "status": "success",
+        "title": "Show the delivery date",
+        "stages": "sssss",
+        "at": "",
+        "step": 0,
+        "job": "",
+        "time": 1796413440,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/design-system/1033",
+        "project": "harborlab/design-system",
+        "ref": "main",
+        "status": "success",
+        "title": "Add the date picker",
+        "stages": "sss",
+        "at": "",
+        "step": 0,
+        "job": "",
+        "time": 1796409840,
+        "main": true,
+        "mine": false,
+        "auto": true
+      },
+      {
+        "id": "harborlab/docs/1030",
+        "project": "harborlab/docs",
+        "ref": "main",
+        "status": "success",
+        "title": "Explain the new export",
+        "stages": "ss",
+        "at": "",
+        "step": 0,
+        "job": "",
+        "time": 1796400840,
+        "main": true,
+        "mine": false,
+        "auto": true
+      }
+    ],
+    "gitlab_merges": {
+      "review": [
+        {
+          "id": "harborlab/platform/api!52",
+          "title": "Cache the product list",
+          "draft": false,
+          "updated": 1796419740,
+          "author": "river"
+        },
+        {
+          "id": "harborlab/website!118",
+          "title": "Translate the footer",
+          "draft": false,
+          "updated": 1796413440,
+          "author": "sage"
+        },
+        {
+          "id": "harborlab/mobile-app!87",
+          "title": "Faster cold start on Android",
+          "draft": false,
+          "updated": 1796405640,
+          "author": "juno"
+        }
+      ],
+      "mine": [
+        {
+          "id": "harborlab/checkout!241",
+          "title": "Add dark mode to the settings",
+          "draft": false,
+          "updated": 1796420160,
+          "ci": "success",
+          "state": "ready"
+        },
+        {
+          "id": "harborlab/checkout!240",
+          "title": "Refactor the router",
+          "draft": false,
+          "updated": 1796417940,
+          "ci": "failed",
+          "state": "threads"
+        },
+        {
+          "id": "harborlab/website!119",
+          "title": "New team page",
+          "draft": false,
+          "updated": 1796408640,
+          "ci": "success",
+          "state": "conflict"
+        },
+        {
+          "id": "harborlab/docs!39",
+          "title": "Rewrite the install guide",
+          "draft": true,
+          "updated": 1796397240,
+          "ci": "running",
+          "state": ""
+        }
+      ]
+    },
+    "gitlab_todos": [
+      {
+        "id": "todo/904",
+        "ask": "failed",
+        "title": "Refactor the router",
+        "about": "",
+        "project": "harborlab/checkout",
+        "by": "you",
+        "time": 1796420520,
+        "link": true
+      },
+      {
+        "id": "todo/903",
+        "ask": "review",
+        "title": "Cache the product list",
+        "about": "",
+        "project": "harborlab/platform/api",
+        "by": "river",
+        "time": 1796419740,
+        "link": true
+      },
+      {
+        "id": "todo/902",
+        "ask": "mention",
+        "title": "Can you check the totals?",
+        "about": "",
+        "project": "harborlab/checkout",
+        "by": "sage",
+        "time": 1796416440,
+        "link": true
+      },
+      {
+        "id": "todo/901",
+        "ask": "assigned",
+        "title": "Crash on an empty cart",
+        "about": "",
+        "project": "harborlab/checkout",
+        "by": "juno",
+        "time": 1796403240,
+        "link": true
+      },
+      {
+        "id": "todo/900",
+        "ask": "approved",
+        "title": "Add dark mode to the settings",
+        "about": "",
+        "project": "harborlab/checkout",
+        "by": "river",
+        "time": 1796401440,
+        "link": true
+      }
+    ],
+    "gitlab_issues": [
+      {
+        "id": "harborlab/checkout#317",
+        "title": "Crash on an empty cart",
+        "updated": 1796403240,
+        "due": "2026-12-07"
+      },
+      {
+        "id": "harborlab/platform/api#312",
+        "title": "Add a CSV export",
+        "updated": 1796331240,
+        "due": "2026-12-11"
+      },
+      {
+        "id": "harborlab/website#98",
+        "title": "Typo in the welcome email",
+        "updated": 1796157240,
+        "due": ""
+      },
+      {
+        "id": "harborlab/mobile-app#74",
+        "title": "Keep the cart after an update",
+        "updated": 1796055240,
+        "due": "2026-12-18"
+      },
+      {
+        "id": "harborlab/checkout#301",
+        "title": "Round the tax the same way",
+        "updated": 1795881240,
+        "due": ""
+      }
+    ]
+  },
+  "routes": {
+    "/p/gitlab/projects": [
+      {
+        "value": "harborlab/checkout",
+        "label": "harborlab/checkout",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/platform/api",
+        "label": "harborlab/platform/api",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/mobile-app",
+        "label": "harborlab/mobile-app",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/website",
+        "label": "harborlab/website",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/storefront",
+        "label": "harborlab/storefront",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/design-system",
+        "label": "harborlab/design-system",
+        "icon": "gitlab"
+      },
+      {
+        "value": "harborlab/docs",
+        "label": "harborlab/docs",
+        "icon": "gitlab"
+      }
+    ],
+    "/p/gitlab/branches": [
+      {
+        "value": "main",
+        "label": "main",
+        "icon": "branch"
+      }
+    ]
+  }
+}

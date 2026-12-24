@@ -153,9 +153,13 @@ function Apps({ list }: { list: typeof BRANDS }) {
 						<span
 							className={`home-icon${b.dark ? " dark" : ""}${b.wide ? " wide" : ""}`}
 							style={b.color ? ({ "--brand": b.color } as React.CSSProperties) : undefined}>
-							<svg aria-hidden="true">
-								<use href={`/home/apps.svg#${b.icon}`} />
-							</svg>
+							{b.image ? (
+								<img src={`/home/apps/${b.icon}.webp`} alt="" width="72" height="72" loading="lazy" decoding="async" />
+							) : (
+								<svg aria-hidden="true">
+									<use href={`/home/apps.svg#${b.icon}`} />
+								</svg>
+							)}
 						</span>
 						{b.name}
 					</>

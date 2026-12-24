@@ -37,7 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		filtered ? null : listCards({ sort: "downloads", size: 5 }),
 		filtered ? null : listCards({ sort: "downloads", source: "community", size: 9 }),
 		filtered ? null : listCards({ sort: "likes", size: 12 }),
-		filtered ? null : listCards({ sort: "updated", size: 12 }),
+		filtered ? null : listCards({ sort: "updated", source: "community", size: 12 }),
 	]);
 	return {
 		q,

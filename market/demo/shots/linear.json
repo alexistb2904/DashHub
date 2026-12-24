@@ -1,0 +1,321 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Linear",
+    "icon": "linear",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "linear-1",
+        "type": "linear.issues",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5,
+        "requires": "linear",
+        "source": "mine"
+      },
+      {
+        "id": "linear-2",
+        "type": "linear.inbox",
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 5,
+        "requires": "linear",
+        "unread": false
+      },
+      {
+        "id": "linear-3",
+        "type": "linear.cycle",
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 7,
+        "requires": "linear",
+        "team": "",
+        "mine": false
+      },
+      {
+        "id": "linear-4",
+        "type": "button",
+        "x": 8,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "linear",
+        "label": "To review",
+        "icon": "eye",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "linear.move",
+            "issue": "current",
+            "status": "In Review"
+          }
+        ]
+      },
+      {
+        "id": "linear-5",
+        "type": "button",
+        "x": 10,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "linear",
+        "label": "Done",
+        "icon": "check",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "linear.move",
+            "issue": "current",
+            "status": "Done"
+          }
+        ]
+      },
+      {
+        "id": "linear-6",
+        "type": "button",
+        "x": 12,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "linear",
+        "label": "Urgent",
+        "icon": "alert",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "linear.priority",
+            "issue": "current",
+            "priority": "1"
+          }
+        ]
+      },
+      {
+        "id": "linear-7",
+        "type": "button",
+        "x": 14,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "linear",
+        "label": "Open issue",
+        "icon": "external",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "linear.open",
+            "page": "issue",
+            "issue": "current"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "linear": {
+      "connected": true,
+      "open": 5,
+      "more": false,
+      "doing": 2,
+      "late": 0,
+      "today": 0,
+      "high": 2,
+      "current": "ENG-412",
+      "current_title": "Sync drops the last edit on sleep",
+      "unread": 2,
+      "unread_more": false
+    },
+    "linear_lists": {
+      "mine": {
+        "issues": [
+          {
+            "key": "ENG-412",
+            "title": "Sync drops the last edit on sleep",
+            "kind": "doing",
+            "status": "In Progress",
+            "prio": 4,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "ENG-398",
+            "title": "Move billing webhooks to the queue",
+            "kind": "doing",
+            "status": "In Review",
+            "prio": 3,
+            "due": "2026-12-08",
+            "me": true
+          },
+          {
+            "key": "ENG-421",
+            "title": "Empty state for the new project page",
+            "kind": "todo",
+            "status": "Todo",
+            "prio": 2,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "ENG-433",
+            "title": "Remember the last open tab",
+            "kind": "todo",
+            "status": "Todo",
+            "prio": 2,
+            "me": true
+          },
+          {
+            "key": "ENG-440",
+            "title": "Tidy up the settings menu",
+            "kind": "todo",
+            "status": "Backlog",
+            "prio": 1,
+            "me": true
+          }
+        ],
+        "count": 5,
+        "late": 0,
+        "more": false
+      }
+    },
+    "linear_cycles": {
+      "": {
+        "name": "",
+        "number": 24,
+        "team": "Engineering",
+        "start": 1795463640,
+        "end": 1796673240,
+        "done": 13,
+        "doing": 4,
+        "todo": 4,
+        "count": 21,
+        "more": false,
+        "issues": [
+          {
+            "key": "ENG-412",
+            "title": "Sync drops the last edit on sleep",
+            "kind": "doing",
+            "status": "In Progress",
+            "prio": 4,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "ENG-405",
+            "title": "Speed up large workspaces",
+            "kind": "doing",
+            "status": "In Progress",
+            "prio": 3,
+            "due": "2026-12-08",
+            "who": "mira"
+          },
+          {
+            "key": "ENG-398",
+            "title": "Move billing webhooks to the queue",
+            "kind": "doing",
+            "status": "In Review",
+            "prio": 3,
+            "due": "2026-12-08",
+            "me": true
+          },
+          {
+            "key": "ENG-417",
+            "title": "Export a board as CSV",
+            "kind": "doing",
+            "status": "In Progress",
+            "prio": 2,
+            "who": "tomas"
+          },
+          {
+            "key": "ENG-421",
+            "title": "Empty state for the new project page",
+            "kind": "todo",
+            "status": "Todo",
+            "prio": 2,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "ENG-430",
+            "title": "Document the import format",
+            "kind": "todo",
+            "status": "Todo",
+            "prio": 1,
+            "who": "lena"
+          }
+        ]
+      }
+    },
+    "linear_inbox": [
+      {
+        "id": "note-1",
+        "key": "ENG-412",
+        "title": "Sync drops the last edit on sleep",
+        "cat": "commentsAndReplies",
+        "who": "mira",
+        "at": 1796419740,
+        "n": 1,
+        "unread": true
+      },
+      {
+        "id": "note-2",
+        "key": "ENG-405",
+        "title": "Speed up large workspaces",
+        "cat": "mentions",
+        "who": "tomas",
+        "at": 1796413940,
+        "n": 1,
+        "unread": true
+      },
+      {
+        "id": "note-3",
+        "key": "ENG-421",
+        "title": "Empty state for the new project page",
+        "cat": "assignments",
+        "who": "lena",
+        "at": 1796395240,
+        "n": 1,
+        "unread": false
+      },
+      {
+        "id": "note-4",
+        "key": "ENG-377",
+        "title": "Keyboard shortcut to archive",
+        "cat": "statusChanges",
+        "who": "tomas",
+        "at": 1796390240,
+        "n": 1,
+        "unread": false
+      },
+      {
+        "id": "note-5",
+        "key": "ENG-408",
+        "title": "Larger text on small screens",
+        "cat": "reactions",
+        "who": "mira",
+        "at": 1796369240,
+        "n": 1,
+        "unread": false
+      }
+    ]
+  },
+  "routes": {
+    "/p/linear/teams": [
+      {
+        "value": "",
+        "label": "My team",
+        "icon": "user"
+      }
+    ],
+    "/p/linear/sources": [
+      {
+        "value": "mine",
+        "label": "My open issues",
+        "icon": "user"
+      }
+    ]
+  }
+}

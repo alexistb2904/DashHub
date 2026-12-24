@@ -1,0 +1,535 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Voicemeeter",
+    "icon": "sliders",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "voi-1",
+        "type": "slider",
+        "x": 0,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Mic",
+        "icon": "mic",
+        "control": "voicemeeter.volume",
+        "channel": "strip0"
+      },
+      {
+        "id": "voi-2",
+        "type": "button",
+        "x": 0,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute mic",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "strip0",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-3",
+        "type": "button",
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "To stream",
+        "icon": "broadcast",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip0",
+            "out": "B1"
+          }
+        ]
+      },
+      {
+        "id": "voi-4",
+        "type": "slider",
+        "x": 2,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Guitar",
+        "icon": "music",
+        "control": "voicemeeter.volume",
+        "channel": "strip1"
+      },
+      {
+        "id": "voi-5",
+        "type": "button",
+        "x": 2,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute guitar",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "strip1",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-6",
+        "type": "button",
+        "x": 2,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "To stream",
+        "icon": "broadcast",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip1",
+            "out": "B1"
+          }
+        ]
+      },
+      {
+        "id": "voi-7",
+        "type": "slider",
+        "x": 4,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Console",
+        "icon": "gamepad",
+        "control": "voicemeeter.volume",
+        "channel": "strip2"
+      },
+      {
+        "id": "voi-8",
+        "type": "button",
+        "x": 4,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute console",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "strip2",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-9",
+        "type": "button",
+        "x": 4,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "To stream",
+        "icon": "broadcast",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip2",
+            "out": "B1"
+          }
+        ]
+      },
+      {
+        "id": "voi-10",
+        "type": "slider",
+        "x": 6,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Desktop",
+        "icon": "computer",
+        "control": "voicemeeter.volume",
+        "channel": "strip3"
+      },
+      {
+        "id": "voi-11",
+        "type": "button",
+        "x": 6,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute desktop",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "strip3",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-12",
+        "type": "button",
+        "x": 6,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "To stream",
+        "icon": "broadcast",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip3",
+            "out": "B1"
+          }
+        ]
+      },
+      {
+        "id": "voi-13",
+        "type": "slider",
+        "x": 8,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Chat",
+        "icon": "headphones",
+        "control": "voicemeeter.volume",
+        "channel": "strip4"
+      },
+      {
+        "id": "voi-14",
+        "type": "button",
+        "x": 8,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute chat",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "strip4",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-15",
+        "type": "button",
+        "x": 8,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "To stream",
+        "icon": "broadcast",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip4",
+            "out": "B1"
+          }
+        ]
+      },
+      {
+        "id": "voi-16",
+        "type": "slider",
+        "x": 10,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Headset",
+        "icon": "headphones",
+        "control": "voicemeeter.volume",
+        "channel": "bus0"
+      },
+      {
+        "id": "voi-17",
+        "type": "button",
+        "x": 10,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute headset",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "bus0",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-18",
+        "type": "slider",
+        "x": 12,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Speakers",
+        "icon": "speaker",
+        "control": "voicemeeter.volume",
+        "channel": "bus1"
+      },
+      {
+        "id": "voi-19",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute speakers",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "bus1",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-20",
+        "type": "slider",
+        "x": 14,
+        "y": 0,
+        "w": 2,
+        "h": 6,
+        "requires": "voicemeeter",
+        "label": "Stream",
+        "icon": "broadcast",
+        "control": "voicemeeter.volume",
+        "channel": "bus3"
+      },
+      {
+        "id": "voi-21",
+        "type": "button",
+        "x": 14,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Mute stream",
+        "icon": "volume",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.mute",
+            "channel": "bus3",
+            "op": "toggle"
+          }
+        ],
+        "iconOn": "volume-off",
+        "showLabel": false
+      },
+      {
+        "id": "voi-22",
+        "type": "button",
+        "x": 10,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Desktop on speakers",
+        "icon": "swap",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.route",
+            "channel": "strip3",
+            "out": "A2"
+          }
+        ]
+      },
+      {
+        "id": "voi-23",
+        "type": "button",
+        "x": 12,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "voicemeeter",
+        "label": "Restart audio",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "voicemeeter.restart"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "voicemeeter": {
+      "kind": 2,
+      "outs": [
+        "A1",
+        "A2",
+        "A3",
+        "B1",
+        "B2"
+      ],
+      "strip0": {
+        "label": "Mic",
+        "muted": false,
+        "vol": 0.83,
+        "A1": true,
+        "A2": false,
+        "A3": false,
+        "B1": true,
+        "B2": false
+      },
+      "strip1": {
+        "label": "Guitar",
+        "muted": false,
+        "vol": 0.62,
+        "A1": true,
+        "A2": false,
+        "A3": false,
+        "B1": true,
+        "B2": false
+      },
+      "strip2": {
+        "label": "Console",
+        "muted": true,
+        "vol": 0.7,
+        "A1": true,
+        "A2": false,
+        "A3": false,
+        "B1": false,
+        "B2": false
+      },
+      "strip3": {
+        "label": "Desktop",
+        "muted": false,
+        "vol": 0.76,
+        "A1": true,
+        "A2": false,
+        "A3": false,
+        "B1": true,
+        "B2": false
+      },
+      "strip4": {
+        "label": "Chat",
+        "muted": false,
+        "vol": 0.68,
+        "A1": true,
+        "A2": false,
+        "A3": false,
+        "B1": false,
+        "B2": false
+      },
+      "bus0": {
+        "label": "Headset",
+        "muted": false,
+        "vol": 0.8
+      },
+      "bus1": {
+        "label": "Speakers",
+        "muted": true,
+        "vol": 0.52
+      },
+      "bus3": {
+        "label": "Stream",
+        "muted": false,
+        "vol": 0.74
+      }
+    }
+  },
+  "routes": {
+    "/p/voicemeeter/channels": [
+      {
+        "value": "strip0",
+        "label": "Mic",
+        "group": "Inputs"
+      },
+      {
+        "value": "strip1",
+        "label": "Guitar",
+        "group": "Inputs"
+      },
+      {
+        "value": "strip2",
+        "label": "Console",
+        "group": "Inputs"
+      },
+      {
+        "value": "strip3",
+        "label": "Desktop",
+        "group": "Inputs"
+      },
+      {
+        "value": "strip4",
+        "label": "Chat",
+        "group": "Inputs"
+      },
+      {
+        "value": "bus0",
+        "label": "Headset",
+        "group": "Outputs"
+      },
+      {
+        "value": "bus1",
+        "label": "Speakers",
+        "group": "Outputs"
+      },
+      {
+        "value": "bus3",
+        "label": "Stream",
+        "group": "Outputs"
+      }
+    ]
+  }
+}

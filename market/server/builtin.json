@@ -14,7 +14,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/obs.jpg"
-  ]
+  ],
+  "description": "The OBS page puts your scenes in a grid with the live one lit, next to a mixer with the volume and mute of each audio source. A status tile keeps the stream and recording time, the bitrate and the dropped frames in view, and warns you when frames start to drop. The **Monitor** widget shows the program, the preview or a single source.\n\nYou can press a key to change scene, mute the mic, record, save a replay, show a source, turn on a filter or run a transition. No ready-made key starts a stream, so nobody goes live by accident.\n\n## Connect OBS\n\n1. In OBS 28 or later, open **Tools → WebSocket Server Settings**, tick **Enable WebSocket server** and click **OK**.\n2. In DashHub, turn on **OBS Studio** in **Editor → Extensions**.\n3. If OBS runs on the same PC, leave the password empty: DashHub finds it. For another PC, copy the address and the password from **Show Connect Info**.\n\n[Everything the OBS extension does](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#obs-studio-and-streamlabs-desktop)"
  },
  {
   "slug": "streamlabs",
@@ -30,7 +31,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/streamlabs.jpg"
-  ]
+  ],
+  "description": "You get your scenes, the audio mixer, the stream and recording timers, and the replay buffer. The **Streamlabs alerts** widget keeps the follows, subs, tips and raids of your channel, and the kinds you tick also show as a banner on every screen.\n\nStreamlabs Desktop doesn't let other apps reach filters, hotkeys, profiles or screenshots, so those only exist in the OBS Studio extension.\n\n## Connect Streamlabs Desktop\n\n1. In Streamlabs Desktop, open **Settings → Remote Control**, click **Show details** and turn on the websocket.\n2. Copy the **API Token** shown there into DashHub, under **Editor → Extensions → Streamlabs**.\n3. For alerts, open **Settings → API Settings → API Tokens** on streamlabs.com, copy **Your Socket API Token** and paste it in the same place.\n\n[More about OBS and Streamlabs](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#obs-studio-and-streamlabs-desktop)"
  },
  {
   "slug": "twitch",
@@ -47,7 +49,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/twitch.jpg"
-  ]
+  ],
+  "description": "The chat scrolls on one tile, and you can answer or moderate from it. Your follows, subs, bits and raids line up on another, and you choose which ones also show as a banner on every screen. The **Live** tile keeps the viewers and the time you've been on in view, and smaller ones show the followers or the time before the next ad.\n\nKeys can drop a stream marker, make a clip, push the next ad back 5 minutes, start a poll or a raid, change the title, or turn on a chat mode such as slow or followers only.\n\n## Connect Twitch\n\nIt's free and takes about two minutes. In **Editor → Extensions → Twitch**, open the setup page. It has a copy button for each thing you need to type.\n\n1. Register a small app at [dev.twitch.tv/console](https://dev.twitch.tv/console), with `http://localhost` as the redirect address and **Client Type** set to **Public**.\n2. Paste its **Client ID** in DashHub and save.\n3. Open Twitch from the setup page and allow the code it shows.\n\nAds, polls and channel points need an affiliate or partner channel.\n\n[Each step in detail](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#twitch)"
  },
  {
   "slug": "youtube",
@@ -63,7 +66,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/youtube.jpg"
-  ]
+  ],
+  "description": "During a live stream, the live chat scrolls on one tile and you can answer or moderate from it. Another shows how many people are watching and how long you've been on. Your subscribers can have a tile too, and a key can change the title of the stream or post a message.\n\n## Connect YouTube\n\nGoogle only lets DashHub read your channel through a project you create in your own Google account. It's free and takes about five minutes. The setup page, under **Editor → Extensions → YouTube**, opens each Google page for you.\n\n1. In [Google Cloud](https://console.cloud.google.com), create a project and an OAuth client, then paste its **Client ID** and **Client secret** in DashHub.\n2. Turn on **YouTube Data API v3** for that project.\n3. Sign in with the account of your channel.\n\nGoogle limits how much an app can read in a day, so DashHub only reads your channel while a screen uses it.\n\n[Every click, and the limits Google sets](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#youtube)"
  },
  {
   "slug": "spotify",
@@ -78,7 +82,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/spotify.jpg"
-  ]
+  ],
+  "description": "The player shows the cover, the controls and the lyrics of what plays on your account, even when the music comes from your phone or a speaker. Other tiles hold your playlists and liked songs, a search, the queue and the devices Spotify can play on.\n\nKeys can like the song, add it to a playlist, start an album, shuffle, repeat, skip 30 seconds or move the music to another device. On Windows and macOS you can also start a Jam that friends join by scanning a code on the screen.\n\n## Connect Spotify\n\nOn Windows and macOS, turn **Spotify** on in **Editor → Extensions** with the Spotify app open and signed in. That's all.\n\nOn Linux, pick **Spotify Web API** under **Connection** and follow the guided page. It takes about two minutes, and the account needs Spotify Premium.\n\n[Widgets, actions and the Web API](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#spotify)"
  },
  {
   "slug": "homeassistant",
@@ -94,7 +99,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/homeassistant.jpg"
-  ]
+  ],
+  "description": "**Whole home** shows your rooms in a grid with their temperature and the lights left on, and points out an open window, a leak or a low battery. Tap a room to use its lights, blinds, speakers and thermostat. There are also tiles for a single device, a camera, an alarm, a TV remote, power use and a to-do list.\n\nKeys can turn on a scene, run a script, set a color or ask Assist a question. Your automations can send a banner to every screen, for a doorbell or a finished wash.\n\n## Connect Home Assistant\n\n1. In DashHub, turn on **Home Assistant** in **Editor → Extensions** and enter the address you open it at, like `http://homeassistant.local:8123`.\n2. In Home Assistant, click your name, open **Security** and create a **Long-lived access token**.\n3. Paste the token in DashHub and save.\n\nDashHub only follows the devices your pages use, so a big installation doesn't slow the screens down.\n\n[All the widgets and actions](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#home-assistant)"
  },
  {
   "slug": "hue",
@@ -110,7 +116,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/hue.jpg"
-  ]
+  ],
+  "description": "Each light or room gets a key for on and off, a brightness slider, colors and white temperature. One more key turns on a Hue scene.\n\n## Connect the bridge\n\n1. Turn on **Philips Hue** in **Editor → Extensions**. DashHub looks for the bridge by itself.\n2. Press the round button on top of the bridge when DashHub asks.\n3. Add a light, a room or a scene from the library.\n\nYou don't need a Hue account. If the bridge isn't found, enter its address in the settings.\n\n[More about Hue and Elgato lights](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#philips-hue-and-elgato-lights)"
  },
  {
   "slug": "elgato",
@@ -126,7 +133,8 @@
   "since": "0.2.0",
   "images": [
    "/shots/elgato.jpg"
-  ]
+  ],
+  "description": "Turn a Key Light, Key Light Air, Ring Light or Light Strip on and off, slide its brightness, and set how warm the white is. The Light Strip also takes a color.\n\n## Connect your lights\n\n1. Turn on **Elgato lights** in **Editor → Extensions**.\n2. The lights on your network show up by themselves. If one is missing, enter its IP address, which the Elgato Control Center app shows.\n3. Add a light key or a brightness slider to a page.\n\nNothing has to be plugged into the PC.\n\n[More about Hue and Elgato lights](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#philips-hue-and-elgato-lights)"
  },
  {
   "slug": "network",
@@ -144,7 +152,8 @@
   "since": "0.2.1",
   "images": [
    "/shots/network.jpg"
-  ]
+  ],
+  "description": "List your router, your NAS, a website or anything else that should answer. Each one shows whether it's up, how long it takes to reply and how many checks failed lately. A device is only called down after three failed checks in a row, so one lost reply doesn't raise an alarm.\n\nOne key wakes a sleeping computer and tells you when it answers again. Another tests the speed of your connection.\n\n## Set it up\n\n1. Turn on **Network** in **Editor → Extensions**.\n2. List what to watch, one per line: an IP address, a device name, or an address that starts with `https://`.\n3. To wake a device, add its name and its MAC address under **Devices to wake**, like `NAS AA:BB:CC:DD:EE:FF`.\n\nDashHub can't wake the PC it runs on, since it sleeps with it.\n\n[More about the network checks](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#network-and-wake-on-lan)"
  },
  {
   "slug": "clipboard",
@@ -160,7 +169,8 @@
   "since": "0.2.1",
   "images": [
    "/shots/clipboard.jpg"
-  ]
+  ],
+  "description": "Make a key that copies your address, a canned reply, a picture or a few files, ready to paste. The text can hold live values, such as the song that's playing. Another key clears the clipboard.\n\nDashHub doesn't watch the clipboard unless you turn that on. Even then, screens only learn the type and the length of what it holds. A short preview of the text is a second setting, off by default.\n\n## Set it up\n\n1. Turn on **Clipboard** in **Editor → Extensions**.\n2. Add **Copy text** or **Clear the clipboard** from the library, and type what to copy.\n\n[More about the clipboard](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#clipboard)"
  },
  {
   "slug": "agents",
@@ -176,7 +186,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/agents",
   "images": [
    "/shots/agents.jpg"
-  ]
+  ],
+  "description": "Every running session shows its name and what it's doing right now. When an agent asks for permission, you allow or refuse it from the screen without going back to its window. You can also answer Claude Code's questions, review its plans, and open a session to see the files it changed.\n\nAnother tile shows your Claude and Codex limits and when they reset.\n\n## Connect your agents\n\n1. Open **Editor → Extensions → AI Agents**.\n2. On each agent's card, click **Install hooks**. DashHub keeps a copy of the agent's settings first, and one button puts them back.\n3. Open a new session of the agent. Codex asks you to approve DashHub once.\n\nA request nobody answers goes back to the agent's own window. It's never allowed by default.\n\n[Supported agents and what each one can do](https://github.com/alexistb2904/DashHub/blob/main/docs/AI_AGENTS.md)"
  },
  {
   "slug": "discord",
@@ -191,7 +202,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/discord",
   "images": [
    "/shots/discord.jpg"
-  ]
+  ],
+  "description": "See who's in your voice channel and who's talking, and give each person their own volume. Other tiles show a text channel, the voice channels of a server you can join with a tap, and the Discord soundboard. Keys mute, deafen, leave the call or toggle push to talk.\n\n## Connect Discord\n\nDiscord only talks to apps you create yourself. It's free, takes about two minutes and needs no code.\n\n1. At [discord.com/developers/applications](https://discord.com/developers/applications), click **New Application** and name it DashHub.\n2. Under **OAuth2**, add the redirect `http://localhost`, turn on **Public Client** and save.\n3. Copy the **Client ID** into DashHub, under **Editor → Extensions → Discord**.\n4. Discord asks on your PC whether DashHub can connect. Click **Authorize**.\n\n[The Discord guide](https://dashhub.alexistb.com/docs/discord)"
  },
  {
   "slug": "media",
@@ -206,7 +218,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/media",
   "images": [
    "/shots/media.jpg"
-  ]
+  ],
+  "description": "The player shows the cover, the title and the controls of whatever plays on your PC, from Spotify or a browser to a Windows player. Tap the cover to get the lyrics full screen, sung word by word when the song has that timing.\n\nThe whole interface can take its color from the cover. Play, pause, next and previous also exist as separate keys.\n\n## Set it up\n\n1. **Now playing** is on when you install DashHub.\n2. Add the **Now playing** or the **Lyrics** widget to a page and start a song.\n\nFor lyrics, DashHub sends only the title and the artist, and only when a screen shows them.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
  },
  {
   "slug": "sonar",
@@ -221,7 +234,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sonar",
   "images": [
    "/shots/sonar.jpg"
-  ]
+  ],
+  "description": "Put your SteelSeries Sonar channels side by side as faders: master, game, chat, media, aux and mic. Each one also has a mute key that lights up while it's muted.\n\n## Set it up\n\n1. On Windows, open SteelSeries GG with Sonar turned on.\n2. Turn on **SteelSeries Sonar** in **Editor → Extensions**.\n3. Add the channels you use from the library.\n\nOn Linux, the extension sets the volume of an Arctis headset's channels, and shows its battery and ChatMix.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
  },
  {
   "slug": "notifications",
@@ -235,7 +249,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/notifications",
   "images": [
    "/shots/notifications.jpg"
-  ]
+  ],
+  "description": "Notifications from your PC show as a short banner on the screen, then wait in a list you can filter by app. On Windows and Mac, a tap opens the app that sent one. Your other extensions use the same list, for a finished print or a site that went down.\n\n## Set it up\n\n1. Turn on **Notifications** in **Editor → Extensions**.\n2. Add the **Notifications** widget to a page.\n3. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
  },
  {
   "slug": "battery",
@@ -250,7 +265,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/battery",
   "images": [
    "/shots/battery.jpg"
-  ]
+  ],
+  "description": "One tile lists your wireless mouse, headset, phone and controllers with the charge each one has left, so you plug them in before a match and not during it.\n\nIt reads Bluetooth devices that report their battery, Logitech devices through G HUB, and Xbox and PS5 controllers. Windows only gives four levels for an Xbox controller.\n\n## Set it up\n\n1. Turn on **Batteries** in **Editor → Extensions**.\n2. For Logitech, keep G HUB running.\n3. Add the **Batteries** widget. Pick the devices to show, or leave the list empty to see all the connected ones.\n\n[Where each reading comes from](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#batteries)"
  },
  {
   "slug": "weather",
@@ -263,7 +279,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/weather",
   "images": [
    "/shots/weather.jpg"
-  ]
+  ],
+  "description": "Pick one tile or build a whole weather page: the current conditions, the next hours, the week, the rain expected in the next two hours, the wind, the air quality, sunrise and the moon. A tap opens the full forecast.\n\n## Set it up\n\n1. Turn on **Weather** in **Editor → Extensions**.\n2. Type your city and pick it from the list.\n3. Add a weather widget to a page.\n\nThe forecast comes from Open-Meteo. You need no account and no key.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
  },
  {
   "slug": "api-requests",
@@ -279,7 +296,8 @@
   "repoUrl": "https://github.com/alexistb2904/DashHub/blob/main/server/dashhub/builtin/feeds.py",
   "images": [
    "/shots/api-requests.jpg"
-  ]
+  ],
+  "description": "If a service has a web API, you can put it on a tile without writing an extension: the visitors of your site, the downloads of a release, the price of electricity. You send the request in the editor, click the value you want in the answer, and a figure or a chart shows it.\n\nA key can also send a request, for example to a webhook.\n\n## Your first request\n\n1. In the editor, open **Automations and APIs**, then **API requests**, and create a request.\n2. Paste the address and click **Send**. The answer shows as a tree.\n3. Click the value to keep and choose how often to refresh it.\n4. Add a **Key figure** widget to a page and type the name of your request, like `api.weather`.\n\n[The guide, with examples to copy](https://dashhub.alexistb.com/docs/api-requests)"
  },
  {
   "slug": "habits",
@@ -296,6 +314,890 @@
   "logo": "/logos/habits.svg",
   "images": [
    "/shots/habits.jpg"
-  ]
+  ],
+  "description": "Each habit gets a key. A tap ticks it off for today, and the key counts how many days in a row you've kept it up. If you tapped the wrong one, tap again.\n\nThe **Today's habits** ring fills up as you go, and **Streaks** shows the last 21 weeks, brighter on the days you did more.\n\n## Set it up\n\n1. Open **Editor → Extensions → Habit Streaks** and list your habits, one per line.\n2. Add a **Habit** key for each one, or the whole list in one tile.\n\nThe history stays on your PC. Renaming a habit starts its history over.\n\n[More about Habit Streaks](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#habit-streaks)"
+ },
+ {
+  "slug": "activity",
+  "title": "Activity",
+  "summary": "Shows where your computer time goes: apps, coding projects, games and AI agents, with goals and focus sessions. The history stays on your PC and tracking starts only when you turn it on.",
+  "category": "productivity",
+  "tags": [
+   "screen time",
+   "time tracking",
+   "coding time",
+   "gaming"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/activity",
+  "since": "0.3.5",
+  "images": [
+   "/shots/activity.jpg"
+  ],
+  "description": "See your screen time for the day, the apps you used most, a timeline of what you did when, and how close you are to a daily goal. Developers get their coding time by project, language and Git branch, and the time their AI agents worked. Players get the hours per game, with a limit if they want one.\n\nKeys start and end a focus session, or pause the tracking.\n\n## Set it up\n\n1. Turn on **Activity** in **Editor → Extensions**. Nothing is recorded before that.\n2. Open **Activity** in the widget library and add a report. It fills in as you use the PC.\n3. Pick how much detail to collect, and leave out the apps you don't want counted.\n\nDashHub never saves window titles, keystrokes, screenshots or the content of your files. You choose what your screens may see.\n\n[Reports, privacy and supported systems](https://github.com/alexistb2904/DashHub/blob/main/docs/ACTIVITY.md)"
+ },
+ {
+  "slug": "adblock",
+  "title": "Pi-hole and AdGuard Home",
+  "summary": "How many queries your ad blocker handled and blocked, with a button that pauses blocking for a few minutes when a site breaks.",
+  "category": "system",
+  "tags": [
+   "pi-hole",
+   "adguard",
+   "ad blocker",
+   "dns",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/adblock",
+  "since": "0.4.3",
+  "images": [
+   "/shots/adblock.jpg"
+  ],
+  "description": "The tile shows how many DNS queries your network made, how many were blocked and the share that makes. When a site breaks, its button pauses blocking for 5 minutes, or for as long as you set. Press it again to resume.\n\n## Connect your ad blocker\n\n1. Turn on **Pi-hole and AdGuard Home** in **Editor → Extensions** and pick the one you use.\n2. Enter the address you open its web page at, like `http://192.168.1.2`.\n3. For Pi-hole, make an **app password** under **Settings → Web interface / API** and paste it. For AdGuard Home, enter your user name and password.\n4. Add the **Ad blocking** widget.\n\nPi-hole has to be version 6 or later.\n\n[More about Pi-hole and AdGuard Home](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#pi-hole-and-adguard-home)"
+ },
+ {
+  "slug": "calendar",
+  "title": "Calendar",
+  "summary": "Your agenda from Google Calendar, Outlook or iCloud, a countdown to the next event and a month view. It reads each calendar's private link, so there is nothing to sign in to.",
+  "category": "productivity",
+  "tags": [
+   "calendar",
+   "agenda",
+   "google calendar",
+   "outlook",
+   "icloud"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/calendar",
+  "since": "0.3.7",
+  "images": [
+   "/shots/calendar.jpg"
+  ],
+  "description": "**Agenda** lists your next days, **Next up** counts down to the coming event and **Month** shows which days are busy. A banner comes up 10 minutes before an event, or at the time you choose.\n\n## Connect a calendar\n\n1. Copy the calendar's private link:\n   - Google Calendar: open the calendar's settings, then **Integrate calendar**, and copy **Secret address in iCal format**.\n   - Outlook: open **Shared calendars**, publish the calendar and copy the **ICS** link.\n   - iCloud: share it as a **Public Calendar** and copy the link.\n2. In **Editor → Extensions → Calendar**, add one line per calendar, like `Work | https://…`.\n3. Add a calendar widget to a page.\n\nDashHub can't change your calendar. Anyone who has the link can read it, so keep it to yourself. It stays on your PC and never reaches the screens.\n\n[More about calendars](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#calendar)"
+ },
+ {
+  "slug": "docker",
+  "title": "Docker",
+  "summary": "Your containers with their state, health, CPU and memory, and buttons to restart, stop or start them.",
+  "category": "system",
+  "tags": [
+   "docker",
+   "containers",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/docker",
+  "since": "0.4.3",
+  "images": [
+   "/shots/docker.jpg"
+  ],
+  "description": "Each container shows its state, its health, and the CPU and memory it uses. Tap the list to restart, stop or start one. Restart and stop ask for a second tap, so a stray touch doesn't stop your database.\n\n## Connect Docker\n\n1. Turn on **Docker** in **Editor → Extensions**.\n2. Leave **Docker host** empty for the Docker of this machine. For another machine, enter its address, like `tcp://192.168.1.10:2375`.\n3. Add the **Docker containers** widget.\n\nDocker on a TCP port has no password, so only use it on your home network, ideally behind a socket proxy.\n\n[Linux permissions, socket proxy and DashHub Server](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#docker)"
+ },
+ {
+  "slug": "games",
+  "title": "Steam and game launchers",
+  "summary": "Every game installed on your PC in one library, started with a tap: Steam, Epic Games, GOG, Xbox, Battle.net, EA, Ubisoft and more. Steam can also show which friends are online.",
+  "category": "games",
+  "tags": [
+   "steam",
+   "epic games",
+   "gog",
+   "xbox",
+   "game launcher"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/game_launcher",
+  "since": "0.4.4",
+  "images": [
+   "/shots/games.jpg"
+  ],
+  "description": "Your games fill a page with their covers, sorted by the last one you played. A tap starts the game. **Jump back in** keeps the recent ones at hand, **Random game** picks for you, and **Free on Epic** shows the games Epic gives away.\n\nThe library reads Steam, Epic Games, GOG, Xbox, Heroic, Lutris, the Riot Client, Battle.net, the EA app, Ubisoft Connect, Amazon Games, itch.io and Rockstar Games, plus any program you add yourself. Some launchers are only read on Windows, and Lutris only on Linux.\n\n## Set it up\n\n1. In **Editor → Extensions**, turn on **Game** and the launchers you use.\n2. Add the **Game library** widget, or a key for one game.\n3. To see your Steam friends, get a free key at steamcommunity.com/dev/apikey, paste it in the **Steam** extension with your profile link, and set your friends list to **Public**.\n\nYour library is read from your PC, and nothing about it is sent. If you let DashHub look for missing covers, it asks the stores for them by name.\n\n[Libraries, covers and friends](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#games-and-steam)"
+ },
+ {
+  "slug": "gameservers",
+  "title": "Game servers",
+  "summary": "Who plays on your Minecraft Java and Steam game servers, with the map, the message of the day and the ping.",
+  "category": "games",
+  "tags": [
+   "minecraft",
+   "game server",
+   "counter-strike",
+   "rust",
+   "valheim"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gameservers",
+  "since": "0.4.3",
+  "images": [
+   "/shots/gameservers.jpg"
+  ],
+  "description": "Before you start the game, see who's already on. Each server shows how many people play, the map or the message of the day, and the ping. Tap a server for its details, or hold the widget to check again.\n\nIt works with Minecraft Java and with games that answer Steam's server queries, such as Counter-Strike, Team Fortress, Garry's Mod, Rust and Valheim.\n\n## Add your servers\n\n1. In **Editor → Extensions**, open **Game** and turn on **Game servers**.\n2. Add one server per line: `Survival | play.example.com:25565`, or `Retakes | 203.0.113.5:27015 | source` for a Steam server.\n3. Add the **Game server status** widget, or **Players online** for a single key.\n\n[Ports and limits](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#game-servers)"
+ },
+ {
+  "slug": "gamestate",
+  "title": "Live game stats for CS2, Dota 2 and LoL",
+  "summary": "Your health, armor, money or gold, level and kills, live on a second screen while you play Counter-Strike 2, Dota 2 or League of Legends.",
+  "category": "games",
+  "tags": [
+   "counter-strike 2",
+   "dota 2",
+   "league of legends",
+   "game stats"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gamestate",
+  "since": "0.4.3",
+  "images": [
+   "/shots/gamestate.jpg"
+  ],
+  "description": "Put a phone next to your keyboard and it follows the match. In Counter-Strike 2 it shows your health, armor, money, round and K/D/A, and **Value** tiles can add the score or your ammo. In Dota 2 and League of Legends it shows your health, mana, gold, level and K/D/A.\n\nThe same values can light up a key or start an automation, for example when your health gets low.\n\n## Set it up\n\n1. In **Editor → Extensions**, open **Game** and turn on **Game state**.\n2. Add the **Game state** widget. For Counter-Strike 2 and Dota 2, tap it on the PC and press **Set up**. DashHub writes one small settings file in the game's folder.\n3. For Dota 2, add `-gamestateintegration` to its launch options in Steam. Restart the game.\n\nLeague of Legends needs no setup. The data comes from the games themselves and stays on your PC.\n\n[All the values you can use](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#game-state)"
+ },
+ {
+  "slug": "github",
+  "title": "GitHub",
+  "summary": "Your pull requests with their reviews and checks, the CI of your repositories, notifications, assigned issues and contributions, with buttons that re-run a failed CI or start a workflow.",
+  "category": "productivity",
+  "tags": [
+   "github",
+   "pull requests",
+   "ci",
+   "developer"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/github",
+  "since": "0.3.7",
+  "images": [
+   "/shots/github.jpg"
+  ],
+  "description": "One tile lists your open pull requests with their checks and reviews, the reviews people ask of you and the issues assigned to you. Others show the CI of your repositories, your unread notifications, your year of contributions, or the stars of a project.\n\nWhen a check fails, a button runs it again. Keys can also start a workflow, open a page on the PC or mark every notification as read. DashHub changes nothing on GitHub until you press one of them.\n\n## Connect GitHub\n\n1. Turn on **GitHub** in **Editor → Extensions**.\n2. If you use GitHub CLI, run `gh auth login` once and leave the token field empty.\n3. Otherwise, create a token at github.com/settings/tokens and paste it.\n4. Add the widgets you want.\n\nGitHub Enterprise works too: enter your server's address under **Advanced**.\n\n[Which token to choose, and every widget](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#github)"
+ },
+ {
+  "slug": "googlehome",
+  "title": "Google Home",
+  "summary": "Controls the lights, plugs, blinds, TVs and thermostats of your Google Home. Google speakers and screens on your network show what they play and respond right away.",
+  "category": "smart-home",
+  "tags": [
+   "google home",
+   "nest",
+   "chromecast",
+   "smart home",
+   "lights"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/googlehome",
+  "since": "0.2.9",
+  "images": [
+   "/shots/googlehome.jpg"
+  ],
+  "description": "Your rooms show up with their lights, blinds, plugs and TVs, each with its own switch or slider. Google speakers, Nest Hubs and Chromecasts on your network need no setup: you see what they play, and pause, skip or change the volume.\n\n## Connect your home\n\n1. Turn on **Google Home** in **Editor → Extensions**. Your speakers and screens appear by themselves.\n2. For lights and other devices, create a free project in your own Google account and paste its two codes in DashHub. It takes about ten minutes.\n3. List your devices, one per line, like `Living room / Ceiling light / light`.\n\nGoogle doesn't tell other apps the state of your lights, so those tiles show the last command DashHub sent. Nest thermostats can show their real temperature through a paid Device Access project.\n\n[The full guide](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#google-home)"
+ },
+ {
+  "slug": "grafana",
+  "title": "Grafana",
+  "summary": "Your Grafana on a tile: a whole dashboard, one panel, one number, or the alerts that are firing.",
+  "category": "system",
+  "tags": [
+   "grafana",
+   "dashboard",
+   "monitoring",
+   "alerts",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/grafana",
+  "since": "0.4.7",
+  "images": [
+   "/shots/grafana.jpg"
+  ],
+  "description": "Show a whole dashboard laid out as in Grafana, a single panel, or just one number, such as the temperature of a server. Tap a panel to enlarge it, change the time range and slide a finger along the curve to read the values.\n\nAnother tile lists the alerts that are firing. New ones can show a banner on any page.\n\n## Connect Grafana\n\n1. In Grafana, open **Administration → Users and access → Service accounts**, add an account with the **Viewer** role and generate a token.\n2. In **Editor → Extensions → Grafana**, enter the address you open Grafana at and paste the token.\n3. Add a widget and pick a dashboard or a panel from the list.\n\nIf your Grafana opens without signing in, you don't need a token. Maps, canvases and node graphs don't show.\n\n[Widgets, alerts and automations](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#grafana)"
+ },
+ {
+  "slug": "hwinfo",
+  "title": "HWiNFO",
+  "summary": "CPU and GPU temperatures read from HWiNFO on Windows, for gauges, buttons and automations.",
+  "category": "system",
+  "tags": [
+   "hwinfo",
+   "cpu temperature",
+   "gpu temperature",
+   "monitoring"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/hwinfo",
+  "since": "0.4.6",
+  "images": [
+   "/shots/hwinfo.jpg"
+  ],
+  "description": "If HWiNFO already runs on your PC, DashHub can read its temperatures. The library gets a CPU and a GPU temperature that come straight from it, and each sensor is available to gauges and automations.\n\n## Connect HWiNFO\n\n1. Open [HWiNFO](https://www.hwinfo.com/) in **Sensors** mode and turn on **Shared Memory Support** in its settings.\n2. Leave it running.\n3. In DashHub, turn on **HWiNFO** in **Editor → Extensions**.\n4. Add **CPU temperature (HWiNFO)** or **GPU temperature (HWiNFO)** to a page.\n\nIt works on Windows only. The free edition of HWiNFO shares its readings for up to 12 hours at a time.\n\n[Temperatures on Windows](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#windows-hardware-temperatures)"
+ },
+ {
+  "slug": "jellyfin",
+  "title": "Jellyfin",
+  "summary": "What plays on your Jellyfin server with play, pause and next, plus the posters of what you can continue watching and what was just added.",
+  "category": "music",
+  "tags": [
+   "jellyfin",
+   "movies",
+   "tv shows",
+   "media server"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/jellyfin",
+  "since": "0.3.7",
+  "images": [
+   "/shots/jellyfin.jpg"
+  ],
+  "description": "See who's watching what on your server, with the poster, the progress and play, pause and next for the players that allow it. Two shelves of posters show what you can continue watching and what was added last.\n\n## Connect Jellyfin\n\n1. In Jellyfin, open **Dashboard → API Keys** and add a key named DashHub.\n2. In **Editor → Extensions → Jellyfin**, enter the address of your server, like `http://192.168.1.10:8096`, and the key.\n3. Pick the **User** whose lists to show, then add a widget.\n\nThe key can control your server, so keep it like a password. It stays on your PC and your screens never see it.\n\n[More about Jellyfin](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#jellyfin)"
+ },
+ {
+  "slug": "kick",
+  "title": "Kick",
+  "summary": "Whether your Kick channel is live, its viewers and subscribers, and its follows, subs, gifts and chat on your screens.",
+  "category": "streaming",
+  "tags": [
+   "kick",
+   "streaming",
+   "chat",
+   "alerts"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/kick",
+  "since": "0.4.3",
+  "images": [
+   "/shots/kick.jpg"
+  ],
+  "description": "While you stream, the **Live** tile shows how many people watch and how long you've been on. With events turned on, follows, subs, gifts and kicks line up in a list, and the chat scrolls next to it. You can answer from the chat tile.\n\nKeys can change the title or the category, send a chat message, and turn a channel reward on or off.\n\n## Connect Kick\n\nThe setup page, under **Editor → Extensions → Kick**, has each address ready to copy.\n\n1. On kick.com, open **Settings → Developer** and create an app with the redirect address the setup page shows.\n2. Paste its **Client ID** and **Client Secret** in DashHub, then sign in.\n3. For the chat, follows and subs, turn events on and run the command the page gives you.\n\nKick only sends those events to a public web address, which is why step 3 needs Tailscale or Cloudflare's free tunnel. Skip it and you still have the live state, the viewers and all the keys.\n\n[Each step, tunnel included](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#kick)"
+ },
+ {
+  "slug": "kodi",
+  "title": "Kodi",
+  "summary": "What plays on Kodi, with its artwork, and play, pause, next, previous and seek from any screen.",
+  "category": "music",
+  "tags": [
+   "kodi",
+   "movies",
+   "media center",
+   "remote"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/kodi",
+  "since": "0.4.3",
+  "images": [
+   "/shots/kodi.jpg"
+  ],
+  "description": "The player shows the film, the episode or the song Kodi plays, with its artwork and how far along it is. Play, pause, skip and drag the progress bar from the sofa, without looking for the remote.\n\n## Connect Kodi\n\n1. In Kodi 18 or later, open **Settings → Services → Control**, turn on **Allow remote control via HTTP** and set a user name and a password.\n2. In **Editor → Extensions → Kodi**, enter the address with its port, like `http://192.168.1.20:8080`, and the same user name and password.\n3. Add the **Kodi player** widget.\n\n[More about Kodi](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#kodi)"
+ },
+ {
+  "slug": "lights",
+  "title": "Govee, WiZ, LIFX and Nanoleaf lights",
+  "summary": "On and off, brightness, color and white temperature for your lights over the local network, without an account. OpenRGB brings in the RGB lighting of your PC.",
+  "category": "smart-home",
+  "tags": [
+   "govee",
+   "wiz",
+   "lifx",
+   "nanoleaf",
+   "openrgb",
+   "lights"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/lights",
+  "since": "0.4.3",
+  "images": [
+   "/shots/lights.jpg"
+  ],
+  "description": "All your lights fit in one list, whatever the brand, each with a switch and a brightness slider. A light that has colors or warm and cool white gets those too. Through OpenRGB, your keyboard, mouse and RAM join the list as lights.\n\n## Connect your lights\n\n1. Turn on **Lights** in **Editor → Extensions**. WiZ and LIFX lights are found by themselves.\n2. For Govee, turn on **LAN Control** for each light in the Govee Home app.\n3. For Nanoleaf, hold the power button of the panels for 5 to 7 seconds when DashHub asks.\n4. For OpenRGB, start its SDK server.\n\nDashHub talks to the lights on your own network, without an account. TP-Link Tapo lights aren't supported.\n\n[Setup for each brand](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#govee-wiz-lifx-nanoleaf-and-openrgb)"
+ },
+ {
+  "slug": "mail",
+  "title": "Mail",
+  "summary": "How many unread emails wait in up to three mailboxes. DashHub only counts them: it never opens a message or marks one as read.",
+  "category": "productivity",
+  "tags": [
+   "email",
+   "gmail",
+   "icloud",
+   "unread"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mail",
+  "since": "0.3.7",
+  "images": [
+   "/shots/mail.jpg"
+  ],
+  "description": "A tile shows the unread count of each account, for up to three mailboxes at Gmail, iCloud, Yahoo, Fastmail or any other service with IMAP. You see at a glance whether the inbox needs you, without opening it.\n\n## Connect a mailbox\n\n1. Turn on **Mail** in **Editor → Extensions**, pick your mail service and enter your address.\n2. Create an **app password** in the settings of your mail account and paste it. Your usual password won't work.\n3. Add the **Unread mail** widget.\n\nOutlook and Hotmail may refuse the connection, because Microsoft turned this off for most accounts. Your password stays on the PC, and the screens never show your address.\n\n[Where to find the app password](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#mail)"
+ },
+ {
+  "slug": "markets",
+  "title": "Markets",
+  "summary": "Crypto and stock prices with their change over 24 hours and a small chart. Crypto works without a key.",
+  "category": "productivity",
+  "tags": [
+   "crypto",
+   "bitcoin",
+   "stocks",
+   "prices"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/markets",
+  "since": "0.4.3",
+  "images": [
+   "/shots/markets.jpg"
+  ],
+  "description": "Follow the coins and the stocks you pick, each with its price, its change over 24 hours and a small chart.\n\n## Set it up\n\n1. Turn on **Markets** in **Editor → Extensions** and choose your currency.\n2. Add the **Market prices** widget and type the name of a coin to pick it from the list.\n3. For stocks, create a free key at twelvedata.com and paste it in the settings. The free plan is enough for about 4 stocks refreshed every 15 minutes.\n\nCrypto prices come from CoinGecko and stock prices from Twelve Data. They receive the assets you pick and nothing else."
+ },
+ {
+  "slug": "mcp",
+  "title": "AI assistants (MCP)",
+  "summary": "Lets an AI app on your PC, such as Claude or Cursor, build buttons and pages on your deck, press them and read what your screens show.",
+  "category": "ai",
+  "tags": [
+   "mcp",
+   "claude",
+   "cursor",
+   "ai"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mcp",
+  "since": "0.3.7",
+  "images": [],
+  "description": "Tell the AI app on your PC what you want, such as \"make a page for my stream with my OBS scenes and a mute key\", and it builds the page with your own scenes, devices and apps. It can also press a button, change an extension's settings or read what your screens show.\n\nYou pick what it may do: look only, press your buttons, or change the deck. If you don't like the result, ask it to undo.\n\n## Connect your AI app\n\n1. Turn on **AI assistants (MCP)** in **Editor → Extensions**.\n2. Copy the address it shows and add it to your AI app as an MCP server.\n3. Ask for something.\n\nOnly an app on the same PC that has this address can connect. Keep the address to yourself.\n\n[The setup guide for Claude and other apps](https://dashhub.alexistb.com/docs/mcp)"
+ },
+ {
+  "slug": "meetings",
+  "title": "Teams, Zoom and Google Meet",
+  "summary": "Mute, camera and raised hand for Microsoft Teams, Zoom and Google Meet, in one row of keys. In Teams and Zoom, a fourth key leaves the call.",
+  "category": "chat",
+  "tags": [
+   "microsoft teams",
+   "zoom",
+   "google meet",
+   "video calls",
+   "mute"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/meetings",
+  "since": "0.4.3",
+  "images": [
+   "/shots/meetings.jpg"
+  ],
+  "description": "One row of keys mutes you, turns the camera off and raises your hand in Microsoft Teams, Zoom and Google Meet. Teams and Zoom also get a **Leave** key, which Meet has no shortcut for. DashHub finds the app your call is in, brings its window forward, sends the app's own shortcut, then puts the window you were using back.\n\n## Set it up\n\n1. Turn on **Video calls** in **Editor → Extensions**.\n2. Add the **Call controls** widget, or a single **Mute** key.\n3. Join a call and press a key.\n\nDashHub knows you're in a call because an app uses the microphone or the camera. These apps don't tell others whether you're muted, so check it in the call itself.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
+ },
+ {
+  "slug": "mqtt",
+  "title": "MQTT",
+  "summary": "Shows and controls what talks to your MQTT broker: Zigbee2MQTT, Tasmota, ESPHome or your own scripts. It works without Home Assistant.",
+  "category": "smart-home",
+  "tags": [
+   "mqtt",
+   "zigbee2mqtt",
+   "tasmota",
+   "esphome",
+   "smart home"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/mqtt",
+  "since": "0.4.7",
+  "images": [
+   "/shots/mqtt.jpg"
+  ],
+  "description": "Devices that announce themselves show up on their own, with their switch, brightness, sensors or blinds. Tap one to switch it, or hold it for its other controls. Anything else on your broker can be a tile too: pick its topic, and the last message shows.\n\nKeys and sliders can publish a message, which makes it easy to drive your own scripts.\n\n## Connect your broker\n\n1. Turn on **MQTT** in **Editor → Extensions** and enter the address of your broker, like `192.168.1.10`, with its user name and password if it has them.\n2. In Zigbee2MQTT, turn on the **Home Assistant** integration in its settings so your devices announce themselves. You don't need Home Assistant for that.\n3. Add the **MQTT device list** widget.\n\n[Topics, named values and actions](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#mqtt)"
+ },
+ {
+  "slug": "notes",
+  "title": "Notes",
+  "summary": "Notes and checklists you tick on the screen. They stay on your PC.",
+  "category": "productivity",
+  "tags": [
+   "notes",
+   "checklist",
+   "to-do list",
+   "shopping list"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/notes",
+  "since": "0.4.3",
+  "images": [
+   "/shots/notes.jpg"
+  ],
+  "description": "Keep a shopping list on the kitchen tablet or the day's tasks next to your keyboard. Tap **+** to add an item, tap an item to tick it, and clear what's done with the bin. A widget can also show a plain note, which opens for editing when you tap it.\n\nButtons and automations can add an item to a list too.\n\n## Set it up\n\n1. Turn on **Notes** in **Editor → Extensions**.\n2. Add the **Checklist** widget and pick a list, or type a new name to start one.\n\nNothing leaves your PC.\n\n[More about Notes](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#notes)"
+ },
+ {
+  "slug": "plex",
+  "title": "Plex",
+  "summary": "What plays on your Plex Media Server, with its artwork, a progress bar and controls for the players that allow it.",
+  "category": "music",
+  "tags": [
+   "plex",
+   "movies",
+   "tv shows",
+   "media server"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/plex",
+  "since": "0.4.3",
+  "images": [
+   "/shots/plex.jpg"
+  ],
+  "description": "The player shows the film, episode or song your server plays, with its artwork and a progress bar. It can follow whatever plays, or stay on one player.\n\n## Connect Plex\n\n1. Find your Plex token: in Plex Web, open any film, pick **Get Info**, then **View XML**. The address of the page that opens ends with it.\n2. In **Editor → Extensions → Plex**, enter the address of your server, like `http://192.168.1.10:32400`, and the token.\n3. Add the **Plex player** widget.\n\nPlay, pause and skip only work on players that turn on **Advertise as player**, such as Plexamp or Plex for Android TV. The others, like Plex Web, still show what they play.\n\n[More about Plex](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#plex)"
+ },
+ {
+  "slug": "presentation",
+  "title": "Presentation remote",
+  "summary": "Next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs. PowerPoint and Keynote also show the slide number and your speaker notes.",
+  "category": "productivity",
+  "tags": [
+   "powerpoint",
+   "keynote",
+   "google slides",
+   "slides",
+   "remote"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/presentation",
+  "since": "0.4.3",
+  "images": [
+   "/shots/presentation.jpg"
+  ],
+  "description": "Hold your phone and walk around: two big keys go to the next and the previous slide, another turns the screen black, and a timer counts your talk. With PowerPoint on Windows or a Mac, and with Keynote, you also see the slide number and your speaker notes.\n\n## Set it up\n\n1. Turn on **Presentation remote** in **Editor → Extensions**.\n2. Add the **Presentation remote** widget to a page and pick your app: PowerPoint, Keynote, Google Slides or a PDF.\n3. Start the slide show on the PC and keep its window in front.\n\nOn a Mac, macOS asks once whether DashHub may read the slides. PDF viewers have no black screen.\n\n[What the pages can show](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#what-the-pages-show)"
+ },
+ {
+  "slug": "printers",
+  "title": "3D printers",
+  "summary": "Progress, time left, layer and temperatures of up to three Klipper, OctoPrint or Bambu Lab printers, with a banner when a print ends.",
+  "category": "system",
+  "tags": [
+   "3d printer",
+   "klipper",
+   "octoprint",
+   "bambu lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/printers",
+  "since": "0.3.7",
+  "images": [
+   "/shots/printers.jpg"
+  ],
+  "description": "From the sofa, see how far the print is, when it will be done, the layer and the temperatures of the nozzle and the bed. A banner tells you when a print finishes or fails.\n\nIt only reads: it never starts, pauses or stops a print.\n\n## Connect a printer\n\n1. Turn on **3D printers** in **Editor → Extensions**, pick the type of printer and enter its IP address.\n2. For OctoPrint, create a key under **Settings → Application Keys** and paste it.\n3. For Bambu Lab, enter the serial number and the **LAN access code** from the printer's network settings.\n4. Add the **3D printers** widget.\n\nYou can follow up to three printers. DashHub talks to them on your home network and nothing goes to the internet.\n\n[Setup for each printer](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#3d-printers-klipper-octoprint-bambu-lab)"
+ },
+ {
+  "slug": "proxmox",
+  "title": "Proxmox VE",
+  "summary": "The virtual machines and containers of a Proxmox VE server or cluster, their state, CPU and memory, and buttons to start, shut down or reboot them.",
+  "category": "system",
+  "tags": [
+   "proxmox",
+   "virtual machines",
+   "containers",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/proxmox",
+  "since": "0.4.3",
+  "images": [
+   "/shots/proxmox.jpg"
+  ],
+  "description": "The list shows your virtual machines and containers with their state, CPU and memory. Tap it to start, reboot or shut one down. Reboot and shut down ask for a second tap, and a separate key can start the machine you use most.\n\n## Connect Proxmox VE\n\n1. In Proxmox, open **Datacenter → Permissions → API Tokens** and add a token named `dashhub`. Copy its secret: Proxmox shows it once.\n2. Give the token the `PVEAuditor` role on `/` to see your guests, and `PVEVMUser` on `/vms` to start and stop them.\n3. In **Editor → Extensions → Proxmox VE**, enter the address, like `https://192.168.1.20:8006`, the token ID and the secret.\n4. For a server at home with its default certificate, tick **Accept a self-signed certificate**.\n\n[More about Proxmox VE](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#proxmox-ve)"
+ },
+ {
+  "slug": "push",
+  "title": "Webhooks",
+  "summary": "Any script, CI job or program that sends a web request can put a value, a banner or a page change on your screens.",
+  "category": "system",
+  "tags": [
+   "webhook",
+   "http",
+   "automation",
+   "scripts"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/push",
+  "since": "0.3.7",
+  "images": [
+   "/shots/push.jpg"
+  ],
+  "description": "Send a number, a word or a state from a script, Home Assistant, a CI job or a Raspberry Pi, and it shows on a tile. The same request can show a banner on every screen, open a page or run one of your sequences.\n\n```sh\ncurl -X POST http://127.0.0.1:<port>/api/push/temperature -d 21.5\n```\n\n## Set it up\n\n1. Turn on **Webhooks** in **Editor → Extensions**.\n2. Send a request like the one above, with the port shown in **Editor → Settings → Network**.\n3. Add the **Webhook value** widget and pick the name you used.\n\nOnly programs on your PC can send at first. A setting opens it to your network, with a key.\n\n[The webhooks guide](https://dashhub.alexistb.com/docs/webhooks)"
+ },
+ {
+  "slug": "radio",
+  "title": "Internet radio",
+  "summary": "Thousands of internet radio stations to search, with your favorites one tap away. It plays on the PC, a screen or a Google speaker.",
+  "category": "music",
+  "tags": [
+   "radio",
+   "internet radio",
+   "music"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/radio",
+  "since": "0.4.3",
+  "images": [
+   "/shots/radio.jpg"
+  ],
+  "description": "Search a station by name, tap its star to keep it, and start it with one tap the next day. Your favorites are the same on every screen, and a station can also have its own key.\n\nThe sound comes out of the PC, a screen that shows DashHub or a Google speaker.\n\n## Set it up\n\n1. Turn on **Radio** in **Editor → Extensions** and pick where it plays.\n2. Add the **Radio stations** widget and search for a station.\n3. To play on the PC, you may need to install mpv or FFmpeg. DashHub tells you if it's missing.\n\nThe stations come from radio-browser.info, a free directory."
+ },
+ {
+  "slug": "reminders",
+  "title": "Reminders",
+  "summary": "Reminders and alarms that ring on your screens at the set time and stay there until you mark them done.",
+  "category": "productivity",
+  "tags": [
+   "reminders",
+   "alarm",
+   "to-do"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/reminders",
+  "since": "0.3.7",
+  "images": [
+   "/shots/reminders.jpg"
+  ],
+  "description": "When a reminder is due, a banner stays on your screens until you tap it. Add one from the widget in two taps, or make keys such as \"Remind me in 10 min\" for the oven or the washing machine. Hold a reminder to snooze it.\n\nReminders can come back every day, on weekdays, every week or every month.\n\n## Set it up\n\n1. Turn on **Reminders** in **Editor → Extensions**.\n2. Add the **Reminders** widget and tap **+**.\n3. For the ones that come back every day, list them in the settings, like `08:30 Take my pills`.\n\nEverything stays on your PC.\n\n[More about reminders](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#reminders)"
+ },
+ {
+  "slug": "rss",
+  "title": "RSS feeds",
+  "summary": "The latest headlines from your RSS and Atom feeds. A tap opens the article on your PC.",
+  "category": "productivity",
+  "tags": [
+   "rss",
+   "news",
+   "headlines",
+   "atom"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/rss",
+  "since": "0.4.3",
+  "images": [
+   "/shots/rss.jpg"
+  ],
+  "description": "The headlines of the sites you follow, newest first, on one tile. Tap one and the article opens in the browser of your PC. A widget can mix all your feeds or stay on one.\n\n## Set it up\n\n1. Turn on **RSS feeds** in **Editor → Extensions**.\n2. Add the link of each feed, with a name if you like.\n3. Add the **Headlines** widget.\n\nDashHub checks the feeds every 15 minutes and only downloads the ones that changed.\n\n[More about RSS feeds](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#rss-feeds)"
+ },
+ {
+  "slug": "sensors",
+  "title": "Hardware sensors",
+  "summary": "Temperatures and fan speeds your computer reports, one sensor per tile, on Windows, Linux and macOS.",
+  "category": "system",
+  "tags": [
+   "temperature",
+   "fan speed",
+   "cpu",
+   "gpu",
+   "monitoring"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sensors",
+  "since": "0.4.6",
+  "images": [
+   "/shots/sensors.jpg"
+  ],
+  "description": "Add a tile, choose a sensor from the list and it shows its temperature or its fan speed: the CPU, the hot spot of the graphics card, an SSD, a case fan. The list only holds what your computer reports.\n\n## Set it up\n\n1. Turn on **Hardware Sensors** in **Editor → Extensions**.\n2. Add the **Sensor reading** widget and pick a sensor.\n3. On Windows, many sensors need a monitoring app running, such as LibreHardwareMonitor, OpenHardwareMonitor, HWiNFO or AIDA64.\n\nLinux and macOS need no other app. DashHub never starts these programs or changes their settings.\n\n[Sources for each system](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#hardware-sensors-widget)"
+ },
+ {
+  "slug": "slack",
+  "title": "Slack",
+  "summary": "Your unread Slack mentions and direct messages, read-only, through a small Slack app you create in your workspace.",
+  "category": "chat",
+  "tags": [
+   "slack",
+   "messages",
+   "mentions"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/slack",
+  "since": "0.3.7",
+  "images": [
+   "/shots/slack.jpg"
+  ],
+  "description": "Your unread mentions and direct messages wait on a tile, so you can close Slack while you focus and still see who needs you. Tap one to open it on the PC. DashHub never sends anything.\n\n## Connect Slack\n\n1. At [api.slack.com/apps](https://api.slack.com/apps), create an app **From a manifest** in your workspace. DashHub gives you the text to paste, under **Editor → Extensions → Slack**.\n2. Click **Install to Workspace**. In some companies, an admin has to approve it.\n3. Copy the **User OAuth Token** into DashHub and add the **Slack mentions** widget.\n\nScreens that can only view see who wrote and where, never the message.\n\n[Each step in detail](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#slack)"
+ },
+ {
+  "slug": "sonos",
+  "title": "Sonos",
+  "summary": "What plays on your Sonos speakers, with its artwork, the volume of each room and grouping, on your local network and without an account.",
+  "category": "music",
+  "tags": [
+   "sonos",
+   "speakers",
+   "multiroom",
+   "music"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/sonos",
+  "since": "0.4.3",
+  "images": [
+   "/shots/sonos.jpg"
+  ],
+  "description": "The player shows the song, its cover and the controls of a room. **Sonos rooms** lists every room with its volume and mute, and a button that picks which rooms play together.\n\n## Connect your speakers\n\n1. Turn on **Sonos** in **Editor → Extensions**. Your speakers are found on the network, without an account.\n2. Add the **Sonos player** and **Sonos rooms** widgets.\n3. If no speaker shows up, enter the IP address of one of them. The Sonos app shows it under **Settings → System → About my system**.\n\n[More about Sonos](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#sonos)"
+ },
+ {
+  "slug": "soundboard",
+  "title": "Soundboard",
+  "summary": "Plays your own sounds from a button, on the output you pick: your headset, your speakers, or a virtual cable that Discord or OBS listens to.",
+  "category": "streaming",
+  "tags": [
+   "soundboard",
+   "sound effects",
+   "discord",
+   "streaming"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/soundboard",
+  "since": "0.3.7",
+  "images": [
+   "/shots/soundboard.jpg"
+  ],
+  "description": "Give each sound its own button: an airhorn for your friends, a jingle for the stream. By default the sound goes to the virtual twin of your microphone, if you have one, so Discord and OBS hear it, and to your headset, so you do too. Press the button again to stop it, restart it or play it over itself.\n\n## Set it up\n\n1. Turn on **Sound / Soundboard** in **Editor → Extensions**.\n2. Press **Sounds folder** and drop your files there: MP3, WAV, OGG, FLAC or M4A.\n3. Add a **Soundboard sound** button and pick a file.\n\nFor your friends to hear it, your microphone needs a virtual cable. Without one, the sound plays on your PC's output."
+ },
+ {
+  "slug": "streamdeck",
+  "title": "Elgato Stream Deck",
+  "summary": "Puts your DashHub buttons and widgets on the keys, dials and touch strip of an Elgato Stream Deck, over USB.",
+  "category": "system",
+  "tags": [
+   "stream deck",
+   "elgato",
+   "macro keys"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/streamdeck",
+  "since": "0.4.1",
+  "images": [
+   "/shots/streamdeck.jpg"
+  ],
+  "description": "If you already own a Stream Deck, DashHub can fill its keys with the same buttons, sliders and widgets as your other screens. A key shows the song's cover, a countdown, your mic or a graph. A wide widget spreads over several keys. On a Stream Deck +, the dials and the touch strip work too.\n\n## Set it up\n\n1. Quit the Elgato app. Only one of the two can use the keys at a time.\n2. Turn on **Stream Deck** in **Editor → Extensions** and plug the Stream Deck in over USB.\n3. In the editor, choose **Stream Deck** in the switch at the top and pick a ready-made page or a blank one.\n4. Drag buttons and widgets onto the keys.\n\n[What each widget shows on a key](https://github.com/alexistb2904/DashHub/blob/main/docs/STREAMDECK.md)"
+ },
+ {
+  "slug": "streamerbot",
+  "title": "Streamer.bot",
+  "summary": "Runs your Streamer.bot actions from a button and shows what it catches: follows, subs, tips and orders from Twitch, YouTube, Kick, Ko-fi, Patreon and more.",
+  "category": "streaming",
+  "tags": [
+   "streamer.bot",
+   "streaming",
+   "alerts",
+   "ko-fi"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/streamerbot",
+  "since": "0.3.7",
+  "images": [
+   "/shots/streamerbot.jpg"
+  ],
+  "description": "Run any of your Streamer.bot actions from a key on your phone. What Streamer.bot catches shows up in a list on your screens: follows, subs, tips and orders from Twitch, YouTube, Kick, Ko-fi, Streamlabs, StreamElements or Patreon. The kinds you choose also get a banner.\n\n## Connect Streamer.bot\n\n1. In Streamer.bot, open **Servers/Clients → WebSocket Server** and start it.\n2. In DashHub, turn on **Streamer.bot** in **Editor → Extensions**. If it runs on another PC, enter that PC's address.\n3. Add an action button and pick the action from the list, or add the **Streamer.bot events** widget.\n\nThe Twitch and YouTube events are left out while DashHub's own extensions for them are on, so nothing shows twice."
+ },
+ {
+  "slug": "tailscale",
+  "title": "Tailscale",
+  "summary": "The devices of your tailnet, which are online, and when the others were last seen.",
+  "category": "system",
+  "tags": [
+   "tailscale",
+   "vpn",
+   "network",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/tailscale",
+  "since": "0.4.3",
+  "images": [
+   "/shots/tailscale.jpg"
+  ],
+  "description": "See which of your machines are reachable right now, and when the others were last online. One small tile can also show just how many are up.\n\n## Connect Tailscale\n\n1. Turn on **Tailscale** in **Editor → Extensions**.\n2. If Tailscale runs on this machine, on Windows or Linux, keep **Tailscale on this machine**. You're done.\n3. On a Mac with the Tailscale app, choose **Tailscale API** and paste an access token from **Settings → Keys** in the admin console. It expires after 90 days at most.\n4. Add the **Tailscale devices** widget.\n\n[Mac, API token and Docker](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#tailscale)"
+ },
+ {
+  "slug": "trello",
+  "title": "Trello",
+  "summary": "Your Trello cards by due date: overdue, today, this week and later. It only reads.",
+  "category": "productivity",
+  "tags": [
+   "trello",
+   "kanban",
+   "tasks"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/trello",
+  "since": "0.3.7",
+  "images": [
+   "/shots/trello.jpg"
+  ],
+  "description": "Your cards line up by due date, with the overdue ones first, then today, this week and later. Tap a card to open it on the PC. Small tiles count what's late and what's due today.\n\nDashHub only reads your boards. It can't move or change a card.\n\n## Connect Trello\n\n1. At [trello.com/power-ups/admin](https://trello.com/power-ups/admin), create an entry with any name, then generate an **API key**. Trello only hands out keys this way.\n2. Paste the key in **Editor → Extensions → Trello** and save.\n3. Open the link the Trello card shows, click **Allow** and paste the code in **Token**.\n4. Add the **Trello cards** widget. You can keep it to some boards, or to the cards assigned to you.\n\n[Each step in detail](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#trello)"
+ },
+ {
+  "slug": "uptimekuma",
+  "title": "Uptime Kuma",
+  "summary": "The monitors of an Uptime Kuma status page: which are up, how fast they answer and their uptime over 24 hours.",
+  "category": "system",
+  "tags": [
+   "uptime kuma",
+   "monitoring",
+   "uptime",
+   "home lab"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/uptimekuma",
+  "since": "0.4.3",
+  "images": [
+   "/shots/uptimekuma.jpg"
+  ],
+  "description": "Every service you monitor shows whether it's up, how fast it answers, its last checks and its uptime over 24 hours. A second tile stays hidden until something goes down.\n\n## Connect Uptime Kuma\n\n1. In Uptime Kuma, open **Status Pages**, create a page and add the monitors you want to see.\n2. In **Editor → Extensions → Uptime Kuma**, enter the address, like `http://192.168.1.10:3001`, and the end of the status page's address, like `home`.\n3. Add the **Uptime Kuma monitors** widget, or **Uptime Kuma alert**.\n\nDashHub reads the status page, which is public, so it needs no password.\n\n[More about Uptime Kuma](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#uptime-kuma)"
+ },
+ {
+  "slug": "voicemeeter",
+  "title": "Voicemeeter",
+  "summary": "Volume, mute and routing for each Voicemeeter input and output. Works with Voicemeeter, Banana and Potato.",
+  "category": "music",
+  "tags": [
+   "voicemeeter",
+   "audio",
+   "mixer"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/voicemeeter",
+  "since": "0.3.7",
+  "images": [
+   "/shots/voicemeeter.jpg"
+  ],
+  "description": "Each input and output of Voicemeeter gets a fader and a mute key on your screen. A key can also send an input to an output, for example your music to your headset only, or restart the audio engine when it stutters.\n\n## Set it up\n\n1. Install Voicemeeter, Banana or Potato on your Windows PC and start it.\n2. Turn on **Voicemeeter** in **Editor → Extensions**.\n3. Add the inputs and outputs you use from the library."
+ },
+ {
+  "slug": "websites",
+  "title": "Website monitoring",
+  "summary": "Checks that your websites answer and how fast, warns you when one goes down and before its certificate expires.",
+  "category": "system",
+  "tags": [
+   "website",
+   "uptime",
+   "monitoring",
+   "certificate"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/websites",
+  "since": "0.3.7",
+  "images": [
+   "/shots/websites.jpg"
+  ],
+  "description": "List your sites and see whether each one answers and how fast. A site counts as down after two failed checks in a row, and a banner tells you. You also get a warning before a security certificate expires.\n\n## Set it up\n\n1. Turn on **Websites** in **Editor → Extensions**.\n2. Add one site per line, like `Shop | shop.example.com`. Add a third part, like `Shop | shop.example.com | Add to cart`, to check that a word is on the page.\n3. Add the **Website status** widget, or **Website alert**, which only appears while a site is down.\n\nThe checks come from your own PC, so they stop when it's off.\n\n[More about website checks](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#websites)"
+ },
+ {
+  "slug": "wled",
+  "title": "WLED",
+  "summary": "Power, brightness, colors, presets and effects for your WLED strips and panels, with nothing to set up on the lights.",
+  "category": "smart-home",
+  "tags": [
+   "wled",
+   "led strip",
+   "leds",
+   "lights",
+   "effects"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/wled",
+  "images": [
+   "/shots/wled.jpg"
+  ],
+  "description": "Each light gets a tile with its power, brightness, colors and presets. The tile can show the colors moving on the strip while an effect plays. Another one lists all your lights and turns them on or off together.\n\nKeys can play a preset, a playlist or an effect, switch one segment, set a color or a white, or start the night light that fades out over a few minutes. Sliders handle the brightness, and the speed and intensity of an effect.\n\n## Set it up\n\n1. Turn on **WLED** in **Editor → Extensions**. Lights on the same network appear on their own.\n2. If one is missing, add its IP address in the settings. You can read it in WLED, under **Info**.\n3. Add the **WLED strip** widget.\n\nPresets are the ones you saved in WLED, so make them there first.\n\n[More about WLED](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#wled)"
+ },
+ {
+  "slug": "simracing",
+  "title": "Sim racing",
+  "summary": "Racing dashes, a track map, opponents, delta, tyres, fuel and flags. Works with Assetto Corsa, Competizione, AC EVO, iRacing, Le Mans Ultimate, F1, Forza and more.",
+  "category": "games",
+  "tags": [
+   "sim racing",
+   "f1",
+   "forza",
+   "assetto corsa",
+   "acc",
+   "iracing",
+   "le mans ultimate",
+   "telemetry"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/simracing",
+  "images": [
+   "/shots/simracing.jpg"
+  ],
+  "description": "Mount a phone behind the wheel and it becomes the dash. Pick a digital one, a race car one, analog dials or a rev arc, and choose the values you want on it.\n\nThe track map shows you and the other cars in five designs, and a rally stage shows how far the finish is. Other tiles show the cars around you with their gap, a radar, your sectors, tyre temperatures and pressures, the fuel with the laps it still gives you, your stints, and the flags with the pit limiter.\n\nIt works with Assetto Corsa, Assetto Corsa Competizione, AC EVO, AC Rally, iRacing, Le Mans Ultimate, RaceRoom, Automobilista 2, Project CARS 2, F1 23 to F1 25, Forza Motorsport, Forza Horizon, DiRT Rally 2.0 and BeamNG.drive. DashHub notices which one is running and switches by itself. Each game shares different things, and the guide has a table with the details.\n\n## Set it up\n\n1. Turn on **Sim racing** in **Editor → Extensions** and add the **Racing dash** widget.\n2. The Assetto Corsa games, iRacing and RaceRoom need nothing else on Windows. Get on track and the dash fills in. Competizione needs one setting to share the other cars.\n3. For F1 23, 24 and 25, open **Game Options → Settings → Telemetry Settings**, turn on **UDP Telemetry**, and enter `127.0.0.1` with port `20777`.\n4. For Forza, turn on **Data Out** in the HUD settings and enter the same address and port.\n5. For the other games, tap the empty dash to read the steps.\n\nTurn on **Demo drive** in the settings to place your widgets without a game.\n\nYou can also race on a console with F1 or Forza: choose **A console or another PC** in the settings, and tap the dash to see the address to type in the game. If SimHub already listens on that port, DashHub can pass the telemetry on to it.\n\n## Make it your own\n\nPages can change by themselves with the game, the car, its class, the track or the session, and every value can go in your own HTML widget. The guide lists them all, with a complete dash to copy.\n\n[More about sim racing](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#sim-racing)"
+ },
+ {
+  "slug": "todoist",
+  "title": "Todoist",
+  "summary": "Your Todoist tasks on a screen. Tick one with a tap, move it to tomorrow, or add one in plain words.",
+  "category": "productivity",
+  "tags": [
+   "todoist",
+   "tasks",
+   "to-do list"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/todoist",
+  "images": [
+   "/shots/todoist.jpg"
+  ],
+  "description": "Tap a task to tick it, and tap again within 5 seconds if that was a mistake. Hold it to move it to today, tomorrow or next week. A list can show today and what's late, the next 7 days, one project, or a filter such as `p1 & today`.\n\nTap **+** and write as you would in Todoist: `Call the dentist tomorrow at 10` lands on the right day. When a task with a time is due, a banner lets you tick it from any screen.\n\n## Connect Todoist\n\n1. In Todoist on the web or on a computer, open **Settings → Integrations → Developer** and click **Copy API token**.\n2. Paste it in DashHub, under **Editor → Extensions → Todoist**, and save.\n3. Add the **Todoist tasks** widget.\n\nThe token stays on your PC, but it opens your whole Todoist account, so don't share it. This extension is not created by, affiliated with, or supported by Todoist.\n\n[More about Todoist](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#todoist)"
+ },
+ {
+  "slug": "gitlab",
+  "title": "GitLab",
+  "summary": "The pipelines of your projects with the job that failed, your merge requests, the reviews you owe and your to-dos, from GitLab.com or your own server.",
+  "category": "productivity",
+  "tags": [
+   "gitlab",
+   "merge requests",
+   "ci",
+   "pipelines",
+   "developer"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/gitlab",
+  "images": [
+   "/shots/gitlab.jpg"
+  ],
+  "description": "Each project shows its last pipeline with the stage it's at, and the name of the job when it fails. Next to it, your merge requests say what holds them up: a conflict, open threads or a missing approval. There are also lists for your to-dos and your issues, and a banner when a pipeline fails or someone asks for your review.\n\nKeys can retry, cancel or run a pipeline, or open a page on the PC.\n\n## Connect GitLab\n\n1. Open [this page on GitLab](https://gitlab.com/-/user_settings/personal_access_tokens?name=DashHub&scopes=read_api), where the name and the right box are already filled in, and click **Generate token**. For your own server, replace `gitlab.com` with its address.\n2. Paste the token in DashHub, under **Editor → Extensions → GitLab**.\n3. Add the **GitLab pipelines** widget. It follows your 8 most recently active projects unless you pick others.\n\n`read_api` is enough to see everything. Tick `api` instead if you want the keys that retry or run a pipeline.\n\n[More about GitLab](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#gitlab)"
+ },
+ {
+  "slug": "jira",
+  "title": "Jira",
+  "summary": "Your open issues and the sprint with the days left. Move an issue to its next status from the screen, on Jira Cloud or a company server.",
+  "category": "productivity",
+  "tags": [
+   "jira",
+   "issues",
+   "sprint",
+   "atlassian"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/jira",
+  "images": [
+   "/shots/jira.jpg"
+  ],
+  "description": "One list holds your open issues, what is due this week or one of your saved filters. Another tile shows the sprint with the days left and how much is done. A key can move the issue you're working on to its next status, and the choices are the ones your Jira allows.\n\nA banner can tell you when an issue is assigned to you.\n\n## Connect Jira\n\n1. For Jira Cloud, [create an API token](https://id.atlassian.com/manage-profile/security/api-tokens) in your Atlassian account. For a company server, open your profile in Jira, then **Personal access tokens**.\n2. In **Editor → Extensions → Jira**, enter the address you open Jira at, your email and the token.\n3. Add the **Jira issues** widget.\n\nAn Atlassian token lasts a year at most. When it expires, create a new one and paste it in the same place.\n\n[More about Jira](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#jira)"
+ },
+ {
+  "slug": "linear",
+  "title": "Linear",
+  "summary": "Your issues, the current cycle and your inbox. Change a status or a priority without opening Linear.",
+  "category": "productivity",
+  "tags": [
+   "linear",
+   "issues",
+   "cycles",
+   "developer"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/linear",
+  "images": [
+   "/shots/linear.jpg"
+  ],
+  "description": "The issues tile shows what's assigned to you, what's due this week, or any team or view you pick. The cycle tile shows the time left and how much is done, and the inbox tile lists your mentions and assignments, which you can mark as read.\n\nKeys can move the issue you're working on to another status, change its priority, assign one to you, or open it on the PC.\n\n## Connect Linear\n\n1. In Linear, open [Security & access](https://linear.app/settings/account/security) and create a personal API key with read and write access.\n2. Paste it in DashHub, under **Editor → Extensions → Linear**.\n3. Add the **Linear issues** widget.\n\nWith a read-only key you can look, but not change anything.\n\n[More about Linear](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#linear)"
+ },
+ {
+  "slug": "torrents",
+  "title": "qBittorrent and Transmission",
+  "summary": "Your downloads with their speed and time left. Pause them, slow them down during a call, or get a banner when one ends.",
+  "category": "system",
+  "tags": [
+   "qbittorrent",
+   "transmission",
+   "torrents",
+   "downloads"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/torrents",
+  "images": [
+   "/shots/torrents.jpg"
+  ],
+  "description": "On a large tile, each download is a bar that fills up, with its speed and the time left. On a small one, the whole tile fills up as the total gets there. Tap it for the full list, where you can pause or remove one download or paste a magnet link.\n\n**Slow mode** turns on the alternative speed limits of your client, handy on a key before a call or a game. A banner can tell you when a download ends.\n\n## Connect your client\n\n1. In qBittorrent, open **Tools → Options → WebUI** and tick **Web User Interface**. In Transmission, open **Preferences → Remote** and tick **Allow remote access**.\n2. In **Editor → Extensions**, open the downloads extension and pick your client. If it runs on the same PC, its address is already in the list. For a NAS, type it, like `http://192.168.1.20:8080`.\n3. Enter the user name and password if the web page asks for them. qBittorrent 5.2 and later can use an API key instead.\n4. Add the **Downloads** widget.\n\nView-only screens don't show the names of your downloads.\n\n[More about qBittorrent and Transmission](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#qbittorrent-and-transmission)"
+ },
+ {
+  "slug": "arr",
+  "title": "Sonarr and Radarr",
+  "summary": "The series and films coming out this week, what is on the way, what was just added and what is missing, with posters.",
+  "category": "music",
+  "tags": [
+   "sonarr",
+   "radarr",
+   "series",
+   "movies",
+   "home server"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/arr",
+  "images": [
+   "/shots/arr.jpg"
+  ],
+  "description": "The **Coming up** tile shows the episodes and films that come out soon, as posters, a list or a week. Others show what is downloading, what was just added to your library and what is still missing. One more warns you when Sonarr or Radarr reports a problem.\n\nFrom a tile, you can search for a missing episode or film, or drop a stuck download and try another. Dropping a download asks for a second tap. A banner can announce what was added.\n\n## Connect Sonarr and Radarr\n\n1. In Sonarr or Radarr, open **Settings → General** and copy the **API Key**.\n2. In **Editor → Extensions → Sonarr and Radarr**, enter the address with its port, like `http://192.168.1.10:8989`, and paste the key. You can set up both apps or only one.\n3. Add the **Coming up** widget.\n\n[More about Sonarr and Radarr](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#sonarr-and-radarr)"
+ },
+ {
+  "slug": "nas",
+  "title": "Synology, TrueNAS and Unraid",
+  "summary": "Space, disks, temperature and speeds of your NAS, with a banner when a disk fails or a volume is almost full.",
+  "category": "system",
+  "tags": [
+   "synology",
+   "truenas",
+   "unraid",
+   "nas",
+   "disks"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/nas",
+  "images": [
+   "/shots/nas.jpg"
+  ],
+  "description": "The overview shows the space, the temperature, the processor, the memory and the network speeds of a Synology, TrueNAS or Unraid NAS. Two more tiles list the volumes and the disks. A banner warns you once for a damaged pool, a failing or hot disk, or a volume that is almost full.\n\nSynology and TrueNAS can also be restarted or shut down from a key, which asks for a second tap.\n\n## Connect your NAS\n\n1. In **Editor → Extensions → NAS**, choose the brand and pick your NAS in the list, or type its address.\n2. For Synology, enter the user name and password of an account made for DashHub, in the administrators group and without 2-step sign-in.\n3. For TrueNAS 25.04 or later, create a key under **My API Keys**. For Unraid 7.2 or later, it's under **Settings → Management Access → API Keys**. A read-only role is enough to look.\n4. Add the **NAS overview** widget.\n\nYou can follow up to four NAS. DashHub talks to them on your home network and nothing goes to an online service.\n\n[More about the NAS extension](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#nas-synology-truenas-unraid)"
  }
 ]

@@ -1,0 +1,229 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "Docker",
+  "icon": "docker",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "w1",
+    "x": 0,
+    "y": 0,
+    "w": 10,
+    "h": 6,
+    "requires": "docker",
+    "type": "docker.containers"
+   },
+   {
+    "id": "w2",
+    "x": 10,
+    "y": 0,
+    "w": 3,
+    "h": 3,
+    "requires": "docker",
+    "type": "value",
+    "label": "Running",
+    "icon": "layers",
+    "text": "{docker.running}/{docker.total}"
+   },
+   {
+    "id": "w3",
+    "x": 13,
+    "y": 0,
+    "w": 3,
+    "h": 3,
+    "requires": "docker",
+    "type": "value",
+    "label": "Unhealthy",
+    "icon": "alert",
+    "text": "{docker.unhealthy}"
+   },
+   {
+    "id": "w4",
+    "x": 10,
+    "y": 3,
+    "w": 3,
+    "h": 3,
+    "requires": "docker",
+    "type": "button",
+    "label": "Restart test-api",
+    "icon": "refresh",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "docker.power",
+      "what": "restart",
+      "container": "test-api"
+     }
+    ]
+   },
+   {
+    "id": "w5",
+    "x": 13,
+    "y": 3,
+    "w": 3,
+    "h": 3,
+    "requires": "docker",
+    "type": "button",
+    "label": "Start backup",
+    "icon": "play",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "docker.power",
+      "what": "start",
+      "container": "backup"
+     }
+    ]
+   },
+   {
+    "id": "w6",
+    "x": 0,
+    "y": 6,
+    "w": 10,
+    "h": 4,
+    "requires": "system",
+    "type": "system.stats",
+    "metrics": [
+     "cpu",
+     "ram",
+     "disk"
+    ]
+   },
+   {
+    "id": "w7",
+    "x": 10,
+    "y": 6,
+    "w": 3,
+    "h": 4,
+    "requires": "docker",
+    "type": "button",
+    "label": "Restart jellyfin",
+    "icon": "film",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "docker.power",
+      "what": "restart",
+      "container": "jellyfin"
+     }
+    ]
+   },
+   {
+    "id": "w8",
+    "x": 13,
+    "y": 6,
+    "w": 3,
+    "h": 4,
+    "requires": "docker",
+    "type": "button",
+    "label": "Stop photo-library",
+    "icon": "stop",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "docker.power",
+      "what": "stop",
+      "container": "photo-library"
+     }
+    ]
+   }
+  ]
+ },
+ "state": {
+  "docker": {
+   "connected": true,
+   "problem": "",
+   "containers": [
+    {
+     "id": "a1",
+     "name": "home-assistant",
+     "image": "home-assistant:stable",
+     "state": "running",
+     "health": "healthy",
+     "cpu": 3.1,
+     "mem": 432013312,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a2",
+     "name": "jellyfin",
+     "image": "jellyfin:10",
+     "state": "running",
+     "health": "healthy",
+     "cpu": 18.4,
+     "mem": 933232640,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a3",
+     "name": "postgres",
+     "image": "postgres:16",
+     "state": "running",
+     "health": "healthy",
+     "cpu": 1.9,
+     "mem": 226492416,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a4",
+     "name": "photo-library",
+     "image": "photo-library:2",
+     "state": "running",
+     "health": "healthy",
+     "cpu": 7.6,
+     "mem": 1300234240,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a5",
+     "name": "reverse-proxy",
+     "image": "nginx:1.27",
+     "state": "running",
+     "health": null,
+     "cpu": 0.4,
+     "mem": 39845888,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a6",
+     "name": "backup",
+     "image": "backup-runner:1",
+     "state": "exited",
+     "health": null,
+     "cpu": null,
+     "mem": null,
+     "mem_limit": null
+    },
+    {
+     "id": "a7",
+     "name": "grafana",
+     "image": "grafana:11",
+     "state": "running",
+     "health": null,
+     "cpu": 1.2,
+     "mem": 171966464,
+     "mem_limit": 4294967296
+    },
+    {
+     "id": "a8",
+     "name": "test-api",
+     "image": "tide-api:dev",
+     "state": "running",
+     "health": "unhealthy",
+     "cpu": 24,
+     "mem": 325058560,
+     "mem_limit": 4294967296
+    }
+   ],
+   "total": 8,
+   "running": 7,
+   "stopped": 1,
+   "unhealthy": 1
+  }
+ },
+ "routes": {
+  "/p/docker/containers": []
+ }
+}

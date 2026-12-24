@@ -1,0 +1,354 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Tailscale",
+    "icon": "tailscale",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "tai-1",
+        "type": "tailscale.devices",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6,
+        "requires": "tailscale"
+      },
+      {
+        "id": "tai-2",
+        "type": "value",
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "tailscale",
+        "label": "Devices online",
+        "icon": "devices",
+        "text": "{tailscale.online}/{tailscale.total}"
+      },
+      {
+        "id": "tai-3",
+        "type": "clock",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 2
+      },
+      {
+        "id": "tai-4",
+        "type": "button",
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "label": "Files on the NAS",
+        "icon": "folder",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.17:5000"
+          }
+        ]
+      },
+      {
+        "id": "tai-5",
+        "type": "button",
+        "x": 12,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "label": "Smart home",
+        "icon": "home",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:8123"
+          }
+        ]
+      },
+      {
+        "id": "tai-6",
+        "type": "button",
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "label": "Garden camera",
+        "icon": "camera",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.52"
+          }
+        ]
+      },
+      {
+        "id": "tai-7",
+        "type": "button",
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "label": "Photos",
+        "icon": "image",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:2283"
+          }
+        ]
+      },
+      {
+        "id": "tai-8",
+        "type": "button",
+        "x": 0,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "label": "Terminal on home-server",
+        "icon": "terminal",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.command",
+            "cmd": "start ssh 100.64.0.31"
+          }
+        ]
+      },
+      {
+        "id": "tai-9",
+        "type": "button",
+        "x": 4,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "label": "Music",
+        "icon": "music",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:4533"
+          }
+        ]
+      },
+      {
+        "id": "tai-10",
+        "type": "button",
+        "x": 8,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "label": "Recipes",
+        "icon": "fire",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:9000"
+          }
+        ]
+      },
+      {
+        "id": "tai-11",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "label": "Router",
+        "icon": "wifi",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:8080"
+          }
+        ]
+      },
+      {
+        "id": "tai-12",
+        "type": "button",
+        "x": 0,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "Backups",
+        "icon": "shield",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.17:8200"
+          }
+        ]
+      },
+      {
+        "id": "tai-13",
+        "type": "button",
+        "x": 4,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "Paperwork",
+        "icon": "note",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:8000"
+          }
+        ]
+      },
+      {
+        "id": "tai-14",
+        "type": "button",
+        "x": 8,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "Print queue",
+        "icon": "layers",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.52:631"
+          }
+        ]
+      },
+      {
+        "id": "tai-15",
+        "type": "button",
+        "x": 12,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "Server load",
+        "icon": "chart",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.open",
+            "target": "http://100.64.0.31:3000"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "tailscale": {
+      "connected": true,
+      "problem": "",
+      "tailnet": "example.ts.net",
+      "devices": [
+        {
+          "name": "desk-pc",
+          "os": "windows",
+          "ip": "100.64.0.10",
+          "online": true,
+          "self": true,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "nas",
+          "os": "linux",
+          "ip": "100.64.0.17",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "travel-laptop",
+          "os": "macOS",
+          "ip": "100.64.0.24",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "home-server",
+          "os": "linux",
+          "ip": "100.64.0.31",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": true
+        },
+        {
+          "name": "phone",
+          "os": "android",
+          "ip": "100.64.0.38",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "kitchen-tablet",
+          "os": "android",
+          "ip": "100.64.0.45",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "garden-pi",
+          "os": "linux",
+          "ip": "100.64.0.52",
+          "online": true,
+          "self": false,
+          "last_seen": null,
+          "exit_node": false
+        },
+        {
+          "name": "parents-pc",
+          "os": "windows",
+          "ip": "100.64.0.59",
+          "online": false,
+          "self": false,
+          "last_seen": 1796312040.0,
+          "exit_node": false
+        },
+        {
+          "name": "old-phone",
+          "os": "android",
+          "ip": "100.64.0.66",
+          "online": false,
+          "self": false,
+          "last_seen": 1796063640.0,
+          "exit_node": false
+        },
+        {
+          "name": "tv-box",
+          "os": "tvOS",
+          "ip": "100.64.0.73",
+          "online": false,
+          "self": false,
+          "last_seen": 1796254440.0,
+          "exit_node": false
+        },
+        {
+          "name": "spare-laptop",
+          "os": "linux",
+          "ip": "100.64.0.80",
+          "online": false,
+          "self": false,
+          "last_seen": 1795646040.0,
+          "exit_node": false
+        }
+      ],
+      "total": 11,
+      "online": 7
+    }
+  }
+}

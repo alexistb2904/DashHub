@@ -1,0 +1,522 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Soundboard",
+    "icon": "megaphone",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "sou-1",
+        "type": "button",
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Air horn",
+        "icon": "megaphone",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "air_horn.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#a8321f",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-2",
+        "type": "button",
+        "x": 3,
+        "y": 0,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Applause",
+        "icon": "group",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "applause.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#8a5a12",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-3",
+        "type": "button",
+        "x": 6,
+        "y": 0,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Drum roll",
+        "icon": "disk",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "drum_roll.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#3f3a8c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-4",
+        "type": "button",
+        "x": 9,
+        "y": 0,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Rimshot",
+        "icon": "sparkle",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "rimshot.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#1f6a5c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-5",
+        "type": "button",
+        "x": 0,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Level up",
+        "icon": "arrow-up",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "level_up.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#23407f",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-6",
+        "type": "button",
+        "x": 3,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Victory",
+        "icon": "trophy",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "victory.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#8a5a12",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-7",
+        "type": "button",
+        "x": 6,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Game over",
+        "icon": "gamepad",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "game_over.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#5a2360",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-8",
+        "type": "button",
+        "x": 9,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Ding",
+        "icon": "bell",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "ding.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#1f6a5c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-9",
+        "type": "button",
+        "x": 0,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Crickets",
+        "icon": "leaf",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "crickets.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#2f5e26",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-10",
+        "type": "button",
+        "x": 3,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Rain",
+        "icon": "rain",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "rain.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#23407f",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-11",
+        "type": "button",
+        "x": 6,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Thunder",
+        "icon": "bolt",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "thunder.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#3f3a8c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-12",
+        "type": "button",
+        "x": 9,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Crackling fire",
+        "icon": "fire",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "crackling_fire.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#a8321f",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-13",
+        "type": "button",
+        "x": 0,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Intro jingle",
+        "icon": "music",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "intro_jingle.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#5a2360",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-14",
+        "type": "button",
+        "x": 3,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Be right back",
+        "icon": "pause",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "be_right_back.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#1f6a5c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-15",
+        "type": "button",
+        "x": 6,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Suspense",
+        "icon": "eye",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "suspense.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#3f3a8c",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-16",
+        "type": "button",
+        "x": 9,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Goodbye",
+        "icon": "walk",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.play",
+            "sound": "goodbye.mp3",
+            "volume": 100,
+            "again": "stop",
+            "device": ""
+          }
+        ],
+        "bg": "#8a5a12",
+        "iconOn": "stop"
+      },
+      {
+        "id": "sou-17",
+        "type": "button",
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Stop every sound",
+        "icon": "stop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.stop"
+          }
+        ]
+      },
+      {
+        "id": "sou-18",
+        "type": "button",
+        "x": 6,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "requires": "soundboard",
+        "label": "Sounds folder",
+        "icon": "folder",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "soundboard.folder"
+          }
+        ]
+      },
+      {
+        "id": "sou-19",
+        "type": "button",
+        "x": 9,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "label": "Mic",
+        "icon": "mic",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "windows.mic_mute"
+          }
+        ],
+        "iconOn": "mic-off"
+      },
+      {
+        "id": "sou-20",
+        "type": "slider",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 10,
+        "label": "PC volume",
+        "icon": "volume",
+        "control": "windows.volume"
+      }
+    ]
+  },
+  "state": {
+    "soundboard": {
+      "busy": true,
+      "playing": {
+        "intro_jingle.mp3": true
+      }
+    },
+    "windows": {
+      "volume": 0.7,
+      "muted": false,
+      "mic_muted": false
+    }
+  },
+  "routes": {
+    "/p/soundboard/sounds": [
+      {
+        "value": "air_horn.mp3",
+        "label": "Air horn"
+      },
+      {
+        "value": "applause.mp3",
+        "label": "Applause"
+      },
+      {
+        "value": "drum_roll.mp3",
+        "label": "Drum roll"
+      },
+      {
+        "value": "rimshot.mp3",
+        "label": "Rimshot"
+      },
+      {
+        "value": "level_up.mp3",
+        "label": "Level up"
+      },
+      {
+        "value": "victory.mp3",
+        "label": "Victory"
+      },
+      {
+        "value": "game_over.mp3",
+        "label": "Game over"
+      },
+      {
+        "value": "ding.mp3",
+        "label": "Ding"
+      },
+      {
+        "value": "crickets.mp3",
+        "label": "Crickets"
+      },
+      {
+        "value": "rain.mp3",
+        "label": "Rain"
+      },
+      {
+        "value": "thunder.mp3",
+        "label": "Thunder"
+      },
+      {
+        "value": "crackling_fire.mp3",
+        "label": "Crackling fire"
+      },
+      {
+        "value": "intro_jingle.mp3",
+        "label": "Intro jingle"
+      },
+      {
+        "value": "be_right_back.mp3",
+        "label": "Be right back"
+      },
+      {
+        "value": "suspense.mp3",
+        "label": "Suspense"
+      },
+      {
+        "value": "goodbye.mp3",
+        "label": "Goodbye"
+      }
+    ]
+  }
+}

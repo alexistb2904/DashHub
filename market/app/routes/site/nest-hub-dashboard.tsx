@@ -60,12 +60,12 @@ export default function NestHubDashboard() {
 			<figure className="doc-figure">
 				<img
 					src="/shots/nest-hub.webp"
-					alt="DashHub layouts shown on two Nest Hub displays, with music, lyrics, Discord and coding activity"
+					alt="DashHub layouts shown on two Nest Hub displays, with music, Discord, a front porch camera and home controls"
 					width="1440"
 					height="780"
 					decoding="async"
 				/>
-				<figcaption>Example DashHub layouts for music and work.</figcaption>
+				<figcaption>Example DashHub layouts for music and the home.</figcaption>
 			</figure>
 
 			<h2 id="cast-setup">Set it up on your network</h2>

@@ -1,0 +1,387 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Streamer.bot",
+    "icon": "bot",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "str-1",
+        "type": "streamerbot.events",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 10,
+        "requires": "streamerbot"
+      },
+      {
+        "id": "str-2",
+        "type": "button",
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 3,
+        "requires": "streamerbot",
+        "label": "Start the show",
+        "icon": "rocket",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Start the show"
+          }
+        ],
+        "bg": "#6b1a22"
+      },
+      {
+        "id": "str-3",
+        "type": "button",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 3,
+        "requires": "streamerbot",
+        "label": "Be right back",
+        "icon": "pause",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Be right back"
+          }
+        ]
+      },
+      {
+        "id": "str-4",
+        "type": "button",
+        "x": 8,
+        "y": 3,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Shout-out",
+        "icon": "megaphone",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Shout-out"
+          }
+        ]
+      },
+      {
+        "id": "str-5",
+        "type": "button",
+        "x": 10,
+        "y": 3,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Hydrate",
+        "icon": "drop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Hydrate"
+          }
+        ]
+      },
+      {
+        "id": "str-6",
+        "type": "button",
+        "x": 12,
+        "y": 3,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Hype train",
+        "icon": "fire",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Hype train"
+          }
+        ]
+      },
+      {
+        "id": "str-7",
+        "type": "button",
+        "x": 14,
+        "y": 3,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Confetti",
+        "icon": "sparkle",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Confetti"
+          }
+        ]
+      },
+      {
+        "id": "str-8",
+        "type": "button",
+        "x": 8,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Spin the wheel",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Spin the wheel"
+          }
+        ]
+      },
+      {
+        "id": "str-9",
+        "type": "button",
+        "x": 10,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Start a poll",
+        "icon": "chart",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Start a poll"
+          }
+        ]
+      },
+      {
+        "id": "str-10",
+        "type": "button",
+        "x": 12,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Clip that",
+        "icon": "scissors",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Clip that"
+          }
+        ]
+      },
+      {
+        "id": "str-11",
+        "type": "button",
+        "x": 14,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "requires": "streamerbot",
+        "label": "Run an ad",
+        "icon": "coin",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Run an ad"
+          }
+        ]
+      },
+      {
+        "id": "str-12",
+        "type": "button",
+        "x": 8,
+        "y": 7,
+        "w": 4,
+        "h": 3,
+        "requires": "streamerbot",
+        "label": "Followers only",
+        "icon": "shield",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "Followers only"
+          }
+        ]
+      },
+      {
+        "id": "str-13",
+        "type": "button",
+        "x": 12,
+        "y": 7,
+        "w": 4,
+        "h": 3,
+        "requires": "streamerbot",
+        "label": "End the show",
+        "icon": "stop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "streamerbot.run",
+            "action": "End the show"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "streamerbot": {
+      "connected": true,
+      "name": "Streamer.bot",
+      "version": "1.0.1"
+    },
+    "streamerbot_feed": [
+      {
+        "id": "s10",
+        "icon": "star",
+        "title": "Juno · Twitch: Gifted 5 subs",
+        "body": "To the whole chat",
+        "time": 1796324760.0
+      },
+      {
+        "id": "s9",
+        "icon": "heart",
+        "title": "mossybyte · Twitch: Follow",
+        "body": "",
+        "time": 1796325180.0
+      },
+      {
+        "id": "s8",
+        "icon": "coin",
+        "title": "Rafa · Streamlabs: Tip",
+        "body": "3.00 EUR · dinner is on me",
+        "time": 1796325600.0
+      },
+      {
+        "id": "s7",
+        "icon": "heart",
+        "title": "copperleaf · Kick: Follow",
+        "body": "",
+        "time": 1796326080.0
+      },
+      {
+        "id": "s6",
+        "icon": "chat",
+        "title": "neonfox · Twitch: First words",
+        "body": "what headset is that?",
+        "time": 1796326560.0
+      },
+      {
+        "id": "s5",
+        "icon": "star",
+        "title": "quietkeys · YouTube: New member",
+        "body": "",
+        "time": 1796327220.0
+      },
+      {
+        "id": "s4",
+        "icon": "group",
+        "title": "harborlight · Twitch: Raid",
+        "body": "24 viewers",
+        "time": 1796328060.0
+      },
+      {
+        "id": "s3",
+        "icon": "coin",
+        "title": "pixelmoth · Twitch: Cheer",
+        "body": "500 bits · that dodge was clean",
+        "time": 1796328780.0
+      },
+      {
+        "id": "s2",
+        "icon": "coin",
+        "title": "Nora · Ko-fi: Donation",
+        "body": "5.00 EUR · for the new mic",
+        "time": 1796329200.0
+      },
+      {
+        "id": "s1",
+        "icon": "star",
+        "title": "lumen_ok · Twitch: Resubscribed",
+        "body": "Month 7 · still the calmest stream around",
+        "time": 1796329560.0
+      },
+      {
+        "id": "s0",
+        "icon": "heart",
+        "title": "tidewalker · Twitch: Follow",
+        "body": "",
+        "time": 1796329860.0
+      }
+    ]
+  },
+  "routes": {
+    "/p/streamerbot/actions": [
+      {
+        "value": "Start the show",
+        "label": "Start the show",
+        "icon": "play"
+      },
+      {
+        "value": "Be right back",
+        "label": "Be right back",
+        "icon": "play"
+      },
+      {
+        "value": "Shout-out",
+        "label": "Shout-out",
+        "icon": "play"
+      },
+      {
+        "value": "Hydrate",
+        "label": "Hydrate",
+        "icon": "play"
+      },
+      {
+        "value": "Hype train",
+        "label": "Hype train",
+        "icon": "play"
+      },
+      {
+        "value": "Confetti",
+        "label": "Confetti",
+        "icon": "play"
+      },
+      {
+        "value": "Spin the wheel",
+        "label": "Spin the wheel",
+        "icon": "play"
+      },
+      {
+        "value": "Start a poll",
+        "label": "Start a poll",
+        "icon": "play"
+      },
+      {
+        "value": "Clip that",
+        "label": "Clip that",
+        "icon": "play"
+      },
+      {
+        "value": "Run an ad",
+        "label": "Run an ad",
+        "icon": "play"
+      },
+      {
+        "value": "Followers only",
+        "label": "Followers only",
+        "icon": "play"
+      },
+      {
+        "value": "End the show",
+        "label": "End the show",
+        "icon": "play"
+      }
+    ]
+  }
+}

@@ -55,5 +55,7 @@ version = json.loads(tauri.read_text(encoding="utf-8"))["version"] if tauri.exis
 out = {**host.manifest(admin=True), "access": "control", "settings": DEFAULTS, "version": version}
 for entry in out["plugins"]:
     entry["enabled"] = on[entry["id"]]
-OUT.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+# Some defaults hold a path of the PC that runs this. The demo is public, so its user name stays out.
+home = json.dumps(str(Path.home()))[1:-1]
+OUT.write_text(json.dumps(out, ensure_ascii=False).replace(home, r"C:\\Users\\You"), encoding="utf-8")
 print(len(out["plugins"]), "plugins:", ", ".join(p["id"] for p in out["plugins"]))

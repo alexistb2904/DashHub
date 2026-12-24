@@ -1,0 +1,394 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Radio",
+    "icon": "broadcast",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "rad-1",
+        "type": "radio.stations",
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 10,
+        "requires": "radio"
+      },
+      {
+        "id": "rad-2",
+        "type": "button",
+        "x": 7,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "Jazz",
+        "icon": "music",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a1"
+          }
+        ]
+      },
+      {
+        "id": "rad-3",
+        "type": "button",
+        "x": 10,
+        "y": 2,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "Ambient",
+        "icon": "moon",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a2"
+          }
+        ]
+      },
+      {
+        "id": "rad-4",
+        "type": "button",
+        "x": 7,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "Synthwave",
+        "icon": "sparkle",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a3"
+          }
+        ]
+      },
+      {
+        "id": "rad-5",
+        "type": "button",
+        "x": 10,
+        "y": 4,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "News",
+        "icon": "chat",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a4"
+          }
+        ]
+      },
+      {
+        "id": "rad-6",
+        "type": "button",
+        "x": 7,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "Classical",
+        "icon": "leaf",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a5"
+          }
+        ]
+      },
+      {
+        "id": "rad-7",
+        "type": "button",
+        "x": 10,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "radio",
+        "label": "Reggae",
+        "icon": "sun",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.play",
+            "station": "a6"
+          }
+        ]
+      },
+      {
+        "id": "rad-8",
+        "type": "clock",
+        "x": 7,
+        "y": 0,
+        "w": 6,
+        "h": 2
+      },
+      {
+        "id": "rad-9",
+        "type": "button",
+        "x": 7,
+        "y": 8,
+        "w": 6,
+        "h": 2,
+        "requires": "radio",
+        "label": "Stop radio",
+        "icon": "stop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "radio.stop"
+          }
+        ],
+        "bg": "#241f1f"
+      },
+      {
+        "id": "rad-10",
+        "type": "slider",
+        "x": 13,
+        "y": 0,
+        "w": 3,
+        "h": 10,
+        "label": "Volume",
+        "icon": "volume",
+        "control": "windows.volume"
+      }
+    ]
+  },
+  "state": {
+    "radio": {
+      "playing": true,
+      "station": {
+        "id": "a1",
+        "name": "Harbor Jazz",
+        "favicon": "https://radio.example/a1.png",
+        "country": "FR",
+        "codec": "MP3",
+        "bitrate": 192,
+        "url": "https://radio.example/a1"
+      },
+      "title": "Glass Coast - Slow Ferry Blues",
+      "output": "pc",
+      "on": {
+        "a1": true
+      },
+      "favorites": [
+        {
+          "id": "a1",
+          "name": "Harbor Jazz",
+          "favicon": "https://radio.example/a1.png",
+          "country": "FR",
+          "codec": "MP3",
+          "bitrate": 192,
+          "url": "https://radio.example/a1"
+        },
+        {
+          "id": "a2",
+          "name": "Northern Lights",
+          "favicon": "https://radio.example/a2.png",
+          "country": "NO",
+          "codec": "AAC",
+          "bitrate": 128,
+          "url": "https://radio.example/a2"
+        },
+        {
+          "id": "a3",
+          "name": "Retro Wave FM",
+          "favicon": "https://radio.example/a3.png",
+          "country": "DE",
+          "codec": "AAC",
+          "bitrate": 128,
+          "url": "https://radio.example/a3"
+        },
+        {
+          "id": "a4",
+          "name": "Morning News",
+          "favicon": "https://radio.example/a4.png",
+          "country": "GB",
+          "codec": "MP3",
+          "bitrate": 96,
+          "url": "https://radio.example/a4"
+        },
+        {
+          "id": "a5",
+          "name": "Slow Strings",
+          "favicon": "https://radio.example/a5.png",
+          "country": "AT",
+          "codec": "AAC",
+          "bitrate": 256,
+          "url": "https://radio.example/a5"
+        },
+        {
+          "id": "a6",
+          "name": "Island Roots",
+          "favicon": "https://radio.example/a6.png",
+          "country": "JM",
+          "codec": "MP3",
+          "bitrate": 128,
+          "url": "https://radio.example/a6"
+        },
+        {
+          "id": "a7",
+          "name": "Late Desk Beats",
+          "favicon": "https://radio.example/a7.png",
+          "country": "US",
+          "codec": "AAC",
+          "bitrate": 192,
+          "url": "https://radio.example/a7"
+        },
+        {
+          "id": "a8",
+          "name": "Coast Talk",
+          "favicon": "https://radio.example/a8.png",
+          "country": "IE",
+          "codec": "MP3",
+          "bitrate": 96,
+          "url": "https://radio.example/a8"
+        },
+        {
+          "id": "a9",
+          "name": "Vinyl Hour",
+          "favicon": "https://radio.example/a9.png",
+          "country": "IT",
+          "codec": "AAC",
+          "bitrate": 192,
+          "url": "https://radio.example/a9"
+        }
+      ]
+    },
+    "windows": {
+      "volume": 0.46,
+      "muted": false
+    }
+  },
+  "routes": {
+    "/p/radio/stations": [
+      {
+        "id": "a1",
+        "name": "Harbor Jazz",
+        "favicon": "https://radio.example/a1.png",
+        "country": "FR",
+        "codec": "MP3",
+        "bitrate": 192,
+        "url": "https://radio.example/a1",
+        "value": "a1",
+        "label": "Harbor Jazz",
+        "favorite": true
+      },
+      {
+        "id": "a2",
+        "name": "Northern Lights",
+        "favicon": "https://radio.example/a2.png",
+        "country": "NO",
+        "codec": "AAC",
+        "bitrate": 128,
+        "url": "https://radio.example/a2",
+        "value": "a2",
+        "label": "Northern Lights",
+        "favorite": true
+      },
+      {
+        "id": "a3",
+        "name": "Retro Wave FM",
+        "favicon": "https://radio.example/a3.png",
+        "country": "DE",
+        "codec": "AAC",
+        "bitrate": 128,
+        "url": "https://radio.example/a3",
+        "value": "a3",
+        "label": "Retro Wave FM",
+        "favorite": true
+      },
+      {
+        "id": "a4",
+        "name": "Morning News",
+        "favicon": "https://radio.example/a4.png",
+        "country": "GB",
+        "codec": "MP3",
+        "bitrate": 96,
+        "url": "https://radio.example/a4",
+        "value": "a4",
+        "label": "Morning News",
+        "favorite": true
+      },
+      {
+        "id": "a5",
+        "name": "Slow Strings",
+        "favicon": "https://radio.example/a5.png",
+        "country": "AT",
+        "codec": "AAC",
+        "bitrate": 256,
+        "url": "https://radio.example/a5",
+        "value": "a5",
+        "label": "Slow Strings",
+        "favorite": true
+      },
+      {
+        "id": "a6",
+        "name": "Island Roots",
+        "favicon": "https://radio.example/a6.png",
+        "country": "JM",
+        "codec": "MP3",
+        "bitrate": 128,
+        "url": "https://radio.example/a6",
+        "value": "a6",
+        "label": "Island Roots",
+        "favorite": true
+      },
+      {
+        "id": "a7",
+        "name": "Late Desk Beats",
+        "favicon": "https://radio.example/a7.png",
+        "country": "US",
+        "codec": "AAC",
+        "bitrate": 192,
+        "url": "https://radio.example/a7",
+        "value": "a7",
+        "label": "Late Desk Beats",
+        "favorite": true
+      },
+      {
+        "id": "a8",
+        "name": "Coast Talk",
+        "favicon": "https://radio.example/a8.png",
+        "country": "IE",
+        "codec": "MP3",
+        "bitrate": 96,
+        "url": "https://radio.example/a8",
+        "value": "a8",
+        "label": "Coast Talk",
+        "favorite": true
+      },
+      {
+        "id": "a9",
+        "name": "Vinyl Hour",
+        "favicon": "https://radio.example/a9.png",
+        "country": "IT",
+        "codec": "AAC",
+        "bitrate": 192,
+        "url": "https://radio.example/a9",
+        "value": "a9",
+        "label": "Vinyl Hour",
+        "favorite": true
+      }
+    ]
+  },
+  "images": {
+    "https://radio.example/a1.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23143a52%22/%3E%3Cg fill=%22none%22 stroke=%22%23f5c26b%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 44V20l22-5v23%22/%3E%3Ccircle cx=%2217%22 cy=%2244%22 r=%225%22/%3E%3Ccircle cx=%2239%22 cy=%2238%22 r=%225%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a2.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%230f4a41%22/%3E%3Cg fill=%22none%22 stroke=%22%239df0c4%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 42c10-24 14 8 22-10s12 6 22-14M10 52h44%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a3.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%233c1a5e%22/%3E%3Cg fill=%22none%22 stroke=%22%23ff8bc4%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2232%22 cy=%2228%22 r=%2214%22/%3E%3Cpath d=%22M10 44h44M16 53h32%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a4.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%236a2a1a%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffd9a8%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 18h36M14 30h36M14 42h20%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a5.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%234a3a18%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffe39a%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 12v40M28 12v40M36 12v40M44 12v40%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a6.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%231e4d22%22/%3E%3Cg fill=%22none%22 stroke=%22%23ffe06a%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M32 54V26M32 26c-4-10-14-10-18-4M32 26c4-10 14-10 18-4M32 26c-2-8 2-14 8-16%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a7.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23222b55%22/%3E%3Cg fill=%22none%22 stroke=%22%23a9c0ff%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M42 40A18 18 0 1 1 28 14a15 15 0 0 0 14 26z%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a8.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%2315454f%22/%3E%3Cg fill=%22none%22 stroke=%22%23a6ecf2%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 16h40v26H30L20 52V42h-8z%22/%3E%3C/g%3E%3C/svg%3E",
+    "https://radio.example/a9.png": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%233a1620%22/%3E%3Cg fill=%22none%22 stroke=%22%23ff9aa8%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2221%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%226%22/%3E%3C/g%3E%3C/svg%3E"
+  }
+}

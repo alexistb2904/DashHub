@@ -1,0 +1,316 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Jira",
+    "icon": "jira",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "jira-1",
+        "type": "jira.issues",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6,
+        "requires": "jira",
+        "source": "mine"
+      },
+      {
+        "id": "jira-2",
+        "type": "jira.sprint",
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 10,
+        "requires": "jira",
+        "board": "7",
+        "mine": false
+      },
+      {
+        "id": "jira-3",
+        "type": "value",
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 2,
+        "requires": "jira",
+        "label": "Working on",
+        "icon": "target",
+        "text": "{jira.current} {jira.current_title}"
+      },
+      {
+        "id": "jira-4",
+        "type": "button",
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "jira",
+        "label": "To review",
+        "icon": "eye",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "jira.move",
+            "issue": "current",
+            "status": "In review"
+          }
+        ]
+      },
+      {
+        "id": "jira-5",
+        "type": "button",
+        "x": 2,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "jira",
+        "label": "Done",
+        "icon": "check",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "jira.move",
+            "issue": "current",
+            "status": "Done"
+          }
+        ]
+      },
+      {
+        "id": "jira-6",
+        "type": "button",
+        "x": 4,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "jira",
+        "label": "Open issue",
+        "icon": "external",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "jira.open",
+            "page": "issue",
+            "issue": "current"
+          }
+        ]
+      },
+      {
+        "id": "jira-7",
+        "type": "button",
+        "x": 6,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "jira",
+        "label": "Board",
+        "icon": "flag",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "jira.open",
+            "page": "board",
+            "board": "7"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "jira": {
+      "connected": true,
+      "open": 6,
+      "more": false,
+      "doing": 2,
+      "late": 0,
+      "today": 0,
+      "high": 3,
+      "current": "WEB-128",
+      "current_title": "Checkout fails with a gift card in the cart"
+    },
+    "jira_lists": {
+      "mine": {
+        "issues": [
+          {
+            "key": "WEB-128",
+            "title": "Checkout fails with a gift card in the cart",
+            "kind": "doing",
+            "status": "In progress",
+            "prio": 4,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "WEB-131",
+            "title": "Rate limit the public search endpoint",
+            "kind": "doing",
+            "status": "In review",
+            "prio": 3,
+            "due": "2026-12-08",
+            "me": true
+          },
+          {
+            "key": "WEB-119",
+            "title": "Show the delivery date on the order page",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 3,
+            "due": "2026-12-09",
+            "me": true
+          },
+          {
+            "key": "WEB-136",
+            "title": "Add gift wrapping to the order summary",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 2,
+            "due": "2026-12-10",
+            "me": true
+          },
+          {
+            "key": "OPS-42",
+            "title": "Renew the staging certificates",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 2,
+            "due": "2026-12-14",
+            "me": true
+          },
+          {
+            "key": "WEB-97",
+            "title": "Remove the old banner component",
+            "kind": "todo",
+            "status": "Backlog",
+            "prio": 1,
+            "me": true
+          }
+        ],
+        "count": 6,
+        "late": 0,
+        "more": false
+      }
+    },
+    "jira_sprints": {
+      "7": {
+        "name": "Sprint 31",
+        "board": "Storefront",
+        "goal": "Gift cards work everywhere before the holidays",
+        "start": 1795730040,
+        "end": 1796932440,
+        "sprint": true,
+        "done": 14,
+        "doing": 5,
+        "todo": 6,
+        "count": 25,
+        "more": false,
+        "issues": [
+          {
+            "key": "WEB-128",
+            "title": "Checkout fails with a gift card in the cart",
+            "kind": "doing",
+            "status": "In progress",
+            "prio": 4,
+            "due": "2026-12-07",
+            "me": true
+          },
+          {
+            "key": "WEB-126",
+            "title": "Prices round differently in the summary",
+            "kind": "doing",
+            "status": "In progress",
+            "prio": 3,
+            "due": "2026-12-08",
+            "who": "Ana Ferreira"
+          },
+          {
+            "key": "WEB-131",
+            "title": "Rate limit the public search endpoint",
+            "kind": "doing",
+            "status": "In review",
+            "prio": 3,
+            "due": "2026-12-08",
+            "me": true
+          },
+          {
+            "key": "WEB-129",
+            "title": "Speed up product photos on mobile",
+            "kind": "doing",
+            "status": "In progress",
+            "prio": 2,
+            "due": "2026-12-09",
+            "who": "Jonas Berg"
+          },
+          {
+            "key": "WEB-119",
+            "title": "Show the delivery date on the order page",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 3,
+            "due": "2026-12-09",
+            "me": true
+          },
+          {
+            "key": "WEB-136",
+            "title": "Add gift wrapping to the order summary",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 2,
+            "due": "2026-12-10",
+            "me": true
+          },
+          {
+            "key": "WEB-133",
+            "title": "Write the holiday release notes",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 2,
+            "due": "2026-12-10",
+            "who": "Priya Nair"
+          },
+          {
+            "key": "WEB-138",
+            "title": "Test gift cards in every currency",
+            "kind": "todo",
+            "status": "To do",
+            "prio": 1,
+            "due": "2026-12-10",
+            "who": "Jonas Berg"
+          },
+          {
+            "key": "WEB-124",
+            "title": "Send a receipt for split payments",
+            "kind": "done",
+            "status": "Done",
+            "prio": 3,
+            "who": "Ana Ferreira"
+          },
+          {
+            "key": "WEB-115",
+            "title": "Search past orders by number",
+            "kind": "done",
+            "status": "Done",
+            "prio": 2,
+            "who": "Jonas Berg"
+          }
+        ]
+      }
+    }
+  },
+  "routes": {
+    "/p/jira/boards": [
+      {
+        "value": "7",
+        "label": "Storefront",
+        "icon": "flag"
+      }
+    ],
+    "/p/jira/sources": [
+      {
+        "value": "mine",
+        "label": "My open issues",
+        "icon": "user"
+      }
+    ]
+  }
+}

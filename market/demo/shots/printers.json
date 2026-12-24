@@ -1,0 +1,139 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "3D printers",
+    "icon": "layers",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "pri-1",
+        "type": "printers.status",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 10,
+        "requires": "printers",
+        "printer": ""
+      },
+      {
+        "id": "pri-2",
+        "type": "value",
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 5,
+        "requires": "printers",
+        "label": "Printing",
+        "icon": "layers",
+        "text": "{printers.printing} of {printers.count}"
+      },
+      {
+        "id": "pri-3",
+        "type": "value",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 5,
+        "requires": "printers",
+        "label": "Voron nozzle",
+        "icon": "fire",
+        "text": "{printers.list.0.nozzle}°"
+      },
+      {
+        "id": "pri-4",
+        "type": "value",
+        "x": 8,
+        "y": 5,
+        "w": 4,
+        "h": 5,
+        "requires": "printers",
+        "label": "Voron bed",
+        "icon": "thermometer",
+        "text": "{printers.list.0.bed}°"
+      },
+      {
+        "id": "pri-5",
+        "type": "value",
+        "x": 12,
+        "y": 5,
+        "w": 4,
+        "h": 5,
+        "requires": "printers",
+        "label": "Prusa nozzle",
+        "icon": "fire",
+        "text": "{printers.list.1.nozzle}°"
+      }
+    ]
+  },
+  "state": {
+    "printers": {
+      "count": 3,
+      "online": 3,
+      "printing": 2,
+      "any_printing": true,
+      "list": [
+        {
+          "slot": 1,
+          "name": "Workshop Voron",
+          "type": "klipper",
+          "online": true,
+          "problem": null,
+          "state": "printing",
+          "eta": 1796428380,
+          "progress": 0.42,
+          "file": "desk_lamp_arm.gcode",
+          "elapsed": 5200,
+          "remaining": 7140,
+          "layer": 84,
+          "layers": 200,
+          "nozzle": 214.6,
+          "nozzle_target": 215,
+          "bed": 59.8,
+          "bed_target": 60,
+          "message": null
+        },
+        {
+          "slot": 2,
+          "name": "Office Prusa",
+          "type": "octoprint",
+          "online": true,
+          "problem": null,
+          "state": "printing",
+          "eta": 1796422500,
+          "progress": 0.88,
+          "file": "cable_clips_x12.gcode",
+          "elapsed": 9000,
+          "remaining": 1260,
+          "layer": 151,
+          "layers": 172,
+          "nozzle": 239.8,
+          "nozzle_target": 240,
+          "bed": 85,
+          "bed_target": 85,
+          "message": null
+        },
+        {
+          "slot": 3,
+          "name": "Bambu A1",
+          "type": "bambu",
+          "online": true,
+          "problem": null,
+          "state": "finished",
+          "eta": null,
+          "progress": 1,
+          "file": "plant_pot.3mf",
+          "elapsed": 7200,
+          "remaining": 0,
+          "layer": 240,
+          "layers": 240,
+          "nozzle": 31,
+          "nozzle_target": 0,
+          "bed": 28,
+          "bed_target": 0,
+          "message": null
+        }
+      ]
+    }
+  }
+}

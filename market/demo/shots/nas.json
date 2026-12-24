@@ -1,0 +1,407 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "NAS",
+  "icon": "disk",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "nas-1",
+    "type": "nas.overview",
+    "x": 0,
+    "y": 0,
+    "w": 5,
+    "h": 5,
+    "unit": "1",
+    "expand": true,
+    "requires": "nas"
+   },
+   {
+    "id": "nas-2",
+    "type": "nas.overview",
+    "x": 5,
+    "y": 0,
+    "w": 5,
+    "h": 5,
+    "unit": "2",
+    "expand": true,
+    "requires": "nas"
+   },
+   {
+    "id": "nas-3",
+    "type": "nas.disks",
+    "x": 0,
+    "y": 5,
+    "w": 10,
+    "h": 5,
+    "unit": "",
+    "expand": true,
+    "requires": "nas"
+   },
+   {
+    "id": "nas-4",
+    "type": "nas.volumes",
+    "x": 10,
+    "y": 0,
+    "w": 6,
+    "h": 6,
+    "unit": "",
+    "expand": true,
+    "requires": "nas"
+   },
+   {
+    "id": "nas-5",
+    "type": "button",
+    "x": 10,
+    "y": 6,
+    "w": 3,
+    "h": 2,
+    "label": "Restart atlas",
+    "icon": "refresh",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "nas.power",
+      "nas": "1",
+      "what": "restart"
+     }
+    ],
+    "confirm": "tap",
+    "requires": "nas"
+   },
+   {
+    "id": "nas-6",
+    "type": "button",
+    "x": 13,
+    "y": 6,
+    "w": 3,
+    "h": 2,
+    "label": "Shut down atlas",
+    "icon": "power",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "nas.power",
+      "nas": "1",
+      "what": "shutdown"
+     }
+    ],
+    "confirm": "tap",
+    "requires": "nas"
+   },
+   {
+    "id": "nas-7",
+    "type": "button",
+    "x": 10,
+    "y": 8,
+    "w": 3,
+    "h": 2,
+    "label": "Restart vault",
+    "icon": "refresh",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "nas.power",
+      "nas": "2",
+      "what": "restart"
+     }
+    ],
+    "confirm": "tap",
+    "requires": "nas"
+   },
+   {
+    "id": "nas-8",
+    "type": "button",
+    "x": 13,
+    "y": 8,
+    "w": 3,
+    "h": 2,
+    "label": "Shut down vault",
+    "icon": "power",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "nas.power",
+      "nas": "2",
+      "what": "shutdown"
+     }
+    ],
+    "confirm": "tap",
+    "requires": "nas"
+   }
+  ]
+ },
+ "state": {
+  "nas": {
+   "count": 2,
+   "online": 2,
+   "trouble": 0,
+   "ok": true,
+   "list": [
+    {
+     "slot": "1",
+     "name": "atlas",
+     "type": "synology",
+     "base": 1024,
+     "online": true,
+     "problem": "",
+     "ready": true,
+     "health": "ok",
+     "used": 22980000000000.0,
+     "total": 35460000000000.0,
+     "pct": 64.8,
+     "model": "DS923+",
+     "version": "DSM 7.2.2-72806",
+     "cpu": 14,
+     "mem": 38,
+     "temp": 41,
+     "down": 48200000,
+     "up": 6400000,
+     "boot": 1792878840
+    },
+    {
+     "slot": "2",
+     "name": "vault",
+     "type": "truenas",
+     "base": 1024,
+     "online": true,
+     "problem": "",
+     "ready": true,
+     "health": "ok",
+     "used": 18920000000000.0,
+     "total": 33060000000000.0,
+     "pct": 57.2,
+     "model": "",
+     "version": "25.10.1",
+     "cpu": 27,
+     "mem": 62,
+     "temp": 44,
+     "down": 3100000,
+     "up": 21500000,
+     "boot": 1794866040
+    }
+   ]
+  },
+  "nas_storage": {
+   "1": {
+    "volumes": [
+     {
+      "id": "volume_1",
+      "name": "Volume 1",
+      "state": "ok",
+      "used": 22600000000000.0,
+      "total": 34500000000000.0,
+      "pct": 65.5,
+      "detail": "SHR",
+      "job": "",
+      "progress": null
+     },
+     {
+      "id": "volume_2",
+      "name": "Volume 2",
+      "state": "ok",
+      "used": 380000000000.0,
+      "total": 960000000000.0,
+      "pct": 39.6,
+      "detail": "RAID 1",
+      "job": "",
+      "progress": null
+     }
+    ],
+    "disks": [
+     {
+      "name": "Drive 1",
+      "model": "WD120EFBX",
+      "kind": "hdd",
+      "size": 12000000000000.0,
+      "temp": 36,
+      "state": "ok",
+      "volume": "Volume 1"
+     },
+     {
+      "name": "Drive 2",
+      "model": "WD120EFBX",
+      "kind": "hdd",
+      "size": 12000000000000.0,
+      "temp": 38,
+      "state": "ok",
+      "volume": "Volume 1"
+     },
+     {
+      "name": "Drive 3",
+      "model": "WD120EFBX",
+      "kind": "hdd",
+      "size": 12000000000000.0,
+      "temp": 39,
+      "state": "ok",
+      "volume": "Volume 1"
+     },
+     {
+      "name": "Drive 4",
+      "model": "WD120EFBX",
+      "kind": "hdd",
+      "size": 12000000000000.0,
+      "temp": 37,
+      "state": "ok",
+      "volume": "Volume 1"
+     },
+     {
+      "name": "M.2 Drive 1",
+      "model": "Samsung 970 EVO Plus",
+      "kind": "nvme",
+      "size": 1000000000000.0,
+      "temp": 45,
+      "state": "ok",
+      "volume": "Volume 2"
+     },
+     {
+      "name": "M.2 Drive 2",
+      "model": "Samsung 970 EVO Plus",
+      "kind": "nvme",
+      "size": 1000000000000.0,
+      "temp": 46,
+      "state": "ok",
+      "volume": "Volume 2"
+     }
+    ],
+    "alerts": [],
+    "apps": []
+   },
+   "2": {
+    "volumes": [
+     {
+      "id": "tank",
+      "name": "tank",
+      "state": "ok",
+      "used": 18300000000000.0,
+      "total": 31200000000000.0,
+      "pct": 58.7,
+      "detail": "RAIDZ2",
+      "job": "scrub",
+      "progress": 43
+     },
+     {
+      "id": "apps",
+      "name": "apps",
+      "state": "ok",
+      "used": 620000000000.0,
+      "total": 1860000000000.0,
+      "pct": 33.3,
+      "detail": "MIRROR",
+      "job": "",
+      "progress": null
+     }
+    ],
+    "disks": [
+     {
+      "name": "sda",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 35,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "sdb",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 36,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "sdc",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 38,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "sdd",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 38,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "sde",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 37,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "sdf",
+      "model": "ST8000VN004",
+      "kind": "hdd",
+      "size": 8000000000000.0,
+      "temp": 35,
+      "state": "ok",
+      "volume": "tank"
+     },
+     {
+      "name": "nvme0n1",
+      "model": "WD Red SN700",
+      "kind": "nvme",
+      "size": 2000000000000.0,
+      "temp": 43,
+      "state": "ok",
+      "volume": "apps"
+     },
+     {
+      "name": "nvme1n1",
+      "model": "WD Red SN700",
+      "kind": "nvme",
+      "size": 2000000000000.0,
+      "temp": 42,
+      "state": "ok",
+      "volume": "apps"
+     }
+    ],
+    "alerts": [],
+    "apps": [
+     {
+      "name": "immich",
+      "state": "up"
+     },
+     {
+      "name": "jellyfin",
+      "state": "up"
+     },
+     {
+      "name": "nextcloud",
+      "state": "up"
+     }
+    ]
+   }
+  }
+ },
+ "routes": {
+  "/p/nas/units": [
+   {
+    "value": "",
+    "label": "Every NAS",
+    "icon": "disk"
+   },
+   {
+    "value": "1",
+    "label": "atlas",
+    "icon": "synology"
+   },
+   {
+    "value": "2",
+    "label": "vault",
+    "icon": "truenas"
+   }
+  ]
+ }
+}

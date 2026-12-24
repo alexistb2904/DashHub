@@ -6,29 +6,40 @@ import { pruneFeedback } from "./feedback-store";
 import { startSync } from "./sync";
 
 async function seedBuiltin() {
-	for (const b of builtin) {
-		const logo = "logo" in b ? b.logo : null;
-		await db
-			.insert(extensions)
-			.values({
+	const publishedAt = new Date();
+	const incoming = (column: string) => sql.raw(`excluded.${column}`);
+	await db
+		.insert(extensions)
+		.values(
+			builtin.map((b) => ({
 				slug: b.slug,
 				title: b.title,
 				summary: b.summary,
+				description: b.description,
 				category: b.category,
 				tags: b.tags,
 				images: b.images,
-				logo,
+				logo: "logo" in b ? b.logo : null,
 				repoUrl: b.repoUrl,
 				builtin: true,
+				status: "published" as const,
+				publishedAt,
+			})),
+		)
+		.onConflictDoUpdate({
+			target: extensions.slug,
+			set: {
+				title: incoming("title"),
+				summary: incoming("summary"),
+				description: incoming("description"),
+				tags: incoming("tags"),
+				images: incoming("images"),
+				logo: incoming("logo"),
+				repoUrl: incoming("repo_url"),
 				status: "published",
-				publishedAt: new Date(),
-			})
-			.onConflictDoUpdate({
-				target: extensions.slug,
-				set: { title: b.title, summary: b.summary, tags: b.tags, images: b.images, logo, repoUrl: b.repoUrl, status: "published" },
-				setWhere: sql`${extensions.builtin} = true`,
-			});
-	}
+			},
+			setWhere: sql`${extensions.builtin} = true`,
+		});
 	await db
 		.update(extensions)
 		.set({ status: "hidden" })

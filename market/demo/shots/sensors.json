@@ -1,0 +1,199 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Sensors",
+    "icon": "thermometer",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "sen-1",
+        "type": "sensors.reading",
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "cpu"
+      },
+      {
+        "id": "sen-2",
+        "type": "sensors.reading",
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "gpu"
+      },
+      {
+        "id": "sen-3",
+        "type": "sensors.reading",
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "gpu_hotspot"
+      },
+      {
+        "id": "sen-4",
+        "type": "sensors.reading",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "vrm"
+      },
+      {
+        "id": "sen-5",
+        "type": "sensors.reading",
+        "x": 0,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "fan"
+      },
+      {
+        "id": "sen-6",
+        "type": "sensors.reading",
+        "x": 4,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "pump"
+      },
+      {
+        "id": "sen-7",
+        "type": "sensors.reading",
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "front"
+      },
+      {
+        "id": "sen-8",
+        "type": "sensors.reading",
+        "x": 12,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "rear"
+      },
+      {
+        "id": "sen-9",
+        "type": "sensors.reading",
+        "x": 0,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "ssd"
+      },
+      {
+        "id": "sen-10",
+        "type": "sensors.reading",
+        "x": 4,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "sensors",
+        "sensor": "board"
+      },
+      {
+        "id": "sen-11",
+        "type": "rings",
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 4,
+        "metrics": [
+          "cpu",
+          "gpu",
+          "ram",
+          "vram",
+          "disk"
+        ],
+        "design": "card"
+      },
+      {
+        "id": "sen-12",
+        "type": "gauge",
+        "x": 8,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "CPU temperature",
+        "path": "system.cpu_temp",
+        "max": 95,
+        "unit": "°C"
+      },
+      {
+        "id": "sen-13",
+        "type": "gauge",
+        "x": 12,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "label": "GPU temperature",
+        "path": "system.gpu_temp",
+        "max": 95,
+        "unit": "°C"
+      }
+    ]
+  },
+  "state": {
+    "sensors": {
+      "items": {
+        "gpu_hotspot": {
+          "name": "GPU hot spot",
+          "unit": "°C",
+          "value": 72
+        },
+        "ssd": {
+          "name": "System SSD",
+          "unit": "°C",
+          "value": 43
+        },
+        "board": {
+          "name": "Motherboard",
+          "unit": "°C",
+          "value": 36
+        },
+        "vrm": {
+          "name": "CPU power stage",
+          "unit": "°C",
+          "value": 52
+        },
+        "front": {
+          "name": "Front fans",
+          "unit": "rpm",
+          "value": 840
+        },
+        "pump": {
+          "name": "Water pump",
+          "unit": "rpm",
+          "value": 960
+        },
+        "rear": {
+          "name": "Rear fan",
+          "unit": "rpm",
+          "value": 910
+        }
+      }
+    },
+    "system": {
+      "cpu_temp": 58,
+      "gpu_temp": 63,
+      "fan_rpm": 780,
+      "cpu": 34,
+      "gpu": 61
+    }
+  }
+}

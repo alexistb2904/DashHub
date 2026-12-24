@@ -13,10 +13,13 @@ const KEY = "dashhub-demo-deck-2";
 const channel = new BroadcastChannel("dashhub-demo");
 
 const files = import.meta.glob(["../../plugins/*/widget.{js,css}", "../../plugins/_shared/*.{js,css}"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
-const ext = (url: string | null) => url && files[`../../plugins/${url.replace(/^\/ext\//, "")}`];
+const ext = (url: string | null) => url && files[`../../plugins/${url.replace(/^\/ext\//, "").replace(/^games\//, "game_launcher/")}`];
 const shared = Object.entries(files).filter(([path]) => path.includes("/_shared/"));
-// ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests and pictures for its <img> URLs (made by the local promo tooling).
-const shots = import.meta.glob("./shots/*.json", { eager: true, import: "default" }) as Record<string, { page: any; state?: Record<string, any>; routes?: Record<string, unknown>; images?: Record<string, string> }>;
+// ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests ("/p/x?panel=2" for one query) and pictures for its <img> URLs (made by the local promo tooling). The site only ships the one the landing page uses.
+type Shot = { page: any; state?: Record<string, any>; routes?: Record<string, unknown>; images?: Record<string, string> };
+const shots = (import.meta.env.DEV
+  ? import.meta.glob("./shots/*.json", { eager: true, import: "default" })
+  : import.meta.glob("./shots/homeassistant.json", { eager: true, import: "default" })) as Record<string, Shot>;
 const shot = shots[`./shots/${new URLSearchParams(location.search).get("shot")}.json`];
 // ?stage: the deck beside the PC on the landing page.
 export const stage = new URLSearchParams(location.search).has("stage");
@@ -177,7 +180,7 @@ class FakeSource extends EventTarget {
     sources.add(this);
     setTimeout(() => {
       this.onopen?.();
-      for (const [type, data] of [["time", T0], ["build", "demo"], ["deck", deck], ["state", state]] as const) this.emit(type, data);
+      for (const [type, data] of [["time", shot ? Date.now() / 1000 : T0], ["build", "demo"], ["deck", deck], ["state", state]] as const) this.emit(type, data);
       startClock();
     });
   }
@@ -448,7 +451,8 @@ const DEMO_LISTS: Record<string, () => unknown[]> = {
 async function route(method: string, url: URL, body: any): Promise<unknown> {
   const p = url.pathname;
   const id = p.split("/").pop()!;
-  if (shot?.routes && p in shot.routes) return shot.routes[p];
+  const told = Object.entries(shot?.routes ?? {}).find(([key]) => key.split("?")[0] === p && url.search.includes(key.split("?")[1] ?? ""));
+  if (told) return told[1];
   if (p === "/api/manifest") return manifest;
   if (p === "/api/ping") return {};
   if (p === "/api/admin/deck" || p === "/api/admin/deck/restore") {

@@ -1,0 +1,413 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Todoist",
+    "icon": "todoist",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "td-1",
+        "type": "todoist.tasks",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 10,
+        "requires": "todoist",
+        "view": "today",
+        "where": true,
+        "add": true
+      },
+      {
+        "id": "td-2",
+        "type": "todoist.tasks",
+        "x": 6,
+        "y": 0,
+        "w": 5,
+        "h": 6,
+        "requires": "todoist",
+        "view": "project",
+        "project": "reno",
+        "where": false,
+        "add": true
+      },
+      {
+        "id": "td-3",
+        "type": "todoist.tasks",
+        "x": 11,
+        "y": 0,
+        "w": 5,
+        "h": 6,
+        "requires": "todoist",
+        "view": "project",
+        "project": "trip",
+        "where": false,
+        "add": true
+      },
+      {
+        "id": "td-4",
+        "type": "todoist.next",
+        "x": 6,
+        "y": 6,
+        "w": 5,
+        "h": 2,
+        "requires": "todoist",
+        "view": "today"
+      },
+      {
+        "id": "td-5",
+        "type": "button",
+        "x": 6,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Finish next task",
+        "icon": "check",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "todoist.complete_next"
+          }
+        ]
+      },
+      {
+        "id": "td-6",
+        "type": "button",
+        "x": 9,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Undo",
+        "icon": "undo",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "todoist.undo"
+          }
+        ]
+      },
+      {
+        "id": "td-7",
+        "type": "value",
+        "x": 11,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Done",
+        "icon": "check",
+        "text": "{todoist.done_today}"
+      },
+      {
+        "id": "td-8",
+        "type": "button",
+        "x": 13,
+        "y": 6,
+        "w": 3,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Add milk",
+        "icon": "cart",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "todoist.add",
+            "text": "Buy milk",
+            "project": "shopping",
+            "day": "tomorrow",
+            "priority": ""
+          }
+        ]
+      },
+      {
+        "id": "td-9",
+        "type": "button",
+        "x": 11,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Laundry",
+        "icon": "drop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "todoist.add",
+            "text": "Do the laundry",
+            "project": "home",
+            "day": "today",
+            "priority": ""
+          }
+        ]
+      },
+      {
+        "id": "td-10",
+        "type": "button",
+        "x": 13,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "requires": "todoist",
+        "label": "Open Todoist",
+        "icon": "external",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "todoist.open"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "todoist": {
+      "connected": true,
+      "problem": "",
+      "day": "2026-12-04",
+      "overdue": 3,
+      "today": 6,
+      "left": 9,
+      "inbox": 3,
+      "done_today": 6,
+      "goal": 8,
+      "next": "Send the signed contract to Nora"
+    },
+    "todoist_views": {
+      "today": {
+        "name": "",
+        "n": 9,
+        "rows": [
+          {
+            "id": "t1",
+            "text": "Send the signed contract to Nora",
+            "p": 1,
+            "done": false,
+            "group": "late",
+            "day": "2026-12-02",
+            "late": true,
+            "project": "Work"
+          },
+          {
+            "id": "t2",
+            "text": "Pay the electricity bill",
+            "p": 2,
+            "done": false,
+            "group": "late",
+            "day": "2026-12-03",
+            "late": true,
+            "project": "Home"
+          },
+          {
+            "id": "t3",
+            "text": "Call the dentist back",
+            "p": 3,
+            "done": false,
+            "group": "late",
+            "day": "2026-12-04",
+            "time": "17:30",
+            "late": true,
+            "project": "Personal"
+          },
+          {
+            "id": "t4",
+            "text": "Take the bins out",
+            "p": 4,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "time": "23:15",
+            "repeats": true,
+            "project": "Home"
+          },
+          {
+            "id": "t5",
+            "text": "Wrap the gift for Emma",
+            "p": 2,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "project": "Christmas"
+          },
+          {
+            "id": "t6",
+            "text": "Water the plants",
+            "p": 3,
+            "done": true,
+            "group": "today",
+            "day": "2026-12-04",
+            "repeats": true,
+            "project": "Home"
+          },
+          {
+            "id": "t7",
+            "text": "Reply to the school about Monday",
+            "p": 4,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "project": "Personal"
+          },
+          {
+            "id": "t9",
+            "text": "Order more coffee beans",
+            "p": 4,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "project": "Shopping"
+          },
+          {
+            "id": "t10",
+            "text": "Back up the family photos",
+            "p": 3,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "project": "Personal"
+          },
+          {
+            "id": "t8",
+            "text": "Read 20 pages",
+            "p": 4,
+            "done": false,
+            "group": "today",
+            "day": "2026-12-04",
+            "repeats": true,
+            "project": "Personal"
+          }
+        ]
+      },
+      "project:reno": {
+        "name": "Flat renovation",
+        "n": 6,
+        "rows": [
+          {
+            "id": "r1",
+            "text": "Paint the hallway",
+            "p": 3,
+            "done": false,
+            "day": "2026-12-06"
+          },
+          {
+            "id": "r2",
+            "text": "Buy masking tape",
+            "p": 4,
+            "done": false,
+            "sub": 1
+          },
+          {
+            "id": "r3",
+            "text": "Choose the color",
+            "p": 4,
+            "done": false,
+            "sub": 1
+          },
+          {
+            "id": "r4",
+            "text": "Order the kitchen shelves",
+            "p": 2,
+            "done": false,
+            "day": "2026-12-08"
+          },
+          {
+            "id": "r5",
+            "text": "Fix the leaking tap",
+            "p": 1,
+            "done": false,
+            "day": "2026-12-05"
+          },
+          {
+            "id": "r6",
+            "text": "Hang the new mirror",
+            "p": 4,
+            "done": false
+          }
+        ]
+      },
+      "project:trip": {
+        "name": "Trip to Lisbon",
+        "n": 5,
+        "rows": [
+          {
+            "id": "l1",
+            "text": "Book the train to the airport",
+            "p": 1,
+            "done": false,
+            "group": "Before we go",
+            "day": "2026-12-05",
+            "time": "10:00"
+          },
+          {
+            "id": "l2",
+            "text": "Check in online",
+            "p": 2,
+            "done": false,
+            "group": "Before we go",
+            "day": "2026-12-11"
+          },
+          {
+            "id": "l3",
+            "text": "Reserve a table in Alfama",
+            "p": 4,
+            "done": false,
+            "group": "In Lisbon",
+            "day": "2026-12-12",
+            "time": "20:00"
+          },
+          {
+            "id": "l4",
+            "text": "Ride tram 28",
+            "p": 4,
+            "done": false,
+            "group": "In Lisbon",
+            "day": "2026-12-13"
+          },
+          {
+            "id": "l5",
+            "text": "Day trip to Sintra",
+            "p": 3,
+            "done": false,
+            "group": "In Lisbon",
+            "day": "2026-12-14"
+          }
+        ]
+      }
+    }
+  },
+  "routes": {
+    "/p/todoist/projects": [
+      {
+        "value": "inbox",
+        "label": "Inbox"
+      },
+      {
+        "value": "home",
+        "label": "Home"
+      },
+      {
+        "value": "reno",
+        "label": "Flat renovation"
+      },
+      {
+        "value": "trip",
+        "label": "Trip to Lisbon"
+      },
+      {
+        "value": "shopping",
+        "label": "Shopping"
+      },
+      {
+        "value": "work",
+        "label": "Work"
+      }
+    ],
+    "/p/todoist/filters": [
+      {
+        "value": "f1",
+        "label": "Important"
+      }
+    ]
+  }
+}

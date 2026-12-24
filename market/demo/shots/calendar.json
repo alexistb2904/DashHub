@@ -1,0 +1,470 @@
+{
+ "page": {
+  "id": "shot",
+  "name": "Calendar",
+  "icon": "calendar",
+  "cols": 8,
+  "rows": 5,
+  "widgets": [
+   {
+    "id": "w1",
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 10,
+    "requires": "calendar",
+    "type": "calendar.agenda",
+    "location": true,
+    "expand": true
+   },
+   {
+    "id": "w2",
+    "x": 6,
+    "y": 0,
+    "w": 5,
+    "h": 3,
+    "requires": "calendar",
+    "type": "calendar.next",
+    "expand": true
+   },
+   {
+    "id": "w3",
+    "x": 6,
+    "y": 3,
+    "w": 5,
+    "h": 7,
+    "requires": "calendar",
+    "type": "calendar.month",
+    "expand": true
+   },
+   {
+    "id": "w4",
+    "x": 11,
+    "y": 0,
+    "w": 5,
+    "h": 3,
+    "type": "clock"
+   },
+   {
+    "id": "w5",
+    "x": 11,
+    "y": 3,
+    "w": 5,
+    "h": 5,
+    "requires": "reminders",
+    "type": "reminders.list",
+    "add": true
+   },
+   {
+    "id": "w6",
+    "x": 11,
+    "y": 8,
+    "w": 5,
+    "h": 2,
+    "requires": "reminders",
+    "type": "button",
+    "label": "Remind me in 10 min",
+    "icon": "bell",
+    "iconSize": "l",
+    "actions": [
+     {
+      "do": "reminders.add",
+      "minutes": 10
+     }
+    ]
+   }
+  ]
+ },
+ "state": {
+  "calendar": {
+   "configured": true,
+   "events": [
+    {
+     "id": "e1",
+     "title": "Film night",
+     "start": 1796414400,
+     "end": 1796425200,
+     "all_day": false,
+     "day": "2026-12-04",
+     "days": null,
+     "location": "Mia's place",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": true
+    },
+    {
+     "id": "e2",
+     "title": "Farmers market",
+     "start": 1796459400,
+     "end": 1796464800,
+     "all_day": false,
+     "day": "2026-12-05",
+     "days": null,
+     "location": "Old harbor",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e3",
+     "title": "Climbing with Theo",
+     "start": 1796479200,
+     "end": 1796486400,
+     "all_day": false,
+     "day": "2026-12-05",
+     "days": null,
+     "location": "North Wall gym",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e4",
+     "title": "Family lunch",
+     "start": 1796556600,
+     "end": 1796567400,
+     "all_day": false,
+     "day": "2026-12-06",
+     "days": null,
+     "location": "",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e5",
+     "title": "Sprint planning",
+     "start": 1796634000,
+     "end": 1796637600,
+     "all_day": false,
+     "day": "2026-12-07",
+     "days": null,
+     "location": "Room 4B",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e6",
+     "title": "Design review",
+     "start": 1796648400,
+     "end": 1796652000,
+     "all_day": false,
+     "day": "2026-12-07",
+     "days": null,
+     "location": "",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e7",
+     "title": "Dentist",
+     "start": 1796715000,
+     "end": 1796717700,
+     "all_day": false,
+     "day": "2026-12-08",
+     "days": null,
+     "location": "12 Mill Street",
+     "calendar": "Personal",
+     "calendar_id": "cal-personal",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    },
+    {
+     "id": "e8",
+     "title": "Product demo",
+     "start": 1796828400,
+     "end": 1796832000,
+     "all_day": false,
+     "day": "2026-12-09",
+     "days": null,
+     "location": "",
+     "calendar": "Work",
+     "calendar_id": "cal-work",
+     "offset": 3600,
+     "free": false,
+     "now": false
+    }
+   ],
+   "next": {
+    "id": "e2",
+    "title": "Farmers market",
+    "start": 1796459400,
+    "end": 1796464800,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "Old harbor",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   "current": {
+    "id": "e1",
+    "title": "Film night",
+    "start": 1796414400,
+    "end": 1796425200,
+    "all_day": false,
+    "day": "2026-12-04",
+    "days": null,
+    "location": "Mia's place",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": true
+   },
+   "now": true,
+   "today_count": 1,
+   "minutes_to_next": 636,
+   "count": 8,
+   "days": 7,
+   "today": "2026-12-04",
+   "offset": 3600,
+   "month": {
+    "2026-12-04": 1,
+    "2026-12-05": 2,
+    "2026-12-06": 1,
+    "2026-12-07": 2,
+    "2026-12-08": 1,
+    "2026-12-09": 1,
+    "2026-12-01": 2,
+    "2026-12-02": 1,
+    "2026-12-12": 1,
+    "2026-12-15": 3,
+    "2026-12-18": 1,
+    "2026-12-24": 2,
+    "2026-12-25": 1
+   },
+   "months": {
+    "cal-personal": {
+     "2026-12-04": 1,
+     "2026-12-05": 2,
+     "2026-12-06": 1,
+     "2026-12-07": 2,
+     "2026-12-08": 1,
+     "2026-12-09": 1,
+     "2026-12-01": 2,
+     "2026-12-02": 1,
+     "2026-12-12": 1,
+     "2026-12-15": 3,
+     "2026-12-18": 1,
+     "2026-12-24": 2,
+     "2026-12-25": 1
+    },
+    "cal-work": {}
+   },
+   "today_counts": {
+    "cal-personal": 1,
+    "cal-work": 1
+   },
+   "updated": 1796421120,
+   "offline": false,
+   "problem": "",
+   "calendars": [
+    {
+     "name": "Personal",
+     "ok": true
+    },
+    {
+     "name": "Work",
+     "ok": true
+    }
+   ]
+  },
+  "calendar_events": [
+   {
+    "id": "e1",
+    "title": "Film night",
+    "start": 1796414400,
+    "end": 1796425200,
+    "all_day": false,
+    "day": "2026-12-04",
+    "days": null,
+    "location": "Mia's place",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": true
+   },
+   {
+    "id": "e2",
+    "title": "Farmers market",
+    "start": 1796459400,
+    "end": 1796464800,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "Old harbor",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e3",
+    "title": "Climbing with Theo",
+    "start": 1796479200,
+    "end": 1796486400,
+    "all_day": false,
+    "day": "2026-12-05",
+    "days": null,
+    "location": "North Wall gym",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e4",
+    "title": "Family lunch",
+    "start": 1796556600,
+    "end": 1796567400,
+    "all_day": false,
+    "day": "2026-12-06",
+    "days": null,
+    "location": "",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e5",
+    "title": "Sprint planning",
+    "start": 1796634000,
+    "end": 1796637600,
+    "all_day": false,
+    "day": "2026-12-07",
+    "days": null,
+    "location": "Room 4B",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e6",
+    "title": "Design review",
+    "start": 1796648400,
+    "end": 1796652000,
+    "all_day": false,
+    "day": "2026-12-07",
+    "days": null,
+    "location": "",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e7",
+    "title": "Dentist",
+    "start": 1796715000,
+    "end": 1796717700,
+    "all_day": false,
+    "day": "2026-12-08",
+    "days": null,
+    "location": "12 Mill Street",
+    "calendar": "Personal",
+    "calendar_id": "cal-personal",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   },
+   {
+    "id": "e8",
+    "title": "Product demo",
+    "start": 1796828400,
+    "end": 1796832000,
+    "all_day": false,
+    "day": "2026-12-09",
+    "days": null,
+    "location": "",
+    "calendar": "Work",
+    "calendar_id": "cal-work",
+    "offset": 3600,
+    "free": false,
+    "now": false
+   }
+  ],
+  "reminders": {
+   "items": [
+    {
+     "id": "r1",
+     "text": "Take out the recycling",
+     "when": 1796422800,
+     "offset": 3600,
+     "snoozed": false,
+     "repeat": "none",
+     "done": false,
+     "overdue": false,
+     "from_list": false
+    },
+    {
+     "id": "r2",
+     "text": "Water the plants",
+     "when": 1796461200,
+     "offset": 3600,
+     "snoozed": false,
+     "repeat": "weekly",
+     "done": false,
+     "overdue": false,
+     "from_list": false
+    },
+    {
+     "id": "r3",
+     "text": "Call the plumber",
+     "when": 1796630400,
+     "offset": 3600,
+     "snoozed": false,
+     "repeat": "none",
+     "done": false,
+     "overdue": false,
+     "from_list": false
+    }
+   ],
+   "due_count": 0,
+   "due": {},
+   "count": 3,
+   "next": {
+    "id": "r1",
+    "text": "Take out the recycling",
+    "when": 1796422800,
+    "offset": 3600,
+    "snoozed": false,
+    "repeat": "none",
+    "done": false,
+    "overdue": false,
+    "from_list": false
+   },
+   "minutes_to_next": 26,
+   "snooze": 10,
+   "today": "2026-12-04",
+   "tomorrow": "2026-12-05",
+   "offset": 3600
+  }
+ }
+}

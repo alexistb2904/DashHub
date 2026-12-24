@@ -1,0 +1,416 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Proxmox VE",
+    "icon": "proxmox",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "pro-1",
+        "type": "proxmox.guests",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6,
+        "requires": "proxmox"
+      },
+      {
+        "id": "pro-2",
+        "type": "ranking",
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 4,
+        "requires": "proxmox",
+        "label": "Busiest right now",
+        "path": "proxmox.guests",
+        "labelKey": "name",
+        "valueKey": "cpu",
+        "max": 4,
+        "share": false,
+        "unit": "%"
+      },
+      {
+        "id": "pro-3",
+        "type": "value",
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Stopped",
+        "icon": "moon",
+        "text": "{proxmox.stopped}"
+      },
+      {
+        "id": "pro-4",
+        "type": "clock",
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 2
+      },
+      {
+        "id": "pro-5",
+        "type": "button",
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Start build-agent",
+        "icon": "play",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "107",
+            "what": "start"
+          }
+        ]
+      },
+      {
+        "id": "pro-6",
+        "type": "button",
+        "x": 12,
+        "y": 2,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Shut down build-agent",
+        "icon": "power",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "107",
+            "what": "shutdown"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "pro-7",
+        "type": "button",
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Start test-vm",
+        "icon": "play",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "108",
+            "what": "start"
+          }
+        ]
+      },
+      {
+        "id": "pro-8",
+        "type": "button",
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Shut down test-vm",
+        "icon": "power",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "108",
+            "what": "shutdown"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "pro-9",
+        "type": "button",
+        "x": 8,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Restart media",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "103",
+            "what": "reboot"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "pro-10",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Restart photos",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "104",
+            "what": "reboot"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "pro-11",
+        "type": "button",
+        "x": 8,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Restart docker-host",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "100",
+            "what": "reboot"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "pro-12",
+        "type": "button",
+        "x": 12,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "proxmox",
+        "label": "Restart smart-home",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "proxmox.power",
+            "guest": "102",
+            "what": "reboot"
+          }
+        ],
+        "confirm": "tap"
+      }
+    ]
+  },
+  "state": {
+    "proxmox": {
+      "connected": true,
+      "problem": "",
+      "guests": [
+        {
+          "id": "100",
+          "name": "docker-host",
+          "node": "pve1",
+          "kind": "qemu",
+          "status": "running",
+          "cpu": 34.2,
+          "cpus": 4,
+          "mem": 10093173145,
+          "maxmem": 17179869184,
+          "uptime": 864000
+        },
+        {
+          "id": "101",
+          "name": "dns",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 1.1,
+          "cpus": 4,
+          "mem": 193273528,
+          "maxmem": 536870912,
+          "uptime": 864000
+        },
+        {
+          "id": "102",
+          "name": "smart-home",
+          "node": "pve1",
+          "kind": "qemu",
+          "status": "running",
+          "cpu": 7.9,
+          "cpus": 4,
+          "mem": 2254857830,
+          "maxmem": 4294967296,
+          "uptime": 864000
+        },
+        {
+          "id": "103",
+          "name": "media",
+          "node": "pve1",
+          "kind": "qemu",
+          "status": "running",
+          "cpu": 22.6,
+          "cpus": 4,
+          "mem": 5690831667,
+          "maxmem": 8589934592,
+          "uptime": 864000
+        },
+        {
+          "id": "104",
+          "name": "photos",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 4.3,
+          "cpus": 4,
+          "mem": 1717986918,
+          "maxmem": 4294967296,
+          "uptime": 864000
+        },
+        {
+          "id": "105",
+          "name": "git",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 2.4,
+          "cpus": 4,
+          "mem": 966367641,
+          "maxmem": 2147483648,
+          "uptime": 864000
+        },
+        {
+          "id": "106",
+          "name": "backup",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 11.8,
+          "cpus": 4,
+          "mem": 644245094,
+          "maxmem": 2147483648,
+          "uptime": 864000
+        },
+        {
+          "id": "109",
+          "name": "wiki",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 0.8,
+          "cpus": 4,
+          "mem": 429496729,
+          "maxmem": 1073741824,
+          "uptime": 864000
+        },
+        {
+          "id": "110",
+          "name": "mail-relay",
+          "node": "pve1",
+          "kind": "lxc",
+          "status": "running",
+          "cpu": 1.6,
+          "cpus": 4,
+          "mem": 322122547,
+          "maxmem": 1073741824,
+          "uptime": 864000
+        },
+        {
+          "id": "107",
+          "name": "build-agent",
+          "node": "pve1",
+          "kind": "qemu",
+          "status": "stopped",
+          "cpu": null,
+          "cpus": 4,
+          "mem": null,
+          "maxmem": 8589934592,
+          "uptime": null
+        },
+        {
+          "id": "108",
+          "name": "test-vm",
+          "node": "pve1",
+          "kind": "qemu",
+          "status": "stopped",
+          "cpu": null,
+          "cpus": 4,
+          "mem": null,
+          "maxmem": 4294967296,
+          "uptime": null
+        }
+      ],
+      "total": 11,
+      "running": 9,
+      "stopped": 2
+    }
+  },
+  "routes": {
+    "/p/proxmox/guests": [
+      {
+        "value": "100",
+        "label": "100 docker-host",
+        "icon": "computer"
+      },
+      {
+        "value": "101",
+        "label": "101 dns",
+        "icon": "computer"
+      },
+      {
+        "value": "102",
+        "label": "102 smart-home",
+        "icon": "computer"
+      },
+      {
+        "value": "103",
+        "label": "103 media",
+        "icon": "computer"
+      },
+      {
+        "value": "104",
+        "label": "104 photos",
+        "icon": "computer"
+      },
+      {
+        "value": "105",
+        "label": "105 git",
+        "icon": "computer"
+      },
+      {
+        "value": "106",
+        "label": "106 backup",
+        "icon": "computer"
+      },
+      {
+        "value": "109",
+        "label": "109 wiki",
+        "icon": "computer"
+      },
+      {
+        "value": "110",
+        "label": "110 mail-relay",
+        "icon": "computer"
+      },
+      {
+        "value": "107",
+        "label": "107 build-agent",
+        "icon": "computer"
+      },
+      {
+        "value": "108",
+        "label": "108 test-vm",
+        "icon": "computer"
+      }
+    ]
+  }
+}

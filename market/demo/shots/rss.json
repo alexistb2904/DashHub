@@ -1,0 +1,314 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "RSS feeds",
+    "icon": "bookmark",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "rss-1",
+        "type": "rss.list",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 8,
+        "requires": "rss",
+        "feed": "",
+        "source": true
+      },
+      {
+        "id": "rss-2",
+        "type": "rss.list",
+        "x": 10,
+        "y": 0,
+        "w": 6,
+        "h": 5,
+        "requires": "rss",
+        "feed": "f3",
+        "source": true
+      },
+      {
+        "id": "rss-3",
+        "type": "clock",
+        "x": 10,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      {
+        "id": "rss-4",
+        "type": "value",
+        "x": 0,
+        "y": 8,
+        "w": 3,
+        "h": 2,
+        "requires": "rss",
+        "label": "Headlines",
+        "icon": "bookmark",
+        "text": "{rss.count}"
+      },
+      {
+        "id": "rss-5",
+        "type": "button",
+        "x": 3,
+        "y": 8,
+        "w": 7,
+        "h": 2,
+        "requires": "rss",
+        "label": "Open the top story on the PC",
+        "icon": "external",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "rss.open",
+            "id": "h0"
+          }
+        ]
+      },
+      {
+        "id": "rss-6",
+        "type": "button",
+        "x": 10,
+        "y": 8,
+        "w": 6,
+        "h": 2,
+        "requires": "rss",
+        "label": "Check the feeds now",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "rss.refresh"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "rss": {
+      "items": [
+        {
+          "id": "h0",
+          "title": "New compiler release halves build times on small machines",
+          "time": 1796329500.0,
+          "feed": "f1",
+          "source": "Compile Times",
+          "link": true
+        },
+        {
+          "id": "h1",
+          "title": "A first look at the photos from the far side lander",
+          "time": 1796328480.0,
+          "feed": "f3",
+          "source": "Orbit Weekly",
+          "link": true
+        },
+        {
+          "id": "h2",
+          "title": "Ten soups for a cold week, none longer than 40 minutes",
+          "time": 1796327160.0,
+          "feed": "f2",
+          "source": "The Slow Kitchen",
+          "link": true
+        },
+        {
+          "id": "h3",
+          "title": "The night train that takes 30 bikes across the Alps",
+          "time": 1796325540.0,
+          "feed": "f4",
+          "source": "Two Wheels",
+          "link": true
+        },
+        {
+          "id": "h4",
+          "title": "Why the small web is growing again",
+          "time": 1796322240.0,
+          "feed": "f1",
+          "source": "Compile Times",
+          "link": true
+        },
+        {
+          "id": "h5",
+          "title": "Three small satellites, one shared antenna",
+          "time": 1796318640.0,
+          "feed": "f3",
+          "source": "Orbit Weekly",
+          "link": true
+        },
+        {
+          "id": "h6",
+          "title": "How to keep a sourdough starter alive on holiday",
+          "time": 1796314440.0,
+          "feed": "f2",
+          "source": "The Slow Kitchen",
+          "link": true
+        },
+        {
+          "id": "h7",
+          "title": "The case for boring technology, ten years later",
+          "time": 1796309640.0,
+          "feed": "f1",
+          "source": "Compile Times",
+          "link": true
+        },
+        {
+          "id": "h8",
+          "title": "Winter tyres: what a season of testing shows",
+          "time": 1796304840.0,
+          "feed": "f4",
+          "source": "Two Wheels",
+          "link": true
+        }
+      ],
+      "by_feed": {
+        "f1": [
+          {
+            "id": "h0",
+            "title": "New compiler release halves build times on small machines",
+            "time": 1796329500.0,
+            "feed": "f1",
+            "source": "Compile Times",
+            "link": true
+          },
+          {
+            "id": "h4",
+            "title": "Why the small web is growing again",
+            "time": 1796322240.0,
+            "feed": "f1",
+            "source": "Compile Times",
+            "link": true
+          },
+          {
+            "id": "h7",
+            "title": "The case for boring technology, ten years later",
+            "time": 1796309640.0,
+            "feed": "f1",
+            "source": "Compile Times",
+            "link": true
+          },
+          {
+            "id": "h12",
+            "title": "A tour of the new kernel scheduler",
+            "time": 1796226840.0,
+            "feed": "f1",
+            "source": "Compile Times",
+            "link": true
+          }
+        ],
+        "f2": [
+          {
+            "id": "h2",
+            "title": "Ten soups for a cold week, none longer than 40 minutes",
+            "time": 1796327160.0,
+            "feed": "f2",
+            "source": "The Slow Kitchen",
+            "link": true
+          },
+          {
+            "id": "h6",
+            "title": "How to keep a sourdough starter alive on holiday",
+            "time": 1796314440.0,
+            "feed": "f2",
+            "source": "The Slow Kitchen",
+            "link": true
+          },
+          {
+            "id": "h9",
+            "title": "One pan, four lunches",
+            "time": 1796240040.0,
+            "feed": "f2",
+            "source": "The Slow Kitchen",
+            "link": true
+          },
+          {
+            "id": "h11",
+            "title": "Bread that forgives you",
+            "time": 1796231040.0,
+            "feed": "f2",
+            "source": "The Slow Kitchen",
+            "link": true
+          }
+        ],
+        "f3": [
+          {
+            "id": "h1",
+            "title": "A first look at the photos from the far side lander",
+            "time": 1796328480.0,
+            "feed": "f3",
+            "source": "Orbit Weekly",
+            "link": true
+          },
+          {
+            "id": "h5",
+            "title": "Three small satellites, one shared antenna",
+            "time": 1796318640.0,
+            "feed": "f3",
+            "source": "Orbit Weekly",
+            "link": true
+          },
+          {
+            "id": "h10",
+            "title": "Where to see the December meteor shower",
+            "time": 1796234040.0,
+            "feed": "f3",
+            "source": "Orbit Weekly",
+            "link": true
+          },
+          {
+            "id": "h13",
+            "title": "The telescope that listens instead",
+            "time": 1796156040.0,
+            "feed": "f3",
+            "source": "Orbit Weekly",
+            "link": true
+          }
+        ],
+        "f4": [
+          {
+            "id": "h3",
+            "title": "The night train that takes 30 bikes across the Alps",
+            "time": 1796325540.0,
+            "feed": "f4",
+            "source": "Two Wheels",
+            "link": true
+          },
+          {
+            "id": "h8",
+            "title": "Winter tyres: what a season of testing shows",
+            "time": 1796304840.0,
+            "feed": "f4",
+            "source": "Two Wheels",
+            "link": true
+          }
+        ]
+      },
+      "count": 14,
+      "errors": 0
+    }
+  },
+  "routes": {
+    "/p/rss/feeds": [
+      {
+        "value": "",
+        "label": "Every feed"
+      },
+      {
+        "value": "f1",
+        "label": "Compile Times"
+      },
+      {
+        "value": "f2",
+        "label": "The Slow Kitchen"
+      },
+      {
+        "value": "f3",
+        "label": "Orbit Weekly"
+      },
+      {
+        "value": "f4",
+        "label": "Two Wheels"
+      }
+    ]
+  }
+}

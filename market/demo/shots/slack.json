@@ -1,0 +1,197 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Slack",
+    "icon": "slack",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "sla-1",
+        "type": "slack.mentions",
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 10,
+        "requires": "slack",
+        "dms": true,
+        "text": true,
+        "channel": ""
+      },
+      {
+        "id": "sla-2",
+        "type": "slack.mentions",
+        "x": 9,
+        "y": 0,
+        "w": 7,
+        "h": 5,
+        "requires": "slack",
+        "dms": false,
+        "text": true,
+        "channel": "release"
+      },
+      {
+        "id": "sla-3",
+        "type": "value",
+        "x": 9,
+        "y": 5,
+        "w": 4,
+        "h": 3,
+        "requires": "slack",
+        "label": "Unread mentions",
+        "icon": "chat",
+        "text": "{slack.mentions}"
+      },
+      {
+        "id": "sla-4",
+        "type": "value",
+        "x": 13,
+        "y": 5,
+        "w": 3,
+        "h": 3,
+        "requires": "slack",
+        "label": "Direct messages",
+        "icon": "send",
+        "text": "{slack.unread_dms}"
+      },
+      {
+        "id": "sla-5",
+        "type": "button",
+        "x": 9,
+        "y": 8,
+        "w": 7,
+        "h": 2,
+        "requires": "slack",
+        "label": "Open the latest message",
+        "icon": "external",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "slack.open_message",
+            "id": "C1:1796329800.0"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "slack": {
+      "connected": true,
+      "mentions": 3,
+      "unread_dms": 1,
+      "unread": 4,
+      "recent": [
+        {
+          "id": "C1:1796329800.0",
+          "kind": "mention",
+          "channel": "release",
+          "author": "Ines Moreau",
+          "text": "@you the changelog reads well. Can you give it a last look before we ship?",
+          "permalink": "https://workspace.example/p1",
+          "ts": 1796329800.0,
+          "unread": true
+        },
+        {
+          "id": "C2:1796329380.0",
+          "kind": "dm",
+          "channel": "Jonas Berg",
+          "author": "Jonas Berg",
+          "text": "Found the bug, it was the time zone after all. Fix is up.",
+          "permalink": "https://workspace.example/p2",
+          "ts": 1796329380.0,
+          "unread": true
+        },
+        {
+          "id": "C3:1796328420.0",
+          "kind": "mention",
+          "channel": "design",
+          "author": "Tomas Vega",
+          "text": "@you new icons are in the shared folder, light and dark",
+          "permalink": "https://workspace.example/p3",
+          "ts": 1796328420.0,
+          "unread": true
+        },
+        {
+          "id": "C4:1796327520.0",
+          "kind": "mention",
+          "channel": "release",
+          "author": "Aiko Tan",
+          "text": "@you staging is green, ready when you are",
+          "permalink": "https://workspace.example/p4",
+          "ts": 1796327520.0,
+          "unread": true
+        },
+        {
+          "id": "C5:1796326140.0",
+          "kind": "dm",
+          "channel": "Priya Nair",
+          "author": "Priya Nair",
+          "text": "Lunch on Friday? There is a new noodle place near the office.",
+          "permalink": "https://workspace.example/p5",
+          "ts": 1796326140.0,
+          "unread": false
+        },
+        {
+          "id": "C6:1796322960.0",
+          "kind": "mention",
+          "channel": "support",
+          "author": "Leo Martin",
+          "text": "@you a customer asks if the export works offline",
+          "permalink": "https://workspace.example/p6",
+          "ts": 1796322960.0,
+          "unread": false
+        },
+        {
+          "id": "C7:1796317740.0",
+          "kind": "mention",
+          "channel": "release",
+          "author": "Ines Moreau",
+          "text": "@you can we move the demo to 3 pm?",
+          "permalink": "https://workspace.example/p7",
+          "ts": 1796317740.0,
+          "unread": false
+        },
+        {
+          "id": "C8:1796314320.0",
+          "kind": "dm",
+          "channel": "Aiko Tan",
+          "author": "Aiko Tan",
+          "text": "Thanks for the review, that saved me a day",
+          "permalink": "https://workspace.example/p8",
+          "ts": 1796314320.0,
+          "unread": false
+        },
+        {
+          "id": "C9:1796311980.0",
+          "kind": "mention",
+          "channel": "release",
+          "author": "Jonas Berg",
+          "text": "@you the build is signed",
+          "permalink": "https://workspace.example/p9",
+          "ts": 1796311980.0,
+          "unread": false
+        },
+        {
+          "id": "C10:1796309760.0",
+          "kind": "mention",
+          "channel": "release",
+          "author": "Tomas Vega",
+          "text": "@you screenshots are ready for the notes",
+          "permalink": "https://workspace.example/p10",
+          "ts": 1796309760.0,
+          "unread": false
+        },
+        {
+          "id": "C11:1796308380.0",
+          "kind": "dm",
+          "channel": "Leo Martin",
+          "author": "Leo Martin",
+          "text": "I will be ten minutes late",
+          "permalink": "https://workspace.example/p11",
+          "ts": 1796308380.0,
+          "unread": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Notes",
+    "icon": "note",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "not-1",
+        "type": "notes.list",
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 10,
+        "requires": "notes",
+        "list": "Groceries",
+        "show": "checklist"
+      },
+      {
+        "id": "not-2",
+        "type": "notes.list",
+        "x": 5,
+        "y": 0,
+        "w": 6,
+        "h": 6,
+        "requires": "notes",
+        "list": "Weekend trip",
+        "show": "checklist"
+      },
+      {
+        "id": "not-3",
+        "type": "notes.list",
+        "x": 11,
+        "y": 0,
+        "w": 5,
+        "h": 6,
+        "requires": "notes",
+        "list": "Home",
+        "show": "note"
+      },
+      {
+        "id": "not-4",
+        "type": "value",
+        "x": 5,
+        "y": 6,
+        "w": 3,
+        "h": 4,
+        "requires": "notes",
+        "label": "Left to buy",
+        "icon": "cart",
+        "text": "{notes.lists.groceries.left}"
+      },
+      {
+        "id": "not-5",
+        "type": "button",
+        "x": 8,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "notes",
+        "label": "Milk",
+        "icon": "drop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.add",
+            "list": "Groceries",
+            "text": "Milk"
+          }
+        ]
+      },
+      {
+        "id": "not-6",
+        "type": "button",
+        "x": 10,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "notes",
+        "label": "Fruit",
+        "icon": "leaf",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.add",
+            "list": "Groceries",
+            "text": "Fruit"
+          }
+        ]
+      },
+      {
+        "id": "not-7",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "notes",
+        "label": "Batteries",
+        "icon": "battery",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.add",
+            "list": "Groceries",
+            "text": "Batteries"
+          }
+        ]
+      },
+      {
+        "id": "not-8",
+        "type": "button",
+        "x": 14,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "notes",
+        "label": "Cat food",
+        "icon": "heart",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.add",
+            "list": "Groceries",
+            "text": "Cat food"
+          }
+        ]
+      },
+      {
+        "id": "not-9",
+        "type": "button",
+        "x": 8,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "notes",
+        "label": "Clear bought items",
+        "icon": "trash",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.clear_done",
+            "list": "Groceries"
+          }
+        ]
+      },
+      {
+        "id": "not-10",
+        "type": "button",
+        "x": 12,
+        "y": 8,
+        "w": 4,
+        "h": 2,
+        "requires": "notes",
+        "label": "Pack the charger",
+        "icon": "plus",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "notes.add",
+            "list": "Weekend trip",
+            "text": "Phone charger"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "notes": {
+      "lists": {
+        "groceries": {
+          "name": "Groceries",
+          "note": "",
+          "items": [
+            {
+              "id": "gr0",
+              "text": "Tomatoes",
+              "done": false
+            },
+            {
+              "id": "gr1",
+              "text": "Coffee beans",
+              "done": false
+            },
+            {
+              "id": "gr2",
+              "text": "Bread",
+              "done": true
+            },
+            {
+              "id": "gr3",
+              "text": "Olive oil",
+              "done": false
+            },
+            {
+              "id": "gr4",
+              "text": "Basil",
+              "done": false
+            },
+            {
+              "id": "gr5",
+              "text": "Eggs",
+              "done": true
+            },
+            {
+              "id": "gr6",
+              "text": "Oat milk",
+              "done": false
+            },
+            {
+              "id": "gr7",
+              "text": "Lemons",
+              "done": true
+            },
+            {
+              "id": "gr8",
+              "text": "Dark chocolate",
+              "done": false
+            }
+          ],
+          "left": 6
+        },
+        "weekend_trip": {
+          "name": "Weekend trip",
+          "note": "",
+          "items": [
+            {
+              "id": "we0",
+              "text": "Book the cabin",
+              "done": true
+            },
+            {
+              "id": "we1",
+              "text": "Check the tyres",
+              "done": true
+            },
+            {
+              "id": "we2",
+              "text": "Pack the rain jackets",
+              "done": false
+            },
+            {
+              "id": "we3",
+              "text": "Charge the headlamps",
+              "done": false
+            },
+            {
+              "id": "we4",
+              "text": "Print the trail map",
+              "done": false
+            }
+          ],
+          "left": 3
+        },
+        "home": {
+          "name": "Home",
+          "note": "Bins go out on Tuesday night.\n\nThe heating engineer comes on Friday at 9. The boiler manual is in the blue folder.\n\nSpare key: ask Nora, second floor.",
+          "items": [],
+          "left": 0
+        }
+      },
+      "left": 9
+    }
+  }
+}

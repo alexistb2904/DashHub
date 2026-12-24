@@ -1,0 +1,592 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "WLED",
+    "icon": "palette",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "wl-1",
+        "type": "wled.strip",
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 6,
+        "requires": "wled",
+        "light": "60019423b441",
+        "title": "",
+        "live": true,
+        "presets": true
+      },
+      {
+        "id": "wl-2",
+        "type": "wled.lights",
+        "x": 9,
+        "y": 0,
+        "w": 7,
+        "h": 6,
+        "requires": "wled",
+        "title": "",
+        "lights": []
+      },
+      {
+        "id": "wl-3",
+        "type": "wled.strip",
+        "x": 0,
+        "y": 6,
+        "w": 6,
+        "h": 4,
+        "requires": "wled",
+        "light": "c45bbe41d0e6",
+        "title": "",
+        "live": true,
+        "presets": true
+      },
+      {
+        "id": "wl-4",
+        "type": "slider",
+        "x": 6,
+        "y": 6,
+        "w": 2,
+        "h": 4,
+        "requires": "wled",
+        "control": "wled.brightness",
+        "light": "a0b7651fe2d8",
+        "label": "TV",
+        "icon": "tv"
+      },
+      {
+        "id": "wl-5",
+        "type": "slider",
+        "x": 8,
+        "y": 6,
+        "w": 2,
+        "h": 4,
+        "requires": "wled",
+        "control": "wled.brightness",
+        "light": "3c71bf10aa02",
+        "label": "Shelf",
+        "icon": "bookmark"
+      },
+      {
+        "id": "wl-6",
+        "type": "slider",
+        "x": 10,
+        "y": 6,
+        "w": 2,
+        "h": 4,
+        "requires": "wled",
+        "control": "wled.brightness",
+        "light": "7c9ebd36f2a4",
+        "label": "Kitchen",
+        "icon": "lightbulb"
+      },
+      {
+        "id": "wl-7",
+        "type": "button",
+        "x": 12,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "wled",
+        "label": "All lights",
+        "icon": "power",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "wled.power",
+            "light": "all",
+            "mode": "toggle"
+          }
+        ]
+      },
+      {
+        "id": "wl-8",
+        "type": "button",
+        "x": 14,
+        "y": 6,
+        "w": 2,
+        "h": 2,
+        "requires": "wled",
+        "label": "Surprise",
+        "icon": "sparkle",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "wled.effect",
+            "light": "60019423b441",
+            "effect": "r"
+          }
+        ]
+      },
+      {
+        "id": "wl-9",
+        "type": "button",
+        "x": 12,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "wled",
+        "label": "Next preset",
+        "icon": "next",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "wled.cycle",
+            "light": "60019423b441",
+            "step": "next"
+          }
+        ]
+      },
+      {
+        "id": "wl-10",
+        "type": "button",
+        "x": 14,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "requires": "wled",
+        "label": "Night light",
+        "icon": "moon",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "wled.nightlight",
+            "light": "b8d61a0f7711",
+            "minutes": 30,
+            "mode": "toggle"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "wled": {
+      "connected": true,
+      "lights": {
+        "60019423b441": {
+          "name": "Desk strip",
+          "online": true,
+          "on": true,
+          "brightness": 0.72,
+          "effect": "Aurora",
+          "fx": 38,
+          "pal": 50,
+          "color": "#003b22",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#003b22",
+            "#00c26a",
+            "#3dffa8",
+            "#00a4c2",
+            "#2a3cc9",
+            "#7d2ad1"
+          ],
+          "moving": true,
+          "source": "",
+          "preset": "Aurora",
+          "playing": {
+            "3": true
+          },
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "a0b7651fe2d8": {
+          "name": "TV backlight",
+          "online": true,
+          "on": true,
+          "brightness": 0.45,
+          "effect": "Fire 2012",
+          "fx": 66,
+          "pal": 8,
+          "color": "#5a0000",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#5a0000",
+            "#a80c00",
+            "#ff3b00",
+            "#ff9d00",
+            "#ffe27a",
+            "#ff5a00",
+            "#8a0500"
+          ],
+          "moving": true,
+          "source": "",
+          "preset": "",
+          "playing": {},
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "3c71bf10aa02": {
+          "name": "Bookshelf",
+          "online": true,
+          "on": true,
+          "brightness": 0.9,
+          "effect": "Solid",
+          "fx": 0,
+          "pal": 0,
+          "color": "#ffb066",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#ffb066"
+          ],
+          "moving": false,
+          "source": "",
+          "preset": "Evening",
+          "playing": {},
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "c45bbe41d0e6": {
+          "name": "Christmas tree",
+          "online": true,
+          "on": true,
+          "brightness": 0.85,
+          "effect": "Twinkle",
+          "fx": 17,
+          "pal": 6,
+          "color": "#ff2020",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#ff2020",
+            "#ff2020",
+            "#20c040",
+            "#20c040",
+            "#ff2020",
+            "#ff2020",
+            "#20c040",
+            "#20c040"
+          ],
+          "moving": true,
+          "source": "",
+          "preset": "Festive",
+          "playing": {
+            "1": true
+          },
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "7c9ebd36f2a4": {
+          "name": "Kitchen counter",
+          "online": true,
+          "on": true,
+          "brightness": 0.6,
+          "effect": "Solid",
+          "fx": 0,
+          "pal": 0,
+          "color": "#ffd9a8",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#ffd9a8"
+          ],
+          "moving": false,
+          "source": "",
+          "preset": "Cooking",
+          "playing": {},
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "b8d61a0f7711": {
+          "name": "Bed frame",
+          "online": true,
+          "on": false,
+          "brightness": 0,
+          "effect": "Solid",
+          "fx": 0,
+          "pal": 0,
+          "color": "#ff5a2a",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#ff5a2a"
+          ],
+          "moving": false,
+          "source": "",
+          "preset": "",
+          "playing": {},
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "e8db84a1c90f": {
+          "name": "Hallway",
+          "online": true,
+          "on": true,
+          "brightness": 0.2,
+          "effect": "Solid",
+          "fx": 0,
+          "pal": 0,
+          "color": "#ff9a5a",
+          "speed": 0.5,
+          "intensity": 0.7,
+          "look": [
+            "#ff9a5a"
+          ],
+          "moving": false,
+          "source": "",
+          "preset": "Night path",
+          "playing": {},
+          "nightlight": false,
+          "minutes": 30,
+          "sync": false,
+          "colors": true,
+          "whites": true
+        },
+        "all": {
+          "on": true,
+          "brightness": 0.64,
+          "nightlight": false,
+          "sync": false
+        }
+      }
+    },
+    "wled_presets": {
+      "60019423b441": [
+        {
+          "id": "1",
+          "name": "Evening",
+          "look": [
+            "#ff8a3d",
+            "#ffb266"
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Movie night",
+          "look": [
+            "#2a1a8a",
+            "#5a2ad1",
+            "#a02ad1"
+          ]
+        },
+        {
+          "id": "3",
+          "name": "Aurora",
+          "look": [
+            "#003b22",
+            "#00c26a",
+            "#3dffa8",
+            "#00a4c2",
+            "#2a3cc9",
+            "#7d2ad1"
+          ]
+        },
+        {
+          "id": "4",
+          "name": "Work light",
+          "look": [
+            "#fff1dd"
+          ]
+        },
+        {
+          "id": "5",
+          "name": "Fireplace",
+          "look": [
+            "#5a0000",
+            "#a80c00",
+            "#ff3b00",
+            "#ff9d00",
+            "#ffe27a",
+            "#ff5a00",
+            "#8a0500"
+          ]
+        },
+        {
+          "id": "6",
+          "name": "Ocean",
+          "look": [
+            "#003a8c",
+            "#0077d9",
+            "#00c2ff",
+            "#7be8ff"
+          ]
+        },
+        {
+          "id": "7",
+          "name": "Sunset",
+          "look": [
+            "#ff3d00",
+            "#ff7a3d",
+            "#ff4f9a",
+            "#7a2ad1"
+          ]
+        },
+        {
+          "id": "8",
+          "name": "Reading",
+          "look": [
+            "#ffe0b8"
+          ]
+        },
+        {
+          "id": "9",
+          "name": "Off to bed",
+          "look": [
+            "#5a1c00"
+          ]
+        }
+      ],
+      "c45bbe41d0e6": [
+        {
+          "id": "1",
+          "name": "Festive",
+          "look": [
+            "#ff2020",
+            "#ff2020",
+            "#20c040",
+            "#20c040",
+            "#ff2020",
+            "#ff2020",
+            "#20c040",
+            "#20c040"
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Snowfall",
+          "look": [
+            "#dff3ff",
+            "#7fc4ff",
+            "#dff3ff"
+          ]
+        },
+        {
+          "id": "3",
+          "name": "Golden",
+          "look": [
+            "#ffb000",
+            "#ffd97a"
+          ]
+        }
+      ]
+    },
+    "wled_segments": {}
+  },
+  "routes": {
+    "/p/wled/live?light=60019423b441": {
+      "colors": [
+        "#003b22",
+        "#003b22",
+        "#003b22",
+        "#003b22",
+        "#003b22",
+        "#003b22",
+        "#00c26a",
+        "#00c26a",
+        "#00c26a",
+        "#00c26a",
+        "#00c26a",
+        "#3dffa8",
+        "#3dffa8",
+        "#3dffa8",
+        "#3dffa8",
+        "#3dffa8",
+        "#3dffa8",
+        "#00a4c2",
+        "#00a4c2",
+        "#00a4c2",
+        "#00a4c2",
+        "#00a4c2",
+        "#2a3cc9",
+        "#2a3cc9",
+        "#2a3cc9",
+        "#2a3cc9",
+        "#2a3cc9",
+        "#7d2ad1",
+        "#7d2ad1",
+        "#7d2ad1",
+        "#7d2ad1",
+        "#7d2ad1"
+      ]
+    },
+    "/p/wled/live?light=c45bbe41d0e6": {
+      "colors": [
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#ff2020",
+        "#20c040",
+        "#20c040",
+        "#20c040",
+        "#20c040"
+      ]
+    },
+    "/p/wled/lights": [
+      {
+        "value": "60019423b441",
+        "label": "Desk strip"
+      },
+      {
+        "value": "a0b7651fe2d8",
+        "label": "TV backlight"
+      },
+      {
+        "value": "3c71bf10aa02",
+        "label": "Bookshelf"
+      },
+      {
+        "value": "b8d61a0f7711",
+        "label": "Bed frame"
+      },
+      {
+        "value": "c45bbe41d0e6",
+        "label": "Christmas tree"
+      },
+      {
+        "value": "7c9ebd36f2a4",
+        "label": "Kitchen counter"
+      },
+      {
+        "value": "e8db84a1c90f",
+        "label": "Hallway"
+      }
+    ]
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Webhooks",
+    "icon": "send",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "pus-1",
+        "type": "push.value",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4,
+        "requires": "push",
+        "key": "orders",
+        "style": "chart",
+        "stale": true
+      },
+      {
+        "id": "pus-2",
+        "type": "push.value",
+        "x": 6,
+        "y": 0,
+        "w": 5,
+        "h": 6,
+        "requires": "push",
+        "key": "release",
+        "style": "list",
+        "stale": true
+      },
+      {
+        "id": "pus-3",
+        "type": "push.value",
+        "x": 11,
+        "y": 0,
+        "w": 5,
+        "h": 3,
+        "requires": "push",
+        "key": "backup",
+        "style": "gauge",
+        "stale": true
+      },
+      {
+        "id": "pus-4",
+        "type": "push.value",
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 3,
+        "requires": "push",
+        "key": "build",
+        "style": "value",
+        "stale": true
+      },
+      {
+        "id": "pus-5",
+        "type": "push.value",
+        "x": 11,
+        "y": 3,
+        "w": 5,
+        "h": 3,
+        "requires": "push",
+        "key": "greenhouse",
+        "style": "value",
+        "stale": true
+      },
+      {
+        "id": "pus-6",
+        "type": "push.value",
+        "x": 6,
+        "y": 6,
+        "w": 5,
+        "h": 4,
+        "requires": "push",
+        "key": "mailbox",
+        "style": "value",
+        "stale": true
+      },
+      {
+        "id": "pus-7",
+        "type": "push.value",
+        "x": 11,
+        "y": 6,
+        "w": 5,
+        "h": 2,
+        "requires": "push",
+        "key": "desk",
+        "style": "value",
+        "stale": true
+      },
+      {
+        "id": "pus-8",
+        "type": "button",
+        "x": 0,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "push",
+        "label": "At my desk",
+        "icon": "computer",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "push.set",
+            "key": "desk",
+            "value": "At my desk"
+          }
+        ],
+        "rules": [
+          {
+            "name": "At my desk",
+            "conds": [
+              {
+                "path": "push.desk.value",
+                "op": "true"
+              }
+            ],
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": "pus-9",
+        "type": "button",
+        "x": 3,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "push",
+        "label": "In a call",
+        "icon": "headphones",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "push.set",
+            "key": "desk",
+            "value": "In a call"
+          }
+        ]
+      },
+      {
+        "id": "pus-10",
+        "type": "button",
+        "x": 11,
+        "y": 8,
+        "w": 5,
+        "h": 2,
+        "requires": "push",
+        "label": "Clear the mailbox",
+        "icon": "x",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "push.clear",
+            "key": "mailbox"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "push": {
+      "orders": {
+        "title": "Orders today",
+        "icon": "cart",
+        "value": 128,
+        "sub": "14 more than yesterday",
+        "level": "info",
+        "at": 1796329920.0,
+        "series": [
+          4,
+          6,
+          5,
+          9,
+          12,
+          10,
+          15,
+          18,
+          14,
+          19,
+          22,
+          20,
+          26
+        ]
+      },
+      "release": {
+        "title": "Release 2.4",
+        "icon": "rocket",
+        "level": "info",
+        "at": 1796330000.0,
+        "items": [
+          {
+            "label": "Unit tests",
+            "value": 412,
+            "level": "info"
+          },
+          {
+            "label": "Browser tests",
+            "value": 96,
+            "level": "info"
+          },
+          {
+            "label": "Lint",
+            "value": "passed",
+            "level": "info"
+          },
+          {
+            "label": "Docker image",
+            "value": "214 MB",
+            "level": "info"
+          },
+          {
+            "label": "Staging",
+            "value": "live",
+            "level": "info"
+          },
+          {
+            "label": "Release notes",
+            "value": "written",
+            "level": "info"
+          },
+          {
+            "label": "Production",
+            "value": "waiting",
+            "level": "info"
+          }
+        ]
+      },
+      "backup": {
+        "title": "Backup",
+        "icon": "shield",
+        "value": 72,
+        "unit": "%",
+        "sub": "photos, 38 GB to go",
+        "progress": 0.72,
+        "level": "info",
+        "at": 1796330025.0
+      },
+      "greenhouse": {
+        "title": "Greenhouse",
+        "icon": "leaf",
+        "value": 21.4,
+        "unit": "°C",
+        "sub": "Humidity 58%",
+        "level": "info",
+        "at": 1796329840.0
+      },
+      "build": {
+        "title": "Nightly build",
+        "icon": "check",
+        "value": "Passed",
+        "sub": "main, 6 min 12 s",
+        "progress": 1,
+        "level": "info",
+        "at": 1796327640.0
+      },
+      "desk": {
+        "title": "Status on the door",
+        "icon": "user",
+        "value": "At my desk",
+        "level": "info",
+        "at": 1796329340.0
+      },
+      "mailbox": {
+        "title": "Mailbox",
+        "icon": "door",
+        "value": "Post is here",
+        "sub": "The flap opened once",
+        "level": "info",
+        "at": 1796324640.0
+      }
+    }
+  },
+  "routes": {
+    "/p/push/keys": [
+      {
+        "value": "orders",
+        "label": "orders"
+      },
+      {
+        "value": "release",
+        "label": "release"
+      },
+      {
+        "value": "backup",
+        "label": "backup"
+      },
+      {
+        "value": "greenhouse",
+        "label": "greenhouse"
+      },
+      {
+        "value": "build",
+        "label": "build"
+      },
+      {
+        "value": "desk",
+        "label": "desk"
+      },
+      {
+        "value": "mailbox",
+        "label": "mailbox"
+      }
+    ]
+  }
+}
