@@ -6,7 +6,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError as Late, expect, sync_playwright
 
 from test_ui import free_port, start
 
@@ -159,7 +159,12 @@ def play(page, chapter, name):
         title(page, text)
         shot(page, f"{name}-{chapter}-{n:02}")
         act(page)
-        page.wait_for_function("(was) => document.querySelector('#tour-title').textContent !== was || document.querySelector('.tour-task.ok')", arg=text)
+        try:
+            page.wait_for_function("(was) => document.querySelector('#tour-title').textContent !== was || document.querySelector('.tour-task.ok')", arg=text)
+        except Late as e:
+            now = page.evaluate("""() => ({ platform: navigator.platform, palette: !!document.querySelector('.cmdk'), focus: document.activeElement?.outerHTML.slice(0, 160),
+                dialogs: [...document.querySelectorAll('dialog')].map((d) => d.className), selected: document.querySelector('.ed-tile.sel')?.outerHTML.slice(0, 200) })""")
+            raise AssertionError(f"{name} {chapter}, step {n} ({text}) is not seen as done: {now}") from e
         if page.locator(".tour-task.ok").count():
             shot(page, f"{name}-{chapter}-{n:02}b")
 
