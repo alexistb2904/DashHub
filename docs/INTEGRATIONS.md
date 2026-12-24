@@ -31,8 +31,6 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Home lab:** Docker containers and Proxmox VE virtual machines with their CPU and memory, and buttons to restart, stop or start them, your Grafana dashboards and alerts, the monitors of an Uptime Kuma status page, what Pi-hole or AdGuard Home blocks, with a button to pause it, the space, disks and health of a Synology, TrueNAS or Unraid NAS, the downloads of qBittorrent or Transmission, and which Tailscale devices are online.
 - **Your own values:** anything a script, Home Assistant or a CI job sends to DashHub, see [Webhooks](WEBHOOKS.md).
 
-
-
 ## Hardware Sensors widget
 
 Add **Sensor reading** from the Computer widget library, then choose a sensor in the tile settings. You can show a default CPU or GPU temperature or pick a specific sensor, such as a GPU hotspot or SSD temperature if your hardware reports it. Fan readings are displayed in RPM where available. To show several sensors side by side, add one tile per sensor. For the default CPU temperature, the library and tile settings list the host’s requirements. The tile shows those sources when no reading is available.
@@ -251,9 +249,9 @@ Actions:
 ```yaml
 - event: dashhub_notify
   event_data:
-    title: Doorbell
-    message: Someone is at the front door
-    camera: camera.front_door
+      title: Doorbell
+      message: Someone is at the front door
+      camera: camera.front_door
 ```
 
 The `camera` line is optional. With it, a tap on the banner opens that camera live. Replace `camera.front_door` with the name of yours, which you find in Home Assistant in **Settings → Devices & services → Entities**.
@@ -262,13 +260,13 @@ Banners only work when the token comes from an administrator account. You can ch
 
 **If it doesn't connect,** the extension says why:
 
-| Message | What to do |
-| --- | --- |
-| Home Assistant refused the access token | Create a new token (step 3) and paste it. DashHub tries a wrong token only once, because Home Assistant can block a PC that insists. |
-| Home Assistant isn't answering | Open the address in a browser on the PC that runs DashHub. If the page doesn't open there either, try the address with numbers from the list, like `http://192.168.1.20:8123`. |
-| Start the address with http:// or https:// | Change the start of the address as the message says. |
-| The certificate isn't trusted | If it is your own server at home, turn on **Accept a self-signed certificate** in the advanced settings. |
-| Home Assistant blocks this PC | Open the file `ip_bans.yaml` in Home Assistant's configuration folder, remove the lines with this PC's address, then restart Home Assistant. |
+| Message                                    | What to do                                                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home Assistant refused the access token    | Create a new token (step 3) and paste it. DashHub tries a wrong token only once, because Home Assistant can block a PC that insists.                                           |
+| Home Assistant isn't answering             | Open the address in a browser on the PC that runs DashHub. If the page doesn't open there either, try the address with numbers from the list, like `http://192.168.1.20:8123`. |
+| Start the address with http:// or https:// | Change the start of the address as the message says.                                                                                                                           |
+| The certificate isn't trusted              | If it is your own server at home, turn on **Accept a self-signed certificate** in the advanced settings.                                                                       |
+| Home Assistant blocks this PC              | Open the file `ip_bans.yaml` in Home Assistant's configuration folder, remove the lines with this PC's address, then restart Home Assistant.                                   |
 
 **Good to know**
 
@@ -404,8 +402,8 @@ Drives LED strips and panels that run [WLED](https://kno.wled.ge), over your loc
 2. In **Editor → Extensions → WLED**, turn the extension on. Your lights show up under **Detected lights** after a few seconds.
 3. If one is missing, enter its IP address under **Light addresses**. WLED shows it on its own page, under **Info**. A name like `wled-desk.local` works too.
 4. Add a widget:
-   - **WLED strip** shows one light with its real colors. Slide a finger along the strip to change the brightness, and tap a preset to play it. Tap the name of the light to open the colors, the effects, the palettes, the speed and intensity, the night light, sync and the segments. A light with a single segment doesn't show that last part.
-   - **WLED lights** lists all your lights, to switch each one or all of them.
+    - **WLED strip** shows one light with its real colors. Slide a finger along the strip to change the brightness, and tap a preset to play it. Tap the name of the light to open the colors, the effects, the palettes, the speed and intensity, the night light, sync and the segments. A light with a single segment doesn't show that last part.
+    - **WLED lights** lists all your lights, to switch each one or all of them.
 
 Buttons and automations can switch a light, set its brightness, color or white, play a preset, a playlist, an effect or a palette, go to the next preset, change one segment, start the night light and turn sync on or off. Pick **All WLED lights** to act on every light. With a preset, each light then plays its own preset of that name. The brightness, the effect speed and the effect intensity can also go on a slider or a knob.
 
@@ -420,6 +418,7 @@ A few things to know:
 DashHub talks straight to your lights. Nothing goes through the internet.
 
 ## Sonos
+
 Turn the **Sonos** extension on and your speakers are found on your local network, with no account. Add the **Sonos player** widget for what plays in a room, with its artwork, controls and lyrics, and the **Sonos rooms** widget for the volume and mute of each room. On a room, the group button picks which other rooms play along.
 If no speaker shows up, enter the IP address of one of them in the settings (the Sonos app shows it under **Settings → System → About my system**). Artwork comes from the speaker, or from the music service when the speaker points there.
 
@@ -448,9 +447,9 @@ The **Web page** widget shows a site inside a tile, with a zoom and an optional 
 Shows your agenda from Google Calendar, Outlook or iCloud. DashHub reads each calendar through its private link, so there's nothing to sign in to and it can't change your calendar.
 
 1. Copy the calendar's private link:
-   - **Google Calendar:** Settings, click the calendar on the left, then **Integrate calendar**, and copy **Secret address in iCal format**.
-   - **Outlook:** Settings, Calendar, **Shared calendars**, **Publish a calendar**, then copy the **ICS** link.
-   - **iCloud:** share the calendar as a **Public Calendar** and copy its link.
+    - **Google Calendar:** Settings, click the calendar on the left, then **Integrate calendar**, and copy **Secret address in iCal format**.
+    - **Outlook:** Settings, Calendar, **Shared calendars**, **Publish a calendar**, then copy the **ICS** link.
+    - **iCloud:** share the calendar as a **Public Calendar** and copy its link.
 2. In **Editor → Extensions → Calendar**, turn it on and add one line per calendar: the link, or a name, a `|` and the link, like `Work | https://…`. A calendar file saved on the PC works too.
 3. Add the **Agenda**, **Next up** or **Month** widget from the library.
 
@@ -484,16 +483,16 @@ Shows your open pull requests with their checks and reviews, the reviews asked o
 
 1. Turn on **GitHub** in **Editor → Extensions**.
 2. Sign in one of three ways:
-   - **With GitHub CLI** (simplest, everything works): install it from https://cli.github.com, open a terminal, type `gh auth login` and answer its questions. Leave the token field empty in DashHub: it uses that sign-in.
-   - **With a classic token** (everything works): open https://github.com/settings/tokens/new, name it DashHub, tick **repo**, pick an expiry and click **Generate token**. Copy it and paste it in the **Personal access token** field.
-   - **With a fine-grained token** (only the repositories you pick, no notifications): open https://github.com/settings/personal-access-tokens and click **Generate new token**. Name it DashHub and pick the repositories. Under **Permissions**, set **Metadata**, **Contents**, **Pull requests**, **Issues** and **Commit statuses** to **Read-only**, and **Actions** to **Read and write** if you want the re-run and workflow buttons. Click **Generate token**, copy it and paste it in DashHub. This kind of token can't see notifications, so that list and its count stay empty.
+    - **With GitHub CLI** (simplest, everything works): install it from https://cli.github.com, open a terminal, type `gh auth login` and answer its questions. Leave the token field empty in DashHub: it uses that sign-in.
+    - **With a classic token** (everything works): open https://github.com/settings/tokens/new, name it DashHub, tick **repo**, pick an expiry and click **Generate token**. Copy it and paste it in the **Personal access token** field.
+    - **With a fine-grained token** (only the repositories you pick, no notifications): open https://github.com/settings/personal-access-tokens and click **Generate new token**. Name it DashHub and pick the repositories. Under **Permissions**, set **Metadata**, **Contents**, **Pull requests**, **Issues** and **Commit statuses** to **Read-only**, and **Actions** to **Read and write** if you want the re-run and workflow buttons. Click **Generate token**, copy it and paste it in DashHub. This kind of token can't see notifications, so that list and its count stay empty.
 3. Add the widgets you want:
-   - **GitHub pull requests**: yours, the ones waiting for your review and the issues assigned to you. At one button it shows the counts and opens the full list.
-   - **GitHub CI**: the state of the main branch of the repositories you pushed to last, or of the ones you pick. A red one gets a button that re-runs its failed jobs.
-   - **GitHub notifications**: your unread threads. Mark one or all of them as read from the widget.
-   - **GitHub contributions**: your year as a grid, with today, the week and your streak.
-   - **GitHub repository**: pick a repository, then Actions and CI, commits, pull requests, issues or releases. A failed run gets a re-run button.
-   - **GitHub stars**: pick a public repository.
+    - **GitHub pull requests**: yours, the ones waiting for your review and the issues assigned to you. At one button it shows the counts and opens the full list.
+    - **GitHub CI**: the state of the main branch of the repositories you pushed to last, or of the ones you pick. A red one gets a button that re-runs its failed jobs.
+    - **GitHub notifications**: your unread threads. Mark one or all of them as read from the widget.
+    - **GitHub contributions**: your year as a grid, with today, the week and your streak.
+    - **GitHub repository**: pick a repository, then Actions and CI, commits, pull requests, issues or releases. A failed run gets a re-run button.
+    - **GitHub stars**: pick a public repository.
 4. For keys, pick these actions: **Open a GitHub page on the PC** (notifications, pull requests, reviews, issues or a repository), **Re-run failed CI** (a repository and a branch, the main one if you leave it empty), **Run a GitHub workflow** (a repository and one of its workflows) and **Mark all GitHub notifications as read**. A workflow can only be started this way when its file lists `workflow_dispatch` under `on:`.
 
 A tap on a row opens it in the PC's browser. DashHub checks GitHub every 3 minutes (you can change this under Advanced) and star counts every 20 minutes. The token stays on this PC. For GitHub Enterprise, enter your server's address under Advanced, like `https://your-server/api/v3`. Banners for failing checks or a new review request can be turned off. Screens that can only view get no links.
@@ -503,16 +502,16 @@ A tap on a row opens it in the PC's browser. DashHub checks GitHub every 3 minut
 Shows the pipelines of your projects with the stage and the job that failed, the merge requests waiting for your review, your own ones, your to-dos and the issues assigned to you. It works with GitLab.com and with your own GitLab server.
 
 1. Create a token. Open https://gitlab.com/-/user_settings/personal_access_tokens?name=DashHub&scopes=read_api. The name and the **read_api** box are already filled in. With your own server, replace `gitlab.com` with its address.
-   - If GitLab asks which kind of token you want, pick **Legacy token**.
-   - **read_api** is enough to see everything, and DashHub can't change anything with it.
-   - Tick **api** instead if you want the buttons that retry, cancel or run a pipeline and mark to-dos as done.
+    - If GitLab asks which kind of token you want, pick **Legacy token**.
+    - **read_api** is enough to see everything, and DashHub can't change anything with it.
+    - Tick **api** instead if you want the buttons that retry, cancel or run a pipeline and mark to-dos as done.
 2. Click **Generate token** and copy it. GitLab shows it only once.
 3. In **Editor → Extensions → GitLab**, turn it on and paste the token. For your own server, also enter its address, like `https://gitlab.example.com`.
 4. Add a widget:
-   - **GitLab pipelines** shows the latest pipeline on the main branch of each project: a dot for each stage, and the job to look at when one fails. Pick up to 12 projects, or leave the list empty to follow your 8 most recently active ones. **My pipelines** shows the ones you started instead, on any branch.
-   - **Merge requests** lists the ones you still have to review, then yours, with what holds each one back: a conflict, open threads, a missing approval.
-   - **To-dos** is your GitLab to-do list. A check mark removes a line.
-   - **Assigned issues** lists yours, with their due date.
+    - **GitLab pipelines** shows the latest pipeline on the main branch of each project: a dot for each stage, and the job to look at when one fails. Pick up to 12 projects, or leave the list empty to follow your 8 most recently active ones. **My pipelines** shows the ones you started instead, on any branch.
+    - **Merge requests** lists the ones you still have to review, then yours, with what holds each one back: a conflict, open threads, a missing approval.
+    - **To-dos** is your GitLab to-do list. A check mark removes a line.
+    - **Assigned issues** lists yours, with their due date.
 5. For keys, pick these actions: **Open a GitLab page on the PC**, **Run a GitLab pipeline** (a project, a branch and variables if it needs some), **Retry a failed GitLab pipeline**, **Cancel a GitLab pipeline** and **Mark all GitLab to-dos as done**.
 
 Tap a line to open it in the PC's browser. On the smallest tile, each widget shows one number or one state, and a tap opens the list. A narrow tile leaves out the retry, cancel and check buttons.
@@ -634,69 +633,85 @@ The latest headlines from RSS and Atom feeds, newest first.
 Under **Extensions → RSS feeds**, add one feed per row, with a name if you want one and the feed's link. Add the **Headlines** widget, for every feed or one of them, and tap a headline to open the article in the PC's browser. The PC downloads each feed every 15 minutes (you can change this), and asks the site whether anything changed so an unchanged feed isn't downloaded again. A feed that fails waits twice as long before each new try, up to 6 hours. `rss.count` counts the headlines and `rss.errors` the feeds that can't be read.
 
 ## Game servers
+
 Shows how many people play on your Minecraft Java and Steam game servers.
+
 1. Open **Game** in **Editor → Extensions** and turn on **Game servers**.
 2. In **Servers to watch**, add one server per line: `mc.example.com`, `Survival | play.example.com:25566`, or `Retakes | 203.0.113.5:27015 | source` for a Steam server (Counter-Strike, Team Fortress, Garry's Mod, Rust, Valheim and other games that answer Steam's server queries). For a Steam server, give the query port, which some games keep apart from the game port.
 3. Add the **Game server status** widget, or **Players online** for one button. Tap the widget for each server's details, hold it to check again.
-DashHub asks each server every 30 seconds from your PC, the same way the game's server list does. Give the port when it isn't 25565 for Minecraft or 27015 for Steam: DashHub doesn't follow the SRV records some Minecraft addresses rely on.
+   DashHub asks each server every 30 seconds from your PC, the same way the game's server list does. Give the port when it isn't 25565 for Minecraft or 27015 for Steam: DashHub doesn't follow the SRV records some Minecraft addresses rely on.
 
 ## Game state
+
 Shows what happens in your match while you play Counter-Strike 2, Dota 2 or League of Legends on this PC.
+
 1. Open **Game** in **Editor → Extensions** and turn on **Game state**.
 2. Add the **Game state** widget and tap it on the PC. For Counter-Strike 2 and Dota 2, tap **Set up**: DashHub writes a small file named `gamestate_integration_dashhub.cfg` in the game's `cfg` folder, which it finds through your Steam libraries. It never replaces a file it didn't write. If the game isn't found, the same screen shows the file's text to save there yourself.
 3. For Dota 2, add `-gamestateintegration` to its launch options in Steam. Restart the game.
-League of Legends needs no setup: during a match, DashHub reads the game's own data at `127.0.0.1:2999`. Nothing leaves the PC for any of the three games.
-The values are in the `gamestate` state, for the **Value**, **Gauge** and **Stat** widgets and for automations: `game`, `live`, `health`, `health_percent`, `armor`, `money` (CS2), `gold` (Dota 2, League), `kills`, `deaths`, `assists`, `kda`, `level`, `alive`, `respawn`, `map`, `phase`, and per game `round_phase`, `bomb`, `weapon`, `ammo` (CS2), `mana`, `last_hits`, `gpm`, `clock` (Dota 2, League). The library also has a health gauge and keys for K/D/A, money and gold.
+   League of Legends needs no setup: during a match, DashHub reads the game's own data at `127.0.0.1:2999`. Nothing leaves the PC for any of the three games.
+   The values are in the `gamestate` state, for the **Value**, **Gauge** and **Stat** widgets and for automations: `game`, `live`, `health`, `health_percent`, `armor`, `money` (CS2), `gold` (Dota 2, League), `kills`, `deaths`, `assists`, `kda`, `level`, `alive`, `respawn`, `map`, `phase`, and per game `round_phase`, `bomb`, `weapon`, `ammo` (CS2), `mana`, `last_hits`, `gpm`, `clock` (Dota 2, League). The library also has a health gauge and keys for K/D/A, money and gold.
 
 ## Sim racing
 
 Turns a phone or tablet into a racing dash: gear, revs, shift lights, the gap to your best lap, tyres, fuel, flags, a track map and the cars around you. DashHub finds the running game by itself.
 
 1. Turn on **Sim racing** in **Editor → Extensions**.
-2. Set up your game with the list below. Tap an empty dash to read the same steps on the screen.
+2. Under **Games on this PC**, press the button next to your game. DashHub finds Assetto Corsa, Competizione, F1 23 to F1 25, DiRT Rally 2.0 and BeamNG.drive by itself and sets them up. For the other games, follow the list below, or tap an empty dash to read the same steps on the screen.
 3. Add the **Racing dash** widget. For a phone on a wheel stand, give it a page of its own and make it fill the page. It works upright and on its side.
 4. No game at hand? Set **Demo drive** to a GT race, a formula race or a rally stage, and place your widgets while it runs. A real game takes over as soon as it starts.
 
 ### Games and their setup
 
-| Game | What to do |
-| --- | --- |
-| Assetto Corsa, Assetto Corsa EVO, Assetto Corsa Rally | Nothing to set. |
-| Assetto Corsa Competizione | Nothing for your own car. To see the other cars, open `Documents\Assetto Corsa Competizione\Config\broadcasting.json`, set `updListenerPort` to `9000` (the name is spelled that way), keep the connection password of the file as it is, and restart ACC. |
-| iRacing | Nothing to set. |
-| Le Mans Ultimate | In **Settings → Gameplay**, turn **Enable Plugins** on. |
-| RaceRoom | Nothing to set. |
-| Automobilista 2, Project CARS 2 | In **Options → System**, set **Shared Memory** to **Project CARS 2**. |
+| Game                                         | What to do                                                                                                                                                                                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Assetto Corsa                                | Nothing for your own car. To see the other cars, press **Install** under **Games on this PC**, then restart the game.                                                                                                                                             |
+| Assetto Corsa EVO, Assetto Corsa Rally       | Nothing to set.                                                                                                                                                                                                                                                   |
+| Assetto Corsa Competizione                   | Nothing for your own car. To see the other cars, open `Documents\Assetto Corsa Competizione\Config\broadcasting.json`, set `updListenerPort` to `9000` (the name is spelled that way), keep the connection password of the file as it is, and restart ACC.        |
+| iRacing                                      | Nothing to set.                                                                                                                                                                                                                                                   |
+| Le Mans Ultimate                             | In **Settings → Gameplay**, turn **Enable Plugins** on.                                                                                                                                                                                                           |
+| RaceRoom                                     | Nothing to set.                                                                                                                                                                                                                                                   |
+| Automobilista 2, Project CARS 2              | In **Options → System**, set **Shared Memory** to **Project CARS 2**.                                                                                                                                                                                             |
 | F1 23, F1 24, F1 25 and its 2026 season pack | In **Game Options → Settings → Telemetry Settings**, turn **UDP Telemetry** on and **UDP Broadcast Mode** off. Enter `127.0.0.1` as the **UDP IP Address** and `20777` as the **UDP Port**, set **UDP Send Rate** to 60 Hz and **UDP Format** to the newest year. |
-| Forza Motorsport | In **Settings → Gameplay & HUD**, under **UDP Race Telemetry**, turn **Data Out** on, enter `127.0.0.1` and `20777`, and set **Data Out Packet Format** to **Dash**. |
-| Forza Horizon | In **Settings → HUD and Gameplay**, at the bottom, turn **Data Out** on, then enter `127.0.0.1` and `20777`. |
-| DiRT Rally 2.0 | Close the game, open `Documents\My Games\DiRT Rally 2.0\hardwaresettings\hardware_settings_config.xml`, and make the `udp` line read `enabled="true" extradata="3" ip="127.0.0.1" port="20777"`. |
-| BeamNG.drive | In **Options → Protocols**, turn on the **OutGauge UDP protocol**, then enter `127.0.0.1` and `20777`. |
+| Forza Motorsport                             | In **Settings → Gameplay & HUD**, under **UDP Race Telemetry**, turn **Data Out** on, enter `127.0.0.1` and `20777`, and set **Data Out Packet Format** to **Dash**.                                                                                              |
+| Forza Horizon                                | In **Settings → HUD and Gameplay**, at the bottom, turn **Data Out** on, then enter `127.0.0.1` and `20777`.                                                                                                                                                      |
+| DiRT Rally 2.0                               | Close the game, open `Documents\My Games\DiRT Rally 2.0\hardwaresettings\hardware_settings_config.xml`, and make the `udp` line read `enabled="true" extradata="3" ip="127.0.0.1" port="20777"`.                                                                  |
+| BeamNG.drive                                 | In **Options → Protocols**, turn on the **OutGauge UDP protocol**, then enter `127.0.0.1` and `20777`.                                                                                                                                                            |
 
 F1, Forza, DiRT Rally 2.0 and BeamNG.drive send their data to an address, so they can run on another machine. The other games only share it inside the Windows PC they run on, so DashHub has to run there too.
 
 **The game runs on a console or another PC?** Set **The game runs on** to **A console or another PC**, and enter this PC's address in the game instead of `127.0.0.1`. The setup screen of the widget shows it. Your firewall may ask you to let DashHub receive data.
 
-**You also use SimHub?** The games that need no address can feed both programs at once. For the others, only one program can listen on a port, and DashHub tells you when it's taken. Either have SimHub forward its telemetry to another port and enter that port in DashHub, or let DashHub listen and enter SimHub's port in **Also send it to port**.
+**You also use SimHub?** The games that need no address can feed both programs at once. The others (F1, Forza, DiRT Rally 2.0 and BeamNG.drive) send to one port, which only one program can listen on. For F1, DiRT Rally 2.0 and BeamNG.drive, press **Share** under **Games on this PC**: the game then sends to DashHub, which passes everything on to the port SimHub listens on, even with no screen on. If both used the same port, DashHub moves to another one by itself, and a game you set by hand must then send to that new port. Keep DashHub running while you play, and decline if SimHub offers to change the game's settings. **Stop sharing** sends the game back to SimHub.
+
+For Forza, or if you prefer SimHub to receive the data first, add DashHub's **Telemetry port** as a target in [SimHub's UDP forwarding](https://github.com/SHWotever/SimHub/wiki/Sharing-UDP-data-with-other-applications). The two programs need different ports. You can also let DashHub listen and enter SimHub's port in **Also send it to port**.
+
+### What DashHub changes in your games
+
+DashHub writes nothing in a game until you press its button, and it asks you to close a game that rewrites its settings when it closes.
+
+- **Assetto Corsa:** the game only shares your own car. DashHub adds a small Lua app in `apps\lua\DashHub` that shares the position, name and lap times of every car with DashHub on this PC. It needs [Custom Shaders Patch](https://acstuff.club/patch/). DashHub looks for the game in your Steam libraries, and the folder button lets you choose it yourself. **Remove** deletes the app.
+- **Competizione, F1, DiRT Rally 2.0 and BeamNG.drive:** DashHub changes the few values listed above in the game's settings file. The file as it was stays next to it, with `.dashhub-backup` at the end of its name. If the game already sends its data to another program on this PC, DashHub offers to share it. If it sends to another device, DashHub says so before you replace it.
+
+Forza, Le Mans Ultimate and Automobilista 2 are set up in their own menus.
 
 ### What each game shares
 
 DashHub leaves out what a game doesn't send, and it clears the live values when you pause or watch a replay. Your lap times and your fuel use stay if you're back within half an hour.
 
-| Game | Car | Track | Other cars | Tyres |
-| --- | --- | --- | --- | --- |
-| Assetto Corsa | name, class | name, map from the game's files | no | temperatures in three places, pressures, wear |
-| Assetto Corsa Competizione | name, class | name | yes, with the setting above | temperature, pressures, brakes |
-| Assetto Corsa EVO | name | name, layout | positions on track only | temperatures in three places, pressures, brakes |
-| Assetto Corsa Rally | name | name | no | temperature, pressures, brakes |
-| iRacing | name, class | name, layout | yes | only as they were at your last stop |
-| Le Mans Ultimate | name, class | name | yes | temperatures in three places, pressures, wear, brakes |
-| RaceRoom | a number | name, layout | yes | temperatures in three places, pressures, wear, brakes |
-| Automobilista 2, Project CARS 2 | name, class | name, layout | yes | temperature, pressures, wear, brakes, and three places in Automobilista 2 |
-| F1 23 to F1 25 | team | name | yes | core and surface temperatures, pressures, wear, brakes |
-| Forza | a number, and the class in Horizon | a number in Motorsport | no | temperature, and wear in Motorsport |
-| DiRT Rally 2.0 | a mark made of its revs and gears | a mark made of the length and the start of the stage | no | brakes |
-| BeamNG.drive | no | no | no | no |
+| Game                            | Car                                | Track                                                | Other cars                  | Tyres                                                                     |
+| ------------------------------- | ---------------------------------- | ---------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------- |
+| Assetto Corsa                   | name, class                        | name, map from the game's files                      | yes, with the DashHub app   | temperatures in three places, pressures, wear                             |
+| Assetto Corsa Competizione      | name, class                        | name                                                 | yes, with the setting above | temperature, pressures, brakes                                            |
+| Assetto Corsa EVO               | name                               | name, layout                                         | positions on track only     | temperatures in three places, pressures, brakes                           |
+| Assetto Corsa Rally             | name                               | name                                                 | no                          | temperature, pressures, brakes                                            |
+| iRacing                         | name, class                        | name, layout                                         | yes                         | only as they were at your last stop                                       |
+| Le Mans Ultimate                | name, class                        | name                                                 | yes                         | temperatures in three places, pressures, wear, brakes                     |
+| RaceRoom                        | a number                           | name, layout                                         | yes                         | temperatures in three places, pressures, wear, brakes                     |
+| Automobilista 2, Project CARS 2 | name, class                        | name, layout                                         | yes                         | temperature, pressures, wear, brakes, and three places in Automobilista 2 |
+| F1 23 to F1 25                  | team                               | name                                                 | yes                         | core and surface temperatures, pressures, wear, brakes                    |
+| Forza                           | a number, and the class in Horizon | a number in Motorsport                               | no                          | temperature, and wear in Motorsport                                       |
+| DiRT Rally 2.0                  | a mark made of its revs and gears  | a mark made of the length and the start of the stage | no                          | brakes                                                                    |
+| BeamNG.drive                    | no                                 | no                                                   | no                          | no                                                                        |
 
 ### Widgets
 
@@ -737,27 +752,27 @@ To know the exact text for your car or track, put `{simracing.car_id}` and `{sim
 
 A name is always there, and empty (`null` in HTML) when the game doesn't give it. Speeds, temperatures, pressures and volumes follow the units of the settings. A screen receives a group only when its page uses it.
 
-| Group | Names |
-| --- | --- |
-| `simracing` | `on`, `status` (off, driving, paused, replay, watching), `demo`, `game` (ac, acc, ace, acr, iracing, lmu, raceroom, ams2, pc2, f1, forza, horizon, dr2, beamng), `title` |
-| | `car`, `car_id`, `car_class`, `track`, `track_id`, `layout`, `length` (metres), `session` (practice, qualifying, race, hotlap, time_attack, drift, drag, stage, cruise), `driver` |
-| | `position`, `cars`, `class_position`, `class_cars`, `gap` and `gap_behind` (seconds) |
-| | `lap`, `laps`, `laps_to_go`, `time_left`, `distance_left` (metres, in a stage), `last`, `best`, `valid`, `lap_kind` (out, in), `sectors` (how many), `driver_time_left` |
-| | `flag` (yellow, blue, white, green, red, black, orange, checkered, penalty, sc, vsc, formation, slippery), `yellow_sectors`, `pit` (limiter, lane), `pits`, `pits_to_do`, `incidents`, `warnings`, `penalties`, `beside` (left, right, both, two_left, two_right), `aid` (drs, overtake), `aid_on` |
-| | `unit`, `temp`, `pressure`, `volume` (the units of the settings), `problem` |
-| `simracing_live` | `gear`, `speed`, `rpm`, `lights` (0 to 15), `shift`, `time`, `delta` (to your best lap), `delta_last` (to the lap before), `delta_game`, `predicted`, `spot` (0 to 1 along the lap), `throttle`, `brake`, `clutch`, `steer` (-100 to 100), `boost` |
-| `simracing_motion` | `g_lateral`, `g_longitudinal`, `g_vertical`, `x`, `y` (metres, as on the map), `heading` (degrees). The side a positive `g_lateral` points to depends on the game. |
-| `simracing_car` | `max_rpm`, `shift_rpm`, `max_boost`, `tc`, `tc_cut`, `tc_on`, `abs`, `abs_on`, `map`, `bias` (front, in %), `water`, `oil`, `oil_pressure`, `damage` (%), `lights`, `wiper`, `tyre_set`, `power`, `torque` |
-| `simracing_tyres` | `compound`, `age`, `stop` (true when they date from your last stop), `cold`, `hot`, `low`, `high`, then `fl`, `fr`, `rl` and `rr`, and the same four in `wheels`. Each has `temp`, `inner`, `middle`, `outer`, `surface`, `pressure`, `wear` (%), `brake` and `heat` (1 is ideal, in Assetto Corsa EVO). Example: `simracing_tyres.fl.pressure`. |
-| `simracing_fuel` | `level`, `unit`, `percent`, `capacity`, `per_lap`, `last_lap`, `laps`, `margin` (laps to spare), `to_finish`, `add`, `battery` (%), `energy` (virtual energy, in %) |
-| `simracing_sectors` | `number`, `now` and `last` (lists of `time` and `mark`: best, own, slow, or empty on a lap that doesn't count), `best`, `ideal` |
-| `simracing_weather` | `air`, `track`, `sky`, `rain`, `rain_10` and `rain_30` (in ten and thirty minutes), `rain_percent`, `wetness` (1 to 7, iRacing), `grip`, `grip_level`, `wind` |
-| `simracing_cars` | `me`, `classes` and `list`. Each car has `id`, `me`, `number`, `driver`, `short`, `car`, `class`, `color`, `position`, `class_position`, `lap`, `laps_ahead`, `to_leader` and `laps_down` (races only), `spot`, `gap`, `metres`, `pit`, `pace`, `last`, `best`, `compound`. |
-| `simracing_spots` | `me`, `heading` and `cars`, ten times a second: one `[id, x, y, spot]` for each car |
-| `simracing_track` | `id`, `name`, `layout`, `length`, `closed`, `source` (file, learned), `learning` (%), `box` (`[x, y, width, height]`), `path` (an SVG path in metres), `points` (`[x, y, spot]`), `sectors`, `corners` (`[name, start, end]`) |
-| `simracing_laps` | the last 30 laps: `[number, seconds, 1 or 0 when it doesn't count, "out", "in" or null]` |
-| `simracing_stints` | one entry for each stint: `n`, `laps`, `time`, `best`, `average` |
-| `simracing_raw` | everything else the game holds, under the game's own fields. Put `{simracing_raw}` in a **Value** tile to look at it. It can change with the game, and it's only sent while something reads it. |
+| Group               | Names                                                                                                                                                                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `simracing`         | `on`, `status` (off, driving, paused, replay, watching), `demo`, `game` (ac, acc, ace, acr, iracing, lmu, raceroom, ams2, pc2, f1, forza, horizon, dr2, beamng), `title`                                                                                                                                                                         |
+|                     | `car`, `car_id`, `car_class`, `track`, `track_id`, `layout`, `length` (metres), `session` (practice, qualifying, race, hotlap, time_attack, drift, drag, stage, cruise), `driver`                                                                                                                                                                |
+|                     | `position`, `cars`, `class_position`, `class_cars`, `gap` and `gap_behind` (seconds)                                                                                                                                                                                                                                                             |
+|                     | `lap`, `laps`, `laps_to_go`, `time_left`, `distance_left` (metres, in a stage), `last`, `best`, `valid`, `lap_kind` (out, in), `sectors` (how many), `driver_time_left`                                                                                                                                                                          |
+|                     | `flag` (yellow, blue, white, green, red, black, orange, checkered, penalty, sc, vsc, formation, slippery), `yellow_sectors`, `pit` (limiter, lane), `pits`, `pits_to_do`, `incidents`, `warnings`, `penalties`, `beside` (left, right, both, two_left, two_right), `aid` (drs, overtake), `aid_on`                                               |
+|                     | `unit`, `temp`, `pressure`, `volume` (the units of the settings), `problem`                                                                                                                                                                                                                                                                      |
+| `simracing_live`    | `gear`, `speed`, `rpm`, `lights` (0 to 15), `shift`, `time`, `delta` (to your best lap), `delta_last` (to the lap before), `delta_game`, `predicted`, `spot` (0 to 1 along the lap), `throttle`, `brake`, `clutch`, `steer` (-100 to 100), `boost`                                                                                               |
+| `simracing_motion`  | `g_lateral`, `g_longitudinal`, `g_vertical`, `x`, `y` (metres, as on the map), `heading` (degrees). The side a positive `g_lateral` points to depends on the game.                                                                                                                                                                               |
+| `simracing_car`     | `max_rpm`, `shift_rpm`, `max_boost`, `tc`, `tc_cut`, `tc_on`, `abs`, `abs_on`, `map`, `bias` (front, in %), `water`, `oil`, `oil_pressure`, `damage` (%), `lights`, `wiper`, `tyre_set`, `power`, `torque`                                                                                                                                       |
+| `simracing_tyres`   | `compound`, `age`, `stop` (true when they date from your last stop), `cold`, `hot`, `low`, `high`, then `fl`, `fr`, `rl` and `rr`, and the same four in `wheels`. Each has `temp`, `inner`, `middle`, `outer`, `surface`, `pressure`, `wear` (%), `brake` and `heat` (1 is ideal, in Assetto Corsa EVO). Example: `simracing_tyres.fl.pressure`. |
+| `simracing_fuel`    | `level`, `unit`, `percent`, `capacity`, `per_lap`, `last_lap`, `laps`, `margin` (laps to spare), `to_finish`, `add`, `battery` (%), `energy` (virtual energy, in %)                                                                                                                                                                              |
+| `simracing_sectors` | `number`, `now` and `last` (lists of `time` and `mark`: best, own, slow, or empty on a lap that doesn't count), `best`, `ideal`                                                                                                                                                                                                                  |
+| `simracing_weather` | `air`, `track`, `sky`, `rain`, `rain_10` and `rain_30` (in ten and thirty minutes), `rain_percent`, `wetness` (1 to 7, iRacing), `grip`, `grip_level`, `wind`                                                                                                                                                                                    |
+| `simracing_cars`    | `me`, `classes` and `list`. Each car has `id`, `me`, `number`, `driver`, `short`, `car`, `class`, `color`, `position`, `class_position`, `lap`, `laps_ahead`, `to_leader` and `laps_down` (races only), `spot`, `gap`, `metres`, `pit`, `pace`, `last`, `best`, `compound`.                                                                      |
+| `simracing_spots`   | `me`, `heading` and `cars`, ten times a second: one `[id, x, y, spot]` for each car                                                                                                                                                                                                                                                              |
+| `simracing_track`   | `id`, `name`, `layout`, `length`, `closed`, `source` (file, learned), `learning` (%), `box` (`[x, y, width, height]`), `path` (an SVG path in metres), `points` (`[x, y, spot]`), `sectors`, `corners` (`[name, start, end]`)                                                                                                                    |
+| `simracing_laps`    | the last 30 laps: `[number, seconds, 1 or 0 when it doesn't count, "out", "in" or null]`                                                                                                                                                                                                                                                         |
+| `simracing_stints`  | one entry for each stint: `n`, `laps`, `time`, `best`, `average`                                                                                                                                                                                                                                                                                 |
+| `simracing_raw`     | everything else the game holds, under the game's own fields. Put `{simracing_raw}` in a **Value** tile to look at it. It can change with the game, and it's only sent while something reads it.                                                                                                                                                  |
 
 View-only screens don't see the names of the drivers.
 
@@ -767,60 +782,100 @@ Paste this in an **HTML** widget. It shows the gear, the speed, the delta and th
 
 ```html
 <style>
-  #dash { display: grid; grid-template: 1fr auto / 1fr 1fr; gap: 3%; height: 100%; box-sizing: border-box; padding: 4%; border-top: 1.5vh solid var(--team, var(--accent)); font-variant-numeric: tabular-nums; }
-  #gear { font: 700 min(58vh, 30vw) / 1 system-ui; text-align: center; }
-  #dash.shift #gear { color: #4a7dff; }
-  #map { width: 100%; height: 100%; min-height: 0; overflow: visible; }
-  #map path { fill: none; stroke: var(--text-2); stroke-width: 6; vector-effect: non-scaling-stroke; }
-  #map circle { fill: var(--text); }
-  #map .me { fill: var(--team, var(--accent)); }
-  #low { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 600 min(9vh, 5vw) system-ui; }
+	#dash {
+		display: grid;
+		grid-template: 1fr auto / 1fr 1fr;
+		gap: 3%;
+		height: 100%;
+		box-sizing: border-box;
+		padding: 4%;
+		border-top: 1.5vh solid var(--team, var(--accent));
+		font-variant-numeric: tabular-nums;
+	}
+	#gear {
+		font: 700 min(58vh, 30vw) / 1 system-ui;
+		text-align: center;
+	}
+	#dash.shift #gear {
+		color: #4a7dff;
+	}
+	#map {
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		overflow: visible;
+	}
+	#map path {
+		fill: none;
+		stroke: var(--text-2);
+		stroke-width: 6;
+		vector-effect: non-scaling-stroke;
+	}
+	#map circle {
+		fill: var(--text);
+	}
+	#map .me {
+		fill: var(--team, var(--accent));
+	}
+	#low {
+		grid-column: 1 / -1;
+		display: flex;
+		justify-content: space-between;
+		font: 600 min(9vh, 5vw) system-ui;
+	}
 </style>
 <div id="dash">
-  <div id="gear"></div>
-  <svg id="map"><path /><g></g></svg>
-  <div id="low"><span id="speed"></span><span id="delta"></span><span id="where"></span></div>
+	<div id="gear"></div>
+	<svg id="map">
+		<path />
+		<g></g>
+	</svg>
+	<div id="low"><span id="speed"></span><span id="delta"></span><span id="where"></span></div>
 </div>
 <script>
-  // One colour per car or per class. Read simracing.car_id on a Value tile to know yours.
-  const TEAMS = { ferrari_296_gt3: "#e0202a", GT4: "#4a90ff" };
-  const $ = (id) => document.getElementById(id);
-  const road = document.querySelector("#map path"), cars = document.querySelector("#map g");
-  let drawn, spots;
+	// One colour per car or per class. Read simracing.car_id on a Value tile to know yours.
+	const TEAMS = { ferrari_296_gt3: "#e0202a", GT4: "#4a90ff" };
+	const $ = (id) => document.getElementById(id);
+	const road = document.querySelector("#map path"),
+		cars = document.querySelector("#map g");
+	let drawn, spots;
 
-  dashhub.on((s) => {
-    const dash = $("dash");
-    dash.classList.toggle("shift", s["simracing_live.shift"] === true);
-    $("gear").textContent = s["simracing_live.gear"] ?? "-";
-    $("speed").textContent = `${s["simracing_live.speed"] ?? "-"} ${s["simracing.unit"] === "mph" ? "mph" : "km/h"}`;
-    const delta = s["simracing_live.delta"];
-    $("delta").textContent = delta == null ? "" : (delta > 0 ? "+" : "") + delta.toFixed(2);
-    $("where").textContent = s["simracing.track"] ?? "";
-    const team = TEAMS[s["simracing.car_id"]] ?? TEAMS[s["simracing.car_class"]];
-    team ? dash.style.setProperty("--team", team) : dash.style.removeProperty("--team");
+	dashhub.on((s) => {
+		const dash = $("dash");
+		dash.classList.toggle("shift", s["simracing_live.shift"] === true);
+		$("gear").textContent = s["simracing_live.gear"] ?? "-";
+		$("speed").textContent = `${s["simracing_live.speed"] ?? "-"} ${s["simracing.unit"] === "mph" ? "mph" : "km/h"}`;
+		const delta = s["simracing_live.delta"];
+		$("delta").textContent = delta == null ? "" : (delta > 0 ? "+" : "") + delta.toFixed(2);
+		$("where").textContent = s["simracing.track"] ?? "";
+		const team = TEAMS[s["simracing.car_id"]] ?? TEAMS[s["simracing.car_class"]];
+		team ? dash.style.setProperty("--team", team) : dash.style.removeProperty("--team");
 
-    // The drawing of the track changes with the track, so it is only set when it is a new one
-    const path = s["simracing_track.path"], box = s["simracing_track.box"];
-    if (path !== drawn) {
-      drawn = path;
-      road.setAttribute("d", path ?? "");
-      if (box) $("map").setAttribute("viewBox", `${box[0] - 60} ${box[1] - 60} ${box[2] + 120} ${box[3] + 120}`);
-    }
-    // The cars move ten times a second: [id, x, y, share of the lap]
-    const list = s["simracing_spots.cars"] ?? [], me = s["simracing_spots.me"], now = JSON.stringify(list);
-    if (now === spots) return;
-    spots = now;
-    while (cars.children.length < list.length) cars.append(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
-    [...cars.children].forEach((dot, i) => {
-      const [id, x, y] = list[i] ?? [];
-      dot.style.display = x == null ? "none" : "";
-      if (x == null) return;
-      dot.setAttribute("cx", x);
-      dot.setAttribute("cy", y);
-      dot.setAttribute("r", id === me ? 32 : 20);
-      dot.setAttribute("class", id === me ? "me" : "");
-    });
-  });
+		// The drawing of the track changes with the track, so it is only set when it is a new one
+		const path = s["simracing_track.path"],
+			box = s["simracing_track.box"];
+		if (path !== drawn) {
+			drawn = path;
+			road.setAttribute("d", path ?? "");
+			if (box) $("map").setAttribute("viewBox", `${box[0] - 60} ${box[1] - 60} ${box[2] + 120} ${box[3] + 120}`);
+		}
+		// The cars move ten times a second: [id, x, y, share of the lap]
+		const list = s["simracing_spots.cars"] ?? [],
+			me = s["simracing_spots.me"],
+			now = JSON.stringify(list);
+		if (now === spots) return;
+		spots = now;
+		while (cars.children.length < list.length) cars.append(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+		[...cars.children].forEach((dot, i) => {
+			const [id, x, y] = list[i] ?? [];
+			dot.style.display = x == null ? "none" : "";
+			if (x == null) return;
+			dot.setAttribute("cx", x);
+			dot.setAttribute("cy", y);
+			dot.setAttribute("r", id === me ? 32 : 20);
+			dot.setAttribute("class", id === me ? "me" : "");
+		});
+	});
 </script>
 ```
 
@@ -833,11 +888,11 @@ Shows how many unread emails wait in up to three accounts. Counts only: DashHub 
 1. Turn on **Mail** in **Editor → Extensions**.
 2. Pick your mail service (Gmail, Outlook/Hotmail, iCloud, Yahoo, Fastmail or Other) and enter your address.
 3. Enter an **app password**, not your usual password. It's a separate password you make for one app, and these services refuse your usual one from other apps:
-   - **Gmail:** turn on 2-Step Verification in your Google account, then make one at myaccount.google.com/apppasswords.
-   - **iCloud:** account.apple.com, **Sign-In and Security**, **App-Specific Passwords**.
-   - **Yahoo:** **Account security**, **Generate app password**.
-   - **Fastmail:** **Settings**, **Privacy & Security**, **App passwords**.
-   - **Outlook and Hotmail:** Microsoft has turned this off for most accounts and DashHub can't use Microsoft's own sign-in, so it may not work.
+    - **Gmail:** turn on 2-Step Verification in your Google account, then make one at myaccount.google.com/apppasswords.
+    - **iCloud:** account.apple.com, **Sign-In and Security**, **App-Specific Passwords**.
+    - **Yahoo:** **Account security**, **Generate app password**.
+    - **Fastmail:** **Settings**, **Privacy & Security**, **App passwords**.
+    - **Outlook and Hotmail:** Microsoft has turned this off for most accounts and DashHub can't use Microsoft's own sign-in, so it may not work.
 4. Add the **Unread mail** widget (or **Mail by account** for one count per account). To open your mailbox from a button, add the **Open a file, folder or website** action with your webmail address.
 
 The password stays on this PC, and the connection to your mail service is encrypted. Screens only show the account's name and its counts, never your address. If the password is refused, DashHub stops trying until you save the settings again.
@@ -881,11 +936,11 @@ Follows your library of series (Sonarr) and films (Radarr): what comes out soon,
 2. In **Editor → Extensions → Sonarr and Radarr**, turn it on and pick the address in the list. The list shows the app if DashHub finds it on this PC or on the server you already entered for the other app. Otherwise, type the address you open in your browser, like `http://192.168.1.10:8989`, or `http://192.168.1.10/sonarr` if it has something after the port.
 3. Paste the key and save. Do the same for Radarr, which usually answers on port 7878.
 4. Add a widget:
-   - **Coming up** shows the episodes of the next two weeks and the films of the next two months, as posters, a list or a week calendar. A check mark means it's already in your library.
-   - **On the way** shows each download with its progress and time left. Stuck ones come first, with the reason. Tap the widget to check again, or to remove a stuck download and let the app look for another one.
-   - **Recently added** shows the latest episodes and films in your library.
-   - **Missing** counts what you follow and don't have yet. Tap it to search for one title or for everything.
-   - **Library health** shows the warnings of both apps, and can refresh your library.
+    - **Coming up** shows the episodes of the next two weeks and the films of the next two months, as posters, a list or a week calendar. A check mark means it's already in your library.
+    - **On the way** shows each download with its progress and time left. Stuck ones come first, with the reason. Tap the widget to check again, or to remove a stuck download and let the app look for another one.
+    - **Recently added** shows the latest episodes and films in your library.
+    - **Missing** counts what you follow and don't have yet. Tap it to search for one title or for everything.
+    - **Library health** shows the warnings of both apps, and can refresh your library.
 
 Turn on **Banner when something is added** to be told when an episode or a film reaches your library. Buttons and automations can also search for a missing title, search for everything missing or refresh the apps, and a value widget or an automation can use `arr.queue`, `arr.stuck`, `arr.missing`, `arr.warnings` or `arr.out_today`.
 
@@ -907,21 +962,21 @@ In **Editor → Extensions**, **Game** holds the library, and each launcher is a
 
 1. Turn on **Game** and the launchers you use. DashHub finds Steam by itself (if it doesn't, set **Steam folder** under Steam's advanced settings).
 2. Add the **Game library** widget, or a ready-made button for a recently played game. The widget shows every game.
-   - **Launcher** keeps the games of one launcher. Each launcher also has its own tab in the widget library, with a library that holds only its games.
-   - **Show the games added to Steam**, in Steam's settings, covers the non-Steam games you added to Steam.
-   - Both Epic launchers work, the classic one and the one Epic rebuilt in 2026. Covers come from the launcher's files when it keeps one: the art you set in Steam for a non-Steam game, the cover Epic's rebuilt launcher already downloaded, the logo of an Xbox game, Lutris's cover. The others show their name.
-   - **Use my libraries** shows only the libraries you pick. **Manage libraries** opens a window where you make them: give each a name, pick the launchers whose games it holds, add programs (an app of this PC, a file you browse to, or a link that starts a game in its launcher, such as one from Battle.net or the EA app) with a cover you upload, and hide the games you don't want. One widget can hold Steam, Epic and a few programs, another only your programs.
+    - **Launcher** keeps the games of one launcher. Each launcher also has its own tab in the widget library, with a library that holds only its games.
+    - **Show the games added to Steam**, in Steam's settings, covers the non-Steam games you added to Steam.
+    - Both Epic launchers work, the classic one and the one Epic rebuilt in 2026. Covers come from the launcher's files when it keeps one: the art you set in Steam for a non-Steam game, the cover Epic's rebuilt launcher already downloaded, the logo of an Xbox game, Lutris's cover. The others show their name.
+    - **Use my libraries** shows only the libraries you pick. **Manage libraries** opens a window where you make them: give each a name, pick the launchers whose games it holds, add programs (an app of this PC, a file you browse to, or a link that starts a game in its launcher, such as one from Battle.net or the EA app) with a cover you upload, and hide the games you don't want. One widget can hold Steam, Epic and a few programs, another only your programs.
 3. The **Program library** widget, in **Essentials**, shows only the programs of the libraries you pick, or of every library.
 4. To change how a game looks, click its pencil in **Manage libraries**, or **Edit games** in **Game**'s settings.
-   - Give it another name, your own cover, wide picture, logo and icon, a description, tags, a star rating and a note. The arrow next to a field puts it back to automatic.
-   - If DashHub took the game for another one, pick the right one under **Steam game**: search by name, paste a Steam store link, or say it isn't on Steam.
-   - Your rating and your note show on the game's page, on every screen that can see your games.
-   - For games no store sells, you can add a free **SteamGridDB** key in **Game**'s settings to get covers from there.
+    - Give it another name, your own cover, wide picture, logo and icon, a description, tags, a star rating and a note. The arrow next to a field puts it back to automatic.
+    - If DashHub took the game for another one, pick the right one under **Steam game**: search by name, paste a Steam store link, or say it isn't on Steam.
+    - Your rating and your note show on the game's page, on every screen that can see your games.
+    - For games no store sells, you can add a free **SteamGridDB** key in **Game**'s settings to get covers from there.
 5. For friends:
-   1. Open steamcommunity.com/dev/apikey, type `localhost` as the domain name, agree to the terms and click **Register**. Copy the key into DashHub.
-   2. Enter your Steam profile link (or your custom name) in Steam's settings in DashHub.
-   3. In Steam, set your friends list to **Public** in your profile's privacy settings.
-   4. Add the **Steam friends** widget.
+    1. Open steamcommunity.com/dev/apikey, type `localhost` as the domain name, agree to the terms and click **Register**. Copy the key into DashHub.
+    2. Enter your Steam profile link (or your custom name) in Steam's settings in DashHub.
+    3. In Steam, set your friends list to **Public** in your profile's privacy settings.
+    4. Add the **Steam friends** widget.
 
 Your library is read from this PC, and nothing about it is sent. Only the editor on this PC can see a program's path or change a library. With a key, DashHub asks Steam about once a minute, while a Steam widget is on screen, for your friends and what they play. Covers and game pages missing on this PC come from Steam's, GOG's or Microsoft's store only if **Get missing covers and game details online** is on in **Game**'s settings: then a game from Epic, GOG, Xbox, Heroic, Lutris or one you added gets a page like Steam's, with its cover, description and screenshots, matched by name on Steam's store when no other store knows it. What they send is kept on this PC, so the pages still show offline. Epic's descriptions come from the catalog Epic's launcher or Heroic keeps on this PC. If you rename a game, the new name is the one searched, and SteamGridDB is asked only with your key.
 
@@ -931,9 +986,9 @@ Shows up to three printers: state, progress, time left and finish time, layer, f
 
 1. Turn on **3D printers** in **Editor → Extensions**.
 2. For **Printer 1**, pick the type and enter a name and the printer's IP address (your printer's screen or your router's device list shows it). Printers 2 and 3 are under **Advanced options**.
-   - **Klipper:** the address of the printer or of the small computer running Klipper. You only need a key if Moonraker asks for one.
-   - **OctoPrint:** in OctoPrint, open **Settings → Application Keys**, create a key and paste it in DashHub. On OctoPi the address alone works. On another setup, add `:5000` after it, like `192.168.1.35:5000`.
-   - **Bambu Lab:** enter the printer's serial number and its **LAN access code**, both shown in the printer's network settings.
+    - **Klipper:** the address of the printer or of the small computer running Klipper. You only need a key if Moonraker asks for one.
+    - **OctoPrint:** in OctoPrint, open **Settings → Application Keys**, create a key and paste it in DashHub. On OctoPi the address alone works. On another setup, add `:5000` after it, like `192.168.1.35:5000`.
+    - **Bambu Lab:** enter the printer's serial number and its **LAN access code**, both shown in the printer's network settings.
 3. Add the **3D printers** widget (or **One 3D printer**) to a page.
 
 DashHub only talks to your printers on your home network, and nothing goes to the internet. Keys and access codes stay on this PC, and screens only get the printer's name and job. Bambu Lab printers can't prove who they are, so DashHub only connects to one at an address on your home network.
@@ -957,25 +1012,25 @@ Restarting, stopping and starting are marked as sensitive: on a page you import,
 The server's container sees the host's Docker only if you give it the socket. Add to the `dashhub` service in your compose file:
 
 ```yaml
-    volumes:
-      - dashhub-data:/data
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    group_add:
-      - "999"   # the docker group's id on the host: getent group docker | cut -d: -f3
+volumes:
+    - dashhub-data:/data
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+group_add:
+    - "999" # the docker group's id on the host: getent group docker | cut -d: -f3
 ```
 
 The container runs as user 1000, which is why it needs the docker group. `:ro` keeps the socket file from being replaced, but it does **not** make Docker read-only: whoever opens the socket can still restart, stop or create containers. To really limit what DashHub can do, put a socket proxy between them, such as [tecnativa/docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy), and set **Docker host** to the proxy's address:
 
 ```yaml
-  docker-proxy:
+docker-proxy:
     image: tecnativa/docker-socket-proxy
     restart: unless-stopped
     environment:
-      CONTAINERS: 1
+        CONTAINERS: 1
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+        - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
-      - 127.0.0.1:2375:2375
+        - 127.0.0.1:2375:2375
 ```
 
 With the root `docker-compose.yaml` (host networking), **Docker host** is then `tcp://127.0.0.1:2375`. This proxy only lets DashHub read the containers. For the Restart, Stop and Start buttons, also set `POST: 1`, `ALLOW_RESTARTS: 1`, `ALLOW_STOP: 1` and `ALLOW_START: 1`. DashHub then shows "Docker refused it" for anything the proxy blocks.
@@ -997,8 +1052,8 @@ Shows how many DNS queries your ad blocker handled and blocked, and pauses block
 1. Turn on **Pi-hole and AdGuard Home** in **Editor → Extensions** and pick your **Ad blocker**.
 2. Enter the address you open its web page at, like `http://192.168.1.2` or `http://pi.hole`.
 3. Enter the password:
-   - **Pi-hole** (version 6 or later): in Pi-hole, open **Settings → Web interface / API**, make an **app password** and paste it. Your own password then stays yours, and you can revoke the app password alone. Leave it empty if your Pi-hole has no password.
-   - **AdGuard Home:** the user name and password you sign in with.
+    - **Pi-hole** (version 6 or later): in Pi-hole, open **Settings → Web interface / API**, make an **app password** and paste it. Your own password then stays yours, and you can revoke the app password alone. Leave it empty if your Pi-hole has no password.
+    - **AdGuard Home:** the user name and password you sign in with.
 4. Add the **Ad blocking** widget. Its button pauses blocking for 5 minutes (change it in the widget's settings), and resumes it if it's already paused. The **Pause ad blocking** action does the same from any button or automation.
 
 The counts cover the period your blocker shows on its own dashboard, usually the last 24 hours. The password stays on this PC and only goes to your blocker. For a blocker outside your home, use an address that starts with `https`, so the password can't be read on the way. Pi-hole 5 and older aren't supported, since their API is gone in version 6.
@@ -1008,8 +1063,8 @@ The counts cover the period your blocker shows on its own dashboard, usually the
 Shows what your download client is doing, on your PC or NAS: total speed, time left, the progress of each download, what just finished and the free disk space. Pause everything or one torrent, slow it all down during a call or a game, add a magnet link, and get a banner when a download ends.
 
 1. Turn on remote access in your client:
-   - **qBittorrent**: open **Tools → Options → WebUI** and tick **Web User Interface (Remote control)**. Note the port (8080 unless you changed it) and set a user name and password. With qBittorrent 5.2 or later, you can also click **Generate API key** under **Authentication** and copy the key.
-   - **Transmission**: open **Preferences → Remote** and tick **Allow remote access**. The port is 9091 unless you changed it. If you set a user name and password there, note them. From another PC, also allow the address of the PC DashHub runs on.
+    - **qBittorrent**: open **Tools → Options → WebUI** and tick **Web User Interface (Remote control)**. Note the port (8080 unless you changed it) and set a user name and password. With qBittorrent 5.2 or later, you can also click **Generate API key** under **Authentication** and copy the key.
+    - **Transmission**: open **Preferences → Remote** and tick **Allow remote access**. The port is 9091 unless you changed it. If you set a user name and password there, note them. From another PC, also allow the address of the PC DashHub runs on.
 2. In **Editor → Extensions → Downloads (qBittorrent and Transmission)**, turn it on and pick your **Download client**.
 3. Open the **Address** list. A client running on the same computer as DashHub is already in it. For a NAS or another PC, type the address you open its web page at, like `http://192.168.1.20:8080`.
 4. Paste the **API key**, or enter the **User name** and **Password**. Leave them all empty if the web page opens without asking.
@@ -1082,11 +1137,11 @@ Shows your Grafana dashboards on your screens: a whole dashboard, a single panel
 2. On the page of that account, click **Add service account token**, then **Generate token**, and copy it. Grafana shows it only once. If your Grafana opens without signing in, you can skip these two steps.
 3. In **Editor → Extensions → Grafana**, turn it on, enter the address you open Grafana at (like `http://192.168.1.20:3000`) and paste the token.
 4. Add a widget:
-   - **Grafana dashboard** shows all the panels of a dashboard, laid out as in Grafana. Scroll through them, and tap one to enlarge it.
-   - **Grafana panel** shows one panel. Pick the dashboard, then the panel.
-   - **Grafana value** shows one number from a panel, such as a temperature or the space left on a disk. It fits a small tile. Tap it to open the whole panel.
-   - **Grafana alerts** lists the alerts that are firing.
-   - **Grafana alert rules** shows the state of each alert rule, even when all is well. Pick the ones to follow, or leave the list empty to see them all.
+    - **Grafana dashboard** shows all the panels of a dashboard, laid out as in Grafana. Scroll through them, and tap one to enlarge it.
+    - **Grafana panel** shows one panel. Pick the dashboard, then the panel.
+    - **Grafana value** shows one number from a panel, such as a temperature or the space left on a disk. It fits a small tile. Tap it to open the whole panel.
+    - **Grafana alerts** lists the alerts that are firing.
+    - **Grafana alert rules** shows the state of each alert rule, even when all is well. Pick the ones to follow, or leave the list empty to see them all.
 5. If the dashboard has lists at the top in Grafana, such as a server, **Variables** sets them for this widget. You can place the same panel twice, once for each server.
 
 To show several dashboards in turn, put them in a stack and set it to rotate. The value, alerts and alert rules widgets also work on a Stream Deck, where a new value can take 30 seconds to show.
@@ -1113,8 +1168,8 @@ Lists the devices of your tailnet, which are online, and when the others were la
 
 1. Turn on **Tailscale** in **Editor → Extensions**.
 2. Pick where DashHub reads the devices:
-   - **Tailscale on this machine** needs nothing else. DashHub asks the Tailscale client running on the same machine, through its local socket, and nothing leaves the machine. It works with Tailscale on Linux and Windows, and on a Mac with the open source `tailscaled` (Homebrew). The Mac app from the App Store or from Tailscale's site doesn't open this socket to other apps: use the API there.
-   - **Tailscale API** works anywhere. In the Tailscale admin console, open **Settings → Keys**, generate an **API access token** and paste it. DashHub then asks `api.tailscale.com` once a minute. The token expires after 90 days at most, so set a reminder to replace it.
+    - **Tailscale on this machine** needs nothing else. DashHub asks the Tailscale client running on the same machine, through its local socket, and nothing leaves the machine. It works with Tailscale on Linux and Windows, and on a Mac with the open source `tailscaled` (Homebrew). The Mac app from the App Store or from Tailscale's site doesn't open this socket to other apps: use the API there.
+    - **Tailscale API** works anywhere. In the Tailscale admin console, open **Settings → Keys**, generate an **API access token** and paste it. DashHub then asks `api.tailscale.com` once a minute. The token expires after 90 days at most, so set a reminder to replace it.
 3. Add the **Tailscale devices** widget.
 
 View-only screens see the devices but not their Tailscale addresses. For a DashHub Server in Docker, mount the host's socket and point **Tailscale socket** (under the advanced settings) at it, for example `- /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock`.

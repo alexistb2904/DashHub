@@ -1137,7 +1137,7 @@ function Around({ w, s }) {
 }
 
 function NoCars({ w, cars }) {
-  const hint = cars?.hint === "acc_port" || cars?.hint === "acc_password" ? t(`simracing.hint_${cars.hint}`) : t("simracing.no_cars_hint");
+  const hint = ["ac_app", "acc_port", "acc_password"].includes(cars?.hint) ? t(`simracing.hint_${cars.hint}`) : t("simracing.no_cars_hint");
   const empty = html`<${Empty} icon="target" title=${t("simracing.no_cars")} hint=${hint} />`;
   return cars?.hint ? html`<${Key} class="simracing-idle" label=${t("simracing.set_up")} onPress=${() => openSheet(Setup, { w })}>${empty}<//>` : empty;
 }
@@ -1372,9 +1372,18 @@ const WINDOWS = ["ac", "acc_cars", "iracing", "lmu", "raceroom", "ams2"];
 
 function Setup() {
   const [info, setInfo] = hooks.useState(null);
+  const [rows, setRows] = hooks.useState([]);
+  const [failed, setFailed] = hooks.useState({});
   hooks.useEffect(() => {
+    fetch("/p/simracing/games").then((r) => (r.ok ? r.json() : null)).then((d) => setRows(d?.rows ?? []), () => {});
     fetch("/p/simracing/setup").then((r) => (r.ok ? r.json() : null)).then(setInfo, () => {});
   }, []);
+  const install = async (id) => {
+    setFailed({});
+    const r = await fetch("/p/simracing/games", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, do: "install" }) }).catch(() => null);
+    if (r?.ok) setRows((await r.json()).rows);
+    else if (r) setFailed({ id, text: await r.text() });
+  };
   const at = { ip: info?.ip ?? "127.0.0.1", port: info?.port ?? 20777 };
   return html`<div class="sheet-body simracing-setup">
     <h2 class="sheet-title">${t("simracing.setup_title")}</h2>
@@ -1383,6 +1392,11 @@ function Setup() {
       ${GAMES.map((g) => html`<li key=${g}>
         <h3>${t(`simracing.game_${g}`)}</h3>
         <p>${info?.windows === false && WINDOWS.includes(g) ? t("simracing.windows_only") : t(`simracing.steps_${g}`, at)}</p>
+        ${rows.filter((r) => r.game === g).map((r) => html`<div key=${r.id} class="simracing-install">
+          <p><b>${r.name}</b> ${r.text}</p>
+          ${r.install && html`<${Key} class="simracing-install-key" label=${`${r.install}, ${r.name}`} onPress=${() => install(r.id)}>${r.install}<//>`}
+          ${failed.id === r.id && html`<p role="alert">${failed.text}</p>`}
+        </div>`)}
       </li>`)}
     </ul>
   </div>`;

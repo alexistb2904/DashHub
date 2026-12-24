@@ -12,6 +12,7 @@ import { DevicesField } from "./DevicesField";
 import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
+import { InstallsField } from "./InstallsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { fuzzy } from "./search";
@@ -440,6 +441,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "videostatus") return <VideoStatus />;
 	if (f.kind === "gamelibs") return <GameLibrariesField field={f} value={Array.isArray(value) ? value : []} set={set} />;
 	if (f.kind === "gameedit") return <GameEditField field={f} />;
+	if (f.kind === "installs") return <InstallsField field={f} />;
 	if (f.kind === "devices") {
 		return (
 			<>
@@ -1638,7 +1640,7 @@ function FoldersField({ id, label, value, set }: { id: string; label: string; va
 
 const folderName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() || path;
 
-function FolderDialog({ start, current, photos, onPick, onClose }: { start: string; current?: string; photos?: boolean; onPick: (path: string) => void; onClose: () => void }) {
+export function FolderDialog({ start, current, photos, onPick, onClose }: { start: string; current?: string; photos?: boolean; onPick: (path: string) => void; onClose: () => void }) {
 	const [here, setHere] = useState<Folders | null>(null);
 	const [typed, setTyped] = useState(start);
 	const [error, setError] = useState("");

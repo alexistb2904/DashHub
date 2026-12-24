@@ -10138,6 +10138,32 @@ button.sm-key:active {
 	background: var(--field);
 }
 
+.installs-row {
+	flex-wrap: wrap;
+	padding: 8px 8px 8px 12px;
+}
+
+.installs-row > .picker-text {
+	flex: 1 1 200px;
+	white-space: normal;
+}
+
+.installs-row .picker-text > span {
+	white-space: normal;
+}
+
+.installs-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.installs-keys {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
 .entries-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;

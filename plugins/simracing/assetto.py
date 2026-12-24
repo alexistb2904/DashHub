@@ -7,7 +7,7 @@ import time
 
 from . import acc, shm, track
 from .layout import Layout
-from .model import Game, clean, filled, gear_name, lap_time, percent, process
+from .model import Game, clean, filled, gear_name, lap_time, pair, percent, process
 
 PHYSICS, GRAPHICS, STATIC = (r"Local\acpmf_" + page for page in ("physics", "graphics", "static"))
 MAPPING = GRAPHICS
@@ -41,6 +41,11 @@ TITLES = {"ac": "Assetto Corsa", "acc": "Assetto Corsa Competizione", "acr": "As
 RAIN = ("none", "drizzle", "light", "medium", "heavy", "storm")
 CAPITALS = {"amg", "bmw", "gt", "gtr", "gto", "gts", "ktm", "lms", "nsx", "rs", "rc", "gp", "wrc", "tcr"}
 KELVIN = 273.15
+# Written by ac_app/DashHub.lua, which sees every car: the game's own pages only have ours
+APP, APP_VERSION, SLOTS, NAME = r"Local\dashhub_ac", 1, 256, 48
+APP_HEAD = Layout("version@0i tick@4i count@8i")
+APP_CARS = Layout("active@16i256 position@1040i256 lap@2064i256 last@3088i256 best@4112i256 pit@5136i256 x@6160f256 z@7184f256 spot@8208f256")
+APP_NAMES, APP_MODELS, APP_SIZE = 9232, 21520, 33808
 MAX_JSON = 1 << 20
 
 
@@ -66,6 +71,11 @@ def sheet(path):
         return {}
 
 
+def word(page, at):
+    """A name cut in the middle of a letter loses that letter."""
+    return "".join(c for c in page[at:at + NAME].split(b"\0")[0].decode("utf-8", "ignore") if c.isprintable()).strip() or None
+
+
 def named(data, key="name"):
     value = data.get(key)
     return value.strip()[:60] if isinstance(value, str) and value.strip() else None
@@ -82,7 +92,7 @@ class Assetto(Game):
 
     def __init__(self):
         super().__init__()
-        self.net = None
+        self.net = self.shared = None
 
     def reset(self):
         super().reset()
@@ -108,6 +118,8 @@ class Assetto(Game):
             self.tick = None
             return False
         self.page, self.graphics = page, timing
+        if self.id == "ac":
+            self._share()
         self.mode = {REPLAY: "replay", PAUSE: "pause"}.get(status, "drive")
         tick, self.tick = self.tick, (self.page[:4], self.graphics[:4])
         # Its physics page counts on while it is paused, with everything at zero. In kelvins the air never is
@@ -115,6 +127,17 @@ class Assetto(Game):
             self.mode = "pause"
             return False
         return tick not in (None, self.tick)
+
+    def _share(self):
+        with shm.view(APP) as view:
+            page = view and view(0, APP_SIZE)
+            after = page and view(0, APP_HEAD.size)
+        head = APP_HEAD.read(page) if after else None
+        if not head or head["version"] != APP_VERSION:
+            self.shared = None
+        elif head["tick"] % 2 == 0 and after == page[:APP_HEAD.size]:
+            self.shared = page
+        # Caught while it was being written: the one before is still good
 
     def _static(self):
         with shm.view(STATIC) as page:
@@ -246,7 +269,7 @@ class Assetto(Game):
         out = {"car": self.names.get("car") or readable(info["car"]), "car_id": info["car"], "car_class": self.names.get("car_class"),
                "track": self.names.get("track") or readable(info["track"]), "track_id": info["track"], "layout": info["layout"] or self.names.get("layout"),
                "length": clean(self.finish or info["length"], 100, 100000) or self.names.get("length"), "driver": name, "session": kind,
-               "position": place, "cars": clean(a["cars"] if modern else info["cars"], 1, 200) if self.id != "acr" else None,
+               "position": place, "cars": clean(a["cars"] if modern else APP_HEAD.read(self.shared)["count"] if self.shared else info["cars"], 1, SLOTS) if self.id != "acr" else None,
                "lap": clean(t["done"] + 1, 1, 9999), "laps": total, "last": lap_time(t["last"]), "best": lap_time(t["best"]), "flag": flag,
                "time_left": clean(t["left"] / 1000, 0, 90000) if not total and kind != "stage" else None,
                "pit": "limiter" if m["limiter"] == 1 else "lane" if a["lane"] == 1 else None, "sectors": clean(info["sectors"], 1, 20)}
@@ -315,7 +338,20 @@ class Assetto(Game):
             out["grip_level"] = a["grip_"].lower() or None
         return out
 
+    def _shared_cars(self):
+        c, out = APP_CARS.read(self.shared), []
+        for i in range(SLOTS):
+            if c["active"][i] != 1:
+                continue
+            x, z = pair(c["x"][i], c["z"][i])
+            spot, done = clean(c["spot"][i], 0, 1, 5), max(c["lap"][i], 0)
+            out.append({"id": i, "me": i == 0, "x": x, "z": z, "spot": spot, "lap": done + 1, "progress": done + (spot or 0), "position": clean(c["position"][i], 1, SLOTS), "pit": c["pit"][i] == 1,
+                        "last": lap_time(c["last"][i]), "best": lap_time(c["best"][i]), "driver": word(self.shared, APP_NAMES + i * NAME), "car": word(self.shared, APP_MODELS + i * NAME)})
+        return out
+
     def cars(self):
+        if self.id == "ac" and self.shared:
+            return self._shared_cars()
         if self.id != "acc":
             return []
         a = ACC.read(self.graphics)
@@ -345,4 +381,6 @@ class Assetto(Game):
     @property
     def hint(self):
         """Why the other cars have no name and no place."""
+        if self.id == "ac":
+            return None if self.shared else "ac_app"
         return self.net.problem if self.net and self.id == "acc" else None

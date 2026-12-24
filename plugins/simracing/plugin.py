@@ -8,6 +8,7 @@ import socket
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from aiohttp import web
 
@@ -44,6 +45,8 @@ MEMORY = ((r"Local\acpmf_graphics", "assetto", "Assetto"), (r"Local\acevo_pmf_gr
 # The packets with a fixed size come first: F1 looks at two bytes only, and those of the others can hold anything
 UDP = (("dirt", "Dirt"), ("beamng", "BeamNG"), ("f1", "F1"), ("forza", "Forza"))
 SHIFT_AT = 97
+# Where the storage keeps the folder of Assetto Corsa that was picked by hand
+FOLDER = "folder:ac"
 PORT = 20777
 # Laps under these say nothing about the pace and the fuel of a racing lap
 NEUTRAL = ("sc", "vsc", "red", "formation")
@@ -118,6 +121,7 @@ class SimRacing(Plugin):
     setup_help = "simracing.setup"
 
     settings = [
+        field("games", "simracing.setup_games", kind="installs", url="/p/simracing/games", help="simracing.setup_games_help"),
         field("rate", "simracing.rate", kind="select", default="20", help="simracing.rate_help", quick=True,
               choices=[["10", "simracing.rate_10"], ["20", "simracing.rate_20"], ["30", "simracing.rate_30"], ["60", "simracing.rate_60"]]),
         field("speed", "simracing.speed_unit", kind="select", default="kmh", choices=[["kmh", "simracing.kmh"], ["mph", "simracing.mph"]], quick=True),
@@ -186,7 +190,7 @@ class SimRacing(Plugin):
         self.memory = {}
         self.sock = self.out = self.task = self.game = self.taken = self.told = self.cfg = self.unsubscribe = self.demo = self.preparing = self.resting = self.sender = None
         self.until = self.retry = self.heard = self.look = 0.0
-        self.due, self.passed = {}, {}
+        self.due, self.passed, self.changing = {}, {}, asyncio.Lock()
         self.everything, self.pages, self.elsewhere, self.needs = set(), {}, set(), set()
         self.blank()
         if hasattr(self.host, "observe_state"):
@@ -229,6 +233,15 @@ class SimRacing(Plugin):
         return port if port != self.port else 0
 
     @property
+    def shares(self):
+        """The games set up to feed another program too: {id: {"to": its port, "at": the one of DashHub then}}."""
+        return self.config.get("share") or {}
+
+    @property
+    def forwards(self):
+        return {self.forward, *(port_of(s["to"]) for s in self.shares.values())} - {0, self.port}
+
+    @property
     def rate(self):
         try:
             rate = int(self.config.get("rate") or 20)
@@ -243,9 +256,9 @@ class SimRacing(Plugin):
             return default
 
     def wanted(self):
-        return bool(self.forward)
+        return bool(self.forwards)
 
-    # The program behind the second port needs the telemetry even when no screen is awake
+    # The programs behind the other ports need the telemetry even when no screen is awake
     always = property(wanted)
 
     def _uses(self):
@@ -276,19 +289,19 @@ class SimRacing(Plugin):
         used = bool(self.needs)
         if used:
             self.until = time.monotonic() + UNWATCHED
-        elif not self.forward:
+        elif not self.forwards:
             self.until = 0.0
         if self.task and self.task.done():
             task, self.task = self.task, None
             task.result()
-        if not used and not self.forward:
+        if not used and not self.forwards:
             return
         if not self.sock and time.monotonic() >= self.retry:
             self.retry = time.monotonic() + RETRY
             sock, self.taken = await asyncio.to_thread(listen, self.port, self.config.get("source") == "network")
             self._close()
             self.sock = sock
-            if self.forward:
+            if self.forwards:
                 self.out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
                 self.out.setblocking(False)
             self._race()
@@ -307,7 +320,7 @@ class SimRacing(Plugin):
         with ThreadPoolExecutor(1, "simracing") as clock:
             turn = time.monotonic()
             try:
-                while (now := time.monotonic()) < self.until or self.forward:
+                while (now := time.monotonic()) < self.until or self.forwards:
                     waiting = self._listen(now) or waiting
                     if not self.game and self._problem() != self.told:
                         self._race()
@@ -404,7 +417,7 @@ class SimRacing(Plugin):
         self.heard = now
 
     def _drain(self, now):
-        fresh = False
+        fresh, forwards = False, self.forwards if self.out else ()
         while self.passed and now - next(iter(self.passed.values())) > ECHO:
             del self.passed[next(iter(self.passed))]
         for _ in range(MAX_DRAIN if self.sock else 0):
@@ -419,8 +432,9 @@ class SimRacing(Plugin):
                 if (mark := hash(data)) in self.passed:
                     continue
                 self.passed[mark] = now
-                with contextlib.suppress(OSError):
-                    self.out.sendto(data, ("127.0.0.1", self.forward))
+                for port in forwards:
+                    with contextlib.suppress(OSError):
+                        self.out.sendto(data, ("127.0.0.1", port))
             if self.sender not in (None, sender):
                 # Two machines at once would mix two races, so the first one stays until it goes quiet
                 continue
@@ -739,12 +753,60 @@ class SimRacing(Plugin):
         return "ok", self.t("simracing.waiting", port=port) if self.sock else self.t("simracing.resting")
 
     def routes(self):
-        return [("GET", "setup", self._setup), ("GET", "values", self._values)]
+        return [("GET", "setup", self._setup), ("GET", "values", self._values), ("GET", "games", self._games), ("POST", "games", self._change)]
 
     async def _setup(self, req):
         network = self.config.get("source") == "network"
         return web.json_response({"ip": self.host.settings.get("pc_ip") if network else "127.0.0.1", "port": self.port,
                                   "windows": sys.platform == "win32"})
+
+    async def _held(self):
+        """Another program listens on our port."""
+        return not self.sock and await asyncio.to_thread(holder, self.port) is not None
+
+    async def _rows(self):
+        from . import games
+
+        found = await asyncio.to_thread(games.rows, self.port, await self.storage.get(FOLDER), self.shares, await self._held())
+        labels = {"ready": "simracing.setup_turn_on", "other": "simracing.setup_turn_on", "outdated": "simracing.setup_update", "share": "simracing.setup_share"}
+        for row in found:
+            label = "simracing.setup_install" if row["id"] == "ac" and row["state"] == "ready" else labels.get(row["state"])
+            row.update(text=self.t(f"simracing.setup_state_{row['state']}", port=self.shares.get(row["id"], {}).get("to")), install=self.t(label) if row["install"] else None, done=row["state"] in ("installed", "shared"),
+                       remove=self.t("simracing.setup_unshare" if row["state"] == "shared" else "simracing.setup_remove") if row["remove"] else None)
+            if (row["id"], row["state"]) in (("ac", "ready"), ("ac", "installed"), ("acc", "ready")):
+                row["text"] = self.t(f"simracing.setup_{row['id']}_{row['state']}")
+        return web.json_response({"rows": found, "empty": self.t("simracing.windows_only") if sys.platform != "win32" else None})
+
+    async def _games(self, req):
+        """What is on this PC, with its folders: for its owner only."""
+        if req.get("role") != "admin":
+            raise web.HTTPForbidden()
+        return await self._rows()
+
+    async def _change(self, req):
+        if req.get("role") != "admin":
+            raise web.HTTPForbidden()
+        from . import games
+
+        try:
+            body = await req.json()
+            id, what, folder = body["id"], body["do"], body.get("folder")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise web.HTTPBadRequest() from None
+        async with self.changing:
+            try:
+                if what == "folder":
+                    if id != "ac" or not isinstance(folder, str) or not await asyncio.to_thread(games.Corsa.is_game, Path(folder)):
+                        raise games.Refused("setup_wrong_folder")
+                    await self.storage.set(FOLDER, folder)
+                else:
+                    port, shares = await asyncio.to_thread(games.change, id, what, self.port, await self.storage.get(FOLDER), self.shares, await self._held(), holder)
+                    if (port, shares) != (self.port, self.shares):
+                        self.config["share"] = shares
+                        await self.host.set_config(self.id, {"port": port})
+            except games.Refused as e:
+                raise web.HTTPBadRequest(text=self.t(f"simracing.{e.key}", **{k: str(v) for k, v in e.values.items()})) from None
+            return await self._rows()
 
     async def _values(self, req):
         paths = [f"simracing_{part}.{name}" if part else f"simracing.{name}" for part, names in VALUES.items() for name in names.split()]

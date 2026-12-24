@@ -155,7 +155,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 		api("PUT", `${local ? LOCAL_BASE : SERVER_BASE}/${p.id}`, { enabled: on })
 			.then(server?.reload)
 			.catch((e) => say(e.message));
-	const here = (p.settings ?? []).filter((f) => local || !f.server_only).map((f) => (local || (f.kind !== "remote" && f.kind !== "devices") ? f : { ...f, url: SERVER_BASE + f.url }));
+	const here = (p.settings ?? []).filter((f) => local || (!f.server_only && f.kind !== "installs")).map((f) => (local || (f.kind !== "remote" && f.kind !== "devices") ? f : { ...f, url: SERVER_BASE + f.url }));
 	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only);
 	const { widgets, presets, actions, controls } = p.adds;
 	const provides = [

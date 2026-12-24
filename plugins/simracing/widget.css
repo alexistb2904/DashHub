@@ -1554,6 +1554,31 @@
   line-height: 1.45;
 }
 
+.simracing-install {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.simracing-install b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.key.simracing-install-key {
+  position: relative;
+  inset: auto;
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 600;
+}
+
 /* Light theme */
 :root[data-light] [data-gap="faster"] .simracing-number > span,
 :root[data-light] .simracing-aid:not(.is-on) {
