@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import unittest
 from unittest import mock
 
@@ -88,6 +89,52 @@ class NativeTests(unittest.TestCase):
         self.assertFalse(focus.wakes("windowtitle>>0x1"))
         self.assertTrue(focus.wakes("windowtitle>>0x1", details=True))
         self.assertTrue(focus.wakes('"change": "title"', details=True))
+
+    def test_a_film_reports_that_the_display_is_wanted(self):
+        source = mock.Mock()
+        source.sample.return_value = (900, False, None, True)
+        probe = activity_native.IdleProbe(kind="windows", source=source)
+        self.assertEqual(probe.sample(), activity_native.IdleSample(900, False, False, None, True))
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows only")
+    def test_a_wheel_or_a_dualsense_counts_when_it_moves(self):
+        native = activity_native._Windows()
+        state = {"x": 30000, "buttons": 0}
+
+        def read(index, pointer):
+            pointer._obj.x, pointer._obj.buttons = state["x"], state["buttons"]
+            return 0 if index == 2 else 167
+
+        native.joystick = read
+        self.assertFalse(native._stick_moved(100))
+        for drift in (500, 3000, -6000):
+            state["x"] += drift
+            self.assertFalse(native._stick_moved(102))
+        state["x"] += 15000
+        self.assertTrue(native._stick_moved(104))
+        self.assertFalse(native._stick_moved(106))
+        state["buttons"] = 1
+        self.assertTrue(native._stick_moved(108))
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows only")
+    def test_places_without_a_controller_are_asked_again_when_a_device_appears(self):
+        native = activity_native._Windows()
+        asked, devices = [], [3]
+        native.joystick = lambda index, pointer: asked.append(index) or 167
+
+        def count(_, pointer, size):
+            pointer._obj.value = devices[0]
+            return 0
+
+        native.user = mock.Mock(GetRawInputDeviceList=count)
+        found = []
+        for now, connected in ((100, 3), (131, 3), (162, 3), (193, 4), (224, 4), (255, 4), (525, 4)):
+            devices[0] = connected
+            native._stick_moved(now)
+            found.append(len(asked))
+            asked.clear()
+        # Once more after a change, because the joystick interface can be slower than the device list.
+        self.assertEqual(found, [16, 16, 0, 16, 16, 0, 16])
 
 
 if __name__ == "__main__":

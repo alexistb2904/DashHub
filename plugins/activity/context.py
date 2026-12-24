@@ -1,5 +1,6 @@
 """Resolve a foreground application without collecting its window title or path."""
 from collections import OrderedDict
+import ctypes
 from fnmatch import fnmatchcase
 from itertools import islice
 import json
@@ -13,6 +14,8 @@ import threading
 import time
 
 import psutil
+
+from .exclusions import Exclusions
 
 PROCESS_LIMIT = 128
 PROJECT_LIMIT = 128
@@ -92,6 +95,7 @@ EDITOR_GROUPS = {
         ("Roblox Studio", "robloxstudiobeta", "robloxstudio", "roblox studio"),
     ),
 }
+WORKSPACE = re.compile(r"(?: \((?:workspace|espace de travail|arbeitsbereich|área de trabajo|area di lavoro|espaço de trabalho)\))?(?: \[[^\[\]:]+:[^\[\]]*\])?$", re.I)
 TERMINAL_EDITORS = frozenset(("vim", "nvim", "emacs", "hx"))
 TERMINAL_TITLE = re.compile(r"^(vim|nvim|emacs|hx)\s+([^\r\n]+)$", re.I)
 EDITORS = {alias: (alias_set[1], alias_set[0], kind)
@@ -105,6 +109,8 @@ APPLICATIONS = {
         ("Safari", "safari", "com.apple.safari"), ("Brave", "brave", "brave-browser", "com.brave.browser"),
         ("Chromium", "chromium", "org.chromium.chromium"), ("Vivaldi", "vivaldi", "com.vivaldi.vivaldi"),
         ("Opera", "opera"), ("Arc", "arc", "company.thebrowser.browser"),
+        ("Zen Browser", "zen", "zen-browser", "zen browser", "app.zen_browser.zen"), ("LibreWolf", "librewolf", "io.gitlab.librewolf-community"),
+        ("Waterfox", "waterfox", "net.waterfox.waterfox"), ("Floorp", "floorp", "one.ablaze.floorp"), ("Thorium", "thorium", "thorium-browser"),
     ),
     "communication": (
         ("Discord", "discord", "com.discordapp.discord"), ("Slack", "slack", "com.tinyspeck.slackmacgap"),
@@ -131,7 +137,9 @@ APPLICATIONS = {
     ),
     "gaming": (
         ("Counter-Strike 2", "cs2"), ("Fortnite", "fortniteclient-win64-shipping"),
-        ("Minecraft", "minecraft", "prismlauncher-minecraft"),
+        ("Minecraft", "minecraft", "minecraft.windows", "prismlauncher-minecraft"),
+        ("Genshin Impact", "genshinimpact"), ("Honkai: Star Rail", "starrail"),
+        ("Escape from Tarkov", "escapefromtarkov"), ("osu!", "osu!"),
         ("Microsoft Flight Simulator", "flightsimulator", "flightsimulator2024"),
         ("Roblox", "robloxplayerbeta", "robloxplayer"), ("VALORANT", "valorant-win64-shipping"),
         ("Overwatch 2", "overwatch"), ("League of Legends", "league of legends"),
@@ -141,6 +149,13 @@ APPLICATIONS = {
 KNOWN = {alias: (aliases[1], aliases[0], category)
          for category, group in APPLICATIONS.items() for aliases in group
          for alias in (aliases[0].casefold(), *aliases[1:])}
+
+
+# Shown over a game that is still being played.
+OVERLAYS = frozenset(("gameoverlayui", "gameoverlayui64", "gamebar", "gamebarftserver", "nvidia overlay", "nvidia share",
+                      "overlay", "epicgamesoverlay", "eosoverlayrenderer-win64-shipping", "upc_overlay"))
+UNREAL = re.compile(r"-(?:win64|win32|wingdk|winrt|winrts|wingrts|linux|mac)-shipping$", re.I)
+HOME = re.compile(r"(?:[a-z]:)?(?:(?:/mnt/[a-z])?/(?:users|home)/[^/]+|/root)?/?", re.I)
 
 
 def _key(value):
@@ -207,7 +222,7 @@ def _read(path, limit):
 
 
 def _path(raw):
-    if raw.startswith(("//", "\\")):
+    if raw.startswith("\\") or raw.replace("\\", "/").startswith(("//", "/??/")):
         return None  # Do not probe a network share mentioned in a title.
     try:
         p = Path(raw)
@@ -248,6 +263,8 @@ def _parsetitle(title, editor, style):
             project = pieces[1]
         elif file_index == 1:
             project = pieces[0]
+        if style == "vscode":
+            project = WORKSPACE.sub("", project)
     if project.casefold() in ("welcome", "settings", "extensions", "untitled", editor.casefold()):
         project = ""
     return file, _label(_basename(project)), rawpath if rawpath != file else ""
@@ -281,6 +298,15 @@ def _git_root(path):
     return None, None
 
 
+def _main_root(root):
+    """The repository a worktree belongs to, so the same project keeps one name."""
+    if root and (link := _read(root / ".git", 1024)).startswith("gitdir: ") and "\x00" not in link:
+        folder = Path(os.path.normpath(root / link[8:].strip()))
+        if folder.parent.name == "worktrees" and folder.parent.parent.name == ".git":
+            return folder.parents[2]
+    return root
+
+
 def _branch(head):
     if head is None:
         return ""
@@ -292,8 +318,17 @@ def _branch(head):
     return "(detached)" if re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", text) else ""
 
 
+def _plain(path):
+    return str(path).replace("\\", "/").rstrip("/")
+
+
 def _prefix(path):
-    return str(path).replace("\\", "/").rstrip("/").casefold()
+    return _plain(path).casefold()
+
+
+def _mapped(path):
+    """A network drive with a letter. One that is asleep or gone can take seconds to answer."""
+    return bool(sys.platform == "win32" and re.match(r"[A-Za-z]:", path) and ctypes.windll.kernel32.GetDriveTypeW(path[:2] + "\\") == 4)
 
 
 def _within(child, root):
@@ -316,10 +351,14 @@ class ContextResolver:
         self.branches = OrderedDict()
         self.app_labels = OrderedDict()
         self.local_paths = OrderedDict()
+        self.places = OrderedDict()
+        self.known_games = OrderedDict()
+        self.library = {}
+        self.category = ""
 
     def clear(self):
         for cache in (self.processes, self.projects, self.steam, self.names, self.epic,
-                      self.icon_sources, self.branches, self.app_labels, self.local_paths):
+                      self.icon_sources, self.branches, self.app_labels, self.local_paths, self.places, self.known_games):
             cache.clear()
         with self.icon_lock:
             self.icons.clear()
@@ -371,6 +410,37 @@ class ContextResolver:
             pass
         return out
 
+    @staticmethod
+    def _windows_games():
+        """The programs Windows itself has recognised as games on this PC, for the ones no launcher lists."""
+        found = set()
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"System\GameConfigStore\Children") as store:
+                for index in range(min(1000, winreg.QueryInfoKey(store)[0])):
+                    try:
+                        with winreg.OpenKey(store, winreg.EnumKey(store, index)) as game:
+                            found.add(_prefix(str(winreg.QueryValueEx(game, "MatchedExeFullPath")[0])))
+                    except OSError:
+                        continue
+        except (ImportError, OSError):
+            pass
+        return found
+
+    def _listed_game(self, executable):
+        stem = _app(executable)
+        if _key(stem) in ("java", "javaw"):
+            # The Java that the Minecraft launchers install for the game, and nothing else uses.
+            return ("minecraft", "Minecraft") if "/java-runtime-" in _prefix(executable) else ("", "")
+        for place in (executable, *islice(Path(executable).parents, 10)):
+            if found := self.library.get(_prefix(place)):
+                return found
+        if UNREAL.search(stem) or sys.platform == "win32" and _prefix(executable) in _memo(self.known_games, "", self._windows_games, 1, 300):
+            stem = UNREAL.sub("", stem)
+            return "game:" + _key(stem)[:120], self._native_label(executable)[1] or _label(stem)
+        return "", ""
+
     def _game(self, executable):
         if not executable:
             return "", ""
@@ -384,7 +454,7 @@ class ContextResolver:
                 result = client.get(_key(parts[i + 2]))
                 if result:
                     return result
-                return "", ""
+                return self._listed_game(executable)
         if sys.platform == "win32" and (programdata := os.environ.get("PROGRAMDATA")):
             root = Path(programdata) / "Epic/EpicGamesLauncher/Data/Manifests"
             client = _memo(self.epic, root, lambda: self._epic_library(root), 1, 120)
@@ -425,7 +495,7 @@ class ContextResolver:
                                 return "gog:" + str(ident), _label(name)
                 except (OSError, ValueError, AttributeError):
                     pass
-        return "", ""
+        return self._listed_game(executable)
 
     @staticmethod
     def _native_label(executable):
@@ -474,7 +544,9 @@ class ContextResolver:
         if head is None:
             return ""
         try:
-            stamp = head.stat().st_mtime_ns
+            # Linux only moves the time of a file every few milliseconds, so two writes can share it.
+            st = head.stat()
+            stamp = st.st_mtime_ns, st.st_size
         except OSError:
             return ""
         prior = self.branches.get(head)
@@ -486,14 +558,51 @@ class ContextResolver:
         self.branches.move_to_end(head)
         return prior[1]
 
+    def place(self, folder, file=""):
+        """The project of a folder. The event loop calls this, so a network drive is looked at in a thread: until it answers,
+        the names in the path stand in for the repository."""
+        key = (folder, os.path.dirname(file))
+        if not any(map(_mapped, key)):
+            return _memo(self.places, key, lambda: self._place(folder, file), PROJECT_LIMIT, 60)
+        found = self.places.get(key)
+        if found is None or time.monotonic() - found[0] >= 60:
+            found = (time.monotonic(), found[1] if found else self._named(folder or key[1]))
+            self.places[key] = found
+            threading.Thread(target=self._look, args=(key, folder, file), daemon=True).start()
+            if len(self.places) > PROJECT_LIMIT:
+                self.places.popitem(last=False)
+        return found[1]
+
+    def _look(self, key, folder, file):
+        self.places[key] = (time.monotonic(), self._place(folder, file))
+
+    @staticmethod
+    def _named(folder):
+        parts = [part for part in _plain(folder).split("/")[1:] if part]
+        return _label(parts[-1]) if parts else "", (folder, *parts)
+
+    @staticmethod
+    def _place(folder, file):
+        for candidate in (folder, os.path.dirname(file)):
+            path = _path(candidate) if candidate else None
+            root = _git_root(path)[0]
+            main = _main_root(root)
+            if main and not HOME.fullmatch(_plain(main)) and main != Path.home():
+                return _label(main.name), (main.name, root.name, str(main), str(root), str(path))
+            if candidate and not HOME.fullmatch(_plain(candidate)) and path != Path.home() and candidate is folder:
+                return _label(_basename(candidate)), (_basename(candidate), candidate)
+        return "", (folder,)
+
     def resolve(self, window, config):
+        self.category = ""
         app = _app(getattr(window, "app", "") or "")
         if not app:
             return None
         ident = _key(app)
         mode = config.get("mode", "standard")
-        project_exclusions = _patterns(config.get("exclude_projects"))
-        wants_details = mode != "essential" or bool(project_exclusions)
+        excluded = Exclusions(config)
+        title = (getattr(window, "title", "") or "")[:512]
+        wants_details = mode != "essential" or bool(excluded.rules["project"] or excluded.rules["any"])
         editor = EDITORS.get(ident)
         known = KNOWN.get(ident)
         exe = cwd = ""
@@ -504,6 +613,8 @@ class ContextResolver:
             editor = EDITORS.get(_key(_app(exe)))
         if not known and exe:
             known = KNOWN.get(_key(_app(exe)))
+        if not known and ident in ("java", "javaw") and title.startswith("Minecraft"):
+            known = KNOWN["minecraft"]
         launcher_id, game = self._game_cached(exe) if not editor and (not known or known[2] == "gaming") else ("", "")
         if launcher_id:
             app_id, display, default = launcher_id, game, "gaming"
@@ -516,13 +627,13 @@ class ContextResolver:
             native_id, native_name = (_memo(self.app_labels, exe, lambda: self._native_label(exe), PROCESS_LIMIT, 900)
                                       if exe else ("", ""))
             app_id, display, default = native_id or ident[:128], native_name or _label(app), "other"
-        if _match(_patterns(config.get("exclude_apps")), app_id, display, ident):
+        # Also kept for what is excluded, whose category decides if a controller or a film means someone is there.
+        category = self.category = _category(config, app_id, display, default)
+        if excluded.app(app_id, display, ident) or excluded.title(title, "navigation" in (default, category)):
             return None
-        category = _category(config, app_id, display, default)
         file = language = project = branch = ""
         observed_editor = editor[1] if editor else display if category == "development" else ""
         if wants_details and (editor or category == "development"):
-            title = (getattr(window, "title", "") or "")[:512]
             hint = TERMINAL_TITLE.fullmatch(title.strip()) if editor and editor[2] == "terminal" else None
             if hint:
                 observed_editor = EDITORS[_key(hint[1])][1]
@@ -540,19 +651,20 @@ class ContextResolver:
             root, head = (_memo(self.projects, candidate, lambda: _git_root(candidate), PROJECT_LIMIT, 15)
                           if candidate else (None, None))
             if root and (explicit or not project or project.casefold() == root.name.casefold()):
-                if _match(project_exclusions, str(root)):
+                main = _main_root(root)
+                if excluded.project(str(root), root.name, str(main)):
                     return None
-                project = _label(root.name)
+                project = _label(main.name)
                 branch = self._branch(head)
-            if _match(project_exclusions, project, str(explicit) if explicit else ""):
+            if excluded.project(project, str(explicit) if explicit else ""):
                 return None
             if file:
                 language = LANGUAGE.get(file.rsplit(".", 1)[-1].casefold(), "")
             if hint and (project or language) and default == "system":
                 category = _category(config, app_id, display, "development")
-            if mode != "advanced" or config.get("file_history") is not True:
+            if mode != "advanced" or config.get("file_history") is not True or excluded.kind("files"):
                 file = ""
-        if _match(_patterns(config.get("exclude_categories")), category):
+        if excluded.category(category):
             return None
         if mode == "essential":
             project = language = branch = ""

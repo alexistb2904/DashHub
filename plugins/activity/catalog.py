@@ -11,6 +11,9 @@ REPORTS = {
         ("heatmap", "heatmap", "calendar"),
         ("daily_goal", "goal", "target"),
         ("weekly_goal", "goal", "target"),
+        ("presence", "piechart", "clock"),
+        ("away", "stat", "clock"),
+        ("day_bounds", "day", "clock"),
         ("active_vs_idle", "piechart", "clock"),
         ("app_time", "stat", "app"),
         ("category_time", "stat", "layers"),
@@ -37,6 +40,7 @@ REPORTS = {
         ("ai_real", "stat", "sparkle"),
         ("ai_history", "linechart", "chart"),
         ("agents", "ranking", "sparkle"),
+        ("ai_lines", "lines", "sparkle"),
         ("ai_edits", "stat", "note"),
         ("current_project", "current", "folder"),
         ("ai_vs_human", "barchart", "chart"),
@@ -64,6 +68,7 @@ REPORTS = {
 SIZE = {
     "stat": (4, 2), "goal": (4, 2), "ranking": (6, 4), "piechart": (6, 4),
     "barchart": (6, 4), "linechart": (6, 4), "heatmap": (8, 3), "current": (4, 2), "timeline": (8, 4),
+    "day": (4, 2), "lines": (4, 2),
 }
 PERIODS = {
     "daily_goal": "day", "weekly_goal": "week", "coding_goal": "day", "gaming_limit": "day",
@@ -113,7 +118,7 @@ WIDGETS = (
 )
 
 # The three widgets above already cover screen time, the current app and the timeline.
-LIBRARY = {"applications", "categories", "history", "heatmap", "daily_goal", "coding", "gaming"}
+LIBRARY = {"applications", "categories", "history", "heatmap", "daily_goal", "coding", "gaming", "presence", "ai_lines"}
 PRESETS = []
 for reports in REPORTS.values():
     for key, style, icon in reports:

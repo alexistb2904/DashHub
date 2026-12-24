@@ -9,7 +9,8 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "plugins")]
 
 from activity.agents import AgentActivity  # noqa: E402
-from agents.plugin import Agents, _activity_patch  # noqa: E402
+from agents import edits  # noqa: E402
+from agents.plugin import Agents  # noqa: E402
 
 
 def row(agent="claude", sid="private-user-prompt", status="working", stamp=100, **kw):
@@ -96,8 +97,34 @@ class AgentActivityTests(unittest.TestCase):
         one, = time_rows(reducer.drain(630))
         self.assertEqual(one.end, 620)
 
+    def test_a_long_silent_command_is_work_when_the_turn_goes_on(self):
+        reducer = AgentActivity()
+        reducer.observe(snapshot(row(stamp=100)), 100)
+        for now in range(130, 500, 30):
+            reducer.observe(snapshot(row(stamp=100)), now)
+        self.assertEqual(time_rows(reducer.drain(500))[0].end, 220)
+        reducer.observe(snapshot(row(stamp=505)), 505)
+        self.assertEqual([(r.start, r.end) for r in time_rows(reducer.drain(510))], [(100, 510)])
+        # The turn ends after a long answer: the wait for it was work too.
+        for now in range(540, 800, 30):
+            reducer.observe(snapshot(row(stamp=505)), now)
+        reducer.observe(snapshot(row(status="done", stamp=800)), 805)
+        self.assertEqual([(r.start, r.end) for r in time_rows(reducer.drain(806))], [(100, 800)])
+
+    def test_an_edit_read_late_from_a_log_survives_a_pause_in_sampling(self):
+        reducer = AgentActivity()
+        reducer.observe(snapshot(), 100)
+        reducer.interrupt(200)
+        reducer.mark("edit", "codex", "s", "demo", "late", 198, edits=1, added=3)
+        reducer.mark("unmeasured", "codex", "s", "demo", "late", 198, edits=1)
+        late, unmeasured = reducer.drain(201)
+        self.assertEqual((late.added, late.category, unmeasured.category), (3, "", "unmeasured"))
+        reducer.begin(300)
+        reducer.mark("edit", "codex", "s", "demo", "before", 299, edits=1)
+        self.assertEqual(reducer.drain(301), [])
+
     def test_markers_are_filtered_bounded_and_deduplicated(self):
-        reducer = AgentActivity(project_allowed=lambda name: name != "hidden")
+        reducer = AgentActivity(lambda agent, sid, label, **where: None if label == "hidden" else label)
         reducer.observe(snapshot(), 100)
         args = ("task", "claude", "my private session", "/work/Example", "my private prompt id", 110)
         reducer.mark(*args)
@@ -137,8 +164,7 @@ class AgentBridgeTests(unittest.TestCase):
             "/private/delete-file": {"type": "delete", "content": "one\n"},
             "/private/update-file": {"type": "update", "unified_diff": "--- a/file\n+++ b/file\n@@ -1 +1 @@\n-old\n+new\n"},
         }
-        self.assertIsNone(_activity_patch({"success": False, "changes": changes}))
-        self.assertEqual(_activity_patch({"success": True, "changes": changes}), {"edits": 3, "added": 3, "removed": 2})
+        self.assertEqual([(c.added, c.removed) for c in edits.from_codex(changes)], [(2, 0), (0, 1), (1, 1)])
 
     def test_marker_bridge_noops_when_disabled_and_keeps_source_failures_isolated(self):
         reducer = AgentActivity()

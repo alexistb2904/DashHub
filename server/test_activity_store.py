@@ -123,10 +123,38 @@ class ActivityStoreTests(unittest.IsolatedAsyncioTestCase):
         archive = await self.storage.sql("SELECT count(*) AS n FROM activity_archive WHERE length(day)=7")
         self.assertGreaterEqual(archive[0]["n"], 45)
         report = await self.store.metrics(now=self.clock)
-        self.assertEqual((report["screen"], report["sessions"]), (15_000, 5_000))
+        self.assertEqual((report["screen"], report["sessions"]), (15_000, 1))
         self.assertLessEqual(len(report["timeline"]), 120)
         self.assertLessEqual(self.storage.path.stat().st_size, 10 * 1024 * 1024)
         self.assertLessEqual(len(report["applications"]), 10)
+
+    async def test_deleting_one_agent_keeps_the_time_of_the_others(self):
+        start = epoch(6, 10) - 200 * 86400
+        await self.store.record([Session("c", start, start + 600, agent="claude", kind="agent"),
+                                 Session("x", start, start + 60, agent="codex", kind="agent")], now=start + 700)
+        await self.store.record([], now=self.clock)
+        await self.store.delete(agent="codex")
+        left = await self.storage.sql("SELECT DISTINCT agent FROM activity_ai_coverage")
+        self.assertEqual([row["agent"] for row in left], ["claude"])
+
+    async def test_erasing_an_app_leaves_the_ai_totals_of_its_day(self):
+        start = epoch(6, 10) - 200 * 86400
+        await self.store.record([Session("c", start, start + 600, agent="claude", kind="agent", project="demo"),
+                                 Session("e", start, start + 300, app="code", category="development", project="demo"),
+                                 Session("d", start + 300, start + 600, app="Discord", category="communication")], now=start + 700)
+        await self.store.record([], now=self.clock)
+        self.assertTrue(await self.storage.sql("SELECT * FROM activity_archive"))
+        before = await self.store.metrics(period="month", now=start + 86400)
+        await self.store.delete(app="discord")
+        after = await self.store.metrics(period="month", now=start + 86400)
+        self.assertEqual([after[k] for k in ("ai_real", "ai_overlap", "ai_cumulative")], [600, 300, 600])
+        self.assertEqual((before["screen"], after["screen"]), (600, 300))
+
+    async def test_erasing_ignores_the_case_of_accented_letters(self):
+        await self.store.record([Session(str(i), self.clock - 60 * i - 60, self.clock - 60 * i, app=name)
+                                 for i, name in enumerate(("\u00c9TUDE", "\u00c9tude", "\u00e9tude", "Etude"))], now=self.clock)
+        await self.store.delete(app="\u00e9tude")
+        self.assertEqual(await self.store.labels("app"), ["Etude"])
 
     async def test_csv_quotes_formula_prefix(self):
         record = Session("run", self.clock - 20, self.clock, app="+SUM(x)")
@@ -144,7 +172,7 @@ class ActivityStoreTests(unittest.IsolatedAsyncioTestCase):
         ], now=self.clock)
         report = await self.store.metrics(now=self.clock)
         self.assertEqual((report["screen"], report["sessions"], report["focus_seconds"], report["focus_sessions"]),
-                         (120, 2, 90, 1))
+                         (120, 1, 90, 1))
         totals = await self.store.automation_totals(self.clock, weekly=True, apps=["Code", "game"])
         self.assertEqual(totals, {"screen": 120, "coding": 60, "gaming": 60, "ai_real": 60,
                                   "weekly": 120, "apps": {"Code": 60, "game": 60}})
@@ -181,7 +209,7 @@ class ActivityStoreTests(unittest.IsolatedAsyncioTestCase):
                                            project=label, language=label, editor=label, branch=label, game=label))
                 await store.record(samples, now=self.clock)
             report = await store.metrics(now=self.clock)
-            self.assertEqual((report["screen"], report["sessions"]), (1536, 1536))
+            self.assertEqual(report["screen"], 1536)
             self.assertLessEqual(path.stat().st_size, 768 * 1024)
             self.assertTrue(await storage.sql("SELECT * FROM activity_archive"))
             await store.record([Session("next", self.clock - 20, self.clock, app="browser")], now=self.clock)

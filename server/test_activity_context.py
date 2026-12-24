@@ -1,13 +1,15 @@
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "activity"))
-import context
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins"))
+from activity import context
 
 
 def window(app, title="", *, pid=0, fullscreen=False):
@@ -126,11 +128,98 @@ class ActivityContextTests(unittest.TestCase):
                         self.assertEqual((result["app_id"], result["game"]), (slug, name))
 
     def test_bounded_metadata_caches(self):
-        with patch("context.psutil.Process") as process:
+        with patch("activity.context.psutil.Process") as process:
             process.return_value.exe.return_value = os.path.join("missing", "unknown")
             for pid in range(1, context.PROCESS_LIMIT * 2):
                 self.resolver.resolve(window("unknown", pid=pid), {})
         self.assertLessEqual(len(self.resolver.processes), context.PROCESS_LIMIT)
+
+    def seen(self, executable, title="", config=None):
+        with patch("activity.context.psutil.Process") as process:
+            process.return_value.exe.return_value = str(executable)
+            process.return_value.cwd.return_value = ""
+            return self.resolver.resolve(window(Path(executable).name, title, pid=7), config or {})
+
+    def test_games_the_launchers_list_and_games_nobody_lists(self):
+        folder = Path(tempfile.gettempdir()) / "Games" / "Sample Quest"
+        self.resolver.library = {context._prefix(folder): ("ubisoft:12", "Sample Quest")}
+        found = self.seen(folder / "bin" / "quest_x64.exe")
+        self.assertEqual((found["app"], found["category"], found["game"]), ("Sample Quest", "gaming", "Sample Quest"))
+        found = self.seen(folder.parent / "Other" / "Runner-Win64-Shipping.exe")
+        self.assertEqual((found["category"], found["game"]), ("gaming", "Runner"))
+        with patch.object(context.ContextResolver, "_windows_games", return_value={context._prefix(folder.parent / "solo.exe")}), \
+                patch.object(context.sys, "platform", "win32"):
+            self.assertEqual(self.seen(folder.parent / "solo.exe")["game"], "solo")
+        self.assertEqual(self.seen(folder.parent / "notes.exe")["game"], "")
+
+    def test_minecraft_java_is_a_game_and_other_java_is_not(self):
+        folder = Path(tempfile.gettempdir())
+        self.assertEqual(self.seen(folder / "java-runtime-gamma" / "bin" / "javaw.exe")["game"], "Minecraft")
+        self.assertEqual(self.seen(folder / "jdk" / "javaw.exe", "Minecraft 1.21")["game"], "Minecraft")
+        self.assertEqual(self.seen(folder / "jdk" / "java.exe", "Ledger")["game"], "")
+
+    def test_worktree_counts_as_its_repository_and_home_has_no_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, tree = Path(tmp) / "sample", Path(tmp) / "wt-fix"
+            (repo / ".git" / "worktrees" / "wt-fix").mkdir(parents=True)
+            tree.mkdir()
+            (tree / ".git").write_text(f"gitdir: {repo / '.git' / 'worktrees' / 'wt-fix'}\n", "utf-8")
+            name, names = self.resolver.place(str(tree))
+            self.assertEqual(name, "sample")
+            self.assertIn("sample", names)
+        for home in (r"C:\Users\someone", "/home/someone", "/root", "/mnt/c/Users/someone"):
+            self.assertEqual(self.resolver.place(home)[0], "", home)
+        self.assertEqual(self.resolver.place("/srv/remote/site")[0], "site")
+
+    def test_dont_count_covers_sites_titles_projects_and_old_lists(self):
+        def kept(app, title, *values, **config):
+            return self.resolver.resolve(window(app, title), {"exclude": [{"value": v, "label": v} for v in values], **config}) is not None
+
+        self.assertFalse(kept("firefox", "Sample video - YouTube - Mozilla Firefox", "site:YouTube"))
+        self.assertTrue(kept("firefox", "Sample page - Mozilla Firefox", "site:YouTube"))
+        self.assertTrue(kept("Code.exe", "youtube.py - demo - Visual Studio Code", "site:YouTube"))
+        self.assertFalse(kept("Code.exe", "main.py - Work-api - Visual Studio Code", "Work-*"))
+        self.assertTrue(kept("Code.exe", "main.py - api - Visual Studio Code", "Work-*"))
+        self.assertFalse(kept("Code.exe", "main.py - Work-api - Visual Studio Code", exclude_projects="Work-*"))
+        self.assertFalse(kept("discord", "", "category:communication"))
+        self.assertFalse(kept("firefox", "", exclude_apps="Firefox\nSlack"))
+        for name, saved in (("Game [Demo]", "Game [Demo]"), ("Day/night quest", "night quest")):
+            rules = context.Exclusions({"exclude": [{"value": f"app:{saved}", "label": saved}]})
+            self.assertTrue(rules.app("steam:1", name), name)
+            self.assertFalse(rules.app("steam:2", "Other"))
+
+    def test_dont_count_survives_suffixes_counters_and_rarer_browsers(self):
+        def kept(app, title, value, **config):
+            return self.resolver.resolve(window(app, title), {"exclude": [value], **config}) is not None
+
+        for suffix in (" (Workspace)", " [WSL: Ubuntu]", " [SSH: far-host]", " (Workspace) [Dev Container: Python 3]", " (Espace de travail)"):
+            self.assertFalse(kept("Code.exe", f"a.py - Secret{suffix} - Visual Studio Code", "project:Secret"), suffix)
+        self.assertEqual(self.resolver.resolve(window("Code.exe", "a.py - demo (2) - Visual Studio Code"), {})["project"], "demo (2)")
+        for app, more in (("zen", {}), ("librewolf", {}), ("oddbrowser", {"rules": ["oddbrowser=navigation"]}), ("chrome", {"rules": ["chrome=work"]})):
+            self.assertFalse(kept(app, "Sample - YouTube - Browser", "site:YouTube", **more), app)
+        self.assertFalse(kept("chrome", "(3) YouTube - Google Chrome", "YouTube"))
+        self.assertFalse(kept("discord", "", "App:Discord"))
+
+    def test_a_sleeping_network_drive_never_holds_the_caller(self):
+        looked = threading.Event()
+
+        def slow(folder, file):
+            looked.wait(10)
+            return "repository", ("repository",)
+
+        with patch.object(context, "_mapped", lambda path: path.startswith("Z:")), patch.object(self.resolver, "_place", slow):
+            self.assertEqual(self.resolver.place("Z:/work/site/web"), ("web", ("Z:/work/site/web", "work", "site", "web")))
+            looked.set()
+            for _ in range(100):
+                if self.resolver.place("Z:/work/site/web")[0] == "repository":
+                    break
+                time.sleep(.05)
+            self.assertEqual(self.resolver.place("Z:/work/site/web")[0], "repository")
+
+    def test_a_folder_on_another_pc_is_never_opened(self):
+        with patch.object(Path, "is_dir", side_effect=AssertionError("opened")):
+            for folder in ("//host/share", "\\\\host\\share", "/\\host\\share", "/??/UNC/host/share"):
+                self.assertIsNone(context._path(folder))
 
 
 if __name__ == "__main__":

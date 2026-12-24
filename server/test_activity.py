@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -28,27 +29,43 @@ class Sessions(unittest.TestCase):
         t.ack()
         t.observe(120, self.game)
         self.assertEqual([(r.id, r.end) for r in t.pending()], [(first.id, 120)])
+        self.assertEqual([(r.app, n) for r, n in t.unsaved()], [("VS Code", 15)])
         t.ack()
         t.observe(125, self.game)
         self.assertNotEqual(t.pending()[0].id, first.id)
 
-    def test_sleep_counts_neither_idle_nor_active(self):
+    def test_a_restart_leaves_a_gap(self):
         t = self.timeline
         t.observe(100, self.editor)
         t.observe(105, self.editor)
-        t.observe(1000, self.editor, interrupted=True)
+        t.stop()
+        t.observe(1000, self.editor)
         t.observe(1005, self.editor)
         self.assertEqual([(r.start, r.end) for r in t.pending()], [(100, 105), (1000, 1005)])
 
-    def test_idle_clipping_and_no_attribution_during_idle(self):
+    def test_away_goes_back_to_the_last_input_across_apps_and_saves(self):
         t = self.timeline
         t.observe(100, self.editor)
-        t.observe(106, self.editor, idle_for=2)
-        t.observe(110, self.game, idle_for=6)
-        t.observe(111, self.game)
-        t.observe(112, self.game)
-        self.assertEqual([(r.kind, r.start, r.end, r.app) for r in t.pending()],
-                         [("active", 100, 104, "VS Code"), ("idle", 104, 111, ""), ("active", 111, 112, "Fixture")])
+        t.observe(200, self.editor, confirmed=200)
+        t.observe(300, self.game, confirmed=250)
+        self.assertEqual([(r.app, r.start, r.end) for r in t.pending()], [("VS Code", 100, 250)])
+        t.ack()
+        t.observe(550, self.game, confirmed=250)
+        self.assertEqual(t.pending(), [])
+        t.observe(560, self.game, confirmed=250, away="")
+        t.observe(600, self.game, confirmed=250, away="locked")
+        t.observe(700, self.game, confirmed=699)
+        t.observe(710, self.game, confirmed=710)
+        self.assertEqual([(r.kind, r.start, r.end, r.app, r.category) for r in t.pending()],
+                         [("idle", 250, 560, "", ""), ("idle", 560, 700, "", "locked"), ("active", 700, 710, "Fixture", "gaming")])
+
+    def test_reading_without_input_is_kept_once_the_person_moves_again(self):
+        t = self.timeline
+        t.observe(100, self.editor)
+        t.observe(300, self.editor, confirmed=110)
+        t.ack()
+        t.observe(302, self.editor, confirmed=301)
+        self.assertEqual([(r.start, r.end) for r in t.pending()], [(100, 301)])
 
     def test_exclusion_and_pause_leave_no_identifying_sessions(self):
         t = self.timeline
@@ -119,13 +136,18 @@ class Catalog(unittest.TestCase):
         from test_activity_pkg.catalog import PRESETS, REPORTS, WIDGETS
 
         shown = [p["widget"]["report"] for p in PRESETS if not p.get("hidden")]
-        self.assertLessEqual(len(shown) + len(WIDGETS), 10)
+        self.assertLessEqual(len(shown) + len(WIDGETS), 12)
         self.assertFalse(any("collection" in p for p in PRESETS))
         reports = {key for group in REPORTS.values() for key, _, _ in group}
         self.assertEqual({p["widget"]["report"] for p in PRESETS}, reports)
         choices = [c for w in WIDGETS for f in w["fields"] if f["key"] == "report" for c in f["choices"]]
         self.assertEqual({c[0] for c in choices}, reports - {"timeline"})
         self.assertTrue(all(c[2].startswith("activity.group_") for c in choices))
+
+    def test_goal_widgets_read_goals_the_report_sends(self):
+        script = (folder / "widget.js").read_text("utf-8")
+        used = re.search(r"const goalKey = \{(.+?)\}", script)[1]
+        self.assertLessEqual(set(re.findall(r': "(\w+)"', used)), module.SUMMARY)
 
 
 class _Req(SimpleNamespace):

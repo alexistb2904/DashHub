@@ -109,7 +109,7 @@ function labelFor(key) {
   return key || t("activity.unknown");
 }
 
-const CATEGORY_KEYS = new Set(["development", "gaming", "navigation", "browsing", "communication", "work", "study", "studies", "creation", "music", "entertainment", "system", "other", "active", "idle", "manual", "human", "ai"]);
+const CATEGORY_KEYS = new Set(["development", "gaming", "navigation", "browsing", "communication", "work", "study", "studies", "creation", "music", "entertainment", "system", "other", "active", "idle", "locked", "asleep", "untracked", "manual", "human", "ai"]);
 
 function describe(w, fallback) {
   const key = w.report || fallback;
@@ -140,17 +140,20 @@ const count = new Set(["sessions", "streak", "coding_streak", "ai_edits", "devel
 const requiredFilter = { app_time: "app", category_time: "category", project_time: "project", language_time: "language", game_time: "game" };
 const alias = { trends: "screen", app_time: "screen", category_time: "screen", project_time: "coding", language_time: "coding", game_time: "gaming",
   daily_goal: "screen", weekly_goal: "screen", coding_goal: "coding", gaming_limit: "gaming", gaming_breakdown: "games", hours: "coding_hours" };
-const goalKey = { daily_goal: "goal_daily", weekly_goal: "goal_weekly", coding_goal: "goal_coding", gaming_limit: "gaming_limit" };
+const goalKey = { daily_goal: "goal_daily", weekly_goal: "goal_weekly", coding_goal: "coding_goal", gaming_limit: "gaming_limit" };
+const AWAY = new Set(["active_vs_idle", "presence", "away"]);
 const deepContext = new Set(["languages", "projects", "branches", "project_time", "language_time"]);
-const ai = new Set(["ai_assistance", "ai_real", "ai_history", "agents", "ai_edits", "ai_vs_human"]);
+const ai = new Set(["ai_assistance", "ai_real", "ai_history", "agents", "ai_edits", "ai_lines", "ai_vs_human"]);
 
 function displayFor(w, report, data, preview) {
   const { key, chart, label, icon } = report;
   const m = alias[key] || key;
   if (!preview && requiredFilter[key] && !w[requiredFilter[key]]?.trim?.()) return unavailable("select_filter", icon);
   if (ai.has(key) && data.ai_available === false) return unavailable("unavailable_ai", icon);
-  if (key === "active_vs_idle" && data.idle_available === false) return unavailable("unavailable_idle", icon);
+  if (AWAY.has(key) && data.idle_available === false) return unavailable("unavailable_idle", icon);
   if (deepContext.has(key) && data.mode === "essential") return unavailable("unavailable_context", icon);
+  if (key === "ai_lines") return linesTile(report, data);
+  if (key === "day_bounds") return dayTile(report, data);
   let value = data[m];
   const composite = (all) => all.every((row) => row.value == null) ? undefined : all.filter((row) => row.value != null);
   const row = (label, value) => metric({ label, value });
@@ -177,7 +180,7 @@ function displayFor(w, report, data, preview) {
   if ((show === "goal" || show === "gauge") && !goal) return unavailable("select_goal", icon);
 
   const categoryKeys = Object.create(null);
-  if (asRows && ["categories", "productivity", "active_vs_idle", "gaming_vs_work", "ai_vs_human"].includes(key)) {
+  if (asRows && ["categories", "productivity", "active_vs_idle", "presence", "gaming_vs_work", "ai_vs_human"].includes(key)) {
     value = value.map((r) => {
       const shown = labelFor(r.label);
       categoryKeys[shown] = r.label;
@@ -203,6 +206,30 @@ function displayFor(w, report, data, preview) {
   } });
 }
 
+function tile({ icon, label }, main, meta) {
+  return h("div", { class: "activity-current" },
+    h("span", { class: "value-head" }, h(Icon, { name: icon, size: 18 }), h("span", null, label)),
+    h("strong", null, main),
+    h("span", { class: "activity-current-meta", "data-fit": "" }, meta));
+}
+
+function linesTile(report, data) {
+  if (data.ai_added === undefined) return h(Empty, { icon: "lock", title: t("activity.unavailable_screen"), hint: t("activity.private_hint") });
+  if (!data.ai_edits) return unavailable("no_ai_lines", report.icon);
+  const n = (value) => Number(value || 0).toLocaleString(locale());
+  return tile(report, `+${n(data.ai_added)} −${n(data.ai_removed)}`,
+    [t("activity.edits_count", { n: n(data.ai_edits) }), data.ai_unmeasured > 0 && h("span", null, t("activity.unmeasured_count", { n: n(data.ai_unmeasured) }))]);
+}
+
+function dayTile(report, data) {
+  const day = data.day_bounds;
+  if (day === undefined) return h(Empty, { icon: "lock", title: t("activity.unavailable_screen"), hint: t("activity.private_hint") });
+  if (!day) return unavailable("empty", report.icon);
+  const from = day.arrival ? clockTime(day.arrival) : t("activity.since_yesterday");
+  return tile(report, `${from} – ${day.departure ? clockTime(day.departure) : t("activity.still_here")}`,
+    t("activity.breaks_count", { n: day.breaks, time: formatMetric(day.break_seconds, "minutes") }));
+}
+
 function unavailable(reason, icon) {
   return h(Empty, { icon, title: t(`activity.${reason}`), hint: t(`activity.${reason}_hint`) });
 }
@@ -211,7 +238,7 @@ function Summary({ w }) {
   const report = describe(w, "screen");
   const [frame, result] = useActivity(w, report.period);
   const note = report.key === "ai_assistance" ? t("activity.ai_metric_note") : undefined;
-  return h(Box, { frame, result, note }, result.data && displayFor(w, report, result.data, result.preview));
+  return h(Box, { frame, result, note: report.key === "ai_lines" ? t("activity.ai_lines_note") : note }, result.data && displayFor(w, report, result.data, result.preview));
 }
 
 function clockTime(seconds) {
@@ -259,7 +286,7 @@ function Current({ w }) {
           onError: (event) => { event.currentTarget.hidden = true; } }),
         label),
       h("span", { class: "activity-current-meta", "data-fit": "" }, formatMetric(seconds, "minutes"),
-        data.category && h("span", null, labelFor(data.category))));
+        data.category && h("span", null, labelFor(key === "game" ? "gaming" : data.category))));
   }
   return h(Box, { frame, result }, content);
 }
@@ -273,10 +300,12 @@ const days = (base) => Array.from({ length: 53 * 7 }, (_, i) => {
 });
 const today = Date.now() / 1000;
 const EXAMPLE = {
-  screen: 14880, coding: 8640, gaming: 4440, idle: 2040, ai_real: 2220, ai_assistance: 17.4, ai_edits: 9,
+  screen: 14880, coding: 8640, gaming: 4440, idle: 2040, ai_real: 2220, ai_assistance: 17.4, ai_edits: 9, ai_added: 412, ai_removed: 96, ai_unmeasured: 0,
+  away: 5640, day_bounds: { arrival: new Date().setHours(8, 40, 0, 0) / 1000, departure: null, breaks: 3, break_seconds: 4500 },
+  presence: [{ label: "active", value: 14880 }, { label: "idle", value: 2040 }, { label: "locked", value: 3600 }],
   sessions: 18, streak: 3, longest: 4680, daily_average: 13500, coding_streak: 2, coding_average: 7320,
   development_sessions: 6, gaming_longest: 3540, gaming_sessions: 2, gaming_average: 2220,
-  goal_daily: 18000, goal_weekly: 72000, goal_coding: 10800, gaming_limit: 7200,
+  goal_daily: 18000, goal_weekly: 72000, coding_goal: 10800, gaming_limit: 7200,
   applications: exampleRows([["Visual Studio Code", 8640], ["Minecraft", 4440], ["Firefox", 1320], ["Discord", 480]]),
   productivity: exampleRows([["development", 8640], ["communication", 480]]),
   categories: exampleRows([["development", 8640], ["gaming", 4440], ["browsing", 1320], ["communication", 480]]),

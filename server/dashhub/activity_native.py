@@ -18,6 +18,7 @@ class IdleSample:
     locked: bool | None = None
     interrupted: bool = False
     controller_idle_seconds: float | None = None
+    display_wanted: bool | None = None
 
 
 def _clocks():
@@ -44,12 +45,7 @@ class IdleProbe:
         with self._mutex:
             if threshold is not None:
                 seconds = max(15, min(3600, float(threshold)))
-                if seconds != self._threshold:
-                    self._threshold = seconds
-                    if isinstance(self._source, _WaylandIdle):
-                        self._source.close()
-                        self._source = None
-                        self._next_connect = float("-inf")
+                self._threshold = seconds
             return self._sample()
 
     def _sample(self):
@@ -62,24 +58,25 @@ class IdleProbe:
             monotonic, wall, boot = (a - b for a, b in zip(now, before))
             disrupted = (monotonic < 0 or monotonic > 20 or abs(wall - monotonic) > 2
                          or abs(boot - monotonic) > 2)
-        idle = locked = controller = None
+        idle = locked = controller = wanted = None
         if self._source is None and now[0] >= self._next_connect:
             self._next_connect = now[0] + 30
             try:
                 factory = {"windows": _Windows, "mac": _Mac, "x11": _XIdle}.get(self.backend)
                 if self.backend in {"kwin", "sway", "hyprland"}:
-                    factory = lambda: _WaylandIdle(self._threshold)
+                    factory = lambda: _WaylandIdle(15)
                 self._source = factory() if factory else None
             except (OSError, RuntimeError, ImportError, AttributeError):
                 pass
         if self._source is not None:
             try:
-                idle, locked, controller = self._source.sample()
+                idle, locked, controller, *more = self._source.sample()
+                wanted = more[0] if more else None
             except (OSError, RuntimeError, AttributeError):
                 self._source.close()
                 self._source = None
                 self._next_connect = now[0] + 30
-        return IdleSample(idle, locked, disrupted, controller)
+        return IdleSample(idle, locked, disrupted, controller, wanted)
 
     async def read(self, threshold=None):
         if self._closed:
@@ -115,7 +112,7 @@ class IdleProbe:
             except Exception:
                 self._next_gnome_idle = now + 30
         return IdleSample(idle, sample.locked if sample.locked is not None else self._locked,
-                          sample.interrupted, sample.controller_idle_seconds)
+                          sample.interrupted, sample.controller_idle_seconds, sample.display_wanted)
 
     def close(self):
         with self._mutex:
@@ -167,8 +164,74 @@ class _Windows:
                 break
             except (OSError, AttributeError):
                 continue
+        class Stick(C.Structure):
+            _fields_ = [(name, W.DWORD) for name in ("size", "flags", "x", "y", "z", "r", "u", "v", "buttons", "number", "pov", "a", "b")]
+
+        self.stick = Stick()
+        self.sticks, self.present, self.next_scan = {}, (), 0
+        self.devices, self.full_scan = 0, 0
+        try:
+            self.joystick = C.WinDLL("winmm").joyGetPosEx
+            self.joystick.argtypes = [W.UINT, C.POINTER(Stick)]
+            self.power = C.WinDLL("powrprof").CallNtPowerInformation
+            self.power.argtypes = [C.c_int, C.c_void_p, W.ULONG, C.POINTER(W.ULONG), W.ULONG]
+            self.wts = C.WinDLL("wtsapi32")
+            self.wts.WTSQuerySessionInformationW.argtypes = [W.HANDLE, W.DWORD, C.c_int, C.POINTER(C.c_void_p), C.POINTER(W.DWORD)]
+            self.wts.WTSFreeMemory.argtypes = [C.c_void_p]
+        except (OSError, AttributeError):
+            self.joystick = self.power = self.wts = None
         self.packets = {}
         self.last_controller = None
+
+    def _elsewhere(self):
+        """A screen saver, or a Windows session that is not the one on screen (another user, a closed remote desktop)."""
+        running = C.c_int()
+        if self.user.SystemParametersInfoW(0x72, 0, C.byref(running), 0) and running.value:
+            return True
+        if not self.wts:
+            return False
+        data, size = C.c_void_p(), C.c_ulong()
+        if not self.wts.WTSQuerySessionInformationW(None, 0xFFFFFFFF, 8, C.byref(data), C.byref(size)):
+            return False
+        try:
+            return C.cast(data, C.POINTER(C.c_int))[0] != 0
+        finally:
+            self.wts.WTSFreeMemory(data)
+
+    def _display_wanted(self):
+        state = C.c_ulong()
+        if not self.power or self.power(16, None, 0, C.byref(state), C.sizeof(state)):
+            return None
+        return bool(state.value & 2)
+
+    def _stick_moved(self, now):
+        """Pads without XInput (DualSense), wheels and flight sticks, through the older Windows joystick interface."""
+        if not self.joystick:
+            return False
+        if scan := now >= self.next_scan:
+            self.next_scan = now + 30
+            # Asking all 16 places costs 10 ms, counting the input devices almost nothing.
+            count = C.c_uint()
+            self.user.GetRawInputDeviceList(None, C.byref(count), 2 * C.sizeof(C.c_void_p))
+            changed = count.value != self.devices
+            if scan := changed or not count.value or now >= self.full_scan:
+                self.devices, self.full_scan = count.value, now + (30 if changed else 300)
+        present, moved = [], False
+        for index in range(16) if scan else self.present:
+            self.stick.size, self.stick.flags = C.sizeof(self.stick), 0xFF
+            if self.joystick(index, C.byref(self.stick)):
+                self.sticks.pop(index, None)
+                continue
+            present.append(index)
+            s = self.stick
+            axes, buttons = (s.x, s.y, s.z, s.r, s.u, s.v), (s.buttons, s.pov)
+            before = self.sticks.get(index)
+            # Resting axes tremble. A move under 12% of the range is not a hand on the controller.
+            if before is None or buttons != before[1] or any(abs(a - b) > 8000 for a, b in zip(axes, before[0])):
+                moved = moved or before is not None
+                self.sticks[index] = (axes, buttons)
+        self.present = tuple(present)
+        return moved
 
     def _locked(self):
         handle = self.user.OpenInputDesktop(0, False, 1)  # DESKTOP_READOBJECTS
@@ -185,9 +248,9 @@ class _Windows:
         return None
 
     def _controller_idle(self, now):
-        if not self.xinput:
-            return None
-        for index in range(4):
+        if self._stick_moved(now):
+            self.last_controller = now
+        for index in range(4) if self.xinput else ():
             if self.xinput(index, C.byref(self.pad)):
                 self.packets.pop(index, None)
                 continue
@@ -200,14 +263,14 @@ class _Windows:
             if previous is not None and (state != previous or any(axes) or any(state[:3])):
                 self.last_controller = now
             self.packets[index] = state
-        if self.packets and self.last_controller is not None:
+        if (self.packets or self.sticks) and self.last_controller is not None:
             return now - self.last_controller
         self.last_controller = None
         return None
 
     def sample(self):
         idle = _tick_idle(self.kernel.GetTickCount(), self.input.dwTime) if self.user.GetLastInputInfo(C.byref(self.input)) else None
-        return idle, self._locked(), self._controller_idle(time.monotonic())
+        return idle, self._elsewhere() or self._locked(), self._controller_idle(time.monotonic()), self._display_wanted()
 
     def close(self):
         self.packets.clear()

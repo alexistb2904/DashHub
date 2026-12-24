@@ -23,6 +23,13 @@ MAX_SESSION = 32 * 86400
 TEXT = re.compile(r"[\x00-\x1f\x7f]+")
 CONTEXT = ("kind", "app", "category", "project", "language", "editor", "branch", "game", "agent")
 TOTALS = ("screen", "idle", "coding", "gaming", "ai_real")
+AWAY = ("idle", "locked", "asleep")
+SUMS = (*TOTALS, "locked", "asleep", "ai_cumulative", "ai_overlap", "focus_seconds")
+CHARTS = {"app": "applications", "category": "categories", "project": "projects", "language": "languages",
+          "editor": "editors", "branch": "branches", "game": "games"}
+BREAK = 300
+NIGHT = 2 * 3600
+PAST_VIEWS = 12
 
 
 @dataclass(frozen=True)
@@ -99,6 +106,31 @@ def _overlap(first, second):
     return seconds
 
 
+def _stretches(spans):
+    """Joins (start, end, seconds) spans less than a break apart: switching apps or a short pause is still one session."""
+    joined = []
+    for start, end, seconds in sorted(spans):
+        if joined and start - joined[-1][1] < BREAK:
+            last = joined[-1]
+            joined[-1] = (last[0], max(end, last[1]), last[2] + seconds)
+        else:
+            joined.append((start, end, seconds))
+    return joined
+
+
+class _Part:
+
+    def __init__(self):
+        self.totals, self.counts, self.hours, self.coding_hours = Counter(), Counter(), Counter(), Counter()
+        self.charts = {name: Counter() for name in (*CHARTS.values(), "agents")}
+        self.spans = {"all": [], "coding": [], "gaming": []}
+        self.longest = Counter()
+        self.away = []
+        self.ai = defaultdict(list)
+        self.ai_ids = set()
+        self.archived_ai = self.covered = self.covered_agents = False
+
+
 class ActivityStore:
     def __init__(self, storage, tz=None):
         self.storage = storage
@@ -108,10 +140,14 @@ class ActivityStore:
         self._writes = 0
         self._revision = 0
         self._cache = OrderedDict()
+        self._past = OrderedDict()
+        self._crossed = set()
 
-    def _invalidate(self):
+    def _invalidate(self, past=False):
         self._revision += 1
         self._cache.clear()
+        if past:
+            self._past.clear()
 
     def _local(self, stamp):
         return dt.datetime.fromtimestamp(stamp, self.tz)
@@ -252,6 +288,7 @@ class ActivityStore:
         if max_closed is not None:
             cutoff = self._midnight(self._local(max_closed).date())
         if old is None or cutoff > old[0]:
+            self._past.clear()
             groups = {}
             agent_spans, coding_spans = defaultdict(list), defaultdict(list)
             for s in self._sessions(db, 0, cutoff):
@@ -309,6 +346,7 @@ class ActivityStore:
             SELECT end FROM activity_session WHERE end < ?
             ORDER BY end LIMIT 1 OFFSET (SELECT count(*)/3 FROM activity_session WHERE end < ?)
         """, (now - 60, now - 60)).fetchone()
+        self._past.clear()
         if boundary:
             cutoff = boundary[0]
             coarse = {}
@@ -374,7 +412,10 @@ class ActivityStore:
         if maintenance:
             self._purge_due = now + 3600
             self._retention = retention
-        self._invalidate()
+        midnight = self._midnight(self._local(now).date())
+        late = {r[0] for r in rows if r[1] < midnight and not (r[2] >= midnight and r[0] in self._crossed)}
+        self._crossed = {r[0] for r in rows if r[1] < midnight <= r[2]}
+        self._invalidate(past=bool(late))
         wal = self.storage.path.with_name(self.storage.path.name + "-wal")
         try:
             large_wal = wal.stat().st_size >= 1024 * 1024
@@ -436,158 +477,193 @@ class ActivityStore:
         today = self._local(now).date()
         start, end, previous = _windows(str(period).lower(), today)
         limit = min(100, max(1, int(limit or 10)))
-        filters = {k: v for k, v in {"category": category, "app": app, "project": project, "language": language,
-                                    "game": game, "editor": editor, "branch": branch, "agent": agent}.items() if v}
-        floor = min(previous, today - dt.timedelta(days=365))
-        key = (today, start, end, limit, tuple((k, str(v).casefold()) for k, v in filters.items()))
+        filters = {k: str(v).casefold() for k, v in {"category": category, "app": app, "project": project, "language": language,
+                                                     "game": game, "editor": editor, "branch": branch, "agent": agent}.items() if v}
+        key = (today, start, end, limit, tuple(filters.items()))
         if live and key in self._cache:
             self._cache.move_to_end(key)
             return self._cache[key]
         rev = self._revision
         read = getattr(self.storage, "read", self.storage.transaction)
-        result = await read(lambda db: self._metrics(db, floor, start, end, previous, today, now, filters, limit))
+        result = await read(lambda db: self._metrics(db, start, end, previous, today, now, filters, limit))
         if live and self._revision == rev:
             self._cache[key] = result
             if len(self._cache) > 6:
                 self._cache.popitem(last=False)
         return result
 
-    def _metrics(self, db, floor, start, end, previous, today, now, filters, limit):
-        def match(row):
-            return all(str(row[k]).casefold() == str(v).casefold() for k, v in filters.items())
+    def _parts(self, db, filters, first, last, now):
+        parts = defaultdict(_Part)
+        agent_filters = {k: v for k, v in filters.items() if k in ("project", "agent")}
+        project, scope = agent_filters.get("project", ""), agent_filters.get("agent", "")
+        began, limit = self._midnight(first), min(self._midnight(last), now + 1e-4)
+        seen = []
 
-        start_key, end_key, previous_key = (d.isoformat() for d in (start, end, previous))
-        output = Counter()
-        baseline = Counter()
-        per_day = defaultdict(Counter)
-        charts = defaultdict(Counter)
-        hours, coding_hours = Counter(), Counter()
-        ai, coding = defaultdict(list), defaultdict(list)
-        counts, longest = Counter(), Counter()
-        timeline = []
-        agent_ids = set()
-        agent_windows = defaultdict(list)
-        archived_agent_days = set()
-        archived_covered = set()
-        archived_by_agent = set()
-        scope_agent, scope_project = (str(filters.get(key, "")).casefold() for key in ("agent", "project"))
-        supports_archived_overlap = set(filters) <= {"agent", "project", "category"} and filters.get("category", "development") == "development"
+        def match(row, wanted=filters):
+            return all(str(row[k]).casefold() == v for k, v in wanted.items())
 
-        def fold(key, row, seconds, count, total, peak, counters, histogram):
-            in_range = start_key <= key < end_key or (len(key) == 7 and start_key <= key + "-01" < end_key)
+        def add(part, row, seconds, counters):
             kind, category = row["kind"], row["category"]
-            human = kind == "active" and match(row)
-            manual = kind == "manual" and not filters
-            agent_match = kind in {"agent", "agent_event"} and all(
-                str(row[k]).casefold() == str(v).casefold() for k, v in filters.items() if k in {"project", "agent"})
-            primary = "screen" if human else "idle" if kind == "idle" and not filters else None
-            if primary:
-                per_day[key][primary] += seconds
-            if manual:
-                per_day[key]["focus_seconds"] += seconds
-            if human and category in {"development", "gaming"}:
-                per_day[key]["coding" if category == "development" else "gaming"] += seconds
-            if agent_match and kind == "agent" and "id" not in row.keys():
-                archived_agent_days.add(key)
-            if not in_range:
-                return
-            if manual:
-                output["focus_sessions"] += count
-            if human:
-                output["sessions"] += count
-                counts["total"] += total
-                longest["all"] = max(longest["all"], peak)
-                for k, name in (("app", "applications"), ("category", "categories"), ("project", "projects"),
-                                ("language", "languages"), ("editor", "editors"), ("branch", "branches"), ("game", "games")):
-                    if row[k]:
-                        charts[name][row[k]] += seconds
-                hours.update(histogram)
-                if category in {"development", "gaming"}:
-                    key_group = "coding" if category == "development" else "gaming"
-                    output[key_group + "_sessions"] += count
-                    counts[key_group + "_total"] += total
-                    longest[key_group] = max(longest[key_group], peak)
-                    if key_group == "coding":
-                        coding_hours.update(histogram)
-            if agent_match:
-                for k, n in zip(("edits", "added", "removed", "tasks"), counters):
-                    output["ai_" + k] += n
-                if kind == "agent":
-                    if "id" not in row.keys():
-                        output["ai_sessions"] += count
+            if kind in ("agent", "agent_event"):
+                if match(row, agent_filters):
+                    for name, n in zip(("ai_edits", "ai_added", "ai_removed", "ai_tasks"), counters):
+                        part.counts[name] += n
+                    if category == "unmeasured":
+                        part.counts["ai_unmeasured"] += counters[0]
+            elif kind in ("idle", "manual"):
+                if not filters:
+                    part.totals["focus_seconds" if kind == "manual" else category if category in AWAY else "idle"] += seconds
+            elif match(row):
+                part.totals["screen"] += seconds
+                if category in ("development", "gaming"):
+                    part.totals["coding" if category == "development" else "gaming"] += seconds
+                for column, name in CHARTS.items():
+                    if row[column]:
+                        part.charts[name][row[column]] += seconds
+                return True
+            return False
 
+        archive = (_month(first).isoformat()[:7] if first.day == 1 else first.isoformat(), last.isoformat())
         for row in db.execute("""SELECT a.*,c.kind,c.app,c.category,c.project,c.language,c.editor,c.branch,c.game,c.agent
-                                FROM activity_archive a JOIN context c USING(cid) WHERE day>=? AND day<?""",
-                              (_month(floor).isoformat()[:7], end_key)):
-            key = row["day"]
-            fold(key, row, row["seconds"], row["n"], row["total"], row["longest"],
-                 tuple(row[k] for k in ("edits", "added", "removed", "tasks")),
-                 {int(k): v for k, v in json.loads(row["hours"]).items()})
+                                FROM activity_archive a JOIN context c USING(cid) WHERE day>=? AND day<?""", archive):
+            part = parts[row["day"]]
+            seen.append(self._midnight(dt.date.fromisoformat((row["day"] + "-01")[:10])))
+            if add(part, row, row["seconds"], tuple(row[k] for k in ("edits", "added", "removed", "tasks"))):
+                histogram = Counter({int(k): v for k, v in json.loads(row["hours"]).items()})
+                part.hours.update(histogram)
+                group = {"development": "coding", "gaming": "gaming"}.get(row["category"])
+                if group == "coding":
+                    part.coding_hours.update(histogram)
+                for name in ("all", group) if group else ("all",):
+                    part.counts[name + "_sessions"] += row["n"]
+                    part.counts[name + "_seconds"] += row["total"]
+                    part.longest[name] = max(part.longest[name], row["longest"])
+            elif row["kind"] == "manual" and not filters:
+                part.counts["focus_sessions"] += row["n"]
+            elif row["kind"] == "agent" and match(row, agent_filters):
+                part.counts["ai_sessions"] += row["n"]
+                part.archived_ai = True
 
-        first = self._midnight(floor)
-        first_visible = self._midnight(start)
-        for row in self._sessions(db, first, min(self._midnight(end), now + 1e-4)):
+        for row in self._sessions(db, began, limit):
             start_at, end_at = row["start"], min(row["end"], now)
             if end_at < start_at:
                 continue
-            if row["kind"] in {"active", "idle", "manual"} and (match(row) or row["kind"] == "idle" and not filters) and end_at > first_visible:
-                timeline.append({"start": max(start_at, first_visible), "end": end_at,
-                                 **{k: row[k] for k in ("app", "category", "kind", "project", "language", "game")}})
-                if len(timeline) > 200:
-                    del timeline[:50]
-            for day, left, right in self._days(max(first, start_at), end_at):
-                key = day.isoformat()
-                count = int(start_at >= left and start_at <= right)
-                span = right - left
-                points = tuple(row[k] * count for k in ("edits", "added", "removed", "tasks"))
-                histogram = Counter()
-                if start_key <= key < end_key and row["kind"] == "active" and match(row):
+            seen.append(start_at)
+            for day, left, right in self._days(max(began, start_at), min(end_at, max(limit, start_at))):
+                part, kind = parts[day.isoformat()], row["kind"]
+                first_piece = left <= start_at <= right
+                mine = add(part, row, right - left, tuple(row[k] * first_piece for k in ("edits", "added", "removed", "tasks")))
+                if mine:
+                    group = {"development": "coding", "gaming": "gaming"}.get(row["category"])
+                    for name in ("all", group) if group else ("all",):
+                        part.spans[name].append((left, right, right - left))
                     for hour, seconds in self._hours(left, right):
-                        histogram[hour] += seconds
-                fold(key, row, span, count, (end_at - start_at) * count, span, points, histogram)
-                if row["kind"] == "agent" and all(str(row[k]).casefold() == str(filters[k]).casefold() for k in ("project", "agent") if k in filters):
-                    ai[key].append((left, right))
-                    agent_windows[(key, row["agent"])].append((left, right))
-                    if start_key <= key < end_key and span:
-                        agent_ids.add(row["logical_id"] or row["id"])
-                elif row["kind"] == "active" and row["category"] == "development" and match(row):
-                    coding[key].append((left, right))
+                        part.hours[hour] += seconds
+                        if group == "coding":
+                            part.coding_hours[hour] += seconds
+                elif kind == "agent" and match(row, agent_filters):
+                    part.ai[row["agent"]].append((left, right))
+                    if right > left:
+                        part.ai_ids.add(row["logical_id"] or row["id"])
+                elif kind == "idle":
+                    part.away.append((left, right))
+                elif kind == "manual" and not filters:
+                    part.counts["focus_sessions"] += first_piece
 
-        for key, spans in ai.items():
-            merged = _merge(spans)
-            per_day[key]["ai_real"] += sum(b - a for a, b in merged)
-            per_day[key]["ai_overlap"] += _overlap(merged, _merge(coding[key]))
+        for part in parts.values():
+            working = _merge([span for spans in part.ai.values() for span in spans])
+            part.totals["ai_real"] += sum(b - a for a, b in working)
+            part.totals["ai_overlap"] += _overlap(working, _merge([span[:2] for span in part.spans["coding"]]))
+            for agent, spans in part.ai.items():
+                seconds = sum(b - a for a, b in _merge(spans))
+                part.totals["ai_cumulative"] += seconds
+                if agent:
+                    part.charts["agents"][agent] += seconds
+            part.ai.clear()
+            part.away = _merge(part.away)
+            part.spans = {name: _stretches(spans) for name, spans in part.spans.items()}
 
-        for (day, agent), spans in agent_windows.items():
-            value = sum(b - a for a, b in _merge(spans))
-            per_day[day]["ai_cumulative"] += value
-            if start_key <= day < end_key and agent:
-                charts["agents"][agent] += value
-        def bracket(key):
-            return start_key <= key + ("-01" if len(key) == 7 else "") < end_key
-        for row in db.execute("SELECT * FROM activity_ai_coverage WHERE day>=? AND day<?",
-                              (_month(floor).isoformat()[:7], end_key)):
-            key, agent, project = row["day"], row["agent"], row["project"]
-            if project.casefold() != scope_project:
+        overlaps = set(filters) <= {"agent", "project", "category"} and filters.get("category", "development") == "development"
+        for row in db.execute("SELECT * FROM activity_ai_coverage WHERE day>=? AND day<?", archive):
+            if row["project"].casefold() != project:
                 continue
-            if agent.casefold() == scope_agent:
-                per_day[key]["ai_real"] += row["real"]
-                if supports_archived_overlap:
-                    per_day[key]["ai_overlap"] += row["overlap"]
-                archived_covered.add(key)
-            if agent and (not scope_agent or agent.casefold() == scope_agent):
-                per_day[key]["ai_cumulative"] += row["real"]
-                archived_by_agent.add(key)
-                if bracket(key):
-                    charts["agents"][agent] += row["real"]
+            part, agent = parts[row["day"]], row["agent"]
+            if agent.casefold() == scope:
+                part.totals["ai_real"] += row["real"]
+                part.totals["ai_overlap"] += row["overlap"] if overlaps else 0
+                part.covered = True
+            if agent and (not scope or agent.casefold() == scope):
+                part.totals["ai_cumulative"] += row["real"]
+                part.charts["agents"][agent] += row["real"]
+                part.covered_agents = True
+        return dict(parts), min(seen, default=None), overlaps
 
-        metrics = (*TOTALS, "ai_cumulative", "ai_overlap", "focus_seconds")
-        for key, values in per_day.items():
-            compare = key + "-01" if len(key) == 7 else key
-            if start_key <= compare < end_key:
-                output.update({k: values[k] for k in metrics})
-            elif previous_key <= compare < start_key:
-                baseline.update({k: values[k] for k in metrics})
+    def _timeline(self, db, filters, first, now):
+        rows = []
+        for row in db.execute("""SELECT s.start,s.end,c.kind,c.app,c.category,c.project,c.language,c.game,c.editor,c.branch,c.agent
+                                 FROM activity_session s JOIN context c USING(cid)
+                                 WHERE s.end > ? AND s.start < ? ORDER BY s.end DESC LIMIT 5000""", (first, now + 1e-4)):
+            idle = row["kind"] == "idle" and not filters
+            if idle or row["kind"] in ("active", "manual") and all(str(row[k]).casefold() == v for k, v in filters.items()):
+                rows.append({"start": max(row["start"], first), "end": min(row["end"], now),
+                             **{k: row[k] for k in ("app", "category", "kind", "project", "language", "game")}})
+                if len(rows) == 120:
+                    break
+        return rows
+
+    @staticmethod
+    def _bounds(part, midnight, now):
+        present = part.spans["all"]
+        if not present:
+            return None
+        first = 0
+        if present[0][0] <= midnight + 1:
+            # Still up from yesterday, so the day starts after the first long absence.
+            first = next((i for i in range(1, len(present)) if present[i][0] - present[i - 1][1] >= NIGHT), None)
+        since, last = present[first or 0][0], present[-1][1]
+        here = now - last < 2 * BREAK and not any(end > last for _, end in part.away)
+        breaks = [b - a for a, b in part.away if b - a >= BREAK and a >= since and b <= last + 1]
+        return {"arrival": None if first is None else since, "departure": None if here else last,
+                "breaks": len(breaks), "break_seconds": round(sum(breaks), 2)}
+
+    def _metrics(self, db, start, end, previous, today, now, filters, limit):
+        view = (today, *filters.items())
+        past = self._past.get(view)
+        if past is None:
+            # A finished day no longer changes, so a year of history is read once and only today is read again.
+            past = self._parts(db, filters, dt.date(today.year - 1, 1, 1), today, now)
+            self._past[view] = past
+            if len(self._past) > PAST_VIEWS:
+                self._past.popitem(last=False)
+        fresh, fresh_seen, overlaps = self._parts(db, filters, today, today + dt.timedelta(days=1), now)
+        parts = {**past[0], **fresh}
+        empty = _Part()
+        start_key, end_key, previous_key = (d.isoformat() for d in (start, end, previous))
+
+        def bracket(low, high):
+            return [part for key, part in parts.items() if low <= (key + "-01")[:10] < high]
+
+        chosen = bracket(start_key, end_key)
+        output, baseline, longest = Counter(), Counter(), Counter()
+        charts, hours, coding_hours, agent_ids = defaultdict(Counter), Counter(), Counter(), set()
+        for part in chosen:
+            for total in (part.totals, part.counts):
+                for name, n in total.items():
+                    output[name] += n
+            for name, chart in part.charts.items():
+                charts[name].update(chart)
+            hours.update(part.hours)
+            coding_hours.update(part.coding_hours)
+            agent_ids |= part.ai_ids
+            for name, seconds in part.longest.items():
+                longest[name] = max(longest[name], seconds)
+        for part in bracket(previous_key, start_key):
+            baseline.update({k: part.totals[k] for k in TOTALS})
+        for name in ("all", "coding", "gaming"):
+            joined = _stretches([span for part in chosen for span in part.spans[name]])
+            output[name + "_sessions"] += len(joined)
+            output[name + "_seconds"] += sum(span[2] for span in joined)
+            longest[name] = max([longest[name], *(span[2] for span in joined)])
 
         def rounded(n):
             return round(n, 2)
@@ -595,15 +671,16 @@ class ActivityStore:
         def rows(items):
             return [{"label": k, "value": rounded(v)} for k, v in items if v > 0]
 
+        def on(day):
+            return parts.get(day.isoformat(), empty).totals
+
         def history(key, dates):
-            return [{"label": d.isoformat(), "value": rounded(per_day[d.isoformat()][key])} for d in dates]
+            return [{"label": d.isoformat(), "value": rounded(on(d)[key])} for d in dates]
 
         def streak(key):
-            day = today
-            if not per_day[day.isoformat()][key]:
-                day -= dt.timedelta(days=1)
+            day = today if on(today)[key] else today - dt.timedelta(days=1)
             count = 0
-            while day >= floor and per_day[day.isoformat()][key]:
+            while on(day)[key]:
                 count += 1
                 day -= dt.timedelta(days=1)
             return count
@@ -611,33 +688,38 @@ class ActivityStore:
         period_days = min(366, max(1, (min(today, end - dt.timedelta(days=1)) - start).days + 1))
         dates = [start + dt.timedelta(days=i) for i in range(period_days)]
         heat = [today - dt.timedelta(days=offset) for offset in range(364, -1, -1)]
-        out = {k: rounded(output[k]) for k in (*metrics, "sessions", "gaming_sessions", "ai_tasks",
-                                               "ai_edits", "ai_added", "ai_removed", "focus_sessions")}
-        archived_in_range = {key for key in archived_agent_days if bracket(key)}
-        if archived_in_range - archived_covered:
+        out = {k: rounded(output[k]) for k in (*SUMS, "ai_tasks", "ai_edits", "ai_added", "ai_removed", "ai_unmeasured", "focus_sessions")}
+        out["away"] = rounded(sum(output[k] for k in AWAY))
+        archived = [part for part in chosen if part.archived_ai]
+        if any(not part.covered for part in archived):
             out.update(ai_real=None, ai_overlap=None)
-        if archived_in_range and not supports_archived_overlap:
+        if archived and not overlaps:
             out["ai_overlap"] = None
-        if archived_in_range - archived_by_agent:
+        if any(not part.covered_agents for part in archived):
             out["ai_cumulative"] = None
+        first_seen = min((s for s in (past[1], fresh_seen) if s is not None), default=None)
+        elapsed = min(now, self._midnight(end)) - max(self._midnight(start), first_seen) if first_seen is not None else 0
+        out["unknown"] = None if filters else rounded(max(0, elapsed - output["screen"] - out["away"]))
         return {
-            **out, "ai_sessions": output["ai_sessions"] + len(agent_ids),
-            "average": rounded(counts["total"] / max(1, output["sessions"])), "longest": rounded(longest["all"]),
+            **out, "sessions": output["all_sessions"], "gaming_sessions": output["gaming_sessions"],
+            "ai_sessions": output["ai_sessions"] + len(agent_ids),
+            "average": rounded(output["all_seconds"] / max(1, output["all_sessions"])), "longest": rounded(longest["all"]),
             "daily_average": rounded(output["screen"] / period_days),
             "development_sessions": output["coding_sessions"],
             "coding_average": rounded(output["coding"] / period_days),
-            "gaming_average": rounded(counts["gaming_total"] / max(1, output["gaming_sessions"])),
+            "gaming_average": rounded(output["gaming_seconds"] / max(1, output["gaming_sessions"])),
             "gaming_longest": rounded(longest["gaming"]),
             "ai_assistance": rounded(100 * output["ai_overlap"] / output["coding"]) if output["coding"] and out["ai_overlap"] is not None else None,
             "streak": streak("screen"), "coding_streak": streak("coding"),
             "previous": {k: rounded(baseline[k]) for k in TOTALS},
+            "day_bounds": self._bounds(fresh[start_key], self._midnight(today), now) if start_key in fresh and end == today + dt.timedelta(days=1) and start == today and not filters else None,
             "active_vs_idle": rows((("active", output["screen"]), ("idle", output["idle"]))),
+            "presence": rows((("active", output["screen"]), *((k, output[k]) for k in AWAY), ("untracked", out["unknown"] or 0))),
             "gaming_vs_work": rows((("gaming", output["gaming"]), ("other", output["screen"] - output["gaming"]))),
             "hours": [{"label": f"{h:02d}:00", "value": rounded(hours[h])} for h in range(24)],
             "coding_hours": [{"label": f"{h:02d}:00", "value": rounded(coding_hours[h])} for h in range(24)],
-            "timeline": list(reversed(timeline[-120:])),
-            **{name: rows(charts[name].most_common(limit)) for name in
-               ("applications", "categories", "projects", "languages", "editors", "branches", "games", "agents")},
+            "timeline": self._timeline(db, filters, self._midnight(start), now),
+            **{name: rows(charts[name].most_common(limit)) for name in (*CHARTS.values(), "agents")},
             **{prefix + "history": history(key, dates) for prefix, key in
                (("", "screen"), ("coding_", "coding"), ("gaming_", "gaming"), ("ai_", "ai_real"))},
             **{prefix + "heatmap": history(key, heat) for prefix, key in
@@ -645,12 +727,13 @@ class ActivityStore:
         }
 
     async def labels(self, dimension, limit=300):
-        if dimension not in ("app", "category", "project", "language", "game"):
+        if dimension not in ("app", "category", "project", "language", "game", "agent"):
             return []
 
         def read(db):
             return [row[0] for row in db.execute(
                 f"SELECT {dimension} FROM context WHERE coalesce({dimension}, '') != '' "
+                f"AND ({dimension == 'project':d} OR {dimension == 'agent':d} OR kind = 'active') "
                 f"GROUP BY lower({dimension}) ORDER BY lower({dimension}) LIMIT ?", (limit,))]
         return await self.storage.transaction(read)
 
@@ -673,8 +756,8 @@ class ActivityStore:
                 writer.writerow(dict(safe, section=section))
         return dest.getvalue()
 
-    async def delete(self, before=None, app=None, project=None, category=None):
-        filters = {k: v for k, v in {"app": app, "project": project, "category": category}.items() if v}
+    async def delete(self, before=None, app=None, project=None, category=None, agent=None):
+        filters = {k: v for k, v in {"app": app, "project": project, "category": category, "agent": agent}.items() if v}
         if isinstance(before, str):
             before = self._midnight(dt.date.fromisoformat(before))
         if before is not None:
@@ -685,21 +768,27 @@ class ActivityStore:
                 for table in ("activity_session", "activity_archive", "activity_ai_coverage", "activity_meta", "context"):
                     db.execute(f"DELETE FROM {table}")
                 return
-            where = " AND ".join(f"{key}=? COLLATE NOCASE" for key in filters) or "1"
-            context = "cid IN (SELECT cid FROM context WHERE " + where + ")"
-            labels = tuple(filters.values())
+            wanted = {key: value.casefold() for key, value in filters.items()}
+            context = "cid IN (SELECT value FROM json_each(?))"
+            labels = (json.dumps([row["cid"] for row in db.execute("SELECT * FROM context")
+                                  if all(str(row[key]).casefold() == value for key, value in wanted.items())]),)
             session_bound = " AND end < ?" if before is not None else ""
             archive_bound = " AND (CASE length(day) WHEN 7 THEN date(day||'-01','+1 month') ELSE date(day,'+1 day') END) <= ?" if before is not None else ""
             archive_params = labels + ((self._local(before).date().isoformat(),) if before is not None else ())
-            keys = [r[0] for r in db.execute("SELECT distinct day FROM activity_archive WHERE " + context + archive_bound, archive_params)]
+            # AI totals only come from agents and from coding, so erasing anything else leaves them right.
+            keys = [r[0] for r in db.execute("SELECT distinct day FROM activity_archive JOIN context USING(cid) WHERE (kind='agent' OR category='development') AND "
+                                             + context + archive_bound, archive_params)]
             db.execute("DELETE FROM activity_session WHERE " + context + session_bound,
                        labels + ((before,) if before is not None else ()))
             db.execute("DELETE FROM activity_archive WHERE " + context + archive_bound, archive_params)
-            db.executemany("DELETE FROM activity_ai_coverage WHERE day = ?", ((day,) for day in keys))
+            if set(filters) == {"agent"}:
+                db.executemany("DELETE FROM activity_ai_coverage WHERE day = ? AND agent COLLATE NOCASE IN (?, '')", ((day, agent) for day in keys))
+            else:
+                db.executemany("DELETE FROM activity_ai_coverage WHERE day = ?", ((day,) for day in keys))
             self._delete_unused(db)
         await self.storage.transaction(purge)
         self._purge_due = 0
-        self._invalidate()
+        self._invalidate(past=True)
         maintain = getattr(self.storage, "maintain", None)
         if maintain:
             await maintain(erase=True)

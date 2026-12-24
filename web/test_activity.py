@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright
 from test_ui import ROOT, VERSION, free_port
 
 SCREEN = "127.0.0.2"
+FAILED = json.loads((ROOT / "plugins" / "activity" / "locales" / "en.json").read_text("utf-8"))["activity.operation_failed"]
 
 
 def seed(data):
@@ -95,7 +96,7 @@ def test_browser(browser, base, data, capture):
     page.get_by_role("region", name="Your activity").wait_for()
     page.get_by_text("To start, add a widget from the library", exact=False).wait_for()
     settings = page.locator(".ext-detail .fields").first
-    assert settings.locator(":scope > .field").count() == 2, "only sharing and the daily goal stay visible"
+    assert settings.locator(":scope > .field").count() == 3, "only sharing, the daily goal and what not to count stay visible"
     assert (data / "storage" / "activity.db").exists()
     seed(data)
     detail = page.get_by_role("region", name="Your activity")
@@ -116,18 +117,19 @@ def test_browser(browser, base, data, capture):
     page.keyboard.press("Escape")
     assert not page.get_by_role("button", name="Activity · Developer", exact=True).count()
     page.locator(".lib-cats").get_by_role("button", name="Activity", exact=True).click()
-    assert page.locator(".lib-items .lib-row").count() == 10, "one Activity tab with a short list"
+    assert page.locator(".lib-items .lib-row").count() == 12, "one Activity tab with a short list"
     page.get_by_role("button", name="Coding Time", exact=False).first.hover()
     page.get_by_text("Example data", exact=True).first.wait_for()
     page.get_by_role("button", name="Profiles", exact=True).click()
     page.get_by_role("button", name="New profile from the catalogue", exact=True).first.click()
     catalogue = page.locator(".prof-catalogue")
-    search = catalogue.get_by_role("searchbox", name="Search pages")
+    search = catalogue.get_by_role("searchbox", name="Search the catalogue")
+    catalogue.get_by_role("button", name="Pages", exact=False).first.click()
     reports = ("Screen time", "Coding time", "Gaming time")
     for title in reports:
         search.fill(title)
-        catalogue.locator(".cat-card").filter(has=page.get_by_text(title, exact=True)).click()
-    catalogue.get_by_role("status").filter(has_text="3 pages selected").wait_for()
+        catalogue.get_by_role("checkbox", name=f"Select {title}", exact=True).click()
+    catalogue.get_by_role("status").filter(has_text="Screen time, Coding time, Gaming time").wait_for()
     catalogue.get_by_role("button", name="Create a profile", exact=True).click()
     page.wait_for_function("""() => window.DashHub.deck.value.profiles.some((p) => p.trigger === 'manual' && p.pages.length === 3)""")
     page.keyboard.press("Escape")
@@ -177,7 +179,7 @@ def test_browser(browser, base, data, capture):
 
     activity = page.request.get(f"{base}/api/manifest").json()
     catalog = next(p for p in activity["plugins"] if p["id"] == "activity")["presets"]
-    assert len(catalog) == 51 and sum(not p.get("hidden") for p in catalog) == 7
+    assert len(catalog) == 55 and sum(not p.get("hidden") for p in catalog) == 9
     every = []
     col, y, tallest = 0, 0, 0
     for i, preset in enumerate(catalog):
@@ -205,12 +207,63 @@ def test_browser(browser, base, data, capture):
     page.wait_for_timeout(400)
     calls.clear()
     page.goto(f"{base}/")
-    page.wait_for_function("document.querySelectorAll('.activity-box').length === 51")
+    page.wait_for_function("document.querySelectorAll('.activity-box').length === 55")
     page.wait_for_function("!document.querySelector('.activity-loading')")
-    # A slow runner can retry or refresh a query while 51 tiles load: sharing means few distinct queries.
+    # A slow runner can retry or refresh a query while 55 tiles load: sharing means few distinct queries.
     active_calls = len(set(calls))
-    assert active_calls <= 9, f"{active_calls} distinct requests for 51 widgets didn't share queries"
+    assert active_calls <= 9, f"{active_calls} distinct requests for 55 widgets didn't share queries"
     assert not page.locator(".missing").count() and not errors, errors
+    choices = page.request.get(f"{base}/p/activity/exclusions").json()
+    assert {"app:Minecraft", "project:sample-site", "kind:ai", "category:gaming", "agent:claude"} <= {c["value"] for c in choices}
+    assert as_screen(base, "/p/activity/exclusions")[0] == 403
+    page.set_viewport_size({"width": 1366, "height": 850})
+    page.goto(f"{base}/edit")
+    page.get_by_role("button", name="Extensions", exact=True).click()
+    page.locator(".ext-row:has(.ext-name:text-is('Activity'))").click()
+    detail = page.get_by_role("region", name="Your activity")
+    chip = page.locator(".ext-detail .fields .chip.on", has_text="Firefox")
+    detail.get_by_role("button", name="Don't count Firefox", exact=True).click()
+    page.get_by_text("Firefox is no longer counted.", exact=True).wait_for()
+    chip.wait_for()
+    detail.get_by_role("button", name="Undo", exact=True).click()
+    chip.wait_for(state="detached")
+    detail.get_by_role("button", name="Don't count Firefox", exact=True).focus()
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.activeElement.textContent === 'Undo'")
+    # A second press by mistake, with the keyboard or the mouse, must not erase anything.
+    erased = []
+    page.on("request", lambda r: erased.append(r.url) if r.url.endswith("/p/activity/delete") else None)
+    first = page.get_by_role("button", name="Erase its history too", exact=True)
+    first.focus()
+    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")
+    first.wait_for()
+    width = first.bounding_box()["width"]
+    for x in (4, width / 2, width - 4):
+        first.dblclick(position={"x": x, "y": 8})
+        page.wait_for_timeout(150)
+        cancel = detail.get_by_role("button", name="Cancel", exact=True)
+        if cancel.count():
+            cancel.click()
+        first.wait_for()
+    assert not erased, erased
+    first.click()
+    page.get_by_role("button", name="Erase", exact=True).click()
+    detail.get_by_role("button", name="Don't count Firefox", exact=True).wait_for(state="detached")
+    assert "Firefox" not in page.request.get(f"{base}/p/activity/export?format=csv").text()
+    assert [e["value"] for e in json.loads((data / "plugins" / "activity.json").read_text())["exclude"]] == ["app:Firefox"]
+    adder = page.locator(".ext-detail .fields .select-btn.adder").first
+    adder.click()
+    page.get_by_placeholder("Search or type", exact=False).fill("Work-*")
+    page.keyboard.press("Enter")
+    page.locator(".ext-detail .fields .chip.on", has_text="Work-*").wait_for()
+    page.route("**/api/admin/run", lambda route: route.fulfill(json={"errors": ["no"]}))
+    detail.get_by_role("button", name="Pause for an hour", exact=True).click()
+    page.get_by_text(FAILED, exact=True).first.wait_for()
+    page.unroute("**/api/admin/run")
+    detail.get_by_role("button", name="Pause for an hour", exact=True).click()
+    detail.get_by_role("button", name="Resume", exact=True).click()
+    detail.get_by_text("Activity is being recorded.", exact=True).wait_for()
     assert page.request.post(f"{base}/p/activity/delete", data={"app": "Minecraft"}).ok
     assert page.request.get(f"{base}/p/activity/metrics?period=day&game=Minecraft").json()["gaming"] == 0
     page.set_viewport_size({"width": 1366, "height": 850})
@@ -223,7 +276,7 @@ def test_browser(browser, base, data, capture):
     page.get_by_text("Activity history deleted.", exact=True).wait_for()
     assert page.request.get(f"{base}/p/activity/metrics?period=week").json()["gaming"] == 0
     assert not errors, errors
-    print(f"Activity UI: one library tab with 10 items, 51 reports, three report pages from the catalogue, {active_calls} requests for 51 widgets, "
+    print(f"Activity UI: one library tab with 12 items, 55 reports, three report pages from the catalogue, {active_calls} requests for 55 widgets, "
           "dark/light at 1024×600/1280×800, local activation, export and deletion with test sessions.")
 
 

@@ -976,13 +976,14 @@ function RemoteList({ field, value, values, set }: { field: Field; value: Option
 				value=""
 				adder
 				search
+				custom={field.custom}
 				options={free}
 				loading={remote.loading}
 				onQuery={remote.onQuery}
 				note={remote.note}
 				placeholder={remote.empty ?? t("editor.add")}
 				onChange={(id) => {
-					const o = free.find((x) => x.value === id);
+					const o = free.find((x) => x.value === id) ?? (field.custom && id && !value.some((v) => v.value === id) ? { value: id, label: id } : undefined);
 					if (o) set([...value, { value: o.value, label: o.label, ...(o.group ? { group: o.group } : {}) }]);
 				}}
 			/>
