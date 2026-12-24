@@ -18,6 +18,7 @@ spec.loader.exec_module(clips)
 plans = sys.modules["clips_plugin.plan"]
 linux = importlib.import_module("clips_plugin.linux")
 GB = plans.GB
+MEMORY = 32 * GB
 
 DESK = {"monitors": [{"id": "A", "name": "Desk", "width": 2560, "height": 1440, "hz": 165, "primary": True}, {"id": "B", "name": "", "width": 1080, "height": 1920, "hz": 60, "primary": False}],
         "audio": [{"id": "default", "kind": "output", "name": ""}, {"id": "x", "kind": "input", "name": "Yeti"}, {"id": "cs2.exe", "kind": "app", "name": "cs2"}],
@@ -161,6 +162,8 @@ async def refused(what):
 
 async def main(folder):
     clips.Engine = Engine
+    # The length of a clip follows the memory of the PC, and some build servers have less than 8 GB.
+    clips.psutil = mock.Mock(**{"virtual_memory.return_value.total": MEMORY})
     host = Host()
     p = clips.Clips(host, HERE)
     p.config = {"folder": str(folder / "new" / "clips"), "when": "game"}
