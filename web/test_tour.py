@@ -103,7 +103,7 @@ STEPS = {
         ("Add a page", lambda p: (p.locator(".ed-new-page").click(), p.get_by_role("menuitem", name="Blank page").click())),
         ("The bar that switches pages", lambda p: tool(p, 0, "Profiles")),
         ("Hide the bar", lambda p: p.locator(".prof-detail .switch").last.click()),
-        ("Can't find something?", lambda p: p.keyboard.press("Control+k")),
+        ("Can't find something?", lambda p: p.keyboard.press("ControlOrMeta+k")),
         ("See it on a screen", lambda p: p.get_by_role("button", name="Continue").click()),
     ],
     "buttons": [

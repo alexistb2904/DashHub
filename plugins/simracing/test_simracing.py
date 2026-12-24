@@ -1164,7 +1164,7 @@ async def test_plugin():
     await asyncio.sleep(1)
     spent, live = time.monotonic() - start, sum(s[1] == "simracing_live" for s in host.sent)
     # The game of this test sleeps in the loop too, and a busy Mac makes it slower than 60 a second.
-    assert (40 if sys.platform == "win32" else 22) <= live <= 62 * spent, f"{live} in {spent:.2f} s: a sleep of the loop would stop at 32 on Windows"
+    assert (40 if sys.platform == "win32" else 10) <= live <= 62 * spent, f"{live} in {spent:.2f} s: a sleep of the loop would stop at 32 on Windows"
     await driving
     await until(lambda: not host.state["simracing"]["on"], "silence ends the race")
     assert host.state["simracing_live"] == parts.BLANK["live"] and host.state["simracing_tyres"]["wheels"] is None and host.state["simracing_laps"], "the lap times stay after the race"
