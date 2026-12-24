@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "夜 9 時から朝 7 時まで自動で開きます。",
   "core.pack_family_hint": "壁に掛けたタブレット用: 今日の予定、天気、買い物リスト。",
   "core.pack_kitchen_hint": "複数のタイマー、買い物リスト、ラジオ。",
-  "core.pack_rally": "ラリー"
+  "core.pack_rally": "ラリー",
+  "core.tpl_soundboard_hint": "通話で流せる自分のサウンド。その下にマイクと音楽。",
+  "core.tpl_discord_call": "Discord 通話",
+  "core.tpl_discord_call_hint": "ゲームを離れずに、画面を共有し、カメラをオンにし、サウンドを再生できます。"
 }

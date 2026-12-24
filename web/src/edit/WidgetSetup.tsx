@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { api, loadPlugins, type PluginInfo } from "../core/store";
+import { DiscordGuide } from "./DiscordGuide";
 import { Fields } from "./Fields";
 import { Modal } from "./ui";
 
@@ -57,7 +58,7 @@ export function WidgetSetup({ plugin, type, close, done }: { plugin: PluginInfo;
 				</>
 			}>
 			{!plugin.enabled && <p>{t("editor.widget_turn_on_hint", { name: plugin.name })}</p>}
-			{fields.length > 0 && !form.some((f) => f.help && f.help === plugin.setup_help) && <p class="hint">{plugin.setup_help || t("editor.widget_setup_required")}</p>}
+			{plugin.id === "discord" && fields.length > 0 ? <DiscordGuide /> : fields.length > 0 && !form.some((f) => f.help && f.help === plugin.setup_help) && <p class="hint">{plugin.setup_help || t("editor.widget_setup_required")}</p>}
 			{!!form.length && (
 				<Fields
 					fields={form.map((f) => ({ ...f, advanced: false, required: fields.includes(f), saved: plugin.secrets_set?.includes(f.key) }))}

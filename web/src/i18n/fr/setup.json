@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "L'appareil n'a pas répondu. Vérifie qu'il est allumé et sur le même réseau que ce PC, puis réessaie.",
 	"setup.opening": "Ouverture…",
 	"setup.open_the_discord_developer_portal_and": "Ouvre le portail des développeurs Discord et connecte-toi avec ton compte Discord habituel. Le portail n'existe qu'en anglais, alors les boutons gardent ici leur nom anglais.",
-	"setup.discord_intro": "Discord ne parle qu'aux applis que tu crées toi-même. En créer une est gratuit, prend environ deux minutes et ne demande aucun code. Avant de commencer, ouvre Discord sur ce PC et vérifie que tu es connecté.",
+	"setup.discord_intro": "Discord veut que tu crées une petite appli à toi avant que DashHub puisse se connecter. Ça a l'air technique, mais il n'y a qu'à cliquer et coller : pas de code, rien à payer, environ deux minutes. Ouvre d'abord Discord sur ce PC, puis suis les étapes.",
 	"setup.discord_new_application": "Clique sur New Application en haut à droite. Tape DashHub comme nom, coche la case pour accepter les conditions, puis clique sur Create.",
 	"setup.discord_open_oauth2": "Dans le menu de gauche, clique sur OAuth2.",
 	"setup.open_the_editor": "Ouvrir l'éditeur",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Tu veux ajouter d'autres pages ?",
 	"setup.pages_lead": "Cette étape est facultative. Les pages de tes profils sont déjà là, donc seules les autres s'affichent ici.",
 	"setup.other_activities": "Autres activités",
-	"setup.other_programs": "Autres logiciels"
+	"setup.other_programs": "Autres logiciels",
+	"setup.discord_later": "Discord peut réafficher cette fenêtre plus tard, par exemple quand tu ajoutes une touche de partage d'écran, de caméra ou sa soundboard. C'est normal : il demande avant d'autoriser quelque chose de nouveau. Clique sur Autoriser."
 }

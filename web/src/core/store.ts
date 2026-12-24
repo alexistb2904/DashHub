@@ -98,6 +98,7 @@ export type Field = {
 	server_only?: boolean;
 	advanced?: boolean;
 	quick?: boolean;
+	renew?: string;
 	required?: boolean;
 	setup?: boolean;
 	when?: string;
@@ -112,6 +113,7 @@ export type Field = {
 	icons?: Record<string, string>;
 	recommend?: string;
 	programs?: boolean;
+	sets?: Record<string, Record<string, any>>;
 };
 export type Meta = {
 	id: string;
@@ -137,6 +139,7 @@ export type PluginInfo = {
 	category: string;
 	builtin: boolean;
 	system?: boolean;
+	experimental?: boolean;
 	version?: string | null;
 	enabled: boolean;
 	// Turned on on this PC. `enabled` is also true when only the server it shows runs it.
@@ -377,7 +380,9 @@ export async function send(url: string, body?: unknown, what = ""): Promise<bool
 			out = await api("POST", url, { ...(body as object), pin });
 		}
 		obey(out.client);
-		if (out.errors?.length) say(out.errors[0]);
+		const fix = (out.client ?? []).find((c: { do?: string }) => c?.do === "flow.fix");
+		if (fix && !editing.value) openSheet((await import("../deck/FixSheet")).FixSheet, { ...fix, retry: () => send(url, body, what) });
+		else if (out.errors?.length) say(out.errors[0]);
 		return !out.errors?.length;
 	} catch (e) {
 		say(String((e as Error).message || e));

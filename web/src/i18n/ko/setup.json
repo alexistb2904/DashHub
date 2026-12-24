@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "기기가 응답하지 않았어요. 기기가 켜져 있고 이 PC와 같은 네트워크에 있는지 확인한 다음 다시 시도하세요.",
 	"setup.opening": "여는 중…",
 	"setup.open_the_discord_developer_portal_and": "Discord 개발자 포털을 열고 평소 쓰는 Discord 계정으로 로그인하세요. 포털은 영어로만 제공되므로 아래 버튼 이름은 영어 그대로 적었어요.",
-	"setup.discord_intro": "Discord는 직접 만든 앱하고만 통신해요. 앱 만들기는 무료이고 약 2분이 걸리며 코드가 필요 없어요. 시작하기 전에 이 PC에서 Discord를 열고 로그인돼 있는지 확인하세요.",
+	"setup.discord_intro": "DashHub가 연결하려면 먼저 Discord에서 나만의 작은 앱을 만들어야 해요. 어려워 보이지만 클릭하고 붙여 넣기만 하면 돼요. 코드도 비용도 없고 약 2분이면 끝나요. 먼저 이 PC에서 Discord를 연 다음 단계를 따라 하세요.",
 	"setup.discord_new_application": "오른쪽 위의 New Application을 클릭하세요. 이름에 DashHub를 입력하고 약관 동의 상자를 체크한 다음 Create를 클릭하세요.",
 	"setup.discord_open_oauth2": "왼쪽 메뉴에서 OAuth2를 클릭하세요.",
 	"setup.open_the_editor": "편집기 열기",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "페이지를 더 추가할까요?",
 	"setup.pages_lead": "이 단계는 선택 사항입니다. 프로필의 페이지는 이미 포함되어 있어 여기에는 나머지만 표시됩니다.",
 	"setup.other_activities": "다른 활동",
-	"setup.other_programs": "다른 프로그램"
+	"setup.other_programs": "다른 프로그램",
+	"setup.discord_later": "나중에 화면 공유 키, 카메라 키, 사운드보드를 추가할 때 Discord가 이 창을 다시 보여 줄 수 있어요. 새로운 기능을 허용하기 전에 묻는 것이니 정상이에요. 승인을 클릭하세요."
 }

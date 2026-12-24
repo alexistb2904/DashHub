@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "Het apparaat gaf geen antwoord. Controleer of het aan staat en op hetzelfde netwerk zit als deze pc en probeer het opnieuw.",
 	"setup.opening": "Openen…",
 	"setup.open_the_discord_developer_portal_and": "Open het ontwikkelaarsportaal van Discord en log in met je gewone Discord-account. Het portaal is alleen in het Engels, dus de knoppen hieronder houden hun Engelse namen.",
-	"setup.discord_intro": "Discord praat alleen met apps die je zelf maakt. Er een maken is gratis, duurt ongeveer twee minuten en vereist geen code. Open voordat je begint Discord op deze pc en controleer of je bent ingelogd.",
+	"setup.discord_intro": "Discord wil dat je een kleine eigen app maakt voordat DashHub verbinding kan maken. Het klinkt technisch, maar je hoeft alleen te klikken en te plakken: geen code, geen kosten, ongeveer twee minuten. Open eerst Discord op deze pc en volg dan de stappen.",
 	"setup.discord_new_application": "Klik rechtsboven op New Application. Typ DashHub als naam, vink het vakje aan om de voorwaarden te accepteren en klik op Create.",
 	"setup.discord_open_oauth2": "Klik in het menu links op OAuth2.",
 	"setup.open_the_editor": "Editor openen",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Wil je nog meer pagina's toevoegen?",
 	"setup.pages_lead": "Deze stap is optioneel. De pagina's van je profielen zitten er al in, dus hier zie je alleen de andere.",
 	"setup.other_activities": "Andere activiteiten",
-	"setup.other_programs": "Andere programma's"
+	"setup.other_programs": "Andere programma's",
+	"setup.discord_later": "Discord kan dit venster later opnieuw tonen, bijvoorbeeld als je een toets voor schermdeling, voor de camera of het soundboard toevoegt. Dat is normaal: het vraagt eerst toestemming voor iets nieuws. Klik op Autoriseren."
 }

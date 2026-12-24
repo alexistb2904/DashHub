@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "此小组件可以使用 WebRTC，并能通过它向任何服务器发送数据。",
   "editor.widget_rtc_off": "此小组件已关闭 WebRTC。",
   "editor.widget_rtc_stop": "关闭 WebRTC",
-  "editor.widget_rtc_paste": "它请求使用 WebRTC，而 WebRTC 可以向任何服务器发送数据。在你到小组件设置中允许之前，WebRTC 保持关闭。"
+  "editor.widget_rtc_paste": "它请求使用 WebRTC，而 WebRTC 可以向任何服务器发送数据。在你到小组件设置中允许之前，WebRTC 保持关闭。",
+  "editor.ask_permission_again": "再次请求 Discord",
+  "editor.permission_asked": "在电脑上查看 Discord，然后点击“授权”。"
 }

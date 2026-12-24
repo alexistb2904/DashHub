@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Se abre solo de 21:00 a 7:00.",
   "core.pack_family_hint": "Para una tablet en la pared: el día, el tiempo y la lista de la compra.",
   "core.pack_kitchen_hint": "Varios temporizadores, la lista de la compra y la radio.",
-  "core.pack_rally": "Rally"
+  "core.pack_rally": "Rally",
+  "core.tpl_soundboard_hint": "Tus propios sonidos para tus llamadas, con el micro y la música debajo.",
+  "core.tpl_discord_call": "Llamada de Discord",
+  "core.tpl_discord_call_hint": "Comparte tu pantalla, enciende la cámara y reproduce sonidos sin salir de tu juego."
 }

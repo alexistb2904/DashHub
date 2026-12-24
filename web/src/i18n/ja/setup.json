@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "デバイスが応答しません。電源が入っていて、この PC と同じネットワークにあるか確認してから、もう一度お試しください。",
 	"setup.opening": "開いています…",
 	"setup.open_the_discord_developer_portal_and": "Discord Developer Portal を開き、いつもの Discord アカウントでサインインします。ポータルは英語のみのため、以下のボタン名は英語のままにしています。",
-	"setup.discord_intro": "Discord は自分で作成したアプリとしか通信しません。作成は無料で、約 2 分、コードは不要です。始める前に、この PC で Discord を開いてサインインしていることを確認してください。",
+	"setup.discord_intro": "DashHub が接続する前に、Discord では自分用の小さなアプリを作る必要があります。難しそうに聞こえますが、クリックと貼り付けだけです。コードは不要、無料、約 2 分で終わります。まずこの PC で Discord を開き、手順に沿って進めてください。",
 	"setup.discord_new_application": "右上の New Application をクリックします。名前に DashHub と入力し、規約に同意するチェックボックスをオンにして Create をクリックします。",
 	"setup.discord_open_oauth2": "左のメニューで OAuth2 をクリックします。",
 	"setup.open_the_editor": "エディターを開く",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "ほかのページも追加しますか？",
 	"setup.pages_lead": "この手順は省略できます。プロファイルのページは追加済みなので、ここにはそれ以外だけが表示されます。",
 	"setup.other_activities": "その他のアクティビティ",
-	"setup.other_programs": "その他のプログラム"
+	"setup.other_programs": "その他のプログラム",
+	"setup.discord_later": "画面共有やカメラのキー、サウンドボードを追加したときなど、このウィンドウが後でまた表示されることがあります。新しい操作を許可する前の確認なので、問題ありません。Authorize をクリックしてください。"
 }

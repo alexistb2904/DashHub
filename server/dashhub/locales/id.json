@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Terbuka sendiri dari pukul 21.00 sampai 07.00.",
   "core.pack_family_hint": "Untuk tablet di dinding: acara hari ini, cuaca, dan daftar belanja.",
   "core.pack_kitchen_hint": "Beberapa timer, daftar belanja, dan radio.",
-  "core.pack_rally": "Reli"
+  "core.pack_rally": "Reli",
+  "core.tpl_soundboard_hint": "Suaramu sendiri untuk diputar saat panggilan, dengan mikrofon dan musik di bawahnya.",
+  "core.tpl_discord_call": "Panggilan Discord",
+  "core.tpl_discord_call_hint": "Bagikan layar, nyalakan kamera, dan putar suara tanpa keluar dari game."
 }

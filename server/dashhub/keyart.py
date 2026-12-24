@@ -15,7 +15,7 @@ from .paths import ICONS, read_json
 SUPPORT = {"button": "full", "dial": "full", "timer": "timer", "pomodoro": "timer", "slider": "slider",
            **dict.fromkeys(("clock", "worldclock", "value", "text", "gauge", "goal", "rings", "graph", "stat", "linechart", "barchart", "piechart",
                             "ranking", "funnel", "heatmap"), "simple")}
-SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lobby": "keys", "discord.soundboard": "keys",
+SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lobby": "keys", "discord.soundboard": "keys", "soundboard.board": "keys",
                 "discord.voice": "simple", "discord.channel": "simple", "media.lyrics": "lyrics"})
 CARD_ICONS, CARD_NAMES = {"web": "globe", "html": "window"}, {"web": "Web", "html": "HTML"}
 
@@ -891,8 +891,10 @@ def _discord_controls(host, w, wide, high):
         return _away("discord")
     faces = [{"t": "icon", "icon": "mic-off" if d.get("mute") else "mic", "fill": ALERT if d.get("mute") else None, "do": [{"do": "discord.mute"}]},
              {"t": "icon", "icon": "headphones-off" if d.get("deaf") else "headphones", "fill": ALERT if d.get("deaf") else None, "do": [{"do": "discord.deafen"}]},
+             *({"t": "icon", "icon": icon, "fill": "on" if d.get(live) else None, "do": [{"do": do}]}
+               for key, icon, live, do in (("camera", "webcam", "camera", "discord.camera"), ("share", "monitor", "sharing", "discord.screenshare")) if w.get(key)),
              {"t": "icon", "icon": "phone-off", "off": not d.get("channel"), "do": [{"do": "discord.leave"}] if d.get("channel") else None}]
-    return {"faces": faces + [{**face, "off": True} for face in _say(d.get("channel") or "", max(wide * high - 3, 1))]}
+    return {"faces": faces + [{**face, "off": True} for face in _say(d.get("channel") or "", max(wide * high - len(faces), 1))]}
 
 
 def _discord_voice(host, w, wide, high):
@@ -942,8 +944,20 @@ def _discord_sounds(host, w, wide, high):
     return {"faces": [{"t": "words", "text": s.get("name") or "", "icon": "music", "do": [{"do": "discord.play_sound", "sound": s["key"]}]} for s in sounds]}
 
 
+def _soundboard(host, w, wide, high):
+    picked = [s.get("value") for s in w.get("sounds") or [] if isinstance(s, dict)]
+    sounds = [s for s in host.state.get("soundboard_files") or [] if not picked or s["name"] in picked]
+    if not sounds:
+        return _away("megaphone")
+    if picked:
+        sounds.sort(key=lambda s: picked.index(s["name"]))
+    playing = (host.state.get("soundboard") or {}).get("playing") or {}
+    return {"faces": [{"t": "words", "text": s["label"], "icon": "music", "fill": "on" if s["name"] in playing else None,
+                       "do": [{"do": "soundboard.play", "sound": s["name"], "volume": w.get("volume", 100)}]} for s in sounds]}
+
+
 VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discord.voice": _discord_voice, "discord.lobby": _discord_lobby,
-         "discord.channel": _discord_channel, "discord.soundboard": _discord_sounds, "media.lyrics": _lyrics,
+         "discord.channel": _discord_channel, "discord.soundboard": _discord_sounds, "soundboard.board": _soundboard, "media.lyrics": _lyrics,
          "button": _button, "slider": _slider, "timer": _timer, "pomodoro": _timer, "clock": _clock, "worldclock": _world, "gauge": _gauge,
          "goal": _goal, "rings": _rings, "graph": _graph, "stat": _stat, "linechart": _linechart, "barchart": _barchart, "piechart": _piechart,
          "ranking": _ranks, "funnel": _ranks, "heatmap": _heatmap, "value": _value, "text": _note}

@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "このウィジェットは WebRTC を使用でき、どのサーバーにもデータを送信できます。",
   "editor.widget_rtc_off": "このウィジェットでは WebRTC がオフになっています。",
   "editor.widget_rtc_stop": "WebRTC をオフにする",
-  "editor.widget_rtc_paste": "WebRTC の使用を求めています。WebRTC を使うと、どのサーバーにもデータを送信できます。ウィジェットの設定で許可するまで、WebRTC はオフのままです。"
+  "editor.widget_rtc_paste": "WebRTC の使用を求めています。WebRTC を使うと、どのサーバーにもデータを送信できます。ウィジェットの設定で許可するまで、WebRTC はオフのままです。",
+  "editor.ask_permission_again": "Discord に再確認",
+  "editor.permission_asked": "PC の Discord を確認し、Authorize をクリックしてください。"
 }

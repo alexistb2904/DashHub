@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Si apre automaticamente dalle 21 alle 7.",
   "core.pack_family_hint": "Per un tablet a parete: la giornata, il meteo e la lista della spesa.",
   "core.pack_kitchen_hint": "Più timer, la lista della spesa e la radio.",
-  "core.pack_rally": "Rally"
+  "core.pack_rally": "Rally",
+  "core.tpl_soundboard_hint": "I tuoi suoni da riprodurre nelle chiamate, con il microfono e la musica sotto.",
+  "core.tpl_discord_call": "Chiamata Discord",
+  "core.tpl_discord_call_hint": "Condividi lo schermo, accendi la videocamera e riproduci suoni senza uscire dal gioco."
 }

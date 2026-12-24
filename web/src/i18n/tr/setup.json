@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "Cihaz yanıt vermedi. Açık ve bu PC ile aynı ağda olduğundan emin ol, sonra tekrar dene.",
 	"setup.opening": "Açılıyor…",
 	"setup.open_the_discord_developer_portal_and": "Discord geliştirici portalını aç ve her zamanki Discord hesabınla giriş yap. Portal yalnızca İngilizce olduğu için aşağıdaki düğmeler İngilizce adlarıyla geçiyor.",
-	"setup.discord_intro": "Discord yalnızca kendi oluşturduğun uygulamalarla konuşur. Bir tane oluşturmak ücretsizdir, yaklaşık iki dakika sürer ve kod gerektirmez. Başlamadan önce bu PC'de Discord'u aç ve giriş yaptığından emin ol.",
+	"setup.discord_intro": "Discord, DashHub bağlanmadan önce kendine ait küçük bir uygulama oluşturmanı ister. Teknik görünebilir ama yalnızca tıklayıp yapıştırırsın: kod yok, ücret yok, yaklaşık iki dakika. Önce bu PC'de Discord'u aç, sonra adımları izle.",
 	"setup.discord_new_application": "Sağ üstteki New Application'a tıkla. Ad olarak DashHub yaz, koşulları kabul etmek için kutuyu işaretle, ardından Create'e tıkla.",
 	"setup.discord_open_oauth2": "Soldaki menüde OAuth2'ye tıkla.",
 	"setup.open_the_editor": "Düzenleyiciyi aç",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Başka sayfalar eklemek ister misin?",
 	"setup.pages_lead": "Bu adım isteğe bağlı. Profillerinin sayfaları zaten eklendi, burada yalnızca diğerleri görünür.",
 	"setup.other_activities": "Diğer etkinlikler",
-	"setup.other_programs": "Diğer programlar"
+	"setup.other_programs": "Diğer programlar",
+	"setup.discord_later": "Discord bu pencereyi daha sonra yeniden gösterebilir, örneğin ekran paylaşma tuşu, kamera tuşu veya ses panosu eklediğinde. Bu normaldir: yeni bir şeye izin vermeden önce sorar. Yetkilendir'e tıkla."
 }

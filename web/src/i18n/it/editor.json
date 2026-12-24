@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Questo widget può usare WebRTC e inviare dati a qualsiasi server.",
   "editor.widget_rtc_off": "WebRTC è disattivato per questo widget.",
   "editor.widget_rtc_stop": "Disattiva WebRTC",
-  "editor.widget_rtc_paste": "Chiede di usare WebRTC, che può inviare dati a qualsiasi server. WebRTC resta disattivato finché non lo consenti nelle impostazioni del widget."
+  "editor.widget_rtc_paste": "Chiede di usare WebRTC, che può inviare dati a qualsiasi server. WebRTC resta disattivato finché non lo consenti nelle impostazioni del widget.",
+  "editor.ask_permission_again": "Chiedi di nuovo a Discord",
+  "editor.permission_asked": "Guarda Discord sul PC e fai clic su Autorizza."
 }

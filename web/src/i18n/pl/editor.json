@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Ten widżet może używać WebRTC i wysyłać przez nie dane na dowolny serwer.",
   "editor.widget_rtc_off": "WebRTC jest wyłączone dla tego widżetu.",
   "editor.widget_rtc_stop": "Wyłącz WebRTC",
-  "editor.widget_rtc_paste": "Prosi o dostęp do WebRTC, przez które może wysyłać dane na dowolny serwer. WebRTC pozostaje wyłączone, dopóki nie pozwolisz na nie w ustawieniach widżetu."
+  "editor.widget_rtc_paste": "Prosi o dostęp do WebRTC, przez które może wysyłać dane na dowolny serwer. WebRTC pozostaje wyłączone, dopóki nie pozwolisz na nie w ustawieniach widżetu.",
+  "editor.ask_permission_again": "Zapytaj Discorda ponownie",
+  "editor.permission_asked": "Spójrz na Discorda na komputerze i kliknij Autoryzuj."
 }

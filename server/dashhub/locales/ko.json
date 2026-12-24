@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "밤 9시부터 아침 7시까지 저절로 열려요.",
   "core.pack_family_hint": "벽에 건 태블릿용: 오늘 일정, 날씨, 장보기 목록.",
   "core.pack_kitchen_hint": "여러 개의 타이머, 장보기 목록, 라디오.",
-  "core.pack_rally": "랠리"
+  "core.pack_rally": "랠리",
+  "core.tpl_soundboard_hint": "통화에서 재생할 나만의 사운드와 그 아래 마이크, 음악.",
+  "core.tpl_discord_call": "Discord 통화",
+  "core.tpl_discord_call_hint": "게임을 떠나지 않고 화면을 공유하고 카메라를 켜고 사운드를 재생하세요."
 }

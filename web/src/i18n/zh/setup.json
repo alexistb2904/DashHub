@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "设备没有响应。请检查它是否已开启并与这台电脑在同一网络中，然后重试。",
 	"setup.opening": "正在打开…",
 	"setup.open_the_discord_developer_portal_and": "打开 Discord 开发者门户，用你平时的 Discord 账号登录。门户只有英文版，因此下面的按钮保留英文名称。",
-	"setup.discord_intro": "Discord 只与你自己创建的应用通信。创建一个应用免费、约需两分钟，且无需写代码。开始前，请在这台电脑上打开 Discord 并确认已登录。",
+	"setup.discord_intro": "在 DashHub 连接之前，Discord 要求你先创建一个自己的小应用。听起来很专业，其实只需点击和粘贴：不用写代码，不用付费，大约两分钟。先在这台电脑上打开 Discord，然后按步骤操作。",
 	"setup.discord_new_application": "点击右上角的 New Application。名称填写 DashHub，勾选同意条款，然后点击 Create。",
 	"setup.discord_open_oauth2": "在左侧菜单中点击 OAuth2。",
 	"setup.open_the_editor": "打开编辑器",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "要添加更多页面吗？",
 	"setup.pages_lead": "此步骤可选。配置文件中的页面已经包含在内，这里只显示其他页面。",
 	"setup.other_activities": "其他活动",
-	"setup.other_programs": "其他程序"
+	"setup.other_programs": "其他程序",
+	"setup.discord_later": "以后 Discord 可能会再次显示此窗口，例如当你添加屏幕共享按键、摄像头按键或音效板时。这很正常：允许新功能之前它会先询问。点击“授权”。"
 }

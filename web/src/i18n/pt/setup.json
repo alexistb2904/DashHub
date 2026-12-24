@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "O dispositivo não respondeu. Verifique se ele está ligado e na mesma rede deste PC e tente de novo.",
 	"setup.opening": "Abrindo…",
 	"setup.open_the_discord_developer_portal_and": "Abra o portal de desenvolvedores do Discord e entre com sua conta do Discord de sempre. O portal só existe em inglês, então os botões abaixo mantêm os nomes em inglês.",
-	"setup.discord_intro": "O Discord só conversa com apps que você mesmo cria. Criar um é grátis, leva uns dois minutos e não exige código. Antes de começar, abra o Discord neste PC e confira se você está conectado.",
+	"setup.discord_intro": "O Discord quer que você crie um pequeno app seu antes que o DashHub possa se conectar. Parece técnico, mas é só clicar e colar: sem código, sem pagar nada, uns dois minutos. Abra primeiro o Discord neste PC e siga os passos.",
 	"setup.discord_new_application": "Clique em New Application no canto superior direito. Digite DashHub como nome, marque a caixa para aceitar os termos e clique em Create.",
 	"setup.discord_open_oauth2": "No menu à esquerda, clique em OAuth2.",
 	"setup.open_the_editor": "Abrir o editor",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Quer adicionar mais páginas?",
 	"setup.pages_lead": "Esta etapa é opcional. As páginas dos seus perfis já estão incluídas, então aqui aparecem só as outras.",
 	"setup.other_activities": "Outras atividades",
-	"setup.other_programs": "Outros programas"
+	"setup.other_programs": "Outros programas",
+	"setup.discord_later": "O Discord pode mostrar essa janela de novo mais tarde, por exemplo quando você adicionar uma tecla de compartilhar tela, de câmera ou o soundboard dele. É normal: ele pergunta antes de permitir algo novo. Clique em Autorizar."
 }

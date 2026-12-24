@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "Perangkat tidak merespons. Pastikan perangkat menyala dan berada di jaringan yang sama dengan PC ini, lalu coba lagi.",
 	"setup.opening": "Membuka…",
 	"setup.open_the_discord_developer_portal_and": "Buka portal pengembang Discord dan masuk dengan akun Discord Anda yang biasa. Portal hanya tersedia dalam bahasa Inggris, jadi tombol di bawah tetap memakai nama bahasa Inggris.",
-	"setup.discord_intro": "Discord hanya berkomunikasi dengan aplikasi yang Anda buat sendiri. Membuatnya gratis, sekitar dua menit, dan tanpa kode. Sebelum mulai, buka Discord di PC ini dan pastikan Anda sudah masuk.",
+	"setup.discord_intro": "Discord ingin Anda membuat aplikasi kecil sendiri sebelum DashHub bisa terhubung. Terdengar teknis, tetapi Anda hanya perlu mengeklik dan menempel: tanpa kode, tanpa biaya, sekitar dua menit. Buka Discord di PC ini dulu, lalu ikuti langkahnya.",
 	"setup.discord_new_application": "Klik New Application di kanan atas. Ketik DashHub sebagai nama, centang kotak untuk menyetujui ketentuan, lalu klik Create.",
 	"setup.discord_open_oauth2": "Di menu sebelah kiri, klik OAuth2.",
 	"setup.open_the_editor": "Buka editor",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Mau menambah halaman lain?",
 	"setup.pages_lead": "Langkah ini opsional. Halaman dari profilmu sudah disertakan, jadi di sini hanya tampil yang lain.",
 	"setup.other_activities": "Aktivitas lain",
-	"setup.other_programs": "Program lain"
+	"setup.other_programs": "Program lain",
+	"setup.discord_later": "Discord mungkin menampilkan jendela ini lagi nanti, misalnya saat Anda menambahkan tombol berbagi layar, tombol kamera, atau soundboard-nya. Itu wajar: Discord bertanya sebelum mengizinkan sesuatu yang baru. Klik Authorize."
 }

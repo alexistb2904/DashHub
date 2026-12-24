@@ -229,6 +229,43 @@ async def login_tests(http, tokens):
     assert saved["access_token"] == "new" and saved["client_id"] == "111" and saved["declined"] == [], saved
     task.cancel()
 
+    path = folder / "sounds.json"
+    path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 86400,
+                                "scope": "identify rpc", "client_id": "111"}))
+    granted["new"] = ["identify", "rpc", rpcmod.SOUNDS]
+    base = base_handler(auth=lambda tok: {"user": ME, "scopes": granted[tok]}, authorize=cancel)
+    fake = FakeDiscord(lambda cmd, args, evt: {"id": "g", "name": "General"} if cmd == "GET_SELECTED_VOICE_CHANNEL" else base(cmd, args, evt))
+    rpc = discord.Rpc(path, http, lambda: None, lambda *_: None)
+    rpc._open = fake.open
+    rpc.configure("111")
+    rpc.want({rpcmod.SOUNDS})
+    task = asyncio.create_task(rpc.run())
+    await until(lambda: rpc.state["status"] == "ready" and rpc.channel_id)
+    assert fake.count("AUTHORIZE") == 1 and rpc.state["declined"] == [rpcmod.SOUNDS], rpc.state
+    base = base_handler(auth=lambda tok: {"user": ME, "scopes": granted[tok]}, authorize=lambda args: {"code": "abc"})
+    tokens.answer = (200, {"access_token": "new", "refresh_token": "r2", "expires_in": 604800, "scope": " ".join(granted["new"])})
+    try:
+        await rpc.play_sound("1")
+        raise AssertionError("a sound was sent without the permission")
+    except RuntimeError as e:
+        assert "Discord opens" in str(e), e
+    await until(lambda: fake.count("AUTHORIZE") == 2 and rpc.state["status"] == "ready" and rpc.channel_id)
+    assert rpc.state["declined"] == [], "a tap on a sound asks again"
+    await rpc.play_sound("1")
+    assert ("PLAY_SOUNDBOARD_SOUND", {"sound_id": "1", "guild_id": "0"}, None) in fake.calls
+    rpc.state["talking"] = True
+    rpc.ask_again()
+    assert ("PUSH_TO_TALK", {"active": False}, None) in fake.calls, "the mic stays open after a reconnect"
+    await until(lambda: fake.count("AUTHORIZE") == 3 and rpc.state["status"] == "ready")
+    granted["newer"] = [*granted["new"], rpcmod.MESSAGES]
+    base = base_handler(auth=lambda tok: {"user": ME, "scopes": granted[tok]}, authorize=lambda args: rpc.want({rpcmod.SOUNDS, rpcmod.MESSAGES}) or {"code": "abc"})
+    issue = lambda tok: (200, {"access_token": tok, "refresh_token": "r2", "expires_in": 604800, "scope": " ".join(granted[tok])})
+    tokens.answer = lambda form: issue("newer" if fake.count("AUTHORIZE") == 5 else "new")
+    rpc.ask_again()
+    await until(lambda: rpc.state["status"] == "ready" and rpc.state["messages"])
+    assert fake.count("AUTHORIZE") == 5, "what was added while the window was open is asked for next"
+    task.cancel()
+
     path = folder / "c.json"
     path.write_text(json.dumps({"access_token": "old", "refresh_token": "r1", "expires_at": time.time() + 120,
                                 "scope": "identify rpc", "client_id": "111"}))
@@ -347,10 +384,10 @@ async def main():
     plugin.config = {"notifications": True, "chat": True}
     plugin.lobbies, plugin.lobby_at = set(), 0
     rpc = plugin.rpc = discord.Rpc(Path(tempfile.mkdtemp()) / "t.json", None, plugin._changed, lambda *_: None)
-    rpc.transport = True
+    pipe = rpc.transport = type("Pipe", (), {"close": lambda self: None, "write": lambda self, data: None})()
     rpc.state.update(status="ready", user="Me", user_id=ME["id"])
     rpc.me = ME
-    rpc.granted = ["identify", "rpc", rpcmod.NOTIFS, rpcmod.MESSAGES]
+    rpc.granted = ["identify", "rpc", rpcmod.NOTIFS, rpcmod.MESSAGES, rpcmod.SOUNDS]
     calls, chan, reply = [], {}, {}
 
     async def cmd(name, args=None, evt=None, timeout=15):
@@ -494,6 +531,69 @@ async def main():
             pass
     assert sum(1 for c in calls if c[0] == "GET_SOUNDBOARD_SOUNDS") == 2, "unknown command asked again within 5 minutes"
     assert rpc.sounds_error_until - time.monotonic() > 200
+
+    host.deck["automations"] = [{"actions": [{"do": "flow.if", "then": [{"do": "discord.screenshare"}]}]}]
+    assert set(rpcmod.SHARE) <= plugin._extras(plugin._scan())
+    del host.deck["automations"]
+    assert not set(rpcmod.SHARE) & plugin._extras(plugin._scan())
+    rpc.granted += rpcmod.SHARE
+    await plugin.screenshare()
+    assert calls[-1][0] == "TOGGLE_SCREENSHARE"
+    rpc._event("SCREENSHARE_STATE_UPDATE", {"active": True})
+    assert pub()["sharing"]
+    rpc._event("SCREENSHARE_STATE_UPDATE", {"active": False})
+    assert not pub()["sharing"]
+    host.deck["pages"][0]["widgets"].append({"type": "discord.controls", "camera": True})
+    assert set(rpcmod.VIDEO) <= plugin._extras(plugin._scan())
+    host.deck["pages"][0]["widgets"].pop()
+    rpc.declined = {rpcmod.SOUNDS}
+    rpc._publish_scopes()
+    rpc.state["declined"] = [rpcmod.SOUNDS]
+    assert plugin.status()[0] == "warn" and "Discord soundboard" in plugin.status()[1], plugin.status()
+    rpc.declined, rpc.state["declined"] = set(), []
+    rpc.granted += rpcmod.VIDEO
+    rpc.granted.remove(rpcmod.VIDEO[1])
+    refused = await plugin.camera()
+    assert refused["errors"] and refused["client"][0]["do"] == "flow.fix" and rpc.restart.is_set(), refused
+    rpc.restart.clear()
+    rpc.transport = pipe
+    rpc.granted.append(rpcmod.VIDEO[1])
+    reply["TOGGLE_VIDEO"] = rpcmod.RpcError("Not authenticated or invalid scope", 4006)
+    assert (await plugin.camera())["client"] and rpc.renew, "Discord's own refusal asks again too"
+    rpc.restart.clear()
+    rpc.renew, rpc.transport = False, pipe
+    del reply["TOGGLE_VIDEO"]
+    await plugin.camera()
+    assert calls[-1][0] == "TOGGLE_VIDEO"
+    rpc._event("VIDEO_STATE_UPDATE", {"active": True})
+    assert pub()["camera"]
+    sent = []
+    reply["SET_VOICE_SETTINGS"] = reply["PUSH_TO_TALK"] = reply["SET_ACTIVITY"] = lambda args: sent.append(args) or {}
+    rpc._voice({"mute": False, "deaf": False, "noise_suppression": True, "mode": {"type": "VOICE_ACTIVITY"}})
+    await plugin.option("noise_suppression")
+    await plugin.device("input", "mic-2")
+    assert sent == [{"noise_suppression": False}, {"input": {"device_id": "mic-2"}}] and pub()["noise_suppression"], sent
+    try:
+        await plugin.talk()
+        raise AssertionError("push to talk is off")
+    except ValueError:
+        pass
+    rpc._voice({"mute": False, "deaf": False, "mode": {"type": "PUSH_TO_TALK"}})
+    await plugin.talk()
+    assert sent[-1] == {"active": True} and pub()["talking"]
+    await plugin.talk()
+    assert sent[-1] == {"active": False} and not pub()["talking"]
+    await plugin.talk()
+    rpc._voice({"mute": False, "deaf": False, "mode": {"type": "VOICE_ACTIVITY"}})
+    assert not rpc.state["talking"], "the Talk key stays lit once push to talk is off"
+    await plugin.show_status("a", "")
+    assert sent[-1]["activity"] == {"details": "a "}, sent[-1]
+    await plugin.show_status()
+    assert sent[-1]["activity"] is None
+    reply["CREATE_CHANNEL_INVITE"] = {"code": "abc"}
+    assert await rpc.invite() == "https://discord.gg/abc"
+    rpc._event("VOICE_CONNECTION_STATUS", {"state": "VOICE_CONNECTED", "last_ping": 23.4})
+    assert rpc.state["ping"] == 23
 
     rpc.names["555"] = "chat"
     reply["GET_CHANNEL"] = lambda args: {"name": {"g": "General", "t1": "chat", "t2": "dev"}[args["channel_id"]], "guild_id": "9", "messages": [

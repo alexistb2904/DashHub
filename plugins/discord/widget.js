@@ -489,6 +489,8 @@ function Controls({ w }) {
       <div class="dk-keys">
         ${key({ on: d.mute, icon: d.mute ? "mic-off" : "mic", label: t(d.mute ? "discord.mic_muted" : "discord.mute_text"), what: "discord.mute" })}
         ${key({ on: d.deaf, icon: d.deaf ? "headphones-off" : "headphones", label: t(d.deaf ? "discord.deafened" : "discord.deafen_text"), what: "discord.deafen" })}
+        ${w.camera && key({ on: !!d.camera, icon: "webcam", label: t("discord.camera"), what: "discord.camera" })}
+        ${w.share && key({ on: !!d.sharing, icon: "monitor", label: t("discord.share_screen"), what: "discord.screenshare" })}
         ${d.channel && key({ icon: "phone-off", label: t("discord.leave_voice"), what: "discord.leave" })}
       </div>
     </div>`;

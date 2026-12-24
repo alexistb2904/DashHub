@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Bu widget WebRTC kullanabilir ve herhangi bir sunucuya veri gönderebilir.",
   "editor.widget_rtc_off": "Bu widget için WebRTC kapalı.",
   "editor.widget_rtc_stop": "WebRTC'yi kapat",
-  "editor.widget_rtc_paste": "WebRTC kullanmak istiyor. WebRTC herhangi bir sunucuya veri gönderebilir. Sen widget ayarlarından izin verene kadar WebRTC kapalı kalır."
+  "editor.widget_rtc_paste": "WebRTC kullanmak istiyor. WebRTC herhangi bir sunucuya veri gönderebilir. Sen widget ayarlarından izin verene kadar WebRTC kapalı kalır.",
+  "editor.ask_permission_again": "Discord'a yeniden sor",
+  "editor.permission_asked": "PC'deki Discord'a bak ve Yetkilendir'e tıkla."
 }

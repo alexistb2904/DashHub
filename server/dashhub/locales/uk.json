@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Відкривається сам з 21:00 до 7:00.",
   "core.pack_family_hint": "Для планшета на стіні: події дня, погода й список покупок.",
   "core.pack_kitchen_hint": "Кілька таймерів, список покупок і радіо.",
-  "core.pack_rally": "Ралі"
+  "core.pack_rally": "Ралі",
+  "core.tpl_soundboard_hint": "Ваші власні звуки для дзвінків, а під ними мікрофон і музика.",
+  "core.tpl_discord_call": "Дзвінок у Discord",
+  "core.tpl_discord_call_hint": "Показуйте екран, вмикайте камеру та відтворюйте звуки, не виходячи з гри."
 }

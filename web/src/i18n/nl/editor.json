@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Deze widget mag WebRTC gebruiken en kan daarmee gegevens naar elke server sturen.",
   "editor.widget_rtc_off": "WebRTC staat uit voor deze widget.",
   "editor.widget_rtc_stop": "WebRTC uitzetten",
-  "editor.widget_rtc_paste": "Hij vraagt om WebRTC te gebruiken, waarmee gegevens naar elke server kunnen gaan. WebRTC blijft uit tot je het toestaat in de instellingen van de widget."
+  "editor.widget_rtc_paste": "Hij vraagt om WebRTC te gebruiken, waarmee gegevens naar elke server kunnen gaan. WebRTC blijft uit tot je het toestaat in de instellingen van de widget.",
+  "editor.ask_permission_again": "Discord opnieuw vragen",
+  "editor.permission_asked": "Kijk in Discord op de pc en klik op Autoriseren."
 }

@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Dieses Widget darf WebRTC nutzen und kann darüber Daten an jeden Server senden.",
   "editor.widget_rtc_off": "WebRTC ist für dieses Widget aus.",
   "editor.widget_rtc_stop": "WebRTC ausschalten",
-  "editor.widget_rtc_paste": "Es möchte WebRTC nutzen und könnte darüber Daten an jeden Server senden. WebRTC bleibt aus, bis du es in den Einstellungen des Widgets erlaubst."
+  "editor.widget_rtc_paste": "Es möchte WebRTC nutzen und könnte darüber Daten an jeden Server senden. WebRTC bleibt aus, bis du es in den Einstellungen des Widgets erlaubst.",
+  "editor.ask_permission_again": "Discord erneut fragen",
+  "editor.permission_asked": "Schau auf dem PC in Discord nach und klicke auf Autorisieren."
 }

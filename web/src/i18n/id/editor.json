@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Widget ini boleh memakai WebRTC dan bisa mengirim data ke server mana pun.",
   "editor.widget_rtc_off": "WebRTC dimatikan untuk widget ini.",
   "editor.widget_rtc_stop": "Matikan WebRTC",
-  "editor.widget_rtc_paste": "Widget ini meminta izin memakai WebRTC, yang bisa mengirim data ke server mana pun. WebRTC tetap mati sampai Anda mengizinkannya di pengaturan widget."
+  "editor.widget_rtc_paste": "Widget ini meminta izin memakai WebRTC, yang bisa mengirim data ke server mana pun. WebRTC tetap mati sampai Anda mengizinkannya di pengaturan widget.",
+  "editor.ask_permission_again": "Minta lagi ke Discord",
+  "editor.permission_asked": "Lihat Discord di PC dan klik Authorize."
 }

@@ -48,6 +48,7 @@ One key is a small picture of its own. Text never runs across the gap between tw
 | Discord server voice channels | The first channel | One channel per key, with the number of people in it | Joins the channel |
 | Discord channel messages | The last message | The author, then the message | None |
 | Discord soundboard | The first sound | One sound per key | Plays the sound |
+| Soundboard | The first sound | One sound per key | Plays the sound, or stops it while it plays |
 | Web page, Custom HTML, other extensions | An icon and a name | The same | None |
 
 In the library, a "Simplified" badge marks widgets that show less than on a screen, and "Not interactive" marks the ones that only show their name. Hover a widget to see how it will look on keys before you add it.

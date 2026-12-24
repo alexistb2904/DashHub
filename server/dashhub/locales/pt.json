@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Abre sozinho das 21h às 7h.",
   "core.pack_family_hint": "Para um tablet na parede: o dia, o clima e a lista de compras.",
   "core.pack_kitchen_hint": "Vários timers, a lista de compras e o rádio.",
-  "core.pack_rally": "Rali"
+  "core.pack_rally": "Rali",
+  "core.tpl_soundboard_hint": "Seus próprios sons para tocar nas chamadas, com o microfone e a música embaixo.",
+  "core.tpl_discord_call": "Chamada do Discord",
+  "core.tpl_discord_call_hint": "Compartilhe a tela, ligue a câmera e toque sons sem sair do jogo."
 }

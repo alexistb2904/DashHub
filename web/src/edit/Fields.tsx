@@ -13,6 +13,7 @@ import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
 import { InstallsField } from "./InstallsField";
+import { LevelsField } from "./LevelsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { fuzzy } from "./search";
@@ -314,8 +315,20 @@ export function visibleFields(all: Field[], values: Values) {
 	return all.filter((f) => f.kind !== "hidden" && (!f.when || shown(f.when)));
 }
 
-export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
+// A select with `sets` fills other fields, and becomes "custom" once one of them is changed by hand.
+export function withSets(fields: Field[], patch: Values): Values {
+	const out = { ...patch };
+	for (const f of fields) {
+		if (!f.sets) continue;
+		if (f.key in patch) Object.assign(out, f.sets[patch[f.key]]);
+		else if (Object.values(f.sets).some((set) => Object.keys(set).some((key) => key in patch))) out[f.key] = "custom";
+	}
+	return out;
+}
+
+export function Fields({ fields: all, values, onChange: send }: { fields: Field[]; values: Values; onChange: Change }) {
 	const fields = visibleFields(all, values);
+	const onChange: Change = (patch) => send(withSets(all, patch));
 	const advanced = fields.filter((f) => f.advanced);
 	return (
 		<div class="fields">
@@ -442,6 +455,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "gamelibs") return <GameLibrariesField field={f} value={Array.isArray(value) ? value : []} set={set} />;
 	if (f.kind === "gameedit") return <GameEditField field={f} />;
 	if (f.kind === "installs") return <InstallsField field={f} />;
+	if (f.kind === "levels") return <LevelsField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
 	if (f.kind === "devices") {
 		return (
 			<>
@@ -686,6 +700,25 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			</div>
 		);
 	}
+	if (f.renew) {
+		control = (
+			<div class="renew">
+				{control}
+				<button
+					type="button"
+					class="btn"
+					disabled={!value}
+					onClick={() =>
+						api("POST", f.renew!)
+							.then(() => say(t("editor.permission_asked")))
+							.catch((e) => say(e.message))
+					}>
+					<Icon name="refresh" size={16} />
+					{t("editor.ask_permission_again")}
+				</button>
+			</div>
+		);
+	}
 	return (
 		<div class="field">
 			{f.kind === "variant" || f.kind === "modes" ? (
@@ -864,7 +897,7 @@ function ModesField({ field: f, value, set }: { field: Field; value: string; set
 const SEARCH_DELAY = 300;
 const SEARCH_MIN = 2;
 
-function useRemote(field: Field, values: Values) {
+export function useRemote(field: Field, values: Values) {
 	const searching = (field.url ?? "").includes("{query}");
 	const min = field.min_chars ?? SEARCH_MIN;
 	const wait = field.debounce ?? SEARCH_DELAY;

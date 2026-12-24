@@ -50,7 +50,7 @@
 	"setup.the_device_didnt_answer_check_that": "Das Gerät hat nicht geantwortet. Prüfe, ob es eingeschaltet und im selben Netzwerk wie dieser PC ist, und versuch es dann noch einmal.",
 	"setup.opening": "Wird geöffnet …",
 	"setup.open_the_discord_developer_portal_and": "Öffne das Discord Developer Portal und melde dich mit deinem gewohnten Discord-Konto an. Das Portal gibt es nur auf Englisch, deshalb behalten die Buttons unten ihre englischen Namen.",
-	"setup.discord_intro": "Discord spricht nur mit Apps, die du selbst erstellst. Eine anzulegen ist kostenlos, dauert etwa zwei Minuten und braucht keinen Code. Öffne vorher Discord auf diesem PC und stell sicher, dass du angemeldet bist.",
+	"setup.discord_intro": "Discord möchte, dass du eine kleine eigene App erstellst, bevor DashHub sich verbinden kann. Das klingt technisch, aber du musst nur klicken und einfügen: kein Code, keine Kosten, etwa zwei Minuten. Öffne zuerst Discord auf diesem PC und folge dann den Schritten.",
 	"setup.discord_new_application": "Klicke oben rechts auf New Application. Gib DashHub als Namen ein, setz das Häkchen, um die Bedingungen zu akzeptieren, und klicke dann auf Create.",
 	"setup.discord_open_oauth2": "Klicke im Menü links auf OAuth2.",
 	"setup.open_the_editor": "Editor öffnen",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Möchtest du weitere Seiten hinzufügen?",
 	"setup.pages_lead": "Dieser Schritt ist optional. Die Seiten deiner Profile sind schon dabei, hier siehst du nur die anderen.",
 	"setup.other_activities": "Weitere Aktivitäten",
-	"setup.other_programs": "Weitere Programme"
+	"setup.other_programs": "Weitere Programme",
+	"setup.discord_later": "Discord zeigt dieses Fenster später vielleicht noch einmal, zum Beispiel wenn du eine Taste zum Bildschirmteilen, für die Kamera oder das Soundboard hinzufügst. Das ist normal: Discord fragt, bevor es etwas Neues erlaubt. Klicke auf Autorisieren."
 }

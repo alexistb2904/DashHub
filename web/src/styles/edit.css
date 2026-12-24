@@ -1472,6 +1472,82 @@ kbd {
 	border-top: 1px solid var(--line);
 }
 
+.su-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--accent-hi);
+	font-size: 13px;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--accent-hi) 40%, transparent);
+	text-underline-offset: 3px;
+}
+
+.su-link:hover {
+	text-decoration-color: var(--accent-hi);
+}
+
+.renew {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.renew > input {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.renew > .btn {
+	flex: none;
+}
+
+.su-guide {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.su-guide > p {
+	margin: 0;
+}
+
+.su-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 64ch;
+	margin: 0;
+	padding: 0;
+	counter-reset: su;
+	list-style: none;
+}
+
+.su-steps li {
+	position: relative;
+	min-height: 26px;
+	padding: 3px 0 0 40px;
+	font-size: 14px;
+	line-height: 1.5;
+	counter-increment: su;
+}
+
+.su-steps li::before {
+	content: counter(su);
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--raise);
+	color: var(--text);
+	font-size: 12px;
+	font-weight: 500;
+}
+
 .modal-foot .hint {
 	margin-right: auto;
 }

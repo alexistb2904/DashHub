@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Opens by itself from 9 pm to 7 am.",
   "core.pack_family_hint": "For a tablet on the wall: the day, the weather and the shopping list.",
   "core.pack_kitchen_hint": "Several timers, the shopping list and the radio.",
-  "core.pack_rally": "Rally"
+  "core.pack_rally": "Rally",
+  "core.tpl_soundboard_hint": "Your own sounds to play in your calls, with your mic and the music underneath.",
+  "core.tpl_discord_call": "Discord call",
+  "core.tpl_discord_call_hint": "Share your screen, turn on your camera and play sounds without leaving your game."
 }

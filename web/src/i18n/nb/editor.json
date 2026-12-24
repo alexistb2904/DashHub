@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "Denne widgeten kan bruke WebRTC og sende data til en hvilken som helst server.",
   "editor.widget_rtc_off": "WebRTC er slått av for denne widgeten.",
   "editor.widget_rtc_stop": "Slå av WebRTC",
-  "editor.widget_rtc_paste": "Den ber om å bruke WebRTC, som kan sende data til en hvilken som helst server. WebRTC er av til du tillater det i innstillingene til widgeten."
+  "editor.widget_rtc_paste": "Den ber om å bruke WebRTC, som kan sende data til en hvilken som helst server. WebRTC er av til du tillater det i innstillingene til widgeten.",
+  "editor.ask_permission_again": "Spør Discord igjen",
+  "editor.permission_asked": "Se på Discord på PC-en og klikk Autoriser."
 }

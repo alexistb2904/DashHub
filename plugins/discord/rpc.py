@@ -22,7 +22,11 @@ PORTAL = "https://discord.com/developers/applications/{}/oauth2"
 BASE = ["identify", "rpc"]
 NOTIFS = "rpc.notifications.read"
 MESSAGES = "messages.read"
-EXTRAS = (NOTIFS, MESSAGES)  # asked for only while the matching setting is on
+SOUNDS = "rpc.voice.write"  # "rpc" alone lists the sounds, but Discord wants both to play one
+SHARE = ("rpc.screenshare.read", "rpc.screenshare.write")
+VIDEO = ("rpc.video.read", "rpc.video.write")
+OPTIONS = ("noise_suppression", "echo_cancellation", "automatic_gain_control")
+EXTRAS = (NOTIFS, MESSAGES, SOUNDS, *SHARE, *VIDEO)  # asked for only while something in the deck needs it
 SPEAKING = ("SPEAKING_START", "SPEAKING_STOP")
 VOICE_EVENTS = ["VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", *SPEAKING]
 MESSAGE_EVENTS = ["MESSAGE_CREATE", "MESSAGE_UPDATE", "MESSAGE_DELETE"]
@@ -30,6 +34,7 @@ VOICE_TYPES = (2, 13)  # voice, stage
 TEXT_TYPES = (0, 5)  # text, announcement
 KEEP = 40
 FOLLOW_MAX = 25  # channels whose new messages Discord sends us, oldest dropped first
+ASK_AGAIN = 10  # a press this many seconds after the window opened opens it again
 AUTH_WAIT = 120  # seconds Discord's approval window stays open
 REFRESH_BEFORE = 300  # refresh the token this many seconds before it expires
 REFUSED_RETRY = 2  # after a refusal: how soon the idle connection is opened again
@@ -55,6 +60,10 @@ class RpcError(RuntimeError):
     def __init__(self, message, code=0):
         super().__init__(message)
         self.code = code
+
+
+class NeedsApproval(RuntimeError):
+    """Discord has to be asked for a permission before this can work."""
 
 
 class LoginRefused(Exception):
@@ -174,7 +183,7 @@ class Discord:
                 self.declined.add(MESSAGES)  # declined with an older version: not asked again on upgrade
         self.state = {"status": "no_app", "mute": False, "deaf": False, "ptt": False, "ptt_nokey": False, "input": 100,
                       "output": 100, "channel": None, "members": [], "channels": {}, "messages": False,
-                      "notifications": False, "declined": []}
+                      "notifications": False, "declined": [], "sharing": False, "camera": False, "talking": False, "ping": None, **dict.fromkeys(OPTIONS, False)}
         self.transport = None
         self._writer = None  # the unix socket's StreamWriter: it has to stay referenced while the connection is in use
         self.pending = {}
@@ -183,13 +192,15 @@ class Discord:
         self.speaking_for = None
         self.me = {}
         self.granted = []
-        self.extras = set()
+        self.extras, self.asked = set(), set()
         self.refused_for = None
         self.failures = 0
         self.logged_in = False
         self.notes_on = False
         self.ptt_key = True
         self.watched = []
+        self.activity = None
+        self.renew, self.opened_at = False, 0
         self.followed = []
         self.names = {}
         self.sound_list, self.sounds_at, self.sounds_error, self.sounds_error_until = [], 0, None, 0
@@ -243,8 +254,25 @@ class Discord:
 
     def reconnect(self):
         self.restart.set()
-        if self.transport:
-            self.transport.close()
+        self.close()
+
+    def close(self):
+        if not self.transport:
+            return
+        if self.state["talking"]:  # or the mic could stay open with nothing left to close it
+            self._send(1, {"cmd": "PUSH_TO_TALK", "args": {"active": False}, "nonce": str(uuid.uuid4())})
+            self.state["talking"] = False
+        self.transport.close()
+        self.transport = None  # a command sent from here on fails at once instead of waiting for an answer
+
+    def ask_again(self):
+        """Shows Discord's window again for everything the deck needs, even what was declined."""
+        if self.state["status"] in ("no_app", "closed", "error"):
+            raise NotRunning(tr("discord.discord_is_not_running"))
+        self.declined.clear()
+        self.refused_for = None
+        self.renew = True
+        self.reconnect()
 
     def _set(self, **changes):
         self.state.update(changes)
@@ -266,7 +294,7 @@ class Discord:
         return any(s not in self.granted for s in self.wanted_scopes())
 
     def want(self, extras):
-        extras = {s for s in extras if s in EXTRAS}
+        extras = {s for s in extras if s in EXTRAS} | self.asked
         if extras == self.extras:
             return
         self.extras = extras
@@ -277,6 +305,25 @@ class Discord:
             self.reconnect()
         else:
             self._publish_scopes()
+
+    def allow(self, *scopes):
+        """Raises until Discord granted these. Using the feature is a way to be asked again after a refusal."""
+        if self.state["status"] not in ("ready", "need_auth") or all(s in self.granted for s in scopes):
+            return
+        if self.state["status"] == "ready":
+            self.asked |= set(scopes)
+            self.extras = self.extras | self.asked
+            self.declined -= set(scopes)
+            self.reconnect()
+        elif time.monotonic() - self.opened_at > ASK_AGAIN:
+            self.ask_again()
+        raise NeedsApproval(tr("discord.accept_in_discord"))
+
+    def _in_call(self, *scopes):
+        if self.state["status"] == "need_auth" or self.channel_id:
+            self.allow(*scopes)
+        if not self.channel_id:
+            raise RuntimeError(tr("discord.not_in_a_voice_channel"))
 
     def _publish_scopes(self):
         self.wanted_scopes()
@@ -330,7 +377,7 @@ class Discord:
         self.rooms.clear()
         self.room_asked.clear()
         self._fail_pending()
-        self._set(channel=None, members=[], messages=False, notifications=False)
+        self._set(channel=None, members=[], messages=False, notifications=False, sharing=False, camera=False, talking=False, ping=None)
 
     def _fail_pending(self):
         for fut in self.pending.values():
@@ -385,10 +432,23 @@ class Discord:
                 except Exception:
                     pass
             self._voice(await self.cmd("GET_VOICE_SETTINGS"), quiet=True)
+            if self.needs_login():  # something new was added while the window was open
+                return self.reconnect()
             self._publish_scopes()
             self._set(status="ready", error=None, user=user.get("global_name") or user.get("username"), user_id=user.get("id"))
             await self.sync_notes()
             await self._channel()
+            for evt, scope in (("SCREENSHARE_STATE_UPDATE", SHARE[0]), ("VIDEO_STATE_UPDATE", VIDEO[0]), ("VOICE_CONNECTION_STATUS", "rpc")):
+                if scope in self.granted:
+                    try:
+                        await self.cmd("SUBSCRIBE", evt=evt)
+                    except Exception:
+                        pass
+            if self.activity:
+                try:
+                    await self._show_activity()
+                except RpcError as e:
+                    print("discord: could not show the status again:", e, flush=True)
             await self.watch(self.watched)
             await reading
         finally:
@@ -396,6 +456,8 @@ class Discord:
 
 
     def _send(self, op, payload):
+        if not self.transport:
+            return
         data = json.dumps(payload).encode()
         self.transport.write(struct.pack("<II", op, len(data)) + data)
 
@@ -478,6 +540,7 @@ class Discord:
 
     async def _login(self, extras):
         """AUTHORIZE (the approval window) → PKCE token exchange → AUTHENTICATE."""
+        self.opened_at = time.monotonic()
         self._set(status="need_auth")
         verifier, challenge = pkce()
         args = {"client_id": self.creds["client_id"], "response_type": "code", "scopes": BASE + list(extras),
@@ -508,7 +571,8 @@ class Discord:
         wanted = self.wanted_scopes()
         tok = self._load()
         user = None
-        if tok and any(s not in (tok.get("scope") or "").split() for s in wanted):
+        renew, self.renew = self.renew, False
+        if tok and (renew or any(s not in (tok.get("scope") or "").split() for s in wanted)):
             try:
                 user = await self._login(wanted)
             except LoginRefused as e:
@@ -545,10 +609,13 @@ class Discord:
             changes["ptt"] = mode.get("type") == "PUSH_TO_TALK"
             if "shortcut" in mode:
                 self.ptt_key = isinstance(mode["shortcut"], list) and len(mode["shortcut"]) > 0
+            if not changes["ptt"]:
+                changes["talking"] = False
             changes["ptt_nokey"] = changes["ptt"] and not self.ptt_key
         for side in ("input", "output"):
             if isinstance(settings.get(side), dict) and "volume" in settings[side]:
                 changes[side] = round(settings[side]["volume"])
+        changes.update({o: bool(settings[o]) for o in OPTIONS if o in settings})
         self.state.update(changes)
         if not quiet:
             self.on_change()
@@ -593,6 +660,11 @@ class Discord:
             self.channel_id = new_id
             self.speaking_for = new_id
             self.sounds_at = 0
+            if self.state["talking"]:
+                try:
+                    await self.talk(False)
+                except Exception:
+                    self.state["talking"] = False
         self.guild_id = chan.get("guild_id") if chan else None
         talking = {m["id"] for m in self.state["members"] if m["speaking"]} if same else set()
         members = [self._member(v) for v in chan.get("voice_states", [])] if chan else []
@@ -748,10 +820,52 @@ class Discord:
         return self.sound_list
 
     async def play_sound(self, sound_id, guild_id=None):
+        if self.state["status"] == "need_auth" or self.channel_id:
+            self.allow(SOUNDS)
         if not self.channel_id:
             raise RuntimeError(tr("discord.join_a_voice_channel_to_play_sounds"))
         # Discord lists its own sounds with guild_id "0" and wants that back, or it answers "Invalid Sound."
         await self.cmd("PLAY_SOUNDBOARD_SOUND", {"sound_id": str(sound_id), "guild_id": str(guild_id or "0")})
+
+    async def share(self):
+        """Stops the current share. Without one, Discord shares the game it detects, or opens its own picker."""
+        self._in_call(*SHARE)
+        await self.cmd("TOGGLE_SCREENSHARE")
+
+    async def camera(self):
+        self._in_call(*VIDEO)
+        await self.cmd("TOGGLE_VIDEO")
+
+    async def talk(self, on):
+        """Holds Discord's push to talk down, or lets it go."""
+        if on:
+            self._in_call(SOUNDS)
+        await self.cmd("PUSH_TO_TALK", {"active": on})
+        self._set(talking=on)
+
+    async def set_option(self, option):
+        if option not in OPTIONS:
+            raise ValueError(option)
+        await self.cmd("SET_VOICE_SETTINGS", {option: not self.state[option]})
+
+    async def devices(self, side):
+        found = (await self.cmd("GET_VOICE_SETTINGS") or {}).get(side) or {}
+        return [d for d in found.get("available_devices") or [] if d.get("id")]
+
+    async def set_device(self, side, device):
+        await self.cmd("SET_VOICE_SETTINGS", {side: {"device_id": device}})
+
+    async def invite(self):
+        self._in_call()
+        return "https://discord.gg/" + (await self.cmd("CREATE_CHANNEL_INVITE", {"channel_id": self.channel_id, "max_age": 86400}))["code"]
+
+    async def set_activity(self, details, state):
+        # Discord refuses a line of one character.
+        self.activity = {k: v[:128].ljust(2) for k, v in (("details", details), ("state", state)) if v} or None
+        await self._show_activity()
+
+    async def _show_activity(self):
+        await self.cmd("SET_ACTIVITY", {"pid": os.getpid(), "activity": self.activity})
 
     async def select_text(self, channel_id):
         await self.cmd("SELECT_TEXT_CHANNEL", {"channel_id": channel_id})
@@ -777,6 +891,14 @@ class Discord:
                 return
             talking = evt == "SPEAKING_START"
             self._set(members=[{**m, "speaking": talking} if m["id"] == data.get("user_id") else m for m in members])
+        elif evt == "SCREENSHARE_STATE_UPDATE":
+            self._set(sharing=bool(data.get("active")))
+        elif evt == "VIDEO_STATE_UPDATE":
+            self._set(camera=bool(data.get("active")))
+        elif evt == "VOICE_CONNECTION_STATUS":
+            ping = round(data.get("last_ping") or 0) if data.get("state") == "VOICE_CONNECTED" else None
+            if ping != self.state["ping"]:
+                self._set(ping=ping)
         elif evt == "NOTIFICATION_CREATE":
             if NOTIFS in self.extras:
                 self.on_notification("Discord", data.get("title") or "Discord", data.get("body") or "")

@@ -658,5 +658,7 @@
   "editor.widget_rtc_on": "이 위젯은 WebRTC를 쓸 수 있고, WebRTC로 어떤 서버에든 데이터를 보낼 수 있어요.",
   "editor.widget_rtc_off": "이 위젯에서는 WebRTC가 꺼져 있어요.",
   "editor.widget_rtc_stop": "WebRTC 끄기",
-  "editor.widget_rtc_paste": "WebRTC를 사용하려고 해요. WebRTC로는 어떤 서버에든 데이터를 보낼 수 있어요. 위젯 설정에서 허용하기 전까지 WebRTC는 꺼져 있어요."
+  "editor.widget_rtc_paste": "WebRTC를 사용하려고 해요. WebRTC로는 어떤 서버에든 데이터를 보낼 수 있어요. 위젯 설정에서 허용하기 전까지 WebRTC는 꺼져 있어요.",
+  "editor.ask_permission_again": "Discord에 다시 요청",
+  "editor.permission_asked": "PC에서 Discord를 확인하고 승인을 클릭하세요."
 }

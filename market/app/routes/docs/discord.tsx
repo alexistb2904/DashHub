@@ -45,10 +45,12 @@ export default function DiscordGuide() {
 		<DocPage
 			crumb="Link Discord"
 			title="Link Discord"
-			lede="Discord only lets apps you create yourself see your voice channel and control your mic. So you make a small app for DashHub. It's free, takes about two minutes and needs no code."
+			lede="Discord wants you to create a small app of your own before DashHub can connect. It sounds technical, but you only click and paste. There is no code, nothing to pay, and you do it once, in about two minutes."
 			toc={[
 				["before", "Before you start"],
 				["steps", "The steps"],
+				["can", "What you can do"],
+				["again", "When Discord asks again"],
 				["trouble", "If something goes wrong"],
 				["privacy", "What stays on your PC"],
 			]}
@@ -96,8 +98,44 @@ export default function DiscordGuide() {
 						</li>
 					</ol>
 					<p>
-						That's it. Add the Discord voice widget to a page and it shows who's in your channel. If you also follow text channels, Discord asks once more, the first
-						time, for permission to read messages.
+						That's it. You can ignore everything else on the Discord page: there are no permission boxes to tick.
+					</p>
+
+					<h2 id="can">What you can do</h2>
+					<p>
+						In the editor, add a ready-made page such as <strong>Discord voice</strong> or <strong>Discord call</strong>, or pick the widgets and buttons you want:
+					</p>
+					<ul>
+						<li>
+							<strong>See your call</strong>: who is in your voice channel, who is talking, and a volume for each person.
+						</li>
+						<li>
+							<strong>Control your mic</strong>: mute, deafen, noise suppression, push to talk, and which mic or headset Discord uses.
+						</li>
+						<li>
+							<strong>Share your screen or turn on your camera</strong>: one button each, lit while it is on. If Discord detects no game, it opens its own window on the PC so you can pick what to share.
+						</li>
+						<li>
+							<strong>Play sounds</strong>: Discord's soundboard, or your own files with DashHub's Soundboard.
+						</li>
+						<li>
+							<strong>Read and be notified</strong>: the text channels you pick, and Discord's notifications.
+						</li>
+						<li>
+							<strong>Move around</strong>: see who is in a server's voice channels, join one, leave, or create an invite to your call.
+						</li>
+						<li>
+							<strong>Show a status</strong>: a short text on your Discord profile.
+						</li>
+					</ul>
+					<p>DashHub can't show what other people share in the call, because Discord doesn't give it to other apps.</p>
+
+					<h2 id="again">When Discord asks again</h2>
+					<p>
+						Discord shows its window again when you add something new, such as the soundboard, a screen share button, a camera button or a channel to read. That's normal: it
+						asks before allowing it. Click <strong>Authorize</strong>. If you click <strong>Cancel</strong>, everything else keeps working, and pressing the button or the
+						sound once more brings the window back. You can also click <strong>Ask Discord again</strong> next to the Application ID, under{" "}
+						<strong>Extensions → Discord</strong>. That is the quickest way after an update.
 					</p>
 
 					<h2 id="trouble">If something goes wrong</h2>
@@ -122,8 +160,15 @@ export default function DiscordGuide() {
 						<strong>Public Client</strong> is off, Discord asks you to approve DashHub again about once a week, and the Discord status in DashHub links to the page
 						where you turn it on.
 					</p>
+					<h3>A sound answers "Not authenticated or invalid scope"</h3>
+					<p>
+						Older versions of DashHub didn't ask for the permission to play sounds. Update DashHub, click <strong>Ask Discord again</strong> under{" "}
+						<strong>Extensions → Discord</strong>, then <strong>Authorize</strong> in the window Discord opens. You have nothing to tick in the developer portal.
+					</p>
 					<h3>I clicked Cancel instead of Authorize</h3>
-					<p>Save the Discord settings in DashHub again. Discord shows the window a second time.</p>
+					<p>
+						Click <strong>Ask Discord again</strong> under <strong>Extensions → Discord</strong>. Discord shows the window a second time.
+					</p>
 					<h3>Still stuck?</h3>
 					<p>
 						Look at the other <Link to="/docs/faq">questions and answers</Link>, or <a href="https://github.com/alexistb2904/DashHub/issues">open an issue on GitHub</a>{" "}
@@ -132,7 +177,7 @@ export default function DiscordGuide() {
 
 					<h2 id="privacy">What stays on your PC</h2>
 					<p>
-						Your Client ID and your Discord login are saved on your PC only. You approve once, and DashHub stays connected after a restart. DashHub talks to the
+						Your Client ID and your Discord login are saved on your PC only. DashHub asks only for the permissions of the features you use. You approve once, and DashHub stays connected after a restart. DashHub talks to the
 						Discord app on the same PC and never sends any of this to this site.
 					</p>
 		</DocPage>

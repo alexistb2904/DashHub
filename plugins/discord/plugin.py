@@ -1,4 +1,6 @@
 import asyncio
+import functools
+import json
 import os
 import sys
 import time
@@ -8,7 +10,7 @@ from aiohttp import web
 from dashhub import tiles, xdg
 from dashhub.api import Plugin, action, control, field, slider
 
-from .rpc import MESSAGES, NOTIFS, TEXT_TYPES, VOICE_TYPES, Discord as Rpc
+from .rpc import MESSAGES, NOTIFS, OPTIONS, SHARE, SOUNDS, TEXT_TYPES, VIDEO, VOICE_TYPES, Discord as Rpc, NeedsApproval, RpcError
 
 LOCAL = {"127.0.0.1", "::1"}
 STATUS = {
@@ -17,6 +19,9 @@ STATUS = {
     "need_auth": "discord.discord_is_waiting_for_your_approval",
     "closed": "discord.discord_is_closed_trying_again_in",
 }
+# What asks for a permission of its own, and the name it goes by when Discord says no
+NEEDS = {"discord.play_sound": ((SOUNDS,), "discord.discord_soundboard"), "discord.talk": ((SOUNDS,), "discord.talk"),
+         "discord.screenshare": (SHARE, "discord.share_screen"), "discord.camera": (VIDEO, "discord.camera")}
 LOBBY_EVERY = 10
 FAVORITES_MAX = 30
 HELP = "discord.create_an_application_at_discord_com"
@@ -31,6 +36,24 @@ EVERY = field("every", "discord.seconds_on_each_channel", kind="number", default
 SOUND = field("sound", "discord.sound", kind="remote", url="/p/discord/sounds", help="discord.sound_help")
 
 
+def asks(fn):
+    """A permission Discord has not given opens a sheet on the screen that says what to do, instead of only an error."""
+    @functools.wraps(fn)
+    async def wrapper(self, *args, **kwargs):
+        try:
+            return await fn(self, *args, **kwargs)
+        except NeedsApproval as e:
+            text = str(e)
+        except RpcError as e:
+            if "scope" not in str(e).lower():
+                raise
+            self.rpc.ask_again()
+            text = self.t("discord.accept_in_discord")
+        return {"errors": [text], "client": [{"do": "flow.fix", "icon": "discord", "title": self.t("discord.discord_needs_your_ok"),
+                                              "text": text, "label": self.t("discord.ask_again")}]}
+    return wrapper
+
+
 class Discord(Plugin):
     id = "discord"
     name = "discord.discord"
@@ -40,7 +63,7 @@ class Discord(Plugin):
     retired = ("client_secret",)  # PKCE needs no secret
     interval = 5
     settings = [
-        field("client_id", "discord.application_id_client_id", help=HELP, required=True),
+        field("client_id", "discord.application_id_client_id", help=HELP, required=True, renew="/p/discord/authorize"),
         field("hide_self", "discord.hide_me_from_the_voice_channel_list", kind="bool", default=False, quick=True),
         field("notifications", "discord.show_discord_notifications", kind="bool", default=True, help="discord.show_discord_notifications_help"),
         field("chat", "discord.read_channel_messages", kind="bool", default=True, help="discord.read_channel_messages_help"),
@@ -64,8 +87,11 @@ class Discord(Plugin):
                 ["compact", "discord.chat_compact"], ["latest", "discord.chat_latest"]]),
             field("media", "discord.show_images_videos_and_link_previews", kind="bool", default=True),
         ]),
-        dict(type="discord.controls", may=["discord.mute", "discord.deafen", "discord.leave"], label="discord.voice_controls",
-             icon="mic", w=6, h=3, fields=[]),
+        dict(type="discord.controls", may=["discord.mute", "discord.deafen", "discord.leave", "discord.camera", "discord.screenshare"], label="discord.voice_controls",
+             icon="mic", w=6, h=3, fields=[
+                 field("camera", "discord.camera_key", kind="bool", default=False),
+                 field("share", "discord.share_key", kind="bool", default=False),
+             ]),
         dict(type="discord.lobby", may=["discord.join"], label="discord.server_voice_channels", icon="group", w=6, h=6, fields=[
             GUILD,
             field("favorites", "discord.pinned_channels", kind="remote", multi=True, url="/p/discord/channels?kind=voice&guild={guild}",
@@ -88,8 +114,7 @@ class Discord(Plugin):
 
     async def stop(self):
         self.task.cancel()
-        if self.rpc.transport:
-            self.rpc.transport.close()
+        self.rpc.close()
 
     async def configure(self):
         self.rpc.configure(self.config.get("client_id"))
@@ -98,6 +123,8 @@ class Discord(Plugin):
 
     def _scan(self):
         out = {"chat": False, "call": False, "texts": [], "lobbies": set(), "pinned": [], "sounds": False}
+        deck = json.dumps(getattr(self.host, "deck", None))
+        out["uses"] = {do for do in NEEDS if f'"{do}"' in deck}
         for w in tiles.every(getattr(self.host, "deck", None)):
             kind = w.get("type")
             if kind == "discord.channel":
@@ -111,11 +138,15 @@ class Discord(Plugin):
                 out["pinned"] += [c["value"] for c in w.get("favorites") or []][:FAVORITES_MAX]
             elif kind == "discord.soundboard":
                 out["sounds"] = True
+                out["uses"].add("discord.play_sound")
+            elif kind == "discord.controls":
+                out["uses"].update(do for key, do in (("camera", "discord.camera"), ("share", "discord.screenshare")) if w.get(key))
         return out
 
     def _extras(self, scan):
         return ({NOTIFS} if self.config.get("notifications", True) else set()) | \
-            ({MESSAGES} if self.config.get("chat", True) and scan["chat"] else set())
+            ({MESSAGES} if self.config.get("chat", True) and scan["chat"] else set()) | \
+            {s for do in scan["uses"] for s in NEEDS[do][0]}
 
     def _uses(self, *words):
         usage = getattr(self.host, "usage", None)
@@ -126,6 +157,8 @@ class Discord(Plugin):
         state["input_ratio"], state["output_ratio"] = state["input"] / 100, state["output"] / 100
         me, rings = state.get("user_id"), self._uses("discord.voice", "discord.controls", "members", "speaking")
         state["channel_id"] = self.rpc.channel_id
+        if not self._uses("ping"):
+            state["ping"] = None
         state["guild_id"] = self.rpc.guild_id
         if state["channel"] == "":
             state["channel"] = ", ".join(m["name"] for m in state["members"] if m["id"] != me) or self.t("discord.call")
@@ -181,6 +214,9 @@ class Discord(Plugin):
                 tail += " " + self.t("discord.discord_refused_access_to_notifications")
             if tail:
                 tail += " " + self.t("discord.turn_the_setting_off_and_on")
+            refused = [self.t(name) for do, (scopes, name) in NEEDS.items() if do in self._scan()["uses"] and any(s in declined for s in scopes)]
+            if refused:
+                tail += " " + self.t("discord.refused_permissions", names=", ".join(refused))
             if self.rpc.renewal_refused:
                 tail += " " + self.t("discord.turn_on_public_client", url=self.rpc.portal())
             return "warn" if tail else "ok", self.t("discord.connected_as_user", user=state.get("user")) + tail
@@ -190,7 +226,8 @@ class Discord(Plugin):
 
 
     def routes(self):
-        return [("GET", "guilds", self.list_guilds), ("GET", "channels", self.list_channels), ("GET", "sounds", self.list_sounds)]
+        return [("GET", "guilds", self.list_guilds), ("GET", "channels", self.list_channels), ("GET", "sounds", self.list_sounds),
+                ("GET", "devices", self.list_devices), ("POST", "authorize", self.authorize)]
 
     async def list_guilds(self, req):
         if req.remote not in LOCAL:
@@ -215,6 +252,24 @@ class Discord(Plugin):
             raise web.HTTPServiceUnavailable(text=self.t("discord.discord_is_not_responding_error", error=e))
         return web.json_response([{"value": c["id"], "label": c["name"], **({"group": name} if name else {})}
                                   for c in channels if c.get("type") in kinds])
+
+    async def authorize(self, req):
+        if req.remote not in LOCAL:
+            raise web.HTTPForbidden()
+        try:
+            self.rpc.ask_again()
+        except ConnectionError as e:
+            raise web.HTTPServiceUnavailable(text=str(e))
+        return web.json_response({"ok": True})
+
+    async def list_devices(self, req):
+        if req.remote not in LOCAL:
+            raise web.HTTPForbidden()
+        try:
+            devices = await self.rpc.devices("output" if req.query.get("side") == "output" else "input")
+        except Exception as e:
+            raise web.HTTPServiceUnavailable(text=self.t("discord.discord_is_not_responding_error", error=e))
+        return web.json_response([{"value": d["id"], "label": d.get("name") or d["id"]} for d in devices])
 
     async def list_sounds(self, req):
         if req.remote not in LOCAL:
@@ -251,6 +306,51 @@ class Discord(Plugin):
     async def leave(self):
         await self.rpc.leave()
 
+    @action("screenshare", "discord.start_or_stop_screen_share", icon="monitor", short="discord.share_screen", active="discord.sharing")
+    @asks
+    async def screenshare(self):
+        await self.rpc.share()
+
+    @action("camera", "discord.turn_camera_on_or_off", icon="webcam", short="discord.camera", active="discord.camera")
+    @asks
+    async def camera(self):
+        await self.rpc.camera()
+
+    @action("talk", "discord.open_or_close_the_mic", icon="mic", short="discord.talk", active="discord.talking")
+    @asks
+    async def talk(self):
+        if not self.rpc.state["ptt"] and not self.rpc.state["talking"]:
+            raise ValueError(self.t("discord.turn_on_push_to_talk_first"))
+        await self.rpc.talk(not self.rpc.state["talking"])
+
+    @action("option", "discord.turn_a_voice_option_on_or_off", icon="mic", active="discord.{option}", fields=[
+        field("option", "discord.voice_option", kind="select", default=OPTIONS[0], choices=[[o, f"discord.{o}"] for o in OPTIONS])])
+    async def option(self, option=OPTIONS[0]):
+        await self.rpc.set_option(option)
+
+    @action("device", "discord.change_the_mic_or_headset", icon="headphones", fields=[
+        field("side", "discord.input_or_output", kind="select", default="output",
+              choices=[["input", "discord.discord_mic"], ["output", "discord.discord_output"]]),
+        field("device", "discord.device", kind="remote", url="/p/discord/devices?side={side}")])
+    async def device(self, side="output", device=""):
+        if not device:
+            raise ValueError(self.t("discord.pick_a_device"))
+        await self.rpc.set_device("input" if side == "input" else "output", device)
+
+    @action("invite", "discord.create_an_invite", icon="user-add", short="discord.invite")
+    async def invite(self):
+        link = await self.rpc.invite()
+        try:
+            await self.host.run([{"do": "clipboard.copy", "text": link}])
+        except Exception:
+            pass  # the clipboard extension may be off: the notification has the link
+        self.notify(self.t("discord.invite"), link)
+
+    @action("status", "discord.show_a_status", icon="edit", short="discord.status", fields=[
+        field("text", "discord.status_text", help="discord.status_help"), field("line", "discord.status_line")])
+    async def show_status(self, text="", line=""):
+        await self.rpc.set_activity(str(text or "").strip(), str(line or "").strip())
+
     @action("open_call", "discord.open_the_call_in_discord", icon="discord", short="discord.open_the_call")
     async def open_call(self):
         if not self.rpc.channel_id:
@@ -274,6 +374,7 @@ class Discord(Plugin):
         await self.rpc.join(channel)
 
     @action("play_sound", "discord.play_a_soundboard_sound", icon="music", short="discord.discord_sound", fields=[SOUND])
+    @asks
     async def soundboard_play(self, sound=""):
         guild, _, sound_id = str(sound or "").rpartition(":")
         if not sound_id.isdigit():

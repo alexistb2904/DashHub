@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "S'ouvre tout seul de 21 h à 7 h.",
   "core.pack_family_hint": "Pour une tablette au mur : la journée, la météo et la liste de courses.",
   "core.pack_kitchen_hint": "Plusieurs minuteurs, la liste de courses et la radio.",
-  "core.pack_rally": "Rallye"
+  "core.pack_rally": "Rallye",
+  "core.tpl_soundboard_hint": "Tes propres sons à jouer dans tes appels, avec ton micro et la musique en dessous.",
+  "core.tpl_discord_call": "Appel Discord",
+  "core.tpl_discord_call_hint": "Partage ton écran, allume ta caméra et joue des sons sans quitter ton jeu."
 }

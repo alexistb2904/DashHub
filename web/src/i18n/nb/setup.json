@@ -27,7 +27,7 @@
 	"setup.only_change_the_port_if_it": "Bytt bare porten hvis den kolliderer med en annen app. DashHub vil starte på nytt ved slutten av oppsettet.",
 	"setup.search_again": "Søk på nytt",
 	"setup.get_started": "Kom i gang",
-	"setup.in_oauth2_add_the_redirect_url": "Rull til Omdirigeringer og klikk på Legg til viderekobling. Skriv {url} i boksen, og klikk deretter på Lagre endringer i linjen som vises nederst.",
+	"setup.in_oauth2_add_the_redirect_url": "Rull til Redirects og klikk på Add Redirect. Skriv {url} i boksen, og klikk deretter på Save Changes i linjen som vises nederst.",
 	"setup.dashhub_looks_for_cast_devices": "DashHub ser etter Google Cast-enheter på nettverket ditt. Velg en med en skjerm, og vis deretter siden på den for å sjekke at alt fungerer.",
 	"setup.discord_then_opens_a_window_on": "Når ID-en er limt inn, lagres den av seg selv. Et Discord-vindu åpnes så på denne PC-en og spør om DashHub kan koble til: klikk Autoriser.",
 	"setup.discord_full_guide": "Sitter fast? Den fullstendige veiledningen på nettstedet forklarer hvert trinn og hvordan du løser vanlige problemer.",
@@ -50,8 +50,8 @@
 	"setup.the_device_didnt_answer_check_that": "Enheten svarte ikke. Sjekk at den er på og på samme nettverk som denne PC-en, og prøv på nytt.",
 	"setup.opening": "Åpner...",
 	"setup.open_the_discord_developer_portal_and": "Åpne Discord-utviklerportalen og logg på med din vanlige Discord-konto. Portalen er kun på engelsk, så knappene nedenfor beholder sine engelske navn.",
-	"setup.discord_intro": "Discord snakker kun med apper du lager selv. Å lage en er gratis, tar omtrent to minutter og trenger ingen kode. Før du starter, åpne Discord på denne PC-en og sørg for at du er logget på.",
-	"setup.discord_new_application": "Klikk på Ny applikasjon øverst til høyre. Skriv inn DashHub som navn, merk av i boksen for å godta vilkårene, og klikk deretter på Opprett.",
+	"setup.discord_intro": "Discord vil at du lager en liten egen app før DashHub kan koble til. Det høres teknisk ut, men du skal bare klikke og lime inn: ingen kode, ingenting å betale, rundt to minutter. Åpne Discord på denne PC-en først, og følg deretter trinnene.",
+	"setup.discord_new_application": "Klikk på New Application øverst til høyre. Skriv inn DashHub som navn, merk av i boksen for å godta vilkårene, og klikk deretter på Create.",
 	"setup.discord_open_oauth2": "I menyen til venstre klikker du OAuth2.",
 	"setup.open_the_editor": "Åpne editoren",
 	"setup.open_the_portal": "Åpne portalen",
@@ -303,5 +303,6 @@
 	"setup.pages_title": "Vil du legge til flere sider?",
 	"setup.pages_lead": "Dette trinnet er valgfritt. Sidene i profilene dine er allerede med, så her vises bare de andre.",
 	"setup.other_activities": "Andre aktiviteter",
-	"setup.other_programs": "Andre programmer"
+	"setup.other_programs": "Andre programmer",
+	"setup.discord_later": "Discord kan vise dette vinduet igjen senere, for eksempel når du legger til en tast for skjermdeling, kamera eller lydplanken. Det er normalt: Discord spør før noe nytt tillates. Klikk Autoriser."
 }

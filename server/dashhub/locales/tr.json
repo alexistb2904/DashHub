@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "21.00 ile 07.00 arasında kendiliğinden açılır.",
   "core.pack_family_hint": "Duvardaki bir tablet için: günün planı, hava durumu ve alışveriş listesi.",
   "core.pack_kitchen_hint": "Birkaç zamanlayıcı, alışveriş listesi ve radyo.",
-  "core.pack_rally": "Ralli"
+  "core.pack_rally": "Ralli",
+  "core.tpl_soundboard_hint": "Aramalarında çalacağın kendi seslerin, altında mikrofonun ve müzik.",
+  "core.tpl_discord_call": "Discord araması",
+  "core.tpl_discord_call_hint": "Oyunundan çıkmadan ekranını paylaş, kameranı aç ve ses çal."
 }

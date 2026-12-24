@@ -434,6 +434,17 @@ GAME_PAGES = (
         opt(leave_key(6, 6, 3, 4), key(6, 6, 3, 4, "windows.capture", "core.screenshot", "camera")),
         music(9, 5, 7, 5, "classic"),
     ), primary="discord"),
+    Template("discord_call", "core.tpl_discord_call", "core.tpl_discord_call_hint", "video", (
+        in_call(0, 0, 8, 6, kid("discord.lobby")), stack(8, 0, 8, 6, kid("discord.soundboard", IN_VOICE), kid("soundboard.board")),
+        key(0, 6, 4, 4, "discord.screenshare", "discord.share_screen", "monitor", active="discord.sharing"),
+        key(4, 6, 4, 4, "discord.camera", "discord.camera", "webcam", active="discord.camera"),
+        discord_mic(8, 6, 4, 4), discord_deafen(12, 6, 4, 4),
+    ), primary="discord"),
+    Template("soundboard", "soundboard.board", "core.tpl_soundboard_hint", "megaphone", (
+        tile("soundboard.board", 0, 0, 16, 6),
+        key(0, 6, 4, 4, "soundboard.stop", "soundboard.stop_sounds", "stop", active="soundboard.busy"),
+        discord_mic(4, 6, 4, 4), music(8, 6, 8, 4, "classic"),
+    ), primary="soundboard"),
     Template("match", "core.tpl_match", "core.tpl_match_hint", "target", (
         stack(0, 0, 8, 4, kid("gamestate.hud", LIVE_GAME, textSize="l", looks=[LOW_HEALTH]), kid("games.continue")),
         stack(0, 4, 4, 2, score("t", "ct", when("gamestate.team", "==", "T")), score("ct", "t"),
@@ -1305,7 +1316,7 @@ PACKS = (
          ("match", "clips", "performance", "gaming_stats", "what_to_play", "party", "game_server", "mixer", "sound"),
          ("games", "steam"), starters.LAUNCHERS, opens="core.pack_gamer_opens", extra=while_true("games.playing", 30), games=("",)),
     Pack("discord", "core.discord", "core.pack_discord_hint", "discord", ("discord_voice", "party", "discord_chat"),
-         ("mod_desk", "stream_voice", "sound", "clips"), ("discord",), starters.DISCORD),
+         ("discord_call", "soundboard", "mod_desk", "stream_voice", "sound", "clips"), ("discord",), starters.DISCORD),
     Pack("streamer", "core.pack_streamer", "core.pack_streamer_hint", "broadcast", ("obs_live", "stream_chat", "stream_standby", "stream_mod"),
          ("stream_solo", "stream_voice", "stream_stats", "multistream", "youtube_live", "kick_live", "streamlabs_live", "program", "lights"),
          ("obs", "streamlabs", "twitch", "youtube", "streamerbot", "kick"), (*starters.OBS, *starters.STREAMLABS), True,

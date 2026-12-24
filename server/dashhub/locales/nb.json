@@ -1130,5 +1130,8 @@
   "core.pack_minimal_opens": "Åpnes av seg selv fra kl. 21 til 7.",
   "core.pack_family_hint": "For et nettbrett på veggen: dagen, været og handlelisten.",
   "core.pack_kitchen_hint": "Flere tidtakere, handlelisten og radioen.",
-  "core.pack_rally": "Rally"
+  "core.pack_rally": "Rally",
+  "core.tpl_soundboard_hint": "Dine egne lyder til samtalene, med mikrofonen og musikken under.",
+  "core.tpl_discord_call": "Discord-samtale",
+  "core.tpl_discord_call_hint": "Del skjermen, slå på kameraet og spill av lyder uten å forlate spillet."
 }
