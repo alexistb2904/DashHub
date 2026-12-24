@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, openSheet, Empty, run, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, openSheet, Empty, run, t } = window.DashHub;
 const { Range, Button, Swatches } = window.DashHub.home.ui;
 
 const unit = (n) => Math.min(1, Math.max(0, n));

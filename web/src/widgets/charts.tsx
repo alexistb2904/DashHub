@@ -3,7 +3,7 @@ import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { state } from "../core/store";
+import { live as state } from "../core/store";
 import { Bar, Empty } from "./core";
 
 export type Row = { label: string; value: number };

@@ -6,8 +6,10 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
@@ -95,7 +97,7 @@ def itch(folder, games):
 def registry_tests():
     import winreg
 
-    top = f"Software\\DashHubTest-{os.getpid()}"
+    top = f"Software\\DashHubPerfTest\\{os.getpid()}"
     try:
         for name in ("a", "b"):
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, f"{top}\\{name}") as key:
@@ -105,8 +107,13 @@ def registry_tests():
             winreg.SetValueEx(key, "Name", 0, winreg.REG_SZ, "new")
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, f"{top}\\b")
         assert launchers.registry_tree("HKEY_CURRENT_USER", top) == {"a": {"Name": "new"}}, "a changed key is read again and a removed one is gone"
+        assert launchers.registry_tree("HKEY_CURRENT_USER", top, "Other") == {"a": {}}, "a key without the named values is still listed"
+        with mock.patch.object(launchers, "timedelta", lambda **_: timedelta(days=-1)):
+            launchers.registry_tree("HKEY_CURRENT_USER", top)
+        with mock.patch.object(winreg, "EnumValue", side_effect=AssertionError("a key nobody wrote to was opened again")):
+            assert launchers.registry_tree("HKEY_CURRENT_USER", top) == {"a": {"Name": "new"}}
     finally:
-        for name in (f"{top}\\a", f"{top}\\b", top):
+        for name in (f"{top}\\a", f"{top}\\b", top, "Software\\DashHubPerfTest"):
             try:
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)
             except OSError:

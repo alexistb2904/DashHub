@@ -390,7 +390,9 @@ async def main():
     os.remove(root / "appcache" / "librarycache" / "70_library_600x900.jpg")
     assert await body(games._cover, id="70") == b"wide" and not any(c[0] == "cdn" for c in fake.calls)
     games.config["cdn"] = True
+    games.images.update({name: (bytes(steam.MAX_COVER), "image/jpeg") for name in ("first", "second")})
     assert await body(games._cover, id="70") == b"cdn70" and ("cdn", "70") in fake.calls
+    assert list(games.images) == ["second", ("cdn", "70")], "the oldest pictures leave the memory when they weigh too much together"
 
     page = json.loads(await body(games._details, id="620", lang="fr"))
     trophies = {"done": 2, "total": 51, "list": [{"name": "New", "text": "b", "image": None, "done": True},

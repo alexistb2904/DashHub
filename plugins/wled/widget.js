@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, openSheet, Empty, Key, TextField, run, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, openSheet, Empty, Key, TextField, run, t } = window.DashHub;
 const { useState, useEffect, useRef } = hooks;
 const { Range, Button, Swatches, Choices } = window.DashHub.home.ui;
 

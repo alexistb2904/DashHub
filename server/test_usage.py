@@ -110,6 +110,50 @@ assert watcher.everything, "a widget from an installed extension may read any st
 watcher, _ = used_by(deck(), plugin("mcp", on_demand=False, reads=("*",)))
 assert watcher.everything
 
+API = "const { html, state, run, registerWidget } = window.DashHub;\n"
+ALONE = ["", "const s = state.value.custom;", "state.value?.custom_live", 'state.value["custom"]', "state.peek().custom ?? {}", "row.state === 'on'",
+         "// state.value of system, in a comment\n", "({ state: 1 })", 'run(w, "custom.go")', "window.DashHub.numpad({})", 'load("system_font.css")',
+         "// DashHub's own number pad"]
+OTHERS = ["state.value.system.cpu", "const { system } = state.value;", "state.value[id]", "const all = state.value;", "lookup(state.value, path)",
+          "state.peek()", "{ ...state.value }", 'text("{media.title}")', "const D = window.DashHub;", "const D = window['DashHub'];", "window.DashHub.state.value.system",
+          "const { widgetFor } = window.DashHub;", "const { state: s } = window.DashHub;", "const { live } = window.DashHub;", "window.DashHub.live.value.system", "const { live: state } = window.DashHub; state.value.system", "const { ...api } = window.DashHub;",
+          'new EventSource("/api/events")', "effect(() => draw(state))"]
+SERVER_ALONE = ["", 'self.host.state["custom"]', 'self.host.state.get("custom_feed")', 'self.host.state.get(f"{self.id}_feed")', "self.host.http",
+                'getattr(self.host, "deck", {})', "url = f'http://{host}:{port}'", "state = {}", "return self.state",
+                "class Tv:\n    def __init__(self, host, port):\n        self.address = host",
+                "def __init__(self, host, folder):\n        super().__init__(host, folder)\n        host.notify('x', 'y')"]
+SERVER_OTHERS = ['self.host.state["system"]', "self.host.state", "self.host.state.get(name)", 'self.host.state.get(f"{pid}_x")', "Helper(self.host)",
+                 'self.host.plugins["system"]', 'getattr(self.host, "state")["system"]', "self.host.clients.add(queue)",
+                 "def __init__(self, host, folder):\n        super().__init__(host, folder)\n        self.h = host",
+                 "def __init__(self, h, folder):\n        super().__init__(h, folder)", "def __init__(self, *a):\n        super().__init__(*a)", 'resolve("system.cpu")']
+folder = Path(tempfile.mkdtemp()) / "custom"
+(folder / "scripts").mkdir(parents=True)
+(folder / "scripts" / "build.py").write_text('self.host.plugins["system"]')
+mine = plugin("custom", on_demand=False, folder=folder.parent)
+
+
+def alone(page="", server=""):
+    (folder / "widget.js").write_text(API + page)
+    (folder / "plugin.py").write_text("class Custom(Plugin):\n    " + server)
+    watcher, host = used_by(deck(widget("custom.card")), mine)
+    assert watcher.everything == all(watcher.wants(p) for p in host.plugins.values())
+    return not watcher.everything
+
+
+assert [c for c in ALONE if not alone(c)] == [] and [c for c in OTHERS if alone(c)] == [], "a page that reads only its own state wakes nobody"
+assert [c for c in SERVER_ALONE if not alone(server=c)] == [] and [c for c in SERVER_OTHERS if alone(server=c)] == []
+assert not alone(server="from .scripts import build"), "a folder the code names is part of it"
+(folder / "scripts" / "build.py").write_text("")
+watcher, _ = used_by(deck(widget("custom.card")), mine)
+assert not watcher.everything
+(folder / "scripts" / "build.py").write_text('self.host.plugins["system"]  # edited')
+os.utime(folder / "scripts" / "build.py", (1, 1))
+watcher.refresh()
+assert watcher.everything, "a file changed in a folder is read again"
+(folder / "scripts" / "build.py").unlink()
+watcher.refresh()
+assert not watcher.everything, "a file that is gone counts no more"
+
 watcher, host = used_by(deck(widget("media.player")))
 media, sonar = host.plugins["media"], host.plugins["sonar"]
 assert watcher.wants(media) and not watcher.wants(sonar) and watcher.wants(host.plugins["obs"])
@@ -127,6 +171,44 @@ watcher.holds["sonar"] = time.monotonic() - 1
 assert not watcher.wants(sonar)
 watcher.touch("obs")
 assert "obs" not in watcher.holds
+
+
+def hidden_page(cfg, *extra):
+    pc = plugin("windows", on_demand=False)
+    pc.shown_only = True
+    host = host_with(cfg, pc, plugin("media"), *extra)
+    host.seen = lambda: False
+    watcher = Usage(host)
+    watcher.refresh()
+    return watcher, pc
+
+
+SHOWN = deck(widget("gauge", path="windows.volume"))
+watcher, pc = hidden_page(SHOWN)
+assert watcher.waits(pc) and watcher.needs(pc) and not watcher.wants(pc), "a page nobody looks at does not keep the PC reading"
+assert watcher.wants(watcher.host.plugins["media"]) is False and not watcher.waits(watcher.host.plugins["media"])
+watcher.touch("windows")
+assert watcher.wants(pc) and watcher.host.kicked[-1] == "windows", "asked from elsewhere, it answers with fresh values"
+watcher, pc = hidden_page(deck(automations=[{"id": "a", "trigger": {"kind": "time"}, "actions": [{"do": "windows.lock"}]}]))
+assert watcher.waits(pc), "an action needs no reading"
+for cfg in (deck(automations=[{"id": "a", "trigger": {"kind": "when", "conds": [{"path": "windows.locked", "op": "true"}]}, "actions": []}]),
+            deck(sequences=[{"id": "s", "actions": [{"do": "flow.if", "path": "windows.volume", "op": ">", "value": 0.5, "then": [], "else": []}]}])):
+    watcher, pc = hidden_page(cfg)
+    assert not watcher.waits(pc), "a condition is read with no screen"
+watcher, pc = hidden_page(SHOWN, plugin("listener", on_demand=False, reads=("windows",)))
+assert not watcher.waits(pc)
+sender = plugin("bridge", wanted=True)
+sender.watching = lambda: ["windows", "locked"]
+watcher, pc = hidden_page(SHOWN, sender)
+assert not watcher.waits(pc)
+watcher, pc = hidden_page(SHOWN, installed)
+assert watcher.everything and not watcher.waits(pc)
+watcher, pc = hidden_page({**SHOWN, "apis": [{"id": "x", "url": "http://nas/{windows.volume}"}]})
+assert not watcher.waits(pc), "an API request sends fresh values with every page hidden"
+watcher, _ = hidden_page(deck(widget("button"), profiles=[{"id": "p", "trigger": "launch", "apps": ["game.exe"]}]))
+assert "system" in watcher.unseen, "a launch is noted when it happens"
+watcher.host.seen = lambda: True
+assert not watcher.waits(pc)
 
 
 async def check_debounce():

@@ -2,6 +2,7 @@
 import asyncio
 import ctypes
 from functools import lru_cache
+import json
 import math
 import re
 import struct
@@ -24,6 +25,7 @@ CPU = re.compile(r"^CPU\s*\[#(\d+)\]", re.I)
 GPU = re.compile(r"^GPU\s*\[#(\d+)\]", re.I)
 CPU_PACKAGE = ("cpu package", "cpu (tctl/tdie)", "cpu die (average)", "core (tctl/tdie)", "cpu (tdie)", "tdie", "core (tctl)", "cpu (tctl)", "core max", "core average")
 GPU_EDGE = ("gpu temperature", "gpu core temperature", "gpu edge temperature", "gpu (edge)", "gpu temperature (edge)")
+EVERY_ROW = re.compile(r"hwinfo\b(?!\.[cg]pu_temp\b|\.temperatures\.s[0-9a-f]{8}_)")
 
 
 def layout(data):
@@ -192,9 +194,18 @@ class HWiNFO(Plugin):
     def __init__(self, host, folder):
         super().__init__(host, folder)
         self.reader = Reader()
+        self.words, self.whole = None, True
 
     def sample(self):
         return self.reader.read()
 
     async def poll(self):
-        return await asyncio.to_thread(self.sample)
+        state = await asyncio.to_thread(self.sample)
+        usage = self.host.usage
+        if not state or usage.whole(self.id):
+            return state
+        if usage.words is not self.words:
+            self.words = usage.words
+            self.whole = bool(EVERY_ROW.search(json.dumps(self.host.deck, ensure_ascii=False)))
+        rows = state["temperatures"]
+        return state if self.whole else {**state, "temperatures": {key: rows[key] for key in rows.keys() & self.words}}

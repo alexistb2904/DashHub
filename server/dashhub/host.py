@@ -12,7 +12,7 @@ from pathlib import Path
 
 import aiohttp
 
-from . import appearance, deck, devices, i18n, market, permissions, photos, tiles, videos
+from . import appearance, deck, devices, heaps, i18n, market, permissions, photos, tiles, videos
 from .api import Plugin
 from .audio import AudioFeatures
 from .vision import VisionService
@@ -25,6 +25,9 @@ from .paths import DATA, PLUGINS, USER_PLUGINS, bundled, raw_settings, read_json
 _depth = ContextVar("depth", default=0)
 _budget = ContextVar("budget", default=None)
 MAX_ACTIONS = 500
+# A new screen, an edited deck or a request wakes an extension at once, so one nobody uses has little to look for by itself.
+# Together they stay under 20 s, the silence that activity_native takes for a PC that slept.
+IDLE_EVERY, HIDDEN_EVERY = 5, 12
 PIN_TRIES, PIN_LOCK = 5, 60
 PIN_ANSWERS = ("unset", "ask", "locked", "wrong")
 CONFIRMS = {"actions": "confirm", "holdActions": "holdConfirm", "doubleActions": "doubleConfirm"}
@@ -210,7 +213,7 @@ class Host:
         self.http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8))
         self.discover()
         self.usage.refresh()
-        self.appearance = asyncio.create_task(self._follow_appearance())
+        self.chores = [asyncio.create_task(self._follow_appearance()), asyncio.create_task(heaps.keep_low())]
         for plugin in self.plugins.values():
             if self.enabled(plugin) and not self.on_call(plugin):
                 await self._start(plugin)
@@ -220,7 +223,8 @@ class Host:
         await self.sync_running()
 
     async def stop(self):
-        self.appearance.cancel()
+        for chore in self.chores:
+            chore.cancel()
         for plugin in list(self.plugins.values()):
             await self._stop(plugin)
         await self.vision.close()
@@ -323,11 +327,26 @@ class Host:
     def watched(self):
         return any(not getattr(c, "idle", False) for c in self.clients)
 
+    def seen(self):
+        return any(not getattr(c, "idle", False) and not getattr(c, "hidden", False) for c in self.clients)
+
+    def page_hidden(self, tab, ip, hidden):
+        for queue in self.clients:
+            if tab and getattr(queue, "tab", None) == tab and queue.ip == ip and queue.hidden != hidden:
+                queue.hidden = hidden
+                if not hidden:
+                    self.kick()
+                    self.plugins["system"].focus_wake.set()
+
     async def _poll(self, plugin):
         kick = self.kicks[plugin.id]
         task = asyncio.current_task()
+        polled = float("-inf")
         while True:
-            if (plugin.always or self.watched()) and self.usage.wants(plugin):
+            due = (plugin.always or self.watched()) and self.usage.needs(plugin) and (
+                time.monotonic() - polled >= HIDDEN_EVERY or not self.usage.waits(plugin))
+            if due:
+                polled = time.monotonic()
                 try:
                     state = await plugin.poll()
                     if task.cancelling():
@@ -343,7 +362,7 @@ class Host:
                 return
             try:
                 interval = plugin.interval if plugin.id == "system" else deck.poll_every(self.deck, plugin.interval)
-                async with asyncio.timeout(interval):
+                async with asyncio.timeout(interval if due else max(interval, IDLE_EVERY)):
                     await kick.wait()
             except asyncio.TimeoutError:
                 pass
@@ -503,11 +522,12 @@ class Host:
             offer = None if self.enabled(p) else offers.pop(p.id, None)
             shown = on or bool(offer)
             loc = p.folder / "locales" if p.folder else None
+            installed = p.folder is not None and p.folder.parent == USER_PLUGINS
             files = shown and p.folder and _first(served, p.folder)
             entry = {
                 "id": p.id, "name": i18n.t(p.name, loc), "icon": p.icon, "description": i18n.t(p.description, loc),
                 "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "enabled": on, "here": self.enabled(p), **self._status(p),
-                "version": None if p.builtin or not p.folder else market.installed_tag(p.folder),
+                "version": market.installed_tag(p.folder) if installed else None,
                 "actions": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("action").items()] if on else [],
                 "controls": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("control").items()] if on else [],
                 "widgets": [{"fields": [], **i18n.translate_widget(w, loc)} for w in p.widgets] if shown or admin else [],
@@ -525,10 +545,11 @@ class Host:
                 },
             }
             if admin:
-                entry["removable"] = p.folder is not None and p.folder.parent == USER_PLUGINS
-                entry["settings"] = [i18n.translate_field(f, loc) for f in p.settings]
-                entry["config"] = {f["key"]: ("" if f["kind"] == "secret" else p.config.get(f["key"])) for f in p.settings}
-                entry["secrets_set"] = [f["key"] for f in p.settings if f["kind"] == "secret" and p.config.get(f["key"])]
+                fields = p.settings
+                entry["removable"] = installed
+                entry["settings"] = [i18n.translate_field(f, loc) for f in fields]
+                entry["config"] = {f["key"]: ("" if f["kind"] == "secret" else p.config.get(f["key"])) for f in fields}
+                entry["secrets_set"] = [f["key"] for f in fields if f["kind"] == "secret" and p.config.get(f["key"])]
                 entry["missing"] = p.missing_settings()
             if offer:
                 # Blocked on the server and run by a PC: its widgets draw from the server's copy, its data from the PC.

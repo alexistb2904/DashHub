@@ -9,9 +9,8 @@ import secrets
 import struct
 import sys
 import time
-import xml.etree.ElementTree as ElementTree
 import zlib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -422,7 +421,7 @@ def gog_registry():
         return galaxy_installed(galaxy_db())
     out = {}
     for path in (r"SOFTWARE\WOW6432Node\GOG.com\Games", r"SOFTWARE\GOG.com\Games"):
-        out.update(registry_tree("HKEY_LOCAL_MACHINE", path))
+        out.update(registry_tree("HKEY_LOCAL_MACHINE", path, "dependsOn", "path", "gameName", "GAMENAME", "exe", "launchParam", "workingDir"))
     return out
 
 
@@ -539,14 +538,19 @@ def find_running(targets):
     found = {}
     if not wanted:
         return found
-    for proc in psutil.process_iter(["exe", "create_time"]):
+    # The start time is only asked for a match: for each protected process psutil lists the whole system to find it.
+    for proc in psutil.process_iter(["exe"]):
         exe = proc.info.get("exe")
         if not exe:
             continue
         exe = os.path.normcase(os.path.normpath(exe))
         for gid, path, exact in wanted:
             if exe == path if exact else exe.startswith(path + os.sep):
-                found[gid] = min(found.get(gid, float("inf")), proc.info.get("create_time") or time.time())
+                try:
+                    created = proc.create_time()
+                except psutil.Error:
+                    created = None
+                found[gid] = min(found.get(gid, float("inf")), created or time.time())
                 break
     return found
 
@@ -700,31 +704,34 @@ ITCH_KINDS = ("game", "tool", "")
 _registry = {}
 
 
-def registry_tree(hive, path):
-    """The keys right under a registry key, each with its values: {key name: {value name: value}}. Empty off Windows."""
+def registry_tree(hive, path, *names):
+    """The keys right under a registry key, each with its values or only the named ones: {key name: {value name: value}}. Empty off Windows."""
     if sys.platform != "win32":
         return {}
     try:
+        import win32api
         import winreg
     except ImportError:
         return {}
-    # Windows dates every key, so only the ones written since the last scan have their values read again.
-    known, out = _registry.get((hive, path), {}), {}
+    # Windows dates every key, so only one written since the last scan is opened, or one so fresh that a second write could share its date.
+    known, out, settled = _registry.get((hive, path, names), {}), {}, datetime.now(timezone.utc) - timedelta(seconds=2)
     try:
         with winreg.OpenKey(getattr(winreg, hive), path) as top:
-            for i in range(winreg.QueryInfoKey(top)[0]):
-                name = winreg.EnumKey(top, i)
-                try:
-                    with winreg.OpenKey(top, name) as key:
-                        _, count, written = winreg.QueryInfoKey(key)
-                        kept = known.get(name)
-                        out[name] = kept if kept and kept[0] == written else \
-                            (written, dict(winreg.EnumValue(key, j)[:2] for j in range(count)))
-                except OSError:
-                    continue
+            for name, _, _, written in win32api.RegEnumKeyExW(top):
+                kept = known.get(name)
+                if not kept or kept[0] != written:
+                    try:
+                        with winreg.OpenKey(top, name) as key:
+                            values = (winreg.EnumValue(key, i) for i in range(winreg.QueryInfoKey(key)[1]))
+                            kept = written if written < settled else None, {k: v for k, v, _ in values if not names or k in names}
+                    except OSError:
+                        continue
+                out[name] = kept
+    except win32api.error:
+        out = known
     except OSError:
         pass
-    _registry[hive, path] = out
+    _registry[hive, path, names] = out
     return {name: values for name, (_, values) in out.items()}
 
 
@@ -734,7 +741,7 @@ def uninstall_entries():
     out = {}
     for hive, path in (("HKEY_LOCAL_MACHINE", UNINSTALL), ("HKEY_LOCAL_MACHINE", UNINSTALL.replace("SOFTWARE", r"SOFTWARE\WOW6432Node")),
                        ("HKEY_CURRENT_USER", UNINSTALL)):
-        out.update(registry_tree(hive, path))
+        out.update(registry_tree(hive, path, "UninstallString", "InstallLocation", "DisplayName", "DisplayIcon", "Publisher"))
     return out
 
 
@@ -970,6 +977,8 @@ def publisher_hash(publisher):
 
 def appx_manifest(text):
     """Name, family, application id and logo of a Microsoft Store game from its appxmanifest.xml, or None."""
+    from xml.etree import ElementTree
+
     try:
         root = ElementTree.fromstring(text)
     except ElementTree.ParseError:
@@ -993,6 +1002,8 @@ def appx_manifest(text):
 
 def game_config_name(text):
     """The shown name in a MicrosoftGame.config, used when the appxmanifest only names a resource."""
+    from xml.etree import ElementTree
+
     try:
         root = ElementTree.fromstring(text)
     except ElementTree.ParseError:

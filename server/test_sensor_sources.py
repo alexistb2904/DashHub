@@ -1,16 +1,20 @@
 """Cross-platform sensor contracts with fixtures instead of real hardware."""
 import asyncio
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import psutil
 from aiohttp import web
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins"))
 
 from dashhub.builtin import power
+from dashhub.usage import Usage
 from dashhub.windows import sensor_exports
 from sensors import plugin
 
@@ -56,6 +60,14 @@ def windows():
     result = plugin.wmi_rows("OpenHardwareMonitor", rows)
     assert sorted((row["value"], row["unit"]) for row in result.values()) == [(0, "rpm"), (49.5, "°C"), (63.5, "°C")]
     assert all(row["source"] == "OpenHardwareMonitor" for row in result.values())
+    if sys.platform == "win32":
+        from dashhub.windows import wmi
+        power.HardwareMonitor().sample()
+        wmi.pythoncom.CoInitialize()
+        assert [wmi.get(s, "Caption")[:9] for s in wmi.rows("root\\cimv2:Win32_OperatingSystem")] == ["Microsoft"]
+        assert "win32com.client" not in sys.modules, "2.4 MB for nothing"
+        found = wmi.rows("root\\cimv2", f"SELECT Name, ProcessId FROM Win32_Process WHERE ProcessId = {os.getpid()}")
+        assert [(wmi.get(p, "Name").lower(), wmi.get(p, "ProcessId")) for p in found] == [(Path(psutil.Process().exe()).name.lower(), os.getpid())]
 
 
 def mac():
@@ -112,10 +124,38 @@ async def picker():
     assert {"value": "disk_1", "label": "SSD (Linux hwmon)"} in json.loads(reply.text)
 
 
+async def only_named():
+    fan, core = plugin.row_id("linux", "fan1"), plugin.row_id("wmi", "core")
+    found = {key: {"name": key, "value": 40, "unit": "°C", "source": "Test"} for key in (fan, core)}
+    host = SimpleNamespace(plugins={}, clients=[], running=set(), hub=None, me=None, enabled=lambda p: True, kick=lambda *a: None)
+    host.usage = Usage(host)
+    ext = plugin.Sensors(host, Path(__file__).resolve().parents[1] / "plugins" / "sensors")
+
+    async def shown(**tile):
+        host.deck = {"pages": [{"widgets": [tile]}]}
+        host.usage.refresh()
+        return set((await ext.poll())["items"])
+
+    with patch.object(ext, "_local", return_value=found) as read, patch.object(plugin, "readable_hwinfo", return_value=None):
+        assert await shown(type="sensors.reading", sensor=fan) == {fan}
+        assert await shown(type="text", text=f"{{sensors.items.{core}.value}}") == {core}
+        for whole in ("{sensors.items}", "const { sensors } = state.value;", f'state.value.sensors.items["{fan}"]'):
+            assert await shown(type="html", code=whole) == {fan, core}, whole
+        read.reset_mock()
+        assert await shown(type="sensors.reading", sensor="cpu") == set() and not read.called
+        for place, name, value in ((host, "clients", [SimpleNamespace(editing=True)]), (host, "running", {"mcp"}), (host, "me", "pc:a"),
+                                   (host, "hub", SimpleNamespace(sockets={"a": 1})), (host.usage, "everything", True), (host.usage, "timer", 1)):
+            with patch.object(place, name, value):
+                assert (await ext.poll())["items"] == found, name
+        host.plugins["export"] = SimpleNamespace(id="export", on_demand=False, reads=("sensors",), builtin=True, folder=None, wanted=lambda: False)
+        assert await shown(type="sensors.reading", sensor="cpu") == {fan, core}, "another extension reads them"
+
+
 linux()
 windows()
 mac()
 merging()
 aida()
 asyncio.run(picker())
+asyncio.run(only_named())
 print("Sensor sources: Linux hwmon, Windows WMI, HWiNFO and AIDA64, Apple SMC")

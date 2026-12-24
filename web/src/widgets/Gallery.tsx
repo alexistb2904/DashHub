@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { api, editing, editingServer, photoUrl } from "../core/store";
@@ -7,8 +7,7 @@ import { Empty } from "./core";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ORIGINS = ["30% 35%", "70% 60%", "45% 70%", "60% 30%"];
 
-const ready = (name?: string) => {
-	const url = photoUrl(name);
+const ready = (url?: string) => {
 	if (!url) return Promise.resolve();
 	const img = new Image();
 	img.src = url;
@@ -37,13 +36,25 @@ export function useShown(el: { current: HTMLElement | null }) {
 	return shown;
 }
 
-function Photo({ name, alt = "" }: { name: string; alt?: string }) {
-	return <img class="gl-img" src={photoUrl(name)} alt={alt} decoding="async" draggable={false} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />;
+// The addresses of photos that fill a part of a box. The box only grows here, so a screen turned back and forth keeps the photos it has.
+function useSized(el: { current: HTMLElement | null }, across = 1, down = across) {
+	const [[w, h], grow] = useState([0, 0]);
+	useLayoutEffect(() => {
+		const watch = new ResizeObserver(([{ contentRect: r }]) => grow((b) => (r.width > b[0] || r.height > b[1] ? [Math.max(b[0], r.width), Math.max(b[1], r.height)] : b)));
+		watch.observe(el.current!);
+		return () => watch.disconnect();
+	}, []);
+	return useCallback((name?: string) => (w && h ? photoUrl(name, w * across * devicePixelRatio, h * down * devicePixelRatio) : undefined), [w, h, across, down]);
+}
+
+function Photo({ src, alt = "" }: { src?: string; alt?: string }) {
+	return <img class="gl-img" src={src} alt={alt} decoding="async" draggable={false} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />;
 }
 
 export function Slideshow({ list, every, effect }: { list: string[]; every: number; effect: string }) {
 	const root = useRef<HTMLDivElement>(null);
 	const shown = useShown(root);
+	const sized = useSized(root, effect === "zoom" ? 1.1 : 1);
 	const [now, setAt] = useState(0);
 	const [gone, setGone] = useState<number | null>(null);
 	const at = now < list.length ? now : 0;
@@ -52,7 +63,7 @@ export function Slideshow({ list, every, effect }: { list: string[]; every: numb
 		let alive = true;
 		const id = window.setTimeout(async () => {
 			const next = (at + 1) % list.length;
-			await ready(list[next]);
+			await ready(sized(list[next]));
 			if (!alive) return;
 			setGone(at);
 			setAt(next);
@@ -61,7 +72,7 @@ export function Slideshow({ list, every, effect }: { list: string[]; every: numb
 			alive = false;
 			clearTimeout(id);
 		};
-	}, [at, shown, list, every]);
+	}, [at, shown, list, every, sized]);
 	useEffect(() => {
 		if (gone === null) return;
 		const id = window.setTimeout(() => setGone(null), 1400);
@@ -69,7 +80,7 @@ export function Slideshow({ list, every, effect }: { list: string[]; every: numb
 	}, [gone]);
 	const frame = (i: number, out: boolean) => (
 		<div key={`${i}-${list[i]}`} class={`gl-frame${out ? " out" : ""}`} style={{ "--o": ORIGINS[i % ORIGINS.length] }}>
-			<Photo name={list[i]} />
+			<Photo src={sized(list[i])} />
 		</div>
 	);
 	return (
@@ -88,11 +99,12 @@ function Wall({ list, every, cols, rows }: { list: string[]; every: number; cols
 	const flows = list.length > cols * rows;
 	const c = Math.min(cols, list.length),
 		r = flows ? rows : Math.ceil(list.length / c);
+	const sized = useSized(root, 1 / c, 1 / r);
 	useEffect(() => {
 		if (!shown || !flows || moving) return;
 		let alive = true;
 		const id = window.setTimeout(async () => {
-			await Promise.all(Array.from({ length: c }, (_, k) => ready(list[((top + r) * c + k) % list.length])));
+			await Promise.all(Array.from({ length: c }, (_, k) => ready(sized(list[((top + r) * c + k) % list.length]))));
 			if (!alive) return;
 			if (calm()) setTop(top + 1);
 			else setMoving(true);
@@ -101,7 +113,7 @@ function Wall({ list, every, cols, rows }: { list: string[]; every: number; cols
 			alive = false;
 			clearTimeout(id);
 		};
-	}, [top, shown, flows, moving, every, list, c, r]);
+	}, [top, shown, flows, moving, every, list, c, r, sized]);
 	const step = () => {
 		setTop(top + 1);
 		setMoving(false);
@@ -119,7 +131,7 @@ function Wall({ list, every, cols, rows }: { list: string[]; every: number; cols
 					const cell = (flows ? top * c : 0) + k;
 					return cell < (flows ? Infinity : list.length) ? (
 						<div key={cell} class="gl-cell">
-							<Photo name={list[cell % list.length]} />
+							<Photo src={sized(list[cell % list.length])} />
 						</div>
 					) : null;
 				})}
@@ -130,6 +142,7 @@ function Wall({ list, every, cols, rows }: { list: string[]; every: number; cols
 
 function Carousel({ list }: { list: string[] }) {
 	const track = useRef<HTMLDivElement>(null);
+	const sized = useSized(track);
 	const [at, setAt] = useState(0);
 	const drag = useRef<{ x: number; y: number; t: number; dx: number; on: boolean; width: number } | null>(null);
 	const carry = useRef<number | null>(null);
@@ -206,7 +219,7 @@ function Carousel({ list }: { list: string[] }) {
 			<div class="gl-track" ref={track}>
 				{near.map((i) => (
 					<div key={`${i}-${list[i]}`} class="gl-slide" style={{ transform: `translateX(${(i - at) * 100}%)` }}>
-						<Photo name={list[i]} />
+						<Photo src={sized(list[i])} />
 					</div>
 				))}
 			</div>
@@ -262,6 +275,7 @@ export function shuffled<T>(list: T[]) {
 function Gallery({ w }: WidgetProps) {
 	const root = useRef<HTMLDivElement>(null);
 	const shown = useShown(root);
+	const sized = useSized(root);
 	const fromFolder = w.source === "folder";
 	const found = useFolder(w, shown);
 	const photos: string[] = (fromFolder ? found : Array.isArray(w.photos) ? w.photos : [])?.filter((p: unknown) => photoUrl(p)) ?? [];
@@ -278,7 +292,7 @@ function Gallery({ w }: WidgetProps) {
 					<Empty icon="image" title={t("hub.gallery_empty")} hint={t(editing.value ? "hub.gallery_empty_hint_editor" : "hub.gallery_empty_hint")} />
 				)
 			) : design === "single" ? (
-				<Photo name={list[0]} />
+				<Photo src={sized(list[0])} />
 			) : design === "grid" ? (
 				<Wall list={list} every={every} cols={Math.max(2, Math.round(w.w / 3))} rows={Math.max(2, Math.round(w.h / 3))} />
 			) : design === "carousel" ? (

@@ -62,6 +62,13 @@
   background: var(--accent-hi);
 }
 
+@container (max-height: 150px) {
+  .gamestate-in,
+  .gamestate-bars {
+    gap: 4px;
+  }
+}
+
 @container (max-height: 110px) {
   .gamestate-bars .bar:nth-child(2),
   .gamestate-foot {

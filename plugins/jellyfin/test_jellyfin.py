@@ -220,6 +220,11 @@ async def main():
     assert fake.images == 1
     await plugin._poster(ask(id=MOVIE, h="700"))
     assert fake.images == 2
+    listed = plugin.posters
+    plugin.posters = {MOVIE: listed[MOVIE]}
+    await plugin._poster(ask(id=MOVIE, h="300"))
+    assert sorted((pid, height) for pid, _, height in plugin.cache) == [(MOVIE, 360), (MOVIE, 720)], "a poster no longer listed is released"
+    plugin.posters = listed
 
     seen = plugin.redact("jellyfin", state())
     assert "user" not in seen["sessions"][0] and "device" not in seen["sessions"][0] and seen["devices"] == []

@@ -1,5 +1,4 @@
 import asyncio
-import configparser
 import glob
 import locale
 import os
@@ -93,6 +92,8 @@ def _lang_keys(key):
 
 
 def read_entry(path):
+    import configparser
+
     parser = configparser.RawConfigParser(interpolation=None, strict=False)
     parser.optionxform = str
     try:
@@ -179,6 +180,8 @@ def applications():
 
 
 def icon_theme():
+    import configparser
+
     for file, section, key in ((HOME / ".config" / "kdeglobals", "Icons", "Theme"),
                                (HOME / ".config" / "gtk-3.0" / "settings.ini", "Settings", "gtk-icon-theme-name")):
         parser = configparser.RawConfigParser(strict=False)

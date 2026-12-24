@@ -18,7 +18,6 @@ from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
 from ..pc.windowing import PRESETS as WINDOW_PRESETS
 from ..appwatch import AppWatch
-from ..deck import all_actions
 from ..capture import Capture
 
 
@@ -331,16 +330,11 @@ class MacOS(PcIntegration, Capture, Plugin):
 
     async def start(self):
         self.apps = AppWatch(process_of, running_processes)
-        self.audio_deck = self.audio_used = None
         await self.pc_start()
 
     async def poll(self):
-        if self.host.deck is not self.audio_deck:
-            self.audio_deck = self.host.deck
-            self.audio_used = any(a.get("do") == "windows.audio_device" for a in all_actions(self.audio_deck))
         out = {"running": await self.apps.state(self.host.deck)}
-        reads = self.host.usage.reads
-        wanted = (reads("windows", "volume", "muted", "mute"), reads("windows", "mic_muted", "mic_mute"), self.audio_used)
+        wanted = self.audio_wanted()
         if any(wanted):
             try:
                 out.update(await asyncio.to_thread(audio_snapshot, *wanted))

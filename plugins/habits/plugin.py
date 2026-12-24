@@ -63,7 +63,8 @@ class Habits(Plugin):
         await self._publish()
 
     async def poll(self):
-        await self._publish()
+        if (self.host.state.get(self.id) or {}).get("today") != dt.date.today().isoformat():
+            await self._publish()
 
     def routes(self):
         return [("GET", "list", self._list)]

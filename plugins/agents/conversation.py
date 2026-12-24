@@ -1,6 +1,9 @@
 import json
 import os
 import re
+from functools import lru_cache
+
+from dashhub import i18n
 
 from . import tools
 
@@ -275,6 +278,18 @@ def read(path, cwd="", main=False):
     if task and task[0] not in entries:
         entries = task + entries
     return entries, cut
+
+
+@lru_cache(maxsize=4)
+def _answer(path, stamp, cwd, main, language):
+    messages, cut = read(path, cwd, main)
+    return json.dumps({"messages": messages, "cut": cut})
+
+
+def answer(path, cwd="", main=False):
+    # An open sheet asks again every 3 s, most often for a file nobody wrote to since.
+    found = os.stat(path)
+    return _answer(path, (found.st_mtime_ns, found.st_size), cwd, main, i18n.current())
 
 
 def first_words(text, limit=80):

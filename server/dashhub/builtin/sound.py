@@ -4,7 +4,6 @@ import math
 import random
 import re
 import struct
-import wave
 
 from .. import i18n
 from ..api import Plugin, action, button, field
@@ -124,6 +123,8 @@ def _reverb(dry, wet):
 
 @functools.cache
 def wav(name):
+    import wave
+
     notes, wet = SOUNDS[name]
     rendered = [(int(start * RATE), gain, {"drop": _drop, "whoosh": _whoosh}.get(voice, functools.partial(_tone, voice))(hz(note)))
                 for start, voice, note, gain in notes]

@@ -4,6 +4,7 @@ import hmac
 import json
 import re
 import secrets
+import zlib
 from urllib.parse import quote
 
 import aiohttp
@@ -319,8 +320,9 @@ class Mcp(Plugin):
                 "ready_made": [x["widget"] for x in p["presets"] if not x.get("hidden") and isinstance(x.get("widget"), dict)]}
 
     async def tool_get_options(self, of, field, values=None):
-        metas = [x["fields"] for p in self._catalog() for kind in ("actions", "controls", "widgets") for x in p[kind] if of in (x.get("id"), x.get("type"))]
-        metas += [p["settings"] for p in self._catalog() if p["id"] == of]
+        catalog = self._catalog()
+        metas = [x["fields"] for p in catalog for kind in ("actions", "controls", "widgets") for x in p[kind] if of in (x.get("id"), x.get("type"))]
+        metas += [p["settings"] for p in catalog if p["id"] == of]
         found = next(filter(None, (dig(fields, field) for fields in metas)), None)
         if not found:
             raise LookupError(f"{of} has no param {field}. list_actions and list_widget_types give the params.")
@@ -394,15 +396,21 @@ class Mcp(Plugin):
     def _save(self, cfg):
         if self.host.deck is not self.saved:
             self.undone.clear()
-        self.undone = [*self.undone[-19:], self.host.deck]
+        # Twenty live decks weigh megabytes, their compressed text a few hundred kB.
+        self.undone = [*self.undone[-19:], zlib.compress(json.dumps(self.host.deck).encode())]
         self.host.set_deck(cfg)
         self.saved = self.host.deck
 
-    def _ready(self, widget, page):
+    def _sizes(self, widgets):
+        sizes = {k: v[:2] for k, v in CORE.items()}
+        if any(w.get("type") not in sizes for w in widgets if isinstance(w, dict)):
+            sizes.update({w["type"]: (w.get("w", 4), w.get("h", 2)) for p in self._catalog() for w in p["widgets"]})
+        return sizes
+
+    def _ready(self, widget, page, sizes):
         if not isinstance(widget, dict):
             raise ValueError("A widget is an object with a type and its fields.")
         kind = widget.get("type")
-        sizes = {**{k: v[:2] for k, v in CORE.items()}, **{w["type"]: (w.get("w", 4), w.get("h", 2)) for p in self._catalog() for w in p["widgets"]}}
         if kind not in sizes:
             raise LookupError(f"No widget type is called {kind}. Call list_widget_types. Its extension may be off: see list_extensions.")
         for key in PRESSES.values():
@@ -427,9 +435,9 @@ class Mcp(Plugin):
         if not isinstance(widgets, list) or not widgets:
             raise ValueError("widgets is a list with at least one widget.")
         cfg = copy.deepcopy(self.host.deck)
-        target, added = page_of(cfg, page), []
+        target, added, sizes = page_of(cfg, page), [], self._sizes(widgets)
         for widget in widgets:
-            added.append({**self._ready({k: v for k, v in widget.items() if k != "id"} if isinstance(widget, dict) else widget, target), "id": deck.new_id()})
+            added.append({**self._ready({k: v for k, v in widget.items() if k != "id"} if isinstance(widget, dict) else widget, target, sizes), "id": deck.new_id()})
             target["widgets"].append(added[-1])
         self._save(cfg)
         return [{k: w[k] for k in ("id", "type", "label", "x", "y", "w", "h") if k in w} for w in added]
@@ -445,7 +453,7 @@ class Mcp(Plugin):
             merged.pop("x", None)
             merged.pop("y", None)
         home["widgets"].remove(widget)
-        target["widgets"].append(self._ready(merged, target))
+        target["widgets"].append(self._ready(merged, target, self._sizes([merged])))
         self._save(cfg)
         return target["widgets"][-1]
 
@@ -485,7 +493,7 @@ class Mcp(Plugin):
         if not self.undone or self.host.deck is not self.saved:
             self.undone.clear()
             raise LookupError("Nothing to undo: your changes are not the latest ones on this deck.")
-        self.host.set_deck(self.undone.pop())
+        self.host.set_deck(json.loads(zlib.decompress(self.undone.pop())))
         self.saved = self.host.deck
         return f"Undone. {len(self.undone)} more to undo."
 

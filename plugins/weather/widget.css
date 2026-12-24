@@ -833,6 +833,16 @@ div.wv {
   fill: var(--text);
 }
 
+[data-light] .wm-dark {
+  fill: var(--text-2);
+}
+
+[data-light] .wm-lit {
+  fill: var(--raise);
+  stroke: var(--text-2);
+  stroke-width: 2;
+}
+
 .wm-text {
   display: flex;
   flex-direction: column;

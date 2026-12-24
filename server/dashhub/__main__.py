@@ -5,7 +5,7 @@ import sys
 import threading
 import time
 
-from .paths import LOG
+from .paths import FROZEN, LOG
 
 
 LIMIT = 1_000_000
@@ -82,9 +82,10 @@ def admin_command(args):
 
 
 def main():
-    from multiprocessing import freeze_support
+    if FROZEN:
+        from multiprocessing import freeze_support
 
-    freeze_support()
+        freeze_support()
     if sys.argv[1:] == ["--vision-worker"]:
         from .vision_worker import run_stdio
 

@@ -9,8 +9,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
-
 from . import deck, i18n, logic
 from .paths import ICONS, read_json
 
@@ -37,6 +35,12 @@ NUMBER = re.compile(r"[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)")
 FLAG = re.compile(r"[\s,]*([01])")
 ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 CURVE = 12
+
+
+def pillow():
+    # The pictures weigh 1.3 MB: they come with the first key drawn, and most people have no Stream Deck.
+    global Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+    from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 
 @functools.cache
@@ -177,6 +181,8 @@ def rgb(value, fallback=TILE):
         linear = (4.0767416621 * l - 3.3077115913 * m_ + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m_ - 0.3413193965 * s,
                   -0.0041960863 * l - 0.7034186147 * m_ + 1.7076147010 * s)
         return tuple(round(255 * min(max(12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055, 0), 1)) for v in linear)
+    from PIL import ImageColor
+
     try:
         return ImageColor.getrgb(str(value))[:3]
     except ValueError:
@@ -1179,7 +1185,7 @@ def _face_words(P, c, r, f):
         P.text(c, r, 0.5, low + room / 2 + (i + 0.5 - len(lines) / 2) * size * 1.2, line, size, P.dim if f.get("off") else None, smallest=size)
 
 
-@functools.lru_cache(maxsize=96)
+@functools.lru_cache(maxsize=4)
 def _record(src, angle, d, accent):
     disc, image = Image.new("RGB", (d, d), (16, 16, 18)), COVERS.get(src)
     pen = ImageDraw.Draw(disc)
@@ -1441,8 +1447,8 @@ def _turned(v, face, keys_wide, keys_high, px):
     return still
 
 
-@functools.lru_cache(maxsize=256)
-def draw(signature, keys_wide, keys_high, px):
+def _drawn(signature, keys_wide, keys_high, px):
+    pillow()
     v = json.loads(signature)
     face = next((f for f in v.get("faces") or [] if f.get("spin")), None) if v.get("look") == "styled" else None
     if face:
@@ -1450,6 +1456,14 @@ def draw(signature, keys_wide, keys_high, px):
     canvas = Image.new("RGB", (keys_wide * px * SS, keys_high * px * SS), GROUND)
     (_draw_button if v["kind"] == "button" else _draw_keys)(Pad(canvas, px * SS, v), v)
     return canvas.resize((keys_wide * px, keys_high * px), Image.LANCZOS)
+
+
+# A picture over several keys takes up to 1 MB, and a graph or a player makes a new one every second or two.
+_single, _wide = functools.lru_cache(maxsize=256)(_drawn), functools.lru_cache(maxsize=16)(_drawn)
+
+
+def draw(signature, keys_wide, keys_high, px):
+    return (_single if keys_wide * keys_high == 1 else _wide)(signature, keys_wide, keys_high, px)
 
 
 def signature(host, w):

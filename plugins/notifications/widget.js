@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, Icon, run, Approval, t, locale, Empty, openNotification } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, Icon, run, Approval, t, locale, Empty, openNotification } = window.DashHub;
 
 const hour = (t) => new Date(t * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 

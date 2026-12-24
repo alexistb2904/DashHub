@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
 
 const ICONS = { idle: "layers", finished: "check", error: "alert", offline: "wifi-off" };
 

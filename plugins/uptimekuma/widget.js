@@ -1,4 +1,4 @@
-const { html, state, registerWidget, Empty, Icon, t, locale } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, Empty, Icon, t, locale } = window.DashHub;
 
 const STATUS = ["up", "down", "pending", "maintenance"];
 

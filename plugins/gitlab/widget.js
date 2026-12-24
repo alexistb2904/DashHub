@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, run, Key, Icon, Empty, openSheet, t, locale } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, Key, Icon, Empty, openSheet, t, locale } = window.DashHub;
 
 const DISC = { success: "check", failed: "x", running: "refresh", pending: "timer", manual: "play", canceled: "stop", skipped: "next" };
 const STAGE = { s: "success", f: "failed", r: "running", m: "manual" };

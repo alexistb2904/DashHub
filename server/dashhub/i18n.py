@@ -111,10 +111,10 @@ def forget(folder):
 
 
 def catalog(folder=None):
-    folder = Path(folder) if folder else CORE
-    lang = current()
+    folder, lang = folder or CORE, current()
     key = str(folder), lang
     if key not in _catalogs:
+        folder = Path(folder)
         _catalogs[key] = {**read_json(folder / f"{SOURCE}.json", {}), **read_json(folder / f"{lang}.json", {})}
     return _catalogs[key]
 

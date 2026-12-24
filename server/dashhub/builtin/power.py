@@ -141,15 +141,15 @@ class HardwareMonitor:
         else:
             return "", []
         import pythoncom
-        import win32com.client
+
+        from ..windows import wmi
 
         pythoncom.CoInitialize()
         try:
             for namespace in names:
                 try:
-                    service = win32com.client.GetObject(f"winmgmts:{namespace}")
-                    rows = [(s.Identifier, s.Name, s.SensorType, s.Value) for s in
-                            service.ExecQuery("SELECT Identifier, Name, SensorType, Value FROM Sensor WHERE SensorType='Temperature' OR SensorType='Power' OR SensorType='Fan'")]
+                    rows = [tuple(wmi.get(s, key) for key in ("Identifier", "Name", "SensorType", "Value")) for s in
+                            wmi.rows(namespace, "SELECT Identifier, Name, SensorType, Value FROM Sensor WHERE SensorType='Temperature' OR SensorType='Power' OR SensorType='Fan'")]
                 except Exception:
                     if namespace == self.namespace:
                         self.namespace = None

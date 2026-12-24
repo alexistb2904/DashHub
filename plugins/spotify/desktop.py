@@ -1,10 +1,12 @@
 import asyncio
 import datetime as dt
+import functools
 import json
 import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 
@@ -51,7 +53,14 @@ def detect():
     else:
         candidates = []
     found = next((p for p in candidates if p.is_absolute() and p.is_file()), None)
-    return found or (Path(shutil.which("spotify_cli")) if shutil.which("spotify_cli") else None)
+    return found or on_path(time.monotonic() // 60)
+
+
+# The minute only makes the answer expire: a search of a long PATH takes 50 ms and every status asks for it.
+@functools.lru_cache(maxsize=1)
+def on_path(minute):
+    found = shutil.which("spotify_cli")
+    return Path(found) if found else None
 
 
 async def run(path, *args, timeout=10):

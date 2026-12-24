@@ -113,7 +113,7 @@ def fake_host(deck, editing=False):
 async def extras(deck, editing=False, passes=1):
     probe = system.System.__new__(system.System)
     probe.host = fake_host(deck, editing)
-    probe.processes = probe.clock = probe.monitor = None
+    probe.processes = probe.clock = probe.monitor = probe.linux_gpu = probe.reader = None
     probe.rapl = power.RaplPower(str(root / "zone*"))
     probe.disk_activity = power.DiskActivity()
     probe.top, probe.top_at, probe.monitored, probe.monitor_at = {}, 0.0, {}, -system.PROCESS_EVERY

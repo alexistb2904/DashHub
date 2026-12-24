@@ -11,8 +11,6 @@ from urllib.request import url2pathname
 
 import aiohttp
 from aiohttp import web
-from dateutil import tz
-from dateutil.rrule import rrulestr
 
 from dashhub import i18n, keyart
 from dashhub.api import Plugin, field
@@ -27,7 +25,10 @@ SHOWN = 8
 MAX_OCCURRENCES = 2000
 MAX_BYTES = 20 * 1024 * 1024
 FAST = re.compile(r"FREQ=(SECONDLY|MINUTELY)", re.I)  # too many steps from a start years ago: shown once
+STAMP = re.compile(r"\nDTSTAMP[^\r\n]*")  # Google writes the time of the download there: no sign of a change
 FETCH = aiohttp.ClientTimeout(total=30)
+# All that build() reads: notes and guest lists would only fill the memory.
+USED = {"UID", "SUMMARY", "LOCATION", "STATUS", "TRANSP", "DTSTART", "DTEND", "DURATION", "RECURRENCE-ID", "RRULE", "RDATE", "EXDATE"}
 
 # The Windows names Outlook and Exchange put in TZID, for the most common zones.
 WINDOWS = {
@@ -123,7 +124,7 @@ def parse(text):
                 zones.append(["BEGIN:VTIMEZONE", *zone_lines, "END:VTIMEZONE"])
                 zone_lines = None
                 continue
-        elif current is not None and stack and stack[-1] == "VEVENT":
+        elif current is not None and stack and stack[-1] == "VEVENT" and key in USED:
             current.setdefault(key, []).append((params, value))
         elif key == "X-WR-CALNAME" and stack == ["VCALENDAR"]:
             name = unescape(value).strip()
@@ -157,6 +158,8 @@ class Zones:
         if self.blocks:
             try:
                 if self._ical is None:
+                    from dateutil import tz
+
                     self._ical = tz.tzical(io.StringIO("\n".join("\n".join(b) for b in self.blocks)))
                 found = self._ical.get(name)
                 if found:
@@ -306,6 +309,8 @@ def occurrences(ev, lo, hi, local):
     found = []
     if ev["rrule"] and not FAST.search(ev["rrule"]):
         try:
+            from dateutil.rrule import rrulestr
+
             rule = rrulestr(_until(ev["rrule"], zone, all_day), dtstart=naive)
             for n, occ in enumerate(rule.xafter(lo_w, inc=True)):
                 if occ > hi_w or n > MAX_OCCURRENCES:
@@ -464,6 +469,8 @@ class Calendar(Plugin):
     clock = staticmethod(time.time)
 
     async def start(self):
+        from dateutil import tz
+
         self.zone = getattr(self, "zone", None) or tz.tzlocal()
         self.parsed = {}
         self.digests = {}
@@ -544,7 +551,7 @@ class Calendar(Plugin):
         return self.data_dir / f"calendar-{src['key']}.ics"
 
     async def _load(self, src, text, save):
-        digest = hashlib.sha1(text.encode()).hexdigest()
+        digest = await asyncio.to_thread(lambda: hashlib.sha1(STAMP.sub("", text).encode()).hexdigest())
         if self.digests.get(src["key"]) == digest:
             return False
         self.parsed[src["key"]] = await asyncio.to_thread(parse, text)
@@ -561,13 +568,16 @@ class Calendar(Plugin):
             label = src["name"] or self.t("calendar.calendar_n", n=srcs.index(src) + 1)
             try:
                 text = await self._read(src)
-                changed |= await self._load(src, text, save=True)
+                # Not `changed |= await`: it would forget the change another calendar found meanwhile.
+                if await self._load(src, text, save=True):
+                    changed = True
                 self.problems.pop(src["key"], None)
                 self.offline.discard(src["key"])
             except Exception as e:
                 saved = self._cache(src)
                 if src["key"] not in self.parsed and not is_file(src["address"]) and saved.exists():
-                    changed |= await self._load(src, await asyncio.to_thread(saved.read_text, "utf-8"), save=False)
+                    if await self._load(src, await asyncio.to_thread(saved.read_text, "utf-8"), save=False):
+                        changed = True
                 shown = src["key"] in self.parsed and not is_file(src["address"])
                 if shown:
                     self.offline.add(src["key"])
@@ -598,6 +608,7 @@ class Calendar(Plugin):
         srcs = sources(self.config.get("calendars"))
         if not srcs:
             self.parsed.clear()
+            self.digests.clear()
             self.problems.clear()
             self.publish([], part="events")
             return {"configured": False, "events": [], "next": None, "current": None, "now": False, "today_count": 0,

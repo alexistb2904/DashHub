@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, access, run, registerWidget, registerOpener, Icon, openSheet, closeSheet, Approval, Markdown, TextField, t, locale, now, Empty } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, access, run, registerWidget, registerOpener, Icon, openSheet, closeSheet, Approval, Markdown, TextField, t, locale, now, Empty } = window.DashHub;
 
 const STATUS = {
   approval: "agents.who_is_waiting_for_permission",

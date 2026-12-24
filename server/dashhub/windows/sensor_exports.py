@@ -4,7 +4,6 @@ from ctypes import wintypes
 from functools import lru_cache
 import re
 import sys
-from xml.etree import ElementTree
 
 MAPPING = "AIDA64_SensorValues"
 FILE_MAP_READ = 4
@@ -18,6 +17,8 @@ def parse_aida(data):
     raw, sep, _ = data.partition(b"\0")
     if not sep or b"<!" in raw or b"<?" in raw:
         return []
+    from xml.etree import ElementTree
+
     try:
         nodes = ElementTree.fromstring("<readings>" + raw.decode("utf-8", "replace") + "</readings>")
     except ElementTree.ParseError:

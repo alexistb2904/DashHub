@@ -195,6 +195,21 @@ async def main():
     s = by_name(host.state["websites"])
     assert len(s["Home"]["history"]) == websites.HISTORY and set(s) == {"Home", "Flaky"}
 
+    made, used = [], []
+
+    async def answers(_site):
+        return True, 200, 5, None
+
+    async def days(*args):
+        used.append(args[-1])
+        return 30
+
+    plugin._probe, websites.cert_days, websites.tls_context = answers, days, lambda: made.append(object()) or made[-1]
+    plugin.config["sites"] = ["one.example", "two.example", "three.example"]
+    await plugin.configure()
+    await plugin.check_now()
+    assert len(made) == 1 and used == made * 3, "one TLS context for all the certificates of a pass"
+
     await plugin.stop()
     await fake.runner.cleanup()
     await host.http.close()

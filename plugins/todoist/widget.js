@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t, locale } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t, locale } = window.DashHub;
 
 const PRIORITIES = [1, 2, 3];
 const formats = new Map();

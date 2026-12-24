@@ -1,4 +1,6 @@
+import ctypes
 import ipaddress
+import sys
 import time
 
 import psutil
@@ -16,11 +18,35 @@ def kind_of(name, ip):
     return "lan"
 
 
+ADDRESS_ROW = 80
+_listed = [None, 0.0, None]
+
+
+def _signature():
+    """Every address of this PC with its adapter, its prefix and its state, which tells an adapter that is down. None when Windows does not say."""
+    table = ctypes.c_void_p()
+    if ctypes.windll.iphlpapi.GetUnicastIpAddressTable(0, ctypes.byref(table)):
+        return None
+    try:
+        rows = ctypes.string_at(table.value + 8, ctypes.c_ulong.from_address(table.value).value * ADDRESS_ROW)
+    finally:
+        ctypes.windll.iphlpapi.FreeMibTable(table)
+    return [rows[i:i + 44] + rows[i + 60:i + 68] for i in range(0, len(rows), ADDRESS_ROW)]
+
+
+def adapters():
+    """psutil's statistics and addresses of every adapter. Windows takes 20 ms to list them, so its answer is kept until an address comes, goes or changes state."""
+    now, signature = time.monotonic(), _signature() if sys.platform == "win32" else None
+    if signature is None or signature != _listed[0] or now - _listed[1] >= 600:
+        _listed[:] = signature, now, (psutil.net_if_stats(), psutil.net_if_addrs())
+    return _listed[2]
+
+
 def networks():
     """Every IPv4 interface that is up, loopback and link-local excluded: name, ip, broadcast, network, kind (lan, vpn or tailscale)."""
-    stats = psutil.net_if_stats()
+    stats, every = adapters()
     out = []
-    for name, addresses in psutil.net_if_addrs().items():
+    for name, addresses in every.items():
         if name in stats and not stats[name].isup:
             continue
         for a in addresses:

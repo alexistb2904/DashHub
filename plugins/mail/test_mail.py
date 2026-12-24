@@ -177,6 +177,8 @@ async def main():
     assert ((("imap.example.com", 143), "authenticate")) in FakeIMAP.calls, "a non-ASCII password goes through AUTHENTICATE PLAIN"
     assert ((("imap.example.com", 143), "starttls")) in FakeIMAP.calls
 
+    built, build = [], ssl.create_default_context
+    ssl.create_default_context = lambda: built.append(1) or build()
     opened = len(FakeIMAP.opened)
     TIME[0] += 30
     assert await plugin.poll() is None and len(FakeIMAP.opened) == opened, "no new connection before the interval"
@@ -207,8 +209,11 @@ async def main():
                      "account2_password": "y", "account3": True, "account3_provider": "other", "account3_host": "selfsigned.example",
                      "account3_user": "x", "account3_password": "y"}
     FakeIMAP.calls.clear()
+    assert not built, "every check shares one TLS context"
     await plugin.configure()
     state = await plugin.poll()
+    await plugin.check()
+    assert built, "after a refused certificate, the next check reads the trusted ones again"
     errors = {a["n"]: a["error"] for a in state["accounts"]}
     assert "STARTTLS" in errors[1] and errors[2] == "server not found" and errors[3] == "the server's certificate isn't valid", errors
     assert not any(name in ("login", "authenticate") for _, name in FakeIMAP.calls), "no password without TLS"

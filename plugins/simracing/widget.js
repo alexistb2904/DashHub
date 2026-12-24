@@ -1,4 +1,4 @@
-const { html, hooks, effect, state, registerWidget, Key, Empty, Icon, openSheet, t } = window.DashHub;
+const { html, hooks, effect, live: state = window.DashHub.state, registerWidget, Key, Empty, Icon, openSheet, t } = window.DashHub;
 
 const LIGHTS = Array.from({ length: 15 }, (_, i) => i);
 const FLAGS = ["red", "black", "orange", "checkered", "sc", "vsc", "formation", "yellow", "slippery", "blue", "white", "green", "penalty"];
@@ -11,10 +11,10 @@ const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 /* ---------- State ---------- */
 
 // A widget draws again only when its own part changes: the speed comes up to 60 times a second and must not redraw the lap times.
-function usePart(name) {
+function usePart(name, pick = (part) => part) {
   const key = name ? `simracing_${name}` : "simracing";
-  const [part, setPart] = hooks.useState(() => state.peek()[key]);
-  hooks.useEffect(() => effect(() => setPart(state.value[key])), [key]);
+  const [part, setPart] = hooks.useState(() => pick(state.peek()[key]));
+  hooks.useEffect(() => effect(() => setPart(pick(state.value[key]))), [key]);
   return part;
 }
 
@@ -1036,11 +1036,10 @@ function TrackMap({ w }) {
 
 function Circuit({ w, s }) {
   const track = usePart("track");
-  const spots = usePart("spots");
+  const placed = usePart("spots", (spots) => Boolean(spots?.cars?.some((c) => c[3] != null)));
   const root = hooks.useRef(null);
   const head = hooks.useRef(null);
   const drawn = Boolean(track?.path);
-  const placed = spots?.cars?.some((c) => c[3] != null);
   const asked = ["full", "follow", "ring", "strip", "minimal"].includes(w.design) ? w.design : "full";
   // A stage is not a loop, and a game that only gives the share of the lap has nothing to draw but a ring
   const design = asked === "ring" && s.session === "stage" ? "strip" : drawn || asked === "strip" ? asked : placed ? (s.session === "stage" ? "strip" : "ring") : asked;

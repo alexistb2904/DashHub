@@ -1,4 +1,4 @@
-const { html, state, registerWidget, run, Key, Empty, openSheet, t } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, run, Key, Empty, openSheet, t } = window.DashHub;
 
 const mood = (s) => (s.up === false ? "down" : s.up ? "up" : "wait");
 

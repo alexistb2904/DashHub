@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Key, Empty, Icon, openSheet, t, locale, editing } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Key, Empty, Icon, openSheet, t, locale, editing } = window.DashHub;
 
 const ARM_MS = 4000;
 const STATES = ["created", "running", "paused", "restarting", "removing", "exited", "dead"];

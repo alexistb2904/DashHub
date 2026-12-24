@@ -10,8 +10,6 @@ Folders whose name starts with "_" are never loaded, so this template stays out 
 until you copy it. The full guide is docs/PLUGINS.md.
 """
 
-import time
-
 from aiohttp import web
 
 from dashhub.api import Plugin, action, control, field, slider
@@ -30,6 +28,12 @@ class Template(Plugin):
     # poll() runs every `interval` seconds while at least one screen is connected.
     # Set it to None if the plugin has nothing to poll. Set `always = True` to poll with no screen.
     interval = 5
+
+    # poll() rests while no widget, automation or sequence uses the plugin. Leave this out if it must watch for events by itself.
+    on_demand = True
+
+    # The plugins whose state this one reads, such as ("media",). Left out, an installed plugin can keep all the others polling.
+    reads = ()
 
     # "local" (default) needs this machine. Use "network" if only the network is needed, so a server can run it once for every screen.
     # scope = "network"
@@ -61,7 +65,6 @@ class Template(Plugin):
         self.count = await self.storage.get("count", 0)
         self.on = False
         self.level = 0.5
-        self.started = time.time()
         self._publish()
 
     async def stop(self):
@@ -130,7 +133,6 @@ class Template(Plugin):
             "off": not self.on,
             "level": self.level,
             "label": self.config.get("label") or "",
-            "uptime": int(time.time() - self.started),
         }
 
     def _publish(self):

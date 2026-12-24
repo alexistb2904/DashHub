@@ -96,7 +96,7 @@ async def events(req):
     resp = web.StreamResponse(headers={"Content-Type": "text/event-stream", **NO_CACHE})
     await resp.prepare(req)
     queue = ScreenQueue()
-    queue.ip = req.remote
+    queue.ip, queue.tab, queue.hidden = req.remote, req.query.get("tab"), False
     queue.token = req.cookies.get(devices.screen_cookie(settings))
     queue.editing = urlsplit(req.headers.get("Referer", "")).path.startswith(EDITORS)
     device = devices.for_ip(req.app, req.remote)
@@ -127,6 +127,9 @@ async def events(req):
     viewers[req.remote] = viewers.get(req.remote, 0) + 1
     req.app["shown"][req.remote] = shown(req.query)
     host.kick()
+    if host.usage.scans:
+        # The author of an extension only reloads the page after changing its widget.js.
+        host.usage.changed()
     try:
         await resp.write(_sse("time", time.time()))
         loop = asyncio.get_running_loop()
@@ -401,13 +404,15 @@ async def screen_report(req):
     cid = _source(req)
     cfg = ((host.hub.shown.get(cid) or {}).get("deck") if cid else host.deck_for(device)) or {}
     try:
-        entry = screens.clean(await req.json(), cfg)
+        body = await req.json()
+        entry = screens.clean(body, cfg)
     except ValueError:
         raise web.HTTPBadRequest() from None
     from .routes.device_names import known_names
 
     name = known_names(req.app, [req.remote]).get(req.remote) if device else "this_pc"
     screens.report(host, req.app["screens_seen"], device or "pc", name or device, entry)
+    host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True)
     return web.json_response({"ok": True})
 
 
@@ -855,6 +860,10 @@ async def _run(state):
 
 
 def serve(managed=False):
+    # asyncio reserves 256 KB for each HTTPS connection it keeps open and each UDP socket, whose packets never pass 64 KB.
+    asyncio.sslproto.SSLProtocol.max_size = 65536
+    if sys.platform == "win32":
+        asyncio.proactor_events._ProactorDatagramTransport.max_size = 65536
     state = {"managed": managed}
     while True:
         try:

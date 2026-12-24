@@ -1,14 +1,12 @@
 """Local reminders: a banner at the set time, again after a snooze, until it's marked done. Nothing leaves the PC."""
 
 import asyncio
+import calendar
 import datetime as dt
 import hashlib
 import re
 import secrets
 import time
-
-from dateutil import tz
-from dateutil.relativedelta import relativedelta
 
 from dashhub import i18n, keyart
 from dashhub.api import Plugin, action, button, field
@@ -45,6 +43,11 @@ def weekday(moment):
     return moment
 
 
+def months_after(moment, months):
+    year, month = divmod(moment.year * 12 + moment.month - 1 + months, 12)
+    return moment.replace(year=year, month=month + 1, day=min(moment.day, calendar.monthrange(year, month + 1)[1]))
+
+
 def following(due, repeat, anchor, after):
     base = max(due, after)
     if repeat in ("daily", "weekdays"):
@@ -59,9 +62,9 @@ def following(due, repeat, anchor, after):
         return moment
     if repeat == "monthly":
         k = max(0, (base.year - anchor.year) * 12 + base.month - anchor.month - 1)
-        while anchor + relativedelta(months=k) <= base:
+        while months_after(anchor, k) <= base:
             k += 1
-        return anchor + relativedelta(months=k)
+        return months_after(anchor, k)
     return None
 
 
@@ -120,7 +123,8 @@ class Reminders(Plugin):
     clock = staticmethod(time.time)
 
     async def start(self):
-        self.zone = getattr(self, "zone", None) or tz.tzlocal()
+        # None is the time zone of this machine.
+        self.zone = getattr(self, "zone", None)
         self.items = await self.storage.get("items", [])
         self.problems = []
         self.timer = None
@@ -303,7 +307,7 @@ class Reminders(Plugin):
         self._arm(now)
 
     def _state(self, now):
-        local = dt.datetime.fromtimestamp(now, self.zone)
+        local = dt.datetime.fromtimestamp(now, self.zone).astimezone(self.zone)
         waiting = sorted((r for r in self.items if not r["done"]), key=self._when)
         done = sorted((r for r in self.items if r["done"]), key=lambda r: -(r["done_at"] or 0))[:SHOWN_DONE]
         items = [self._item(r, now) for r in waiting + done]
@@ -325,7 +329,7 @@ class Reminders(Plugin):
         when = self._when(r)
         return {
             "id": r["id"], "text": r["text"] or self.t("reminders.reminder"), "when": int(when),
-            "offset": int(dt.datetime.fromtimestamp(when, self.zone).utcoffset().total_seconds()),
+            "offset": int(dt.datetime.fromtimestamp(when, self.zone).astimezone(self.zone).utcoffset().total_seconds()),
             "snoozed": bool(r["snoozed"]) and not r["done"], "repeat": r["repeat"], "done": r["done"],
             "overdue": not r["done"] and when <= now, "from_list": bool(r.get("from_list")),
         }

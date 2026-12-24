@@ -85,7 +85,7 @@ class Demo(Game):
         self.stage = kind == "rally"
         self.road = Road(STAGE if self.stage else CIRCUIT, not self.stage, self.car_data["limit"])
         self.start, chance = clock(), random.Random(7)
-        self.number = 0
+        self.number, self.driven = 0, {}
         count = 0 if self.stage else (len(NAMES) - 1 if others is None else others)
         # The place on the grid in seconds, and how much slower than a perfect lap
         self.others = [(0.9 * (i - 8) + 0.4, 1 + 0.004 * i + chance.random() * 0.004) for i in range(count)]
@@ -111,16 +111,22 @@ class Demo(Game):
     def _run(self, i=None):
         """(laps done, seconds into the lap, a lap of this driver in seconds, the last lap, the best lap)."""
         ahead, slow = (0.0, 1.006) if i is None else self.others[i]
-        run, lap, done, best, last = self.tick - self.start - ahead, 0, 0, None, None
+        run = self.tick - self.start - ahead
         if self.stage:
             total = self.road.seconds * slow
             return 0, min(run, total) if run < total + 6 else self._again(), total, None, None
+        # Goes on from the last answer: counted from the start, each car has hundreds of laps after a few hours
+        spent, done, last, best = self.driven.get(i, (0, 0, None, None))
+        if run < spent:
+            spent, done, last, best = 0, 0, None, None
+        run -= spent
         while True:
             # Each lap is a little different, the same way every time
             lap = self.road.seconds * slow * (1 + 0.006 * math.sin((done + 1) * 2.4 + (i or 0)))
             if run < lap:
+                self.driven[i] = spent, done, last, best
                 return done, max(run, 0), lap, last, best
-            run, done, last = run - lap, done + 1, round(lap, 3)
+            run, spent, done, last = run - lap, spent + lap, done + 1, round(lap, 3)
             if i is None and done == self.car_data["laps"]:
                 return 0, self._again(), lap, None, None
             best = min(best or last, last)

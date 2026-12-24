@@ -1,4 +1,4 @@
-const { html, state, editing, registerWidget, run, Key, Icon, Empty, openSheet, t, locale, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, editing, registerWidget, run, Key, Icon, Empty, openSheet, t, locale, now } = window.DashHub;
 
 const GROUPS = ["overdue", "today", "week", "later"];
 const COLORS = ["green", "yellow", "orange", "red", "purple", "blue", "sky", "lime", "pink", "black"];

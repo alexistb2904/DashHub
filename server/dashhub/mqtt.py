@@ -237,7 +237,9 @@ class MqttClient:
                 await self.on_connect()
             while True:
                 # The pinger sends a PINGREQ every keepalive * 0.75 s, so a live broker always answers well within this.
-                kind, flags, body = await asyncio.wait_for(read_packet(reader, self.skip_large), self.keepalive * 1.5)
+                async with asyncio.timeout(self.keepalive * 1.5):
+                    kind, flags, body = await read_packet(reader, self.skip_large)
+                await asyncio.sleep(0)  # what is already received would be read in one go, and hold everything else
                 if kind == PUBLISH:
                     topic, payload, packet_id = parse_publish(flags, body)
                     if packet_id is not None and (flags >> 1) & 0x3 == 1:

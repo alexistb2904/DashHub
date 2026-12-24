@@ -1,4 +1,4 @@
-const { html, state, editing, registerWidget, run, Key, Icon, Empty, openSheet, closeSheet, hooks, t, locale, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, editing, registerWidget, run, Key, Icon, Empty, openSheet, closeSheet, hooks, t, locale, now } = window.DashHub;
 
 const BUILT_IN = ["mine", "due", "created", "following", "finished"];
 const PRIORITY = [[1, 4], [2, 3], [3, 2], [4, 1], [0, 0]];

@@ -140,7 +140,7 @@ assert [[c["type"] for c in w["children"]] for w in home if w["type"] == "stack"
 assert all("showWhen" not in w["children"][-1] for w in (home[2], home[4])), "something is always there"
 assert home[8]["actions"][0]["path"] == "Steam.lnk"
 assert current["pages"][1]["widgets"][-2]["design"] == "rail"
-editor = current["pages"][3]["widgets"][-3]
+editor = current["pages"][3]["widgets"][-2]
 assert editor["label"] == "VSCode" and editor["actions"][0]["path"] == "Editor.lnk"
 
 for connected in (False, True):

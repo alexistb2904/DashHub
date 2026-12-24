@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from dashhub.builtin import system
+from dashhub.usage import Usage
 from dashhub.windows import gpu_temperature
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins"))
@@ -54,6 +55,33 @@ with patch.object(hwinfo, "shared_snapshot", side_effect=lambda: next(sources)),
     assert reader.read()["cpu_temp"] == 53.5  # System and extension reuse one sample.
     assert reader.read() == {}
     assert reader.read()["gpu_temp"] == 62
+
+
+async def only_named():
+    state = hwinfo.decode(snapshot(groups, readings), now=1001)
+    rows = state["temperatures"]
+    host = SimpleNamespace(plugins={}, clients=[], running=set(), hub=None, me=None, enabled=lambda p: True, kick=lambda *a: None)
+    host.usage = Usage(host)
+    ext = hwinfo.HWiNFO(host, None)
+    ext.sample = lambda: state
+    first = next(iter(rows))
+    for text, expected in (("{hwinfo.cpu_temp}", {}), (f"{{hwinfo.temperatures.{first}.value}}", {first: rows[first]}), ("{hwinfo.temperatures}", rows)):
+        host.deck = {"pages": [{"widgets": [{"type": "text", "text": text}]}]}
+        host.usage.refresh()
+        assert await ext.poll() == {**state, "temperatures": expected}, text
+    host.deck = {"pages": []}
+    host.usage.refresh()
+    for place, name, value in ((host, "clients", [SimpleNamespace(editing=True)]), (host, "running", {"mcp"}), (host, "me", "pc:a"),
+                               (host, "hub", SimpleNamespace(sockets={"a": 1})), (host.usage, "everything", True), (host.usage, "timer", 1)):
+        with patch.object(place, name, value):
+            assert await ext.poll() == state and len(rows) == 5, name
+    host.plugins["export"] = SimpleNamespace(id="export", on_demand=True, reads=(), builtin=True, folder=None, wanted=lambda: True,
+                                             watching=lambda: ["hwinfo", "temperatures"])
+    host.usage.refresh()
+    assert await ext.poll() == state, "another extension reads them"
+
+
+asyncio.run(only_named())
 
 if sys.platform == "win32":
     import os
@@ -105,19 +133,14 @@ for raw, error, expected in [(620, False, 62), (0, False, None), (65535, False, 
     api = Graphics(raw, error)
     assert gpu_temperature.read_adapter(api.open, api.query, api.close, (0xFFFFFFFF, 0x1234)) == expected
     assert api.closed == [9]
-assert system.LUID.search("luid_0xffffffff_0x00001234_phys_0").groups() == ("ffffffff", "00001234")
 
 
 async def windows_gpus():
     obj = object.__new__(system.System)
-    obj.gpu, obj.gpu_ready = (1, "memory", "load"), True
-    obj.cards = {(0, 1): ("NVIDIA Test", 8 * system.GB), (1, 1): ("AMD Test", 0)}
+    obj.gpu, obj.gpu_ready = SimpleNamespace(read=lambda: {(0, 1): (20, system.GB), (1, 1): (15, 0), (0, 2): (99, 0)}), True
+    obj.cards = {(0, 1): ("NVIDIA Test", 8 * system.GB), (1, 1): ("AMD Test", 0), (0, 2): ("Microsoft Basic Render Driver", 0)}
     obj.sizes = []
-    obj.pdh = SimpleNamespace(CollectQueryData=lambda _: None, PDH_FMT_LARGE=1, PDH_FMT_DOUBLE=2,
-                              GetFormattedCounterArray=lambda counter, _: {
-                                  "memory": {"luid_0x0_0x1_phys_0": system.GB},
-                                  "load": {"luid_0x0_0x1_phys_0": 20, "luid_0x1_0x1_phys_0": 15, "invalid": 99},
-                              }[counter])
+    obj.reader, obj.gpu_measured = None, set()
     obj.nvml = SimpleNamespace(handles=[(1, "NVIDIA Test")], sensors=lambda h, watts: {"gpu_temp": 64})
     obj.gpu_temperature_at, obj.gpu_temperatures = -100, {}
     with patch.object(gpu_temperature, "read", return_value={(1, 1): 52.3}) as native:
@@ -126,9 +149,28 @@ async def windows_gpus():
         assert not native.called
         hot = await obj._windows_gpus(True, True, False)
         assert [card["gpu_temp"] for card in hot] == [64, 52.3], hot
-        assert hot[1]["gpu"] == 15 and "vram_used" not in hot[1]
+        assert hot[0] == {"name": "NVIDIA Test", "gpu": 20, "vram_used": 1.0, "vram": 12, "vram_total": 8.0, "gpu_temp": 64}
+        assert hot[1] == {"name": "AMD Test", "gpu": 15, "vram_used": 0.0, "gpu_temp": 52.3}
         assert await obj._windows_gpus(True, True, False) == hot
         native.assert_called_once_with([(1, 1)])
+    loaded = obj.nvml
+    for windows, expected in ({(0, 1): 61.4, (1, 1): 52.3}, [61, 52.3]), ({(0, 1): 61}, [61, None]):
+        obj.nvml, obj.gpu_temperature_at = None, -100
+        with patch.object(gpu_temperature, "read", return_value=windows), patch.object(system, "Nvml", side_effect=AssertionError("loaded for nothing")):
+            assert [card.get("gpu_temp") for card in await obj._windows_gpus(True, False, False)] == expected
+    obj.gpu_temperature_at = -100
+    with patch.object(gpu_temperature, "read", return_value={}), patch.object(system, "Nvml", side_effect=AssertionError("loaded for nothing")):
+        assert "gpu_temp" not in (await obj._windows_gpus(True, False, False))[0], "one missed read of a card that has answered"
+    obj.gpu_temperature_at = -100
+    with patch.object(gpu_temperature, "read", return_value={}), patch.object(system, "Nvml", return_value=loaded):
+        assert (await obj._windows_gpus(True, False, False))[0]["gpu_temp"] == 64, "a card that stopped answering is asked another way"
+    obj.nvml, obj.gpu = None, SimpleNamespace(read=dict)
+    with patch.object(system, "Nvml", return_value=loaded):
+        assert await obj._windows_gpus(True, False, False) == [{"name": "NVIDIA Test", "gpu_temp": 64}], "no card listed by Windows"
+    obj.gpu, obj.nvml = SimpleNamespace(read=lambda: {(0, 1): (20, system.GB)}), None
+    obj.gpu_temperature_at, obj.gpu_measured = -100, set()
+    with patch.object(gpu_temperature, "read", return_value={}), patch.object(system, "Nvml", return_value=loaded):
+        assert (await obj._windows_gpus(True, False, False))[0]["gpu_temp"] == 64
     obj.gpu = None
     assert (await obj._windows_gpus(True, True, False))[0]["gpu_temp"] == 64
 

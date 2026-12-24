@@ -10,6 +10,7 @@ import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
@@ -24,6 +25,7 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("kick_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 kk = sys.modules["kick_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kk)
+from dashhub.usage import Usage  # noqa: E402
 
 SECRETS = ("tok-secret-1", "tok-secret-2", "ref-secret-1", "ref-secret-2", "app-secret")
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -366,6 +368,21 @@ async def main():
     await plugin.moderation(what="delete", message="b59")
     assert fake.calls[-1] == ("DELETE", "/chat/b59", None)
     await until(lambda: host.state["kick_chat"][-1]["id"] == "b58")
+
+    usage = host.usage = Usage(SimpleNamespace(clients=(), running=(), hub=None, me=None))
+    usage.everything, plugin.due = False, float("inf")
+    for message, kinds, words in (("h1", {"kick.chat"}, {"kick"}), ("h2", {"kick.live"}, {"kick_chat"})):
+        usage.types, usage.words, shown = {"kick.live"}, {"kick", "chat"}, host.state["kick_chat"]
+        await plugin.webhook(signed("chat.message.sent", {"message_id": message, "broadcaster": {"user_id": 42}, "content": "held",
+                                                          "sender": {"user_id": 9, "username": "bot"}}, message))
+        await until(lambda: plugin.held)
+        assert host.state["kick_chat"] is shown, "nothing shows the chat"
+        usage.types, usage.words = kinds, words
+        await plugin.poll()
+        assert host.state["kick_chat"][-1]["id"] == message, "the first tile has it at once"
+    plugin.due = 0
+    del host.usage
+
     count = len(fake.calls)
     await plugin.moderation(what="delete", message="../channels")
     assert len(fake.calls) == count

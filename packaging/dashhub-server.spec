@@ -2,6 +2,7 @@ import ast
 import base64
 import json
 import os
+import py_compile
 import sys
 from pathlib import Path
 from PyInstaller.config import CONF
@@ -19,6 +20,26 @@ if not (WEB / "index.html").exists():
 def tree(source, target):
     return [(str(f), str(Path(target) / f.parent.relative_to(source)))
             for f in source.rglob("*") if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc"]
+
+
+# The server compiled its extensions at every start, 0.4 s of processor. The hash of the source decides, so a file edited in place still counts.
+def compiled(files):
+    for source, target in files:
+        file = Path(source)
+        if file.suffix != ".py" or file.name.startswith("test_") or target.count("/") > 1:
+            continue
+        out = Path(CONF["workpath"]) / "compiled" / target / f"{file.stem}.{sys.implementation.cache_tag}.pyc"
+        py_compile.compile(source, str(out), dfile=f"{target}/{file.name}", doraise=True,
+                           invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+        yield str(out), f"{target}/__pycache__"
+
+
+def without_docstrings(path):
+    tree = ast.parse(Path(path).read_bytes())
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(node, clean=False) is not None:
+            node.body = node.body[1:] or [ast.copy_location(ast.Pass(), node.body[0])]
+    return compile(tree, path, "exec", dont_inherit=True)
 
 
 def imports(files):
@@ -58,7 +79,8 @@ hidden = sorted(name for name in hidden if name.split(".")[0] not in ocr_only)
 
 # A locally built native helper (plugins/media/native/*.dylib) is never shipped: the one below is built for this machine.
 datas = [d for folder in PLUGINS.iterdir() if folder.is_dir() and shipped(folder)
-         for d in tree(folder, f"plugins/{folder.name}") if not d[0].endswith(".dylib")] + tree(WEB, "web/dist")
+         for d in tree(folder, f"plugins/{folder.name}") if not d[0].endswith(".dylib")]
+datas += [*compiled(datas), *tree(WEB, "web/dist")]
 binaries = []
 if sys.platform == "darwin":
     # The opt-in MediaRemote Now Playing helper (plugins/media/mediaremote.py), compiled for this build's architecture.
@@ -99,6 +121,7 @@ a = Analysis(
     datas=datas,
     binaries=binaries,
     hiddenimports=hidden,
+    runtime_hooks=[str(ROOT / "packaging" / "pyi_rth_script.py")],
     excludes=["tkinter", *sorted(ocr_only)],
     noarchive=False,
 )
@@ -130,6 +153,8 @@ if sys.platform == "win32":
         kids=[vi.StringFileInfo([vi.StringTable("040904B0", [vi.StringStruct(k, v) for k, v in strings.items()])]),
               vi.VarFileInfo([vi.VarStruct("Translation", [0x0409, 1200])])])
 
+# A running server never reads its docstrings, and they took 1.6 MB of its memory. Its asserts stay: dateutil needs them to refuse a time zone.
+CONF["code_cache"][id(a.pure)] = {name: without_docstrings(path) for name, path, _ in a.pure if path and path.endswith(".py")}
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,

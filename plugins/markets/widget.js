@@ -1,4 +1,4 @@
-const { html, state, registerWidget, Icon, Empty, t, locale } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, Icon, Empty, t, locale } = window.DashHub;
 
 function money(value, currency) {
   if (value == null) return "…";

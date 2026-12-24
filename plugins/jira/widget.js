@@ -1,4 +1,4 @@
-const { html, state, editing, registerWidget, run, Key, Icon, Empty, openSheet, closeSheet, hooks, t, locale, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, editing, registerWidget, run, Key, Icon, Empty, openSheet, closeSheet, hooks, t, locale, now } = window.DashHub;
 
 const BUILT_IN = ["mine", "due", "reported", "watching", "finished"];
 

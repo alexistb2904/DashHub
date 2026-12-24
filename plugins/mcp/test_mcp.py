@@ -70,12 +70,14 @@ class Host:
     def __init__(self):
         self.deck, self.settings, self.data = copy.deepcopy(DECK), {"port": 4321}, Path(tempfile.mkdtemp())
         self.ran, self.advanced, self.banners, self.slid, self.toggled, self.configured, self.http = [], [], [], [], [], [], Http()
+        self.manifests = 0
         self.state = {"media": {"title": "Song", "queue": ["x", "y"]}, "secret_token": "hidden", "vars": {}}
         self.actions = dict.fromkeys(("discord.mute", "obs.scene", "flow.if", "nope.fail"))
         self.controls = {"windows.volume": None}
         self.plugins = {"obs": Other("obs"), "windows": Other("windows", True), "twitch": Other("twitch")}
 
     def manifest(self, admin):
+        self.manifests += 1
         return {"plugins": PLUGINS}
 
     def visible(self, data, role, commands=True):
@@ -218,12 +220,13 @@ async def main():
     assert await call("run_actions", actions=[{"do": "obs.scene", "scene": "Live"}]) == ("Done.", False)
     assert (await call("run_actions", actions=[{"do": "windows.run"}]))[1] and (await call("run_actions", actions="obs.scene"))[1] and len(host.ran) == 5
 
-    start = host.deck
+    start, host.manifests = host.deck, 0
     added = (await call("add_widgets", page="Main", widgets=[
         {"type": "button", "id": "a1", "label": "Live", "actions": [{"do": "obs.scene", "scene": "Live"}]}, {"type": "obs.scenes"}, {"type": "clock", "x": 12, "y": 8}]))[0]
     assert [(w["x"], w["y"], w["w"], w["h"]) for w in added] == [(10, 0, 2, 2), (0, 2, 8, 4), (12, 8, 4, 2)] and added[0]["id"] != "a1"
     stored = mcp.where(host.deck, added[0]["id"])[1]
     assert stored["requires"] == "obs" and "requires" not in mcp.where(host.deck, added[2]["id"])[1] and start == DECK
+    assert host.manifests == 1, "the slow list of every extension is built once for all the widgets"
     assert await fails("add_widgets", page="Main", widgets=[{"type": "clock"}, {"type": "button", "actions": [{"do": "windows.run"}]}])
     for bad in ({"type": "hologram"}, {"type": "slider", "control": "nope"}, {"type": "clock", "x": 1, "y": 1}, {"type": "clock", "x": 14, "y": 0},
                 {"type": "web", "w": 16, "h": 10}, {"type": "button", "holdActions": "obs.scene"}, {"type": "clock", "w": "wide"}, "clock"):
@@ -241,6 +244,7 @@ async def main():
     assert (await call("remove_widget", id="a3"))[0] == "Removed from Main." and (await call("remove_page", page="Live"))[0] == "Removed Live and its 1 widgets."
     assert await fails("remove_page", page="Main")
 
+    assert len(plugin.undone) == 7 and not any(isinstance(step, dict) for step in plugin.undone), "an undo step is not a live deck"
     steps = 0
     while not (await call("undo"))[1]:
         steps += 1

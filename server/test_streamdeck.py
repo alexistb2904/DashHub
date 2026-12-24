@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
@@ -13,9 +14,10 @@ sys.path.insert(0, str(HERE))
 
 from PIL import Image  # noqa: E402
 
-from dashhub import catalogue, deck, i18n, keyart, starters, streamdeck  # noqa: E402
+from dashhub import catalogue, deck, i18n, keyart, starters, streamdeck, windows  # noqa: E402
 from dashhub.host import Host  # noqa: E402
 
+keyart.pillow()
 assert len(keyart.icons()) > 150 and all(keyart.outline(d) for d in keyart.icons().values()), "every icon has a shape to fill"
 home = keyart.icon_mask("home", 96)
 assert home.getpixel((48, 60)) == 0 and home.getpixel((48, 14)) == 255, "the house is an outline: its roof is drawn, its room is empty"
@@ -319,6 +321,13 @@ async def main():
     assert styled["look"] == "styled" and "backdrop" in styled and "backdrop" not in keyart.view(host, sung)
     assert keyart.draw(keyart.signature(host, {"id": "pl", "type": "media.player", "w": 4, "h": 2, "look": "styled"}), 2, 1, 72).size == (144, 72)
 
+    def meter(cpu):
+        host.state["test"] = {"cpu": cpu}
+        return keyart.draw(keyart.signature(host, {"id": "cpu", "type": "gauge", "w": 4, "h": 2, "path": "test.cpu", "max": 100}), 2, 1, 72)
+
+    drawn = [meter(cpu) for cpu in range(20)]
+    assert meter(19) is drawn[19] and keyart._wide.cache_info().currsize <= 16, "the keys of an item share one picture, and the old ones are let go"
+
 
 nye = {"id": "nye", "type": "timer", "mode": "date", "label": "NYE", "until": (time.time() + 3 * 86400 + 600) * 1000}
 idle = type("Idle", (), {"state": {}})()
@@ -335,4 +344,15 @@ fresh = starters.restore({"pages": [{"id": "old"}, {"id": "keys", "target": "str
 assert [p["id"] for p in fresh["pages"]] == ["new", "keys"] and fresh["streamdeck"] == {"cols": 5}
 
 asyncio.run(main())
+
+names, asked = {4: "", 8: "chrome.exe"}, []
+windows.load = SimpleNamespace(programs=lambda pids: asked.append(sorted(pids)) or [(pid, names[pid]) for pid in pids])
+streamdeck.sys, streamdeck.psutil = SimpleNamespace(platform="win32"), SimpleNamespace(pids=lambda: list(names))
+assert not streamdeck.elgato_running()
+names[12] = "streamdeck.exe"
+assert streamdeck.elgato_running() and streamdeck.elgato_running() and asked == [[4, 8], [12], [12]], asked
+names[12] = "notepad.exe"
+assert not streamdeck.elgato_running(), "its number went to another program"
+names[8], streamdeck.LIST_EVERY = "streamdeck.exe", 0
+assert streamdeck.elgato_running(), "a program that took a known number is found on the next full list"
 print("streamdeck ok")

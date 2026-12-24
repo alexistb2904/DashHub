@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, Icon, Key, openSheet, t, locale, now, Empty } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, Key, openSheet, t, locale, now, Empty } = window.DashHub;
 
 const dayName = (iso, i, style = "long") => (i === 0 && style === "long" ? t("weather.today") : new Date(`${iso}T12:00`).toLocaleDateString(locale(), { weekday: style }));
 const hm = (time) => time && new Date(`2000-01-01T${time}`).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });

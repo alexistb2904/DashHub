@@ -3,6 +3,7 @@ import datetime
 import json
 import importlib.util
 import os
+import ssl
 import sys
 import tempfile
 import time
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import aiohttp
+import certifi
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
@@ -405,5 +407,12 @@ async def main():
     await runner.shutdown()
 
 
+def test_tls():
+    context = gh.tls()
+    assert gh.tls() is context and context.check_hostname and context.verify_mode == ssl.CERT_REQUIRED
+    assert context.cert_store_stats()["x509"] == certifi.contents().count("BEGIN CERTIFICATE"), "every authority is there"
+
+
+test_tls()
 asyncio.run(main())
 print("googlehome: ok")

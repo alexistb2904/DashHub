@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import aiohttp
 from aiohttp import web
@@ -19,6 +20,7 @@ spec = importlib.util.spec_from_file_location("dashhub_ext_discord", HERE / "plu
 discord = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = discord
 spec.loader.exec_module(discord)
+from dashhub.usage import Usage  # noqa: E402
 rpcmod = sys.modules[discord.Rpc.__module__]
 BACKOFF = rpcmod.backoff
 rpcmod.backoff = lambda failures: 0.01  # no real waits between reconnects
@@ -144,10 +146,10 @@ def cancel(args):
 
 
 async def login_tests(http, tokens):
-    folder = Path(tempfile.mkdtemp())
+    folder, seen = Path(tempfile.mkdtemp()), []
 
     fake = FakeDiscord(base_handler(authorize=cancel))
-    rpc = discord.Rpc(folder / "a.json", http, lambda: None, lambda *_: None)
+    rpc = discord.Rpc(folder / "a.json", http, lambda: seen.append(rpc.state["status"]), lambda *_: None)
     rpc._open = fake.open
     rpc.configure("111")
     task = asyncio.create_task(rpc.run())
@@ -174,8 +176,12 @@ async def login_tests(http, tokens):
     fake.running = False
     fake.conns[-1].close()
     await until(lambda: rpc.state["status"] == "closed")
+    seen.clear()
+    await until(lambda: len(seen) > 5)
+    assert set(seen) == {"closed"}, "the tries flash on the screens while Discord is closed"
     fake.running = True
     await until(lambda: fake.count("AUTHORIZE") == 3 and rpc.state["status"] == "refused")
+    assert "connecting" in seen
     await asyncio.sleep(0.05)
     assert fake.count("AUTHORIZE") == 3
 
@@ -507,10 +513,32 @@ async def main():
     assert g["messages"][0]["text"] == "@Me look" and g["messages"][2]["self"]
     rpc._event("MESSAGE_CREATE", {"channel_id": "g", "message": {"id": "14", "author": BOB, "content": "@everyone", "mention_everyone": True}})
     assert host.state["discord_chat"]["g"]["mention"] == "14"
+    bob, reply["SET_USER_VOICE_SETTINGS"] = pub()["members"][0], {"volume": 150}
+    await plugin.user_volume(user=BOB["id"], volume=150)
+    assert pub()["members"][0]["volume"] == 150
+    assert g["mention"] == "11" and bob["volume"] == 100, "the last state changed in place, so the host sees nothing new to send"
     rpcmod.FOLLOW_MAX = 25
     reply["SELECT_TEXT_CHANNEL"] = lambda args: {}
     await plugin.open_channel(channel="t2")
     assert calls[-1] == ("SELECT_TEXT_CHANNEL", "t2", None)
+
+    usage = host.usage = Usage(SimpleNamespace(clients=(), running=(), hub=None, me=None))
+    usage.everything, usage.types, usage.words = False, {"discord.lobby"}, {"discord", "mute"}
+
+    async def ring():
+        await plugin.poll()
+        return pub()["members"][0]["speaking"]
+
+    rpc._event("SPEAKING_START", {"user_id": BOB["id"], "channel_id": "g"})
+    assert not await ring(), "nothing shows who speaks"
+    for holder, key, value in ((usage, "types", {"discord.voice"}), (usage, "words", {"members"}), (usage, "timer", True), (usage, "editing", lambda: True),
+                               (usage, "asked", {"discord"}), (usage.host, "running", {"mcp"}), (usage.host, "me", "pc:1"),
+                               (usage.host, "hub", SimpleNamespace(sockets={"pc": 1}))):
+        before = getattr(holder, key)
+        setattr(holder, key, value)
+        assert await ring(), f"{key}: who speaks shows at once"
+        setattr(holder, key, before)
+        assert not await ring(), key
 
     if sys.platform != "win32":  # the paths are joined with the running system's separator
         paths = rpcmod.ipc_paths({"XDG_RUNTIME_DIR": "/run/user/1000"}, "linux")

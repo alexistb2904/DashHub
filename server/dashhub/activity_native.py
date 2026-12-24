@@ -180,7 +180,7 @@ class _Windows:
             self.wts.WTSFreeMemory.argtypes = [C.c_void_p]
         except (OSError, AttributeError):
             self.joystick = self.power = self.wts = None
-        self.packets = {}
+        self.packets, self.next_pads = {}, 0
         self.last_controller = None
 
     def _elsewhere(self):
@@ -250,7 +250,10 @@ class _Windows:
     def _controller_idle(self, now):
         if self._stick_moved(now):
             self.last_controller = now
-        for index in range(4) if self.xinput else ():
+        # An empty place takes Windows 0.1 ms to answer, a pad almost nothing.
+        if every := now >= self.next_pads:
+            self.next_pads = now + 10
+        for index in (range(4) if every else tuple(self.packets)) if self.xinput else ():
             if self.xinput(index, C.byref(self.pad)):
                 self.packets.pop(index, None)
                 continue

@@ -8,7 +8,6 @@ import re
 import secrets
 import sys
 import time
-import webbrowser
 from urllib.parse import urlencode
 
 import aiohttp
@@ -418,9 +417,13 @@ class Spotify(Plugin):
             if hit and e.problem in HELD:
                 return hit[1]
             raise
-        self.cache[key] = (time.monotonic() + ttl, body)
+        now = time.monotonic()
+        if path in ("/me/player/queue", "/me/player/devices"):
+            # Their key holds the song and the revision, so every song leaves an answer behind.
+            for k in [k for k, (until, _) in self.cache.items() if k.startswith(path) and until < now]:
+                del self.cache[k]
+        self.cache[key] = (now + ttl, body)
         if len(self.cache) > CACHE_SIZE:
-            now = time.monotonic()
             for k in [k for k, (until, _) in self.cache.items() if until < now] or list(self.cache)[:CACHE_SIZE // 4]:
                 self.cache.pop(k, None)
         return body
@@ -1247,6 +1250,8 @@ class Spotify(Plugin):
     async def connect(self):
         if self.desktop_mode:
             return await self._native(self.local.cli, "open")
+        import webbrowser
+
         # The sign-in has to happen in a browser on the PC: Spotify only sends the answer back to this computer.
         await asyncio.to_thread(webbrowser.open, self._url("setup"))
 

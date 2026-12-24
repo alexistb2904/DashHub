@@ -26,6 +26,7 @@ else:
     LOCAL = "/var/run/tailscale/tailscaled.sock"
     CLI = ["/usr/bin/tailscale", "/usr/local/bin/tailscale", "/usr/sbin/tailscale"]
 CLI_TIMEOUT = 8
+SEARCH_EVERY = 300
 API = "https://api.tailscale.com/api/v2"
 API_EVERY = 60
 ONLINE_WITHIN = 300  # seconds since a device last reached Tailscale, when the API doesn't say whether it is connected
@@ -145,7 +146,8 @@ class Tailscale(Plugin):
         self.devices, self.tailnet, self.source = [], "", ""
         self.session = None
         self.scanning = False
-        self.asked = 0.0
+        self.exe = None
+        self.asked = self.search_at = 0.0
         self._publish()
 
     async def stop(self):
@@ -153,7 +155,8 @@ class Tailscale(Plugin):
 
     async def configure(self):
         await self._close()
-        self.asked = 0.0
+        self.exe = None
+        self.asked = self.search_at = 0.0
 
     async def _close(self):
         if self.session:
@@ -180,7 +183,7 @@ class Tailscale(Plugin):
         if req.get("role") != "admin":  # tailnet addresses are for the owner's editor only
             raise web.HTTPForbidden()
         if req.query.get("refresh") == "1":
-            self.asked = 0.0
+            self.asked = self.search_at = 0.0
             await self.poll()
         me = next((d for d in self.devices if d["self"]), None)
         return web.json_response({
@@ -188,6 +191,13 @@ class Tailscale(Plugin):
                          "via": "Tailscale", "online": d["online"]} for d in self.devices],
             "scanned": [{"name": self.source, "ip": me["ip"] if me else "", "kind": "tailscale"}] if self.source else [],
             "scanning": self.scanning})
+
+    async def _cli(self, installed):
+        gone = self.exe and not os.path.isfile(self.exe)
+        if gone or not self.exe and (installed or time.monotonic() >= self.search_at or any(map(os.path.isfile, CLI))):
+            self.search_at = time.monotonic() + SEARCH_EVERY
+            self.exe = await asyncio.to_thread(cli_path)
+        return self.exe
 
     async def _this_machine(self):
         try:
@@ -198,7 +208,7 @@ class Tailscale(Plugin):
             if e.kind not in ("denied", "off") or str(self.config.get("socket") or "").strip():
                 raise
             # tailscaled's Windows pipe answers 401 (cannot impersonate) to aiohttp, its own CLI gets through
-            exe = cli_path()
+            exe = await self._cli(e.kind == "denied")
             if exe is None:
                 raise TailscaleError("missing" if e.kind == "off" else e.kind) from None
             ran = await run_cli(exe)

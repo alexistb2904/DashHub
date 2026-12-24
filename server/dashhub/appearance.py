@@ -1,4 +1,3 @@
-import configparser
 import re
 import subprocess
 import sys
@@ -77,6 +76,8 @@ def _portal(key):
 
 
 def kde_accent(text):
+    import configparser
+
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     try:
         parser.read_string(text)

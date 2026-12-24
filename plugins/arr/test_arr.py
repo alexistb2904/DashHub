@@ -226,6 +226,11 @@ async def main():
         tv.poster = out.getvalue()
         cover = await p._poster(ask(app="sonarr", id="11"))
         assert Image.open(io.BytesIO(cover.body)).size[1] == 500 and len(cover.body) < len(tv.poster) / 3
+        p.cache.clear()
+        arr.MAX_CACHE = len(cover.body)
+        for height in ("250", "500"):
+            assert (await p._poster(ask(app="sonarr", id="11", h=height))).body == cover.body
+        assert list(p.cache) == [("sonarr", 11, 500)], "the oldest poster leaves when the kept ones get too heavy"
 
         for answer, words in ((lambda: web.Response(status=401), "refused the API key"), (lambda: web.Response(status=302, headers={"Location": "http://x"}), "redirects"),
                               (lambda: web.Response(text="<html>"), "doesn't answer like"), (lambda: web.Response(status=500), "had an error")):

@@ -4,7 +4,6 @@ import os
 import re
 import shutil
 import tempfile
-import zipfile
 from pathlib import Path, PurePosixPath
 
 from . import tiles
@@ -43,6 +42,8 @@ def check_slug(slug):
 
 
 def unpack(data, slug=None):
+    import zipfile
+
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
     except zipfile.BadZipFile:

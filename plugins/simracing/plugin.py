@@ -314,7 +314,7 @@ class SimRacing(Plugin):
                     if self.game and now - self.heard > SILENCE:
                         self._quiet()
                     if not self.game:
-                        await asyncio.sleep(FORWARD_TICK if self.out else IDLE_TICK)
+                        await asyncio.sleep(FORWARD_TICK if self.passed else IDLE_TICK)
                         turn = time.monotonic()
                         continue
                     if now >= turn:

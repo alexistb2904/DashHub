@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, Icon, Empty, openSheet, run, guess, t, player, TextField, locale, useCoverGrid } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, Icon, Empty, openSheet, run, guess, t, player, TextField, locale, useCoverGrid } = window.DashHub;
 const { useState, useEffect, useRef } = hooks;
 
 const sp = () => state.value.spotify ?? {};

@@ -422,6 +422,10 @@ async def check_more_devices(plugin, host, fake):
     await plugin.poll()
     recs = ha.Records(host.state)
     assert recs["vacuum.robot"]["battery"] == 76, "the battery is a sensor of its own since Home Assistant 2026"
+    await until(lambda: "sensor.robot_battery" in plugin.followed)
+    await fake.push("sensor.robot_battery", "75")
+    await until(lambda: ha.Records(host.state)["vacuum.robot"]["battery"] == 75)
+    assert "sensor.robot_battery" not in plugin.watched
     boiler = recs["water_heater.boiler"]
     assert boiler["on"] and boiler["target"] == 50 and boiler["current"] == 47 and boiler["modes"] == ["eco", "performance"] and boiler["min"] == 40
     assert recs["climate.upstairs"]["low"] == 19 and recs["climate.upstairs"]["high"] == 24 and "target" not in recs["climate.upstairs"]
@@ -435,7 +439,12 @@ async def check_more_devices(plugin, host, fake):
     await until(lambda: "weather.home" in plugin.followed)
     await fake.remove("weather.home")
     await until(lambda: "homeassistant_info" in host.state and "weather.home" not in host.state["homeassistant_info"])
-    plugin._registry_changed({})
+    assert await listed(plugin._options, entity="media_player.radio") == [] and "media_player.radio" not in plugin.followed
+    fake.states["media_player.radio"]["attributes"]["source_list"] = ["FM"]
+    plugin._registry_changed({"data": {"action": "update", "entity_id": "media_player.radio", "changes": {"capabilities": None, "supported_features": 0}}})
+    assert plugin.reload is None, "a device that only lists its options again does not read the home again"
+    assert [o["value"] for o in await listed(plugin._options, entity="media_player.radio")] == ["source:FM"], "the picker asks for them"
+    plugin._registry_changed({"data": {"action": "update", "entity_id": "media_player.radio", "changes": {"capabilities": None, "area_id": None}}})
     first = plugin.reload
     plugin._registry_changed({})
     assert plugin.reload is first and first.when() - asyncio.get_running_loop().time() > 2, "a burst of registry changes reads the home once"

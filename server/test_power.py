@@ -51,7 +51,7 @@ async def main():
     net = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(net)
     try:
-        await net.ping("127.0.0.1")
+        await net.ping("::1")
         raise AssertionError("ping started while Windows ends the session")
     except OSError:
         pass
@@ -99,7 +99,7 @@ async def main():
 
     net.asyncio.create_subprocess_exec = slow
     try:
-        task = asyncio.create_task(net.ping("127.0.0.1"))
+        task = asyncio.create_task(net.ping("::1"))
         while not started:
             await asyncio.sleep(0.01)
         task.cancel()

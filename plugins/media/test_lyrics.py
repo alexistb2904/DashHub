@@ -107,3 +107,16 @@ media._get = fake_get
 for source, name in ((media._from_lrclib, "LRCLIB"), (media._from_lrcmux, "lrcmux")):
     found = asyncio.run(source("Hi", "Me", 3))
     assert found["credit"]["name"] == name and found["credit"]["url"].startswith("https://"), name
+
+from unittest import mock  # noqa: E402
+
+with mock.patch.dict(sys.modules, {name: mock.MagicMock() for name in ("objc", "AppKit", "dashhub.macos.builtin")}):
+    from media import macos  # noqa: E402
+
+for playing, app, scripts in ((("Music", "Spotify"), "Spotify", ["Spotify"]), (("Music",), "Music", ["Spotify", "Music"]),
+                              ((), "Spotify", ["Spotify", "Music"])):
+    asked = []
+    with mock.patch.multiple(macos, running=lambda: ["Music", "Spotify"], find_cli=lambda: None,
+                             read_player=lambda name: asked.append(name) or {"app": name, "playing": name in playing}):
+        found = asyncio.run(macos.Backend(None).read("Spotify"))
+    assert found["app"] == app and asked == scripts, "the other app is asked only when the preferred one does not play"

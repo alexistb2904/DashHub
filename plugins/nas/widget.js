@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Key, Empty, Icon, openSheet, t, locale, editing, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Key, Empty, Icon, openSheet, t, locale, editing, now } = window.DashHub;
 
 const ARM_MS = 4000;
 const TWICE_MS = 500; // a double tap must not answer the question it opens

@@ -108,8 +108,9 @@ class Plugin:
     extends = ()
     vision_zones = {}  # Optional named zones; the owner calibrates rectangles separately.
     on_demand = False  # True: the extension only publishes state, so it stops polling while no widget, automation or sequence reads it
+    shown_only = False  # True: only screens use what it publishes, so it slows down while every open page is hidden
     scope = "local"  # "network": the extension only needs the network, so a server can run it once for every screen. "local" needs this machine
-    reads = None  # ids of the extensions whose state this one reads, ("*",) for any. None means none for a bundled extension and any for an installed one
+    reads = None  # ids of the extensions whose state this one reads, ("*",) for any. None means none, or any for an installed extension whose code may read a state
     setup_help = None  # locale key: what to do before the extension works (where to get a token...), shown when a widget is added
     retired = ()  # setting keys the extension dropped: erased from its saved settings when it loads
 
@@ -228,10 +229,11 @@ class Plugin:
         if banner:
             self.notify(title, body)
 
+    @functools.cached_property
+    def _marked(self):
+        return {name for name in dir(type(self)) if hasattr(inspect.getattr_static(type(self), name, None), "_dh")}
+
     def declared(self, kind):
-        out = {}
-        for _, fn in inspect.getmembers(self, inspect.ismethod):
-            meta = getattr(fn, "_dh", None)
-            if meta and meta["kind"] == kind:
-                out[meta["id"]] = (meta, fn)
-        return out
+        # Only what a decorator marked: looking at every attribute would run each property, and data_dir touches the disk.
+        found = (getattr(self, name, None) for name in sorted(self._marked | vars(self).keys()))
+        return {fn._dh["id"]: (fn._dh, fn) for fn in found if inspect.ismethod(fn) and getattr(fn, "_dh", {}).get("kind") == kind}

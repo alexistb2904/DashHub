@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, Icon, t, Empty } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, t, Empty } = window.DashHub;
 
 const ARC = "M13.6 71 A42 42 0 1 1 86.4 71";
 const GAP = 8;

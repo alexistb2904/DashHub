@@ -142,6 +142,7 @@ def sources():
     assert cal.iana("America/New_York").utcoffset(winter) == dt.timedelta(hours=-5)
     cal.ZoneInfo = real
     assert cal.split_line('DTSTART;TZID="A:B;C":20261210T140000') == ("DTSTART", {"TZID": "A:B;C"}, "20261210T140000")
+    assert [set(e) for e in cal.parse(ics(event("UID:n@test", "DESCRIPTION:Long notes", "SUMMARY:Short")))["events"]] == [{"UID", "SUMMARY"}]
 
 
 async def main():
@@ -208,6 +209,9 @@ async def main():
     state = await p.poll()
     assert host.banners[-1][:2] == ("Team sync (moved)", "Starts in 5 min · Room 4, 2nd floor"), host.banners[-1]
     assert state["now"] is False and state["minutes_to_next"] == 5 and server.hits == 2
+    src, at = cal.sources([work])[0], lambda time: WORK.replace("BEGIN:VEVENT", f"BEGIN:VEVENT\r\nDTSTAMP:20261207T{time}Z")
+    loaded = [await p._load(src, text, False) for text in (at("095500"), at("101000"), at("101000").replace("Team", "Crew"))]
+    assert loaded == [True, False, True], "a new DTSTAMP alone is not a change, a new title is"
 
     p.config["hide_all_day"] = True
     await p.configure()
@@ -227,6 +231,20 @@ async def main():
     await again.configure()
     await again.poll()
     assert again.status()[1].startswith("Broken:"), again.status()[1]
+
+    home, alone = f"Home | {folder / 'home.ics'}", plugin()
+    await alone.start()
+    for rows, count in (([home], 1), ([], 0), ([home], 1)):
+        alone.config = {"calendars": rows}
+        await alone.configure()
+        assert (await alone.poll())["count"] == count, "the only calendar comes back when it is added again"
+
+    async def load(src, text, save):
+        await asyncio.sleep(0.05 if src["name"] == "Moved" else 0.1)
+        return src["name"] == "Moved"
+
+    alone._load = load
+    assert await alone._fetch(cal.sources([f"Moved | {folder / 'home.ics'}", home])), "a calendar with no change does not hide the change of another"
     await host.http.close()
 
 

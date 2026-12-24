@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t } = window.DashHub;
 
 const keyOf = (name) => (name ?? "").trim().split(/\s+/).join(" ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "main";
 const titleOf = (w, list) => list?.name || w.list || t("notes.notes");

@@ -1,4 +1,4 @@
-const { html, hooks, state, access, registerWidget, run, t, locale, Key, Icon, Empty, TextField, openSheet, Feed } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, access, registerWidget, run, t, locale, Key, Icon, Empty, TextField, openSheet, Feed } = window.DashHub;
 
 const ID = "twitch";
 const SEEN = "";

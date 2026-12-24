@@ -3,9 +3,12 @@ import copy
 import ipaddress
 import re
 import socket
+import struct
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import Future
 
 import aiohttp
 from aiohttp import web
@@ -46,6 +49,17 @@ CHUNK = 65536
 SPEED_KEEP = 48
 SPEED_EVERY = [["0", "network.never"], ["1", "network.every_hour"], ["6", "network.every_6_hours"], ["24", "network.every_day"]]
 
+if sys.platform == "win32":
+    import ctypes
+    from ctypes import wintypes
+
+    ECHO = b"abcdefghijklmnopqrstuvwabcdefghi"
+    IP_STATUS = range(11001, 11050)
+    iphlpapi = ctypes.WinDLL("iphlpapi", use_last_error=True)
+    iphlpapi.IcmpCreateFile.restype = wintypes.HANDLE
+    iphlpapi.IcmpSendEcho.argtypes = (wintypes.HANDLE, wintypes.DWORD, ctypes.c_char_p, wintypes.WORD, ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD)
+    iphlpapi.IcmpCloseHandle.argtypes = (wintypes.HANDLE,)
+
 
 def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
@@ -56,9 +70,49 @@ def parse_ping(output):
     return float(m[1].replace(",", ".")) if m else None
 
 
+def echo(host, timeout):
+    try:  # like ping.exe, reads 10.1 and 192.168.001.001, which getaddrinfo refuses
+        ip = socket.inet_aton(host)
+    except OSError:
+        family, *_, address = socket.getaddrinfo(host.encode(), None)[0]
+        if family != socket.AF_INET:
+            raise LookupError(host)
+        ip = socket.inet_aton(address[0])
+    ip, reply = struct.unpack("=I", ip)[0], ctypes.create_string_buffer(256)
+    handle = iphlpapi.IcmpCreateFile()
+    try:
+        if not iphlpapi.IcmpSendEcho(handle, ip, ECHO, len(ECHO), None, reply, len(reply), timeout * 1000):
+            if ctypes.get_last_error() in IP_STATUS:
+                return None
+            raise LookupError(host)
+    finally:
+        iphlpapi.IcmpCloseHandle(handle)
+    _, status, ms = struct.unpack_from("=III", reply)
+    return None if status else float(max(ms, 1))
+
+
+def in_thread(fn, *args):
+    done = Future()
+    done.set_running_or_notify_cancel()
+
+    def run():
+        try:
+            done.set_result(fn(*args))
+        except Exception as e:
+            done.set_exception(e)
+
+    threading.Thread(target=run, daemon=True, name="ping").start()
+    return asyncio.wrap_future(done)
+
+
 async def ping(host, timeout=PING_TIMEOUT):
     if sys.platform == "win32":
-        cmd = ["ping", "-n", "1", "-w", str(timeout * 1000), host]
+        try:  # in its own thread: looking a name up can block for longer than the shared pool can spare
+            return await asyncio.wait_for(in_thread(echo, host, timeout), timeout + 5)
+        except LookupError:  # an IPv6 address, or an echo that could not be sent
+            cmd = ["ping", "-n", "1", "-w", str(timeout * 1000), host]
+        except (asyncio.TimeoutError, OSError):
+            return None
     elif sys.platform == "darwin":
         cmd = ["ping", "-c", "1", "-W", str(timeout * 1000), host]
     else:
@@ -291,6 +345,7 @@ class Network(Plugin):
         return [x.strip() for x in dict.fromkeys(found) if isinstance(x, str) and x.strip()], sorted(set(lines))
 
     async def poll(self):
+        self._publish()
         found, lines = self._wanted()
         known = {slug(e) for e in self.config.get("targets") or []}
         new = []
@@ -327,7 +382,9 @@ class Network(Plugin):
                 self.error = None
             except Exception as e:
                 self.error = str(e) or type(e).__name__
-            self._publish()
+            usage = getattr(self.host, "usage", None)
+            if usage is None or usage.wants(self) or usage.whole(self.id):
+                self._publish()
             await asyncio.sleep(max(1, self._num("every", 5) - (time.monotonic() - began)))
 
     async def _probe(self, t):
@@ -456,10 +513,10 @@ class Network(Plugin):
     async def _server(self, colo):
         if not colo:
             return None
-        if not LOCATIONS:
+        if colo not in LOCATIONS:
             try:
                 async with self.http.get(f"{SPEED}/locations", headers={**SPEED_HEADERS, "Origin": SPEED}, timeout=HTTP_TIMEOUT) as r:
-                    LOCATIONS.update({p["iata"]: p for p in await r.json(content_type=None)})
+                    LOCATIONS[colo] = next((p for p in await r.json(content_type=None) if p["iata"] == colo), {})
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError):
                 pass
         place = LOCATIONS.get(colo) or {}

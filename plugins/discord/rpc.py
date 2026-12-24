@@ -295,7 +295,9 @@ class Discord:
             try:
                 if self.refused_for != self._refusal_key():
                     self.refused_for = None
-                    self._set(status="connecting", error=None)
+                    # With Discord closed, each try would flash on every screen: it says so once Discord answers.
+                    if self.state["status"] != "closed":
+                        self._set(status="connecting", error=None)
                 await self._session()
                 if not self.refused_for:
                     self._set(status="closed", error=None)
@@ -355,6 +357,8 @@ class Discord:
 
     async def _session(self):
         reader, self.transport = await self._open()
+        if self.state["status"] == "closed" and not self.refused_for:
+            self._set(status="connecting", error=None)
         self._send(0, {"v": 1, "client_id": self.creds["client_id"]})
         op, msg = await self._read(reader)
         if op == 2:

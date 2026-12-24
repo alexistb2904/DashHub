@@ -30,6 +30,7 @@ CHARTS = {"app": "applications", "category": "categories", "project": "projects"
 BREAK = 300
 NIGHT = 2 * 3600
 PAST_VIEWS = 12
+QUIET_SAVES = 60
 
 
 @dataclass(frozen=True)
@@ -141,6 +142,7 @@ class ActivityStore:
         self._revision = 0
         self._cache = OrderedDict()
         self._past = OrderedDict()
+        self._quiet = {}
         self._crossed = set()
 
     def _invalidate(self, past=False):
@@ -382,6 +384,11 @@ class ActivityStore:
                 self._delete_unused(db)
 
     async def record(self, sessions, retention_days=DETAIL_DAYS, now=None):
+        # Counted in saves, one every 30 seconds, because a clock also runs while the PC sleeps and no widget can ask.
+        self._quiet = {view: self._quiet.get(view, 0) + 1 for view in list(self._past)}
+        for view, saves in self._quiet.items():
+            if saves >= QUIET_SAVES:
+                self._past.pop(view, None)
         now = time.time() if now is None else now
         retention = min(365, max(1, int(retention_days or DETAIL_DAYS)))
         rows = [r for s in sessions if (r := self._normalize(s)) is not None]
@@ -479,6 +486,7 @@ class ActivityStore:
         limit = min(100, max(1, int(limit or 10)))
         filters = {k: str(v).casefold() for k, v in {"category": category, "app": app, "project": project, "language": language,
                                                      "game": game, "editor": editor, "branch": branch, "agent": agent}.items() if v}
+        self._quiet.pop((today, *filters.items()), None)
         key = (today, start, end, limit, tuple(filters.items()))
         if live and key in self._cache:
             self._cache.move_to_end(key)

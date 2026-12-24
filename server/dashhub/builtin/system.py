@@ -5,11 +5,12 @@ import os
 import re
 import sys
 import time
-from types import SimpleNamespace
+from concurrent.futures import ThreadPoolExecutor
+from functools import cached_property, lru_cache
 
 import psutil
 
-from .. import deck, focus
+from .. import deck, focus, interfaces
 from ..api import Plugin, field, preset
 from . import power
 from .processes import Processes
@@ -38,14 +39,6 @@ def vram_sizes():
         except OSError:
             continue
     return sizes
-
-
-LUID = re.compile(r"luid_0x([0-9a-f]+)_0x([0-9a-f]+)", re.I)
-
-
-def gpu_luid(name):
-    match = LUID.search(name)
-    return tuple(int(part, 16) for part in match.groups()) if match else None
 
 
 def readable_hwinfo(host):
@@ -89,7 +82,6 @@ HOOK_SAFETY = 5
 WATCH_EVERY = 2
 POWER_KEYS = ("gpu_watts", "gpu_watts_max", "gpu_mhz")
 GPU_KEYS = ("gpu", "vram", "gpus", "card", "vram_used", "vram_total", "gpu_temp", "gpu_fan", *POWER_KEYS)
-SENSOR_KEYS = ("gpu_temp", "gpu_fan", *POWER_KEYS)
 PROCESS_EVERY = 3
 TOP = 10
 CORE_KEYS = ("cores_load", "core_max")
@@ -97,68 +89,69 @@ CLOCK_KEYS = ("cpu_mhz", "cpu_mhz_max")
 BATTERY_KEYS = ("on_battery", "pc_battery", "pc_battery_seconds")
 DISK_KEYS = ("disk_read", "disk_write", "disk_io")
 MONITOR_KEYS = ("cpu_temp", "cpu_watts")
+BOARD_KEYS = ("cpu_temp", "fan_rpm")
 
 
-def cached(fn):
-    box = [-HARDWARE_TTL, None]
+def cached(ttl):
+    def wrap(fn):
+        box = [-ttl, None]
 
-    def call():
-        now = time.monotonic()
-        if now - box[0] >= HARDWARE_TTL:
-            box[:] = [now, fn()]
-        return box[1]
+        def call():
+            now = time.monotonic()
+            if now - box[0] >= ttl:
+                box[:] = [now, fn()]
+            return box[1]
 
-    return call
+        return call
 
-
-@cached
-def up_nics():
-    return {name for name, stat in psutil.net_if_stats().items() if stat.isup and "loopback" not in name.lower() and name != "lo"}
+    return wrap
 
 
-# psutil lists the adapters with GetAdaptersAddresses on every call, which costs milliseconds of machine CPU.
-# The list is refreshed like up_nics, and each poll reads the counters of the known adapters with GetIfEntry2.
-ROW2, INDEX, IN_OCTETS, OUT_OCTETS = 1352, 8, 1208, 1280
-
-
-@cached
-def nic_indexes():
-    names, table, found = set(psutil.net_io_counters(pernic=True)), ctypes.c_void_p(), {}
-    iphlp = ctypes.windll.iphlpapi
-    if iphlp.GetIfTable2(ctypes.byref(table)):
+@lru_cache(maxsize=64)
+def nic_number(name):
+    if sys.platform != "win32":
         return None
-    try:
-        for i in range(ctypes.c_ulong.from_address(table.value).value):
-            row = table.value + 8 + i * ROW2
-            alias = ctypes.wstring_at(row + 28)
-            if alias in names:
-                found.setdefault(alias, ctypes.c_ulong.from_address(row + INDEX).value)
-    finally:
-        iphlp.FreeMibTable(table)
-    return found if len(found) == len(names) else None
+    number = ctypes.c_uint64()
+    failed = ctypes.windll.iphlpapi.ConvertInterfaceAliasToLuid(ctypes.c_wchar_p(name), ctypes.byref(number))
+    return None if failed else number.value
+
+
+@cached(5)
+def up_nics():
+    """The adapters that are up, each with the number Windows knows it by."""
+    stats, addresses = interfaces.adapters()
+    return {name: nic_number(name) for name in {**addresses, **stats}
+            if name in stats and stats[name].isup and "loopback" not in name.lower() and name != "lo"}
+
+
+ROW2, IN_OCTETS, OUT_OCTETS = 1352, 1208, 1280
 
 
 def nic_counters():
-    known = nic_indexes() if sys.platform == "win32" else None
-    if known is None:
-        return psutil.net_io_counters(pernic=True)
+    """The bytes received and sent by each adapter. psutil lists them all on every call, which costs Windows milliseconds: the known ones that are up are asked one by one, the others do not move."""
+    up = up_nics()
+    if None in up.values() or not up:
+        return {name: (c.bytes_recv, c.bytes_sent) for name, c in psutil.net_io_counters(pernic=True).items()}
     out, row = {}, ctypes.create_string_buffer(ROW2)
-    for name, index in known.items():
+    for name, number in up.items():
         ctypes.memset(row, 0, ROW2)
-        ctypes.c_ulong.from_buffer(row, INDEX).value = index
-        if not ctypes.windll.iphlpapi.GetIfEntry2(row):
-            out[name] = SimpleNamespace(bytes_recv=ctypes.c_uint64.from_buffer(row, IN_OCTETS).value,
-                                        bytes_sent=ctypes.c_uint64.from_buffer(row, OUT_OCTETS).value)
+        ctypes.c_uint64.from_buffer(row).value = number
+        if ctypes.windll.iphlpapi.GetIfEntry2(row):
+            nic_number.cache_clear()
+        else:
+            out[name] = ctypes.c_uint64.from_buffer(row, IN_OCTETS).value, ctypes.c_uint64.from_buffer(row, OUT_OCTETS).value
     return out
 
 
-def nics():
-    every, up = nic_counters(), up_nics()
-    total = SimpleNamespace(bytes_recv=sum(c.bytes_recv for c in every.values()), bytes_sent=sum(c.bytes_sent for c in every.values()))
-    return total, {name: c for name, c in every.items() if name in up and (c.bytes_recv or c.bytes_sent)}
+def rates(now, before, span):
+    """Megabits a second in and out: of the whole PC, and of each adapter that is up and in use."""
+    moved = {name: [max(0, a - b) * 8 / span / 1e6 for a, b in zip(count, before[name])] for name, count in now.items() if name in before}
+    down, up = (round(sum(way), 1) for way in zip((0, 0), *moved.values()))
+    shown = up_nics()
+    return (down, up), {name: tuple(round(way, 1) for way in ways) for name, ways in moved.items() if name in shown and any(now[name])}
 
 
-@cached
+@cached(HARDWARE_TTL)
 def partitions():
     out, seen = [], set()
     for part in psutil.disk_partitions(all=False):
@@ -172,6 +165,7 @@ def partitions():
     return out
 
 
+@cached(PROCESS_EVERY)
 def disks():
     system = SYSTEM_DISK.rstrip("\\/").upper() or "/"
     out = []
@@ -184,6 +178,27 @@ def disks():
         out.append({"name": name, "percent": round(use.percent), "used": round(use.used / GB), "total": round(use.total / GB),
                     "system": name.upper() == system})
     return sorted(out, key=lambda d: not d["system"])
+
+
+def memory():
+    """Bytes used, bytes in all, and how full the memory and the page file are."""
+    if sys.platform == "win32":
+        from ..windows import load
+
+        total, free = load.memory()
+        return total - free, total, 100 * (total - free) / total, load.page_file()
+    mem = psutil.virtual_memory()
+    return mem.used, mem.total, mem.percent, psutil.swap_memory().percent
+
+
+def cpu_load():
+    # Above 64 cores Windows splits them in groups, psutil adds them up.
+    if sys.platform == "win32" and psutil.cpu_count() <= 64:
+        from ..windows.load import CpuLoad
+
+        return CpuLoad().read
+    psutil.cpu_percent(None)
+    return lambda: psutil.cpu_percent(None)
 
 
 class _Util(ctypes.Structure):
@@ -269,8 +284,11 @@ def board_sensors():
 
 class LinuxGpus:
     def __init__(self):
-        self.nvml = Nvml()
         self.amd = [os.path.dirname(p) for p in sorted(glob.glob("/sys/class/drm/card[0-9]*/device/gpu_busy_percent"))]
+
+    @cached_property
+    def nvml(self):
+        return Nvml()
 
     def read(self, watts=False):
         cards = []
@@ -301,7 +319,7 @@ class System(Plugin):
     icon = "cpu"
     description = "core.cpu_memory_graphics_card_disk_and"
     category = "windows"
-    on_demand = True
+    on_demand = shown_only = True
     presets = [
         preset("core.cpu", "cpu", "gauge", w=4, h=2, label="core.cpu", path="system.cpu", max=100, unit="%", keywords=["cpu", "processor", "load"]),
         preset("core.memory", "cpu", "gauge", w=4, h=2, label="core.memory", path="system.ram", max=100, unit="%", keywords=["ram", "memory"]),
@@ -351,7 +369,7 @@ class System(Plugin):
 
     def __init__(self, host, folder):
         super().__init__(host, folder)
-        self.gpu = None
+        self.gpu = self.linux_gpu = self.reader = None
         self.front, self.focus_listeners, self.focus_wake = {}, {}, asyncio.Event()
         self.launches = focus.LaunchWatch()
         self.follower = self.watcher = None
@@ -372,17 +390,19 @@ class System(Plugin):
         self.gpu_ready = False
         self.cards = {}
         self.sizes = vram_sizes()
-        self.net = (time.time(), *nics())
-        self.speed = (0.0, 0.0)
-        self.nic_speed = {}
-        psutil.cpu_percent(None)
+        # psutil compares with the last call of the same thread, so the readings keep one of their own.
+        self.reader = ThreadPoolExecutor(1, thread_name_prefix="hardware")
+        await self._aside(self._first)
+        self.speed, self.nic_speed = (0.0, 0.0), {}
+        self.counted_at, self.counted = -PROCESS_EVERY, 0
+        self.board_at, self.board = -HARDWARE_TTL, {}
         self.linux_gpu = LinuxGpus() if sys.platform.startswith("linux") else None
         self.processes = self.clock = self.monitor = None
         self.rapl = power.RaplPower() if sys.platform.startswith("linux") else None
         self.disk_activity = power.DiskActivity()
         self.top, self.top_at, self.monitored, self.monitor_at = {}, 0.0, {}, -PROCESS_EVERY
         self.nvml = None
-        self.gpu_temperature_at, self.gpu_temperatures = -PROCESS_EVERY, {}
+        self.gpu_temperature_at, self.gpu_temperatures, self.gpu_measured = -PROCESS_EVERY, {}, set()
         self.mac_gpu = None
         if sys.platform == "darwin":
             from ..macos.hardware import MacGpus
@@ -401,20 +421,20 @@ class System(Plugin):
         self.watcher = asyncio.create_task(focus.watch(woken, details=lambda: any(self.focus_listeners.values())))
         self.follower = asyncio.create_task(self._follow(wake))
 
+    async def _aside(self, fn, *args):
+        return await asyncio.get_running_loop().run_in_executor(self.reader, fn, *args)
+
     def _open_gpu(self):
         if self.gpu:
             return
         try:
-            import win32pdh
+            from ..windows.load import Gpus
 
-            self.pdh = win32pdh
-            query = win32pdh.OpenQuery()
-            self.gpu = (query,
-                        win32pdh.AddEnglishCounter(query, r"\GPU Adapter Memory(*)\Dedicated Usage"),
-                        win32pdh.AddEnglishCounter(query, r"\GPU Engine(*engtype_3D)\Utilization Percentage"))
-            win32pdh.CollectQueryData(query)
-            # A load is measured between two collections: read at once, the first one is always 0.
+            gpu = Gpus()
+            gpu.read()
+            # A load is measured between two reads: read at once, the first one is always 0.
             time.sleep(0.25)
+            self.gpu = gpu
         except Exception:
             self.gpu = None
 
@@ -424,40 +444,39 @@ class System(Plugin):
             return self.t("core.days_d_hours_h", days=hours // 24, hours=hours % 24)
         return self.t("core.hours_h_minutes_02d_min", hours=hours, minutes=minutes)
 
-    async def poll(self):
-        mem = psutil.virtual_memory()
-        now, (counters, cards) = time.time(), nics()
-        then, old, old_cards = self.net
+    def _first(self):
+        psutil.cpu_percent(None, percpu=True)
+        self.cpu, self.net = cpu_load(), (time.time(), nic_counters())
+
+    def _basics(self):
+        now, counters, (then, before) = time.time(), nic_counters(), self.net
         if now - then >= 0.5:
-            span = now - then
-
-            def rate(new, before):
-                return tuple(round(max(0, a - b) * 8 / span / 1e6, 1) for a, b in
-                             ((new.bytes_recv, before.bytes_recv), (new.bytes_sent, before.bytes_sent)))
-
-            self.speed = rate(counters, old)
-            self.nic_speed = {name: rate(c, old_cards[name]) for name, c in cards.items() if name in old_cards}
-            self.net = (now, counters, cards)
-        drives = disks()
-        out = {
+            self.speed, self.nic_speed = rates(counters, before, now - then)
+            self.net = (now, counters)
+        if time.monotonic() - self.counted_at >= PROCESS_EVERY:
+            self.counted_at, self.counted = time.monotonic(), len(psutil.pids())
+        drives, (used, total, ram, swap) = disks(), memory()
+        return {
             "platform": sys.platform,
-            "cpu": round(psutil.cpu_percent(None)),
-            "ram": round(mem.percent),
-            "ram_used": round(mem.used / GB, 1),
-            "ram_total": round(mem.total / GB, 1),
-            "disk": round(psutil.disk_usage(SYSTEM_DISK).percent),
+            "cpu": round(self.cpu()),
+            "ram": round(ram),
+            "ram_used": round(used / GB, 1),
+            "ram_total": round(total / GB, 1),
+            "disk": next((d["percent"] for d in drives if d["system"]), None) or round(psutil.disk_usage(SYSTEM_DISK).percent),
             "net_down": self.speed[0],
             "net_up": self.speed[1],
             "disks": drives,
             "drive": {slug(d["name"]): {k: d[k] for k in ("percent", "used", "total")} for d in drives},
             "nic": {slug(name): {"name": name, "down": down, "up": up} for name, (down, up) in self.nic_speed.items()},
-            "swap": round(psutil.swap_memory().percent),
-            "processes": len(psutil.pids()),
+            "swap": round(swap),
+            "processes": self.counted,
             "cores": psutil.cpu_count(),
             "uptime": self._since(now - psutil.boot_time()),
             "uptime_seconds": round(now - psutil.boot_time()),
-            **board_sensors(),
         }
+
+    async def poll(self):
+        out = await self._aside(self._basics)
         usage = self.host.usage
         await self._extras(out)
         sensor_defaults = getattr(usage, "sensor_defaults", ())
@@ -468,7 +487,7 @@ class System(Plugin):
         watts = self._wants(POWER_KEYS)
         if sys.platform == "win32" and gpu:
             temps = "gpu" in sensor_defaults or usage.reads("system", "gpu_temp", strict=True) or usage.editing()
-            sensors = temps or usage.reads("system", *SENSOR_KEYS, strict=True)
+            sensors = usage.reads("system", "gpu_fan", *POWER_KEYS, strict=True) or usage.editing()
             gpus = await self._windows_gpus(temps, sensors, watts)
             if gpus:
                 out["gpus"] = gpus
@@ -506,16 +525,7 @@ class System(Plugin):
             await asyncio.to_thread(self._open_gpu)
         if self.gpu:
             try:
-                query, mem_counter, load_counter = self.gpu
-                self.pdh.CollectQueryData(query)
-                used = {luid: value for name, value in self.pdh.GetFormattedCounterArray(mem_counter, self.pdh.PDH_FMT_LARGE).items()
-                        if (luid := gpu_luid(name)) is not None}
-                load = {}
-                for name, value in self.pdh.GetFormattedCounterArray(load_counter, self.pdh.PDH_FMT_DOUBLE).items():
-                    if (luid := gpu_luid(name)) is not None:
-                        load[luid] = load.get(luid, 0) + value
-                for luid in dict.fromkeys((*used, *load)):
-                    bytes_used = used.get(luid)
+                for luid, (load, used) in (await self._aside(self.gpu.read)).items():
                     if luid not in self.cards:
                         name, total = adapter(luid[1]) or ("GPU", 0)
                         self.cards[luid] = (name, next((v for v in sorted(self.sizes) if total <= v <= total * 1.1),
@@ -523,37 +533,42 @@ class System(Plugin):
                     name, total = self.cards[luid]
                     if name.startswith("Microsoft"):
                         continue
-                    card = {"name": name, "gpu": round(min(load.get(luid, 0), 100))}
-                    if bytes_used is not None:
-                        card["vram_used"] = round(bytes_used / GB, 1)
-                        if total:
-                            card["vram"] = round(bytes_used / total * 100)
+                    card = {"name": name, "gpu": round(min(load, 100)), "vram_used": round(used / GB, 1)}
                     if total:
-                        card["vram_total"] = round(total / GB, 1)
+                        card.update(vram=round(used / total * 100), vram_total=round(total / GB, 1))
                     cards.append((total, luid, card))
             except Exception:
                 pass
-        if sensors:
+        # Windows gives the temperature by itself. NVIDIA's library holds 20 MB until DashHub closes, so it only loads for the rest.
+        if temps and not sensors and cards:
+            await self._adapter_temperatures(cards)
+        if sensors or temps and (not cards or any("NVIDIA" in card["name"] and luid not in self.gpu_measured for _, luid, card in cards)):
             if self.nvml is None:
                 self.nvml = await asyncio.to_thread(Nvml)
             native = await asyncio.to_thread(lambda: {name: self.nvml.sensors(handle, watts) for handle, name in self.nvml.handles})
             if not cards:
                 return [{"name": name, **values} for name, values in native.items() if values]
-            missing = []
-            for _, luid, card in cards:
+            for _, _, card in cards:
                 card.update(native.get(card["name"], {}))
-                if temps and "gpu_temp" not in card:
-                    missing.append(luid)
-            if missing:
-                from ..windows import gpu_temperature
-                now = time.monotonic()
-                if now - self.gpu_temperature_at >= PROCESS_EVERY:
-                    self.gpu_temperature_at = now
-                    self.gpu_temperatures = await asyncio.to_thread(gpu_temperature.read, missing)
-                for _, luid, card in cards:
-                    if luid in self.gpu_temperatures:
-                        card.setdefault("gpu_temp", self.gpu_temperatures[luid])
+            if temps:
+                await self._adapter_temperatures(cards)
         return [card for _, _, card in sorted(cards, key=lambda row: -row[0])]
+
+    async def _adapter_temperatures(self, cards):
+        missing = [luid for _, luid, card in cards if "gpu_temp" not in card]
+        if not missing:
+            return
+        from ..windows import gpu_temperature
+        now = time.monotonic()
+        if now - self.gpu_temperature_at >= PROCESS_EVERY:
+            self.gpu_temperature_at = now
+            before, self.gpu_temperatures = self.gpu_temperatures.keys(), await asyncio.to_thread(gpu_temperature.read, missing)
+            # One missed read is forgiven, a second in a row hands the card over to NVIDIA's library.
+            self.gpu_measured = self.gpu_measured & before | self.gpu_temperatures.keys()
+        for _, luid, card in cards:
+            if luid in self.gpu_temperatures:
+                temp = self.gpu_temperatures[luid]
+                card.setdefault("gpu_temp", round(temp) if "NVIDIA" in card["name"] else temp)
 
     async def _windows_hardware(self):
         monitor = self.monitor or power.hardware_monitor()
@@ -576,20 +591,25 @@ class System(Plugin):
         return values
 
     async def _extras(self, out):
-        mono = time.monotonic()
+        mono, defaults = time.monotonic(), getattr(self.host.usage, "sensor_defaults", frozenset())
+        if self.linux_gpu:
+            # Reading every chip of the board takes milliseconds: often for a screen that shows it, now and then for whoever asks for the state.
+            if self._wants(BOARD_KEYS) or defaults & {"cpu", "fan"} or self.host.usage.whole(self.id) or mono - self.board_at >= HARDWARE_TTL:
+                self.board_at, self.board = mono, await self._aside(board_sensors)
+            out.update(self.board)
         if self._wants(CORE_KEYS, "system.cores"):
-            cores = [round(c) for c in psutil.cpu_percent(None, percpu=True)]
+            cores = [round(c) for c in await self._aside(psutil.cpu_percent, None, True)]
             out.update(cores_load=cores, core_max=max(cores, default=0))
         if self._wants(CLOCK_KEYS):
-            self.clock = self.clock or power.CpuClock()
-            if mhz := self.clock.read():
+            self.clock = self.clock or await self._aside(power.CpuClock)
+            if mhz := await self._aside(self.clock.read):
                 out["cpu_mhz"] = mhz
             if self.clock.top:
                 out["cpu_mhz_max"] = self.clock.top
         if self.rapl and self._wants(("cpu_watts",)) and (watts := self.rapl.read()) is not None:
             out["cpu_watts"] = watts
         if sys.platform == "win32":
-            if not self._wants(MONITOR_KEYS) and "cpu" not in getattr(self.host.usage, "sensor_defaults", ()):
+            if not self._wants(MONITOR_KEYS) and "cpu" not in defaults:
                 self.monitored = {}
             elif mono - self.monitor_at >= PROCESS_EVERY:
                 self.monitor_at = mono
@@ -598,7 +618,7 @@ class System(Plugin):
         if self._wants(BATTERY_KEYS):
             out.update(power.battery())
         if self._wants(DISK_KEYS):
-            out.update(self.disk_activity.read())
+            out.update(await self._aside(self.disk_activity.read))
         else:
             self.disk_activity.last = None
         if self._wants(("top_cpu", "top_ram"), "system.top"):
@@ -613,10 +633,8 @@ class System(Plugin):
             self.top, self.top_at = {}, 0.0
 
     async def stop(self):
-        if self.gpu:
-            self.pdh.CloseQuery(self.gpu[0])
-            self.gpu = None
-        self.gpu_ready = False
+        self.gpu, self.gpu_ready = None, False
+        self.reader.shutdown(wait=False)
         self.front = {}
         if self.host.enabled(self):
             for task in (self.follower, self.watcher):
@@ -639,7 +657,8 @@ class System(Plugin):
             profiles = self.host.profiles()
             modes = {deck.profile_trigger(p) for p in profiles if p.get("apps")}
             modes |= {"fullscreen" for p in profiles if p.get("anyFullscreen")}
-            profiles_need = bool(self.host.watched() and modes & {"foreground", "fullscreen"})
+            shown = self.host.watched() and not self.host.usage.waits(self)
+            profiles_need = bool(shown and modes & {"foreground", "fullscreen"})
             watchers = self.focus_listeners
             details = True if any(v is True for v in watchers.values()) else "app" if any(watchers.values()) else False
             due = not details or woke or time.monotonic() - detailed_at >= WATCH_EVERY
@@ -663,7 +682,7 @@ class System(Plugin):
                         listener(window, now)
                     except Exception:
                         print("Could not deliver a foreground notification.", flush=True)
-            if self.host.watched():
+            if shown:
                 front = window if profiles_need else None
                 found = {} if front is None else {"focus": front.app, **({} if front.fullscreen is None else {"fullscreen": front.fullscreen})}
                 if not self.host.enabled(self):
@@ -685,7 +704,8 @@ class System(Plugin):
                     interval = max(interval, WATCH_EVERY)
                 elif not watchers and focus.backend() == "windows" and "fullscreen" not in modes:
                     interval = max(interval, HOOK_SAFETY)
-                await asyncio.wait_for(wake.wait(), interval)
+                async with asyncio.timeout(interval):
+                    await wake.wait()
             except asyncio.TimeoutError:
                 pass
             woke = wake.is_set()

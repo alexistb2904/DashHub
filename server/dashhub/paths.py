@@ -133,11 +133,11 @@ def local_ip(toward):
 
 
 def up_addresses():
-    import psutil
+    from .interfaces import adapters
 
-    stats = psutil.net_if_stats()
+    stats, every = adapters()
     out = {}
-    for name, addrs in psutil.net_if_addrs().items():
+    for name, addrs in every.items():
         ips = [a.address for a in addrs if a.family == socket.AF_INET and not a.address.startswith(("127.", "169.254."))]
         if ips and (name not in stats or stats[name].isup):
             out[name] = ips

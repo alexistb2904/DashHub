@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t } = window.DashHub;
 
 const meta = (s) => [s.country, [s.codec, s.bitrate ? t("radio.kbps", { n: s.bitrate }) : ""].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
 

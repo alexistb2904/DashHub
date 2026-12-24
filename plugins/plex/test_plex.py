@@ -156,6 +156,10 @@ async def main():
     assert len(fake.photos) == 1
     answer = await plugin._art(ask(player=PHONE))
     assert fake.photos[-1]["url"] == "/library/metadata/7/thumb/2"
+    fake.sessions[1] |= {"ratingKey": "10", "parentThumb": "/library/metadata/8/thumb/1"}
+    await plugin.poll()
+    await plugin._art(ask(player=PHONE))
+    assert set(plugin.cache) == {("/library/metadata/40/thumb/1", "42"), ("/library/metadata/8/thumb/1", "10")}, "the earlier song's picture is released"
     for bad in ("nobody", ""):
         try:
             await plugin._art(ask(player=bad))

@@ -476,7 +476,7 @@ function Controls({ w }) {
   const d = state.value.discord ?? { status: "connecting", members: [] };
   if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
   const go = (what) => !editing.value && run(w, what);
-  const Key = ({ on, icon, label, what }) => html`
+  const key = ({ on, icon, label, what }) => html`
     <button class=${`dk-key${on ? " on" : ""}`} aria-pressed=${on === undefined ? null : on} onClick=${() => go(what)}>
       <${Icon} name=${icon} size=${26} /><span>${label}</span>
     </button>`;
@@ -487,9 +487,9 @@ function Controls({ w }) {
         ${d.channel && html`<${Stack} members=${d.members ?? []} />`}
       </div>
       <div class="dk-keys">
-        <${Key} on=${d.mute} icon=${d.mute ? "mic-off" : "mic"} label=${t(d.mute ? "discord.mic_muted" : "discord.mute_text")} what="discord.mute" />
-        <${Key} on=${d.deaf} icon=${d.deaf ? "headphones-off" : "headphones"} label=${t(d.deaf ? "discord.deafened" : "discord.deafen_text")} what="discord.deafen" />
-        ${d.channel && html`<${Key} icon="phone-off" label=${t("discord.leave_voice")} what="discord.leave" />`}
+        ${key({ on: d.mute, icon: d.mute ? "mic-off" : "mic", label: t(d.mute ? "discord.mic_muted" : "discord.mute_text"), what: "discord.mute" })}
+        ${key({ on: d.deaf, icon: d.deaf ? "headphones-off" : "headphones", label: t(d.deaf ? "discord.deafened" : "discord.deafen_text"), what: "discord.deafen" })}
+        ${d.channel && key({ icon: "phone-off", label: t("discord.leave_voice"), what: "discord.leave" })}
       </div>
     </div>`;
 }

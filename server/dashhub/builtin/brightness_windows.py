@@ -6,8 +6,8 @@ from uuid import UUID
 
 import pythoncom
 from pywintypes import com_error
-from win32com.client import GetObject
 
+from ..windows import wmi
 from .brightness import percentage
 
 
@@ -57,20 +57,24 @@ def _key(source, identifier):
 
 
 def _read_panels(result, models, target, value, relative):
-    service = GetObject(r"winmgmts:\\.\root\wmi")
-    for panel in service.ExecQuery("SELECT * FROM WmiMonitorBrightness WHERE Active = TRUE"):
-        instance = str(panel.InstanceName)
+    for panel in wmi.rows(r"\\.\root\wmi:WmiMonitorBrightness"):
+        if not wmi.get(panel, "Active"):
+            continue
+        instance = str(wmi.get(panel, "InstanceName"))
         parts = instance.split("\\")
         if len(parts) > 1:
             models.add(parts[1].upper())
         key = _key("wmi", instance)
         if target not in (None, "all", key):
             continue
-        level = int(panel.CurrentBrightness)
+        level = int(wmi.get(panel, "CurrentBrightness"))
         if target is not None:
             new = percentage(level + value if relative else value)
             try:
-                new = min(panel.Level, key=lambda x: abs(new - x), default=new)
+                from win32com.client import GetObject
+
+                service = GetObject(r"winmgmts:\\.\root\wmi")
+                new = min(wmi.get(panel, "Level"), key=lambda x: abs(new - x), default=new)
                 methods = next(m for m in service.InstancesOf("WmiMonitorBrightnessMethods") if m.InstanceName == instance)
                 params = methods.Methods_.Item("WmiSetBrightness").InParameters.SpawnInstance_()
                 params.Properties_.Item("Timeout").Value = 0

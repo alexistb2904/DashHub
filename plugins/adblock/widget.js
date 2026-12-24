@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Empty, Icon, t, locale, now, editing } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Empty, Icon, t, locale, now, editing } = window.DashHub;
 
 function useTick(ms) {
   const [, setTick] = hooks.useState(0);

@@ -206,8 +206,55 @@ def test_folder_photo_type():
     (root / "IMG_1.JPG").write_bytes(b"\xff\xd8\xff\xe0" + b"j" * 40)
     cfg = {"pages": [{"widgets": [{"type": "gallery", "source": "folder", "folder": str(root)}]}]}
     name = next(iter(photos.scan(str(root))))
-    req = SimpleNamespace(match_info={"name": name}, app={"host": SimpleNamespace(deck=cfg, mirror=None)})
+    req = SimpleNamespace(match_info={"name": name}, query={}, app={"host": SimpleNamespace(deck=cfg, mirror=None)})
     assert asyncio.run(editor.photo(req)).headers["Content-Type"] == "image/jpeg", "a file named .JPG or .jpeg is sent as its checked type"
+
+
+def test_sized_copy():
+    from io import BytesIO
+    from types import SimpleNamespace
+
+    from dashhub.routes import editor
+    from PIL import Image, ImageCms
+
+    profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    picture = Image.linear_gradient("L").resize((2400, 1800)).convert("RGB")
+    picture.paste("red", (0, 0, 2400, 300))
+    turned = Image.Exif()
+    turned[0x0112] = 6
+
+    def stored(image, form, **options):
+        out = BytesIO()
+        image.save(out, form, **options)
+        return photos.store(out.getvalue())
+
+    def sent(name, **query):
+        req = SimpleNamespace(match_info={"name": name}, query=query, app={"host": SimpleNamespace(deck={}, mirror=None)})
+        reply = asyncio.run(editor.photo(req))
+        assert reply.headers["Content-Type"] == photos.TYPES[photos.kind(reply._path.read_bytes())], "the type is the one of the bytes sent"
+        return reply._path
+
+    photo = stored(picture, "JPEG", exif=turned, icc_profile=profile)
+    copy = sent(photo, w="640", h="960")
+    small = Image.open(copy)
+    assert copy.parent == photos.CACHE and small.size == (720, 960), "a turned photo still covers the box it was asked for"
+    assert small.info["icc_profile"] == profile and not small.getexif(), "the colours stay, the place it was taken does not travel"
+    assert small.getpixel((700, 480))[0] > 200 > 90 > small.getpixel((700, 480))[1], "the top of a turned photo is on its right"
+    os.utime(copy, (1, 1))
+    assert sent(photo, w="640", h="960") == copy and copy.stat().st_mtime > 1, "a copy still shown is not pruned"
+    several = stored(picture, "MPO", save_all=True, append_images=[Image.new("RGB", (40, 30))])
+    assert Image.open(sent(several, w="640", h="320")).size == (640, 480)
+    assert sent(stored(picture, "PNG"), w="640", h="320").parent == photos.CACHE
+    for odd in ({}, {"w": "640"}, {"w": "641", "h": "320"}, {"w": "0640", "h": "320"}, {"w": "99999", "h": "320"}):
+        assert sent(photo, **odd) == photos.FOLDER / photo, odd
+    clear = picture.convert("RGBA")
+    clear.putalpha(120)
+    whole = (photos.FOLDER / photo).read_bytes()
+    broken = photos.store(whole[:len(whole) // 2])
+    frames = {"save_all": True, "append_images": [picture.transpose(Image.Transpose.ROTATE_180)]}
+    for name in (stored(clear, "PNG"), stored(picture, "WEBP", quality=40, **frames), stored(picture.convert("P"), "GIF"), stored(picture.convert("L"), "JPEG"),
+                 stored(picture.resize((700, 500)), "JPEG"), broken, photos.store(PNG)):
+        assert sent(name, w="640", h="320") == photos.FOLDER / name, "sent as it is"
 
 
 def test_import_carries_photos():
@@ -239,6 +286,7 @@ def main():
     test_fetch_from_server()
     test_folder()
     test_folder_photo_type()
+    test_sized_copy()
     test_import_carries_photos()
     print("Photos: all checks passed.")
 

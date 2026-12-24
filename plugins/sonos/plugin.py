@@ -5,9 +5,7 @@ import re
 import socket
 import sys
 import time
-import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
-from xml.sax.saxutils import escape
 
 import aiohttp
 from aiohttp import web
@@ -21,7 +19,8 @@ SEARCH = ('M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:disco
           'ST: urn:schemas-upnp-org:device:ZonePlayer:1\r\n\r\n').encode()
 WAIT = 1.5
 TIMEOUT = aiohttp.ClientTimeout(total=3)
-BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, LookupError, TypeError, AttributeError, ET.ParseError)
+# SyntaxError is the ParseError of ElementTree, loaded only once a speaker answers.
+BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, LookupError, TypeError, AttributeError, SyntaxError)
 MAX_ART = 2 << 20
 ART_TYPES = ("image/jpeg", "image/png", "image/webp", "image/gif")
 PATHS = {"AVTransport": "/MediaRenderer/AVTransport/Control", "RenderingControl": "/MediaRenderer/RenderingControl/Control",
@@ -133,6 +132,8 @@ def clock(total):
 
 
 def topology(text):
+    import xml.etree.ElementTree as ET
+
     rooms = {}
     for group in ET.fromstring(text).iter("ZoneGroup"):
         for m in group.findall("ZoneGroupMember"):
@@ -144,6 +145,8 @@ def topology(text):
 
 
 def track(meta):
+    import xml.etree.ElementTree as ET
+
     title = artist = album = art = ""
     if meta.startswith("<"):
         with contextlib.suppress(ET.ParseError):
@@ -195,6 +198,9 @@ class Sonos(Plugin):
         return self.t({"looking": "sonos.looking", "none": "sonos.no_speaker_found"}.get(self.problem, "sonos.isnt_answering"))
 
     async def _soap(self, address, service, verb, **args):
+        import xml.etree.ElementTree as ET
+        from xml.sax.saxutils import escape
+
         body = "".join(f"<{k}>{escape(str(v))}</{k}>" for k, v in args.items())
         envelope = ('<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
                     's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
@@ -220,7 +226,7 @@ class Sonos(Plugin):
             for address in dict.fromkeys(known):
                 try:
                     return topology((await self._soap(address, "ZoneGroupTopology", "GetZoneGroupState"))["ZoneGroupState"])
-                except (SonosError, KeyError, ET.ParseError):
+                except (SonosError, KeyError, SyntaxError):
                     continue
             if round_ == 0:
                 self.found = dict(await discover())
@@ -286,6 +292,8 @@ class Sonos(Plugin):
 
     async def _model(self, address):
         if address not in self.models:
+            import xml.etree.ElementTree as ET
+
             try:
                 async with self.http.get(f"http://{address}/xml/device_description.xml", timeout=TIMEOUT, allow_redirects=False) as r:
                     root = ET.fromstring(await r.text()) if r.status == 200 else None
@@ -346,6 +354,8 @@ class Sonos(Plugin):
                         raise web.HTTPNotFound()
             except BAD:
                 raise web.HTTPNotFound() from None
+            current = tuple(g["image"] for g in self.groups.values() if g["image"])
+            self.cache = {u: v for u, v in self.cache.items() if u.endswith(current)}
             if len(self.cache) >= 32:
                 self.cache.pop(next(iter(self.cache)))
             self.cache[url] = body, kind

@@ -211,7 +211,7 @@ class MediaRemoteSource:
 
     def read(self):
         media = self.helper.media()
-        info = self.np.parse_raw(json.dumps(media)) if media else None
+        info = self.np.parse_media(media) if media else None
         state = self.clock.state(info)
         if state:
             state["source"] = NAME

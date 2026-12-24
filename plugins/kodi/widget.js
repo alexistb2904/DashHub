@@ -1,4 +1,4 @@
-const { state, t, player } = window.DashHub;
+const { live: state = window.DashHub.state, t, player } = window.DashHub;
 
 const kodi = () => state.value.kodi;
 

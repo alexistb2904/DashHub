@@ -152,13 +152,17 @@ class Docker(Plugin):
         except BAD:
             raise DockerError("off") from None
 
+    def _shown(self):
+        usage = getattr(self.host, "usage", None)
+        return usage is None or self.id not in usage.used or usage.whole(self.id) or usage.reads(self.id, "containers")
+
     async def poll(self):
         try:
             found = await self._call("GET", "/containers/json", {"all": "1"})
             if not isinstance(found, list):
                 raise DockerError("not_docker")
             containers = [c for n in found if (c := shape(n))]
-            running = [c for c in containers if c["state"] == "running"][:MAX_STATS]
+            running = [c for c in containers if c["state"] == "running"][:MAX_STATS] if self._shown() else []
             raws = await asyncio.gather(*(self._call("GET", f"/containers/{c['id']}/stats", {"stream": "false", "one-shot": "true"})
                                           for c in running), return_exceptions=True)
             samples = {}
@@ -166,7 +170,7 @@ class Docker(Plugin):
                 if isinstance(raw, dict):
                     c["cpu"] = cpu_percent(raw, self.samples.get(c["id"]) or {"cpu_stats": raw.get("precpu_stats") or {}})
                     c["mem"], c["mem_limit"] = memory(raw)
-                    samples[c["id"]] = raw
+                    samples[c["id"]] = {"cpu_stats": raw.get("cpu_stats")}
             self.samples = samples
             order = {"running": 0, "restarting": 1, "paused": 2}
             self.containers = sorted(containers, key=lambda c: (order.get(c["state"], 3), c["name"].lower()))

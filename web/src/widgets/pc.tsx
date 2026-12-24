@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { registerWidget, type WidgetProps } from "../core/registry";
-import { state } from "../core/store";
+import { live as state } from "../core/store";
 import { Bar, Empty } from "./core";
 
 type App = { name: string; cpu: number; ram_mb: number; count: number };

@@ -31,55 +31,32 @@ async def _pulse():
             proc.kill()
         await proc.wait()
 
-# comtypes keeps every interface class it ever sees, so this one is made once and not at each capture.
-@cache
-def _capture_client():
-    from ctypes import POINTER, c_ubyte, c_ulonglong
-    from ctypes.wintypes import DWORD, UINT
-    from comtypes import COMMETHOD, GUID, HRESULT, IUnknown
-
-    class IAudioCaptureClient(IUnknown):
-        _iid_ = GUID("{C8ADBD64-E71E-48a0-A4DE-185C395CD317}")
-        _methods_ = [
-            COMMETHOD([], HRESULT, "GetBuffer",
-                      (["out"], POINTER(POINTER(c_ubyte)), "data"),
-                      (["out"], POINTER(UINT), "frames"),
-                      (["out"], POINTER(DWORD), "flags"),
-                      (["in"], POINTER(c_ulonglong), "position"),
-                      (["in"], POINTER(c_ulonglong), "timestamp")),
-            COMMETHOD([], HRESULT, "ReleaseBuffer", (["in"], UINT, "frames")),
-            COMMETHOD([], HRESULT, "GetNextPacketSize", (["out"], POINTER(UINT), "frames")),
-        ]
-
-    return IAudioCaptureClient
-
 async def _wasapi():
-    from ctypes import byref, string_at
-    import comtypes
-    from pycaw.api.audioclient import IAudioClient, WAVEFORMATEX
-    from pycaw.api.mmdeviceapi import IMMDeviceEnumerator
-    from pycaw.constants import CLSID_MMDeviceEnumerator
+    import struct
+    from ctypes import byref, c_longlong, c_uint32, string_at
 
-    IAudioCaptureClient = _capture_client()
-    devices = comtypes.CoCreateInstance(CLSID_MMDeviceEnumerator, IMMDeviceEnumerator, comtypes.CLSCTX_INPROC_SERVER)
-    endpoint = devices.GetDefaultAudioEndpoint(0, 1)
-    endpoint_id = endpoint.GetId()
-    client = endpoint.Activate(IAudioClient._iid_, comtypes.CLSCTX_INPROC_SERVER, None).QueryInterface(IAudioClient)
-    format = WAVEFORMATEX(1, 2, RATE, RATE * 4, 4, 16, 0)
-    client.Initialize(0, 0x80020000, 3_000_000, 0, byref(format), None)
-    capture = client.GetService(byref(IAudioCaptureClient._iid_)).QueryInterface(IAudioCaptureClient)
+    from .windows import sound
+    from .windows.sound import P, ask, guid, method, value
+
+    device = sound.SOUND.default(sound.OUTPUT, 0)[0]
+    client = ask(sound.activate, device.item, guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2"), sound.INPROC, None)
+    method(3, c_uint32, c_uint32, c_longlong, c_longlong, P, P)(client, 0, 0x80020000, 3_000_000, 0, struct.pack("<HHIIHHH", 1, 2, RATE, RATE * 4, 4, 16, 0), None)
+    capture = ask(method(14, P, P), client, guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317"))
+    read, let_go, waiting = method(3, P, P, P, P, P), method(4, c_uint32), method(5, P)
+    data, count, flags = P(), c_uint32(), c_uint32()
+    start, stop = method(10), method(11)
     loop = asyncio.get_running_loop()
     last_data, check_device, held = loop.time(), loop.time() + 2, 0
-    client.Start()
+    start(client)
     try:
         while True:
             packet = bytearray()
-            while capture.GetNextPacketSize():
-                data, count, flags = capture.GetBuffer(None, None)
+            while value(c_uint32, waiting, capture):
+                read(capture, byref(data), byref(count), byref(flags), None, None)
                 try:
-                    packet.extend(bytes(count * 4) if flags & 2 else string_at(data, count * 4))
+                    packet.extend(bytes(count.value * 4) if flags.value & 2 else string_at(data, count.value * 4))
                 finally:
-                    capture.ReleaseBuffer(count)
+                    let_go(capture, count.value)
             now = loop.time()
             if packet:
                 last_data = now
@@ -89,13 +66,13 @@ async def _wasapi():
                 last_data = now
                 yield [(0.0, 0.0)] * FRAMES
             if now >= check_device:
-                if devices.GetDefaultAudioEndpoint(0, 1).GetId() != endpoint_id:
+                if sound.defaults()[0] != device.id:
                     return
                 check_device = now + 2
             await asyncio.sleep(max(.018, (FRAMES - held) / RATE - .01))
     finally:
-        with suppress(OSError, comtypes.COMError):
-            client.Stop()
+        with suppress(OSError):
+            stop(client)
 
 @cache
 def _mac_output():

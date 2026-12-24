@@ -115,21 +115,17 @@ assert relay.borrowed("claude") == "claude"
 sent = []
 
 
-class Connection:
-    def __init__(self, host, port, timeout):
-        sent.append({"timeout": timeout})
+class Link(io.BytesIO):
+    settimeout = setsockopt = lambda *_: None
+    recv = io.BytesIO.read
 
-    def request(self, method, path, body, headers):
-        sent[-1].update(path=path, body=json.loads(body))
-
-    def getresponse(self):
-        return SimpleNamespace(status=200, read=lambda *_: b'{"hookSpecificOutput": {"decision": {"behavior": "allow"}}}')
-
-    def close(self):
-        pass
+    def sendall(self, data):
+        head, _, body = data.partition(b"\r\n\r\n")
+        sent.append({"path": head.split()[1].decode(), "body": json.loads(body)})
 
 
-relay.http.client.HTTPConnection = Connection
+relay.socket = SimpleNamespace(IPPROTO_TCP=6, TCP_NODELAY=1, create_connection=lambda *_: Link(
+    b'HTTP/1.0 200 OK\r\n\r\n{"hookSpecificOutput": {"decision": {"behavior": "allow"}}}'))
 out, stdin = io.StringIO(), sys.stdin
 sys.stdin = SimpleNamespace(buffer=io.BytesIO(json.dumps({"conversationId": "a1", "toolCall": {"name": "run_command", "args": {}}}).encode()))
 sys.stdout, real = out, sys.stdout

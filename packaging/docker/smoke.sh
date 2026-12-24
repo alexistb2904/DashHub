@@ -12,7 +12,7 @@ cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; docker volume rm "$VOL
 trap cleanup EXIT
 fail() { echo "::error::$*"; docker logs "$NAME" 2>&1 | tail -40; exit 1; }
 start() {
-  docker run -d --name "$NAME" --network host -e DASHHUB_PORT=$PORT -e DASHHUB_TLS_PORT=$TLS -v "$VOLUME:/data" "$IMAGE" >/dev/null
+  docker run -d --name "$NAME" --network host --health-interval 2s -e DASHHUB_PORT=$PORT -e DASHHUB_TLS_PORT=$TLS -v "$VOLUME:/data" "$IMAGE" >/dev/null
 }
 wait_healthy() {
   for _ in $(seq 1 60); do
@@ -27,6 +27,9 @@ web() { curl -s --noproxy '*' -o /dev/null -w "%{http_code}" "$@"; }
 
 start
 wait_healthy
+health() { docker inspect -f '{{.State.Health.Status}}' "$NAME"; }
+for _ in $(seq 1 20); do [ "$(health)" = "healthy" ] && break; sleep 1; done
+[ "$(health)" = "healthy" ] || fail "the health check of the image fails on a server that answers"
 # The banner comes just after the port opens, a moment later on a slow arm64 runner. grep reads the whole log: with -q it
 # stops at the banner, docker logs dies writing the lines after it, and pipefail calls that a failure.
 banner() { docker logs "$NAME" 2>&1 | grep "DashHub server is running" >/dev/null; }

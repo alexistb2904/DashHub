@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Icon, Empty, openSheet, t, now, editing } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Icon, Empty, openSheet, t, now, editing } = window.DashHub;
 
 const jf = () => state.value.jellyfin;
 const shelf = () => state.value.jellyfin_shelf ?? {};

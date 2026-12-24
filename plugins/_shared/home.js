@@ -161,6 +161,7 @@ function Controls({ p, w, k, th }) {
   const real = [th.media?.playing, th.media?.muted, th.on];
   useEffect(() => setFlip({}), real);
   useEffect(() => {
+    if (!Object.keys(flip).length) return;
     const id = setTimeout(() => setFlip({}), 5000);
     return () => clearTimeout(id);
   }, [flip]);
@@ -633,7 +634,7 @@ function Energy({ p, w }) {
         ${meters.map(([k, th]) => html`
           <button key=${k} class="hm-energy-item" onClick=${() => openSheet(Sheet, { p, w, key: k })}>
             <span class="hm-energy-name" data-fit="0.8">${th.name}</span><span>${fmt(th.watts, 0)} W</span>
-            <span class="hm-bar"><span style=${{ width: `${(Math.max(0, th.watts) / top) * 100}%` }} /></span>
+            <span class="hm-bar"><span style=${{ transform: `translateX(${(Math.max(0, th.watts) / top) * 100 - 100}%)` }} /></span>
           </button>`)}
       </div>
     </div>`;

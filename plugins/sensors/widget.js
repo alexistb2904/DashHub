@@ -1,4 +1,4 @@
-const { html, Icon, state, t, locale, registerWidget } = window.DashHub;
+const { html, Icon, live: state = window.DashHub.state, t, locale, registerWidget } = window.DashHub;
 
 const SYSTEM = {
 	cpu: ["cpu_temp", "°C"],

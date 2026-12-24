@@ -128,16 +128,21 @@ async def main():
 
     tailscale.LOCAL = r"\\.\pipe\dashhub-test-missing" if not unix else os.path.join(folder, "nothing.sock")
     tailscale.run_cli = fake.cli
-    tailscale.cli_path = lambda: None
+    searches, exe = [], os.path.join(folder, "tailscale")
+    tailscale.CLI = [exe]
+    tailscale.cli_path = lambda: searches.append(1) or (exe if os.path.isfile(exe) else None)
     plugin.config = {"mode": "local"}
     await plugin.configure()
     await plugin.poll()
-    assert "isn't installed" in plugin.status() and fake.cli_runs == []
+    await plugin.poll()
+    assert "isn't installed" in plugin.status() and fake.cli_runs == [] and len(searches) == 1
 
-    tailscale.cli_path = lambda: "tailscale"
+    Path(exe).touch()
     await plugin.poll()
     s = host.state["tailscale"]
-    assert plugin.status() is None and fake.cli_runs == ["tailscale"], plugin.status()
+    assert plugin.status() is None and fake.cli_runs == [exe], plugin.status()
+    await plugin.poll()
+    assert fake.cli_runs == [exe, exe] and len(searches) == 2, "the command is searched once"
     assert s["tailnet"] == "me@example.com" and s["total"] == 3 and s["online"] == 2
     me, phone, nas = s["devices"]
     assert me == {"name": "desk", "os": "linux", "ip": "100.64.0.1", "online": True, "self": True, "last_seen": None, "exit_node": False}
@@ -163,6 +168,9 @@ async def main():
     await plugin.poll()
     assert "isn't running" in plugin.status()
     fake.cli_answer = None
+    os.remove(exe)
+    await plugin.poll()
+    assert "isn't installed" in plugin.status()
 
     plugin.config = {"mode": "local", "socket": os.path.join(folder, "missing.sock")}
     await plugin.configure()

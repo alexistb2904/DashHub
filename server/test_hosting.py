@@ -133,7 +133,7 @@ def test_relayed_extensions():
                                      online=lambda cid: (host.state.get(f"pc-{cid}") or {}).get("online"))
     hub.machine_for, hub.ext_status = MethodType(LinkHub.machine_for, hub), MethodType(LinkHub.ext_status, hub)
     hub.piloted = MethodType(LinkHub.piloted, hub)
-    host.mirror, host.plugins, host.extension_errors, host.private_state_ids = None, {}, {}, set()
+    host.mirror, host.plugins, host.extension_errors, host.swapped, host.private_state_ids = None, {}, {}, {}, set()
     host.disabled, host.opted, host.actions, host.controls = set(), set(), {}, {}
     host._add(Timers, None)
     old = USER_PLUGINS / "zzold"

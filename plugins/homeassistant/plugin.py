@@ -161,7 +161,7 @@ async def speaks_tls(url):
     import ssl
 
     parts = urlsplit(url)
-    context = ssl.create_default_context()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
     try:
         async with asyncio.timeout(3):
@@ -496,7 +496,7 @@ class HomeAssistant(Plugin):
         self.waiting, self.handlers = {}, {}
         self.loaded = 0.0
         self.starting = False
-        self.lights = []
+        self.lights, self.cells = [], {}
         self.followed, self.subscription, self.following = set(), None, False
         self.lists, self.todo = {}, {}
         self.records, self.info, self.live, self.values, self.fresh, self.spent = {}, {}, {}, {}, {}, 0
@@ -574,12 +574,14 @@ class HomeAssistant(Plugin):
 
     async def _commands(self, req):
         entity_id = req.query.get("entity", "")
+        await self._current([entity_id] if entity_id in self.raw else [])
         tilts = tilting((self.raw.get(entity_id) or {}).get("attributes") or {})
         return web.json_response([{"value": c, "label": self.t(COMMAND_LABELS[c])} for c in COMMANDS.get(entity_id.split(".", 1)[0], {})
                                   if tilts or not c.startswith("tilt_")])
 
     async def _options(self, req):
         entity_id = req.query.get("entity", "")
+        await self._current([entity_id] if entity_id in self.raw else [])
         attrs = (self.raw.get(entity_id) or {}).get("attributes") or {}
         return web.json_response([{"value": f"{kind}:{o}", "label": str(o), "group": self.t(OPTION_LABELS[kind])}
                                   for kind, source, _, _ in OPTIONS.get(entity_id.split(".", 1)[0], []) for o in attrs.get(source) or []])
@@ -887,14 +889,18 @@ class HomeAssistant(Plugin):
             self.chosen_air = {a["area_id"]: (a.get("temperature_entity_id"), a.get("humidity_entity_id")) for a in areas if a.get("area_id")}
         if shown is not None:
             device_area = {d.get("id"): d.get("area_id") for d in devices or []}
-            self.registry = {e["ei"]: {**e, "ai": e.get("ai") or device_area.get(e.get("di"))} for e in shown.get("entities") or [] if e.get("ei")}
+            self.registry = {e["ei"]: {"ai": e.get("ai") or device_area.get(e.get("di")), **{k: e[k] for k in ("di", "dp", "ec", "hb") if k in e}}
+                             for e in shown.get("entities") or [] if e.get("ei")}
         self.by_area = {}
         for eid, e in self.registry.items():
             if e.get("ai") and eid in self.raw and not e.get("hb") and e.get("ec") is None:
                 self.by_area.setdefault(e["ai"], []).append(eid)
         self.stale = True
 
-    def _registry_changed(self, _):
+    def _registry_changed(self, event):
+        changes = (event.get("data") or {}).get("changes")
+        if isinstance(changes, dict) and changes and changes.keys() <= {"capabilities", "supported_features"}:
+            return  # a TV that turns on lists its sources again: they come with its state, and the pickers ask for them
         if self.reload is None:
             self.reload = asyncio.get_running_loop().call_later(max(3, 30 - (time.monotonic() - self.loaded)), lambda: self._spawn(self._reload()))
 
@@ -951,6 +957,10 @@ class HomeAssistant(Plugin):
             self._later(SLOW_GAP if entity_id.startswith("sensor.") else GAP)
         elif self.stale or entity_id.startswith("light."):
             self._later()
+        for vacuum, sensor in self.cells.items():
+            if sensor == entity_id:
+                self.dirty.add(vacuum)
+                self._later(SLOW_GAP)
 
     async def _follow(self):
         if self.following:
@@ -958,7 +968,7 @@ class HomeAssistant(Plugin):
         self.following = True
         try:
             while self.ws is not None:
-                want = self.watched.union(self.lights)
+                want = self.watched.union(self.lights, self.cells.values())
                 if want <= self.followed and len(self.followed) <= 2 * len(want) + 50:
                     break
                 old = self.subscription
@@ -1099,6 +1109,7 @@ class HomeAssistant(Plugin):
         chosen.update(self.meters)
         self.dirty |= chosen | self.watched
         self.watched, self.named, self.nests = chosen, named, {}
+        self.cells = {eid: sensor for eid in chosen if eid.startswith("vacuum.") and (sensor := self._battery(eid))}
         self._open_lists()
         self._spawn(self._follow())
 
@@ -1190,7 +1201,7 @@ class HomeAssistant(Plugin):
         elif domain == "alarm_control_panel":
             out.update(arms=[m for bit, m in ((1, "arm_home"), (2, "arm_away"), (4, "arm_night"), (32, "arm_vacation")) if features & bit] or None)
         elif domain == "vacuum":
-            out.update(battery=number(a.get("battery_level", self._battery(entity_id)), 0))
+            out.update(battery=number(a.get("battery_level", (self.raw.get(self.cells.get(entity_id)) or {}).get("state")), 0))
         elif domain == "weather":
             out.update(current=number(a.get("temperature"), 1))
         elif domain == "calendar":
@@ -1205,7 +1216,7 @@ class HomeAssistant(Plugin):
 
     def _battery(self, entity_id):
         device = (self.registry.get(entity_id) or {}).get("di")
-        return next((self.raw[eid]["state"] for eid, e in self.registry.items() if device and e.get("di") == device and eid.startswith("sensor.")
+        return next((eid for eid, e in self.registry.items() if device and e.get("di") == device and eid.startswith("sensor.")
                      and self._class(eid) == "battery" and eid in self.raw), None)
 
     def _media(self, entity_id):

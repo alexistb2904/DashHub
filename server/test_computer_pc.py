@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -327,38 +328,62 @@ async def mixer():
     assert next(w for w in PcIntegration.widgets if w["type"] == "windows.mixer")["may"] == ["windows.app_volume", "windows.app_mute"]
 
 
-class FakeVolume:
-    def __init__(self, level, muted, log, name):
-        self.level, self.muted, self.log, self.name = level, muted, log, name
+class FakeSession:
+    def __init__(self, log, name, *state):
+        self.log, self.name, self.state, self.pid = log, name, state, 1
 
-    def GetMasterVolume(self):
-        return self.level
+    def read(self):
+        return self.state
 
-    def GetMute(self):
-        return int(self.muted)
-
-    def SetMasterVolume(self, level, _context):
-        self.level = level
-        self.log.append(("volume", self.name, round(level * 100)))
-
-    def SetMute(self, muted, _context):
-        self.log.append(("mute", self.name, muted))
+    def set(self, level=None, mute=None):
+        if level is not None:
+            self.state = (level, *self.state[1:])
+            self.log.append(("volume", self.name, round(level * 100)))
+        if mute is not None:
+            self.log.append(("mute", self.name, mute))
 
 
-def fake_pycaw(log):
-    import types
+def fake_playing(log):
+    sessions = [FakeSession(log, "Spotify.exe", 0.8, False, True), FakeSession(log, "Discord.exe", 0.4, True, True),
+                FakeSession(log, "Discord.exe", 0.4, True, True), FakeSession(log, "steam.exe", 1.0, False, False)]
+    return lambda **_: [(s, SimpleNamespace(name=lambda s=s: s.name, exe=lambda: "")) for s in sessions]
 
-    def session(name, level, muted, state=1):
-        process = types.SimpleNamespace(name=lambda: name, exe=lambda: "")
-        return types.SimpleNamespace(Process=process, State=state, SimpleAudioVolume=FakeVolume(level, muted, log, name))
 
-    sessions = [session("Spotify.exe", 0.8, False), session("Discord.exe", 0.4, True), session("Discord.exe", 0.4, True),
-                session("steam.exe", 1.0, False, state=0)]
-    comtypes = types.ModuleType("comtypes")
-    comtypes.CoInitialize = comtypes.CoUninitialize = lambda: None
-    pycaw = types.ModuleType("pycaw.pycaw")
-    pycaw.AudioUtilities = types.SimpleNamespace(GetAllSessions=lambda: sessions)
-    return {"comtypes": comtypes, "pycaw": types.ModuleType("pycaw"), "pycaw.pycaw": pycaw}
+def windows_sound():
+    """The default devices are kept until Windows says that one changed, and found again when a kept one no longer answers."""
+    from dashhub.windows import sound
+
+    kept, asked, real = sound.Sound(), [], sound.ask
+    kept.enumerator = lambda: "devices"
+    try:
+        sound.ask = lambda call, *args: asked.append(args) or f"item {len(asked)}"
+        speakers, before = kept.default(0)
+        assert speakers.item == "item 1" and speakers.volume == speakers.volume == "item 2" and not before and kept.default(0) == (speakers, True)
+        assert not kept.default(1)[1] and kept.default(0)[1] and len(asked) == 3, "the microphone is kept beside the speakers"
+        assert not kept.default(0, 0)[1], "a change to the volume can ask again"
+        this = sound.P(sound.c.addressof(kept.listener))
+        sound.method(6, sound.w.DWORD, sound.w.DWORD, sound.P)(this, 0, 1, None)
+        assert kept.changed and not kept.default(0)[1] and kept.default(0)[1], "Windows named another default device"
+        out = sound.P()
+        sound.method(0, sound.P, sound.P)(this, sound.NOTICES, sound.c.byref(out))
+        assert out.value == this.value
+
+        def job(device):
+            jobs.append(device)
+            if len(jobs) == 1:
+                raise OSError("the device is gone")
+            return device
+
+        jobs = []
+        assert kept.use(job) == jobs[1] != jobs[0]
+        jobs, kept.changed = [], True
+        try:
+            kept.use(job)
+            raise AssertionError("no error")
+        except OSError:
+            assert len(jobs) == 1, "a device that was just found is not tried twice"
+    finally:
+        sound.ask = real
 
 
 SINK_INPUTS = [
@@ -379,7 +404,7 @@ async def app_groups():
     assert controls.shifted({"a": 0, "b": -70}, 50) == {"a": 50, "b": 0}
     assert controls.shifted({"a": 0}, 140) == {"a": 100}
 
-    real = (controls._run, controls.sys.platform, xdg.which, {k: sys.modules.get(k) for k in ("comtypes", "pycaw", "pycaw.pycaw")})
+    real = (controls._run, controls.sys.platform, xdg.which, controls._playing)
     log = []
 
     async def run(*cmd, timeout=10):
@@ -394,7 +419,7 @@ async def app_groups():
             log.clear()
             controls.sys.platform = platform
             if platform == "win32":
-                sys.modules.update(fake_pycaw(log))
+                controls._playing = fake_playing(log)
             plugin = Pc(Host(), None)
             await plugin.start()
             plugin.probe = Probe()
@@ -424,12 +449,7 @@ async def app_groups():
                 assert "none of them is playing" in str(e), e
             await plugin.stop()
     finally:
-        controls._run, controls.sys.platform, xdg.which = real[:3]
-        for name, module in real[3].items():
-            if module is None:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = module
+        controls._run, controls.sys.platform, xdg.which, controls._playing = real
 
     mix = {"loud": {"name": "Loud", "volume": 80, "muted": False, "playing": True, "exe": ""},
            "soft": {"name": "Soft", "volume": 40, "muted": True, "playing": True, "exe": ""}}
@@ -493,10 +513,44 @@ async def app_groups():
     assert (round(level, 2), muted) == (0.5, False), "other apps on a Stream Deck leave out what the page's other sliders set"
 
 
+def consent():
+    """A throwaway key in the place of the one where Windows notes who uses the microphone."""
+    import winreg
+
+    root, kept, reads = rf"Software\DashHubTest{os.getpid()}", sensors.CONSENT, []
+    app = rf"{root}\microphone\NonPackaged\C:#a#zoom.exe"
+
+    def stopped(at):
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, app) as key:
+            winreg.SetValueEx(key, "LastUsedTimeStart", 0, winreg.REG_QWORD, 5)
+            winreg.SetValueEx(key, "LastUsedTimeStop", 0, winreg.REG_QWORD, at)
+
+    read = sensors._read_apps
+    sensors.CONSENT, sensors._read_apps = root, lambda kind: (reads.append(kind), read(kind))[1]
+    try:
+        stopped(7)
+        assert [sensors._windows_apps("microphone") for _ in range(3)] == [[], [], []] and len(reads) == 1, "read once while nothing changes"
+        stopped(0)
+        assert [sensors._windows_apps("microphone") for _ in range(3)] == [["zoom"]] * 3 and len(reads) == 2
+        stopped(9)
+        assert sensors._windows_apps("microphone") == []
+        sensors._consents["microphone"]["until"] = 0
+        assert sensors._windows_apps("microphone") == [] and len(reads) == 4, "and again after a while, whatever Windows said"
+    finally:
+        sensors.CONSENT, sensors._read_apps = kept, read
+        sensors._consents.clear()
+        for path in (app, rf"{root}\microphone\NonPackaged", rf"{root}\microphone", root):
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
+
+
 parsing()
+if sys.platform == "win32":
+    consent()
 discovery()
 packets()
 asyncio.run(plugin_flow())
 asyncio.run(mixer())
 asyncio.run(app_groups())
+if sys.platform == "win32":
+    windows_sound()
 print("computer pc: ok")

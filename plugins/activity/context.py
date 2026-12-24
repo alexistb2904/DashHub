@@ -5,7 +5,6 @@ from fnmatch import fnmatchcase
 from itertools import islice
 import json
 import os
-import plistlib
 from pathlib import Path
 import re
 import stat
@@ -512,6 +511,8 @@ class ContextResolver:
                         if isinstance(value, str) and value and ":" not in value:
                             return "", _label(_basename(value))
             elif sys.platform == "darwin" and ".app/Contents/MacOS/" in executable:
+                import plistlib
+
                 bundle = executable.split(".app/Contents/MacOS/", 1)[0] + ".app"
                 content = _read_bytes(Path(bundle) / "Contents" / "Info.plist", 256 * 1024)
                 if content:

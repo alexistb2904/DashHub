@@ -177,18 +177,22 @@ class Linux(PcIntegration, Capture, Plugin):
     async def poll(self):
         elevate.watch(self.host.deck)
         out = {"running": await self.apps.state(self.host.deck)}
-        try:
-            out["volume"], out["muted"] = await master_volume()
-        except Exception:
-            pass
-        try:
-            _, out["mic_muted"] = await master_volume(microphone=True)
-        except Exception:
-            pass
-        try:
-            out["audio"] = {await pulse.default("sink"): True, await pulse.default("source"): True}
-        except Exception:
-            pass
+        volume, microphone, devices = self.audio_wanted()
+        if volume:
+            try:
+                out["volume"], out["muted"] = await master_volume()
+            except Exception:
+                pass
+        if microphone:
+            try:
+                _, out["mic_muted"] = await master_volume(microphone=True)
+            except Exception:
+                pass
+        if devices:
+            try:
+                out["audio"] = {await pulse.default("sink"): True, await pulse.default("source"): True}
+            except Exception:
+                pass
         return await self.pc_poll(out)
 
     async def stop(self):

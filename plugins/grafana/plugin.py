@@ -292,16 +292,22 @@ class Grafana(Plugin):
         except BAD:
             raise GrafanaError("off") from None
 
+    def _expire(self):
+        now = time.monotonic()
+        for old in [k for k, (until, t) in self.kept.items() if until < now and t.done()]:
+            del self.kept[old]
+
     async def _once(self, kind, key, make):
         key, now = (kind, *key), time.monotonic()
         hit = self.kept.get(key)
         if hit is None or (hit[1].done() and (hit[0] < now or hit[1].cancelled() or hit[1].exception())):
             task = asyncio.ensure_future(make())
             task.add_done_callback(lambda t: t.cancelled() or t.exception())
+            # With no question after this one, nothing else would free a whole dashboard.
+            task.add_done_callback(lambda t: t.get_loop().call_later(KEEP[kind] + 1, self._expire))
             hit = self.kept[key] = (now + KEEP[kind], task)
             self.kept.move_to_end(key)
-            for old in [k for k, (until, t) in self.kept.items() if until < now and t.done()]:
-                del self.kept[old]
+            self._expire()
             while len(self.kept) > MAX_KEPT:
                 self.kept.popitem(last=False)
         return await asyncio.shield(hit[1])

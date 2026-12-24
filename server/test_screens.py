@@ -13,6 +13,7 @@ from aiohttp import web  # noqa: E402
 
 from dashhub import screens  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
+from dashhub.host import Host as RealHost  # noqa: E402
 from dashhub.web import screen_report  # noqa: E402
 
 flow = Flow.__new__(Flow)
@@ -55,8 +56,14 @@ for bad in (None, [], {"page": "p1", "profile": None}, {"page": "p1", "profile":
 
 
 class Host:
+    page_hidden, seen = RealHost.page_hidden, RealHost.seen
+
     def __init__(self):
         self.state, self.deck, self.hub = {}, DECK, None
+        self.woken = []
+        self.kick = lambda: self.woken.append(1)
+        self.plugins = {"system": SimpleNamespace(focus_wake=asyncio.Event())}
+        self.clients = []
 
     def set_state(self, key, value):
         self.state[key] = value
@@ -112,5 +119,29 @@ async def check_route():
         raise AssertionError(f"accepted {body!r}")
 
 
+async def check_hidden():
+    req = request("10.0.0.5", None)
+    host = req.app["host"]
+    mine, other = (SimpleNamespace(ip="10.0.0.5", tab=tab, hidden=False) for tab in ("a1", "b2"))
+    host.clients = [mine, other]
+
+    async def report(unseen, tab="a1", ip="10.0.0.5"):
+        req.json = lambda: asyncio.sleep(0, {"page": "p1", "profile": None, "asleep": False, "hidden": unseen, "unseen": unseen, "tab": tab})
+        req.remote = ip
+        await screen_report(req)
+
+    await report(True)
+    assert mine.hidden and not other.hidden and host.seen() and not host.woken, "only the page that said so"
+    await report(True, tab="b2", ip="10.0.0.9")
+    assert host.seen(), "a page speaks for itself, not for another device"
+    await report(True, tab="b2")
+    assert not host.seen()
+    await report(False)
+    assert host.seen() and host.woken == [1] and host.plugins["system"].focus_wake.is_set(), "a page shown again gets fresh values at once"
+    await report(False)
+    assert host.woken == [1]
+
+
 asyncio.run(check_route())
+asyncio.run(check_hidden())
 print("screens: ok")

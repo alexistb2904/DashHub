@@ -5,7 +5,6 @@ import os
 import re
 import sys
 import time
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlsplit
@@ -97,6 +96,8 @@ def local(el):
 
 
 def parse(raw, base):
+    import xml.etree.ElementTree as ET
+
     builder, parser = ET.TreeBuilder(), expat.ParserCreate(namespace_separator="}")
     # No entity declaration is accepted, which stops entity expansion and external entities.
     parser.EntityDeclHandler = parser.UnparsedEntityDeclHandler = refuse

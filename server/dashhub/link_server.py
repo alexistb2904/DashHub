@@ -970,6 +970,7 @@ class LinkHub:
         self.tell_watched()
         self.sync_extensions(cid)
         self.ask_pages(cid)
+        self.host.kick()
 
     def _send_readings(self, cid):
         private, own = self.host.private_state_ids, f"pc-{cid}_"

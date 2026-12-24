@@ -333,6 +333,17 @@ async def test_plugin():
     face = plugin.stream_deck({"type": "grafana.alerts"}, 2, 1)["faces"]
     assert len(face) == 2 and plugin.stream_deck({"type": "grafana.panel"}, 1, 1) is None
     assert grafana.server_url("http://8.8.8.8:3000") == "" and grafana.server_url("https://me.grafana.net/") == "https://me.grafana.net"
+
+    plugin.kept.clear()
+    grafana.KEEP["board"], answer = -1, asyncio.Event()
+    slow = asyncio.ensure_future(plugin._once("board", ("slow",), answer.wait))
+    await plugin._once("board", ("quick",), lambda: asyncio.sleep(0))
+    await asyncio.sleep(0.1)
+    assert list(plugin.kept) == [("board", "slow")], "an expired answer is freed without a new question, one on its way is not"
+    answer.set()
+    await slow
+    await asyncio.sleep(0.1)
+    assert not plugin.kept
     await plugin.stop()
     await host.http.close()
     await runner.cleanup()

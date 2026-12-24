@@ -1,4 +1,4 @@
-const { html, state, registerWidget, Empty, t, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, Empty, t, now } = window.DashHub;
 
 function ago(seconds) {
   const s = Math.max(60, Math.round(seconds));

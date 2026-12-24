@@ -16,6 +16,7 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("streamlabs_plugin", HERE / "plugin.py")
 sl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sl)
+from dashhub.usage import Usage  # noqa: E402
 
 TOKEN = "t0ken"
 SOCKET_TOKEN = "s0cket-secret"
@@ -413,6 +414,22 @@ async def main():
     assert state("_time")["stream"] == "00:02"
     await read()
     assert len(host.banners) == 1
+
+    usage, before = Usage(types.SimpleNamespace(clients=(), running=(), hub=None, me=None)), dict(host.state)
+    host.usage, usage.everything, usage.types, usage.words = usage, False, {"streamlabs.scenes"}, {"streamlabs"}
+    now[0] += 60
+    fake.stats.update(numberDroppedFrames=90)
+    await read()
+    assert host.banners == ["Streamlabs is dropping frames"] * 2, "the alert needs no tile"
+    assert state("_stats") is before["streamlabs_stats"] and state("_time") is before["streamlabs_time"], "no tile shows the readings"
+    usage.words = {"streamlabs_stats"}
+    await plugin.poll()
+    assert state("_stats")["dropped"] == 90 and state("_time") is before["streamlabs_time"], "a text that names them has them at once"
+    usage.types = {"streamlabs.status"}
+    await plugin.poll()
+    assert state("_time")["stream"] == "00:06", "the first tile has the time at once"
+    del host.usage, host.banners[1:]
+
     await fake.event("StreamingService.streamingStatusChange", "reconnecting")
     await until(lambda: state()["reconnecting"] and state()["streaming"] and feed()[-1][0] == "The stream is reconnecting")
     await fake.event("StreamingService.streamingStatusChange", "live")

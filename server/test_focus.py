@@ -81,6 +81,8 @@ if sys.platform == "win32":
         style.return_value = 0
         assert focus._windows(True) == focus.Window("code.exe", True)
         cls.return_value = "WorkerW"
+        assert focus._windows(True) == focus.Window("code.exe", True) and cls.call_count == 2, "the same window at the same place is not asked everything again"
+        focus._full[1] -= focus.FULL_FOR
         assert focus._windows(True) == focus.Window("code.exe", False)
         assert named.call_count == 1
 

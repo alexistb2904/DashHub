@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, Icon, run, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, Icon, run, t } = window.DashHub;
 
 const APPS = { powerpoint: "presentation.powerpoint", google: "presentation.google_slides", pdf: "presentation.pdf" };
 
@@ -22,7 +22,7 @@ function Remote({ w }) {
   useTick(Boolean(timer.ends));
   const left = timer.ends ? (timer.ends - Date.now()) / 1000 : timer.left ?? (w.minutes ?? 20) * 60;
   const go = (what, params) => !editing.value && run(w, what, params);
-  const Btn = ({ icon, label, what, on, wide }) => html`
+  const key = ({ icon, label, what, on, wide }) => html`
     <button class=${`pr-key${on ? " on" : ""}${wide ? " wide" : ""}`} aria-pressed=${on === undefined ? null : on} aria-label=${label}
       onClick=${() => go(what)}><${Icon} name=${icon} size=${26} /></button>`;
   return html`
@@ -42,9 +42,9 @@ function Remote({ w }) {
       </div>
       ${p.notes && html`<p class="pr-notes">${p.notes}</p>`}
       <div class="pr-keys">
-        <${Btn} icon="prev" label=${t("presentation.previous_slide")} what="presentation.previous" />
-        ${p.can_black && html`<${Btn} icon="eye-off" label=${t("presentation.black_screen")} what="presentation.black" on=${p.black} />`}
-        <${Btn} icon="next" label=${t("presentation.next_slide")} what="presentation.next" wide />
+        ${key({ icon: "prev", label: t("presentation.previous_slide"), what: "presentation.previous" })}
+        ${p.can_black && key({ icon: "eye-off", label: t("presentation.black_screen"), what: "presentation.black", on: p.black })}
+        ${key({ icon: "next", label: t("presentation.next_slide"), what: "presentation.next", wide: true })}
       </div>
     </div>`;
 }

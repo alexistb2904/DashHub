@@ -323,6 +323,19 @@ async def test_desktop_mode():
             raise AssertionError("an absent desktop binary must not report success")
     assert spotify.desktop.clean(" --limit  5 ") == "limit 5"
 
+    cli = Path(tempfile.mkdtemp()).resolve() / "spotify_cli"
+    cli.touch()
+    clock, searches = [600], []
+    found = SimpleNamespace(which=lambda name: searches.append(name) or (str(cli) if len(searches) > 1 else None))
+    spotify.desktop.on_path.cache_clear()
+    with patch.object(spotify.desktop, "sys", SimpleNamespace(platform="linux")), patch.object(spotify.desktop, "shutil", found), \
+            patch.object(spotify.desktop, "time", SimpleNamespace(monotonic=lambda: clock[0])):
+        assert [spotify.desktop.detect(), spotify.desktop.detect()] == [None, None] and len(searches) == 1, "one search of the PATH a minute"
+        assert spotify.desktop.executable(str(cli)) == cli and len(searches) == 1, "a typed path is used at once"
+        clock[0] += 60
+        assert spotify.desktop.detect() == cli and len(searches) == 2, "a CLI installed later is found within a minute"
+    spotify.desktop.on_path.cache_clear()
+
 
 async def main():
     with patch.object(spotify, "DESKTOP_SUPPORTED", True):
@@ -544,6 +557,12 @@ async def main():
     assert body["current"]["uri"] == TRACK and len(body["items"]) == 3
     body = json.loads((await plugin.connect_route(request("/p/spotify/connect", **tablet))).text)
     assert [d["id"] for d in body] == ["dev1", "dev2"] and body[0]["active"] and body[1]["type"] == "smartphone"
+    plugin.rev += 1
+    plugin.cache = {k: (0 if k.startswith("/me/player/") else until, kept) for k, (until, kept) in plugin.cache.items()}
+    for route in (plugin.queue_route, plugin.connect_route):
+        await route(request("/p/spotify/queue", **tablet))
+    assert sorted(k.partition("?")[0] for k in plugin.cache if k.startswith("/me/player/")) == ["/me/player/devices", "/me/player/queue"], \
+        "an expired queue of an earlier song is not kept"
     body = json.loads((await plugin.contains_route(request(f"/p/spotify/contains?uris={TRACK},{ALBUM},bad", **tablet))).text)
     assert set(body) == {TRACK, ALBUM}
 

@@ -116,4 +116,30 @@ for role in ("view", "control", "webhook", None):
     assert answer is None and asked.http.calls == [], role
 asked, answer = search("admin")
 assert asked.http.calls[0]["name"] == "Par" and [c["value"] for c in json.loads(answer.body)] == ["Paris, Texas, United States", "Paris, Île-de-France, France"]
+
+now, often = [1796454300.0], plugin("Paris", twin)
+answers = {weather.GEOCODE: {"results": twin}, weather.FORECAST: DATA, weather.AIR: {"current": air}}
+often.http.get = lambda url, params=None: often.http.calls.append(url) or Reply(answers[url])
+often.host.state = {}
+
+
+def reads(wait=0):
+    now[0] += wait
+    often.http.calls.clear()
+    often.host.state["weather"] = asyncio.run(often.poll()) or often.host.state.get("weather")
+    return len(often.http.calls)
+
+
+with mock.patch.object(weather, "time", mock.Mock(time=lambda: now[0])):
+    assert [reads(), reads(299), often.interval, reads(1), often.interval] == [3, 0, 601, 2, 900], "a press soon after a read asks nothing, the timer keeps its turn"
+    for again in (often.configure, often.start):
+        asyncio.run(again())
+        assert (reads(), reads()) == (3, 0), again.__name__
+    with mock.patch.object(weather.i18n, "current", lambda: "xx"):
+        assert reads() == 3, "another language"
+    reads()
+    often.host.state.clear()
+    assert (reads(), reads()) == (2, 0), "a PC that leaves the server's pages has no forecast to show"
+    answers[weather.AIR] = {}
+    assert (reads(300), reads()) == (2, 2), "without the air quality, the next press tries again"
 print("weather: ok")

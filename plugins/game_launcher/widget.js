@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Icon, Key, Empty, openSheet, closeSheet, t, locale, editing, useCoverGrid, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Icon, Key, Empty, openSheet, closeSheet, t, locale, editing, useCoverGrid, now } = window.DashHub;
 
 const games = () => state.value.games;
 const BRANDS = ["steam", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"];

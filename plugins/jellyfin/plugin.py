@@ -393,6 +393,7 @@ class Jellyfin(Plugin):
                 body = await self._call("GET", f"/Items/{quote(pid)}/Images/Primary", {"maxHeight": height, "quality": 85, "tag": tag}, raw=True)
             except JellyfinError:
                 raise web.HTTPNotFound() from None
+            self.cache = {k: v for k, v in self.cache.items() if self.posters.get(k[0]) == k[1]}
             if len(self.cache) >= 96:
                 self.cache.pop(next(iter(self.cache)))
             self.cache[key] = body

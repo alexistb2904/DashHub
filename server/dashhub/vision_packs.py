@@ -8,7 +8,6 @@ import platform
 import re
 import stat
 import tempfile
-import zipfile
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from functools import lru_cache
@@ -253,6 +252,8 @@ async def remote_metadata(http, release):
 
 
 def _install_archive(archive, stage, target, doc, payload, signature):
+    import zipfile
+
     files = doc["files"]
     total = 0
     seen = set()

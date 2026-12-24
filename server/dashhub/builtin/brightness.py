@@ -235,7 +235,7 @@ class Brightness(Plugin):
     category = "windows"
     icon = "sun"
     interval = 45
-    on_demand = True
+    on_demand = shown_only = True
     presets = [slider("core.brightness", "sun", "brightness.level", display="all", w=3, h=4, design="rail"),
                button("core.monitor_input_switch", "monitor", "brightness.input", keywords=["DDC/CI", "HDMI", "DisplayPort"])]
 

@@ -3,7 +3,7 @@ import json
 import re
 import time
 
-from . import tiles
+from . import deck, reads, tiles
 from .paths import PLUGINS
 
 WORD = re.compile(r"[A-Za-z_]\w*")
@@ -11,16 +11,22 @@ DEBOUNCE = 0.3
 HOLD = 30
 IMPLICIT = {"rings": ("system", "battery")}
 EDITORS = ("/edit", "/setup")
+ACTION = re.compile(r'"do": "[^"]*"')
 
 
 def bundled(plugin):
     return plugin.builtin or plugin.folder.parent == PLUGINS
 
 
+def stamps(files):
+    return {f: f.stat().st_mtime_ns if f.exists() else None for f in files}
+
+
 class Usage:
     def __init__(self, host):
         self.host = host
-        self.words = self.types = self.used = self.automated = self.sensor_defaults = frozenset()
+        self.scans = {}
+        self.words = self.types = self.used = self.automated = self.unseen = self.asked = self.sensor_defaults = frozenset()
         self.everything = True
         self.holds = {}
         self.timer = None
@@ -32,6 +38,19 @@ class Usage:
             except RuntimeError:
                 self.refresh()
 
+    def alone(self, plugin):
+        others = frozenset(self.host.plugins) - {plugin.id}
+        try:
+            top = {f for f in plugin.folder.iterdir() if f.suffix in reads.CODE}
+            known, files, answer = self.scans.get(plugin.id, (None, set(), False))
+            if known != (others, stamps(top | files)):
+                code = reads.code_of(plugin.folder)
+                files, answer = set(code), reads.only_itself(plugin.id, others, code)
+                self.scans[plugin.id] = (others, stamps(top | files)), files, answer
+        except (OSError, ValueError):
+            return False
+        return answer
+
     def refresh(self):
         self.timer = None
         cfg, plugins = self.host.deck, self.host.plugins
@@ -40,8 +59,9 @@ class Usage:
         enabled = [p for p in plugins.values() if self.host.enabled(p)]
         watched = [list(getattr(p, "watching", tuple)()) for p in enabled if p.wanted()]
         self.words = frozenset(WORD.findall(json.dumps([cfg, theirs, watched], ensure_ascii=False)))
+        self.asked = frozenset(w for words in (*watched, *(p.reads or () for p in enabled)) for w in words)
         autos = [a for a in cfg.get("automations") or [] if isinstance(a, dict) and a.get("enabled", True)]
-        self.automated = frozenset(WORD.findall(json.dumps(autos, ensure_ascii=False)))
+        automated, self.automated = self.automated, frozenset(WORD.findall(json.dumps(autos, ensure_ascii=False)))
         widgets = [w for c in (cfg, theirs) for w in tiles.every(c) if isinstance(w.get("type"), str)]
         self.types = frozenset(w["type"] for w in widgets)
         self.sensor_defaults = frozenset((w.get("sensor") or "cpu") for w in widgets if w["type"] == "sensors.reading"
@@ -53,16 +73,24 @@ class Usage:
         if cfg.get("profiles") or theirs.get("profiles"):
             used.add("system")
         used.update(p.id for p in enabled if p.wanted())
-        every = any(p.reads is None and not bundled(p) or "*" in (p.reads or ()) for p in enabled) or any(
-            t.partition(".")[0] in plugins and not bundled(plugins[t.partition(".")[0]]) for t in self.types if "." in t)
+        owners = [plugins[t.partition(".")[0]] for t in self.types if "." in t and t.partition(".")[0] in plugins]
+        every = any("*" in (p.reads or ()) for p in enabled) or any(
+            not bundled(p) and not self.alone(p) for p in [*owners, *(p for p in enabled if p.reads is None)])
         while True:
             reached = {r for p in enabled if not p.on_demand or p.id in used for r in (p.reads or ())}
             if reached <= used:
                 break
             used |= reached
+        # What is read without a screen: conditions and texts of automations and sequences, API requests, values sent elsewhere, and what
+        # the extensions that keep running read.
+        unseen = {w.partition("_")[0] for w in WORD.findall(ACTION.sub("", json.dumps([autos, cfg.get("sequences"), cfg.get("apis"), watched], ensure_ascii=False)))}
+        unseen.update(r for p in enabled if not getattr(p, "shown_only", False) and (not p.on_demand or p.id in used) for r in (p.reads or ()))
+        if any(deck.profile_trigger(p) == "launch" for c in (cfg, theirs) for p in c.get("profiles") or []):
+            unseen.add("system")
+        self.unseen = frozenset(unseen)
         was, before = self.everything, self.used
         self.used, self.everything = frozenset(used), every
-        for pid in self.used - before:
+        for pid in (self.used - before) | (self.automated - automated) & set(plugins):
             self.host.kick(pid)
         if every and not was:
             self.host.kick()
@@ -82,9 +110,26 @@ class Usage:
     def editing(self):
         return any(getattr(queue, "editing", False) for queue in self.host.clients)
 
-    def wants(self, plugin):
+    def waits(self, plugin):
+        """Every page that is open is hidden, and nothing but a screen uses what this extension reads."""
+        return (getattr(plugin, "shown_only", False) and not self.everything and plugin.id not in self.unseen and not plugin.wanted()
+                and self.holds.get(plugin.id, 0) <= time.monotonic() and not self.host.seen())
+
+    def needs(self, plugin):
         return (not plugin.on_demand or self.everything or plugin.id in self.used
                 or self.holds.get(plugin.id, 0) > time.monotonic() or self.editing())
+
+    def wants(self, plugin):
+        return self.needs(plugin) and not self.waits(plugin)
+
+    def whole(self, pid):
+        # The editor, an AI agent, a linked machine and some extensions may read any value of an extension, the pages only those they name.
+        host = self.host
+        return bool(self.timer or self.everything or self.editing() or "mcp" in host.running or (host.hub.sockets if host.hub else host.me)
+                    or any(w.startswith(pid) for w in self.asked))
+
+    def shows(self, pid, *words):
+        return self.whole(pid) or not self.types.isdisjoint(words) or not self.words.isdisjoint(words)
 
     def reads(self, pid, *keys, strict=False):
         listed = bool(self.words.intersection(keys))
@@ -95,7 +140,7 @@ class Usage:
 
     def touch(self, pid):
         plugin = self.host.plugins.get(pid)
-        if plugin and plugin.on_demand:
+        if plugin and (plugin.on_demand or getattr(plugin, "shown_only", False)):
             fresh = not self.wants(plugin)
             self.holds[pid] = time.monotonic() + HOLD
             if fresh:

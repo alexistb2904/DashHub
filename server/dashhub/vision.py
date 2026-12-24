@@ -2,7 +2,6 @@
 import asyncio
 import json
 import math
-import multiprocessing as mp
 import os
 import subprocess
 import sys
@@ -121,7 +120,10 @@ class VisionService:
         if self._process is not None and self._process.is_alive():
             return
         self._dispose()
+        import multiprocessing as mp
+
         from .vision_worker import run
+
         ctx = mp.get_context("spawn")
         parent, child = ctx.Pipe()
         proc = ctx.Process(target=run, args=(child,), daemon=True, name="dashhub-vision")

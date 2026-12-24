@@ -106,7 +106,10 @@ def parse_raw(answer):
     text = answer.strip()
     if text in ("", "null", "(null)"):
         return None
-    data = json.loads(text)
+    return parse_media(json.loads(text))
+
+
+def parse_media(data):
     if not isinstance(data, dict):
         return None
 

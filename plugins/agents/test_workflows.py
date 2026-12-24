@@ -119,6 +119,7 @@ async def main():
         os.utime(file)
 
     report = {"status": "killed", "workflowName": "review-it", "durationMs": 61000, "totalTokens": 1200, "phases": [{"title": "Find"}, {"title": "Fix"}],
+              "result": "a report nobody reads again",
               "workflowProgress": [{"type": "workflow_agent", "agentId": "a1", "state": "progress"}, {"type": "workflow_agent", "agentId": "a2", "state": "done"}]}
     (folder / "workflows" / f"{RUN}.json").write_text(json.dumps(report), "utf-8")
     await plugin.poll()
@@ -129,6 +130,7 @@ async def main():
     flow = shown["workflows"][0]
     assert (flow["status"], flow["took"], flow["tokens"], flow["agents"]["a1"]["status"]) == ("stopped", 61, 1200, "stopped")
     assert shown["status"] == "done" and sum("review-it" in entry["text"] for entry in shown["log"]) == 2, "one line when it starts, one when it ends"
+    assert "nobody reads again" not in str(plugin.flow_caches), "the cache keeps what a run shows, not its whole report"
 
     await fire("UserPromptSubmit", prompt="again")
     await fire("Stop")

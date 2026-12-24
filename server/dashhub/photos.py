@@ -4,6 +4,7 @@ holds short names and the same file on the server and on a linked PC is the same
 import contextlib
 import hashlib
 import io
+import math
 import os
 import re
 import threading
@@ -218,6 +219,42 @@ def _write(path, data):
     part = path.with_suffix(".part")
     part.write_bytes(data)
     os.replace(part, path)
+
+
+# The sides in pixels a screen may ask for: a photo gets a few copies, never one per screen size.
+SIDES = ("320", "640", "960", "1280", "1600", "1920", "2560")
+
+
+def resize(path, copy, width, height):
+    """Writes a copy that still covers width by height. False when it would save little or could look different: the photo
+    is then sent as it is. Blocking: call it in a thread."""
+    from PIL import Image, ImageOps
+
+    with _shrinking:
+        if copy.is_file():
+            return True
+        try:
+            with Image.open(path, formats=("JPEG", "PNG", "WEBP")) as image:
+                # Phones write JPEG files with several pictures, MPO for Pillow. The first one is the photo.
+                jpeg, info = image.format in ("JPEG", "MPO"), image.info
+                turn = image.getexif().get(0x0112, 1) if jpeg else 1
+                across, down = image.size[::-1] if turn in (5, 6, 7, 8) else image.size
+                scale = max(width / across, height / down)
+                if scale > 0.8 or image.mode != "RGB":
+                    return False
+                if not jpeg and (across * down > MAX_PIXELS or getattr(image, "is_animated", False) or "transparency" in info
+                                 or "gamma" in info and "srgb" not in info or image.getexif().get(0x0112, 1) != 1):
+                    return False
+                size = [math.ceil(side * scale) for side in image.size]
+                image.draft("RGB", size)
+                small = ImageOps.exif_transpose(image.resize(size, Image.Resampling.LANCZOS))
+            out = io.BytesIO()
+            small.save(out, "JPEG", quality=92, subsampling=0, icc_profile=info.get("icc_profile"))
+            _write(copy, out.getvalue())
+        except Exception:
+            return False
+    prune()
+    return True
 
 
 def cached(name):

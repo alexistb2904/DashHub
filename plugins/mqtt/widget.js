@@ -1,5 +1,5 @@
 const { html, hooks, state, editing, now, registerWidget, Icon, Empty, run, t, locale, home } = window.DashHub;
-const { useState, useEffect } = hooks;
+const { useState, useEffect, useMemo } = hooks;
 
 const connected = () => Boolean(state.value.mqtt?.connected);
 const record = (id) => state.value.mqtt_entities?.[0]?.[id];
@@ -131,10 +131,12 @@ function Row({ w, id }) {
 }
 
 function Devices({ w }) {
-  if (!connected()) return html`<${Empty} ...${offline()} />`;
-  const all = state.value.mqtt_entities?.[0] ?? {};
+  const all = state.value.mqtt_entities?.[0];
   const picked = (w.devices ?? []).map((d) => d.value ?? d);
-  const ids = (picked.length ? picked.filter((id) => all[id]) : Object.keys(all).sort((a, b) => all[a].name.localeCompare(all[b].name)))
+  const every = !picked.length;
+  const sorted = useMemo(() => (every && all ? Object.keys(all).sort((a, b) => all[a].name.localeCompare(all[b].name)) : []), [all, every]);
+  if (!connected()) return html`<${Empty} ...${offline()} />`;
+  const ids = (every ? sorted : picked.filter((id) => all?.[id]))
     .filter((id) => !w.group || all[id].group === w.group || all[id].area === w.group);
   if (!ids.length) return html`<${Empty} icon="list" title=${t("mqtt.no_device")} hint=${t("mqtt.no_device_hint")} />`;
   return html`

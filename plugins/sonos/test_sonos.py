@@ -185,6 +185,10 @@ async def main():
     assert answer.body == JPEG
     await plugin._art(SimpleNamespace(query={"group": A}))
     assert [v for v, _ in a.calls].count("art") == 1
+    a.meta = META.replace("s=1", "s=2")
+    await plugin.poll()
+    await plugin._art(SimpleNamespace(query={"group": A}))
+    assert len(plugin.cache) == 1 and "s=2" in next(iter(plugin.cache)), "the earlier song's picture is released"
     for bad in (C, "nobody"):
         try:
             await plugin._art(SimpleNamespace(query={"group": bad}))

@@ -61,6 +61,10 @@ async def plugin():
     again.config = {"habits": ["Water", "Walk"]}
     await again.start()
     assert host.state["habits"]["list"][1]["done"]
+    for shown, reads in (({"today": dt.date.today().isoformat()}, False), ({"today": "2026-01-01"}, True), (None, True)):
+        host.state["habits"] = shown
+        await again.poll()
+        assert (host.state["habits"] is not shown) == reads, "a poll reads the ticks again only on a new day or with nothing shown yet"
 
 
 streaks()

@@ -1,4 +1,4 @@
-const { html, state, editing, registerWidget, Icon, Empty, run, t, openSheet, player, home } = window.DashHub;
+const { html, live: state = window.DashHub.state, editing, registerWidget, Icon, Empty, run, t, openSheet, player, home } = window.DashHub;
 const { Range, Button } = home.ui;
 
 const rooms = () => state.value.sonos_rooms ?? {};

@@ -157,6 +157,8 @@ async def main():
     await plugin.poll()
     s = host.state["kodi"]
     assert s["music"] and s["title"] == "Song" and s["artist"] == "Band, Guest" and not s["playing"], s
+    await plugin._art_route(SimpleNamespace(remote="192.168.1.30", query={}))
+    assert fake.images == [POSTER, "image://music.jpg/"] and list(plugin.cache) == ["image://music.jpg/"], "the earlier picture is released"
 
     fake.players = []
     await plugin.poll()

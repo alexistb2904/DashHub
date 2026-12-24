@@ -48,6 +48,7 @@ class Weather(Plugin):
     icon = "cloud-sun"
     description = "weather.temperature_and_conditions_for_your_city"
     interval = 900
+    read_at = 0
     settings = [field("city", "weather.city", kind="remote", url="/p/weather/cities?q={query}", custom=True, default="Paris", quick=True,
                       help="weather.city_help"),
                 field("unit", "weather.unit", kind="select", default="celsius", quick=True,
@@ -103,6 +104,12 @@ class Weather(Plugin):
         return ("error", self.t("weather.error_error", error=self.error)) if self.error else None
 
     async def poll(self):
+        age = time.time() - self.read_at
+        # Each press and each new screen asks for a poll. start() and configure() forget the place, so after them it always reads.
+        if self.place and self.place["lang"] == i18n.current() and self.host.state.get(self.id) and 0 <= age < 300:
+            self.interval = Weather.interval - age
+            return None
+        self.interval, self.read_at = Weather.interval, 0
         try:
             return await self._forecast()
         except Exception:
@@ -139,7 +146,10 @@ class Weather(Plugin):
                 air = (await r.json()).get("current")
         except Exception:
             air = None
-        return shape(data, air, self.place, imperial, self.t)
+        found = shape(data, air, self.place, imperial, self.t)
+        if air:
+            self.read_at = time.time()
+        return found
 
 
     def stream_deck(self, w, wide, high):

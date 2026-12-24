@@ -5,7 +5,7 @@ import sys
 
 from aiohttp import web
 
-from .. import catalogue, deck, focus, i18n, starters, streamdeck
+from .. import deck, focus, i18n, starters, streamdeck
 from ..linux import deps as linuxdeps
 from ..apps import app_icon
 from ..mirror import filled
@@ -42,23 +42,13 @@ async def _network_apps():
 def _steelseries_audio():
     if sys.platform != "win32":
         return False
-    from _ctypes import COMError
+    from ..windows import sound
 
-    import pythoncom
-    from pycaw.constants import DEVICE_STATE
-    from pycaw.pycaw import AudioUtilities
-
-    pythoncom.CoInitialize()
     try:
-        for device in AudioUtilities.GetAllDevices():
-            name = (device.FriendlyName or "").lower()
-            if device.state == DEVICE_STATE.ACTIVE and "sonar" not in name and ("steelseries" in name or "arctis" in name):
-                return True
+        names = [(name or "").lower() for _, name, _ in sound.devices(sound.EITHER)]
+    except OSError:
         return False
-    except (COMError, OSError, RuntimeError):
-        return False
-    finally:
-        pythoncom.CoUninitialize()
+    return any("sonar" not in name and ("steelseries" in name or "arctis" in name) for name in names)
 
 
 def _sonar_detected(host, physical):
@@ -179,6 +169,8 @@ async def _starter(req, landing="general", *, save_icons=False):
 
 @routes.get("/api/admin/catalogue")
 async def get_catalogue(req):
+    from .. import catalogue
+
     installed, running = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names))
     detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
     ctx = catalogue.Context(_host(req), installed)
@@ -220,6 +212,8 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
     """Turn on the extensions the templates use, build their pages, and add them to the deck or replace it.
     `build` only returns the pages and the profile, for the editor to add them itself.
     Each of the `packs` becomes a profile with its own pages. The first one is the default, and holds the templates of `ids`."""
+    from .. import catalogue
+
     if mode != "build":
         _this_pc_only(req)
     host = _host(req)
@@ -272,6 +266,8 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
 
 @routes.post("/api/admin/catalogue/apply")
 async def apply_catalogue(req):
+    from .. import catalogue
+
     try:
         body = await req.json()
     except ValueError:
@@ -300,6 +296,8 @@ async def use_starter(req):
     landing = body.get("landing", "general") if isinstance(body, dict) else None
     template = body.get("template") if isinstance(body, dict) else None
     if kind == "template":
+        from .. import catalogue
+
         template = catalogue.ALIASES.get(template, template) if isinstance(template, str) else None
         if template not in catalogue.BY_ID:
             raise web.HTTPBadRequest()

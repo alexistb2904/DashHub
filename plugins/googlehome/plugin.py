@@ -6,6 +6,7 @@ import re
 import secrets
 import ssl
 import time
+from functools import lru_cache
 from urllib.parse import unquote, urlencode
 
 import aiohttp
@@ -13,6 +14,7 @@ import certifi
 from aiohttp import web
 
 from dashhub import i18n, keyart
+from dashhub.cast import chromecast
 from dashhub.interfaces import interface_of, networks, refresh_allowed
 from dashhub.api import Plugin, action, button, control, field, player, slider
 
@@ -186,14 +188,20 @@ def page_text(page):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).strip()[:400]
 
 
+# Loading these certificates takes 30 ms of CPU as text and half a second as a file, so every command shares one context.
+@lru_cache(maxsize=1)
+def tls():
+    context = ssl.create_default_context(cadata=certifi.contents())
+    context.set_alpn_protocols(["h2"])
+    return context
+
+
 async def grpc(host, path, message, token, timeout=25):
     import h2.config
     import h2.connection
     import h2.events
 
-    context = ssl.create_default_context(cafile=certifi.where())
-    context.set_alpn_protocols(["h2"])
-    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, 443, ssl=context, server_hostname=host), 10)
+    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, 443, ssl=tls(), server_hostname=host), 10)
     conn = h2.connection.H2Connection(h2.config.H2Configuration(client_side=True, header_encoding="utf-8"))
     conn.initiate_connection()
     sid = conn.get_next_available_stream_id()
@@ -667,6 +675,7 @@ class GoogleHome(Plugin):
         self._browse()
 
     def _browse(self):
+        chromecast()
         from pychromecast.discovery import CastBrowser, SimpleCastListener
         self.browser = CastBrowser(SimpleCastListener(self._cast_found, self._cast_lost, self._cast_found), self.zc)
         self.browser.start_discovery()

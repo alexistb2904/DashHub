@@ -448,10 +448,10 @@ GAME_PAGES = (
     )),
     Template("performance", "core.tpl_performance", "core.tpl_performance_hint", "speed", (
         tile("rings", 0, 0, 12, 4, metrics=["cpu", "gpu", "ram", "vram"], design="card"),
-        stack(12, 0, 4, 2, kid("value", when("system.gpu_temp", ">", 0), text="{system.gpu_temp} °C", label="core.gpu_temperature", icon="thermometer",
+        stack(12, 0, 4, 2, kid("value", when("system.gpu_temp", ">", 0), text="{system.gpu_temp} °C", label="core.gpu", icon="thermometer",
                                looks=[HOT_GPU]),
               kid("network.loss", **LOSS)),
-        stack(12, 2, 4, 2, kid("value", when("system.cpu_temp", ">", 0), text="{system.cpu_temp} °C", label="core.cpu_temperature", icon="thermometer",
+        stack(12, 2, 4, 2, kid("value", when("system.cpu_temp", ">", 0), text="{system.cpu_temp} °C", label="core.cpu", icon="thermometer",
                                looks=[look("core.cpu_temperature", when("system.cpu_temp", ">=", 90), bg=RED)]),
               kid("value", text="{system.processes}", label="core.processes", icon="app")),
         tile("system.top", 0, 4, 6, 6, rows=5), tile("graph", 6, 4, 6, 3, path="system.gpu", label="core.gpu", max=100, unit="%"),
@@ -1285,7 +1285,7 @@ RACING = ("f1_25.exe", "f1_24.exe", "f1_23.exe", "forza_steamworks_release_final
 
 PACKS = (
     Pack("everyday", "core.pack_everyday", "core.pack_everyday_hint", "home", ("home", "sound", "pc_controls"),
-         ("morning", "at_a_glance", "weather", "agenda", "music", "radio", "news", "laptop", "screen_time", "nightstand", "browser")),
+         ("morning", "at_a_glance", "weather", "agenda", "music", "radio", "news", "laptop", "screen_time", "big_clock", "nightstand", "browser")),
     # Steam only points to it. A shop window in front is not a game that runs.
     Pack("gamer", "core.pack_gamer", "core.pack_gamer_hint", "gamepad", ("game_hud", "game_library", "discord_voice"),
          ("match", "clips", "performance", "gaming_stats", "what_to_play", "party", "game_server", "mixer", "sound"),

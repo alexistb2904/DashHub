@@ -1,10 +1,13 @@
 """What the PC is doing that the system extension does not show: microphone and camera use, and the owner's command sensors."""
 import asyncio
+import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -75,7 +78,45 @@ def exe_label(name):
     return Path(name.replace("#", "\\").replace("\\", "/")).stem
 
 
+_consents, _consents_lock = {}, threading.Lock()
+CONSENT_FOR = 300
+
+
 def _windows_apps(kind):
+    # Two extensions ask at the same time: the second one waits for the new answer.
+    with _consents_lock:
+        return _watched_apps(kind)
+
+
+def _watched_apps(kind):
+    """Read again once Windows reports a change below the keys, or after a while."""
+    import win32api
+    import win32event
+    import winreg
+
+    known = _consents.get(kind)
+    if not known:
+        known = _consents[kind] = {"changed": win32event.CreateEvent(None, False, True, None), "keys": [], "until": 0, "apps": []}
+    if win32event.WaitForSingleObject(known["changed"], 0) and time.monotonic() < known["until"]:
+        return known["apps"]
+    if time.monotonic() >= known["until"]:
+        known["keys"] = []
+        for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            with contextlib.suppress(OSError):
+                known["keys"].append(winreg.OpenKey(root, f"{CONSENT}\\{kind}"))
+        # A key that is not there yet can't be watched.
+        known["until"] = time.monotonic() + (CONSENT_FOR if len(known["keys"]) == 2 else 5)
+    try:
+        for key in known["keys"]:
+            # Asked before reading, so a change during the reading is seen at the next call.
+            win32api.RegNotifyChangeKeyValue(key, True, 5 | 0x10000000, known["changed"], True)
+    except win32api.error:
+        known["until"] = 0
+    known["apps"] = _read_apps(kind)
+    return known["apps"]
+
+
+def _read_apps(kind):
     import winreg
 
     def children(key):
@@ -200,7 +241,7 @@ async def camera():
         if sys.platform == "darwin":
             return await asyncio.to_thread(_mac_camera)
         if sys.platform.startswith("linux"):
-            return await asyncio.to_thread(camera_pids)
+            return await asyncio.to_thread(lambda: camera_pids() if any(Path("/dev").glob("video*")) else [])
     except (OSError, RuntimeError, ImportError):
         pass
     return None

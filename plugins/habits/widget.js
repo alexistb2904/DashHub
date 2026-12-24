@@ -1,4 +1,4 @@
-const { html, state, registerWidget, run, guess, Key, Icon, Empty, t } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, run, guess, Key, Icon, Empty, t } = window.DashHub;
 
 const data = () => state.value.habits ?? { list: [], calendar: [], best: 0 };
 const days = (n) => t(n === 1 ? "habits.one_day" : "habits.n_days", { n });

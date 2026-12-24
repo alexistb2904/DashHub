@@ -219,7 +219,7 @@ class Feeds(Plugin):
         started, limit = time.monotonic(), self.limits()
         async with self.http.request(method, fill(source["url"], state), headers={k: str(v) for k, v in headers.items()},
                                      data=body.encode() if body else None, timeout=aiohttp.ClientTimeout(total=limit["timeout"])) as r:
-            raw, status = b"", r.status
+            raw, status = bytearray(), r.status
             async for chunk in r.content.iter_chunked(65536):
                 raw += chunk
                 if len(raw) > limit["answer_mb"] * 1_000_000:

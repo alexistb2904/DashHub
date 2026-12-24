@@ -2,18 +2,17 @@
 
 import asyncio
 import base64
-import imaplib
 import re
 import socket
 import ssl
 import time
+from functools import lru_cache
 
 from dashhub import keyart
 from dashhub.api import Plugin, action, field, preset
 
-# Looked up at call time, so the tests can put fake servers in their place.
-IMAP4 = imaplib.IMAP4
-IMAP4_SSL = imaplib.IMAP4_SSL
+# The tests put fake servers here, None is the real one.
+IMAP4 = IMAP4_SSL = None
 clock = time.monotonic
 wall = time.time
 
@@ -75,11 +74,19 @@ def counts(data):
     return {k.upper(): int(v) for k, v in zip(words[::2], words[1::2]) if v.isdigit()}
 
 
+# Loading the system's certificates takes about 50 ms of CPU, so every check shares one context.
+@lru_cache(maxsize=1)
+def tls():
+    return ssl.create_default_context()
+
+
 def connect(host, port):
-    context = ssl.create_default_context()
+    import imaplib
+
+    context = tls()
     try:
         if port == 143:
-            box = IMAP4(host, port, timeout=TIMEOUT)
+            box = (IMAP4 or imaplib.IMAP4)(host, port, timeout=TIMEOUT)
             try:
                 box.starttls(ssl_context=context)
             except (imaplib.IMAP4.error, ssl.SSLError, OSError) as e:
@@ -91,8 +98,9 @@ def connect(host, port):
                     raise
                 raise Failure("mail.no_starttls") from None
             return box
-        return IMAP4_SSL(host, port, ssl_context=context, timeout=TIMEOUT)
+        return (IMAP4_SSL or imaplib.IMAP4_SSL)(host, port, ssl_context=context, timeout=TIMEOUT)
     except ssl.SSLCertVerificationError:
+        tls.cache_clear()
         raise Failure("mail.bad_certificate") from None
     except socket.gaierror:
         raise Failure("mail.server_not_found") from None
@@ -103,6 +111,8 @@ def connect(host, port):
 
 
 def fetch(host, port, user, password, folders):
+    import imaplib
+
     box = connect(host, port)
     try:
         try:

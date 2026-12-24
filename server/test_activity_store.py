@@ -52,6 +52,19 @@ class ActivityStoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["hours"][:2], [{"label": "00:00", "value": 60}, {"label": "01:00", "value": 0}])
         self.assertEqual((await self.store.metrics(period="month", now=self.clock))["sessions"], 1)
 
+    async def test_a_view_nobody_asks_for_is_released(self):
+        await self.store.record([Session("run", self.clock - 60, self.clock, app="code", category="development")], now=self.clock)
+        await self.store.metrics(now=self.clock)
+        await self.store.metrics(app="code", now=self.clock)
+        shown = self.store._past[(dt.date(2025, 1, 6),)]
+        for _ in range(store_module.QUIET_SAVES):
+            self.assertEqual(len(self.store._past), 2)
+            await self.store.record([], now=self.clock)
+            await self.store.metrics(now=self.clock)
+        self.assertEqual(list(self.store._past), [(dt.date(2025, 1, 6),)])
+        self.assertIs(self.store._past[(dt.date(2025, 1, 6),)], shown)
+        self.assertEqual((await self.store.metrics(app="code", now=self.clock))["screen"], 60)
+
     async def test_agent_overlap_and_separate_human_clock(self):
         start = self.clock - 120
         await self.store.record([

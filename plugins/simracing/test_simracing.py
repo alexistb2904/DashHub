@@ -13,6 +13,8 @@ import tempfile
 import time
 from pathlib import Path
 
+import psutil
+
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
 sys.path.insert(0, str(HERE.parents[1] / "server"))
@@ -112,6 +114,8 @@ def test_model():
     assert model.clean(math.nan, 0, 9) is None and model.clean(math.inf, 0, 9) is None and model.clean(4.26, 0, 9, 1) == 4.3
     assert model.rev_lights(8000, 8000, 10000) == 0 and model.rev_lights(12000, 8000, 10000) == 15 and model.rev_lights(5, 0, 0) is None
     assert [model.gear_name(n, 0) for n in (0, 1, 2, 9, 99)] == ["R", "N", "1", "8", None]
+    me = psutil.Process().name().lower()
+    assert model.process({me, "no such game"})[0] == me and model.process({"no such game"}) == (None, None, None)
     spec = layout.Layout("name@4u3 count@0i place@12f2")
     assert spec.read(struct.pack("<i6s2x2f", 7, "ab".encode("utf-16-le"), 1.5, 2.5)) == {"count": 7, "name": "ab", "place": (1.5, 2.5)}
     try:
@@ -1061,6 +1065,14 @@ def test_demo():
         clock[0] += 2700
         game.read()
         assert kind != "formula" or game.race()["lap"] <= game.race()["laps"] == 30, "the race starts again after its last lap"
+        game.cars()
+        clock[0] += 100
+        game.read()
+        other = Demo(kind, lambda: clock[0])
+        other.start = game.start
+        other.read()
+        places = lambda g: [(c["lap"], c["last"], c["best"], c["position"]) for c in g.cars()]
+        assert places(game) == places(other), "going on from the last count gives what a count from the start gives"
         assert (len(session.laps) == 3 and session.best and len(session.own) == 3) if kind != "rally" else not session.laps, (kind, session.laps)
 
 
@@ -1179,6 +1191,14 @@ async def test_plugin():
     assert p.sock and p.out, p.status()
     sender.sendto(b"for another program", ("127.0.0.1", port))
     assert await asyncio.to_thread(other.recv, 100) == b"for another program", "passed on with no screen on"
+    await until(lambda: not p.passed, "nothing comes in any more")
+    turns, listen = [], p._listen
+    p._listen = lambda now: turns.append(now) or listen(now)
+    await asyncio.sleep(2)
+    assert len(turns) < 20, "the second port does not keep the PC busy while nobody sends"
+    sender.sendto(b"after a rest", ("127.0.0.1", port))
+    assert await asyncio.to_thread(other.recv, 100) == b"after a rest"
+    del p._listen
     p.config["forward"] = port
     assert not p.wanted() and p.status()[2] == "forward"
 

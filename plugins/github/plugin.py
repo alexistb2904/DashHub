@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -171,6 +172,12 @@ def gh_path():
     return None
 
 
+# The editor asks at each change while GitHub is off, and searching the whole PATH takes up to 50 ms.
+@lru_cache(maxsize=1)
+def gh_seen(minute):
+    return gh_path()
+
+
 async def gh_token(host):
     """The token the GitHub CLI signed in with, and None, or None and the reason. Its output never reaches the log."""
     exe = gh_path()
@@ -295,7 +302,9 @@ class GitHub(Plugin):
         self.publish(dict(self.view))
 
     def missing_settings(self):
-        return [] if getattr(self, "token", None) or (not getattr(self, "problem", None) and gh_path()) else super().missing_settings()
+        if getattr(self, "token", None) or (not getattr(self, "problem", None) and gh_seen(time.monotonic() // 60)):
+            return []
+        return super().missing_settings()
 
     def wanted(self):
         return bool(self.config.get("notify", True))

@@ -521,6 +521,7 @@ async def main():
     await runner.cleanup()
     host.http = aiohttp.ClientSession()
     plugin.config["cdn"] = False
+    assert not any(key[0] == "art" and kept for key, kept in plugin.images.items()), "a cover kept on disk does not stay in memory too"
     plugin.images.clear()
     again = steam.Games(host, HERE)
     again.config = {"cdn": False}

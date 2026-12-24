@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, registerOpener, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, registerOpener, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
 
 const cal = () => state.value.calendar ?? {};
 const events = (w) => (state.value.calendar_events ?? cal().events ?? [])

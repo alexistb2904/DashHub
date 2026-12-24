@@ -1,23 +1,15 @@
 import asyncio
 import collections
 import contextlib
+import functools
 import hashlib
 import io
+import sys
 import threading
 import time
 import traceback
 
 import psutil
-from PIL import Image, ImageDraw
-from StreamDeck.DeviceManager import DeviceManager
-from StreamDeck.Devices.StreamDeck import DialEventType, TouchscreenEventType
-from StreamDeck.Devices.StreamDeckMini import StreamDeckMini
-from StreamDeck.Devices.StreamDeckNeo import StreamDeckNeo
-from StreamDeck.Devices.StreamDeckOriginalV2 import StreamDeckOriginalV2
-from StreamDeck.Devices.StreamDeckPlus import StreamDeckPlus
-from StreamDeck.Devices.StreamDeckPlusXL import StreamDeckPlusXL
-from StreamDeck.Devices.StreamDeckXL import StreamDeckXL
-from StreamDeck.ImageHelpers import PILHelper
 from StreamDeck.Transport.Transport import Transport, TransportError
 
 from . import deck as decks
@@ -29,10 +21,9 @@ FILE = DATA / "streamdeck.json"
 TARGET = "streamdeck"
 # The Elgato app as the system names its process: StreamDeck.exe on Windows, Stream Deck on macOS. On Linux, streamdeck is streamdeck-ui.
 ELGATO = {"streamdeck.exe", "stream deck", "streamdeck"}
-MODELS = {"mk2": ("Stream Deck MK.2", StreamDeckOriginalV2), "mini": ("Stream Deck Mini", StreamDeckMini), "xl": ("Stream Deck XL", StreamDeckXL),
-          "plus": ("Stream Deck +", StreamDeckPlus), "plusxl": ("Stream Deck + XL", StreamDeckPlusXL), "neo": ("Stream Deck Neo", StreamDeckNeo)}
 NAMES = {0x0060: "Stream Deck (2017)", 0x006D: "Stream Deck (2019)", 0x0080: "Stream Deck MK.2", 0x00A5: "Stream Deck MK.2 (scissor keys)",
          0x00B9: "Stream Deck 15-key module"}
+MADE_BY = 0x0FD9
 HOLD, DOUBLE = 0.6, 0.25
 PRESSED = {"button", "dial", "slider", *keyart.TIMERS}
 STEP, REPEAT_AFTER, REPEAT_EVERY = 0.05, 0.4, 0.12
@@ -40,7 +31,20 @@ STEP, REPEAT_AFTER, REPEAT_EVERY = 0.05, 0.4, 0.12
 TICK, TICKS, SKIP_EVERY = 0.02, 5, 0.3
 NOTHING = {"client": [], "errors": []}
 STRIP = 100
-SCAN_EVERY, ASKED_FOR = 2, 15
+SCAN_EVERY, ASKED_FOR, LIST_EVERY = 2, 15, 30
+
+
+@functools.cache
+def _models():
+    from StreamDeck.Devices.StreamDeckMini import StreamDeckMini
+    from StreamDeck.Devices.StreamDeckNeo import StreamDeckNeo
+    from StreamDeck.Devices.StreamDeckOriginalV2 import StreamDeckOriginalV2
+    from StreamDeck.Devices.StreamDeckPlus import StreamDeckPlus
+    from StreamDeck.Devices.StreamDeckPlusXL import StreamDeckPlusXL
+    from StreamDeck.Devices.StreamDeckXL import StreamDeckXL
+
+    return {"mk2": ("Stream Deck MK.2", StreamDeckOriginalV2), "mini": ("Stream Deck Mini", StreamDeckMini), "xl": ("Stream Deck XL", StreamDeckXL),
+            "plus": ("Stream Deck +", StreamDeckPlus), "plusxl": ("Stream Deck + XL", StreamDeckPlusXL), "neo": ("Stream Deck Neo", StreamDeckNeo)}
 
 
 def dials_of(cls):
@@ -49,15 +53,29 @@ def dials_of(cls):
 
 def models():
     return [{"id": mid, "name": name, "cols": cls.KEY_COLS, "rows": cls.KEY_ROWS, "px": cls.KEY_PIXEL_WIDTH, "dials": dials_of(cls)}
-            for mid, (name, cls) in MODELS.items()]
+            for mid, (name, cls) in _models().items()]
 
 
 def key_size(cfg):
-    model = MODELS.get((cfg.get("streamdeck") or {}).get("model"))
+    model = _models().get((cfg.get("streamdeck") or {}).get("model"))
     return model[1].KEY_PIXEL_WIDTH if model else 72
 
 
+_programs = float("-inf"), frozenset(), frozenset()
+
+
 def elgato_running():
+    global _programs
+    if sys.platform == "win32":
+        from .windows import load
+
+        # Only new programs are named, but one can get the number of a program that closed: now and then all are.
+        (listed, known, app), pids, now = _programs, frozenset(psutil.pids()), time.monotonic()
+        if now - listed >= LIST_EVERY:
+            listed, known = now, frozenset()
+        app = frozenset(pid for pid, name in load.programs((pids - known) | (pids & app)) if name in ELGATO)
+        _programs = listed, pids, app
+        return bool(app)
     for proc in psutil.process_iter(["name"]):
         if (proc.info.get("name") or "").lower() in ELGATO:
             return True
@@ -161,13 +179,16 @@ class Hid(Transport):
     def probe():
         import hid  # noqa: F401
 
-    def enumerate(self, vid, pid):
+    def present(self):
         import hid
 
         # The library asks once per model: one walk of the USB devices answers them all.
         if time.monotonic() - self.listed > 0.5:
-            self.listing, self.listed = hid.enumerate(vid, 0), time.monotonic()
-        return [Hid.Device(d) for d in self.listing if d["product_id"] == pid]
+            self.listing, self.listed = hid.enumerate(MADE_BY, 0), time.monotonic()
+        return self.listing
+
+    def enumerate(self, vid, pid):
+        return [Hid.Device(d) for d in self.present() if d["product_id"] == pid]
 
 
 class Sim(Transport):
@@ -206,7 +227,7 @@ class Sim(Transport):
             return f"simulated-{self.sim.model}"
 
         def vendor_id(self):
-            return 0x0FD9
+            return MADE_BY
 
         def product_id(self):
             return self.sim.PID
@@ -254,6 +275,9 @@ class Sim(Transport):
     def probe():
         pass
 
+    def present(self):
+        return self.plugged
+
     def enumerate(self, vid, pid):
         return [Sim.Device(self)] if self.plugged and pid == self.PID else []
 
@@ -274,6 +298,10 @@ class Sim(Transport):
 
 
 def attached(transport):
+    if not transport.present():
+        return []
+    from StreamDeck.DeviceManager import DeviceManager
+
     # DeviceManager only builds its own two transports by name, so ours is set on the instance.
     manager = DeviceManager.__new__(DeviceManager)
     manager.transport = transport
@@ -385,6 +413,8 @@ class StreamDecks:
             self.wake.event.clear()
 
     async def pictures(self):
+        from PIL import Image
+
         wanted, keyart.WANTED = keyart.WANTED, {}
         if len(keyart.COVERS) > 64:
             keyart.COVERS.clear()
@@ -465,7 +495,7 @@ class StreamDecks:
     def describe(self, device):
         return {"name": NAMES.get(device.product_id()) or device.deck_type(), "cols": device.KEY_COLS, "rows": device.KEY_ROWS,
                 "dials": dials_of(type(device)), "px": device.KEY_PIXEL_WIDTH, "visual": device.is_visual(), "simulated": self.simulated(),
-                "model": next((mid for mid, (_, cls) in MODELS.items() if isinstance(device, cls)), "custom")}
+                "model": next((mid for mid, (_, cls) in _models().items() if isinstance(device, cls)), "custom")}
 
     def brightness(self):
         return int((self.deck.get("streamdeck") or {}).get("brightness", 70))
@@ -630,6 +660,9 @@ class StreamDecks:
         return out
 
     async def paint(self, pages):
+        from PIL import Image, ImageDraw
+        from StreamDeck.ImageHelpers import PILHelper
+
         device = self.device
         if not device.is_visual():
             return
@@ -654,6 +687,7 @@ class StreamDecks:
                 self.pixels[key] = image.tobytes()
 
         def send():
+            keyart.pillow()
             with device:
                 if "strip" in changed:
                     wide, high = device.TOUCHSCREEN_PIXEL_WIDTH, device.TOUCHSCREEN_PIXEL_HEIGHT
@@ -748,7 +782,7 @@ class StreamDecks:
         w = self.driven(dial)
         if not w:
             return
-        if event == DialEventType.TURN:
+        if event.name == "TURN":
             return self.fire(w["id"], ("turn", value)) if value else None
         kind, mode = w.get("type"), w.get("mode")
         if kind == "slider" or (kind == "dial" and mode == "control"):
@@ -761,14 +795,14 @@ class StreamDecks:
         device = self.device
         if not device or not device.DIAL_COUNT:
             return
-        if event == TouchscreenEventType.DRAG:
+        if event.name == "DRAG":
             return self.go("next" if at["x_out"] < at["x"] else "prev")
         part = device.TOUCHSCREEN_PIXEL_WIDTH // device.DIAL_COUNT
         spot = self.widget_at(at["x"] // part, self.grid().get("rows", 0), strip=True, part=at["x"] % part * 2 // part)
         if not spot:
             return
         w = spot[0]
-        if event == TouchscreenEventType.LONG and (w.get("holdActions") or w.get("type") in keyart.TIMERS):
+        if event.name == "LONG" and (w.get("holdActions") or w.get("type") in keyart.TIMERS):
             return self.fire(w["id"], "hold")
         self.push("touch", True, spot)
         self.push("touch", False)

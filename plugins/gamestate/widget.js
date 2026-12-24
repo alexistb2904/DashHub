@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Key, Empty, Bar, openSheet, t } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Key, Empty, Bar, openSheet, t } = window.DashHub;
 
 const STATES = {
   installed: "gamestate.state_installed",

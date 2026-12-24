@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, now, registerWidget, Icon, run, guess, openSheet, t, Empty } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, now, registerWidget, Icon, run, guess, openSheet, t, Empty } = window.DashHub;
 
 const clock = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
 
@@ -29,7 +29,7 @@ function usePosition(m, every = 1000) {
 		const arm = () => {
 			id = setTimeout(
 				() => {
-					tick((n) => n + 1);
+					if (every >= 1000 || !document.querySelector(".sheet.gone")) tick((n) => n + 1);
 					arm();
 				},
 				every >= 1000 ? (1 - (positionNow(m) % 1)) * 1000 + 15 : every
@@ -212,10 +212,18 @@ function ClassicLines({ m, data, style }) {
 	const next = data.synced ? data.lines[current + 1]?.[0] : undefined;
 	hooks.useEffect(() => {
 		if (!m.playing || next === undefined) return;
-		let frame = 0;
-		const check = () => (positionNow(m) + lead >= next ? tick((n) => n + 1) : (frame = requestAnimationFrame(check)));
+		let frame = 0,
+			timer = 0;
+		// A closed sheet keeps its place in the song without asking for frames, each one makes the browser draw the whole page.
+		const again = () => (box.current?.closest(".sheet.gone") ? check() : (frame = requestAnimationFrame(check)));
+		// Capped at 100 ms, because a seek made on another tile moves the position without telling this one.
+		const check = () => {
+			const at = positionNow(m) + lead;
+			if (at >= next) tick((n) => n + 1);
+			else timer = setTimeout(again, Math.min(100, (next - at) * 1000));
+		};
 		check();
-		return () => cancelAnimationFrame(frame);
+		return () => (cancelAnimationFrame(frame), clearTimeout(timer));
 	}, [next, lead, m.at, m.playing, m.title]);
 	hooks.useEffect(() => {
 		const line = inner.current?.children[Math.max(0, current)];
@@ -276,16 +284,25 @@ function Words({ m, line }) {
 	const ref = hooks.useRef(null);
 	hooks.useEffect(() => {
 		let frame = 0,
+			timer = 0,
 			painted = -Infinity;
 		const lit = [];
 		const spread = new Map();
 		const words = ref.current?.querySelectorAll(".w") ?? [];
 		const track = ref.current?.closest(".track");
+		const sheet = ref.current?.closest(".sheet");
+		const from = Math.min(...line[2].map((word) => word[0]));
+		const to = Math.max(...line[2].map((word) => word[1]));
+		const again = () => (frame = requestAnimationFrame(paint));
 		const paint = (stamp = 0) => {
-			if (m.playing) frame = requestAnimationFrame(paint);
+			const pos = positionNow(m) + (m.offset ?? 0);
+			if (m.playing && !sheet?.classList.contains("gone")) {
+				if (pos < from) timer = setTimeout(again, Math.min(100, (from - pos) * 1000));
+				else if (pos >= to || (sheet && !sheet.classList.contains("show"))) timer = setTimeout(again, 100);
+				else again();
+			}
 			if (stamp - painted < 100 && track?.classList.contains("moving")) return;
 			painted = stamp;
-			const pos = positionNow(m) + (m.offset ?? 0);
 			const groups = new Map();
 			line[2].forEach(([start, end], i) => {
 				const p = Math.round((pos >= end ? 1 : pos <= start ? 0 : (pos - start) / Math.max(0.05, end - start)) * 200) / 200;
@@ -307,7 +324,9 @@ function Words({ m, line }) {
 			});
 		};
 		paint();
-		return () => cancelAnimationFrame(frame);
+		const wake = () => (cancelAnimationFrame(frame), clearTimeout(timer), paint());
+		sheet?.addEventListener("wake", wake);
+		return () => (cancelAnimationFrame(frame), clearTimeout(timer), sheet?.removeEventListener("wake", wake));
 	}, [line, m.at, m.playing, m.title, m.offset]);
 	const groups = [];
 	line[2].forEach(([, , text], i) => (i === 0 || /\s$/.test(line[2][i - 1][2]) ? groups.push([i]) : groups.at(-1).push(i)));

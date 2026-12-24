@@ -217,6 +217,8 @@ class Plex(Plugin):
                 body = await self._call("/photo/:/transcode", {"url": m["thumb"], "width": 600, "height": 600, "minSize": 1, "upscale": 1}, raw=True)
             except PlexError:
                 raise web.HTTPNotFound() from None
+            current = {(p["thumb"], p["key"]) for p in self.players.values()}
+            self.cache = {k: v for k, v in self.cache.items() if k in current}
             if len(self.cache) >= 32:
                 self.cache.pop(next(iter(self.cache)))
             self.cache[key] = body

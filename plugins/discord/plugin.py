@@ -1,5 +1,4 @@
 import asyncio
-import copy
 import os
 import sys
 import time
@@ -118,17 +117,22 @@ class Discord(Plugin):
         return ({NOTIFS} if self.config.get("notifications", True) else set()) | \
             ({MESSAGES} if self.config.get("chat", True) and scan["chat"] else set())
 
+    def _uses(self, *words):
+        usage = getattr(self.host, "usage", None)
+        return usage is None or usage.shows(self.id, *words)
+
     def _changed(self):
-        state = copy.deepcopy(self.rpc.state)
+        state = dict(self.rpc.state)
         state["input_ratio"], state["output_ratio"] = state["input"] / 100, state["output"] / 100
-        me = state.get("user_id")
+        me, rings = state.get("user_id"), self._uses("discord.voice", "discord.controls", "members", "speaking")
         state["channel_id"] = self.rpc.channel_id
         state["guild_id"] = self.rpc.guild_id
         if state["channel"] == "":
             state["channel"] = ", ".join(m["name"] for m in state["members"] if m["id"] != me) or self.t("discord.call")
-        state["members"] = [{**m, "mute": state["mute"], "deaf": state["deaf"]} if m["id"] == me else m
+        # Copies: the connection changes its people and its channels in place, but never a message.
+        state["members"] = [{**m, "speaking": m["speaking"] and rings, **({"mute": state["mute"], "deaf": state["deaf"]} if m["id"] == me else {})}
                             for m in state["members"] if m["id"] != me or not self.config.get("hide_self")]
-        self.publish(state.pop("channels"), part="chat")
+        self.publish({cid: dict(chan) for cid, chan in state.pop("channels").items()}, part="chat")
         self.publish(state)
         if getattr(self, "call_id", None) != self.rpc.channel_id:
             self.call_id = self.rpc.channel_id
@@ -137,6 +141,7 @@ class Discord(Plugin):
     async def poll(self):
         scan = self._scan()
         self.rpc.want(self._extras(scan))
+        self._changed()
         await self.rpc.sync_notes()
         texts = scan["texts"] + ([self.rpc.channel_id] if scan["call"] and self.rpc.channel_id else [])
         wanted = list(dict.fromkeys(texts))

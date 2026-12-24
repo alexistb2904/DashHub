@@ -1,7 +1,10 @@
+import builtins
+import importlib
 import ipaddress
 import os
 import re
 import socket
+import sys
 import threading
 import time
 import traceback
@@ -51,9 +54,38 @@ def scan_targets(addresses):
     return [str(h) for net in nets for h in net.hosts() if str(h) not in addresses]
 
 
+class _Requests:
+    def __getattr__(self, name):
+        import requests
+
+        return getattr(requests, name)
+
+
+_loading = threading.Lock()
+
+
+def chromecast():
+    # pychromecast imports requests, 8 MB, for calls DashHub never makes: it gets a stand-in that loads it if asked, everybody else gets the real one.
+    with _loading:
+        if "pychromecast" in sys.modules:
+            return
+        plain = builtins.__import__
+
+        def lighter(name, globals=None, *rest, **options):
+            if name == "requests" and globals and str(globals.get("__name__")).startswith("pychromecast."):
+                return _Requests()
+            return plain(name, globals, *rest, **options)
+        builtins.__import__ = lighter
+        try:
+            importlib.import_module("pychromecast")
+        finally:
+            builtins.__import__ = plain
+
+
 def _search(timeout, addresses):
     from concurrent.futures import ThreadPoolExecutor
 
+    chromecast()
     from pychromecast.discovery import discover_chromecasts
 
     targets = scan_targets(addresses)
@@ -77,6 +109,7 @@ def _ipv4(value):
 
 
 def identity(ip):
+    chromecast()
     from pychromecast.dial import get_device_info
 
     info = get_device_info(ip, timeout=8)
@@ -179,6 +212,7 @@ class CastKeeper:
             if not reachable(self.hub_ip):
                 raise Unreachable(f"Nothing answers at {self.hub_ip}")
             self._identify()
+            chromecast()
             import pychromecast
 
             dev = pychromecast.get_chromecast_from_host((self.hub_ip, 8009, None, None, None), tries=1, timeout=8)

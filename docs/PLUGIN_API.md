@@ -22,7 +22,7 @@ Subclass `Plugin` in `plugin.py`. Every subclass defined in that file is loaded 
 | `always` | `False` | `True` polls even when no screen is connected. |
 | `on_demand` | `False` | `True` polls only while something uses the plugin: a widget, an automation, a sequence, a profile or a template that names its id, state keys or actions. A plugin the user never uses stays idle, and polling starts within a second or two of the first use. Leave it off when the plugin must watch for events by itself, such as notifications or a low battery warning. |
 | `scope` | `"local"` | `"network"` when the plugin only needs the network (an online API, a device on the LAN, feeds, pings), so a DashHub Server can run it once for every screen. On a server it then starts only while the pages use it, or for a while after one of its actions, data routes or settings is used, unless `always` is set. The first use there turns an `opt_in` plugin on, unless an admin turned it off. `"local"` when it needs the machine it runs on (apps, files, audio, hardware), or when its sign-in returns to `127.0.0.1`. |
-| `reads` | `None` | Ids of other plugins this plugin needs polled while it is in use, for example `("sonar",)`. `("*",)` keeps every plugin polling. Only needed with `on_demand` on a plugin that reads another plugin's state. |
+| `reads` | `None` | Ids of other plugins this plugin needs polled while it is in use, for example `("sonar",)`. `("*",)` keeps every plugin polling. Only needed with `on_demand` on a plugin that reads another plugin's state. An installed extension that reads only its own state sets `reads = ()` and reads it by name (`state.value.<id>`), otherwise it can keep every plugin polling. |
 | `opt_in` | `False` | `True` keeps the plugin off until the user turns it on in **Extensions**. Use it when the plugin reaches a service or a device by itself (a sign-in, a discovery request, a connection that retries). |
 | `category` | `None` | Files the plugin's library items under another plugin's category, for example `"windows"`. Defaults to its own id. |
 | `system` | `False` | Lists the plugin with DashHub's own extensions in the Extensions dialog. It keeps its switch. |
@@ -431,6 +431,7 @@ const { html, hooks, state, registerWidget, run, Key, t } = window.DashHub;
 | `h` | Preact's `h`, for those who prefer it to `html`. |
 | `hooks` | `preact/hooks`: `useState`, `useEffect`, `useRef`, `useMemo`… |
 | `state` | Signal of the whole live state. Read `state.value` in a component to redraw it on change. |
+| `live` | The same readings, read the same way (`live.value`, `live.peek()`), but a component is redrawn only when a key it read while drawing changes, and about every 20 seconds for labels such as "5 min ago". New in 0.4.8: take it with `const { live: state = window.DashHub.state } = window.DashHub;`, which keeps `state` in an older version. |
 | `deck` | Signal of the deck: pages, widgets, theme. |
 | `editing` | Signal, `true` while the page is shown in the editor. Skip side effects then. |
 | `ambient` | Signal of the color that tints the whole Hub (the media plugin sets it from the cover art), or `null`. A widget may set it. |

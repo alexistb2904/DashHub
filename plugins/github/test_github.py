@@ -10,6 +10,7 @@ import tempfile
 import time
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import aiohttp
 from aiohttp import web
@@ -213,6 +214,13 @@ async def main():
     assert gh.graphql_url("https://ghe.local/api/v3") == "https://ghe.local/api/graphql"
     assert gh.graphql_url(gh.API) == "https://api.github.com/graphql" and gh.web_host(gh.API) == "github.com"
     assert gh.repo_name("https://github.com/me/app.git") == "me/app" and gh.repo_name("me/../x") is None and gh.repo_name("a b/c") is None
+
+    searches, off = [], gh.GitHub(host, HERE)
+    gh.gh_path = lambda: searches.append(1)
+    for now, count in ((0, 1), (59, 1), (60, 2)):
+        gh.time = SimpleNamespace(monotonic=lambda: now)
+        assert off.missing_settings() == ["token"] and len(searches) == count, "one search of the PATH a minute, even when it finds nothing"
+    gh.time = time
 
     gh.gh_path = lambda: None
     plugin = gh.GitHub(host, HERE)

@@ -1,4 +1,3 @@
-import difflib
 import hashlib
 import json
 import os
@@ -83,6 +82,8 @@ def compare(file, old, new):
         gone, come = Counter(old[head:len(old) - tail]), Counter(new[head:len(new) - tail])
         minus, plus = gone - come, come - gone
         return Change(file, ["-" + line for line in minus] + ["+" + line for line in plus], plus.total(), minus.total())
+    import difflib
+
     return change(file, list(difflib.unified_diff(old, new, lineterm="", n=2))[2:])
 
 

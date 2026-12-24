@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from aiohttp import web
 
@@ -127,6 +128,15 @@ async def main():
 
     await plugin.poll()
     assert host.state["docker"]["containers"][1]["cpu"] == 40.0, host.state["docker"]["containers"][1]
+
+    host.usage, asked = SimpleNamespace(used={"docker"}, whole=lambda pid: False, reads=lambda _, *keys: False), fake.cpu
+    await plugin.poll()
+    s = host.state["docker"]
+    assert fake.cpu == asked and s["running"] == 2 and s["unhealthy"] == 1 and s["containers"][1]["mem"] is None, "a deck that only counts the containers asks for no statistics"
+    host.usage.reads = lambda _, *keys: keys == ("containers",)
+    await plugin.poll()
+    assert fake.cpu > asked and host.state["docker"]["containers"][1]["mem"] == 200 * 2 ** 20
+    del host.usage
 
     await plugin.power("web", "restart")
     await plugin.power("old", "start")

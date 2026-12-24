@@ -10,6 +10,8 @@ MAX_RUNS = 5
 MAX_AGENTS = 60
 LOST = 900
 ENDED = {"completed": "done", "killed": "stopped"}
+# The rest of a report is every prompt and result of the run, often hundreds of kB.
+KEPT = ("status", "workflowName", "summary", "error", "phases", "startTime", "durationMs", "totalTokens")
 TEXT = r"\s*:\s*(['\"`])((?:\\.|(?!\1).)*)\1"
 
 
@@ -95,7 +97,7 @@ def _run(folder, root, run, cache, launch, resumed):
     old = cache.setdefault(run, {"files": {}})
     if old.get("key") != (written, ended):
         final = _json(report) if ended else {}
-        old.update(key=(written, ended), agents=_journal(journal), final=final)
+        old.update(key=(written, ended), agents=_journal(journal), final=final and {key: final.get(key) for key in KEPT})
         for agent in old["agents"].values():
             agent.update(type="", since=round(written))
         for row in final.get("workflowProgress") or []:

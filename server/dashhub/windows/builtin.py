@@ -7,19 +7,18 @@ import subprocess
 import psutil
 from aiohttp import web
 
-from .. import i18n
+from .. import focus, i18n
 from .. import elevate
-from . import input as winput
+from . import input as winput, sound
 from ..appwatch import AppWatch
 from ..capture import Capture
-from ..deck import all_actions
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
 from ..pc.windowing import PRESETS as WINDOW_PRESETS
 
 
 def running_processes():
-    return {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+    return set(focus.programs().values())
 
 
 def process_of(path, process=""):
@@ -151,81 +150,24 @@ SETTINGS_PAGES = [["", "core.home"], ["sound", "core.sound"], ["display", "core.
 
 
 def master_volume(volume=None, mute=None, *, microphone=False):
-    import comtypes
-    from pycaw.constants import CLSID_MMDeviceEnumerator, ERole
-    from pycaw.pycaw import IAudioEndpointVolume, IMMDeviceEnumerator
-
-    comtypes.CoInitialize()
-    try:
-        enumerator = comtypes.CoCreateInstance(CLSID_MMDeviceEnumerator, IMMDeviceEnumerator, comtypes.CLSCTX_INPROC_SERVER)
-        device = enumerator.GetDefaultAudioEndpoint(1 if microphone else 0, ERole.eMultimedia.value)
-        endpoint = device.Activate(IAudioEndpointVolume._iid_, comtypes.CLSCTX_ALL, None).QueryInterface(IAudioEndpointVolume)
-        if volume is not None:
-            endpoint.SetMasterVolumeLevelScalar(min(1.0, max(0.0, float(volume))), None)
-        if mute is not None:
-            endpoint.SetMute(bool(mute), None)
-        return round(endpoint.GetMasterVolumeLevelScalar(), 2), bool(endpoint.GetMute())
-    finally:
-        endpoint = device = enumerator = None
-        comtypes.CoUninitialize()
+    return sound.volume(volume, mute, sound.INPUT if microphone else sound.OUTPUT)
 
 
 def audio_devices():
-    import comtypes
-    from pycaw.pycaw import AudioUtilities
-
-    comtypes.CoInitialize()
-    try:
-        return [[(d.id, d.FriendlyName) for d in AudioUtilities.GetAllDevices(flow, 1)] for flow in (0, 1)]
-    finally:
-        comtypes.CoUninitialize()
+    return [[(device, name) for device, name, _ in sound.devices(flow)] for flow in (sound.OUTPUT, sound.INPUT)]
 
 
 def audio_defaults():
-    import comtypes
-    from pycaw.constants import ERole
-    from pycaw.pycaw import AudioUtilities
-
-    instance = "{B3F8FA53-0004-438E-9003-51A46E139BFC} 2"
-    comtypes.CoInitialize()
-    try:
-        enumerator = AudioUtilities.GetDeviceEnumerator()
-        ids = []
-        for flow in (0, 1):
-            try:
-                ids.append(enumerator.GetDefaultAudioEndpoint(flow, ERole.eMultimedia.value).GetId())
-            except comtypes.COMError:
-                ids.append(None)
-        outputs, inputs = ([(d.id, d.FriendlyName, d.properties.get(instance)) for d in AudioUtilities.GetAllDevices(flow, 1)] for flow in (0, 1))
-        speaker = next(((i, n) for i, n, _ in outputs if i == ids[0]), None)
-        mic = next((m for m in inputs if m[0] == ids[1]), None)
-        twin = mic and next(((i, n) for i, n, k in outputs if n == mic[1] and k == mic[2]), None)
-        return {"pc": speaker, "mic": twin or None}
-    finally:
-        enumerator = None
-        comtypes.CoUninitialize()
+    (speaker, mic), outputs, inputs = sound.defaults(), sound.devices(sound.OUTPUT), sound.devices(sound.INPUT)
+    used = next((m for m in inputs if m[0] == mic), None)
+    twin = used and next(((i, n) for i, n, k in outputs if n == used[1] and k == used[2]), None)
+    return {"pc": next(((i, n) for i, n, _ in outputs if i == speaker), None), "mic": twin or None}
 
 
 def default_devices(switch=None):
-    import comtypes
-    from pycaw.constants import ERole
-    from pycaw.pycaw import AudioUtilities
-
-    comtypes.CoInitialize()
-    enumerator, found = None, set()
-    try:
-        if switch:
-            AudioUtilities.SetDefaultDevice(switch, [ERole.eConsole, ERole.eMultimedia])
-        enumerator = AudioUtilities.GetDeviceEnumerator()
-        for flow in (0, 1):
-            try:
-                found.add(enumerator.GetDefaultAudioEndpoint(flow, ERole.eMultimedia.value).GetId())
-            except comtypes.COMError:
-                pass
-        return found
-    finally:
-        enumerator = None
-        comtypes.CoUninitialize()
+    if switch:
+        sound.make_default(switch)
+    return {device for device in sound.defaults() if device}
 
 
 class Windows(PcIntegration, Capture, Plugin):
@@ -251,28 +193,24 @@ class Windows(PcIntegration, Capture, Plugin):
 
     async def start(self):
         self.apps = AppWatch(process_of, running_processes)
-        self.audio_deck = self.audio_used = None
         elevate.watch(self.host.deck)
         await self.pc_start()
 
     async def poll(self):
         elevate.watch(self.host.deck)
-        if self.host.deck is not self.audio_deck:
-            self.audio_deck = self.host.deck
-            self.audio_used = any(a.get("do") == "windows.audio_device" for a in all_actions(self.audio_deck))
         out = {"running": await self.apps.state(self.host.deck)}
-        reads = self.host.usage.reads
-        if reads("windows", "volume", "muted", "mute"):
+        volume, microphone, devices = self.audio_wanted()
+        if volume:
             try:
                 out["volume"], out["muted"] = await asyncio.to_thread(master_volume)
             except Exception:
                 pass
-        if reads("windows", "mic_muted", "mic_mute"):
+        if microphone:
             try:
                 _, out["mic_muted"] = await asyncio.to_thread(master_volume, microphone=True)
             except Exception:
                 pass
-        if self.audio_used:
+        if devices:
             try:
                 out["audio"] = dict.fromkeys(await asyncio.to_thread(default_devices), True)
             except Exception:

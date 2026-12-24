@@ -3,7 +3,6 @@ import json
 import re
 import sys
 import time
-import xml.etree.ElementTree as ET
 
 from aiohttp import web
 
@@ -142,6 +141,8 @@ def _seconds(clock):
     return seconds
 
 def parse_ttml(text, voices=None):
+    import xml.etree.ElementTree as ET
+
     out = []
     lead_singer = None
     paragraphs = list(ET.fromstring(text).iter(TTML + "p"))
@@ -250,7 +251,7 @@ class Media(Plugin):
     icon = "music"
     description = "media.title_cover_art_and_playback_controls"
     interval = 1
-    on_demand = True
+    on_demand = shown_only = True
     credits = [
         ("LRCLIB", "https://lrclib.net"),
         ("Unison", "https://unison.betterlyrics.org"),

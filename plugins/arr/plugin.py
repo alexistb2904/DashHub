@@ -21,7 +21,7 @@ BACK_OFF = 600
 CHECK_AGAIN = 6  # seconds a command gets before its effect is read
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 PROBE = aiohttp.ClientTimeout(total=2)
-MAX_JSON, MAX_POSTER, HEAVY_POSTER, HEAVY_JSON = 8 << 20, 4 << 20, 150_000, 50_000
+MAX_JSON, MAX_POSTER, HEAVY_POSTER, HEAVY_JSON, MAX_CACHE = 8 << 20, 4 << 20, 150_000, 50_000, 2 << 20
 MAX_QUEUE, MAX_UPCOMING, MAX_RECENT, MAX_MISSING, MAX_HEALTH, MAX_POSTERS = 20, 60, 20, 30, 8, 64
 HEIGHTS = (250, 500)  # the poster sizes Sonarr and Radarr keep ready
 POSTER_TYPES = ("image/jpeg", "image/png", "image/webp", "image/gif")
@@ -575,7 +575,8 @@ class Arr(Plugin):
                 found = None
             except Exception:
                 found = None
-            while len(self.cache) >= MAX_POSTERS:
+            room = MAX_CACHE - len(found[0] if found else b"")
+            while self.cache and (len(self.cache) >= MAX_POSTERS or sum(len(f[0]) for f in self.cache.values() if f) > room):
                 self.cache.pop(next(iter(self.cache)))
             self.cache[key] = found
         if not self.cache[key]:

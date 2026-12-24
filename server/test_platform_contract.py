@@ -94,4 +94,7 @@ with tempfile.TemporaryDirectory(prefix="dashhub-contract-") as data:
             else:
                 raise AssertionError("Permission prompt without same-origin request")
     asyncio.run(authorization())
+    from dashhub import heaps
+
+    assert heaps.release() or sys.platform != "win32", "Windows takes back the memory DashHub freed"
 print("platform contracts: ok")

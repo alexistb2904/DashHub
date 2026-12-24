@@ -1,6 +1,7 @@
 """One display and picker for read-only native and third-party hardware sensors."""
 import asyncio
 import hashlib
+import json
 import math
 from pathlib import Path
 import re
@@ -14,6 +15,8 @@ from dashhub.builtin import power
 from dashhub.builtin.system import readable_hwinfo
 
 MAX_ROWS = 512
+ROWS = ("linux_", "thermal_", "wmi_", "smc_", "hwinfo_", "aida64_")
+EVERY_ROW = re.compile(rf"sensors\b(?!\.reading\b|\.items\.(?:{'|'.join(ROWS)}))")
 LINUX_INPUT = re.compile(r"(temp|fan)([1-9][0-9]*)_input")
 UNITS = {"Temperature": "°C", "Fan": "rpm"}
 
@@ -130,6 +133,7 @@ class Sensors(Plugin):
     def __init__(self, host, folder):
         super().__init__(host, folder)
         self.lock, self.checked, self.native = threading.Lock(), float("-inf"), {}
+        self.words, self.named = None, set()
 
     def _local(self):
         with self.lock:
@@ -157,11 +161,23 @@ class Sensors(Plugin):
             self.native = out
             return out
 
-    async def poll(self):
+    def _shown(self):
+        # The rows the pages name, or None for all of them
+        usage = self.host.usage
+        if usage.words is not self.words:
+            self.words = usage.words
+            self.named = None if EVERY_ROW.search(json.dumps(self.host.deck, ensure_ascii=False)) else {w for w in self.words if w.startswith(ROWS)}
+        return None if usage.whole(self.id) else self.named
+
+    async def poll(self, whole=False):
+        shown = None if whole else self._shown()
+        if shown is not None and not shown:
+            return {"items": {}}
         rows = dict(await asyncio.to_thread(self._local))
         if sys.platform == "win32" and (hwinfo := readable_hwinfo(self.host)):
             rows.update(hwinfo_rows(await asyncio.to_thread(hwinfo.sample)))
-        return {"items": dict(list(rows.items())[:MAX_ROWS])}
+        rows = dict(list(rows.items())[:MAX_ROWS])
+        return {"items": rows if shown is None else {key: row for key, row in rows.items() if key in shown}}
 
     def routes(self):
         return [("GET", "choices", self.choices)]
@@ -169,7 +185,7 @@ class Sensors(Plugin):
     async def choices(self, req):
         if req.get("role") != "admin":
             raise web.HTTPForbidden()
-        rows = (await self.poll())["items"]
+        rows = (await self.poll(whole=True))["items"]
         options = [{"value": key, "label": self.t(f"sensors.{key}")} for key in ("cpu", "gpu", "fan")]
         for key, item in sorted(rows.items(), key=lambda pair: (pair[1]["source"], pair[1]["name"].casefold())):
             options.append({"value": key, "label": f"{item['name']} ({item['source']})"})

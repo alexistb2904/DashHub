@@ -23,7 +23,7 @@ async def main():
         reads.append(details)
         return focus.Window(front["app"], False, 1, "title" if details is True else "", "w" if details else "")
 
-    host = SimpleNamespace(deck={"pages": [], "profiles": [{"anyFullscreen": True, "apps": []}]}, clients={"screen"}, watched=lambda: True, enabled=lambda plugin: True, profiles=lambda: host.deck["profiles"],
+    host = SimpleNamespace(deck={"pages": [], "profiles": [{"anyFullscreen": True, "apps": []}]}, clients={"screen"}, watched=lambda: True, usage=SimpleNamespace(waits=lambda plugin: False), enabled=lambda plugin: True, profiles=lambda: host.deck["profiles"],
                            state={"system": {}}, set_state=lambda key, value: host.state.update({key: value}))
     probe = system.System.__new__(system.System)
     probe.host, probe.front, probe.focus_listeners = host, {}, {}

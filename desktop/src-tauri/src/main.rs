@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -26,6 +27,7 @@ const HIDDEN: &str = "--hidden";
 const FIRST_CHECK: Duration = Duration::from_secs(20);
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 const PROGRESS_EVERY: Duration = Duration::from_millis(250);
+const UPDATE_FILE: &str = "update.bin";
 
 #[derive(Default)]
 struct Server {
@@ -86,6 +88,16 @@ fn main() {
                     let _ = window.hide();
                 }
             }
+            // WebView2 is not told that its window is minimised, so the page would go on drawing as if somebody looked at it.
+            if cfg!(windows) && window.label() == "main" && matches!(event, tauri::WindowEvent::Resized(_)) {
+                static AWAY: AtomicBool = AtomicBool::new(false);
+                let away = window.is_minimized().unwrap_or(false);
+                if AWAY.swap(away, Ordering::Relaxed) || away {
+                    for page in window.webviews() {
+                        let _ = if away { page.hide() } else { page.show() };
+                    }
+                }
+            }
         })
         .setup(|app| {
             let data = match (std::env::var_os("DASHHUB_DATA"), package_family()) {
@@ -110,6 +122,10 @@ fn main() {
                 pending: None,
                 bytes: None,
             };
+            // No check runs by itself here, so nothing else would clear a download left by an earlier run.
+            if !updates.reason.is_empty() || !updates.automatic {
+                let _ = std::fs::remove_file(data.join(UPDATE_FILE));
+            }
             app.manage(State {
                 server: Mutex::new(Server::default()),
                 data,
@@ -234,7 +250,7 @@ fn show(app: &AppHandle) {
     }
     let state = app.state::<State>();
     let page = state.page.lock().unwrap().clone();
-    let url = match page {
+    let url = match page.clone() {
         Some(url) => WebviewUrl::External(url),
         None => WebviewUrl::App("index.html".into()),
     };
@@ -255,6 +271,11 @@ fn show(app: &AppHandle) {
         })
         .build();
     if let Ok(window) = built {
+        // go() finds no window while this one is being built, and would leave it on the splash screen.
+        let now = state.page.lock().unwrap().clone();
+        if let Some(url) = now.filter(|now| page.as_ref() != Some(now)) {
+            let _ = window.navigate(url);
+        }
         let _ = window.set_focus();
     }
 }
@@ -408,7 +429,11 @@ fn autostart(app: &AppHandle, wanted: bool) {
     // Explorer starts Run entries one at a time and waits up to 30 s on each, a logon task skips that queue.
     #[cfg(windows)]
     let wanted = {
-        logon_task(wanted);
+        static LAST: Mutex<Option<bool>> = Mutex::new(None);
+        let mut last = LAST.lock().unwrap();
+        if *last != Some(wanted) && logon_task(wanted) {
+            *last = Some(wanted);
+        }
         false
     };
     if launcher.is_enabled().unwrap_or(!wanted) != wanted {
@@ -416,28 +441,29 @@ fn autostart(app: &AppHandle, wanted: bool) {
     }
 }
 #[cfg(windows)]
-fn logon_task(wanted: bool) {
+fn logon_task(wanted: bool) -> bool {
     use std::os::windows::process::CommandExt;
     let schtasks = |args: &[&str]| {
-        let _ = Command::new("schtasks").args(args).creation_flags(0x0800_0000)
-            .stdout(Stdio::null()).stderr(Stdio::null()).status();
+        Command::new("schtasks").args(args).creation_flags(0x0800_0000)
+            .stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|status| status.success())
     };
     if !wanted {
-        return schtasks(&["/Delete", "/TN", "DashHub", "/F"]);
+        // Deleting fails when there is no task, which is what was asked for.
+        schtasks(&["/Delete", "/TN", "DashHub", "/F"]);
+        return true;
     }
     // The Store build lives in a folder that changes with every update, its execution alias does not.
     // shortcut: the task outlives an uninstall of the Store build, move to a manifest StartupTask if certification asks for it.
     let alias = package_family().and_then(|_| std::env::var_os("LOCALAPPDATA")).map(|local| PathBuf::from(local).join(r"Microsoft\WindowsApps\dashhub.exe"));
-    let Some(exe) = alias.or_else(|| std::env::current_exe().ok()) else { return };
+    let Some(exe) = alias.or_else(|| std::env::current_exe().ok()) else { return false };
     let escape = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let user = [std::env::var("USERDOMAIN"), std::env::var("USERNAME")].into_iter().flatten().collect::<Vec<_>>().join("\\");
     let xml = format!(include_str!("../windows/logon-task.xml"), user = escape(&user), exe = escape(&exe.to_string_lossy()));
     let bytes: Vec<u8> = [0xFF, 0xFE].into_iter().chain(xml.encode_utf16().flat_map(u16::to_le_bytes)).collect();
     let path = std::env::temp_dir().join("dashhub-logon-task.xml");
-    if std::fs::write(&path, bytes).is_ok() {
-        schtasks(&["/Create", "/TN", "DashHub", "/XML", &path.to_string_lossy(), "/F"]);
-    }
+    let done = std::fs::write(&path, bytes).is_ok() && schtasks(&["/Create", "/TN", "DashHub", "/XML", &path.to_string_lossy(), "/F"]);
     let _ = std::fs::remove_file(&path);
+    done
 }
 
 fn server_command(app: &AppHandle) -> Command {
@@ -753,6 +779,7 @@ fn check(app: &AppHandle, manual: bool, force: bool) {
                 u.automatic
             }
             Ok(None) => {
+                let _ = std::fs::remove_file(state.data.join(UPDATE_FILE));
                 u.latest = None;
                 u.notes.clear();
                 u.pending = None;
@@ -770,6 +797,17 @@ fn check(app: &AppHandle, manual: bool, force: bool) {
     if download_now {
         download(app);
     }
+}
+
+// Anything can change a file that waits on disk, so it only counts with the signature of this release.
+fn kept(app: &AppHandle, update: &Update) -> tauri_plugin_updater::Result<Vec<u8>> {
+    let file = app.state::<State>().data.join(UPDATE_FILE);
+    let bytes = std::fs::read(&file)?;
+    if let Err(error) = update.verify(&bytes) {
+        let _ = std::fs::remove_file(&file);
+        return Err(error);
+    }
+    Ok(bytes)
 }
 
 fn download(app: &AppHandle) -> bool {
@@ -790,7 +828,9 @@ fn download(app: &AppHandle) -> bool {
     };
     publish(app);
     let mut shown = Instant::now();
-    let result = tauri::async_runtime::block_on(update.download(
+    let saved = kept(app, &update);
+    let fresh = saved.is_err();
+    let result = saved.or_else(|_| tauri::async_runtime::block_on(update.download(
         |chunk, total| {
             {
                 let state = app.state::<State>();
@@ -804,7 +844,7 @@ fn download(app: &AppHandle) -> bool {
             }
         },
         || {},
-    ));
+    )));
     let ok = {
         let state = app.state::<State>();
         let mut u = state.updates.lock().unwrap();
@@ -812,7 +852,11 @@ fn download(app: &AppHandle) -> bool {
             Ok(bytes) => {
                 u.downloaded = bytes.len() as u64;
                 u.total = u.total.max(u.downloaded);
-                u.bytes = Some(bytes);
+                let file = state.data.join(UPDATE_FILE);
+                if fresh && std::fs::write(&file, &bytes).is_err() {
+                    let _ = std::fs::remove_file(&file);
+                    u.bytes = Some(bytes);
+                }
                 u.status = "ready";
                 true
             }
@@ -840,10 +884,24 @@ fn install(app: &AppHandle) {
         u.status = "installing";
         (u.pending.clone(), u.bytes.take())
     };
-    let (Some(update), Some(bytes)) = (update, bytes) else {
+    let Some(update) = update else {
         return;
     };
     publish(app);
+    let state = app.state::<State>();
+    let bytes = match bytes.map_or_else(|| kept(app, &update), Ok) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            {
+                let mut u = state.updates.lock().unwrap();
+                u.error = Some(error.to_string());
+                u.status = "error";
+            }
+            return publish(app);
+        }
+    };
+    // On Windows a successful install ends the process, so the file goes first.
+    let _ = std::fs::remove_file(state.data.join(UPDATE_FILE));
     stop(app);
     match update.install(&bytes) {
         Ok(()) => {

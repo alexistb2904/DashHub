@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { TextField } from "../core/keyboard";
-import { access, api, banner, editing, now, online, openSheet, say, state } from "../core/store";
+import { access, api, banner, editing, now, online, openSheet, say, live as state } from "../core/store";
 
 type Choice = { id: string; label: string; scope?: string };
 type Question = { question: string; header: string; options: { label: string; description: string }[]; multiSelect: boolean };

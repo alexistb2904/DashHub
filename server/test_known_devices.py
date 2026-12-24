@@ -1,7 +1,8 @@
 import asyncio
+import sys
 import tempfile
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 from aiohttp import web
@@ -172,6 +173,21 @@ class Device:
         self.closed += 1
 
 
+def test_cast_without_requests():
+    cast.chromecast()
+    import pychromecast.config
+    import pychromecast.controllers.dashcast
+    import pychromecast.dial
+    import pychromecast.discovery
+
+    assert "requests" not in sys.modules and "urllib3" not in sys.modules
+    import requests.exceptions
+
+    assert type(requests) is ModuleType and requests.exceptions is sys.modules["requests.exceptions"]
+    assert pychromecast.config.requests.get is requests.get
+    assert pychromecast.config.requests.Timeout is requests.exceptions.Timeout, "nothing is loaded twice"
+
+
 def test_cast():
     import pychromecast
 
@@ -260,6 +276,7 @@ async def test_beacon():
         assert calls[-2:] == ["bye", "close"]
 
 
+test_cast_without_requests()
 asyncio.run(test_browser())
 asyncio.run(test_same_device())
 test_secrets()

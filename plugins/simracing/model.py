@@ -3,6 +3,8 @@ import math
 import time
 from pathlib import Path
 
+from dashhub import focus
+
 LIGHTS = 15
 PROBLEM_SECONDS = 60
 PSI_KPA, PSI_BAR = 0.1450377, 14.50377
@@ -53,13 +55,12 @@ def process(names):
     """(name, folder, process number) of the first of these programs that runs."""
     import psutil
 
-    for p in psutil.process_iter(["name"]):
-        name = (p.info["name"] or "").lower()
+    for pid, name in focus.programs().items():
         if name in names:
             try:
-                return name, Path(p.exe()).parent, p.pid
+                return name, Path(psutil.Process(pid).exe()).parent, pid
             except (psutil.Error, OSError):
-                return name, None, p.pid
+                return name, None, pid
     return None, None, None
 
 

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import struct
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 
 from aiohttp import web
@@ -570,6 +571,10 @@ async def upload_photo(req):
     return web.json_response({"name": name})
 
 
+# One copy is made at a time, away from the threads the rest of DashHub shares: a wall asks for many at once.
+_resizer = ThreadPoolExecutor(1, thread_name_prefix="photos")
+
+
 @routes.get("/photos/{name}")
 async def photo(req):
     name = req.match_info["name"]
@@ -588,7 +593,14 @@ async def photo(req):
     if path is None:
         raise web.HTTPNotFound()
     # A file of a folder keeps its own name, IMG_1.JPG or photo.jpeg: the type is the one its checked name says.
-    return web.FileResponse(path, headers={"Content-Type": photos.TYPES[name.rsplit(".", 1)[1]], "X-Content-Type-Options": "nosniff",
+    ext = name.rsplit(".", 1)[1]
+    size = [req.query.get(side) for side in "wh"]
+    if all(side in photos.SIDES for side in size):
+        copy = photos.CACHE / f"{name}.{'x'.join(size)}.jpg"
+        if copy.is_file() or await asyncio.get_running_loop().run_in_executor(_resizer, photos.resize, path, copy, *map(int, size)):
+            os.utime(copy)
+            path, ext = copy, "jpg"
+    return web.FileResponse(path, headers={"Content-Type": photos.TYPES[ext], "X-Content-Type-Options": "nosniff",
                                            "Cache-Control": "private, max-age=31536000, immutable"})
 
 

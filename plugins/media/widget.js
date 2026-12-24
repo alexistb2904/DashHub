@@ -1,4 +1,4 @@
-const { effect, state, ambient, player, t } = window.DashHub;
+const { effect, live: state = window.DashHub.state, ambient, player, t } = window.DashHub;
 
 const art = (m) => `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}`;
 

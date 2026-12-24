@@ -16,6 +16,7 @@ import time
 from .. import i18n
 from ..activity_native import IdleProbe
 from ..api import action, control, field
+from ..deck import all_actions
 from ..mqtt import MqttClient
 from . import bridge, controls, sensors
 from .windowing import WIDGET as OPEN_WINDOWS, Windowing
@@ -74,6 +75,9 @@ class PcIntegration(Windowing):
     """Mixed into the Computer extension of each system: `pc_start`, `pc_poll`, `pc_stop` and `pc_routes` run from its own
     start, poll, stop and routes."""
 
+    shown_only = True
+    audio_deck = audio_used = None
+
     widgets = [dict(type="windows.mixer", label="core.pc_app_mixer", icon="sliders", w=6, h=6, may=["windows.app_volume", "windows.app_mute"],
                     keywords=["mixer", "volume", "app", "mixeur", "son"], fields=[]),
                dict(type=OPEN_WINDOWS, label="core.win_open", icon="window", w=6, h=6, may=["windows.window_tap"],
@@ -94,6 +98,13 @@ class PcIntegration(Windowing):
         self.error = None
         self.commands = {}
         await self.configure()
+
+    def audio_wanted(self):
+        if self.host.deck is not self.audio_deck:
+            self.audio_deck = self.host.deck
+            self.audio_used = any(a.get("do") == "windows.audio_device" for a in all_actions(self.audio_deck))
+        reads = self.host.usage.reads
+        return reads("windows", "volume", "muted", "mute"), reads("windows", "mic_muted", "mic_mute"), self.audio_used
 
     async def pc_stop(self):
         self.windowing_stop()

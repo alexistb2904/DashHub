@@ -1,4 +1,4 @@
-const { html, state, registerWidget, t, Feed } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, t, Feed } = window.DashHub;
 
 function Events() {
 	const s = state.value;

@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import hashlib
 import ssl
 import time
@@ -61,8 +62,8 @@ def parse(lines):
     return sites, bad
 
 
-async def cert_days(host, port, timeout):
-    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port, ssl=tls_context(), server_hostname=host), timeout)
+async def cert_days(host, port, timeout, context=None):
+    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port, ssl=context or tls_context(), server_hostname=host), timeout)
     try:
         cert = writer.get_extra_info("peercert") or {}
     finally:
@@ -200,10 +201,11 @@ class Websites(Plugin):
             now = clock()
             due = [r for r in self.runs.values() if force or now >= r["due"]]
             if due:
-                await asyncio.gather(*(self._check_one(r) for r in due))
+                context = functools.cache(tls_context)
+                await asyncio.gather(*(self._check_one(r, context) for r in due))
                 self.checked = wall()
 
-    async def _check_one(self, run):
+    async def _check_one(self, run, context):
         site = run["site"]
         started = clock()
         ok, status, ms, reason = await self._probe(site)
@@ -228,7 +230,7 @@ class Websites(Plugin):
         if site["tls"] and ok and self.config.get("certs", True) and (run["cert_at"] is None or started - run["cert_at"] >= CERT_EVERY):
             run["cert_at"] = started
             try:
-                run["cert"] = await cert_days(site["hostname"], site["port"], self._timeout())
+                run["cert"] = await cert_days(site["hostname"], site["port"], self._timeout(), context())
             except (OSError, ssl.SSLError, asyncio.TimeoutError, ValueError):
                 run["cert"] = None
 

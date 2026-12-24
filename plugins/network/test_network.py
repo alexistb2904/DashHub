@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import aiohttp
 from aiohttp import web
@@ -156,7 +157,7 @@ async def speed_test():
 
     app = web.Application(client_max_size=10_000_000)
     async def locations(req):
-        return web.json_response([{"iata": "CDG", "city": "Paris", "cca2": "FR"}])
+        return web.json_response([{"iata": "AMS", "city": "Amsterdam", "cca2": "NL"}, {"iata": "CDG", "city": "Paris", "cca2": "FR"}])
 
     app.router.add_get("/locations", locations)
     app.router.add_get("/__down", down)
@@ -191,7 +192,7 @@ async def speed_test():
     await plugin.speed_task
     s = speed()
     assert not s["running"] and s["error"] is None and s["phase"] is None and s["live"] is None and s["percent"] is None
-    assert s["server"] == "Cloudflare Paris, FR (CDG)", s["server"]
+    assert s["server"] == "Cloudflare Paris, FR (CDG)" and list(net.LOCATIONS) == ["CDG"], s["server"]
     assert 4 < s["down"] < 20 and 4 < s["up"] < 20 and s["ping"] >= 0 and s["jitter"] >= 0, s
     assert seen["down"][:4] == [0] * 4 and seen["down"][4:6] == [20_000] * 2 and max(seen["down"]) >= 20_000 * 4 ** 2, seen["down"]
     assert len(seen["up"]) >= 4 and len(s["history"]) == 1, seen["up"]
@@ -231,6 +232,34 @@ async def speed_test():
     await runner.cleanup()
 
 
+async def without_ping_exe():
+    started, start, look, send = [], asyncio.create_subprocess_exec, socket.getaddrinfo, net.iphlpapi.IcmpSendEcho
+
+    async def counted(*cmd, **kw):
+        started.append(cmd[-1])
+        return await start(*cmd, **kw)
+
+    def unknown(host, *_):
+        raise socket.gaierror(11001, "unknown")
+
+    def unsent(*_):
+        net.ctypes.set_last_error(1231)
+        return 0
+
+    asyncio.create_subprocess_exec = counted
+    try:
+        assert await net.ping("127.0.0.1") >= 1 and started == []
+        assert await net.ping("127.1") and await net.ping("127.000.000.001") and started == [], "the addresses ping.exe reads"
+        await net.ping("::1")
+        assert started == ["::1"], "an IPv6 address is left to ping.exe"
+        net.iphlpapi.IcmpSendEcho = unsent
+        assert await net.ping("127.0.0.1") and started == ["::1", "127.0.0.1"], "an echo that cannot be sent too"
+        socket.getaddrinfo = unknown
+        assert await net.ping("nothing.example") is None and len(started) == 2
+    finally:
+        asyncio.create_subprocess_exec, socket.getaddrinfo, net.iphlpapi.IcmpSendEcho = start, look, send
+
+
 async def main():
     parsing()
     window_and_debounce()
@@ -239,6 +268,8 @@ async def main():
 
     assert await net.ping("127.0.0.1") is not None
     assert await net.ping("192.0.2.1") is None
+    if sys.platform == "win32":
+        await without_ping_exe()
 
     async def ok(_):
         return web.Response(status=404)
@@ -368,12 +399,19 @@ async def main():
         return 1.0
 
     net.ping = counted
+    plugin.targets = {"router": plugin.targets["router"]}
     net.power.asleep = True
     monitor = asyncio.create_task(net.Network._monitor(plugin))
     await asyncio.sleep(0.1)
     assert calls == [], "pinged while the PC shuts down"
     net.power.asleep = False
+    host.usage = SimpleNamespace(wants=lambda _: False)
+    before = host.state["network"]
     await until(lambda: calls)
+    await asyncio.sleep(0.1)
+    assert host.state["network"] is before, "published while nothing reads it"
+    await plugin.poll()
+    assert host.state["network"]["targets"]["router"]["latency"] == 1
     monitor.cancel()
 
     await plugin.stop()

@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, now, registerWidget, Icon, Feed, Empty, run, t, locale, TextField, home, registerOpener } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, now, registerWidget, Icon, Feed, Empty, run, t, locale, TextField, home, registerOpener } = window.DashHub;
 const { useState, useEffect, useRef, useMemo } = hooks;
 
 const STATES = {
@@ -351,14 +351,22 @@ function Picture({ id, every }) {
 function Live({ id }) {
   const img = useRef(null);
   const [still, setStill] = useState(false);
+  const [seen, setSeen] = useState(true);
   const pictures = still || editing.value || !link().connected || record(id)?.state === "unavailable";
   useEffect(() => {
     const el = img.current;
+    if (!el) return undefined;
+    // A closed sheet stays in the page.
+    const watch = new IntersectionObserver((entries) => setSeen(entries.at(-1).isIntersecting));
+    watch.observe(el.parentElement);
     // A browser keeps reading the stream of a picture that left the page until its address changes.
-    return () => el && (el.src = "data:,");
+    return () => {
+      watch.disconnect();
+      el.src = "data:,";
+    };
   }, [pictures]);
   if (pictures) return html`<${Picture} id=${id} every=${2} />`;
-  return html`<div class="ha-cam"><img ref=${img} alt="" src=${`/p/homeassistant/live?entity=${encodeURIComponent(id)}`} onError=${() => setStill(true)} /></div>`;
+  return html`<div class="ha-cam"><img ref=${img} alt="" src=${seen ? `/p/homeassistant/live?entity=${encodeURIComponent(id)}` : "data:,"} onError=${() => seen && setStill(true)} /></div>`;
 }
 
 const HOURS = { 3: "homeassistant.last_3_hours", 12: "homeassistant.last_12_hours", 24: "homeassistant.last_24_hours", 168: "homeassistant.last_7_days" };

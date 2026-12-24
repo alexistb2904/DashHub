@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Empty, Icon, TextField, openSheet, t, locale, editing } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Empty, Icon, TextField, openSheet, t, locale, editing } = window.DashHub;
 
 const UNITS = ["b", "kb", "mb", "gb", "tb"];
 const BAD = ["error", "missing"];

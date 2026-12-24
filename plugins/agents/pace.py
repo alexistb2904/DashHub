@@ -42,10 +42,10 @@ def pace(pct, resets_at, span, now):
     return {"elapsed": round(elapsed, 4), "state": state, "full_at": full_at}
 
 
-def windows(usage, now):
+def windows(usage, now, at=None):
     out = {}
     for key, w in (usage or {}).items():
         if isinstance(w, dict) and isinstance(w.get("pct"), (int, float)) and w.get("resets_at", 0) > now:
-            found = pace(w["pct"], w["resets_at"], span_of(key, w), now)
+            found = pace(w["pct"], w["resets_at"], span_of(key, w), at or now)
             out[key] = {**w, "pace": found} if found else w
     return out

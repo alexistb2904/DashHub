@@ -61,6 +61,40 @@ async def main():
                 p.usage_refresh_at -= 61
                 await p.refresh_usage()
                 assert len(calls) == 5, calls
+
+                looked, codex_home = [], Path(data) / "codex-home"
+                p.config.update(codex=True)
+                p.codex_read_at = 0
+                with patch.dict(os.environ, CODEX_HOME=str(codex_home), CLAUDE_CONFIG_DIR=data), \
+                        patch.object(agents.codex_app, "executable", lambda: looked.append(1)):
+                    await p.poll()
+                    assert not looked, "Codex was never opened here, there is no program to look for"
+                    codex_home.mkdir()
+                    for _ in range(3):
+                        await p.poll()
+                    assert len(looked) == 1, "a missing Codex program is searched again at every poll"
+
+                p.config.update(account_usage=True)
+                p.providers = {"grok": {"name": "Grok", "windows": {"week": {"pct": 40, "resets_at": int(time.time()) + 200000}}}}
+                minute, shown = time.time() // 60 * 60 + 60, []
+                for second in (1, 6, 61):
+                    with patch.object(agents.time, "time", return_value=minute + second):
+                        p._emit()
+                    shown.append(state["agents"])
+                assert shown[0]["claude"]["five_hour"]["pace"] and shown[0]["providers"]["grok"]["windows"]["week"]["pace"]
+                assert shown[0] == shown[1] != shown[2], "an idle state is sent again only when the minute changes"
+
+                reading = {"five_hour": {"pct": 70, "resets_at": 4070908800}}
+                p._claude_limits(reading)
+                p.store.unlink()
+                p._claude_limits(reading)
+                assert not p.store.exists() and p.claude_usage["at"], "the same reading is written once"
+                p._claude_limits({"five_hour": {"pct": 71, "resets_at": 4070908800}})
+                assert agents.read_json(p.store, {})["five_hour"]["pct"] == 71
+                p.store.unlink()
+                p.usage_saved -= 61
+                p._claude_limits({})
+                assert p.store.exists(), "its time is kept to the minute"
             finally:
                 await p.stop()
 

@@ -186,7 +186,7 @@ def test_many_entities():
     records = plugin.host.state["mqtt_entities"][0]
     assert list(records) == ["p59_5"] and plugin.host.state["mqtt"]["on"] == {"p59_5": True}, len(records)
     assert len(asyncio.run(plugin._list_devices({}))) == 360
-    plugin.host.usage = SimpleNamespace(editing=lambda: True)
+    plugin.host.usage = SimpleNamespace(editing=lambda: True, whole=lambda pid: True)
     plugin._flush()
     assert len(plugin.host.state["mqtt_entities"][0]) == 360, "the editor's variables offer every device"
     whole = offline({"pages": [{"widgets": [{"type": "mqtt.devices"}]}]})
@@ -322,6 +322,42 @@ def test_expiry():
         assert records["o"]["on"] is False and records["e"]["online"] is False, records
 
     asyncio.run(run())
+
+
+def test_only_what_moved():
+    plugin = offline({"pages": [{"widgets": [{"type": "mqtt.devices", "group": "Plug"}, {"type": "mqtt.value", "source": "device:watts"}]}]})
+    plug = {"stat_t": "plug", "avty": [{"t": "plug/link"}], "dev": {"name": "Plug"}}
+    announce(plugin, "sensor/w", uniq_id="watts", val_tpl="{{ value_json.w }}", **plug)
+    announce(plugin, "switch/s", uniq_id="socket", cmd_t="c", val_tpl="{{ value_json.s }}", **plug)
+    announce(plugin, "switch/g", uniq_id="guessed", cmd_t="c", dev={"name": "Plug"})
+    announce(plugin, "sensor/x", uniq_id="hidden", stat_t="elsewhere", dev={"name": "Other"})
+    plugin._flush()
+    assert plugin.entities["watts"]["availability"] is plugin.entities["socket"]["availability"], "equal values are kept once"
+    record, built, woken = plugin._record, [], []
+    plugin._record = lambda eid, cfg: built.append(eid) or record(eid, cfg)
+    plugin._later = lambda: woken.append(1)
+
+    def flushed(*moved):
+        plugin._flush()
+        assert built == list(moved), built
+        built.clear()
+        assert plugin.host.state["mqtt_entities"][0] == {eid: record(eid, plugin.entities[eid]) for eid in ("watts", "socket", "guessed")}
+        return {key for key in plugin.host.state["mqtt_cards"][0]}
+
+    say(plugin, "elsewhere", "5")
+    assert not woken, "no page shows that device"
+    say(plugin, "plug", '{"w": 3, "s": "ON"}')
+    assert woken and flushed("watts", "socket") == {"device:watts"}, "a card only for the tile that reads it"
+    say(plugin, "plug/link", "offline")
+    flushed("watts", "socket")
+    asyncio.run(plugin.device("guessed", "on"))
+    built.clear()
+    flushed("guessed")
+    assert plugin.host.state["mqtt"]["on"] == {"socket": True, "guessed": True}
+    for whole, cards in (True, {"device:watts", "device:socket"}), (False, {"device:watts"}):
+        plugin.host.usage = SimpleNamespace(editing=lambda: False, whole=lambda pid: whole)
+        asyncio.run(plugin.poll())
+        assert flushed() == cards, "an AI agent, a linked machine or another extension may read them all"
 
 
 async def connected(deck=None, **config):
@@ -506,7 +542,7 @@ async def main():
 
 pure()
 for test in (test_command_templates, test_many_entities, test_non_string_topics, test_memory, test_custom_on_off, test_null_payloads,
-             test_hold_slider, test_fine_step, test_on_off_cards, test_template_lights_left_out, test_expiry):
+             test_hold_slider, test_fine_step, test_on_off_cards, test_template_lights_left_out, test_expiry, test_only_what_moved):
     test()
 mq.SETTLE = 0.3
 asyncio.run(main())

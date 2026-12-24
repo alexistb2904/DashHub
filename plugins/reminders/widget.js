@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t, locale, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t, locale, now } = window.DashHub;
 
 const REPEATS = ["none", "daily", "weekdays", "weekly", "monthly"];
 const QUICK = [5, 15, 30, 60];

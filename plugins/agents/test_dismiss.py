@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -57,6 +58,23 @@ async def main():
             f.write(line("2099-01-01T00:00:01Z", "task_started"))
         assert scan(p)["status"] == "working"
 
+        # An account without limits is no reason to list every folder and read the last rollouts again at each poll.
+        old = home / "sessions" / "2020" / "01" / "02" / "rollout-2020-01-02T00-00-00-01a25271-b94a-7933-86f1-8f0f9ddd5470.jsonl"
+        old.parent.mkdir(parents=True)
+        limits = {"plan_type": "plus", "primary": {"used_percent": 12, "window_minutes": 300, "resets_at": 4070908800}}
+        old.write_text("\n" + line("2020-01-02T00:00:00Z", "token_count", rate_limits=limits), "utf-8")
+        os.utime(old, (1577923200, 1577923200))
+        scan(p)
+        assert p.codex_usage[1] is None and str(old) not in p._codex_scan(str(home))[0]
+        with open(rollout, "a", encoding="utf-8") as f:
+            f.write(line("2099-01-01T00:00:02Z", "token_count", rate_limits={**limits, "primary": {**limits["primary"], "used_percent": 34}}))
+        scan(p)
+        assert p.codex_usage[1]["five_hour"]["pct"] == 34, "limits written by a live session are read at once"
+        p.codex_usage, p.codex_swept = (0, None), 0
+        rollout.unlink()
+        scan(p)
+        assert p.codex_usage[1]["five_hour"]["pct"] == 12, "a sweep still reads the limits of the last rollouts"
+
         transcript = Path(data) / "t.jsonl"
         transcript.write_text("{}\n", "utf-8")
         live = p._session("claude", "quiet")
@@ -68,6 +86,31 @@ async def main():
         os.utime(transcript, (1, 1))
         p._quiet_sessions()
         assert live["status"] == "idle", live
+
+        def fill(key):
+            p._session(*key)
+            p.transcripts[key] = str(transcript)
+            p.scans[str(transcript)] = p.flow_caches[str(transcript)] = {}
+            p.sub_files[(*key, "sub")] = "sub.jsonl"
+            for store in (p.briefs, p.launches, p.resumed, p.flow_agents, p.gemini_chats):
+                store[key] = ()
+
+        def kept(key):
+            return any(key in store for store in (p.sessions, p.transcripts, p.briefs, p.launches, p.resumed, p.flow_agents, p.gemini_chats, p.gone)) \
+                or bool(p.scans or p.flow_caches) or any(k[:2] == key for k in p.sub_files)
+
+        quiet, at_work = ("claude", "quiet"), ("claude", "at-work")
+        fill(quiet)
+        live["since"] = live["seen"] = 0
+        p._emit()
+        assert not kept(quiet), "nothing stays of a session silent for 12 hours"
+        fill(at_work)
+        await p.dismiss(SimpleNamespace(headers={}, host="x", json=lambda: asyncio.sleep(0, {"agent": "claude", "id": "at-work"})))
+        assert at_work not in p.sessions and str(transcript) in p.scans, "a dismissed session that comes back does not read its transcript again from the start"
+        later = time.time() + agents.KEEP + 60
+        with patch.object(agents.time, "time", return_value=later):
+            p._emit()
+        assert not kept(at_work), "nothing stays of a session dismissed 12 hours ago"
         await p.stop()
 
 

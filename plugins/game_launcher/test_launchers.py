@@ -216,7 +216,7 @@ def parser_tests(home):
     import psutil
     me = Path(psutil.Process().exe())
     running = launchers.find_running({"me": (me, True), "drive": (Path(me.anchor), False), "other": (home / "nothing.exe", True)})
-    assert set(running) == {"me"} and running["me"] <= time.time(), running
+    assert set(running) == {"me"} and running["me"] <= psutil.Process().create_time() + 0.1, running
     placed = launchers.drives([(big, 1.5), (big / "a", 2.0)])
     assert len(placed) == 1 and placed[0]["games"] == 2 and placed[0]["games_gb"] == 3.5 and placed[0]["total_gb"] > 0, placed
     lib = home / "limits"
