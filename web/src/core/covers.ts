@@ -30,6 +30,7 @@ const px = (v: string) => parseFloat(v) || 0;
 export function useCoverGrid(count: number, options: CoverOptions = {}) {
 	const ref = useRef<HTMLElement>(null);
 	const [plan, setPlan] = useState<CoverPlan | null>(null);
+	const left = useRef<{ room: string; plan: CoverPlan | null }>({ room: "", plan: null });
 	const { ratio = 1, min = 80, ideal = 130, scroll = "vertical", cover } = options;
 	const measure = useRef(() => {});
 	measure.current = () => {
@@ -43,8 +44,13 @@ export function useCoverGrid(count: number, options: CoverOptions = {}) {
 		const width = el.clientWidth - px(css.paddingLeft) - px(css.paddingRight);
 		const height = el.clientHeight - px(css.paddingTop) - px(css.paddingBottom);
 		const next = planCovers(count, width, height, px(css.columnGap), extra, { ratio, min: min * ts, ideal: ideal * ts, scroll }, px(css.rowGap));
-		el.toggleAttribute("data-noswipe", next?.mode === "horizontal");
-		setPlan((old) => (same(old, next) ? old : next));
+		// The height of a title depends on the plan, so two plans can call for each other forever: in the same room, never go back to the one just left.
+		const room = `${count} ${width} ${height}`;
+		const stay = same(plan, next) || (left.current.room === room && same(left.current.plan, next));
+		el.toggleAttribute("data-noswipe", (stay ? plan : next)?.mode === "horizontal");
+		if (stay) return;
+		left.current = { room, plan };
+		setPlan(next);
 	};
 	const watch = useRef<{ el: HTMLElement | null; ro?: ResizeObserver }>({ el: null });
 	useLayoutEffect(() => {
