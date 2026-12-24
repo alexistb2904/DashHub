@@ -4,6 +4,7 @@ import { VERSION } from "../../../server/compat";
 import { db, shares, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { KINDS, parseShareRevisions } from "../../../server/shares";
+import { freshen } from "../../../server/sync";
 import type { Route } from "./+types/updates";
 
 const SLUG = /^[a-z][a-z0-9_]{1,39}$/;
@@ -25,6 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 				return at > 0 && SLUG.test(slug) && tag ? [[slug, tag] as const] : [];
 			})
 	);
+	await freshen([...have.keys()]);
 	const infos = await Promise.all([...have.keys()].map((slug) => installInfo(slug, app)));
 	const updates = infos.flatMap((info) => {
 		const to = info?.recommended;
@@ -32,7 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 		const installed = info.releases.findIndex((r) => r?.tag === have.get(info.slug));
 		const target = info.releases.findIndex((r) => r?.tag === to.tag);
 		if (installed !== -1 && installed <= target) return [];
-		return [{ slug: info.slug, title: info.title, author: info.author, url: info.url, repo: info.repo, from: have.get(info.slug), to, notice: info.notice }];
+		return [{ slug: info.slug, title: info.title, author: info.author, url: info.url, repo: info.repo, logo: info.logo, from: have.get(info.slug), to, notice: info.notice }];
 	});
 	const known = parseShareRevisions(params.get("shares"));
 	const rows = known.size

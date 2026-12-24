@@ -2578,10 +2578,6 @@ kbd {
 	flex: 1;
 }
 
-.ext-update .warn {
-	flex-basis: 100%;
-}
-
 .plugin-off {
 	display: flex;
 	align-items: center;
@@ -4309,27 +4305,74 @@ input.auto-name {
 	min-width: 0;
 }
 
-.ext-updates {
+.upd-row {
+	align-items: start;
+}
+
+.upd-row .mk-acts {
+	min-height: 52px;
+}
+
+.upd-row .mk-meta {
+	flex-wrap: wrap;
+	gap: 4px 14px;
+}
+
+.upd-row .mk-meta a,
+.upd-more .md a {
+	color: inherit;
+}
+
+.upd-row .mk-meta a:hover {
+	color: var(--text);
+}
+
+.upd-versions {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.upd-done {
+	font-size: 13px;
+}
+
+.upd-more {
 	display: grid;
-	gap: 10px;
-	margin: 12px 0;
-	padding: 0;
-	list-style: none;
+	grid-column: 2 / -1;
+	gap: 8px;
 }
 
-.ext-updates li {
+.upd-more > p {
+	margin: 0;
+}
+
+.upd-more summary {
+	width: fit-content;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.upd-more summary:hover {
+	color: var(--text);
+}
+
+.upd-more .md {
+	max-width: 70ch;
+	max-height: none;
+	padding-top: 8px;
+	overflow-wrap: anywhere;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.upd-modal {
 	display: grid;
-	gap: 2px;
 }
 
-.share-update-changes {
-	margin: 4px 0 0;
-	white-space: pre-line;
-}
-
-.share-update .row {
-	align-items: center;
-	gap: 12px;
+.upd-modal > p {
+	margin: 0;
 }
 
 .studio {
@@ -9523,10 +9566,6 @@ button.sm-key:active {
 	overflow-y: auto;
 	scrollbar-color: var(--line) transparent;
 	scrollbar-width: thin;
-}
-
-.ext-pane .ext-updates {
-	margin: 0;
 }
 
 .ext-group h4 {

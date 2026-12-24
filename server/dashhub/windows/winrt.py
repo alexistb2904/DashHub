@@ -18,14 +18,19 @@ class _Trim:
                 raise ImportError(f"{name} is left out")
 
 
+def _uses_winsdk(folder):
+    try:
+        return any(b"winsdk" in file.read_bytes() for file in (folder.rglob("*.py") if folder.is_dir() else ()))
+    except OSError:
+        return True
+
+
+def trimmed_for(folder):
+    """True when winsdk is already trimmed and this extension uses it: only a restart gives it the whole of it."""
+    return _Trim in sys.meta_path and _uses_winsdk(folder)
+
+
 def trim(extensions):
     """Skipped when an installed extension uses winsdk itself: it may handle types DashHub never reads."""
-    if _Trim in sys.meta_path:
-        return
-    for file in extensions.rglob("*.py") if extensions.is_dir() else ():
-        try:
-            if b"winsdk" in file.read_bytes():
-                return
-        except OSError:
-            return
-    sys.meta_path.insert(0, _Trim)
+    if _Trim not in sys.meta_path and not _uses_winsdk(extensions):
+        sys.meta_path.insert(0, _Trim)

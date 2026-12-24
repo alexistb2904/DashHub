@@ -105,6 +105,11 @@ def using(language):
         _asked.reset(token)
 
 
+def forget(folder):
+    for key in [k for k in _catalogs if k[0] == str(folder)]:
+        del _catalogs[key]
+
+
 def catalog(folder=None):
     folder = Path(folder) if folder else CORE
     lang = current()

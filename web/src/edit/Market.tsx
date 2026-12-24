@@ -69,7 +69,7 @@ export function slugFrom(text: string) {
 
 const count = (n = 0) => n.toLocaleString(undefined, { notation: n >= 10000 ? "compact" : "standard" });
 
-function Logo({ src, name, icon }: { src?: string | null; name: string; icon?: string }) {
+export function Logo({ src, name, icon }: { src?: string | null; name: string; icon?: string }) {
 	const [broken, setBroken] = useState(false);
 	return (
 		<span class="mk-logo" aria-hidden="true">
@@ -118,6 +118,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 	const [zipUrl, setZipUrl] = useState("");
 	const [manual, setManual] = useState<Manual | null>(null);
 	const [doneName, setDoneName] = useState("");
+	const [needsRestart, setNeedsRestart] = useState(false);
 	const [dragging, setDragging] = useState(false);
 	const picker = useRef<HTMLInputElement>(null);
 	const [shelf, setShelf] = useState<"extensions" | "themes" | "widgets">(() => {
@@ -167,6 +168,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 		const body = (await res?.json().catch(() => ({}))) ?? {};
 		if (res?.ok) {
 			setDoneName(body.name ?? "");
+			setNeedsRestart(body.restart !== false);
 			if (info) setList((items) => items?.map((e) => (e.slug === info.slug ? { ...e, installed: true } : e)) ?? null);
 			onInstalled?.();
 			return setState("done");
@@ -215,14 +217,14 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 		info && !info.compatible && info.latest ? [info.recommended, info.latest].filter((r, i, all): r is Release => !!r && all.findIndex((x) => x?.tag === r.tag) === i) : [];
 	const canInstall = !!info && !info.builtin && !!info.latest && !info.blocked;
 
-	const restart = !onInstalled && (
+	const restart = !onInstalled && needsRestart && (
 		<button type="button" class="btn primary" onClick={() => restartAndOpen("/edit").catch((e) => say(e.message))}>
 			{t("editor.market_restart")}
 		</button>
 	);
 	const later = (
-		<button type="button" class={onInstalled ? "btn primary" : "btn ghost"} onClick={close}>
-			{t(onInstalled ? "editor.close" : "editor.market_later")}
+		<button type="button" class={restart ? "btn ghost" : "btn primary"} onClick={close}>
+			{t(!restart ? "editor.close" : "editor.market_later")}
 		</button>
 	);
 	const Heading = onInstalled ? "h1" : "h3";
@@ -480,7 +482,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 						{state === "done" ? (
 							<p class="mk-done" role="status">
 								<Icon name="check" size={18} />
-								{t("editor.market_done", { name: doneName })}
+								{t(needsRestart ? "editor.market_done" : "editor.market_installed_now", { name: doneName })}
 							</p>
 						) : (
 							<p class="mk-warn">
@@ -550,7 +552,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 						{state === "done" ? (
 							<p class="mk-done" role="status">
 								<Icon name="check" size={18} />
-								{t("editor.market_done", { name: info.title })}
+								{t(needsRestart ? "editor.market_done" : "editor.market_installed_now", { name: info.title })}
 							</p>
 						) : info.builtin ? (
 							<p class="mk-note">

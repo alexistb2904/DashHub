@@ -599,6 +599,59 @@ async def store_install():
 asyncio.run(store_install())
 
 
+async def store_swap():
+    import io
+    import zipfile
+
+    def pack(version, broken=False):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as z:
+            z.writestr("swapper/dashhub.json", json.dumps({"id": "swapper"}))
+            z.writestr("swapper/helper.py", f"VERSION = {version}")
+            z.writestr("swapper/locales/en.json", json.dumps({"swapper.name": f"Swapper {version}"}))
+            z.writestr("swapper/widget.js", "")
+            z.writestr("swapper/plugin.py", "raise RuntimeError('broken')" if broken else """
+from dashhub.api import Plugin
+from . import helper
+class Swapper(Plugin):
+    id, name = "swapper", "swapper.name"
+    async def start(self): self.publish(helper.VERSION)
+    async def stop(self): self.host.stopped.append(helper.VERSION)
+""")
+        return buffer.getvalue()
+
+    app = web.Application()
+    host = app["host"] = RealHost({"disabled": [], "opted": []})
+    host.stopped = []
+
+    async def install(version, **kind):
+        body = mock.AsyncMock(return_value={"slug": "swapper", "tag": f"v{version}"})
+        with mock.patch.object(extensions, "_download", mock.AsyncMock(return_value=pack(version, **kind))), mock.patch("aiohttp.web_request.BaseRequest.json", body):
+            return json.loads((await extensions.market_install(make_mocked_request("POST", "/api/admin/market/install", app=app))).body)
+
+    def entry():
+        return next(p for p in host.manifest(True)["plugins"] if p["id"] == "swapper")
+
+    assert await install(1) == {"ok": True, "restart": False} and host.state["swapper"] == 1, "a new extension runs at once"
+    first = entry()
+    await asyncio.sleep(0.01)
+    assert await install(2) == {"ok": True, "restart": False}
+    second = entry()
+    assert host.state["swapper"] == 2 and host.stopped == [1], "the old code is stopped and its modules are read again"
+    assert (second["name"], second["version"]) == ("Swapper 2", "v2") and second["script"] != first["script"], "pages fetch the new widget code"
+    with mock.patch.object(extensions.market, "install", side_effect=OSError("disk full")):
+        try:
+            await install(3)
+        except Exception as e:
+            raise AssertionError("a failed write is an answer") from e
+    assert host.state["swapper"] == 2 and entry()["enabled"], "a failed write leaves the installed version running"
+    assert (await install(4, broken=True))["restart"] and "broken" in entry()["load_error"] and "swapper" not in host.state
+    assert not (await install(5))["restart"] and host.state["swapper"] == 5 and "load_error" not in entry(), "the next version repairs it"
+    await host.remove_extension("swapper")
+
+asyncio.run(store_swap())
+
+
 async def extension_check():
     class Res:
         async def __aenter__(self): return self

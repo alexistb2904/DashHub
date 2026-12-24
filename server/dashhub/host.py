@@ -8,6 +8,7 @@ import sys
 import time
 import traceback
 from contextvars import ContextVar
+from pathlib import Path
 
 import aiohttp
 
@@ -62,8 +63,10 @@ class Host:
         self.deck = deck.load()
         self.state = {"vars": _dict(read_json(VARS, {})), "states": _dict(read_json(STATES, {}))}
         self.clients = set()
+        self.known = None
         self.plugins = {}
         self.extension_errors = {}
+        self.swapped = {}  # when an extension was last replaced while running: its widget files get a new address
         self.actions = {}
         self.controls = {}
         self.tasks = {}
@@ -115,25 +118,72 @@ class Host:
             if folder.parent == USER_PLUGINS and bundled(folder.name).exists():
                 print(f"Extension {folder.name} skipped: DashHub now ships its own. {folder} can be deleted.", flush=True)
                 continue
-            try:
-                name = f"dashhub_ext_{folder.name}"
-                spec = importlib.util.spec_from_file_location(name, file, submodule_search_locations=[str(folder)])
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[name] = module
-                spec.loader.exec_module(module)
-                classes = [cls for cls in vars(module).values()
-                           if isinstance(cls, type) and issubclass(cls, Plugin) and cls.__module__ == name]
-                if folder.parent == USER_PLUGINS:
-                    classes = [cls for cls in classes if cls.id == folder.name]
-                    if len(classes) != 1 or folder.name in self.plugins:
-                        raise ValueError(f"Expected one extension with ID {folder.name}")
-                for cls in classes:
-                    self._add(cls, folder)
-            except Exception as e:
-                sys.modules.pop(name, None)
-                if folder.parent == USER_PLUGINS:
-                    self.extension_errors[folder.name] = str(e) or type(e).__name__
-                print(f"Extension {folder.name} failed to load:\n{traceback.format_exc()}", flush=True)
+            self._load(folder)
+
+    def _load(self, folder):
+        name = f"dashhub_ext_{folder.name}"
+        try:
+            spec = importlib.util.spec_from_file_location(name, folder / "plugin.py", submodule_search_locations=[str(folder)])
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+            spec.loader.exec_module(module)
+            classes = [cls for cls in vars(module).values()
+                       if isinstance(cls, type) and issubclass(cls, Plugin) and cls.__module__ == name]
+            if folder.parent == USER_PLUGINS:
+                classes = [cls for cls in classes if cls.id == folder.name]
+                if len(classes) != 1 or folder.name in self.plugins:
+                    raise ValueError(f"Expected one extension with ID {folder.name}")
+            for cls in classes:
+                self._add(cls, folder)
+        except Exception as e:
+            sys.modules.pop(name, None)
+            if folder.parent == USER_PLUGINS:
+                self.extension_errors[folder.name] = str(e) or type(e).__name__
+            print(f"Extension {folder.name} failed to load:\n{traceback.format_exc()}", flush=True)
+
+    async def swap_extension(self, plugin_id, write):
+        """Stops an installed extension, lets `write` change its files and runs what is there then, without restarting DashHub.
+        When `write` fails, the files it left run again. False when the new code only loads after a restart, or not at all."""
+        folder = USER_PLUGINS / plugin_id
+        if plugin_id in self.running:
+            await self._stop(self.plugins[plugin_id])
+        try:
+            await write()
+        finally:
+            self.plugins.pop(plugin_id, None)
+            self.extension_errors.pop(plugin_id, None)
+            self.kicks.pop(plugin_id, None)
+            self.private_state_ids.discard(plugin_id)
+            if folder.is_dir():
+                await self._reload(folder)
+            self.usage.changed()
+            self.publish("manifest", {})
+        return plugin_id in self.plugins
+
+    async def _reload(self, folder):
+        if sys.platform == "win32":
+            from .windows import winrt
+
+            if await asyncio.to_thread(winrt.trimmed_for, folder):
+                self.extension_errors[folder.name] = "Restart DashHub to load this extension"
+                return
+        for name, module in list(sys.modules.items()):
+            file = getattr(module, "__file__", None)
+            if name.partition(".")[0] == f"dashhub_ext_{folder.name}" or isinstance(file, str) and Path(file).is_relative_to(folder):
+                del sys.modules[name]
+        importlib.invalidate_caches()
+        i18n.forget(folder / "locales")
+        self.swapped[folder.name] = time.time_ns() // 1_000_000
+        self._load(folder)
+        plugin = self.plugins.get(folder.name)
+        if plugin and self.enabled(plugin) and not self.on_call(plugin):
+            await self._start(plugin)
+
+    def _asset(self, pid, folder, file):
+        if not (folder / file).exists():
+            return None
+        # A page keeps a script it imported for as long as its address stays the same.
+        return f"/ext/{pid}/{file}" + (f"?v={self.swapped[pid]}" if pid in self.swapped else "")
 
     def _add(self, cls, folder):
         plugin = cls(self, folder)
@@ -232,6 +282,8 @@ class Host:
         self.running.add(plugin.id)
         try:
             await plugin.start()
+            # start() may have added actions to its class.
+            vars(plugin).pop("_marked", None)
         except Exception as e:
             plugin.error = str(e) or type(e).__name__
             print(f"{plugin.id}: failed to start:\n{traceback.format_exc()}", flush=True)
@@ -364,12 +416,14 @@ class Host:
                 icon = meta.get("icon") or plugin.icon
                 widget = {"type": "button", "w": 2, "h": 2, "label": meta["short"], "icon": icon,
                           "actions": [{"do": f"{plugin.id}.{key}", **defaults}]}
-                if f"{plugin.id}.{key}" in ASK_FIRST:
-                    widget["confirm"] = "tap"
                 if meta.get("iconOn"):
                     widget["iconOn"] = meta["iconOn"]
                 out.append({"label": meta["short"], "icon": icon, "kind": "button", "keywords": meta.get("keywords") or [], "widget": widget})
-        return out + [dict(p) for p in plugin.presets]
+        out += [dict(p) for p in plugin.presets]
+        for p in out:
+            if any(a.get("do") in ASK_FIRST for a in p["widget"].get("actions") or []):
+                p["widget"] = {"confirm": "tap", **p["widget"]}
+        return out
 
     @staticmethod
     def _meta(meta, folder):
@@ -430,8 +484,8 @@ class Host:
                  "status": None, "status_level": None, "status_field": None, "version": meta.get("version"),
                  "actions": [], "controls": [], "widgets": widgets, "presets": presets,
                  "strings": i18n.catalog(loc) if loc else {}, "credits": [], "setup_help": None,
-                 "script": f"/ext/{pid}/widget.js" if loc and (folder / "widget.js").exists() else None,
-                 "style": f"/ext/{pid}/widget.css" if loc and (folder / "widget.css").exists() else None,
+                 "script": self._asset(pid, folder, "widget.js") if loc else None,
+                 "style": self._asset(pid, folder, "widget.css") if loc else None,
                  "adds": {"widgets": len(widgets), "presets": len(presets), "actions": 0, "controls": 0}}
         if not folder:
             entry["needs_install"] = "update" if (USER_PLUGINS / pid).is_dir() else "install"
@@ -459,8 +513,8 @@ class Host:
                 "widgets": [{"fields": [], **i18n.translate_widget(w, loc)} for w in p.widgets] if shown or admin else [],
                 "presets": [i18n.translate_widget(x, loc) for x in self._presets(p)] if shown or admin else [],
                 "strings": i18n.catalog(loc) if files else {},
-                "script": f"/ext/{p.id}/widget.js" if files and (p.folder / "widget.js").exists() else None,
-                "style": f"/ext/{p.id}/widget.css" if files and (p.folder / "widget.css").exists() else None,
+                "script": self._asset(p.id, p.folder, "widget.js") if files else None,
+                "style": self._asset(p.id, p.folder, "widget.css") if files else None,
                 "credits": [{"name": name, "url": url} for name, url in p.credits],
                 "setup_help": i18n.t(p.setup_help, loc) if p.setup_help else None,
                 "adds": {
@@ -543,6 +597,9 @@ class Host:
         return out
 
     def publish(self, event, data, ips=None):
+        if event == "sound" and ips and self.known:
+            listed = {c["ip"] for c in (*self.settings["clients"], *self.settings["casts"]) if isinstance(c, dict) and c.get("ip")}
+            ips = [self.known.address(ip, listed) for ip in ips]
         for queue in self.clients:
             if ips is None or getattr(queue, "ip", None) in ips:
                 queue.put_nowait((event, data))

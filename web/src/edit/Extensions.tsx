@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { restartAndOpen } from "../core/server";
-import { api, editingServer, hosting, plugins, say, state, type PluginInfo } from "../core/store";
+import { api, editingServer, hosting, plugins, practicing, say, state, type PluginInfo } from "../core/store";
 import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
-import { extensionUpdates, shareUpdates, UpdatesPane, type ExtensionUpdate } from "./ExtensionUpdates";
+import { ExtensionUpdate, updateCount, UpdatesPane } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
 import { groupByCategory, type Grouped } from "./groups";
 import { loadSetup, setupView } from "./machines";
@@ -23,74 +22,6 @@ const LOCAL_BASE = "/api/admin/plugin";
 const SERVER_BASE = "/api/admin/server-plugins";
 // The server's extensions: read-only unless this PC is an Admin there, and reloaded after each change since no event says so.
 type ServerSide = { admin: boolean; reload: () => void };
-
-function UpdateCheck({ p }: { p: PluginInfo }) {
-	const [busy, setBusy] = useState(false);
-	const [checked, setChecked] = useState(false);
-	const [installed, setInstalled] = useState(false);
-	const found = ((state.value.extension_updates ?? []) as ExtensionUpdate[]).find((u) => u.slug === p.id);
-	const run = async (job: () => Promise<unknown>, failed: string) => {
-		setBusy(true);
-		try {
-			await job();
-		} catch {
-			say(t(failed));
-		} finally {
-			setBusy(false);
-		}
-	};
-	if (installed)
-		return (
-			<div class="ext-update">
-				<p role="status">{t("editor.ext_updates_done")}</p>
-				<button type="button" class="btn primary" onClick={() => restartAndOpen("/edit").catch((e) => say(e.message))}>
-					{t("editor.market_restart")}
-				</button>
-			</div>
-		);
-	if (found)
-		return (
-			<div class="ext-update">
-				<p>{t("editor.ext_update_available", { version: found.to.version })}</p>
-				<button
-					type="button"
-					class="btn primary"
-					disabled={busy}
-					onClick={() =>
-						run(async () => {
-							await api("POST", "/api/admin/market/install", { slug: p.id, tag: found.to.tag });
-							setInstalled(true);
-						}, "editor.ext_updates_failed_one")
-					}>
-					{t(busy ? "editor.ext_updates_updating" : "editor.ext_update_install")}
-				</button>
-				<p class="hint warn" role="note">
-					{t("editor.ext_updates_disclaimer")}
-				</p>
-			</div>
-		);
-	return (
-		<div class="ext-update">
-			{checked && (
-				<p class="hint" role="status">
-					{t("editor.ext_up_to_date")}
-				</p>
-			)}
-			<button
-				type="button"
-				class="btn"
-				disabled={busy}
-				onClick={() =>
-					run(async () => {
-						await api("POST", "/api/admin/market/updates", { slug: p.id });
-						setChecked(true);
-					}, "editor.ext_check_failed")
-				}>
-				{t(busy ? "editor.ext_checking" : "editor.ext_check_updates")}
-			</button>
-		</div>
-	);
-}
 
 const linked = (text: string) =>
 	text.split(/(https?:\/\/[^\s"<>]+[^\s"<>.,;:!?)])/).map((part, i) =>
@@ -109,11 +40,16 @@ function useAutosave(p: PluginInfo, base = LOCAL_BASE, onSaved?: () => void) {
 	const [error, setError] = useState("");
 	const timer = useRef(0);
 	const latest = useRef(draft);
+	const unsaved = useRef<Record<string, any>>({});
+	const typedSecrets = () => Object.fromEntries((p.settings ?? []).filter((f) => f.kind === "secret" && latest.current[f.key]).map((f) => [f.key, latest.current[f.key]]));
 	const flush = () => {
 		if (!timer.current) return;
 		clearTimeout(timer.current);
-		api<{ cleared?: string[] }>("PUT", `${base}/${p.id}`, { config: latest.current })
+		// Only what changed here, so a setting changed elsewhere in the meantime stays.
+		const sent = unsaved.current;
+		api<{ cleared?: string[] }>("PUT", `${base}/${p.id}`, { config: { ...typedSecrets(), ...sent } })
 			.then((out) => {
+				unsaved.current = Object.fromEntries(Object.entries(unsaved.current).filter(([key, value]) => sent[key] !== value));
 				setSaved(true);
 				setError(
 					out?.cleared?.length
@@ -137,10 +73,8 @@ function useAutosave(p: PluginInfo, base = LOCAL_BASE, onSaved?: () => void) {
 	};
 	const config = JSON.stringify(p.config ?? {});
 	useEffect(() => {
-		if (timer.current) return;
 		// The server never sends secrets back, so a secret being typed stays in the draft.
-		const next = JSON.parse(config);
-		for (const f of p.settings ?? []) if (f.kind === "secret" && latest.current[f.key]) next[f.key] = latest.current[f.key];
+		const next = { ...JSON.parse(config), ...typedSecrets(), ...unsaved.current };
 		latest.current = next;
 		setDraft(next);
 	}, [config]);
@@ -148,6 +82,7 @@ function useAutosave(p: PluginInfo, base = LOCAL_BASE, onSaved?: () => void) {
 	const change = (patch: Record<string, any>) => {
 		const next = { ...latest.current, ...patch };
 		latest.current = next;
+		unsaved.current = { ...unsaved.current, ...patch };
 		setDraft(next);
 		setSaved(false);
 		clearTimeout(timer.current);
@@ -259,7 +194,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 					(local || server.admin) && <Switch checked={p.enabled} label={t("editor.turn_on_name", { name: p.name })} onChange={toggle} />
 				)}
 			</header>
-			{local && p.version && <UpdateCheck key={p.id} p={p} />}
+			{local && p.version && <ExtensionUpdate key={p.id} slug={p.id} />}
 			{p.enabled ? (
 				p.status && (
 					<p class={`plugin-status${p.status_level ? ` st-${p.status_level}` : ""}`}>
@@ -431,7 +366,7 @@ function Row({ g, on, pick }: { g: Group; on: boolean; pick: (g: Group) => void 
 	const p = summary(g);
 	return (
 		<li>
-			<button type="button" aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)}>
+			<button type="button" data-ids={g.members.map((m) => m.id).join(" ")} aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)}>
 				<Icon name={p.icon} size={18} />
 				<span class="ext-name">{p.name}</span>
 				{p.enabled && p.status_level && p.status_level !== "ok" && <span class={`st-dot st-${p.status_level}`} role="img" aria-label={p.status ?? ""} />}
@@ -606,7 +541,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 	const [query, setQuery] = useState("");
 	const all = sections(catalog);
 	const selected = groupOf(all, current) ?? groupOf(all, catalog[0]?.id);
-	const updates = extensionUpdates().length + shareUpdates().length;
+	const updates = updateCount();
 	const searching = query.trim() !== "";
 	const scoreOf = (p: PluginInfo) =>
 		fuzzy(query, `${p.name} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name);
@@ -623,7 +558,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => selectExtension(hits.get(g)?.id ?? g.head.id)} />;
 	const view = setupView.value;
 	const linkedPc = editingServer || (view?.mode === "local" && view.link.linked);
-	const [scope, setScope] = useState<"pc" | "server">(editingServer && !install ? "server" : "pc");
+	const [scope, setScope] = useState<"pc" | "server">(editingServer && !install && !practicing ? "server" : "pc");
 	const [serverList, setServerList] = useState<ServerList | null>(null);
 	const [offline, setOffline] = useState(false);
 	const loadServer = () => {

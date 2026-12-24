@@ -1,5 +1,6 @@
 import { cleanUploads } from "./imgur";
 import { and, eq, inArray, max, notInArray } from "drizzle-orm";
+import { cached, forget } from "./cache";
 import { type Extension, db, extensions, packs, releases } from "./db";
 import { syncPack } from "./packs";
 import { env } from "./env";
@@ -77,7 +78,25 @@ export async function syncExtension(ext: Extension, { trust = false, notifyRevie
 		if (notifyReview && ext.status === "pending" && added.length) later(announceReview(ext.id, "versions", added));
 	} catch (e) {
 		await setError(ext, (e as Error).message);
+	} finally {
+		forget(`info:${ext.slug}:`);
 	}
+}
+
+const FRESH = 5 * 60_000;
+
+async function syncStale(slug: string) {
+	const ext = await db.query.extensions.findFirst({ where: and(eq(extensions.slug, slug), eq(extensions.builtin, false), eq(extensions.status, "published")) });
+	if (ext && Date.now() - (ext.syncedAt?.getTime() ?? 0) > FRESH) await syncExtension(ext);
+}
+
+/** Reads again the repositories last read over 5 minutes ago, so an app that checks for updates sees a tag pushed since the last pass.
+ * DashHub gives up after 8 seconds: past 4, the answer uses what is known and the sync ends on its own.
+ * Without a GitHub token the hourly quota is too small for this, and only the regular pass runs. */
+export async function freshen(slugs: string[]) {
+	if (!env.githubToken) return;
+	const synced = Promise.all(slugs.map((slug) => cached(`sync:${slug}`, 60_000, () => syncStale(slug)))).catch(console.error);
+	await Promise.race([synced, new Promise((done) => setTimeout(done, 4000))]);
 }
 
 let running = false;

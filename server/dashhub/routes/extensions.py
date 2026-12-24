@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import math
 import shutil
 import tempfile
 import time
@@ -157,7 +158,7 @@ async def market_updates(req):
     if only is not None and not (isinstance(only, str) and market.SLUG.match(only)):
         raise web.HTTPBadRequest()
     checked, now = req.app.setdefault("updates_checked", {}), time.monotonic()
-    if now - checked.get(only, 0) < 30 or now - checked.get(None, 0) < 30:
+    if now - checked.get(only, -math.inf) < 30 or now - checked.get(None, -math.inf) < 30:
         return web.json_response({"updates": [u for u in _host(req).state.get("extension_updates") or [] if not only or u["slug"] == only]})
     checked[only] = now
     try:
@@ -198,17 +199,22 @@ async def _install(req, files, slug, tag=None):
         if slug in host.plugins and host.plugins[slug].folder != USER_PLUGINS / slug:
             raise market.Refused("builtin")
         fresh = not (USER_PLUGINS / slug).exists()
-        try:
+
+        async def write():
             await asyncio.to_thread(market.install, files, slug, tag=tag)
             # On a server, an extension a linked PC shares is installed for its widget code only: the PC keeps running it.
             if fresh and host.hub and slug in host.hub.offers():
                 host.off_on_start(slug)
             elif fresh:
                 host.enable_on_start(slug)
+
+        try:
+            loaded = await host.swap_extension(slug, write)
         except OSError as e:
             print(f"Extension {slug} could not be saved: {e}", flush=True)
             raise market.Refused("install_failed") from e
-        print(f"Extension {slug} saved; waiting for restart", flush=True)
+        print(f"Extension {slug} {'installed and loaded' if loaded else 'saved; waiting for restart'}", flush=True)
+        return loaded
 
 
 @routes.delete("/api/admin/plugin/{pid}")
@@ -245,7 +251,7 @@ async def market_install(req):
             raise market.Refused("bad_release")
         url = URL(f"{market.MARKET}/api/v1/extensions/{slug}/download/{quote(tag, safe='')}", encoded=True)
         files = market.unpack(await _download(url), slug)
-        await _install(req, files, slug, tag=tag)
+        loaded = await _install(req, files, slug, tag=tag)
         host = _host(req)
         host.set_state("extension_updates", [u for u in host.state.get("extension_updates") or [] if u["slug"] != slug])
     except market.Refused as e:
@@ -254,7 +260,7 @@ async def market_install(req):
         raise web.HTTPBadRequest() from None
     except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
         return web.json_response({"error": "download_failed"}, status=502)
-    return web.json_response({"ok": True, "restart": True})
+    return web.json_response({"ok": True, "restart": not loaded})
 
 
 @routes.post("/api/admin/market/manual")
@@ -272,11 +278,11 @@ async def market_manual(req):
             data = bytes(data)
         files = market.unpack(data)
         manifest = json.loads(files["dashhub.json"])
-        await _install(req, files, manifest["id"])
+        loaded = await _install(req, files, manifest["id"])
     except market.Refused as e:
         return web.json_response({"error": str(e)}, status=400)
     except (ValueError, AttributeError, TypeError):
         raise web.HTTPBadRequest() from None
     except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
         return web.json_response({"error": "download_failed"}, status=502)
-    return web.json_response({"ok": True, "restart": True, "name": manifest["id"]})
+    return web.json_response({"ok": True, "restart": not loaded, "name": manifest["id"]})
