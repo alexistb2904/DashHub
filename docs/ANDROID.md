@@ -49,6 +49,10 @@ How the Wi-Fi wake works and where it stops:
 - It needs the **Turn the screen on** and **Run in the background** permissions that the companion asks for in Dedicated screen mode. Some brands still stop background apps aggressively. Exclude DashHub from battery optimization on those.
 - The wait keeps Wi-Fi and the processor awake for up to 24 hours. After that Android may delay the checks.
 
+## Android 4.4 tablets
+
+Android 4.4 cannot run the Companion app or the web interface. The separate [DashHub Legacy Companion](../legacy-companion/README.md) adds an optional PC renderer service (headless Chrome streaming the dashboard as MJPEG) and a small Android 4.4 viewer APK. It does not change the Companion app or DashHub itself.
+
 ## USB and ADB over Wi-Fi
 
 These alternatives are under **Settings → Companion apps** for dedicated devices. Normal Wi-Fi does not require either. Install the companion APK and Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). DashHub looks for ADB on the PATH and in usual Android SDK locations. Windows may require the phone's USB driver; Linux may require Android USB rules. Restart DashHub after installing Platform Tools or changing its PATH.

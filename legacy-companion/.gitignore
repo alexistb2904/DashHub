@@ -1,0 +1,5 @@
+android/build/
+android/keystore/
+dist/
+*.idsig
+*.tmp
