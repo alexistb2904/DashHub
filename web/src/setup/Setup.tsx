@@ -33,14 +33,18 @@ import { DeckGrid, type Grid } from "../edit/StreamDeck";
 import { ACCENTS, Modal, Switch, Toast } from "../edit/ui";
 import { ember } from "../widgets/core";
 
-const STEPS = ["welcome", "linux", "macos", "device", "want", "connect"] as const;
+const STEPS = ["welcome", "linux", "macos", "device", "apps", "profiles", "pages", "connect"] as const;
 type Step = (typeof STEPS)[number];
+// The steps whose choices build the deck.
+const BUILDS: Step[] = ["profiles", "pages"];
 const LABELS: Record<Step, string> = {
 	welcome: "setup.language",
 	linux: "setup.linux",
 	macos: "setup.mac_title",
 	device: "setup.step_device",
-	want: "setup.step_want",
+	apps: "editor.extensions",
+	profiles: "profiles.profiles",
+	pages: "editor.pages",
 	connect: "setup.step_connect",
 };
 const sv = () => (hosting.value === "server" ? "_server" : "");
@@ -1035,6 +1039,8 @@ function needsOf(picks: Picks, data: CatalogueData | null) {
 	return [...new Set(needs.filter((n) => n.installed).map((n) => n.id))];
 }
 
+const turned = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+
 function picksLine(picks: Picks, data: CatalogueData | null) {
 	const packs = packsOf(picks, data);
 	const line = pickedLine({ templates: templatesOf(picks, data), pack: packs.length === 1 ? packs[0].id : undefined }, data);
@@ -1051,12 +1057,11 @@ const filled = (p: PluginInfo, key: string) => {
 const toFill = (p: PluginInfo) =>
 	neededFields(p).length ? neededFields(p).filter((k) => !filled(p, k)).length : Number(p.status_level === "warn" || p.status_level === "error");
 
-function setupList(w: Wants, data: CatalogueData | null, macos: boolean) {
-	const ids = [...needsOf(w.picks, data), ...Object.keys(w.selections).filter((id) => w.selections[id] && !w.quiet.has(id))];
-	return plugins.value.filter(
+const needsSetup = (ids: string[], macos: boolean) =>
+	plugins.value.filter(
 		(p) => ids.includes(p.id) && (p.id === "agents" || p.id === "discord" || p.id === "spotify" || (p.id === "media" && macos) || neededFields(p).length)
 	);
-}
+const chosenApps = (w: Wants) => Object.keys(w.selections).filter((id) => w.selections[id] && !w.quiet.has(id));
 
 type Start = "keep" | "blank" | null;
 /** What the deck was built from: `current` tells whether to build it again, the picks come back when a change is skipped. */
@@ -1066,6 +1071,8 @@ type Wants = {
 	start: Start;
 	choose: (picks: Picks, start: Start) => void;
 	sync: () => Promise<void>;
+	/** The extensions changed: the profiles that suit them may not be the same. */
+	refresh: () => void;
 	selections: Record<string, boolean>;
 	setSelection: (id: string, on: boolean) => void;
 	applied: Applied;
@@ -1073,26 +1080,59 @@ type Wants = {
 	quiet: Set<string>;
 };
 
-function effectiveStart(w: Wants) {
+function effectiveStart(w: Pick<Wants, "picks" | "start">) {
 	return w.picks.packs.length || w.picks.pages.length ? "catalogue" : (w.start ?? "keep");
 }
 
-function MoreApps({ ctx, w, results }: { ctx: Ctx; w: Wants; results: Detection | null }) {
+function AppsStep({ ctx, w, onReady }: { ctx: Ctx; w: Wants; onReady: Ready }) {
+	const results = useDetection();
 	const [query, setQuery] = useState("");
-	const available = plugins.value
-		.filter((p) => !p.builtin && !p.removable && !p.load_error)
-		.sort((a, b) => Number(!!results?.[b.id]?.detected) - Number(!!results?.[a.id]?.detected) || a.name.localeCompare(b.name, locale()));
+	useEffect(() => {
+		if (w.preset.current || ctx.view.settings.onboarded || !results || !plugins.value.length) return;
+		w.preset.current = true;
+		for (const id of DEFAULT_ON) {
+			if (w.selections[id] !== undefined || !plugins.value.some((p) => p.id === id && !p.load_error)) continue;
+			if (id === "discord" && !results.discord?.detected) continue;
+			w.setSelection(id, true);
+			// Turned on without being asked for, so its setup waits until a pick needs it.
+			w.quiet.add(id);
+		}
+	}, [results, plugins.value]);
+	onReady(async () => {
+		const changed = Object.entries(w.selections).filter(([id, on]) => plugins.value.some((p) => p.id === id && p.enabled !== on));
+		for (const [id, on] of changed) await api("PUT", `/api/admin/plugin/${id}`, { enabled: on });
+		if (changed.length) await loadPlugins();
+		w.refresh();
+	});
 	const needle = query.trim().toLocaleLowerCase(locale());
-	const shown = available.filter((p) => `${p.name} ${p.description}`.toLocaleLowerCase(locale()).includes(needle));
-	const found = available.filter((p) => results?.[p.id]?.detected).length;
+	const shown = plugins.value
+		.filter((p) => !p.builtin && !p.removable && !p.load_error && `${p.name} ${p.description}`.toLocaleLowerCase(locale()).includes(needle))
+		.sort((a, b) => a.name.localeCompare(b.name, locale()));
+	const found = shown.filter((p) => results?.[p.id]?.detected);
+	const others = shown.filter((p) => !found.includes(p));
+	const keys = (list: PluginInfo[]) => (
+		<div class="su-choices">
+			{list.map((p) => {
+				const result = results?.[p.id];
+				const on = w.selections[p.id] ?? (p.enabled && !p.missing?.length);
+				return (
+					<Choice
+						key={p.id}
+						on={on}
+						icon={iconFor(p)}
+						image={result?.app && `/api/admin/app-icon?${new URLSearchParams(result.app)}`}
+						title={p.id === "media" ? t(ctx.macos ? "setup.mac_media" : "setup.media_any_app") : p.name}
+						hint={result?.detected ? t("setup.detected") : result?.configured ? t("setup.already_enabled") : undefined}
+						onClick={() => w.setSelection(p.id, !on)}
+					/>
+				);
+			})}
+		</div>
+	);
 	return (
-		<details class="advanced su-more">
-			<summary>
-				<Icon name="chevron-down" size={14} />
-				{t("setup.want_more")}
-				{found > 0 && <span class="su-more-count">{t("setup.want_more_found", { n: found })}</span>}
-			</summary>
-			<p class="su-hint su-hint-top">{t("setup.want_more_hint")}</p>
+		<>
+			<h1>{t("setup.which_apps")}</h1>
+			<p class="su-lead">{t("setup.apps_lead")}</p>
 			<input
 				type="search"
 				class="search"
@@ -1101,31 +1141,26 @@ function MoreApps({ ctx, w, results }: { ctx: Ctx; w: Wants; results: Detection 
 				placeholder={t("editor.search_extensions")}
 				onInput={(e) => setQuery(e.currentTarget.value)}
 			/>
-			<div class="su-choices">
-				{shown.map((p) => {
-					const result = results?.[p.id];
-					const on = w.selections[p.id] ?? (p.enabled && !p.missing?.length);
-					const image = result?.app && `/api/admin/app-icon?${new URLSearchParams(result.app)}`;
-					return (
-						<Choice
-							key={p.id}
-							on={on}
-							icon={iconFor(p)}
-							image={image}
-							title={p.id === "media" ? t(ctx.macos ? "setup.mac_media" : "setup.media_any_app") : p.name}
-							hint={result?.detected ? t("setup.detected") : result?.configured ? t("setup.already_enabled") : undefined}
-							onClick={() => w.setSelection(p.id, !on)}
-						/>
-					);
-				})}
-			</div>
-			{!shown.length && <p class="su-hint">{t("editor.nothing_matches_query", { query })}</p>}
 			{!results && (
 				<p class="su-hint" role="status">
 					{t("setup.detecting_apps")}
 				</p>
 			)}
-		</details>
+			{found.length > 0 && (
+				<section>
+					<h2>{t("setup.want_more_found", { n: found.length })}</h2>
+					{keys(found)}
+				</section>
+			)}
+			{others.length > 0 && (
+				<section>
+					<h2>{t("setup.want_more")}</h2>
+					{keys(others)}
+				</section>
+			)}
+			{!shown.length && <p class="su-hint">{t("editor.nothing_matches_query", { query })}</p>}
+			<SetupApps list={needsSetup(chosenApps(w), ctx.macos)} macos={ctx.macos} />
+		</>
 	);
 }
 
@@ -1189,36 +1224,16 @@ function PickCard({ icon, name, text, meta, page, on, onClick }: Card) {
 	);
 }
 
-/** Choices one tap away. Its line names the first ones, and it starts open when one of them is picked. */
-function MorePicks({ title, names, picked, children }: { title: string; names: string[]; picked: boolean; children: ComponentChildren }) {
-	const [open] = useState(picked);
-	return (
-		<details class="advanced su-more" open={open}>
-			<summary>
-				<Icon name="chevron-down" size={14} />
-				{title}
-				<span class="su-more-names">{names.slice(0, 8).join(", ")}</span>
-			</summary>
-			{children}
-		</details>
-	);
-}
-
-function Picker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; onPick: (picks: Picks) => void }) {
+function ProfilePicker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; onPick: (picks: Picks) => void }) {
 	const byId = new Map(data.templates.map((x) => [x.id, x]));
-	const mine = forYou(data);
 	// Those that suit this PC, then the others in the order of the catalogue.
-	const profiles = [...new Set([...mine, ...[...data.profiles].sort((a, b) => b.match - a.match)])].filter(
+	const profiles = [...new Set([...forYou(data), ...[...data.profiles].sort((a, b) => b.match - a.match)])].filter(
 		// Discord runs on a PC only: a server has no Discord to talk to.
 		(p) => byId.has(p.pages[0]) && (p.id !== "discord" || plugins.value.some((x) => x.id === p.id))
 	);
 	const activities = profiles.filter((p) => !p.program);
 	const programs = profiles.filter((p) => p.program);
-	const found = programs.filter((p) => p.match > 0).slice(0, FIRST_PROFILES);
-	const others = programs.filter((p) => !found.includes(p));
-	const later = activities.slice(FIRST_PROFILES);
-	const single = [...new Set([...mine[0].pages, ...mine[0].more])].map((id) => byId.get(id)).filter((x): x is Template => !!x);
-	const turn = (key: keyof Picks, id: string) => onPick({ ...picks, [key]: picks[key].includes(id) ? picks[key].filter((x) => x !== id) : [...picks[key], id] });
+	const turn = (id: string) => onPick({ ...picks, packs: turned(picks.packs, id) });
 	const cards = (list: Pack[]) => (
 		<div class="su-picks">
 			{list.map((p) => (
@@ -1229,7 +1244,7 @@ function Picker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; on
 					text={p.description}
 					page={byId.get(p.pages[0])!.page}
 					on={picks.packs.includes(p.id)}
-					onClick={() => turn("packs", p.id)}
+					onClick={() => turn(p.id)}
 					meta={
 						<>
 							{t(p.pages.length === 1 ? "profiles.one_page" : "profiles.n_pages", { n: p.pages.length })}
@@ -1237,6 +1252,12 @@ function Picker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; on
 								<span>
 									<Icon name="bolt" size={12} />
 									{t("setup.want_opens")}
+								</span>
+							)}
+							{!!p.found?.length && (
+								<span>
+									<Icon name="gamepad" size={12} />
+									{p.found.join(", ")}
 								</span>
 							)}
 						</>
@@ -1250,7 +1271,7 @@ function Picker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; on
 			{list.map((p) => {
 				const on = picks.packs.includes(p.id);
 				return (
-					<button key={p.id} type="button" class={`su-alt${on ? " on" : ""}`} aria-pressed={on} title={p.description} onClick={() => turn("packs", p.id)}>
+					<button key={p.id} type="button" class={`su-alt${on ? " on" : ""}`} aria-pressed={on} title={p.description} onClick={() => turn(p.id)}>
 						<Icon name={p.icon} size={18} />
 						{p.name}
 						<Icon name={on ? "check" : "plus"} size={14} />
@@ -1261,39 +1282,79 @@ function Picker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; on
 	);
 	return (
 		<>
-			<section aria-labelledby="su-for-you">
-				<h2 id="su-for-you">{t("editor.catalogue_for_you")}</h2>
-				{cards(activities.slice(0, FIRST_PROFILES))}
-			</section>
-			{found.length > 0 && (
-				<section aria-labelledby="su-found">
-					<h2 id="su-found">{t("setup.want_programs")}</h2>
-					{chips(found)}
-				</section>
+			{[
+				{ id: "su-for-you", name: t("editor.catalogue_for_you"), list: activities.slice(0, FIRST_PROFILES), draw: cards },
+				{ id: "su-found", name: t("setup.want_programs"), list: programs.filter((p) => p.match > 0), draw: chips },
+				{ id: "su-activities", name: t("setup.other_activities"), list: activities.slice(FIRST_PROFILES), draw: cards },
+				{ id: "su-others", name: t("setup.other_programs"), list: programs.filter((p) => !p.match), draw: chips },
+			]
+				.filter((g) => g.list.length)
+				.map((g) => (
+					<section key={g.id} aria-labelledby={g.id}>
+						<h2 id={g.id}>{g.name}</h2>
+						{g.draw(g.list)}
+					</section>
+				))}
+		</>
+	);
+}
+
+/** Every page of the catalogue, one theme at a time. Those the chosen profiles already have are left out. */
+function PagePicker({ data, picks, onPick }: { data: CatalogueData; picks: Picks; onPick: (picks: Picks) => void }) {
+	const [query, setQuery] = useState("");
+	const [at, setAt] = useState("");
+	const packs = packsOf(picks, data);
+	const left = new Set(data.templates.filter((x) => !packs.some((p) => p.pages.includes(x.id))));
+	const ordered = [...new Set([...packs, ...forYou(data), ...data.profiles])];
+	const take = (id: string, name: string, icon: string, ids: string[]) => ({ id, name, icon, pages: [...left].filter((x) => ids.includes(x.id) && left.delete(x)) });
+	const groups = [
+		...ordered.filter((p) => !p.program).map((p) => take(p.id, p.name, p.icon, [...p.pages, ...p.more])),
+		take("programs", t("editor.catalogue_programs"), "app", ordered.filter((p) => p.program).flatMap((p) => p.pages)),
+		take("other", t("editor.catalogue_other"), "grid", data.templates.map((x) => x.id)),
+	].filter((g) => g.pages.length);
+	const words = query.trim().toLocaleLowerCase(locale()).split(/\s+/);
+	const group = groups.find((g) => g.id === at) ?? groups[0];
+	const shown = query.trim()
+		? groups.flatMap((g) => g.pages).filter((x) => words.every((word) => `${x.name} ${x.description} ${x.needs.map((n) => n.name).join(" ")}`.toLocaleLowerCase(locale()).includes(word)))
+		: (group?.pages ?? []);
+	return (
+		<>
+			<input
+				type="search"
+				class="search"
+				value={query}
+				aria-label={t("editor.catalogue_find")}
+				placeholder={t("editor.catalogue_find")}
+				onInput={(e) => setQuery(e.currentTarget.value)}
+			/>
+			{!query.trim() && (
+				<div class="su-programs su-themes" role="group" aria-label={t("editor.catalogue")}>
+					{groups.map((g) => {
+						const n = g.pages.filter((x) => picks.pages.includes(x.id)).length;
+						return (
+							<button key={g.id} type="button" class={`su-alt${g === group ? " on" : ""}`} aria-pressed={g === group} onClick={() => setAt(g.id)}>
+								<Icon name={g.icon} size={18} />
+								{g.name}
+								{n > 0 && <span class="su-theme-n">{n}</span>}
+							</button>
+						);
+					})}
+				</div>
 			)}
-			{later.length + others.length > 0 && (
-				<MorePicks
-					title={t("setup.want_more_profiles", { n: later.length + others.length })}
-					names={[...later, ...others].map((p) => p.name)}
-					picked={[...later, ...others].some((p) => picks.packs.includes(p.id))}>
-					{cards(later)}
-					{others.length > 0 && (
-						<section aria-labelledby="su-others">
-							<h2 id="su-others">{t("editor.catalogue_programs")}</h2>
-							{chips(others)}
-						</section>
-					)}
-				</MorePicks>
-			)}
-			{single.length > 0 && (
-				<MorePicks title={t("setup.want_pages")} names={single.map((x) => x.name)} picked={picks.pages.length > 0}>
-					<div class="su-picks">
-						{single.map((x) => (
-							<PickCard key={x.id} icon={x.icon} name={x.name} text={x.description} page={x.page} on={picks.pages.includes(x.id)} onClick={() => turn("pages", x.id)} />
-						))}
-					</div>
-				</MorePicks>
-			)}
+			<div class="su-picks">
+				{shown.map((x) => (
+					<PickCard
+						key={x.id}
+						icon={x.icon}
+						name={x.name}
+						text={x.description}
+						page={x.page}
+						on={picks.pages.includes(x.id)}
+						onClick={() => onPick({ ...picks, pages: turned(picks.pages, x.id) })}
+					/>
+				))}
+			</div>
+			{!shown.length && <p class="su-hint">{t("editor.nothing_matches_query", { query: query.trim() })}</p>}
 		</>
 	);
 }
@@ -1308,32 +1369,18 @@ function PickerGhost() {
 	);
 }
 
-function WantStep({ ctx, w, known, onReady, onData }: { ctx: Ctx; w: Wants; known: CatalogueData | null; onReady: Ready; onData: (data: CatalogueData) => void }) {
+type BuildStep = { ctx: Ctx; w: Wants; known: CatalogueData | null; onReady: Ready; onData: (data: CatalogueData) => void };
+
+/** The catalogue, and what puts the picks of these steps on the deck. */
+function useBuild({ ctx, w, known, onReady, onData }: BuildStep) {
 	const { data: fresh, error, retry } = useCatalogue();
 	// Coming back to the step shows the choices at once.
 	const data = known ?? fresh;
-	const results = useDetection();
 	useEffect(() => void (fresh && onData(fresh)), [fresh]);
 	const onboarded = ctx.view.settings.onboarded;
 	const start = effectiveStart(w);
-	useEffect(() => {
-		if (w.preset.current || onboarded || !results || !plugins.value.length) return;
-		w.preset.current = true;
-		for (const id of DEFAULT_ON) {
-			if (w.selections[id] !== undefined || !plugins.value.some((p) => p.id === id && !p.load_error)) continue;
-			if (id === "discord" && !results.discord?.detected) continue;
-			w.setSelection(id, true);
-			// Turned on without being asked for, so its setup waits until a pick needs it.
-			w.quiet.add(id);
-		}
-	}, [results, plugins.value]);
-
 	onReady(async () => {
 		await w.sync();
-		for (const [id, on] of Object.entries(w.selections)) {
-			const p = plugins.value.find((x) => x.id === id);
-			if (p && p.enabled !== on) await api("PUT", `/api/admin/plugin/${id}`, { enabled: on });
-		}
 		const packs = packsOf(w.picks, data).map((p) => p.id);
 		const templates = start === "catalogue" ? w.picks.pages : !onboarded && start === "keep" ? FIRST_PAGE : [];
 		const choice = JSON.stringify([start, start === "catalogue" ? templatesOf(w.picks, data) : templates, packs, w.picks.pages]);
@@ -1347,7 +1394,12 @@ function WantStep({ ctx, w, known, onReady, onData }: { ctx: Ctx; w: Wants; know
 		}
 		await w.sync();
 	});
+	return { data, start, onboarded, wait: error ? <CatalogueState error={error} retry={retry} /> : <PickerGhost /> };
+}
 
+function ProfilesStep(props: BuildStep) {
+	const { w } = props;
+	const { data, start, onboarded, wait } = useBuild(props);
 	return (
 		<>
 			<h1>{t("setup.want_title")}</h1>
@@ -1364,10 +1416,23 @@ function WantStep({ ctx, w, known, onReady, onData }: { ctx: Ctx; w: Wants; know
 					{t("setup.blank_page")}
 				</button>
 			</div>
-			{data ? <Picker data={data} picks={w.picks} onPick={(picks) => w.choose(picks, null)} /> : error ? <CatalogueState error={error} retry={retry} /> : <PickerGhost />}
-			<MoreApps ctx={ctx} w={w} results={results} />
 			{onboarded && start !== "keep" && <p class="su-hint">{t("setup.replace_note")}</p>}
-			<SetupApps list={setupList(w, data, ctx.macos)} macos={ctx.macos} />
+			{data ? <ProfilePicker data={data} picks={w.picks} onPick={(picks) => w.choose(picks, null)} /> : wait}
+		</>
+	);
+}
+
+function PagesStep(props: BuildStep) {
+	const { ctx, w } = props;
+	const { data, wait } = useBuild(props);
+	// What the step of the extensions already set up does not come back here.
+	const [done] = useState(() => new Set(plugins.value.filter((p) => p.enabled && w.selections[p.id] && !w.quiet.has(p.id) && !toFill(p)).map((p) => p.id)));
+	return (
+		<>
+			<h1>{t("setup.pages_title")}</h1>
+			<p class="su-lead">{t("setup.pages_lead")}</p>
+			{data ? <PagePicker data={data} picks={w.picks} onPick={(picks) => w.choose(picks, w.start)} /> : wait}
+			<SetupApps list={needsSetup(needsOf(w.picks, data).filter((id) => !done.has(id)), ctx.macos)} macos={ctx.macos} />
 		</>
 	);
 }
@@ -1398,7 +1463,8 @@ function HubPreview({ ctx, step }: { ctx: Ctx; step: Step }) {
 	const s = ctx.view.settings;
 	const lit = ctx.hubLit || !!ctx.seen;
 	const tips: Partial<Record<Step, string>> = {
-		want: t("setup.the_deck_you_pick_shows_here"),
+		profiles: t("setup.the_deck_you_pick_shows_here"),
+		pages: t("setup.the_deck_you_pick_shows_here"),
 		connect: ctx.mode === "cast" ? t("setup.once_the_page_shows_on_a") : ctx.mode && BROWSER.includes(ctx.mode) ? t("setup.seen_tip") : undefined,
 	};
 	return (
@@ -1446,6 +1512,7 @@ export function Setup() {
 	const latest = useRef({ picks: NO_PICKS, selections: {} as Record<string, boolean> }).current;
 	const syncing = useRef(Promise.resolve());
 	const [catalogue, setCatalogue] = useState<CatalogueData | null>(null);
+	const stale = useRef(false);
 	const [asking, setAsking] = useState(false);
 	const confirmed = useRef(false);
 	useEffect(() => {
@@ -1471,8 +1538,8 @@ export function Setup() {
 			if (v.settings.onboarded) {
 				setStart("keep");
 				if (new URLSearchParams(location.search).get("step") === "apps") {
-					setIndex(STEPS.indexOf("want"));
-					setReached(STEPS.indexOf("want"));
+					setIndex(STEPS.indexOf("apps"));
+					setReached(STEPS.indexOf("apps"));
 				}
 			}
 			setHubLit(!!v.settings.hub_ip && v.settings.onboarded);
@@ -1519,7 +1586,10 @@ export function Setup() {
 	}
 	const step = STEPS[index];
 	const showLinux = !!linux?.linux && (linux.missing.length > 0 || linux.ok !== undefined);
-	const visibleSteps = STEPS.filter((s) => (s !== "linux" || showLinux) && (s !== "macos" || mac.macos));
+	// Pages kept as they are leave nothing to add to.
+	const stepsFor = (start: ReturnType<typeof effectiveStart>) =>
+		STEPS.filter((s) => (s !== "linux" || showLinux) && (s !== "macos" || mac.macos) && (s !== "pages" || !view.settings.onboarded || start !== "keep"));
+	const visibleSteps = stepsFor(effectiveStart({ picks, start }));
 	const onScreen = hubLit || !!seen;
 	const setPlugin = (id: string, enabled: boolean) => api("PUT", `/api/admin/plugin/${id}`, { enabled });
 	// Turned on for a pick, and used neither by the pages already built nor by the owner's own choice.
@@ -1542,8 +1612,11 @@ export function Setup() {
 			})
 			.catch(() => {}));
 	// What the picks turned on counts as a match: the cards would change places under the pointer when coming back.
-	const learn = (data: CatalogueData) =>
-		setCatalogue((old) => ({ ...data, profiles: data.profiles.map((p) => ({ ...p, match: old?.profiles.find((x) => x.id === p.id)?.match ?? p.match })) }));
+	const learn = (data: CatalogueData) => {
+		const again = stale.current;
+		stale.current = false;
+		setCatalogue((old) => ({ ...data, profiles: data.profiles.map((p) => ({ ...p, match: (!again && old?.profiles.find((x) => x.id === p.id)?.match) || p.match })) }));
+	};
 	const choose = (picks: Picks, start: Start) => {
 		latest.picks = picks;
 		setPicks(picks);
@@ -1551,10 +1624,12 @@ export function Setup() {
 		void sync();
 	};
 	const release = () => {
-		if (STEPS[index] === "want") choose(applied.picks, applied.current ? applied.start : start);
+		const start = applied.current ? applied.start : view.settings.onboarded ? ("keep" as const) : null;
+		if (BUILDS.includes(step)) choose(applied.picks, start);
+		return effectiveStart({ picks: applied.picks, start });
 	};
 	leaving.current = () => {
-		if (finished.current || STEPS[index] !== "want") return;
+		if (finished.current || !BUILDS.includes(step)) return;
 		for (const id of unneeded()) {
 			void fetch(`/api/admin/plugin/${id}`, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: false }) });
 		}
@@ -1578,6 +1653,7 @@ export function Setup() {
 		start,
 		choose,
 		sync,
+		refresh: () => (stale.current = true),
 		applied,
 		preset,
 		quiet,
@@ -1630,15 +1706,16 @@ export function Setup() {
 		}
 	};
 	const next = async (keep: boolean) => {
-		if (keep && step === "want" && view.settings.onboarded && starts !== "keep" && !confirmed.current) return setAsking(true);
+		if (keep && BUILDS.includes(step) && view.settings.onboarded && starts !== "keep" && !applied.current && !confirmed.current) return setAsking(true);
 		setBusy(true);
 		setError(null);
 		try {
+			let after: ReturnType<typeof effectiveStart> = starts;
 			if (keep && pending.current) await pending.current();
-			else release();
+			else if (BUILDS.includes(step)) after = release();
 			pending.current = null;
-			let nextIndex = index + 1;
-			while (nextIndex < STEPS.length - 1 && ((STEPS[nextIndex] === "linux" && !showLinux) || (STEPS[nextIndex] === "macos" && !mac.macos))) nextIndex++;
+			const steps = stepsFor(after);
+			const nextIndex = STEPS.indexOf(steps[steps.indexOf(step) + 1]);
 			setIndex(nextIndex);
 			setReached(Math.max(reached, nextIndex));
 		} catch (e) {
@@ -1648,7 +1725,8 @@ export function Setup() {
 		}
 	};
 	const last = step === "connect";
-	const todo = step === "want" ? setupList(wants, catalogue, mac.macos).reduce((n, p) => n + toFill(p), 0) : 0;
+	const asked = step === "apps" ? chosenApps(wants) : step === "pages" ? needsOf(picks, catalogue) : [];
+	const todo = needsSetup(asked, mac.macos).reduce((n, p) => n + toFill(p), 0);
 	return (
 		<div class={`ed su${onScreen ? "" : " no-hub"}`}>
 			<nav class="su-rail" aria-label={t("setup.steps")}>
@@ -1698,11 +1776,13 @@ export function Setup() {
 					{step === "linux" && linux && <LinuxStep deps={linux} setDeps={setLinux} />}
 					{step === "macos" && mac.macos && <MacStep status={mac} setStatus={setMac} />}
 					{step === "device" && <DeviceStep ctx={ctx} />}
-					{step === "want" && <WantStep ctx={ctx} w={wants} known={catalogue} onReady={onReady} onData={learn} />}
+					{step === "apps" && <AppsStep ctx={ctx} w={wants} onReady={onReady} />}
+					{step === "profiles" && <ProfilesStep ctx={ctx} w={wants} known={catalogue} onReady={onReady} onData={learn} />}
+					{step === "pages" && <PagesStep ctx={ctx} w={wants} known={catalogue} onReady={onReady} onData={learn} />}
 					{step === "connect" && <Connect ctx={ctx} onReady={onReady} onGrid={(grid, first) => (keys.current = { grid, first })} />}
 				</div>
 				<footer class="su-foot">
-					{step === "want" ? (
+					{BUILDS.includes(step) ? (
 						<span class={`su-count su-picked${starts === "catalogue" ? " on" : ""}`} role="status">
 							<Icon name={starts === "keep" ? "grid" : starts === "blank" ? "plus" : "layers"} size={16} />
 							{starts === "catalogue"

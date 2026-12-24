@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Choisis plusieurs connexions pour joindre ce PC depuis chaque réseau, par exemple Wi-Fi et Tailscale. Chaque appareil reçoit l'adresse de son propre réseau.",
 	"setup.several_networks_hint_server": "Choisis plusieurs connexions pour joindre ce serveur depuis chaque réseau, par exemple Wi-Fi et Tailscale. Chaque appareil reçoit l'adresse de son propre réseau.",
 	"setup.step_device": "Sur quoi ?",
-	"setup.step_want": "Ce que tu veux voir",
 	"setup.step_connect": "Connecter",
 	"setup.device_title": "Sur quoi veux-tu afficher DashHub ?",
 	"setup.device_lead": "Choisis l'appareil qui restera près du PC. Tu pourras en ajouter d'autres plus tard dans Réglages.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "À régler pour tes choix",
 	"setup.want_more": "Plus d'applis et d'extensions",
 	"setup.want_more_found": "Trouvées sur ce PC : {n}",
-	"setup.want_more_hint": "Les applis trouvées sur ce PC sont en tête de liste.",
 	"setup.want_none": "Rien de coché : tu commences avec une page d'accueil.",
 	"setup.want_opens": "S'ouvre tout seul",
 	"setup.want_programs": "Logiciels de ce PC",
-	"setup.want_more_profiles": "{n} autres profils",
-	"setup.want_pages": "Pages seules",
 	"setup.want_n_profiles": "{n} profils, {name} en premier",
 	"setup.media_any_app": "Musique en cours (toutes les applis)",
 	"setup.network_settings": "Réglages réseau",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Tape l'adresse exactement comme affichée, avec le nombre après les deux-points, ou scanne le QR code.",
 	"setup.seen_slow_firewall": "Windows peut le bloquer. Autorise DashHub si Windows le demande, et passe ce réseau en Privé dans Paramètres > Réseau et Internet. Si tu as refusé avant, ouvre Sécurité Windows > Pare-feu > Autoriser une application, et coche dashhub-server pour Privé.",
 	"setup.stay_awake_android": "Pour garder l'écran allumé pendant la charge : dans Paramètres > À propos du téléphone, touche sept fois Numéro de build, puis active Options pour les développeurs > Rester activé.",
-	"setup.stay_awake_ios": "Pour garder l'écran allumé : Réglages > Luminosité et affichage > Verrouillage automatique > Jamais."
+	"setup.stay_awake_ios": "Pour garder l'écran allumé : Réglages > Luminosité et affichage > Verrouillage automatique > Jamais.",
+	"setup.apps_lead": "Coche celles que tu veux sur tes écrans. Celles trouvées sur ce PC sont en premier.",
+	"setup.pages_title": "Tu veux ajouter d'autres pages ?",
+	"setup.pages_lead": "Cette étape est facultative. Les pages de tes profils sont déjà là, donc seules les autres s'affichent ici.",
+	"setup.other_activities": "Autres activités",
+	"setup.other_programs": "Autres logiciels"
 }

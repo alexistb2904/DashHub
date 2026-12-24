@@ -12,7 +12,7 @@ import { Modal } from "./ui";
 
 export type Need = { id: string; name: string; installed: boolean; enabled: boolean; setup: boolean };
 export type Template = { id: string; name: string; description: string; icon: string; tags: string[]; needs: Need[]; page: Page };
-export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; program?: boolean; opens?: { text: string; names: string[] } };
+export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; found?: string[]; program?: boolean; opens?: { text: string; names: string[] } };
 export type CatalogueData = { profiles: Pack[]; templates: Template[] };
 export type Pick = { templates: string[]; pack?: string };
 

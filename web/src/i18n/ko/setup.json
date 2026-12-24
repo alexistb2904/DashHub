@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "여러 연결을 고르면 Wi-Fi와 Tailscale처럼 각 네트워크에서 이 PC에 접속할 수 있습니다. 각 기기는 자신의 네트워크 주소를 받습니다.",
 	"setup.several_networks_hint_server": "여러 연결을 선택하면 Wi-Fi와 Tailscale처럼 각 네트워크에서 이 서버에 접속할 수 있어요. 각 기기는 자기 네트워크의 주소를 받아요.",
 	"setup.step_device": "어떤 기기",
-	"setup.step_want": "무엇을 표시할지",
 	"setup.step_connect": "연결",
 	"setup.device_title": "DashHub를 어디에 표시할까요?",
 	"setup.device_lead": "PC 가까이에 둘 기기를 선택하세요. 나중에 설정에서 더 추가할 수 있어요.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "선택한 항목에 필요한 설정",
 	"setup.want_more": "더 많은 앱과 확장 프로그램",
 	"setup.want_more_found": "이 PC에서 찾음: {n}개",
-	"setup.want_more_hint": "이 PC에서 찾은 앱이 먼저 표시돼요.",
 	"setup.want_none": "아무것도 체크하지 않았어요. 홈 페이지로 시작해요.",
 	"setup.want_opens": "저절로 열려요",
 	"setup.want_programs": "이 PC의 프로그램",
-	"setup.want_more_profiles": "다른 프로필 {n}개",
-	"setup.want_pages": "개별 페이지",
 	"setup.want_n_profiles": "프로필 {n}개, 첫 번째는 {name}",
 	"setup.media_any_app": "지금 재생 중 (모든 앱)",
 	"setup.network_settings": "네트워크 설정",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "콜론 뒤의 숫자까지 표시된 그대로 주소를 입력하거나 QR 코드를 스캔하세요.",
 	"setup.seen_slow_firewall": "Windows가 차단할 수 있어요. Windows가 물으면 DashHub를 허용하고, 설정 > 네트워크 및 인터넷에서 이 네트워크를 개인으로 바꾸세요. 이전에 거부했다면 Windows 보안 > 방화벽 및 네트워크 보호 > 방화벽을 통해 앱 허용을 열고 dashhub-server의 개인을 체크하세요.",
 	"setup.stay_awake_android": "충전 중에 화면을 켜 두려면: 설정 > 휴대전화 정보에서 빌드 번호를 일곱 번 누른 다음, 개발자 옵션 > 화면 켜짐 상태 유지를 켜세요.",
-	"setup.stay_awake_ios": "화면을 켜 두려면: 설정 > 디스플레이 및 밝기 > 자동 잠금 > 안 함."
+	"setup.stay_awake_ios": "화면을 켜 두려면: 설정 > 디스플레이 및 밝기 > 자동 잠금 > 안 함.",
+	"setup.apps_lead": "화면에서 쓸 항목을 선택하세요. 이 PC에서 찾은 항목이 먼저 나옵니다.",
+	"setup.pages_title": "페이지를 더 추가할까요?",
+	"setup.pages_lead": "이 단계는 선택 사항입니다. 프로필의 페이지는 이미 포함되어 있어 여기에는 나머지만 표시됩니다.",
+	"setup.other_activities": "다른 활동",
+	"setup.other_programs": "다른 프로그램"
 }

@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Wähle mehrere Verbindungen, um diesen PC aus jedem Netzwerk zu erreichen, etwa WLAN und Tailscale. Jedes Gerät erhält die Adresse seines eigenen Netzwerks.",
 	"setup.several_networks_hint_server": "Wähle mehrere Verbindungen, um diesen Server aus jedem Netzwerk zu erreichen, zum Beispiel WLAN und Tailscale. Jedes Gerät bekommt die Adresse seines eigenen Netzwerks.",
 	"setup.step_device": "Welches Gerät",
-	"setup.step_want": "Was angezeigt werden soll",
 	"setup.step_connect": "Verbinden",
 	"setup.device_title": "Wo soll DashHub erscheinen?",
 	"setup.device_lead": "Wähle das Gerät, das neben deinem PC stehen wird. Weitere kannst du später in den Einstellungen hinzufügen.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Für deine Auswahl einzurichten",
 	"setup.want_more": "Weitere Apps und Erweiterungen",
 	"setup.want_more_found": "Auf diesem PC gefunden: {n}",
-	"setup.want_more_hint": "Auf diesem PC gefundene Apps stehen zuerst.",
 	"setup.want_none": "Nichts angehakt: Du startest mit einer Startseite.",
 	"setup.want_opens": "Öffnet sich von selbst",
 	"setup.want_programs": "Programme auf diesem PC",
-	"setup.want_more_profiles": "Weitere Profile: {n}",
-	"setup.want_pages": "Einzelne Seiten",
 	"setup.want_n_profiles": "{n} Profile, zuerst {name}",
 	"setup.media_any_app": "Aktuelle Wiedergabe (jede App)",
 	"setup.network_settings": "Netzwerkeinstellungen",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Gib die Adresse genau wie angezeigt ein, mit der Zahl nach dem Doppelpunkt, oder scanne den QR-Code.",
 	"setup.seen_slow_firewall": "Windows kann es blockieren. Erlaube DashHub, wenn Windows fragt, und stelle dieses Netzwerk unter Einstellungen > Netzwerk und Internet auf Privat. Wenn du vorher abgelehnt hast, öffne Windows-Sicherheit > Firewall > App durch Firewall zulassen und hake dashhub-server für Privat an.",
 	"setup.stay_awake_android": "Damit der Bildschirm beim Laden an bleibt: Tippe unter Einstellungen > Über das Telefon siebenmal auf Build-Nummer und schalte dann Entwickleroptionen > Aktiv lassen ein.",
-	"setup.stay_awake_ios": "Damit der Bildschirm an bleibt: Einstellungen > Anzeige & Helligkeit > Automatische Sperre > Nie."
+	"setup.stay_awake_ios": "Damit der Bildschirm an bleibt: Einstellungen > Anzeige & Helligkeit > Automatische Sperre > Nie.",
+	"setup.apps_lead": "Wähle aus, was auf deine Bildschirme soll. Auf diesem PC gefundene Apps stehen zuerst.",
+	"setup.pages_title": "Möchtest du weitere Seiten hinzufügen?",
+	"setup.pages_lead": "Dieser Schritt ist optional. Die Seiten deiner Profile sind schon dabei, hier siehst du nur die anderen.",
+	"setup.other_activities": "Weitere Aktivitäten",
+	"setup.other_programs": "Weitere Programme"
 }

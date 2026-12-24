@@ -5,6 +5,10 @@ DISCORD = ("discord.exe", "discord", "discordptb.exe", "discordcanary.exe", "dis
 OBS = ("obs64.exe", "obs32.exe", "obs.exe", "obs", "OBS.app", "obs studio", "com.obsproject.Studio")
 STREAMLABS = ("streamlabs obs.exe", "streamlabs desktop.exe", "streamlabs.exe", "streamlabs-desktop")
 STEAM = ("steam.exe", "steam", "Steam.app")
+LAUNCHERS = (*STEAM, "epicgameslauncher.exe", "epic games launcher", "galaxyclient.exe", "gog galaxy", "ea app", "eadesktop.exe", "ubisoft connect",
+             "battle.net.exe", "battle.net", "riotclientservices.exe", "riot client", "rockstar games launcher", "heroic", "lutris", "playnite")
+SLICERS = ("bambu-studio.exe", "bambu studio", "bambustudio.app", "orca-slicer.exe", "orcaslicer", "orcaslicer.app", "prusa-slicer.exe", "prusaslicer.app",
+           "ultimaker-cura.exe", "ultimaker cura", "ultimaker cura.app", "creality print")
 EDITORS = ("code.exe", "code", "Visual Studio Code.app", "com.microsoft.VSCode", "code - insiders.exe", "code-insiders",
            "Visual Studio Code - Insiders.app", "codium.exe", "vscodium", "cursor.exe", "Cursor.app", "windsurf.exe",
            "Windsurf.app", "idea64.exe", "idea", "IntelliJ IDEA.app", "pycharm64.exe", "pycharm", "PyCharm.app")
@@ -30,6 +34,24 @@ APPS = {
     "hue": (),
     "weather": (),
     "streamdeck": ("streamdeck", "stream deck"),
+    "games": LAUNCHERS,
+    "simracing": (),
+    "docker": ("docker desktop",),
+    "github": ("githubdesktop", "github desktop"),
+    "jellyfin": ("jellyfin media player", "jellyfinmediaplayer", "jellyfin server"),
+    "kodi": ("kodi",),
+    "linear": ("linear",),
+    "meetings": ("zoom", "zoom workplace", "ms-teams", "teams", "microsoft teams"),
+    "plex": ("plex", "plex media server"),
+    "presentation": ("powerpnt", "powerpoint", "microsoft powerpoint"),
+    "printers": SLICERS,
+    "slack": ("slack",),
+    "streamerbot": ("streamer.bot",),
+    "tailscale": ("tailscale", "tailscale-ipn"),
+    "todoist": ("todoist",),
+    "torrents": ("qbittorrent", "transmission", "transmission-qt"),
+    "trello": ("trello",),
+    "voicemeeter": ("voicemeeter", "voicemeeterpro", "voicemeeter8"),
 }
 
 NEEDS_CONFIG = {

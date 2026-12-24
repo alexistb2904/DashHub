@@ -935,6 +935,12 @@ class Games(_Images, Plugin):
         self._prefetch()
         self._publish()
 
+    def on_this_pc(self):
+        """The names of the games of every launcher, on or off, the last played first."""
+        library, root = Library(), find_root()
+        others, _ = library.others(root, [*SOURCES, "shortcut"], [], self._covers)
+        return [g["name"] for g in merge(library.scan(root) if root else [], others) if g["id"] not in TOOLS | SOFTWARE]
+
     def _folder(self, gid):
         """The folder a game is installed in, when it has one of its own (not a program the user picked)."""
         how = self.how.get(gid)

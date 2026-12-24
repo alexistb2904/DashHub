@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Scegli più connessioni per raggiungere questo PC da ogni rete, come Wi-Fi e Tailscale. Ogni dispositivo riceve l'indirizzo della propria rete.",
 	"setup.several_networks_hint_server": "Scegli più connessioni per raggiungere questo server da ogni rete, per esempio Wi-Fi e Tailscale. Ogni dispositivo riceve l'indirizzo della propria rete.",
 	"setup.step_device": "Quale dispositivo",
-	"setup.step_want": "Cosa mostrare",
 	"setup.step_connect": "Connetti",
 	"setup.device_title": "Dove deve comparire DashHub?",
 	"setup.device_lead": "Scegli il dispositivo che starà vicino al tuo PC. Puoi aggiungerne altri dopo in Impostazioni.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Da configurare per le tue scelte",
 	"setup.want_more": "Altre app ed estensioni",
 	"setup.want_more_found": "Trovate su questo PC: {n}",
-	"setup.want_more_hint": "Le app trovate su questo PC vengono per prime.",
 	"setup.want_none": "Niente selezionato: parti da una pagina iniziale.",
 	"setup.want_opens": "Si apre automaticamente",
 	"setup.want_programs": "Programmi su questo PC",
-	"setup.want_more_profiles": "Altri profili: {n}",
-	"setup.want_pages": "Pagine singole",
 	"setup.want_n_profiles": "Profili: {n}, {name} per primo",
 	"setup.media_any_app": "In riproduzione (qualsiasi app)",
 	"setup.network_settings": "Impostazioni di rete",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Scrivi l'indirizzo esattamente come appare, con il numero dopo i due punti, oppure scansiona il codice QR.",
 	"setup.seen_slow_firewall": "Windows può bloccarlo. Consenti DashHub se Windows lo chiede, e imposta questa rete come Privata in Impostazioni > Rete e Internet. Se prima hai rifiutato, apri Sicurezza di Windows > Firewall > Consenti app, e spunta dashhub-server per Privata.",
 	"setup.stay_awake_android": "Per tenere lo schermo acceso mentre si ricarica: in Impostazioni > Informazioni sul telefono, tocca sette volte Numero build, poi attiva Opzioni sviluppatore > Rimani attivo.",
-	"setup.stay_awake_ios": "Per tenere lo schermo acceso: Impostazioni > Schermo e luminosità > Blocco automatico > Mai."
+	"setup.stay_awake_ios": "Per tenere lo schermo acceso: Impostazioni > Schermo e luminosità > Blocco automatico > Mai.",
+	"setup.apps_lead": "Scegli quelle che vuoi sui tuoi schermi. Prima ci sono quelle trovate su questo PC.",
+	"setup.pages_title": "Vuoi aggiungere altre pagine?",
+	"setup.pages_lead": "Questo passaggio è facoltativo. Le pagine dei tuoi profili ci sono già, quindi qui vedi solo le altre.",
+	"setup.other_activities": "Altre attività",
+	"setup.other_programs": "Altri programmi"
 }

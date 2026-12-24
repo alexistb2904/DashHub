@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Wybierz kilka połączeń, aby łączyć się z tym komputerem z każdej sieci, na przykład Wi-Fi i Tailscale. Każde urządzenie dostaje adres ze swojej sieci.",
 	"setup.several_networks_hint_server": "Wybierz kilka połączeń, aby docierać do tego serwera z każdej sieci, na przykład Wi-Fi i Tailscale. Każde urządzenie dostaje adres własnej sieci.",
 	"setup.step_device": "Które urządzenie",
-	"setup.step_want": "Co pokazać",
 	"setup.step_connect": "Połącz",
 	"setup.device_title": "Gdzie ma się pokazywać DashHub?",
 	"setup.device_lead": "Wybierz urządzenie, które stanie przy Twoim komputerze. Więcej dodasz później w Ustawieniach.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Do skonfigurowania dla Twojego wyboru",
 	"setup.want_more": "Więcej aplikacji i rozszerzeń",
 	"setup.want_more_found": "Znaleziono na tym komputerze: {n}",
-	"setup.want_more_hint": "Aplikacje znalezione na tym komputerze są na początku.",
 	"setup.want_none": "Nic nie zaznaczono: zaczniesz od strony głównej.",
 	"setup.want_opens": "Otwiera się samo",
 	"setup.want_programs": "Programy na tym komputerze",
-	"setup.want_more_profiles": "Więcej profili: {n}",
-	"setup.want_pages": "Pojedyncze strony",
 	"setup.want_n_profiles": "Profile: {n}, pierwszy: {name}",
 	"setup.media_any_app": "Teraz odtwarzane (dowolna aplikacja)",
 	"setup.network_settings": "Ustawienia sieci",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Wpisz adres dokładnie tak, jak jest pokazany, z liczbą po dwukropku, albo zeskanuj kod QR.",
 	"setup.seen_slow_firewall": "Windows może go blokować. Zezwól DashHub, jeśli Windows zapyta, i ustaw tę sieć jako prywatną w Ustawienia > Sieć i Internet. Jeśli wcześniej odmówiłeś, otwórz Zabezpieczenia Windows > Zapora > Zezwalaj aplikacji na dostęp przez zaporę i zaznacz dashhub-server w kolumnie Prywatna.",
 	"setup.stay_awake_android": "Aby ekran nie gasł podczas ładowania: w Ustawienia > Informacje o telefonie dotknij siedem razy Numer kompilacji, a potem włącz Opcje programisty > Pozostaw włączony ekran.",
-	"setup.stay_awake_ios": "Aby ekran nie gasł: Ustawienia > Ekran i jasność > Autoblokada > Nigdy."
+	"setup.stay_awake_ios": "Aby ekran nie gasł: Ustawienia > Ekran i jasność > Autoblokada > Nigdy.",
+	"setup.apps_lead": "Zaznacz te, które chcesz mieć na ekranach. Znalezione na tym komputerze są na początku.",
+	"setup.pages_title": "Chcesz dodać więcej stron?",
+	"setup.pages_lead": "Ten krok jest opcjonalny. Strony twoich profili są już dodane, więc tutaj widać tylko pozostałe.",
+	"setup.other_activities": "Inne aktywności",
+	"setup.other_programs": "Inne programy"
 }

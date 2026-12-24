@@ -96,7 +96,7 @@ def main():
             page.locator(".cat-row").filter(has_text="Office").click()
             page.get_by_role("button", name="Create this profile", exact=True).click()
             expect(page.locator(".prof .auto-row.on")).to_be_focused()
-            assert [p["name"] for p in page.evaluate(made)] == ["Office and meetings", "Office and meetings 2"]
+            assert [p["name"] for p in page.evaluate(made)] == ["Office and meetings 2", "Office and meetings"]
             assert page.evaluate(pages) == had, "the second profile shows the pages of the first"
             for _ in range(2):
                 page.keyboard.press("Control+z")

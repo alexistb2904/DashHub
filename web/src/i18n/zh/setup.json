@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "选择多个连接后，可从各个网络访问这台电脑，例如 Wi-Fi 和 Tailscale。每台设备会获得其所在网络的地址。",
 	"setup.several_networks_hint_server": "选择多个连接，就能从每个网络访问此服务器，例如 Wi-Fi 和 Tailscale。每台设备会得到所在网络的地址。",
 	"setup.step_device": "哪个设备",
-	"setup.step_want": "显示什么",
 	"setup.step_connect": "连接",
 	"setup.device_title": "DashHub 要显示在哪里？",
 	"setup.device_lead": "选择放在电脑旁边的设备。之后可以在设置中添加更多。",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "需要为你的选择设置",
 	"setup.want_more": "更多应用和扩展",
 	"setup.want_more_found": "在这台电脑上找到：{n}",
-	"setup.want_more_hint": "在这台电脑上找到的应用排在前面。",
 	"setup.want_none": "未勾选任何内容：你将从一个主页开始。",
 	"setup.want_opens": "自动打开",
 	"setup.want_programs": "这台电脑上的程序",
-	"setup.want_more_profiles": "更多配置文件：{n}",
-	"setup.want_pages": "单个页面",
 	"setup.want_n_profiles": "{n} 个配置文件，{name} 排在最前",
 	"setup.media_any_app": "正在播放（任何应用）",
 	"setup.network_settings": "网络设置",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "请完全按照显示的地址输入，包括冒号后面的数字，或者扫描二维码。",
 	"setup.seen_slow_firewall": "Windows 可能会阻止它。如果 Windows 询问，请允许 DashHub，并在 设置 > 网络和 Internet 中把此网络设为专用网络。如果之前拒绝过，请打开 Windows 安全中心 > 防火墙和网络保护 > 允许应用通过防火墙，并为 dashhub-server 勾选“专用”。",
 	"setup.stay_awake_android": "要在充电时保持屏幕常亮：在 设置 > 关于手机 中连续点按版本号七次，然后打开 开发者选项 > 不锁定屏幕。",
-	"setup.stay_awake_ios": "要保持屏幕常亮：设置 > 显示与亮度 > 自动锁定 > 永不。"
+	"setup.stay_awake_ios": "要保持屏幕常亮：设置 > 显示与亮度 > 自动锁定 > 永不。",
+	"setup.apps_lead": "勾选想在屏幕上使用的应用。在这台电脑上找到的排在前面。",
+	"setup.pages_title": "要添加更多页面吗？",
+	"setup.pages_lead": "此步骤可选。配置文件中的页面已经包含在内，这里只显示其他页面。",
+	"setup.other_activities": "其他活动",
+	"setup.other_programs": "其他程序"
 }

@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Velg flere tilkoblinger for å nå denne PC-en fra hvert nettverk, for eksempel Wi-Fi og Tailscale. Hver enhet får adressen til sitt eget nettverk.",
 	"setup.several_networks_hint_server": "Velg flere tilkoblinger for å nå denne serveren fra hvert nettverk, for eksempel Wi-Fi og Tailscale. Hver enhet får adressen til sitt eget nettverk.",
 	"setup.step_device": "Hvilken enhet",
-	"setup.step_want": "Hva som skal vises",
 	"setup.step_connect": "Koble til",
 	"setup.device_title": "Hvor skal DashHub vises?",
 	"setup.device_lead": "Velg enheten som skal stå nær PC-en din. Du kan legge til flere senere i Innstillinger.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Må settes opp for valgene dine",
 	"setup.want_more": "Flere apper og utvidelser",
 	"setup.want_more_found": "Funnet på denne PC-en: {n}",
-	"setup.want_more_hint": "Apper funnet på denne PC-en kommer først.",
 	"setup.want_none": "Ingenting er avkrysset: Du starter med en startside.",
 	"setup.want_opens": "Åpnes av seg selv",
 	"setup.want_programs": "Programmer på denne PC-en",
-	"setup.want_more_profiles": "Flere profiler: {n}",
-	"setup.want_pages": "Enkeltsider",
 	"setup.want_n_profiles": "{n} profiler, {name} først",
 	"setup.media_any_app": "Spilles nå (hvilken som helst app)",
 	"setup.network_settings": "Nettverksinnstillinger",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Skriv adressen nøyaktig som vist, med tallet etter kolon, eller skann QR-koden.",
 	"setup.seen_slow_firewall": "Windows kan blokkere den. Tillat DashHub hvis Windows spør, og gjør dette nettverket Privat i Innstillinger > Nettverk og Internett. Hvis du sa nei tidligere, åpne Windows-sikkerhet > Brannmur > Tillat en app, og huk av dashhub-server for Privat.",
 	"setup.stay_awake_android": "For å holde skjermen på mens den lader: i Innstillinger > Om telefonen trykker du sju ganger på Delversjonsnummer, og slår så på Utvikleralternativer > Hold aktiv.",
-	"setup.stay_awake_ios": "For å holde skjermen på: Innstillinger > Skjerm og lysstyrke > Autolås > Aldri."
+	"setup.stay_awake_ios": "For å holde skjermen på: Innstillinger > Skjerm og lysstyrke > Autolås > Aldri.",
+	"setup.apps_lead": "Kryss av for dem du vil ha på skjermene. De som ble funnet på denne PC-en, står først.",
+	"setup.pages_title": "Vil du legge til flere sider?",
+	"setup.pages_lead": "Dette trinnet er valgfritt. Sidene i profilene dine er allerede med, så her vises bare de andre.",
+	"setup.other_activities": "Andre aktiviteter",
+	"setup.other_programs": "Andre programmer"
 }

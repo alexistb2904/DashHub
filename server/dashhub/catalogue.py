@@ -1257,10 +1257,11 @@ class Pack:
     opens: str = ""  # says what switches to it by itself, {name} stands for the names in `front`
     front: tuple = ()
     extra: dict = None  # what else opens the profile by itself: trigger, when, hold, from, to
+    games: tuple = ()  # how the names of games in a launcher start, when they point to it too
 
 
-def program(id, name, icon, pages, more, apps, opens="core.pack_program_hint", front=None):
-    return Pack(id, name, BY_ID[pages[0]].hint, icon, pages, more, (), apps, True, True, opens, front or (name,))
+def program(id, name, icon, pages, more, apps, opens="core.pack_program_hint", front=None, games=()):
+    return Pack(id, name, BY_ID[pages[0]].hint, icon, pages, more, (), apps, True, True, opens, front or (name,), games=games)
 
 
 def while_true(path, hold):
@@ -1276,12 +1277,25 @@ PREMIERE = ("adobe premiere pro.exe", "adobe premiere.exe", "adobe premiere pro 
             *(f"adobe premiere pro {year}.app" for year in YEARS), *(f"adobe premiere {year}.app" for year in YEARS if year > 2025))
 VSCODE = ("code.exe", "visual studio code.app", "com.microsoft.vscode", "code - insiders.exe", "code-insiders",
           "visual studio code - insiders.app", "codium.exe", "vscodium.app")
+# Rider is left out: it asks for a keymap at first start, and in the Visual Studio one the keys of this profile do something else.
+JETBRAINS = ("idea64.exe", "idea", "intellij idea.app", "pycharm64.exe", "pycharm.app", "webstorm64.exe", "webstorm.app", "phpstorm64.exe", "clion64.exe",
+             "goland64.exe", "studio64.exe", "android studio.app")
+EDITORS = (*VSCODE, "cursor.exe", "cursor.app", "devenv.exe", *JETBRAINS, "rider64.exe", "rider.app", "windsurf.exe", "windsurf.app",
+           "zed.exe", "zed.app", "sublime_text.exe", "sublime text.app", "notepad++.exe", "xcode.app")
+OFFICE = ("winword.exe", "microsoft word.app", "excel.exe", "microsoft excel.app", "powerpnt.exe", "microsoft powerpoint.app", "outlook.exe", "olk.exe",
+          "microsoft outlook.app", "onenote.exe", "soffice.bin", "libreoffice.app", "notion.exe", "notion.app", "slack.exe", "slack.app")
+PLAYERS = ("spotify", "applemusic.exe", "music.app", "itunes.exe", "deezer.exe", "deezer.app", "tidal.exe", "tidal.app", "vlc.exe", "vlc.app", "vlc",
+           "plex.exe", "plex.app", "jellyfinmediaplayer.exe")
 BROWSERS = ("chrome.exe", "google chrome.app", "google-chrome", "msedge.exe", "microsoft edge.app", "microsoft-edge", "firefox.exe",
             "org.mozilla.firefox", "brave.exe", "brave browser.app", "brave-browser", "opera.exe", "vivaldi.exe", "vivaldi-bin",
             "chromium.exe", "arc.exe", "zen.exe", "safari.app")
+RALLY = ("dirtrally2.exe", "acr.exe", "acr-win64-shipping.exe")
 RACING = ("f1_25.exe", "f1_24.exe", "f1_23.exe", "forza_steamworks_release_final.exe", "forzahorizon5.exe", "forzahorizon4.exe",
           "iracingsim64dx11.exe", "iracingsim64.exe", "acs.exe", "ac2-win64-shipping.exe", "assettocorsaevo.exe",
-          "le mans ultimate.exe", "rrre64.exe", "ams2avx.exe", "pcars2avx.exe", "forzahorizon6.exe", "ams2.exe", "pcars2.exe", "rrre.exe", "acs_x86.exe")
+          "le mans ultimate.exe", "rrre64.exe", "ams2avx.exe", "pcars2avx.exe", "forzahorizon6.exe", "ams2.exe", "pcars2.exe", "rrre.exe", "acs_x86.exe",
+          "beamng.drive.x64.exe", *RALLY)
+RACING_GAMES = ("f1 23", "f1 24", "f1 25", "forza", "assetto corsa", "iracing", "le mans ultimate", "raceroom", "automobilista 2", "project cars 2",
+                "dirt rally 2", "beamng")
 
 PACKS = (
     Pack("everyday", "core.pack_everyday", "core.pack_everyday_hint", "home", ("home", "sound", "pc_controls"),
@@ -1289,7 +1303,7 @@ PACKS = (
     # Steam only points to it. A shop window in front is not a game that runs.
     Pack("gamer", "core.pack_gamer", "core.pack_gamer_hint", "gamepad", ("game_hud", "game_library", "discord_voice"),
          ("match", "clips", "performance", "gaming_stats", "what_to_play", "party", "game_server", "mixer", "sound"),
-         ("games", "steam"), starters.STEAM, opens="core.pack_gamer_opens", extra=while_true("games.playing", 30)),
+         ("games", "steam"), starters.LAUNCHERS, opens="core.pack_gamer_opens", extra=while_true("games.playing", 30), games=("",)),
     Pack("discord", "core.discord", "core.pack_discord_hint", "discord", ("discord_voice", "party", "discord_chat"),
          ("mod_desk", "stream_voice", "sound", "clips"), ("discord",), starters.DISCORD),
     Pack("streamer", "core.pack_streamer", "core.pack_streamer_hint", "broadcast", ("obs_live", "stream_chat", "stream_standby", "stream_mod"),
@@ -1298,30 +1312,36 @@ PACKS = (
          opens="core.pack_program_hint", front=("OBS", "Streamlabs")),
     Pack("racing", "core.pack_racing", "core.pack_racing_hint", "steering", ("racing", "hot_lap", "endurance", "discord_voice"),
          ("formula", "iracing", "pit_wall", "cruise", "game_hud", "performance"), ("simracing",), RACING, True,
-         opens="core.pack_program_hint", front=("F1", "Forza", "iRacing", "Assetto Corsa")),
+         opens="core.pack_program_hint", front=("F1", "Forza", "iRacing", "Assetto Corsa"), games=RACING_GAMES),
     Pack("office", "core.pack_office", "core.pack_office_hint", "send", ("meetings", "agenda", "tasks"),
-         ("inbox", "team", "time_zones", "focus", "at_a_glance", "screen_time", "morning", "news"), ("todoist", "calendar", "mail", "slack", "trello")),
+         ("inbox", "team", "time_zones", "focus", "at_a_glance", "screen_time", "morning", "news"), ("todoist", "calendar", "mail", "slack", "trello"),
+         OFFICE, True, opens="core.pack_program_hint", front=("Word", "Excel", "PowerPoint", "Outlook")),
     Pack("calls", "core.pack_calls", "core.pack_calls_hint", "video", ("meetings", "present"), ("agenda", "inbox", "sound", "time_zones"), ("meetings",),
+         ("zoom.exe", "zoom workplace", "ms-teams.exe", "teams.exe", "microsoft teams.app"),
          opens="core.pack_calls_opens", extra=while_true("meetings.in_call", 5)),
     Pack("student", "core.pack_student", "core.pack_student_hint", "note", ("study", "habits", "screen_time"),
-         ("agenda", "tasks", "focus", "music", "nightstand"), ("calendar", "activity")),
+         ("agenda", "tasks", "focus", "music", "nightstand"), ("calendar", "activity"), ("anki.exe", "anki.app", "obsidian.exe", "obsidian.app")),
     Pack("developer", "core.pack_developer", "core.pack_developer_hint", "terminal", ("dev_desk", "agents", "github"),
          ("incident", "gitlab", "linear", "jira", "coding_stats", "deep_work", "services", "servers", "inbox", "music"),
-         ("github", "gitlab", "linear", "jira"), ("cursor.exe", "cursor.app", "windsurf.exe", "windsurf.app"), True,
-         opens="core.pack_program_hint", front=("Cursor", "Windsurf")),
+         ("github", "gitlab", "linear", "jira"), EDITORS, True,
+         opens="core.pack_program_hint", front=("VS Code", "Cursor", "Visual Studio", "IntelliJ IDEA")),
     Pack("media", "core.pack_media", "core.pack_media_hint", "film", ("music", "cinema", "lyrics"),
          ("spotify", "spotify_library", "radio", "multiroom", "house_party", "downloads", "living_room", "mixer"),
-         ("spotify", "jellyfin", "arr", "torrents"), ("spotify",), True, opens="core.pack_program_hint", front=("Spotify",)),
+         ("spotify", "jellyfin", "arr", "torrents"), PLAYERS, True,
+         opens="core.pack_program_hint", front=("Spotify", "Apple Music", "Deezer", "VLC")),
     Pack("smart_home", "core.pack_smart_home", "core.pack_smart_home_hint", "sofa", ("home_overview", "rooms", "climate"),
          ("lights", "led_strips", "security", "living_room", "google_home", "multiroom", "family", "weather"), ("homeassistant", "googlehome", "hue", "wled")),
     Pack("creator", "core.pack_creator", "core.pack_creator_hint", "record", ("record_studio", "capture", "prompter"),
          ("program", "youtube_live", "lights", "clips", "performance", "music"), ("obs", "youtube"), starters.OBS),
     Pack("podcast", "core.pack_podcast", "core.pack_podcast_hint", "mic-wave", ("podcast", "discord_voice", "sound"),
-         ("prompter", "record_studio", "lights", "agenda", "mixer"), ("sonar", "voicemeeter")),
+         ("prompter", "record_studio", "lights", "agenda", "mixer"), ("sonar", "voicemeeter"),
+         ("audacity.exe", "audacity.app", "reaper.exe", "reaper.app", "adobe audition.exe"), True,
+         opens="core.pack_program_hint", front=("Audacity", "Reaper", "Audition")),
     Pack("couch", "core.tpl_couch", "core.pack_couch_hint", "sofa", ("couch", "game_library", "music"),
          ("what_to_play", "lyrics", "gaming_stats", "screen_time")),
     Pack("rpg", "core.pack_rpg", "core.pack_rpg_hint", "map-pin", ("quest_log", "game_hud", "discord_voice"),
-         ("clips", "performance", "music", "gaming_stats")),
+         ("clips", "performance", "music", "gaming_stats"),
+         games=("baldur s gate", "the witcher", "elden ring", "cyberpunk", "the elder scrolls", "diablo", "path of exile", "final fantasy", "world of warcraft")),
     Pack("focus", "core.pack_focus", "core.pack_focus_hint", "leaf", ("focus", "habits", "wind_down"),
          ("screen_time", "study", "deep_work", "tasks", "music"), ("activity",)),
     Pack("minimal", "core.pack_minimal", "core.pack_minimal_hint", "moon", ("nightstand", "wind_down"), ("big_clock", "weather", "morning", "radio"),
@@ -1330,19 +1350,20 @@ PACKS = (
          ("agenda", "radio", "multiroom", "home_overview", "habits", "big_clock")),
     Pack("kitchen", "core.tpl_kitchen", "core.pack_kitchen_hint", "fire", ("kitchen", "radio", "weather"), ("music", "multiroom", "family")),
     Pack("homelab", "core.pack_homelab", "core.pack_homelab_hint", "devices", ("services", "servers", "network"),
-         ("incident", "grafana_wall", "nas", "performance", "downloads", "security", "game_server"), ("websites", "network", "nas", "docker", "proxmox")),
+         ("incident", "grafana_wall", "nas", "performance", "downloads", "security", "game_server"), ("websites", "network", "nas", "docker", "proxmox"), ("docker desktop.exe", "docker desktop.app")),
     Pack("maker", "core.pack_maker", "core.pack_maker_hint", "layers", ("printer", "workbench"),
-         ("focus", "security", "radio", "pc_controls", "weather"), ("printers",)),
+         ("focus", "security", "radio", "pc_controls", "weather"), ("printers",), starters.SLICERS, True,
+         opens="core.pack_program_hint", front=("Bambu Studio", "OrcaSlicer", "PrusaSlicer", "Cura")),
     program("photoshop", "Photoshop", "palette", ("photoshop", "performance"), ("music", "focus", "pc_controls"), PHOTOSHOP),
     program("premiere", "Premiere Pro", "film", ("premiere", "performance"), ("after_effects", "sound", "focus"), PREMIERE),
     program("vscode", "VS Code", "terminal", ("vscode", "deep_work"), ("agents", "github", "incident"), VSCODE),
     program("excel", "Excel", "chart", ("excel", "meetings"), ("agenda", "focus"), ("excel.exe", "microsoft excel.app")),
     program("powerpoint", "PowerPoint", "tv", ("present", "meetings"), ("agenda", "focus"), ("powerpnt.exe", "microsoft powerpoint.app")),
     program("browser", "core.pack_browser", "globe", ("browser", "music"), ("at_a_glance", "pc_controls"), BROWSERS, "core.pack_browser_hint"),
-    program("minecraft", "Minecraft", "puzzle", ("minecraft", "discord_voice"), ("game_server", "clips", "quest_log"), ("javaw.exe",)),
-    program("drift", "BeamNG.drive", "car", ("beamng", "drift"), ("cruise", "clips", "music"), ("beamng.drive.x64.exe",)),
+    program("minecraft", "Minecraft", "puzzle", ("minecraft", "discord_voice"), ("game_server", "clips", "quest_log"), ("javaw.exe", "minecraft.windows.exe"), games=("minecraft",)),
+    program("drift", "BeamNG.drive", "car", ("beamng", "drift"), ("cruise", "clips", "music"), ("beamng.drive.x64.exe",), games=("beamng",)),
     program("rally", "core.pack_rally", "map-pin", ("rally", "discord_voice"), ("hot_lap", "clips", "performance", "music"),
-            ("dirtrally2.exe", "acr.exe", "acr-win64-shipping.exe"), front=("DiRT Rally 2.0", "Assetto Corsa Rally")),
+            RALLY, front=("DiRT Rally 2.0", "Assetto Corsa Rally"), games=("dirt rally 2", "assetto corsa rally")),
     program("blender", "Blender", "blender", ("blender", "performance"), ("music", "focus"), ("blender.exe",)),
     program("figma", "Figma", "figma", ("figma", "meetings"), ("music", "focus"), ("figma.exe", "figma-linux")),
     program("resolve", "DaVinci Resolve", "resolve", ("resolve", "resolve_color"), ("performance", "pc_controls"), ("resolve.exe", "davinci resolve.app")),
@@ -1350,10 +1371,7 @@ PACKS = (
             ("afterfx.exe", *(f"adobe after effects {year}.app" for year in YEARS))),
     program("illustrator", "Illustrator", "edit", ("illustrator", "photoshop"), ("music", "focus"),
             ("illustrator.exe", *(f"adobe illustrator {year}.app" for year in YEARS))),
-    # Rider is left out: it asks for a keymap at first start, and in the Visual Studio one these keys do something else.
-    program("jetbrains", "IntelliJ IDEA", "terminal", ("jetbrains", "deep_work"), ("agents", "github", "incident"),
-            ("idea64.exe", "idea", "intellij idea.app", "pycharm64.exe", "pycharm.app", "webstorm64.exe", "webstorm.app", "phpstorm64.exe", "clion64.exe",
-             "goland64.exe", "studio64.exe", "android studio.app")),
+    program("jetbrains", "IntelliJ IDEA", "terminal", ("jetbrains", "deep_work"), ("agents", "github", "incident"), JETBRAINS),
     program("audacity", "Audacity", "mic-wave", ("audacity", "sound"), ("podcast", "focus"), ("audacity.exe",)),
 )
 
@@ -1688,15 +1706,21 @@ def deck_page(pid, ctx, cols, rows, dials=0):
     return {**page, "target": "streamdeck", "cols": cols, "rows": rows + bool(dials)}
 
 
-def match(pack, ctx, detected):
+def owned(pack, games):
+    """The games of a launcher that point to the profile, in the order given."""
+    plain = lambda name: re.sub(r"[^\w]+", " ", re.sub(r"[™®©]", "", name)).strip().casefold()
+    return [name for name in games if pack.games and plain(name).startswith(pack.games)]
+
+
+def match(pack, ctx, detected, games=()):
     plugins = sum(1 for pid in pack.plugins if pid in ctx.ready and (ctx.host.plugins[pid].opt_in or pid in starters.NEEDS_CONFIG))
     if "sonar" in pack.plugins and sonar_runs(ctx):
         plugins += 1
-    # A program found on this PC says more than the number of extensions a profile can use.
-    return min(plugins, 2) + 2 * bool(detected & {app_name(a) for a in pack.apps})
+    # A program found on this PC says more than the number of extensions a profile can use, and a game says more than a program.
+    return min(plugins, 2) + (4 if owned(pack, games) else 2 * bool(detected & {app_name(a) for a in pack.apps}))
 
 
-def catalogue(ctx, detected=frozenset()):
+def catalogue(ctx, detected=frozenset(), games=()):
     templates = [t for t in TEMPLATES if offered(t, ctx)]
     ids = {t.id for t in templates}
     out = {"profiles": [], "templates": []}
@@ -1706,7 +1730,7 @@ def catalogue(ctx, detected=frozenset()):
             **({"program": True} if pack.program else {}),
             **({"opens": {"text": i18n.t(pack.opens, name="{name}"), "names": [i18n.t(n) for n in pack.front]}} if pack.opens else {}),
             "pages": (first := first_pages(pack, ctx)), "more": [t for t in (*pack.pages, *pack.more) if t in ids and t not in first],
-            "match": match(pack, ctx, detected),
+            "match": match(pack, ctx, detected, games), "found": owned(pack, games)[:3],
         })
     for template in templates:
         page, needs = build(template, ctx)

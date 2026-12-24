@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "複数の接続を選ぶと、Wi-Fi や Tailscale など各ネットワークからこの PC に届きます。各デバイスには自分のネットワークのアドレスが渡されます。",
 	"setup.several_networks_hint_server": "複数の接続を選ぶと、Wi-Fi や Tailscale など、それぞれのネットワークからこのサーバーに接続できます。各デバイスには、そのネットワークのアドレスが渡されます。",
 	"setup.step_device": "どのデバイスか",
-	"setup.step_want": "何を表示するか",
 	"setup.step_connect": "接続",
 	"setup.device_title": "DashHub をどこに表示しますか?",
 	"setup.device_lead": "PC の近くに置くデバイスを選んでください。ほかのデバイスは、あとで設定から追加できます。",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "選んだ内容に必要な設定",
 	"setup.want_more": "その他のアプリと拡張機能",
 	"setup.want_more_found": "この PC で見つかったもの: {n}",
-	"setup.want_more_hint": "この PC で見つかったアプリが先に表示されます。",
 	"setup.want_none": "何もチェックされていません。ホームページから始めます。",
 	"setup.want_opens": "自動で開きます",
 	"setup.want_programs": "この PC のプログラム",
-	"setup.want_more_profiles": "ほかのプロファイル: {n}",
-	"setup.want_pages": "単独のページ",
 	"setup.want_n_profiles": "プロファイル {n} 個、最初は {name}",
 	"setup.media_any_app": "再生中 (任意のアプリ)",
 	"setup.network_settings": "ネットワーク設定",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "コロンの後の番号も含め、表示どおりにアドレスを入力するか、QR コードをスキャンしてください。",
 	"setup.seen_slow_firewall": "Windows がブロックすることがあります。Windows に尋ねられたら DashHub を許可し、設定 > ネットワークとインターネット でこのネットワークをプライベートにしてください。以前に拒否した場合は、Windows セキュリティ > ファイアウォール > アプリを許可 を開き、dashhub-server のプライベートにチェックを入れてください。",
 	"setup.stay_awake_android": "充電中に画面をつけたままにするには: 設定 > デバイス情報 で ビルド番号 を 7 回タップし、開発者向けオプション > スリープモードにしない をオンにします。",
-	"setup.stay_awake_ios": "画面をつけたままにするには: 設定 > 画面表示と明るさ > 自動ロック > なし。"
+	"setup.stay_awake_ios": "画面をつけたままにするには: 設定 > 画面表示と明るさ > 自動ロック > なし。",
+	"setup.apps_lead": "画面に表示したいものを選んでください。このPCで見つかったものが先に並びます。",
+	"setup.pages_title": "ほかのページも追加しますか？",
+	"setup.pages_lead": "この手順は省略できます。プロファイルのページは追加済みなので、ここにはそれ以外だけが表示されます。",
+	"setup.other_activities": "その他のアクティビティ",
+	"setup.other_programs": "その他のプログラム"
 }

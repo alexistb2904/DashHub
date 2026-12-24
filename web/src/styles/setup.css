@@ -1066,6 +1066,20 @@ button.su-key:active:not(:disabled) {
 	gap: 8px;
 }
 
+.su-themes {
+	margin: 4px 0 18px;
+}
+
+.su-theme-n {
+	min-width: 20px;
+	padding: 1px 6px;
+	border-radius: 10px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 12px;
+	text-align: center;
+}
+
 .su-programs > .su-alt {
 	padding: 0 12px;
 	color: var(--text);
@@ -1089,26 +1103,8 @@ button.su-key:active:not(:disabled) {
 	flex: none;
 }
 
-.su-more > .su-picks {
-	margin-top: 6px;
-}
-
 .su-step > .su-more[open] + .su-more {
 	margin-top: 20px;
-}
-
-.su-more-names {
-	min-width: 0;
-	margin-left: 6px;
-	overflow: hidden;
-	color: var(--text-2);
-	font-size: 13px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.su-more[open] > summary > .su-more-names {
-	display: none;
 }
 
 @media (max-width: 1600px) {
@@ -1151,15 +1147,6 @@ button.su-key:active:not(:disabled) {
 
 .su-more > .su-hint:first-of-type {
 	margin-top: 4px;
-}
-
-.su-more-count {
-	min-width: 0;
-	margin-left: 8px;
-	color: var(--accent-hi);
-	font-size: 12px;
-	line-height: 1.3;
-	white-space: normal;
 }
 
 .su-more > .search {

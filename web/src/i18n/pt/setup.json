@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Escolha várias conexões para chegar a este PC a partir de cada rede, como Wi-Fi e Tailscale. Cada dispositivo recebe o endereço da sua própria rede.",
 	"setup.several_networks_hint_server": "Escolha várias conexões para alcançar este servidor a partir de cada rede, como Wi-Fi e Tailscale. Cada dispositivo recebe o endereço da própria rede.",
 	"setup.step_device": "Qual dispositivo",
-	"setup.step_want": "O que mostrar",
 	"setup.step_connect": "Conectar",
 	"setup.device_title": "Onde o DashHub deve aparecer?",
 	"setup.device_lead": "Escolha o dispositivo que ficará perto do seu PC. Você pode adicionar mais depois em Configurações.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "A configurar para suas escolhas",
 	"setup.want_more": "Mais apps e extensões",
 	"setup.want_more_found": "Encontrados neste PC: {n}",
-	"setup.want_more_hint": "Os apps encontrados neste PC vêm primeiro.",
 	"setup.want_none": "Nada marcado: você começa com uma página inicial.",
 	"setup.want_opens": "Abre sozinho",
 	"setup.want_programs": "Programas deste PC",
-	"setup.want_more_profiles": "Mais perfis: {n}",
-	"setup.want_pages": "Páginas avulsas",
 	"setup.want_n_profiles": "{n} perfis, {name} primeiro",
 	"setup.media_any_app": "Tocando agora (qualquer app)",
 	"setup.network_settings": "Configurações de rede",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Digite o endereço exatamente como aparece, com o número depois dos dois-pontos, ou escaneie o QR code.",
 	"setup.seen_slow_firewall": "O Windows pode bloquear. Permita o DashHub se o Windows pedir, e defina esta rede como Privada em Configurações > Rede e Internet. Se você recusou antes, abra Segurança do Windows > Firewall > Permitir um aplicativo e marque dashhub-server para Privada.",
 	"setup.stay_awake_android": "Para manter a tela ligada enquanto carrega: em Configurações > Sobre o telefone, toque sete vezes em Número da versão, depois ative Opções do desenvolvedor > Permanecer ativo.",
-	"setup.stay_awake_ios": "Para manter a tela ligada: Ajustes > Tela e Brilho > Bloqueio Automático > Nunca."
+	"setup.stay_awake_ios": "Para manter a tela ligada: Ajustes > Tela e Brilho > Bloqueio Automático > Nunca.",
+	"setup.apps_lead": "Marque as que você quer nas suas telas. As encontradas neste PC vêm primeiro.",
+	"setup.pages_title": "Quer adicionar mais páginas?",
+	"setup.pages_lead": "Esta etapa é opcional. As páginas dos seus perfis já estão incluídas, então aqui aparecem só as outras.",
+	"setup.other_activities": "Outras atividades",
+	"setup.other_programs": "Outros programas"
 }

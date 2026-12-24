@@ -112,15 +112,30 @@ async def mac_permission_action(req):
     return web.json_response(result, headers=NO_CACHE)
 
 
+async def _games(app):
+    """The games of every launcher on this PC. The extension that finds them may still be off."""
+    if "games" not in app:
+        plugin = app["host"].plugins.get("games")
+        try:
+            app["games"] = await asyncio.to_thread(plugin.on_this_pc) if plugin else []
+        except (OSError, RuntimeError, ValueError) as e:
+            print(f"Games unavailable: {e}", flush=True)
+            return []
+    return app["games"]
+
+
 @routes.get("/api/admin/setup/apps")
 async def setup_apps(req):
+    from .. import catalogue
+
     host = _host(req)
-    installed, network_apps, physical = await asyncio.gather(
-        _installed(req.app), _network_apps(), asyncio.to_thread(_steelseries_audio),
+    installed, network_apps, physical, games = await asyncio.gather(
+        _installed(req.app), _network_apps(), asyncio.to_thread(_steelseries_audio), _games(req.app),
     )
     running = await asyncio.to_thread(focus.running_names)
     plugged = await asyncio.to_thread(lambda: bool(streamdeck.attached(streamdeck.Hid())))
     detected = network_apps | ({"sonar"} if _sonar_detected(host, physical) else set()) | ({"streamdeck"} if plugged else set())
+    detected |= ({"games"} if games else set()) | ({"simracing"} if catalogue.owned(catalogue.PACK_BY_ID["racing"], games) else set())
     available = starters.available(host)
     out = {}
     app_types = dict(starters.APPS)
@@ -171,10 +186,10 @@ async def _starter(req, landing="general", *, save_icons=False):
 async def get_catalogue(req):
     from .. import catalogue
 
-    installed, running = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names))
+    installed, running, games = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names), _games(req.app))
     detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
     ctx = catalogue.Context(_host(req), installed)
-    return web.json_response(catalogue.catalogue(ctx, detected), headers=NO_CACHE, dumps=functools.partial(json.dumps, separators=(",", ":")))
+    return web.json_response(catalogue.catalogue(ctx, detected, games), headers=NO_CACHE, dumps=functools.partial(json.dumps, separators=(",", ":")))
 
 
 @routes.get("/api/admin/catalogue/widgets")

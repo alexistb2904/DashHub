@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Pick several connections to reach this PC from each network, such as Wi-Fi and Tailscale. Each device gets the address of its own network.",
 	"setup.several_networks_hint_server": "Pick several connections to reach this server from each network, such as Wi-Fi and Tailscale. Each device gets the address of its own network.",
 	"setup.step_device": "Which device",
-	"setup.step_want": "What to show",
 	"setup.step_connect": "Connect",
 	"setup.device_title": "Where should DashHub show up?",
 	"setup.device_lead": "Pick the device that will sit near your PC. You can add more later in Settings.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "To set up for your picks",
 	"setup.want_more": "More apps and extensions",
 	"setup.want_more_found": "Found on this PC: {n}",
-	"setup.want_more_hint": "Apps found on this PC come first.",
 	"setup.want_none": "Nothing ticked: you start with a home page.",
 	"setup.want_opens": "Opens by itself",
 	"setup.want_programs": "Programs on this PC",
-	"setup.want_more_profiles": "{n} more profiles",
-	"setup.want_pages": "Single pages",
 	"setup.want_n_profiles": "{n} profiles, {name} first",
 	"setup.media_any_app": "Now playing (any app)",
 	"setup.network_settings": "Network settings",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Type the address exactly as shown, with the number after the colon, or scan the QR code.",
 	"setup.seen_slow_firewall": "Windows can block it. Allow DashHub if Windows asks, and make this network Private in Settings > Network & internet. If you refused earlier, open Windows Security > Firewall > Allow an app, and tick dashhub-server for Private.",
 	"setup.stay_awake_android": "To keep the screen on while it charges: in Settings > About phone, tap Build number seven times, then turn on Developer options > Stay awake.",
-	"setup.stay_awake_ios": "To keep the screen on: Settings > Display & Brightness > Auto-Lock > Never."
+	"setup.stay_awake_ios": "To keep the screen on: Settings > Display & Brightness > Auto-Lock > Never.",
+	"setup.apps_lead": "Tick the ones you want on your screens. Those found on this PC come first.",
+	"setup.pages_title": "Want to add more pages?",
+	"setup.pages_lead": "This step is optional. The pages of your profiles are already in, so only the others show here.",
+	"setup.other_activities": "Other activities",
+	"setup.other_programs": "Other programs"
 }

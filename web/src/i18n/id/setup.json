@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Pilih beberapa koneksi agar PC ini bisa dijangkau dari tiap jaringan, seperti Wi-Fi dan Tailscale. Setiap perangkat mendapat alamat dari jaringannya sendiri.",
 	"setup.several_networks_hint_server": "Pilih beberapa koneksi untuk menjangkau server ini dari setiap jaringan, misalnya Wi-Fi dan Tailscale. Setiap perangkat mendapat alamat jaringannya sendiri.",
 	"setup.step_device": "Perangkat mana",
-	"setup.step_want": "Apa yang ditampilkan",
 	"setup.step_connect": "Hubungkan",
 	"setup.device_title": "Di mana DashHub harus muncul?",
 	"setup.device_lead": "Pilih perangkat yang akan diletakkan di dekat PC-mu. Kamu bisa menambah yang lain nanti di Pengaturan.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Perlu diatur untuk pilihanmu",
 	"setup.want_more": "Lebih banyak aplikasi dan ekstensi",
 	"setup.want_more_found": "Ditemukan di PC ini: {n}",
-	"setup.want_more_hint": "Aplikasi yang ditemukan di PC ini tampil lebih dulu.",
 	"setup.want_none": "Tidak ada yang dicentang: kamu mulai dengan halaman beranda.",
 	"setup.want_opens": "Terbuka sendiri",
 	"setup.want_programs": "Program di PC ini",
-	"setup.want_more_profiles": "{n} profil lainnya",
-	"setup.want_pages": "Halaman satuan",
 	"setup.want_n_profiles": "{n} profil, {name} lebih dulu",
 	"setup.media_any_app": "Sedang diputar (aplikasi apa pun)",
 	"setup.network_settings": "Pengaturan jaringan",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Ketik alamat persis seperti yang ditampilkan, dengan angka setelah titik dua, atau pindai kode QR.",
 	"setup.seen_slow_firewall": "Windows bisa memblokirnya. Izinkan DashHub jika Windows bertanya, dan jadikan jaringan ini Privat di Pengaturan > Jaringan & internet. Jika sebelumnya Anda menolak, buka Keamanan Windows > Firewall > Izinkan aplikasi, lalu centang dashhub-server untuk Privat.",
 	"setup.stay_awake_android": "Agar layar tetap menyala saat mengisi daya: di Setelan > Tentang ponsel, ketuk Nomor build tujuh kali, lalu aktifkan Opsi developer > Tetap aktif.",
-	"setup.stay_awake_ios": "Agar layar tetap menyala: Pengaturan > Tampilan & Kecerahan > Kunci Otomatis > Jangan Pernah."
+	"setup.stay_awake_ios": "Agar layar tetap menyala: Pengaturan > Tampilan & Kecerahan > Kunci Otomatis > Jangan Pernah.",
+	"setup.apps_lead": "Centang yang ingin kamu pakai di layar. Yang ditemukan di PC ini tampil lebih dulu.",
+	"setup.pages_title": "Mau menambah halaman lain?",
+	"setup.pages_lead": "Langkah ini opsional. Halaman dari profilmu sudah disertakan, jadi di sini hanya tampil yang lain.",
+	"setup.other_activities": "Aktivitas lain",
+	"setup.other_programs": "Program lain"
 }

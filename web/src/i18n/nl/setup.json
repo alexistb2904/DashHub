@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Kies meerdere verbindingen om deze pc vanuit elk netwerk te bereiken, zoals wifi en Tailscale. Elk apparaat krijgt het adres van zijn eigen netwerk.",
 	"setup.several_networks_hint_server": "Kies meerdere verbindingen om deze server vanaf elk netwerk te bereiken, zoals wifi en Tailscale. Elk apparaat krijgt het adres van zijn eigen netwerk.",
 	"setup.step_device": "Welk apparaat",
-	"setup.step_want": "Wat tonen",
 	"setup.step_connect": "Verbinden",
 	"setup.device_title": "Waar moet DashHub verschijnen?",
 	"setup.device_lead": "Kies het apparaat dat naast je pc komt te staan. Je kunt later meer toevoegen in Instellingen.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "In te stellen voor je keuzes",
 	"setup.want_more": "Meer apps en extensies",
 	"setup.want_more_found": "Gevonden op deze pc: {n}",
-	"setup.want_more_hint": "Apps die op deze pc zijn gevonden staan eerst.",
 	"setup.want_none": "Niets aangevinkt: je begint met een startpagina.",
 	"setup.want_opens": "Opent vanzelf",
 	"setup.want_programs": "Programma's op deze pc",
-	"setup.want_more_profiles": "Meer profielen: {n}",
-	"setup.want_pages": "Losse pagina's",
 	"setup.want_n_profiles": "{n} profielen, eerst {name}",
 	"setup.media_any_app": "Nu aan het spelen (elke app)",
 	"setup.network_settings": "Netwerkinstellingen",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Typ het adres precies zoals getoond, met het getal na de dubbele punt, of scan de QR-code.",
 	"setup.seen_slow_firewall": "Windows kan het blokkeren. Sta DashHub toe als Windows erom vraagt, en maak dit netwerk Privé in Instellingen > Netwerk en internet. Heb je eerder geweigerd, open dan Windows-beveiliging > Firewall > Een app toestaan, en vink dashhub-server aan voor Privé.",
 	"setup.stay_awake_android": "Om het scherm aan te houden tijdens het laden: tik in Instellingen > Over de telefoon zeven keer op Buildnummer en zet daarna Ontwikkelaarsopties > Actief blijven aan.",
-	"setup.stay_awake_ios": "Om het scherm aan te houden: Instellingen > Beeldscherm en helderheid > Automatisch slot > Nooit."
+	"setup.stay_awake_ios": "Om het scherm aan te houden: Instellingen > Beeldscherm en helderheid > Automatisch slot > Nooit.",
+	"setup.apps_lead": "Vink aan wat je op je schermen wilt. Wat op deze pc is gevonden, staat bovenaan.",
+	"setup.pages_title": "Wil je nog meer pagina's toevoegen?",
+	"setup.pages_lead": "Deze stap is optioneel. De pagina's van je profielen zitten er al in, dus hier zie je alleen de andere.",
+	"setup.other_activities": "Andere activiteiten",
+	"setup.other_programs": "Andere programma's"
 }

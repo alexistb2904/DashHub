@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Elige varias conexiones para llegar a este PC desde cada red, como Wi-Fi y Tailscale. Cada dispositivo recibe la dirección de su propia red.",
 	"setup.several_networks_hint_server": "Elige varias conexiones para llegar a este servidor desde cada red, por ejemplo Wi-Fi y Tailscale. Cada dispositivo recibe la dirección de su propia red.",
 	"setup.step_device": "Qué dispositivo",
-	"setup.step_want": "Qué mostrar",
 	"setup.step_connect": "Conectar",
 	"setup.device_title": "¿Dónde debe aparecer DashHub?",
 	"setup.device_lead": "Elige el dispositivo que estará junto a tu PC. Puedes añadir más después en Ajustes.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Por configurar según tu selección",
 	"setup.want_more": "Más apps y extensiones",
 	"setup.want_more_found": "Encontradas en este PC: {n}",
-	"setup.want_more_hint": "Las apps encontradas en este PC van primero.",
 	"setup.want_none": "Nada marcado: empiezas con una página de inicio.",
 	"setup.want_opens": "Se abre solo",
 	"setup.want_programs": "Programas de este PC",
-	"setup.want_more_profiles": "Más perfiles: {n}",
-	"setup.want_pages": "Páginas sueltas",
 	"setup.want_n_profiles": "{n} perfiles, {name} primero",
 	"setup.media_any_app": "Reproduciendo ahora (cualquier app)",
 	"setup.network_settings": "Ajustes de red",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Escribe la dirección tal como aparece, con el número después de los dos puntos, o escanea el código QR.",
 	"setup.seen_slow_firewall": "Windows puede bloquearlo. Permite DashHub si Windows lo pide, y pon esta red como Privada en Configuración > Red e Internet. Si lo rechazaste antes, abre Seguridad de Windows > Firewall > Permitir una aplicación, y marca dashhub-server para Privada.",
 	"setup.stay_awake_android": "Para que la pantalla siga encendida mientras carga: en Ajustes > Información del teléfono, toca siete veces Número de compilación y luego activa Opciones de desarrollador > Pantalla activa.",
-	"setup.stay_awake_ios": "Para que la pantalla siga encendida: Ajustes > Pantalla y brillo > Bloqueo automático > Nunca."
+	"setup.stay_awake_ios": "Para que la pantalla siga encendida: Ajustes > Pantalla y brillo > Bloqueo automático > Nunca.",
+	"setup.apps_lead": "Marca las que quieras en tus pantallas. Primero van las encontradas en este PC.",
+	"setup.pages_title": "¿Quieres añadir más páginas?",
+	"setup.pages_lead": "Este paso es opcional. Las páginas de tus perfiles ya están incluidas, así que aquí solo ves las demás.",
+	"setup.other_activities": "Otras actividades",
+	"setup.other_programs": "Otros programas"
 }

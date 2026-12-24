@@ -248,7 +248,6 @@
 	"setup.several_networks_hint": "Bu PC'ye her ağdan ulaşmak için Wi-Fi ve Tailscale gibi birkaç bağlantı seçin. Her cihaz kendi ağının adresini alır.",
 	"setup.several_networks_hint_server": "Bu sunucuya her ağdan ulaşmak için birden fazla bağlantı seç, örneğin Wi-Fi ve Tailscale. Her cihaz kendi ağının adresini alır.",
 	"setup.step_device": "Hangi cihaz",
-	"setup.step_want": "Ne gösterilsin",
 	"setup.step_connect": "Bağlan",
 	"setup.device_title": "DashHub nerede görünsün?",
 	"setup.device_lead": "PC'nin yanında duracak cihazı seç. Daha fazlasını sonra Ayarlar'dan ekleyebilirsin.",
@@ -259,12 +258,9 @@
 	"setup.want_setup": "Seçimlerin için kurulacak",
 	"setup.want_more": "Daha fazla uygulama ve eklenti",
 	"setup.want_more_found": "Bu PC'de bulunanlar: {n}",
-	"setup.want_more_hint": "Bu PC'de bulunan uygulamalar önce gelir.",
 	"setup.want_none": "Hiçbir şey işaretlenmedi: bir ana sayfayla başlarsın.",
 	"setup.want_opens": "Kendiliğinden açılır",
 	"setup.want_programs": "Bu PC'deki programlar",
-	"setup.want_more_profiles": "{n} profil daha",
-	"setup.want_pages": "Tek sayfalar",
 	"setup.want_n_profiles": "{n} profil, ilki {name}",
 	"setup.media_any_app": "Şimdi çalıyor (herhangi bir uygulama)",
 	"setup.network_settings": "Ağ ayarları",
@@ -302,5 +298,10 @@
 	"setup.seen_slow_address": "Adresi tam gösterildiği gibi, iki noktadan sonraki sayıyla birlikte yaz ya da QR kodu tara.",
 	"setup.seen_slow_firewall": "Windows bunu engelleyebilir. Windows sorarsa DashHub'a izin ver ve Ayarlar > Ağ ve İnternet bölümünde bu ağı Özel yap. Daha önce reddettiysen Windows Güvenliği > Güvenlik duvarı > Bir uygulamaya izin ver bölümünü aç ve dashhub-server için Özel'i işaretle.",
 	"setup.stay_awake_android": "Şarj olurken ekranı açık tutmak için: Ayarlar > Telefon hakkında bölümünde Yapı numarası'na yedi kez dokun, sonra Geliştirici seçenekleri > Uyanık kal'ı aç.",
-	"setup.stay_awake_ios": "Ekranı açık tutmak için: Ayarlar > Ekran ve Parlaklık > Otomatik Kilit > Hiçbir Zaman."
+	"setup.stay_awake_ios": "Ekranı açık tutmak için: Ayarlar > Ekran ve Parlaklık > Otomatik Kilit > Hiçbir Zaman.",
+	"setup.apps_lead": "Ekranlarında istediklerini işaretle. Bu bilgisayarda bulunanlar önce gelir.",
+	"setup.pages_title": "Başka sayfalar eklemek ister misin?",
+	"setup.pages_lead": "Bu adım isteğe bağlı. Profillerinin sayfaları zaten eklendi, burada yalnızca diğerleri görünür.",
+	"setup.other_activities": "Diğer etkinlikler",
+	"setup.other_programs": "Diğer programlar"
 }
