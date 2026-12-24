@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+import secrets
 import time
 from collections import deque
 from datetime import datetime
@@ -8,7 +9,7 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import i18n, keyart
+from dashhub import i18n, keyart, setup_page
 from dashhub.api import Plugin, action, button, field, preset
 
 API = "https://api.twitch.tv/helix"
@@ -21,17 +22,27 @@ SCOPES = " ".join([
     "channel:manage:polls", "channel:read:predictions", "user:read:chat", "moderator:manage:announcements",
     "moderator:manage:shoutouts", "channel:manage:raids", "channel:read:ads", "channel:manage:ads", "moderator:manage:shield_mode",
 ])
+# Asked for at sign-in but not required, so a sign-in made before them goes on working.
+MODERATION = "moderator:manage:chat_messages moderator:manage:banned_users"
+CLIENT_ID = re.compile(r"[a-z0-9]{10,60}")
+REFUSED = (400, 401, 403)
 INTERVAL = 30
+SLOW = 120
+TREND_EVERY = 60
+TREND_KEPT = 60
+TIMEOUT_SECONDS = 600
+LOOK_EVERY = 10
 RETRY = 30
 CHECK = 3600
 KEEPALIVE = 30
 SLACK = 5
 BACKOFF = 1
 CHAT_EVERY = 0.5
-CHAT_KEPT = 50
+CHAT_BUSY = 5
+CHAT_KEPT = 40
 BLANK = {"connected": False, "live": None, "viewers": None, "title": None, "game": None, "started": None, "uptime": None,
          "followers": None, "slow": None, "emote_only": None, "followers_only": None, "subscribers_only": None,
-         "shield": None, "next_ad": None, "ad_at": None, "snoozes": None, "events": False}
+         "shield": None, "next_ad": None, "ad_at": None, "snoozes": None, "events": False, "moderate": False, "trend": []}
 MODES = {"slow": "slow_mode", "emote_only": "emote_mode", "followers_only": "follower_mode", "subscribers_only": "subscriber_mode"}
 MODE_CHOICES = [["slow", "twitch.slow_mode"], ["emote_only", "twitch.emote_only"],
                 ["followers_only", "twitch.followers_only"], ["subscribers_only", "twitch.subscribers_only"]]
@@ -58,6 +69,12 @@ SUBS = {
     "channel.prediction.end": ("1", BROADCASTER),
     "stream.online": ("1", BROADCASTER),
     "stream.offline": ("1", BROADCASTER),
+    "channel.update": ("2", BROADCASTER),
+    "channel.chat_settings.update": ("1", READER),
+    "channel.shield_mode.begin": ("1", MODERATOR),
+    "channel.shield_mode.end": ("1", MODERATOR),
+}
+CHAT_SUBS = {
     "channel.chat.message": ("1", READER),
     "channel.chat.message_delete": ("1", READER),
     "channel.chat.clear": ("1", READER),
@@ -100,10 +117,15 @@ class Twitch(Plugin):
               help="twitch.banners_help", quick=True),
     ]
     widgets = [
+        dict(type="twitch.live", may=[], label="twitch.live_card", icon="broadcast", w=6, h=4, fields=[
+            field("trend", "twitch.show_trend", kind="bool", default=True),
+        ]),
         dict(type="twitch.events", may=[], label="twitch.events", icon="bell", w=6, h=4, fields=[]),
-        dict(type="twitch.chat", may=[], label="twitch.live_chat", icon="chat", w=6, h=6, fields=[]),
+        dict(type="twitch.chat", may=["twitch.chat", "twitch.moderate"], label="twitch.live_chat", icon="chat", w=6, h=6, fields=[
+            field("write", "twitch.write_from_tile", kind="bool", default=True),
+        ]),
     ]
-    stream_deck_support = {"twitch.events": "simple", "twitch.chat": "simple"}
+    stream_deck_support = {"twitch.live": "simple", "twitch.events": "simple", "twitch.chat": "simple"}
     presets = [
         preset("twitch.viewers", "eye", "value", w=4, h=2, label="twitch.viewers", icon="eye", text="{twitch.viewers}"),
         preset("twitch.uptime", "timer", "value", w=4, h=2, label="twitch.uptime", icon="timer", text="{twitch.uptime}"),
@@ -115,7 +137,8 @@ class Twitch(Plugin):
 
     async def start(self):
         self.task = self.timer = None
-        self.lock, self.checking = asyncio.Lock(), asyncio.Lock()
+        self.suffix = secrets.randbelow(9000) + 1000  # Twitch wants a name no other app has
+        self.lock, self.checking, self.joining = asyncio.Lock(), asyncio.Lock(), asyncio.Lock()
         self._setup()
 
     async def stop(self):
@@ -128,19 +151,48 @@ class Twitch(Plugin):
     async def configure(self):
         if str(self.config.get("client_id") or "").strip() != self.client:
             self._setup()
+        elif self.token and self.task.done() and self._events_wanted():
+            self._begin()
+
+    def _page_url(self):
+        # The page only answers on the PC itself, so a DashHub Server shows the plain text instead.
+        return None if getattr(self.host, "hub", None) else f"http://localhost:{self.host.settings['port']}/p/twitch/setup"
 
     def status(self):
-        signin = (self.t("twitch.new_permissions_open_and_enter_the_code", url=ACTIVATE, code=self.code) if self.upgrade
-                  else self.t("twitch.open_and_enter_the_code", url=ACTIVATE, code=self.code))
-        return {
-            "ready": None, "setup": self.t("twitch.paste_a_client_id"), "connecting": self.t("twitch.connecting"),
-            "starting": self.t("twitch.getting_a_code"), "signin": signin,
+        page = self._page_url()
+        if self.problem == "ready":
+            return ("ok", self.t("twitch.signed_in", setup=page)) if page else None
+        code = dict(url=self.link or ACTIVATE, code=self.code)
+        return "warn", {
+            "setup": self.t("twitch.open_the_setup_page", setup=page) if page else self.t("twitch.paste_a_client_id"),
+            "connecting": self.t("twitch.connecting"), "starting": self.t("twitch.getting_a_code"),
+            "signin": self.t("twitch.new_permissions_open_and_enter_the_code" if self.upgrade else "twitch.open_and_enter_the_code", **code),
             "bad_client": self.t("twitch.unknown_client_id"), "offline": self.t("twitch.cant_reach_twitch"),
             "limited": self.t("twitch.too_many_requests"),
         }.get(self.problem, self.problem)
 
     def routes(self):
-        return [("GET", "categories", self.categories)]
+        return [("GET", "categories", self.categories), ("GET", "setup", self.setup_get), ("POST", "setup", self.setup_post)]
+
+    async def setup_get(self, req):
+        setup_page.local(req)
+        from .setup import main
+
+        body = main(self, req.query.get("error", ""))
+        return setup_page.response(body if req.query.get("part") else setup_page.document(self.t("twitch.setup_title"), body))
+
+    async def setup_post(self, req):
+        do, client = await setup_page.posted(req, "do", "client_id")
+        if do == "again" and self.client:
+            self._forget()
+        elif do == "save":
+            client = client.lower()
+            if not CLIENT_ID.fullmatch(client):
+                raise web.HTTPSeeOther("/p/twitch/setup?error=client_id")
+            if client == self.client and self.problem == "bad_client":
+                self._setup()
+            await self.host.set_config(self.id, {"client_id": client})
+        raise web.HTTPSeeOther("/p/twitch/setup")
 
     @property
     def file(self):
@@ -149,8 +201,10 @@ class Twitch(Plugin):
     def _setup(self):
         if self.timer:
             self.timer.cancel()
-        self.timer, self.code, self.due, self.checked, self.live = None, "", 0, 0, dict(BLANK)
+        self.timer, self.code, self.link, self.due, self.checked, self.live = None, "", "", 0, 0, dict(BLANK)
         self.upgrade, self.listening, self.raider, self.lines, self.sent, self.seen = False, False, None, [], 0, deque(maxlen=200)
+        self.slow, self.slow_due, self.trend, self.trend_at, self.fresh, self.pause = {}, 0, [], 0, 0, CHAT_EVERY
+        self.session, self.joined, self.leaving, self.moderate, self.look = None, [], False, False, 0
         self.client = str(self.config.get("client_id") or "").strip()
         try:
             token = json.loads(self.file.read_text("utf-8"))
@@ -172,9 +226,9 @@ class Twitch(Plugin):
     def _begin(self):
         if self.task and self.task is not asyncio.current_task():
             self.task.cancel()
-        self.listening = False
+        self.listening, self.session, self.joined = False, None, []
         if not self.token:
-            self.problem, self.code = "starting", ""
+            self.problem, self.code, self.link = "starting", "", ""
         self.task = asyncio.create_task(self._session(self.client))
 
     async def _session(self, client):
@@ -186,18 +240,19 @@ class Twitch(Plugin):
     async def _device_flow(self, client):
         while True:
             try:
-                async with self.http.post(f"{AUTH}/device", data={"client_id": client, "scopes": SCOPES}) as r:
+                async with self.http.post(f"{AUTH}/device", data={"client_id": client, "scopes": f"{SCOPES} {MODERATION}"}) as r:
                     if 400 <= r.status < 500:
                         self.problem = "bad_client"
                         return
                     r.raise_for_status()
                     device = await r.json()
-                self.code, self.problem = device["user_code"], "signin"
+                link = str(device.get("verification_uri") or "")
+                self.code, self.link, self.problem = device["user_code"], link if link.startswith("https://www.twitch.tv/") else ACTIVATE, "signin"
                 wait, ends = device.get("interval", 5), time.monotonic() + device.get("expires_in", 1800)
                 while time.monotonic() < ends:
                     await asyncio.sleep(wait)
                     async with self.http.post(f"{AUTH}/token", data={
-                        "client_id": client, "scopes": SCOPES, "device_code": device["device_code"],
+                        "client_id": client, "scopes": f"{SCOPES} {MODERATION}", "device_code": device["device_code"],
                         "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
                     }) as r:
                         data = await r.json(content_type=None) or {}
@@ -220,8 +275,9 @@ class Twitch(Plugin):
         self.file.write_text(json.dumps(self.token), "utf-8")
 
     def _forget(self, upgrade=False):
-        self.token, self.live, self.upgrade = None, dict(BLANK), upgrade
+        self.token, self.live, self.slow, self.slow_due, self.upgrade, self.moderate = None, dict(BLANK), {}, 0, upgrade, False
         self.file.unlink(missing_ok=True)
+        self.publish(self.live)
         self._begin()
 
     async def _refresh(self):
@@ -229,8 +285,10 @@ class Twitch(Plugin):
             "grant_type": "refresh_token", "refresh_token": self.token["refresh_token"], "client_id": self.token["client_id"],
         }) as r:
             data = await r.json(content_type=None) or {}
-        if r.status != 200 or not data.get("access_token"):
+        if r.status in REFUSED:
             return False
+        if r.status != 200 or not data.get("access_token"):
+            raise aiohttp.ClientError("refresh failed")
         self.token = {**self.token, "access_token": data["access_token"], "refresh_token": data.get("refresh_token") or self.token["refresh_token"]}
         self._save()
         return True
@@ -252,7 +310,9 @@ class Twitch(Plugin):
                     if not (retry and await self._refresh()):
                         self._forget()
                         raise Problem("starting", self.t("twitch.sign_in_again"))
-            if not set(SCOPES.split()) <= set(data.get("scopes") or []):
+            allowed = set(data.get("scopes") or [])
+            self.moderate = set(MODERATION.split()) <= allowed
+            if not set(SCOPES.split()) <= allowed:
                 self._forget(upgrade=True)
                 raise Problem("starting", self.t("twitch.new_permissions_needed"))
             self.checked = time.monotonic() + CHECK
@@ -277,8 +337,10 @@ class Twitch(Plugin):
                 raise Problem("limited", self.t("twitch.too_many_requests"))
             if status >= 400:
                 key = (refused or {}).get(status)
-                raise RuntimeError(self.t(key) if key else (body or {}).get("message")
-                                   or self.t("twitch.too_many_requests" if status == 429 else "twitch.twitch_refused"))
+                refusal = RuntimeError(self.t(key) if key else (body or {}).get("message")
+                                       or self.t("twitch.too_many_requests" if status == 429 else "twitch.twitch_refused"))
+                refusal.status = status
+                raise refusal
             return body
 
     async def _optional(self, path, **params):
@@ -288,7 +350,13 @@ class Twitch(Plugin):
             return None
 
     async def poll(self):
-        if not self.token or time.monotonic() < self.due:
+        if not self.token:
+            return None
+        if self.task.done() and self._events_wanted():
+            self._begin()
+        elif self.listening:
+            await self._follow_chat()
+        if time.monotonic() < self.due:
             return None
         self.due = time.monotonic() + INTERVAL - 1
         try:
@@ -305,21 +373,43 @@ class Twitch(Plugin):
     async def _read(self):
         me = {"broadcaster_id": await self._me()}
         streams = (await self._call("GET", "/streams", params={"user_id": me["broadcaster_id"]}))["data"]
+        stream = streams[0] if streams else None
+        if time.monotonic() >= self.slow_due or bool(stream) != self.live["live"]:
+            await self._read_slow(me, stream)
+        started = stamp(stream["started_at"]) if stream else None
+        minutes = max(int(time.time() - started), 0) // 60 if started else 0
+        viewers = stream["viewer_count"] if stream else 0
+        return {
+            **BLANK, **self.slow, "connected": True, "live": bool(stream), "viewers": viewers, "started": started,
+            "uptime": f"{minutes // 60}:{minutes % 60:02d}" if started else None, "events": self.listening,
+            "moderate": self.moderate, "trend": self._trend(viewers if stream else None),
+        }
+
+    async def _read_slow(self, me, stream):
+        # Names, modes and counts, which Twitch also sends as events: asking for them with every viewer count would be 6 requests instead of 1.
         channel = (await self._call("GET", "/channels", params=me))["data"][0]
         followers = (await self._call("GET", "/channels/followers", params=me))["total"]
         chat = (await self._call("GET", "/chat/settings", params=me))["data"][0]
         shield = await self._optional("/moderation/shield_mode", **me, moderator_id=me["broadcaster_id"])
-        stream = streams[0] if streams else None
-        started = stamp(stream["started_at"]) if stream else None
-        minutes = max(int(time.time() - started), 0) // 60 if started else 0
-        return {
-            **BLANK, "connected": True, "live": bool(stream), "viewers": stream["viewer_count"] if stream else 0,
-            "title": channel["title"], "game": channel["game_name"], "started": started,
-            "uptime": f"{minutes // 60}:{minutes % 60:02d}" if started else None,
-            "followers": followers, **{key: bool(chat[name]) for key, name in MODES.items()},
-            "shield": bool(shield["is_active"]) if shield else None, "events": self.listening,
+        self.slow = {
+            "title": channel["title"], "game": channel["game_name"], "followers": followers,
+            **{key: bool(chat[name]) for key, name in MODES.items()}, "shield": bool(shield["is_active"]) if shield else None,
             **self._ads(await self._optional("/channels/ads", **me) if stream else None),
         }
+        self.slow_due = time.monotonic() + SLOW
+
+    def _trend(self, viewers):
+        now = time.monotonic()
+        if viewers is None:
+            self.trend, self.trend_at = [], 0
+        elif now >= self.trend_at:
+            self.trend, self.trend_at = [*self.trend, viewers][-TREND_KEPT:], now + TREND_EVERY
+        return self.trend
+
+    def _set(self, **values):
+        self.slow, self.live = {**self.slow, **values}, {**self.live, **values}
+        if self.live["connected"]:
+            self.publish(self.live)
 
     def _ads(self, ads):
         due = stamp((ads or {}).get("next_ad_at"))
@@ -350,7 +440,7 @@ class Twitch(Plugin):
             raise RuntimeError(self.t("twitch.youre_not_live"))
 
     def _reread(self):
-        self.due = 0
+        self.due = self.slow_due = 0
         self.refresh()
 
     async def categories(self, req):
@@ -366,7 +456,7 @@ class Twitch(Plugin):
 
     async def _listen(self):
         wait = BACKOFF
-        while self.task is asyncio.current_task():
+        while self.task is asyncio.current_task() and self._events_wanted():
             ws = old = None
             try:
                 await self._check()
@@ -379,14 +469,16 @@ class Twitch(Plugin):
                     data = json.loads(msg.data)
                     kind, session = data["metadata"]["message_type"], (data.get("payload") or {}).get("session") or {}
                     if kind == "session_welcome":
-                        limit = session.get("keepalive_timeout_seconds") or limit
+                        limit, self.session = session.get("keepalive_timeout_seconds") or limit, session["id"]
                         if old:
                             await self._drain(old)
                             old = None
                         else:
-                            await self._subscribe(session["id"], me)
+                            self.joined = []
+                            await self._subscribe(SUBS, me)
                         wait = BACKOFF
                         self._listening(True)
+                        await self._follow_chat()
                     elif kind == "session_reconnect":
                         old, ws = ws, await self.http.ws_connect(session["reconnect_url"])
                     elif kind == "notification":
@@ -394,6 +486,11 @@ class Twitch(Plugin):
                     elif kind == "revocation":
                         break
                     await self._check()
+                    if time.monotonic() >= self.look:
+                        self.look = time.monotonic() + LOOK_EVERY
+                        if not self._events_wanted():
+                            break
+                        await self._follow_chat()
             except (Problem, RuntimeError, aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, KeyError) as e:
                 print(f"twitch: events connection lost ({type(e).__name__})", flush=True)
             finally:
@@ -406,15 +503,51 @@ class Twitch(Plugin):
             await asyncio.sleep(wait)
             wait = min(wait * 2, 60)
 
-    async def _subscribe(self, session, me):
-        for kind, (version, keys) in SUBS.items():
+    def _uses(self, *words):
+        usage = getattr(self.host, "usage", None)
+        return usage is None or usage.everything or usage.editing() or bool(set(words) & (usage.types | usage.words))
+
+    def _events_wanted(self):
+        banners = self.config.get("banners")
+        usage = getattr(self.host, "usage", None)
+        return banners is None or bool(banners) or usage is None or usage.wants(self)
+
+    async def _subscribe(self, kinds, me):
+        made = []
+        for kind, (version, keys) in kinds.items():
             try:
-                await self._call("POST", "/eventsub/subscriptions", json={
+                body = await self._call("POST", "/eventsub/subscriptions", json={
                     "type": kind, "version": version, "condition": {key: me for key in keys},
-                    "transport": {"method": "websocket", "session_id": session},
+                    "transport": {"method": "websocket", "session_id": self.session},
                 })
+                made += [sub["id"] for sub in body["data"]]
             except RuntimeError as e:
                 print(f"twitch: no {kind} events ({e})", flush=True)
+        return made
+
+    async def _follow_chat(self):
+        # The chat of a busy channel is the heaviest thing Twitch sends, so it only comes while a page shows it.
+        async with self.joining:
+            wanted = self._uses("twitch.chat", "twitch_chat")
+            if wanted == bool(self.joined) and not self.leaving or not self.session:
+                return
+            try:
+                if joined := self.joined:
+                    self.leaving = True
+                    while joined:
+                        try:
+                            await self._call("DELETE", "/eventsub/subscriptions", params={"id": joined[0]})
+                        except RuntimeError as e:
+                            if getattr(e, "status", 0) != 404:
+                                raise
+                        joined.pop(0)
+                    self.lines = []
+                    self.publish([], part="chat")
+                self.leaving = False
+                if wanted:
+                    self.joined = await self._subscribe(CHAT_SUBS, await self._me())
+            except (Problem, RuntimeError, aiohttp.ClientError, asyncio.TimeoutError, OSError) as e:
+                print(f"twitch: chat not updated ({type(e).__name__})", flush=True)
 
     async def _drain(self, old):
         try:
@@ -441,8 +574,14 @@ class Twitch(Plugin):
             self.seen.append(meta["message_id"])
         kind, event = meta.get("subscription_type") or "", (data.get("payload") or {}).get("event") or {}
         try:
-            if kind.startswith("channel.chat."):
+            if kind in CHAT_SUBS:
                 self._chat(kind, event)
+            elif kind == "channel.update":
+                self._set(title=event["title"], game=event["category_name"])
+            elif kind == "channel.chat_settings.update":
+                self._set(**{key: bool(event[name]) for key, name in MODES.items()})
+            elif kind.startswith("channel.shield_mode."):
+                self._set(shield=kind.endswith("begin"))
             else:
                 self._event(kind, event)
         except Exception as e:
@@ -456,6 +595,8 @@ class Twitch(Plugin):
         name = e.get("user_name") or self.t("twitch.someone")
         if kind == "channel.follow":
             self._show("follow", "user-add", self.t("twitch.name_followed", name=name))
+            if self.live["followers"] is not None and e.get("user_id"):
+                self._set(followers=self.live["followers"] + 1)
         elif kind == "channel.subscribe":
             if not e.get("is_gift"):
                 self._show("sub", "star", self.t("twitch.name_subscribed", name=name))
@@ -508,8 +649,11 @@ class Twitch(Plugin):
             text, color = (e.get("message") or {}).get("text") or "", e.get("color") or ""
             if text.startswith("\x01ACTION"):
                 text = text[7:].strip("\x01 ")
+            bits = (e.get("cheer") or {}).get("bits")
             self.lines = (self.lines + [{"id": e.get("message_id"), "user": e.get("chatter_user_id"), "name": e.get("chatter_user_name") or "",
-                                         "color": color if COLOR.fullmatch(color) else "", "text": text}])[-CHAT_KEPT:]
+                                         "color": color if COLOR.fullmatch(color) else "", "text": text[:500],
+                                         "tag": self.t("twitch.bits", count=bits) if bits else ""}])[-CHAT_KEPT:]
+            self.fresh += 1
         elif kind == "channel.chat.message_delete":
             self.lines = [line for line in self.lines if line["id"] != e.get("message_id")]
         elif kind == "channel.chat.clear_user_messages":
@@ -517,10 +661,11 @@ class Twitch(Plugin):
         elif kind == "channel.chat.clear":
             self.lines = []
         if not self.timer:
-            self.timer = asyncio.get_running_loop().call_later(max(self.sent + CHAT_EVERY - time.monotonic(), 0), self._flush)
+            self.timer = asyncio.get_running_loop().call_later(max(self.sent + self.pause - time.monotonic(), 0), self._flush)
 
     def _flush(self):
         self.timer, self.sent = None, time.monotonic()
+        self.pause, self.fresh = CHAT_EVERY * (2 if self.fresh > CHAT_BUSY else 1), 0
         self.publish(self.lines, part="chat")
 
     @action("marker", "twitch.add_a_stream_marker", icon="bookmark")
@@ -546,8 +691,7 @@ class Twitch(Plugin):
         self._need_live()
         ads = (await self._call("POST", "/channels/ads/schedule/snooze", params={"broadcaster_id": await self._me()},
                                 refused={400: "twitch.no_ad_to_snooze", 429: "twitch.no_snooze_left"}))["data"][0]
-        self.live = {**self.live, **self._ads(ads)}
-        self.publish(self.live)
+        self._set(**self._ads(ads))
 
     @action("chat", "twitch.send_a_chat_message", icon="chat", fields=[field("text", "twitch.message")])
     async def chat(self, text=""):
@@ -557,6 +701,20 @@ class Twitch(Plugin):
         sent = (await self._call("POST", "/chat/messages", json={"broadcaster_id": me, "sender_id": me, "message": str(text)}))["data"][0]
         if not sent.get("is_sent"):
             raise RuntimeError((sent.get("drop_reason") or {}).get("message") or self.t("twitch.twitch_refused"))
+
+    @action("moderate", "twitch.moderate", icon="shield", hidden=True, fields=[
+        field("what", "twitch.moderate"), field("message", "twitch.message"), field("user", "twitch.channel"),
+    ])
+    async def moderation(self, what="", message="", user=""):
+        me = await self._me()
+        ids = {"broadcaster_id": me, "moderator_id": me}
+        if what == "delete" and message:
+            await self._call("DELETE", "/moderation/chat", params={**ids, "message_id": str(message)})
+            self._chat("channel.chat.message_delete", {"message_id": message})
+        elif what in ("timeout", "ban") and str(user).isdigit():
+            await self._call("POST", "/moderation/bans", params=ids, json={
+                "data": {"user_id": str(user), **({"duration": TIMEOUT_SECONDS} if what == "timeout" else {})}})
+            self._chat("channel.chat.clear_user_messages", {"target_user_id": user})
 
     @action("announce", "twitch.send_an_announcement", icon="megaphone", fields=[
         field("text", "twitch.message"),
@@ -580,8 +738,7 @@ class Twitch(Plugin):
         me = await self._me()
         chat = (await self._call("PATCH", "/chat/settings", params={"broadcaster_id": me, "moderator_id": me},
                                  json={MODES[mode]: not self.live[mode]}))["data"][0]
-        self.live = {**self.live, **{key: bool(chat[name]) for key, name in MODES.items()}}
-        self.publish(self.live)
+        self._set(**{key: bool(chat[name]) for key, name in MODES.items()})
 
     @action("shield", "twitch.turn_shield_mode_on_or_off", icon="shield", active="twitch.shield")
     async def shield(self):
@@ -590,20 +747,17 @@ class Twitch(Plugin):
         me = await self._me()
         now = (await self._call("PUT", "/moderation/shield_mode", params={"broadcaster_id": me, "moderator_id": me},
                                 json={"is_active": not self.live["shield"]}))["data"][0]
-        self.live = {**self.live, "shield": bool(now["is_active"])}
-        self.publish(self.live)
+        self._set(shield=bool(now["is_active"]))
 
     @action("title", "twitch.change_the_stream_title", icon="type", fields=[field("title", "twitch.title")])
     async def title(self, title=""):
         if not str(title).strip():
             raise ValueError(self.t("twitch.type_a_title"))
         await self._call("PATCH", "/channels", params={"broadcaster_id": await self._me()}, json={"title": str(title).strip()})
-        self.live = {**self.live, "title": str(title).strip()}
-        self.publish(self.live)
+        self._set(title=str(title).strip())
 
     @action("category", "twitch.change_the_category", icon="gamepad", fields=[
-        field("search", "twitch.search", help="twitch.search_help"),
-        field("game", "twitch.category", kind="remote", url="/p/twitch/categories?query={search}"),
+        field("game", "twitch.category", kind="remote", url="/p/twitch/categories?query={query}", min_chars=0),
     ])
     async def change_category(self, game="", search=""):
         if not str(game).strip():
@@ -664,6 +818,10 @@ class Twitch(Plugin):
 
     def stream_deck(self, w, wide, high):
         state, keys = self.host.state, wide * high
+        if w.get("type") == "twitch.live":
+            return keyart.away("twitch") if not self.live["connected"] else {"faces": [
+                {"t": "words", "text": str(self.live["viewers"]), "top": self.t("twitch.viewers"), "icon": "eye"} if self.live["live"]
+                else {"t": "words", "text": self.t("twitch.off_air"), "icon": "twitch"}]}
         if w.get("type") == "twitch.chat":
             lines = (state.get("twitch_chat") or [])[-keys:]
             if not lines:

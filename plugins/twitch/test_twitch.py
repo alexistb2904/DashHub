@@ -18,12 +18,13 @@ sys.path.insert(0, str(HERE.parents[1] / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 from dashhub import i18n  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("twitch_plugin", HERE / "plugin.py")
-tw = importlib.util.module_from_spec(spec)
+spec = importlib.util.spec_from_file_location("twitch_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
+tw = sys.modules["twitch_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tw)
 
 SECRETS = ("tok-secret-1", "tok-secret-2", "tok-secret-3", "ref-secret-1", "ref-secret-2", "ref-secret-3")
 OLD_SCOPES = tw.SCOPES.split()[:5]
+ALL = {**tw.SUBS, **tw.CHAT_SUBS}
 REDEMPTION = "channel.channel_points_custom_reward_redemption.add"
 
 
@@ -34,9 +35,9 @@ class FakeTwitch:
         self.refreshable = {"ref-secret-1": ("tok-secret-2", "ref-secret-2"), "ref-secret-2": ("tok-secret-3", "ref-secret-3")}
         self.calls, self.limit, self.live, self.fail = [], False, True, {}
         self.chat = {"slow_mode": False, "emote_mode": False, "follower_mode": True, "subscriber_mode": False}
-        self.scopes, self.validations, self.shield, self.poll = tw.SCOPES.split(), 0, False, "ACTIVE"
+        self.scopes, self.validations, self.shield, self.poll = f"{tw.SCOPES} {tw.MODERATION}".split(), 0, False, "ACTIVE"
         self.subs, self.blocked, self.sockets, self.attempts, self.keepalive, self.down, self.sent = [], set(), [], [], 30, False, 0
-        self.port = 0
+        self.port, self.dropped = 0, []
 
     async def device(self, req):
         self.devices.append(dict(await req.post()))
@@ -116,7 +117,9 @@ class FakeTwitch:
             return web.json_response({"data": [{"id": "c1"}]}, status=202)
         if route == ("POST", "/chat/messages"):
             return web.json_response({"data": [{"message_id": "m1", "is_sent": True}]})
-        if route in (("PATCH", "/channels"), ("DELETE", "/raids"), ("POST", "/chat/announcements"), ("POST", "/chat/shoutouts")):
+        if route == ("DELETE", "/eventsub/subscriptions"):
+            self.dropped.append(req.query["id"])
+        if route in (("DELETE", "/eventsub/subscriptions"), ("DELETE", "/moderation/chat"), ("PATCH", "/channels"), ("DELETE", "/raids"), ("POST", "/chat/announcements"), ("POST", "/chat/shoutouts")):
             return web.Response(status=204)
         return web.json_response({"data": [{}]})
 
@@ -154,6 +157,11 @@ class FakeTwitch:
 class Host:
     def __init__(self, http):
         self.state, self.data, self.http, self.notes, self.sets = {}, Path(os.environ["DASHHUB_DATA"]), http, [], {}
+        self.settings = {"port": 4545}
+
+    async def set_config(self, pid, values):
+        self.plugin.config = {**self.plugin.config, **values}
+        await self.plugin.configure()
 
     def set_state(self, key, value):
         if self.state.get(key) != value:
@@ -170,7 +178,10 @@ class Host:
 class Request(dict):
     def __init__(self, query="", role="control"):
         super().__init__(role=role)
-        self.query = {"query": query}
+        self.query, self.remote, self.headers, self.form = {"query": query}, "127.0.0.1", {}, {}
+
+    async def post(self):
+        return self.form
 
 
 async def until(check, seconds=5):
@@ -190,6 +201,49 @@ async def refuses(call, kind, word):
     raise AssertionError(f"no error with {word}")
 
 
+async def moved(call):
+    try:
+        await call
+    except web.HTTPSeeOther as e:
+        return e.location
+    raise AssertionError("no redirect")
+
+
+async def setup_pages(plugin, host, fake):
+    host.plugin = plugin
+    page = await plugin.setup_get(Request())
+    assert "Connected" in page.text and "Application Integration" in page.text and "http://localhost" in page.text and "Sign in again" in page.text
+    assert "frame-ancestors 'none'" in page.headers["Content-Security-Policy"] and page.headers["Cache-Control"] == "no-store"
+    assert not any(secret in page.text for secret in SECRETS)
+    away = Request()
+    away.remote = "192.168.1.9"
+    await refuses(plugin.setup_get(away), web.HTTPForbidden, "")
+    foreign = Request()
+    foreign.headers, foreign.form = {"Sec-Fetch-Site": "cross-site"}, {"do": "again"}
+    await refuses(plugin.setup_post(foreign), web.HTTPForbidden, "")
+    assert plugin.token
+    wrong = Request()
+    wrong.form = {"do": "save", "client_id": "<script>"}
+    assert (await moved(plugin.setup_post(wrong))).endswith("?error=client_id") and plugin.token
+    part = Request()
+    part.query = {"part": "main", "error": "client_id"}
+    text = (await plugin.setup_get(part)).text
+    assert not text.startswith("<!doctype") and "Copy it again" in text
+    kept = plugin.token
+    plugin.token, plugin.problem, plugin.code, plugin.link = None, "signin", "WDJB-MJHT", tw.ACTIVATE + "?device-code=WDJB-MJHT"
+    text = (await plugin.setup_get(Request())).text
+    assert "WDJB-MJHT</span>" in text and "https://www.twitch.tv/activate?device-code=WDJB-MJHT" in text
+    plugin.token, plugin.problem = kept, "ready"
+
+
+def same_front():
+    shared = {}
+    for name in ("twitch", "kick", "youtube"):
+        text = (HERE.parent / name / "widget.js").read_text("utf-8")
+        shared[name] = (text[text.index("// From here"):text.index("// End of the shared part.")], (HERE.parent / name / "widget.css").read_text("utf-8"))
+    assert shared["twitch"] == shared["kick"] == shared["youtube"], "the live card and the chat are the same code in the three extensions"
+
+
 async def main():
     fake = FakeTwitch()
     app = web.Application()
@@ -205,6 +259,7 @@ async def main():
     port = site._server.sockets[0].getsockname()[1]
     tw.API, tw.AUTH, tw.EVENTS = f"http://127.0.0.1:{port}/helix", f"http://127.0.0.1:{port}/oauth2", f"http://127.0.0.1:{port}/ws"
     tw.INTERVAL, tw.RETRY, tw.BACKOFF, tw.SLACK, tw.CHAT_EVERY = 0, 0.05, 0.05, 0.1, 0.2
+    tw.SLOW, tw.LOOK_EVERY = 0, 0.1
     session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8))
     host = Host(session)
     state = lambda: host.state["twitch"]  # noqa: E731
@@ -228,22 +283,22 @@ async def main():
 
     plugin = tw.Twitch(host, HERE)
     await plugin.start()
-    assert plugin.problem == "setup" and "Client ID" in plugin.status() and state() == tw.BLANK
+    assert plugin.problem == "setup" and "http://localhost:4545/p/twitch/setup" in plugin.status()[1] and state() == tw.BLANK
     assert await plugin.poll() is None and not fake.attempts
 
     fake.blocked = {REDEMPTION}
     plugin.config = {"client_id": "cid"}
     await plugin.configure()
     await until(lambda: plugin.problem == "signin" and fake.pending)
-    assert "https://www.twitch.tv/activate" in plugin.status() and "WDJB-MJHT" in plugin.status()
-    assert fake.devices == [{"client_id": "cid", "scopes": tw.SCOPES}] and not fake.attempts
+    assert "https://www.twitch.tv/activate" in plugin.status()[1] and "WDJB-MJHT" in plugin.status()[1]
+    assert fake.devices == [{"client_id": "cid", "scopes": f"{tw.SCOPES} {tw.MODERATION}"}] and not fake.attempts
     fake.approved = True
     await until(lambda: plugin.problem == "connecting")
     assert json.loads(file.read_text("utf-8"))["refresh_token"] == "ref-secret-1"
 
-    await until(lambda: plugin.listening)
+    await until(lambda: plugin.listening and len(fake.subs) == len(ALL) - 1)
     subs = {s["type"]: s for s in fake.subs}
-    assert set(subs) == set(tw.SUBS) - {REDEMPTION} and len(fake.subs) == len(tw.SUBS) - 1 and len(fake.sockets) == 1
+    assert set(subs) == set(ALL) - {REDEMPTION} and len(fake.sockets) == 1
     assert all(s["transport"] == {"method": "websocket", "session_id": "session-1"} for s in fake.subs)
     assert subs["channel.follow"]["version"] == "2" and subs["channel.follow"]["condition"] == {"broadcaster_user_id": "42", "moderator_user_id": "42"}
     assert subs["channel.hype_train.begin"]["version"] == "2" and subs["channel.hype_train.end"]["version"] == "2"
@@ -256,7 +311,7 @@ async def main():
     await tick(plugin)
     s = state()
     assert s["connected"] and s["live"] is True and s["viewers"] == 12 and s["title"] == "Hello" and s["game"] == "Chess"
-    assert s["started"] == 1796378400 and s["followers"] == 99 and plugin.status() is None
+    assert s["started"] == 1796378400 and s["followers"] == 99 and plugin.status()[0] == "ok" and s["moderate"] is True and s["trend"] == [12]
     assert s["followers_only"] is True and s["slow"] is False and s["emote_only"] is False and s["subscribers_only"] is False
     assert re.fullmatch(r"\d+:\d\d", s["uptime"]) and s["shield"] is False and s["events"] is True
     assert s["next_ad"] == 1796380200 and s["ad_at"] == i18n.hour_minute(*time.localtime(1796380200)[3:5]) and s["snoozes"] == 2
@@ -318,6 +373,7 @@ async def main():
     assert plugin.raider == "900" and len(fake.attempts) == attempts and plugin.listening
     await refuses(lambda: plugin.test(kind="nope"), ValueError, "event")
 
+    fake.scopes = tw.SCOPES.split()
     assert chat() == []
     sets = host.sets["twitch_chat"]
     for n in range(30):
@@ -325,12 +381,12 @@ async def main():
                                                  "color": "#1E90FF", "message": {"text": f"line {n}"}})
     await until(lambda: len(chat()) == 30)
     assert host.sets["twitch_chat"] - sets <= 3
-    assert chat()[0] == {"id": "c0", "user": "8", "name": "Viewer", "color": "#1E90FF", "text": "line 0"} and chat()[-1]["text"] == "line 29"
+    assert chat()[0] == {"id": "c0", "user": "8", "name": "Viewer", "color": "#1E90FF", "text": "line 0", "tag": ""} and chat()[-1]["text"] == "line 29"
     for n in range(30, 60):
         await fake.send("channel.chat.message", {"message_id": f"c{n}", "chatter_user_id": "9", "chatter_user_name": "Viewer",
                                                  "color": "", "message": {"text": f"line {n}"}})
     await until(lambda: chat()[-1]["text"] == "line 59")
-    assert len(chat()) == 50 and chat()[0]["text"] == "line 10" and host.sets["twitch_chat"] - sets <= 6
+    assert len(chat()) == tw.CHAT_KEPT and chat()[0]["text"] == "line 20" and host.sets["twitch_chat"] - sets <= 6
     await fake.send("channel.chat.message", {"message_id": "me", "chatter_user_id": "9", "chatter_user_name": "Actor",
                                              "color": "red; background: url(x)", "message": {"text": "\x01ACTION waves\x01"}})
     await until(lambda: chat()[-1]["id"] == "me")
@@ -340,6 +396,18 @@ async def main():
     await fake.send("channel.chat.clear_user_messages", {"target_user_id": "9"})
     await until(lambda: chat()[-1]["id"] == "c29")
     assert {line["user"] for line in chat()} == {"7", "8"}
+    await fake.send("channel.chat.message", {"message_id": "bits", "chatter_user_id": "9", "chatter_user_name": "Fan", "cheer": {"bits": 500},
+                                             "message": {"text": "x" * 900}})
+    await until(lambda: chat()[-1]["id"] == "bits")
+    assert chat()[-1]["tag"] == "500 bits" and len(chat()[-1]["text"]) == 500
+    await plugin.moderation(what="delete", message="bits", user="9")
+    assert fake.last() == ("DELETE", "/moderation/chat", {"broadcaster_id": "42", "moderator_id": "42", "message_id": "bits"}, None)
+    await until(lambda: chat()[-1]["id"] != "bits")
+    await plugin.moderation(what="timeout", message="", user="7")
+    assert fake.last()[1:] == ("/moderation/bans", {"broadcaster_id": "42", "moderator_id": "42"}, {"data": {"user_id": "7", "duration": 600}})
+    await until(lambda: {line["user"] for line in chat()} == {"8"})
+    await plugin.moderation(what="ban", user="8")
+    assert fake.last()[3] == {"data": {"user_id": "8"}}
     assert plugin.redact("twitch_chat", chat()) == chat()
     await fake.send("channel.chat.clear", {})
     await until(lambda: chat() == [])
@@ -356,7 +424,7 @@ async def main():
 
     fake.keepalive = 0.3
     await fake.sockets[-1].close()
-    await until(lambda: len(fake.sockets) == 3 and len(fake.subs) == subscribed + len(tw.SUBS))
+    await until(lambda: len(fake.sockets) == 3 and len(fake.subs) == subscribed + len(ALL))
     assert fake.subs[-1]["transport"]["session_id"] == "session-3"
     for _ in range(3):
         await asyncio.sleep(0.2)
@@ -364,7 +432,7 @@ async def main():
     assert len(fake.sockets) == 3 and plugin.listening
     fake.keepalive = 30
     await until(lambda: len(fake.sockets) == 4, seconds=2)
-    await until(lambda: plugin.listening and len(fake.subs) == subscribed + 2 * len(tw.SUBS))
+    await until(lambda: plugin.listening and len(fake.subs) == subscribed + 2 * len(ALL))
     await event("channel.follow", {"user_name": "Again"}, "Again followed")
 
     fake.down, attempts = True, len(fake.attempts)
@@ -382,7 +450,7 @@ async def main():
 
     sockets, subscribed = len(fake.sockets), len(fake.subs)
     await fake.control("revocation")
-    await until(lambda: len(fake.sockets) == sockets + 1 and len(fake.subs) == subscribed + len(tw.SUBS) and plugin.listening)
+    await until(lambda: len(fake.sockets) == sockets + 1 and len(fake.subs) == subscribed + len(ALL) and plugin.listening)
     await event("channel.follow", {"user_name": "Renewed"}, "Renewed followed")
     await plugin.stop()
     await until(lambda: fake.sockets[-1].closed)
@@ -402,14 +470,14 @@ async def main():
     plugin.config = {"client_id": "cid"}
     await plugin.start()
     await until(lambda: plugin.problem == "signin")
-    assert plugin.upgrade and "permissions" in plugin.status() and "WDJB-MJHT" in plugin.status()
-    assert not file.exists() and plugin.token is None and len(fake.devices) == devices + 1 and fake.devices[-1]["scopes"] == tw.SCOPES
+    assert plugin.upgrade and "permissions" in plugin.status()[1] and "WDJB-MJHT" in plugin.status()[1]
+    assert not file.exists() and plugin.token is None and len(fake.devices) == devices + 1 and fake.devices[-1]["scopes"].startswith(tw.SCOPES)
     assert await plugin.poll() is None and len(fake.calls) == calls and state() == tw.BLANK
     await refuses(plugin.marker(), RuntimeError, "Sign in")
     fake.scopes, fake.approved = tw.SCOPES.split(), True
     await until(lambda: plugin.listening)
     await tick(plugin)
-    assert state()["connected"] and plugin.status() is None and not plugin.upgrade
+    assert state()["connected"] and plugin.status()[0] == "ok" and not plugin.upgrade and not state()["moderate"]
 
     fake.valid.clear()
     await tick(plugin)
@@ -540,7 +608,7 @@ async def main():
 
     fake.limit = True
     await tick(plugin)
-    assert plugin.problem == "limited" and state() == tw.BLANK and "slow down" in plugin.status()
+    assert plugin.problem == "limited" and state() == tw.BLANK and "slow down" in plugin.status()[1]
     count = len(fake.calls)
     assert await plugin.poll() is None and len(fake.calls) == count
     fake.limit, plugin.due = False, 0
@@ -549,7 +617,7 @@ async def main():
 
     api, tw.API = tw.API, "http://127.0.0.1:9/helix"
     await tick(plugin)
-    assert plugin.problem == "offline" and state()["viewers"] is None and state()["live"] is None and "internet" in plugin.status()
+    assert plugin.problem == "offline" and state()["viewers"] is None and state()["live"] is None and "internet" in plugin.status()[1]
     tw.API = api
     await tick(plugin)
     assert state()["connected"] and plugin.listening
@@ -568,12 +636,68 @@ async def main():
     await until(lambda: plugin.listening and len(fake.sockets) == sockets + 1)
     assert state()["connected"]
 
+    tw.SLOW = 120
+    await tick(plugin)
+    count = len(fake.calls)
+    await tick(plugin)
+    assert [c[1] for c in fake.calls[count:]] == ["/streams"] and state()["followers"] == 99
+    await fake.send("channel.update", {"title": "Told by Twitch", "category_name": "Go"})
+    await until(lambda: state()["title"] == "Told by Twitch" and state()["game"] == "Go")
+    await tick(plugin)
+    assert state()["title"] == "Told by Twitch" and state()["game"] == "Go"
+    await fake.send("channel.chat_settings.update", {"slow_mode": True, "emote_mode": True, "follower_mode": False, "subscriber_mode": False})
+    await until(lambda: state()["emote_only"] is True)
+    await fake.send("channel.shield_mode.begin", {})
+    await until(lambda: state()["shield"] is True)
+    await event("channel.follow", {"user_id": "5", "user_name": "Counted"}, "Counted followed")
+    assert state()["followers"] == 100
+
+    class Usage:
+        everything, types, words = False, {"twitch.live"}, set()
+
+        def editing(self):
+            return False
+
+        def wants(self, _):
+            return True
+
+    host.usage = Usage()
+    await tick(plugin)
+    assert len(fake.dropped) == len(tw.CHAT_SUBS) and not plugin.joined and plugin.listening
+    subscribed = len(fake.subs)
+    host.usage.types = {"twitch.chat"}
+    await tick(plugin)
+    assert [sub["type"] for sub in fake.subs[subscribed:]] == list(tw.CHAT_SUBS)
+
+    gone, call = plugin.joined[0], plugin._call
+
+    async def shaky(method, path, **kw):
+        if method == "DELETE" and len(plugin.joined) == 2:
+            raise asyncio.TimeoutError
+        if method == "DELETE" and kw["params"]["id"] == gone:
+            fake.fail = {("DELETE", "/eventsub/subscriptions"): 404}
+        try:
+            return await call(method, path, **kw)
+        finally:
+            fake.fail = {}
+
+    plugin._call, host.usage.types = shaky, {"twitch.live"}
+    await tick(plugin)
+    assert len(plugin.joined) == 2
+    plugin._call, host.usage.types = call, {"twitch.chat"}
+    subscribed = len(fake.subs)
+    await tick(plugin)
+    assert [sub["type"] for sub in fake.subs[subscribed:]] == list(tw.CHAT_SUBS)
+    del host.usage
+
+    await setup_pages(plugin, host, fake)
+
     fake.valid.clear()
     fake.approved, devices = False, len(fake.devices)
     await tick(plugin)
     assert state() == tw.BLANK and not file.exists() and plugin.token is None
     await until(lambda: plugin.problem == "signin" and fake.sockets[-1].closed)
-    assert len(fake.devices) == devices + 1 and not plugin.upgrade and "permissions" not in plugin.status()
+    assert len(fake.devices) == devices + 1 and not plugin.upgrade and "permissions" not in plugin.status()[1]
     sets = dict(host.sets)
     await plugin.stop()
     await asyncio.sleep(0.1)
@@ -585,14 +709,15 @@ async def main():
     declared = plugin.declared("action")
     assert not any(meta["short"] for meta, _ in declared.values())
     assert set(declared) == {"marker", "clip", "ad", "snooze_ad", "chat", "announce", "chat_mode", "shield", "title", "category",
-                             "shoutout", "raid", "cancel_raid", "poll", "end_poll", "test"}
-    assert {w["type"] for w in tw.Twitch.widgets} == {"twitch.events", "twitch.chat"}
+                             "shoutout", "raid", "cancel_raid", "poll", "end_poll", "test", "moderate"}
+    assert {w["type"] for w in tw.Twitch.widgets} == {"twitch.live", "twitch.events", "twitch.chat"}
 
     assert not any(secret in json.dumps([host.state, host.notes]) for secret in SECRETS)
     await session.close()
     await runner.cleanup()
 
 
+same_front()
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
     asyncio.run(main())

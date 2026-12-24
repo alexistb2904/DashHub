@@ -1,0 +1,363 @@
+.lv-live {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+
+.lv-trend {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 45%;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2) 25%, #000 85%);
+}
+
+.lv-area {
+  fill: var(--accent-hi);
+  opacity: 0.1;
+}
+
+.lv-curve {
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.25;
+}
+
+.lv-top,
+.lv-label,
+.lv-stats,
+.lv-stat {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.lv-top {
+  justify-content: space-between;
+  color: var(--text-2);
+}
+
+.lv-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-pill.on {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.lv-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.lv-count {
+  color: var(--text);
+  font-size: 40px;
+  font-size: clamp(24px, min(26cqh, 22cqw), 140px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.lv-label {
+  gap: 6px;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.lv-title,
+.lv-game {
+  position: relative;
+  overflow: hidden;
+  font-size: calc(15px * var(--ts, 1));
+  line-height: 1.35;
+}
+
+.lv-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: none;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.lv-game {
+  flex: none;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lv-stats {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+.lv-stat {
+  gap: 6px;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.lv-stat b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lv-chat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lv-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.lv-scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 8px 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.lv-scroll ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-line {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: calc(17px * var(--ts, 1));
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.lv-line:active {
+  background: var(--raise);
+}
+
+.lv-paid {
+  margin: 3px 0;
+  border-radius: 8px;
+  background: var(--raise);
+}
+
+.lv-name {
+  color: var(--c, var(--accent-hi));
+  color: color-mix(in oklab, var(--c, var(--accent-hi)) 65%, var(--text));
+  font-weight: 600;
+}
+
+.lv-tag {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.lv-note {
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1.3;
+}
+
+.key.lv-write,
+.key.lv-latest {
+  flex-direction: row;
+  gap: 8px;
+  height: auto;
+  min-height: 48px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.key.lv-write {
+  position: relative;
+  inset: auto;
+  flex: none;
+  border-radius: 0;
+}
+
+.key.lv-latest {
+  inset: auto 0 8px;
+  width: max-content;
+  max-width: 94%;
+  padding: 6px 16px;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--on-accent);
+  margin-inline: auto;
+}
+
+.lv-sheet .sheet-title {
+  flex: none;
+  line-height: 48px;
+}
+
+.lv-said {
+  margin: 0;
+  overflow-y: auto;
+  color: var(--text-2);
+  font-size: calc(18px * var(--ts, 1));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lv-field {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(17px * var(--ts, 1));
+  caret-color: var(--accent-hi);
+}
+
+.lv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.key.lv-go {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-width: 120px;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.key.lv-send {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.key.lv-bad {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+@container (max-height: 205px) or (max-width: 220px) {
+  .lv-live {
+    padding: 10px 12px;
+  }
+
+  .lv-stats,
+  .lv-game {
+    display: none;
+  }
+
+  .lv-title {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container (max-height: 200px) or (max-width: 160px) {
+  .key.lv-write {
+    display: none;
+  }
+}
+
+@container (max-height: 160px) or (max-width: 160px) {
+  .lv-title,
+  .lv-note {
+    display: none;
+  }
+
+  .lv-line {
+    padding: 2px 6px;
+    font-size: calc(14px * var(--ts, 1));
+  }
+}
+
+@container (max-width: 130px) {
+  .lv-top > .icon {
+    display: none;
+  }
+}
+
+@container (max-height: 100px) or (max-width: 100px) {
+  .lv-label {
+    display: none;
+  }
+
+  .lv-live {
+    padding: 8px;
+  }
+}
+
+@container (min-width: 520px) {
+  .lv-line {
+    font-size: calc(19px * var(--ts, 1));
+  }
+}
+
+@container (min-width: 520px) and (min-height: 320px) {
+  .lv-live {
+    padding: 20px 24px;
+  }
+
+  .lv-pill,
+  .lv-label,
+  .lv-stat,
+  .lv-game {
+    font-size: calc(18px * var(--ts, 1));
+  }
+
+  .lv-title {
+    font-size: calc(22px * var(--ts, 1));
+  }
+}
