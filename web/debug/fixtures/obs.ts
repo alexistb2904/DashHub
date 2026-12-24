@@ -43,7 +43,19 @@ const make: MakeFixture = () => {
 	return {
 		state: {
 			obs: obs(SCENES, INPUTS),
-			obs_stats: { cpu: 6.4, memory: 418, fps: 60, frame_ms: 2.1, disk: 214.6, low_disk: false, bitrate: 6040, dropped: 12, dropped_pct: 0.02, dropping: 0, dropping_now: false },
+			obs_stats: {
+				cpu: 6.4,
+				memory: 418,
+				fps: 60,
+				frame_ms: 2.1,
+				disk: 214.6,
+				low_disk: false,
+				bitrate: 6040,
+				dropped: 12,
+				dropped_pct: 0.02,
+				dropping: 0,
+				dropping_now: false,
+			},
 			obs_time: { stream: "1:12:32", record: "00:40:02" },
 		},
 		long: {

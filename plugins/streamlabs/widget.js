@@ -1,6 +1,11 @@
 const { t, studio } = window.DashHub;
 
 studio.register("streamlabs", {
+  monitor: (s) => ({
+    off: { title: t("streamlabs.camera_off"), hint: t("streamlabs.camera_off_hint"), start: true },
+    missing: { title: t("streamlabs.camera_missing"), hint: t("streamlabs.camera_missing_hint") },
+    elsewhere: { title: t("streamlabs.camera_elsewhere"), hint: t("streamlabs.camera_elsewhere_hint") },
+  })[s.camera] ?? null,
   off: (s) => s?.status !== "auth" ? { title: t("streamlabs.not_connected"), hint: t("streamlabs.not_connected_hint") }
     : s.needs_token ? { title: t("streamlabs.api_token_missing"), hint: t("streamlabs.add_the_api_token") }
     : { title: t("streamlabs.api_token_refused"), hint: t("streamlabs.check_the_api_token") },

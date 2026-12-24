@@ -17,13 +17,14 @@ os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("obs_plugin", HERE / "plugin.py")
 obs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(obs)
+from dashhub.usage import Usage  # noqa: E402
 
 PASSWORD = "hunter2"
 PICTURE = b"\xff\xd8 a small picture"
 KINDS = {"Mic/Aux": "wasapi_input_capture", "Desktop": "wasapi_output_capture", "Clip": "ffmpeg_source",
          "Title": "text_gdiplus", "Chat box": "browser_source"}
 now = [1000.0]
-obs.time = types.SimpleNamespace(monotonic=lambda: now[0], time=time.time)
+obs.time = obs.shots.time = types.SimpleNamespace(monotonic=lambda: now[0], time=time.time)
 
 
 class Refuse(Exception):
@@ -456,7 +457,16 @@ async def main():
     assert shot.body == PICTURE and again.body == PICTURE and shot.content_type == "image/jpeg" and fake.shots == [("Game", "jpg", 320)]
     await plugin.shot_route(Request(view="source", source="Camera", w="9999"))
     await plugin.shot_route(Request(view="preview"))
-    assert fake.shots[1:] == [("Camera", "jpg", 1280), ("Game", "jpg", 480)]
+    assert fake.shots[1:] == [("Camera", "jpg", 1920), ("Game", "jpg", 480)]
+    now[0] += 0.02
+    live = dict(view="program", w="320", every="33")
+    fresh = await plugin.shot_route(Request(**live))
+    assert fake.shots[3:] == [("Game", "jpg", 320)], "real time gets a new picture each time"
+    same = await plugin.shot_route(Request(**live, seen=fresh.headers["X-Shot"]))
+    assert same.status == 204 and not same.body and len(fake.shots) == 4, "a picture the screen has is not sent again"
+    now[0] += 1
+    await asyncio.gather(*(plugin.shot_route(Request(**live)) for _ in range(3)))
+    assert len(fake.shots) == 5 and list(plugin.shots.taken) == [("Game", 320)], "several screens share one, the old ones are let go"
 
     assert json.loads((await plugin.levels_route(Request())).body) == {} and fake.subscribed == obs.EVENTS
     plugin.config["meters"] = True
@@ -499,6 +509,22 @@ async def main():
     await read()
     assert len(host.banners) == banners + 1 and feed().count("OBS is dropping frames") == 2
     plugin.config["banners"] = True
+
+    usage, before = Usage(types.SimpleNamespace(clients=(), running=(), hub=None, me=None)), dict(host.state)
+    host.usage, usage.everything, usage.types, usage.words = usage, False, {"obs.scenes"}, {"obs", "scene"}
+    now[0] += 60
+    fake.stream.update(outputDuration=3_800_000, outputSkippedFrames=120, outputTotalFrames=580)
+    await read()
+    assert feed().count("OBS is dropping frames") == 3 and host.banners[-1] == "OBS is dropping frames", "the alert needs no tile"
+    assert state("_stats") is before["obs_stats"] and state("_time") is before["obs_time"], "no tile shows the readings"
+    usage.types = {"obs.status"}
+    await plugin.poll()
+    assert state("_stats")["dropped"] == 120 and state("_time")["stream"] == "1:03:20", "the first tile has them at once"
+    usage.types, usage.words = set(), {"obs_time"}
+    now[0] += 1
+    await plugin.poll()
+    assert state("_time")["stream"] == "1:03:21", "a text that names the time follows it"
+    del host.usage
 
     await fake.output("Stream", "RECONNECTING")
     await until(lambda: state()["reconnecting"] and feed()[-1] == "The stream is reconnecting")

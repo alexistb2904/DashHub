@@ -1,6 +1,7 @@
-const { html, hooks, state, editing, registerWidget, run, t, locale } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, t, locale } = window.DashHub;
 
-const shown = (el) => Boolean(el) && !document.hidden && el.closest(".page")?.getAttribute("aria-hidden") !== "true";
+const covered = (el) => document.documentElement.dataset.covered && !el.closest(".saver");
+const shown = (el) => Boolean(el) && !document.hidden && !covered(el) && el.closest(".page")?.getAttribute("aria-hidden") !== "true";
 const number = (n, digits = 0) => Number(n || 0).toLocaleString(locale(), { maximumFractionDigits: digits });
 
 function register(id, about) {
@@ -73,13 +74,14 @@ function register(id, about) {
       if (!on) return setLevels({});
       let alive = true;
       let timer = 0;
+      const keep = (next) => alive && setLevels((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
       const read = async () => {
         if (shown(box.current)) {
           try {
             const answer = await fetch(`/p/${id}/levels`);
-            if (alive && answer.ok) setLevels(await answer.json());
+            if (alive && answer.ok) keep(await answer.json());
           } catch {
-            if (alive) setLevels({});
+            keep({});
           }
         }
         if (alive) timer = setTimeout(read, 200);
@@ -163,50 +165,73 @@ function register(id, about) {
   function Monitor({ w }) {
     const s = state.value[id];
     const box = hooks.useRef(null);
-    const last = hooks.useRef("");
     const [picture, setPicture] = hooks.useState("");
-    const live = Boolean(s?.connected) && !editing.value;
+    const away = s?.connected ? about.monitor(s) : null;
+    const on = Boolean(s?.connected) && !away && !editing.value;
     const source = w.source?.value ?? w.source ?? "";
     const view = w.view === "source" && !source ? "program" : w.view || "program";
+    const every = Number(w.every) ? Math.max(0.25, Number(w.every)) * 1000 : 1000 / (Number(w.fps) || 30);
     hooks.useEffect(() => {
-      if (!live) return;
+      if (!on) return;
       let alive = true;
-      let timer = 0;
-      const every = Math.max(0.25, Number(w.every) || 1) * 1000;
-      const read = async () => {
+      let asked = 0;
+      let drawn = 0;
+      let slot = 0;
+      let seen = "";
+      let changed = performance.now();
+      const timers = {};
+      const read = async (lane) => {
         let wait = 500;
         if (shown(box.current)) {
+          const turn = ++asked;
+          const fit = Math.min(1280, Math.ceil((box.current.clientWidth * Math.min(2, window.devicePixelRatio || 1)) / 160) * 160);
           wait = Math.max(every, 2000);
-          const width = Math.min(1280, Math.ceil((box.current.clientWidth * Math.min(2, window.devicePixelRatio || 1)) / 160) * 160);
           try {
-            const answer = await fetch(`/p/${id}/shot?view=${view}&source=${encodeURIComponent(source)}&w=${width}`);
-            if (alive && answer.ok) {
-              setPicture(URL.createObjectURL(await answer.blob()));
-              wait = every;
+            const answer = await fetch(`/p/${id}/shot?view=${view}&source=${encodeURIComponent(source)}&w=${Number(w.resolution) || fit}&every=${Math.round(every)}&seen=${seen}`);
+            if (answer.status === 200) {
+              const next = new Image();
+              next.src = URL.createObjectURL(await answer.blob());
+              // A slow screen would never finish a picture that the next one replaces.
+              await next.decode().catch((e) => {
+                URL.revokeObjectURL(next.src);
+                throw e;
+              });
+              if (alive && turn > drawn) {
+                drawn = turn;
+                seen = answer.headers.get("X-Shot") ?? "";
+                changed = performance.now();
+                setPicture(next.src);
+              } else URL.revokeObjectURL(next.src);
             }
-          } catch {
-            wait = Math.max(every, 2000);
-          }
+            if (answer.ok) {
+              const now = performance.now();
+              // A picture that has not moved for a second is looked at less often, until it moves again.
+              slot = Math.max(now, slot + (now - changed > 1000 ? Math.max(every, 100) : every));
+              wait = slot - now;
+            }
+          } catch {}
         }
-        if (alive) timer = setTimeout(read, wait);
+        if (alive) timers[lane] = setTimeout(read, wait, lane);
       };
-      read();
+      // Two at once, so the time on the network does not lower the rate.
+      read(0);
+      if (every < 200) timers[1] = setTimeout(read, every, 1);
       return () => {
         alive = false;
-        clearTimeout(timer);
+        Object.values(timers).forEach(clearTimeout);
       };
-    }, [live, view, source, w.every]);
-    hooks.useEffect(() => () => URL.revokeObjectURL(last.current), []);
+    }, [on, view, source, every, w.resolution]);
+    hooks.useEffect(() => () => URL.revokeObjectURL(picture), [picture]);
     if (!s?.connected) return off(s, "monitor");
     if (editing.value) return html`<${Empty} icon="monitor" title=${t("shared.studio_monitor")} hint=${t("shared.studio_monitor_hint")} />`;
+    if (away) {
+      const why = html`<${Empty} icon="camera" title=${away.title} hint=${away.hint} />`;
+      return away.start ? html`<${Key} class="studio-start" label=${away.title} onPress=${() => run(w, `${id}.virtualcam`, { mode: "start" })}>${why}<//>` : why;
+    }
     const label = view === "source" ? source : t(view === "preview" && s.preview ? "shared.studio_preview" : "shared.studio_program");
     return html`
       <div class="studio-monitor" ref=${box}>
-        ${picture && html`<img class="studio-picture" alt=${label} src=${picture}
-          onLoad=${() => {
-            if (last.current && last.current !== picture) URL.revokeObjectURL(last.current);
-            last.current = picture;
-          }} />`}
+        ${picture && html`<img class="studio-picture" alt=${label} src=${picture} />`}
         <span class="studio-tag" data-fit="0.8">${label}</span>
         ${s.streaming && html`<span class="studio-tag on live" data-fit="0.8">${t("shared.studio_live")}</span>`}
         ${s.recording && html`<span class="studio-tag on rec" data-fit="0.8">${t(s.paused ? "shared.studio_paused" : "shared.studio_recording")}</span>`}

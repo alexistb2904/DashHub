@@ -288,6 +288,11 @@
   background: var(--raise);
 }
 
+.studio-start {
+  position: absolute;
+  inset: 0;
+}
+
 .studio-picture {
   width: 100%;
   height: 100%;

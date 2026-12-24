@@ -25,7 +25,7 @@ MIC = "wasapi_input_capture_1"
 DESK = "wasapi_output_capture_1"
 SUBSCRIPTIONS = ("sceneSwitched", "sceneAdded", "sceneRemoved", "itemAdded", "itemRemoved", "itemUpdated", "streamingStatusChange",
                  "recordingStatusChange", "replayBufferStatusChange", "sourceUpdated", "audioSourceUpdated", "studioModeChanged",
-                 "collectionSwitched")
+                 "collectionSwitched", "runningChanged", "installStatusChanged")
 now, wall = [1000.0], [1_800_000_000.0]
 sl.time = types.SimpleNamespace(monotonic=lambda: now[0], time=lambda: wall[0])
 
@@ -46,6 +46,7 @@ class FakeStreamlabs:
         self.saved = False
         self.nested = True
         self.collection = "col_a"
+        self.camera = {"running": False, "outputType": 3, "outputSelection": "", "installStatus": "notPresent"}
         self.stats = {"CPU": 12.34, "bandwidth": None, "frameRate": 30.0, "numberDroppedFrames": 0, "percentageDroppedFrames": 0}
         self.texts, self.refreshed, self.opened = {}, [], []
 
@@ -135,6 +136,12 @@ class FakeStreamlabs:
         if method in ("startReplayBuffer", "stopReplayBuffer"):
             self.replay = "running" if method == "startReplayBuffer" else "offline"
             await self.event("StreamingService.replayBufferStatusChange", self.replay)
+            return None
+        if resource == "VirtualWebcamService" and method == "state":
+            return self.camera
+        if resource == "VirtualWebcamService" and method in ("start", "stop"):
+            self.camera["running"] = method == "start"
+            await self.event("VirtualWebcamService.runningChanged", self.camera["running"])
             return None
         if method == "saveReplay":
             self.saved = True
@@ -229,6 +236,31 @@ class FakeSocket:
             await ws.close(code=WSCloseCode.GOING_AWAY)
 
 
+async def monitor(plugin, fake, state):
+    sl.sys = types.SimpleNamespace(platform="win32")
+    sl.virtualcam = types.SimpleNamespace(picture=lambda width: b"%d wide" % width)
+    screen = types.SimpleNamespace(query={"w": "640", "every": "33"})
+    plugin._publish()
+    assert state()["camera"] == "missing" and state()["virtualcam"] is False
+    for call, error in ((plugin.virtualcam("start"), RuntimeError), (plugin.shot_route(screen), web.HTTPServiceUnavailable)):
+        try:
+            await call
+        except error:
+            continue
+        raise AssertionError("the camera is not installed")
+    await fake.event("VirtualWebcamService.installStatusChanged", "installed")
+    await until(lambda: state()["camera"] == "off")
+    await plugin.virtualcam("start")
+    await until(lambda: state()["camera"] == "on" and state()["virtualcam"])
+    shot = await plugin.shot_route(screen)
+    assert shot.body == b"640 wide" and shot.content_type == "image/jpeg"
+    await plugin.virtualcam("toggle")
+    await until(lambda: state()["camera"] == "off" and not fake.camera["running"])
+    for sl.sys.platform, plugin.config["host"] in (("linux", "127.0.0.1"), ("win32", "192.168.1.20")):
+        assert plugin._camera() == "elsewhere", "the camera is only on this Windows PC"
+    plugin.config["host"] = "127.0.0.1"
+
+
 class Host:
     def __init__(self):
         self.state, self.data, self.banners = {}, Path(os.environ["DASHHUB_DATA"]), []
@@ -310,6 +342,8 @@ async def main():
     assert s["previous"] == "" and s["reconnecting"] is False and "socket api token" in plugin.status().lower()
     await plugin.poll()
     assert state("_time") == {"stream": "00:00", "record": "00:00"}
+
+    await monitor(plugin, fake, state)
 
     fake.active = "scene_a"
     await fake.event("ScenesService.sceneSwitched", SCENES[0])

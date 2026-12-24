@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 import time
 from collections import deque
 from datetime import datetime
@@ -7,7 +8,7 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub import keyart, shots, virtualcam
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 
 MODES = [["toggle", "streamlabs.toggle"], ["start", "streamlabs.start"], ["stop", "streamlabs.stop"]]
@@ -20,7 +21,9 @@ EVENTS = [
     ("StreamingService", "replayBufferStatusChange"),
     ("SourcesService", "sourceUpdated"), ("AudioService", "audioSourceUpdated"), ("TransitionsService", "studioModeChanged"),
     ("SceneCollectionsService", "collectionSwitched"),
+    ("VirtualWebcamService", "runningChanged"), ("VirtualWebcamService", "installStatusChanged"),
 ]
+LOCAL = {"", "127.0.0.1", "localhost", "::1"}
 SOCKET = "wss://sockets.streamlabs.com"
 KINDS = ["follow", "subscription", "gift", "bits", "tip", "raid", "host", "superchat", "member", "warning"]
 SAMPLES = {
@@ -86,6 +89,7 @@ class Streamlabs(Plugin):
         dict(type="streamlabs.mixer", may=["streamlabs.set_volume", "streamlabs.mute"], label="streamlabs.mixer", icon="sliders", w=8, h=6, fields=[
             field("inputs", "streamlabs.sources_to_show", kind="remote", url="/p/streamlabs/inputs", multi=True, help="streamlabs.sources_to_show_help"),
         ]),
+        dict(type="streamlabs.monitor", may=["streamlabs.virtualcam"], label="streamlabs.monitor", icon="monitor", w=8, h=6, fields=shots.FIELDS),
         dict(type="streamlabs.events", may=[], label="streamlabs.streamlabs_alerts", icon="bell", w=6, h=6, fields=[], needs=["socket_token"]),
     ]
     stream_deck_support = {"streamlabs.scenes": "keys", "streamlabs.mixer": "keys", "streamlabs.status": "simple", "streamlabs.events": "simple"}
@@ -115,12 +119,14 @@ class Streamlabs(Plugin):
         self.since = {"stream": None, "record": None}
         self.read_at = 0
         self.samples = deque(maxlen=6)
+        self.stats = {}
         self.warned = {}
         self.feed_status = "none"
         self.eio = 3
         self.seen = deque(maxlen=50)
+        self.shots = shots.Shots(self._grab)
         self.live = {"scene": "", "previous": "", "scenes": [], "streaming": None, "recording": None, "replay": None, "studio": None,
-                     "reconnecting": None, "muted": {}, "volume": {}, "inputs": [], "visible": {}, "collection": ""}
+                     "reconnecting": None, "muted": {}, "volume": {}, "inputs": [], "visible": {}, "collection": "", "virtualcam": None, "camera": ""}
         self._offline("connecting")
         self.task = asyncio.create_task(self._keep())
         self.listener = asyncio.create_task(self._listen())
@@ -198,7 +204,8 @@ class Streamlabs(Plugin):
             "texts": (lambda: typed("text_"), "type"),
             "browsers": (lambda: typed("browser_source"), "globe"),
         }
-        return [("GET", name, self._lister(*spec)) for name, spec in lists.items()] + [("GET", "sources", self.sources_route)]
+        return [("GET", name, self._lister(*spec)) for name, spec in lists.items()] + [
+            ("GET", "sources", self.sources_route), ("GET", "shot", self.shot_route)]
 
     @staticmethod
     def _lister(names, icon):
@@ -209,6 +216,21 @@ class Streamlabs(Plugin):
     async def sources_route(self, req):
         scene = req.query.get("scene", "")
         return web.json_response([{"value": s, "label": s, "icon": "layers"} for (sc, s) in self.items if sc == scene])
+
+    async def shot_route(self, req):
+        if self._camera() != "on":
+            raise web.HTTPServiceUnavailable()
+        return await self.shots.answer(req)
+
+    async def _grab(self, _, width):
+        return await asyncio.to_thread(virtualcam.picture, width), "image/jpeg"
+
+    def _camera(self):
+        if sys.platform != "win32" or str(self.config.get("host") or "").strip() not in LOCAL:
+            return "elsewhere"
+        if self.live["virtualcam"]:
+            return "on"
+        return "missing" if self.live["camera"] == "notPresent" else "off"
 
     def _url(self):
         host = str(self.config.get("host") or "127.0.0.1").strip()
@@ -327,6 +349,8 @@ class Streamlabs(Plugin):
         studio = await self._optional("getModel", "TransitionsService")
         if studio is not None:
             live["studio"] = bool(studio.get("studioMode"))
+        camera = await self._optional("state", "VirtualWebcamService") or {}
+        live["virtualcam"], live["camera"] = camera.get("running"), camera.get("installStatus") or ""
         self.collections = {c["name"]: c["id"] for c in await self._optional("collections", "SceneCollectionsService") or []}
         live["collection"] = (await self._optional("activeCollection", "SceneCollectionsService") or {}).get("name") or ""
 
@@ -381,6 +405,10 @@ class Streamlabs(Plugin):
             live["replay"] = d in REPLAY_ON
         elif kind == "TransitionsService.studioModeChanged":
             live["studio"] = bool(d)
+        elif kind == "VirtualWebcamService.runningChanged":
+            live["virtualcam"] = bool(d)
+        elif kind == "VirtualWebcamService.installStatusChanged":
+            live["camera"] = str(d or "")
         elif kind == "SourcesService.sourceUpdated" and isinstance(d, dict) and d.get("audio") and d.get("name") in live["muted"]:
             live["muted"] = {**live["muted"], d["name"]: bool(d.get("muted"))}
             self.touched.add(d["name"])
@@ -406,11 +434,11 @@ class Streamlabs(Plugin):
     def _offline(self, problem):
         self.problem = problem
         self.samples.clear()
+        self.stats = {}
         self.since = {"stream": None, "record": None}
         self.live = {**self.live, "streaming": None, "recording": None, "replay": None, "studio": None, "reconnecting": None,
-                     "previous": "", "muted": {}, "volume": {}}
+                     "virtualcam": None, "previous": "", "muted": {}, "volume": {}}
         self._publish()
-        self.publish({}, part="stats")
         self._tick()
 
     def _publish(self):
@@ -422,7 +450,7 @@ class Streamlabs(Plugin):
             "previous": live["previous"] if ready else "",
             "streaming": live["streaming"], "recording": live["recording"], "paused": False if ready else None,
             "reconnecting": live["reconnecting"],
-            "replay": live["replay"], "studio": live["studio"],
+            "replay": live["replay"], "studio": live["studio"], "virtualcam": live["virtualcam"], "camera": self._camera(),
             "muted": live["muted"], "volume": live["volume"], "inputs": live["inputs"] if ready else [],
             "mixer": live["inputs"] if ready else [],
             "visible": live["visible"] if ready else {},
@@ -468,18 +496,26 @@ class Streamlabs(Plugin):
         recent = round(max(0, dropped - first[1]) / frames * 100, 1) if frames > 0 else 0
         limit = float(self.config.get("drop_alert") or 0)
         dropping = bool(limit and (live["streaming"] or live["recording"]) and recent > limit)
-        self.publish({
+        self.stats = {
             "cpu": round(float(stats.get("CPU") or 0), 1), "fps": round(fps),
             "dropped": dropped, "dropped_pct": round(float(stats.get("percentageDroppedFrames") or 0), 1),
             "bitrate": whole(stats.get("bandwidth")) if live["streaming"] else 0,
             "dropping": recent, "dropping_now": dropping,
-        }, part="stats")
+        }
+        self._tick()
         if dropping:
             self._warn("drops", "alert", self.t("streamlabs.is_dropping_frames"), self.t("streamlabs.frames_dropped_lately", n=max(1, round(recent))))
 
+    def _uses(self, *words):
+        usage = getattr(self.host, "usage", None)
+        return usage is None or usage.shows(self.id, *words)
+
     def _tick(self):
         now, ready = time.time(), self.problem == "ready"
-        self.publish({key: span(now - at if at else 0) if ready else "" for key, at in self.since.items()}, part="time")
+        if not ready or self._uses("streamlabs.status", "streamlabs_time"):
+            self.publish({key: span(now - at if at else 0) if ready else "" for key, at in self.since.items()}, part="time")
+        if not ready or self._uses("streamlabs.status", "streamlabs_stats"):
+            self.publish(self.stats, part="stats")
 
     def _warn(self, key, icon, title, body=""):
         now = time.monotonic()
@@ -729,6 +765,18 @@ class Streamlabs(Plugin):
     async def studio(self):
         self._connected()
         await self.call("disableStudioMode" if self.live["studio"] else "enableStudioMode", "TransitionsService")
+
+    @action("virtualcam", "streamlabs.virtual_camera", icon="camera", active="streamlabs.virtualcam", fields=[
+        field("mode", "streamlabs.what_to_do", kind="select", default="toggle", choices=MODES),
+    ])
+    async def virtualcam(self, mode="toggle"):
+        on = self.live["virtualcam"]
+        if not on and mode != "stop" and self.live["camera"] == "notPresent":
+            raise RuntimeError(self.t("streamlabs.camera_missing_hint"))
+        if self.ws is None or on is None:
+            raise RuntimeError(self.t("streamlabs.isnt_connected"))
+        if mode == "toggle" or (mode == "start") != on:
+            await self.call("stop" if on else "start", "VirtualWebcamService")
 
     @action("transition", "streamlabs.transition", icon="next")
     async def transition(self):

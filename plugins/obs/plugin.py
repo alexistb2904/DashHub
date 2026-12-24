@@ -15,7 +15,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub import keyart, shots
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 
 LOCAL = {"127.0.0.1", "localhost", "::1"}
@@ -107,8 +107,7 @@ class Obs(Plugin):
             field("view", "obs.what_to_show", kind="select", default="program",
                   choices=[["program", "obs.program"], ["preview", "obs.preview"], ["source", "obs.one_source"]]),
             field("source", "obs.source", kind="remote", url="/p/obs/views", help="obs.one_source_help"),
-            field("every", "obs.refresh_every", kind="select", default="1",
-                  choices=[["0.5", "obs.half_a_second"], ["1", "obs.one_second"], ["2", "obs.two_seconds"], ["5", "obs.five_seconds"]]),
+            *shots.FIELDS,
         ]),
         dict(type="obs.events", may=[], label="obs.history", icon="list", w=6, h=6, fields=[]),
     ]
@@ -120,7 +119,7 @@ class Obs(Plugin):
         preset("obs.dropped_frames", "pulse", "value", w=4, h=2, label="obs.dropped_frames", icon="pulse", text="obs.dropped_frames_text"),
         preset("obs.bitrate", "upload", "value", w=4, h=2, label="obs.bitrate", icon="upload", text="obs.bitrate_text"),
         preset("obs.disk_space", "disk", "value", w=4, h=2, label="obs.disk_space", icon="disk", text="obs.disk_space_text"),
-        preset("obs.preview_monitor", "monitor", "obs.monitor", w=8, h=6, view="preview", every="1"),
+        preset("obs.preview_monitor", "monitor", "obs.monitor", w=8, h=6, view="preview"),
         button("obs.mic", "mic", "obs.mic", icon_on="mic-off"),
         button("obs.go_live", "broadcast", "obs.stream", mode="toggle",
                keywords=["direct", "live", "go live", "stream", "streaming", "diffusion", "lancer le direct", "start stream"]),
@@ -151,9 +150,10 @@ class Obs(Plugin):
         self.metered = False
         self.meter_until = 0
         self.levels = {}
-        self.shots = {}
+        self.shots = shots.Shots(self._grab)
         self.read_at = 0
         self.samples = deque(maxlen=6)
+        self.stats = {}
         self.warned = {}
         self.clock = {"stream": None, "record": None}
         self.live = {"scene": "", "previous": "", "scenes": [], "streaming": None, "recording": None, "paused": None, "replay": None,
@@ -295,24 +295,14 @@ class Obs(Plugin):
         live, view = self.live, req.query.get("view")
         name = req.query.get("source") if view == "source" else live["preview"] if view == "preview" else ""
         name = name or live["scene"]
-        try:
-            width = max(160, min(1280, int(req.query.get("w") or 480)))
-        except ValueError:
-            width = 480
         if self.problem != "ready" or self.busy or not name:
             raise web.HTTPServiceUnavailable()
-        shot = self.shots.get((name, width))
-        if not shot or time.monotonic() - shot[0] > 0.4:
-            try:
-                data = (await self.call("GetSourceScreenshot", sourceName=name, imageFormat=self.image, imageWidth=width,
-                                        imageCompressionQuality=60)).get("imageData") or ""
-            except GONE:
-                raise web.HTTPNotFound() from None
-            if len(self.shots) > 8:
-                self.shots.clear()
-            shot = self.shots[(name, width)] = (time.monotonic(), base64.b64decode(data.split(",", 1)[-1]))
-        return web.Response(body=shot[1], content_type="image/jpeg" if self.image == "jpg" else "image/png",
-                            headers={"Cache-Control": "no-store"})
+        return await self.shots.answer(req, name)
+
+    async def _grab(self, name, width):
+        data = (await self.call("GetSourceScreenshot", sourceName=name, imageFormat=self.image, imageWidth=width,
+                                imageCompressionQuality=60)).get("imageData") or ""
+        return base64.b64decode(data.split(",", 1)[-1]), "image/jpeg" if self.image == "jpg" else "image/png"
 
     def _password(self):
         given = self.config.get("password") or ""
@@ -618,11 +608,11 @@ class Obs(Plugin):
     def _offline(self, problem):
         self.problem = problem
         self.samples.clear()
+        self.stats = {}
         self.clock = {"stream": None, "record": None}
         self.live = {**self.live, "streaming": None, "recording": None, "paused": None, "replay": None, "virtualcam": None,
                      "studio": None, "reconnecting": None, "preview": "", "previous": "", "muted": {}, "volume": {}}
         self._publish()
-        self.publish({}, part="stats")
         self._tick()
 
     def _publish(self):
@@ -672,9 +662,16 @@ class Obs(Plugin):
         self._publish()
         self._tick()
 
+    def _uses(self, *words):
+        usage = getattr(self.host, "usage", None)
+        return usage is None or usage.shows(self.id, *words)
+
     def _tick(self):
         ready = self.problem == "ready"
-        self.publish({key: span(self._elapsed(key)) if ready else "" for key in self.clock}, part="time")
+        if not ready or self._uses("obs.status", "obs_time"):
+            self.publish({key: span(self._elapsed(key)) if ready else "" for key in self.clock}, part="time")
+        if not ready or self._uses("obs.status", "obs_stats"):
+            self.publish(self.stats, part="stats")
 
     def _elapsed(self, key):
         at = self.clock[key]
@@ -698,7 +695,7 @@ class Obs(Plugin):
         limit = float(self.config.get("drop_alert") or 0)
         dropping = bool(limit and (live["streaming"] or live["recording"]) and recent[worst] > limit)
         disk = count(stats, "availableDiskSpace") / 1024
-        self.publish({
+        self.stats = {
             "cpu": round(count(stats, "cpuUsage"), 1), "memory": round(count(stats, "memoryUsage")),
             "fps": round(count(stats, "activeFps")), "frame_ms": round(count(stats, "averageFrameRenderTime"), 1),
             "disk": round(disk, 1), "low_disk": disk < LOW_DISK_GB,
@@ -708,7 +705,7 @@ class Obs(Plugin):
             "render_dropped": sample[2], "render_pct": share(sample[2], sample[3]),
             "encode_dropped": sample[4], "encode_pct": share(sample[4], sample[5]),
             "dropping": recent[worst], "dropping_now": dropping,
-        }, part="stats")
+        }
         if dropping:
             n = max(1, round(recent[worst]))
             self._warn("drops", "alert", self.t("obs.obs_is_dropping_frames"), {
