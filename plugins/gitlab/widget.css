@@ -1,0 +1,300 @@
+.gitlab-list {
+  position: absolute;
+  inset: 0;
+  padding: 6px 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.gitlab-sheet { min-height: 300px; }
+
+.gitlab-section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gitlab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.gitlab-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gitlab-red { color: var(--bad); font-weight: 600; }
+
+.gitlab-none {
+  margin: 4px 0 12px;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.gitlab-item { position: relative; }
+.gitlab-item + .gitlab-item { border-top: 1px solid var(--line); }
+
+.gitlab-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gitlab-row:disabled { cursor: default; }
+.gitlab-row:not(:disabled):active { opacity: 0.7; }
+.gitlab-tailed .gitlab-row { padding-right: 52px; }
+
+.gitlab-disc {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.gitlab-disc.gitlab-failed { background: var(--bad); color: var(--tile); }
+.gitlab-disc.gitlab-running,
+.gitlab-disc.gitlab-pending,
+.gitlab-disc.gitlab-manual { box-shadow: inset 0 0 0 2px var(--warn); color: var(--warn); }
+
+.gitlab-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gitlab-name b {
+  flex: 0 1 auto;
+  overflow: hidden;
+  font-size: calc(16px * var(--ts, 1));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gitlab-ref {
+  flex: 0 100 auto;
+  min-width: 28px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gitlab-time,
+.gitlab-under {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.gitlab-under {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gitlab-where {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gitlab-broken .gitlab-where { color: var(--bad); font-weight: 500; }
+
+.gitlab-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  grid-column: 2 / -1;
+  overflow: hidden;
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.gitlab-track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.gitlab-track i {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.gitlab-track i + i { margin-left: 5px; }
+
+.gitlab-track i + i::before {
+  display: block;
+  width: 5px;
+  height: 2px;
+  margin: 2px 0 0 -7px;
+  background: var(--line);
+  content: "";
+}
+
+.gitlab-many i { width: 7px; height: 7px; }
+.gitlab-many i + i { margin-left: 2px; }
+.gitlab-many i + i::before { content: none; }
+
+.gitlab-track .gitlab-success { border-color: var(--text-2); background: var(--text-2); }
+.gitlab-track .gitlab-failed { border-color: var(--bad); background: var(--bad); }
+.gitlab-track .gitlab-running,
+.gitlab-track .gitlab-manual { border-color: var(--warn); }
+
+.gitlab-chip {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--raise);
+  color: var(--text);
+}
+
+.gitlab-chip-ready { background: var(--text); color: var(--tile); }
+.gitlab-chip-conflict,
+.gitlab-chip-changes { color: var(--bad); }
+
+.gitlab-tail {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gitlab-tail:active { background: var(--line); }
+
+.gitlab-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gitlab-sure {
+  padding: 0 12px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.gitlab-key { gap: 6px; }
+
+.gitlab-key .gitlab-disc { width: 34px; height: 34px; }
+.gitlab-key .gitlab-disc svg { width: 20px; height: 20px; }
+
+.gitlab-key-text,
+.gitlab-key-under {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gitlab-key-under {
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 400;
+}
+
+.gitlab-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--text-2);
+}
+
+.gitlab-big b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(clamp(24px, 34cqh, 52px) * var(--ts, 1));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.gitlab-hot,
+.gitlab-hot b { color: var(--accent-hi); }
+
+@container (max-width: 300px) {
+  .gitlab-list { padding: 4px 10px; }
+  .gitlab-time { display: none; }
+  .gitlab-under { flex-wrap: wrap; gap: 3px 8px; }
+  .gitlab-chip { margin-left: 0; }
+}
+
+@container (max-width: 220px) {
+  .gitlab-stale,
+  .gitlab-ref,
+  .gitlab-track,
+  .gitlab-clear,
+  .gitlab-tail { display: none; }
+  .gitlab-tailed .gitlab-row { padding-right: 0; }
+}
+
+@container (max-height: 80px) {
+  .gitlab-key .gitlab-disc { width: 24px; height: 24px; }
+  .gitlab-key-under { display: none; }
+}

@@ -14,10 +14,17 @@ MAX_WIDGETS = 400
 SENSITIVE = {"windows.command", "windows.open", "windows.app", "windows.power", "windows.lock", "windows.sleep", "windows.close_window",
              "windows.recycle", "keyboard.text", "keyboard.hotkey", "network.wake", "youtube.chat",
              "twitch.chat", "twitch.announce", "twitch.raid", "twitch.ad", "twitch.shoutout", "twitch.title", "twitch.category",
-             "docker.power", "proxmox.power"}
+             "docker.power", "proxmox.power", "nas.power",
+             "windows.window_focus", "windows.layout_restore", "windows.layout_delete",
+             "twitch.moderate", "kick.chat", "kick.moderate", "kick.title", "kick.category", "kick.add_reward", "kick.reward",
+             "youtube.moderate", "youtube.title",
+             "arr.drop", "arr.search_missing", "torrents.remove", "torrents.add", "todoist.add",
+             "gitlab.run", "gitlab.retry", "gitlab.cancel", "gitlab.control", "gitlab.todos_done",
+             "jira.move", "jira.assign", "linear.move", "linear.priority", "linear.assign"}
 SENSITIVE_PLUGINS = {"homeassistant", "googlehome", "mqtt"}
 # The sensitive actions that stop or delete something: a new button for one of them asks before it runs.
-ASK_FIRST = {"windows.power", "windows.sleep", "windows.close_window", "windows.recycle"}
+ASK_FIRST = {"windows.power", "windows.sleep", "windows.close_window", "windows.recycle", "windows.layout_delete",
+             "nas.power", "torrents.remove", "gitlab.run", "gitlab.cancel"}
 GESTURES = ("actions", "holdActions", "doubleActions", "leftActions", "rightActions")
 API_REF = re.compile(r"\bapi\.(\w+)")
 API_KEYS = ("name", "method", "url", "headers", "body", "path", "map", "whole", "mode", "script", "every", "open", "manual")

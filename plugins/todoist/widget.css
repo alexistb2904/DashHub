@@ -1,0 +1,507 @@
+.td {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+
+.td-inside {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.td-inside .td {
+  padding: 0;
+}
+
+.td-inside .td-list {
+  padding-bottom: 72px;
+}
+
+.td-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 2px;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.td-head svg {
+  flex: none;
+}
+
+.td-head > svg,
+.td-goal svg {
+  color: var(--text-2);
+}
+
+.td-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.td-head b,
+.td-goal {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.td-goal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.td-bar {
+  flex: none;
+  height: 3px;
+  margin: 0 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.td-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent-hi);
+  transform-origin: left;
+  transition: transform 300ms var(--ease);
+}
+
+.td-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 8px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.td-group {
+  padding: 10px 4px 4px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.td-group:first-child {
+  padding-top: 2px;
+}
+
+.td-group.td-late,
+.td-late .td-when {
+  color: var(--bad);
+}
+
+.td-more {
+  padding: 10px 4px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.key.td-item {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  height: auto;
+  min-height: 52px;
+  padding: 6px 4px 6px calc(4px + 20px * var(--sub, 0));
+  border-radius: 10px;
+  text-align: left;
+}
+
+.td-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--text-2);
+  border-radius: 50%;
+}
+
+.td-tick[data-p="1"] {
+  --p: #dc4c3e;
+}
+
+.td-tick[data-p="2"] {
+  --p: #d27c05;
+}
+
+.td-tick[data-p="3"] {
+  --p: #4b8bf0;
+}
+
+.td-tick[data-p] {
+  border-color: var(--p, var(--text-2));
+}
+
+.td-tick[data-p="1"],
+.td-tick[data-p="2"],
+.td-tick[data-p="3"] {
+  border-width: 3px;
+}
+
+.td-done .td-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.td-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: calc(16px * var(--ts, 1));
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.td-done .td-text {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+
+.td-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.td-done .td-when {
+  color: var(--accent-hi);
+  font-weight: 500;
+}
+
+.td-where {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.td-nothing {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.key.td-add {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 44px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.td-goal + .key.td-add {
+  margin-left: 4px;
+}
+
+.td-inside .key.td-add {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 56px;
+  height: 56px;
+}
+
+.td-count {
+  gap: 4px;
+}
+
+.td-count b {
+  font-size: calc(clamp(20px, 34cqh, 44px) * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.td-count.td-late b {
+  color: var(--bad);
+}
+
+.td-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key.td-next {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 12px 18px;
+  text-align: left;
+}
+
+.td-next .td-tick {
+  width: 40px;
+  height: 40px;
+}
+
+.td-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.td-next .td-text {
+  font-size: calc(clamp(16px, min(17cqh, 9cqw), 40px) * var(--ts, 1));
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.td-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.td-foot .td-when {
+  min-width: 0;
+}
+
+.td-foot .td-when span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.td-rest {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.td-sheet {
+  overflow-y: auto;
+}
+
+.td-field {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(17px * var(--ts, 1));
+  caret-color: var(--accent-hi);
+}
+
+.td-field::placeholder,
+.td-tip,
+.td-ask {
+  color: var(--text-2);
+}
+
+.td-tip,
+.td-ask {
+  margin: 0;
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.td-chips,
+.td-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.td-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.td-chip .td-tick {
+  width: 18px;
+  height: 18px;
+}
+
+.td-chip.on {
+  border-color: var(--accent-hi);
+  background: var(--raise);
+}
+
+.key.td-go {
+  position: relative;
+  inset: auto;
+  flex: none;
+  flex-direction: row;
+  width: auto;
+  height: auto;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.td-choices .key.td-go {
+  flex: 1 1 140px;
+}
+
+.key.td-main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.key.td-end {
+  align-self: flex-end;
+  min-width: 140px;
+}
+
+@container (max-width: 320px) {
+  .td-goal {
+    display: none;
+  }
+
+  .td-goal + .key.td-add {
+    margin-left: auto;
+  }
+
+  .td-item .td-text {
+    grid-column: 2 / -1;
+    -webkit-line-clamp: 3;
+  }
+
+  .td-item .td-when {
+    grid-row: 2;
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .td-item .td-when:last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .td-item .td-where {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+
+@container (min-height: 151px) {
+  .td-next .td-text {
+    -webkit-line-clamp: 4;
+  }
+}
+
+@container (max-width: 200px) {
+  .td {
+    padding: 8px 8px 0;
+  }
+
+  .td-where {
+    display: none;
+  }
+
+  .key.td-item {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .td-item .td-tick {
+    width: 18px;
+    height: 18px;
+  }
+
+  .key.td-next {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .td-next .td-tick {
+    width: 24px;
+    height: 24px;
+  }
+
+  .td-next .td-body {
+    flex: none;
+    width: 100%;
+  }
+
+  .td-next .td-text {
+    font-size: calc(clamp(13px, 12cqh, 20px) * var(--ts, 1));
+  }
+
+  .td-foot {
+    justify-content: center;
+  }
+
+  .td-rest {
+    display: none;
+  }
+}
+
+@container (max-height: 150px) {
+  .td-head,
+  .td-bar {
+    display: none;
+  }
+}
+
+@container (max-height: 90px) {
+  .td-next .td-tick,
+  .td-next .td-foot {
+    display: none;
+  }
+
+  .td-count .td-label {
+    font-size: calc(11px * var(--ts, 1));
+  }
+}
