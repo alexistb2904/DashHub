@@ -1,0 +1,603 @@
+.nas {
+  --tone: var(--text-2);
+  position: absolute;
+  inset: 0;
+  padding: clamp(8px, 5cqmin, 16px);
+  text-align: left;
+}
+
+div.nas {
+  display: block;
+}
+
+.nas :is(.is-ok, .is-up),
+.nas-sheet :is(.is-ok, .is-up) {
+  --tone: var(--text);
+}
+
+.nas :is(.is-warn, .is-check, .is-hot, .is-working, .is-busy),
+.nas-sheet :is(.is-warn, .is-check, .is-hot, .is-working, .is-busy) {
+  --tone: var(--warn);
+}
+
+.nas :is(.is-bad, .is-failed, .is-degraded),
+.nas-sheet :is(.is-bad, .is-failed, .is-degraded) {
+  --tone: var(--bad);
+}
+
+.nas :is(.is-off, .is-offline),
+.nas-sheet :is(.is-off, .is-offline) {
+  --tone: var(--line);
+}
+
+.nas-led {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.nas-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nas-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nas-name small,
+.nas-side,
+.nas-sub,
+.nas-say,
+.nas-of,
+.nas-live small {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 400;
+}
+
+.nas-side {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nas-one,
+.nas-many,
+.nas-fill {
+  position: absolute;
+  inset: clamp(8px, 5cqmin, 16px);
+}
+
+.nas-one {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 2.5cqh, 10px);
+}
+
+.nas-say {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+:is(.is-warn, .is-bad) > .nas-say,
+:is(.is-warn, .is-bad) > .nas-head > .nas-say {
+  color: var(--tone);
+}
+
+.nas-space {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nas-space b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(clamp(20px, 13cqmin, 52px) * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.nas-of {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nas-tank {
+  display: block;
+  flex: none;
+  height: clamp(6px, 3cqmin, 12px);
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raise);
+}
+
+.nas-tank i {
+  display: block;
+  height: 100%;
+  background: var(--text-2);
+  transform-origin: 0 50%;
+  transition: transform 500ms var(--ease);
+}
+
+.nas-tank.is-warm i {
+  background: var(--warn);
+}
+
+.nas-volume:is(.is-failed, .is-degraded) .nas-tank i {
+  background: var(--bad);
+}
+
+/* The front of the machine: one slot per drive, its light at the bottom. */
+.nas-rack {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-height: 0;
+  max-height: 120px;
+  padding: 5px;
+  border-radius: 8px;
+  background: var(--raise);
+}
+
+.nas-slot {
+  position: relative;
+  flex: 1;
+  max-width: 25%;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.nas-slot::after {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  width: min(7px, 60%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  content: "";
+  translate: -50%;
+}
+
+.nas-slot:is(.is-failed, .is-check, .is-hot) {
+  background: color-mix(in oklab, var(--tone) 30%, var(--line));
+}
+
+.nas-live {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.nas-live > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nas-live b {
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nas-many {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+.nas-unit {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nas-unit .nas-say {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.is-tight .nas-say {
+  max-width: 60%;
+}
+
+.nas-volumes-list {
+  display: grid;
+  align-content: space-evenly;
+  gap: 10px 20px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nas-volumes-list.is-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nas-one > .nas-volumes-list {
+  flex: 1;
+  align-content: start;
+  height: auto;
+  min-height: 0;
+}
+
+.nas-volume {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5px * var(--k, 1));
+  min-width: 0;
+}
+
+.nas-volume .nas-tank {
+  height: calc(8px * var(--k, 1));
+}
+
+.nas-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nas-volume :is(.nas-name, .nas-side) {
+  color: var(--text);
+  font-size: calc(15px * var(--ts, 1) * var(--k, 1));
+}
+
+.nas-volume :is(.nas-sub, .nas-name small) {
+  font-size: calc(13px * var(--ts, 1) * var(--k, 1));
+}
+
+.nas-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nas-sub:not(.nas-right) {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.nas-volume:is(.is-failed, .is-degraded, .is-check, .is-working) .nas-sub:not(.nas-right) {
+  color: var(--tone);
+}
+
+.nas-fill:has(.nas-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nas-group {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nas-group-name {
+  height: 18px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nas-bays {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+}
+
+.nas-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--raise);
+  box-shadow: inset 0 -3px 0 var(--tone);
+  container-type: size;
+}
+
+.nas-bay b {
+  color: var(--text);
+  font-size: calc(clamp(15px, 34cqmin, 40px) * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.nas-bay:is(.is-failed, .is-check, .is-hot) b {
+  color: var(--tone);
+}
+
+.nas-bay.is-more {
+  box-shadow: none;
+}
+
+.nas-bay-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(clamp(11px, 15cqmin, 14px) * var(--ts, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nas-bay-more {
+  display: none;
+}
+
+@container (min-width: 150px) and (min-height: 110px) {
+  .nas-bay-more {
+    display: block;
+  }
+}
+
+@container (max-height: 230px) {
+  .nas-one .nas-rack {
+    display: none;
+  }
+}
+
+@container (max-width: 230px) {
+  .nas-net {
+    display: none !important;
+  }
+
+  .nas-live {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 16px;
+  }
+
+  .nas-space {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .nas-of {
+    flex-basis: 100%;
+  }
+
+  .is-tight .nas-say {
+    display: none;
+  }
+}
+
+@container (max-width: 150px) {
+  .nas-row {
+    gap: 4px;
+  }
+
+  .nas-volume .nas-name {
+    font-size: calc(13px * var(--ts, 1));
+  }
+
+  .nas-right {
+    display: none;
+  }
+}
+
+@container (max-height: 175px) {
+  .nas-one .nas-say {
+    -webkit-line-clamp: 1;
+  }
+
+  .nas-live {
+    display: none;
+  }
+}
+
+.nas-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.nas-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nas-detail-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: calc(18px * var(--ts, 1));
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.nas-detail-sub {
+  margin: 0;
+}
+
+.nas-alert {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nas-alert:is(.is-warn, .is-bad) {
+  color: var(--tone);
+}
+
+.nas-card {
+  height: auto;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.nas-card.nas-volumes-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.nas-card h4 {
+  margin: 0 0 10px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-weight: 400;
+}
+
+.nas-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.nas-facts dt {
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.nas-facts dd {
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(20px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nas-table,
+.nas-apps {
+  margin: 0;
+  list-style: none;
+}
+
+.nas-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px 24px;
+}
+
+.nas-table li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nas-table li > span:not(.nas-table-name) {
+  color: var(--tone);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.nas-table b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.nas-table-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nas-table-name small {
+  display: block;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.nas-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0;
+}
+
+.nas-apps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(14px * var(--ts, 1));
+  overflow-wrap: anywhere;
+}
+
+.nas-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.nas-power {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(14px * var(--ts, 1));
+  transition: transform 120ms var(--ease);
+}
+
+.nas-power:active {
+  transform: scale(0.98);
+}
+
+.nas-power.is-armed {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@container (max-height: 110px) {
+  .nas-one :is(.nas-of, .nas-tank) {
+    display: none;
+  }
+}

@@ -1,0 +1,388 @@
+.torrents {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.torrents-open {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(8px, 5cqmin, 14px);
+  overflow: hidden;
+  color: var(--text);
+  text-align: left;
+}
+
+.torrents-tide,
+.torrents-row > i,
+.torrents-card > i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tint);
+  transform-origin: left;
+}
+
+.torrents-tide {
+  display: none;
+}
+
+.torrents-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.torrents-big,
+.torrents-left {
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(clamp(20px, 13cqmin, 40px) * var(--ts, 1));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.torrents.is-idle .torrents-big {
+  font-size: calc(clamp(20px, 9cqmin, 28px) * var(--ts, 1));
+}
+
+.torrents-left {
+  flex: none;
+  max-width: 50%;
+  color: var(--text-2);
+}
+
+.torrents-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.torrents-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px 12px;
+  min-height: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.torrents-row {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: calc(36px * var(--ts, 1));
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: calc(8px * var(--round));
+  background: var(--raise);
+  font-size: calc(14px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.torrents-row b {
+  min-width: 4.5ch;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.torrents-row.is-done {
+  background: none;
+  color: var(--text-2);
+}
+
+.torrents-row.is-done svg {
+  flex: none;
+}
+
+.torrents-row.is-paused > i,
+.torrents-card.is-paused > i,
+.is-bad > i {
+  background: var(--line);
+}
+
+.torrents-row.is-bad .torrents-about,
+.torrents-card.is-bad .torrents-about {
+  color: var(--bad);
+}
+
+.torrents-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.torrents-about {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.torrents-row:not(.is-done, .is-paused, .is-bad) .torrents-about,
+.torrents-card:not(.is-paused, .is-bad) .torrents-about {
+  color: inherit;
+}
+
+.torrents-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 0 clamp(8px, 5cqmin, 14px) clamp(8px, 5cqmin, 14px);
+}
+
+.torrents-buttons button,
+.torrents-add button,
+.torrents-ask button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1.2;
+  text-wrap: balance;
+  transition: transform 120ms var(--ease);
+}
+
+.torrents button:active,
+.torrents-sheet button:active {
+  transform: scale(0.98);
+}
+
+.torrents-buttons .is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@container (min-width: 620px) {
+  .torrents-row {
+    width: calc(50% - 6px);
+  }
+}
+
+@container (min-width: 380px) and (min-height: 420px) {
+  .torrents-row {
+    height: calc(46px * var(--ts, 1));
+    padding: 0 14px;
+    font-size: calc(17px * var(--ts, 1));
+  }
+}
+
+@container (max-width: 330px) {
+  .torrents-row .torrents-about {
+    display: none;
+  }
+}
+
+@container (max-width: 260px) {
+  .torrents-buttons span {
+    display: none;
+  }
+}
+
+@container (max-height: 210px) {
+  .torrents-buttons {
+    display: none;
+  }
+}
+
+@container (max-width: 200px) or (max-height: 130px) {
+  .torrents-list,
+  .torrents-facts {
+    display: none;
+  }
+
+  .torrents-tide {
+    display: block;
+  }
+
+  .torrents.is-paused .torrents-tide {
+    background: var(--line);
+  }
+
+  .torrents-open {
+    justify-content: center;
+  }
+
+  .torrents-head {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .torrents-left {
+    max-width: 100%;
+    color: inherit;
+    font-size: calc(clamp(13px, 11cqmin, 20px) * var(--ts, 1));
+    font-weight: 400;
+  }
+
+  .torrents-big {
+    max-width: 100%;
+    font-size: calc(clamp(18px, 17cqmin, 32px) * var(--ts, 1));
+  }
+
+  .torrents.is-idle .torrents-big {
+    white-space: normal;
+    font-size: calc(clamp(14px, 13cqmin, 22px) * var(--ts, 1));
+  }
+}
+
+.torrents-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.torrents-bar .torrents-buttons {
+  flex: 1 1 300px;
+  padding: 0;
+}
+
+.torrents-add {
+  display: flex;
+  flex: 2 1 300px;
+  gap: 8px;
+}
+
+.torrents-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--well);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.torrents-add button {
+  flex: none;
+}
+
+.torrents-add button:disabled {
+  color: var(--text-2);
+}
+
+.torrents-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.torrents-scroll h3 {
+  margin: 20px 0 8px;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 500;
+}
+
+.torrents-none {
+  margin: 12px 0;
+  color: var(--text-2);
+}
+
+.torrents-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.torrents-card {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 8px 8px 14px;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.torrents-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.torrents-card .torrents-name {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.torrents-card .torrents-about {
+  font-size: calc(13px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+
+.torrents-tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.torrents-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 6px 0 0;
+}
+
+.torrents-ask .is-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+}

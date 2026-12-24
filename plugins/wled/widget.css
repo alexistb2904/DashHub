@@ -1,0 +1,427 @@
+.wled {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.wled-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.wled-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  text-align: left;
+}
+
+.wled-name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(15px * var(--ts, 1));
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.wled-sub {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wled-pct {
+  flex: none;
+  overflow: hidden;
+  font-size: calc(24px * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wled-strip {
+  position: relative;
+  flex: 1 1 56px;
+  min-height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--raise);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.wled-strip > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wled-strip.off .wled-lit {
+  opacity: 0.35;
+}
+
+.wled-dark {
+  background: var(--raise);
+  opacity: 0.86;
+  transform-origin: 100% 50%;
+}
+
+.wled-leds {
+  background: repeating-linear-gradient(90deg, transparent 0 13px, var(--tile) 13px 16px);
+}
+
+.wled.away .wled-strip,
+.wled-row > :disabled {
+  opacity: 0.45;
+}
+
+.wled-scenes {
+  display: grid;
+  flex: 0 1 auto;
+  grid-auto-rows: minmax(44px, max-content);
+  grid-template-columns: repeat(auto-fill, minmax(calc(116px * var(--ts, 1)), 1fr));
+  gap: 8px;
+  min-height: 44px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.wled-scene,
+.wled-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--raise);
+  text-align: left;
+  transition: transform 120ms var(--ease);
+}
+
+.wled-scene:active,
+.wled-pick:active {
+  transform: scale(0.96);
+}
+
+.wled-scene.on,
+.wled-pick.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.wled-scene .wled-name,
+.wled-pick .wled-name {
+  font-size: calc(14px * var(--ts, 1));
+  font-weight: 400;
+}
+
+.wled-dot {
+  flex: none;
+  width: 10px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.wled-small,
+.wled-key .wled-bar {
+  display: none;
+}
+
+.wled-bar {
+  flex: none;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.wled-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.wled-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wled-row .wled-title {
+  gap: 6px;
+  min-height: 48px;
+  padding-block: 4px;
+}
+
+.wled-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wled-line .wled-sub {
+  flex: none;
+  max-width: 45%;
+}
+
+.wled-row .wled-bar > span {
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+}
+
+.wled-switch {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 44px;
+}
+
+.wled-switch::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 14px;
+  background: var(--raise);
+}
+
+.wled-switch::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 180ms var(--ease);
+}
+
+.wled-row.on .wled-switch::before {
+  background: var(--accent);
+}
+
+.wled-row.on .wled-switch::after {
+  background: var(--on-accent);
+  transform: translateX(20px);
+}
+
+@container (max-width: 230px) {
+  .wled-row .wled-sub,
+  .wled-row .wled-bar,
+  .wled-pct {
+    display: none;
+  }
+}
+
+@container (max-height: 300px) {
+  .wled .wled-scenes {
+    flex: none;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    overflow-x: auto;
+    touch-action: pan-x;
+  }
+
+  .wled .wled-scene {
+    min-width: calc(108px * var(--ts, 1));
+    max-width: calc(200px * var(--ts, 1));
+  }
+}
+
+@container (min-width: 600px) and (min-height: 400px) {
+  .wled .wled-scenes {
+    grid-auto-rows: minmax(64px, max-content);
+    grid-template-columns: repeat(auto-fill, minmax(calc(170px * var(--ts, 1)), 1fr));
+  }
+
+  .wled .wled-name {
+    font-size: calc(18px * var(--ts, 1));
+  }
+}
+
+@container (max-height: 160px) {
+  .wled .wled-scenes {
+    display: none;
+  }
+}
+
+@container (max-height: 130px) and (min-width: 301px) {
+  .wled {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .wled-head {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .wled > .wled-strip,
+  .wled > .wled-rows {
+    flex: 1.4 1 0;
+    align-self: stretch;
+  }
+}
+
+@container (max-width: 150px) or ((max-height: 130px) and (max-width: 300px)) {
+  .wled-small {
+    display: block;
+  }
+
+  .wled:not(:last-child) {
+    display: none;
+  }
+
+  .wled-key .wled-bar {
+    display: block;
+    width: 70%;
+  }
+
+  .wled-key .wled-name {
+    text-align: center;
+  }
+}
+
+.wled-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wled-main .wled-strip {
+  flex: 1;
+  height: 64px;
+}
+
+.wled-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.wled-tabs > button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: calc(var(--r) - 4px);
+  font-size: calc(14px * var(--ts, 1));
+  overflow-wrap: anywhere;
+}
+
+.wled-tabs > .on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.hm-controls > .wled-scenes {
+  flex: none;
+  overflow: visible;
+}
+
+.wled-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--ts, 1)), 1fr));
+  gap: 8px;
+}
+
+.wled-pick {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wled-find {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--tile);
+  color: inherit;
+  font: inherit;
+  font-size: calc(16px * var(--ts, 1));
+}
+
+.wled-hint {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1.4;
+}
+
+.wled-hues {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wled-hue {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: pan-y;
+}
+
+.wled-hue.pale {
+  background: linear-gradient(90deg, #fff, var(--hue));
+}
+
+.wled-hue::-webkit-slider-thumb {
+  width: 32px;
+  height: 32px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  -webkit-appearance: none;
+}
+
+.wled-hue::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+}
