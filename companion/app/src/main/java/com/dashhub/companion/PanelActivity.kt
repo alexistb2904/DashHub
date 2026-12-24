@@ -52,6 +52,7 @@ import java.net.URI
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.Executors
+import kotlin.concurrent.thread
 import com.google.android.material.R as M
 
 class PanelActivity : ComponentActivity() {
@@ -60,6 +61,7 @@ class PanelActivity : ComponentActivity() {
     private lateinit var idle: FrameLayout
     private lateinit var clock: TextView
     private lateinit var connection: LinearLayout
+    private lateinit var connectionTitle: TextView
     private lateinit var connectionHint: TextView
     private lateinit var retryButton: MaterialButton
     private lateinit var address: URI
@@ -89,13 +91,16 @@ class PanelActivity : ComponentActivity() {
     private var lastTouch = 0L
     private var retries = 0
     private var probeGeneration = 0
-    private var probeRound = 0
+    @Volatile private var probeRound = 0
+    private var probing = false
+    private var loadingSince = 0L
     private var powerRegistered = false
     private var usbSession = false
     private var pinPrompted = false
     private var suppressUntil = 0L
     private var swallowWakeGesture = false
     private var pageHeld = false
+    private var revealsLeft = 0
     private val sensors by lazy { PhoneSensors(this, ::queueSensors) { if (dimReason == "idle") wake() } }
     private var sensing = false
     private var sensorsQueued = false
@@ -194,6 +199,7 @@ class PanelActivity : ComponentActivity() {
         root.addView(panel, FrameLayout.LayoutParams(-1, -1))
         connection = connectionNotice()
         root.addView(connection, FrameLayout.LayoutParams(-1, -1))
+        showConnection(failed = false)
         root.setOnApplyWindowInsetsListener { _, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
                 val mask = if (prefs.optBoolean("fullScreen")) WindowInsets.Type.displayCutout()
@@ -234,11 +240,10 @@ class PanelActivity : ComponentActivity() {
             // The page is still live: show it at once and let the first probe confirm the PC in the background.
             address = kept.address
             resumeUrl = companionDashboardUrl(address, isHomeApp())
-            waitingAccess = kept.waitingAccess
             loaded = true
             connected = true
             shouldReload = resumeUrl != kept.resumeUrl
-            connection.visibility = View.GONE
+            hideConnection(fade = false)
             reportPanel("dashboard kept")
         }
         // Over Wi-Fi the first probe opens the page, once the PC knows this address.
@@ -254,12 +259,12 @@ class PanelActivity : ComponentActivity() {
 
     // Gives the loaded page to the next dashboard screen. This screen no longer touches it afterwards.
     private fun handOverPanel(): KeptPanel? {
-        if (!ownsPanel() || !loaded || !connected || usbExpired) return null
+        if (!ownsPanel() || !loaded || !connected || waitingAccess || usbExpired) return null
         stopWork()
         resumePanelWork()
         root.removeView(panel)
         handedOver = true
-        return KeptPanel(keepKey, panel, address, resumeUrl, waitingAccess)
+        return KeptPanel(keepKey, panel, address, resumeUrl)
     }
 
     private fun ownsPanel() = ::panel.isInitialized && !handedOver
@@ -300,12 +305,15 @@ class PanelActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 PanelZoom.apply(view)
+                // Loading again over a stuck load reports the one it cancels as finished.
+                if (view.progress <= 10) return
                 val current = parseHttp(url) ?: return
-                if (!sameOrigin(address, current) || shouldReload || current.rawQuery.orEmpty().startsWith("usb=")) return
+                if (!sameOrigin(address, current) || shouldReload || usbExpired || current.rawQuery.orEmpty().startsWith("usb=")) return
                 loaded = true
                 connected = true
+                loadingSince = 0L
                 reportPanel(if (waitingAccess) "waiting for screen access" else "dashboard loaded")
-                connection.visibility = View.GONE
+                revealPage()
                 if (usbSession) {
                     LiveUsbPanel.url = resumeUrl
                     view.clearHistory()
@@ -334,6 +342,7 @@ class PanelActivity : ComponentActivity() {
                 if (!usbSession && error.statusCode == 403) {
                     waitingAccess = true
                     reportPanel("waiting for screen access")
+                    removedByPc()
                 } else if (usbSession && error.statusCode in setOf(401, 403)) {
                     expireUsbSession()
                 } else if (error.statusCode >= 500) {
@@ -359,7 +368,26 @@ class PanelActivity : ComponentActivity() {
                 panel = createPanel()
                 root.addView(panel, 0, FrameLayout.LayoutParams(-1, -1))
                 markDisconnected()
+                probeSoon()
                 return true
+            }
+        }
+    }
+
+    // The page is loaded before the Hub has drawn anything: the connection screen covers that black gap.
+    private fun revealPage() {
+        revealsLeft = REVEAL_TRIES
+        handler.removeCallbacks(reveal)
+        handler.post(reveal)
+    }
+
+    private val reveal = object : Runnable {
+        override fun run() {
+            if (!ownsPanel() || !connected || shouldReload || removedByPc()) return
+            panel.evaluateJavascript(PAGE_DRAWN) { drawn ->
+                if (!ownsPanel() || !connected || shouldReload) return@evaluateJavascript
+                if (drawn == "true" || --revealsLeft <= 0) hideConnection(fade = true)
+                else handler.postDelayed(this, 100)
             }
         }
     }
@@ -369,29 +397,34 @@ class PanelActivity : ComponentActivity() {
         gravity = Gravity.CENTER
         setPadding(dp(24), dp(24), dp(24), dp(24))
         setBackgroundColor(Color.rgb(16, 14, 19))
-        addView(TextView(context).apply {
+        // Taps stay here instead of reaching the dashboard hidden below.
+        isClickable = true
+        connectionTitle = TextView(context).apply {
             TextViewCompat.setTextAppearance(this, M.style.TextAppearance_Material3_HeadlineSmall)
-            text = getString(R.string.waiting_for_pc)
             setTextColor(Color.rgb(241, 231, 228))
             gravity = Gravity.CENTER
-        })
+        }
+        addView(connectionTitle)
         connectionHint = TextView(context).apply {
             TextViewCompat.setTextAppearance(this, M.style.TextAppearance_Material3_BodyLarge)
             text = getString(if (usbSession) R.string.waiting_usb else R.string.waiting_lan)
             setTextColor(Color.rgb(191, 179, 185))
             gravity = Gravity.CENTER
             maxWidth = dp(420)
-            setPadding(0, dp(8), 0, dp(20))
+            setPadding(0, dp(8), 0, 0)
         }
         addView(connectionHint)
         retryButton = MaterialButton(context).apply {
             text = getString(R.string.try_again)
             setOnClickListener {
                 wake()
-                reloadPanel()
+                shouldReload = true
+                retries = 0
+                showConnection(failed = false)
+                probeNow()
             }
         }
-        addView(retryButton)
+        addView(retryButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20) })
         addView(MaterialButton(context, null, M.attr.materialButtonTonalStyle).apply {
             setText(R.string.open_apps)
             setIconResource(R.drawable.ic_apps)
@@ -402,6 +435,41 @@ class PanelActivity : ComponentActivity() {
             setText(R.string.device_settings)
             setOnClickListener { openSettings() }
         }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
+    }
+
+    private val slowConnection: Runnable = object : Runnable {
+        override fun run() {
+            // The PC answered and its page is on its way: a slow device is not a failure.
+            if (connected && (loadingSince == 0L || SystemClock.elapsedRealtime() - loadingSince < 15_000)) handler.postDelayed(this, 5_000)
+            else showConnection(failed = true)
+        }
+    }
+
+    // The help and the buttons only appear once the PC did not answer, not on every opening.
+    private fun showConnection(failed: Boolean) {
+        handler.removeCallbacks(slowConnection)
+        connectionTitle.text = if (failed || usbSession) getString(R.string.waiting_for_pc)
+            else getString(R.string.status_checking, address.rawAuthority)
+        for (index in 1 until connection.childCount) connection.getChildAt(index).visibility = if (failed) View.VISIBLE else View.GONE
+        connection.animate().cancel()
+        connection.alpha = 1f
+        connection.visibility = View.VISIBLE
+        if (!failed) handler.postDelayed(slowConnection, 5_000)
+    }
+
+    // The PC's refusal page has no way to the settings, where a new code is scanned.
+    private fun removedByPc(): Boolean {
+        if (usbSession || !syncFailed || !waitingAccess) return false
+        showConnection(failed = true)
+        connectionTitle.setText(R.string.status_revoked)
+        connectionHint.visibility = View.GONE
+        return true
+    }
+
+    private fun hideConnection(fade: Boolean) {
+        handler.removeCallbacks(slowConnection)
+        if (fade) connection.animate().alpha(0f).setDuration(250).withEndAction { connection.visibility = View.GONE }
+        else connection.visibility = View.GONE
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
@@ -463,8 +531,10 @@ class PanelActivity : ComponentActivity() {
             (dimReason == "idle" && prefs.optBoolean("sleepIdle"))
         val hold = !letSleep && holdScreen(prefs.optString("awake"), reading.plugged == true, reading.level,
             prefs.optBoolean("batteryProtection"), prefs.optInt("batteryFloor"))
-        if (hold) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if ((window.attributes.flags and flag != 0) == hold) return
+        if (hold) window.addFlags(flag)
+        else window.clearFlags(flag)
     }
 
     private fun setBrightness(dim: Boolean) {
@@ -554,7 +624,7 @@ class PanelActivity : ComponentActivity() {
         suppressUntil = lastTouch + 15_000
         dimReason = ""
         idle.visibility = View.GONE
-        if (!connected && retries >= 2) connection.visibility = View.VISIBLE
+        if (!connected && retries >= 2) showConnection(failed = true)
         setBrightness(false)
         applyAwake()
         if (!connected) probeNow()
@@ -592,8 +662,8 @@ class PanelActivity : ComponentActivity() {
         shouldReload = false
         wake()
         connectionHint.setText(R.string.usb_reconnect_body)
+        showConnection(failed = true)
         retryButton.visibility = View.GONE
-        connection.visibility = View.VISIBLE
         handler.removeCallbacks(probe)
     }
 
@@ -620,12 +690,13 @@ class PanelActivity : ComponentActivity() {
     private fun markDisconnected() {
         connected = false
         shouldReload = true
-        if (!loaded || dimReason.isEmpty()) connection.visibility = View.VISIBLE
+        if (!loaded || dimReason.isEmpty()) showConnection(failed = true)
     }
 
     private fun reloadPanel() {
         if (usbExpired) return
         shouldReload = false
+        loadingSince = SystemClock.elapsedRealtime()
         panel.loadUrl(resumeUrl)
     }
 
@@ -636,12 +707,28 @@ class PanelActivity : ComponentActivity() {
     private fun probeNow() {
         if (!active) return
         probeRound++
+        probing = true
         handler.removeCallbacks(probe)
         handler.post(probe)
     }
 
+    // An answer already on its way is as good as a new one, and starting over would only delay it.
+    private fun probeUnlessAsked() {
+        if (!probing) probeNow()
+    }
+
+    private fun probeSoon() {
+        if (!active) return
+        handler.removeCallbacks(probe)
+        handler.postDelayed(probe, 1_000)
+    }
+
     private val network = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
+            handler.post { probeNow() }
+        }
+
+        override fun onLost(network: Network) {
             handler.post { probeNow() }
         }
 
@@ -653,9 +740,9 @@ class PanelActivity : ComponentActivity() {
 
     private fun checkConnection() {
         if (!active || isDestroyed || usbExpired) return
-        if (usbSession && !loaded) {
-            if (shouldReload) expireUsbSession()
-            else handler.postDelayed(probe, 3000)
+        // The first USB page signs in with a one-time link: nothing to ask before it is loaded or has failed.
+        if (usbSession && !loaded && !shouldReload) {
+            handler.postDelayed(probe, 3000)
             return
         }
         val generation = probeGeneration
@@ -663,7 +750,11 @@ class PanelActivity : ComponentActivity() {
         val saved = named
         val sessionCookie = if (usbSession) CookieManager.getInstance().getCookie(resumeUrl) else null
         val session = wifiSession()
+        val misses = retries
+        probing = true
         worker.execute {
+            // Coming back asks several times at once (screen, focus, network): only the last one is worth waiting for.
+            if (round != probeRound) return@execute
             val target = resolvePc(saved)
             fun ping() = target?.let { CompanionClient.ping(it, sessionCookie) } ?: 0
             var status = ping()
@@ -673,18 +764,29 @@ class PanelActivity : ComponentActivity() {
                     CompanionClient.sync(session.copy(origin = target.toString()), device.snapshot(), org.json.JSONObject(), storage.ack())
                 }.isSuccess) status = ping()
             val reachable = status in 200..299 || (!usbSession && status == 403)
+            // The app may have found the PC first, and only one search a minute runs for both.
+            val moved = if (reachable || usbSession) null else movedAddress(saved)
+            // The search takes seconds: on its own thread, it cannot hide a PC that comes back at the same address.
+            if (!reachable && moved == null && misses >= 1 && session != null) thread(name = "pc-find") {
+                PcFinder.find(this, session)?.takeIf { storage.move(session, it) }?.let { found ->
+                    handler.post { if (!isDestroyed && !sameOrigin(named, URI(found))) followPc(found) }
+                }
+            }
             handler.post {
-                if (!active || isDestroyed || generation != probeGeneration || round != probeRound || usbExpired) return@post
+                if (isDestroyed) return@post
+                if (round == probeRound) probing = false
+                if (moved != null) {
+                    followPc(moved)
+                    return@post
+                }
+                if (!active || generation != probeGeneration || round != probeRound || usbExpired) return@post
                 // The PC's name points to another address now: follow it.
                 if (target != null && !sameOrigin(target, address)) {
                     address = target
                     resumeUrl = companionDashboardUrl(address, isHomeApp())
                     shouldReload = true
                 }
-                if (pageHeld) {
-                    pageHeld = false
-                    if (dimReason.isEmpty()) panel.onResume()
-                }
+                releasePage.run()
                 if (usbSession && status in setOf(401, 403)) {
                     expireUsbSession()
                     return@post
@@ -696,22 +798,53 @@ class PanelActivity : ComponentActivity() {
                     if (dimReason == "offline") wake()
                     val accessChanged = !usbSession && waitingAccess == (status in 200..299)
                     if (accessChanged) waitingAccess = status == 403
-                    if (shouldReload || (loaded && accessChanged)) reloadPanel()
+                    // A WebView can wait forever on a connection from before the outage, with nothing received (10 %) and no error.
+                    val stuck = loadingSince > 0 && panel.progress <= 10 && SystemClock.elapsedRealtime() - loadingSince >= 4_000
+                    if (shouldReload || stuck || (loaded && accessChanged)) reloadPanel()
                 } else {
                     retries++
                     if (retries == 2) {
                         reportPanel("PC no longer reachable")
                         markDisconnected()
-                    }
+                    } else if (!connected && dimReason.isEmpty()) showConnection(failed = true)
                     // The cable or the PC's USB link is gone, and its adb tunnel never comes back by itself.
                     if (usbSession && retries >= 4) {
                         expireUsbSession()
                         return@post
                     }
                 }
-                handler.postDelayed(probe, if (dimReason.isNotEmpty() && !usbSession) 20_000 else if (reachable) 8_000 else 4_000)
+                handler.removeCallbacks(probe)
+                handler.postDelayed(probe, if (dimReason.isNotEmpty() && !usbSession) 20_000 else if (reachable) 5_000 else 2_500)
             }
         }
+    }
+
+    private val releasePage = Runnable {
+        if (pageHeld) {
+            pageHeld = false
+            if (active && dimReason.isEmpty()) panel.onResume()
+        }
+    }
+
+    private fun movedAddress(current: URI) = storage.read().optString("address").takeIf { saved ->
+        parseHttp(saved)?.let { !sameOrigin(it, current) } == true
+    }
+
+    private fun followPc(origin: String) {
+        reportPanel("PC found at another address")
+        named = URI(origin)
+        address = named
+        resumeUrl = companionDashboardUrl(address, isHomeApp())
+        shouldReload = true
+        // A screen built again from this intent must not go back to the old address.
+        intent.putExtra(PANEL_URL, origin)
+        prefs = storage.read()
+        if (!active) return
+        // Answers still on their way from the old address are dropped, and both loops start again on the new one.
+        probeGeneration++
+        handler.removeCallbacks(sync)
+        handler.post(sync)
+        probeNow()
     }
 
     // OLED protection moves the whole screen (dashboard, PC screens and standby) one dp a minute,
@@ -774,8 +907,11 @@ class PanelActivity : ComponentActivity() {
                         reportSync("device authorization ended")
                         syncFailed = true
                         usbTicket = null
+                        removedByPc()
                     } else {
                         reportSync("sync temporarily unavailable")
+                        // A DashHub that closes drops this call at once, well before the next probe.
+                        if (connected) probeUnlessAsked()
                         handler.postDelayed(sync, 5_000)
                     }
                     return@post
@@ -865,6 +1001,8 @@ class PanelActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (!ownsPanel() || active) return
+        // The app or the watch service may have found the PC at another address while this screen was away.
+        if (!usbSession) movedAddress(named)?.let(::followPc)
         active = true
         stopService(Intent(this, PcWatchService::class.java))
         applyLockScreen()
@@ -881,7 +1019,13 @@ class PanelActivity : ComponentActivity() {
         applyImmersive()
         refreshBatteryGuard()
         // A loaded Wi-Fi page stays paused until the first probe: the PC may have to learn this address again first.
+        // Not for long: a paused page can be black, and a PC that is off never answers.
         pageHeld = !usbSession && loaded && dimReason.isEmpty()
+        if (pageHeld) handler.postDelayed(releasePage, 700)
+        if (!connected && !usbExpired) {
+            retries = 0
+            showConnection(failed = false)
+        }
         if (dimReason.isNotEmpty()) pausePanelWork()
         else if (!pageHeld) panel.onResume()
         runCatching {
@@ -943,6 +1087,7 @@ class PanelActivity : ComponentActivity() {
         thermalObserver = null
         resumePanelWork()
         handler.removeCallbacks(probe)
+        handler.removeCallbacks(releasePage)
         handler.removeCallbacks(sync)
         handler.removeCallbacks(pixelShift)
         runCatching { ContextCompat.getSystemService(this, ConnectivityManager::class.java)?.unregisterNetworkCallback(network) }
@@ -967,15 +1112,17 @@ class PanelActivity : ComponentActivity() {
     }
 
     // Back leaves the app with the dashboard still in front, so coming back shows it again. As the Home app there is nothing behind it to show.
+    // A screen the PC refuses has nothing to show either: Back goes to the settings.
     private fun leave() {
-        if (!isHomeApp()) moveTaskToBack(true)
+        if (waitingAccess) openSettings()
+        else if (!isHomeApp()) moveTaskToBack(true)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus || !ownsPanel()) return
         applyImmersive()
-        probeNow()
+        probeUnlessAsked()
     }
 
     override fun onDestroy() {
@@ -999,8 +1146,11 @@ class PanelActivity : ComponentActivity() {
 }
 
 internal const val COMPANION_LOG = "DashHubCompanion"
+private const val REVEAL_TRIES = 80
+// #app holds a notice, then nothing, then the Hub's opening logo, then the dashboard. A page of the PC without #app is shown as it is.
+private const val PAGE_DRAWN = "(function(){var a=document.getElementById('app');return !a||!!a.firstElementChild&&!/too-old|boot/.test(a.firstElementChild.className)})()"
 
-internal class KeptPanel(val key: String, val view: WebView, val address: URI, val resumeUrl: String, val waitingAccess: Boolean)
+internal class KeptPanel(val key: String, val view: WebView, val address: URI, val resumeUrl: String)
 
 internal object KeptPanels {
     private const val KEEP_MS = 30 * 60_000L

@@ -25,7 +25,7 @@
 	"access.cancel": "Batal",
 	"access.who_can_use_it": "Siapa yang dapat menggunakannya",
 	"access.only_devices_you_allow": "Hanya PC ini dan perangkat dalam daftar ini yang dapat membuka halaman. Pengaturan hanya dapat dibuka di PC ini.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub mengenali perangkat dari alamat IP-nya. Beri perangkat alamat tetap di pengaturan router, atau Anda harus mengizinkannya lagi jika alamatnya berubah.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub mengenali perangkat dari alamat IP-nya. Alamat tetap di pengaturan router adalah yang paling andal. Jika tetap berubah, DashHub mengenali browsernya atau bertanya jika ragu.",
 	"access.show_agent_commands": "Tampilkan perintah agen",
 	"access.show_agent_commands_hint": "Layar menampilkan apa yang dijalankan setiap agen AI. Nonaktif: perintah disembunyikan dan status tetap terlihat. Ini tidak mengubah apa yang dapat disetujui layar.",
 	"access.ip_wants_to_connect": "{ip} ingin terhubung",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Komputer yang dikendalikan",
 	"access.saver": "Screensaver",
 	"access.saver_hint": "Menggantikan screensaver yang dipilih di Tampilan, hanya di layar ini. Jam malam tetap berlaku.",
-	"access.saver_same": "Seperti di Tampilan"
+	"access.saver_same": "Seperti di Tampilan",
+	"access.moved_title": "{name} punya alamat baru",
+	"access.moved_body": "Terhubung dari {ip}, bukan {old}. Apakah ini perangkat yang sama?",
+	"access.moved_yes": "Ya, perangkat yang sama",
+	"access.moved_no": "Bukan",
+	"access.moved_done": "{name} diizinkan di alamat barunya"
 }

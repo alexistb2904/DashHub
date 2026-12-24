@@ -25,7 +25,7 @@
 	"access.cancel": "Annuleren",
 	"access.who_can_use_it": "Wie het mag gebruiken",
 	"access.only_devices_you_allow": "Alleen deze pc en de apparaten in deze lijst kunnen de pagina's openen. Instellingen openen nergens anders dan op deze pc.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub herkent apparaten aan hun IP-adres. Geef ze een vast adres in de instellingen van je router, anders moet je ze opnieuw toestaan als het verandert.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub herkent apparaten aan hun IP-adres. Een vast adres in de instellingen van je router is het betrouwbaarst. Verandert het toch, dan herkent DashHub de browser of vraagt het je bij twijfel.",
 	"access.show_agent_commands": "Opdrachten van agents tonen",
 	"access.show_agent_commands_hint": "Het scherm toont wat elke AI-agent uitvoert. Uit: de opdrachten zijn verborgen en de status blijft zichtbaar. Dit verandert niets aan wat het scherm mag goedkeuren.",
 	"access.ip_wants_to_connect": "{ip} wil verbinding maken",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Computer die het bedient",
 	"access.saver": "Schermbeveiliging",
 	"access.saver_hint": "Vervangt de schermbeveiliging uit Uiterlijk, alleen op dit scherm. De nachttijden blijven gelden.",
-	"access.saver_same": "Zoals in Uiterlijk"
+	"access.saver_same": "Zoals in Uiterlijk",
+	"access.moved_title": "{name} heeft een nieuw adres",
+	"access.moved_body": "Er is verbinding gemaakt vanaf {ip} in plaats van {old}. Is het hetzelfde apparaat?",
+	"access.moved_yes": "Ja, hetzelfde apparaat",
+	"access.moved_no": "Nee",
+	"access.moved_done": "{name} heeft toegang op het nieuwe adres"
 }

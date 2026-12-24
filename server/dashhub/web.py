@@ -16,6 +16,7 @@ from aiohttp import web
 from . import deck, devices, display_failover, i18n, overlay, photos, power, screens
 from .android import AndroidBridge
 from .automations import Automations
+from .beacon import Beacon
 from .cast import shown
 from .companion import Companions
 from .host import PIN_ANSWERS, Host, plain
@@ -96,6 +97,7 @@ async def events(req):
     await resp.prepare(req)
     queue = ScreenQueue()
     queue.ip = req.remote
+    queue.token = req.cookies.get(devices.screen_cookie(settings))
     queue.editing = urlsplit(req.headers.get("Referer", "")).path.startswith(EDITORS)
     device = devices.for_ip(req.app, req.remote)
     mirror, hub = host.mirror, getattr(host, "hub", None)
@@ -154,6 +156,8 @@ async def events(req):
                 if held[0] != "state":
                     break
                 data, held = {**data, **held[1]}, None
+            if event == "time" and "known" in req.app:
+                req.app["known"].refresh(queue.token)
             see, commands = lens(settings, req.remote)
             if event is None or see == "none" or not _session_alive(req):
                 break
@@ -502,7 +506,8 @@ async def extension_file(req):
     host = _host(req)
     pid, name = req.match_info["pid"], os.path.basename(req.match_info["file"])
     plugin = host.plugins.get(pid)
-    shown = plugin and (host.enabled(plugin) or (host.mirror and host.mirror.shows(plugin)))
+    # DashHub's own code can be read while its extension is off: the catalogue draws a page before anything is turned on.
+    shown = plugin and (host.enabled(plugin) or (host.mirror and host.mirror.shows(plugin)) or (plugin.folder and plugin.folder.parent == PLUGINS))
     offer = None if shown else host.relayed().get(pid)
     folder = (PLUGINS / "_shared" if pid == "_shared" else plugin.folder if shown
               else host.relay_folder(pid, offer) if offer is not None else host.hub.page_folder(pid) if getattr(host, "hub", None) else None)
@@ -674,6 +679,7 @@ async def _watch_address(app):
         publish_phones(app)
         screens.prune(app["host"], app["screens_seen"])
         await follow_addresses(app)
+        await app["beacon"].update(app["settings"], app["companion"].on_wifi())
 
 
 async def _lifecycle(app):
@@ -699,6 +705,7 @@ async def _lifecycle(app):
     watcher.cancel()
     names.cancel()
     checker.cancel()
+    await app["beacon"].close()
     if releases:
         releases.cancel()
     await app["automations"].stop()
@@ -744,6 +751,10 @@ def make_app(settings, managed=False):
         "DashHub", i18n.t("core.dashhub_version_is_ready", version=version), i18n.t("core.restart_dashhub_to_install_it")))
     app["automations"] = app["host"].automations = Automations(app["host"])
     app["streamdeck"] = app["host"].streamdeck = StreamDecks(app["host"])
+    app["known"] = devices.Known(app["host"].data / "known_devices.json")
+    app["claims"] = {}
+    app["host"].known = app["known"]
+    app["beacon"] = Beacon()
     app["casts"] = _keepers(app)
     if settings.get("_server"):
         from .admin_auth import AdminAuth

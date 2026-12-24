@@ -9,13 +9,13 @@ import aiohttp
 from aiohttp import web
 
 from ..android import SCREEN_PREFIX
-from .. import display_failover, feedback, i18n, whatsnew
-from ..cast import SHOW, CastKeeper, cast_url
+from .. import devices, display_failover, feedback, i18n, whatsnew
+from ..cast import SHOW, CastKeeper, cast_url, find
 from ..deck import SAVERS
 from ..market import app_version
 from ..updates import ACTIONS
-from ..paths import KEYBOARDS, LOG, hub_url, locate, port_free, raw_settings, save_settings, up_addresses
-from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, shared_address, device_address, _host, _announce
+from ..paths import KEYBOARDS, LOG, hub_url, locate, offered, port_free, raw_settings, save_settings, up_addresses
+from .base import LOCAL, ROLES, RESTART, VIRTUAL, access, shared_address, device_address, claim_of, settle_claim, _host, _announce
 from .device_names import known_names
 
 routes = web.RouteTableDef()
@@ -79,9 +79,32 @@ def _casts(value, errors):
 
 
 def _keepers(app):
-    settings, page = app["settings"], app["shown"].get
-    return {cast["ip"]: CastKeeper(cast["ip"], cast_url(hub_url(settings, cast["ip"]), cast["show"]), cast["show"], cast.get("patient", False), page)
+    settings, page, known = app["settings"], app["shown"].get, app.get("known")
+
+    def search(uuid):
+        ip = find(uuid, offered(settings) if settings.get("_server") else ())
+        return None if ip in {c["ip"] for c in (*settings["casts"], *settings["clients"])} else ip
+
+    def following(ip):
+        # The keepers run in their own threads.
+        def later(call, *args):
+            app["loop"].call_soon_threadsafe(call, *args)
+        return {"uuid": known.casts.get(ip), "identified": lambda uuid: later(known.learn, ip, uuid),
+                "find": search, "moved": lambda new: later(_move_cast, app, ip, new)} if known else {}
+
+    return {cast["ip"]: CastKeeper(cast["ip"], cast_url(hub_url(settings, cast["ip"]), cast["show"]), cast["show"], cast.get("patient", False), page,
+                                   **following(cast["ip"]))
             for cast in settings["casts"]}
+
+
+def _move_cast(app, old, new):
+    keeper = app["casts"].get(old)
+    if keeper is None or not devices.move(app, "casts", old, new):
+        return
+    # Stopped here, without the "uncast" of a removed screen: another device may answer at the old address.
+    del app["casts"][old]
+    keeper.stop()
+    _sync_casts(app)
 
 
 def _retire(keeper):
@@ -257,6 +280,9 @@ async def put_settings(req):
     body = await req.json()
     app, running = req.app, req.app["settings"]
     patch, errors = {}, []
+    for field in ("casts", "clients"):
+        if field in body and "known" in app:
+            body[field] = app["known"].current(field, body[field], {c["ip"] for c in running[field]})
     if "casts" in body:
         patch["casts"] = _casts(body["casts"], errors)
         if running.get("_server"):
@@ -343,6 +369,8 @@ async def put_settings(req):
     if "casts" in patch and patch["casts"] != running["casts"]:
         running["hub_ip"], running["casts"] = saved["hub_ip"], saved["casts"]
         _sync_casts(app)
+    if "known" in app and ("casts" in patch or "clients" in patch):
+        app["known"].prune({c["ip"] for c in running["casts"]}, {c["ip"] for c in running["clients"]})
     if "casts" in patch or "clients" in patch or "others" in patch:
         host.publish("state", dict(host.state))
         host.publish("deck", host.deck)
@@ -372,8 +400,19 @@ async def access_route(req):
     casts = [c["ip"] for c in settings["casts"]]
     connected = sorted(ip for ip in set(app["viewers"]) | wifi.keys() if ip not in LOCAL and not ip.startswith(SCREEN_PREFIX))
     names = known_names(app, dict.fromkeys([*clients, *casts, *refused, *connected]), wifi)
-    return web.json_response({"refused": refused, "connected": connected, "clients": list(clients.values()),
+    named = {c["ip"]: c.get("name") for c in settings["clients"]}
+    moved = [{"ip": ip, "from": claim["from"], "name": named.get(claim["from"]) or claim["from"]}
+             for ip in list(app.get("claims", {})) if (claim := claim_of(app, ip))]
+    return web.json_response({"refused": refused, "moved": moved, "connected": connected, "clients": list(clients.values()),
                               "casts": casts, "names": names, "shared": shared_address()}, headers={"Cache-Control": "no-store"})
+
+
+@routes.post("/api/admin/access/moved")
+async def moved_route(req):
+    body = await req.json()
+    if not isinstance(body, dict) or not isinstance(body.get("ip"), str) or type(body.get("same")) is not bool:
+        raise web.HTTPBadRequest()
+    return web.json_response({"ok": settle_claim(req.app, body["ip"], body["same"])})
 
 
 @routes.post("/api/admin/restart")

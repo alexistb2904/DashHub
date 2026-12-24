@@ -25,7 +25,7 @@
 	"access.cancel": "İptal",
 	"access.who_can_use_it": "Kimler kullanabilir",
 	"access.only_devices_you_allow": "Sayfalara yalnızca bu PC ve bu listedeki cihazlar erişebilir. Ayarlar hiçbir zaman bu PC dışında açılmaz.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub cihazları IP adreslerinden tanır. Yönlendiricinin ayarlarından onlara sabit bir adres ver; yoksa adres değiştiğinde onlara yeniden izin vermen gerekir.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub cihazları IP adreslerinden tanır. En güvenilir yol, yönlendirici ayarlarında sabit bir adres vermektir. Adres yine de değişirse DashHub tarayıcıyı tanır veya emin olamazsa size sorar.",
 	"access.show_agent_commands": "Ajan komutlarını göster",
 	"access.show_agent_commands_hint": "Ekran, her yapay zekâ ajanının ne çalıştırdığını gösterir. Kapalıyken komutlar gizlenir, durum görünür kalır. Bu, ekranın neleri onaylayabileceğini değiştirmez.",
 	"access.ip_wants_to_connect": "{ip} bağlanmak istiyor",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Kontrol ettiği bilgisayar",
 	"access.saver": "Ekran koruyucu",
 	"access.saver_hint": "Görünüm'de seçilen ekran koruyucunun yerini yalnızca bu ekranda alır. Gece saatleri yine geçerlidir.",
-	"access.saver_same": "Görünüm'deki gibi"
+	"access.saver_same": "Görünüm'deki gibi",
+	"access.moved_title": "{name} yeni bir adrese sahip",
+	"access.moved_body": "{old} yerine {ip} adresinden bağlandı. Aynı cihaz mı?",
+	"access.moved_yes": "Evet, aynı cihaz",
+	"access.moved_no": "Hayır",
+	"access.moved_done": "{name} yeni adresinde izinli"
 }

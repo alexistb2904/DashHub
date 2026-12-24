@@ -7,9 +7,11 @@ import {
 	getAccess,
 	getSettings,
 	saveSettings,
+	settleMoved,
 	type AccessState,
 	type Can,
 	type Client,
+	type Moved,
 	type Network,
 	type Others,
 	type Settings,
@@ -76,10 +78,43 @@ export function Allow({ label, busy, onAllow }: { label: string; busy: boolean; 
 	);
 }
 
+function SameDevice({ device, onDone }: { device: Moved; onDone: () => void }) {
+	const [busy, setBusy] = useState(false);
+	const answer = async (same: boolean) => {
+		setBusy(true);
+		try {
+			const { ok } = await settleMoved(device.ip, same);
+			if (ok && same) say(t("access.moved_done", { name: device.name }));
+			onDone();
+		} catch (e) {
+			say((e as Error).message);
+		} finally {
+			setBusy(false);
+		}
+	};
+	return (
+		<>
+			<span class="access-ask-text">
+				<b>{t("access.moved_title", { name: device.name })}</b>
+				<span class="hint">{t("access.moved_body", { ip: device.ip, old: device.from })}</span>
+			</span>
+			<div class="row">
+				<button type="button" class="btn primary" disabled={busy} onClick={() => void answer(true)}>
+					{t("access.moved_yes")}
+				</button>
+				<button type="button" class="btn ghost" disabled={busy} onClick={() => void answer(false)}>
+					{t("access.moved_no")}
+				</button>
+			</div>
+		</>
+	);
+}
+
 const ignored = new Set<string>();
 
 export function AccessAsks() {
 	const [request, setRequest] = useState<{ ip: string; label: string } | null>(null);
+	const [moved, setMoved] = useState<Moved | null>(null);
 	const [busy, setBusy] = useState(false);
 	useEffect(() => {
 		let alive = true;
@@ -88,6 +123,7 @@ export function AccessAsks() {
 			getAccess()
 				.then((s) => {
 					const ip = s.refused.find((x) => !ignored.has(x) && x !== s.shared);
+					if (alive) setMoved(s.moved?.[0] ?? null);
 					if (alive) setRequest(ip ? { ip, label: deviceLabel(ip, s.names?.[ip]) } : null);
 				})
 				.catch(() => {});
@@ -101,6 +137,12 @@ export function AccessAsks() {
 			document.removeEventListener("visibilitychange", poll);
 		};
 	}, []);
+	if (moved)
+		return (
+			<div class="access-ask" role="alert">
+				<SameDevice key={moved.ip} device={moved} onDone={() => setMoved(null)} />
+			</div>
+		);
 	if (!request) return null;
 	const { ip, label } = request;
 	const allow = async (can: Can) => {
@@ -289,6 +331,12 @@ export function AccessList({
 					})}
 				{!bare && !clients.length && !settings.casts.length && <p class="hint access-empty">{t("access.no_device_allowed_yet")}</p>}
 			</div>
+
+			{live.moved?.map((m) => (
+				<div class="field access-asks" role="alert" key={m.ip}>
+					<SameDevice device={m} onDone={refresh} />
+				</div>
+			))}
 
 			{asking.length > 0 && (
 				<div class="field access-asks" aria-live="polite">

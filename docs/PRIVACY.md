@@ -2,6 +2,8 @@
 
 - By default, only the PC itself and the Cast device you picked can connect. Every other device on the network is refused.
 - You can allow more devices by IP address, each one either **view** (it sees the pages, its taps do nothing) or **control** (it can press your keys). A device that was refused shows up in the settings, so you can allow it in one click.
+- Each allowed browser gets a random secret in a cookie, so the device keeps its access when your router gives it a new address. The old address then loses that access. If another browser is still using the old address, DashHub asks you on the PC whether it's the same device before it changes anything. DashHub stores only a digest of the secret. Removing the device from the list cancels it.
+- While an Android device is paired over Wi-Fi, DashHub announces its addresses and port on your local network (mDNS), so the phone can find the PC again. The announcement holds neither the PC's name nor anything about your setup.
 - A view-only screen shows a lock in its side rail. It sees that an agent is waiting and for how long, but not the command, the files or the session log, and it can't answer.
 - Screens you added show what each agent is running by default. In **Access**, or in a cast screen's settings, turn off **Show agent commands** to hide it on that screen. The activity, the time and the result stay, and the setting never gives the right to approve anything. A device you didn't add never receives a command, even when you open the pages to the local network.
 - You can also open the pages to the whole local network, view only or with control. Both are off by default, and full control asks you to confirm first, because a key can start apps and run commands on your PC. This option only covers local addresses.
@@ -11,6 +13,7 @@
 - A screen can only run the actions of widgets you set up. It can't send arbitrary commands.
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
 - DashHub has no analytics, no advertising and no account. Your layouts, keys, activity history and sign-ins stay on your PC. The next section lists what leaves it.
+- Activity is off until you turn it on. It saves times and the names of apps, games, projects and languages (file names only if you turn that on), never window titles, file contents, prompts or the keys you press. To count the lines an AI agent changed, DashHub compares the file before and after in memory and keeps only the two numbers. What you put in **Don't count** leaves no name in the history. [Activity](ACTIVITY.md) has the details.
 
 ## What leaves your PC
 

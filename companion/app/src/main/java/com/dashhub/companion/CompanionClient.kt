@@ -61,6 +61,14 @@ internal object CompanionClient {
         return CompanionSession(link.origin, id, token)
     }
 
+    /** Whether the machine at [origin] is the PC this phone is paired with. The token itself is never sent to find out. */
+    fun proves(origin: String, session: CompanionSession): Boolean = runCatching {
+        val nonce = newNonce()
+        val authority = URI(origin).rawAuthority
+        val reply = post(origin, "/api/companion/find", null, JSONObject().put("id", session.id).put("nonce", nonce))
+        proofMatches(reply.optString("proof"), session.token, nonce, authority)
+    }.getOrDefault(false)
+
     /** With [wait], the PC holds the answer until it changes something for this device, up to that many seconds. */
     fun sync(session: CompanionSession, state: JSONObject, settings: JSONObject, ack: Long, action: PanelActionAck? = null, wait: Int = 0): JSONObject =
         post(session.origin, "/api/companion/sync", session.token, JSONObject().apply {

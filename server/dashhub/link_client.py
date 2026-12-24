@@ -236,6 +236,19 @@ class LinkClient:
         if self.host.mirror:
             self.host.mirror.apply()
 
+    def renamed(self, old, new):
+        """A screen of this PC changed address: the server keeps the rules it set for it, told now or at the next link."""
+        screens = self.config["screens"]
+        if old in screens:
+            screens[new] = screens.pop(old)
+        if self.linked:
+            self.config["moved"] = [*self.config.get("moved", []), [old, new]][-devices.MAX:]
+            self.sent_devices = self.devices()
+            asyncio.get_running_loop().create_task(self._send({"t": "devices", "devices": self.sent_devices, "moved": self.config["moved"]}))
+        self.save()
+        if self.host.mirror:
+            self.host.mirror.apply()
+
     def after_done(self):
         if self.config.pop("after", None) is not None:
             self.save()
@@ -418,7 +431,7 @@ class LinkClient:
                                     "version": self._version(), "catalog": self.catalog(), "levels": self.levels(), **self._rights_message(),
                                     "extensions": self.sent_extensions,
                                     "state": self._state(), "pending": self.pending, "devices": self.sent_devices,
-                                    "pages": self.config["pages"]})
+                                    "moved": self.config.get("moved", []), "pages": self.config["pages"]})
                 self.viewing = None
                 self.viewers_changed()
                 watcher = asyncio.get_running_loop().create_task(self._watch_devices(ws))
@@ -446,7 +459,7 @@ class LinkClient:
             now = self.devices()
             if now != self.sent_devices:
                 self.sent_devices = now
-                await self._send({"t": "devices", "devices": now})
+                await self._send({"t": "devices", "devices": now, "moved": self.config.get("moved", [])})
 
     def _received(self, data):
         kind = data.get("t")
@@ -493,6 +506,13 @@ class LinkClient:
             self._extensions_changed()
             with contextlib.suppress(RuntimeError):
                 asyncio.get_running_loop().create_task(self._send({"t": "permissions", **self._rights_message(), "catalog": self.catalog(), "levels": self.levels()}))
+        elif kind == "moved":
+            # Kept until the server confirms them: a rule lost on the way would let the screen control a PC it may not.
+            done = data.get("moved")
+            left = [pair for pair in self.config.get("moved", []) if not isinstance(done, list) or pair not in done]
+            if left != self.config.get("moved", []):
+                self.config["moved"] = left
+                self.save()
         elif kind == "watched":
             self.watched = data.get("on") is not False
             self._share_status()

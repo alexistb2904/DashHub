@@ -25,7 +25,7 @@
 	"access.cancel": "Anuluj",
 	"access.who_can_use_it": "Kto może z tego korzystać",
 	"access.only_devices_you_allow": "Strony są dostępne tylko z tego komputera i z urządzeń z tej listy. Ustawienia otwierają się wyłącznie na tym komputerze.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub rozpoznaje urządzenia po adresie IP. Przypisz im stały adres w ustawieniach routera, inaczej po jego zmianie trzeba będzie zezwolić im ponownie.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub rozpoznaje urządzenia po adresie IP. Najpewniejszy jest stały adres w ustawieniach routera. Jeśli mimo to się zmieni, DashHub rozpozna przeglądarkę albo zapyta w razie wątpliwości.",
 	"access.show_agent_commands": "Pokazuj polecenia agentów",
 	"access.show_agent_commands_hint": "Ekran pokazuje, co uruchamia każdy agent AI. Wyłączone: polecenia są ukryte, a stan pozostaje widoczny. Nie zmienia to tego, co ekran może zatwierdzać.",
 	"access.ip_wants_to_connect": "{ip} chce się połączyć",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Komputer, którym steruje",
 	"access.saver": "Wygaszacz ekranu",
 	"access.saver_hint": "Zastępuje wygaszacz wybrany w sekcji Wygląd, tylko na tym ekranie. Godziny nocne nadal obowiązują.",
-	"access.saver_same": "Jak w sekcji Wygląd"
+	"access.saver_same": "Jak w sekcji Wygląd",
+	"access.moved_title": "{name} ma nowy adres",
+	"access.moved_body": "Połączenie przyszło z {ip} zamiast z {old}. Czy to to samo urządzenie?",
+	"access.moved_yes": "Tak, to samo",
+	"access.moved_no": "Nie",
+	"access.moved_done": "{name} ma dostęp pod nowym adresem"
 }

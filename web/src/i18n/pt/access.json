@@ -25,7 +25,7 @@
 	"access.cancel": "Cancelar",
 	"access.who_can_use_it": "Quem pode usar",
 	"access.only_devices_you_allow": "Só este PC e os dispositivos desta lista acessam as páginas. As configurações só abrem neste PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "O DashHub reconhece os dispositivos pelo endereço IP. Dê a eles um endereço fixo nas configurações do roteador, ou você terá que permiti-los de novo se ele mudar.",
+	"access.dashhub_recognizes_devices_by_their_ip": "O DashHub reconhece os dispositivos pelo endereço IP. Um endereço fixo nas definições do router é o mais fiável. Se mudar mesmo assim, o DashHub reconhece o navegador ou pergunta em caso de dúvida.",
 	"access.show_agent_commands": "Mostrar comandos dos agentes",
 	"access.show_agent_commands_hint": "A tela mostra o que cada agente de IA está executando. Desativado: os comandos ficam ocultos e o status continua visível. Isso não muda o que a tela pode aprovar.",
 	"access.ip_wants_to_connect": "{ip} quer se conectar",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Computador que ela controla",
 	"access.saver": "Protetor de tela",
 	"access.saver_hint": "Substitui o protetor de tela escolhido em Aparência, só nesta tela. Os horários da noite continuam valendo.",
-	"access.saver_same": "Como em Aparência"
+	"access.saver_same": "Como em Aparência",
+	"access.moved_title": "{name} tem um novo endereço",
+	"access.moved_body": "Ligou-se a partir de {ip} em vez de {old}. É o mesmo dispositivo?",
+	"access.moved_yes": "Sim, é o mesmo",
+	"access.moved_no": "Não",
+	"access.moved_done": "{name} tem acesso no novo endereço"
 }

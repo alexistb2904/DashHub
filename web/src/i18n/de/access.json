@@ -25,7 +25,7 @@
 	"access.cancel": "Abbrechen",
 	"access.who_can_use_it": "Wer es nutzen darf",
 	"access.only_devices_you_allow": "Nur dieser PC und die Geräte in dieser Liste können die Seiten aufrufen. Die Einstellungen öffnen sich nur auf diesem PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub erkennt Geräte an ihrer IP-Adresse. Gib ihnen in den Einstellungen deines Routers eine feste Adresse, sonst musst du sie nach einer Änderung erneut erlauben.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub erkennt Geräte an ihrer IP-Adresse. Am zuverlässigsten ist eine feste Adresse in den Einstellungen deines Routers. Ändert sie sich trotzdem, erkennt DashHub den Browser oder fragt im Zweifel nach.",
 	"access.show_agent_commands": "Befehle der Agenten anzeigen",
 	"access.show_agent_commands_hint": "Der Bildschirm zeigt, was jeder KI-Agent ausführt. Aus: Die Befehle sind verborgen, der Status bleibt sichtbar. Das ändert nichts daran, was der Bildschirm genehmigen kann.",
 	"access.ip_wants_to_connect": "{ip} möchte sich verbinden",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Gesteuerter Computer",
 	"access.saver": "Bildschirmschoner",
 	"access.saver_hint": "Ersetzt den unter Aussehen gewählten Bildschirmschoner, nur auf diesem Bildschirm. Die Nachtzeiten gelten weiterhin.",
-	"access.saver_same": "Wie unter Aussehen"
+	"access.saver_same": "Wie unter Aussehen",
+	"access.moved_title": "{name} hat eine neue Adresse",
+	"access.moved_body": "Die Verbindung kam von {ip} statt von {old}. Ist es dasselbe Gerät?",
+	"access.moved_yes": "Ja, dasselbe Gerät",
+	"access.moved_no": "Nein",
+	"access.moved_done": "{name} ist unter der neuen Adresse erlaubt"
 }

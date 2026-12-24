@@ -55,6 +55,14 @@ internal class PanelPreferences(context: Context) {
             .putString("settings", sanitize(settings).toString()).commit()
     }
 
+    /** The paired PC answers at another address: the pairing stays the same. */
+    fun move(session: CompanionSession, origin: String): Boolean {
+        val current = session() ?: return false
+        if (current.id != session.id || current.token != session.token || lanScreenUrl(origin) == null) return false
+        return store.edit().putString("origin", origin)
+            .putString("settings", sanitize(read().put("address", origin)).toString()).commit()
+    }
+
     fun forget() {
         store.edit().remove("origin").remove("id").remove("token").remove("ack").remove("lastAction").remove("lastActionResult").apply()
     }

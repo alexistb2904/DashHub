@@ -10,7 +10,7 @@ from ..paths import page_url, save_settings
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
-NATIVE = {"/api/companion/pair", "/api/companion/sync", "/api/companion/sensors"}
+NATIVE = {"/api/companion/pair", "/api/companion/sync", "/api/companion/sensors", "/api/companion/find"}
 
 
 def reply(body, status=200):
@@ -54,6 +54,15 @@ async def pair(req):
         req.app["companion"].rejected("device_limit", _link(req))
         return reply({"error": "limit"}, 409)
     return reply(result)
+
+
+@routes.post("/api/companion/find")
+async def find(req):
+    """A phone that lost this PC's address asks who answers here, before it sends its token."""
+    body = await json_body(req)
+    # The address asked is part of the proof, so a machine that passes the question on gets an answer the phone refuses.
+    proof = None if _link(req) else req.app["companion"].prove(body.get("id"), body.get("nonce"), req.host.lower())
+    return reply({"proof": proof}) if proof else reply({"error": "not_paired"}, 404)
 
 
 def _device(req):

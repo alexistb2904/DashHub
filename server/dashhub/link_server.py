@@ -614,6 +614,11 @@ class LinkHub:
                 self.send_actions(cid)
                 return
         if kind in ("hello", "devices") and "devices" in data:
+            for pair in data["moved"][:devices.MAX] if isinstance(data.get("moved"), list) else []:
+                if isinstance(pair, list) and len(pair) == 2 and all(isinstance(d, str) and devices.DEVICE.fullmatch(d) for d in pair):
+                    self.rules.rename(f"{cid}/{pair[0]}", f"{cid}/{pair[1]}")
+            if data.get("moved"):
+                self.send(cid, {"t": "moved", "moved": data["moved"]})
             client["devices"] = devices.clean_list(data.get("devices"))
             if kind == "devices":
                 self.save()

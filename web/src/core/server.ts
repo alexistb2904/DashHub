@@ -24,8 +24,11 @@ export type Settings = {
 	others: Others;
 	api_limits?: Record<string, number>;
 };
+export type Moved = { ip: string; from: string; name: string };
 export type AccessState = {
 	refused: string[];
+	/** Known browsers that came from a new address while the old one is in use: the owner says whether it is the same device. */
+	moved?: Moved[];
 	/** In a container, the address Docker gives every device it rewrote: allowing it allows them all. */
 	shared?: string | null;
 	connected: string[];
@@ -52,6 +55,7 @@ export type Network = { detected: string; interfaces: { name: string; ip: string
 
 export const getSettings = () => api<SettingsView>("GET", "/api/admin/settings");
 export const getAccess = () => api<AccessState>("GET", "/api/admin/access");
+export const settleMoved = (ip: string, same: boolean) => api<{ ok: boolean }>("POST", "/api/admin/access/moved", { ip, same });
 export const getNetwork = () => api<Network>("GET", "/api/admin/network");
 export const discoverDevices = () => api<{ devices: CastDevice[]; error?: string }>("GET", "/api/admin/discover");
 export const checkPort = (port: number | "random") => api<{ port: number; free: boolean; current?: boolean }>("GET", `/api/admin/port?port=${port}`);

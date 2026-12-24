@@ -9,7 +9,10 @@ linked PC becomes `<pc id>/<device>`.
 """
 
 import contextvars
+import hashlib
 import re
+import secrets
+import time
 
 from .paths import read_json, write_json
 
@@ -142,8 +145,142 @@ class Rules:
         if changed:
             write_json(self.path, self.rules)
 
+    def rename(self, old, new):
+        if old in self.rules and KEY.fullmatch(new):
+            self.rules[new] = {**self.rules.get(new, {}), **self.rules.pop(old)}
+            write_json(self.path, self.rules)
+
     def denied(self):
         return {device: sorted(pcs) for device, pcs in self.rules.items()}
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+class Known:
+    """What names a device other than its address, so its place follows it to a new one: the identifier of a Cast device,
+    and a secret cookie kept by each browser of an allowed address."""
+
+    BROWSERS = 8
+    REFRESH = 86400
+
+    def __init__(self, path, *, clock=time.time):
+        self.path, self.clock = path, clock
+        stored = read_json(path, {})
+        stored = stored if isinstance(stored, dict) else {}
+        casts, browsers = stored.get("casts"), stored.get("browsers")
+        self.casts = {k: v for k, v in casts.items() if isinstance(v, str)} if isinstance(casts, dict) else {}
+        self.browsers = {k: v for k, v in browsers.items() if isinstance(v, dict) and isinstance(v.get("ip"), str)
+                         and isinstance(v.get("seen"), (int, float))} if isinstance(browsers, dict) else {}
+        trail = stored.get("trail") if isinstance(stored.get("trail"), dict) else {}
+        self.trail = {field: {k: v for k, v in (trail.get(field) if isinstance(trail.get(field), dict) else {}).items() if isinstance(v, str)}
+                      for field in ("casts", "clients")}
+
+    def save(self):
+        write_json(self.path, {"casts": self.casts, "browsers": self.browsers, "trail": self.trail})
+
+    def learn(self, ip, uuid):
+        if self.casts.get(ip) != uuid:
+            self.casts[ip] = uuid
+            self.save()
+
+    def holder(self, token):
+        return self.browsers.get(digest(token)) if token else None
+
+    def issue(self, ip):
+        """A secret for a browser at this allowed address. A browser that keeps no cookie asks for one at each visit, so the
+        oldest go first."""
+        held = sorted((k for k, v in self.browsers.items() if v["ip"] == ip), key=lambda k: self.browsers[k]["seen"])
+        for key in held[:max(0, len(held) - self.BROWSERS + 1)]:
+            del self.browsers[key]
+        token = secrets.token_urlsafe(32)
+        self.browsers[digest(token)] = {"ip": ip, "seen": self.clock()}
+        self.save()
+        return token
+
+    def drop(self, key):
+        if self.browsers.pop(key, None):
+            self.save()
+
+    def refresh(self, token):
+        entry = self.holder(token)
+        if entry is None or self.clock() - entry["seen"] < self.REFRESH:
+            return False
+        entry["seen"] = self.clock()
+        self.save()
+        return True
+
+    def moved(self, field, old, new, only=None):
+        if field == "casts":
+            if old in self.casts:
+                self.casts[new] = self.casts.pop(old)
+        else:
+            self.browsers = {k: {**v, "ip": new} if v["ip"] == old else v for k, v in self.browsers.items()
+                             if v["ip"] != new and (v["ip"] != old or only in (None, k))}
+        trail = self.trail[field]
+        trail.pop(new, None)
+        for key in trail:
+            if trail[key] == old:
+                trail[key] = new
+        trail[old] = new
+        self.save()
+
+    def address(self, ip, listed):
+        """Where a screen named by an address it had before is now: a key can still aim its sound at the old one."""
+        if ip in listed:
+            return ip
+        return next((t[ip] for t in self.trail.values() if t.get(ip) in listed), ip)
+
+    def current(self, field, rows, known):
+        """Rows from an editor opened before a device moved name its old address: they are given the new one."""
+        given = {r.get("ip") for r in rows if isinstance(r, dict)} if isinstance(rows, list) else set()
+        trail = self.trail[field]
+        return [{**r, "ip": trail[r["ip"]]} if isinstance(r, dict) and isinstance(r.get("ip"), str) and r["ip"] in trail
+                and trail[r["ip"]] in known and trail[r["ip"]] not in given else r for r in rows] if given else rows
+
+    def prune(self, casts, clients):
+        kept = {k: v for k, v in self.casts.items() if k in casts}, {k: v for k, v in self.browsers.items() if v["ip"] in clients}
+        if kept != (self.casts, self.browsers):
+            self.casts, self.browsers = kept
+            self.save()
+
+
+def screen_cookie(settings):
+    # Cookies ignore the port, and two DashHubs can share an address.
+    return f"dashhub_screen_{settings['port']}"
+
+
+def move(app, field, old, new, only=None):
+    """Gives a device of the list its new address, with its rights and everything else kept under the old one. `only` names
+    the one browser that moves, when others still use the old address."""
+    from .paths import save_settings
+
+    settings = app["settings"]
+    rows = settings.get(field) or []
+    if not any(r.get("ip") == old for r in rows) or any(r.get("ip") == new for f in ("casts", "clients") for r in settings.get(f) or []):
+        return False
+    patch = {field: [{**r, "ip": new} if r.get("ip") == old else r for r in rows]}
+    if field == "casts":
+        patch["hub_ip"] = patch["casts"][0]["ip"]
+    saved = save_settings(patch)
+    settings.update({key: saved[key] for key in patch})
+    app["known"].moved(field, old, new, only)
+    app["refused"].pop(new, None)
+    kind = "c" if field == "casts" else "b"
+    before, after = f"{kind}:{old}", f"{kind}:{new}"
+    if "link_hub" in app:
+        hub = app["link_hub"]
+        for store in (hub.rules, hub.partners, hub.sources):
+            store.rename(before, after)
+    if "link_client" in app:
+        app["link_client"].renamed(before, after)
+    host = app["host"]
+    host.publish("state", dict(host.state))
+    host.publish("deck", host.deck)
+    host.publish("manifest", {})
+    print(f"Screen {old} is now at {new}", flush=True)
+    return True
 
 
 class Partners:
@@ -166,6 +303,11 @@ class Partners:
         else:
             self.map.pop(device, None)
         write_json(self.path, self.map)
+
+    def rename(self, old, new):
+        if old in self.map:
+            self.map[new] = self.map.pop(old)
+            write_json(self.path, self.map)
 
     def forget_pc(self, cid):
         if cid in self.map.values():
@@ -211,6 +353,11 @@ class Sources:
         else:
             self.map.pop(device, None)
         if write:
+            write_json(self.path, self.map)
+
+    def rename(self, old, new):
+        if old in self.map:
+            self.map[new] = self.map.pop(old)
             write_json(self.path, self.map)
 
     def forget_pc(self, cid):

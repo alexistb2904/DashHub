@@ -44,6 +44,8 @@
     <desktop2:Extension Category="windows.firewallRules">
       <desktop2:FirewallRules Executable="server\dashhub-server.exe">
         <desktop2:Rule Direction="in" IPProtocol="TCP" LocalPortMin="40000" LocalPortMax="48999" Profile="all" />
+        <!-- A paired phone asks for the PC's new address with mDNS. -->
+        <desktop2:Rule Direction="in" IPProtocol="UDP" LocalPortMin="5353" LocalPortMax="5353" Profile="all" />
     </desktop2:FirewallRules>
     </desktop2:Extension>
   </Extensions>

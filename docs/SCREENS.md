@@ -28,6 +28,8 @@ DashHub was designed on a first-generation Nest Hub: a 1024 × 600 touch screen.
 
 A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back by itself, waiting a little longer after each failure (up to two minutes). **Settings → Connection** shows where it's stuck: the device doesn't answer, the cast was refused, or the page shows but hasn't connected. When something's wrong it also shows a QR code of the page address, to open it in a browser instead. The QR code holds only the address: the device still has to be allowed in **Access**, and DashHub never opens access by itself. The Lenovo Smart Clock can't show cast web pages.
 
+If your router gives a Nest Hub or another Cast device a new address, DashHub recognizes it by its Cast identifier, finds it again and keeps its settings. This can take a minute or two, and DashHub then searches again every ten minutes. It never casts to another device that took the old address, unless you choose **Cast again** and the first device is nowhere on the network.
+
 When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
 
 ## Install as an app

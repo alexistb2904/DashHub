@@ -25,7 +25,7 @@
 	"access.cancel": "Avbryt",
 	"access.who_can_use_it": "Hvem kan bruke den",
 	"access.only_devices_you_allow": "Bare denne PC-en og enhetene i denne listen kan nå sidene. Innstillinger åpnes aldri andre steder enn på denne PC-en.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub gjenkjenner enheter ved deres IP-adresse. Gi dem en fast adresse i ruterens innstillinger, eller du må tillate dem igjen hvis den endres.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub kjenner igjen enheter på IP-adressen. En fast adresse i innstillingene til ruteren er mest pålitelig. Hvis den likevel endres, kjenner DashHub igjen nettleseren eller spør deg ved tvil.",
 	"access.show_agent_commands": "Vis agentkommandoer",
 	"access.show_agent_commands_hint": "Skjermen viser hva hver AI-agent kjører. Av: kommandoene er skjult og statusen forblir synlig. Dette endrer ikke hva skjermen kan godkjenne.",
 	"access.ip_wants_to_connect": "{ip} ønsker å koble til",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Datamaskin den styrer",
 	"access.saver": "Skjermsparer",
 	"access.saver_hint": "Erstatter skjermspareren valgt under Utseende, bare på denne skjermen. Nattetidene gjelder fortsatt.",
-	"access.saver_same": "Som under Utseende"
+	"access.saver_same": "Som under Utseende",
+	"access.moved_title": "{name} har fått en ny adresse",
+	"access.moved_body": "Den koblet til fra {ip} i stedet for {old}. Er det samme enhet?",
+	"access.moved_yes": "Ja, samme enhet",
+	"access.moved_no": "Nei",
+	"access.moved_done": "{name} har tilgang på den nye adressen"
 }

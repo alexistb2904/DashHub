@@ -25,7 +25,7 @@
 	"access.cancel": "キャンセル",
 	"access.who_can_use_it": "使用できるデバイス",
 	"access.only_devices_you_allow": "ページにアクセスできるのは、この PC とこのリストのデバイスだけです。設定はこの PC でしか開けません。",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub はデバイスを IP アドレスで識別します。ルーターの設定で固定アドレスを割り当ててください。アドレスが変わると再度許可が必要になります。",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHubはIPアドレスでデバイスを見分けます。ルーターの設定で固定アドレスにするのが最も確実です。それでも変わった場合は、DashHubがブラウザーを見分けるか、不確かなときに確認します。",
 	"access.show_agent_commands": "エージェントのコマンドを表示",
 	"access.show_agent_commands_hint": "各 AI エージェントが実行中のコマンドを画面に表示します。オフにするとコマンドは非表示になり、状態だけが表示されます。画面から承認できる内容は変わりません。",
 	"access.ip_wants_to_connect": "{ip} が接続を求めています",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "操作するコンピューター",
 	"access.saver": "スクリーンセーバー",
 	"access.saver_hint": "外観で選んだスクリーンセーバーの代わりに、この画面だけで使います。夜間の設定はそのまま適用されます。",
-	"access.saver_same": "外観の設定と同じ"
+	"access.saver_same": "外観の設定と同じ",
+	"access.moved_title": "{name}のアドレスが変わりました",
+	"access.moved_body": "{old}ではなく{ip}から接続しました。同じデバイスですか？",
+	"access.moved_yes": "はい、同じです",
+	"access.moved_no": "いいえ",
+	"access.moved_done": "{name}を新しいアドレスで許可しました"
 }

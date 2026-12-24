@@ -25,7 +25,7 @@
 	"access.cancel": "Annuler",
 	"access.who_can_use_it": "Qui peut s'en servir",
 	"access.only_devices_you_allow": "Seul ce PC et les appareils de cette liste ont accès aux pages. Les réglages ne s'ouvrent jamais ailleurs que sur ce PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub reconnaît les appareils à leur adresse IP. Donne-leur une adresse fixe dans les réglages de ta box, sinon il faudra les autoriser à nouveau si elle change.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub reconnaît les appareils à leur adresse IP. Une adresse fixe dans les réglages de ta box reste le plus fiable. Si elle change quand même, DashHub reconnaît le navigateur, ou te pose la question en cas de doute.",
 	"access.show_agent_commands": "Afficher les commandes des agents",
 	"access.show_agent_commands_hint": "L'écran affiche ce que chaque agent IA exécute. Désactivé : les commandes sont masquées et l'état reste visible. Ce réglage ne change pas ce que l'écran peut approuver.",
 	"access.ip_wants_to_connect": "{ip} veut se connecter",
@@ -83,5 +83,10 @@
 	"access.pilot_hint": "Les pages de cet écran agissent sur cet ordinateur : son volume, sa musique, ses applis. Une page réglée sur un ordinateur précis garde le sien.",
 	"access.saver": "Écran de veille",
 	"access.saver_hint": "Remplace l'écran de veille choisi dans Apparence, sur cet écran seulement. Les heures de nuit restent valables.",
-	"access.saver_same": "Comme dans Apparence"
+	"access.saver_same": "Comme dans Apparence",
+	"access.moved_title": "{name} a une nouvelle adresse",
+	"access.moved_body": "L'appareil s'est connecté depuis {ip} au lieu de {old}. Est-ce le même ?",
+	"access.moved_yes": "Oui, c'est le même",
+	"access.moved_no": "Non",
+	"access.moved_done": "{name} est autorisé à sa nouvelle adresse"
 }

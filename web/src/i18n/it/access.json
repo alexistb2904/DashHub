@@ -25,7 +25,7 @@
 	"access.cancel": "Annulla",
 	"access.who_can_use_it": "Chi può usarlo",
 	"access.only_devices_you_allow": "Solo questo PC e i dispositivi di questo elenco possono aprire le pagine. Le impostazioni si aprono solo su questo PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub riconosce i dispositivi dal loro indirizzo IP. Assegna loro un indirizzo fisso nelle impostazioni del router, altrimenti dovrai consentirli di nuovo se cambia.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub riconosce i dispositivi dal loro indirizzo IP. Un indirizzo fisso nelle impostazioni del router è la scelta più affidabile. Se cambia comunque, DashHub riconosce il browser o te lo chiede in caso di dubbio.",
 	"access.show_agent_commands": "Mostra i comandi degli agenti",
 	"access.show_agent_commands_hint": "Lo schermo mostra cosa sta eseguendo ogni agente IA. Disattivato: i comandi sono nascosti e lo stato resta visibile. Non cambia cosa lo schermo può approvare.",
 	"access.ip_wants_to_connect": "{ip} vuole connettersi",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Computer pilotato",
 	"access.saver": "Salvaschermo",
 	"access.saver_hint": "Sostituisce il salvaschermo scelto in Aspetto, solo su questo schermo. Gli orari notturni restano validi.",
-	"access.saver_same": "Come in Aspetto"
+	"access.saver_same": "Come in Aspetto",
+	"access.moved_title": "{name} ha un nuovo indirizzo",
+	"access.moved_body": "Si è collegato da {ip} invece che da {old}. È lo stesso dispositivo?",
+	"access.moved_yes": "Sì, è lo stesso",
+	"access.moved_no": "No",
+	"access.moved_done": "{name} è autorizzato al nuovo indirizzo"
 }

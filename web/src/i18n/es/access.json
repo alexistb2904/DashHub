@@ -25,7 +25,7 @@
 	"access.cancel": "Cancelar",
 	"access.who_can_use_it": "Quién puede usarlo",
 	"access.only_devices_you_allow": "Solo este PC y los dispositivos de esta lista pueden acceder a las páginas. Los ajustes solo se abren en este PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub reconoce los dispositivos por su dirección IP. Dales una dirección fija en los ajustes de tu router, o tendrás que volver a permitirlos si cambia.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub reconoce los dispositivos por su dirección IP. Lo más fiable es una dirección fija en los ajustes del router. Si aun así cambia, DashHub reconoce el navegador o te pregunta si tiene dudas.",
 	"access.show_agent_commands": "Mostrar los comandos de los agentes",
 	"access.show_agent_commands_hint": "La pantalla muestra lo que ejecuta cada agente de IA. Desactivado: los comandos se ocultan y el estado sigue visible. Esto no cambia lo que la pantalla puede aprobar.",
 	"access.ip_wants_to_connect": "{ip} quiere conectarse",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "Ordenador controlado",
 	"access.saver": "Salvapantallas",
 	"access.saver_hint": "Sustituye el salvapantallas elegido en Apariencia, solo en esta pantalla. Las horas de noche siguen aplicándose.",
-	"access.saver_same": "Como en Apariencia"
+	"access.saver_same": "Como en Apariencia",
+	"access.moved_title": "{name} tiene una dirección nueva",
+	"access.moved_body": "Se ha conectado desde {ip} en vez de {old}. ¿Es el mismo dispositivo?",
+	"access.moved_yes": "Sí, es el mismo",
+	"access.moved_no": "No",
+	"access.moved_done": "{name} tiene acceso en su nueva dirección"
 }

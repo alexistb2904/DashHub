@@ -260,6 +260,12 @@ class MainActivity : AppCompatActivity() {
         val pending = (if (usb) LiveUsbPanel.actions else receipts).pending()
         poller.execute {
             val result = runCatching { CompanionClient.sync(session, state, settings, ack, pending, wait = 20) }
+            val lost = !usb && result.exceptionOrNull().let { it != null && it !is CompanionHttpError }
+            // The next round of this loop reads the saved address again.
+            if (lost) {
+                runOnUiThread { if (generation == live) showLink(Link.OFFLINE) }
+                PcFinder.find(this, session)?.let { store.move(session, it) }
+            }
             runOnUiThread {
                 if (generation != live || isDestroyed) return@runOnUiThread
                 val response = result.getOrNull()

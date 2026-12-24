@@ -25,7 +25,7 @@
 	"access.cancel": "取消",
 	"access.who_can_use_it": "谁可以使用",
 	"access.only_devices_you_allow": "只有这台电脑和列表中的设备可以访问页面。设置只能在这台电脑上打开。",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub 通过 IP 地址识别设备。请在路由器设置中为它们分配固定地址，否则地址变化后需要重新允许。",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub 通过 IP 地址识别设备。在路由器设置中使用固定地址最可靠。如果地址仍然改变，DashHub 会识别浏览器，不确定时会询问你。",
 	"access.show_agent_commands": "显示智能体命令",
 	"access.show_agent_commands_hint": "屏幕会显示每个 AI 智能体正在运行的命令。关闭后命令会隐藏，但状态仍然可见。这不会改变屏幕可以批准的内容。",
 	"access.ip_wants_to_connect": "{ip} 请求连接",
@@ -83,5 +83,10 @@
 	"access.pilot_title": "控制的电脑",
 	"access.saver": "屏幕保护",
 	"access.saver_hint": "仅在此屏幕上替换“外观”中选择的屏幕保护。夜间时段仍然有效。",
-	"access.saver_same": "与“外观”中相同"
+	"access.saver_same": "与“外观”中相同",
+	"access.moved_title": "{name} 的地址变了",
+	"access.moved_body": "它从 {ip} 连接，而不是 {old}。是同一台设备吗？",
+	"access.moved_yes": "是，同一台设备",
+	"access.moved_no": "不是",
+	"access.moved_done": "已允许 {name} 使用新地址"
 }

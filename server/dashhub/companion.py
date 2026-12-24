@@ -209,6 +209,12 @@ class Companions:
                      and hmac.compare_digest(fingerprint, device.get("hash", ""))
                      and (not link or self.live.get(uid, {}).get("link") == link)), None)
 
+    def prove(self, uid, nonce, host):
+        device = self.devices.get(uid) if isinstance(uid, str) else None
+        if not device or device.get("binding") or not isinstance(nonce, str) or not TOKEN.fullmatch(nonce):
+            return None
+        return hmac.new(device["hash"].encode(), f"dashhub-find|{nonce}|{host}".encode(), hashlib.sha256).hexdigest()
+
     def pair(self, key, name, model, link, ip, previous=""):
         entry = self.tickets.get(link)
         if not isinstance(key, str) or not TOKEN.fullmatch(key) or not entry or entry["expires"] <= self.clock() or not hmac.compare_digest(key, entry["ticket"]):
@@ -244,6 +250,9 @@ class Companions:
             if uid in self.devices and not record.get("link") and record.get("ip") and now - record["lastSeen"] <= ONLINE_TTL:
                 devices.setdefault(record["ip"], uid)
         return devices
+
+    def on_wifi(self):
+        return any(d.get("transport") == "wifi" for d in self.devices.values())
 
     def browser_client(self, uid, clients):
         ip = self.live.get(uid, {}).get("ip")

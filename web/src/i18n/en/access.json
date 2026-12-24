@@ -25,7 +25,7 @@
 	"access.cancel": "Cancel",
 	"access.who_can_use_it": "Who can use it",
 	"access.only_devices_you_allow": "Only this PC and the devices in this list can reach the pages. Settings never open anywhere but on this PC.",
-	"access.dashhub_recognizes_devices_by_their_ip": "DashHub recognizes devices by their IP address. Give them a fixed address in your router's settings, or you'll have to allow them again if it changes.",
+	"access.dashhub_recognizes_devices_by_their_ip": "DashHub recognizes devices by their IP address. A fixed address in your router's settings is the most reliable. If it changes anyway, DashHub recognizes the browser, or asks you when it isn't sure.",
 	"access.show_agent_commands": "Show agent commands",
 	"access.show_agent_commands_hint": "The screen shows what each AI agent is running. Off: the commands are hidden and the status stays visible. This doesn't change what the screen can approve.",
 	"access.ip_wants_to_connect": "{ip} wants to connect",
@@ -83,5 +83,10 @@
 	"access.pilot_hint": "This screen's pages act on this computer: its volume, its music, its apps. A page set to one computer keeps its own.",
 	"access.saver": "Screensaver",
 	"access.saver_hint": "Replaces the screensaver set in Appearance, on this screen only. The night hours still apply.",
-	"access.saver_same": "As set in Appearance"
+	"access.saver_same": "As set in Appearance",
+	"access.moved_title": "{name} has a new address",
+	"access.moved_body": "It connected from {ip} instead of {old}. Is it the same device?",
+	"access.moved_yes": "Yes, same device",
+	"access.moved_no": "No",
+	"access.moved_done": "{name} is allowed at its new address"
 }
