@@ -760,8 +760,9 @@
   flex-direction: column;
   gap: 4px;
   min-height: 0;
-  margin: 0;
-  padding: 0;
+  /* Room for the ring around a playing friend, which the scroll area would cut. */
+  margin: -4px;
+  padding: 4px;
   overflow-y: auto;
   list-style: none;
   scrollbar-width: none;
@@ -990,6 +991,8 @@
 .steam-continue-text b {
   display: -webkit-box;
   overflow: hidden;
+  /* Room for the tail of g and p, which the clipping would cut. */
+  padding-bottom: 0.12em;
   font-size: calc(clamp(16px, 13cqh, 34px) * var(--ts, 1));
   font-weight: 600;
   line-height: 1.15;
@@ -1049,6 +1052,19 @@
   transition: transform 120ms var(--ease);
 }
 
+/* A core key fills its tile, these two sit in the text. */
+.steam-continue-play.key,
+.steam-play.key {
+  position: relative;
+  inset: auto;
+  flex-direction: row;
+  height: auto;
+}
+
+.steam-continue-play.key {
+  width: auto;
+}
+
 .steam-continue-play.stop {
   background: rgb(20 18 18 / 0.72);
   color: #f3ece9;
@@ -1062,12 +1078,16 @@
   transform: scale(0.96);
 }
 
-@container (max-width: 360px) {
+@container (max-width: 420px) {
+  .steam-continue-cover {
+    display: none;
+  }
+
   .steam-continue-play {
     padding: 0;
   }
 
-  .steam-continue-play span {
+  .steam-continue-play > span:last-child {
     display: none;
   }
 }
@@ -1088,7 +1108,7 @@
     padding: 0;
   }
 
-  .steam-continue-play span {
+  .steam-continue-play > span:last-child {
     display: none;
   }
 }

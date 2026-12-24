@@ -145,6 +145,7 @@
   "games.playing_now": "Сейчас играете",
   "games.play": "Играть",
   "games.stop": "Остановить",
+  "games.hold_to_stop": "Удерживайте, чтобы остановить",
   "games.stop_a_game": "Закрыть игру",
   "games.game_not_running": "Эта игра не запущена.",
   "games.game_update": "Нужно обновление",

@@ -145,6 +145,7 @@
   "games.playing_now": "Playing now",
   "games.play": "Play",
   "games.stop": "Stop",
+  "games.hold_to_stop": "Hold to stop",
   "games.stop_a_game": "Stop a game",
   "games.game_not_running": "This game isn't running.",
   "games.game_update": "Needs an update",

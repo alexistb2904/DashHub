@@ -145,6 +145,7 @@
   "games.playing_now": "Sedang dimainkan",
   "games.play": "Main",
   "games.stop": "Hentikan",
+  "games.hold_to_stop": "Tahan untuk menghentikan",
   "games.stop_a_game": "Hentikan game",
   "games.game_not_running": "Game ini tidak sedang berjalan.",
   "games.game_update": "Perlu pembaruan",

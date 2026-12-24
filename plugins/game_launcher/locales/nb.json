@@ -145,6 +145,7 @@
   "games.playing_now": "Spiller nå",
   "games.play": "Spill",
   "games.stop": "Stopp",
+  "games.hold_to_stop": "Hold inne for å stoppe",
   "games.stop_a_game": "Avslutt et spill",
   "games.game_not_running": "Dette spillet kjører ikke.",
   "games.game_update": "Trenger en oppdatering",

@@ -145,6 +145,7 @@
   "games.playing_now": "지금 플레이 중",
   "games.play": "플레이",
   "games.stop": "중지",
+  "games.hold_to_stop": "길게 눌러 중지",
   "games.stop_a_game": "게임 종료",
   "games.game_not_running": "이 게임은 실행 중이 아니에요.",
   "games.game_update": "업데이트 필요",

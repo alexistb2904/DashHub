@@ -17,6 +17,7 @@ import asyncio
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import secrets
@@ -57,6 +58,11 @@ LOGO_NAMES = ("logo.png",)
 LOGO = "https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/logo.png"
 # Steam tools, runtimes and redistributables: installed like games, but nothing to play
 TOOLS = {"228980", "1007", "1070560", "1391110", "1628350", "1493710", "2180100", "2348590", "250820", "1826330"}
+# Software Steam sells and runs like a game: Wallpaper Engine, Lossless Scaling, Soundpad, fpsVR, OVR Toolkit, XSOverlay, Desktop+,
+# OVR Advanced Settings, Borderless Gaming, DisplayFusion, Fences, VTube Studio, Blender, OBS Studio, DSX, Controller Companion.
+# They stay in the library, but one that runs all day must not count as the game being played.
+SOFTWARE = {"431960", "993090", "629520", "908520", "1068820", "1173510", "1494460", "1009850", "388080", "227260", "607380", "1325860", "365670", "1905180",
+            "1812620", "367670"}
 TOOL_PREFIXES = ("proton ", "steam linux runtime", "steamworks ")
 FRIENDS_EVERY, LIST_EVERY = 60, 900
 # a page found is kept for a month, a game no store knows is asked again after a day
@@ -77,6 +83,7 @@ SHOW_CHOICES = [["", "games.show_all"], ["new", "games.show_new"], ["recent", "g
 # when two sources list the same game, the first one here is kept
 RANK = {"steam": 0, "custom": 1, "shortcut": 2, "epic": 3, "gog": 4, "xbox": 5, "heroic": 6, "lutris": 7, "riot": 8, "battlenet": 9, "ea": 10,
         "ubisoft": 11, "amazon": 12, "itch": 13, "rockstar": 14}
+SPACES = re.compile(r"\s+")
 
 
 def parse_vdf(text):
@@ -88,7 +95,7 @@ def parse_vdf(text):
     while i < n:
         c = text[i]
         if c.isspace():
-            i += 1
+            i = SPACES.match(text, i).end()
         elif c == "/" and text.startswith("//", i):
             j = text.find("\n", i)
             i = n if j < 0 else j
@@ -113,7 +120,9 @@ def parse_vdf(text):
                 complete = False
                 key = None
         else:
-            if c == '"':
+            if c == '"' and (end := text.find('"', i + 1)) > 0 and "\\" not in (token := text[i + 1:end]):
+                i = end + 1
+            elif c == '"':
                 out, i = [], i + 1
                 while i < n and text[i] != '"':
                     if text[i] == "\\" and i + 1 < n:
@@ -355,15 +364,16 @@ class Library:
         self.xbox_roots, self.xbox_at = [], 0.0
         self.marks = {}
 
-    def _read(self, path, limit, parse, binary=False):
+    def _read(self, path, limit, parse, binary=False, only=None):
         try:
             st = path.stat()
         except OSError:
             self.files.pop(str(path), None)
             return None
-        key = str(path)
+        key, stamp = str(path), ((st.st_mtime_ns, st.st_size), only)
         known = self.files.get(key)
-        if known and known[0] == (st.st_mtime_ns, st.st_size):
+        # What was kept for more games serves fewer too, so a scan and the page of a game share one reading.
+        if known and known[0][0] == stamp[0] and (known[0][1] == only or None not in (known[0][1], only) and only <= known[0][1]):
             return known[1]
         value = None
         if st.st_size <= limit:
@@ -372,7 +382,9 @@ class Library:
             # JSON nested too deep or a number too large in one file must not stop every scan
             except (OSError, ArithmeticError, RecursionError):
                 value = None
-        self.files[key] = ((st.st_mtime_ns, st.st_size), value)
+        if value and only is not None:
+            value = {k: v for k, v in value.items() if k in only}
+        self.files[key] = (stamp, value)
         return value
 
     def scan(self, root, extra=()):
@@ -407,6 +419,7 @@ class Library:
                 files = sorted(apps.glob("appmanifest_*.acf"))
             except OSError:
                 continue
+            common = Path(folder).resolve() / "steamapps" / "common" if files else None
             for file in files:
                 seen.add(str(file))
                 game = self._read(file, MAX_MANIFEST, read_manifest)
@@ -419,7 +432,7 @@ class Library:
                 # a game in two libraries (a copy left behind): keep the one ready to play
                 if not other or (other["state"] != "ready" and game["state"] == "ready"):
                     games[game["id"]] = game
-                    self.dirs[game["id"]] = Path(folder).resolve() / "steamapps" / "common" / installdir if installdir else None
+                    self.dirs[game["id"]] = common / installdir if installdir else None
         for key in [k for k in self.files if k.endswith(".acf") and k not in seen]:
             del self.files[key]
         return sorted(games.values(), key=lambda g: (-g["last"], g["name"].casefold()))
@@ -461,7 +474,9 @@ class Library:
                 if not installs:
                     installs = self._read(log.with_name(log.name + ".prev"), MAX_EGL_LOG, launchers.eglv2_installs) or []
                 catalog_file = data / "cache" / "prod" / "catalog-cache.json"
-                catalog = (self._read(catalog_file, MAX_EGL_CATALOG, launchers.eglv2_catalog) or {}) if installs else {}
+                # the catalog holds every game the account owns, so only the installed ones stay in memory
+                ids = {game["catalog"] for game in installs}
+                catalog = (self._read(catalog_file, MAX_EGL_CATALOG, launchers.eglv2_catalog, only=ids) or {}) if installs else {}
                 last = (self._read(data / "last-played.json", MAX_LOCALCONFIG, launchers.eglv2_last) or {}) if installs else {}
                 sizes = (self._read(data / "cache" / "disk-size-cache.json", MAX_LOCALCONFIG, launchers.eglv2_sizes) or {}) if installs else {}
                 for game in installs:
@@ -765,9 +780,9 @@ class _Images:
                     found = (data, kind) if len(data) <= MAX_COVER else None
         except BAD:
             return None
-        if len(self.images) >= 200:
-            self.images.pop(next(iter(self.images)))
         self.images[key] = found
+        while len(self.images) > 200 or sum(len(kept[0]) for kept in self.images.values() if kept) > 2 * MAX_COVER:
+            self.images.pop(next(iter(self.images)))
         return found
 
 
@@ -871,7 +886,7 @@ class Games(_Images, Plugin):
         self.discovering = asyncio.Lock()
         self.featured, self.featured_lock = {}, asyncio.Lock()
         self.free_pages = {}
-        self.random_at = 0.0
+        self.random_at = -math.inf
         self._publish()
 
     async def configure(self):
@@ -1047,8 +1062,10 @@ class Games(_Images, Plugin):
         found = {"steam" if g["source"] == "shortcut" else g["source"] for g in others if g["source"] != "custom"} | ({"steam"} if steam_games else set())
         how = {k: v for k, v in how.items() if k in kept}
         steam_running = self.library.running(root) if root is not None else ""
+        if steam_running in TOOLS | SOFTWARE:
+            steam_running = ""
         targets = {gid: (h["stop"], bool(h.get("exact"))) for gid, h in how.items() if isinstance(h.get("stop"), Path) and not h.get("process")}
-        targets.update({gid: (d, False) for gid, d in self.library.dirs.items() if gid in kept and isinstance(d, Path)})
+        targets.update({gid: (d, False) for gid, d in self.library.dirs.items() if gid in kept - SOFTWARE and isinstance(d, Path)})
         try:
             started = launchers.find_running(targets)
         except (OSError, psutil.Error):
@@ -1426,8 +1443,9 @@ class Games(_Images, Plugin):
     def _local_page(self, how):
         if how.get("legendary"):
             return self.library._read(Path(how["legendary"]), MAX_LOCALCONFIG, lambda text: _json_then(text, details.epic_page))
+        ids = {h["catalog"] for h in (how, *self.how.values()) if h.get("catalog")}
         if how.get("eglv2"):
-            items = self.library._read(Path(how["eglv2"]), MAX_EGL_CATALOG, launchers.eglv2_catalog) or {}
+            items = self.library._read(Path(how["eglv2"]), MAX_EGL_CATALOG, launchers.eglv2_catalog, only=ids) or {}
             item = items.get(how["catalog"])
             prod = Path(how["eglv2"]).parent
             slugs = self.library._read(prod / "product-mapping-cache.json", MAX_EGL_CATALOG, details.epic_slugs) or {}
@@ -1435,7 +1453,7 @@ class Games(_Images, Plugin):
             return details.epic_page(item, arts.get(slugs.get(how.get("namespace"))) or arts.get(details.slug((item or {}).get("title"))))
         if how.get("catalog"):
             for cache in launchers.epic_catalog_files():
-                items = self.library._read(cache, MAX_EGL_CATALOG, details.epic_catcache, binary=True) or {}
+                items = self.library._read(cache, MAX_EGL_CATALOG, details.epic_catcache, binary=True, only=ids) or {}
                 if how["catalog"] in items:
                     return details.epic_page(items[how["catalog"]])
         return None
@@ -1533,6 +1551,7 @@ class Games(_Images, Plugin):
         found = await self._image(url, ("art", url))
         if found:
             await asyncio.to_thread(self._keep_art, file, found[0])
+            self.images.pop(("art", url), None)
         return found
 
     def _keep_art(self, file, data):
@@ -1728,7 +1747,7 @@ class Games(_Images, Plugin):
         games = [g for g in launchers.arrange(self.games, str(show or "")) if g["source"] != "custom" and g["state"] == "ready"
                  and (not launcher or g["source"] == launcher)]
         if not games:
-            self.random_at = 0.0
+            self.random_at = -math.inf
             raise RuntimeError(self.t("games.no_game_to_pick"))
         await self.launch(secrets.choice(games)["id"])
 

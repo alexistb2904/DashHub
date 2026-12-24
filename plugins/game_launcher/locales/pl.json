@@ -145,6 +145,7 @@
   "games.playing_now": "Teraz w grze",
   "games.play": "Graj",
   "games.stop": "Zatrzymaj",
+  "games.hold_to_stop": "Przytrzymaj, aby zatrzymać",
   "games.stop_a_game": "Zamknij grę",
   "games.game_not_running": "Ta gra nie jest uruchomiona.",
   "games.game_update": "Wymaga aktualizacji",

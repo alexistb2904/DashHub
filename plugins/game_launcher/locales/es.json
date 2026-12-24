@@ -145,6 +145,7 @@
   "games.playing_now": "Jugando ahora",
   "games.play": "Jugar",
   "games.stop": "Detener",
+  "games.hold_to_stop": "Mantén pulsado para detener",
   "games.stop_a_game": "Detener un juego",
   "games.game_not_running": "Este juego no está en marcha.",
   "games.game_update": "Necesita una actualización",

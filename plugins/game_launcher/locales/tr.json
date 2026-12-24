@@ -145,6 +145,7 @@
   "games.playing_now": "Şu an oynanıyor",
   "games.play": "Oyna",
   "games.stop": "Durdur",
+  "games.hold_to_stop": "Durdurmak için basılı tut",
   "games.stop_a_game": "Bir oyunu durdur",
   "games.game_not_running": "Bu oyun çalışmıyor.",
   "games.game_update": "Güncelleme gerekiyor",

@@ -1,4 +1,4 @@
-const { html, hooks, state, registerWidget, run, Icon, Empty, openSheet, closeSheet, t, locale, editing, useCoverGrid, now } = window.DashHub;
+const { html, hooks, state, registerWidget, run, Icon, Key, Empty, openSheet, closeSheet, t, locale, editing, useCoverGrid, now } = window.DashHub;
 
 const games = () => state.value.games;
 const BRANDS = ["steam", "epic", "gog", "xbox", "heroic", "lutris", "riot", "battlenet", "ea", "ubisoft", "amazon", "itch", "rockstar"];
@@ -177,7 +177,8 @@ function GameSheet({ w, id, close }) {
       backdrop=${html`<${Backdrop} key=${`b${game.id}`} src=${cover(game.id, game.art)} />`}
       art=${html`<${Cover} key=${game.id} game=${game} cls="steam-game-cover" />`}
       main=${running
-        ? html`<button class="steam-play steam-stop" onClick=${() => act("games.stop")}><${Icon} name="stop" size=${26} />${t("games.stop")}</button>`
+        ? html`<${Key} class="steam-play steam-stop" label=${t("games.hold_to_stop")} onPress=${() => {}} onHold=${() => act("games.stop")}>
+            <${Icon} name="stop" size=${26} />${t("games.hold_to_stop")}<//>`
         : html`<button class="steam-play" onClick=${() => { launch(w, game); (close ?? closeSheet)(); }}>
             <${Icon} name="play" size=${26} />${t(game.source === "custom" ? "games.start" : "games.play")}
           </button>`}
@@ -422,17 +423,13 @@ function Title({ game }) {
 function ContinueCard({ w, game, running, since }) {
   const [art, setArt] = hooks.useState(true);
   useTick(running && since > 0);
-  const act = () => {
-    if (editing.value) return;
-    if (running) run(w, "games.stop", { game: game.id });
-    else launch(w, game);
-  };
+  const open = () => !editing.value && openSheet(GameSheet, { w, id: game.id });
   return html`
     <div class=${`steam-continue${art ? "" : " no-art"}${running ? " on" : ""}`}>
       ${art
         ? html`<img class="steam-continue-art" src=${`${cover(game.id, game.art)}&wide=1`} alt="" decoding="async" onError=${() => setArt(false)} />`
         : html`<${Backdrop} src=${cover(game.id, game.art)} cls="steam-continue-blur" /><${Cover} game=${game} cls="steam-continue-cover" />`}
-      <button class="steam-continue-open" aria-label=${game.name} onClick=${() => !editing.value && openSheet(GameSheet, { w, id: game.id })} />
+      <button class="steam-continue-open" aria-label=${game.name} onClick=${open} />
       <div class="steam-continue-text">
         <small>${running ? t("games.playing_now") : `${t("games.last_played")} · ${ago(game.last)}`}</small>
         <${Title} key=${`${game.id}${game.art ?? ""}`} game=${game} />
@@ -441,11 +438,12 @@ function ContinueCard({ w, game, running, since }) {
           ${game.minutes > 0 && html`<span>${t("games.in_total", { time: playtime(game.minutes) })}</span>`}
         </span>
       </div>
-      <button class=${`steam-continue-play${running ? " stop" : ""}`} onClick=${act}
-        aria-label=${running ? t("games.stop") : t(game.source === "custom" ? "games.start" : "games.play")}>
-        <${Icon} name=${running ? "stop" : "play"} size=${26} />
-        <span>${running ? t("games.stop") : t(game.source === "custom" ? "games.start" : "games.play")}</span>
-      </button>
+      ${running
+        ? html`<${Key} class="steam-continue-play stop" label=${t("games.hold_to_stop")} onPress=${open} onHold=${() => run(w, "games.stop", { game: game.id })}>
+            <${Icon} name="stop" size=${26} /><span>${t("games.hold_to_stop")}</span><//>`
+        : html`<button class="steam-continue-play" onClick=${() => !editing.value && launch(w, game)} aria-label=${t(game.source === "custom" ? "games.start" : "games.play")}>
+            <${Icon} name="play" size=${26} /><span>${t(game.source === "custom" ? "games.start" : "games.play")}</span>
+          </button>`}
     </div>`;
 }
 

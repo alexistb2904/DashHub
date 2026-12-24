@@ -470,19 +470,19 @@ async def main():
     async def slow_poll():
         await asyncio.sleep(0)
         plugin.games = found
-    plugin.games, plugin.poll, plugin.random_at = [], slow_poll, 0.0
+    plugin.games, plugin.poll, plugin.random_at = [], slow_poll, float("-inf")
     await asyncio.gather(plugin.random_game(), plugin.random_game())
     plugin.poll = real_poll
     assert len(picked) == 2, "two presses while the library loads must start one game"
     for _ in range(20):
-        plugin.random_at = 0.0
+        plugin.random_at = float("-inf")
         await plugin.random_game()
     assert not any(g.startswith("custom:") for g in picked) and len(set(picked)) > 1, picked
     picked.clear()
-    plugin.random_at = 0.0
+    plugin.random_at = float("-inf")
     await plugin.random_game(show="coop")
     assert picked == ["gog:1207658924"]
-    plugin.random_at = 0.0
+    plugin.random_at = float("-inf")
     await refused(plugin.random_game(show="coop", launcher="epic"), "")
     plugin.launch = real_launch
     opened.clear()

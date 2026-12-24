@@ -54,6 +54,7 @@ CATALOG = {"items": {
                                      {"type": "DieselGameBoxTall", "url": "https://cdn1.epicgames.com/tall.jpg", "md5": MD5},
                                      {"type": "Screenshot", "url": "https://cdn1.epicgames.com/shot.jpg"}]}},
     "engine": {"item": {"id": "engine", "title": "Unreal Engine", "categories": [{"path": "engines"}]}},
+    "owned": {"item": {"id": "owned", "title": "Owned and Installed Later"}},
     "broken": "nope",
 }}
 
@@ -71,7 +72,7 @@ def parser_tests(home):
                                          artifactId="Fortnite", version="1"))[0]["name"] == "Fortnite"
 
     items = launchers.eglv2_catalog(json.dumps(CATALOG))
-    assert set(items) == {"item1", "engine"} and items["item1"]["title"] == "Owl Patrol"
+    assert set(items) == {"item1", "engine", "owned"} and items["item1"]["title"] == "Owl Patrol"
     assert launchers.eglv2_catalog("[]") == {} and launchers.eglv2_catalog("{") == {} and launchers.eglv2_catalog('{"items": []}') == {}
     last = launchers.eglv2_last(json.dumps({"acc1": {"ns1:item1:Owl": "2026-05-05T17:23:51.742+00:00", "fn:x:F": "2026-11-15T15:49:08.697027300+00:00"},
                                             "acc2": {"ns1:item1:Owl": "2026-06-01T00:00:00Z", "bad": "soon"}, "acc3": []}))
@@ -189,6 +190,18 @@ async def main():
     (data / "installations.jsonl.prev").write_text(text)
     await plugin.poll()
     assert "epic:Owl" in {g["id"] for g in host.state["games_library"]}, "a torn log falls back to the copy the launcher keeps"
+
+    assert set(plugin.library.files[str(data / "cache" / "prod" / "catalog-cache.json")][1]) == {"item1", "engine"}, "a game that is only owned stays out of memory"
+    (games / "Later").mkdir()
+    later = line(installationId="L", complete=True, dir=str(games / "Later"), namespace="ns9", itemId="owned", artifactId="Later", version="1")
+    (data / "installations.jsonl").write_text(f"{text}\n{later}")
+    await plugin.poll()
+    assert "Owned and Installed Later" in {g["name"] for g in host.state["games_library"]}, "a new install is looked up in a catalog that did not change"
+
+    catalog, parsed = data / "cache" / "prod" / "catalog-cache.json", []
+    read = lambda only: plugin.library._read(catalog, 10**9, lambda text: parsed.append(1) or {"a": 1, "b": 2, "c": 3}, only=only)
+    plugin.library.files.clear()
+    assert read({"a"}) == {"a": 1} and read({"a", "b"}) == {"a": 1, "b": 2} and read({"a"})["a"] == 1 and len(parsed) == 2, "a scan and a page do not undo each other"
 
 
 asyncio.run(main())

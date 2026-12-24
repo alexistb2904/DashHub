@@ -9,6 +9,7 @@ import time
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import aiohttp
 from aiohttp import web
@@ -415,6 +416,18 @@ async def main():
     await games.poll()
     s = host.state["games"]
     assert s["playing"] and s["running"] == "Portal 2" and s["running_id"] == "620"
+
+    games.library.running = lambda root: "431960"
+    await games.poll()
+    assert not host.state["games"]["playing"], "Wallpaper Engine runs all day and is not a game"
+    seen = []
+    with mock.patch.object(steam.launchers, "find_running", lambda targets: seen.append(set(targets)) or {}), mock.patch.object(steam, "SOFTWARE", {"620"}):
+        games.library.dirs = {"620": root, "70": root}
+        with mock.patch.object(games.library, "scan", lambda *_: games.games):
+            games._scan(root, [])
+    assert "620" not in seen[0] and "70" in seen[0], "software is not looked for among the programs that run either"
+    del games.library.running
+    await games.poll()
 
     plugin.config.update(key=KEY, account="https://steamcommunity.com/id/me/", notify=True)
     await plugin.configure()

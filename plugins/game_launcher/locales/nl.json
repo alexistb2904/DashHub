@@ -145,6 +145,7 @@
   "games.playing_now": "Nu aan het spelen",
   "games.play": "Spelen",
   "games.stop": "Stoppen",
+  "games.hold_to_stop": "Vasthouden om te stoppen",
   "games.stop_a_game": "Een game stoppen",
   "games.game_not_running": "Deze game draait niet.",
   "games.game_update": "Update nodig",

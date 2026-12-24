@@ -92,6 +92,27 @@ def itch(folder, games):
     con.close()
 
 
+def registry_tests():
+    import winreg
+
+    top = f"Software\\DashHubTest-{os.getpid()}"
+    try:
+        for name in ("a", "b"):
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, f"{top}\\{name}") as key:
+                winreg.SetValueEx(key, "Name", 0, winreg.REG_SZ, name)
+        assert launchers.registry_tree("HKEY_CURRENT_USER", top) == {"a": {"Name": "a"}, "b": {"Name": "b"}}
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, f"{top}\\a", 0, winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, "Name", 0, winreg.REG_SZ, "new")
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, f"{top}\\b")
+        assert launchers.registry_tree("HKEY_CURRENT_USER", top) == {"a": {"Name": "new"}}, "a changed key is read again and a removed one is gone"
+    finally:
+        for name in (f"{top}\\a", f"{top}\\b", top):
+            try:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, name)
+            except OSError:
+                pass
+
+
 def parser_tests(home):
     assert launchers.battlenet_played(json.dumps({"Games": {"auks": {"LastPlayed": "1797808776"}, "odin": {"LastActioned": "1"}, "x": "y"}})) == {"auks": 1797808776}
     assert launchers.battlenet_played("{") == {} and launchers.battlenet_played("[]") == {}
@@ -109,6 +130,8 @@ def parser_tests(home):
         {"key": "274", "name": "Watch_Dogs", "dir": "C:/Ubisoft/games/Watch_Dogs/", "url": "uplay://launch/274/0"}]
     assert launchers.icon_program('"C:\\A b\\c.exe",-3') == "C:\\A b\\c.exe" and launchers.icon_program("C:\\a.exe") == "C:\\a.exe"
     assert launchers.registry_tree("HKEY_LOCAL_MACHINE", "SOFTWARE\\DashHub\\Nothing\\0123456789") == {}
+    if sys.platform == "win32":
+        registry_tests()
 
     top, games = home / "Riot Games", home / "games"
     client = riot(top, games)

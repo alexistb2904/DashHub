@@ -145,6 +145,7 @@
   "games.playing_now": "正在游戏中",
   "games.play": "开始游戏",
   "games.stop": "停止",
+  "games.hold_to_stop": "长按停止",
   "games.stop_a_game": "关闭游戏",
   "games.game_not_running": "这款游戏没有在运行。",
   "games.game_update": "需要更新",

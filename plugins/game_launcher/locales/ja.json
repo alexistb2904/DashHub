@@ -145,6 +145,7 @@
   "games.playing_now": "プレイ中",
   "games.play": "プレイ",
   "games.stop": "停止",
+  "games.hold_to_stop": "長押しで停止",
   "games.stop_a_game": "ゲームを停止",
   "games.game_not_running": "このゲームは起動していません。",
   "games.game_update": "要アップデート",

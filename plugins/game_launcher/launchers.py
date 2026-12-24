@@ -697,6 +697,9 @@ RIOT_PART = re.compile(r"[a-z0-9_]{1,40}")
 ITCH_KINDS = ("game", "tool", "")
 
 
+_registry = {}
+
+
 def registry_tree(hive, path):
     """The keys right under a registry key, each with its values: {key name: {value name: value}}. Empty off Windows."""
     if sys.platform != "win32":
@@ -705,19 +708,24 @@ def registry_tree(hive, path):
         import winreg
     except ImportError:
         return {}
-    out = {}
+    # Windows dates every key, so only the ones written since the last scan have their values read again.
+    known, out = _registry.get((hive, path), {}), {}
     try:
         with winreg.OpenKey(getattr(winreg, hive), path) as top:
             for i in range(winreg.QueryInfoKey(top)[0]):
                 name = winreg.EnumKey(top, i)
                 try:
                     with winreg.OpenKey(top, name) as key:
-                        out[name] = dict(winreg.EnumValue(key, j)[:2] for j in range(winreg.QueryInfoKey(key)[1]))
+                        _, count, written = winreg.QueryInfoKey(key)
+                        kept = known.get(name)
+                        out[name] = kept if kept and kept[0] == written else \
+                            (written, dict(winreg.EnumValue(key, j)[:2] for j in range(count)))
                 except OSError:
                     continue
     except OSError:
         pass
-    return out
+    _registry[hive, path] = out
+    return {name: values for name, (_, values) in out.items()}
 
 
 def uninstall_entries():
