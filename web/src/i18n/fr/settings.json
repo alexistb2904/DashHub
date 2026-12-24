@@ -76,6 +76,8 @@
   "settings.kw_limits": "délai taille script mémoire http api requête intervalle minimum",
   "settings.kw_vision": "ocr écran capture lire jeu hud détecter",
   "settings.kw_updates": "version mise à jour nouvelle automatique télécharger installer",
+  "settings.about_tutorials": "Des leçons courtes qui te montrent où cliquer. Tu peux les rejouer quand tu veux.",
+  "settings.kw_tour": "tutoriel guide visite apprendre débutant prise en main comment aide",
   "settings.kw_discord": "aide support question bug contact communauté problème",
   "settings.kw_suggest": "suggestion retour avis idée fonctionnalité demande bug signaler contact",
   "settings.kw_logs": "journal log erreur debug plantage diagnostic problème rapport",

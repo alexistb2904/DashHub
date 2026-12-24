@@ -76,6 +76,8 @@
   "settings.kw_limits": "zaman aşımı boyut betik bellek http api istek aralık en az",
   "settings.kw_vision": "ocr ekran yakalama oku oyun hud algıla",
   "settings.kw_updates": "sürüm yükseltme yeni güncelleme otomatik indir yükle",
+  "settings.about_tutorials": "Nereye tıklayacağını gösteren kısa dersler. İstediğin zaman yeniden oynatabilirsin.",
+  "settings.kw_tour": "eğitim rehber öğren başlangıç nasıl yardım",
   "settings.kw_discord": "yardım destek soru hata bug iletişim topluluk sorun",
   "settings.kw_suggest": "öneri geri bildirim fikir özellik isteği hata bildir iletişim",
   "settings.kw_logs": "günlük log hata debug çökme tanılama sorun rapor",

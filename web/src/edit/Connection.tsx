@@ -232,12 +232,20 @@ function Reset() {
 	);
 }
 
-export function General() {
+export function General({ onTutorials }: { onTutorials: () => void }) {
 	const { view, save } = useSettings();
 	if (!view) return null;
 	const s = view.settings;
 	return (
 		<>
+			<Group>
+				<Setting label={t("tour.title")} hint={t("settings.about_tutorials")}>
+					<button type="button" class="btn" aria-label={`${t("editor.open_hub")}: ${t("tour.title")}`} onClick={onTutorials}>
+						<Icon name="play" size={16} />
+						{t("editor.open_hub")}
+					</button>
+				</Setting>
+			</Group>
 			<Group>
 				<Setting id="language" label={t("setup.language")}>
 					<Select

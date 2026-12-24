@@ -76,6 +76,8 @@
 	"settings.kw_limits": "timeout size script memory http api request interval minimum",
 	"settings.kw_vision": "ocr screen capture read game hud detect",
 	"settings.kw_updates": "version upgrade new release automatic download install",
+	"settings.about_tutorials": "Short lessons that show you where to click. You can replay them whenever you like.",
+	"settings.kw_tour": "tutorial guide tour learn beginner lesson how to help",
 	"settings.kw_discord": "help support question bug contact community problem",
 	"settings.kw_suggest": "suggestion feedback idea feature request bug report contact",
 	"settings.kw_logs": "log error debug crash diagnostic problem report",

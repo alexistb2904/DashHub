@@ -19,6 +19,7 @@ import {
 	machineFor,
 	pageIndex,
 	plugins,
+	practicing,
 	readings,
 	say,
 	scoped,
@@ -309,6 +310,7 @@ function Stage({ page }: { page: Page }) {
 				return (
 					<div
 						key={w.id}
+						data-widget={w.id}
 						role="button"
 						tabIndex={0}
 						aria-label={dial ? t("streamdeck.dial_n", { n: w.x / 2 + 1 }) : t("editor.name_w_by_h", { name: nameOf(w), w: units(w.w), h: units(w.h) })}
@@ -1504,7 +1506,7 @@ export function Editor() {
 				</span>
 				<Menu class="ed-more" label={t("editor.more_tools")} icon="menu" items={narrow ? [...tools, ...hidden] : tools} />
 				<ThemeButton />
-				<button type="button" class="btn ed-icon" aria-label={t("editor.settings")} title={t("editor.settings")} onClick={() => openDialog("settings")}>
+				<button type="button" class="btn ed-icon ed-settings" aria-label={t("editor.settings")} title={t("editor.settings")} onClick={() => openDialog("settings")}>
 					<Icon name="settings" size={18} />
 					<FeedbackBadge />
 				</button>
@@ -1552,9 +1554,9 @@ export function Editor() {
 			{dialog.value === "profiles" && <Profiles onClose={() => (dialog.value = null)} />}
 			{dialog.value === "settings" && <Settings onClose={() => (dialog.value = null)} />}
 			<ThemeEditor />
-			{!dialog.value && !install && <ExtensionUpdates />}
-			{!dialog.value && !install && <WhatsNew />}
-			{!dialog.value && <AccessAsks />}
+			{!practicing && !dialog.value && !install && <ExtensionUpdates />}
+			{!practicing && !dialog.value && !install && <WhatsNew />}
+			{!practicing && !dialog.value && <AccessAsks />}
 			{menu.value && <TileMenu at={menu.value} />}
 			{pasteCode.value && <PasteCode />}
 			<Toast />

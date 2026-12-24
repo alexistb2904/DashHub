@@ -76,6 +76,8 @@
   "settings.kw_limits": "time-out grootte script geheugen http api verzoek interval minimum",
   "settings.kw_vision": "ocr scherm opname lezen game hud herkennen",
   "settings.kw_updates": "versie upgrade nieuw release automatisch downloaden installeren",
+  "settings.about_tutorials": "Korte lessen die laten zien waar je moet klikken. Je kunt ze altijd opnieuw doen.",
+  "settings.kw_tour": "rondleiding tutorial uitleg leren beginner hulp",
   "settings.kw_discord": "hulp support vraag bug contact community probleem",
   "settings.kw_suggest": "suggestie feedback idee functie verzoek bug melden contact",
   "settings.kw_logs": "logboek log fout debug crash diagnose probleem melden",

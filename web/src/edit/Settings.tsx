@@ -18,13 +18,14 @@ import { Hosting, hostingTab } from "./Hosting";
 import { LAST_EXTENSION, ManageSounds, QuickSettings } from "./Extensions";
 import { editorPlugins } from "./catalog";
 import { Fields, PhotoField, TimeSelect } from "./Fields";
-import { dialog, mutate } from "./model";
+import { dialog, mutate, openTour } from "./model";
 import { rank } from "./search";
 import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track } from "./ui";
 import { Updates } from "./Updates";
 import { Vision } from "./Vision";
 import { CssField } from "./Code";
 import { LookSettings } from "./Themes";
+import { TOURS } from "./tours";
 import { Suggest } from "./WhatsNew";
 import { deviceLabel, editorAccent, setEditorAccent } from "../core/server";
 
@@ -38,12 +39,13 @@ const TABS = [
 	{ id: "performance", icon: "speed", label: "settings.performance" },
 	{ id: "vision", icon: "eye", label: "vision.title" },
 	{ id: "updates", icon: "download", label: "updates.title" },
+	{ id: "tutorials", icon: "play", label: "tour.title" },
 	{ id: "suggest", icon: "send", label: "settings.suggest" },
 	{ id: "help", icon: "help", label: "settings.help" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const DECK_TABS: Tab[] = ["appearance", "sounds", "performance"];
-const NO_SAVE_TABS: Tab[] = ["suggest", "help"];
+const NO_SAVE_TABS: Tab[] = ["tutorials", "suggest", "help"];
 const onServer = () => hosting.value === "server";
 const labelOf = (s: (typeof TABS)[number]) => t(s.id === "hosting" ? hostingTab() : s.label);
 
@@ -89,6 +91,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["vision", "vision", "vision.title"],
 	["updates", "updates", "updates.title"],
 	["suggest", "suggest", "updates.suggest_label"],
+	["tutorials", "tour", "tour.all_name"],
 	["help", "discord", "setup.help_on_discord"],
 	["help", "logs", "editor.app_logs"],
 	["help", "macos", "setup.mac_title"],
@@ -635,6 +638,31 @@ function Performance() {
 	);
 }
 
+function Tutorials() {
+	const line = (id: string, icon: string, primary?: boolean) => (
+		<Setting key={id} id={primary ? "tour" : undefined} label={t(`tour.${id}_name`)} hint={t(`tour.${id}_hint`)}>
+			<button type="button" class={`btn${primary ? " primary" : ""}`} aria-label={`${t("tour.play")}: ${t(`tour.${id}_name`)}`} onClick={() => void openTour(id)}>
+				<Icon name={icon} size={16} />
+				{t("tour.play")}
+			</button>
+		</Setting>
+	);
+	return (
+		<>
+			<Group>{line("all", "play", true)}</Group>
+			<Group title={t("tour.chapters")}>{TOURS.map((x) => line(x.id, x.icon))}</Group>
+			<Group>
+				<Setting label={t("tour.docs")} hint={t("tour.docs_text")}>
+					<a class="btn" href={TOURS[0].docs} target="_blank" rel="noreferrer">
+						{t("tour.docs_open")}
+						<Icon name="external" size={14} />
+					</a>
+				</Setting>
+			</Group>
+		</>
+	);
+}
+
 function Help({ mac }: { mac: boolean }) {
 	const [content, setContent] = useState("");
 	const [busy, setBusy] = useState(true);
@@ -852,7 +880,7 @@ function SettingsBody() {
 							)}
 						</header>
 						{tab === "general" ? (
-							<General />
+							<General onTutorials={() => setTab("tutorials")} />
 						) : tab === "appearance" ? (
 							<Appearance />
 						) : tab === "sounds" ? (
@@ -880,6 +908,8 @@ function SettingsBody() {
 								<OldEngine />
 								<Updates />
 							</>
+						) : tab === "tutorials" ? (
+							<Tutorials />
 						) : tab === "suggest" ? (
 							<div id="set-suggest">
 								<Suggest plain />

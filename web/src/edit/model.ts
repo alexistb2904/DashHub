@@ -116,6 +116,20 @@ async function send(force: boolean) {
 }
 export const saveNow = () => scheduleSave(0);
 
+export function tourUrl(tour?: string) {
+	const url = new URL(location.href);
+	url.hash = "";
+	if (tour) url.searchParams.set("tour", tour);
+	else url.searchParams.delete("tour");
+	return url.toString();
+}
+
+export async function openTour(tour: string) {
+	while (saving.peek() === "saving") await new Promise((done) => setTimeout(done, 100));
+	if (saving.peek() === "error") return say(t("editor.not_saved"));
+	location.assign(tourUrl(tour));
+}
+
 // Undo: the decks before each change. Changes that follow one another closely (typing, a slider) count as one step.
 const STEPS = 50,
 	SAME_STEP = 500;

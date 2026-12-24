@@ -76,6 +76,8 @@
   "settings.kw_limits": "limit czasu rozmiar skrypt pamięć http api żądanie interwał minimum",
   "settings.kw_vision": "ocr ekran przechwytywanie odczyt gra hud wykrywanie",
   "settings.kw_updates": "wersja aktualizacja nowa wydanie automatyczna pobierz zainstaluj",
+  "settings.about_tutorials": "Krótkie lekcje, które pokazują, gdzie kliknąć. Możesz je powtórzyć, kiedy chcesz.",
+  "settings.kw_tour": "samouczek przewodnik nauka początkujący jak pomoc",
   "settings.kw_discord": "pomoc wsparcie pytanie błąd bug kontakt społeczność problem",
   "settings.kw_suggest": "sugestia opinia pomysł funkcja prośba błąd zgłoszenie kontakt",
   "settings.kw_logs": "dziennik log błąd debug awaria diagnostyka problem raport",

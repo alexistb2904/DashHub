@@ -76,6 +76,8 @@
   "settings.kw_limits": "Zeitlimit Größe Skript Speicher HTTP API Anfrage Intervall Minimum",
   "settings.kw_vision": "OCR Bildschirm Aufnahme lesen Spiel HUD erkennen",
   "settings.kw_updates": "Version Upgrade neu Release automatisch herunterladen installieren Update",
+  "settings.about_tutorials": "Kurze Lektionen, die dir zeigen, wo du klicken musst. Du kannst sie jederzeit wiederholen.",
+  "settings.kw_tour": "tutorial anleitung einführung lernen anfänger hilfe",
   "settings.kw_discord": "Hilfe Support Frage Bug Fehler Kontakt Community Problem",
   "settings.kw_suggest": "Vorschlag Feedback Idee Funktionswunsch Bug Fehlerbericht Kontakt",
   "settings.kw_logs": "Log Protokoll Fehler Debug Absturz Diagnose Problem Bericht",

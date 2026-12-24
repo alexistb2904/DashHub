@@ -1,10 +1,11 @@
 import type { ComponentChildren } from "preact";
+import { createPortal } from "preact/compat";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ANCHORS, POPOVERS } from "../core/engine";
 import { clockTime, t } from "../core/i18n";
 import { TimeSelect } from "./Fields";
 import { Icon } from "../core/icons";
-import { hush, toast, toastActions } from "../core/store";
+import { hush, practicing, toast, toastActions } from "../core/store";
 import type { Theme } from "../core/theme";
 
 export function Toast() {
@@ -381,12 +382,13 @@ export function Modal(props: {
 		const el = ref.current;
 		if (!el || el.open) return;
 		try {
-			el.showModal();
+			if (practicing) el.show();
+			else el.showModal();
 		} catch {
 			el.setAttribute("open", "");
 		}
 	}, []);
-	return (
+	const box = (
 		<dialog
 			ref={ref}
 			class={`modal${props.wide ? " wide" : ""}${props.class ? ` ${props.class}` : ""}`}
@@ -407,6 +409,8 @@ export function Modal(props: {
 			{props.footer && <footer class="modal-foot">{props.footer}</footer>}
 		</dialog>
 	);
+	// A modal dialog would freeze the tutorial, so there it is a plain box laid over the editor.
+	return practicing ? createPortal(box, document.querySelector(".ed, .studio") ?? document.body) : box;
 }
 
 export function Info({ text }: { text: string }) {

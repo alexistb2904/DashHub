@@ -76,6 +76,8 @@
   "settings.kw_limits": "超时 大小 脚本 内存 http api 请求 间隔 最小 timeout size interval",
   "settings.kw_vision": "ocr 屏幕 截取 识别 游戏 hud 检测 视觉",
   "settings.kw_updates": "版本 升级 新版 发布 自动 下载 安装 更新",
+  "settings.about_tutorials": "简短的课程，告诉你该点击哪里。你可以随时重新学习。",
+  "settings.kw_tour": "教程 指南 新手 学习 如何 帮助 tutorial",
   "settings.kw_discord": "帮助 支持 问题 bug 联系 社区 求助",
   "settings.kw_suggest": "建议 反馈 想法 功能 请求 bug 报告 联系",
   "settings.kw_logs": "日志 错误 调试 崩溃 诊断 问题 报告 log",

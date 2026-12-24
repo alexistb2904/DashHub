@@ -2,7 +2,7 @@ import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deck, enabledPlugins, pageIndex, say } from "../core/store";
+import { deck, enabledPlugins, pageIndex, practicing, say } from "../core/store";
 import { studioStart } from "./Automations";
 import { variableOptions } from "./Fields";
 import { itemWords, libraryAdd, useCategories } from "./Library";
@@ -16,6 +16,7 @@ export const paletteKeys = mac ? "⌘ K" : "Ctrl K";
 
 const open = signal(false);
 export const openPalette = () => (open.value = true);
+export const closePalette = () => (open.value = false);
 
 export const studioJump = signal<{ tab: "automations" | "sequences" | "profiles"; id: string } | null>(null);
 
@@ -115,7 +116,8 @@ function Palette({ onClose }: { onClose: () => void }) {
 	const vars = useMemo(variableOptions, []);
 	useLayoutEffect(() => {
 		try {
-			ref.current?.showModal();
+			if (practicing) ref.current?.show();
+			else ref.current?.showModal();
 		} catch {
 			ref.current?.setAttribute("open", "");
 		}

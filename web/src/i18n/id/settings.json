@@ -76,6 +76,8 @@
   "settings.kw_limits": "batas waktu ukuran skrip memori http api permintaan interval minimum",
   "settings.kw_vision": "ocr layar tangkapan baca game hud deteksi",
   "settings.kw_updates": "versi upgrade baru rilis otomatis unduh pasang",
+  "settings.about_tutorials": "Pelajaran singkat yang menunjukkan di mana harus mengklik. Anda bisa mengulanginya kapan saja.",
+  "settings.kw_tour": "tutorial panduan belajar pemula cara bantuan",
   "settings.kw_discord": "bantuan dukungan pertanyaan bug kontak komunitas masalah",
   "settings.kw_suggest": "saran masukan ide fitur permintaan bug laporan kontak",
   "settings.kw_logs": "log galat debug crash diagnostik masalah laporan",

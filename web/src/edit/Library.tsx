@@ -450,6 +450,7 @@ export function Library() {
 						<button
 							type="button"
 							class="lib-add"
+							data-item={i.key}
 							title={t("editor.add_name_to_the_page", { name: i.label })}
 							onPointerDown={(e) => carry(e, i, (at) => add(i, at), dragged)}
 							onClick={(e) => (dragged.current && e.detail ? (dragged.current = false) : add(i))}
@@ -511,6 +512,7 @@ export function Library() {
 							<button
 								type="button"
 								key={c.id}
+								data-cat={c.id}
 								class={`lib-cat${on ? " on" : ""}${c.off ? " off" : ""}${mine.length && n === mine.length ? " split" : ""}`}
 								aria-current={on ? "true" : undefined}
 								title={c.where ? `${c.name} · ${c.where}` : c.name}

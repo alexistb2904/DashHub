@@ -76,6 +76,8 @@
   "settings.kw_limits": "시간 초과 크기 스크립트 메모리 http api 요청 간격 최소 timeout size interval",
   "settings.kw_vision": "ocr 화면 캡처 읽기 게임 hud 감지 비전",
   "settings.kw_updates": "버전 업그레이드 새 릴리스 자동 다운로드 설치 업데이트",
+  "settings.about_tutorials": "어디를 클릭할지 보여 주는 짧은 수업이에요. 언제든 다시 할 수 있어요.",
+  "settings.kw_tour": "튜토리얼 가이드 사용법 초보 배우기 tutorial",
   "settings.kw_discord": "도움말 지원 질문 버그 문의 커뮤니티 문제 discord",
   "settings.kw_suggest": "제안 피드백 아이디어 기능 요청 버그 신고 문의",
   "settings.kw_logs": "로그 오류 디버그 충돌 진단 문제 신고",

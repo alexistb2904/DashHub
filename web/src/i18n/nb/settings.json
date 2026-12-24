@@ -76,6 +76,8 @@
   "settings.kw_limits": "tidsavbrudd størrelse skript minne http api forespørsel intervall minimum",
   "settings.kw_vision": "ocr skjermfangst les spill hud oppdage",
   "settings.kw_updates": "versjonsoppgradering ny utgivelse automatisk nedlastingsinstallasjon",
+  "settings.about_tutorials": "Korte leksjoner som viser hvor du skal klikke. Du kan ta dem på nytt når du vil.",
+  "settings.kw_tour": "opplæring veiledning lære nybegynner hvordan hjelp",
   "settings.kw_discord": "hjelpe støtte spørsmål feil kontakt fellesskapsproblem",
   "settings.kw_suggest": "forslag tilbakemelding idé funksjon forespørsel feilrapport kontakt",
   "settings.kw_logs": "loggfeil feilsøkingsrapport for krasjdiagnostikk",

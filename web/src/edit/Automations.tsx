@@ -967,7 +967,7 @@ export function AutomationStudio({ onClose }: { onClose: () => void }) {
 			</header>
 			<nav class="studio-nav" aria-label={t("automate.studio_title")}>
 				{tabs.map((x) => (
-					<button type="button" key={x.id} class={`studio-tab${tab === x.id ? " on" : ""}`} aria-current={tab === x.id ? "page" : undefined} onClick={() => go(x.id)}>
+					<button type="button" key={x.id} data-tab={x.id} class={`studio-tab${tab === x.id ? " on" : ""}`} aria-current={tab === x.id ? "page" : undefined} onClick={() => go(x.id)}>
 						<Icon name={x.icon} size={18} />
 						<span>{t(x.label)}</span>
 						{x.count ? <span class="studio-count">{x.count}</span> : null}
