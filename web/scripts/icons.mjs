@@ -178,6 +178,9 @@ const NAMES = {
 	github: "github-line",
 	slack: "slack-line",
 	reddit: "reddit-line",
+	steering: "steering-2-line",
+	"snap-left": "layout-left-line",
+	"snap-right": "layout-right-line",
 };
 
 // Brands Remix Icon lacks, from Simple Icons (CC0)
@@ -210,6 +213,20 @@ const BRANDS = {
 	tailscale: "tailscale",
 	trello: "trello",
 	uptimekuma: "uptimekuma",
+	blender: "blender",
+	figma: "figma",
+	gitlab: "gitlab",
+	jira: "jira",
+	linear: "linear",
+	qbittorrent: "qbittorrent",
+	radarr: "radarr",
+	resolve: "davinciresolve",
+	sonarr: "sonarr",
+	synology: "synology",
+	todoist: "todoist",
+	transmission: "transmission",
+	truenas: "truenas",
+	unraid: "unraid",
 };
 
 const root = join(import.meta.dirname, "..", "node_modules", "remixicon", "icons");

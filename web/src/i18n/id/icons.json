@@ -200,5 +200,22 @@
 	"icons.streamlabs": "Streamlabs",
 	"icons.tailscale": "Tailscale",
 	"icons.trello": "Trello",
-	"icons.uptimekuma": "Uptime Kuma"
+	"icons.uptimekuma": "Uptime Kuma",
+	"icons.steering": "Setir",
+	"icons.snap-left": "Sisi kiri",
+	"icons.snap-right": "Sisi kanan",
+	"icons.blender": "Blender",
+	"icons.figma": "Figma",
+	"icons.gitlab": "GitLab",
+	"icons.jira": "Jira",
+	"icons.linear": "Linear",
+	"icons.qbittorrent": "qBittorrent",
+	"icons.radarr": "Radarr",
+	"icons.resolve": "DaVinci Resolve",
+	"icons.sonarr": "Sonarr",
+	"icons.synology": "Synology",
+	"icons.todoist": "Todoist",
+	"icons.transmission": "Transmission",
+	"icons.truenas": "TrueNAS",
+	"icons.unraid": "Unraid"
 }
