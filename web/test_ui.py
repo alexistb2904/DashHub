@@ -655,6 +655,69 @@ def check_shared_webrtc(page, base):
     print(f"shared HTML and WebRTC: constructors gone, added frame removed, nothing sent until the owner allows it ({proof})")
 
 
+def check_html_early_state(page, base):
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    html = '<p id="out">wait</p><img src="http://slow-551903.invalid/a.png"><script>dashhub.on(function (s) { if (s.appearance) document.getElementById("out").textContent = "ready" })</script>'
+    widget = {"id": "early-551903", "type": "html", "label": "Early", "x": 0, "y": 0, "w": 2, "h": 2, "shared": True,
+              "allow": ["http://slow-551903.invalid"], "paths": ["appearance"], "html": html}
+    fixture = {**before, "profiles": [], "pages": [{"id": "early-page", "name": "Early", "icon": "grid", "cols": 4, "rows": 2, "widgets": [widget]}]}
+    slow, held = "http://slow-551903.invalid/**", []
+    page.route(slow, lambda route: held.append(route))
+    try:
+        assert page.request.put(f"{base}/api/admin/deck", data=fixture).ok
+        page.goto(f"{base}/", wait_until="commit")
+        out = page.frame_locator(".tile[data-type='html'] iframe").frame_locator("iframe").locator("#out")
+        expect(out).to_have_text("ready", timeout=10000)
+        assert held, "the image is still loading when the values arrive"
+    finally:
+        for route in held:
+            route.fulfill(status=200, content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg"/>')
+        page.unroute(slow)
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+        open_loaded(page, f"{base}/")
+    print("shared HTML: values arrive while an image is still loading")
+
+
+def check_live_stream(browser, base):
+    page = browser.new_page(service_workers="block")
+    streams = []
+    page.on("request", lambda r: "/api/events" in r.url and streams.append(r.url))
+    try:
+        page.clock.install()
+        page.goto(f"{base}/")
+        page.wait_for_selector("nav.rail")
+        page.evaluate("window.kept = true")
+        page.clock.fast_forward(20_000)
+        page.wait_for_timeout(500)
+        assert len(streams) == 1, streams
+        with page.expect_request("**/api/events*", timeout=15000):
+            page.clock.fast_forward(90_000)
+        assert page.evaluate("window.kept") is True, "the page is not reloaded"
+    finally:
+        page.close()
+
+    page = browser.new_page(service_workers="block")
+    down = lambda route: route.fulfill(status=502, content_type="text/html", body="proxy error")
+    loads = []
+    try:
+        page.route("**/api/events*", down)
+        page.route("**/api/ping", down)
+        page.on("framenavigated", lambda f: f == page.main_frame and loads.append(f.url))
+        page.goto(f"{base}/", wait_until="commit")
+        page.wait_for_timeout(8000)
+        assert len(loads) == 1, "the Hub never reloads into the error page of a proxy"
+        page.unroute("**/api/events*")
+        page.unroute("**/api/ping")
+        page.wait_for_selector("nav.rail", timeout=15000)
+        assert len(loads) == 2, loads
+    finally:
+        page.close()
+    print("live stream: a silent one is opened again, an error page of a proxy is never loaded")
+
+
 def main():
     port = free_port()
     with tempfile.TemporaryDirectory() as tmp:
@@ -670,7 +733,8 @@ def main():
                 # The shared widget of the widget code check is meant to be refused its hidden addresses.
                 note = lambda text: "due to access control checks" in text or "-884213.invalid" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
-                page.on("console", lambda m: m.type == "error" and note(m.text))
+                # The server sees the games of this PC, and one without a cover is normal: the page shows its name instead.
+                page.on("console", lambda m: m.type == "error" and "/p/games/cover" not in (m.location or {}).get("url", "") and note(m.text))
                 base = f"http://127.0.0.1:{port}"
 
                 page.goto(f"{base}/")
@@ -862,6 +926,8 @@ def main():
                 check_widget_code(page, base)
                 check_html_widget(page, base)
                 check_shared_webrtc(page, base)
+                check_html_early_state(page, base)
+                check_live_stream(page.context.browser, base)
                 check_themes(page, base)
         finally:
             if errors:

@@ -78,6 +78,8 @@ jobs:
               run: python packaging/test_all.py
 
             - name: Hub and editor in a browser
+              # PowerShell would only report the last command of the list.
+              shell: bash
               run: |
                   node --test web/tests/dynamicLyrics.test.mjs
                   node --test web/tests/search.test.mjs
@@ -88,8 +90,7 @@ jobs:
                   node --test web/tests/theme.test.mjs
                   node --test web/tests/looks.test.mjs
                   node --test web/tests/htmlManifest.test.mjs
-                  python web/test_ui.py
-                  python web/test_dynamic_lyrics.py
+                  python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_dynamic_lyrics.py
 
             - name: Bundle server (Windows/Linux)
               if: runner.os != 'macOS'

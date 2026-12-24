@@ -39,7 +39,8 @@ def read(path):
 
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    indent = "\t" if path.exists() and path.read_text("utf-8").startswith("{\n\t") else 2
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=indent) + "\n", "utf-8")
 
 
 def missing(lang):

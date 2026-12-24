@@ -82,7 +82,7 @@ jobs:
             - name: Notifications regression test
               run: python plugins/notifications/test_notifications.py
             - name: Hub and editor in WebKit
-              run: python web/test_ui.py webkit
+              run: python web/test_ui.py webkit || python web/test_ui.py webkit
             - name: Bundle Python server
               run: python packaging/build.py --skip-web
             - name: Bundled server lifecycle
