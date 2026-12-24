@@ -1299,7 +1299,7 @@ async def test_server_extensions():
         fetched.append((url, role))
         return {"status": 200, "data": []}
 
-    host = SimpleNamespace(mirror=None, hub=None, extension_errors={}, plugins={}, enabled=lambda p: p.id in on, publish=lambda *_: None,
+    host = SimpleNamespace(mirror=None, hub=None, extension_errors={}, plugins={}, enabled=lambda p: p.id in on, publish=lambda *_: None, wake_automations=lambda: None,
                            set_enabled=set_enabled, _meta=Host._meta, _presets=Host._presets)
     for cls in (Tool, Clock, Remote):
         host.plugins[cls.id] = cls(host, None)

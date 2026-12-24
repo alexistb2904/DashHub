@@ -1,3 +1,5 @@
+import re
+
 MIN_SECONDS, MAX_SECONDS = 5, 1800
 GB = 1 << 30
 DETAIL = {"light": 0.07, "balanced": 0.1, "high": 0.15}
@@ -42,17 +44,30 @@ def sources(rows):
     return out
 
 
-def shown(machine, wanted):
+def main_of(screens):
+    return next((s for s in screens if s.get("primary")), screens[0])
+
+
+def chosen(machine, wanted):
     screens = machine.get("monitors") or [SCREEN]
-    return next((s for s in screens if s["id"] == wanted), None) or next((s for s in screens if s.get("primary")), screens[0])
+    return [s for s in screens if s["id"] in wanted] or [main_of(screens)]
 
 
-def plan(config, machine, memory, heard=0):
+def numbers(machine):
+    """The number of each screen: the order of Windows when it gives one, else the order of the list."""
+    def order(item):
+        found = re.search(r"DISPLAY(\d+)$", item[1])
+        return int(found[1]) if found else item[0]
+
+    return {name: n for n, (_, name) in enumerate(sorted(enumerate(s["id"] for s in machine.get("monitors") or [SCREEN]), key=order), 1)}
+
+
+def plan(config, machine, memory, heard=0, screen=None, count=1):
     def pick(key, auto):
         value = config.get(key)
         return auto if value in (None, "", "auto") else value
 
-    screen, software, dedicated = shown(machine, config.get("screen")), not machine.get("hardware"), machine.get("dedicated")
+    screen, software, dedicated = screen or chosen(machine, ())[0], not machine.get("hardware"), machine.get("dedicated")
     wide, tall, hz = screen["width"], screen["height"], max(24, screen.get("hz") or 60)
     small = memory < 8 * GB
     lines = pick("resolution", 720 if software else 1440 if dedicated else 1080)
@@ -73,7 +88,7 @@ def plan(config, machine, memory, heard=0):
     # Pictures that follow each other closely differ less, so the ones past 60 a second cost half as much.
     bitrate = detail * width * height * (min(fps, 60) + max(0, fps - 60) / 2) * (HEVC_SAVES if hevc else 1)
     sound = SOUND * (seconds + 2) * heard
-    room = (max(GB // 4, memory // 8) - sound) * 8 / (seconds + 2)
+    room = (max(GB // 4, memory // 8) / count - sound) * 8 / (seconds + 2)
     bitrate = int(max(1_000_000, min(bitrate, room, 100_000_000)))
     return {"monitor": screen["id"], "width": width, "height": height, "native": height == tall, "fps": fps, "bitrate": bitrate, "seconds": seconds, "hevc": hevc,
             "software": software, "megabytes": round((bitrate / 8 * (seconds + 2) + sound) / 1e6)}

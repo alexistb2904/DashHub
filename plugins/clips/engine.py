@@ -76,11 +76,11 @@ class Native:
             raise Failed(found.get("code") or "stopped", found.get("detail") or "")
         return found
 
-    async def open(self, plan, sources):
+    async def open(self, plans, sources):
         self.proc = proc = await self._spawn()
-        self._send({"monitor": plan["monitor"], "height": 0 if plan["native"] else plan["height"], "fps": plan["fps"], "bitrate": plan["bitrate"],
+        self._send([{"monitor": plan["monitor"], "strict": plan["strict"], "height": 0 if plan["native"] else plan["height"], "fps": plan["fps"], "bitrate": plan["bitrate"],
                     "seconds": plan["seconds"], "hevc": plan["hevc"], "software": plan["software"],
-                    "sources": [{k: s[k] for k in ("id", "kind", "level")} for s in sources]})
+                    "sources": [{k: s[k] for k in ("id", "kind", "level")} for s in sources]} for plan in plans])
         self.reader = asyncio.create_task(self._read(proc))
 
     def _send(self, order):
@@ -103,8 +103,8 @@ class Native:
             self.proc = None
             self.tell({"event": "gone", "code": ending(code), "detail": f"exit {code}", "halted": code == HALTED})
 
-    async def save(self, number, path, seconds):
-        self._send({"do": "save", "id": number, "path": str(path), "seconds": seconds})
+    async def save(self, number, path, seconds, screen):
+        self._send({"do": "save", "id": number, "path": str(path), "seconds": seconds, "screen": screen})
 
     def forget(self, number):
         pass

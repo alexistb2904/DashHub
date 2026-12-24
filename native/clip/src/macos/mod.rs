@@ -5,7 +5,7 @@ mod engine;
 mod write;
 
 use crate::ring::SECOND;
-use crate::{fault, Config, Outcome, Shared};
+use crate::{fault, spawn, Config, Outcome, Shared};
 use capture::Shareable;
 use objc2::rc::{autoreleasepool, Retained};
 use objc2_av_foundation::{AVCaptureDevice, AVMediaTypeAudio};
@@ -81,10 +81,11 @@ pub fn list() -> Outcome<Value> {
 		let monitors: Vec<Value> = displays()
 			.into_iter()
 			.map(|id| {
-				let (width, height) = pixels(id);
+				let ((width, height), place) = (pixels(id), CGDisplayBounds(id));
+				let area = [place.origin.x, place.origin.y, place.size.width, place.size.height];
 				let hz = CGDisplayMode::refresh_rate(mode(id).as_deref()).round();
 				let hz = if hz > 0.0 { hz as u32 } else { 60 };
-				json!({"id": id.to_string(), "width": width, "height": height, "hz": hz, "primary": id == main})
+				json!({"id": id.to_string(), "width": width, "height": height, "area": area, "hz": hz, "primary": id == main})
 			})
 			.collect();
 		let mut audio = vec![
@@ -112,7 +113,7 @@ pub fn list() -> Outcome<Value> {
 
 pub fn start(config: &Config, ring: &Shared) {
 	let (config, ring) = (config.clone(), ring.clone());
-	thread::spawn(move || engine::run(config, ring));
+	spawn(move || engine::run(config, ring));
 }
 
 pub fn save(path: &str, length: i64, ring: &Shared) -> Outcome<i64> {

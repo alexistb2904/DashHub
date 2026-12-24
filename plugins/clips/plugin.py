@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -11,11 +12,11 @@ from pathlib import Path
 import psutil
 from aiohttp import web
 
-from dashhub import xdg
+from dashhub import overlay, xdg
 from dashhub.api import Plugin, action, button, field
 
 from .engine import Failed
-from .plan import PROFILES, bounded, plan, sources
+from .plan import PROFILES, bounded, chosen, numbers, plan, sources
 
 if sys.platform.startswith("linux"):
     from . import linux
@@ -24,13 +25,16 @@ else:
     from .engine import Native as Engine
 
 LINUX = sys.platform.startswith("linux")
+TOGETHER = not LINUX  # one program records every screen, where Linux has one for each
 WAITS = (2, 5, 15, 60)
 STEADY = 60  # a recording this long means the trouble before it is over
 SAVE_LIMIT = 90
+LOOK_AGAIN = 60  # between two looks for a chosen screen that is not plugged in
+CLICKABLE = 3600
 SPARE = 500_000_000
 GAME, CALL = ("game", "game_or_call"), ("call", "game_or_call")
 LENGTHS = [["15", "clips.s15"], ["20", "clips.s20"], ["30", "clips.s30"], ["60", "clips.m1"], ["120", "clips.m2"], ["300", "clips.m5"], ["600", "clips.m10"]]
-HALF = re.compile(r" \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d[ ()_\d]*\.mp4\.part$")
+HALF = re.compile(r" \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d( screen \d+)?[ ()_\d]*\.mp4\.part$")
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{kind}{n}" for kind in ("COM", "LPT") for n in range(1, 10))}
 
 
@@ -82,6 +86,16 @@ def room_at(folder):
     return shutil.disk_usage(folder).free
 
 
+class Take:
+    """The recording of one screen."""
+
+    def __init__(self, planned, number, engine, index, problem):
+        self.plan, self.number, self.engine, self.index, self.problem = planned, number, engine, index, problem
+        self.ready = None
+        self.deaf = {}
+        self.since = time.monotonic()
+
+
 class Clips(Plugin):
     id = "clips"
     name = "clips.name"
@@ -102,13 +116,15 @@ class Clips(Plugin):
         field("when", "clips.when", kind="variant", section="clips.recording", default="always", help="clips.when_help", choices=[
             ["always", "clips.when_always"], ["game", "clips.when_game"], ["call", "clips.when_call"], ["game_or_call", "clips.when_game_or_call"], ["manual", "clips.when_manual"]],
             icons={"always": "repeat", "game": "gamepad", "call": "headphones", "game_or_call": "layers", "manual": "power"}),
+        field("screens", "clips.screens", kind="screens", url="/p/clips/screens", default=[], help="clips.screen_wayland_help" if LINUX and linux.wayland() else "clips.screens_help"),
         field("profile", "clips.profile", kind="variant", default="auto", sets=PROFILES, choices=[
             ["auto", "clips.profile_auto"], ["low", "clips.profile_low"], ["medium", "clips.profile_medium"], ["high", "clips.profile_high"],
             ["ultimate", "clips.profile_ultimate"], ["custom", "clips.profile_custom"]]),
         field("seconds", "clips.length", kind="select", default="auto", custom=True, help="clips.length_help", choices=[["auto", "clips.auto"], *LENGTHS]),
-        field("folder", "clips.folder", kind="folder", section="clips.saved_clips", default=str(videos() / "DashHub"), help="clips.folder_help"),
+        field("shortcut", "clips.shortcut", kind="keys", section="clips.saved_clips", default="", help="clips.shortcut_linux_help" if LINUX else "clips.shortcut_help"),
+        field("folder", "clips.folder", kind="folder", default=str(videos() / "DashHub"), help="clips.folder_help"),
         field("banner", "clips.banner", kind="bool", default=True),
-        field("screen", "clips.screen", kind="remote", url="/p/clips/screens", default="", advanced=True, help="clips.screen_wayland_help" if LINUX else None),
+        field("desktop", "clips.desktop", kind="bool", default=True),
         field("resolution", "clips.resolution", kind="select", default="auto", advanced=True, choices=[
             ["auto", "clips.auto"], ["720", "720p"], ["1080", "1080p"], ["1440", "1440p"], ["2160", "4K"], ["screen", "clips.like_screen"]]),
         field("fps", "clips.fps", kind="select", default="auto", advanced=True, choices=[
@@ -124,18 +140,19 @@ class Clips(Plugin):
     ]
 
     async def start(self):
-        self.engine = Engine(self._told)
+        # Up to 0.4.8, a clip showed a single screen.
+        if (screen := self.config.pop("screen", None)) and not self.config.get("screens"):
+            self.config["screens"] = [screen]
+        self.takes = {}
+        self.wanted_screens, self.lacking = [], False
         self.lock = asyncio.Lock()
         self.machine = None
         self.looked = float("-inf")
         self.key = self.volumes = None
         self.asked = None  # what a button or an automation asked for, until the rule of the settings changes its mind
         self.rule = None
-        self.ready = None
-        self.planned = None
         self.problem = None
-        self.deaf = {}
-        self.retry_at, self.failures, self.since = 0, 0, 0
+        self.retry_at, self.failures = 0, 0
         self.saves, self.number = {}, 0
         self.last = None
         self.shown = None
@@ -155,6 +172,20 @@ class Clips(Plugin):
     def _value(self, key):
         value = self.config.get(key)
         return next(f.get("default") for f in self.settings if f["key"] == key) if value in (None, "") else value
+
+    def shortcuts(self):
+        keys = self.config.get("shortcut")
+        return [(keys, "save")] if keys else []
+
+    def _screens_wanted(self):
+        value = self.config.get("screens")
+        return [str(s) for s in value] if isinstance(value, list) and not (LINUX and linux.wayland()) else []
+
+    def _ready(self):
+        return [take for take in self.takes.values() if take.ready and take.engine.alive]
+
+    def _trouble(self):
+        return self.problem or next((take.problem for take in self.takes.values() if take.problem), None)
 
     def _state(self, name):
         return self.host.state.get(name) or {}
@@ -194,82 +225,129 @@ class Clips(Plugin):
     async def _record(self):
         heard = sources([row for key in ("microphone", "sources") for row in self.config.get(key, self._value(key)) or []])
         volumes = [s["level"] for s in heard]
-        key = json.dumps([{k: self._value(k) for k in ("resolution", "fps", "seconds", "quality", "format", "folder")}, self.config.get("screen"),
+        key = json.dumps([{k: self._value(k) for k in ("resolution", "fps", "seconds", "quality", "format", "folder")},
                           [(s["kind"], s["id"], LINUX and s["level"] > 0) for s in heard]])
-        if self.engine.alive and key == self.key:
-            if volumes != self.volumes:
-                self.volumes = volumes
-                await self.engine.levels(heard)
+        wanted = self._screens_wanted()
+        if key != self.key:
+            await self._close()
+        elif volumes != self.volumes:
+            for engine in {take.engine for take in self.takes.values()}:
+                if engine.alive:
+                    await engine.levels(heard)
+        self.key, self.volumes, self.heard = key, volumes, heard
+        now = time.monotonic()
+        settled = bool(self.takes) and wanted == self.wanted_screens and all(take.engine.alive for take in self.takes.values())
+        absent = self.lacking or any(take.problem for take in self.takes.values())
+        if settled and not (absent and now - self.looked > LOOK_AGAIN) or now < self.retry_at:
             return
-        if not self.engine.alive and time.monotonic() < self.retry_at:
+        self.looked = now
+        self.machine = await Engine(None).look()
+        self.problem = None
+        present = {s["id"] for s in self.machine["monitors"]}
+        # With every screen off there is nothing to choose from, and the recorder waits for them by itself.
+        if not present and settled:
             return
-        await self._close()
-        self.machine = await self.engine.look()
-        self.looked = time.monotonic()
         folder = self._folder()
-        await asyncio.to_thread(sweep, folder)
+        if not any(take.engine.alive for take in self.takes.values()):
+            await asyncio.to_thread(sweep, folder)
         # On Linux the recorder keeps the sound compressed, which hardly counts.
         kept = 0 if LINUX else len(heard)
-        self.planned = {**plan({**self.config, "folder": str(folder)}, self.machine, psutil.virtual_memory().total, kept), "folder": str(folder)}
-        self.key, self.volumes, self.heard = key, volumes, heard
-        self.since = time.monotonic()
-        await self.engine.open(self.planned, heard)
+        screens, number = chosen(self.machine, wanted), numbers(self.machine)
+        # One that has just been unplugged is waited for: starting again without it would empty the memory of the others.
+        away = {name: take.plan for name, take in self.takes.items() if TOGETHER and name in wanted and name not in present and take.engine.alive}
+        plans = {s["id"]: {**plan(self.config, self.machine, psutil.virtual_memory().total, kept, s, len(screens) + len(away)), "folder": str(folder), "strict": len(wanted) > 1}
+                 for s in screens} | away
+        self.wanted_screens, self.lacking = wanted, not present or bool(set(wanted) - present)
+        if dropped := [name for name in self.takes if name not in plans]:
+            await self._close(None if TOGETHER else dropped)
+            self.key = key
+        for group in [list(plans)] if TOGETHER else [[name] for name in plans]:
+            before = [self.takes.get(name) for name in group]
+            # What stays the same keeps what it has in memory.
+            if all(take and take.engine.alive and take.plan == plans[name] for name, take in zip(group, before)):
+                continue
+            await self._close(group)
+            takes = []
+            engine = Engine(lambda event, takes=takes: self._told(takes, event))
+            for name, old in zip(group, before):
+                take = self.takes[name] = Take(plans[name], number.get(name) or old.number, engine, len(takes), old and old.problem)
+                takes.append(take)
+            try:
+                await engine.open([take.plan for take in takes], heard)
+            except Failed as e:
+                self._failed(e.code, e.detail, takes)
 
-    async def _close(self):
+    async def _close(self, names=None):
+        closing = {name: take for name, take in self.takes.items() if names is None or name in names}
         # A game often ends right after the moment worth keeping, so a clip being written is finished first.
-        if self.saves:
-            await asyncio.wait([waiting for _, waiting in self.saves.values()], timeout=SAVE_LIMIT)
-        self.ready, self.deaf, self.key = None, {}, None
-        await self.engine.close()
-        self._drop("stopped")
+        if waiting := [waiting for _, waiting, take in self.saves.values() if take in closing.values()]:
+            await asyncio.wait(waiting, timeout=SAVE_LIMIT)
+        for take in closing.values():
+            take.ready = None
+        for name, take in closing.items():
+            await take.engine.close()
+            self._drop("stopped", [take])
+            del self.takes[name]
+        if names is None:
+            self.key = None
 
     def _folder(self):
         return Path(self._value("folder")).expanduser()
 
-    def _failed(self, code, detail="", refused=False):
+    def _failed(self, code, detail="", takes=(), refused=False):
         print(f"clips: {code} {detail}".strip(), flush=True)
-        self.failures = 0 if self.ready and time.monotonic() - self.since > STEADY else self.failures
+        if any(take.ready and time.monotonic() - take.since > STEADY for take in takes):
+            self.failures = 0
         # Asking again for a screen the owner has just refused to share would open the same window over and over.
         self.retry_at = float("inf") if refused else time.monotonic() + WAITS[min(self.failures, len(WAITS) - 1)]
         self.failures += 1
-        self.problem, self.ready = code, None
-        self._drop(code)
+        if not takes:
+            self.problem = code
+        for take in takes:
+            take.problem, take.ready = code, None
+        self._drop(code, takes)
 
-    def _drop(self, code):
-        for _, waiting in self.saves.values():
-            waiting.done() or waiting.set_exception(Failed(code))
+    def _drop(self, code, takes):
+        for _, waiting, take in self.saves.values():
+            if take in takes and not waiting.done():
+                waiting.set_exception(Failed(code))
 
-    def _told(self, event):
-        kind, source = event.get("event"), event.get("source")
+    def _told(self, takes, event):
+        kind, source, take = event.get("event"), event.get("source"), takes[event.get("screen", 0)]
+        if take not in self.takes.values():
+            return
         if kind == "ready":
-            self.ready, self.problem = event, None
+            take.ready, take.problem, self.problem = event, None, None
         elif kind in ("saved", "failed"):
-            _, waiting = self.saves.get(event.get("id"), (None, None))
+            _, waiting, _ = self.saves.get(event.get("id"), (None, None, None))
             if waiting and not waiting.done():
                 waiting.set_result(event) if kind == "saved" else waiting.set_exception(Failed(event.get("code"), event.get("detail")))
         elif kind == "gone" and event.get("halted"):
-            self.asked, self.ready = False, None
-            self._drop("stopped")
+            self.asked = False
+            for take in takes:
+                take.ready = None
+            self._drop("stopped", takes)
         elif kind == "gone":
-            self._failed(event["code"], event.get("detail", ""), event.get("refused", False))
+            self._failed(event["code"], event.get("detail", ""), takes, event.get("refused", False))
         elif kind == "error":
             print(f"clips: {event.get('code')} {event.get('detail')}", flush=True)
             if source is None:
-                self.problem, self.ready = event.get("code"), None
+                take.problem, take.ready = event.get("code"), None
             else:
-                self.deaf[source] = event.get("code")
+                take.deaf[source] = event.get("code")
         elif kind == "recovered":
             if source is None:
-                self.problem = None
+                take.problem = None
             else:
-                self.deaf.pop(source, None)
+                take.deaf.pop(source, None)
         self._publish()
 
     def _publish(self):
-        ready = self.ready or {}
-        self.publish({"recording": bool(self.ready), "on": bool(self.rule if self.asked is None else self.asked), "problem": self._text(self.problem) if self.problem else "",
-                      "seconds": self.planned["seconds"] if self.ready else 0, "saving": len(self.saves), "width": ready.get("width", 0), "height": ready.get("height", 0),
-                      "fps": ready.get("fps", 0), "last": self.last or {}})
+        taking, trouble = self._ready(), self._trouble()
+        first = taking[0].ready if taking else {}
+        self.publish({"recording": bool(taking), "on": bool(self.rule if self.asked is None else self.asked), "problem": self._text(trouble) if trouble else "",
+                      "seconds": taking[0].plan["seconds"] if taking else 0, "saving": len(self.saves), "width": first.get("width", 0), "height": first.get("height", 0),
+                      "fps": first.get("fps", 0), "last": self.last or {}})
         status = self.status()
         if status != self.shown:
             self.shown = status
@@ -285,20 +363,30 @@ class Clips(Plugin):
         return self.t(key)
 
     def status(self):
-        if self.problem:
-            return "error", self._text(self.problem), {"no_recorder": "engine", "folder": "folder"}.get(self.problem)
+        taking, trouble = self._ready(), self._trouble()
+        if trouble and not taking:
+            return "error", self._text(trouble), {"no_recorder": "engine", "folder": "folder"}.get(trouble)
         if not (self.rule if self.asked is None else self.asked):
             when = self._value("when")
             off = [p for p in self.watching() if p not in self.host.plugins or not self.host.enabled(self.host.plugins[p])]
             if off and self.asked is None:
                 return "warn", self.t("clips.needs_games" if "games" in off else "clips.needs_discord"), "when"
             return "ok", self.t("clips.waiting" if when in (*GAME, *CALL) and self.asked is None else "clips.off")
-        if not self.ready:
+        if not taking:
             return "ok", self.t("clips.starting")
-        r = self.ready
-        text = self.t("clips.recording_now", width=r["width"], height=r["height"], fps=r["fps"], length=self._length(self.planned["seconds"]),
-                      format="H.265" if r.get("hevc") else "H.264", megabytes=self.planned["megabytes"])
-        for source, code in sorted(self.deaf.items()):
+        r, length, megabytes = taking[0].ready, self._length(taking[0].plan["seconds"]), sum(take.plan["megabytes"] for take in taking)
+        if len(taking) > 1:
+            text = self.t("clips.recording_screens", n=len(taking), length=length, megabytes=megabytes,
+                          screens=", ".join(f"{take.ready['width']} × {take.ready['height']}" for take in taking))
+        else:
+            text = self.t("clips.recording_now", width=r["width"], height=r["height"], fps=r["fps"], length=length,
+                          format="H.265" if r.get("hevc") else "H.264", megabytes=megabytes)
+        for take in self.takes.values():
+            if take.problem:
+                return "warn", f"{self.t('clips.screen_n', n=take.number)}: {self._text(take.problem)} {text}", "screens"
+        if self.problem:
+            return "warn", f"{self._text(self.problem)} {text}"
+        for source, code in sorted({source: code for take in taking for source, code in take.deaf.items()}.items()):
             return "warn", f"{self._name(source)}: {self._text(code)} {text}", "microphone" if self.heard[source]["kind"] == "input" else "sources"
         if not r.get("hardware"):
             return "warn", f"{self.t('clips.on_processor')} {text}"
@@ -314,44 +402,71 @@ class Clips(Plugin):
     @action("save", "clips.save_a_clip", icon="download", fields=[
         field("seconds", "clips.length", kind="select", default="", custom=True, help="clips.save_length_help", choices=[["", "clips.whole"], *LENGTHS])])
     async def save(self, seconds=""):
-        if not self.ready:
-            raise RuntimeError(self._text(self.problem) if self.problem else self.t("clips.not_recording"))
-        whole = self.planned["seconds"]
+        taking = self._ready()
+        if not taking:
+            trouble = self._trouble()
+            raise RuntimeError(self._text(trouble) if trouble else self.t("clips.not_recording"))
+        whole = taking[0].plan["seconds"]
         length = bounded(seconds, whole, 1, whole)
-        folder = Path(self.planned["folder"])
+        folder = Path(taking[0].plan["folder"])
         try:
-            if await asyncio.to_thread(room_at, folder) < SPARE + self.planned["bitrate"] // 8 * length * 2:
+            if await asyncio.to_thread(room_at, folder) < SPARE + sum(take.plan["bitrate"] for take in taking) // 8 * length * 2:
                 raise Failed("full")
             await asyncio.to_thread(folder.mkdir, parents=True, exist_ok=True)
             game = self._state("games").get("running") if self._state("games").get("playing") else ""
-            taken = {p for p, _ in self.saves.values()}
-            path = free_path(folder, file_name(game, datetime.now()))
-            while path in taken:
-                path = path.with_name(f"{path.stem}_.mp4")
-            done = await self._save(path, length)
+            stem, paths, orders = file_name(game, datetime.now()), [], []
+            for take in taking:
+                path = free_path(folder, f"{stem} screen {take.number}" if len(taking) > 1 else stem)
+                while path in [p for p, _, _ in self.saves.values()]:
+                    path = path.with_name(f"{path.stem}_.mp4")
+                # Its name is taken before anything waits, so two clips asked for at once never share one.
+                self.number += 1
+                self.saves[self.number] = path, asyncio.get_running_loop().create_future(), take
+                paths.append(path)
+                orders.append(self.number)
+            saved = await asyncio.gather(*(self._save(number, length) for number in orders), return_exceptions=True)
+            done = [(path, event) for path, event in zip(paths, saved) if isinstance(event, dict)]
+            if done:
+                await self._tell(done)
+            for error in saved:
+                if isinstance(error, BaseException):
+                    raise error
         except Failed as e:
             raise RuntimeError(self._text(e.code)) from None
         except OSError as e:
             print(f"clips: {e}", flush=True)
             raise RuntimeError(self._text("folder")) from None
-        self.last = {"name": path.stem, "seconds": round(done["seconds"]), "time": int(time.time())}
-        self._publish()
-        if self._value("banner"):
-            self.notify(self.t("clips.saved"), self.t("clips.saved_body", name=path.name, length=self._length(max(1, round(done["seconds"])))))
 
-    async def _save(self, path, length):
-        self.number += 1
-        number, waiting = self.number, asyncio.get_running_loop().create_future()
-        self.saves[number] = path, waiting
+    async def _tell(self, done):
+        path, seconds = done[0][0], done[0][1]["seconds"]
+        self.last = {"name": path.stem, "seconds": round(seconds), "time": int(time.time())}
+        self._publish()
+        title = self.t("clips.saved") if len(done) == 1 else self.t("clips.saved_n", n=len(done))
+        body = self.t("clips.saved_body", name=path.name, length=self._length(max(1, round(seconds))))
+        show = [{"do": "clips.show", "name": path.name}]
+        if self._value("banner"):
+            self.notify(title, body, actions=show)
+        if self._value("desktop"):
+            def clicked(_):
+                self.opening = asyncio.get_running_loop().create_task(self.host.run(show))
+
+            try:
+                await overlay.notify(title, body, on_answer=clicked, seconds=CLICKABLE, port=self.host.settings["port"] if self.host.managed else None,
+                                     tap=self.t("clips.show_clip"))
+            except Exception as e:
+                print(f"clips: notification: {e!r}", flush=True)
+
+    async def _save(self, number, length):
+        path, waiting, take = self.saves[number]
         self._publish()
         try:
-            await self.engine.save(number, path, length)
+            await take.engine.save(number, path, length, take.index)
             return await asyncio.wait_for(waiting, SAVE_LIMIT)
         except asyncio.TimeoutError:
             raise Failed("write", "timeout") from None
         finally:
             del self.saves[number]
-            self.engine.forget(number)
+            take.engine.forget(number)
             self._publish()
 
     @action("record", "clips.turn_recording_on_or_off", icon="repeat", active="clips.on", fields=[
@@ -375,6 +490,24 @@ class Clips(Plugin):
         except OSError:
             raise RuntimeError(self._text("folder")) from None
 
+    @action("show", "clips.show_clip", icon="folder", hidden=True, fields=[field("name", "clips.show_clip")])
+    async def show(self, name=""):
+        # The name comes from a screen, so it only ever points inside the folder of the clips.
+        path = self._folder() / Path(str(name).replace("\\", "/")).name
+        if path.suffix != ".mp4" or not await asyncio.to_thread(path.is_file):
+            return await self.open_folder()
+        if sys.platform == "win32":
+            subprocess.Popen(f'explorer.exe /select,"{path}"')
+        elif sys.platform == "darwin":
+            xdg.spawn(["open", "-R", str(path)])
+        else:
+            from dashhub import dbus
+
+            try:
+                await dbus.call("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", "ShowItems", "ass", [[path.as_uri()], ""])
+            except Exception:
+                await self.open_folder()
+
     @staticmethod
     def _owner(req):
         if req.get("role") != "admin":
@@ -388,16 +521,22 @@ class Clips(Plugin):
         self._owner(req)
         if self.machine is None or time.monotonic() - self.looked > 5:
             try:
-                self.machine = await self.engine.look()
+                self.machine = await Engine(None).look()
             except Failed as e:
                 raise web.HTTPBadGateway(text=self._text(e.code)) from None
             self.looked = time.monotonic()
         return self.machine
 
     async def _screens(self, req):
-        found = (await self._look(req))["monitors"]
-        return web.json_response([{"value": "", "label": self.t("clips.main_screen")}, *(
-            {"value": s["id"], "label": f"{s.get('name') or self.t('clips.screen_n', n=i + 1)}, {s['width']} × {s['height']}, {s['hz']} Hz"} for i, s in enumerate(found))])
+        machine = await self._look(req)
+        if LINUX and linux.wayland():
+            return web.json_response([])
+        number = numbers(machine)
+        return web.json_response(sorted(({
+            "value": s["id"], "number": number[s["id"]], "label": s.get("name") or self.t("clips.screen_n", n=number[s["id"]]), "primary": bool(s.get("primary")),
+            "width": s["width"], "height": s["height"], "area": s.get("area"),
+            "note": " · ".join([*([self.t("clips.main_screen")] if s.get("primary") else []), *([] if s["id"].isdigit() else [s["id"].removeprefix("\\\\.\\")]), f"{s['width']} × {s['height']}", f"{s['hz']} Hz"])}
+            for s in machine["monitors"]), key=lambda s: s["number"]))
 
     async def _formats(self, req):
         found = await self._look(req)

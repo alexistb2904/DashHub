@@ -34,9 +34,10 @@ fn recovered(told: &mut bool, source: Option<usize>) {
 }
 
 /// Which display to record, and its size now.
-fn target(monitor: &str) -> (u32, (usize, usize)) {
-	let id = monitor.parse().ok().filter(|id| displays().contains(id)).unwrap_or_else(|| CGMainDisplayID());
-	(id, pixels(id))
+fn target(config: &Config) -> Option<(u32, (usize, usize))> {
+	let found = config.monitor.parse().ok().filter(|id| displays().contains(id));
+	let id = found.or_else(|| (!config.strict).then(|| CGMainDisplayID()))?;
+	Some((id, pixels(id)))
 }
 
 struct Screen {
@@ -82,7 +83,10 @@ impl Engine {
 			self.drop_encoder();
 			tell(&mut self.told, fault("encoder", status), None);
 		}
-		let shown = target(&self.config.monitor);
+		let Some(shown) = target(&self.config) else {
+			self.screen = None;
+			return tell(&mut self.told, fault("no_device", &self.config.monitor), None);
+		};
 		if self.screen.as_ref().is_some_and(|s| s.shown != shown) {
 			self.screen = None;
 		}

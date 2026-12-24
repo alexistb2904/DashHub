@@ -99,8 +99,8 @@ pub unsafe fn list() -> Result<(Vec<Value>, bool, bool, bool)> {
 	let card = found.first().and_then(|s| s.adapter.GetDesc1().ok());
 	let encodes = |codec| card.is_some_and(|c| !available(Some(c.AdapterLuid), codec).is_empty());
 	let monitors = found.iter().map(|s| {
-		let ((width, height), id) = (s.size(), s.id());
-		json!({"name": about(&id).map_or(String::new(), |a| a.0), "id": id, "width": width, "height": height, "hz": refresh_rate(&s.desc), "primary": s.primary()})
+		let ((width, height), id, place) = (s.size(), s.id(), s.desc.DesktopCoordinates);
+		json!({"name": about(&id).map_or(String::new(), |a| a.0), "id": id, "width": width, "height": height, "area": [place.left, place.top, width, height], "hz": refresh_rate(&s.desc), "primary": s.primary()})
 	});
 	Ok((monitors.collect(), encodes(Codec::H264), encodes(Codec::Hevc), card.is_some_and(|c| c.DedicatedVideoMemory > DEDICATED)))
 }
@@ -126,10 +126,14 @@ pub fn run(config: Config, ring: Shared) {
 unsafe fn session(config: &Config, ring: &Shared, teller: &mut Teller) -> Outcome<()> {
 	let error = failed("screen");
 	let mut all = screens().map_err(&error)?;
-	let chosen = all.iter().position(|s| s.id() == config.monitor).unwrap_or(0);
 	if all.is_empty() {
 		return Err(fault("no_screen", ""));
 	}
+	let chosen = match all.iter().position(|s| s.id() == config.monitor) {
+		Some(found) => found,
+		None if config.strict => return Err(fault("no_device", &config.monitor)),
+		None => 0,
+	};
 	let screen = all.swap_remove(chosen);
 	let (mut device, mut context) = (None, None);
 	D3D11CreateDevice(&screen.adapter, D3D_DRIVER_TYPE_UNKNOWN, HMODULE::default(), D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT, None, D3D11_SDK_VERSION, Some(&mut device), None, Some(&mut context)).map_err(&error)?;

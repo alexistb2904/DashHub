@@ -8,7 +8,7 @@ use encoder::Codec;
 pub use mp4::save;
 
 use crate::ring::{Packet, SECOND};
-use crate::{complain, fault, Config, Fault, Kind, Outcome, Shared};
+use crate::{complain, fault, spawn, Config, Fault, Kind, Outcome, Shared};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
@@ -71,10 +71,10 @@ pub fn list() -> Outcome<Value> {
 pub fn start(config: &Config, ring: &Shared) {
 	for (index, source) in config.sources.iter().cloned().enumerate() {
 		let ring = ring.clone();
-		std::thread::spawn(move || audio::run(index, source, ring));
+		spawn(move || audio::run(index, source, ring));
 	}
 	let (config, ring) = (config.clone(), ring.clone());
-	std::thread::spawn(move || screen::run(config, ring));
+	spawn(move || screen::run(config, ring));
 }
 
 /// Tells a problem once, until it is over or becomes another one.

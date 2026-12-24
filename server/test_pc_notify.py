@@ -83,8 +83,17 @@ async def linux():
         assert ran == ["backup"] and host.state["flow"]["answer"] == "Later"
         assert not overlay.BUBBLES and not overlay.ANSWERS
 
+        hits = []
+        await overlay.notify("Clip saved", "a.mp4", on_answer=hits.append, seconds=3600, tap="Show in its folder")
+        assert fake.calls[-1][-1][5:] == [["default", "Show in its folder"], {}, -1] and ("Clip saved", "a.mp4") in overlay.OWN
+        fake.emit("ActionInvoked", [len(fake.calls), "0"])
+        assert not hits
+        fake.emit("ActionInvoked", [len(fake.calls), "default"])
+        assert hits == [0] and not overlay.BUBBLES, "a click on the notification itself is its only answer"
+
 
 asyncio.run(linux())
+assert overlay.toast_xml("Hi & bye", "b", ["Show"], "k1", tap=True) == PLAIN.replace("<toast>", '<toast launch="k1:0">'), "no button, the notification is the button"
 
 
 async def expiry():

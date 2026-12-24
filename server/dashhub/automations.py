@@ -187,9 +187,10 @@ class Automations:
                 self.launch(auto)
         minute = synced = None
         while True:
-            if synced is not self.host.deck:
-                synced = self.host.deck
-                self.hotkeys.sync(synced.get("automations", []))
+            pressed = [*self.host.deck.get("automations", []), *self.host.shortcuts()]
+            if synced != pressed:
+                synced = pressed
+                self.hotkeys.sync(pressed)
             now = datetime.datetime.now()
             new_minute = now.strftime("%Y-%m-%d %H:%M") != minute
             minute = now.strftime("%Y-%m-%d %H:%M")

@@ -7,7 +7,7 @@ import sys
 import time
 from collections import OrderedDict
 
-from dashhub import keyart
+from dashhub import keyart, overlay
 from dashhub.api import Plugin, action, field
 
 if sys.platform == "win32":
@@ -96,6 +96,8 @@ class Notifications(Plugin):
                 "seconds": self.config.get("seconds", 6)}
 
     def _arrive(self, item):
+        if (item["title"], item["body"]) in overlay.OWN:
+            return
         if self.config.get("open_app") and self.app_ids.get(str(item["id"])):
             self.host.tap(item, [{"do": "notifications.open_app", "id": str(item["id"])}])
         self.apps.add(item["app"])

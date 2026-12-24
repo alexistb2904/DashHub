@@ -37,6 +37,8 @@ def main():
     print("list:", json.dumps({**found, "audio": len(found["audio"])}))
     assert found["monitors"] and {"id": "default", "name": "", "kind": "output"} in found["audio"]
     config = {"height": 1080, "fps": 60, "bitrate": 12_000_000, "seconds": 30, "sources": [{"id": "default", "kind": "output", "level": 1}], **extra}
+    # Every screen of this computer, as when the owner picks them all.
+    screens = [{**config, "monitor": m["id"], "strict": True} for m in found["monitors"]]
     target = Path(tempfile.mkdtemp(prefix="dashhub-clip-")) / "clip é.mp4"
     engine = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
     events, changed = [], threading.Condition()
@@ -48,10 +50,13 @@ def main():
                 print(" ", line.strip())
                 changed.notify_all()
 
-    def wait(*kinds):
+    def wait(*kinds, **more):
+        def found():
+            return next((e for e in events if e["event"] in kinds and more.items() <= e.items()), None)
+
         with changed:
-            assert changed.wait_for(lambda: any(e["event"] in kinds for e in events), 20), f"no {kinds} in 20 s"
-            return next(e for e in events if e["event"] in kinds)
+            assert changed.wait_for(found, 20), f"no {kinds} in 20 s"
+            return found()
 
     def send(order):
         engine.stdin.write(json.dumps(order) + "\n")
@@ -59,7 +64,7 @@ def main():
 
     threading.Thread(target=read, daemon=True).start()
     try:
-        send(config)
+        send(screens)
         first = wait("ready", "error")
         if first.get("code") == "permission":
             print("The system refuses screen recording here: nothing more to check")
@@ -75,11 +80,13 @@ def main():
             print(f"cost: {cost:.1%} of one core, {process.memory_info().rss / 1e6:.0f} MB")
         except ImportError:
             time.sleep(seconds)
-        send({"do": "save", "id": 7, "path": str(target), "seconds": 3})
-        saved = wait("saved", "failed")
-        assert saved["event"] == "saved" and saved["id"] == 7 and 2.5 <= saved["seconds"] <= 6, saved
-        assert tracks(target.read_bytes()) == 2 and not list(target.parent.glob("*.part"))
-        print("clip:", target)
+        for number in range(len(screens)):
+            clip = target.with_stem(f"{target.stem} {number + 1}")
+            send({"do": "save", "id": number, "path": str(clip), "seconds": 3, "screen": number})
+            saved = wait("saved", "failed", id=number)
+            assert saved["event"] == "saved" and 2.5 <= saved["seconds"] <= 6, saved
+            assert tracks(clip.read_bytes()) == 2 and not list(target.parent.glob("*.part"))
+            print("clip:", clip)
     finally:
         engine.stdin.close()
         assert engine.wait(5) in (0, 77)

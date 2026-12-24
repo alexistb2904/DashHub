@@ -20,6 +20,7 @@ FLATPAK = "com.dec05eba.gpu_screen_recorder"
 CANCELLED = 60
 # The lengths the recorder can save besides its whole memory, and the real-time signal of each.
 LENGTHS = {10: 1, 30: 2, 60: 3, 300: 4, 600: 5, 1800: 6}
+AREA = re.compile(r" (\d+)x(\d+)\+(\d+)\+(\d+)")
 HZ = re.compile(r"(\d+(?:\.\d+)?)\*")
 
 
@@ -33,24 +34,31 @@ def command():
     return None
 
 
+def wayland():
+    return bool(os.environ.get("WAYLAND_DISPLAY")) or os.environ.get("XDG_SESSION_TYPE") == "wayland"
+
+
 def length_for(seconds, whole):
     return next((n for n in LENGTHS if seconds <= n < whole), None)
 
 
 def screens(text, xrandr=""):
-    rates, main = {}, ""
+    rates, areas, main = {}, {}, ""
     name = ""
     for line in xrandr.splitlines():
         if line[:1].strip():
             name = line.split()[0]
             main = name if " primary " in line else main
+            if place := AREA.search(line):
+                w, h, x, y = map(int, place.groups())
+                areas[name] = [x, y, w, h]
         elif (rate := HZ.search(line)):
             rates[name] = round(float(rate[1]))
     out = []
     for line in text.splitlines():
         name, _, size = line.partition("|")
         if m := re.match(r"(\d+)x(\d+)", size):
-            out.append({"id": name, "name": name, "width": int(m[1]), "height": int(m[2]), "hz": rates.get(name, 60), "primary": name == main})
+            out.append({"id": name, "name": name, "width": int(m[1]), "height": int(m[2]), "area": areas.get(name), "hz": rates.get(name, 60), "primary": name == main})
     if out and not any(s["primary"] for s in out):
         out[0]["primary"] = True
     return out
@@ -74,8 +82,8 @@ def sound(source):
     return f"device:{source['id']}"
 
 
-def arguments(plan, sources, folder, wayland):
-    args = ["-w", *(["portal", "-restore-portal-session", "yes"] if wayland else [plan["monitor"] or "screen"])]
+def arguments(plan, sources, folder, portal):
+    args = ["-w", *(["portal", "-restore-portal-session", "yes"] if portal else [plan["monitor"] or "screen"])]
     if not plan["native"]:
         args += ["-s", f"{plan['width'] & ~1}x{plan['height'] & ~1}"]
     args += ["-f", str(plan["fps"]), "-c", "mp4", "-r", str(plan["seconds"]), "-bm", "cbr", "-q", str(plan["bitrate"] // 1000), "-k", "hevc" if plan["hevc"] else "h264",
@@ -91,6 +99,7 @@ class Recorder:
         self.tell = tell
         self.proc = None
         self.reader = None
+        self.folder = None
         self.saves = deque()
         self.total = 0
 
@@ -133,17 +142,18 @@ class Recorder:
                 pass
         return False
 
-    async def open(self, plan, sources):
+    async def open(self, plans, sources):
+        plan, = plans
         tool = command()
         if tool is None:
             raise Failed("no_recorder")
-        # The recorder writes next to the clip under a name of its own, and the clip gets its name once whole.
-        folder = Path(plan["folder"])
+        # The recorder names its file after the second, so two screens would write the same one: each has a folder of its own.
+        self.folder = Path(plan["folder"]) / f".recording-{re.sub(r'[^A-Za-z0-9-]', '_', plan['monitor'])}"
+        await asyncio.to_thread(self.folder.mkdir, parents=True, exist_ok=True)
         self.total = plan["seconds"]
-        wayland = bool(os.environ.get("WAYLAND_DISPLAY")) or os.environ.get("XDG_SESSION_TYPE") == "wayland"
         self.saves.clear()
         self.proc = proc = await asyncio.create_subprocess_exec(
-            *tool, *arguments(plan, sources, folder, wayland), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            *tool, *arguments(plan, sources, self.folder, wayland()), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             env=clean_env(), preexec_fn=die_with_parent)
         self.reader = asyncio.create_task(self._read(proc, plan, sources))
 
@@ -188,7 +198,7 @@ class Recorder:
         except (OSError, psutil.Error):
             pass
 
-    async def save(self, number, path, seconds):
+    async def save(self, number, path, seconds, screen=0):
         if self.proc is None:
             raise Failed("stopped")
         self.saves.append((number, path, length_for(seconds, self.total) or self.total))
@@ -227,6 +237,11 @@ class Recorder:
                         pass
 
     async def close(self):
+        await self._end()
+        if self.folder:
+            await asyncio.to_thread(shutil.rmtree, self.folder, ignore_errors=True)
+
+    async def _end(self):
         proc, self.proc = self.proc, None
         if proc is None or proc.returncode is not None:
             return

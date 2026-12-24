@@ -58,6 +58,7 @@ NEVER name a method `settings`, `presets`, `widgets`.
 | `redact(key, value)` | before view-only screens | return copy minus private data |
 | `hide_commands(key, value)` | screens hiding agent commands | strip command text |
 | `wanted()`, `watching()` | `on_demand` extras | |
+| `shortcuts()` | `[(keys, action id)]` run from any app, `keys` from a `keys` setting. NEVER listen to the keyboard yourself. New after 0.4.8 | |
 
 All on the server asyncio loop. MUST keep `poll()` and actions fast: blocking work in `await asyncio.to_thread(fn)`, long connections in a task from `start()` cancelled in `stop()`.
 
@@ -92,6 +93,7 @@ Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=
 | `bool` | switch |
 | `select`, `variant`, `multi` | `choices=[[v, label(, group)]]`, multi gives a list. `select` with `sets={v: {field: value}}`: picking `v` fills those fields, editing one sets it to `custom` (new after 0.4.7) |
 | `levels` | sources with a switch and a volume: `url` like `remote`, gives `[{value,label,level,on}]`, level 0 to 200, no `on` means on. `single=True` keeps one row. `icon`, `icon_off`. New after 0.4.7 |
+| `screens` | map of the PC's screens: `url` gives `[{value,number,label,note,primary,width,height,area}]`, saves a list of `value`, empty = the main one. New after 0.4.8 |
 | `remote` | `url="/p/<id>/<route>?x={other}"`, route returns `[{"value","label","group"?,"icon"?}]`. `{query}` = server search (`debounce`, `min_chars`). `multi=True` gives `[{value,label}]`. Saves `<key>_label`. NEVER name a field `query` |
 | `list`, `entries` | `list[str]` (`source` state path), rows (`choices` columns, default `name`,`url`) |
 | `secret` | never sent to browser, empty save keeps it. MUST hold every token/password |

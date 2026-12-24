@@ -160,6 +160,7 @@ class Host:
             if folder.is_dir():
                 await self._reload(folder)
             self.usage.changed()
+            self.wake_automations()
             self.publish("manifest", {})
         return plugin_id in self.plugins
 
@@ -391,6 +392,7 @@ class Host:
         self.usage.changed()
         self.extension_errors.pop(plugin_id, None)
         self.set_state("extension_updates", [u for u in self.state.get("extension_updates") or [] if u["slug"] != plugin_id])
+        self.wake_automations()
         self.publish("manifest", {})
 
     async def set_enabled(self, plugin_id, on):
@@ -411,6 +413,7 @@ class Host:
         elif on and not self.on_call(plugin):
             await self._start(plugin)
         self.usage.changed()
+        self.wake_automations()
         self.publish("manifest", {})
 
     async def set_config(self, plugin_id, values):
@@ -424,6 +427,7 @@ class Host:
             await plugin.configure()
             self.usage.changed()
             self.kick(plugin_id)
+        self.wake_automations()
         self.publish("manifest", {})
 
     @staticmethod
@@ -759,15 +763,30 @@ class Host:
             return Aimed(self, target, pid, asked) if target != self.me else self
         return Aimed(self, target) if target and target != self.me else self
 
+    def shortcuts(self):
+        """The keyboard shortcuts of the extensions, as automations: Windows gives the keyboard to one listener per program."""
+        out = []
+        for p in self.plugins.values():
+            if p.id not in self.running:
+                continue
+            try:
+                out += [{"id": f"{p.id}.{do}", "name": i18n.t(p.name, p.folder / "locales" if p.folder else None), "trigger": {"kind": "keys", "keys": keys},
+                         "actions": [{"do": f"{p.id}.{do}"}]} for keys, do in p.shortcuts()]
+            except Exception as e:
+                print(f"{p.id}.shortcuts() failed: {e!r}", flush=True)
+        return out
+
+    def wake_automations(self):
+        if automations := getattr(self, "automations", None):
+            automations.wake.set()
+
     def set_deck(self, cfg):
         cfg = deck.clean(cfg)
         deck.save(cfg)
         self.deck = cfg
         self.set_state("share_updates", market.share_updates(cfg, self.state.get("share_updates") or []))
         self.usage.changed()
-        automations = getattr(self, "automations", None)
-        if automations:
-            automations.wake.set()
+        self.wake_automations()
         self.publish("deck", cfg)
         if self.mirror:
             self.mirror.apply()

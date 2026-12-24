@@ -918,6 +918,11 @@ class FakeHost:
     def __init__(self):
         self.state, self.deck, self.ran = {"system": {"cpu": 10}, "media": {"title": "A"}}, {"automations": []}, []
 
+        self.pressed = []
+
+    def shortcuts(self):
+        return self.pressed
+
     async def run(self, actions):
         self.ran.append(actions[0]["do"])
         return {"client": [], "errors": []}
@@ -1036,6 +1041,12 @@ async def pressed_trigger():
     autos.wake.set()
     await asyncio.sleep(0.05)
     assert made[0].stopped and len(made) == 1, "pausing the last one stops the listener"
+    fake.pressed = [{"id": "clips.save", "name": "Clips", "trigger": {"kind": "keys", "keys": "ctrl+f8"}, "actions": [{"do": "clips.save"}]}]
+    autos.wake.set()
+    await asyncio.sleep(0.05)
+    made[1].emit(frozenset({"ctrl"}), "f8")
+    await asyncio.sleep(0.05)
+    assert fake.ran == ["macro", "clips.save"], "the shortcut of an extension goes through the same listener"
     autos.vision_task = None
     await autos.stop()
 

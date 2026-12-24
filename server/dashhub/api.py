@@ -141,6 +141,10 @@ class Plugin:
         """State words this extension reads by itself, like a screen would: what it sends elsewhere stays computed."""
         return ()
 
+    def shortcuts(self):
+        """The keyboard shortcuts that run an action of this extension from any app, as (keys, action id)."""
+        return ()
+
     def deck_widgets(self, *types):
         wanted = {t if "." in t else f"{self.id}.{t}" for t in types}
         for widget in tiles.every(getattr(self.host, "deck", None)):

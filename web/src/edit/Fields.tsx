@@ -16,6 +16,7 @@ import { InstallsField } from "./InstallsField";
 import { LevelsField } from "./LevelsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
+import { ScreensField } from "./ScreensField";
 import { fuzzy } from "./search";
 import { SoundManager } from "./SoundManager";
 import { ColorPop, Modal, Select, Switch, Track, type Option } from "./ui";
@@ -459,6 +460,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "gameedit") return <GameEditField field={f} />;
 	if (f.kind === "installs") return <InstallsField field={f} />;
 	if (f.kind === "levels") return <LevelsField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
+	if (f.kind === "screens") return <ScreensField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
 	if (f.kind === "devices") {
 		return (
 			<>

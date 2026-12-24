@@ -5,6 +5,7 @@ import re
 import secrets
 import sys
 import time
+from collections import deque
 from datetime import datetime, timedelta, timezone
 
 from . import i18n
@@ -43,6 +44,7 @@ MESSAGES = {}
 ANSWERS = {}
 TOASTS = {}
 BUBBLES = {}
+OWN = deque(maxlen=20)  # clickable notifications: their sender tells the screens itself, so the mirror of the PC's notifications skips them
 _listening = None
 
 
@@ -85,7 +87,7 @@ def wait(on_answer, count, seconds):
 def forget(key):
     ANSWERS.pop(key, None)
     TOASTS.pop(key, None)
-    for nid in [n for n, k in BUBBLES.items() if k == key]:
+    for nid in [n for n, (k, _) in BUBBLES.items() if k == key]:
         del BUBBLES[nid]
 
 
@@ -98,7 +100,9 @@ def answered(key, index):
     return True
 
 
-def toast_xml(title, body, buttons=(), key=""):
+def toast_xml(title, body, buttons=(), key="", tap=False):
+    if tap:
+        return toast_xml(title, body).replace("<toast>", f'<toast launch="{html.escape(f"{key}:0")}">', 1)
     actions = "".join(f'<action content="{html.escape(label)}" arguments="{html.escape(f"{key}:{i}")}" activationType="background"/>'
                       for i, label in enumerate(buttons))
     return (f"<toast><visual><binding template=\"ToastGeneric\"><text>{html.escape(title)}</text><text>{html.escape(body)}</text></binding></visual>"
@@ -111,12 +115,12 @@ def toast_clicked(loop, argument):
         loop.call_soon_threadsafe(answered, key, int(index))
 
 
-def _toast(title, body, buttons=(), key="", seconds=0, loop=None):
+def _toast(title, body, buttons=(), key="", seconds=0, loop=None, tap=False):
     from winsdk.windows.data.xml.dom import XmlDocument
     from winsdk.windows.ui.notifications import ToastActivatedEventArgs, ToastNotification, ToastNotificationManager
 
     doc = XmlDocument()
-    doc.load_xml(toast_xml(title, body, buttons, key))
+    doc.load_xml(toast_xml(title, body, buttons, key, tap))
     notification = ToastNotification(doc)
     if buttons:
         notification.expiration_time = datetime.now(timezone.utc) + timedelta(seconds=seconds)
@@ -128,24 +132,32 @@ def _toast(title, body, buttons=(), key="", seconds=0, loop=None):
     ToastNotificationManager.create_toast_notifier(app).show(notification)
 
 
-def bubble_actions(buttons):
-    return [part for i, label in enumerate(buttons) for part in (str(i), label)]
+def bubble_actions(buttons, tap=False):
+    # "default" is the click on the notification itself.
+    return [part for i, label in enumerate(buttons) for part in ("default" if tap else str(i), label)]
 
 
 def bubble_signal(member, body):
-    if member == "ActionInvoked" and len(body) == 2 and str(body[1]).isdigit() and body[0] in BUBBLES:
-        answered(BUBBLES[body[0]], int(body[1]))
+    if member == "ActionInvoked" and len(body) == 2 and body[0] in BUBBLES:
+        key, ids = BUBBLES[body[0]]
+        if body[1] in ids:
+            answered(key, ids.index(body[1]))
 
 
-async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None):
+async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None, tap=None):
+    """`tap` says what a click on the notification itself does, and `on_answer` does it."""
+    if tap:
+        buttons = [tap]
+        OWN.append((title, body))
     key = wait(on_answer, len(buttons), seconds) if buttons else ""
     if sys.platform == "win32":
-        return await asyncio.to_thread(_toast, title, body, buttons, key, seconds, asyncio.get_running_loop())
+        return await asyncio.to_thread(_toast, title, body, buttons, key, seconds, asyncio.get_running_loop(), bool(tap))
     if sys.platform == "darwin" and buttons:
-        if port is None:
-            forget(key)
+        if port is not None:
+            return show(port, title, body, "top-right", 8 if tap else seconds, buttons, key)
+        forget(key)
+        if not tap:
             raise RuntimeError(i18n.t("core.needs_the_dashhub_app"))
-        return show(port, title, body, "top-right", seconds, buttons, key)
     if sys.platform == "darwin":
         script = f"display notification {json.dumps(body, ensure_ascii=False)} with title {json.dumps(title, ensure_ascii=False)}"
         process = await asyncio.create_subprocess_exec("osascript", "-e", script)
@@ -158,6 +170,6 @@ async def notify(title, body, buttons=(), on_answer=None, seconds=60, port=None)
         await dbus.on_signal("type='signal',interface='org.freedesktop.Notifications',member='ActionInvoked'", bubble_signal)
         _listening = connection
     reply = await dbus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications", "Notify",
-                            "susssasa{sv}i", ["DashHub", 0, "", title, body, bubble_actions(buttons), {}, int(seconds * 1000) if buttons else -1])
+                            "susssasa{sv}i", ["DashHub", 0, "", title, body, actions := bubble_actions(buttons, bool(tap)), {}, int(seconds * 1000) if buttons and not tap else -1])
     if buttons:
-        BUBBLES[reply[0]] = key
+        BUBBLES[reply[0]] = key, actions[::2]

@@ -12,6 +12,7 @@ compile_error!("On Linux, DashHub drives gpu-screen-recorder instead of this eng
 use ring::Ring;
 use serde::Deserialize;
 use serde_json::{json, Value};
+use std::cell::Cell;
 use std::io::{BufRead, Write};
 use std::sync::{Arc, Mutex};
 
@@ -49,6 +50,9 @@ pub struct Source {
 pub struct Config {
 	#[serde(default)]
 	pub monitor: String,
+	/// With several screens recorded, one that is unplugged waits for its return instead of recording the main one twice.
+	#[serde(default)]
+	pub strict: bool,
 	pub height: u32,
 	pub fps: u32,
 	pub bitrate: u32,
@@ -63,11 +67,34 @@ pub struct Config {
 #[derive(Deserialize)]
 #[serde(tag = "do", rename_all = "lowercase")]
 enum Command {
-	Save { id: u64, path: String, seconds: u32 },
+	Save {
+		id: u64,
+		path: String,
+		seconds: u32,
+		#[serde(default)]
+		screen: usize,
+	},
 	Levels { levels: Vec<f32> },
 }
 
-pub fn say(value: Value) {
+thread_local! {
+	/// Which of the recorded screens this thread works for.
+	static SCREEN: Cell<usize> = const { Cell::new(0) };
+}
+
+/// A thread that works for the same screen as the one that starts it.
+pub fn spawn(work: impl FnOnce() + Send + 'static) {
+	let screen = SCREEN.get();
+	std::thread::spawn(move || {
+		SCREEN.set(screen);
+		work()
+	});
+}
+
+pub fn say(mut value: Value) {
+	if value["event"].is_string() {
+		value["screen"] = SCREEN.get().into();
+	}
 	let mut out = std::io::stdout().lock();
 	let _ = writeln!(out, "{value}").and_then(|_| out.flush());
 }
@@ -101,20 +128,29 @@ fn main() {
 		};
 	}
 	let mut lines = std::io::stdin().lock().lines().map_while(Result::ok);
-	let config: Config = match lines.next().map(|line| serde_json::from_str(&line)) {
-		Some(Ok(config)) => config,
+	// Windows lets very few programs watch the screens at once, so a single one records them all.
+	let configs: Vec<Config> = match lines.next().map(|line| serde_json::from_str(&line)) {
+		Some(Ok(configs)) => configs,
 		Some(Err(e)) => return complain(&fault("config", e), None),
 		None => return,
 	};
-	let ring: Shared = Arc::new(Mutex::new(Ring::new(config.sources.iter().map(|s| s.level).collect(), config.seconds)));
-	platform::start(&config, &ring);
+	let rings: Vec<Shared> = configs
+		.iter()
+		.enumerate()
+		.map(|(screen, config)| {
+			let ring: Shared = Arc::new(Mutex::new(Ring::new(config.sources.iter().map(|s| s.level).collect(), config.seconds)));
+			SCREEN.set(screen);
+			platform::start(config, &ring);
+			ring
+		})
+		.collect();
 	for line in lines {
 		match serde_json::from_str(&line) {
-			Ok(Command::Save { id, path, seconds }) => {
-				let ring = ring.clone();
-				std::thread::spawn(move || save(&ring, id, &path, seconds));
-			}
-			Ok(Command::Levels { levels }) => ring.lock().unwrap().set_levels(&levels),
+			Ok(Command::Save { id, path, seconds, screen }) => match rings.get(screen).cloned().inspect(|_| SCREEN.set(screen)) {
+				Some(ring) => spawn(move || save(&ring, id, &path, seconds)),
+				None => say(json!({"event": "failed", "id": id, "code": "no_screen", "detail": ""})),
+			},
+			Ok(Command::Levels { levels }) => rings.iter().for_each(|ring| ring.lock().unwrap().set_levels(&levels)),
 			Err(e) => complain(&fault("config", e), None),
 		}
 	}
