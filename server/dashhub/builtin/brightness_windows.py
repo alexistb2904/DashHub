@@ -1,12 +1,55 @@
 import ctypes
 import hashlib
 from ctypes import wintypes as w
+from functools import lru_cache
+from uuid import UUID
 
 import pythoncom
 from pywintypes import com_error
 from win32com.client import GetObject
 
 from .brightness import percentage
+
+
+CONSOLE_DISPLAY_STATE = UUID("6fe69556-704a-47a0-8f24-c28d936fda47").bytes_le
+DEVICE_NOTIFY_CALLBACK = 2
+_display = {"state": 1}
+
+
+class PowerSetting(ctypes.Structure):
+    _fields_ = [("setting", ctypes.c_ubyte * 16), ("length", w.DWORD), ("data", w.DWORD)]
+
+
+PowerCallback = ctypes.WINFUNCTYPE(w.ULONG, w.LPVOID, w.ULONG, ctypes.POINTER(PowerSetting))
+
+
+class PowerSubscription(ctypes.Structure):
+    _fields_ = [("callback", PowerCallback), ("context", w.LPVOID)]
+
+
+@PowerCallback
+def _display_changed(_context, _kind, setting):
+    if setting:
+        _display["state"] = setting.contents.data
+    return 0
+
+
+@lru_cache(maxsize=1)
+def _watch_display():
+    # Windows calls back with the current state at once, then on each change. The cached result keeps the subscription alive.
+    subscription, handle = PowerSubscription(_display_changed, None), w.HANDLE()
+    register = ctypes.WinDLL("powrprof").PowerSettingRegisterNotification
+    register.argtypes = [ctypes.c_char_p, w.DWORD, ctypes.POINTER(PowerSubscription), ctypes.POINTER(w.HANDLE)]
+    register.restype = w.DWORD
+    error = register(CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_CALLBACK, ctypes.byref(subscription), ctypes.byref(handle))
+    if error:
+        print(f"brightness: display state unavailable ({error})", flush=True)
+    return subscription, handle
+
+
+def display_off():
+    _watch_display()
+    return _display["state"] == 0
 
 
 def _key(source, identifier):

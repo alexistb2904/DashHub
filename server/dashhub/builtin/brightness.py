@@ -1,6 +1,7 @@
 import asyncio
 import ctypes
 import math
+import os
 import re
 import subprocess
 import sys
@@ -197,6 +198,36 @@ def displays(target=None, value=0, relative=False):
     return linux_displays(target, value, relative)
 
 
+def mac_asleep():
+    from Quartz import CGDisplayIsAsleep, CGGetOnlineDisplayList
+
+    status, displays, _ = CGGetOnlineDisplayList(32, None, None)
+    return not status and bool(displays) and all(CGDisplayIsAsleep(d) for d in displays)
+
+
+def linux_asleep(drm=Path("/sys/class/drm")):
+    # Under X11 the NVIDIA driver can leave these files on "Off" with the screen lit, so X answers there.
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        exe = xdg.which("xset") if os.environ.get("DISPLAY") else None
+        return bool(exe and re.search(r"Monitor is (?:Off|in Standby|in Suspend)", command(exe, "q") or ""))
+    states = []
+    for path in drm.glob("card*-*"):
+        try:
+            if (path / "status").read_text().strip() == "connected":
+                states.append((path / "dpms").read_text().strip())
+        except OSError:
+            continue
+    return bool(states) and "On" not in states
+
+
+def asleep():
+    if sys.platform == "win32":
+        from .brightness_windows import display_off
+
+        return display_off()
+    return mac_asleep() if sys.platform == "darwin" else linux_asleep()
+
+
 class Brightness(Plugin):
     id = "brightness"
     name = "core.brightness"
@@ -211,6 +242,7 @@ class Brightness(Plugin):
     async def start(self):
         self.lock = asyncio.Lock()
         self.displays = {}
+        await asyncio.to_thread(asleep)
 
     def _state(self):
         levels = {key: level / 100 for key, (_, level, _) in self.displays.items() if level is not None}
@@ -223,6 +255,9 @@ class Brightness(Plugin):
 
     async def poll(self):
         async with self.lock:
+            # Some monitors wake up, disconnect and sleep again each time DDC/CI asks them something.
+            if await asyncio.to_thread(asleep):
+                return self._state()
             self.displays = await asyncio.to_thread(displays)
             return self._state()
 
