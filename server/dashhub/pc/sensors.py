@@ -182,7 +182,7 @@ def camera_pids(proc=Path("/proc")):
                 continue
             if target.startswith("/dev/video"):
                 try:
-                    apps.add((pid / "comm").read_text().strip())
+                    apps.add((pid / "comm").read_text(errors="replace").strip())
                 except OSError:
                     apps.add(pid.name)
                 break

@@ -58,7 +58,7 @@ def spawn(args, shell=False, cwd=None):
 
 
 def run(args, timeout=5):
-    out = subprocess.run(args, env=clean_env(), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+    out = subprocess.run(args, env=clean_env(), stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=timeout)
     if out.returncode:
         raise RuntimeError((out.stderr or out.stdout).strip() or f"{args[0]}: exit {out.returncode}")
     return out.stdout
@@ -236,7 +236,7 @@ def pick_file(title):
     else:
         return None
     try:
-        out = subprocess.run(cmd, env=clean_env(), capture_output=True, text=True, timeout=600)
+        out = subprocess.run(cmd, env=clean_env(), capture_output=True, text=True, errors="replace", timeout=600)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return out.stdout.strip() or None if out.returncode == 0 else None

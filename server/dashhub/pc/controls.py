@@ -16,7 +16,7 @@ async def _run(*cmd, timeout=10):
         from dashhub.xdg import arun
 
         return await arun(*cmd, timeout=timeout)
-    out = await asyncio.to_thread(subprocess.run, cmd, capture_output=True, text=True, timeout=timeout,
+    out = await asyncio.to_thread(subprocess.run, cmd, capture_output=True, text=True, errors="replace", timeout=timeout,
                                   stdin=subprocess.DEVNULL, creationflags=FLAGS)
     if out.returncode:
         raise RuntimeError((out.stderr or out.stdout).strip() or f"{cmd[0]}: exit {out.returncode}")

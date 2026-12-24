@@ -744,7 +744,7 @@ class StreamDecks:
         out = {}
         for w in page["widgets"] if page else []:
             shown = self.drawn(w, page) if self.visible(w) else None
-            out[w["id"]] = hashlib.md5(keyart.signature(self.seen(shown[0]), shown[0]).encode()).hexdigest()[:10] if shown else ""
+            out[w["id"]] = hashlib.md5(keyart.signature(self.seen(shown[0]), shown[0]).encode("utf-8", "replace")).hexdigest()[:10] if shown else ""
         return out
 
     def widget_at(self, col, row, strip=False, part=0):

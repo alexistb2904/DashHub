@@ -18,11 +18,12 @@ from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
 from ..pc.windowing import PRESETS as WINDOW_PRESETS
 from ..appwatch import AppWatch
+from ..focus import whole
 from ..capture import Capture
 
 
 def _run(*args, timeout=5):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=xdg.clean_env())
+    result = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=timeout, env=xdg.clean_env())
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or f"{args[0]} failed")
     return result.stdout.strip()
@@ -89,14 +90,14 @@ def running_apps():
 
 def running_processes():
     names = {app["process"] for app in _running()}
-    names.update((p.info["name"] or "").lower() for p in psutil.process_iter(["name"]))
+    names.update(whole(p.info["name"]).lower() for p in psutil.process_iter(["name"]))
     return names
 
 
 def process_list():
     found = {}
     for p in psutil.process_iter(["name", "exe"]):
-        name = p.info["name"]
+        name = whole(p.info["name"])
         if name:
             item = found.setdefault(name, {"name":name,"count":0,"exe":""})
             item["count"] += 1

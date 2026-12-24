@@ -24,7 +24,15 @@ from dashhub.host import Host  # noqa: E402
 from dashhub.builtin.feeds import Feeds  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
 from dashhub.routes import base  # noqa: E402
+from dashhub.focus import app_name  # noqa: E402
+from dashhub.paths import write_json  # noqa: E402
 from dashhub.routes.base import guard, lens  # noqa: E402
+
+assert base._sse("state", {"\udcd1": ["Привет\udcd1"]}) == 'event: state\ndata: {"?": ["Привет?"]}\n\n'.encode(), "a broken name must not cut the stream"
+with tempfile.TemporaryDirectory() as broken:
+    write_json(Path(broken) / "deck.json", {"app": "Привет\udcd1"})
+    assert json.loads((Path(broken) / "deck.json").read_text("utf-8")) == {"app": "Привет?"}, "nor stop a save"
+assert app_name("Телегра\udcd1") == "телегра" and app_name("Телеграм.app") == "телеграм"
 
 OLD = {
     "theme": {"accent": "#6b1a22"},

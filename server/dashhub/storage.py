@@ -75,7 +75,7 @@ class Storage:
     async def set(self, key, value):
         if not isinstance(key, str):
             raise TypeError("storage keys are strings")
-        text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "replace").decode()
         await self._run(self._rows, f"INSERT INTO {KV} VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, text))
 
     async def delete(self, key):

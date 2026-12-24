@@ -6,6 +6,8 @@ import threading
 
 import psutil
 
+from ..focus import whole
+
 COREMEDIAIO = "/System/Library/Frameworks/CoreMediaIO.framework/CoreMediaIO"
 LIBSYSTEM = "/usr/lib/libSystem.B.dylib"
 SYSTEM = 1
@@ -91,7 +93,7 @@ def app_name(pid):
     if name:
         return name
     try:
-        return psutil.Process(owner).name()
+        return whole(psutil.Process(owner).name())
     except psutil.Error:
         return ""
 

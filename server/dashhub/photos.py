@@ -184,7 +184,7 @@ def _walk(root):
             if not info.st_size or not os.path.isfile(path):
                 continue
             mark = f"{root}\0{os.path.relpath(path, root)}\0{info.st_size}\0{info.st_mtime_ns}"
-            found[f"{hashlib.sha256(mark.encode()).hexdigest()[:32]}.{ext if info.st_size <= MAX_BYTES else 'jpg'}"] = path
+            found[f"{hashlib.sha256(os.fsencode(mark)).hexdigest()[:32]}.{ext if info.st_size <= MAX_BYTES else 'jpg'}"] = path
             if len(found) >= MAX_FOLDER:
                 break
         if len(found) >= MAX_FOLDER or visits >= MAX_VISITS:

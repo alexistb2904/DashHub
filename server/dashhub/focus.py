@@ -50,8 +50,13 @@ class Window:
 
 
 @lru_cache(maxsize=2048)
+def whole(name):
+    """The name of a program without a letter cut in half: macOS shortens a long name by the byte."""
+    return (name or "").encode("utf-8", "ignore").decode()
+
+
 def app_name(name):
-    return re.sub(r"\.(exe|app)$", "", re.split(r"[/\\]", (name or "").strip().lower())[-1])
+    return re.sub(r"\.(exe|app)$", "", re.split(r"[/\\]", whole(name).strip().lower())[-1])
 
 
 def bundle_name(executable):
@@ -71,7 +76,7 @@ def name_of(pid):
                     return bundle.lower()
             except (psutil.Error, OSError):
                 pass
-        return (process.name() or "").lower()
+        return whole(process.name()).lower()
     except (psutil.Error, OSError, ValueError, TypeError):
         return ""
 
@@ -79,7 +84,7 @@ def name_of(pid):
 def programs():
     """The name of every program by process id, in lower case."""
     if sys.platform != "win32":
-        return {p.pid: (p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+        return {p.pid: whole(p.info["name"]).lower() for p in psutil.process_iter(["name"])}
     from .windows import load
 
     return {pid: name or name_of(pid) for pid, name in load.programs(psutil.pids())}
@@ -161,7 +166,7 @@ def backend(env=None, platform=None):
 
 def _run(*args):
     try:
-        out = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2)
+        out = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=2)
         return out.stdout if out.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""

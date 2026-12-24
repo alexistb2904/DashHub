@@ -103,7 +103,7 @@ def main():
                 old.unlink()
         except OSError:
             pass
-        log = open(LOG, "a", encoding="utf-8", buffering=1)
+        log = open(LOG, "a", encoding="utf-8", errors="backslashreplace", buffering=1)
         faulthandler.enable(log)
         sys.stdout = sys.stderr = Stamped(log, old)
         if os.environ.get("DASHHUB_LAST_EXIT"):

@@ -5,6 +5,8 @@ import time
 
 import psutil
 
+from ..focus import whole
+
 MB = 2 ** 20
 KERNEL_THREAD = 0x00200000
 INFO_LENGTH_MISMATCH = 0xC0000004
@@ -92,7 +94,7 @@ def psutil_table():
     for p in psutil.process_iter(["name", "cpu_times", "memory_info"]):
         times, memory = p.info["cpu_times"], p.info["memory_info"]
         if times is not None and memory is not None:
-            out.append((p.pid, p.info["name"] or str(p.pid), times.user + times.system, memory.rss))
+            out.append((p.pid, whole(p.info["name"]) or str(p.pid), times.user + times.system, memory.rss))
     return out
 
 

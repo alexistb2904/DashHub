@@ -225,7 +225,7 @@ def _clipboard(text):
         if not which(cmd[0]):
             continue
         try:
-            done = subprocess.run(cmd, input=None if text in cmd else text, text=True, env=clean_env(), capture_output=True, timeout=5)
+            done = subprocess.run(cmd, input=None if text in cmd else text, text=True, errors="replace", env=clean_env(), capture_output=True, timeout=5)
         except (OSError, subprocess.TimeoutExpired):
             continue
         if done.returncode == 0:

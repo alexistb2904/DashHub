@@ -60,7 +60,7 @@ def request_automation(target):
         # A harmless property query triggers the genuine Apple Events consent dialog.
         result = subprocess.run(["/usr/bin/osascript", "-e",
                                  f'tell application id "{bundle}" to get player state'],
-                                capture_output=True, text=True, timeout=60)
+                                capture_output=True, text=True, errors="replace", timeout=60)
     except subprocess.TimeoutExpired:
         return {"automation": "unknown"}
     if result.returncode == 0:

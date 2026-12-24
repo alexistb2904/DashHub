@@ -94,7 +94,7 @@ end run
 """
         try:
             result = subprocess.run(["/usr/bin/osascript", "-e", script, str(path)],
-                                    capture_output=True, text=True, timeout=10)
+                                    capture_output=True, text=True, errors="replace", timeout=10)
             if result.returncode or not path.is_file() or path.stat().st_size > 20_000_000:
                 return None
             with Image.open(path) as image:

@@ -9,6 +9,7 @@ from .. import elevate, i18n, pulse, xdg
 from . import input as linput
 from .. import dbus
 from ..appwatch import AppWatch
+from ..focus import whole
 from ..capture import Capture
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
@@ -52,7 +53,7 @@ def flatpaks_running():
 
 
 def running_processes():
-    names = {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+    names = {whole(p.info["name"]).lower() for p in psutil.process_iter(["name"])}
     if any(a["flatpak"] for a in _app_list()):
         names |= flatpaks_running()
     return names
@@ -76,7 +77,7 @@ def running_apps():
 def process_list():
     found = {}
     for p in psutil.process_iter(["name", "exe"]):
-        name = p.info["name"]
+        name = whole(p.info["name"])
         if name:
             entry = found.setdefault(name, {"name": name, "count": 0, "exe": ""})
             entry["count"] += 1

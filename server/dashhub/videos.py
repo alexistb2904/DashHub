@@ -279,7 +279,7 @@ def scan(folder):
                 if info is None or not info.st_size or not os.path.isfile(path):
                     continue
                 mark = f"{root}\0{os.path.relpath(path, root)}\0{info.st_size}\0{info.st_mtime_ns}"
-                found[f"{hashlib.sha256(mark.encode()).hexdigest()[:32]}.{ext}"] = path
+                found[f"{hashlib.sha256(os.fsencode(mark)).hexdigest()[:32]}.{ext}"] = path
                 if len(found) >= MAX_FOLDER:
                     break
             if len(found) >= MAX_FOLDER or visits >= MAX_VISITS:
