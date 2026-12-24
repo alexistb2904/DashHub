@@ -1,0 +1,2102 @@
+.simracing-idle {
+  padding: 0;
+}
+
+.simracing-name {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: calc(clamp(12px, 3.4cqmin, 20px) * var(--ts, 1));
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Shared by the four dashes */
+.simracing-dash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 2.4cqmin;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.simracing-dash.has-alert::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1.2cqmin solid var(--flag);
+  border-radius: var(--r);
+  pointer-events: none;
+}
+
+.simracing-lights {
+  grid-area: lights;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 0.8cqw;
+  height: clamp(8px, 9cqh, 56px);
+}
+
+.simracing-lights i {
+  border-radius: 999px;
+  background: var(--raise);
+}
+
+.simracing-lights i.is-on {
+  background: #24c26a;
+}
+
+.simracing-lights i.is-on:nth-child(n + 6) {
+  background: #ef3b34;
+}
+
+.simracing-lights i.is-on:nth-child(n + 11),
+.simracing-lights.is-full i.is-on {
+  background: #4a7dff;
+}
+
+.simracing-lights.is-none {
+  visibility: hidden;
+}
+
+.simracing-centre {
+  grid-area: centre;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.simracing-live {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.14em;
+}
+
+.simracing-live small {
+  color: var(--text-2);
+  font-size: max(12px, 0.34em);
+  font-weight: 500;
+}
+
+.simracing-live.is-gear.is-shift {
+  color: #5b8cff;
+}
+
+.simracing-centre > .simracing-live:first-child {
+  font-weight: 700;
+  line-height: 0.82;
+}
+
+.simracing-centre > .simracing-live:last-child {
+  font-weight: 600;
+}
+
+.simracing-centre.is-speed > .is-speed small {
+  display: none;
+}
+
+.simracing-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqh;
+  min-width: 0;
+}
+
+.simracing-number {
+  overflow: hidden;
+  font-size: min(12.5cqh, 7.6cqw);
+  font-weight: 600;
+  line-height: 1.05;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.simracing-number small {
+  margin-left: 0.12em;
+  color: var(--text-2);
+  font-size: 0.55em;
+}
+
+.simracing-number small:empty {
+  display: none;
+}
+
+[data-gap="faster"] .simracing-number > span,
+.simracing-delta[data-gap="faster"] {
+  color: #5fd38d;
+}
+
+[data-gap="slower"] .simracing-number > span,
+.simracing-delta[data-gap="slower"] {
+  color: #ff8a7a;
+}
+
+.simracing-alert {
+  flex: 1;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--r) * 0.7);
+  background: var(--flag, var(--raise));
+  color: var(--flag-ink, #fff);
+  font-size: min(13cqh, 7cqw);
+  font-weight: 700;
+  text-align: center;
+}
+
+.has-alert .simracing-alert {
+  animation: simracing-call 240ms 3 alternate;
+}
+
+.simracing-alert.is-paused,
+.simracing-alert.is-watching {
+  color: var(--text);
+}
+
+@keyframes simracing-call {
+  from {
+    opacity: 0.25;
+  }
+}
+
+.simracing-change {
+  position: absolute;
+  bottom: 2.4cqmin;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 0.3em 0.7em;
+  border: 2px solid var(--text);
+  border-radius: calc(var(--r) * 0.8);
+  background: var(--ground);
+  font-size: min(10cqh, 8cqw);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.is-race .simracing-change {
+  top: 11cqh;
+  bottom: auto;
+  justify-content: center;
+  min-width: 4.6em;
+  padding: 0.15em 0.7em;
+  font-size: min(7.4cqh, 8cqw);
+}
+
+.simracing-change span {
+  color: var(--text-2);
+  font-size: 0.55em;
+}
+
+.simracing-tag {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: 96%;
+  overflow: hidden;
+  padding: 0 0.6em;
+  border-radius: 99px;
+  background: var(--ground);
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Grows out of the coloured frame */
+.simracing-tag.is-alert {
+  bottom: 0;
+  z-index: 3;
+  padding: 0 0.9em;
+  border-radius: 0.5em 0.5em 0 0;
+  background: var(--flag);
+  color: var(--flag-ink, #fff);
+  font-size: calc(clamp(13px, 3.4cqmin, 22px) * var(--ts, 1));
+  font-weight: 700;
+}
+
+.simracing-dash.is-tagged:not(.is-race) {
+  padding-bottom: 22px;
+}
+
+.simracing-dash.is-tagged.has-alert:not(.is-race, .has-notice) {
+  padding-bottom: calc(clamp(13px, 3.4cqmin, 22px) * var(--ts, 1) * 1.5 + 4px);
+}
+
+.simracing-aid {
+  align-self: end;
+  padding: 0.35em 0.6em;
+  border: 2px solid #5fd38d;
+  border-radius: 0.4em;
+  color: #5fd38d;
+  font-size: min(8cqh, 4.6cqw);
+  font-weight: 700;
+}
+
+.simracing-aid.is-on {
+  background: #1f9d55;
+  border-color: #1f9d55;
+  color: #fff;
+}
+
+/* Digital */
+.simracing-dash.is-digital {
+  grid-template: auto minmax(0, 1fr) 19cqh / minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas: "lights lights lights" "left centre right" "foot foot foot";
+  gap: 1.5cqh 2cqw;
+}
+
+.is-digital .simracing-side.is-right .simracing-aid {
+  padding: 0.1em 0.5em;
+  font-size: min(6.5cqh, 4.6cqw);
+}
+
+.is-digital .simracing-centre > .simracing-live:first-child {
+  font-size: min(58cqh, 40cqw);
+}
+
+.is-digital .simracing-centre.is-speed > .simracing-live:first-child {
+  font-size: min(42cqh, 21cqw);
+}
+
+.is-digital .simracing-centre > .simracing-live:last-child {
+  margin-top: 2cqh;
+  font-size: min(17cqh, 11cqw);
+}
+
+.simracing-centre:not(.is-speed) > .is-speed > span {
+  min-width: 3ch;
+  text-align: right;
+}
+
+.is-digital .simracing-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-width: 0;
+}
+
+.simracing-side.is-left {
+  grid-area: left;
+}
+
+.simracing-side.is-right {
+  grid-area: right;
+}
+
+.is-digital .simracing-side.is-right {
+  text-align: right;
+}
+
+.simracing-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  min-width: 0;
+}
+
+.is-digital .simracing-foot .simracing-number {
+  font-size: min(9.5cqh, 5.8cqw);
+}
+
+.is-digital .simracing-foot .simracing-slot:last-child:not(:first-child) {
+  text-align: right;
+}
+
+/* Race car: the cells of a wheel display, edge to edge */
+.simracing-dash.is-race {
+  grid-template: 9cqh 11cqh repeat(3, minmax(0, 1fr)) minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "lights lights lights" "delta delta delta" "left centre right" "left centre right" "left centre right" "foot foot foot" "aids aids aids";
+  gap: max(0.7cqmin, 2px);
+  padding: 1.4cqmin;
+}
+
+.is-race .simracing-lights {
+  align-items: center;
+  height: 100%;
+  padding: 0 1cqw;
+}
+
+.is-race .simracing-lights i {
+  justify-self: center;
+  width: min(5.2cqw, 8cqh);
+  height: min(5.2cqw, 8cqh);
+}
+
+.is-race .simracing-lights i.is-on:nth-child(n + 6) {
+  background: #f2c200;
+}
+
+.is-race .simracing-lights i.is-on:nth-child(n + 11) {
+  background: #ef3b34;
+}
+
+.is-race .simracing-lights.is-full i.is-on {
+  background: #4a7dff;
+  animation: simracing-shift 120ms steps(1) infinite;
+}
+
+@keyframes simracing-shift {
+  50% {
+    background: var(--raise);
+  }
+}
+
+.simracing-delta {
+  grid-area: delta;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: min(9.5cqh, 7cqw);
+  font-weight: 700;
+}
+
+.simracing-delta i {
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: #1c8f4c;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.simracing-delta[data-gap="slower"] i {
+  background: #c2322b;
+}
+
+.simracing-delta.is-stage i {
+  left: 0;
+  background: #1d4f9e;
+}
+
+.simracing-delta span {
+  position: relative;
+  color: var(--text);
+}
+
+.is-race .simracing-alert {
+  grid-area: delta;
+  border-radius: 4px;
+  font-size: min(9cqh, 6cqw);
+}
+
+.is-race .simracing-tag {
+  top: 11cqh;
+  bottom: auto;
+  left: 2.4cqw;
+  background: none;
+  transform: none;
+}
+
+.is-race .simracing-side,
+.is-race .simracing-foot {
+  display: grid;
+  align-items: stretch;
+  gap: inherit;
+  min-height: 0;
+}
+
+.is-race .simracing-side {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.is-race .simracing-foot {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.is-race .simracing-slot,
+.is-race .simracing-centre {
+  border-radius: 4px;
+  background: var(--raise);
+}
+
+.is-race .simracing-slot {
+  justify-content: center;
+  gap: 0.3cqh;
+  padding: 0 1.6cqw;
+}
+
+.is-race .simracing-name {
+  font-size: calc(clamp(12px, 3cqmin, 18px) * var(--ts, 1));
+}
+
+.is-race .simracing-number {
+  font-size: min(8.8cqh, 6.2cqw);
+}
+
+
+.is-race .simracing-centre > .simracing-live:first-child {
+  font-size: min(36cqh, 27cqw);
+}
+
+.is-race .simracing-centre.is-speed > .simracing-live:first-child {
+  font-size: min(25cqh, 15cqw);
+}
+
+.is-race .simracing-centre > .simracing-live:last-child {
+  padding: 0.12em 0;
+  font-size: min(11cqh, 8cqw);
+}
+
+.is-race .simracing-centre {
+  gap: 0;
+}
+
+.is-race .is-gear {
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  border-radius: 4px;
+}
+
+.is-race .is-gear.is-shift {
+  background: #2f62e8;
+  color: #fff;
+}
+
+.simracing-aids {
+  grid-area: aids;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
+.simracing-aids > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.28em 0.3em;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--aid, var(--raise));
+  color: #fff;
+  font-size: min(6.4cqh, 4.4cqw);
+  white-space: nowrap;
+}
+
+.simracing-aids span {
+  overflow: hidden;
+  font-size: 0.7em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.simracing-aids .is-tc,
+.simracing-aids .is-tc_cut {
+  --aid: #1d4f9e;
+}
+
+.simracing-aids .is-abs {
+  --aid: #8a6400;
+}
+
+.simracing-aids .is-map {
+  --aid: #1a6b3c;
+}
+
+.simracing-aids .is-bias {
+  --aid: #8e2a24;
+}
+
+.simracing-aids .is-tc.is-on,
+.simracing-aids .is-abs.is-on {
+  background: #f4f4f4;
+  color: #111;
+}
+
+.simracing-aids .is-aid {
+  background: var(--raise);
+  color: var(--text-2);
+}
+
+.simracing-aids .is-aid.is-on {
+  background: #1f9d55;
+  color: #fff;
+}
+
+/* Analog */
+.simracing-dash.is-analog {
+  grid-template: 4.5cqh minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template-areas: "lights" "cluster";
+  gap: 1.6cqh;
+}
+
+.is-analog .simracing-lights {
+  justify-self: center;
+  width: 46%;
+  height: 100%;
+}
+
+.simracing-cluster {
+  grid-area: cluster;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2cqw;
+  min-height: 0;
+}
+
+.simracing-dial {
+  --size: min(88cqh, 39cqw);
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.is-one .simracing-dial {
+  --size: min(88cqh, 60cqw);
+}
+
+.simracing-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.simracing-face {
+  fill: var(--ground);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.simracing-dial path {
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+}
+
+.simracing-dial path.is-main {
+  stroke: var(--text);
+  stroke-width: 2.4;
+}
+
+.simracing-dial path.is-red,
+.simracing-dial path.simracing-red {
+  stroke: #ef3b34;
+}
+
+.simracing-dial path.simracing-red,
+.simracing-ring path.simracing-red {
+  fill: none;
+  stroke: #ef3b34;
+  stroke-width: 4;
+}
+
+.simracing-dash svg text {
+  fill: var(--text);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.simracing-dash svg text.is-red {
+  fill: #ff6a5e;
+}
+
+.simracing-dash svg text.simracing-dial-name {
+  fill: var(--text-2);
+  font-weight: 500;
+}
+
+.simracing-needle {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-135deg);
+  will-change: transform;
+}
+
+.simracing-needle i {
+  position: absolute;
+  top: 7%;
+  left: calc(50% - 1.1%);
+  width: 2.2%;
+  height: 53%;
+  border-radius: 99px 99px 2px 2px;
+  background: #ff5a36;
+}
+
+.simracing-hub {
+  position: absolute;
+  inset: 44%;
+  border: 0.5cqmin solid var(--line);
+  border-radius: 50%;
+  background: var(--raise);
+}
+
+.simracing-dial-low {
+  position: absolute;
+  right: 27%;
+  bottom: 5%;
+  left: 27%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+}
+
+.simracing-dial-low .simracing-slot {
+  align-items: center;
+  max-width: 100%;
+}
+
+.simracing-dial-low .simracing-name {
+  max-width: 100%;
+  font-size: max(calc(var(--size) * 0.05), 11px);
+}
+
+.simracing-dial-low .simracing-number {
+  font-size: calc(var(--size) * 0.105);
+}
+
+.simracing-dial-low .is-gear {
+  font-size: calc(var(--size) * 0.2);
+  font-weight: 700;
+}
+
+.simracing-dial-low .is-speed {
+  font-size: calc(var(--size) * 0.085);
+  font-weight: 600;
+}
+
+.simracing-dial-low > .is-extra {
+  display: none;
+}
+
+.simracing-between {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqh;
+  min-width: 0;
+  text-align: center;
+}
+
+.simracing-between > .is-gear {
+  font-size: min(30cqh, 15cqw);
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.simracing-between .simracing-slot {
+  align-items: center;
+}
+
+.simracing-between .simracing-number {
+  font-size: min(8.5cqh, 4.6cqw);
+}
+
+.is-one .simracing-between {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.is-one .simracing-between .simracing-slot {
+  align-items: flex-start;
+}
+
+.is-one .simracing-between .simracing-number {
+  font-size: min(12cqh, 6.4cqw);
+}
+
+.simracing-tank {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--text-2);
+  font-size: clamp(12px, 4cqmin, 24px);
+}
+
+.simracing-tank b {
+  width: min(15cqw, 26cqh);
+  height: 0.5em;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raise);
+}
+
+.simracing-tank i {
+  display: block;
+  height: 100%;
+  background: #f2a33a;
+  transform-origin: left;
+}
+
+.is-analog > .simracing-alert {
+  position: absolute;
+  bottom: 3cqh;
+  left: 50%;
+  z-index: 2;
+  min-width: 44%;
+  padding: 0.35em 0.7em;
+  font-size: min(10cqh, 5cqw);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Arc */
+.simracing-dash.is-arc {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "ring" "foot";
+  justify-items: center;
+}
+
+.simracing-ring {
+  --size: min(84cqh, 96cqw);
+  grid-area: ring;
+  position: relative;
+  align-self: center;
+  width: var(--size);
+  height: calc(var(--size) * 0.88);
+  max-height: 100%;
+}
+
+.simracing-ring svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--size));
+}
+
+.simracing-band,
+.simracing-revs {
+  fill: none;
+  stroke: var(--raise);
+  stroke-width: 20;
+}
+
+.simracing-revs {
+  stroke: var(--text);
+}
+
+.simracing-revs.is-shift {
+  stroke: #4a7dff;
+}
+
+.simracing-dash .simracing-ring svg text {
+  fill: var(--text-2);
+}
+
+.simracing-ring .simracing-centre {
+  position: absolute;
+  inset: 12% 18% 8%;
+}
+
+.simracing-ring .simracing-centre > .simracing-live:first-child {
+  font-size: calc(var(--size) * 0.4);
+}
+
+.simracing-ring .simracing-centre.is-speed > .simracing-live:first-child {
+  font-size: calc(var(--size) * 0.25);
+}
+
+.simracing-ring .simracing-centre > .simracing-live:last-child {
+  margin-top: 0.25em;
+  font-size: calc(var(--size) * 0.12);
+}
+
+.is-arc .simracing-foot {
+  justify-content: space-evenly;
+  width: 100%;
+  min-height: 13cqh;
+}
+
+.is-arc .simracing-foot .simracing-slot {
+  align-items: center;
+}
+
+.is-arc .simracing-foot .simracing-number {
+  font-size: min(9cqh, 8cqw);
+}
+
+.is-arc .simracing-alert {
+  padding: 0.2em;
+  font-size: min(9cqh, 8cqw);
+}
+
+/* Flags, the same colours on the dash and on the flag tile */
+:is(.simracing-dash, .simracing-flag).is-yellow,
+:is(.simracing-dash, .simracing-flag).is-sc,
+:is(.simracing-dash, .simracing-flag).is-vsc,
+:is(.simracing-dash, .simracing-flag).is-formation,
+:is(.simracing-dash, .simracing-flag).is-slippery {
+  --flag: #f2c200;
+  --flag-ink: #1a1400;
+}
+
+:is(.simracing-dash, .simracing-flag).is-red,
+:is(.simracing-dash, .simracing-flag).is-penalty {
+  --flag: #d3212c;
+}
+
+:is(.simracing-dash, .simracing-flag).is-blue {
+  --flag: #1f6fe0;
+}
+
+:is(.simracing-dash, .simracing-flag).is-green {
+  --flag: #1f9d55;
+}
+
+:is(.simracing-dash, .simracing-flag).is-orange {
+  --flag: #e8730c;
+  --flag-ink: #1a0c00;
+}
+
+:is(.simracing-dash, .simracing-flag).is-white {
+  --flag: #f4f4f4;
+  --flag-ink: #111;
+}
+
+:is(.simracing-dash, .simracing-flag).is-black {
+  --flag: #000;
+}
+
+:is(.simracing-dash, .simracing-flag).is-limiter,
+:is(.simracing-dash, .simracing-flag).is-lane {
+  --flag: #7a35d8;
+}
+
+:is(.simracing-dash, .simracing-flag).is-checkered {
+  --flag: #f4f4f4;
+  --flag-ink: #111;
+}
+
+.simracing-flag {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  background: var(--flag, none);
+  color: var(--text-2);
+  font-size: calc(clamp(14px, 5cqmin, 28px) * var(--ts, 1));
+  text-align: center;
+}
+
+.simracing-flag.is-checkered {
+  background: conic-gradient(#111 25%, #f4f4f4 0 50%, #111 0 75%, #f4f4f4 0) 0 0 / 16cqmin 16cqmin;
+}
+
+.simracing-flag.is-checkered .simracing-word {
+  padding: 0.15em 0.4em;
+  border-radius: 0.25em;
+  background: var(--flag);
+}
+
+.simracing-word {
+  color: var(--flag-ink, #fff);
+  font-size: min(34cqh, 15cqw);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.simracing-where {
+  color: var(--flag-ink, #fff);
+  font-weight: 600;
+}
+
+/* Tyres */
+.simracing-tyres,
+.simracing-fuel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(8px, 5cqmin, 20px);
+}
+
+.simracing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--text-2);
+  font-size: calc(clamp(12px, 5cqmin, 20px) * var(--ts, 1));
+}
+
+.simracing-head:empty {
+  display: none;
+}
+
+.simracing-compound {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.simracing-compound::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.4em;
+  border: 0.2em solid var(--ring, var(--text-2));
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+
+.simracing-compound.is-soft,
+.simracing-compound.is-supersoft {
+  --ring: #e5383b;
+}
+
+.simracing-compound.is-medium {
+  --ring: #f2c200;
+}
+
+.simracing-compound.is-hard {
+  --ring: #f4f4f4;
+}
+
+.simracing-compound.is-inter {
+  --ring: #2fa35f;
+}
+
+.simracing-compound.is-wet {
+  --ring: #2f7de0;
+}
+
+.simracing-wheels {
+  flex: 1;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 4cqmin, 24px);
+  min-height: 0;
+}
+
+.simracing-wheel {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(6px, 3cqmin, 18px);
+  min-width: 0;
+  min-height: 0;
+  color: var(--text);
+  font-size: calc(clamp(12px, 5.2cqmin, 24px) * var(--ts, 1));
+  line-height: 1.15;
+}
+
+.simracing-wheel.is-right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.simracing-tyre {
+  flex: 0 0 min(12.5cqw, 24cqh);
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: min(3cqmin, 12px);
+}
+
+.simracing-tyre i {
+  flex: 1;
+  background: var(--raise);
+}
+
+.simracing-wheel-facts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.simracing-wheel small {
+  color: var(--text-2);
+  font-size: max(0.85em, 12px);
+}
+
+.simracing-temp {
+  font-size: calc(clamp(18px, min(11.5cqw, 15cqh), 68px) * var(--ts, 1));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.simracing-psi {
+  font-weight: 600;
+}
+
+.simracing-bands {
+  display: none;
+  color: var(--text-2);
+  font-size: max(0.75em, 12px);
+}
+
+.simracing-psi:is(.is-low, .is-high),
+.simracing-worn {
+  color: #ff9d8f;
+  font-weight: 700;
+}
+
+.simracing-psi.is-low {
+  color: #7fb2ff;
+}
+
+/* Fuel */
+.simracing-fuel {
+  justify-content: space-evenly;
+}
+
+.simracing-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+  color: var(--text-2);
+  font-size: calc(clamp(13px, 7cqmin, 28px) * var(--ts, 1));
+}
+
+.simracing-big {
+  color: var(--text);
+  font-size: calc(clamp(34px, 30cqmin, 160px) * var(--ts, 1));
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.simracing-fuel.is-low .simracing-big {
+  color: #ff7a68;
+}
+
+.simracing-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--text-2);
+  font-size: calc(clamp(12px, 5.4cqmin, 22px) * var(--ts, 1));
+}
+
+.simracing-gauges {
+  display: grid;
+  gap: 8px;
+}
+
+.simracing-gauges:empty {
+  display: none;
+}
+
+.simracing-gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  font-size: calc(clamp(12px, 5cqmin, 20px) * var(--ts, 1));
+}
+
+.simracing-gauge b {
+  grid-column: 1 / -1;
+  height: clamp(6px, 3.4cqmin, 16px);
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--raise);
+}
+
+.simracing-gauge i {
+  display: block;
+  height: 100%;
+  background: #f2a33a;
+  transform-origin: left;
+}
+
+.simracing-gauge.is-battery i {
+  background: #38c793;
+}
+
+.simracing-fuel.is-low .is-tank i {
+  background: #ff7a68;
+}
+
+.simracing-facts b {
+  font-weight: 500;
+}
+
+.simracing-facts .is-short {
+  color: #ffb84d;
+}
+
+.simracing-add {
+  font-size: calc(clamp(13px, 7cqmin, 30px) * var(--ts, 1));
+  font-weight: 600;
+}
+
+/* Laps */
+.simracing-laps {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 8px clamp(10px, 4cqmin, 20px);
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.simracing-laps li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0.38em 0;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(clamp(14px, 7cqmin, 30px) * var(--ts, 1));
+}
+
+.simracing-laps li:last-child {
+  border-bottom: 0;
+}
+
+.simracing-lap,
+.simracing-gap {
+  color: var(--text-2);
+  font-size: 0.8em;
+}
+
+.simracing-time {
+  font-weight: 600;
+}
+
+.simracing-laps .is-best .simracing-time,
+.simracing-laps .is-best .simracing-gap {
+  color: #c08bff;
+}
+
+.simracing-laps .is-apart .simracing-time {
+  color: var(--text-2);
+}
+
+.simracing-laps .is-void .simracing-time {
+  color: var(--text-2);
+  text-decoration: line-through;
+}
+
+/* Timing */
+.simracing-times,
+.simracing-stints {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 2cqh;
+  padding: clamp(8px, 4cqmin, 20px);
+}
+
+.simracing-now,
+.simracing-under {
+  display: flex;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.simracing-now .simracing-number {
+  font-size: min(24cqh, 13cqw);
+}
+
+.simracing-now .simracing-slot:last-child,
+.simracing-under .simracing-slot:last-child {
+  text-align: right;
+}
+
+.simracing-under .simracing-number {
+  font-size: min(11cqh, 6cqw);
+}
+
+.simracing-sectors {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1.4cqw;
+}
+
+.simracing-sectors > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqh;
+  padding: 1.6cqh 0.5cqw;
+  border-radius: calc(var(--r) * 0.6);
+  background: var(--mark, var(--raise));
+  color: var(--mark-ink, var(--text));
+}
+
+.simracing-sectors .simracing-name {
+  color: inherit;
+}
+
+.simracing-sectors b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: min(11cqh, 6.6cqw);
+  font-variant-numeric: tabular-nums;
+}
+
+.simracing-sectors .is-best {
+  --mark: #7b3fd0;
+  --mark-ink: #fff;
+}
+
+.simracing-sectors .is-own {
+  --mark: #1c7f45;
+  --mark-ink: #fff;
+}
+
+.simracing-sectors .is-slow {
+  --mark: #e0b400;
+  --mark-ink: #1a1400;
+}
+
+.simracing-sectors .is-old {
+  border: 2px solid var(--mark, transparent);
+  background: none;
+  color: var(--text);
+}
+
+/* Relative and standings */
+.simracing-rows {
+  position: absolute;
+  inset: clamp(6px, 2.5cqmin, 16px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: calc(clamp(13px, 5.4cqmin, 26px) * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  list-style: none;
+}
+
+.simracing-rows li {
+  display: grid;
+  grid-template-columns: 1.6em 2.4em minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.5em;
+  border-radius: 6px;
+}
+
+.simracing-rows .is-me {
+  background: var(--raise);
+  font-weight: 700;
+}
+
+.simracing-place {
+  color: var(--text-2);
+  text-align: right;
+}
+
+.simracing-plate {
+  overflow: hidden;
+  padding: 0.05em 0.2em;
+  border-radius: 4px;
+  background: var(--line);
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.simracing-driver {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.simracing-short {
+  display: none;
+}
+
+.simracing-far {
+  grid-column: 5;
+  font-weight: 600;
+  text-align: right;
+}
+
+.simracing-lead {
+  display: none;
+  grid-column: 5;
+  color: var(--text-2);
+  text-align: right;
+}
+
+.simracing-far.is-best {
+  color: #c08bff;
+}
+
+.simracing-pit {
+  color: var(--text-2);
+  font-size: max(0.8em, 12px);
+}
+
+.simracing-rows .is-lap-up .simracing-driver {
+  color: #ff8a7a;
+}
+
+.simracing-rows .is-lap-down .simracing-driver {
+  color: #7fb2ff;
+}
+
+.simracing-rows .is-pit {
+  opacity: 0.6;
+}
+
+/* Stints */
+.simracing-stints {
+  justify-content: flex-start;
+}
+
+.simracing-stint-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.simracing-stint-facts b {
+  font-size: min(16cqh, 8cqw);
+  font-variant-numeric: tabular-nums;
+}
+
+.simracing-stint-facts > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.simracing-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.simracing-stints table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(clamp(13px, 5cqmin, 24px) * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.simracing-stints :is(th, td) {
+  padding: 0.32em 0.2em;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+  text-align: right;
+}
+
+.simracing-stints th {
+  border: 0;
+  color: var(--text-2);
+  font-size: max(0.8em, 12px);
+}
+
+.simracing-stints :is(th, td):first-child {
+  text-align: left;
+}
+
+/* Map and radar */
+.simracing-map,
+.simracing-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.simracing-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.simracing-map-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6em;
+  padding: clamp(6px, 2.4cqmin, 14px) clamp(8px, 3cqmin, 18px) 0;
+  color: var(--text-2);
+  font-size: calc(clamp(13px, 3.8cqmin, 22px) * var(--ts, 1));
+  pointer-events: none;
+}
+
+.simracing-map-head b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.simracing-map.is-follow .simracing-map-head {
+  right: auto;
+  max-width: 100%;
+  padding-bottom: 6px;
+  border-radius: 0 0 var(--r) 0;
+  background: var(--tile);
+}
+
+.simracing-map-centre {
+  position: absolute;
+  inset: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  font-size: calc(clamp(12px, 4.4cqmin, 24px) * var(--ts, 1));
+  text-align: center;
+  pointer-events: none;
+}
+
+.simracing-map-centre .simracing-number {
+  color: var(--text);
+  font-size: min(22cqmin, 180px);
+  font-weight: 700;
+}
+
+.simracing-strip-foot {
+  position: absolute;
+  right: 0;
+  bottom: 5cqh;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1em;
+  padding: 0 clamp(10px, 5cqmin, 28px);
+  color: var(--text-2);
+  font-size: calc(clamp(12px, 5.4cqmin, 24px) * var(--ts, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.simracing-strip-foot b {
+  color: var(--text);
+}
+
+.simracing-learning {
+  position: absolute;
+  bottom: clamp(6px, 3cqmin, 18px);
+  left: 50%;
+  width: max-content;
+  max-width: 92%;
+  padding: 0.35em 0.8em;
+  border-radius: calc(var(--r) * 0.6);
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(clamp(12px, 3.6cqmin, 20px) * var(--ts, 1));
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* Setup */
+.simracing-setup ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-content: start;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  touch-action: pan-y;
+}
+
+.simracing-setup li {
+  padding: 14px 16px;
+  border-radius: var(--r);
+  background: var(--tile);
+}
+
+.simracing-setup h3 {
+  margin: 0 0 6px;
+  font-size: calc(16px * var(--ts, 1));
+  font-weight: 600;
+}
+
+.simracing-setup p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  line-height: 1.45;
+}
+
+/* Light theme */
+:root[data-light] [data-gap="faster"] .simracing-number > span,
+:root[data-light] .simracing-aid:not(.is-on) {
+  border-color: #13713a;
+  color: #13713a;
+}
+
+:root[data-light] [data-gap="slower"] .simracing-number > span,
+:root[data-light] .simracing-psi.is-high,
+:root[data-light] .simracing-worn,
+:root[data-light] .simracing-rows .is-lap-up .simracing-driver,
+:root[data-light] .simracing-dash svg text.is-red,
+:root[data-light] .simracing-fuel.is-low .simracing-big {
+  color: #b3261a;
+  fill: #b3261a;
+}
+
+:root[data-light] .simracing-delta i {
+  opacity: 0.45;
+}
+
+:root[data-light] .simracing-live.is-gear.is-shift,
+:root[data-light] .simracing-psi.is-low,
+:root[data-light] .simracing-rows .is-lap-down .simracing-driver {
+  color: #1558ad;
+}
+
+:root[data-light] .simracing-facts .is-short {
+  color: #8a5200;
+}
+
+:root[data-light] .simracing-far.is-best,
+:root[data-light] .is-best .simracing-time,
+:root[data-light] .is-best .simracing-gap {
+  color: #6b2fc0;
+}
+
+/* Upright phone: the sides move above and under the gear */
+@container (max-aspect-ratio: 1 / 1) {
+  /* Room for both texts from the start, before the other cars are known */
+  .simracing-strip-foot {
+    align-content: flex-end;
+    min-height: 2.6em;
+  }
+
+  .is-race .simracing-change {
+    top: 7cqh;
+    font-size: min(5cqh, 9cqw);
+  }
+
+  .simracing-dash.is-digital {
+    grid-template: auto auto minmax(0, 1fr) auto 14cqh / minmax(0, 1fr);
+    grid-template-areas: "lights" "right" "centre" "left" "foot";
+  }
+
+  .simracing-lights {
+    height: clamp(8px, 5cqh, 44px);
+  }
+
+  .is-digital .simracing-side {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: end;
+    gap: 3cqw;
+  }
+
+  .is-digital .simracing-side.is-right {
+    text-align: left;
+  }
+
+  .is-digital .simracing-centre > .simracing-live:first-child {
+    font-size: min(42cqh, 78cqw);
+  }
+
+  .is-digital .simracing-centre.is-speed > .simracing-live:first-child {
+    font-size: min(28cqh, 42cqw);
+  }
+
+  .is-digital .simracing-centre > .simracing-live:last-child {
+    font-size: min(12cqh, 22cqw);
+  }
+
+  .is-digital .simracing-number,
+  .is-digital .simracing-foot .simracing-number {
+    font-size: min(6.4cqh, 7.4cqw);
+  }
+
+  .simracing-alert {
+    font-size: min(9cqh, 9cqw);
+  }
+
+  .simracing-aid {
+    font-size: min(5cqh, 6cqw);
+  }
+
+  .simracing-dash.is-race {
+    grid-template: 6cqh 8cqh minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 0.4fr) auto / repeat(2, minmax(0, 1fr));
+    grid-template-areas: "lights lights" "delta delta" "centre centre" "left right" "foot foot" "aids aids";
+  }
+
+  .is-race .simracing-centre > .simracing-live:first-child {
+    font-size: min(26cqh, 52cqw);
+  }
+
+  .is-race .simracing-number {
+    font-size: min(4.8cqh, 7.6cqw);
+  }
+
+  .is-race .simracing-foot .simracing-number {
+    font-size: min(4.4cqh, 6.4cqw);
+  }
+
+  .is-race .simracing-delta,
+  .is-race .simracing-alert {
+    font-size: min(6cqh, 9cqw);
+  }
+
+  .is-analog .simracing-cluster {
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .is-analog .simracing-dial {
+    --size: min(36cqh, 84cqw);
+  }
+
+  .is-analog .is-one .simracing-dial {
+    --size: min(66cqh, 92cqw);
+  }
+
+  .simracing-between {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2cqh 5cqw;
+  }
+
+  .simracing-between > .is-gear {
+    font-size: 12cqh;
+  }
+
+  .simracing-between .simracing-number,
+  .is-one .simracing-between .simracing-number {
+    font-size: min(4.6cqh, 6.4cqw);
+  }
+
+  .is-one .simracing-between {
+    justify-content: center;
+  }
+}
+
+@container (min-aspect-ratio: 1 / 1) {
+  .is-digital.is-tagged .simracing-centre:not(.is-speed) > .simracing-live:first-child {
+    font-size: min(50cqh, 40cqw);
+  }
+}
+
+/* Half a screen: fewer cells, still readable */
+@container (max-height: 300px) and (min-aspect-ratio: 1 / 1) {
+  .simracing-dash.is-race {
+    grid-template: 9cqh 13cqh repeat(3, minmax(0, 1fr)) auto / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "lights lights lights" "delta delta delta" "left centre right" "left centre right" "left centre right" "aids aids aids";
+  }
+
+  .is-race .simracing-foot,
+  .simracing-dial .simracing-name {
+    display: none;
+  }
+
+  .simracing-aids > div {
+    font-size: 14px;
+  }
+
+  .simracing-aids span {
+    font-size: 12px;
+  }
+}
+
+@container (max-width: 250px) {
+  .simracing-stints :is(th, td):nth-child(n + 4),
+  .simracing-driver > :first-child {
+    display: none;
+  }
+
+  .simracing-short {
+    display: inline;
+  }
+}
+
+/* Small tiles keep the lights, the gear, the speed, and any flag */
+@container (max-width: 150px) or (max-height: 150px) or ((max-width: 330px) and (max-height: 350px)) or ((max-width: 400px) and (max-height: 210px)) {
+  .simracing-dash.is-digital,
+  .simracing-dash.is-race {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas: "lights" "centre";
+    padding: 8px;
+  }
+
+  :is(.is-digital, .is-race) .simracing-side,
+  :is(.is-digital, .is-race) .simracing-foot,
+  .is-race .simracing-delta,
+  .simracing-aids {
+    display: none;
+  }
+
+  .simracing-dash.has-notice:is(.is-digital, .is-race) {
+    grid-template-rows: auto minmax(0, 1fr) 24cqh;
+    grid-template-areas: "lights" "centre" "foot";
+  }
+
+  .is-digital.has-notice .simracing-foot {
+    display: flex;
+  }
+
+  .is-race .simracing-alert {
+    grid-area: foot;
+  }
+
+  .simracing-alert,
+  .is-race .simracing-alert,
+  .is-analog > .simracing-alert {
+    padding: 4px;
+    font-size: clamp(13px, 10cqmin, 26px);
+  }
+
+  .simracing-lights,
+  .is-race .simracing-lights {
+    gap: 2px;
+    height: clamp(8px, 7cqh, 24px);
+    padding: 0;
+  }
+
+  .is-race .simracing-lights i {
+    width: min(4.2cqw, 7cqh);
+    height: min(4.2cqw, 7cqh);
+  }
+
+  .is-race .simracing-centre {
+    background: none;
+  }
+
+  :is(.is-digital, .is-race) .simracing-centre > .simracing-live:first-child {
+    font-size: min(62cqh, 60cqw);
+  }
+
+  :is(.is-digital, .is-race) .simracing-centre.is-speed > .simracing-live:first-child {
+    font-size: min(48cqh, 36cqw);
+  }
+
+  :is(.is-digital, .is-race).has-notice .simracing-centre > .simracing-live:first-child {
+    font-size: min(40cqh, 36cqw);
+  }
+
+  :is(.is-digital, .is-race) .simracing-centre > .simracing-live:last-child {
+    font-size: min(17cqh, 18cqw);
+  }
+
+  .is-analog .simracing-lights,
+  .is-analog .simracing-between,
+  .is-analog .simracing-dial ~ .simracing-dial,
+  .is-analog .is-rpm .simracing-slot,
+  .simracing-tank {
+    display: none;
+  }
+
+  .simracing-dial-low > .is-extra {
+    display: flex;
+  }
+
+  .simracing-dash.is-analog {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas: "cluster";
+    padding: 4px;
+  }
+
+  .is-analog .simracing-dial,
+  .is-analog .is-one .simracing-dial {
+    --size: min(96cqh, 96cqw);
+  }
+
+  .is-analog.is-tagged .simracing-cluster .simracing-dial {
+    --size: min(96cqh - 24px, 96cqw);
+  }
+
+  .simracing-dash.is-analog.has-notice {
+    padding-bottom: 24cqh;
+  }
+
+  .is-analog.has-notice .simracing-cluster .simracing-dial {
+    --size: min(74cqh, 96cqw);
+  }
+
+  .is-arc .simracing-foot {
+    display: none;
+  }
+
+  .is-arc.has-notice .simracing-foot {
+    display: flex;
+  }
+
+
+  .simracing-change,
+  .is-race .simracing-change {
+    top: 4px;
+    bottom: auto;
+    min-width: 0;
+    padding: 0.15em 0.6em;
+    font-size: clamp(14px, 12cqh, 26px);
+  }
+}
+
+@container (max-width: 330px) or (max-height: 210px) {
+  .simracing-dial .simracing-name,
+  .simracing-worn small,
+  .simracing-brake,
+  .simracing-wear {
+    display: none;
+  }
+
+  .simracing-map-head span {
+    display: none;
+  }
+}
+
+@container (max-height: 210px) {
+  .simracing-gauges {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Below these sizes the marks of a dial are too small to read */
+@container (max-width: 255px) or (max-height: 290px) {
+  .simracing-ring svg text {
+    display: none;
+  }
+}
+
+@container (max-width: 365px) or (max-height: 250px) {
+  .simracing-dial-name {
+    display: none;
+  }
+}
+
+@container (max-width: 565px) {
+  .simracing-cluster:not(.is-one) .simracing-dial-name {
+    display: none;
+  }
+}
+
+/* Room for more than the usual values */
+@container (min-width: 340px) and (min-height: 300px) {
+  .simracing-bands {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  .is-right .simracing-bands {
+    justify-content: flex-end;
+  }
+}
+
+@container (min-width: 330px) {
+  .simracing-rows.has-lead li {
+    grid-template-columns: 1.6em 2.4em minmax(0, 1fr) auto auto minmax(4.6em, auto);
+  }
+
+  .simracing-lead {
+    display: block;
+  }
+
+  .has-lead .simracing-far {
+    grid-column: 6;
+  }
+}
+
+/* Too narrow for a whole name next to two times */
+@container (min-width: 330px) and (max-width: 640px) and (max-aspect-ratio: 13 / 10) {
+  .simracing-rows.has-lead li {
+    gap: 0.35em;
+  }
+
+  .has-lead .simracing-driver > :first-child,
+  .has-lead .is-pit .simracing-lead {
+    display: none;
+  }
+
+  .has-lead .simracing-short {
+    display: inline;
+  }
+}
+
+@container (max-width: 200px) {
+  .simracing-psi:is(.is-low, .is-high) small,
+  .simracing-place,
+  .simracing-pit,
+  .simracing-stint-facts > div:nth-child(2) {
+    display: none;
+  }
+
+  .simracing-rows li {
+    grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  }
+
+  .simracing-far {
+    grid-column: 3;
+  }
+
+  .simracing-stint-facts b {
+    font-size: clamp(11px, 8cqw, 16px);
+  }
+}
+
+@container (max-width: 150px) or (max-height: 150px) {
+  .simracing-head,
+  .simracing-facts,
+  .simracing-gauges,
+  .simracing-live small,
+  .simracing-gap,
+  .simracing-add,
+  .simracing-map-head,
+  .simracing-map-centre > span,
+  .simracing-pit,
+  .simracing-strip-foot,
+  .simracing-stint-facts,
+  .simracing-tag:not(.is-alert),
+  .simracing-wheel-facts > :not(.simracing-temp) {
+    display: none;
+  }
+
+  .simracing-centre:not(.is-speed) > .is-speed > span {
+    min-width: 0;
+  }
+
+  .simracing-tyres {
+    padding: 6px;
+  }
+
+  .simracing-wheels {
+    gap: 4px;
+  }
+
+  .simracing-tyre {
+    flex-basis: 10px;
+    gap: 0;
+  }
+
+  .simracing-tyre i:not(:nth-child(2)):not(:only-child) {
+    display: none;
+  }
+
+  .simracing-temp {
+    font-size: 18px;
+  }
+
+  .simracing-under,
+  .simracing-sectors .simracing-name {
+    display: none;
+  }
+
+  .simracing-sectors b {
+    font-size: 12px;
+  }
+
+  .simracing-now .simracing-number {
+    font-size: 20px;
+  }
+}
+
+@container (max-width: 150px) {
+  .simracing-now {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .simracing-sectors b {
+    visibility: hidden;
+  }
+
+  .simracing-times .simracing-now .simracing-name {
+    display: none;
+  }
+
+  .simracing-dash .simracing-alert {
+    padding: 2px;
+    font-size: 11px;
+  }
+
+  .simracing-plate {
+    display: none;
+  }
+
+  .simracing-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.1em 0.2em;
+  }
+
+  .simracing-far {
+    grid-column: 2;
+  }
+
+  .simracing-wheel {
+    gap: 3px;
+  }
+
+  .simracing-tyre {
+    flex-basis: 8px;
+  }
+
+  .simracing-temp {
+    font-size: clamp(12px, 12cqw, 18px);
+  }
+
+  .simracing-laps {
+    padding: 8px 6px;
+  }
+
+  .simracing-laps li {
+    grid-template-columns: 1.6em 1fr;
+    gap: 4px;
+    font-size: clamp(11px, 12.5cqw, 14px);
+  }
+
+  .simracing-stints table {
+    font-size: clamp(10px, 11cqw, 12px);
+  }
+
+  .simracing-stints th {
+    font-size: 1em;
+  }
+
+  .simracing-stints :is(th, td) {
+    padding-inline: 0;
+  }
+
+  .simracing-stints :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-alert .simracing-alert,
+  .is-race .simracing-lights.is-full i.is-on {
+    animation: none;
+  }
+}
