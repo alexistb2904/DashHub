@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "关闭 WebRTC",
   "editor.widget_rtc_paste": "它请求使用 WebRTC，而 WebRTC 可以向任何服务器发送数据。在你到小组件设置中允许之前，WebRTC 保持关闭。",
   "editor.ask_permission_again": "再次请求 Discord",
-  "editor.permission_asked": "在电脑上查看 Discord，然后点击“授权”。"
+  "editor.permission_asked": "在电脑上查看 Discord，然后点击“授权”。",
+  "editor.experimental": "实验性",
+  "editor.experimental_hint": "此扩展是新功能，尚未在所有类型的电脑上测试过。",
+  "editor.volume_of": "{name} 的音量"
 }

@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "WebRTC をオフにする",
   "editor.widget_rtc_paste": "WebRTC の使用を求めています。WebRTC を使うと、どのサーバーにもデータを送信できます。ウィジェットの設定で許可するまで、WebRTC はオフのままです。",
   "editor.ask_permission_again": "Discord に再確認",
-  "editor.permission_asked": "PC の Discord を確認し、Authorize をクリックしてください。"
+  "editor.permission_asked": "PC の Discord を確認し、Authorize をクリックしてください。",
+  "editor.experimental": "実験的",
+  "editor.experimental_hint": "この拡張機能は新しく、まだすべての種類の PC では試されていません。",
+  "editor.volume_of": "{name} の音量"
 }

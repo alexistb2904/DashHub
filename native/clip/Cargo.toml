@@ -1,0 +1,136 @@
+[package]
+name = "dashhub-clip"
+version = "0.1.0"
+description = "The clip engine of DashHub: keeps the last seconds of the screen and its sound, and writes them when asked"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+	"Win32_Devices_FunctionDiscovery",
+	"Win32_Foundation",
+	"Win32_Graphics_Direct3D",
+	"Win32_Graphics_Direct3D11",
+	"Win32_Graphics_Direct3D_Fxc",
+	"Win32_Graphics_Dxgi",
+	"Win32_Graphics_Dxgi_Common",
+	"Win32_Graphics_Gdi",
+	"Win32_Media_Audio",
+	"Win32_Media_KernelStreaming",
+	"Win32_Media_MediaFoundation",
+	"Win32_Security",
+	"Win32_Devices_Display",
+	"Win32_System_Com_StructuredStorage",
+	"Win32_System_Diagnostics_ToolHelp",
+	"Win32_System_Ole",
+	"Win32_System_Performance",
+	"Win32_System_Threading",
+	"Win32_System_Variant",
+	"Win32_UI_HiDpi",
+	"Win32_UI_Shell_PropertiesSystem",
+] }
+windows-core = "0.62"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+dispatch2 = "0.3"
+objc2 = "0.6"
+objc2-av-foundation = { version = "0.3", default-features = false, features = [
+	"std",
+	"AVAssetWriter",
+	"AVAssetWriterInput",
+	"AVCaptureAudioDataOutput",
+	"AVCaptureDevice",
+	"AVCaptureInput",
+	"AVCaptureOutputBase",
+	"AVCaptureSession",
+	"AVMediaFormat",
+	"block2",
+	"dispatch2",
+	"objc2-avf-audio",
+	"objc2-core-media",
+] }
+objc2-avf-audio = { version = "0.3", default-features = false, features = [
+	"std",
+	"AVAudioSettings",
+] }
+objc2-core-audio-types = { version = "0.3", default-features = false, features = [
+	"std",
+	"CoreAudioBaseTypes",
+] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = [
+	"std",
+	"CFArray",
+	"CFBase",
+	"CFCGTypes",
+	"CFDictionary",
+	"CFNumber",
+	"CFString",
+] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = [
+	"std",
+	"CGColorSpace",
+	"CGDirectDisplay",
+	"CGDisplayStream",
+	"CGError",
+	"CGWindow",
+] }
+objc2-core-media = { version = "0.3", default-features = false, features = [
+	"std",
+	"CMBase",
+	"CMBlockBuffer",
+	"CMFormatDescription",
+	"CMSampleBuffer",
+	"CMSync",
+	"CMTime",
+	"objc2-core-audio-types",
+	"objc2-core-video",
+] }
+objc2-core-video = { version = "0.3", default-features = false, features = [
+	"std",
+	"CVBuffer",
+	"CVImageBuffer",
+	"CVPixelBuffer",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+	"std",
+	"NSArray",
+	"NSDictionary",
+	"NSEnumerator",
+	"NSError",
+	"NSObject",
+	"NSString",
+	"NSURL",
+	"NSValue",
+] }
+objc2-screen-capture-kit = { version = "0.3", default-features = false, features = [
+	"std",
+	"SCShareableContent",
+	"SCStream",
+	"block2",
+	"dispatch2",
+	"libc",
+	"objc2-core-foundation",
+	"objc2-core-graphics",
+	"objc2-core-media",
+] }
+objc2-video-toolbox = { version = "0.3", default-features = false, features = [
+	"std",
+	"VTCompressionProperties",
+	"VTCompressionSession",
+	"VTErrors",
+	"VTSession",
+	"objc2-core-media",
+	"objc2-core-video",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

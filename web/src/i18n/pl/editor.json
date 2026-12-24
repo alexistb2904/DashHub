@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "Wyłącz WebRTC",
   "editor.widget_rtc_paste": "Prosi o dostęp do WebRTC, przez które może wysyłać dane na dowolny serwer. WebRTC pozostaje wyłączone, dopóki nie pozwolisz na nie w ustawieniach widżetu.",
   "editor.ask_permission_again": "Zapytaj Discorda ponownie",
-  "editor.permission_asked": "Spójrz na Discorda na komputerze i kliknij Autoryzuj."
+  "editor.permission_asked": "Spójrz na Discorda na komputerze i kliknij Autoryzuj.",
+  "editor.experimental": "Eksperymentalne",
+  "editor.experimental_hint": "To rozszerzenie jest nowe i nie zostało jeszcze sprawdzone na każdym rodzaju komputera.",
+  "editor.volume_of": "Głośność: {name}"
 }

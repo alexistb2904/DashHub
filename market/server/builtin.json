@@ -1199,5 +1199,21 @@
    "/shots/nas.jpg"
   ],
   "description": "The overview shows the space, the temperature, the processor, the memory and the network speeds of a Synology, TrueNAS or Unraid NAS. Two more tiles list the volumes and the disks. A banner warns you once for a damaged pool, a failing or hot disk, or a volume that is almost full.\n\nSynology and TrueNAS can also be restarted or shut down from a key, which asks for a second tap.\n\n## Connect your NAS\n\n1. In **Editor → Extensions → NAS**, choose the brand and pick your NAS in the list, or type its address.\n2. For Synology, enter the user name and password of an account made for DashHub, in the administrators group and without 2-step sign-in.\n3. For TrueNAS 25.04 or later, create a key under **My API Keys**. For Unraid 7.2 or later, it's under **Settings → Management Access → API Keys**. A read-only role is enough to look.\n4. Add the **NAS overview** widget.\n\nYou can follow up to four NAS. DashHub talks to them on your home network and nothing goes to an online service.\n\n[More about the NAS extension](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#nas-synology-truenas-unraid)"
+ },
+ {
+  "slug": "clips",
+  "title": "Clips",
+  "summary": "Saves the last moments of your screen as a video, with the sounds you choose, when you press a key. Experimental.",
+  "category": "games",
+  "tags": [
+   "clips",
+   "replay",
+   "recording",
+   "gaming"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/clips",
+  "since": "0.4.8",
+  "images": [],
+  "description": "Something great just happened in your game? Press a key and the last 30 seconds land in a folder as a video. DashHub has its own recorder, so it needs neither OBS nor the software of your graphics card. The graphics card does the work, and the recording stays in memory until you ask for it.\n\nYou choose what the clip lets you hear: several outputs, a microphone or a single app, each at its own volume. Clips can run all the time, only while you play, or only during a Discord call. The rest of the time its recorder is closed.\n\n## Save your first clip\n\n1. Turn on **Clips** in **Editor → Extensions**.\n2. Add the **Save clip** button to a page.\n3. Press it after the moment you want to keep.\n\nOn Linux, Clips needs GPU Screen Recorder, which its settings offer to install. The extension is experimental and has not been tried on every kind of PC yet.\n\n[Every setting of Clips](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#clips)"
  }
 ]

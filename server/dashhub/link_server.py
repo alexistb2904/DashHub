@@ -41,7 +41,7 @@ READINGS_DELAY = 0.3
 OVERVIEW_EVERY = 3.0
 # Settings a PC can edit for the server as they are. Others read this PC's own pages, apps or state, so they stay on the server.
 SHARED_KINDS = {"text", "textarea", "number", "bool", "select", "variant", "range", "secret", "entries", "icon", "multi"}
-FETCHED_KINDS = ("remote", "devices")
+FETCHED_KINDS = ("remote", "devices", "levels")
 LOCAL_LINK = re.compile(r"https?://(localhost|127\.0\.0\.1)\b")
 PLUGIN_KEYS = ("id", "name", "icon", "description", "builtin", "enabled", "status", "status_level", "status_field", "version",
                "setup_help", "adds", "credits", "settings", "config", "secrets_set", "system", "missing", "relayed", "machines",

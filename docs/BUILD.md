@@ -62,6 +62,17 @@ What `cargo tauri build` produces, in `desktop/src-tauri/target/release/bundle/`
 - macOS: `macos/DashHub.app` and `dmg/DashHub_0.1.0_aarch64.dmg` on Apple Silicon or `dmg/DashHub_0.1.0_x64.dmg` on Intel, ad-hoc signed. The release workflow builds both natively, including the bundled Python executable and architecture-specific updater signatures.
 - Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `packaging/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh packaging/install-linux.sh` installs the local build into `~/.local` instead, without root (see [LINUX.md](LINUX.md)).
 
+## The clip engine
+
+On Windows and macOS, the **Clips** extension records with `native/clip`, a small Rust program. `packaging/build.py` compiles it and puts it in the server bundle. From a source checkout, build it once and DashHub finds it:
+
+```sh
+cd native/clip && cargo build --release
+python smoke.py target/release/dashhub-clip    # .exe on Windows: records this screen for a few seconds and checks the file
+```
+
+Build it from its own folder, where `.cargo/config.toml` links the Visual C++ runtime into the program. Linux has nothing to build: DashHub drives [GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/), which the user installs, as a separate program.
+
 ## Developing without rebuilding the server
 
 In a development build (`cargo run` or `cargo tauri dev`), the `DASHHUB_SERVER_CMD` variable starts the server from source, in `server/`:

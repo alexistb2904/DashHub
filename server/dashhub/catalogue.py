@@ -184,15 +184,20 @@ def live_key(x, y, w, h, studio="obs", **props):
                        confirm="tap", **props)
 
 
-def clip_key(x, y, w, h, studio="obs", other=None):
-    """Saves the replay, or starts the buffer when it is off. Without a studio it is the key of the Xbox Game Bar, or a screenshot."""
+def replay_key(x, y, w, h, studio="obs"):
+    """Saves the replay of the studio, or starts its buffer."""
     replay = [{"join": "and", "conds": [when(f"{studio}.replay")], "then": [{"do": f"{studio}.save_replay"}]}]
-    main = button(x, y, w, h, "core.starter_replay_buffer", "repeat", {"do": "flow.if", "branches": replay, "else": [{"do": f"{studio}.replay", "mode": "start"}]},
+    return button(x, y, w, h, "core.starter_replay_buffer", "repeat", {"do": "flow.if", "branches": replay, "else": [{"do": f"{studio}.replay", "mode": "start"}]},
                   hold=[{"do": f"{studio}.replay", "mode": "stop"}],
                   rules=[state("core.starter_save_replay", when(f"{studio}.replay"), icon="download", color=GAME)])
+
+
+def clip_key(x, y, w, h, studio="obs", other=None):
+    """Saves a clip with the Clips extension when it is on, else the replay of the studio. Without either it is the key of the Xbox Game Bar, or a screenshot."""
+    own = button(x, y, w, h, "clips.short_save", "download", {"do": "clips.save", "seconds": ""}, hold=[{"do": "clips.record", "mode": "toggle"}])
     bar = button(x, y, w, h, "core.save_last_30_s", "download", hot("win+alt+g"), hold=[hot("win+alt+r")]) if sys.platform == "win32" else \
         button(x, y, w, h, "core.screenshot", "camera", {"do": "windows.capture"})
-    return opt(main, other or bar)
+    return opt(own, opt(replay_key(x, y, w, h, studio), other or bar))
 
 
 # macOS can't set the volume of one app.
@@ -691,7 +696,7 @@ def any_mic(*box):
 
 
 def on_air_row():
-    return any_mic(0, 7, 3, 3), any_studio(lambda studio: clip_key(3, 7, 3, 3, studio)[1]), any_live(6, 7, 4, 3)
+    return any_mic(0, 7, 3, 3), any_studio(lambda studio: replay_key(3, 7, 3, 3, studio)), any_live(6, 7, 4, 3)
 
 
 def viewers(x, *sites):

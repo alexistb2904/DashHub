@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "WebRTC ausschalten",
   "editor.widget_rtc_paste": "Es möchte WebRTC nutzen und könnte darüber Daten an jeden Server senden. WebRTC bleibt aus, bis du es in den Einstellungen des Widgets erlaubst.",
   "editor.ask_permission_again": "Discord erneut fragen",
-  "editor.permission_asked": "Schau auf dem PC in Discord nach und klicke auf Autorisieren."
+  "editor.permission_asked": "Schau auf dem PC in Discord nach und klicke auf Autorisieren.",
+  "editor.experimental": "Experimentell",
+  "editor.experimental_hint": "Diese Erweiterung ist neu und wurde noch nicht auf jeder Art von PC ausprobiert.",
+  "editor.volume_of": "Lautstärke von {name}"
 }

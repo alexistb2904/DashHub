@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "Slå av WebRTC",
   "editor.widget_rtc_paste": "Den ber om å bruke WebRTC, som kan sende data til en hvilken som helst server. WebRTC er av til du tillater det i innstillingene til widgeten.",
   "editor.ask_permission_again": "Spør Discord igjen",
-  "editor.permission_asked": "Se på Discord på PC-en og klikk Autoriser."
+  "editor.permission_asked": "Se på Discord på PC-en og klikk Autoriser.",
+  "editor.experimental": "Eksperimentell",
+  "editor.experimental_hint": "Denne utvidelsen er ny og er ennå ikke prøvd på alle typer PC-er.",
+  "editor.volume_of": "Volum for {name}"
 }

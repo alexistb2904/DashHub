@@ -79,6 +79,12 @@ jobs:
               run: |
                   python plugins/media/mediaremote.py build "$RUNNER_TEMP/libDashHubMedia.dylib"
                   python plugins/media/mediaremote.py smoke "$RUNNER_TEMP/libDashHubMedia.dylib"
+            - name: Clip engine builds, and records when the runner allows it
+              run: |
+                  cd native/clip
+                  cargo test --locked
+                  cargo build --release --locked
+                  python smoke.py target/release/dashhub-clip
             - name: Notifications regression test
               run: python plugins/notifications/test_notifications.py
             - name: Hub and editor in WebKit

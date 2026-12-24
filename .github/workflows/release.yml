@@ -82,6 +82,14 @@ jobs:
                   pnpm install --frozen-lockfile
                   pnpm build
 
+            - uses: dtolnay/rust-toolchain@stable
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: |
+                      desktop/src-tauri
+                      native/clip
+                  save-if: ${{ github.ref == 'refs/heads/main' }}
+
             - name: Bundled server (PyInstaller)
               env:
                   DASHHUB_RELEASES_REPO: ${{ vars.DASHHUB_RELEASES_REPO || github.repository }}
@@ -110,12 +118,6 @@ jobs:
                   if-no-files-found: error
                   compression-level: 0
                   overwrite: true
-
-            - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
-              with:
-                  workspaces: desktop/src-tauri
-                  save-if: ${{ github.ref == 'refs/heads/main' }}
 
             - name: Update configuration
               id: updates

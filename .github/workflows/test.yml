@@ -92,6 +92,10 @@ jobs:
                   node --test web/tests/htmlManifest.test.mjs
                   python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_dynamic_lyrics.py
 
+            - name: Clip engine (Windows)
+              if: runner.os == 'Windows'
+              working-directory: native/clip
+              run: cargo test --locked
             - name: Bundle server (Windows/Linux)
               if: runner.os != 'macOS'
               run: python packaging/build.py --skip-web

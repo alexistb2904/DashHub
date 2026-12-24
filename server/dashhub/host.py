@@ -526,7 +526,7 @@ class Host:
             files = shown and p.folder and _first(served, p.folder)
             entry = {
                 "id": p.id, "name": i18n.t(p.name, loc), "icon": p.icon, "description": i18n.t(p.description, loc),
-                "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "enabled": on, "here": self.enabled(p), **self._status(p),
+                "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "experimental": p.experimental, "enabled": on, "here": self.enabled(p), **self._status(p),
                 "version": market.installed_tag(p.folder) if installed else None,
                 "actions": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("action").items()] if on else [],
                 "controls": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("control").items()] if on else [],

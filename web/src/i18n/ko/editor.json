@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "WebRTC 끄기",
   "editor.widget_rtc_paste": "WebRTC를 사용하려고 해요. WebRTC로는 어떤 서버에든 데이터를 보낼 수 있어요. 위젯 설정에서 허용하기 전까지 WebRTC는 꺼져 있어요.",
   "editor.ask_permission_again": "Discord에 다시 요청",
-  "editor.permission_asked": "PC에서 Discord를 확인하고 승인을 클릭하세요."
+  "editor.permission_asked": "PC에서 Discord를 확인하고 승인을 클릭하세요.",
+  "editor.experimental": "실험적",
+  "editor.experimental_hint": "새로 나온 확장 프로그램이라 아직 모든 종류의 PC에서 시험해 보지는 않았어요.",
+  "editor.volume_of": "{name} 볼륨"
 }

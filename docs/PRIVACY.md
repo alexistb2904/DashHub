@@ -14,6 +14,7 @@
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
 - DashHub has no analytics, no advertising and no account. Your layouts, keys, activity history and sign-ins stay on your PC. The next section lists what leaves it.
 - Activity is off until you turn it on. It saves times and the names of apps, games, projects and languages (file names only if you turn that on), never window titles, file contents, prompts or the keys you press. To count the lines an AI agent changed, DashHub compares the file before and after in memory and keeps only the two numbers. What you put in **Don't count** leaves no name in the history. [Activity](ACTIVITY.md) has the details.
+- Clips is off until you turn it on. It then keeps the last seconds of your screen, and the sounds you added, in the memory of your PC, and writes them to your clips folder only when a key or an automation asks. Your microphone is left out unless you turn it on. Nothing is sent anywhere.
 
 ## What leaves your PC
 

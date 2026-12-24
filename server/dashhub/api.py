@@ -97,6 +97,7 @@ class Plugin:
     interval = None
     always = False
     opt_in = False  # True: off until the owner turns it on, for an extension that reaches a service or a device by itself
+    experimental = False  # True: tagged Experimental in the Extensions dialog, for an extension that still needs wider testing
     private_storage = False
     private_state = False  # Internal automation data must not be sent to remote screens.
     category = None

@@ -126,7 +126,7 @@ def t(text, folder=None, **values):
     return out.format(**values) if values else out
 
 
-TEXT_KEYS = ("label", "help", "description", "short", "plus", "minus", "zero", "placeholder")
+TEXT_KEYS = ("label", "help", "description", "short", "plus", "minus", "zero", "placeholder", "section")
 
 
 def translate_field(f, folder=None):

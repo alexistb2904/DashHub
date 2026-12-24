@@ -34,6 +34,7 @@ Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `d
 | `reads` | `None` | plugin ids it reads (`("*",)`), for `on_demand` |
 | `scope` | `"local"` | `"network"` if it needs only network (web API, LAN device): a DashHub Server runs it once for all screens, started only while used. `"local"` for apps, files, audio, hardware, OAuth to `127.0.0.1` |
 | `opt_in` | `False` | off until enabled. Use if it contacts a service/device by itself |
+| `experimental` | `False` | Experimental tag in Extensions. New after 0.4.7 |
 | `settings`, `widgets`, `presets` | `()` | see below |
 | `extends` | `()` | other plugins' widget types allowed to run its actions |
 | `category`, `system` | `None`, `False` | library category, list with built-ins |
@@ -89,7 +90,8 @@ Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=
 | `number`, `range` | number. `range`: `min max step plus minus zero percent` |
 | `datetime` | ms epoch |
 | `bool` | switch |
-| `select`, `variant`, `multi` | `choices=[[v, label(, group)]]`, multi gives a list |
+| `select`, `variant`, `multi` | `choices=[[v, label(, group)]]`, multi gives a list. `select` with `sets={v: {field: value}}`: picking `v` fills those fields, editing one sets it to `custom` (new after 0.4.7) |
+| `levels` | sources with a switch and a volume: `url` like `remote`, gives `[{value,label,level,on}]`, level 0 to 200, no `on` means on. `single=True` keeps one row. `icon`, `icon_off`. New after 0.4.7 |
 | `remote` | `url="/p/<id>/<route>?x={other}"`, route returns `[{"value","label","group"?,"icon"?}]`. `{query}` = server search (`debounce`, `min_chars`). `multi=True` gives `[{value,label}]`. Saves `<key>_label`. NEVER name a field `query` |
 | `list`, `entries` | `list[str]` (`source` state path), rows (`choices` columns, default `name`,`url`) |
 | `secret` | never sent to browser, empty save keeps it. MUST hold every token/password |

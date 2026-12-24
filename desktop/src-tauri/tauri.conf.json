@@ -40,7 +40,8 @@
       "resources/server/": "server/"
     },
     "macOS": {
-      "signingIdentity": "-"
+      "signingIdentity": "-",
+      "entitlements": "./Entitlements.plist"
     },
     "windows": {
       "nsis": {

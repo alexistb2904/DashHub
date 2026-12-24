@@ -3,6 +3,8 @@ import base64
 import json
 import os
 import py_compile
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from PyInstaller.config import CONF
@@ -103,6 +105,32 @@ if sys.platform == "win32":
     datas += collect_data_files("tzdata")
 
 release_conf = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
+
+
+def version_info(description, file):
+    from PyInstaller.utils.win32 import versioninfo as vi
+
+    numbers = (*map(int, release_conf["version"].split("-")[0].split(".")), 0)
+    strings = {"CompanyName": "dashhub", "FileDescription": description, "ProductName": release_conf["productName"],
+               "FileVersion": release_conf["version"], "ProductVersion": release_conf["version"], "LegalCopyright": release_conf["bundle"]["copyright"],
+               "InternalName": Path(file).stem, "OriginalFilename": file}
+    return vi.VSVersionInfo(
+        ffi=vi.FixedFileInfo(filevers=numbers, prodvers=numbers),
+        kids=[vi.StringFileInfo([vi.StringTable("040904B0", [vi.StringStruct(k, v) for k, v in strings.items()])]),
+              vi.VarFileInfo([vi.VarStruct("Translation", [0x0409, 1200])])])
+
+
+# The engine of the Clips extension (native/clip). Linux records with GPU Screen Recorder instead.
+if sys.platform in ("win32", "darwin"):
+    clip = ROOT / "native" / "clip"
+    subprocess.run(["cargo", "build", "--release", "--locked"], cwd=clip, check=True)
+    name = "dashhub-clip.exe" if sys.platform == "win32" else "dashhub-clip"
+    engine = Path(shutil.copy2(clip / "target" / "release" / name, CONF["workpath"]))
+    if sys.platform == "win32":
+        from PyInstaller.utils.win32.versioninfo import write_version_info_to_executable
+        write_version_info_to_executable(str(engine), version_info("DashHub clip recorder", name))
+    binaries.append((str(engine), "plugins/clips/native"))
+
 trust_config = Path(CONF["workpath"]) / "vision-release.json"
 trust_config.parent.mkdir(parents=True, exist_ok=True)
 ocr_public_key = os.environ.get("DASHHUB_OCR_PUBLIC_KEY", "").strip()
@@ -139,19 +167,7 @@ for entry, *_ in [*a.datas, *a.binaries, *a.pure]:
             or "opencv" in normalized or "onnxruntime" in normalized
             or "external-plugins/" in normalized or "dashhub-ocr" in normalized):
         raise SystemExit(f"Base server unexpectedly contains an OCR pack component: {entry}")
-version = None
-if sys.platform == "win32":
-    from PyInstaller.utils.win32 import versioninfo as vi
-
-    conf = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text("utf-8"))
-    numbers = (*map(int, conf["version"].split("-")[0].split(".")), 0)
-    strings = {"CompanyName": "dashhub", "FileDescription": "DashHub server", "ProductName": conf["productName"],
-               "FileVersion": conf["version"], "ProductVersion": conf["version"], "LegalCopyright": conf["bundle"]["copyright"],
-               "InternalName": "dashhub-server", "OriginalFilename": "dashhub-server.exe"}
-    version = vi.VSVersionInfo(
-        ffi=vi.FixedFileInfo(filevers=numbers, prodvers=numbers),
-        kids=[vi.StringFileInfo([vi.StringTable("040904B0", [vi.StringStruct(k, v) for k, v in strings.items()])]),
-              vi.VarFileInfo([vi.VarStruct("Translation", [0x0409, 1200])])])
+version = version_info("DashHub server", "dashhub-server.exe") if sys.platform == "win32" else None
 
 # A running server never reads its docstrings, and they took 1.6 MB of its memory. Its asserts stay: dateutil needs them to refuse a time zone.
 CONF["code_cache"][id(a.pure)] = {name: without_docstrings(path) for name, path, _ in a.pure if path and path.endswith(".py")}

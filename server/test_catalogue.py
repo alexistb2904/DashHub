@@ -37,6 +37,7 @@ WIDGETS = {w["type"]: {f["key"]: f for f in w.get("fields") or ()} for p in host
 ANY = {"id", "type", "x", "y", "w", "h", "requires", "looks", "showWhen", "giveTo", "bg", "textSize", "textColor", "label", "icon"}
 en, fr = ({k: v for file in (HERE / f"dashhub/locales/{lang}.json", *ROOT.glob(f"plugins/*/locales/{lang}.json")) for k, v in json.loads(file.read_text("utf-8")).items()}
           for lang in ("en", "fr"))
+assert [d in json.dumps(catalogue.on_air_row()[1]) for d in ("obs.save_replay", "streamlabs.save_replay", "clips.save")] == [True, True, False]
 KEY = re.compile(r"[a-z]+\.[a-z0-9_]+")
 said = lambda text: KEY.fullmatch(text) is None or (text in en and text in fr)  # a product name is written as it is
 

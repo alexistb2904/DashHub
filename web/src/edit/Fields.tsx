@@ -1,5 +1,5 @@
 import { computed, signal } from "@preact/signals";
-import type { ComponentChildren } from "preact";
+import { Fragment, type ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
@@ -13,6 +13,7 @@ import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
 import { InstallsField } from "./InstallsField";
+import { LevelsField } from "./LevelsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
 import { fuzzy } from "./search";
@@ -314,15 +315,30 @@ export function visibleFields(all: Field[], values: Values) {
 	return all.filter((f) => f.kind !== "hidden" && (!f.when || shown(f.when)));
 }
 
-export function Fields({ fields: all, values, onChange }: { fields: Field[]; values: Values; onChange: Change }) {
+// A select with `sets` fills other fields, and becomes "custom" once one of them is changed by hand.
+export function withSets(fields: Field[], patch: Values): Values {
+	const out = { ...patch };
+	for (const f of fields) {
+		if (!f.sets) continue;
+		if (f.key in patch) Object.assign(out, f.sets[patch[f.key]]);
+		else if (Object.values(f.sets).some((set) => Object.keys(set).some((key) => key in patch))) out[f.key] = "custom";
+	}
+	return out;
+}
+
+export function Fields({ fields: all, values, onChange: send }: { fields: Field[]; values: Values; onChange: Change }) {
 	const fields = visibleFields(all, values);
+	const onChange: Change = (patch) => send(withSets(all, patch));
 	const advanced = fields.filter((f) => f.advanced);
 	return (
 		<div class="fields">
 			{fields
 				.filter((f) => !f.advanced)
 				.map((f) => (
-					<FieldRow key={f.key} field={f} values={values} onChange={onChange} />
+					<Fragment key={f.key}>
+						{f.section && <h5 class="fields-section">{f.section}</h5>}
+						<FieldRow field={f} values={values} onChange={onChange} />
+					</Fragment>
 				))}
 			{advanced.length > 0 && (
 				<details class="advanced">
@@ -442,6 +458,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "gamelibs") return <GameLibrariesField field={f} value={Array.isArray(value) ? value : []} set={set} />;
 	if (f.kind === "gameedit") return <GameEditField field={f} />;
 	if (f.kind === "installs") return <InstallsField field={f} />;
+	if (f.kind === "levels") return <LevelsField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
 	if (f.kind === "devices") {
 		return (
 			<>
@@ -488,7 +505,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			control = <Select id={id} value={String(value ?? "")} options={toOptions(f.choices)} onChange={set} custom={f.custom} />;
 			break;
 		case "variant":
-			control = <VariantField label={f.label} value={String(value ?? "")} choices={f.choices ?? []} set={set} />;
+			control = <VariantField label={f.label} value={String(value ?? "")} choices={f.choices ?? []} icons={f.icons} set={set} />;
 			break;
 		case "modes":
 			control = <ModesField field={f} value={String(value ?? "")} set={set} />;
@@ -799,7 +816,7 @@ function LabelsField({ field: f, values, onChange }: { field: Field; values: Val
 }
 
 // A widget's look, as cards. A choice written "Name: what it does" shows the name with the rest below it.
-function VariantField({ label, value, choices, set }: { label: string; value: string; choices: [any, string, string?][]; set: (v: string) => void }) {
+function VariantField({ label, value, choices, icons, set }: { icons?: Record<string, string>; label: string; value: string; choices: [any, string, string?][]; set: (v: string) => void }) {
 	return (
 		<div class="variants" role="group" aria-label={label}>
 			{choices.map(([v, text]) => {
@@ -808,6 +825,7 @@ function VariantField({ label, value, choices, set }: { label: string; value: st
 				const on = String(v) === value;
 				return (
 					<button type="button" key={v} class={`variant${on ? " on" : ""}`} aria-pressed={on} onClick={() => set(String(v))}>
+						{icons?.[v] && <Icon name={icons[v]} size={18} />}
 						<span class="variant-name">{name}</span>
 						{rest.length > 0 && <span class="variant-sub">{rest.join(": ")}</span>}
 					</button>
@@ -883,7 +901,7 @@ function ModesField({ field: f, value, set }: { field: Field; value: string; set
 const SEARCH_DELAY = 300;
 const SEARCH_MIN = 2;
 
-function useRemote(field: Field, values: Values) {
+export function useRemote(field: Field, values: Values) {
 	const searching = (field.url ?? "").includes("{query}");
 	const min = field.min_chars ?? SEARCH_MIN;
 	const wait = field.debounce ?? SEARCH_DELAY;

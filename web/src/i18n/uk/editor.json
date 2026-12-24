@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "Вимкнути WebRTC",
   "editor.widget_rtc_paste": "Він просить доступ до WebRTC, через який може надсилати дані на будь-який сервер. WebRTC залишається вимкненим, доки ви не дозволите його в налаштуваннях віджета.",
   "editor.ask_permission_again": "Запитати Discord знову",
-  "editor.permission_asked": "Подивіться в Discord на ПК і натисніть «Авторизувати»."
+  "editor.permission_asked": "Подивіться в Discord на ПК і натисніть «Авторизувати».",
+  "editor.experimental": "Експериментальне",
+  "editor.experimental_hint": "Це розширення нове, і його ще не перевірено на всіх видах ПК.",
+  "editor.volume_of": "Гучність: {name}"
 }

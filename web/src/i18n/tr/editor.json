@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "WebRTC'yi kapat",
   "editor.widget_rtc_paste": "WebRTC kullanmak istiyor. WebRTC herhangi bir sunucuya veri gönderebilir. Sen widget ayarlarından izin verene kadar WebRTC kapalı kalır.",
   "editor.ask_permission_again": "Discord'a yeniden sor",
-  "editor.permission_asked": "PC'deki Discord'a bak ve Yetkilendir'e tıkla."
+  "editor.permission_asked": "PC'deki Discord'a bak ve Yetkilendir'e tıkla.",
+  "editor.experimental": "Deneysel",
+  "editor.experimental_hint": "Bu eklenti yeni ve henüz her tür bilgisayarda denenmedi.",
+  "editor.volume_of": "{name} ses düzeyi"
 }

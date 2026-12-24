@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "Matikan WebRTC",
   "editor.widget_rtc_paste": "Widget ini meminta izin memakai WebRTC, yang bisa mengirim data ke server mana pun. WebRTC tetap mati sampai Anda mengizinkannya di pengaturan widget.",
   "editor.ask_permission_again": "Minta lagi ke Discord",
-  "editor.permission_asked": "Lihat Discord di PC dan klik Authorize."
+  "editor.permission_asked": "Lihat Discord di PC dan klik Authorize.",
+  "editor.experimental": "Eksperimental",
+  "editor.experimental_hint": "Ekstensi ini masih baru dan belum dicoba di semua jenis PC.",
+  "editor.volume_of": "Volume {name}"
 }

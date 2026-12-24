@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "WebRTC uitzetten",
   "editor.widget_rtc_paste": "Hij vraagt om WebRTC te gebruiken, waarmee gegevens naar elke server kunnen gaan. WebRTC blijft uit tot je het toestaat in de instellingen van de widget.",
   "editor.ask_permission_again": "Discord opnieuw vragen",
-  "editor.permission_asked": "Kijk in Discord op de pc en klik op Autoriseren."
+  "editor.permission_asked": "Kijk in Discord op de pc en klik op Autoriseren.",
+  "editor.experimental": "Experimenteel",
+  "editor.experimental_hint": "Deze extensie is nieuw en nog niet op elk soort pc geprobeerd.",
+  "editor.volume_of": "Volume van {name}"
 }

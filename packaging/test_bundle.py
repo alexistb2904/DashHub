@@ -20,7 +20,12 @@ for bundled in exe.parent.rglob("*"):
     assert not (name.endswith(".onnx") or {"cv2", "onnxruntime", "rapidocr_onnxruntime", "numpy"}.intersection(parts)
                 or "opencv" in name or "onnxruntime" in name or "external-plugins/" in name or "dashhub-ocr" in name), f"Unexpected OCR payload: {name}"
 assert (exe.parent / "_internal" / "vision-release.json").is_file(), "Missing bundled OCR trust configuration"
-for listed, library in (("python", "zeroconf"), ("web", "preact"), ("desktop", "tauri")):
+clip = exe.parent / "_internal/plugins/clips/native" / ("dashhub-clip.exe" if sys.platform == "win32" else "dashhub-clip")
+assert clip.is_file() == (sys.platform in ("win32", "darwin")), f"The clip engine belongs to the Windows and macOS bundles only: {clip}"
+if clip.is_file():
+    # A build server may have no screen to list: an answer in JSON shows that the program loads there.
+    json.loads(subprocess.run([clip, "list"], capture_output=True, encoding="utf-8", timeout=60).stdout)
+for listed, library in (("python", "zeroconf"), ("web", "preact"), ("desktop", "tauri"), *([("clips", "serde_json")] if clip.is_file() else [])):
     assert library in (exe.parent / "licenses" / f"{listed}.txt").read_text("utf-8"), f"Missing license of {library}"
 with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
     with socket.socket() as sock:

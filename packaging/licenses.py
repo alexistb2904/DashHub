@@ -92,10 +92,9 @@ def web_packages(web):
     return out
 
 
-def desktop_packages():
+def rust_packages(manifest):
     if not shutil.which("cargo"):
         sys.exit("cargo not found: install Rust, or pass --no-desktop when the desktop app isn't built.")
-    manifest = ROOT / "desktop" / "src-tauri" / "Cargo.toml"
     host = re.search(r"^host: (.+)$", subprocess.check_output(["rustc", "-vV"], text=True), re.M).group(1)
     data = json.loads(subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", host, "--manifest-path", manifest], encoding="utf-8"))
     crates, nodes = {p["id"]: p for p in data["packages"]}, {n["id"]: n for n in data["resolve"]["nodes"]}
@@ -126,7 +125,9 @@ def fill(packages):
 def write(target, web, desktop=True):
     groups = [("python", "Python libraries", python_packages()), ("web", "Interface libraries and icons", web_packages(web))]
     if desktop:
-        groups.append(("desktop", "Desktop app libraries (Rust)", desktop_packages()))
+        groups.append(("desktop", "Desktop app libraries (Rust)", rust_packages(ROOT / "desktop" / "src-tauri" / "Cargo.toml")))
+    if sys.platform in ("win32", "darwin"):
+        groups.append(("clips", "Clip recorder libraries (Rust)", rust_packages(ROOT / "native" / "clip" / "Cargo.toml")))
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     lines = ["# Third-party licenses", "", "DashHub is under the MIT License and includes the libraries below, unmodified, each under its own license.",

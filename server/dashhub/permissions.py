@@ -24,7 +24,7 @@ ADVANCED_PLUGINS = {"keyboard", "mouse", "clipboard", *SENSITIVE_PLUGINS}
 POWER = {"shutdown": "shutdown", "signout": "shutdown", "restart": "restart", "sleep": "sleep", "hibernate": "sleep"}
 # What acts on the machine it runs on: on a page meant for another machine, these actions and controls go there.
 MACHINE_PLUGINS = {"windows", "keyboard", "mouse", "brightness", "system", "link", "media", "notifications", "clipboard",
-                   "battery", "discord", "voicemeeter", "sonar", "soundboard", "games", "steam", "radio"}
+                   "battery", "discord", "voicemeeter", "sonar", "soundboard", "clips", "games", "steam", "radio"}
 # The readings a PC shares with the right "status": nothing that names a window, a file or a person.
 SHARED_STATE = {"system": None, "media": ("has", "playing", "title", "artist", "album", "app"),
                 "windows": ("muted", "mic_muted", "volume", "mic_volume")}

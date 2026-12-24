@@ -660,5 +660,8 @@
   "editor.widget_rtc_stop": "Disattiva WebRTC",
   "editor.widget_rtc_paste": "Chiede di usare WebRTC, che può inviare dati a qualsiasi server. WebRTC resta disattivato finché non lo consenti nelle impostazioni del widget.",
   "editor.ask_permission_again": "Chiedi di nuovo a Discord",
-  "editor.permission_asked": "Guarda Discord sul PC e fai clic su Autorizza."
+  "editor.permission_asked": "Guarda Discord sul PC e fai clic su Autorizza.",
+  "editor.experimental": "Sperimentale",
+  "editor.experimental_hint": "Questa estensione è nuova e non è ancora stata provata su tutti i tipi di PC.",
+  "editor.volume_of": "Volume di {name}"
 }

@@ -434,6 +434,34 @@ Automations can react to `network.targets.<name>.up`, for example to warn you wh
 
 The **Clipboard** extension copies text (variables included), an image or files to the PC's clipboard, clears it, tells you what it holds, or reads its text into a variable when you ask. It doesn't watch the clipboard unless you turn that on, and even then screens only learn the type and the length. A short preview of the text is a second setting, off by default, and view-only screens never get it.
 
+## Clips
+
+**Clips** keeps the last moments of your screen in memory, with the sound you choose, and saves them as a video when you press a key. Nothing is written to the disk until then. The extension is experimental: tell us if something goes wrong on your PC.
+
+1. Turn on **Clips** in **Editor → Extensions**. A line under its name says what it records.
+2. Add **Save clip** to a page, from the **Clips** part of the library.
+3. Press it after something worth keeping. The video lands in the **Clips folder** you see in the settings, named after the game when DashHub knows it.
+
+### Settings
+
+- **My microphone** is off at first. Flip its switch to be heard in the clip, and pick another microphone if you have several.
+- **Audio sources** starts with what you hear on the PC. **Add a sound** adds another output or a single app. Each one has its own switch and volume. With SteelSeries Sonar, you can add Gaming and Chat, then turn off the first one to leave Media out.
+- **When to record** decides when Clips runs: all the time, while you play a game, during a Discord call, or only when you start it. The rest of the time its recorder is closed and uses nothing. For any other moment, make an automation that runs **Turn clip recording on or off**.
+- **Performance** sets the length, resolution, frame rate and quality together. **Automatic** adapts to your PC. **Ultimate** records at the full size and rate of your screen for one minute. Change any of these yourself and it becomes **Custom**.
+- **Video format**, in the advanced options: H.264 plays everywhere. H.265 makes smaller files and shows up only if your graphics card can record it.
+
+Clips turned off in **Extensions** costs nothing at all.
+
+### What each system needs
+
+| System | What to know |
+| --- | --- |
+| Windows 10 and 11 | Nothing to install. A single app can be recorded from Windows 10 version 2004. The "N" editions of Windows need the Media Feature Pack, in the optional features of Windows. |
+| macOS 13 and later | macOS asks for the screen recording permission, and for the microphone if you turn it on. |
+| Linux | Clips uses GPU Screen Recorder, a free program. If it is missing, the settings of the extension offer to install it. On Wayland, the system asks which screen to share the first time. |
+
+When the graphics card cannot record video, the processor does it, at 720p and 30 frames per second. Protected videos, such as Netflix in some browsers, stay black.
+
 ## Habit Streaks
 
 **Habit Streaks** keeps track of your habits. List them under **Extensions → Habit Streaks**, one per line, then add a Habit key for each one: a tap ticks it off for today, another tap undoes it, and the key shows how many days in a row you've kept it up. The Streaks widget shows the last 21 weeks, brighter on the days you did more, and the Today widget fills a ring as you go. The history stays on the PC and survives updates. Renaming a habit starts its history over.

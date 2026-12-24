@@ -74,6 +74,7 @@ On first launch the macOS onboarding step explains each permission, requests Acc
 - Accessibility: keyboard and mouse events, media keys, moving windows and restoring layouts, some other window actions and the keyboard and mouse triggers. If a trigger still reports that DashHub cannot listen, also allow DashHub under Input Monitoring.
 - Automation: Apple Music/Spotify and System Events/Finder commands, when macOS asks.
 - Screen & System Audio Recording: lets Dynamic lyrics react to local playback on macOS 13 or later. Restart DashHub after granting it. Timed lyrics still drive the animation without it.
+- The same permission, and Microphone if you add one, for the **Clips** extension. The recorder is a separate program, `dashhub-clip`, written with ScreenCaptureKit and VideoToolbox. It has been compiled for both architectures but still needs testing on real Macs.
 - Full Disk Access: only for **Show the Mac's notifications**.
 - Bluetooth: only if macOS asks when DashHub switches Bluetooth.
 
