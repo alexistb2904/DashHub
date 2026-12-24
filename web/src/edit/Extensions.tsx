@@ -348,12 +348,14 @@ type Sections = { mine: Group[]; relayed: Group[]; system: Group[] };
 
 const isSystem = (p: PluginInfo) => (p.builtin || p.system) && !relayedOf(p);
 
+const byName = (groups: Group[]) => groups.sort((a, b) => a.head.name.localeCompare(b.head.name, locale()));
+
 // One entry per category among the user's extensions and among those a PC shares. DashHub's own keep one entry each.
 function sections(list: PluginInfo[]): Sections {
 	return {
-		mine: groupByCategory(list.filter((p) => !isSystem(p) && !relayedOf(p))),
-		relayed: groupByCategory(list.filter((p) => relayedOf(p))),
-		system: list.filter(isSystem).map((p) => ({ id: p.id, head: p, members: [p] })),
+		mine: byName(groupByCategory(list.filter((p) => !isSystem(p) && !relayedOf(p)))),
+		relayed: byName(groupByCategory(list.filter((p) => relayedOf(p)))),
+		system: byName(list.filter(isSystem).map((p) => ({ id: p.id, head: p, members: [p] }))),
 	};
 }
 
