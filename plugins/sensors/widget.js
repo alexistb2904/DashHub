@@ -19,7 +19,7 @@ function SensorReading({ w, data }) {
 	const item = system ? { name: t(`sensors.${selected}`), unit: system[1], value: current.system?.[system[0]] } : actual;
 	const valid = Number.isFinite(item?.value);
 	const missingCpu = !valid && selected === "cpu";
-	const value = valid ? new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(item.value) : missingCpu ? t("hub.cpu_temperature_unavailable") : "—";
+	const value = valid ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(item.value) : missingCpu ? t("hub.cpu_temperature_unavailable") : "—";
 	const setup = missingCpu && CPU_SOURCES[current.system?.platform];
 	const hint = setup ? t(setup[1]) : item?.name ?? t("sensors.unavailable");
 

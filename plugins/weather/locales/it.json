@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, da {low}° a {high}°",
   "weather.weather_in_city_open_the_forecast": "Meteo a {city}, apri le previsioni",
   "weather.weather_not_set_up": "Meteo non configurato",
+  "weather.no_forecast": "Ancora nessuna previsione",
+  "weather.no_forecast_hint": "Al momento non si può leggere. DashHub riprova da solo.",
   "weather.feels_like": "Percepita",
   "weather.humidity": "Umidità",
   "weather.wind": "Vento",

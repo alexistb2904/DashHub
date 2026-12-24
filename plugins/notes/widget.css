@@ -233,3 +233,16 @@ textarea.nt-field {
     display: none;
   }
 }
+
+/* The text stays above the + that sits in the corner. */
+@container (max-width: 360px) {
+  .nt-empty .empty-state {
+    padding-bottom: 68px;
+  }
+}
+
+@container (max-width: 360px) and (max-height: 260px) {
+  .nt-empty :is(.es-icon, .es-hint) {
+    display: none;
+  }
+}

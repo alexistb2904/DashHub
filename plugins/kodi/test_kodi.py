@@ -117,7 +117,26 @@ async def main():
     answer = await plugin._art_route(SimpleNamespace(remote="192.168.1.30", query={}))
     assert answer.body == JPEG and fake.images == [POSTER], fake.images
     await plugin._art_route(SimpleNamespace(remote="192.168.1.30", query={}))
-    assert fake.images == [POSTER]
+    assert fake.images == [POSTER] and answer.headers["Cache-Control"] == "no-store"
+    asked = SimpleNamespace(remote="192.168.1.30", query={"k": s["key"]})
+    assert "86400" in (await plugin._art_route(asked)).headers["Cache-Control"]
+    get, plugin.cache = plugin._get, {}
+
+    async def slow(url, auth, **kw):
+        body = await get(url, auth, **kw)
+        plugin.art, plugin.media = "image://next.jpg/", {**plugin.media, "key": "next"}
+        return body
+
+    plugin._get = slow
+    assert (await plugin._art_route(asked)).body == JPEG and list(plugin.cache) == [POSTER], "a picture that arrives late stays the one of its video"
+    assert (await plugin._art_route(SimpleNamespace(remote="", query={"k": s["key"]}))).headers["Cache-Control"] == "no-store"
+    plugin._get = get
+    fake.item["art"]["tvshow.poster"] = "image://other.jpg/"
+    await plugin.poll()
+    assert host.state["kodi"]["key"] != s["key"], "a new picture of the same video gets a new address"
+    fake.item["art"]["tvshow.poster"] = POSTER
+    fake.images[:] = [POSTER]
+    await plugin.poll()
 
     fake.calls.clear()
     await plugin.command("play_pause")

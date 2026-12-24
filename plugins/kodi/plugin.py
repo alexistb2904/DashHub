@@ -1,6 +1,7 @@
 import asyncio
 import ipaddress
 import time
+import zlib
 from urllib.parse import quote, urlsplit
 
 import aiohttp
@@ -160,7 +161,7 @@ class Kodi(Plugin):
                          if isinstance(a, str) and a.startswith("image://")), "")
         m = {"has": True, "title": title, "artist": artist, "music": kind == "audio", "playing": props.get("speed", 0) != 0,
              "pos": span(props.get("time")), "dur": span(props.get("totaltime")), "at": now, "art": bool(self.art),
-             "key": clean(f"{item.get('type')}-{item.get('id', title)}", 80)}
+             "key": clean(f"{zlib.crc32(self.art.encode('utf-8', 'replace')):x}-{item.get('type')}-{item.get('id', title)}", 80)}
         before = self.media
         # keep the last position while the new one matches what the screens already compute, so nothing is resent
         if before.get("has") and before["key"] == m["key"] and before["playing"] == m["playing"]:
@@ -175,19 +176,19 @@ class Kodi(Plugin):
         return [("GET", "art", self._art_route)]
 
     async def _art_route(self, req):
-        if not self.art:
+        # Both change while Kodi sends the picture, and a browser keeps what it gets for a day.
+        art, key = self.art, self.media.get("key")
+        if not art:
             raise web.HTTPNotFound()
-        if self.art not in self.cache:
+        if art not in self.cache:
             try:
                 base, auth = self._base()
-                body = await self._get(f"{base}/image/{quote(self.art, safe='')}", auth)
+                body = await self._get(f"{base}/image/{quote(art, safe='')}", auth)
             except KodiError:
                 raise web.HTTPNotFound() from None
-            if len(self.cache) >= 32:
-                self.cache.pop(next(iter(self.cache)))
-            self.cache[self.art] = body
-        body, kind = self.cache[self.art]
-        return web.Response(body=body, content_type=kind, headers={"Cache-Control": "private, max-age=86400"})
+            self.cache = {art: body}
+        body, kind = self.cache[art]
+        return web.Response(body=body, content_type=kind, headers={"Cache-Control": "private, max-age=86400" if req.query.get("k") == key else "no-store"})
 
     async def _do(self, method, **params):
         if self.player_id is None:

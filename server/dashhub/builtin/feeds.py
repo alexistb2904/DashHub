@@ -1,5 +1,6 @@
 import asyncio
 import json
+import math
 import re
 import ssl
 import time
@@ -286,7 +287,7 @@ class Feeds(Plugin):
         text, now, gap = json.dumps(page.get("widgets", [])), time.monotonic(), self.limits()["open_gap"]
         for source in sources(self.host.deck):
             name = source.get("name") or source["id"]
-            if source.get("open") and not source.get("manual") and f"api.{name}" in text and now - self.opened.get(source["id"], 0) >= gap:
+            if source.get("open") and not source.get("manual") and f"api.{name}" in text and now - self.opened.get(source["id"], -math.inf) >= gap:
                 self.opened[source["id"]] = now
                 self.launch(source)
 

@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, {low}° til {high}°",
   "weather.weather_in_city_open_the_forecast": "Været i {city}, åpne værmeldingen",
   "weather.weather_not_set_up": "Været er ikke satt opp",
+  "weather.no_forecast": "Ingen værmelding ennå",
+  "weather.no_forecast_hint": "Den kan ikke hentes akkurat nå. DashHub prøver igjen av seg selv.",
   "weather.feels_like": "Føles som",
   "weather.humidity": "Fuktighet",
   "weather.wind": "Vind",

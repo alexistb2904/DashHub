@@ -1,4 +1,5 @@
 import asyncio
+import math
 import time
 
 from . import deck
@@ -13,14 +14,14 @@ class AppWatch:
         self.cfg = None
         self.watched = set()
         self.running = set()
-        self.scanned = 0.0
+        self.scanned = -math.inf
 
     async def state(self, cfg):
         if cfg is not self.cfg:
             self.cfg = cfg
             self.watched = {self.process_of(a.get("path"), a.get("process")) for a in deck.all_actions(cfg)
                             if a.get("do") == "windows.app"} - {""}
-            self.scanned = 0.0
+            self.scanned = -math.inf
         if not self.watched:
             return {}
         if time.monotonic() - self.scanned >= SCAN_EVERY:
@@ -29,4 +30,4 @@ class AppWatch:
         return {name: True for name in sorted(self.watched & self.running)}
 
     def changed(self):
-        self.scanned = 0.0
+        self.scanned = -math.inf

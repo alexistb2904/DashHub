@@ -171,7 +171,7 @@ def decode(data):
 
 class Govee:
     def __init__(self):
-        self.scanned = 0.0
+        self.scanned = -math.inf
 
     async def poll(self, plugin, addresses, known):
         targets = {a: info for a, info in known.items()}
@@ -212,7 +212,7 @@ class Govee:
 
 class Wiz:
     def __init__(self):
-        self.scanned = 0.0
+        self.scanned = -math.inf
         self.models = {}
 
     async def poll(self, plugin, addresses, known):
@@ -262,7 +262,7 @@ class Lifx:
     GET_COLOR, SET_COLOR, STATE, SET_POWER = 101, 102, 107, 117
 
     def __init__(self):
-        self.scanned = 0.0
+        self.scanned = -math.inf
 
     async def poll(self, plugin, addresses, known):
         targets = list(dict.fromkeys([(ip, LIFX_PORT) for ip in known] + [host_port(a, LIFX_PORT) for a in addresses]))
@@ -574,7 +574,7 @@ class Lights(Plugin):
             self.scanning = True
             try:
                 for brand in ("govee", "wiz", "lifx"):
-                    self.drivers[brand].scanned = 0.0
+                    self.drivers[brand].scanned = -math.inf
                 self.found = dict.fromkeys(self.found)
                 with contextlib.suppress(asyncio.TimeoutError):
                     self.publish(await asyncio.wait_for(self.poll(), 6))

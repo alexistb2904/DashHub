@@ -9,7 +9,6 @@ import secrets
 import ssl
 import time
 from collections import deque
-from decimal import Decimal
 
 from aiohttp import web
 
@@ -50,6 +49,7 @@ STEP = r"""(?:\.[A-Za-z_]\w*|\[\s*(?:'[^']*'|"[^"]*"|\d+)\s*\])"""
 TEMPLATE = re.compile(r"\{\{\s*(value_json" + STEP + r"*|value)\s*((?:\|\s*(?:float|int|is_defined|round\(\s*\d\s*\)|default\([^()|]*\))\s*)*)\}\}")
 SLOT = re.compile(r"\{\{\s*(?:value|position)\s*((?:\|\s*(?:int|float|is_defined|round\(\s*\d\s*\))\s*)*)\}\}")
 WORD = re.compile(r"\w+")
+CARD = re.compile(r"device:(\w+)")
 # What is read in a discovery config. The rest of it is not kept.
 KEEP = frozenset((
     "availability", "availability_mode", "availability_template", "availability_topic", "brightness", "brightness_command_template",
@@ -305,25 +305,38 @@ class Mqtt(Plugin):
         self._connect()
 
     async def poll(self):
-        if getattr(self.host, "deck", None) is not self.seen_deck or self._editing() != self.was_editing:
+        if self._outdated():
             self._flush()
+
+    def _outdated(self):
+        return self._moved() or self._readers() != self.readers
+
+    def _pages(self):
+        """The pages of this PC, and those of the DashHub server it is linked to."""
+        return getattr(self.host, "deck", None), getattr(getattr(self.host, "mirror", None), "server_deck", None)
+
+    def _moved(self):
+        return any(now is not seen for now, seen in zip(self._pages(), self.seen_pages))
 
     def _reset(self):
         self.problem = "setup" if not str(self.config.get("host") or "").strip() else "connecting"
         self.found = {}  # discovery topic -> {part: config}
         self.entities = {}  # device id -> config
-        self.entity_topics = set()
+        self.entity_topics = {}  # state topic -> ids of the devices that read it
         self.last_payload = {}  # state topic of a device -> text
         self.stamps = {}  # state topic -> (time, monotonic) of its last message
         self.stale = set()  # discovery topics not announced again since the last connection
-        self.dirty = self.full = self.was_editing = False
-        self.words, self.listed, self.switches = set(), [], {}
+        self.dirty = self.full = False
+        self.readers = False, False
+        self.words, self.carded, self.listed, self.switches = set(), set(), [], {}
+        self.kept, self.moved = {}, set()  # the records on the screens, and the ones heard from since
+        self.pool = {}  # the configs being read share their equal values
         self.tracked = {}  # card key -> (filter, path, unit, name)
         self.seen = {}  # card key -> {"value", "at", "history"}
         self.assumed = {}
         self.sent = {}
         self.ranges = {}
-        self.seen_deck = None
+        self.seen_pages = None, None
         self.flushed = 0.0
 
     async def _drop(self):
@@ -379,15 +392,16 @@ class Mqtt(Plugin):
         prefix = str(self.config.get("prefix") or "").strip().strip("/") or "homeassistant"
         return prefix if valid_topic(prefix) else "homeassistant"
 
-    def _editing(self):
+    def _readers(self):
+        # The editor offers every device, and a reader outside the pages may want the card of any device they show.
         usage = getattr(self.host, "usage", None)
-        return bool(usage and usage.editing())
+        return bool(usage and usage.editing()), bool(usage and usage.whole(self.id))
 
     def _track(self):
         """What to follow and publish: the named values of the settings, what the widgets ask for, and discovery."""
-        self.seen_deck = deck = getattr(self.host, "deck", None)
-        theirs = getattr(getattr(self.host, "mirror", None), "server_deck", None)
-        self.words = set(WORD.findall(json.dumps([deck, theirs], ensure_ascii=False)))
+        self.seen_pages = deck, theirs = self._pages()
+        text = json.dumps([deck, theirs], ensure_ascii=False)
+        self.words, self.carded = set(WORD.findall(text)), set(CARD.findall(text))
         tracked, self.ranges, self.listed, self.switches = {}, {}, [], {}
         for n in range(1, SLOTS + 1):
             topic = str(self.config.get(f"topic{n}") or "").strip()
@@ -470,7 +484,10 @@ class Mqtt(Plugin):
                 return
             self.last_payload[topic] = text
             self.stamps[topic] = (now, time.monotonic())
-            self._later()
+            shown = self.kept.keys() & self.entity_topics[topic]
+            self.moved |= shown
+            if shown or self.switches or self._outdated():
+                self._later()
 
     def _keep(self, key, value, now):
         entry = self.seen.setdefault(key, {"history": deque(maxlen=HISTORY)})
@@ -502,7 +519,8 @@ class Mqtt(Plugin):
         if out == (old or {}):
             return
         if out:
-            self.found[topic] = out
+            same = self.pool.setdefault
+            self.found[topic] = {part: {same(k, k): same(repr(v), v) for k, v in cfg.items()} for part, cfg in out.items()}
         else:
             del self.found[topic]
         self.dirty = True
@@ -516,13 +534,13 @@ class Mqtt(Plugin):
                 eid = slug(cfg.get("unique_id") or f"{topic[:-len('/config')].partition('/')[2]}_{part}")
                 if eid:
                     entities[eid] = cfg
-        self.entities = entities
-        topics = set()
-        for cfg in entities.values():
-            topics.update(cfg.get(k) for k in TOPIC_KEYS)
-            topics.update(a.get("topic") for a in cfg.get("availability") or [])
-        topics = {t for t in topics if valid_topic(t)}
-        fresh, self.entity_topics = topics - self.entity_topics, topics
+        self.entities, self.kept, self.pool = entities, {}, {}
+        topics = {}
+        for eid, cfg in entities.items():
+            for topic in {*(cfg.get(k) for k in TOPIC_KEYS), *(a.get("topic") for a in cfg.get("availability") or [])}:
+                topics.setdefault(topic, []).append(eid)
+        topics = {t: ids for t, ids in topics.items() if valid_topic(t)}
+        fresh, self.entity_topics = topics.keys() - self.entity_topics, topics
         self.last_payload = {t: v for t, v in self.last_payload.items() if t in topics}
         self.stamps = {t: v for t, v in self.stamps.items() if t in topics}
         self.seen = {k: v for k, v in self.seen.items() if not k.startswith("device:") or k[7:] in entities}
@@ -626,18 +644,23 @@ class Mqtt(Plugin):
             self.timer.cancel()
         self.timer = None
         self.flushed = now = time.monotonic()
-        if getattr(self.host, "deck", None) is not self.seen_deck:
+        if self._moved():
             self._track()
         if self.dirty:
             self._rebuild()
         records, due = {}, []
-        self.was_editing = editing = self._editing()
+        kept, moved, self.moved = self.kept, self.moved, set()
+        self.readers = self._readers()
+        editing, every = self.readers
         for eid, cfg in self.entities.items():
             # Only what the pages use goes to the screens. The editor's variables offer everything while it is open.
             if not (editing or eid in self.words):
                 device = cfg.get("device") or {}
                 if not any(not g or g in (device.get("name"), device.get("suggested_area")) for g in self.listed):
                     continue
+            if eid in kept and eid not in moved and not cfg.get("expire_after") and not cfg.get("off_delay"):
+                records[eid] = kept[eid]
+                continue
             record = records[eid] = self._record(eid, cfg)
             stamp = self.stamps.get(cfg.get("state_topic"))
             if stamp:
@@ -647,6 +670,7 @@ class Mqtt(Plugin):
             entry = self.seen.get(f"device:{eid}")
             if value is not None and at and (not entry or at > entry["at"]):
                 self._keep(f"device:{eid}", value, at)
+        self.kept = records
         if self.wake:
             self.wake.cancel()
             self.wake = None
@@ -661,8 +685,9 @@ class Mqtt(Plugin):
                 if key.startswith("value:"):
                     values[key[6:]] = entry["value"]
             cards[key] = card
+        every = every or "mqtt_cards" in self.words
         for eid in records:
-            if entry := self.seen.get(f"device:{eid}"):
+            if (every or eid in self.carded) and (entry := self.seen.get(f"device:{eid}")):
                 cards[f"device:{eid}"] = {"at": entry["at"], "history": list(entry["history"])}
         on = {eid: r["on"] for eid, r in records.items() if "on" in r}
         on.update({key: self._lit(v, *self.switches.get(key, ((), ()))) for key, v in values.items()})
@@ -710,6 +735,7 @@ class Mqtt(Plugin):
     def _guess(self, device, on):
         if not self.entities[device].get("state_topic"):
             self.assumed[device] = on
+            self.moved.add(device)
             self._later()
 
     def _filled(self, cfg, value, template_key="command_template"):
@@ -770,6 +796,8 @@ class Mqtt(Plugin):
         ratio = max(0.0, min(1.0, ratio))
         kind, record = cfg["platform"], self._record(device, cfg)
         if kind == "number":
+            from decimal import Decimal
+
             low, step = record["min"], record["step"]
             digits = min(12, max(0, *(-Decimal(repr(float(x))).as_tuple().exponent for x in (low, step))))
             text = f"{min(low + round(ratio * (record['max'] - low) / step) * step, record['max']):.{digits}f}"
@@ -859,10 +887,10 @@ class Mqtt(Plugin):
 
     async def _browse(self):
         """The topics of the broker, from a second connection that only lives while the editor asks."""
-        host, port, options = self._options()
-        if not host:
+        if not str(self.config.get("host") or "").strip():
             return {}
         if not self.browser:
+            host, port, options = self._options()
             topics = {}
 
             def seen(topic, payload):

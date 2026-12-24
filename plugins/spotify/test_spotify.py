@@ -286,7 +286,7 @@ async def test_desktop_mode():
         devices = json.loads((await plugin.connect_route(request("/p/spotify/connect"))).body)
         assert [(d["name"], d["type"], d["volume_ok"]) for d in devices] == [("PC", "computer", True), ("Nest", "castaudio", False)]
 
-        plugin.seen, plugin.due = 0, 0
+        plugin.seen, plugin.due = float("-inf"), 0
         assert (await plugin.poll())["connected"], "DashHub looks once when it starts, so widgets get a state"
         plugin.due = 0
         assert not plugin.wanted() and await plugin.poll() is None, "after the first look, no widget in view means no question"
@@ -432,11 +432,11 @@ async def main():
     assert spotify.Spotify._pace({**PLAYER, "progress_ms": 199000}) == 2
     assert spotify.Spotify._pace({**PLAYER, "progress_ms": 0}) == 15
 
-    plugin.due, plugin.seen = 0, 0
+    plugin.due, plugin.seen = 0, float("-inf")
     assert await plugin.poll() is None and not fake.calls
     host.deck = {"automations": [{"when": {"path": ["spotify", "playing"]}}]}
     assert await plugin.poll() is not None and fake.calls
-    host.deck, plugin.seen = {}, 0
+    host.deck, plugin.seen = {}, float("-inf")
     assert await refused(plugin.seen_route, request("/p/spotify/seen", remote="192.168.1.5"))
     resp = await plugin.seen_route(request("/p/spotify/seen", remote="192.168.1.5", role="view"))
     assert resp.status == 204 and plugin.seen and plugin.due == 0

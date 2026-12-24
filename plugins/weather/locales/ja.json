@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}、{low}°〜{high}°",
   "weather.weather_in_city_open_the_forecast": "{city} の天気、予報を開く",
   "weather.weather_not_set_up": "天気が設定されていません",
+  "weather.no_forecast": "予報はまだありません",
+  "weather.no_forecast_hint": "今は読み込めません。DashHub が自動で再試行します。",
   "weather.feels_like": "体感温度",
   "weather.humidity": "湿度",
   "weather.wind": "風",

@@ -1,4 +1,4 @@
-const { html, hooks, state, editing, registerWidget, Icon, run, guess, openSheet, t, locale, Empty, Key } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, Icon, run, guess, openSheet, t, locale, Empty, Key } = window.DashHub;
 
 const MESSAGES = {
   no_app: ["discord.discord_isnt_connected", "discord.connect_it_from_the_editor_on"],

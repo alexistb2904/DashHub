@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, {low}° sampai {high}°",
   "weather.weather_in_city_open_the_forecast": "Cuaca di {city}, buka prakiraan",
   "weather.weather_not_set_up": "Cuaca belum diatur",
+  "weather.no_forecast": "Belum ada prakiraan",
+  "weather.no_forecast_hint": "Saat ini tidak bisa dibaca. DashHub akan mencoba lagi sendiri.",
   "weather.feels_like": "Terasa seperti",
   "weather.humidity": "Kelembapan",
   "weather.wind": "Angin",

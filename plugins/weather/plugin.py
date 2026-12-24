@@ -103,6 +103,15 @@ class Weather(Plugin):
         return ("error", self.t("weather.error_error", error=self.error)) if self.error else None
 
     async def poll(self):
+        try:
+            return await self._forecast()
+        except Exception:
+            # Before a first forecast the widgets would ask for a city, which is already there.
+            if not self.host.state.get(self.id):
+                self.publish({"unread": True})
+            raise
+
+    async def _forecast(self):
         city = (self.config.get("city") or "").strip()
         if not city:
             return {}

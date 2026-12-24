@@ -51,7 +51,7 @@ function Stat({ w, text, bad }) {
 	}
 	return html` <div class=${`net-stat ${x?.status ?? "unknown"}`}>
 		<span class=${`net-big${x && bad(x) ? " bad" : ""}`} data-fit>${x ? text(x) : "-"}</span>
-		<span class="net-name">${w.target}</span>
+		<span class="net-name">${w.label || w.target}</span>
 	</div>`;
 }
 

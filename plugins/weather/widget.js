@@ -41,6 +41,7 @@ function frame(widget, kind, label, body) {
 const notSetUp = () => {
   const missing = weather().missing;
   if (missing) return html`<${Empty} icon="alert" title=${t("weather.city_not_found_title")} hint=${t("weather.city_not_found_hint", { city: missing })} />`;
+  if (weather().unread) return html`<${Empty} icon="wifi-off" title=${t("weather.no_forecast")} hint=${t("weather.no_forecast_hint")} />`;
   return html`<${Empty} icon="cloud-sun" title=${t("weather.weather_not_set_up")} hint=${t("weather.set_your_city_in_the_editor")} />`;
 };
 

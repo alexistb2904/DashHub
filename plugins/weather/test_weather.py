@@ -1,6 +1,7 @@
 import importlib.util
 import sys
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
@@ -83,6 +84,17 @@ try:
     asyncio.run(picked.poll())
 except Exception:
     pass
+sent = []
+offline = plugin("Paris", twin)
+offline.host.state, offline.publish = {}, sent.append
+offline.http.get = mock.Mock(side_effect=OSError("offline"))
+for _ in range(2):
+    try:
+        asyncio.run(offline.poll())
+        raise AssertionError("the error goes on to the host")
+    except OSError:
+        offline.host.state["weather"] = {"unread": True}
+assert sent == [{"unread": True}], "no forecast yet, said once"
 assert picked.place["admin1"] == "Île-de-France" and picked.http.calls[0]["name"] == "Paris" and picked.missing is None
 
 import json

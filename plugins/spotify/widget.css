@@ -393,6 +393,13 @@ button.sp-title:active {
   margin-top: 6px;
 }
 
+@container (max-height: 170px) {
+  .sp-gate > .icon,
+  .sp-gate:has(.sp-pill) > span {
+    display: none;
+  }
+}
+
 .sp-next {
   position: absolute;
   inset: 0;

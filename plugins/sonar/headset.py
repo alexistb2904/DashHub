@@ -1,4 +1,5 @@
 import glob
+import math
 import os
 import re
 import select
@@ -94,7 +95,7 @@ def usb_names():
     return names
 
 
-_name = (0.0, "")
+_name = (-math.inf, "")
 
 
 def headset_name():

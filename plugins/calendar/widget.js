@@ -7,7 +7,7 @@ const events = (w) => (state.value.calendar_events ?? cal().events ?? [])
 // Times are shown in the PC's time zone: each event carries the PC's UTC offset at its start.
 const clock = (ts, offset) => new Date((ts + (offset ?? 0)) * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const shift = (iso, days) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
-const todayIso = () => cal().today ?? new Date().toISOString().slice(0, 10);
+const todayIso = () => cal().today ?? new Date().toLocaleDateString("sv");
 
 function dayLabel(iso, style = "long") {
   const today = todayIso();
@@ -132,7 +132,6 @@ function weekStart() {
 }
 
 function Month({ w }) {
-  if (!ready()) return notSetUp();
   const c = cal();
   const today = todayIso();
   const [y, m] = today.split("-").map(Number);
@@ -151,7 +150,7 @@ function Month({ w }) {
     <span class="cal-mini">
       <span class="cal-mini-day" data-fit>${new Date(`${today}T12:00:00Z`).toLocaleDateString(locale(), { weekday: "short", timeZone: "UTC" })}</span>
       <b data-fit>${day}</b>
-      <span class="cal-mini-count" data-fit>${todays ? t(todays === 1 ? "calendar.one_event" : "calendar.n_events", { n: todays }) : t("calendar.free_today")}</span>
+      <span class="cal-mini-count" data-fit>${!ready() ? "" : todays ? t(todays === 1 ? "calendar.one_event" : "calendar.n_events", { n: todays }) : t("calendar.free_today")}</span>
     </span>
     <div class="cal-grid">
       ${names.map((n, i) => html`<span class="cal-wd" key=${`w${i}`}>${n}</span>`)}

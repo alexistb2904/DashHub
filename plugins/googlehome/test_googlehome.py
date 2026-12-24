@@ -275,7 +275,10 @@ async def main():
     await plugin.thermostat("t1", "step", -1)
     assert fake.sdm[-1][1] == {"command": "sdm.devices.commands.ThermostatTemperatureSetpoint.SetRange",
                                "params": {"heatCelsius": 18.0, "coolCelsius": 23.0}}
+    plugin._publish()
+    sent = host.state["googlehome_nest"]
     await plugin.thermostat_mode("t1", "ECO")
+    assert sent["t1"] != host.state["googlehome_nest"]["t1"], "a command must not change what was already published"
     assert fake.sdm[-1][1] == {"command": "sdm.devices.commands.ThermostatEco.SetMode", "params": {"mode": "MANUAL_ECO"}}
     await fails(plugin.thermostat("t1", "step", 1), "mode first")
     n = len(fake.sdm)
@@ -284,7 +287,7 @@ async def main():
     await fails(plugin.thermostat_mode("t1", "DRY"), "mode")
     await fails(plugin.thermostat("c1", "set", 20), "nest thermostat")
     fake.expired.add(plugin.oauth["access"])
-    plugin.nest_at = 0
+    plugin.nest_at = float("-inf")
     await plugin.poll()
     assert plugin.nest_problem is None and plugin.oauth["access"] not in fake.expired
 
@@ -346,20 +349,23 @@ async def main():
             if interfaces and "boom" in interfaces:
                 raise OSError("interface")
 
+        closed = False
+
         def close(self):
-            pass
+            self.closed = True
 
     class FakeBrowser:
         devices = {"uuid-hub": SimpleNamespace(friendly_name="Nest Hub", model_name="Nest Hub", host="100.64.0.9", cast_type="cast")}
 
         def __init__(self, listener, zc):
-            pass
+            self.zc, self._zc_browser = zc, SimpleNamespace(cancel=lambda: None)
+            self.host_browser = SimpleNamespace(stop=SimpleNamespace(set=lambda: None))
 
         def start_discovery(self):
-            pass
+            assert not self.zc.closed
 
         def stop_discovery(self):
-            pass
+            self.zc.close()
 
     real = zeroconf.Zeroconf, discovery.CastBrowser
     zeroconf.Zeroconf, discovery.CastBrowser = FakeZc, FakeBrowser

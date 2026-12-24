@@ -1149,7 +1149,11 @@
 }
 
 .ds-key.key {
+  position: relative;
+  inset: auto;
   display: flex;
+  width: auto;
+  height: auto;
   align-items: center;
   gap: 8px;
   min-width: 0;

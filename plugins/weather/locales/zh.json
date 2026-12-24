@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}，{low}° 到 {high}°",
   "weather.weather_in_city_open_the_forecast": "{city}的天气，打开天气预报",
   "weather.weather_not_set_up": "天气未设置",
+  "weather.no_forecast": "暂无预报",
+  "weather.no_forecast_hint": "目前无法读取。DashHub 会自动重试。",
   "weather.feels_like": "体感温度",
   "weather.humidity": "湿度",
   "weather.wind": "风",

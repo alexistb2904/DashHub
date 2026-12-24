@@ -1,5 +1,7 @@
 import asyncio
+import copy
 import html
+import math
 import re
 import secrets
 import ssl
@@ -411,7 +413,7 @@ class GoogleHome(Plugin):
         self.dlock = asyncio.Lock()
         self.timer = None
         self.problem = None
-        self.nest, self.nest_at, self.nest_problem = {}, 0.0, None
+        self.nest, self.nest_at, self.nest_problem = {}, -math.inf, None
         self.conversation, self.conversation_at = b"", 0.0
         self.jobs = set()
         self._publish()
@@ -431,7 +433,7 @@ class GoogleHome(Plugin):
             await asyncio.to_thread(self._undiscover)
             if self.config.get("speakers", True):
                 await asyncio.to_thread(self._discover)
-        self.nest_at = 0.0
+        self.nest_at = -math.inf
         self.refresh()
 
     def status(self):
@@ -487,7 +489,7 @@ class GoogleHome(Plugin):
             await self._grant(grant_type="authorization_code", code=req.query["code"], redirect_uri=self._local("callback"))
         except GoogleError as e:
             return self._page(str(e), 400)
-        self.pending, self.problem, self.nest_at = set(), None, 0.0
+        self.pending, self.problem, self.nest_at = set(), None, -math.inf
         self._publish()
         self.refresh()
         return self._page(self.t("googlehome.signed_in_close_tab"))
@@ -671,7 +673,10 @@ class GoogleHome(Plugin):
 
     def _rebrowse(self):
         if self.browser:
-            self.browser.stop_discovery()
+            # stop_discovery() would also close Zeroconf, which the speakers and the next search share.
+            if self.browser._zc_browser:
+                self.browser._zc_browser.cancel()
+            self.browser.host_browser.stop.set()
         self._browse()
 
     def _undiscover(self):
@@ -1001,7 +1006,7 @@ class GoogleHome(Plugin):
 
     async def _thermostats_route(self, _):
         if self.oauth and self.config.get("project") and not self.nest:
-            self.nest_at = 0.0
+            self.nest_at = -math.inf
             await self.poll()
         return web.json_response([{"value": key, "label": r["name"], "icon": "thermometer", "group": r.get("room")}
                                   for key, r in self.nest.items() if r.get("type") == "thermostat"])
@@ -1018,8 +1023,9 @@ class GoogleHome(Plugin):
             "speakers": len(casts), "playing": sum(1 for c in casts.values() if c.get("playing")), "problem": self.problem,
         })
         self.publish(casts, part="casts")
-        self.publish(self.remembered, part="devices")
-        self.publish(self.nest, part="nest")
+        # A command changes these in place: published as they are, the host would compare them with themselves and send nothing.
+        self.publish(copy.deepcopy(self.remembered), part="devices")
+        self.publish(copy.deepcopy(self.nest), part="nest")
         self.publish(self.home, part="home")
 
     def _spawn(self, job):

@@ -10,6 +10,7 @@ The token only ever goes in the Authorization header, to the API address in the 
 
 import asyncio
 import json
+import math
 import os
 import re
 import subprocess
@@ -307,7 +308,7 @@ class GitHub(Plugin):
         self.rate_until = 0
         self.links, self.seen_ci, self.seen_reviews, self.seen_branches = {}, None, set(), {}
         self.pins = []
-        self.repo_list, self.repo_list_at = [], 0
+        self.repo_list, self.repo_list_at = [], -math.inf
         self.repo_cache = {}
         self.repo_targets = {}
         self.star_targets = self._repos()

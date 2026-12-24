@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, od {low}° do {high}°",
   "weather.weather_in_city_open_the_forecast": "Pogoda w: {city}, otwórz prognozę",
   "weather.weather_not_set_up": "Pogoda nieskonfigurowana",
+  "weather.no_forecast": "Brak prognozy",
+  "weather.no_forecast_hint": "Nie można jej teraz odczytać. DashHub sam spróbuje ponownie.",
   "weather.feels_like": "Odczuwalna",
   "weather.humidity": "Wilgotność",
   "weather.wind": "Wiatr",

@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, от {low}° до {high}°",
   "weather.weather_in_city_open_the_forecast": "Погода в {city}, открыть прогноз",
   "weather.weather_not_set_up": "Погода не настроена",
+  "weather.no_forecast": "Прогноза пока нет",
+  "weather.no_forecast_hint": "Сейчас его не удаётся получить. DashHub попробует снова сам.",
   "weather.feels_like": "Ощущается как",
   "weather.humidity": "Влажность",
   "weather.wind": "Ветер",

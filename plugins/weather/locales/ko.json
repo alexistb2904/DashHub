@@ -26,6 +26,8 @@
   "weather.city_low_to_high": "{city}, {low}°~{high}°",
   "weather.weather_in_city_open_the_forecast": "{city} 날씨, 예보 열기",
   "weather.weather_not_set_up": "날씨가 설정되지 않았어요",
+  "weather.no_forecast": "아직 예보가 없습니다",
+  "weather.no_forecast_hint": "지금은 읽을 수 없습니다. DashHub가 자동으로 다시 시도합니다.",
   "weather.feels_like": "체감 온도",
   "weather.humidity": "습도",
   "weather.wind": "바람",

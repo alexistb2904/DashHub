@@ -219,6 +219,12 @@ def test_memory():
     plugin.host.deck = shown("a")
     plugin._track()
     assert "#" not in plugin.client.topics, plugin.client.topics
+    plugin.host.mirror = type("Mirror", (), {"server_deck": {"pages": [{"widgets": [{"type": "mqtt.value", "source": "theirs/#"}]}]}})()
+    asyncio.run(plugin.poll())
+    assert "theirs/#" in plugin.client.topics, "the pages of the linked server change on their own"
+    plugin.host.mirror = None
+    asyncio.run(plugin.poll())
+    assert "theirs/#" not in plugin.client.topics, plugin.client.topics
     announce(plugin, "sensor/a", uniq_id="a", stat_t="a/s", junk="x" * 5000, dev={"name": "D", "junk": "y"})
     plugin._flush()
     say(plugin, "a/s", "1")

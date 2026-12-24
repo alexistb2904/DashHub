@@ -520,6 +520,6 @@ class Network(Plugin):
             raise errors[0] if errors else aiohttp.ClientError("nothing moved")
         return sustained(samples, WARMUP)
 
-    @action("speedtest", "network.test_the_connection_speed", icon="speed", short="network.speed_test", active="network_speed.running")
+    @action("speedtest", "network.test_the_connection_speed", icon="speed", active="network_speed.running")
     async def speedtest(self):
         self._start_speed(True)

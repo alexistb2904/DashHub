@@ -285,7 +285,7 @@ class Spotify(Plugin):
         self.cache, self.flight, self.saved, self.contexts = {}, {}, {}, {}
         self.rev = 0
         self.watched = None
-        self.seen = self.glance = 0
+        self.seen, self.glance = -math.inf, 0
         self.local = desktop.Desktop(lambda: self.host.state.get("media"), lambda: self.config.get("cli_path"))
 
     def status(self):

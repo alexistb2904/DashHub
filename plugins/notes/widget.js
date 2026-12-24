@@ -63,7 +63,7 @@ function Checklist({ w, list }) {
       <${Icon} name="plus" size=${22} />
     <//>`;
   if (!items.length) {
-    return html`<div class="nt nt-empty"><${Empty} icon="list" title=${t("notes.empty_list")} hint=${t("notes.add_hint")} />${adder}</div>`;
+    return html`<div class="nt nt-empty"><${Empty} icon="list" title=${w.list || t("notes.empty_list")} hint=${t("notes.add_hint")} />${adder}</div>`;
   }
   const toggle = (i, at) => {
     if (editing.value) return;
