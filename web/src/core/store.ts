@@ -113,7 +113,6 @@ export type Field = {
 	icons?: Record<string, string>;
 	recommend?: string;
 	programs?: boolean;
-	sets?: Record<string, Record<string, any>>;
 };
 export type Meta = {
 	id: string;
@@ -139,7 +138,6 @@ export type PluginInfo = {
 	category: string;
 	builtin: boolean;
 	system?: boolean;
-	experimental?: boolean;
 	version?: string | null;
 	enabled: boolean;
 	// Turned on on this PC. `enabled` is also true when only the server it shows runs it.

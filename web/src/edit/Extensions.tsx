@@ -189,7 +189,6 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 						{p.name}
 						{p.version && <span class="ext-version">v{p.version.replace(/^v/, "")}</span>}
 					</h3>
-					{p.experimental && <span class="tag ext-experimental">{t("editor.experimental")}</span>}
 					<p>{p.description}</p>
 				</div>
 				{p.id.startsWith("pc-") ? (
@@ -267,7 +266,6 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 			{(local || server.admin) && (
 				<section>
 					<h4>{t("editor.settings")}</h4>
-					{p.experimental && <p class="hint">{t("editor.experimental_hint")}</p>}
 					{local && guided && <DiscordGuide />}
 					{p.setup_help && !(local && p.id === "discord") && !here.some((f) => f.help === p.setup_help) && <p class="hint">{p.setup_help}</p>}
 					{!p.settings?.length ? (
@@ -374,10 +372,7 @@ function Row({ g, on, pick }: { g: Group; on: boolean; pick: (g: Group) => void 
 		<li>
 			<button type="button" data-ids={g.members.map((m) => m.id).join(" ")} aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)}>
 				<Icon name={p.icon} size={18} />
-				<span class="ext-name">
-					{p.name}
-					{p.experimental && <span class="tag ext-experimental">{t("editor.experimental")}</span>}
-				</span>
+				<span class="ext-name">{p.name}</span>
 				{p.enabled && p.status_level && p.status_level !== "ok" && <span class={`st-dot st-${p.status_level}`} role="img" aria-label={p.status ?? ""} />}
 				{relayedOf(p)?.needs_install && <span class="st-dot st-warn" role="img" aria-label={t("editor.ext_install_on_server")} />}
 				{!p.enabled && (
