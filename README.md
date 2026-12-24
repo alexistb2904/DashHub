@@ -74,6 +74,14 @@ Without the app, open the address DashHub shows in Chrome, Safari, Firefox or Ed
 
 DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen other agents through their hooks. When one that supports it asks for permission, the request shows on the screen and you allow or deny it there, without switching windows. Each session also shows its live diffs, and a tile tracks your usage limits. See [AI agents](docs/AI_AGENTS.md).
 
+### Lightweight clipping
+
+<img src="docs/media/christmas/clips.webp" alt="The Clips settings with the two screens to record on a small map, the shortcut and the notifications, next to a Nest Hub saying that 2 clips are saved" width="100%">
+
+Something great just happened in your game? Press a key on your screen, or a keyboard shortcut, and the last 30 seconds land in a folder as a video. Pick the screens to record on a small map, like in the Windows display settings, and each one gets its own file. Tap the notification, on the Nest Hub or on the PC, and the folder opens with the clip selected.
+
+The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. You don't need OBS or your graphics card's own app, and Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/INTEGRATIONS.md#clips).
+
 ### A page for each thing you do
 
 <img src="docs/media/christmas/discord.webp" alt="The Discord page on a Nest Hub: the voice channel, the channel messages, mic and output faders, and keys for mute, deafen and push to talk" width="360" align="right">
