@@ -76,6 +76,8 @@ class Soundboard(Plugin):
     category = "sound"
     system = True
     icon = "megaphone"
+    interval = 5
+    on_demand = True
     description = "soundboard.description"
     settings = [
         field("device", "soundboard.output", kind="remote", url=OUTPUTS + "mic", default="mic", quick=True, help="soundboard.output_help"),
@@ -84,6 +86,11 @@ class Soundboard(Plugin):
     ]
     presets = [button("soundboard.soundboard_sound", "megaphone", "soundboard.play", sound="", device="", volume=100, again="stop")]
 
+    widgets = [dict(type="soundboard.board", may=["soundboard.play"], label="soundboard.board", icon="megaphone", w=6, h=4, fields=[
+        field("sounds", "soundboard.sounds_shown", kind="remote", multi=True, url="/p/soundboard/sounds", help="soundboard.sounds_shown_help"),
+        field("volume", "soundboard.volume", kind="range", default=100, min=0, max=100, step=5, plus="soundboard.percent"),
+    ])]
+
     async def start(self):
         self.playing, self.cast = {}, set()
         self.folder_path().mkdir(parents=True, exist_ok=True)
@@ -91,6 +98,9 @@ class Soundboard(Plugin):
 
     async def stop(self):
         await self.stop_all()
+
+    async def poll(self):
+        self.publish([{"name": f.name, "label": f.stem} for f in self._files()], part="files")
 
     def folder_path(self):
         return Path(self.config.get("folder") or self.data_dir / "soundboard").expanduser()
@@ -166,6 +176,7 @@ class Soundboard(Plugin):
             raise web.HTTPBadGateway(text=self.t("soundboard.myinstants_unreachable"))
         self.folder_path().mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+        await self.poll()
         return web.json_response({"name": target.name})
 
     async def _rename(self, req):
@@ -178,6 +189,7 @@ class Soundboard(Plugin):
         if target != path:
             self._stop(path.name)
             path.rename(target)
+            await self.poll()
         return web.json_response({"name": target.name})
 
     async def _remove(self, req):
@@ -186,6 +198,7 @@ class Soundboard(Plugin):
         for path in paths:
             self._stop(path.name)
             path.unlink()
+        await self.poll()
         return web.json_response({"removed": len(paths)})
 
     async def _defaults(self):

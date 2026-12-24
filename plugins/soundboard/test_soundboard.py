@@ -110,6 +110,9 @@ async def main():
     assert outputs[0]["value"] == "" and [o["value"] for o in outputs[-3:]] == ["screens", "screen:192.168.1.130", "googlehome:kitchen"]
     assert not any(o["value"].startswith("screen") for o in __import__("json").loads((await plugin._outputs(type("R", (), {"query": {"first": "mic"}}))).text))
 
+    await plugin.poll()
+    assert host.state["soundboard_files"] == [{"name": "Clap.wav", "label": "Clap"}, {"name": "horn.mp3", "label": "horn"}]
+
     await plugin.play("horn.mp3", 50, device="screen:192.168.1.130")
     assert host.published == [("sound", {"url": "/p/soundboard/file?name=horn.mp3", "channel": "soundboard", "volume": 0.5}, ["192.168.1.130"])]
     assert [(s["device"]) for s in started] == ["headset"]

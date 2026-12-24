@@ -31,5 +31,10 @@
   "soundboard.too_big": "Questo suono è troppo grande (massimo 10 MB).",
   "soundboard.name_taken": "Esiste già un suono con questo nome.",
   "soundboard.only_the_sounds_folder_can_cast": "Solo i suoni della cartella dei suoni possono essere riprodotti su schermi e altoparlanti.",
-  "soundboard.this_output_is_not_available": "Questa uscita non è disponibile. Controlla che la sua estensione sia attiva."
+  "soundboard.this_output_is_not_available": "Questa uscita non è disponibile. Controlla che la sua estensione sia attiva.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Suoni mostrati",
+  "soundboard.sounds_shown_help": "Lascia vuoto per mostrare tutti i suoni della cartella dei suoni.",
+  "soundboard.no_sounds": "Ancora nessun suono",
+  "soundboard.add_sounds_hint": "Aggiungine dal PC: nell'editor apri Estensioni, poi Suono / Soundboard."
 }

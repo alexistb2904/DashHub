@@ -31,5 +31,10 @@
   "soundboard.too_big": "此声音太大（最大 10 MB）。",
   "soundboard.name_taken": "已有同名的声音。",
   "soundboard.only_the_sounds_folder_can_cast": "只有声音文件夹里的声音才能在屏幕和扬声器上播放。",
-  "soundboard.this_output_is_not_available": "此输出不可用。请检查它的扩展是否已开启。"
+  "soundboard.this_output_is_not_available": "此输出不可用。请检查它的扩展是否已开启。",
+  "soundboard.board": "音效板",
+  "soundboard.sounds_shown": "显示的声音",
+  "soundboard.sounds_shown_help": "留空则显示声音文件夹中的所有声音。",
+  "soundboard.no_sounds": "还没有声音",
+  "soundboard.add_sounds_hint": "在电脑上添加：在编辑器中打开“扩展”，然后打开“声音 / 音效板”。"
 }

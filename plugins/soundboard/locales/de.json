@@ -31,5 +31,10 @@
   "soundboard.too_big": "Dieser Sound ist zu groß (höchstens 10 MB).",
   "soundboard.name_taken": "Ein Sound hat schon diesen Namen.",
   "soundboard.only_the_sounds_folder_can_cast": "Nur Sounds aus dem Sound-Ordner lassen sich auf Bildschirmen und Lautsprechern abspielen.",
-  "soundboard.this_output_is_not_available": "Dieser Ausgang ist nicht verfügbar. Prüfe, ob seine Erweiterung aktiviert ist."
+  "soundboard.this_output_is_not_available": "Dieser Ausgang ist nicht verfügbar. Prüfe, ob seine Erweiterung aktiviert ist.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Angezeigte Sounds",
+  "soundboard.sounds_shown_help": "Leer lassen, um alle Sounds aus dem Sound-Ordner anzuzeigen.",
+  "soundboard.no_sounds": "Noch keine Sounds",
+  "soundboard.add_sounds_hint": "Füge am PC welche hinzu: Öffne im Editor die Erweiterungen und dann Sound / Soundboard."
 }

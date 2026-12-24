@@ -31,5 +31,10 @@
   "soundboard.too_big": "このサウンドは大きすぎます (最大 10 MB)。",
   "soundboard.name_taken": "この名前のサウンドはすでにあります。",
   "soundboard.only_the_sounds_folder_can_cast": "画面やスピーカーで再生できるのは、サウンドフォルダ内の音だけです。",
-  "soundboard.this_output_is_not_available": "この出力は利用できません。拡張機能がオンになっているか確認してください。"
+  "soundboard.this_output_is_not_available": "この出力は利用できません。拡張機能がオンになっているか確認してください。",
+  "soundboard.board": "サウンドボード",
+  "soundboard.sounds_shown": "表示するサウンド",
+  "soundboard.sounds_shown_help": "空のままにすると、サウンドフォルダ内のすべてのサウンドを表示します。",
+  "soundboard.no_sounds": "サウンドはまだありません",
+  "soundboard.add_sounds_hint": "PC で追加できます。エディターで「拡張機能」を開き、「サウンド / サウンドボード」を選んでください。"
 }

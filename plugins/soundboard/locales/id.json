@@ -31,5 +31,10 @@
   "soundboard.too_big": "Suara ini terlalu besar (maks. 10 MB).",
   "soundboard.name_taken": "Sudah ada suara dengan nama ini.",
   "soundboard.only_the_sounds_folder_can_cast": "Hanya suara dari folder suara yang bisa diputar di layar dan speaker.",
-  "soundboard.this_output_is_not_available": "Output ini tidak tersedia. Pastikan ekstensinya aktif."
+  "soundboard.this_output_is_not_available": "Output ini tidak tersedia. Pastikan ekstensinya aktif.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Suara yang ditampilkan",
+  "soundboard.sounds_shown_help": "Kosongkan untuk menampilkan semua suara di folder suara.",
+  "soundboard.no_sounds": "Belum ada suara",
+  "soundboard.add_sounds_hint": "Tambahkan di PC: di editor, buka Ekstensi, lalu Suara / Soundboard."
 }

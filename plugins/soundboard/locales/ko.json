@@ -31,5 +31,10 @@
   "soundboard.too_big": "소리가 너무 커요(최대 10MB).",
   "soundboard.name_taken": "같은 이름의 소리가 이미 있어요.",
   "soundboard.only_the_sounds_folder_can_cast": "사운드 폴더에 있는 소리만 화면과 스피커에서 재생할 수 있습니다.",
-  "soundboard.this_output_is_not_available": "이 출력은 사용할 수 없습니다. 확장 기능이 켜져 있는지 확인하세요."
+  "soundboard.this_output_is_not_available": "이 출력은 사용할 수 없습니다. 확장 기능이 켜져 있는지 확인하세요.",
+  "soundboard.board": "사운드보드",
+  "soundboard.sounds_shown": "표시할 사운드",
+  "soundboard.sounds_shown_help": "비워 두면 사운드 폴더의 모든 사운드를 표시합니다.",
+  "soundboard.no_sounds": "아직 사운드가 없습니다",
+  "soundboard.add_sounds_hint": "PC에서 추가하세요. 편집기에서 확장 프로그램을 연 다음 사운드 / 사운드보드을(를) 여세요."
 }

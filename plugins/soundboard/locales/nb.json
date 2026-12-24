@@ -31,5 +31,10 @@
   "soundboard.too_big": "Denne lyden er for stor (10 MB på det meste).",
   "soundboard.name_taken": "En lyd har allerede dette navnet.",
   "soundboard.only_the_sounds_folder_can_cast": "Bare lyder fra lydmappen kan spilles av på skjermer og høyttalere.",
-  "soundboard.this_output_is_not_available": "Denne utgangen er ikke tilgjengelig. Sjekk at utvidelsen er slått på."
+  "soundboard.this_output_is_not_available": "Denne utgangen er ikke tilgjengelig. Sjekk at utvidelsen er slått på.",
+  "soundboard.board": "Lydplanke",
+  "soundboard.sounds_shown": "Lyder som vises",
+  "soundboard.sounds_shown_help": "La stå tomt for å vise alle lydene i lydmappen.",
+  "soundboard.no_sounds": "Ingen lyder ennå",
+  "soundboard.add_sounds_hint": "Legg til noen på PC-en: åpne Utvidelser i redigeringen, og deretter Lyd / Lydbrett."
 }

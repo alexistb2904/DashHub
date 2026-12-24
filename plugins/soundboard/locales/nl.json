@@ -31,5 +31,10 @@
   "soundboard.too_big": "Dit geluid is te groot (max. 10 MB).",
   "soundboard.name_taken": "Er is al een geluid met deze naam.",
   "soundboard.only_the_sounds_folder_can_cast": "Alleen geluiden uit de geluidenmap kunnen op schermen en luidsprekers worden afgespeeld.",
-  "soundboard.this_output_is_not_available": "Deze uitvoer is niet beschikbaar. Controleer of de extensie aanstaat."
+  "soundboard.this_output_is_not_available": "Deze uitvoer is niet beschikbaar. Controleer of de extensie aanstaat.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Getoonde geluiden",
+  "soundboard.sounds_shown_help": "Laat leeg om alle geluiden uit de geluidenmap te tonen.",
+  "soundboard.no_sounds": "Nog geen geluiden",
+  "soundboard.add_sounds_hint": "Voeg ze toe op de pc: open in de editor Extensies en dan Geluid / Soundboard."
 }

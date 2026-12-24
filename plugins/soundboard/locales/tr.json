@@ -31,5 +31,10 @@
   "soundboard.too_big": "Bu ses çok büyük (en fazla 10 MB).",
   "soundboard.name_taken": "Bu adda zaten bir ses var.",
   "soundboard.only_the_sounds_folder_can_cast": "Ekranlarda ve hoparlörlerde yalnızca ses klasöründeki sesler çalınabilir.",
-  "soundboard.this_output_is_not_available": "Bu çıkış kullanılamıyor. Uzantısının açık olduğunu kontrol et."
+  "soundboard.this_output_is_not_available": "Bu çıkış kullanılamıyor. Uzantısının açık olduğunu kontrol et.",
+  "soundboard.board": "Ses panosu",
+  "soundboard.sounds_shown": "Gösterilen sesler",
+  "soundboard.sounds_shown_help": "Ses klasöründeki tüm sesleri göstermek için boş bırak.",
+  "soundboard.no_sounds": "Henüz ses yok",
+  "soundboard.add_sounds_hint": "Bilgisayarda ekle: düzenleyicide Uzantılar'ı, ardından Ses / Ses panosu öğesini aç."
 }

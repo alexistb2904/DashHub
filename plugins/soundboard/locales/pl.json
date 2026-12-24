@@ -31,5 +31,10 @@
   "soundboard.too_big": "Ten dźwięk jest za duży (maks. 10 MB).",
   "soundboard.name_taken": "Dźwięk o tej nazwie już istnieje.",
   "soundboard.only_the_sounds_folder_can_cast": "Na ekranach i głośnikach można odtwarzać tylko dźwięki z folderu dźwięków.",
-  "soundboard.this_output_is_not_available": "To wyjście jest niedostępne. Sprawdź, czy jego rozszerzenie jest włączone."
+  "soundboard.this_output_is_not_available": "To wyjście jest niedostępne. Sprawdź, czy jego rozszerzenie jest włączone.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Wyświetlane dźwięki",
+  "soundboard.sounds_shown_help": "Pozostaw puste, aby pokazać wszystkie dźwięki z folderu dźwięków.",
+  "soundboard.no_sounds": "Nie ma jeszcze dźwięków",
+  "soundboard.add_sounds_hint": "Dodaj je na komputerze: w edytorze otwórz Rozszerzenia, a potem Dźwięk / Soundboard."
 }

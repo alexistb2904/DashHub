@@ -31,5 +31,10 @@
   "soundboard.too_big": "Этот звук слишком большой (не больше 10 МБ).",
   "soundboard.name_taken": "Звук с таким названием уже есть.",
   "soundboard.only_the_sounds_folder_can_cast": "На экранах и колонках можно проигрывать только звуки из папки со звуками.",
-  "soundboard.this_output_is_not_available": "Этот выход недоступен. Проверь, что его расширение включено."
+  "soundboard.this_output_is_not_available": "Этот выход недоступен. Проверь, что его расширение включено.",
+  "soundboard.board": "Звуковая панель",
+  "soundboard.sounds_shown": "Показываемые звуки",
+  "soundboard.sounds_shown_help": "Оставьте пустым, чтобы показать все звуки из папки звуков.",
+  "soundboard.no_sounds": "Звуков пока нет",
+  "soundboard.add_sounds_hint": "Добавьте их на ПК: в редакторе откройте «Расширения», затем «Звук / Звуковая панель»."
 }

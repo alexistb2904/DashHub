@@ -31,5 +31,10 @@
   "soundboard.too_big": "This sound is too big (10 MB at most).",
   "soundboard.name_taken": "A sound already has this name.",
   "soundboard.only_the_sounds_folder_can_cast": "Only sounds from the sounds folder can play on screens and speakers.",
-  "soundboard.this_output_is_not_available": "This output isn't available. Check that its extension is on."
+  "soundboard.this_output_is_not_available": "This output isn't available. Check that its extension is on.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Sounds shown",
+  "soundboard.sounds_shown_help": "Leave empty to show every sound in the sounds folder.",
+  "soundboard.no_sounds": "No sounds yet",
+  "soundboard.add_sounds_hint": "Add some on the PC: in the editor, open Extensions, then Sound / Soundboard."
 }

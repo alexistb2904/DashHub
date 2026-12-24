@@ -31,5 +31,10 @@
   "soundboard.too_big": "Este som é grande demais (no máximo 10 MB).",
   "soundboard.name_taken": "Já existe um som com este nome.",
   "soundboard.only_the_sounds_folder_can_cast": "Só os sons da pasta de sons podem tocar em ecrãs e colunas.",
-  "soundboard.this_output_is_not_available": "Esta saída não está disponível. Verifica se a extensão dela está ativada."
+  "soundboard.this_output_is_not_available": "Esta saída não está disponível. Verifica se a extensão dela está ativada.",
+  "soundboard.board": "Soundboard",
+  "soundboard.sounds_shown": "Sons mostrados",
+  "soundboard.sounds_shown_help": "Deixe vazio para mostrar todos os sons da pasta de sons.",
+  "soundboard.no_sounds": "Nenhum som ainda",
+  "soundboard.add_sounds_hint": "Adicione alguns no PC: no editor, abra Extensões e depois Som / Soundboard."
 }
