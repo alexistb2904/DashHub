@@ -26,6 +26,8 @@ Use what you already know about them: their job, the apps they use, games, music
 
 Then plan two to five pages around their day, for example a home page, a work page and a stream or game page. Every widget should earn its place: a small screen with fewer, larger items beats a crowded one.
 
+If they want more than that, plan several profiles of two to six pages each (work, games, voice chat, music, night), each with the trigger that brings it up at the right time. A file holds one profile, so write one file per profile.
+
 ### 2. Find out what this DashHub offers
 
 **If you can run commands on the user's PC**, read the live catalog instead of trusting the lists below:
@@ -34,8 +36,9 @@ Then plan two to five pages around their day, for example a home page, a work pa
    - Windows: `%APPDATA%\com.dashhub.desktop\settings.json`
    - Linux: `~/.local/share/com.dashhub.desktop/settings.json`
    - macOS: `~/Library/Application Support/com.dashhub.desktop/settings.json`
-2. `GET http://127.0.0.1:<port>/api/manifest`. Each entry in `plugins` has `enabled`, and for enabled extensions its `widgets`, `actions` and `controls`, each with its `fields`. Use only those.
+2. `GET http://127.0.0.1:<port>/api/manifest`. Each entry in `plugins` has `enabled`, and for enabled extensions its `widgets`, `actions` and `controls`, each with its `fields`. Use only those. `status` tells when an extension is on but not set up or not connected: leave its widgets out, or tell the user what is missing.
 3. `GET http://127.0.0.1:<port>/api/admin/export` returns the user's current pages as a profile file. Read it to see what they already have, and reuse the exact values it holds (scene names, Discord channels, Home Assistant entities, app paths).
+4. `GET http://127.0.0.1:<port>/api/events` streams the live state, one `state` event after another. Read the first few seconds, then close it. Check there that every path you use in a condition exists: a path with a typo never fails, it only stays false.
 
 **If you can't**, use the catalog in section 5 and tell the user which extensions the profile needs. They turn them on in **Editor → Extensions**.
 
@@ -53,10 +56,19 @@ Then plan two to five pages around their day, for example a home page, a work pa
 }
 ```
 
-- `profile.trigger`: `manual` (the user picks it on the screen), `foreground` (shown while one of `apps` is in front), `fullscreen` (that app is in front and fullscreen) or `launch` (switches when one of `apps` starts). `apps` are process names such as `obs64.exe`, `code.exe`, `steam.exe`, `spotify`.
+- `profile.trigger` says when the profile comes up:
+  - `manual`: the user picks it on the screen.
+  - `foreground`: while one of `apps` is in front. `apps` are process names such as `obs64.exe`, `code.exe`, `steam.exe`, `spotify`.
+  - `fullscreen`: while one of `apps` is in front and fullscreen. `"anyFullscreen": true` takes any fullscreen app, except those in `exclude`.
+  - `launch`: when one of `apps` starts.
+  - `state`: while `when` is true, such as `"when": { "conds": [{ "path": "games.playing", "op": "true" }], "join": "and" }`. `hold` (seconds, up to 3600) keeps the profile that long after it stops, so a quick look at another window does not switch the screen.
+  - `hours`: from `from` to `to`, such as `"from": "22:00", "to": "07:00"`, on the days in `days` (1 is Monday, empty for every day).
+- An app in front wins over `state`, and `state` wins over `hours`. Between two profiles of the same kind, the first in the user's list wins. When they already have a profile with the same trigger, say so: theirs keeps coming up until they move the new one above it.
+- `profile.only` (conditions, written like `when`) limits any trigger. `profile.defaultPage` is the id of the page to open on, else the first one.
 - At most 30 pages and 400 widgets in one file.
 - Ids can be any short text. Import gives every page, widget and sequence a new id, so only `flow.call` → sequence ids need to match inside the file.
-- `flow.page` with a page id won't survive import. Use `"page": "next"` or `"page": "prev"`.
+- `flow.page` with a page id and `flow.profile_on` with a profile id won't survive import. Use `"page": "next"` or `"page": "prev"`.
+- A profile file can't hold automations: import ignores them. Describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**.
 
 ### 4. The grid
 
@@ -87,85 +99,302 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 
 | type | default size | main fields |
 |---|---|---|
-| `button` | 2 × 2 | `label`, `icon`, `iconOn`, `iconSize` (s, m, l, fill), `iconFit` (cover or contain, for a fill image), `bg`, `bgOn`, `textColorOn`, `iconColorOn` (colors while on, else `textColor` and `iconColor`), `actions`, `holdActions`, `doubleActions`, `rules`, `cycle` |
-| `slider` | 2 × 6 | `control` (see controls below), `label`, `icon`, `design` (fill, glass, rail, seg), `direction` (auto, v, h), `showValue`, `swipePages` (vertical only, default true: a sideways swipe changes page instead of moving the slider) |
-| `clock` | 4 × 2 | `design` (digital, analog, hour, words, binary), `zone` (an IANA time zone such as `Asia/Tokyo`, empty for local time), `label`, `seconds`, `date`, `hours` (24, 12) |
+| `button` | 2 × 2 | `label`, `labels` (up to 4 texts, each `text`, `pos`, `size`, `color`), `icon`, `iconOn`, `iconSize` (s, m, l, fill), `iconFit` (cover or contain, for a fill image), `bgOn`, `textColorOn`, `iconColorOn` (colors while on), `actions`, `holdActions`, `holdTime` (0.3 to 3 seconds), `doubleActions`, `holdSlider` (a control to drag after a long press, see section 6), `confirm`, `holdConfirm`, `doubleConfirm` (none, tap, pin), `rules`, `cycle` |
+| `slider` | 2 × 6 | `control` (see section 6), `label`, `icon`, `design` (fill, glass, rail, seg), `direction` (auto, v, h), `showValue`, `swipePages` (vertical only, default true: a sideways swipe changes page instead of moving the slider) |
+| `stack` | 4 × 4 | `mode` (swipe, rotate, first), `every` (seconds, for rotate), `children` (see section 7) |
+| `clock` | 4 × 2 | `design` (digital, analog, hour, words, binary), `zone` (an IANA time zone such as `Asia/Tokyo`, empty for local time), `label`, `seconds`, `date`, `hours` (24, 12, empty for the general setting) |
 | `worldclock` | 4 × 4 | `zones` (a list of IANA time zones), `hours` (24, 12) |
-| `timer` | 4 × 2 | `label`, `mode` (down, up), `minutes` |
+| `timer` | 4 × 2 | `label`, `mode` (down, up, date), `minutes`, `until` (for date), `startSound`, `sound` |
+| `pomodoro` | 4 × 2 | `work`, `rest`, `long` (minutes), `rounds`, `sound` |
 | `value` | 2 × 2 | `label`, `icon`, `text` (with variables, `{system.cpu} %`), `fit` |
 | `gauge` | 4 × 2 | `label`, `path`, `max`, `unit`, `alert` |
 | `graph` | 4 × 2 | `label`, `path`, `max`, `unit` |
+| `goal` | 4 × 2 | `label`, `icon`, `path`, `goal`, `format`, `unit` |
+| `stat` | 4 × 2 | `label`, `icon`, `path`, `format` (compact, full, percent, duration), `unit`, `compare` (a path), `invert`, `trend` (the path of a list), `trendKey` |
+| `linechart` | 8 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `names`, `area`, `format`, `unit` |
+| `barchart` | 6 × 4 | `label`, `icon`, `path` (a list), `labelKey`, `valueKey`, `max`, `format`, `unit` |
+| `piechart` | 6 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `donut`, `format` |
+| `ranking`, `funnel` | 4 × 4 | `label`, `path` (a list), `labelKey`, `valueKey`, `max`, `share`, `format`, `unit` |
+| `heatmap` | 8 × 3 | `label`, `icon`, `path` (a list), `labelKey` (the date), `valueKey`, `weeks`, `format`, `unit` |
 | `rings` | 4 × 2 | `metrics` (list of cpu, ram, gpu, vram, disk, net, swap), `design` (ring, card) |
 | `text` | 4 × 2 | `text`, `size` (s, m, l), `align` (left, center) |
 | `web` | 6 × 4 | `url`, `zoom`, `reload` (minutes), `interactive` |
+| `html` | 4 × 4 | `html`, `paths` (the readings it uses), `transparent`. How to write one: [docs/ai/custom-html-widget.md](docs/ai/custom-html-widget.md) |
 | `gallery` | 4 × 4 | `photos` (a list of photo names), `design` (slideshow, single, grid, carousel), `every` (seconds, 3 to 120), `effect` (fade, slide, zoom), `fit` (cover, contain), `shuffle` |
+| `video` | 4 × 3 | `source` (videos, folder), `videos`, `folder`, `design` (one, playlist), `fit` (cover, contain), `shuffle`, `sound` |
 
-Every widget also takes `bg` (a background color such as `#1c3f6e`), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (colors such as `#ffffff`, left out for automatic), `textSize` (s, m, l, xl) and `showWhen` (a condition, see section 7).
+Every widget also takes `bg` (a background color such as `#1c3f6e`), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (left out for automatic), `textSize` (s, m, l, xl), `opacity` (0.3 to 1), `corners`, `looks` and `showWhen` (both in section 7).
+
+Leave the colors out by default: the user's theme already sets them. Keep `bg` for the one or two main keys of a page, and for a state worth noticing.
 
 A photo name is what `POST /api/admin/photo` answers for the image sent as the raw body, such as `3f2a9c0e1b7d4a6f8e2c5b19.webp`. The deck only keeps names, never the image itself. `theme.image` and `theme.dim` put a photo behind every page.
 
-**Extension widgets** (only when the extension is on):
+**Extension widgets** (only when the extension is on). The part before the dot is the extension:
 
-| type | size | needs | fields |
-|---|---|---|---|
-| `system.stats` | 4 × 2 | built in | `metrics` |
-| `media.player` | 8 × 4 | media | `design` (ambient, vinyl, classic, cover, minimal, bar, art), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop) |
-| `media.lyrics` | 6 × 4 | media | `style` |
-| `spotify.player` | 8 × 4 | spotify | same as `media.player` |
-| `weather.now` | 4 × 2 | weather | `expand` |
-| `battery.list` | 4 × 4 | battery | |
-| `notifications.list` | 6 × 4 | notifications | |
-| `agents.sessions` | 6 × 4 | agents | `only` (all, claude, codex, copilot, gemini, cursor, muse, antigravity, opencode, amp, hermes), `expand` |
-| `agents.usage` | 4 × 4 | agents | |
-| `discord.voice` | 6 × 6 | discord | `compact` |
-| `habits.calendar` | 11 × 6 | habits | |
-| `habits.today` | 5 × 6 | habits | |
-| `habits.habit` | 4 × 4 | habits | `habit` (the habit's name in lower case), `icon` |
-| `discord.channel` | 6 × 6 | discord | `guild`, `channels`, `rotate`, `every`, `media` |
-| `network.monitor` | 4 × 4 | network | |
-| `obs.scenes`, `obs.status` | 8 × 4, 6 × 4 | obs | |
-| `obs.mixer`, `obs.monitor`, `obs.events` | 8 × 6, 8 × 6, 6 × 6 | obs | `inputs`, `view` (program, preview, source) |
-| `streamlabs.scenes`, `streamlabs.status`, `streamlabs.mixer`, `streamlabs.events` | 8 × 4, 6 × 4, 8 × 6, 6 × 6 | streamlabs | |
-| `twitch.events`, `twitch.chat` | 6 × 4, 6 × 6 | twitch | |
-| `homeassistant.entity` | 2 × 2 | homeassistant | `entity`, `name`, `icon`, `tap` (auto, toggle, sheet, none) |
-| `homeassistant.player`, `.thermostat`, `.camera`, `.room`, `.todo`, `.activity` | 8 × 4, 4 × 2, 4 × 4, 4 × 4, 4 × 4, 4 × 4 | homeassistant | `entity` or `area` |
+| type | size | fields |
+|---|---|---|
+| `windows.mixer` | 6 × 6 |  |
+| `windows.open_windows` | 6 × 6 |  |
+| `system.stats` | 4 × 2 | `metrics` |
+| `system.top` | 4 × 4 | `sort` (cpu, ram), `rows` |
+| `system.cores` | 4 × 2 |  |
+| `adblock.stats` | 4 × 4 | `minutes` |
+| `agents.sessions` | 6 × 4 | `only` |
+| `agents.usage` | 4 × 4 | `cost` |
+| `arr.upcoming` | 8 × 4 | `what` (sonarr, radarr), `layout` (posters, list, week) |
+| `arr.queue` | 6 × 4 | `what` (sonarr, radarr) |
+| `arr.recent` | 8 × 4 | `what` (sonarr, radarr), `layout` (posters, list) |
+| `arr.missing` | 6 × 4 | `what` (sonarr, radarr) |
+| `arr.health` | 4 × 2 |  |
+| `battery.list` | 4 × 4 |  |
+| `calendar.agenda` | 4 × 4 | `calendar`, `location` |
+| `calendar.next` | 4 × 2 | `calendar` |
+| `calendar.month` | 4 × 4 | `calendar` |
+| `discord.voice` | 6 × 6 | `design` (list, grid, spotlight, faces), `names` |
+| `discord.channel` | 6 × 6 | `call`, `guild`, `channels`, `rotate`, `every`, `design` (list, cozy, compact, latest), `media` |
+| `discord.controls` | 6 × 3 | `camera`, `share` |
+| `discord.lobby` | 6 × 6 | `guild`, `favorites`, `hide_empty` |
+| `discord.soundboard` | 6 × 4 | `sounds` |
+| `docker.containers` | 6 × 4 | `only_running` |
+| `games.library` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `show` (new, recent, forgotten, solo, multi, coop, controller), `order` (name, playtime, size), `launcher`, `mine`, `libraries`, `games` |
+| `games.programs` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `libraries` |
+| `games.continue` | 8 × 4 | `launcher` |
+| `games.free` | 8 × 4 | `next` |
+| `games.random` | 2 × 2 | `show` (new, recent, forgotten, solo, multi, coop, controller), `launcher` |
+| `games.steam_store` | 8 × 4 | `list` (new, top, specials, coming), `hide_owned` |
+| `games.discover` | 4 × 4 |  |
+| `games.stats` | 8 × 4 | `launcher` |
+| `steam.friends` | 4 × 4 | `offline` |
+| `gameservers.status` | 4 × 4 | `server` |
+| `gamestate.hud` | 4 × 2 |  |
+| `github.prs` | 4 × 4 | `show` (both, mine, review, issues, all), `drafts`, `repo` |
+| `github.stars` | 4 × 2 | `repository` |
+| `github.repository` | 6 × 4 | `repository`, `feed` (actions, commits, pulls, issues, releases), `active_only` |
+| `github.ci` | 6 × 4 | `repos`, `failing_only` |
+| `github.inbox` | 6 × 4 | `participating` |
+| `github.activity` | 8 × 3 |  |
+| `gitlab.pipelines` | 6 × 5 | `projects`, `show` (main, mine), `failing_only` |
+| `gitlab.merges` | 5 × 5 | `show` (both, review, mine), `drafts` |
+| `gitlab.todos` | 5 × 5 |  |
+| `gitlab.issues` | 5 × 4 |  |
+| `googlehome.player` | 8 × 4 | `device`, the fields of `media.player` |
+| `googlehome.speakers` | 4 × 4 | `devices` |
+| `googlehome.device` | 2 × 2 | `device`, `kind` (light, plug, fan, blind, thermostat, tv, speaker, vacuum, lock, garage, scene), `name`, `icon`, `dim`, `color`, `modes` |
+| `googlehome.room` | 4 × 4 | `room`, `name`, `devices`, `color` |
+| `googlehome.thermostat` | 4 × 2 | `nest`, `device`, `name`, `modes` |
+| `googlehome.home` | 8 × 4 | `rooms` |
+| `googlehome.lights` | 4 × 4 | `area`, `things`, `name` |
+| `googlehome.covers` | 4 × 4 | `area`, `things`, `name` |
+| `googlehome.scenes` | 4 × 2 | `things` |
+| `googlehome.remote` | 4 × 4 | `thing`, `name` |
+| `googlehome.assistant` | 4 × 4 | `quick`, `broadcast` |
+| `grafana.dashboard` | 10 × 8 | `dashboard`, `vars`, `range` (now-15m, now-1h, now-3h, now-6h, now-24h, now-7d, now-30d, now/d), `every` (10, 30, 60, 300) |
+| `grafana.panel` | 6 × 4 | `dashboard`, `panel`, `label`, `vars`, `range` (now-15m, now-1h, now-3h, now-6h, now-24h, now-7d, now-30d, now/d), `every` (10, 30, 60, 300) |
+| `grafana.alerts` | 4 × 4 |  |
+| `grafana.value` | 3 × 2 | `dashboard`, `panel`, `reading`, `label`, `vars`, `range` (now-15m, now-1h, now-3h, now-6h, now-24h, now-7d, now-30d, now/d), `every` (10, 30, 60, 300) |
+| `grafana.rules` | 4 × 4 | `rules` |
+| `habits.calendar` | 11 × 6 |  |
+| `habits.today` | 5 × 6 |  |
+| `habits.habit` | 4 × 4 | `habit`, `icon` |
+| `homeassistant.player` | 8 × 4 | `entity`, the fields of `media.player` |
+| `homeassistant.entity` | 2 × 2 | `entity`, `name`, `icon`, `tap` (auto, toggle, sheet, none) |
+| `homeassistant.thermostat` | 4 × 2 | `entity`, `name` |
+| `homeassistant.graph` | 4 × 2 | `entity`, `hours` (3, 12, 24, 168), `name` |
+| `homeassistant.camera` | 4 × 4 | `entity`, `every` |
+| `homeassistant.room` | 4 × 4 | `area`, `name`, `devices`, `slider`, `color` |
+| `homeassistant.home` | 8 × 4 | `rooms`, `summary`, `motion` |
+| `homeassistant.lights` | 4 × 4 | `area`, `entities`, `name` |
+| `homeassistant.covers` | 4 × 4 | `area`, `entities`, `name`, `slider` |
+| `homeassistant.sensors` | 4 × 3 | `area`, `entities`, `name` |
+| `homeassistant.scenes` | 4 × 2 | `area`, `entities` |
+| `homeassistant.remote` | 4 × 4 | `entity`, `name` |
+| `homeassistant.alarm` | 4 × 3 | `entity`, `name` |
+| `homeassistant.energy` | 4 × 4 | `entities`, `name` |
+| `homeassistant.todo` | 4 × 4 | `entity`, `name`, `add`, `done` |
+| `homeassistant.activity` | 4 × 4 |  |
+| `jellyfin.now` | 6 × 3 | `controls`, `poster` |
+| `jellyfin.shelf` | 8 × 4 | `list` (resume, latest), `titles` |
+| `jira.issues` | 6 × 4 | `source` |
+| `jira.sprint` | 6 × 4 | `board`, `mine` |
+| `kick.live` | 6 × 4 | `trend` |
+| `kick.events` | 6 × 4 |  |
+| `kick.chat` | 6 × 6 | `write` |
+| `kodi.player` | 8 × 4 | the fields of `media.player` |
+| `lights.list` | 4 × 4 | `title`, `lights` |
+| `linear.issues` | 6 × 4 | `source` |
+| `linear.cycle` | 6 × 4 | `team`, `mine` |
+| `linear.inbox` | 6 × 4 | `unread` |
+| `mail.unread` | 2 × 2 | `account` (all, 1, 2, 3), `breakdown` |
+| `markets.watch` | 4 × 2 | `assets` |
+| `media.player` | 8 × 4 | `design` (ambient, vinyl, classic, cover, minimal, bar, art), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic) |
+| `media.lyrics` | 6 × 4 | `style` (fill, glow, karaoke, pop, dynamic) |
+| `meetings.controls` | 6 × 4 | `app` (auto, teams, zoom, meet) |
+| `mqtt.value` | 4 × 4 | `source`, `path`, `unit`, `name`, `graph` |
+| `mqtt.devices` | 6 × 6 | `group`, `devices`, `name` |
+| `mqtt.device` | 2 × 2 | `device`, `name` |
+| `nas.overview` | 4 × 4 | `unit` |
+| `nas.volumes` | 4 × 2 | `unit` |
+| `nas.disks` | 4 × 2 | `unit` |
+| `network.monitor` | 4 × 4 | `targets` |
+| `network.latency` | 2 × 2 | `target` |
+| `network.loss` | 2 × 2 | `target` |
+| `network.speed` | 4 × 3 |  |
+| `network.service` | 4 × 1 | `target`, `title`, `note`, `icon` |
+| `notes.list` | 4 × 4 | `list`, `show` (checklist, note) |
+| `notifications.list` | 6 × 4 |  |
+| `obs.scenes` | 8 × 4 |  |
+| `obs.status` | 6 × 4 |  |
+| `obs.mixer` | 8 × 6 | `inputs` |
+| `obs.monitor` | 8 × 6 | `view` (program, preview, source), `source`, `every` (live, 0.5, 1, 2, 5), `fps` (10, 15, 30, 60), `resolution` (auto, 854, 1280, 1920) |
+| `obs.events` | 6 × 6 |  |
+| `plex.player` | 8 × 4 | `player`, the fields of `media.player` |
+| `presentation.remote` | 6 × 4 | `minutes` |
+| `printers.status` | 4 × 4 | `printer` (1, 2, 3), `file`, `temps` |
+| `proxmox.guests` | 6 × 4 | `only_running` |
+| `push.value` | 4 × 2 | `key`, `caption`, `style` (value, gauge, chart, list), `stale` |
+| `radio.stations` | 4 × 4 |  |
+| `reminders.list` | 4 × 4 | `done`, `add`, `snooze` |
+| `rss.list` | 6 × 6 | `feed`, `source` |
+| `sensors.reading` | 4 × 2 | `sensor` |
+| `simracing.dash` | 12 × 8 | `design` (digital, race, analog, arc), `big` (gear, speed), `dial` (both, rpm, speed), `top`, `slot1`, `slot2`, `slot3`, `slot4`, `slot5`, `slot6`, `slot7`, `slot8`, `slot9` |
+| `simracing.map` | 8 × 8 | `design` (full, follow, ring, strip, minimal), `who` (all, class, near), `label` (position, number, short, none), `paint` (simracing_sectors, simracing_live.speed, simracing_live.delta), `up` (heading, north) |
+| `simracing.relative` | 6 × 6 | `design` (near, order), `who` (all, class) |
+| `simracing.radar` | 4 × 4 | `range` |
+| `simracing.flag` | 4 × 2 |  |
+| `simracing.tyres` | 4 × 4 | `cold`, `hot` |
+| `simracing.fuel` | 4 × 4 |  |
+| `simracing.sectors` | 6 × 4 |  |
+| `simracing.laps` | 4 × 4 |  |
+| `simracing.stint` | 6 × 4 |  |
+| `slack.mentions` | 4 × 4 | `dms`, `text`, `channel` |
+| `sonos.player` | 8 × 4 | `room`, the fields of `media.player` |
+| `sonos.rooms` | 4 × 4 | `rooms` |
+| `soundboard.board` | 6 × 4 | `sounds`, `volume` |
+| `spotify.player` | 8 × 4 | `controls`, `details`, `design` (ambient, classic, minimal, bar, art), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic) |
+| `spotify.library` | 8 × 4 | `view` (playlists, tracks, albums, artists, shows, recent, top_tracks, top_artists, playlist), `playlist`, `range` (short_term, medium_term, long_term), `layout` (grid, list, shelf), `titles` |
+| `spotify.search` | 8 × 5 | `types` |
+| `spotify.queue` | 4 × 4 | `design` (list, next) |
+| `spotify.devices` | 4 × 4 | `volume` |
+| `spotify.jam` | 4 × 4 | `code` |
+| `spotify.taste` | 6 × 4 |  |
+| `spotify.about` | 6 × 5 | `bio` |
+| `streamerbot.events` | 6 × 6 |  |
+| `streamlabs.scenes` | 8 × 4 |  |
+| `streamlabs.status` | 6 × 4 |  |
+| `streamlabs.mixer` | 8 × 6 | `inputs` |
+| `streamlabs.monitor` | 8 × 6 | `every` (live, 0.5, 1, 2, 5), `fps` (10, 15, 30, 60), `resolution` (auto, 854, 1280, 1920) |
+| `streamlabs.events` | 6 × 6 |  |
+| `tailscale.devices` | 4 × 4 | `only_online` |
+| `todoist.tasks` | 4 × 5 | `view` (today, upcoming, project, filter), `project`, `filter`, `where`, `add` |
+| `todoist.next` | 4 × 2 | `view` (today, upcoming, project, filter), `project`, `filter` |
+| `torrents.downloads` | 6 × 4 | `buttons`, `finished` |
+| `trello.board` | 4 × 4 | `board`, `labels`, `where` |
+| `twitch.live` | 6 × 4 | `trend` |
+| `twitch.events` | 6 × 4 |  |
+| `twitch.chat` | 6 × 6 | `write` |
+| `uptimekuma.status` | 4 × 4 | `only_down` |
+| `weather.now` | 4 × 2 |  |
+| `weather.hours` | 8 × 2 | `rain` |
+| `weather.days` | 4 × 4 |  |
+| `weather.details` | 4 × 4 | `metrics` |
+| `weather.wind` | 2 × 2 |  |
+| `weather.sun` | 4 × 2 |  |
+| `weather.moon` | 2 × 2 |  |
+| `weather.rain` | 4 × 2 |  |
+| `weather.air` | 4 × 2 | `index` (eu, us), `pollen` |
+| `weather.place` | 4 × 2 |  |
+| `websites.status` | 4 × 4 | `site`, `only_down`, `graph` |
+| `wled.strip` | 6 × 4 | `light`, `title`, `live`, `presets` |
+| `wled.lights` | 6 × 4 | `title`, `lights` |
+| `youtube.live` | 6 × 4 | `trend` |
+| `youtube.chat` | 6 × 6 | `write` |
+| `activity.summary` | 4 × 2 | `report`, `period` (day, week, month, year), `display` (stat, linechart, barchart, piechart, ranking, heatmap, goal, gauge), `app`, `category`, `project`, `language`, `game`, `label` |
+| `activity.current` | 4 × 2 | `report` (current_activity, current_project, current_game), `label` |
+| `activity.timeline` | 8 × 4 | `app`, `category`, `project`, `language`, `game`, `label` |
+
+The reports of `activity.summary`: screen, categories, applications, history, trends, heatmap, daily_goal, weekly_goal, presence, away, day_bounds, active_vs_idle, app_time, category_time, sessions, streak, longest, daily_average, productivity, coding, coding_history, coding_heatmap, languages, projects, editors, branches, coding_goal, coding_streak, coding_average, ai_assistance, ai_real, ai_history, agents, ai_lines, ai_edits, ai_vs_human, hours, development_sessions, project_time, language_time, gaming, games, gaming_breakdown, gaming_history, gaming_heatmap, gaming_limit, gaming_longest, gaming_vs_work, game_time, gaming_sessions, gaming_average.
+
+Some fields hold a list picked from the user's own setup, such as `channels` of `discord.channel` or `entities` of `homeassistant.lights`. Write each item as an object, with the value and the name to show: `[{ "value": "1578777260108947656", "label": "general" }]`. A list of bare ids can leave the widget stuck on loading. The exceptions are `metrics`, `zones`, `types`, `controls` and `details`, which are lists of plain words.
 
 ### 6. Action catalog
 
 A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 
-**Flow** (built in): `flow.call` (`sequence`), `flow.delay` (`ms`, up to 10000), `flow.if` (`branches`, `else`), `flow.page` (`page`: next, prev), `flow.repeat` (`times`, `actions`), `flow.set` (`name`, `op`: set, toggle, add, `value`).
+**Flow** (built in):
 
-**Computer** (built in, also on Linux under the same `windows.` prefix):
-`windows.app` (`path`, `process`, `mode`: toggle, open, close), `windows.open` (`target`: a file, folder or website), `windows.command` (`cmd`), `windows.mute`, `windows.mic_mute`, `windows.volume_step` (`step`), `windows.lock`, `windows.sleep`, `windows.screen_off`, `windows.power` (`what`: shutdown, restart, hibernate, signout), `windows.screenshot`, `windows.desktop`, `windows.explorer`, `windows.task_manager`, `windows.close_window`, `windows.recycle`, `windows.settings` (`page`: sound, display, bluetooth, network, windowsupdate, apps-volume, nightlight, notifications, gaming-gamebar).
+- `flow.call` (`sequence`), `flow.delay` (`ms`, up to 10000), `flow.repeat` (`times`, `actions`)
+- `flow.if` (`branches`, `else`), `flow.set` (`name`, `op`: set, toggle, add, `value`)
+- `flow.page` (`page`: next, prev), `flow.profile_on` and `flow.profile_off` (`profile`), `flow.theme` (`theme`), `flow.automation` (`automation`)
+- `flow.notify` (`title`, `body`, `screens`): a banner on the DashHub screens
+- `flow.pc_notify` (`title`, `body`, `buttons`, `timeout`): a notification on the PC, with up to 3 buttons that run actions
+- `flow.desktop_message` (`title`, `body`, `position`, `seconds`): a message over whatever is on the PC screen
 
-**Keyboard and mouse** (built in): `keyboard.hotkey` (`keys`, for example `"ctrl+shift+m"`), `keyboard.text` (`text`), `mouse.click` (`button`, `double`), `mouse.move` (`x`, `y`, `relative`), `mouse.scroll` (`notches`).
+**The rest**, by extension. `windows.` is also the prefix on Linux and macOS:
 
-**Media:** `media.toggle`, `media.next`, `media.prev`, `media.seek` (`pos`).
+- **Computer:** `windows.app` (`path`, `args`, `process`, `mode` (toggle, open, close)), `windows.app_mute` (`app`), `windows.app_volume` (`app`, `level`), `windows.audio_device` (`device`, `other`), `windows.capture` (`screen` (main, all)), `windows.close_window`, `windows.command` (`cmd`, `admin`), `windows.desktop`, `windows.explorer`, `windows.layout_delete` (`name`), `windows.layout_restore` (`name`, `launch`), `windows.layout_save` (`name`), `windows.lock`, `windows.mic_mute`, `windows.mute`, `windows.open` (`target`), `windows.settings` (`page` (sound, display, bluetooth, network, windowsupdate, apps-volume, nightlight, notifications, gaming-gamebar)), `windows.power` (`what` (shutdown, restart, hibernate, signout)), `windows.radio` (`kind` (wifi, bluetooth), `turn` (toggle, on, off)), `windows.recycle`, `windows.screen_off`, `windows.screenshot`, `windows.sleep`, `windows.task_manager`, `windows.volume_step` (`step`), `windows.wake_screen`, `windows.window_focus` (`path`, `process`, `args`, `again` (next, min), `then`), `windows.window_place` (`app`, `place`, `monitor`), `windows.window_top` (`app`, `turn` (toggle, on, off))
+- **Keyboard:** `keyboard.hotkey` (`keys`), `keyboard.text` (`text`)
+- **Mouse:** `mouse.click` (`button` (left, right, middle), `double`), `mouse.move` (`x`, `y`, `relative`), `mouse.scroll` (`notches`)
+- **Sound:** `sound.play` (`speaker`, `sound`, `url`)
+- **API requests:** `api.refresh` (`source`), `api.run` (`source`)
+- **Screen brightness:** `brightness.down` (`display`), `brightness.input` (`display`, `source`), `brightness.set` (`display`, `percent`), `brightness.up` (`display`)
+- **Activity:** `activity.end_focus`, `activity.pause` (`minutes`), `activity.resume`, `activity.start_focus`
+- **Pi-hole and AdGuard Home:** `adblock.pause` (`minutes`)
+- **Sonarr and Radarr:** `arr.refresh` (`app` (sonarr, radarr), `what` (downloads, library)), `arr.search` (`item`), `arr.search_missing` (`app` (sonarr, radarr))
+- **Clipboard:** `clipboard.check`, `clipboard.clear`, `clipboard.copy` (`text`), `clipboard.copy_files` (`paths`), `clipboard.copy_image` (`path`), `clipboard.read` (`name`)
+- **Clips:** `clips.folder`, `clips.record` (`mode` (toggle, start, stop)), `clips.save` (`seconds` (15, 20, 30, 60, 120, 300, 600))
+- **Discord:** `discord.camera`, `discord.deafen`, `discord.device` (`side` (input, output), `device`), `discord.invite`, `discord.join` (`guild`, `channel`), `discord.leave`, `discord.mute`, `discord.open_call`, `discord.option` (`option` (noise_suppression, echo_cancellation, automatic_gain_control)), `discord.ptt`, `discord.screenshare`, `discord.status` (`text`, `line`), `discord.play_sound` (`sound`), `discord.talk`
+- **Docker:** `docker.power` (`container`, `what` (restart, stop, start))
+- **Elgato lights:** `elgato.color` (`light`, `color`), `elgato.light` (`light`, `mode` (toggle, on, off)), `elgato.temperature` (`light`, `kelvin`)
+- **Game:** `games.stop` (`game`), `games.launch` (`game`), `games.folder` (`game`), `games.store` (`game`), `games.random` (`show` (new, recent, forgotten, solo, multi, coop, controller), `launcher`)
+- **Game servers:** `gameservers.check`
+- **Game state:** `gamestate.install` (`game` (cs2, dota2))
+- **GitHub:** `github.dispatch` (`repository`, `workflow`, `branch`), `github.mark_read`, `github.open` (`page` (notifications, pulls, reviews, issues, actions, repository), `repository`), `github.rerun` (`repository`, `branch`)
+- **GitLab:** `gitlab.cancel` (`project`, `branch`), `gitlab.open` (`page` (todos, merges, issues, pipelines, project_merges, project), `project`), `gitlab.retry` (`project`, `branch`), `gitlab.run` (`project`, `branch`, `variables`), `gitlab.todos_done`
+- **Google Home:** `googlehome.ask` (`text`), `googlehome.broadcast` (`message`), `googlehome.device` (`device`, `command`, `value`), `googlehome.media` (`device`, `command` (toggle, play, pause, next, previous, stop, mute, volume_up, volume_down)), `googlehome.play_url` (`device`, `url`, `kind` (audio/mpeg, video/mp4, image/jpeg)), `googlehome.room` (`room`, `command` (toggle, on, off, level, color), `value`), `googlehome.thermostat` (`nest`, `kind` (set, step), `value`), `googlehome.thermostat_mode` (`nest`, `mode` (HEAT, COOL, HEATCOOL, OFF, ECO))
+- **Grafana:** `grafana.annotate` (`dashboard`, `text`), `grafana.check`, `grafana.silence` (`rule`, `minutes`)
+- **Habit Streaks:** `habits.tick` (`habit`)
+- **Home Assistant:** `homeassistant.area` (`area`, `what` (lights, all), `mode` (toggle, on, off)), `homeassistant.assist` (`text`), `homeassistant.color` (`light`, `kind` (color, white), `color`, `kelvin`, `level`), `homeassistant.command` (`entity`, `command`), `homeassistant.entity` (`entity`, `mode` (toggle, on, off)), `homeassistant.event` (`event`, `data`), `homeassistant.light` (`light`, `mode` (toggle, on, off)), `homeassistant.option` (`entity`, `option`), `homeassistant.scene` (`scene`), `homeassistant.script` (`script`), `homeassistant.notify` (`target`, `title`, `message`), `homeassistant.service` (`service`, `entity`, `data`, `entities`, `area`), `homeassistant.set_level` (`entity`, `percent`), `homeassistant.speak` (`player`, `message`, `engine`), `homeassistant.temperature` (`entity`, `kind` (set, step), `value`), `homeassistant.todo_add` (`entity`, `item`)
+- **Philips Hue:** `hue.color` (`light`, `color`), `hue.light` (`light`, `mode` (toggle, on, off)), `hue.scene` (`scene`), `hue.set_brightness` (`light`, `percent`), `hue.white` (`light`, `kelvin`)
+- **Jellyfin:** `jellyfin.command` (`command` (play_pause, next, previous, stop), `session`)
+- **Jira:** `jira.assign` (`issue`), `jira.move` (`issue`, `status`), `jira.open` (`page` (issue, list, board), `issue`, `source`, `board`)
+- **Kick:** `kick.add_reward` (`title`, `cost`), `kick.category` (`category`), `kick.chat` (`text`), `kick.reward` (`reward`), `kick.test` (`kind` (follow, sub, gift, kicks, reward)), `kick.title` (`title`)
+- **Kodi:** `kodi.command` (`command` (play_pause, next, previous, stop))
+- **Lights:** `lights.color` (`light`, `color`), `lights.light` (`light`, `mode` (toggle, on, off)), `lights.set_brightness` (`light`, `percent`), `lights.white` (`light`, `kelvin`)
+- **Linear:** `linear.assign` (`issue`), `linear.move` (`issue`, `status`), `linear.open` (`page` (issue, mine, inbox), `issue`, `note`), `linear.priority` (`issue`, `priority` (1, 2, 3, 4, 0)), `linear.read_all`
+- **Mail:** `mail.check`
+- **Now playing:** `media.next`, `media.prev`, `media.seek` (`pos`), `media.toggle`
+- **Video calls:** `meetings.camera` (`app` (auto, teams, zoom, meet)), `meetings.hand` (`app` (auto, teams, zoom, meet)), `meetings.leave` (`app` (auto, teams, zoom, meet)), `meetings.mute` (`app` (auto, teams, zoom, meet))
+- **MQTT:** `mqtt.command` (`device`, `command` (open, stop, close)), `mqtt.device` (`device`, `mode` (toggle, on, off)), `mqtt.option` (`device`, `option`), `mqtt.publish` (`topic`, `payload`, `retain`), `mqtt.set_level` (`device`, `percent`), `mqtt.switch` (`topic`, `mode` (toggle, on, off), `payload_on`, `payload_off`, `state`, `retain`)
+- **NAS:** `nas.power` (`nas`, `what` (restart, shutdown))
+- **Network:** `network.speedtest`, `network.wake` (`device`, `mac`, `host`)
+- **Notes:** `notes.add` (`list`, `text`), `notes.clear_done` (`list`), `notes.set_note` (`list`, `text`), `notes.toggle` (`list`, `item`)
+- **OBS Studio:** `obs.chapter` (`name`), `obs.collection` (`collection`), `obs.filter` (`source`, `filter`, `mode` (toggle, on, off)), `obs.hotkey` (`hotkey`), `obs.media` (`input`, `mode` (toggle, play, pause, restart, stop, next, previous)), `obs.mic`, `obs.monitoring` (`input`, `mode` (toggle, off, monitor, both)), `obs.mute` (`input`), `obs.pause`, `obs.preview` (`scene`), `obs.previous_scene`, `obs.profile` (`profile`), `obs.projector` (`view` (program, preview, multiview, source), `source`, `monitor`), `obs.properties` (`input`, `window` (properties, filters, interact)), `obs.record` (`mode` (toggle, start, stop)), `obs.refresh_browser` (`input`), `obs.replay` (`mode` (toggle, start, stop)), `obs.save_replay`, `obs.scene` (`scene`), `obs.screenshot` (`source`, `folder`, `format` (png, jpg)), `obs.set_transition` (`transition`, `duration`), `obs.set_volume` (`input`, `level`), `obs.source` (`scene`, `source`, `mode` (toggle, show, hide)), `obs.split`, `obs.stream` (`mode` (toggle, start, stop)), `obs.studio`, `obs.text` (`input`, `text`), `obs.transition`, `obs.virtualcam` (`mode` (toggle, start, stop))
+- **Plex:** `plex.command` (`command` (play_pause, next, previous, stop), `player`)
+- **Presentation remote:** `presentation.black`, `presentation.next`, `presentation.previous`, `presentation.stop_timer`, `presentation.timer` (`minutes`)
+- **Proxmox VE:** `proxmox.power` (`guest`, `what` (start, shutdown, reboot, stop))
+- **Webhooks:** `push.clear` (`key`), `push.set` (`key`, `value`)
+- **Radio:** `radio.play` (`station`, `output`), `radio.stop`
+- **Reminders:** `reminders.add` (`text`, `minutes`, `at`, `repeat` (none, daily, weekdays, weekly, monthly)), `reminders.clear_done`, `reminders.done_next`, `reminders.snooze_next` (`minutes`)
+- **RSS feeds:** `rss.refresh`
+- **SteelSeries Sonar:** `sonar.mute` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming, both), `op` (toggle, on, off)), `sonar.set_volume` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming), `value`, `relative`)
+- **Sonos:** `sonos.command` (`command` (play_pause, next, previous, stop), `room`), `sonos.join` (`room`, `to`), `sonos.leave` (`room`), `sonos.mute` (`room`)
+- **Sound / Soundboard:** `soundboard.folder`, `soundboard.play` (`sound`, `volume`, `again` (stop, restart, overlap), `device`), `soundboard.stop`
+- **Spotify:** `spotify.add` (`playlist`), `spotify.add_to` (`playlists`, `uri`), `spotify.device` (`device`), `spotify.follow` (`mode` (toggle, add, remove), `uri`), `spotify.jam` (`state` (toggle, on, off)), `spotify.like` (`mode` (toggle, add, remove), `uri`), `spotify.liked_songs` (`shuffle`), `spotify.new_playlist` (`name`, `uri`), `spotify.next`, `spotify.pause`, `spotify.play` (`uri`, `within`, `device`), `spotify.playlist` (`playlist`), `spotify.prev`, `spotify.queue` (`uri`), `spotify.remove` (`playlist`, `uri`), `spotify.repeat` (`state` (cycle, off, context, track)), `spotify.resume`, `spotify.reveal` (`uri`), `spotify.save` (`mode` (toggle, add, remove), `uri`), `spotify.seek` (`pos`), `spotify.shuffle` (`state` (toggle, on, off)), `spotify.skip_by` (`seconds`), `spotify.speed` (`rate`), `spotify.toggle`, `spotify.volume_step` (`step`), `spotify.volume_to` (`level`)
+- **Streamer.bot:** `streamerbot.run` (`action`, `args`)
+- **Streamlabs Desktop:** `streamlabs.collection` (`collection`), `streamlabs.mic`, `streamlabs.mute` (`input`), `streamlabs.previous_scene`, `streamlabs.properties` (`input`), `streamlabs.record` (`mode` (toggle, start, stop)), `streamlabs.refresh_browser` (`input`), `streamlabs.replay` (`mode` (toggle, start, stop)), `streamlabs.save_replay`, `streamlabs.scene` (`scene`), `streamlabs.set_volume` (`input`, `level`), `streamlabs.source` (`scene`, `source`, `mode` (toggle, show, hide)), `streamlabs.stream` (`mode` (toggle, start, stop)), `streamlabs.studio`, `streamlabs.test_event` (`kind` (follow, subscription, gift, bits, tip, raid, host, superchat, member)), `streamlabs.text` (`input`, `text`), `streamlabs.transition`, `streamlabs.virtualcam` (`mode` (toggle, start, stop))
+- **Todoist:** `todoist.add` (`text`, `project`, `day` (today, tomorrow), `priority` (1, 2, 3)), `todoist.complete_next`, `todoist.open` (`id`), `todoist.undo` (`id`)
+- **Downloads (qBittorrent and Transmission):** `torrents.add` (`link`), `torrents.pause` (`torrent`, `what` (toggle, pause, resume)), `torrents.remove` (`torrent`, `files`), `torrents.slow` (`what` (toggle, on, off))
+- **Twitch:** `twitch.ad` (`length` (30, 60, 90, 120, 150, 180)), `twitch.announce` (`text`, `color` (primary, blue, green, orange, purple)), `twitch.cancel_raid`, `twitch.category` (`game`), `twitch.chat` (`text`), `twitch.chat_mode` (`mode` (slow, emote_only, followers_only, subscribers_only)), `twitch.clip`, `twitch.end_poll`, `twitch.marker`, `twitch.raid` (`channel`), `twitch.shield`, `twitch.shoutout` (`channel`), `twitch.snooze_ad`, `twitch.poll` (`title`, `choices`, `duration` (30, 60, 120, 180, 300, 600)), `twitch.test` (`kind` (follow, sub, cheer, raid, redemption)), `twitch.title` (`title`)
+- **Voicemeeter:** `voicemeeter.mute` (`channel`, `op` (toggle, on, off)), `voicemeeter.restart`, `voicemeeter.route` (`channel`, `out`)
+- **Websites:** `websites.check`
+- **WLED:** `wled.color` (`light`, `color`, `plain`, `segment`), `wled.cycle` (`light`, `step` (next, previous, random)), `wled.effect` (`light`, `effect`, `segment`), `wled.nightlight` (`light`, `minutes`, `mode` (toggle, on, off)), `wled.palette` (`light`, `palette`, `segment`), `wled.power` (`light`, `mode` (toggle, on, off)), `wled.preset` (`light`, `preset`), `wled.segment` (`light`, `segment`, `mode` (toggle, on, off)), `wled.set_brightness` (`light`, `percent`, `change` (set, up, down), `segment`), `wled.sync` (`light`, `mode` (toggle, on, off)), `wled.tune` (`light`, `speed`, `intensity`, `segment`), `wled.white` (`light`, `kelvin`, `segment`)
+- **YouTube Live:** `youtube.chat` (`text`), `youtube.title` (`title`)
 
-**Discord:** `discord.mute`, `discord.deafen`, `discord.leave`, `discord.ptt`, `discord.join` (`guild`, `channel`).
+**API requests** replaced the old `http.request` and `http.get_json` actions. Put the request in the file under `apis` and run it with `api.run`. See [docs/LOGIC.md](docs/LOGIC.md#api-requests).
 
-**Spotify:** `spotify.toggle`, `spotify.next`, `spotify.prev`, `spotify.like`, `spotify.shuffle`, `spotify.repeat`, `spotify.playlist` (`playlist`), `spotify.add` (`playlist`), `spotify.device` (`device`), `spotify.seek` (`pos`).
+**Controls** for a slider's `control` field, with the extra fields they need on the slider: `windows.app_level` (`target`, `app`, `apps`), `windows.volume`, `brightness.level` (`display`), `discord.input`, `discord.output`, `elgato.brightness` (`light`), `googlehome.volume` (`device`), `homeassistant.brightness` (`light`), `homeassistant.level` (`entity`), `hue.brightness` (`light`), `lights.brightness` (`light`), `mqtt.level` (`device`), `mqtt.topic_level` (`topic`, `min`, `max`, `payload`, `state`, `retain`), `obs.volume` (`input`), `sonar.volume` (`channel`, `mix`), `sonos.volume` (`room`), `spotify.volume`, `streamlabs.volume` (`input`), `voicemeeter.volume` (`channel`), `wled.brightness` (`light`), `wled.intensity` (`light`), `wled.speed` (`light`). A button takes one too, as `"holdSlider": { "control": "discord.input", "direction": "h" }`: hold the key, then drag to set the level.
 
-**SteelSeries Sonar:** `sonar.mute` (`channel`: master, game, chatRender, chatCapture, media, aux, `mix`: monitoring, streaming, both, `op`: toggle, on, off), `sonar.set_volume` (`channel`, `mix`, `value`, `relative`).
-
-**OBS Studio:** `obs.scene` (`scene`), `obs.stream`, `obs.record`, `obs.replay` (`mode`: toggle, start, stop), `obs.save_replay`, `obs.pause`, `obs.mic`, `obs.mute` (`input`), `obs.source` (`scene`, `source`, `mode`), `obs.filter` (`source`, `filter`, `mode`), `obs.virtualcam`, `obs.studio`, `obs.transition`, `obs.previous_scene`, `obs.chapter` (`name`), `obs.screenshot`, `obs.text` (`input`, `text`), `obs.set_volume` (`input`, `level`), and more in the manifest.
-
-**Streamlabs Desktop:** the same set with the `streamlabs.` prefix (`scene`, `stream`, `record`, `replay`, `mic`, `mute`, `source`, ...).
-
-**Twitch:** `twitch.marker`, `twitch.clip`, `twitch.chat` (`text`), `twitch.announce` (`text`, `color`), `twitch.title` (`title`), `twitch.category` (`search`), `twitch.raid` (`channel`), `twitch.shoutout` (`channel`), `twitch.ad` (`length`), `twitch.poll` (`title`, `choices`, `duration`), `twitch.chat_mode` (`mode`: slow, emote_only, followers_only, subscribers_only), `twitch.shield`.
-
-**YouTube:** `youtube.chat` (`text`).
-
-**Home Assistant:** `homeassistant.light` (`light`, `mode`), `homeassistant.entity` (`entity`, `mode`), `homeassistant.scene` (`scene`), `homeassistant.script` (`script`), `homeassistant.area` (`area`, `what`, `mode`), `homeassistant.color`, `homeassistant.temperature`, `homeassistant.todo_add`, `homeassistant.speak`, `homeassistant.notify`, `homeassistant.service`.
-
-**Hue and Elgato lights:** `hue.light` (`light`, `mode`), `hue.scene` (`scene`), `hue.set_brightness`, `hue.color`, `hue.white`, `elgato.light` (`light`, `mode`), `elgato.color`, `elgato.temperature`.
-
-**Other:** `http.request` (`method`, `url`, `headers`, `body`, `name`, `path`), `http.get_json`, `clipboard.copy` (`text`), `clipboard.read` (`name`), `clipboard.clear`, `network.wake` (`device`), `habits.tick` (`habit`).
-
-**Controls** for a `slider`'s `control` field: `windows.volume`, `discord.input`, `discord.output`, `spotify.volume`, `sonar.volume` (with `channel` and `mix` on the slider), `obs.volume` and `streamlabs.volume` (with `input`), `hue.brightness` and `elgato.brightness` (with `light`), `homeassistant.brightness` (with `light`), `homeassistant.level` (with `entity`).
-
-**Values from the user's own setup.** Fields such as an OBS `scene`, a Discord `channel`, a Home Assistant `entity`, a Spotify `playlist` or an app `path` must match what exists on their PC. Use a value only when you know it exactly (from the export in step 2 or from the user). Otherwise leave the field out and tell the user to pick it in the editor: a wrong value fails, an empty one is easy to fill.
+**Values from the user's own setup.** Fields such as an OBS `scene`, a Discord `channel`, a Home Assistant `entity`, a Spotify `playlist` or an app `path` must match what exists on their PC. With command access, each such field has a `url` in the manifest: `GET` it on the same address to list the real values. Use a value only when you know it exactly. Otherwise leave the field out and tell the user to pick it in the editor: a wrong value fails, an empty one is easy to fill.
 
 ### 7. States, conditions and sequences
 
@@ -180,9 +409,28 @@ A button lights up from the live state with `rules`. The first state whose condi
 }
 ```
 
-Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Useful state paths: `system.cpu`, `system.ram`, `system.focus` (the app in front), `media.playing`, `windows.muted`, `windows.mic_muted`, `discord.mute`, `discord.deaf`, `discord.channel` (true during a call), `obs.streaming`, `obs.recording`, `spotify.playing`, `vars.<name>` for variables set with `flow.set`. With command access, `GET /api/events` streams the whole state.
+Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Useful state paths: `system.cpu`, `system.ram`, `system.focus` (the app in front), `media.playing`, `windows.muted`, `windows.mic_muted`, `discord.mute`, `discord.deaf`, `discord.channel` (true during a call), `obs.streaming`, `obs.recording`, `spotify.playing`, `vars.<name>` for variables set with `flow.set`. The extensions publish many more: `games.playing`, `activity.category` (development, gaming, communication), `agents.attention`, `github.red`, `weather.icon`, `reminders.due_count`, `clock.minute` (minutes since midnight), `clock.weekday`.
 
 `showWhen` hides a widget while its condition is false, and a neighbour of the same height or width takes its space (left first, unless `giveTo` names another side: `left`, `right`, `above` or `below`): `"showWhen": { "path": "discord.channel", "op": "true" }`. For several conditions, give it `conds` and `join` instead: `"showWhen": { "join": "or", "conds": [{ "path": "obs.streaming", "op": "true" }, { "path": "obs.recording", "op": "true" }] }`.
+
+**Conditional looks.** `looks` changes the style of any widget while a condition holds. The first one that is true applies. `style` takes `bg`, `textColor`, `iconColor`, `opacity` and `corners`:
+
+```json
+{ "type": "rings", "x": 0, "y": 0, "w": 8, "h": 3, "metrics": ["cpu", "gpu"], "design": "card",
+  "looks": [{ "name": "Hot", "join": "and", "conds": [{ "path": "system.gpu_temp", "op": ">=", "value": 80 }], "style": { "bg": "#2a1618" } }] }
+```
+
+**Stacks.** A `stack` puts several widgets in one place. With `swipe` the user slides between them, with `rotate` they take turns, and with `first` the first child whose `showWhen` is true is shown. Children have no `x`, `y`, `w` or `h`, and a stack can't hold another stack. End a `first` stack with a child that has no condition, so the place is never empty:
+
+```json
+{ "type": "stack", "x": 0, "y": 0, "w": 9, "h": 6, "mode": "first", "children": [
+  { "id": "s1", "type": "agents.sessions", "showWhen": { "path": "agents.attention", "op": ">", "value": 0 } },
+  { "id": "s2", "type": "discord.voice", "design": "faces", "names": true, "showWhen": { "path": "discord.channel", "op": "true" } },
+  { "id": "s3", "type": "rings", "metrics": ["cpu", "gpu", "ram"], "design": "ring" }
+] }
+```
+
+Lyrics under a player work well with `"showWhen": { "path": "media.playing", "op": "true" }, "giveTo": "above"`: the player grows over them when the music stops.
 
 A sequence is a named action list several buttons can call:
 
@@ -196,7 +444,7 @@ A button calls it with `{ "do": "flow.call", "sequence": "golive" }`. The full r
 
 Use one of these names for `icon`, `iconOn`, a page or a profile:
 
-`home grid mic mic-wave mic-off headphones headphones-off volume volume-off play pause next prev music gamepad chat discord phone-off lock sliders plug bell clock cpu monitor memory disk app folder terminal keyboard mouse globe moon sun cloud cloud-sun rain snow fog bolt drop branch grip repeat variable note layers type puzzle star heart power camera video record broadcast user bot battery settings alert image plus minus x check trash copy chevron-up chevron-down chevron-left chevron-right bluetooth battery-charging battery-low download upload shuffle wifi speed lightbulb thermometer lock-open door shield tv speaker fire leaf gift user-add coin megaphone trophy flag eye eye-off scissors film timer pulse refresh swap stop group send list map-pin rocket chart cart key window sparkle search webcam screenshot bookmark windy snowflake garage sofa water siren walk steam spotify twitch youtube`
+`home edit grid mic mic-wave mic-off headphones headphones-off volume volume-off play pause next prev music gamepad chat discord phone-off lock sliders plug bell clock cpu monitor memory disk app folder terminal keyboard mouse globe moon sun cloud cloud-sun rain snow fog bolt drop branch grip repeat variable note layers type puzzle star heart power camera video record broadcast user bot battery settings alert image plus minus x check trash copy chevron-up chevron-down chevron-left chevron-right bluetooth battery-charging battery-low download upload shuffle wifi speed lightbulb thermometer lock-open door shield tv speaker fire leaf gift user-add coin megaphone trophy flag eye eye-off scissors film timer pulse refresh swap stop group send list map-pin rocket chart cart key window sparkle search webcam screenshot bookmark windy snowflake garage sofa water siren walk menu plane backspace shift steam xbox spotify twitch youtube external store wifi-off file-zip fullscreen panel-left panel-right arrow-up arrow-down line-chart pie-chart info devices help palette funnel calendar target api ranking undo redo heart-fill queue playlist-add album history more smartphone computer tablet repeat-one user-follow user-unfollow car github slack reddit epic gog heroic lutris docker elgato googlehome grafana homeassistant hue jellyfin kick kodi obs plex proxmox steelseries sonos streamlabs tailscale trello uptimekuma star-fill amazon riot battlenet ea ubisoft itch rockstar steering snap-left snap-right blender figma gitlab jira linear qbittorrent radarr resolve sonarr synology todoist transmission truenas unraid`
 
 ### 9. Check, then import
 
@@ -206,6 +454,8 @@ Before you hand the file over, check that:
 - no two widgets on a page overlap and none goes past 16 × 10
 - every `type`, `do` and `control` comes from the catalog or the manifest
 - every `flow.call` points to a sequence in the file
+- every list of channels, devices or entities holds `{ "value", "label" }` objects
+- every `first` stack ends with a child that has no condition
 - labels are short (one or two words fit on a button)
 
 **Without command access**, give the user the file (`my-hub.json`) and these steps: open DashHub, go to **Editor → Profiles → Import**, pick the file, read the summary, confirm. Then list the extensions they need to turn on and the fields they need to fill in the editor.
@@ -219,7 +469,7 @@ POST http://127.0.0.1:<port>/api/admin/import           (body: the file)
 
 The preview lists the pages, the missing extensions and the actions that will arrive switched off. Show that summary to the user and import only after they agree. Never write `deck.json` yourself: the import keeps their current setup safe, and a direct edit doesn't.
 
-After the import, tell the user to open the new profile in the editor and turn on, one by one, the actions marked for review (commands, apps, typing, HTTP, Home Assistant). DashHub leaves them off on purpose.
+After the import, tell the user to open the new profile in the editor and turn on, one by one, the actions marked for review. DashHub leaves them off on purpose: commands, apps, files and links to open, keyboard shortcuts and typing, power, lock and sleep, chat messages, API requests, and everything from Home Assistant, Google Home and MQTT. The preview lists them under `review`.
 
 ### 10. A full example
 
