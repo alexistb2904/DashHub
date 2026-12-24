@@ -294,6 +294,11 @@ async def commands():
     assert len(host.notes) > before and banner["safe"] == "proj" and CANARY not in banner["safe"]
     assert CANARY in host.notes[-1][2], "the banner shows the command by default"
 
+    named = {"agent": "codex", "title": "Fix the login page"}
+    assert "Fix the login page" in plugin._done_title(named), "the end of a session names it"
+    assert "Codex" in plugin._done_title({"agent": "codex"}), "a session without a name falls back to its agent"
+    assert len(plugin._done_title({**named, "title": "word " * 24})) < 110
+
     def req(see, commands):
         r = Request({})
         r["role"], r["see"], r["commands"] = "control", see, commands

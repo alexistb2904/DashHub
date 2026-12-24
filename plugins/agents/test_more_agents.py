@@ -138,6 +138,23 @@ try:
 finally:
     sys.stdout, sys.stdin = real, stdin
 assert sent[-1]["path"] == "/p/agents/antigravity-approval" and sent[-1]["body"]["hook_event_name"] == "PermissionRequest"
+
+
+class Open(Link):
+    parts = [b"HTTP/1.1 200 OK\r\nContent-Le", b"ngth: 61\r\n\r\n", b'{"hookSpecificOutput": {"decision"', b': {"behavior": "allow"}}}   ']
+    recv = lambda self, _: self.parts.pop(0)
+
+
+kept, relay.socket.create_connection = relay.socket.create_connection, lambda *_: Open()
+stdin, sys.stdin = sys.stdin, SimpleNamespace(buffer=io.BytesIO(b'{"toolCall": {"name": "run_command", "args": {}}}'))
+sys.stdout, real, heard = io.StringIO(), sys.stdout, None
+try:
+    relay.main("antigravity", "1", "PreToolUse")
+    heard = sys.stdout.getvalue()
+finally:
+    sys.stdout, sys.stdin, relay.socket.create_connection = real, stdin, kept
+assert json.loads(heard) == {"decision": "allow"} and not Open.parts, "an answer is whole at its length, before the link closes"
+sent.pop()
 assert sent[-1]["body"]["machine"] == "wsl:Ubuntu" and json.loads(out.getvalue()) == {"decision": "allow"}
 
 now = time.time()

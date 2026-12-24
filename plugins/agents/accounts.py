@@ -7,12 +7,14 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -35,11 +37,17 @@ def _epoch(value):
         return 0
 
 
+# Loading the system's certificates takes about 50 ms of CPU, so every quota request shares one context.
+@lru_cache(maxsize=1)
+def tls():
+    return ssl.create_default_context()
+
+
 def _call(url, headers, body=None):
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(url, data, {**headers, **({"Content-Type": "application/json"} if data else {})})
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15, context=tls()) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
         if error.code in (401, 403):

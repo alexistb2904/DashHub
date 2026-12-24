@@ -1,3 +1,4 @@
+import asyncio
 import json
 import subprocess
 import os
@@ -15,21 +16,23 @@ for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
 
 import approval_hook as relay  # noqa: E402
 from agents import approvals, conversation, edits, install, sources, tools  # noqa: E402
+from dashhub import i18n  # noqa: E402
 from agents.plugin import Agents, git_check  # noqa: E402
 
 hunk = {"oldStart": 3, "oldLines": 1, "newStart": 3, "newLines": 2, "lines": [" a", "-b", "+c", "+d"]}
-[(file, lines)] = edits.from_tool({"file_path": "C:/p/x.py"}, {"structuredPatch": [hunk]})
-assert file == "C:/p/x.py" and lines[0] == "@@ -3,1 +3,2 @@" and edits.summary(lines)[:2] == (2, 1)
-[(_, lines)] = edits.from_tool({"filePath": "y.ts", "oldString": "a\nb", "newString": "a\nc\nd"})
-assert edits.summary(lines)[:2] == (2, 1)
+[(file, lines, *counts)] = edits.reported(relay.changes({"file_path": "C:/p/x.py"}, {"structuredPatch": [hunk]}))
+assert file == "C:/p/x.py" and lines[0] == "@@ -3,1 +3,2 @@" and counts == [2, 1]
+[(_, lines, *counts)] = edits.from_tool({"filePath": "y.ts", "oldString": "a\nb", "newString": "a\nc\nd"})
+assert edits.summary(lines)[:2] == (2, 1) and counts == [2, 1]
 assert edits.summary(edits.from_tool({"path": "n.md", "file_text": "1\n2\n3"})[0][1])[:2] == (3, 0)
 assert edits.from_tool({"file_path": "r.py"}) == [] and edits.from_tool({"command": "ls"}) == []
 code = 'const patch = "*** Begin Patch\\n*** Update File: a.py\\n@@\\n-x\\n+y\\n*** Add File: b.md\\n+hi\\n*** End Patch";'
-assert [(f, edits.summary(l)[:2]) for f, l in edits.from_patch(edits.patch_text(code))] == [("a.py", (1, 1)), ("b.md", (1, 0))]
+assert [(c.file, (c.added, c.removed)) for c in edits.from_patch(edits.patch_text(code))] == [("a.py", (1, 1)), ("b.md", (1, 0))]
 assert edits.summary(["+" + "x" * 100] * 1000)[3] is True
 trimmed = relay.normalize({"tool_response": {"originalFile": "big", "structuredPatch": [hunk], "filePath": "x"},
                            "transcript_path": "t", "session_id": "s"}, "PostToolUse")
-assert trimmed["tool_response"] == {"structuredPatch": [hunk], "filePath": "x"} and trimmed["transcript_path"] == "t"
+assert trimmed["tool_response"] == {"unknown": 0, "changes": [
+    {"file": "x", "added": 2, "removed": 1, "lines": ["@@ -3,1 +3,2 @@", *hunk["lines"]]}]} and trimmed["transcript_path"] == "t"
 
 talk = Path(home) / "talk.jsonl"
 def codex_message(role, text):
@@ -337,6 +340,15 @@ assert ask["answers"] == {"Quel mode ?": "Rapide"} and ask["questions"][0]["opti
 assert messages[4]["n"] == 1 and messages[4]["items"][0]["text"]
 plain, _ = conversation.read(talk.name)
 assert [m["role"] for m in plain].count("tool") == 1 and "actions" not in [m["role"] for m in plain]
+first = conversation.answer(talk.name, "", True)
+assert json.loads(first) == {"messages": messages, "cut": cut}
+assert conversation.answer(talk.name, "", True) is first, "a file nobody wrote to is not parsed again"
+assert json.loads(conversation.answer(talk.name))["messages"] == plain
+with i18n.using("fr"):
+    assert conversation.answer(talk.name, "", True) != first, "the tools follow the language"
+with open(talk.name, "a", encoding="utf-8") as file:
+    file.write(row(type="user", message={"role": "user", "content": "Encore un"}) + chr(10))
+assert json.loads(conversation.answer(talk.name, "", True))["messages"][-1]["text"] == "Encore un"
 
 import sqlite3
 from agents import chats
@@ -536,5 +548,81 @@ detail.write_text("\n".join(json.dumps({"type": "assistant", "message": {"id": m
                             for mid, u in (("m1", usage(5, 1)), ("m1", usage(5, 40)), ("m2", usage(7, 3)))) + "\n", "utf-8")
 state = conversation.scan(detail)
 assert state["totals"] == {"in": 12, "out": 43, "cache_read": 200, "cache_write": 20} and state["model"] == "claude-x", state
+
+
+def decided(behavior, **more):
+    return {"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": behavior, **more}}}
+
+
+async def real_scripts():
+    from aiohttp import web
+
+    asked = []
+
+    async def serve(req):
+        sid = (await req.json())["session_id"]
+        assert (req.headers["Host"], req.content_type, "Origin" in req.headers) == (f"127.0.0.1:{port}", "application/json", False)
+        asked.append((req.path.removeprefix("/p/agents/"), sid))
+        while sid == "never" and req.transport and not req.transport.is_closing():
+            await asyncio.sleep(0.05)
+        if sid == "yes":
+            # Longer than the 2 s of a plain event: a person needs time to answer.
+            await asyncio.sleep(2.5)
+            return web.json_response(decided("allow"))
+        if sid == "no":
+            answer = web.StreamResponse()
+            await answer.prepare(req)
+            text = json.dumps(decided("deny", message="no")).encode()
+            for part in (text[:20], text[20:]):
+                await answer.write(part)
+                await asyncio.sleep(0.05)
+            return answer
+        if sid == "refused":
+            return web.json_response(decided("allow"), status=403)
+        return web.json_response({"ok": True, "language": "fr" if sid == "week" else "en"})
+
+    app = web.Application()
+    app.router.add_post("/p/agents/{name}", serve)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "127.0.0.1", 0).start()
+    port = str(runner.addresses[0][1])
+
+    async def run(sid, event="PreToolUse", script="approval_hook.py", args=("claude", port), start=("-I",), code=0, model="Opus", **more):
+        first = [str(HERE / script)] if start == ("-I",) else [f"agents/{script}"]
+        proc = await asyncio.create_subprocess_exec(sys.executable, *start, *first, *args, cwd=HERE.parents[1] / "server",
+                                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        data = {"session_id": sid, "hook_event_name": event, "tool_name": "Read", "tool_input": {}, "model": {"display_name": model}, **more}
+        out, err = await asyncio.wait_for(proc.communicate(json.dumps(data, ensure_ascii=False).encode()), 30)
+        assert proc.returncode == code and bool(err) == bool(code), (sid, proc.returncode, err)
+        return (err or out).decode().strip()
+
+    assert await run("plain") == ""
+    assert json.loads(await run("yes", "PermissionRequest")) == decided("allow")
+    assert json.loads(await run("no", "PermissionRequest")) == decided("deny", message="no")
+    assert await run("refused", "PermissionRequest") == "", "only a 200 is an answer"
+    assert await run("never") == "", "an event nobody answers does not hold the agent"
+    assert await run("line", script="statusline.py", args=(port,)) == "Opus"
+    assert asked == [("claude", "plain"), ("claude-approval", "yes"), ("claude-approval", "no"), ("claude-approval", "refused"),
+                     ("claude", "never"), ("statusline", "line")], asked
+
+    # The packaged server: its runtime hook runs these two scripts itself and leaves any other path to run_script.
+    code = "import sys; hook, sys._MEIPASS = sys.argv[1:3]; del sys.argv[1:3]; exec(open(hook, encoding='utf-8').read()); print('server')"
+    frozen = ("-c", code, str(HERE.parents[1] / "packaging" / "pyi_rth_script.py"), str(HERE.parents[1]), "--script")
+    assert json.loads(await run("no", "PermissionRequest", start=frozen)) == decided("deny", message="no")
+    assert await run("line", script="statusline.py", args=(port,), start=frozen) == "Opus" and len(asked) == 8
+    for start in (("-I",), frozen):
+        line = await run("week", script="statusline.py", args=(port,), start=start, model="Opus Ł 模 Á", rate_limits={"seven_day": {"used_percentage": 12}})
+        assert line == "Opus Ł 模 Á  7 j: 12 %", line
+    outside = "../../server/dashhub/paths.py"
+    assert await run("other", script=outside, start=frozen) == "server"
+    assert (await run("other", script=outside, start=("-m", "dashhub", "--script"), code=1)).startswith("Unknown script")
+
+    await runner.cleanup()
+    assert await run("closed") == await run("closed", "PermissionRequest") == ""
+    assert await run("closed", script="statusline.py", args=(port,)) == "Opus"
+
+
+asyncio.run(real_scripts())
 
 print("ok")

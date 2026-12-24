@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import threading
 
@@ -16,7 +17,9 @@ def _send(fields):
             child.communicate(json.dumps(fields).encode(), timeout=5)
         except Exception:
             pass
-    threading.Thread(target=run, daemon=True).start()
+    sender = threading.Thread(target=run, daemon=True)
+    sender.start()
+    return sender
 
 
 def register(ctx):
@@ -35,8 +38,11 @@ def register(ctx):
         _send({"hook_event_name": "Stop", "session_id": sid(kwargs)})
 
     def pre_tool_call(**kwargs):
-        _send({"hook_event_name": "PreToolUse", "session_id": sid(kwargs), "tool_name": kwargs.get("tool_name", ""),
-               "tool_input": kwargs.get("args") or {}})
+        sender = _send({"hook_event_name": "PreToolUse", "session_id": sid(kwargs), "tool_name": kwargs.get("tool_name", ""),
+                        "tool_input": kwargs.get("args") or {}})
+        if re.search(r"write|edit|patch|terminal|shell|bash", str(kwargs.get("tool_name", "")), re.I):
+            # DashHub reads the file before the tool changes it.
+            sender.join(1)
 
     def post_tool_call(**kwargs):
         _send({"hook_event_name": "PostToolUse", "session_id": sid(kwargs), "tool_name": kwargs.get("tool_name", ""),

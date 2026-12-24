@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .accounts import Later, Stale
+from .accounts import Later, Stale, tls
 
 GROK = "https://cli-chat-proxy.grok.com/v1/billing?format=credits"
 VIBE = "https://api.mistral.ai/v1/billing/"
@@ -56,7 +56,7 @@ def _get(url, headers, body=None):
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(url, data, headers={"Accept": "application/json", "User-Agent": "DashHub", **headers})
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15, context=tls()) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
         if error.code in (429, 503):

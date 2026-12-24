@@ -12,7 +12,15 @@ DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse
 
 <img src="media/sessions.webp" alt="A session sheet showing a live diff of the file the agent just edited, and a sub-agent conversation with its tool calls" width="100%">
 
-Tap a session to open its log. Every file the agent touches shows up with a live diff, and the **By file** tab adds up the changes per file and checks with git whether each one is still modified or already committed. Sub-agents get their own cards with their last tool calls. When the agent supports it, you can open a sub-agent's conversation and read what it was asked, what it ran and what it found.
+Tap a session to open it. If the agent is waiting for you, its request comes up first. The rest is split into views, and a view only shows when it has something in it:
+
+- **Overview:** what the agent is doing now, its running workflows and sub-agents, the files it changed, the last message and the latest steps.
+- **Conversation:** the whole exchange, updated while the agent works.
+- **Agents:** workflows and sub-agents with their last tool calls. When the agent supports it, tap one to read what it was asked, what it ran and what it found.
+- **Files:** every change with its live diff, by step or by file. DashHub checks with git whether each file is still modified or already committed.
+- **Details:** model, tokens, cache use, cost and context.
+
+For a Claude Code workflow, you see how many agents are done and how far each phase is. Tap a phase to see its agents. The session stays marked as working until the workflow ends, and the workflow then keeps its duration and token count. DashHub reads workflows from files on this PC, so they don't show for sessions on another one.
 
 ## Connect your agents
 
@@ -73,7 +81,7 @@ On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read 
 
 ## Session details and pace
 
-The session sheet shows the model, tokens in and out, cache use, the last turn's length and the last tool. Session rows show when an agent is reading, searching or running tests, and whether the last test run passed.
+The **Details** view of a session shows the model, tokens in and out, cache use, the last turn's length and the last tool. Session rows show when an agent is reading, searching or running tests, and whether the last test run passed.
 
 Each usage bar has a thin mark at the time already elapsed in the window. The card says whether you are calm, on pace, fast or over, and when you would run out at the current rate.
 
