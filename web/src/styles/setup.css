@@ -111,6 +111,7 @@
 
 .su-step {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	align-content: start;
 	min-height: 0;
 	padding: 72px 56px 32px;
@@ -118,11 +119,6 @@
 	scrollbar-color: var(--line) transparent;
 	scrollbar-width: thin;
 	animation: su-in 260ms var(--ease);
-}
-
-/* The step scrolls under its own top padding: the catalogue's filter bar sticks to the very top. */
-.su-step .cat-bar {
-	top: -72px;
 }
 
 @keyframes su-in {
@@ -646,16 +642,18 @@ button.su-key:active:not(:disabled) {
 		padding: 44px 40px 28px;
 	}
 
-	.su-step .cat-bar {
-		top: -44px;
-	}
-
 	.su-key {
 		width: 136px;
 	}
 
 	.su-foot {
 		padding: 14px 40px;
+	}
+}
+
+@media (min-width: 1181px) and (max-height: 800px) {
+	.su-step {
+		padding-top: 40px;
 	}
 }
 
@@ -758,10 +756,6 @@ button.su-key:active:not(:disabled) {
 	.su-step {
 		padding-top: 30px;
 	}
-
-	.su-step .cat-bar {
-		top: -30px;
-	}
 }
 
 @media (max-width: 640px) {
@@ -796,10 +790,6 @@ button.su-key:active:not(:disabled) {
 
 	.su-step {
 		padding: 22px 14px;
-	}
-
-	.su-step .cat-bar {
-		top: -22px;
 	}
 
 	.su-foot {
@@ -946,36 +936,216 @@ button.su-key:active:not(:disabled) {
 	height: 40px;
 }
 
-.su-wants {
-	grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+.su-alts + section > h2 {
+	margin-top: 0;
 }
 
-.su-wants .cat-card {
-	height: 100%;
-	min-height: 44px;
+.su-picks {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
 }
 
-.su-wants .cat-card:focus-visible {
+.su-pick {
+	display: grid;
+	grid-template: "shot name check" auto "shot text text" 1fr / minmax(0, 38fr) minmax(0, 62fr) auto;
+	gap: 4px 8px;
+	min-width: 0;
+	padding: 10px;
+	border: 1px solid var(--line);
+	border-radius: calc(14px * var(--round));
+	background: var(--field);
+	color: var(--text);
+	text-align: left;
+	transition:
+		background 120ms var(--ease),
+		border-color 120ms var(--ease);
+}
+
+.su-pick:hover {
+	border-color: color-mix(in oklab, var(--tint) 45%, var(--line));
+}
+
+.su-pick.on {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--tint) 12%, var(--field));
+}
+
+.su-pick:focus-visible,
+.su-alt:focus-visible {
 	outline: 2px solid var(--accent-hi);
 	outline-offset: 2px;
 }
 
-.su-found {
-	display: inline-flex;
+.su-pick > .page-preview {
+	grid-area: shot;
+	align-self: start;
+	margin-right: 6px;
+	width: calc(100% - 6px);
+}
+
+.su-pick-name {
+	grid-area: name;
+	display: flex;
 	align-items: center;
-	gap: 4px;
-	width: fit-content;
-	margin-top: auto;
-	color: var(--accent-hi);
+	gap: 8px;
+	min-width: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.su-pick-name > span {
+	min-width: 0;
+	overflow-wrap: break-word;
+	hyphens: auto;
+}
+
+.su-pick-name > .icon {
+	flex: none;
+	color: var(--text-2);
+}
+
+.su-pick-check {
+	grid-area: check;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	color: var(--text-2);
+	box-shadow: 0 0 0 1px var(--line);
+}
+
+.su-pick.on .su-pick-check {
+	background: var(--accent);
+	box-shadow: none;
+	color: var(--on-accent);
+}
+
+.su-pick-text {
+	grid-area: text;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+
+.su-pick-meta,
+.su-pick-meta > span {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 10px;
 	font-size: 12px;
+}
+
+.su-pick-meta > span {
+	gap: 4px;
+}
+
+/* As tall as the real choices with their heading, so nothing moves when they arrive. */
+.su-picks.ghost {
+	margin-top: 30px;
+}
+
+.su-picks.ghost i {
+	height: 108px;
+	border-radius: calc(14px * var(--round));
+	background: var(--field);
+	animation: cat-wait 1.4s ease-in-out infinite alternate;
+}
+
+.su-programs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.su-programs > .su-alt {
+	padding: 0 12px;
+	color: var(--text);
+}
+
+.su-programs > .su-alt > .icon {
+	flex: none;
+	color: var(--text-2);
+}
+
+.su-programs > .su-alt.on > .icon {
+	color: var(--text);
+}
+
+.su-step .su-more > summary {
+	max-width: 100%;
+	white-space: nowrap;
+}
+
+.su-more > summary > .icon {
+	flex: none;
+}
+
+.su-more > .su-picks {
+	margin-top: 6px;
+}
+
+.su-step > .su-more[open] + .su-more {
+	margin-top: 20px;
+}
+
+.su-more-names {
+	min-width: 0;
+	margin-left: 6px;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.su-more[open] > summary > .su-more-names {
+	display: none;
+}
+
+@media (max-width: 1600px) {
+	.ed.su:not(.no-hub) .su-picks {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 1240px) {
+	.ed.su .su-picks {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 860px) {
+	.ed.su .su-picks {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.su-pick {
+		transition: none;
+	}
+
+	.su-picks.ghost i {
+		animation: none;
+	}
 }
 
 .su-step > .su-more {
 	margin-top: 28px;
 }
 
-.su-more > summary {
+.su-step .su-more > summary {
 	min-height: 44px;
+	color: var(--text);
 	font-size: 14px;
 }
 
@@ -984,9 +1154,12 @@ button.su-key:active:not(:disabled) {
 }
 
 .su-more-count {
+	min-width: 0;
 	margin-left: 8px;
 	color: var(--accent-hi);
 	font-size: 12px;
+	line-height: 1.3;
+	white-space: normal;
 }
 
 .su-more > .search {
@@ -1130,12 +1303,35 @@ button.su-key:active:not(:disabled) {
 	}
 }
 
-.su-setup {
+.su-setup .su-app-config {
 	scroll-margin-top: 16px;
 }
 
 .su-foot .su-picked:has(+ .su-todo) {
 	margin-right: 0;
+}
+
+/* A long line wraps its own text, so the buttons stay side by side. */
+@media (min-width: 641px) {
+	.su-foot .su-picked {
+		flex: 1 1 100px;
+		max-width: max-content;
+	}
+}
+
+/* A phone on its side. */
+@media (min-width: 641px) and (max-width: 860px) {
+	.su-step {
+		padding-inline: 24px;
+	}
+
+	.su-foot {
+		padding-inline: 24px;
+	}
+
+	.su-foot .su-next {
+		flex: none;
+	}
 }
 
 .su-todo {

@@ -96,7 +96,8 @@ export function followAll(profiles: Profile[], machines: Watched[], auto: string
 	let choice = now;
 	if (choice.by && machines.find((m) => m.id === choice.by)?.gone !== false)
 		choice = { ...choice, automatic: undefined, by: undefined, ...(choice.automatic ? {} : { active: null, manual: false }) };
-	const timed = profiles.find(timedMode)?.id;
+	// A call or a game that starts at night goes before the profile of the hours.
+	const timed = (profiles.find((p) => mode(p) === "state") ?? profiles.find(timedMode))?.id;
 	if (timed !== choice.timed) {
 		const shown = !choice.automatic || choice.automatic === choice.timed;
 		choice = { ...choice, timed, ...(shown ? { automatic: timed, by: undefined } : {}) };

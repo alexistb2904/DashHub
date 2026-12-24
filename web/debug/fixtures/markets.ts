@@ -5,7 +5,15 @@ const chart = (T: number, base: number, amp: number) =>
 		price: base + Math.sin(i / 3) * amp + i * (amp / 20),
 	}));
 const asset = (T: number, kind: string, id: string, name: string, symbol: string, price: number, change: number, currency: string) => ({
-	value: `${kind}:${id}`, kind, name, symbol, price, change, currency, chart: chart(T, price, price * 0.02), updated: T - 30,
+	value: `${kind}:${id}`,
+	kind,
+	name,
+	symbol,
+	price,
+	change,
+	currency,
+	chart: chart(T, price, price * 0.02),
+	updated: T - 30,
 });
 const make: MakeFixture = (T) => ({
 	state: {
@@ -26,10 +34,21 @@ const make: MakeFixture = (T) => ({
 			currency: "usd",
 			stocks_need_key: false,
 			problem: null,
-			assets: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [
-				`crypto_coin-${i}`,
-				asset(T, "crypto", `coin-${i}`, `Extremely long coin name number ${i} Supercalifragilisticexpialidocious Token`, `LONGSYMBOL${i}`, 98765432.1 + i * 1000, i % 2 ? -12.34 : 56.78, "USD"),
-			])),
+			assets: Object.fromEntries(
+				Array.from({ length: 30 }, (_, i) => [
+					`crypto_coin-${i}`,
+					asset(
+						T,
+						"crypto",
+						`coin-${i}`,
+						`Extremely long coin name number ${i} Supercalifragilisticexpialidocious Token`,
+						`LONGSYMBOL${i}`,
+						98765432.1 + i * 1000,
+						i % 2 ? -12.34 : 56.78,
+						"USD"
+					),
+				])
+			),
 		},
 	},
 	empty: {

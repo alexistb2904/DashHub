@@ -6,7 +6,9 @@ const make: MakeFixture = (T) => {
 			const failing = i % 7 === 4;
 			return {
 				id: `site${i}`,
-				name: long ? `Marketing site ${"averylongunbrokensitenamewithoutspaces".repeat(2)} ${i}` : ["Main site", "Blog", "API", "Docs", "Shop", "Status", "Admin"][i % 7] + (i > 6 ? ` ${i}` : ""),
+				name: long
+					? `Marketing site ${"averylongunbrokensitenamewithoutspaces".repeat(2)} ${i}`
+					: ["Main site", "Blog", "API", "Docs", "Shop", "Status", "Admin"][i % 7] + (i > 6 ? ` ${i}` : ""),
 				host: long ? `very-long-subdomain-name-for-testing.example-organisation-with-long-name.example.com` : `site${i}.example.com`,
 				up: i % 7 === 6 ? null : !down,
 				failing,

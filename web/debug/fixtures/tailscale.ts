@@ -3,7 +3,12 @@ const make: MakeFixture = (T) => {
 	const systems = ["windows", "linux", "macOS", "iOS", "android", "tvOS"];
 	const devices = (n: number, long: boolean) =>
 		Array.from({ length: n }, (_, i) => ({
-			name: i === 0 ? "this-pc" : long ? `workstation-${"averylonghostnamewithoutanybreak".repeat(2)}-${i}` : ["nas", "laptop", "phone", "raspberrypi", "tablet", "build-server"][i % 6] + (i > 5 ? `-${i}` : ""),
+			name:
+				i === 0
+					? "this-pc"
+					: long
+						? `workstation-${"averylonghostnamewithoutanybreak".repeat(2)}-${i}`
+						: ["nas", "laptop", "phone", "raspberrypi", "tablet", "build-server"][i % 6] + (i > 5 ? `-${i}` : ""),
 			os: systems[i % systems.length],
 			ip: `100.64.${Math.floor(i / 200)}.${(i % 200) + 10}`,
 			online: i === 0 || i % 3 !== 2,

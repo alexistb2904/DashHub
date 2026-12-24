@@ -1,21 +1,22 @@
-import type { ComponentChildren } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { signal } from "@preact/signals";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import type { Profile } from "../core/profiles";
-import { allWidgets } from "../core/registry";
-import { api, deck, loadPlugins, pageIndex, plugins, say, type Page, type Widget } from "../core/store";
-import { mutate, selected as selectedTile } from "./model";
+import { Icon, ICONS } from "../core/icons";
+import { testAll, type State } from "../core/logic";
+import { appName, type Profile } from "../core/profiles";
+import { accentOf, api, backdrop, borrowWidgets, deck, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, state, type Page, type Widget } from "../core/store";
+import { PageGrid } from "../deck/Deck";
+import { LAST_EXTENSION } from "./Extensions";
+import { dialog, mutate, selected as selectedTile, tilesOf, undo } from "./model";
 import { Modal } from "./ui";
 
 export type Need = { id: string; name: string; installed: boolean; enabled: boolean; setup: boolean };
 export type Template = { id: string; name: string; description: string; icon: string; tags: string[]; needs: Need[]; page: Page };
-export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number };
+export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; program?: boolean; opens?: { text: string; names: string[] } };
 export type CatalogueData = { profiles: Pack[]; templates: Template[] };
 export type Pick = { templates: string[]; pack?: string };
 
-const FOR_YOU = "for-you",
-	ALL = "all";
+const HUB = { w: 1024, h: 600 };
 
 export function useCatalogue() {
 	const [data, setData] = useState<CatalogueData | null>(null);
@@ -41,271 +42,643 @@ export function useCatalogue() {
 export function forYou(data: CatalogueData) {
 	const everyday = data.profiles.find((p) => p.id === "everyday") ?? data.profiles[0];
 	const found = data.profiles.filter((p) => p !== everyday && p.match > 0).sort((a, b) => b.match - a.match);
-	return [everyday, ...found].filter(Boolean).slice(0, 3);
+	return [...[everyday, ...found.filter((p) => !p.program)].filter(Boolean).slice(0, 3), ...found.filter((p) => p.program).slice(0, 2)];
 }
 
-const WIDGET_ICONS: Record<string, string> = {
-	"media.player": "music",
-	"media.lyrics": "note",
-	clock: "clock",
-	timer: "timer",
-	pomodoro: "timer",
-	slider: "sliders",
-	rings: "cpu",
-	graph: "line-chart",
-	gauge: "speed",
-	value: "type",
-	"agents.sessions": "bot",
-	"agents.usage": "battery",
-	"notifications.list": "bell",
+/* ---- Drawing of a page */
+
+const W = 940,
+	H = 576,
+	GAP = 8;
+
+const box = (x: number, y: number, w: number, h: number, round: number) => {
+	const r = Math.min(round, w / 2, h / 2);
+	return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 };
+const GRIDS = new Set(["scenes", "soundboard", "controls", "library", "shelf", "speakers", "rooms"]);
+const PICTURES = new Set(["monitor", "camera", "live"]);
+const round = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
-function tileName(w: Widget, metas: ReturnType<typeof allWidgets>) {
-	if (typeof w.label === "string" && w.label) return w.label;
-	const report = typeof w.report === "string" && plugins.value.flatMap((p) => p.presets).find((p) => p.widget.type === w.type && p.widget.report === w.report);
-	return report ? report.label : (metas.find((m) => m.type === w.type)?.label ?? "");
+function draw(page: Page) {
+	const stepX = (W + GAP) / (page.cols * 2),
+		stepY = (H + GAP) / (page.rows * 2);
+	const d = { tile: "", soft: "", bold: "", tint: "", track: "", line: "" };
+	const painted: { fill: string; d: string }[] = [];
+	const words: { x: number; y: number; size: number; text: string }[] = [];
+	const icons: { name: string; x: number; y: number; size: number }[] = [];
+	for (const tile of page.widgets) {
+		// A stack shows its last widget until something calls for another one.
+		const w: Widget = tile.type === "stack" ? { ...tile, ...tile.children?.at(-1) } : tile;
+		const x = w.x * stepX,
+			y = w.y * stepY,
+			wide = w.w * stepX - GAP,
+			high = w.h * stepY - GAP;
+		const cx = x + wide / 2,
+			cy = y + high / 2,
+			short = Math.min(wide, high),
+			pad = Math.min(24, short * 0.18);
+		const kind = w.type.slice(w.type.lastIndexOf(".") + 1);
+		const cell = box(x, y, wide, high, 14);
+		if (typeof w.bg === "string" && w.bg) painted.push({ fill: paint(w.bg), d: cell });
+		else d.tile += cell;
+		const word = (text: string) => {
+			const size = Math.min(high * 0.5, wide * 0.3);
+			words.push({ x: cx, y: cy + size * 0.35, size, text });
+		};
+		if (w.type === "button") {
+			icons.push({ name: w.icon ?? "grid", x: cx, y: cy, size: Math.min(short * 0.42, 60) });
+			if (w.labels?.some((l: { text?: string; pos?: string }) => l.pos === "bottom" && l.text)) d.soft += box(cx - wide * 0.22, y + high - 26, wide * 0.44, 10, 5);
+		} else if (w.type === "slider") d.tint += high > wide * 1.2 ? box(x, y + high * 0.38, wide, high * 0.62, 14) : box(x, y, wide * 0.62, high, 14);
+		else if (kind === "clock" || kind === "worldclock") word("10:24");
+		else if (kind === "timer" || kind === "pomodoro") word("25:00");
+		else if (kind === "player" || kind === "now") {
+			const tall = high > wide * 0.8;
+			const art = tall ? Math.min(wide - 2 * pad, high * 0.52) : high - 2 * pad;
+			d.tint += box(tall ? cx - art / 2 : x + pad, y + pad, art, art, 12);
+			const left = tall ? x + pad : x + 2 * pad + art,
+				room = x + wide - pad - left,
+				top = tall ? y + 2 * pad + art : y + high * 0.28;
+			if (room > 20) d.bold += box(left, top, room * 0.72, 16, 8);
+			if (room > 20) d.soft += box(left, top + 32, room * 0.48, 12, 6);
+			if (tall && y + high - top > 130) d.bold += round(cx, top + 100, 24);
+		} else if (kind === "rings" || kind === "gauge" || kind === "stats") {
+			const n = kind === "gauge" ? 1 : Math.min(6, w.metrics?.length || 3);
+			const r = Math.min(high * 0.3, (wide / n) * 0.32);
+			for (let i = 0; i < n; i++) {
+				const at = x + (wide / n) * (i + 0.5);
+				d.track += round(at, cy, r);
+				d.line += `M${at} ${cy - r}a${r} ${r} 0 ${i % 2 ? "0 1" : "1 1"} ${i % 2 ? r : -r} ${r}`;
+			}
+		} else if (kind === "graph") {
+			const at = (i: number, up: number) => `${x + pad + ((wide - 2 * pad) * i) / 6} ${y + high - pad - (high - 2 * pad) * up}`;
+			d.line += `M${[0.2, 0.42, 0.3, 0.62, 0.48, 0.78, 0.6].map((up, i) => at(i, up)).join("L")}`;
+		} else if (kind === "dash") {
+			const step = (wide - 2 * pad) / 12;
+			for (let i = 0; i < 12; i++) d[i < 8 ? "tint" : "track"] += round(x + pad + step * (i + 0.5), y + pad + 12, 11);
+			words.push({ x: cx, y: cy + high * 0.18, size: high * 0.46, text: "4" });
+			for (const at of [x + pad, x + wide - pad - wide * 0.2]) for (const up of [0.4, 0.62]) d.soft += box(at, y + high * up, wide * 0.2, 20, 9);
+		} else if (kind === "map") {
+			const at = (a: number, b: number) => `${x + wide * a} ${y + high * b}`;
+			d.line += `M${at(0.22, 0.78)}C${at(0.1, 0.4)} ${at(0.2, 0.14)} ${at(0.44, 0.2)}S${at(0.6, 0.44)} ${at(0.76, 0.3)}S${at(0.92, 0.6)} ${at(0.74, 0.74)}S${at(0.32, 0.92)} ${at(0.22, 0.78)}z`;
+			d.bold += round(x + wide * 0.44, y + high * 0.2, 15);
+		} else if (kind === "month" && high > 150) {
+			const [w7, h6] = [(wide - 2 * pad) / 7, (high - 2 * pad) / 6];
+			d.bold += box(x + pad, y + pad, wide * 0.36, 16, 8);
+			for (let i = 0; i < 33; i++) d[i === 16 ? "tint" : "track"] += round(x + pad + w7 * ((i % 7) + 0.5), y + pad + h6 * (Math.floor(i / 7) + 1.5), Math.min(w7, h6) * (i === 16 ? 0.42 : 0.26));
+		} else if (PICTURES.has(kind) && high > 150) {
+			d.track += box(x + pad / 2, y + pad / 2, wide - pad, high - pad, 10);
+			d.bold += `M${cx - 24} ${cy - 32}l52 32l-52 32z`;
+		} else if (GRIDS.has(kind)) {
+			const across = Math.max(2, Math.round(wide / 170)),
+				down = Math.max(1, Math.round(high / 140));
+			const [cw, ch] = [(wide - 2 * pad + GAP) / across, (high - 2 * pad + GAP) / down];
+			for (let i = 0; i < across * down; i++) d[i ? "track" : "tint"] += box(x + pad + cw * (i % across), y + pad + ch * Math.floor(i / across), cw - GAP, ch - GAP, 10);
+		} else if (high > 150) {
+			const rows = Math.floor((high - 2 * pad) / 62);
+			for (let i = 0; i < rows; i++) {
+				const top = y + pad + i * 62;
+				if (i) d.track += round(x + pad + 15, top + 22, 14);
+				d.bold += i ? box(x + pad + 46, top + 8, (wide - 2 * pad - 46) * (i % 2 ? 0.7 : 0.5), 13, 6) : box(x + pad, top + 8, wide * 0.36, 16, 8);
+				if (i) d.soft += box(x + pad + 46, top + 30, (wide - 2 * pad - 46) * 0.36, 10, 5);
+			}
+		} else {
+			d.bold += box(x + pad, cy - 16, (wide - 2 * pad) * 0.5, 20, 9);
+			d.soft += box(x + pad, cy + 16, (wide - 2 * pad) * 0.74, 11, 5);
+		}
+	}
+	return { ...d, painted, words, icons };
 }
 
-export function PagePreview({ page, labels = true }: { page: Page; labels?: boolean }) {
-	const metas = allWidgets();
+/** The layout of a page as one small drawing, light enough for a list of a hundred. */
+export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
+	const dark = !light.value;
+	const d = useMemo(() => draw(page), [page, dark]);
 	return (
-		<div class="page-preview" style={{ "--cols": page.cols * 2, "--rows": page.rows * 2 }} aria-hidden="true">
-			{page.widgets.map((w) => {
-				const name = labels ? tileName(w, metas) : "";
-				return (
-					<span
-						key={w.id}
-						class={`pp-tile${w.type === "button" ? " pp-key" : ""}`}
-						style={{ gridColumn: `${w.x + 1} / span ${w.w}`, gridRow: `${w.y + 1} / span ${w.h}` }}>
-						<Icon name={w.icon || WIDGET_ICONS[w.type] || metas.find((m) => m.type === w.type)?.icon || "grid"} size={14} />
-						{name && <span class="pp-name">{name}</span>}
-					</span>
-				);
-			})}
-		</div>
+		<svg class="page-preview deck-tint" data-light={dark ? undefined : ""} style={{ "--accent-raw": accentOf(deck.value?.theme) }} viewBox={`-12 -12 ${W + 24} ${H + 24}`} aria-hidden="true">
+			<path class="pp-tile" d={d.tile} />
+			{d.painted.map((p) => (
+				<path key={p.d} style={{ fill: p.fill }} d={p.d} />
+			))}
+			<path class="pp-tint" d={d.tint} />
+			<path class="pp-soft" d={d.soft} />
+			<path class="pp-bold" d={d.bold} />
+			<path class="pp-track" d={d.track} />
+			<path class="pp-line" d={d.line} />
+			{d.words.map((w) => (
+				<text key={`${w.x} ${w.y}`} x={w.x} y={w.y} font-size={w.size}>
+					{w.text}
+				</text>
+			))}
+			{icons ? (
+				d.icons.map((i) => (
+					<path key={`${i.x} ${i.y}`} class="pp-icon" transform={`translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`} d={ICONS[i.name] ?? ICONS.grid} />
+				))
+			) : (
+				<path class="pp-icon" d={d.icons.map((i) => box(i.x - i.size * 0.38, i.y - i.size * 0.38, i.size * 0.76, i.size * 0.76, 12)).join("")} />
+			)}
+		</svg>
 	);
 }
 
-const pluginIcon = (id: string) => plugins.value.find((p) => p.id === id)?.icon ?? "puzzle";
+/* ---- The page itself, with the widgets of the screens */
 
-function Needs({ needs }: { needs: Need[] }) {
-	if (!needs.length) return null;
-	const off = needs.filter((n) => n.installed && !n.enabled).map((n) => n.name);
-	const missing = needs.filter((n) => !n.installed).map((n) => n.name);
-	const setup = needs.filter((n) => n.installed && n.setup).map((n) => n.name);
-	const state = (n: Need) => (!n.installed ? "missing" : !n.enabled ? "off" : n.setup ? "setup" : "on");
-	const titles = { missing: "editor.catalogue_missing", off: "editor.catalogue_will_turn_on", setup: "editor.catalogue_setup", on: "" };
+// The moment the examples were taken. Their dates move with the clock, so that they read as today's.
+const TAKEN = 1796421240;
+const LIVE = new Set(["at", "since", "started", "time", "ts", "last", "updated"]);
+const DAILY = new Set(["rise", "set", "next_rise"]);
+
+function today(value: any, key: string, late: number): any {
+	if (Array.isArray(value)) return value.map((x) => today(x, "", late));
+	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, today(v, k, late)]));
+	const step = LIVE.has(key) ? 1 : DAILY.has(key) ? 86400 : 900;
+	if (typeof value === "number" && value > 1.7e9 && value < 1.9e9) return value + Math.round(late / step) * step;
+	if (typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value)) return new Date(Date.parse(value) + Math.round(late / 86400) * 86400_000).toISOString().slice(0, 10);
+	return value;
+}
+
+/** The key the notes extension gives a list from its name. */
+const listKey = (name: string) =>
+	name
+		.toLowerCase()
+		.replace(/[^\p{L}\p{N}]+/gu, "_")
+		.replace(/^_+|_+$/g, "") || "main";
+
+async function examples(ids: string[], item: Template) {
+	const { default: all } = await import("./sample.json");
+	const mine: State = Object.fromEntries(Object.entries(all).filter(([key]) => ids.some((id) => key === id || key.startsWith(`${id}_`))));
+	if (mine.windows) mine.windows = { ...state.peek().windows, ...mine.windows };
+	// The name of a list follows the language, so its example goes with the page.
+	const list = (all.notes_pages as Record<string, unknown>)[item.id] ?? all.notes.lists.groceries;
+	if (mine.notes)
+		for (const { type, list: name = "" } of tilesOf(item.page)) if (type === "notes.list") mine.notes = setIn(mine.notes, ["lists", listKey(name)], { ...(list as object), name });
+	return today(mine, "", Date.now() / 1000 - TAKEN) as State;
+}
+
+/** What only the owner can choose (a room, a camera, a server), with what the preview shows there from the examples. */
+const CHOICES: Record<string, Partial<Widget>[]> = {
+	"homeassistant.room": [{ area: "living_room" }, { area: "kitchen" }, { area: "bedroom" }, { area: "office" }],
+	"homeassistant.camera": [{ entity: "camera.front_porch" }],
+	"homeassistant.alarm": [{ entity: "alarm_control_panel.home" }],
+	"homeassistant.thermostat": [{ entity: "climate.living" }, { entity: "climate.bedroom" }],
+	"homeassistant.player": [{ entity: "media_player.living_speaker" }],
+	"homeassistant.remote": [{ entity: "media_player.living_speaker" }],
+	"homeassistant.todo": [{ entity: "todo.shopping" }],
+	"googlehome.thermostat": [{ nest: "thermo1" }, { nest: "thermo2" }],
+	"network.latency": [{ target: "1.1.1.1" }],
+	"network.loss": [{ target: "1.1.1.1" }],
+	"jira.sprint": [{ board: "7" }],
+	"discord.lobby": [{ guild: "g1" }],
+	"discord.channel": [{ guild: "g1", channels: [{ value: "c1", label: "squad" }] }],
+};
+const unset = (w: Widget) => CHOICES[w.type] && !Object.keys(CHOICES[w.type][0]).some((key) => w[key]);
+
+/** The editor draws a stack without checking its conditions, so the preview keeps the widgets a screen would show. */
+function up(children: Widget[]) {
+	const on = children.filter((c) => !c.showWhen || testAll(state.peek(), [c.showWhen]));
+	return on.length ? on : children.slice(-1);
+}
+
+function filled(page: Page, from: string[]): Page {
+	const used: Record<string, number> = {};
+	const fill = (w: Widget): Widget => ({
+		...w,
+		...(w.type === "graph" && { example: true }),
+		...(unset(w) && from.includes(owner(w)) && CHOICES[w.type][(used[w.type] = (used[w.type] ?? -1) + 1) % CHOICES[w.type].length]),
+		...(w.children && { children: up(w.children).map(fill) }),
+	});
+	return { ...page, widgets: page.widgets.map(fill) };
+}
+
+const owner = (w: Widget): string => (w.type.includes(".") ? w.type.split(".")[0] : (w.requires ?? "media"));
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const NOTHING = { id: "", from: [] as string[] };
+
+function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
+	const stage = useRef<HTMLDivElement>(null);
+	const [scale, setScale] = useState(0);
+	// The page on screen, and the extensions that show examples on it.
+	const [shown, setShown] = useState(NOTHING);
+	useLayoutEffect(() => {
+		const el = stage.current!;
+		const fit = () => setScale(Math.min(1.1, el.clientWidth / HUB.w, el.clientHeight / HUB.h));
+		fit();
+		const observer = new ResizeObserver(fit);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+	useEffect(() => {
+		let gone = false;
+		const show = async (from: string[]) => {
+			const readings = await examples(from, item);
+			if (gone) return;
+			sample.value = readings;
+			setShown({ id: item.id, from });
+		};
+		const draw = async () => {
+			// Holding an arrow key runs through the list: only the page it stops on is worth drawing.
+			await pause(120);
+			if (gone) return;
+			const away = item.needs.filter((n) => n.installed && (!n.enabled || n.setup)).map((n) => n.id);
+			await borrowWidgets(item.needs.filter((n) => n.installed && !n.enabled).map((n) => n.id));
+			await show(away);
+			// An extension that is on can still be empty, with its program closed. Its examples say more than "nothing to show".
+			await pause(60);
+			if (gone) return;
+			const empty = tilesOf(item.page).filter((w) => stage.current?.querySelector(`[data-id="${w.id}"] .empty-state`));
+			const more = empty.map(owner).filter((id) => !away.includes(id));
+			if (more.length) await show([...new Set([...away, ...more])]);
+		};
+		// Without its examples a page still shows its layout.
+		draw().catch(() => gone || setShown({ id: item.id, from: [] }));
+		return () => {
+			gone = true;
+			sample.value = {};
+			setShown(NOTHING);
+		};
+	}, [item]);
+	const theme = deck.value?.theme;
+	const ready = shown.id === item.id;
+	const page = useMemo(() => filled(item.page, shown.from), [item, shown]);
+	const invented = ready && (Object.keys(sample.value).length > 0 || tilesOf(page).some((w) => w.example));
 	return (
 		<>
-			<span class="cat-needs">
-				{needs.map((n) => (
-					<span key={n.id} class={`cat-need ${state(n)}`} title={titles[state(n)] ? `${n.name}: ${t(titles[state(n)])}` : n.name}>
-						<Icon name={pluginIcon(n.id)} size={12} />
-						{n.name}
+			<div class="cat-stage" ref={stage}>
+				<div
+					class="hub-frame deck-tint"
+					role="img"
+					aria-label={item.name}
+					data-light={light.value ? "" : undefined}
+					style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": accentOf(theme) }}>
+					<div
+						class={`hub${backdrop(theme) ? " photo" : ""}`}
+						style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(theme) }}
+						inert>
+						<div class="rail">
+							{pages.map((p) => (
+								<span key={p.id} class={`rail-btn${p === item ? " on" : ""}`}>
+									<Icon name={p.icon} size={24} />
+								</span>
+							))}
+						</div>
+						{ready ? (
+							<div class="page" key={item.id}>
+								<PageGrid page={page} live={false} />
+							</div>
+						) : (
+							<PagePreview page={item.page} icons />
+						)}
+					</div>
+				</div>
+			</div>
+			<p class="cat-caption">
+				{caption && (
+					<span>
+						<strong>{item.name}</strong> {item.description}
 					</span>
-				))}
-			</span>
-			{(off.length > 0 || missing.length > 0 || setup.length > 0) && (
-				<span class="cat-note">
-					{[
-						off.length ? t("editor.catalogue_turns_on", { names: off.join(", ") }) : "",
-						setup.length ? t("editor.catalogue_needs_setup", { names: setup.join(", ") }) : "",
-						missing.length ? t("editor.catalogue_not_installed", { names: missing.join(", ") }) : "",
-					]
-						.filter(Boolean)
-						.join(" · ")}
-				</span>
-			)}
+				)}
+				<span class={`cat-made${invented ? "" : " off"}`}>{t("editor.catalogue_example")}</span>
+			</p>
 		</>
 	);
 }
 
-function Card({ item, on, onToggle }: { item: Template; on: boolean; onToggle: () => void }) {
+/* ---- The catalogue */
+
+function Tick({ name, on, icon = "check", tabIndex, onToggle }: { name: string; on: boolean; icon?: string; tabIndex?: number; onToggle: () => void }) {
 	return (
-		<li class="cat-cell">
-			<button type="button" class={`cat-card${on ? " on" : ""}`} aria-pressed={on} onClick={onToggle}>
-				<span class="cat-shot">
-					<PagePreview page={item.page} />
-				</span>
-				<span class="cat-title">
-					<Icon name={item.icon} size={16} />
-					<span>{item.name}</span>
-					<span class="cat-check" aria-hidden="true">
-						<Icon name={on ? "check" : "plus"} size={14} />
-					</span>
-				</span>
-				<span class="cat-desc">{item.description}</span>
-				<Needs needs={item.needs} />
-			</button>
-		</li>
+		<button type="button" role="checkbox" class="cat-tick" aria-checked={on} aria-label={t("editor.catalogue_select", { name })} tabIndex={tabIndex} onClick={onToggle}>
+			<Icon name={on ? "check" : icon} size={16} />
+		</button>
 	);
 }
 
-export type PackAction = { label: (pack: Pack) => string; icon?: string; on?: (pack: Pack) => boolean; run: (pack: Pack) => void };
-
-function PackCard({ pack, items, action, busy }: { pack: Pack; items: Template[]; action: PackAction; busy?: boolean }) {
-	const on = !!action.on?.(pack);
-	const count = items.length;
-	return (
-		<section class={`cat-pack${on ? " on" : ""}`} aria-label={pack.name}>
-			<header class="cat-pack-head">
-				<span class="cat-pack-icon">
-					<Icon name={pack.icon} size={20} />
-				</span>
-				<span class="cat-pack-text">
-					<h3>
-						{pack.name}
-						<span class="cat-pack-count">{t(count === 1 ? "profiles.one_page" : "profiles.n_pages", { n: count })}</span>
-					</h3>
-					<span class="cat-desc">{pack.description}</span>
-				</span>
-				<button type="button" class="btn cat-pack-use" aria-pressed={action.on ? on : undefined} disabled={busy} onClick={() => action.run(pack)}>
-					<Icon name={on ? "check" : (action.icon ?? "layers")} size={16} />
-					{action.label(pack)}
-				</button>
-			</header>
-			<ul class="cat-pack-pages" style={{ "--n": Math.max(count, 1) }}>
-				{items.map((item) => (
-					<li key={item.id}>
-						<PagePreview page={item.page} />
-						<span>{item.name}</span>
-					</li>
-				))}
-			</ul>
-		</section>
-	);
+function needsLine(items: Template[]) {
+	const needs = [...new Map(items.flatMap((x) => x.needs).map((n) => [n.id, n])).values()];
+	const names = (test: (n: Need) => boolean) =>
+		needs
+			.filter(test)
+			.map((n) => n.name)
+			.join(", ");
+	const off = names((n) => n.installed && !n.enabled && !n.setup),
+		setup = names((n) => n.installed && n.setup),
+		missing = names((n) => !n.installed);
+	const labels = new Map(plugins.value.flatMap((p) => p.widgets.map((w) => [w.type, w.label])));
+	const choose = [...new Set(items.flatMap((x) => tilesOf(x.page).filter(unset)).map((w) => labels.get(w.type)))].filter(Boolean).join(", ");
+	return [
+		off && t("editor.catalogue_turns_on", { names: off }),
+		setup && t("editor.catalogue_needs_setup", { names: setup }),
+		missing && t("editor.catalogue_not_installed", { names: missing }),
+		choose && t("editor.catalogue_to_choose", { names: choose }),
+	]
+		.filter(Boolean)
+		.join(" · ");
 }
+
+type Mode = "profiles" | "pages";
+type Row = { id: string; icon: string; name: string; text: string; page?: Page; words: string };
+type Group = { name: string; rows: Row[] };
+
+/** What was ticked outlives the window, so closing it by mistake loses nothing. */
+const kept = signal<{ pages: string[]; packs: Record<string, string[]> }>({ pages: [], packs: {} });
+
+const focusOn = (find: () => HTMLElement | null | undefined) => requestAnimationFrame(() => find()?.focus());
+const firstNames = (items: Template[]) => {
+	const names = items.map((x) => x.name);
+	return names.length > 3 ? t("editor.catalogue_and_more", { names: names.slice(0, 2).join(", "), n: names.length - 2 }) : names.join(", ");
+};
 
 export function Catalogue({
 	data,
-	pick,
-	onPick,
-	packAction,
 	start,
+	asProfile,
 	busy,
-	children,
+	error,
+	onUse,
 }: {
 	data: CatalogueData;
-	pick: Pick;
-	onPick: (next: Pick) => void;
-	packAction: PackAction;
-	start?: string;
-	busy?: boolean;
-	children?: ComponentChildren;
+	start: Mode;
+	/** Pages picked one by one make a profile too. */
+	asProfile?: boolean;
+	busy: boolean;
+	error: string;
+	onUse: (templates: Template[], pack?: string) => void;
 }) {
-	const [filter, setFilter] = useState(start ?? FOR_YOU);
+	const [mode, setMode] = useState<Mode>(start);
 	const [query, setQuery] = useState("");
-	const chips = useRef<HTMLDivElement>(null);
+	const [at, setAt] = useState<Record<Mode, string>>({ profiles: "", pages: "" });
+	const [look, setLook] = useState("");
+	const { pages: picked, packs: own } = kept.value;
+	const setPicked = (pages: string[]) => (kept.value = { ...kept.peek(), pages });
+	// On a narrow window the list and what it opens take turns.
+	const [open, setOpen] = useState(false);
+	const root = useRef<HTMLDivElement>(null);
 	const byId = useMemo(() => new Map(data.templates.map((x) => [x.id, x])), [data]);
-	const mine = useMemo(() => forYou(data), [data]);
-	const list = (ids: string[]) => [...new Set(ids)].map((id) => byId.get(id)).filter((x): x is Template => !!x);
-	useEffect(() => {
-		chips.current?.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-	}, [filter]);
+	const templates = (ids: string[]) => ids.map((id) => byId.get(id)).filter((x): x is Template => !!x);
 
-	const needle = query.trim().toLocaleLowerCase(locale());
-	const packsById = new Map(data.profiles.map((p) => [p.id, p]));
-	let packs: Pack[] = [];
-	let shown: Template[];
-	let heading: string;
-	if (needle) {
-		const hit = (s: string) => s.toLocaleLowerCase(locale()).includes(needle);
-		packs = data.profiles.filter((p) => hit(p.name));
-		shown = data.templates.filter((x) =>
-			hit(`${x.name} ${x.description} ${x.needs.map((n) => n.name).join(" ")} ${x.tags.map((id) => packsById.get(id)?.name ?? "").join(" ")}`)
-		);
-		heading = t("editor.catalogue_all_pages");
-	} else if (filter === ALL) {
-		shown = data.templates;
-		heading = t("editor.catalogue_all_pages");
-	} else if (filter === FOR_YOU) {
-		packs = mine;
-		shown = list(mine.flatMap((p) => [...p.pages, ...p.more]));
-		heading = t("editor.catalogue_pages_for_you");
-	} else {
-		const pack = packsById.get(filter)!;
-		packs = [pack];
-		shown = list([...pack.pages, ...pack.more]);
-		heading = t("editor.catalogue_pages_of", { name: pack.name });
-	}
-	const toggle = (id: string) =>
-		onPick(pick.templates.includes(id) ? { ...pick, templates: pick.templates.filter((x) => x !== id) } : { ...pick, templates: [...pick.templates, id] });
-	const choices: [string, string, string][] = [
-		[FOR_YOU, "sparkle", t("editor.catalogue_for_you")],
-		[ALL, "grid", t("editor.catalogue_all")],
-		...data.profiles.map((p): [string, string, string] => [p.id, p.icon, p.name]),
-	];
-	const move = (e: KeyboardEvent) => {
-		const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-		if (!step) return;
-		e.preventDefault();
-		const next = choices[(choices.findIndex(([id]) => id === filter) + step + choices.length) % choices.length][0];
-		setFilter(next);
-		setQuery("");
-		requestAnimationFrame(() => chips.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+	const index = useMemo(() => {
+		const mine = forYou(data);
+		const rest = data.profiles.filter((p) => !mine.includes(p));
+		const low = (...texts: string[]) => texts.join(" ").toLocaleLowerCase(locale());
+		const packs = (name: string, list: Pack[]): Group => ({
+			name,
+			rows: list.map((p) => ({
+				id: p.id,
+				icon: p.icon,
+				name: p.name,
+				text: p.description,
+				page: byId.get(p.pages[0])?.page,
+				words: low(p.name, p.description, ...(p.opens?.names ?? []), ...templates([...p.pages, ...p.more]).flatMap((x) => [x.name, ...x.needs.map((n) => n.name)])),
+			})),
+		});
+		const tags = new Map(data.profiles.map((p) => [p.id, p.name]));
+		const left = new Set(data.templates);
+		const pages = (name: string, list: Template[]): Group => ({
+			name,
+			rows: list
+				.filter((x) => left.delete(x))
+				.map((x) => ({
+					id: x.id,
+					icon: x.icon,
+					name: x.name,
+					text: x.description,
+					page: x.page,
+					words: low(x.name, x.description, ...x.tags.map((id) => tags.get(id) ?? ""), ...x.needs.map((n) => n.name)),
+				})),
+		});
+		return {
+			profiles: [
+				packs(t("editor.catalogue_for_you"), mine),
+				packs(t("editor.catalogue_activities"), rest.filter((p) => !p.program)),
+				packs(t("editor.catalogue_programs"), rest.filter((p) => p.program)),
+			],
+			pages: [...[...mine, ...rest].map((p) => pages(p.name, templates([...p.pages, ...p.more]))), pages(t("editor.catalogue_other"), [...left])],
+		};
+	}, [data, locale()]);
+	const groups = useMemo(() => {
+		const words = query.trim().toLocaleLowerCase(locale()).split(/\s+/);
+		const hit = (list: Group[]) => list.map((g) => ({ ...g, rows: g.rows.filter((r) => words.every((w) => r.words.includes(w))) })).filter((g) => g.rows.length);
+		return { profiles: hit(index.profiles), pages: hit(index.pages) };
+	}, [index, query]);
+	const count = (m: Mode) => groups[m].reduce((n, g) => n + g.rows.length, 0);
+	const rows = groups[mode].flatMap((g) => g.rows);
+	// Typing narrows the list and leaves what is open alone.
+	const every = index[mode].flatMap((g) => g.rows);
+	const current = every.find((r) => r.id === at[mode]) ?? every[0];
+	const stop = rows.includes(current) ? current : rows[0];
+	const other: Mode = mode === "pages" ? "profiles" : "pages";
+	const tabName = (m: Mode) => t(m === "profiles" ? "profiles.profiles" : "editor.pages");
+
+	const pack = mode === "profiles" ? data.profiles.find((p) => p.id === current?.id) : undefined;
+	const chosen = pack ? (own[pack.id] ?? pack.pages) : picked;
+	const strip = pack ? templates([...new Set([...pack.pages, ...pack.more])]) : [];
+	const item = pack ? (strip.find((x) => x.id === look) ?? strip[0]) : byId.get(current?.id ?? "");
+	const use = pack || picked.length ? templates(chosen) : item ? [item] : [];
+	const toProfile = pack || asProfile;
+
+	const show = (id: string) => {
+		setAt({ ...at, [mode]: id });
+		setLook("");
 	};
+	const focusRow = () => focusOn(() => root.current?.querySelector<HTMLElement>('.cat-row[tabindex="0"]'));
+	// "Try again" is gone once the list is there, and the keyboard with it.
+	useEffect(() => {
+		if (document.activeElement === document.body) focusRow();
+	}, []);
+	const move = (e: KeyboardEvent) => {
+		const i = rows.findIndex((r) => r === current);
+		const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1 }[e.key];
+		if (next === undefined) return;
+		e.preventDefault();
+		if (!rows[next]) return;
+		show(rows[next].id);
+		focusRow();
+	};
+	const turn = (id: string, ids: string[]) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+	const turnIn = (id: string) => pack && (kept.value = { ...kept.peek(), packs: { ...own, [pack.id]: turn(id, chosen) } });
+	const list = (items: Template[]) => (
+		<ul>
+			{items.map((x) => (
+				<li key={x.id}>
+					<button type="button" class="cat-thumb" aria-current={x === item} onClick={() => setLook(x.id)}>
+						<PagePreview page={x.page} />
+						<span>{x.name}</span>
+					</button>
+					<Tick name={x.name} icon="plus" on={chosen.includes(x.id)} onToggle={() => turnIn(x.id)} />
+				</li>
+			))}
+		</ul>
+	);
+	const more = pack ? strip.filter((x) => !pack.pages.includes(x.id)) : [];
 	return (
-		<div class="cat">
-			<div class="cat-bar">
-				<div
-					class="cat-filters"
-					ref={chips}
-					role="radiogroup"
-					aria-label={t("editor.catalogue_filter")}
-					onKeyDown={move}
-					onWheel={(e) => {
-						if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
-					}}>
-					{choices.map(([id, icon, label]) => {
-						const on = !needle && filter === id;
-						return (
-							<button
-								type="button"
-								key={id}
-								role="radio"
-								aria-checked={on}
-								tabIndex={on || (needle && id === FOR_YOU) ? 0 : -1}
-								class={`cat-filter${on ? " on" : ""}`}
-								onClick={() => {
-									setFilter(id);
-									setQuery("");
-								}}>
-								<Icon name={icon} size={16} />
-								{label}
-							</button>
-						);
-					})}
+		<div class={`cat${open ? " open" : ""}${mode === "pages" && picked.length ? " picking" : ""}`} ref={root}>
+			<div class="cat-side" inert={busy}>
+				<div class="segmented cat-modes" role="group" aria-label={t("editor.catalogue")}>
+					{(["profiles", "pages"] as Mode[]).map((m) => (
+						<button type="button" key={m} class={mode === m ? "on" : ""} aria-pressed={mode === m} onClick={() => setMode(m)}>
+							{tabName(m)}
+							<span>{count(m)}</span>
+						</button>
+					))}
 				</div>
 				<input
 					type="search"
 					class="cat-search"
 					value={query}
-					aria-label={t("editor.catalogue_search")}
-					placeholder={t("editor.catalogue_search")}
+					aria-label={t("editor.catalogue_find")}
+					placeholder={t("editor.catalogue_find")}
 					onInput={(e) => setQuery(e.currentTarget.value)}
 				/>
-			</div>
-			{packs.length > 0 && (
-				<div class={`cat-packs${packs.length > 1 ? " many" : ""}`}>
-					{packs.map((p) => (
-						<PackCard key={p.id} pack={p} items={list(p.pages)} action={packAction} busy={busy} />
+				<div class="cat-list" key={mode} onKeyDown={move}>
+					{groups[mode].map((g) => (
+						<section key={g.name} aria-label={g.name}>
+							<h4>{g.name}</h4>
+							<ul>
+								{g.rows.map((r) => (
+									<li key={r.id}>
+										<button
+											type="button"
+											class="cat-row"
+											aria-current={r === current}
+											tabIndex={r === stop ? 0 : -1}
+											onClick={() => {
+												show(r.id);
+												setOpen(true);
+												requestAnimationFrame(() => {
+													const back = root.current?.querySelector<HTMLElement>(".cat-back");
+													if (back?.offsetParent) back.focus();
+												});
+											}}>
+											{r.page && <PagePreview page={r.page} />}
+											<span class="cat-row-name">
+												<Icon name={r.icon} size={16} />
+												<span>{r.name}</span>
+											</span>
+											<span class="cat-row-text">{r.text}</span>
+										</button>
+										{mode === "pages" && (
+											<Tick name={r.name} on={picked.includes(r.id)} tabIndex={r === stop ? 0 : -1} onToggle={() => setPicked(turn(r.id, picked))} />
+										)}
+									</li>
+								))}
+							</ul>
+						</section>
 					))}
+					{!rows.length && (
+						<div class="cat-none">
+							<p role="status">{t("editor.nothing_matches_query", { query: query.trim() })}</p>
+							{count(other) > 0 && (
+								<button
+									type="button"
+									class="btn"
+									onClick={() => {
+										setMode(other);
+										focusRow();
+									}}>
+									{t("editor.catalogue_look_in", { tab: tabName(other), n: count(other) })}
+								</button>
+							)}
+						</div>
+					)}
 				</div>
+			</div>
+			{current && item && (
+				<section class="cat-main" aria-label={current.name} inert={busy}>
+					<header class="cat-head">
+						<button
+							type="button"
+							class="btn ghost cat-back"
+							onClick={() => {
+								setOpen(false);
+								focusRow();
+							}}>
+							<Icon name="chevron-left" size={16} />
+							{t("editor.catalogue_back")}
+						</button>
+						<span class="cat-icon">
+							<Icon name={current.icon} size={22} />
+						</span>
+						<div>
+							<h3>{current.name}</h3>
+							<p>{current.text}</p>
+							{pack?.opens && (
+								<p class="cat-opens">
+									<Icon name="bolt" size={14} />
+									{pack.opens.text.replace("{name}", new Intl.ListFormat(locale(), { type: "disjunction" }).format(pack.opens.names))}
+								</p>
+							)}
+						</div>
+						{!pack && (
+							<button type="button" role="checkbox" class="btn cat-pick" aria-checked={picked.includes(item.id)} onClick={() => setPicked(turn(item.id, picked))}>
+								<Icon name="check" size={16} />
+								{t("editor.catalogue_pick")}
+							</button>
+						)}
+					</header>
+					<PageStage item={item} pages={pack ? templates(chosen).concat(chosen.includes(item.id) ? [] : item) : [item]} caption={!!pack} />
+					{pack && (
+						<div class="cat-strip">
+							{list(strip.filter((x) => pack.pages.includes(x.id)))}
+							{more.length > 0 && (
+								<div>
+									<h4>{t("editor.catalogue_more")}</h4>
+									{list(more)}
+								</div>
+							)}
+						</div>
+					)}
+				</section>
 			)}
-			<h3 class="cat-heading">
-				{heading}
-				<span>{shown.length}</span>
-			</h3>
-			{shown.length ? (
-				<ul class="cat-grid">
-					{shown.map((item) => (
-						<Card key={item.id} item={item} on={pick.templates.includes(item.id)} onToggle={() => toggle(item.id)} />
-					))}
-				</ul>
-			) : (
-				<p class="cat-empty">{t("editor.nothing_matches_query", { query })}</p>
+			{current && (
+				<footer class="cat-foot">
+					<div class="hint">
+						<span role="status">{pack ? t(use.length === 1 ? "profiles.one_page" : "profiles.n_pages", { n: use.length }) : firstNames(use)}</span>
+						<span>{needsLine(use)}</span>
+						{error && <strong role="alert">{error}</strong>}
+					</div>
+					{!pack && picked.length > 0 && (
+						<button
+							type="button"
+							class="btn ghost"
+							disabled={busy}
+							onClick={() => {
+								setPicked([]);
+								focusRow();
+							}}>
+							{t("editor.catalogue_clear")}
+						</button>
+					)}
+					<button
+						type="button"
+						class="btn primary"
+						aria-busy={busy}
+						disabled={!use.length || (!rows.length && !(picked.length && !pack))}
+						onClick={() => busy || onUse(use, pack?.id)}>
+						{!busy && <Icon name="plus" size={16} />}
+						{busy
+							? t("sounds.adding")
+							: toProfile
+								? t(pack ? "editor.catalogue_create_profile" : "profiles.create_a_profile")
+								: t(use.length === 1 ? "editor.catalogue_add_one" : "editor.catalogue_add_n", { n: use.length })}
+					</button>
+				</footer>
 			)}
-			{children}
+		</div>
+	);
+}
+
+/** The shape of the catalogue while the PC looks for its programs, which takes a second the first time. */
+export function CatalogueGhost() {
+	return (
+		<div class="cat ghost" role="status" aria-label={t("editor.loading")}>
+			<div class="cat-side">
+				{Array.from({ length: 9 }, (_, i) => (
+					<i key={i} />
+				))}
+			</div>
+			<div class="cat-main">
+				<i />
+				<i class="wide" />
+			</div>
 		</div>
 	);
 }
@@ -313,7 +686,8 @@ export function Catalogue({
 export function CatalogueState({ error, retry }: { error: string; retry: () => void }) {
 	return error ? (
 		<div class="cat-state">
-			<p class="hint warn" role="alert">
+			<h3>{t("editor.catalogue_failed")}</h3>
+			<p class="hint" role="alert">
 				{error}
 			</p>
 			<button type="button" class="btn" onClick={retry}>
@@ -332,15 +706,24 @@ type Built = { pages: Page[]; profile: Profile | null; enabled: string[] };
 export async function addFromCatalogue(templates: string[], profile?: { pack?: string; name?: string; icon?: string }) {
 	const out = await api<Built>("POST", "/api/admin/catalogue/apply", { templates, profile, mode: "build" });
 	if (out.enabled.length) await loadPlugins();
-	const first = deck.value?.pages.length ?? 0;
 	mutate((d) => {
-		d.pages.push(...out.pages);
-		if (out.profile) d.profiles = [...(d.profiles ?? []), out.profile];
+		if (!out.profile) return void d.pages.push(...out.pages);
+		const mine = out.profile;
+		// A page the deck already has, untouched since, serves both profiles.
+		const text = (page: Page) => JSON.stringify(page, (key, value) => (key === "id" ? undefined : value));
+		const had = new Map(d.pages.map((p) => [text(p), p.id]));
+		mine.pages = out.pages.map((p) => had.get(text(p)) ?? p.id);
+		d.pages.push(...out.pages.filter((p) => mine.pages.includes(p.id)));
+		// The first profile that fits wins, so the one just added goes before the older ones that open for the same thing.
+		const profiles = [...(d.profiles ?? [])];
+		const apps = new Set(mine.apps.map(appName));
+		const opens = (p: Profile) => (p.trigger === "state" || p.trigger === "hours" ? JSON.stringify([p.trigger, p.when, p.from, p.to]) : "");
+		const at = profiles.findIndex((p) => p.apps.some((app) => apps.has(appName(app))) || (opens(mine) && opens(p) === opens(mine)));
+		const names = new Set(profiles.map((p) => p.name));
+		for (let n = 2, name = mine.name; names.has(mine.name); n++) mine.name = `${name} ${n}`;
+		profiles.splice(at < 0 ? profiles.length : at, 0, mine);
+		d.profiles = profiles;
 	}, true);
-	if (!out.profile) {
-		pageIndex.value = first;
-		selectedTile.value = null;
-	}
 	return out;
 }
 
@@ -351,56 +734,62 @@ export function pickedLine(pick: Pick, data: CatalogueData | null) {
 	return pack ? `${count} · ${t("editor.catalogue_with_profile", { name: pack.name })}` : count;
 }
 
-export function PagesFromCatalogue({ onClose }: { onClose: () => void }) {
-	const { data, error, retry } = useCatalogue();
-	const [pick, setPick] = useState<Pick>({ templates: [] });
+/** Adds what was chosen, says so where the owner looks, and offers the way back and the next step. */
+export function useAdding(onDone: (out: Built) => void, name?: string) {
 	const [busy, setBusy] = useState(false);
-	const add = async (templates: string[]) => {
+	const [error, setError] = useState("");
+	const onUse = async (templates: Template[], pack?: string) => {
 		setBusy(true);
+		setError("");
 		try {
-			await addFromCatalogue(templates);
-			say(t(templates.length === 1 ? "editor.catalogue_added_one" : "editor.catalogue_added_n", { n: templates.length }));
-			onClose();
+			const out = await addFromCatalogue(
+				templates.map((x) => x.id),
+				pack ? { pack } : name ? { name, icon: "layers" } : undefined
+			);
+			const { pages, packs } = kept.peek();
+			kept.value = pack ? { pages, packs: { ...packs, [pack]: undefined! } } : { pages: [], packs };
+			const next = templates.flatMap((x) => x.needs).find((n) => n.installed && n.setup);
+			say(
+				out.profile
+					? t("profiles.profile_created", { name: out.profile.name })
+					: t(templates.length === 1 ? "editor.catalogue_added_one" : "editor.catalogue_added_n", { n: templates.length }),
+				...(next
+					? [
+							{
+								label: t("automate.set_up_name", { name: next.name }),
+								run: () => {
+									try {
+										localStorage.setItem(LAST_EXTENSION, next.id);
+									} catch {
+										/* Storage may be unavailable. */
+									}
+									dialog.value = "plugins";
+								},
+							},
+						]
+					: []),
+				{ label: t("editor.undo"), run: undo }
+			);
+			onDone(out);
 		} catch (e) {
-			say((e as Error).message);
+			setError((e as Error).message);
 			setBusy(false);
 		}
 	};
-	const n = pick.templates.length;
+	return { busy, error, onUse };
+}
+
+export function PagesFromCatalogue({ onClose }: { onClose: () => void }) {
+	const { data, error, retry } = useCatalogue();
+	const adding = useAdding((out) => {
+		pageIndex.value = deck.value!.pages.length - out.pages.length;
+		selectedTile.value = null;
+		onClose();
+		focusOn(() => document.querySelector<HTMLElement>(".pagetab.on"));
+	});
 	return (
-		<Modal
-			title={t("editor.catalogue")}
-			wide
-			onClose={onClose}
-			footer={
-				data && (
-					<>
-						<span class="hint" role="status">
-							{pickedLine(pick, null)}
-						</span>
-						{n > 0 && (
-							<button type="button" class="btn ghost" disabled={busy} onClick={() => setPick({ templates: [] })}>
-								{t("editor.catalogue_clear")}
-							</button>
-						)}
-						<button type="button" class="btn primary" disabled={busy || !n} onClick={() => void add(pick.templates)}>
-							<Icon name="plus" size={16} />
-							{t(n === 0 ? "editor.catalogue_add_none" : n === 1 ? "editor.catalogue_add_one" : "editor.catalogue_add_n", { n })}
-						</button>
-					</>
-				)
-			}>
-			{data ? (
-				<Catalogue
-					data={data}
-					pick={pick}
-					onPick={setPick}
-					busy={busy}
-					packAction={{ label: () => t("editor.catalogue_add_pages"), icon: "plus", run: (p) => void add(p.pages) }}
-				/>
-			) : (
-				<CatalogueState error={error} retry={retry} />
-			)}
+		<Modal title={t("editor.catalogue")} wide class="cat-window" locked={adding.busy} onClose={onClose}>
+			{data ? <Catalogue data={data} start="pages" {...adding} /> : error ? <CatalogueState error={error} retry={retry} /> : <CatalogueGhost />}
 		</Modal>
 	);
 }

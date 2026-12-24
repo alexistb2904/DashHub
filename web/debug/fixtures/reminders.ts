@@ -1,15 +1,31 @@
 import type { MakeFixture } from "../fixture";
 const day = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);
 const item = (id: string, text: string, when: number, o: Record<string, unknown> = {}) => ({
-	id, text, when, offset: 0, snoozed: false, repeat: "none", done: false, overdue: false, from_list: false, ...o,
+	id,
+	text,
+	when,
+	offset: 0,
+	snoozed: false,
+	repeat: "none",
+	done: false,
+	overdue: false,
+	from_list: false,
+	...o,
 });
 const wrap = (T: number, items: ReturnType<typeof item>[]) => {
 	const waiting = items.filter((i) => !i.done);
 	const due = items.filter((i) => i.overdue);
 	return {
-		items, due_count: due.length, due: Object.fromEntries(due.map((i) => [i.id, true])), count: waiting.length, next: waiting[0] ?? null,
+		items,
+		due_count: due.length,
+		due: Object.fromEntries(due.map((i) => [i.id, true])),
+		count: waiting.length,
+		next: waiting[0] ?? null,
 		minutes_to_next: waiting.find((i) => !i.overdue) ? Math.ceil((waiting.find((i) => !i.overdue)!.when - T) / 60) : null,
-		snooze: 10, today: day(T), tomorrow: day(T + 86400), offset: 0,
+		snooze: 10,
+		today: day(T),
+		tomorrow: day(T + 86400),
+		offset: 0,
 	};
 };
 const make: MakeFixture = (T) => ({
@@ -25,9 +41,17 @@ const make: MakeFixture = (T) => ({
 		]),
 	},
 	long: {
-		reminders: wrap(T, Array.from({ length: 35 }, (_, i) =>
-			item(`r${i}`, i === 0 ? "Supercalifragilisticexpialidocious".repeat(3) : `A very long reminder text number ${i + 1} that needs to wrap or be cut properly in the list`,
-				T + (i - 3) * 5400, { overdue: i < 3, repeat: i % 4 === 0 ? "daily" : "none", done: i % 9 === 8 }))),
+		reminders: wrap(
+			T,
+			Array.from({ length: 35 }, (_, i) =>
+				item(
+					`r${i}`,
+					i === 0 ? "Supercalifragilisticexpialidocious".repeat(3) : `A very long reminder text number ${i + 1} that needs to wrap or be cut properly in the list`,
+					T + (i - 3) * 5400,
+					{ overdue: i < 3, repeat: i % 4 === 0 ? "daily" : "none", done: i % 9 === 8 }
+				)
+			)
+		),
 	},
 	empty: { reminders: wrap(T, []) },
 	routes: {},

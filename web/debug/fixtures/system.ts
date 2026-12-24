@@ -16,15 +16,22 @@ const make: MakeFixture = () => {
 		const names = long
 			? [`${"Supercalifragilisticexpialidocious".repeat(2)}.exe`, "A very long helper process name that never ends.exe", "chrome.exe", "obs64.exe", "Code.exe"]
 			: ["obs64.exe", "chrome.exe", "Code.exe", "Discord.exe", "Spotify.exe", "explorer.exe", "dwm.exe", "steamwebhelper.exe", "MsMpEng.exe", "python.exe"];
-		return names.map((name, i) => ({ name, cpu: [18.4, 9.2, 6, 3.1, 1.8, 1.2, 0.9, 0.6, 0.4, 0.2][i % 10], ram_mb: [612, 3480, 1290, 702, 410, 188, 260, 940, 310, 96][i % 10], count: [1, 34, 12, 6, 4, 1, 1, 9, 1, 2][i % 10] }));
+		return names.map((name, i) => ({
+			name,
+			cpu: [18.4, 9.2, 6, 3.1, 1.8, 1.2, 0.9, 0.6, 0.4, 0.2][i % 10],
+			ram_mb: [612, 3480, 1290, 702, 410, 188, 260, 940, 310, 96][i % 10],
+			count: [1, 34, 12, 6, 4, 1, 1, 9, 1, 2][i % 10],
+		}));
 	};
 	const cores = (n: number) => Array.from({ length: n }, (_, i) => [12, 64, 8, 91, 33, 5, 47, 22, 18, 76, 9, 3, 55, 14, 29, 40][i % 16]);
 	const nics = (n: number, long: boolean) =>
 		Object.fromEntries(
 			Array.from({ length: n }, (_, i) => {
-				const name = long ? `Ethernet adapter with an extremely long connection name ${"Verylongunbrokenword".repeat(3)} ${i}` : ["Ethernet", "Wi-Fi", "Tailscale", "vEthernet (WSL)", "Loopback"][i % 5] + (i > 4 ? ` ${i}` : "");
+				const name = long
+					? `Ethernet adapter with an extremely long connection name ${"Verylongunbrokenword".repeat(3)} ${i}`
+					: ["Ethernet", "Wi-Fi", "Tailscale", "vEthernet (WSL)", "Loopback"][i % 5] + (i > 4 ? ` ${i}` : "");
 				return [`nic${i}`, { name, down: 120.5 / (i + 1), up: 18.2 / (i + 1) }];
-			}),
+			})
 		);
 	const drives = (n: number, long: boolean) =>
 		Array.from({ length: n }, (_, i) => ({
@@ -83,10 +90,32 @@ const make: MakeFixture = () => {
 	return {
 		state: build(drives(3, false), [gpu(0, "NVIDIA GeForce RTX 4080"), gpu(1, "AMD Radeon RX 7600")], nics(3, false), 4),
 		long: {
-			...build(drives(20, true), [gpu(0, "NVIDIA GeForce RTX 4090 Super Founders Edition with an exceptionally long marketing name"), gpu(1, "AMD Radeon"), gpu(2, "Intel Arc")], nics(12, true), 12, true),
+			...build(
+				drives(20, true),
+				[gpu(0, "NVIDIA GeForce RTX 4090 Super Founders Edition with an exceptionally long marketing name"), gpu(1, "AMD Radeon"), gpu(2, "Intel Arc")],
+				nics(12, true),
+				12,
+				true
+			),
 		},
 		empty: {
-			system: { cpu: 0, ram: 0, ram_used: 0, ram_total: 0, disk: 0, net_down: 0, net_up: 0, disks: [], drive: {}, nic: {}, swap: 0, processes: 0, cores: 1, uptime: "", profile_launches: [] },
+			system: {
+				cpu: 0,
+				ram: 0,
+				ram_used: 0,
+				ram_total: 0,
+				disk: 0,
+				net_down: 0,
+				net_up: 0,
+				disks: [],
+				drive: {},
+				nic: {},
+				swap: 0,
+				processes: 0,
+				cores: 1,
+				uptime: "",
+				profile_launches: [],
+			},
 			battery: { list: [] },
 		},
 		routes: {},

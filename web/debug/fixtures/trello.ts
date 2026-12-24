@@ -8,7 +8,9 @@ const make: MakeFixture = (T) => {
 			const group = due < T ? "overdue" : due < T + 3600 * 12 ? "today" : due < T + 86400 * 7 ? "week" : "later";
 			return {
 				id: `card${i}`,
-				name: long ? `Prepare the quarterly roadmap review ${"incomprehensiblylongcardtitle".repeat(3)} number ${i}` : ["Write release notes", "Review pull request", "Book venue", "Update docs", "Fix login bug", "Plan sprint"][i % 6],
+				name: long
+					? `Prepare the quarterly roadmap review ${"incomprehensiblylongcardtitle".repeat(3)} number ${i}`
+					: ["Write release notes", "Review pull request", "Book venue", "Update docs", "Fix login bug", "Plan sprint"][i % 6],
 				board_id: "b1",
 				board: long ? "Product Engineering And Operations Planning Board With An Absurdly Long Name" : "Product",
 				list: long ? "In progress and waiting for external review from another team" : "Doing",
@@ -35,8 +37,15 @@ const make: MakeFixture = (T) => {
 		long: build(cards(30, true)),
 		empty: { trello: { connected: false, cards: [], overdue: 0, due_today: 0, this_week: 0, count: 0 } },
 		routes: {
-			"/p/trello/widget-boards": [{ value: "", label: "Boards" }, { value: "b1", label: "Product" }, { value: "b2", label: "Marketing" }],
-			"/p/trello/boards": [{ value: "b1", label: "Product" }, { value: "b2", label: "Marketing" }],
+			"/p/trello/widget-boards": [
+				{ value: "", label: "Boards" },
+				{ value: "b1", label: "Product" },
+				{ value: "b2", label: "Marketing" },
+			],
+			"/p/trello/boards": [
+				{ value: "b1", label: "Product" },
+				{ value: "b2", label: "Marketing" },
+			],
 		},
 		widgets: { "trello.board": { board: "b1" } },
 	};

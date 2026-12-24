@@ -1,10 +1,13 @@
 import asyncio
+import json
 import os
 import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
+
+from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
@@ -14,8 +17,9 @@ from dashhub import focus, profiles  # noqa: E402
 from dashhub.builtin import BUILTIN  # noqa: E402
 from dashhub.host import Host  # noqa: E402
 from dashhub.mirror import Mirror  # noqa: E402
-from dashhub.paths import DATA, raw_settings  # noqa: E402
-from dashhub.web import ScreenQueue  # noqa: E402
+from dashhub.paths import DATA, PLUGINS, raw_settings  # noqa: E402
+from dashhub.routes.onboarding import catalogue_widgets  # noqa: E402
+from dashhub.web import ScreenQueue, extension_file  # noqa: E402
 
 
 async def check_toggles():
@@ -68,6 +72,24 @@ async def check_profiles_without_hardware():
     assert host.state["system"]["focus"] == "game.exe" and "cpu" not in host.state["system"]
 
 
+async def check_catalogue_code():
+    downloaded = DATA / "extensions" / "downloaded"
+    downloaded.mkdir(parents=True)
+    (downloaded / "widget.js").write_text("alert(1)")
+    host = Host({"disabled": [], "opted": []})
+    host.plugins = {"twitch": SimpleNamespace(id="twitch", folder=PLUGINS / "twitch"), "downloaded": SimpleNamespace(id="downloaded", folder=downloaded)}
+    req = SimpleNamespace(app={"host": host}, query={"ids": "twitch,downloaded,unknown"}, match_info={"pid": "twitch", "file": "widget.js"})
+    with mock.patch.object(host, "enabled", lambda plugin: False), mock.patch.object(host, "relayed", dict):
+        assert set(json.loads((await catalogue_widgets(req)).text)) == {"twitch"}, "a downloaded extension offers no code while it is off"
+        assert (await extension_file(req)).status == 200, "the catalogue draws a page before its extension is on"
+        req.match_info["pid"] = "downloaded"
+        try:
+            served = (await extension_file(req)).status
+        except web.HTTPException as e:
+            served = e.status
+        assert served == 404
+
+
 def check_queue():
     queue, first = ScreenQueue(), {"a": 1}
     queue.put_nowait(("state", first))
@@ -100,6 +122,7 @@ def check_winrt():
 
 asyncio.run(check_toggles())
 asyncio.run(check_profiles_without_hardware())
+asyncio.run(check_catalogue_code())
 check_queue()
 if sys.platform == "win32":
     check_winrt()

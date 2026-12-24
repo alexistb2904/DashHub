@@ -19,7 +19,12 @@ const make: MakeFixture = (T) => {
 	});
 	const cards = (n: number, type: string, long: boolean) => Array.from({ length: n }, (_, i) => card(i, type, long));
 	const page = (n: number, type: string, long: boolean) => ({ items: cards(n, type, long), next: null });
-	const member = (i: number, long: boolean) => ({ id: `u${i}`, name: long ? `Member ${i} ${word}` : ["You", "Maya", "Jonas", "Priya", "Tomas"][i % 5], art: art(i), me: i === 0 });
+	const member = (i: number, long: boolean) => ({
+		id: `u${i}`,
+		name: long ? `Member ${i} ${word}` : ["You", "Maya", "Jonas", "Priya", "Tomas"][i % 5],
+		art: art(i),
+		me: i === 0,
+	});
 	const jam = (n: number, long: boolean) => ({
 		active: true,
 		link: "https://spotify.link/example-jam",
@@ -29,7 +34,9 @@ const make: MakeFixture = (T) => {
 		members: Array.from({ length: n }, (_, i) => member(i, long)),
 	});
 	const taste = (n: number, long: boolean) => ({
-		identity: long ? `You are a **${word}** listener who keeps **replaying** the same late night playlists over and over until the sun comes up` : "You are a **night owl** who loves **dreamy indie** and slow synths.",
+		identity: long
+			? `You are a **${word}** listener who keeps **replaying** the same late night playlists over and over until the sun comes up`
+			: "You are a **night owl** who loves **dreamy indie** and slow synths.",
 		artists: cards(n, "artist", long),
 	});
 	const routes = (long: boolean, n: number) => ({
@@ -46,12 +53,49 @@ const make: MakeFixture = (T) => {
 		})),
 		"/p/spotify/browse": page(n * 3, "playlist", long),
 		"/p/spotify/queue": { current: card(0, "track", long), items: cards(long ? 30 : 8, "track", long) },
-		"/p/spotify/item": { head: { ...card(0, "album", long), editable: true, description: "A fictional collection.", followers: 12345, genres: ["indie", "dream pop"] }, items: cards(long ? 40 : 10, "track", long), next: null, saved: true, total: long ? 40 : 10 },
-		"/p/spotify/search": { best: card(0, "artist", long), groups: { track: cards(5, "track", long), artist: cards(4, "artist", long), album: cards(4, "album", long), playlist: cards(4, "playlist", long), show: [], episode: [] }, next: null },
+		"/p/spotify/item": {
+			head: { ...card(0, "album", long), editable: true, description: "A fictional collection.", followers: 12345, genres: ["indie", "dream pop"] },
+			items: cards(long ? 40 : 10, "track", long),
+			next: null,
+			saved: true,
+			total: long ? 40 : 10,
+		},
+		"/p/spotify/search": {
+			best: card(0, "artist", long),
+			groups: {
+				track: cards(5, "track", long),
+				artist: cards(4, "artist", long),
+				album: cards(4, "album", long),
+				playlist: cards(4, "playlist", long),
+				show: [],
+				episode: [],
+			},
+			next: null,
+		},
 		"/p/spotify/contains": {},
 		"/p/spotify/about": {
-			track: { uri: "spotify:track:idtrack0", name: long ? `Paper Lanterns ${word}` : "Paper Lanterns", art: art(0), explicit: true, lossless: true, year: 2024, bpm: 118, key: 5, mode: "minor", camelot: "4A", plays: 1234567 },
-			artist: { uri: "spotify:artist:idartist0", name: long ? `Velvet Orchard ${word}` : "Velvet Orchard", art: art(1), verified: true, listeners: 2345678, genres: ["indie", "dream pop"], bio: long ? `${"A fictional band with a very long biography. ".repeat(15)}` : "A fictional band from nowhere in particular." },
+			track: {
+				uri: "spotify:track:idtrack0",
+				name: long ? `Paper Lanterns ${word}` : "Paper Lanterns",
+				art: art(0),
+				explicit: true,
+				lossless: true,
+				year: 2024,
+				bpm: 118,
+				key: 5,
+				mode: "minor",
+				camelot: "4A",
+				plays: 1234567,
+			},
+			artist: {
+				uri: "spotify:artist:idartist0",
+				name: long ? `Velvet Orchard ${word}` : "Velvet Orchard",
+				art: art(1),
+				verified: true,
+				listeners: 2345678,
+				genres: ["indie", "dream pop"],
+				bio: long ? `${"A fictional band with a very long biography. ".repeat(15)}` : "A fictional band from nowhere in particular.",
+			},
 		},
 		"/p/spotify/playlists": cards(8, "playlist", false).map((p) => ({ value: p.uri, label: p.name, icon: "list" })),
 		"/p/spotify/devices": [{ value: "dev0", label: "Studio desktop" }],
@@ -91,9 +135,34 @@ const make: MakeFixture = (T) => {
 	return {
 		state: { spotify: base(false) },
 		long: { spotify: base(true) },
-		empty: { spotify: { connected: false, problem: "signed_out", playing: null, track: null, artist: null, album: null, art: null, pos: null, at: null, dur: null, uri: null, rev: 0, reconnect: false, stale: false } },
+		empty: {
+			spotify: {
+				connected: false,
+				problem: "signed_out",
+				playing: null,
+				track: null,
+				artist: null,
+				album: null,
+				art: null,
+				pos: null,
+				at: null,
+				dur: null,
+				uri: null,
+				rev: 0,
+				reconnect: false,
+				stale: false,
+			},
+		},
 		routes: routes(false, 4),
-		widgets: { "spotify.library": { view: "playlists" }, "spotify.search": {}, "spotify.queue": {}, "spotify.devices": {}, "spotify.jam": { code: true }, "spotify.taste": {}, "spotify.about": {} },
+		widgets: {
+			"spotify.library": { view: "playlists" },
+			"spotify.search": {},
+			"spotify.queue": {},
+			"spotify.devices": {},
+			"spotify.jam": { code: true },
+			"spotify.taste": {},
+			"spotify.about": {},
+		},
 	};
 };
 export default make;

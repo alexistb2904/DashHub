@@ -29,7 +29,10 @@ const make: MakeFixture = (T) => {
 		return { rooms, groups };
 	};
 	const a = build(["Living Room", "Kitchen", "Bedroom", "Office"], false);
-	const b = build(Array.from({ length: 12 }, (_, i) => `Room ${i + 1} with a very long name that overflows ${"x".repeat(60)}`), true);
+	const b = build(
+		Array.from({ length: 12 }, (_, i) => `Room ${i + 1} with a very long name that overflows ${"x".repeat(60)}`),
+		true
+	);
 	const base = (count: number) => ({ connected: true, problem: "", playing: true, count });
 	return {
 		state: { sonos: base(4), sonos_rooms: a.rooms, sonos_groups: a.groups },

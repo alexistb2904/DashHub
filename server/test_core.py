@@ -17,7 +17,7 @@ import aiohttp  # noqa: E402
 from aiohttp import web  # noqa: E402
 from aiohttp.test_utils import make_mocked_request  # noqa: E402
 
-from dashhub import deck, profiles, starters  # noqa: E402
+from dashhub import deck, profiles, starters, tiles  # noqa: E402
 from dashhub.routes import editor as editor_routes, extensions, preferences  # noqa: E402
 from dashhub.api import Plugin, action, field  # noqa: E402
 from dashhub.host import Host  # noqa: E402
@@ -101,12 +101,12 @@ for enabled in (set(), {"discord"}, basic, full):
         fits(page)
         assert page["widgets"]
         assert page.get("requires") is None or page["requires"] in enabled
-        for w in page["widgets"]:
+        for w in tiles.of(page):
             assert "." not in w["type"] or w["type"].split(".")[0] in enabled
             assert not w.get("control") or w["control"].split(".")[0] in enabled
             assert all(a["do"].split(".")[0] in enabled for a in deck.walk(w.get("actions")))
             assert w.get("channel") != "media" or w.get("control") != "sonar.volume"
-    types = {w["type"] for p in cfg["pages"] for w in p["widgets"]}
+    types = {w["type"] for p in cfg["pages"] for w in tiles.of(p)}
     assert ("obs.monitor" in types) == ("obs" in enabled)
     assert ("agents.sessions" in types) == ("agents" in enabled)
     home = cfg["pages"][0]["widgets"]
@@ -114,9 +114,8 @@ for enabled in (set(), {"discord"}, basic, full):
     if "windows" in enabled:
         assert sound and sound["direction"] == "v" and sound["design"] == "rail" and sound["h"] > sound["w"]
         actions = {a["do"] for w in home for a in w.get("actions", [])}
-        voice = {"discord.mute", "discord.deafen"} if "discord" in enabled else {"windows.mic_mute", "windows.mute"}
-        assert voice <= actions
-        assert not actions & ({"discord.mute", "discord.deafen", "windows.mic_mute", "windows.mute"} - voice)
+        voice = {"discord.mute", "discord.deafen"} if "discord" in enabled else {"windows.mic_mute"}
+        assert actions & {"discord.mute", "discord.deafen", "windows.mic_mute"} == voice
 assert deck.empty()["pages"][0]["widgets"] == [] and deck.empty()["profiles"] == []
 
 current = starters.build(
@@ -133,13 +132,13 @@ assert general["pages"] == [current["pages"][i]["id"] for i in (0, 1, 2, 3, 8)]
 assert development["pages"] == [current["pages"][3]["id"]]
 home = current["pages"][0]["widgets"]
 assert [(w["type"], w["x"], w["y"], w["w"], w["h"]) for w in home] == [
-    ("clock", 0, 0, 6, 4), ("weather.now", 0, 4, 6, 2), ("media.player", 6, 0, 10, 4),
-    ("battery.list", 0, 6, 5, 4), ("slider", 5, 6, 2, 4), ("button", 7, 6, 4, 2),
-    ("button", 7, 8, 4, 2), ("button", 11, 6, 2, 2), ("button", 11, 8, 2, 2),
-    ("media.lyrics", 6, 4, 10, 2), ("discord.voice", 13, 6, 3, 4),
+    ("clock", 0, 0, 6, 4), ("weather.now", 0, 4, 6, 2), ("stack", 6, 0, 10, 4), ("stack", 6, 4, 10, 2), ("stack", 0, 6, 5, 4), ("slider", 5, 6, 3, 4),
+    ("button", 8, 6, 4, 2), ("button", 8, 8, 4, 2), ("button", 12, 6, 4, 2), ("button", 12, 8, 4, 2),
 ]
-assert home[-2]["style"] == "fill" and home[-1]["compact"] is False
-assert home[7]["actions"][0]["path"] == "Steam.lnk"
+assert [[c["type"] for c in w["children"]] for w in home if w["type"] == "stack"] == [
+    ["weather.hours", "rings", "media.player"], ["media.lyrics"], ["discord.voice", "battery.list", "rings"]]
+assert all("showWhen" not in w["children"][-1] for w in (home[2], home[4])), "something is always there"
+assert home[8]["actions"][0]["path"] == "Steam.lnk"
 assert current["pages"][1]["widgets"][-2]["design"] == "rail"
 editor = current["pages"][3]["widgets"][-3]
 assert editor["label"] == "VSCode" and editor["actions"][0]["path"] == "Editor.lnk"

@@ -91,11 +91,12 @@ const music = { id: "music", name: "Music", icon: "music", pages: [], apps: [], 
 const gaming = { id: "gaming", name: "Gaming", icon: "app", pages: [], apps: ["game.exe"] };
 const screen = (app) => [{ id: "pc", app, started: [], changed: 0, steady: true, gone: false }];
 const step = (list, app, now) => followAll(list, screen(app), "pc", now, false);
-let handover = step([morning, music], "", START);
+let handover = step([morning], "", START);
 assert.equal(handover.automatic, "morning");
 handover = step([music], "", handover);
 assert.equal(handover.automatic, "music", "a timed profile that ends hands over to one that still holds");
 assert.equal(step([], "", handover).automatic, undefined);
+assert.equal(step([morning, music], "", step([morning], "", START)).automatic, "music", "a state goes before the hours, whatever their order");
 assert.deepEqual(eligible([music], () => false), []);
 assert.deepEqual(eligible([{ ...music, when: undefined }], () => true), [], "a state profile with no condition never shows");
 let back = step([music, gaming], "", START);

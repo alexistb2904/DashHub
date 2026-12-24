@@ -7,10 +7,17 @@ const make: MakeFixture = (T) => ({
 			errors: 0,
 			checked: T - 60,
 			accounts: [
-				{ n: 1, label: "Gmail", ok: true, unread: 12, error: null, folders: [
-					{ name: "INBOX", unread: 9, total: 480, error: null },
-					{ name: "Work", unread: 3, total: 120, error: null },
-				] },
+				{
+					n: 1,
+					label: "Gmail",
+					ok: true,
+					unread: 12,
+					error: null,
+					folders: [
+						{ name: "INBOX", unread: 9, total: 480, error: null },
+						{ name: "Work", unread: 3, total: 120, error: null },
+					],
+				},
 				{ n: 2, label: "Fastmail", ok: true, unread: 19, error: null, folders: [{ name: "INBOX", unread: 19, total: 2210, error: null }] },
 				{ n: 3, label: "Outlook", ok: true, unread: 0, error: null, folders: [{ name: "INBOX", unread: 0, total: 35, error: null }] },
 			],
@@ -28,7 +35,12 @@ const make: MakeFixture = (T) => ({
 				ok: i !== 2,
 				unread: i !== 2 ? 40000 + i * 1234 : null,
 				error: i === 2 ? "The server refused the user name or the password, check them in the settings" : null,
-				folders: Array.from({ length: 30 }, (_, j) => ({ name: `Folder with a long name ${j + 1} Supercalifragilisticexpialidocious`, unread: j * 37, total: j * 400, error: null })),
+				folders: Array.from({ length: 30 }, (_, j) => ({
+					name: `Folder with a long name ${j + 1} Supercalifragilisticexpialidocious`,
+					unread: j * 37,
+					total: j * 400,
+					error: null,
+				})),
 			})),
 		},
 	},

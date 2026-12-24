@@ -24,7 +24,7 @@ import {
 	playSound,
 	say,
 	send,
-	state,
+	live as state,
 	textInk,
 	type Rule,
 } from "../core/store";
@@ -233,8 +233,9 @@ function Button({ w, data }: WidgetProps) {
 			label={what}
 			holdMs={(Number(w.holdTime) || HOLD_MS / 1000) * 1000}
 			onPress={() => {
-				const done = run("tap", w.confirm);
-				if (meta?.active && !w.cycle && (w.confirm ?? "none") === "none") guess(pathOf(meta.active, args), meta.select || !on, done);
+				const confirm = rule?.confirm ?? w.confirm ?? "none";
+				const done = run("tap", confirm);
+				if (meta?.active && !w.cycle && confirm === "none") guess(pathOf(meta.active, args), meta.select || !on, done);
 			}}
 			onHold={onHold}
 			onOpenSlider={slider ? () => setShowSlider(true) : undefined}
@@ -878,7 +879,7 @@ export function Bar({ label, text, short, ratio, alert = 0.85 }: { label: string
 				{short && <span class="short">{short}</span>}
 			</span>
 			<span class="bar-track">
-				<span class="bar-fill" style={{ width: `${r * 100}%` }} />
+				<span class="bar-fill" style={{ transform: `translateX(${r * 100 - 100}%)` }} />
 			</span>
 		</div>
 	);
@@ -923,8 +924,10 @@ function Graph({ w, data }: WidgetProps) {
 	const from = useRef(data);
 	from.current = data;
 	useEffect(() => {
-		setPoints([]);
-		const sample = () => setPoints((p) => [...p.slice(-59), Number(resolve(from.current ?? state.peek(), w.path ?? "")) || 0]);
+		const read = () => Number(resolve(from.current ?? state.peek(), w.path ?? "")) || 0;
+		// The catalogue shows what the graph becomes after two minutes on a page.
+		setPoints(w.example ? Array.from({ length: 59 }, (_, i) => (read() || max / 3) * (0.8 + 0.3 * Math.sin(i / 5) * Math.cos(i / 11))) : []);
+		const sample = () => setPoints((p) => [...p.slice(-59), read()]);
 		sample();
 		const id = setInterval(sample, 2000);
 		return () => clearInterval(id);
@@ -1044,6 +1047,8 @@ const bridge = (settings: string, theme: string, tile: string, up: string) => `<
       d.tile = m.tile;
       tell();
     });
+
+    ${up}.postMessage({ dashhub: "ready" }, "*");
   })();
 </script>`;
 
@@ -1366,6 +1371,11 @@ function CustomHtml({ w }: WidgetProps) {
 	const json = JSON.stringify([values, settings, tile]);
 	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, tile, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
+	const greet = useRef(post);
+	greet.current = () => {
+		paint();
+		post();
+	};
 	const pressable = (w.actions ?? []).length > 0;
 	// Before the frame loads: shared code can be refused something in its first instant, and that report must not be lost.
 	useLayoutEffect(() => {
@@ -1376,6 +1386,8 @@ function CustomHtml({ w }: WidgetProps) {
 				if (/^(?:https?|wss?):/i.test(url) && !seen.includes(url) && seen.length < 50) blockedBy.value = { ...blockedBy.peek(), [w.id]: [...seen, url] };
 				return;
 			}
+			// The load event waits for every image and script of the page, so the page asks for its values as soon as it can take them.
+			if (e.source === inner() && e.data?.dashhub === "ready") return greet.current();
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;
 			const only = Number.isInteger(e.data.only) && e.data.only > 0 ? `?only=${e.data.only}` : "";
 			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, undefined, w.label || t("hub.custom_html"));
@@ -1385,12 +1397,14 @@ function CustomHtml({ w }: WidgetProps) {
 	}, [w.id, pressable, w.shared]);
 	// A changed list of approved origins is a new policy: the page reloads under it.
 	const allowKey = Array.isArray(w.allow) ? w.allow.join(" ") : "";
-	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
 	const lock = !!w.shared && !(asks.includes("webrtc") && Array.isArray(w.grants) && w.grants.includes("webrtc"));
-	const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+	const doc = useMemo(() => {
+		const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), firstTile, w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
-	const page = lock ? nonced(plain) : plain;
-	const doc = w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
+		const page = lock ? nonced(plain) : plain;
+		return w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
+	}, [code, first, firstTile, allowKey, lock, w.shared]);
+	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
 	return (
 		<iframe
 			ref={frame}
@@ -1399,10 +1413,7 @@ function CustomHtml({ w }: WidgetProps) {
 			srcdoc={doc}
 			title={w.label || t("hub.custom_html")}
 			sandbox="allow-scripts"
-			onLoad={() => {
-				paint();
-				post();
-			}}
+			onLoad={() => greet.current()}
 		/>
 	);
 }
@@ -1440,6 +1451,18 @@ function useBox(on: boolean) {
 	return [ref, size] as const;
 }
 
+// Every frame of an arc's glide draws the page again, so its length follows the distance. One still running keeps the time it has left.
+function RingFill({ path, v }: { path: string; v: number }) {
+	const last = useRef({ v, ms: 0, end: 0 }).current;
+	if (v !== last.v) {
+		const now = performance.now();
+		last.ms = Math.round(Math.max(Math.min(600, Math.abs(v - last.v) * 50), last.end - now));
+		last.end = now + last.ms;
+		last.v = v;
+	}
+	return <path class="ring-fill" d={path} pathLength="100" stroke-dasharray={`${v} 100`} style={{ "--glide": `${last.ms}ms` }} />;
+}
+
 function Rings({ w, data }: WidgetProps) {
 	const rings = chosen(data ?? state.value, w.metrics?.length ? w.metrics : DEFAULT_METRICS, w.device);
 	const [box, size] = useBox(rings.length > 0);
@@ -1475,7 +1498,7 @@ function Rings({ w, data }: WidgetProps) {
 					const arc = (path: string, cls: string) => (
 						<svg class={cls} viewBox={card ? "0 0 100 100" : "0 0 100 94"} aria-hidden="true">
 							<path d={path} pathLength="100" />
-							{!!v && <path class="ring-fill" d={path} pathLength="100" stroke-dasharray={`${v} 100`} />}
+							{!!v && <RingFill path={path} v={v} />}
 						</svg>
 					);
 					return card ? (
@@ -1546,20 +1569,27 @@ export function Empty({ icon, title, hint }: { icon: string; title: string; hint
 
 type FeedItem = { id: string; icon: string; title: string; body?: string; time: number };
 
+function FeedRow({ item }: { item: FeedItem }) {
+	const lang = locale();
+	const hour = useMemo(() => new Date(item.time * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }), [item.time, lang]);
+	return (
+		<li class="feed-item">
+			<span class="feed-icon">
+				<Icon name={item.icon} size={18} />
+			</span>
+			<span class="feed-title">{item.title}</span>
+			<span class="feed-time">{hour}</span>
+			{item.body && <span class="feed-body">{item.body}</span>}
+		</li>
+	);
+}
+
 export function Feed({ items, empty }: { items?: FeedItem[]; empty: { icon: string; title: string; hint?: string } }) {
 	if (!items?.length) return <Empty {...empty} />;
-	const hour = (time: number) => new Date(time * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 	return (
 		<ul class="feed">
 			{[...items].reverse().map((item) => (
-				<li class="feed-item" key={item.id}>
-					<span class="feed-icon">
-						<Icon name={item.icon} size={18} />
-					</span>
-					<span class="feed-title">{item.title}</span>
-					<span class="feed-time">{hour(item.time)}</span>
-					{item.body && <span class="feed-body">{item.body}</span>}
-				</li>
+				<FeedRow key={item.id} item={item} />
 			))}
 		</ul>
 	);

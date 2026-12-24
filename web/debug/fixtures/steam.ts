@@ -1,12 +1,27 @@
 import type { MakeFixture } from "../fixture";
 const make: MakeFixture = (T) => {
-	const names = ["Portal 2", "Hades", "Stardew Valley", "Celeste", "Hollow Knight", "Factorio", "Terraria", "Dave the Diver", "Vampire Survivors", "Slay the Spire", "Outer Wilds", "Disco Elysium"];
+	const names = [
+		"Portal 2",
+		"Hades",
+		"Stardew Valley",
+		"Celeste",
+		"Hollow Knight",
+		"Factorio",
+		"Terraria",
+		"Dave the Diver",
+		"Vampire Survivors",
+		"Slay the Spire",
+		"Outer Wilds",
+		"Disco Elysium",
+	];
 	const friends = (n: number, long: boolean) =>
 		Array.from({ length: n }, (_, i) => {
 			const st = ["in_game", "online", "busy", "away", "snooze", "offline"][i % 6];
 			return {
 				id: `7656119${String(8000000000 + i).padStart(10, "0")}`,
-				name: long ? `Bartholomew_the_Magnificent_${"Verylongnicknameunbroken".repeat(3)}_${i}` : ["Nova", "Pixel", "Kestrel", "Juniper", "Orion", "Mako"][i % 6] + (i > 5 ? i : ""),
+				name: long
+					? `Bartholomew_the_Magnificent_${"Verylongnicknameunbroken".repeat(3)}_${i}`
+					: ["Nova", "Pixel", "Kestrel", "Juniper", "Orion", "Mako"][i % 6] + (i > 5 ? i : ""),
 				state: st,
 				game: st === "in_game" ? (long ? "A Game With An Extremely Long Title That Keeps Going Past Any Reasonable Width" : names[i % names.length]) : null,
 				game_id: st === "in_game" ? String(1000 + i) : null,

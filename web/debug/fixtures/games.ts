@@ -1,13 +1,28 @@
 import type { MakeFixture } from "../fixture";
 const make: MakeFixture = (T) => {
-	const names = ["Portal 2", "Hades", "Stardew Valley", "Celeste", "Hollow Knight", "Factorio", "Terraria", "Dave the Diver", "Vampire Survivors", "Slay the Spire", "Outer Wilds", "Disco Elysium"];
+	const names = [
+		"Portal 2",
+		"Hades",
+		"Stardew Valley",
+		"Celeste",
+		"Hollow Knight",
+		"Factorio",
+		"Terraria",
+		"Dave the Diver",
+		"Vampire Survivors",
+		"Slay the Spire",
+		"Outer Wilds",
+		"Disco Elysium",
+	];
 	const states = ["ready", "ready", "update", "ready", "updating", "ready", "paused", "ready"];
 	const games = (n: number, long: boolean) =>
 		Array.from({ length: n }, (_, i) => {
 			const state = states[i % states.length];
 			return {
 				id: String(1000 + i),
-				name: long ? `${names[i % names.length]}: The Definitive Extended Anniversary Collector's Edition ${"Supercalifragilistic".repeat(2)} ${i}` : names[i % names.length],
+				name: long
+					? `${names[i % names.length]}: The Definitive Extended Anniversary Collector's Edition ${"Supercalifragilistic".repeat(2)} ${i}`
+					: names[i % names.length],
 				last: i % 5 === 4 ? 0 : T - 3600 * (i + 1) * 7,
 				size: Math.round((3 + i * 4.7) * 10) / 10,
 				state,
@@ -39,7 +54,12 @@ const make: MakeFixture = (T) => {
 				achievements: {
 					done: 7,
 					total: 51,
-					list: Array.from({ length: 12 }, (_, i) => ({ name: `Achievement ${i + 1}`, text: "Finish a chamber without using the red button.", image: null, done: i < 7 })),
+					list: Array.from({ length: 12 }, (_, i) => ({
+						name: `Achievement ${i + 1}`,
+						text: "Finish a chamber without using the red button.",
+						image: null,
+						done: i < 7,
+					})),
 				},
 			},
 		},

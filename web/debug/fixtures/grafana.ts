@@ -27,7 +27,16 @@ const make: MakeFixture = (T) => {
 			"/p/grafana/readings": [{ value: "nas", label: "nas", icon: "pulse" }],
 			"/p/grafana/value": { title: "CPU", item: { name: "nas", value: 36.05, unit: "percent", color: "#73BF69", trend: wave(42, 12, 6) } },
 			"/p/grafana/rulelist": [{ value: "r1", label: "Disk almost full", icon: "alert", group: "Home lab" }],
-			"/p/grafana/rules": { rules: [rule("r1", "Disk almost full", "firing"), rule("r2", "Backup finished", "error"), rule("r3", "CPU too hot", "pending"), rule("r4", "Energy meter", "nodata"), rule("r5", "Router reachable", "ok"), rule("r6", "Old rule", "paused")] },
+			"/p/grafana/rules": {
+				rules: [
+					rule("r1", "Disk almost full", "firing"),
+					rule("r2", "Backup finished", "error"),
+					rule("r3", "CPU too hot", "pending"),
+					rule("r4", "Energy meter", "nodata"),
+					rule("r5", "Router reachable", "ok"),
+					rule("r6", "Old rule", "paused"),
+				],
+			},
 			"/p/grafana/panel": {
 				title: "CPU",
 				kind: "lines",
@@ -45,7 +54,11 @@ const make: MakeFixture = (T) => {
 				],
 			},
 		},
-		widgets: { "grafana.dashboard": { dashboard: "homelab1" }, "grafana.panel": { dashboard: "homelab1", panel: "1" }, "grafana.value": { dashboard: "homelab1", panel: "1", reading: "nas" } },
+		widgets: {
+			"grafana.dashboard": { dashboard: "homelab1" },
+			"grafana.panel": { dashboard: "homelab1", panel: "1" },
+			"grafana.value": { dashboard: "homelab1", panel: "1", reading: "nas" },
+		},
 	};
 };
 export default make;

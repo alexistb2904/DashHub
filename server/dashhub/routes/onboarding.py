@@ -1,4 +1,6 @@
 import asyncio
+import functools
+import json
 import sys
 
 from aiohttp import web
@@ -7,6 +9,7 @@ from .. import catalogue, deck, focus, i18n, starters, streamdeck
 from ..linux import deps as linuxdeps
 from ..apps import app_icon
 from ..mirror import filled
+from ..paths import PLUGINS
 from .base import NO_CACHE, _host, _installed
 from .editor import _save_program_icon
 
@@ -179,7 +182,20 @@ async def get_catalogue(req):
     installed, running = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names))
     detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
     ctx = catalogue.Context(_host(req), installed)
-    return web.json_response(catalogue.catalogue(ctx, detected), headers=NO_CACHE)
+    return web.json_response(catalogue.catalogue(ctx, detected), headers=NO_CACHE, dumps=functools.partial(json.dumps, separators=(",", ":")))
+
+
+@routes.get("/api/admin/catalogue/widgets")
+async def catalogue_widgets(req):
+    """What draws the widgets of extensions still off. Only DashHub's own: a downloaded one runs no code until it is turned on."""
+    out = {}
+    for pid in req.query.get("ids", "").split(","):
+        plugin = _host(req).plugins.get(pid)
+        folder = plugin.folder if plugin else None
+        if folder and folder.parent == PLUGINS:
+            out[pid] = {"strings": i18n.catalog(folder / "locales"),
+                        "files": [f"/ext/{pid}/{name}" for name in ("widget.css", "widget.js") if (folder / name).exists()]}
+    return web.json_response(out, headers=NO_CACHE)
 
 
 # The pages the last template put in place, untouched since: replacing them again must not cover the owner's own copy.
@@ -200,42 +216,56 @@ def _this_pc_only(req):
         raise web.HTTPForbidden(text=i18n.t("core.this_pc_only"))
 
 
-async def _apply(req, ids, profile=None, mode="add"):
+async def _apply(req, ids, profile=None, mode="add", packs=()):
     """Turn on the extensions the templates use, build their pages, and add them to the deck or replace it.
-    `build` only returns the pages and the profile, for the editor to add them itself."""
+    `build` only returns the pages and the profile, for the editor to add them itself.
+    Each of the `packs` becomes a profile with its own pages. The first one is the default, and holds the templates of `ids`."""
     if mode != "build":
         _this_pc_only(req)
     host = _host(req)
     installed = await _installed(req.app)
     ctx = catalogue.Context(host, installed)
+    packs = [catalogue.PACK_BY_ID[i] for i in packs]
+    own = [catalogue.first_pages(pack, ctx) for pack in packs]
+    if packs:
+        own[0] = list(dict.fromkeys([*own[0], *ids]))
+        ids = list(dict.fromkeys(i for pages in own for i in pages))
+        if not ids:
+            raise web.HTTPBadRequest()
     templates = [catalogue.BY_ID[i] for i in ids]
+    chosen = [*packs, *filter(None, [catalogue.PACK_BY_ID.get((profile or {}).get("pack"))])]
+    # A profile that opens during a game or a call needs the extension that sees them.
+    needs = [*(need["id"] for template in templates for need in catalogue.build(template, ctx)[1]), *(pid for pack in chosen for pid in catalogue.watched(pack))]
     turned_on = []
-    for template in templates:
-        for need in catalogue.build(template, ctx)[1]:
-            plugin = host.plugins.get(need["id"])
-            if plugin and not host.enabled(plugin) and need["id"] not in turned_on:
-                await host.set_enabled(need["id"], True)
-                turned_on.append(need["id"])
+    for pid in dict.fromkeys(needs):
+        plugin = host.plugins.get(pid)
+        if plugin and not host.enabled(plugin):
+            await host.set_enabled(pid, True)
+            turned_on.append(pid)
     ctx = catalogue.Context(host, installed)
     pages = [catalogue.build(t, ctx)[0] for t in templates]
     await _save_icons(pages, installed)
     group = None
     if profile is not None:
         pack = catalogue.PACK_BY_ID.get(profile.get("pack"))
-        group = catalogue.profile(profile.get("name") or (i18n.t(pack.name) if pack else ""),
+        group = catalogue.profile(profile.get("name") or (ctx.label(pack.name) if pack else ""),
                                   profile.get("icon") or (pack.icon if pack else None), [p["id"] for p in pages], pack)
-    out = {"pages": pages, "profile": group, "enabled": turned_on}
+    made = dict(zip(ids, pages))
+    groups = [group] if group else [catalogue.profile(ctx.label(pack.name), pack.icon, [made[t]["id"] for t in mine], pack)
+                                    for pack, mine in zip(packs, own) if mine]
+    default = groups[0]["id"] if groups else None
+    # The first profile that fits wins. VS Code goes before Developer, which names every editor, and a game before the hours of the night.
+    groups.sort(key=lambda g: (g.get("trigger") == "hours", len(g["apps"])))
+    out = {"pages": pages, "profile": group, "profiles": groups, "enabled": turned_on}
     if mode == "build":
         return out
     if mode == "replace":
         _keep(host.deck)
-        cfg = {"pages": pages, "profiles": [group] if group else []}
-        if group:
-            cfg["defaultProfile"] = group["id"]
+        cfg = {"pages": pages, "profiles": groups, **({"defaultProfile": default} if default else {})}
         host.set_deck(starters.restore(host.deck, cfg))
         _applied["rev"] = deck.revision(host.deck)
     else:
-        cfg = {**host.deck, "pages": [*host.deck["pages"], *pages], "profiles": [*host.deck.get("profiles", []), *([group] if group else [])]}
+        cfg = {**host.deck, "pages": [*host.deck["pages"], *pages], "profiles": [*host.deck.get("profiles", []), *groups]}
         host.set_deck(cfg)
     return {**out, "deck": host.deck}
 
@@ -248,13 +278,15 @@ async def apply_catalogue(req):
         raise web.HTTPBadRequest() from None
     if not isinstance(body, dict):
         raise web.HTTPBadRequest()
-    ids, profile, mode = body.get("templates"), body.get("profile"), body.get("mode", "add")
-    if (not isinstance(ids, list) or not ids or len(ids) > 40 or not all(isinstance(i, str) and i in catalogue.BY_ID for i in ids)
+    ids, profile, packs, mode = body.get("templates"), body.get("profile"), body.get("packs", []), body.get("mode", "add")
+    if (not isinstance(packs, list) or not all(isinstance(i, str) and i in catalogue.PACK_BY_ID for i in packs) or (packs and profile is not None)
+            or not isinstance(ids, list) or not (ids or packs) or len(ids) > 40 or not all(isinstance(i, str) and catalogue.current(i) in catalogue.BY_ID for i in ids)
             or mode not in ("add", "replace", "build") or not (profile is None or isinstance(profile, dict))):
         raise web.HTTPBadRequest()
     if profile is not None and not all(isinstance(profile.get(k, ""), str) for k in ("name", "icon", "pack")):
         raise web.HTTPBadRequest()
-    return web.json_response(await _apply(req, ids, profile, mode))
+    # Two old ids can be the same page today.
+    return web.json_response(await _apply(req, list(dict.fromkeys(map(catalogue.current, ids))), profile, mode, list(dict.fromkeys(packs))))
 
 
 @routes.post("/api/admin/starter")
@@ -272,7 +304,7 @@ async def use_starter(req):
         if template not in catalogue.BY_ID:
             raise web.HTTPBadRequest()
         chosen = catalogue.BY_ID[template]
-        await _apply(req, [template], {"name": i18n.t(chosen.name), "icon": chosen.icon}, "replace")
+        await _apply(req, [template], {"name": catalogue.Context(_host(req)).label(chosen.name), "icon": chosen.icon}, "replace")
         return _replaced(_host(req))
     if kind == "blank":
         cfg = deck.empty()

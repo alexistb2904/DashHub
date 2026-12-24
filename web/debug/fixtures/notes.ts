@@ -1,6 +1,9 @@
 import type { MakeFixture } from "../fixture";
 const list = (name: string, note: string, items: { id: string; text: string; done: boolean }[]) => ({
-	name, note, items, left: items.filter((i) => !i.done).length,
+	name,
+	note,
+	items,
+	left: items.filter((i) => !i.done).length,
 });
 const make: MakeFixture = () => {
 	const items = [
@@ -29,7 +32,12 @@ const make: MakeFixture = () => {
 			},
 		},
 		empty: { notes: { lists: {}, left: 0 } },
-		routes: { "/p/notes/lists": [{ value: "", label: "Notes" }, { value: "Groceries", label: "Groceries" }] },
+		routes: {
+			"/p/notes/lists": [
+				{ value: "", label: "Notes" },
+				{ value: "Groceries", label: "Groceries" },
+			],
+		},
 		widgets: { "notes.list": { list: "", show: "checklist" } },
 	};
 };

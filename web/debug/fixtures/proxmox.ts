@@ -1,7 +1,16 @@
 import type { MakeFixture } from "../fixture";
 const G = 2 ** 30;
 const guest = (id: number, name: string, kind: string, status: string, cpu: number | null, mem: number | null, maxmem: number) => ({
-	id: String(id), name, node: "pve1", kind, status, cpu, cpus: 4, mem, maxmem, uptime: status === "running" ? 86400 : null,
+	id: String(id),
+	name,
+	node: "pve1",
+	kind,
+	status,
+	cpu,
+	cpus: 4,
+	mem,
+	maxmem,
+	uptime: status === "running" ? 86400 : null,
 });
 const sum = (guests: { status: string }[]) => {
 	const running = guests.filter((g) => g.status === "running").length;
@@ -18,8 +27,19 @@ const make: MakeFixture = () => ({
 		]),
 	},
 	long: {
-		proxmox: sum(Array.from({ length: 35 }, (_, i) =>
-			guest(100 + i, `A guest machine with a very long name number ${i} Supercalifragilisticexpialidocious`, i % 2 ? "lxc" : "qemu", i % 4 === 3 ? "stopped" : "running", 99.9, 250 * G, 256 * G))),
+		proxmox: sum(
+			Array.from({ length: 35 }, (_, i) =>
+				guest(
+					100 + i,
+					`A guest machine with a very long name number ${i} Supercalifragilisticexpialidocious`,
+					i % 2 ? "lxc" : "qemu",
+					i % 4 === 3 ? "stopped" : "running",
+					99.9,
+					250 * G,
+					256 * G
+				)
+			)
+		),
 	},
 	empty: { proxmox: { connected: false, problem: "auth", guests: [], total: 0, running: 0, stopped: 0 } },
 	routes: { "/p/proxmox/guests": [{ value: "100", label: "100 docker-host", icon: "computer" }] },

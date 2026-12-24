@@ -1,6 +1,12 @@
 import type { MakeFixture } from "../fixture";
 const st = (id: string, name: string, country: string, codec: string, bitrate: number) => ({
-	id, name, favicon: "https://example.com/logo.png", country, codec, bitrate, url: `https://stream.example.com/${id}`,
+	id,
+	name,
+	favicon: "https://example.com/logo.png",
+	country,
+	codec,
+	bitrate,
+	url: `https://stream.example.com/${id}`,
 });
 const make: MakeFixture = () => {
 	const favorites = [
@@ -18,7 +24,9 @@ const make: MakeFixture = () => {
 				title: "A very long track title - and an artist with an equally long name that overflows the line ".repeat(2),
 				output: "pc",
 				on: { z0: true },
-				favorites: Array.from({ length: 35 }, (_, i) => st(i ? `z${i}` : "z0", `Station number ${i + 1} with a long name Supercalifragilisticexpialidocious`, "GB", "MP3", 128)),
+				favorites: Array.from({ length: 35 }, (_, i) =>
+					st(i ? `z${i}` : "z0", `Station number ${i + 1} with a long name Supercalifragilisticexpialidocious`, "GB", "MP3", 128)
+				),
 			},
 		},
 		empty: { radio: { playing: false, station: null, title: null, output: null, on: {}, favorites: [] } },

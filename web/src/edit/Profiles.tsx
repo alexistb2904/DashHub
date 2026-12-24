@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { appName, STATE_HOLD, type Profile, type Trigger } from "../core/profiles";
@@ -6,7 +6,7 @@ import { allWidgets } from "../core/registry";
 import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plugins, say, state, type Action, type Deck, type Widget } from "../core/store";
 import { DayChips, Fields, TimeSelect } from "./Fields";
 import { CondList } from "./Logic";
-import { addFromCatalogue, Catalogue, CatalogueState, pickedLine, useCatalogue, type Pick } from "./Catalogue";
+import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, useAdding, useCatalogue } from "./Catalogue";
 import { autoLine } from "./machines";
 import { dialog, machineOptions, mutate, tilesOf, uid } from "./model";
 import { Modal, Select, Switch } from "./ui";
@@ -475,46 +475,25 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
 
 function FromCatalogue({ onDone, onCancel }: { onDone: (id: string) => void; onCancel: () => void }) {
 	const { data, error, retry } = useCatalogue();
-	const [pick, setPick] = useState<Pick>({ templates: [] });
-	const [busy, setBusy] = useState(false);
-	const create = async (templates: string[], pack?: string) => {
-		setBusy(true);
-		try {
-			const out = await addFromCatalogue(templates, pack ? { pack } : { name: t("profiles.new_profile"), icon: "layers" });
-			say(t("profiles.profile_created", { name: out.profile!.name }));
-			onDone(out.profile!.id);
-		} catch (e) {
-			say((e as Error).message);
-			setBusy(false);
-		}
-	};
-	const n = pick.templates.length;
+	const adding = useAdding((out) => onDone(out.profile!.id), t("profiles.new_profile"));
+	const back = useRef<HTMLButtonElement>(null);
+	useEffect(() => back.current?.focus(), []);
 	return (
-		<div class="ext-detail prof-catalogue">
-			<h3 class="settings-title">{t("profiles.from_catalogue")}</h3>
+		<div class="prof-catalogue">
+			<header>
+				<button type="button" class="btn ghost" ref={back} disabled={adding.busy} onClick={onCancel}>
+					<Icon name="chevron-left" size={16} />
+					{t("profiles.profiles")}
+				</button>
+				<h3 class="settings-title">{t("profiles.from_catalogue")}</h3>
+			</header>
 			{data ? (
-				<Catalogue
-					data={data}
-					pick={pick}
-					onPick={setPick}
-					busy={busy}
-					packAction={{ label: () => t("editor.catalogue_create_profile"), icon: "plus", run: (p) => void create(p.pages, p.id) }}
-				/>
-			) : (
+				<Catalogue data={data} start="profiles" asProfile {...adding} />
+			) : error ? (
 				<CatalogueState error={error} retry={retry} />
+			) : (
+				<CatalogueGhost />
 			)}
-			<div class="row end prof-catalogue-foot">
-				<span class="hint" role="status">
-					{pickedLine(pick, null)}
-				</span>
-				<button type="button" class="btn ghost" disabled={busy} onClick={onCancel}>
-					{t("profiles.cancel")}
-				</button>
-				<button type="button" class="btn primary" disabled={busy || !n} onClick={() => void create(pick.templates)}>
-					<Icon name="plus" size={14} />
-					{t("profiles.create_a_profile")}
-				</button>
-			</div>
 		</div>
 	);
 }
@@ -532,14 +511,12 @@ export function ProfilesBody({ start }: { start?: string }) {
 		save([...items, p]);
 		setCurrent(p.id);
 		setIncoming(null);
-		setBrowsing(false);
 	};
 	const morning = async () => {
 		const had = items.find((p) => p.trigger === "hours" && p.from === "06:00" && p.to === "09:00");
 		if (had) {
 			setCurrent(had.id);
 			setIncoming(null);
-			setBrowsing(false);
 			return;
 		}
 		try {
@@ -551,8 +528,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 			});
 			setCurrent(id);
 			setIncoming(null);
-			setBrowsing(false);
-			const page = deck.value?.pages.findIndex((x) => x.id === out.pages[0]?.id) ?? -1;
+			const page = deck.value?.pages.findIndex((x) => x.id === out.profile?.pages[0]) ?? -1;
 			say(
 				t("profiles.morning_added"),
 				...(page >= 0
@@ -576,13 +552,26 @@ export function ProfilesBody({ start }: { start?: string }) {
 		try {
 			const data = JSON.parse(await file.text());
 			setIncoming({ file: data, preview: await api<Preview>("POST", "/api/admin/import/preview", data) });
-			setBrowsing(false);
 		} catch (e) {
 			say(e instanceof SyntaxError ? t("profiles.this_file_isnt_valid_json") : (e as Error).message);
 		} finally {
 			if (input.current) input.current.value = "";
 		}
 	};
+	const leaveCatalogue = (to: string) => {
+		setBrowsing(false);
+		requestAnimationFrame(() => document.querySelector<HTMLElement>(to)?.focus());
+	};
+	if (browsing)
+		return (
+			<FromCatalogue
+				onCancel={() => leaveCatalogue(".prof-browse")}
+				onDone={(id) => {
+					setCurrent(id);
+					leaveCatalogue(".prof .auto-row.on");
+				}}
+			/>
+		);
 	return (
 		<div class="ext prof">
 			<div class="auto-side">
@@ -592,12 +581,11 @@ export function ProfilesBody({ start }: { start?: string }) {
 							<button
 								type="button"
 								role="tab"
-								aria-selected={!incoming && !browsing && p.id === selected?.id}
-								class={`ext-row auto-row${!incoming && !browsing && p.id === selected?.id ? " on" : ""}`}
+								aria-selected={!incoming && p.id === selected?.id}
+								class={`ext-row auto-row${!incoming && p.id === selected?.id ? " on" : ""}`}
 								onClick={() => {
 									setCurrent(p.id);
 									setIncoming(null);
-									setBrowsing(false);
 								}}>
 								<Icon name={p.icon} size={18} />
 								<span class="auto-row-text">
@@ -624,8 +612,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 				</button>
 				<button
 					type="button"
-					class={`btn${browsing ? " primary" : ""}`}
-					aria-pressed={browsing}
+					class="btn prof-browse"
 					onClick={() => {
 						setBrowsing(true);
 						setIncoming(null);
@@ -643,15 +630,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 				</button>
 				<input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => void read(e.currentTarget.files?.[0])} />
 			</div>
-			{browsing ? (
-				<FromCatalogue
-					onCancel={() => setBrowsing(false)}
-					onDone={(id) => {
-						setBrowsing(false);
-						setCurrent(id);
-					}}
-				/>
-			) : incoming ? (
+			{incoming ? (
 				<ImportPreview
 					file={incoming.file}
 					preview={incoming.preview}

@@ -6,7 +6,12 @@ const make: MakeFixture = (T) => {
 			id: `streamerbot${i}`,
 			icon: icons[i % icons.length],
 			title: long ? `${"Wonderfullylongviewernamethatneverbreaks".repeat(2)}_${i} · Twitch: Cheer Subscription Gift Bomb` : `Nova${i} · Twitch: Follow`,
-			body: i % 2 ? (long ? "1,000,000 bits · Thank you so much for the stream, this was the best one so far and I wanted to say it loudly enough for everyone to read it twice" : "500 bits · Great stream!") : "",
+			body:
+				i % 2
+					? long
+						? "1,000,000 bits · Thank you so much for the stream, this was the best one so far and I wanted to say it loudly enough for everyone to read it twice"
+						: "500 bits · Great stream!"
+					: "",
 			time: T - (n - i) * 420,
 		}));
 	return {
