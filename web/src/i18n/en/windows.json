@@ -1,0 +1,7 @@
+{
+	"windows.open": "Open windows",
+	"windows.none": "No open window",
+	"windows.none_hint": "Windows show here as you open them.",
+	"windows.unavailable": "Windows can't be listed",
+	"windows.minimized": "Minimized"
+}

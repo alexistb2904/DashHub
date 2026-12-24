@@ -12,6 +12,7 @@ from ..appwatch import AppWatch
 from ..capture import Capture
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
+from ..pc.windowing import PRESETS as WINDOW_PRESETS
 
 SETTINGS_PAGES = [["", "core.home"], ["sound", "core.sound"], ["display", "core.display"], ["bluetooth", "core.bluetooth_devices"],
                   ["network", "core.network"], ["windowsupdate", "core.system_updates"], ["nightlight", "core.night_light"],
@@ -165,6 +166,7 @@ class Linux(PcIntegration, Capture, Plugin):
         button("core.app", "app", "windows.app", mode="toggle", path="", process=""),
         button("core.folder_or_website", "folder", "windows.open", target=""),
         button("core.command", "terminal", "windows.command", cmd=""),
+        *WINDOW_PRESETS,
     ]
 
     async def start(self):

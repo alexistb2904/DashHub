@@ -16,6 +16,7 @@ from .. import i18n, xdg
 from . import coreaudio, input as minput
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
+from ..pc.windowing import PRESETS as WINDOW_PRESETS
 from ..appwatch import AppWatch
 from ..deck import all_actions
 from ..capture import Capture
@@ -325,7 +326,8 @@ class MacOS(PcIntegration, Capture, Plugin):
                button("core.sound_output", "headphones", "windows.audio_device", device="", other=""),
                button("core.app","app","windows.app",mode="toggle",path="",process=""),
                button("core.folder_or_website","folder","windows.open",target=""),
-               button("core.command","terminal","windows.command",cmd="")]
+               button("core.command","terminal","windows.command",cmd=""),
+               *WINDOW_PRESETS]
 
     async def start(self):
         self.apps = AppWatch(process_of, running_processes)

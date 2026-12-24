@@ -15,6 +15,7 @@ from ..capture import Capture
 from ..deck import all_actions
 from ..api import Plugin, action, button, control, field, slider
 from ..pc.integration import SETTINGS as PC_SETTINGS, PcIntegration
+from ..pc.windowing import PRESETS as WINDOW_PRESETS
 
 
 def running_processes():
@@ -245,6 +246,7 @@ class Windows(PcIntegration, Capture, Plugin):
         button("core.app", "app", "windows.app", mode="toggle", path="", process=""),
         button("core.folder_or_website", "folder", "windows.open", target=""),
         button("core.command", "terminal", "windows.command", cmd=""),
+        *WINDOW_PRESETS,
     ]
 
     async def start(self):

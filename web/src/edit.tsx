@@ -11,6 +11,7 @@ import "./widgets/pc";
 import "./widgets/core";
 import "./widgets/Gallery";
 import "./widgets/Mixer";
+import "./widgets/OpenWindows";
 import "./widgets/Video";
 import "./widgets/Stack";
 

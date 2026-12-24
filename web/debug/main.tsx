@@ -5,6 +5,7 @@ import "../src/core/fit";
 import "../src/widgets/core";
 import "../src/widgets/Gallery";
 import "../src/widgets/Mixer";
+import "../src/widgets/OpenWindows";
 import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";

@@ -1,0 +1,7 @@
+{
+  "windows.open": "Offene Fenster",
+  "windows.none": "Kein offenes Fenster",
+  "windows.none_hint": "Fenster erscheinen hier, sobald du sie öffnest.",
+  "windows.unavailable": "Fenster können nicht aufgelistet werden",
+  "windows.minimized": "Minimiert"
+}
