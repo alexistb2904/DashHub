@@ -1,24 +1,17 @@
 .ha-round {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 48px;
-  border-radius: var(--r);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background: var(--raise);
   transition: background 180ms var(--ease), transform 120ms var(--ease);
 }
 
 .ha-round:active {
   transform: scale(0.96);
-}
-
-.ha-round {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
 }
 
 .ha-camera {
@@ -123,6 +116,23 @@
   color: var(--on-accent);
 }
 
+.ha-todo-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ha-due {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+}
+
+.ha-due.late {
+  color: var(--accent-hi);
+  font-weight: 600;
+}
+
 .ha-todo-none {
   padding: 12px 4px;
   color: var(--text-2);
@@ -162,4 +172,126 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--r);
+}
+
+.ha-graph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 10px;
+}
+
+.ha-graph-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.ha-graph-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ha-graph-now {
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(clamp(20px, min(26cqh, 120cqw / var(--n, 6)), 64px) * var(--ts, 1));
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ha-graph.alert .ha-graph-now {
+  color: var(--accent-hi);
+}
+
+.ha-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.ha-chart svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.ha-chart polyline {
+  fill: none;
+  stroke: var(--accent-hi);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ha-chart polygon {
+  fill: var(--accent);
+  opacity: 0.28;
+}
+
+.ha-chart-foot {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: calc(12px * var(--ts, 1));
+  white-space: nowrap;
+}
+
+.ha-chart-range {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ha-chart-none {
+  margin: auto;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.hm-controls .ha-chart {
+  flex: none;
+  height: 220px;
+}
+
+@container (max-width: 190px) {
+  .ha-todo-item {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+
+  .ha-todo-text {
+    flex-basis: calc(100% - 40px);
+  }
+
+  .ha-due {
+    margin-left: 34px;
+  }
+
+  .ha-chart-foot > span:first-child {
+    display: none;
+  }
+}
+
+@container (max-height: 120px) {
+  .ha-graph .ha-chart {
+    display: none;
+  }
+
+  .ha-graph {
+    justify-content: center;
+  }
 }

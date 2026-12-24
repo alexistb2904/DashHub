@@ -1,20 +1,22 @@
 import asyncio
+import io
 import json
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from functools import partial
 from urllib.parse import urlsplit
 
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
-from dashhub.api import Plugin, action, button, control, field, player, preset, slider
+from dashhub import keyart, tiles
+from dashhub.api import Plugin, action, button, control, field, player, preset, read_capped, slider
 
 MODES = [["toggle", "homeassistant.toggle"], ["on", "homeassistant.turn_on"], ["off", "homeassistant.turn_off"]]
 DEVICES = ("light", "switch", "fan", "input_boolean", "scene", "script", "automation", "lock", "cover", "valve", "alarm_control_panel",
            "button", "input_button", "media_player", "climate", "vacuum", "siren", "humidifier", "timer", "counter", "update",
-           "input_select", "select", "input_number", "number")
+           "input_select", "select", "input_number", "number", "lawn_mower", "water_heater", "remote")
 SWITCHED = ("light", "switch", "fan", "input_boolean", "automation", "media_player", "climate", "siren", "humidifier", "remote", "water_heater", "group")
 LEVELS = ("light", "cover", "valve", "fan", "media_player", "climate", "input_number", "number", "humidifier")
 NUMERIC = ("sensor", "input_number", "number", "counter", "todo")
@@ -25,7 +27,7 @@ ALERT_CLASSES = ("moisture", "smoke", "gas", "carbon_monoxide", "door", "window"
 SENSOR_CLASSES = ("temperature", "humidity", "illuminance", "carbon_dioxide", "pm25", "power", "pressure")
 CARDS = ("room", "lights", "covers", "sensors", "scenes")
 ACTIVE = {"lock": {"locked"}, "cover": {"open", "opening"}, "valve": {"open", "opening"}, "media_player": {"playing"},
-          "vacuum": {"cleaning", "returning"}, "climate": {"heat", "cool", "heat_cool", "auto", "dry", "fan_only"},
+          "vacuum": {"cleaning", "returning"}, "lawn_mower": {"mowing", "returning"}, "climate": {"heat", "cool", "heat_cool", "auto", "dry", "fan_only"},
           "person": {"home"}, "device_tracker": {"home"}, "timer": {"active"}}
 ICONS = {"light": "lightbulb", "switch": "plug", "input_boolean": "power", "fan": "windy", "scene": "star", "script": "play", "automation": "bolt",
          "lock": "lock", "cover": "window", "valve": "water", "alarm_control_panel": "shield", "button": "power", "input_button": "power",
@@ -33,7 +35,7 @@ ICONS = {"light": "lightbulb", "switch": "plug", "input_boolean": "power", "fan"
          "sensor": "chart", "camera": "video", "person": "user", "device_tracker": "map-pin", "zone": "map-pin", "todo": "list", "timer": "timer",
          "counter": "plus", "input_number": "sliders", "number": "sliders", "input_select": "list", "select": "list", "input_text": "type",
          "text": "type", "input_datetime": "clock", "sun": "sun", "weather": "cloud-sun", "update": "download", "notify": "send",
-         "tts": "megaphone", "remote": "tv", "water_heater": "water", "lawn_mower": "leaf", "calendar": "clock", "event": "bell"}
+         "tts": "megaphone", "remote": "tv", "water_heater": "water", "lawn_mower": "leaf", "calendar": "clock", "event": "bell", "image": "image"}
 CLASS_ICONS = {"temperature": "thermometer", "humidity": "drop", "moisture": "water", "battery": "battery", "power": "bolt", "energy": "bolt",
                "current": "bolt", "voltage": "bolt", "illuminance": "sun", "light": "sun", "pressure": "speed", "carbon_dioxide": "leaf",
                "pm25": "leaf", "pm10": "leaf", "aqi": "leaf", "volatile_organic_compounds": "leaf", "wind_speed": "windy", "timestamp": "clock",
@@ -42,11 +44,15 @@ CLASS_ICONS = {"temperature": "thermometer", "humidity": "drop", "moisture": "wa
                "motion": "walk", "occupancy": "walk", "presence": "walk", "smoke": "fire", "heat": "fire", "carbon_monoxide": "alert",
                "problem": "alert", "safety": "alert", "tamper": "alert", "lock": "lock", "plug": "plug", "outlet": "plug", "sound": "volume",
                "vibration": "pulse", "tv": "tv"}
+WEATHER_ICONS = {"clear-night": "moon", "cloudy": "cloud", "exceptional": "alert", "fog": "fog", "hail": "snow", "lightning": "bolt", "lightning-rainy": "bolt",
+                 "partlycloudy": "cloud-sun", "pouring": "rain", "rainy": "rain", "snowy": "snow", "snowy-rainy": "snow", "sunny": "sun", "windy": "windy",
+                 "windy-variant": "windy"}
 COMMANDS = {
-    "cover": {"open": "open_cover", "close": "close_cover", "stop": "stop_cover"},
+    "cover": {"open": "open_cover", "close": "close_cover", "stop": "stop_cover", "tilt_open": "open_cover_tilt", "tilt_close": "close_cover_tilt"},
     "valve": {"open": "open_valve", "close": "close_valve", "stop": "stop_valve"},
     "lock": {"lock": "lock", "unlock": "unlock", "open": "open"},
     "vacuum": {"start": "start", "pause": "pause", "stop": "stop", "dock": "return_to_base", "locate": "locate"},
+    "lawn_mower": {"start": "start_mowing", "pause": "pause", "dock": "dock"},
     "alarm_control_panel": {"arm_home": "alarm_arm_home", "arm_away": "alarm_arm_away", "arm_night": "alarm_arm_night",
                             "arm_vacation": "alarm_arm_vacation", "disarm": "alarm_disarm"},
     "media_player": {"play_pause": "media_play_pause", "play": "media_play", "pause": "media_pause", "next": "media_next_track",
@@ -69,55 +75,175 @@ COMMAND_LABELS = {
     "volume_down": "homeassistant.volume_down", "trigger": "homeassistant.run_now", "increment": "homeassistant.add_one",
     "decrement": "homeassistant.remove_one", "reset": "homeassistant.reset", "cancel": "homeassistant.cancel",
     "finish": "homeassistant.finish", "press": "homeassistant.press", "install": "homeassistant.install",
+    "tilt_open": "homeassistant.tilt_open", "tilt_close": "homeassistant.tilt_close",
 }
 SELECT = [("option", "options", "select_option", "option")]
 OPTIONS = {
     "input_select": SELECT, "select": SELECT,
-    "climate": [("mode", "hvac_modes", "set_hvac_mode", "hvac_mode"), ("preset", "preset_modes", "set_preset_mode", "preset_mode")],
+    "climate": [("mode", "hvac_modes", "set_hvac_mode", "hvac_mode"), ("preset", "preset_modes", "set_preset_mode", "preset_mode"),
+                ("fan", "fan_modes", "set_fan_mode", "fan_mode"), ("swing", "swing_modes", "set_swing_mode", "swing_mode")],
+    "water_heater": [("mode", "operation_list", "set_operation_mode", "operation_mode")],
+    "humidifier": [("mode", "available_modes", "set_mode", "mode")],
     "fan": [("preset", "preset_modes", "set_preset_mode", "preset_mode")],
-    "media_player": [("source", "source_list", "select_source", "source")],
+    "vacuum": [("speed", "fan_speed_list", "set_fan_speed", "fan_speed")],
+    "media_player": [("source", "source_list", "select_source", "source"), ("sound", "sound_mode_list", "select_sound_mode", "sound_mode")],
     "light": [("effect", "effect_list", "turn_on", "effect")],
 }
-OPTION_LABELS = {"option": "homeassistant.option", "mode": "homeassistant.mode", "preset": "homeassistant.preset",
-                 "source": "homeassistant.source", "effect": "homeassistant.effect"}
+OPTION_LABELS = {"option": "homeassistant.option", "mode": "homeassistant.mode", "preset": "homeassistant.preset", "fan": "homeassistant.fan_mode",
+                 "swing": "homeassistant.swing", "speed": "homeassistant.suction", "source": "homeassistant.source", "sound": "homeassistant.sound_mode",
+                 "effect": "homeassistant.effect"}
+OPTION_LISTS = {"mode": "modes", "preset": "presets", "fan": "fans", "swing": "swings", "speed": "speeds", "source": "sources", "sound": "sounds",
+                "effect": "effects", "option": "options"}
+# What moves. The rest of a record (name, lists, limits) goes in a part of its own, sent again only when it changes.
+LIVE = {"state", "on", "level", "kelvin", "current", "target", "doing", "low", "high", "turning", "muted", "title", "artist", "battery", "ends", "left",
+        "starts", "busy", *(k for k in OPTION_LISTS if k != "option")}
+READINGS = ("sensor.", "binary_sensor.")
+REGISTRIES = ("area_registry_updated", "floor_registry_updated", "device_registry_updated", "entity_registry_updated")
+SERVICE_TYPE = "_home-assistant._tcp.local."
+PAGES = re.compile(r"/(lovelace|config|profile|energy|history|logbook|map|todo|calendar|media-browser|developer-tools|home|auth)(/.*)?$|/_my_redirect/.*$")
 HEX = re.compile(r"#?([0-9a-f]{3}|[0-9a-f]{6})", re.I)
 CANDIDATE = re.compile(r"(?=(?<![a-z0-9_])([a-z_]+\.[a-z0-9_]+))")
 GAP = 0.5
+SLOW_GAP = 2
+IMAGE_LIMIT = 15_000_000
+SAFE_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"}
+LIVE_LOOK = 10
+LIVE_RETRY = 5
 
 
 ALERT_KINDS = {"moisture": "leak", "smoke": "smoke", "gas": "smoke", "carbon_monoxide": "smoke", "door": "open", "window": "open", "opening": "open",
                "garage_door": "open", "motion": "motion", "occupancy": "motion", "presence": "motion"}
-TOGGLES = ("light", "switch", "fan", "input_boolean", "siren", "humidifier", "cover", "valve", "vacuum", "timer")
+TOGGLES = ("light", "switch", "fan", "input_boolean", "siren", "humidifier", "cover", "valve", "vacuum", "lawn_mower", "timer")
 RUNS = ("script", "scene", "button", "input_button")
 PASSIVE = ("sensor", "binary_sensor", "person", "device_tracker", "zone", "sun", "weather", "todo", "event", "input_text", "text",
-           "input_datetime", "calendar", "camera")
+           "input_datetime", "calendar", "camera", "image")
 SHOWN = ("sensor", "input_select", "select", "input_text", "text")
 STEPS = {"cover": [("open", "chevron-up"), ("stop", "stop"), ("close", "chevron-down")], "valve": [("open", "chevron-up"), ("stop", "stop"), ("close", "chevron-down")],
          "media_player": [("previous", "prev"), ("play_pause", "play"), ("next", "next")], "vacuum": [("start", "play"), ("pause", "pause"), ("dock", "home")],
+         "lawn_mower": [("start", "play"), ("pause", "pause"), ("dock", "home")],
          "counter": [("decrement", "minus"), ("increment", "plus"), ("reset", "refresh")], "timer": [("start", "play"), ("pause", "pause"), ("cancel", "x")],
          "lock": [("lock", "lock")], "automation": [("trigger", "play")]}
 ARMS = {"arm_home": "home", "arm_away": "shield", "arm_night": "moon", "arm_vacation": "plane"}
 DECK_ICONS = {"player": "speaker", "entity": "home", "thermostat": "thermometer", "room": "sofa", "home": "home", "lights": "lightbulb", "covers": "window",
-              "sensors": "chart", "scenes": "star", "remote": "tv", "alarm": "shield", "energy": "bolt", "todo": "list", "activity": "bell"}
+              "sensors": "chart", "scenes": "star", "remote": "tv", "alarm": "shield", "energy": "bolt", "todo": "list", "activity": "bell", "graph": "chart"}
 
 
 HOME_ACTIONS = ["homeassistant.entity", "homeassistant.set_level", "homeassistant.color", "homeassistant.temperature", "homeassistant.option", "homeassistant.oscillate", "homeassistant.command", "homeassistant.area", "homeassistant.area_lights"]
 
 
-class AuthFailed(Exception):
+class Trouble(Exception):
     pass
 
 
+def address(url):
+    text = str(url or "").strip()
+    if text and "://" not in text:
+        host = text.partition("/")[0]
+        text = "http://" + (text if re.search(r":\d+$", host) else text.replace(host, f"{host}:8123", 1))
+    parts = urlsplit(text)
+    try:
+        ok = parts.scheme in ("http", "https", "ws", "wss") and parts.hostname and (parts.port or True)
+    except ValueError:
+        ok = False
+    return (parts, PAGES.sub("", parts.path).rstrip("/")) if ok else (None, "")
+
+
 def ws_url(url):
-    parts = urlsplit(str(url or "").strip())
-    if parts.scheme not in ("http", "https", "ws", "wss") or not parts.netloc:
-        return ""
-    scheme = "wss" if parts.scheme in ("https", "wss") else "ws"
-    return f"{scheme}://{parts.netloc}{parts.path.rstrip('/')}/api/websocket"
+    parts, path = address(url)
+    return f"{'wss' if parts.scheme in ('https', 'wss') else 'ws'}://{parts.netloc}{path}/api/websocket" if parts else ""
 
 
 def http_url(url):
     return ws_url(url).replace("ws", "http", 1).removesuffix("/api/websocket")
+
+
+async def speaks_tls(url):
+    import ssl
+
+    parts = urlsplit(url)
+    context = ssl.create_default_context()
+    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+    try:
+        async with asyncio.timeout(3):
+            _, writer = await asyncio.open_connection(parts.hostname, parts.port or 80, ssl=context)
+        writer.close()
+        return True
+    except (OSError, asyncio.TimeoutError, ValueError):
+        return False
+
+
+async def discover(seconds=2):
+    from zeroconf import IPVersion
+    from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
+
+    names, found = set(), {}
+    try:
+        async with AsyncZeroconf(ip_version=IPVersion.V4Only) as zc:
+            browser = AsyncServiceBrowser(zc.zeroconf, SERVICE_TYPE, handlers=[lambda zeroconf, service_type, name, state_change: names.add(name)])
+            try:
+                await asyncio.sleep(seconds)
+            finally:
+                await browser.async_cancel()
+            for name in sorted(names)[:10]:
+                info = AsyncServiceInfo(SERVICE_TYPE, name)
+                if await info.async_request(zc.zeroconf, 1000):
+                    found.update(announced(info.decoded_properties, info.parsed_addresses(IPVersion.V4Only), info.port, name))
+    except OSError:
+        pass
+    return found
+
+
+def announced(properties, addresses, port, name):
+    # Its own address first, then the IP one for a network where the .local name doesn't resolve.
+    home = str(properties.get("location_name") or name.partition(".")[0])[:60]
+    inside = str(properties.get("internal_url") or "").rstrip("/")
+    urls = [inside] if ws_url(inside) and "://" in inside else []
+    if addresses and not inside.startswith("https"):
+        urls.append(f"http://{addresses[0]}:{port}")
+    return {url: f"{home} ({url})" for url in urls}
+
+
+def smaller(body, edge):
+    from PIL import Image
+
+    with Image.open(io.BytesIO(body), formats=("JPEG", "PNG", "WEBP", "GIF")) as image:
+        if image.width * image.height > 40_000_000:
+            raise ValueError("too large")
+        image.draft("RGB", (edge, edge))
+        image.thumbnail((edge, edge))
+        out = io.BytesIO()
+        image.convert("RGB").save(out, "JPEG", quality=82)
+    return out.getvalue()
+
+
+def thinned(points, most=96):
+    if len(points) <= most:
+        return points
+    first, last, slices = points[0][0], points[-1][0], {}
+    for at, value in points:
+        slices.setdefault(min(most - 1, int((at - first) / max(1, last - first) * most)), []).append((at, value))
+    return [[sum(p[0] for p in part) / len(part), sum(p[1] for p in part) / len(part)] for part in slices.values()]
+
+
+# Reads the published state and not the extension's own: a Stream Deck may show a home that another machine is connected to.
+class Records:
+    def __init__(self, state):
+        self.info, self.live = (state.get("homeassistant_info") or {}), (state.get("homeassistant_entities") or [{}])[0] or {}
+        self.values = {**(state.get("homeassistant_values") or {}), **(state.get("homeassistant_fresh") or {})}
+
+    def get(self, entity_id, default=None):
+        if entity_id in self.live:
+            return {**self.info.get(entity_id, {}), **self.live[entity_id]}
+        if entity_id in self.values:
+            value = self.values[entity_id]
+            return {**self.info.get(entity_id, {}), "state": value, "on": value == "on"}
+        return default
+
+    def __contains__(self, entity_id):
+        return entity_id in self.live or entity_id in self.values
+
+    def __getitem__(self, entity_id):
+        return self.get(entity_id)
 
 
 def rgb(color):
@@ -133,6 +259,8 @@ def is_on(entity_id, state):
     domain = entity_id.split(".", 1)[0]
     if domain == "alarm_control_panel":
         return str(state).startswith("armed")
+    if domain == "water_heater":
+        return state not in ("off", "unavailable", "unknown")
     return state in ACTIVE.get(domain, {"on"})
 
 
@@ -156,6 +284,8 @@ def stamp(text):
 def icon_for(domain, cls, state):
     if domain == "lock" and state in ("unlocked", "open"):
         return "lock-open"
+    if domain == "weather" and state in WEATHER_ICONS:
+        return WEATHER_ICONS[state]
     return CLASS_ICONS.get(cls) or ICONS.get(domain, "home")
 
 
@@ -205,6 +335,10 @@ def alert_of(entity_id, e):
     return "unlocked" if domain == "lock" and state in ("unlocked", "open") else None
 
 
+def tilting(a):
+    return "current_tilt_position" in a or bool(int(a.get("supported_features") or 0) & 48)
+
+
 def degrees(n):
     return "…" if n is None else f"{keyart.fmt(round(n, 1))}°"
 
@@ -233,11 +367,13 @@ class HomeAssistant(Plugin):
     setup_help = "homeassistant.setup_help"
     icon = "homeassistant"
     settings = [
-        field("url", "homeassistant.address", default="http://homeassistant.local:8123", help="homeassistant.address_help", required=True),
+        field("url", "homeassistant.address", kind="remote", url="/p/homeassistant/found", custom=True, default="http://homeassistant.local:8123",
+              help="homeassistant.address_help", required=True),
         field("token", "homeassistant.token", kind="secret", help="homeassistant.token_help", required=True),
         field("event", "homeassistant.banner_event", default="dashhub_notify", help="homeassistant.banner_event_help", advanced=True),
         field("persistent", "homeassistant.show_notifications", kind="bool", default=False, help="homeassistant.show_notifications_help"),
         field("alarm_code", "homeassistant.alarm_code", kind="secret", help="homeassistant.alarm_code_help", advanced=True),
+        field("insecure", "homeassistant.insecure", kind="bool", default=False, help="homeassistant.insecure_help", advanced=True),
     ]
     widgets = [
         player("homeassistant.player", "homeassistant.player", icon="speaker",
@@ -251,11 +387,17 @@ class HomeAssistant(Plugin):
                 ["none", "homeassistant.nothing"]]),
         ]),
         dict(type="homeassistant.thermostat", may=HOME_ACTIONS, label="homeassistant.thermostat", icon="thermometer", w=4, h=2, fields=[
-            entities_field("entity", "homeassistant.thermostat", ("climate",)),
+            entities_field("entity", "homeassistant.thermostat", ("climate", "water_heater")),
+            field("name", "homeassistant.name_shown"),
+        ]),
+        dict(type="homeassistant.graph", may=[], label="homeassistant.graph", icon="chart", w=4, h=2, fields=[
+            entities_field("entity", "homeassistant.sensor", ("sensor", "input_number", "number")),
+            field("hours", "homeassistant.period", kind="select", default="24", choices=[
+                ["3", "homeassistant.last_3_hours"], ["12", "homeassistant.last_12_hours"], ["24", "homeassistant.last_24_hours"], ["168", "homeassistant.last_7_days"]]),
             field("name", "homeassistant.name_shown"),
         ]),
         dict(type="homeassistant.camera", may=[], label="homeassistant.camera", icon="video", w=4, h=4, fields=[
-            entities_field("entity", "homeassistant.camera", ("camera",)),
+            entities_field("entity", "homeassistant.camera", ("camera", "image")),
             field("every", "homeassistant.new_picture_every", kind="range", default=5, min=2, max=60, step=1, plus="homeassistant.seconds"),
         ]),
         dict(type="homeassistant.room", may=HOME_ACTIONS, label="homeassistant.room", icon="sofa", w=4, h=4, fields=[
@@ -320,39 +462,53 @@ class HomeAssistant(Plugin):
         button("homeassistant.ask_assist", "chat", "homeassistant.assist"),
         preset("homeassistant.lights_on", "lightbulb", "value", text="{homeassistant.lights_on}", label="homeassistant.lights_on", icon="lightbulb"),
     ]
-    stream_deck_support = {f"homeassistant.{kind}": "simple" if kind in ("sensors", "energy", "activity") else "keys" for kind in DECK_ICONS}
+    stream_deck_support = {f"homeassistant.{kind}": "simple" if kind in ("sensors", "energy", "activity", "graph") else "keys" for kind in DECK_ICONS}
 
     async def start(self):
         self.ws = None
-        self.waiting = {}
         self.next_id = 0
         self.problem = "connecting"
+        self.base = ""
         self.raw = {}
         self.areas = {}
+        self.floors = {}
         self.registry = {}
-        self.entity_area = {}
+        self.by_area = {}
+        self.chosen_air = {}
         self.services = {}
-        self.loaded = 0.0
+        self.services_at = 0.0
         self.watched = set()
         self.asked = {}
         self.rooms = {}
         self.meters = []
-        self.todo = {}
-        self.todo_at = {}
+        self.graphs = {}
+        self.streams = 0
         self.jobs = set()
         self.seen_deck = None
         self.stale = True
-        self.timer = None
-        self.last = 0.0
+        self.timer = self.reload = None
+        self.last = self.due = 0.0
+        self._reset()
         self._flush()
         self.task = asyncio.create_task(self._keep())
+
+    def _reset(self):
+        self.waiting, self.handlers = {}, {}
+        self.loaded = 0.0
+        self.starting = False
+        self.lights = []
+        self.followed, self.subscription, self.following = set(), None, False
+        self.lists, self.todo = {}, {}
+        self.records, self.info, self.live, self.values, self.fresh, self.spent = {}, {}, {}, {}, {}, 0
+        self.named, self.offered, self.nests, self.dirty = set(), {}, {}, set()
 
     async def stop(self):
         self.task.cancel()
         for job in self.jobs:
             job.cancel()
-        if self.timer:
-            self.timer.cancel()
+        for timer in (self.timer, self.reload):
+            if timer:
+                timer.cancel()
         if self.ws is not None:
             await self.ws.close()
 
@@ -365,31 +521,40 @@ class HomeAssistant(Plugin):
     async def poll(self):
         if self.ws is None:
             return
-        try:
-            await self._refresh(600)
-            for entity_id in [e for e in self.watched if e.startswith("todo.") and time.monotonic() - self.todo_at.get(e, 0) > 20]:
-                await self._load_todo(entity_id)
-        except RuntimeError:
-            pass
+        if self.starting:
+            await self._check_started()
+            await self._refresh(0)
+        usage = getattr(self.host, "usage", None)
+        # The variable picker lists the live state, so an open editor gets every device in use and not only those the pages name.
+        offered = dict(self.records) if usage and usage.editing() else {}
+        if offered != self.offered:
+            self.offered, self.nests = offered, {}
+        self._open_lists()
         self._flush()
 
     def status(self):
         text = {
             "ready": None, "connecting": self.t("homeassistant.connecting"), "address": self.t("homeassistant.check_the_address"),
             "auth": self.t("homeassistant.wrong_token" if self.config.get("token") else "homeassistant.paste_a_token"),
-            "off": self.t("homeassistant.isnt_answering"),
+            "off": self.t("homeassistant.isnt_answering"), "cert": self.t("homeassistant.untrusted_certificate"),
+            "http": self.t("homeassistant.use_http"), "https": self.t("homeassistant.use_https"), "banned": self.t("homeassistant.blocked_here"),
+            "other": self.t("homeassistant.not_home_assistant"),
         }.get(self.problem, self.problem)
-        return text and ("warn" if self.problem == "connecting" else "error", text)
+        key = {"address": "url", "http": "url", "https": "url", "other": "url", "auth": "token", "cert": "insecure"}.get(self.problem)
+        level = "warn" if self.problem == "connecting" else "error"
+        return text and ((level, text, key) if key else (level, text))
 
     def routes(self):
         return [*[("GET", domain, self._list(domain)) for domain in ("light", "scene", "script")], ("GET", "entities", self._list(None)),
                 ("GET", "areas", self._areas), ("GET", "commands", self._commands), ("GET", "options", self._options),
                 ("GET", "notifiers", self._notifiers), ("GET", "voices", self._voices), ("GET", "watch", self._watch),
-                ("GET", "camera", self._camera), ("GET", "art", self._art)]
+                ("GET", "camera", self._camera), ("GET", "art", self._art),
+                ("GET", "live", self._live), ("GET", "history", self._history), ("GET", "found", self._found)]
 
     def _list(self, domain):
         async def route(req):
             query = req.query if req is not None else {}
+            await self._refresh(60)
             wanted = (domain,) if domain else tuple(d for d in query.get("d", "").split(",") if d) or (None if query.get("all") else DEVICES)
             items = sorted((eid.split(".", 1)[0], self._name(eid), eid) for eid in self.raw
                            if (wanted is None or eid.split(".", 1)[0] in wanted) and not (self.registry.get(eid) or {}).get("hb"))
@@ -397,13 +562,21 @@ class HomeAssistant(Plugin):
                                        **({} if domain else {"group": d})} for d, name, eid in items])
         return route
 
-    async def _areas(self, _):
+    async def _areas(self, req):
         await self._refresh(15)
-        return web.json_response([{"value": area, "label": name, "icon": "sofa"} for area, name in sorted(self.areas.items(), key=lambda x: x[1])])
+        floors = [{"value": f"floor:{f}", "label": name, "icon": "home", "group": self.t("homeassistant.whole_floor")}
+                  for f, name in self.floors.items()] if req.query.get("floors") else []
+        return web.json_response(floors + [{"value": area, "label": name, "icon": "sofa", **({"group": self.floors.get(floor, "")} if self.floors else {})}
+                                           for area, (name, floor) in sorted(self.areas.items(), key=lambda x: (self.floors.get(x[1][1], "~"), x[1][0]))])
+
+    async def _found(self, _):
+        return web.json_response([{"value": url, "label": label} for url, label in (await discover()).items()])
 
     async def _commands(self, req):
-        domain = req.query.get("entity", "").split(".", 1)[0]
-        return web.json_response([{"value": c, "label": self.t(COMMAND_LABELS[c])} for c in COMMANDS.get(domain, {})])
+        entity_id = req.query.get("entity", "")
+        tilts = tilting((self.raw.get(entity_id) or {}).get("attributes") or {})
+        return web.json_response([{"value": c, "label": self.t(COMMAND_LABELS[c])} for c in COMMANDS.get(entity_id.split(".", 1)[0], {})
+                                  if tilts or not c.startswith("tilt_")])
 
     async def _options(self, req):
         entity_id = req.query.get("entity", "")
@@ -412,12 +585,12 @@ class HomeAssistant(Plugin):
                                   for kind, source, _, _ in OPTIONS.get(entity_id.split(".", 1)[0], []) for o in attrs.get(source) or []])
 
     async def _notifiers(self, _):
-        await self._refresh(15)
+        await self._catalogue()
         services = [{"value": f"notify.{name}", "label": name} for name in sorted(self.services.get("notify") or {}) if name != "send_message"]
         return web.json_response(services + [{"value": eid, "label": self._name(eid)} for eid in sorted(self.raw) if eid.startswith("notify.")])
 
     async def _voices(self, _):
-        await self._refresh(15)
+        await self._catalogue()
         return web.json_response([{"value": v, "label": self._name(v) if v in self.raw else v} for v in self._engines()])
 
     async def _watch(self, req):
@@ -433,81 +606,191 @@ class HomeAssistant(Plugin):
 
     async def _camera(self, req):
         entity_id = req.query.get("entity", "")
-        if not entity_id.startswith("camera.") or entity_id not in self.raw:
+        if not entity_id.startswith(("camera.", "image.")) or entity_id not in self.raw:
             raise web.HTTPNotFound()
-        return await self._image(f"/api/camera_proxy/{entity_id}")
+        width = req.query.get("w", "")
+        width = max(160, min(1920, int(width))) if width.isdigit() and len(width) < 5 else 1280
+        kind = entity_id.partition(".")[0]
+        return await self._image(f"/api/{kind}_proxy/{entity_id}" + (f"?width={width}&height={width * 9 // 16}" if kind == "camera" else ""), width)
 
     async def _art(self, req):
         entity_id = req.query.get("entity", "")
         if not entity_id.startswith("media_player."):
             raise web.HTTPNotFound()
-        return await self._image(((self.raw.get(entity_id) or {}).get("attributes") or {}).get("entity_picture"))
+        return await self._image(((self.raw.get(entity_id) or {}).get("attributes") or {}).get("entity_picture"), 600)
 
-    async def _image(self, path):
-        base = http_url(self.config.get("url"))
+    def _tls(self):
+        return not self.config.get("insecure")
+
+    async def _image(self, path, edge):
         path = str(path or "")
         ours = path.startswith("/")
-        if not path or not base or self.ws is None or not (ours or urlsplit(path).scheme in ("http", "https")):
+        if not path or self.ws is None or not (ours or urlsplit(path).scheme in ("http", "https")):
             raise web.HTTPNotFound()
         headers = {"Authorization": f"Bearer {self.config.get('token')}"} if ours else {}
         try:
-            async with self.http.get(base + path if ours else path, headers=headers, allow_redirects=not ours) as answer:
+            async with self.http.get(self.base + path if ours else path, headers=headers, allow_redirects=not ours, ssl=self._tls() if ours else True) as answer:
                 kind = answer.headers.get("Content-Type", "").split(";")[0].strip()
                 if answer.status != 200 or not kind.startswith("image/"):
                     raise web.HTTPBadGateway()
-                body = await answer.read()
+                body = await read_capped(answer, IMAGE_LIMIT)
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
             raise web.HTTPBadGateway() from None
-        return web.Response(body=body, content_type=kind, headers={"Cache-Control": "no-store"})
+        if len(body) > IMAGE_LIMIT:
+            raise web.HTTPBadGateway()
+        if len(body) > 150_000 and kind != "image/svg+xml":
+            try:
+                body, kind = await asyncio.to_thread(smaller, body, edge), "image/jpeg"
+            except Exception:  # Pillow raises many kinds on a picture it can't read, and the original still shows
+                pass
+        return web.Response(body=body, content_type=kind, headers=SAFE_HEADERS)
+
+    async def _live(self, req):
+        entity_id = req.query.get("entity", "")
+        # A linked machine relays whole answers only, so it gets a refusal and the screen goes back to pictures.
+        if not entity_id.startswith("camera.") or entity_id not in self.raw or self.ws is None or not isinstance(req.protocol, web.RequestHandler):
+            raise web.HTTPNotFound()
+        if self.streams >= 4:
+            raise web.HTTPServiceUnavailable()
+        self.streams += 1
+        out = None
+        try:
+            # Chromium does not tell a page when a stream it has shown ends, and keeps the last picture. So the stream is opened again here.
+            while True:
+                try:
+                    if (ws := self.ws) is None:
+                        raise aiohttp.ClientError("not connected")
+                    async with await asyncio.wait_for(self.http.get(
+                            f"{self.base}/api/camera_proxy_stream/{entity_id}", headers={"Authorization": f"Bearer {self.config.get('token')}"},
+                            allow_redirects=False, ssl=self._tls(), timeout=aiohttp.ClientTimeout(total=None, connect=5)), 30) as answer:
+                        kind = answer.headers.get("Content-Type", "")
+                        if answer.status != 200 or not kind.startswith("multipart/x-mixed-replace") or out is not None and out.headers["Content-Type"] != kind:
+                            raise aiohttp.ClientError("no video")
+                        if out is None:
+                            out = web.StreamResponse(headers={**SAFE_HEADERS, "Content-Type": kind})
+                            await out.prepare(req)
+                        while self.ws is ws:
+                            try:
+                                chunk = await asyncio.wait_for(answer.content.readany(), LIVE_LOOK)
+                            except asyncio.TimeoutError:  # Home Assistant only sends a picture that changed, so silence is normal
+                                if self._left(req):
+                                    break
+                                continue
+                            if not chunk:
+                                break
+                            await out.write(chunk)
+                except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+                    if out is None:
+                        raise web.HTTPBadGateway() from None
+                if self._left(req):
+                    return out
+                await asyncio.sleep(LIVE_RETRY)
+        finally:
+            self.streams -= 1
+
+    def _left(self, req):
+        return req.transport is None or req.transport.is_closing() or self.task.done()
+
+    async def _history(self, req):
+        entity_id, hours = req.query.get("entity", ""), req.query.get("hours", "")
+        if entity_id not in self.raw or entity_id.split(".", 1)[0] not in NUMERIC:
+            raise web.HTTPNotFound()
+        hours = max(1, min(168, int(hours))) if hours.isdigit() and len(hours) < 4 else 24
+        at, points = self.graphs.get((entity_id, hours), (0, None))
+        if points is None or time.monotonic() - at > 240:
+            try:
+                points = await self._points(entity_id, hours)
+            except RuntimeError:
+                raise web.HTTPBadGateway() from None
+            self.graphs.pop((entity_id, hours), None)
+            self.graphs[entity_id, hours] = time.monotonic(), points
+            while len(self.graphs) > 40:
+                self.graphs.pop(next(iter(self.graphs)))
+        return web.json_response({"points": points})
+
+    async def _points(self, entity_id, hours):
+        start = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        # Averages Home Assistant already keeps: a sensor that moves every second has 86,400 states a day.
+        rows = await self._try("recorder/statistics_during_period", start_time=start, statistic_ids=[entity_id],
+                               period="hour" if hours > 48 else "5minute", types=["mean", "state"]) or {}
+        points = [(r["start"] / 1000, r.get("mean") if r.get("mean") is not None else r.get("state")) for r in rows.get(entity_id) or []]
+        if not points:
+            rows = await self.call("history/history_during_period", start_time=start, entity_ids=[entity_id], minimal_response=True,
+                                   no_attributes=True, significant_changes_only=False) or {}
+            points = [(r.get("lu") or r.get("lc") or 0, r.get("s")) for r in rows.get(entity_id) or []]
+        digits = (self.registry.get(entity_id) or {}).get("dp", 2)
+        points = [(at, value) for at, value in ((at, number(v, 6)) for at, v in points) if value is not None]
+        return [[round(at), number(v, digits)] for at, v in thinned(points)]
 
     async def _keep(self):
         wait = 2
         while True:
             try:
                 await self._session()
-                wait = 2
-            except AuthFailed:
-                self._offline("auth")
-                wait = 60
-            except ValueError:
-                self._offline("address")
-                wait = 60
-            except (aiohttp.ClientError, OSError, asyncio.TimeoutError, ConnectionError, RuntimeError):
-                self._offline("off")
             except asyncio.CancelledError:
                 raise
+            except Trouble as e:
+                problem = str(e)
             except Exception as e:
-                print(f"homeassistant: {type(e).__name__}", flush=True)
-                self._offline(type(e).__name__)
-            await asyncio.sleep(wait)
+                problem = await self._why(e)
+            if self.problem == "ready":
+                wait = 2
+            self._offline(problem)
+            if problem in ("auth", "address"):
+                # Home Assistant counts each wrong token, warns its owner and may ban this address: wait for new settings.
+                return
+            await asyncio.sleep(60 if problem in ("banned", "cert", "http", "other") else wait)
             wait = min(wait * 2, 30)
+
+    async def _why(self, e):
+        url = ws_url(self.config.get("url"))
+        if isinstance(e, aiohttp.ClientConnectorCertificateError):
+            return "cert"
+        if isinstance(e, aiohttp.ClientSSLError):
+            return "http"
+        if isinstance(e, aiohttp.WSServerHandshakeError):
+            return "banned" if e.status == 403 else "off" if e.status >= 500 else "other"
+        if not isinstance(e, (aiohttp.ClientError, OSError, asyncio.TimeoutError, RuntimeError)):
+            print(f"homeassistant: {type(e).__name__}", flush=True)
+            return type(e).__name__
+        refused = isinstance(e, (aiohttp.ServerDisconnectedError, aiohttp.ClientOSError, aiohttp.ClientResponseError)) and not isinstance(e, aiohttp.ClientConnectorError)
+        return "https" if refused and self.problem != "ready" and url.startswith("ws:") and await speaks_tls(url) else "off"
 
     async def _session(self):
         url = ws_url(self.config.get("url"))
         if not url:
-            raise ValueError("address")
+            raise Trouble("address")
         token = str(self.config.get("token") or "")
         if not token:
-            raise AuthFailed()
+            raise Trouble("auth")
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, connect=5)) as session, \
-                session.ws_connect(url, heartbeat=30, max_msg_size=0) as ws:
+                session.ws_connect(url, heartbeat=30, max_msg_size=0, ssl=self._tls()) as ws:
+            landed = getattr(getattr(ws, "_response", None), "url", None)
+            if landed is not None and landed.host != urlsplit(url).hostname:
+                raise Trouble("other")
+            self.base = http_url(str(landed or url).removesuffix("/api/websocket"))
             first = await ws.receive_json(timeout=10)
             if first.get("type") != "auth_required":
-                raise ConnectionError("not home assistant")
+                raise Trouble("other")
             await ws.send_json({"type": "auth", "access_token": token})
             answer = await ws.receive_json(timeout=10)
             if answer.get("type") != "auth_ok":
-                raise AuthFailed()
+                raise Trouble("auth")
+            self._reset()
             self.ws = ws
             reader = asyncio.create_task(self._read(ws))
             try:
-                self.raw = {s["entity_id"]: s for s in await self.call("get_states") or [] if s.get("entity_id")}
-                await self.call("subscribe_events", event_type="state_changed")
+                await self._try("supported_features", features={"coalesce_messages": 1})
+                await self._check_started()
                 await self._refresh(0)
+                if not self.raw:
+                    raise ConnectionError("no states")
+                for kind in REGISTRIES:
+                    await self._try("subscribe_events", on=self._registry_changed, event_type=kind)
                 if self._event_name():
-                    await self._try("subscribe_events", event_type=self._event_name())
+                    await self._try("subscribe_events", on=lambda event: self._banner(event.get("data") or {}), event_type=self._event_name())
                 if self.config.get("persistent"):
-                    await self._try("persistent_notification/subscribe")
+                    await self._try("persistent_notification/subscribe", on=self._noted)
                 self.problem = "ready"
                 self.stale = True
                 self._flush()
@@ -518,7 +801,9 @@ class HomeAssistant(Plugin):
                 for future in self.waiting.values():
                     if not future.done():
                         future.set_exception(ConnectionError("closed"))
-                self.waiting.clear()
+                if self.reload:
+                    self.reload.cancel()
+                    self.reload = None
         raise ConnectionError("closed")
 
     async def _read(self, ws):
@@ -528,19 +813,23 @@ class HomeAssistant(Plugin):
             data = json.loads(msg.data)
             for item in data if isinstance(data, list) else [data]:
                 if item.get("type") == "event":
-                    self._event(item.get("event") or {})
+                    if handler := self.handlers.get(item.get("id")):
+                        handler(item.get("event") or {})
                 elif item.get("type") == "result":
                     future = self.waiting.pop(item.get("id"), None)
                     if future and not future.done():
                         future.set_result(item)
 
-    async def call(self, kind, timeout=10, **data):
+    async def call(self, kind, timeout=10, on=None, **data):
         if self.ws is None:
             raise RuntimeError(self.t("homeassistant.isnt_connected"))
         self.next_id += 1
         rid = self.next_id
         future = asyncio.get_running_loop().create_future()
         self.waiting[rid] = future
+        if on:
+            self.handlers[rid] = on
+        reply = {}
         try:
             await self.ws.send_json({"id": rid, "type": kind, **data})
             reply = await asyncio.wait_for(future, timeout)
@@ -550,10 +839,16 @@ class HomeAssistant(Plugin):
             raise RuntimeError(self.t("homeassistant.isnt_connected")) from None
         finally:
             self.waiting.pop(rid, None)
+            if not reply.get("success"):
+                self.handlers.pop(rid, None)
         if not reply.get("success"):
             reason = self._scrub((reply.get("error") or {}).get("message"))
             raise RuntimeError(self.t("homeassistant.refused_reason", reason=reason) if reason else self.t("homeassistant.refused"))
-        return reply.get("result")
+        return rid if on else reply.get("result")
+
+    async def _drop(self, rid):
+        self.handlers.pop(rid, None)
+        await self._try("unsubscribe_events", subscription=rid)
 
     async def _try(self, kind, **data):
         try:
@@ -571,50 +866,129 @@ class HomeAssistant(Plugin):
     def _event_name(self):
         return str(self.config.get("event") or "").strip()
 
+    async def _check_started(self):
+        config = await self._try("get_config") or {}
+        self.starting = config.get("state") in ("NOT_RUNNING", "STARTING")
+
     async def _refresh(self, older):
         if self.ws is None or (self.loaded and time.monotonic() - self.loaded < older):
             return
         self.loaded = time.monotonic()
-        areas = await self._try("config/area_registry/list") or []
-        devices = await self._try("config/device_registry/list") or []
-        shown = await self._try("config/entity_registry/list_for_display") or {}
-        catalogue = await self._try("get_services") or {}
-        self.services = {domain: dict.fromkeys(catalogue.get(domain) or {}, True) for domain in ("notify", "tts")}
-        self.areas = {a["area_id"]: str(a.get("name") or a["area_id"]) for a in areas if a.get("area_id")}
-        device_area = {d.get("id"): d.get("area_id") for d in devices}
-        self.registry = {e["ei"]: e for e in shown.get("entities") or [] if e.get("ei")}
-        self.entity_area = {eid: e.get("ai") or device_area.get(e.get("di")) for eid, e in self.registry.items()}
+        states, areas, floors, devices, shown = await asyncio.gather(*(self._try(kind) for kind in (
+            "get_states", "config/area_registry/list", "config/floor_registry/list", "config/device_registry/list", "config/entity_registry/list_for_display")))
+        if states:
+            # A followed entity may have moved while the answer was on its way.
+            self.raw = {s["entity_id"]: self.raw[s["entity_id"]] if s["entity_id"] in self.followed and s["entity_id"] in self.raw
+                        else {"entity_id": s["entity_id"], "state": s.get("state"), "attributes": s.get("attributes") or {}} for s in states if s.get("entity_id")}
+            self.lights = [eid for eid in self.raw if eid.startswith("light.")]
+        if areas is not None:
+            self.floors = {f["floor_id"]: str(f.get("name") or f["floor_id"]) for f in sorted(floors or [], key=lambda f: f.get("level") or 0) if f.get("floor_id")}
+            self.areas = {a["area_id"]: (str(a.get("name") or a["area_id"]), a.get("floor_id")) for a in areas if a.get("area_id")}
+            self.chosen_air = {a["area_id"]: (a.get("temperature_entity_id"), a.get("humidity_entity_id")) for a in areas if a.get("area_id")}
+        if shown is not None:
+            device_area = {d.get("id"): d.get("area_id") for d in devices or []}
+            self.registry = {e["ei"]: {**e, "ai": e.get("ai") or device_area.get(e.get("di"))} for e in shown.get("entities") or [] if e.get("ei")}
+        self.by_area = {}
+        for eid, e in self.registry.items():
+            if e.get("ai") and eid in self.raw and not e.get("hb") and e.get("ec") is None:
+                self.by_area.setdefault(e["ai"], []).append(eid)
         self.stale = True
 
-    def _event(self, event):
-        kind, data = event.get("event_type"), event.get("data") or {}
-        if kind == "state_changed":
-            self._change(data.get("entity_id") or "", data.get("new_state"))
-        elif kind and kind == self._event_name():
-            self._banner(data.get("title"), data.get("message"))
-        elif event.get("type") == "added" and isinstance(event.get("notifications"), dict):
-            for note in event["notifications"].values():
-                self._banner(note.get("title"), note.get("message"))
+    def _registry_changed(self, _):
+        if self.reload is None:
+            self.reload = asyncio.get_running_loop().call_later(max(3, 30 - (time.monotonic() - self.loaded)), lambda: self._spawn(self._reload()))
 
-    def _banner(self, title, message):
-        title, message = str(title or "").strip()[:120], str(message or "").strip()[:400]
-        if title or message:
-            self.record("bell", title or message, message if title else "")
+    async def _reload(self):
+        self.reload = None
+        await self._refresh(0)
+        self._flush()
 
-    def _change(self, entity_id, new):
-        if not entity_id:
+    async def _catalogue(self):
+        if self.ws is None or (self.services and time.monotonic() - self.services_at < 600):
             return
-        known = entity_id in self.raw
-        if new is None:
-            self.raw.pop(entity_id, None)
+        found = await self._try("get_services")
+        if found:
+            self.services = {domain: dict.fromkeys(found.get(domain) or {}, True) for domain in ("notify", "tts")}
+            self.services_at = time.monotonic()
+
+    def _noted(self, event):
+        if event.get("type") == "added" and isinstance(event.get("notifications"), dict):
+            for note in event["notifications"].values():
+                self._banner(note)
+
+    def _banner(self, data):
+        title, message = str(data.get("title") or "").strip()[:120], str(data.get("message") or "").strip()[:400]
+        if not title and not message:
+            return
+        title, message = title or message, message if title else ""
+        camera = data.get("camera")
+        if isinstance(camera, str) and camera.startswith("camera.") and camera in self.raw:
+            self.record("bell", title, message, banner=False)
+            self.notify(title, message, open={"camera": camera})
         else:
-            self.raw[entity_id] = new
-        if known == (new is None):
-            self.stale = True
-        if entity_id.startswith("todo.") and entity_id in self.watched and new is not None:
-            self._spawn(self._load_todo(entity_id))
-        if self.stale or entity_id in self.watched or entity_id.startswith("light."):
+            self.record("bell", title, message)
+
+    def _moved(self, event):
+        for entity_id, s in (event.get("a") or {}).items():
+            self.stale = self.stale or entity_id not in self.raw
+            self.raw[entity_id] = {"entity_id": entity_id, "state": s.get("s"), "attributes": s.get("a") or {}}
+            self._touched(entity_id)
+        for entity_id, change in (event.get("c") or {}).items():
+            was, new, gone = self.raw.get(entity_id), change.get("+") or {}, (change.get("-") or {}).get("a") or ()
+            if was is None or not ("s" in new or "a" in new or gone):
+                continue
+            attributes = {k: v for k, v in {**was["attributes"], **(new.get("a") or {})}.items() if k not in gone}
+            self.raw[entity_id] = {"entity_id": entity_id, "state": new.get("s", was["state"]), "attributes": attributes}
+            self._touched(entity_id)
+        for entity_id in event.get("r") or ():
+            if self.raw.pop(entity_id, None):
+                self.stale = True
+                self._touched(entity_id)
+
+    def _touched(self, entity_id):
+        if entity_id in self.watched:
+            self.dirty.add(entity_id)
+            self._later(SLOW_GAP if entity_id.startswith("sensor.") else GAP)
+        elif self.stale or entity_id.startswith("light."):
             self._later()
+
+    async def _follow(self):
+        if self.following:
+            return
+        self.following = True
+        try:
+            while self.ws is not None:
+                want = self.watched.union(self.lights)
+                if want <= self.followed and len(self.followed) <= 2 * len(want) + 50:
+                    break
+                old = self.subscription
+                self.subscription = await self.call("subscribe_entities", on=self._moved, entity_ids=sorted(want)) if want else None
+                self.followed = want
+                if old:
+                    await self._drop(old)
+        except RuntimeError:
+            pass
+        finally:
+            self.following = False
+
+    async def _current(self, ids):
+        ids = [eid for eid in ids if eid not in self.followed]
+        if not ids or self.ws is None:
+            return
+        got = asyncio.get_running_loop().create_future()
+
+        def arrived(event):
+            self._moved(event)
+            if not got.done():
+                got.set_result(None)
+
+        rid = await self._try("subscribe_entities", on=arrived, entity_ids=ids)
+        if rid:
+            try:
+                await asyncio.wait_for(got, 5)
+            except asyncio.TimeoutError:
+                pass
+            await self._drop(rid)
 
     def _spawn(self, job):
         task = asyncio.create_task(job)
@@ -623,11 +997,16 @@ class HomeAssistant(Plugin):
 
     def _offline(self, problem):
         self.problem = problem
+        self._reset()
         self._flush()
 
-    def _later(self):
-        if self.timer is None:
-            self.timer = asyncio.get_running_loop().call_later(max(0.0, GAP - (time.monotonic() - self.last)), self._flush)
+    def _later(self, gap=GAP):
+        now = time.monotonic()
+        due = max(now, self.last + gap)
+        if self.timer is None or due < self.due:
+            if self.timer:
+                self.timer.cancel()
+            self.due, self.timer = due, asyncio.get_running_loop().call_later(due - now, self._flush)
 
     def _flush(self):
         if self.timer:
@@ -638,71 +1017,135 @@ class HomeAssistant(Plugin):
         deck = getattr(self.host, "deck", None)
         if ready and (self.stale or deck is not self.seen_deck):
             self._choose(deck or {})
-        records = {eid: self._record(self.raw[eid]) for eid in sorted(self.watched) if eid in self.raw} if ready else {}
+        self._sort_out()
+        if not self.nests:
+            records = {**self.offered, **{eid: self.records[eid] for eid in self.named if eid in self.records}}
 
-        def pick(key, skip=()):
-            return nest({eid: r[key] for eid, r in records.items() if r.get(key) is not None and not eid.startswith(skip)})
+            def pick(key, skip=()):
+                return nest({eid: r[key] for eid, r in records.items() if r.get(key) is not None and not eid.startswith(skip)})
 
+            self.nests = {"on": pick("on", "scene."), "state": pick("state", ("scene.", "button.", "input_button.")), "names": pick("name"),
+                          "brightness": nest({eid: r["level"] for eid, r in records.items() if eid.startswith("light.")}),
+                          "level": pick("level"), "current": pick("current"), "target": pick("target")}
         self.publish({
-            "connected": ready, "status": self.problem if self.problem in ("ready", "connecting", "auth", "off", "address") else "error",
-            "lights_on": sum(1 for eid, s in self.raw.items() if eid.startswith("light.") and s.get("state") == "on") if ready else None,
-            "on": pick("on", "scene."), "state": pick("state", ("scene.", "button.", "input_button.")), "names": pick("name"),
-            "brightness": nest({eid: r["level"] for eid, r in records.items() if eid.startswith("light.")}),
-            "level": pick("level"), "current": pick("current"), "target": pick("target"),
-        })
-        # In a list so the editor's variable picker skips it: a path through a dotted entity id never resolves.
-        self.publish([records], part="entities")
-        self.publish({eid: self._media(self.raw[eid]) for eid in records if eid.startswith("media_player.")}, part="media")
+            "connected": ready, "status": self.problem if self.problem in ("ready", "connecting", "auth", "off", "address", "cert", "http", "https", "banned", "other") else "error",
+            "lights_on": sum(1 for eid in self.lights if (self.raw.get(eid) or {}).get("state") == "on") if ready else None, **self.nests})
         self.publish(self.rooms if ready else {}, part="rooms")
         self.publish(self.meters if ready else [], part="meters")
-        self.publish({eid: self.todo[eid] for eid in records if eid in self.todo}, part="todo")
+        self.publish(dict(self.todo), part="todo")
+
+    def _sort_out(self):
+        moved, self.dirty = self.dirty, set()
+        info = live = values = read = False
+        for entity_id in moved:
+            s = self.raw.get(entity_id) if entity_id in self.watched else None
+            r = self._record(s) if s else None
+            if r == self.records.get(entity_id):
+                continue
+            if entity_id in self.named:
+                self.nests = {}
+            if r is None:
+                self.records.pop(entity_id, None)
+                info = self.info.pop(entity_id, None) is not None or info
+                live = self.live.pop(entity_id, None) is not None or live
+                values = self.values.pop(entity_id, None) is not None or values
+                continue
+            self.records[entity_id] = r
+            kept = {"icon"} if entity_id.startswith("lock.") else ()
+            fixed = {k: v for k, v in r.items() if k not in LIVE and k not in kept}
+            if fixed != self.info.get(entity_id):
+                self.info[entity_id], info = fixed, True
+            if not entity_id.startswith(READINGS):
+                self.live[entity_id], live = {k: v for k, v in r.items() if k in LIVE or k in kept}, True
+            elif entity_id not in self.values:
+                self.values[entity_id], values = r["state"], True
+            elif r["state"] != self.values[entity_id]:
+                self.values[entity_id] = self.fresh[entity_id] = r["state"]
+                read = True
+        if info or not self.records:
+            self.publish(dict(self.info), part="info")
+        if live or not self.records:
+            # In a list so the editor's variable picker skips it: a path through a dotted entity id never resolves.
+            self.publish([dict(self.live)], part="entities")
+            self.publish({eid: self._media(eid) for eid in self.live if eid.startswith("media_player.")}, part="media")
+        # A reading goes out with those that moved since the last full list, and the list again once these have cost as much as it does.
+        if read:
+            self.spent += len(self.fresh)
+        if values or not self.records or self.spent > len(self.values):
+            self.fresh, self.spent = {}, 0
+            self.publish(dict(self.values), part="values")
+        self.publish(dict(self.fresh), part="fresh")
 
     def _choose(self, deck):
         self.seen_deck, self.stale = getattr(self.host, "deck", None), False
-        text = json.dumps([deck.get("pages"), deck.get("automations"), deck.get("sequences")])
-        chosen = {eid for eid in CANDIDATE.findall(text) if eid in self.raw}
-        widgets = [w for page in deck.get("pages") or [] for w in page.get("widgets") or [] if str(w.get("type")).startswith("homeassistant.")]
+        # The pages of a linked server may read this machine's devices.
+        theirs = getattr(getattr(self.host, "mirror", None), "server_deck", None)
+        named = {eid for eid in CANDIDATE.findall(json.dumps([deck, theirs])) if eid in self.raw} | {eid for eid in self.asked if eid in self.raw}
         areas, metered = set(), False
-        for w in widgets:
+        for w in [*self.deck_widgets(), *(w for w in tiles.every(theirs) if str(w.get("type")).startswith("homeassistant."))]:
             kind = w["type"].split(".", 1)[1]
             if kind == "home":
-                areas.update([r.get("value") if isinstance(r, dict) else r for r in w.get("rooms") or []] or self.areas)
+                areas.update([picked(r) for r in w.get("rooms") or []] or self.areas)
             elif kind in CARDS and w.get("area"):
-                areas.add(w["area"])
+                areas.add(picked(w["area"]))
             elif kind in CARDS and kind != "room" and not w.get("entities"):
                 areas.update(self.areas)
             metered = metered or (kind == "energy" and not w.get("entities"))
         self.rooms = {area: self._room(area) for area in sorted(a for a in areas if a in self.areas)}
+        chosen = set(named)
         for room in self.rooms.values():
             chosen.update(room["things"], room["sensors"], room["alerts"], [e for e in (room["temp"], room["humidity"]) if e])
         self.meters = self._meters() if metered else []
         chosen.update(self.meters)
-        chosen.update(eid for eid in self.asked if eid in self.raw)
-        for entity_id in chosen - self.watched:
-            if entity_id.startswith("todo."):
-                self._spawn(self._load_todo(entity_id))
-        self.watched = chosen
+        self.dirty |= chosen | self.watched
+        self.watched, self.named, self.nests = chosen, named, {}
+        self._open_lists()
+        self._spawn(self._follow())
+
+    def _open_lists(self):
+        wanted = {eid for eid in self.watched if eid.startswith("todo.")}
+        for entity_id in wanted - self.lists.keys():
+            self.lists[entity_id] = None
+            self._spawn(self._open_list(entity_id))
+        for entity_id in self.lists.keys() - wanted:
+            self.todo.pop(entity_id, None)
+            if rid := self.lists.pop(entity_id):
+                self._spawn(self._drop(rid))
+
+    async def _open_list(self, entity_id):
+        rid = await self._try("todo/item/subscribe", on=partial(self._items, entity_id), entity_id=entity_id)
+        if entity_id in self.lists and rid:
+            self.lists[entity_id] = rid
+        else:
+            self.lists.pop(entity_id, None)
+
+    def _items(self, entity_id, event):
+        self.todo[entity_id] = [{"uid": str(i.get("uid") or i.get("summary")), "summary": str(i.get("summary") or "")[:200], "done": i.get("status") == "completed",
+                                 **({"due": str(i["due"])[:25]} if i.get("due") else {})} for i in (event.get("items") or [])[:60]]
+        self._later()
 
     def _in_area(self, area, domains):
-        found = [eid for eid, where in self.entity_area.items() if where == area and eid in self.raw and eid.split(".", 1)[0] in domains
-                 and not self.registry[eid].get("hb") and self.registry[eid].get("ec") is None]
+        floor = str(area).removeprefix("floor:") if str(area).startswith("floor:") else None
+        areas = [area] if floor is None else [a for a, (_, where) in self.areas.items() if where == floor]
+        found = [eid for a in areas for eid in self.by_area.get(a, ()) if eid in self.raw and eid.split(".", 1)[0] in domains]
         return sorted(found, key=lambda eid: (domains.index(eid.split(".", 1)[0]), self._name(eid)))
 
     def _room(self, area):
         sensors = self._in_area(area, ("sensor",))
+        air = self.chosen_air.get(area) or (None, None)
 
-        def first(cls):
-            return next((eid for eid in sensors if (self.raw[eid].get("attributes") or {}).get("device_class") == cls), None)
+        def first(cls, own):
+            return own if own in self.raw else next((eid for eid in sensors if self._class(eid) == cls), None)
 
         binary = [eid for eid in self._in_area(area, ("binary_sensor",)) if self._class(eid) in ALERT_CLASSES]
-        return {"name": self.areas[area], "lights": self._in_area(area, ("light",)), "temp": first("temperature"),
-                "humidity": first("humidity"), "things": self._in_area(area, ROOM_DEVICES)[:40],
+        return {"name": self.areas[area][0], "lights": self._in_area(area, ("light",)), "temp": first("temperature", air[0]),
+                "humidity": first("humidity", air[1]), "things": self._in_area(area, ROOM_DEVICES)[:40],
                 "sensors": (binary + [eid for eid in sensors if self._class(eid) in SENSOR_CLASSES])[:24],
                 "alerts": [eid for eid in sensors if self._class(eid) == "battery"][:20]}
 
     def _meters(self):
         found = [eid for eid, s in self.raw.items() if eid.startswith("sensor.") and self._class(eid) == "power"
-                 and str((s.get("attributes") or {}).get("unit_of_measurement")) in ("W", "kW") and not (self.registry.get(eid) or {}).get("hb")]
+                 and str(s["attributes"].get("unit_of_measurement")) in ("W", "kW") and not (self.registry.get(eid) or {}).get("hb")]
         return sorted(found, key=self._name)[:30]
 
     def _class(self, entity_id):
@@ -721,58 +1164,57 @@ class HomeAssistant(Plugin):
         shown = number(state, (self.registry.get(entity_id) or {}).get("dp", 2)) if domain in NUMERIC else None
         out = {"name": self._name(entity_id), "state": state if shown is None else shown, "on": is_on(entity_id, state),
                "icon": icon_for(domain, a.get("device_class"), state), "unit": a.get("unit_of_measurement"), "cls": a.get("device_class"),
-               "level": level_of(domain, state, a), "area": self.entity_area.get(entity_id)}
+               "level": level_of(domain, state, a), "area": (self.registry.get(entity_id) or {}).get("ai")}
         features = int(a.get("supported_features") or 0)
+        for kind, source, _, current in OPTIONS.get(domain, []):
+            out[OPTION_LISTS[kind]] = [str(o) for o in (a.get(source) or [])[:60]] or None
+            if kind != "option" and current != "hvac_mode":
+                out[kind] = a.get(current)
         if domain == "light":
             modes = set(a.get("supported_color_modes") or [])
             out.update(dim=bool(modes - {"onoff"}), color=bool(modes & {"rgb", "rgbw", "rgbww", "xy", "hs"}), white="color_temp" in modes,
-                       kelvin=a.get("color_temp_kelvin"), min_k=a.get("min_color_temp_kelvin"), max_k=a.get("max_color_temp_kelvin"),
-                       rgb=a.get("rgb_color"), effect=a.get("effect"), effects=(a.get("effect_list") or [])[:40])
-        elif domain == "climate":
+                       kelvin=a.get("color_temp_kelvin"), min_k=a.get("min_color_temp_kelvin"), max_k=a.get("max_color_temp_kelvin"))
+        elif domain in ("climate", "water_heater"):
             out.update(current=number(a.get("current_temperature"), 1), target=number(a.get("temperature"), 1), min=a.get("min_temp"),
-                       max=a.get("max_temp"), step=a.get("target_temp_step") or 0.5, modes=a.get("hvac_modes") or [], doing=a.get("hvac_action"),
-                       low=number(a.get("target_temp_low"), 1), high=number(a.get("target_temp_high"), 1),
-                       preset=a.get("preset_mode"), presets=a.get("preset_modes") or [])
+                       max=a.get("max_temp"), step=a.get("target_temp_step") or (1 if domain == "water_heater" else 0.5), doing=a.get("hvac_action"),
+                       low=number(a.get("target_temp_low"), 1), high=number(a.get("target_temp_high"), 1))
         elif domain == "humidifier":
             out.update(current=number(a.get("current_humidity"), 0), target=number(a.get("humidity"), 0))
         elif domain == "fan":
-            out.update(turning=a.get("oscillating"), preset=a.get("preset_mode"), presets=a.get("preset_modes") or [])
+            out.update(turning=a.get("oscillating"))
         elif domain == "media_player":
-            out.update(muted=bool(a.get("is_volume_muted")), source=a.get("source"), sources=(a.get("source_list") or [])[:40],
-                       title=a.get("media_title"), artist=a.get("media_artist"), skip=bool(features & 48) if features else None,
+            out.update(muted=bool(a.get("is_volume_muted")), title=a.get("media_title"), artist=a.get("media_artist"), skip=bool(features & 48) if features else None,
                        steps=bool(features & 1024) if features else None, mute=bool(features & 8) if features else None)
         elif domain in ("cover", "valve"):
-            out.update(stop=bool(features & 8) if features else None)
+            out.update(stop=bool(features & 8) if features else None, fixed=True if features and not features & 4 else None, tilt=tilting(a) or None)
         elif domain == "alarm_control_panel":
             out.update(arms=[m for bit, m in ((1, "arm_home"), (2, "arm_away"), (4, "arm_night"), (32, "arm_vacation")) if features & bit] or None)
         elif domain == "vacuum":
-            out.update(battery=number(a.get("battery_level"), 0))
-        elif domain in ("input_select", "select"):
-            out.update(options=(a.get("options") or [])[:60])
+            out.update(battery=number(a.get("battery_level", self._battery(entity_id)), 0))
+        elif domain == "weather":
+            out.update(current=number(a.get("temperature"), 1))
+        elif domain == "calendar":
+            out.update(title=str(a.get("message") or "")[:120] or None, starts=a.get("start_time"))
+        elif domain == "update":
+            out.update(busy=a.get("update_percentage") or True if a.get("in_progress") else None)
         elif domain in ("input_number", "number"):
             out.update(min=a.get("min"), max=a.get("max"), step=a.get("step") or 1)
         elif domain == "timer":
             out.update(ends=stamp(a.get("finishes_at")), left=a.get("remaining"))
         return {k: v for k, v in out.items() if v is not None}
 
-    @staticmethod
-    def _media(s):
+    def _battery(self, entity_id):
+        device = (self.registry.get(entity_id) or {}).get("di")
+        return next((self.raw[eid]["state"] for eid, e in self.registry.items() if device and e.get("di") == device and eid.startswith("sensor.")
+                     and self._class(eid) == "battery" and eid in self.raw), None)
+
+    def _media(self, entity_id):
+        s = self.raw.get(entity_id) or {}
         a = s.get("attributes") or {}
         return {"title": str(a.get("media_title") or ""), "artist": str(a.get("media_artist") or ""), "album": str(a.get("media_album_name") or ""),
                 "playing": s.get("state") == "playing", "pos": a.get("media_position") or 0, "dur": a.get("media_duration") or 0,
                 "at": stamp(a.get("media_position_updated_at")), "volume": a.get("volume_level"), "muted": bool(a.get("is_volume_muted")),
                 "source": str(a.get("source") or ""), "art": bool(a.get("entity_picture"))}
-
-    async def _load_todo(self, entity_id):
-        self.todo_at[entity_id] = time.monotonic()
-        try:
-            answer = await self._service("todo", "get_items", entity_id, response=True, status=["needs_action", "completed"])
-        except RuntimeError:
-            return
-        items = ((answer or {}).get(entity_id) or {}).get("items") or []
-        self.todo[entity_id] = [{"uid": str(i.get("uid") or i.get("summary")), "summary": str(i.get("summary") or ""),
-                                 "done": i.get("status") == "completed"} for i in items[:60]]
-        self._later()
 
     async def _service(self, domain, service, entity_id=None, response=False, timeout=10, **data):
         result = await self.call("call_service", timeout=timeout, domain=domain, service=service,
@@ -780,11 +1222,12 @@ class HomeAssistant(Plugin):
                                  **({"service_data": data} if data else {}), **({"return_response": True} if response else {}))
         return (result or {}).get("response") if response else None
 
-    def _need(self, entity_id, domains=(), pick="homeassistant.pick_a_device"):
+    async def _need(self, entity_id, domains=(), pick="homeassistant.pick_a_device"):
         if not entity_id or "." not in str(entity_id):
             raise ValueError(self.t(pick))
         if self.ws is None:
             raise RuntimeError(self.t("homeassistant.isnt_connected"))
+        await self._current([entity_id])
         s = self.raw.get(entity_id)
         domain = entity_id.split(".", 1)[0]
         if s is None:
@@ -813,7 +1256,7 @@ class HomeAssistant(Plugin):
             sorted(f"tts.{name}" for name in self.services.get("tts") or {} if name == "say" or name.endswith("_say"))
 
     async def _set_level(self, entity_id, value):
-        domain, state, a = self._need(entity_id, LEVELS)
+        domain, state, a = await self._need(entity_id, LEVELS)
         ratio = max(0.0, min(1.0, float(value)))
         pct = round(ratio * 100)
         if domain in ("light", "fan") and not pct:
@@ -847,13 +1290,13 @@ class HomeAssistant(Plugin):
         field("mode", "homeassistant.what_to_do", kind="select", default="toggle", choices=MODES),
     ])
     async def light(self, light="", mode="toggle"):
-        self._need(light, ("light",), "homeassistant.pick_a_light")
+        await self._need(light, ("light",), "homeassistant.pick_a_light")
         await self._service("light", {"on": "turn_on", "off": "turn_off"}.get(mode, "toggle"), light)
 
     @control("brightness", "homeassistant.brightness_of_a_light", icon="lightbulb", value="homeassistant_entities.0.{light}.level",
              tap="homeassistant.light", fields=[field("light", "homeassistant.light", kind="remote", url="/p/homeassistant/light")])
     async def brightness(self, value=0, light=""):
-        self._need(light, ("light",), "homeassistant.pick_a_light")
+        await self._need(light, ("light",), "homeassistant.pick_a_light")
         await self._set_level(light, value)
 
     @control("level", "homeassistant.level_of_a_device", icon="sliders", value="homeassistant_entities.0.{entity}.level",
@@ -887,7 +1330,7 @@ class HomeAssistant(Plugin):
               zero="homeassistant.unchanged", plus="homeassistant.percent"),
     ])
     async def color(self, light="", kind="color", color="#ff8a3d", kelvin=4000, level=0):
-        _, _, attrs = self._need(light, ("light",), "homeassistant.pick_a_light")
+        _, _, attrs = await self._need(light, ("light",), "homeassistant.pick_a_light")
         modes = set(attrs.get("supported_color_modes") or [])
         data = {"brightness_pct": int(level)} if level else {}
         if kind == "white":
@@ -907,14 +1350,14 @@ class HomeAssistant(Plugin):
         field("scene", "homeassistant.scene", kind="remote", url="/p/homeassistant/scene"),
     ])
     async def scene(self, scene=""):
-        self._need(scene, ("scene",), "homeassistant.pick_a_scene")
+        await self._need(scene, ("scene",), "homeassistant.pick_a_scene")
         await self._service("scene", "turn_on", scene)
 
     @action("script", "homeassistant.script_action", icon="play", active="homeassistant_entities.0.{script}.on", fields=[
         field("script", "homeassistant.script", kind="remote", url="/p/homeassistant/script"),
     ])
     async def script(self, script=""):
-        self._need(script, ("script",), "homeassistant.pick_a_script")
+        await self._need(script, ("script",), "homeassistant.pick_a_script")
         await self._service("script", "turn_on", script)
 
     @action("entity", "homeassistant.any_device", icon="home", active="homeassistant_entities.0.{entity}.on", fields=[
@@ -922,7 +1365,7 @@ class HomeAssistant(Plugin):
         field("mode", "homeassistant.what_to_do", kind="select", default="toggle", choices=MODES),
     ])
     async def entity(self, entity="", mode="toggle"):
-        domain, state, _ = self._need(entity)
+        domain, state, _ = await self._need(entity)
         on = mode == "on" or (mode == "toggle" and not is_on(entity, state))
         if domain == "lock":
             service = "lock" if on else "unlock"
@@ -936,6 +1379,8 @@ class HomeAssistant(Plugin):
             service = "turn_on"
         elif domain == "vacuum":
             service = "start" if on else "return_to_base"
+        elif domain == "lawn_mower":
+            service = "start_mowing" if on else "dock"
         elif domain == "timer":
             service = "start" if on else "cancel"
         elif domain in SWITCHED:
@@ -949,7 +1394,7 @@ class HomeAssistant(Plugin):
         field("command", "homeassistant.command", kind="remote", url="/p/homeassistant/commands?entity={entity}"),
     ])
     async def command(self, entity="", command=""):
-        domain, _, attrs = self._need(entity)
+        domain, _, attrs = await self._need(entity)
         service = COMMANDS.get(domain, {}).get(command)
         if not service:
             raise self._cant(entity) if command else ValueError(self.t("homeassistant.pick_a_command"))
@@ -961,7 +1406,7 @@ class HomeAssistant(Plugin):
         field("pos", "homeassistant.go_to_a_position", kind="number", default=0),
     ])
     async def seek(self, entity="", pos=0):
-        self._need(entity, ("media_player",), "homeassistant.pick_a_speaker")
+        await self._need(entity, ("media_player",), "homeassistant.pick_a_speaker")
         await self._service("media_player", "media_seek", entity, seek_position=round(max(float(pos), 0), 1))
 
     @action("option", "homeassistant.pick_an_option", icon="list", fields=[
@@ -969,7 +1414,7 @@ class HomeAssistant(Plugin):
         field("option", "homeassistant.option", kind="remote", url="/p/homeassistant/options?entity={entity}"),
     ])
     async def option(self, entity="", option=""):
-        domain, _, attrs = self._need(entity, tuple(OPTIONS))
+        domain, _, attrs = await self._need(entity, tuple(OPTIONS))
         kind, _, value = str(option).partition(":")
         match = next((k for k in OPTIONS[domain] if k[0] == kind), None)
         if match is None:
@@ -980,25 +1425,34 @@ class HomeAssistant(Plugin):
         await self._service(domain, match[2], entity, **{match[3]: value})
 
     @action("temperature", "homeassistant.set_a_temperature", icon="thermometer", fields=[
-        entities_field("entity", "homeassistant.thermostat", ("climate",)),
+        entities_field("entity", "homeassistant.thermostat", ("climate", "water_heater")),
         field("kind", "homeassistant.how", kind="select", default="set",
               choices=[["set", "homeassistant.set_to"], ["step", "homeassistant.change_by"]]),
         field("value", "homeassistant.degrees", kind="number", default=21, help="homeassistant.degrees_help"),
     ])
     async def temperature(self, entity="", kind="set", value=21):
-        _, _, attrs = self._need(entity, ("climate",), "homeassistant.pick_a_thermostat")
+        domain, _, attrs = await self._need(entity, ("climate", "water_heater"), "homeassistant.pick_a_thermostat")
         wanted = number(value, 1)
-        now = number(attrs.get("temperature"), 1)
-        if wanted is None or (kind == "step" and now is None):
-            raise self._cant(entity) if wanted is not None else ValueError(self.t("homeassistant.write_a_temperature"))
-        wanted = wanted + now if kind == "step" else wanted
-        low, high = number(attrs.get("min_temp")), number(attrs.get("max_temp"))
-        wanted = max(wanted, low) if low is not None else wanted
-        wanted = min(wanted, high) if high is not None else wanted
-        await self._service("climate", "set_temperature", entity, temperature=number(wanted, 1))
+        if wanted is None:
+            raise ValueError(self.t("homeassistant.write_a_temperature"))
+        limits = [n for n in (number(attrs.get("min_temp")), number(attrs.get("max_temp"))) if n is not None]
+
+        def within(n):
+            return number(min(max(n, limits[0]), limits[1]) if len(limits) == 2 else n, 1)
+
+        now, low, high = (number(attrs.get(k), 1) for k in ("temperature", "target_temp_low", "target_temp_high"))
+        if kind != "step":
+            data = {"temperature": within(wanted)}
+        elif now is not None:
+            data = {"temperature": within(now + wanted)}
+        elif low is not None and high is not None:
+            data = {"target_temp_low": within(low + wanted), "target_temp_high": within(high + wanted)}
+        else:
+            raise self._cant(entity)
+        await self._service(domain, "set_temperature", entity, **data)
 
     @action("area", "homeassistant.turn_an_area_on_or_off", icon="sofa", fields=[
-        field("area", "homeassistant.area", kind="remote", url="/p/homeassistant/areas"),
+        field("area", "homeassistant.area", kind="remote", url="/p/homeassistant/areas?floors=1"),
         field("what", "homeassistant.which_devices", kind="select", default="lights",
               choices=[["lights", "homeassistant.the_lights"], ["all", "homeassistant.lights_switches_and_fans"]]),
         field("mode", "homeassistant.what_to_do", kind="select", default="toggle", choices=MODES),
@@ -1011,6 +1465,8 @@ class HomeAssistant(Plugin):
         found = self._in_area(area, ("light",) if what == "lights" else ("light", "switch", "fan"))
         if not found:
             raise ValueError(self.t("homeassistant.nothing_to_switch_there"))
+        if mode == "toggle":
+            await self._current(found)
         on = mode == "on" or (mode == "toggle" and not any(is_on(eid, self.raw[eid].get("state")) for eid in found))
         await self._service("light" if what == "lights" else "homeassistant", "turn_on" if on else "turn_off", found)
 
@@ -1018,7 +1474,7 @@ class HomeAssistant(Plugin):
         field("entity", "homeassistant.device"), field("on", "homeassistant.oscillate", kind="bool", default=True),
     ])
     async def oscillate(self, entity="", on=True):
-        self._need(entity, ("fan",))
+        await self._need(entity, ("fan",))
         await self._service("fan", "oscillate", entity, oscillating=bool(on))
 
     @action("area_lights", "homeassistant.area_lights", hidden=True, fields=[
@@ -1054,6 +1510,8 @@ class HomeAssistant(Plugin):
         if not str(message).strip():
             raise ValueError(self.t("homeassistant.write_a_message"))
         data = {"message": str(message), **({"title": str(title)} if str(title).strip() else {})}
+        if target in self.raw:
+            await self._catalogue()
         if self.ws is not None and name not in (self.services.get("notify") or {}) and target in self.raw:
             await self._service("notify", "send_message", target, **data)
         else:
@@ -1065,9 +1523,11 @@ class HomeAssistant(Plugin):
         field("engine", "homeassistant.voice", kind="remote", url="/p/homeassistant/voices", help="homeassistant.voice_help", advanced=True),
     ])
     async def speak(self, player="", message="", engine=""):
-        self._need(player, ("media_player",), "homeassistant.pick_a_speaker")
+        await self._need(player, ("media_player",), "homeassistant.pick_a_speaker")
         if not str(message).strip():
             raise ValueError(self.t("homeassistant.write_a_message"))
+        if engine not in self.raw and not any(eid.startswith("tts.") for eid in self.raw):
+            await self._catalogue()
         engines = self._engines()
         engine = engine or (engines[0] if engines else "")
         if engine not in engines:
@@ -1107,19 +1567,17 @@ class HomeAssistant(Plugin):
         field("item", "homeassistant.item"),
     ])
     async def todo_add(self, entity="", item=""):
-        self._need(entity, ("todo",), "homeassistant.pick_a_list")
+        await self._need(entity, ("todo",), "homeassistant.pick_a_list")
         if not str(item).strip():
             raise ValueError(self.t("homeassistant.write_an_item"))
         await self._service("todo", "add_item", entity, item=str(item).strip())
-        await self._load_todo(entity)
 
     @action("todo_check", "homeassistant.to_do_list", hidden=True, fields=[
         field("entity", "homeassistant.list"), field("uid", "homeassistant.item"), field("done", "homeassistant.show_ticked_items", kind="bool"),
     ])
     async def todo_check(self, entity="", uid="", done=True):
-        self._need(entity, ("todo",), "homeassistant.pick_a_list")
+        await self._need(entity, ("todo",), "homeassistant.pick_a_list")
         await self._service("todo", "update_item", entity, item=str(uid), status="completed" if done else "needs_action")
-        await self._load_todo(entity)
 
     @action("service", "homeassistant.call_a_service", icon="bolt", fields=[
         field("service", "homeassistant.service", help="homeassistant.service_help"),
@@ -1145,7 +1603,7 @@ class HomeAssistant(Plugin):
             return None
         if kind != "activity" and not (state.get("homeassistant") or {}).get("connected"):
             return keyart.away(DECK_ICONS[kind])
-        out = view(w, ((state.get("homeassistant_entities") or [{}])[0] or {}), wide * high, wide, high)
+        out = view(w, Records(state), wide * high, wide, high)
         return out if isinstance(out, dict) else {"faces": out} if out else keyart.away(DECK_ICONS[kind])
 
     def _deck_text(self, entity_id, e):
@@ -1155,8 +1613,8 @@ class HomeAssistant(Plugin):
         if isinstance(s, (int, float)):
             unit = e.get("unit") or ""
             return degrees(s) if unit in ("°C", "°F") else keyart.fmt(s, "percent") if unit == "%" else keyart.fmt(s, None, unit)
-        if domain in ("climate", "humidifier") and e.get("current") is not None:
-            return degrees(e["current"]) if domain == "climate" else keyart.fmt(e["current"], "percent")
+        if domain in ("climate", "water_heater", "weather", "humidifier") and e.get("current") is not None:
+            return degrees(e["current"]) if domain != "humidifier" else keyart.fmt(e["current"], "percent")
         if domain in ("light", "cover", "valve", "fan") and e.get("on") and e.get("level") is not None and e.get("dim", True):
             return keyart.fmt(round(e["level"] * 100), "percent")
         if domain == "timer" and s == "active" and e.get("ends"):
@@ -1206,7 +1664,7 @@ class HomeAssistant(Plugin):
             now = round((e.get("level") or 0) * 100) if e.get("on") else 0
             return [{"t": "icon", "icon": icon, "do": [{"do": "homeassistant.set_level", "entity": entity_id, "percent": max(0, min(100, now + by))}]}
                     for icon, by in (("minus", -10), ("plus", 10))]
-        if domain == "climate":
+        if domain in ("climate", "water_heater"):
             step = e.get("step") or 0.5
             return [{"t": "icon", "icon": icon, "do": [{"do": "homeassistant.temperature", "entity": entity_id, "kind": "step", "value": by}]}
                     for icon, by in (("minus", -step), ("plus", step))]
@@ -1269,7 +1727,7 @@ class HomeAssistant(Plugin):
     def _deck_thermostat(self, w, recs, keys, wide, high):
         eid = picked(w.get("entity"))
         e = recs.get(eid)
-        if not e or not eid.startswith("climate."):
+        if not e or not eid.startswith(("climate.", "water_heater.")):
             return None
         busy = e.get("doing") in ("heating", "cooling")
         head = {"t": "big", "text": degrees(e.get("target", e.get("current"))), "icon": "thermometer", "foot": degrees(e.get("current")), "fill": "on" if busy else None}
@@ -1277,6 +1735,10 @@ class HomeAssistant(Plugin):
         modes = [{"t": "words", "text": self._deck_word(m), "fill": "on" if m == e.get("state") else None,
                   "do": [{"do": "homeassistant.option", "entity": eid, "option": f"mode:{m}"}]} for m in e.get("modes") or []]
         return [head] + (steps[1:] if keys == 2 else steps) + modes
+
+    def _deck_graph(self, w, recs, keys, wide, high):
+        eid = picked(w.get("entity"))
+        return [self._deck_face({"tap": "none"}, eid, recs[eid], w.get("name"))] if eid in recs else None
 
     def _deck_room(self, w, recs, keys, wide, high):
         room = (self.host.state.get("homeassistant_rooms") or {}).get(picked(w.get("area")))
