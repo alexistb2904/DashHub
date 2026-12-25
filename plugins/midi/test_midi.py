@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "server"))
@@ -67,6 +68,7 @@ class Host:
         self.ran, self.moved = [], []
         self.controls = {"windows.volume": ({"value": "windows.volume", "label": "Volume", "fields": []}, None)}
         self.actions = {"windows.mute": ({"active": "windows.muted", "label": "Mute", "fields": []}, None)}
+        self.usage = SimpleNamespace(changed=lambda: None)
 
     def set_state(self, key, value):
         self.state[key] = value
@@ -215,6 +217,13 @@ async def test_plugin():
     desk().fn(([0xB0, 12, 25], 0))
     await asyncio.sleep(0.15)
     assert not host.moved, "its own echo moves nothing"
+    # A slider moved by hand on a screen sends many values, and each one can come back.
+    for value in (10, 20, 30):
+        await p.cc(number=12, value=value)
+    for value in (10, 20, 30):
+        desk().fn(([0xB0, 12, value], 0))
+    await asyncio.sleep(0.15)
+    assert not host.moved, "none of its echoes moves anything"
     desk().fn(([0xB0, 12, 127], 0))
     await until(lambda: host.moved == [("windows.volume", 1.0)], "the volume moves")
     # A learned button lights up with what it switches.
@@ -226,6 +235,21 @@ async def test_plugin():
     Rtmidi.sent.clear()
     host.set_state("windows", {"volume": 1.0, "muted": True})
     await until(lambda: [0x90, 40, 127] in Rtmidi.sent, "the button lights up")
+    # DashHub starts again: the extension the fader follows is only there later.
+    assert p.wanted() and p.watching() == ["windows"]
+    await p.stop()
+    late, host.controls = host.controls, {}
+    host.actions, actions = {}, host.actions
+    p = midi.Midi(host, HERE)
+    Rtmidi.sent.clear()
+    midi.Surface.__init__.__globals__["AGAIN"] = 0.05
+    await p.start()
+    await asyncio.sleep(0.1)
+    assert not Rtmidi.sent and not p.wanted()
+    host.controls, host.actions = late, actions
+    await until(lambda: [0xB0, 12, 127] in Rtmidi.sent, "the fader takes its place once the volume is known")
+    p.surface.rows.append({"id": "b", "name": "Mute", "match": "Desk.Pro|note|1|40", "does": "button", "actions": [{"do": "windows.mute"}], "feedback": True})
+    p.surface._watch()
     # Pulled out: nothing it showed is kept. Plugged back under another rank: opened again, and told everything again.
     Rtmidi.ins, Rtmidi.outs = [], []
     await p.poll()

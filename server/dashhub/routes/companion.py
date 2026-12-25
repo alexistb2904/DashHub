@@ -210,6 +210,7 @@ async def forget(req):
     if uid not in service.devices:
         raise web.HTTPNotFound()
     service.forget(uid)
+    req.app["host"].phones.gone(uid)
     return reply({"ok": True})
 
 

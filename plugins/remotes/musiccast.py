@@ -86,6 +86,8 @@ class MusicCast(Adapter):
             await self._do(f"netusb/setPlayback?playback={PLAY[key]}")
 
     async def set_volume(self, value):
+        if not self.top:
+            raise ConnectionError(self.hub.t("remotes.not_answering", name=self.device["name"]))
         await self._do(f"main/setVolume?volume={round(value * self.top)}")
 
     async def set_source(self, source):

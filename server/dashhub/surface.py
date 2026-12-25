@@ -20,6 +20,8 @@ ECHO = 0.6
 HELD = 0.5
 # How many times in a second one input may start its actions: a loop between two programs stops here.
 RUNS = 8
+# An extension that starts after this one, or is turned on later, brings its sliders then.
+AGAIN = 3
 LISTEN = 60
 DOES = [["none", "core.surface_none"], ["slider", "core.surface_slider"], ["button", "core.surface_button"]]
 ICONS = {"none": "eye", "slider": "sliders", "button": "target"}
@@ -37,8 +39,8 @@ class Surface:
         self.path = plugin.data_dir / f"{plugin.id}.inputs.json"
         self.rows = [r for r in read_json(self.path, []) if isinstance(r, dict) and isinstance(r.get("match"), str) and r.get("id")]
         self.live, self.sent, self.moving, self.runs = {}, {}, {}, {}
-        self.watched, self.tasks = [], set()
-        self.catching = self.telling = self.checking = None
+        self.watched, self.keys, self.tasks = [], set(), set()
+        self.catching = self.telling = self.checking = self.later = None
 
     def start(self):
         self._watch()
@@ -48,10 +50,10 @@ class Surface:
         for off in self.watched:
             off()
         self.watched = []
-        for timer in (self.telling, self.checking):
+        for timer in (self.telling, self.checking, self.later):
             if timer:
                 timer.cancel()
-        self.telling = self.checking = None
+        self.telling = self.checking = self.later = None
         for task in tuple(self.tasks):
             task.cancel()
 
@@ -69,7 +71,7 @@ class Surface:
 
     def mark(self, match, level):
         """DashHub itself sent this: the same value coming back is not a hand."""
-        self.sent[match] = (level, time.monotonic())
+        self.sent.setdefault(match, deque(maxlen=64)).append((level, time.monotonic()))
 
     def feed(self, match, level=None, text=None):
         """A message came in. `level` goes from 0 to 1, None for a message that carries no number."""
@@ -79,8 +81,8 @@ class Surface:
             if level is None or level > 0:
                 self.catching.set_result(match)
             return
-        known = self.sent.get(match)
-        echo = known and level is not None and now - known[1] < ECHO and abs(known[0] - level) <= NEAR
+        # A slider that moves by itself sends many values: each one can come back, not only the last.
+        echo = level is not None and any(now - at < ECHO and abs(sent - level) <= NEAR for sent, at in self.sent.get(match, ()))
         for row in self.rows:
             if row["match"] != match:
                 continue
@@ -179,10 +181,19 @@ class Surface:
         return None
 
     def _watch(self):
-        for off in self.watched:
-            off()
-        keys = {str(path).partition(".")[0] for row in self.rows if row.get("feedback") for path in (self._meta(row).get("value"), self._meta(row).get("active")) if path}
-        self.watched = [self.host.observe_state(key, lambda *_: self.check()) for key in keys]
+        if self.later:
+            self.later.cancel()
+            self.later = None
+        following = [self._meta(row) for row in self.rows if row.get("feedback") and row.get("does") in ("slider", "button")]
+        keys = {str(path).partition(".")[0] for meta in following for path in (meta.get("value"), meta.get("active")) if path}
+        if keys != self.keys:
+            for off in self.watched:
+                off()
+            self.keys, self.watched = keys, [self.host.observe_state(key, lambda *_: self.check()) for key in keys]
+            # An extension that reads its values only while something shows them has to know this does.
+            self.host.usage.changed()
+        if not all(following):
+            self.later = asyncio.get_running_loop().call_later(AGAIN, self._watch)
         self.check()
 
     def check(self, after=0.03):

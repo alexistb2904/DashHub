@@ -303,6 +303,8 @@ async def test_musiccast(http):
 
     musiccast.ask = fake
     a = musiccast.MusicCast({"id": "a", "name": "Y", "address": "127.0.0.1", "kind": "musiccast"}, Hub(http))
+    await refused(a.set_volume(0.5))
+    assert not asked, "how loud half is, is not known yet"
     await a.poll()
     assert a.state["volume"] == 0.5 and a.state["playing"] is None, "what another input plays is not what is heard"
     assert a.sources[0]["name"] == "Apple TV" and "up" not in a.keys and "mute" in a.keys
@@ -630,6 +632,57 @@ async def test_plugin():
     await host.http.close()
 
 
+async def test_order():
+    """The first device stays the first one, whatever was paired again, and a box is found again under its new address."""
+    host = Host()
+    p = remotes.Remotes(host, HERE)
+    p.scanned = True
+    away = asyncio.Event()
+
+    class Fake(base.Adapter):
+        kind, icon, keys = "roku", "tv", ("ok",)
+
+        async def run(self):
+            await away.wait()
+
+    async def pair(hub, flow, device):
+        await flow.ask("Code", [hub.code_field()])
+
+    async def scan(http, nets):
+        return [{"kind": "broadlink", "id": "box", "address": "127.0.0.9", "mac": "aabbccddeeff", "type": 1, "locked": False, "name": "RM4", "detail": "", "radio": False}]
+
+    kinds, remotes.KINDS = remotes.KINDS, {**remotes.KINDS, "roku": (Fake, pair, *remotes.KINDS["roku"][2:])}
+    real, discover.scan = discover.scan, scan
+    try:
+        await p.start()
+        for id, address in (("one", "127.0.0.1"), ("two", "127.0.0.2")):
+            p.saved.append({"id": id, "kind": "roku", "name": id, "address": address})
+            p._open(p.saved[-1])
+        p.saved.append({"id": "box", "kind": "ir", "name": "Fan", "address": "", "codes": {}, "emitter": {"kind": "broadlink", "address": "127.0.0.8", "mac": "aabbccddeeff"}})
+        await answered(p, {"do": "repair", "id": "one"})
+        await refused(p.key(key="ok"))
+        out = await answered(p, {"do": "answer", "values": {"code": "1"}})
+        assert list(p.adapters) == ["two", "one"] and [i["id"] for i in out["items"]] == ["one", "two"]
+        p._tell()
+        assert p._adapter("default").device["id"] == "one" and host.state["remotes"]["devices"]["default"]["name"] == "one"
+        await p._seek()
+        assert p.saved[2]["emitter"]["address"] == "127.0.0.9"
+        # A name typed instead of an address is looked up, and asked again when nothing has it.
+        await answered(p, {"do": "edit", "id": "two"})
+        out = await answered(p, {"do": "answer", "values": {"name": "two", "address": "nowhere.invalid"}})
+        assert out["step"]["error"] and p.saved[1]["address"] == "127.0.0.2"
+        await answered(p, {"do": "answer", "values": {"name": "Den", "address": "localhost"}})
+        assert p.saved[1]["address"] == "127.0.0.1" and p.saved[1]["name"] == "Den"
+        # Turned off in the middle of a pairing: nothing is opened behind its back.
+        await answered(p, {"do": "repair", "id": "one"})
+        await p.stop()
+        await asyncio.sleep(0.05)
+        assert "one" not in p.adapters and all(t.done() for t in p.tasks.values())
+    finally:
+        remotes.KINDS, discover.scan = kinds, real
+        await host.http.close()
+
+
 async def main():
     async with aiohttp.ClientSession() as http:
         await test_webos(http)
@@ -644,6 +697,7 @@ async def main():
     await test_sweep()
     await test_android_pairing()
     await test_plugin()
+    await test_order()
     print("remotes OK")
 
 

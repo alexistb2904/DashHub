@@ -9,6 +9,7 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from aiohttp import web
 
@@ -30,6 +31,7 @@ class Host:
         self.ran, self.moved, self.woken = [], [], 0
         self.controls = {"windows.volume": ({"value": "windows.volume", "label": "Volume", "fields": []}, None)}
         self.actions = {"windows.mute": ({"active": "windows.muted", "label": "Mute", "fields": []}, None)}
+        self.usage = SimpleNamespace(changed=lambda: None)
 
     def set_state(self, key, value):
         self.state[key] = value

@@ -49,7 +49,7 @@ async def main():
     p = bthid.BluetoothInput(host, {})
     p.t = lambda key, **values: " ".join([key, *map(str, values.values())])
     state = lambda: host.state["bthid"]
-    sent = lambda uid: host.phones.queues.get(uid) or []
+    sent = lambda uid: [c for _, c in host.phones.queues.get(uid) or []]
     hid = lambda uid, host_="", why="", ready=True: host.phones.report(uid, {"hid": {"ready": ready, "why": why, "host": host_, "hosts": HOSTS}})
     await p.start()
     assert state() == {"count": 0, "phones": {}} and p.status()[1] == "bthid.no_phone"

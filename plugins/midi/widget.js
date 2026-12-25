@@ -11,7 +11,9 @@ const number = (value, fallback) => (Number.isFinite(Number(value)) && value !==
 function useFingers(w, channel) {
   const held = useRef(new Map());
   const [down, setDown] = useState(new Set());
-  const send = (note, on) => run(w, "midi.hold", { device: w.device || "default", note, down: on, channel, velocity: number(w.velocity, 100) });
+  const lines = useRef({});
+  // The release of a note waits for its press: sent together, they could arrive the other way round and leave it ringing.
+  const send = (note, on) => { lines.current[note] = (lines.current[note] ?? Promise.resolve()).then(() => run(w, "midi.hold", { device: w.device || "default", note, down: on, channel, velocity: number(w.velocity, 100) })); };
   const show = () => setDown(new Set(held.current.values()));
   const move = (id, note) => {
     const was = held.current.get(id);

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
+from dashhub.api import read_capped
 from dashhub.cast import scan_targets
 from dashhub.interfaces import call_out, neighbours, networks
 
@@ -108,7 +109,7 @@ async def ssdp(http, net):
     async def read(address, url, services):
         try:
             async with http.get(url, timeout=aiohttp.ClientTimeout(total=3), allow_redirects=False) as r:
-                page = (await r.content.read(MAX_PAGE)).decode("utf-8", "replace")
+                page = (await read_capped(r, MAX_PAGE)).decode("utf-8", "replace")
             roku.xml(page)
         except Exception:
             page = ""

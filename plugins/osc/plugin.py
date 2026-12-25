@@ -143,6 +143,14 @@ class Osc(Plugin):
         button("osc.chatbox", "chat", "osc.chatbox", target=FIRST, text=""),
     ]
 
+    surface = None
+
+    def wanted(self):
+        return bool(self.surface and self.surface.keys)
+
+    def watching(self):
+        return sorted(self.surface.keys) if self.surface else ()
+
     async def start(self):
         self.path = self.data_dir / "osc.targets.json"
         self.targets = [t for t in read_json(self.path, []) if isinstance(t, dict) and t.get("id") and t.get("host") and t.get("port")]
@@ -237,13 +245,13 @@ class Osc(Plugin):
     def _send(self, target, address, args):
         if not wire.valid_address(address):
             raise ValueError(self.t("osc.bad_address"))
-        self.out.sendto(wire.pack(address, args), (target["host"], int(target["port"])))
         value = shown(args)
+        if (level := level_of(value)) is not None:
+            self.surface.mark(address, level)
+        self.out.sendto(wire.pack(address, args), (target["host"], int(target["port"])))
         known = self.values.setdefault(target["id"], {})
         if args and (address in known or len(known) < MAX_HEARD):
             known[address] = value
-        if (level := level_of(value)) is not None:
-            self.surface.mark(address, level)
         self._later()
 
     # What the screens read

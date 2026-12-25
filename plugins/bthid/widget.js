@@ -23,7 +23,7 @@ function Ready({ w, icon, children }) {
 }
 
 // Moves add up while a request is on its way, so the pointer never lags behind the finger.
-function useMotion(w, what) {
+function useMotion(w, what, line) {
   const flight = useRef({ busy: false, x: 0, y: 0 });
   const go = (x, y) => {
     const f = flight.current;
@@ -35,19 +35,21 @@ function useMotion(w, what) {
     f.x -= dx;
     f.y -= dy;
     f.busy = true;
-    run(w, what, { phone: w.phone || "auto", x: dx, y: dy }).finally(() => { f.busy = false; go(0, 0); });
+    line.current = line.current.then(() => run(w, what, { phone: w.phone || "auto", x: dx, y: dy })).finally(() => { f.busy = false; go(0, 0); });
   };
   return go;
 }
 
 function Trackpad({ w }) {
   const speed = Number(w.speed) || 1.5;
-  const move = useMotion(w, "bthid.move");
-  const scroll = useMotion(w, "bthid.scroll");
+  // One after the other: a button that goes up before it went down would stay pressed.
+  const line = useRef(Promise.resolve());
+  const move = useMotion(w, "bthid.move", line);
+  const scroll = useMotion(w, "bthid.scroll", line);
   const fingers = useRef(new Map());
   const touch = useRef(null);
   const [held, setHeld] = useState("");
-  const click = (button, hold = "click") => run(w, "bthid.click", { phone: w.phone || "auto", button, hold });
+  const click = (button, hold = "click") => { line.current = line.current.then(() => run(w, "bthid.click", { phone: w.phone || "auto", button, hold })); };
   const dragging = useRef("");
   const drop = () => { if (dragging.current) { click(dragging.current, "up"); dragging.current = ""; setHeld(""); } };
   // A button left pressed on the other computer is worse than a lost drag.

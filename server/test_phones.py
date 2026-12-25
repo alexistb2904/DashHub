@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
@@ -11,7 +12,8 @@ from aiohttp import web  # noqa: E402
 
 from dashhub.api import field  # noqa: E402
 from dashhub.manager import Manager  # noqa: E402
-from dashhub.phones import MAX_WAITING, Phones, clean_caps  # noqa: E402
+from dashhub import phones  # noqa: E402
+from dashhub.phones import MAX_WAITING, STALE, Phones, clean_caps  # noqa: E402
 
 UID = "a1b2c3d4e5f60718"
 HOST = "AA:BB:CC:DD:EE:01"
@@ -61,6 +63,19 @@ async def test_phones():
             assert not error
         except RuntimeError as e:
             assert str(e) == error
+    # A phone that comes back after a while does not type what was meant for another moment, but it lets go of the mouse.
+    p.push(UID, {"do": "text", "text": "late"})
+    p.push(UID, {"do": "click", "hold": "up"})
+    p.queues[UID] = [(at - STALE, c) for at, c in p.queues[UID]]
+    p.push(UID, {"do": "keys", "keys": "b"})
+    assert await p.take(UID, 1) == [{"do": "click", "hold": "up"}, {"do": "keys", "keys": "b"}]
+    # What nobody waits for anymore is not sent either.
+    phones.ANSWER = 0.05
+    try:
+        await p.ask(UID, {"do": "ir"})
+        raise AssertionError("the phone never answered")
+    except TimeoutError:
+        assert not p.queues[UID]
     for _ in range(MAX_WAITING):
         p.push(UID, {"do": "click"})
     try:
@@ -68,6 +83,14 @@ async def test_phones():
         raise AssertionError("a phone that no longer takes its commands does not pile them up")
     except ConnectionError:
         pass
+    # Its battery died: it says nothing, and what shows it is told all the same.
+    said.clear()
+    p.seen[UID] = time.monotonic() - phones.LIVE
+    p.looking.cancel()
+    p._look()
+    assert said == [1] and not p.all() and p.looking is None
+    p.report(UID, {"ir": True})
+    assert said == [1, 1] and p.all() and p.looking
     p.gone(UID)
     assert not p.all() and not p.queues.get(UID)
     p.report("someone-else", {"ir": True})

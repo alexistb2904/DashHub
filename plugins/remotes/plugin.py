@@ -82,7 +82,7 @@ class Remotes(Plugin):
         self.saved = [d for d in read_json(self.path, []) if isinstance(d, dict) and d.get("kind") in KINDS]
         self.adapters, self.tasks, self.boxes = {}, {}, {}
         self.found, self.scanning, self.scanned = [], None, False
-        self.telling, self.swept = None, (0, None)
+        self.telling, self.swept, self.stopping = None, (0, None), False
         self.manager = Manager(self, self.listing, {"add": self.flow_add, "pair": self.flow_found, "repair": self.flow_repair, "edit": self.flow_edit,
                                                     "learn": self.flow_learn, "codes": self.flow_codes, "drop": self.flow_drop, "remove": self.flow_remove})
         for device in self.saved:
@@ -90,6 +90,7 @@ class Remotes(Plugin):
         self._tell()
 
     async def stop(self):
+        self.stopping = True
         self.manager.close()
         for task in (self.scanning, self.swept[1]):
             if task:
@@ -126,15 +127,21 @@ class Remotes(Plugin):
     def _tell(self):
         self.telling = None
         devices, lists = {}, {}
-        for id, a in self.adapters.items():
+        for id, a in self._listed():
             devices[id] = {"name": a.device["name"], "kind": a.kind, "icon": a.icon, "problem": a.problem, **a.state, "keys": list(a.keys), "can": list(a.can),
                            "on": {x: True for x in (a.state["source"], a.state["app"]) if x}}
             lists[id] = {"sources": [{"id": s["id"], "name": s["name"]} for s in a.sources], "apps": [{"id": s["id"], "name": s["name"]} for s in a.apps]}
-        if devices:
-            first = next(iter(devices))
+        if (first := self._first()) in devices:
             devices, lists = {MAIN: devices[first], **devices}, {MAIN: lists[first], **lists}
         self.publish({"count": len(self.adapters), "devices": devices})
         self.publish(lists, "lists")
+
+    def _first(self):
+        return self.saved[0]["id"] if self.saved else None
+
+    def _listed(self):
+        """In the order they were added: pairing one again opens it last."""
+        return [(d["id"], self.adapters[d["id"]]) for d in self.saved if d["id"] in self.adapters]
 
     def status(self):
         if not self.adapters:
@@ -174,15 +181,19 @@ class Remotes(Plugin):
     # What people run
 
     def _adapter(self, device):
-        id = next(iter(self.adapters), None) if device in (None, "", MAIN) else device
+        id = self._first() if device in (None, "", MAIN) else device
         if id not in self.adapters:
-            raise RuntimeError(self.t("remotes.none_yet" if not self.adapters else "remotes.gone"))
+            raise RuntimeError(self.t("remotes.none_yet" if not self.saved else "remotes.gone"))
         return self.adapters[id]
 
-    async def _press(self, device, key):
+    async def _awake(self, device):
         a = self._adapter(device)
         if a.polled and not a.state["online"]:
             await a.poll()
+        return a
+
+    async def _press(self, device, key):
+        a = await self._awake(device)
         if key not in a.keys:
             raise RuntimeError(self.t("remotes.no_such_button", name=a.device["name"], button=self._key_name(key)))
         try:
@@ -197,9 +208,7 @@ class Remotes(Plugin):
     @action("power", "remotes.power", icon="power", fields=[DEVICE, field("mode", "remotes.mode", kind="select", choices=MODES, default="toggle")],
             active=f"{AT}.power", guess=False)
     async def power(self, device=MAIN, mode="toggle"):
-        a = self._adapter(device)
-        if a.polled and not a.state["online"]:
-            await a.poll()
+        a = await self._awake(device)
         if mode in ("on", "off"):
             return await a.turn(mode == "on")
         if a.state["power"] is None and "power" in a.keys:
@@ -214,18 +223,18 @@ class Remotes(Plugin):
     @control("volume", "remotes.volume", icon="volume", value=f"{AT}.volume", muted=f"{AT}.muted", tap="remotes.mute", fields=[
         field("device", "remotes.device", kind="remote", url="/p/remotes/devices?can=volume", default=MAIN)])
     async def volume(self, value, device=MAIN):
-        await self._adapter(device).set_volume(value)
+        await (await self._awake(device)).set_volume(value)
 
     @action("source", "remotes.choose_source", icon="swap", active=AT + ".on.{source}", select=True, fields=[
         DEVICE, field("source", "remotes.source", kind="remote", url="/p/remotes/sources?device={device}", custom=True)])
     async def source(self, device=MAIN, source=""):
-        await self._adapter(device).set_source(str(source))
+        await (await self._awake(device)).set_source(str(source))
 
     @action("open_app", "remotes.open_app", icon="app", active=AT + ".on.{app}", select=True, guess=False, fields=[
         DEVICE, field("app", "remotes.app", kind="remote", url="/p/remotes/apps?device={device}", custom=True)])
     async def open_app(self, device=MAIN, app=""):
         if app := str(app).strip()[:300]:
-            await self._adapter(device).open_app(app)
+            await (await self._awake(device)).open_app(app)
 
     @action("text", "remotes.type_text", icon="type", fields=[DEVICE, field("text", "remotes.text", kind="template")])
     async def text(self, device=MAIN, text=""):
@@ -242,12 +251,12 @@ class Remotes(Plugin):
 
     async def devices_route(self, req):
         can = req.query.get("can")
-        rows = [{"value": id, "label": a.device["name"], "icon": a.icon, "hint": self._kind(a.kind)} for id, a in self.adapters.items()
+        rows = [{"value": id, "label": a.device["name"], "icon": a.icon, "hint": self._kind(a.kind)} for id, a in self._listed()
                 if not can or not a.state["online"] or can in a.can]
         if req.query.get("same"):
             first = {"value": "", "label": self.t("remotes.same_device"), "icon": "remote"}
         else:
-            name = next((a.device["name"] for a in self.adapters.values()), None)
+            name = self.saved[0]["name"] if self.saved else None
             first = {"value": MAIN, "label": self.t("remotes.first_device"), "icon": "remote", **({"hint": name} if name else {})}
         return web.json_response([first, *rows])
 
@@ -309,7 +318,7 @@ class Remotes(Plugin):
 
     async def listing(self):
         items = []
-        for id, a in self.adapters.items():
+        for id, a in self._listed():
             does = [{"do": "edit", "label": self.t("remotes.edit"), "icon": "edit"}]
             if a.kind == "ir":
                 does[:0] = [{"do": "learn", "label": self.t("remotes.learn"), "icon": "plus"}] if a.emitter["kind"] == "broadlink" else []
@@ -331,10 +340,20 @@ class Remotes(Plugin):
     async def _scan(self):
         try:
             self.found = await discover.scan(self.http, await asyncio.to_thread(networks))
+            self._moved()
         except Exception as e:
             print(f"remotes: the search failed: {e!r}", flush=True)
         finally:
             self.scanning, self.scanned = None, True
+
+    def _moved(self):
+        """A box that got another address from the router is known by its MAC address."""
+        now = {f["mac"]: f["address"] for f in self.found if f["kind"] == "broadlink"}
+        moved = [e for d in self.saved if (e := d.get("emitter") or {}).get("kind") == "broadlink" and now.get(e["mac"], e["address"]) != e["address"]]
+        for emitter in moved:
+            emitter["address"] = now[emitter["mac"]]
+        if moved:
+            self.save()
 
     def _seek(self):
         if not self.scanning:
@@ -374,6 +393,13 @@ class Remotes(Plugin):
         await self._pair(flow, device)
         return self._keep(device)
 
+    @staticmethod
+    async def _resolved(address):
+        try:
+            return str((await asyncio.get_running_loop().getaddrinfo(address, None, family=2))[0][4][0]) if address else ""
+        except (OSError, UnicodeError):
+            return ""
+
     async def flow_add(self, flow, *_):
         choices = [[k, self._kind(k)] for k in KINDS if k != "cec" or cec.program()]
         fields = [field("address", "remotes.address", kind="remote", url="/p/remotes/addresses", custom=True, rescan=True, placeholder=self.t("remotes.pick_address"),
@@ -391,11 +417,7 @@ class Remotes(Plugin):
                 return await self._add_infrared(flow, name)
             if kind == "cec":
                 break
-            try:
-                address = str((await asyncio.get_running_loop().getaddrinfo(address, None, family=2))[0][4][0]) if address else ""
-            except OSError:
-                address = ""
-            if address:
+            if address := await self._resolved(address):
                 break
             error = self.t("remotes.bad_address")
         device = {"kind": kind, "address": address, "name": name or self._kind(kind)}
@@ -437,7 +459,7 @@ class Remotes(Plugin):
             device.update(fresh)
             self.save()
         finally:
-            if row not in self.adapters:
+            if row not in self.adapters and not self.stopping:
                 self._open(device)
                 self.changed()
         return self.t("remotes.added", name=device["name"])
@@ -447,10 +469,15 @@ class Remotes(Plugin):
         fields = [field("name", "remotes.device_name")]
         if device["kind"] in ADDRESSED:
             fields.append(field("address", "remotes.address", help="remotes.address_help"))
-        values = await flow.ask(self.t("remotes.edit"), fields, submit=self.t("remotes.save"), values=device and {k: device.get(k) for k in ("name", "address")})
+        values, error = {k: device.get(k) for k in ("name", "address")}, None
+        while True:
+            values = await flow.ask(self.t("remotes.edit"), fields, submit=self.t("remotes.save"), values=values, error=error)
+            address = await self._resolved(str(values.get("address") or "").strip())
+            if address or device["kind"] not in ADDRESSED:
+                break
+            error = self.t("remotes.bad_address")
         device["name"] = str(values.get("name") or "").strip()[:60] or device["name"]
-        address = str(values.get("address") or "").strip()
-        if device["kind"] in ADDRESSED and address and address != device["address"]:
+        if device["kind"] in ADDRESSED and address != device["address"]:
             device["address"] = address
             await self._close(row)
             self._open(device)

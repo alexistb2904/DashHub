@@ -40,7 +40,6 @@ class BluetoothInput(Plugin):
         button("bthid.play_pause", "play", "bthid.media", key="play_pause", phone=AUTO),
         button("bthid.volume_up", "plus", "bthid.media", key="volume_up", phone=AUTO),
         button("bthid.volume_down", "minus", "bthid.media", key="volume_down", phone=AUTO),
-        preset("bthid.trackpad", "mouse", "bthid.trackpad", w=8, h=8),
     ]
 
     @property

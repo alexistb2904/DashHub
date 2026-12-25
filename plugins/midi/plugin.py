@@ -86,6 +86,14 @@ class Midi(Plugin):
         preset("midi.pads_big", "grid", "midi.pads", w=8, h=8, size="8x8", names=False),
     ]
 
+    surface = None
+
+    def wanted(self):
+        return bool(self.surface and self.surface.keys)
+
+    def watching(self):
+        return sorted(self.surface.keys) if self.surface else ()
+
     async def start(self):
         self.path = self.data_dir / "midi.devices.json"
         self.wanted_names = [n for n in read_json(self.path, []) if isinstance(n, str) and n][:32]
@@ -206,17 +214,18 @@ class Midi(Plugin):
         return name
 
     async def _send(self, device, message):
-        name = self._device(device)
+        name, found = self._device(device), read(message)
+        if found and found[3] is not None:
+            # Before it leaves: the device can repeat it before the call is over.
+            self.surface.mark(f"{name}|{found[0]}|{found[1]}|{found[2]}", found[3])
         try:
             sent = await asyncio.to_thread(self.ports.send, name, message)
         except Exception:
             sent = False
         if not sent:
             raise ConnectionError(self.t("midi.unplugged", names=name))
-        if found := read(message):
+        if found:
             self._note(name, *found)
-            if found[3] is not None:
-                self.surface.mark(f"{name}|{found[0]}|{found[1]}|{found[2]}", found[3])
 
     def _echo(self, match, level):
         name, kind, channel, number = match.rsplit("|", 3)
