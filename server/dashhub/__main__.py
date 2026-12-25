@@ -37,6 +37,10 @@ class Stamped:
         # Copied then emptied in place: faulthandler writes to this same handle, and Windows will not rename an open file.
         try:
             self.file.flush()
+            # The Clear button of the editor empties the file without this counter.
+            self.size = os.fstat(self.file.fileno()).st_size
+            if self.size <= LIMIT:
+                return
             shutil.copyfile(self.file.name, self.old)
             self.file.truncate(0)
         except OSError:

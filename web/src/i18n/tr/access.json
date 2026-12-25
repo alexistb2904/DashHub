@@ -77,7 +77,6 @@
 	"access.allow_ip": "{ip} için izin ver",
 	"access.allow_can": "{ip} için haklar",
 	"access.screens_set_in_devices": "Her ekran Ayarlar > Cihazlar bölümünde ayarlanır: sayfaları, kontrol ettiği bilgisayar ve neler yapabileceği.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} artık bu sunucuyu kontrol edebilir.",
 	"access.pilot_hint": "Bu ekranın sayfaları bu bilgisayar üzerinde çalışır: sesi, müziği, uygulamaları. Belirli bir bilgisayara ayarlanmış bir sayfa kendi bilgisayarını korur.",
 	"access.pilot_title": "Kontrol ettiği bilgisayar",

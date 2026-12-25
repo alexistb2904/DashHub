@@ -33,7 +33,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		jsonLd: [
 			article(origin, { title: SEO_TITLE, description: DESCRIPTION, path: PATH }),
 			howTo("Open DashHub in a web browser", [
-				{ name: "Find the address", text: "In the DashHub editor, open Settings, then Devices. The address is under Tablets, phones and computers, with a QR code." },
+				{ name: "Find the address", text: "In the DashHub editor, open Settings, then Devices. The address is at the top, under Connect a screen, with a QR code." },
 				{ name: "Open it on the device", text: "Scan the QR code or type the address in Safari, Chrome, Firefox or Edge on the same network." },
 				{ name: "Allow the device", text: "On the PC, choose Allow (view) or Allow (control) in the banner that appears." },
 			]),
@@ -72,7 +72,7 @@ export default function BrowserGuide() {
 					In the DashHub editor on your computer, open <strong>Settings</strong>, then <strong>Devices</strong>.
 				</li>
 				<li>
-					Under <strong>Tablets, phones and computers</strong>, find <strong>Address to open</strong>. It looks like http://192.168.1.20:48213/.
+					At the top, under <strong>Connect a screen</strong>, find the address. It looks like http://192.168.1.20:48213/.
 				</li>
 				<li>Scan the QR code with the device, or type the address in its browser.</li>
 			</ol>
@@ -109,7 +109,7 @@ export default function BrowserGuide() {
 				</li>
 			</ul>
 			<p>
-				To change it later, choose the gear button next to the device and pick under <strong>What it can do</strong>. The same window sets{" "}
+				To change it later, choose <strong>Settings</strong> next to the device and pick under <strong>What it can do</strong>. The same window sets{" "}
 				<strong>What this screen shows</strong>: the same page as your computer, one profile, or only some pages.
 			</p>
 

@@ -77,7 +77,6 @@
 	"access.allow_ip": "Tillat {ip}",
 	"access.allow_can": "Rettigheter for {ip}",
 	"access.screens_set_in_devices": "Hver skjerm settes opp i Innstillinger > Enheter: sidene, datamaskinen den styrer og hva den kan gjøre.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} kan nå styre denne serveren.",
 	"access.pilot_hint": "Sidene på denne skjermen virker på denne datamaskinen: volumet, musikken, appene. En side som er satt til én datamaskin, beholder sin egen.",
 	"access.pilot_title": "Datamaskin den styrer",

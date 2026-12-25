@@ -236,34 +236,10 @@ export function WebAddress({ view, detected, bare }: { view: SettingsView; detec
 	);
 }
 
-export function AccessList({
-	settings,
-	live,
-	onSave,
-	refresh,
-	bare,
-}: {
-	settings: Settings;
-	live: AccessState;
-	onSave: (patch: Partial<Settings>) => Promise<unknown>;
-	refresh: () => void;
-	bare?: boolean;
-}) {
-	const [draft, setDraft] = useState("");
+type AccessProps = { settings: Settings; live: AccessState; onSave: (patch: Partial<Settings>) => Promise<unknown>; refresh: () => void };
+
+function useClients(onSave: AccessProps["onSave"], refresh: () => void) {
 	const [busy, setBusy] = useState(false);
-	const [risky, setRisky] = useState(false);
-	const [open, setOpen] = useState<string | null>(null);
-	const clients: NonNullable<AccessState["clients"]> = live.clients ?? settings.clients;
-	const label = (ip: string, name?: string) => deviceLabel(ip, name || live.names?.[ip]);
-	const editing = clients.find((c) => c.ip === open);
-	const asked = openScreen.value;
-	useEffect(() => {
-		const ip = asked?.startsWith("b:") && asked.slice(2);
-		if (ip && clients.some((c) => c.ip === ip)) {
-			setOpen(ip);
-			openScreen.value = null;
-		}
-	}, [asked, clients]);
 	const put = async (next: (saved: Client[]) => Client[]) => {
 		setBusy(true);
 		try {
@@ -279,6 +255,72 @@ export function AccessList({
 		}
 	};
 	const allow = (ip: string, can: Can = "view") => put((saved) => (saved.some((c) => c.ip === ip) ? saved : [...saved, { ip, can }]));
+	return { busy, setBusy, put, allow };
+}
+
+export function AccessAsking({ settings, live, onSave, refresh, waiting }: AccessProps & { waiting?: boolean }) {
+	const { busy, allow } = useClients(onSave, refresh);
+	const clients = live.clients ?? settings.clients;
+	const asking = live.refused.filter((ip) => !settings.casts.some((c) => c.ip === ip) && !clients.some((c) => c.ip === ip));
+	const label = (ip: string) => deviceLabel(ip, live.names?.[ip]);
+	return (
+		<>
+			{live.moved?.map((m) => (
+				<div class="field access-asks" role="alert" key={m.ip}>
+					<SameDevice device={m} onDone={refresh} />
+				</div>
+			))}
+			{asking.length > 0 ? (
+				<div class="field access-asks" aria-live="polite">
+					<span class="label">{t("access.tried_to_connect")}</span>
+					<ul class="access-asking">
+						{asking.map((ip) => (
+							<li key={ip} id={`set-device-${ip}`}>
+								<b>{label(ip)}</b>
+								<Allow label={label(ip)} busy={busy} onAllow={(can) => void allow(ip, can)} />
+							</li>
+						))}
+					</ul>
+					{asking.includes(live.shared ?? "") && (
+						<p class="hint warn" role="note">
+							{t("access.shared_address", { ip: live.shared! })}
+						</p>
+					)}
+				</div>
+			) : (
+				waiting && (
+					<p class="hint pair-waiting" role="status">
+						<span class="pair-pulse" aria-hidden="true" />
+						{t("settings.connect_waiting")}
+					</p>
+				)
+			)}
+		</>
+	);
+}
+
+export function AccessList({
+	settings,
+	live,
+	onSave,
+	refresh,
+	bare,
+}: AccessProps & { bare?: boolean }) {
+	const [draft, setDraft] = useState("");
+	const { busy, setBusy, put, allow } = useClients(onSave, refresh);
+	const [risky, setRisky] = useState(false);
+	const [open, setOpen] = useState<string | null>(null);
+	const clients: NonNullable<AccessState["clients"]> = live.clients ?? settings.clients;
+	const label = (ip: string, name?: string) => deviceLabel(ip, name || live.names?.[ip]);
+	const editing = clients.find((c) => c.ip === open);
+	const asked = openScreen.value;
+	useEffect(() => {
+		const ip = asked?.startsWith("b:") && asked.slice(2);
+		if (ip && clients.some((c) => c.ip === ip)) {
+			setOpen(ip);
+			openScreen.value = null;
+		}
+	}, [asked, clients]);
 	const add = async () => {
 		const ip = draft.trim().toLowerCase();
 		if (!deviceAddress(ip)) return;
@@ -287,7 +329,6 @@ export function AccessList({
 			setDraft("");
 		} else if (await allow(ip)) setDraft("");
 	};
-	const asking = live.refused.filter((ip) => !settings.casts.some((c) => c.ip === ip) && !clients.some((c) => c.ip === ip));
 	const others = OTHERS.find((o) => o.value === settings.others) ?? OTHERS[0];
 
 	return (
@@ -332,30 +373,7 @@ export function AccessList({
 				{!bare && !clients.length && !settings.casts.length && <p class="hint access-empty">{t("access.no_device_allowed_yet")}</p>}
 			</div>
 
-			{live.moved?.map((m) => (
-				<div class="field access-asks" role="alert" key={m.ip}>
-					<SameDevice device={m} onDone={refresh} />
-				</div>
-			))}
-
-			{asking.length > 0 && (
-				<div class="field access-asks" aria-live="polite">
-					<span class="label">{t("access.tried_to_connect")}</span>
-					<ul class="access-asking">
-						{asking.map((ip) => (
-							<li key={ip} id={`set-device-${ip}`}>
-								<b>{label(ip)}</b>
-								<Allow label={label(ip)} busy={busy} onAllow={(can) => void allow(ip, can)} />
-							</li>
-						))}
-					</ul>
-					{asking.includes(live.shared ?? "") && (
-						<p class="hint warn" role="note">
-							{t("access.shared_address", { ip: live.shared! })}
-						</p>
-					)}
-				</div>
-			)}
+			{!bare && <AccessAsking settings={settings} live={live} onSave={onSave} refresh={refresh} />}
 
 			<div class="field">
 				<label class="label" for="access-ip">

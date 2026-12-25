@@ -77,7 +77,6 @@
 	"access.allow_ip": "Permitir {ip}",
 	"access.allow_can": "Permissões para {ip}",
 	"access.screens_set_in_devices": "Cada tela é configurada em Configurações > Dispositivos: suas páginas, o computador que ela controla e o que ela pode fazer.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} agora pode controlar este servidor.",
 	"access.pilot_hint": "As páginas desta tela agem sobre este computador: o volume, a música, os apps. Uma página definida para um computador fica com o dela.",
 	"access.pilot_title": "Computador que ela controla",

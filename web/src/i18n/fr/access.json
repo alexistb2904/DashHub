@@ -77,7 +77,6 @@
 	"access.allow_ip": "Autoriser {ip}",
 	"access.allow_can": "Droit donné à {ip}",
 	"access.screens_set_in_devices": "Chaque écran se règle dans Réglages > Appareils : ses pages, l'ordinateur qu'il pilote et ce qu'il peut commander.",
-	"access.can_means": "{can} : {means}",
 	"access.ip_can_now_control_server": "{ip} peut maintenant commander ce serveur.",
 	"access.pilot_title": "Ordinateur piloté",
 	"access.pilot_hint": "Les pages de cet écran agissent sur cet ordinateur : son volume, sa musique, ses applis. Une page réglée sur un ordinateur précis garde le sien.",

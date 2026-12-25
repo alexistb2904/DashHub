@@ -5,12 +5,13 @@ import { Icon } from "../core/icons";
 import { Logo } from "../core/logo";
 import { api } from "../core/store";
 import { DISCORD, FeedbackInbox, refreshFeedback } from "./FeedbackInbox";
-import { Modal } from "./ui";
+import { Group, Modal, Setting } from "./ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
 const MAX = 1000;
+const REPO = "https://github.com/alexistb2904/DashHub";
 
-type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; repo: string; url: string };
+type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; url: string };
 
 function engine() {
 	const names = (navigator.userAgent.match(/(AppleWebKit|Chrome|Firefox|Version|Edg)\/[\d.]+/g) ?? []).map((part) => part.replace("/", " "));
@@ -18,7 +19,27 @@ function engine() {
 	return [...names, can(POPOVERS, "popover"), can(ANCHORS, "anchors")].join(", ");
 }
 
-export function Suggest({ plain }: { plain?: boolean }) {
+function StarLink({ primary }: { primary?: boolean }) {
+	return (
+		<a class={`btn${primary ? " primary" : ""}`} href={REPO} target="_blank" rel="noopener noreferrer">
+			<Icon name="star" size={16} />
+			{t("updates.star")}
+			<Icon name="external" size={14} />
+		</a>
+	);
+}
+
+export function StarProject() {
+	return (
+		<Group>
+			<Setting id="star" label={t("updates.star_title")} hint={t("updates.star_ask")}>
+				<StarLink />
+			</Setting>
+		</Group>
+	);
+}
+
+export function Suggest() {
 	const [text, setText] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [sent, setSent] = useState(false);
@@ -27,7 +48,7 @@ export function Suggest({ plain }: { plain?: boolean }) {
 	if (sent)
 		return (
 			<div>
-			<p class={`wn-sent${plain ? " plain" : ""}`} role="status">
+			<p class="wn-sent" role="status">
 				<Icon name="check" size={16} />
 				{t("updates.suggest_sent")}
 			</p>
@@ -51,7 +72,7 @@ export function Suggest({ plain }: { plain?: boolean }) {
 	};
 
 	return (
-		<form class={`wn-form${plain ? " plain" : ""}`} onSubmit={send}>
+		<form class="wn-form" onSubmit={send}>
 			<label class="field">
 				<span class="label">{t("updates.suggest_label")}</span>
 				<textarea rows={4} maxLength={MAX} value={text} placeholder={t("updates.suggest_placeholder")} onInput={(e) => setText(e.currentTarget.value)} />
@@ -102,22 +123,16 @@ export function WhatsNew() {
 	};
 
 	return (
-		<Modal title={t("updates.updated")} wide onClose={close}>
+		<Modal title={t("updates.updated")} class="wn-modal" onClose={close}>
 			<div class="wn">
-				<div class="wn-side">
-					<header class="wn-head">
-						<Logo size={48} />
+				<header class="wn-head">
+					<Logo size={76} />
+					<div class="wn-head-text">
 						<h3>{t("updates.now_on", { version: news.version })}</h3>
-					</header>
-					<div class="wn-star">
 						<p>{t("updates.star_ask")}</p>
-						<a class="btn" href={news.repo} target="_blank" rel="noopener noreferrer">
-							<Icon name="star" size={16} />
-							{t("updates.star")}
-						</a>
 					</div>
-					<Suggest />
-				</div>
+					<StarLink primary />
+				</header>
 				<section class="wn-notes" aria-labelledby="wn-notes-title" tabIndex={0}>
 					<h3 id="wn-notes-title">{t("updates.notes_for", { version: news.version })}</h3>
 					{news.sections.length === 0 && <p class="hint">{t("updates.notes_unavailable")}</p>}
@@ -136,6 +151,9 @@ export function WhatsNew() {
 						<Icon name="external" size={14} />
 					</a>
 				</section>
+				<div class="wn-side">
+					<Suggest />
+				</div>
 			</div>
 		</Modal>
 	);

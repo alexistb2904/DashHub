@@ -134,7 +134,7 @@ async def qr(req):
     return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers=NO_STORE)
 
 
-RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest"
+DOWNLOAD = "https://github.com/alexistb2904/DashHub/releases/latest/download/DashHub-Companion.apk"
 
 
 @routes.get("/api/admin/companion/download-qr")
@@ -142,7 +142,7 @@ async def download_qr(req):
     import segno
 
     out = io.BytesIO()
-    segno.make(RELEASES, error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
+    segno.make(DOWNLOAD, error="m").save(out, kind="svg", scale=4, border=2, dark="#141012", light="#fff7f4", xmldecl=False)
     return web.Response(body=out.getvalue(), content_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
 
 

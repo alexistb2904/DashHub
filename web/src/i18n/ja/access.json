@@ -77,7 +77,6 @@
 	"access.allow_ip": "{ip} を許可",
 	"access.allow_can": "{ip} の権限",
 	"access.screens_set_in_devices": "各画面は 設定 > デバイス で設定します。ページ、操作するコンピューター、できることを決められます。",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} がこのサーバーを操作できるようになりました。",
 	"access.pilot_hint": "この画面のページは、このコンピューターの音量、音楽、アプリが対象です。特定のコンピューターに設定したページは、そのコンピューターのままです。",
 	"access.pilot_title": "操作するコンピューター",

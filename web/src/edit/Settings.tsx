@@ -13,7 +13,6 @@ import { useAccess } from "./Access";
 import { ApiLimits } from "./Apis";
 import { CheckSpeed, Devices, General } from "./Connection";
 import { CompanionApps } from "./CompanionApps";
-import { Screens } from "./DeviceMap";
 import { Hosting, hostingTab } from "./Hosting";
 import { LAST_EXTENSION, ManageSounds, QuickSettings } from "./Extensions";
 import { editorPlugins } from "./catalog";
@@ -26,22 +25,22 @@ import { Vision } from "./Vision";
 import { CssField } from "./Code";
 import { LookSettings } from "./Themes";
 import { TOURS } from "./tours";
-import { Suggest } from "./WhatsNew";
+import { StarProject, Suggest } from "./WhatsNew";
 import { deviceLabel, editorAccent, setEditorAccent } from "../core/server";
 
 const TABS = [
-	{ id: "general", icon: "settings", label: "editor.general" },
-	{ id: "appearance", icon: "palette", label: "editor.appearance" },
-	{ id: "sounds", icon: "volume", label: "editor.sounds" },
-	{ id: "devices", icon: "devices", label: "settings.devices" },
-	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked" },
-	{ id: "companions", icon: "smartphone", label: "android.apps_title" },
-	{ id: "performance", icon: "speed", label: "settings.performance" },
-	{ id: "vision", icon: "eye", label: "vision.title" },
-	{ id: "updates", icon: "download", label: "updates.title" },
-	{ id: "tutorials", icon: "play", label: "tour.title" },
-	{ id: "suggest", icon: "send", label: "settings.suggest" },
-	{ id: "help", icon: "help", label: "settings.help" },
+	{ id: "general", icon: "settings", label: "editor.general", part: "settings.nav_start" },
+	{ id: "tutorials", icon: "play", label: "tour.title", part: "settings.nav_start" },
+	{ id: "devices", icon: "devices", label: "settings.devices", part: "settings.nav_start" },
+	{ id: "companions", icon: "smartphone", label: "android.apps_title", part: "settings.nav_start" },
+	{ id: "appearance", icon: "palette", label: "editor.appearance", part: "settings.nav_look" },
+	{ id: "sounds", icon: "volume", label: "editor.sounds", part: "settings.nav_look" },
+	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked", part: "settings.nav_advanced" },
+	{ id: "performance", icon: "speed", label: "settings.performance", part: "settings.nav_advanced" },
+	{ id: "vision", icon: "eye", label: "vision.title", part: "settings.nav_advanced" },
+	{ id: "updates", icon: "download", label: "updates.title", part: "settings.nav_about" },
+	{ id: "suggest", icon: "send", label: "settings.suggest", part: "settings.nav_about" },
+	{ id: "help", icon: "help", label: "settings.help", part: "settings.nav_about" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const DECK_TABS: Tab[] = ["appearance", "sounds", "performance"];
@@ -79,8 +78,8 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["sounds", "sound-done", "editor.sound_when_an_agent_is_done"],
 	["sounds", "sound-error", "editor.sound_when_an_agent_hits_an_error"],
 	["sounds", "soundboard", "sounds.manager"],
-	["devices", "screens", "setup.cast_screens"],
-	["devices", "browsers", "settings.browsers"],
+	["devices", "screens", "settings.connect_cast"],
+	["devices", "browsers", "settings.who_title"],
 	["devices", "address", "access.address_to_open"],
 	["companions", "android-companion", "android.pair_device"],
 	["companions", "old-tablets", "android.old_title"],
@@ -94,6 +93,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["suggest", "suggest", "updates.suggest_label"],
 	["tutorials", "tour", "tour.all_name"],
 	["help", "discord", "setup.help_on_discord"],
+	["help", "star", "updates.star"],
 	["help", "logs", "editor.app_logs"],
 	["help", "macos", "setup.mac_title"],
 ];
@@ -255,7 +255,7 @@ function Appearance() {
 	const uses = (m: Saver) => mode === m || night === m;
 	return (
 		<>
-			<Group title={t("settings.look")}>
+			<Group icon="palette" title={t("settings.look")}>
 				<Setting id="look" stack label={t("settings.theme_look")} hint={t("settings.theme_builtin_hint")}>
 					<LookSettings />
 				</Setting>
@@ -323,7 +323,7 @@ function Appearance() {
 					/>
 				</Setting>
 			</Group>
-			<Group title={t("settings.standby")}>
+			<Group icon="moon" title={t("settings.standby")}>
 				<Setting id="saver" label={t("settings.saver")} hint={t("settings.saver_hint")}>
 					<Select
 						label={t("settings.saver")}
@@ -617,7 +617,7 @@ function Soundboard() {
 	const board = plugins.value.find((p) => p.id === "soundboard" && p.enabled);
 	if (!board) return null;
 	return (
-		<Group id="soundboard" title={board.name} hint={t("sounds.manage_hint")}>
+		<Group id="soundboard" icon="megaphone" title={board.name} hint={t("sounds.manage_hint")}>
 			<QuickSettings p={board} only={["device", "monitor"]} />
 			<div class="row">
 				<ManageSounds />
@@ -632,7 +632,7 @@ function Performance() {
 			<Group>
 				<CheckSpeed />
 			</Group>
-			<Group id="limits" title={t("settings.api_limits")} hint={t("editor.api_limits_hint")}>
+			<Group id="limits" icon="shield" title={t("settings.api_limits")} hint={t("editor.api_limits_hint")}>
 				<ApiLimits />
 			</Group>
 		</>
@@ -651,7 +651,7 @@ function Tutorials() {
 	return (
 		<>
 			<Group>{line("all", "play", true)}</Group>
-			<Group title={t("tour.chapters")}>{TOURS.map((x) => line(x.id, x.icon))}</Group>
+			<Group icon="list" title={t("tour.chapters")}>{TOURS.map((x) => line(x.id, x.icon))}</Group>
 			<Group>
 				<Setting label={t("tour.docs")} hint={t("tour.docs_text")}>
 					<a class="btn" href={TOURS[0].docs} target="_blank" rel="noreferrer">
@@ -665,13 +665,15 @@ function Tutorials() {
 }
 
 function Help({ mac }: { mac: boolean }) {
+	const [open, setOpen] = useState(false);
 	const [content, setContent] = useState("");
-	const [busy, setBusy] = useState(true);
+	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState(false);
-	const refresh = async () => {
+	const refresh = async (clear = false) => {
 		setBusy(true);
 		setError(false);
 		try {
+			if (clear) await api("DELETE", "/api/admin/logs");
 			setContent((await api<{ content: string }>("GET", "/api/admin/logs")).content);
 		} catch {
 			setError(true);
@@ -679,9 +681,6 @@ function Help({ mac }: { mac: boolean }) {
 			setBusy(false);
 		}
 	};
-	useEffect(() => {
-		void refresh();
-	}, []);
 	return (
 		<>
 			<Group>
@@ -700,34 +699,55 @@ function Help({ mac }: { mac: boolean }) {
 					</Setting>
 				)}
 			</Group>
-			<Group id="logs" title={t("editor.app_logs")} hint={t("settings.logs_hint")}>
-				<div class="row">
-					<button type="button" class="btn" disabled={busy} onClick={() => void refresh()}>
-						<Icon name="refresh" size={16} />
-						{t("editor.app_logs_refresh")}
+			<StarProject />
+			<Group>
+				<Setting id="logs" label={t("editor.app_logs")} hint={t("settings.logs_hint")}>
+					<button
+						type="button"
+						class="btn"
+						aria-expanded={open}
+						aria-controls="app-logs"
+						onClick={() => {
+							setOpen(!open);
+							if (!open) void refresh();
+						}}>
+						<Icon name={open ? "eye-off" : "eye"} size={16} />
+						{t(open ? "settings.logs_hide" : "settings.logs_show")}
 					</button>
-					<button type="button" class="btn ghost" disabled={!content} onClick={() => void navigator.clipboard.writeText(content)}>
-						<Icon name="copy" size={16} />
-						{t("access.copy")}
-					</button>
-				</div>
-				{error && (
-					<p class="hint warn" role="alert">
-						{t("editor.app_logs_failed")}
-					</p>
-				)}
-				{content ? (
-					<pre class="app-logs" tabIndex={0} aria-label={t("editor.app_logs")}>
-						{content}
-					</pre>
-				) : (
-					!busy &&
-					!error && (
-						<p class="hint" role="status">
-							{t("editor.app_logs_empty")}
+				</Setting>
+				<div id="app-logs" class="logs-open" hidden={!open}>
+					<div class="row">
+						<button type="button" class="btn" disabled={busy} onClick={() => void refresh()}>
+							<Icon name="refresh" size={16} />
+							{t("editor.app_logs_refresh")}
+						</button>
+						<button type="button" class="btn ghost" disabled={!content} onClick={() => void navigator.clipboard.writeText(content)}>
+							<Icon name="copy" size={16} />
+							{t("access.copy")}
+						</button>
+						<button type="button" class="btn ghost" disabled={busy || !content} onClick={() => void refresh(true)}>
+							<Icon name="trash" size={16} />
+							{t("settings.logs_clear")}
+						</button>
+					</div>
+					{error && (
+						<p class="hint warn" role="alert">
+							{t("editor.app_logs_failed")}
 						</p>
-					)
-				)}
+					)}
+					{content ? (
+						<pre class="app-logs" tabIndex={0} aria-label={t("editor.app_logs")}>
+							{content}
+						</pre>
+					) : (
+						!busy &&
+						!error && (
+							<p class="hint" role="status">
+								{t("editor.app_logs_empty")}
+							</p>
+						)
+					)}
+				</div>
 			</Group>
 		</>
 	);
@@ -782,6 +802,8 @@ function SettingsBody() {
 	const current = TABS.find((x) => x.id === tab)!;
 	const tabs = onServer() ? TABS.filter((x) => x.id !== "vision") : TABS;
 	const sv = onServer() ? "_server" : "";
+	const at = tabs.findIndex((x) => x.id === tab);
+	const opens = (i: number) => tabs[i].part !== tabs[i - 1]?.part;
 
 	return (
 		<div class={`ext settings${tab === "vision" && !searching ? " vision-settings" : ""}`}>
@@ -813,9 +835,14 @@ function SettingsBody() {
 						}}
 					/>
 				</label>
-				<ul class={`ext-list${searching ? " quiet" : ""}`} role="tablist" aria-label={t("editor.settings")} style={{ "--at": tabs.findIndex((x) => x.id === tab) }}>
-					{tabs.map((s) => (
-						<li key={s.id}>
+				<ul class={`ext-list${searching ? " quiet" : ""}`} role="tablist" aria-label={t("editor.settings")} style={{ "--at": at, "--parts": tabs.filter((_, i) => i <= at && opens(i)).length }}>
+					{tabs.map((s, i) => (
+						<li key={s.id} role="presentation">
+							{opens(i) && (
+								<span class="settings-part" aria-hidden="true">
+									{t(s.part)}
+								</span>
+							)}
 							<button
 								type="button"
 								role="tab"
@@ -890,12 +917,7 @@ function SettingsBody() {
 								<Soundboard />
 							</>
 						) : tab === "devices" ? (
-							<>
-								<Group id="screen-table" title={t("access.screens_title")} hint={t("access.screens_hint")}>
-									<Screens go={setTab} />
-								</Group>
-								<Devices live={live} refresh={refreshAccess} />
-							</>
+							<Devices live={live} refresh={refreshAccess} go={setTab} />
 						) : tab === "companions" ? (
 							<CompanionApps />
 						) : tab === "hosting" ? (
@@ -912,9 +934,9 @@ function SettingsBody() {
 						) : tab === "tutorials" ? (
 							<Tutorials />
 						) : tab === "suggest" ? (
-							<div id="set-suggest">
-								<Suggest plain />
-							</div>
+							<Group id="suggest">
+								<Suggest />
+							</Group>
 						) : (
 							<Help mac={mac} />
 						)}

@@ -65,6 +65,12 @@ internal fun pairingLink(value: String): PairingLink? {
     return PairingLink(origin, token)
 }
 
+/** The code of the PC's "Get the app" step, scanned with the app itself. */
+internal fun isDownloadLink(value: String): Boolean {
+    val uri = parseHttp(value) ?: return false
+    return uri.host.equals("github.com", true) && uri.rawPath.orEmpty().startsWith("/alexistb2904/DashHub/releases", true)
+}
+
 internal fun companionDashboardUrl(address: URI, home: Boolean = false): String =
     dashboardUrl(address).let { it + (if ('?' in it) "&" else "?") + "companion=1" + if (home) "&home=1" else "" }
 

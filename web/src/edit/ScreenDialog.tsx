@@ -8,7 +8,7 @@ import { api, deck, editingServer, hosting, linkInfo, say, type DeckSummary, typ
 import { SAVERS } from "../deck/idle";
 import { saverLabel } from "../deck/Saver";
 import { loadSetup, pilotOf, setupOverview } from "./machines";
-import { Modal, Select, Switch } from "./ui";
+import { Group, Modal, Select, Setting, Switch } from "./ui";
 
 export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
 export type ScreenKind = "cast" | "browser" | "companion";
@@ -93,18 +93,6 @@ function autoHint(source: Source | null) {
 	return t(source === "server" ? "setup.auto_profile_hint_server_pages" : "setup.follows_the_pc_hint");
 }
 
-function Option({ title, hint, children }: { title: string; hint: string; children: ComponentChildren }) {
-	return (
-		<label class="cast-option">
-			<span class="cast-step-text">
-				<strong>{title}</strong>
-				<span class="hint">{hint}</span>
-			</span>
-			{children}
-		</label>
-	);
-}
-
 type Props = {
 	kind: ScreenKind;
 	device?: string;
@@ -139,6 +127,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 	const [rail, setRail] = useState<Rail>({ side: value.side, size: value.size });
 	const [saver, setSaver] = useState(value.saver ?? "");
 	const [removing, setRemoving] = useState(false);
+	const [customised] = useState(() => !!(value.side || value.size || value.saver || value.patient || value.display_failover || value.commands === false));
 	// A screen of the server controls a computer of its own choosing, once a PC is linked. A PC's screens control that PC.
 	const ov = hosting.value === "server" ? setupOverview.value : null;
 	const pcs = device && ov?.server.devices.some((d) => d.id === device) ? ov.pcs : [];
@@ -218,29 +207,23 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 				</>
 			}>
 			{status}
-			<label class="field screen-name">
-				<span class="label">{t("settings.screen_name")}</span>
-				<input value={name} maxLength={80} placeholder={suggest || t("settings.screen_name_placeholder")} onInput={(e) => setName(e.currentTarget.value)} />
-				{suggest && !name.trim() && (
-					<button type="button" class="btn ghost" onClick={() => setName(suggest)}>
-						{t("access.use_name", { name: suggest })}
-					</button>
-				)}
-			</label>
-			<div class="field">
-				<label class="label" for={backupId}>{t("settings.screen_display_failover")}</label>
-				<input
-					id={backupId}
-					aria-describedby={`${backupId}-hint`}
-					value={backup}
-					maxLength={160}
-					placeholder={defaultBackup || "http://192.168.1.20:8770"}
-					onInput={(e) => setBackup(e.currentTarget.value)}
-				/>
-				<span class="hint" id={`${backupId}-hint`}>{t("settings.screen_display_failover_hint")}</span>
-			</div>
-			<section class="cast-part" aria-label={t("setup.what_this_screen_shows")}>
-				<span class="label">{t("setup.what_this_screen_shows")}</span>
+			<Group icon="edit" title={t("settings.screen_name")}>
+				<div class="row screen-name">
+					<input
+						value={name}
+						maxLength={80}
+						aria-label={t("settings.screen_name")}
+						placeholder={suggest || t("settings.screen_name_placeholder")}
+						onInput={(e) => setName(e.currentTarget.value)}
+					/>
+					{suggest && !name.trim() && (
+						<button type="button" class="btn ghost" onClick={() => setName(suggest)}>
+							{t("access.use_name", { name: suggest })}
+						</button>
+					)}
+				</div>
+			</Group>
+			<Group icon="layers" title={t("setup.what_this_screen_shows")}>
 				<div class="segmented" role="radiogroup" aria-label={t("setup.what_this_screen_shows")}>
 					{SHOWS.map(([id, label]) => (
 						<button type="button" key={id} role="radio" aria-checked={show === id} class={show === id ? "on" : ""} onClick={() => setShow(id)}>
@@ -300,68 +283,82 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 						</p>
 					</>
 				)}
-			</section>
-			{pcs.length > 0 && (
-				<div class="cast-option">
-					<span class="cast-step-text">
-						<strong>{t("access.pilot_title")}</strong>
-						<span class="hint">{t("access.pilot_hint")}</span>
-					</span>
-					<Select
-						label={t("access.pilot_title")}
-						value={pilot}
-						onChange={setPilot}
-						options={[{ value: "server", label: t("hosting.short_server"), icon: "cloud" }, ...pcs.map((pc) => ({ value: pc.id, label: pc.name, icon: "computer" }))]}
-					/>
-				</div>
-			)}
-			<section class="cast-part" aria-label={t("settings.screen_can")}>
-				<span class="label">{t("settings.screen_can")}</span>
+			</Group>
+			<Group icon="mouse" title={t("settings.screen_can")}>
 				{kind === "cast" ? (
 					<p class="hint">{t("settings.cast_always_controls")}</p>
 				) : (
-					<>
-						<div class="segmented" role="radiogroup" aria-label={t("settings.screen_can")}>
-							{(["view", "control"] as const).map((id) => (
-								<button type="button" key={id} role="radio" aria-checked={can === id} class={can === id ? "on" : ""} onClick={() => setCan(id)}>
-									{t(CAN_LABEL[id])}
-								</button>
-							))}
-						</div>
-						<p class="hint">
-							{t("access.can_means", { can: t(CAN_LABEL[can]), means: t(`access.${can}_means${can === "control" && hosting.value === "server" ? "_server" : ""}`) })}
-						</p>
-					</>
+					<div class="cast-choices" role="radiogroup" aria-label={t("settings.screen_can")}>
+						{(["view", "control"] as const).map((id) => (
+							<button
+								type="button"
+								key={id}
+								role="radio"
+								aria-checked={can === id}
+								aria-label={t(CAN_LABEL[id])}
+								aria-describedby={`${backupId}-${id}`}
+								class={`cast-choice${can === id ? " on" : ""}`}
+								onClick={() => setCan(id)}>
+								<Icon name={id === "control" ? "mouse" : "eye"} size={20} />
+								<span class="cast-choice-text">
+									<strong>{t(CAN_LABEL[id])}</strong>
+									<span class="wrap" id={`${backupId}-${id}`}>
+										{t(`access.${id}_means${id === "control" && hosting.value === "server" ? "_server" : ""}`)}
+									</span>
+								</span>
+								{can === id && <Icon name="check" size={16} />}
+							</button>
+						))}
+					</div>
 				)}
-			</section>
-			{kind === "cast" && (
-				<Option title={t("setup.dont_interrupt")} hint={t("setup.dont_interrupt_hint")}>
-					<Switch checked={patient} label={t("setup.dont_interrupt")} onChange={setPatient} />
-				</Option>
-			)}
-			<Option title={t("access.show_agent_commands")} hint={t("access.show_agent_commands_hint")}>
-				<Switch checked={commands} label={t("access.show_agent_commands")} onChange={setCommands} />
-			</Option>
-			<div class="cast-option">
-				<span class="cast-step-text">
-					<strong>{t("access.rail")}</strong>
-					<span class="hint">{t("access.rail_hint")}</span>
-				</span>
-				<RailPicker value={rail} onChange={setRail} />
-			</div>
-			<div class="cast-option">
-				<span class="cast-step-text">
-					<strong>{t("access.saver")}</strong>
-					<span class="hint">{t("access.saver_hint")}</span>
-				</span>
-				<Select
-					label={t("access.saver")}
-					value={saver}
-					options={[{ value: "", label: t("access.saver_same") }, ...SAVERS.map((v) => ({ value: v, label: saverLabel(v) }))]}
-					onChange={(v) => setSaver(v as Saver | "")}
-				/>
-			</div>
+				{pcs.length > 0 && (
+					<Setting label={t("access.pilot_title")} hint={t("access.pilot_hint")}>
+						<Select
+							label={t("access.pilot_title")}
+							value={pilot}
+							onChange={setPilot}
+							options={[{ value: "server", label: t("hosting.short_server"), icon: "cloud" }, ...pcs.map((pc) => ({ value: pc.id, label: pc.name, icon: "computer" }))]}
+						/>
+					</Setting>
+				)}
+			</Group>
 			{children}
+			<Group>
+				<details class="advanced set-more" open={customised}>
+					<summary>
+						<Icon name="chevron-down" size={14} />
+						{t("settings.screen_more")}
+					</summary>
+					<Setting label={t("access.rail")} hint={t("access.rail_hint")}>
+						<RailPicker value={rail} onChange={setRail} />
+					</Setting>
+					<Setting label={t("access.saver")} hint={t("access.saver_hint")}>
+						<Select
+							label={t("access.saver")}
+							value={saver}
+							options={[{ value: "", label: t("access.saver_same") }, ...SAVERS.map((v) => ({ value: v, label: saverLabel(v) }))]}
+							onChange={(v) => setSaver(v as Saver | "")}
+						/>
+					</Setting>
+					{kind === "cast" && (
+						<Setting label={t("setup.dont_interrupt")} hint={t("setup.dont_interrupt_hint")}>
+							<Switch checked={patient} label={t("setup.dont_interrupt")} onChange={setPatient} />
+						</Setting>
+					)}
+					<Setting label={t("access.show_agent_commands")} hint={t("access.show_agent_commands_hint")}>
+						<Switch checked={commands} label={t("access.show_agent_commands")} onChange={setCommands} />
+					</Setting>
+					<Setting for={backupId} label={t("settings.screen_display_failover")} hint={t("settings.screen_display_failover_hint")}>
+						<input
+							id={backupId}
+							value={backup}
+							maxLength={160}
+							placeholder={defaultBackup || "http://192.168.1.20:8770"}
+							onInput={(e) => setBackup(e.currentTarget.value)}
+						/>
+					</Setting>
+				</details>
+			</Group>
 		</Modal>
 	);
 }

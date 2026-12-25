@@ -4,11 +4,14 @@ import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type AccessState, type Network, type Settings, type SettingsView } from "../core/server";
 import { api, deck, deckRev, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../core/store";
-import { AccessList, connections, usePhoneAddress, WebAddress } from "./Access";
+import { AccessAsking, AccessList, connections, usePhoneAddress, WebAddress } from "./Access";
 import { CastScreens } from "./Cast";
+import { reach, Screens, type ScreensTab } from "./DeviceMap";
 import { mutate, saving, selected } from "./model";
 import { PinCode } from "./Pin";
+import { openScreen } from "./ScreenDialog";
 import { Group, Select, Setting, Switch } from "./ui";
+import { StarProject } from "./WhatsNew";
 
 type Checks = { automations: number; system: number; focus: number };
 type Speed = Checks & { id: "minimal" | "light" | "balanced" | "fast" | "custom"; profile?: string };
@@ -199,7 +202,7 @@ function Reset() {
 		}
 	}
 	return (
-		<Group title={t("settings.start_over")}>
+		<Group icon="history" title={t("settings.start_over")}>
 			{hosting.value !== "server" && (
 				<Setting id="setup-again" label={t("setup.run_setup_again")} hint={editingServer ? t("editor.this_pc_only_hint") : t("setup.run_setup_again_hint")}>
 					{!editingServer && (
@@ -246,7 +249,7 @@ export function General({ onTutorials }: { onTutorials: () => void }) {
 					</button>
 				</Setting>
 			</Group>
-			<Group>
+			<Group icon="globe" title={t("settings.language_keyboard")}>
 				<Setting id="language" label={t("setup.language")}>
 					<Select
 						label={t("setup.language")}
@@ -283,20 +286,43 @@ export function General({ onTutorials }: { onTutorials: () => void }) {
 						onChange={(keyboard) => void save({ keyboard: keyboard as Settings["keyboard"] })}
 					/>
 				</Setting>
-				{view.managed && (
+			</Group>
+			{view.managed && (
+				<Group icon="power" title={t("settings.startup")}>
 					<Setting id="autostart" label={t("setup.start_dashhub_when_you_sign_in")} hint={t("settings.autostart_hint")}>
 						<Switch checked={s.autostart} label={t("setup.start_dashhub_when_you_sign_in")} onChange={(autostart) => void save({ autostart })} />
 					</Setting>
-				)}
-			</Group>
+				</Group>
+			)}
 			<PinCode />
 			<Reset />
+			<StarProject />
 		</>
 	);
 }
 
-function Network({ view, save, children }: { view: SettingsView; save: Save; children: ComponentChildren }) {
-	const [net, setNet] = useState<Network | null>(null);
+function Address({ view, net }: { view: SettingsView; net: Network | null }) {
+	const phone = usePhoneAddress(net);
+	return (
+		<div class="set-address" id="set-address">
+			<img src={phone.qr} width={148} height={148} alt={t("setup.qr_code_of_the_page_address")} />
+			<ol class="howto">
+				<li>
+					<span>{t("settings.connect_open")}</span>
+					{phone.picker}
+					<WebAddress view={view} detected={phone.ip ?? net?.detected} bare />
+				</li>
+				{view.settings.others === "none" && (
+					<li>
+						<span>{t("settings.connect_allow")}</span>
+					</li>
+				)}
+			</ol>
+		</div>
+	);
+}
+
+function Network({ view, save, net, setNet }: { view: SettingsView; save: Save; net: Network | null; setNet: (net: Network) => void }) {
 	const [port, setPort] = useState(String(view.settings.port));
 	const peer = view.settings.display_failover ?? "";
 	const [backup, setBackup] = useState(peer);
@@ -314,9 +340,6 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
 	const [busy, setBusy] = useState(false);
 	const s = view.settings;
 	useEffect(() => {
-		void getNetwork().then(setNet);
-	}, []);
-	useEffect(() => {
 		if (port === String(view.running.port)) return setPortFree(null);
 		const id = setTimeout(() => void checkPort(Number(port) || 0).then((r) => setPortFree(r.free)), 300);
 		return () => clearTimeout(id);
@@ -332,7 +355,6 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
 		}
 	};
 	const changed = Number(port) !== s.port || view.restart;
-	const phone = usePhoneAddress(net);
 	const { list, chosen } = connections(net, s);
 	const auto = !chosen.length;
 	const pick = async (interfaces: string[]) => {
@@ -340,17 +362,7 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
 	};
 	const first = list.find((c) => net && c.ips.includes(net.detected)) ?? list[0];
 	return (
-		<>
-			<Setting id="address" stack label={t("access.address_to_open")}>
-				<div class="set-address">
-					<img src={phone.qr} width={96} height={96} alt={t("setup.qr_code_of_the_page_address")} />
-					<div class="set-address-text">
-						{phone.picker}
-						<WebAddress view={view} detected={phone.ip ?? net?.detected} bare />
-					</div>
-				</div>
-			</Setting>
-			{children}
+		<Group>
 			<details class="advanced set-more" id="set-network">
 				<summary>
 					<Icon name="chevron-down" size={14} />
@@ -408,27 +420,58 @@ function Network({ view, save, children }: { view: SettingsView; save: Save; chi
 					</button>
 				</div>
 			</details>
-		</>
+		</Group>
 	);
 }
 
-export function Devices({ live, refresh }: { live: AccessState; refresh: () => void }) {
+export function Devices({ live, refresh, go }: { live: AccessState; refresh: () => void; go: (tab: ScreensTab) => void }) {
 	const { view, save } = useSettings();
+	const [net, setNet] = useState<Network | null>(null);
+	useEffect(() => {
+		void getNetwork().then(setNet);
+	}, []);
 	if (!view) return null;
 	const s = view.settings;
 	return (
 		<>
-			<Group
-				id="screens"
-				title={t("setup.cast_screens")}
-				hint={t(hosting.value === "server" ? "setup.each_screen_can_follow_the_pc_server" : "setup.each_screen_can_follow_the_pc")}>
+			<Group id="connect" icon="plus" title={t("settings.connect_title")} hint={t("settings.connect_hint")}>
+				<Address view={view} net={net} />
+				<AccessAsking settings={s} live={live} onSave={save} refresh={refresh} waiting={s.others === "none"} />
+				<div class="connect-other">
+					<button
+						type="button"
+						class="cast-choice"
+						onClick={() => {
+							openScreen.value = "pair";
+							go("companions");
+						}}>
+						<Icon name="smartphone" size={20} />
+						<span class="cast-choice-text">
+							<strong>{t("settings.connect_android")}</strong>
+							<span class="wrap">{t("settings.connect_android_hint")}</span>
+						</span>
+						<Icon name="chevron-right" size={16} />
+					</button>
+					<button type="button" class="cast-choice" onClick={() => reach("set-screens", "cast-search")}>
+						<Icon name="broadcast" size={20} />
+						<span class="cast-choice-text">
+							<strong>{t("settings.connect_cast")}</strong>
+							<span class="wrap">{t("settings.connect_cast_hint")}</span>
+						</span>
+						<Icon name="chevron-down" size={16} />
+					</button>
+				</div>
+			</Group>
+			<Group id="screen-table" icon="devices" title={t("settings.your_screens")} hint={t("settings.your_screens_hint")}>
+				<Screens go={go} />
+			</Group>
+			<Group id="screens" icon="broadcast" title={t("settings.connect_cast")} hint={t("settings.cast_hint")}>
 				<CastScreens settings={s} onSave={save} names={live.names} />
 			</Group>
-			<Group id="browsers" title={t("settings.browsers")} hint={t("settings.browsers_hint")}>
-				<Network view={view} save={save}>
-					<AccessList settings={s} live={live} onSave={save} refresh={refresh} bare />
-				</Network>
+			<Group id="browsers" icon="shield" title={t("settings.who_title")} hint={t("settings.who_hint")}>
+				<AccessList settings={s} live={live} onSave={save} refresh={refresh} bare />
 			</Group>
+			<Network view={view} save={save} net={net} setNet={setNet} />
 		</>
 	);
 }

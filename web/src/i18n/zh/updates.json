@@ -52,5 +52,6 @@
   "updates.feedback_talk": "这里用来收集简短的反馈，所以没有回复框。如果想多聊聊，欢迎来 Discord 或 Reddit 找我们。",
   "updates.feedback_number": "反馈 {number}",
   "updates.feedback_yours": "你的消息",
-  "updates.feedback_privacy": "无需账号，即可在此安装的「我的反馈」中查看回复。反馈单将在 90 天后过期。"
+  "updates.feedback_privacy": "无需账号，即可在此安装的「我的反馈」中查看回复。反馈单将在 90 天后过期。",
+  "updates.star_title": "喜欢 DashHub 吗？"
 }

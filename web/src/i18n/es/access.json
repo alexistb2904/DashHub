@@ -77,7 +77,6 @@
 	"access.allow_ip": "Permitir {ip}",
 	"access.allow_can": "Permisos para {ip}",
 	"access.screens_set_in_devices": "Cada pantalla se configura en Ajustes > Dispositivos: sus páginas, el ordenador que controla y lo que puede hacer.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} ya puede controlar este servidor.",
 	"access.pilot_hint": "Las páginas de esta pantalla actúan sobre este ordenador: su volumen, su música, sus apps. Una página ajustada a un ordenador concreto mantiene el suyo.",
 	"access.pilot_title": "Ordenador controlado",

@@ -52,5 +52,6 @@
   "updates.feedback_talk": "Tempat ini untuk masukan singkat, jadi tidak ada kolom balasan di sini. Kalau mau mengobrol lebih lanjut, mampir saja ke Discord atau Reddit.",
   "updates.feedback_number": "Masukan {number}",
   "updates.feedback_yours": "Pesanmu",
-  "updates.feedback_privacy": "Kamu bisa membaca balasan di Masukan saya pada instalasi ini tanpa akun. Tiket kedaluwarsa setelah 90 hari."
+  "updates.feedback_privacy": "Kamu bisa membaca balasan di Masukan saya pada instalasi ini tanpa akun. Tiket kedaluwarsa setelah 90 hari.",
+  "updates.star_title": "Anda suka DashHub?"
 }

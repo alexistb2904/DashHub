@@ -218,6 +218,12 @@ export function CastScreens({ settings, onSave, names }: { settings: Settings; o
 
 	return (
 		<div class="access">
+			<div class="row">
+				<button type="button" id="cast-search" class="btn" disabled={scanning} onClick={() => void scan()}>
+					<Icon name="search" size={16} />
+					{scanning ? t("setup.searching") : t("settings.cast_search")}
+				</button>
+			</div>
 			{found.length > 0 && (
 				<div class="field">
 					<span class="label">{t("setup.found_on_the_network")}</span>
@@ -247,10 +253,6 @@ export function CastScreens({ settings, onSave, names }: { settings: Settings; o
 					<button type="button" class="btn" onClick={() => void add(draft.trim()).then(() => setDraft(""))}>
 						<Icon name="plus" size={16} />
 						{t("setup.add_screen")}
-					</button>
-					<button type="button" class="btn ghost" disabled={scanning} onClick={() => void scan()}>
-						<Icon name="broadcast" size={16} />
-						{scanning ? t("setup.searching") : t("setup.search")}
 					</button>
 				</div>
 			</div>

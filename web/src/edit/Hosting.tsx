@@ -804,7 +804,7 @@ function ServerPanel({ view, refresh, onScreens }: { view: ServerView; refresh: 
 			</Group>
 			<WhereToShow view={view} address={!starting} onScreens={onScreens} />
 			<Group id="server-screens" title={t("access.screens_title")} hint={t("access.screens_hint")}>
-				<Screens go={(tab) => onScreens?.(tab)} />
+				<Screens adder go={(tab) => onScreens?.(tab)} />
 			</Group>
 			<Fold id="server-log" title={t("hosting.log")} hint={t("hosting.log_hint")} count={view.log.length}>
 				<Log entries={view.log} server />

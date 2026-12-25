@@ -102,20 +102,20 @@ export default function CastGuide() {
 			<h2 id="add">Add a device later</h2>
 			<ol>
 				<li>
-					In the DashHub editor, open <strong>Settings</strong>, then <strong>Devices</strong>. Your Cast devices are under <strong>Cast screens</strong>.
+					In the DashHub editor, open <strong>Settings</strong>, then <strong>Devices</strong>. Go to <strong>Nest Hub or Chromecast</strong>.
 				</li>
 				<li>
-					Choose <strong>Search</strong>, then pick the device under <strong>Found on the network</strong>. You can also type its address in{" "}
+					Choose <strong>Search the network</strong>, then pick the device under <strong>Found on the network</strong>. You can also type its address in{" "}
 					<strong>Cast device address</strong> and choose <strong>Add</strong>.
 				</li>
 			</ol>
-			<p>You can add up to 16 Cast devices. Each row shows whether the device is connected.</p>
+			<p>You can add up to 16 Cast devices. They appear under <strong>Your screens</strong>, and each row shows whether the device is connected.</p>
 
 			<h2 id="each">Choose what each device shows</h2>
-			<p>Choose the gear button next to a device to open its settings.</p>
+			<p>Choose <strong>Settings</strong> next to a device to open its settings.</p>
 			<ul>
 				<li>
-					<strong>What this screen shows:</strong> <strong>Follows the PC</strong> shows the same page as your computer. <strong>A profile</strong> keeps it on
+					<strong>What this screen shows:</strong> <strong>Automatic profile</strong> switches profile based on what you do on the PC. <strong>A profile</strong> keeps it on
 					one profile. <strong>Some pages</strong> limits it to the pages you pick.
 				</li>
 				<li>

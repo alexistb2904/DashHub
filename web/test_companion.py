@@ -57,7 +57,11 @@ def smoke(page, base, *, capture):
     assert panel.get_by_text("ADB over Wi-Fi", exact=True).is_visible()
     panel.get_by_role("button", name="Pair an Android device", exact=True).click()
     pairing = page.get_by_role("dialog", name="Pair an Android device")
+    pairing.get_by_role("button", name="No, not yet").click()
+    pairing.get_by_role("img", name="QR code of the DashHub Companion download page").wait_for()
+    assert pairing.get_by_text("Scan it with the phone's camera", exact=True).is_visible()
     pairing.get_by_role("button", name="The app is installed", exact=True).click()
+    pairing.get_by_text("Scan it with the DashHub Companion app", exact=True).wait_for()
     image = pairing.get_by_role("img", name="One-time QR code for DashHub Companion")
     image.wait_for()
     image.evaluate("el => el.decode()")
@@ -131,6 +135,7 @@ def smoke(page, base, *, capture):
         device.screenshot(path=capture / "companion-diagnostics.png")
 
     device.get_by_role("radio", name="Display and control", exact=True).click()
+    device.get_by_text("More options", exact=True).click()
     device.get_by_role("checkbox", name="Show agent commands").press("Space")
     device.get_by_role("radio", name="Some pages", exact=True).click()
     pages = device.get_by_role("group", name="Some pages").get_by_role("button")
@@ -173,6 +178,7 @@ def smoke(page, base, *, capture):
     page.get_by_role("tab", name="Devices", exact=True).click()
     panel.get_by_role("button", name="Settings for workshop.local", exact=True).click()
     browser_settings = page.get_by_role("dialog", name="192.168.10.43 (workshop.local)")
+    browser_settings.get_by_text("More options", exact=True).click()
     browser_backup = browser_settings.get_by_role("textbox", name=BACKUP_FIELD, exact=True)
     assert browser_backup.get_attribute("placeholder") == DEFAULT_BACKUP
     browser_backup.fill(PHONE_BACKUP)

@@ -77,7 +77,6 @@
 	"access.allow_ip": "{ip} 허용",
 	"access.allow_can": "{ip}의 권한",
 	"access.screens_set_in_devices": "각 화면은 설정 > 기기에서 정해요. 페이지, 제어하는 컴퓨터, 할 수 있는 일을 여기서 설정해요.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "이제 {ip}이(가) 이 서버를 제어할 수 있어요.",
 	"access.pilot_hint": "이 화면의 페이지는 이 컴퓨터에서 작동해요. 볼륨, 음악, 앱이 모두 이 컴퓨터 것이에요. 컴퓨터를 따로 정한 페이지는 그 컴퓨터를 유지해요.",
 	"access.pilot_title": "제어하는 컴퓨터",

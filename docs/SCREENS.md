@@ -51,7 +51,7 @@ The icon, the manifest and the offline page follow the rule of the Hub page: a d
 If the dashboard stays open while its host goes offline, it can switch to a second DashHub on the
 same network. This also applies to the dashboard inside an active Cast session.
 
-1. Open **Settings → Devices → Browsers → Network** on both installations.
+1. Open **Settings → Devices → Network settings** on both installations.
 2. In **Backup display address**, enter the other installation's screen address (for example
    `http://192.168.1.20:8770`) and save. Use the actual IP, scheme and port the screen uses on each
    installation. Use two different addresses, and use the same scheme on both for compatibility.

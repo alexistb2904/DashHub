@@ -32,7 +32,7 @@ export function PinCode() {
 		}
 	};
 	return (
-		<Group id="pin" title={t("settings.pin_code")} hint={t("settings.pin_hint")}>
+		<Group id="pin" icon="lock" title={t("settings.pin_code")} hint={t("settings.pin_hint")}>
 			<Setting id="pin-code" for="pin-input" label={t(pinSet.value ? "settings.pin_change" : "settings.pin_choose")} hint={t("settings.pin_digits")}>
 				<form
 					class="row"

@@ -77,7 +77,6 @@
 	"access.allow_ip": "Allow {ip}",
 	"access.allow_can": "Rights for {ip}",
 	"access.screens_set_in_devices": "Each screen is set up in Settings > Devices: its pages, the computer it controls and what it can do.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} can now control this server.",
 	"access.pilot_title": "Computer it controls",
 	"access.pilot_hint": "This screen's pages act on this computer: its volume, its music, its apps. A page set to one computer keeps its own.",

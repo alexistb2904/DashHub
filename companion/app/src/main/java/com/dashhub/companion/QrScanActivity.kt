@@ -400,7 +400,7 @@ class QrScanActivity : Activity() {
                 decoding.set(false)
                 if (!isCurrent(attempt) || payload == null) return@runOnUiThread
                 if (pairingLink(payload) == null) {
-                    instruction.setText(R.string.scan_wrong_code)
+                    instruction.setText(if (isDownloadLink(payload)) R.string.scan_download_code else R.string.scan_wrong_code)
                     return@runOnUiThread
                 }
                 setResult(RESULT_OK, Intent().putExtra("qr", payload))

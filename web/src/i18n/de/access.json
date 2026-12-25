@@ -77,7 +77,6 @@
 	"access.allow_ip": "{ip} erlauben",
 	"access.allow_can": "Rechte für {ip}",
 	"access.screens_set_in_devices": "Jeder Bildschirm wird unter Einstellungen > Geräte eingerichtet: seine Seiten, der Computer, den er steuert, und was er tun darf.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} kann diesen Server jetzt steuern.",
 	"access.pilot_hint": "Die Seiten dieses Bildschirms wirken auf diesen Computer: seine Lautstärke, seine Musik, seine Apps. Eine Seite, die auf einen bestimmten Computer eingestellt ist, behält ihren.",
 	"access.pilot_title": "Gesteuerter Computer",

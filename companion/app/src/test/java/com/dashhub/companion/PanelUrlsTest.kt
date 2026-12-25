@@ -56,6 +56,20 @@ class PanelUrlsTest {
     }
 
     @Test
+    fun theDownloadCodeIsToldApartFromOtherCodes() {
+        listOf(
+            "https://github.com/alexistb2904/DashHub/releases/latest",
+            "https://github.com/alexistb2904/DashHub/releases/latest/download/DashHub-Companion.apk",
+        ).forEach { assertTrue(it, isDownloadLink(it)); assertNull(it, pairingLink(it)) }
+        listOf(
+            "https://github.com/alexistb2904/DashHub",
+            "https://example.com/alexistb2904/DashHub/releases/latest",
+            "http://192.168.1.55:8765/?companion_pair=${"z".repeat(32)}",
+            "WIFI:S:home;;",
+        ).forEach { assertFalse(it, isDownloadLink(it)) }
+    }
+
+    @Test
     fun companionMarkerNeverIncludesTheBootstrapTicket() {
         val address = URI("http://127.0.0.1:50000/?usb=${"z".repeat(32)}&profile=Desk")
         assertEquals("http://127.0.0.1:50000/?profile=Desk&companion=1", companionDashboardUrl(address))

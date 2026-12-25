@@ -136,7 +136,12 @@ function Sources({ device, pcs, edit }: SourcesProps) {
 	);
 }
 
-export function Screens({ go }: { go: (tab: ScreensTab) => void }) {
+export function reach(section: string, input?: string) {
+	document.getElementById(section)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+	if (input) document.getElementById(input)?.focus({ preventScroll: true });
+}
+
+export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: boolean }) {
 	useEffect(() => {
 		loadSetup();
 		const id = setInterval(() => document.visibilityState === "visible" && loadSetup(), 4000);
@@ -189,19 +194,16 @@ export function Screens({ go }: { go: (tab: ScreensTab) => void }) {
 	};
 	const gear = (d: Device) =>
 		t(server ? "hosting.open_in_tab" : "settings.manage_name", { name: d.name, tab: t(d.kind === "android" ? "android.apps_title" : "settings.devices") });
-	const reach = (tab: ScreensTab, section: string, input: string) => {
-		go(tab);
-		setTimeout(() => {
-			document.getElementById(section)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-			document.getElementById(input)?.focus({ preventScroll: true });
-		}, 80);
+	const add = (section: string, input?: string) => {
+		go("devices");
+		setTimeout(() => reach(section, input), 80);
 	};
 
 	return (
 		<div class="screens">
 			{rows.length > 0 && (
 				<div class="screens-scroll">
-					<table class="screens-table">
+					<table class={`screens-table${linked ? "" : " compact"}`}>
 						<thead>
 							<tr>
 								<th scope="col">{t("access.col_screen")}</th>
@@ -351,8 +353,9 @@ export function Screens({ go }: { go: (tab: ScreensTab) => void }) {
 										)}
 										<td class="screens-gear">
 											{openable && (
-												<button type="button" class="mini" aria-label={gear(d)} title={gear(d)} onClick={() => open(d)}>
+												<button type="button" class={linked ? "mini" : "btn"} aria-label={gear(d)} title={gear(d)} onClick={() => open(d)}>
 													<Icon name="settings" size={16} />
+													{!linked && t("editor.settings")}
 												</button>
 											)}
 										</td>
@@ -364,26 +367,28 @@ export function Screens({ go }: { go: (tab: ScreensTab) => void }) {
 				</div>
 			)}
 			{!rows.length && <p class="hint">{t("access.no_screen")}</p>}
-			<div class="row">
-				<Menu
-					label={t("access.add_screen")}
-					icon="plus"
-					text={t("access.add_screen")}
-					class="primary"
-					items={[
-						{ icon: "broadcast", label: t("access.add_cast"), run: () => reach("devices", "set-screens", "cast-ip") },
-						{ icon: "globe", label: t("access.add_browser"), run: () => reach("devices", "set-browsers", "access-ip") },
-						{
-							icon: "smartphone",
-							label: t("access.add_android"),
-							run: () => {
-								openScreen.value = "pair";
-								go("companions");
+			{adder && (
+				<div class="row">
+					<Menu
+						label={t("access.add_screen")}
+						icon="plus"
+						text={t("access.add_screen")}
+						class="primary"
+						items={[
+							{ icon: "broadcast", label: t("access.add_cast"), run: () => add("set-screens", "cast-search") },
+							{ icon: "globe", label: t("access.add_browser"), run: () => add("set-connect") },
+							{
+								icon: "smartphone",
+								label: t("access.add_android"),
+								run: () => {
+									openScreen.value = "pair";
+									go("companions");
+								},
 							},
-						},
-					]}
-				/>
-			</div>
+						]}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }

@@ -52,5 +52,6 @@
   "updates.feedback_talk": "Este espaço é para feedback rápido, por isso não há um campo de resposta. Se quiseres conversar sobre o assunto, aparece no Discord ou no Reddit.",
   "updates.feedback_number": "Feedback {number}",
   "updates.feedback_yours": "A tua mensagem",
-  "updates.feedback_privacy": "Podes ler as respostas em O meu feedback nesta instalação, sem conta. O pedido expira após 90 dias."
+  "updates.feedback_privacy": "Podes ler as respostas em O meu feedback nesta instalação, sem conta. O pedido expira após 90 dias.",
+  "updates.star_title": "Você gosta do DashHub?"
 }

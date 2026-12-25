@@ -66,9 +66,12 @@ export default function AndroidGuide() {
 					On the PC, open <strong>Settings → Companion Apps</strong> and choose <strong>Pair an Android device</strong>.
 					During DashHub's first setup, choosing <strong>Android app</strong> as your screen opens the same place.
 				</li>
-				<li>The first step shows a code for the download page. Skip it if the app is already on the phone.</li>
 				<li>
-					In the app, tap <strong>Scan the code</strong> and point the camera at the code on the PC, then confirm.
+					Say whether the app is already on the phone. If it isn't, scan the <strong>download code</strong> with the phone's own camera, install the app,
+					then choose <strong>The app is installed</strong>.
+				</li>
+				<li>
+					In the app, tap <strong>Scan the code</strong> and point the camera at the <strong>pairing code</strong> on the PC, then confirm.
 					No camera? Tap <strong>Enter a link or address</strong> and paste the pairing link instead.
 					Each code works once and expires after two minutes.
 				</li>

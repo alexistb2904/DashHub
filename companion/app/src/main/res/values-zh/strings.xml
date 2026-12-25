@@ -45,6 +45,7 @@
     <string name="usb_connection_help">只适合一直插在电脑上的屏幕。日常使用请关闭此页面，通过 Wi-Fi 用二维码配对。\n\n<b>开启调试（只需一次）</b>\n1. 在 Android 设置中打开“关于手机”，点按“版本号”7 次。\n2. 打开“开发者选项”（通常在“系统”中），开启“USB 调试”或“无线调试”。\n\n<b>使用 USB 数据线</b>\n1. 用数据线将手机连接到电脑。\n2. 在电脑上打开 DashHub，依次进入“设置”、“配套应用”、“USB”，然后选择“查找设备”。\n3. 在手机上点按“允许”，然后在电脑上选择“打开 DashHub”（如果尚未安装应用，则选择“安装”）。\n\n<b>使用无线调试（Android 11 及更高版本）</b>\n1. 在“无线调试”中，点按“使用配对码配对设备”。\n2. 在电脑的“Wi-Fi ADB”下，输入手机上显示的地址和配对码，然后选择“配对”。\n3. 输入“无线调试”主屏幕上的 IP 地址和端口，选择“连接”，然后选择“打开 DashHub”。\n\n此应用请求确认时，请确认连接。</string>
     <string name="scan_instruction">将相机对准电脑上的二维码。</string>
     <string name="scan_wrong_code">这不是 DashHub 配对二维码。请在电脑上打开“设置”、“配套应用”、“配对 Android 设备”。</string>
+    <string name="scan_download_code">此二维码仅用于下载应用，而你已经安装了。请在电脑上点击“应用已安装”，然后扫描下一个二维码。</string>
     <string name="scan_camera_error">相机不可用。你可以改为输入链接或地址。</string>
     <string name="scan_permission">相机权限已关闭。请在 Android 设置中开启，或改为输入链接或地址。</string>
 

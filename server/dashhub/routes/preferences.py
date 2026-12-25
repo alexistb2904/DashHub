@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import ipaddress
 import os
 import sys
@@ -273,6 +274,14 @@ async def get_logs(req):
     except FileNotFoundError:
         content = ""
     return web.json_response({"content": content}, headers={"Cache-Control": "no-store"})
+
+
+@routes.delete("/api/admin/logs")
+async def clear_logs(req):
+    # Emptied in place: DashHub keeps the file open and goes on writing at its end.
+    with contextlib.suppress(FileNotFoundError):
+        await asyncio.to_thread(os.truncate, LOG, 0)
+    return web.json_response({"ok": True})
 
 
 @routes.put("/api/admin/settings")

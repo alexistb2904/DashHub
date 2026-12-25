@@ -77,7 +77,6 @@
 	"access.allow_ip": "Izinkan {ip}",
 	"access.allow_can": "Hak akses untuk {ip}",
 	"access.screens_set_in_devices": "Setiap layar diatur di Pengaturan > Perangkat: halamannya, komputer yang dikendalikannya, dan apa yang bisa dilakukannya.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} sekarang bisa mengendalikan server ini.",
 	"access.pilot_hint": "Halaman di layar ini bertindak pada komputer ini: volumenya, musiknya, aplikasinya. Halaman yang diatur ke komputer tertentu tetap memakai komputernya sendiri.",
 	"access.pilot_title": "Komputer yang dikendalikan",

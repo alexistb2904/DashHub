@@ -77,7 +77,6 @@
 	"access.allow_ip": "Zezwól {ip}",
 	"access.allow_can": "Uprawnienia dla {ip}",
 	"access.screens_set_in_devices": "Każdy ekran konfiguruje się w Ustawieniach > Urządzenia: jego strony, komputer, którym steruje, i to, co może robić.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} może teraz sterować tym serwerem.",
 	"access.pilot_hint": "Strony tego ekranu działają na tym komputerze: jego głośność, muzyka, aplikacje. Strona ustawiona na konkretny komputer zachowuje swój.",
 	"access.pilot_title": "Komputer, którym steruje",

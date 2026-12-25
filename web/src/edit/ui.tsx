@@ -444,12 +444,15 @@ export function Setting({ id, label, hint, info, for: target, stack, children }:
 	);
 }
 
-export function Group({ id, title, hint, children }: { id?: string; title?: string; hint?: string; children: ComponentChildren }) {
+export function Group({ id, icon, title, hint, children }: { id?: string; icon?: string; title?: string; hint?: string; children: ComponentChildren }) {
 	return (
 		<section class="set-group" id={id && `set-${id}`}>
 			{title && (
 				<header>
-					<h4>{title}</h4>
+					<h4>
+						{icon && <Icon name={icon} size={18} />}
+						{title}
+					</h4>
 					{hint && <p class="hint">{hint}</p>}
 				</header>
 			)}

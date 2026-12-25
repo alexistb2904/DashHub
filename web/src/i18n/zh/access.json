@@ -77,7 +77,6 @@
 	"access.allow_ip": "允许 {ip}",
 	"access.allow_can": "{ip} 的权限",
 	"access.screens_set_in_devices": "每个屏幕在 设置 > 设备 中设置：它的页面、它控制的电脑以及它能做什么。",
-	"access.can_means": "{can}：{means}",
 	"access.ip_can_now_control_server": "{ip} 现在可以控制此服务器。",
 	"access.pilot_hint": "此屏幕的页面作用于这台电脑：它的音量、音乐和应用。设为指定电脑的页面保持原来的电脑。",
 	"access.pilot_title": "控制的电脑",

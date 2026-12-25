@@ -52,5 +52,6 @@
   "updates.feedback_talk": "To miejsce na krótkie opinie, dlatego nie ma tu pola odpowiedzi. Jeśli chcesz o tym pogadać, wpadnij na Discorda albo Reddita.",
   "updates.feedback_number": "Opinia {number}",
   "updates.feedback_yours": "Twoja wiadomość",
-  "updates.feedback_privacy": "Odpowiedzi znajdziesz w sekcji Moje opinie w tej instalacji, bez konta. Zgłoszenie wygasa po 90 dniach."
+  "updates.feedback_privacy": "Odpowiedzi znajdziesz w sekcji Moje opinie w tej instalacji, bez konta. Zgłoszenie wygasa po 90 dniach.",
+  "updates.star_title": "Podoba Ci się DashHub?"
 }

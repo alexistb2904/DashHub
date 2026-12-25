@@ -77,7 +77,6 @@
 	"access.allow_ip": "{ip} toestaan",
 	"access.allow_can": "Rechten voor {ip}",
 	"access.screens_set_in_devices": "Elk scherm stel je in via Instellingen > Apparaten: zijn pagina's, de computer die het bedient en wat het mag doen.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} kan deze server nu bedienen.",
 	"access.pilot_hint": "De pagina's van dit scherm werken op deze computer: het volume, de muziek, de apps. Een pagina die op een vaste computer staat, houdt die computer.",
 	"access.pilot_title": "Computer die het bedient",

@@ -13,8 +13,8 @@ On a dedicated screen, you can separately choose DashHub as Android's Home app. 
 ## Connect over Wi-Fi (recommended)
 
 1. On the PC, open **Settings → Companion apps** and choose **Pair an Android device**.
-2. **Get the app.** If the phone doesn't have DashHub Companion yet, scan the first code with its camera to open the download page, then install the file that ends in `.apk`. Android may ask you to allow installs from your browser.
-3. **Scan the code.** Open DashHub Companion, tap **Scan the code** and point the camera at the pairing code. You can paste the pairing link instead. Both devices must be on the same local network. A code works once and expires in two minutes.
+2. **Say whether the app is installed.** If it isn't, scan the **download code** with the phone's own camera app, open the downloaded file and install it. Android may ask you to allow installs from your browser. Then click **The app is installed**. For a device on Android 4.4 or older, see [Android 2.3 to 4.4](#android-23-to-44).
+3. **Scan the code.** Open DashHub Companion, tap **Scan the code** and point the camera at the **pairing code**. The download code only downloads the app: if you scan that one with DashHub Companion, the app tells you to go to the next code. You can paste the pairing link instead. Both devices must be on the same local network. A code works once and expires in two minutes.
 4. **Choose what it can do.** Pick whether the phone's taps control this PC or only show the pages. You can change it later in **Settings → Devices**.
 
 The local QR scanner prefers the standard rear camera when Android exposes several lenses. It picks a preview size for the screen (up to 1080p on compatible cameras) and adjusts the preview as the screen rotates. Use +/− or pinch to zoom when supported by the camera. It does not need Google Play services. If the camera is unavailable or you don't want to grant permission, paste the pairing link instead.

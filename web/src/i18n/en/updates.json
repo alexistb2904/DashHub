@@ -52,5 +52,6 @@
 	"updates.feedback_talk": "This inbox is for quick feedback, so there's no reply box here. If you'd like to talk it over, come say hi on Discord or Reddit.",
 	"updates.feedback_number": "Feedback {number}",
 	"updates.feedback_yours": "Your message",
-	"updates.feedback_privacy": "You can read replies in My feedback on this installation, without an account. The ticket expires after 90 days."
+	"updates.feedback_privacy": "You can read replies in My feedback on this installation, without an account. The ticket expires after 90 days.",
+	"updates.star_title": "Do you like DashHub?"
 }

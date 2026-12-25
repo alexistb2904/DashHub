@@ -77,7 +77,6 @@
 	"access.allow_ip": "Consenti {ip}",
 	"access.allow_can": "Permessi per {ip}",
 	"access.screens_set_in_devices": "Ogni schermo si imposta in Impostazioni > Dispositivi: le sue pagine, il computer che pilota e cosa può fare.",
-	"access.can_means": "{can}: {means}",
 	"access.ip_can_now_control_server": "{ip} può ora controllare questo server.",
 	"access.pilot_hint": "Le pagine di questo schermo agiscono su questo computer: il suo volume, la sua musica, le sue app. Una pagina impostata su un computer preciso mantiene il suo.",
 	"access.pilot_title": "Computer pilotato",
