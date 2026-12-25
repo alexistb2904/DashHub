@@ -1,4 +1,5 @@
 """The catalogue in a browser: every page has something to show, and what was ticked is what gets added."""
+import os
 import tempfile
 from pathlib import Path
 
@@ -98,6 +99,25 @@ def main():
             expect(page.locator(".prof .auto-row.on")).to_be_focused()
             assert [p["name"] for p in page.evaluate(made)] == ["Office and meetings 2", "Office and meetings"]
             assert page.evaluate(pages) == had, "the second profile shows the pages of the first"
+            names = lambda: [p["name"] for p in page.evaluate("() => window.DashHub.deck.value.profiles")]
+            order = names()
+            rows = page.locator(".prof .auto-row")
+            chosen = page.locator(".prof .auto-row.on .ext-name").inner_text()
+            rows.first.drag_to(rows.last)
+            assert names() == [*order[1:], order[0]], names()
+            expect(page.locator(".prof .auto-row.on .ext-name")).to_have_text(chosen)
+            rows.last.drag_to(rows.first)
+            assert names() == order, names()
+            rows.first.click()
+            page.get_by_role("button", name="Move later", exact=True).click()
+            assert names() == [order[1], order[0], *order[2:]], names()
+            page.get_by_role("button", name="Move earlier", exact=True).click()
+            assert names() == order, names()
+            expect(page.get_by_role("button", name="Move earlier", exact=True)).to_be_disabled()
+            if shots := os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+                page.screenshot(path=str(Path(shots) / "profiles-order.png"))
+            for _ in range(4):
+                page.keyboard.press("Control+z")
             for _ in range(2):
                 page.keyboard.press("Control+z")
             assert not page.evaluate(made)

@@ -207,7 +207,9 @@ function appsLine(apps: string[]) {
 
 const pagesLine = (p: Profile) => t(p.pages.length === 1 ? "profiles.one_page" : "profiles.n_pages", { n: p.pages.length });
 
-function Detail({ p, onChange, onRemove }: { p: Profile; onChange: (p: Profile) => void; onRemove: () => void }) {
+type DetailProps = { p: Profile; first: boolean; last: boolean; onMove: (by: number) => void; onChange: (p: Profile) => void; onRemove: () => void };
+
+function Detail({ p, first, last, onMove, onChange, onRemove }: DetailProps) {
 	const pages = deck.value!.pages.filter((x) => x.target !== "streamdeck");
 	const [confirm, setConfirm] = useState(false);
 	const mode = modeOf(p);
@@ -220,6 +222,16 @@ function Detail({ p, onChange, onRemove }: { p: Profile; onChange: (p: Profile) 
 		<div class="ext-detail prof-detail">
 			<header class="prof-head">
 				<input class="auto-name" value={p.name} aria-label={t("profiles.profile_name")} onInput={(e) => onChange({ ...p, name: e.currentTarget.value })} />
+				{!(first && last) && (
+					<>
+						<button type="button" class="mini" disabled={first} aria-label={t("editor.photo_move_earlier")} title={t("editor.photo_move_earlier")} onClick={() => onMove(-1)}>
+							<Icon name="chevron-up" size={16} />
+						</button>
+						<button type="button" class="mini" disabled={last} aria-label={t("editor.photo_move_later")} title={t("editor.photo_move_later")} onClick={() => onMove(1)}>
+							<Icon name="chevron-down" size={16} />
+						</button>
+					</>
+				)}
 				<button type="button" class="btn small" onClick={() => void download(p.id).catch((e) => say(e.message))}>
 					<Icon name="download" size={14} />
 					{t("profiles.export")}
@@ -505,6 +517,14 @@ export function ProfilesBody({ start }: { start?: string }) {
 	const [browsing, setBrowsing] = useState(false);
 	const input = useRef<HTMLInputElement>(null);
 	const selected = items.find((p) => p.id === current) ?? items[0];
+	const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+	const move = (from: number, to: number) => {
+		if (from === to) return;
+		const next = [...items];
+		next.splice(to, 0, ...next.splice(from, 1));
+		setCurrent(selected?.id);
+		save(next);
+	};
 	const replace = (p: Profile) => save(items.map((x) => (x.id === p.id ? p : x)));
 	const add = (base: Partial<Profile> = {}) => {
 		const p: Profile = { id: uid(), name: t("profiles.new_profile"), icon: "layers", pages: [], apps: [], ...base };
@@ -576,8 +596,27 @@ export function ProfilesBody({ start }: { start?: string }) {
 		<div class="ext prof">
 			<div class="auto-side">
 				<ul class="ext-list" role="tablist" aria-label={t("profiles.profiles")}>
-					{items.map((p) => (
-						<li key={p.id}>
+					{items.map((p, i) => (
+						<li
+							key={p.id}
+							draggable={items.length > 1}
+							class={drag?.from === i ? "dragging" : drag?.over === i ? (i < drag.from ? "drop-before" : "drop-after") : undefined}
+							onDragStart={(e) => {
+								e.dataTransfer!.effectAllowed = "move";
+								setDrag({ from: i, over: i });
+							}}
+							onDragEnd={() => setDrag(null)}
+							onDragOver={(e) => {
+								if (!drag) return;
+								e.preventDefault();
+								if (drag.over !== i) setDrag({ ...drag, over: i });
+							}}
+							onDrop={(e) => {
+								if (!drag) return;
+								e.preventDefault();
+								move(drag.from, i);
+								setDrag(null);
+							}}>
 							<button
 								type="button"
 								role="tab"
@@ -645,6 +684,9 @@ export function ProfilesBody({ start }: { start?: string }) {
 				<Detail
 					key={selected.id}
 					p={selected}
+					first={selected === items[0]}
+					last={selected === items[items.length - 1]}
+					onMove={(by) => move(items.indexOf(selected), items.indexOf(selected) + by)}
 					onChange={replace}
 					onRemove={() => {
 						save(items.filter((x) => x.id !== selected.id));
