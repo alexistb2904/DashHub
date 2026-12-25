@@ -7,7 +7,7 @@ import { asLook, contrast, fontFace, fontOf, FONTS, LOOK_BYTES, readLook, slug, 
 import { setEditorAccent } from "../core/server";
 import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
 import { CssField } from "./Code";
-import { ColorPop, Modal, Select, Track } from "./ui";
+import { ColorPop, Modal, PointMenu, Select, Track } from "./ui";
 
 const DEFAULT_ACCENT = "#6b1a22";
 const BASE: Record<"dark" | "light", Palette> = {
@@ -423,68 +423,51 @@ function useLookMenu(): [preact.JSX.Element | null, OpenMenu] {
 }
 
 function LookMenu({ at, onClose }: { at: MenuAt; onClose: () => void }) {
-	const el = useRef<HTMLDivElement>(null);
 	const [sure, setSure] = useState(false);
 	const { look } = at;
 	const saved = isSaved(look);
-	useLayoutEffect(() => {
-		setSure(false);
-		const pop = el.current!;
-		pop.showPopover();
-		const r = pop.getBoundingClientRect();
-		pop.style.left = `${Math.max(8, Math.min(at.x, innerWidth - r.width - 8))}px`;
-		pop.style.top = `${Math.max(8, Math.min(at.y, innerHeight - r.height - 8))}px`;
-		pop.querySelector("button")?.focus();
-	}, [at]);
-	const item = (icon: string, label: string, run: () => void) => (
-		<button
-			type="button"
-			role="menuitem"
-			class="select-opt"
-			onClick={() => {
-				el.current?.hidePopover();
-				run();
-			}}>
-			<Icon name={icon} size={16} />
-			<span class="select-text">{label}</span>
-		</button>
-	);
+	useLayoutEffect(() => setSure(false), [at]);
 	return (
-		<div
-			ref={el}
-			popover="auto"
-			role="menu"
-			class="select-pop tile-menu look-menu"
-			aria-label={lookName(look)}
-			onToggle={(e) => e.newState === "closed" && onClose()}
-			onContextMenu={(e) => e.preventDefault()}
-			onKeyDown={(e) => {
-				const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-				if (!step) return;
-				e.preventDefault();
-				const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button"));
-				all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
-			}}>
-			{saved ? item("edit", t("settings.theme_edit"), () => editLook(look)) : item("copy", t("settings.theme_duplicate"), () => copyLook(look))}
-			{look && item("download", t("settings.theme_export"), () => exportLook(look))}
-			{saved && look && (
-				<>
-					<hr />
+		<PointMenu at={at} label={lookName(look)} class="look-menu" onClose={onClose}>
+			{(close) => {
+				const item = (icon: string, label: string, run: () => void) => (
 					<button
 						type="button"
 						role="menuitem"
-						class={`select-opt${sure ? " danger" : ""}`}
+						class="select-opt"
 						onClick={() => {
-							if (!sure) return setSure(true);
-							el.current?.hidePopover();
-							removeLook(look);
+							close();
+							run();
 						}}>
-						<Icon name="trash" size={16} />
-						<span class="select-text">{t(sure ? "settings.theme_remove_sure" : "settings.theme_remove")}</span>
+						<Icon name={icon} size={16} />
+						<span class="select-text">{label}</span>
 					</button>
-				</>
-			)}
-		</div>
+				);
+				return (
+					<>
+						{saved ? item("edit", t("settings.theme_edit"), () => editLook(look)) : item("copy", t("settings.theme_duplicate"), () => copyLook(look))}
+						{look && item("download", t("settings.theme_export"), () => exportLook(look))}
+						{saved && look && (
+							<>
+								<hr />
+								<button
+									type="button"
+									role="menuitem"
+									class={`select-opt${sure ? " danger" : ""}`}
+									onClick={() => {
+										if (!sure) return setSure(true);
+										close();
+										removeLook(look);
+									}}>
+									<Icon name="trash" size={16} />
+									<span class="select-text">{t(sure ? "settings.theme_remove_sure" : "settings.theme_remove")}</span>
+								</button>
+							</>
+						)}
+					</>
+				);
+			}}
+		</PointMenu>
 	);
 }
 

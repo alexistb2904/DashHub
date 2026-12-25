@@ -367,6 +367,38 @@ export function Menu({ label, icon, text, items, class: extra }: { label: string
 	);
 }
 
+/** A small menu opened at a point, by a right click or a "more" button. */
+export function PointMenu({ at, label, class: cls, onClose, children }: { at: { x: number; y: number }; label: string; class?: string; onClose: () => void; children: (close: () => void) => ComponentChildren }) {
+	const el = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const pop = el.current!;
+		pop.showPopover();
+		const r = pop.getBoundingClientRect();
+		pop.style.left = `${Math.max(8, Math.min(at.x, innerWidth - r.width - 8))}px`;
+		pop.style.top = `${Math.max(8, Math.min(at.y, innerHeight - r.height - 8))}px`;
+		pop.querySelector("button")?.focus();
+	}, [at]);
+	return (
+		<div
+			ref={el}
+			popover="auto"
+			role="menu"
+			class={`select-pop tile-menu${cls ? ` ${cls}` : ""}`}
+			aria-label={label}
+			onToggle={(e) => e.newState === "closed" && onClose()}
+			onContextMenu={(e) => e.preventDefault()}
+			onKeyDown={(e) => {
+				const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+				if (!step) return;
+				e.preventDefault();
+				const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button"));
+				all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
+			}}>
+			{children(() => el.current?.hidePopover())}
+		</div>
+	);
+}
+
 export function Modal(props: {
 	title: string;
 	onClose: () => void;

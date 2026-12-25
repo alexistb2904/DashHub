@@ -10,6 +10,7 @@ import { qualifyLabels } from "./catalog";
 import { alphabetical, bySection } from "./groups";
 import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
 import { fuzzy } from "./search";
+import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "./StreamDeck";
 import { pasteCode } from "./WidgetCode";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
@@ -208,24 +209,6 @@ export const itemWords = (i: Item) => [i.label, ...(i.aliases ?? []).map((a) => 
 
 // The command palette adds items through the mounted library, which owns the setup dialog an item may need first.
 export const libraryAdd: { add?: (i: Item) => void } = {};
-
-function read(key: string): string[] {
-	try {
-		const v = JSON.parse(localStorage.getItem(key) ?? "[]");
-		return Array.isArray(v) ? v : [];
-	} catch {
-		return [];
-	}
-}
-
-function useStored(key: string) {
-	const [list, setList] = useState(() => read(key));
-	const save = (next: string[]) => {
-		localStorage.setItem(key, JSON.stringify(next));
-		setList(next);
-	};
-	return [list, save] as const;
-}
 
 function carry(e: PointerEvent, item: Item, put: (at?: Spot) => void, dragged: { current: boolean }) {
 	if (e.button !== 0) return;

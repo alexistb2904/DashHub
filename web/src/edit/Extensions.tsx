@@ -16,7 +16,8 @@ import { dialog, machineList, relayedOf } from "./model";
 import { fuzzy } from "./search";
 import { SoundManager } from "./SoundManager";
 import { openStreamDeck } from "./StreamDeck";
-import { Modal, Switch } from "./ui";
+import { useStored } from "./stored";
+import { Modal, PointMenu, Switch } from "./ui";
 import { themesWanted } from "./Themes";
 import { ExtensionVision } from "./Vision";
 
@@ -345,7 +346,7 @@ function OnCall({ p }: { p: PluginInfo }) {
 }
 
 type Group = Grouped<PluginInfo>;
-type Sections = { system: Group[]; mine: Group[]; relayed: Group[]; off: Group[] };
+type Sections = { favorites: Group[]; system: Group[]; mine: Group[]; relayed: Group[]; off: Group[] };
 
 // An extension that starts when a page uses it is not off, and one that failed to load stays in sight.
 const isOff = (p: PluginInfo) => !p.enabled && !p.load_error && !(p.on_call && !p.turned_off);
@@ -353,20 +354,24 @@ const isOn = (g: Group) => !g.members.every(isOff);
 const byName = (groups: Group[]) => alphabetical(groups.map((g) => ({ g, name: g.head.name, off: !isOn(g) })), locale()).map((x) => x.g);
 
 // One entry per category, except for the built-in ones. The system ones come first and stay there when they are off, the others go to the end.
-function sections(list: PluginInfo[]): Sections {
+function sections(list: PluginInfo[], favorites: string[]): Sections {
 	const own = list.filter((p) => !relayedOf(p));
 	const builtin = own.filter((p) => p.builtin).map((p) => ({ id: p.id, head: p, members: [p] }));
 	const others = groupByCategory(own.filter((p) => !p.builtin));
-	const mine = byName(others.filter((g) => !g.head.system));
+	const liked = (g: Group) => favorites.includes(g.id);
+	const rest = (groups: Group[]) => byName(groups.filter((g) => !liked(g)));
+	const mine = rest(others.filter((g) => !g.head.system));
+	const relayed = groupByCategory(list.filter((p) => relayedOf(p)));
 	return {
-		system: byName([...builtin, ...others.filter((g) => g.head.system)]),
+		favorites: byName([...builtin, ...others, ...relayed].filter(liked)),
+		system: rest([...builtin, ...others.filter((g) => g.head.system)]),
 		mine: mine.filter(isOn),
-		relayed: byName(groupByCategory(list.filter((p) => relayedOf(p)))),
+		relayed: rest(relayed),
 		off: mine.filter((g) => !isOn(g)),
 	};
 }
 
-const everyGroup = (s: Sections) => [...s.system, ...s.mine, ...s.relayed, ...s.off];
+const everyGroup = (s: Sections) => [...s.favorites, ...s.system, ...s.mine, ...s.relayed, ...s.off];
 const groupOf = (s: Sections, id?: string) => everyGroup(s).find((g) => g.members.some((p) => p.id === id));
 
 // A merged entry looks on while one of its extensions is, and carries the worst of their statuses.
@@ -377,11 +382,71 @@ function summary(g: Group): PluginInfo {
 	return { ...g.head, enabled: on.length > 0, status: worst?.status ?? null, status_level: worst?.status_level ?? null, load_error: undefined, on_call: false };
 }
 
-function Row({ g, on, pick }: { g: Group; on: boolean; pick: (g: Group) => void }) {
+const FAVORITES = "dashhub.extensions.favorites";
+type MenuAt = { x: number; y: number; g: Group };
+
+// Right click on an extension of the list. Turning it on or off takes a second click, the favorites are kept in this browser.
+function useRowMenu(favorites: string[], save: (next: string[]) => void, server?: ServerSide) {
+	const [at, setAt] = useState<MenuAt | null>(null);
+	const open = (e: MouseEvent, g: Group) => {
+		e.preventDefault();
+		setAt({ x: e.clientX, y: e.clientY, g });
+	};
+	const menu = at && <RowMenu key={at.g.id} at={at} liked={favorites.includes(at.g.id)} like={(on) => save(on ? [...favorites, at.g.id] : favorites.filter((id) => id !== at.g.id))} server={server} onClose={() => setAt(null)} />;
+	return [menu, open] as const;
+}
+
+function RowMenu({ at, liked, like, server, onClose }: { at: MenuAt; liked: boolean; like: (on: boolean) => void; server?: ServerSide; onClose: () => void }) {
+	const { g } = at;
+	const [sure, setSure] = useState(false);
+	// The same extensions the switch of the panel is there for. A merged entry turns off whole, and on by its main extension.
+	const able = server && !server.admin ? [] : g.members.filter((p) => !p.id.startsWith("pc-") && !relayedOf(p) && !p.load_error);
+	const on = able.filter((p) => p.enabled);
+	const change = on.length ? on : able.slice(0, 1);
+	const toggle = () =>
+		Promise.all(change.map((p) => api("PUT", `${server ? SERVER_BASE : LOCAL_BASE}/${p.id}`, { enabled: !on.length })))
+			.catch((e) => say(e.message))
+			.then(server?.reload);
+	return (
+		<PointMenu at={at} label={g.head.name} onClose={onClose}>
+			{(close) => (
+				<>
+					{change.length > 0 && (
+						<button
+							type="button"
+							role="menuitem"
+							class={`select-opt${sure ? " danger" : ""}`}
+							onClick={() => {
+								if (!sure) return setSure(true);
+								close();
+								void toggle();
+							}}>
+							<Icon name={sure ? "check" : "power"} size={16} />
+							<span class="select-text">{sure ? t("editor.confirm") : on.length ? t("editor.turn_off") : t("editor.turn_on")}</span>
+						</button>
+					)}
+					<button
+						type="button"
+						role="menuitem"
+						class="select-opt"
+						onClick={() => {
+							close();
+							like(!liked);
+						}}>
+						<Icon name="star" size={16} />
+						<span class="select-text">{liked ? t("editor.remove_from_favorites") : t("editor.add_to_favorites")}</span>
+					</button>
+				</>
+			)}
+		</PointMenu>
+	);
+}
+
+function Row({ g, on, pick, menu }: { g: Group; on: boolean; pick: (g: Group) => void; menu: (e: MouseEvent, g: Group) => void }) {
 	const p = summary(g);
 	return (
 		<li>
-			<button type="button" data-ids={g.members.map((m) => m.id).join(" ")} aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)}>
+			<button type="button" data-ids={g.members.map((m) => m.id).join(" ")} aria-current={on ? "true" : undefined} class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`} onClick={() => pick(g)} onContextMenu={(e) => menu(e, g)}>
 				<Icon name={p.icon} size={18} />
 				<span class="ext-name">
 					{p.name}
@@ -417,7 +482,7 @@ function GroupDetail({ g, focus, server, onStore }: { g: Group; focus?: string; 
 	);
 }
 
-const HEADS = [["system", "editor.ext_group_system"], ["mine", "editor.ext_tab_installed"], ["relayed", "editor.ext_group_relayed"], ["off", "editor.ext_group_off"]] as const;
+const HEADS = [["favorites", "editor.favorites"], ["system", "editor.ext_group_system"], ["mine", "editor.ext_tab_installed"], ["relayed", "editor.ext_group_relayed"], ["off", "editor.ext_group_off"]] as const;
 
 function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
 	return (
@@ -428,6 +493,11 @@ function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
 						<h4>{t(label)}</h4>
 					</li>
 					{list[id].map(row)}
+					{id === "favorites" && (
+						<li class="ext-line" role="presentation">
+							<hr />
+						</li>
+					)}
 				</Fragment>
 			))}
 		</>
@@ -436,6 +506,8 @@ function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
 
 function ServerExtensions({ list, offline, reload }: { list: ServerList | null; offline: boolean; reload: () => void }) {
 	const [current, setCurrent] = useState<string>();
+	const [favorites, setFavorites] = useStored(FAVORITES);
+	const [menu, openMenu] = useRowMenu(favorites, setFavorites, { admin: !!list?.admin, reload });
 	if (offline)
 		return (
 			<div class="ext-pane">
@@ -457,9 +529,9 @@ function ServerExtensions({ list, offline, reload }: { list: ServerList | null; 
 				</p>
 			</div>
 		);
-	const all = sections(list.plugins);
+	const all = sections(list.plugins, favorites);
 	const selected = groupOf(all, current) ?? all.mine[0] ?? everyGroup(all)[0];
-	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => setCurrent(g.head.id)} />;
+	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => setCurrent(g.head.id)} menu={openMenu} />;
 	return (
 		<div class="ext">
 			<div class="settings-side ext-side">
@@ -471,6 +543,7 @@ function ServerExtensions({ list, offline, reload }: { list: ServerList | null; 
 				<ul class="ext-list" aria-label={list.server}>
 					<Groups list={all} row={row} />
 				</ul>
+				{menu}
 			</div>
 			{selected && <GroupDetail key={selected.id} g={selected} server={{ admin: list.admin, reload }} />}
 		</div>
@@ -554,7 +627,9 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 		}
 	};
 	const [query, setQuery] = useState("");
-	const all = sections(catalog);
+	const [favorites, setFavorites] = useStored(FAVORITES);
+	const [menu, openMenu] = useRowMenu(favorites, setFavorites);
+	const all = sections(catalog, favorites);
 	const selected = groupOf(all, current) ?? groupOf(all, catalog[0]?.id);
 	const updates = updateCount();
 	const searching = query.trim() !== "";
@@ -568,9 +643,9 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 			if (best.score > 0) hits.set(g, best);
 		}
 	const found = (groups: Group[]) => (searching ? groups.filter((g) => hits.has(g)).sort((a, b) => hits.get(b)!.score - hits.get(a)!.score) : groups);
-	const shown: Sections = { system: found(all.system), mine: found(all.mine), relayed: found(all.relayed), off: found(all.off) };
+	const shown: Sections = { favorites: found(all.favorites), system: found(all.system), mine: found(all.mine), relayed: found(all.relayed), off: found(all.off) };
 	const first = [...hits.values()].sort((a, b) => b.score - a.score)[0];
-	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => selectExtension(hits.get(g)?.id ?? g.head.id)} />;
+	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => selectExtension(hits.get(g)?.id ?? g.head.id)} menu={openMenu} />;
 	const view = setupView.value;
 	const linkedPc = editingServer || (view?.mode === "local" && view.link.linked);
 	const [scope, setScope] = useState<"pc" | "server">(editingServer && !install && !practicing ? "server" : "pc");
@@ -673,6 +748,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 											</li>
 										)}
 									</ul>
+									{menu}
 								</div>
 								{selected && <GroupDetail key={selected.id} g={selected} focus={current} onStore={openStore} />}
 							</>
