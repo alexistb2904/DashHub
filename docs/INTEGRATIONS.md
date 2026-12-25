@@ -383,16 +383,48 @@ Google doesn't tell DashHub the state of these devices, so the tiles show the la
 
 Neither needs anything plugged into the PC.
 
-## Govee, WiZ, LIFX, Nanoleaf and OpenRGB
+## Lights: Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly and OpenRGB
 
-The **Lights** extension drives these brands on your local network, without any account. Each light gets on and off, a brightness slider, color and white temperature when it has them.
+The **Lights** extension drives these brands on your local network. Only Tapo asks for an account. Each light gets on and off, a brightness slider, color and white temperature when it has them.
 
 - **Govee:** turn on **LAN Control** for each light in the Govee Home app. Lights without it can't be reached this way.
-- **WiZ** and **LIFX** are found by themselves.
+- **WiZ**, **LIFX**, **TP-Link Kasa** and **Twinkly** are found by themselves.
+- **TP-Link Tapo:** enter the email and password of your Tapo app in the settings of the extension. The lights check them on your own network, nothing goes to the internet. If the status line says that a light doesn't accept other apps, update it in the Tapo app and turn on **Third-Party Compatibility**.
+- **Xiaomi Yeelight:** turn on **LAN Control** for each light in the Yeelight app. Xiaomi lights that only work with the Mi Home app can't be reached.
 - **Nanoleaf:** when the status line asks, hold the power button of the panels for 5 to 7 seconds, until they flash. DashHub keeps the key it gets and never asks again.
-- **OpenRGB:** turn on the SDK server in OpenRGB (**SDK Server → Start Server**). Each device (keyboard, mouse, RAM…) shows up as one light with one color. If OpenRGB runs on another computer, enter its address in the settings.
+- **OpenRGB:** turn on the SDK server in OpenRGB (**SDK Server → Start Server**). Each device (keyboard, mouse, RAM…) shows up as one light. To switch profiles, save them in OpenRGB, then add the **OpenRGB profiles** widget, or give a button the action **Load an OpenRGB profile**. If OpenRGB runs on another computer, enter its address in the settings.
 
-If a light is missing, add its IP address in the settings. TP-Link Tapo lights aren't supported: they only answer with your TP-Link account.
+If a light is missing, add its IP address in the settings. The pencil next to a light in that list gives it another name.
+
+If you also use Philips Hue, WLED or Elgato lights, turn on their own extension: their lights then show up in **Lights** too, next to the others. If they don't, tick them under **Brands** in the settings.
+
+### Widgets
+
+- **One light:** on and off, brightness and quick colors.
+- **Light list:** all your lights, or the ones you pick.
+- **Light color:** a full color picker.
+- **Light effects:** moods such as Relax or Movie night, moving effects such as Rainbow or Fireplace, and the effects built into your lights.
+- **OpenRGB profiles:** your saved profiles, one press each.
+
+Press the name of a light in a widget to see everything it can do.
+
+### Make the lights follow the music or your PC
+
+Open a light, then **Follow**. You can also use the action **Make a light follow the music or a value** on a button or in an automation.
+
+- **The cover of the song:** the light takes the colors of the cover, then gets its look back when the music stops.
+- **The rhythm of the music:** for OpenRGB devices that have a Direct mode.
+- **A value of DashHub:** the light goes from one color to another, for example from green to red as the processor heats up. On a keyboard or a strip, it can fill up like a gauge.
+
+You can choose this for one light, for a brand or for all of them. The closest choice wins: a light with its own choice ignores the one made for all the lights. A light that is off stays off.
+
+### Be warned by a light
+
+Create an automation, choose when it runs (a doorbell, a download that ends, a temperature that is too high), then add the action **Flash the lights**. The light flashes, then goes back to what it was doing.
+
+### Color part of a light
+
+The action **Paint a gradient** colors OpenRGB devices, LIFX strips and Nanoleaf panels with one or two colors, on the whole light or on one zone, such as the logo of a keyboard.
 
 ## WLED
 

@@ -165,6 +165,8 @@ class Device:
 
 class Wled(Plugin):
     id = "wled"
+    category = "lights"
+    keywords = ["WLED", "LED"]
     scope = "network"
     opt_in = True
     name = "wled.name"
@@ -930,6 +932,37 @@ class Wled(Plugin):
     @action("sync", "wled.sync", icon="refresh", active="wled.lights.{light}.sync", fields=[LIGHT, MODE])
     async def sync(self, light=ALL, mode="toggle"):
         await self._each(light, lambda d: {"udpn": {"send": not (d.state.get("udpn") or {}).get("send") if mode == "toggle" else mode == "on"}})
+
+    # ---- For the Lights extension, which drives these lights together with the others ----
+
+    def lamps(self):
+        out = {}
+        for d in self.devices.values():
+            s = self._light(d)
+            out[d.key] = {"name": d.name, "color": bool(s.get("colors")), "white": bool(s.get("whites")), "state": {
+                "on": s["on"], "level": s["brightness"], "look": next(iter(s["look"]), ""),
+                "kept": [{k: part[k] for k in ("id", "on", "bri", "fx", "sx", "ix", "pal", "col", "cct") if k in part} for part in d.segments],
+            } if s["online"] else None}
+        return out
+
+    async def set_lamp(self, lamp, fade=0, soft=False, on=None, level=None, color=None, kelvin=None):
+        def body(d):
+            if on is False:
+                return {"on": False, "tt": round(fade / 100)}
+            out = {**({} if soft else {"on": True}), "tt": round(fade / 100)}
+            if level is not None:
+                out["bri"] = max(1, round(level * 255))
+            if color is not None:
+                out.update(self._seg(d, "", fx=0, col=[list(color)]))
+            return out
+
+        if kelvin is not None:
+            await self.white(lamp, kelvin)
+        if color is not None or kelvin is None or level is not None:
+            await self._each(lamp, body)
+
+    async def restore_lamp(self, lamp, kept):
+        await self._each(lamp, lambda d: {"on": True, "seg": kept})
 
     # ---- Stream Deck ----
 

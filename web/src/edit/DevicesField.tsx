@@ -1,9 +1,9 @@
-import { useEffect, useId, useState } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { api, type Field } from "../core/store";
 
-type Device = { id: string; label: string; detail?: string; icon?: string; address?: string; via?: string; online?: boolean };
+type Device = { id: string; label: string; detail?: string; icon?: string; address?: string; via?: string; online?: boolean; own_name?: string };
 type Net = { name: string; ip?: string; kind?: string };
 type Detected = { devices?: Device[]; scanned?: Net[]; scanning?: boolean };
 
@@ -15,14 +15,29 @@ function netName(n: Net) {
 	return kind && kind.toLowerCase() !== n.name.toLowerCase() ? `${n.name} (${kind})` : n.name;
 }
 
-// What an extension found on the network, read only. The plugin rescans when asked with ?refresh=1 and answers once done.
+// What an extension found on the network, read only except for the names. The plugin rescans when asked with ?refresh=1 and answers once done.
 export function DevicesField({ field }: { field: Field }) {
 	const head = `dv-${useId().replace(/[^a-z0-9]/gi, "")}`;
 	const [data, setData] = useState<Detected | null>(null);
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(true);
 	const [round, setRound] = useState(0);
+	const [draft, setDraft] = useState<{ id: string; name: string } | null>(null);
+	const closed = useRef(false);
 	const url = field.url ?? "";
+	const rename = async () => {
+		// Closing the input blurs it, which would save again, or save after Escape.
+		if (!draft || closed.current) return;
+		closed.current = true;
+		setDraft(null);
+		try {
+			const out = await api<{ errors?: string[] }>("POST", "/api/admin/run", { actions: [{ do: field.rename, light: draft.id, name: draft.name }] });
+			if (out.errors?.length) return setError(out.errors[0]);
+			setData((d) => d && { ...d, devices: d.devices?.map((x) => (x.id === draft.id ? { ...x, label: draft.name.trim() || x.own_name || x.label } : x)) });
+		} catch (e) {
+			setError((e as Error).message);
+		}
+	};
 	useEffect(() => {
 		const stop = new AbortController();
 		let timer = 0;
@@ -83,7 +98,38 @@ export function DevicesField({ field }: { field: Field }) {
 							<span class="detect-main">
 								<span class="detect-name">
 									{d.online !== undefined && <span class={`dot${d.online ? " on" : ""}`} aria-hidden="true" />}
-									<span>{d.label}</span>
+									{draft?.id === d.id ? (
+										<input
+											type="text"
+											class="detect-rename"
+											value={draft.name}
+											maxLength={60}
+											placeholder={d.own_name}
+											aria-label={t("sounds.rename")}
+											ref={(el) => {
+												if (el && !el.dataset.ready) {
+													el.dataset.ready = "1";
+													el.focus();
+													el.select();
+												}
+											}}
+											onInput={(e) => setDraft({ id: d.id, name: e.currentTarget.value })}
+											onKeyDown={(e) => {
+												if (e.key === "Enter") {
+													e.preventDefault();
+													rename();
+												} else if (e.key === "Escape") {
+													e.preventDefault();
+													e.stopPropagation();
+													closed.current = true;
+													setDraft(null);
+												}
+											}}
+											onBlur={rename}
+										/>
+									) : (
+										<span>{d.label}</span>
+									)}
 									{d.online !== undefined && <span class="sr">{t(d.online ? "editor.devices_online" : "editor.devices_offline")}</span>}
 								</span>
 								{(d.detail || d.address || d.via) && (
@@ -102,6 +148,14 @@ export function DevicesField({ field }: { field: Field }) {
 									</span>
 								)}
 							</span>
+							{field.rename && d.own_name && draft?.id !== d.id && (
+								<button type="button" class="mini" aria-label={`${t("sounds.rename")} ${d.label}`} title={t("sounds.rename")} onClick={() => {
+									closed.current = false;
+									setDraft({ id: d.id, name: d.label });
+								}}>
+									<Icon name="edit" size={15} />
+								</button>
+							)}
 						</li>
 					))}
 				</ul>

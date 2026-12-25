@@ -41,6 +41,8 @@ def rgb(color):
 
 class Elgato(Plugin):
     id = "elgato"
+    category = "lights"
+    keywords = ["Elgato Key Light", "Ring Light", "Light Strip"]
     scope = "network"
     opt_in = True
     name = "elgato.name"
@@ -212,6 +214,28 @@ class Elgato(Plugin):
                 r.raise_for_status()
         except (aiohttp.ClientError, OSError) as e:
             raise ConnectionError(self.t("elgato.isnt_answering", name=target["name"])) from e
+
+    # ---- For the Lights extension, which drives these lights together with the others ----
+
+    def lamps(self):
+        out = {}
+        for k, light in self.lights.items():
+            s = light.get("state")
+            out[k] = {"name": light["name"], "color": light["strip"], "white": not light["strip"] or bool((s or {}).get("temperature")), "state": s and {
+                "on": bool(s.get("on")), "level": s.get("brightness", 0) / 100,
+                **({"kelvin": round(1e6 / s["temperature"])} if s.get("temperature") else {"hue": s.get("hue", 0), "saturation": s.get("saturation", 0)})}}
+        return out
+
+    async def set_lamp(self, lamp, fade=0, soft=False, on=None, level=None, color=None, kelvin=None):
+        values = {} if soft else {"on": int(on is not False)}
+        if level is not None:
+            values["brightness"] = max(1, round(level * 100))
+        if color is not None:
+            hue, saturation, _ = colorsys.rgb_to_hsv(*(c / 255 for c in color))
+            values.update(hue=round(hue * 360), saturation=round(saturation * 100))
+        if kelvin is not None:
+            values["temperature"] = max(143, min(344, round(1e6 / kelvin)))
+        await self._put(lamp, values)
 
     @action("light", "elgato.light_action", icon="sun", active="elgato.on.{light}", fields=[
         LIGHT, field("mode", "elgato.what_to_do", kind="select", default="toggle", choices=MODES),

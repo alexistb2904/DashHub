@@ -11411,6 +11411,15 @@ button.sm-key:active {
 	padding: 8px 12px 8px 10px;
 }
 
+.detect-row:has(> .mini) {
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.detect-rename {
+	flex: 1;
+	min-width: 0;
+}
+
 .detect-row + .detect-row {
 	border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
 }

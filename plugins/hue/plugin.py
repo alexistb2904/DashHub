@@ -75,6 +75,8 @@ async def browse(net):
 
 class Hue(Plugin):
     id = "hue"
+    category = "lights"
+    keywords = ["Philips Hue", "Signify"]
     scope = "network"
     opt_in = True
     name = "hue.name"
@@ -283,6 +285,32 @@ class Hue(Plugin):
             on[f"room-{k}"] = (group.get("state") or {}).get("any_on") if ready else None
             level[f"room-{k}"] = round(sum(levels) / len(levels) / 254, 3) if levels else None
         return {"connected": ready, "names": names, "on": on, "brightness": level, "reachable": reachable}
+
+    # ---- For the Lights extension, which drives these lights together with the others ----
+
+    def lamps(self):
+        out = {}
+        for k, light in self.lights.items():
+            s = light.get("state") or {}
+            live = self.problem == "ready" and s.get("reachable", True)
+            white = s.get("colormode") == "ct" or "hue" not in s
+            out[k] = {"name": light.get("name") or k, "color": "xy" in s, "white": "ct" in s, "state": {
+                "on": bool(s.get("on")), "level": round(s.get("bri", 254) / 254, 3) if s.get("on") else 0,
+                **({"kelvin": round(1e6 / (s.get("ct") or 370))} if white else {"hue": s["hue"] * 360 / 65536, "saturation": s.get("sat", 0) / 2.54}),
+            } if live else None}
+        return out
+
+    async def set_lamp(self, lamp, fade=0, soft=False, on=None, level=None, color=None, kelvin=None):
+        body = {**({} if soft else {"on": on is not False}), **({"transitiontime": round(fade / 100)} if fade else {})}
+        if level is not None:
+            body["bri"] = max(1, min(254, round(level * 254)))
+        if color is not None and (point := xy("#{:02x}{:02x}{:02x}".format(*color))):
+            body["xy"] = point
+        if kelvin is not None:
+            body["ct"] = max(153, min(500, round(1e6 / kelvin)))
+        await self._call("PUT", f"/lights/{lamp}/state", body)
+
+    # ---- Actions ----
 
     def _target(self, light):
         if self.problem != "ready":

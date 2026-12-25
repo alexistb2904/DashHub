@@ -121,6 +121,8 @@ export type Field = {
 	single?: boolean;
 	icon?: string;
 	icon_off?: string;
+	/** For `devices`: the action that renames one, with its `light` and `name`. */
+	rename?: string;
 };
 export type Meta = {
 	id: string;
