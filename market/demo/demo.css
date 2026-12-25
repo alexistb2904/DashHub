@@ -14,6 +14,10 @@ body {
   background: color-mix(in oklab, var(--accent) 22%, #0b0b0c);
   border-bottom: 1px solid var(--line);
   font-size: 13px;
+  /* The bar stays dark when the editor is light. */
+  --text: #f4eeee;
+  --text-2: #cfc6c6;
+  --raise: rgb(255 255 255 / 10%);
 }
 
 .demo-bar .btn {
@@ -52,6 +56,20 @@ body {
 .demo-note strong {
   color: var(--text);
   font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .demo-note {
+    visibility: hidden;
+  }
+
+  .demo-bar .btn.ghost {
+    padding: 0 8px;
+  }
+
+  .demo-bar .btn.ghost span {
+    display: none;
+  }
 }
 
 #app {

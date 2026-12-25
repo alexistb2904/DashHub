@@ -11,7 +11,7 @@ COPY server server
 COPY plugins plugins
 COPY market/demo/capture market/demo/capture
 COPY desktop/src-tauri/tauri.conf.json desktop/src-tauri/
-RUN mkdir /out && (python market/demo/capture/gen-manifest.py /out/manifest.en.json || cp market/demo/capture/manifest.en.json /out/)
+RUN mkdir /out && (python market/demo/capture/gen-manifest.py /out/manifest.en.json || cp market/demo/capture/*.en.json /out/)
 
 FROM node:24-slim AS base
 RUN npm install -g pnpm@10.11.0
@@ -23,7 +23,7 @@ RUN cd web && pnpm install --frozen-lockfile
 COPY web web
 COPY market/demo market/demo
 COPY plugins plugins
-COPY --from=manifest /out/manifest.en.json market/demo/capture/manifest.en.json
+COPY --from=manifest /out/ market/demo/capture/
 RUN cd web && pnpm site
 
 FROM base AS deps

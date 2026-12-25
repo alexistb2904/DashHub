@@ -7,6 +7,7 @@ import { T0, avatar, cover, initialState } from "./capture/data.mjs";
 import { SONGS, track } from "./songs";
 import { GAME, LAMP, SHORT_PAGES, STAGE_PAGES } from "./stage";
 import { lookup } from "../../web/src/core/logic";
+import qr from "./qr.svg";
 import { actionMeta, controlMeta, now, type Deck, type Widget } from "../../web/src/core/store";
 
 const KEY = "dashhub-demo-deck-2";
@@ -395,14 +396,14 @@ function finish(choice: string) {
   });
 }
 
-const HOOK_AGENTS = ["claude", "codex", "copilot", "gemini", "cursor", "muse", "antigravity", "opencode", "amp", "hermes"];
-const hooks = Object.fromEntries(HOOK_AGENTS.map((id) => [id, { state: id === "claude" ? "installed" : "absent", statusline: id === "claude" ? "dashhub" : "none", path: `~/.${id}/settings.json` }]));
+const AGENTS_ON_PC = ["claude", "codex", "copilot", "gemini", "cursor"];
+const hooks = Object.fromEntries((manifestFile as any).hook_agents.map((id: string) => [id, { found: AGENTS_ON_PC.includes(id), state: id === "claude" ? "installed" : "absent", statusline: id === "claude" ? "dashhub" : "none", path: `~/.${id}/settings.json` }]));
 
 // The server's own defaults, from the manifest build, so a new setting shows up here without touching the demo.
 let settings = {
   ...manifestFile.settings,
-  hub_ip: "192.168.1.42", pc_ip: "", port: 47615, onboarded: true, disabled: [] as string[],
-  clients: [{ ip: "192.168.1.61", can: "view" }], casts: [{ ip: "192.168.1.42", name: "Desk display", show: "" }],
+  hub_ip: "192.168.1.42", pc_ip: "auto", port: 47615, onboarded: true, disabled: [] as string[],
+  clients: [{ ip: "192.168.1.63", name: "Kitchen tablet", can: "view" }], casts: [{ ip: "192.168.1.42", name: "Desk display", show: "" }],
 };
 const settingsView = () => ({
   settings, running: { port: settings.port, pc_ip: "192.168.1.20", hub_ip: settings.hub_ip },
@@ -447,6 +448,30 @@ const DEMO_LISTS: Record<string, () => unknown[]> = {
   "/p/habits/list": () => [{ value: "water", label: "Drink water" }, { value: "stretch", label: "Stretch" }, { value: "read", label: "Read 20 pages" }],
   "/p/twitch/categories": () => options("gamepad", ["Just Chatting", "Music", "Software and Game Development"]),
 };
+
+const INSTALLS = new Set((manifestFile as any).plugins.flatMap((x: any) => x.settings ?? []).filter((f: any) => f.kind === "installs").map((f: any) => f.url));
+const PHONE = "0123456789abcdef01234567";
+const SCREENS = [
+  { id: "c:192.168.1.42", name: "Desk display", kind: "cast", can: "control", sizes: { l: [1024, 600, 1], now: "l" } },
+  { id: "b:192.168.1.63", name: "Kitchen tablet", kind: "browser", can: "view", sizes: { p: [800, 1280, 1.5], l: [1280, 800, 1.5], now: "l" } },
+  { id: `a:${PHONE}`, name: "Phone", kind: "android", can: "control", sizes: { p: [412, 915, 2.6], l: [915, 412, 2.6], now: "l" } },
+];
+const DAYS: Record<string, number> = { day: 1, week: 5, month: 21, year: 230 };
+function activityReport(period: string) {
+  const n = DAYS[period] ?? 1;
+  const midnight = new Date().setHours(0, 0, 0, 0) / 1000;
+  const rows = (all: [string, number][]) => all.map(([label, value]) => ({ label, value: value * n }));
+  return {
+    screen: 412 * n, coding: 188 * n, gaming: 64 * n, ai_assistance: 71 * n, away: 58 * n, unknown: 0, ai_added: 940 * n, ai_removed: 310 * n, ai_unmeasured: 0,
+    day_bounds: n === 1 ? { arrival: midnight + 32700, departure: null, breaks: 4, break_seconds: 3480 } : null,
+    applications: rows([["Visual Studio Code", 188], ["Google Chrome", 97], ["Steam", 64], ["Discord", 41], ["Spotify", 22]]),
+    projects: rows([["website", 121], ["overlay", 67]]),
+  };
+}
+
+// What the page reports on its own, without a button behind it.
+const SILENT = new Set(["/api/client-error", "/api/screen", "/p/spotify/seen"]);
+const newId = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
 
 async function route(method: string, url: URL, body: any): Promise<unknown> {
   const p = url.pathname;
@@ -504,7 +529,29 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     return settingsView();
   }
   if (p === "/api/admin/access") return { refused: ["192.168.1.77"], connected: [settings.hub_ip] };
-  if (p === "/api/admin/network") return { detected: "192.168.1.20", interfaces: [{ name: "Ethernet", ip: "192.168.1.20" }] };
+  if (p === "/api/admin/canvases")
+    return SCREENS.map(({ id, name, kind, sizes }) => ({ id, name, kind, owner: "", sizes }));
+  if (p === "/api/admin/hosting") {
+    const screens = SCREENS.map(({ id, name, kind, can }) => ({ id, name, kind, ip: id.slice(2), can, online: true, pages: "pc", own: false }));
+    return { mode: "local", link: { ...(manifestFile as any).link, screens } };
+  }
+  if (p === "/api/admin/companion")
+    return {
+      devices: [{
+        id: PHONE, name: "Phone", model: "Pixel 9", transport: "wifi", online: true, lastSeen: now(), revision: 1, ack: 1, screen: { can: "control" },
+        settings: { fullScreen: true, awake: "charging", idleMinutes: 5, activeBrightness: 80, idleBrightness: 10, idleStyle: "clock" },
+        state: { battery: 82, charging: true, internet: true, network: "wifi", ringer: "vibrate", mediaVolume: 40 },
+      }],
+    };
+  if (p === "/api/admin/catalogue") return (await import("./capture/catalogue.en.json")).default;
+  if (p === "/api/admin/catalogue/apply") {
+    const { templates, made } = (await import("./capture/catalogue.en.json")).default as any;
+    const pages = body.templates.map((x: string) => ({ ...structuredClone(templates.find((y: any) => y.id === x).page), id: newId() }));
+    const pack = made[body.profile?.pack];
+    const profile = body.profile && { apps: [], trigger: "manual", ...pack, id: newId(), name: body.profile.name || pack?.name, icon: body.profile.icon || pack?.icon, pages: pages.map((x: any) => x.id) };
+    return { pages, profile: profile ?? null, enabled: [] };
+  }
+  if (p === "/api/admin/network") return { detected: "192.168.1.20", interfaces: [{ name: "Ethernet", ip: "192.168.1.20" }], addresses: ["192.168.1.20"] };
   if (p === "/api/admin/discover") {
     await new Promise((r) => setTimeout(r, 900));
     return {
@@ -515,7 +562,16 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     };
   }
   if (p === "/api/admin/port") return { port: Number(url.searchParams.get("port")) || 47615, free: true };
-  if (p === "/api/admin/cast") return { ok: true };
+  if (p === "/api/admin/cast") {
+    if (method !== "GET") return { ok: true };
+    const url = "http://192.168.1.20:47615/";
+    return {
+      url,
+      casts: settings.casts.map((c) => ({ ...c, url, phase: "showing", error: null, failures: 0, last_ok: now(), reason: null, busy: null, page: true, confirmed: true, lost: false, can: "control", reachable: true })),
+    };
+  }
+  if (p === "/api/admin/themes") return [];
+  if (p === "/api/admin/speakers") return [{ value: "screens", label: "Every screen", icon: "monitor" }, ...SCREENS.map((x) => ({ value: `screen:${x.id.slice(2)}`, label: x.name, group: "One screen", icon: "tv" }))];
   if (p === "/api/admin/restart" || p === "/api/admin/icon" || p === "/api/admin/browse") throw new Error(NO_PC);
   if (p === "/api/admin/updates") return { supported: true, reason: "", status: "up_to_date", automatic: true, current: manifestFile.version, latest: null, checked: now() };
   if (p === "/api/admin/market") {
@@ -549,6 +605,11 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
   if (p === "/p/discord/channels") return url.searchParams.get("kind") === "voice" ? [{ value: "v1", label: "Squad voice" }] : [{ value: "c1", label: "squad" }];
   if (p === "/p/sonar/settings") return [];
   if (p === "/p/media/lyrics") return { lines: SONGS[song].lines, synced: true, key: `${SONGS[song].title}|${SONGS[song].artist}` };
+  if (p === "/api/admin/automations/activity") return { runs: [], running: [] };
+  if (p === "/api/admin/push/calls") return [];
+  if (p === "/p/activity/metrics") return activityReport(url.searchParams.get("period") ?? "day");
+  if (p === "/p/games/libraries") return { libraries: [], games: [] };
+  if (INSTALLS.has(p)) return { rows: [], empty: NO_PC };
   if (p === "/p/agents/decide") {
     decide(body.choice);
     if (stage && body.choice !== "deny") setTimeout(finish, 4200, body.choice);
@@ -560,8 +621,16 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
   }
   if (LISTS_FROM_PC.has(p)) return DEMO_LISTS[p]?.() ?? [];
   if (import.meta.env.DEV) console.warn("Demo: no answer for", method, p);
-  return {};
+  if (SILENT.has(p)) return {};
+  // An empty answer would crash a window that expects a list. Every window can show an error.
+  throw new Error(NO_PC);
 }
+
+// A QR code is a picture the PC draws, so here it always fails. This one leads to the download page.
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && /\/api\/admin\/(qr|companion\/(download-)?qr)\b/.test(img.src)) img.src = qr;
+}, true);
 
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
