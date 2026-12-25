@@ -509,6 +509,8 @@ class Discord:
             await reading
         finally:
             reading.cancel()
+            # Its end fails what still waits for an answer, which must not be the first requests of the next connection.
+            await asyncio.wait([reading])
 
 
     def _send(self, op, payload):
