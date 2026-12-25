@@ -18,6 +18,9 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Twitch, Kick and YouTube:** a live card with the viewers of the last hour, and the chat on screen, where you can write, delete a message, time someone out or ban them. Keys change the title, and on Twitch add stream markers, clips, polls, raids, ads and chat modes.
 - **Spotify:** like the current song, start a playlist, shuffle, repeat, volume, move playback to another device, and a player that follows your account even when the music plays on a phone or a speaker.
 - **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, the history of a sensor, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Sonos speakers get a player, the volume of each room and grouping. Philips Hue, Elgato, Govee, WiZ, LIFX and Nanoleaf lights too, WLED strips with their presets and effects, and the RGB lighting of your PC through OpenRGB.
+- **TVs, boxes and amplifiers:** one remote for Android TV, LG, Samsung, Apple TV, Roku, Denon, Marantz and Yamaha, plus anything that has an infrared remote. See [Universal remote](#universal-remote).
+- **Music and shows:** faders, pads and a piano for anything that speaks [MIDI](#midi) or [OSC](#osc), and your controller's own buttons to drive DashHub.
+- **Another computer or a TV:** a keyboard and a trackpad over Bluetooth, through an Android phone. See [Bluetooth keyboard and mouse](#bluetooth-keyboard-and-mouse).
 - **Calendar and reminders:** your agenda from Google Calendar, Outlook or iCloud, a "next up" key with a countdown, a month view, and local reminders that stay on screen until you tap them.
 - **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, GitLab pipelines, merge requests and to-dos, Jira and Linear issues with the current sprint or cycle, your Todoist tasks, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
 - **Game state:** your health, armor, money or gold, level and kills live from Counter-Strike 2, Dota 2 and League of Legends.
@@ -453,6 +456,81 @@ DashHub talks straight to your lights. Nothing goes through the internet.
 
 Turn the **Sonos** extension on and your speakers are found on your local network, with no account. Add the **Sonos player** widget for what plays in a room, with its artwork, controls and lyrics, and the **Sonos rooms** widget for the volume and mute of each room. On a room, the group button picks which other rooms play along.
 If no speaker shows up, enter the IP address of one of them in the settings (the Sonos app shows it under **Settings → System → About my system**). Artwork comes from the speaker, or from the music service when the speaker points there.
+
+## Universal remote
+
+Turn the **Universal remote** extension on, then turn on your TV, box or amplifier. The devices DashHub recognizes show up in the settings of the extension: press **Add** next to one and follow what its screen says.
+
+If yours isn't there, press **Add a device**. DashHub looks at every machine on your network for about ten seconds and lists them under **IP address**. Pick yours: when DashHub recognizes it, the kind of device and its name are filled in. You can also type the address yourself.
+
+The **Universal remote** page is ready to use. For your own page, add **Full remote**, **Arrows**, **Group of buttons** or **Apps or inputs**, and choose the device in each one. A full remote can send the sound to your amplifier (**Sound goes to**) and turn it on and off with the TV (**Also turn on and off**). Keys and automations get the same buttons.
+
+### What each device can do
+
+| Device | How it lets DashHub in | Read back | Good to know |
+| --- | --- | --- | --- |
+| Android TV, Google TV, Nvidia Shield, Freebox Pop Player | Type the code the TV shows | On or off, app, volume | The device doesn't list its apps, so DashHub offers the common ones and you can type the name of another. A box that leaves the sound to the TV shows no volume. |
+| LG (webOS) | Accept the message on the TV | On or off, volume, input, app | To turn the TV on, it must allow being turned on by the network. |
+| Samsung (Tizen, 2016 and later) | Accept the message on the TV | On or off, and the volume on most models | The current app isn't shown. |
+| Apple TV | Type one or two codes shown on the TV | On or off, app, what plays | Buttons and volume depend on the model and on what the Apple TV is plugged into. |
+| Roku | Nothing to accept | Input, app, play or pause, and on or off for a Roku TV | Volume, channels and power exist only on a Roku TV. |
+| Denon, Marantz | Nothing to accept | On or off, volume, input | Turn on network control in standby on the amplifier, or DashHub can't turn it on. |
+| Yamaha MusicCast | Nothing to accept | On or off, volume, input, play or pause | Turn on network standby to turn it on from DashHub. |
+| TV over HDMI (CEC) | Nothing to accept | On or off, when the TV answers | Needs the `cec-client` program and a machine whose HDMI port speaks CEC: a Raspberry Pi, or a PC with a USB-CEC adapter. Most PC graphics cards don't. |
+| Infrared or radio remote | Learn the buttons, or start from a brand | Nothing | Sent by a Broadlink box, or by an Android phone with an infrared emitter while DashHub Companion is open on it. Radio needs a Broadlink box that does radio. |
+
+DashHub shows only what the device really reports. An infrared remote never says if the TV is on, so its power key has no state.
+
+### When a device refuses
+
+- **Samsung says no:** a TV that was told no once stops asking. Open **Settings → General → External Device Manager → Device Connection Manager** on the TV, allow DashHub in the device list, and add the TV again.
+- **Samsung TVs from 2014 and 2015** want an encrypted link that DashHub doesn't speak. Use an infrared remote for those.
+- **Apple TV:** open **Settings → AirPlay and HomeKit → Allow Access** and choose **Anyone on the Same Network**. After several wrong codes, it asks you to wait a few minutes.
+- **Android TV:** if you closed the code on the TV, type anything and confirm. The TV shows a new code.
+- **Roku:** open **Settings → System → Advanced system settings → Control by mobile apps** and choose **Enabled**.
+- **Must be connected again:** the device forgot DashHub, often after a reset or an update. Press **Connect again** next to it.
+
+### Infrared and radio
+
+In the settings of an infrared remote, **Learn a button** listens to your real remote through a Broadlink box. You can also start from the ready-made buttons of a TV brand, or paste codes: a whole Flipper `.ir` file, a Pronto code or a Broadlink code. A phone can send infrared but can't learn it.
+
+DashHub talks straight to your devices. There is no account and nothing goes through the internet. On a DashHub server in Docker, use host networking: with a bridge, DashHub can't look at your network, so type the address of the device.
+
+## MIDI
+
+Turn the **MIDI** extension on, plug in your keyboard, controller or synth, or start your music software, then press **Add** next to its name. DashHub opens only the devices you add.
+
+Three things then work:
+
+- **Send:** keys, sliders and automations play notes, change a control (CC), choose a sound (Program Change), bend the pitch, or press play, stop and record in your music software.
+- **Receive:** press **Learn a button or a fader**, move it on your controller, and choose what it does: move a DashHub slider or run actions. **Follow DashHub** sends the value back, to light a button or move a motorized fader.
+- **Show:** the notes held, the controls and the pitch wheel of the device can be used in states, conditions and automations.
+
+The **MIDI mixer** page has eight channels with volume and pan, and the **MIDI instrument** page has a piano, pads and knobs.
+
+- On Windows, a device can be used by one program at a time. If it's busy, close the other program. To control music software on the same PC, install a virtual MIDI cable such as loopMIDI and choose it in both programs.
+- On a Mac and on Linux, DashHub can show itself to your music software as a MIDI device: turn on **Lets music software on this computer see DashHub as a MIDI device**.
+- Bluetooth MIDI devices show up once they're paired with the computer.
+- The device must be plugged into the machine that runs DashHub. In Docker, pass `/dev/snd` to the container.
+- A DashHub started from its source with Python 3.13 or later has no MIDI. The installers and the Docker image have it.
+
+## OSC
+
+OSC lets apps such as VRChat, QLab, Resolume, TouchDesigner and REAPER talk over the network. Turn OSC on in the app, then turn on the **OSC** extension and press **Add an app**. For VRChat, QLab, Resolume and REAPER, the ports are filled in and the common controls are listed. For any other app, type the port it shows in its OSC settings.
+
+- **Send:** press, turn on or off, set a level, or send any value to an address such as `/example/1`. You can choose the type of the value (number, whole number, text, on or off) or leave it on **Automatic**. Several values are separated with commas.
+- **Receive:** under **What apps can control in DashHub**, add a control, move it in the other app, and choose what it does: move a slider or run actions. What an app sends back also shows on your keys and sliders.
+- The **OSC mixer** page has eight faders, eight switches and eight buttons to link to any app.
+
+OSC has no password. DashHub listens only to apps on the same computer until you choose **Every device on my network** under **Who can control DashHub with OSC**. It sends only to computers on your own network. An OSC or MIDI message can only start what you chose for it: its content is a value, never a command.
+
+## Bluetooth keyboard and mouse
+
+An Android phone or tablet can be the keyboard and mouse of a computer, a TV or a console, with nothing to install on that device. It works without DashHub running anywhere: see [Keyboard and mouse](ANDROID.md#keyboard-and-mouse).
+
+When the phone is also paired with DashHub, turn on the **Bluetooth keyboard and mouse** extension. DashHub then drives that keyboard from any screen or automation: the **Trackpad** and **Keyboard** widgets, shortcuts, text, media keys, clicks, and the choice of the device to control. The **Keyboard and trackpad** page has them all. DashHub can sit on one computer and type on another.
+
+The phone must have Android 9 or later, and **Keyboard and mouse** must stay on in DashHub Companion. Set the keyboard layout of the other device there, or some letters come out wrong. Text that this layout can't type is skipped.
 
 ## Network and Wake-on-LAN
 

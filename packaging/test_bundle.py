@@ -38,7 +38,8 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
         "onboarded": True, "autostart": False, "language": "en", "opted": []
     }), encoding="utf-8")
     for slug, source in (
-        ("parser_check", "from html.parser import HTMLParser\nfrom dashhub.api import Plugin\n"
+        # The remotes and MIDI load their libraries when they are first used, so a missing part would only show then.
+        ("parser_check", "from html.parser import HTMLParser\nimport androidtvremote2, broadlink, pyatv, rtmidi\nfrom dashhub.api import Plugin\n"
          "class ParserCheck(Plugin):\n    id = 'parser_check'\n"),
         ("broken_check", "raise ImportError('test dependency is unavailable')\n"),
     ):

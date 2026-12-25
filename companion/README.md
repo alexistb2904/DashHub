@@ -40,6 +40,10 @@ The Wi-Fi pairing credential stays in private app storage. USB management uses a
 
 ZXing Core 3.5.3 decodes the QR code. Its Apache 2.0 license and attribution are packaged in `assets/licenses`.
 
+## Bluetooth keyboard and mouse, infrared
+
+`InputActivity` and `InputService` use Android's `BluetoothHidDevice` (Android 9 and later). Nothing of it loads on older versions. The permission for nearby devices is asked only when that screen opens. The infrared emitter goes through `ConsumerIrManager`. The app tells the PC which of the two the phone has, and refuses the matching commands otherwise. See [docs/ANDROID.md](../docs/ANDROID.md#keyboard-and-mouse).
+
 ## Find a connection issue
 
 The PC shows Android version, API level, Companion version and device uptime for a paired dashboard. The PC can ask a foreground Companion to open its own settings or Android Settings. These shortcuts open a screen only. They do not change Android settings or exit screen pinning.
