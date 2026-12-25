@@ -16,7 +16,6 @@
 	--warn: oklch(78% 0.13 85);
 	--danger: oklch(40% 0.13 25);
 	--on-danger: #f3dcdc;
-	transition: --accent-raw 1400ms ease;
 	--ground: color-mix(in oklab, var(--accent) 8%, #050506);
 	--shell: color-mix(in oklab, var(--accent) 16%, #0d0d0e);
 	--tile: color-mix(in oklab, var(--accent) 9%, #171718);
@@ -38,6 +37,15 @@
 	--hover: var(--line);
 	--depth: 1;
 	color-scheme: dark;
+}
+
+/* Old engines work the accent out in script. There this transition does nothing, and with the container query polyfill it crashes the tab on a reload. */
+@supports (color: oklch(from red l c h)) {
+	:root,
+	.deck-tint,
+	.tile[style*="--on-photo"] {
+		transition: --accent-raw 1400ms ease;
+	}
 }
 
 :root[data-light],

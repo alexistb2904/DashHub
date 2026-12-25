@@ -1,3 +1,4 @@
+import "./core/legacy";
 import { render } from "preact";
 import { editorColor, openNewTabLinks } from "./core/server";
 import { applyAccent, connect, editing, loadPlugins } from "./core/store";
@@ -10,6 +11,7 @@ import "./styles/setup.css";
 applyAccent(editorColor());
 editing.value = true;
 openNewTabLinks();
+if (!CSS.supports("container-type", "inline-size")) await import("container-query-polyfill").catch(console.error);
 await loadPlugins().catch(console.error);
 connect();
 render(<Setup />, document.getElementById("app")!);

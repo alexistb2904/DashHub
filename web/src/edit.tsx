@@ -1,3 +1,4 @@
+import "./core/legacy";
 import { render } from "preact";
 import { editorColor, openNewTabLinks } from "./core/server";
 import { applyAccent, connect, editing, loadPlugins, practicing } from "./core/store";
@@ -19,6 +20,7 @@ import "./widgets/Stack";
 applyAccent(editorColor());
 editing.value = true;
 openNewTabLinks();
+if (!CSS.supports("container-type", "inline-size")) await import("container-query-polyfill").catch(console.error);
 await loadPlugins().catch(console.error);
 const Tour = practicing ? (await import("./edit/Tour")).startPractice() : null;
 connect();
