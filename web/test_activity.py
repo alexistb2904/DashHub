@@ -38,6 +38,7 @@ def seed(data):
             Session("agent", now - 7900, now - 6500, agent="Codex", project="sample-site", kind="agent", edits=3, tasks=1),
             Session("day-coding", now - 265 * step, now - 235 * step, app="Visual Studio Code", category="development", project="sample-site",
                     language="Python", editor="Visual Studio Code", branch="main"),
+            Session("day-study", now - 230 * step, now - 135 * step, app="Firefox", category="studies"),
             Session("day-gaming", now - 130 * step, now - 60 * step, app="Minecraft", category="gaming", game="Minecraft"),
             *(Session(f"older-{day}", now - day * 86400 - 4320, now - day * 86400 - 3000 + (day % 9) * 320,
                        app="Zed", category="development", project="sample-cli", language="Rust", editor="Zed")

@@ -70,17 +70,19 @@ if '--companion-lan-fixture' in sys.argv:
     device_names._reverse_name = lambda ip: 'workshop.local' if ip == '192.168.10.43' else ''
 runpy.run_module('dashhub', run_name='__main__')
 """
-    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-lan-fixture"] if companion_lan else [])], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    # A file, not a pipe: nobody reads a pipe during the test, and a full one freezes the server.
+    log = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-lan-fixture"] if companion_lan else [])], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for _ in range(60):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=1).close()
             return server
         except OSError:
             if server.poll() is not None:
-                sys.exit(f"the server stopped:\n{server.stdout.read()}")
+                sys.exit(f"the server stopped:\n{log.seek(0) or log.read()}")
             time.sleep(1)
     server.kill()
-    sys.exit(f"the server never listened on {port}:\n{server.stdout.read()}")
+    sys.exit(f"the server never listened on {port}:\n{log.seek(0) or log.read()}")
 
 
 CONTRAST = """() => {
