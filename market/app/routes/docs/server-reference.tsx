@@ -18,12 +18,12 @@ const UPDATE_IMAGE = `docker compose pull
 docker compose up -d`;
 
 const UPDATE_SOURCE = `git fetch --tags
-git checkout server-v0.1.9
+git checkout server-v0.1.10
 docker compose up -d --build`;
 
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
-sudo git checkout server-v0.1.9
+sudo git checkout server-v0.1.10
 sudo .venv/bin/pip install -r server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server`;
@@ -186,7 +186,7 @@ export default function ServerReference() {
 			<p>Without Docker:</p>
 			<DocCodeBlock>{UPDATE_SYSTEMD}</DocCodeBlock>
 			<p>
-				Replace <code>server-v0.1.9</code> with the version shown in <strong>Settings</strong>, <strong>Updates</strong>.
+				Replace <code>server-v0.1.10</code> with the version shown in <strong>Settings</strong>, <strong>Updates</strong>.
 			</p>
 
 			<h2 id="troubleshoot">Troubleshooting</h2>
