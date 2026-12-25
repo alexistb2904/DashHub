@@ -108,6 +108,7 @@
   "editor.other_color": "Інший колір",
   "editor.nothing_to_choose_yet": "Поки немає з чого вибирати",
   "editor.devices_refresh": "Шукати знову",
+  "editor.manager_found": "Знайдено у вашій мережі",
   "editor.devices_searching": "Триває пошук…",
   "editor.devices_count": "Знайдено: {n}",
   "editor.devices_none": "Нічого не знайдено.",

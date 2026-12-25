@@ -108,6 +108,7 @@
   "editor.other_color": "Andere kleur",
   "editor.nothing_to_choose_yet": "Nog niets om te kiezen",
   "editor.devices_refresh": "Opnieuw zoeken",
+  "editor.manager_found": "Gevonden op je netwerk",
   "editor.devices_searching": "Bezig met zoeken…",
   "editor.devices_count": "Gevonden: {n}",
   "editor.devices_none": "Niets gevonden.",

@@ -108,6 +108,7 @@
   "editor.other_color": "その他の色",
   "editor.nothing_to_choose_yet": "まだ選べるものがありません",
   "editor.devices_refresh": "もう一度探す",
+  "editor.manager_found": "ネットワーク上で見つかりました",
   "editor.devices_searching": "検索中…",
   "editor.devices_count": "見つかった数: {n}",
   "editor.devices_none": "何も見つかりませんでした。",

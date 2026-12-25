@@ -108,6 +108,7 @@
   "editor.other_color": "Otro color",
   "editor.nothing_to_choose_yet": "Todavía no hay nada que elegir",
   "editor.devices_refresh": "Buscar de nuevo",
+  "editor.manager_found": "Encontrado en tu red",
   "editor.devices_searching": "Buscando…",
   "editor.devices_count": "Encontrados: {n}",
   "editor.devices_none": "No se encontró nada.",

@@ -108,6 +108,7 @@
   "editor.other_color": "Başka renk",
   "editor.nothing_to_choose_yet": "Henüz seçilecek bir şey yok",
   "editor.devices_refresh": "Yeniden ara",
+  "editor.manager_found": "Ağında bulundu",
   "editor.devices_searching": "Aranıyor…",
   "editor.devices_count": "Bulunan: {n}",
   "editor.devices_none": "Hiçbir şey bulunamadı.",

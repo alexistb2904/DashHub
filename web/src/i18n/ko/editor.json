@@ -108,6 +108,7 @@
   "editor.other_color": "다른 색상",
   "editor.nothing_to_choose_yet": "아직 선택할 항목이 없어요",
   "editor.devices_refresh": "다시 찾기",
+  "editor.manager_found": "네트워크에서 발견됨",
   "editor.devices_searching": "찾는 중…",
   "editor.devices_count": "찾은 기기: {n}",
   "editor.devices_none": "찾은 기기가 없습니다.",

@@ -108,6 +108,7 @@
   "editor.other_color": "Annen farge",
   "editor.nothing_to_choose_yet": "Ingenting å velge ennå",
   "editor.devices_refresh": "Søk på nytt",
+  "editor.manager_found": "Funnet på nettverket ditt",
   "editor.devices_searching": "Søker…",
   "editor.devices_count": "Funnet: {n}",
   "editor.devices_none": "Fant ingenting.",

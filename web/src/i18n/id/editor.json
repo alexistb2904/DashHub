@@ -108,6 +108,7 @@
   "editor.other_color": "Warna lain",
   "editor.nothing_to_choose_yet": "Belum ada yang bisa dipilih",
   "editor.devices_refresh": "Cari lagi",
+  "editor.manager_found": "Ditemukan di jaringan Anda",
   "editor.devices_searching": "Mencari…",
   "editor.devices_count": "Ditemukan: {n}",
   "editor.devices_none": "Tidak ada yang ditemukan.",

@@ -108,6 +108,7 @@
   "editor.other_color": "其他颜色",
   "editor.nothing_to_choose_yet": "暂时没有可选项",
   "editor.devices_refresh": "重新搜索",
+  "editor.manager_found": "在你的网络中发现",
   "editor.devices_searching": "正在搜索…",
   "editor.devices_count": "已找到：{n}",
   "editor.devices_none": "什么也没找到。",
