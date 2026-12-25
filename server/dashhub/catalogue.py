@@ -854,7 +854,7 @@ LIVE_PAGES = (
         *(slider(2 * n, 0, 2, 6, "osc.level", f"{n + 1}", "sliders", direction="v", design="rail", target="default", address=f"/dashhub/fader{n + 1}", low=0, high=1) for n in range(8)),
         *(key(2 * n, 6, 2, 2, "osc.toggle", f"{n + 1}", "bolt", active=f"osc.on.default./dashhub/toggle{n + 1}", target="default", address=f"/dashhub/toggle{n + 1}",
               on="1", off="0") for n in range(8)),
-        *(key(2 * n, 8, 2, 2, "osc.press", f"{n + 1}", "target", target="default", address=f"/dashhub/button{n + 1}") for n in range(8)),
+        *(key(2 * n, 8, 2, 2, "osc.press", "ABCDEFGH"[n], "target", target="default", address=f"/dashhub/button{n + 1}") for n in range(8)),
     ), primary="osc"),
     Template("podcast", "core.tpl_podcast", "core.tpl_podcast_hint", "mic-wave", (
         rec_key(0, 0, 4, 5),

@@ -1217,5 +1217,81 @@
   "since": "0.4.8",
   "images": [],
   "description": "Something great just happened in your game? Press a key and the last 30 seconds land in a folder as a video. DashHub has its own recorder, so it needs neither OBS nor the software of your graphics card. The graphics card does the work, and the recording stays in memory until you ask for it.\n\nYou choose what the clip lets you hear: several outputs, a microphone or a single app, each at its own volume. Clips can run all the time, only while you play, or only during a Discord call. The rest of the time its recorder is closed.\n\n## Save your first clip\n\n1. Turn on **Clips** in **Editor → Extensions**.\n2. Add the **Save clip** button to a page.\n3. Press it after the moment you want to keep.\n\nOn Linux, Clips needs GPU Screen Recorder, which its settings offer to install. The extension is experimental and has not been tried on every kind of PC yet.\n\n[Every setting of Clips](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#clips)"
+ },
+ {
+  "slug": "remotes",
+  "title": "Universal remote",
+  "summary": "One remote for your TVs, streaming boxes and amplifiers: Android TV, LG, Samsung, Apple TV, Roku, Denon, Marantz, Yamaha, and anything with an infrared remote.",
+  "category": "smart-home",
+  "tags": [
+   "remote",
+   "tv",
+   "android tv",
+   "apple tv",
+   "infrared"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/remotes",
+  "since": "0.5.1",
+  "images": [
+   "/shots/remotes.jpg"
+  ],
+  "description": "A full remote with arrows, volume, playback, inputs and apps, for the device you choose. It can send the sound to your amplifier and turn it on with the TV. Smaller widgets hold only the arrows, a group of buttons, the apps or the inputs, and every button also works from a key or an automation.\n\nDashHub shows what the device really reports, such as the volume or the current app. An infrared remote reports nothing, so its keys have no state.\n\n## Connect a device\n\n1. Turn on the device and the **Universal remote** extension in **Editor → Extensions**.\n2. Press **Add** next to the device, or **Add a device** to look at everything on your network and pick it.\n3. Type the code the TV shows, or accept the message on its screen.\n\nInfrared and radio remotes need a Broadlink box, or an Android phone with an infrared emitter for infrared.\n\n[What each device can do](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#universal-remote)"
+ },
+ {
+  "slug": "midi",
+  "title": "MIDI",
+  "summary": "Play notes, move controls and drive your music software from any screen, and use the buttons and faders of a MIDI controller to run DashHub.",
+  "category": "music",
+  "tags": [
+   "midi",
+   "daw",
+   "synth",
+   "controller"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/midi",
+  "since": "0.5.1",
+  "images": [
+   "/shots/midi.jpg",
+   "/shots/midi-instrument.jpg"
+  ],
+  "description": "Turn a tablet into a mixer with eight channels, or into a piano with pads, a pitch wheel and knobs. Keys send notes, control values, programs and play, stop or record to your music software.\n\nIt also works the other way: press **Learn a button or a fader**, move it on your controller, and it moves a DashHub slider or runs your actions. The value can go back to the controller, to light a button or move a motorized fader.\n\n## Connect a device\n\n1. Plug in your MIDI device, or start your music software.\n2. In **Editor → Extensions → MIDI**, press **Add** next to its name.\n3. Add the **MIDI mixer** or **MIDI instrument** page.\n\nOn Windows, controlling music software on the same PC also needs a virtual MIDI cable such as loopMIDI.\n\n[More about MIDI](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#midi)"
+ },
+ {
+  "slug": "osc",
+  "title": "OSC",
+  "summary": "Control VRChat, QLab, Resolume, TouchDesigner, REAPER and any other app that speaks OSC, and follow what they send back.",
+  "category": "music",
+  "tags": [
+   "osc",
+   "vrchat",
+   "resolume",
+   "qlab",
+   "reaper"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/osc",
+  "since": "0.5.1",
+  "images": [
+   "/shots/osc.jpg"
+  ],
+  "description": "Buttons, switches and faders send values to the address you choose, and show what the app answers. VRChat, QLab, Resolume and REAPER come with their ports and common controls filled in. For any other app, type the address it gives.\n\nAn app can also control DashHub: move one of its faders once, and choose the slider it moves or the actions it runs.\n\n## Connect an app\n\n1. Turn OSC on in the app.\n2. In **Editor → Extensions → OSC**, press **Add an app** and choose it.\n3. Add the **OSC mixer** page, or put OSC actions on your own keys.\n\nDashHub listens only to apps on the same computer until you open it to your network.\n\n[More about OSC](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#osc)"
+ },
+ {
+  "slug": "bthid",
+  "title": "Bluetooth keyboard and mouse",
+  "summary": "An Android phone or tablet becomes the Bluetooth keyboard and trackpad of a computer, a TV or a console, with nothing to install on it.",
+  "category": "system",
+  "tags": [
+   "bluetooth",
+   "keyboard",
+   "mouse",
+   "trackpad",
+   "android"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/bthid",
+  "since": "0.5.1",
+  "images": [
+   "/shots/bthid.jpg"
+  ],
+  "description": "DashHub Companion makes your phone a Bluetooth keyboard and mouse. The phone does it alone, without a PC running DashHub. When it is paired with DashHub, this extension adds a trackpad, a keyboard, shortcuts, text and media keys to your screens and automations, so DashHub can sit on one computer and type on another.\n\n## Set it up\n\n1. On a phone with Android 9 or later, open **Keyboard and mouse** in DashHub Companion.\n2. Tap **Make visible**, then add the phone from the Bluetooth settings of the computer or TV.\n3. Turn on **Bluetooth keyboard and mouse** in **Editor → Extensions**, and add the **Keyboard and trackpad** page.\n\nSome phone makers turn this part of Android off. The app then says so.\n\n[More about the keyboard](https://github.com/alexistb2904/DashHub/blob/main/docs/ANDROID.md#keyboard-and-mouse)"
  }
 ]
