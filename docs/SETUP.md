@@ -62,7 +62,7 @@ On first launch, an assistant walks you through:
 
 When the screen doesn't show up, check that Windows allowed DashHub on this network. Windows asks the first time DashHub starts. If you refused, open **Windows Security > Firewall & network protection > Allow an app through firewall** and tick `dashhub-server` for Private. If the network is set to Public, the screens can't reach the PC: set it to Private in **Settings > Network & internet**.
 
-A screen needs a recent browser: Chrome or Edge 120, Firefox 121, Safari 17 (iOS or iPadOS 17). The Android app needs Android 5 or later.
+A screen needs a recent browser: Chrome or Edge 95, Firefox 121, Safari 17 (iOS or iPadOS 17). The Android app needs Android 5 or later.
 
 The starter pages use the extensions you enabled. You can skip the app steps and connect them later in the editor's **Extensions** panel.
 

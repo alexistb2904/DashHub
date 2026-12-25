@@ -35,7 +35,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/PC-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Docker-555?style=flat-square" alt="Runs on Windows, macOS, Linux and Docker">
-  <img src="https://img.shields.io/badge/screens-Android%20%7C%20Nest%20Hub%20%7C%20Chromecast%20%7C%20any%20browser-555?style=flat-square" alt="Android, Nest Hub, Chromecast, any browser">
+  <img src="https://img.shields.io/badge/screens-Android%202.3%2B%20%7C%20Nest%20Hub%20%7C%20Chromecast%20%7C%20any%20browser-555?style=flat-square" alt="Android 2.3 and later, Nest Hub, Chromecast, any browser">
 </p>
 
 <p align="center">
@@ -165,6 +165,18 @@ The script downloads the latest release, checks its SHA-256 checksum and install
 On first launch, an assistant finds your screen, connects the apps you pick and builds your first pages. [Install and first launch](docs/SETUP.md) walks through it and lists the install script's options.
 
 Then put it on a screen: install the [Android app](docs/ANDROID.md), cast to a Nest Hub, or open the address DashHub shows in a browser.
+
+### Minimum versions
+
+| Device                      | Minimum version                                                                                                                    |
+| :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **Windows PC**              | Windows 10, 64-bit                                                                                                                 |
+| **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                |
+| **Mac**                     | Apple Silicon or Intel                                                                                                             |
+| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                           |
+| **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](docs/ANDROID.md#android-23-to-44). The PC then needs Chrome, Edge, Brave or Chromium |
+| **iPhone or iPad**          | iOS or iPadOS 17                                                                                                                   |
+| **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 17                                                                                          |
 
 ## Documentation
 
