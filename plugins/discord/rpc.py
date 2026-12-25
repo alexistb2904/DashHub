@@ -18,6 +18,7 @@ from dashhub import i18n
 LOCALES = Path(__file__).parent / "locales"
 REDIRECT = "http://localhost"
 TOKEN_URL = "https://discord.com/api/oauth2/token"
+ME_URL = "https://discord.com/api/users/@me"
 PORTAL = "https://discord.com/developers/applications/{}/oauth2"
 BASE = ["identify", "rpc"]
 NOTIFS = "rpc.notifications.read"
@@ -32,13 +33,20 @@ VOICE_EVENTS = ["VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE"
 MESSAGE_EVENTS = ["MESSAGE_CREATE", "MESSAGE_UPDATE", "MESSAGE_DELETE"]
 VOICE_TYPES = (2, 13)  # voice, stage
 TEXT_TYPES = (0, 5)  # text, announcement
+PRIVATE_TYPES = (1, 3)  # direct message, group
+CALL_MESSAGE = 3
+GAME_INVITES = (1, 5)  # join my game, let me join yours
 KEEP = 40
 FOLLOW_MAX = 25  # channels whose new messages Discord sends us, oldest dropped first
+READ_AGAIN = 20  # a followed channel is read again after this long: Discord announces no reaction, pin or call
+MODES = {"auto_threshold": None, "threshold": (-100, 0), "delay": (0, 2000)}
+TUNING = ("qos", "silence_warning")
 ASK_AGAIN = 10  # a press this many seconds after the window opened opens it again
 AUTH_WAIT = 120  # seconds Discord's approval window stays open
 REFRESH_BEFORE = 300  # refresh the token this many seconds before it expires
 REFUSED_RETRY = 2  # after a refusal: how soon the idle connection is opened again
 SOUNDS_MAX = 300
+NITRO = 2  # premium_type: Nitro Basic (3) and Classic (1) don't play the sounds of another server
 SOUNDS_CACHE = 30
 SOUNDS_RETRY = 300  # after Discord said it doesn't know the command
 SOUNDS_REFUSED = 10  # after any other refusal
@@ -140,6 +148,45 @@ def avatar_url(user):
     return f"https://cdn.discordapp.com/avatars/{user['id']}/{user['avatar']}.png?size=64" if user.get("avatar") else None
 
 
+def person(user):
+    return user.get("global_name") or user.get("username")
+
+
+def reactions(m):
+    out = []
+    for r in (m.get("reactions") or [])[:8]:
+        emoji = r.get("emoji") or {}
+        eid = snowflake(emoji.get("id"))
+        out.append({"emoji": emoji.get("name") or "", "image": f"https://cdn.discordapp.com/emojis/{eid}.webp?size=32" if eid else None,
+                    "count": r.get("count") or 1, "me": bool(r.get("me"))})
+    return out
+
+
+def poll(m):
+    p = m.get("poll")
+    if not isinstance(p, dict):
+        return None
+    votes = {a.get("id"): a.get("count") or 0 for a in (p.get("results") or {}).get("answer_counts") or []}
+    return {"question": (p.get("question") or {}).get("text") or "",
+            "answers": [{"text": (a.get("poll_media") or {}).get("text") or "", "votes": votes.get(a.get("answer_id"), 0)} for a in (p.get("answers") or [])[:10]]}
+
+
+def game_invite(m):
+    activity, app = m.get("activity") or {}, m.get("application") or {}
+    if activity.get("type") not in GAME_INVITES:
+        return None
+    icon = f"https://cdn.discordapp.com/app-icons/{app['id']}/{app['icon']}.png?size=64" if app.get("id") and app.get("icon") else None
+    return {"name": app.get("name") or "", "icon": icon}
+
+
+def balance(pan):
+    """-100 (left only) to 100 (right only)."""
+    if not isinstance(pan, dict):
+        return 0
+    side = lambda key: pan[key] if isinstance(pan.get(key), (int, float)) else 1  # noqa: E731
+    return round((side("right") - side("left")) * 100)
+
+
 def ipc_paths(env=None, platform=None):
     """Where Discord listens, as (path, private). A socket outside the user's own runtime folder must belong to the user."""
     env, platform = os.environ if env is None else env, platform or sys.platform
@@ -183,12 +230,16 @@ class Discord:
                 self.declined.add(MESSAGES)  # declined with an older version: not asked again on upgrade
         self.state = {"status": "no_app", "mute": False, "deaf": False, "ptt": False, "ptt_nokey": False, "input": 100,
                       "output": 100, "channel": None, "members": [], "channels": {}, "messages": False,
-                      "notifications": False, "declined": [], "sharing": False, "camera": False, "talking": False, "ping": None, **dict.fromkeys(OPTIONS, False)}
+                      "notifications": False, "declined": [], "sharing": False, "sharing_app": None, "camera": False, "talking": False, "ping": None, "guild": None, "bitrate": None, "limit": 0,
+                      "auto_threshold": True, "threshold": -60, "delay": 20, **dict.fromkeys(OPTIONS + TUNING, False)}
         self.transport = None
         self._writer = None  # the unix socket's StreamWriter: it has to stay referenced while the connection is in use
         self.pending = {}
         self.channel_id = None
         self.guild_id = None
+        self.private_call = False
+        self.guild_info = {}
+        self.read_at = {}
         self.speaking_for = None
         self.me = {}
         self.granted = []
@@ -204,6 +255,7 @@ class Discord:
         self.followed = []
         self.names = {}
         self.sound_list, self.sounds_at, self.sounds_error, self.sounds_error_until = [], 0, None, 0
+        self.nitro, self.nitro_at = None, float("-inf")
         self.guild_chans = {}
         self.rooms, self.room_asked = {}, {}
         self.restart = asyncio.Event()
@@ -374,10 +426,14 @@ class Discord:
         self.notes_on = False
         self.sound_list, self.sounds_at, self.sounds_error, self.sounds_error_until = [], 0, None, 0
         self.guild_chans.clear()
+        self.guild_info.clear()
+        self.read_at.clear()
+        self.nitro, self.nitro_at = None, float("-inf")
         self.rooms.clear()
         self.room_asked.clear()
         self._fail_pending()
-        self._set(channel=None, members=[], messages=False, notifications=False, sharing=False, camera=False, talking=False, ping=None)
+        self._set(channel=None, members=[], messages=False, notifications=False, sharing=False, sharing_app=None, camera=False, talking=False, ping=None,
+                  guild=None, bitrate=None, limit=0)
 
     def _fail_pending(self):
         for fut in self.pending.values():
@@ -612,10 +668,13 @@ class Discord:
             if not changes["ptt"]:
                 changes["talking"] = False
             changes["ptt_nokey"] = changes["ptt"] and not self.ptt_key
+            if isinstance(mode.get("auto_threshold"), bool):
+                changes["auto_threshold"] = mode["auto_threshold"]
+            changes.update({k: round(mode[k]) for k in ("threshold", "delay") if isinstance(mode.get(k), (int, float))})
         for side in ("input", "output"):
             if isinstance(settings.get(side), dict) and "volume" in settings[side]:
                 changes[side] = round(settings[side]["volume"])
-        changes.update({o: bool(settings[o]) for o in OPTIONS if o in settings})
+        changes.update({o: bool(settings[o]) for o in OPTIONS + TUNING if o in settings})
         self.state.update(changes)
         if not quiet:
             self.on_change()
@@ -641,6 +700,7 @@ class Discord:
             "deaf": bool(vs.get("deaf") or vs.get("self_deaf")),
             "local_mute": bool(v.get("mute")),
             "volume": round(v.get("volume", 100)),
+            "balance": balance(v.get("pan")),
             "speaking": False,
         }
 
@@ -666,6 +726,7 @@ class Discord:
                 except Exception:
                     self.state["talking"] = False
         self.guild_id = chan.get("guild_id") if chan else None
+        self.private_call = bool(chan) and chan.get("type") in PRIVATE_TYPES
         talking = {m["id"] for m in self.state["members"] if m["speaking"]} if same else set()
         members = [self._member(v) for v in chan.get("voice_states", [])] if chan else []
         if chan and self.me.get("id") and all(m["id"] != self.me["id"] for m in members):
@@ -674,7 +735,20 @@ class Discord:
             m["speaking"] = m["id"] in talking
         if chan and chan.get("name"):
             self.names[new_id] = chan["name"]
-        self._set(channel=(chan.get("name") or "") if chan else None, members=members)
+        self._set(channel=(chan.get("name") or "") if chan else None, members=members, guild=self.guild_info.get(self.guild_id),
+                  bitrate=chan.get("bitrate") if chan else None, limit=(chan.get("user_limit") or 0) if chan else 0)
+        if self.guild_id and self.guild_id not in self.guild_info:
+            guild_id, found = self.guild_id, await self._guild(self.guild_id)
+            if found and guild_id == self.guild_id:
+                self._set(guild=found)
+
+    async def _guild(self, guild_id):
+        try:
+            g = await self.cmd("GET_GUILD", {"guild_id": guild_id}, timeout=5) or {}
+        except Exception:
+            return None
+        self.guild_info[guild_id] = {"name": g.get("name") or "", "icon": g.get("icon_url")}
+        return self.guild_info[guild_id]
 
 
     def _message(self, m):
@@ -700,8 +774,19 @@ class Discord:
                 "image": media_preview(picture.get("proxy_url"), picture.get("width"), picture.get("height")),
                 "fields": [{"name": f.get("name"), "value": (f.get("value") or "")[:120]} for f in (e.get("fields") or [])[:4]],
             })
+        for sticker in m.get("sticker_items") or []:
+            if sticker.get("format_type") == 3 or not snowflake(sticker.get("id")):  # an animation only Discord can play
+                text = f"{text} :{sticker.get('name') or ''}:".strip()
+                continue
+            url = f"https://media.discordapp.net/stickers/{sticker['id']}.{'gif' if sticker.get('format_type') == 4 else 'png'}?size=160"
+            files.append({"kind": "image", "name": sticker.get("name"), "url": url, "preview": url, "sticker": True})
+        if m.get("type") == CALL_MESSAGE:
+            text = tr("discord.started_a_call")
         me = self.me.get("id")
-        return {"id": m.get("id"), "author": m.get("nick") or author.get("global_name") or author.get("username") or "?",
+        color = m.get("author_color")
+        return {"id": m.get("id"), "author": m.get("nick") or person(author) or "?",
+                "color": color if isinstance(color, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", color) and color != "#000000" else None,
+                "edited": bool(m.get("edited_timestamp")), "pinned": bool(m.get("pinned")), "reactions": reactions(m), "poll": poll(m), "game": game_invite(m),
                 "avatar": avatar_url(author) if author.get("id") else None, "text": text[:600], "time": m.get("timestamp"),
                 "files": files, "embeds": embeds, "self": bool(me) and author.get("id") == me,
                 "mention": bool(me) and (me in mentions or bool(m.get("mention_everyone")))}
@@ -711,6 +796,43 @@ class Discord:
         chan["latest"] = next((m["id"] for m in reversed(chan["messages"]) if not m.get("self")), None)
         chan["mention"] = next((m["id"] for m in reversed(chan["messages"]) if m.get("mention")), None)
         return chan
+
+    async def read(self, cid):
+        chan = await self.cmd("GET_CHANNEL", {"channel_id": cid}) or {}
+        private, avatar = chan.get("type") in PRIVATE_TYPES, None
+        calls = [self._member(v) for v in chan.get("voice_states") or []] if private else []
+        if private:
+            # Discord names neither a direct message nor a group without a title: whoever wrote or called is who it is with.
+            people = {u["id"]: u for u in [*(v.get("user") or {} for v in chan.get("voice_states") or []), *(m.get("author") or {} for m in chan.get("messages") or [])]
+                      if u.get("id") and u["id"] != self.me.get("id")}
+            chan["name"] = chan.get("name") or ", ".join(filter(None, map(person, list(people.values())[:3]))) or None
+            avatar = avatar_url(next(iter(people.values()))) if people and chan["type"] == 1 else None
+        if chan.get("name"):
+            self.names[cid] = chan["name"]
+        messages = sorted(chan.get("messages") or [], key=lambda m: int(m["id"]) if str(m.get("id", "")).isdigit() else 0)
+        self.read_at[cid] = time.monotonic()
+        return self._marks({"name": chan.get("name") or self.names.get(cid), "guild_id": chan.get("guild_id"), "private": private, "group": chan.get("type") == 3,
+                            "avatar": avatar, "topic": (chan.get("topic") or "")[:300], "call": calls,
+                            "messages": [self._message(m) for m in messages][-KEEP:]})
+
+    async def freshen(self):
+        """Reads again the followed channel read longest ago."""
+        cid = min(self.followed, key=lambda c: self.read_at.get(c, 0), default=None)
+        if cid and time.monotonic() - self.read_at.get(cid, 0) >= READ_AGAIN:
+            await self.reread(cid)
+
+    async def reread(self, cid):
+        self.read_at[cid] = time.monotonic()
+        before = (self.state["channels"].get(cid) or {}).get("messages")
+        try:
+            chan = await self.read(cid)
+        except Exception:
+            return
+        if (self.state["channels"].get(cid) or {}).get("messages") is not before:  # a message came in meanwhile, maybe newer than this answer
+            self.read_at[cid] = 0
+            return
+        if cid in self.followed and chan != self.state["channels"].get(cid):
+            self._set(channels={**self.state["channels"], cid: chan})
 
     async def _unfollow(self, cid):
         for evt in MESSAGE_EVENTS:
@@ -737,12 +859,7 @@ class Discord:
                 await self._unfollow(oldest)
                 channels[oldest] = {"name": self.names.get(oldest), "messages": [], "error": tr("discord.too_many_channels", max=FOLLOW_MAX)}
             try:
-                chan = await self.cmd("GET_CHANNEL", {"channel_id": cid})
-                if chan.get("name"):
-                    self.names[cid] = chan["name"]
-                messages = sorted(chan.get("messages") or [], key=lambda m: int(m["id"]) if str(m.get("id", "")).isdigit() else 0)
-                channels[cid] = self._marks({"name": chan.get("name"), "guild_id": chan.get("guild_id"),
-                                             "messages": [self._message(m) for m in messages][-KEEP:]})
+                channels[cid] = await self.read(cid)
                 for evt in MESSAGE_EVENTS:
                     await self.cmd("SUBSCRIBE", {"channel_id": cid}, evt=evt)
                 self.followed.append(cid)
@@ -786,16 +903,17 @@ class Discord:
         found = await asyncio.gather(*(self.cmd("GET_CHANNEL", {"channel_id": cid}, timeout=5) for cid in pick), return_exceptions=True)
         for cid, f in zip(pick, found):
             if not isinstance(f, BaseException):
-                self.rooms[cid] = (time.monotonic(), [self._member(v) for v in (f or {}).get("voice_states") or []])
+                self.rooms[cid] = (time.monotonic(), [self._member(v) for v in (f or {}).get("voice_states") or []], (f or {}).get("user_limit") or 0)
         live = set(ids)
         now = time.monotonic()
-        for cid in [c for c, (at, _) in self.rooms.items() if c not in live or now - at > ROOM_STALE]:
+        for cid in [c for c, (at, *_) in self.rooms.items() if c not in live or now - at > ROOM_STALE]:
             del self.rooms[cid]
         for cid in [c for c in self.room_asked if c not in live]:
             del self.room_asked[cid]
         here = [m for m in self.state["members"]]
         return {g: [{"id": c["id"], "name": c.get("name"),
-                     "members": here if c["id"] == self.channel_id else self.rooms.get(c["id"], (0, []))[1]} for c in chans]
+                     "members": here if c["id"] == self.channel_id else self.rooms.get(c["id"], (0, []))[1],
+                     "limit": self.state["limit"] if c["id"] == self.channel_id else self.rooms.get(c["id"], (0, [], 0))[2]} for c in chans]
                 for g, chans in known.items()}
 
 
@@ -819,6 +937,19 @@ class Discord:
         self.sound_list, self.sounds_at, self.sounds_error = parse_sounds(answer), time.monotonic(), None
         return self.sound_list
 
+    async def playable(self):
+        """The sounds this account can play in this call: Discord lists every server's, but without Nitro refuses those from elsewhere."""
+        found = await self.sounds()
+        if self.nitro is None and time.monotonic() - self.nitro_at >= SOUNDS_RETRY:
+            self.nitro_at = time.monotonic()
+            try:
+                async with self.http.get(ME_URL, headers={"Authorization": f"Bearer {self.token['access_token']}"}, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                    if r.status == 200:
+                        self.nitro = (await r.json()).get("premium_type") == NITRO
+            except Exception as e:
+                print("discord: the account's plan is unknown, every sound stays listed:", type(e).__name__, flush=True)
+        return [s for s in found if self.nitro is not False or s["guild"] in (None, self.guild_id)]
+
     async def play_sound(self, sound_id, guild_id=None):
         if self.state["status"] == "need_auth" or self.channel_id:
             self.allow(SOUNDS)
@@ -827,10 +958,16 @@ class Discord:
         # Discord lists its own sounds with guild_id "0" and wants that back, or it answers "Invalid Sound."
         await self.cmd("PLAY_SOUNDBOARD_SOUND", {"sound_id": str(sound_id), "guild_id": str(guild_id or "0")})
 
-    async def share(self):
-        """Stops the current share. Without one, Discord shares the game it detects, or opens its own picker."""
+    def can_share(self):
         self._in_call(*SHARE)
-        await self.cmd("TOGGLE_SCREENSHARE")
+
+    async def share(self, pid=None):
+        """
+        Stops the current share. Without one, Discord shares the game it detects, or opens its own picker.
+        With `pid` (Windows), it starts that program instead, but keeps it only when it knows it as a game.
+        """
+        self.can_share()
+        await self.cmd("TOGGLE_SCREENSHARE", {"pid": pid} if pid else {})
 
     async def camera(self):
         self._in_call(*VIDEO)
@@ -855,13 +992,26 @@ class Discord:
     async def set_device(self, side, device):
         await self.cmd("SET_VOICE_SETTINGS", {side: {"device_id": device}})
 
-    async def invite(self):
-        self._in_call()
-        return "https://discord.gg/" + (await self.cmd("CREATE_CHANNEL_INVITE", {"channel_id": self.channel_id, "max_age": 86400}))["code"]
+    async def tune(self, key, value):
+        if key in MODES:
+            limits = MODES[key]
+            value = bool(value) if limits is None else max(limits[0], min(limits[1], round(float(value))))
+            await self.cmd("SET_VOICE_SETTINGS", {"mode": {key: value, **({"auto_threshold": False} if key == "threshold" else {})}})
+        elif key in OPTIONS + TUNING:
+            await self.cmd("SET_VOICE_SETTINGS", {key: bool(value)})
+        else:
+            raise ValueError(key)
 
-    async def set_activity(self, details, state):
+    async def invite(self, channel=None, max_age=86400, max_uses=0, temporary=False):
+        if not channel:
+            self._in_call()
+        # Without `unique`, Discord hands out the same link again: one meant for a single use would already be spent.
+        return "https://discord.gg/" + (await self.cmd("CREATE_CHANNEL_INVITE", {
+            "channel_id": channel or self.channel_id, "max_age": max_age, "max_uses": max_uses, "temporary": temporary, "unique": bool(max_uses)}))["code"]
+
+    async def set_activity(self, activity):
         # Discord refuses a line of one character.
-        self.activity = {k: v[:128].ljust(2) for k, v in (("details", details), ("state", state)) if v} or None
+        self.activity = {k: v[:128].ljust(2) if k in ("details", "state", "name") else v for k, v in (activity or {}).items()} or None
         await self._show_activity()
 
     async def _show_activity(self):
@@ -869,6 +1019,9 @@ class Discord:
 
     async def select_text(self, channel_id):
         await self.cmd("SELECT_TEXT_CHANNEL", {"channel_id": channel_id})
+
+    async def open_message(self, guild_id, channel_id, message_id):
+        await self.cmd("OPEN_MESSAGE", {"guild_id": guild_id or "@me", "channel_id": channel_id, "message_id": message_id, "pid": os.getpid()})
 
 
     def _event(self, evt, data):
@@ -892,7 +1045,7 @@ class Discord:
             talking = evt == "SPEAKING_START"
             self._set(members=[{**m, "speaking": talking} if m["id"] == data.get("user_id") else m for m in members])
         elif evt == "SCREENSHARE_STATE_UPDATE":
-            self._set(sharing=bool(data.get("active")))
+            self._set(sharing=bool(data.get("active")), sharing_app=((data.get("application") or {}).get("name") or None) if data.get("active") else None)
         elif evt == "VIDEO_STATE_UPDATE":
             self._set(camera=bool(data.get("active")))
         elif evt == "VOICE_CONNECTION_STATUS":
@@ -901,7 +1054,9 @@ class Discord:
                 self._set(ping=ping)
         elif evt == "NOTIFICATION_CREATE":
             if NOTIFS in self.extras:
-                self.on_notification("Discord", data.get("title") or "Discord", data.get("body") or "")
+                msg = data.get("message") or {}
+                self.on_notification({"title": data.get("title") or "Discord", "body": data.get("body") or "", "channel": snowflake(data.get("channel_id")),
+                                      "guild": snowflake(msg.get("guild_id")), "message": self._message(msg) if snowflake(msg.get("id")) else None})
         elif evt in MESSAGE_EVENTS:
             chan = self.state["channels"].get(data.get("channel_id"))
             msg = data.get("message") or {}
@@ -913,7 +1068,9 @@ class Discord:
             elif evt == "MESSAGE_CREATE":
                 chan["messages"] = (rest + [self._message(msg)])[-KEEP:]
             else:
-                chan["messages"] = [self._message(msg) if m["id"] == msg["id"] else m for m in chan["messages"]]
+                # The preview of a link arrives as an update without its author.
+                kept = [*(() if msg.get("author") else ("author", "avatar", "color", "self", "time")), *(() if "reactions" in msg else ("reactions",)), *(() if "content" in msg else ("text",))]
+                chan["messages"] = [{**self._message(msg), **{k: m[k] for k in kept}} if m["id"] == msg["id"] else m for m in chan["messages"]]
             self._marks(chan)
             self.on_change()
 
@@ -940,15 +1097,19 @@ class Discord:
     async def join(self, channel_id):
         await self.cmd("SELECT_VOICE_CHANNEL", {"channel_id": channel_id, "force": True})
 
-    async def set_user(self, user_id, volume=None, mute=None):
+    async def set_user(self, user_id, volume=None, mute=None, pan=None):
         args = {"user_id": user_id}
         if volume is not None:
             args["volume"] = max(0, min(200, round(volume)))
         if mute is not None:
             args["mute"] = bool(mute)
+        if pan is not None:
+            pan = max(-100, min(100, round(pan))) / 100
+            args["pan"] = {"left": min(1, 1 - pan), "right": min(1, 1 + pan)}
         data = await self.cmd("SET_USER_VOICE_SETTINGS", args)
         for m in self.state["members"]:
             if m["id"] == user_id:
                 m["volume"] = round(data.get("volume", m["volume"]))
                 m["local_mute"] = bool(data.get("mute", m["local_mute"]))
+                m["balance"] = balance(data["pan"]) if data.get("pan") else m["balance"]
         self.on_change()

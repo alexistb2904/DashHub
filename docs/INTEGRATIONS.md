@@ -6,7 +6,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 
 <img src="media/pages.webp" alt="Six DashHub pages on a Nest Hub: Discord voice and chat, Spotify playlists, a SteelSeries Sonar mixer, OBS with its live view, Home Assistant rooms, and a PC page with power keys and system load" width="100%">
 
-- **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel.
+- **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel, your direct messages and your groups.
 - **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
 - **Your PC:** open and close apps, move and snap windows, save a window layout and bring it back (see [Windows and layouts](#windows-and-layouts)), lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM). CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).

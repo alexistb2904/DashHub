@@ -56,13 +56,18 @@ export function registerOpener(plugin: string, open: (params: any) => void) {
 	openers.set(plugin, open);
 }
 
+export function openWith(plugin: string, params: any) {
+	const open = openers.get(plugin);
+	open?.(params);
+	return Boolean(open);
+}
+
 export function openNotification(n: Notif) {
-	const open = n.open && openers.get(n.open.plugin);
 	if (n.page) {
 		closeSheet();
 		goToPage(n.page);
 	}
-	if (open) open(n.open!.params);
+	const open = Boolean(n.open && openWith(n.open.plugin, n.open.params));
 	if (n.tap) void send(`/api/tap/${encodeURIComponent(String(n.id))}`);
 	return Boolean(open || n.page || n.tap);
 }

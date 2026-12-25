@@ -52,6 +52,8 @@ def running_apps():
     import win32gui
     import win32process
 
+    from .windowing import _described
+
     found = {}
 
     def visit(hwnd, _):
@@ -59,13 +61,14 @@ def running_apps():
         if not win32gui.IsWindowVisible(hwnd) or not title or win32gui.GetWindow(hwnd, 4):
             return
         try:
-            exe = psutil.Process(win32process.GetWindowThreadProcessId(hwnd)[1]).exe()
+            pid = win32process.GetWindowThreadProcessId(hwnd)[1]
+            exe = psutil.Process(pid).exe()
         except (psutil.Error, OSError):
             return
         process = os.path.basename(exe)
         if process.lower() not in ("applicationframehost.exe", "textinputhost.exe", "explorer.exe"):
             found.setdefault(exe.lower(), {"name": process[:-4] if process.lower().endswith(".exe") else process,
-                                           "title": title[:70], "path": exe, "process": process, "exe": exe})
+                                           "title": title[:70], "path": exe, "process": process, "exe": exe, "pid": pid, "label": _described(exe)})
 
     win32gui.EnumWindows(visit, None)
     return sorted(found.values(), key=lambda a: a["name"].lower())

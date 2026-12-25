@@ -18,6 +18,8 @@ from .paths import read_json, write_json
 
 # The device whose press is being run, so that an action meant for a linked PC can check that this device may control it.
 acting = contextvars.ContextVar("dashhub_acting_device", default=None)
+# True inside an automation: what its actions ask of a screen reaches all of them, even when one screen started it.
+unattended = contextvars.ContextVar("dashhub_unattended", default=False)
 # The machine a press is meant for, from its widget or its page: "server", "pc:<id>", or None to run as usual.
 aim = contextvars.ContextVar("dashhub_aimed_machine", default=None)
 # The machine the pressed tile or its page names, "" when it follows Auto. Unset, the aimed machine counts as named.

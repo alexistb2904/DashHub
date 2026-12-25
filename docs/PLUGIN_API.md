@@ -364,7 +364,7 @@ Turns a method into an action, run as `<plugin id>.<id>`.
 The method may be plain or `async`. It may return `None`, or a dictionary with:
 
 - `"errors"`: a list of messages to show on the screen,
-- `"client"`: a list of actions for the screen itself, such as `{"do": "flow.page", "page": "next"}`.
+- `"client"`: a list of actions for the screen itself, such as `{"do": "flow.page", "page": "next"}`. `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the function the plugin gave `registerOpener`, for example to ask something in a sheet. A press that comes from another machine does not get it.
 
 An exception shows `"<label>: <message>"` on the screen that ran the action.
 

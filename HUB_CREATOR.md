@@ -150,11 +150,13 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `calendar.agenda` | 4 × 4 | `calendar`, `location` |
 | `calendar.next` | 4 × 2 | `calendar` |
 | `calendar.month` | 4 × 4 | `calendar` |
-| `discord.voice` | 6 × 6 | `design` (list, grid, spotlight, faces), `names` |
-| `discord.channel` | 6 × 6 | `call`, `guild`, `channels`, `rotate`, `every`, `design` (list, cozy, compact, latest), `media` |
+| `discord.voice` | 6 × 6 | `design` (list, grid, spotlight, faces), `names`, `details` |
+| `discord.channel` | 6 × 6 | `call`, `guild`, `channels`, `rotate`, `every`, `design` (list, cozy, compact, latest), `media`, `topic` |
+| `discord.dms` | 6 × 6 | `pinned`, `preview` |
 | `discord.controls` | 6 × 3 | `camera`, `share` |
 | `discord.lobby` | 6 × 6 | `guild`, `favorites`, `hide_empty` |
 | `discord.soundboard` | 6 × 4 | `sounds` |
+| `discord.tuning`, `discord.mixer` | see the manifest | only once **Voice tuning widgets** is on in the Discord extension. `discord.mixer` has `balance` |
 | `docker.containers` | 6 × 4 | `only_running` |
 | `games.library` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `show` (new, recent, forgotten, solo, multi, coop, controller), `order` (name, playtime, size), `launcher`, `mine`, `libraries`, `games` |
 | `games.programs` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `libraries` |
@@ -342,7 +344,7 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 - **Sonarr and Radarr:** `arr.refresh` (`app` (sonarr, radarr), `what` (downloads, library)), `arr.search` (`item`), `arr.search_missing` (`app` (sonarr, radarr))
 - **Clipboard:** `clipboard.check`, `clipboard.clear`, `clipboard.copy` (`text`), `clipboard.copy_files` (`paths`), `clipboard.copy_image` (`path`), `clipboard.read` (`name`)
 - **Clips:** `clips.folder`, `clips.record` (`mode` (toggle, start, stop)), `clips.save` (`seconds` (15, 20, 30, 60, 120, 300, 600))
-- **Discord:** `discord.camera`, `discord.deafen`, `discord.device` (`side` (input, output), `device`), `discord.invite`, `discord.join` (`guild`, `channel`), `discord.leave`, `discord.mute`, `discord.open_call`, `discord.option` (`option` (noise_suppression, echo_cancellation, automatic_gain_control)), `discord.ptt`, `discord.screenshare`, `discord.status` (`text`, `line`), `discord.play_sound` (`sound`), `discord.talk`
+- **Discord:** `discord.camera`, `discord.deafen`, `discord.device` (`side` (input, output), `device`), `discord.invite` (`guild`, `channel`, `max_age`, `max_uses`, `temporary`), `discord.join` (`guild`, `channel`), `discord.leave`, `discord.mute`, `discord.open_call`, `discord.open_channel` (`guild`, `channel`), `discord.option` (`option` (noise_suppression, echo_cancellation, automatic_gain_control)), `discord.ptt`, `discord.screenshare` (`source` (ask, screen, program), `program`), `discord.status` (`kind` (playing, listening, watching, competing), `name`, `text`, `line`, `timer` (none, since, until), `minutes`), `discord.play_sound` (`sound`), `discord.talk`
 - **Docker:** `docker.power` (`container`, `what` (restart, stop, start))
 - **Elgato lights:** `elgato.color` (`light`, `color`), `elgato.light` (`light`, `mode` (toggle, on, off)), `elgato.temperature` (`light`, `kelvin`)
 - **Game:** `games.stop` (`game`), `games.launch` (`game`), `games.folder` (`game`), `games.store` (`game`), `games.random` (`show` (new, recent, forgotten, solo, multi, coop, controller), `launcher`)

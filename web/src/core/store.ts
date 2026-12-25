@@ -562,6 +562,7 @@ export function guess(path: string[], value: unknown, done?: Promise<unknown>) {
 function obey(items: Action[] | undefined) {
 	for (const a of items ?? []) {
 		if (a?.do === "flow.page") goToPage(a.page);
+		else if (a?.do === "flow.open" && !editing.value) void import("./registry").then((r) => r.openWith(a.plugin, a.params));
 		else if (a?.do === "flow.profile" && !screenShow("profile").length && deck.value?.profiles?.some((p) => p.id === a.profile)) {
 			const next = switchProfile(profileChoice.value, a.profile, a.on === true, effectiveProfile.value);
 			if (next === profileChoice.value) continue;

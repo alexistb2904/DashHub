@@ -388,7 +388,7 @@ async def main():
     rpc.state.update(status="ready", user="Me", user_id=ME["id"])
     rpc.me = ME
     rpc.granted = ["identify", "rpc", rpcmod.NOTIFS, rpcmod.MESSAGES, rpcmod.SOUNDS]
-    calls, chan, reply = [], {}, {}
+    calls, chan, reply, ran = [], {}, {}, []
 
     async def cmd(name, args=None, evt=None, timeout=15):
         calls.append((name, (args or {}).get("channel_id"), evt))
@@ -521,6 +521,26 @@ async def main():
     await plugin.soundboard_play(sound="9:2")
     assert played == [{"sound_id": "1", "guild_id": "0"}, {"sound_id": "2", "guild_id": "9"}], played
     assert rpcmod.parse_sounds([{"sound_id": "7", "name": "a"}])[0]["key"] == "0:7", "a bare list"
+    plan = {"premium_type": 3}
+
+    class Plan:
+        status = 200
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return False
+
+        async def json(self):
+            return plan
+    rpc.http, rpc.token = SimpleNamespace(get=lambda url, **_: Plan()), {"access_token": "x"}
+    shown = lambda: [s["key"] for s in host.state["discord_sounds"]["sounds"]]
+    for premium, guild, keys in ((0, "9", ["0:1", "9:2", "0:4"]), (3, "8", ["0:1", "0:4"]), (0, None, ["0:1", "0:4"]), (2, "8", ["0:1", "9:2", "0:4"])):
+        plan["premium_type"], rpc.nitro, rpc.nitro_at, rpc.guild_id = premium, None, float("-inf"), guild
+        await plugin._publish_sounds(True)
+        assert shown() == keys, (premium, guild, shown())
+    rpc.guild_id, rpc.http = "9", None
     rpc.sounds_at = 0
     reply["GET_SOUNDBOARD_SOUNDS"] = rpcmod.RpcError("Invalid command", 4002)
     for _ in range(2):
@@ -592,6 +612,39 @@ async def main():
     assert sent[-1]["activity"] is None
     reply["CREATE_CHANNEL_INVITE"] = {"code": "abc"}
     assert await rpc.invite() == "https://discord.gg/abc"
+    asked = []
+    reply["CREATE_CHANNEL_INVITE"] = lambda args: asked.append(args) or {"code": "abc"}
+    host.notify, notes = lambda app, title, body="", *_, **more: notes.append((title, body, more)), []
+
+    async def run(actions):
+        ran.append(actions)
+        return {"client": [], "errors": []}
+    host.run = run
+    await plugin.invite(guild="9", channel="v2", max_age="0", max_uses="1", temporary=True)
+    assert asked[-1] == {"channel_id": "v2", "max_age": 0, "max_uses": 1, "temporary": True, "unique": True}, asked
+    await plugin.show_status("Ranked", "Gold", kind="watching", name="Finals", timer="until", minutes=10, image="https://x.test/a.png", button1="Watch", link1="https://x.test")
+    made = sent[-1]["activity"]
+    assert made["type"] == 3 and made["name"] == "Finals" and made["timestamps"]["end"] > time.time() + 500, made
+    assert made["assets"] == {"large_image": "https://x.test/a.png"} and made["buttons"] == [{"label": "Watch", "url": "https://x.test"}], made
+    for wrong in ({"image": "file:///c"}, {"button1": "Watch"}, {"button1": "Watch", "link1": "javascript:1"}):
+        try:
+            await plugin.show_status("a", **wrong)
+            raise AssertionError(wrong)
+        except ValueError:
+            pass
+    await plugin.tune("threshold", -200)
+    assert sent[-1] == {"mode": {"threshold": -100, "auto_threshold": False}}
+    await plugin.tune("qos", True)
+    assert sent[-1] == {"qos": True}
+    try:
+        await plugin.tune("mute", True)
+        raise AssertionError("tune changes only its own settings")
+    except ValueError:
+        pass
+    assert "discord.tuning" not in [w["type"] for w in plugin.widgets]
+    plugin.config["tuning"] = True
+    plugin._offer()
+    assert "discord.tuning" in [w["type"] for w in plugin.widgets] and "discord.tuning" not in [w["type"] for w in discord.Discord.widgets]
     rpc._event("VOICE_CONNECTION_STATUS", {"state": "VOICE_CONNECTED", "last_ping": 23.4})
     assert rpc.state["ping"] == 23
 
@@ -618,6 +671,125 @@ async def main():
     assert pub()["members"][0]["volume"] == 150
     assert g["mention"] == "11" and bob["volume"] == 100, "the last state changed in place, so the host sees nothing new to send"
     rpcmod.FOLLOW_MAX = 25
+
+    pan = []
+    reply["SET_USER_VOICE_SETTINGS"] = lambda args: pan.append(args["pan"]) or {"pan": args["pan"]}
+    await plugin.balance(user=BOB["id"], value=-40)
+    assert pan == [{"left": 1, "right": 0.6}] and pub()["members"][0]["balance"] == -40, pan
+
+    # Direct messages: Discord never lists them, a notification or a call makes them known.
+    talk = {"id": "700", "type": 1, "name": "", "voice_states": [vs(BOB)], "messages": [
+        {"id": "71", "author": BOB, "content": "yo", "timestamp": "2026-01-01T10:00:00Z", "edited_timestamp": "2026-01-01T10:01:00Z",
+         "reactions": [{"emoji": {"id": None, "name": "x"}, "count": 2, "me": True}]},
+        {"id": "72", "author": ME, "content": "", "type": 3, "timestamp": "2026-01-01T10:02:00Z"}]}
+    known = reply["GET_CHANNEL"]
+    reply["GET_CHANNEL"] = lambda args: json.loads(json.dumps(talk)) if args["channel_id"] == "700" else known(args)
+    plugin.notify = lambda title, body="", app=None, **more: notes.append((title, body, more))
+    rpc.on_notification = plugin._notified
+    rpc.extras = {rpcmod.NOTIFS, rpcmod.MESSAGES}
+    rpc._event("NOTIFICATION_CREATE", {"channel_id": "700", "title": "Bob", "body": "yo", "message": {"id": "71", "author": BOB, "content": "yo"}})
+    await asyncio.gather(*plugin.meetings)
+    assert notes[-1][:2] == ("Bob", "yo") and notes[-1][2]["open"]["channel"] == "700" and notes[-1][2]["open"]["message"] == "71", notes[-1]
+    assert plugin.dms["700"]["name"] == "Bob" and (await plugin.storage.get("conversations"))["700"]["last"] == "71", plugin.dms
+    rpc._event("NOTIFICATION_CREATE", {"channel_id": "31", "title": "#x", "body": "", "message": {"id": "5", "guild_id": "9", "author": BOB}})
+    assert not plugin.meetings and "31" not in plugin.dms, "a server's channel is not a conversation"
+    reply["GET_GUILDS"] = {"guilds": [{"id": "9", "name": "Home"}]}
+    assert [g["value"] for g in json.loads((await plugin.list_guilds(Req(dm="1"))).text)] == ["@me", "9"]
+    assert [c["value"] for c in json.loads((await plugin.list_channels(Req(guild="@me", kind="voice"))).text)] == ["700"]
+    host.deck["pages"][0]["widgets"].append({"type": "discord.dms", "pinned": [{"value": "nonsense"}]})
+    await plugin.poll()
+    assert "700" in rpc.followed and [c["id"] for c in host.state["discord_dms"]] == ["700"], (rpc.followed, host.state["discord_dms"])
+    bob = host.state["discord_chat"]["700"]
+    assert bob["private"] and bob["name"] == "Bob" and [m["name"] for m in bob["call"]] == ["Bob"], bob
+    assert bob["messages"][0]["edited"] and bob["messages"][0]["reactions"] == [{"emoji": "x", "image": None, "count": 2, "me": True}] and bob["messages"][1]["text"], bob
+    seen = plugin.redact("discord_chat", host.state["discord_chat"])
+    assert seen["700"] == {"private": True, "hidden": True, "messages": []} and seen["t2"]["messages"] and plugin.redact("discord_dms", [1]) == []
+    rpc._event("MESSAGE_UPDATE", {"channel_id": "700", "message": {"id": "71", "content": "yo", "embeds": [{"title": "a link"}]}})
+    first = host.state["discord_chat"]["700"]["messages"][0]
+    assert first["author"] == "Bob" and first["embeds"][0]["title"] == "a link" and first["reactions"], first
+
+    assert plugin.redact("discord_chat", {"700": {"name": "Bob", "messages": [], "error": "x"}})["700"].get("name") is None, "not even when it can't be read"
+
+    def late(args):  # a message that comes in while the channel is read again
+        rpc._event("MESSAGE_CREATE", {"channel_id": "700", "message": {"id": "73", "author": BOB, "content": "new"}})
+        return json.loads(json.dumps(talk))
+    now, reply["GET_CHANNEL"] = reply["GET_CHANNEL"], late
+    await rpc.reread("700")
+    assert host.state["discord_chat"]["700"]["messages"][-1]["id"] == "73" and rpc.read_at["700"] == 0
+    reply["GET_CHANNEL"] = now
+    try:
+        await plugin.peek("123456")
+        raise AssertionError("read a channel nobody asked for")
+    except ValueError:
+        pass
+    await plugin.peek("700")
+    plugin.config["chat"] = False
+    await plugin.poll()
+    assert not rpc.followed and not host.state["discord_chat"] and not host.state["discord_dms"] and not pub()["messages"], "turned off, nothing is read"
+    plugin.config["chat"] = True
+    await plugin.poll()
+    assert "700" in rpc.followed
+
+    class Body(Req):
+        def __init__(self, **body):
+            super().__init__()
+            self.body = body
+
+        async def json(self):
+            return self.body
+    await plugin.act(Body(do="join", channel="700"))
+    assert ran[-1] == [{"do": "discord.join", "channel": "700"}], ran
+    host.deck["automations"] = []
+    for refused in ({"do": "join", "channel": "999"}, {"do": "screenshare", "source": "screen"}, {"do": "leave"}, {"do": "open_message", "channel": "../x"}):
+        try:
+            await plugin.act(Body(**refused))
+            raise AssertionError(refused)
+        except web.HTTPForbidden:
+            pass
+
+    # Sharing: a screen is asked what to share, anything else starts at once.
+    toggles = []
+    pmod = sys.modules[discord.Discord.__module__]
+    pmod.WINDOWS, pmod.SETTLE = True, 0.01
+    pmod.apps.running_apps = lambda: [{"name": "game", "process": "Game.exe", "exe": "g", "pid": 42}, {"name": "Discord", "process": "Discord.exe", "exe": "d", "pid": 1}]
+    reply["TOGGLE_SCREENSHARE"] = lambda args: toggles.append(args) or {}
+
+    async def pressed(device, **params):
+        token = pmod.devices.acting.set(device)
+        try:
+            return await plugin.screenshare(**params)
+        finally:
+            pmod.devices.acting.reset(token)
+    asks = await pressed("b:192.168.1.4")
+    assert asks["client"][0]["do"] == "flow.open" and asks["client"][0]["params"]["share"] == "ask" and not toggles, asks
+    await plugin.act(Body(do="screenshare", source="screen", key=asks["client"][0]["params"]["key"]))
+    assert ran[-1] == [{"do": "discord.screenshare", "source": "screen"}], ran[-1]
+    unattended = pmod.devices.unattended.set(True)
+    assert await pressed("b:192.168.1.4") is None and toggles == [{}], "an automation has no screen to ask"
+    pmod.devices.unattended.reset(unattended)
+    toggles.clear()
+    assert (await pressed("b:192.168.1.4", source="screen"))["client"][0]["params"]["share"] == "pc" and toggles == [{}]
+    assert await pressed("s:deck") is None and toggles == [{}, {}], "a Stream Deck can't show the choice"
+    assert [p["value"] for p in json.loads((await plugin.list_programs(SimpleNamespace(get=lambda *_: "control"))).text)] == ["Game.exe"]
+    toggles.clear()
+    assert (await pressed(None, source="program", program="game.exe"))["client"][0]["params"]["share"] == "pc"
+    assert toggles == [{"pid": 42}, {}], "Discord dropped a program it doesn't take for a game: its own window opens"
+    reply["TOGGLE_SCREENSHARE"] = lambda args: toggles.append(args) or rpc._event("SCREENSHARE_STATE_UPDATE", {"active": not rpc.state["sharing"], "pid": 42, "application": {"name": "Game"}}) or {}
+    toggles.clear()
+    assert await pressed(None, source="program", program="game.exe") is None and toggles == [{"pid": 42}] and pub()["sharing_app"] == "Game"
+    await pressed(None, source="ask")
+    assert not pub()["sharing"], "a press while sharing stops"
+    toggles.clear()
+    pmod.SETTLE = 0.1
+    first = asyncio.create_task(pressed(None, source="program", program="game.exe"))
+    await asyncio.sleep(0.02)
+    await pressed(None, source="program", program="closed.exe")
+    assert await first is None and toggles == [{"pid": 42}, {}] and not pub()["sharing"], "stopped at once, it doesn't start again"
+    try:
+        await pressed(None, source="program", program="closed.exe")
+        raise AssertionError("a closed program was shared")
+    except ValueError:
+        pass
     reply["SELECT_TEXT_CHANNEL"] = lambda args: {}
     await plugin.open_channel(channel="t2")
     assert calls[-1] == ("SELECT_TEXT_CHANNEL", "t2", None)

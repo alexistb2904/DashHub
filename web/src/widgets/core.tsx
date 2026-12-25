@@ -235,7 +235,7 @@ function Button({ w, data }: WidgetProps) {
 			onPress={() => {
 				const confirm = rule?.confirm ?? w.confirm ?? "none";
 				const done = run("tap", confirm);
-				if (meta?.active && !w.cycle && confirm === "none") guess(pathOf(meta.active, args), meta.select || !on, done);
+				if (meta?.active && meta.guess !== false && !w.cycle && confirm === "none") guess(pathOf(meta.active, args), meta.select || !on, done);
 			}}
 			onHold={onHold}
 			onOpenSlider={slider ? () => setShowSlider(true) : undefined}

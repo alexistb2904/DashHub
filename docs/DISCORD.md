@@ -28,31 +28,49 @@ Add these from the editor, or start from a ready-made page: **Discord voice**, *
 |---|---|
 | See who is in my voice channel and who is talking, and change each person's volume | **Voice channel** widget |
 | Mute my mic, deafen or leave the call | **Voice controls** widget, or a button |
-| Share my screen, or stop sharing | **Share screen** button |
+| Share a screen or a program, or stop sharing | **Share screen** button |
 | Turn my camera on or off | **Camera** button |
 | Play Discord's soundboard sounds | **Discord soundboard** widget, or a **Discord sound** button |
 | Read a text channel | **Channel messages** widget |
-| Get Discord's notifications on my screens | On by default, in **Extensions → Discord** |
+| Read my direct messages and groups, and join their calls | **Direct messages** widget |
+| Open a channel or a conversation in Discord | **Open conversation** button |
+| Get Discord's notifications on my screens | On by default, in **Extensions → Discord**. Tap one to read the conversation |
 | See who is in a server's voice channels and join one | **Server voice channels** widget |
 | Turn noise suppression, echo cancellation or the automatic mic level on or off | **Turn a voice option on or off** button |
 | Switch between my headset and my speakers, or change mic | **Change the mic or headset** button |
+| Set the mic sensitivity, or the left/right balance of each person | **Microphone settings** and **Call mixer** widgets. Turn on **Voice tuning widgets** in **Extensions → Discord** first |
 | Talk in push to talk without holding a key | **Talk** button: one press opens the mic, another closes it |
-| Invite someone to my call | **Discord invite** button: the link lasts a day. It arrives as a notification, and in the clipboard when the Clipboard extension is on |
-| Show a short text on my profile | **Discord status** button |
+| Invite someone to my call | **Discord invite** button. Choose when the link expires and how many people can use it. It arrives as a notification, and in the clipboard when the Clipboard extension is on |
+| Show what I'm doing on my profile, with a timer, a picture or links | **Discord status** button |
 
 The Voice controls widget can also show the camera and screen share keys. Turn them on in its settings.
 
 ### Screen share
 
-Join a voice channel, then press **Share screen**. If Discord detects a game, it shares the game at once. Otherwise Discord opens its window on the PC so you can pick what to share. The button stays lit while you share, and another press stops.
+Join a voice channel or a call, then press **Share screen**. On Windows, your screen asks what to share:
+
+- **A program:** if Discord recognizes it as a game, sharing starts at once, with the sound. For any other program, Discord opens its window on the PC and you finish there. To have a program recognized, add it in Discord under **Settings → Registered Games**.
+- **A screen or a window:** Discord opens its window on the PC. That's also where you choose whether to share the sound, because Discord doesn't let other apps choose it. If Discord sees a game running, it can share that game straight away.
+
+To skip the question, choose the program in the button's settings. The button lights up once Discord is really sharing, and another press stops.
 
 DashHub can't show what the other people in the call are sharing, because Discord doesn't give it to other apps.
+
+### Direct messages and groups
+
+Discord doesn't give other apps the list of your conversations. DashHub adds each one when it notifies you or when you're in its call, and remembers it. Keep **Show Discord notifications** on for that.
+
+To add a conversation yourself, turn on **Developer Mode** in Discord (**Settings → Advanced**), right-click the conversation and choose **Copy Channel ID**. Then paste the ID under **Pinned conversations** in the widget's settings.
+
+Tap a conversation to read its latest messages. If someone is in a call there, you can join it. Discord doesn't let other apps send messages, react or mark a conversation as read, so replying and answering a game invite happen in Discord. The widget opens the right conversation for you.
+
+If other people can see the screen, turn off **Show the last message** in the widget's settings. View-only screens never get this list or what's inside your conversations. Discord's notifications still show on every screen, with the start of the message, unless you turn them off.
 
 ### Soundboard
 
 You can use either or both:
 
-- The **Discord soundboard** widget plays Discord's sounds and your server's in your call. Discord's own limits still apply: its cooldown, Nitro for another server's sounds, and channels where the soundboard is off.
+- The **Discord soundboard** widget plays Discord's sounds and your server's in your call. Without Nitro, it shows Discord's own sounds and those of the server you're in, because Discord refuses the others. Discord's other limits still apply: its cooldown, and channels where the soundboard is off.
 - The **Soundboard** widget plays your own files, with or without Discord. Add sounds in **Extensions → Sound / Soundboard**. For your friends to hear them, they have to go through the microphone Discord listens to, with a virtual cable for example.
 
 ## When Discord asks again
@@ -81,13 +99,15 @@ Discord installed as Flatpak or Snap, or Vesktop, works too.
 
 ## Your privacy
 
-Your Client ID and your Discord login stay on your PC. DashHub talks to the Discord app on that PC, and asks only for the permissions of the features you use.
+Your Client ID and your Discord login stay on your PC. DashHub talks to the Discord app on that PC, and asks only for the permissions of the features you use. It contacts Discord's website for the login, and to check whether you have Nitro when you use the soundboard.
+
+DashHub keeps the name and picture of your conversations on the PC, never their messages.
 
 | Permission in Discord's window | Used for |
 |---|---|
-| `identify`, `rpc` | Connecting, the voice channel, mic, volumes, invites and the status |
+| `identify`, `rpc` | Connecting, the voice channel, mic, volumes, invites, the status, and checking whether you have Nitro |
 | `rpc.notifications.read` | Notifications |
-| `messages.read` | The Channel messages widget |
+| `messages.read` | The Channel messages and Direct messages widgets, and reading a conversation from its notification |
 | `rpc.voice.write` | Soundboard sounds and the Talk button |
 | `rpc.screenshare.read`, `rpc.screenshare.write` | The screen share button |
 | `rpc.video.read`, `rpc.video.write` | The camera button |

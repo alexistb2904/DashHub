@@ -5,6 +5,7 @@ import time
 import traceback
 from collections import deque
 
+from . import devices
 from .deck import checks
 from .hotkeys import KINDS as PRESSED, Hotkeys
 from .logic import resolve, test_all
@@ -166,11 +167,14 @@ class Automations:
         aid, name = auto.get("id"), auto.get("name") or auto.get("id")
         self.last[aid] = started = time.time()
         out = {"client": [], "errors": []}
+        token = devices.unattended.set(True)
         try:
             out = await self.host.run(auto.get("actions"))
         except Exception:
             out["errors"].append(traceback.format_exc(limit=2).strip().splitlines()[-1])
             print(f"Automation \"{name}\" failed:\n{traceback.format_exc()}", flush=True)
+        finally:
+            devices.unattended.reset(token)
         # Nobody waits on an automation's answer: what it asks of the screens (a page, a profile) goes to all of them.
         if out.get("client"):
             self.host.publish("client", out["client"])
