@@ -106,6 +106,7 @@ const NAMES = {
 	timer: "timer-line",
 	pulse: "pulse-line",
 	refresh: "refresh-line",
+	rotate: "clockwise-line",
 	swap: "swap-line",
 	stop: "stop-fill",
 	group: "group-line",

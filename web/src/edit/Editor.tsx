@@ -41,12 +41,16 @@ import { ExtensionUpdates } from "./ExtensionUpdates";
 import { FeedbackBadge } from "./FeedbackInbox";
 import { Fields, visibleFields } from "./Fields";
 import { Library } from "./Library";
+import { ScreenPick } from "./ScreenPick";
 import { condsText, Gestures, States } from "./Logic";
 import { autoLine } from "./machines";
 import {
 	addPage,
 	addToStack,
 	aimTile,
+	arrangePage,
+	canvas,
+	canvasIsPhone,
 	carried,
 	copied,
 	copyWidget,
@@ -71,9 +75,11 @@ import {
 	moveWidget,
 	mutate,
 	onSurface,
+	pageOn,
 	panels,
 	pasteWidget,
 	patchWidget,
+	placeWidget,
 	redo,
 	relayedMachines,
 	relayedOf,
@@ -205,9 +211,10 @@ const nameOf = (w: Widget) =>
 	allWidgets().find((m) => m.type === w.type)?.label ||
 	t("editor.extension_turned_off");
 
-function Stage({ page }: { page: Page }) {
+function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 	const keys = page.target === "streamdeck";
-	const frame = keys ? { w: page.cols * KEY + CASE * 2, h: page.rows * KEY + CASE * 2 } : HUB;
+	const frame = keys ? { w: page.cols * KEY + CASE * 2, h: page.rows * KEY + CASE * 2 } : (canvas.value ?? HUB);
+	const phone = !keys && canvasIsPhone();
 	const gap = keys ? 0 : 8,
 		step = stepOf(page);
 	const snap = (n: number) => Math.round(n / step) * step;
@@ -219,7 +226,7 @@ function Stage({ page }: { page: Page }) {
 
 	useLayoutEffect(() => {
 		const el = wrap.current!;
-		const fit = () => setScale(Math.max(0, Math.min(1.25, (el.clientWidth - 56) / frame.w, (el.clientHeight - (keys ? 250 : 96)) / frame.h)));
+		const fit = () => setScale(Math.max(0, Math.min(1.25, (el.clientWidth - 56) / frame.w, (el.clientHeight - (keys ? 250 : 150)) / frame.h)));
 		fit();
 		const observer = new ResizeObserver(fit);
 		observer.observe(el);
@@ -228,7 +235,9 @@ function Stage({ page }: { page: Page }) {
 
 	const spotAt = (px: number, py: number, wide: number, high: number) => {
 		const r = grid.current?.getBoundingClientRect();
-		if (!r || px < r.left || px > r.right || py < r.top || py > r.bottom) return null;
+		// A phone's page is taller than the frame that scrolls it.
+		const seen = grid.current?.parentElement?.getBoundingClientRect();
+		if (!r || !seen || px < r.left || px > r.right || py < Math.max(r.top, seen.top) || py > Math.min(r.bottom, seen.bottom)) return null;
 		const { w, h } = keySized(page, { w: wide, h: high });
 		const stepX = (r.width + gap * scale) / (page.cols * 2),
 			stepY = (r.height + gap * scale) / (page.rows * 2);
@@ -286,7 +295,7 @@ function Stage({ page }: { page: Page }) {
 			const g = live.current;
 			live.current = null;
 			setGhost(null);
-			if (g?.ok && (g.x !== w.x || g.y !== w.y || g.w !== w.w || g.h !== w.h)) patchWidget(w.id, { x: g.x, y: g.y, w: g.w, h: g.h });
+			if (g?.ok && (g.x !== w.x || g.y !== w.y || g.w !== w.w || g.h !== w.h)) placeWidget(w.id, { x: g.x, y: g.y, w: g.w, h: g.h });
 			else if (g && !g.ok) say(t("editor.that_spot_is_taken_or_goes"));
 		};
 		window.addEventListener("pointermove", onMove);
@@ -295,7 +304,7 @@ function Stage({ page }: { page: Page }) {
 
 	const tiles = (
 		<div
-			class={`grid ed-grid${keys ? " sd-grid" : ""}`}
+			class={`grid ed-grid${keys ? " sd-grid" : ""}${phone ? " stack" : ""}`}
 			ref={grid}
 			style={{ "--cols": page.cols * 2, "--rows": page.rows * 2 }}
 			onContextMenu={(e) => {
@@ -370,12 +379,19 @@ function Stage({ page }: { page: Page }) {
 					</button>
 				</p>
 			)}
+			{!keys && !!page.left?.length && (
+				<p class="stage-mirror" role="status">
+					<Icon name="alert" size={16} />
+					{t("editor.layout_no_room", { names: page.left.map(nameOf).join(", ") })}
+				</p>
+			)}
 			{!keys && linkInfo.value?.shown && (
 				<p class={`stage-mirror${editingServer ? " server" : ""}`} role="status">
 					<Icon name={editingServer ? "cloud" : "computer"} size={16} />
 					{mirrorNote(linkInfo.value)}
 				</p>
 			)}
+			{!keys && <ScreenPick page={deck.value!.pages.find((p) => p.id === page.id) ?? page} />}
 			<div
 				class={`hub-frame deck-tint${keys ? " sd-frame" : ""}`}
 				data-light={light.value ? "" : undefined}
@@ -392,8 +408,9 @@ function Stage({ page }: { page: Page }) {
 					</div>
 				) : (
 					<div
-						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}`}
-						style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
+						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}`}
+						data-side={canvas.value?.rail?.side ?? (phone ? "bottom" : "left")}
+						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? 60}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
 						<nav class="rail" aria-label={t("editor.pages")}>
 							{deck.value!.pages.map(
 								(p, i) =>
@@ -695,7 +712,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 		w.type === "button" ? (actionLabels.value.get(actionId) ?? actionMeta.value.get(actionId)?.label ?? t("editor.button")) : (meta?.label ?? t("editor.extension_turned_off"));
 	const tryBox = (patch: Partial<Widget>) => {
 		const box = { x: w.x, y: w.y, w: w.w, h: w.h, ...patch };
-		if (fits(page, box, w.id)) patchWidget(w.id, patch);
+		if (fits(page, box, w.id)) placeWidget(w.id, patch);
 		else say(t("editor.not_enough_room_there"));
 	};
 	return (
@@ -961,7 +978,7 @@ function PagePanel({ page }: { page: Page }) {
 	const resize = (patch: { cols?: number; rows?: number }) => {
 		const next = { cols: page.cols, rows: page.rows, ...patch };
 		if (page.widgets.some((w) => w.x + w.w > next.cols * 2 || w.y + w.h > next.rows * 2)) return say(t("editor.some_items_wouldnt_fit_move_them"));
-		set(next);
+		arrangePage((p) => Object.assign(p, next));
 	};
 	return (
 		<>
@@ -998,7 +1015,9 @@ function PagePanel({ page }: { page: Page }) {
 				<Section title={t("editor.grid")}>
 					<div class="steppers">
 						<Stepper label={t("editor.columns")} value={page.cols} min={2} max={12} text={String(page.cols)} onChange={(v) => resize({ cols: v })} />
-						<Stepper label={t("editor.rows")} value={page.rows} min={2} max={8} text={String(page.rows)} onChange={(v) => resize({ rows: v })} />
+						{!canvasIsPhone() && (
+							<Stepper label={t("editor.rows")} value={page.rows} min={2} max={canvas.value ? 12 : 8} text={String(page.rows)} onChange={(v) => resize({ rows: v })} />
+						)}
 					</div>
 					<span class="hint">{t("editor.how_many_buttons_fit_across_and")}</span>
 				</Section>
@@ -1305,14 +1324,15 @@ export function Editor() {
 				return;
 			}
 			if (!selected.value) return;
-			const page = currentPage();
-			const w = page && findWidget(deck.value!, selected.value);
+			const base = currentPage();
+			const page = base && pageOn(base);
+			const w = page?.widgets.find((x) => x.id === selected.value) ?? findWidget(deck.value!, selected.value);
 			if (!page || !w) return;
 			const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
 			if (step && page.widgets.includes(w)) {
 				e.preventDefault();
 				const box = { x: w.x + step[0] * stepOf(page), y: w.y + step[1] * stepOf(page), w: w.w, h: w.h };
-				if (!isDial(w) && fits(page, box, w.id)) patchWidget(w.id, { x: box.x, y: box.y });
+				if (!isDial(w) && fits(page, box, w.id)) placeWidget(w.id, { x: box.x, y: box.y });
 			} else if (e.key === "Delete") removeWidget(w.id);
 			else if (e.key === "Escape") selected.value = null;
 			else if (combo && key === "d") {
@@ -1394,9 +1414,9 @@ export function Editor() {
 	}
 	if (!d) return <Boot text={t("editor.loading_your_setup")} />;
 	if (dialog.value === "automations") return <AutomationStudio onClose={() => (dialog.value = null)} />;
-	const page = currentPage()!;
+	const page = pageOn(currentPage()!);
 	const setup = surface.value === "streamdeck" && !page.target;
-	const widget = setup ? undefined : findWidget(d, selected.value);
+	const widget = setup ? undefined : (page.widgets.find((w) => w.id === selected.value) ?? findWidget(d, selected.value));
 	const status = { saved: t("editor.saved"), saving: t("editor.saving"), error: t("editor.not_saved") }[saving.value];
 	const { left, right } = panels.value;
 	const tools: MenuItem[] = [

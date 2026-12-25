@@ -791,6 +791,7 @@ async def end_to_end(base):
                 assert state["pending"] is None and state["recent"][0]["result"] == "cancelled_server"
 
                 await relay_checks(device, owner, https, http, pinned, local_pc, cid, source, pc_data)
+                await layout_checks(device, owner, https, http, pinned, local_pc, cid, source)
                 await source_checks(device, owner, https, http, pinned, local_pc, cid, source, pc_data, pc)
 
                 server.stop()
@@ -1096,6 +1097,59 @@ async def relay_checks(device, owner, https, http, pinned, local_pc, cid, source
     await device.put(f"{https}/api/admin/hosting/pcs/{cid}/grants", json={"grants": {"show": True}}, ssl=pinned)
 
 
+async def layout_checks(device, owner, https, http, pinned, local_pc, cid, source):
+    """The places of the widgets on one screen, across a server and a PC that both edit the pages and both have screens."""
+    tablet, hidden = f"b:{source}", "c:10.9.9.9@l"
+    await owner.put(f"{local_pc}/api/admin/link/pages", json={"pages": "server"})
+    grant = lambda grants: device.put(f"{https}/api/admin/hosting/pcs/{cid}/grants", json={"grants": grants}, ssl=pinned)  # noqa: E731
+    theirs = lambda: live(owner, local_pc, params={"deck": "server"})  # noqa: E731
+    base, _ = await live(device, https, ssl=pinned)
+    wid = base["pages"][0]["widgets"][0]["id"]
+    places = lambda x: {"cols": 8, "rows": 5, "at": {wid: [x, 0, 2, 2]}}  # noqa: E731
+    layouts = {f"{tablet}@l": places(1), f"{cid}/pc@l": places(2), hidden: places(3), "1280x800": places(4), f"11112222/{tablet}@l": places(5)}
+    r = await device.put(f"{https}/api/admin/deck", json={**base, "pages": [{**base["pages"][0], "layouts": layouts}, *base["pages"][1:]]}, ssl=pinned)
+    assert r.status == 200, await r.text()
+
+    seen, _ = await live(device, http)
+    assert seen["layout_key"] == tablet and set(seen["pages"][0]["layouts"]) == {f"{tablet}@l", "1280x800"}, "a screen gets its own places"
+    assert "10.9.9.9" not in json.dumps(seen), "and never the address of another screen"
+
+    async def on_pc():
+        cfg, _ = await live(owner, local_pc)
+        return cfg["layout_key"] == f"{cid}/pc" and f"{cid}/pc@l" in (cfg["pages"][0].get("layouts") or {})
+    await until(on_pc, 10, "the PC's own window to get its places in the server's pages")
+
+    r = await device.post(f"{http}/api/screen", json={"page": seen["pages"][0]["id"], "profile": None, "asleep": False, "size": [800, 1280, 2]})
+    assert r.status == 200, await r.text()
+
+    async def sized(ask, name):
+        found = await (await ask).json()
+        return next((d["sizes"].get("p") for d in found if d["id"] == name), None) == [800, 1280, 2]
+    assert await sized(device.get(f"{https}/api/admin/canvases", ssl=pinned), tablet)
+    await until(lambda: sized(owner.get(f"{local_pc}/api/admin/canvases", params={"deck": "server"}), tablet), 15, "the PC to learn the size of a server's screen")
+
+    assert (await grant({"see_devices": False})).status == 200
+
+    async def blind():
+        cfg, _ = await theirs()
+        return "10.9.9.9" not in json.dumps(cfg) and cfg
+    cfg = await until(blind, 10, "the addresses to leave a PC that may not see the devices")
+    assert set(cfg["pages"][0]["layouts"]) == {f"{cid}/pc@l", "1280x800"}, cfg["pages"][0]["layouts"]
+    cfg["pages"][0]["layouts"] = {f"{cid}/pc@l": places(6)}
+    for _ in range(2):
+        r = await owner.put(f"{local_pc}/api/admin/deck", params={"deck": "server"}, json=cfg)
+        assert r.status == 200, await r.text()
+        cfg["rev"] = (await r.json())["rev"]
+    kept = (await live(device, https, ssl=pinned))[0]["pages"][0]["layouts"]
+    assert kept == {f"{tablet}@l": places(1), f"{cid}/pc@l": places(6), hidden: places(3), f"11112222/{tablet}@l": places(5)}, "a PC changes its own and loses none of the others"
+    assert (await grant({"see_devices": True})).status == 200
+
+    async def sees_again():
+        cfg, _ = await theirs()
+        return hidden in cfg["pages"][0]["layouts"]
+    await until(sees_again, 10, "the right to bring the places back")
+
+
 async def source_checks(device, owner, https, http, pinned, local_pc, cid, source, pc_data, pc):
     """A screen of the server set to show the PC's pages first: it takes them while the PC is on, and the server's otherwise."""
     tablet = f"b:{source}"
@@ -1109,7 +1163,8 @@ async def source_checks(device, owner, https, http, pinned, local_pc, cid, sourc
 
     mine, _ = await live(owner, local_pc, params={"deck": "pc"})
     button = {"id": "own-button", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, "label": "Own", "actions": [{"do": "echo.touch", "text": "du-serveur"}]}
-    page = {"id": "own-page", "name": "Bureau du PC", "icon": "grid", "cols": 8, "rows": 5, "widgets": [button]}
+    page = {"id": "own-page", "name": "Bureau du PC", "icon": "grid", "cols": 8, "rows": 5, "widgets": [button],
+            "layouts": {f"{name}@l": {"cols": 8, "rows": 5, "at": {"own-button": [4, 4, 2, 2]}} for name in (f"server/{tablet}", tablet, "server/c:10.9.9.9")}}
     r = await owner.put(f"{local_pc}/api/admin/deck", json={**mine, "pages": [page, *mine["pages"]]})
     assert r.status == 200, await r.text()
     assert (await device.post(f"{http}/api/press/own-button")).status == 404, "the server has no such tile"
@@ -1134,6 +1189,7 @@ async def source_checks(device, owner, https, http, pinned, local_pc, cid, sourc
         await owner.put(f"{local_pc}/api/admin/link/permissions", json={"permissions": {**rights, "pages": True}})
         deck = await asyncio.wait_for(switched(stream, f"pc:{cid}"), 20)
         assert deck["pages"][0]["id"] == "own-page" and deck["machine"]["auto"] == f"pc:{cid}", "pushed to the open screen, with no reload"
+        assert deck["layout_key"] == f"server/{tablet}" and list(deck["pages"][0]["layouts"]) == [f"server/{tablet}@l"], "with the places the PC keeps for it"
 
         manifest = await (await device.get(f"{http}/api/manifest")).json()
         ids = {p["id"] for p in manifest["plugins"]}

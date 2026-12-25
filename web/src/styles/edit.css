@@ -377,7 +377,7 @@ button.save:hover {
 
 .hub {
 	display: grid;
-	grid-template-columns: 60px minmax(0, 1fr);
+	grid-template-columns: var(--rail, 60px) minmax(0, 1fr);
 	overflow: hidden;
 	border-radius: calc(18px / var(--k, 1));
 	background: var(--ground);
@@ -401,6 +401,41 @@ button.save:hover {
 .stage-mirror > .icon {
 	flex: none;
 	color: var(--accent-hi);
+}
+
+.stage-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	width: 100%;
+	max-width: 1280px;
+}
+.stage-bar > .select {
+	flex: 0 0 220px;
+}
+.stage-scope {
+	flex: 1;
+	min-width: 160px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+.screen-size {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+}
+.screen-size > .screen-num {
+	width: 76px;
+	text-align: center;
+}
+
+.ed-grid.stack {
+	display: grid;
+	gap: 8px;
+	grid-template-rows: repeat(var(--rows), calc((var(--page-w) - var(--rail-x, 0px) - 24px - (var(--cols) - 1) * 8px) / var(--cols)));
 }
 
 .stage-note {
@@ -10032,6 +10067,10 @@ button.sm-key:active {
 	left: anchor(left);
 	width: max-content;
 	min-width: 220px;
+}
+
+.ed-menu .select-opt .select-hint {
+	max-width: none;
 }
 .select-pop.ed-menu.up {
 	top: auto;

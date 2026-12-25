@@ -85,7 +85,11 @@ async def sync(req):
     if uid is None:
         return reply({"error": "not_paired"}, 401)
     body = await json_body(req)
+    known = service.wifi_devices().get(req.remote) == uid
     result = service.sync(uid, body, _link(req), req.remote)
+    if not known and service.wifi_devices().get(req.remote) == uid and (host := req.app.get("host")):
+        # Its page may have opened before this check-in said which phone it is: the layouts are kept by phone.
+        host.publish("deck", host.deck, {req.remote})
     # A waiting device gets nothing new now: hold the answer until the PC changes something for it.
     if integer(body.get("wait"), 1, 60) and result["revision"] == body.get("ack") and "action" not in result:
         await service.wait(uid, body["wait"])

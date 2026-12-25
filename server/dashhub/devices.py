@@ -39,6 +39,7 @@ SCREEN = re.compile(r"[cab]:[\w.:%-]{1,80}")
 # No address or name of a real screen holds an underscore, so none can pass for it.
 SERVER_SCREEN = "b:_server"
 MAX = 120
+SIDES = ("p", "l")
 MAX_SOURCES = 8
 
 
@@ -53,6 +54,94 @@ def for_ip(app, ip):
     if uid:
         return f"a:{uid}"
     return f"b:{ip}"
+
+
+def clean_size(size):
+    """The room a screen draws in, in CSS pixels, and its pixel density."""
+    if not isinstance(size, list) or len(size) != 3 or any(isinstance(n, bool) or not isinstance(n, (int, float)) for n in size):
+        return None
+    w, h, density = size
+    return [round(w), round(h), round(density, 3)] if 100 <= w <= 16000 and 100 <= h <= 16000 and 0.1 <= density <= 10 else None
+
+
+def clean_sizes(sizes):
+    known = {side: size for side in SIDES if (size := clean_size(sizes.get(side)))} if isinstance(sizes, dict) else {}
+    return {**known, "now": sizes["now"] if sizes.get("now") in known else next(iter(known))} if known else {}
+
+
+class Sizes:
+    """The size each screen last reported, held upright and on its side, kept so a screen that is off can still be edited for."""
+
+    def __init__(self, path):
+        self.path = path
+        stored = read_json(path, {})
+        self.map = {k: v for k, s in (stored if isinstance(stored, dict) else {}).items() if (v := clean_sizes(s))}
+
+    def get(self, device):
+        return self.map.get(device) or {}
+
+    def learn(self, device, size):
+        size = clean_size(size)
+        if size is None:
+            return
+        side = "p" if size[1] >= size[0] else "l"
+        known = self.get(device)
+        if known.get(side) == size and known.get("now") == side:
+            return
+        self.map[device] = {**self.map.pop(device, {}), side: size, "now": side}
+        for old in list(self.map)[:-MAX]:
+            del self.map[old]
+        write_json(self.path, self.map)
+
+    def rename(self, old, new):
+        if old in self.map:
+            self.map[new] = self.map.pop(old)
+            write_json(self.path, self.map)
+
+
+def layout_name(app, ip):
+    """What a screen is called in the layouts of this machine's pages. A phone is itself over USB too."""
+    companion = app.get("companion")
+    usb = next((uid for uid, live in companion.live.items() if live.get("link") and live["link"] == ip), None) if companion else None
+    return f"a:{usb}" if usb else for_ip(app, ip) or "pc"
+
+
+def canvases(app, theirs=False):
+    """The screens that can show the pages being edited, each with the name its layouts are kept by in those pages.
+    `theirs` is the server's pages, edited from a linked PC."""
+    from .routes.base import screen_of
+
+    settings, sizes, hub, client = app["settings"], app["sizes"], app.get("link_hub"), app.get("link_client")
+    linked = client is not None and client.linked
+    cid = client.config.get("id") if linked else None
+    mirror = getattr(app["host"], "mirror", None)
+    out = []
+
+    def here(device):
+        return bool(mirror and mirror.serves(device)) == theirs
+
+    def add(d, prefix="", owner=""):
+        if SCREEN.fullmatch(d["id"]):
+            out.append({"id": prefix + d["id"], "name": d["name"], "kind": d["kind"], "owner": owner, "sizes": d.get("sizes") or {},
+                        **({"rail": rail} if not owner and (rail := {k: s[k] for k in ("side", "size") if (s := screen_of(settings, d.get("ip")) or {}).get(k)}) else {})})
+
+    if sizes.get("pc") and here(None):
+        out.append({"id": f"{cid}/pc" if theirs else "pc", "name": "", "kind": "pc", "owner": "", "sizes": sizes.get("pc")})
+    for d in listed(app):
+        if here(d["id"]):
+            add(d, f"{cid}/" if theirs else "")
+    view = hub.overview() if hub else (client.overview or {}) if linked else {}
+    if hub or theirs:
+        for pc in view.get("pcs") or []:
+            for d in pc.get("devices") or [] if pc["id"] != cid else []:
+                if d.get("pages") == "server":
+                    add(d, f"{pc['id']}/", pc.get("name") or "PC")
+    if linked:
+        server = view.get("server") or {}
+        for d in server.get("devices") or []:
+            if theirs or cid in (d.get("sources") or []):
+                add(d, "" if theirs else "server/", server.get("name") or "DashHub Server")
+    return out
 
 
 def listed(app):
@@ -88,7 +177,8 @@ def listed(app):
     if isinstance(info, dict) and info.get("serial"):
         out.append({"id": f"s:{info['serial']}", "kind": "streamdeck", "name": info.get("name") or "Stream Deck",
                     "can": "control", "online": True})
-    return out[:MAX]
+    sizes = app.get("sizes")
+    return [{**d, "sizes": known} if sizes and (known := sizes.get(d["id"])) else d for d in out[:MAX]]
 
 
 def clean_list(devices):
@@ -101,7 +191,8 @@ def clean_list(devices):
                     **({"ip": str(d["ip"])[:80]} if isinstance(d.get("ip"), str) and d["ip"] else {}),
                     "can": d.get("can") if d.get("can") in ("view", "control") else "view",
                     "online": d["online"] if isinstance(d.get("online"), bool) else None,
-                    **({"pages": d["pages"]} if d.get("pages") in ("server", "pc") else {})})
+                    **({"pages": d["pages"]} if d.get("pages") in ("server", "pc") else {}),
+                    **({"sizes": sizes} if (sizes := clean_sizes(d.get("sizes"))) else {})})
         if len(out) >= MAX:
             break
     return out
@@ -254,6 +345,7 @@ def screen_cookie(settings):
 def move(app, field, old, new, only=None):
     """Gives a device of the list its new address, with its rights and everything else kept under the old one. `only` names
     the one browser that moves, when others still use the old address."""
+    from . import deck
     from .paths import save_settings
 
     settings = app["settings"]
@@ -269,6 +361,11 @@ def move(app, field, old, new, only=None):
     app["refused"].pop(new, None)
     kind = "c" if field == "casts" else "b"
     before, after = f"{kind}:{old}", f"{kind}:{new}"
+    if "sizes" in app:
+        app["sizes"].rename(before, after)
+    # shortcut: a linked PC is not told when a screen of the server moves, so the places its pages keep for it stay under the old address.
+    if moved := deck.move_layouts(app["host"].deck, before, after):
+        app["host"].set_deck(moved)
     if "link_hub" in app:
         hub = app["link_hub"]
         for store in (hub.rules, hub.partners, hub.sources):

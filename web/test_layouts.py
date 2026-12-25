@@ -1,0 +1,186 @@
+# A page arranged for one screen: size reported by the screen, preview, own layout, rotation, sync. Needs web/dist (pnpm build) and Playwright.
+# DASHHUB_TEST_SCREENSHOTS=<dir> saves pictures.
+import json
+import os
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+from test_ui import free_port, start
+
+SHOTS = os.environ.get("DASHHUB_TEST_SCREENSHOTS")
+WIDGETS = [
+    {"id": "clock", "type": "clock", "x": 0, "y": 0, "w": 8, "h": 4},
+    {"id": "one", "type": "button", "label": "One", "icon": "star", "x": 8, "y": 0, "w": 4, "h": 4, "actions": []},
+    {"id": "two", "type": "button", "label": "Two", "icon": "mic", "x": 12, "y": 0, "w": 4, "h": 4, "actions": []},
+]
+
+OLD = {"cols": 8, "rows": 8, "at": {"clock": [0, 0, 16, 8], "one": [0, 8, 16, 4], "two": [0, 12, 16, 4]}}
+
+
+def shot(page, name):
+    if SHOTS:
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(Path(SHOTS) / f"layouts-{name}.png"))
+
+
+def pick(page, name):
+    page.locator(".stage-bar .select-btn").click()
+    page.locator(".stage-bar .select-opt").filter(has_text=name).first.click()
+
+
+def drag(page, widget, dx, dy):
+    box = page.locator(f'[data-widget="{widget}"]').bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + dx / 2, y + dy / 2, steps=4)
+    page.mouse.move(x + dx, y + dy, steps=4)
+    page.mouse.up()
+
+
+def saved(page):
+    page.wait_for_timeout(500)
+    expect(page.locator(".ed-top .save.saved")).to_be_visible()
+
+
+def deck(data):
+    return json.loads((data / "deck.json").read_text("utf-8"))["pages"][0]
+
+
+def place(page, widget):
+    return page.locator(f'.tile[data-id="{widget}"]').evaluate("e => [e.style.gridColumn, e.style.gridRow]")
+
+
+def ratio(page):
+    box = page.locator(".hub-frame").bounding_box()
+    return box["width"] / box["height"]
+
+
+def main():
+    data, port = Path(tempfile.mkdtemp()), free_port()
+    (data / "deck.json").write_text(json.dumps({"pages": [{"id": "home", "name": "Home", "icon": "home", "cols": 8, "rows": 5, "widgets": WIDGETS, "layouts": {"b:192.168.9.9@p": OLD}}]}))
+    server = start(data, port)
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            errors = []
+
+            def opened(width, height, path, scale=1):
+                page = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=scale, locale="en-US").new_page()
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.goto(base + path)
+                return page
+
+            screen = opened(800, 1280, "/?screen", 2)
+            screen.wait_for_selector('.tile[data-id="one"]')
+            screen.wait_for_timeout(1200)
+            assert json.loads((data / "screen_sizes.json").read_text())["pc"]["p"] == [800, 1280, 2]
+            before = place(screen, "one")
+
+            edit = opened(1680, 940, "/edit")
+            edit.wait_for_selector(".stage-bar")
+            assert abs(ratio(edit) - 1024 / 600) < 0.01
+            pick(edit, "This computer")
+            assert abs(ratio(edit) - 800 / 1280) < 0.01
+            expect(edit.locator(".stage-bar .btn.small")).to_have_count(0)
+            shot(edit, "follows")
+            drag(edit, "one", 0, 300)
+            expect(edit.locator(".stage-bar .btn.small")).to_be_visible()
+            saved(edit)
+            shot(edit, "own")
+            page = deck(data)
+            assert [w["y"] for w in page["widgets"]] == [0, 0, 0], "the page itself did not move"
+            assert set(page["layouts"]) == {"b:192.168.9.9@p", "pc@p"} and page["layouts"]["pc@p"]["at"]["one"][1] > 0
+            screen.wait_for_timeout(300)
+            assert place(screen, "one") != before, "the screen shows its own layout at once"
+            shot(screen, "screen")
+
+            screen.set_viewport_size({"width": 1280, "height": 800})
+            screen.wait_for_timeout(300)
+            assert place(screen, "one") == before, "held the other way, the screen follows the page"
+            screen.set_viewport_size({"width": 800, "height": 1280})
+            edit.get_by_label("Turn the screen").click()
+            assert ratio(edit) > 1
+            expect(edit.locator(".stage-bar .btn.small")).to_have_count(0)
+            edit.get_by_label("Turn the screen").click()
+
+            pick(edit, "All screens")
+            drag(edit, "two", 0, 200)
+            saved(edit)
+            assert deck(data)["widgets"][2]["y"] > 0 and deck(data)["layouts"]["pc@p"]["at"]["two"][1] == 0, "a screen with its own layout does not follow"
+
+            pick(edit, "This computer")
+            edit.locator(".stage-bar .btn.small").click()
+            saved(edit)
+            assert list(deck(data)["layouts"]) == ["b:192.168.9.9@p"]
+            screen.wait_for_timeout(300)
+            assert place(screen, "one") == before
+            edit.keyboard.press("Control+z")
+            saved(edit)
+            assert "pc@p" in deck(data)["layouts"], "Ctrl+Z brings the layout back"
+
+            edit.locator(".screen-take").click()
+            shot(edit, "take")
+            edit.get_by_role("menuitem").filter(has_text="192.168.9.9").click()
+            saved(edit)
+            after = deck(data)["layouts"]
+            assert after["pc@p"] == OLD and after["b:192.168.9.9@p"] == OLD and "pc@l" not in after, "the places of a screen that is gone, given by hand"
+            screen.wait_for_timeout(300)
+            assert place(screen, "one") == ["1 / span 16", "9 / span 4"]
+            edit.keyboard.press("Control+z")
+            saved(edit)
+            assert deck(data)["layouts"]["pc@p"] != OLD
+
+            start_at = edit.get_by_text("Empty button", exact=True).bounding_box()
+            frame = edit.locator(".hub-frame").bounding_box()
+            edit.mouse.move(start_at["x"] + 10, start_at["y"] + 8)
+            edit.mouse.down()
+            edit.mouse.move(frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 2, steps=6)
+            edit.mouse.move(frame["x"] + frame["width"] * 0.3, frame["y"] + frame["height"] * 0.9, steps=6)
+            edit.mouse.up()
+            saved(edit)
+            now = deck(data)
+            new = next(w for w in now["widgets"] if w["id"] not in ("clock", "one", "two"))
+            assert now["layouts"]["pc@p"]["at"][new["id"]][1] >= 7, "dropped where it was let go on this screen"
+            screen.wait_for_timeout(300)
+            assert screen.locator(f'.tile[data-id="{new["id"]}"]').is_visible()
+            edit.keyboard.press("Delete")
+            saved(edit)
+            assert new["id"] not in deck(data)["layouts"]["pc@p"]["at"], "deleted everywhere"
+
+            phone = opened(360, 800, "/?screen", 3)
+            phone.wait_for_selector('.grid.stack .tile[data-id="one"]')
+            stacked = place(phone, "one")
+            pick(edit, "1080 × 2400")
+            expect(edit.locator(".hub.phone .ed-grid.stack")).to_be_visible()
+            shot(edit, "phone")
+            size = lambda pg, w, q: pg.locator(q.format(w)).evaluate(
+                "e => { const g = e.parentElement, own = e.offsetParent === g; return [e.offsetLeft - (own ? 0 : g.offsetLeft), e.offsetTop - (own ? 0 : g.offsetTop), e.offsetWidth, e.offsetHeight]; }")
+            for w in ("clock", "one", "two"):
+                here, there = size(edit, w, '[data-widget="{}"]'), size(phone, w, '.tile[data-id="{}"]')
+                assert here == there, f"the preview is what the phone draws: {w} {here} {there}"
+            box = edit.locator('[data-widget="one"]').bounding_box()
+            drag(edit, "one", 0, box["height"] * 1.6)
+            saved(edit)
+            assert deck(data)["layouts"]["360x800"]["scroll"] is True
+            phone.wait_for_timeout(300)
+            assert place(phone, "one") != stacked, "a layout kept by size reaches every screen of that size"
+            shot(phone, "phone-screen")
+
+            pick(edit, "Custom size")
+            edit.get_by_label("Width in pixels").fill("1600")
+            edit.get_by_label("Width in pixels").press("Enter")
+            assert abs(ratio(edit) - 2) < 0.01
+            shot(edit, "custom")
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.kill()
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

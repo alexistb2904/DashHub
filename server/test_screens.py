@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 
 from aiohttp import web  # noqa: E402
 
-from dashhub import screens  # noqa: E402
+from dashhub import devices, screens  # noqa: E402
 from dashhub.builtin.flow import Flow  # noqa: E402
 from dashhub.host import Host as RealHost  # noqa: E402
 from dashhub.web import screen_report  # noqa: E402
@@ -95,7 +95,7 @@ def request(remote, body):
         if body is ValueError:
             raise ValueError("not json")
         return body
-    app = {"host": Host(), "screens_seen": {}, "settings": {"casts": [], "clients": [{"ip": "10.0.0.5", "name": "Desk", "can": "view"}]}}
+    app = {"host": Host(), "screens_seen": {}, "sizes": devices.Sizes(Path(tempfile.mkdtemp()) / "sizes.json"), "settings": {"casts": [], "clients": [{"ip": "10.0.0.5", "name": "Desk", "can": "view"}]}}
     return SimpleNamespace(app=app, remote=remote, headers={}, json=json)
 
 

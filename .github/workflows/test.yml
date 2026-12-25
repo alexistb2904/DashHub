@@ -86,11 +86,12 @@ jobs:
                   node --test web/tests/groups.test.mjs
                   node --test web/tests/covers.test.mjs
                   node --test web/tests/idle.test.mjs
+                  node --test web/tests/layout.test.mjs
                   node --test web/tests/displayFailover.test.mjs
                   node --test web/tests/theme.test.mjs
                   node --test web/tests/looks.test.mjs
                   node --test web/tests/htmlManifest.test.mjs
-                  python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_dynamic_lyrics.py
+                  python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_layouts.py web/test_dynamic_lyrics.py
 
             - name: Clip engine (Windows)
               if: runner.os == 'Windows'

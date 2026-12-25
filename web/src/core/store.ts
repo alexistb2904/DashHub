@@ -1,3 +1,4 @@
+import type { Layout as Places } from "../deck/layout";
 import { computed, effect, signal, type Signal } from "@preact/signals";
 import type { ComponentType } from "preact";
 import { DisplayFailover, probeBackup } from "./displayFailover";
@@ -25,7 +26,7 @@ export type Rule = {
 	confirm?: "none" | "tap";
 };
 export type Widget = { id: string; type: string; x: number; y: number; w: number; h: number; machine?: string; [key: string]: any };
-export type Page = { id: string; name: string; icon: string; cols: number; rows: number; widgets: Widget[]; requires?: string; target?: "streamdeck"; machine?: string };
+export type Page = { id: string; name: string; icon: string; cols: number; rows: number; widgets: Widget[]; requires?: string; target?: "streamdeck"; machine?: string; layouts?: Record<string, Places> };
 export type Sequence = { id: string; name: string; actions: Action[] };
 export type ApiSource = {
 	id: string;
@@ -62,6 +63,8 @@ export type Deck = {
 	sounds?: Record<string, string>;
 	screen?: Rail & { show?: string; saver?: Saver };
 	machine?: MachineInfo;
+	/** What this screen is called in the layouts of the pages. */
+	layout_key?: string;
 	streamdeck?: { model: string; cols: number; rows: number; dials?: number; brightness: number };
 };
 export type Saver = "dim" | "clock" | "photos" | "page" | "black";
@@ -287,6 +290,12 @@ export function openProfile() {
 	pageIndex.value = landingPage(shownPages.value, deck.value?.profiles ?? [], effectiveProfile.value);
 }
 export const editing = signal(false);
+export const viewport = signal([innerWidth, innerHeight]);
+addEventListener("resize", () => {
+	// A phone's own keyboard takes the bottom of the page: the screen has not changed.
+	if (innerWidth === viewport.value[0] && document.activeElement?.matches("input, textarea")) return;
+	viewport.value = [innerWidth, innerHeight];
+});
 export const sheet = signal<Sheet | null>(null);
 export const ambient = signal<string | null>(null);
 /** What this screen may do: the PC itself is "admin", a Cast device or allowed device "control" or "view". */
@@ -890,7 +899,7 @@ function tellScreen() {
 		const pages = shownPages.value,
 			page = pages[Math.min(pageIndex.value, pages.length - 1)];
 		if (!page) return;
-		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value, unseen: unseen.value, tab: TAB });
+		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value, unseen: unseen.value, tab: TAB, size: self === top ? [...viewport.value, devicePixelRatio] : undefined });
 		clearTimeout(timer);
 		timer = window.setTimeout(tell, resting && !unseen.value ? 0 : 300);
 	});

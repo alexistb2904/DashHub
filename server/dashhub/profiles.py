@@ -174,6 +174,7 @@ def export(cfg, host, profile_id=None):
     chosen = copy.deepcopy([s for s in cfg.get("sequences", []) if s["id"] in wanted])
     needs = set()
     for page in pages:
+        page.pop("layouts", None)
         page["widgets"] = [activity_share(w, export=True) for w in page["widgets"]]
         for widget in tiles.of(page):
             if "." in widget.get("type", ""):
@@ -323,6 +324,7 @@ def apply(cfg, data, host):
     for page in pages:
         page["id"] = new_id()
         page_ids.append(page["id"])
+        page.pop("layouts", None)
         page["widgets"] = [w for w in page.get("widgets") or [] if isinstance(w, dict)]
         for w in tiles.of(page):
             w["id"] = new_id()

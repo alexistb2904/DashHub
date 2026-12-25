@@ -117,6 +117,13 @@ async def events(req):
         machine = hub.shown[source]["machine"] if source else None
         return hub.shown[source]["deck"] if source else host.deck if mine else host.deck_for(device)
 
+    def screen_name():
+        """What this screen is called in the layouts of the pages it shows, which another machine may keep."""
+        name = devices.layout_name(req.app, req.remote)
+        if source:
+            return f"server/{name}"
+        return f"{mirror.client.config.get('id')}/{name}" if wants_server or (mirror and mirror.serves(device)) else name
+
     def state_now(see, commands):
         return hub.page_readings(source, see == "view" or not commands) if source else host.visible(host.state, see, commands)
 
@@ -139,7 +146,7 @@ async def events(req):
         first = deck_now()
         now = state_now(req["see"], req["commands"])
         sent = set(now)
-        await resp.write((_sse("deck", _screen_deck(first, req["role"], req, rev_now(), machine)) if first is not None else b"") + _sse("state", now))
+        await resp.write((_sse("deck", _screen_deck(first, req["role"], req, rev_now(), machine, screen_name())) if first is not None else b"") + _sse("state", now))
         held = None
         while True:
             delay = next_sync - loop.time()
@@ -180,7 +187,7 @@ async def events(req):
                 if source:
                     continue
                 data = host.visible(data, see, commands)
-            visible = (_screen_deck(data, see, req, rev_now(), machine) if event == "deck" else host.notice(data, commands) if event == "notify" else data)
+            visible = (_screen_deck(data, see, req, rev_now(), machine, screen_name()) if event == "deck" else host.notice(data, commands) if event == "notify" else data)
             if event == "state":
                 sent |= visible.keys()
             if visible or event != "state":
@@ -222,18 +229,18 @@ def _machines(req):
     return {"me": host.me, "auto": host.auto_of(devices.for_ip(req.app, req.remote)), "bound": sorted(host.bound())}
 
 
-def _screen_deck(cfg, role, req, rev=None, machine=None):
+def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     """A screen only needs the result of an API request: its headers and body may hold a key, so only the PC sees them."""
     machine = machine or _machines(req)
     if role == "admin":
-        return {**cfg, **({"machine": machine} if machine else {}), "rev": rev}
-    out = dict(cfg, **({"machine": machine} if machine else {}))
+        return {**cfg, **({"machine": machine} if machine else {}), "layout_key": name, "rev": rev}
+    out = dict(cfg, **({"machine": machine} if machine else {}), layout_key=name)
     if cfg.get("apis"):
         out["apis"] = [{k: src[k] for k in ("id", "name", "every", "open", "enabled") if k in src} for src in cfg["apis"]]
     from .profiles import activity_share
 
     shared = _activity_shared(req)
-    out["pages"] = [{**page, "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
+    out["pages"] = [{**deck.only_layouts(page, lambda key: key.rpartition("@")[0] == name), "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
     screen = screen_of(req.app["settings"], req.remote) or {}
     out["screen"] = {k: screen[k] for k in ("side", "size", "show", "saver") if screen.get(k)}
     return out
@@ -412,6 +419,7 @@ async def screen_report(req):
 
     name = known_names(req.app, [req.remote]).get(req.remote) if device else "this_pc"
     screens.report(host, req.app["screens_seen"], device or "pc", name or device, entry)
+    req.app["sizes"].learn(devices.layout_name(req.app, req.remote), body.get("size"))
     host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True)
     return web.json_response({"ok": True})
 
@@ -757,6 +765,7 @@ def make_app(settings, managed=False):
     app["automations"] = app["host"].automations = Automations(app["host"])
     app["streamdeck"] = app["host"].streamdeck = StreamDecks(app["host"])
     app["known"] = devices.Known(app["host"].data / "known_devices.json")
+    app["sizes"] = devices.Sizes(app["host"].data / "screen_sizes.json")
     app["claims"] = {}
     app["host"].known = app["known"]
     app["beacon"] = Beacon()

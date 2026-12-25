@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { KeyboardLayer } from "../core/keyboard";
@@ -44,6 +44,7 @@ import {
 	sheet,
 	shownPages,
 	live as state,
+	viewport,
 	systemOf,
 	textInk,
 	toast,
@@ -57,6 +58,7 @@ import { Approval } from "../widgets/Approval";
 import { LinkLayer, useClock } from "./Link";
 import { SaverFace } from "./Saver";
 import { saverAt } from "./idle";
+import { laid, layoutKey, sideOf } from "./layout";
 import { stack, STACK_COLS } from "./stack";
 
 const companionQuery = new URLSearchParams(location.search);
@@ -272,10 +274,15 @@ export function Missing({ type }: { type: string }) {
 	);
 }
 
-export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) {
-	const stacked = phone.value && !editing.value;
+export function PageGrid({ page: given, live = true }: { page: Page; live?: boolean }) {
+	const [width, height] = viewport.value;
+	const key = editing.value ? undefined : layoutKey(given.layouts, `${deck.value?.layout_key}@${sideOf(width, height)}`, width, height);
+	const own = key ? given.layouts![key] : undefined;
+	const page = useMemo(() => (own ? laid<Widget, Page>(given, own) : given), [given, own]);
+	const scrolls = phone.value && !editing.value;
+	const stacked = scrolls && !own;
 	const boxes = stacked ? stack(page.widgets.filter(isShown)) : arrange(page.widgets, isShown);
-	const key =
+	const drawn =
 		(stacked ? "s" : "") +
 		page.widgets
 			.map((w) => {
@@ -300,9 +307,9 @@ export function PageGrid({ page, live = true }: { page: Page; live?: boolean }) 
 			el.animate([{ clipPath: inset }, { clipPath: "inset(0px 0px 0px 0px round 14px)" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
 		}
 		sizes.current = next;
-	}, [key, live]);
+	}, [drawn, live]);
 	return (
-		<div class={`grid${stacked ? " stack" : ""}`} ref={grid} style={{ "--cols": stacked ? STACK_COLS : page.cols * 2, "--rows": page.rows * 2 }}>
+		<div class={`grid${scrolls ? " stack" : ""}`} ref={grid} style={{ "--cols": stacked ? STACK_COLS : page.cols * 2, "--rows": page.rows * 2 }}>
 			{page.widgets.map((w) => (
 				<Tile key={w.id} w={w} box={boxes.get(w.id)} machine={page.machine} />
 			))}

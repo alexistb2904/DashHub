@@ -235,6 +235,11 @@ async def screens(req):
                               for ip in sorted((configured | names.keys() | app["viewers"].keys()) - LOCAL)])
 
 
+@routes.get("/api/admin/canvases")
+async def canvases(req):
+    return web.json_response(devices.canvases(req.app, req.query.get("deck") == "server"))
+
+
 @routes.get("/api/admin/speakers")
 async def speakers(req):
     app = req.app

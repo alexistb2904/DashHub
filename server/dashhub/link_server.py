@@ -617,6 +617,8 @@ class LinkHub:
             for pair in data["moved"][:devices.MAX] if isinstance(data.get("moved"), list) else []:
                 if isinstance(pair, list) and len(pair) == 2 and all(isinstance(d, str) and devices.DEVICE.fullmatch(d) for d in pair):
                     self.rules.rename(f"{cid}/{pair[0]}", f"{cid}/{pair[1]}")
+                    if moved := deck.move_layouts(self.host.deck, f"{cid}/{pair[0]}", f"{cid}/{pair[1]}"):
+                        self.host.set_deck(moved)
             if data.get("moved"):
                 self.send(cid, {"t": "moved", "moved": data["moved"]})
             client["devices"] = devices.clean_list(data.get("devices"))
@@ -914,10 +916,25 @@ class LinkHub:
         # Like a screen, a PC that cannot edit the pages gets the API requests without their URL, headers and body.
         if not permissions.clean_grants(client.get("grants"))["edit"] and cfg.get("apis"):
             cfg = {**cfg, "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg["apis"] if isinstance(a, dict)]}
+        cfg = self._seen_by(cid, cfg)
         return {"t": "mirror", "deck": cfg,
                 "enabled": sorted(pid for pid, plugin in host.plugins.items() if host.enabled(plugin)),
                 "actions": sorted(host.actions), "controls": sorted(host.controls),
                 "offers": {pid: offer["machines"] for pid, offer in self.offers().items()}}
+
+    def _seen_by(self, cid, cfg):
+        """The pages without the addresses of the other screens, for a PC that may not see them or has no use for them."""
+        grants = permissions.clean_grants((self.clients.get(cid) or {}).get("grants"))
+        if grants["edit"] and grants["see_devices"]:
+            return cfg
+        return {**cfg, "pages": [deck.only_layouts(p, lambda key: key.startswith(f"{cid}/")) for p in cfg.get("pages") or []]}
+
+    def _unseen_kept(self, cid, cfg):
+        """Pages saved by a PC, with the layouts it was not shown put back."""
+        seen = {p["id"]: p.get("layouts") or {} for p in self._seen_by(cid, self.host.deck).get("pages") or []}
+        hidden = {p["id"]: {k: v for k, v in (p.get("layouts") or {}).items() if k not in seen[p["id"]]} for p in self.host.deck.get("pages") or []}
+        return {**cfg, "pages": [{**p, "layouts": {**(p.get("layouts") or {}), **hidden[p["id"]]}} if isinstance(p, dict) and hidden.get(p.get("id")) else p
+                                 for p in cfg.get("pages") or []]}
 
     def send_mirror(self, cid):
         message = self.mirror_message(cid)
@@ -1294,7 +1311,7 @@ class LinkHub:
         if kind == "deck":
             if not grants["show"] or not grants["edit"] or not isinstance(data.get("deck"), dict):
                 raise PermissionError(i18n.t("core.edit_not_allowed"))
-            if data.get("rev") and data["rev"] != deck.revision(self.host.deck):
+            if data.get("rev") and data["rev"] != deck.revision(self._seen_by(cid, self.host.deck)):
                 return {"ok": False, "conflict": True}
             # Automations run with no screen, so no device rule stops them: setting one that acts on a PC takes Control.
             # shortcut: an automation that starts an existing sequence is not counted, check it if roles grow finer.
@@ -1305,11 +1322,11 @@ class LinkHub:
             if not grants["manage_pcs"] and new:
                 raise PermissionError(i18n.t("core.folder_needs_manage"))
             try:
-                self.host.set_deck(data["deck"])
+                self.host.set_deck(self._unseen_kept(cid, data["deck"]))
             except ValueError as e:
                 return {"ok": False, "error": str(e)}
             self._note(cid, client.get("name"), "", "edited")
-            return {"ok": True, "rev": deck.revision(self.host.deck)}
+            return {"ok": True, "rev": deck.revision(self._seen_by(cid, self.host.deck))}
         if kind == "plugins":
             return await self._plugins(cid, grants, data)
         raise ValueError(kind)

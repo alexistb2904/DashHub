@@ -141,6 +141,7 @@ def clean(cfg):
     cfg["sounds"] = {k: v for k, v in (sounds if isinstance(sounds, dict) else {}).items()
                      if k in ("where", *SOUND_EVENTS) and isinstance(v, str) and len(v) <= 200}
     cfg.pop("machine", None)
+    cfg.pop("layout_key", None)
     cfg.pop("rev", None)
     for page in cfg["pages"]:
         page.setdefault("id", new_id())
@@ -155,6 +156,7 @@ def clean(cfg):
             _widget(widget)
             if widget.get("type") == tiles.STACK:
                 _stack(widget)
+        _layouts(page)
     _streamdeck(cfg)
     _profiles(cfg)
     if "defaultProfile" in cfg and cfg["defaultProfile"] not in [p["id"] for p in cfg["profiles"]]:
@@ -363,8 +365,54 @@ def _idle(cfg):
 def _whole(value, low, high, default):
     try:
         return min(max(int(value), low), high)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
+
+
+# A screen and the way it is held (portrait, landscape), or a size in CSS pixels for every screen that has it.
+LAYOUT = re.compile(r"(?:(?:(?:[0-9a-f]{8}|server)/)?(?:pc|[cab]:[\w.:%-]{1,80})@[pl]|\d{2,5}x\d{2,5})")
+MAX_LAYOUTS = 256
+SCROLL_ROWS = 400
+
+
+def _layouts(page):
+    """Where a page's widgets are on the screens that do not follow the page itself. Only places: the widgets are the page's."""
+    raw = page.pop("layouts", None)
+    if page.get("target") or not isinstance(raw, dict):
+        return
+    ids, out = {w["id"] for w in page["widgets"]}, {}
+    for key, layout in list(raw.items())[:MAX_LAYOUTS]:
+        if not LAYOUT.fullmatch(key) or not isinstance(layout, dict) or not isinstance(layout.get("at"), dict):
+            continue
+        cols, scroll = _whole(layout.get("cols"), 2, 12, 8), layout.get("scroll") is True
+        rows = _whole(layout.get("rows"), 1, SCROLL_ROWS if scroll else 12, 5)
+        at = {wid: box for wid, box in layout["at"].items()
+              if wid in ids and isinstance(box, list) and len(box) == 4 and all(type(n) is int for n in box)
+              and min(box[:2]) >= 0 and min(box[2:]) >= 1 and box[0] + box[2] <= cols * 2 and box[1] + box[3] <= rows * 2}
+        out[key] = {"cols": cols, "rows": rows, **({"scroll": True} if scroll else {}), "at": at}
+    if out:
+        page["layouts"] = out
+
+
+def only_layouts(page, keep):
+    """The page with the places kept by size and those of the screens to `keep`: the others' names go no further."""
+    if "layouts" not in page:
+        return page
+    mine = {k: v for k, v in page["layouts"].items() if "@" not in k or keep(k)}
+    return {**{k: v for k, v in page.items() if k != "layouts"}, **({"layouts": mine} if mine else {})}
+
+
+def move_layouts(cfg, old, new):
+    """A deck whose layouts follow a screen to its new address, or None when that screen has none."""
+    def named(key):
+        name, at, side = key.rpartition("@")
+        return f"{new}@{side}" if at and name == old else key
+    def moved(layouts):
+        # What an earlier screen left under the new address gives way.
+        mine = any(k.rpartition("@")[0] == old for k in layouts)
+        return {named(k): v for k, v in layouts.items() if not (mine and k.rpartition("@")[0] == new)}
+    pages = [{**p, "layouts": moved(p["layouts"])} if "layouts" in p else p for p in cfg.get("pages") or []]
+    return {**cfg, "pages": pages} if pages != (cfg.get("pages") or []) else None
 
 
 def _streamdeck(cfg):

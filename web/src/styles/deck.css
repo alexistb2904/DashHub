@@ -272,38 +272,38 @@ button {
 	display: none;
 }
 
-.deck[data-side="right"] {
+:is(.deck, .hub)[data-side="right"] {
 	grid-template-columns: minmax(0, 1fr) var(--rail);
 }
 
-.deck[data-side="right"] > .rail {
+:is(.deck, .hub)[data-side="right"] > .rail {
 	grid-column: 2;
 	grid-row: 1;
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) {
 	grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.deck[data-side="bottom"] {
+:is(.deck, .hub)[data-side="bottom"] {
 	grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.deck[data-side="bottom"] > .rail {
+:is(.deck, .hub)[data-side="bottom"] > .rail {
 	grid-row: 2;
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) > .rail {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail {
 	flex-direction: row;
 	padding: 8px 12px;
 	overflow: auto hidden;
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) > .rail > * {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > * {
 	margin-top: 0;
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end {
 	right: 0;
 	bottom: auto;
 	margin-left: auto;
@@ -312,18 +312,18 @@ button {
 	box-shadow: 12px 0 0 var(--shell);
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end::before {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end::before {
 	display: none;
 }
 
 @media (max-width: 400px) {
-	.deck:is([data-side="top"], [data-side="bottom"]) > .rail {
+	:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail {
 		gap: 4px;
 		padding-inline: 8px;
 	}
 }
 
-.deck:is([data-side="top"], [data-side="bottom"]) > .rail > .rail-profile {
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-profile {
 	margin: 0 4px 0 0;
 }
 
@@ -335,20 +335,20 @@ button {
 	touch-action: pan-y;
 }
 
-.deck.phone .page {
+:is(.deck, .hub).phone .page {
 	overflow: hidden auto;
 	overscroll-behavior: contain;
 	scrollbar-width: none;
 }
 
-.deck:is([data-side="left"], [data-side="right"]):not(.immersive) {
+:is(.deck, .hub):is([data-side="left"], [data-side="right"]):not(.immersive) {
 	--rail-x: var(--rail);
 }
 
 .grid.stack {
 	height: auto;
 	grid-template-rows: none;
-	grid-auto-rows: calc((100vw - var(--rail-x, 0px) - 24px - (var(--cols) - 1) * 8px) / var(--cols));
+	grid-auto-rows: calc((var(--page-w, 100vw) - var(--rail-x, 0px) - 24px - (var(--cols) - 1) * 8px) / var(--cols));
 }
 
 .grid.stack > .tile.gone {
