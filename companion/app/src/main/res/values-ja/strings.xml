@@ -172,7 +172,14 @@
     <string name="feedback_waiting">返信待ち</string>
     <string name="feedback_available">利用可能</string>
     <string name="feedback_image">DashHub チームからの画像</string>
-    <string name="feedback_talk">ここは気軽にひとこと送るための場所なので、返信欄はありません。ゆっくり話したいときは、Discord か Reddit に気軽に遊びに来てください。</string>
+    <string name="feedback_talk">チャットで話したいときは、Discord か Reddit に気軽に遊びに来てください。</string>
+    <string name="feedback_reply_label">あなたの返信</string>
+    <string name="feedback_closed">終了</string>
+    <string name="feedback_closed_hint">この会話は終了しました。ほかに伝えたいことがあれば、新しいフィードバックを送ってください。</string>
+    <string name="feedback_closes">返信がない場合、この会話は %1$s に終了します。</string>
+    <string name="feedback_too_many_replies">今日はたくさんの返信を送信しました。明日もう一度お試しください。</string>
+    <string name="feedback_reply_not_sent">返信を送信できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="feedback_reply_send">送信</string>
     <string name="feedback_number">フィードバック %1$d</string>
     <string name="feedback_yours">送った内容</string>
     <string name="feedback_sent_with_inbox">送信しました。返信は「自分のフィードバック」に表示されます。</string>

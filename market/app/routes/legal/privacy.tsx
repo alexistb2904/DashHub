@@ -112,8 +112,8 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<p>
 					When you send a suggestion from DashHub or its Android companion, we receive your message, the app version, your language and a short description of the system:
 					its name and version and, on a PC, the kind of package, the processor type, the web engine and, on Linux, the desktop. We don't ask for a name or an account.
-					The site stores a private ticket so replies can appear in My feedback on the installation that sent it, along with a hash of the key that opens it. A copy of
-					your message, without the key, goes to a private Discord channel. Please don't put personal details in it. Legal basis: our legitimate interest in improving
+					The site stores a private ticket with the conversation, so you can read replies and write back in My feedback on the installation that sent it, along with a hash
+					of the key that opens it. A copy of each message you write, without the key, goes to a private Discord channel. Please don't put personal details in it. Legal basis: our legitimate interest in improving
 					DashHub (article 6(1)(f)).
 				</p>
 				<h3>Server logs</h3>

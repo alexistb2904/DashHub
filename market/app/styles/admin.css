@@ -1246,6 +1246,13 @@
 	overflow-wrap: anywhere;
 }
 
+.inbox-reply.theirs {
+	margin-left: 0;
+	margin-right: 32px;
+	border: 1px solid var(--line);
+	background: none;
+}
+
 .inbox-reply + .inbox-reply {
 	margin-top: 8px;
 }

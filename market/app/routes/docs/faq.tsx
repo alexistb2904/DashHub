@@ -513,7 +513,7 @@ const GROUPS: Group[] = [
 				id: "suggest",
 				q: "How do I suggest a feature?",
 				a: "In the app, open Settings, Updates and write it under Something to add or fix?",
-				more: ["It's anonymous. If we reply, you read it in My feedback, in the same place, for up to 90 days."],
+				more: ["It's anonymous. Our replies show up in My feedback, in the same place, and you can write back there. A conversation closes after five days without a message from you, and stays readable for 90 days after you sent the suggestion."],
 				also: "idea request feedback",
 			},
 		],

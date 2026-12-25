@@ -172,7 +172,14 @@
     <string name="feedback_waiting">답변 대기 중</string>
     <string name="feedback_available">이미 사용 가능</string>
     <string name="feedback_image">DashHub 팀이 보낸 이미지</string>
-    <string name="feedback_talk">이곳은 간단한 피드백을 위한 공간이라 답장 입력란이 없어요. 더 이야기하고 싶다면 Discord나 Reddit에 편하게 들러 주세요.</string>
+    <string name="feedback_talk">채팅으로 이야기하고 싶다면 Discord나 Reddit에 편하게 들러 주세요.</string>
+    <string name="feedback_reply_label">내 답장</string>
+    <string name="feedback_closed">종료됨</string>
+    <string name="feedback_closed_hint">이 대화는 종료되었어요. 더 하고 싶은 말이 있다면 새 피드백을 보내 주세요.</string>
+    <string name="feedback_closes">답장하지 않으면 이 대화는 %1$s에 종료돼요.</string>
+    <string name="feedback_too_many_replies">오늘 답장을 많이 보냈어요. 내일 다시 시도해 주세요.</string>
+    <string name="feedback_reply_not_sent">답장을 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="feedback_reply_send">보내기</string>
     <string name="feedback_number">피드백 %1$d</string>
     <string name="feedback_yours">보낸 메시지</string>
     <string name="feedback_sent_with_inbox">보냈습니다. 답변은 내 피드백에 표시됩니다.</string>

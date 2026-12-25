@@ -172,7 +172,14 @@
     <string name="feedback_waiting">Waiting for a reply</string>
     <string name="feedback_available">Already available</string>
     <string name="feedback_image">Image from the DashHub team</string>
-    <string name="feedback_talk">This inbox is for quick feedback, so there\'s no reply box here. If you\'d like to talk it over, come say hi on Discord or Reddit.</string>
+    <string name="feedback_talk">Rather chat about it? Come say hi on Discord or Reddit.</string>
+    <string name="feedback_reply_label">Your reply</string>
+    <string name="feedback_closed">Closed</string>
+    <string name="feedback_closed_hint">This conversation is closed. If you have more to say, send new feedback.</string>
+    <string name="feedback_closes">This conversation closes on %1$s if you don\'t reply.</string>
+    <string name="feedback_too_many_replies">You\'ve sent a lot of replies today. Try again tomorrow.</string>
+    <string name="feedback_reply_not_sent">Your reply couldn\'t be sent. Check your connection and try again.</string>
+    <string name="feedback_reply_send">Send</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">Your message</string>
     <string name="discord" translatable="false">Discord</string>

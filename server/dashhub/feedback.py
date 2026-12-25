@@ -12,6 +12,7 @@ from .paths import DATA, read_json
 FILE = DATA / "feedback-inbox.json"
 KEEP = 60
 LIFETIME = 90 * 86400
+MAX_REPLIES = 20
 MAX_REPLY_BODY = 4 * 1024 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 TIMEOUT = aiohttp.ClientTimeout(total=15)
@@ -82,7 +83,7 @@ async def send(payload):
 async def inbox(rows, detail=False):
     if not rows:
         return {"tickets": [], "replies": []}
-    status, body = await request("/inbox", {"receipts": [row["token"] for row in rows], "detail": detail})
+    status, body = await request("/inbox", {"receipts": [row["token"] for row in rows], "detail": detail, "conversation": True})
     if status != 200 or not isinstance(body.get("tickets"), list):
         raise OSError("feedback inbox unavailable")
     return body
@@ -98,10 +99,10 @@ async def listing():
         if not remote:
             continue
         count = remote.get("count")
-        if type(count) is not int or not 0 <= count <= 6:
+        if type(count) is not int or not 0 <= count <= MAX_REPLIES:
             continue
         returned.append({"id": row["id"], "text": row["text"], "sent": row["sent"], "count": count,
-                         "status": remote.get("status"), "unread": count > row.get("seen", 0)})
+                         "status": remote.get("status"), "open": remote.get("open") is True, "unread": count > row.get("seen", 0)})
     return {"tickets": returned, "unread": sum(1 for row in returned if row["unread"])}
 
 
@@ -113,12 +114,23 @@ async def thread(ticket_id):
     if not data["tickets"] or not isinstance(data["tickets"][0], dict) or data["tickets"][0].get("id") != ticket_id:
         return None
     replies = data.get("replies") or []
-    if not isinstance(replies, list) or len(replies) > 6:
+    if not isinstance(replies, list) or not all(isinstance(reply, dict) for reply in replies) or len(replies) > 2 * MAX_REPLIES:
         raise OSError("invalid feedback replies")
+    received = sum(1 for reply in replies if not reply.get("mine"))
     rows = local_tickets()
     for entry in rows:
-        if entry["id"] == ticket_id and len(replies) > entry.get("seen", 0):
-            entry["seen"] = len(replies)
+        if entry["id"] == ticket_id and received > entry.get("seen", 0):
+            entry["seen"] = received
             save(rows)
             break
-    return {"text": row["text"], "sent": row["sent"], "status": data["tickets"][0].get("status"), "replies": replies}
+    ticket = data["tickets"][0]
+    return {"text": row["text"], "sent": row["sent"], "status": ticket.get("status"), "open": ticket.get("open") is True,
+            "closesAt": ticket.get("closesAt"), "replies": replies}
+
+
+async def answer(ticket_id, text):
+    row = next((row for row in local_tickets() if row["id"] == ticket_id), None)
+    if row is None:
+        return 409
+    status, _ = await request("/reply", {"receipt": row["token"], "text": text})
+    return status

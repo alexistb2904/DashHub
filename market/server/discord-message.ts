@@ -89,10 +89,17 @@ const tame = (v: unknown) =>
 				.slice(0, 80)
 		: "";
 
-/** The suggestion sits in a code block, so nothing in it renders as a link, a mention or formatting. */
+/** What people write sits in a code block, so nothing in it renders as a link, a mention or formatting. */
+const quoted = (message: string) => "```\n" + message.replace(/`{3}/g, "'''") + "\n```";
+
 export const feedbackMessage = (f: Feedback): Message => ({
-	components: box([text("### Suggestion\n```\n" + f.text.replace(/`{3}/g, "'''") + "\n```"), text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : ""))]),
+	components: box([text("### Suggestion\n" + quoted(f.text)), text(`-# ${f.os === "Android" ? "DashHub Companion" : "DashHub"} ${f.version} · ${f.os} · ${f.lang}` + (f.details.length ? `\n-# ${f.details.join(" · ")}` : ""))]),
 	links: [],
+});
+
+export const feedbackReplyMessage = (site: string, id: number, message: string): Message => ({
+	components: box([text(`### New message on feedback #${id}\n${quoted(message)}`)]),
+	links: [{ label: "Reply in DashHub", url: `${site}/admin/feedback?id=${id}` }],
 });
 
 export type ExtensionInfo = {

@@ -172,7 +172,14 @@
     <string name="feedback_waiting">In attesa di una risposta</string>
     <string name="feedback_available">Già disponibile</string>
     <string name="feedback_image">Immagine del team di DashHub</string>
-    <string name="feedback_talk">Questo spazio è per feedback veloci, quindi non c’è un campo per rispondere. Se ti va di parlarne, passa a trovarci su Discord o Reddit.</string>
+    <string name="feedback_talk">Preferisci parlarne in chat? Passa a trovarci su Discord o Reddit.</string>
+    <string name="feedback_reply_label">La tua risposta</string>
+    <string name="feedback_closed">Chiuso</string>
+    <string name="feedback_closed_hint">Questa conversazione è chiusa. Se hai altro da dire, invia un nuovo feedback.</string>
+    <string name="feedback_closes">Questa conversazione si chiude il %1$s se non rispondi.</string>
+    <string name="feedback_too_many_replies">Oggi hai inviato molte risposte. Riprova domani.</string>
+    <string name="feedback_reply_not_sent">Non è stato possibile inviare la risposta. Controlla la connessione e riprova.</string>
+    <string name="feedback_reply_send">Invia</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">Il tuo messaggio</string>
     <string name="feedback_sent_with_inbox">Inviato. Le risposte appariranno in I miei feedback.</string>

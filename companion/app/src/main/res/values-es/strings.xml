@@ -172,7 +172,14 @@
     <string name="feedback_waiting">En espera de una respuesta</string>
     <string name="feedback_available">Ya disponible</string>
     <string name="feedback_image">Imagen del equipo de DashHub</string>
-    <string name="feedback_talk">Este espacio es para comentarios rápidos, por eso no hay un campo para responder. Si te apetece charlarlo, pásate por Discord o Reddit.</string>
+    <string name="feedback_talk">¿Prefieres charlarlo? Pásate por Discord o Reddit.</string>
+    <string name="feedback_reply_label">Tu respuesta</string>
+    <string name="feedback_closed">Cerrado</string>
+    <string name="feedback_closed_hint">Esta conversación está cerrada. Si quieres añadir algo, envía un comentario nuevo.</string>
+    <string name="feedback_closes">Esta conversación se cierra el %1$s si no respondes.</string>
+    <string name="feedback_too_many_replies">Hoy has enviado muchas respuestas. Vuelve a intentarlo mañana.</string>
+    <string name="feedback_reply_not_sent">No se ha podido enviar tu respuesta. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="feedback_reply_send">Enviar</string>
     <string name="feedback_number">Comentario %1$d</string>
     <string name="feedback_yours">Tu mensaje</string>
     <string name="feedback_sent_with_inbox">Enviado. Las respuestas aparecerán en Mis comentarios.</string>

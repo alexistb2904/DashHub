@@ -2,8 +2,13 @@ import { createHash, randomBytes } from "node:crypto";
 import sharp from "sharp";
 
 export const INBOX_SIZE = 60;
-export const MAX_REPLIES = 6;
+/** How many messages each side can add to one ticket. */
+export const MAX_REPLIES = 20;
+/** Apps up to 0.5.0 only know DashHub's replies, and refuse a ticket that has more than six. */
+export const LEGACY_REPLIES = 6;
 export const MAX_IMAGES = 2;
+/** The apps refuse an answer over 4 MB. */
+export const MAX_TICKET_IMAGES = 12;
 export const MAX_UPLOAD_IMAGE = 2 * 1024 * 1024;
 const MAX_ENCODED_IMAGE = 160 * 1024;
 const MAX_PIXELS = 12_000_000;

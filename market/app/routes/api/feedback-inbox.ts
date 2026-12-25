@@ -12,5 +12,5 @@ export async function action({ request }: Route.ActionArgs) {
 	    (body.detail === true && body.receipts.length !== 1)) return replyBody(400, { error: "invalid" });
 	const hashes = body.receipts.map(receiptHash) as (string | null)[];
 	if (hashes.some((hash) => hash === null)) return replyBody(400, { error: "invalid" });
-	return replyBody(200, await feedbackInbox(hashes as string[], body.detail === true));
+	return replyBody(200, await feedbackInbox(hashes as string[], body.detail === true, body.conversation === true));
 }

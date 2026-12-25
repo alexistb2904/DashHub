@@ -6,13 +6,14 @@ import { api } from "../core/store";
 import { Modal } from "./ui";
 
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
+export const MAX_MESSAGE = 1000;
 const REDDIT = "https://www.reddit.com/r/DashHubApp";
 const ENDPOINT = "/api/admin/feedback";
 
-type Ticket = { id: number; text: string; sent: number; count: number; status: string; unread: boolean };
+type Ticket = { id: number; text: string; sent: number; count: number; status: string; open: boolean; unread: boolean };
 type Inbox = { tickets: Ticket[]; unread: number };
-type Reply = { id: number; text: string; links: string[]; images: string[]; createdAt: string };
-type Thread = { text: string; sent: number; status: string; replies: Reply[] };
+type Reply = { id: number; mine?: boolean; text: string; links: string[]; images: string[]; createdAt: string };
+type Thread = { text: string; sent: number; status: string; open: boolean; closesAt?: string; replies: Reply[] };
 
 const inbox = signal<Inbox | null>(null);
 let pending: Promise<Inbox> | null = null;
@@ -52,6 +53,41 @@ function ReplyText({ text }: { text: string }) {
 		const link = safeLink(part);
 		return link ? <a key={i} href={link} target="_blank" rel="noopener noreferrer">{part}</a> : part;
 	})}</p>;
+}
+
+function stateOf(ticket: Ticket) {
+	if (ticket.unread) return t("updates.feedback_unread");
+	if (!ticket.open) return t("updates.feedback_closed");
+	return ticket.status === "open" ? t("updates.feedback_waiting") : t("updates.feedback_replied");
+}
+
+function Answer({ id, onSent }: { id: number; onSent: () => void }) {
+	const [text, setText] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState("");
+	const send = async (e: Event) => {
+		e.preventDefault();
+		setBusy(true);
+		setError("");
+		try {
+			await api("POST", `${ENDPOINT}/${id}`, { text });
+			onSent();
+		} catch (err) {
+			setError((err as Error).message);
+			setBusy(false);
+		}
+	};
+	return <form class="wn-form" onSubmit={send}>
+		<label class="field">
+			<span class="label">{t("updates.feedback_reply_label")}</span>
+			<textarea rows={3} maxLength={MAX_MESSAGE} value={text} onInput={(e) => setText(e.currentTarget.value)} />
+		</label>
+		{error && <p class="hint warn" role="alert">{error}</p>}
+		<button type="submit" class="btn primary" disabled={busy || !text.trim()}>
+			<Icon name="send" size={16} />
+			{t("updates.suggest_send")}
+		</button>
+	</form>;
 }
 
 const day = (date: string | number) => new Date(date).toLocaleDateString();
@@ -104,7 +140,7 @@ export function FeedbackInbox() {
 				{!busy && !error && !picked && (!tickets.length ? <p class="hint">{t("updates.feedback_empty")}</p> :
 					<ul class="feedback-list">{tickets.map((ticket, i) => <li key={ticket.id}><button type="button" onClick={() => void load(ticket.id, tickets.length - i)}>
 						<strong>{t("updates.feedback_number", { number: tickets.length - i })}</strong>
-						<span class={`feedback-state${ticket.unread ? " unread" : ""}`}>{ticket.unread ? t("updates.feedback_unread") : ticket.count ? t("updates.feedback_replied") : t("updates.feedback_waiting")}</span>
+						<span class={`feedback-state${ticket.unread ? " unread" : ""}`}>{stateOf(ticket)}</span>
 						<span class="feedback-excerpt">{ticket.text}</span>
 						<small>{day(ticket.sent * 1000)}</small>
 					</button></li>)}</ul>)}
@@ -114,9 +150,8 @@ export function FeedbackInbox() {
 						<p class="feedback-text">{thread.text}</p>
 					</article>
 					{thread.status === "already_available" && <p class="hint">{t("updates.feedback_available")}</p>}
-					{!thread.replies.length && <p class="hint">{t("updates.feedback_waiting")}</p>}
-					{thread.replies.map((reply) => <article class="feedback-message reply" key={reply.id}>
-						<header><h3>{t("updates.feedback_replied")}</h3><small>{day(reply.createdAt)}</small></header>
+					{thread.replies.map((reply) => <article class={`feedback-message${reply.mine ? "" : " reply"}`} key={reply.id}>
+						<header><h3>{reply.mine ? t("updates.feedback_yours") : t("updates.feedback_replied")}</h3><small>{day(reply.createdAt)}</small></header>
 						<ReplyText text={reply.text} />
 						{!!reply.links.length && <ul>{reply.links.map((raw) => {
 							const link = safeLink(raw);
@@ -124,6 +159,9 @@ export function FeedbackInbox() {
 						})}</ul>}
 						{reply.images.filter(imageIsSafe).map((src, i) => <img key={i} src={`data:image/webp;base64,${src}`} alt={t("updates.feedback_image")} loading="lazy" decoding="async" />)}
 					</article>)}
+					<p class="hint">{!thread.open ? t("updates.feedback_closed_hint") : thread.status === "open" ? t("updates.feedback_waiting")
+						: thread.closesAt && t("updates.feedback_closes", { date: day(thread.closesAt) })}</p>
+					{thread.open && picked && <Answer key={thread.replies.length} id={picked.id} onSent={() => void load(picked.id, picked.number)} />}
 					{!!thread.replies.length && <div class="feedback-talk">
 						<p>{t("updates.feedback_talk")}</p>
 						<div class="wn-actions">

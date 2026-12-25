@@ -1,0 +1,2 @@
+ALTER TABLE "feedback_replies" ADD COLUMN "mine" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "feedback_tickets" ADD COLUMN "closes_at" timestamp with time zone DEFAULT now() + interval '30 days' NOT NULL;
