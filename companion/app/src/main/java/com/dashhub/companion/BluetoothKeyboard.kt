@@ -132,6 +132,8 @@ private class HidLink(private val context: Context, private val main: Handler, p
                 BluetoothAdapter.ACTION_STATE_CHANGED -> when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0)) {
                     BluetoothAdapter.STATE_ON -> open()
                     BluetoothAdapter.STATE_OFF, BluetoothAdapter.STATE_TURNING_OFF -> {
+                        // Android calls a proxy that stays open back by itself, next to the one asked for when Bluetooth returns.
+                        proxy?.let { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, it) }
                         proxy = null
                         registered = false
                         lost()
@@ -176,7 +178,7 @@ private class HidLink(private val context: Context, private val main: Handler, p
             registered = on
             if (!on) {
                 lost()
-                if (!closed) tell("taken")
+                if (!closed) tell(if (adapter?.isEnabled == true) "taken" else "off")
                 return
             }
             tell("")
@@ -239,6 +241,7 @@ private class HidLink(private val context: Context, private val main: Handler, p
     }
 
     private fun register() {
+        if (registered) return
         val about = BluetoothHidDeviceAppSdpSettings("DashHub", "Keyboard and mouse", "DashHub", BluetoothHidDevice.SUBCLASS1_COMBO, HID_DESCRIPTOR)
         if (!runCatching { proxy?.registerApp(about, null, null, context.mainExecutor, callback) == true }.getOrDefault(false)) tell("taken")
     }
