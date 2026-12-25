@@ -304,6 +304,20 @@ fn open_link(app: &AppHandle, link: &Url) {
     }
     show(app);
 }
+fn open_feedback(app: &AppHandle) {
+    let state = app.state::<State>();
+    let page = state.page.lock().unwrap().clone().filter(|p| p.host_str() == Some("127.0.0.1"));
+    if let Some(page) = page {
+        let mut url = page.clone();
+        url.set_path("/edit");
+        url.set_query(None);
+        url.set_fragment(Some("feedback"));
+        go(app, url);
+        show(app);
+        // A window opened later starts on its usual page.
+        *state.page.lock().unwrap() = Some(page);
+    }
+}
 fn go(app: &AppHandle, url: Url) {
     *app.state::<State>().page.lock().unwrap() = Some(url.clone());
     if let Some(window) = app.get_webview_window("main") {
@@ -535,6 +549,9 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
         }
         if event == "update" {
             on_update(app, &msg);
+        }
+        if event == "feedback" {
+            open_feedback(app);
         }
         if event == "overlay" {
             overlay(app, &msg);

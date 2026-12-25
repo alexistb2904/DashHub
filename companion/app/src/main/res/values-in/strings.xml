@@ -177,7 +177,7 @@
     <string name="feedback_closed">Ditutup</string>
     <string name="feedback_closed_hint">Percakapan ini sudah ditutup. Kalau masih ada yang ingin disampaikan, kirim masukan baru.</string>
     <string name="feedback_closes">Percakapan ini ditutup pada %1$s jika kamu tidak membalas.</string>
-    <string name="feedback_too_many_replies">Kamu sudah mengirim banyak balasan hari ini. Coba lagi besok.</string>
+    <string name="feedback_too_many_replies">Kamu sudah mengirim banyak balasan. Coba lagi satu jam lagi.</string>
     <string name="feedback_reply_not_sent">Balasanmu tidak terkirim. Periksa koneksimu lalu coba lagi.</string>
     <string name="feedback_reply_send">Kirim</string>
     <string name="feedback_number">Masukan %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">Saran Anda</string>
     <string name="suggestion_send">Kirim saran</string>
     <string name="suggestion_sent">Terima kasih atas saran Anda!</string>
-    <string name="suggestion_rate_limit">Anda sudah mengirim beberapa saran hari ini. Coba lagi besok.</string>
+    <string name="suggestion_rate_limit">Kamu sudah mengirim beberapa saran. Coba lagi satu jam lagi.</string>
     <string name="suggestion_error">Saran Anda tidak dapat dikirim. Periksa koneksi Anda, lalu coba lagi.</string>
     <string name="external_charge_options">Pengisian daya eksternal (eksperimental)</string>
     <string name="external_charge_options_hint">Kontrol lokal langsung untuk steker Shelly Gen2+, opsional. Menambah siklus baterai. Memerlukan timer nyala otomatis yang terpisah.</string>

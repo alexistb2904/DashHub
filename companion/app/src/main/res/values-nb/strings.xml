@@ -177,7 +177,7 @@
     <string name="feedback_closed">Lukket</string>
     <string name="feedback_closed_hint">Denne samtalen er lukket. Har du mer å si, kan du sende en ny tilbakemelding.</string>
     <string name="feedback_closes">Denne samtalen lukkes %1$s hvis du ikke svarer.</string>
-    <string name="feedback_too_many_replies">Du har sendt mange svar i dag. Prøv igjen i morgen.</string>
+    <string name="feedback_too_many_replies">Du har sendt mange svar. Prøv igjen om en time.</string>
     <string name="feedback_reply_not_sent">Svaret ditt kunne ikke sendes. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="feedback_reply_send">Send</string>
     <string name="feedback_number">Tilbakemelding %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">Forslaget ditt</string>
     <string name="suggestion_send">Send forslag</string>
     <string name="suggestion_sent">Takk for forslaget!</string>
-    <string name="suggestion_rate_limit">Du har sendt flere forslag i dag. Prøv igjen i morgen.</string>
+    <string name="suggestion_rate_limit">Du har sendt flere forslag. Prøv igjen om en time.</string>
     <string name="suggestion_error">Kunne ikke sende forslaget. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="external_charge_options">Ekstern lading (eksperimentelt)</string>
     <string name="external_charge_options_hint">Valgfri direkte lokal styring av en Shelly Gen2+-plugg. Gir flere ladesykluser. Krever en uavhengig tidsbryter som slår på igjen automatisk.</string>

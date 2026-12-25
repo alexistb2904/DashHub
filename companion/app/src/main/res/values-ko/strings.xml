@@ -177,7 +177,7 @@
     <string name="feedback_closed">종료됨</string>
     <string name="feedback_closed_hint">이 대화는 종료되었어요. 더 하고 싶은 말이 있다면 새 피드백을 보내 주세요.</string>
     <string name="feedback_closes">답장하지 않으면 이 대화는 %1$s에 종료돼요.</string>
-    <string name="feedback_too_many_replies">오늘 답장을 많이 보냈어요. 내일 다시 시도해 주세요.</string>
+    <string name="feedback_too_many_replies">답장을 많이 보냈어요. 한 시간 뒤에 다시 시도해 주세요.</string>
     <string name="feedback_reply_not_sent">답장을 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="feedback_reply_send">보내기</string>
     <string name="feedback_number">피드백 %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">제안 내용</string>
     <string name="suggestion_send">제안 보내기</string>
     <string name="suggestion_sent">제안해 주셔서 감사해요!</string>
-    <string name="suggestion_rate_limit">오늘 제안을 여러 번 보냈어요. 내일 다시 시도하세요.</string>
+    <string name="suggestion_rate_limit">제안을 여러 번 보냈어요. 한 시간 뒤에 다시 시도해 주세요.</string>
     <string name="suggestion_error">제안을 보내지 못했어요. 연결을 확인하고 다시 시도하세요.</string>
     <string name="external_charge_options">외부 충전(실험 기능)</string>
     <string name="external_charge_options_hint">Shelly Gen2+ 플러그를 로컬에서 직접 제어하는 선택 기능이에요. 배터리 사이클이 늘어나요. 독립적인 자동 켜짐 타이머가 필요해요.</string>

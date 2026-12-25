@@ -38,7 +38,7 @@ import { PagesFromCatalogue } from "./Catalogue";
 import { openPalette, paletteKeys } from "./CommandPalette";
 import { Extensions, QuickSettings } from "./Extensions";
 import { ExtensionUpdates } from "./ExtensionUpdates";
-import { FeedbackBadge } from "./FeedbackInbox";
+import { FeedbackBadge, inboxAsked } from "./FeedbackInbox";
 import { Fields, visibleFields } from "./Fields";
 import { Library } from "./Library";
 import { ScreenPick } from "./ScreenPick";
@@ -100,7 +100,7 @@ import {
 	undo,
 } from "./model";
 import { Profiles } from "./Profiles";
-import { reopen as openDialog, Settings } from "./Settings";
+import { reopen as openDialog, Settings, settingsJump } from "./Settings";
 import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
 import { Menu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./WhatsNew";
@@ -1304,6 +1304,18 @@ export function Editor() {
 		if (!install) return;
 		history.replaceState(null, "", location.pathname);
 		openDialog("plugins");
+	}, []);
+	useEffect(() => {
+		const onHash = () => {
+			if (location.hash !== "#feedback") return;
+			history.replaceState(null, "", location.pathname + location.search);
+			settingsJump.value = { tab: "suggest", id: "" };
+			inboxAsked.value = true;
+			openDialog("settings");
+		};
+		onHash();
+		addEventListener("hashchange", onHash);
+		return () => removeEventListener("hashchange", onHash);
 	}, []);
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {

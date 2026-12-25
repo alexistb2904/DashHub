@@ -9,7 +9,7 @@ import type { Route } from "./+types/feedback-reply";
 export async function action({ request }: Route.ActionArgs) {
 	if (request.method !== "POST") return replyBody(405, { error: "method" });
 	if (request.headers.has("origin")) return replyBody(403, { error: "forbidden" });
-	if (limited(request, "feedback_reply", 20, 86_400_000)) return replyBody(429, { error: "rate_limited" });
+	if (limited(request, "feedback_reply", 20, 3_600_000)) return replyBody(429, { error: "rate_limited" });
 	const body = await boundedJson(request, 16 * 1024);
 	const hash = receiptHash(body?.receipt);
 	const text = typeof body?.text === "string" ? body.text.trim() : "";

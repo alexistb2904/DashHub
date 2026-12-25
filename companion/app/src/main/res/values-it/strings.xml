@@ -177,7 +177,7 @@
     <string name="feedback_closed">Chiuso</string>
     <string name="feedback_closed_hint">Questa conversazione è chiusa. Se hai altro da dire, invia un nuovo feedback.</string>
     <string name="feedback_closes">Questa conversazione si chiude il %1$s se non rispondi.</string>
-    <string name="feedback_too_many_replies">Oggi hai inviato molte risposte. Riprova domani.</string>
+    <string name="feedback_too_many_replies">Hai inviato molte risposte. Riprova tra un\'ora.</string>
     <string name="feedback_reply_not_sent">Non è stato possibile inviare la risposta. Controlla la connessione e riprova.</string>
     <string name="feedback_reply_send">Invia</string>
     <string name="feedback_number">Feedback %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">Il tuo suggerimento</string>
     <string name="suggestion_send">Invia suggerimento</string>
     <string name="suggestion_sent">Grazie per il tuo suggerimento!</string>
-    <string name="suggestion_rate_limit">Oggi hai già inviato diversi suggerimenti. Riprova domani.</string>
+    <string name="suggestion_rate_limit">Hai inviato diversi suggerimenti. Riprova tra un\'ora.</string>
     <string name="suggestion_error">Impossibile inviare il suggerimento. Controlla la connessione e riprova.</string>
     <string name="external_charge_options">Ricarica esterna (sperimentale)</string>
     <string name="external_charge_options_hint">Controllo locale diretto e facoltativo di una presa Shelly Gen2+. Aggiunge cicli alla batteria. Richiede un timer di riaccensione automatica indipendente.</string>

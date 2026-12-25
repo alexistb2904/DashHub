@@ -105,7 +105,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<h3>Downloads and request limits</h3>
 				<p>
 					We count how many times each item is downloaded, per day for extensions. The counters say nothing about who downloaded it. To count a download once and to stop
-					abuse, the server holds your IP address in memory for a short time, up to an hour for downloads and up to a day for suggestions, and doesn't write it to the
+					abuse, the server holds your IP address in memory for a short time, up to an hour, and doesn't write it to the
 					database. Legal basis: our legitimate interest in accurate counts and a site that stays up (article 6(1)(f)).
 				</p>
 				<h3>Suggestions from the app</h3>

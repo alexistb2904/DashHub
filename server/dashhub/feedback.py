@@ -1,11 +1,15 @@
 """Private feedback receipts belong to the desktop installation, not its screens."""
+import asyncio
 import json
 import os
 import re
+import sys
 import time
+import webbrowser
 
 import aiohttp
 
+from . import i18n, overlay
 from .market import MARKET
 from .paths import DATA, read_json
 
@@ -13,6 +17,8 @@ FILE = DATA / "feedback-inbox.json"
 KEEP = 60
 LIFETIME = 90 * 86400
 MAX_REPLIES = 20
+POLL = 10 * 60
+CLICKABLE = 24 * 3600
 MAX_REPLY_BODY = 4 * 1024 * 1024
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 TIMEOUT = aiohttp.ClientTimeout(total=15)
@@ -134,3 +140,55 @@ async def answer(ticket_id, text):
         return 409
     status, _ = await request("/reply", {"receipt": row["token"], "text": text})
     return status
+
+
+async def unannounced():
+    """The replies nobody was told about yet, each one returned a single time, even across restarts."""
+    rows = local_tickets()
+    counts = {ticket.get("id"): ticket.get("count") for ticket in (await inbox(rows))["tickets"] if isinstance(ticket, dict)}
+    found = []
+    for row in rows:
+        count = counts.get(row["id"])
+        if type(count) is not int or count <= max(row.get("seen", 0), row.get("told", 0)):
+            continue
+        replies = [reply for reply in (await inbox([row], detail=True)).get("replies") or [] if isinstance(reply, dict) and not reply.get("mine")]
+        latest = local_tickets()
+        entry = next((entry for entry in latest if entry["id"] == row["id"]), None)
+        if not replies or entry is None or entry.get("seen", 0) >= count:
+            continue
+        entry["told"] = count
+        save(latest)
+        text = " ".join(str(replies[-1].get("text") or row["text"]).split())
+        found.append(text if len(text) <= 200 else text[:199] + "…")
+    return found
+
+
+def show_inbox(host):
+    if host.managed:
+        print("DASHHUB " + json.dumps({"event": "feedback"}), file=sys.__stdout__, flush=True)
+    else:
+        webbrowser.open(f"http://127.0.0.1:{host.settings['port']}/edit#feedback")
+
+
+async def announce(host, body, desktop):
+    title = i18n.t("core.feedback_new_reply")
+    # The text is only for screens that may control the PC. The others just learn that a reply came.
+    host.notify("DashHub", title, body, safe="")
+    if not desktop:
+        return
+    try:
+        await overlay.notify(title, body, on_answer=lambda _: show_inbox(host), seconds=CLICKABLE,
+                             port=host.settings["port"] if host.managed else None, tap=i18n.t("core.feedback_read_reply"))
+    except Exception as e:
+        print(f"Feedback notification: {e!r}", flush=True)
+
+
+async def watch(host, desktop):
+    await asyncio.sleep(20)
+    while True:
+        try:
+            for body in await unannounced():
+                await announce(host, body, desktop)
+        except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+            pass
+        await asyncio.sleep(POLL)

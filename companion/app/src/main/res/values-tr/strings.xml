@@ -177,7 +177,7 @@
     <string name="feedback_closed">Kapandı</string>
     <string name="feedback_closed_hint">Bu konuşma kapandı. Eklemek istediğin bir şey varsa yeni bir geri bildirim gönder.</string>
     <string name="feedback_closes">Yanıt vermezsen bu konuşma şu tarihte kapanacak: %1$s.</string>
-    <string name="feedback_too_many_replies">Bugün çok sayıda yanıt gönderdin. Yarın tekrar dene.</string>
+    <string name="feedback_too_many_replies">Çok sayıda yanıt gönderdin. Bir saat sonra tekrar dene.</string>
     <string name="feedback_reply_not_sent">Yanıtın gönderilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="feedback_reply_send">Gönder</string>
     <string name="feedback_number">Geri bildirim %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">Önerin</string>
     <string name="suggestion_send">Öneriyi gönder</string>
     <string name="suggestion_sent">Önerin için teşekkürler!</string>
-    <string name="suggestion_rate_limit">Bugün birkaç öneri gönderdin. Yarın tekrar dene.</string>
+    <string name="suggestion_rate_limit">Birkaç öneri gönderdin. Bir saat sonra tekrar dene.</string>
     <string name="suggestion_error">Önerin gönderilemedi. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="external_charge_options">Harici şarj (deneysel)</string>
     <string name="external_charge_options_hint">Shelly Gen2+ prizin isteğe bağlı, doğrudan yerel kontrolü. Pil döngüsü ekler. Bağımsız bir otomatik açma zamanlayıcısı gerekir.</string>

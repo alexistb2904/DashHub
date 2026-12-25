@@ -1,6 +1,7 @@
 import asyncio
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from dashhub import feedback
@@ -50,10 +51,29 @@ async def run():
             assert (await feedback.listing())["unread"] == 1
             assert await feedback.answer(13, "Too late") == 409
             assert await feedback.answer(32, "Not mine") == 409 and talk.await_count == 4
+        shown, toasts = [], []
+        host = SimpleNamespace(managed=False, settings={"port": 4000}, notify=lambda *a, **k: shown.append((a, k)))
+
+        async def toast(*a, **k):
+            toasts.append((a, k))
+
+        fresh = {"tickets": [{"id": 13, "status": "replied", "count": 3, "open": True}]}
+        news = AsyncMock(side_effect=[(200, fresh), (200, {**fresh, "replies": [{"text": "Old"}, {"text": "New\n" + "x" * 300}, {"mine": True, "text": "Mine"}]}), (200, fresh)])
+        with patch.object(feedback, "request", news), patch.object(feedback.overlay, "notify", toast):
+            for body in await feedback.unannounced():
+                await feedback.announce(host, body, desktop=True)
+            assert len(shown) == len(toasts) == 1 and shown[0][0][2].startswith("New x") and len(shown[0][0][2]) == 200
+            assert shown[0][1] == {"safe": ""}, "a view-only screen does not show the text"
+            assert await feedback.unannounced() == [], "a reply is announced once"
+            await feedback.announce(host, "On a server", desktop=False)
+            assert len(shown) == 2 and len(toasts) == 1
+        with patch.object(feedback.webbrowser, "open") as browser:
+            toasts[0][1]["on_answer"](0)
+            browser.assert_called_once_with("http://127.0.0.1:4000/edit#feedback")
         assert not feedback.remember({"id": 99, "token": "short"}, "Invalid")
         with patch.object(feedback.time, "time", return_value=feedback.time.time() + feedback.LIFETIME + 1):
             assert feedback.local_tickets() == []
-    print("Feedback inbox: receipt isolation, reply, unread tracking, conversation, older-market fallback and expiry pass")
+    print("Feedback inbox: receipt isolation, reply, unread tracking, conversation, notifications, older-market fallback and expiry pass")
 
 
 asyncio.run(run())

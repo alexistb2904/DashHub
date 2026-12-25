@@ -15,6 +15,8 @@ type Inbox = { tickets: Ticket[]; unread: number };
 type Reply = { id: number; mine?: boolean; text: string; links: string[]; images: string[]; createdAt: string };
 type Thread = { text: string; sent: number; status: string; open: boolean; closesAt?: string; replies: Reply[] };
 
+/** Set before the suggestions open, to land in My feedback. */
+export const inboxAsked = signal(false);
 const inbox = signal<Inbox | null>(null);
 let pending: Promise<Inbox> | null = null;
 export function refreshFeedback() {
@@ -112,6 +114,11 @@ export function FeedbackInbox() {
 		void refreshFeedback().catch(() => { if (request === current.current) setError(true); })
 			.finally(() => { if (request === current.current) setBusy(false); });
 	};
+	useEffect(() => {
+		if (!inboxAsked.peek()) return;
+		inboxAsked.value = false;
+		show();
+	}, []);
 	const load = async (id: number, number: number) => {
 		const request = ++current.current;
 		setPicked({ id, number });

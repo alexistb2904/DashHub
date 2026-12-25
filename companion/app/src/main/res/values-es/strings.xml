@@ -177,7 +177,7 @@
     <string name="feedback_closed">Cerrado</string>
     <string name="feedback_closed_hint">Esta conversación está cerrada. Si quieres añadir algo, envía un comentario nuevo.</string>
     <string name="feedback_closes">Esta conversación se cierra el %1$s si no respondes.</string>
-    <string name="feedback_too_many_replies">Hoy has enviado muchas respuestas. Vuelve a intentarlo mañana.</string>
+    <string name="feedback_too_many_replies">Has enviado muchas respuestas. Vuelve a intentarlo dentro de una hora.</string>
     <string name="feedback_reply_not_sent">No se ha podido enviar tu respuesta. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="feedback_reply_send">Enviar</string>
     <string name="feedback_number">Comentario %1$d</string>
@@ -189,7 +189,7 @@
     <string name="suggestion_hint">Tu sugerencia</string>
     <string name="suggestion_send">Enviar sugerencia</string>
     <string name="suggestion_sent">¡Gracias por tu sugerencia!</string>
-    <string name="suggestion_rate_limit">Hoy has enviado varias sugerencias. Inténtalo de nuevo mañana.</string>
+    <string name="suggestion_rate_limit">Has enviado varias sugerencias. Vuelve a intentarlo dentro de una hora.</string>
     <string name="suggestion_error">No se ha podido enviar tu sugerencia. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="external_charge_options">Carga externa (experimental)</string>
     <string name="external_charge_options_hint">Control local directo y opcional de un enchufe Shelly Gen2+. Añade ciclos de batería. Requiere un temporizador de encendido automático independiente.</string>
