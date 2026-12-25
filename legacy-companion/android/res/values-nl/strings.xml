@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Vul het adres in dat DashHub op de pc toont: Instellingen &gt; Companion-apps.</string>
+    <string name="connecting">Verbinden met %1$s…</string>
+    <string name="reconnecting">Verbinding verbroken. Nieuwe poging…</string>
+    <string name="not_reachable">Geen antwoord van %1$s. Controleer of de pc aanstaat en op hetzelfde netwerk zit.</string>
+    <string name="not_allowed">Deze tablet is nog niet toegestaan. Sta hem op de pc toe in DashHub: Instellingen &gt; Apparaten.</string>
+    <string name="turned_off">Oude tablets staan uit. Zet ze op de pc aan in DashHub: Instellingen &gt; Companion-apps.</string>
+    <string name="no_browser">DashHub kon Chrome of Edge niet starten op de pc.</string>
+    <string name="not_dashhub">DashHub antwoordt niet op %1$s. Controleer het adres of werk DashHub bij op de pc.</string>
+    <string name="tap_for_settings">Tik op het scherm om het adres te wijzigen.</string>
+    <string name="address">Adres van de pc</string>
+    <string name="connect">Verbinden</string>
+    <string name="quit">Afsluiten</string>
+    <string name="too_many">Er zijn te veel oude tablets verbonden. Sluit de app op een ervan.</string>
+</resources>

@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Ralli",
   "core.tpl_soundboard_hint": "Aramalarında çalacağın kendi seslerin, altında mikrofonun ve müzik.",
   "core.tpl_discord_call": "Discord araması",
-  "core.tpl_discord_call_hint": "Oyunundan çıkmadan ekranını paylaş, kameranı aç ve ses çal."
+  "core.tpl_discord_call_hint": "Oyunundan çıkmadan ekranını paylaş, kameranı aç ve ses çal.",
+  "core.old_tablet_title": "Eski bir tablette DashHub",
+  "core.old_tablet_step_install": "1. Uygulamayı indir ve yükle. Android bilinmeyen kaynaklara izin vermeni isteyebilir.",
+  "core.old_tablet_download": "Uygulamayı indir",
+  "core.old_tablet_step_open": "2. Yükledikten sonra buraya dön ve uygulamayı aç.",
+  "core.old_tablet_open": "Uygulamayı aç",
+  "core.old_tablet_off": "Bilgisayarda \"Eski Android tabletler\" seçeneğini aç: Ayarlar > Yardımcı uygulamalar.",
+  "core.old_tablet_server": "Bu, DashHub sunucusunda kullanılamaz. DashHub yüklü bir bilgisayar kullan."
 }

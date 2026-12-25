@@ -13,6 +13,7 @@ export type Settings = {
 	pc_ip: string;
 	interfaces: string[];
 	display_failover?: string;
+	old_tablets?: boolean;
 	port: number;
 	language: string;
 	time_format: "auto" | "24" | "12";

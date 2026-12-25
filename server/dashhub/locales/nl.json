@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Rally",
   "core.tpl_soundboard_hint": "Je eigen geluiden voor in je gesprekken, met je microfoon en de muziek eronder.",
   "core.tpl_discord_call": "Discord-gesprek",
-  "core.tpl_discord_call_hint": "Deel je scherm, zet je camera aan en speel geluiden af zonder je game te verlaten."
+  "core.tpl_discord_call_hint": "Deel je scherm, zet je camera aan en speel geluiden af zonder je game te verlaten.",
+  "core.old_tablet_title": "DashHub op een oude tablet",
+  "core.old_tablet_step_install": "1. Download de app en installeer hem. Android kan vragen of je onbekende bronnen toestaat.",
+  "core.old_tablet_download": "App downloaden",
+  "core.old_tablet_step_open": "2. Kom na het installeren hier terug en open de app.",
+  "core.old_tablet_open": "App openen",
+  "core.old_tablet_off": "Zet op de pc \"Oude Android-tablets\" aan bij Instellingen > Companion-apps.",
+  "core.old_tablet_server": "Dit kan niet op een DashHub-server. Gebruik een pc met DashHub."
 }

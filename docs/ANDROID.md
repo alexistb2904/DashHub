@@ -49,6 +49,21 @@ How the Wi-Fi wake works and where it stops:
 - It needs the **Turn the screen on** and **Run in the background** permissions that the companion asks for in Dedicated screen mode. Some brands still stop background apps aggressively. Exclude DashHub from battery optimization on those.
 - The wait keeps Wi-Fi and the processor awake for up to 24 hours. After that Android may delay the checks.
 
+## Android 2.3 to 4.4
+
+These tablets are too old for the Companion app. They can still show your dashboard with a small separate app, DashHub Viewer. Your PC does the work: it opens the dashboard in a hidden browser and sends the picture to the tablet.
+
+This is off by default because it slows the PC down. While a tablet is connected, expect about 500 MB of memory, plus a lot of processor time on pages with animations. When no tablet is connected, nothing runs.
+
+You need Google Chrome, Microsoft Edge, Brave or Chromium on the PC. On Linux, the snap version of Chromium does not work.
+
+1. On the PC, open **Settings → Companion apps** and turn on **Show the dashboard on old tablets**. An address appears below the switch.
+2. On the tablet, open that address in the browser. The first time, the tablet says it doesn't have access yet: on the PC, allow it in **Settings → Devices**. The page on the tablet continues by itself.
+3. Tap **Download the app** and install it. Android may ask you to allow unknown sources in its security settings.
+4. Go back to the page and tap **Open the app**. Your dashboard appears.
+
+Press the tablet's Back button to change the address or quit. The tablet has no sound: DashHub's sounds play on the PC. This option isn't available on a DashHub server.
+
 ## USB and ADB over Wi-Fi
 
 These alternatives are under **Settings → Companion apps** for dedicated devices. Normal Wi-Fi does not require either. Install the companion APK and Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). DashHub looks for ADB on the PATH and in usual Android SDK locations. Windows may require the phone's USB driver; Linux may require Android USB rules. Restart DashHub after installing Platform Tools or changing its PATH.

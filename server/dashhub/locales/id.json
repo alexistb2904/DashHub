@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Reli",
   "core.tpl_soundboard_hint": "Suaramu sendiri untuk diputar saat panggilan, dengan mikrofon dan musik di bawahnya.",
   "core.tpl_discord_call": "Panggilan Discord",
-  "core.tpl_discord_call_hint": "Bagikan layar, nyalakan kamera, dan putar suara tanpa keluar dari game."
+  "core.tpl_discord_call_hint": "Bagikan layar, nyalakan kamera, dan putar suara tanpa keluar dari game.",
+  "core.old_tablet_title": "DashHub di tablet lama",
+  "core.old_tablet_step_install": "1. Unduh aplikasinya lalu instal. Android mungkin meminta izin untuk sumber tidak dikenal.",
+  "core.old_tablet_download": "Unduh aplikasi",
+  "core.old_tablet_step_open": "2. Setelah terinstal, kembali ke sini dan buka aplikasinya.",
+  "core.old_tablet_open": "Buka aplikasi",
+  "core.old_tablet_off": "Di PC, aktifkan \"Tablet Android lama\" di Pengaturan > Aplikasi pendamping.",
+  "core.old_tablet_server": "Ini tidak tersedia di server DashHub. Gunakan PC yang menjalankan DashHub."
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Wpisz adres, który DashHub pokazuje na komputerze: Ustawienia &gt; Aplikacje towarzyszące.</string>
+    <string name="connecting">Łączenie z %1$s…</string>
+    <string name="reconnecting">Utracono połączenie. Ponawiam próbę…</string>
+    <string name="not_reachable">Brak odpowiedzi z %1$s. Sprawdź, czy komputer jest włączony i w tej samej sieci.</string>
+    <string name="not_allowed">Ten tablet nie ma jeszcze zezwolenia. Zezwól na niego w DashHub na komputerze: Ustawienia &gt; Urządzenia.</string>
+    <string name="turned_off">Stare tablety są wyłączone. Włącz je w DashHub na komputerze: Ustawienia &gt; Aplikacje towarzyszące.</string>
+    <string name="no_browser">DashHub nie mógł uruchomić Chrome ani Edge na komputerze.</string>
+    <string name="not_dashhub">DashHub nie odpowiada pod adresem %1$s. Sprawdź adres lub zaktualizuj DashHub na komputerze.</string>
+    <string name="tap_for_settings">Dotknij ekranu, aby zmienić adres.</string>
+    <string name="address">Adres komputera</string>
+    <string name="connect">Połącz</string>
+    <string name="quit">Zamknij</string>
+    <string name="too_many">Połączono zbyt wiele starych tabletów. Zamknij aplikację na jednym z nich.</string>
+</resources>

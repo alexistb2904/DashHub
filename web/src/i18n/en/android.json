@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Timed charging pause",
 	"android.shelly_failsafe": "Power restored, waiting for next cycle",
 	"android.shelly_unavailable": "Unavailable",
-	"android.battery_high_charge_warning": "Repeated samples above 90% while using Companion. Consider a native charge limit for a dedicated display."
+	"android.battery_high_charge_warning": "Repeated samples above 90% while using Companion. Consider a native charge limit for a dedicated display.",
+	"android.old_title": "Old Android tablets",
+	"android.old_hint": "For tablets too old for the Companion app, from Android 2.3 to 4.4. They use a small separate app.",
+	"android.old_switch": "Show the dashboard on old tablets",
+	"android.old_warning": "This slows the PC down. While a tablet is connected, DashHub runs a hidden Chrome or Edge: about 500 MB of memory, plus a lot of processor time on animated pages. It closes when no tablet is connected.",
+	"android.old_address": "On the tablet, open this address in the browser",
+	"android.old_connected": "Tablets connected: {n}",
+	"android.old_no_browser": "Install Google Chrome or Microsoft Edge on this PC first."
 }

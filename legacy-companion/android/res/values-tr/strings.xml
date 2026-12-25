@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">DashHub\'ın bilgisayarda gösterdiği adresi gir: Ayarlar &gt; Yardımcı uygulamalar.</string>
+    <string name="connecting">Bağlanıyor: %1$s…</string>
+    <string name="reconnecting">Bağlantı koptu. Yeniden deneniyor…</string>
+    <string name="not_reachable">%1$s yanıt vermiyor. Bilgisayarın açık ve aynı ağda olduğunu kontrol et.</string>
+    <string name="not_allowed">Bu tablete henüz izin verilmedi. Bilgisayarda DashHub\'dan izin ver: Ayarlar &gt; Cihazlar.</string>
+    <string name="turned_off">Eski tabletler kapalı. Bilgisayarda DashHub\'dan aç: Ayarlar &gt; Yardımcı uygulamalar.</string>
+    <string name="no_browser">DashHub, bilgisayarda Chrome veya Edge\'i başlatamadı.</string>
+    <string name="not_dashhub">DashHub %1$s adresinde yanıt vermiyor. Adresi kontrol et veya bilgisayardaki DashHub\'ı güncelle.</string>
+    <string name="tap_for_settings">Adresi değiştirmek için ekrana dokun.</string>
+    <string name="address">Bilgisayarın adresi</string>
+    <string name="connect">Bağlan</string>
+    <string name="quit">Çık</string>
+    <string name="too_many">Çok fazla eski tablet bağlı. Birinde uygulamayı kapat.</string>
+</resources>

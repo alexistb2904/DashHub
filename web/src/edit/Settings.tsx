@@ -83,6 +83,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["devices", "browsers", "settings.browsers"],
 	["devices", "address", "access.address_to_open"],
 	["companions", "android-companion", "android.pair_device"],
+	["companions", "old-tablets", "android.old_title"],
 	["companions", "android-debug", "android.adb"],
 	["devices", "others", "access.every_other_device_on_the_network"],
 	["devices", "network", "settings.network"],
@@ -101,7 +102,7 @@ export type SettingEntry = { id: string; name: string; where: string; icon: stri
 
 export function settingEntries(mac: boolean): SettingEntry[] {
 	const tabs = onServer() ? TABS.filter((x) => x.id !== "vision") : TABS;
-	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && !(onServer() && (at === "vision" || id === "android-debug" || id === "setup-again"))).map(
+	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && !(onServer() && (at === "vision" || id === "android-debug" || id === "old-tablets" || id === "setup-again"))).map(
 		([at, id, label]): SettingEntry => {
 			const tab = TABS.find((x) => x.id === at)!,
 				name = t(label),

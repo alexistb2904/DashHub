@@ -335,7 +335,7 @@ async def put_settings(req):
         if body["keyboard"] not in KEYBOARDS:
             errors.append(i18n.t("core.unknown_keyboard_layout"))
         patch["keyboard"] = body["keyboard"]
-    for key in ("onboarded", "autostart"):
+    for key in ("onboarded", "autostart", "old_tablets"):
         if key in body:
             patch[key] = bool(body[key])
     if patch.get("onboarded") and not raw_settings()["onboarded"]:
@@ -365,6 +365,10 @@ async def put_settings(req):
     for gone in {c["ip"] for c in running["clients"]} - {c["ip"] for c in saved["clients"]}:
         app["refused"].pop(gone, None)
     running["clients"], running["others"], running["api_limits"] = saved["clients"], saved["others"], saved["api_limits"]
+    if "old_tablets" in patch:
+        running["old_tablets"] = saved["old_tablets"]
+        if not saved["old_tablets"]:
+            await app["old_tablets"].stop()
     app["names_changed"].set()
     if "casts" in patch and patch["casts"] != running["casts"]:
         running["hub_ip"], running["casts"] = saved["hub_ip"], saved["casts"]

@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deviceLabel } from "../core/server";
+import { deviceLabel, saveSettings } from "../core/server";
 import { api, hosting } from "../core/store";
 import { AndroidDebugTools } from "./AndroidCompanion";
 import { CAN_LABEL, openScreen, ScreenDialog, screenSummary, type ScreenPrefs } from "./ScreenDialog";
@@ -714,6 +714,58 @@ function DeviceDialog({
 	);
 }
 
+type OldTabletsState = { on: boolean; browser: string | null; tablets: number; address: string };
+
+function OldTablets() {
+	const [state, setState] = useState<OldTabletsState | null>(null);
+	const [error, setError] = useState("");
+	const [saving, setSaving] = useState(false);
+	const load = () => api<OldTabletsState>("GET", "/api/admin/old-tablets").then(setState, () => {});
+	useEffect(() => {
+		void load();
+		const timer = window.setInterval(() => !document.hidden && void load(), 4000);
+		return () => clearInterval(timer);
+	}, []);
+	const toggle = async (on: boolean) => {
+		setSaving(true);
+		setError("");
+		try {
+			await saveSettings({ old_tablets: on });
+		} catch {
+			setError(label("save_failed"));
+		}
+		await load();
+		setSaving(false);
+	};
+	return (
+		<Group id="old-tablets" title={label("old_title")} hint={label("old_hint")}>
+			<Setting label={label("old_switch")}>
+				<Switch checked={!!state?.on} disabled={!state || saving} label={label("old_switch")} onChange={(on) => void toggle(on)} />
+			</Setting>
+			<p class="hint warn">{label("old_warning")}</p>
+			{error && (
+				<p class="hint warn" role="alert">
+					{error}
+				</p>
+			)}
+			{state?.on && !state.browser && (
+				<p class="hint warn" role="alert">
+					{label("old_no_browser")}
+				</p>
+			)}
+			{state?.on && state.browser && (
+				<div class="field">
+					<span class="label">{label("old_address")}</span>
+					<input readOnly value={state.address} aria-label={label("old_address")} onFocus={(e) => e.currentTarget.select()} />
+					<span class="hint" role="status">
+						{t("android.old_connected", { n: state.tablets })}
+					</span>
+				</div>
+			)}
+		</Group>
+	);
+}
+
 export function CompanionApps() {
 	const [devices, setDevices] = useState<Device[] | null>(null);
 	const [failed, setFailed] = useState(false);
@@ -829,9 +881,12 @@ export function CompanionApps() {
 				</div>
 			</Group>
 			{hosting.value !== "server" && (
-				<Group id="android-debug" title={label("wired_title")} hint={label("wired_hint")}>
-					<AndroidDebugTools />
-				</Group>
+				<>
+					<OldTablets />
+					<Group id="android-debug" title={label("wired_title")} hint={label("wired_hint")}>
+						<AndroidDebugTools />
+					</Group>
+				</>
 			)}
 			{pair && (
 				<PairWizard

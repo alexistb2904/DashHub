@@ -96,6 +96,7 @@ if sys.platform.startswith("linux"):
     datas.append((str(ROOT / "packaging" / "linux" / "70-dashhub.rules"), "linux"))
 datas.append((str(SERVER / "dashhub" / "remix.json"), "dashhub"))
 datas.append((str(SERVER / "dashhub" / "themes.json"), "dashhub"))
+datas.append((str(SERVER / "dashhub" / "old-tablet.apk"), "dashhub"))
 if (SERVER / "dashhub" / "locales").exists():
     datas += tree(SERVER / "dashhub" / "locales", "dashhub/locales")
 # Time zone data for the calendar extension: dateutil's own copy everywhere, tzdata where the OS has none (Windows).

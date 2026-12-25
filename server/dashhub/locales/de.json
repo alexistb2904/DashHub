@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Rallye",
   "core.tpl_soundboard_hint": "Deine eigenen Sounds für deine Anrufe, darunter dein Mikro und die Musik.",
   "core.tpl_discord_call": "Discord-Anruf",
-  "core.tpl_discord_call_hint": "Teile deinen Bildschirm, schalte die Kamera ein und spiele Sounds ab, ohne dein Spiel zu verlassen."
+  "core.tpl_discord_call_hint": "Teile deinen Bildschirm, schalte die Kamera ein und spiele Sounds ab, ohne dein Spiel zu verlassen.",
+  "core.old_tablet_title": "DashHub auf einem alten Tablet",
+  "core.old_tablet_step_install": "1. Lade die App herunter und installiere sie. Android fragt eventuell, ob du unbekannte Quellen zulässt.",
+  "core.old_tablet_download": "App herunterladen",
+  "core.old_tablet_step_open": "2. Komm nach der Installation hierher zurück und öffne die App.",
+  "core.old_tablet_open": "App öffnen",
+  "core.old_tablet_off": "Schalte auf dem PC „Alte Android-Tablets“ unter Einstellungen > Companion-Apps ein.",
+  "core.old_tablet_server": "Das gibt es auf einem DashHub-Server nicht. Nimm einen PC, auf dem DashHub läuft."
 }

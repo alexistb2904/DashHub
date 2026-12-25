@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Laadpauze met timer",
 	"android.shelly_failsafe": "Stroom hersteld, wachten op volgende cyclus",
 	"android.shelly_unavailable": "Niet beschikbaar",
-	"android.battery_high_charge_warning": "Herhaalde metingen boven 90% tijdens het gebruik van Companion. Overweeg een ingebouwde laadlimiet voor een vast scherm."
+	"android.battery_high_charge_warning": "Herhaalde metingen boven 90% tijdens het gebruik van Companion. Overweeg een ingebouwde laadlimiet voor een vast scherm.",
+	"android.old_title": "Oude Android-tablets",
+	"android.old_hint": "Voor tablets die te oud zijn voor de Companion-app, van Android 2.3 tot 4.4. Ze gebruiken een kleine aparte app.",
+	"android.old_switch": "Dashboard tonen op oude tablets",
+	"android.old_warning": "Dit maakt de pc trager. Zolang er een tablet verbonden is, draait DashHub een verborgen Chrome of Edge: ongeveer 500 MB geheugen en veel processortijd bij geanimeerde pagina's. Die sluit als er geen tablet verbonden is.",
+	"android.old_address": "Open dit adres in de browser van de tablet",
+	"android.old_connected": "Verbonden tablets: {n}",
+	"android.old_no_browser": "Installeer eerst Google Chrome of Microsoft Edge op deze pc."
 }

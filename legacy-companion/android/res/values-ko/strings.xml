@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">PC의 DashHub에 표시된 주소를 입력하세요: 설정 &gt; 컴패니언 앱</string>
+    <string name="connecting">%1$s에 연결하는 중…</string>
+    <string name="reconnecting">연결이 끊겼습니다. 다시 시도하는 중…</string>
+    <string name="not_reachable">%1$s에서 응답이 없습니다. PC가 켜져 있고 같은 네트워크에 있는지 확인하세요.</string>
+    <string name="not_allowed">이 태블릿은 아직 허용되지 않았습니다. PC의 DashHub에서 허용하세요: 설정 &gt; 기기</string>
+    <string name="turned_off">오래된 태블릿 기능이 꺼져 있습니다. PC의 DashHub에서 켜세요: 설정 &gt; 컴패니언 앱</string>
+    <string name="no_browser">DashHub가 PC에서 Chrome 또는 Edge를 시작하지 못했습니다.</string>
+    <string name="not_dashhub">%1$s에서 DashHub가 응답하지 않습니다. 주소를 확인하거나 PC의 DashHub를 업데이트하세요.</string>
+    <string name="tap_for_settings">주소를 바꾸려면 화면을 탭하세요.</string>
+    <string name="address">PC 주소</string>
+    <string name="connect">연결</string>
+    <string name="quit">종료</string>
+    <string name="too_many">연결된 오래된 태블릿이 너무 많습니다. 그중 하나에서 앱을 닫으세요.</string>
+</resources>

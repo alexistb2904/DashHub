@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">DashHub Viewer</string>
+    <string name="welcome">Enter the address shown on the PC in DashHub: Settings &gt; Companion Apps.</string>
+    <string name="connecting">Connecting to %1$s…</string>
+    <string name="reconnecting">Connection lost. Trying again…</string>
+    <string name="not_reachable">No answer from %1$s. Check that the PC is on and on the same network.</string>
+    <string name="not_allowed">This tablet isn\'t allowed yet. On the PC, allow it in DashHub: Settings &gt; Devices.</string>
+    <string name="turned_off">Old tablets are turned off. On the PC, turn them on in DashHub: Settings &gt; Companion Apps.</string>
+    <string name="no_browser">DashHub couldn\'t start Chrome or Edge on the PC.</string>
+    <string name="not_dashhub">DashHub doesn\'t answer at %1$s. Check the address, or update DashHub on the PC.</string>
+    <string name="tap_for_settings">Tap the screen to change the address.</string>
+    <string name="address">Address of the PC</string>
+    <string name="connect">Connect</string>
+    <string name="quit">Quit</string>
+    <string name="too_many">Too many old tablets are connected. Close the app on one of them.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Escribe la dirección que DashHub muestra en el PC: Ajustes &gt; Apps complementarias.</string>
+    <string name="connecting">Conectando con %1$s…</string>
+    <string name="reconnecting">Conexión perdida. Reintentando…</string>
+    <string name="not_reachable">%1$s no responde. Comprueba que el PC esté encendido y en la misma red.</string>
+    <string name="not_allowed">Esta tableta aún no está permitida. Permítela en DashHub, en el PC: Ajustes &gt; Dispositivos.</string>
+    <string name="turned_off">Las tabletas antiguas están desactivadas. Actívalas en DashHub, en el PC: Ajustes &gt; Apps complementarias.</string>
+    <string name="no_browser">DashHub no pudo iniciar Chrome o Edge en el PC.</string>
+    <string name="not_dashhub">DashHub no responde en %1$s. Comprueba la dirección o actualiza DashHub en el PC.</string>
+    <string name="tap_for_settings">Toca la pantalla para cambiar la dirección.</string>
+    <string name="address">Dirección del PC</string>
+    <string name="connect">Conectar</string>
+    <string name="quit">Salir</string>
+    <string name="too_many">Hay demasiadas tabletas antiguas conectadas. Cierra la app en una de ellas.</string>
+</resources>
