@@ -1231,7 +1231,7 @@
    "infrared"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/remotes",
-  "since": "0.5.1",
+  "since": "0.5.2",
   "images": [
    "/shots/remotes.jpg"
   ],
@@ -1249,7 +1249,7 @@
    "controller"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/midi",
-  "since": "0.5.1",
+  "since": "0.5.2",
   "images": [
    "/shots/midi.jpg",
    "/shots/midi-instrument.jpg"
@@ -1269,7 +1269,7 @@
    "reaper"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/osc",
-  "since": "0.5.1",
+  "since": "0.5.2",
   "images": [
    "/shots/osc.jpg"
   ],
@@ -1288,7 +1288,7 @@
    "android"
   ],
   "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/bthid",
-  "since": "0.5.1",
+  "since": "0.5.2",
   "images": [
    "/shots/bthid.jpg"
   ],
