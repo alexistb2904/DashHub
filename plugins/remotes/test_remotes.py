@@ -578,8 +578,11 @@ async def test_plugin():
     listed = say(await p.manage_get(Req()))
     assert [f["id"] for f in listed["found"]] == ["roku|127.0.0.7"] and not listed["items"]
     # An infrared remote starts with the codes of a brand, then learns another button from the real remote.
-    out = await answered(p, {"do": "add"})
-    assert out["step"]["fields"][0]["key"] == "kind" and "cec" not in {c[0] for c in out["step"]["fields"][0]["choices"]} or cec.program()
+    for found in ("cec-client", None):
+        cec.program = lambda: found
+        out = await answered(p, {"do": "add"})
+        kinds_shown = {c[0] for f in out["step"]["fields"] if f["key"] == "kind" for c in f["choices"]}
+        assert "webos" in kinds_shown and ("cec" in kinds_shown) == bool(found), "HDMI-CEC is offered with its program only"
     out = await answered(p, {"do": "answer", "values": {"kind": "webos", "address": "not an address"}})
     assert out["step"]["error"], "a wrong address is asked again"
     out = await answered(p, {"do": "answer", "values": {"kind": "ir", "name": "Old TV"}})
