@@ -955,12 +955,13 @@ function RemoteField({ id, field, value, values, onChange }: { id: string; field
 	const [manager, setManager] = useState(false);
 	const [round, setRound] = useState(0);
 	const sounds = field.url === "/p/soundboard/sounds";
-	const remote = useRemote(sounds && round ? { ...field, url: `${field.url}?r=${round}` } : field, values);
+	const remote = useRemote(round ? { ...field, url: `${field.url}${field.url?.includes("?") ? "&" : "?"}again=${round}` } : field, values);
 	const labelKey = `${field.key}_label`;
 	const kept = typeof values[labelKey] === "string" && values[labelKey] ? { value, label: values[labelKey] as string } : undefined;
 	const pick = (v: string) => {
-		const label = remote.options.find((o) => o.value === v)?.label ?? (v === value ? kept?.label : undefined);
-		onChange({ [field.key]: v, ...(remote.searching ? { [labelKey]: label } : {}) });
+		const option = remote.options.find((o) => o.value === v);
+		const label = option?.label ?? (v === value ? kept?.label : undefined);
+		onChange({ [field.key]: v, ...option?.sets, ...(remote.searching ? { [labelKey]: label } : {}) });
 	};
 	return (
 		<>
@@ -975,9 +976,15 @@ function RemoteField({ id, field, value, values, onChange }: { id: string; field
 				onQuery={remote.onQuery}
 				note={remote.note}
 				selected={kept}
-				placeholder={remote.empty ?? t("editor.choose")}
+				placeholder={(field.rescan && field.placeholder) || (remote.empty ?? t("editor.choose"))}
 			/>
 			{remote.error && <span class="hint">{remote.error}</span>}
+			{field.rescan && (
+				<button type="button" class="btn" disabled={remote.loading} onClick={() => setRound(round + 1)}>
+					<Icon name="refresh" size={16} />
+					{t(remote.loading ? "editor.devices_searching" : "settings.cast_search")}
+				</button>
+			)}
 			{sounds && (
 				<button type="button" class="btn" onClick={() => setManager(true)}>
 					<Icon name="music" size={16} />

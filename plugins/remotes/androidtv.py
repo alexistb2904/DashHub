@@ -109,7 +109,8 @@ async def pair(hub, flow, device):
             try:
                 await remote.async_finish_pairing(str(answer.get("code") or "").strip().upper())
                 return
-            except (InvalidAuth, ValueError):
+            # The code window was closed on the TV, or the code was wrong: either way it shows a new one.
+            except (InvalidAuth, ValueError, ConnectionClosed):
                 error = hub.t("remotes.wrong_code")
     except (CannotConnect, ConnectionClosed) as e:
         raise ConnectionError(hub.t("remotes.cannot_reach", address=device["address"])) from e

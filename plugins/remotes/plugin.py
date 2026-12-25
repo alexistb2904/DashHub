@@ -1,6 +1,7 @@
 import asyncio
 import os
 import secrets
+import time
 
 from aiohttp import web
 
@@ -27,6 +28,7 @@ ADDRESSED = [k for k in KINDS if k not in ("cec", "ir")]
 MAIN = "default"
 MAX_DEVICES = 40
 MAX_CODES = 200
+SWEPT_KEPT = 60
 MAX_TEXT = 500
 DEVICE = field("device", "remotes.device", kind="remote", url="/p/remotes/devices", default=MAIN)
 KEY = field("key", "remotes.button", kind="remote", url="/p/remotes/keys?device={device}", default="ok")
@@ -80,7 +82,7 @@ class Remotes(Plugin):
         self.saved = [d for d in read_json(self.path, []) if isinstance(d, dict) and d.get("kind") in KINDS]
         self.adapters, self.tasks, self.boxes = {}, {}, {}
         self.found, self.scanning, self.scanned = [], None, False
-        self.telling = None
+        self.telling, self.swept = None, (0, None)
         self.manager = Manager(self, self.listing, {"add": self.flow_add, "pair": self.flow_found, "repair": self.flow_repair, "edit": self.flow_edit,
                                                     "learn": self.flow_learn, "codes": self.flow_codes, "drop": self.flow_drop, "remove": self.flow_remove})
         for device in self.saved:
@@ -89,8 +91,9 @@ class Remotes(Plugin):
 
     async def stop(self):
         self.manager.close()
-        if self.scanning:
-            self.scanning.cancel()
+        for task in (self.scanning, self.swept[1]):
+            if task:
+                task.cancel()
         for task in self.tasks.values():
             task.cancel()
         await asyncio.gather(*self.tasks.values(), return_exceptions=True)
@@ -235,7 +238,7 @@ class Remotes(Plugin):
 
     def routes(self):
         return [("GET", "manage", self.manage_get), ("POST", "manage", self.manager.post), ("GET", "devices", self.devices_route),
-                ("GET", "keys", self.keys_route), ("GET", "sources", self.sources_route), ("GET", "apps", self.apps_route)]
+                ("GET", "keys", self.keys_route), ("GET", "sources", self.sources_route), ("GET", "apps", self.apps_route), ("GET", "addresses", self.addresses_route)]
 
     async def devices_route(self, req):
         can = req.query.get("can")
@@ -270,6 +273,28 @@ class Remotes(Plugin):
     async def apps_route(self, req):
         a = self._of(req)
         return web.json_response([{"value": s["id"], "label": s["name"], "hint": s["id"]} for s in (a.apps if a else ())])
+
+    async def _sweep(self):
+        # What announces itself is known by name: wait for that search when it runs.
+        if not self.scanned or self.scanning:
+            await asyncio.shield(self._seek())
+        return await discover.sweep(self, [f for f in self.found if f["kind"] in ADDRESSED])
+
+    async def addresses_route(self, req):
+        if req.get("role") != "admin":
+            return web.json_response([])
+        at, task = self.swept
+        if not task or task.done() and (req.query.get("again") or time.monotonic() - at > SWEPT_KEPT):
+            task = asyncio.create_task(self._sweep())
+            self.swept = time.monotonic(), task
+        # The dialog can be closed while the search goes on for the next one who asks.
+        there = await asyncio.shield(task)
+        have = {d.get("address") for d in self.saved}
+        rows = [{"value": d["address"], "label": d["name"] or self._kind(d["kind"]), "sub": f"{self._kind(d['kind'])}, {d['address']}", "icon": KINDS[d["kind"]][3],
+                 "group": self.t("remotes.recognized"), "sets": {"kind": d["kind"], "name": d["name"][:60]}} for d in there if d["kind"] and d["address"] not in have]
+        rows += [{"value": d["address"], "label": d["name"] or d["address"], **({"sub": d["address"]} if d["name"] else {}), "icon": "devices", "group": self.t("remotes.others")}
+                 for d in there if not d["kind"] and d["address"] not in have]
+        return web.json_response(rows)
 
     # The list of devices in the settings
 
@@ -351,8 +376,9 @@ class Remotes(Plugin):
 
     async def flow_add(self, flow, *_):
         choices = [[k, self._kind(k)] for k in KINDS if k != "cec" or cec.program()]
-        fields = [field("kind", "remotes.what", kind="variant", choices=choices, default="androidtv", icons={k: KINDS[k][3] for k in KINDS}),
-                  field("address", "remotes.address", placeholder="192.168.1.20", help="remotes.address_help", when=f"kind={'|'.join(ADDRESSED)}"),
+        fields = [field("address", "remotes.address", kind="remote", url="/p/remotes/addresses", custom=True, rescan=True, placeholder=self.t("remotes.pick_address"),
+                        help="remotes.address_help", when=f"kind={'|'.join(ADDRESSED)}"),
+                  field("kind", "remotes.what", kind="variant", choices=choices, default="androidtv", icons={k: KINDS[k][3] for k in KINDS}),
                   field("name", "remotes.device_name", placeholder=self.t("remotes.device_name_example"))]
         error, values = None, {}
         while True:

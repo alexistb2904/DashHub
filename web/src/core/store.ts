@@ -107,6 +107,7 @@ export type Field = {
 	when?: string;
 	multi?: boolean;
 	custom?: boolean;
+	rescan?: boolean;
 	debounce?: number;
 	min_chars?: number;
 	choicesFrom?: (state: any, current: any[]) => [any, string][];

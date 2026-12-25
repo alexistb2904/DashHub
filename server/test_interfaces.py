@@ -29,6 +29,23 @@ with mock.patch.object(interfaces.psutil, "net_if_addrs", return_value=ADDRESSES
     assert interfaces.interface_of("192.168.1.77", found)["name"] == "Ethernet"
     assert interfaces.interface_of("10.0.4.4", found)["name"] == "Wi-Fi"
     assert interfaces.interface_of("8.8.8.8", found) is None and interfaces.interface_of("nope", found) is None
+
+ARP = {
+    "win32": b"Interface: 192.168.1.20 --- 0x5\r\n  Internet Address      Physical Address      Type\r\n  192.168.1.7           a0-b1-c2-d3-e4-f5     dynamic\r\n"
+             b"  192.168.1.255         ff-ff-ff-ff-ff-ff     static\r\n",
+    "darwin": b"? (192.168.1.7) at a0:b1:c2:d3:e4:f5 on en0 ifscope [ethernet]\n? (192.168.1.8) at (incomplete) on en0 ifscope [ethernet]\n? (192.168.1.9) at 0:1:2:3:4:5 on en0\n",
+}
+for system, output in ARP.items():
+    with mock.patch.object(interfaces.sys, "platform", system), mock.patch.object(interfaces.subprocess, "CREATE_NO_WINDOW", 0, create=True), \
+            mock.patch.object(interfaces.subprocess, "run", return_value=SimpleNamespace(stdout=output)):
+        met = interfaces.neighbours()
+        assert met["192.168.1.7"] == "a0:b1:c2:d3:e4:f5" and len(met) == (1 if system == "win32" else 2), met
+        assert system == "win32" or met["192.168.1.9"] == "00:01:02:03:04:05"
+with mock.patch.object(interfaces.sys, "platform", "linux"), mock.patch.object(interfaces, "open", mock.mock_open(
+        read_data="IP address  HW type  Flags  HW address  Mask  Device\n192.168.1.7 0x1 0x2 a0:b1:c2:d3:e4:f5 * eth0\n192.168.1.8 0x1 0x0 00:00:00:00:00:00 * eth0\n"), create=True):
+    assert interfaces.neighbours() == {"192.168.1.7": "a0:b1:c2:d3:e4:f5"}
+
+
 class Plug:
     pass
 

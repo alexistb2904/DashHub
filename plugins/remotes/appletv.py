@@ -166,7 +166,9 @@ async def pair(hub, flow, device):
     device["credentials"] = kept = {}
     # Two links, each with its own code: one for the buttons, the power and the apps, the other for what is playing.
     wanted = [p for p in (Protocol.Companion, Protocol.AirPlay) if (service := config.get_service(p))
-              and service.pairing in (PairingRequirement.Mandatory, PairingRequirement.Optional)]
+              and not service.requires_password and service.pairing in (PairingRequirement.Mandatory, PairingRequirement.Optional)]
+    if not wanted and any(s.pairing == PairingRequirement.Disabled for s in config.services):
+        raise RuntimeError(hub.t("remotes.appletv_closed"))
     for turn, protocol in enumerate(wanted, 1):
         error = None
         while True:
@@ -188,10 +190,15 @@ async def pair(hub, flow, device):
                     break
                 error = hub.t("remotes.wrong_code")
             except exceptions.BackOffError:
+                if kept:
+                    return
                 raise RuntimeError(hub.t("remotes.wait_and_retry")) from None
             except (exceptions.PairingError, exceptions.AuthenticationError):
                 error = hub.t("remotes.wrong_code")
             except (exceptions.ConnectionFailedError, exceptions.ProtocolError, exceptions.OperationTimeoutError) as e:
+                # The buttons already work: what is playing can do without its own link.
+                if kept:
+                    return
                 raise ConnectionError(hub.t("remotes.cannot_reach", address=device["address"])) from e
             finally:
                 await handler.close()

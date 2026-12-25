@@ -46,8 +46,11 @@ async def greet(ws, seconds):
             said = json.loads(message.data)
             if said.get("event") == "ms.channel.connect":
                 return (said.get("data") or {}).get("token")
-            if said.get("event") in ("ms.channel.unauthorized", "ms.channel.timeOut"):
+            if said.get("event") == "ms.channel.unauthorized":
                 raise Unpaired
+            # Nobody answered on the screen, or the TV fell asleep with the link open: it did not turn DashHub away.
+            if said.get("event") == "ms.channel.timeOut":
+                raise ConnectionError
     raise ConnectionError
 
 
@@ -184,6 +187,11 @@ async def pair(hub, flow, device):
     flow.tell(title, hub.t("remotes.accept_on_screen"))
     try:
         info = (await about(hub, device["address"]))["device"]
+        # These two years mostly want an encrypted link of their own, on this port.
+        if str(info.get("modelName"))[4:5] in ("H", "J") and await reachable(device["address"], 8000):
+            raise RuntimeError(hub.t("remotes.samsung_old"))
+        if info.get("PowerState") not in (None, "on"):
+            raise ConnectionError
         ws = await dial(hub, device["address"])
     except BAD:
         raise ConnectionError(hub.t("remotes.cannot_reach", address=device["address"])) from None
@@ -192,7 +200,10 @@ async def pair(hub, flow, device):
         token = await greet(ws, 60)
         if token:
             device["token"] = str(token)
-    except (Unpaired, TimeoutError, ConnectionError):
-        raise RuntimeError(hub.t("remotes.pair_refused")) from None
+    except (TimeoutError, ConnectionError) as e:
+        # A TV that was told no once keeps it in mind, and closes the link without asking again.
+        raise RuntimeError(hub.t("remotes.pair_refused" if isinstance(e, TimeoutError) else "remotes.samsung_blocked")) from None
+    except Unpaired:
+        raise RuntimeError(hub.t("remotes.samsung_blocked")) from None
     finally:
         await ws.close()

@@ -30,7 +30,7 @@ export function Toast() {
 	);
 }
 
-export type Option = { value: string; label: string; group?: string; icon?: string; hint?: string; full?: string; sub?: string };
+export type Option = { value: string; label: string; group?: string; icon?: string; hint?: string; full?: string; sub?: string; sets?: Record<string, unknown> };
 
 type SelectProps = {
 	value: string;

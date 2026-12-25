@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import itertools
 import json
 import ssl
@@ -41,6 +42,7 @@ MAX_MSG = 4 << 20
 ASLEEP = {"Power Off", "Suspend", "Active Standby"}
 
 
+@functools.cache
 def trust():
     # The TV signs its own certificate, and there is nobody to vouch for it on a home network.
     context = ssl.create_default_context()

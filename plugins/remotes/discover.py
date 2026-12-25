@@ -3,11 +3,17 @@ import asyncio
 import re
 import socket
 import time
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 import aiohttp
 
-from .roku import xml
+from dashhub.cast import scan_targets
+from dashhub.interfaces import call_out, neighbours, networks
+
+from . import denon, musiccast, roku, tizen
+from .base import reachable
+from .webos import trust
 
 SECONDS = 3
 MDNS = {"_androidtvremote2._tcp.local.": "androidtv", "_airplay._tcp.local.": "appletv"}
@@ -15,6 +21,13 @@ SSDP = ("roku:ecp", "urn:lge-com:service:webos-second-screen:1", "urn:samsung.co
         "urn:schemas-upnp-org:device:MediaRenderer:1", "urn:schemas-denon-com:device:ACT-Denon:1")
 GROUP = ("239.255.255.250", 1900)
 MAX_PAGE = 200_000
+# The kinds that can be told apart by asking, the surest first. An Apple TV is only known by what it announces.
+ASKED = ("roku", "tizen", "webos", "androidtv", "musiccast", "denon")
+AT_ONCE = 24
+# A TV on Wi-Fi can take more than a second to answer the first time.
+KNOCK = 4
+QUICK = aiohttp.ClientTimeout(total=KNOCK)
+SETTLE = 2
 
 
 async def mdns(net):
@@ -96,7 +109,7 @@ async def ssdp(http, net):
         try:
             async with http.get(url, timeout=aiohttp.ClientTimeout(total=3), allow_redirects=False) as r:
                 page = (await r.content.read(MAX_PAGE)).decode("utf-8", "replace")
-            xml(page)
+            roku.xml(page)
         except Exception:
             page = ""
         known = maker(services, page)
@@ -137,3 +150,82 @@ async def scan(http, nets):
     # A TV that runs Android announces itself as a player too: the maker's own link says more.
     print(f"remotes: {len(out)} devices found in {time.monotonic() - started:.1f} s", flush=True)
     return list(out.values())
+
+
+def reverse_name(address):
+    try:
+        return socket.getnameinfo((address, 0), socket.NI_NAMEREQD)[0].split(".")[0]
+    except OSError:
+        return ""
+
+
+async def page(hub, url):
+    async with hub.http.get(url, timeout=QUICK, allow_redirects=False, ssl=trust()) as r:
+        return await r.content.read(200)
+
+
+async def says(hub, kind, address):
+    """The name of a device when it is of this kind, "" when it has none to give. Raises when it is something else."""
+    if kind == "roku":
+        about = await roku.about(hub, address)
+        return about.get("user-device-name") or about.get("friendly-device-name") or about.get("model-name") or ""
+    if kind == "tizen":
+        about = (await tizen.about(hub, address))["device"]
+        if not about:
+            raise ValueError
+        return str(about.get("name") or "")
+    if kind == "musiccast":
+        return str((await musiccast.ask(hub, address, "system/getDeviceInfo")).get("model_name") or "")
+    if kind == "webos":
+        # Many programs use these ports, but only a TV from LG greets this way on them.
+        greetings = await asyncio.gather(*(page(hub, f"{scheme}://{address}:{port}/") for port, scheme in ((3001, "https"), (3000, "http"))), return_exceptions=True)
+        if not any(isinstance(g, bytes) and b"Hello world" in g for g in greetings):
+            raise ValueError
+        return ""
+    if kind == "androidtv":
+        if not await reachable(address, 6466, KNOCK):
+            raise ValueError
+        return ""
+    async with asyncio.timeout(KNOCK):
+        reader, writer = await asyncio.open_connection(address, denon.PORT)
+        try:
+            writer.write(b"PW?\r")
+            if not (await reader.readuntil(b"\r")).startswith(b"PW"):
+                raise ValueError
+        finally:
+            writer.close()
+    return ""
+
+
+async def recognize(hub, address):
+    """(kind, name) of the machine at this address, or (None, "")."""
+    said = await asyncio.gather(*(asyncio.wait_for(says(hub, kind, address), KNOCK) for kind in ASKED), return_exceptions=True)
+    return next(((kind, name) for kind, name in zip(ASKED, said) if isinstance(name, str)), (None, ""))
+
+
+async def sweep(hub, found):
+    """Every machine of the home network, with its kind when DashHub can control it. `found` is what scan() heard."""
+    targets = scan_targets([n["ip"] for n in await asyncio.to_thread(networks)])
+    await asyncio.to_thread(call_out, targets)
+    await asyncio.sleep(SETTLE)
+    there = sorted(set(targets) & set(await asyncio.to_thread(neighbours)) | {f["address"] for f in found}, key=lambda a: tuple(map(int, a.split("."))))
+    heard = {f["address"]: (f["kind"], f["name"]) for f in found}
+    gate = asyncio.Semaphore(AT_ONCE)
+
+    async def one(address):
+        if address in heard:
+            return heard[address]
+        async with gate:
+            return await recognize(hub, address)
+
+    # Asking for a name can take several seconds: not on the threads the rest of DashHub uses.
+    pool, loop = ThreadPoolExecutor(16), asyncio.get_running_loop()
+    try:
+        naming = [loop.run_in_executor(pool, reverse_name, a) for a in there]
+        known = await asyncio.gather(*(one(a) for a in there))
+        if naming:
+            await asyncio.wait(naming, timeout=1)
+        names = [f.result() if f.done() else "" for f in naming]
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return [{"address": a, "kind": kind, "name": name or other} for a, (kind, name), other in zip(there, known, names)]

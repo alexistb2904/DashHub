@@ -20,8 +20,8 @@ remotes = importlib.util.module_from_spec(spec)
 sys.modules["dashhub_ext_remotes"] = remotes
 spec.loader.exec_module(remotes)
 part = lambda name: importlib.import_module(f"dashhub_ext_remotes.{name}")  # noqa: E731
-base, webos, tizen, roku, denon, musiccast, cec, infrared, discover = map(part, (
-    "base", "webos", "tizen", "roku", "denon", "musiccast", "cec", "infrared", "discover"))
+base, webos, tizen, androidtv, roku, denon, musiccast, cec, infrared, discover = map(part, (
+    "base", "webos", "tizen", "androidtv", "roku", "denon", "musiccast", "cec", "infrared", "discover"))
 SECRET = "webos-client-key-0123456789"
 
 
@@ -44,6 +44,9 @@ class Hub:
 
     def t(self, key, **values):
         return key
+
+    def code_field(self):
+        return {"key": "code"}
 
     def changed(self):
         pass
@@ -403,6 +406,151 @@ async def answered(p, body):
     raise AssertionError(f"still busy: {out['step']}")
 
 
+async def test_sweep():
+    """The search that looks at every machine, says what each one is and fills in the dialog."""
+    asked = []
+    names = ("scan", "scan_targets", "call_out", "neighbours", "reverse_name", "says")
+    real = {n: getattr(discover, n) for n in names}
+
+    async def says(hub, kind, address):
+        asked.append((kind, address))
+        if (kind, address) == ("tizen", "192.168.1.20"):
+            return "Living room"
+        if (kind, address) == ("androidtv", "192.168.1.30"):
+            return ""
+        raise ValueError
+
+    discover.scan_targets = lambda addresses: [f"192.168.1.{n}" for n in (9, 20, 30, 40, 50)]
+    discover.call_out = lambda addresses: None
+    discover.neighbours = lambda: {f"192.168.1.{n}": "aa" for n in (20, 30, 40, 50)} | {"224.0.0.22": "bb"}
+    discover.reverse_name = lambda address: {"192.168.1.30": "shield", "192.168.1.40": "printer"}.get(address, "")
+    async def heard(*_):
+        return [{"kind": "webos", "address": "192.168.1.9", "name": "Bedroom", "detail": ""}]
+
+    discover.scan = heard
+    discover.says, settle, discover.SETTLE = says, discover.SETTLE, 0
+    host = Host()
+    p = remotes.Remotes(host, HERE)
+    try:
+        await p.start()
+        ask = lambda role="admin", **q: p.addresses_route(Req(role=role, **q))  # noqa: E731
+        assert json.loads((await ask("control")).text) == [] and not asked, "only an admin searches"
+        rows = json.loads((await ask()).text)
+        assert [(r["value"], r["label"], r.get("sets")) for r in rows] == [
+            ("192.168.1.9", "Bedroom", {"kind": "webos", "name": "Bedroom"}), ("192.168.1.20", "Living room", {"kind": "tizen", "name": "Living room"}),
+            ("192.168.1.30", "shield", {"kind": "androidtv", "name": "shield"}), ("192.168.1.40", "printer", None), ("192.168.1.50", "192.168.1.50", None)], rows
+        assert "192.168.1.9" not in {a for _, a in asked}, "what announced itself is not asked again"
+        tried = len(asked)
+        await asyncio.gather(ask(), ask())
+        assert len(asked) == tried, "what was just found is told again without a new search"
+        await ask(again="1")
+        assert len(asked) == tried * 2
+        p.saved.append({"id": "x", "kind": "tizen", "address": "192.168.1.20", "name": "TV"})
+        assert "192.168.1.20" not in {r["value"] for r in json.loads((await ask()).text)}, "a device that is already added is left out"
+    finally:
+        for name, value in real.items():
+            setattr(discover, name, value)
+        discover.SETTLE = settle
+        p.saved.clear()
+        await p.stop()
+        await host.http.close()
+
+
+class Flow:
+    """The dialog of the settings, with someone who types these answers."""
+
+    def __init__(self, *codes):
+        self.codes, self.errors = list(codes), []
+
+    def tell(self, *_):
+        pass
+
+    async def ask(self, *_, error=None, **__):
+        self.errors.append(error)
+        return {"code": self.codes.pop(0)}
+
+
+async def test_samsung_pairing(http):
+    info, reply = {"PowerState": "on", "modelName": "QE55Q70"}, []
+
+    async def tv(req):
+        ws = web.WebSocketResponse()
+        await ws.prepare(req)
+        if reply:
+            await ws.send_json(reply[0])
+        await ws.close()
+        return ws
+
+    runner, port = await serve(web.get("/tv", tv))
+    real = tizen.about, tizen.dial, tizen.reachable
+
+    async def about(hub, address):
+        return {"device": info}
+
+    async def reachable(address, port):
+        return port == 8000
+
+    async def dial(hub, address, token=None):
+        return await hub.http.ws_connect(f"ws://127.0.0.1:{port}/tv")
+
+    tizen.about, tizen.dial, tizen.reachable = about, dial, reachable
+    device = {"name": "TV", "address": "127.0.0.1", "kind": "tizen"}
+    pair = lambda: tizen.pair(Hub(http), Flow(), device)  # noqa: E731
+    try:
+        reply[:] = [{"event": "ms.channel.unauthorized"}]
+        await refused(pair(), "remotes.samsung_blocked")
+        reply.clear()
+        await refused(pair(), "remotes.samsung_blocked")
+        info["modelName"] = "UE55H6400"
+        await refused(pair(), "remotes.samsung_old")
+        info.update(modelName="QE55Q70", PowerState="standby")
+        await refused(pair(), "remotes.cannot_reach")
+        assert "token" not in device
+        info["PowerState"], reply[:] = "on", [{"event": "ms.channel.connect", "data": {"token": 4242}}]
+        await pair()
+        assert device["token"] == "4242"
+    finally:
+        tizen.about, tizen.dial, tizen.reachable = real
+        await runner.cleanup()
+
+
+async def test_android_pairing():
+    """The code: a wrong one, then a window closed on the TV, then the right one."""
+    try:
+        from androidtvremote2 import ConnectionClosed, InvalidAuth
+    except ImportError:
+        print("test_android_pairing skipped: androidtvremote2 is missing")
+        return
+    started, given = [], []
+
+    class Remote:
+        async def async_generate_cert_if_missing(self):
+            pass
+
+        async def async_get_name_and_mac(self):
+            return "Shield", "aa:bb"
+
+        async def async_start_pairing(self):
+            started.append(1)
+
+        async def async_finish_pairing(self, code):
+            given.append(code)
+            if len(given) < 3:
+                raise (InvalidAuth, ConnectionClosed)[len(given) - 1]("no")
+
+        def disconnect(self):
+            given.append("closed")
+
+    real, androidtv.client = androidtv.client, lambda hub, address: Remote()
+    try:
+        flow, device = Flow("000000", "11aa22", " 3b4c5d "), {"name": "", "address": "127.0.0.1"}
+        await androidtv.pair(Hub(None), flow, device)
+        assert given == ["000000", "11AA22", "3B4C5D", "closed"] and len(started) == 3, "each try asks the TV for a new code"
+        assert flow.errors == [None, "remotes.wrong_code", "remotes.wrong_code"] and device == {"name": "Shield", "address": "127.0.0.1", "mac": "aa:bb"}
+    finally:
+        androidtv.client = real
+
+
 async def test_plugin():
     host = Host()
     p = remotes.Remotes(host, HERE)
@@ -486,12 +634,15 @@ async def main():
     async with aiohttp.ClientSession() as http:
         await test_webos(http)
         await test_tizen(http)
+        await test_samsung_pairing(http)
         await test_roku(http)
         await test_denon()
         await test_musiccast(http)
     await test_cec()
     test_infrared_codes()
     test_who_is_it()
+    await test_sweep()
+    await test_android_pairing()
     await test_plugin()
     print("remotes OK")
 
