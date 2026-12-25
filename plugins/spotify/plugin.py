@@ -100,8 +100,7 @@ BROWSE_MAY = ["spotify.play", "spotify.queue", "spotify.like", "spotify.add_to",
 
 
 WIDGETS = [
-    player("spotify.player", "spotify.player", icon="spotify", may=PLAYER_MAY,
-           designs=["ambient", "classic", "minimal", "bar", "art"], fields=[
+    player("spotify.player", "spotify.player", icon="spotify", may=PLAYER_MAY, fields=[
                field("controls", "spotify.buttons_shown", kind="multi", choices=CONTROLS, default=["shuffle", "repeat", "like"]),
                field("details", "spotify.details_shown", kind="multi", choices=DETAILS, default=[]),
            ]),

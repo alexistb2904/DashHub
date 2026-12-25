@@ -40,7 +40,9 @@ LYRICS_STYLE = field("style", "shared.lyrics_animation", kind="variant", default
 PLAYER_DESIGNS = [
     ["ambient", "shared.player_ambient"], ["vinyl", "shared.player_vinyl"], ["classic", "shared.player_classic"],
     ["cover", "shared.player_cover"], ["minimal", "shared.player_minimal"], ["bar", "shared.player_bar"],
-    ["art", "shared.player_art"]]
+    ["art", "shared.player_art"], ["sleeve", "shared.player_sleeve"], ["ring", "shared.player_ring"],
+    ["cassette", "shared.player_cassette"], ["polaroid", "shared.player_polaroid"], ["poster", "shared.player_poster"],
+    ["ticket", "shared.player_ticket"]]
 
 
 # `designs` keeps only some layouts, for a source whose artwork must stay whole (no crop, no veil over it).

@@ -708,8 +708,6 @@ const source = {
   path: () => [fallback() ? "media" : "spotify"],
   localAudio: true,
   art: (m) => (fallback() ? `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}` : sp().art ?? ""),
-  // Spotify's artwork has to stay whole: the vinyl and cover layouts crop it or put text over it.
-  design: (w) => ({ vinyl: "classic", cover: "ambient" })[w.design] ?? w.design ?? "ambient",
   get actions() {
     return fallback() ? MEDIA : SPOTIFY;
   },

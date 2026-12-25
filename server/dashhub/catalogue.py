@@ -98,7 +98,7 @@ def go_live(x, y, w, h, studio="obs"):
 
 def music(x, y, w, h, design, **props):
     spotify = {"controls": ["shuffle", "repeat", "like"], **props} if w >= 6 and design not in ("bar", "minimal") else props
-    return opt(tile("spotify.player", x, y, w, h, design="ambient" if design == "cover" else design, **spotify), tile("media.player", x, y, w, h, design=design, **props))
+    return opt(tile("spotify.player", x, y, w, h, design=design, **spotify), tile("media.player", x, y, w, h, design=design, **props))
 
 
 def stat(x, y, w, h, text, label, icon):

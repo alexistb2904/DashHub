@@ -1,18 +1,3 @@
-/* Spotify asks for its artwork to stay whole and unfiltered, with 4px corners when small and 8px when large. */
-.mp.src-spotify .mp-art {
-  filter: none;
-  border-radius: 4px;
-}
-
-.mp.src-spotify.d-art .mp-art {
-  object-fit: contain;
-  background: var(--tile);
-}
-
-.ps.src-spotify .ps-side .mp-art {
-  border-radius: 8px;
-}
-
 .sp-art {
   position: relative;
   display: grid;

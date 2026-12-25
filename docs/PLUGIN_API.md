@@ -503,7 +503,7 @@ from dashhub.api import LYRICS_STYLE, player
 widgets = [player("radio.player", "radio.player")]
 ```
 
-`player(type, label, icon="music", fields=(), may=(), designs=None)` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. New after 0.3.6.
+`player(type, label, icon="music", fields=(), may=(), designs=None)` declares the widget with the player's settings (layout, progress bar, full screen, lyrics style). `designs` limits the layouts offered, for example `["ambient", "classic", "minimal", "bar", "art"]` for a service whose artwork must not be cropped. The layouts are `ambient`, `vinyl`, `classic`, `cover`, `minimal`, `bar`, `art`, `sleeve`, `ring`, `cassette`, `polaroid`, `poster` and `ticket`, the last six new after 0.4.8. New after 0.3.6.
 
 ```js
 const { player, state, t } = window.DashHub;

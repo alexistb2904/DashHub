@@ -45,6 +45,8 @@ function usePosition(m, every = 1000) {
 	return [positionNow(m), jump];
 }
 
+const moreButtons = (m, w, source) => (source.buttons ? (source.buttons(m, w) ?? []) : extras.flatMap((buttons) => buttons(m, w) ?? []));
+
 function Buttons({ w, m, source }) {
 	const go = (action, params) => !editing.value && run(w, action, params);
 	const button = (name, action, label, cls = "", disabled = false) =>
@@ -55,7 +57,7 @@ function Buttons({ w, m, source }) {
 			onClick=${() => (action === "toggle" ? toggle(w, m, source) : go(source.actions[action], source.params?.(w, action)))}>
 			<${Icon} name=${name} size=${cls ? 28 : 24} />
 		</button>`;
-	const more = source.buttons ? (source.buttons(m, w) ?? []) : extras.flatMap((buttons) => buttons(m, w) ?? []);
+	const more = moreButtons(m, w, source);
 	return html` <div class="mp-ctrl">
 		${button("prev", "prev", t("shared.player_previous_track"), "", m.can?.prev === false)}
 		${button(m.playing ? "pause" : "play", "toggle", t(m.playing ? "shared.player_pause" : "shared.player_play"), "mp-main")}
@@ -118,14 +120,14 @@ function Seek({ w, m, source, pos, jump }) {
 	</div>`;
 }
 
-function Art({ src, onClick, label }) {
+function Art({ src, onClick, label, over }) {
 	const img = html`<img
 		class="mp-art"
 		alt=""
 		src=${src}
 		onError=${(e) => (e.currentTarget.style.visibility = "hidden")}
 		onLoad=${(e) => (e.currentTarget.style.visibility = "")} />`;
-	return onClick ? html`<button class="mp-artbtn" aria-label=${label} onClick=${onClick}>${img}</button>` : img;
+	return onClick ? html`<button class="mp-artbtn" aria-label=${label} onClick=${onClick}>${img}${over}</button>` : img;
 }
 
 function Info({ m, w, source }) {
@@ -396,11 +398,14 @@ function Player({ w, source }) {
 	if (!m.has) return html`<${Nothing} source=${source} w=${w} />`;
 	const design = source.design?.(w) ?? (w.design || "ambient");
 	const tap = w.expand === false ? () => toggle(w, m, source) : () => openSheet(PlayerSheet, { w, source });
-	const seek = w.seek !== false && design !== "minimal" && design !== "art" && m.can?.seek !== false;
-	return html` <div class=${`mp d-${design}${seek ? "" : " no-seek"}${m.playing ? " playing" : ""}${source.id ? ` src-${source.id}` : ""}`}>
+	const progress = w.seek !== false && design !== "minimal" && design !== "art" && m.can?.seek !== false;
+	const seek = progress && design !== "ring";
+	const at = progress && m.dur ? Math.min(1, pos / m.dur).toFixed(4) : 0;
+	return html` <div class=${`mp d-${design}${seek ? "" : " no-seek"}${m.playing ? " playing" : ""}${moreButtons(m, w, source).length ? " has-more" : ""}${source.id ? ` src-${source.id}` : ""}`} style=${design === "ring" || design === "cassette" ? { "--at": at } : undefined}>
 		${design === "ambient" && html`<img class="mp-bg" alt="" src=${source.art(m, w)} onError=${(e) => (e.currentTarget.style.visibility = "hidden")} />`}
 		${design !== "bar" &&
-		html`<${Art} src=${source.art(m, w)} onClick=${tap} label=${t(w.expand === false ? "shared.player_play_or_pause" : "shared.player_open_full_screen")} />`}
+		html`<${Art} src=${source.art(m, w)} onClick=${tap} label=${t(w.expand === false ? "shared.player_play_or_pause" : "shared.player_open_full_screen")}
+			over=${design === "cassette" && html`<span class="mp-tape"><i /><i /></span>`} />`}
 		${design !== "art" && html`<${Info} m=${m} w=${w} source=${source} />`} ${design !== "minimal" && design !== "art" && html`<${Buttons} w=${w} m=${m} source=${source} />`}
 		${seek && html`<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />`}
 		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
