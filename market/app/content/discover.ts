@@ -23,7 +23,7 @@ export const PHONE_QUESTIONS = [
 	{ q: "Is it free?", a: "Yes. DashHub and its Android Companion app are free and open source, with no paid tier and no account." },
 	{
 		q: "Which phones and tablets work?",
-		a: "The Companion app needs Android 5 or later. Anything else with a web browser on your network works too: an iPhone, an iPad, an older Android device or an Amazon Echo Show. The deck is designed for a 1024 × 600 screen, and landscape works best.",
+		a: "The Companion app needs Android 5 or later. Android 2.3 to 4.4 uses [a small separate app](/docs/android#android-23-to-44). Anything else with a recent web browser on your network works too: an iPhone, an iPad or an Amazon Echo Show. The deck is designed for a 1024 × 600 screen, and landscape works best.",
 	},
 	{
 		q: "Can it stay on all day?",
@@ -144,7 +144,7 @@ export const COMPARISONS: Comparison[] = [
 		rows: [
 			{ topic: "Price", dashhub: "Free, everything included", other: part("From $59.99 for the 6-key Mini") },
 			{ topic: "Keys on a phone", dashhub: "As many as you want", other: part("6 free, up to 64 with a paid plan") },
-			{ topic: "Old Android phones", dashhub: "Android 5 and later", other: part("Android 9 and later") },
+			{ topic: "Old Android phones", dashhub: "Android 5 and later, 2.3 to 4.4 with a separate app", other: part("Android 9 and later") },
 			{ topic: "iPad, laptop, any browser", dashhub: "Yes", other: part("iPhone and iPad app only") },
 			{ topic: "Google Nest Hub", dashhub: "Yes, cast from your PC", other: no },
 			{ topic: "Stream Deck keys, dials and touch strip", dashhub: "Yes, over USB", other: yes("Yes") },
@@ -179,7 +179,7 @@ export const COMPARISONS: Comparison[] = [
 		],
 		faq: [
 			{ q: "Is there a free alternative to Stream Deck?", a: "Yes. DashHub is free and open source, and it runs on a phone, tablet or Nest Hub you already own. There’s no key limit, no paid plan and no account." },
-			{ q: "Can I use my phone as a Stream Deck?", a: "Yes. Install the free DashHub Companion app on Android 5 or later, scan the code on your PC and the phone becomes a full-screen deck. On an iPhone or iPad, open DashHub in the browser." },
+			{ q: "Can I use my phone as a Stream Deck?", a: "Yes. Install the free DashHub Companion app on Android 5 or later, scan the code on your PC and the phone becomes a full-screen deck. Android 2.3 to 4.4 uses a small separate app. On an iPhone or iPad, open DashHub in the browser." },
 			{ q: "Can DashHub control my Stream Deck?", a: "Yes. Turn on the Stream Deck extension and plug it in. DashHub draws your pages on its keys, and runs the dials and touch strip of a Stream Deck +. Most widgets have a version drawn for keys. Only one program can use the keys at a time, so DashHub offers to close the Elgato app first. The Stream Deck Studio and the Pedal aren’t supported yet." },
 			{ q: "Does DashHub work on Linux?", a: "Yes. DashHub runs on Windows, Linux and macOS. Elgato’s Stream Deck software is for Windows and macOS." },
 			{ q: "What do real keys do better?", a: "You can find them without looking. If that matters to you, use a Stream Deck with DashHub and keep a phone beside it for everything that needs a screen." },

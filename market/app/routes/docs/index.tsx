@@ -124,7 +124,7 @@ export default function Docs() {
 						<strong>{lead.title}</strong>
 						<span>{lead.text}</span>
 						<ul className="docs-facts">
-							<li>Android 5 or later, phone or tablet</li>
+							<li>Android 5 or later, or 2.3 to 4.4 with a separate app</li>
 							<li>Pairs over Wi-Fi by scanning a code</li>
 							<li>Stays on while plugged in</li>
 						</ul>
