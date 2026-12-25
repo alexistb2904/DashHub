@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -38,8 +39,8 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
         "onboarded": True, "autostart": False, "language": "en", "opted": []
     }), encoding="utf-8")
     for slug, source in (
-        # The remotes and MIDI load their libraries when they are first used, so a missing part would only show then.
-        ("parser_check", "from html.parser import HTMLParser\nimport androidtvremote2, broadlink, pyatv, rtmidi\nfrom dashhub.api import Plugin\n"
+        # The remotes, MIDI and Tapo lights load their libraries when they are first used, so a missing part would only show then.
+        ("parser_check", "from html.parser import HTMLParser\nimport androidtvremote2, broadlink, pyatv, rtmidi\nfrom cryptography.hazmat.primitives import padding\nfrom dashhub.api import Plugin\n"
          "class ParserCheck(Plugin):\n    id = 'parser_check'\n"),
         ("broken_check", "raise ImportError('test dependency is unavailable')\n"),
     ):
@@ -78,7 +79,8 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
             assert not plugins["weather"]["removable"]
             with urlopen(base + "/api/admin/logs", timeout=5) as response:
                 assert response.headers["Cache-Control"] == "no-store"
-                assert "Extension broken_check failed to load" in json.load(response)["content"]
+                failed = re.findall(r"Extension (\S+) failed to load", json.load(response)["content"])
+                assert failed == ["broken_check"], f"Bundled extensions that do not load: {failed}"
             try:
                 urlopen(Request(base + "/api/admin/plugin/weather", method="DELETE"), timeout=5)
             except HTTPError as error:

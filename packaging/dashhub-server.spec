@@ -44,6 +44,12 @@ def without_docstrings(path):
     return compile(tree, path, "exec", dont_inherit=True)
 
 
+# shortcut: only finds Python source, list a compiled submodule in `hidden` by hand.
+def is_module(name):
+    file = name.replace(".", "/")
+    return any(Path(root, f"{file}.py").is_file() or Path(root, file, "__init__.py").is_file() for root in (SERVER, *sys.path))
+
+
 def imports(files):
     found = set()
     for file in files:
@@ -52,6 +58,8 @@ def imports(files):
                 found.update(alias.name for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
                 found.add(node.module)
+                # `from package import module` needs the module too: PyInstaller only gets the names listed here.
+                found.update(name for alias in node.names if is_module(name := f"{node.module}.{alias.name}"))
     return found
 
 
