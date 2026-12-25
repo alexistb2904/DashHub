@@ -17,6 +17,7 @@ midi = importlib.util.module_from_spec(spec)
 sys.modules["dashhub_ext_midi"] = midi
 spec.loader.exec_module(midi)
 ports = importlib.import_module("dashhub_ext_midi.ports")
+ports.SEQUENCER = str(HERE)
 
 
 class Rtmidi:
@@ -162,6 +163,15 @@ async def test_no_sound():
             def __init__(self, name=None):
                 raise SystemError("no ALSA sequencer")
 
+    real = ports.sys.platform, ports.SEQUENCER
+    ports.sys.platform, ports.SEQUENCER = "linux", str(HERE / "missing")
+    try:
+        ports.Ports(None).sync([])
+        raise AssertionError("ALSA is not asked when it has no device")
+    except OSError as e:
+        assert "missing" in str(e)
+    finally:
+        ports.sys.platform, ports.SEQUENCER = real
     ports.library = lambda: Bare
     p = midi.Midi(Host(), HERE)
     await p.start()

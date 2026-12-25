@@ -1,10 +1,12 @@
 """The MIDI ports of this machine. The library is optional: without it the extension says so and DashHub runs as usual."""
 import asyncio
+import os
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
 VIRTUAL = "DashHub"
+SEQUENCER = "/dev/snd/seq"
 # A Mac only tells the thread that made the first port what was plugged in since, so every call comes from the same one.
 THREAD = ThreadPoolExecutor(1, "midi")
 
@@ -43,6 +45,9 @@ class Ports:
         self.open_in, self.open_out = {}, {}
 
     def _names(self):
+        if sys.platform.startswith("linux") and not os.path.exists(SEQUENCER):
+            # ALSA writes a line in the log at each try, and this runs every few seconds.
+            raise OSError(f"{SEQUENCER} is missing")
         # A new object each time leaks on some systems: these two only read the list.
         if self.probe_in is None:
             self.probe_in, self.probe_out = self.midi.MidiIn(name="DashHub list"), self.midi.MidiOut(name="DashHub list")
