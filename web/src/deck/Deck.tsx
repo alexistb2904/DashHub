@@ -270,6 +270,7 @@ export function Missing({ type }: { type: string }) {
 		<div class="missing">
 			<Icon name={need ? "download" : "alert"} size={22} />
 			<span>{need ? t(WHY[need][0], { ext: info!.name }) : t("editor.extension_turned_off")}</span>
+			{!need && info && <b>{info.name}</b>}
 		</div>
 	);
 }

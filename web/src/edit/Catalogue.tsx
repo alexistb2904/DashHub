@@ -4,7 +4,7 @@ import { locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
 import { testAll, type State } from "../core/logic";
 import { appName, type Profile } from "../core/profiles";
-import { accentOf, api, backdrop, borrowWidgets, deck, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, state, type Page, type Widget } from "../core/store";
+import { accentOf, api, backdrop, borrowWidgets, deck, lent, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, state, type Page, type Widget } from "../core/store";
 import { PageGrid } from "../deck/Deck";
 import { LAST_EXTENSION } from "./Extensions";
 import { dialog, mutate, selected as selectedTile, tilesOf, undo } from "./model";
@@ -279,20 +279,30 @@ function PageStage({ item, pages, caption }: { item: Template; pages: Template[]
 			await pause(120);
 			if (gone) return;
 			const away = item.needs.filter((n) => n.installed && (!n.enabled || n.setup)).map((n) => n.id);
-			await borrowWidgets(item.needs.filter((n) => n.installed && !n.enabled).map((n) => n.id));
-			await show(away);
-			// An extension that is on can still be empty, with its program closed. Its examples say more than "nothing to show".
-			await pause(60);
+			const off = item.needs.filter((n) => n.installed && !n.enabled).map((n) => n.id);
+			await borrowWidgets(off);
 			if (gone) return;
-			const empty = tilesOf(item.page).filter((w) => stage.current?.querySelector(`[data-id="${w.id}"] .empty-state`));
-			const more = empty.map(owner).filter((id) => !away.includes(id));
-			if (more.length) await show([...new Set([...away, ...more])]);
+			lent.value = off;
+			await show(away);
+			// An extension that is on can still be empty, with its program closed or missing. Its examples say more than "nothing to show".
+			// It may take a moment to say so: some only wake up once their widget is on screen.
+			for (const wait of [60, 200, 400, 800]) {
+				await pause(wait);
+				if (gone) return;
+				const empty = tilesOf(item.page).filter((w) => stage.current?.querySelector(`[data-id="${w.id}"] :is(.empty-state, .sp-gate)`));
+				const more = empty.map(owner).filter((id) => !away.includes(id));
+				if (!more.length) continue;
+				away.push(...new Set(more));
+				await show([...away]);
+				if (gone) return;
+			}
 		};
 		// Without its examples a page still shows its layout.
 		draw().catch(() => gone || setShown({ id: item.id, from: [] }));
 		return () => {
 			gone = true;
 			sample.value = {};
+			lent.value = [];
 			setShown(NOTHING);
 		};
 	}, [item]);

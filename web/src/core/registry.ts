@@ -20,6 +20,7 @@ import {
 	editing,
 	goToPage,
 	guess,
+	lent,
 	live,
 	now,
 	openSheet,
@@ -72,9 +73,11 @@ export function openNotification(n: Notif) {
 	return Boolean(open || n.page || n.tap);
 }
 
+/** Its code stays loaded once an extension is turned off, but no longer its texts: only the catalogue may still draw it. */
 export function widgetFor(type: string) {
 	registered.value;
-	return registry.get(type);
+	const info = plugins.value.find((p) => p.id === String(type).split(".")[0]);
+	return info && !info.enabled && !lent.value.includes(info.id) ? undefined : registry.get(type);
 }
 
 const text = (key: string, label: string, extra: Partial<Field> = {}): Field => ({ key, label, kind: "text", ...extra });

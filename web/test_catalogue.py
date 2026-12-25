@@ -21,10 +21,10 @@ def check_every_page(page):
         name = rows.nth(i).locator(".cat-row-name").inner_text()
         page.locator(".cat-stage .page").wait_for()
         try:
-            page.wait_for_function("""(fine) => [...document.querySelectorAll('.cat-stage .empty-state')]
+            page.wait_for_function("""(fine) => [...document.querySelectorAll('.cat-stage :is(.empty-state, .sp-gate)')]
                 .every((e) => fine.includes(e.closest('[data-type]').dataset.type))""", arg=sorted(EMPTY), timeout=2500)
         except Exception:
-            left[name] = page.locator(".cat-stage .empty-state").all_inner_texts()
+            left[name] = page.locator(".cat-stage :is(.empty-state, .sp-gate)").all_inner_texts()
     assert not left, left
     return rows.count()
 
@@ -146,6 +146,25 @@ def main():
             expect(modal).to_have_count(0)
             expect(page.locator(".pagetab.on")).to_contain_text("Morning")
             expect(page.locator(".pagetab.on")).to_be_focused()
+
+            # Turned off while the page is open, an extension leaves its name, not its texts without their translation.
+            page.goto(f"{base}/edit")
+            page.wait_for_function("window.DashHub?.deck.value")
+            deck = {**page.evaluate("() => JSON.parse(JSON.stringify(window.DashHub.deck.value))"), "rev": None}
+            deck["pages"] = [{"id": "off", "name": "Off", "cols": 16, "rows": 9, "widgets": [{"id": "queue", "type": "spotify.queue", "x": 0, "y": 0, "w": 8, "h": 8}]}]
+            assert page.request.put(f"{base}/api/admin/deck", data=deck).ok
+            for path in ("/", "/edit"):
+                assert page.request.put(f"{base}/api/admin/plugin/spotify", data={"enabled": True}).ok
+                page.goto(f"{base}{path}")
+                tile = page.locator('[data-id="queue"], [data-widget="queue"]').first
+                tile.wait_for()
+                expect(tile.locator(".missing")).to_have_count(0)
+                assert page.request.put(f"{base}/api/admin/plugin/spotify", data={"enabled": False}).ok
+                expect(tile.locator(".missing")).to_contain_text("Extension turned off")
+                expect(tile.locator(".missing")).to_contain_text("Spotify")
+                assert "spotify." not in tile.inner_text(), tile.inner_text()
+                if shots:
+                    page.screenshot(path=str(Path(shots) / f"extension-off{path.strip('/')}.png"))
             assert not errors, errors
             print(f"catalogue in a browser: ok ({seen} pages drawn)")
         finally:

@@ -609,6 +609,9 @@ async function load(url: string | null | undefined, from: string) {
 }
 
 /** Loads what draws the widgets of extensions that are off, without turning them on. */
+/** The extensions still off whose widgets the catalogue draws. */
+export const lent = signal<string[]>([]);
+
 export async function borrowWidgets(ids: string[]) {
 	if (!ids.length) return;
 	const found = await api<Record<string, { strings: Record<string, string>; files: string[] }>>("GET", `/api/admin/catalogue/widgets?ids=${ids}`);
