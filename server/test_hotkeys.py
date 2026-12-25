@@ -162,9 +162,10 @@ if sys.platform == "win32":
 elif sys.platform.startswith("linux"):
     from dashhub.linux import input as native
 
-    with tempfile.TemporaryDirectory() as folder:
+    # Use a fixed QWERTY mapping, independent of the runner's desktop.
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(native, "_x11_layout", return_value=None):
         native.DEVICES, native.RESCAN = folder, 0.05
-        native._layout = {}  # Use a fixed QWERTY mapping, independent of the runner's desktop.
+        native._layout = {}
         failed, seen = [], queue.Queue()
 
         def no_device():
