@@ -1,8 +1,16 @@
 """The MIDI ports of this machine. The library is optional: without it the extension says so and DashHub runs as usual."""
+import asyncio
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 VIRTUAL = "DashHub"
+# A Mac only tells the thread that made the first port what was plugged in since, so every call comes from the same one.
+THREAD = ThreadPoolExecutor(1, "midi")
+
+
+def call(work, *args):
+    return asyncio.get_running_loop().run_in_executor(THREAD, work, *args)
 
 
 def library():
@@ -27,7 +35,7 @@ def bare(name):
 
 
 class Ports:
-    """Every call can wait on a driver, so they all run in a thread, one at a time."""
+    """Every call can wait on a driver, so they all go through call()."""
 
     def __init__(self, take):
         self.take, self.lock = take, threading.Lock()

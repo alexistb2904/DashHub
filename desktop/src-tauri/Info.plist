@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>DashHub looks for Cast devices on your local network so it can show your pages on them.</string>
+  <string>DashHub looks for Cast devices, TVs and other devices on your local network so it can show your pages on them and control them.</string>
   <key>NSAppleEventsUsageDescription</key>
   <string>DashHub can control compatible apps when you explicitly enable their actions.</string>
   <key>NSMicrophoneUsageDescription</key>

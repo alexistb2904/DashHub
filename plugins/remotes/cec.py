@@ -1,8 +1,9 @@
 import asyncio
 import os
 import re
-import shutil
 import sys
+
+from dashhub.xdg import clean_env, which
 
 from .base import COLORS, DIGITS, Adapter
 
@@ -20,7 +21,7 @@ ASK = 15
 
 def program():
     """HDMI-CEC needs an adapter and the cec-client program (libCEC), which people install themselves: its licence is not DashHub's."""
-    if found := shutil.which("cec-client"):
+    if found := which("cec-client"):
         return found
     if sys.platform == "win32":
         for root in filter(None, (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"))):
@@ -50,7 +51,7 @@ class Cec(Adapter):
             raise ConnectionError
         flags = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
         proc = await asyncio.create_subprocess_exec(path, "-t", "p", "-o", "DashHub", "-d", "1", stdin=asyncio.subprocess.PIPE,
-                                                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **flags)
+                                                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, env=clean_env(), **flags)
         ask = None
         try:
             async with asyncio.timeout(READY):

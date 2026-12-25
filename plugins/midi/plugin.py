@@ -115,7 +115,7 @@ class Midi(Plugin):
         if self.telling:
             self.telling.cancel()
         await self._silence()
-        await asyncio.to_thread(self.ports.close)
+        await ports.call(self.ports.close)
 
     async def poll(self):
         await self._sync()
@@ -125,7 +125,7 @@ class Midi(Plugin):
         if self.ports.midi:
             before = set(self.opened_out)
             try:
-                self.found, self.opened_in, self.opened_out, self.failed = await asyncio.to_thread(self.ports.sync, list(self.wanted_names))
+                self.found, self.opened_in, self.opened_out, self.failed = await ports.call(self.ports.sync, list(self.wanted_names))
                 self.broken = False
             except Exception as e:
                 # A server with no sound system, such as a container without /dev/snd.
@@ -219,7 +219,7 @@ class Midi(Plugin):
             # Before it leaves: the device can repeat it before the call is over.
             self.surface.mark(f"{name}|{found[0]}|{found[1]}|{found[2]}", found[3])
         try:
-            sent = await asyncio.to_thread(self.ports.send, name, message)
+            sent = await ports.call(self.ports.send, name, message)
         except Exception:
             sent = False
         if not sent:
@@ -234,7 +234,7 @@ class Midi(Plugin):
         channel, number, value = int(channel) - 1, int(number), round(level * 127)
         bend = round(level * 16383)
         message = [0xE0 | channel, bend & 127, bend >> 7] if kind == "pitch" else [(0x90 if kind == "note" else 0xB0) | channel, number, value]
-        self.surface._spawn(asyncio.to_thread(self.ports.send, name, message))
+        ports.call(self.ports.send, name, message)
         return True
 
     async def _silence(self):
@@ -243,7 +243,7 @@ class Midi(Plugin):
             for (kind, channel, number), value in list(known.items()):
                 if kind == "note" and value:
                     try:
-                        await asyncio.to_thread(self.ports.send, name, [0x80 | channel - 1, number, 0])
+                        await ports.call(self.ports.send, name, [0x80 | channel - 1, number, 0])
                     except Exception:
                         break
 

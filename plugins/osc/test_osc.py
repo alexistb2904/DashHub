@@ -206,7 +206,7 @@ async def test_plugin():
     p.surface.rows.append({"id": "b1", "name": "Cue", "match": "/cue", "does": "button", "actions": [{"do": "windows.mute"}], "feedback": False})
     app.sendto(wire.pack("/cue", ["windows.command", "calc.exe"]), ("127.0.0.1", listen))
     await until(lambda: host.ran == [[{"do": "windows.mute"}]], "the actions of the owner run")
-    assert host.state["osc_inputs"]["b1"]["count"] == 1 and host.woken
+    await until(lambda: host.state["osc_inputs"].get("b1", {}).get("count") == 1 and host.woken, "the press is counted")
     for _ in range(50):
         app.sendto(wire.pack("/cue", []), ("127.0.0.1", listen))
     await asyncio.sleep(0.4)
