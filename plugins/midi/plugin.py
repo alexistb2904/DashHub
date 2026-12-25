@@ -337,7 +337,7 @@ class Midi(Plugin):
             items.append({"id": n, "label": n, "icon": "piano", "online": bool(sides), "detail": ", ".join(sides) or self.t("midi.not_plugged"), "warn": n in self.failed,
                           "status": self.t("midi.busy") if n in self.failed else "", "actions": [{"do": "remove", "label": self.t("midi.stop_using"), "icon": "trash", "danger": True}]})
         found = [{"id": n, "label": n, "icon": "piano", "do": "use"} for n in self.found if n not in self.wanted_names]
-        if sys.platform != "win32" and self.ports.midi and ports.VIRTUAL not in self.wanted_names:
+        if sys.platform != "win32" and self.ports.midi and not self.broken and ports.VIRTUAL not in self.wanted_names:
             found.append({"id": ports.VIRTUAL, "label": ports.VIRTUAL, "detail": self.t("midi.virtual"), "icon": "music", "do": "use"})
         return {"items": items, "found": found, "found_title": self.t("midi.plugged_in"), "empty": self.t("midi.no_library" if not self.ports.midi else "midi.no_system" if self.broken else "midi.nothing_found")}
 
