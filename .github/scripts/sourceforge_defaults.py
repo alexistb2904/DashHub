@@ -46,7 +46,9 @@ def request(url, data=None, method="GET", token=None):
 
     # SourceForge documents curl for its release API. The key stays in stdin,
     # and writes do not follow redirects. Public mirror reads follow HTTPS redirects.
-    args = ["curl", "--silent", "--fail", "--connect-timeout", "20", "--max-time", "180",
+    # A slow mirror may take minutes for the AppImage: only a stalled one is dropped early.
+    args = ["curl", "--silent", "--show-error", "--fail", "--connect-timeout", "20", "--max-time", "600",
+            "--speed-limit", "50000", "--speed-time", "60",
             "--proto", "=https", "--proto-redir", "=https"]
     if method == "PUT":
         args += ["--request", "PUT", "--header", "Accept: application/json",
@@ -54,14 +56,16 @@ def request(url, data=None, method="GET", token=None):
     else:
         args += ["--location"]
     with subprocess.Popen(args + [url], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as process:
+                          stderr=subprocess.PIPE) as process:
         try:
             if data:
                 process.stdin.write(data)
             process.stdin.close()
             yield process.stdout
-            if process.wait():
-                raise SyncError(f"SourceForge HTTP request failed ({method}).")
+            if code := process.wait():
+                status = re.search(rb"returned error: (\d{3})", process.stderr.read())
+                raise SyncError(f"SourceForge HTTP request failed ({method}, "
+                                f"{f'HTTP {status[1].decode()}' if status else f'curl {code}'}).")
         except BaseException:
             process.kill()
             raise
@@ -69,7 +73,8 @@ def request(url, data=None, method="GET", token=None):
 
 def get_json(url, token=None):
     with request(url, token=token) as response:
-        return json.load(response)
+        body = response.read()
+    return json.loads(body)
 
 
 def version(tag):
@@ -143,7 +148,9 @@ def set_default(installer, key):
     # This API accepts the release API key in the PUT body, never in the URL or logs.
     data = urlencode({"default": installer.platform, "api_key": key}).encode()
     with request(f"{SF}/files{quote(installer.path, safe='/')}", data=data, method="PUT") as response:
-        result = json.load(response)
+        body = response.read()
+    # Parsed once curl has ended well: a refusal has an empty body, and its HTTP status is what matters.
+    result = json.loads(body)
     if result.get("error"):
         raise SyncError(f"SourceForge API rejected {installer.platform} default.")
     setting = result.get("result", {}).get("x_sf", {}).get("default", "")

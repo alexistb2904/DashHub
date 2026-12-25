@@ -3,6 +3,7 @@
 import hashlib
 import io
 import unittest
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import sourceforge_defaults as sync
@@ -117,6 +118,16 @@ class ValidationTests(unittest.TestCase):
         with patch.object(sync, "request", return_value=io.BytesIO(b'{"error":"unauthorized"}')):
             with self.assertRaises(sync.SyncError):
                 sync.set_default(i, "secret")
+
+    def test_refusal_reports_its_cause(self):
+        @contextmanager
+        def refused(*args, **kwargs):
+            yield io.BytesIO(b"")
+            raise sync.SyncError("HTTP 401")
+
+        with patch.object(sync, "request", refused):
+            with self.assertRaisesRegex(sync.SyncError, "HTTP 401"):
+                sync.set_default(sync.installers(release())[0], "secret")
 
 
 if __name__ == "__main__":
