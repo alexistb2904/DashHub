@@ -268,7 +268,6 @@
   "settings.connect_hint": "Telefon, tablet, başka bir PC: tarayıcısı olan her şey olur.",
   "settings.connect_open": "Cihazda bu kodu tara veya bu adresi tarayıcıda aç.",
   "settings.connect_allow": "Cihaz hemen aşağıda görünür. İzin ver'e tıkla.",
-  "settings.connect_waiting": "Bir cihazın adresi açması bekleniyor",
   "settings.connect_android": "Android telefon veya tablet",
   "settings.connect_android_hint": "DashHub Companion uygulamasıyla, tam ekran.",
   "settings.connect_cast": "Nest Hub veya Chromecast",

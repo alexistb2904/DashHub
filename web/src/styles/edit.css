@@ -9195,31 +9195,69 @@ button.sm-key:active {
 	}
 }
 
-.pair-waiting {
+.waiting-slot {
+	align-self: stretch;
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: 14px;
+	padding: 12px 14px;
+	border: 1.5px dashed color-mix(in oklab, var(--accent-hi) 45%, transparent);
+	border-radius: calc(12px * var(--round));
 }
 
-.pair-pulse {
-	width: 8px;
-	height: 8px;
+.waiting-radar {
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
 	border-radius: 50%;
-	background: var(--accent-hi);
-	animation: pair-pulse 1.6s ease-out infinite;
+	background: color-mix(in oklab, var(--accent-hi) 14%, transparent);
+	color: var(--accent-hi);
 }
 
-@keyframes pair-pulse {
+.waiting-radar i {
+	position: absolute;
+	inset: 0;
+	border: 1.5px solid var(--accent-hi);
+	border-radius: 50%;
+	opacity: 0;
+	animation: waiting-ping 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.waiting-radar i:nth-child(2) {
+	animation-delay: 1.2s;
+}
+
+.waiting-text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.waiting-text strong {
+	color: var(--text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+@keyframes waiting-ping {
 	0% {
-		box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent-hi) 60%, transparent);
+		opacity: 0.8;
+		transform: scale(0.6);
 	}
 	100% {
-		box-shadow: 0 0 0 9px transparent;
+		opacity: 0;
+		transform: scale(1.3);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.pair-pulse {
+	.waiting-radar i {
 		animation: none;
 	}
 }

@@ -268,7 +268,6 @@
   "settings.connect_hint": "Ponsel, tablet, PC lain: apa pun yang punya browser bisa dipakai.",
   "settings.connect_open": "Di perangkat, pindai kode ini atau buka alamat ini di browser.",
   "settings.connect_allow": "Perangkat muncul tepat di bawah. Klik Izinkan.",
-  "settings.connect_waiting": "Menunggu perangkat membuka alamat ini",
   "settings.connect_android": "Ponsel atau tablet Android",
   "settings.connect_android_hint": "Dengan aplikasi DashHub Companion, layar penuh.",
   "settings.connect_cast": "Nest Hub atau Chromecast",

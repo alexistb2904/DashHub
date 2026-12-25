@@ -268,7 +268,6 @@
   "settings.connect_hint": "手机、平板、另一台电脑：有浏览器就行。",
   "settings.connect_open": "在设备上扫描此二维码，或在浏览器中打开此地址。",
   "settings.connect_allow": "设备会出现在下方。点击“允许”。",
-  "settings.connect_waiting": "正在等待设备打开此地址",
   "settings.connect_android": "Android 手机或平板",
   "settings.connect_android_hint": "使用 DashHub Companion 应用，全屏显示。",
   "settings.connect_cast": "Nest Hub 或 Chromecast",

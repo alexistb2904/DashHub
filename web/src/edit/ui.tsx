@@ -461,6 +461,22 @@ export function Group({ id, icon, title, hint, children }: { id?: string; icon?:
 	);
 }
 
+export function Waiting({ title, hint }: { title: string; hint: string }) {
+	return (
+		<div class="waiting-slot">
+			<span class="waiting-radar" aria-hidden="true">
+				<i />
+				<i />
+				<Icon name="smartphone" size={20} />
+			</span>
+			<span class="waiting-text">
+				<strong role="status">{title}</strong>
+				<span>{hint}</span>
+			</span>
+		</div>
+	);
+}
+
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
 	return (
 		<label class="switch">

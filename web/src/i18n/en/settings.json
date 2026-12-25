@@ -268,7 +268,6 @@
 	"settings.connect_hint": "A phone, a tablet, another PC: anything with a browser works.",
 	"settings.connect_open": "On the device, scan this code or open this address in the browser.",
 	"settings.connect_allow": "The device appears just below. Click Allow.",
-	"settings.connect_waiting": "Waiting for a device to open the address",
 	"settings.connect_android": "Android phone or tablet",
 	"settings.connect_android_hint": "With the DashHub Companion app, in full screen.",
 	"settings.connect_cast": "Nest Hub or Chromecast",

@@ -268,7 +268,6 @@
   "settings.connect_hint": "En telefon, et nettbrett, en annen PC: alt med en nettleser fungerer.",
   "settings.connect_open": "Skann denne koden på enheten, eller åpne denne adressen i nettleseren.",
   "settings.connect_allow": "Enheten dukker opp rett under. Klikk på Tillat.",
-  "settings.connect_waiting": "Venter på at en enhet åpner adressen",
   "settings.connect_android": "Android-telefon eller -nettbrett",
   "settings.connect_android_hint": "Med DashHub Companion-appen, i fullskjerm.",
   "settings.connect_cast": "Nest Hub eller Chromecast",

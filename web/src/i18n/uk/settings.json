@@ -268,7 +268,6 @@
   "settings.connect_hint": "Телефон, планшет, інший комп'ютер: підійде все, де є браузер.",
   "settings.connect_open": "На пристрої відскануйте цей код або відкрийте цю адресу в браузері.",
   "settings.connect_allow": "Пристрій з'явиться трохи нижче. Натисніть «Дозволити».",
-  "settings.connect_waiting": "Очікування пристрою, який відкриє адресу",
   "settings.connect_android": "Телефон або планшет Android",
   "settings.connect_android_hint": "Із застосунком DashHub Companion, на весь екран.",
   "settings.connect_cast": "Nest Hub або Chromecast",

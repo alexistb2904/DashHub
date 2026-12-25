@@ -268,7 +268,6 @@
   "settings.connect_hint": "Een telefoon, een tablet, een andere pc: alles met een browser werkt.",
   "settings.connect_open": "Scan op het apparaat deze code of open dit adres in de browser.",
   "settings.connect_allow": "Het apparaat verschijnt hieronder. Klik op Toestaan.",
-  "settings.connect_waiting": "Wachten tot een apparaat het adres opent",
   "settings.connect_android": "Android-telefoon of -tablet",
   "settings.connect_android_hint": "Met de app DashHub Companion, op volledig scherm.",
   "settings.connect_cast": "Nest Hub of Chromecast",

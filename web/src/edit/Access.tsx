@@ -20,7 +20,7 @@ import {
 import { api, deck, hosting, say } from "../core/store";
 import { tilesOf } from "./model";
 import { CAN_LABEL, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
-import { Select } from "./ui";
+import { Select, Waiting } from "./ui";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");
 
@@ -288,12 +288,7 @@ export function AccessAsking({ settings, live, onSave, refresh, waiting }: Acces
 					)}
 				</div>
 			) : (
-				waiting && (
-					<p class="hint pair-waiting" role="status">
-						<span class="pair-pulse" aria-hidden="true" />
-						{t("settings.connect_waiting")}
-					</p>
-				)
+				waiting && <Waiting title={t("setup.seen_waiting")} hint={t("setup.seen_waiting_hint")} />
 			)}
 		</>
 	);

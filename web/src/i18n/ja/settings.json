@@ -268,7 +268,6 @@
   "settings.connect_hint": "スマートフォン、タブレット、別の PC など、ブラウザがあれば使えます。",
   "settings.connect_open": "デバイスでこのコードをスキャンするか、ブラウザでこのアドレスを開きます。",
   "settings.connect_allow": "デバイスがすぐ下に表示されます。「許可」をクリックします。",
-  "settings.connect_waiting": "デバイスがアドレスを開くのを待っています",
   "settings.connect_android": "Android のスマートフォンやタブレット",
   "settings.connect_android_hint": "DashHub Companion アプリで全画面表示します。",
   "settings.connect_cast": "Nest Hub または Chromecast",

@@ -6,7 +6,7 @@ import { deviceLabel, saveSettings } from "../core/server";
 import { api, hosting } from "../core/store";
 import { AndroidDebugTools } from "./AndroidCompanion";
 import { CAN_LABEL, openScreen, ScreenDialog, screenSummary, type ScreenPrefs } from "./ScreenDialog";
-import { Group, Modal, Select, Setting, Switch, Track } from "./ui";
+import { Group, Modal, Select, Setting, Switch, Track, Waiting } from "./ui";
 
 const ENDPOINT = "/api/admin/companion";
 const RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest";
@@ -285,11 +285,7 @@ function PairWizard({ linked, onRights, onClose }: { linked?: Device; onRights: 
 						</p>
 					)}
 					<p>{label("pair_instructions")}</p>
-					<p class="hint pair-waiting" role="status">
-						<span class="pair-pulse" aria-hidden="true" />
-						{label("pair_waiting")}
-					</p>
-					<p class="hint">{t("android.expires_in", { time })}</p>
+					<Waiting title={label("pair_waiting")} hint={t("android.expires_in", { time })} />
 					<button type="button" class="btn ghost" onClick={() => void copy()}>
 						<Icon name="copy" size={16} />
 						{label("copy_link")}
