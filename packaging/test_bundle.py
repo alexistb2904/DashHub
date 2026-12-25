@@ -80,7 +80,9 @@ with tempfile.TemporaryDirectory(prefix="dashhub-bundle-") as data:
             with urlopen(base + "/api/admin/logs", timeout=5) as response:
                 assert response.headers["Cache-Control"] == "no-store"
                 failed = re.findall(r"Extension (\S+) failed to load", json.load(response)["content"])
-                assert failed == ["broken_check"], f"Bundled extensions that do not load: {failed}"
+                # Voicemeeter and Sonar refuse to load on the systems they do not support.
+                refused = {"win32": set(), "darwin": {"sonar", "voicemeeter"}}.get(sys.platform, {"voicemeeter"})
+                assert set(failed) == {"broken_check"} | refused, f"Bundled extensions that do not load: {failed}"
             try:
                 urlopen(Request(base + "/api/admin/plugin/weather", method="DELETE"), timeout=5)
             except HTTPError as error:
