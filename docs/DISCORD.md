@@ -49,7 +49,7 @@ The Voice controls widget can also show the camera and screen share keys. Turn t
 
 Join a voice channel or a call, then press **Share screen**. On Windows, your screen asks what to share:
 
-- **A program:** if Discord recognizes it as a game, sharing starts at once, with the sound. For any other program, Discord opens its window on the PC and you finish there. To have a program recognized, add it in Discord under **Settings → Registered Games**.
+- **A program:** if Discord recognizes it as a game, sharing starts at once, with the sound. For any other program, Discord opens its window on the PC and DashHub picks the program there for you, which takes a few seconds. If it can't find the program, the window stays open so you can choose yourself. To skip that window, add the program in Discord under **Settings → Registered Games**.
 - **A screen or a window:** Discord opens its window on the PC. That's also where you choose whether to share the sound, because Discord doesn't let other apps choose it. If Discord sees a game running, it can share that game straight away.
 
 To skip the question, choose the program in the button's settings. The button lights up once Discord is really sharing, and another press stops.

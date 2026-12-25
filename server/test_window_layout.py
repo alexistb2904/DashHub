@@ -577,7 +577,7 @@ def windows_parsing():
     gui = mock.Mock(error=pywintypes.error, SetWindowPos=denied, IsWindow=lambda _: True, IsIconic=lambda _: True, GetForegroundWindow=lambda: 0)
     with mock.patch.multiple(real, win32gui=gui, win32api=mock.Mock(), user32=mock.Mock(IsHungAppWindow=lambda _: 0)):
         try:
-            real._focus(1)
+            real.bring_forward(1)
             raise AssertionError("a window that stayed minimized was reported as shown")
         except RuntimeError as e:
             assert str(e) == "core.win_admin", e

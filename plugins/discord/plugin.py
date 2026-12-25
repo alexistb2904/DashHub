@@ -11,6 +11,7 @@ from aiohttp import web
 from dashhub import apps, devices, tiles, xdg
 from dashhub.api import Plugin, action, control, field, slider
 
+from . import picker
 from .rpc import FOLLOW_MAX, MESSAGES, NOTIFS, OPTIONS, SHARE, SOUNDS, TEXT_TYPES, VIDEO, VOICE_TYPES, Discord as Rpc, NeedsApproval, RpcError, snowflake
 
 LOCAL = {"127.0.0.1", "::1"}
@@ -149,6 +150,7 @@ class Discord(Plugin):
     def __init__(self, host, folder):
         super().__init__(host, folder)
         self.dms, self.peeked, self.heard, self.meetings, self.shown, self.sheets, self.presses = {}, {}, {}, set(), [], {}, 0
+        self.not_games = set()  # programs Discord refused to start by itself, which go straight to its window
 
     async def start(self):
         self.rpc = Rpc(self.data_dir / "discord.token.json", self.http, on_change=self._changed, on_notification=self._notified)
@@ -513,11 +515,16 @@ class Discord(Plugin):
         found = next((p for p in await self._programs() if p["process"].lower() == process.lower()), None)
         if not found:
             raise ValueError(self.t("discord.program_not_open", name=process.removesuffix(".exe")))
-        await self.rpc.share(found["pid"])
-        await asyncio.sleep(SETTLE)
-        if self.rpc.state["sharing"] or press != self.presses:  # another press meanwhile: that one decides
-            return None
+        over = lambda: self.rpc.state["sharing"] or press != self.presses  # another press meanwhile: that one decides
+        if found["exe"] not in self.not_games:
+            await self.rpc.share(found["pid"])
+            await asyncio.sleep(SETTLE)
+            if over():
+                return None
+            self.not_games.add(found["exe"])
         await self.rpc.share()
+        if await asyncio.to_thread(picker.pick, found["process"], over) or over():
+            return None
         return self._sheet("pc") if on_screen() else None
 
     @action("camera", "discord.turn_camera_on_or_off", icon="webcam", short="discord.camera", active="discord.camera", section=CALLS)

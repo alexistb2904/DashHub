@@ -1,6 +1,8 @@
 import asyncio
+import contextlib
 import gc
 import importlib.util
+import io
 import json
 import os
 import stat
@@ -751,6 +753,13 @@ async def main():
     toggles = []
     pmod = sys.modules[discord.Discord.__module__]
     pmod.WINDOWS, pmod.SETTLE = True, 0.01
+    if sys.platform == "win32":
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            assert pmod.picker.pick("nothing.exe", lambda: True) is False
+        assert not said.getvalue(), "Windows' screen reader interface loads, in the packaged program too"
+    picked = []
+    pmod.picker.pick = lambda process, over: picked.append(process) or False
     pmod.apps.running_apps = lambda: [{"name": "game", "process": "Game.exe", "exe": "g", "pid": 42}, {"name": "Discord", "process": "Discord.exe", "exe": "d", "pid": 1}]
     reply["TOGGLE_SCREENSHARE"] = lambda args: toggles.append(args) or {}
 
@@ -773,7 +782,14 @@ async def main():
     assert [p["value"] for p in json.loads((await plugin.list_programs(SimpleNamespace(get=lambda *_: "control"))).text)] == ["Game.exe"]
     toggles.clear()
     assert (await pressed(None, source="program", program="game.exe"))["client"][0]["params"]["share"] == "pc"
-    assert toggles == [{"pid": 42}, {}], "Discord dropped a program it doesn't take for a game: its own window opens"
+    assert toggles == [{"pid": 42}, {}] and picked == ["Game.exe"], "Discord dropped a program it doesn't take for a game: its own window opens"
+    toggles.clear()
+    pmod.picker.pick = lambda process, over: not over()
+    assert await pressed("b:192.168.1.4", source="program", program="game.exe") is None and toggles == [{}], "picked there, and Discord is not asked twice"
+    plugin.not_games.clear()
+    here = [(1, "Bank", "bank.exe"), (2, "Notes", "code.exe"), (3, "Bank", "code.exe"), (4, "Tab", "code.exe")]
+    assert pmod.picker.choose(here, "Code.exe", {"Bank": "b", "Notes": "n", "Tab": "t"}) == "n", "the front window of the program"
+    assert pmod.picker.choose(here, "Code.exe", {"Bank": "b"}) is None, "two programs have a window by that title: the owner chooses"
     reply["TOGGLE_SCREENSHARE"] = lambda args: toggles.append(args) or rpc._event("SCREENSHARE_STATE_UPDATE", {"active": not rpc.state["sharing"], "pid": 42, "application": {"name": "Game"}}) or {}
     toggles.clear()
     assert await pressed(None, source="program", program="game.exe") is None and toggles == [{"pid": 42}] and pub()["sharing_app"] == "Game"

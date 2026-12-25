@@ -300,7 +300,7 @@ def _in_front(hwnd):
     return False
 
 
-def _focus(hwnd):
+def bring_forward(hwnd):
     if not win32gui.IsWindow(hwnd):
         raise RuntimeError("core.win_gone")
     if win32gui.IsIconic(hwnd):
@@ -367,7 +367,7 @@ async def apply(jobs):
 
 
 async def focus(window):
-    await asyncio.to_thread(_focus, int(window))
+    await asyncio.to_thread(bring_forward, int(window))
 
 
 async def keep_on_top(window, on):
