@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Masukkan alamat yang ditampilkan DashHub di PC: Pengaturan &gt; Aplikasi pendamping.</string>
+    <string name="connecting">Menghubungkan ke %1$s…</string>
+    <string name="reconnecting">Koneksi terputus. Mencoba lagi…</string>
+    <string name="not_reachable">%1$s tidak menjawab. Pastikan PC menyala dan berada di jaringan yang sama.</string>
+    <string name="not_allowed">Tablet ini belum diizinkan. Izinkan di DashHub pada PC: Pengaturan &gt; Perangkat.</string>
+    <string name="turned_off">Tablet lama dinonaktifkan. Aktifkan di DashHub pada PC: Pengaturan &gt; Aplikasi pendamping.</string>
+    <string name="no_browser">DashHub tidak dapat menjalankan Chrome atau Edge di PC.</string>
+    <string name="not_dashhub">DashHub tidak menjawab di %1$s. Periksa alamatnya, atau perbarui DashHub di PC.</string>
+    <string name="tap_for_settings">Ketuk layar untuk mengubah alamat.</string>
+    <string name="address">Alamat PC</string>
+    <string name="connect">Hubungkan</string>
+    <string name="quit">Keluar</string>
+    <string name="too_many">Terlalu banyak tablet lama yang terhubung. Tutup aplikasi di salah satunya.</string>
+</resources>

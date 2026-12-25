@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Zeitgesteuerte Ladepause",
 	"android.shelly_failsafe": "Strom wieder an, wartet auf nächsten Zyklus",
 	"android.shelly_unavailable": "Nicht verfügbar",
-	"android.battery_high_charge_warning": "Wiederholt Messwerte über 90% bei der Nutzung von Companion. Für einen festen Bildschirm lohnt sich ein geräteeigenes Ladelimit."
+	"android.battery_high_charge_warning": "Wiederholt Messwerte über 90% bei der Nutzung von Companion. Für einen festen Bildschirm lohnt sich ein geräteeigenes Ladelimit.",
+	"android.old_title": "Alte Android-Tablets",
+	"android.old_hint": "Für Tablets, die zu alt für die Companion-App sind, von Android 2.3 bis 4.4. Sie nutzen eine kleine eigene App.",
+	"android.old_switch": "Dashboard auf alten Tablets anzeigen",
+	"android.old_warning": "Das bremst den PC. Solange ein Tablet verbunden ist, läuft ein unsichtbarer Chrome oder Edge: etwa 500 MB Arbeitsspeicher und viel Prozessorzeit bei animierten Seiten. Er schließt sich, wenn kein Tablet verbunden ist.",
+	"android.old_address": "Öffne diese Adresse im Browser des Tablets",
+	"android.old_connected": "Verbundene Tablets: {n}",
+	"android.old_no_browser": "Installiere zuerst Google Chrome oder Microsoft Edge auf diesem PC."
 }

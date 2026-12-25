@@ -1133,5 +1133,12 @@
   "core.pack_rally": "ラリー",
   "core.tpl_soundboard_hint": "通話で流せる自分のサウンド。その下にマイクと音楽。",
   "core.tpl_discord_call": "Discord 通話",
-  "core.tpl_discord_call_hint": "ゲームを離れずに、画面を共有し、カメラをオンにし、サウンドを再生できます。"
+  "core.tpl_discord_call_hint": "ゲームを離れずに、画面を共有し、カメラをオンにし、サウンドを再生できます。",
+  "core.old_tablet_title": "古いタブレットで DashHub を使う",
+  "core.old_tablet_step_install": "1. アプリをダウンロードしてインストールします。提供元不明のアプリの許可を求められることがあります。",
+  "core.old_tablet_download": "アプリをダウンロード",
+  "core.old_tablet_step_open": "2. インストールが終わったら、ここに戻ってアプリを開きます。",
+  "core.old_tablet_open": "アプリを開く",
+  "core.old_tablet_off": "PC の 設定 > コンパニオンアプリ で「古い Android タブレット」をオンにしてください。",
+  "core.old_tablet_server": "DashHub サーバーでは利用できません。DashHub が動いている PC を使ってください。"
 }

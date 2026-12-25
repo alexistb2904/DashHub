@@ -206,5 +206,12 @@
 	"android.shelly_holding": "時間指定の充電一時停止",
 	"android.shelly_failsafe": "給電を再開し、次のサイクルを待っています",
 	"android.shelly_unavailable": "利用不可",
-	"android.battery_high_charge_warning": "Companion の使用中に 90% 超の測定が続いています。専用ディスプレイでは本体の充電上限の設定を検討してください。"
+	"android.battery_high_charge_warning": "Companion の使用中に 90% 超の測定が続いています。専用ディスプレイでは本体の充電上限の設定を検討してください。",
+	"android.old_title": "古い Android タブレット",
+	"android.old_hint": "Companion アプリに対応しない古いタブレット(Android 2.3 から 4.4)用です。専用の小さなアプリを使います。",
+	"android.old_switch": "古いタブレットにダッシュボードを表示",
+	"android.old_warning": "PC の動作が遅くなります。タブレットの接続中は、DashHub が非表示の Chrome または Edge を動かします。メモリを約 500 MB 使い、アニメーションのあるページでは CPU も多く使います。接続中のタブレットがなくなると終了します。",
+	"android.old_address": "タブレットのブラウザーでこのアドレスを開いてください",
+	"android.old_connected": "接続中のタブレット: {n}",
+	"android.old_no_browser": "先にこの PC に Google Chrome か Microsoft Edge をインストールしてください。"
 }

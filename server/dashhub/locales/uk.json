@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Ралі",
   "core.tpl_soundboard_hint": "Ваші власні звуки для дзвінків, а під ними мікрофон і музика.",
   "core.tpl_discord_call": "Дзвінок у Discord",
-  "core.tpl_discord_call_hint": "Показуйте екран, вмикайте камеру та відтворюйте звуки, не виходячи з гри."
+  "core.tpl_discord_call_hint": "Показуйте екран, вмикайте камеру та відтворюйте звуки, не виходячи з гри.",
+  "core.old_tablet_title": "DashHub на старому планшеті",
+  "core.old_tablet_step_install": "1. Завантажте застосунок і встановіть його. Android може попросити дозволити невідомі джерела.",
+  "core.old_tablet_download": "Завантажити застосунок",
+  "core.old_tablet_step_open": "2. Після встановлення поверніться сюди й відкрийте його.",
+  "core.old_tablet_open": "Відкрити застосунок",
+  "core.old_tablet_off": "На ПК увімкніть «Старі планшети Android» у розділі Налаштування > Застосунки-компаньйони.",
+  "core.old_tablet_server": "На сервері DashHub це недоступно. Скористайтеся ПК з DashHub."
 }

@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Rajdy",
   "core.tpl_soundboard_hint": "Twoje własne dźwięki do rozmów, a pod nimi mikrofon i muzyka.",
   "core.tpl_discord_call": "Rozmowa na Discordzie",
-  "core.tpl_discord_call_hint": "Udostępniaj ekran, włączaj kamerę i odtwarzaj dźwięki bez wychodzenia z gry."
+  "core.tpl_discord_call_hint": "Udostępniaj ekran, włączaj kamerę i odtwarzaj dźwięki bez wychodzenia z gry.",
+  "core.old_tablet_title": "DashHub na starym tablecie",
+  "core.old_tablet_step_install": "1. Pobierz aplikację i zainstaluj ją. Android może poprosić o zezwolenie na nieznane źródła.",
+  "core.old_tablet_download": "Pobierz aplikację",
+  "core.old_tablet_step_open": "2. Po instalacji wróć tutaj i ją otwórz.",
+  "core.old_tablet_open": "Otwórz aplikację",
+  "core.old_tablet_off": "Na komputerze włącz „Stare tablety z Androidem” w Ustawienia > Aplikacje towarzyszące.",
+  "core.old_tablet_server": "Ta funkcja nie działa na serwerze DashHub. Użyj komputera z DashHub."
 }

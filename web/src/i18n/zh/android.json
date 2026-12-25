@@ -206,5 +206,12 @@
 	"android.shelly_holding": "定时暂停充电",
 	"android.shelly_failsafe": "已恢复供电，等待下一个周期",
 	"android.shelly_unavailable": "不可用",
-	"android.battery_high_charge_warning": "使用 Companion 期间多次采样高于 90%。专用屏幕建议开启设备自带的充电上限。"
+	"android.battery_high_charge_warning": "使用 Companion 期间多次采样高于 90%。专用屏幕建议开启设备自带的充电上限。",
+	"android.old_title": "旧款 Android 平板",
+	"android.old_hint": "适用于无法使用 Companion 应用的旧平板(Android 2.3 至 4.4)。它们使用一个单独的小应用。",
+	"android.old_switch": "在旧平板上显示仪表板",
+	"android.old_warning": "这会拖慢电脑。平板连接期间，DashHub 会运行一个隐藏的 Chrome 或 Edge：占用约 500 MB 内存，有动画的页面还会占用大量处理器。没有平板连接时它会关闭。",
+	"android.old_address": "在平板的浏览器中打开此地址",
+	"android.old_connected": "已连接的平板：{n}",
+	"android.old_no_browser": "请先在这台电脑上安装 Google Chrome 或 Microsoft Edge。"
 }

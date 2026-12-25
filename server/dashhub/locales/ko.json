@@ -1133,5 +1133,12 @@
   "core.pack_rally": "랠리",
   "core.tpl_soundboard_hint": "통화에서 재생할 나만의 사운드와 그 아래 마이크, 음악.",
   "core.tpl_discord_call": "Discord 통화",
-  "core.tpl_discord_call_hint": "게임을 떠나지 않고 화면을 공유하고 카메라를 켜고 사운드를 재생하세요."
+  "core.tpl_discord_call_hint": "게임을 떠나지 않고 화면을 공유하고 카메라를 켜고 사운드를 재생하세요.",
+  "core.old_tablet_title": "오래된 태블릿에서 DashHub 사용",
+  "core.old_tablet_step_install": "1. 앱을 다운로드해 설치하세요. Android에서 알 수 없는 소스를 허용하라고 할 수 있습니다.",
+  "core.old_tablet_download": "앱 다운로드",
+  "core.old_tablet_step_open": "2. 설치가 끝나면 여기로 돌아와 앱을 여세요.",
+  "core.old_tablet_open": "앱 열기",
+  "core.old_tablet_off": "PC의 설정 > 컴패니언 앱에서 \"오래된 Android 태블릿\"을 켜세요.",
+  "core.old_tablet_server": "DashHub 서버에서는 사용할 수 없습니다. DashHub가 실행되는 PC를 사용하세요."
 }

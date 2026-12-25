@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Введіть адресу, яку DashHub показує на ПК: Налаштування &gt; Застосунки-компаньйони.</string>
+    <string name="connecting">Підключення до %1$s…</string>
+    <string name="reconnecting">Зв\'язок втрачено. Нова спроба…</string>
+    <string name="not_reachable">%1$s не відповідає. Перевірте, що ПК увімкнено і він у тій самій мережі.</string>
+    <string name="not_allowed">Цей планшет ще не дозволено. Дозвольте його в DashHub на ПК: Налаштування &gt; Пристрої.</string>
+    <string name="turned_off">Старі планшети вимкнено. Увімкніть їх у DashHub на ПК: Налаштування &gt; Застосунки-компаньйони.</string>
+    <string name="no_browser">DashHub не зміг запустити Chrome або Edge на ПК.</string>
+    <string name="not_dashhub">DashHub не відповідає за адресою %1$s. Перевірте адресу або оновіть DashHub на ПК.</string>
+    <string name="tap_for_settings">Торкніться екрана, щоб змінити адресу.</string>
+    <string name="address">Адреса ПК</string>
+    <string name="connect">Підключитися</string>
+    <string name="quit">Вийти</string>
+    <string name="too_many">Підключено забагато старих планшетів. Закрийте застосунок на одному з них.</string>
+</resources>

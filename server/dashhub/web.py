@@ -15,6 +15,7 @@ from aiohttp import web
 
 from . import deck, devices, display_failover, i18n, overlay, photos, power, screens
 from .android import AndroidBridge
+from .legacy import OldTablets
 from .automations import Automations
 from .beacon import Beacon
 from .cast import shown
@@ -651,6 +652,7 @@ async def _close_streams(app):
     for queue in list(app["host"].clients):
         queue.put_nowait((None, None))
     app["companion"].notify()
+    await app["old_tablets"].stop(over=True)
     if "link_hub" in app:
         await app["link_hub"].stop()
     await app["host"].audio.close()
@@ -748,6 +750,7 @@ def make_app(settings, managed=False):
     app["host"] = Host(settings)
     app["companion"] = Companions(app["host"].data / "companions.json")
     settings["_companion_screen"] = app["companion"].screen_for
+    app["old_tablets"] = OldTablets(settings, app["host"].data, access)
     app["host"].managed = managed
     app["ocr_install"] = OCRInstall(app["host"].data)
     app[PREVIEW_STATE] = PreviewState()
@@ -824,7 +827,7 @@ async def _run(state):
         print(f"Port {settings['port']} is busy, switching to port {port}.", flush=True)
         save_settings({"port": port})
         return RESTART
-    app["android"].runner = runner
+    app["android"].runner = app["old_tablets"].runner = runner
     app["usb_wake"] = asyncio.create_task(app["android"].wake_usb(settings, app["companion"]))
     state["app"], state["loop"] = app, asyncio.get_running_loop()
     if settings.get("_server"):

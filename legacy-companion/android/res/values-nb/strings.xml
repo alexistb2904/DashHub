@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Skriv inn adressen DashHub viser på PC-en: Innstillinger &gt; Companion-apper.</string>
+    <string name="connecting">Kobler til %1$s…</string>
+    <string name="reconnecting">Mistet forbindelsen. Prøver igjen…</string>
+    <string name="not_reachable">Ingen svar fra %1$s. Sjekk at PC-en er på og på samme nettverk.</string>
+    <string name="not_allowed">Dette nettbrettet er ikke tillatt ennå. Tillat det i DashHub på PC-en: Innstillinger &gt; Enheter.</string>
+    <string name="turned_off">Gamle nettbrett er slått av. Slå dem på i DashHub på PC-en: Innstillinger &gt; Companion-apper.</string>
+    <string name="no_browser">DashHub klarte ikke å starte Chrome eller Edge på PC-en.</string>
+    <string name="not_dashhub">DashHub svarer ikke på %1$s. Sjekk adressen, eller oppdater DashHub på PC-en.</string>
+    <string name="tap_for_settings">Trykk på skjermen for å endre adressen.</string>
+    <string name="address">PC-ens adresse</string>
+    <string name="connect">Koble til</string>
+    <string name="quit">Avslutt</string>
+    <string name="too_many">For mange gamle nettbrett er tilkoblet. Lukk appen på ett av dem.</string>
+</resources>

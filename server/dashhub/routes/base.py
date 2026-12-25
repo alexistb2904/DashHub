@@ -19,6 +19,7 @@ from aiohttp import web
 from .. import deck, devices, display_failover, i18n
 from ..host import Host
 from ..android import SCREEN_PREFIX
+from ..legacy import MARK
 from .companion import NATIVE
 from ..paths import offered, raw_settings
 from ..apps import installed_apps
@@ -441,10 +442,20 @@ def guard(settings):
     async def middleware(req, handler):
         bridge = req.app.get("android")
         usb = bridge is not None and bridge.is_request(req)
+        tablets = req.app.get("old_tablets")
+        drawn = tablets is not None and tablets.is_request(req)
+        if drawn:
+            req = tablets.request(req)
+        elif req.remote in LOCAL and MARK in req.headers.get("User-Agent", ""):
+            # A page drawn for an old tablet only comes through its own port: here it would be taken for this PC.
+            raise web.HTTPForbidden()
+        inner = usb or drawn
         address = req.remote
         named = settings.get("_named", {}).get(address)
         if named:
             req = req.clone(remote=named)
+        if drawn and (req.path in NATIVE or req.path == AGENT_REMOTE):
+            raise web.HTTPForbidden()
         if req.path in NATIVE:
             if req.method != "POST" or "companion" not in req.app:
                 raise web.HTTPForbidden()
@@ -480,7 +491,7 @@ def guard(settings):
             req = _server_gate(req, settings, hosts)
         if usb:
             req = bridge.request(req)
-        else:
+        elif not drawn:
             _follow(req, settings, hosts)
         role = access(settings, req.remote)
         if role != "admin" and _webhook_path(req.path) and (level := webhook(req, address)):
@@ -501,7 +512,7 @@ def guard(settings):
             claimed = claim_of(req.app, req.remote)
             if not claimed:
                 _refused(req.app, req.remote)
-            if req.method == "GET" and req.path == "/":
+            if req.method == "GET" and req.path in ("/", "/old-tablet"):
                 if server and not req.app["admin_auth"].configured:
                     from .hosting import _page, welcome_page
 
@@ -512,29 +523,30 @@ def guard(settings):
 
                 raise refused_page(address, True, secure_url(req, "/edit"), bool(claimed))
             raise web.HTTPForbidden()
-        if not usb and req.host.lower() not in hosts:
+        if not inner and req.host.lower() not in hosts:
             raise web.HTTPForbidden(text=_unknown_host(server))
         origin = req.headers.get("Origin")
         if req.path == display_failover.READY_PATH:
             # One credential-free probe for an explicitly paired screen and the configured reciprocal origin.
             peer = display_peer(settings, req.remote)
-            if (usb or req.method != "GET" or req.query_string or role not in ("view", "control")
+            if (inner or req.method != "GET" or req.query_string or role not in ("view", "control")
                     or not peer or origin != peer):
                 raise web.HTTPForbidden()
-        elif not usb and origin and urlsplit(origin).netloc.lower() not in hosts:
+        elif not inner and origin and urlsplit(origin).netloc.lower() not in hosts:
             raise web.HTTPForbidden()
         if req.method != "GET" and not origin and req.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
             raise web.HTTPForbidden()
         if role != "admin" and (req.path in PC_ONLY or req.path.startswith("/api/admin/")):
             raise web.HTTPForbidden()
-        # A view-only screen still says what it shows: its report changes nothing on the PC but its own entry.
-        if role == "view" and req.method not in READ_ONLY and req.path != "/api/screen":
+        # A view-only screen still says what it shows: its report changes nothing on the PC but its own entry. The touches of an
+        # old tablet land in a page that has its rights.
+        if role == "view" and req.method not in READ_ONLY and req.path not in ("/api/screen", "/api/old-tablet/touch"):
             raise web.HTTPForbidden()
         req["role"] = role
         req["see"], req["commands"] = lens(settings, req.remote)
         try:
             resp = await handler(req)
-            if req.method == "GET" and req.path == "/" and not usb:
+            if req.method == "GET" and req.path == "/" and not inner:
                 _remember(req, settings, resp)
             return resp
         except (web.HTTPException, ConnectionError):

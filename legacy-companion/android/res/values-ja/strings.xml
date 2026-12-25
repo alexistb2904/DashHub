@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">PC の DashHub に表示されるアドレスを入力してください: 設定 &gt; コンパニオンアプリ</string>
+    <string name="connecting">%1$s に接続しています…</string>
+    <string name="reconnecting">接続が切れました。再接続しています…</string>
+    <string name="not_reachable">%1$s から応答がありません。PC の電源が入っていて、同じネットワークにあるか確認してください。</string>
+    <string name="not_allowed">このタブレットはまだ許可されていません。PC の DashHub で許可してください: 設定 &gt; デバイス</string>
+    <string name="turned_off">古いタブレットの表示はオフです。PC の DashHub でオンにしてください: 設定 &gt; コンパニオンアプリ</string>
+    <string name="no_browser">PC で Chrome または Edge を起動できませんでした。</string>
+    <string name="not_dashhub">%1$s で DashHub が応答しません。アドレスを確認するか、PC の DashHub を更新してください。</string>
+    <string name="tap_for_settings">アドレスを変更するには画面をタップしてください。</string>
+    <string name="address">PC のアドレス</string>
+    <string name="connect">接続</string>
+    <string name="quit">終了</string>
+    <string name="too_many">接続中の古いタブレットが多すぎます。どれか 1 台でアプリを閉じてください。</string>
+</resources>

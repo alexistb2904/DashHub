@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Rally",
   "core.tpl_soundboard_hint": "Dine egne lyder til samtalene, med mikrofonen og musikken under.",
   "core.tpl_discord_call": "Discord-samtale",
-  "core.tpl_discord_call_hint": "Del skjermen, slå på kameraet og spill av lyder uten å forlate spillet."
+  "core.tpl_discord_call_hint": "Del skjermen, slå på kameraet og spill av lyder uten å forlate spillet.",
+  "core.old_tablet_title": "DashHub på et gammelt nettbrett",
+  "core.old_tablet_step_install": "1. Last ned appen og installer den. Android kan be deg tillate ukjente kilder.",
+  "core.old_tablet_download": "Last ned appen",
+  "core.old_tablet_step_open": "2. Kom tilbake hit når den er installert, og åpne den.",
+  "core.old_tablet_open": "Åpne appen",
+  "core.old_tablet_off": "Slå på «Gamle Android-nettbrett» på PC-en under Innstillinger > Companion-apper.",
+  "core.old_tablet_server": "Dette er ikke tilgjengelig på en DashHub-server. Bruk en PC med DashHub."
 }

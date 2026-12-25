@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Tidsstyrt ladepause",
 	"android.shelly_failsafe": "Strømmen er tilbake, venter på neste syklus",
 	"android.shelly_unavailable": "Utilgjengelig",
-	"android.battery_high_charge_warning": "Gjentatte målinger over 90 % mens Companion er i bruk. Vurder en innebygd ladegrense for en dedikert skjerm."
+	"android.battery_high_charge_warning": "Gjentatte målinger over 90 % mens Companion er i bruk. Vurder en innebygd ladegrense for en dedikert skjerm.",
+	"android.old_title": "Gamle Android-nettbrett",
+	"android.old_hint": "For nettbrett som er for gamle for Companion-appen, fra Android 2.3 til 4.4. De bruker en liten egen app.",
+	"android.old_switch": "Vis dashbordet på gamle nettbrett",
+	"android.old_warning": "Dette gjør PC-en tregere. Så lenge et nettbrett er tilkoblet, kjører DashHub en skjult Chrome eller Edge: omtrent 500 MB minne og mye prosessorkraft på animerte sider. Den lukkes når ingen nettbrett er tilkoblet.",
+	"android.old_address": "Åpne denne adressen i nettleseren på nettbrettet",
+	"android.old_connected": "Tilkoblede nettbrett: {n}",
+	"android.old_no_browser": "Installer Google Chrome eller Microsoft Edge på denne PC-en først."
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">请输入电脑上 DashHub 显示的地址：设置 &gt; 配套应用</string>
+    <string name="connecting">正在连接 %1$s…</string>
+    <string name="reconnecting">连接已断开，正在重试…</string>
+    <string name="not_reachable">%1$s 没有响应。请检查电脑是否已开机并在同一网络中。</string>
+    <string name="not_allowed">此平板尚未获得允许。请在电脑上的 DashHub 中允许它：设置 &gt; 设备</string>
+    <string name="turned_off">旧平板功能已关闭。请在电脑上的 DashHub 中开启：设置 &gt; 配套应用</string>
+    <string name="no_browser">DashHub 无法在电脑上启动 Chrome 或 Edge。</string>
+    <string name="not_dashhub">%1$s 上的 DashHub 没有响应。请检查地址，或更新电脑上的 DashHub。</string>
+    <string name="tap_for_settings">点按屏幕可更改地址。</string>
+    <string name="address">电脑的地址</string>
+    <string name="connect">连接</string>
+    <string name="quit">退出</string>
+    <string name="too_many">连接的旧平板过多。请在其中一台上关闭应用。</string>
+</resources>

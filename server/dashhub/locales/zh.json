@@ -1133,5 +1133,12 @@
   "core.pack_rally": "拉力赛",
   "core.tpl_soundboard_hint": "在通话中播放你自己的声音，下方是麦克风和音乐。",
   "core.tpl_discord_call": "Discord 通话",
-  "core.tpl_discord_call_hint": "无需离开游戏即可共享屏幕、打开摄像头和播放声音。"
+  "core.tpl_discord_call_hint": "无需离开游戏即可共享屏幕、打开摄像头和播放声音。",
+  "core.old_tablet_title": "在旧平板上使用 DashHub",
+  "core.old_tablet_step_install": "1. 下载并安装应用。Android 可能会要求你允许未知来源。",
+  "core.old_tablet_download": "下载应用",
+  "core.old_tablet_step_open": "2. 安装完成后，回到此页面打开应用。",
+  "core.old_tablet_open": "打开应用",
+  "core.old_tablet_off": "请在电脑上的 设置 > 配套应用 中开启“旧款 Android 平板”。",
+  "core.old_tablet_server": "DashHub 服务器不支持此功能。请使用运行 DashHub 的电脑。"
 }

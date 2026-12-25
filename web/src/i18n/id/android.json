@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Jeda pengisian daya berwaktu",
 	"android.shelly_failsafe": "Daya pulih, menunggu siklus berikutnya",
 	"android.shelly_unavailable": "Tidak tersedia",
-	"android.battery_high_charge_warning": "Sampel berulang di atas 90% saat memakai Companion. Pertimbangkan batas pengisian daya bawaan untuk layar khusus."
+	"android.battery_high_charge_warning": "Sampel berulang di atas 90% saat memakai Companion. Pertimbangkan batas pengisian daya bawaan untuk layar khusus.",
+	"android.old_title": "Tablet Android lama",
+	"android.old_hint": "Untuk tablet yang terlalu lama bagi aplikasi Companion, dari Android 2.3 hingga 4.4. Tablet ini memakai aplikasi kecil terpisah.",
+	"android.old_switch": "Tampilkan dasbor di tablet lama",
+	"android.old_warning": "Ini memperlambat PC. Selama ada tablet yang terhubung, DashHub menjalankan Chrome atau Edge tersembunyi: sekitar 500 MB memori dan banyak waktu prosesor pada halaman beranimasi. Browser itu ditutup saat tidak ada tablet yang terhubung.",
+	"android.old_address": "Di tablet, buka alamat ini di browser",
+	"android.old_connected": "Tablet terhubung: {n}",
+	"android.old_no_browser": "Instal dulu Google Chrome atau Microsoft Edge di PC ini."
 }

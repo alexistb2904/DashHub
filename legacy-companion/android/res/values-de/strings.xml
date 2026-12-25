@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Gib die Adresse ein, die DashHub auf dem PC anzeigt: Einstellungen &gt; Companion-Apps.</string>
+    <string name="connecting">Verbindung mit %1$s…</string>
+    <string name="reconnecting">Verbindung verloren. Neuer Versuch…</string>
+    <string name="not_reachable">Keine Antwort von %1$s. Prüfe, ob der PC eingeschaltet und im selben Netzwerk ist.</string>
+    <string name="not_allowed">Dieses Tablet ist noch nicht erlaubt. Erlaube es auf dem PC in DashHub: Einstellungen &gt; Geräte.</string>
+    <string name="turned_off">Alte Tablets sind ausgeschaltet. Schalte sie auf dem PC in DashHub ein: Einstellungen &gt; Companion-Apps.</string>
+    <string name="no_browser">DashHub konnte Chrome oder Edge auf dem PC nicht starten.</string>
+    <string name="not_dashhub">DashHub antwortet nicht unter %1$s. Prüfe die Adresse oder aktualisiere DashHub auf dem PC.</string>
+    <string name="tap_for_settings">Tippe auf den Bildschirm, um die Adresse zu ändern.</string>
+    <string name="address">Adresse des PCs</string>
+    <string name="connect">Verbinden</string>
+    <string name="quit">Beenden</string>
+    <string name="too_many">Zu viele alte Tablets sind verbunden. Schließe die App auf einem davon.</string>
+</resources>

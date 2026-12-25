@@ -54,7 +54,7 @@ DashHub runs on your PC (Windows, Linux or macOS) and shows pages of widgets and
 
 <img src="docs/media/christmas/android.webp" alt="The pairing window of the DashHub editor with its QR code, next to an Android phone that shows a DashHub page with the time, the weather, music and lyrics" width="100%">
 
-Install DashHub Companion on a phone or tablet running Android 5 or later, scan the QR code the PC shows, and the device becomes a full-screen deck. For Android 4.4 tablets, the separate [DashHub Legacy Companion](legacy-companion/README.md) streams the dashboard rendered by Chrome on the PC. It pairs over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The app can keep the screen awake while it charges and dim it to a clock or a black screen when nobody touches it. On a tablet that stays on the desk, you can make DashHub the Android Home app.
+Install DashHub Companion on a phone or tablet running Android 5 or later, scan the QR code the PC shows, and the device becomes a full-screen deck. It pairs over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The app can keep the screen awake while it charges and dim it to a clock or a black screen when nobody touches it. On a tablet that stays on the desk, you can make DashHub the Android Home app. Older tablets, from Android 2.3 to 4.4, can show the dashboard with [a small separate app](docs/ANDROID.md#android-23-to-44).
 
 <img src="docs/media/christmas/companion.webp" alt="The Companion Apps settings on a laptop, with the display settings of a phone enlarged: full screen, keep screen awake while charging and active brightness" width="100%">
 

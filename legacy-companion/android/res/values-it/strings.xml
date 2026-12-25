@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Inserisci l\'indirizzo mostrato da DashHub sul PC: Impostazioni &gt; App companion.</string>
+    <string name="connecting">Connessione a %1$s…</string>
+    <string name="reconnecting">Connessione persa. Nuovo tentativo…</string>
+    <string name="not_reachable">Nessuna risposta da %1$s. Controlla che il PC sia acceso e sulla stessa rete.</string>
+    <string name="not_allowed">Questo tablet non è ancora consentito. Consentilo in DashHub sul PC: Impostazioni &gt; Dispositivi.</string>
+    <string name="turned_off">I vecchi tablet sono disattivati. Attivali in DashHub sul PC: Impostazioni &gt; App companion.</string>
+    <string name="no_browser">DashHub non è riuscito ad avviare Chrome o Edge sul PC.</string>
+    <string name="not_dashhub">DashHub non risponde a %1$s. Controlla l\'indirizzo o aggiorna DashHub sul PC.</string>
+    <string name="tap_for_settings">Tocca lo schermo per cambiare l\'indirizzo.</string>
+    <string name="address">Indirizzo del PC</string>
+    <string name="connect">Connetti</string>
+    <string name="quit">Esci</string>
+    <string name="too_many">Sono connessi troppi vecchi tablet. Chiudi l\'app su uno di essi.</string>
+</resources>

@@ -1133,5 +1133,12 @@
   "core.pack_rally": "Rally",
   "core.tpl_soundboard_hint": "Your own sounds to play in your calls, with your mic and the music underneath.",
   "core.tpl_discord_call": "Discord call",
-  "core.tpl_discord_call_hint": "Share your screen, turn on your camera and play sounds without leaving your game."
+  "core.tpl_discord_call_hint": "Share your screen, turn on your camera and play sounds without leaving your game.",
+  "core.old_tablet_title": "DashHub on an old tablet",
+  "core.old_tablet_step_install": "1. Download the app and install it. Android may ask you to allow unknown sources.",
+  "core.old_tablet_download": "Download the app",
+  "core.old_tablet_step_open": "2. Once it is installed, come back here and open it.",
+  "core.old_tablet_open": "Open the app",
+  "core.old_tablet_off": "On the PC, turn on \"Old Android tablets\" in Settings > Companion Apps.",
+  "core.old_tablet_server": "This isn't available on a DashHub server. Use a PC that runs DashHub."
 }

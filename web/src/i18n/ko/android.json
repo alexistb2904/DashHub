@@ -206,5 +206,12 @@
 	"android.shelly_holding": "시간 지정 충전 일시 중지",
 	"android.shelly_failsafe": "전원 복구됨, 다음 주기 대기 중",
 	"android.shelly_unavailable": "사용할 수 없음",
-	"android.battery_high_charge_warning": "Companion 사용 중 90%를 넘는 측정이 반복됐어요. 전용 디스플레이라면 기기 자체의 충전 제한을 써 보세요."
+	"android.battery_high_charge_warning": "Companion 사용 중 90%를 넘는 측정이 반복됐어요. 전용 디스플레이라면 기기 자체의 충전 제한을 써 보세요.",
+	"android.old_title": "오래된 Android 태블릿",
+	"android.old_hint": "Companion 앱을 쓸 수 없는 오래된 태블릿(Android 2.3오래된 Android 태블릿4.4)용입니다. 별도의 작은 앱을 사용합니다.",
+	"android.old_switch": "오래된 태블릿에 대시보드 표시",
+	"android.old_warning": "PC가 느려집니다. 태블릿이 연결된 동안 DashHub가 숨겨진 Chrome 또는 Edge를 실행합니다. 메모리를 약 500MB 쓰고, 애니메이션이 있는 페이지에서는 프로세서도 많이 씁니다. 연결된 태블릿이 없으면 종료됩니다.",
+	"android.old_address": "태블릿의 브라우저에서 이 주소를 여세요",
+	"android.old_connected": "연결된 태블릿: {n}",
+	"android.old_no_browser": "먼저 이 PC에 Google Chrome 또는 Microsoft Edge를 설치하세요."
 }

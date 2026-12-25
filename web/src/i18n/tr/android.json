@@ -206,5 +206,12 @@
 	"android.shelly_holding": "Zamanlı şarj molası",
 	"android.shelly_failsafe": "Güç geri geldi, sonraki döngü bekleniyor",
 	"android.shelly_unavailable": "Kullanılamıyor",
-	"android.battery_high_charge_warning": "Companion kullanılırken %90 üzerinde birçok ölçüm alındı. Özel ekran için cihazın kendi şarj sınırını açmayı düşün."
+	"android.battery_high_charge_warning": "Companion kullanılırken %90 üzerinde birçok ölçüm alındı. Özel ekran için cihazın kendi şarj sınırını açmayı düşün.",
+	"android.old_title": "Eski Android tabletler",
+	"android.old_hint": "Companion uygulaması için fazla eski olan, Android 2.3 ile 4.4 arası tabletler için. Küçük, ayrı bir uygulama kullanırlar.",
+	"android.old_switch": "Paneli eski tabletlerde göster",
+	"android.old_warning": "Bu, bilgisayarı yavaşlatır. Bir tablet bağlıyken DashHub gizli bir Chrome veya Edge çalıştırır: yaklaşık 500 MB bellek ve animasyonlu sayfalarda yoğun işlemci kullanımı. Bağlı tablet kalmayınca kapanır.",
+	"android.old_address": "Tablette bu adresi tarayıcıda aç",
+	"android.old_connected": "Bağlı tabletler: {n}",
+	"android.old_no_browser": "Önce bu bilgisayara Google Chrome veya Microsoft Edge yükle."
 }
