@@ -337,6 +337,8 @@
   "core.tray_open": "Otwórz DashHub",
   "core.tray_recast": "Pokaż na urządzeniu Cast",
   "core.tray_uncast": "Usuń z urządzenia Cast",
+  "core.tray_recast_all": "Pokaż na wszystkich urządzeniach Cast",
+  "core.tray_uncast_all": "Usuń ze wszystkich urządzeń Cast",
   "core.tray_restart": "Uruchom ponownie serwer",
   "core.tray_log": "Otwórz dziennik",
   "core.tray_update_install": "Uruchom ponownie, aby zaktualizować",

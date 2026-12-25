@@ -6,7 +6,7 @@ from .. import i18n
 from ..cast import CastKeeper, discover, reachable
 from ..paths import free_port, hub_url, local_ip, offered, page_url, port_free
 from .base import access, device_address
-from .preferences import _interfaces
+from .preferences import _interfaces, set_casting
 
 routes = web.RouteTableDef()
 
@@ -41,6 +41,9 @@ async def cast_route(req):
     body = await req.json()
     app = req.app
     ip = str(body.get("ip") or body.get("hub_ip") or "").strip().lower()
+    on = body.get("action") != "uncast"
+    if ip and not on and ip not in app["casts"]:
+        raise web.HTTPNotFound()
     if ip and ip not in app["casts"]:
         if not device_address(ip):
             raise web.HTTPBadRequest(text=i18n.t("core.invalid_cast_device_address"))
@@ -49,8 +52,7 @@ async def cast_route(req):
         trial.stop()
         return web.json_response({"ok": ok, "error": trial.last_error})
     keepers = [app["casts"][ip]] if ip else list(app["casts"].values())
-    action = "uncast" if body.get("action") == "uncast" else "recast"
-    done = await asyncio.gather(*(asyncio.to_thread(getattr(k, action)) for k in keepers))
+    done = await asyncio.gather(*set_casting(app, on, ip or None))
     return web.json_response({"ok": bool(done) and all(done), "error": next((k.last_error for k in keepers if k.last_error), None)})
 
 

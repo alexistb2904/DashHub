@@ -337,6 +337,8 @@
   "core.tray_open": "Ouvrir DashHub",
   "core.tray_recast": "Afficher sur l'appareil Cast",
   "core.tray_uncast": "Retirer de l'appareil Cast",
+  "core.tray_recast_all": "Afficher sur tous les appareils Cast",
+  "core.tray_uncast_all": "Retirer de tous les appareils Cast",
   "core.tray_restart": "Redémarrer le serveur",
   "core.tray_log": "Ouvrir le journal",
   "core.tray_update_install": "Redémarrer et mettre à jour",

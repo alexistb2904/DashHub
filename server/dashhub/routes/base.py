@@ -587,6 +587,7 @@ async def _installed(app):
 TRAY = {"open": "core.tray_open", "recast": "core.tray_recast", "uncast": "core.tray_uncast", "restart": "core.tray_restart",
         "log": "core.tray_log", "update_install": "core.tray_update_install", "update_check": "core.tray_update_check",
         "update_force": "core.tray_update_force", "quit": "core.tray_quit"}
+TRAY_ALL = {"recast": "core.tray_recast_all", "uncast": "core.tray_uncast_all"}
 
 
 def _managed_event(event, **details):
@@ -597,7 +598,9 @@ def _announce(app, event):
     if not app["managed"]:
         return
     running = app["settings"]
+    casts = [{"ip": d["ip"], "name": d["name"], "on": not d["paused"]} for d in devices.listed(app) if d["kind"] == "cast"]
+    texts = {**TRAY, **(TRAY_ALL if len(casts) > 1 else {})}
     line = {"event": event, "port": running["port"], "url": f"http://127.0.0.1:{running['port']}/app",
             "hub_url": running["hub_url"], "lang": i18n.current(), "autostart": raw_settings()["autostart"],
-            "tray": {item: i18n.t(key) for item, key in TRAY.items()}}
+            "tray": {item: i18n.t(key) for item, key in texts.items()}, "casts": casts}
     _managed_event(**line)

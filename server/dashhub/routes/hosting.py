@@ -18,7 +18,7 @@ from ..link_client import parse_link
 from ..link_server import _name
 from ..mirror import filled
 from ..paths import raw_settings, save_settings
-from .base import shared_address
+from .base import _announce, shared_address
 
 routes = web.RouteTableDef()
 
@@ -547,6 +547,7 @@ async def device_name(req):
         raise web.HTTPBadRequest() from None
     if not found:
         raise web.HTTPNotFound()
+    _announce(req.app, "settings")
     hub = req.app.get("link_hub")
     for cid in list(hub.sockets) if hub else []:
         hub.send_overview(cid)
@@ -733,7 +734,7 @@ async def link_client_after_done(req):
 async def link_client_manage(req):
     client = _client(req)
     body = await _json(req)
-    change = {k: body[k] for k in ("op", "device", "pc", "allow", "can", "name", "grants", "sources") if k in body}
+    change = {k: body[k] for k in ("op", "device", "pc", "allow", "can", "on", "name", "grants", "sources") if k in body}
     before = client.overview
     try:
         await client.manage(change)

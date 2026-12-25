@@ -20,7 +20,7 @@ def make_app(name, clients=(), casts=(), others="none"):
     settings = {"port": 4000, "pc_ip": "192.168.1.10", "clients": list(clients), "casts": list(casts), "others": others,
                 "hub_ip": casts[0]["ip"] if casts else "", "hub_url": "http://192.168.1.10:4000/"}
     host = SimpleNamespace(clients=[], state={}, deck={}, publish=lambda *a: None, plugins={})
-    return {"settings": settings, "refused": {}, "host": host, "shown": {}, "viewers": {}, "casts": {}, "claims": {},
+    return {"settings": settings, "refused": {}, "host": host, "shown": {}, "viewers": {}, "casts": {}, "claims": {}, "managed": False,
             "known": devices.Known(FOLDER / f"{name}.json")}
 
 
@@ -237,6 +237,34 @@ async def test_cast_moves():
     assert app["casts"]["192.168.1.51"].uuid == "nest" and app["settings"]["hub_ip"] == "192.168.1.51"
 
 
+async def test_cast_stops_one():
+    app = make_app("stop", casts=[{"ip": "192.168.1.50", "show": "profile:p1", "name": "Nest"}, {"ip": "192.168.1.60", "show": "", "name": "TV"}])
+    app["loop"], app["managed"] = asyncio.get_running_loop(), True
+    saved, said, calls = [], [], []
+    with patch.object(preferences, "save_settings", lambda patch: saved.append(patch) or patch), patch.object(base, "raw_settings", lambda: {"autostart": False}), \
+            patch.object(cast.CastKeeper, "start", lambda *a, **k: None), patch.object(preferences, "hub_url", lambda *a: "http://pc/"), \
+            patch.object(cast.CastKeeper, "recast", lambda k: calls.append(("recast", k.hub_ip)) or True), \
+            patch.object(cast.CastKeeper, "uncast", lambda k: calls.append(("uncast", k.hub_ip)) or True), \
+            patch.object(base, "_managed_event", lambda event, **line: said.append(line)):
+        app["casts"] = preferences._keepers(app)
+        nest, tv = app["casts"].values()
+        waiting = preferences.set_casting(app, False, "192.168.1.50")
+        assert not nest.auto and tv.auto, "decided at once, before the device answers"
+        assert await asyncio.gather(*waiting) == [True] and calls == [("uncast", "192.168.1.50")]
+        assert saved[-1]["casts"] == [{"ip": "192.168.1.50", "show": "profile:p1", "name": "Nest", "paused": True}, {"ip": "192.168.1.60", "show": "", "name": "TV"}]
+        assert said[-1]["casts"] == [{"ip": "192.168.1.50", "name": "Nest", "on": False}, {"ip": "192.168.1.60", "name": "TV", "on": True}]
+        assert [d["paused"] for d in devices.clean_list(devices.listed(app))] == [True, False], "DashHub Server is told too"
+        again = preferences._keepers(app)
+        assert not again["192.168.1.50"].auto and again["192.168.1.60"].auto, "a restart keeps the choice"
+        nest.moved("192.168.1.51")
+        await asyncio.sleep(0.01)
+        assert not app["casts"]["192.168.1.51"].auto and app["settings"]["casts"][0]["paused"], "so does a new address"
+        assert preferences.set_casting(app, False, "192.168.1.99") == [], "an unknown address does nothing"
+        await asyncio.gather(*preferences.set_casting(app, True))
+        assert all(k.auto for k in app["casts"].values()) and not any("paused" in c for c in app["settings"]["casts"])
+        assert app["settings"]["casts"][0]["show"] == "profile:p1"
+
+
 def test_proof():
     phones = Companions(FOLDER / "phones.json")
     phones.devices = {"a" * 24: {"hash": digest("t" * 43), "transport": "wifi", "binding": ""}, "b" * 24: {"hash": "x", "binding": "usb", "transport": "usb"}}
@@ -284,6 +312,7 @@ test_rules()
 asyncio.run(test_rename_reaches_the_server())
 test_cast()
 asyncio.run(test_cast_moves())
+asyncio.run(test_cast_stops_one())
 test_proof()
 asyncio.run(test_beacon())
 print("known devices: ok")

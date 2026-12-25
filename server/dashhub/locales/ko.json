@@ -337,6 +337,8 @@
   "core.tray_open": "DashHub 열기",
   "core.tray_recast": "Cast 기기에 표시",
   "core.tray_uncast": "Cast 기기에서 제거",
+  "core.tray_recast_all": "모든 Cast 기기에 표시",
+  "core.tray_uncast_all": "모든 Cast 기기에서 제거",
   "core.tray_restart": "서버 다시 시작",
   "core.tray_log": "로그 열기",
   "core.tray_update_install": "다시 시작해서 업데이트",

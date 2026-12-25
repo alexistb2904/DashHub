@@ -337,6 +337,8 @@
   "core.tray_open": "DashHub を開く",
   "core.tray_recast": "Cast デバイスに表示",
   "core.tray_uncast": "Cast デバイスから外す",
+  "core.tray_recast_all": "すべての Cast デバイスに表示",
+  "core.tray_uncast_all": "すべての Cast デバイスから外す",
   "core.tray_restart": "サーバーを再起動",
   "core.tray_log": "ログを開く",
   "core.tray_update_install": "再起動して更新",

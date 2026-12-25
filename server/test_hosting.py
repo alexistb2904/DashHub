@@ -17,6 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 from types import MethodType, SimpleNamespace
+from unittest.mock import patch
 
 import aiohttp
 from aiohttp import web
@@ -425,6 +426,18 @@ def test_partner_from_pc(folder):
     assert hub.partners.map == {}
     assert LinkHub._manage(hub, "0a1b2c3d", every, change) == {"ok": True}
     assert hub.partners.map == {"b:192.168.1.5": "11112222"} and "deck" in published
+    asked = []
+    stop = {"op": "cast", "device": "c:192.168.1.7", "on": False}
+    with patch("dashhub.routes.preferences.set_casting", lambda app, on, ip: asked.append((on, ip)) or ip == "192.168.1.7"):
+        for grants, data, refused in ((none, stop, PermissionError), (every, {**stop, "device": "11112222/c:192.168.1.7"}, PermissionError),
+                                      (every, {**stop, "device": "b:192.168.1.7"}, ValueError), (every, {**stop, "device": "c:192.168.1.8"}, ValueError)):
+            try:
+                LinkHub._manage(hub, "0a1b2c3d", grants, data)
+                raise AssertionError(data)
+            except refused:
+                pass
+        asked.clear()
+        assert LinkHub._manage(hub, "0a1b2c3d", every, stop) == {"ok": True} and asked == [(False, "192.168.1.7")]
     LinkHub._manage(hub, "0a1b2c3d", every, {**change, "pc": ""})
     assert hub.partners.map == {}
 
@@ -724,6 +737,13 @@ async def end_to_end(base):
             assert str(server_port) in casts["url"]
             r = await device.post(f"{https}/api/admin/cast", json={"ip": "192.0.2.250", "action": "uncast"}, ssl=pinned)
             assert r.status == 200 and (await r.json())["ok"] is False
+            stopped = lambda body: [bool(c.get("paused")) for c in body["casts"]]
+            read = lambda: device.get(f"{https}/api/admin/cast", ssl=pinned)
+            assert stopped(await (await read()).json()) == [True]
+            r = await device.put(f"{https}/api/admin/settings", json={"casts": [{"ip": "192.0.2.250", "name": "Salon TV 2", "show": ""}]}, ssl=pinned)
+            assert r.status == 200 and stopped(await (await read()).json()) == [True], "an editor that saves the list doesn't start the screen again"
+            r = await device.post(f"{https}/api/admin/cast", json={"ip": "192.0.2.251", "action": "uncast"}, ssl=pinned)
+            assert r.status == 404
 
             pairing = await (await device.post(f"{https}/api/admin/hosting/pair", json={"grants": {"edit": True, "manage_pcs": False}},
                                                ssl=pinned)).json()

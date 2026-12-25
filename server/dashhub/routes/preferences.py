@@ -94,7 +94,7 @@ def _keepers(app):
                 "find": search, "moved": lambda new: later(_move_cast, app, ip, new)} if known else {}
 
     return {cast["ip"]: CastKeeper(cast["ip"], cast_url(hub_url(settings, cast["ip"]), cast["show"]), cast["show"], cast.get("patient", False), page,
-                                   **following(cast["ip"]))
+                                   paused=cast.get("paused") is True, **following(cast["ip"]))
             for cast in settings["casts"]}
 
 
@@ -106,9 +106,27 @@ def _move_cast(app, old, new):
     del app["casts"][old]
     keeper.stop()
     _sync_casts(app)
+    _announce(app, "settings")
+
+
+def set_casting(app, on, ip=None):
+    """Starts or stops one Cast screen, or all of them. Saved with the screen, so only its owner brings a stopped one back.
+    Returns the calls under way on the devices, none for an address that isn't in the list."""
+    settings = app["settings"]
+    chosen = {c["ip"] for c in settings["casts"] if ip in (None, c["ip"]) and c["ip"] in app["casts"]}
+    casts = [{**{k: v for k, v in c.items() if k != "paused"}, **({} if on else {"paused": True})} if c["ip"] in chosen else c for c in settings["casts"]]
+    if casts != settings["casts"]:
+        settings["casts"] = save_settings({"casts": casts})["casts"]
+    _announce(app, "settings")
+    calls = []
+    for keeper in [app["casts"][address] for address in chosen]:
+        keeper.auto = on
+        calls.append(asyncio.get_running_loop().run_in_executor(None, keeper.recast if on else keeper.uncast))
+    return calls
 
 
 def _retire(keeper):
+    keeper.auto = False
     keeper.uncast()
     keeper.stop()
 
@@ -329,6 +347,9 @@ async def put_settings(req):
         first = next((c for c in running["casts"] if c["ip"] == ip), {"ip": ip, "name": "", "show": "", "commands": not running.get("_server")})
         patch["casts"] = [first, *(c for c in running["casts"] if c["ip"] != ip)] if ip else []
     if "casts" in patch:
+        # An editor left open sends the list it read: starting and stopping a screen only goes through set_casting.
+        stopped = {c["ip"] for c in running["casts"] if c.get("paused")}
+        patch["casts"] = [{**c, "paused": True} if c["ip"] in stopped else c for c in patch["casts"]]
         patch["hub_ip"] = patch["casts"][0]["ip"] if patch["casts"] else ""
     if "pc_ip" in body:
         if body["pc_ip"] not in ("", "auto") and not _ipv4(body["pc_ip"]):

@@ -14,6 +14,8 @@ export type Device = {
 	ip?: string;
 	can: "view" | "control";
 	online: boolean | null;
+	/** Stopped by the owner. Missing for a Cast device of an older DashHub, which can't start or stop one alone. */
+	paused?: boolean;
 	pages?: "server" | "pc";
 	sources?: string[];
 	showing?: string;
@@ -188,6 +190,14 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 		);
 	const setRule = (key: string, pc: string, allow: boolean) =>
 		run(() => (server ? api("PUT", "/api/admin/hosting/rules", { device: key, pc, allow }) : api("POST", "/api/admin/link/manage", { op: "rule", device: key, pc, allow })));
+	// The answer waits for the device, a table that shows the choice doesn't.
+	const cast = (on: boolean, d?: Device, owner?: string | null) => {
+		const action = on ? "recast" : "uncast";
+		const sent = !d || server || owner === me ? api("POST", "/api/admin/cast", { ...(d ? { ip: d.ip } : {}), action }) : api("POST", "/api/admin/link/manage", { op: "cast", device: d.id, on });
+		void sent.catch((e: Error) => say(e.message)).then(loadSetup);
+		setTimeout(loadSetup, 300);
+	};
+	const casts = rows.filter(({ d, owner }) => d.kind === "cast" && (server ? owner === null : owner === me)).map(({ d }) => d);
 	const open = (d: Device) => {
 		openScreen.value = d.id;
 		go(d.kind === "android" ? "companions" : "devices");
@@ -229,7 +239,9 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 								const mayCan = rightful && (local || (owner === null && !!grants.manage_devices));
 								const mayRule = server ? owner === null : owner === me || (owner === null && !!grants.manage_devices);
 								const pilot = pilotOf(ov, d.id);
-								const state = d.online === true ? t("hosting.device_on") : d.online === false ? t("hosting.device_off") : null;
+								const mayCast = d.kind === "cast" && d.paused !== undefined && (local || (owner === null && !!grants.manage_devices));
+								const casting = d.paused ? t("access.cast_start_on", { name: d.name }) : t("access.cast_stop_on", { name: d.name });
+								const state = d.paused ? t("setup.cast_phase_idle") : d.online === true ? t("hosting.device_on") : d.online === false ? t("hosting.device_off") : null;
 								return (
 									<tr
 										key={key}
@@ -352,6 +364,12 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 											</td>
 										)}
 										<td class="screens-gear">
+											{mayCast && (
+												<button type="button" class={linked ? "mini" : "btn"} aria-label={casting} title={casting} onClick={() => cast(!!d.paused, d, owner)}>
+													<Icon name={d.paused ? "play" : "stop"} size={16} />
+													{!linked && (d.paused ? t("access.cast_start") : t("access.cast_stop"))}
+												</button>
+											)}
 											{openable && (
 												<button type="button" class={linked ? "mini" : "btn"} aria-label={gear(d)} title={gear(d)} onClick={() => open(d)}>
 													<Icon name="settings" size={16} />
@@ -364,6 +382,18 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 							})}
 						</tbody>
 					</table>
+				</div>
+			)}
+			{casts.length > 1 && (
+				<div class="row">
+					<button type="button" class="btn" disabled={casts.every((d) => !d.paused)} onClick={() => cast(true)}>
+						<Icon name="play" size={16} />
+						{t("access.cast_start_all")}
+					</button>
+					<button type="button" class="btn" disabled={casts.every((d) => d.paused)} onClick={() => cast(false)}>
+						<Icon name="stop" size={16} />
+						{t("access.cast_stop_all")}
+					</button>
 				</div>
 			)}
 			{!rows.length && <p class="hint">{t("access.no_screen")}</p>}

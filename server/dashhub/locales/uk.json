@@ -337,6 +337,8 @@
   "core.tray_open": "Відкрити DashHub",
   "core.tray_recast": "Показати на пристрої Cast",
   "core.tray_uncast": "Прибрати з пристрою Cast",
+  "core.tray_recast_all": "Показати на всіх пристроях Cast",
+  "core.tray_uncast_all": "Прибрати з усіх пристроїв Cast",
   "core.tray_restart": "Перезапустити сервер",
   "core.tray_log": "Відкрити журнал",
   "core.tray_update_install": "Перезапустити й оновити",

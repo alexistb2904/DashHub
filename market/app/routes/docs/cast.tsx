@@ -137,8 +137,12 @@ export default function CastGuide() {
 				back right away.
 			</p>
 			<p>
-				DashHub needs your computer awake. While it sleeps, the device shows a dim clock, and your deck comes back when the computer wakes up. To stop casting for
-				a while, choose <strong>Remove from the Cast device</strong> in the DashHub tray menu. <strong>Show on the Cast device</strong> brings it back.
+				DashHub needs your computer awake. While it sleeps, the device shows a dim clock, and your deck comes back when the computer wakes up. 
+			</p>
+			<p>
+				To stop casting for a while, choose <strong>Stop casting</strong> next to the device in <strong>Settings</strong>, <strong>Devices</strong>. DashHub leaves
+				that screen alone, even after a restart, until you choose <strong>Start casting</strong>. Its settings stay as they are and your other screens keep going.
+				The tray menu can do the same: it lists each Cast device when you have several, along with a way to start or stop them all.
 			</p>
 
 			<h2 id="troubleshoot">Troubleshooting</h2>

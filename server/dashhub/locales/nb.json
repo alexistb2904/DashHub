@@ -337,6 +337,8 @@
   "core.tray_open": "Åpne DashHub",
   "core.tray_recast": "Vis på Cast-enheten",
   "core.tray_uncast": "Fjern fra Cast-enheten",
+  "core.tray_recast_all": "Vis på alle Cast-enheter",
+  "core.tray_uncast_all": "Fjern fra alle Cast-enheter",
   "core.tray_restart": "Start serveren på nytt",
   "core.tray_log": "Åpne loggen",
   "core.tray_update_install": "Start på nytt for å oppdatere",

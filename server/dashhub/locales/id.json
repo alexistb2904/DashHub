@@ -337,6 +337,8 @@
   "core.tray_open": "Buka DashHub",
   "core.tray_recast": "Tampilkan di perangkat Cast",
   "core.tray_uncast": "Hapus dari perangkat Cast",
+  "core.tray_recast_all": "Tampilkan di semua perangkat Cast",
+  "core.tray_uncast_all": "Hapus dari semua perangkat Cast",
   "core.tray_restart": "Mulai ulang server",
   "core.tray_log": "Buka log",
   "core.tray_update_install": "Mulai ulang untuk memperbarui",

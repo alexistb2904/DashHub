@@ -337,6 +337,8 @@
   "core.tray_open": "DashHub openen",
   "core.tray_recast": "Tonen op het Cast-apparaat",
   "core.tray_uncast": "Verwijderen van het Cast-apparaat",
+  "core.tray_recast_all": "Tonen op alle Cast-apparaten",
+  "core.tray_uncast_all": "Verwijderen van alle Cast-apparaten",
   "core.tray_restart": "Server opnieuw starten",
   "core.tray_log": "Logboek openen",
   "core.tray_update_install": "Opnieuw starten om bij te werken",

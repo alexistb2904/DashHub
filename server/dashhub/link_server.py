@@ -1424,6 +1424,16 @@ class LinkHub:
                 raise PermissionError(i18n.t("core.device_setting_belongs_to_pc"))
             if not devices.set_can(self.app, device, data.get("can")):
                 raise ValueError(device)
+        elif op == "cast":
+            from .routes.preferences import set_casting
+
+            if not grants["manage_devices"]:
+                raise PermissionError(i18n.t("core.manage_not_allowed"))
+            device = str(data.get("device") or "")
+            if "/" in device:
+                raise PermissionError(i18n.t("core.device_setting_belongs_to_pc"))
+            if not device.startswith("c:") or not set_casting(self.app, data.get("on") is True, device[2:]):
+                raise ValueError(device)
         elif op == "partner":
             # The machine a screen of the server acts on when its pages say Auto. A PC's own screens are not the server's to set.
             if not grants["manage_devices"]:

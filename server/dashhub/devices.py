@@ -160,7 +160,7 @@ def listed(app):
             keeper = (app.get("casts") or {}).get(cast["ip"])
             out.append({"id": f"c:{cast['ip']}", "kind": "cast", "name": cast.get("name") or names.get(cast["ip"]) or cast["ip"], "ip": cast["ip"],
                         "can": "control" if cast.get("commands") is not False else "view",
-                        "online": getattr(keeper, "phase", None) == "showing" if keeper else None})
+                        "online": getattr(keeper, "phase", None) == "showing" if keeper else None, "paused": cast.get("paused") is True})
     if companion:
         for uid in list(companion.devices):
             try:
@@ -193,6 +193,7 @@ def clean_list(devices):
                     **({"ip": str(d["ip"])[:80]} if isinstance(d.get("ip"), str) and d["ip"] else {}),
                     "can": d.get("can") if d.get("can") in ("view", "control") else "view",
                     "online": d["online"] if isinstance(d.get("online"), bool) else None,
+                    **({"paused": d["paused"]} if isinstance(d.get("paused"), bool) else {}),
                     **({"pages": d["pages"]} if d.get("pages") in ("server", "pc") else {}),
                     **({"sizes": sizes} if (sizes := clean_sizes(d.get("sizes"))) else {})})
         if len(out) >= MAX:

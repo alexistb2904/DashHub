@@ -10252,6 +10252,16 @@ button.sm-key:active {
 	scrollbar-width: thin;
 }
 
+.screens-gear :is(.btn, .mini) + :is(.btn, .mini) {
+	margin-left: 8px;
+}
+
+.ext-line hr {
+	margin: 10px 10px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
 .ext-group h4 {
 	margin: 16px 10px 4px;
 	color: var(--text-2);

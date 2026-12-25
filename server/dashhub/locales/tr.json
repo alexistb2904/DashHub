@@ -337,6 +337,8 @@
   "core.tray_open": "DashHub'ı aç",
   "core.tray_recast": "Cast cihazında göster",
   "core.tray_uncast": "Cast cihazından kaldır",
+  "core.tray_recast_all": "Tüm Cast cihazlarında göster",
+  "core.tray_uncast_all": "Tüm Cast cihazlarından kaldır",
   "core.tray_restart": "Sunucuyu yeniden başlat",
   "core.tray_log": "Günlüğü aç",
   "core.tray_update_install": "Yeniden başlat ve güncelle",

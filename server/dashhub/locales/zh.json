@@ -337,6 +337,8 @@
   "core.tray_open": "打开 DashHub",
   "core.tray_recast": "在 Cast 设备上显示",
   "core.tray_uncast": "从 Cast 设备移除",
+  "core.tray_recast_all": "在所有 Cast 设备上显示",
+  "core.tray_uncast_all": "从所有 Cast 设备移除",
   "core.tray_restart": "重启服务器",
   "core.tray_log": "打开日志",
   "core.tray_update_install": "重启以更新",

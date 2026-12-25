@@ -10,7 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::NewWindowResponse;
 use tauri::window::Color;
@@ -53,6 +53,12 @@ struct Updates {
     bytes: Option<Vec<u8>>,
 }
 
+struct CastScreen {
+    ip: String,
+    name: String,
+    on: bool,
+}
+
 struct State {
     server: Mutex<Server>,
     data: PathBuf,
@@ -60,6 +66,7 @@ struct State {
     page: Mutex<Option<Url>>,
     // The tray menu's text in the user's language, sent by the server (`tray` in its DASHHUB lines). English until then.
     tray: Mutex<HashMap<String, String>>,
+    casts: Mutex<Vec<CastScreen>>,
     updates: Mutex<Updates>,
     tray_status: Mutex<&'static str>,
     install: Mutex<Option<String>>,
@@ -132,6 +139,7 @@ fn main() {
                 splash: Url::parse(SPLASH)?,
                 page: Mutex::new(None),
                 tray: Mutex::new(HashMap::new()),
+                casts: Mutex::new(Vec::new()),
                 updates: Mutex::new(updates),
                 tray_status: Mutex::new("idle"),
                 install: Mutex::new(None),
@@ -372,6 +380,16 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         &PredefinedMenuItem::separator(app)?,
         &item("recast", "Show on the Cast device", true)?,
         &item("uncast", "Remove from the Cast device", true)?,
+    ])?;
+    // One line per screen, ticked while DashHub casts to it. A single screen has the two lines above.
+    let casts = state.casts.lock().unwrap();
+    if casts.len() > 1 {
+        for cast in casts.iter() {
+            let id = format!("{} {}", if cast.on { "uncast" } else { "recast" }, cast.ip);
+            menu.append(&CheckMenuItem::with_id(app, id, cast.name.replace('&', "&&"), true, cast.on, None::<&str>)?)?;
+        }
+    }
+    menu.append_items(&[
         &PredefinedMenuItem::separator(app)?,
         &item("restart", "Restart the server", true)?,
         &item("log", "Open the log", true)?,
@@ -399,6 +417,7 @@ fn on_menu(app: &AppHandle, id: &str) {
     match id {
         "open" => show(app),
         "recast" | "uncast" => send(app, id),
+        id if id.starts_with("recast ") || id.starts_with("uncast ") => send(app, id),
         "update_check" => {
             let app = app.clone();
             thread::spawn(move || check(&app, true, false));
@@ -541,6 +560,7 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
                 *app.state::<State>().tray.lock().unwrap() =
                     tray.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect();
             }
+            *app.state::<State>().casts.lock().unwrap() = casts(&msg);
             refresh_tray(app);
             autostart(app, msg["autostart"].as_bool().unwrap_or(false));
         }
@@ -560,6 +580,11 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
             close_overlays(app);
         }
     }
+}
+fn casts(msg: &Value) -> Vec<CastScreen> {
+    let text = |v: &Value| v.as_str().unwrap_or_default().to_string();
+    let rows = msg["casts"].as_array().map(Vec::as_slice).unwrap_or_default();
+    rows.iter().map(|c| CastScreen { ip: text(&c["ip"]), name: text(&c["name"]), on: c["on"].as_bool().unwrap_or(true) }).collect()
 }
 fn close_overlays(app: &AppHandle) {
     for (label, window) in app.webview_windows() {

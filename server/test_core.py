@@ -479,6 +479,32 @@ assert not k.lost(True) and not k.lost(False), "a confirmed page resets the doub
 k.sure_at = 0
 assert k.recast() and not k.lost(False), "taking the screen back starts a new wait"
 
+k = keeper_on(DASHCAST_ID, page="")
+k.auto = False
+dev = k._device()
+assert k.uncast() and dev.quit_app.called and k.phase == "idle" and not k.leaving
+assert k.cast() and k.cast(force=True) and not k._load.called and k.phase == "idle", "a check that was already waiting never relights a stopped screen"
+k.auto = True
+dev.quit_app.reset_mock()
+assert k.uncast() and not dev.quit_app.called, "started again before the stop had its turn"
+k = keeper_on("SPOTIFY")
+k.auto = False
+assert k.uncast() and not k._device().quit_app.called, "another app on the screen is left alone"
+k = keeper_on(DASHCAST_ID)
+k.auto, there = False, k._device
+k._device = mock.Mock(side_effect=Unreachable("x"))
+assert not k.uncast() and k.leaving and k.phase == "idle" and k.last_error is None, "off or out of reach: stopped all the same"
+k._device, k.wake = there, mock.Mock(wait=lambda _: setattr(k, "stopped", True))
+with mock.patch("dashhub.cast.time.sleep"):
+    k._loop()
+assert there().quit_app.called and not k.leaving and not k._load.called, "the page left behind goes when the device is back"
+k = CastKeeper("192.168.1.20", "http://pc/", paused=True)
+k._device, k.wake = mock.Mock(), mock.Mock(wait=lambda _: setattr(k, "stopped", True))
+with mock.patch("dashhub.cast.time.sleep"):
+    k.force_first = True
+    k._loop()
+assert not k._device.called and not k.snapshot()["auto"], "a stopped screen stays stopped after a restart, even when the address of DashHub changed"
+
 assert cast_url("http://pc:4000/", "") == "http://pc:4000/"
 assert cast_url("http://pc:4000/", "pages:ab12,cd34") == "http://pc:4000/?pages=ab12,cd34"
 assert cast_url("http://pc:4000/", "profile:p1") == "http://pc:4000/?profile=p1"

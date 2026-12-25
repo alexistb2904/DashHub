@@ -151,7 +151,7 @@ def _drop(dev):
 
 class CastKeeper:
 
-    def __init__(self, hub_ip, hub_url, show="", patient=False, page=lambda ip: None, uuid=None, identified=None, find=None, moved=None):
+    def __init__(self, hub_ip, hub_url, show="", patient=False, page=lambda ip: None, uuid=None, identified=None, find=None, moved=None, paused=False):
         self.hub_ip = hub_ip
         self.hub_url = hub_url
         self.show = show
@@ -167,7 +167,9 @@ class CastKeeper:
         self.busy = None
         self.loaded_at = time.time()
         self.sure_at = time.time()
-        self.auto = True
+        # False once the owner stopped this screen: nothing here turns it back on.
+        self.auto = not paused
+        self.leaving = False
         self.dev = None
         self.last_error = None
         self.wake = threading.Event()
@@ -262,6 +264,8 @@ class CastKeeper:
 
     def cast(self, force=False):
         with self.lock:
+            if not self.auto:  # stopped while this call waited for its turn
+                return True
             if self.phase not in ("showing", "waiting"):
                 self._phase("connecting")
             try:
@@ -302,7 +306,6 @@ class CastKeeper:
             _drop(dev)
 
     def recast(self):
-        self.auto = True
         self.sure_at = time.time()
         if self.cast(force=True):
             return True
@@ -317,15 +320,24 @@ class CastKeeper:
         return self.cast(force=True)
 
     def uncast(self):
-        self.auto = False
+        """Takes the page off the screen and leaves another app playing there alone. A device that doesn't answer is tried again by the loop."""
         with self.lock:
+            if self.auto:  # started again while this call waited for its turn
+                return True
+            self.reason = self.busy = self.last_error = None
+            self._phase("idle")
             try:
-                self._device().quit_app()
-                self._phase("idle")
+                dev = self._device()
+                if not dev.status or dev.status.app_id in (None, APP_BACKDROP, DASHCAST_ID):
+                    dev.quit_app()
+                self.leaving, self.failures = False, 0
                 return True
             except Exception:
-                self._forget_connection()
+                self.leaving = True
+                self.failures += 1
                 return False
+            finally:
+                self._forget_connection()
 
     def _loop(self):
         time.sleep(2)
@@ -338,6 +350,8 @@ class CastKeeper:
                 if (not ok and self.failures >= SEARCH_AFTER and self._lost_address()
                         and (self.searched is None or time.monotonic() - self.searched > SEARCH_EVERY)):
                     self._look()
+            elif self.leaving:
+                ok = self.uncast()
             # Back off after repeated failures (10 s, 20 s, 40 s… up to 2 min). A tap on "Cast again" or a wake from sleep retries now.
             self.wake.wait(CHECK_EVERY if ok else min(10 * 2 ** max(self.failures - 1, 0), 120))
             self.wake.clear()

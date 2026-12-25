@@ -337,6 +337,8 @@
   "core.tray_open": "DashHub öffnen",
   "core.tray_recast": "Auf dem Cast-Gerät anzeigen",
   "core.tray_uncast": "Vom Cast-Gerät entfernen",
+  "core.tray_recast_all": "Auf allen Cast-Geräten anzeigen",
+  "core.tray_uncast_all": "Von allen Cast-Geräten entfernen",
   "core.tray_restart": "Server neu starten",
   "core.tray_log": "Log öffnen",
   "core.tray_update_install": "Neu starten zum Aktualisieren",

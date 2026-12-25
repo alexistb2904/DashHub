@@ -102,6 +102,79 @@ def check_changed_mind(page, base):
     expect(page.locator(".su-picked")).to_contain_text("Streamer profile")
 
 
+def check_extension_menu(page, base):
+    """Right click on an extension: on or off in two clicks, and favorites at the top of the list."""
+    enabled = lambda: next(p["enabled"] for p in page.request.get(f"{base}/api/manifest").json()["plugins"] if p["id"] == "weather")
+    page.get_by_role("button", name="Extensions", exact=True).click()
+    modal = page.get_by_role("dialog")
+    row = modal.locator(".ext-row[data-ids~=weather]")
+    item = lambda name: page.get_by_role("menuitem", name=name, exact=True)
+    for before, label in ((True, "Turn off"), (False, "Turn on")):
+        assert enabled() is before
+        row.click(button="right")
+        expect(page.get_by_role("menuitem").first).to_have_text(label)
+        item(label).click()
+        page.wait_for_timeout(300)
+        assert enabled() is before, "the first click only asks"
+        item("Confirm").click()
+        expect(page.get_by_role("menuitem")).to_have_count(0)
+        expect(row).to_have_class("ext-row" + (" off" if before else ""))
+        assert enabled() is not before
+    row.click(button="right")
+    item("Turn off").click()
+    page.keyboard.press("Escape")
+    expect(modal).to_be_visible()
+    row.click(button="right")
+    expect(item("Turn off")).to_be_visible()
+    item("Add to favorites").click()
+    expect(modal.locator(".ext-list > li").first).to_have_text("Favorites")
+    expect(modal.locator(".ext-list > li").nth(1).locator(".ext-row")).to_have_attribute("data-ids", row.get_attribute("data-ids"))
+    expect(modal.locator(".ext-list > li").nth(2).locator("hr")).to_be_visible()
+    expect(row).to_have_count(1)
+    if os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+        row.click(button="right")
+        page.screenshot(path=str(Path(os.environ["DASHHUB_TEST_SCREENSHOTS"]) / "extension-menu.png"), animations="disabled")
+        page.keyboard.press("Escape")
+    page.reload()
+    page.get_by_role("button", name="Extensions", exact=True).click()
+    expect(modal.locator(".ext-list > li").first).to_have_text("Favorites")
+    row.click(button="right")
+    item("Remove from favorites").click()
+    expect(modal.locator(".ext-line")).to_have_count(0)
+    modal.get_by_role("button", name="Close", exact=True).click()
+
+
+def check_casts(page, base):
+    """Each Cast screen starts and stops alone in Settings, and stays stopped."""
+    casts = [{"ip": "192.0.2.10", "name": "Kitchen", "show": ""}, {"ip": "192.0.2.11", "name": "Office", "show": ""}]
+    assert page.request.put(f"{base}/api/admin/settings", data={"casts": casts}).ok
+    paused = lambda: [bool(c.get("paused")) for c in page.request.get(f"{base}/api/admin/cast").json()["casts"]]
+
+    def settles(wanted):
+        for _ in range(50):
+            if paused() == wanted:
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError((paused(), wanted))
+
+    page.locator(".ed-settings").click()
+    modal = page.get_by_role("dialog")
+    modal.get_by_text("Devices", exact=True).first.click()
+    page.get_by_role("button", name="Stop casting to Kitchen", exact=True).click()
+    settles([True, False])
+    expect(page.locator(".screens-table tr:has(button[aria-label='Start casting to Kitchen'])")).to_contain_text("Stopped")
+    if os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+        page.screenshot(path=str(Path(os.environ["DASHHUB_TEST_SCREENSHOTS"]) / "casts.png"), animations="disabled")
+    page.get_by_role("button", name="Stop all casts", exact=True).click()
+    settles([True, True])
+    page.get_by_role("button", name="Start casting to Office", exact=True).click()
+    settles([True, False])
+    page.get_by_role("button", name="Start all casts", exact=True).click()
+    settles([False, False])
+    assert page.request.put(f"{base}/api/admin/settings", data={"casts": []}).ok
+    modal.get_by_role("button", name="Close", exact=True).click()
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="dashhub-widget-setup-") as directory, sync_playwright() as pw:
         port = free_port()
@@ -124,6 +197,8 @@ def main():
             modal.locator(".ext-list").get_by_text("Screen brightness", exact=True).click()
             expect(modal.get_by_role("heading", name="Screen brightness", exact=True)).to_be_visible()
             modal.get_by_role("button", name="Close", exact=True).click()
+            check_extension_menu(page, base)
+            check_casts(page, base)
             page.locator(".lib-cat").get_by_text("Computer", exact=True).click()
             expect(page.locator(".lib-add").filter(has_text="Screen brightness")).to_have_count(1)
             search = page.get_by_role("searchbox", name="Search the library")

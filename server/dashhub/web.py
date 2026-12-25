@@ -31,7 +31,7 @@ from .routes import TABLES
 from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, display_peer, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.companion import publish_phones
 from .routes.extensions import _extension_updates
-from .routes.preferences import _keepers, follow_addresses
+from .routes.preferences import _keepers, follow_addresses, set_casting
 
 routes = web.RouteTableDef()
 BIND = os.environ.get("DASHHUB_BIND", "0.0.0.0")
@@ -632,9 +632,9 @@ async def setup_page(_):
 def _listen_stdin(state):
     def handle(command):
         app = state["app"]
-        if command in ("recast", "uncast"):
-            for keeper in app["casts"].values():
-                asyncio.get_running_loop().run_in_executor(None, getattr(keeper, command))
+        order, _, ip = command.partition(" ")
+        if order in ("recast", "uncast"):
+            set_casting(app, order == "recast", ip or None)
         elif command.startswith("update "):
             app["updates"].receive(command[7:])
         elif command == "quit":
