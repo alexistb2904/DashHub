@@ -17,6 +17,9 @@ def run(test):
     limit = BROWSER_SECONDS if test.parent.name == "web" else SECONDS
     with tempfile.TemporaryDirectory(prefix="dashhub-ci-") as data:
         env = {**os.environ, "DASHHUB_DATA": data, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "PYTHONFAULTHANDLER": "1"}
+        # The tests of the capture choose their own session: a developer's Wayland desktop must not decide for them.
+        for name in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE"):
+            env.pop(name, None)
         proc = subprocess.Popen([sys.executable, str(test)], cwd=test.parent, env=env)
         try:
             return proc.wait(timeout=limit)

@@ -105,7 +105,7 @@ async def mac_notifications():
             con.execute("INSERT INTO record VALUES (5, 1, ?, 700000010.0)", (plistlib.dumps({"req": {"titl": "New mail"}}, fmt=plistlib.FMT_BINARY),))
             con.commit()
             con.close()
-            p.read_at = 0
+            p.read_at -= mod.RECHECK
             p.config["open_app"] = True
             await p._poll_mac()
             assert host.sent[-1][0] == "notify" and host.sent[-1][1]["title"] == "New mail" and p.mac_after == 5
