@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -136,11 +137,47 @@ def check_extension_menu(page, base):
         page.screenshot(path=str(Path(os.environ["DASHHUB_TEST_SCREENSHOTS"]) / "extension-menu.png"), animations="disabled")
         page.keyboard.press("Escape")
     page.reload()
+    # The library on the left has the same menu and the same favorites.
+    first = page.locator(".lib-cat").first
+    listed = page.locator(".lib-cat[data-cat=weather]")
+    expect(first).to_have_attribute("data-cat", "weather")
+    expect(page.locator(".lib-cat").nth(1)).to_have_class(re.compile(r"\bsplit\b"))
+    for before, label in ((True, "Turn off"), (False, "Turn on")):
+        listed.click(button="right")
+        item(label).click()
+        assert enabled() is before, "the first click only asks"
+        item("Confirm").click()
+        expect(listed).to_have_class(re.compile(r"\boff\b") if before else re.compile(r"^(?!.*\boff\b)"))
+        assert enabled() is not before
+        expect(first).to_have_attribute("data-cat", "weather")
+    if os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+        listed.click(button="right")
+        page.screenshot(path=str(Path(os.environ["DASHHUB_TEST_SCREENSHOTS"]) / "library-menu.png"), animations="disabled")
+        page.keyboard.press("Escape")
+    # An entry made of several extensions comes back as it was.
+    running = lambda: {p["id"] for p in page.request.get(f"{base}/api/manifest").json()["plugins"] if p["enabled"]}
+    computer = page.locator(".lib-cat[data-cat=windows]")
+    before = running()
+    computer.click(button="right")
+    item("Turn off").click()
+    item("Confirm").click()
+    computer.wait_for(state="detached")
+    page.wait_for_timeout(500)
+    assert len(before - running()) > 1
+    page.locator(".lib-more").click()
+    computer.click(button="right")
+    item("Turn on").click()
+    item("Confirm").click()
+    expect(computer).to_have_class(re.compile(r"^(?!.*\boff\b)"))
+    page.wait_for_timeout(500)
+    assert running() == before, running() ^ before
+    page.locator(".lib-more").click()
     page.get_by_role("button", name="Extensions", exact=True).click()
     expect(modal.locator(".ext-list > li").first).to_have_text("Favorites")
     row.click(button="right")
     item("Remove from favorites").click()
     expect(modal.locator(".ext-line")).to_have_count(0)
+    expect(first).to_have_attribute("data-cat", "core")
     modal.get_by_role("button", name="Close", exact=True).click()
 
 

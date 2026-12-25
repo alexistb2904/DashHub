@@ -8,7 +8,8 @@ import { tileStyle } from "../deck/Deck";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
 import { alphabetical, bySection } from "./groups";
-import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
+import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
+import { useExtensionMenu } from "./ExtensionMenu";
 import { fuzzy } from "./search";
 import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "./StreamDeck";
@@ -327,8 +328,12 @@ export function Library() {
 		{ id: "favorites", name: t("editor.favorites"), icon: "star", items: pick(favorites), mixed: true },
 		{ id: "recent", name: t("editor.recent"), icon: "clock", items: pick(recent), mixed: true },
 	].filter((c) => c.items.length);
-	const hidden = categories.filter((c) => c.off).length;
-	const all = [...mine, ...categories.filter((c) => everything || !c.off)];
+	const { favorites: pinned, menu, open: openMenu } = useExtensionMenu();
+	const top = categories.filter((c) => pinned.includes(c.id));
+	const others = categories.filter((c) => !pinned.includes(c.id));
+	const hidden = others.filter((c) => c.off).length;
+	const all = [...top, ...mine, ...others.filter((c) => everything || !c.off)];
+	const starts = [top.length, top.length + mine.length];
 	const current = all.find((c) => c.id === open) ?? categories[0];
 	const found = q
 		? categories
@@ -516,9 +521,13 @@ export function Library() {
 								type="button"
 								key={c.id}
 								data-cat={c.id}
-								class={`lib-cat${on ? " on" : ""}${c.off ? " off" : ""}${mine.length && n === mine.length ? " split" : ""}`}
+								class={`lib-cat${on ? " on" : ""}${c.off ? " off" : ""}${n && starts.includes(n) ? " split" : ""}`}
 								aria-current={on ? "true" : undefined}
 								title={c.where ? `${c.name} · ${c.where}` : c.name}
+								onContextMenu={(e) => {
+									const members = onThisPc(plugins.value.filter((p) => p.category === c.id));
+									if (members.length) openMenu(e, { id: c.id, name: c.name, members: members.sort((a, b) => Number(b.id === c.id) - Number(a.id === c.id)) });
+								}}
 								onClick={() => {
 									setQuery("");
 									setOpen(c.id);
@@ -539,6 +548,7 @@ export function Library() {
 						</button>
 					)}
 				</nav>
+				{menu}
 				<div class="lib-items" onScroll={() => peekAt(null)}>
 					{q ? (
 						found.length ? (

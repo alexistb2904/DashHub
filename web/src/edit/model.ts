@@ -558,6 +558,9 @@ export const extensionOf = (w: { type: string; control?: string; actions?: { do:
 	(w.type.includes(".") ? w.type : w.control || w.actions?.[0]?.do || w.type).split(".")[0];
 
 export const relayedOf = (p?: PluginInfo) => (p?.relayed ? p : undefined);
+/** The extensions as this PC runs them, whatever the server it shows does. */
+export const onThisPc = (list: PluginInfo[]) =>
+	list.map((p) => ({ ...p, enabled: p.here ?? p.enabled })).map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
 export const relayedMachines = (pid: string) => relayedOf(plugins.value.find((p) => p.id === pid))?.machines ?? null;
 
 export const machineName = (m: string) =>
