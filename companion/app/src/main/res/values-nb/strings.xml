@@ -46,6 +46,7 @@
     <string name="scan_instruction">Rett kameraet mot koden på PC-en.</string>
     <string name="scan_wrong_code">Dette er ikke en DashHub-tilkoblingskode. På PC-en åpner du Innstillinger, Companion-apper, Koble til en Android-enhet.</string>
     <string name="scan_download_code">Denne koden laster bare ned appen, og den har du allerede. Klikk på «Appen er installert» på PC-en, og skann den neste koden.</string>
+    <string name="scan_closer">Fant ingen kode ennå. Gå nærmere til koden fyller nesten hele skjermen, og unngå gjenskinn.</string>
     <string name="scan_camera_error">Kameraet er ikke tilgjengelig. Du kan skrive inn lenken eller adressen i stedet.</string>
     <string name="scan_permission">Kameratilgang er slått av. Slå den på i Android-innstillingene, eller skriv inn lenken eller adressen i stedet.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Koblet til %1$s. Endringer du gjør på PC-en, vises her med en gang.</string>
     <string name="status_offline">Får ikke kontakt med %1$s. Sjekk at DashHub kjører og at begge enhetene er på samme Wi-Fi.</string>
     <string name="status_revoked">PC-en fjernet denne enheten. Skann en ny kode for å koble til igjen.</string>
+    <string name="status_unlinked">Dashbordet kan fortsatt åpnes, men PC-en kan ikke lenger styre denne enheten. Skann en ny kode for å koble til igjen.</string>
     <string name="updated_from_pc">Oppdatert fra PC-en</string>
     <string name="settings_error">Kunne ikke lagre innstillingen. Prøv igjen.</string>
 

@@ -46,6 +46,7 @@
     <string name="scan_instruction">Skieruj aparat na kod na komputerze.</string>
     <string name="scan_wrong_code">To nie jest kod parowania DashHub. Na komputerze otwórz Ustawienia, Aplikacje towarzyszące, Sparuj urządzenie z Androidem.</string>
     <string name="scan_download_code">Ten kod służy tylko do pobrania aplikacji, a już ją masz. Na komputerze kliknij „Aplikacja jest zainstalowana”, a potem zeskanuj następny kod.</string>
+    <string name="scan_closer">Nadal nie widać kodu. Podejdź bliżej, aż kod wypełni prawie cały ekran, i unikaj odbić światła.</string>
     <string name="scan_camera_error">Aparat jest niedostępny. Zamiast tego możesz wpisać link lub adres.</string>
     <string name="scan_permission">Dostęp do aparatu jest wyłączony. Włącz go w ustawieniach Androida albo wpisz link lub adres.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Połączono z %1$s. Zmiany wprowadzone na komputerze od razu pojawiają się tutaj.</string>
     <string name="status_offline">Brak połączenia z %1$s. Sprawdź, czy DashHub działa i czy oba urządzenia są w tej samej sieci Wi-Fi.</string>
     <string name="status_revoked">Komputer usunął to urządzenie. Zeskanuj nowy kod, aby sparować je ponownie.</string>
+    <string name="status_unlinked">Pulpit nadal się otwiera, ale komputer nie może już zarządzać tym urządzeniem. Zeskanuj nowy kod, aby sparować je ponownie.</string>
     <string name="updated_from_pc">Zaktualizowano z komputera</string>
     <string name="settings_error">Nie udało się zapisać tego ustawienia. Spróbuj ponownie.</string>
 

@@ -46,6 +46,7 @@
     <string name="scan_instruction">将相机对准电脑上的二维码。</string>
     <string name="scan_wrong_code">这不是 DashHub 配对二维码。请在电脑上打开“设置”、“配套应用”、“配对 Android 设备”。</string>
     <string name="scan_download_code">此二维码仅用于下载应用，而你已经安装了。请在电脑上点击“应用已安装”，然后扫描下一个二维码。</string>
+    <string name="scan_closer">仍未识别到二维码。请靠近一些，让二维码几乎占满屏幕，并避开反光。</string>
     <string name="scan_camera_error">相机不可用。你可以改为输入链接或地址。</string>
     <string name="scan_permission">相机权限已关闭。请在 Android 设置中开启，或改为输入链接或地址。</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">已连接到 %1$s。你在电脑上所做的更改会立即显示在这里。</string>
     <string name="status_offline">无法连接到 %1$s。请检查 DashHub 是否正在运行，以及两台设备是否连接到同一 Wi-Fi。</string>
     <string name="status_revoked">你的电脑已移除此设备。扫描新的二维码即可重新配对。</string>
+    <string name="status_unlinked">你的仪表板仍可打开，但电脑已无法管理此设备。扫描新的二维码即可重新配对。</string>
     <string name="updated_from_pc">已从电脑更新</string>
     <string name="settings_error">无法保存该设置。请重试。</string>
 

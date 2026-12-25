@@ -46,6 +46,7 @@
     <string name="scan_instruction">Kamerayı PC’ndeki koda tut.</string>
     <string name="scan_wrong_code">Bu bir DashHub eşleme kodu değil. PC’nde Ayarlar, Yardımcı uygulamalar, Android cihaz eşle’yi aç.</string>
     <string name="scan_download_code">Bu kod yalnızca uygulamayı indirir ve uygulama sende zaten var. PC\'nde “Uygulama yüklendi” düğmesine tıkla, sonra sıradaki kodu tara.</string>
+    <string name="scan_closer">Kod henüz okunamadı. Kod ekranın neredeyse tamamını kaplayana kadar yaklaş ve yansımalardan kaçın.</string>
     <string name="scan_camera_error">Kamera kullanılamıyor. Bunun yerine bağlantıyı veya adresi girebilirsin.</string>
     <string name="scan_permission">Kamera erişimi kapalı. Android ayarlarından aç veya bunun yerine bağlantıyı ya da adresi gir.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">%1$s ile bağlantılı. PC’de yaptığın değişiklikler hemen burada görünür.</string>
     <string name="status_offline">%1$s adresine ulaşılamıyor. DashHub’ın çalıştığını ve iki cihazın aynı Wi-Fi ağında olduğunu kontrol et.</string>
     <string name="status_revoked">PC’n bu cihazı kaldırdı. Yeniden eşlemek için yeni bir kod tara.</string>
+    <string name="status_unlinked">Panon hâlâ açılıyor, ancak PC’n artık bu cihazı yönetemiyor. Yeniden eşlemek için yeni bir kod tara.</string>
     <string name="updated_from_pc">PC’nden güncellendi</string>
     <string name="settings_error">Bu ayar kaydedilemedi. Tekrar dene.</string>
 

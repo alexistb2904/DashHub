@@ -46,6 +46,7 @@
     <string name="scan_instruction">PC に表示されたコードにカメラを向けてください。</string>
     <string name="scan_wrong_code">DashHub のペアリングコードではありません。PC で「設定」、「コンパニオンアプリ」、「Android デバイスをペアリング」を開いてください。</string>
     <string name="scan_download_code">このコードはアプリのダウンロード用です。アプリはすでに入っています。PC で「アプリをインストールしました」をクリックして、次のコードをスキャンしてください。</string>
+    <string name="scan_closer">まだ読み取れません。コードが画面いっぱいに近い大きさになるまで近づき、反射を避けてください。</string>
     <string name="scan_camera_error">カメラを使用できません。代わりにリンクまたはアドレスを入力できます。</string>
     <string name="scan_permission">カメラへのアクセスがオフになっています。Android の設定でオンにするか、代わりにリンクまたはアドレスを入力してください。</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">%1$s と連携しています。PC での変更はすぐにここに反映されます。</string>
     <string name="status_offline">%1$s に接続できません。DashHub が起動していて、両方のデバイスが同じ Wi-Fi にあることを確認してください。</string>
     <string name="status_revoked">PC からこのデバイスが削除されました。新しいコードをスキャンして、もう一度ペアリングしてください。</string>
+    <string name="status_unlinked">ダッシュボードは引き続き開けますが、PC からこのデバイスを管理できなくなりました。新しいコードをスキャンして、もう一度ペアリングしてください。</string>
     <string name="updated_from_pc">PC から更新されました</string>
     <string name="settings_error">設定を保存できませんでした。もう一度お試しください。</string>
 

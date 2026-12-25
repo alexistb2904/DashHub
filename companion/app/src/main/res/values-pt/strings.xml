@@ -46,6 +46,7 @@
     <string name="scan_instruction">Aponte a câmera para o código no seu PC.</string>
     <string name="scan_wrong_code">Este não é um código de pareamento do DashHub. No seu PC, abra Configurações, Apps complementares, Parear um dispositivo Android.</string>
     <string name="scan_download_code">Este código só baixa o app, e você já o tem. No PC, clique em “O app está instalado” e escaneie o próximo código.</string>
+    <string name="scan_closer">Ainda não deu para ler. Chegue mais perto até o código ocupar quase toda a tela e evite reflexos.</string>
     <string name="scan_camera_error">Câmera indisponível. Você pode digitar o link ou o endereço.</string>
     <string name="scan_permission">O acesso à câmera está desativado. Ative nas configurações do Android ou digite o link ou o endereço.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Vinculado a %1$s. As mudanças que você faz no PC aparecem aqui na hora.</string>
     <string name="status_offline">Não foi possível acessar %1$s. Confira se o DashHub está aberto e se os dois dispositivos estão no mesmo Wi-Fi.</string>
     <string name="status_revoked">Seu PC removeu este dispositivo. Escaneie um novo código para parear de novo.</string>
+    <string name="status_unlinked">Seu painel ainda abre, mas seu PC não consegue mais gerenciar este dispositivo. Escaneie um novo código para parear de novo.</string>
     <string name="updated_from_pc">Atualizado pelo seu PC</string>
     <string name="settings_error">Não foi possível salvar essa configuração. Tente de novo.</string>
 

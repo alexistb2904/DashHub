@@ -37,6 +37,16 @@ internal fun qrZoom(value: Float, maximum: Float, minimum: Float = 1f): Float {
     return (if (value.isFinite()) value else 1f).coerceIn(lower, upper)
 }
 
+/** How much closer to zoom on a code that was found but not read, given its corners in the picture. 1 when it would leave the frame. */
+internal fun qrZoomIn(corners: List<Pair<Float, Float>>, width: Int, height: Int): Float {
+    val reach = corners.maxOfOrNull { (x, y) -> 2 * maxOf(abs(x / width - 0.5f), abs(y / height - 0.5f)) } ?: return 1f
+    return if (reach <= 0f) 1f else (0.75f / reach).coerceIn(1f, 3f)
+}
+
+/** The views to try while no code is found. On a phone with several lenses, the zoom goes through the telephoto and the ultra-wide. */
+internal fun qrSweep(minimum: Float, maximum: Float): List<Float> =
+    listOfNotNull(1f, 2f.takeIf { it <= maximum }, minimum.takeIf { it < 0.9f })
+
 internal data class QrFrameSize(val width: Int, val height: Int) {
     val area get() = width.toLong() * height
     fun oriented(degrees: Int) = if (degrees % 180 == 0) this else QrFrameSize(height, width)

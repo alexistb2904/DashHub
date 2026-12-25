@@ -46,6 +46,7 @@
     <string name="scan_instruction">PC에 표시된 코드에 카메라를 맞추세요.</string>
     <string name="scan_wrong_code">DashHub 페어링 코드가 아니에요. PC에서 설정, 컴패니언 앱, Android 기기 페어링을 여세요.</string>
     <string name="scan_download_code">이 코드는 앱 다운로드용이고, 앱은 이미 설치되어 있어요. PC에서 ‘앱을 설치했어요’를 클릭한 다음 나오는 코드를 스캔하세요.</string>
+    <string name="scan_closer">아직 읽지 못했어요. 코드가 화면을 거의 채울 때까지 가까이 가고, 빛 반사를 피하세요.</string>
     <string name="scan_camera_error">카메라를 사용할 수 없어요. 대신 링크나 주소를 입력할 수 있어요.</string>
     <string name="scan_permission">카메라 접근 권한이 꺼져 있어요. Android 설정에서 켜거나 대신 링크나 주소를 입력하세요.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">%1$s에 연결됐어요. PC에서 바꾼 내용이 여기에 바로 반영돼요.</string>
     <string name="status_offline">%1$s에 연결할 수 없어요. DashHub가 실행 중이고 두 기기가 같은 Wi-Fi에 있는지 확인하세요.</string>
     <string name="status_revoked">PC에서 이 기기를 삭제했어요. 다시 페어링하려면 새 코드를 스캔하세요.</string>
+    <string name="status_unlinked">대시보드는 계속 열리지만 PC에서 더 이상 이 기기를 관리할 수 없어요. 다시 페어링하려면 새 코드를 스캔하세요.</string>
     <string name="updated_from_pc">PC에서 업데이트됨</string>
     <string name="settings_error">설정을 저장하지 못했어요. 다시 시도하세요.</string>
 

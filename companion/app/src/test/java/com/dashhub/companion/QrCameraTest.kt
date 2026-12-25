@@ -2,7 +2,9 @@ package com.dashhub.companion
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class QrCameraTest {
     @Test fun prefersLogicalStandardRearEvenWhenUltrawideIsListedFirst() {
@@ -34,5 +36,22 @@ class QrCameraTest {
         assertEquals(2f, qrZoom(7f, 2f), 0f)
         assertEquals(1f, qrZoom(Float.NaN, 0.3f), 0f)
         assertEquals(1.2f, qrZoom(1f, 4f, 1.2f), 0f)
+    }
+
+    @Test fun zoomsOnASmallCodeWithoutPushingItOutOfTheFrame() {
+        fun code(x: Float, y: Float, half: Float) = listOf(x - half to y - half, x + half to y - half, x - half to y + half)
+        assertEquals(3f, qrZoomIn(code(640f, 480f, 50f), 1280, 960), 0f)
+        assertEquals(1f, qrZoomIn(code(640f, 480f, 420f), 1280, 960), 0f)
+        assertEquals(1f, qrZoomIn(code(1150f, 480f, 50f), 1280, 960), 0f)
+        assertEquals(1f, qrZoomIn(emptyList(), 1280, 960), 0f)
+        val corners = code(800f, 480f, 60f)
+        val zoom = qrZoomIn(corners, 1280, 960)
+        assertTrue(zoom > 1.5f && corners.all { (x, y) -> abs(x - 640) * zoom < 640 && abs(y - 480) * zoom < 480 })
+    }
+
+    @Test fun looksThroughTheLensesTheZoomReaches() {
+        assertEquals(listOf(1f, 2f, 0.6f), qrSweep(0.6f, 10f))
+        assertEquals(listOf(1f, 2f), qrSweep(1f, 4f))
+        assertEquals(listOf(1f), qrSweep(1f, 1f))
     }
 }

@@ -46,6 +46,7 @@
     <string name="scan_instruction">Inquadra il codice sul tuo PC con la fotocamera.</string>
     <string name="scan_wrong_code">Non è un codice di associazione DashHub. Sul tuo PC, apri Impostazioni, App companion, Associa un dispositivo Android.</string>
     <string name="scan_download_code">Questo codice serve solo a scaricare l\'app, e l\'hai già. Sul PC fai clic su “L\'app è installata”, poi scansiona il codice successivo.</string>
+    <string name="scan_closer">Ancora niente. Avvicinati finché il codice non riempie quasi tutto lo schermo ed evita i riflessi.</string>
     <string name="scan_camera_error">Fotocamera non disponibile. Puoi inserire il link o l’indirizzo.</string>
     <string name="scan_permission">L’accesso alla fotocamera è disattivato. Attivalo nelle impostazioni Android, oppure inserisci il link o l’indirizzo.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Collegato a %1$s. Le modifiche che fai sul PC compaiono subito qui.</string>
     <string name="status_offline">Impossibile raggiungere %1$s. Controlla che DashHub sia in esecuzione e che i due dispositivi siano sulla stessa rete Wi-Fi.</string>
     <string name="status_revoked">Il tuo PC ha rimosso questo dispositivo. Scansiona un nuovo codice per associarlo di nuovo.</string>
+    <string name="status_unlinked">La tua dashboard si apre ancora, ma il tuo PC non può più gestire questo dispositivo. Scansiona un nuovo codice per associarlo di nuovo.</string>
     <string name="updated_from_pc">Aggiornato dal tuo PC</string>
     <string name="settings_error">Impossibile salvare l’impostazione. Riprova.</string>
 

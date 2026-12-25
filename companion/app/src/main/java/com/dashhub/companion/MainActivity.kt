@@ -105,6 +105,7 @@ class MainActivity : AppCompatActivity() {
     private val scrolls = mutableListOf<ScrollView>()
     private var settingsAnchor: View? = null
     private val statusViews = mutableListOf<Pair<View, TextView>>()
+    private var rescan: View? = null
     private var suggestionDraft = ""
     private var suggestionSending = false
     private val feedbackWorker = Executors.newSingleThreadExecutor()
@@ -117,7 +118,7 @@ class MainActivity : AppCompatActivity() {
     private var resumed = false
     private var leaving = false
 
-    private enum class Link { CHECKING, LIVE, OFFLINE, REVOKED }
+    private enum class Link { CHECKING, LIVE, OFFLINE, REVOKED, UNLINKED }
     private enum class Page(@StringRes val title: Int, @StringRes val summary: Int, @DrawableRes val icon: Int) {
         SCREEN(R.string.display, R.string.screen_summary, R.drawable.ic_brightness),
         STANDBY(R.string.standby_title, R.string.standby_summary, R.drawable.ic_standby),
@@ -266,13 +267,17 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { if (generation == live) showLink(Link.OFFLINE) }
                 PcFinder.find(this, session)?.let { store.move(session, it) }
             }
+            // The PC allows an address and pairs an app separately: its pages can still open once the pairing is gone.
+            val ended = !usb && (result.exceptionOrNull() as? CompanionHttpError)?.status in setOf(401, 404, 410)
+            val opens = ended && parseHttp(session.origin)?.let { CompanionClient.ping(it) } in 200..299
             runOnUiThread {
                 if (generation != live || isDestroyed) return@runOnUiThread
                 val response = result.getOrNull()
                 if (response == null) {
                     val status = (result.exceptionOrNull() as? CompanionHttpError)?.status
                     // Over Wi-Fi a 403 is the PC refusing this address (a VPN, another network), not the pairing.
-                    if (status in setOf(401, 404, 410) || (status == 403 && usb)) return@runOnUiThread showLink(Link.REVOKED)
+                    if (status in setOf(401, 404, 410) || (status == 403 && usb))
+                        return@runOnUiThread showLink(if (opens) Link.UNLINKED else Link.REVOKED)
                     showLink(Link.OFFLINE)
                     handler.postDelayed({ poll(generation) }, 5_000)
                     return@runOnUiThread
@@ -342,6 +347,7 @@ class MainActivity : AppCompatActivity() {
         scrolls.clear()
         settingsAnchor = null
         statusViews.clear()
+        rescan = null
         updateViews.clear()
         updateCard = null
         pageBack.isEnabled = page != null && !split
@@ -456,6 +462,10 @@ class MainActivity : AppCompatActivity() {
             rippleColor = ColorStateList.valueOf(card and 0x33FFFFFF)
             minHeight = dp(56)
         }, full(top = 20))
+        rescan = textButton(R.string.scan_qr, R.drawable.ic_scan) { openScanner() }.apply {
+            setTextColor(ink)
+            iconTint = ColorStateList.valueOf(ink)
+        }.also { addView(it, full(top = 8)) }
     }
 
     private fun statusLine(ink: Int) = LinearLayout(this).apply {
@@ -595,6 +605,7 @@ class MainActivity : AppCompatActivity() {
             link == Link.LIVE -> getString(R.string.status_live, host())
             link == Link.OFFLINE -> getString(R.string.status_offline, host())
             link == Link.REVOKED -> getString(R.string.status_revoked)
+            link == Link.UNLINKED -> getString(R.string.status_unlinked)
             else -> getString(R.string.status_checking, host())
         }
         val tone = when {
@@ -602,6 +613,7 @@ class MainActivity : AppCompatActivity() {
             paired && link != Link.CHECKING -> color(A.attr.colorError)
             else -> color(M.attr.colorOutline)
         }
+        rescan?.visibility = if (!usb && paired && link in setOf(Link.REVOKED, Link.UNLINKED)) View.VISIBLE else View.GONE
         statusViews.forEach { (dot, label) ->
             label.text = message
             dot.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(tone) }

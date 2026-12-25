@@ -46,6 +46,7 @@
     <string name="scan_instruction">Richte die Kamera auf den Code auf deinem PC.</string>
     <string name="scan_wrong_code">Das ist kein DashHub-Kopplungscode. Öffne auf deinem PC „Einstellungen“, „Companion-Apps“, „Android-Gerät koppeln“.</string>
     <string name="scan_download_code">Dieser Code lädt nur die App herunter, und die hast du schon. Klicke auf deinem PC auf „Die App ist installiert“ und scanne dann den nächsten Code.</string>
+    <string name="scan_closer">Noch kein Code erkannt. Geh näher heran, bis der Code fast den ganzen Bildschirm füllt, und vermeide Spiegelungen.</string>
     <string name="scan_camera_error">Kamera nicht verfügbar. Du kannst stattdessen den Link oder die Adresse eingeben.</string>
     <string name="scan_permission">Der Kamerazugriff ist aus. Schalte ihn in den Android-Einstellungen ein oder gib stattdessen den Link oder die Adresse ein.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Verbunden mit %1$s. Was du am PC änderst, erscheint hier sofort.</string>
     <string name="status_offline">%1$s ist nicht erreichbar. Prüfe, ob DashHub läuft und beide Geräte im selben WLAN sind.</string>
     <string name="status_revoked">Dein PC hat dieses Gerät entfernt. Scanne einen neuen Code, um es erneut zu koppeln.</string>
+    <string name="status_unlinked">Dein Dashboard lässt sich noch öffnen, aber dein PC kann dieses Gerät nicht mehr verwalten. Scanne einen neuen Code, um es erneut zu koppeln.</string>
     <string name="updated_from_pc">Von deinem PC aktualisiert</string>
     <string name="settings_error">Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.</string>
 

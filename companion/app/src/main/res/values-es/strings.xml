@@ -46,6 +46,7 @@
     <string name="scan_instruction">Apunta la cámara al código de tu PC.</string>
     <string name="scan_wrong_code">No es un código de vinculación de DashHub. En tu PC, abre Ajustes, Apps complementarias, Vincular un dispositivo Android.</string>
     <string name="scan_download_code">Este código solo descarga la app, y ya la tienes. En tu PC, haz clic en «La app está instalada» y escanea el código siguiente.</string>
+    <string name="scan_closer">Aún no se lee. Acércate hasta que el código ocupe casi toda la pantalla y evita los reflejos.</string>
     <string name="scan_camera_error">Cámara no disponible. Puedes introducir el enlace o la dirección.</string>
     <string name="scan_permission">El acceso a la cámara está desactivado. Actívalo en los ajustes de Android o introduce el enlace o la dirección.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Conectado a %1$s. Los cambios que hagas en el PC aparecen aquí al momento.</string>
     <string name="status_offline">No se puede contactar con %1$s. Comprueba que DashHub está abierto y que los dos dispositivos están en la misma red Wi-Fi.</string>
     <string name="status_revoked">Tu PC ha quitado este dispositivo. Escanea un código nuevo para volver a vincularlo.</string>
+    <string name="status_unlinked">Tu panel todavía se abre, pero tu PC ya no puede gestionar este dispositivo. Escanea un código nuevo para volver a vincularlo.</string>
     <string name="updated_from_pc">Actualizado desde tu PC</string>
     <string name="settings_error">No se ha podido guardar ese ajuste. Inténtalo de nuevo.</string>
 

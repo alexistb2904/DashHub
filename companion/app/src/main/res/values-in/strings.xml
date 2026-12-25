@@ -46,6 +46,7 @@
     <string name="scan_instruction">Arahkan kamera ke kode di PC Anda.</string>
     <string name="scan_wrong_code">Ini bukan kode penyambungan DashHub. Di PC Anda, buka Pengaturan, Aplikasi pendamping, Pasangkan perangkat Android.</string>
     <string name="scan_download_code">Kode ini hanya untuk mengunduh aplikasi, dan Anda sudah memilikinya. Di PC, klik “Aplikasi sudah terinstal”, lalu pindai kode berikutnya.</string>
+    <string name="scan_closer">Kode belum terbaca. Dekatkan hingga kode hampir memenuhi layar, dan hindari pantulan cahaya.</string>
     <string name="scan_camera_error">Kamera tidak tersedia. Anda dapat memasukkan link atau alamat sebagai gantinya.</string>
     <string name="scan_permission">Akses kamera nonaktif. Aktifkan di pengaturan Android, atau masukkan link atau alamat sebagai gantinya.</string>
 
@@ -56,6 +57,7 @@
     <string name="status_live">Tertaut ke %1$s. Perubahan yang Anda buat di PC langsung muncul di sini.</string>
     <string name="status_offline">%1$s tidak dapat dijangkau. Pastikan DashHub berjalan dan kedua perangkat berada di Wi-Fi yang sama.</string>
     <string name="status_revoked">PC Anda menghapus perangkat ini. Pindai kode baru untuk memasangkan lagi.</string>
+    <string name="status_unlinked">Dasbor Anda masih bisa dibuka, tetapi PC Anda tidak bisa lagi mengelola perangkat ini. Pindai kode baru untuk memasangkan lagi.</string>
     <string name="updated_from_pc">Diperbarui dari PC Anda</string>
     <string name="settings_error">Pengaturan itu tidak dapat disimpan. Coba lagi.</string>
 
