@@ -1,0 +1,112 @@
+.bt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.bt-pad {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  border-radius: 14px;
+  background: var(--raise);
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+  text-align: center;
+  touch-action: none;
+}
+
+.bt-pad span {
+  max-width: 100%;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+
+.bt-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bt-buttons .bt-key {
+  min-height: 52px;
+}
+
+.bt-key {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(18px * var(--ts, 1));
+  touch-action: manipulation;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.bt-key:active,
+.bt-key.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bt-key.small {
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.bt-key.wide {
+  flex-grow: 1.5;
+}
+
+.bt-key.space {
+  flex-grow: 4;
+}
+
+.bt-key:focus-visible,
+.bt-pad:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
+}
+
+.bt-board {
+  gap: 6px;
+}
+
+.bt-row {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  min-height: 0;
+}
+
+@container (max-width: 380px) {
+  .bt-board {
+    padding: 6px;
+  }
+
+  .bt-row {
+    gap: 3px;
+  }
+
+  .bt-key {
+    font-size: calc(16px * var(--ts, 1));
+  }
+}
+
+@container (max-height: 180px) {
+  .bt-media,
+  .bt-buttons {
+    display: none;
+  }
+}

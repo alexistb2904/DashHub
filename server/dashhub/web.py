@@ -26,6 +26,7 @@ from .streamdeck import StreamDecks
 from .updates import ServerUpdates, Updates
 from .usage import EDITORS
 from .paths import DATA, ICONS, PLUGINS, WEB, free_port, load_settings, offered, raw_settings, save_settings, server_ports
+from .phones import Phones
 from .routes import TABLES
 from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, display_peer, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.companion import publish_phones
@@ -757,6 +758,7 @@ def make_app(settings, managed=False):
     app["managed"] = managed
     app["host"] = Host(settings)
     app["companion"] = Companions(app["host"].data / "companions.json")
+    app["host"].phones = Phones(app["companion"])
     settings["_companion_screen"] = app["companion"].screen_for
     app["old_tablets"] = OldTablets(settings, app["host"].data, access)
     app["host"].managed = managed

@@ -325,6 +325,11 @@ function othersSkip(wid: string): string[] {
 	return [];
 }
 
+// A knob turns with a finger that goes up or down, as in music software: this many pixels take it from one end to the other.
+const KNOB_TRAVEL = 180;
+// Three quarters of a circle of radius 42, open at the bottom.
+const KNOB_ARC = "M-29.7 29.7A42 42 0 1 1 29.7 29.7";
+
 function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const meta = controlMeta.value.get(aimedId(w.control, w)!) ?? controlMeta.value.get(w.control);
 	const s = data ?? state.value;
@@ -362,7 +367,8 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const drag = useRef<{ from: number; value: number; moved: boolean; x: number; y: number } | null>(null);
 	const flight = useRef<{ busy: boolean; next: number | null }>({ busy: false, next: null });
 	const hold = useRef(0);
-	const vertical = w.direction === "v" || (w.direction !== "h" && w.h >= w.w);
+	const knob = w.design === "knob";
+	const vertical = knob || w.direction === "v" || (w.direction !== "h" && w.h >= w.w);
 	const swipes = vertical && w.swipePages !== false;
 	const value = local ?? remote;
 
@@ -406,6 +412,7 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	const at = (e: PointerEvent) => (vertical ? -e.clientY : e.clientX);
 	const design = w.design || "fill";
 	const length = (el: HTMLElement) => {
+		if (knob) return KNOB_TRAVEL;
 		const rail = el.querySelector<HTMLElement>(".slider-rail");
 		if (rail) return Math.max(40, vertical ? rail.clientHeight : rail.clientWidth);
 		return Math.max(40, (vertical ? el.clientHeight : el.clientWidth) - 24);
@@ -414,7 +421,7 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 
 	return (
 		<div
-			class={`slider ${vertical ? "v" : "h"}${design === "fill" ? "" : ` rail d-${design}`}${muted ? " muted" : ""}`}
+			class={`slider ${knob ? "" : vertical ? "v" : "h"}${design === "fill" ? "" : ` rail d-${design}`}${muted ? " muted" : ""}`}
 			style={{ "--v": `${value * 100}%` }}
 			data-noswipe={!swipes || undefined}
 			role="slider"
@@ -466,6 +473,13 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 			}}>
 			{design === "fill" ? (
 				<div class="slider-fill" style={vertical ? { height: `${value * 100}%` } : { width: `${value * 100}%` }} />
+			) : knob ? (
+				<svg class="slider-dial" viewBox="-50 -50 100 100" aria-hidden="true">
+					<path class="slider-dial-track" d={KNOB_ARC} />
+					{value > 0 && <path class="slider-dial-fill" d={KNOB_ARC} pathLength={100} stroke-dasharray={`${value * 100} 200`} />}
+					<circle r="31" />
+					<line y1="-25" y2="-14" transform={`rotate(${value * 270 - 135})`} />
+				</svg>
 			) : (
 				<div class="slider-rail">
 					<i class="slider-rail-fill" />

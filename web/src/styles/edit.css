@@ -11839,6 +11839,68 @@ button.sm-key:active {
 	color: var(--text-2);
 }
 
+.detect-head .btn.manager-add {
+	margin-left: 0;
+}
+
+.detect-head .detect-status + .manager-add {
+	margin-left: auto;
+}
+
+.detect-row.manager-row {
+	grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
+.manager-sub {
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.manager-sub.warn {
+	color: var(--warn-ink);
+}
+
+.manager-keys {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.manager-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.manager-wait {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 72px;
+	margin: 0;
+	line-height: 1.5;
+}
+
+.manager-text {
+	max-width: 65ch;
+	margin: 0;
+	line-height: 1.5;
+	white-space: pre-line;
+}
+
+@media (max-width: 560px) {
+	.detect-row.manager-row {
+		grid-template-columns: 32px minmax(0, 1fr);
+	}
+
+	.manager-keys {
+		grid-column: 2;
+		flex-wrap: wrap;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.detect-spin .icon {
 		animation: none;

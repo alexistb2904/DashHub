@@ -91,6 +91,7 @@ class Host:
         self.usage = Usage(self)
         self.mirror = None  # on a PC linked to a server: the server's pages on this PC's screens
         self.hub = None  # on a DashHub server: its linked PCs
+        self.phones = None  # what the paired phones do with their own hardware
         self.pin_fails = 0
         self.pin_locked = 0
 

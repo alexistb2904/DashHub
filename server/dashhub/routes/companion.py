@@ -10,7 +10,7 @@ from ..paths import page_url, save_settings
 
 routes = web.RouteTableDef()
 NO_STORE = {"Cache-Control": "no-store"}
-NATIVE = {"/api/companion/pair", "/api/companion/sync", "/api/companion/sensors", "/api/companion/find"}
+NATIVE = {"/api/companion/pair", "/api/companion/sync", "/api/companion/sensors", "/api/companion/find", "/api/companion/hardware"}
 
 
 def reply(body, status=200):
@@ -110,6 +110,20 @@ async def sensors(req):
         return reply({"error": "sensors"}, 400)
     publish_phones(req.app)
     return reply({"ok": True})
+
+
+@routes.post("/api/companion/hardware")
+async def hardware(req):
+    """What a phone can do with its emitter and its Bluetooth, and the commands for them."""
+    uid = _device(req)
+    if uid is None:
+        return reply({"error": "not_paired"}, 401)
+    body, phones = await json_body(req), req.app["host"].phones
+    if body.get("bye") is True:
+        phones.gone(uid)
+        return reply({"commands": []})
+    phones.report(uid, body)
+    return reply({"commands": await phones.take(uid, body.get("wait"))})
 
 
 def _url(req, ticket):

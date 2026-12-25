@@ -245,9 +245,14 @@ def _icon(canvas, icon, box, fill, cover=False):
 
 
 def _lookup(state, template, params):
+    def filled(m):
+        value = params.get(m[1])
+        value = "" if value is None or value is False else str(value)
+        return value.lower() if m[2] == "lower" else value
+
     node = state
     for seg in str(template).split("."):
-        seg = re.sub(r"\{(\w+)(?:\|(\w+))?\}", lambda m: str(params.get(m[1]) or "").lower() if m[2] == "lower" else str(params.get(m[1]) or ""), seg)
+        seg = re.sub(r"\{(\w+)(?:\|(\w+))?\}", filled, seg)
         node = node.get(seg) if isinstance(node, dict) else node[int(seg)] if isinstance(node, list) and seg.isdigit() and int(seg) < len(node) else None
     return node
 

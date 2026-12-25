@@ -159,8 +159,8 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 		api("PUT", `${local ? LOCAL_BASE : SERVER_BASE}/${p.id}`, { enabled: on })
 			.then(server?.reload)
 			.catch((e) => say(e.message));
-	const here = (p.settings ?? []).filter((f) => local || (!f.server_only && f.kind !== "installs")).map((f) => (local || !["remote", "devices", "levels", "screens"].includes(f.kind) ? f : { ...f, url: SERVER_BASE + f.url }));
-	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only);
+	const here = (p.settings ?? []).filter((f) => local || (!f.server_only && f.kind !== "installs" && f.kind !== "manager")).map((f) => (local || !["remote", "devices", "levels", "screens"].includes(f.kind) ? f : { ...f, url: SERVER_BASE + f.url }));
+	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only || f.kind === "manager");
 	const { widgets, presets, actions, controls } = p.adds;
 	const provides = [
 		widgets && (widgets > 1 ? t("editor.n_widgets", { n: widgets }) : t("editor.n_widget", { n: widgets })),

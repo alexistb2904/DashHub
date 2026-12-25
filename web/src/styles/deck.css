@@ -922,6 +922,58 @@ button {
 	--rt: 14px;
 }
 
+.slider-dial {
+	position: absolute;
+	inset: 6px 6px 26px;
+	width: calc(100% - 12px);
+	height: calc(100% - 32px);
+	fill: none;
+	stroke-linecap: round;
+	stroke-width: 7;
+}
+
+.slider-dial-track {
+	stroke: var(--raise);
+}
+
+.slider-dial-fill {
+	stroke: var(--accent-hi);
+}
+
+.slider-dial circle {
+	fill: var(--raise);
+}
+
+.slider-dial line {
+	stroke: var(--text);
+	stroke-width: 4;
+}
+
+.slider.muted .slider-dial-fill {
+	stroke: var(--line);
+}
+
+.slider.d-knob .slider-tap {
+	display: none;
+}
+
+.slider.d-knob .slider-label,
+.slider.d-knob .slider-pct {
+	right: 6px;
+	left: 6px;
+	text-align: center;
+}
+
+.slider.d-knob .slider-label {
+	bottom: 6px;
+}
+
+.slider.d-knob .slider-pct {
+	top: calc(50% - 23px);
+	font-size: calc(17px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+}
+
 .slider-rail {
 	position: absolute;
 	border-radius: calc(999px * var(--round));

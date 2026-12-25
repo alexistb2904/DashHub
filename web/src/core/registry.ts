@@ -337,19 +337,23 @@ export const CORE_WIDGETS: WidgetMeta[] = [
 					["glass", "hub.glass_graduated_rail_and_value_bubble"],
 					["rail", "hub.thin_rail_a_line_and_a"],
 					["seg", "hub.segments_level_bars"],
+					["knob", "hub.knob"],
 				],
 				"fill"
 			),
-			choice(
-				"direction",
-				"hub.direction",
-				[
-					["auto", "hub.based_on_tile_shape"],
-					["v", "hub.vertical"],
-					["h", "hub.horizontal"],
-				],
-				"auto"
-			),
+			{
+				...choice(
+					"direction",
+					"hub.direction",
+					[
+						["auto", "hub.based_on_tile_shape"],
+						["v", "hub.vertical"],
+						["h", "hub.horizontal"],
+					],
+					"auto"
+				),
+				when: "design=fill|glass|rail|seg",
+			},
 			bool("showValue", "hub.show_percentage", true),
 			{ ...bool("swipePages", "hub.swipe_sideways_changes_page", true), when: "direction=auto|v" },
 		],

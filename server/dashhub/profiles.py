@@ -12,7 +12,7 @@ VERSION = 1
 MAX_PAGES = 30
 MAX_WIDGETS = 400
 SENSITIVE = {"windows.command", "windows.open", "windows.app", "windows.power", "windows.lock", "windows.sleep", "windows.close_window",
-             "windows.recycle", "keyboard.text", "keyboard.hotkey", "network.wake", "youtube.chat",
+             "windows.recycle", "keyboard.text", "keyboard.hotkey", "bthid.text", "bthid.keys", "network.wake", "youtube.chat",
              "twitch.chat", "twitch.announce", "twitch.raid", "twitch.ad", "twitch.shoutout", "twitch.title", "twitch.category",
              "docker.power", "proxmox.power", "nas.power",
              "windows.window_focus", "windows.layout_restore", "windows.layout_delete",
