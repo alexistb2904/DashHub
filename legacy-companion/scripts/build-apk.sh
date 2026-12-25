@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the viewer without Gradle. With DASHHUB_LEGACY_KEYSTORE and DASHHUB_LEGACY_KEYSTORE_PASSWORD it signs the APK that
+# Builds the viewer without Gradle. With DASHHUB_ANDROID_KEYSTORE and DASHHUB_ANDROID_KEYSTORE_PASSWORD it signs the APK that
 # DashHub serves (server/dashhub/old-tablet.apk). Without them it signs with a throwaway key, only to check the build.
 set -euo pipefail
 
@@ -22,19 +22,19 @@ find "$BUILD/classes" -name '*.class' -print0 | xargs -0 "$BT/d8$BAT" --release 
 (cd "$BUILD/dex" && "$BT/aapt" add "$BUILD/unsigned.apk" classes.dex >/dev/null)
 "$BT/zipalign" -f -p 4 "$BUILD/unsigned.apk" "$BUILD/aligned.apk"
 
-if [ -n "${DASHHUB_LEGACY_KEYSTORE:-}" ]; then
-  KEYSTORE="$DASHHUB_LEGACY_KEYSTORE"
+if [ -n "${DASHHUB_ANDROID_KEYSTORE:-}" ]; then
+  KEYSTORE="$DASHHUB_ANDROID_KEYSTORE"
   OUT="$ROOT/../server/dashhub/old-tablet.apk"
 else
   KEYSTORE="$BUILD/throwaway.jks"
-  DASHHUB_LEGACY_KEYSTORE_PASSWORD="throwaway"
+  DASHHUB_ANDROID_KEYSTORE_PASSWORD="throwaway"
   OUT="$BUILD/old-tablet.apk"
-  keytool -genkeypair -keystore "$KEYSTORE" -alias legacy -keyalg RSA -keysize 2048 -validity 2 \
-    -storepass "$DASHHUB_LEGACY_KEYSTORE_PASSWORD" -dname "CN=DashHub build check"
+  keytool -genkeypair -keystore "$KEYSTORE" -alias dashhub -keyalg RSA -keysize 2048 -validity 2 \
+    -storepass "$DASHHUB_ANDROID_KEYSTORE_PASSWORD" -dname "CN=DashHub build check"
 fi
-export DASHHUB_LEGACY_KEYSTORE_PASSWORD
+export DASHHUB_ANDROID_KEYSTORE_PASSWORD
 # Android before 7 only reads the v1 signature.
-"$BT/apksigner$BAT" sign --ks "$KEYSTORE" --ks-key-alias legacy --ks-pass env:DASHHUB_LEGACY_KEYSTORE_PASSWORD \
+"$BT/apksigner$BAT" sign --ks "$KEYSTORE" --ks-key-alias dashhub --ks-pass env:DASHHUB_ANDROID_KEYSTORE_PASSWORD \
   --min-sdk-version 10 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
   --out "$OUT" "$BUILD/aligned.apk"
 "$BT/apksigner$BAT" verify --min-sdk-version 10 "$OUT"
