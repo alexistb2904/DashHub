@@ -417,6 +417,11 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 							</div>
 							<ul className="screen-facts">
 								<li>Android 5 or later, phone or tablet</li>
+								<li>
+									<span>
+										Android 2.3 to 4.4? <Link to="/docs/android#android-23-to-44">Use the small app for older devices</Link>
+									</span>
+								</li>
 								<li>Stays on while plugged in, dims when idle</li>
 								{d.android && (
 									<li>

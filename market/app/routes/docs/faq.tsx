@@ -110,8 +110,8 @@ const GROUPS: Group[] = [
 				a: "Almost anything that opens a web page. Landscape works best.",
 				more: [
 					[
-						["Android phone or tablet", "Yes, with the [Companion app](/docs/android) on Android 5 or later, or in a browser."],
-						["iPad, iPhone, laptop, second monitor", "Yes, in Safari 17, Chrome or Edge 120, Firefox 121, or anything newer."],
+						["Android phone or tablet", "Yes, with the [Companion app](/docs/android) on Android 5 or later, or in a browser. Android 2.3 to 4.4 uses [a small separate app](/docs/android#android-23-to-44)."],
+						["iPad, iPhone, laptop, second monitor", "Yes, in Safari 17, Chrome or Edge 95, Firefox 121, or anything newer."],
 						["Google Nest Hub", "Yes, with touch. The 1st generation is tested every day, and the 2nd works the same."],
 						["Nest Hub Max, Lenovo Smart Display 7 and 10", "Should work with touch, going by other people's reports. Not tested here."],
 						["Chromecast, Google TV, TVs with Cast", "Shows your pages, but you can't tap them."],
@@ -480,8 +480,8 @@ const GROUPS: Group[] = [
 			{
 				id: "old-browser",
 				q: "My old tablet says its browser is too old.",
-				a: "Update its browser. DashHub needs Safari 17, Chrome or Edge 120, Firefox 121, or anything newer.",
-				more: ["If an Android tablet can't get there, try the [Companion app](/docs/android). It works from Android 5, after you update Android System WebView in the Play Store."],
+				a: "Update its browser. DashHub needs Safari 17, Chrome or Edge 95, Firefox 121, or anything newer.",
+				more: ["If an Android tablet can't get there, try the [Companion app](/docs/android). It works from Android 5, after you update Android System WebView in the Play Store.", "On Android 2.3 to 4.4, use [the small app for old tablets](/docs/android#android-23-to-44) instead."],
 				also: "webview outdated blank",
 			},
 			{

@@ -12,6 +12,7 @@ const CONTENTS: [string, string][] = [
 	["install", "Get the app"],
 	["pair", "Pair over Wi-Fi"],
 	["usb", "Install it with a USB cable"],
+	["android-23-to-44", "Android 2.3 to 4.4"],
 	["dedicated", "Set up a dedicated screen"],
 	["manage", "Manage the screen from your PC"],
 	["troubleshoot", "Troubleshooting"],
@@ -51,7 +52,10 @@ export default function AndroidGuide() {
 			<h2 id="install">Get the app</h2>
 			<p>
 				You need a phone or tablet running Android 5 or later, and DashHub running on your PC. The PC still holds your pages,
-				widgets and actions. The phone only shows them.
+				widgets and actions. The phone only shows them. For an older device, see <a href="#android-23-to-44">Android 2.3 to 4.4</a>.
+			</p>
+			<p>
+				On Android 5, update <strong>Android System WebView</strong> from the Play Store first. The dashboard needs version 95 or later.
 			</p>
 			<p>
 				Download the APK from <Link to="/download#android-companion">Android Companion</Link> on the download page, then open it on the phone.
@@ -93,6 +97,31 @@ export default function AndroidGuide() {
 			</ol>
 			<p>
 				Wireless debugging (Android 11 or later) works the same way from <strong>ADB over Wi-Fi</strong>. Turn debugging off again once you no longer need it.
+			</p>
+
+			<h2 id="android-23-to-44">Android 2.3 to 4.4</h2>
+			<p>
+				The Companion app doesn't install on these versions. They can still show your dashboard with a small separate app, DashHub Viewer,
+				which the device downloads from your PC. You need DashHub 0.5.0 or later, and Google Chrome, Microsoft Edge, Brave or Chromium on the PC.
+				On Linux, the snap version of Chromium doesn't work.
+			</p>
+			<ol>
+				<li>
+					On the PC, open <strong>Settings → Companion Apps</strong> and turn on <strong>Show the dashboard on old tablets</strong>.
+					An address appears below the switch.
+				</li>
+				<li>On the phone or tablet, open that address in the browser. It says it doesn't have access yet.</li>
+				<li>On the PC, allow the device in <strong>Settings → Devices</strong>. Its page continues by itself.</li>
+				<li>
+					On the device, tap <strong>Download the app</strong> and install it. If Android refuses, turn on <strong>Unknown sources</strong> in
+					its security settings.
+				</li>
+				<li>Go back to the page in the browser and tap <strong>Open the app</strong>. Your dashboard appears.</li>
+			</ol>
+			<p>
+				Your PC draws the pages for the device, so the option is off by default. Expect about 500 MB of memory while a device is connected, and more
+				processor time on animated pages. Sounds play on the PC. To change the address or quit, press the device's Back button. This doesn't work with a
+				DashHub server.
 			</p>
 
 			<h2 id="dedicated">Set up a dedicated screen</h2>
