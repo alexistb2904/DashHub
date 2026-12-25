@@ -12,6 +12,7 @@ from dashhub.android import AndroidBridge
 from dashhub.automations import Automations
 from dashhub.companion import Companions, clean_state, clean_settings
 from dashhub.routes.base import guard
+from dashhub.phones import Phones
 from dashhub.routes.companion import routes
 
 
@@ -30,6 +31,7 @@ async def run(path):
     now = [1_000.0]
     host = Host()
     service = Companions(path, clock=lambda: now[0])
+    host.phones = Phones(service)
     bridge = AndroidBridge()
     settings = {"pc_ip": "127.0.0.1", "clients": [], "casts": [], "others": "none",
                 "_companion_screen": service.screen_for}
@@ -125,6 +127,17 @@ async def run(path):
                 assert res.status == 200
             async with await asyncio.wait_for(held, 3) as res:
                 assert (await res.json())["settings"]["activeBrightness"] == 50, "a held sync never brings back the settings it carried"
+            hardware = normal + "/api/companion/hardware"
+            async with client.post(hardware, headers=lan, json={"ir": True}) as res:
+                assert res.status == 401, "only a paired phone lends its hardware"
+            asked = asyncio.ensure_future(client.post(hardware, headers=auth, json={"ir": True, "wait": 20}))
+            await asyncio.sleep(0.2)
+            assert not asked.done() and host.phones.all()[uid]["ir"], "the phone is known while its request waits"
+            host.phones.push(uid, {"do": "keys", "keys": "a"})
+            async with await asyncio.wait_for(asked, 3) as res:
+                assert await res.json() == {"commands": [{"do": "keys", "keys": "a"}]}
+            async with client.post(hardware, headers=auth, json={"bye": True}) as res:
+                assert await res.json() == {"commands": []} and not host.phones.all(), "a phone that stops says so"
             sensors = normal + "/api/companion/sensors"
             async with client.post(sensors, headers=lan, json={"near": True}) as res:
                 assert res.status == 401

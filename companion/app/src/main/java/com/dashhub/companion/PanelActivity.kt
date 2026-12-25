@@ -1054,6 +1054,8 @@ class PanelActivity : ComponentActivity() {
         handler.postDelayed(pixelShift, 60_000)
         sensing = prefs.optBoolean("sensors")
         if (sensing) sensors.start()
+        InputService.resume(this)
+        HardwareLink.hold(this, this)
     }
 
     // In split screen on Android 9 and older, the window without focus is paused but still on screen: it stays live.
@@ -1070,6 +1072,7 @@ class PanelActivity : ComponentActivity() {
     private fun stopWork() {
         if (!active) return
         active = false
+        HardwareLink.release(this, this)
         chargeController.running = false
         chargeWorker.execute { chargeController.stop() }
         probeGeneration++

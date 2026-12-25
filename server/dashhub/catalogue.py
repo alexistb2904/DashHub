@@ -837,6 +837,25 @@ LIVE_PAGES = (
         clip_key(0, 6, 4, 4, other=bar_clip(0, 6, 4, 4)), held(screenshot(4, 6, 4, 4), {"do": "windows.explorer"}, hint="core.hold_files"),
         opt(key(8, 6, 4, 4, "obs.split", "obs.split", "scissors"), tile("timer", 8, 6, 4, 4, mode="up", label="core.starter_elapsed")), pc_mic(12, 6, 4, 4),
     )),
+    # Pan and volume of the first eight channels: what a synth or a music program knows without any setting.
+    Template("midi_surface", "core.tpl_midi_surface", "core.tpl_midi_surface_hint", "sliders", (
+        *(slider(2 * n, 0, 2, 3, "midi.level", f"{n + 1}", "", design="knob", showValue=False, device="default", number="10", channel=str(n + 1)) for n in range(8)),
+        *(slider(2 * n, 3, 2, 5, "midi.level", f"{n + 1}", "sliders", direction="v", design="rail", device="default", number="7", channel=str(n + 1)) for n in range(8)),
+        *(button(x, 8, w, 2, f"midi.t_{what}", icon, {"do": "midi.transport", "device": "default", "what": what}) for x, w, what, icon in (
+            (0, 3, "rewind", "rewind"), (3, 3, "play", "play"), (6, 3, "stop", "stop"), (9, 3, "record", "record"), (12, 4, "forward", "forward"))),
+    ), primary="midi"),
+    Template("midi_play", "core.tpl_midi_play", "core.tpl_midi_play_hint", "piano", (
+        tile("midi.pads", 0, 0, 6, 5, size="2x4"), tile("midi.bend", 6, 0, 2, 5),
+        *(slider(x, 0, 2, 5, "midi.level", label, "", design="knob", device="default", number=number, channel="1") for x, label, number in (
+            (8, "midi.cc_mod", "1"), (10, "midi.cc_cutoff", "74"), (12, "midi.cc_resonance", "71"), (14, "midi.cc_reverb", "91"))),
+        tile("midi.piano", 0, 5, 16, 5, octaves=2),
+    ), primary="midi"),
+    Template("osc_surface", "core.tpl_osc_surface", "core.tpl_osc_surface_hint", "signal", (
+        *(slider(2 * n, 0, 2, 6, "osc.level", f"{n + 1}", "sliders", direction="v", design="rail", target="default", address=f"/dashhub/fader{n + 1}", low=0, high=1) for n in range(8)),
+        *(key(2 * n, 6, 2, 2, "osc.toggle", f"{n + 1}", "bolt", active=f"osc.on.default./dashhub/toggle{n + 1}", target="default", address=f"/dashhub/toggle{n + 1}",
+              on="1", off="0") for n in range(8)),
+        *(key(2 * n, 8, 2, 2, "osc.press", f"{n + 1}", "target", target="default", address=f"/dashhub/button{n + 1}") for n in range(8)),
+    ), primary="osc"),
     Template("podcast", "core.tpl_podcast", "core.tpl_podcast_hint", "mic-wave", (
         rec_key(0, 0, 4, 5),
         opt(studio_mic(4, 0, 4, 5), pc_mic(4, 0, 4, 5)),
@@ -1042,6 +1061,19 @@ HOME_PAGES = (
         opt(tile("homeassistant.remote", 10, 0, 6, 6), tile("homeassistant.lights", 10, 0, 6, 6)),
         tile("homeassistant.scenes", 0, 6, 6, 4), tile("homeassistant.covers", 6, 6, 10, 4),
     )),
+    Template("universal_remote", "core.tpl_universal_remote", "core.tpl_universal_remote_hint", "remote", (
+        tile("remotes.remote", 0, 0, 5, 10), tile("remotes.launch", 5, 0, 7, 6, show="apps"),
+        slider(12, 0, 4, 6, "remotes.volume", "remotes.volume", "volume", direction="v", device="default"),
+        tile("remotes.keys", 5, 6, 7, 2, group="playback"), tile("remotes.launch", 5, 8, 7, 2, show="sources"),
+        key(12, 6, 2, 4, "remotes.power", "remotes.power", "power", device="default", mode="toggle"), key(14, 6, 2, 4, "remotes.mute", "remotes.mute", "volume-off", device="default"),
+    ), primary="remotes"),
+    Template("bluetooth_input", "core.tpl_bluetooth_input", "core.tpl_bluetooth_input_hint", "bluetooth", (
+        tile("bthid.trackpad", 0, 0, 10, 5), tile("bthid.keyboard", 0, 5, 16, 5),
+        *(button(x, y, 2, h, label, icon, {"do": "bthid.keys", "keys": keys, "phone": "auto"}) for x, y, h, label, icon, keys in (
+            (10, 0, 3, "core.copy", "copy", "ctrl+c"), (12, 0, 3, "core.paste", "layers", "ctrl+v"), (14, 0, 3, "core.sc_undo", "undo", "ctrl+z"))),
+        *(key(x, 3, 2, 2, "bthid.media", f"bthid.{name}", icon, key=name, phone="auto") for x, name, icon in (
+            (10, "back", "chevron-left"), (12, "home", "home"), (14, "search", "search"))),
+    ), primary="bthid"),
     Template("google_home", "core.tpl_google_home", "core.tpl_google_home_hint", "speaker", (
         tile("googlehome.home", 0, 0, 10, 6), tile("weather.now", 10, 0, 6, 3), tile("googlehome.scenes", 10, 3, 6, 3), tile("googlehome.speakers", 0, 6, 8, 4),
         tile("googlehome.lights", 8, 6, 8, 4),
@@ -1342,19 +1374,19 @@ PACKS = (
          ("github", "gitlab", "linear", "jira"), EDITORS, True,
          opens="core.pack_program_hint", front=("VS Code", "Cursor", "Visual Studio", "IntelliJ IDEA")),
     Pack("media", "core.pack_media", "core.pack_media_hint", "film", ("music", "cinema", "lyrics"),
-         ("spotify", "spotify_library", "radio", "multiroom", "house_party", "downloads", "living_room", "mixer"),
+         ("spotify", "spotify_library", "radio", "multiroom", "house_party", "downloads", "living_room", "universal_remote", "bluetooth_input", "mixer"),
          ("spotify", "jellyfin", "arr", "torrents"), PLAYERS, True,
          opens="core.pack_program_hint", front=("Spotify", "Apple Music", "Deezer", "VLC")),
     Pack("smart_home", "core.pack_smart_home", "core.pack_smart_home_hint", "sofa", ("home_overview", "rooms", "climate"),
-         ("lights", "led_strips", "security", "living_room", "google_home", "multiroom", "family", "weather"), ("homeassistant", "googlehome", "hue", "wled")),
+         ("lights", "led_strips", "security", "living_room", "universal_remote", "google_home", "multiroom", "family", "weather"), ("homeassistant", "googlehome", "hue", "wled")),
     Pack("creator", "core.pack_creator", "core.pack_creator_hint", "record", ("record_studio", "capture", "prompter"),
          ("program", "youtube_live", "lights", "clips", "performance", "music"), ("obs", "youtube"), starters.OBS),
     Pack("podcast", "core.pack_podcast", "core.pack_podcast_hint", "mic-wave", ("podcast", "discord_voice", "sound"),
-         ("prompter", "record_studio", "lights", "agenda", "mixer"), ("sonar", "voicemeeter"),
+         ("prompter", "record_studio", "lights", "agenda", "mixer", "midi_surface", "midi_play", "osc_surface"), ("sonar", "voicemeeter"),
          ("audacity.exe", "audacity.app", "reaper.exe", "reaper.app", "adobe audition.exe"), True,
          opens="core.pack_program_hint", front=("Audacity", "Reaper", "Audition")),
     Pack("couch", "core.tpl_couch", "core.pack_couch_hint", "sofa", ("couch", "game_library", "music"),
-         ("what_to_play", "lyrics", "gaming_stats", "screen_time")),
+         ("what_to_play", "lyrics", "gaming_stats", "screen_time", "universal_remote", "bluetooth_input")),
     Pack("rpg", "core.pack_rpg", "core.pack_rpg_hint", "map-pin", ("quest_log", "game_hud", "discord_voice"),
          ("clips", "performance", "music", "gaming_stats"),
          games=("baldur s gate", "the witcher", "elden ring", "cyberpunk", "the elder scrolls", "diablo", "path of exile", "final fantasy", "world of warcraft")),

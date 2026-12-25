@@ -197,6 +197,8 @@ class MainActivity : AppCompatActivity() {
         render()
         grantNext()
         startLive()
+        InputService.resume(this)
+        HardwareLink.hold(this, this)
         updates.check {
             if (!resumed) return@check
             paintUpdate()
@@ -209,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         resumed = false
         leaving = false
         live++
+        HardwareLink.release(this, this)
         pendingSave?.run()
         handler.removeCallbacksAndMessages(null)
         super.onPause()
@@ -433,6 +436,9 @@ class MainActivity : AppCompatActivity() {
         addView(navRow(R.drawable.ic_apps, getString(R.string.apps_title), getString(R.string.apps_hint), null) { openApps() }.apply {
             background = pressable(color(M.attr.colorSurfaceContainer), 24)
         }, full(top = 12))
+        addView(navRow(R.drawable.ic_keyboard, getString(R.string.input_title), getString(R.string.input_hint), null) { openInput() }.apply {
+            background = pressable(color(M.attr.colorSurfaceContainer), 24)
+        }, full(top = 12))
         if (store.usageMode() == UsageMode.DEDICATED && store.suggestHome() && !isHomeApp()) addView(column().apply {
             background = rounded(color(M.attr.colorSurfaceContainer), 24)
             setPadding(dp(16), dp(16), dp(16), dp(12))
@@ -594,6 +600,7 @@ class MainActivity : AppCompatActivity() {
         if (showSettings) settingsList(this, null)
         else addView(textButton(R.string.settings_first) { showSettings = true; render() }, wrap(top = 12))
         addView(textButton(R.string.open_apps, R.drawable.ic_apps) { openApps() }, wrap(top = if (showSettings) 12 else 0))
+        addView(textButton(R.string.input_title, R.drawable.ic_keyboard) { openInput() }, wrap())
     }
 
     private fun paintStatus() {
@@ -857,6 +864,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun openApps() {
         startActivity(Intent(this, AppDrawerActivity::class.java))
+    }
+
+    private fun openInput() {
+        startActivity(Intent(this, InputActivity::class.java))
     }
 
     private fun paintUpdate() {

@@ -79,9 +79,15 @@ internal object CompanionClient {
             if (action != null) put("actionAck", JSONObject().put("id", action.id).put("result", action.result))
         }, if (wait > 0) (wait + 8) * 1000 else 2400)
 
-    private fun post(origin: String, path: String, token: String?, data: JSONObject, timeout: Int = 2400): JSONObject {
+    /** With [wait], the PC holds the answer until it has something for the emitter or the Bluetooth keyboard of this device. */
+    fun hardware(session: CompanionSession, body: JSONObject, wait: Int): JSONObject =
+        post(session.origin, "/api/companion/hardware", session.token, body.put("wait", wait), (wait + 8) * 1000, limit = 262_144, keep = true)
+
+    /** With [keep], the connection stays open for the next call: a trackpad has no time for a new one at each move. */
+    private fun post(origin: String, path: String, token: String?, data: JSONObject, timeout: Int = 2400, limit: Int = 16_384, keep: Boolean = false): JSONObject {
         val address = parseHttp(origin) ?: error("Invalid DashHub address")
         val connection = URL(address.resolve(path).toString()).openConnection() as HttpURLConnection
+        var ended = false
         try {
             connection.requestMethod = "POST"
             connection.instanceFollowRedirects = false
@@ -98,7 +104,7 @@ internal object CompanionClient {
             val status = connection.responseCode
             if (status !in 200..299) throw CompanionHttpError(status)
             val reply = connection.inputStream.reader(Charsets.UTF_8).use {
-                val buffer = CharArray(16385)
+                val buffer = CharArray(limit + 1)
                 var end = 0
                 while (end < buffer.size) {
                     val count = it.read(buffer, end, buffer.size - end)
@@ -108,9 +114,10 @@ internal object CompanionClient {
                 check(end < buffer.size)
                 String(buffer, 0, end)
             }
+            ended = true
             return JSONObject(reply)
         } finally {
-            connection.disconnect()
+            if (!keep || !ended) connection.disconnect()
         }
     }
 }
@@ -200,7 +207,7 @@ internal class DeviceState(private val context: Context) {
 
 internal object LiveUsbPanel {
     var url: String? = null
-    var management: CompanionSession? = null
+    @Volatile var management: CompanionSession? = null
     var ack = -1L
     val actions = ActionReceipts()
 

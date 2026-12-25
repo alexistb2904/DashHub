@@ -11859,7 +11859,7 @@ button.sm-key:active {
 }
 
 .manager-sub.warn {
-	color: var(--warn-ink);
+	color: var(--warn);
 }
 
 .manager-keys {

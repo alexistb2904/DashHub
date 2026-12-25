@@ -478,7 +478,7 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 					<path class="slider-dial-track" d={KNOB_ARC} />
 					{value > 0 && <path class="slider-dial-fill" d={KNOB_ARC} pathLength={100} stroke-dasharray={`${value * 100} 200`} />}
 					<circle r="31" />
-					<line y1="-25" y2="-14" transform={`rotate(${value * 270 - 135})`} />
+					<line y1="-28" y2={w.showValue !== false || muted ? -24 : -14} transform={`rotate(${value * 270 - 135})`} />
 				</svg>
 			) : (
 				<div class="slider-rail">

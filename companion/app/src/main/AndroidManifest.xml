@@ -14,7 +14,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.TRANSMIT_IR" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.consumerir" android:required="false" />
 
     <queries>
         <intent>
@@ -65,6 +72,13 @@
             android:enableOnBackInvokedCallback="true"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
             android:exported="false" />
+        <activity
+            android:name=".InputActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
+            android:exported="false" />
+        <service android:name=".InputService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <service android:name=".PcWatchService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <activity-alias
             android:name=".TabletHome"

@@ -66,8 +66,8 @@ function Trackpad({ w }) {
     touch.current = null;
     if (!s.moved && Date.now() - s.at < 350 && e.type === "pointerup") click(s.most > 1 ? "right" : "left");
   };
-  return html`<${Ready} w=${w} icon="mouse">${(p) => html`<div class="bt" data-noswipe>
-    <div class="bt-pad" role="application" aria-label=${t("bthid.trackpad")} tabIndex="0"
+  return html`<${Ready} w=${w} icon="mouse">${(p) => html`<div class="hid" data-noswipe>
+    <div class="hid-pad" role="application" aria-label=${t("bthid.trackpad")} tabIndex="0"
       onPointerDown=${(e) => {
         if (editing.value) return;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -89,8 +89,8 @@ function Trackpad({ w }) {
       onPointerUp=${end} onPointerCancel=${end}
       onKeyDown=${(e) => { const to = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] }[e.key]; if (editing.value) return; if (to) { e.preventDefault(); move(...to); } else if (e.key === "Enter") click("left"); }}>
       <span>${p.host}</span></div>
-    ${w.buttons !== false && html`<div class="bt-buttons">
-      ${["left", "right"].map((b) => html`<button type="button" key=${b} class=${`bt-key${held === b ? " on" : ""}`} aria-label=${t(`bthid.${b}`)} ...${hold(b)}>${t(`bthid.${b}`)}</button>`)}</div>`}
+    ${w.buttons !== false && html`<div class="hid-buttons">
+      ${["left", "right"].map((b) => html`<button type="button" key=${b} class=${`hid-key${held === b ? " on" : ""}`} aria-label=${t(`bthid.${b}`)} ...${hold(b)}>${t(`bthid.${b}`)}</button>`)}</div>`}
   </div>`}<//>`;
 }
 
@@ -111,19 +111,19 @@ function Keyboard({ w }) {
     setMods([]);
     setShift(false);
   };
-  const key = (label, tap, cls = "", on) => html`<button type="button" class=${`bt-key ${cls}${on ? " on" : ""}`} aria-pressed=${on === undefined ? null : on} onClick=${() => !editing.value && tap()}>${label}</button>`;
-  const icon = (name, label, tap, cls = "") => html`<button type="button" class=${`bt-key ${cls}`} aria-label=${label} title=${label} onClick=${() => !editing.value && tap()}><${Icon} name=${name} size=${20} /></button>`;
-  return html`<${Ready} w=${w} icon="keyboard">${() => html`<div class="bt bt-board" data-noswipe role="group" aria-label=${t("bthid.keyboard")}>
-    ${w.media !== false && html`<div class="bt-row bt-media">${MEDIA.map(([name, i]) => icon(i, t(`bthid.${name}`), () => send("bthid.media", { key: name })))}</div>`}
-    ${(digits ? ["1234567890", "-/:()&@\"'", ".,?!+*="] : rows).map((row, i) => html`<div class="bt-row" key=${i}>
+  const key = (label, tap, cls = "", on) => html`<button type="button" class=${`hid-key ${cls}${on ? " on" : ""}`} aria-pressed=${on === undefined ? null : on} onClick=${() => !editing.value && tap()}>${label}</button>`;
+  const icon = (name, label, tap, cls = "") => html`<button type="button" class=${`hid-key ${cls}`} aria-label=${label} title=${label} onClick=${() => !editing.value && tap()}><${Icon} name=${name} size=${20} /></button>`;
+  return html`<${Ready} w=${w} icon="keyboard">${() => html`<div class="hid hid-board" data-noswipe role="group" aria-label=${t("bthid.keyboard")}>
+    ${w.media !== false && html`<div class="hid-row hid-media">${MEDIA.map(([name, i]) => icon(i, t(`bthid.${name}`), () => send("bthid.media", { key: name })))}</div>`}
+    ${(digits ? ["1234567890", "-/:()&@\"'", ".,?!+*="] : rows).map((row, i) => html`<div class="hid-row" key=${i}>
       ${i === 2 && icon("arrow-up", "Shift", () => setShift(!shift), shift ? "wide on" : "wide")}
       ${[...row].map((c) => key(shift ? c.toUpperCase() : c, () => press(c, c)))}
       ${i === 2 && icon("backspace", "Backspace", () => press("backspace"), "wide")}</div>`)}
-    <div class="bt-row">
+    <div class="hid-row">
       ${key(digits ? "abc" : "123", () => setDigits(!digits))}
-      ${MODS.map(([id, label]) => key(label, () => setMods(mods.includes(id) ? mods.filter((m) => m !== id) : [...mods, id]), "small", mods.includes(id)))}
-      ${key("", () => press("space", " "), "space")}
-      ${key("Tab", () => press("tab"), "small")}${key("Esc", () => press("esc"), "small")}
+      ${MODS.map(([id, label]) => key(label, () => setMods(mods.includes(id) ? mods.filter((m) => m !== id) : [...mods, id]), "small hid-extra", mods.includes(id)))}
+      <button type="button" class="hid-key space" aria-label=${t("bthid.space")} onClick=${() => !editing.value && press("space", " ")} />
+      ${key("Tab", () => press("tab"), "small hid-extra")}${key("Esc", () => press("esc"), "small hid-extra")}
       ${icon("check", "Enter", () => press("enter"), "wide")}
     </div>
   </div>`}<//>`;

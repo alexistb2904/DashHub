@@ -26,7 +26,7 @@ class BluetoothInput(Plugin):
     keywords = ["Bluetooth", "HID", "trackpad", "touchpad", "keyboard", "mouse", "Companion", "Android"]
     scope = "network"
     opt_in = True
-    settings = [field("phones", "bthid.phones", kind="devices", url="/p/bthid/detected", help="bthid.phones_help")]
+    settings = [field("phones", "bthid.phones", kind="manager", url="/p/bthid/detected", help="bthid.phones_help")]
     widgets = [
         dict(type="bthid.trackpad", label="bthid.trackpad", icon="mouse", w=8, h=6, may=["bthid.move", "bthid.click", "bthid.scroll"], fields=[
             PHONE, field("speed", "bthid.speed", kind="range", min=0.5, max=4, step=0.5, default=1.5),
@@ -154,5 +154,5 @@ class BluetoothInput(Plugin):
                        "unsupported": "bthid.why_unsupported", "taken": "bthid.why_taken", "stopped": "bthid.why_stopped"}.get(hid["why"], "bthid.no_host"))
 
     async def detected_route(self, _):
-        return web.json_response({"scanning": False, "scanned": [], "devices": [
+        return web.json_response({"empty": self.t("bthid.no_phone_yet"), "items": [
             {"id": uid, "label": p["name"], "icon": "smartphone", "detail": self._said(p["hid"]), "online": bool(p["hid"]["host"])} for uid, p in self.phones.items()]})

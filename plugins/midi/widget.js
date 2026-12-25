@@ -66,9 +66,9 @@ function Piano({ w }) {
   const white = keys.filter((n) => !isBlack(n));
   return html`<${Notes} w=${w}>${(d) => {
     const lit = d.notes[channel] ?? {};
-    const key = (n, cls, style) => html`<button type="button" key=${n} data-note=${n} class=${`md-${cls}${down.has(n) || lit[n] ? " on" : ""}`} style=${style} aria-label=${noteName(n)}>
+    const key = (n, cls, style) => html`<button type="button" key=${n} data-note=${n} class=${`mid-${cls}${down.has(n) || lit[n] ? " on" : ""}`} style=${style} aria-label=${noteName(n)}>
       ${cls === "white" && n % 12 === 0 && html`<span>${noteName(n)}</span>`}</button>`;
-    return html`<div class=${`md-piano${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.piano")} ...${hands}>
+    return html`<div class=${`mid-piano${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.piano")} ...${hands}>
       ${white.map((n) => key(n, "white"))}
       ${keys.filter(isBlack).map((n) => key(n, "black", `left: ${(white.filter((x) => x < n).length / white.length) * 100}%; width: ${62 / white.length}%`))}
     </div>`;
@@ -84,8 +84,8 @@ function Pads({ w }) {
   const notes = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => start + (rows - 1 - r) * cols + c)).flat();
   return html`<${Notes} w=${w}>${(d) => {
     const lit = d.notes[channel] ?? {};
-    return html`<div class=${`md-pads${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.pads")} style=${`grid-template-columns: repeat(${cols}, minmax(0, 1fr))`} ...${hands}>
-      ${notes.map((n) => (n < 128 ? html`<button type="button" key=${n} data-note=${n} class=${`md-pad${down.has(n) || lit[n] ? " on" : ""}`} aria-label=${noteName(n)}>
+    return html`<div class=${`mid-pads${d.online ? "" : " away"}`} data-noswipe role="group" aria-label=${t("midi.pads")} style=${`grid-template-columns: repeat(${cols}, minmax(0, 1fr))`} ...${hands}>
+      ${notes.map((n) => (n < 128 ? html`<button type="button" key=${n} data-note=${n} class=${`mid-pad${down.has(n) || lit[n] ? " on" : ""}`} aria-label=${noteName(n)}>
         ${w.names !== false && html`<span data-fit>${noteName(n)}</span>`}</button>` : html`<i key=${n} />`))}
     </div>`;
   }}<//>`;
@@ -108,7 +108,7 @@ function Bend({ w }) {
   };
   const set = (v) => { const next = Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100; setValue(next); push(next); };
   const back = () => { if (drag.current !== null) { drag.current = null; set(0); } };
-  return html`<${Notes} w=${w}>${(d) => html`<div class=${`md-bend${d.online ? "" : " away"}`} data-noswipe role="slider" tabIndex="0" aria-label=${t("midi.bend")} aria-orientation="vertical"
+  return html`<${Notes} w=${w}>${(d) => html`<div class=${`mid-bend${d.online ? "" : " away"}`} data-noswipe role="slider" tabIndex="0" aria-label=${t("midi.bend")} aria-orientation="vertical"
     aria-valuemin="-1" aria-valuemax="1" aria-valuenow=${value}
     onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = e.clientY; }}
     onPointerMove=${(e) => drag.current !== null && set((drag.current - e.clientY) / (e.currentTarget.clientHeight / 2))}

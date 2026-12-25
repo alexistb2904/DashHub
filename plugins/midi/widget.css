@@ -1,5 +1,5 @@
-.md-piano,
-.md-pads {
+.mid-piano,
+.mid-pads {
   position: absolute;
   inset: 10px;
   touch-action: none;
@@ -8,13 +8,13 @@
   -webkit-touch-callout: none;
 }
 
-.md-piano {
+.mid-piano {
   display: flex;
   gap: 3px;
 }
 
-.md-white,
-.md-black {
+.mid-white,
+.mid-black {
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -23,7 +23,7 @@
   transition: background 90ms var(--ease);
 }
 
-.md-white {
+.mid-white {
   flex: 1;
   min-width: 0;
   background: var(--text);
@@ -32,7 +32,7 @@
   font-weight: 500;
 }
 
-.md-black {
+.mid-black {
   position: absolute;
   top: 0;
   height: 60%;
@@ -41,12 +41,12 @@
   box-shadow: 0 0 0 1px var(--line);
 }
 
-.md-pads {
+.mid-pads {
   display: grid;
   gap: 8px;
 }
 
-.md-pad {
+.mid-pad {
   display: grid;
   place-items: center;
   min-width: 0;
@@ -59,28 +59,28 @@
   transition: background 90ms var(--ease), color 90ms var(--ease);
 }
 
-.md-pad span {
+.mid-pad span {
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
 }
 
-.md-white.on,
-.md-black.on,
-.md-pad.on {
+.mid-white.on,
+.mid-black.on,
+.mid-pad.on {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.md-white:focus-visible,
-.md-black:focus-visible,
-.md-pad:focus-visible,
-.md-bend:focus-visible {
+.mid-white:focus-visible,
+.mid-black:focus-visible,
+.mid-pad:focus-visible,
+.mid-bend:focus-visible {
   outline: 2px solid var(--accent-hi);
   outline-offset: 2px;
 }
 
-.md-bend {
+.mid-bend {
   position: absolute;
   inset: 10px;
   display: grid;
@@ -91,7 +91,7 @@
   touch-action: none;
 }
 
-.md-bend i {
+.mid-bend i {
   display: grid;
   place-items: center;
   height: 33.4%;
@@ -101,18 +101,18 @@
   color: var(--on-accent);
 }
 
-.md-piano.away,
-.md-pads.away,
-.md-bend.away {
+.mid-piano.away,
+.mid-pads.away,
+.mid-bend.away {
   opacity: 0.55;
 }
 
 @container (max-width: 320px) {
-  .md-white span {
+  .mid-white span {
     display: none;
   }
 
-  .md-pads {
+  .mid-pads {
     gap: 5px;
   }
 }
