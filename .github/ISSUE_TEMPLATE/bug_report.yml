@@ -74,7 +74,7 @@ body:
     attributes:
       label: Screen
       description: The device and app or browser that shows the pages, if it matters.
-      placeholder: Pixel 4a with Companion 0.3.12, Nest Hub, iPad with Safari 17...
+      placeholder: Pixel 4a with Companion 0.3.13, Nest Hub, iPad with Safari 17...
   - type: textarea
     id: logs
     attributes:
