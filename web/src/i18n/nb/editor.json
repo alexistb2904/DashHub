@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Oppdateringer",
   "editor.ext_group_system": "System",
   "editor.ext_group_relayed": "Fra PC-ene dine",
+  "editor.ext_group_off": "Slått av",
   "editor.ext_from_pc": "Fra en PC",
   "editor.ext_runs_on": "Kjører på {list}",
   "editor.ext_install_on_server": "Installer den på serveren så flisene vises på serverens skjermer. Der forblir den av, og dataene kommer fortsatt fra PC-en.",

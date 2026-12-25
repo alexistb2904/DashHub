@@ -429,6 +429,7 @@ def clamp(value, lo, hi, default):
 
 class Calendar(Plugin):
     id = "calendar"
+    keywords = ["Google Calendar", "Outlook", "iCloud"]
     scope = "network"
     name = "calendar.name"
     description = "calendar.description"

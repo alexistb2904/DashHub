@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Updates",
   "editor.ext_group_system": "Systeem",
   "editor.ext_group_relayed": "Van je pc's",
+  "editor.ext_group_off": "Uitgeschakeld",
   "editor.ext_from_pc": "Van een pc",
   "editor.ext_runs_on": "Draait op {list}",
   "editor.ext_install_on_server": "Installeer hem op de server zodat zijn tegels op de schermen van de server verschijnen. Daar blijft hij uit, en de gegevens blijven van de pc komen.",

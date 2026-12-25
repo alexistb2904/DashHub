@@ -69,6 +69,7 @@ class Remote:
 
 class Voicemeeter(Plugin):
     id = "voicemeeter"
+    keywords = ["Banana", "Potato"]
     opt_in = True
     name = "voicemeeter.name"
     icon = "sliders"

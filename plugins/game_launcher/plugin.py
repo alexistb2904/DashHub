@@ -792,6 +792,7 @@ class Games(_Images, Plugin):
     description = "games.description"
     icon = "gamepad"
     category = "games"
+    keywords = ["Steam", "Epic Games", "GOG", "Xbox", "Battle.net", "EA app", "Ubisoft Connect", "Riot Client", "Rockstar Games", "itch.io", "Amazon Games", "Heroic", "Lutris", "League of Legends", "VALORANT"]
     interval = 30
     on_demand = True
     settings = [
@@ -2086,6 +2087,7 @@ if HERE["lutris"]:
 if HERE["riot"]:
     class Riot(_Launcher, Plugin):
         id = "riot"
+        keywords = ["League of Legends", "VALORANT"]
 
 
 if HERE["battlenet"]:

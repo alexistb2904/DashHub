@@ -118,6 +118,7 @@ class MacShows:
 
 class Presentation(Plugin):
     id = "presentation"
+    keywords = ["PowerPoint", "Keynote", "Google Slides", "PDF"]
     name = "presentation.name"
     description = "presentation.description"
     icon = "monitor"

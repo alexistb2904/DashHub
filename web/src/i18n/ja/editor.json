@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "アップデート",
   "editor.ext_group_system": "システム",
   "editor.ext_group_relayed": "あなたの PC から",
+  "editor.ext_group_off": "オフ",
   "editor.ext_from_pc": "PC から",
   "editor.ext_runs_on": "実行中: {list}",
   "editor.ext_install_on_server": "サーバーにインストールすると、そのタイルがサーバーの画面に表示されます。サーバー上ではオフのままで、データは引き続き PC から届きます。",

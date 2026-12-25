@@ -24,8 +24,9 @@ Subclass `Plugin` in `plugin.py`. Every subclass defined in that file is loaded 
 | `scope`           | `"local"`  | `"network"` when the plugin only needs the network (an online API, a device on the LAN, feeds, pings), so a DashHub Server can run it once for every screen. On a server it then starts only while the pages use it, or for a while after one of its actions, data routes or settings is used, unless `always` is set. The first use there turns an `opt_in` plugin on, unless an admin turned it off. `"local"` when it needs the machine it runs on (apps, files, audio, hardware), or when its sign-in returns to `127.0.0.1`. |
 | `reads`           | `None`     | Ids of other plugins this plugin needs polled while it is in use, for example `("sonar",)`. `("*",)` keeps every plugin polling. Only needed with `on_demand` on a plugin that reads another plugin's state. An installed extension that reads only its own state sets `reads = ()` and reads it by name (`state.value.<id>`), otherwise it can keep every plugin polling.                                                                                                                                                        |
 | `opt_in`          | `False`    | `True` keeps the plugin off until the user turns it on in **Extensions**. Use it when the plugin reaches a service or a device by itself (a sign-in, a discovery request, a connection that retries).                                                                                                                                                                                                                                                                                                                             |
-| `category`        | `None`     | Files the plugin's library items under another plugin's category, for example `"windows"`. Defaults to its own id.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `system`          | `False`    | Lists the plugin with DashHub's own extensions in the Extensions dialog. It keeps its switch.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `category`        | `None`     | Id of another plugin, for example `"lights"`. The plugin becomes a sub-category of it: its library items and actions are listed there under the plugin's name, and it sits next to it in **Extensions**. Defaults to its own id. |
+| `keywords`        | `()`       | Names people may search for, such as the products and brands the plugin covers: `["Govee", "OpenRGB"]`. The searches of the editor find the plugin and its items with them, even with a typo or a missing space. A keyword that is a translation key is translated. New after 0.4.8. |
+| `system`          | `False`    | Lists the plugin with DashHub's own extensions in the Extensions dialog, even when it is off. It keeps its switch.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `extends`         | `()`       | Widget types of other plugins that may run this plugin's actions, for example `["media.player"]`. Needed when the plugin adds buttons to another plugin's widget.                                                                                                                                                                                                                                                                                                                                                                 |
 | `settings`        | `()`       | List of `field()`s shown in **Extensions**. Values arrive in `self.config`.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `widgets`         | `()`       | Widgets drawn by `widget.js`. See [Widget declarations](#widget-declarations).                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -343,7 +344,7 @@ Describes one form field, for settings, actions, controls and widgets. The edito
 ## `@action`
 
 ```python
-@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False)
+@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, guess=True, keywords=(), section=None)
 ```
 
 Turns a method into an action, run as `<plugin id>.<id>`.
@@ -355,6 +356,7 @@ Turns a method into an action, run as `<plugin id>.<id>`.
 | `fields`          | The form. Each value is passed as the keyword argument of the same key. Other keys are ignored.                                                                     |
 | `active`          | State path that lights the button while true. `{field}` in the path is replaced by that field's value. A press flips the button at once, before the PC confirms it. |
 | `select`          | The action picks one thing among several (a scene, a profile): a press lights the button at once and never turns it off.                                            |
+| `guess`           | `False` when a press may still be refused or needs another step: the button then waits for the state instead of lighting at once.                                   |
 | `icon`, `icon_on` | Icon of the ready-made button, and the one shown while it's on.                                                                                                     |
 | `short`           | Adds a ready-made button with this label to the library, using the fields' defaults.                                                                                |
 | `hidden`          | Keeps the action out of the editor. The plugin's own widgets can still run it.                                                                                      |
@@ -389,9 +391,9 @@ A control with `pool` declares the fields `target` (`"app"`, `"group"` or `"othe
 ## Presets
 
 ```python
-button(label, icon, do, icon_on=None, **params)
-slider(label, icon, control, w=2, h=6, **params)
-preset(label, icon, type, /, w=2, h=2, **props)
+button(label, icon, do, icon_on=None, keywords=(), section=None, **params)
+slider(label, icon, control, w=2, h=6, keywords=(), section=None, **params)
+preset(label, icon, type, /, w=2, h=2, keywords=(), section=None, **props)
 ```
 
 | Helper   | Makes                                                                  |
@@ -401,6 +403,8 @@ preset(label, icon, type, /, w=2, h=2, **props)
 | `preset` | Any widget of `type`, with `props` as its settings.                    |
 
 `label` is a translation key. A preset with `hidden` set to `True` stays out of the library, which is useful when a widget setting already reaches it.
+
+`section` groups items under a heading inside the plugin's category, for example `section="OpenRGB"` in the Lights extension. It is a plain name or a translation key, and `@action`, `@control` and widget declarations take it too. `keywords` adds words that find this item in the searches. `section` is new after 0.4.8.
 
 ## Widget declarations
 

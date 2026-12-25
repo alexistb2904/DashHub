@@ -183,6 +183,7 @@ class Battery(Plugin):
     id = "battery"
     name = "battery.batteries"
     category = "windows"
+    keywords = ["DualSense", "PlayStation", "Xbox", "Logitech", "SteelSeries"]
     icon = "battery"
     description = "battery.battery_level_of_wireless_mice_headsets"
     interval = 60

@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Updates",
   "editor.ext_group_system": "System",
   "editor.ext_group_relayed": "Von deinen PCs",
+  "editor.ext_group_off": "Ausgeschaltet",
   "editor.ext_from_pc": "Von einem PC",
   "editor.ext_runs_on": "Läuft auf {list}",
   "editor.ext_install_on_server": "Installiere sie auf dem Server, damit ihre Kacheln auf seinen Bildschirmen erscheinen. Dort bleibt sie aus, und ihre Daten kommen weiter vom PC.",

@@ -165,7 +165,7 @@ def _ext_widget(pid, w):
         return None
     out = {"type": w["type"], "label": str(w.get("label") or w["type"])[:120], "icon": _icon(w.get("icon")),
            "w": _box(w.get("w")) or 2, "h": _box(w.get("h")) or 2, "fields": [f for f in map(_field, w.get("fields") or []) if f],
-           "needs": _words(w.get("needs")), "keywords": _words(w.get("keywords"))}
+           "needs": _words(w.get("needs")), "keywords": _words(w.get("keywords")), **_section(w)}
     if "may" in w:
         out["may"] = [m for m in _words(w.get("may"), 100) if m.startswith(pid + ".")]
     return out
@@ -177,13 +177,17 @@ def _kin(pid, kind):
     return bool(dot) and (owner == pid or (pid in FOLDERS and FOLDERS.get(owner) == FOLDERS[pid]))
 
 
+def _section(x):
+    return {"section": str(x["section"])[:120]} if x.get("section") else {}
+
+
 def _ext_preset(pid, x):
     widget = x.get("widget") if isinstance(x, dict) else None
     kind = str(widget.get("type") or "") if isinstance(widget, dict) else ""
     if (kind not in ("button", "slider") and not _kin(pid, kind)) or _smuggles(widget, pid):
         return None
     return {"label": str(x.get("label") or pid)[:120], "icon": _icon(x.get("icon")),
-            "kind": x["kind"] if x.get("kind") in ("button", "slider", "widget") else "widget", "keywords": _words(x.get("keywords")), "widget": widget}
+            "kind": x["kind"] if x.get("kind") in ("button", "slider", "widget") else "widget", "keywords": _words(x.get("keywords")), **_section(x), "widget": widget}
 
 
 def clean_extensions(items, reserved=(), notes=None):
@@ -208,7 +212,7 @@ def clean_extensions(items, reserved=(), notes=None):
         version = item.get("version")
         out.append({"id": pid, "version": version if isinstance(version, str) and market.TAG.fullmatch(version) else None,
                     "name": str(item.get("name") or pid)[:120], "icon": _icon(item.get("icon")), "description": str(item.get("description") or "")[:120],
-                    "category": str(item.get("category") or pid)[:120], "missing": _words(item.get("missing"), 40),
+                    "category": str(item.get("category") or pid)[:120], "keywords": _words(item.get("keywords"), 40), "missing": _words(item.get("missing"), 40),
                     "widgets": widgets[:MAX_EXT_WIDGETS], "presets": presets[:MAX_EXT_PRESETS]})
         if len(out) >= MAX_EXTENSIONS:
             break

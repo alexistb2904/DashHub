@@ -49,6 +49,7 @@ def hours(prices, end):
 
 class Markets(Plugin):
     id = "markets"
+    keywords = ["Bitcoin", "Ethereum", "CoinGecko", "Twelve Data"]
     name = "markets.name"
     description = "markets.description"
     icon = "coin"

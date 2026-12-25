@@ -2511,6 +2511,26 @@ kbd {
 	font-size: 13px;
 }
 
+.lib-sub,
+.pal-sub {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 8px 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.pal-sub {
+	margin: 8px 10px 2px;
+}
+
+.lib-sub .tag {
+	margin-left: auto;
+	font-weight: 400;
+}
+
 .lib-peek {
 	position: fixed;
 	z-index: 40;

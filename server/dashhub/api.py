@@ -58,35 +58,41 @@ def player(type, label, icon="music", fields=(), may=(), designs=None, keywords=
     ])
 
 
-def action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=()):
+def action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=(), section=None, guess=True):
+    # guess=False: the button lights only once the state says so, for a press that may still be turned down or needs another step.
     def wrap(fn):
         fn._dh = {"kind": "action", "id": id, "label": label, "fields": list(fields), "active": active, "icon": icon,
-                  "short": short, "iconOn": icon_on, "hidden": hidden, "select": select, "keywords": list(keywords)}
+                  "short": short, "iconOn": icon_on, "hidden": hidden, "select": select, "keywords": list(keywords), **({"section": section} if section else {}),
+                  **({} if guess else {"guess": False})}
         return fn
     return wrap
 
 
-def button(label, icon, do, icon_on=None, keywords=(), **params):
+def _filed(entry, section):
+    return {**entry, "section": section} if section else entry
+
+
+def button(label, icon, do, icon_on=None, keywords=(), section=None, **params):
     widget = {"type": "button", "w": 2, "h": 2, "label": label, "icon": icon, "actions": [{"do": do, **params}]}
     if icon_on:
         widget["iconOn"] = icon_on
-    return {"label": label, "icon": icon, "kind": "button", "keywords": list(keywords), "widget": widget}
+    return _filed({"label": label, "icon": icon, "kind": "button", "keywords": list(keywords), "widget": widget}, section)
 
 
-def preset(title, glyph, type, /, w=2, h=2, keywords=(), **props):
-    return {"label": title, "icon": glyph, "kind": "widget", "keywords": list(keywords), "widget": {"type": type, "w": w, "h": h, **props}}
+def preset(title, glyph, type, /, w=2, h=2, keywords=(), section=None, **props):
+    return _filed({"label": title, "icon": glyph, "kind": "widget", "keywords": list(keywords), "widget": {"type": type, "w": w, "h": h, **props}}, section)
 
 
-def slider(label, icon, control, w=2, h=6, keywords=(), **params):
-    return {"label": label, "icon": icon, "kind": "slider", "keywords": list(keywords),
-            "widget": {"type": "slider", "w": w, "h": h, "label": label, "icon": icon, "control": control, **params}}
+def slider(label, icon, control, w=2, h=6, keywords=(), section=None, **params):
+    return _filed({"label": label, "icon": icon, "kind": "slider", "keywords": list(keywords),
+            "widget": {"type": "slider", "w": w, "h": h, "label": label, "icon": icon, "control": control, **params}}, section)
 
 
-def control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None):
+def control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None, section=None):
     # pool: the state path of the keys a slider set to "others" may reach, with the `target`, `app`, `apps` and `skip` fields.
     def wrap(fn):
         fn._dh = {"kind": "control", "id": id, "label": label, "fields": list(fields),
-                  "value": value, "muted": muted, "tap": tap, "icon": icon, "pool": pool}
+                  "value": value, "muted": muted, "tap": tap, "icon": icon, "pool": pool, **({"section": section} if section else {})}
         return fn
     return wrap
 
@@ -102,7 +108,8 @@ class Plugin:
     experimental = False  # True: tagged Experimental in the Extensions dialog, for an extension that still needs wider testing
     private_storage = False
     private_state = False  # Internal automation data must not be sent to remote screens.
-    category = None
+    category = None  # id of the extension this one is filed under: "lights" makes it a subcategory of Lights
+    keywords = ()  # names people look it up by, such as the products and brands it covers
     system = False  # True: listed with DashHub's own extensions in the Extensions dialog
     presets = ()
     settings = ()

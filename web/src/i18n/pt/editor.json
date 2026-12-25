@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Atualizações",
   "editor.ext_group_system": "Sistema",
   "editor.ext_group_relayed": "Dos seus PCs",
+  "editor.ext_group_off": "Desativadas",
   "editor.ext_from_pc": "De um PC",
   "editor.ext_runs_on": "Roda em {list}",
   "editor.ext_install_on_server": "Instale-a no servidor para que os blocos dela apareçam nas telas do servidor. Ela fica desligada lá, e os dados continuam vindo do PC.",

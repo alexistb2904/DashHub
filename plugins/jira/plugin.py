@@ -128,6 +128,7 @@ class JiraError(Exception):
 
 class Jira(Plugin):
     id = "jira"
+    keywords = ["Atlassian"]
     scope = "network"
     name = "jira.name"
     description = "jira.description"

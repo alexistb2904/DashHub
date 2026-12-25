@@ -119,6 +119,7 @@ def raise_window(app):
 
 class Meetings(Plugin):
     id = "meetings"
+    keywords = ["Microsoft Teams", "Zoom", "Google Meet"]
     name = "meetings.name"
     description = "meetings.description"
     icon = "webcam"

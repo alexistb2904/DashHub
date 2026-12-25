@@ -121,6 +121,7 @@ class Sensors(Plugin):
     description = "sensors.description"
     setup_help = "sensors.setup"
     category = "windows"
+    keywords = ["HWiNFO", "LibreHardwareMonitor", "AIDA64"]
     icon = "thermometer"
     on_demand = True
     interval = 3

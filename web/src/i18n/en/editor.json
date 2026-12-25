@@ -463,6 +463,7 @@
 	"editor.ext_tab_updates": "Updates",
 	"editor.ext_group_system": "System",
 	"editor.ext_group_relayed": "From your PCs",
+	"editor.ext_group_off": "Turned off",
 	"editor.ext_from_pc": "From a PC",
 	"editor.ext_runs_on": "Runs on {list}",
 	"editor.ext_install_on_server": "Install it on the server so its tiles show on the server's screens. It stays off there, and its data keeps coming from the PC.",

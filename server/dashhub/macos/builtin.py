@@ -312,6 +312,7 @@ def _close(name):
 
 class MacOS(PcIntegration, Capture, Plugin):
     id = "windows"
+    keywords = ["macOS"]
     name = "core.computer"
     icon = "monitor"
     description = "core.apps_volume_power_system_shortcuts_and"

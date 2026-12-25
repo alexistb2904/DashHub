@@ -165,6 +165,7 @@ class GameState(Plugin):
     description = "gamestate.description"
     icon = "gamepad"
     category = "games"
+    keywords = ["Counter-Strike 2", "CS2", "Dota 2", "League of Legends"]
     on_demand = True
     interval = 2
 

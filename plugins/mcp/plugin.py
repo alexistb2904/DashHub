@@ -175,6 +175,7 @@ def page_of(cfg, ref):
 
 class Mcp(Plugin):
     id = "mcp"
+    keywords = ["Claude", "Cursor"]
     opt_in = True
     name = "mcp.name"
     description = "mcp.description"

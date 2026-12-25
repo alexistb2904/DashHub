@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Обновления",
   "editor.ext_group_system": "Система",
   "editor.ext_group_relayed": "С ваших ПК",
+  "editor.ext_group_off": "Отключены",
   "editor.ext_from_pc": "С ПК",
   "editor.ext_runs_on": "Запущено на: {list}",
   "editor.ext_install_on_server": "Установите его на сервер, чтобы его плитки показывались на экранах сервера. Там оно остаётся выключенным, а данные по-прежнему идут с ПК.",

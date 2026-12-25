@@ -79,6 +79,7 @@ def stream_title(meta):
 
 class Radio(Plugin):
     id = "radio"
+    keywords = ["Radio Browser"]
     name = "radio.name"
     description = "radio.description"
     icon = "broadcast"

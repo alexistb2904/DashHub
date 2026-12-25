@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "업데이트",
   "editor.ext_group_system": "시스템",
   "editor.ext_group_relayed": "내 PC에서",
+  "editor.ext_group_off": "꺼짐",
   "editor.ext_from_pc": "PC에서",
   "editor.ext_runs_on": "{list}에서 실행 중",
   "editor.ext_install_on_server": "서버에 설치하면 서버 화면에 타일이 표시돼요. 서버에서는 꺼진 상태로 있고, 데이터는 계속 PC에서 와요.",

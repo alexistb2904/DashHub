@@ -441,7 +441,8 @@ class Host:
                           "actions": [{"do": f"{plugin.id}.{key}", **defaults}]}
                 if meta.get("iconOn"):
                     widget["iconOn"] = meta["iconOn"]
-                out.append({"label": meta["short"], "icon": icon, "kind": "button", "keywords": meta.get("keywords") or [], "widget": widget})
+                out.append({"label": meta["short"], "icon": icon, "kind": "button", "keywords": meta.get("keywords") or [], "widget": widget,
+                            **({"section": meta["section"]} if meta.get("section") else {})})
         out += [dict(p) for p in plugin.presets]
         for p in out:
             if any(a.get("do") in ASK_FIRST for a in p["widget"].get("actions") or []):
@@ -453,6 +454,8 @@ class Host:
         out = {**meta, "label": i18n.t(meta["label"], folder), "fields": [i18n.translate_field(f, folder) for f in meta["fields"]]}
         if meta.get("short"):
             out["short"] = i18n.t(meta["short"], folder)
+        if meta.get("section"):
+            out["section"] = i18n.t(meta["section"], folder)
         return out
 
     def _status(self, p):
@@ -503,7 +506,7 @@ class Host:
         widgets = [{"fields": [], **w} for w in meta.get("widgets") or []]
         presets = list(meta.get("presets") or [])
         entry = {"id": pid, "name": meta.get("name") or pid, "icon": meta.get("icon") or "puzzle", "description": meta.get("description") or "",
-                 "category": meta.get("category") or pid, "builtin": False, "enabled": True, "relayed": True, "machines": offer["machines"],
+                 "category": meta.get("category") or pid, "keywords": list(meta.get("keywords") or []), "builtin": False, "enabled": True, "relayed": True, "machines": offer["machines"],
                  "status": None, "status_level": None, "status_field": None, "version": meta.get("version"),
                  "actions": [], "controls": [], "widgets": widgets, "presets": presets,
                  "strings": i18n.catalog(loc) if loc else {}, "credits": [], "setup_help": None,
@@ -530,7 +533,7 @@ class Host:
             files = shown and p.folder and _first(served, p.folder)
             entry = {
                 "id": p.id, "name": i18n.t(p.name, loc), "icon": p.icon, "description": i18n.t(p.description, loc),
-                "category": p.category or p.id, "builtin": p.builtin, "system": p.builtin or p.system, "experimental": p.experimental, "enabled": on, "here": self.enabled(p), **self._status(p),
+                "category": p.category or p.id, "keywords": [i18n.t(k, loc) for k in p.keywords], "builtin": p.builtin, "system": p.builtin or p.system, "experimental": p.experimental, "enabled": on, "here": self.enabled(p), **self._status(p),
                 "version": market.installed_tag(p.folder) if installed else None,
                 "actions": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("action").items()] if on else [],
                 "controls": [{**self._meta(m, loc), "id": f"{p.id}.{k}"} for k, (m, _) in p.declared("control").items()] if on else [],

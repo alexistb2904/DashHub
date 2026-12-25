@@ -331,6 +331,7 @@ class CastListener:
 
 class GoogleHome(Plugin):
     id = "googlehome"
+    keywords = ["Nest", "Chromecast"]
     scope = "local"  # its sign-in sends the browser back to localhost, which a remote server never is
     opt_in = True
     always = True

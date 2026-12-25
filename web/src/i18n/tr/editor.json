@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Güncellemeler",
   "editor.ext_group_system": "Sistem",
   "editor.ext_group_relayed": "PC'lerinden",
+  "editor.ext_group_off": "Kapalı",
   "editor.ext_from_pc": "Bir PC'den",
   "editor.ext_runs_on": "Çalıştığı yer: {list}",
   "editor.ext_install_on_server": "Kutucukları sunucunun ekranlarında görünsün diye sunucuya yükle. Orada kapalı kalır ve verileri PC'den gelmeye devam eder.",

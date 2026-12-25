@@ -350,6 +350,7 @@ class Printer:
 
 class Printers(Plugin):
     id = "printers"
+    keywords = ["Bambu Lab", "Klipper", "OctoPrint", "Moonraker"]
     scope = "network"
     name = "printers.name"
     description = "printers.description"

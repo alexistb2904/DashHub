@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Pembaruan",
   "editor.ext_group_system": "Sistem",
   "editor.ext_group_relayed": "Dari PC Anda",
+  "editor.ext_group_off": "Nonaktif",
   "editor.ext_from_pc": "Dari PC",
   "editor.ext_runs_on": "Berjalan di {list}",
   "editor.ext_install_on_server": "Pasang di server agar ubinnya tampil di layar server. Di sana ia tetap mati, dan datanya tetap datang dari PC.",

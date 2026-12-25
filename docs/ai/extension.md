@@ -37,7 +37,8 @@ Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `d
 | `experimental` | `False` | Experimental tag in Extensions. New after 0.4.7 |
 | `settings`, `widgets`, `presets` | `()` | see below |
 | `extends` | `()` | other plugins' widget types allowed to run its actions |
-| `category`, `system` | `None`, `False` | library category, list with built-ins |
+| `category`, `system` | `None`, `False` | id of the plugin this one is a sub-category of, list with built-ins |
+| `keywords` | `()` | brands and products the searches find it with. `button`/`slider`/`preset`/`@action`/widgets take `keywords=` and `section=` (heading inside the category). New after 0.4.8 |
 | `private_storage` | `False` | block `storage.of(id)`. Set when storing tokens or history |
 | `private_state` | `False` | state never sent to remote screens |
 | `setup_help` | `None` | locale key shown when a widget is added |
@@ -103,11 +104,11 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 
 ## Actions, controls, presets
 
-`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=())`
+`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, guess=True, keywords=())`
 
 - Id `<plugin>.<id>`. Fields arrive as kwargs, give each a default. Prefer `async`.
-- `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `short`: library button. `hidden`: only own widgets.
-- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Raise: screen shows `"<label>: <msg>"`, write msg for users.
+- `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `guess=False`: lit only once the state says so, for a press that may be refused or needs a next step. `short`: library button. `hidden`: only own widgets.
+- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise: screen shows `"<label>: <msg>"`, write msg for users.
 
 `@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `server/dashhub/pc/integration.py`.
 

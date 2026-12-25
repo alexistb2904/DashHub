@@ -31,4 +31,12 @@ const city = rank("changer la ville", [{ name: "Ville", text: "Ville Météo" },
 assert.deepEqual(city.map((x) => x.name), ["Ville"], "words nothing has are dropped when nothing is left");
 assert.deepEqual(rank("changer la ville", [{ name: "Langue", text: "Langue" }]), [], "no word found stays empty");
 
+for (const q of ["openrgb", "open rgb", "OpenRGB", "open-rgb", "opnrgb", "openrbg", "open rgb profile"]) assert.ok(fuzzy(q, "Lights OpenRGB profile"), `${q} finds what covers OpenRGB`);
+assert.ok(fuzzy("homeassistant", "Home Assistant"), "a name written without its space");
+assert.equal(fuzzy("open zzz", "OpenRGB"), 0, "joining words still needs every one of them");
+
+const began = performance.now();
+assert.ok(fuzzy("light ".repeat(40), "Lights light"));
+assert.ok(performance.now() - began < 1000, "a pasted sentence never freezes the search");
+
 console.log("search ok");

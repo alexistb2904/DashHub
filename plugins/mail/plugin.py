@@ -169,6 +169,7 @@ def server(text):
 
 class Mail(Plugin):
     id = "mail"
+    keywords = ["Gmail", "Outlook", "iCloud", "Yahoo", "Fastmail"]
     scope = "network"
     name = "mail.name"
     description = "mail.description"

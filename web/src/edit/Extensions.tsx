@@ -1,3 +1,4 @@
+import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
@@ -8,7 +9,7 @@ import { AgentPlaces } from "./AgentPlaces";
 import { DiscordGuide } from "./DiscordGuide";
 import { ExtensionUpdate, updateCount, UpdatesPane } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
-import { groupByCategory, type Grouped } from "./groups";
+import { alphabetical, groupByCategory, type Grouped } from "./groups";
 import { loadSetup, setupView } from "./machines";
 import { Market } from "./Market";
 import { dialog, machineList, relayedOf } from "./model";
@@ -344,22 +345,28 @@ function OnCall({ p }: { p: PluginInfo }) {
 }
 
 type Group = Grouped<PluginInfo>;
-type Sections = { mine: Group[]; relayed: Group[]; system: Group[] };
+type Sections = { system: Group[]; mine: Group[]; relayed: Group[]; off: Group[] };
 
-const isSystem = (p: PluginInfo) => (p.builtin || p.system) && !relayedOf(p);
+// An extension that starts when a page uses it is not off, and one that failed to load stays in sight.
+const isOff = (p: PluginInfo) => !p.enabled && !p.load_error && !(p.on_call && !p.turned_off);
+const isOn = (g: Group) => !g.members.every(isOff);
+const byName = (groups: Group[]) => alphabetical(groups.map((g) => ({ g, name: g.head.name, off: !isOn(g) })), locale()).map((x) => x.g);
 
-const byName = (groups: Group[]) => groups.sort((a, b) => a.head.name.localeCompare(b.head.name, locale()));
-
-// One entry per category among the user's extensions and among those a PC shares. DashHub's own keep one entry each.
+// One entry per category, except for the built-in ones. The system ones come first and stay there when they are off, the others go to the end.
 function sections(list: PluginInfo[]): Sections {
+	const own = list.filter((p) => !relayedOf(p));
+	const builtin = own.filter((p) => p.builtin).map((p) => ({ id: p.id, head: p, members: [p] }));
+	const others = groupByCategory(own.filter((p) => !p.builtin));
+	const mine = byName(others.filter((g) => !g.head.system));
 	return {
-		mine: byName(groupByCategory(list.filter((p) => !isSystem(p) && !relayedOf(p)))),
+		system: byName([...builtin, ...others.filter((g) => g.head.system)]),
+		mine: mine.filter(isOn),
 		relayed: byName(groupByCategory(list.filter((p) => relayedOf(p)))),
-		system: byName(list.filter(isSystem).map((p) => ({ id: p.id, head: p, members: [p] }))),
+		off: mine.filter((g) => !isOn(g)),
 	};
 }
 
-const everyGroup = (s: Sections) => [...s.mine, ...s.relayed, ...s.system];
+const everyGroup = (s: Sections) => [...s.system, ...s.mine, ...s.relayed, ...s.off];
 const groupOf = (s: Sections, id?: string) => everyGroup(s).find((g) => g.members.some((p) => p.id === id));
 
 // A merged entry looks on while one of its extensions is, and carries the worst of their statuses.
@@ -410,22 +417,19 @@ function GroupDetail({ g, focus, server, onStore }: { g: Group; focus?: string; 
 	);
 }
 
-function Groups({ list: { mine, relayed, system }, row }: { list: Sections; row: (g: Group) => any }) {
+const HEADS = [["system", "editor.ext_group_system"], ["mine", "editor.ext_tab_installed"], ["relayed", "editor.ext_group_relayed"], ["off", "editor.ext_group_off"]] as const;
+
+function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
 	return (
 		<>
-			{mine.map(row)}
-			{relayed.length > 0 && (
-				<li class="ext-group">
-					<h4>{t("editor.ext_group_relayed")}</h4>
-				</li>
-			)}
-			{relayed.map(row)}
-			{system.length > 0 && (
-				<li class="ext-group">
-					<h4>{t("editor.ext_group_system")}</h4>
-				</li>
-			)}
-			{system.map(row)}
+			{HEADS.filter(([id]) => list[id].length).map(([id, label]) => (
+				<Fragment key={id}>
+					<li class="ext-group">
+						<h4>{t(label)}</h4>
+					</li>
+					{list[id].map(row)}
+				</Fragment>
+			))}
 		</>
 	);
 }
@@ -555,7 +559,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 	const updates = updateCount();
 	const searching = query.trim() !== "";
 	const scoreOf = (p: PluginInfo) =>
-		fuzzy(query, `${p.name} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name);
+		fuzzy(query, `${p.name} ${p.keywords?.join(" ") ?? ""} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name);
 	// A merged entry is found by any of its extensions, and opens on the one that matches best.
 	const hits = new Map<Group, { id: string; score: number }>();
 	if (searching)
@@ -564,7 +568,7 @@ export function Extensions({ onClose, install }: { onClose: () => void; install?
 			if (best.score > 0) hits.set(g, best);
 		}
 	const found = (groups: Group[]) => (searching ? groups.filter((g) => hits.has(g)).sort((a, b) => hits.get(b)!.score - hits.get(a)!.score) : groups);
-	const shown: Sections = { mine: found(all.mine), relayed: found(all.relayed), system: found(all.system) };
+	const shown: Sections = { system: found(all.system), mine: found(all.mine), relayed: found(all.relayed), off: found(all.off) };
 	const first = [...hits.values()].sort((a, b) => b.score - a.score)[0];
 	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => selectExtension(hits.get(g)?.id ?? g.head.id)} />;
 	const view = setupView.value;

@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Actualizaciones",
   "editor.ext_group_system": "Sistema",
   "editor.ext_group_relayed": "Desde tus PC",
+  "editor.ext_group_off": "Desactivadas",
   "editor.ext_from_pc": "Desde un PC",
   "editor.ext_runs_on": "Funciona en {list}",
   "editor.ext_install_on_server": "Instálala en el servidor para que sus mosaicos aparezcan en sus pantallas. Allí sigue apagada, y sus datos siguen llegando del PC.",

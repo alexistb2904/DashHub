@@ -151,6 +151,7 @@ def _launch(*cmd):
 
 class Linux(PcIntegration, Capture, Plugin):
     id = "windows"
+    keywords = ["Linux"]
     name = "core.computer"
     icon = "monitor"
     description = "core.apps_volume_power_system_shortcuts_and"

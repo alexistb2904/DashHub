@@ -201,6 +201,7 @@ class GameServers(Plugin):
     description = "gameservers.description"
     icon = "gamepad"
     category = "games"
+    keywords = ["Minecraft", "Steam"]
     on_demand = True
     interval = 30
     setup_help = "gameservers.servers_help"

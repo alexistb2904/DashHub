@@ -50,6 +50,7 @@ def summary(data):
 
 class Streamerbot(Plugin):
     id = "streamerbot"
+    keywords = ["Twitch", "YouTube", "Kick", "Ko-fi", "Streamlabs", "StreamElements", "Patreon"]
     opt_in = True
     name = "streamerbot.name"
     description = "streamerbot.description"

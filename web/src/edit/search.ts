@@ -32,13 +32,21 @@ function hit(token: Word, word: Word, typos: boolean) {
 
 export function fuzzy(query: string, text: string, typos = true) {
 	const pool = words(text);
-	let total = 0;
-	for (const token of words(query)) {
-		const best = Math.max(0, ...pool.map((w) => hit(token, w, typos)));
-		if (!best) return 0;
-		total += best;
-	}
-	return total;
+	const joined = pool.slice(1).map((w, i) => ({ bare: pool[i].bare + w.bare, first: pool[i].bare.length }));
+	const best = (token: Word) =>
+		Math.max(0, ...pool.map((w) => hit(token, w, typos)), joined.some((j) => token.bare.length > j.first && token.bare.length >= 5 && j.bare.startsWith(token.bare)) ? 2 : 0);
+	const tokens = words(query);
+	// The best total from token i on, or 0 when a token is found nowhere. "open rgb" also counts as "openrgb".
+	const seen: number[] = [];
+	const from = (i: number): number => (seen[i] ??= total(i));
+	const total = (i: number): number => {
+		if (i === tokens.length) return 0;
+		const next = tokens[i + 1];
+		const rest = (score: number, at: number) => (!score ? 0 : at === tokens.length ? score : from(at) && score + from(at));
+		const pair = next && tokens[i].bare.length + next.bare.length >= 5 ? best({ raw: tokens[i].raw + next.raw, bare: tokens[i].bare + next.bare }) : 0;
+		return Math.max(rest(best(tokens[i]), i + 1), rest(pair, i + 2));
+	};
+	return from(0);
 }
 
 /** Items found for the query, best first. A typo match only shows when nothing matches as typed, so "ville" finds the city and not "veille". Turned-off items come after the others of the same relevance, and a word nothing has is dropped when it would leave no result ("changer la ville"). */

@@ -74,6 +74,7 @@ class Soundboard(Plugin):
     id = "soundboard"
     name = "soundboard.name"
     category = "sound"
+    keywords = ["MyInstants"]
     system = True
     icon = "megaphone"
     interval = 5

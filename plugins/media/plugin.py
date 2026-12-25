@@ -246,6 +246,7 @@ def _first(items, key):
 
 class Media(Plugin):
     id = "media"
+    keywords = ["Spotify", "Apple Music"]
     opt_in = sys.platform == "darwin"
     name = "media.now_playing"
     icon = "music"

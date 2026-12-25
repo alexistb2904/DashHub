@@ -226,6 +226,7 @@ ADDRESS = field("target", "network.address", kind="remote", url="/p/network/targ
 
 class Network(Plugin):
     id = "network"
+    keywords = ["Wake-on-LAN", "Cloudflare"]
     scope = "network"
     system = True
     on_demand = True

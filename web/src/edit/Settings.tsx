@@ -125,7 +125,7 @@ export function settingEntries(mac: boolean): SettingEntry[] {
 			icon: p.icon,
 			plugin: p.id,
 			off: !p.enabled,
-			text: `${p.name} ${p.id} ${p.description ?? ""}`,
+			text: `${p.name} ${p.id} ${p.keywords?.join(" ") ?? ""} ${p.description ?? ""}`,
 		},
 		...(p.settings ?? [])
 			.filter((f) => f.label)

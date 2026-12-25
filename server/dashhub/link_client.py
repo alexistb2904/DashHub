@@ -41,8 +41,8 @@ MAX_COMMANDS = 30
 EXT_EVERY = 1.0
 PAGE_EVERY = 0.3
 PAGE_PLUGIN = ("id", "name", "icon", "category", "builtin", "enabled", "version", "actions", "controls", "widgets")
-EXT_WIDGET = ("type", "label", "icon", "w", "h", "fields", "needs", "keywords", "may")
-EXT_PRESET = ("label", "icon", "kind", "keywords", "widget")
+EXT_WIDGET = ("type", "label", "icon", "w", "h", "fields", "needs", "keywords", "section", "may")
+EXT_PRESET = ("label", "icon", "kind", "keywords", "section", "widget")
 
 
 def parse_link(text):
@@ -737,7 +737,8 @@ class LinkClient:
                 widgets = (i18n.translate_widget(w, loc) for w in p.widgets)
                 presets = (i18n.translate_widget(x, loc) for x in Host._presets(p))
                 out.append({"id": p.id, "version": market.installed_tag(p.folder) if p.folder else None, "name": i18n.t(p.name, loc),
-                            "icon": p.icon, "description": i18n.t(p.description, loc), "category": p.category or p.id, "missing": p.missing_settings(),
+                            "icon": p.icon, "description": i18n.t(p.description, loc), "category": p.category or p.id,
+                            "keywords": [i18n.t(k, loc) for k in p.keywords], "missing": p.missing_settings(),
                             "widgets": [{k: w[k] for k in EXT_WIDGET if k in w} for w in widgets],
                             "presets": [{k: x[k] for k in EXT_PRESET if k in x} for x in presets]})
             return out

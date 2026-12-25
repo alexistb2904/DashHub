@@ -112,6 +112,7 @@ def slot(n, designs):
 
 class SimRacing(Plugin):
     id = "simracing"
+    keywords = ["F1", "Assetto Corsa", "iRacing", "Forza Horizon", "Forza Motorsport", "Assetto Corsa Competizione", "Le Mans Ultimate", "BeamNG.drive", "Assetto Corsa EVO", "Assetto Corsa Rally", "Automobilista 2", "RaceRoom", "DiRT Rally 2.0", "Project CARS 2"]
     name = "simracing.name"
     description = "simracing.description"
     icon = "steering"

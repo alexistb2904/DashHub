@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Aggiornamenti",
   "editor.ext_group_system": "Sistema",
   "editor.ext_group_relayed": "Dai tuoi PC",
+  "editor.ext_group_off": "Disattivate",
   "editor.ext_from_pc": "Da un PC",
   "editor.ext_runs_on": "Gira su {list}",
   "editor.ext_install_on_server": "Installala sul server perché i suoi riquadri compaiano sui suoi schermi. Lì resta spenta, e i suoi dati continuano ad arrivare dal PC.",

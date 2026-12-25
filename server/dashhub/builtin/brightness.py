@@ -233,6 +233,7 @@ class Brightness(Plugin):
     name = "core.brightness"
     description = "core.brightness_description"
     category = "windows"
+    keywords = ["DDC/CI"]
     icon = "sun"
     interval = 45
     on_demand = shown_only = True

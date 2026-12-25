@@ -85,6 +85,7 @@ def signature(slot, config):
 
 class Nas(Plugin):
     id = "nas"
+    keywords = ["Synology", "TrueNAS", "Unraid"]
     scope = "network"
     name = "nas.name"
     description = "nas.description"

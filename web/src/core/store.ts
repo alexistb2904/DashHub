@@ -128,7 +128,12 @@ export type Meta = {
 	fields: Field[];
 	icon?: string;
 	active?: string;
+	keywords?: string[];
+	/** Subcategory of its extension it is listed under. */
+	section?: string;
 	select?: boolean;
+	/** `false`: the button waits for the PC instead of lighting at once. */
+	guess?: boolean;
 	value?: string;
 	muted?: string;
 	tap?: string;
@@ -136,14 +141,16 @@ export type Meta = {
 	short?: string;
 	hidden?: boolean;
 };
-export type Preset = { label: string; icon: string; kind: "button" | "slider" | "widget"; hidden?: boolean; keywords?: string[]; widget: Record<string, any> };
-export type WidgetMeta = { type: string; label: string; icon: string; w: number; h: number; fields: Field[]; needs?: string[]; keywords?: string[] };
+export type Preset = { label: string; icon: string; kind: "button" | "slider" | "widget"; hidden?: boolean; keywords?: string[]; section?: string; widget: Record<string, any> };
+export type WidgetMeta = { type: string; label: string; icon: string; w: number; h: number; fields: Field[]; needs?: string[]; keywords?: string[]; section?: string };
 export type PluginInfo = {
 	id: string;
 	name: string;
 	icon: string;
 	description: string;
 	category: string;
+	/** Names it is looked up by, such as the products it covers. */
+	keywords?: string[];
 	builtin: boolean;
 	system?: boolean;
 	experimental?: boolean;

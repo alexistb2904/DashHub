@@ -7,6 +7,7 @@ import { paths, resolve } from "../core/logic";
 import { actionMeta, api, controlMeta, deck, editingServer, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../widgets/labels";
 import { editorPlugins } from "./catalog";
+import { alphabetical } from "./groups";
 import { CodeField } from "./Code";
 import { DevicesField } from "./DevicesField";
 import { GameEditField } from "./GameEditor";
@@ -1970,7 +1971,7 @@ function PhotosField({ id, value, set }: { id: string; value: string[]; set: (v:
 
 function ControlField({ value, values, onChange }: { value: string; values: Values; onChange: Change }) {
 	const meta = controlMeta.value.get(value);
-	const options = editorPlugins.value.flatMap((p) => p.controls.map((c) => ({ value: c.id, label: c.label, group: p.name, icon: c.icon ?? p.icon })));
+	const options = alphabetical(editorPlugins.value, locale()).flatMap((p) => p.controls.map((c) => ({ value: c.id, label: c.label, group: p.name, icon: c.icon ?? p.icon })));
 	return (
 		<>
 			<div class="field">

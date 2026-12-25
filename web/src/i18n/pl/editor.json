@@ -463,6 +463,7 @@
   "editor.ext_tab_updates": "Aktualizacje",
   "editor.ext_group_system": "System",
   "editor.ext_group_relayed": "Z twoich komputerów",
+  "editor.ext_group_off": "Wyłączone",
   "editor.ext_from_pc": "Z komputera",
   "editor.ext_runs_on": "Uruchomione na: {list}",
   "editor.ext_install_on_server": "Zainstaluj je na serwerze, aby jego kafelki pojawiały się na ekranach serwera. Tam pozostaje wyłączone, a dane nadal pochodzą z komputera.",

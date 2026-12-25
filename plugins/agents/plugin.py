@@ -163,6 +163,7 @@ def what(event):
 
 class Agents(Plugin):
     id = "agents"
+    keywords = ["Claude", "Codex", "Copilot", "Cursor", "Gemini", "Antigravity", "OpenCode", "Grok", "Qwen", "Kiro", "Kimi", "Cline", "Amp", "Droid", "Mistral Vibe", "Auggie", "Hermes", "Muse", "ZCode", "WorkBuddy"]
     NAMES = NAMES
     name = "agents.ai_agents"
     icon = "bot"

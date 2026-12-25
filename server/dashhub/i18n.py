@@ -139,7 +139,7 @@ def translate_field(f, folder=None):
 
 
 def translate_widget(w, folder=None):
-    out = {k: (t(v, folder) if k in ("label", "text") else v) for k, v in w.items()}
+    out = {k: (t(v, folder) if k in ("label", "text", "section") else v) for k, v in w.items()}
     if "fields" in w:
         out["fields"] = [translate_field(x, folder) for x in w["fields"]]
     if "widget" in w:
