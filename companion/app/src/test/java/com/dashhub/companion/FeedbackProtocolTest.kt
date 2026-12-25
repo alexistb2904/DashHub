@@ -26,6 +26,17 @@ class FeedbackProtocolTest {
         assertTrue(FeedbackProtocol.summaries(listOf(ticket.copy(id = 41)), data).isEmpty())
     }
 
+    @Test fun aConversationKeepsBothSidesAndItsState() {
+        val replies = JSONArray().put(JSONObject().put("text", "Open settings"))
+            .put(JSONObject().put("text", "Which one?").put("mine", true))
+        val open = summary().put("status", "open").put("open", true)
+        val data = JSONObject().put("tickets", JSONArray().put(open)).put("replies", replies)
+        val thread = FeedbackProtocol.thread(ticket, data)!!
+        assertEquals(listOf(false, true), thread.replies.map { it.mine })
+        assertTrue(thread.open && thread.waiting)
+        assertFalse(FeedbackProtocol.summaries(listOf(ticket), JSONObject().put("tickets", JSONArray().put(summary()))).single().open)
+    }
+
     @Test fun onlySafeLinksAndInlineWebpAreOffered() {
         val reply = JSONObject().put("text", "Use https://dashhub.alexistb.com/docs/android.")
             .put("links", JSONArray(listOf("javascript:alert(1)", "https://info:pass@example.com/", "https://example.com/help")))

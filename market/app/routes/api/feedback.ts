@@ -7,7 +7,8 @@ import { env } from "../../../server/env";
 import type { Route } from "./+types/feedback";
 
 const DAY = 86_400_000;
-const PER_ADDRESS = 3;
+const HOUR = 3_600_000;
+const PER_ADDRESS = 5;
 const EVERYONE = 200;
 
 const reply = (status: number, error?: string) => Response.json(error ? { error } : { ok: true }, { status, headers: { "cache-control": "no-store" } });
@@ -20,7 +21,7 @@ export async function action({ request }: Route.ActionArgs) {
 	// The app posts from the PC, never from a page: a browser that sends an origin is some other site using its visitors.
 	if (request.headers.get("origin")) return reply(403, "forbidden");
 	if (Number(request.headers.get("content-length") ?? 0) > 16 * 1024) return reply(413, "too_large");
-	if (limited(request, "feedback", PER_ADDRESS, DAY)) return tooMany();
+	if (limited(request, "feedback", PER_ADDRESS, HOUR)) return tooMany();
 	const input = await boundedJson(request, 16 * 1024);
 	const feedback = parseFeedback(input);
 	if (!feedback) return reply(400, "invalid");

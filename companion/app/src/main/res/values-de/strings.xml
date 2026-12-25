@@ -172,7 +172,14 @@
     <string name="feedback_waiting">Wartet auf eine Antwort</string>
     <string name="feedback_available">Bereits verfügbar</string>
     <string name="feedback_image">Bild vom DashHub-Team</string>
-    <string name="feedback_talk">Hier geht es um kurzes Feedback, deshalb gibt es kein Antwortfeld. Wenn du darüber reden möchtest, schau gern auf Discord oder Reddit vorbei.</string>
+    <string name="feedback_talk">Möchtest du lieber darüber plaudern? Schau gern auf Discord oder Reddit vorbei.</string>
+    <string name="feedback_reply_label">Deine Antwort</string>
+    <string name="feedback_closed">Geschlossen</string>
+    <string name="feedback_closed_hint">Diese Unterhaltung ist geschlossen. Wenn du noch etwas sagen möchtest, sende ein neues Feedback.</string>
+    <string name="feedback_closes">Diese Unterhaltung wird am %1$s geschlossen, wenn du nicht antwortest.</string>
+    <string name="feedback_too_many_replies">Du hast schon viele Antworten gesendet. Versuche es in einer Stunde wieder.</string>
+    <string name="feedback_reply_not_sent">Deine Antwort konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="feedback_reply_send">Senden</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">Deine Nachricht</string>
     <string name="feedback_sent_with_inbox">Gesendet. Antworten erscheinen unter Mein Feedback.</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Dein Vorschlag</string>
     <string name="suggestion_send">Vorschlag senden</string>
     <string name="suggestion_sent">Danke für deinen Vorschlag!</string>
-    <string name="suggestion_rate_limit">Du hast heute schon mehrere Vorschläge gesendet. Versuche es morgen wieder.</string>
+    <string name="suggestion_rate_limit">Du hast mehrere Vorschläge gesendet. Versuche es in einer Stunde wieder.</string>
     <string name="suggestion_error">Dein Vorschlag konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="external_charge_options">Externes Laden (experimentell)</string>
     <string name="external_charge_options_hint">Optionale direkte lokale Steuerung einer Shelly-Steckdose (Gen2+). Verursacht zusätzliche Ladezyklen. Erfordert einen unabhängigen Timer zum automatischen Einschalten.</string>

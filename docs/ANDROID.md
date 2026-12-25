@@ -132,4 +132,4 @@ Open Android battery settings from Companion. Samsung, Pixel, Lenovo, ASUS and S
 
 ## Suggestions
 
-In **About → Suggestions**, send feedback or read replies in **My feedback**. The app sends your message, Companion version, language and Android version only when you tap Send. The site stores a private ticket and can notify the team in Discord. Only this installation can read the reply, with no account or PC pairing required. Tickets expire after 90 days. Failed sends keep your draft, and feedback from older versions won't appear retroactively.
+In **About → Suggestions**, send feedback, read replies and write back in **My feedback**. The app sends your message, Companion version, language and Android version only when you tap Send. The site stores a private ticket and can notify the team in Discord. Only this installation can read the conversation, with no account or PC pairing required. A ticket closes five days after the last DashHub reply if you don't write back, and is deleted after 90 days. Failed sends keep your draft, and feedback from older versions won't appear retroactively.

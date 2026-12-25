@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
 import { paths, resolve } from "../core/logic";
-import { actionMeta, api, controlMeta, deck, editingServer, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
+import { actionMeta, api, controlMeta, deck, editingServer, enabledPlugins, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../widgets/labels";
 import { editorPlugins } from "./catalog";
 import { alphabetical } from "./groups";
@@ -915,8 +915,10 @@ export function useRemote(field: Field, values: Values) {
 	const [options, setOptions] = useState<Option[] | null>(null);
 	const [error, setError] = useState("");
 	const q = typed.trim();
+	const owner = plugins.value.find((p) => field.url?.startsWith(`/p/${p.id}/`));
+	const off = owner && !enabledPlugins.value.has(owner.id) ? t("automate.ext_off", { name: owner.name }) : undefined;
 	const url =
-		searching && sent.length < min ? null : (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(searching && key === "query" ? sent : (values[key] ?? "")));
+		off || (searching && sent.length < min) ? null : (field.url ?? "").replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(searching && key === "query" ? sent : (values[key] ?? "")));
 	useEffect(() => {
 		const timer = setTimeout(() => setSent(q), q ? wait : 0);
 		return () => clearTimeout(timer);
@@ -938,15 +940,15 @@ export function useRemote(field: Field, values: Values) {
 	}, [url]);
 	const waiting = searching && q !== sent;
 	const short = searching && q.length < min;
-	const loading = !short && (waiting || options === null);
+	const loading = !off && !short && (waiting || options === null);
 	const blocked = [...(field.url ?? "").matchAll(/\{(\w+)\}/g)].some(([, key]) => key !== "query" && !values[key]);
 	return {
-		empty: !searching && !loading && !(options ?? []).length ? t(blocked ? "editor.choose_above_first" : "editor.nothing_to_choose_yet") : undefined,
+		empty: off ?? (!searching && !loading && !(options ?? []).length ? t(blocked ? "editor.choose_above_first" : "editor.nothing_to_choose_yet") : undefined),
 		options: waiting ? [] : (options ?? []),
 		loading,
 		searching,
 		error,
-		note: error || (short ? t("editor.type_to_search", { n: min }) : searching ? t("editor.nothing_matches_query", { query: q }) : undefined),
+		note: off || error || (short ? t("editor.type_to_search", { n: min }) : searching ? t("editor.nothing_matches_query", { query: q }) : undefined),
 		onQuery: searching ? setTyped : undefined,
 	};
 }

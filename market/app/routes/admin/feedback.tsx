@@ -1,8 +1,8 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { useEffect, useRef } from "react";
 import { data, Form, Link, useNavigation } from "react-router";
 import { db, feedbackTickets } from "../../../server/db";
-import { activeFeedback, addFeedbackReply, getReplies } from "../../../server/feedback-store";
+import { activeFeedback, addFeedbackReply, getReplies, openFeedback } from "../../../server/feedback-store";
 import { boundedBody, feedbackImage, MAX_IMAGES, MAX_REPLIES, MAX_UPLOAD_IMAGE, QUESTION, replyParts } from "../../../server/feedback-content";
 import { env } from "../../../server/env";
 import { requireOwner } from "../../../server/webhooks";
@@ -11,13 +11,22 @@ import { Icon } from "../../components/Icon";
 import type { Route } from "./+types/feedback";
 
 const ITEMS = 40;
-const VIEWS = { open: "To answer", notes: "Just feedback", answered: "Answered", all: "All" } as const;
+const VIEWS = { open: "To answer", notes: "Just feedback", answered: "Answered", closed: "Closed", all: "All" } as const;
 type View = keyof typeof VIEWS;
 const statuses = ["replied", "already_available"] as const;
 const ticketId = (value: string | null) => value && /^\d{1,9}$/.test(value) ? Number(value) : 0;
 const noStore = { "cache-control": "private, no-store" };
 const question = sql<boolean>`${feedbackTickets.message} ~* ${QUESTION}`;
-const readable = { question, id: feedbackTickets.id, text: feedbackTickets.message, info: feedbackTickets.info, status: feedbackTickets.status,
+const waiting = eq(feedbackTickets.status, "open");
+const VIEW_FILTERS = {
+	open: sql`${waiting} and (${feedbackTickets.replyCount} > 0 or ${question})`,
+	notes: sql`${waiting} and ${feedbackTickets.replyCount} = 0 and not ${question}`,
+	answered: sql`not ${waiting} and ${openFeedback}`,
+	closed: sql`not ${waiting} and not ${openFeedback}`,
+	all: sql`true`,
+};
+const total = (view: View) => sql<number>`count(*) filter (where ${VIEW_FILTERS[view]})::int`;
+const readable = { question, open: openFeedback, closesAt: feedbackTickets.closesAt, id: feedbackTickets.id, text: feedbackTickets.message, info: feedbackTickets.info, status: feedbackTickets.status,
 	count: feedbackTickets.replyCount, date: feedbackTickets.createdAt };
 
 export const meta = () => [{ title: "App feedback · DashHub Admin" }, { name: "robots", content: "noindex, nofollow" }];
@@ -27,17 +36,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const query = new URL(request.url).searchParams;
 	const id = ticketId(query.get("id"));
 	const view = (Object.keys(VIEWS) as View[]).find((value) => value === query.get("view")) ?? "open";
-	const [counts] = await db.select({
-		open: sql<number>`count(*) filter (where ${feedbackTickets.replyCount} = 0 and ${question})::int`,
-		notes: sql<number>`count(*) filter (where ${feedbackTickets.replyCount} = 0 and not ${question})::int`,
-		all: sql<number>`count(*)::int`,
-	}).from(feedbackTickets).where(activeFeedback());
-	const totals = { ...counts, answered: counts.all - counts.open - counts.notes };
+	const [totals] = await db.select({ open: total("open"), notes: total("notes"), answered: total("answered"), closed: total("closed"), all: total("all") })
+		.from(feedbackTickets).where(activeFeedback());
 	const pages = Math.max(1, Math.ceil(totals[view] / ITEMS));
 	const page = Math.min(pages, Math.max(1, ticketId(query.get("page"))));
-	const unanswered = eq(feedbackTickets.replyCount, 0);
-	const wanted = { open: and(unanswered, question), notes: and(unanswered, sql`not ${question}`), answered: gt(feedbackTickets.replyCount, 0), all: undefined }[view];
-	const rows = await db.select(readable).from(feedbackTickets).where(and(activeFeedback(), wanted))
+	const rows = await db.select(readable).from(feedbackTickets).where(and(activeFeedback(), VIEW_FILTERS[view]))
 		.orderBy(desc(feedbackTickets.id)).offset((page - 1) * ITEMS).limit(ITEMS);
 	const [ticket] = id ? await db.select(readable).from(feedbackTickets).where(and(eq(feedbackTickets.id, id), activeFeedback())).limit(1) : [];
 	const replies = ticket ? await getReplies(ticket.id) : [];
@@ -48,6 +51,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
 	return { "cache-control": loaderHeaders.get("cache-control") ?? "private, no-store" };
 }
+
+type Ticket = { status: string; count: number; question: boolean; open: boolean };
+const stateOf = (t: Ticket) => t.status === "open" ? (t.count ? "New message" : t.question ? "To answer" : "Just feedback")
+	: !t.open ? "Closed" : t.status === "already_available" ? "Already available" : "Replied";
 
 type Result = { ok?: boolean; error?: string };
 
@@ -71,7 +78,7 @@ export async function action({ request }: Route.ActionArgs) {
 	if (!parts.text && !parts.links.length && !files.length) return fail("Write a reply or attach a link or image.");
 	const images = await Promise.all(files.map(feedbackImage));
 	if (images.some((image) => image === null)) return fail("Use still PNG, JPEG or WebP images no larger than 2 MB each.");
-	if (!await addFeedbackReply(id, parts.text, parts.links, images as string[], status)) return fail("The ticket expired or reached its reply limit.", 409);
+	if (!await addFeedbackReply(id, parts.text, parts.links, images as string[], status)) return fail(files.length ? "The ticket expired, or reached its limit of replies or images." : "The ticket expired or reached its reply limit.", 409);
 	return data<Result>({ ok: true }, { headers: noStore });
 }
 
@@ -92,7 +99,7 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 	const to = (change: Record<string, string | number | undefined>) => link("/admin/feedback", current, change);
 	const t = d.ticket;
 	return <>
-		<Head title="App feedback" sub="Replies appear only in the DashHub installation that sent the suggestion. Tickets expire after 90 days." />
+		<Head title="App feedback" sub="Only the DashHub installation that sent the suggestion can read your replies and write back. A ticket closes five days after your last reply, and everything is deleted after 90 days." />
 		<div className="filters">
 			<Tabs label="Show" items={(Object.keys(VIEWS) as View[]).map((view) => ({
 				label: VIEWS[view], count: d.totals[view], current: d.view === view,
@@ -106,14 +113,15 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 						<span className="text">{row.text}</span>
 						<small>
 							<span>#{row.id} · <Ago at={row.date} /></span>
-							{row.count ? <span className="state"><Icon name="check" size={14} />{n(row.count)} {row.count === 1 ? "reply" : "replies"}</span>
-								: d.view === "all" && <span className={row.question ? "state open" : "state"}>{row.question ? "To answer" : "Just feedback"}</span>}
+							{row.status !== "open" ? <span className="state"><Icon name="check" size={14} />{d.view === "all" && !row.open ? "Closed" : `${n(row.count)} ${row.count === 1 ? "reply" : "replies"}`}</span>
+								: (row.count > 0 || d.view === "all") && <span className={row.count || row.question ? "state open" : "state"}>{stateOf(row)}</span>}
 						</small>
 					</Link>
 				</li>)}</ul> : <p className="a-empty">
 					<strong>{d.view === "open" ? "Nothing left to answer." : "No feedback here."}</strong>
-					{d.view === "answered" ? "Tickets move here after your first reply."
-						: d.view === "open" ? "Questions and requests sent from the app show up here."
+					{d.view === "answered" ? "Tickets stay here for five days after your reply, then close."
+						: d.view === "closed" ? "Tickets close five days after your last reply if nobody writes back."
+						: d.view === "open" ? "Questions, requests and new messages on a ticket show up here."
 						: d.view === "notes" ? "Thanks and kind words show up here." : "Suggestions sent from the app will show up here."}
 				</p>}
 				{d.rows.length > 0 && <Pager page={d.page} pages={d.pages} total={d.totals[d.view]} href={(page) => to({ page })} noun={["ticket", "tickets"]} />}
@@ -125,17 +133,18 @@ export default function AppFeedback({ loaderData: d, actionData }: Route.Compone
 					: <><strong>No ticket open.</strong>Pick a suggestion to read it and answer.</>}</p> : <>
 					<header className="inbox-head">
 						<h2>Feedback #{t.id}</h2>
-						<span className="tag">{t.count === 0 ? (t.question ? "To answer" : "Just feedback") : t.status === "already_available" ? "Already available" : "Replied"}</span>
+						<span className="tag">{stateOf(t)}</span>
 						<p className="hint"><Ago at={t.date} /> · {t.info.join(" · ")}</p>
 					</header>
 					<p className="inbox-message">{t.text}</p>
-					{d.replies.map((reply) => <article className="inbox-reply" key={reply.id}>
-						<p className="hint">Your reply · <Ago at={reply.createdAt} /></p>
+					{d.replies.map((reply) => <article className={`inbox-reply${reply.mine ? " theirs" : ""}`} key={reply.id}>
+						<p className="hint">{reply.mine ? "Their message" : "Your reply"} · <Ago at={reply.createdAt} /></p>
 						{reply.text && <p className="inbox-message">{reply.text}</p>}
 						{reply.links.map((url) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">{url}</a>)}
 						{reply.images.length > 0 && <div className="images">{reply.images.map((image, index) => <img key={index} src={`data:image/webp;base64,${image}`} alt="Reply attachment" height={160} loading="lazy" decoding="async" />)}</div>}
 					</article>)}
 					{actionData?.ok && <p className="inbox-saved" role="status" ref={saved}><Icon name="check" size={18} />Reply saved. It will appear in the app.</p>}
+					{t.status !== "open" && <p className="hint inbox-limit">{t.open ? <>Closes on {new Date(t.closesAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })} if they don't write back.</> : "Closed. A new reply reopens it for five days."}</p>}
 					{d.canReply ? <Form className="decide" method="post" encType="multipart/form-data" preventScrollReset key={`${t.id}-${t.count}`}>
 						<input type="hidden" name="id" value={t.id} />
 						<label className="field"><span>{t.count ? "Add another reply" : "Reply"}</span><textarea name="text" rows={5} maxLength={4000} placeholder="Tell them what to do next, or where the feature already is." /></label>

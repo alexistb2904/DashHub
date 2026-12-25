@@ -172,7 +172,14 @@
     <string name="feedback_waiting">En attente d’une réponse</string>
     <string name="feedback_available">Déjà disponible</string>
     <string name="feedback_image">Image de l’équipe DashHub</string>
-    <string name="feedback_talk">Ici, c’est pour les petits retours rapides, il n’y a donc pas de champ pour répondre. Si tu veux en discuter, passe nous voir sur Discord ou Reddit.</string>
+    <string name="feedback_talk">Tu préfères en discuter ? Passe nous voir sur Discord ou Reddit.</string>
+    <string name="feedback_reply_label">Ta réponse</string>
+    <string name="feedback_closed">Fermé</string>
+    <string name="feedback_closed_hint">Cette conversation est fermée. Si tu as autre chose à dire, envoie un nouveau feedback.</string>
+    <string name="feedback_closes">Cette conversation se ferme le %1$s si tu ne réponds pas.</string>
+    <string name="feedback_too_many_replies">Tu as envoyé beaucoup de réponses. Réessaie dans une heure.</string>
+    <string name="feedback_reply_not_sent">Ta réponse n’a pas pu être envoyée. Vérifie ta connexion et réessaie.</string>
+    <string name="feedback_reply_send">Envoyer</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">Ton message</string>
     <string name="feedback_sent_with_inbox">Envoyé. Les réponses apparaîtront dans Mes feedbacks.</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Votre suggestion</string>
     <string name="suggestion_send">Envoyer</string>
     <string name="suggestion_sent">Merci pour votre suggestion !</string>
-    <string name="suggestion_rate_limit">Vous avez envoyé plusieurs suggestions aujourd’hui. Réessayez demain.</string>
+    <string name="suggestion_rate_limit">Tu as envoyé plusieurs suggestions. Réessaie dans une heure.</string>
     <string name="suggestion_error">Impossible d’envoyer la suggestion. Vérifiez votre connexion et réessayez.</string>
     <string name="external_charge_options">Recharge externe (expérimental)</string>
     <string name="external_charge_options_hint">Contrôle local facultatif d’une prise Shelly Gen2+. Ajoute des cycles de batterie. Nécessite un retour automatique indépendant.</string>

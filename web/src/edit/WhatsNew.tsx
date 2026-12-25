@@ -4,11 +4,10 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Logo } from "../core/logo";
 import { api } from "../core/store";
-import { DISCORD, FeedbackInbox, refreshFeedback } from "./FeedbackInbox";
+import { DISCORD, FeedbackInbox, MAX_MESSAGE, refreshFeedback } from "./FeedbackInbox";
 import { Group, Modal, Setting } from "./ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
-const MAX = 1000;
 const REPO = "https://github.com/alexistb2904/DashHub";
 
 type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; url: string };
@@ -75,7 +74,7 @@ export function Suggest() {
 		<form class="wn-form" onSubmit={send}>
 			<label class="field">
 				<span class="label">{t("updates.suggest_label")}</span>
-				<textarea rows={4} maxLength={MAX} value={text} placeholder={t("updates.suggest_placeholder")} onInput={(e) => setText(e.currentTarget.value)} />
+				<textarea rows={4} maxLength={MAX_MESSAGE} value={text} placeholder={t("updates.suggest_placeholder")} onInput={(e) => setText(e.currentTarget.value)} />
 			</label>
 			<p class="hint">{t("updates.suggest_hint")} {t("updates.feedback_privacy")}</p>
 			{error && (

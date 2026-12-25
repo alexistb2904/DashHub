@@ -172,7 +172,14 @@
     <string name="feedback_waiting">Ожидает ответа</string>
     <string name="feedback_available">Уже доступно</string>
     <string name="feedback_image">Изображение от команды DashHub</string>
-    <string name="feedback_talk">Здесь можно оставить короткий отзыв, поэтому поля для ответа нет. Если хочется обсудить подробнее, заглядывайте в Discord или на Reddit.</string>
+    <string name="feedback_talk">Хотите обсудить это в чате? Заглядывайте в Discord или на Reddit.</string>
+    <string name="feedback_reply_label">Ваш ответ</string>
+    <string name="feedback_closed">Закрыто</string>
+    <string name="feedback_closed_hint">Этот разговор закрыт. Если хотите что-то добавить, отправьте новый отзыв.</string>
+    <string name="feedback_closes">Этот разговор закроется %1$s, если вы не ответите.</string>
+    <string name="feedback_too_many_replies">Вы отправили много ответов. Попробуйте снова через час.</string>
+    <string name="feedback_reply_not_sent">Не удалось отправить ответ. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="feedback_reply_send">Отправить</string>
     <string name="feedback_number">Отзыв %1$d</string>
     <string name="feedback_yours">Ваше сообщение</string>
     <string name="feedback_sent_with_inbox">Отправлено. Ответы появятся в разделе «Мои отзывы».</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Ваше предложение</string>
     <string name="suggestion_send">Отправить предложение</string>
     <string name="suggestion_sent">Спасибо за предложение!</string>
-    <string name="suggestion_rate_limit">Сегодня вы уже отправили несколько предложений. Повторите попытку завтра.</string>
+    <string name="suggestion_rate_limit">Вы отправили несколько предложений. Попробуйте снова через час.</string>
     <string name="suggestion_error">Не удалось отправить предложение. Проверьте подключение и повторите попытку.</string>
     <string name="external_charge_options">Внешняя зарядка (экспериментально)</string>
     <string name="external_charge_options_hint">Необязательное прямое локальное управление розеткой Shelly Gen2+. Добавляет циклы батареи. Нужен независимый таймер автовключения.</string>

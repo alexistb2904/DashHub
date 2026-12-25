@@ -206,8 +206,7 @@ async def whats_new_seen(req):
     return web.json_response({"ok": True})
 
 
-@routes.post("/api/admin/feedback")
-async def send_feedback(req):
+async def _feedback_text(req):
     try:
         body = await req.json()
     except ValueError:
@@ -215,6 +214,12 @@ async def send_feedback(req):
     text = body["text"].strip() if isinstance(body, dict) and isinstance(body.get("text"), str) else ""
     if not text or len(text) > whatsnew.MAX_FEEDBACK:
         raise web.HTTPBadRequest()
+    return body, text
+
+
+@routes.post("/api/admin/feedback")
+async def send_feedback(req):
+    body, text = await _feedback_text(req)
     web_engine = body.get("web")
     payload = {"text": text, "version": _version(req.app), "os": sys.platform, "lang": i18n.current(), **whatsnew.system()}
     if isinstance(web_engine, str) and web_engine:
@@ -250,6 +255,22 @@ async def feedback_thread(req):
     if result is None:
         raise web.HTTPNotFound(headers=FEEDBACK_HEADERS)
     return web.json_response(result, headers=FEEDBACK_HEADERS)
+
+
+@routes.post(r"/api/admin/feedback/{ticket:\d{1,9}}")
+async def feedback_answer(req):
+    _, text = await _feedback_text(req)
+    try:
+        status = await feedback.answer(int(req.match_info["ticket"]), text)
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        status = 0
+    if status == 409:
+        raise web.HTTPConflict(text=i18n.t("core.feedback_closed"))
+    if status == 429:
+        raise web.HTTPTooManyRequests(text=i18n.t("core.feedback_too_many_replies"))
+    if status != 200:
+        raise web.HTTPBadGateway(text=i18n.t("core.feedback_reply_not_sent"))
+    return web.json_response({"ok": True})
 
 
 @routes.get("/api/admin/settings")

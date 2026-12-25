@@ -286,12 +286,14 @@ export const feedbackTickets = pgTable("feedback_tickets", {
 	status: text("status").notNull().default("open"),
 	replyCount: integer("reply_count").notNull().default(0),
 	createdAt: stamp("created_at").notNull().defaultNow(),
+	closesAt: stamp("closes_at").notNull().default(sql`now() + interval '30 days'`),
 	expiresAt: stamp("expires_at").notNull().default(sql`now() + interval '90 days'`),
 }, (t) => [index("feedback_expiry_idx").on(t.expiresAt)]);
 
 export const feedbackReplies = pgTable("feedback_replies", {
 	id: serial("id").primaryKey(),
 	ticketId: integer("ticket_id").notNull().references(() => feedbackTickets.id, { onDelete: "cascade" }),
+	mine: boolean("mine").notNull().default(false),
 	message: text("message").notNull(),
 	links: text("links").array().notNull().default([]),
 	images: text("images").array().notNull().default([]),

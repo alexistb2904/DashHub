@@ -83,6 +83,7 @@ export default [
 	route("api/v1/updates", "routes/api/updates.ts"),
 	route("api/v1/feedback", "routes/api/feedback.ts"),
 	route("api/v1/feedback/inbox", "routes/api/feedback-inbox.ts"),
+	route("api/v1/feedback/reply", "routes/api/feedback-reply.ts"),
 	route("api/v1/extensions/:slug", "routes/api/extension.ts"),
 	route("api/v1/extensions/:slug/download/:tag", "routes/api/download.ts"),
 	route("api/v1/shares", "routes/api/shares.ts"),

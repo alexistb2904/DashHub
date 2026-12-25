@@ -56,6 +56,13 @@ internal object SuggestionClient {
         return FeedbackProtocol.thread(row, inboxRequest(listOf(row), detail = true))
     }
 
+    fun reply(context: Context, id: Int, text: String): Int {
+        val message = text.trim()
+        require(message.isNotEmpty() && message.length <= MAX_LENGTH)
+        val row = synchronized(lock) { local(context).firstOrNull { it.id == id } } ?: return 409
+        return request("/reply", JSONObject().put("receipt", row.token).put("text", message)).first
+    }
+
     fun markSeen(context: Context, id: Int, count: Int) = synchronized(lock) {
         val rows = local(context)
         if (rows.any { it.id == id && it.seen < count })
@@ -63,7 +70,7 @@ internal object SuggestionClient {
     }
 
     private fun inboxRequest(rows: List<FeedbackProtocol.Ticket>, detail: Boolean): JSONObject {
-        val payload = JSONObject().put("receipts", JSONArray(rows.map { it.token })).put("detail", detail)
+        val payload = JSONObject().put("receipts", JSONArray(rows.map { it.token })).put("detail", detail).put("conversation", true)
         val (status, data) = request("/inbox", payload)
         if (status != 200 || data == null || data.optJSONArray("tickets") == null)
             throw IOException("Feedback unavailable")

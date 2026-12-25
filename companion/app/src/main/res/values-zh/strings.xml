@@ -172,7 +172,14 @@
     <string name="feedback_waiting">等待回复</string>
     <string name="feedback_available">已可使用</string>
     <string name="feedback_image">DashHub 团队发送的图片</string>
-    <string name="feedback_talk">这里用来收集简短的反馈，所以没有回复框。如果想多聊聊，欢迎来 Discord 或 Reddit 找我们。</string>
+    <string name="feedback_talk">想直接聊聊？欢迎来 Discord 或 Reddit 找我们。</string>
+    <string name="feedback_reply_label">你的回复</string>
+    <string name="feedback_closed">已关闭</string>
+    <string name="feedback_closed_hint">此对话已关闭。如果还有想说的，请发送新的反馈。</string>
+    <string name="feedback_closes">如果你不回复，此对话将于 %1$s 关闭。</string>
+    <string name="feedback_too_many_replies">你已经发送了很多回复，请一小时后再试。</string>
+    <string name="feedback_reply_not_sent">回复未能发送。请检查网络连接后重试。</string>
+    <string name="feedback_reply_send">发送</string>
     <string name="feedback_number">反馈 %1$d</string>
     <string name="feedback_yours">你的消息</string>
     <string name="feedback_sent_with_inbox">已发送。回复会出现在「我的反馈」。</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">你的建议</string>
     <string name="suggestion_send">发送建议</string>
     <string name="suggestion_sent">感谢你的建议！</string>
-    <string name="suggestion_rate_limit">你今天已发送多条建议。请明天再试。</string>
+    <string name="suggestion_rate_limit">你已经发送了几条建议，请一小时后再试。</string>
     <string name="suggestion_error">无法发送你的建议。请检查网络连接后重试。</string>
     <string name="external_charge_options">外部充电（实验性）</string>
     <string name="external_charge_options_hint">可选功能，在本地直接控制 Shelly Gen2+ 插座。会增加电池循环次数。需要独立的自动开启定时器。</string>

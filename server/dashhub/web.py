@@ -13,7 +13,7 @@ from urllib.parse import urlencode, urlsplit
 
 from aiohttp import web
 
-from . import deck, devices, display_failover, i18n, overlay, photos, power, screens
+from . import deck, devices, display_failover, feedback, i18n, overlay, photos, power, screens
 from .android import AndroidBridge
 from .legacy import OldTablets
 from .automations import Automations
@@ -716,11 +716,13 @@ async def _lifecycle(app):
     watcher = asyncio.create_task(_watch_address(app))
     names = asyncio.create_task(follow_names(app))
     checker = asyncio.create_task(_extension_updates(app))
+    replies = asyncio.create_task(feedback.watch(host, desktop=not server))
     releases = asyncio.create_task(app["updates"].watch()) if server else None
     yield
     watcher.cancel()
     names.cancel()
     checker.cancel()
+    replies.cancel()
     await app["beacon"].close()
     if releases:
         releases.cancel()

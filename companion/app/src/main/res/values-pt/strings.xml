@@ -172,7 +172,14 @@
     <string name="feedback_waiting">A aguardar uma resposta</string>
     <string name="feedback_available">Já disponível</string>
     <string name="feedback_image">Imagem da equipa DashHub</string>
-    <string name="feedback_talk">Este espaço é para feedback rápido, por isso não há um campo de resposta. Se quiseres conversar sobre o assunto, aparece no Discord ou no Reddit.</string>
+    <string name="feedback_talk">Preferes conversar sobre o assunto? Aparece no Discord ou no Reddit.</string>
+    <string name="feedback_reply_label">A tua resposta</string>
+    <string name="feedback_closed">Fechado</string>
+    <string name="feedback_closed_hint">Esta conversa está fechada. Se tiveres mais a dizer, envia um novo feedback.</string>
+    <string name="feedback_closes">Esta conversa fecha a %1$s se não responderes.</string>
+    <string name="feedback_too_many_replies">Já enviaste muitas respostas. Tenta novamente daqui a uma hora.</string>
+    <string name="feedback_reply_not_sent">Não foi possível enviar a tua resposta. Verifica a ligação e tenta novamente.</string>
+    <string name="feedback_reply_send">Enviar</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">A tua mensagem</string>
     <string name="feedback_sent_with_inbox">Enviado. As respostas aparecem em O meu feedback.</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Sua sugestão</string>
     <string name="suggestion_send">Enviar sugestão</string>
     <string name="suggestion_sent">Obrigado pela sugestão!</string>
-    <string name="suggestion_rate_limit">Você já enviou várias sugestões hoje. Tente de novo amanhã.</string>
+    <string name="suggestion_rate_limit">Enviaste várias sugestões. Tenta novamente daqui a uma hora.</string>
     <string name="suggestion_error">Não foi possível enviar sua sugestão. Confira sua conexão e tente de novo.</string>
     <string name="external_charge_options">Carregamento externo (experimental)</string>
     <string name="external_charge_options_hint">Controle local direto e opcional de uma tomada Shelly Gen2+. Aumenta os ciclos da bateria. Exige um timer independente de religamento automático.</string>

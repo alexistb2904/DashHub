@@ -172,7 +172,14 @@
     <string name="feedback_waiting">Очікує на відповідь</string>
     <string name="feedback_available">Уже доступно</string>
     <string name="feedback_image">Зображення від команди DashHub</string>
-    <string name="feedback_talk">Тут можна залишити короткий відгук, тому поля для відповіді немає. Якщо хочеться обговорити докладніше, завітайте в Discord або на Reddit.</string>
+    <string name="feedback_talk">Хочете обговорити це в чаті? Завітайте в Discord або на Reddit.</string>
+    <string name="feedback_reply_label">Ваша відповідь</string>
+    <string name="feedback_closed">Закрито</string>
+    <string name="feedback_closed_hint">Цю розмову закрито. Якщо хочете щось додати, надішліть новий відгук.</string>
+    <string name="feedback_closes">Ця розмова закриється %1$s, якщо ви не відповісте.</string>
+    <string name="feedback_too_many_replies">Ви надіслали багато відповідей. Спробуйте знову за годину.</string>
+    <string name="feedback_reply_not_sent">Не вдалося надіслати відповідь. Перевірте з’єднання і спробуйте ще раз.</string>
+    <string name="feedback_reply_send">Надіслати</string>
     <string name="feedback_number">Відгук %1$d</string>
     <string name="feedback_yours">Ваше повідомлення</string>
     <string name="feedback_sent_with_inbox">Надіслано. Відповіді з’являться в розділі «Мої відгуки».</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Ваша пропозиція</string>
     <string name="suggestion_send">Надіслати пропозицію</string>
     <string name="suggestion_sent">Дякуємо за пропозицію!</string>
-    <string name="suggestion_rate_limit">Сьогодні ви вже надіслали кілька пропозицій. Спробуйте ще раз завтра.</string>
+    <string name="suggestion_rate_limit">Ви надіслали кілька пропозицій. Спробуйте знову за годину.</string>
     <string name="suggestion_error">Не вдалося надіслати пропозицію. Перевірте підключення і спробуйте ще раз.</string>
     <string name="external_charge_options">Зовнішнє заряджання (експериментально)</string>
     <string name="external_charge_options_hint">Необов’язкове пряме локальне керування розеткою Shelly Gen2+. Додає цикли батареї. Потрібен незалежний таймер автоввімкнення.</string>

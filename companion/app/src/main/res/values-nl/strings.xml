@@ -172,7 +172,14 @@
     <string name="feedback_waiting">Wacht op antwoord</string>
     <string name="feedback_available">Al beschikbaar</string>
     <string name="feedback_image">Afbeelding van het DashHub-team</string>
-    <string name="feedback_talk">Deze plek is voor korte feedback, dus er is geen antwoordveld. Wil je er verder over praten, kom dan gerust langs op Discord of Reddit.</string>
+    <string name="feedback_talk">Praat je er liever over? Kom gerust langs op Discord of Reddit.</string>
+    <string name="feedback_reply_label">Je antwoord</string>
+    <string name="feedback_closed">Gesloten</string>
+    <string name="feedback_closed_hint">Dit gesprek is gesloten. Wil je nog iets kwijt, stuur dan nieuwe feedback.</string>
+    <string name="feedback_closes">Dit gesprek sluit op %1$s als je niet antwoordt.</string>
+    <string name="feedback_too_many_replies">Je hebt veel antwoorden gestuurd. Probeer het over een uur opnieuw.</string>
+    <string name="feedback_reply_not_sent">Je antwoord kon niet worden verstuurd. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="feedback_reply_send">Versturen</string>
     <string name="feedback_number">Feedback %1$d</string>
     <string name="feedback_yours">Je bericht</string>
     <string name="feedback_sent_with_inbox">Verstuurd. Antwoorden verschijnen in Mijn feedback.</string>
@@ -182,7 +189,7 @@
     <string name="suggestion_hint">Je suggestie</string>
     <string name="suggestion_send">Suggestie versturen</string>
     <string name="suggestion_sent">Bedankt voor je suggestie!</string>
-    <string name="suggestion_rate_limit">Je hebt vandaag al meerdere suggesties gestuurd. Probeer het morgen opnieuw.</string>
+    <string name="suggestion_rate_limit">Je hebt meerdere suggesties gestuurd. Probeer het over een uur opnieuw.</string>
     <string name="suggestion_error">Kan je suggestie niet versturen. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="external_charge_options">Extern opladen (experimenteel)</string>
     <string name="external_charge_options_hint">Optionele directe lokale bediening van een Shelly Gen2+-stekker. Zorgt voor extra laadcycli. Vereist een onafhankelijke timer die automatisch weer inschakelt.</string>

@@ -276,6 +276,19 @@ def test_browser(browser, base, data, capture):
     page.get_by_role("button", name="Confirm", exact=True).click()
     page.get_by_text("Activity history deleted.", exact=True).wait_for()
     assert page.request.get(f"{base}/p/activity/metrics?period=week").json()["gaming"] == 0
+    # An extension that is off answers nothing: its lists wait until it is on.
+    listed = []
+    page.on("request", lambda r: listed.append(r.url) if r.url.endswith("/p/activity/exclusions") else None)
+    assert page.request.put(f"{base}/api/admin/plugin/activity", data={"enabled": False}).ok
+    page.goto(f"{base}/edit")
+    page.get_by_role("button", name="Extensions", exact=True).click()
+    page.locator(".ext-row:has(.ext-name:text-is('Activity'))").click()
+    page.locator(".switch:has(input[aria-label='Turn on Activity'])").wait_for()
+    page.wait_for_timeout(500)
+    assert not listed, listed
+    with page.expect_response("**/p/activity/exclusions") as answer:
+        page.locator(".switch:has(input[aria-label='Turn on Activity'])").click()
+    assert answer.value.ok
     assert not errors, errors
     print(f"Activity UI: one library tab with 12 items, 55 reports, three report pages from the catalogue, {active_calls} requests for 55 widgets, "
           "dark/light at 1024×600/1280×800, local activation, export and deletion with test sessions.")
