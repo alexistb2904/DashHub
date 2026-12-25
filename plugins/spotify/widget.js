@@ -32,7 +32,11 @@ function fetchJSON(url, ttl) {
 const address = (route, params) =>
   `/p/spotify/${route}?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""))}`;
 
+// The catalogue shows a page before anyone signed in: its example brings the lists the account would give.
+const exampleOf = (route, params) => sp().examples?.[params.view ?? route];
+
 function useList(route, params, ttl = 60_000, enabled = true) {
+  const example = exampleOf(route, params);
   const rev = sp().rev ?? 0;
   const base = address(route, { ...params, rev });
   const [pages, setPages] = useState({ base: "", list: [] });
@@ -49,9 +53,9 @@ function useList(route, params, ttl = 60_000, enabled = true) {
     ).finally(() => setBusy(false));
   };
   useEffect(() => {
-    if (reachable() && enabled) load("", true);
-  }, [base, reachable(), enabled]);
-  const list = pages.list;
+    if (reachable() && enabled && !example) load("", true);
+  }, [base, reachable(), enabled, !example]);
+  const list = example ? [example] : pages.list;
   const last = list.at(-1);
   return {
     pages: list,
@@ -64,14 +68,15 @@ function useList(route, params, ttl = 60_000, enabled = true) {
 }
 
 function useOne(route, params, ttl) {
+  const example = exampleOf(route, params);
   const [data, setData] = useState(null);
   const url = address(route, params);
   useEffect(() => {
     let alive = true;
-    if (reachable()) fetchJSON(url, ttl).then((d) => alive && setData(d), () => alive && setData(null));
+    if (reachable() && !example) fetchJSON(url, ttl).then((d) => alive && setData(d), () => alive && setData(null));
     return () => (alive = false);
-  }, [url, reachable()]);
-  return data;
+  }, [url, reachable(), !example]);
+  return example ?? data;
 }
 
 // The hub asks Spotify only while one of its widgets is on a screen: each widget in view says so.

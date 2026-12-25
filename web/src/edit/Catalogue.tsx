@@ -249,7 +249,7 @@ function filled(page: Page, from: string[]): Page {
 	return { ...page, widgets: page.widgets.map(fill) };
 }
 
-const owner = (w: Widget): string => (w.type.includes(".") ? w.type.split(".")[0] : (w.requires ?? "media"));
+const owner = (w: Widget): string => (w.type.includes(".") ? w.type.split(".")[0] : (w.requires ?? (w.control === "brightness.level" ? "brightness" : "media")));
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const NOTHING = { id: "", from: [] as string[] };
 

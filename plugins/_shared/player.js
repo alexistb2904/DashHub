@@ -142,7 +142,8 @@ function Info({ m, w, source }) {
 const dynamicLookups = new Map();
 
 function useLyrics(m, url, dynamic) {
-	const key = m.has && url ? `${m.title}|${m.artist}` : "";
+	// The catalogue shows a made-up track, which no service has lyrics for: its example brings them.
+	const key = m.has && url && !m.lyrics ? `${m.title}|${m.artist}` : "";
 	const request = dynamic && key ? JSON.stringify([key, url, m.dur ?? 0]) : key;
 	const [data, setData] = hooks.useState({ lines: [], synced: false, key: "" });
 	hooks.useEffect(() => {
@@ -170,7 +171,7 @@ function useLyrics(m, url, dynamic) {
 		};
 	}, [request]);
 	if (dynamic && key && data.request !== request) return { lines: [], loading: true };
-	return data;
+	return m.lyrics ?? data;
 }
 
 function Credit({ c }) {
