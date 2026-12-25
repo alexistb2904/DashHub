@@ -1,4 +1,5 @@
 import preact from "@preact/preset-vite";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { DERIVED, plain } from "./src/core/oklch";
@@ -35,14 +36,24 @@ const oldColors = {
 };
 
 // The server refuses a Host or an Origin that is not its own. Only a request from this dev page gets the server's Origin, so another site still can't post through the proxy.
-const TARGET = "http://127.0.0.1:47615";
+// The server picks its port on its first run and moves when it is busy, so each request reads the one it saved.
+const target = () => {
+  try {
+    return `http://127.0.0.1:${JSON.parse(readFileSync(resolve(process.env.DASHHUB_DATA || resolve(import.meta.dirname, "../data"), "settings.json"), "utf8")).port || 47615}`;
+  } catch {
+    return "http://127.0.0.1:47615";
+  }
+};
 const SERVER = {
-  target: TARGET,
+  target: target(),
   changeOrigin: true,
-  configure: (proxy: any) =>
+  configure: (proxy: any) => {
+    const forward = proxy.web;
+    proxy.web = (req: any, res: any) => forward(req, res, { target: target() });
     proxy.on("proxyReq", (out: any, req: any) => {
-      if (req.headers.origin === `http://${req.headers.host}`) out.setHeader("origin", TARGET);
-    }),
+      if (req.headers.origin === `http://${req.headers.host}`) out.setHeader("origin", `http://${out.getHeader("host")}`);
+    });
+  },
 };
 
 export default defineConfig({
@@ -52,5 +63,5 @@ export default defineConfig({
     target: "chrome95",
     rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html") } },
   },
-  server: { proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos"].map((path) => [path, SERVER])) },
+  server: { proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos", "/sounds/", "/videos/", "^/(app|login|healthz|overlay|old-tablet(\\.apk)?|manifest\\.webmanifest)(\\?|$)", "/overlay/"].map((path) => [path, SERVER])) },
 });

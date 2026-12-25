@@ -36,9 +36,7 @@ if [ "$(cat "$stamp" 2>/dev/null)" != "$want" ]; then
   echo "$want" > "$stamp"
 fi
 
-step "Starting the web app (live reload) and the server. Ctrl+C stops both."
+step "Starting the web app (live reload) and the server (restarts when its code changes). Ctrl+C stops both."
 echo "    Hub:    http://localhost:5173/"
 echo "    Editor: http://localhost:5173/edit.html"
-trap 'trap - EXIT; kill 0' EXIT INT TERM
-pnpm --dir web dev &
-cd server && .venv/bin/python -m dashhub
+exec "$py" server/dev.py

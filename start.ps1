@@ -14,7 +14,7 @@ if (Test-Path $py) {
     if ($ok -ne "True") { Write-Step "The Python environment is broken or too old, rebuilding it"; Remove-Item $venv -Recurse -Force }
 }
 if (-not (Test-Path $py)) {
-    $base = if (Get-Command py -ErrorAction SilentlyContinue) { @("py", "-3.11") } elseif (Get-Command python -ErrorAction SilentlyContinue) { @("python") } else { Stop-Start "Python 3.11 is missing" }
+    $base = @(if (Get-Command py -ErrorAction SilentlyContinue) { "py", "-3.11" } elseif (Get-Command python -ErrorAction SilentlyContinue) { "python" } else { Stop-Start "Python 3.11 is missing" })
     Write-Step "Creating the Python environment in $venv"
     & $base[0] $base[1..9] -m venv $venv
     if ($LASTEXITCODE) { Stop-Start "could not create the Python environment" }
@@ -38,14 +38,8 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp) -ne $want) {
     Set-Content $stamp $want
 }
 
-Write-Step "Starting the web app (live reload) and the server. Ctrl+C stops both."
+Write-Step "Starting the web app (live reload) and the server (restarts when its code changes). Ctrl+C stops both."
 Write-Host "    Hub:    http://localhost:5173/"
 Write-Host "    Editor: http://localhost:5173/edit.html"
-$web = Start-Process pnpm.cmd -ArgumentList "--dir", "web", "dev" -NoNewWindow -PassThru
-try {
-    Push-Location server
-    & "..\$py" -m dashhub
-} finally {
-    Pop-Location
-    taskkill /PID $web.Id /T /F 2>&1 | Out-Null
-}
+& $py server\dev.py
+exit $LASTEXITCODE
