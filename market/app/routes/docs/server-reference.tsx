@@ -1,14 +1,15 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/DocPage";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-reference";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/server/reference";
-const TITLE = "DashHub Server reference";
-const DESCRIPTION = "Environment variables, security model, screen rights, password reset, updates and troubleshooting for DashHub Server.";
+const TITLE = "docs-server-reference.dashhub_server_reference";
+const DESCRIPTION = "docs-server-reference.environment_variables_security_model_screen_righ";
 
 const RESET = "docker compose exec dashhub python -m dashhub --server admin reset";
 const RESET_SYSTEMD = "sudo -u dashhub DASHHUB_DATA=/var/lib/dashhub /opt/dashhub/.venv/bin/python -m dashhub --server admin reset";
@@ -18,39 +19,35 @@ const UPDATE_IMAGE = `docker compose pull
 docker compose up -d`;
 
 const UPDATE_SOURCE = `git fetch --tags
-git checkout server-v0.1.11
+git checkout server-v0.1.12
 docker compose up -d --build`;
 
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
-sudo git checkout server-v0.1.11
+sudo git checkout server-v0.1.12
 sudo .venv/bin/pip install -r server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server`;
 
 const SETTINGS: [name: string, value: string, text: string][] = [
-	["DASHHUB_MODE", "server in the image", "Turns on the server mode. The --server flag does the same."],
-	["DASHHUB_DATA", "/data in the image", "Where everything is stored."],
-	["DASHHUB_PORT", "8770", "Port for screens and Cast, over HTTP."],
-	["DASHHUB_TLS_PORT", "port + 1", "Port for the editor and linked PCs, over HTTPS."],
-	["DASHHUB_ADDRESS", "detected", "The address screens and PCs use. Set it on a bridge network or when the server has several addresses. List several with commas: each device gets the one closest to its own address, and the first is the default."],
-	[
-		"DASHHUB_HOSTS",
-		"none",
-		"Other names that reach the server, comma separated, such as dashhub.home.arpa or a Tailscale name. They go into its certificate and its list of accepted hosts.",
-	],
-	["DASHHUB_ADMIN_FROM", "lan", "Where the editor can be opened: lan (private networks and Tailscale), local (this machine only) or any."],
-	["DASHHUB_BIND", "0.0.0.0", "The address the server listens on."],
-	["TZ", "Europe/Paris in the Compose files, UTC otherwise", "Time zone of schedules and automations. Set it to yours."],
+	["DASHHUB_MODE", "docs-server-reference.server_in_the_image", "docs-server-reference.turns_on_the_server_mode_the"],
+	["DASHHUB_DATA", "docs-server-reference.data_in_the_image", "docs-server-reference.where_everything_is_stored"],
+	["DASHHUB_PORT", "8770", "docs-server-reference.port_for_screens_and_cast_over"],
+	["DASHHUB_TLS_PORT", "docs-server-reference.port_1", "docs-server-reference.port_for_the_editor_and_linked"],
+	["DASHHUB_ADDRESS", "docs-server-reference.detected", "docs-server-reference.the_address_screens_and_pcs_use"],
+	["DASHHUB_HOSTS", "docs-server-reference.none", "docs-server-reference.other_names_that_reach_the_server"],
+	["DASHHUB_ADMIN_FROM", "lan", "docs-server-reference.where_the_editor_can_be_opened"],
+	["DASHHUB_BIND", "0.0.0.0", "docs-server-reference.the_address_the_server_listens_on"],
+	["TZ", "docs-server-reference.europe_paris_in_the_compose_files", "docs-server-reference.time_zone_of_schedules_and_automations"],
 ];
 
 const CONTENTS: [string, string][] = [
-	["settings", "Environment variables"],
-	["security", "Security"],
-	["devices", "Screens and their rights"],
-	["password", "Forgot the password"],
-	["update", "Update"],
-	["troubleshoot", "Troubleshooting"],
+	["settings", "docs-server-reference.environment_variables"],
+	["security", "docs-server-reference.security"],
+	["devices", "docs-server-reference.screens_and_their_rights"],
+	["password", "docs-server-reference.forgot_the_password"],
+	["update", "docs-server-reference.update"],
+	["troubleshoot", "docs-server-reference.troubleshooting"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -67,9 +64,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
 			article(origin, { title: TITLE, description: DESCRIPTION, path: PATH }),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["DashHub Server", "/docs/server"],
-				["Reference", PATH],
+				[t("common.docs"), "/docs"],
+				[t("docs-server-reference.dashhub_server"), "/docs/server"],
+				[t("docs-server-reference.reference"), PATH],
 			]),
 		],
 	});
@@ -77,17 +74,15 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerReference() {
 	return (
-		<DocPage crumb={<ServerCrumb page="Reference" />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
-			<h2 id="settings">Environment variables</h2>
-			<p>
-				Set them under <code>environment:</code> in your Compose file, then run <code>docker compose up -d</code> again.
-			</p>
-			<DocTable label="Environment variables">
+		<DocPage crumb={<ServerCrumb page={t("docs-server-reference.reference")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+			<h2 id="settings">{t("docs-server-reference.environment_variables")}</h2>
+			<p>{rich("docs-server-reference.set_them_under_environment_in_your", [<code key={0} />, <code key={1} />])}</p>
+			<DocTable label={t("docs-server-reference.environment_variables")}>
 				<thead>
 					<tr>
-						<th>Variable</th>
-						<th>Default</th>
-						<th>What it does</th>
+						<th>{t("docs-server-reference.variable")}</th>
+						<th>{t("docs-server-reference.default")}</th>
+						<th>{t("docs-server-reference.what_it_does")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -96,128 +91,70 @@ export default function ServerReference() {
 							<td>
 								<code>{name}</code>
 							</td>
-							<td>{value}</td>
-							<td>{text}</td>
+							<td>{t(value)}</td>
+							<td>{t(text)}</td>
 						</tr>
 					))}
 				</tbody>
 			</DocTable>
 
-			<h2 id="security">Security</h2>
+			<h2 id="security">{t("docs-server-reference.security")}</h2>
 			<ul>
+				<li>{rich("docs-server-reference.the_editor_is_https_only_behind", [<strong key={0} />, <code key={1} />])}</li>
+				<li>{rich("docs-server-reference.the_first_password_needs_a_setup", [<strong key={0} />, <code key={1} />])}</li>
 				<li>
-					<strong>The editor is HTTPS only</strong>, behind an admin password. Screens use plain HTTP on the first port and can't edit anything. Opening{" "}
-					<code>/edit</code> over HTTP redirects to the HTTPS sign-in.
+					<strong>{t("docs-server-reference.administration_is_allowed_from_private_networks")}</strong> (
+					{rich("docs-server-reference.dashhub_admin_from_lan_loopback_isnt", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />, <code key={4} />])}
 				</li>
-				<li>
-					<strong>The first password needs a setup code</strong>, printed in the server's log and kept in <code>data/server/setup-code.txt</code> until it's used. Whoever
-					can read the log or the data folder can claim the server, so keep both private.
-				</li>
-				<li>
-					<strong>Administration is allowed from private networks and Tailscale only</strong> (<code>DASHHUB_ADMIN_FROM=lan</code>). Loopback isn't trusted on its own. A
-					request that went through an HTTP reverse proxy, which carries <code>Forwarded</code>, <code>X-Forwarded-For</code> or <code>X-Real-IP</code>, never opens the
-					editor. Only <code>DASHHUB_ADMIN_FROM=any</code> lifts this, and behind a proxy every visitor then shares its address and its limit of failed sign-ins.
-				</li>
-				<li>
-					<strong>PCs pair on purpose</strong>, with a link that holds a single-use code valid 10 minutes and the fingerprint of the server's certificate. The PC refuses
-					a server whose certificate doesn't match.
-				</li>
-				<li>
-					<strong>The link uses TLS with mutual authentication.</strong> The server runs its own small certificate authority. At pairing it signs a certificate for the
-					PC, and from then on both sides prove who they are with standard TLS client certificates.
-				</li>
-				<li>
-					<strong>Each PC decides.</strong> It keeps its own rights and checks every request. Removing a PC on the server revokes its certificate. The server can never
-					send a command line, only ask for a command the PC approved by name.
-				</li>
+				<li>{rich("docs-server-reference.pcs_pair_on_purpose_with_a", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-reference.the_link_uses_tls_with_mutual", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-reference.each_pc_decides_it_keeps_its", [<strong key={0} />])}</li>
 			</ul>
 
-			<h2 id="devices">Screens and their rights</h2>
+			<h2 id="devices">{t("docs-server-reference.screens_and_their_rights")}</h2>
 			<p>
-				<strong>Settings</strong>, <strong>Server</strong> on the server, and <strong>Settings</strong>, <strong>Linked server</strong> on each PC, list every screen of the
-				setup, grouped by where it's paired. Each row shows the screen's name, what it may do, whether it stays on, and which PCs it may control.
+				<strong>{t("docs-server-reference.settings")}</strong>,{" "}
+				{rich("docs-server-reference.server_on_the_server_and_settings", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}
 			</p>
 			<ul>
-				<li>
-					A new screen of the server, such as a browser or a Cast device, starts as <em>Display only</em>, because it could reach every linked PC. Choose{" "}
-					<em>Display and control</em> when you allow it.
-				</li>
-				<li>
-					A screen of the server is renamed there. A screen of a PC is renamed in that PC's <strong>Devices</strong> tab. DashHub proposes a name from what it knows, such
-					as the TV's Cast name or the phone's model.
-				</li>
-				<li>
-					A screen may control every linked PC until you say otherwise. Select a PC under a screen to refuse or allow it. A refused press fails with{" "}
-					<em>Tablet may not control Office PC.</em> and the server's history shows <em>Device not allowed</em>.
-				</li>
-				<li>
-					A PC always decides which PCs its own screens may control. The server's editor shows those rules read-only (<em>May control, set by Office PC</em>).
-				</li>
-				<li>
-					On a PC, the list needs the <em>See every device</em> right, and changing the server's screens needs <em>Manage the devices</em>. See{" "}
-					<Link to="/docs/server/link-pc#server-rights">What the server lets a PC do</Link>.
-				</li>
+				<li>{rich("docs-server-reference.a_new_screen_of_the_server", [<em key={0} />, <em key={1} />])}</li>
+				<li>{rich("docs-server-reference.a_screen_of_the_server_is", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-reference.a_screen_may_control_every_linked", [<em key={0} />, <em key={1} />])}.</li>
+				<li>{rich("docs-server-reference.a_pc_always_decides_which_pcs", [<em key={0} />])}).</li>
+				<li>{rich("docs-server-reference.on_a_pc_the_list_needs", [<em key={0} />, <em key={1} />, <Link key={2} to="/docs/server/link-pc#server-rights" />])}.</li>
 			</ul>
-			<p>Automations run without a screen, so no screen rule stops them.</p>
+			<p>{t("docs-server-reference.automations_run_without_a_screen_so")}</p>
 
-			<h2 id="password">Forgot the password</h2>
-			<p>Run this next to your Compose file:</p>
+			<h2 id="password">{t("docs-server-reference.forgot_the_password")}</h2>
+			<p>{t("docs-server-reference.run_this_next_to_your_compose")}</p>
 			<DocCodeBlock>{RESET}</DocCodeBlock>
-			<p>Without Docker:</p>
+			<p>{t("docs-server-reference.without_docker")}</p>
 			<DocCodeBlock>{RESET_SYSTEMD}</DocCodeBlock>
-			<p>
-				It erases the password and every session, then prints a new setup code. The running server picks it up at once: open the editor and enter the code. The code
-				survives a restart until you use it.
-			</p>
-			<p>To sign out every browser without touching the password:</p>
+			<p>{t("docs-server-reference.it_erases_the_password_and_every")}</p>
+			<p>{t("docs-server-reference.to_sign_out_every_browser_without")}</p>
 			<DocCodeBlock>{SESSIONS}</DocCodeBlock>
 
-			<h2 id="update">Update</h2>
-			<p>
-				The server has its own version, released apart from the desktop apps. Its editor shows it in <strong>Settings</strong>, <strong>Updates</strong>, checks for a new
-				one at start and then daily, and shows the release notes. It never updates itself, so you update the host. Your data stays where it is in every case.
-			</p>
-			<p>With the published image:</p>
+			<h2 id="update">{t("docs-server-reference.update")}</h2>
+			<p>{rich("docs-server-reference.the_server_has_its_own_version", [<strong key={0} />, <strong key={1} />])}</p>
+			<p>{t("docs-server-reference.with_the_published_image")}</p>
 			<DocCodeBlock>{UPDATE_IMAGE}</DocCodeBlock>
-			<p>
-				Built from a checkout (the root <code>docker-compose.yaml</code> or Coolify), check out the new version tag and build again:
-			</p>
+			<p>{rich("docs-server-reference.built_from_a_checkout_the_root", [<code key={0} />])}</p>
 			<DocCodeBlock>{UPDATE_SOURCE}</DocCodeBlock>
-			<p>Without Docker:</p>
+			<p>{t("docs-server-reference.without_docker")}</p>
 			<DocCodeBlock>{UPDATE_SYSTEMD}</DocCodeBlock>
 			<p>
-				Replace <code>server-v0.1.11</code> with the version shown in <strong>Settings</strong>, <strong>Updates</strong>.
+				{rich("docs-server-reference.replace_server_v0_1_11_with", [<code key={0} />, <strong key={1} />])}, <strong>{t("docs-server-reference.updates")}</strong>.
 			</p>
 
-			<h2 id="troubleshoot">Troubleshooting</h2>
+			<h2 id="troubleshoot">{t("docs-server-reference.troubleshooting")}</h2>
 			<ul>
-				<li>
-					<strong>
-						<code>curl</code> returns a 404, or the image won't pull.
-					</strong>{" "}
-					No server release is out yet. <Link to="/docs/server#build">Build the image yourself</Link>.
-				</li>
-				<li>
-					<strong>The editor never opens.</strong> Open it from a device on your network or over Tailscale, at the HTTPS address with port 8771. Remove any reverse proxy
-					in front of it.
-				</li>
-				<li>
-					<strong>The browser warns about the certificate.</strong> That's expected the first time. Check that the fingerprint of <em>DashHub server CA</em> matches the
-					one in the log, then continue. To reach the server by a name, add it to <code>DASHHUB_HOSTS</code> so it goes into the certificate.
-				</li>
-				<li>
-					<strong>The server finds no TV.</strong> Cast discovery needs host networking. See <Link to="/docs/server/hosting#cast">Docker networking and Cast</Link>.
-				</li>
-				<li>
-					<strong>Every device shows up at the same address.</strong> The server sits behind a bridge or on a remote host. Pair your screens through a linked PC, see{" "}
-					<Link to="/docs/server/hosting#vps">VPS and Coolify</Link>.
-				</li>
-				<li>
-					<strong>Schedules run at the wrong hour.</strong> Set <code>TZ</code> to your time zone and run <code>docker compose up -d</code> again.
-				</li>
-				<li>
-					<strong>An action fails with "Office PC is offline".</strong> The PC is off or lost the link. The action isn't queued. Start the PC and press again.
-				</li>
+				<li>{rich("docs-server-reference.curl_returns_a_404_or_the", [<strong key={0} />, <code key={1} />, <Link key={2} to="/docs/server#build" />])}.</li>
+				<li>{rich("docs-server-reference.the_editor_never_opens_open_it", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-reference.the_browser_warns_about_the_certificate", [<strong key={0} />, <em key={1} />, <code key={2} />])}</li>
+				<li>{rich("docs-server-reference.the_server_finds_no_tv_cast", [<strong key={0} />, <Link key={1} to="/docs/server/hosting#cast" />])}.</li>
+				<li>{rich("docs-server-reference.every_device_shows_up_at_the", [<strong key={0} />, <Link key={1} to="/docs/server/hosting#vps" />])}.</li>
+				<li>{rich("docs-server-reference.schedules_run_at_the_wrong_hour", [<strong key={0} />, <code key={1} />, <code key={2} />])}</li>
+				<li>{rich("docs-server-reference.an_action_fails_with_office_pc", [<strong key={0} />])}</li>
 			</ul>
 		</DocPage>
 	);

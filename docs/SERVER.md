@@ -361,7 +361,7 @@ Built from the checkout (the root `docker-compose.yaml` or Coolify), check out t
 
 ```sh
 git fetch --tags
-git checkout server-v0.1.11
+git checkout server-v0.1.12
 docker compose up -d --build
 ```
 
@@ -370,7 +370,7 @@ Without Docker:
 ```sh
 cd /opt/dashhub
 sudo git fetch --tags
-sudo git checkout server-v0.1.11
+sudo git checkout server-v0.1.12
 sudo .venv/bin/pip install -r server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server
