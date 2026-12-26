@@ -497,7 +497,29 @@ async def twinkly(http):
     await runner.cleanup()
 
 
+async def openrgb_away():
+    """Without OpenRGB, only one look in a while pays for the wait."""
+    own, asked, connect = lights.OpenRGB(), [], asyncio.open_connection
+
+    async def closed(*address):
+        asked.append(address)
+        raise ConnectionRefusedError
+
+    asyncio.open_connection = closed
+    try:
+        for _ in range(3):
+            try:
+                await own.poll(SimpleNamespace(config={}), set(), {})
+                raise AssertionError("nothing answers there")
+            except ConnectionError:
+                pass
+        assert len(asked) == 1
+    finally:
+        asyncio.open_connection = connect
+
+
 async def main():
+    await openrgb_away()
     async with aiohttp.ClientSession() as http:
         await tapo(http)
         kasa_on_color = await kasa(http)

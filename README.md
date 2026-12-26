@@ -90,7 +90,7 @@ Philips Hue, Govee, WiZ, LIFX, Nanoleaf, TP-Link Tapo and Kasa, Xiaomi Yeelight,
 
 DashHub controls Lepro LED strips over Bluetooth, on Windows and Linux, without the Lepro app or a Lepro account:
 
-1. Set up the strip once in the Lepro app, then close the app. The strip only takes one connection at a time.
+1. Set up the strip once in the Lepro app, then close the app. The strip only takes one connection at a time, so disconnect it from Home Assistant too.
 2. Keep the strip within Bluetooth range of the PC. There's nothing to pair.
 3. In DashHub, turn on **Lights** in **Editor → Extensions**. The strip shows up after a few seconds.
 
