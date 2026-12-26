@@ -10637,21 +10637,59 @@ button.sm-key:active {
 }
 
 .ambient-box {
-	display: grid;
-	place-items: center;
-	padding: 34px;
+	position: relative;
+	container-type: inline-size;
 	border-radius: calc(12px * var(--round));
 	background: #0b0b0d;
 	color: #fff;
 }
 
+.ambient-room {
+	display: grid;
+	place-content: safe center;
+	/* As high as the whole drawing before any zoom. */
+	height: calc(min(420px, (100cqw - 48px) / 1.5) * 1.0625 + 48px);
+	overflow: auto;
+	overscroll-behavior: contain;
+	cursor: grab;
+}
+
+.ambient-room:active {
+	cursor: grabbing;
+}
+
+.ambient-zoom {
+	position: absolute;
+	top: 8px;
+	right: 16px;
+	display: flex;
+	align-items: center;
+	border-radius: calc(10px * var(--round));
+	background: #1d1d21e6;
+}
+
+@container (max-width: 480px) {
+	.ambient-zoom {
+		position: static;
+		justify-content: flex-end;
+	}
+}
+
+.ambient-box:fullscreen > .ambient-zoom {
+	display: none;
+}
+
 .ambient-stage {
+	/* The room around the screen, where the lights are: a quarter of its width on each side. */
+	--wide: calc(min(420px, (100cqw - 48px) / 1.5) * var(--zoom));
 	position: relative;
-	width: 100%;
-	max-width: 420px;
+	width: var(--wide);
+	margin: calc(var(--wide) / 4);
 	aspect-ratio: 16 / 9;
 	--led: 9px;
-	--gap: 6px;
+	--gap: calc(6px * var(--zoom));
+	--across: 100%;
+	--down: calc(100% * 16 / 9);
 }
 
 .ambient-stage > canvas {
@@ -10672,7 +10710,7 @@ button.sm-key:active {
 	text-shadow: 0 1px 6px #000;
 }
 
-:is(.ambient-led, .ambient-grip) {
+:is(.ambient-led, .ambient-grip, .ambient-bar) {
 	--far: calc(-1 * (var(--led) + var(--gap)) * (var(--out) + 1));
 }
 
@@ -10687,52 +10725,222 @@ button.sm-key:active {
 }
 
 .ambient-led.lamp {
-	scale: 1.8;
+	--led: 20px;
+	left: var(--x);
+	top: var(--y);
+	padding: 0;
+	border: 2px solid #0b0b0d;
+	cursor: move;
+	touch-action: none;
 }
 
-:is(.ambient-led, .ambient-grip).at-left,
-:is(.ambient-led, .ambient-grip).at-right {
+.ambient-led.lamp::after {
+	content: "";
+	position: absolute;
+	inset: -10px;
+	border-radius: 50%;
+}
+
+.ambient-led.lamp.on {
+	outline: 2px solid #fff;
+}
+
+.ambient-led:not(.lamp) {
+	pointer-events: none;
+}
+
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-left,
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-right {
 	top: var(--along);
 }
 
-:is(.ambient-led, .ambient-grip).at-top,
-:is(.ambient-led, .ambient-grip).at-bottom {
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-top,
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-bottom {
 	left: var(--along);
 }
 
-:is(.ambient-led, .ambient-grip).at-left {
-	left: calc(var(--far) + var(--led) / 2);
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-left {
+	left: calc(var(--far) + var(--led) / 2 - var(--away) * var(--across));
 }
 
-:is(.ambient-led, .ambient-grip).at-right {
-	left: calc(100% - var(--far) - var(--led) / 2);
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-right {
+	left: calc(100% - var(--far) - var(--led) / 2 + var(--away) * var(--across));
 }
 
-:is(.ambient-led, .ambient-grip).at-top {
-	top: calc(var(--far) + var(--led) / 2);
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-top {
+	top: calc(var(--far) + var(--led) / 2 - var(--away) * var(--down));
 }
 
-:is(.ambient-led, .ambient-grip).at-bottom {
-	top: calc(100% - var(--far) - var(--led) / 2);
+:is(.ambient-led, .ambient-grip, .ambient-bar).side-bottom {
+	top: calc(100% - var(--far) - var(--led) / 2 + var(--away) * var(--down));
 }
 
-.ambient-led.at-all {
+:is(.ambient-led, .ambient-bar).side-all {
 	top: 50%;
 	left: 50%;
 	outline: 2px solid #0b0b0d;
 }
 
-.ambient-box:fullscreen {
+.ambient-bar {
+	--along: var(--from);
+	--thick: 22px;
+	position: absolute;
 	padding: 0;
+	border: 1.5px solid transparent;
+	border-radius: 11px;
+	background: none;
+	touch-action: none;
+}
+
+.ambient-bar:hover,
+.ambient-bar.on {
+	border-color: #ffffff80;
+	background: #ffffff1f;
+}
+
+.ambient-bar:is(.side-left, .side-right) {
+	width: var(--thick);
+	height: var(--long);
+	margin-left: calc(var(--thick) / -2);
+	cursor: ew-resize;
+}
+
+.ambient-bar:is(.side-top, .side-bottom) {
+	width: var(--long);
+	height: var(--thick);
+	margin-top: calc(var(--thick) / -2);
+	cursor: ns-resize;
+}
+
+.ambient-bar.side-all {
+	width: var(--thick);
+	height: var(--thick);
+	margin: calc(var(--thick) / -2);
+}
+
+.ambient-zone {
+	position: absolute;
+	padding: 0;
+	border: 1.5px dashed color-mix(in srgb, var(--lit) 55%, transparent);
+	border-radius: 3px;
+	background: none;
+	pointer-events: none;
+}
+
+.ambient-zone.on {
+	border: 2px solid var(--lit);
+	background: color-mix(in srgb, var(--lit) 22%, transparent);
+	box-shadow: 0 0 0 1px #ffffffb0;
+	cursor: move;
+	pointer-events: auto;
+	touch-action: none;
+}
+
+.ambient-corner {
+	position: absolute;
+	width: 13px;
+	height: 13px;
+	margin: -6.5px;
+	padding: 0;
+	border: 2px solid var(--lit);
+	border-radius: 3px;
+	background: #fff;
+	cursor: nesw-resize;
+	touch-action: none;
+}
+
+.ambient-corner.down {
+	cursor: nwse-resize;
+}
+
+.ambient-corner::after {
+	content: "";
+	position: absolute;
+	inset: -7px;
+}
+
+.ambient-stage button:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.ambient-picked {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: calc(10px * var(--round));
+	background: var(--field);
+}
+
+.ambient-picked > strong {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.ambient-picked[inert] {
+	opacity: 0.5;
+}
+
+.ambient-picked input {
+	background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.ambient-picked > .btn {
+	max-width: 100%;
+	height: auto;
+	white-space: normal;
+	text-align: start;
+}
+
+.ambient-far {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	align-self: stretch;
+	font-size: 13px;
+}
+
+.ambient-far > .ed-track {
+	flex: 1 1 140px;
+	background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.ambient-far > output {
+	min-width: 5ch;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.ambient-box:fullscreen {
 	border-radius: 0;
 }
 
-.ambient-box:fullscreen > .ambient-stage {
+.ambient-box:fullscreen > .ambient-room {
+	place-content: stretch;
+	height: 100%;
+	overflow: hidden;
+}
+
+.ambient-box:fullscreen .ambient-stage {
 	--led: 14px;
 	--gap: -24px;
-	max-width: none;
+	--across: 0%;
+	--down: 0%;
+	width: 100%;
 	height: 100%;
+	margin: 0;
 	aspect-ratio: auto;
+}
+
+.ambient-box:fullscreen .ambient-led.lamp {
+	left: clamp(24px, var(--x), 100% - 24px);
+	top: clamp(24px, var(--y), 100% - 24px);
 }
 
 .ambient-box:fullscreen p {
@@ -10799,7 +11007,8 @@ button.sm-key:active {
 }
 
 .ambient-brushes i,
-.ambient-runs i {
+.ambient-runs i,
+.ambient-picked i {
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
@@ -10857,12 +11066,12 @@ button.sm-key:active {
 	touch-action: none;
 }
 
-.ambient-grip.at-top,
-.ambient-grip.at-bottom {
+.ambient-grip.side-top,
+.ambient-grip.side-bottom {
 	cursor: ew-resize;
 }
 
-.ambient-box:fullscreen .ambient-grip {
+.ambient-box:fullscreen :is(.ambient-grip, .ambient-bar, .ambient-zone, .ambient-corner) {
 	display: none;
 }
 

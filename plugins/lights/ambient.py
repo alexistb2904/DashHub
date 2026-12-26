@@ -34,6 +34,16 @@ def inside(area, margins):
             "height": area["height"] - top - cut("bottom", area["height"])}
 
 
+def zone_of(part):
+    """The part of the screen a section follows, as left, top, right and bottom from 0 to 1. None for the edge it is on."""
+    try:
+        left, top, right, bottom = (max(-0.5, min(1.5, float(v))) for v in part.get("zone"))
+        far = max(0.0, min(1.0, float(part.get("far") or 0)))
+    except (TypeError, ValueError):
+        return {}
+    return {"zone": (left, top, right, bottom), "far": far} if right - left >= 0.01 and bottom - top >= 0.01 else {}
+
+
 def parts_of(layout, light, count):
     """The sections of a light around the screen, cleaned. A light with a single color is one section."""
     out = []
@@ -42,12 +52,12 @@ def parts_of(layout, light, count):
             continue
         try:
             first, last = sorted((int(p.get("first") or 1), int(p.get("last") or count)))
-            begin, end = sorted(max(0.0, min(1.0, float(p.get(k, d)))) for k, d in (("from", 0), ("to", 1)))
+            begin, end = sorted(max(-0.5, min(1.5, float(p.get(k, d)))) for k, d in (("from", 0), ("to", 1)))
         except (TypeError, ValueError):
             continue
         first, last = max(1, first), min(count, last)
         if first <= last:
-            out.append({"side": p["side"], "first": first, "last": last, "flip": bool(p.get("flip")), "from": begin, "to": end})
+            out.append({"side": p["side"], "first": first, "last": last, "flip": bool(p.get("flip")), "from": begin, "to": end, **zone_of(p)})
     return out
 
 
@@ -59,15 +69,35 @@ def around(count):
 
 
 def spots(parts, count):
-    """For each LED its place on the screen, from 0 to 1. None leaves it dark, a side alone means the whole of it."""
+    """For each LED its place on the screen, from 0 to 1: a point, or an area. None leaves it dark, a side alone means the whole of it."""
     out = [None] * count
     for p in parts:
         n = p["last"] - p["first"] + 1
         for i in range(n):
-            along = p["from"] + (n - i - 0.5 if p["flip"] else i + 0.5) / n * (p["to"] - p["from"])
+            if "zone" in p:
+                out[p["first"] - 1 + i] = onto(p["zone"]) if count == 1 or p["side"] == "all" else share(p, n - i - 1 if p["flip"] else i, n)
+                continue
+            along = max(0, min(1, p["from"] + (n - i - 0.5 if p["flip"] else i + 0.5) / n * (p["to"] - p["from"])))
             out[p["first"] - 1 + i] = p["side"] if count == 1 or p["side"] == "all" else {
                 "left": (0, along), "right": (1, along), "top": (along, 0), "bottom": (along, 1)}[p["side"]]
     return out
+
+
+def share(part, i, n):
+    """What one LED of a section takes of its zone. The farther it is, the more it takes of its neighbors too."""
+    left, top, right, bottom = part["zone"]
+    begin, end = max(0, i / n - part["far"] / 2), min(1, (i + 1) / n + part["far"] / 2)
+    if part["side"] in ("left", "right"):
+        return onto((left, top + begin * (bottom - top), right, top + end * (bottom - top)))
+    return onto((left + begin * (right - left), top, left + end * (right - left), bottom))
+
+
+def onto(area):
+    """An area kept on the screen. What is past an edge, as the end of a strip longer than the screen, takes the color of that edge."""
+    def side(begin, end):
+        return (0, 0.05) if end <= 0 else (0.95, 1) if begin >= 1 else (max(0, begin), min(1, end))
+    (left, right), (top, bottom) = side(area[0], area[2]), side(area[1], area[3])
+    return left, top, right, bottom
 
 
 def read(picture, places, vivid=1.25):
@@ -78,11 +108,11 @@ def read(picture, places, vivid=1.25):
     def mean(side):
         if side not in whole:
             box = {"left": (0, 0, WIDE * DEPTH, HIGH), "right": (WIDE * (1 - DEPTH), 0, WIDE, HIGH), "top": (0, 0, WIDE, HIGH * DEPTH),
-                   "bottom": (0, HIGH * (1 - DEPTH), WIDE, HIGH)}.get(side, (0, 0, WIDE, HIGH))
+                   "bottom": (0, HIGH * (1 - DEPTH), WIDE, HIGH)}.get(side, (0, 0, WIDE, HIGH)) if isinstance(side, str) else tuple(v * size for v, size in zip(side, (WIDE, HIGH, WIDE, HIGH)))
             whole[side] = picture.resize((1, 1), Image.BOX, box=box).getpixel((0, 0))
         return whole[side]
 
-    return [(0, 0, 0) if at is None else bright(mean(at) if isinstance(at, str) else soft[round(at[0] * (WIDE - 1)), round(at[1] * (HIGH - 1))], vivid) for at in places]
+    return [(0, 0, 0) if at is None else bright(mean(at) if isinstance(at, str) or len(at) == 4 else soft[round(at[0] * (WIDE - 1)), round(at[1] * (HIGH - 1))], vivid) for at in places]
 
 
 def bright(color, vivid):

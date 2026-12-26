@@ -127,6 +127,19 @@ def places():
     # A strip that stops half way up a side, and one LED of it alone.
     half = ambient.spots(ambient.parts_of([{"light": "strip", "side": "left", "first": 1, "last": 2, "from": 0, "to": 0.5}, {"light": "strip", "side": "top", "first": 3, "last": 3}], "strip", 3), 3)
     assert half == [(0, 0.125), (0, 0.375), (0.5, 0)]
+    # A zone of its own: each LED takes its share of it, and more of its neighbors from far away.
+    own = {"light": "s", "side": "left", "first": 1, "last": 2, "zone": [0, 0, 0.5, 1]}
+    near, far = (ambient.spots(ambient.parts_of([{**own, "far": f}], "s", 2), 2) for f in (0, 1))
+    assert near == [(0, 0, 0.5, 0.5), (0, 0.5, 0.5, 1)] and far == [(0, 0, 0.5, 1)] * 2
+    assert ambient.read(halves, near) == [GREEN] * 2 and ambient.read(halves, ambient.spots(ambient.parts_of([{**own, "zone": [0.6, 0, 1, 1]}], "s", 2), 2)) == [RED] * 2
+    assert ambient.spots(ambient.parts_of([{**own, "last": 1}], "s", 1), 1) == [(0, 0, 0.5, 1)]
+    # A strip longer than the screen: the LEDs past an end take the color of that end.
+    long = ambient.parts_of([{"light": "s", "side": "left", "first": 1, "last": 4, "from": -0.5, "to": 1.5}], "s", 4)
+    assert ambient.spots(long, 4) == [(0, 0), (0, 0.25), (0, 0.75), (0, 1)]
+    assert ambient.spots(ambient.parts_of([{**own, "last": 4, "zone": [0, -0.5, 0.5, 1.5]}], "s", 4), 4) == [(0, 0, 0.5, 0.05), (0, 0, 0.5, 0.5), (0, 0.5, 0.5, 1), (0, 0.95, 0.5, 1)]
+    for zone in (None, "junk", [0, 1], [0.5, 0, 0.5, 1], [0, 0, "x", 1]):
+        assert ambient.spots(ambient.parts_of([{**own, "zone": zone}], "s", 2), 2) == [(0, 0.25), (0, 0.75)], zone
+    assert len(ambient.read(halves, ambient.spots(ambient.parts_of([{**own, "last": 300, "zone": [0, 0, 0.05, 0.05]}], "s", 300), 300))) == 300
     # With no place left to share the screen, the picture still comes, and it says so until a place frees up.
     def crowded(area):
         raise ambient.Full("full")
@@ -167,7 +180,7 @@ async def driver():
     lepro.IDLE = 0.3
     host = Host()
     plugin = lights.Lights(host, Path(lights.__file__).parent)
-    plugin.config["brands"] = ["lepro"]
+    plugin.config.update(brands=["lepro"], lepro_keep=False)
     plugin.publish = lambda state: host.set_state("lights", state)
     plugin.refresh = lambda: None
     await plugin.start()
@@ -233,7 +246,59 @@ async def driver():
     polling.cancel()
     await plugin.stop()
     assert not strip.is_connected
+    await kept(strip, key, search)
     lepro.supported = lambda: False
+
+
+async def kept(strip, key, search):
+    """A strip that DashHub knows is connected to from the start, and stays so."""
+    lepro.search, lepro.READ_EVERY, lepro.RETRY = search, 60, 0.1
+    plugin = lights.Lights(Host(), Path(lights.__file__).parent)
+    await plugin.storage.set("strips", [MAC])
+    plugin.config["brands"] = ["lepro"]
+    plugin.publish, plugin.refresh = lambda state: None, lambda: None
+    links, own = strip.links, None
+    await plugin.start()
+    own = plugin.drivers["lepro"]
+    await until(lambda: MAC in own.raw and not own.pending())
+    await plugin.poll()
+    await plugin.light(key, "off")
+    await asyncio.sleep(lepro.IDLE * 2)
+    await plugin.light(key, "on")
+    assert strip.is_connected and strip.links == links + 1 and strip.values["d1"] == 1, "a press never waits for a new connection"
+
+    # Something else takes it: a press says why, and DashHub is back on it as soon as it is free.
+    async def nothing(seconds, address=None):
+        return {}
+
+    lepro.search, strip.is_connected = nothing, False
+    own.read_at.clear()
+    polling = asyncio.create_task(keep_polling(plugin))
+    await until(lambda: plugin.lights[key]["state"] is None)
+    try:
+        await plugin.light(key, "on")
+        raise AssertionError("a lost strip took an order")
+    except ConnectionError as e:
+        assert "Home Assistant" in str(e)
+    lepro.search = search
+    await until(lambda: plugin.lights[key]["state"] and strip.is_connected)
+
+    # Left to another device, and taken back only when asked.
+    await plugin.strip("toggle")
+    assert not strip.is_connected and plugin.lights[key]["state"] is None and not plugin._state()["strip"] and not plugin.lepro_lost()
+    links = strip.links
+    await asyncio.sleep(0.4)
+    try:
+        await plugin.light(key, "on")
+        raise AssertionError("an order went to a strip left to another device")
+    except ConnectionError:
+        pass
+    assert strip.links == links and await plugin.storage.get("released") is True
+    await plugin.strip("on")
+    await until(lambda: plugin.lights[key]["state"] and strip.is_connected)
+    polling.cancel()
+    await plugin.stop()
+    assert not strip.is_connected
 
 
 async def told():
@@ -471,7 +536,23 @@ async def screen():
 
     lamps.bulbs["lamp"]["state"]["on"] = strip.bulbs["strip"]["state"]["on"] = False
     await until(lambda: not plugin.lights["strip"]["state"]["on"])
-    await fails(plugin.screen_test(), "turn on")
+    # Asked for the preview, the test or the screen, lights that are off come on. One turned off since stays off.
+    shines = lambda light: strip.bulbs["strip"]["state"]["on"] if light == "strip" else lamps.bulbs["lamp"]["state"]["on"]
+    await plugin.screen_paint("strip", ["#ff0000"])
+    assert shines("strip") and not shines("lamp")
+    await until(lambda: "strip" in plugin.filming)
+    await plugin.light("strip", "off")
+    await plugin.screen_paint("strip", ["#ff0000"])
+    assert not shines("strip")
+    await until(lambda: not plugin.drafts and not plugin.lights["strip"]["state"]["on"])
+    await plugin.screen_test()
+    assert shines("strip")
+    await plugin.screen_test(False)
+    await plugin.light("strip", "off")
+    await until(lambda: not plugin.lights["strip"]["state"]["on"])
+    await plugin.screen_follow("strip", "on")
+    assert shines("strip")
+    await plugin.screen_follow("strip", "off")
     plugin.config["screen_layout"] = {"parts": [{"light": "gone", "side": "left"}]}
     await fails(plugin.follow("all", "screen"), "place")
     polling.cancel()
