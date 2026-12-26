@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { Rich } from "../../components/Rich";
@@ -6,15 +5,17 @@ import { NEST_GUIDE, NEST_QUESTIONS, NEST_STEPS } from "../../content/discover";
 import { article, crumbs, faqPage, howTo, plain, seo } from "../../seo";
 import discoverCss from "../../styles/discover.css?url";
 import type { Route } from "./+types/nest-hub-dashboard";
+import { rich, t, demoUrl } from "../../i18n";
+import { Link } from "../../link";
 
-const TITLE = "Google Nest Hub Dashboard for Your PC | DashHub";
+const TITLE = "discover.google_nest_hub_dashboard_for_your";
 
 export const loader = () => ({ origin: env.publicUrl });
 export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: discoverCss }];
 
 export function meta({ loaderData }: Route.MetaArgs) {
 	const origin = loaderData?.origin ?? "";
-	const image = `${origin}/shots/nest-hub.webp`;
+	const image = `${origin}/home/home-1600.webp`;
 	return seo({
 		title: TITLE,
 		description: NEST_GUIDE.description,
@@ -24,12 +25,15 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: NEST_GUIDE.description, path: NEST_GUIDE.path, image }),
-			howTo(NEST_GUIDE.title, NEST_STEPS.map((s) => ({ name: s.name, text: plain(s.text) }))),
+			howTo(
+				NEST_GUIDE.title,
+				NEST_STEPS.map((s) => ({ name: s.name, text: plain(s.text) }))
+			),
 			faqPage(NEST_QUESTIONS.map(({ q, a }) => ({ q, a: plain(a) }))),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Google Nest Hub dashboard", NEST_GUIDE.path],
+				[t("common.docs"), "/docs"],
+				[t("discover.google_nest_hub_dashboard"), NEST_GUIDE.path],
 			]),
 		],
 	});
@@ -38,60 +42,64 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function NestHubDashboard() {
 	return (
 		<DocPage
-			crumb="Google Nest Hub dashboard"
+			crumb={t("discover.google_nest_hub_dashboard")}
 			title={NEST_GUIDE.title}
-			lede="That Nest Hub on your desk can switch OBS scenes, show who’s talking in Discord, or put song lyrics next to your keyboard. DashHub runs on your PC and sends the dashboard over Google Cast. The Nest Hub stays as it is."
+			lede={t("discover.that_nest_hub_on_your_desk")}
 			toc={[
-				["cast-setup", "Set it up on your network"],
-				["nest-questions", "Before you set it up"],
-				["nest-next", "See what fits your desk"],
+				["cast-setup", t("discover.set_it_up_on_your_network")],
+				["nest-questions", t("discover.before_you_set_it_up")],
+				["nest-next", t("discover.see_what_fits_your_desk")],
 			]}
 			actions={
 				<>
 					<Link className="btn primary" to="/download">
-						Download DashHub
+						{t("common.download_dashhub")}
 					</Link>
-					<a className="btn" href="/demo/hub.html">
-						Try the dashboard
+					<a className="btn" href={demoUrl()}>
+						{t("discover.try_the_dashboard")}
 					</a>
 				</>
-			}
-		>
+			}>
 			<figure className="doc-figure">
 				<img
-					src="/shots/nest-hub.webp"
-					alt="DashHub layouts shown on two Nest Hub displays, with music, Discord, a front porch camera and home controls"
-					width="1440"
-					height="780"
+					src="/home/home-1600.webp"
+					srcSet="/home/home-900.webp 900w, /home/home-1600.webp 1600w"
+					sizes="(max-width: 900px) 100vw, 860px"
+					alt={t("discover.dashhub_layouts_shown_on_two_nest")}
+					width="1600"
+					height="900"
 					decoding="async"
 				/>
-				<figcaption>Example DashHub layouts for music and the home.</figcaption>
+				<figcaption>{t("discover.example_dashhub_layouts_for_music_and")}</figcaption>
 			</figure>
 
-			<h2 id="cast-setup">Set it up on your network</h2>
+			<h2 id="cast-setup">{t("discover.set_it_up_on_your_network")}</h2>
 			<ol>
 				{NEST_STEPS.map((step) => (
 					<li key={step.name}>
-						<strong>{step.name}.</strong> <Rich text={step.text} />
+						<strong>{t(step.name)}.</strong> <Rich text={step.text} />
 					</li>
 				))}
 			</ol>
 
-			<h2 id="nest-questions">Before you set it up</h2>
+			<h2 id="nest-questions">{t("discover.before_you_set_it_up")}</h2>
 			{NEST_QUESTIONS.map(({ q, a }) => (
 				<section key={q}>
-					<h3>{q}</h3>
+					<h3>{t(q)}</h3>
 					<p>
 						<Rich text={a} />
 					</p>
 				</section>
 			))}
 
-			<h2 id="nest-next">See what fits your desk</h2>
+			<h2 id="nest-next">{t("discover.see_what_fits_your_desk")}</h2>
 			<p>
-				<Link to="/compare/stream-deck">Compare DashHub with Stream Deck</Link>, <Link to="/compare/macro-deck">Macro Deck</Link> or{" "}
-				<Link to="/compare/phonebox">PhoneBox</Link>. See the{" "}
-				<Link to="/docs/faq#which-screens">compatibility notes</Link> for other Cast displays.
+				{rich("discover.compare_with_the_others_nest", [
+					<Link key={0} to="/compare/stream-deck" />,
+					<Link key={1} to="/compare/macro-deck" />,
+					<Link key={2} to="/compare/phonebox" />,
+					<Link key={3} to="/docs/faq#which-screens" />,
+				])}
 			</p>
 		</DocPage>
 	);

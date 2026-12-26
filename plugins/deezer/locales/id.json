@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Pemutar Deezer",
+  "deezer.library": "Koleksi Deezer",
+  "deezer.search": "Cari",
+  "deezer.volume": "Volume Deezer",
+  "deezer.flow": "Flow",
+  "deezer.description": "Pemutar, playlist, favorit, pencarian, dan Flow lewat aplikasi Deezer di komputer ini.",
+  "deezer.setup_help": "Kamu perlu aplikasi desktop Deezer yang sudah masuk akun. Ketuk Hubungkan Deezer di widget: Deezer menutup lalu membuka lagi, dan DashHub mengendalikannya sampai kamu keluar darinya.",
+  "deezer.relink": "Hubungkan setiap kali Deezer dibuka",
+  "deezer.relink_help": "Deezer menutup lalu membuka lagi tepat setelah dijalankan. Selama terhubung, program lain di PC ini juga bisa mengendalikannya.",
+  "deezer.play_flow": "Putar Flow kamu"
+}

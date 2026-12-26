@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music プレーヤー",
+  "applemusic.library": "Apple Music ライブラリ",
+  "applemusic.search": "検索",
+  "applemusic.volume": "Apple Music の音量",
+  "applemusic.description": "Cider、Windows の Apple Music アプリ、Mac のミュージックアプリで、プレーヤー、プレイリスト、検索を使えます。",
+  "applemusic.setup_help": "Windows では Apple Music、Mac ではミュージックを開いてください。Windows ではウィンドウを閉じないでください。最小化はかまいません。Cider も使え、Windows ではお気に入り、アルバム、検索が加わります。",
+  "applemusic.token": "Cider のトークン",
+  "applemusic.token_help": "Cider 専用です。Cider の Settings → Connectivity → Manage External Application Access to Cider で作成します。"
+}

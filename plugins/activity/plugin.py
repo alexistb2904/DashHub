@@ -456,8 +456,9 @@ class Activity(Plugin):
 
         for auto in autos:
             if auto.get("enabled", True):
-                watched(auto.get("trigger") or {})
-                watched(auto.get("only") or {})
+                for block in (auto.get("trigger"), auto.get("only"), auto.get("repeat"), *(auto.get("also") or [])):
+                    if isinstance(block, dict):
+                        watched(block)
         if not any(path.startswith("activity.") for path in paths):
             self.automation_totals = {}
             return

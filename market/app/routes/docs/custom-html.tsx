@@ -1,10 +1,11 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/custom-html";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const QUICK = `<button id="card">
   <b id="title">Nothing playing</b>
@@ -150,16 +151,15 @@ const THEME = `dashhub.on((s, settings, theme) => {
 
 const POSITION = `const played = s["media.pos"] + (s["media.playing"] ? dashhub.now() / 1000 - s["media.at"] : 0);`;
 
-const TITLE = "Custom HTML widgets in DashHub";
-const DESCRIPTION =
-	"Build your own DashHub widget in HTML, CSS and JavaScript. Read live variables such as the playing track, run actions on a tap, give the widget its own settings and match the deck's colors.";
+const TITLE = "docs-custom-html.custom_html_widgets_in_dashhub";
+const DESCRIPTION = "docs-custom-html.build_your_own_dashhub_widget_in";
 
 const STEPS = [
-	{ name: "Add the widget", text: "In the DashHub editor, open the library, go to Essentials and add Custom HTML to a page." },
-	{ name: "Paste your code", text: "In the widget's settings, replace the code under HTML, CSS and JavaScript with your own. The tile updates as you type." },
-	{ name: "Read a variable", text: "Write a variable's full name in quotes, such as dashhub.state[\"media.title\"]. DashHub shares it with the page on its own." },
-	{ name: "Declare an action", text: "Add a JSON block with the id dashhub that lists the actions. The editor lists them and adds them when you click Add these actions, then dashhub.press() runs them." },
-	{ name: "Try it on a screen", text: "The editor ignores taps on the page. Tap the tile on a phone, a tablet or another screen to run the action." },
+	{ name: "docs-custom-html.add_the_widget", text: "docs-custom-html.in_the_dashhub_editor_open_the" },
+	{ name: "docs-custom-html.paste_your_code", text: "docs-custom-html.in_the_widgets_settings_replace_the" },
+	{ name: "docs-custom-html.read_a_variable", text: "docs-custom-html.write_a_variables_full_name_in" },
+	{ name: "docs-custom-html.declare_an_action", text: "docs-custom-html.add_a_json_block_with_the" },
+	{ name: "docs-custom-html.try_it_on_a_screen", text: "docs-custom-html.the_editor_ignores_taps_on_the" },
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -174,11 +174,11 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: DESCRIPTION, path: "/docs/custom-html" }),
-			howTo("Make a custom HTML widget in DashHub", STEPS, "PT5M"),
+			howTo(t("docs-custom-html.make_a_custom_html_widget_in"), STEPS, "PT5M"),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Custom HTML", "/docs/custom-html"],
+				[t("common.docs"), "/docs"],
+				[t("docs-custom-html.custom_html"), "/docs/custom-html"],
 			]),
 		],
 	});
@@ -187,112 +187,94 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export default function CustomHtmlGuide() {
 	return (
 		<DocPage
-			crumb="Custom HTML"
-			title="Make your own widget in HTML"
-			lede="When no widget shows what you want, write one. A Custom HTML widget runs your HTML, CSS and JavaScript on a tile. It reads the DashHub variables you share with it, has settings like a built-in widget, and runs actions on the PC when someone taps it."
+			crumb={t("docs-custom-html.custom_html")}
+			title={t("docs-custom-html.make_your_own_widget_in_html")}
+			lede={t("docs-custom-html.when_no_widget_shows_what_you")}
 			toc={[
-				["start", "Your first widget"],
-				["how", "How it fits together"],
-				["values", "Read variables"],
-				["press", "Run actions"],
-				["manifest", "Declare actions and settings"],
-				["colors", "Match the deck's colors"],
-				["examples", "Examples"],
-				["api", "Page API"],
-				["settings", "Setting types"],
-				["editor", "The large editor"],
-				["safety", "Sandbox and network"],
-				["share", "Share and update"],
-				["web", "Show a web page instead"],
-				["trouble", "If something goes wrong"],
-			]}
-		>
-			<h2 id="start">Your first widget</h2>
-			<p>This takes about two minutes and gives you a tile that shows the song playing on the PC and plays or pauses it when you tap it.</p>
+				["start", t("docs-custom-html.your_first_widget")],
+				["how", t("docs-custom-html.how_it_fits_together")],
+				["values", t("docs-custom-html.read_variables")],
+				["press", t("docs-custom-html.run_actions")],
+				["manifest", t("docs-custom-html.declare_actions_and_settings")],
+				["colors", t("docs-custom-html.match_the_decks_colors")],
+				["examples", t("docs-custom-html.examples")],
+				["api", t("docs-custom-html.page_api")],
+				["settings", t("docs-custom-html.setting_types")],
+				["editor", t("docs-custom-html.the_large_editor")],
+				["safety", t("docs-custom-html.sandbox_and_network")],
+				["share", t("docs-custom-html.share_and_update")],
+				["web", t("docs-custom-html.show_a_web_page_instead")],
+				["trouble", t("docs-custom-html.if_something_goes_wrong")],
+			]}>
+			<h2 id="start">{t("docs-custom-html.your_first_widget")}</h2>
+			<p>{t("docs-custom-html.this_takes_about_two_minutes_and")}</p>
 			<ol>
+				<li>{rich("docs-custom-html.open_the_editor_then_the_library", [<strong key={0} />, <strong key={1} />])}</li>
 				<li>
-					Open the editor, then the library on the left. In the <strong>Essentials</strong> section, click <strong>Custom HTML</strong> to add it to the page, or
-					drag it where you want it. It needs no extension.
+					{rich("docs-custom-html.click_copy_below_then_replace_the", [
+						<strong key={0} />,
+						<strong key={1} />,
+						<DocCodeBlock key={2} language="HTML">
+							{QUICK}
+						</DocCodeBlock>,
+					])}
 				</li>
-				<li>
-					Click <strong>Copy</strong> below, then replace the code under <strong>HTML, CSS and JavaScript</strong> in the widget settings.
-					<DocCodeBlock language="HTML">{QUICK}</DocCodeBlock>
-				</li>
-				<li>
-					The tile shows the song at once. Under <strong>Actions run by dashhub.press()</strong>, the editor lists <em>Play or pause</em>, read from the last
-					block of the code. Click <strong>Add these actions</strong>.
-				</li>
-				<li>Tap the tile on a phone, a tablet or any other screen showing the page. The music pauses. Taps in the editor do nothing, on purpose.</li>
+				<li>{rich("docs-custom-html.the_tile_shows_the_song_at", [<strong key={0} />, <em key={1} />, <strong key={2} />])}.</li>
+				<li>{t("docs-custom-html.tap_the_tile_on_a_phone")}</li>
 			</ol>
-			<p>
-				The code is a page body: tags, a <code>{"<style>"}</code> block and a <code>{"<script>"}</code> block, in any order. DashHub adds the{" "}
-				<code>{"<html>"}</code> and <code>{"<head>"}</code>, removes the margins and makes the page fill the tile. The body is transparent and already uses the
-				deck's text color and the system font.
-			</p>
+			<p>{rich("docs-custom-html.the_code_is_a_page_body", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />])}</p>
 
-			<h2 id="how">How it fits together</h2>
-			<ol className="api-flow" aria-label="From your code to the PC">
+			<h2 id="how">{t("docs-custom-html.how_it_fits_together")}</h2>
+			<ol className="api-flow" aria-label={t("docs-custom-html.from_your_code_to_the_pc")}>
 				<li>
-					<strong>Code</strong>
-					<span>Your HTML, CSS and JavaScript, saved in the widget on the PC.</span>
+					<strong>{t("docs-custom-html.code")}</strong>
+					<span>{t("docs-custom-html.your_html_css_and_javascript_saved")}</span>
 				</li>
 				<li>
-					<strong>Variables</strong>
-					<span>DashHub sends the variables you share, then again each time one changes.</span>
+					<strong>{t("docs-custom-html.variables")}</strong>
+					<span>{t("docs-custom-html.dashhub_sends_the_variables_you_share")}</span>
 				</li>
 				<li>
-					<strong>Page</strong>
-					<span>Runs in a closed frame on the tile, in the deck's colors.</span>
+					<strong>{t("docs-custom-html.page")}</strong>
+					<span>{t("docs-custom-html.runs_in_a_closed_frame_on")}</span>
 				</li>
 				<li>
-					<strong>Actions</strong>
-					<span>
-						A tap calls <code>dashhub.press()</code> and the PC runs the widget's actions.
-					</span>
+					<strong>{t("docs-custom-html.actions")}</strong>
+					<span>{rich("docs-custom-html.a_tap_calls_dashhub_press_and", [<code key={0} />])}</span>
 				</li>
 			</ol>
 
-			<h2 id="values">Read variables</h2>
-			<p>
-				The page gets DashHub's variables in <code>dashhub.state</code>, each under its full name. Read them with <code>dashhub.on</code>: it calls your function
-				right away, then again after every change, so the page is never out of date.
-			</p>
+			<h2 id="values">{t("docs-custom-html.read_variables")}</h2>
+			<p>{rich("docs-custom-html.the_page_gets_dashhubs_variables_in", [<code key={0} />, <code key={1} />])}</p>
 			<DocCodeBlock language="JavaScript">{ON}</DocCodeBlock>
-			<h3>Which variables reach the page</h3>
+			<h3>{t("docs-custom-html.which_variables_reach_the_page")}</h3>
 			<ul>
-				<li>
-					The ones your code writes in quotes as a full name, such as <code>{'s["media.title"]'}</code>. DashHub finds them in the code, there's nothing to set.
-				</li>
-				<li>
-					The ones you add under <strong>State shared with the page</strong> in the widget's settings.
-				</li>
-				<li>
-					The ones picked in a <a href="#settings">path setting</a> of the widget.
-				</li>
+				<li>{rich("docs-custom-html.the_ones_your_code_writes_in", [<code key={0} />])}</li>
+				<li>{rich("docs-custom-html.the_ones_you_add_under_state", [<strong key={0} />])}</li>
+				<li>{rich("docs-custom-html.the_ones_picked_in_a_path", [<a key={0} href="#settings" />])}</li>
 			</ul>
-			<p>
-				Nothing else reaches the page. <strong>State shared with the page</strong> lists all of them, and the ones found in the code are marked{" "}
-				<em>from the code</em>. Click one to stop sharing it: it stays in the list crossed out, and the page gets <code>undefined</code> for it. Click it again to
-				share it again.
-			</p>
+			<p>{rich("docs-custom-html.nothing_else_reaches_the_page_state", [<strong key={0} />, <em key={1} />, <code key={2} />])}</p>
 			<p className="note">
 				<Icon name="info" size={18} />
-				<span>
-					<strong>Write names whole.</strong> DashHub can't spot a name your code builds from pieces, such as <code>{'s["push." + key]'}</code>. Add those under{" "}
-					<strong>State shared with the page</strong> yourself.
-				</span>
+				<span>{rich("docs-custom-html.write_names_whole_dashhub_cant_spot", [<strong key={0} />, <code key={1} />, <strong key={2} />])}</span>
 			</p>
-			<h3>Find a variable's name</h3>
+			<h3>{t("docs-custom-html.find_a_variables_name")}</h3>
 			<p>
-				Click <strong>Insert a variable</strong> in the <a href="#editor">large editor</a>, or <strong>Add</strong> under <strong>State shared with the page</strong>.
-				Both list every variable DashHub has right now, grouped by extension, with its current value. Type to search: <code>media</code>, <code>system</code> or{" "}
-				<code>weather</code> narrows the list fast. A few that often help:
+				{rich("docs-custom-html.click_insert_a_variable_in_the", [
+					<strong key={0} />,
+					<a key={1} href="#editor" />,
+					<strong key={2} />,
+					<strong key={3} />,
+					<code key={4} />,
+					<code key={5} />,
+					<code key={6} />,
+				])}
 			</p>
-			<DocTable label="Shared variables">
+			<DocTable label={t("docs-custom-html.shared_variables")}>
 				<thead>
 					<tr>
-						<th>Name</th>
-						<th>What it holds</th>
+						<th>{t("docs-custom-html.name")}</th>
+						<th>{t("docs-custom-html.what_it_holds")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -300,240 +282,221 @@ export default function CustomHtmlGuide() {
 						<td>
 							<code>media.title</code>, <code>media.artist</code>, <code>media.app</code>, <code>media.playing</code>
 						</td>
-						<td>What's playing on the PC, the app playing it, and whether it's playing or paused</td>
+						<td>{t("docs-custom-html.whats_playing_on_the_pc_the")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>media.pos</code>, <code>media.dur</code>, <code>media.at</code>
 						</td>
-						<td>
-							The position in the track and its length, in seconds, and when the position was read. See <a href="#clock">Follow a position in time</a>.
-						</td>
+						<td>{rich("docs-custom-html.the_position_in_the_track_and", [<a key={0} href="#clock" />])}.</td>
 					</tr>
 					<tr>
 						<td>
 							<code>system.cpu</code>, <code>system.ram</code>
 						</td>
-						<td>The PC's processor and memory use, in percent</td>
+						<td>{t("docs-custom-html.the_pcs_processor_and_memory_use")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>push.temperature</code>
 						</td>
 						<td>
-							A value a script sent to the key <code>temperature</code>, as an object with <code>value</code>, <code>unit</code>, <code>level</code> and{" "}
-							<code>at</code>. See <Link to="/docs/webhooks">webhooks</Link>.
+							{rich("docs-custom-html.a_value_a_script_sent_to", [
+								<code key={0} />,
+								<code key={1} />,
+								<code key={2} />,
+								<code key={3} />,
+								<code key={4} />,
+								<Link key={5} to="/docs/webhooks" />,
+							])}
+							.
 						</td>
 					</tr>
 					<tr>
 						<td>
 							<code>api.weather</code>
 						</td>
-						<td>
-							What you kept from an <Link to="/docs/api-requests">API request</Link> named <code>weather</code>
-						</td>
+						<td>{rich("docs-custom-html.what_you_kept_from_an_api", [<Link key={0} to="/docs/api-requests" />, <code key={1} />])}</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>The list depends on the extensions you turned on. A variable with no value yet comes through as <code>undefined</code>, so plan a fallback.</p>
+			<p>{rich("docs-custom-html.the_list_depends_on_the_extensions", [<code key={0} />])}</p>
 
-			<h2 id="press">Run actions</h2>
-			<p>
-				The actions the page may run are listed under <strong>Actions run by dashhub.press()</strong>: change the volume, open an app, start a sequence. Call{" "}
-				<code>dashhub.press()</code> from your page, usually in a click handler, to run the whole list, the same as pressing a button.
-			</p>
-			<p>
-				To give each button of your page its own job, pass a number. <code>dashhub.press(1)</code> runs only the first action, <code>dashhub.press(2)</code> only
-				the second. A number with no action behind it does nothing.
-			</p>
-			<p>
-				The page can't send a value with the call or run an action that isn't in the list, so it can never do more than you set. If the code calls{" "}
-				<code>dashhub.press()</code> and the widget has no action yet, the editor says so under the list.
-			</p>
+			<h2 id="press">{t("docs-custom-html.run_actions")}</h2>
+			<p>{rich("docs-custom-html.the_actions_the_page_may_run", [<strong key={0} />, <code key={1} />])}</p>
+			<p>{rich("docs-custom-html.to_give_each_button_of_your", [<code key={0} />, <code key={1} />])}</p>
+			<p>{rich("docs-custom-html.the_page_cant_send_a_value", [<code key={0} />])}</p>
 			<p className="note">
 				<Icon name="info" size={18} />
-				<span>
-					<strong>Test taps on a screen.</strong> The editor ignores <code>dashhub.press()</code>, so you can click around the preview safely. Tap the tile on a
-					phone, a tablet or the Nest Hub instead.
-				</span>
+				<span>{rich("docs-custom-html.test_taps_on_a_screen_the", [<strong key={0} />, <code key={1} />])}</span>
 			</p>
 
-			<h2 id="manifest">Declare actions and settings</h2>
-			<p>
-				Your code can say what it needs in a JSON block. Someone who pastes it then gets a ready widget, with its actions in place and its own settings in the
-				panel. Put the block anywhere in the code:
-			</p>
+			<h2 id="manifest">{t("docs-custom-html.declare_actions_and_settings")}</h2>
+			<p>{t("docs-custom-html.your_code_can_say_what_it")}</p>
 			<DocCodeBlock language="HTML">{MANIFEST}</DocCodeBlock>
-			<p>
-				DashHub reads the block as plain text and never runs it. Only the first block with the id <code>dashhub</code> counts, and a block that isn't valid JSON is
-				ignored.
-			</p>
-			<h3>actions</h3>
-			<p>
-				Each entry is an action, written the way DashHub stores it: <code>do</code> names it, the other fields are its options, and <code>note</code> is shown next
-				to it. To get an action's exact fields, set it up on a button, <Link to="/docs/widgets">copy the button as code</Link> and take its action from there.
-			</p>
+			<p>{rich("docs-custom-html.dashhub_reads_the_block_as_plain", [<code key={0} />])}</p>
+			<h3>{t("docs-custom-html.actions_2")}</h3>
+			<p>{rich("docs-custom-html.each_entry_is_an_action_written", [<code key={0} />, <code key={1} />, <Link key={2} to="/docs/widgets" />])}</p>
 			<ul>
-				<li>
-					The editor shows what the code asks for: each action with its extension, its options and its note. Nothing is added until you click{" "}
-					<strong>Add these actions</strong>, or <strong>Use these actions</strong> when the widget already has some.
-				</li>
-				<li>Changing a note afterwards doesn't bring the notice back. Changing an action or its options does.</li>
+				<li>{rich("docs-custom-html.the_editor_shows_what_the_code", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{t("docs-custom-html.changing_a_note_afterwards_doesnt_bring")}</li>
 			</ul>
 			<p className="note">
 				<Icon name="shield" size={18} />
-				<span>
-					<strong>Actions that can change your PC arrive turned off.</strong> Commands, power, keyboard shortcuts, opening apps and the like stay off until you
-					check them in the widget's actions and switch them on.
-				</span>
+				<span>{rich("docs-custom-html.actions_that_can_change_your_pc", [<strong key={0} />])}</span>
 			</p>
-			<h3>settings</h3>
+			<h3>{t("docs-custom-html.settings")}</h3>
 			<p>
-				Each entry becomes a field under <strong>Widget settings</strong>, like the fields of a built-in widget. The page reads the values in{" "}
-				<code>dashhub.settings</code>, under each <code>key</code>, and <code>dashhub.on</code> passes them as its second argument, again each time one changes.
-				The types and limits are in <a href="#settings">Setting types</a>.
+				{rich("docs-custom-html.each_entry_becomes_a_field_under", [
+					<strong key={0} />,
+					<code key={1} />,
+					<code key={2} />,
+					<code key={3} />,
+					<a key={4} href="#settings" />,
+				])}
+				.
 			</p>
-			<h3 id="permissions">permissions</h3>
-			<p>
-				A widget that someone else shared can't use WebRTC, the browser feature behind calls and live streams, because WebRTC can send data to any server. If
-				your widget needs it, ask for it:
-			</p>
+			<h3 id="permissions">{t("docs-custom-html.permissions")}</h3>
+			<p>{t("docs-custom-html.a_widget_that_someone_else_shared")}</p>
 			<DocCodeBlock language="HTML">{PERMISSIONS}</DocCodeBlock>
-			<p>
-				Whoever adds the widget sees the request in the editor and picks <strong>Allow</strong> or <strong>Not now</strong>. WebRTC works only after they
-				allow it, and they can turn it off again later. <code>webrtc</code> is the only permission for now, and any other entry is ignored. Your own widget
-				doesn't need to ask.
-			</p>
+			<p>{rich("docs-custom-html.whoever_adds_the_widget_sees_the", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</p>
 
-			<h2 id="colors">Match the deck's colors</h2>
-			<p>
-				The page gets the deck's colors as CSS variables. Use them instead of fixed colors and the widget follows the deck, theme changes included.
-			</p>
-			<DocTable label="Theme colors">
+			<h2 id="colors">{t("docs-custom-html.match_the_decks_colors")}</h2>
+			<p>{t("docs-custom-html.the_page_gets_the_decks_colors")}</p>
+			<DocTable label={t("docs-custom-html.theme_colors")}>
 				<tbody>
 					<tr>
 						<td>
 							<code>var(--text)</code>, <code>var(--text-2)</code>
 						</td>
-						<td>Main text and quieter text</td>
+						<td>{t("docs-custom-html.main_text_and_quieter_text")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>var(--accent)</code>, <code>var(--accent-hi)</code>, <code>var(--on-accent)</code>
 						</td>
-						<td>The accent, its lighter shade, and the text that goes on top of it</td>
+						<td>{t("docs-custom-html.the_accent_its_lighter_shade_and")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>var(--tile)</code>, <code>var(--raise)</code>, <code>var(--ground)</code>, <code>var(--line)</code>
 						</td>
-						<td>Tile background, raised parts, page background and borders</td>
+						<td>{t("docs-custom-html.tile_background_raised_parts_page_background")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>var(--icon)</code>, <code>var(--tile-bg)</code>
 						</td>
-						<td>The icon color and the background picked for this widget, or the deck's when none is</td>
+						<td>{t("docs-custom-html.the_icon_color_and_the_background")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>var(--ts)</code>
 						</td>
-						<td>The widget's Text size as a number, 1 by default: <code>font-size: calc(14px * var(--ts))</code></td>
+						<td>{rich("docs-custom-html.the_widgets_text_size_as_a", [<code key={0} />])}</td>
 					</tr>
 				</tbody>
 			</DocTable>
+			<p>{rich("docs-custom-html.these_variables_are_read_inside_the", [<strong key={0} />])}</p>
 			<p>
-				These variables are read inside the widget's own tile, so a text or icon color picked for this widget, or set by one of its conditional looks,
-				replaces the deck's. They also change while the page runs, without a reload, when the accent follows the album cover or when the theme or the light and
-				dark mode change. The page itself is transparent, so the tile's background (its color, opacity or photo) shows through. Turn on{" "}
-				<strong>Transparent background</strong> to remove that background too, and the widget sits directly on the deck.
-			</p>
-			<p>
-				To use the colors in JavaScript, in a canvas for example, read <code>dashhub.theme</code>. It holds <code>accent</code>, <code>accent_hi</code>,{" "}
-				<code>on_accent</code>, <code>text</code>, <code>text_2</code>, <code>icon</code>, <code>tile</code>, <code>tile_bg</code>, <code>raise</code>,{" "}
-				<code>ground</code> and <code>line</code>, each as <code>rgb()</code> (<code>rgba()</code> for a see-through color), and <code>mode</code>,{" "}
-				<code>"light"</code> or <code>"dark"</code>. <code>dashhub.on</code> passes it as its third argument whenever it changes:
+				{rich("docs-custom-html.to_use_the_colors_in_javascript", [
+					<code key={0} />,
+					<code key={1} />,
+					<code key={2} />,
+					<code key={3} />,
+					<code key={4} />,
+					<code key={5} />,
+					<code key={6} />,
+					<code key={7} />,
+					<code key={8} />,
+					<code key={9} />,
+					<code key={10} />,
+					<code key={11} />,
+					<code key={12} />,
+					<code key={13} />,
+					<code key={14} />,
+					<code key={15} />,
+					<code key={16} />,
+					<code key={17} />,
+				])}
 			</p>
 			<DocCodeBlock language="JavaScript">{THEME}</DocCodeBlock>
-			<p>
-				To see how the widget was set up, read <code>dashhub.tile</code>. <code>dashhub.on</code> passes it as its fourth argument.
-			</p>
-			<DocTable label="Tile settings">
+			<p>{rich("docs-custom-html.to_see_how_the_widget_was", [<code key={0} />, <code key={1} />])}</p>
+			<DocTable label={t("docs-custom-html.tile_settings")}>
 				<tbody>
 					<tr>
 						<td>
 							<code>transparent</code>
 						</td>
-						<td><code>true</code> when <strong>Transparent background</strong> is on</td>
+						<td>{rich("docs-custom-html.true_when_transparent_background_is_on", [<code key={0} />, <strong key={1} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>own_background</code>, <code>own_text_color</code>, <code>own_icon_color</code>
 						</td>
-						<td>
-							<code>true</code> when a color was picked for this widget or set by its conditional look. The color itself is in <code>dashhub.theme</code>, as{" "}
-							<code>tile_bg</code>, <code>text</code> and <code>icon</code>
-						</td>
+						<td>{rich("docs-custom-html.true_when_a_color_was_picked", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />, <code key={4} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>photo</code>
 						</td>
-						<td>
-							<code>true</code> when the tile has a background photo
-						</td>
+						<td>{rich("docs-custom-html.true_when_the_tile_has_a", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>text_size</code>
 						</td>
-						<td>The Text size, as 0.85, 1, 1.2 or 1.45</td>
+						<td>{t("docs-custom-html.the_text_size_as_0_85")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>opacity</code>, <code>corners</code>
 						</td>
-						<td>The values picked, or <code>null</code></td>
+						<td>{rich("docs-custom-html.the_values_picked_or_null", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>look</code>, <code>look_name</code>
 						</td>
-						<td>The position, counting from 1, and the name of the conditional look that applies right now, or <code>null</code> when none does</td>
+						<td>{rich("docs-custom-html.the_position_counting_from_1_and", [<code key={0} />])}</td>
 					</tr>
 				</tbody>
 			</DocTable>
 
-			<h2 id="examples">Examples</h2>
-			<h3>A player with its own keys</h3>
-			<p>
-				Three buttons, each running its own action with <code>dashhub.press(n)</code>, and a progress bar that moves on the PC's clock. The bar updates twice a
-				second, which stays light on an old phone.
-			</p>
+			<h2 id="examples">{t("docs-custom-html.examples")}</h2>
+			<h3>{t("docs-custom-html.a_player_with_its_own_keys")}</h3>
+			<p>{rich("docs-custom-html.three_buttons_each_running_its_own", [<code key={0} />])}</p>
 			<DocCodeBlock language="HTML">{PLAYER}</DocCodeBlock>
-			<h3>A gauge you set up from the panel</h3>
+			<h3>{t("docs-custom-html.a_gauge_you_set_up_from")}</h3>
 			<p>
-				This one has no action and five settings. Pick any variable under <strong>Variable</strong>, such as <code>system.cpu</code> or a webhook value: the gauge reads it, and{" "}
-				<strong>Warn above</strong> shows as a slider because it has a <code>min</code> and a <code>max</code>. <strong>Arc color</strong> left on Auto uses the
-				deck's accent.
+				{rich("docs-custom-html.this_one_has_no_action_and", [
+					<strong key={0} />,
+					<code key={1} />,
+					<strong key={2} />,
+					<code key={3} />,
+					<code key={4} />,
+					<strong key={5} />,
+				])}
 			</p>
 			<DocCodeBlock language="HTML">{GAUGE}</DocCodeBlock>
 			<p>
-				In these examples, elements are reached by their <code>id</code>, such as <code>title.textContent</code>, which keeps short scripts short. An id that
-				matches a built-in name like <code>name</code>, <code>status</code> or <code>top</code> doesn't work that way: use{" "}
-				<code>document.getElementById</code> for those.
+				{rich("docs-custom-html.in_these_examples_elements_are_reached", [
+					<code key={0} />,
+					<code key={1} />,
+					<code key={2} />,
+					<code key={3} />,
+					<code key={4} />,
+					<code key={5} />,
+				])}
 			</p>
 
-			<h2 id="api">Page API</h2>
-			<p>
-				Every page gets a <code>dashhub</code> object before your code runs.
-			</p>
-			<DocTable label="Page API">
+			<h2 id="api">{t("docs-custom-html.page_api")}</h2>
+			<p>{rich("docs-custom-html.every_page_gets_a_dashhub_object", [<code key={0} />])}</p>
+			<DocTable label={t("docs-custom-html.page_api")}>
 				<thead>
 					<tr>
-						<th>Name</th>
-						<th>What it does</th>
+						<th>{t("docs-custom-html.name")}</th>
+						<th>{t("docs-custom-html.what_it_does")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -541,80 +504,73 @@ export default function CustomHtmlGuide() {
 						<td>
 							<code>dashhub.state</code>
 						</td>
-						<td>
-							The shared variables, each under its full name: <code>{'dashhub.state["media.title"]'}</code>. Empty until the first update, a moment after the page
-							loads.
-						</td>
+						<td>{rich("docs-custom-html.the_shared_variables_each_under_its", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.on(fn)</code>
 						</td>
-						<td>
-							Calls <code>fn(state, settings, theme, tile)</code> right away, then after every change to a shared variable, a setting, the screen's colors or
-							the widget's look.
-						</td>
+						<td>{rich("docs-custom-html.calls_fn_state_settings_theme_tile", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.settings</code>
 						</td>
-						<td>The values of the settings the code declares, by key.</td>
+						<td>{t("docs-custom-html.the_values_of_the_settings_the")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.theme</code>
 						</td>
 						<td>
-							The tile's colors as <code>rgb()</code> values, plus <code>mode</code>, which is <code>"light"</code> or <code>"dark"</code>. See{" "}
-							<a href="#colors">Match the deck's colors</a>.
+							{rich("docs-custom-html.the_tiles_colors_as_rgb_values", [
+								<code key={0} />,
+								<code key={1} />,
+								<code key={2} />,
+								<code key={3} />,
+								<a key={4} href="#colors" />,
+							])}
+							.
 						</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.tile</code>
 						</td>
-						<td>
-							How the widget's tile was set up: transparent background, colors, text size, opacity, corners and the conditional look in use.
-						</td>
+						<td>{t("docs-custom-html.how_the_widgets_tile_was_set")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.press()</code>
 						</td>
-						<td>Runs all the widget's actions, in order.</td>
+						<td>{t("docs-custom-html.runs_all_the_widgets_actions_in")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.press(n)</code>
 						</td>
-						<td>
-							Runs only the action at position <code>n</code>, counting from 1. No value can be sent with it.
-						</td>
+						<td>{rich("docs-custom-html.runs_only_the_action_at_position", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>dashhub.now()</code>
 						</td>
-						<td>The PC's clock, in milliseconds.</td>
+						<td>{t("docs-custom-html.the_pcs_clock_in_milliseconds")}</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<h3 id="clock">Follow a position in time</h3>
-			<p>
-				Some variables are tied to a moment. <code>media.pos</code> is the position in the track at the moment <code>media.at</code>, in seconds on the PC's clock.
-				A phone or a tablet rarely has exactly the PC's time, so use <code>dashhub.now()</code> where you would write <code>Date.now()</code>:
-			</p>
+			<h3 id="clock">{t("docs-custom-html.follow_a_position_in_time")}</h3>
+			<p>{rich("docs-custom-html.some_variables_are_tied_to_a", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />])}:</p>
 			<DocCodeBlock language="JavaScript">{POSITION}</DocCodeBlock>
-			<p>Every screen then shows the same position, and the page needs no update between two changes.</p>
+			<p>{t("docs-custom-html.every_screen_then_shows_the_same")}</p>
 
-			<h2 id="settings">Setting types</h2>
-			<DocTable label="Setting types">
+			<h2 id="settings">{t("docs-custom-html.setting_types")}</h2>
+			<DocTable label={t("docs-custom-html.setting_types")}>
 				<thead>
 					<tr>
-						<th>Type</th>
-						<th>Field in the panel</th>
-						<th>What the page gets</th>
+						<th>{t("docs-custom-html.type")}</th>
+						<th>{t("docs-custom-html.field_in_the_panel")}</th>
+						<th>{t("docs-custom-html.what_the_page_gets")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -622,179 +578,105 @@ export default function CustomHtmlGuide() {
 						<td>
 							<code>text</code>
 						</td>
-						<td>A text box</td>
-						<td>A string, up to 500 characters</td>
+						<td>{t("docs-custom-html.a_text_box")}</td>
+						<td>{t("docs-custom-html.a_string_up_to_500_characters")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>number</code>
 						</td>
-						<td>
-							A number box, or a slider when <code>min</code> and <code>max</code> are both set. <code>step</code> sets the slider's step (1 by default).
-						</td>
-						<td>A number, kept between <code>min</code> and <code>max</code></td>
+						<td>{rich("docs-custom-html.a_number_box_or_a_slider", [<code key={0} />, <code key={1} />, <code key={2} />])}</td>
+						<td>{rich("docs-custom-html.a_number_kept_between_min_and", [<code key={0} />, <code key={1} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>bool</code>
 						</td>
-						<td>A switch</td>
-						<td>
-							<code>true</code> or <code>false</code>
-						</td>
+						<td>{t("docs-custom-html.a_switch")}</td>
+						<td>{rich("docs-custom-html.true_or_false", [<code key={0} />, <code key={1} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>select</code>
 						</td>
-						<td>
-							A list of choices from <code>options</code>: strings, or <code>[value, label]</code> pairs, up to 50
-						</td>
-						<td>The chosen value</td>
+						<td>{rich("docs-custom-html.a_list_of_choices_from_options", [<code key={0} />, <code key={1} />])}</td>
+						<td>{t("docs-custom-html.the_chosen_value")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>color</code>
 						</td>
-						<td>Text color swatches, with Auto first</td>
-						<td>
-							A CSS color, or an empty string for Auto: use your own default, as in <code>{'settings.color || "var(--accent-hi)"'}</code>
-						</td>
+						<td>{t("docs-custom-html.text_color_swatches_with_auto_first")}</td>
+						<td>{rich("docs-custom-html.a_css_color_or_an_empty", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>path</code>
 						</td>
-						<td>The variable picker</td>
-						<td>
-							A variable's name, which is also shared with the page. Read its value with <code>s[settings.source]</code>.
-						</td>
+						<td>{t("docs-custom-html.the_variable_picker")}</td>
+						<td>{rich("docs-custom-html.a_variables_name_which_is_also", [<code key={0} />])}.</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>
-				Each setting has a <code>key</code>, a <code>label</code>, a <code>type</code> and a <code>default</code>. Without a default, a number starts at its{" "}
-				<code>min</code> or 0, a switch is off, a select takes its first option, and the rest start empty.
-			</p>
-			<h3>Limits</h3>
+			<p>{rich("docs-custom-html.each_setting_has_a_key_a", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />, <code key={4} />])}</p>
+			<h3>{t("docs-custom-html.limits")}</h3>
 			<ul>
-				<li>Up to 32 actions and 24 settings. Entries past that are dropped.</li>
-				<li>
-					A <code>key</code> starts with a letter and holds only letters, digits and <code>_</code>, up to 32 characters. Each key is used once.
-				</li>
-				<li>
-					A <code>label</code> holds up to 60 characters and a <code>note</code> up to 200. A setting without a label shows its key.
-				</li>
-				<li>An entry DashHub can't read is skipped, and the rest of the block still works.</li>
+				<li>{t("docs-custom-html.up_to_32_actions_and_24")}</li>
+				<li>{rich("docs-custom-html.a_key_starts_with_a_letter", [<code key={0} />, <code key={1} />])}</li>
+				<li>{rich("docs-custom-html.a_label_holds_up_to_60", [<code key={0} />, <code key={1} />])}</li>
+				<li>{t("docs-custom-html.an_entry_dashhub_cant_read_is")}</li>
 			</ul>
 
-			<h2 id="editor">The large editor</h2>
-			<p>
-				The field in the settings panel is small. Click <strong>Open the large editor</strong> under it to edit the code in a window that takes most of the screen.
-			</p>
+			<h2 id="editor">{t("docs-custom-html.the_large_editor")}</h2>
+			<p>{rich("docs-custom-html.the_field_in_the_settings_panel", [<strong key={0} />])}</p>
 			<ul>
-				<li>Line numbers sit on the left, and long lines scroll instead of wrapping.</li>
-				<li>
-					<kbd>Tab</kbd> indents the line or the selected lines, <kbd>Shift</kbd>+<kbd>Tab</kbd> removes one level, and <kbd>Enter</kbd> keeps the indent of the
-					line, one step further after an opening tag or a brace.
-				</li>
-				<li>
-					<strong>Format</strong> puts each tag on its own line and indents by depth. The inside of <code>{"<script>"}</code> and <code>{"<style>"}</code> is kept
-					as you wrote it, only moved to the right depth.
-				</li>
-				<li>
-					<strong>Insert a variable</strong> lists every DashHub variable with its current value, and writes the one you pick where the cursor is.
-				</li>
-				<li>
-					<strong>Preview</strong> shows the widget on the right, at the tile's proportions, a moment after you stop typing. DashHub remembers whether you left it
-					on.
-				</li>
-				<li>Problems show under the code with their line: a tag never closed, a brace too many, a JavaScript error.</li>
+				<li>{t("docs-custom-html.line_numbers_sit_on_the_left")}</li>
+				<li>{rich("docs-custom-html.tab_indents_the_line_or_the", [<kbd key={0} />, <kbd key={1} />, <kbd key={2} />, <kbd key={3} />])}</li>
+				<li>{rich("docs-custom-html.format_puts_each_tag_on_its", [<strong key={0} />, <code key={1} />, <code key={2} />])}</li>
+				<li>{rich("docs-custom-html.insert_a_variable_lists_every_dashhub", [<strong key={0} />])}</li>
+				<li>{rich("docs-custom-html.preview_shows_the_widget_on_the", [<strong key={0} />])}</li>
+				<li>{t("docs-custom-html.problems_show_under_the_code_with")}</li>
 			</ul>
-			<p>
-				There's no syntax coloring, so the editor stays fast on small PCs. Every change is saved as you type, so <strong>Done</strong> only closes the window.
-			</p>
+			<p>{rich("docs-custom-html.theres_no_syntax_coloring_so_the", [<strong key={0} />])}</p>
 
-			<h2 id="safety">Sandbox and network</h2>
-			<p>Your code runs in a sandboxed frame with no origin of its own, cut off from DashHub:</p>
+			<h2 id="safety">{t("docs-custom-html.sandbox_and_network")}</h2>
+			<p>{t("docs-custom-html.your_code_runs_in_a_sandboxed")}</p>
 			<ul>
-				<li>It has no local storage and no cookies, and can't reach the deck, the other widgets or the PC.</li>
-				<li>It only sees the variables you share and only runs the actions in its list.</li>
-				<li>Only the PC can change the code, from the editor, like the rest of the deck.</li>
+				<li>{t("docs-custom-html.it_has_no_local_storage_and")}</li>
+				<li>{t("docs-custom-html.it_only_sees_the_variables_you")}</li>
+				<li>{t("docs-custom-html.only_the_pc_can_change_the")}</li>
 			</ul>
-			<h3>Your own code</h3>
-			<p>
-				Code you type or paste in the <strong>HTML, CSS and JavaScript</strong> field is yours. It can load scripts, images and fonts from the internet like any
-				web page. It can also call a web API, as long as the API sends CORS headers that allow any origin, since the page has none. It can use WebRTC too. The
-				limits below only apply to code from someone else.
-			</p>
-			<h3>Code from someone else</h3>
-			<p>
-				A widget added from the market, or pasted as widget code, starts with no address approved. Before you add it, DashHub tries it in a hidden frame, and the
-				notice lists the addresses it tried to reach and the variables it reads. The browser then blocks its requests to any address you haven't approved, and
-				to DashHub itself. Its API calls also need CORS headers. <Link to="/docs/widgets#html">Custom HTML in shared code</Link> explains each step.
-			</p>
-			<p>
-				WebRTC is off for shared code as well, because it could send data to any server. A widget that needs it{" "}
-				<a href="#permissions">asks for it</a>, and the editor shows you the request: it stays off until you click <strong>Allow</strong>. While it's off, the
-				widget also can't open frames inside its page, and <code>javascript:</code> links do nothing.
-			</p>
-			<p>
-				The variables you share still matter most. Stop sharing any variable that looks private before you use code from someone you don't know.
-			</p>
-			<p>
-				A profile you import can contain Custom HTML widgets too. Read their code before you use the profile, the same way you'd read a script before running it.
-			</p>
+			<h3>{t("docs-custom-html.your_own_code")}</h3>
+			<p>{rich("docs-custom-html.code_you_type_or_paste_in", [<strong key={0} />])}</p>
+			<h3>{t("docs-custom-html.code_from_someone_else")}</h3>
+			<p>{rich("docs-custom-html.a_widget_added_from_the_market", [<Link key={0} to="/docs/widgets#html" />])}</p>
+			<p>{rich("docs-custom-html.webrtc_is_off_for_shared_code", [<a key={0} href="#permissions" />, <strong key={1} />, <code key={2} />])}</p>
+			<p>{t("docs-custom-html.the_variables_you_share_still_matter")}</p>
+			<p>{t("docs-custom-html.a_profile_you_import_can_contain")}</p>
 
-			<h2 id="share">Share and update</h2>
-			<p>
-				To share a widget, copy it as code and post it on <Link to="/share?kind=widget">the sharing page</Link>. The steps are in{" "}
-				<Link to="/docs/widgets#share">Copy and share widgets</Link>. Add a description there: it takes Markdown, so you can list the steps, the actions to switch
-				on, the addresses to allow and the settings to change. Each time you post a new version, a <strong>What changed</strong> note tells people what's new.
-			</p>
-			<p>
-				Widgets and themes added from the market remember their version. When the author posts a new one, DashHub shows it in the store's{" "}
-				<strong>Updates</strong> section. Updating keeps your settings, the addresses you approved and your actions.
-			</p>
+			<h2 id="share">{t("docs-custom-html.share_and_update")}</h2>
+			<p>{rich("docs-custom-html.to_share_a_widget_copy_it", [<Link key={0} to="/share?kind=widget" />, <Link key={1} to="/docs/widgets#share" />, <strong key={2} />])}</p>
+			<p>{rich("docs-custom-html.widgets_and_themes_added_from_the", [<strong key={0} />])}</p>
 
-			<h2 id="web">Show a web page instead</h2>
-			<p>
-				To show an existing site rather than your own code, use the <strong>Web page</strong> widget, in the <strong>Websites</strong> section of the library. It
-				takes an address, a zoom level and a reload interval. A Custom HTML widget set to a web page in an older version of DashHub becomes a Web page widget on its
-				own, with the same address.
-			</p>
+			<h2 id="web">{t("docs-custom-html.show_a_web_page_instead")}</h2>
+			<p>{rich("docs-custom-html.to_show_an_existing_site_rather", [<strong key={0} />, <strong key={1} />])}</p>
 
-			<h2 id="trouble">If something goes wrong</h2>
-			<h3>A variable stays empty</h3>
-			<p>
-				Check the name in <strong>Insert a variable</strong>: it must match exactly, dots included. Look under <strong>State shared with the page</strong>: a
-				crossed-out name isn't shared, click it to share it again. If your code builds the name, add it there yourself. Also make sure the extension that provides
-				it is turned on.
-			</p>
-			<h3>Nothing shows on the tile</h3>
-			<p>
-				Open the large editor and read the problems under the code. A script error stops the rest of that script, so test one piece at a time with{" "}
-				<strong>Preview</strong> on. If you open the editor in a browser, its developer tools show the full error.
-			</p>
-			<h3>A tap does nothing</h3>
+			<h2 id="trouble">{t("docs-custom-html.if_something_goes_wrong")}</h2>
+			<h3>{t("docs-custom-html.a_variable_stays_empty")}</h3>
+			<p>{rich("docs-custom-html.check_the_name_in_insert_a", [<strong key={0} />, <strong key={1} />])}</p>
+			<h3>{t("docs-custom-html.nothing_shows_on_the_tile")}</h3>
+			<p>{rich("docs-custom-html.open_the_large_editor_and_read", [<strong key={0} />])}</p>
+			<h3>{t("docs-custom-html.a_tap_does_nothing")}</h3>
 			<ul>
-				<li>Taps do nothing in the editor. Try on a screen.</li>
-				<li>
-					Check that the widget has actions under <strong>Actions run by dashhub.press()</strong>, and that none is switched off.
-				</li>
-				<li>
-					With <code>dashhub.press(n)</code>, check that the list has an action at position <code>n</code>.
-				</li>
+				<li>{t("docs-custom-html.taps_do_nothing_in_the_editor")}</li>
+				<li>{rich("docs-custom-html.check_that_the_widget_has_actions", [<strong key={0} />])}</li>
+				<li>{rich("docs-custom-html.with_dashhub_press_n_check_that", [<code key={0} />, <code key={1} />])}.</li>
 			</ul>
-			<h3>A shared widget can't load something</h3>
+			<h3>{t("docs-custom-html.a_shared_widget_cant_load_something")}</h3>
+			<p>{rich("docs-custom-html.select_it_in_the_editor_the", [<strong key={0} />])}</p>
+			<h3>{t("docs-custom-html.still_stuck")}</h3>
 			<p>
-				Select it in the editor: the side panel lists the addresses that were blocked, and <strong>Allow them</strong> adds them after you confirm. An API that
-				sends no CORS headers stays out of reach either way.
-			</p>
-			<h3>Still stuck?</h3>
-			<p>
-				Look at the other <Link to="/docs/faq">questions and answers</Link>, or <a href="https://github.com/alexistb2904/DashHub/issues">open an issue on GitHub</a>{" "}
-				with your code.
+				{rich("docs-custom-html.look_at_the_other_questions_and", [<Link key={0} to="/docs/faq" />, <a key={1} href="https://github.com/alexistb2904/DashHub/issues" />])}
 			</p>
 		</DocPage>
 	);

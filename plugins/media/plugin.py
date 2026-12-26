@@ -1,6 +1,8 @@
 import asyncio
+import contextlib
 import json
 import re
+import statistics
 import sys
 import time
 
@@ -20,8 +22,9 @@ def make_backend(http):
     return Backend(http)
 
 
-HEADERS = {"User-Agent": "DashHub (https://github.com/alexistb2904/DashHub; contact@alexitb.com)"}
+HEADERS = {"User-Agent": "DashHub (https://github.com/alexistb2904/DashHub; contact@alexitb.com)", "Accept-Language": "en"}
 LOOKUP_TIMEOUT = 8
+PROFILE_TIMEOUT = 3
 
 PLAIN, LINE_SYNC, WORD_SYNC = 0, 1, 2
 
@@ -258,6 +261,8 @@ class Media(Plugin):
         ("Unison", "https://unison.betterlyrics.org"),
         ("lrc.red", "https://lrc.red"),
         ("lrcmux", "https://lrcmux.dev"),
+        ("ReccoBeats", "https://reccobeats.com"),
+        ("iTunes", "https://www.apple.com/itunes/"),
     ]
     settings = [
         field("prefer", "media.preferred_app", default="Music", kind="select", choices=[["Music", "Apple Music"], ["Spotify", "Spotify"]], quick=True, help="media.if_several_apps_are_playing_sound") if sys.platform == "darwin" else field("prefer", "media.preferred_app", default="Spotify", quick=True, help="media.if_several_apps_are_playing_sound"),
@@ -379,8 +384,9 @@ class Media(Plugin):
 
     async def _find_lyrics(self, title, artist, duration):
         sources = (self._from_lrclib, self._from_unison, self._from_lrcred, self._from_lrcmux)
-        answers = await asyncio.gather(
+        *answers, profile = await asyncio.gather(
             *(asyncio.wait_for(source(title, artist, duration), LOOKUP_TIMEOUT) for source in sources),
+            self._profile(title, artist, duration),
             return_exceptions=True,
         )
         found = [answer for answer in answers if isinstance(answer, dict) and answer["lines"]]
@@ -401,12 +407,43 @@ class Media(Plugin):
             return {**{k: v for k, v in answer.items() if k != "voices"}, "lines": lines, "words": word_sync}
 
         result = playback(best)
+        if isinstance(profile, dict):
+            result["profile"] = profile
         if dynamic.get("voices"):
             voices = dynamic["voices"]
             if not self.config.get("words", True):
                 voices = [[start, end, text, [], *voice] for start, end, text, _, *voice in voices]
-            result["dynamic"] = {**playback(dynamic), "voices": voices}
+            result["dynamic"] = {**playback(dynamic), "voices": voices, **{k: v for k, v in result.items() if k == "profile"}}
         return result
+
+    async def _profile(self, title, artist, duration):
+        """The genre and the tempo set the look of the dynamic lyrics, whatever plays the song."""
+        bpm, genre = await asyncio.gather(*(asyncio.wait_for(ask(title, artist, duration), PROFILE_TIMEOUT) for ask in (self._bpm, self._genre)), return_exceptions=True)
+        found = {"bpm": bpm if isinstance(bpm, (int, float)) else 0, "genre": genre if isinstance(genre, str) else ""}
+        return found if any(found.values()) else None
+
+    async def _bpm(self, title, artist, duration):
+        spotify, now = self.host.plugins.get("spotify"), self.host.state.get("spotify") or {}
+        uri, song = str(now.get("uri") or ""), ""
+        if spotify and now.get("track") == title and uri.startswith("spotify:track:"):
+            song = uri.rpartition(":")[2]
+            if spotify.desktop_mode:
+                with contextlib.suppress(Exception):
+                    if bpm := await spotify.local.bpm(uri):
+                        return bpm
+        song = song or next((hit["isrc"] for hit in await self._lrcred_hits(title, artist, duration)), "")
+        features = song and await self._get("https://api.reccobeats.com/v1/audio-features", {"ids": song})
+        # One code covers every release of the recording, and a few of them are measured at half or twice the tempo.
+        tempos = [t["tempo"] for t in (features or {}).get("content", []) if t.get("tempo")]
+        return statistics.median_low(tempos) if tempos else 0
+
+    async def _genre(self, title, artist, duration):
+        found = await self._get("https://itunes.apple.com/search", {"term": f"{_main_artist(artist)} {_simplify(title)}", "entity": "song", "limit": 10}) or {}
+        genres = [hit.get("primaryGenreName", "").lower() for hit in found.get("results", [])
+                  if _same_track({"title": hit.get("trackName"), "artist": hit.get("artistName")}, title, artist)
+                  and (not duration or abs(hit.get("trackTimeMillis", 0) / 1000 - duration) <= 4)]
+        # Apple files every R&B song under this name, and most of them are not soul.
+        return " ".join(dict.fromkeys(genres)).replace("r&b/soul", "r&b")
 
     def _sync_level(self, lyrics):
         if self.config.get("words", True) and any(line[2] for line in lyrics["lines"]):
@@ -464,12 +501,16 @@ class Media(Plugin):
             return _lyrics(parse_lrc(text), True, credit)
         return _plain(text, credit)
 
-    async def _from_lrcred(self, title, artist, duration):
+    async def _lrcred_hits(self, title, artist, duration):
         answer = await self._get("https://lrc.red/search.json", {"q": f"{title} {artist}"})
         hits = [hit for hit in (answer or {}).get("hits", []) if _same_track(hit, title, artist)]
         if duration:
             hits = [hit for hit in hits if abs((hit.get("duration") or duration) - duration) <= 4]
             hits.sort(key=lambda hit: abs((hit.get("duration") or duration) - duration))
+        return hits
+
+    async def _from_lrcred(self, title, artist, duration):
+        hits = await self._lrcred_hits(title, artist, duration)
         if not hits:
             return None
         isrc = hits[0]["isrc"]

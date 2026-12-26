@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Deezer 播放器",
+  "deezer.library": "Deezer 音乐库",
+  "deezer.search": "搜索",
+  "deezer.volume": "Deezer 音量",
+  "deezer.flow": "Flow",
+  "deezer.description": "通过这台电脑上的 Deezer 应用使用播放器、播放列表、收藏、搜索和 Flow。",
+  "deezer.setup_help": "需要已登录的 Deezer 桌面应用。在小组件上点按“连接 Deezer”：Deezer 会关闭并重新打开，之后 DashHub 就能控制它，直到你退出它。",
+  "deezer.relink": "每次打开 Deezer 时连接",
+  "deezer.relink_help": "Deezer 启动后会立即关闭并重新打开。连接期间，这台电脑上的其他程序也可能控制它。",
+  "deezer.play_flow": "播放你的 Flow"
+}

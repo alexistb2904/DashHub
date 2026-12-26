@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music 播放器",
+  "applemusic.library": "Apple Music 音乐库",
+  "applemusic.search": "搜索",
+  "applemusic.volume": "Apple Music 音量",
+  "applemusic.description": "通过 Cider、Windows 上的 Apple Music 应用或 Mac 上的“音乐”应用，使用播放器、播放列表和搜索。",
+  "applemusic.setup_help": "在 Windows 上打开 Apple Music，或在 Mac 上打开“音乐”。在 Windows 上请保持窗口打开，最小化也可以。也可以用 Cider，它在 Windows 上还支持收藏、专辑和搜索。",
+  "applemusic.token": "Cider 令牌",
+  "applemusic.token_help": "仅用于 Cider。在 Cider 中创建：Settings → Connectivity → Manage External Application Access to Cider。"
+}

@@ -1,7 +1,7 @@
 import type { Action } from "../core/store";
 import type { Cond } from "./Logic";
 
-export type Carry = { kind: "action"; item: Action } | { kind: "cond"; item: Cond } | { kind: "new"; id: string } | { kind: "trigger"; id: string };
+export type Carry = { kind: "action"; item: Action } | { kind: "cond"; item: Cond } | { kind: "new"; id: string };
 
 // A drop zone: a list (items picks its rows, the drop gets the index) or a single button.
 export type Zone = { accepts: (c: Carry) => boolean; drop: (c: Carry, at: number) => void; items?: string };
@@ -56,7 +56,7 @@ export function grab(e: PointerEvent, carry: Carry, source: HTMLElement, look: H
 	const find = (x: number, y: number) => {
 		for (let el = document.elementFromPoint(x, y); el; el = el.parentElement) {
 			const z = zones.get(el);
-			if (!z || !z.accepts(carry) || (carry.kind !== "new" && carry.kind !== "trigger" && source.contains(el))) continue;
+			if (!z || !z.accepts(carry) || (carry.kind !== "new" && source.contains(el))) continue;
 			if (!z.items) return { z, at: 0, mark: el, cls: "drop-on" };
 			const rows = Array.from(el.querySelectorAll(z.items));
 			const at = rows.findIndex((r) => {

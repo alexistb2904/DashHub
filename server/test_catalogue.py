@@ -35,6 +35,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 WIDGETS = {w["type"]: {f["key"]: f for f in w.get("fields") or ()} for p in host.plugins.values() for w in p.widgets}
 # What any tile can carry, whatever its type.
 ANY = {"id", "type", "x", "y", "w", "h", "requires", "looks", "showWhen", "giveTo", "bg", "textSize", "textColor", "label", "icon"}
+FILLED = {"games.programs": {"apps"}}  # the apps of a dock, until its page is added
 en, fr = ({k: v for file in (HERE / f"dashhub/locales/{lang}.json", *ROOT.glob(f"plugins/*/locales/{lang}.json")) for k, v in json.loads(file.read_text("utf-8")).items()}
           for lang in ("en", "fr"))
 assert [d in json.dumps(catalogue.on_air_row()[1]) for d in ("obs.save_replay", "streamlabs.save_replay", "clips.save")] == [True, True, False]
@@ -73,7 +74,7 @@ def check_look(w, where):
         assert not any(path.startswith("activity") for path in paths(shown)), ("that state only reaches this PC", where)
     if fields := WIDGETS.get(w["type"]):
         # An activity report takes its settings from its preset.
-        assert w["type"].startswith("activity.") or set(w) <= ANY | set(fields), ("unknown setting", where, set(w) - ANY - set(fields))
+        assert w["type"].startswith("activity.") or set(w) <= ANY | set(fields) | FILLED.get(w["type"], set()), ("unknown setting", where, set(w) - ANY - set(fields))
         for name, value in w.items():
             choices = [c[0] if isinstance(c, (list, tuple)) else c for c in fields.get(name, {}).get("choices") or ()]
             assert not choices or isinstance(value, list) or value in choices, ("unknown choice", where, name, value)
@@ -127,7 +128,7 @@ assert "mixer" in missing, "no Sonar, no page of Sonar faders"
 host.state["sonar"] = {"monitoring": {"master": {"vol": 0.5}}}
 assert ("mixer" in {t["id"] for t in catalogue.catalogue(ctx)["templates"]}) == ("sonar" in host.plugins)
 del host.state["sonar"]
-assert len(catalogue.TEMPLATES) == 119 and len(ids) == 119 - len(missing), len(ids)
+assert len(catalogue.TEMPLATES) == 125 and len(ids) == 125 - len(missing), len(ids)
 for item in out["templates"]:
     template = catalogue.BY_ID[item["id"]]
     assert item["name"] and item["description"] and item["tags"], item["id"]
@@ -162,14 +163,38 @@ assert spotted["spotify_library"].get("requires") == "spotify"
 home = pages["home"]
 assert any(a.get("path") == "Steam.lnk" for w in home["widgets"] for a in w.get("actions", [])), "the home page launches a found app"
 
+PC = [{"name": n, "path": f"{n}.lnk", "process": f"{n}.exe"} for n in ("Zed", "charmap", "Notion", "Steam", "Steam (safe mode)", "Slack")]
+PC.append({"name": "Zap", "path": "zap.lnk", "process": "Zed.exe"})
+PC[4]["process"] = "Steam.exe"
+offer = starters.programs(PC, {"slack"})
+assert [p["name"] for p in offer] == ["Slack", "Steam", "Notion", "Zed", "charmap"], "known programs first, those that run before the others, each one once"
+assert [p["known"] for p in offer] == [True] * 4 + [False] and offer[0]["plugin"] == "slack"
+for count in range(6):
+    mine = catalogue.Context(host, PC, [p["path"] for p in offer[:count]] or ["gone.lnk"])
+    for tid in ("my_apps", "calm_home", "calm_focus"):
+        check_page(catalogue.build(catalogue.BY_ID[tid], mine)[0], (tid, count))
+opened = [a["path"] for w in catalogue.build(catalogue.BY_ID["my_apps"], catalogue.Context(host, PC, ["charmap.lnk", "Zed.lnk"]))[0]["widgets"] for a in w.get("actions", [])]
+assert opened == ["charmap.lnk", "Zed.lnk"], "only what was picked, in that order"
+mac = [{"name": n, "path": f"/Applications/{n}.app", "process": p, "exe": f"/Applications/{n}.app"}
+       for n, p in (("Automator", "com.apple.automator"), ("Spotify", "com.spotify.client"), ("Discord", "com.hnc.discord"), ("Google Chrome", "com.google.chrome"))]
+assert [(a["name"], a["known"]) for a in starters.programs(mac)] == [("Spotify", True), ("Discord", True), ("Google Chrome", True), ("Automator", False)]
+assert any(w["type"] == "games.programs" for w in catalogue.build(catalogue.BY_ID["calm_home"], catalogue.Context(host, mac, []))[0]["widgets"]), "the dock of a Mac"
+docks = [w for w in catalogue.build(catalogue.BY_ID["calm_home"], catalogue.Context(host, PC, ["charmap.lnk", "Zed.lnk", "Slack.lnk"]))[0]["widgets"] if w["type"] == "games.programs"]
+assert [[a["path"] for a in w["apps"]] for w in docks] == [["charmap.lnk", "Zed.lnk", "Slack.lnk"]] and docks[0]["layout"] == "dock"
+many = [{"name": f"App {n}", "path": f"{n}.lnk", "process": f"app{n}.exe"} for n in range(14)]
+for count in (1, 4, 5, 8, 9, 11, 12, 14):
+    check_page(catalogue.build(catalogue.BY_ID["my_apps"], catalogue.Context(host, many, [a["path"] for a in many[:count]]))[0], ("my_apps", count))
+assert catalogue.first_pages(catalogue.PACK_BY_ID["gamer"], mine)[-1] == "my_apps" and "my_apps" not in catalogue.first_pages(catalogue.PACK_BY_ID["figma"], mine)
 for pack in catalogue.PACKS:
+    if pack.minimal:
+        assert all(len(pages[t]["widgets"]) <= 7 for t in pack.pages if t in pages), (pack.id, "a simple profile stays simple")
     assert said(pack.name) and said(pack.hint), pack.id
     assert 2 <= len(pack.pages) <= 4, pack.id
     assert len(set(pack.pages) | set(pack.more)) >= 4, pack.id
     assert not set(pack.pages) & set(pack.more), pack.id
     assert all(t in catalogue.BY_ID for t in pack.pages + pack.more), pack.id
 programs = {p.id: p for p in catalogue.PACKS if p.program}
-assert len(catalogue.PACKS) == 37 and len(programs) == 16
+assert len(catalogue.PACKS) == 41 and len(programs) == 16
 assert len({app for p in programs.values() for app in p.apps}) == sum(len(p.apps) for p in programs.values()), "a program belongs to one profile"
 for pack in programs.values():
     assert pack.switch and 0 < len(pack.apps) <= 20, ("deck.py keeps 20 programs per profile", pack.id)
@@ -404,6 +429,13 @@ async def routes():
         assert host.deck["defaultProfile"] == host.deck["profiles"][0]["id"] and host.deck["profiles"][0]["name"] == "Night"
         assert [host.deck["profiles"][0][k] for k in ("trigger", "from", "to")] == ["hours", "21:00", "07:00"]
         assert (deck.FILE.with_name("deck.backup.json")).exists()
+        for bar, theme in (("swipe", {}), (None, {"bar": "show"})):
+            host.set_deck({**deck.empty(), "theme": {"accent": "#86393f", **theme}})
+            req, patch = request({"templates": [], "packs": ["calm", "gamer"], "mode": "replace"})
+            with patch:
+                await onboarding.apply_catalogue(req)
+            made = {g["name"]: g.get("bar") for g in host.deck["profiles"]}
+            assert made == {en["core.pack_calm"]: bar, en["core.pack_gamer"]: None}, "a simple profile hides the bar, unless the owner chose"
         for bad in ({"templates": []}, {"templates": ["nope"]}, {"templates": ["focus"], "mode": "wipe"}, {"templates": ["focus"], "profile": "x"}):
             req, patch = request(bad)
             with patch:

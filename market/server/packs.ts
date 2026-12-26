@@ -1,15 +1,43 @@
-import { eq } from "drizzle-orm";
-import { type Pack, type PackFile, db, packs } from "./db";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { type Pack, type PackFile, db, packs, users } from "./db";
 import { SKIP, asProfile } from "./profile-file";
 import { checkPublic, listFiles, listTags, parseRepo, readText } from "./repos";
+import { t } from "../app/i18n.ts";
 
 const MAX_FILES = 20;
 const MAX_BYTES = 2 * 1024 * 1024;
 
+export async function listPacks(q: string, sort: "downloads" | "new") {
+	const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+	return db
+		.select({
+			id: packs.id,
+			slug: packs.slug,
+			title: packs.title,
+			summary: packs.summary,
+			images: packs.images,
+			downloads: packs.downloads,
+			version: packs.version,
+			profiles: sql<number>`jsonb_array_length(${packs.files})`,
+			author: users.username,
+		})
+		.from(packs)
+		.leftJoin(users, eq(users.id, packs.authorId))
+		.where(
+			and(
+				eq(packs.blocked, false),
+				sql`jsonb_array_length(${packs.files}) > 0`,
+				q ? or(ilike(packs.title, like), ilike(packs.summary, like), sql`${q.toLowerCase()} = any(${packs.tags})`) : undefined
+			)
+		)
+		.orderBy(sort === "new" ? desc(packs.createdAt) : desc(packs.downloads), desc(packs.id))
+		.limit(96);
+}
+
 /** Reads the profiles of a public repository: at its newest version tag, or on its default branch when it has none. Throws a sentence when nothing usable is there. */
 export async function readPack(repoUrl: string) {
 	const repo = parseRepo(repoUrl);
-	if (!repo) throw new Error("Paste the link of a public repository on github.com or gitlab.com.");
+	if (!repo) throw new Error(t("store.paste_the_link_of_a_public"));
 	const branch = await checkPublic(repo);
 	const tags = await listTags(repo);
 	const ref = tags[0]?.name ?? branch;

@@ -2,7 +2,7 @@ import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { api, editingServer, hosting, plugins, practicing, say, state, type PluginInfo } from "../core/store";
+import { api, editingServer, hosting, plugins, practicing, say, state, type Field, type PluginInfo } from "../core/store";
 import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
@@ -157,6 +157,8 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 			.then(server?.reload)
 			.catch((e) => say(e.message));
 	const here = (p.settings ?? []).filter((f) => local || (!f.server_only && f.kind !== "installs" && f.kind !== "manager")).map((f) => (local || !["remote", "devices", "levels", "screens"].includes(f.kind) ? f : { ...f, url: SERVER_BASE + f.url }));
+	// These ask the extension itself: off, it has nothing to answer.
+	const asks = (f: Field) => f.kind === "correction" || (!!f.url && !(local && f.kind === "remote"));
 	const elsewhere = local ? [] : (p.settings ?? []).filter((f) => f.server_only || f.kind === "manager");
 	const { widgets, presets, actions, controls } = p.adds;
 	const provides = [
@@ -278,7 +280,7 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 								</p>
 							))}
 							<Fields
-								fields={here.map((f) => ({ ...f, saved: p.secrets_set?.includes(f.key), ...(f.key === p.status_field && p.status_level === "error" && p.status ? { error: p.status } : {}) }))}
+								fields={here.filter((f) => p.enabled || !asks(f)).map((f) => ({ ...f, saved: p.secrets_set?.includes(f.key), ...(f.key === p.status_field && p.status_level === "error" && p.status ? { error: p.status } : {}) }))}
 								values={draft}
 								onChange={change}
 							/>

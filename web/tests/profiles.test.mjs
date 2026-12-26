@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { testAll } from "../src/core/logic.ts";
-import { activeProfile, eligible, follow, followAll, hidesNav, lingering, landingPage, pagesOf, pick, restoreChoice, START, switchProfile } from "../src/core/profiles.ts";
+import { activeProfile, dotsSide, eligible, follow, followAll, lingering, landingPage, navOf, pagesOf, pick, restoreChoice, START, switchProfile } from "../src/core/profiles.ts";
 
 const profiles = [
   { id: "stream", name: "Stream", icon: "video", pages: ["p2"], apps: ["obs64.exe"] },
@@ -71,12 +71,25 @@ assert.equal(landingPage(home.slice(0, 2), [{ ...profiles[0], pages: ["gone", "o
 assert.equal(landingPage(home, shared, null), 0);
 console.log("profiles: ok");
 
-const cockpit = { ...fullscreen, id: "cockpit", immersive: true };
-assert.equal(hidesNav(cockpit, null), true);
-assert.equal(hidesNav(cockpit, "cockpit"), false, "the screen asked for the navigation back while this profile is on");
-assert.equal(hidesNav(cockpit, "other"), true);
-assert.equal(hidesNav(profiles[0], null), false);
-assert.equal(hidesNav(undefined, null), false);
+const cockpit = { ...fullscreen, id: "cockpit", bar: "button", side: "top" };
+assert.equal(navOf({}).bar, "show");
+assert.equal(navOf({ handheld: true }).bar, "swipe", "a phone hides it by default");
+assert.equal(navOf({ theme: { bar: "show" }, handheld: true }).bar, "show", "unless Appearance says otherwise");
+assert.deepEqual(navOf({ profile: cockpit, theme: { bar: "show", side: "left" }, look: { bar: "swipe", side: "right", nav: "slim" } }), { bar: "button", side: "top", slim: true, dots: true, size: 48, dotsAt: undefined, swipe: undefined }, "a profile goes before Appearance and the theme");
+assert.equal(navOf({ theme: { side: "bottom" }, look: { bar: "swipe", side: "right" } }).side, "bottom");
+assert.equal(navOf({ screen: { bar: "show" }, profile: cockpit, handheld: true }).bar, "show", "a screen set to keep its navigation keeps it, phone or not");
+for (const nav of ["full", "slim"]) for (const dots of [true, false]) for (const bar of ["show", "swipe", "button"]) {
+	const got = navOf({ look: { nav, dots, bar } });
+	assert.deepEqual([got.slim, got.dots, got.bar], [nav === "slim", dots, bar], "each setting stands on its own");
+}
+assert.equal(navOf({ look: { dots: true }, theme: { dots: false } }).dots, false);
+const dotted = (nav, side) => dotsSide(navOf({ profile: { bar: "swipe", ...nav } }), side);
+assert.equal(dotted({}, "left"), "left", "without a choice the dots stay with the bar");
+assert.equal(dotted({ swipe: "x" }, "left"), "bottom", "dots in a column would suggest swiping up");
+assert.equal(dotted({ swipe: "y" }, "left"), "left");
+assert.equal(dotted({ swipe: "y" }, "bottom"), "right");
+assert.equal(dotted({ swipe: "y", dotsAt: "top" }, "left"), "top");
+assert.equal(dotsSide(navOf({ profile: { bar: "show", swipe: "x" } }), "left"), "left", "a visible bar marks the page itself");
 
 const plane = { id: "plane", name: "Cockpit", icon: "plane", pages: [], apps: ["flightsimulator2024.exe"], trigger: "fullscreen", only: { conds: [{ path: "flightsim.kind", op: "==", value: "airplane" }] } };
 const heli = { ...plane, id: "heli", only: { conds: [{ path: "flightsim.kind", op: "==", value: "helicopter" }] } };

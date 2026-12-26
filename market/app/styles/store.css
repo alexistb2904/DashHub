@@ -198,7 +198,7 @@ html {
 	margin-left: auto;
 }
 
-.top-search .icon {
+.top-search form > .icon {
 	position: absolute;
 	left: 14px;
 	top: 50%;
@@ -345,27 +345,22 @@ html {
 	}
 }
 
-/* Below 1000px the bar wraps into three rows: brand and account, search, links. Only the links stay stuck, the two rows above scroll away. */
+.top-open,
+.send-link {
+	display: none;
+}
+
+/* On a phone or a tablet the bar is one row, and the button opens the rest under it. */
 @media (max-width: 1000px) {
 	:root {
-		--bar: 61px;
-	}
-
-	.top {
-		top: -102px;
+		--bar: 60px;
 	}
 
 	.top-in {
 		flex-wrap: wrap;
+		gap: 0 6px;
+		min-height: 59px;
 		height: auto;
-		padding-top: 10px;
-		padding-bottom: 10px;
-		row-gap: 0;
-	}
-
-	.top-nav,
-	.top-search {
-		margin-top: 10px;
 	}
 
 	.top-account {
@@ -380,37 +375,106 @@ html {
 		padding: 0 12px;
 	}
 
+	.top-open {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin-right: -10px;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--text);
+		cursor: pointer;
+	}
+
+	.top:not(.open) :is(.top-nav, .top-search) {
+		display: none;
+	}
+
+	.top.open {
+		max-height: 100dvh;
+		overflow: auto;
+		overscroll-behavior: contain;
+		background: var(--ground);
+	}
+
+	.top.open .top-in {
+		padding-bottom: 20px;
+	}
+
+	.top-account {
+		height: 59px;
+	}
+
 	.top-search {
 		order: 3;
+		min-width: 0;
 		flex: 1 1 100%;
 		max-width: none;
+		margin: 4px 0 8px;
+	}
+
+	.top-search input[type="search"] {
+		min-height: 48px;
+		font-size: 16px;
+	}
+
+	.top-search form > .icon {
+		top: 24px;
+	}
+
+	.top-search .found {
+		position: static;
+		width: 100%;
+		max-height: none;
+		margin-top: 8px;
+		box-shadow: none;
 	}
 
 	.top-nav {
 		order: 4;
 		flex: 1 1 100%;
+		flex-direction: column;
+		align-items: stretch;
 	}
 
-	.top.stuck .top-nav {
-		justify-content: center;
-	}
-
-	.top-menu.end .top-menu-list {
-		left: auto;
-		right: 0;
-	}
-}
-
-@media (max-width: 520px) {
 	.top-nav > a,
 	.top-menu summary {
-		padding: 0 8px;
-		font-size: 14px;
+		min-height: 52px;
+		padding: 0 4px;
+		border-radius: 0;
+		border-bottom: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+		background: none;
+		font-size: 17px;
 	}
 
 	.top-menu summary {
-		gap: 4px;
-		padding-right: 6px;
+		width: 100%;
+	}
+
+	.top-menu summary .icon:last-child {
+		margin-left: auto;
+	}
+
+	.top-menu-list,
+	.top-menu-list:has(.rich) {
+		position: static;
+		width: auto;
+		padding: 6px 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.top-in .foot-langs {
+		order: 5;
+		width: 100%;
+		margin: 12px 0 0;
+	}
+
+	.send-link {
+		display: inline-flex;
 	}
 }
 
@@ -472,6 +536,31 @@ html {
 
 .foot nav a:hover {
 	color: var(--on-accent);
+}
+
+.foot-langs,
+.foot nav.foot-langs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 6px;
+	max-width: var(--max);
+	margin: 0 auto 20px;
+	color: var(--text-2);
+}
+
+.foot-langs a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 10px;
+	color: var(--text-2);
+	text-decoration: none;
+}
+
+.foot-langs a[aria-current] {
+	color: var(--on-accent);
+	font-weight: 500;
 }
 
 .foot .fine {

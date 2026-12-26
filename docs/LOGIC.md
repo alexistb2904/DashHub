@@ -36,6 +36,10 @@ A condition checks a variable of the live state (`media.playing`, `discord.mute`
 
 Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Several conditions combine with `"join": "and"` (all true) or `"join": "or"` (at least one).
 
+`value` can hold a value in braces, with one operation on it: `{ "path": "clock.minute", "op": ">=", "value": "{run.minute + 20}" }`. The same goes for every text that accepts values: `{vars.price * 1.2}`. The operations are `+`, `-`, `*` and `/`, with a number on the right. A missing value or a division by zero gives an empty text.
+
+On `system.focus`, `==` and `!=` ignore a final `.exe` or `.app`.
+
 ## If, Else if, Else
 
 ```json
@@ -59,6 +63,33 @@ The first branch whose conditions are true runs (If, then each Else if). Otherwi
 ```
 
 `times` goes from 1 to 50. `ms` goes up to 10,000.
+
+With `until`, a repeat runs its actions, checks the conditions, and starts again until they are true. `times` is then ignored. It ends after an hour in any case, and as soon as an action fails. Starting the same loop again, with a second press of its button for example, ends it too:
+
+```json
+{ "do": "flow.repeat", "until": { "conds": [{ "path": "loop.seconds", "op": ">=", "value": "60" }] }, "actions": [] }
+```
+
+`flow.stop_automation` stops a running automation (`automation` is its id). With an empty id it stops all of them, and every loop a button or a sequence started.
+
+## Keys and clicks
+
+```json
+{ "do": "keyboard.hotkey", "keys": "ctrl+c" }
+{ "do": "keyboard.hotkey", "keys": "a+e", "hold": 1.5 }
+{ "do": "mouse.click", "button": "left", "spot": { "x": 812, "y": 440 }, "keys": "ctrl" }
+```
+
+- `hold`: how long the keys stay down, in seconds, 30 at most.
+- `spot`: the point of the screen to click. Without it, the click lands where the mouse is.
+- `keys` on a click: the keys held during it, among `ctrl`, `shift`, `alt` and `win` (`cmd` on a Mac).
+
+**Record what I do**, in any list of actions, writes these for you. DashHub notes each key and each click, with the position of the mouse if you want it, and the time between them. You then keep those pauses, set the same one everywhere or drop them, and click any of them to type another length. F10 stops the recording from any app.
+
+- A recording lasts 5 minutes or 200 steps at most. The wheel and drags are not recorded. A modifier pressed alone, such as Win, is.
+- It only works in an editor open on the PC itself, and the shortcuts of your automations rest while it runs.
+- The recording stays in the memory of DashHub on this PC, and leaves it a few seconds after the end. What you add to the list is saved with your pages, so don't type a password.
+- Wayland does not tell apps where the mouse is, so the clicks are recorded without a position there.
 
 ## Variables
 
@@ -180,14 +211,42 @@ Triggers (`trigger.kind`):
 - `when`: when its conditions (`conds`, `join`) become true. They have to have been false before: staying true doesn't run it again. With `hold` (seconds), they must stay true that long first.
 - `change`: each time the value at `path` changes, for example `media.title` or `system.focus`. The first value seen after startup doesn't count.
 - `timer`: when a countdown timer reaches zero, or a timer set to **Until a date** reaches its date. `timer` is the widget id, empty for any timer. The PC keeps each timer's end time, so it fires even when no screen shows it. A timer that ended while DashHub was off does not fire later.
-- `keys`: when a shortcut is pressed, in any app. `keys` is one key, alone or with modifiers (`ctrl+f1`, `ctrl+shift+m`, `f8`), written like the Keyboard action writes them. `count` (1 to 9) asks for that many presses in a row, each within 0.4 s of the one before.
-- `click`: when a mouse button is clicked, in any app. `button` is `left`, `right`, `middle`, `back` or `forward` (the two side buttons of a five-button mouse), or `button6` to `button16` on Linux and macOS. `count` works as for `keys`, and `keys` can hold modifiers to keep down (`ctrl+alt`).
+- `keys`: when a shortcut is pressed, in any app. `keys` is one key or several held together, with or without modifiers (`f8`, `ctrl+f1`, `a+e`), written like the Keyboard action writes them. `count` (1 to 9) asks for that many presses in a row, each within 0.4 s of the one before. With `hold` (seconds, 30 at most), the keys must stay down that long.
+- `click`: when a mouse button is clicked, in any app. `button` is `left`, `right`, `middle`, `back` or `forward` (the two side buttons of a five-button mouse), or `button6` to `button16` on Linux and macOS. `count` and `hold` work as for `keys`, and `keys` lists what is held during the click: modifiers (`ctrl+alt`), other keys, or other buttons (`mouse:right`).
 - `start`: when DashHub starts, once the plugins are ready.
 
 Optional fields, for every trigger:
 
 - `only`: conditions (`conds`, `join`) checked when the trigger fires. The run is skipped unless they are true.
 - `cooldown`: seconds that must pass between two automatic runs.
+- `also`: a list of other triggers. Any of them starts the automation. A Vision trigger can only be the first one.
+- `repeat`: runs the actions in a loop. See below.
+- `tell`: shows a notification when the automation runs, and for a loop when it starts and when it stops. `screens: true` shows it on every screen, or only on those in `ips`. `pc` is `toast` for a system notification, or a place on the desktop (`top-left`, `top-right`, `center`, `bottom-left`, `bottom-right`). `text` is an optional message, with values in braces.
+
+### Loops
+
+```json
+"repeat": { "mode": "until", "pause": 0.5, "conds": [{ "path": "loop.times", "op": ">=", "value": "10" }] }
+```
+
+- `again`: the actions repeat until the trigger fires a second time. Ctrl + click can press a key over and over until the next Ctrl + click.
+- `held`: they repeat while the keys or the button stay down. The round in progress always finishes, so a quick press runs the actions once.
+- `until`: they repeat until the conditions are true, or until the trigger fires again. The conditions are checked after each round.
+
+`pause` is the time between two rounds in seconds, 0.05 at least. A loop also ends when an action fails, when you change or turn off the automation, and with the Stop button in the editor.
+
+### Values of a run
+
+Inside an automation, conditions and texts can read these. The sequences it calls can too.
+
+| Path | Value |
+| --- | --- |
+| `run.time`, `run.minute` | When this run started, as `18:05` and as a minute of the day. |
+| `run.seconds` | Seconds since then. |
+| `run.count` | Runs since DashHub started, this one included. |
+| `run.last_time`, `run.last_seconds` | When the run before started, and how many seconds ago. |
+| `run.name` | The name of the automation. |
+| `loop.times`, `loop.seconds` | Rounds done and seconds spent in the loop. |
 
 An automation that is still running is never started a second time. Triggers are checked once a second, so a `change` that flips back within that second is missed. `keys` and `click` are not polled: they run as soon as the press arrives.
 
@@ -208,17 +267,20 @@ The Hardware extension only reads what a widget, an automation or the open edito
 
 ### Keyboard and mouse triggers
 
-With `keys` and `click`, DashHub works as a macro tool: three clicks on the wheel or Ctrl + F1 can run any list of actions. Add an `only` condition on `system.focus` to keep a macro to one app.
+With `keys` and `click`, DashHub works as a macro tool: three clicks on the wheel, Ctrl + F1 or A + E together can run any list of actions. Add an `only` condition on `system.focus` to keep a macro to one app.
 
 - DashHub listens without taking anything: the key or the click still reaches the app in front. Pick a shortcut that app doesn't use.
 - Letter shortcuts follow the focused app’s layout on Windows, the active input source on macOS, and the active XKB group on X11. KDE Wayland updates shortly after KWin reports a switch. On other Wayland desktops, DashHub uses the configured default layout.
 - Modifiers must match exactly. `ctrl+f1` does not run on Ctrl + Shift + F1.
 - When two automations use the same press with different counts (one press and two presses, say), the shorter one waits 0.4 s to see whether the press goes on. A press used by one automation only runs at once.
 - Holding a key down counts as one press.
+- When several shortcuts match, the one with the most keys wins: A + E does not also run the one on E.
+- A shortcut made of letters alone runs at once when they go down together, and otherwise after they have stayed down for 0.15 s. Typing fast, where two letters overlap for an instant, does not set it off.
+- When the same keys have both a press and a hold, the press runs when you let go.
 - Keys and clicks sent by DashHub itself (the Keyboard and Mouse actions) never trigger an automation. On Windows this covers every program that injects input, such as a remapping tool.
 - Pointer movement never triggers anything. Linux and macOS do not even report it to DashHub. Windows has no way to send clicks without it, so while the mouse moves DashHub wakes about 30 times a second, checks what piled up in one read, and a click is seen at most 30 ms late.
 - Windows reports five mouse buttons. A mouse with more (DPI or thumb buttons) handles the others itself or through its own software: give them a key there, F13 to F24 are free on most keyboards, and use a `keys` trigger.
-- DashHub compares each press with the ones your automations wait for and keeps nothing else. No key is stored or sent anywhere.
+- DashHub compares each press with the ones your automations wait for and keeps nothing else. No key is stored or sent anywhere, except during a recording you start yourself (see [Keys and clicks](#keys-and-clicks)).
 
 The listener only runs while an enabled automation has one of these triggers, and the mouse is only listened to while one of them is a `click`.
 

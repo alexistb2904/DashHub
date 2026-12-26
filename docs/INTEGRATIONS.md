@@ -7,7 +7,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 <img src="media/pages.webp" alt="Six DashHub pages on a Nest Hub: Discord voice and chat, Spotify playlists, a SteelSeries Sonar mixer, OBS with its live view, Home Assistant rooms, and a PC page with power keys and system load" width="100%">
 
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel, your direct messages and your groups.
-- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
+- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer or Apple Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
 - **Your PC:** open and close apps, move and snap windows, save a window layout and bring it back (see [Windows and layouts](#windows-and-layouts)), lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM). CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
@@ -214,6 +214,39 @@ With the Spotify app, DashHub checks what plays every few seconds while a Spotif
 
 When Spotify has nothing to show (you're signed out, out of quota or nothing plays on Spotify), the Spotify player shows what this PC plays instead, like the **Now playing** widget, with its play, pause and skip buttons.
 
+## Deezer
+
+Deezer has no official way to be controlled by another program, so DashHub talks to the page inside the Deezer desktop app. You need that app on the computer, signed in. It doesn't work with Deezer in a browser.
+
+1. Turn on **Deezer** in **Editor → Extensions** and add the **Deezer player** widget.
+2. Tap **Connect Deezer** on it. Deezer closes and opens again, so the music stops for a few seconds.
+
+Deezer stays connected until you quit it. After that, open it with **Open Deezer** on a widget. If you'd rather start it yourself, turn on **Connect each time Deezer opens** in the settings of the extension: DashHub then restarts it right after you open it.
+
+- **Deezer player**: the cover, the controls and the lyrics, with shuffle, repeat and like.
+- **Deezer library**: your playlists, liked songs, albums or artists. Tap a playlist to see its songs, and a song to play it.
+- **Search**: songs, artists, albums and playlists.
+
+Buttons, sequences and automations can also play your Flow, play a Deezer link, like, shuffle, repeat and change the volume. The state is under `deezer.`: `deezer.track`, `deezer.liked`, `deezer.volume`… Once connected, the **Now playing** widget gets the like, shuffle and repeat buttons while the music comes from Deezer.
+
+To connect, Deezer opens a port that only this computer can reach. While it's open, another program on the PC could use it to control Deezer too. A Deezer update can break this link, since Deezer doesn't promise to keep it. DashHub doesn't show the queue.
+
+## Apple Music
+
+Turn on **Apple Music** in **Editor → Extensions**. DashHub uses what is on the computer, in this order:
+
+| App | What works |
+| --- | --- |
+| **Cider** (Windows, macOS, Linux) | Everything: like, shuffle, repeat, volume, playlists, songs, albums, recently played and search |
+| **Music** (macOS) | Like, shuffle, repeat, volume, your playlists and a search in your library |
+| **Apple Music** (Windows) | Shuffle, repeat, the position in the song and the playlists of the sidebar |
+
+- **Cider** is a separate player for Apple Music. In Cider, create a token under **Settings → Connectivity → Manage External Application Access to Cider**, then paste it in the settings of the extension. A song played from a list plays alone. To play a whole playlist, open it and tap **Play**.
+- **Music** on a Mac asks once whether DashHub may control it.
+- **Apple Music** on Windows only lets other programs play, pause and skip. DashHub presses the other buttons in its window, so keep that window open. Minimized is fine, closed to the tray isn't. Opening a playlist on a screen opens it in the app too, and DashHub lists the songs the app shows on its page. DashHub only reads the repeat mode when Apple Music is in English.
+
+The **Now playing** widget gets the same extra buttons while the music comes from Apple Music.
+
 ## Home Assistant
 
 1. In DashHub, turn on **Home Assistant** in **Editor → Extensions**.
@@ -394,7 +427,7 @@ The **Lights** extension drives these brands on your local network, and Lepro ov
 - **WiZ**, **LIFX**, **TP-Link Kasa** and **Twinkly** are found by themselves.
 - **TP-Link Tapo:** enter the email and password of your Tapo app in the settings of the extension. The lights check them on your own network, nothing goes to the internet. If the status line says that a light doesn't accept other apps, update it in the Tapo app and turn on **Third-Party Compatibility**.
 - **Xiaomi Yeelight:** turn on **LAN Control** for each light in the Yeelight app. Xiaomi lights that only work with the Mi Home app can't be reached.
-- **Lepro strips:** the PC needs Bluetooth and has to be near the strip. Close the Lepro app first, because the strip only takes one connection at a time. It then shows up by itself after a few seconds, without an account. There is nothing to pair, in Windows or on the strip: don't hold its button to reset it, that would likely remove it from the Lepro app. If DashHub can't hear a strip you already use, it says so in the settings and keeps looking every minute. Only the S1-5 has been tested, already set up in the Lepro app. Lepro strips don't work with DashHub on macOS, and a future update of the strip could stop DashHub from reaching it.
+- **Lepro strips:** the PC needs Bluetooth and has to be near the strip. Close the Lepro app first, and disconnect the strip from Home Assistant if you use it there, because the strip only takes one connection at a time. It then shows up by itself after a few seconds, without an account. There is nothing to pair, in Windows or on the strip: don't hold its button to reset it, that would likely remove it from the Lepro app. If DashHub can't hear a strip you already use, it says so in the settings and keeps looking. DashHub stays connected to the strip so that it reacts at once. To share it with the Lepro app or Home Assistant, turn off **Stay connected to the strip** in the settings: DashHub then lets go of it after a minute without use, and the next press takes a few seconds. You can also hand it over from a button or an automation, with the action **Connect to the Lepro strip**. Only the S1-5 has been tested, already set up in the Lepro app. Lepro strips don't work with DashHub on macOS, and a future update of the strip could stop DashHub from reaching it.
 - **Nanoleaf:** when the status line asks, hold the power button of the panels for 5 to 7 seconds, until they flash. DashHub keeps the key it gets and never asks again.
 - **OpenRGB:** turn on the SDK server in OpenRGB (**SDK Server → Start Server**). Each device (keyboard, mouse, RAM…) shows up as one light. To switch profiles, save them in OpenRGB, then add the **OpenRGB profiles** widget, or give a button the action **Load an OpenRGB profile**. If OpenRGB runs on another computer, enter its address in the settings.
 
@@ -429,9 +462,12 @@ Each light takes the colors of the part of the screen it sits next to. Set it up
 
 1. Pick the **Screen**, then press **Add a light** under **Lights around the screen**. A strip shows up as a row of LEDs, a bulb as a single one.
 2. Pick a side, such as **Top**, then press or drag over the LEDs that are on it. The real strip shows the same colors, so you can see where each LED is. It keeps them until you press **Turn preview off** or leave the settings. **Behind or in front** gives the average color of the whole screen, and **Dark** leaves the LEDs off.
-3. Check the drawing. DashHub works out which way the strip runs from its corners, and how far it goes when it stops halfway along a side. Pull the round handles to correct where it stops, or press the name of a section to reverse it.
-4. Press **Play the test**. A moving picture fills the screen and the lights follow it.
-5. Press **Follow the screen**.
+3. Check the drawing. DashHub works out which way the strip runs from its corners, and how far it goes when it stops halfway along a side. Pull the round handles to correct where it stops, past the edge of the screen if your strip is longer, or press the name of a section to reverse it.
+4. Drag a strip away from the screen, or a lamp to where it stands in the room. The farther a light is, the more of the screen it follows and the more its colors blend. To choose the part yourself, select the light, then drag its colored area or the corners of that area. **Back to the automatic area** undoes that. For an exact size, zoom in with **+** or Ctrl and the wheel, or type the values under the drawing.
+5. Press **Play the test**. A moving picture fills the screen and the lights follow it.
+6. Press **Follow the screen**.
+
+The preview, the test and **Follow the screen** turn the lights on if they are all off. If you turn one off while it follows, it stays off.
 
 The action **Lights follow the screen** starts it, stops it, or switches between the two, for all the lights or only one. Put it on a button, which stays lit while the lights follow, or use it in an automation.
 
@@ -1148,7 +1184,7 @@ In **Editor → Extensions**, **Game** holds the library, and each launcher is a
     - **Show the games added to Steam**, in Steam's settings, covers the non-Steam games you added to Steam.
     - Both Epic launchers work, the classic one and the one Epic rebuilt in 2026. Covers come from the launcher's files when it keeps one: the art you set in Steam for a non-Steam game, the cover Epic's rebuilt launcher already downloaded, the logo of an Xbox game, Lutris's cover. The others show their name.
     - **Use my libraries** shows only the libraries you pick. **Manage libraries** opens a window where you make them: give each a name, pick the launchers whose games it holds, add programs (an app of this PC, a file you browse to, or a link that starts a game in its launcher, such as one from Battle.net or the EA app) with a cover you upload, and hide the games you don't want. One widget can hold Steam, Epic and a few programs, another only your programs.
-3. The **Program library** widget, in **Essentials**, shows only the programs of the libraries you pick, or of every library.
+3. The **Dock** widget, in **Essentials**, holds your programs and opens them. It shows those of the libraries you pick, or of every library, in the order you gave them. Set **Layout** to **Dock** for a single row of icons, like the bar at the bottom of a computer screen, and turn **Show names** off to keep only the icons.
 4. To change how a game looks, click its pencil in **Manage libraries**, or **Edit games** in **Game**'s settings.
     - Give it another name, your own cover, wide picture, logo and icon, a description, tags, a star rating and a note. The arrow next to a field puts it back to automatic.
     - If DashHub took the game for another one, pick the right one under **Steam game**: search by name, paste a Steam store link, or say it isn't on Steam.

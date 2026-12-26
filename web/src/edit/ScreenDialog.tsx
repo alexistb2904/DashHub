@@ -4,17 +4,20 @@ import { useEffect, useId, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import type { Can } from "../core/server";
-import { api, deck, editingServer, hosting, linkInfo, say, type DeckSummary, type Rail, type Saver, type Side } from "../core/store";
+import { api, deck, editingServer, hosting, linkInfo, say, shownLook, type DeckSummary, type Rail, type Saver } from "../core/store";
+import { navOf } from "../core/profiles";
+import { BARS, SIDES, type Bar, type Side } from "../core/theme";
 import { SAVERS } from "../deck/idle";
 import { saverLabel } from "../deck/Saver";
 import { loadSetup, pilotOf, setupOverview } from "./machines";
 import { Group, Modal, Select, Setting, Switch } from "./ui";
 
 export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
+/** A companion merges what it receives: an empty value takes its own setting away. */
+export const companionScreen = (s: ScreenPrefs) => ({ ...s, bar: s.bar ?? "" });
 export type ScreenKind = "cast" | "browser" | "companion";
 
 export const CAN_LABEL: Record<Can, string> = { view: "access.shows_only", control: "access.shows_and_controls" };
-const SIDES: Side[] = ["left", "right", "top", "bottom"];
 const SIZES = [48, 60, 76, 96];
 
 /** The screen whose settings window the Screens table asked for ("c:<ip>", "b:<ip>", "a:<id>"), or "pair" for a new Android phone. */
@@ -25,15 +28,21 @@ export function RailPicker({ value, onChange }: { value: Rail; onChange: (rail: 
 		<span class="row rail-picker">
 			<Select
 				label={t("access.rail_side")}
-				value={value.side ?? "left"}
+				value={value.side ?? deck.value?.theme.side ?? "left"}
 				options={SIDES.map((v) => ({ value: v, label: t(`access.side_${v}`) }))}
 				onChange={(v) => onChange({ ...value, side: v as Side })}
 			/>
 			<Select
 				label={t("access.rail_size")}
-				value={String(value.size ?? 60)}
+				value={String(value.size ?? navOf({ theme: deck.value?.theme, look: shownLook.value }).size)}
 				options={SIZES.map((v, i) => ({ value: String(v), label: t(`access.size_${i}`) }))}
 				onChange={(v) => onChange({ ...value, size: Number(v) })}
+			/>
+			<Select
+				label={t("access.nav")}
+				value={value.bar ?? ""}
+				options={["", ...BARS].map((v) => ({ value: v, label: t(`access.nav_${v || "auto"}`) }))}
+				onChange={(v) => onChange({ ...value, bar: (v || undefined) as Bar | undefined })}
 			/>
 		</span>
 	);
@@ -124,10 +133,10 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 	const [can, setCan] = useState<Can>(value.can ?? "view");
 	const [commands, setCommands] = useState(value.commands !== false);
 	const [patient, setPatient] = useState(!!value.patient);
-	const [rail, setRail] = useState<Rail>({ side: value.side, size: value.size });
+	const [rail, setRail] = useState<Rail>({ side: value.side, size: value.size, bar: value.bar });
 	const [saver, setSaver] = useState(value.saver ?? "");
 	const [removing, setRemoving] = useState(false);
-	const [customised] = useState(() => !!(value.side || value.size || value.saver || value.patient || value.display_failover || value.commands === false));
+	const [customised] = useState(() => !!(value.side || value.size || value.bar || value.saver || value.patient || value.display_failover || value.commands === false));
 	// A screen of the server controls a computer of its own choosing, once a PC is linked. A PC's screens control that PC.
 	const ov = hosting.value === "server" ? setupOverview.value : null;
 	const pcs = device && ov?.server.devices.some((d) => d.id === device) ? ov.pcs : [];
@@ -148,6 +157,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 		commands: s.commands !== false,
 		side: s.side,
 		size: s.size,
+		bar: s.bar,
 		saver: s.saver ?? "",
 		name: s.name?.trim() ?? "",
 		display_failover: s.display_failover?.trim() ?? "",

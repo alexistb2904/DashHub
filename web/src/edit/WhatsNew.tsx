@@ -12,7 +12,7 @@ const REPO = "https://github.com/alexistb2904/DashHub";
 
 type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; url: string };
 
-function engine() {
+export function engine() {
 	const names = (navigator.userAgent.match(/(AppleWebKit|Chrome|Firefox|Version|Edg)\/[\d.]+/g) ?? []).map((part) => part.replace("/", " "));
 	const can = (ok: boolean, what: string) => (ok ? what : `no ${what}`);
 	return [...names, can(POPOVERS, "popover"), can(ANCHORS, "anchors")].join(", ");

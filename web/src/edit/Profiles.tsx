@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { AiCard, AiGuide } from "./AiGuide";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
+import { asLook, type Nav } from "../core/theme";
 import { appName, STATE_HOLD, type Profile, type Trigger } from "../core/profiles";
 import { allWidgets } from "../core/registry";
-import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plugins, say, state, type Action, type Deck, type Widget } from "../core/store";
-import { DayChips, Fields, TimeSelect } from "./Fields";
+import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plugins, say, state, type Action, type Deck, type Page, type Widget } from "../core/store";
+import { DayChips, Fields, IconField, TimeSelect } from "./Fields";
 import { CondList } from "./Logic";
-import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, useAdding, useCatalogue } from "./Catalogue";
+import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, PagePreview, useAdding, useCatalogue } from "./Catalogue";
 import { autoLine } from "./machines";
 import { dialog, machineOptions, mutate, tilesOf, uid } from "./model";
-import { Modal, Select, Switch } from "./ui";
+import { hasNav, NavField, NO_NAV, putNav } from "./NavField";
+import { Menu, Modal, PointMenu, Select } from "./ui";
 
 type Preview = {
 	name: string;
@@ -124,24 +127,21 @@ function Review({ p }: { p: Profile }) {
 const pluginName = (id: string) => plugins.value.find((p) => p.id === id)?.name ?? id;
 
 type Mode = Trigger | "any";
-const TRIGGERS: [Mode, string, string][] = [
-	["manual", "profiles.trigger_manual", "user"],
-	["hours", "profiles.trigger_hours", "clock"],
-	["state", "profiles.trigger_state", "pulse"],
-	["foreground", "profiles.trigger_foreground", "window"],
-	["launch", "profiles.trigger_launch", "rocket"],
-	["fullscreen", "profiles.trigger_fullscreen", "monitor"],
-	["any", "profiles.trigger_any", "gamepad"],
+/** What the seven triggers come down to for whoever reads them: an app, whatever the moment, is a single choice. */
+type When = "manual" | "app" | "hours" | "state";
+const WHENS: [When, string][] = [
+	["manual", "user"],
+	["app", "window"],
+	["hours", "clock"],
+	["state", "pulse"],
 ];
-const TRIGGER_HINTS = {
-	foreground: "profiles.trigger_foreground_hint",
-	fullscreen: "profiles.trigger_fullscreen_hint",
-	launch: "profiles.trigger_launch_hint",
-	manual: "profiles.trigger_manual_hint",
-	any: "profiles.trigger_any_hint",
-	hours: "profiles.trigger_hours_hint",
-	state: "profiles.trigger_state_hint",
-};
+const MOMENTS: [Mode, string][] = [
+	["foreground", "window"],
+	["launch", "rocket"],
+	["fullscreen", "monitor"],
+	["any", "gamepad"],
+];
+const whenOf = (mode: Mode): When => (mode === "manual" || mode === "hours" || mode === "state" ? mode : "app");
 const hoursLine = (p: Profile) => {
 	const days = p.days?.length && p.days.length < 7 ? ` · ${p.days.map((d) => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: "short" })).join(", ")}` : "";
 	return t("profiles.from_to", { from: clockTime(p.from ?? "06:00"), to: clockTime(p.to ?? "09:00") }) + days;
@@ -209,147 +209,156 @@ const pagesLine = (p: Profile) => t(p.pages.length === 1 ? "profiles.one_page" :
 
 type DetailProps = { p: Profile; first: boolean; last: boolean; onMove: (by: number) => void; onChange: (p: Profile) => void; onRemove: () => void };
 
-function Detail({ p, first, last, onMove, onChange, onRemove }: DetailProps) {
-	const pages = deck.value!.pages.filter((x) => x.target !== "streamdeck");
-	const [confirm, setConfirm] = useState(false);
-	const mode = modeOf(p);
-	const machines = machineOptions();
-	const defaultId = useId();
-	const own = pages.filter((x) => p.pages.includes(x.id));
-	const togglePage = (id: string) =>
-		onChange({ ...p, pages: p.pages.includes(id) ? p.pages.filter((x) => x !== id) : pages.filter((x) => x.id === id || p.pages.includes(x.id)).map((x) => x.id) });
-	return (
-		<div class="ext-detail prof-detail">
-			<header class="prof-head">
-				<input class="auto-name" value={p.name} aria-label={t("profiles.profile_name")} onInput={(e) => onChange({ ...p, name: e.currentTarget.value })} />
-				{!(first && last) && (
-					<>
-						<button type="button" class="mini" disabled={first} aria-label={t("editor.photo_move_earlier")} title={t("editor.photo_move_earlier")} onClick={() => onMove(-1)}>
-							<Icon name="chevron-up" size={16} />
-						</button>
-						<button type="button" class="mini" disabled={last} aria-label={t("editor.photo_move_later")} title={t("editor.photo_move_later")} onClick={() => onMove(1)}>
-							<Icon name="chevron-down" size={16} />
-						</button>
-					</>
-				)}
-				<button type="button" class="btn small" onClick={() => void download(p.id).catch((e) => say(e.message))}>
-					<Icon name="download" size={14} />
-					{t("profiles.export")}
-				</button>
-				<button type="button" class="btn small danger" onClick={() => (confirm ? onRemove() : setConfirm(true))}>
-					<Icon name="trash" size={14} />
-					{confirm ? t("editor.confirm") : t("profiles.delete_profile")}
-				</button>
-			</header>
-			{confirm && <span class="hint prof-confirm">{t("profiles.its_pages_stay_in_the_deck")}</span>}
-			<Review p={p} />
-
-			<section class="prof-card">
-				<div class="prof-card-head">
-					<h3>{t("editor.pages")}</h3>
-					<span class="hint">
-						{p.pages.length
-							? t(p.pages.length === 1 ? "profiles.screens_on_this_profile_show_one" : "profiles.screens_on_this_profile_show_n", { n: p.pages.length })
-							: t("profiles.no_page_yet_screens_show_all")}
-					</span>
-				</div>
-				<span class="chips">
-					{pages.map((page) => (
-						<button
-							type="button"
-							key={page.id}
-							class={`chip${p.pages.includes(page.id) ? " on" : ""}`}
-							aria-pressed={p.pages.includes(page.id)}
-							onClick={() => togglePage(page.id)}>
-							<Icon name={page.icon} size={14} />
-							{page.name}
-						</button>
-					))}
+function PageShot({ page, first, onFirst, onToggle }: { page: Page; first?: boolean; onFirst?: () => void; onToggle: () => void }) {
+	const { name } = page;
+	const title = (
+		<span class="prof-shot-name">
+			<Icon name={page.icon} size={16} />
+			<span>{name}</span>
+		</span>
+	);
+	if (!onFirst)
+		return (
+			<button type="button" class="prof-shot off" aria-label={t("profiles.add_page", { name })} onClick={onToggle}>
+				<PagePreview page={page} icons />
+				{title}
+				<span class="prof-shot-add">
+					<Icon name="plus" size={16} />
 				</span>
-				{own.length > 1 && (
-					<div class="prof-sub">
-						<div class="field inline">
-							<label class="label" for={defaultId}>
-								{t("profiles.default_page")}
-							</label>
-							<Select
-								id={defaultId}
-								label={t("profiles.default_page")}
-								value={own.some((x) => x.id === p.defaultPage) ? p.defaultPage! : own[0].id}
-								options={own.map((page) => ({ value: page.id, label: page.name, icon: page.icon }))}
-								onChange={(defaultPage) => onChange({ ...p, defaultPage })}
-							/>
-						</div>
-						<span class="hint" id={`${defaultId}-hint`}>
-							{t("profiles.default_page_hint")}
-						</span>
-					</div>
-				)}
-			</section>
+			</button>
+		);
+	return (
+		<div class={`prof-shot${first ? " first" : ""}`}>
+			<PagePreview page={page} icons />
+			{title}
+			<span class="prof-shot-tools">
+				<button type="button" class="mini" aria-pressed={first} aria-label={`${t("profiles.opens_first")}: ${name}`} title={t("profiles.opens_first")} onClick={onFirst}>
+					<Icon name="star" size={16} />
+				</button>
+				<button type="button" class="mini" aria-label={t("profiles.remove_page", { name })} title={t("profiles.remove_page", { name })} onClick={onToggle}>
+					<Icon name="x" size={16} />
+				</button>
+			</span>
+		</div>
+	);
+}
 
-			<section class="prof-card">
-				<div class="prof-card-head">
-					<h3>{t("profiles.switch_mode")}</h3>
-				</div>
-				<div class="prof-triggers" role="radiogroup" aria-label={t("profiles.switch_mode")}>
-					{TRIGGERS.map(([value, label, icon]) => (
-						<button
-							type="button"
-							key={value}
-							role="radio"
-							aria-checked={mode === value}
-							class={`prof-trigger choice${mode === value ? " on" : ""}`}
-							onClick={() =>
-								onChange({
-									...p,
-									trigger: value === "any" ? "fullscreen" : value,
-									anyFullscreen: value === "any",
-									...(value === "hours" ? { from: p.from ?? "06:00", to: p.to ?? "09:00", days: p.days ?? [] } : {}),
-									...(value === "state" && !p.when?.conds.length ? { when: { conds: [{ path: "", op: "true" }], join: "and" as const } } : {}),
-								})
-							}>
-							<Icon name={icon} size={18} />
-							<span>
-								<strong>{t(label)}</strong>
-								<span class="hint">{t(TRIGGER_HINTS[value])}</span>
-							</span>
-						</button>
+function Pages({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) {
+	const pages = deck.value!.pages.filter((x) => x.target !== "streamdeck");
+	const own = pages.filter((x) => p.pages.includes(x.id));
+	const others = pages.filter((x) => !own.includes(x));
+	const opens = own.find((x) => x.id === p.defaultPage) ?? own[0];
+	const toggle = (id: string) => onChange({ ...p, pages: pages.filter((x) => (x.id === id) !== p.pages.includes(x.id)).map((x) => x.id) });
+	return (
+		<section class="prof-card prof-pages">
+			<div class="prof-card-head">
+				<h3>{t("editor.pages")}</h3>
+				<span class="hint">{t(!own.length ? "profiles.no_page_yet_screens_show_all" : own.length > 1 ? "profiles.pages_hint" : "profiles.screens_on_this_profile_show_one")}</span>
+			</div>
+			{own.length > 0 && (
+				<div class="prof-shots">
+					{own.map((page) => (
+						<PageShot key={page.id} page={page} first={own.length > 1 && page === opens} onFirst={() => onChange({ ...p, defaultPage: page.id })} onToggle={() => toggle(page.id)} />
 					))}
 				</div>
-				{mode === "hours" && <Hours p={p} onChange={onChange} />}
-				{mode === "state" && (
-					<div class="prof-sub">
-						<h4>{t("profiles.state_that_switches_to_it")}</h4>
-						<CondList flat conds={p.when?.conds ?? []} join={p.when?.join} onChange={(conds, join) => onChange({ ...p, when: { conds, join } })} />
-						<span class="hint">{t("profiles.state_hint")}</span>
-						<div class="field inline">
-							<span class="label">{t("profiles.state_hold")}</span>
-							<Select
-								label={t("profiles.state_hold")}
-								custom
-								value={String(p.hold ?? STATE_HOLD)}
-								options={[0, 2, 5, 10, 30, 60].map((n) => ({ value: String(n), label: t("hosting.seconds", { n }) }))}
-								onChange={(v) => onChange({ ...p, hold: Math.min(3600, Math.max(0, Math.round(Number(v)) || 0)) })}
-							/>
-						</div>
-						<span class="hint">{t("profiles.state_hold_hint")}</span>
+			)}
+			{others.length > 0 && (
+				<details class="advanced prof-others" open={!own.length || undefined}>
+					<summary>
+						{t("profiles.add_pages")}
+						<span class="count">{others.length}</span>
+						<Icon name="chevron-down" size={14} />
+					</summary>
+					<div class="prof-shots">
+						{others.map((page) => (
+							<PageShot key={page.id} page={page} onToggle={() => toggle(page.id)} />
+						))}
 					</div>
-				)}
-				{mode !== "manual" && mode !== "hours" && mode !== "state" && (
-					<>
+				</details>
+			)}
+		</section>
+	);
+}
+
+function When({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) {
+	const mode = modeOf(p);
+	const when = whenOf(mode);
+	const machines = machineOptions();
+	const pick = (value: Mode) =>
+		onChange({
+			...p,
+			trigger: value === "any" ? "fullscreen" : value,
+			anyFullscreen: value === "any",
+			...(value === "hours" ? { from: p.from ?? "06:00", to: p.to ?? "09:00", days: p.days ?? [] } : {}),
+			...(value === "state" && !p.when?.conds.length ? { when: { conds: [{ path: "", op: "true" }], join: "and" as const } } : {}),
+		});
+	return (
+		<section class="prof-card prof-when">
+			<div class="prof-card-head">
+				<h3>{t("profiles.when_title")}</h3>
+			</div>
+			<div class="prof-triggers" role="radiogroup" aria-label={t("profiles.when_title")}>
+				{WHENS.map(([value, icon]) => (
+					<button
+						type="button"
+						key={value}
+						role="radio"
+						aria-checked={when === value}
+						class={`prof-trigger choice${when === value ? " on" : ""}`}
+						onClick={() => when !== value && pick(value === "app" ? "foreground" : value)}>
+						<Icon name={icon} size={20} />
+						<span>
+							<strong>{t(`profiles.when_${value}`)}</strong>
+							<span class="hint">{t(`profiles.when_${value}_hint`)}</span>
+						</span>
+					</button>
+				))}
+			</div>
+			{when === "hours" && <Hours p={p} onChange={onChange} />}
+			{when === "state" && (
+				<div class="prof-sub">
+					<h4>{t("profiles.state_that_switches_to_it")}</h4>
+					<CondList flat conds={p.when?.conds ?? []} join={p.when?.join} onChange={(conds, join) => onChange({ ...p, when: { conds, join } })} />
+					<span class="hint">{t("profiles.state_hint")}</span>
+					<div class="field inline">
+						<span class="label">{t("profiles.state_hold")}</span>
+						<Select
+							label={t("profiles.state_hold")}
+							custom
+							value={String(p.hold ?? STATE_HOLD)}
+							options={[0, 2, 5, 10, 30, 60].map((n) => ({ value: String(n), label: t("hosting.seconds", { n }) }))}
+							onChange={(v) => onChange({ ...p, hold: Math.min(3600, Math.max(0, Math.round(Number(v)) || 0)) })}
+						/>
+					</div>
+					<span class="hint">{t("profiles.state_hold_hint")}</span>
+				</div>
+			)}
+			{when === "app" && (
+				<>
+					<div class="prof-sub">
+						<h4>{t(mode === "any" ? "profiles.apps_left_out" : "profiles.apps_that_switch_to_it")}</h4>
 						{mode === "any" ? (
-							<div class="prof-sub">
-								<h4>{t("profiles.apps_left_out")}</h4>
-								<AppList apps={p.exclude ?? []} onChange={(exclude) => onChange({ ...p, exclude })} />
-								<span class="hint">{t("profiles.apps_left_out_hint")}</span>
-							</div>
+							<AppList apps={p.exclude ?? []} onChange={(exclude) => onChange({ ...p, exclude })} />
 						) : (
-							<div class="prof-sub">
-								<h4>{t("profiles.apps_that_switch_to_it")}</h4>
-								<AppList apps={p.apps} onChange={(apps) => onChange({ ...p, apps })} />
-								<span class="hint">{t("profiles.apps_hint")}</span>
-							</div>
+							<AppList apps={p.apps} onChange={(apps) => onChange({ ...p, apps })} />
 						)}
+						<span class="hint">{t(mode === "any" ? "profiles.apps_left_out_hint" : "profiles.apps_hint")}</span>
+					</div>
+					<div class="prof-sub">
+						<h4>{t("profiles.moment")}</h4>
+						<Select
+							label={t("profiles.moment")}
+							value={mode}
+							options={MOMENTS.map(([value, icon]) => ({ value, icon, label: t(`profiles.trigger_${value}`) }))}
+							onChange={(v) => pick(v as Mode)}
+						/>
+						<span class="hint">{t(`profiles.trigger_${mode}_hint`)}</span>
+					</div>
+					<details class="advanced prof-extra" open={!!p.machine || !!p.only?.conds.length || undefined}>
+						<summary>
+							{t("profiles.more_options")}
+							<Icon name="chevron-down" size={14} />
+						</summary>
 						{machines.length > 0 && (
 							<div class="prof-sub">
 								<h4>{t("profiles.machine")}</h4>
@@ -378,32 +387,130 @@ function Detail({ p, first, last, onMove, onChange, onRemove }: DetailProps) {
 									onChange={(conds, join) => onChange({ ...p, only: conds.length ? { conds, join } : undefined })}
 								/>
 							) : (
-								<button
-									type="button"
-									class="btn dashed small prof-add"
-									onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
+								<button type="button" class="btn dashed small prof-add" onClick={() => onChange({ ...p, only: { conds: [{ path: "", op: "true" }], join: "and" } })}>
 									<Icon name="plus" size={14} />
 									{t("editor.condition")}
 								</button>
 							)}
 						</div>
-					</>
-				)}
-			</section>
+					</details>
+				</>
+			)}
+		</section>
+	);
+}
 
-			<section class="prof-card">
-				<div class="prof-card-head">
-					<h3>{t("profiles.display")}</h3>
+const withNav = (p: Profile, patch: Nav) => {
+	const next = { ...p };
+	putNav(next, patch);
+	return next;
+};
+
+type RowMenuProps = DetailProps & { at: { x: number; y: number }; onClose: () => void };
+
+/** The right click on a profile of the list. Deleting asks for a second click. */
+function RowMenu({ at, p, first, last, onMove, onChange, onRemove, onClose }: RowMenuProps) {
+	const [sure, setSure] = useState(false);
+	return (
+		<PointMenu at={at} label={p.name || t("logic.untitled")} onClose={onClose}>
+			{(close) => {
+				const item = (icon: string, label: string, run: () => void) => (
+					<button
+						type="button"
+						role="menuitem"
+						class="select-opt"
+						onClick={() => {
+							close();
+							run();
+						}}>
+						<Icon name={icon} size={16} />
+						<span class="select-text">{label}</span>
+					</button>
+				);
+				return (
+					<>
+						{!first && item("chevron-up", t("profiles.move_up"), () => onMove(-1))}
+						{!last && item("chevron-down", t("profiles.move_down"), () => onMove(1))}
+						{hasNav(p) && item("refresh", t("profiles.nav_sync"), () => onChange(withNav(p, NO_NAV)))}
+						{item("download", t("profiles.export"), () => void download(p.id).catch((e) => say(e.message)))}
+						<hr />
+						<button
+							type="button"
+							role="menuitem"
+							class={`select-opt${sure ? " danger" : ""}`}
+							onClick={() => {
+								if (!sure) return setSure(true);
+								close();
+								onRemove();
+							}}>
+							<Icon name="trash" size={16} />
+							<span class="select-text">
+								{t(sure ? "settings.theme_remove_sure" : "profiles.delete_profile")}
+							</span>
+						</button>
+						{sure && <p class="hint tile-menu-note">{t("profiles.its_pages_stay_in_the_deck")}</p>}
+					</>
+				);
+			}}
+		</PointMenu>
+	);
+}
+
+function Detail({ p, first, last, onMove, onChange, onRemove }: DetailProps) {
+	const [confirm, setConfirm] = useState(false);
+	const theme = deck.value!.theme;
+	const look = asLook(theme.look);
+	return (
+		<div class="ext-detail prof-detail">
+			<header class="prof-head">
+				<IconField bare value={p.icon} set={(icon) => onChange({ ...p, icon: icon || "layers" })} />
+				<input class="auto-name" value={p.name} aria-label={t("profiles.profile_name")} onInput={(e) => onChange({ ...p, name: e.currentTarget.value })} />
+				<Menu
+					label={t("profiles.more_options")}
+					icon="more"
+					class="ghost prof-menu"
+					items={[
+						...(first ? [] : [{ icon: "chevron-up", label: t("profiles.move_up"), run: () => onMove(-1) }]),
+						...(last ? [] : [{ icon: "chevron-down", label: t("profiles.move_down"), run: () => onMove(1) }]),
+						{ icon: "download", label: t("profiles.export"), run: () => void download(p.id).catch((e) => say(e.message)) },
+						{ icon: "trash", label: t("profiles.delete_profile"), run: () => setConfirm(true) },
+					]}
+				/>
+			</header>
+			{confirm && (
+				<div class="prof-confirm" role="alert">
+					<span>
+						<strong>{t("profiles.delete_profile")}</strong> {t("profiles.its_pages_stay_in_the_deck")}
+					</span>
+					<button type="button" class="btn small" onClick={() => setConfirm(false)}>
+						{t("profiles.cancel")}
+					</button>
+					<button type="button" class="btn small danger" onClick={onRemove}>
+						{t("editor.confirm")}
+					</button>
 				</div>
-				<Fields fields={[{ key: "icon", label: t("editor.icon_in_the_side_rail"), kind: "icon" }]} values={p} onChange={(patch) => onChange({ ...p, ...patch })} />
-				<div class="prof-sub">
-					<div class="field inline">
-						<span class="label">{t("profiles.hide_navigation")}</span>
-						<Switch checked={!!p.immersive} label={t("profiles.hide_navigation")} onChange={(immersive) => onChange({ ...p, immersive })} />
-					</div>
-					<span class="hint">{t("profiles.hide_navigation_hint")}</span>
+			)}
+			<Review p={p} />
+			<section class="prof-card prof-nav">
+				<div class="prof-card-head prof-nav-head">
+					<h3>{t("access.rail")}</h3>
+					<span class="hint">{t(hasNav(p) ? "profiles.nav_own" : "profiles.nav_follows")}</span>
+					{hasNav(p) && (
+						<button type="button" class="btn small prof-sync" onClick={() => onChange(withNav(p, NO_NAV))}>
+							<Icon name="refresh" size={14} />
+							{t("profiles.nav_sync")}
+						</button>
+					)}
 				</div>
+				<NavField
+					value={p}
+					under={[theme, look]}
+					look={look}
+					onChange={(patch) => onChange(withNav(p, patch))}
+				/>
 			</section>
+			<Pages p={p} onChange={onChange} />
+			<When p={p} onChange={onChange} />
 		</div>
 	);
 }
@@ -485,6 +592,53 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
 	);
 }
 
+/** Lets the owner's AI build a profile, then shows what it holds before anything is added. */
+export function AiProfile({ onDone }: { onDone: (id: string, needs: string[]) => void }) {
+	const [open, setOpen] = useState(false);
+	const [incoming, setIncoming] = useState<{ file: unknown; preview: Preview } | null>(null);
+	const close = () => {
+		setOpen(false);
+		setIncoming(null);
+	};
+	const names = list().map((p) => p.name).filter(Boolean);
+	return (
+		<>
+			<AiCard about="profile" onClick={() => setOpen(true)} />
+			{incoming ? (
+				<Modal title={t("editor.ai_profile")} class="ai-dialog" onClose={close}>
+					<ImportPreview
+						file={incoming.file}
+						preview={incoming.preview}
+						onCancel={() => setIncoming(null)}
+						onDone={(id) => {
+							close();
+							onDone(id, incoming.preview.requires);
+							say(t("profiles.imported_check_the_switched_off"));
+						}}
+					/>
+				</Modal>
+			) : (
+				open && (
+					<AiGuide
+						about="profile"
+						start={names.length ? `- Profiles I already have: ${names.join(", ")}.` : "- I have no profile yet."}
+						take={async (json) => {
+							let file: unknown;
+							try {
+								file = JSON.parse(json);
+							} catch {
+								return t("editor.ai_cut");
+							}
+							setIncoming({ file, preview: await api<Preview>("POST", "/api/admin/import/preview", file) });
+						}}
+						onClose={close}
+					/>
+				)
+			)}
+		</>
+	);
+}
+
 function FromCatalogue({ onDone, onCancel }: { onDone: (id: string) => void; onCancel: () => void }) {
 	const { data, error, retry } = useCatalogue();
 	const adding = useAdding((out) => onDone(out.profile!.id), t("profiles.new_profile"));
@@ -525,9 +679,25 @@ export function ProfilesBody({ start }: { start?: string }) {
 		setCurrent(selected?.id);
 		save(next);
 	};
+	const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
+	const asked = items.find((p) => p.id === menu?.id);
+	const actionsOf = (p: Profile): DetailProps => {
+		const at = items.indexOf(p);
+		return {
+			p,
+			first: at === 0,
+			last: at === items.length - 1,
+			onMove: (by) => move(at, at + by),
+			onChange: replace,
+			onRemove: () => {
+				save(items.filter((x) => x.id !== p.id));
+				if (p === selected) setCurrent(undefined);
+			},
+		};
+	};
 	const replace = (p: Profile) => save(items.map((x) => (x.id === p.id ? p : x)));
 	const add = (base: Partial<Profile> = {}) => {
-		const p: Profile = { id: uid(), name: t("profiles.new_profile"), icon: "layers", pages: [], apps: [], ...base };
+		const p: Profile = { id: uid(), name: t("profiles.new_profile"), icon: "layers", pages: [], apps: [], trigger: "manual", ...base };
 		save([...items, p]);
 		setCurrent(p.id);
 		setIncoming(null);
@@ -600,6 +770,12 @@ export function ProfilesBody({ start }: { start?: string }) {
 						<li
 							key={p.id}
 							draggable={items.length > 1}
+							onContextMenu={(e) => {
+								e.preventDefault();
+								// The menu key of the keyboard has no pointer: the menu opens under the row.
+								const r = e.currentTarget.getBoundingClientRect();
+								setMenu({ x: e.clientX || r.left, y: e.clientY || r.bottom, id: p.id });
+							}}
 							class={drag?.from === i ? "dragging" : drag?.over === i ? (i < drag.from ? "drop-before" : "drop-after") : undefined}
 							onDragStart={(e) => {
 								e.dataTransfer!.effectAllowed = "move";
@@ -633,7 +809,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 										{modeOf(p) === "hours"
 											? `${pagesLine(p)} · ${hoursLine(p)}`
 											: modeOf(p) === "any" || modeOf(p) === "manual" || modeOf(p) === "state"
-												? t(TRIGGERS.find(([m]) => m === modeOf(p))![1])
+												? t(modeOf(p) === "any" ? "profiles.trigger_any" : `profiles.when_${whenOf(modeOf(p))}`)
 												: pagesLine(p) + (p.apps.length ? ` · ${appsLine(p.apps)}` : "")}
 									</span>
 								</span>
@@ -641,6 +817,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 						</li>
 					))}
 				</ul>
+				{menu && asked && <RowMenu key={menu.id} at={menu} {...actionsOf(asked)} onClose={() => setMenu(null)} />}
 				<button type="button" class="btn dashed" onClick={() => add()}>
 					<Icon name="plus" size={14} />
 					{t("profiles.new_profile")}
@@ -659,6 +836,12 @@ export function ProfilesBody({ start }: { start?: string }) {
 					<Icon name="sparkle" size={14} />
 					{t("profiles.from_catalogue")}
 				</button>
+				<AiProfile
+					onDone={(id) => {
+						setIncoming(null);
+						setCurrent(id);
+					}}
+				/>
 				<button type="button" class="btn" onClick={() => input.current?.click()}>
 					<Icon name="upload" size={14} />
 					{t("profiles.import")}
@@ -681,18 +864,7 @@ export function ProfilesBody({ start }: { start?: string }) {
 					}}
 				/>
 			) : selected ? (
-				<Detail
-					key={selected.id}
-					p={selected}
-					first={selected === items[0]}
-					last={selected === items[items.length - 1]}
-					onMove={(by) => move(items.indexOf(selected), items.indexOf(selected) + by)}
-					onChange={replace}
-					onRemove={() => {
-						save(items.filter((x) => x.id !== selected.id));
-						setCurrent(undefined);
-					}}
-				/>
+				<Detail key={selected.id} {...actionsOf(selected)} />
 			) : (
 				<div class="ext-detail auto-empty">
 					<span class="es-icon">

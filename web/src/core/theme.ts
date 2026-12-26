@@ -1,5 +1,14 @@
-export type Palette = { ground: string; tile: string; text: string };
-export type Look = {
+/** `desk` is the background of the editor, when it differs from the one of the screens. */
+export type Palette = { ground: string; tile: string; text: string; desk?: string };
+export const SIDES = ["left", "right", "top", "bottom"] as const;
+export type Side = (typeof SIDES)[number];
+/** The navigation bar: always there, behind a swipe from the edge, or behind a button. */
+export const BARS = ["show", "swipe", "button"] as const;
+export type Bar = (typeof BARS)[number];
+/** The settings of the navigation bar. A screen, a profile, Appearance and a theme can each have theirs. `dots` marks the page on screen with a dot, `dotsAt` is the edge the dots sit on, `swipe` is the way the pages follow each other: side by side (x) or one under the other (y). */
+export type Nav = { bar?: Bar; side?: Side; nav?: "full" | "slim"; dots?: boolean; dotsAt?: Side; swipe?: "x" | "y" };
+export const NAV = ["bar", "side", "nav", "dots", "dotsAt", "swipe"] as const;
+export type Look = Nav & {
 	dashhub_theme: 1;
 	id: string;
 	name: string;
@@ -14,10 +23,15 @@ export type Look = {
 	radius?: number;
 	blur?: number;
 	opacity?: number;
+	/** The page has no background: whatever is behind DashHub shows, such as the scene of a stream. */
+	clear?: true;
+	keys?: "badge";
+	/** The colours are worn exactly as they are, even where they make the screens hard to read. */
+	exact?: true;
 	css?: string;
 	share?: { slug: string; revision: number };
 };
-export type Theme = {
+export type Theme = Nav & {
 	accent: string;
 	mode?: "light" | "hours" | "sun" | "system";
 	from?: string;
@@ -25,7 +39,7 @@ export type Theme = {
 	image?: string;
 	dim?: number;
 	look?: Look;
-	previous?: { look?: Look; accent: string; css?: string };
+	previous?: Nav & { look?: Look; accent: string; css?: string };
 	auto?: "photo" | "music";
 	css?: string;
 	cssOff?: boolean;
@@ -94,9 +108,9 @@ export const slug = (text: string) =>
 function palette(v: any): Palette | undefined | null {
 	if (v === undefined) return undefined;
 	const p = { ground: color(v?.ground), tile: color(v?.tile), text: color(v?.text) };
-	return p.ground && p.tile && p.text ? (p as Palette) : null;
+	const desk = color(v?.desk);
+	return p.ground && p.tile && p.text ? ({ ...p, ...(desk ? { desk } : {}) } as Palette) : null;
 }
-
 
 export function readLook(raw: unknown): Look | string {
 	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "settings.theme_error_not_theme";
@@ -121,7 +135,7 @@ export function readLook(raw: unknown): Look | string {
 	}
 	const radius = number(v.radius, 0, 28),
 		blur = number(v.blur, 0, 24),
-		opacity = number(v.opacity, 0.3, 1);
+		opacity = number(v.opacity, 0, 1);
 	if (typeof v.fontFile === "string" && FONT_FILE.test(v.fontFile)) {
 		look.fontFile = v.fontFile;
 		look.fontName = typeof v.fontName === "string" && v.fontName.trim() ? v.fontName.trim().slice(0, 40) : look.fontFile;
@@ -129,6 +143,15 @@ export function readLook(raw: unknown): Look | string {
 	if (radius !== undefined) look.radius = Math.round(radius);
 	if (blur) look.blur = Math.round(blur);
 	if (opacity !== undefined && opacity < 1) look.opacity = Math.round(opacity * 100) / 100;
+	if (v.nav === "slim") look.nav = "slim";
+	if (BARS.includes(v.bar as Bar)) look.bar = v.bar as Bar;
+	if (SIDES.includes(v.side as Side)) look.side = v.side as Side;
+	if (typeof v.dots === "boolean") look.dots = v.dots;
+	if (SIDES.includes(v.dotsAt as Side)) look.dotsAt = v.dotsAt as Side;
+	if (v.swipe === "x" || v.swipe === "y") look.swipe = v.swipe;
+	if (v.keys === "badge") look.keys = "badge";
+	if (v.exact === true) look.exact = true;
+	if (v.clear === true) look.clear = true;
 	const css = typeof v.css === "string" ? themeCss(v.css) : "";
 	if (css) look.css = css;
 	return look;
@@ -156,6 +179,51 @@ export function contrast(a: string, b: string) {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
+/** `from` moved towards `to`, just far enough. */
+function push(from: string, to: string, enough: (color: string) => boolean) {
+	for (let i = 0; i < 20; i++) {
+		const color = mix(from, to, i / 20);
+		if (enough(color)) return color;
+	}
+	return to;
+}
+
+/** The palette, changed only where it would hide something: text that melts into its background, tiles that melt into the page. `lift` keeps the page as it is and moves the tiles. */
+export function legible(p: Palette, gap = 1.06, lift = false): Palette {
+	const [black, white] = ["#000000", "#ffffff"];
+	let { ground, tile } = p;
+	const own = luminance(p.text) < luminance(tile) ? black : white;
+	const best = contrast(black, tile) > contrast(white, tile) ? black : white;
+	const text = push(p.text, contrast(own, tile) >= 7 ? own : best, (c) => contrast(c, tile) >= 7);
+	ground = push(ground, tile, (c) => contrast(text, c) >= Math.min(4.5, contrast(text, tile)));
+	if (contrast(tile, ground) < gap) {
+		const apart = (a: string, b: string) => contrast(a, b) >= gap + 0.04;
+		if (!lift) ground = push(ground, luminance(text) > luminance(tile) ? black : white, (c) => apart(tile, c));
+		tile = push(tile, text, (c) => apart(c, ground));
+	}
+	return { ...p, ground, tile, text };
+}
+
+const quiet = (p: Palette) => push(mix(p.text, p.tile, 0.28), p.text, (c) => contrast(c, p.tile) >= 4.5);
+
+/** Its lightness in oklch, the one the accent is held in. */
+function lightness(hex: string) {
+	const [r, g, b] = rgb(hex).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+	return 0.2105 * Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b) + 0.7936 * Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b) - 0.0041 * Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+}
+
+/** Dark text on light tiles, whatever the mode the palette is filed under. */
+const isPale = (p: Palette) => luminance(p.text) < luminance(p.tile);
+
+/** The room the accent has to stand out on the tiles, where the stylesheet's own would melt into them. */
+function accentRoom(p: Palette) {
+	const l = lightness(p.tile);
+	const room = (lo: number, hi: number) => ({ "--a-lo": +lo.toFixed(2), "--a-hi": +hi.toFixed(2) });
+	if (!isPale(p) && l > 0.26 && l <= 0.46) return room(l + 0.1, Math.max(0.42, l + 0.1));
+	const under = isPale(p) ? 0.34 : 0.2;
+	return l > 0.46 && l < 0.66 ? room(l - under, l - under + 0.08) : {};
+}
+
 function tokens(p: Palette) {
 	return {
 		"--ground": p.ground,
@@ -166,23 +234,43 @@ function tokens(p: Palette) {
 		"--hover": mix(p.tile, p.text, 0.15),
 		"--well": mix(p.tile, p.text, 0.04),
 		"--text": p.text,
-		"--text-2": mix(p.text, p.tile, 0.28),
+		"--text-2": quiet(p),
 	};
 }
+
+/** The background of the editor. Without one of its own, only a black one is lifted. */
+export const deskOf = (p: Palette) => p.desk ?? (contrast(p.ground, "#000000") < 1.03 ? mix(p.ground, p.tile, 0.6) : p.ground);
 
 const block = (selector: string, vars: Record<string, string | number>) =>
 	`${selector}{${Object.entries(vars)
 		.map(([k, v]) => `${k}:${v}`)
 		.join(";")}}`;
 
-// The editor wears a palette only when its text stays readable on it: a theme whose text has the colour of its tiles would hide the way back.
-const readable = (p: Palette) => Math.min(contrast(p.text, p.tile), contrast(p.text, p.ground)) >= 3;
+/** The colours a theme gives one surface. The editor stays readable whatever the theme says, since it is the way back from it. */
+function worn(look: Look | undefined, day: boolean, editor = false) {
+	const own = look?.[day ? "light" : "dark"];
+	if (!own) return undefined;
+	// Its panels sit side by side, without the gaps that part the tiles of a screen: they need more between them.
+	if (editor) return legible({ ...own, ground: deskOf(own) }, 1.16, true);
+	return look.exact ? own : legible(own);
+}
 
-// The stylesheet a theme gives the screens, and the editor with its previews of them.
-export function lookSheet(look: Look | undefined, editor = false) {
+/** Whether a surface ends up light. A light palette can be filed under the dark mode, and the widgets have to know. */
+export function paleAt(look: Look | undefined, day: boolean, editor = false) {
+	const p = worn(look, day, editor);
+	return p ? isPale(p) : day;
+}
+
+/** The stylesheet a theme gives the screens. In the editor, `desk` is the mode of the editor itself, and the previews keep the one of the screens. */
+export function lookSheet(look: Look | undefined, day = false, desk?: boolean) {
 	if (!look) return "";
 	const at = [":root", ".deck-tint"];
-	const on = (p: Palette, mode = "") => (editor && !readable(p) ? at.slice(1) : at).map((s) => s + mode).join(",");
+	const wear = (selectors: string[], mode: boolean, editor = false) => {
+		const p = worn(look, mode, editor);
+		const page = look.clear && !editor ? { "--page": "transparent" } : undefined;
+		if (!p) return page ? block(selectors.join(","), page) : "";
+		return block(selectors.map((s) => s + (isPale(p) ? "[data-light]" : "")).join(","), { ...tokens(p), ...page, ...(look.exact && !editor ? {} : accentRoom(p)) });
+	};
 	const font = fontOf(look);
 	const knobs: Record<string, string | number> = {
 		...(font ? { "--t-font": font } : {}),
@@ -193,8 +281,7 @@ export function lookSheet(look: Look | undefined, editor = false) {
 	return [
 		fontFace(look),
 		Object.keys(knobs).length ? block(at.join(","), knobs) : "",
-		look.dark ? block(on(look.dark), tokens(look.dark)) : "",
-		look.light ? block(on(look.light, "[data-light]"), tokens(look.light)) : "",
+		...(desk === undefined ? [wear(at, day)] : [wear(at.slice(1), day), wear(at.slice(0, 1), desk, true)]),
 	].join("");
 }
 

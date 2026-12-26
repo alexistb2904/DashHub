@@ -423,6 +423,41 @@ async def automation_run(req):
     return web.json_response(await req.app["automations"].manual(auto))
 
 
+@routes.post("/api/admin/automation/{aid}/stop")
+async def automation_stop(req):
+    if req.query.get("deck") == "server":
+        return await _server_automations(req, {"op": "stop", "aid": req.match_info["aid"]}, 10)
+    req.app["automations"].halt(req.match_info["aid"])
+    return web.json_response({"errors": []})
+
+
+# What is typed on this PC only goes to an editor open on this PC, never to one on another device.
+def _recorder(req):
+    # A browser signed in to a DashHub server passes for a local one, wherever it is.
+    if req.remote not in LOCAL or "session" in req:
+        raise web.HTTPForbidden(text=i18n.t("core.record_on_this_pc_only"))
+    return req.app["automations"].recorder
+
+
+@routes.get("/api/admin/record")
+async def record_read(req):
+    return web.json_response(_recorder(req).read(), headers={"Cache-Control": "no-store"})
+
+
+@routes.post("/api/admin/record")
+async def record_start(req):
+    recorder, body = _recorder(req), await req.json()
+    recorder.start(bool(body.get("clicks", True)), bool(body.get("places", True)))
+    return web.json_response(recorder.read())
+
+
+@routes.post("/api/admin/record/stop")
+async def record_stop(req):
+    recorder, body = _recorder(req), await req.json()
+    recorder.stop(str(body.get("pressed") or ""))
+    return web.json_response(recorder.read(), headers={"Cache-Control": "no-store"})
+
+
 @routes.get("/api/admin/automations/activity")
 async def automation_activity(req):
     if req.query.get("deck") == "server":
@@ -499,15 +534,39 @@ def _app_icon_kind(data):
     return "image/svg+xml" if b"<svg" in data[:2048] else "image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png"
 
 
+def _icon_stem(label):
+    return re.sub(r"[^\w.-]", "_", label).strip("._-")[:48] or "app"
+
+
+def _png_side(data):
+    return struct.unpack(">I", data[16:20])[0] if data[:4] == b"\x89PNG" and len(data) > 24 else 0
+
+
+async def sharpen_icons(app):
+    """Program icons used to be saved 32 pixels wide. Once, those get today's picture under the same name, so every button and page keeps its icon."""
+    done = ICONS / ".sharpened"
+    if done.exists():
+        return
+    small = [p for p in ICONS.glob("*.png") if re.search(r"-[0-9a-f]{16}$", p.stem) and _png_side(p.read_bytes()[:32]) == 32]
+    programs = {}
+    for program in await _installed(app) if small else []:
+        programs.setdefault(_icon_stem(program["name"]), program)
+    for path in small:
+        if program := programs.get(path.stem[:-17]):
+            data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program.get("process", ""))
+            if data and _png_side(data) > 32:
+                path.write_bytes(data)
+    done.touch()
+
+
 def _save_program_icon(data, label):
     if len(data) > 1_000_000:
         raise web.HTTPBadRequest(text=i18n.t("core.image_too_large_1_mb_max"))
     kind = _app_icon_kind(data)
     if kind == "image/png" and not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise web.HTTPUnsupportedMediaType(text=i18n.t("core.unsupported_image_format"))
-    stem = re.sub(r"[^\w.-]", "_", label).strip("._-")[:48] or "app"
     suffix = {"image/svg+xml": "svg", "image/jpeg": "jpg", "image/png": "png"}[kind]
-    name = f"{stem}-{hashlib.sha256(data).hexdigest()[:16]}.{suffix}"
+    name = f"{_icon_stem(label)}-{hashlib.sha256(data).hexdigest()[:16]}.{suffix}"
     path = ICONS / name
     if not path.exists():
         path.write_bytes(data)

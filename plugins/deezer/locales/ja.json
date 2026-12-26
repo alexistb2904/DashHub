@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Deezer プレーヤー",
+  "deezer.library": "Deezer ライブラリ",
+  "deezer.search": "検索",
+  "deezer.volume": "Deezer の音量",
+  "deezer.flow": "Flow",
+  "deezer.description": "このコンピューターの Deezer アプリで、プレーヤー、プレイリスト、お気に入り、検索、Flow を使えます。",
+  "deezer.setup_help": "ログイン済みの Deezer デスクトップアプリが必要です。ウィジェットで「Deezer に接続」をタップすると Deezer がいったん閉じて開き直し、終了するまで DashHub から操作できます。",
+  "deezer.relink": "Deezer を開くたびに接続",
+  "deezer.relink_help": "Deezer は起動直後にいったん閉じて開き直します。接続中は、この PC のほかのプログラムからも操作できる可能性があります。",
+  "deezer.play_flow": "Flow を再生"
+}

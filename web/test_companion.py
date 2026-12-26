@@ -53,10 +53,12 @@ def smoke(page, base, *, capture):
     page.get_by_role("tab", name="Companion Apps", exact=True).click()
     panel = page.get_by_role("tabpanel")
     panel.get_by_text("No Android devices paired yet.", exact=True).wait_for()
-    assert panel.get_by_text("USB", exact=True).is_visible()
+    assert panel.get_by_role("button", name="With a USB cable", exact=True).is_visible()
     assert panel.get_by_text("ADB over Wi-Fi", exact=True).is_visible()
     panel.get_by_role("button", name="Pair an Android device", exact=True).click()
     pairing = page.get_by_role("dialog", name="Pair an Android device")
+    assert pairing.get_by_role("button", name="With a USB cable").is_visible()
+    pairing.get_by_role("button", name="With the app").click()
     pairing.get_by_role("button", name="No, not yet").click()
     pairing.get_by_role("img", name="QR code of the DashHub Companion download page").wait_for()
     assert pairing.get_by_text("Scan it with the phone's camera", exact=True).is_visible()
@@ -233,6 +235,65 @@ def smoke(page, base, *, capture):
     print("Companion Apps: QR image, modal dismissal, dedicated setup choices and Android-only settings link passed")
 
 
+def usb_guide(page, base):
+    page.set_default_timeout(9_000)
+    errors, phone = [], {"tool": False, "devices": [], "active": None}
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    sent = []
+
+    def feedback(route):
+        if route.request.method == "POST":
+            sent.append(route.request.post_data_json)
+        route.fulfill(json={"ok": True, "tickets": [], "unread": 0})
+
+    page.route("**/api/admin/feedback", feedback)
+
+    def adb(route):
+        if route.request.method == "GET":
+            return route.fulfill(json={"adb": phone["tool"], "os": "win32", "active": phone["active"], "install": None,
+                                       "failures": {"reverse": "exit 1 | adb: error: closed"} if phone.get("fail") else {}})
+        body = route.request.post_data_json
+        if body["action"] == "open" and phone.get("fail"):
+            return route.fulfill(status=422, json={"error": "command"})
+        if body["action"] == "open":
+            phone["active"] = body["serial"]
+            return route.fulfill(json={"ok": True})
+        return route.fulfill(json={"devices": phone["devices"]})
+
+    page.route("**/api/admin/android", adb)
+    page.goto(f"{base}/setup")
+    page.locator(".su-skipall").click()
+    page.locator(".su-devices .su-key").first.click()
+    page.get_by_role("button", name="With a USB cable").click()
+    now = page.locator(".path-step.now")
+    now.get_by_text("Get this PC ready").wait_for()
+    assert "winget install" in now.get_by_role("textbox").input_value()
+    device = {"serial": "ABC123", "state": "unauthorized", "model": "Pixel 7", "wireless": False, "installed": True}
+    phone["tool"] = True
+    now.get_by_text("Turn on USB debugging on the device").wait_for()
+    phone["devices"] = [device]
+    now.get_by_text("Pixel 7", exact=True).wait_for()
+    phone["devices"] = [{**device, "state": "device"}]
+    phone["fail"] = True
+    now.get_by_role("button", name="Open DashHub", exact=True).click()
+    report = now.locator(".report")
+    report.get_by_text("adb reverse: exit 1 | adb: error: closed", exact=False).wait_for()
+    assert "ABC123" not in report.inner_text()
+    report.get_by_role("button", name="Send to the developer").click()
+    now.get_by_text("Sent, thank you.", exact=False).wait_for()
+    assert "ADB open, command" in sent[0]["text"] and "Device: Pixel 7, device, USB" in sent[0]["text"]
+    phone["fail"] = False
+    now.get_by_role("button", name="Open DashHub", exact=True).click()
+    page.get_by_text("DashHub is open on Pixel 7.", exact=True).wait_for()
+    assert page.locator(".path-step.done").count() == 4
+    page.get_by_role("button", name="With the app").click()
+    page.get_by_role("button", name="Yes, it").click()
+    page.get_by_role("img", name="One-time QR code for DashHub Companion").wait_for()
+    assert not errors, errors
+    print("Setup: the USB guide follows the tool, the phone and the cable, and the app pairs in the page")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium")
@@ -248,6 +309,7 @@ def main():
                 browser = playwright.chromium.launch(executable_path=args.chromium)
                 try:
                     page = browser.new_page(viewport={"width": 1380, "height": 900}, reduced_motion="reduce")
+                    usb_guide(browser.new_page(viewport={"width": 1380, "height": 900}, reduced_motion="reduce"), f"http://127.0.0.1:{port}")
                     smoke(page, f"http://127.0.0.1:{port}", capture=args.capture)
                 finally:
                     browser.close()

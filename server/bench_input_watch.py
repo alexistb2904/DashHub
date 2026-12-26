@@ -58,7 +58,7 @@ def cpu_seconds(thread):
 
 def measure(rate, seconds):
     presses = []
-    watch = Counted(lambda mods, main: presses.append(main), lambda: sys.exit("Raw Input refused"), True, injected=True)
+    watch = Counted(lambda mods, main, down=True: down and presses.append(main), lambda: sys.exit("Raw Input refused"), True, injected=True)
     watch.ready.wait(2)
     thread = kernel32.OpenThread(0x0800, False, watch.tid)
     child = subprocess.Popen([sys.executable, __file__, "--inject", str(rate), str(seconds)], stdout=subprocess.PIPE, text=True) if rate else None

@@ -1,17 +1,18 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/profiles";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
-const TITLE = "Profiles in DashHub";
-const DESCRIPTION = "Export a DashHub setup, import one from a friend or the website, and share yours. What a profile holds, what the app reviews on import, and the limits.";
+const TITLE = "docs-profiles.profiles_in_dashhub";
+const DESCRIPTION = "docs-profiles.export_a_dashhub_setup_import_one";
 
 const STEPS = [
-	{ name: "Download a profile", text: "Open a profile on the website and download its .json file." },
-	{ name: "Open Profiles", text: "In the DashHub editor, open Profiles." },
-	{ name: "Import it", text: "Click Import and pick the file." },
-	{ name: "Check the review", text: "Read the list of what stays switched off, then click Import as a new profile." },
+	{ name: "docs-profiles.download_a_profile", text: "docs-profiles.open_a_profile_on_the_website" },
+	{ name: "docs-profiles.open_profiles", text: "docs-profiles.in_the_dashhub_editor_open_profiles" },
+	{ name: "docs-profiles.import_it", text: "docs-profiles.click_import_and_pick_the_file" },
+	{ name: "docs-profiles.check_the_review", text: "docs-profiles.read_the_list_of_what_stays" },
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -26,11 +27,11 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: DESCRIPTION, path: "/docs/profiles" }),
-			howTo("Import a DashHub profile", STEPS, "PT3M"),
+			howTo(t("docs-profiles.import_a_dashhub_profile"), STEPS, "PT3M"),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Profiles", "/docs/profiles"],
+				[t("common.docs"), "/docs"],
+				[t("common.profiles"), "/docs/profiles"],
 			]),
 		],
 	});
@@ -39,106 +40,65 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export default function ProfilesGuide() {
 	return (
 		<DocPage
-			crumb="Profiles"
-			title="Import, export and share profiles"
-			lede="A profile is a whole setup: a group of pages with their keys and widgets. Import one made by someone else to start fast, or export yours to back it up or share it."
+			crumb={t("common.profiles")}
+			title={t("docs-profiles.import_export_and_share_profiles")}
+			lede={t("docs-profiles.a_profile_is_a_whole_setup")}
 			toc={[
-				["what", "What a profile is"],
-				["import", "Import a profile"],
-				["review", "What the app reviews"],
-				["export", "Export a profile"],
-				["share", "Share it on this website"],
-				["update", "Update a shared profile"],
-				["limits", "Limits"],
-			]}
-		>
-			<h2 id="what">What a profile is</h2>
-			<p>
-				Every screen shows every page by default. A profile groups some pages, so each screen can show its own set, by hand or when a certain app is in front. An
-				exported profile holds those pages with their keys and widgets, and the settings of the profile. It can also carry the sequences and automations the pages use.
-			</p>
+				["what", t("docs-profiles.what_a_profile_is")],
+				["import", t("docs-profiles.import_a_profile")],
+				["review", t("docs-profiles.what_the_app_reviews")],
+				["export", t("docs-profiles.export_a_profile")],
+				["share", t("docs-profiles.share_it_on_this_website")],
+				["update", t("docs-profiles.update_a_shared_profile")],
+				["limits", t("docs-profiles.limits")],
+			]}>
+			<h2 id="what">{t("docs-profiles.what_a_profile_is")}</h2>
+			<p>{t("docs-profiles.every_screen_shows_every_page_by")}</p>
 
-			<h2 id="import">Import a profile</h2>
+			<h2 id="import">{t("docs-profiles.import_a_profile")}</h2>
 			<ol>
-				<li>
-					Get the file. On the website, open a <Link to="/profiles">profile</Link> and download it. A friend can also send you a .json file.
-				</li>
-				<li>
-					In the editor, open <strong>Profiles</strong>.
-				</li>
-				<li>
-					Click <strong>Import</strong> and pick the file.
-				</li>
-				<li>Read the review window, then click <strong>Import as a new profile</strong>.</li>
+				<li>{rich("docs-profiles.get_the_file_on_the_website", [<Link key={0} to="/profiles" />])}</li>
+				<li>{rich("docs-profiles.in_the_editor_open_profiles", [<strong key={0} />])}.</li>
+				<li>{rich("docs-profiles.click_import_and_pick_the_file_2", [<strong key={0} />])}</li>
+				<li>{rich("docs-profiles.read_the_review_window_then_click", [<strong key={0} />])}.</li>
 			</ol>
-			<p>Your own pages stay as they are. The imported pages are added as a new profile.</p>
+			<p>{t("docs-profiles.your_own_pages_stay_as_they")}</p>
 
-			<h2 id="review">What the app reviews</h2>
-			<p>
-				The review window shows how many pages and items the file has. It also lists <strong>Missing extensions</strong>, the ones the profile needs and you don't have.
-				Their items show as unavailable until you add or turn on the extension.
-			</p>
-			<p>
-				Items that can control your PC, your home or your accounts are listed under <strong>Switched off until you check them</strong>. That covers running commands,
-				opening apps, typing text, reaching the network, and items that need an extension you don't have. They stay off until you approve them in the profile settings,
-				where a notice says <strong>Turned off until you approve them</strong>. Click <strong>Turn them on</strong> once you have looked.
-			</p>
-			<p>
-				Nothing runs during the import. Automations arrive paused. Custom HTML widgets in the file are real code, so look at them before you use the profile, the same way
-				you would read a script before running it.
-			</p>
+			<h2 id="review">{t("docs-profiles.what_the_app_reviews")}</h2>
+			<p>{rich("docs-profiles.the_review_window_shows_how_many", [<strong key={0} />])}</p>
+			<p>{rich("docs-profiles.items_that_can_control_your_pc", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
+			<p>{t("docs-profiles.nothing_runs_during_the_import_automations")}</p>
 
-			<h2 id="export">Export a profile</h2>
+			<h2 id="export">{t("docs-profiles.export_a_profile")}</h2>
 			<ol>
-				<li>
-					In the editor, open <strong>Profiles</strong> and pick the profile.
-				</li>
-				<li>
-					Click <strong>Export</strong>. You get a .json file.
-				</li>
+				<li>{rich("docs-profiles.in_the_editor_open_profiles_and", [<strong key={0} />])}</li>
+				<li>{rich("docs-profiles.click_export_you_get_a_json", [<strong key={0} />])}</li>
 			</ol>
-			<p>
-				To export all your pages without making a profile first, use <strong>Export every page</strong>. Passwords, tokens and typed texts are left out of the file. Still,
-				look through it before you share it, for names or addresses you want to keep private.
-			</p>
+			<p>{rich("docs-profiles.to_export_all_your_pages_without", [<strong key={0} />])}</p>
 
-			<h2 id="share">Share it on this website</h2>
-			<p>
-				A profile on this website lives in a public GitHub or GitLab repository, and the site lists the files in it. That way you update it by pushing, with no form to
-				fill again.
-			</p>
+			<h2 id="share">{t("docs-profiles.share_it_on_this_website")}</h2>
+			<p>{t("docs-profiles.a_profile_on_this_website_lives")}</p>
 			<ol>
-				<li>Export your profile, or several, and push the .json files to a public repository.</li>
-				<li>
-					Go to <Link to="/profiles/submit">the sharing page</Link> and sign in.
-				</li>
-				<li>Paste the repository link, add a title, a one-line summary and at least one picture. A screenshot of DashHub showing the profile works best.</li>
-				<li>Click Share it.</li>
+				<li>{t("docs-profiles.export_your_profile_or_several_and")}</li>
+				<li>{rich("docs-profiles.go_to_the_sharing_page_and", [<Link key={0} to="/profiles/submit" />])}</li>
+				<li>{t("docs-profiles.paste_the_repository_link_add_a")}</li>
+				<li>{t("docs-profiles.click_share_it")}</li>
 			</ol>
-			<p>
-				It goes public right away, with no review. The site only checks that the repository is public and holds at least one DashHub profile. Put several files in one
-				repository to share a whole setup as one listing. You can add a description, tags and the extensions the profile needs.
-			</p>
+			<p>{t("docs-profiles.it_goes_public_right_away_with")}</p>
 
-			<h2 id="update">Update a shared profile</h2>
-			<p>
-				Push the new files to the repository. The site reads it again about every 30 minutes. A tag such as <code>v1.0.0</code> gives the listing a version number.
-				Without a tag, the site reads the default branch. You can edit or delete the listing from your account, and the moderators can remove a listing that breaks the
-				rules.
-			</p>
+			<h2 id="update">{t("docs-profiles.update_a_shared_profile")}</h2>
+			<p>{rich("docs-profiles.push_the_new_files_to_the", [<code key={0} />])}</p>
 
-			<h2 id="limits">Limits</h2>
+			<h2 id="limits">{t("docs-profiles.limits")}</h2>
 			<ul>
-				<li>You can share 3 profiles per day. Put the next ones in the same repository.</li>
-				<li>The repository must be public, on GitHub or GitLab.</li>
-				<li>A title is 2 to 60 characters, a summary 10 to 200, and a description 20,000 at most.</li>
-				<li>Up to 8 pictures and 8 tags.</li>
-				<li>Pictures must come from GitHub, GitLab, Imgur or Discord, or be uploaded on the form.</li>
-				<li>Sharing needs an account. Importing doesn't.</li>
+				<li>{t("docs-profiles.you_can_share_3_profiles_per")}</li>
+				<li>{t("docs-profiles.the_repository_must_be_public_on")}</li>
+				<li>{t("docs-profiles.a_title_is_2_to_60")}</li>
+				<li>{t("docs-profiles.up_to_8_pictures_and_8")}</li>
+				<li>{t("docs-profiles.pictures_must_come_from_github_gitlab")}</li>
+				<li>{t("docs-profiles.sharing_needs_an_account_importing_doesnt")}</li>
 			</ul>
-			<p>
-				Looking for a single widget or a color theme instead? See the guides for <Link to="/docs/widgets">widgets</Link> and <Link to="/docs/themes">themes</Link>.
-			</p>
+			<p>{rich("docs-profiles.looking_for_a_single_widget_or", [<Link key={0} to="/docs/widgets" />, <Link key={1} to="/docs/themes" />])}.</p>
 		</DocPage>
 	);
 }

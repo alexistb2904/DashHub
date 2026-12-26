@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music-speler",
+  "applemusic.library": "Apple Music-bibliotheek",
+  "applemusic.search": "Zoeken",
+  "applemusic.volume": "Apple Music-volume",
+  "applemusic.description": "Speler, playlists en zoeken, via Cider, de Apple Music-app op Windows of de app Muziek op een Mac.",
+  "applemusic.setup_help": "Open Apple Music op Windows of Muziek op een Mac. Laat op Windows het venster open, geminimaliseerd mag. Cider werkt ook en voegt op Windows favorieten, albums en zoeken toe.",
+  "applemusic.token": "Cider-token",
+  "applemusic.token_help": "Alleen voor Cider. Maak het in Cider, onder Settings → Connectivity → Manage External Application Access to Cider."
+}

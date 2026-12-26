@@ -106,6 +106,10 @@ async def run(path):
                 assert res.status == 400, "a companion can never be given the PC's own rights"
             async with client.patch(edit, json={"screen": {"can": "control", "show": "pages:home,music", "side": "top"}}) as res:
                 assert res.status == 200 and (await res.json())["revision"] == 1, "screen rights do not resend native settings"
+            for bar, kept in (("swipe", "swipe"), ("", None)):
+                async with client.patch(edit, json={"screen": {"bar": bar}}) as res:
+                    screen = (await res.json())["screen"]
+                    assert res.status == 200 and screen.get("bar") == kept and screen["side"] == "top", "a screen goes back to the automatic bar"
             async with client.get(normal + "/api/test", headers=lan) as res:
                 assert await res.json() == {"role": "control", "commands": True}
             async with client.patch(edit, json={"batteryFloor": 30}) as res:

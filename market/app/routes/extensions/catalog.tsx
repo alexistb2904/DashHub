@@ -1,13 +1,16 @@
 import { useRef, useState } from "react";
-import { Form, Link, useNavigation } from "react-router";
+import { useNavigation } from "react-router";
 import { listCards, type Card } from "../../../server/catalog";
 import { CATEGORIES, SORTS, type Sort, categoryName } from "../../categories";
 import { limited } from "../../../server/cache";
 import { env } from "../../../server/env";
-import { ExtensionCard, ytThumb } from "../../components/ExtensionCard";
+import { ExtensionIcon } from "../../components/AppIcon";
+import { ExtensionCard, srcSet, ytThumb } from "../../components/ExtensionCard";
 import { Icon, type IconName } from "../../components/Icon";
 import { count, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
+import { bare, rich, t } from "../../i18n";
+import { Form, Link } from "../../link";
 
 type Source = "builtin" | "community";
 
@@ -58,13 +61,11 @@ export async function loader({ request }: Route.LoaderArgs) {
 export function meta({ loaderData: data }: Route.MetaArgs) {
 	if (!data) return [];
 	const cat = data.category ? categoryName(data.category) : "";
-	const title = cat ? `${cat} extensions for DashHub` : "Extensions for DashHub";
+	const title = cat ? t("store.category_extensions_title", cat) : t("store.extensions_for_dashhub");
 	const path = `/extensions${data.category ? `?category=${data.category}` : ""}`;
 	return seo({
 		title,
-		description: cat
-			? `${cat} extensions that add keys, widgets and integrations to DashHub, the touch control deck for your PC. Free, and installed from the app in one click.`
-			: "Extensions add keys, widgets and integrations to DashHub: OBS, Twitch, Spotify, Discord, Home Assistant, AI agents and more. Free, and installed from the app in one click.",
+		description: cat ? t("store.category_extensions_description", cat) : t("store.extensions_add_keys_widgets_and_integrations"),
 		origin: data.origin,
 		path,
 		noindex: !!data.q || data.page > 1 || !!data.source,
@@ -82,7 +83,7 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 			},
 			crumbs(data.origin, [
 				["DashHub", "/"],
-				["Extensions", "/extensions"],
+				[t("common.extensions"), "/extensions"],
 			]),
 		],
 	});
@@ -97,7 +98,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 		const s = p.toString();
 		return `/extensions${s ? `?${s}` : ""}`;
 	};
-	const busy = nav.state === "loading" && nav.location.pathname === "/extensions";
+	const busy = nav.state === "loading" && bare(nav.location.pathname) === "/extensions";
 	const look = d.category ? LOOK[d.category] : null;
 
 	return (
@@ -106,7 +107,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 				<header className="store-head" style={look ? ({ "--hue": look.hue } as React.CSSProperties) : undefined}>
 					<Link className="back-link" to="/extensions">
 						<Icon name="left" size={18} />
-						Store
+						{t("common.store")}
 					</Link>
 					<h1>
 						{look && (
@@ -114,24 +115,24 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 								<Icon name={look.icon} size={26} />
 							</span>
 						)}
-						{d.q ? `Results for "${d.q}"` : d.category ? categoryName(d.category) : SORTS[d.sort]}
+						{d.q ? t("store.results_for", d.q) : d.category ? categoryName(d.category) : t(SORTS[d.sort])}
 					</h1>
 					<Form method="get" action="/extensions" role="search" className="search" data-track="search" data-track-field="q">
 						<Icon name="search" />
 						<label className="sr" htmlFor="q">
-							Search extensions
+							{t("store.search_extensions")}
 						</label>
-						<input id="q" type="search" name="q" defaultValue={d.q} placeholder="Spotify, OBS, lights…" autoComplete="off" />
+						<input id="q" type="search" name="q" defaultValue={d.q} placeholder={t("store.spotify_obs_lights")} autoComplete="off" />
 						{d.category && <input type="hidden" name="category" value={d.category} />}
 					</Form>
-					<nav className="chips" aria-label="Categories">
+					<nav className="chips" aria-label={t("store.categories")}>
 						<Link className="chip" to={href({ category: "" })} aria-current={!d.category}>
-							All
+							{t("store.all")}
 						</Link>
 						{CATEGORIES.map((c) => (
 							<Link key={c.id} className="chip" to={href({ category: c.id })} aria-current={d.category === c.id}>
 								<Icon name={LOOK[c.id].icon} size={16} />
-								{c.name}
+								{t(c.name)}
 							</Link>
 						))}
 					</nav>
@@ -141,7 +142,7 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 					{d.featured.length > 0 && <Spotlight items={d.featured} />}
 					<section className="rail-block reveal" aria-labelledby="cats-title">
 						<div className="shelf-head">
-							<h2 id="cats-title">Browse by category</h2>
+							<h2 id="cats-title">{t("store.browse_by_category")}</h2>
 						</div>
 						<div className="cats">
 							{CATEGORIES.map((c, i) => (
@@ -149,32 +150,30 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 									<span className="cat-glyph">
 										<Icon name={LOOK[c.id].icon} size={26} />
 									</span>
-									{c.name}
+									{t(c.name)}
 								</Link>
 							))}
 						</div>
 					</section>
 					{d.chart.length > 0 && <Chart items={d.chart} more={href({ sort: "downloads", source: "community" })} />}
-					{d.liked.some((e) => e.likes > 0) && <Rail title="Fan favorites" icon="heart" more={href({ sort: "likes" })} items={d.liked} />}
-					{d.fresh.length > 0 && <Rail title="Fresh updates" icon="sparkle" more={href({ sort: "updated" })} items={d.fresh} />}
+					{d.liked.some((e) => e.likes > 0) && <Rail title={t("store.fan_favorites")} icon="heart" more={href({ sort: "likes" })} items={d.liked} />}
+					{d.fresh.length > 0 && <Rail title={t("store.fresh_updates")} icon="sparkle" more={href({ sort: "updated" })} items={d.fresh} />}
 				</>
 			)}
 
 			<section className="shelf" aria-labelledby="all-title" aria-busy={busy}>
 				<div className="toolbar">
 					<div>
-						<h2 id="all-title">{d.filtered ? "Extensions" : "Everything in the store"}</h2>
-						<p className="count">
-							{d.all.total} {d.all.total === 1 ? "extension" : "extensions"}
-						</p>
+						<h2 id="all-title">{d.filtered ? t("common.extensions") : t("store.everything_in_the_store")}</h2>
+						<p className="count">{t(d.all.total === 1 ? "store.one_extension" : "store.n_extensions", d.all.total)}</p>
 					</div>
 					<div className="chips">
-						<nav className="segmented" aria-label="Show">
+						<nav className="segmented" aria-label={t("store.show")}>
 							{(
 								[
-									["", "All"],
-									["community", "Community"],
-									["builtin", "Included"],
+									["", t("store.all")],
+									["community", t("common.community")],
+									["builtin", t("store.included")],
 								] as [Source | "", string][]
 							).map(([s, label]) => (
 								<Link key={s} to={href({ source: s })} aria-current={d.source === s} preventScrollReset>
@@ -182,10 +181,10 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 								</Link>
 							))}
 						</nav>
-						<nav className="segmented" aria-label="Sort by">
+						<nav className="segmented" aria-label={t("store.sort_by")}>
 							{(Object.entries(SORTS) as [Sort, string][]).map(([s, label]) => (
 								<Link key={s} to={href({ sort: s })} aria-current={d.sort === s} preventScrollReset>
-									{label}
+									{t(label)}
 								</Link>
 							))}
 						</nav>
@@ -200,25 +199,20 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 						))}
 					</div>
 				) : (
-					<div className="empty">
-						<strong>Nothing here yet.</strong>
-						Try a shorter word, or <Link to="/publishing">make the extension yourself</Link>.
-					</div>
+					<div className="empty">{rich("store.nothing_here_yet_try_a_shorter", [<strong key={0} />, <Link key={1} to="/publishing" />])}.</div>
 				)}
 				{d.all.pages > 1 && (
-					<nav className="pager" aria-label="Pages">
+					<nav className="pager" aria-label={t("store.pages_2")}>
 						{d.page > 1 && (
 							<Link className="btn" to={href({ page: d.page - 1 })} rel="prev">
 								<Icon name="left" />
-								Previous
+								{t("store.previous")}
 							</Link>
 						)}
-						<span>
-							Page {d.page} of {d.all.pages}
-						</span>
+						<span>{t("store.page_of", d.page, d.all.pages)}</span>
 						{d.page < d.all.pages && (
 							<Link className="btn" to={href({ page: d.page + 1 })} rel="next">
-								Next
+								{t("store.next")}
 								<Icon name="right" />
 							</Link>
 						)}
@@ -231,11 +225,11 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 					<Icon name="rocket" size={30} />
 				</span>
 				<div>
-					<h2 id="maker-title">Got an idea for a key?</h2>
-					<p>An extension is a Python file and a widget. Push a git tag and it shows up here for everyone.</p>
+					<h2 id="maker-title">{t("store.got_an_idea_for_a_key")}</h2>
+					<p>{t("store.an_extension_is_a_python_file")}</p>
 				</div>
 				<Link className="button primary" to="/publishing">
-					Publish yours
+					{t("store.publish_yours")}
 				</Link>
 			</section>
 		</main>
@@ -243,14 +237,6 @@ export default function Catalog({ loaderData: d }: Route.ComponentProps) {
 }
 
 const picture = (e: Card) => e.images[0] ?? (e.youtubeId ? ytThumb(e.youtubeId) : null);
-
-function AppIcon({ ext, size = 56 }: { ext: Pick<Card, "logo" | "title" | "builtin">; size?: number }) {
-	return (
-		<span className={`app-icon${ext.builtin ? " builtin" : ""}`} style={{ "--s": `${size}px` } as React.CSSProperties}>
-			{ext.logo ? <img src={ext.logo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : ext.title.trim()[0]?.toUpperCase()}
-		</span>
-	);
-}
 
 function Spotlight({ items }: { items: Card[] }) {
 	const [at, setAt] = useState(0);
@@ -265,20 +251,20 @@ function Spotlight({ items }: { items: Card[] }) {
 		<section
 			className="spotlight"
 			aria-roledescription="carousel"
-			aria-label="Featured extensions"
+			aria-label={t("store.featured_extensions")}
 			onPointerEnter={() => setHeld(true)}
 			onPointerLeave={() => setHeld(false)}
 			onFocus={() => setHeld(true)}
 			onBlur={() => setHeld(false)}>
 			<div className="spot-stage" key={e.id}>
-				{pic && <img className="spot-bg" src={pic} alt="" referrerPolicy="no-referrer" />}
+				{pic && <img className="spot-bg" src={pic} srcSet={srcSet(pic)} sizes="(max-width: 1000px) 92vw, 760px" alt="" fetchPriority="high" referrerPolicy="no-referrer" />}
 				<div className="spot-copy">
 					<span className="spot-kicker">
 						<Icon name="fire" size={16} />
-						{e.builtin ? "Comes with DashHub" : "Trending now"}
+						{e.builtin ? t("store.comes_with_dashhub") : t("store.trending_now")}
 					</span>
 					<div className="spot-title">
-						<AppIcon ext={e} size={64} />
+						<ExtensionIcon ext={e} size={64} />
 						<h1>{e.title}</h1>
 					</div>
 					<p>{e.summary}</p>
@@ -294,21 +280,27 @@ function Spotlight({ items }: { items: Card[] }) {
 							<Icon name="heart" size={16} />
 							{count(e.likes)}
 						</span>
-						{e.author && <span>by {e.author}</span>}
+						{e.author && <span>{t("store.by", e.author)}</span>}
 					</div>
 					<Link className="button primary" to={`/extensions/${e.slug}`} prefetch="intent">
-						Take a look
+						{t("store.take_a_look")}
 						<Icon name="right" size={18} />
 					</Link>
 				</div>
-				<div className={`spot-shot${pic ? "" : " bare"}`}>{pic ? <img src={pic} alt="" referrerPolicy="no-referrer" /> : <AppIcon ext={e} size={180} />}</div>
+				<div className={`spot-shot${pic ? "" : " bare"}`}>
+					{pic ? (
+						<img src={pic} srcSet={srcSet(pic)} sizes="(max-width: 1000px) 92vw, 760px" alt="" fetchPriority="high" referrerPolicy="no-referrer" />
+					) : (
+						<ExtensionIcon ext={e} size={180} />
+					)}
+				</div>
 			</div>
 			{items.length > 1 && (
 				<ol className="spot-picks">
 					{items.map((it, i) => (
 						<li key={it.id}>
-							<button type="button" aria-current={i === at} aria-label={`Show ${it.title}`} onClick={() => setAt(i)} className={held ? "held" : undefined}>
-								<AppIcon ext={it} size={40} />
+							<button type="button" aria-current={i === at} onClick={() => setAt(i)} className={held ? "held" : undefined}>
+								<ExtensionIcon ext={it} size={40} />
 								<span>{it.title}</span>
 								<i aria-hidden="true" onAnimationEnd={i === at ? next : undefined} />
 							</button>
@@ -326,16 +318,16 @@ function Chart({ items, more }: { items: Card[]; more: string }) {
 			<div className="shelf-head">
 				<h2 id="chart-title">
 					<Icon name="trophy" size={22} />
-					Top downloads
+					{t("store.top_downloads")}
 				</h2>
-				<Link to={more}>See the chart</Link>
+				<Link to={more}>{t("store.see_the_chart")}</Link>
 			</div>
 			<ol className="top-chart">
 				{items.map((e, i) => (
 					<li key={e.id} style={{ "--i": i } as React.CSSProperties}>
 						<Link to={`/extensions/${e.slug}`} prefetch="intent">
 							<b>{i + 1}</b>
-							<AppIcon ext={e} />
+							<ExtensionIcon ext={e} size={56} />
 							<span className="top-chart-text">
 								<strong>{e.title}</strong>
 								<span>{categoryName(e.category)}</span>
@@ -366,11 +358,11 @@ function Rail({ title, icon, more, items }: { title: string; icon: IconName; mor
 					{title}
 				</h2>
 				<div className="rail-tools">
-					<Link to={more}>See all</Link>
-					<button type="button" className="round" onClick={() => slide(-1)} aria-label={`Scroll ${title} back`}>
+					<Link to={more}>{t("store.see_all")}</Link>
+					<button type="button" className="round" onClick={() => slide(-1)} aria-label={t("store.scroll_back", title)}>
 						<Icon name="left" size={18} />
 					</button>
-					<button type="button" className="round" onClick={() => slide(1)} aria-label={`Scroll ${title} forward`}>
+					<button type="button" className="round" onClick={() => slide(1)} aria-label={t("store.scroll_forward", title)}>
 						<Icon name="right" size={18} />
 					</button>
 				</div>

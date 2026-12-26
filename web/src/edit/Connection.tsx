@@ -9,7 +9,7 @@ import { CastScreens } from "./Cast";
 import { reach, Screens, type ScreensTab } from "./DeviceMap";
 import { mutate, saving, selected } from "./model";
 import { PinCode } from "./Pin";
-import { openScreen } from "./ScreenDialog";
+import { WayBody, Ways, type Way } from "./CompanionApps";
 import { Group, Select, Setting, Switch } from "./ui";
 import { StarProject } from "./WhatsNew";
 
@@ -427,6 +427,7 @@ function Network({ view, save, net, setNet }: { view: SettingsView; save: Save; 
 export function Devices({ live, refresh, go }: { live: AccessState; refresh: () => void; go: (tab: ScreensTab) => void }) {
 	const { view, save } = useSettings();
 	const [net, setNet] = useState<Network | null>(null);
+	const [way, setWay] = useState<Way>("browser");
 	useEffect(() => {
 		void getNetwork().then(setNet);
 	}, []);
@@ -435,32 +436,24 @@ export function Devices({ live, refresh, go }: { live: AccessState; refresh: () 
 	return (
 		<>
 			<Group id="connect" icon="plus" title={t("settings.connect_title")} hint={t("settings.connect_hint")}>
-				<Address view={view} net={net} />
-				<AccessAsking settings={s} live={live} onSave={save} refresh={refresh} waiting={s.others === "none"} />
-				<div class="connect-other">
-					<button
-						type="button"
-						class="cast-choice"
-						onClick={() => {
-							openScreen.value = "pair";
-							go("companions");
-						}}>
-						<Icon name="smartphone" size={20} />
-						<span class="cast-choice-text">
-							<strong>{t("settings.connect_android")}</strong>
-							<span class="wrap">{t("settings.connect_android_hint")}</span>
-						</span>
-						<Icon name="chevron-right" size={16} />
-					</button>
+				<Ways value={way} onChange={setWay}>
 					<button type="button" class="cast-choice" onClick={() => reach("set-screens", "cast-search")}>
-						<Icon name="broadcast" size={20} />
+						<Icon name="broadcast" size={24} />
 						<span class="cast-choice-text">
 							<strong>{t("settings.connect_cast")}</strong>
 							<span class="wrap">{t("settings.connect_cast_hint")}</span>
 						</span>
 						<Icon name="chevron-down" size={16} />
 					</button>
-				</div>
+				</Ways>
+				{way === "browser" ? (
+					<>
+						<Address view={view} net={net} />
+						<AccessAsking settings={s} live={live} onSave={save} refresh={refresh} waiting={s.others === "none"} />
+					</>
+				) : (
+					<WayBody way={way} onLinked={refresh} />
+				)}
 			</Group>
 			<Group id="screen-table" icon="devices" title={t("settings.your_screens")} hint={t("settings.your_screens_hint")}>
 				<Screens go={go} />

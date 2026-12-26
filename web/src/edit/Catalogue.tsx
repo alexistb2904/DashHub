@@ -3,16 +3,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import { locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
 import { testAll, type State } from "../core/logic";
-import { appName, type Profile } from "../core/profiles";
-import { accentOf, api, backdrop, borrowWidgets, deck, lent, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, state, type Page, type Widget } from "../core/store";
-import { PageGrid } from "../deck/Deck";
+import { appName, dotsSide, navOf, type Profile } from "../core/profiles";
+import { accentOf, api, backdrop, borrowWidgets, deck, lent, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, shownLook, state, type Page, type Widget } from "../core/store";
+import { NavDots, OPENS, PageGrid } from "../deck/Deck";
 import { LAST_EXTENSION } from "./Extensions";
 import { dialog, mutate, selected as selectedTile, tilesOf, undo } from "./model";
 import { Modal } from "./ui";
 
 export type Need = { id: string; name: string; installed: boolean; enabled: boolean; setup: boolean };
 export type Template = { id: string; name: string; description: string; icon: string; tags: string[]; needs: Need[]; page: Page };
-export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; found?: string[]; program?: boolean; opens?: { text: string; names: string[] } };
+export type Pack = { id: string; name: string; description: string; icon: string; pages: string[]; more: string[]; match: number; found?: string[]; program?: boolean; minimal?: boolean; opens?: { text: string; names: string[] } };
 export type CatalogueData = { profiles: Pack[]; templates: Template[] };
 export type Pick = { templates: string[]; pack?: string };
 
@@ -170,9 +170,13 @@ export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 				</text>
 			))}
 			{icons ? (
-				d.icons.map((i) => (
+				d.icons.map((i) =>
+					i.name.startsWith("img:") ? (
+						<image key={`${i.x} ${i.y}`} href={`/icons/${encodeURIComponent(i.name.slice(4))}`} x={i.x - i.size / 2} y={i.y - i.size / 2} width={i.size} height={i.size} />
+					) : (
 					<path key={`${i.x} ${i.y}`} class="pp-icon" transform={`translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`} d={ICONS[i.name] ?? ICONS.grid} />
-				))
+					)
+				)
 			) : (
 				<path class="pp-icon" d={d.icons.map((i) => box(i.x - i.size * 0.38, i.y - i.size * 0.38, i.size * 0.76, i.size * 0.76, 12)).join("")} />
 			)}
@@ -253,7 +257,8 @@ const owner = (w: Widget): string => (w.type.includes(".") ? w.type.split(".")[0
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const NOTHING = { id: "", from: [] as string[] };
 
-function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
+/** One page as the screens draw it, with the theme, the navigation bar and real widgets. */
+export function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
 	const stage = useRef<HTMLDivElement>(null);
 	const [scale, setScale] = useState(0);
 	// The page on screen, and the extensions that show examples on it.
@@ -307,6 +312,12 @@ function PageStage({ item, pages, caption }: { item: Template; pages: Template[]
 		};
 	}, [item]);
 	const theme = deck.value?.theme;
+	const nav = navOf({ theme, look: shownLook.value });
+	const bare = nav.bar !== "show";
+	const side = nav.side ?? "left";
+	const at = Math.max(0, pages.indexOf(item));
+	const dotsAt = dotsSide(nav, side);
+	const apart = nav.dots && dotsAt !== side;
 	const ready = shown.id === item.id;
 	const page = useMemo(() => filled(item.page, shown.from), [item, shown]);
 	const invented = ready && (Object.keys(sample.value).length > 0 || tilesOf(page).some((w) => w.example));
@@ -320,16 +331,33 @@ function PageStage({ item, pages, caption }: { item: Template; pages: Template[]
 					data-light={light.value ? "" : undefined}
 					style={{ width: `${HUB.w * scale}px`, height: `${HUB.h * scale}px`, "--accent-raw": accentOf(theme) }}>
 					<div
-						class={`hub${backdrop(theme) ? " photo" : ""}`}
-						style={{ width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(theme) }}
+						class={`hub${backdrop(theme) ? " photo" : ""}${bare ? " bare" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots && !apart ? " dot-nav" : ""}`}
+						data-side={side}
+						style={{ "--rail": `${nav.size}px`, width: `${HUB.w}px`, height: `${HUB.h}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(theme) }}
 						inert>
-						<div class="rail">
-							{pages.map((p) => (
-								<span key={p.id} class={`rail-btn${p === item ? " on" : ""}`}>
-									<Icon name={p.icon} size={24} />
+						{!bare ? (
+							<div class="rail">
+								{pages.map((p) => (
+									<span key={p.id} class={`rail-btn${p === item ? " on" : ""}`}>
+										<Icon name={p.icon} size={24} />
+									</span>
+								))}
+							</div>
+						) : nav.bar === "button" ? (
+							<span class="nav-tab">
+								<span>
+									{nav.dots && !apart && <NavDots count={pages.length} index={at} />}
+									<Icon name={OPENS[side]} size={18} />
 								</span>
-							))}
-						</div>
+							</span>
+						) : (
+							<span class="nav-grip">{nav.dots && !apart && <NavDots count={pages.length} index={at} />}</span>
+						)}
+						{apart && (
+							<span class="nav-spot" data-at={dotsAt}>
+								<NavDots count={pages.length} index={at} />
+							</span>
+						)}
 						{ready ? (
 							<div class="page" key={item.id}>
 								<PageGrid page={page} live={false} />

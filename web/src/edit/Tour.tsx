@@ -23,6 +23,19 @@ const SAMPLE = { city: "Paris", temperature: 21.4, humidity: 48, wind: { speed: 
 const keep = (path?: string) => (path ? path.split(".").reduce<any>((value, name) => value?.[name], SAMPLE) : SAMPLE);
 
 /** What the PC would answer, without anything reaching it. */
+// The practice recorder types an example, a little at a time.
+const TYPED = [
+	{ at: 0.4, held: ["ctrl"], key: "c", hold: 0.08 },
+	{ at: 1.2, held: ["alt"], key: "tab", hold: 0.08 },
+	{ at: 2.1, held: [], button: "left", x: 640, y: 360, hold: 0.06 },
+	{ at: 2.9, held: ["ctrl"], key: "v", hold: 0.08 },
+];
+let recordedAt = 0;
+function recording() {
+	const passed = (Date.now() - recordedAt) / 1000;
+	return { on: passed < 3.6, failed: false, full: false, steps: TYPED.filter((s) => s.at < passed) };
+}
+
 async function pretend(url: string, body: any) {
 	const extension = /^\/api\/admin\/plugin\/([^/?]+)$/.exec(url)?.[1];
 	if (extension && typeof body.enabled === "boolean") switched.value = { ...switched.value, [extension]: body.enabled };
@@ -32,6 +45,9 @@ async function pretend(url: string, body: any) {
 		return { ok: true, status: 200, ms: 84, size: raw.length, data: SAMPLE, raw, value: keep(body.path), headers: { "content-type": "application/json" } };
 	}
 	if (url === "/api/admin/feeds/shape") return { ok: true, value: keep(body.source?.path) };
+	if (url === "/api/admin/record") recordedAt = Date.now();
+	if (url === "/api/admin/record/stop") recordedAt = Math.min(recordedAt, Date.now() - 3600);
+	if (url.startsWith("/api/admin/record")) return recording();
 	if (/^\/api\/admin\/(run|automation\/[^/]+\/run)$/.test(url)) return { errors: [t("tour.nothing_runs")] };
 	return {};
 }
@@ -41,6 +57,7 @@ export function startPractice() {
 	const real = window.fetch;
 	window.fetch = async (input, init) => {
 		const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+		if (method === "GET" && String(input) === "/api/admin/record") return new Response(JSON.stringify(recording()));
 		if (/^(GET|HEAD)$/i.test(method) || String(input) === "/api/client-error") return real(input, init);
 		const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
 		return new Response(JSON.stringify(await pretend(String(input), body)), { headers: { "Content-Type": "application/json" } });

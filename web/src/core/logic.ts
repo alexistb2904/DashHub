@@ -33,10 +33,12 @@ export function lookup(state: any, template: string, params: Record<string, any>
 	return node;
 }
 
+const APP_SUFFIX = /\.(exe|app)$/;
 const num = (v: any) => (v === null || v === undefined || v === "" || isNaN(Number(v)) ? null : Number(v));
 
 export function test(state: State, path: string, op: string, value?: any): boolean {
 	const v = resolve(state, path);
+	if (typeof value === "string" && value.includes("{")) value = render(value, state);
 	if (op === "true") return Boolean(v);
 	if (op === "false") return !v;
 	if (op === "contains")
@@ -46,7 +48,8 @@ export function test(state: State, path: string, op: string, value?: any): boole
 	const a = num(v),
 		b = num(value);
 	if (op === "==" || op === "!=") {
-		const same = a !== null && b !== null ? a === b : String(v).toLowerCase() === String(value).toLowerCase();
+		const text = (x: unknown) => String(x).toLowerCase().replace(path === "system.focus" ? APP_SUFFIX : "", "");
+		const same = a !== null && b !== null ? a === b : text(v) === text(value);
 		return same === (op === "==");
 	}
 	if (a === null || b === null) return false;
@@ -86,8 +89,14 @@ export function lookOf<T extends Record<string, any>>(w: T, state: State): T {
 }
 
 export function render(template: string, state: State): string {
-	return String(template ?? "").replace(/\{([\w.]+)\}/g, (_, path) => {
+	return String(template ?? "").replace(/\{([\w.]+)(?:\s*([-+*/])\s*(\d+(?:\.\d+)?))?\}/g, (_, path, sign, by) => {
 		const v = resolve(state, path);
+		if (sign) {
+			const a = num(v),
+				b = Number(by);
+			if (a === null || (sign === "/" && !b)) return "";
+			return String(Number((sign === "+" ? a + b : sign === "-" ? a - b : sign === "*" ? a * b : a / b).toFixed(4)));
+		}
 		return v === null || v === undefined ? "" : String(v);
 	});
 }

@@ -2,14 +2,16 @@ import { signal } from "@preact/signals";
 import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deck, light, say } from "../core/store";
-import { asLook, contrast, fontFace, fontOf, FONTS, LOOK_BYTES, readLook, slug, type Look, type Palette, type Theme } from "../core/theme";
-import { setEditorAccent } from "../core/server";
+import { accentOf, day, deck, DEFAULT_ACCENT, say, type Side } from "../core/store";
+import { asLook, contrast, deskOf, fontFace, legible, fontOf, FONTS, LOOK_BYTES, NAV, readLook, slug, type Bar, type Look, type Nav, type Palette, type Theme } from "../core/theme";
+import { dotsSide, navOf } from "../core/profiles";
+import { NavField, putNav } from "./NavField";
+import { editorColor, setEditorAccent } from "../core/server";
 import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
+import { AiCard, AiGuide } from "./AiGuide";
 import { CssField } from "./Code";
-import { ColorPop, Modal, PointMenu, Select, Track } from "./ui";
+import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "./ui";
 
-const DEFAULT_ACCENT = "#6b1a22";
 const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1a1314", text: "#d8d0cd" },
 	light: { ground: "#dcd5d1", tile: "#ebe6e3", text: "#26211f" },
@@ -35,13 +37,14 @@ export function loadLooks() {
 
 const builtinIds = () => new Set((builtinLooks.value ?? []).map((l) => l.id));
 export const savedLooks = () => (deck.value?.themes ?? []).map(asLook).filter((l): l is Look => !!l && !builtinIds().has(l.id));
-const currentLook = () => asLook(deck.value?.theme.look);
+export const currentLook = () => asLook(deck.value?.theme.look);
 const isSaved = (look?: Look) => !!look && (deck.value?.themes ?? []).some((l) => l?.id === look.id) && !builtinIds().has(look.id);
-const BUILTIN_NAMES: Record<string, string> = { ink: "Ink", moss: "Moss", paper: "Paper", terminal: "Terminal", glass: "Glass" };
+const BUILTIN_NAMES: Record<string, string> = { ink: "Ink", moss: "Moss", paper: "Paper", terminal: "Terminal", glass: "Glass", minimal: "Minimal" };
 export const lookName = (look?: Look) =>
 	!look ? t("settings.theme_default") : BUILTIN_NAMES[look.id] === look.name && builtinIds().has(look.id) ? t(`settings.theme_name_${look.id}`) : look.name;
 
-const snapshot = (theme: Theme) => ({ ...(theme.look ? { look: theme.look } : {}), accent: theme.accent, ...(theme.css ? { css: theme.css } : {}) });
+const navIn = (from: Nav): Nav => Object.fromEntries(NAV.filter((key) => from[key] !== undefined).map((key) => [key, from[key]]));
+const snapshot = (theme: Theme) => ({ ...(theme.look ? { look: theme.look } : {}), accent: theme.accent, ...(theme.css ? { css: theme.css } : {}), ...navIn(theme) });
 
 // The screens' CSS is the owner's own when it differs from what the current theme brought.
 const ownCss = (theme: Theme) => !!theme.css?.trim() && theme.css !== (theme.look?.css ?? "");
@@ -52,6 +55,8 @@ function wear(x: { theme: Theme }, look: Look | undefined, css: "theirs" | "mine
 	if (look) {
 		x.theme.look = look;
 		x.theme.accent = look.accent;
+		// The bar a theme brings replaces the one of the settings, or it would never show. A theme without one leaves it alone.
+		for (const key of NAV) if (look[key] !== undefined) delete x.theme[key];
 		if (look.editor) setEditorAccent("system");
 	} else {
 		delete x.theme.look;
@@ -83,6 +88,8 @@ export function undoLook() {
 		x.theme.accent = before.accent;
 		if (before.css) x.theme.css = before.css;
 		else delete x.theme.css;
+		for (const key of NAV) delete x.theme[key];
+		Object.assign(x.theme, navIn(before));
 		x.theme.previous = now;
 	});
 }
@@ -104,8 +111,25 @@ function saveLook(look: Look, apply = true) {
 	return kept;
 }
 
+/** Changes the theme in use, whichever it is. A built-in one stays as it is: the change goes to a copy that takes its place on the screens. */
+export function tuneLook(change: (look: Look) => Look) {
+	const look = currentLook();
+	if (look && isSaved(look)) return updateLook(look.id, change);
+	const copy = copyOf(look, t("settings.theme_new_name"));
+	const own = deck.value!.theme.accent;
+	const next = asLook(change({ ...copy, accent: own === "system" ? copy.accent : own }));
+	if (!next) return;
+	mutate((x) => {
+		if (next.editor && next.editor !== copy.editor) setEditorAccent("system");
+		x.themes = [...(x.themes ?? []), next];
+		x.theme.previous = snapshot(x.theme);
+		x.theme.look = next;
+		if (x.theme.accent !== "system") x.theme.accent = next.accent;
+	});
+}
+
 function copyOf(look?: Look, named?: string): Look {
-	const from = look ?? { dashhub_theme: 1 as const, id: "dashhub", name: lookName(), accent: deck.value?.theme.accent ?? DEFAULT_ACCENT, ...BASE };
+	const from = look ?? { dashhub_theme: 1 as const, id: "dashhub", name: lookName(), accent: accentOf(deck.value?.theme) ?? DEFAULT_ACCENT, ...BASE };
 	const { author: _, ...rest } = from;
 	const name = (named ?? t("settings.theme_copy_of", { name: lookName(look) })).slice(0, 40);
 	return { ...rest, dark: from.dark ?? BASE.dark, light: from.light ?? BASE.light, id: freeId(slug(name)), name };
@@ -127,6 +151,7 @@ function updateLook(id: string, change: (look: Look) => Look) {
 		const at = (x.themes ?? []).findIndex((l) => l?.id === id);
 		const next = at >= 0 && asLook(change(structuredClone(x.themes![at])));
 		if (!next) return;
+		const recolored = next.accent !== x.themes![at].accent;
 		x.themes![at] = next;
 		if (x.theme.look?.id === id) {
 			if (!ownCss(x.theme)) {
@@ -135,7 +160,7 @@ function updateLook(id: string, change: (look: Look) => Look) {
 			}
 			if (next.editor && next.editor !== x.theme.look.editor) setEditorAccent("system");
 			x.theme.look = next;
-			x.theme.accent = next.accent;
+			if (recolored) x.theme.accent = next.accent;
 		}
 	});
 }
@@ -362,14 +387,25 @@ function copyLook(look?: Look) {
 }
 
 
-export function LookThumb({ look, mode, big }: { look?: Look; mode?: "dark" | "light"; big?: boolean }) {
-	const at = mode ?? (light.value ? "light" : "dark");
-	const p = look?.[at] ?? BASE[at];
+type Thumb = { look?: Look; mode?: "dark" | "light"; big?: boolean; side?: Side; bar?: Bar; slim?: boolean; dots?: boolean; dotsAt?: Side; swipe?: "x" | "y"; phone?: boolean };
+
+/** A small drawing of the screens under a theme. The navigation is the theme's own unless the caller gives another. `phone` adds the bar hidden on a phone. */
+export function LookThumb({ look, mode, big, phone, swipe, ...nav }: Thumb) {
+	const brought = navOf({ look });
+	const { side = brought.side ?? "left", bar = brought.bar, slim = brought.slim, dots = brought.dots } = nav;
+	const dotsAt = nav.dotsAt ?? dotsSide({ ...brought, bar }, side);
+	const apart = dots && dotsAt !== side;
+	const at = mode ?? (day.value ? "light" : "dark");
+	const own = look?.[at] ?? BASE[at];
+	const p = look?.exact ? own : legible(own);
 	const r = look?.radius ?? 14;
 	const face = fontFace(look);
 	return (
 		<span
-			class={`look-thumb${big ? " big" : ""}`}
+			class={`look-thumb${big ? " big" : ""}${slim ? " slim" : ""}${dots && !apart ? " dots" : ""}${look?.keys ? " badge-keys" : ""}`}
+			data-at={side}
+			data-dots={apart ? dotsAt : undefined}
+			data-bar={bar}
 			aria-hidden="true"
 			style={{
 				"--lg": p.ground,
@@ -381,17 +417,45 @@ export function LookThumb({ look, mode, big }: { look?: Look; mode?: "dark" | "l
 				fontFamily: fontOf(look) || undefined,
 			}}>
 			{face && <style>{face}</style>}
-			<i class="look-rail">
-				<b />
-				<b />
-				<b />
-			</i>
+			{bar === "show" && (
+				<i class="look-rail">
+					<b />
+					<b />
+					<b />
+				</i>
+			)}
 			<i class="look-tiles">
 				<b class="on">Aa</b>
 				<b>12°</b>
 				<b>{big && <Icon name="lightbulb" size={28} />}</b>
 				<b>{big && <Icon name="music" size={28} />}</b>
 			</i>
+			{bar !== "show" && ((dots && !apart) || bar === "button") && (
+				<i class="look-edge">
+					{dots && !apart && [0, 1, 2].map((n) => <b key={n} />)}
+					{bar === "button" && <Icon name={{ left: "chevron-right", right: "chevron-left", top: "chevron-down", bottom: "chevron-up" }[side]} size={big ? 16 : 10} />}
+				</i>
+			)}
+			{apart && (
+				<i class="look-spot">
+					{[0, 1, 2].map((n) => (
+						<b key={n} />
+					))}
+				</i>
+			)}
+			{swipe && (
+				<i class="look-swipe" data-way={swipe}>
+					<Icon name={swipe === "x" ? "chevron-left" : "chevron-up"} size={12} />
+					<b />
+					<Icon name={swipe === "x" ? "chevron-right" : "chevron-down"} size={12} />
+				</i>
+			)}
+			{phone && (
+				<i class="look-phone">
+					<b />
+					<b />
+				</i>
+			)}
 		</span>
 	);
 }
@@ -646,6 +710,32 @@ export function ImportLook({ ghost }: { ghost?: boolean }) {
 	);
 }
 
+/** Lets the owner's AI design the theme, from the one in use. */
+export function AiLook() {
+	const [open, setOpen] = useState(false);
+	const look = currentLook();
+	const theme = deck.value?.theme;
+	const now = { ...packLook(copyOf(look, lookName(look))), accent: accentOf(theme) };
+	return (
+		<>
+			<AiCard about="theme" onClick={() => setOpen(true)} />
+			{open && (
+				<AiGuide
+					about="theme"
+					start={`- My screens are in ${day.value ? "light" : "dark"} mode.\n- This is my current theme. I chose it as a starting point:\n\n\`\`\`json\n${JSON.stringify(now, null, 2)}\n\`\`\``}
+					take={async (json) => {
+						const got = await readLookFile(new File([json], "theme.json"));
+						if (typeof got === "string") return got;
+						take(got);
+						setOpen(false);
+					}}
+					onClose={() => setOpen(false)}
+				/>
+			)}
+		</>
+	);
+}
+
 function CreateLook({ primary }: { primary?: boolean }) {
 	return (
 		<button type="button" class={`btn small${primary ? " primary" : ""}`} onClick={createLook}>
@@ -686,6 +776,7 @@ export function ThemeStore() {
 						<CreateLook primary />
 					</span>
 				</div>
+				<AiLook />
 				{saved.length ? (
 					<ul class="look-cards">
 						{saved.map((look) => (
@@ -810,6 +901,21 @@ function Slider({ label, text, ...rest }: { label: string; text: string; value: 
 	);
 }
 
+function LookChoice<T extends string>({ label, value, options, name, set }: { label: string; value: T | ""; options: (T | "")[]; name: (v: T | "") => string; set: (v: T | "") => void }) {
+	return (
+		<div class="look-field">
+			<span class="look-label">{label}</span>
+			<div class="segmented small" role="group" aria-label={label}>
+				{options.map((v) => (
+					<button type="button" key={v} class={value === v ? "on" : ""} aria-pressed={value === v} onClick={() => set(v)}>
+						{name(v)}
+					</button>
+				))}
+			</div>
+		</div>
+	);
+}
+
 export function ThemeEditor() {
 	const look = draft.value?.id === editingLook.value ? draft.value : savedLooks().find((l) => l.id === editingLook.value);
 	return (
@@ -821,12 +927,137 @@ export function ThemeEditor() {
 	);
 }
 
+const CORNERS = { square: 0, soft: 14, round: 28 };
+
+/** Every colour of a theme but its accent, for one mode. The text has no transparent: nothing could be read. */
+function LookColors({ look, mode, change, accent }: { look?: Look; mode: "dark" | "light"; change: (edit: (look: Look) => Look) => void; accent?: boolean }) {
+	const p = look?.[mode] ?? BASE[mode];
+	const paint = (patch: Partial<Palette>, rest: Partial<Look> = {}) => change((l) => ({ ...l, ...rest, [mode]: { ...(l[mode] ?? BASE[mode]), ...patch } }));
+	const none = t("editor.color_transparent");
+	return (
+		<div class="look-colors">
+			<div class="look-color-set" role="group" aria-label={t("settings.theme_colors_screens")}>
+				<span class="look-label">{t("settings.theme_colors_screens")}</span>
+				{accent && look && <ColorPop card active value={look.accent} label={t("settings.theme_color_accent")} onChange={(c) => c && change((l) => ({ ...l, accent: c }))} />}
+				<ColorPop
+					key={`${mode}-ground`}
+					card
+					active
+					value={p.ground}
+					label={t("settings.theme_color_ground")}
+					none={{ label: none, on: !!look?.clear, pick: () => change((l) => ({ ...l, clear: true })) }}
+					onChange={(c) => c && paint({ ground: c }, { clear: undefined })}
+				/>
+				<ColorPop
+					key={`${mode}-tile`}
+					card
+					active
+					value={p.tile}
+					label={t("settings.theme_color_tile")}
+					none={{ label: none, on: look?.opacity === 0, pick: () => change((l) => ({ ...l, opacity: 0 })) }}
+					onChange={(c) => c && paint({ tile: c }, look?.opacity === 0 ? { opacity: undefined } : {})}
+				/>
+				<ColorPop key={`${mode}-text`} card active value={p.text} label={t("settings.theme_color_text")} onChange={(c) => c && paint({ text: c })} />
+			</div>
+			<div class="look-color-set" role="group" aria-label={t("settings.theme_colors_editor")}>
+				<span class="look-label">{t("settings.theme_colors_editor")}</span>
+				<ColorPop
+					card
+					active
+					value={look?.editor ?? editorColor(accentOf(deck.value?.theme)) ?? DEFAULT_ACCENT}
+					label={t("settings.theme_color_editor")}
+					none={{ label: t("settings.theme_color_editor_clear"), icon: "monitor", on: !look?.editor, pick: () => look?.editor && change(({ editor: _, ...l }) => l) }}
+					onChange={(c) => c && change((l) => ({ ...l, editor: c }))}
+				/>
+				<ColorPop
+					key={`${mode}-desk`}
+					card
+					active
+					value={deskOf(p)}
+					label={t("settings.theme_color_desk")}
+					none={{ label: t("settings.theme_color_desk_clear"), icon: "tv", on: !p.desk, pick: () => p.desk && paint({ desk: undefined }) }}
+					onChange={(c) => c && paint({ desk: c })}
+				/>
+			</div>
+		</div>
+	);
+}
+
+/** How much of the tiles shows over what is behind them. */
+function GlassSliders({ look, set }: { look?: Look; set: (patch: Partial<Look>) => void }) {
+	const opacity = look?.opacity ?? 1;
+	return (
+		<>
+			<Slider
+				label={t("settings.theme_opacity")}
+				text={`${Math.round(opacity * 100)} %`}
+				value={opacity}
+				min={0}
+				max={1}
+				step={0.05}
+				onChange={(v) => set({ opacity: Math.round(v * 20) / 20 })}
+			/>
+			<Slider
+				label={t("settings.theme_blur")}
+				text={look?.blur ? `${look.blur} px` : t("settings.theme_blur_off")}
+				value={look?.blur ?? 0}
+				min={0}
+				max={24}
+				step={1}
+				onChange={(v) => set({ blur: Math.round(v) })}
+			/>
+		</>
+	);
+}
+
+/** The theme editor in small: what changes the look the most, on the theme in use. */
+export function QuickLook() {
+	const look = currentLook();
+	const radius = look?.radius ?? CORNERS.soft;
+	const set = (patch: Partial<Look>) => tuneLook((l) => ({ ...l, ...patch }));
+	return (
+		<>
+			<LookColors look={look} mode={day.value ? "light" : "dark"} change={tuneLook} />
+			<ReadableSwitch look={look} set={set} />
+			<div class="look-choices">
+				<LookChoice
+					label={t("settings.theme_corners")}
+					value={(Object.keys(CORNERS) as (keyof typeof CORNERS)[]).find((key) => CORNERS[key] === radius) ?? ""}
+					options={["square", "soft", "round"]}
+					name={(v) => t(`setup.corners_${v}`)}
+					set={(v) => v && set({ radius: CORNERS[v] })}
+				/>
+				<LookChoice label={t("settings.theme_keys")} value={look?.keys ?? ""} options={["", "badge"]} name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")} set={(v) => set({ keys: v || undefined })} />
+			</div>
+			<div class="look-sliders">
+				<GlassSliders look={look} set={set} />
+			</div>
+			<p class="hint">{t("settings.theme_blur_hint")}</p>
+		</>
+	);
+}
+
+function ReadableSwitch({ look, set }: { look?: Look; set: (patch: Partial<Look>) => void }) {
+	const id = useId();
+	return (
+		<div class="look-readable">
+			<span>
+				<span class="look-label" id={id}>
+					{t("settings.theme_exact")}
+				</span>
+				<span class="hint">{t("settings.theme_exact_hint")}</span>
+			</span>
+			<Switch checked={!look?.exact} label={t("settings.theme_exact")} onChange={(on) => set({ exact: on ? undefined : true })} />
+		</div>
+	);
+}
+
 function LookDialog({ look }: { look: Look }) {
-	const [mode, setMode] = useState<"dark" | "light">(() => (light.peek() ? "light" : "dark"));
+	const [mode, setMode] = useState<"dark" | "light">(() => (day.peek() ? "light" : "dark"));
 	const set = (patch: Partial<Look>) => updateLook(look.id, (l) => ({ ...l, ...patch }));
 	const p = look[mode] ?? BASE[mode];
-	const paint = (key: keyof Palette, c: string) => updateLook(look.id, (l) => ({ ...l, [mode]: { ...(l[mode] ?? BASE[mode]), [key]: c } }));
-	const hard = Math.min(contrast(p.text, p.tile), contrast(p.text, p.ground)) < 4.5;
+	const hard = !!look.exact && Math.min(contrast(p.text, p.tile), contrast(p.text, p.ground)) < 4.5;
+	const helped = !look.exact && JSON.stringify(legible(p)) !== JSON.stringify(p);
 	const close = (e: Event) => (e.currentTarget as HTMLElement).closest("dialog")?.close();
 	return (
 		<Modal
@@ -865,7 +1096,7 @@ function LookDialog({ look }: { look: Look }) {
 							{t("settings.theme_hard_to_read")}
 						</p>
 					) : (
-						<p class="hint">{t("settings.theme_live_hint")}</p>
+						<p class="hint">{t(helped ? "settings.theme_exact_helped" : "settings.theme_live_hint")}</p>
 					)}
 				</div>
 				<div class="look-controls">
@@ -875,27 +1106,8 @@ function LookDialog({ look }: { look: Look }) {
 					</label>
 					<div class="look-group" role="group" aria-label={t("settings.theme_group_colors")}>
 						<h4 aria-hidden="true">{t("settings.theme_group_colors")}</h4>
-						<div class="look-swatches">
-							<span class="look-swatch">
-								<ColorPop value={look.accent} active label={t("settings.theme_color_accent")} onChange={(c) => c && set({ accent: c })} />
-								<span>{t("settings.theme_color_accent")}</span>
-							</span>
-							<span class="look-swatch">
-								<ColorPop value={look.editor ?? ""} active={!!look.editor} label={t("settings.theme_color_editor")} onChange={(c) => c && set({ editor: c })} />
-								<span>{t("settings.theme_color_editor")}</span>
-								{look.editor && (
-									<button type="button" class="btn ghost small look-swatch-clear" onClick={() => updateLook(look.id, ({ editor: _, ...l }) => l)}>
-										{t("settings.theme_color_editor_clear")}
-									</button>
-								)}
-							</span>
-							{(["ground", "tile", "text"] as const).map((key) => (
-								<span class="look-swatch" key={`${mode}-${key}`}>
-									<ColorPop value={p[key]} active label={t(`settings.theme_color_${key}`)} onChange={(c) => c && paint(key, c)} />
-									<span>{t(`settings.theme_color_${key}`)}</span>
-								</span>
-							))}
-						</div>
+						<LookColors look={look} mode={mode} change={(edit) => updateLook(look.id, edit)} accent />
+						<ReadableSwitch look={look} set={set} />
 					</div>
 					<div class="look-group" role="group" aria-label={t("settings.theme_group_text")}>
 						<h4 aria-hidden="true">{t("settings.theme_group_text")}</h4>
@@ -913,26 +1125,26 @@ function LookDialog({ look }: { look: Look }) {
 								step={1}
 								onChange={(v) => set({ radius: Math.round(v) })}
 							/>
-							<Slider
-								label={t("settings.theme_opacity")}
-								text={`${Math.round((look.opacity ?? 1) * 100)} %`}
-								value={look.opacity ?? 1}
-								min={0.3}
-								max={1}
-								step={0.05}
-								onChange={(v) => set({ opacity: Math.round(v * 20) / 20 })}
-							/>
-							<Slider
-								label={t("settings.theme_blur")}
-								text={look.blur ? `${look.blur} px` : t("settings.theme_blur_off")}
-								value={look.blur ?? 0}
-								min={0}
-								max={24}
-								step={1}
-								onChange={(v) => set({ blur: Math.round(v) })}
-							/>
+							<GlassSliders look={look} set={set} />
 						</div>
 						<p class="hint">{t("settings.theme_blur_hint")}</p>
+						<div class="look-choices">
+							<LookChoice label={t("settings.theme_keys")} value={look.keys ?? ""} options={["", "badge"]} name={(v) => t(v ? "settings.theme_keys_badge" : "settings.theme_keys_plain")} set={(v) => set({ keys: v || undefined })} />
+						</div>
+					</div>
+					<div class="look-group" role="group" aria-label={t("access.rail")}>
+						<h4 aria-hidden="true">{t("access.rail")}</h4>
+						<NavField
+							value={look}
+							look={look}
+							auto
+							onChange={(patch) =>
+								updateLook(look.id, (l) => {
+									putNav(l, patch);
+									return l;
+								})
+							}
+						/>
 					</div>
 					<details class="advanced look-group look-css-fold" open={!!look.css}>
 						<summary>

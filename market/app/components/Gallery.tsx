@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { ytEmbed, ytThumb } from "./ExtensionCard";
+import { srcSet, ytEmbed, ytThumb } from "./ExtensionCard";
+import { t } from "../i18n";
 
 type Item = { kind: "video"; id: string } | { kind: "image"; src: string };
 
@@ -21,21 +22,24 @@ export function Gallery({ title, youtubeId, images }: { title: string; youtubeId
 			<div className="stage-view">
 				{item.kind === "video" ? (
 					playing ? (
-						<iframe src={ytEmbed(item.id)} title={`${title}, video`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+						<iframe src={ytEmbed(item.id)} title={t("store.title_video", title)} allow={"autoplay; encrypted-media; picture-in-picture; fullscreen"} allowFullScreen />
 					) : (
 						<button type="button" className="play" onClick={() => setPlaying(true)} data-track="video_play">
-							<img src={ytThumb(item.id)} alt="" referrerPolicy="no-referrer" />
+							<img src={ytThumb(item.id)} alt="" fetchPriority="high" referrerPolicy="no-referrer" />
 							<span>
 								<Icon name="play" />
-								Play the video
+								{t("store.play_the_video")}
 							</span>
 						</button>
 					)
 				) : (
-					<button type="button" className="play" onClick={() => box.current?.showModal()} aria-label="Open the picture full size">
+					<button type="button" className="play" onClick={() => box.current?.showModal()} aria-label={t("store.open_the_picture_full_size")}>
 						<img
 							src={item.src}
-							alt={`${title}, picture ${index + (youtubeId ? 0 : 1)}`}
+							srcSet={srcSet(item.src)}
+							sizes="(max-width: 1000px) 92vw, 860px"
+							fetchPriority="high"
+							alt={t("store.title_picture_n", title, index + (youtubeId ? 0 : 1))}
 							referrerPolicy="no-referrer"
 							style={{ objectFit: "contain", filter: "brightness(0.92)" }}
 						/>
@@ -43,15 +47,22 @@ export function Gallery({ title, youtubeId, images }: { title: string; youtubeId
 				)}
 			</div>
 			{items.length > 1 && (
-				<div className="thumbs" role="group" aria-label="Pictures and video">
+				<div className="thumbs" role="group" aria-label={t("store.pictures_and_video")}>
 					{items.map((it, i) => (
 						<button
 							key={i}
 							type="button"
 							aria-pressed={i === index}
 							onClick={() => pick(i)}
-							aria-label={it.kind === "video" ? "Video" : `Picture ${i + (youtubeId ? 0 : 1)}`}>
-							<img src={it.kind === "video" ? ytThumb(it.id) : it.src} alt="" loading="lazy" referrerPolicy="no-referrer" />
+							aria-label={it.kind === "video" ? t("store.video") : t("store.picture_n", i + (youtubeId ? 0 : 1))}>
+							<img
+								src={it.kind === "video" ? ytThumb(it.id) : it.src}
+								srcSet={it.kind === "image" ? srcSet(it.src) : undefined}
+								sizes="160px"
+								alt=""
+								loading="lazy"
+								referrerPolicy="no-referrer"
+							/>
 							{it.kind === "video" && <Icon name="play" size={24} />}
 						</button>
 					))}
@@ -61,7 +72,7 @@ export function Gallery({ title, youtubeId, images }: { title: string; youtubeId
 				<dialog ref={box} className="lightbox" aria-label={title} onClick={(e) => e.target === box.current && box.current.close()}>
 					<img src={item.src} alt="" referrerPolicy="no-referrer" />
 					<form method="dialog">
-						<button className="btn" aria-label="Close">
+						<button className="btn" aria-label={t("store.close")}>
 							<Icon name="close" />
 						</button>
 					</form>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { asLook, contrast, customSheet, lightAt, lookSheet, mix, pickAccent, plainColor, readLook } from "../src/core/theme.ts";
+import { asLook, contrast, customSheet, legible, lightAt, lookSheet, mix, paleAt, pickAccent, plainColor, readLook } from "../src/core/theme.ts";
 
 const at = (h, m = 0) => new Date(2026, 11, 6, h, m);
 assert.equal(lightAt(undefined, at(12)), false);
@@ -23,9 +23,9 @@ assert.equal(lightAt(sun, at(12)), false);
 const system = { accent: "#000", mode: "system", from: "09:00", to: "18:00" };
 assert.deepEqual([true, false].map((pc) => lightAt(system, at(3), undefined, pc)), [true, false], "system ignores the hours");
 
-const good = { dashhub_theme: 1, name: " Arcade ", accent: "#F36", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, radius: 99, blur: -3, opacity: 0.1, font: "mono", extra: "dropped" };
+const good = { dashhub_theme: 1, name: " Arcade ", accent: "#F36", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, radius: 99, blur: -3, opacity: -1, nav: "slim", keys: "huge", font: "mono", extra: "dropped" };
 const look = readLook(good);
-assert.deepEqual(look, { dashhub_theme: 1, id: "arcade", name: "Arcade", accent: "#ff3366", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, font: "mono", radius: 28, opacity: 0.3 });
+assert.deepEqual(look, { dashhub_theme: 1, id: "arcade", name: "Arcade", accent: "#ff3366", dark: { ground: "#050505", tile: "#111111", text: "#eeeeee" }, font: "mono", radius: 28, opacity: 0, nav: "slim" });
 assert.equal(readLook(null), "settings.theme_error_not_theme");
 assert.equal(readLook([]), "settings.theme_error_not_theme");
 assert.equal(readLook({ name: "x", accent: "#fff" }), "settings.theme_error_not_theme", "a file without the version is not a theme");
@@ -42,7 +42,7 @@ assert.equal(asLook("junk"), undefined);
 const sheet = lookSheet(look);
 assert.match(sheet, /^:root,\.deck-tint\{/);
 assert.match(sheet, /--t-r:28px;--t-round:2/);
-assert.match(sheet, /--t-glass:0\.3/);
+assert.match(sheet, /--t-glass:0[;}]/);
 assert.match(sheet, /--t-font:ui-monospace/);
 assert.ok(!sheet.includes("[data-light]"), "no light palette, the default light tokens stay");
 assert.ok(!sheet.includes("--t-blur"), "no blur unless asked");
@@ -71,6 +71,7 @@ for (const raw of builtin) {
 	assert.deepEqual(l, raw, `${raw.id} is already clean`);
 	for (const mode of ["dark", "light"]) {
 		const p = l[mode];
+		assert.deepEqual(legible(p), p, `${l.id} ${mode}: nothing to correct`);
 		for (const on of [p.tile, p.ground, mix(p.tile, p.text, 0.09)]) {
 			assert.ok(contrast(p.text, on) >= 7, `${l.id} ${mode}: text ${contrast(p.text, on).toFixed(2)}`);
 			assert.ok(contrast(mix(p.text, p.tile, 0.28), on) >= 4.5, `${l.id} ${mode}: secondary text ${contrast(mix(p.text, p.tile, 0.28), on).toFixed(2)}`);
@@ -119,14 +120,46 @@ for (const raw of builtin) {
 
 {
 	const hidden = { ground: "#101010", tile: "#111111", text: "#121212" };
-	const look = readLook({ dashhub_theme: 1, name: "Void", accent: "#336699", dark: hidden, light: { ground: "#dcd5d1", tile: "#ebe6e3", text: "#26211f" } });
-	assert.ok(lookSheet(look).includes(":root,.deck-tint{--ground:#101010"), "the screens wear the theme as it is");
-	const editor = lookSheet(look, true);
-	assert.ok(editor.includes(".deck-tint{--ground:#101010") && !editor.includes(":root,.deck-tint{--ground:#101010"), "the editor keeps its own colours under an unreadable palette");
-	assert.ok(editor.includes(":root[data-light],.deck-tint[data-light]{--ground:#dcd5d1"), "and wears the readable one");
+	const pale = { ground: "#dcd5d1", tile: "#ebe6e3", text: "#26211f" };
+	const theme = (more) => readLook({ dashhub_theme: 1, name: "Void", accent: "#336699", ...more });
+	const strict = theme({ exact: true, dark: hidden, light: pale });
+	assert.ok(lookSheet(strict).includes(":root,.deck-tint{--ground:#101010"), "a theme that wants its exact colours has them");
+	assert.ok(lookSheet(strict, true).includes(":root[data-light],.deck-tint[data-light]{--ground:#dcd5d1"));
+	const editor = lookSheet(strict, false, false);
+	assert.ok(editor.includes(".deck-tint{--ground:#101010"), "the previews too");
+	assert.ok(!/:root\{[^}]*--text:#121212/.test(editor), "and the editor around them stays readable: it is the way back");
+	assert.ok(lookSheet(strict, false, true).includes(":root[data-light]{--ground:#dcd5d1"), "the editor can be light around dark screens");
+	assert.ok(!lookSheet(theme({ dark: hidden })).includes("--text:#121212"), "otherwise text nobody could read is corrected");
+	assert.equal(lookSheet(theme({ dark: hidden }), true), "", "no light palette, the default light colours stay");
+
+	const black = { ground: "#000000", tile: "#1c1c1e", text: "#f5f5f7" };
+	const amoled = lookSheet(theme({ dark: black }), false, false);
+	assert.match(amoled, /\.deck-tint\{--ground:#000000/, "the previews stay black");
+	assert.match(amoled, /:root\{--ground:#111112/, "and the editor around them does not");
+	assert.match(lookSheet(theme({ dark: { ...black, desk: "#202020" } }), false, false), /:root\{--ground:#202020/);
+
+	assert.equal(paleAt(undefined, true), true);
+	assert.equal(paleAt(theme({ dark: pale }), false), true, "light colours in the dark palette are a light theme for the widgets");
+	assert.ok(lookSheet(theme({ dark: pale })).includes(":root[data-light],.deck-tint[data-light]{--ground:#dcd5d1"));
+	assert.equal(paleAt(theme({ light: black }), true), false);
+	assert.match(lookSheet(theme({ dark: { ground: "#101030", tile: "#22226a", text: "#eeeeff" } })), /--a-lo:0\.4/, "the accent stays apart from a coloured tile");
+	for (const raw of builtin) for (const mode of [false, true]) assert.ok(!lookSheet(readLook(raw), mode).includes("--a-lo"), `${raw.id} keeps its accent`);
+	const ends = ["#000000", "#ffffff", "#777777", "#ff0000", "#0000ff", "#ffff00", "#1c1c1e"];
+	for (const ground of ends)
+		for (const tile of ends)
+			for (const text of ends) {
+				const p = legible({ ground, tile, text });
+				const name = JSON.stringify({ ground, tile, text, p });
+				assert.ok(contrast(p.text, p.tile) >= 4.4 && contrast(p.text, p.ground) >= 4.4, `text ${name}`);
+				assert.ok(contrast(p.tile, p.ground) >= 1.06, `tiles ${name}`);
+			}
 }
 
 for (const color of ["#1c5133", "oklch(0.5 0.1 200)", "rgb(0 0 0 / 0.3)", "var(--accent)", "burlywood", "linear-gradient(160deg, #000, #333)"]) assert.equal(plainColor(color), color);
 for (const color of ["url(https://sly-552718.invalid/x)", "URL (x)", 'image-set("x" 1x)', "u\\72l(x)", "image('x')", 7, undefined]) assert.equal(plainColor(color), undefined, String(color));
+
+const seeThrough = asLook({ dashhub_theme: 1, id: "clear", name: "Clear", accent: "#86393f", clear: true, dark: { ground: "#000000", tile: "#101010", text: "#ffffff" } });
+for (const day of [false, true]) assert.match(lookSheet(seeThrough, day), /--page:transparent/);
+assert.doesNotMatch(lookSheet({ ...seeThrough, clear: undefined }, true), /--page/);
 
 console.log("theme ok");

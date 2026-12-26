@@ -617,19 +617,19 @@ class QrScanActivity : Activity() {
         minHeight = dp(48)
         setPadding(dp(14), 0, dp(14), 0)
         val states = arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf())
-        setTextColor(ColorStateList(states, intArrayOf(0xff988c91.toInt(), 0xfff7e7e4.toInt())))
+        setTextColor(ColorStateList(states, intArrayOf(0xff8c9198.toInt(), 0xfff7e7e4.toInt())))
         fun shape(color: Int, line: Int) = GradientDrawable().apply {
             cornerRadius = dp(10).toFloat()
             setColor(color)
             setStroke(dp(1), line)
         }
         val fill = StateListDrawable().apply {
-            addState(intArrayOf(-android.R.attr.state_enabled), shape(0xff1a171e.toInt(), 0xff302833.toInt()))
-            addState(intArrayOf(android.R.attr.state_focused), shape(0xff321e28.toInt(), 0xffe57175.toInt()))
-            addState(intArrayOf(), shape(0xff25212a.toInt(), 0xff514553.toInt()))
+            addState(intArrayOf(-android.R.attr.state_enabled), shape(0xff171a1e.toInt(), 0xff282d33.toInt()))
+            addState(intArrayOf(android.R.attr.state_focused), shape(0xff1e2a36.toInt(), 0xff8db8e6.toInt()))
+            addState(intArrayOf(), shape(0xff21252a.toInt(), 0xff454c53.toInt()))
         }
         backgroundTintList = null
-        background = RippleDrawable(ColorStateList.valueOf(0x33e57175), fill, null)
+        background = RippleDrawable(ColorStateList.valueOf(0x338db8e6), fill, null)
         elevation = 0f
         stateListAnimator = null
     }

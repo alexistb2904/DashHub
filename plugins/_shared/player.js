@@ -13,6 +13,15 @@ function positionNow(m) {
 
 const pin = (m, pos) => (override = { key: `${m.title}|${m.at}`, pos, at: now() });
 
+// The player corrects its position by a few hundredths of a second: going back that little would put out a word and light it again.
+function forward(seen, m, lead) {
+	const pos = positionNow(m) + lead;
+	const back = seen.current?.title === m.title && m.playing ? seen.current.pos - pos : 0;
+	if (back > 0 && back < 0.35) return seen.current.pos;
+	seen.current = { title: m.title, pos };
+	return pos;
+}
+
 function toggle(w, m, source) {
 	if (editing.value) return;
 	const done = run(w, source.actions.toggle, source.params?.(w, "toggle"));
@@ -210,7 +219,8 @@ function ClassicLines({ m, data, style }) {
 	const [, tick] = hooks.useState(0);
 	let current = -1;
 	const lead = (m.offset ?? 0) + (data.words ? 0 : 0.3);
-	const pos = positionNow(m) + lead;
+	const seen = hooks.useRef(null);
+	const pos = forward(seen, m, lead);
 	if (data.synced) for (let i = 0; i < data.lines.length; i++) if (data.lines[i][0] <= pos) current = i;
 	const next = data.synced ? data.lines[current + 1]?.[0] : undefined;
 	hooks.useEffect(() => {
@@ -285,6 +295,7 @@ function karaoke(lines, i) {
 
 function Words({ m, line }) {
 	const ref = hooks.useRef(null);
+	const seen = hooks.useRef(null);
 	hooks.useEffect(() => {
 		let frame = 0,
 			timer = 0,
@@ -294,17 +305,17 @@ function Words({ m, line }) {
 		const words = ref.current?.querySelectorAll(".w") ?? [];
 		const track = ref.current?.closest(".track");
 		const sheet = ref.current?.closest(".sheet");
-		const from = Math.min(...line[2].map((word) => word[0]));
-		const to = Math.max(...line[2].map((word) => word[1]));
 		const again = () => (frame = requestAnimationFrame(paint));
 		const paint = (stamp = 0) => {
-			const pos = positionNow(m) + (m.offset ?? 0);
-			if (m.playing && !sheet?.classList.contains("gone")) {
-				if (pos < from) timer = setTimeout(again, Math.min(100, (from - pos) * 1000));
-				else if (pos >= to || (sheet && !sheet.classList.contains("show"))) timer = setTimeout(again, 100);
-				else again();
+			const runs = m.playing && !sheet?.classList.contains("gone");
+			// About 60 a second also on a faster screen: each one draws the words again, and a word fills up too slowly to show more.
+			if (stamp - painted < (track?.classList.contains("moving") ? 100 : 14)) return runs && again();
+			const pos = forward(seen, m, m.offset ?? 0);
+			if (runs) {
+				const sung = line[2].some(([start, end]) => start <= pos && pos < end);
+				if (sung && (!sheet || sheet.classList.contains("show"))) again();
+				else timer = setTimeout(again, Math.min(100, ...line[2].map(([start]) => (start > pos ? (start - pos) * 1000 : 100))));
 			}
-			if (stamp - painted < 100 && track?.classList.contains("moving")) return;
 			painted = stamp;
 			const groups = new Map();
 			line[2].forEach(([start, end], i) => {
@@ -351,6 +362,8 @@ function placement(start) {
 }
 
 function Nothing({ source, big, w }) {
+	const own = source.empty?.(w);
+	if (own) return own;
 	return html`<${Empty} icon="music" title=${t("shared.player_nothing_playing")} hint=${source.hint?.(big)} />${source.badge && html`<${source.badge} w=${w} />`}`;
 }
 

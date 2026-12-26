@@ -57,5 +57,8 @@
   "updates.feedback_number": "Geri bildirim {number}",
   "updates.feedback_yours": "Mesajın",
   "updates.feedback_privacy": "Yanıtları bu kurulumda Geri bildirimlerim bölümünden hesap açmadan okuyabilirsin. Kayıt 90 gün sonra silinir.",
-  "updates.star_title": "DashHub'ı beğendin mi?"
+  "updates.star_title": "DashHub'ı beğendin mi?",
+  "updates.report_send": "Geliştiriciye gönder",
+  "updates.report_text": "Gönderilen metin",
+  "updates.report_hint": "Yukarıdaki metni DashHub sürümün, sistemin ve dilinle birlikte gönderir."
 }

@@ -8,7 +8,7 @@ import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
 import { activeProfile, landingPage, pagesOf, restoreChoice, START, switchProfile, type Choice, type Profile } from "./profiles";
 import { flat, flatten, RELATIVE, shift } from "./oklch";
-import { asLook, customSheet, lightAt, lookSheet, pickAccent, plainColor, type Look, type Theme } from "./theme";
+import { asLook, customSheet, lightAt, lookSheet, paleAt, pickAccent, plainColor, type Bar, type Look, type Side, type Theme } from "./theme";
 
 export type Action = { do: string; [key: string]: any };
 export type Rule = {
@@ -87,8 +87,8 @@ export type Idle = {
 	night?: { mode: Saver; from: string; to: string };
 };
 export type MachineInfo = { me: string; auto: string; bound: string[] };
-export type Side = "left" | "right" | "top" | "bottom";
-export type Rail = { side?: Side; size?: number };
+export type { Side };
+export type Rail = { side?: Side; size?: number; bar?: Bar };
 export type Field = {
 	key: string;
 	label: string;
@@ -954,7 +954,8 @@ const LIGHT_TINTS: Record<string, string> = {
 	"#2a2a2d": "oklch(0.84 0.006 60)",
 };
 
-const ON_FILLS = new Set(["#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"]);
+export const DEFAULT_ACCENT = "#86393f";
+const ON_FILLS = new Set([DEFAULT_ACCENT, "#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"]);
 
 export function paint(bg: string) {
 	if (!light.value) return flat(bg);
@@ -969,6 +970,7 @@ export function paint(bg: string) {
 
 export function ink(picked?: string, fill = false) {
 	if (!picked || !plainColor(picked)) return {};
+	if (picked === "transparent") return { background: picked };
 	const bg = paint(picked);
 	const tone = (dark: number, light: number, c = 0.01) =>
 		RELATIVE ? `oklch(from ${bg} clamp(${dark}, calc((0.56 - l) * 999), ${light}) ${c} h)` : shift(flat(bg), (l) => [l < 0.56 ? light : dark, c]);
@@ -1042,6 +1044,7 @@ function lum(css: string) {
 // so a white label chosen at night does not vanish when the theme turns light.
 export function legible(color: string | undefined, surface?: string) {
 	if (!color) return undefined;
+	if (surface === "transparent") return color;
 	const root = getComputedStyle(document.documentElement);
 	const bg = surface ? paint(surface).replace(/var\((--[\w-]+)\)/g, (_, name) => root.getPropertyValue(name)) : light.value ? "#ebe8e4" : "#171718";
 	const text = lum(color),
@@ -1070,7 +1073,7 @@ applyAccent();
 function oldAccent() {
 	if (RELATIVE) return;
 	const root = document.documentElement,
-		raw = root.style.getPropertyValue("--accent-raw") || "#6b1a22",
+		raw = root.style.getPropertyValue("--accent-raw") || DEFAULT_ACCENT,
 		on = root.hasAttribute("data-light");
 	const accent = (l: number, c: number): [number, number] => (on ? [Math.min(0.54, Math.max(0.46, l)), Math.min(c + 0.04, 0.17)] : [Math.min(0.42, Math.max(0.3, l)), Math.min(c, 0.14)]);
 	root.style.setProperty("--accent", shift(flat(raw), accent));
@@ -1093,7 +1096,7 @@ effect(() => {
 	if (a?.accent) localStorage.setItem("dashhub.system_accent", a.accent);
 	else if (a) localStorage.removeItem("dashhub.system_accent");
 });
-export const accentOf = (theme?: { accent: string }) => (theme?.accent === "system" ? (systemAccent.value ?? "#6b1a22") : theme?.accent);
+export const accentOf = (theme?: { accent: string }) => (theme?.accent === "system" ? (systemAccent.value ?? DEFAULT_ACCENT) : theme?.accent);
 const prefersLight = matchMedia("(prefers-color-scheme: light)");
 const deviceLight = signal(prefersLight.matches);
 prefersLight.addEventListener("change", (e) => (deviceLight.value = e.matches));
@@ -1101,21 +1104,29 @@ export const systemLight = computed(() => appearance.value?.light ?? deviceLight
 
 const minute = signal(0);
 setInterval(() => minute.value++, 20000);
-export const light = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (readings() as any).weather?.sky, systemLight.value)));
+const SAFE = new URLSearchParams(location.search).has("safe");
+export const lookOverride = computed(() => asLook((state.value as any).flow_theme));
+export const shownLook = computed(() => (editing.value ? undefined : lookOverride.value) ?? asLook(deck.value?.theme.look));
+// ?safe drops the theme too: it is the way back from one that left the page unreadable.
+const wornLook = computed(() => (SAFE ? undefined : shownLook.value));
+/** The palette of the theme the screens wear at this moment. */
+export const day = computed(() => (minute.value, lightAt(deck.value?.theme, new Date(), (readings() as any).weather?.sky, systemLight.value)));
+/** Whether the screens look light, which the colours of the theme decide. */
+export const light = computed(() => paleAt(wornLook.value, day.value));
 // The editor wears the screens' light or dark mode. Left on the default, it keeps this computer's, so a light desktop does not open a dark editor.
+const deskDay = computed(() => (deck.value?.theme.mode ? day.value : systemLight.value));
 effect(() => {
-	if (editing.value) applyMode((deck.value?.theme.mode ? light.value : systemLight.value) ? "light" : "dark");
+	if (editing.value) applyMode(paleAt(wornLook.value, deskDay.value, true) ? "light" : "dark");
 	else if (deck.value) applyMode(light.value ? "light" : "dark");
 });
 
-export const lookOverride = computed(() => asLook((state.value as any).flow_theme));
 const lookStyle = document.head.appendChild(document.createElement("style"));
 const customStyle = document.head.appendChild(document.createElement("style"));
-const SAFE = new URLSearchParams(location.search).has("safe");
 effect(() => {
-	const look = editing.value ? asLook(deck.value?.theme.look) : (lookOverride.value ?? asLook(deck.value?.theme.look));
-	// ?safe drops the theme too: it is the way back from one that left the page unreadable.
-	const css = SAFE ? "" : lookSheet(look, editing.value);
+	const look = wornLook.value;
+	const root = document.documentElement;
+	root.toggleAttribute("data-badge-keys", look?.keys === "badge");
+	const css = lookSheet(look, day.value, editing.value ? deskDay.value : undefined);
 	if (lookStyle.textContent !== css) lookStyle.textContent = css;
 });
 effect(() => {

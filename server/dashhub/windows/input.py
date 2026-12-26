@@ -33,12 +33,21 @@ def vk(key):
     raise ValueError(f"unknown key: {key}")
 
 
-def hotkey(combo):
+def hotkey(combo, hold=0, during=None):
     codes = [vk(k) for k in combo.split("+") if k.strip()]
-    for up in (False, True):
-        for code in (reversed(codes) if up else codes):
-            flags = (KEYEVENTF_KEYUP if up else 0) | (KEYEVENTF_EXTENDEDKEY if code in EXTENDED else 0)
-            user32.keybd_event(code, user32.MapVirtualKeyW(code, 0), flags, 0)
+
+    def send(code, up=0):
+        user32.keybd_event(code, user32.MapVirtualKeyW(code, 0), up | (KEYEVENTF_EXTENDEDKEY if code in EXTENDED else 0), 0)
+
+    try:
+        for code in codes:
+            send(code)
+        if during:
+            during()
+        time.sleep(max(hold, 0.05))
+    finally:
+        for code in reversed(codes):
+            send(code, KEYEVENTF_KEYUP)
         time.sleep(0.05)
 
 
@@ -72,6 +81,11 @@ def click(button="left", double=False):
     for _ in range(2 if double else 1):
         user32.mouse_event(down, 0, 0, 0, 0)
         user32.mouse_event(up, 0, 0, 0, 0)
+
+
+def position():
+    point = wintypes.POINT()
+    return (point.x, point.y) if user32.GetCursorPos(ctypes.byref(point)) else None
 
 
 def scroll(notches):
@@ -110,9 +124,11 @@ BATCHED, PILE_UP_MS = ctypes.sizeof(ctypes.c_void_p) == 8, 20
 MOUSE_SIZE = HEADER + 24
 ALL_MOUSE = bytes([MOUSE_SIZE]) * 512
 BUTTONS = {0x0001: "left", 0x0004: "right", 0x0010: "middle", 0x0040: "back", 0x0100: "forward"}
-ANY_BUTTON = sum(BUTTONS)
+RELEASES = {flag << 1: name for flag, name in BUTTONS.items()}
+ANY_BUTTON = sum(BUTTONS) + sum(RELEASES)
+NONE = frozenset()
 HELD = {"ctrl": (0x11,), "shift": (0x10,), "alt": (0x12,), "win": (0x5B, 0x5C)}
-MODIFIER_CODES = {0x10, 0x11, 0x12, 0x5B, 0x5C}
+MODIFIER_NAMES = {code: name for name, codes in HELD.items() for code in codes}
 NAMES = {code: name for name, code in VK.items()}
 _head, _mouse, _keyboard = struct.Struct("II"), struct.Struct("H"), struct.Struct("4H")
 
@@ -157,9 +173,9 @@ class Watch:
     # so nothing here sits in the path of the keyboard or the mouse, unlike a low-level hook.
     # Injected events (no source device) are skipped, so DashHub's own keys and clicks never trigger anything.
 
-    def __init__(self, emit, fail, mouse, injected=False):
-        self.emit, self.fail, self.mouse, self.injected = emit, fail, mouse, injected
-        self.down, self.tid, self.ready, self.stopping = set(), 0, threading.Event(), False
+    def __init__(self, emit, fail, mouse, injected=False, exact=False):
+        self.emit, self.fail, self.mouse, self.injected, self.exact = emit, fail, mouse, injected, exact
+        self.down, self.tid, self.ready, self.stopping = {}, 0, threading.Event(), False
         threading.Thread(target=self._run, daemon=True, name="input-watch").start()
 
     def stop(self):
@@ -178,16 +194,21 @@ class Watch:
                 for bit, name in BUTTONS.items():
                     if flags & bit:
                         self.emit(mods, "mouse:" + name)
+                for bit, name in RELEASES.items():
+                    if flags & bit:
+                        self.emit(NONE, "mouse:" + name, False)
             return
         scan, flags, _, code = _keyboard.unpack_from(buf, at + HEADER)
         if code >= 0xFF or not (self.injected or any(buf[at + 8:at + HEADER // 2 + 4])):
             return
         physical = (scan, flags & 6) if scan else (0, code)
         if flags & 1:
-            self.down.discard(physical)
+            if name := self.down.pop(physical, None):
+                self.emit(NONE, name, False)
         elif physical not in self.down:
-            self.down.add(physical)
-            name = None if code in MODIFIER_CODES else key_name(code, scan, flags)
+            # Only a recording wants the modifiers themselves.
+            modifier = MODIFIER_NAMES.get(code)
+            self.down[physical] = name = (modifier if self.exact else None) if modifier else key_name(code, scan, flags)
             if name:
                 self.emit(self._mods(), name)
 
@@ -229,7 +250,7 @@ class Watch:
                 self._event(buf)
             # Waking for each mouse move costs about 40 microseconds a move. So while the mouse keeps moving,
             # this thread sleeps and reads what piled up in one call, and only waits on the queue again once it is still.
-            while self.mouse and BATCHED and not self.stopping:
+            while self.mouse and BATCHED and not self.exact and not self.stopping:
                 _k32.Sleep(PILE_UP_MS)
                 if not self._drain(buf, size):
                     break

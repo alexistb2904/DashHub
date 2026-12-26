@@ -12,7 +12,7 @@
   "media.word_by_word_lyrics_when_available": "Word-by-word lyrics when available",
   "media.whole_line_without_word_timing": "Show the whole line when a song has no word timing",
   "media.whole_line_help": "Without this, DashHub guesses when each word is sung from the length of the line. With it, a line that comes without word timing shows up all at once, in every lyrics style. Songs timed word by word keep their animation.",
-  "media.only_the_title_and_artist_are": "Only the title and artist are sent to LRCLIB, Unison, lrc.red and lrcmux, and only when a screen shows the lyrics.",
+  "media.only_the_title_and_artist_are": "Only the title and artist are sent to LRCLIB, Unison, lrc.red, ReccoBeats, iTunes and lrcmux, and only when a screen shows the lyrics.",
   "media.now_playing_any_app": "Now playing (any app)",
   "media.lyrics_text": "Lyrics",
   "media.next_text": "Next",

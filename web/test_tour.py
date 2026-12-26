@@ -14,7 +14,7 @@ SHOTS = os.environ.get("DASHHUB_TEST_SCREENSHOTS")
 ENGINE = os.environ.get("DASHHUB_TEST_BROWSER", "chromium")
 WIDE = {"viewport": {"width": 1680, "height": 940}, "color_scheme": "dark"}
 NARROW = {"viewport": {"width": 1100, "height": 720}, "color_scheme": "light"}
-CHAPTERS = ["start", "buttons", "profiles", "look", "extensions", "automations", "apis"]
+CHAPTERS = ["start", "buttons", "profiles", "look", "extensions", "automations", "macros", "sequences", "apis"]
 PICKER = "dialog.modal .pal-item"
 
 
@@ -76,7 +76,8 @@ def move_corner(page):
 
 
 def add_app(page):
-    page.locator(".prof-detail .prof-card").nth(1).locator(".prof-sub").first.locator("button, input").first.click()
+    page.locator(".prof-trigger").nth(1).click()
+    page.locator(".prof-when .prof-sub").first.locator("button, input").first.click()
     field = page.locator("dialog.modal input.search")
     field.fill("tutorial.exe")
     field.press("Enter")
@@ -87,9 +88,24 @@ def pick_saver(page):
     page.locator(".select-pop:visible .select-opt").nth(1).click()
 
 
-def pick_trigger(page):
-    page.locator(".flow-step").first.locator(".flow-card-head .btn").click()
-    page.locator(".kinds .kind").nth(1).click()
+def press_shortcut(page):
+    page.locator(".keys-record").click()
+    page.locator(".keys.listening").wait_for()
+    for key in ("a", "e"):
+        page.keyboard.down(key)
+    for key in ("a", "e"):
+        page.keyboard.up(key)
+
+
+def record(page):
+    page.locator(".acts-record").click()
+    page.locator(".rec .btn.primary").click()
+    page.locator(".rec ol.rec-steps").wait_for(timeout=15000)
+    page.locator("button.rec-wait").first.click()
+    page.locator(".rec-wait input").fill("1.5")
+    page.locator(".rec-wait input").press("Enter")
+    expect(page.locator("button.rec-wait").first).to_have_text("1.5 s")
+    page.locator(".rec .btn.primary").click()
 
 
 STEPS = {
@@ -102,7 +118,7 @@ STEPS = {
         ("Give a button something to do", lambda p: p.locator("[data-widget='tour-music']").click()),
         ("Add a page", lambda p: (p.locator(".ed-new-page").click(), p.get_by_role("menuitem", name="Blank page").click())),
         ("The bar that switches pages", lambda p: tool(p, 0, "Profiles")),
-        ("Hide the bar", lambda p: p.locator(".prof-detail .switch").last.click()),
+        ("Hide the bar", lambda p: p.locator(".prof-nav .look-opt").nth(1).click()),
         ("Can't find something?", lambda p: p.keyboard.press("ControlOrMeta+k")),
         ("See it on a screen", lambda p: p.get_by_role("button", name="Continue").click()),
     ],
@@ -114,7 +130,7 @@ STEPS = {
     ],
     "profiles": [
         ("Create a profile", lambda p: p.locator(".prof .auto-side > .btn.dashed").click()),
-        ("Choose its pages", lambda p: p.locator(".prof-detail .prof-card").first.locator(".chip").last.click()),
+        ("Choose its pages", lambda p: p.locator(".prof-shot.off").last.click()),
         ("Let it open by itself", add_app),
     ],
     "look": [
@@ -131,11 +147,23 @@ STEPS = {
     ],
     "automations": [
         ("Open the automations", lambda p: tool(p, 1, "Automations")),
-        ("Create one", lambda p: p.locator(".studio-empty .btn.primary").click()),
-        ("Choose when it runs", pick_trigger),
-        ("Choose what it does", lambda p: pick_action(p, ".flow-step:nth-child(3)")),
-        ("Switch it on", lambda p: p.locator(".flow-head .switch").click()),
+        ("Pick what starts it", lambda p: p.locator(".kind[data-card=time]").click()),
+        ("Choose the days", lambda p: p.locator(".trigger .chip.day").last.click()),
+        ("Choose what it does", lambda p: pick_action(p, ".flow-step:nth-child(1)")),
+        ("Switch it on", lambda p: p.locator(".guide-on").click()),
         ("Start from a template", lambda p: p.locator(".studio-tab[data-tab=templates]").click()),
+    ],
+    "macros": [
+        ("Press your shortcut", press_shortcut),
+        ("Limit when it works", lambda p: p.locator(".btn[data-quick=hours]").click()),
+        ("Record your actions", record),
+        ("Make it loop", lambda p: p.locator(".kind[data-mode=again]").click()),
+    ],
+    "sequences": [
+        ("Open the sequences", lambda p: p.locator(".studio-tab[data-tab=sequences]").click()),
+        ("Make your first one", lambda p: p.locator(".kind[data-card=pick]").click()),
+        ("Add an action to it", lambda p: pick_action(p, ".flow-step:nth-child(1)")),
+        ("Start it from a button", lambda p: p.locator(".kind[data-card=button]").click()),
     ],
     "apis": [
         ("Open the API requests", lambda p: p.locator(".studio-tab[data-tab=apis]").click()),
@@ -298,10 +326,12 @@ def main():
             jobs = [
                 (chapters, base, "wide", WIDE, CHAPTERS[:1]),
                 (chapters, base, "wide", WIDE, CHAPTERS[1:4]),
-                (chapters, base, "wide", WIDE, CHAPTERS[4:]),
+                (chapters, base, "wide", WIDE, CHAPTERS[4:6]),
+                (chapters, base, "wide", WIDE, CHAPTERS[6:]),
                 (chapters, base, "narrow", NARROW, CHAPTERS[:1]),
                 (chapters, base, "narrow", NARROW, CHAPTERS[1:4]),
-                (chapters, base, "narrow", NARROW, CHAPTERS[4:]),
+                (chapters, base, "narrow", NARROW, CHAPTERS[4:6]),
+                (chapters, base, "narrow", NARROW, CHAPTERS[6:]),
                 (leaving, base),
                 (timing, base),
                 (keyboard, base),

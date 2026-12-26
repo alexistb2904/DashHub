@@ -92,7 +92,7 @@ SHELL = """<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#08070d"><title>{title} · DashHub</title>
 <style>
-:root{{--accent:oklch(36% .12 18);--accent-hi:oklch(72% .13 20);--on-accent:#f1e7e4;--ground:color-mix(in oklab,var(--accent) 8%,#050506);
+:root{{--accent:#86393f;--accent-hi:#f0989a;--on-accent:#f1e7e4;--ground:color-mix(in oklab,var(--accent) 8%,#050506);
 --panel:color-mix(in oklab,var(--accent) 12%,#0a0a0b);--field:color-mix(in oklab,var(--accent) 6%,#1c1c1e);
 --line:color-mix(in oklab,var(--accent) 16%,#323235);--text:#d8d0cd;--text-2:#a0978f;--bad:#ef8a7d;--ease:cubic-bezier(.16,1,.3,1)}}
 *{{box-sizing:border-box}}

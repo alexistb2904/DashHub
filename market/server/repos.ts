@@ -1,6 +1,7 @@
 import { type Repo, SHA, archiveUrl, bounded } from "./archive";
 import { VERSION } from "./compat";
 import { env } from "./env";
+import { t } from "../app/i18n.ts";
 
 export { type Repo, archiveUrl, bounded };
 export type Tag = { name: string; sha?: string; date?: string; notes?: string };
@@ -41,9 +42,9 @@ async function get(url: string, token?: string) {
 
 async function json<T>(url: string, token?: string): Promise<T> {
 	const res = await get(url, token);
-	if (res.status === 404) throw new Error("The repository was not found or is private.");
-	if (res.status === 403 || res.status === 429) throw new Error("The Git host is rate limiting us. Try again in a few minutes.");
-	if (!res.ok) throw new Error(`The Git host answered ${res.status}.`);
+	if (res.status === 404) throw new Error(t("store.the_repository_was_not_found_or"));
+	if (res.status === 403 || res.status === 429) throw new Error(t("store.the_git_host_is_rate_limiting"));
+	if (!res.ok) throw new Error(t("store.the_git_host_answered", res.status));
 	return res.json() as Promise<T>;
 }
 
@@ -100,7 +101,7 @@ export async function readManifest(repo: Repo, tag: string, slug: string, sha?: 
 		return `${tag}: dashhub.json is not valid JSON.`;
 	}
 	if (data.id !== slug) return `${tag}: the id in dashhub.json is "${data.id ?? ""}", it must be "${slug}".`;
-	if (typeof data.dashhub !== "string" || !VERSION.test(data.dashhub)) return `${tag}: "dashhub" in dashhub.json must be a DashHub version such as "0.2.8".`;
+	if (typeof data.dashhub !== "string" || !VERSION.test(data.dashhub)) return t("store.dashhub_json_needs_a_version", tag);
 	return { id: data.id, dashhub: data.dashhub.replace(/^v/, "") };
 }
 
@@ -109,14 +110,11 @@ export async function readManifest(repo: Repo, tag: string, slug: string, sha?: 
 export async function describe(repo: Repo): Promise<{ branch: string; id: string }> {
 	if (repo.host === "github") {
 		const r = await json<{ id: number; private: boolean; default_branch: string }>(`https://api.github.com/repos/${repo.path}`, env.githubToken);
-		if (r.private) throw new Error("This repository is private. Make it public so DashHub can download from it.");
+		if (r.private) throw new Error(t("store.this_repository_is_private_make_it"));
 		return { branch: r.default_branch, id: `github:${r.id}` };
 	}
-	const r = await json<{ id: number; visibility?: string; default_branch: string }>(
-		`https://gitlab.com/api/v4/projects/${encodeURIComponent(repo.path)}`,
-		env.gitlabToken
-	);
-	if (r.visibility && r.visibility !== "public") throw new Error("This repository is private. Make it public so DashHub can download from it.");
+	const r = await json<{ id: number; visibility?: string; default_branch: string }>(`https://gitlab.com/api/v4/projects/${encodeURIComponent(repo.path)}`, env.gitlabToken);
+	if (r.visibility && r.visibility !== "public") throw new Error(t("store.this_repository_is_private_make_it"));
 	return { branch: r.default_branch, id: `gitlab:${r.id}` };
 }
 

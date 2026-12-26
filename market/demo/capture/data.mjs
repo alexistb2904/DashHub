@@ -1,5 +1,5 @@
 // The film's fictional data set, shared by the mock server (server.mjs) and the web demo (market/demo).
-// Nothing here is real: Neon Harbor by Glass Coast, Nova, Mika, Juno and Rafa, a `storefront` project.
+// Nova, Mika, Juno and Rafa are the puppets of promo/skit, their pictures are in public/home/avatars. The songs come from songs.ts.
 // Thursday, December 3, 21:34 local time: the product is a night desk tool.
 export const T0 = new Date('2026-12-03T21:34:00').getTime() / 1000;
 
@@ -18,8 +18,6 @@ export const cover = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 6
 <path d="M0 600 L0 470 L150 350 L262 452 L420 318 L600 478 L600 600Z" fill="#120a1c"/>
 </svg>`;
 
-const FACES = [['#ff8a7a', '#c0397b'], ['#6aa7ff', '#3a4fb8'], ['#7be0b0', '#1f8f78'], ['#ffd27a', '#e07a2f']];
-export const avatar = (i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${FACES[i][0]}"/><stop offset="1" stop-color="${FACES[i][1]}"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><circle cx="48" cy="38" r="17" fill="#fff" opacity=".9"/><path d="M14 96c2-22 16-34 34-34s32 12 34 34z" fill="#fff" opacity=".9"/></svg>`;
 
 export const LYRICS = [
   [30.0, 'Salt and static in the air'], [34.0, 'Every ferry leaves at three'], [38.0, 'I keep waiting on the stair'],

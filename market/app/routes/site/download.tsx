@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { type Asset, dashhub } from "../../../server/dashhub";
 import { androidDownload } from "../../../server/android-download";
 import { env } from "../../../server/env";
 import { Icon, type IconName } from "../../components/Icon";
+import { SendLink } from "../../components/SendLink";
 import { NEST_GUIDE, PHONE_GUIDE } from "../../content/discover";
 import { crumbs, DISCORD, seo, webPage } from "../../seo";
 import type { Route } from "./+types/download";
+import { rich, t, demoUrl } from "../../i18n";
+import { Link } from "../../link";
 
 type Desktop = "windows" | "mac" | "linux";
 type Os = Desktop | "android";
@@ -38,8 +40,8 @@ export async function loader() {
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
 	if (!d) return [];
-	const title = "Download DashHub for Windows, macOS, Linux and Android";
-	const description = "Free DashHub installers for Windows, Linux and macOS (Apple silicon and Intel), plus the Android Companion app that turns a phone or tablet into your deck.";
+	const title = t("download.download_dashhub_for_windows_macos_linux");
+	const description = t("download.free_dashhub_installers_for_windows_linux");
 	return seo({
 		title,
 		description,
@@ -49,7 +51,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 			webPage(d.origin, { name: title, description, path: "/download" }),
 			crumbs(d.origin, [
 				["DashHub", "/"],
-				["Download", "/download"],
+				[t("common.download"), "/download"],
 			]),
 		],
 	});
@@ -80,9 +82,9 @@ const mb = (a: Asset) => `${Math.round(a.size / 1e6)} MB`;
 const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 type Screen = "cast" | "android" | "browser";
 const SCREENS: { id: Screen; name: string; sub: string; icon: IconName }[] = [
-	{ id: "android", name: "Android app", sub: "A phone or tablet with the Companion app", icon: "phone" },
-	{ id: "browser", name: "Web browser", sub: "Tablet, iPad, Echo Show, second monitor", icon: "computer" },
-	{ id: "cast", name: "Cast display", sub: "Nest Hub, Chromecast, TV with Chromecast", icon: "broadcast" },
+	{ id: "android", name: "common.android_app", sub: "download.a_phone_or_tablet_with_the", icon: "phone" },
+	{ id: "browser", name: "download.web_browser", sub: "download.tablet_ipad_echo_show_second_monitor", icon: "computer" },
+	{ id: "cast", name: "download.cast_display", sub: "download.nest_hub_chromecast_tv_with_chromecast", icon: "broadcast" },
 ];
 
 export default function Download({ loaderData: d }: Route.ComponentProps) {
@@ -101,12 +103,12 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 
 	const bothMacs = d.mac && d.macIntel;
 	const mac = !d.macIntel || (d.mac && chip !== "intel") ? d.mac : d.macIntel;
-	const macNote = bothMacs && !chip ? "Apple silicon or Intel" : mac === d.macIntel && mac ? "Intel processor" : "Apple silicon (M1 and later)";
+	const macNote = bothMacs && !chip ? t("download.apple_silicon_or_intel") : mac === d.macIntel && mac ? t("download.intel_processor") : t("download.apple_silicon_m1_and_later");
 
 	const tiles: { os: Desktop; name: string; icon: IconName; file: Asset | null; note: string }[] = [
-		{ os: "windows", name: "Windows", icon: "windows", file: d.windows, note: "Windows 10 and 11, 64-bit" },
+		{ os: "windows", name: t("download.windows"), icon: "windows", file: d.windows, note: t("download.windows_10_and_11_64_bit") },
 		{ os: "mac", name: "macOS", icon: "apple", file: mac, note: macNote },
-		{ os: "linux", name: "Linux", icon: "linux", file: d.appimage ?? d.deb, note: "AppImage, .deb or .rpm" },
+		{ os: "linux", name: t("download.linux"), icon: "linux", file: d.appimage ?? d.deb, note: t("download.appimage_deb_or_rpm") },
 	];
 	const phone = mine === "android";
 	const [screen, setScreen] = useState<Screen>("android");
@@ -125,16 +127,16 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 			<section className="dl-hero">
 				<span className="dl-orb" aria-hidden="true" />
 				<img className="dl-logo" src="/logo.svg" width="80" height="80" alt="" />
-				<h1>Get DashHub</h1>
+				<h1>{t("download.get_dashhub")}</h1>
 				<p className="lede">
-					Free and open source, with no account needed. Install it on your computer, then choose the screen that shows your deck.
-					{d.version && <span className="ver">Version {d.version}</span>}
+					{t("download.free_and_open_source_with_no")}
+					{d.version && <span className="ver">{t("download.version", d.version)}</span>}
 				</p>
 				{phone &&
 					(d.android ? (
 						<a className="button primary dl-jump" href={d.android.url} data-track="download_click" data-track-os="android">
 							<Icon name="download" size={18} />
-							Get the Android app · {mb(d.android)}
+							{t("download.get_the_android_app", mb(d.android))}
 						</a>
 					) : (
 						<a
@@ -145,9 +147,10 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 								document.getElementById("android-companion")?.scrollIntoView({ behavior: smooth() });
 							}}>
 							<Icon name="phone" size={18} />
-							Set up your phone
+							{t("download.set_up_your_phone")}
 						</a>
 					))}
+				<SendLink />
 			</section>
 
 			<section className="dl-step" aria-labelledby="step-pc">
@@ -156,34 +159,40 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						1
 					</span>
 					<div>
-						<h2 id="step-pc">Install it on your computer</h2>
-						<p>DashHub runs in the tray and serves your pages to every screen you connect.</p>
+						<h2 id="step-pc">{t("download.install_it_on_your_computer")}</h2>
+						<p>{t("download.dashhub_runs_in_the_tray_and")}</p>
 					</div>
 				</header>
 
 				<div className="os-grid">
-					{tiles.map((t, i) => {
-						const linux = t.os === "linux";
-						const ask = t.os === "mac" && bothMacs && !chip;
+					{tiles.map((tile, i) => {
+						const linux = tile.os === "linux";
+						const ask = tile.os === "mac" && bothMacs && !chip;
 						const open = linux ? picked === "linux" : askMac;
 						const body = (
 							<>
-								{mine === t.os && <span className="os-badge">Your computer</span>}
+								{mine === tile.os && <span className="os-badge">{t("download.your_computer")}</span>}
 								<span className="os-glyph">
-									<Icon name={t.icon} size={40} />
+									<Icon name={tile.icon} size={40} />
 								</span>
-								<strong>{t.name}</strong>
-								<span className="os-note">{t.note}</span>
+								<strong>{tile.name}</strong>
+								<span className="os-note">{tile.note}</span>
 								<span className="os-cta">
 									<Icon name={linux ? "terminal" : "download"} size={18} />
-									{linux ? "See the options" : ask ? "Choose your Mac" : t.file ? `Download · ${mb(t.file)}` : "Open the releases"}
+									{linux
+										? t("download.see_the_options")
+										: ask
+											? t("download.choose_your_mac")
+											: tile.file
+												? t("download.download_size", mb(tile.file))
+												: t("download.open_the_releases")}
 								</span>
 							</>
 						);
-						const cls = `os-tile${mine === t.os ? " mine" : ""}${picked === t.os ? " picked" : ""}`;
+						const cls = `os-tile${mine === tile.os ? " mine" : ""}${picked === tile.os ? " picked" : ""}`;
 						const style = { "--i": i } as React.CSSProperties;
 						return (
-							<div key={t.os} className="os-cell">
+							<div key={tile.os} className="os-cell">
 								{linux || ask ? (
 									<button
 										type="button"
@@ -201,36 +210,29 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 									<a
 										className={cls}
 										style={style}
-										href={t.file?.url ?? d.releases}
+										href={tile.file?.url ?? d.releases}
 										onClick={() => {
 											setAskMac(false);
-											setPicked(t.os);
+											setPicked(tile.os);
 										}}
 										data-track="download_click"
-										data-track-os={t.os}>
+										data-track-os={tile.os}>
 										{body}
 									</a>
 								)}
 								{ask && d.mac && d.macIntel && (
 									<noscript>
-										<p className="os-alt">
-											<a href={d.mac.url}>Apple silicon</a> or <a href={d.macIntel.url}>Intel</a>
-										</p>
+										<p className="os-alt">{rich("download.apple_silicon_or_intel_2", [<a key={0} href={d.mac.url} />, <a key={1} href={d.macIntel.url} />])}</p>
 									</noscript>
 								)}
-								{t.os === "mac" && bothMacs && chip && (
+								{tile.os === "mac" && bothMacs && chip && (
 									<p className="os-alt">
-										For another Mac?{" "}
-										<button type="button" aria-expanded={askMac} aria-controls="mac-chips" onClick={() => setAskMac(!askMac)}>
-											Choose the version
-										</button>
+										{rich("download.for_another_mac_choose_the_version", [
+											<button key={0} type="button" aria-expanded={askMac} aria-controls="mac-chips" onClick={() => setAskMac(!askMac)} />,
+										])}
 									</p>
 								)}
-								{t.os === "mac" && (
-									<p className="os-alt">
-										The Mac version is new and has only run on a few Macs. If you try it, <a href={d.issues}>tell us what works and what doesn't</a>.
-									</p>
-								)}
+								{tile.os === "mac" && <p className="os-alt">{rich("download.the_mac_version_is_new_and", [<a key={0} href={d.issues} />])}.</p>}
 							</div>
 						);
 					})}
@@ -238,11 +240,11 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 
 				{askMac && d.mac && d.macIntel && (
 					<section className="linux" id="mac-chips" aria-labelledby="mac-title">
-						<h3 id="mac-title">Which Mac do you have?</h3>
+						<h3 id="mac-title">{t("download.which_mac_do_you_have")}</h3>
 						<div className="linux-grid two">
 							{[
-								{ name: "Apple silicon", hint: "M1 and later", file: d.mac },
-								{ name: "Intel", hint: "Most Macs from before late 2020", file: d.macIntel },
+								{ name: t("download.apple_silicon"), hint: t("download.m1_and_later"), file: d.mac },
+								{ name: t("download.intel"), hint: t("download.most_macs_from_before_late_2020"), file: d.macIntel },
 							].map((m) => (
 								<a
 									key={m.name}
@@ -258,63 +260,40 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 									<span className="os-note">{m.hint}</span>
 									<span className="btn">
 										<Icon name="download" size={18} />
-										.dmg · {mb(m.file)}
+										{`.dmg · ${mb(m.file)}`}
 									</span>
 								</a>
 							))}
 						</div>
-						<p className="os-note">
-							Not sure? Open the Apple menu, then <b>About This Mac</b>. If the chip is an Apple M1 or later, take Apple silicon. If it names an Intel processor, take
-							Intel.
-						</p>
+						<p className="os-note">{rich("download.not_sure_open_the_apple_menu", [<b key={0} />])}</p>
 					</section>
 				)}
 
-				{picked === "windows" && (
-					<Thanks>
-						Open the installer once it's downloaded. Windows may show a blue SmartScreen box the first time: click <b>More info</b>, then <b>Run anyway</b>.
-					</Thanks>
-				)}
-				{picked === "mac" && (
-					<Thanks>
-						Open the .dmg, drag DashHub into Applications and open it from there. The first time, macOS blocks it: open <b>System Settings</b>, then{" "}
-						<b>Privacy and Security</b>, and click <b>Open Anyway</b>. If macOS asks whether DashHub can find devices on your local network, allow it, or DashHub can't
-						show your pages on a Cast device.
-					</Thanks>
-				)}
+				{picked === "windows" && <Thanks>{rich("download.open_the_installer_once_its_downloaded", [<b key={0} />, <b key={1} />])}.</Thanks>}
+				{picked === "mac" && <Thanks>{rich("download.open_the_dmg_drag_dashhub_into", [<b key={0} />, <b key={1} />, <b key={2} />])}</Thanks>}
 
 				{picked === "linux" && (
 					<section className="linux" id="linux-steps" aria-labelledby="linux-title">
-						<h3 id="linux-title">Pick the package for your system</h3>
+						<h3 id="linux-title">{t("download.pick_the_package_for_your_system")}</h3>
 						<div className="linux-grid">
-							<Pkg title="Debian, Ubuntu, Mint, Pop!_OS" file={d.deb} cmd={d.deb && `sudo apt install ./${d.deb.name}`} />
-							<Pkg title="Fedora, openSUSE" file={d.rpm} cmd={d.rpm && `sudo dnf install ./${d.rpm.name}`} />
-							<Pkg title="Arch, Manjaro and the rest" file={d.appimage} cmd={d.appimage && `chmod +x ${d.appimage.name}\n./${d.appimage.name}`} />
+							<Pkg title={t("download.debian_ubuntu_mint_pop_os")} file={d.deb} cmd={d.deb && `sudo apt install ./${d.deb.name}`} />
+							<Pkg title={t("download.fedora_opensuse")} file={d.rpm} cmd={d.rpm && `sudo dnf install ./${d.rpm.name}`} />
+							<Pkg title={t("download.arch_manjaro_and_the_rest")} file={d.appimage} cmd={d.appimage && `chmod +x ${d.appimage.name}\n./${d.appimage.name}`} />
 						</div>
 						<div className="linux-note">
 							<Icon name="info" />
-							<p>
-								The .deb and .rpm set up device access for you. With the AppImage, do it once yourself so DashHub can press keys and read your headset: download{" "}
-								<a href={d.rules}>70-dashhub.rules</a>, then run the commands below. If your keyboard keys already work, skip it.
-							</p>
+							<p>{rich("download.the_deb_and_rpm_set_up", [<a key={0} href={d.rules} />])}</p>
 						</div>
 						<Cmd text={"sudo install -m 644 70-dashhub.rules /etc/udev/rules.d/\nsudo udevadm control --reload-rules && sudo udevadm trigger"} />
 						<JoinDiscord />
 					</section>
 				)}
 
-				<p className="os-alt dl-server-hint">
-					Want DashHub on all the time, even with every PC off? <a href="#server">Run it on a Pi or a NAS</a>.
-				</p>
+				<p className="os-alt dl-server-hint">{rich("download.want_dashhub_on_all_the_time", [<a key={0} href="#server" />])}.</p>
 
 				<div className="dl-av">
 					<Icon name="info" />
-					<p>
-						<strong>About antivirus warnings.</strong> A few antivirus engines on VirusTotal may flag the installers. These are false positives. DashHub presses keys,
-						opens and closes apps and runs commands on your computer, and automated scanners can read that as suspicious. The installers also aren't signed with a
-						certificate Windows recognizes, which makes them more likely to be flagged. All the code is on <a href={d.source}>GitHub</a> if you want to check what it
-						does.
-					</p>
+					<p>{rich("download.about_antivirus_warnings_a_few_antivirus", [<strong key={0} />, <a key={1} href={d.source} />])}</p>
 				</div>
 			</section>
 
@@ -324,25 +303,25 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						2
 					</span>
 					<div>
-						<h2 id="step-screen">Pick a screen</h2>
-						<p>An old phone or tablet is the easiest start. You can use several screens at the same time.</p>
+						<h2 id="step-screen">{t("download.pick_a_screen")}</h2>
+						<p>{t("download.an_old_phone_or_tablet_is")}</p>
 					</div>
 				</header>
 
-				<div className="screen-tabs" role="tablist" aria-label="Screen types" ref={tabs}>
-					{SCREENS.map((t, i) => {
-						const lit = t.id === "android" && litAndroid;
+				<div className="screen-tabs" role="tablist" aria-label={t("download.screen_types")} ref={tabs}>
+					{SCREENS.map((tile, i) => {
+						const lit = tile.id === "android" && litAndroid;
 						return (
 							<button
-								key={t.id}
+								key={tile.id}
 								type="button"
 								role="tab"
-								id={`tab-${t.id}`}
-								aria-selected={screen === t.id}
-								aria-controls={screen === t.id ? `panel-${t.id}` : undefined}
-								tabIndex={screen === t.id ? 0 : -1}
+								id={`tab-${tile.id}`}
+								aria-selected={screen === tile.id}
+								aria-controls={screen === tile.id ? `panel-${tile.id}` : undefined}
+								tabIndex={screen === tile.id ? 0 : -1}
 								className={`screen-tab${lit ? " mine" : ""}`}
-								onClick={() => setScreen(t.id)}
+								onClick={() => setScreen(tile.id)}
 								onKeyDown={(e) => {
 									const n = SCREENS.length;
 									const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
@@ -352,12 +331,12 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 									setScreen(next);
 									document.getElementById(`tab-${next}`)?.focus();
 								}}>
-								{lit && <span className="os-badge">Your device</span>}
+								{lit && <span className="os-badge">{t("download.your_device")}</span>}
 								<span className="screen-glyph">
-									<Icon name={t.icon} size={24} />
+									<Icon name={tile.icon} size={24} />
 								</span>
-								<strong>{t.name}</strong>
-								<span className="screen-sub">{t.sub}</span>
+								<strong>{t(tile.name)}</strong>
+								<span className="screen-sub">{t(tile.sub)}</span>
 							</button>
 						);
 					})}
@@ -367,67 +346,57 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 					{screen === "cast" && (
 						<>
 							<div className="screen-copy">
-								<h3>Google Cast devices</h3>
-								<p>
-									A Nest Hub, a Chromecast or a TV with Chromecast built in shows your deck with nothing to install on it. DashHub finds the device on your
-									network and casts the dashboard from your computer. On a Nest Hub, you tap the keys right on the screen.
-								</p>
+								<h3>{t("download.google_cast_devices")}</h3>
+								<p>{t("download.a_nest_hub_a_chromecast_or")}</p>
 								<div className="screen-actions">
 									<Link className="button primary" to="/docs/cast">
-										Cast setup guide
+										{t("download.cast_setup_guide")}
 										<Icon name="arrow" size={18} />
 									</Link>
 									<Link className="button" to={NEST_GUIDE.path}>
-										What a Nest Hub can do
+										{t("download.what_a_nest_hub_can_do")}
 									</Link>
 								</div>
 							</div>
 							<ul className="screen-facts">
-								<li>Touch on a Nest Hub, Nest Hub Max or smart display</li>
-								<li>Chromecast and TVs show the deck without touch</li>
-								<li>Same network as your computer</li>
+								<li>{t("download.touch_on_a_nest_hub_nest")}</li>
+								<li>{t("download.chromecast_and_tvs_show_the_deck")}</li>
+								<li>{t("download.same_network_as_your_computer")}</li>
 							</ul>
 						</>
 					)}
 					{screen === "android" && (
 						<>
 							<div className="screen-copy">
-								<h3>Android Companion</h3>
-								<p>
-									The app turns a phone or tablet into a DashHub screen. You pair it over Wi-Fi by scanning a code, then manage its brightness and standby from
-									your computer.
-								</p>
-								{phone && <p className="screen-tip">DashHub itself runs on your computer, so install it there too (step 1).</p>}
-								{!d.android && <p className="screen-tip">This release has no APK yet. Until the next one, open your deck in the phone's browser.</p>}
+								<h3>{t("download.android_companion")}</h3>
+								<p>{t("download.the_app_turns_a_phone_or")}</p>
+								{phone && <p className="screen-tip">{t("download.dashhub_itself_runs_on_your_computer")}</p>}
+								{!d.android && <p className="screen-tip">{t("download.this_release_has_no_apk_yet")}</p>}
 								<div className="screen-actions">
 									{d.android && (
 										<a className="button primary" href={d.android.url} data-track="download_click" data-track-os="android">
 											<Icon name="download" size={18} />
-											Download the APK · {mb(d.android)}
+											{t("download.download_the_apk", mb(d.android))}
 										</a>
 									)}
 									<Link className={`button${d.android ? "" : " primary"}`} to="/docs/android">
-										Android setup guide
+										{t("download.android_setup_guide")}
 										<Icon name="arrow" size={18} />
 									</Link>
 									<Link className="button" to={PHONE_GUIDE.path}>
-										What an old phone can do
+										{t("download.what_an_old_phone_can_do")}
 									</Link>
 								</div>
 							</div>
 							<ul className="screen-facts">
-								<li>Android 5 or later, phone or tablet</li>
+								<li>{t("download.android_5_or_later_phone_or")}</li>
 								<li>
-									<span>
-										Android 2.3 to 4.4? <Link to="/docs/android#android-23-to-44">Use the small app for older devices</Link>
-									</span>
+									<span>{rich("download.android_2_3_to_4_4", [<Link key={0} to="/docs/android#android-23-to-44" />])}</span>
 								</li>
-								<li>Stays on while plugged in, dims when idle</li>
+								<li>{t("download.stays_on_while_plugged_in_dims")}</li>
 								{d.android && (
 									<li>
-										<span>
-											Phone plugged into your computer? DashHub can install it from <strong>Settings → Companion Apps</strong>
-										</span>
+										<span>{rich("download.phone_plugged_into_your_computer_dashhub", [<strong key={0} />])}</span>
 									</li>
 								)}
 							</ul>
@@ -436,25 +405,22 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 					{screen === "browser" && (
 						<>
 							<div className="screen-copy">
-								<h3>Any web browser</h3>
-								<p>
-									A tablet, an iPad, an old phone, an Echo Show or a second monitor can open your deck in its browser. Open the address DashHub shows, then allow
-									the device in DashHub.
-								</p>
+								<h3>{t("download.any_web_browser")}</h3>
+								<p>{t("download.a_tablet_an_ipad_an_old")}</p>
 								<div className="screen-actions">
 									<Link className="button primary" to="/docs/browser">
-										Browser setup guide
+										{t("download.browser_setup_guide")}
 										<Icon name="arrow" size={18} />
 									</Link>
-									<a className="button" href="/demo/hub.html">
-										Try the dashboard
+									<a className="button" href={demoUrl()}>
+										{t("download.try_the_dashboard")}
 									</a>
 								</div>
 							</div>
 							<ul className="screen-facts">
-								<li>Safari, Chrome, Firefox or Edge</li>
-								<li>Same network as your computer</li>
-								<li>Nothing to install on the device</li>
+								<li>{t("download.safari_chrome_firefox_or_edge")}</li>
+								<li>{t("download.same_network_as_your_computer")}</li>
+								<li>{t("download.nothing_to_install_on_the_device")}</li>
 							</ul>
 						</>
 					)}
@@ -462,78 +428,71 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 			</section>
 
 			<section className="dl-next reveal" aria-labelledby="next-title">
-				<h2 id="next-title">After that</h2>
+				<h2 id="next-title">{t("download.after_that")}</h2>
 				<ol>
 					<li>
-						<strong>Open DashHub</strong>
-						<p>It lives in your tray and opens the editor on your computer.</p>
+						<strong>{t("download.open_dashhub")}</strong>
+						<p>{t("download.it_lives_in_your_tray_and")}</p>
 					</li>
 					<li>
-						<strong>Connect your screen</strong>
-						<p>Scan the pairing code with the Android app, open the dashboard address in a browser, or cast to your display.</p>
+						<strong>{t("download.connect_your_screen")}</strong>
+						<p>{t("download.scan_the_pairing_code_with_the")}</p>
 					</li>
 					<li>
-						<strong>Fill your deck</strong>
-						<p>
-							Drag keys and widgets in, then grab more from the <Link to="/extensions">store</Link>.
-						</p>
+						<strong>{t("download.fill_your_deck")}</strong>
+						<p>{rich("download.drag_keys_and_widgets_in_then", [<Link key={0} to="/extensions" />])}.</p>
 					</li>
 				</ol>
 			</section>
 
 			<section className="dl-server reveal" id="server" aria-labelledby="server-title">
 				<div className="screen-copy">
-					<h2 id="server-title">Or run it on a server</h2>
-					<p>
-						DashHub Server runs with Docker on a Raspberry Pi, a NAS or a Linux box that stays on. Your screens, Cast and automations keep going while every PC is off,
-						and the PCs you link to it run their own actions.
-					</p>
+					<h2 id="server-title">{t("download.or_run_it_on_a_server")}</h2>
+					<p>{t("download.dashhub_server_runs_with_docker_on")}</p>
 					<Cmd text={`mkdir dashhub && cd dashhub\ncurl -O ${d.compose}\ndocker compose up -d`} />
 					<div className="screen-actions">
 						<Link className="button primary" to="/docs/server">
-							Server setup guide
+							{t("download.server_setup_guide")}
 							<Icon name="arrow" size={18} />
 						</Link>
 						<a className="button" href={d.compose}>
 							<Icon name="download" size={18} />
-							compose.yaml
+							{"compose.yaml"}
 						</a>
 					</div>
 				</div>
 				<ul className="screen-facts">
 					<li>
 						<span>
-							Docker image <a href={d.imagePage}>{d.image}</a>
+							{rich("download.docker_image", [
+								<a key={0} href={d.imagePage}>
+									{d.image}
+								</a>,
+							])}
 						</span>
 					</li>
-					<li>amd64 and arm64, so a Raspberry Pi 4 or 5 works</li>
+					<li>{t("download.amd64_and_arm64_so_a_raspberry")}</li>
 					<li>
-						<span>
-							Its own version and <a href={d.serverReleases}>releases</a>, apart from the desktop app
-						</span>
+						<span>{rich("download.its_own_version_and_releases_apart", [<a key={0} href={d.serverReleases} />])}</span>
 					</li>
 					<li>
-						<span>
-							No Docker, a VPS or Coolify? <Link to="/docs/server/hosting">See the other setups</Link>
-						</span>
+						<span>{rich("download.no_docker_a_vps_or_coolify", [<Link key={0} to="/docs/server/hosting" />])}</span>
 					</li>
 				</ul>
 			</section>
 
 			<section className="dl-faq reveal" aria-labelledby="faq-title">
 				<div>
-					<h2 id="faq-title">Still have a question?</h2>
-					<p>The FAQ covers which screens work, why an antivirus might flag the installer, what leaves your computer and what each version can do.</p>
+					<h2 id="faq-title">{t("download.still_have_a_question")}</h2>
+					<p>{t("download.the_faq_covers_which_screens_work")}</p>
 				</div>
 				<Link className="button" to="/docs/faq">
-					Read the FAQ
+					{t("download.read_the_faq")}
 					<Icon name="arrow" size={18} />
 				</Link>
 			</section>
 
-			<p className="dl-foot">
-				Looking for an older version or the source? Everything is on <a href={d.releases}>GitHub</a>.
-			</p>
+			<p className="dl-foot">{rich("download.looking_for_an_older_version_or", [<a key={0} href={d.releases} />])}.</p>
 		</main>
 	);
 }
@@ -545,7 +504,7 @@ function Thanks({ children }: { children: React.ReactNode }) {
 				<Icon name="check" size={22} />
 			</span>
 			<div>
-				<strong>Your download is on its way</strong>
+				<strong>{t("download.your_download_is_on_its_way")}</strong>
 				<p>{children}</p>
 				<JoinDiscord />
 			</div>
@@ -556,10 +515,10 @@ function Thanks({ children }: { children: React.ReactNode }) {
 function JoinDiscord() {
 	return (
 		<div className="join-discord">
-			<p>Stuck during setup, or want to show off your deck? Come ask on the DashHub Discord.</p>
+			<p>{t("download.stuck_during_setup_or_want_to")}</p>
 			<a className="button small discord" href={DISCORD} target="_blank" rel="noopener noreferrer" data-track="discord_click" data-track-from="download">
 				<Icon name="discord" size={18} />
-				Join the Discord
+				{t("download.join_the_discord")}
 			</a>
 		</div>
 	);
@@ -588,7 +547,7 @@ function Cmd({ text }: { text: string }) {
 			<button
 				type="button"
 				className="round"
-				aria-label={copied ? "Copied" : "Copy the command"}
+				aria-label={copied ? t("common.copied") : t("download.copy_the_command")}
 				onClick={() =>
 					navigator.clipboard.writeText(text).then(() => {
 						setCopied(true);

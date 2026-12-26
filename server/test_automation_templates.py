@@ -25,9 +25,9 @@ from dashhub.logic import OPS  # noqa: E402
 SOURCE = (ROOT / "web/src/edit/templates.ts").read_text(encoding="utf-8")
 LOCALES = {lang: json.loads((ROOT / f"web/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}
 ICONS = set(re.findall(r'^\s*"?([a-z0-9-]+)"?:', (ROOT / "web/src/core/remix.ts").read_text(encoding="utf-8"), re.M))
-TRIGGERS = {"time", "interval", "when", "change", "timer", "start"}
-CATEGORIES = {"work", "developer", "streaming", "gaming", "media", "home", "system", "wellbeing"}
-CORE_ROOTS = {"vars", "states", "timer"}
+TRIGGERS = {"time", "interval", "when", "change", "timer", "start", "keys", "click"}
+CATEGORIES = {"macros", "work", "developer", "streaming", "gaming", "media", "home", "system", "wellbeing"}
+CORE_ROOTS = {"vars", "states", "timer", "run", "loop"}
 # State paths whose next segments are names chosen by the owner (an entity, a pushed key, a display...), not published keys.
 FREE = {"vars": 1, "push": 1, "timer": 1, "homeassistant.state": 2, "homeassistant.on": 2, "homeassistant.level": 2,
         "brightness.levels": 1, "system.drive": 1, "system.nic": 1, "system.card": 1, "activity.app_seconds": 1,

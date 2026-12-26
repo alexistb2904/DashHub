@@ -1,11 +1,22 @@
+import contextvars
+import operator
 import re
+
+# What {run.…} and {loop.…} read: a function for each, set for the task of the automation or of the Repeat that runs.
+running = contextvars.ContextVar("running", default={})
+# Whether the automation that runs must end: a Repeat until asks after each round.
+stopping = contextvars.ContextVar("stopping", default=lambda: False)
+MATH = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv}
+APP_SUFFIX = re.compile(r"\.(exe|app)$")
 
 OPS = ["true", "false", "==", "!=", ">", "<", ">=", "<=", "contains"]
 
 
 def resolve(state, path):
-    node = state
-    for part in str(path).split("."):
+    parts = str(path).split(".")
+    live = running.get().get(parts[0])
+    node = {parts[0]: live()} if live else state
+    for part in parts:
         if isinstance(node, dict):
             node = node.get(part)
         elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
@@ -24,6 +35,8 @@ def _number(v):
 
 def test(state, path, op, value=None):
     v = resolve(state, path)
+    if isinstance(value, str) and "{" in value:
+        value = render(value, state)
     if op == "true":
         return bool(v)
     if op == "false":
@@ -32,7 +45,10 @@ def test(state, path, op, value=None):
         return str(value).lower() in str(v if v is not None else "").lower()
     a, b = _number(v), _number(value)
     if op in ("==", "!="):
-        same = a == b if a is not None and b is not None else str(v).lower() == str(value).lower()
+        texts = str(v).lower(), str(value).lower()
+        if path == "system.focus":
+            texts = tuple(APP_SUFFIX.sub("", text) for text in texts)
+        same = a == b if a is not None and b is not None else texts[0] == texts[1]
         return same == (op == "==")
     if a is None or b is None:
         return False
@@ -52,6 +68,11 @@ def test_all(state, conds, join="and"):
     return bool(items) and (found or run)
 
 
+def complete(conds):
+    """Whether each condition names what it reads. One left blank would never be true."""
+    return all(complete(c["conds"]) if isinstance(c.get("conds"), list) else bool(c.get("path")) for c in conds if isinstance(c, dict))
+
+
 def convert(value):
     if not isinstance(value, str):
         return value
@@ -68,5 +89,17 @@ def convert(value):
 def render(template, state):
     def sub(m):
         v = resolve(state, m.group(1))
+        if m.group(2):
+            a, b = _number(v), float(m.group(3))
+            if a is None or (m.group(2) == "/" and not b):
+                return ""
+            v = round(MATH[m.group(2)](a, b), 4)
+            v = int(v) if v.is_integer() else v
         return "" if v is None else str(v)
-    return re.sub(r"\{([\w.|]+)\}", sub, str(template))
+    return re.sub(r"\{([\w.|]+)(?:\s*([-+*/])\s*(\d+(?:\.\d+)?))?\}", sub, str(template))
+
+
+def starts(auto):
+    """Every trigger of an automation: its own, then the others that also start it."""
+    also = auto.get("also")
+    return [t for t in (auto.get("trigger"), *(also if isinstance(also, list) else ())) if isinstance(t, dict)]

@@ -1,17 +1,18 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/widgets";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
-const TITLE = "Copy, paste and share widgets in DashHub";
-const DESCRIPTION = "Copy a DashHub widget as code, paste one into another page or another PC, and share it on the website. What the app checks when you paste, and the limits.";
+const TITLE = "docs-widgets.copy_paste_and_share_widgets_in";
+const DESCRIPTION = "docs-widgets.copy_a_dashhub_widget_as_code";
 
 const STEPS = [
-	{ name: "Copy the widget", text: "In the editor, right-click the widget and choose Copy widget code." },
-	{ name: "Open the page that gets it", text: "Go to the page where you want the widget, on this PC or another." },
-	{ name: "Paste it", text: "Right-click an empty spot and choose Paste widget code, then check the summary." },
-	{ name: "Add it", text: "Click Add to the page." },
+	{ name: "docs-widgets.copy_the_widget", text: "docs-widgets.in_the_editor_right_click_the" },
+	{ name: "docs-widgets.open_the_page_that_gets_it", text: "docs-widgets.go_to_the_page_where_you" },
+	{ name: "docs-widgets.paste_it", text: "docs-widgets.right_click_an_empty_spot_and" },
+	{ name: "docs-widgets.add_it", text: "docs-widgets.click_add_to_the_page" },
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -26,11 +27,11 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: DESCRIPTION, path: "/docs/widgets" }),
-			howTo("Copy and paste a widget in DashHub", STEPS, "PT2M"),
+			howTo(t("docs-widgets.copy_and_paste_a_widget_in"), STEPS, "PT2M"),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Widgets", "/docs/widgets"],
+				[t("common.docs"), "/docs"],
+				[t("common.widgets"), "/docs/widgets"],
 			]),
 		],
 	});
@@ -39,134 +40,83 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export default function WidgetsGuide() {
 	return (
 		<DocPage
-			crumb="Widgets"
-			title="Copy, paste and share widgets"
-			lede="Any widget you built can become a short piece of code. Paste it on another page, send it to a friend, or share it on this website so others can add it in a few clicks."
+			crumb={t("common.widgets")}
+			title={t("docs-widgets.copy_paste_and_share_widgets")}
+			lede={t("docs-widgets.any_widget_you_built_can_become")}
 			toc={[
-				["what", "What widget code is"],
-				["copy", "Copy a widget"],
-				["paste", "Paste a widget"],
-				["check", "What DashHub checks"],
-				["html", "Custom HTML in shared code"],
-				["share", "Share a widget"],
-				["install", "Use a widget from the site"],
-				["limits", "Limits"],
-			]}
-		>
-			<h2 id="what">What widget code is</h2>
-			<p>
-				Widget code is a short text that describes one widget: its type and every setting, including its <strong>Conditional display</strong> and its{" "}
-				<strong>Conditional appearance</strong> rules. It starts with <code>{'{ "dashhub_widget": 1'}</code>. Nothing private is meant to be in it: passwords, tokens
-				and typed texts are left out when you copy.
-			</p>
+				["what", t("docs-widgets.what_widget_code_is")],
+				["copy", t("docs-widgets.copy_a_widget")],
+				["paste", t("docs-widgets.paste_a_widget")],
+				["check", t("docs-widgets.what_dashhub_checks")],
+				["html", t("docs-widgets.custom_html_in_shared_code")],
+				["share", t("docs-widgets.share_a_widget")],
+				["install", t("docs-widgets.use_a_widget_from_the_site")],
+				["limits", t("docs-widgets.limits")],
+			]}>
+			<h2 id="what">{t("docs-widgets.what_widget_code_is")}</h2>
+			<p>{rich("docs-widgets.widget_code_is_a_short_text", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</p>
 
-			<h2 id="copy">Copy a widget</h2>
+			<h2 id="copy">{t("docs-widgets.copy_a_widget")}</h2>
 			<ol>
-				<li>In the editor, right-click the widget.</li>
-				<li>
-					Choose <strong>Copy widget code</strong>.
-				</li>
+				<li>{t("docs-widgets.in_the_editor_right_click_the_2")}</li>
+				<li>{rich("docs-widgets.choose_copy_widget_code", [<strong key={0} />])}.</li>
 			</ol>
 			<p>
-				The code is now in your clipboard. If your browser refuses the clipboard, the widget is still copied inside the editor, and you can paste it on any page with{" "}
-				<kbd>Ctrl</kbd>+<kbd>V</kbd>.
+				{rich("docs-widgets.the_code_is_now_in_your", [<kbd key={0} />])}+<kbd>V</kbd>.
 			</p>
 
-			<h2 id="paste">Paste a widget</h2>
-			<p>Use any of these:</p>
+			<h2 id="paste">{t("docs-widgets.paste_a_widget")}</h2>
+			<p>{t("docs-widgets.use_any_of_these")}</p>
 			<ul>
-				<li>
-					Right-click an empty spot of the page and choose <strong>Paste widget code…</strong>. The widget lands where you clicked.
-				</li>
-				<li>
-					Open the library, go to <strong>Essentials</strong> and click <strong>Widget from code</strong>.
-				</li>
-				<li>
-					Press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste a widget you copied in the editor.
-				</li>
+				<li>{rich("docs-widgets.right_click_an_empty_spot_of", [<strong key={0} />])}</li>
+				<li>{rich("docs-widgets.open_the_library_go_to_essentials", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{rich("docs-widgets.press_ctrl_v_to_paste_a", [<kbd key={0} />, <kbd key={1} />])}</li>
 			</ul>
-			<p>
-				The paste window fills itself if your clipboard holds widget code. Otherwise paste it in the box. When the summary looks right, click{" "}
-				<strong>Add to the page</strong>.
-			</p>
+			<p>{rich("docs-widgets.the_paste_window_fills_itself_if", [<strong key={0} />])}.</p>
 
-			<h2 id="check">What DashHub checks</h2>
-			<p>Pasting never runs anything. DashHub reads the code first and shows you a summary:</p>
+			<h2 id="check">{t("docs-widgets.what_dashhub_checks")}</h2>
+			<p>{t("docs-widgets.pasting_never_runs_anything_dashhub_reads")}</p>
 			<ul>
-				<li>
-					<strong>What it runs</strong> lists the actions the widget can trigger.
-				</li>
-				<li>
-					<strong>Switched off until you check them</strong> lists actions that can change your PC, such as running a command, opening an app, typing text, waking a
-					device, controlling your home or calling an API. They are added switched off. Open the widget's actions, look at them, then click <strong>Allow</strong>.
-				</li>
-				<li>
-					<strong>Missing extensions</strong> lists the extensions the widget needs and you don't have, with a button to open the store.
-				</li>
+				<li>{rich("docs-widgets.what_it_runs_lists_the_actions", [<strong key={0} />])}</li>
+				<li>{rich("docs-widgets.switched_off_until_you_check_them", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{rich("docs-widgets.missing_extensions_lists_the_extensions_the", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				Colors are cleaned too. A color that tries to load something from the internet is dropped. Sizes are kept between 1 and 24 cells. The position and the
-				original ids are dropped, so the widget never replaces one that is already there.
-			</p>
+			<p>{t("docs-widgets.colors_are_cleaned_too_a_color")}</p>
 
-			<h2 id="html">Custom HTML in shared code</h2>
-			<p>
-				A <Link to="/docs/custom-html">Custom HTML widget</Link> is real code, so one that comes from shared code gets extra care. Before you add it, DashHub runs it
-				for a few seconds in a hidden frame with no network at all and notes every address it tries to reach, even one hidden in its code. The window lists those
-				addresses with the ones written in plain sight. The guide also shows how the code can <Link to="/docs/custom-html#manifest">declare its actions and settings</Link>.
-			</p>
+			<h2 id="html">{t("docs-widgets.custom_html_in_shared_code")}</h2>
+			<p>{rich("docs-widgets.a_custom_html_widget_is_real", [<Link key={0} to="/docs/custom-html" />, <Link key={1} to="/docs/custom-html#manifest" />])}.</p>
 			<ul>
-				<li>No address: the widget is added with no address approved.</li>
-				<li>
-					Some addresses: they belong to whoever made the widget, not to DashHub. Click <strong>Trust and add</strong> only if you trust them. The browser then
-					lets it make requests to those sites only, so a request to another address is still blocked. WebRTC stays off too, unless the widget{" "}
-					<Link to="/docs/custom-html#permissions">asks for it</Link> and you allow it in the editor. Check the variables it reads as well.
-				</li>
-				<li>
-					If the widget tries a new address once it is on your screen, select it in the editor: the side panel lists what was blocked, and{" "}
-					<strong>Allow them</strong> adds those sites after you confirm.
-				</li>
+				<li>{t("docs-widgets.no_address_the_widget_is_added")}</li>
+				<li>{rich("docs-widgets.some_addresses_they_belong_to_whoever", [<strong key={0} />, <Link key={1} to="/docs/custom-html#permissions" />])}</li>
+				<li>{rich("docs-widgets.if_the_widget_tries_a_new", [<strong key={0} />])}</li>
 			</ul>
 
-			<h2 id="share">Share a widget</h2>
+			<h2 id="share">{t("docs-widgets.share_a_widget")}</h2>
 			<ol>
-				<li>
-					Copy the widget code as above, or save it in a .json file.
-				</li>
-				<li>
-					Go to <Link to="/share?kind=widget">the sharing page</Link> and sign in.
-				</li>
-				<li>Paste the code or pick the file, add a title and a one-line summary, then click Share it. Add a screenshot if you can, it becomes the cover.</li>
+				<li>{t("docs-widgets.copy_the_widget_code_as_above")}</li>
+				<li>{rich("docs-widgets.go_to_the_sharing_page_and", [<Link key={0} to="/share?kind=widget" />])}</li>
+				<li>{t("docs-widgets.paste_the_code_or_pick_the")}</li>
 			</ol>
-			<p>
-				It goes public right away, unless it runs its own HTML code: a moderator checks that code first, and again each time you change it. You can edit or delete it at any time, and people who already added it keep their copy. The moderators can turn
-				off a listing that breaks the rules. Before sharing, read the code and remove any private text, such as an address or a name.
-			</p>
+			<p>{t("docs-widgets.it_goes_public_right_away_unless")}</p>
 
-			<h2 id="install">Use a widget from the site</h2>
+			<h2 id="install">{t("docs-widgets.use_a_widget_from_the_site")}</h2>
 			<ol>
-				<li>
-					Open the <Link to="/widgets">widget catalog</Link> and click a widget.
-				</li>
-				<li>
-					The page shows a preview, and <strong>What it runs</strong> lists its HTML and its actions. Read that list first.
-				</li>
-				<li>Click <strong>Copy code</strong>, or <strong>Download .json</strong>.</li>
-				<li>Paste it in the editor as described above.</li>
+				<li>{rich("docs-widgets.open_the_widget_catalog_and_click", [<Link key={0} to="/widgets" />])}</li>
+				<li>{rich("docs-widgets.the_page_shows_a_preview_and", [<strong key={0} />])}</li>
+				<li>{rich("docs-widgets.click_copy_code_or_download_json", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{t("docs-widgets.paste_it_in_the_editor_as")}</li>
 			</ol>
 
-			<h2 id="limits">Limits</h2>
+			<h2 id="limits">{t("docs-widgets.limits")}</h2>
 			<ul>
-				<li>Widget code is 256 KB at most. Link big pictures instead of putting them in the code.</li>
-				<li>A dial can't be copied as code.</li>
-				<li>A code made for a newer DashHub asks you to update the app first.</li>
-				<li>A widget from an extension needs that extension installed. The code lists it.</li>
-				<li>You can share 10 themes and widgets per day.</li>
-				<li>Sharing needs an account. Pasting in the app doesn't.</li>
+				<li>{t("docs-widgets.widget_code_is_256_kb_at")}</li>
+				<li>{t("docs-widgets.a_dial_cant_be_copied_as")}</li>
+				<li>{t("docs-widgets.a_code_made_for_a_newer")}</li>
+				<li>{t("docs-widgets.a_widget_from_an_extension_needs")}</li>
+				<li>{t("docs-widgets.you_can_share_10_themes_and")}</li>
+				<li>{t("docs-widgets.sharing_needs_an_account_pasting_in")}</li>
 			</ul>
-			<p>
-				Still stuck? Look at the <Link to="/docs/faq">questions and answers</Link>, or <a href="https://github.com/alexistb2904/DashHub/issues">open an issue on GitHub</a>.
-			</p>
+			<p>{rich("docs-widgets.still_stuck_look_at_the_questions", [<Link key={0} to="/docs/faq" />, <a key={1} href="https://github.com/alexistb2904/DashHub/issues" />])}.</p>
 		</DocPage>
 	);
 }

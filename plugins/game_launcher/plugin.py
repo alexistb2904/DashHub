@@ -823,7 +823,7 @@ class Games(_Images, Plugin):
                 ["sheet", "games.show_the_program"], ["launch", "games.start_the_program"], ["none", "games.nothing"]], help="games.on_tap_help"),
             field("count", "games.programs_shown", kind="range", default=12, min=1, max=60, step=1),
             field("layout", "games.layout", kind="variant", default="grid", choices=[
-                ["grid", "games.layout_grid"], ["shelf", "games.layout_shelf"]]),
+                ["grid", "games.layout_grid"], ["shelf", "games.layout_shelf"], ["dock", "games.layout_dock"]]),
             field("names", "games.show_names", kind="bool", default=True),
             field("shuffle", "games.shuffle_button", kind="bool", default=False, help="games.shuffle_programs_help"),
             field("libraries", "games.libraries", kind="gamelibs", url="/p/games", programs=True, default=[], help="games.program_libraries_help"),
@@ -853,7 +853,8 @@ class Games(_Images, Plugin):
 
     @property
     def presets(self):
-        return [button(g["name"], "gamepad", "games.launch", game=g["id"]) for g in [g for g in getattr(self, "games", []) if g["last"]][:6]]
+        return [preset("games.app_dock", "app", "games.programs", w=16, h=2, layout="dock", names=False, tap="launch", count=20)] + [
+            button(g["name"], "gamepad", "games.launch", game=g["id"]) for g in [g for g in getattr(self, "games", []) if g["last"]][:6]]
 
     async def start(self):
         self.library = Library()
@@ -1213,12 +1214,23 @@ class Games(_Images, Plugin):
             body = await req.json()
         except ValueError:
             raise web.HTTPBadRequest() from None
-        libraries = launchers.clean_libraries(body.get("libraries") if isinstance(body, dict) else None)
+        await self._set_libraries(body.get("libraries") if isinstance(body, dict) else None)
+        return web.json_response({"libraries": self.libraries, "games": self.games})
+
+    async def _set_libraries(self, raw):
+        libraries = launchers.clean_libraries(raw)
         await asyncio.to_thread(self._keep_covers, libraries)
         await asyncio.to_thread(write_json, self._libraries_file, libraries)
         self.libraries = libraries
         await self.poll()
-        return web.json_response({"libraries": self.libraries, "games": self.games})
+
+    async def library_for(self, name, programs):
+        """The library that holds just these programs, made the first time: the dock of a page from the catalogue asks for it."""
+        paths = [p["path"] for p in programs]
+        same = lambda: next((lib["id"] for lib in self.libraries if not lib["hidden"] and [p["path"] for p in lib["programs"]] == paths), None)
+        if not same():
+            await self._set_libraries([*self.libraries, {"name": name, "programs": programs}])
+        return same()
 
     def _keep_covers(self, libraries):
         _keep_photos(self._covers, {p["cover"] for lib in libraries for p in lib["programs"] if p["cover"]})
@@ -1307,7 +1319,7 @@ class Games(_Images, Plugin):
         if req.query.get("logo"):
             return await self._logo(appid)
         if req.query.get("icon"):
-            raise web.HTTPNotFound()
+            return await self._program_icon((self.how.get(appid) or {}).get("icon"))
         if req.query.get("free") is not None:
             return await self._free_art(req)
         if appid in self.how:
@@ -1588,14 +1600,16 @@ class Games(_Images, Plugin):
                 pass
         if not matched and how.get("fit") != "logo" and (body := await online()):
             return web.Response(body=body[0], content_type=body[1], headers=headers)
-        if how.get("icon"):
-            from dashhub.apps import app_icon
+        return await self._program_icon(how.get("icon"))
 
-            data = await asyncio.to_thread(app_icon, *how["icon"])
-            if data:
-                kind = "image/svg+xml" if b"<svg" in data[:2048] else "image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png"
-                return web.Response(body=data, content_type=kind, headers=headers)
-        raise web.HTTPNotFound()
+    async def _program_icon(self, program):
+        from dashhub.apps import app_icon
+
+        data = await asyncio.to_thread(app_icon, *program) if program else None
+        if not data:
+            raise web.HTTPNotFound()
+        kind = "image/svg+xml" if b"<svg" in data[:2048] else "image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png"
+        return web.Response(body=data, content_type=kind, headers={"Cache-Control": "private, max-age=3600"})
 
     async def _page(self, req):
         """The store page of an installed game, only when the user allowed asking Steam: it sees which game is asked for."""

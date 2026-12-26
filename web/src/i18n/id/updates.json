@@ -57,5 +57,8 @@
   "updates.feedback_number": "Masukan {number}",
   "updates.feedback_yours": "Pesanmu",
   "updates.feedback_privacy": "Kamu bisa membaca balasan di Masukan saya pada instalasi ini tanpa akun. Tiket kedaluwarsa setelah 90 hari.",
-  "updates.star_title": "Anda suka DashHub?"
+  "updates.star_title": "Anda suka DashHub?",
+  "updates.report_send": "Kirim ke pengembang",
+  "updates.report_text": "Yang dikirim",
+  "updates.report_hint": "Mengirim teks di atas beserta versi DashHub, sistem, dan bahasamu."
 }

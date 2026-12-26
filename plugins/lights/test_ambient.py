@@ -25,12 +25,14 @@ class FakeStrip:
     def __init__(self):
         self.values = {"d1": 1, "d2": 2, "d3": 1000, "d4": 0, "d5": "000003E803E8", "d50": lepro.scene([(10, 20, 30)] * 25), "d52": 400, "d53": 25}
         self.is_connected, self.links, self.sets, self.deaf, self.session = False, 0, [], False, None
+        self.mute, self.slow, self.packets = 0, 0, 0
         self.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=100))
 
     async def connect(self):
         assert not self.is_connected, "a strip only takes one connection"
         self.is_connected, self.session = True, None
         self.links += 1
+        self.mute -= 1
 
     async def disconnect(self):
         self.is_connected = False
@@ -44,8 +46,9 @@ class FakeStrip:
         if not self.session:
             self.session = lepro.Session(MAC, 0, 0)
         assert packet[3] in (0x50, 0x51, 0x52, 0x53), "the strip ignores any other header"
+        self.packets += 1
         message = self.session.feed(packet)
-        if not message or self.deaf:
+        if not message or self.deaf or self.mute >= 0:
             return
         opcode, payload = message
         if opcode == lepro.HELLO:
@@ -61,6 +64,9 @@ class FakeStrip:
             self.sets.append(got)
             self.values.update(got)
             answers = self.session.packets(lepro.SET_ANSWER, b"ok", 60)
+            if self.slow:
+                asyncio.get_running_loop().call_later(self.slow, lambda: [self.heard(None, bytearray(a)) for a in answers])
+                return
         for answer in answers:
             self.heard(None, bytearray(answer))
 
@@ -127,6 +133,19 @@ def places():
     # A strip that stops half way up a side, and one LED of it alone.
     half = ambient.spots(ambient.parts_of([{"light": "strip", "side": "left", "first": 1, "last": 2, "from": 0, "to": 0.5}, {"light": "strip", "side": "top", "first": 3, "last": 3}], "strip", 3), 3)
     assert half == [(0, 0.125), (0, 0.375), (0.5, 0)]
+    # A zone of its own: each LED takes its share of it, and more of its neighbors from far away.
+    own = {"light": "s", "side": "left", "first": 1, "last": 2, "zone": [0, 0, 0.5, 1]}
+    near, far = (ambient.spots(ambient.parts_of([{**own, "far": f}], "s", 2), 2) for f in (0, 1))
+    assert near == [(0, 0, 0.5, 0.5), (0, 0.5, 0.5, 1)] and far == [(0, 0, 0.5, 1)] * 2
+    assert ambient.read(halves, near) == [GREEN] * 2 and ambient.read(halves, ambient.spots(ambient.parts_of([{**own, "zone": [0.6, 0, 1, 1]}], "s", 2), 2)) == [RED] * 2
+    assert ambient.spots(ambient.parts_of([{**own, "last": 1}], "s", 1), 1) == [(0, 0, 0.5, 1)]
+    # A strip longer than the screen: the LEDs past an end take the color of that end.
+    long = ambient.parts_of([{"light": "s", "side": "left", "first": 1, "last": 4, "from": -0.5, "to": 1.5}], "s", 4)
+    assert ambient.spots(long, 4) == [(0, 0), (0, 0.25), (0, 0.75), (0, 1)]
+    assert ambient.spots(ambient.parts_of([{**own, "last": 4, "zone": [0, -0.5, 0.5, 1.5]}], "s", 4), 4) == [(0, 0, 0.5, 0.05), (0, 0, 0.5, 0.5), (0, 0.5, 0.5, 1), (0, 0.95, 0.5, 1)]
+    for zone in (None, "junk", [0, 1], [0.5, 0, 0.5, 1], [0, 0, "x", 1]):
+        assert ambient.spots(ambient.parts_of([{**own, "zone": zone}], "s", 2), 2) == [(0, 0.25), (0, 0.75)], zone
+    assert len(ambient.read(halves, ambient.spots(ambient.parts_of([{**own, "last": 300, "zone": [0, 0, 0.05, 0.05]}], "s", 300), 300))) == 300
     # With no place left to share the screen, the picture still comes, and it says so until a place frees up.
     def crowded(area):
         raise ambient.Full("full")
@@ -167,7 +186,7 @@ async def driver():
     lepro.IDLE = 0.3
     host = Host()
     plugin = lights.Lights(host, Path(lights.__file__).parent)
-    plugin.config["brands"] = ["lepro"]
+    plugin.config.update(brands=["lepro"], lepro_keep=False)
     plugin.publish = lambda state: host.set_state("lights", state)
     plugin.refresh = lambda: None
     await plugin.start()
@@ -233,7 +252,113 @@ async def driver():
     polling.cancel()
     await plugin.stop()
     assert not strip.is_connected
+    await kept(strip, key, search)
     lepro.supported = lambda: False
+
+
+async def kept(strip, key, search):
+    """A strip that DashHub knows is connected to from the start, and stays so."""
+    lepro.search, lepro.READ_EVERY, lepro.RETRY = search, 60, 0.1
+    plugin = lights.Lights(Host(), Path(lights.__file__).parent)
+    await plugin.storage.set("strips", [MAC])
+    plugin.config["brands"] = ["lepro"]
+    plugin.publish, plugin.refresh = lambda state: None, lambda: None
+    links, own = strip.links, None
+    await plugin.start()
+    own = plugin.drivers["lepro"]
+    await until(lambda: MAC in own.raw and not own.pending())
+    await plugin.poll()
+    await plugin.light(key, "off")
+    await asyncio.sleep(lepro.IDLE * 2)
+    await plugin.light(key, "on")
+    assert strip.is_connected and strip.links == links + 1 and strip.values["d1"] == 1, "a press never waits for a new connection"
+
+    # Something else takes it: a press says why, and DashHub is back on it as soon as it is free.
+    async def nothing(seconds, address=None):
+        return {}
+
+    lepro.search, strip.is_connected = nothing, False
+    own.read_at.clear()
+    polling = asyncio.create_task(keep_polling(plugin))
+    await until(lambda: plugin.lights[key]["state"] is None)
+    try:
+        await plugin.light(key, "on")
+        raise AssertionError("a lost strip took an order")
+    except ConnectionError as e:
+        assert "Home Assistant" in str(e)
+    lepro.search = search
+    await until(lambda: plugin.lights[key]["state"] and strip.is_connected)
+
+    # Left to another device, and taken back only when asked.
+    await plugin.strip("toggle")
+    assert not strip.is_connected and plugin.lights[key]["state"] is None and not plugin._state()["strip"] and not plugin.lepro_lost()
+    links = strip.links
+    await asyncio.sleep(0.4)
+    try:
+        await plugin.light(key, "on")
+        raise AssertionError("an order went to a strip left to another device")
+    except ConnectionError:
+        pass
+    assert strip.links == links and await plugin.storage.get("released") is True
+    await plugin.strip("on")
+    await until(lambda: plugin.lights[key]["state"] and strip.is_connected)
+    polling.cancel()
+    await plugin.stop()
+    assert not strip.is_connected
+
+
+async def radio():
+    """What a weak signal or Linux does to the link."""
+    async def search(seconds, address=None):
+        return {MAC: MAC}
+
+    kept = lepro.search, lepro.connection, lepro.ANSWER
+    fake = FakeStrip()
+    lepro.search, lepro.connection, lepro.ANSWER = search, lambda _: fake, 0.1
+    picture = {"d50": lepro.scene([(i, 0, 0) for i in range(25)])}
+
+    # A connection that stays silent is tried once more, and only once.
+    fake.mute, strip = 1, lepro.Strip(MAC)
+    await strip.write({"d1": 0})
+    assert fake.values["d1"] == 0 and fake.links == 2
+    await strip.close()
+    fake.mute = 9
+    try:
+        await strip.write({"d1": 1})
+        raise AssertionError("did not fail")
+    except TimeoutError:
+        pass
+    assert fake.links == 4 and not fake.is_connected
+    fake.mute = 0
+
+    # A late answer does not cost the connection.
+    fake.slow = 0.3
+    await strip.write({"d1": 1})
+    assert fake.links == 5 and fake.is_connected and len(fake.sets) == 2
+    fake.slow = 0
+    await strip.close()
+
+    # Linux says 20 until it is asked for the real size.
+    class Backend:
+        mtu_size = 23
+
+        async def _acquire_mtu(self):
+            self.mtu_size = 517
+
+    fake.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=20))
+    fake._backend = Backend()
+    await strip.read()
+    before = fake.packets
+    await strip.write(picture)
+    assert strip.size == 490 and fake.packets == before + 1
+    await strip.close()
+    del fake._backend
+    await strip.read()
+    assert strip.size == 10
+    fake.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=244))
+    assert strip.size == 234, "the size can grow after the connection"
+    await strip.close()
+    lepro.search, lepro.connection, lepro.ANSWER = kept
 
 
 async def told():
@@ -471,7 +596,23 @@ async def screen():
 
     lamps.bulbs["lamp"]["state"]["on"] = strip.bulbs["strip"]["state"]["on"] = False
     await until(lambda: not plugin.lights["strip"]["state"]["on"])
-    await fails(plugin.screen_test(), "turn on")
+    # Asked for the preview, the test or the screen, lights that are off come on. One turned off since stays off.
+    shines = lambda light: strip.bulbs["strip"]["state"]["on"] if light == "strip" else lamps.bulbs["lamp"]["state"]["on"]
+    await plugin.screen_paint("strip", ["#ff0000"])
+    assert shines("strip") and not shines("lamp")
+    await until(lambda: "strip" in plugin.filming)
+    await plugin.light("strip", "off")
+    await plugin.screen_paint("strip", ["#ff0000"])
+    assert not shines("strip")
+    await until(lambda: not plugin.drafts and not plugin.lights["strip"]["state"]["on"])
+    await plugin.screen_test()
+    assert shines("strip")
+    await plugin.screen_test(False)
+    await plugin.light("strip", "off")
+    await until(lambda: not plugin.lights["strip"]["state"]["on"])
+    await plugin.screen_follow("strip", "on")
+    assert shines("strip")
+    await plugin.screen_follow("strip", "off")
     plugin.config["screen_layout"] = {"parts": [{"light": "gone", "side": "left"}]}
     await fails(plugin.follow("all", "screen"), "place")
     polling.cancel()
@@ -483,6 +624,7 @@ async def main():
     corrected()
     places()
     await driver()
+    await radio()
     await told()
     await screen()
     print("lights ambient: ok")

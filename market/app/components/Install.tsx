@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type Break, advise } from "../../server/compat";
 import { date } from "../seo";
 import { Icon } from "./Icon";
+import { rich, t } from "../i18n";
 
 type Rel = { tag: string; version: string; dashhub: string; publishedAt: Date | string };
 const KEY = "dashhub-version";
@@ -45,15 +46,14 @@ export function CompatPanel({
 	if (!releases.length) return null;
 	return (
 		<section className="panel compat" aria-labelledby="compat-title">
-			<h2 id="compat-title">Works with your DashHub?</h2>
+			<h2 id="compat-title">{t("store.works_with_your_dashhub")}</h2>
 			{versions.length > 0 && (
 				<label className="field">
-					<span className="hint">Your DashHub version</span>
+					<span className="hint">{t("store.your_dashhub_version")}</span>
 					<select value={version} onChange={(e) => onPick(e.target.value)}>
 						{versions.map((v, i) => (
 							<option key={v} value={v}>
-								{v}
-								{i === 0 ? " (latest)" : ""}
+								{i === 0 ? t("store.version_latest", v) : v}
 							</option>
 						))}
 					</select>
@@ -62,9 +62,7 @@ export function CompatPanel({
 			{a.compatible ? (
 				<p className="ok">
 					<Icon name="check" />
-					<span>
-						Version {a.latest!.version} fits DashHub {version || a.latest!.dashhub}. It was built for {a.latest!.dashhub}.
-					</span>
+					<span>{t("store.version_fits_dashhub_it_was_built", a.latest!.version, version || a.latest!.dashhub, a.latest!.dashhub)}.</span>
 				</p>
 			) : (
 				<Warning advice={a} version={version} />
@@ -79,14 +77,18 @@ function Warning({ advice: a, version }: { advice: ReturnType<typeof useAdvice>;
 			<Icon name="alert" />
 			{a.needsUpdate ? (
 				<div>
-					The latest version ({a.latest!.version}) needs DashHub {a.latest!.dashhub} or later.{" "}
-					{a.recommended ? `Install version ${a.recommended.version} instead, or update DashHub first.` : "Update DashHub to install it."}
+					{t(
+						"store.the_latest_version_needs_dashhub_or",
+						a.latest!.version,
+						a.latest!.dashhub,
+						a.recommended ? t("store.install_version_instead_or_update_dashhub", a.recommended.version) : t("store.update_dashhub_to_install_it")
+					)}
 				</div>
 			) : (
 				<div>
-					The latest version ({a.latest!.version}) was built for DashHub {a.latest!.dashhub}, and the extension API changed between that and {version}
+					{t("store.the_latest_version_was_built_for", a.latest!.version, a.latest!.dashhub, version)}
 					{a.between.length ? ` (${a.between.map((b) => `${b.version}: ${b.summary}`).join(" ")})` : ""}.{" "}
-					{a.recommended ? `Install version ${a.recommended.version} instead, it fits your DashHub.` : "No version of this extension fits your DashHub yet."}
+					{a.recommended ? t("store.install_version_instead_it_fits_your", a.recommended.version) : t("store.no_version_of_this_extension_fits")}
 				</div>
 			)}
 		</div>
@@ -116,7 +118,7 @@ export function InstallButton({
 		return (
 			<button type="button" className="button primary" disabled>
 				<Icon name="forbid" />
-				Downloads paused
+				{t("store.downloads_paused")}
 			</button>
 		);
 	const open = () => {
@@ -127,31 +129,24 @@ export function InstallButton({
 		<>
 			<button type="button" className="button primary" onClick={open} data-track="install_click" data-track-extension={slug}>
 				<Icon name="download" />
-				Install
+				{t("store.install")}
 			</button>
 			<dialog ref={box} aria-labelledby="install-title">
-				<h2 id="install-title">Opening DashHub</h2>
-				<p>
-					DashHub should come to the front and ask you to confirm {title} {pick.version}. It installs into your extensions folder, and the extension loads after DashHub
-					restarts.
-				</p>
+				<h2 id="install-title">{t("store.opening_dashhub")}</h2>
+				<p>{t("store.dashhub_should_come_to_the_front", title, pick.version)}</p>
 				{!a.compatible && a.latest && <Warning advice={a} version={version} />}
-				<p>Nothing happened?</p>
+				<p>{t("store.nothing_happened")}</p>
 				<ol className="steps-list">
-					<li>Make sure DashHub 0.2.4 or later is running. Older versions don't know this link.</li>
-					<li>
-						In the editor, open <strong>Extensions</strong>, then <strong>Get from the marketplace</strong>, and type <code>{slug}</code>.
-					</li>
-					<li>
-						Or download the files and unzip the folder into the <code>extensions</code> folder of DashHub's data folder.
-					</li>
+					<li>{t("store.make_sure_dashhub_0_2_4")}</li>
+					<li>{rich("store.in_the_editor_open_extensions_then", [<strong key={0} />, <strong key={1} />, <code key={2}>{slug}</code>])}.</li>
+					<li>{rich("store.or_download_the_files_and_unzip", [<code key={0} />])}</li>
 				</ol>
 				<div className="actions">
 					<a className="btn" href={downloadUrl(slug, pick.tag)} data-track="download_zip" data-track-extension={slug}>
-						Download {pick.version} (.zip)
+						{t("store.download_zip", pick.version)}
 					</a>
 					<form method="dialog">
-						<button className="btn primary">Done</button>
+						<button className="btn primary">{t("store.done")}</button>
 					</form>
 				</div>
 			</dialog>

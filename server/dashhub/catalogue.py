@@ -254,6 +254,17 @@ SCREEN_OFF = {"hold": [{"do": "windows.sleep"}], "hint": "core.hold_to_sleep", "
 
 DAY_PAGES = (
     kit_page("home", "core.tpl_home", "core.tpl_home_hint", "home", lambda k: k.home()),
+    kit_page("my_apps", "core.tpl_my_apps", "core.tpl_my_apps_hint", "app", lambda k: k.my_apps()),
+    # At most six large tiles each: the pages of the simple profiles.
+    kit_page("calm_home", "core.tpl_calm_home", "core.tpl_calm_home_hint", "home", lambda k: k.calm_home()),
+    kit_page("calm_music", "core.tpl_calm_music", "core.tpl_calm_music_hint", "music", lambda k: k.calm_music()),
+    Template("calm_lyrics", "core.tpl_calm_lyrics", "core.tpl_calm_lyrics_hint", "type", (
+        tile("media.lyrics", 0, 0, 16, 8, style="fill", textSize="xl"), music(0, 8, 16, 2, "bar"))),
+    kit_page("calm_focus", "core.tpl_calm_focus", "core.tpl_calm_focus_hint", "timer", lambda k: k.calm_focus()),
+    Template("calm_play", "core.tpl_calm_play", "core.tpl_calm_play_hint", "gamepad", (
+        tile("games.library", 0, 0, 16, 6, count=8, layout="shelf"),
+        discord_mic(0, 6, 4, 4), discord_deafen(4, 6, 4, 4), clip_key(8, 6, 4, 4), volume(12, 6, 4, 4, design="rail", direction="v"),
+    ), primary="games"),
     Template("morning", "core.tpl_morning", "core.tpl_morning_hint", "sun", (
         tile("clock", 0, 0, 6, 4), tile("weather.hours", 6, 0, 10, 4),
         opt(tile("calendar.agenda", 0, 4, 5, 6), stack(0, 4, 5, 6, kid("weather.days", when("weather.city")), kid("notes.list"))),
@@ -1305,6 +1316,7 @@ class Pack:
     opens: str = ""  # says what switches to it by itself, {name} stands for the names in `front`
     front: tuple = ()
     extra: dict = None  # what else opens the profile by itself: trigger, when, hold, from, to
+    minimal: bool = False  # a few large tiles, and the bar out of the way
     games: tuple = ()  # how the names of games in a launcher start, when they point to it too
 
 
@@ -1347,7 +1359,13 @@ RACING_GAMES = ("f1 23", "f1 24", "f1 25", "forza", "assetto corsa", "iracing", 
 
 PACKS = (
     Pack("everyday", "core.pack_everyday", "core.pack_everyday_hint", "home", ("home", "sound", "pc_controls"),
-         ("morning", "at_a_glance", "weather", "agenda", "music", "radio", "news", "laptop", "screen_time", "big_clock", "nightstand", "browser")),
+         ("morning", "at_a_glance", "weather", "agenda", "music", "radio", "news", "laptop", "screen_time", "big_clock", "nightstand", "browser", "my_apps")),
+    Pack("calm", "core.pack_calm", "core.pack_calm_hint", "home", ("calm_home", "calm_music"),
+         ("my_apps", "calm_lyrics", "calm_focus", "calm_play", "weather", "big_clock"), minimal=True),
+    Pack("calm_music", "core.pack_calm_music", "core.pack_calm_music_hint", "music", ("calm_music", "calm_lyrics"),
+         ("spotify_library", "radio", "multiroom", "big_clock"), minimal=True),
+    Pack("calm_focus", "core.pack_calm_focus", "core.pack_calm_focus_hint", "leaf", ("calm_focus", "calm_home"), ("agenda", "tasks", "habits"), minimal=True),
+    Pack("calm_play", "core.pack_calm_play", "core.pack_calm_play_hint", "gamepad", ("calm_play", "calm_music"), ("game_library", "party", "clips"), minimal=True),
     # Steam only points to it. A shop window in front is not a game that runs.
     Pack("gamer", "core.pack_gamer", "core.pack_gamer_hint", "gamepad", ("game_hud", "game_library", "discord_voice"),
          ("match", "clips", "performance", "gaming_stats", "what_to_play", "party", "game_server", "mixer", "sound"),
@@ -1431,9 +1449,9 @@ HOMES = (("homeassistant", ("home_overview", "rooms", "climate")), ("googlehome"
 
 
 def first_pages(pack, ctx):
-    """The pages picked from the start in a profile. A smart home shows those the user has the devices for."""
+    """The pages picked from the start in a profile. A smart home shows those the user has the devices for, and the apps picked in the first setup go along."""
     ready = [t for pid, pages in HOMES if pid in ctx.ready for t in pages] if pack.id == "smart_home" else ()
-    return [t for t in list(dict.fromkeys(ready))[:4] or pack.pages if offered(BY_ID[t], ctx)]
+    return [*(t for t in list(dict.fromkeys(ready))[:4] or pack.pages if offered(BY_ID[t], ctx)), *(["my_apps"] if ctx.chosen and not pack.program else [])]
 
 
 def watched(pack):
@@ -1446,9 +1464,10 @@ def tags(template_id):
 
 
 class Context:
-    def __init__(self, host, apps=()):
+    def __init__(self, host, apps=(), chosen=()):
         self.host = host
         self.apps = list(apps)
+        self.chosen = list(chosen)
         self.ready = starters.available(host)
         self.state = host.state
         self.needs, self.declared, self.things = {}, {}, {}
@@ -1665,7 +1684,7 @@ def build(template, ctx):
         ctx = copy.copy(ctx)
         ctx.ready = ctx.ready | {template.primary}
     if template.kit:
-        widgets = [w for w in template.kit(starters.Kit(ctx.ready, ctx.state, ctx.apps)) if w]
+        widgets = [w for w in template.kit(starters.Kit(ctx.ready, ctx.state, ctx.apps, ctx.chosen)) if w]
     else:
         widgets = _slots(template, ctx)
     page = deck.page(ctx.label(template.name), template.icon, widgets)
@@ -1764,8 +1783,11 @@ def match(pack, ctx, detected, games=()):
     plugins = sum(1 for pid in pack.plugins if pid in ctx.ready and (ctx.host.plugins[pid].opt_in or pid in starters.NEEDS_CONFIG))
     if "sonar" in pack.plugins and sonar_runs(ctx):
         plugins += 1
+    plugins = min(plugins, 2)
+    picked = {app_name(a.get("process")) for a in ctx.apps if a["path"] in ctx.chosen}
+    plugins += 3 * bool(picked & {app_name(a) for a in pack.apps})
     # A program found on this PC says more than the number of extensions a profile can use, and a game says more than a program.
-    return min(plugins, 2) + (4 if owned(pack, games) else 2 * bool(detected & {app_name(a) for a in pack.apps}))
+    return plugins + (4 if owned(pack, games) else 2 * bool(detected & {app_name(a) for a in pack.apps}))
 
 
 def catalogue(ctx, detected=frozenset(), games=()):
@@ -1775,7 +1797,7 @@ def catalogue(ctx, detected=frozenset(), games=()):
     for pack in PACKS:
         out["profiles"].append({
             "id": pack.id, "name": ctx.label(pack.name), "description": ctx.label(pack.hint), "icon": pack.icon,
-            **({"program": True} if pack.program else {}),
+            **({"program": True} if pack.program else {}), **({"minimal": True} if pack.minimal else {}),
             **({"opens": {"text": i18n.t(pack.opens, name="{name}"), "names": [i18n.t(n) for n in pack.front]}} if pack.opens else {}),
             "pages": (first := first_pages(pack, ctx)), "more": [t for t in (*pack.pages, *pack.more) if t in ids and t not in first],
             "match": match(pack, ctx, detected, games), "found": owned(pack, games)[:3],

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 type Props = {
 	name: string;
@@ -23,21 +24,23 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 	const id = useId();
 	const room = max - urls.length - busy;
 
+	const full = () => (max === 1 ? t("store.only_one_picture_fits") : t("store.only_n_pictures_fit", max));
+
 	const send = async (files: File[]) => {
 		const list = files.slice(0, Math.max(0, room));
 		if (!list.length) return;
-		setErrors(files.length > list.length ? [`Only ${max === 1 ? "one picture" : `${max} pictures`} fit here.`] : []);
+		setErrors(files.length > list.length ? [full()] : []);
 		setBusy((b) => b + list.length);
 		for (const file of list) {
 			const body = new FormData();
 			body.set("image", file);
 			try {
 				const res = await fetch("/api/uploads", { method: "POST", body });
-				const out = (await res.json().catch(() => ({ error: `the site answered ${res.status}. Try again in a minute.` }))) as { url?: string; error?: string };
+				const out = (await res.json().catch(() => ({ error: t("store.the_site_answered_try_again_in", res.status) }))) as { url?: string; error?: string };
 				if (out.url) setUrls((u) => [...u, out.url!].slice(0, max));
-				else setErrors((e) => [...e, `${file.name}: ${out.error ?? "the upload failed."}`]);
+				else setErrors((e) => [...e, `${file.name}: ${out.error ?? t("store.the_upload_failed")}`]);
 			} catch {
-				setErrors((e) => [...e, `${file.name}: the connection dropped. Try again.`]);
+				setErrors((e) => [...e, t("store.the_connection_dropped", file.name)]);
 			} finally {
 				setBusy((b) => b - 1);
 			}
@@ -54,17 +57,17 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 				if (type) files.push(new File([await item.getType(type)], `pasted.${type.split("/")[1].replace("svg+xml", "svg")}`, { type }));
 			}
 			if (files.length) void send(files);
-			else setErrors(["There's no picture in the clipboard. Copy one first."]);
+			else setErrors([t("store.theres_no_picture_in_the_clipboard")]);
 		} catch {
-			setErrors(["The browser didn't share the clipboard. Click the upload box and press Ctrl+V instead."]);
+			setErrors([t("store.the_browser_didnt_share_the_clipboard")]);
 		}
 	};
 
 	const add = () => {
 		const url = link.trim();
 		if (!url) return;
-		if (!/^https:\/\//.test(url)) return setErrors(["A link starts with https://"]);
-		if (room < 1) return setErrors([`Only ${max === 1 ? "one picture" : `${max} pictures`} fit here.`]);
+		if (!/^https:\/\//.test(url)) return setErrors([t("store.a_link_starts_with_https")]);
+		if (room < 1) return setErrors([full()]);
 		setUrls((u) => [...u, url]);
 		setLink("");
 		setErrors([]);
@@ -92,15 +95,15 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 				{urls.map((url, i) => (
 					<li key={url} className="tile">
 						<img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" />
-						{!square && i === 0 && <span className="badge">Cover</span>}
+						{!square && i === 0 && <span className="badge">{t("store.cover")}</span>}
 						<div className="tools">
 							{!square && i > 0 && (
-								<button type="button" className="icon-btn" onClick={() => move(i, -1)} aria-label={`Move picture ${i + 1} earlier`}>
+								<button type="button" className="icon-btn" onClick={() => move(i, -1)} aria-label={t("store.move_picture_earlier", i + 1)}>
 									<Icon name="left" size={16} />
 								</button>
 							)}
 							{!square && i < urls.length - 1 && (
-								<button type="button" className="icon-btn" onClick={() => move(i, 1)} aria-label={`Move picture ${i + 1} later`}>
+								<button type="button" className="icon-btn" onClick={() => move(i, 1)} aria-label={t("store.move_picture_later", i + 1)}>
 									<Icon name="right" size={16} />
 								</button>
 							)}
@@ -108,15 +111,15 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 								type="button"
 								className="icon-btn"
 								onClick={() => setUrls((u) => u.filter((x) => x !== url))}
-								aria-label={square ? "Remove the logo" : `Remove picture ${i + 1}`}>
+								aria-label={square ? t("store.remove_the_logo") : t("store.remove_picture_n", i + 1)}>
 								<Icon name="trash" size={16} />
 							</button>
 						</div>
 					</li>
 				))}
 				{Array.from({ length: busy }, (_, i) => (
-					<li key={`busy-${i}`} className="tile loading" aria-label="Uploading">
-						<span>Uploading…</span>
+					<li key={`busy-${i}`} className="tile loading" aria-label={t("store.uploading")}>
+						<span>{t("store.uploading_2")}</span>
 					</li>
 				))}
 				{room > 0 && (
@@ -134,8 +137,8 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 						}}>
 						<button type="button" onClick={() => input.current?.click()}>
 							<Icon name="upload" />
-							<span>{square ? "Upload a logo" : "Upload pictures"}</span>
-							<small>drop or paste {square ? "it" : "them"} here. PNG, JPEG, WebP or GIF up to 10 MB, SVG up to 512 KB.</small>
+							<span>{square ? t("store.upload_a_logo") : t("store.upload_pictures")}</span>
+							<small>{t(square ? "store.drop_or_paste_it" : "store.drop_or_paste_them")}</small>
 						</button>
 						<input
 							ref={input}
@@ -154,7 +157,7 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 			{room > 0 && (
 				<div className="linkrow">
 					<label className="sr" htmlFor={`${id}-link`}>
-						Picture link
+						{t("store.picture_link")}
 					</label>
 					<input
 						id={`${id}-link`}
@@ -167,15 +170,15 @@ export function ImageField({ name, initial, max, square, describedBy, invalid, r
 								add();
 							}
 						}}
-						placeholder="Or paste a link from GitHub, GitLab or Imgur"
+						placeholder={t("store.or_paste_a_link_from_github")}
 						spellCheck={false}
 					/>
 					<button type="button" className="btn" onClick={add}>
-						Add
+						{t("store.add")}
 					</button>
 					<button type="button" className="btn" onClick={() => void pasteButton()}>
 						<Icon name="paste" size={16} />
-						Paste picture
+						{t("store.paste_picture")}
 					</button>
 				</div>
 			)}

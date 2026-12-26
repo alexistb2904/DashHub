@@ -1,91 +1,52 @@
+import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { api, appearance, deck, editingServer, say, state, type Action, type PluginInfo, type Sequence } from "../core/store";
+import { actionMeta, api, deck, editingServer, say, type Action, type PluginInfo, type Sequence } from "../core/store";
 import { Apis } from "./Apis";
 import { studioJump } from "./CommandPalette";
-import { zone } from "./drag";
-import { ago, DayChips, KeysField, TimeSelect, VariableSelect, varLabel } from "./Fields";
-import { ActionList, CondList, condsText, root, type Cond } from "./Logic";
-import { loadServerActions, machineLabel, machineOf, myPc, onServer, pcName, pcOf, serverZone } from "./machines";
-import { dialog, mutate, saving, tilesOf, uid } from "./model";
-import { Palette, type PaletteItem } from "./Palette";
+import { ago, Duration, InMacro, RemoteList, TemplateInput } from "./Fields";
+import { ActionList, CondList, root, UntilFields, untilConds, untilKind, type UntilKind } from "./Logic";
+import { machineLabel, machineOf, myPc, onServer, pcName, pcOf } from "./machines";
+import { dialog, mutate, saving, uid } from "./model";
+import { Palette } from "./Palette";
 import { ProfilesBody } from "./Profiles";
 import { Sequences } from "./Sequences";
 import { blocking, CATEGORIES, TEMPLATES, usesOf, type Category, type Template } from "./templates";
+import {
+	autoName,
+	describe,
+	freshTrigger,
+	isReady,
+	nextTime,
+	Recap,
+	startsOf,
+	TriggerBox,
+	TriggerCards,
+	triggerIcon,
+	visionSource,
+	whenText,
+	type Automation,
+	type Card,
+	type Repeat,
+	type Tell,
+} from "./Triggers";
 import { Modal, Select, Switch, Toast } from "./ui";
 import { VisionSourceContent } from "./Vision";
-import { describeVision, type VisionRole, type VisionSource } from "./VisionAutomation";
+import { describeVision, type VisionRole } from "./VisionAutomation";
 import { Webhooks } from "./Webhooks";
 import { WidgetSetup } from "./WidgetSetup";
 
-type Kind = "time" | "interval" | "when" | "change" | "timer" | "keys" | "click" | "start" | "vision";
-type Trigger = {
-	kind: Kind;
-	at?: string;
-	days?: number[];
-	every?: number;
-	conds?: Cond[];
-	join?: "and" | "or";
-	hold?: number;
-	path?: string;
-	timer?: string;
-	keys?: string;
-	button?: string;
-	count?: number;
-} & Partial<Omit<VisionSource, "kind">>;
-export type Automation = {
-	id: string;
-	name: string;
-	enabled: boolean;
-	trigger: Trigger;
-	actions: Action[];
-	only?: { conds: Cond[]; join?: "and" | "or" };
-	cooldown?: number;
-	review?: boolean;
-};
-type Run = { id: string; name: string; at: number; ms: number; source: "trigger" | "manual"; errors: string[] };
+export type { Automation } from "./Triggers";
+type Run = { id: string; name: string; at: number; ms: number; source: "trigger" | "manual"; errors: string[]; times?: number };
 export type Activity = { runs: Run[]; running: string[] };
 type Tab = "automations" | "sequences" | "apis" | "webhooks" | "profiles" | "templates" | "history";
 
 export const studioStart: { tab: Tab } = { tab: "automations" };
 
-const KINDS: { kind: Kind; icon: string; name: string; hint: string }[] = [
-	{ kind: "time", icon: "clock", name: "automate.kind_time", hint: "automate.kind_time_hint" },
-	{ kind: "interval", icon: "timer", name: "automate.kind_interval", hint: "automate.kind_interval_hint" },
-	{ kind: "when", icon: "branch", name: "automate.kind_when", hint: "automate.kind_when_hint" },
-	{ kind: "change", icon: "pulse", name: "automate.kind_change", hint: "automate.kind_change_hint" },
-	{ kind: "timer", icon: "bell", name: "automate.kind_timer", hint: "automate.kind_timer_hint" },
-	{ kind: "keys", icon: "keyboard", name: "automate.kind_keys", hint: "automate.kind_keys_hint" },
-	{ kind: "click", icon: "mouse", name: "automate.kind_click", hint: "automate.kind_click_hint" },
-	{ kind: "vision", icon: "eye", name: "vision.automation_trigger", hint: "vision.pick_trigger_hint" },
-	{ kind: "start", icon: "power", name: "automate.kind_start", hint: "automate.kind_start_hint" },
-];
-const BUTTONS = ["left", "right", "middle", "back", "forward"];
-// The order browsers number them in, which is what the detect button reads.
-const BY_BROWSER = ["left", "middle", "right", "back", "forward"];
-const buttonName = (b: string) => (BUTTONS.includes(b) ? t(`automate.click_${b}`) : t("automate.click_button", { n: b.replace(/\D/g, "") }));
-const buttonOptions = () =>
-	[...BUTTONS, ...(appearance.value?.os === "Windows" ? [] : Array.from({ length: 11 }, (_, i) => `button${i + 6}`))].map((b) => ({ value: b, label: buttonName(b) }));
-const HELD = ["ctrl", "shift", "alt", /Mac/.test(navigator.platform) ? "cmd" : "win"];
-const heldOf = (tr: Trigger) => (tr.keys ?? "").split("+").filter((k) => HELD.includes(k));
-const pressText = (tr: Trigger) =>
-	[...(tr.kind === "click" ? [...heldOf(tr), buttonName(tr.button ?? "middle")] : (tr.keys ?? "").split("+").filter(Boolean))].join(" + ") +
-	((tr.count ?? 1) > 1 ? ` × ${tr.count}` : "");
-const withKind = (tr: Trigger, kind: Kind): Partial<Trigger> => ({
-	kind,
-	...(kind === "interval" && !tr.every ? { every: 30 } : {}),
-	...(kind === "click" && tr.kind !== "click" ? { button: "middle", count: 3, keys: "" } : {}),
-	...(kind === "keys" && tr.kind !== "keys" ? { count: 1, keys: "" } : {}),
-});
-const triggerItems = (): PaletteItem[] =>
-	kindsHere()
-		.filter((k) => k.kind !== "vision")
-		.map((k) => ({ id: k.kind, label: t(k.name), icon: k.icon, kind: "trigger" }));
-// A server has no keyboard, mouse or screen of its own: those triggers belong to a PC.
-const SESSION_KINDS: Kind[] = ["keys", "click", "vision"];
-const kindsHere = () => (onServer() ? KINDS.filter((k) => !SESSION_KINDS.includes(k.kind)) : KINDS);
+/** The guided creation: which automation it is about and the step on screen. Without an id, it asks what starts a new one. */
+export const guide = signal<{ id?: string; step: number; vision?: boolean; actions?: Action[] } | null>(null);
 
 function targetsOf(actions: unknown): string[] {
 	const found = new Set<string>();
@@ -138,9 +99,6 @@ function Where({ a }: { a: Automation }) {
 	);
 }
 
-const kindIcon = (k: Kind) => KINDS.find((x) => x.kind === k)?.icon ?? "bolt";
-const visionSource = (tr: Trigger) => (tr.kind === "vision" && tr.spec && tr.comparison && tr.aspect ? (tr as VisionSource) : undefined);
-
 const VISION_RUN_TEXT: Record<string, string> = {
 	vision_reconfigure: "vision.run_vision_reconfigure",
 	vision_read_unavailable: "vision.run_vision_read_unavailable",
@@ -151,42 +109,8 @@ const VISION_RUN_TEXT: Record<string, string> = {
 };
 const runError = (error: string) => (VISION_RUN_TEXT[error] ? t(VISION_RUN_TEXT[error]) : error);
 
-const dayName = (d: number, style: "long" | "narrow") => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: style });
-const timerWidgets = () =>
-	(deck.value?.pages ?? []).flatMap((p) =>
-		tilesOf(p)
-			.filter((w) => w.type === "timer" && w.mode !== "up")
-			.map((w) => ({ value: w.id, label: `${w.label || t("hub.timer")} · ${p.name}` }))
-	);
 const list = (): Automation[] => (deck.value?.automations as Automation[]) ?? [];
 const save = (next: Automation[]) => mutate((d) => (d.automations = next));
-
-function nextTime(tr: Trigger): Date | null {
-	const m = /^(\d{1,2}):(\d{2})$/.exec(tr.at ?? "");
-	if (!m) return null;
-	const now = new Date();
-	for (let i = 0; i < 8; i++) {
-		const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, +m[1], +m[2]);
-		if (d > now && (!tr.days?.length || tr.days.includes(d.getDay() || 7))) return d;
-	}
-	return null;
-}
-
-function describe(a: Automation): string {
-	const tr = a.trigger;
-	if (tr.kind === "start") return t("logic.when_dashhub_starts");
-	if (tr.kind === "vision") return describeVision(visionSource(tr));
-	if (tr.kind === "keys" || tr.kind === "click") return pressText(tr) || t("editor.no_key_yet");
-	if (tr.kind === "interval") return t("automate.every_n_minutes", { n: tr.every ?? 15 });
-	if (tr.kind === "timer")
-		return tr.timer ? t("automate.when_name_ends", { name: timerWidgets().find((o) => o.value === tr.timer)?.label ?? tr.timer }) : t("automate.when_any_timer_ends");
-	if (tr.kind === "change") return tr.path ? t("automate.when_path_changes", { path: varLabel(tr.path) }) : t("automate.pick_a_value");
-	if (tr.kind === "when") {
-		return condsText(tr.conds ?? [], tr.join) || t("logic.condition_to_pick_2");
-	}
-	const days = tr.days?.length && tr.days.length < 7 ? tr.days.map((d) => dayName(d, "long")).join(", ") : t("logic.every_day");
-	return t("logic.at_time_days", { time: tr.at || "--:--", days });
-}
 
 function useActivity() {
 	const [activity, setActivity] = useState<Activity>({ runs: [], running: [] });
@@ -222,238 +146,253 @@ export function Step({ icon, title, hint, children, aside }: { icon: string; tit
 	);
 }
 
-function ButtonField({ value, set }: { value: string; set: (button: string) => void }) {
-	const [listening, setListening] = useState(false);
-	useEffect(() => {
-		if (!listening) return;
-		const quiet = (e: Event) => {
-			e.preventDefault();
-			e.stopPropagation();
-		};
-		const down = (e: MouseEvent) => {
-			quiet(e);
-			if (BY_BROWSER[e.button]) set(BY_BROWSER[e.button]);
-		};
-		// Listening ends after the release, so a side button does not also go back a page.
-		const up = (e: Event) => {
-			quiet(e);
-			setTimeout(() => setListening(false));
-		};
-		const others = ["click", "auxclick", "contextmenu"];
-		window.addEventListener("mousedown", down, true);
-		window.addEventListener("mouseup", up, true);
-		others.forEach((name) => window.addEventListener(name, quiet, true));
-		return () => {
-			window.removeEventListener("mousedown", down, true);
-			window.removeEventListener("mouseup", up, true);
-			others.forEach((name) => window.removeEventListener(name, quiet, true));
-		};
-	}, [listening]);
-	return (
-		<div class="act-inline">
-			<Select value={value} options={buttonOptions()} onChange={set} />
-			<button type="button" class={`btn${listening ? " primary" : ""}`} aria-pressed={listening} onClick={() => setListening(true)}>
-				<Icon name="mouse" size={14} />
-				{t(listening ? "automate.press_the_button" : "automate.detect_the_button")}
-			</button>
-		</div>
-	);
-}
+type Edit = (a: Automation) => void;
 
-function clockHint() {
-	if (!onServer()) return t("logic.the_pcs_time_24_hour_clock");
-	if (editingServer) loadServerActions();
-	const clock = editingServer ? (serverZone.value ?? undefined) : (state.value.clock as { zone?: string; utc?: string } | undefined);
-	const zone = [clock?.zone, clock?.utc].filter((x, i, all) => x && all.indexOf(x) === i).join(", ");
-	return zone ? t("automate.server_time_zone", { zone }) : t("automate.server_time");
-}
-
-function TriggerStep({ tr, onChange, onVision }: { tr: Trigger; onChange: (p: Partial<Trigger>) => void; onVision: () => void }) {
-	const [changing, setChanging] = useState(false);
-	const kinds = kindsHere();
-	const shown = changing || !kinds.some((k) => k.kind === tr.kind) ? kinds : kinds.filter((k) => k.kind === tr.kind);
-	return (
-		<Step
-			icon={kindIcon(tr.kind)}
-			title={t("automate.step_when")}
-			aside={
-				changing ? undefined : (
-					<button type="button" class="btn small ghost" aria-expanded={false} onClick={() => setChanging(true)}>
-						<Icon name="refresh" size={14} />
-						{t("automate.change_trigger")}
-					</button>
-				)
-			}>
-			<div
-				class={`kinds${shown.length === 1 ? " one" : ""}`}
-				role="radiogroup"
-				aria-label={t("logic.trigger")}
-				ref={zone({
-					accepts: (c) => c.kind === "trigger",
-					drop: (c) => {
-						if (c.kind === "trigger") onChange(withKind(tr, c.id as Kind));
-					},
-				})}>
-				{shown.map(({ kind, icon, name, hint }) => (
-					<button
-						type="button"
-						key={kind}
-						role="radio"
-						aria-checked={tr.kind === kind}
-						class={`kind choice${tr.kind === kind ? " on" : ""}`}
-						onClick={() => {
-							setChanging(false);
-							if (kind === "vision") onVision();
-							else onChange(withKind(tr, kind));
-						}}>
-						<Icon name={icon} size={18} />
-						<span class="kind-name">{t(name)}</span>
-						<span class="kind-hint">{t(onServer() && kind === "start" ? "automate.kind_start_hint_server" : hint)}</span>
-					</button>
-				))}
+function useVision(a: Automation, onChange: Edit, first?: VisionRole) {
+	const [edit, setEdit] = useState<{ role: VisionRole; index?: number } | undefined>(first && { role: first });
+	const modal = edit && (
+		<Modal wide title={t(edit.role === "trigger" ? "vision.source_trigger_title" : "vision.source_condition_title")} onClose={() => setEdit(undefined)}>
+			<div class="vision-automation-modal">
+				<VisionSourceContent
+					id={a.id}
+					role={edit.role}
+					initial={edit.role === "trigger" ? visionSource(a.trigger) : a.only?.conds[edit.index ?? -1]?.vision}
+					onSave={(probe) => {
+						if (edit.role === "trigger") {
+							onChange({ ...a, enabled: false, review: true, trigger: probe });
+						} else {
+							const conds = (a.only?.conds ?? []).map(({ link: _, ...c }) => c);
+							const index = edit.index ?? conds.length;
+							conds[index] = { path: "", op: "true", vision: probe };
+							onChange({ ...a, enabled: false, review: true, only: { conds, join: a.only?.join ?? "and" } });
+						}
+						setEdit(undefined);
+						say(t("vision.source_added_paused"));
+					}}
+				/>
 			</div>
-			{tr.kind === "vision" && (
-				<button type="button" class="btn" onClick={onVision}>
-					<Icon name="eye" size={16} />
-					{describeVision(visionSource(tr))}
-					<Icon name="chevron-right" size={14} />
+		</Modal>
+	);
+	return { open: setEdit, modal };
+}
+type Vision = ReturnType<typeof useVision>;
+
+function WhenStep({ a, onChange, vision }: { a: Automation; onChange: Edit; vision: Vision }) {
+	const [adding, setAdding] = useState(false);
+	const also = a.also ?? [];
+	const setAlso = (next: typeof also) => onChange({ ...a, also: next.length ? next : undefined });
+	return (
+		<Step icon={triggerIcon(a.trigger)} title={t("automate.step_when")}>
+			<TriggerBox tr={a.trigger} vision={!onServer()} onChange={(trigger) => onChange({ ...a, trigger })} onVision={() => vision.open({ role: "trigger" })} />
+			{also.map((tr, i) => (
+				<div key={i} class="trigger-also">
+					<span class="cond-join or static">{t("logic.or")}</span>
+					<TriggerBox tr={tr} onChange={(next) => setAlso(also.map((x, k) => (k === i ? next : x)))} onRemove={() => setAlso(also.filter((_, k) => k !== i))} />
+				</div>
+			))}
+			{adding ? (
+				<div class="trigger-also">
+					<span class="cond-join or static">{t("logic.or")}</span>
+					<TriggerCards
+						onPick={(card) => {
+							setAlso([...also, freshTrigger(card)]);
+							setAdding(false);
+						}}
+					/>
+					<button type="button" class="btn small ghost" onClick={() => setAdding(false)}>
+						{t("profiles.cancel")}
+					</button>
+				</div>
+			) : (
+				<button type="button" class="btn dashed small trigger-add" onClick={() => setAdding(true)}>
+					<Icon name="plus" size={14} />
+					{t("automate.another_trigger")}
 				</button>
 			)}
-			{tr.kind === "time" && (
-				<div class="auto-time">
-					<div class="field">
-						<span class="label">{t("logic.time")}</span>
-						<TimeSelect value={tr.at ?? ""} label={t("logic.time")} onChange={(at) => onChange({ at })} />
-					</div>
-					<div class="field">
-						<span class="label">{t("logic.days")}</span>
-						<DayChips days={tr.days} onChange={(days) => onChange({ days })} />
-						<span class="hint">{clockHint()}</span>
-					</div>
-				</div>
-			)}
-			{tr.kind === "interval" && (
-				<label class="act-inline">
-					<span>{t("automate.every")}</span>
-					<input
-						type="number"
-						min={1}
-						max={1440}
-						value={tr.every ?? 30}
-						aria-label={t("automate.minutes")}
-						onInput={(e) => onChange({ every: Math.min(1440, Math.max(1, Number(e.currentTarget.value) || 1)) })}
-					/>
-					<span>{t("automate.minutes")}</span>
-				</label>
-			)}
-			{tr.kind === "when" && (
-				<>
-					<CondList conds={tr.conds?.length ? tr.conds : [{ path: "", op: "true" }]} join={tr.join} onChange={(conds, join) => onChange({ conds, join })} />
-					<label class="act-inline">
-						<span>{t("automate.and_it_stays_true_for")}</span>
-						<input
-							type="number"
-							min={0}
-							max={3600}
-							value={tr.hold ?? 0}
-							aria-label={t("automate.seconds")}
-							onInput={(e) => onChange({ hold: Math.min(3600, Math.max(0, Number(e.currentTarget.value) || 0)) })}
-						/>
-						<span>{t("automate.seconds")}</span>
-					</label>
-					<span class="hint">{t("logic.it_runs_the_moment_the_condition")}</span>
-				</>
-			)}
-			{tr.kind === "change" && (
-				<>
-					<VariableSelect value={tr.path ?? ""} onChange={(path) => onChange({ path })} />
-					<span class="hint">{t("automate.change_hint")}</span>
-				</>
-			)}
-			{tr.kind === "timer" && (
-				<>
-					<Select value={tr.timer ?? ""} options={[{ value: "", label: t("automate.any_timer") }, ...timerWidgets()]} onChange={(timer) => onChange({ timer })} />
-					<span class="hint">{t("automate.timer_hint")}</span>
-				</>
-			)}
-			{tr.kind === "keys" && <KeysField id="auto-keys" value={tr.keys ?? ""} set={(keys) => onChange({ keys })} />}
-			{tr.kind === "click" && (
-				<div class="auto-time">
-					<div class="field">
-						<span class="label">{t("automate.mouse_button")}</span>
-						<ButtonField value={tr.button ?? "middle"} set={(button) => onChange({ button })} />
-					</div>
-					<div class="field">
-						<span class="label">{t("automate.while_holding")}</span>
-						<span class="chips">
-							{HELD.map((k) => {
-								const on = heldOf(tr).includes(k);
-								return (
-									<button
-										type="button"
-										key={k}
-										class={`chip${on ? " on" : ""}`}
-										aria-pressed={on}
-										onClick={() => onChange({ keys: HELD.filter((x) => (x === k ? !on : heldOf(tr).includes(x))).join("+") })}>
-										{k}
-									</button>
-								);
-							})}
-						</span>
-					</div>
-				</div>
-			)}
-			{(tr.kind === "keys" || tr.kind === "click") && (
-				<>
-					<label class="act-inline">
-						<span>{t("automate.times_in_a_row")}</span>
-						<input
-							type="number"
-							min={1}
-							max={9}
-							value={tr.count ?? 1}
-							onInput={(e) => onChange({ count: Math.min(9, Math.max(1, Math.round(Number(e.currentTarget.value)) || 1)) })}
-						/>
-					</label>
-					<span class="hint">{t(tr.kind === "keys" ? "automate.keys_hint" : "automate.click_hint")}</span>
-				</>
-			)}
-			{tr.kind === "start" && <span class="hint">{t(onServer() ? "automate.start_hint_server" : "logic.once_the_extensions_are_ready_a")}</span>}
 		</Step>
 	);
 }
 
-function Flow({
-	a,
-	run,
-	last,
-	onChange,
-	onRemove,
-	onDuplicate,
-	onRan,
-}: {
+function LimitStep({ a, onChange, vision }: { a: Automation; onChange: Edit; vision: Vision }) {
+	return (
+		<Step
+			icon="funnel"
+			title={t("automate.step_only_if")}
+			hint={a.only?.conds.length ? undefined : t("automate.only_if_hint")}
+			aside={
+				a.only?.conds.length ? (
+					<button type="button" class="mini" aria-label={t("automate.remove_the_filter")} title={t("automate.remove_the_filter")} onClick={() => onChange({ ...a, only: undefined })}>
+						<Icon name="x" size={14} />
+					</button>
+				) : undefined
+			}>
+			<CondList
+				optional
+				conds={a.only?.conds ?? []}
+				join={a.only?.join}
+				onChange={(conds, join) => onChange({ ...a, only: conds.length ? { conds, join } : undefined })}
+				onVision={onServer() ? undefined : () => vision.open({ role: "condition" })}
+				onEditVision={(index) => (
+					<button type="button" class="btn" onClick={() => vision.open({ role: "condition", index })}>
+						<Icon name="eye" size={14} />
+						{describeVision(a.only?.conds[index].vision)}
+						<Icon name="chevron-right" size={14} />
+					</button>
+				)}
+			/>
+		</Step>
+	);
+}
+
+const DoStep = ({ a, onChange }: { a: Automation; onChange: Edit }) => (
+	<Step icon="bolt" title={t("automate.step_then")}>
+		<ActionList actions={a.actions} onChange={(actions) => onChange({ ...a, actions })} />
+	</Step>
+);
+
+type Mode = "once" | "again" | "held" | UntilKind;
+const MODES: { id: Mode; icon: string }[] = [
+	{ id: "once", icon: "check" },
+	{ id: "again", icon: "repeat" },
+	{ id: "held", icon: "keyboard" },
+	{ id: "times", icon: "list" },
+	{ id: "for", icon: "timer" },
+	{ id: "cond", icon: "branch" },
+];
+
+function RepeatStep({ a, onChange }: { a: Automation; onChange: Edit }) {
+	const r = a.repeat;
+	const mode: Mode = !r ? "once" : r.mode === "until" ? untilKind(r.conds) : r.mode;
+	const pressed = startsOf(a).some((tr) => tr.kind === "keys" || tr.kind === "click");
+	const set = (next?: Repeat) => onChange({ ...a, repeat: next });
+	const pick = (m: Mode) => {
+		if (m === mode) return;
+		const pause = r?.pause ?? 1;
+		if (m === "once") set(undefined);
+		else if (m === "again" || m === "held") set({ mode: m, pause });
+		else set({ mode: "until", pause, conds: untilConds(m), join: "and" });
+	};
+	return (
+		<Step icon="repeat" title={t("automate.step_repeat")}>
+			<div class="kinds modes" role="radiogroup" aria-label={t("automate.step_repeat")}>
+				{MODES.filter((m) => m.id !== "held" || pressed || mode === "held").map((m) => (
+					<button type="button" key={m.id} role="radio" data-mode={m.id} aria-checked={mode === m.id} class={`kind${mode === m.id ? " on" : ""}`} onClick={() => pick(m.id)}>
+						<Icon name={m.icon} size={16} />
+						<span class="kind-name">{t(`automate.repeat_${m.id}`)}</span>
+					</button>
+				))}
+			</div>
+			{r?.mode === "until" && (
+				<UntilFields key={mode} conds={r.conds ?? []} join={r.join} onChange={(conds, join) => set({ ...r, conds: conds.length ? conds : untilConds("cond"), join })} />
+			)}
+			{r && (
+				<>
+					<div class="act-inline">
+						<span>{t("automate.repeat_pause")}</span>
+						<Duration value={r.pause ?? 0} max={3600} label={t("automate.repeat_pause")} onChange={(pause) => set({ ...r, pause })} />
+					</div>
+					<span class="hint">{t(mode === "held" ? "automate.repeat_held_hint" : "automate.repeat_stop_hint")}</span>
+				</>
+			)}
+		</Step>
+	);
+}
+
+function TellFields({ a, onChange }: { a: Automation; onChange: Edit }) {
+	const tell = a.tell ?? {};
+	const set = (p: Partial<Tell>) => {
+		const next = { ...tell, ...p };
+		onChange({ ...a, tell: next.screens || next.pc ? next : undefined });
+	};
+	const places = actionMeta.value.get("flow.desktop_message")?.fields.find((f) => f.key === "position")?.choices ?? [];
+	return (
+		<div class="tell">
+			<div class="field inline">
+				<span class="label">{t("automate.tell_screens")}</span>
+				<Switch checked={!!tell.screens} label={t("automate.tell_screens")} onChange={(screens) => set({ screens })} />
+			</div>
+			{tell.screens && (
+				<>
+					<RemoteList
+						field={{ key: "ips", label: t("automate.tell_screens"), kind: "remote", url: "/api/admin/screens" }}
+						value={tell.ips ?? []}
+						values={{}}
+						set={(ips) => set({ ips })}
+					/>
+					{!tell.ips?.length && <span class="hint">{t("automate.tell_every_screen")}</span>}
+				</>
+			)}
+			{!onServer() && (
+				<div class="field inline">
+					<span class="label">{t("automate.tell_pc")}</span>
+					<Switch checked={!!tell.pc} label={t("automate.tell_pc")} onChange={(on) => set({ pc: on ? "toast" : "" })} />
+				</div>
+			)}
+			{tell.pc && (
+				<Select
+					value={tell.pc}
+					label={t("automate.tell_pc")}
+					options={[
+						{ value: "toast", label: t("automate.tell_toast"), icon: "bell" },
+						...places.map(([value, label]) => ({ value: String(value), label, icon: "window", group: t("automate.tell_message") })),
+					]}
+					onChange={(pc) => set({ pc })}
+				/>
+			)}
+			{(tell.screens || tell.pc) && <TemplateInput value={tell.text ?? ""} label={t("automate.tell_text")} set={(text) => set({ text: text || undefined })} />}
+		</div>
+	);
+}
+
+const OptionsStep = ({ a, onChange }: { a: Automation; onChange: Edit }) => (
+	<Step icon="settings" title={t("automate.step_options")}>
+		<TellFields a={a} onChange={onChange} />
+		<div class="act-inline">
+			<span>{t("automate.at_most_once_every")}</span>
+			<Duration value={a.cooldown ?? 0} label={t("automate.at_most_once_every")} onChange={(cooldown) => onChange({ ...a, cooldown: cooldown || undefined })} />
+		</div>
+		<span class="hint">{t("automate.options_hint")}</span>
+	</Step>
+);
+
+function RunButton({ a, run, onRan }: { a: Automation; run: boolean; onRan: () => void }) {
+	const start = async () => {
+		const out = await api("POST", `/api/admin/automation/${a.id}/run`).catch((e) => ({ errors: [e.message] }));
+		const error = out.errors?.[0];
+		const mine = myPc();
+		const ran = out.started
+			? t("automate.loop_started")
+			: onServer()
+				? t("automate.ran_by_server")
+				: mine
+					? t("automate.ran_on_name", { name: pcName(mine) })
+					: t("automate.ran_on_the_pc");
+		say(error ? runError(error) : VISION_RUN_TEXT[out.skipped] ? t(VISION_RUN_TEXT[out.skipped]) : ran);
+		onRan();
+	};
+	const stop = () => api("POST", `/api/admin/automation/${a.id}/stop`).then(onRan, (e) => say(e.message));
+	return (
+		<button type="button" class="btn" onClick={() => void (run ? stop() : start())}>
+			<Icon name={run ? "stop" : "play"} size={14} />
+			{t(run ? "automate.stop" : "automate.run_now")}
+		</button>
+	);
+}
+
+function Flow({ a, run, last, onChange, onRemove, onDuplicate, onRan }: {
 	a: Automation;
 	run: boolean;
 	last?: Run;
-	onChange: (a: Automation) => void;
+	onChange: Edit;
 	onRemove: () => void;
 	onDuplicate: () => void;
 	onRan: () => void;
 }) {
 	const [confirm, setConfirm] = useState(false);
-	const tr = a.trigger;
-	const [editVision, setEditVision] = useState<{ role: VisionRole; index?: number }>();
-	const next = a.enabled && tr.kind === "time" ? nextTime(tr) : null;
-	const runNow = async () => {
-		const out = await api("POST", `/api/admin/automation/${a.id}/run`).catch((e) => ({ errors: [e.message] }));
-		const error = out.errors?.[0];
-		const mine = myPc();
-		const ran = onServer() ? t("automate.ran_by_server") : mine ? t("automate.ran_on_name", { name: pcName(mine) }) : t("automate.ran_on_the_pc");
-		say(error ? runError(error) : VISION_RUN_TEXT[out.skipped] ? t(VISION_RUN_TEXT[out.skipped]) : ran);
-		onRan();
-	};
+	const vision = useVision(a, onChange);
+	const next = a.enabled ? nextTime(a) : undefined;
 	return (
-		<div class="flow" key={a.id}>
+		<div class="flow">
 			<header class="flow-head">
 				<input class="auto-name" value={a.name} aria-label={t("logic.automation_name")} onInput={(e) => onChange({ ...a, name: e.currentTarget.value })} />
 				<Switch checked={a.enabled} label={t("logic.automation_on")} onChange={(enabled) => onChange({ ...a, enabled, review: enabled ? undefined : a.review })} />
@@ -473,9 +412,7 @@ function Flow({
 					) : (
 						<>
 							<span class="dot on" />
-							{next
-								? t("automate.next_run", { when: next.toLocaleString(locale(), { weekday: "long", hour: "2-digit", minute: "2-digit" }) })
-								: t("automate.listening")}
+							{next ? t("automate.next_run", { when: whenText(next) }) : t("automate.listening")}
 						</>
 					)}
 					{last && (
@@ -484,10 +421,7 @@ function Flow({
 						</span>
 					)}
 				</p>
-				<button type="button" class="btn" onClick={() => void runNow()}>
-					<Icon name="play" size={14} />
-					{t("automate.run_now")}
-				</button>
+				<RunButton a={a} run={run} onRan={onRan} />
 				<button type="button" class="mini" aria-label={t("editor.duplicate")} title={t("editor.duplicate")} onClick={onDuplicate}>
 					<Icon name="copy" size={16} />
 				</button>
@@ -504,136 +438,195 @@ function Flow({
 			</div>
 			{last?.errors.length ? <p class="flow-error">{runError(last.errors[0])}</p> : null}
 			<Where a={a} />
-
 			<div class="flow-steps">
-				<TriggerStep
-					tr={tr}
-					onVision={() => setEditVision({ role: "trigger" })}
-					onChange={(p) => {
-						const base = tr.kind === "vision" && p.kind && p.kind !== "vision" ? { kind: p.kind } : tr;
-						onChange({ ...a, trigger: { ...base, ...p } });
-					}}
-				/>
-				<Step
-					icon="eye"
-					title={t("automate.step_only_if")}
-					hint={a.only?.conds.length ? undefined : t("automate.only_if_hint")}
-					aside={
-						a.only?.conds.length ? (
-							<button
-								type="button"
-								class="mini"
-								aria-label={t("automate.remove_the_filter")}
-								title={t("automate.remove_the_filter")}
-								onClick={() => onChange({ ...a, only: undefined })}>
-								<Icon name="x" size={14} />
-							</button>
-						) : undefined
-					}>
-					<CondList
-						conds={a.only?.conds ?? []}
-						join={a.only?.join}
-						onChange={(conds, join) => onChange({ ...a, only: conds.length ? { conds, join } : undefined })}
-						onVision={onServer() ? undefined : () => setEditVision({ role: "condition" })}
-						onEditVision={(index) => (
-							<button type="button" class="btn" onClick={() => setEditVision({ role: "condition", index })}>
-								<Icon name="eye" size={14} />
-								{describeVision(a.only?.conds[index].vision)}
-								<Icon name="chevron-right" size={14} />
-							</button>
-						)}
-					/>
-				</Step>
-				<Step icon="bolt" title={t("automate.step_then")}>
-					<ActionList actions={a.actions} onChange={(actions) => onChange({ ...a, actions })} />
-				</Step>
-				<Step icon="settings" title={t("automate.step_options")}>
-					<label class="act-inline">
-						<span>{t("automate.at_most_once_every")}</span>
-						<input
-							type="number"
-							min={0}
-							max={86400}
-							value={a.cooldown ?? 0}
-							aria-label={t("automate.seconds")}
-							onInput={(e) => onChange({ ...a, cooldown: Math.min(86400, Math.max(0, Number(e.currentTarget.value) || 0)) || undefined })}
-						/>
-						<span>{t("automate.seconds")}</span>
-					</label>
-					<span class="hint">{t("automate.options_hint")}</span>
-				</Step>
+				<WhenStep a={a} onChange={onChange} vision={vision} />
+				<LimitStep a={a} onChange={onChange} vision={vision} />
+				<DoStep a={a} onChange={onChange} />
+				<RepeatStep a={a} onChange={onChange} />
+				<OptionsStep a={a} onChange={onChange} />
 			</div>
-			{editVision && (
-				<Modal wide title={t(editVision.role === "trigger" ? "vision.source_trigger_title" : "vision.source_condition_title")} onClose={() => setEditVision(undefined)}>
-					<div class="vision-automation-modal">
-						<VisionSourceContent
-							id={a.id}
-							role={editVision.role}
-							initial={editVision.role === "trigger" ? visionSource(tr) : a.only?.conds[editVision.index ?? -1]?.vision}
-							onSave={(probe) => {
-								if (editVision.role === "trigger") {
-									onChange({ ...a, enabled: false, review: true, trigger: probe });
-								} else {
-									const conds = (a.only?.conds ?? []).map(({ link: _, ...c }) => c);
-									const index = editVision.index ?? conds.length;
-									conds[index] = { path: "", op: "true", vision: probe };
-									onChange({ ...a, enabled: false, review: true, only: { conds, join: a.only?.join ?? "and" } });
-								}
-								setEditVision(undefined);
-								say(t("vision.source_added_paused"));
-							}}
-						/>
-					</div>
-				</Modal>
-			)}
+			{vision.modal}
 		</div>
 	);
 }
 
-function AutomationsTab({
-	activity,
-	reload,
-	pick,
-	setPick,
-	onTemplates,
-}: {
+const STEPS = ["when", "do", "finish"] as const;
+
+function Guide({ a, run, step, onStep, onChange, onRan, onClose }: {
+	a: Automation;
+	run: boolean;
+	step: number;
+	onStep: (step: number) => void;
+	onChange: Edit;
+	onRan: () => void;
+	onClose: () => void;
+}) {
+	// The name follows what the automation does, until the owner types one.
+	const change: Edit = (next) => onChange(next.name === a.name && (!a.name || a.name === autoName(a)) ? { ...next, name: autoName(next) } : next);
+	const vision = useVision(a, change, guide.peek()?.vision ? "trigger" : undefined);
+	const title = useRef<HTMLHeadingElement>(null);
+	useEffect(() => title.current?.focus(), [step]);
+	const missing = !startsOf(a).every(isReady) ? 1 : !a.actions.length ? 2 : 0;
+	const name = STEPS[step - 1];
+	return (
+		<div class="flow guide" key={step}>
+			<ol class="guide-steps">
+				{STEPS.map((s, i) => (
+					<li key={s}>
+						<button type="button" aria-current={i + 1 === step ? "step" : undefined} class={i + 1 < step && missing !== i + 1 ? "done" : ""} onClick={() => onStep(i + 1)}>
+							<span class="guide-n">{i + 1 < step && missing !== i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
+							{t(`automate.guide_${s}`)}
+						</button>
+					</li>
+				))}
+			</ol>
+			<h2 ref={title} tabIndex={-1}>
+				{t(`automate.guide_${name}_title`)}
+			</h2>
+			<Recap a={a} />
+			<div class="flow-steps">
+				{step === 1 && (
+					<>
+						<WhenStep a={a} onChange={change} vision={vision} />
+						<LimitStep a={a} onChange={change} vision={vision} />
+					</>
+				)}
+				{step === 2 && (
+					<>
+						<DoStep a={a} onChange={change} />
+						<RepeatStep a={a} onChange={change} />
+					</>
+				)}
+				{step === 3 && (
+					<>
+						<Step icon="edit" title={t("automate.guide_name")}>
+							<input class="auto-name" value={a.name} placeholder={autoName(a)} aria-label={t("logic.automation_name")} onInput={(e) => change({ ...a, name: e.currentTarget.value })} />
+							<Where a={a} />
+							<div class="row">
+								<RunButton a={a} run={run} onRan={onRan} />
+							</div>
+						</Step>
+						<Step icon="bell" title={t("automate.guide_tell")} hint={t("automate.guide_tell_hint")}>
+							<TellFields a={a} onChange={change} />
+						</Step>
+					</>
+				)}
+			</div>
+			{step === 3 && missing > 0 && (
+				<p class="hint warn" role="status">
+					{t(missing === 1 ? "automate.guide_no_trigger" : "automate.guide_no_action")}
+				</p>
+			)}
+			<footer class="guide-foot">
+				{step > 1 && (
+					<button type="button" class="btn" onClick={() => onStep(step - 1)}>
+						<Icon name="chevron-left" size={14} />
+						{t("automate.guide_back")}
+					</button>
+				)}
+				<button type="button" class="btn ghost" onClick={onClose}>
+					{t("automate.guide_all")}
+				</button>
+				{step < 3 ? (
+					<button type="button" class="btn primary" onClick={() => onStep(step + 1)}>
+						{t("automate.guide_next")}
+						<Icon name="chevron-right" size={14} />
+					</button>
+				) : missing ? (
+					<button type="button" class="btn primary" onClick={() => onStep(missing)}>
+						{t("automate.guide_fix")}
+					</button>
+				) : (
+					<button
+						type="button"
+						class="btn primary guide-on"
+						onClick={() => {
+							onChange({ ...a, name: a.name || autoName(a), enabled: true, review: undefined });
+							onClose();
+							say(t("automate.guide_is_on"));
+						}}>
+						<Icon name="power" size={14} />
+						{t("automate.guide_turn_on")}
+					</button>
+				)}
+			</footer>
+			{vision.modal}
+		</div>
+	);
+}
+
+const IDEAS = ["micshortcut", "autoclick", "break", "night", "wheelpause", "sunset"];
+
+function Start({ onPick, onTemplate, onTemplates, onClose }: { onPick: (card: Card) => void; onTemplate: (tpl: Template) => void; onTemplates: () => void; onClose?: () => void }) {
+	const ideas = TEMPLATES.filter((x) => IDEAS.includes(x.id) && !blocking(usesOf(x)).length).slice(0, 4);
+	return (
+		<div class="studio-page start">
+			<header class="studio-page-head">
+				<div>
+					<h2>{t("automate.start_title")}</h2>
+					<p>{t(onServer() ? "automate.automations_intro_server" : "automate.start_intro")}</p>
+				</div>
+				{onClose && (
+					<button type="button" class="btn ghost" onClick={onClose}>
+						{t("profiles.cancel")}
+					</button>
+				)}
+			</header>
+			<TriggerCards vision={!onServer()} onPick={onPick} />
+			<section class="start-ideas">
+				<h4>{t("automate.start_ideas")}</h4>
+				<div class="chips">
+					{ideas.map((tpl) => (
+						<button type="button" key={tpl.id} class="chip" onClick={() => onTemplate(tpl)}>
+							<Icon name={tpl.icon} size={14} />
+							{tplName(tpl)}
+						</button>
+					))}
+					<button type="button" class="chip" onClick={onTemplates}>
+						<Icon name="sparkle" size={14} />
+						{t("automate.show_all_templates")}
+					</button>
+				</div>
+			</section>
+		</div>
+	);
+}
+
+function AutomationsTab({ activity, reload, pick, setPick, onTemplate, onTemplates }: {
 	activity: Activity;
 	reload: () => void;
 	pick?: string;
 	setPick: (id?: string) => void;
+	onTemplate: (tpl: Template) => void;
 	onTemplates: () => void;
 }) {
 	const items = list();
-	const selected = items.find((a) => a.id === pick) ?? items[0];
+	const g = guide.value;
+	const starting = !items.length || (g && !g.id);
+	const selected = starting ? undefined : (items.find((a) => a.id === (g?.id ?? pick)) ?? items[0]);
+	const guided = selected && g?.id === selected.id ? g : undefined;
 	const lastOf = (id: string) => activity.runs.find((r) => r.id === id);
 	const replace = (a: Automation) => save(items.map((x) => (x.id === a.id ? a : x)));
-	const add = (base?: Automation) => {
-		const a: Automation = base
-			? { ...structuredClone(base), id: uid(), name: t("logic.name_copy", { name: base.name }) }
-			: { id: uid(), name: t("logic.new_automation"), enabled: false, trigger: { kind: "time", at: "18:00", days: [] }, actions: [] };
-		if (base?.trigger.kind === "vision" || base?.only?.conds.some((c) => c.vision)) {
-			say(t("vision.duplicate_reconfigure"));
-			return;
-		}
+	const open = (id?: string) => {
+		guide.value = null;
+		setPick(id);
+	};
+	const create = (card: Card) => {
+		const a: Automation = { id: uid(), name: "", enabled: false, trigger: freshTrigger(card), actions: g?.actions ?? [] };
+		save([...items, { ...a, name: autoName(a) }]);
+		setPick(a.id);
+		guide.value = { id: a.id, step: 1, vision: card === "vision" };
+	};
+	const copy = (base: Automation) => {
+		if (base.trigger.kind === "vision" || base.only?.conds.some((c) => c.vision)) return say(t("vision.duplicate_reconfigure"));
+		const a = { ...structuredClone(base), id: uid(), name: t("logic.name_copy", { name: base.name }) };
 		save([...items, a]);
 		setPick(a.id);
 	};
-	if (!selected) {
-		return (
-			<Empty icon="bolt" title={t("logic.no_automations")} text={t(onServer() ? "automate.automations_intro_server" : "automate.automations_intro")}>
-				<button type="button" class="btn primary" onClick={() => add()}>
-					<Icon name="plus" size={14} />
-					{t("logic.create_an_automation")}
-				</button>
-				<button type="button" class="btn" onClick={onTemplates}>
-					<Icon name="sparkle" size={14} />
-					{t("automate.start_from_a_template")}
-				</button>
-			</Empty>
-		);
-	}
+	const start = <Start onPick={create} onTemplate={onTemplate} onTemplates={onTemplates} onClose={items.length ? () => open(pick) : undefined} />;
+	if (!items.length) return start;
 	return (
-		<div class="studio-split has-palette">
+		<div class={`studio-split${selected && !guided ? " has-palette" : ""}`}>
 			<div class="studio-list">
 				<ul role="list">
 					{items.map((a) => {
@@ -643,12 +636,12 @@ function AutomationsTab({
 							<li key={a.id}>
 								<button
 									type="button"
-									aria-current={a.id === selected.id}
-									class={`ext-row auto-row${a.id === selected.id ? " on" : ""}${a.enabled ? "" : " off"}`}
-									onClick={() => setPick(a.id)}>
-									<Icon name={kindIcon(a.trigger.kind)} size={18} />
+									aria-current={a.id === selected?.id}
+									class={`ext-row auto-row${a.id === selected?.id ? " on" : ""}${a.enabled ? "" : " off"}`}
+									onClick={() => open(a.id)}>
+									<Icon name={triggerIcon(a.trigger)} size={18} />
 									<span class="auto-row-text">
-										<span class="ext-name">{a.name || t("logic.untitled")}</span>
+										<span class="ext-name">{a.name || autoName(a)}</span>
 										<span class="auto-row-when">{a.enabled ? describe(a) : t("logic.paused")}</span>
 									</span>
 									<span class={`dot ${status}`} title={last ? ago(last.at) : undefined} />
@@ -657,7 +650,7 @@ function AutomationsTab({
 						);
 					})}
 				</ul>
-				<button type="button" class="btn dashed" onClick={() => add()}>
+				<button type="button" class="btn dashed" onClick={() => (guide.value = { step: 0 })}>
 					<Icon name="plus" size={14} />
 					{t("logic.new_automation")}
 				</button>
@@ -666,29 +659,41 @@ function AutomationsTab({
 					{t("automate.start_from_a_template")}
 				</button>
 			</div>
-			<Flow
-				key={selected.id}
-				a={selected}
-				run={activity.running.includes(selected.id)}
-				last={lastOf(selected.id)}
-				onChange={replace}
-				onRan={reload}
-				onDuplicate={() => add(selected)}
-				onRemove={() => {
-					save(items.filter((x) => x.id !== selected.id));
-					setPick(undefined);
-				}}
-			/>
-			<aside class="studio-palette" aria-label={t("automate.palette_title")}>
-				<Palette
-					triggers={triggerItems()}
-					onPick={(pick) => {
-						if (pick.kind === "action") return root.add?.(pick.id);
-						const tr = selected.trigger;
-						replace({ ...selected, trigger: { ...(tr.kind === "vision" ? {} : tr), ...withKind(tr, pick.id as Kind) } as Trigger });
-					}}
-				/>
-			</aside>
+			<InMacro.Provider value={true}>
+				{!selected ? (
+					start
+				) : guided ? (
+					<Guide
+						key={selected.id}
+						a={selected}
+						run={activity.running.includes(selected.id)}
+						step={guided.step}
+						onStep={(step) => (guide.value = { id: selected.id, step })}
+						onChange={replace}
+						onRan={reload}
+						onClose={() => open(selected.id)}
+					/>
+				) : (
+					<Flow
+						key={selected.id}
+						a={selected}
+						run={activity.running.includes(selected.id)}
+						last={lastOf(selected.id)}
+						onChange={replace}
+						onRan={reload}
+						onDuplicate={() => copy(selected)}
+						onRemove={() => {
+							save(items.filter((x) => x.id !== selected.id));
+							setPick(undefined);
+						}}
+					/>
+				)}
+			</InMacro.Provider>
+			{selected && !guided && (
+				<aside class="studio-palette" aria-label={t("editor.add_an_action")}>
+					<Palette onPick={(pick) => root.add?.(pick.id)} />
+				</aside>
+			)}
 		</div>
 	);
 }
@@ -707,7 +712,7 @@ export function Empty({ icon, title, text, children }: { icon: string; title: st
 }
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale());
-const tplName = (tpl: Template) => t(`automate.tpl_${tpl.id}`);
+export const tplName = (tpl: Template) => t(`automate.tpl_${tpl.id}`);
 
 function TemplateCard({ tpl, uses, onUse, onSetup }: { tpl: Template; uses: PluginInfo[]; onUse: () => void; onSetup: (p: PluginInfo) => void }) {
 	const blocked = blocking(uses);
@@ -889,7 +894,8 @@ function ActivityTab({ activity, onOpen }: { activity: Activity; onOpen: (id: st
 							{list().find((a) => a.id === r.id)?.name ?? r.name}
 						</button>
 						<span class="run-meta">
-							{t(r.source === "manual" ? "automate.run_by_hand" : "automate.run_by_trigger")} · {r.ms < 1000 ? `${r.ms} ms` : `${(r.ms / 1000).toFixed(1)} s`}
+							{t(r.source === "manual" ? "automate.run_by_hand" : "automate.run_by_trigger")} · {(r.times ?? 0) > 1 && `${t("logic.n_rounds", { n: r.times! })} · `}
+							{r.ms < 1000 ? `${r.ms} ms` : `${(r.ms / 1000).toFixed(1)} s`}
 						</span>
 						<time class="run-time" dateTime={new Date(r.at * 1000).toISOString()} title={new Date(r.at * 1000).toLocaleString(locale())}>
 							{ago(r.at)}
@@ -919,7 +925,9 @@ export function AutomationStudio({ onClose }: { onClose: () => void }) {
 		history.replaceState(null, "", "#automations");
 		return () => history.replaceState(null, "", location.pathname + location.search);
 	}, []);
+	useEffect(() => () => void (guide.value = null), []);
 	const go = (next: Tab, id?: string) => {
+		guide.value = null;
 		setTab(next);
 		setPick(id);
 	};
@@ -980,8 +988,19 @@ export function AutomationStudio({ onClose }: { onClose: () => void }) {
 				</p>
 			</nav>
 			<main class="studio-main">
-				{tab === "automations" && <AutomationsTab activity={activity} reload={reload} pick={pick} setPick={setPick} onTemplates={() => go("templates")} />}
-				{tab === "sequences" && <Sequences pick={pick} setPick={setPick} onTemplates={() => go("templates")} />}
+				{tab === "automations" && <AutomationsTab activity={activity} reload={reload} pick={pick} setPick={setPick} onTemplate={use} onTemplates={() => go("templates")} />}
+				{tab === "sequences" && (
+					<Sequences
+						pick={pick}
+						setPick={setPick}
+						onOpen={(id) => go("automations", id)}
+						onTemplates={() => go("templates")}
+						onAutomate={(actions) => {
+							go("automations");
+							guide.value = { step: 0, actions };
+						}}
+					/>
+				)}
 				{tab === "apis" && <Apis pick={pick} setPick={setPick} />}
 				{tab === "webhooks" && <Webhooks />}
 				{tab === "profiles" && (

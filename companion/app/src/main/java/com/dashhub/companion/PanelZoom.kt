@@ -18,6 +18,13 @@ internal fun zoomViewport(widthDp: Float, percent: Int): String? {
     return String.format(Locale.ROOT, "width=%.2f, initial-scale=%s, minimum-scale=%s, maximum-scale=%s, user-scalable=no", width, s, s, s)
 }
 
+// The page draws under the camera hole and keeps its tiles clear of it, so it needs to know where the hole is.
+internal fun cutoutScript(sides: IntArray, density: Float, percent: Int): String =
+    "(function(s){" + "ltrb".mapIndexed { i, side ->
+        val px = String.format(Locale.ROOT, "%.1f", sides[i] / density / (percent / 100f))
+        "s.setProperty('--safe-$side','${px}px');"
+    }.joinToString("") + "})(document.documentElement.style)"
+
 internal fun zoomScript(viewport: String?): String =
     "(function(c){var m=document.querySelector('meta[name=viewport]');" +
         "if(c===null&&!(m&&m.hasAttribute('data-companion')))return;" +
@@ -36,9 +43,19 @@ internal object PanelZoom : View.OnLayoutChangeListener {
         if (level == 100) view.settings.useWideViewPort = false
     }
 
+    // What a camera hole takes from each side of the page, in pixels: left, top, right, bottom.
+    fun setCutout(view: WebView, sides: IntArray) {
+        if (sides.contentEquals(view.getTag(R.id.panel_cutout) as? IntArray)) return
+        view.setTag(R.id.panel_cutout, sides)
+        apply(view)
+    }
+
     fun apply(view: WebView) {
         val level = view.getTag(R.id.panel_zoom) as? Int ?: return
         if (view.width == 0) return
+        (view.getTag(R.id.panel_cutout) as? IntArray)?.let {
+            view.evaluateJavascript(cutoutScript(it, view.resources.displayMetrics.density, level), null)
+        }
         view.evaluateJavascript(zoomScript(zoomViewport(view.width / view.resources.displayMetrics.density, level)), null)
     }
 

@@ -57,5 +57,8 @@
   "updates.feedback_number": "Tilbakemelding {number}",
   "updates.feedback_yours": "Meldingen din",
   "updates.feedback_privacy": "Du kan lese svar i Mine tilbakemeldinger på denne installasjonen, uten konto. Saken utløper etter 90 dager.",
-  "updates.star_title": "Liker du DashHub?"
+  "updates.star_title": "Liker du DashHub?",
+  "updates.report_send": "Send til utvikleren",
+  "updates.report_text": "Dette sendes",
+  "updates.report_hint": "Sender teksten over sammen med DashHub-versjonen, systemet og språket ditt."
 }

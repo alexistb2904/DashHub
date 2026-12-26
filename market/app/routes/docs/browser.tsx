@@ -1,23 +1,24 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/browser";
+import { rich, t, demoUrl } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/browser";
-const TITLE = "Open DashHub in a web browser";
-const SEO_TITLE = "Use an iPad or Tablet as a PC Control Panel | DashHub";
-const DESCRIPTION = "Use a tablet, an iPad, an old phone, an Echo Show or a second monitor as a DashHub screen. You open an address and allow the device once.";
+const TITLE = "docs-browser.open_dashhub_in_a_web_browser";
+const SEO_TITLE = "docs-browser.use_an_ipad_or_tablet_as";
+const DESCRIPTION = "docs-browser.use_a_tablet_an_ipad_an";
 
 const CONTENTS: [string, string][] = [
-	["open", "Open the address"],
-	["allow", "Allow the device"],
-	["control", "View or control"],
-	["fullscreen", "Full screen and staying on"],
-	["echo", "Amazon Echo Show"],
-	["monitor", "A second monitor on the same computer"],
-	["handheld", "Steam Deck and other handheld PCs"],
-	["troubleshoot", "Troubleshooting"],
+	["open", "docs-browser.open_the_address"],
+	["allow", "docs-browser.allow_the_device"],
+	["control", "docs-browser.view_or_control"],
+	["fullscreen", "docs-browser.full_screen_and_staying_on"],
+	["echo", "docs-browser.amazon_echo_show"],
+	["monitor", "docs-browser.a_second_monitor_on_the_same"],
+	["handheld", "docs-browser.steam_deck_and_other_handheld_pcs"],
+	["troubleshoot", "docs-browser.troubleshooting"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -32,15 +33,15 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: SEO_TITLE, description: DESCRIPTION, path: PATH }),
-			howTo("Open DashHub in a web browser", [
-				{ name: "Find the address", text: "In the DashHub editor, open Settings, then Devices. The address is at the top, under Connect a screen, with a QR code." },
-				{ name: "Open it on the device", text: "Scan the QR code or type the address in Safari, Chrome, Firefox or Edge on the same network." },
-				{ name: "Allow the device", text: "On the PC, choose Allow (view) or Allow (control) in the banner that appears." },
+			howTo(t("docs-browser.open_dashhub_in_a_web_browser"), [
+				{ name: t("docs-browser.find_the_address"), text: t("docs-browser.in_the_dashhub_editor_open_settings") },
+				{ name: t("docs-browser.open_it_on_the_device"), text: t("docs-browser.scan_the_qr_code_or_type") },
+				{ name: t("docs-browser.allow_the_device"), text: t("docs-browser.on_the_pc_choose_allow_view") },
 			]),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Open it in a browser", PATH],
+				[t("common.docs"), "/docs"],
+				[t("docs-browser.open_it_in_a_browser"), PATH],
 			]),
 		],
 	});
@@ -49,149 +50,83 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function BrowserGuide() {
 	return (
 		<DocPage
-			crumb="Open it in a browser"
+			crumb={t("docs-browser.open_it_in_a_browser")}
 			title={TITLE}
 			lede={DESCRIPTION}
 			toc={CONTENTS}
 			actions={
 				<>
 					<Link className="button primary" to="/download">
-						Download DashHub
+						{t("common.download_dashhub")}
 					</Link>
-					<a className="button" href="/demo/hub.html">
-						Try the dashboard
+					<a className="button" href={demoUrl()}>
+						{t("docs-browser.try_the_dashboard")}
 					</a>
 				</>
 			}>
-			<h2 id="open">Open the address</h2>
-			<p>
-				Any device with Safari, Chrome, Firefox or Edge works, as long as it's on the same network as your computer. There is nothing to install on it.
-			</p>
+			<h2 id="open">{t("docs-browser.open_the_address")}</h2>
+			<p>{t("docs-browser.any_device_with_safari_chrome_firefox")}</p>
 			<ol>
-				<li>
-					In the DashHub editor on your computer, open <strong>Settings</strong>, then <strong>Devices</strong>.
-				</li>
-				<li>
-					At the top, under <strong>Connect a screen</strong>, find the address. It looks like http://192.168.1.20:48213/.
-				</li>
-				<li>Scan the QR code with the device, or type the address in its browser.</li>
+				<li>{rich("docs-browser.in_the_dashhub_editor_on_your", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{rich("docs-browser.at_the_top_under_connect_a", [<strong key={0} />])}</li>
+				<li>{t("docs-browser.scan_the_qr_code_with_the")}</li>
 			</ol>
-			<p>
-				During DashHub's first setup, choosing <strong>Browser</strong> at <strong>Your screen</strong> shows the same address.
-			</p>
+			<p>{rich("docs-browser.during_dashhubs_first_setup_choosing_browser", [<strong key={0} />, <strong key={1} />])}</p>
 
-			<h2 id="allow">Allow the device</h2>
-			<p>
-				DashHub only lets in the devices you pick. The first time, the device shows <strong>This device doesn't have access yet</strong> with its address. On your
-				computer, the editor shows a banner saying the device wants to connect.
-			</p>
+			<h2 id="allow">{t("docs-browser.allow_the_device")}</h2>
+			<p>{rich("docs-browser.dashhub_only_lets_in_the_devices", [<strong key={0} />])}</p>
 			<ul>
-				<li>
-					Choose <strong>Allow (view)</strong> or <strong>Allow (control)</strong> in the banner.
-				</li>
-				<li>
-					Missed it? In <strong>Settings</strong>, <strong>Devices</strong>, the device waits under <strong>Tried to connect</strong>. Choose it to allow it.
-				</li>
+				<li>{rich("docs-browser.choose_allow_view_or_allow_control", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{rich("docs-browser.missed_it_in_settings_devices_the", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
 			</ul>
-			<p>The device checks again every few seconds and opens your deck on its own once you allow it.</p>
-			<p>
-				DashHub recognizes devices by their IP address. Give the device a fixed address in your router (often called a DHCP reservation). If its address changes,
-				you have to allow it again.
-			</p>
+			<p>{t("docs-browser.the_device_checks_again_every_few")}</p>
+			<p>{t("docs-browser.dashhub_recognizes_devices_by_their_ip")}</p>
 
-			<h2 id="control">View or control</h2>
+			<h2 id="control">{t("docs-browser.view_or_control")}</h2>
 			<ul>
-				<li>
-					<strong>View</strong> shows your pages, but taps do nothing. A lock button on the screen tells you so.
-				</li>
-				<li>
-					<strong>Control</strong> lets the device do everything, including starting apps and commands on your computer.
-				</li>
+				<li>{rich("docs-browser.view_shows_your_pages_but_taps", [<strong key={0} />])}</li>
+				<li>{rich("docs-browser.control_lets_the_device_do_everything", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				To change it later, choose <strong>Settings</strong> next to the device and pick under <strong>What it can do</strong>. The same window sets{" "}
-				<strong>What this screen shows</strong>: the same page as your computer, one profile, or only some pages.
-			</p>
+			<p>{rich("docs-browser.to_change_it_later_choose_settings", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
 
-			<h2 id="fullscreen">Full screen and staying on</h2>
+			<h2 id="fullscreen">{t("docs-browser.full_screen_and_staying_on")}</h2>
 			<ul>
-				<li>
-					The <strong>Full screen</strong> button in the side bar hides the browser's address bar.
-				</li>
-				<li>
-					On an iPhone or iPad, in Safari, tap Share, then <strong>Add to Home Screen</strong>. The deck then opens without the address bar.
-				</li>
-				<li>
-					On Android, in Chrome, open the menu, then <strong>Add to home screen</strong>. Depending on the Chrome version, it opens full screen or in a tab.
-				</li>
+				<li>{rich("docs-browser.the_full_screen_button_in_the", [<strong key={0} />])}</li>
+				<li>{rich("docs-browser.on_an_iphone_or_ipad_in", [<strong key={0} />])}</li>
+				<li>{rich("docs-browser.on_android_in_chrome_open_the", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				A browser can't keep the screen on for a local address, so set the device itself. On Android, turn on <strong>Stay awake</strong> in Developer options (it
-				works while charging). On an iPad, set <strong>Auto-Lock</strong> to Never in Display and Brightness. DashHub can still dim the deck after a while: open{" "}
-				<strong>Settings</strong>, <strong>Appearance</strong>, then <strong>Dim the screen after</strong>.
-			</p>
-			<p>
-				On an Android phone or tablet, the <Link to="/docs/android">Companion app</Link> handles full screen, brightness and standby for you.
-			</p>
+			<p>{rich("docs-browser.a_browser_cant_keep_the_screen", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />, <strong key={4} />])}.</p>
+			<p>{rich("docs-browser.on_an_android_phone_or_tablet", [<Link key={0} to="/docs/android" />])}</p>
 
-			<h2 id="echo">Amazon Echo Show</h2>
-			<p>
-				Open the address in the Silk browser and allow the Echo Show like any other device. You don't need Cast, an Alexa skill or Home Assistant. Silk can go back
-				to the home screen after a while without use or after a restart. When that happens, open the page again. We haven't tested every Echo Show model.
-			</p>
+			<h2 id="echo">{t("docs-browser.amazon_echo_show")}</h2>
+			<p>{t("docs-browser.open_the_address_in_the_silk")}</p>
 
-			<h2 id="monitor">A second monitor on the same computer</h2>
-			<p>
-				Open http://localhost: followed by DashHub's port in a browser on the computer that runs DashHub, then move the window to the other monitor. You find the
-				port in <strong>Settings</strong>, <strong>Devices</strong>, <strong>Network settings</strong>. This computer doesn't need to be allowed.
-			</p>
+			<h2 id="monitor">{t("docs-browser.a_second_monitor_on_the_same")}</h2>
+			<p>{rich("docs-browser.open_http_localhost_followed_by_dashhubs", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
 
-			<h2 id="handheld">Steam Deck and other handheld PCs</h2>
-			<p>On a Steam Deck, or another handheld running SteamOS or Bazzite, you can open your deck from Game Mode with Chrome.</p>
+			<h2 id="handheld">{t("docs-browser.steam_deck_and_other_handheld_pcs")}</h2>
+			<p>{t("docs-browser.on_a_steam_deck_or_another")}</p>
 			<ol>
-				<li>
-					In Desktop Mode, install Google Chrome from Discover. In Steam, choose <strong>Games</strong>, then <strong>Add a Non-Steam Game to My Library</strong>,
-					and pick Chrome.
-				</li>
-				<li>
-					Open the Chrome shortcut's <strong>Properties</strong>. At the end of <strong>Launch Options</strong>, add a space, then{" "}
-					<code>--start-fullscreen --app=http://192.168.1.20:48213/</code> with your own address.
-				</li>
-				<li>Go back to Game Mode and start the shortcut. You can rename it DashHub.</li>
+				<li>{rich("docs-browser.in_desktop_mode_install_google_chrome", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{rich("docs-browser.open_the_chrome_shortcuts_properties_at", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</li>
+				<li>{t("docs-browser.go_back_to_game_mode_and")}</li>
 			</ol>
-			<p>
-				If the deck doesn't fill the screen, Game Mode kept Chrome's window at its default size. Add your screen's resolution to the launch options, width first,
-				for example <code>--window-size=1280,800</code>.
-			</p>
+			<p>{rich("docs-browser.if_the_deck_doesnt_fill_the", [<code key={0} />])}.</p>
 			<ul>
-				<li>Steam Deck, LCD and OLED: 1280,800</li>
-				<li>ASUS ROG Ally and Ally X: 1920,1080</li>
-				<li>Lenovo Legion Go S: 1920,1200</li>
-				<li>Lenovo Legion Go: 2560,1600</li>
+				<li>{t("docs-browser.steam_deck_lcd_and_oled_1280")}</li>
+				<li>{t("docs-browser.asus_rog_ally_and_ally_x")}</li>
+				<li>{t("docs-browser.lenovo_legion_go_s_1920_1200")}</li>
+				<li>{t("docs-browser.lenovo_legion_go_2560_1600")}</li>
 			</ul>
-			<p>On another device, use the resolution shown in its display settings.</p>
+			<p>{t("docs-browser.on_another_device_use_the_resolution")}</p>
 
-			<h2 id="troubleshoot">Troubleshooting</h2>
+			<h2 id="troubleshoot">{t("docs-browser.troubleshooting")}</h2>
 			<ul>
-				<li>
-					<strong>The page doesn't load.</strong> Check that both devices are on the same network and that your computer's firewall lets DashHub's port in.
-				</li>
-				<li>
-					<strong>The device says it doesn't have access.</strong> Allow its address in <strong>Settings</strong>, <strong>Devices</strong>. If you allowed it
-					before, its address probably changed.
-				</li>
-				<li>
-					<strong>The deck says PC not reachable.</strong> DashHub isn't running or your computer is asleep. The page tries again every 10 seconds and comes back on
-					its own.
-				</li>
-				<li>
-					<strong>The deck doesn't fill the screen on a Steam Deck.</strong> Add your screen's resolution to Chrome's launch options, as shown in{" "}
-					<a href="#handheld">Steam Deck and other handheld PCs</a>.
-				</li>
-				<li>
-					<strong>It doesn't work away from home.</strong> DashHub only answers on your local network. Opening a port on your router doesn't help. A VPN that
-					connects you to your home network does.
-				</li>
+				<li>{rich("docs-browser.the_page_doesnt_load_check_that", [<strong key={0} />])}</li>
+				<li>{rich("docs-browser.the_device_says_it_doesnt_have", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
+				<li>{rich("docs-browser.the_deck_says_pc_not_reachable", [<strong key={0} />])}</li>
+				<li>{rich("docs-browser.the_deck_doesnt_fill_the_screen", [<strong key={0} />, <a key={1} href="#handheld" />])}.</li>
+				<li>{rich("docs-browser.it_doesnt_work_away_from_home", [<strong key={0} />])}</li>
 			</ul>
 		</DocPage>
 	);

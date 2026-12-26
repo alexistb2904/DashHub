@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Deezer 플레이어",
+  "deezer.library": "Deezer 라이브러리",
+  "deezer.search": "검색",
+  "deezer.volume": "Deezer 볼륨",
+  "deezer.flow": "Flow",
+  "deezer.description": "이 컴퓨터의 Deezer 앱으로 플레이어, 플레이리스트, 즐겨찾기, 검색, Flow를 사용해요.",
+  "deezer.setup_help": "로그인된 Deezer 데스크톱 앱이 필요해요. 위젯에서 Deezer 연결을 누르면 Deezer가 닫혔다가 다시 열리고, 종료할 때까지 DashHub로 제어할 수 있어요.",
+  "deezer.relink": "Deezer를 열 때마다 연결",
+  "deezer.relink_help": "Deezer가 시작 직후 닫혔다가 다시 열려요. 연결된 동안에는 이 PC의 다른 프로그램도 제어할 수 있어요.",
+  "deezer.play_flow": "내 Flow 재생"
+}

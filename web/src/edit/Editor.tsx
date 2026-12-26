@@ -50,6 +50,7 @@ import {
 	aimTile,
 	arrangePage,
 	canvas,
+	canvasNav,
 	canvasIsPhone,
 	carried,
 	copied,
@@ -211,10 +212,120 @@ const nameOf = (w: Widget) =>
 	allWidgets().find((m) => m.type === w.type)?.label ||
 	t("editor.extension_turned_off");
 
+/** Drags a page along the row or the column that lists them. `order` holds the place of each one in the deck, `scale` how much the preview is shrunk. */
+function sortPages(e: PointerEvent, el: HTMLElement, selector: string, from: number, order: number[], scale = 1) {
+	if (e.button) return;
+	const row = getComputedStyle(el).flexDirection === "row";
+	const at = (ev: PointerEvent) => (row ? ev.clientX : ev.clientY);
+	const span = (x: HTMLElement) => {
+		const r = x.getBoundingClientRect();
+		return row ? { from: r.left, to: r.right } : { from: r.top, to: r.bottom };
+	};
+	const scrolled = () => (row ? el.scrollLeft : el.scrollTop) * scale;
+	const all = Array.from(el.querySelectorAll<HTMLElement>(selector));
+	const boxes = all.map(span);
+	const start = at(e);
+	const scroll0 = scrolled();
+	const step = boxes[from].to - boxes[from].from + (parseFloat(getComputedStyle(el).columnGap) || 0) * scale;
+	let to = -1;
+	let last = start;
+	let frame = 0;
+	const draw = () => {
+		const edge = span(el);
+		const by = last < edge.from + 28 ? -8 : last > edge.to - 28 ? 8 : 0;
+		if (by) el.scrollBy(row ? { left: by } : { top: by });
+		const d = last - start + scrolled() - scroll0;
+		to = from;
+		all.forEach((tab, i) => {
+			const middle = (boxes[i].from + boxes[i].to) / 2;
+			const shift = i === from ? d : i > from && boxes[from].to + d > middle ? -step : i < from && boxes[from].from + d < middle ? step : 0;
+			if (i !== from && shift) to += shift < 0 ? 1 : -1;
+			tab.style.transform = shift ? `translate${row ? "X" : "Y"}(${shift / scale}px)` : "";
+		});
+		frame = requestAnimationFrame(draw);
+	};
+	const onMove = (ev: PointerEvent) => {
+		last = at(ev);
+		if (frame || Math.abs(last - start) < 6) return;
+		el.classList.add("sorting");
+		all[from].classList.add("dragging");
+		draw();
+	};
+	const onUp = (ev: Event) => {
+		window.removeEventListener("pointermove", onMove);
+		window.removeEventListener("pointerup", onUp);
+		window.removeEventListener("pointercancel", onUp);
+		window.removeEventListener("keydown", onKey, true);
+		cancelAnimationFrame(frame);
+		el.classList.remove("sorting");
+		all[from].classList.remove("dragging");
+		for (const tab of all) tab.style.transform = "";
+		if (to < 0) return;
+		// The click that ends a drag must not also select the tab under the pointer.
+		const swallow = (c: Event) => c.stopPropagation();
+		window.addEventListener("click", swallow, { capture: true, once: true });
+		setTimeout(() => window.removeEventListener("click", swallow, true));
+		if (ev.type === "pointerup") movePage(order[from], order[to] - order[from]);
+	};
+	const onKey = (ev: KeyboardEvent) => {
+		if (ev.key === "Escape") onUp(ev);
+	};
+	window.addEventListener("pointermove", onMove);
+	window.addEventListener("pointerup", onUp);
+	window.addEventListener("pointercancel", onUp);
+	window.addEventListener("keydown", onKey, true);
+}
+
+function StageRail({ scale }: { scale: number }) {
+	const rail = useRef<HTMLElement>(null);
+	const pages = deck.value!.pages.map((p, i) => ({ p, i })).filter(({ p }) => !p.target);
+	const here = deck.value!.pages[pageIndex.value]?.id;
+	useEffect(() => {
+		const bar = rail.current;
+		const on = bar?.querySelector(".rail-btn.on")?.getBoundingClientRect();
+		if (!bar || !on) return;
+		// Not scrollIntoView: it would scroll the editor too.
+		const box = bar.getBoundingClientRect();
+		const by = (start: number, stop: number, from: number, to: number) => (stop > to - 12 ? stop - to + 12 : Math.min(0, start - from - 12)) / scale;
+		bar.scrollBy({ left: by(on.left, on.right, box.left, box.right), top: by(on.top, on.bottom, box.top, box.bottom) });
+	}, [here, scale]);
+	return (
+		<nav
+			class="rail"
+			ref={rail}
+			aria-label={t("editor.pages")}
+			onWheel={(e) => {
+				const bar = e.currentTarget;
+				if (e.deltaX || bar.scrollWidth <= bar.clientWidth) return;
+				e.preventDefault();
+				bar.scrollLeft += e.deltaY;
+			}}>
+			{pages.map(({ p, i }, n) => (
+				<button
+					type="button"
+					key={p.id}
+					class={`rail-btn${i === pageIndex.value ? " on" : ""}`}
+					aria-label={p.name}
+					title={p.name}
+					aria-current={i === pageIndex.value ? "page" : undefined}
+					onPointerDown={(e) => sortPages(e, rail.current!, ".rail-btn", n, pages.map((x) => x.i), scale)}
+					onClick={() => {
+						pageIndex.value = i;
+						selected.value = null;
+					}}>
+					<Icon name={p.icon} size={24} />
+				</button>
+			))}
+		</nav>
+	);
+}
+
 function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 	const keys = page.target === "streamdeck";
 	const frame = keys ? { w: page.cols * KEY + CASE * 2, h: page.rows * KEY + CASE * 2 } : (canvas.value ?? HUB);
 	const phone = !keys && canvasIsPhone();
+	const nav = canvasNav();
+	const bare = !keys && nav.bar !== "show";
 	const gap = keys ? 0 : 8,
 		step = stepOf(page);
 	const snap = (n: number) => Math.round(n / step) * step;
@@ -408,29 +519,10 @@ function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 					</div>
 				) : (
 					<div
-						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}`}
-						data-side={canvas.value?.rail?.side ?? (phone ? "bottom" : "left")}
-						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? 60}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
-						<nav class="rail" aria-label={t("editor.pages")}>
-							{deck.value!.pages.map(
-								(p, i) =>
-									!p.target && (
-										<button
-											type="button"
-											key={p.id}
-											class={`rail-btn${i === pageIndex.value ? " on" : ""}`}
-											aria-label={p.name}
-											title={p.name}
-											aria-current={i === pageIndex.value ? "page" : undefined}
-											onClick={() => {
-												pageIndex.value = i;
-												selected.value = null;
-											}}>
-											<Icon name={p.icon} size={24} />
-										</button>
-									)
-							)}
-						</nav>
+						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}${bare ? " bare" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots ? " dot-nav" : ""}`}
+						data-side={bare ? "bottom" : (nav.side ?? (phone ? "bottom" : "left"))}
+						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? nav.size}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
+						<StageRail scale={scale} />
 						<div class="page">{tiles}</div>
 					</div>
 				)}
@@ -1119,52 +1211,7 @@ function PageRow({ onCatalogue }: { onCatalogue: () => void }) {
 	}, [here?.id, tabs.length, panels.value, surface.value]);
 
 	const grab = (e: PointerEvent, from: number) => {
-		const el = strip.current;
-		if (e.button || !el) return;
-		const all = Array.from(el.querySelectorAll<HTMLElement>(".pagetab"));
-		const boxes = all.map((x) => x.getBoundingClientRect());
-		const x0 = e.clientX;
-		const scroll0 = el.scrollLeft;
-		const step = boxes[from].width + (parseFloat(getComputedStyle(el).columnGap) || 0);
-		let to = -1;
-		const onMove = (ev: PointerEvent) => {
-			if (to < 0 && Math.abs(ev.clientX - x0) < 6) return;
-			const edge = el.getBoundingClientRect();
-			if (ev.clientX < edge.left + 28) el.scrollLeft -= 14;
-			else if (ev.clientX > edge.right - 28) el.scrollLeft += 14;
-			const dx = ev.clientX - x0 + el.scrollLeft - scroll0;
-			el.classList.add("sorting");
-			all[from].classList.add("dragging");
-			to = from;
-			all.forEach((tab, i) => {
-				const middle = boxes[i].left + boxes[i].width / 2;
-				const shift = i === from ? dx : i > from && boxes[from].right + dx > middle ? -step : i < from && boxes[from].left + dx < middle ? step : 0;
-				if (i !== from && shift) to += shift < 0 ? 1 : -1;
-				tab.style.transform = shift ? `translateX(${shift}px)` : "";
-			});
-		};
-		const onUp = (ev: Event) => {
-			window.removeEventListener("pointermove", onMove);
-			window.removeEventListener("pointerup", onUp);
-			window.removeEventListener("pointercancel", onUp);
-			window.removeEventListener("keydown", onKey, true);
-			el.classList.remove("sorting");
-			all[from].classList.remove("dragging");
-			for (const tab of all) tab.style.transform = "";
-			if (to < 0) return;
-			// The click that ends a drag must not also select the tab under the pointer.
-			const swallow = (c: Event) => c.stopPropagation();
-			window.addEventListener("click", swallow, { capture: true, once: true });
-			setTimeout(() => window.removeEventListener("click", swallow, true));
-			if (ev.type === "pointerup") movePage(tabs[from].i, tabs[to].i - tabs[from].i);
-		};
-		const onKey = (ev: KeyboardEvent) => {
-			if (ev.key === "Escape") onUp(ev);
-		};
-		window.addEventListener("pointermove", onMove);
-		window.addEventListener("pointerup", onUp);
-		window.addEventListener("pointercancel", onUp);
-		window.addEventListener("keydown", onKey, true);
+		if (strip.current) sortPages(e, strip.current, ".pagetab", from, tabs.map((x) => x.i));
 	};
 
 	const blank: MenuItem = { icon: "plus", label: t("streamdeck.blank_page"), run: () => addPage(undefined, profile?.id) };

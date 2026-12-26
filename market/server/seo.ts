@@ -2,7 +2,9 @@ import { and, desc, eq } from "drizzle-orm";
 import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "./catalog";
 import { DISCOVERY_PATHS } from "../app/content/discover";
 import type { Dependency } from "../app/dependencies";
+import { LANGS, type Lang, localPath } from "../app/i18n";
 import { db, packs, shares, users } from "./db";
+import { faqMarkdown } from "./search";
 import { KINDS } from "./shares";
 import { env } from "./env";
 import guideText from "./guide.md?raw";
@@ -70,10 +72,12 @@ const STATIC = [
 
 export async function sitemap() {
 	const [{ items }, shared, community] = await Promise.all([listCards({ size: 5000, sort: "updated" }), listPacks(), listShared()]);
+	/* The site's own pages exist in every language. What the community wrote is in English, so its other addresses are left to the links between them. */
+	const each = (loc: string) => (Object.keys(LANGS) as Lang[]).map((to) => url(localPath(loc, to))).join("");
 	const url = (loc: string, lastmod?: Date | null) => `<url><loc>${env.publicUrl}${loc}</loc>${lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : ""}</url>`;
 	const body = [
-		...STATIC.map((p) => url(p)),
-		...CATEGORIES.map((c) => url(`/extensions?category=${c.id}`.replace("&", "&amp;"))),
+		...STATIC.map(each),
+		...CATEGORIES.map((c) => each(`/extensions?category=${c.id}`)),
 		...items.map((e) => url(`/extensions/${e.slug}`, e.releasedAt ?? e.publishedAt)),
 		...shared.map((p) => url(`/profiles/${p.slug}`, p.updatedAt ?? p.createdAt)),
 		...community.map((s) => url(`${KINDS[s.kind].path}/${s.slug}`, s.updatedAt)),
@@ -81,36 +85,39 @@ export async function sitemap() {
 	return text(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, "application/xml");
 }
 
+const AI_ROBOTS = [
+	"OAI-SearchBot",
+	"ChatGPT-User",
+	"GPTBot",
+	"Claude-SearchBot",
+	"Claude-User",
+	"ClaudeBot",
+	"PerplexityBot",
+	"Perplexity-User",
+	"Google-Extended",
+	"Applebot-Extended",
+	"CCBot",
+];
+
 export const robots = () =>
 	text(
 		[
+			/* One group for everyone: a robot named in a group of its own would follow that group only and skip the rules of the others. */
+			"# AI search and assistants are welcome to read and cite this site.",
+			...AI_ROBOTS.map((name) => `User-agent: ${name}`),
 			"User-agent: *",
 			"Allow: /",
 			"Disallow: /admin",
-			"Disallow: /account",
 			"Disallow: /auth/",
-			"Disallow: /submit",
+			...["", "/fr", "/es"].flatMap((lang) => ["account", "submit"].map((page) => `Disallow: ${lang}/${page}`)),
 			"Disallow: /api/v1/extensions/*/download/",
 			"",
-			"# AI search and assistants are welcome to read and cite the catalog.",
-			...[
-				"GPTBot",
-				"OAI-SearchBot",
-				"ChatGPT-User",
-				"ClaudeBot",
-				"Claude-SearchBot",
-				"Claude-User",
-				"PerplexityBot",
-				"Google-Extended",
-				"Applebot-Extended",
-				"CCBot",
-			].flatMap((b) => [`User-agent: ${b}`, "Allow: /", "Disallow: /admin", "Disallow: /account", ""]),
 			`Sitemap: ${env.publicUrl}/sitemap.xml`,
 			"",
 		].join("\n")
 	);
 
-const ABOUT = `DashHub turns an old Android phone, a tablet, an iPad, a second monitor or a Google Nest Hub into a touch control deck for a PC: keys, sliders and widgets for OBS, Twitch, Spotify, Discord, Home Assistant, Philips Hue, SteelSeries Sonar and AI coding agents. It is free and open source, runs on Windows, Linux and macOS, and stays on the local network. Extensions add new keys, widgets and integrations. Each one is a Python plugin, installed from the DashHub editor in one click.`;
+const ABOUT = `DashHub turns an old Android phone, a tablet, an iPad, a second monitor or a Google Nest Hub into a touch control deck for a PC. It has keys, sliders and widgets for apps and games, volume, Spotify with lyrics, Discord, Home Assistant, Philips Hue, OBS, Twitch, and AI coding agents such as Claude Code and Codex. It is a free alternative to a Stream Deck. It is open source, runs on Windows, Linux and macOS, and stays on the local network. Extensions add new keys, widgets and integrations. Each one is a Python plugin, installed from the DashHub editor in one click.`;
 
 export async function llms(full: boolean, type = "text/plain") {
 	const [{ items }, shared] = await Promise.all([listCards({ size: 5000, sort: "downloads" }), listPacks()]);
@@ -119,6 +126,8 @@ export async function llms(full: boolean, type = "text/plain") {
 		"# DashHub",
 		"",
 		`> ${ABOUT}`,
+		"",
+		"Every page below also exists in French under /fr and in Spanish under /es. Listings written by the community are in English.",
 		"",
 		"## Pages",
 		"",
@@ -173,7 +182,7 @@ export async function llms(full: boolean, type = "text/plain") {
 		lines.push(`- [${p.title}](${o}/profiles/${p.slug}${full ? "" : "/readme.md"}): ${p.summary}`);
 		if (full) lines.push(`  - ${p.downloads} downloads.${p.tags.length ? ` Tags: ${p.tags.join(", ")}` : ""}`);
 	}
-	if (full) lines.push("", guide());
+	if (full) lines.push("", faqMarkdown(), guide());
 	return text(lines.join("\n") + "\n", type);
 }
 

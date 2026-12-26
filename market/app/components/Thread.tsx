@@ -1,5 +1,6 @@
 import { Icon, type IconName } from "./Icon";
 import { date } from "../seo";
+import { rich, t } from "../i18n";
 
 export type Message = {
 	id: number;
@@ -13,13 +14,13 @@ export type Message = {
 };
 
 const EVENTS: Record<string, { icon: IconName; text: string }> = {
-	submit: { icon: "upload", text: "sent it for review" },
-	resubmit: { icon: "refresh", text: "updated it and sent it back for review" },
-	approve: { icon: "check", text: "published it" },
-	changes: { icon: "edit", text: "asked for changes" },
-	reject: { icon: "close", text: "refused it" },
-	hide: { icon: "eyeOff", text: "hid it from the catalog" },
-	unhide: { icon: "eye", text: "made it visible again" },
+	submit: { icon: "upload", text: "store.event_submit" },
+	resubmit: { icon: "refresh", text: "store.event_resubmit" },
+	approve: { icon: "check", text: "store.event_approve" },
+	changes: { icon: "edit", text: "store.event_changes" },
+	reject: { icon: "close", text: "store.event_reject" },
+	hide: { icon: "eyeOff", text: "store.event_hide" },
+	unhide: { icon: "eye", text: "store.event_unhide" },
 };
 
 export function Thread({ messages }: { messages: Message[] }) {
@@ -28,7 +29,7 @@ export function Thread({ messages }: { messages: Message[] }) {
 		<ol className="thread">
 			{messages.map((m) => {
 				const event = EVENTS[m.kind];
-				const who = m.username ?? "A deleted account";
+				const who = m.username ?? t("store.a_deleted_account");
 				const when = <time dateTime={new Date(m.createdAt).toISOString()}>{date(m.createdAt)}</time>;
 				if (event)
 					return (
@@ -36,7 +37,7 @@ export function Thread({ messages }: { messages: Message[] }) {
 							<Icon name={event.icon} size={16} />
 							<div>
 								<p>
-									<strong>{who}</strong> {event.text} · {when}
+									{rich(event.text, [<strong key={0} />], who)} · {when}
 								</p>
 								{m.body && <p className="said">{m.body}</p>}
 							</div>
@@ -48,8 +49,8 @@ export function Thread({ messages }: { messages: Message[] }) {
 						<div>
 							<p className="meta">
 								<strong>{who}</strong>
-								{m.staff && <span className="tag">Moderator</span>}
-								{m.internal && <span className="tag">Internal note</span>}
+								{m.staff && <span className="tag">{t("store.moderator")}</span>}
+								{m.internal && <span className="tag">{t("store.internal_note")}</span>}
 								{when}
 							</p>
 							<p className="said">{m.body}</p>

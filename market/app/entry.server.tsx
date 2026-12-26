@@ -68,7 +68,7 @@ export default async function handleRequest(request: Request, status: number, he
 	const nonce = randomBytes(16).toString("base64");
 	securityHeaders(headers, nonce);
 	if (request.method.toUpperCase() === "HEAD") return new Response(null, { status, headers });
-	headers.append("Vary", "Accept");
+	headers.append("Vary", new URL(request.url).pathname === "/" ? "Accept, Accept-Language, Cookie" : "Accept");
 	const md = status === 200 && (await markdownFor(request));
 	if (md) return md;
 

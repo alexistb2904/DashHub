@@ -57,5 +57,8 @@
 	"updates.feedback_number": "Feedback {number}",
 	"updates.feedback_yours": "Your message",
 	"updates.feedback_privacy": "You can read replies in My feedback on this installation, without an account. The ticket expires after 90 days.",
-	"updates.star_title": "Do you like DashHub?"
+	"updates.star_title": "Do you like DashHub?",
+	"updates.report_send": "Send to the developer",
+	"updates.report_text": "What is sent",
+	"updates.report_hint": "Sends the text above with your DashHub version, your system and your language."
 }

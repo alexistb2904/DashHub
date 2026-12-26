@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { limitedKey } from "../../../server/cache";
-import { Form, Link, data, redirect, useFetcher, useNavigation } from "react-router";
+import { data, useFetcher, useNavigation } from "react-router";
 import { log } from "../../../server/audit";
 import { canModerate, requireUser } from "../../../server/auth";
 import { CATEGORIES } from "../../categories";
@@ -21,6 +21,8 @@ import { useDraft } from "../../components/draft";
 import { Thread } from "../../components/Thread";
 import { STATUS } from "../../status";
 import type { Route } from "./+types/edit";
+import { rich, t } from "../../i18n";
+import { Form, Link, redirect } from "../../link";
 
 async function load(params: { slug?: string }, request: Request) {
 	const user = await requireUser(request);
@@ -55,7 +57,7 @@ export async function action(args: Route.ActionArgs) {
 		const user = await requireUser(args.request);
 		const detail = root instanceof Error ? (root.stack ?? message) : message;
 		await log(user.id, "error", { type: "extension", id: null, label: args.params.slug ?? "a new extension" }, detail.replace(/\0/g, "")).catch(() => {});
-		const form = `Saving failed on our side: ${message.replace(/\.$/, "")}. What you typed is kept, try again in a moment.`;
+		const form = t("store.saving_failed_on_our_side", message.replace(/\.$/, ""));
 		return data({ errors: { form } as Errors }, { status: 500 });
 	}
 }
@@ -63,26 +65,29 @@ export async function action(args: Route.ActionArgs) {
 async function save({ params, request }: Route.ActionArgs) {
 	const { user, ext } = await load(params, request);
 	const f = await request.formData();
-	const s = (k: string) => String(f.get(k) ?? "").replace(/\0/g, "").trim();
+	const s = (k: string) =>
+		String(f.get(k) ?? "")
+			.replace(/\0/g, "")
+			.trim();
 	const mod = canModerate(user);
 	const target = ext && { type: "extension" as const, id: ext.id, label: ext.slug };
 
 	if (ext && f.get("intent") === "reply") {
 		const body = s("body");
-		if (body.length < 2 || body.length > 4000) return data({ reply: "A message is 2 to 4,000 characters." }, { status: 400 });
-		if (!mod && limitedKey(`reply:${user.id}`, 10, 10 * 60_000)) return data({ reply: "That's a lot of messages. Wait a few minutes." }, { status: 429 });
+		if (body.length < 2 || body.length > 4000) return data({ reply: t("store.a_message_is_2_to_4") }, { status: 400 });
+		if (!mod && limitedKey(`reply:${user.id}`, 10, 10 * 60_000)) return data({ reply: t("store.thats_a_lot_of_messages_wait") }, { status: 429 });
 		await say(ext.id, user.id, "message", body);
 		return { replied: true };
 	}
 	if (ext && f.get("intent") === "delete") {
 		if (ext.authorId !== user.id) throw new Response("Not found", { status: 404 });
-		if (s("confirm") !== ext.slug) return data({ remove: `Type ${ext.slug} to confirm.` }, { status: 400 });
+		if (s("confirm") !== ext.slug) return data({ remove: t("store.type_to_confirm", ext.slug) }, { status: 400 });
 		await purgeUploads({ extensionIds: [ext.id] });
 		await db.delete(extensions).where(eq(extensions.id, ext.id));
 		await log(user.id, "delete", target!, "Deleted by the author.");
 		return redirect("/account");
 	}
-	if (ext?.locked && !mod) return data({ errors: { form: "The moderators locked this listing. Write to them below if something needs to change." } as Errors }, { status: 403 });
+	if (ext?.locked && !mod) return data({ errors: { form: t("store.the_moderators_locked_this_listing_write") } as Errors }, { status: 403 });
 
 	const errors: Errors = {};
 
@@ -107,35 +112,34 @@ async function save({ params, request }: Route.ActionArgs) {
 	const repo = parseRepo(s("repo"));
 
 	if (!ext) {
-		if (!SLUG.test(slug)) errors.slug = "Use 2 to 40 lowercase letters, digits or _, starting with a letter. It must match the plugin id.";
-		else if (await db.query.extensions.findFirst({ where: eq(extensions.slug, slug), columns: { id: true } })) errors.slug = "That name is already taken.";
+		if (!SLUG.test(slug)) errors.slug = t("store.use_2_to_40_lowercase_letters");
+		else if (await db.query.extensions.findFirst({ where: eq(extensions.slug, slug), columns: { id: true } })) errors.slug = t("store.that_name_is_already_taken");
 	}
-	if (title.length < 2 || title.length > 60) errors.title = "A title is 2 to 60 characters.";
-	if (summary.length < 10 || summary.length > 200) errors.summary = "Write one sentence of 10 to 200 characters.";
-	if (description.length > 20_000) errors.description = "The description is limited to 20,000 characters.";
-	if (!repo) errors.repo = "Paste the link of a public repository on github.com or gitlab.com.";
-	if (yt && !video) errors.youtube = "That doesn't look like a YouTube video link.";
-	if (images.length > 8) errors.images = "Up to 8 pictures.";
-	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = "Each picture must be an https link from GitHub, GitLab, Imgur or Discord.";
-	if (logo && !imageAllowed(logo) && !localSvg(logo)) errors.logo = "The logo must be an https link from GitHub, GitLab, Imgur or Discord.";
-	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = "Up to 8 tags of 24 characters at most.";
+	if (title.length < 2 || title.length > 60) errors.title = t("store.a_title_is_2_to_60");
+	if (summary.length < 10 || summary.length > 200) errors.summary = t("store.write_one_sentence_of_10_to");
+	if (description.length > 20_000) errors.description = t("store.the_description_is_limited_to_20");
+	if (!repo) errors.repo = t("store.paste_the_link_of_a_public");
+	if (yt && !video) errors.youtube = t("store.that_doesnt_look_like_a_youtube");
+	if (images.length > 8) errors.images = t("store.up_to_8_pictures");
+	else if (images.some((i) => !imageAllowed(i) && !localSvg(i))) errors.images = t("store.each_picture_must_be_an_https");
+	if (logo && !imageAllowed(logo) && !localSvg(logo)) errors.logo = t("store.the_logo_must_be_an_https");
+	if (tags.length > 8 || tags.some((t) => t.length > 24)) errors.tags = t("store.up_to_8_tags_of_24");
 	const dependencies = await readDependencies(s("dependencies"), slug);
 	if (typeof dependencies === "string") errors.dependencies = dependencies;
 
 	// The first submission has to show one valid release, so the review looks at something installable.
 	const moved = !!ext && !!repo && ext.repoUrl !== repo.url;
 	let repoId: string | undefined;
-	if (!Object.keys(errors).length && repo && (!ext || moved) && !mod && limitedKey(`submit:${user.id}`, 10, 10 * 60_000))
-		errors.repo = "That's a lot of tries. Wait a few minutes, then send it again.";
+	if (!Object.keys(errors).length && repo && (!ext || moved) && !mod && limitedKey(`submit:${user.id}`, 10, 10 * 60_000)) errors.repo = t("store.thats_a_lot_of_tries_wait");
 	if (!Object.keys(errors).length && repo && (!ext || moved)) {
 		try {
 			repoId = (await describe(repo)).id;
 			const tags = await listTags(repo);
-			if (!tags.length) errors.repo = "This repository has no version tag yet. Push a tag like v1.0.0 first.";
+			if (!tags.length) errors.repo = t("store.this_repository_has_no_version_tag");
 			else {
 				const manifest = await readManifest(repo, tags[0].name, slug);
 				if (typeof manifest === "string") errors.repo = manifest;
-				else if (!(await hasFile(repo, tags[0].name, "plugin.py"))) errors.repo = `${tags[0].name}: no plugin.py at the root of the repository.`;
+				else if (!(await hasFile(repo, tags[0].name, "plugin.py"))) errors.repo = t("store.no_plugin_py_at_the_root", tags[0].name);
 			}
 		} catch (e) {
 			errors.repo = (e as Error).message;
@@ -192,7 +196,7 @@ async function save({ params, request }: Route.ActionArgs) {
 }
 
 export function meta({ loaderData: data }: Route.MetaArgs) {
-	return [{ title: data?.ext ? `Edit ${data.ext.title}` : "Submit an extension" }, { name: "robots", content: "noindex" }];
+	return [{ title: data?.ext ? t("store.edit_name", data.ext.title) : t("store.submit_an_extension") }, { name: "robots", content: "noindex" }];
 }
 
 const lines = (v?: string) => v?.split("\n").filter(Boolean);
@@ -221,13 +225,9 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 
 	return (
 		<main id="main" className="page">
-			<h1>{ext ? `Edit ${ext.title}` : "Submit an extension"}</h1>
+			<h1>{ext ? t("store.edit_name", ext.title) : t("store.submit_an_extension")}</h1>
 			<p className="lede">
-				{!ext
-					? "A moderator looks at the first submission. After that, every tag you push becomes a new version on its own, with no new review."
-					: back
-						? "Make the changes the moderators asked for, then send it back. It goes into the review queue again."
-						: "Changes show up right away, except a new repository, which a moderator reviews first. New versions don't go through here: push a new tag to the repository."}
+				{!ext ? t("store.a_moderator_looks_at_the_first") : back ? t("store.make_the_changes_the_moderators_asked") : t("store.changes_show_up_right_away_except_2")}
 			</p>
 
 			{ext && d.owner && (ext.status !== "published" || d.thread.length > 0) && <Review ext={ext} thread={d.thread} />}
@@ -235,22 +235,14 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 			{locked && (
 				<div className="banner warn" role="status" style={{ marginTop: 24 }}>
 					<Icon name="lock" />
-					<div>
-						<strong>The moderators locked this listing.</strong> You can't change it for now. If something needs to change, write to them in the review conversation
-						above.
-					</div>
+					<div>{rich("store.the_moderators_locked_this_listing_you", [<strong key={0} />])}</div>
 				</div>
 			)}
 
 			{draft && !locked && (
 				<div className="banner" role="status" style={{ marginTop: 24 }}>
 					<Icon name="info" />
-					<div>
-						<strong>We kept what you typed here last time.</strong> It hasn't been sent yet.{" "}
-						<button type="button" className="btn quiet" onClick={discard}>
-							Start over
-						</button>
-					</div>
+					<div>{rich("store.we_kept_what_you_typed_here", [<strong key={0} />, <button key={1} type="button" className="btn quiet" onClick={discard} />])}</div>
 				</div>
 			)}
 
@@ -258,72 +250,73 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 				<Form method="post" className="form" noValidate onSubmit={onSubmit} ref={ref} key={draft ? "draft" : "saved"}>
 					<fieldset disabled={locked} className="plain">
 						<fieldset>
-							<legend>The basics</legend>
+							<legend>{t("store.the_basics")}</legend>
+							<p className="hint">{t("store.write_the_listing_in_english")}</p>
 							{!ext && (
 								<label className="field">
-									<span>Name in DashHub</span>
+									<span>{t("store.name_in_dashhub")}</span>
 									<input
 										type="text"
 										{...field("slug")}
 										required
 										defaultValue={draft?.slug}
 										pattern="[a-z][a-z0-9_]{1,39}"
-										placeholder="my_extension"
+										placeholder={"my_extension"}
 										autoComplete="off"
 										spellCheck={false}
 									/>
-									<small id="slug-hint">The plugin id, the folder name and the "id" in dashhub.json. It can't change later.</small>
+									<small id="slug-hint">{t("store.the_plugin_id_the_folder_name")}</small>
 									<Err name="slug" />
 								</label>
 							)}
 							<label className="field">
-								<span>Title</span>
+								<span>{t("store.title")}</span>
 								<input
 									type="text"
 									{...field("title")}
 									required
 									maxLength={60}
 									defaultValue={draft?.title ?? ext?.title}
-									placeholder="Stream Deck for Philips Hue"
+									placeholder={t("store.stream_deck_for_philips_hue")}
 								/>
-								<small id="title-hint">What people see in the catalog.</small>
+								<small id="title-hint">{t("store.what_people_see_in_the_catalog")}</small>
 								<Err name="title" />
 							</label>
 							<label className="field">
-								<span>One-line summary</span>
+								<span>{t("store.one_line_summary")}</span>
 								<input
 									type="text"
 									{...field("summary")}
 									required
 									maxLength={200}
 									defaultValue={draft?.summary ?? ext?.summary}
-									placeholder="Lights, rooms and scenes on your deck, through the Hue Bridge."
+									placeholder={t("store.lights_rooms_and_scenes_on_your")}
 								/>
-								<small id="summary-hint">Say what it does in one sentence. It shows on the card and in search engines.</small>
+								<small id="summary-hint">{t("store.say_what_it_does_in_one")}</small>
 								<Err name="summary" />
 							</label>
 							<div className="row2">
 								<label className="field">
-									<span>Category</span>
+									<span>{t("store.category")}</span>
 									<select name="category" defaultValue={draft?.category ?? ext?.category ?? "other"}>
 										{CATEGORIES.map((c) => (
 											<option key={c.id} value={c.id}>
-												{c.name}
+												{t(c.name)}
 											</option>
 										))}
 									</select>
 								</label>
 								<label className="field">
-									<span>Tags</span>
-									<input type="text" {...field("tags")} defaultValue={draft?.tags ?? ext?.tags.join(", ")} placeholder="obs, scenes, streaming" />
-									<small id="tags-hint">Comma separated. They help search.</small>
+									<span>{t("store.tags")}</span>
+									<input type="text" {...field("tags")} defaultValue={draft?.tags ?? ext?.tags.join(", ")} placeholder={t("store.obs_scenes_streaming")} />
+									<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>
 									<Err name="tags" />
 								</label>
 							</div>
 						</fieldset>
 
 						<fieldset>
-							<legend>Logo</legend>
+							<legend>{t("store.logo")}</legend>
 							<div className="field">
 								<ImageField
 									name="logo"
@@ -333,33 +326,30 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									describedBy={e.logo ? "logo-error" : "logo-hint"}
 									invalid={!!e.logo}
 								/>
-								<small id="logo-hint">
-									Optional. A square SVG, or a square picture of at least 256 by 256 pixels. It shows next to the title. Without one, the first letter of the
-									title stands in.
-								</small>
+								<small id="logo-hint">{t("store.optional_a_square_svg_or_a")}</small>
 								<Err name="logo" />
 							</div>
 						</fieldset>
 
 						<fieldset>
-							<legend>Code</legend>
+							<legend>{t("store.code")}</legend>
 							<label className="field">
-								<span>Repository</span>
+								<span>{t("store.repository")}</span>
 								<input
 									type="url"
 									{...field("repo")}
 									required
 									defaultValue={draft?.repo ?? ext?.repoUrl}
-									placeholder="https://github.com/you/dashhub-my-extension"
+									placeholder={"https://github.com/you/dashhub-my-extension"}
 									spellCheck={false}
 								/>
-								<small id="repo-hint">A public GitHub or GitLab repository. Its root is the plugin folder, with plugin.py and dashhub.json.</small>
+								<small id="repo-hint">{t("store.a_public_github_or_gitlab_repository_2")}</small>
 								<Err name="repo" />
 							</label>
 						</fieldset>
 
 						<fieldset>
-							<legend>Dependencies</legend>
+							<legend>{t("store.dependencies")}</legend>
 							<div className="field">
 								<DependencyField
 									initial={json(draft?.dependencies) ?? ext?.dependencies ?? []}
@@ -367,37 +357,31 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									describedBy={e.dependencies ? "dependencies-error" : "dependencies-hint"}
 									invalid={!!e.dependencies}
 								/>
-								<small id="dependencies-hint">
-									Optional. Other extensions it builds on, such as a library, and apps that must be installed for it to work, with a link to get them. People see
-									the list before they install.
-								</small>
+								<small id="dependencies-hint">{t("store.optional_other_extensions_it_builds_on")}</small>
 								<Err name="dependencies" />
 							</div>
 						</fieldset>
 
 						<fieldset>
-							<legend>Description</legend>
+							<legend>{t("store.description")}</legend>
 							<label className="field">
-								<span>Full description</span>
+								<span>{t("store.full_description")}</span>
 								<textarea
 									{...field("description")}
 									rows={14}
 									maxLength={20000}
 									defaultValue={draft?.description ?? ext?.description}
-									placeholder={"## What it does\n\n- A key that…\n- A widget that…\n\n## Setup\n\n1. …"}
+									placeholder={t("store.what_it_does_a_key_that")}
 								/>
-								<small id="description-hint">
-									Markdown: headings, lists, links, code, tables and pictures. Raw HTML is shown as text. Pictures must come from GitHub, GitLab, Imgur or
-									Discord.
-								</small>
+								<small id="description-hint">{t("store.markdown_headings_lists_links_code_tables")}</small>
 								<Err name="description" />
 							</label>
 						</fieldset>
 
 						<fieldset>
-							<legend>Pictures and video</legend>
+							<legend>{t("store.pictures_and_video")}</legend>
 							<div className="field">
-								<span>Pictures</span>
+								<span>{t("store.pictures")}</span>
 								<ImageField
 									name="images"
 									initial={lines(draft?.images) ?? ext?.images ?? []}
@@ -405,56 +389,52 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 									describedBy={e.images ? "images-error" : "images-hint"}
 									invalid={!!e.images}
 								/>
-								<small id="images-hint">
-									Up to 8. The first one is the cover, use the arrows to change the order. 16:9 screenshots look best.
-								</small>
+								<small id="images-hint">{t("store.up_to_8_the_first_one")}</small>
 								<Err name="images" />
 							</div>
 							<label className="field">
-								<span>YouTube video</span>
+								<span>{t("store.youtube_video")}</span>
 								<input
 									type="url"
 									{...field("youtube")}
 									defaultValue={draft?.youtube ?? (ext?.youtubeId ? `https://www.youtube.com/watch?v=${ext.youtubeId}` : "")}
-									placeholder="https://www.youtube.com/watch?v=…"
+									placeholder={"https://www.youtube.com/watch?v=…"}
 								/>
-								<small id="youtube-hint">Optional. It plays muted when someone points at the card, and on the extension page.</small>
+								<small id="youtube-hint">{t("store.optional_it_plays_muted_when_someone")}</small>
 								<Err name="youtube" />
 							</label>
 						</fieldset>
 
 						{(!ext || back) && (
 							<fieldset>
-								<legend>For the moderators</legend>
+								<legend>{t("store.for_the_moderators")}</legend>
 								<label className="field">
-									<span>Note</span>
+									<span>{t("store.note")}</span>
 									<textarea
 										name="note"
 										defaultValue={draft?.note}
 										rows={3}
 										maxLength={4000}
-										placeholder={
-											back ? "What you changed." : "Anything that helps the review: how to test it, an account it needs, why it asks for a permission."
-										}
+										placeholder={back ? t("store.what_you_changed") : t("store.anything_that_helps_the_review_how")}
 										aria-describedby="note-hint"
 									/>
-									<small id="note-hint">Optional. Only the moderators see it.</small>
+									<small id="note-hint">{t("store.optional_only_the_moderators_see_it")}</small>
 								</label>
 							</fieldset>
 						)}
 
 						<div className="submit">
 							<button className="button primary" disabled={busy}>
-								{busy ? "Checking the repository…" : !ext ? "Send for review" : back ? "Send back for review" : "Save changes"}
+								{busy ? t("store.checking_the_repository") : !ext ? t("store.send_for_review") : back ? t("store.send_back_for_review") : t("store.save_changes")}
 							</button>
 							{ext && (
 								<Link className="btn quiet" to={d.mod && !d.owner ? `/admin/extensions/${ext.slug}` : `/extensions/${ext.slug}`}>
-									Cancel
+									{t("store.cancel")}
 								</Link>
 							)}
 							{(missing || Object.keys(e).length > 0) && (
 								<span className="error-text" role="alert">
-									{missing || e.form || "Some fields need a look."}
+									{missing || e.form || t("store.some_fields_need_a_look")}
 								</span>
 							)}
 						</div>
@@ -462,54 +442,36 @@ export default function Edit({ loaderData: d, actionData }: Route.ComponentProps
 				</Form>
 
 				<aside className="panel">
-					<h2>Before you send it</h2>
+					<h2>{t("store.before_you_send_it")}</h2>
 					<ol className="steps-mini">
-						<li>
-							<strong>Put the plugin at the root</strong> of a public repository: <code>plugin.py</code>, <code>locales/</code> and the rest.
-						</li>
-						<li>
-							<strong>Add dashhub.json</strong> next to it:
-							<br />
-							<code>{'{"id": "my_extension", "dashhub": "0.2.8"}'}</code>
-							<br />
-							<code>dashhub</code> is the DashHub version you tested with.
-						</li>
-						<li>
-							<strong>Push a tag</strong> such as <code>v1.0.0</code>. Each tag that holds a valid dashhub.json becomes a version.
-						</li>
-						<li>
-							<strong>Push a new tag for every change</strong>, even a small fix. A version stays on the commit it was first seen with, so moving a tag changes
-							nothing.
-						</li>
-						<li>
-							<strong>Write release notes</strong> in a GitHub or GitLab release for that tag if you like. They show under the version.
-						</li>
+						<li>{rich("store.put_the_plugin_at_the_root", [<strong key={0} />, <code key={1} />, <code key={2} />])}</li>
+						<li>{rich("store.add_dashhub_json_next_to_it", [<strong key={0} />, <br key={1} />, <code key={2} />, <br key={3} />, <code key={4} />])}</li>
+						<li>{rich("store.push_a_tag_such_as_v1_2", [<strong key={0} />, <code key={1} />])}</li>
+						<li>{rich("store.push_a_new_tag_for_every", [<strong key={0} />])}</li>
+						<li>{rich("store.write_release_notes_in_a_github", [<strong key={0} />])}</li>
 					</ol>
 					<p className="hint" style={{ marginTop: 14 }}>
-						<Link to="/publishing">Read the full guide</Link>
+						<Link to="/publishing">{t("store.read_the_full_guide")}</Link>
 					</p>
 					<p className="hint" style={{ marginTop: 14, display: "flex", gap: 8 }}>
 						<Icon name="info" size={16} />
-						Reviews check that the extension does what it says. They are not a security audit.
+						{t("store.reviews_check_that_the_extension_does")}
 					</p>
 				</aside>
 			</div>
 
 			{ext && d.owner && (
 				<section className="danger-zone" style={{ marginTop: 48, maxWidth: 720 }} aria-labelledby="delete-title">
-					<h2 id="delete-title">Delete this extension</h2>
-					<p>
-						This removes the listing, its versions, likes, comments and uploaded pictures, right away. It can't be undone. Your repository isn't touched, and people who
-						installed it keep their copy.
-					</p>
+					<h2 id="delete-title">{t("store.delete_this_extension")}</h2>
+					<p>{t("store.this_removes_the_listing_its_versions")}</p>
 					<Form method="post">
 						<label className="sr" htmlFor="confirm">
-							Type the extension name to confirm
+							{t("store.type_the_extension_name_to_confirm")}
 						</label>
-						<input id="confirm" type="text" name="confirm" placeholder={`Type ${ext.slug} to confirm`} autoComplete="off" aria-invalid={!!a?.remove} />
+						<input id="confirm" type="text" name="confirm" placeholder={t("store.type_to_confirm_2", ext.slug)} autoComplete="off" aria-invalid={!!a?.remove} />
 						<button className="btn danger" name="intent" value="delete">
 							<Icon name="trash" size={18} />
-							Delete
+							{t("store.delete")}
 						</button>
 					</Form>
 					{a?.remove && (
@@ -528,18 +490,18 @@ function Review({ ext, thread }: { ext: NonNullable<Route.ComponentProps["loader
 	return (
 		<section className="review-box" aria-labelledby="review-title">
 			<div className="review-head">
-				<h2 id="review-title">Review</h2>
-				<span className={`status ${ext.status}`}>{STATUS[ext.status]}</span>
+				<h2 id="review-title">{t("store.review")}</h2>
+				<span className={`status ${ext.status}`}>{t(STATUS[ext.status])}</span>
 			</div>
-			{thread.length ? <Thread messages={thread} /> : <p className="hint">No messages yet. A moderator will look at it soon.</p>}
+			{thread.length ? <Thread messages={thread} /> : <p className="hint">{t("store.no_messages_yet_a_moderator_will")}</p>}
 			<f.Form method="post" className="reply" key={f.data?.replied ? thread.length : "reply"}>
 				<label className="sr" htmlFor="reply-body">
-					Message to the moderators
+					{t("store.message_to_the_moderators")}
 				</label>
-				<textarea id="reply-body" name="body" rows={2} minLength={2} maxLength={4000} placeholder="Reply to the moderators" aria-invalid={!!f.data?.reply} />
+				<textarea id="reply-body" name="body" rows={2} minLength={2} maxLength={4000} placeholder={t("store.reply_to_the_moderators")} aria-invalid={!!f.data?.reply} />
 				<button className="btn" name="intent" value="reply" disabled={f.state !== "idle"}>
 					<Icon name="message" size={18} />
-					{f.state !== "idle" ? "Sending…" : "Send"}
+					{f.state !== "idle" ? t("store.sending") : t("store.send")}
 				</button>
 				{f.data?.reply && (
 					<span className="error-text" role="alert">

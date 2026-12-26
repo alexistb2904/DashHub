@@ -1,7 +1,7 @@
 @property --accent-raw {
 	syntax: "<color>";
 	inherits: true;
-	initial-value: #6b1a22;
+	initial-value: #86393f;
 }
 
 /* .deck-tint shows the screens' accent inside the editor, which has its own. A tile over its own photo always wears the dark tokens. */
@@ -100,7 +100,7 @@ html[data-companion] {
 }
 
 body {
-	background: var(--ground);
+	background: var(--page, var(--ground));
 	color: var(--text);
 	font: 15px/1.35 var(--font);
 	font-variant-numeric: tabular-nums;
@@ -268,9 +268,6 @@ button {
 	color: var(--accent-hi);
 }
 
-.deck.immersive > .rail {
-	display: none;
-}
 
 :is(.deck, .hub)[data-side="right"] {
 	grid-template-columns: minmax(0, 1fr) var(--rail);
@@ -327,8 +324,272 @@ button {
 	margin: 0 4px 0 0;
 }
 
+/* Without its navigation the page takes the whole glass: the ground runs under a camera hole, the tiles stay clear of it. */
 .deck.immersive {
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	padding: 0;
+}
+
+.deck.immersive .page {
+	padding: max(12px, var(--safe-t)) max(12px, var(--safe-r)) max(12px, var(--safe-b)) max(12px, var(--safe-l));
+}
+
+.deck.immersive.phone .page {
+	padding-bottom: calc(28px + var(--safe-b));
+}
+
+.deck.immersive > .pages {
+	grid-area: 1 / 1;
+}
+
+.deck.immersive > .rail {
+	position: absolute;
+	z-index: 14;
+	inset: auto 0 0;
+	box-shadow: 0 0 32px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	transition:
+		transform 260ms var(--ease),
+		visibility 0s;
+}
+
+.deck.immersive[data-side="top"] > .rail {
+	inset: 0 0 auto;
+	padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) 8px calc(12px + var(--safe-l));
+}
+
+.deck.immersive[data-side="bottom"] > .rail {
+	padding: 8px calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l));
+}
+
+.deck.immersive[data-side="left"] > .rail {
+	inset: 0 auto 0 0;
+	padding: calc(12px + var(--safe-t)) 8px calc(12px + var(--safe-b)) calc(8px + var(--safe-l));
+}
+
+.deck.immersive[data-side="right"] > .rail {
+	inset: 0 0 0 auto;
+	padding: calc(12px + var(--safe-t)) calc(8px + var(--safe-r)) calc(12px + var(--safe-b)) 8px;
+}
+
+.deck.immersive:not(.nav-open) > .rail {
+	visibility: hidden;
+	transition:
+		transform 220ms var(--ease),
+		visibility 0s 220ms;
+}
+
+.deck.immersive[data-side="bottom"]:not(.nav-open) > .rail {
+	transform: translateY(100%);
+}
+
+.deck.immersive[data-side="top"]:not(.nav-open) > .rail {
+	transform: translateY(-100%);
+}
+
+.deck.immersive[data-side="left"]:not(.nav-open) > .rail {
+	transform: translateX(-100%);
+}
+
+.deck.immersive[data-side="right"]:not(.nav-open) > .rail {
+	transform: translateX(100%);
+}
+
+.nav-scrim {
+	position: absolute;
+	inset: 0;
+	z-index: 13;
+	cursor: default;
+}
+
+.nav-grip {
+	position: absolute;
+	z-index: 12;
+	inset: auto 0 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	height: calc(22px + var(--safe-b));
+	padding-bottom: calc(3px + var(--safe-b));
+	touch-action: none;
+}
+
+[data-side="top"] > .nav-grip {
+	inset: 0 0 auto;
+	align-items: flex-start;
+	height: calc(22px + var(--safe-t));
+	padding: calc(3px + var(--safe-t)) 0 0;
+}
+
+[data-side="left"] > .nav-grip,
+[data-side="right"] > .nav-grip {
+	inset: 0 auto 0 0;
+	align-items: center;
+	justify-content: flex-start;
+	width: calc(22px + var(--safe-l));
+	height: auto;
+	padding: 0 0 0 calc(3px + var(--safe-l));
+}
+
+[data-side="right"] > .nav-grip {
+	inset: 0 0 0 auto;
+	justify-content: flex-end;
+	width: calc(22px + var(--safe-r));
+	padding: 0 calc(3px + var(--safe-r)) 0 0;
+}
+
+.nav-tab {
+	position: absolute;
+	z-index: 12;
+	inset: auto auto 0 calc(50% - 32px);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	min-width: 64px;
+	min-height: 44px;
+	padding-bottom: var(--safe-b);
+	color: var(--text);
+}
+
+.nav-tab > span {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px 12px;
+	border-radius: 12px 12px 0 0;
+	background: color-mix(in srgb, var(--raise) 88%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+	transition: background 140ms var(--ease);
+}
+
+.nav-tab:is(:hover, :focus-visible) > span {
+	background: var(--line);
+}
+
+.nav-tab > .off {
+	color: var(--bad);
+}
+
+.nav-tab .nav-dots {
+	padding: 2px;
+	background: none;
+}
+
+[data-side="top"] > .nav-tab {
+	inset: 0 auto auto calc(50% - 32px);
+	align-items: flex-start;
+	padding: var(--safe-t) 0 0;
+}
+
+[data-side="top"] > .nav-tab > span {
+	border-radius: 0 0 12px 12px;
+}
+
+[data-side="left"] > .nav-tab,
+[data-side="right"] > .nav-tab {
+	inset: calc(50% - 32px) auto auto 0;
+	align-items: center;
+	justify-content: flex-start;
+	min-width: 44px;
+	min-height: 64px;
+	padding: 0 0 0 var(--safe-l);
+}
+
+[data-side="right"] > .nav-tab {
+	inset: calc(50% - 32px) 0 auto auto;
+	justify-content: flex-end;
+	padding: 0 var(--safe-r) 0 0;
+}
+
+:is([data-side="left"], [data-side="right"]) > .nav-tab > span {
+	flex-direction: column;
+	padding: 12px 1px;
+	border-radius: 0 12px 12px 0;
+}
+
+[data-side="right"] > .nav-tab > span {
+	border-radius: 12px 0 0 12px;
+}
+
+/* The dots on another edge than the bar. */
+.nav-spot {
+	position: absolute;
+	z-index: 12;
+	inset: auto auto 0 calc(50% - 48px);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 96px;
+	height: calc(22px + var(--safe-b));
+	padding-bottom: calc(3px + var(--safe-b));
+}
+
+span.nav-spot {
+	pointer-events: none;
+}
+
+.nav-spot[data-at="top"] {
+	inset: 0 auto auto calc(50% - 48px);
+	align-items: flex-start;
+	height: calc(22px + var(--safe-t));
+	padding: calc(3px + var(--safe-t)) 0 0;
+}
+
+.nav-spot:is([data-at="left"], [data-at="right"]) {
+	inset: calc(50% - 48px) auto auto 0;
+	align-items: center;
+	justify-content: flex-start;
+	width: calc(22px + var(--safe-l));
+	height: 96px;
+	padding: 0 0 0 calc(3px + var(--safe-l));
+}
+
+.nav-spot[data-at="right"] {
+	inset: calc(50% - 48px) 0 auto auto;
+	justify-content: flex-end;
+	width: calc(22px + var(--safe-r));
+	padding: 0 calc(3px + var(--safe-r)) 0 0;
+}
+
+.nav-dots {
+	display: flex;
+	gap: 5px;
+	padding: 2px 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ground) 72%, transparent);
+}
+
+:is([data-side="left"], [data-side="right"]) > :is(.nav-grip, .nav-tab) .nav-dots,
+.nav-spot:is([data-at="left"], [data-at="right"]) .nav-dots {
+	flex-direction: column;
+	padding: 6px 2px;
+}
+
+.nav-dots > i {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--text-2);
+	opacity: 0.55;
+	transition:
+		opacity 180ms var(--ease),
+		background 180ms var(--ease);
+}
+
+.nav-dots > i.on {
+	background: var(--text);
+	opacity: 1;
+}
+
+.nav-dots.off > i {
+	background: var(--bad);
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.deck.immersive > .rail,
+	.deck.immersive:not(.nav-open) > .rail {
+		transition: none;
+	}
 }
 
 .deck.phone .pages {
@@ -355,36 +616,6 @@ button {
 	display: none;
 }
 
-.nav-show {
-	position: absolute;
-	top: calc(6px + var(--safe-t));
-	right: calc(6px + var(--safe-r));
-	z-index: 14;
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: calc(12px * var(--round));
-	background: color-mix(in srgb, var(--shell) 82%, transparent);
-	color: var(--text-2);
-	box-shadow: 0 4px 14px rgb(0 0 0 / calc(0.35 * var(--depth)));
-	transition: transform 120ms var(--ease);
-}
-
-.nav-show:active {
-	transform: scale(0.94);
-}
-
-.nav-show-off {
-	position: absolute;
-	top: 7px;
-	right: 7px;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: var(--accent-hi);
-}
-
 .pages {
 	position: relative;
 	overflow: hidden;
@@ -395,6 +626,14 @@ button {
 	display: flex;
 	height: 100%;
 	transition: transform var(--slide, 320ms) var(--ease);
+}
+
+.deck[data-swipe="y"] .track {
+	flex-direction: column;
+}
+
+.deck[data-swipe="y"] .page {
+	min-height: 0;
 }
 
 .track.moving {
@@ -4614,5 +4853,171 @@ button {
 	.fx-slide .gl-frame.out,
 	.fx-zoom .gl-img {
 		animation: none;
+	}
+}
+
+/* The slim bar: thin, without a background. */
+.slim-nav:not(.immersive) > .rail {
+	--shell: var(--ground);
+	padding: 12px 2px;
+}
+
+.slim-nav:not(.immersive):is([data-side="top"], [data-side="bottom"]) > .rail {
+	padding: 2px 12px;
+}
+
+.slim-nav.photo:not(.immersive) > .rail {
+	--shell: transparent;
+}
+
+.slim-nav.photo:not(.immersive) > .rail > .rail-end {
+	position: static;
+}
+
+.slim-nav > .rail .rail-btn {
+	width: calc(var(--rail, 48px) - 4px);
+	height: calc(var(--rail, 48px) - 4px);
+}
+
+.slim-nav > .rail .rail-btn.rail-profile {
+	background: none;
+}
+
+.slim-nav > .rail .rail-btn.on {
+	background: color-mix(in srgb, var(--text) 10%, transparent);
+	color: var(--text);
+}
+
+/* A dot under the icon of the page on screen. */
+.dot-nav > .rail .rail-btn.on {
+	position: relative;
+	background: none;
+	color: var(--text);
+}
+
+.dot-nav > .rail .rail-btn.on::before {
+	content: "";
+	position: absolute;
+	bottom: max(3px, 8%);
+	left: calc(50% - 2.5px);
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--accent-hi);
+}
+
+/* Minimal controls: round icons with the name under them, white fills, heavier figures and a brighter accent. */
+/* An older engine keeps the accent that the script computes for it. */
+@supports (color: oklch(from red l c h)) {
+	[data-badge-keys]:not([data-light]) :is(.deck, .deck-tint) {
+		--a-hi: 0.56;
+		--a-c: 0.2;
+		--accent: oklch(from var(--accent-raw) clamp(var(--a-lo), l, var(--a-hi)) min(calc(c + var(--a-add)), var(--a-c)) h);
+		--accent-hi: oklch(from var(--accent) calc(l + 0.14) c h);
+	}
+}
+
+[data-badge-keys] :is(.clock-time, .value-text, .ring-value, .slider-pct) {
+	font-weight: 600;
+}
+
+[data-badge-keys] .clock-time {
+	letter-spacing: -0.045em;
+}
+
+[data-badge-keys] .tile .ring-fill {
+	stroke: var(--text);
+}
+
+[data-badge-keys] .slider:not(.rail, .muted) .slider-fill {
+	border: 0;
+	background: var(--text);
+}
+
+[data-badge-keys] .slider:not(.rail, .muted) :is(.slider-label, .slider-pct, .slider-tap) {
+	color: #fff;
+	mix-blend-mode: difference;
+}
+
+[data-badge-keys] .slider.d-glass {
+	background: none;
+}
+
+[data-badge-keys] .slider.d-glass .slider-rail {
+	--rt: min(76px, 56cqw);
+	overflow: hidden;
+	border-radius: var(--r);
+	background: var(--raise);
+}
+
+[data-badge-keys] .slider.d-glass.h .slider-rail {
+	--rt: var(--r);
+}
+
+[data-badge-keys] .slider.d-glass:not(.muted) .slider-rail-fill {
+	border-radius: 0;
+	background: var(--text);
+}
+
+[data-badge-keys] .slider.d-glass .slider-knob,
+[data-badge-keys] .slider.d-glass .slider-rail::before,
+[data-badge-keys] .slider.d-glass .slider-rail::after {
+	display: none;
+}
+
+[data-badge-keys] .tile .key > svg.icon {
+	box-sizing: content-box;
+	padding: 10px;
+	border-radius: 50%;
+	background: var(--raise);
+	background: color-mix(in srgb, currentcolor 13%, transparent);
+}
+
+[data-badge-keys] .tile .key.on:not([style*="background"]) {
+	background: none;
+	color: var(--text);
+}
+
+[data-badge-keys] .tile .key.on:not([style*="background"]) > svg.icon {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+[data-badge-keys] .tile .key-label {
+	font-weight: 600;
+}
+
+[data-badge-keys] .tile .key > .icon-img {
+	border-radius: 22.5%;
+}
+
+@container (max-height: 140px) {
+	[data-badge-keys] .tile .key > svg.icon:not(:last-child) {
+		max-width: 24px;
+		max-height: 24px;
+		padding: 8px;
+	}
+}
+
+@container (min-height: 105px) and (max-aspect-ratio: 5 / 2) {
+	[data-badge-keys] .tile .key:has(> svg.icon + .key-label) {
+		align-items: flex-start;
+		justify-content: flex-start;
+		gap: 2px;
+		padding: 14px;
+	}
+
+	[data-badge-keys] .tile .key > svg.icon:has(+ .key-label) {
+		margin-bottom: auto;
+	}
+
+	[data-badge-keys] .tile .key > svg.icon ~ .key-label {
+		text-align: left;
+	}
+
+	[data-badge-keys] .tile .key > svg.icon ~ .key-label.at-bottom {
+		position: static;
+		max-width: 100%;
+		translate: none;
 	}
 }

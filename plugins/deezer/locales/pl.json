@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Odtwarzacz Deezer",
+  "deezer.library": "Biblioteka Deezer",
+  "deezer.search": "Szukaj",
+  "deezer.volume": "Głośność Deezer",
+  "deezer.flow": "Flow",
+  "deezer.description": "Odtwarzacz, playlisty, ulubione, wyszukiwanie i Flow przez aplikację Deezer na tym komputerze.",
+  "deezer.setup_help": "Potrzebna jest aplikacja Deezer na komputer i zalogowane konto. Dotknij Połącz Deezer na widżecie: Deezer zamknie się i otworzy ponownie, a DashHub będzie nim sterować, dopóki go nie zamkniesz.",
+  "deezer.relink": "Łącz przy każdym otwarciu Deezera",
+  "deezer.relink_help": "Deezer zamyka się i otwiera ponownie zaraz po uruchomieniu. Gdy jest połączony, inne programy na tym komputerze też mogłyby nim sterować.",
+  "deezer.play_flow": "Włącz swój Flow"
+}

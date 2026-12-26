@@ -1,6 +1,6 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import { useRef, useState } from "react";
-import { Link, data, useFetcher } from "react-router";
+import { data, useFetcher } from "react-router";
 import { log } from "../../../server/audit";
 import { canModerate, getUser } from "../../../server/auth";
 import { db, shareComments, shareRatings, users } from "../../../server/db";
@@ -14,9 +14,11 @@ import { Icon } from "../../components/Icon";
 import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/share";
+import { bare, rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-	const kind = new URL(request.url).pathname.startsWith("/widgets") ? "widget" : "theme";
+	const kind = bare(new URL(request.url).pathname).startsWith("/widgets") ? "widget" : "theme";
 	const [row, user] = await Promise.all([readableShare(request, params.slug), getUser(request)]);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
 	const { author } = row;
@@ -44,8 +46,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const user = await getUser(request);
-	if (!user) return data({ error: "Sign in first." }, { status: 401 });
-	const kind = new URL(request.url).pathname.startsWith("/widgets") ? "widget" : "theme";
+	if (!user) return data({ error: t("store.sign_in_first") }, { status: 401 });
+	const kind = bare(new URL(request.url).pathname).startsWith("/widgets") ? "widget" : "theme";
 	const row = await readableShare(request, params.slug);
 	if (!row || row.share.kind !== kind) throw new Response("Not found", { status: 404 });
 	const { share } = row;
@@ -53,12 +55,12 @@ export async function action({ params, request }: Route.ActionArgs) {
 	const intent = form.get("intent");
 
 	if (intent === "rate" || intent === "unrate") {
-		if (user.id === share.authorId) return data({ error: `You can't rate your own ${KINDS[kind].one}.` }, { status: 403 });
+		if (user.id === share.authorId) return data({ error: t(kind === "theme" ? "store.you_cant_rate_your_own_theme" : "store.you_cant_rate_your_own_widget") }, { status: 403 });
 		const mine = and(eq(shareRatings.userId, user.id), eq(shareRatings.shareId, share.id));
 		if (intent === "unrate") await db.delete(shareRatings).where(mine);
 		else {
 			const stars = readStars(form.get("stars"));
-			if (!stars) return data({ error: "Pick 1 to 5 stars." }, { status: 400 });
+			if (!stars) return data({ error: t("store.pick_1_to_5_stars") }, { status: 400 });
 			await db
 				.insert(shareRatings)
 				.values({ userId: user.id, shareId: share.id, stars })
@@ -69,12 +71,12 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: "A comment is 2 to 2,000 characters." }, { status: 400 });
+		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
 		const [{ recent }] = await db
 			.select({ recent: sql<number>`count(*)::int` })
 			.from(shareComments)
 			.where(and(eq(shareComments.userId, user.id), gt(shareComments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: "That's a lot of comments in a short time. Try again in a few minutes." }, { status: 429 });
+		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
 		await db.insert(shareComments).values({ shareId: share.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
@@ -92,7 +94,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 		}
 		return { ok: true };
 	}
-	return data({ error: "Unknown action." }, { status: 400 });
+	return data({ error: t("store.unknown_action") }, { status: 400 });
 }
 
 function copyText(text: string, done: (on: boolean) => void) {
@@ -118,22 +120,19 @@ function TakeButtons({ text, slug, html }: { text: string; slug: string; html: b
 		<>
 			<button type="button" className="button primary" onClick={confirm("copy")}>
 				<Icon name={done ? "check" : "copy"} />
-				{done ? "Copied" : "Copy code"}
+				{done ? t("common.copied") : t("common.copy_code")}
 			</button>
 			<a className="button" href={href} download={`${slug}.json`} onClick={confirm("download")}>
 				<Icon name="download" />
-				Download .json
+				{t("store.download_json")}
 			</a>
 			{html && (
 				<dialog ref={box} aria-labelledby="take-title">
-					<h2 id="take-title">Check the code first</h2>
-					<p>
-						This widget runs HTML code written by someone else, and that code could do harm. Read it before you {ask === "copy" ? "copy" : "download"} it. A
-						moderator looks at widgets like this one before they appear, but can miss something, and DashHub isn't responsible for what people share.
-					</p>
+					<h2 id="take-title">{t("store.check_the_code_first")}</h2>
+					<p>{t(ask === "copy" ? "store.this_widget_runs_html_code_copy" : "store.this_widget_runs_html_code_download")}</p>
 					<div className="actions">
 						<form method="dialog">
-							<button className="btn">Cancel</button>
+							<button className="btn">{t("store.cancel")}</button>
 						</form>
 						{ask === "copy" ? (
 							<button
@@ -143,11 +142,11 @@ function TakeButtons({ text, slug, html }: { text: string; slug: string; html: b
 									copyText(text, setDone);
 									box.current?.close();
 								}}>
-								Copy anyway
+								{t("store.copy_anyway")}
 							</button>
 						) : (
 							<a className="btn primary" href={href} download={`${slug}.json`} onClick={() => box.current?.close()}>
-								Download anyway
+								{t("store.download_anyway")}
 							</a>
 						)}
 					</div>
@@ -158,11 +157,11 @@ function TakeButtons({ text, slug, html }: { text: string; slug: string; html: b
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-	if (!d) return [{ title: "Not found" }];
+	if (!d) return [{ title: t("store.not_found") }];
 	const k = KINDS[d.share.kind];
 	const path = `${k.path}/${d.share.slug}`;
 	return seo({
-		title: `${d.share.title}, a DashHub ${k.one}`,
+		title: t(d.share.kind === "theme" ? "store.title_theme" : "store.title_widget", d.share.title),
 		description: d.share.summary,
 		origin: d.origin,
 		path,
@@ -184,7 +183,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 			},
 			crumbs(d.origin, [
 				["DashHub", "/"],
-				[k.many[0].toUpperCase() + k.many.slice(1), k.path],
+				[t(d.share.kind === "theme" ? "common.themes" : "common.widgets"), k.path],
 				[d.share.title, path],
 			]),
 		],
@@ -201,15 +200,15 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 	const needs = !theme && Array.isArray(share.data.needs) ? (share.data.needs as string[]) : [];
 	return (
 		<main id="main" className="page">
-			<nav aria-label="Breadcrumb" className="hint" style={{ marginBottom: 20 }}>
-				<Link to={k.path}>{theme ? "Themes" : "Widgets"}</Link>
+			<nav aria-label={t("store.breadcrumb")} className="hint" style={{ marginBottom: 20 }}>
+				<Link to={k.path}>{theme ? t("common.themes") : t("common.widgets")}</Link>
 			</nav>
 
 			{share.notice && (
 				<div className={`banner notice-${share.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
 					<Icon name={share.noticeLevel === "info" ? "info" : "megaphone"} />
 					<div>
-						<strong>Note from the moderators.</strong> <span className="pre">{share.notice}</span>
+						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{share.notice}</span>
 					</div>
 				</div>
 			)}
@@ -217,7 +216,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
 					<Icon name="forbid" />
 					<div>
-						<strong>The moderators turned this listing off.</strong> Only you and the moderators can see it.
+						{rich("store.the_moderators_turned_this_listing_off", [<strong key={0} />])}
 						{share.blockReason && <span className="pre"> {share.blockReason}</span>}
 					</div>
 				</div>
@@ -227,13 +226,9 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 				<div className={`banner notice-${d.review.status === "waiting" ? "info" : "danger"}`} style={{ marginBottom: 16 }} role="note">
 					<Icon name={d.review.status === "waiting" ? "time" : "forbid"} />
 					<div>
-						<strong>
-							{d.review.status === "waiting" ? "Waiting for a moderator." : "A moderator refused this code."}
-						</strong>{" "}
+						<strong>{d.review.status === "waiting" ? t("store.waiting_for_a_moderator") : t("store.a_moderator_refused_this_code")}</strong>{" "}
 						{d.review.note && <span className="pre">{d.review.note} </span>}
-						{d.review.update
-							? `The new HTML code isn't public. People still get version ${share.revision}.`
-							: "Widgets with HTML code are checked before they appear. Only you and the moderators can see this page."}
+						{d.review.update ? t("store.the_new_html_code_isnt_public", share.revision) : t("store.widgets_with_html_code_are_checked")}
 					</div>
 				</div>
 			)}
@@ -248,13 +243,13 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							{d.author.username}
 							{d.author.verified && (
 								<span className="verified">
-									<Icon name="verified" size={16} label="Verified" />
+									<Icon name="verified" size={16} label={t("store.verified")} />
 								</span>
 							)}
 						</Link>
 						<span>
 							<Icon name="download" size={16} />
-							{count(share.downloads)} {share.downloads === 1 ? "download" : "downloads"}
+							{t(share.downloads === 1 ? "store.one_download" : "store.n_downloads", count(share.downloads))}
 						</span>
 						{d.rating.ratings > 0 && (
 							<span>
@@ -262,13 +257,11 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 								{ratingText(d.rating.rating, d.rating.ratings)}
 							</span>
 						)}
-						<span>
-							Version {share.revision}, updated {date(share.updatedAt)}
-						</span>
+						<span>{t("store.version_updated", share.revision, date(share.updatedAt))}</span>
 					</div>
 					{share.changes && (
 						<p className="hint pre">
-							<strong>What changed.</strong> {share.changes}
+							<strong>{t("store.what_changed_2")}</strong> {share.changes}
 						</p>
 					)}
 				</div>
@@ -277,13 +270,13 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					{d.owner && (
 						<Link className="button" to={`${k.path}/${share.slug}/edit`}>
 							<Icon name="edit" />
-							Edit
+							{t("store.edit")}
 						</Link>
 					)}
 					{d.mod && (
 						<Link className="button" to={`/admin/shares?q=${encodeURIComponent(share.slug)}`}>
 							<Icon name="shield" />
-							Moderate
+							{t("store.moderate")}
 						</Link>
 					)}
 				</div>
@@ -291,13 +284,13 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 
 			<div className="ext-layout">
 				<div className="ext-main">
-					<section aria-label="Preview">
+					<section aria-label={t("store.preview")}>
 						{theme ? (
 							<div className="theme-modes">
 								{(["dark", "light"] as const).map((mode) => (
 									<figure key={mode}>
 										<ThemeThumb p={share.preview} mode={mode} big />
-										<figcaption>{mode === "dark" ? "Dark" : "Light"}</figcaption>
+										<figcaption>{mode === "dark" ? t("store.dark") : t("store.light")}</figcaption>
 									</figure>
 								))}
 							</div>
@@ -309,28 +302,18 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					</section>
 
 					{share.images.length > 0 && (
-						<section aria-label="Pictures">
+						<section aria-label={t("store.pictures")}>
 							<Gallery title={share.title} youtubeId={null} images={share.images} />
 						</section>
 					)}
 
-						{d.html && <section aria-label="Description" className="prose" dangerouslySetInnerHTML={{ __html: d.html }} />}
+					{d.html && <section aria-label={t("store.description")} className="prose" dangerouslySetInnerHTML={{ __html: d.html }} />}
 
-						<section aria-labelledby="use-title">
-						<h2 id="use-title">Add it to DashHub</h2>
-						{theme ? (
-							<p className="prose">
-								In the DashHub editor, open Settings, then Appearance, and choose Store to pick it from the list, or Import and paste the code. The fonts it names come
-								from your computer: when one is missing, DashHub tells you and uses a fallback.
-							</p>
-						) : (
-							<p className="prose">
-								In the DashHub editor, open the widget store and choose Add, or copy the code here, right-click an empty spot on a page and choose Paste widget code. DashHub
-								shows what the widget runs before it adds it.
-							</p>
-						)}
+					<section aria-labelledby="use-title">
+						<h2 id="use-title">{t("store.add_it_to_dashhub")}</h2>
+						{theme ? <p className="prose">{t("store.in_the_dashhub_editor_open_settings")}</p> : <p className="prose">{t("store.in_the_dashhub_editor_open_the")}</p>}
 						<details className="share-code" onToggle={(e) => setOpen(e.currentTarget.open)}>
-							<summary>Show the code</summary>
+							<summary>{t("store.show_the_code")}</summary>
 							{open && (
 								<pre>
 									<code>{code}</code>
@@ -346,23 +329,23 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 					<Rate key={d.mine ?? 0} d={d} />
 					{flags && (flags.html || flags.runs.length > 0 || !!flags.addresses?.length) && (
 						<section className="panel" aria-labelledby="runs-title">
-							<h2 id="runs-title">What it runs</h2>
+							<h2 id="runs-title">{t("store.what_it_runs")}</h2>
 							<ul className="share-flags">
 								{flags.html && (
 									<li>
 										<Icon name="terminal" size={18} />
-										<span>Runs its own HTML code in a sandbox.</span>
+										<span>{t("store.runs_its_own_html_code_in")}</span>
 									</li>
 								)}
 								{flags.runs.length > 0 && (
 									<li>
 										<Icon name={flags.risky.length ? "alert" : "check"} size={18} />
 										<span>
-											Can run:{" "}
+											{t("store.can_run")}{" "}
 											{flags.runs.map((id, i) => (
 												<span key={id}>
 													{i > 0 && " "}
-													<code className={isRisky(id) ? "risky" : undefined} title={isRisky(id) ? "Reaches outside DashHub: apps, keys, power or devices" : undefined}>
+													<code className={isRisky(id) ? "risky" : undefined} title={isRisky(id) ? t("store.reaches_outside_dashhub") : undefined}>
 														{id}
 													</code>
 												</span>
@@ -373,7 +356,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							</ul>
 							{!!flags.addresses?.length && (
 								<>
-									<h3 className="share-flags-title">Connects to</h3>
+									<h3 className="share-flags-title">{t("store.connects_to")}</h3>
 									<ul className="share-flags">
 										{flags.addresses.map((url) => (
 											<li key={url}>
@@ -382,20 +365,18 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 											</li>
 										))}
 									</ul>
-									<p className="hint">
-										These addresses belong to whoever made the widget, not to DashHub. When you add it, DashHub runs it a few seconds without network, shows you every address it tries, and then lets it reach only the ones you approve.
-									</p>
+									<p className="hint">{t("store.these_addresses_belong_to_whoever_made")}</p>
 								</>
 							)}
-							{flags.risky.length > 0 && <p className="hint">The highlighted actions reach outside DashHub. Only add this widget if you trust what they do.</p>}
+							{flags.risky.length > 0 && <p className="hint">{t("store.the_highlighted_actions_reach_outside_dashhub")}</p>}
 						</section>
 					)}
 					<section className="panel" aria-labelledby="details-title">
-						<h2 id="details-title">Details</h2>
+						<h2 id="details-title">{t("store.details")}</h2>
 						<dl className="facts">
 							{!theme && (
 								<div>
-									<dt>Type</dt>
+									<dt>{t("store.type")}</dt>
 									<dd>
 										<code>{share.preview.type}</code>
 									</dd>
@@ -403,7 +384,7 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							)}
 							{needs.length > 0 && (
 								<div>
-									<dt>Needs</dt>
+									<dt>{t("store.needs")}</dt>
 									<dd>
 										{needs.map((n, i) => (
 											<span key={n}>
@@ -416,21 +397,21 @@ export default function SharePage({ loaderData: d }: Route.ComponentProps) {
 							)}
 							{theme && share.preview.font && (
 								<div>
-									<dt>Font</dt>
+									<dt>{t("store.font")}</dt>
 									<dd>{share.preview.font}</dd>
 								</div>
 							)}
 							<div>
-								<dt>Shared</dt>
+								<dt>{t("store.shared")}</dt>
 								<dd>{date(share.createdAt)}</dd>
 							</div>
 							<div>
-								<dt>Updated</dt>
+								<dt>{t("store.updated")}</dt>
 								<dd>{date(share.updatedAt)}</dd>
 							</div>
 							{share.tags.length > 0 && (
 								<div>
-									<dt>Tags</dt>
+									<dt>{t("store.tags")}</dt>
 									<dd>
 										{share.tags.map((t, i) => (
 											<span key={t}>
@@ -456,36 +437,34 @@ function Rate({ d }: { d: Route.ComponentProps["loaderData"] }) {
 	const k = KINDS[d.share.kind];
 	return (
 		<section className="panel" aria-labelledby="rate-title">
-			<h2 id="rate-title">Ratings</h2>
+			<h2 id="rate-title">{t("store.ratings_2")}</h2>
 			<p className="rating-sum">
 				<Icon name="starFill" size={18} />
 				{ratingText(d.rating.rating, d.rating.ratings)}
 			</p>
 			{d.owner ? (
-				<p className="hint">You can't rate your own {k.one}.</p>
+				<p className="hint">{t(d.share.kind === "theme" ? "store.you_cant_rate_your_own_theme" : "store.you_cant_rate_your_own_widget")}</p>
 			) : d.me ? (
 				<f.Form method="post" className="rate">
 					<fieldset>
-						<legend>Your rating</legend>
+						<legend>{t("store.your_rating")}</legend>
 						<div className="stars">
 							{[1, 2, 3, 4, 5].map((n) => (
 								<label key={n}>
 									<input className="sr" type="radio" name="stars" value={n} required checked={pick === n} onChange={() => setPick(n)} />
 									<Icon name={n <= pick ? "starFill" : "star"} size={26} />
-									<span className="sr">
-										{n} {n === 1 ? "star" : "stars"}
-									</span>
+									<span className="sr">{t(n === 1 ? "store.one_star" : "store.n_stars", n)}</span>
 								</label>
 							))}
 						</div>
 					</fieldset>
 					<div className="row">
 						<button className="btn primary" name="intent" value="rate" disabled={f.state !== "idle"}>
-							{d.mine ? "Change rating" : "Rate it"}
+							{d.mine ? t("store.change_rating") : t("store.rate_it")}
 						</button>
 						{d.mine && (
 							<button className="btn quiet" name="intent" value="unrate" formNoValidate disabled={f.state !== "idle"}>
-								Remove my rating
+								{t("store.remove_my_rating")}
 							</button>
 						)}
 					</div>
@@ -496,9 +475,7 @@ function Rate({ d }: { d: Route.ComponentProps["loaderData"] }) {
 					)}
 				</f.Form>
 			) : (
-				<p className="hint">
-					<Link to={`/login?next=${k.path}/${d.share.slug}%23rate-title`}>Sign in</Link> to rate it.
-				</p>
+				<p className="hint">{rich("store.sign_in_to_rate_it", [<Link key={0} to={`/login?next=${k.path}/${d.share.slug}%23rate-title`} />])}</p>
 			)}
 		</section>
 	);

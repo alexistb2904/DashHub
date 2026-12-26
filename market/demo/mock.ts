@@ -1,14 +1,21 @@
 // A fake DashHub server that lives in the page: the real Hub and editor bundles run unchanged,
 // and every request they make to the PC is answered here from the film's fictional data set.
-import manifestFile from "./capture/manifest.en.json";
 import deckFile from "./capture/deck.json";
-import sharedStrings from "../../plugins/_shared/locales/en.json";
-import { T0, avatar, cover, initialState } from "./capture/data.mjs";
-import { SONGS, track } from "./songs";
-import { GAME, LAMP, SHORT_PAGES, STAGE_PAGES } from "./stage";
+import { T0, cover, initialState } from "./capture/data.mjs";
+import { lyricsUrl, readLrc, SONGS, track } from "./songs";
+import { HOUSE, LAMP, REEL_PAGES, STAGE_PAGES, WIDE_PAGES } from "./stage";
+import { lang, words } from "./words";
 import { lookup } from "../../web/src/core/logic";
 import qr from "./qr.svg";
 import { actionMeta, controlMeta, now, type Deck, type Widget } from "../../web/src/core/store";
+
+// Each language is a file of its own, so a visitor only loads theirs.
+const manifests = import.meta.glob<{ default: any }>("./capture/manifest.*.json");
+const sharedFiles = import.meta.glob<{ default: Record<string, string> }>("../../plugins/_shared/locales/{en,fr,es}.json");
+const [{ default: manifestFile }, { default: sharedStrings }] = await Promise.all([
+  (manifests[`./capture/manifest.${lang}.json`] ?? manifests["./capture/manifest.en.json"])(),
+  sharedFiles[`../../plugins/_shared/locales/${lang}.json`](),
+]);
 
 const KEY = "dashhub-demo-deck-2";
 const channel = new BroadcastChannel("dashhub-demo");
@@ -18,9 +25,9 @@ const ext = (url: string | null) => url && files[`../../plugins/${url.replace(/^
 const shared = Object.entries(files).filter(([path]) => path.includes("/_shared/"));
 // ?shot=obs shows only shots/obs.json: one page, the state it needs, answers to its /p/ requests ("/p/x?panel=2" for one query) and pictures for its <img> URLs (made by the local promo tooling). The site only ships the one the landing page uses.
 type Shot = { page: any; state?: Record<string, any>; routes?: Record<string, unknown>; images?: Record<string, string> };
-const shots = (import.meta.env.DEV
-  ? import.meta.glob("./shots/*.json", { eager: true, import: "default" })
-  : import.meta.glob("./shots/homeassistant.json", { eager: true, import: "default" })) as Record<string, Shot>;
+const shots = (
+  import.meta.env.DEV ? import.meta.glob("./shots/*.json", { eager: true, import: "default" }) : import.meta.glob("./shots/homeassistant.json", { eager: true, import: "default" })
+) as Record<string, Shot>;
 const shot = shots[`./shots/${new URLSearchParams(location.search).get("shot")}.json`];
 // ?stage: the deck beside the PC on the landing page.
 export const stage = new URLSearchParams(location.search).has("stage");
@@ -29,7 +36,10 @@ const manifest = {
   shared: shared.map(([, url]) => url),
   strings: sharedStrings,
   plugins: manifestFile.plugins.map((p: any) => ({
-    ...p, script: ext(p.script), style: ext(p.style), enabled: !!shot || p.enabled || ["obs", "twitch"].includes(p.id) || (stage && p.id === "homeassistant"),
+    ...p,
+    script: ext(p.script),
+    style: ext(p.style),
+    enabled: !!shot || p.enabled || ["obs", "twitch"].includes(p.id) || (stage && p.id === "homeassistant"),
     config: p.id === "weather" ? { ...p.config, city: initialState().weather.city } : p.config,
     adds: p.adds ?? { widgets: p.widgets.length, presets: p.presets.length, actions: p.actions.filter((a: any) => !a.hidden).length, controls: p.controls.length },
   })),
@@ -43,12 +53,28 @@ const savedDeck = () => {
   }
 };
 const key = (id: string, x: number, y: number, w: number, h: number, label: string, icon: string, action: Record<string, any>, rule?: [string, string, string]) => ({
-  id, type: "button", x, y, w, h, label, icon, iconSize: "l", requires: action.do.split(".")[0], actions: [action],
+  id,
+  type: "button",
+  x,
+  y,
+  w,
+  h,
+  label,
+  icon,
+  iconSize: "l",
+  requires: action.do.split(".")[0],
+  actions: [action],
   ...(rule && { rules: [{ name: label, conds: [{ path: rule[0], op: "true" }], active: true, icon: rule[1], label: rule[2] }] }),
 });
 const STREAM_PAGES = [
   {
-    id: "obs", name: "OBS", icon: "video", cols: 8, rows: 5, requires: "obs", widgets: [
+    id: "obs",
+    name: "OBS",
+    icon: "video",
+    cols: 8,
+    rows: 5,
+    requires: "obs",
+    widgets: [
       { id: "obs-scenes", type: "obs.scenes", x: 0, y: 0, w: 10, h: 6, requires: "obs" },
       { id: "obs-status", type: "obs.status", x: 10, y: 0, w: 6, h: 4, requires: "obs" },
       key("obs-live", 10, 4, 6, 2, "Go live", "broadcast", { do: "obs.stream" }, ["obs.streaming", "stop", "End stream"]),
@@ -59,7 +85,13 @@ const STREAM_PAGES = [
     ],
   },
   {
-    id: "twitch", name: "Twitch", icon: "chat", cols: 8, rows: 5, requires: "twitch", widgets: [
+    id: "twitch",
+    name: "Twitch",
+    icon: "chat",
+    cols: 8,
+    rows: 5,
+    requires: "twitch",
+    widgets: [
       { id: "tw-chat", type: "twitch.chat", x: 0, y: 0, w: 10, h: 10, requires: "twitch" },
       { id: "tw-events", type: "twitch.events", x: 10, y: 0, w: 6, h: 6, requires: "twitch" },
       { id: "tw-viewers", type: "value", x: 10, y: 6, w: 6, h: 2, label: "Viewers", icon: "eye", text: "{twitch.viewers}" },
@@ -86,10 +118,11 @@ const startDeck = () => {
     ],
   };
 };
-let deck = shot
+const stageDeck = () => ({ ...deckFile, pages: innerWidth < 300 ? REEL_PAGES : innerWidth > innerHeight ? WIDE_PAGES : STAGE_PAGES });
+let deck: any = shot
   ? { ...deckFile, pages: [shot.page], profiles: [{ id: "shot", name: shot.page.name, icon: shot.page.icon, pages: [shot.page.id] }], defaultProfile: "shot" }
   : stage
-    ? { ...deckFile, pages: innerHeight < 600 ? SHORT_PAGES : STAGE_PAGES }
+    ? stageDeck()
     : (savedDeck() ?? startDeck());
 const dismissed = new Set<string>();
 let state: Record<string, any> = initialState();
@@ -103,20 +136,52 @@ const span = (seconds: number) => {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`;
 };
 const CHAT = [
-  ["pixelmoth", "#e57175", "that dodge was clean"], ["neonfox", "#7aa2f7", "what headset is that?"], ["quietkeys", "#9ece6a", "gg"],
-  ["lumen_ok", "#e0af68", "first time here, love the overlay"], ["harborlight", "#bb9af7", "lyrics on stream when?"],
-  ["pixelmoth", "#e57175", "clip it!"], ["tidewalker", "#7dcfff", "back from dinner, did I miss the boss?"],
-  ["neonfox", "#7aa2f7", "the mixer page is so smooth"], ["quietkeys", "#9ece6a", "hydrate check"],
+  ["pixelmoth", "#e57175", "that dodge was clean"],
+  ["neonfox", "#7aa2f7", "what headset is that?"],
+  ["quietkeys", "#9ece6a", "gg"],
+  ["lumen_ok", "#e0af68", "first time here, love the overlay"],
+  ["harborlight", "#bb9af7", "lyrics on stream when?"],
+  ["pixelmoth", "#e57175", "clip it!"],
+  ["tidewalker", "#7dcfff", "back from dinner, did I miss the boss?"],
+  ["neonfox", "#7aa2f7", "the mixer page is so smooth"],
+  ["quietkeys", "#9ece6a", "hydrate check"],
 ];
 let chatAt = 5;
 Object.assign(state, {
   obs: {
-    connected: true, status: "ready", scene: "Gameplay", scenes: SCENES, current: { Gameplay: true }, previous: "Starting soon",
-    streaming: true, recording: false, paused: false, reconnecting: false, replay: true, virtualcam: false, studio: false,
-    preview: "", previewing: {}, muted: { "Desktop audio": false, Mic: false, Music: false }, volume: { "Desktop audio": 0.72, Mic: 0.86, Music: 0.38 },
-    inputs: ["Desktop audio", "Mic", "Music"], mixer: ["Desktop audio", "Mic", "Music"], monitored: {}, visible: {}, filters: {}, playing: {},
-    profile: "Main", profile_on: { Main: true }, collection: "Main", collection_on: { Main: true }, transition: "Fade", transition_on: { Fade: true },
-    transition_ms: 300, meters: false, mic: "Mic", mic_muted: false,
+    connected: true,
+    status: "ready",
+    scene: "Gameplay",
+    scenes: SCENES,
+    current: { Gameplay: true },
+    previous: "Starting soon",
+    streaming: true,
+    recording: false,
+    paused: false,
+    reconnecting: false,
+    replay: true,
+    virtualcam: false,
+    studio: false,
+    preview: "",
+    previewing: {},
+    muted: { "Desktop audio": false, Mic: false, Music: false },
+    volume: { "Desktop audio": 0.72, Mic: 0.86, Music: 0.38 },
+    inputs: ["Desktop audio", "Mic", "Music"],
+    mixer: ["Desktop audio", "Mic", "Music"],
+    monitored: {},
+    visible: {},
+    filters: {},
+    playing: {},
+    profile: "Main",
+    profile_on: { Main: true },
+    collection: "Main",
+    collection_on: { Main: true },
+    transition: "Fade",
+    transition_on: { Fade: true },
+    transition_ms: 300,
+    meters: false,
+    mic: "Mic",
+    mic_muted: false,
   },
   obs_stats: { cpu: 6.4, memory: 418, fps: 60, frame_ms: 2.1, disk: 214.6, low_disk: false, bitrate: 6040, dropped: 12, dropped_pct: 0.02, dropping: 0, dropping_now: false },
   obs_time: { stream: span(T0 - liveSince), record: "" },
@@ -129,25 +194,27 @@ Object.assign(state, {
   ],
 });
 const STEPS: Record<string, string[]> = {
-  s1: ["Read checkout.ts", "Found two calls without a retry", "Edited retry.ts", "Next: run the checkout tests"],
+  s1: [words.step_read, words.step_found, words.step_edited, words.step_next],
   s2: ["Read UsageTile.js", "Added the warning under each meter", "Checked it in light and dark"],
   s3: ["Read the install page", "Fixed 3 broken links", "Built the site"],
   s4: ["Waiting for the next task"],
 };
 function sessions() {
-  return initialState().agents.sessions
-    .filter((s: any) => !dismissed.has(s.id))
+  return initialState()
+    .agents.sessions.filter((s: any) => !dismissed.has(s.id))
     .map((s: any) => ({ ...s, log: stage ? STEPS[s.id].map((text, i, all) => ({ t: T0 - 60 * (all.length - i), text, status: "done" })) : s.log }));
 }
 
 if (shot?.state) merge(state, structuredClone(shot.state));
 if (stage) {
   merge(state, structuredClone(shots["./shots/homeassistant.json"].state));
-  state.homeassistant_entities[0][LAMP].name = "Desk light";
+  for (const [id, name] of Object.entries(HOUSE)) state.homeassistant_entities[0][id].name = name;
+  state.homeassistant_rooms.living_room.name = words.living_room;
   state.homeassistant_rooms.living_room.devices.length = 2;
   // One player for the whole house: the speaker plays what the PC plays, and the door reads as on while it is open.
   Object.assign(state.homeassistant_entities[0]["media_player.living_speaker"], { title: SONGS[0].title, artist: SONGS[0].artist, source: "Bluetooth" });
   Object.assign(state.homeassistant_entities[0]["cover.living_blinds"], { stop: false });
+  Object.assign(state.weather, { city: words.city, temp: 8, high: 11, low: 5, condition: words.clear, icon: new Date().getHours() >= 8 && new Date().getHours() < 18 ? "sun" : "moon" });
   // Each session has a few steps to read once it is opened.
   state.agents.sessions = sessions();
   // The film's clock stands still in December 2026: the usage meters count from today.
@@ -158,8 +225,17 @@ if (stage) {
 }
 
 const svg = (text: string) => `data:image/svg+xml,${encodeURIComponent(text)}`;
+// The app icons of the stage are files of the site.
 const shotImage = (url: string) => Object.entries(shot?.images ?? {}).find(([path]) => url.startsWith(path))?.[1];
-const asset = (url: string) => shotImage(url) ?? (url.startsWith("/p/media/art") ? (state.media.art ?? svg(cover)) : url.startsWith("/__avatar/") ? svg(avatar(Number(url.match(/\d/)?.[0] ?? 0))) : null);
+const asset = (url: string) =>
+  shotImage(url) ??
+  (stage && url.startsWith("/icons/")
+    ? `/home/logos/${url.slice(7)}`
+    : url.startsWith("/p/media/art")
+      ? (state.media.art ?? svg(cover))
+      : url.startsWith("/__avatar/")
+        ? `/home/avatars/${url.match(/\d/)?.[0] ?? 0}.webp`
+        : null);
 
 // Images ask for /p/media/art and /__avatar/ directly, without fetch.
 const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!;
@@ -181,7 +257,13 @@ class FakeSource extends EventTarget {
     sources.add(this);
     setTimeout(() => {
       this.onopen?.();
-      for (const [type, data] of [["time", shot ? Date.now() / 1000 : T0], ["build", "demo"], ["deck", deck], ["state", state]] as const) this.emit(type, data);
+      for (const [type, data] of [
+        ["time", shot ? Date.now() / 1000 : T0],
+        ["build", "demo"],
+        ["deck", deck],
+        ["state", state],
+      ] as const)
+        this.emit(type, data);
       startClock();
     });
   }
@@ -305,8 +387,8 @@ function runInHouse(a: Record<string, any>) {
   }
 }
 function runOnStage(a: Record<string, any>) {
-  if (/^windows\.(lock|sleep|screen_off|explorer|task_manager)$/.test(a.do)) ask(a.do.slice(8));
-  else if (a.do === GAME) ask("game");
+  if (/^windows\.(lock|sleep)$/.test(a.do)) ask(a.do.slice(8));
+  else if (a.do === "windows.open") ask(`app:${a.path}`);
   else if (a.do === "discord.open_call" || a.do === "discord.open_channel") ask(a.do.slice(8));
   else if (a.do.startsWith("homeassistant.")) runInHouse(a);
   else if (a.do === "agents.refresh_usage") {
@@ -364,8 +446,13 @@ export function requestApproval() {
     pc: { agent: "ask" },
     agents_approvals: {
       a1: {
-        id: "a1", app: "Claude Code", project: "storefront", cwd: "~/code/storefront", tool: "Bash", detail: "pnpm test --filter checkout",
-        options: [{ id: "allow", label: "Allow" }, { id: "deny", label: "Deny" }, { id: "session", label: "Allow for this session" }],
+        id: "a1",
+        app: "Claude Code",
+        project: "storefront",
+        cwd: "~/code/storefront",
+        tool: "Bash",
+        detail: "pnpm test --filter checkout",
+        options: [{ id: "allow", label: words.allow }, { id: "deny", label: words.deny }, ...(stage ? [] : [{ id: "session", label: words.session }])],
       },
     },
     agents: { attention: 1, working: 1, sessions: sessions().map((s: any) => (s.id !== "s1" ? s : { ...s, status: "approval", detail: "Bash", approvals: ["a1"] })) },
@@ -383,7 +470,11 @@ function decide(choice: string) {
   setState({
     pc: { agent: choice },
     agents_approvals: { a1: null },
-    agents: { attention: 0, working: 2, sessions: sessions().map((s: any) => (s.id !== "s1" ? s : { ...s, detail: allowed ? "Bash, pnpm test --filter checkout" : "Waiting for you", approvals: [] })) },
+    agents: {
+      attention: 0,
+      working: 2,
+      sessions: sessions().map((s: any) => (s.id !== "s1" ? s : { ...s, detail: allowed ? "Bash, pnpm test --filter checkout" : "Waiting for you", approvals: [] })),
+    },
   });
 }
 
@@ -397,22 +488,43 @@ function finish(choice: string) {
 }
 
 const AGENTS_ON_PC = ["claude", "codex", "copilot", "gemini", "cursor"];
-const hooks = Object.fromEntries((manifestFile as any).hook_agents.map((id: string) => [id, { found: AGENTS_ON_PC.includes(id), state: id === "claude" ? "installed" : "absent", statusline: id === "claude" ? "dashhub" : "none", path: `~/.${id}/settings.json` }]));
+const hooks = Object.fromEntries(
+  (manifestFile as any).hook_agents.map((id: string) => [
+    id,
+    { found: AGENTS_ON_PC.includes(id), state: id === "claude" ? "installed" : "absent", statusline: id === "claude" ? "dashhub" : "none", path: `~/.${id}/settings.json` },
+  ]),
+);
 
 // The server's own defaults, from the manifest build, so a new setting shows up here without touching the demo.
 let settings = {
   ...manifestFile.settings,
-  hub_ip: "192.168.1.42", pc_ip: "auto", port: 47615, onboarded: true, disabled: [] as string[],
-  clients: [{ ip: "192.168.1.63", name: "Kitchen tablet", can: "view" }], casts: [{ ip: "192.168.1.42", name: "Desk display", show: "" }],
+  hub_ip: "192.168.1.42",
+  pc_ip: "auto",
+  port: 47615,
+  onboarded: true,
+  disabled: [] as string[],
+  clients: [{ ip: "192.168.1.63", name: "Kitchen tablet", can: "view" }],
+  casts: [{ ip: "192.168.1.42", name: "Desk display", show: "" }],
 };
 const settingsView = () => ({
-  settings, running: { port: settings.port, pc_ip: "192.168.1.20", hub_ip: settings.hub_ip },
-  language: "en", languages: { en: "English", fr: "Français" }, system_language: "en", managed: true, log: "", restart: false,
+  settings,
+  running: { port: settings.port, pc_ip: "192.168.1.20", hub_ip: settings.hub_ip },
+  language: "en",
+  languages: { en: "English", fr: "Français" },
+  system_language: "en",
+  managed: true,
+  log: "",
+  restart: false,
 });
 
 const APPS = [
-  ["Steam", "steam.exe"], ["Discord", "Discord.exe"], ["Spotify", "Spotify.exe"], ["Visual Studio Code", "Code.exe"],
-  ["Windows Terminal", "WindowsTerminal.exe"], ["Firefox", "firefox.exe"], ["OBS Studio", "obs64.exe"],
+  ["Steam", "steam.exe"],
+  ["Discord", "Discord.exe"],
+  ["Spotify", "Spotify.exe"],
+  ["Visual Studio Code", "Code.exe"],
+  ["Windows Terminal", "WindowsTerminal.exe"],
+  ["Firefox", "firefox.exe"],
+  ["OBS Studio", "obs64.exe"],
 ].map(([name, process]) => ({ name, process, path: `C:\\Program Files\\${name}\\${process}` }));
 
 const NO_PC = "The demo has no PC behind it: download DashHub to do this for real.";
@@ -423,7 +535,11 @@ function weatherIn(unit: string) {
   if (unit !== "fahrenheit") return w;
   const f = (c: number) => Math.round((c * 9) / 5 + 32);
   return {
-    ...w, temp: f(w.temp), feels: f(w.feels), high: f(w.high), low: f(w.low),
+    ...w,
+    temp: f(w.temp),
+    feels: f(w.feels),
+    high: f(w.high),
+    low: f(w.low),
     hours: w.hours.map((h: any) => ({ ...h, temp: f(h.temp) })),
     days: w.days.map((d: any) => ({ ...d, high: f(d.high), low: f(d.low) })),
   };
@@ -445,11 +561,20 @@ const DEMO_LISTS: Record<string, () => unknown[]> = {
   "/p/obs/media": () => options("play", ["Intro video"]),
   "/p/obs/browsers": () => options("globe", ["Alerts"]),
   "/p/obs/texts": () => options("type", ["Now playing", "Sub goal"]),
-  "/p/habits/list": () => [{ value: "water", label: "Drink water" }, { value: "stretch", label: "Stretch" }, { value: "read", label: "Read 20 pages" }],
+  "/p/habits/list": () => [
+    { value: "water", label: "Drink water" },
+    { value: "stretch", label: "Stretch" },
+    { value: "read", label: "Read 20 pages" },
+  ],
   "/p/twitch/categories": () => options("gamepad", ["Just Chatting", "Music", "Software and Game Development"]),
 };
 
-const INSTALLS = new Set((manifestFile as any).plugins.flatMap((x: any) => x.settings ?? []).filter((f: any) => f.kind === "installs").map((f: any) => f.url));
+const INSTALLS = new Set(
+  (manifestFile as any).plugins
+    .flatMap((x: any) => x.settings ?? [])
+    .filter((f: any) => f.kind === "installs")
+    .map((f: any) => f.url),
+);
 const PHONE = "0123456789abcdef01234567";
 const SCREENS = [
   { id: "c:192.168.1.42", name: "Desk display", kind: "cast", can: "control", sizes: { l: [1024, 600, 1], now: "l" } },
@@ -462,16 +587,44 @@ function activityReport(period: string) {
   const midnight = new Date().setHours(0, 0, 0, 0) / 1000;
   const rows = (all: [string, number][]) => all.map(([label, value]) => ({ label, value: value * n }));
   return {
-    screen: 412 * n, coding: 188 * n, gaming: 64 * n, ai_assistance: 71 * n, away: 58 * n, unknown: 0, ai_added: 940 * n, ai_removed: 310 * n, ai_unmeasured: 0,
+    screen: 412 * n,
+    coding: 188 * n,
+    gaming: 64 * n,
+    ai_assistance: 71 * n,
+    away: 58 * n,
+    unknown: 0,
+    ai_added: 940 * n,
+    ai_removed: 310 * n,
+    ai_unmeasured: 0,
     day_bounds: n === 1 ? { arrival: midnight + 32700, departure: null, breaks: 4, break_seconds: 3480 } : null,
-    applications: rows([["Visual Studio Code", 188], ["Google Chrome", 97], ["Steam", 64], ["Discord", 41], ["Spotify", 22]]),
-    projects: rows([["website", 121], ["overlay", 67]]),
+    applications: rows([
+      ["Visual Studio Code", 188],
+      ["Google Chrome", 97],
+      ["Steam", 64],
+      ["Discord", 41],
+      ["Spotify", 22],
+    ]),
+    projects: rows([
+      ["website", 121],
+      ["overlay", 67],
+    ]),
   };
 }
 
 // What the page reports on its own, without a button behind it.
 const SILENT = new Set(["/api/client-error", "/api/screen", "/p/spotify/seen"]);
 const newId = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+
+const found = new Map<string, [number, string][]>();
+async function lyricsOf(asked: (typeof SONGS)[number]) {
+  const key = `${asked.title}|${asked.artist}`;
+  try {
+    if (!found.has(key)) found.set(key, readLrc((await (await realFetch(lyricsUrl(asked), { signal: AbortSignal.timeout(6000) })).json()).syncedLyrics));
+  } catch {
+    // Offline, or LRCLIB is busy: the demo goes on with the line it has.
+  }
+  return { lines: found.get(key)?.length ? found.get(key) : asked.lines, synced: true, key };
+}
 
 async function route(method: string, url: URL, body: any): Promise<unknown> {
   const p = url.pathname;
@@ -529,26 +682,43 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     return settingsView();
   }
   if (p === "/api/admin/access") return { refused: ["192.168.1.77"], connected: [settings.hub_ip] };
-  if (p === "/api/admin/canvases")
-    return SCREENS.map(({ id, name, kind, sizes }) => ({ id, name, kind, owner: "", sizes }));
+  if (p === "/api/admin/canvases") return SCREENS.map(({ id, name, kind, sizes }) => ({ id, name, kind, owner: "", sizes }));
   if (p === "/api/admin/hosting") {
     const screens = SCREENS.map(({ id, name, kind, can }) => ({ id, name, kind, ip: id.slice(2), can, online: true, pages: "pc", own: false }));
     return { mode: "local", link: { ...(manifestFile as any).link, screens } };
   }
   if (p === "/api/admin/companion")
     return {
-      devices: [{
-        id: PHONE, name: "Phone", model: "Pixel 9", transport: "wifi", online: true, lastSeen: now(), revision: 1, ack: 1, screen: { can: "control" },
-        settings: { fullScreen: true, awake: "charging", idleMinutes: 5, activeBrightness: 80, idleBrightness: 10, idleStyle: "clock" },
-        state: { battery: 82, charging: true, internet: true, network: "wifi", ringer: "vibrate", mediaVolume: 40 },
-      }],
+      devices: [
+        {
+          id: PHONE,
+          name: "Phone",
+          model: "Pixel 9",
+          transport: "wifi",
+          online: true,
+          lastSeen: now(),
+          revision: 1,
+          ack: 1,
+          screen: { can: "control" },
+          settings: { fullScreen: true, awake: "charging", idleMinutes: 5, activeBrightness: 80, idleBrightness: 10, idleStyle: "clock" },
+          state: { battery: 82, charging: true, internet: true, network: "wifi", ringer: "vibrate", mediaVolume: 40 },
+        },
+      ],
     };
   if (p === "/api/admin/catalogue") return (await import("./capture/catalogue.en.json")).default;
   if (p === "/api/admin/catalogue/apply") {
     const { templates, made } = (await import("./capture/catalogue.en.json")).default as any;
     const pages = body.templates.map((x: string) => ({ ...structuredClone(templates.find((y: any) => y.id === x).page), id: newId() }));
     const pack = made[body.profile?.pack];
-    const profile = body.profile && { apps: [], trigger: "manual", ...pack, id: newId(), name: body.profile.name || pack?.name, icon: body.profile.icon || pack?.icon, pages: pages.map((x: any) => x.id) };
+    const profile = body.profile && {
+      apps: [],
+      trigger: "manual",
+      ...pack,
+      id: newId(),
+      name: body.profile.name || pack?.name,
+      icon: body.profile.icon || pack?.icon,
+      pages: pages.map((x: any) => x.id),
+    };
     return { pages, profile: profile ?? null, enabled: [] };
   }
   if (p === "/api/admin/network") return { detected: "192.168.1.20", interfaces: [{ name: "Ethernet", ip: "192.168.1.20" }], addresses: ["192.168.1.20"] };
@@ -567,11 +737,26 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     const url = "http://192.168.1.20:47615/";
     return {
       url,
-      casts: settings.casts.map((c) => ({ ...c, url, phase: "showing", error: null, failures: 0, last_ok: now(), reason: null, busy: null, page: true, confirmed: true, lost: false, can: "control", reachable: true })),
+      casts: settings.casts.map((c) => ({
+        ...c,
+        url,
+        phase: "showing",
+        error: null,
+        failures: 0,
+        last_ok: now(),
+        reason: null,
+        busy: null,
+        page: true,
+        confirmed: true,
+        lost: false,
+        can: "control",
+        reachable: true,
+      })),
     };
   }
   if (p === "/api/admin/themes") return [];
-  if (p === "/api/admin/speakers") return [{ value: "screens", label: "Every screen", icon: "monitor" }, ...SCREENS.map((x) => ({ value: `screen:${x.id.slice(2)}`, label: x.name, group: "One screen", icon: "tv" }))];
+  if (p === "/api/admin/speakers")
+    return [{ value: "screens", label: "Every screen", icon: "monitor" }, ...SCREENS.map((x) => ({ value: `screen:${x.id.slice(2)}`, label: x.name, group: "One screen", icon: "tv" }))];
   if (p === "/api/admin/restart" || p === "/api/admin/icon" || p === "/api/admin/browse") throw new Error(NO_PC);
   if (p === "/api/admin/updates") return { supported: true, reason: "", status: "up_to_date", automatic: true, current: manifestFile.version, latest: null, checked: now() };
   if (p === "/api/admin/market") {
@@ -604,7 +789,7 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
   if (p === "/p/discord/guilds") return [{ value: "g1", label: "Night Owls" }];
   if (p === "/p/discord/channels") return url.searchParams.get("kind") === "voice" ? [{ value: "v1", label: "Squad voice" }] : [{ value: "c1", label: "squad" }];
   if (p === "/p/sonar/settings") return [];
-  if (p === "/p/media/lyrics") return { lines: SONGS[song].lines, synced: true, key: `${SONGS[song].title}|${SONGS[song].artist}` };
+  if (p === "/p/media/lyrics") return lyricsOf(SONGS[song]);
   if (p === "/api/admin/automations/activity") return { runs: [], running: [] };
   if (p === "/api/admin/push/calls") return [];
   if (p === "/p/activity/metrics") return activityReport(url.searchParams.get("period") ?? "day");
@@ -627,10 +812,14 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
 }
 
 // A QR code is a picture the PC draws, so here it always fails. This one leads to the download page.
-document.addEventListener("error", (e) => {
-  const img = e.target;
-  if (img instanceof HTMLImageElement && /\/api\/admin\/(qr|companion\/(download-)?qr)\b/.test(img.src)) img.src = qr;
-}, true);
+document.addEventListener(
+  "error",
+  (e) => {
+    const img = e.target;
+    if (img instanceof HTMLImageElement && /\/api\/admin\/(qr|companion\/(download-)?qr)\b/.test(img.src)) img.src = qr;
+  },
+  true,
+);
 
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -646,10 +835,16 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   }
 };
 
-if (!stage) channel.onmessage = (e) => {
-  deck = e.data;
-  publish("deck", deck);
-};
+if (stage)
+  matchMedia("(orientation: portrait)").addEventListener("change", () => {
+    deck = stageDeck();
+    publish("deck", deck);
+  });
+else
+  channel.onmessage = (e) => {
+    deck = e.data;
+    publish("deck", deck);
+  };
 
 export function resetDemo() {
   localStorage.removeItem(KEY);
@@ -659,21 +854,22 @@ export function resetDemo() {
 
 let paused = false;
 export const pause = (on: boolean) => (paused = on);
-if (!shot) setInterval(() => {
-  if (paused) return;
-  const drift = (v: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, v + (Math.random() - 0.5) * 8)));
-  const s = state.system;
-  const gpu = drift(s.gpu, 20, 60);
-  setState({ system: { cpu: drift(s.cpu, 9, 48), gpu, gpus: [{ ...s.gpus[0], gpu }], net_down: Math.round(Math.random() * 60) / 10 } });
-  setState({
-    obs_stats: { bitrate: state.obs.streaming ? drift(6040, 5900, 6200) : 0, cpu: drift(6, 4, 9) },
-    twitch: { viewers: drift(state.twitch.viewers, 110, 150) },
-  });
-  if (Math.random() < 0.35) {
-    const [name, color, text] = CHAT[chatAt++ % CHAT.length];
-    setState({ twitch_chat: [...state.twitch_chat, { id: `c${chatAt}`, name, color, text }].slice(-30) });
-  }
-}, 2000);
+if (!shot)
+  setInterval(() => {
+    if (paused) return;
+    const drift = (v: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, v + (Math.random() - 0.5) * 8)));
+    const s = state.system;
+    const gpu = drift(s.gpu, 20, 60);
+    setState({ system: { cpu: drift(s.cpu, 9, 48), gpu, gpus: [{ ...s.gpus[0], gpu }], net_down: Math.round(Math.random() * 60) / 10 } });
+    setState({
+      obs_stats: { bitrate: state.obs.streaming ? drift(6040, 5900, 6200) : 0, cpu: drift(6, 4, 9) },
+      twitch: { viewers: drift(state.twitch.viewers, 110, 150) },
+    });
+    if (Math.random() < 0.35) {
+      const [name, color, text] = CHAT[chatAt++ % CHAT.length];
+      setState({ twitch_chat: [...state.twitch_chat, { id: `c${chatAt}`, name, color, text }].slice(-30) });
+    }
+  }, 2000);
 
 // One tick a second, on the second of the stream itself: a plain interval drifts and shows a second twice, or skips one.
 // It starts with the first connection, which sets the clock.

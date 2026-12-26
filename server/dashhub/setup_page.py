@@ -11,10 +11,10 @@ LOCAL = {"127.0.0.1", "::1"}
 
 STYLE = """
 :root { color-scheme: dark; --ground: #0b090f; --tile: #1a181f; --raise: #27252e; --line: #36313e;
-  --text: #d8d0cd; --text-2: #a0978f; --accent: #6b1a22; --accent-hi: #e57175; --on-accent: #f1e7e4; --ease: cubic-bezier(0.16, 1, 0.3, 1); }
+  --text: #d8d0cd; --text-2: #a0978f; --accent: #86393f; --accent-hi: #f0989a; --on-accent: #f1e7e4; --ease: cubic-bezier(0.16, 1, 0.3, 1); }
 @media (prefers-color-scheme: light) {
   :root { color-scheme: light; --ground: #dedad5; --tile: #ebe8e4; --raise: #f8f6f3; --line: #c0bab3;
-    --text: #26211f; --text-2: #524a45; --accent: #9c2a33; --accent-hi: #8a2a30; --on-accent: #fff; }
+    --text: #26211f; --text-2: #524a45; --accent: #9c4048; --accent-hi: #8a3a41; --on-accent: #fff; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--text); font: 15px/1.45 "Google Sans", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif; }

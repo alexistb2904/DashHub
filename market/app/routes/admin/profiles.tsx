@@ -8,6 +8,7 @@ import { syncPack } from "../../../server/packs";
 import { Ago, Head, UserCell, n } from "../../components/admin";
 import { Icon } from "../../components/Icon";
 import { LEVELS, type Level } from "../../status";
+import { t } from "../../i18n";
 import type { Route } from "./+types/profiles";
 
 type Result = { ok?: string; error?: string; field?: string };
@@ -153,7 +154,7 @@ function Controls({ p, admin }: { p: Row; admin: boolean }) {
 					<select name="level" defaultValue={p.noticeLevel} aria-label="Kind of notice" style={{ width: "auto", minHeight: 40 }}>
 						{(Object.keys(LEVELS) as Level[]).map((l) => (
 							<option key={l} value={l}>
-								{LEVELS[l]}
+								{t(LEVELS[l])}
 							</option>
 						))}
 					</select>

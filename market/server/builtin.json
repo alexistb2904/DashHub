@@ -86,6 +86,36 @@
   "description": "The player shows the cover, the controls and the lyrics of what plays on your account, even when the music comes from your phone or a speaker. Other tiles hold your playlists and liked songs, a search, the queue and the devices Spotify can play on.\n\nKeys can like the song, add it to a playlist, start an album, shuffle, repeat, skip 30 seconds or move the music to another device. On Windows and macOS you can also start a Jam that friends join by scanning a code on the screen.\n\n## Connect Spotify\n\nOn Windows and macOS, turn **Spotify** on in **Editor → Extensions** with the Spotify app open and signed in. That's all.\n\nOn Linux, pick **Spotify Web API** under **Connection** and follow the guided page. It takes about two minutes, and the account needs Spotify Premium.\n\n[Widgets, actions and the Web API](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#spotify)"
  },
  {
+  "slug": "deezer",
+  "title": "Deezer",
+  "summary": "Your Deezer playlists, liked songs, search and Flow, with like, shuffle and repeat, through the Deezer app on your computer.",
+  "category": "music",
+  "tags": [
+   "deezer",
+   "music",
+   "flow"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/deezer",
+  "since": "0.5.2",
+  "images": [],
+  "description": "The player shows the cover, the controls and the lyrics, with buttons to like, shuffle and repeat. Other tiles hold your playlists, liked songs, albums and artists, and a search. A key can start your Flow or any Deezer link.\n\n## Connect Deezer\n\n1. Install the Deezer desktop app and sign in.\n2. Turn **Deezer** on in **Editor → Extensions** and add the **Deezer player** widget.\n3. Tap **Connect Deezer**. Deezer closes and opens again, then DashHub controls it until you quit it.\n\nDeezer has no official remote control. DashHub talks to its desktop app, and a Deezer update can break that link.\n\n[More about Deezer](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#deezer)"
+ },
+ {
+  "slug": "applemusic",
+  "title": "Apple Music",
+  "summary": "Apple Music on your screens, with shuffle, repeat and your playlists, through Cider, the Windows app or Music on a Mac.",
+  "category": "music",
+  "tags": [
+   "apple music",
+   "cider",
+   "music"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/applemusic",
+  "since": "0.5.2",
+  "images": [],
+  "description": "The player shows the cover, the controls and the lyrics, and another tile holds your playlists. What else you get depends on the app you listen with.\n\n- **Cider** on Windows, macOS or Linux: like, volume, songs, albums, recently played and search.\n- **Music** on a Mac: like, volume and a search in your library.\n- **Apple Music** on Windows: shuffle, repeat and playlists, as long as its window stays open.\n\n## Connect Apple Music\n\nTurn **Apple Music** on in **Editor → Extensions** and open your app. With Cider, paste the token it gives you under **Settings → Connectivity**.\n\n[What works with each app](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#apple-music)"
+ },
+ {
   "slug": "homeassistant",
   "title": "Home Assistant",
   "summary": "Devices, sensors, rooms, cameras and to-do lists, plus banners sent by your automations.",

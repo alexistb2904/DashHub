@@ -3,21 +3,35 @@ import type { MetaDescriptor } from "react-router";
 export const SITE = "DashHub";
 export const DISCORD = "https://discord.gg/M5Wr5Np6JK";
 import { SUBREDDIT } from "../server/reddit";
+import { LANGS, type Lang, lang, locale, localPath, t } from "./i18n";
 
 export const REDDIT = SUBREDDIT;
+
+const OG_LOCALES = { en: "en_US", fr: "fr_FR", es: "es_ES" };
+
+/* Structured data in the language of the page: its texts, its links and `inLanguage`. */
+function localized(value: any, origin: string): any {
+	if (Array.isArray(value)) return value.map((item) => localized(item, origin));
+	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === "inLanguage" ? lang() : localized(item, origin)]));
+	if (typeof value !== "string") return value;
+	return value.startsWith(`${origin}/`) ? origin + localPath(value.slice(origin.length)) : t(value);
+}
 
 type Seo = { title: string; description: string; origin: string; path: string; image?: string; noindex?: boolean; type?: string; jsonLd?: object | object[] };
 
 export function seo({ title, description, origin, path, image, noindex, type = "website", jsonLd }: Seo): MetaDescriptor[] {
-	const url = origin + path;
+	const url = origin + localPath(path);
+	title = t(title);
+	description = t(description);
 	// Discord, X and Facebook don't show SVG previews.
 	const own = image && !/\.svg(\?|$)/i.test(image) ? image : null;
 	const img = own ?? `${origin}/og.png`;
-	const alt = own ? title : "DashHub on a Nest Hub: a clock, a music player with lyrics, Discord and the mixer, labeled, next to the words: The screen on your desk is now a control deck for your PC.";
+	const alt = own ? title : t("common.dashhub_on_a_nest_hub_a");
 	const tags: MetaDescriptor[] = [
 		{ title },
 		{ name: "description", content: description },
 		{ tagName: "link", rel: "canonical", href: url },
+		...(noindex ? [] : [...Object.keys(LANGS), "x-default"].map((to) => ({ tagName: "link", rel: "alternate", hrefLang: to, href: origin + localPath(path, to in LANGS ? (to as Lang) : "en") }))),
 		{ property: "og:site_name", content: SITE },
 		{ property: "og:type", content: type },
 		{ property: "og:title", content: title },
@@ -32,7 +46,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 					{ property: "og:image:height", content: "630" },
 					{ property: "og:image:type", content: "image/png" },
 				]),
-		{ property: "og:locale", content: "en_US" },
+		{ property: "og:locale", content: OG_LOCALES[lang()] },
 		{ name: "twitter:card", content: "summary_large_image" },
 		{ name: "twitter:title", content: title },
 		{ name: "twitter:description", content: description },
@@ -40,7 +54,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 		{ name: "twitter:image:alt", content: alt },
 	];
 	if (noindex) tags.push({ name: "robots", content: "noindex, follow" });
-	for (const ld of [jsonLd ?? []].flat()) tags.push({ "script:ld+json": ld });
+	for (const ld of [jsonLd ?? []].flat()) tags.push({ "script:ld+json": localized(ld, origin) });
 	return tags;
 }
 
@@ -54,7 +68,7 @@ const REPO = "https://github.com/alexistb2904/DashHub";
 const ctx = "https://schema.org";
 
 export const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
-export const plain = (text: string) => text.replace(LINK, "$1");
+export const plain = (text: string) => t(text).replace(LINK, "$1");
 
 export const org = (origin: string) => ({
 	"@type": "Organization",
@@ -117,6 +131,6 @@ export const itemList = (origin: string, items: [string, string][]) => ({
 });
 
 export const date = (d: Date | string | null | undefined) =>
-	d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
+	d ? new Date(d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
 
 export const count = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));

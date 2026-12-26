@@ -1,5 +1,7 @@
 *
 !web
+!HUB_CREATOR.md
+!THEME_CREATOR.md
 !server
 !desktop/src-tauri/tauri.conf.json
 !plugins

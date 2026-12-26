@@ -57,7 +57,7 @@ deck.clean(cfg)
 assert cfg["profiles"][0]["pages"] == ["p1"] and cfg["profiles"][0]["apps"] == ["obs64.exe"] and cfg["profiles"][0]["id"]
 assert cfg["profiles"][0]["trigger"] == "foreground"
 assert cfg["profiles"][0]["anyFullscreen"] is False and cfg["profiles"][0]["exclude"] == []
-assert cfg["profiles"][0]["immersive"] is False
+assert not {"immersive", "bar", "side"} & cfg["profiles"][0].keys()
 cfg["profiles"][0]["defaultPage"] = "p1"
 assert deck.clean(cfg)["profiles"][0]["defaultPage"] == "p1"
 cfg["profiles"][0]["defaultPage"] = "gone"
@@ -165,6 +165,8 @@ assert all(restored[key] == custom[key] for key in ("theme", "idle", "automation
 assert restored["pages"] != custom["pages"] and len(restored["profiles"]) == 4
 
 assert deck.clean({**copy.deepcopy(OLD), "theme": {"accent": "#005577", "mode": "light"}})["theme"] == {"accent": "#005577", "mode": "light"}
+assert deck.clean({**copy.deepcopy(OLD), "theme": {"accent": "#005577", "side": "top"}})["theme"]["side"] == "top"
+assert "side" not in deck.clean({**copy.deepcopy(OLD), "theme": {"accent": "#005577", "side": "middle"}})["theme"]
 assert deck.clean({**copy.deepcopy(OLD), "theme": {"accent": "#005577", "mode": "system"}})["theme"]["mode"] == "system"
 auto = deck.clean({**copy.deepcopy(OLD), "theme": {"accent": "#005577", "mode": "hours", "from": "09:00", "to": "25:00"}})["theme"]
 assert auto == {"accent": "#005577", "mode": "hours", "from": "09:00"}, "a time that is not one is dropped"
@@ -213,7 +215,7 @@ source = deck.clean({"pages": [{"id": "p1", "name": "Ops", "widgets": [
 ]}], "sequences": [{"id": "s1", "name": "Wrap", "actions": [{"do": "windows.command", "cmd": "shutdown /s"}]},
                    {"id": "s2", "name": "Unused", "actions": []}],
     "profiles": [{"id": "pr", "name": "Ops", "pages": ["p1"], "apps": ["code.exe"], "trigger": "fullscreen",
-                  "anyFullscreen": True, "exclude": ["Chrome.exe"], "defaultPage": "p1", "immersive": True,
+                  "anyFullscreen": True, "exclude": ["Chrome.exe"], "defaultPage": "p1", "immersive": True, "side": "top",
                   "only": {"conds": [{"path": "flightsim.kind", "op": "==", "value": "helicopter"}], "join": "and"}}]})
 
 out = profiles.export(source, host, "pr")
@@ -240,7 +242,7 @@ button = new_page["widgets"][0]
 assert pid == target["profiles"][-1]["id"] and target["profiles"][-1]["pages"] == [new_page["id"]] and new_page["id"] != "p1"
 assert target["profiles"][-1]["trigger"] == "fullscreen"
 assert target["profiles"][-1]["anyFullscreen"] is True and target["profiles"][-1]["exclude"] == ["chrome.exe"]
-assert target["profiles"][-1]["defaultPage"] == new_page["id"] and target["profiles"][-1]["immersive"] is True
+assert target["profiles"][-1]["defaultPage"] == new_page["id"] and target["profiles"][-1]["bar"] == "swipe" and target["profiles"][-1]["side"] == "top"
 assert target["profiles"][-1]["only"]["conds"][0]["path"] == "flightsim.kind", "the profile condition travels with it"
 assert button["actions"][0]["off"] and button["actions"][0]["review"]
 call = button["actions"][1]
@@ -536,6 +538,13 @@ async def program_icon():
                 raise AssertionError("saved a missing icon")
             except web.HTTPNotFound:
                 pass
+        side = lambda n: b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + n.to_bytes(4, "big") * 2 + b"rest"
+        old, other, mine = (Path(folder) / n for n in ("Zed-0123456789abcdef.png", "Gone-0123456789abcdef.png", "Zed.png"))
+        for file in (old, other, mine):
+            file.write_bytes(side(32))
+        with mock.patch.object(editor_routes, "app_icon", return_value=side(192)):
+            await editor_routes.sharpen_icons({"apps": [{"name": "Zed", "path": "Zed.lnk", "process": "Zed.exe"}]})
+        assert [f.read_bytes() for f in (old, other, mine)] == [side(192), side(32), side(32)], "only the icon of a program that is still here changes"
 
 
 asyncio.run(program_icon())
@@ -1078,6 +1087,180 @@ async def pressed_trigger():
 
 
 asyncio.run(pressed_trigger())
+
+
+async def loops():
+    class Host(FakeHost):
+        refill = staticmethod(lambda: None)
+
+        async def run(self, actions, quiet=False):
+            self.quiet = quiet
+            self.ran += [a["do"] for a in actions]
+            return {"client": [], "errors": []}
+
+    fake = Host()
+    autos = Automations(fake)
+
+    def auto(**extra):
+        made = {"id": "loop", "name": "Loop", "enabled": True, "trigger": {"kind": "keys", "keys": "f6"}, "actions": [{"do": "round"}], **extra}
+        fake.deck = {"automations": [made]}
+        return made
+
+    async def settled():
+        for _ in range(100):
+            if not autos.running:
+                return
+            await asyncio.sleep(0.05)
+        raise AssertionError("the loop never ends")
+
+    again = auto(repeat={"mode": "again"})
+    assert autos.launch(again)
+    await asyncio.sleep(0.4)
+    assert 2 <= len(fake.ran) <= 9 and fake.quiet, (fake.ran, "a loop rests between two rounds and wakes no extension")
+    assert not autos.launch(again), "doing the trigger again ends the loop"
+    await settled()
+    seen = len(fake.ran)
+    await asyncio.sleep(0.2)
+    assert len(fake.ran) == seen and autos.activity()["runs"][0]["times"] >= 2
+
+    held = auto(repeat={"mode": "held"})
+    autos.launch(held, pressed=True)
+    autos._released(held)
+    await settled()
+    assert len(fake.ran) == seen + 1, "a quick press still runs everything once"
+    autos.launch(held)
+    await settled()
+    assert len(fake.ran) == seen + 2, "with no key to let go of, it runs once"
+
+    fake.ran.clear()
+    autos.launch(auto(repeat={"mode": "until", "conds": [{"path": "loop.times", "op": ">=", "value": "3"}]}))
+    await settled()
+    assert len(fake.ran) == 3, fake.ran
+
+    autos.launch(auto(repeat={"mode": "until", "conds": [{"path": "loop.seconds", "op": ">=", "value": "1"}]}))
+    await settled()
+    assert autos.activity()["runs"][0]["ms"] >= 900
+
+    edited = auto(repeat={"mode": "again"})
+    autos.launch(edited)
+    await asyncio.sleep(0.05)
+    auto(repeat={"mode": "again"}, enabled=False)
+    await settled()
+
+    fake.ran.clear()
+    told = auto(tell={"screens": True, "pc": "toast"}, only={"conds": [{"path": "run.last_seconds", "op": ">=", "value": "0"}, {"path": "run.count", "op": ">", "value": "3"}]})
+    autos.launch(told)
+    await asyncio.sleep(0.1)
+    assert sorted(fake.ran) == ["flow.notify", "flow.pc_notify", "round"], fake.ran
+
+    both = auto(also=[{"kind": "time", "at": "18:00"}, {"kind": "start"}])
+    fake.ran.clear()
+    import datetime
+    autos._check(both, datetime.datetime(2026, 1, 5, 18, 0), True, 1)
+    await asyncio.sleep(0.05)
+    assert fake.ran == ["round"], "any of its triggers starts it"
+
+
+asyncio.run(loops())
+
+
+async def until_loops():
+    from dashhub import automations as engine
+
+    real = RealHost({"disabled": [], "opted": []})
+    real.discover()
+    await real._start(real.plugins["flow"])
+    autos = real.automations = engine.Automations(real)
+    engine.SOON = 0.2
+
+    def loop(limit, name="turns"):
+        real.set_var(name, 0)
+        return [{"do": "flow.repeat", "until": {"conds": [{"path": "loop.times", "op": ">=", "value": str(limit)}]},
+                 "actions": [{"do": "flow.set", "name": name, "op": "add", "value": "1"}]}]
+
+    async def ended(what):
+        for _ in range(100):
+            if not autos.running and not autos.loops:
+                return
+            await asyncio.sleep(0.05)
+        raise AssertionError(what)
+
+    out = await real.run(loop(3))
+    assert not out["errors"] and real.state["vars"]["turns"] == 3, out
+    blank = await real.run([{"do": "flow.repeat", "until": {"conds": [{"path": "", "op": "true"}]}, "actions": []}])
+    assert blank["errors"], "a loop with no end is refused"
+
+    button = asyncio.create_task(real.run(loop(10**6)))
+    await asyncio.sleep(0.15)
+    await real.run(loop(10**6))
+    await ended("a second press ends the loop of a button")
+    await button
+    button = asyncio.create_task(real.run(loop(10**6)))
+    await asyncio.sleep(0.15)
+    autos.halt()
+    await ended("stopping everything reaches the loop of a button")
+    await button
+
+    auto = {"id": "endless", "name": "Endless", "enabled": True, "trigger": {"kind": "keys", "keys": "f6"}, "actions": loop(10**6)}
+    real.deck["automations"] = [auto]
+    assert (await autos.manual(auto)).get("started") and (await autos.manual(auto))["skipped"] == "busy"
+    real.deck["automations"] = [{**auto, "enabled": False}]
+    await ended("turning the automation off ends the loop inside it")
+    real.deck["automations"] = [auto]
+    await autos.manual(auto)
+    autos.halt("endless")
+    await ended("Stop reaches the loop inside an automation")
+
+    long = {**auto, "id": "long", "repeat": {"mode": "until", "conds": [{"path": "loop.times", "op": ">=", "value": "3"}]},
+            "actions": [{"do": "flow.set", "name": "long", "op": "add", "value": "1"}] * 200}
+    real.deck["automations"] = [long]
+    out = await real.run([{"do": "flow.automation", "automation": "long"}])
+    assert not out["errors"], out
+    await ended("a loop started by another action")
+    assert real.state["vars"]["long"] == 600, "each round has its own budget of actions"
+
+
+asyncio.run(until_loops())
+
+unsafe = [{"do": "mouse.click", "button": "left", "keys": "win+r"}, {"do": "mouse.click", "button": "left"}]
+assert [profiles._review(a, {"mouse"}) for a in unsafe] == [True, False], "a click that holds keys waits for approval"
+
+
+async def typing_click():
+    from dashhub.builtin import inputs
+
+    pressed, kept = [], inputs.winput
+    inputs.winput = SimpleNamespace(hotkey=lambda keys, hold, go: pressed.append(keys), click=lambda *a: pressed.append("click"))
+    try:
+        mouse = inputs.Mouse.__new__(inputs.Mouse)
+        await mouse.click(keys="ctrl+Shift")
+        try:
+            await mouse.click(keys="win+r")
+            raise AssertionError("a click only holds modifiers")
+        except ValueError:
+            pass
+    finally:
+        inputs.winput = kept
+    assert pressed == ["ctrl+Shift"], pressed
+
+
+asyncio.run(typing_click())
+
+held = {"pages": [{"widgets": []}], "automations": [{"trigger": {"kind": "keys", "keys": "f1", "hold": 5}, "also": [{"kind": "start"}, "x"]},
+                                                    {"trigger": {"kind": "when", "conds": [], "hold": 5}}]}
+kept = deck.clean(held)["automations"]
+assert "hold" not in kept[0]["trigger"] and kept[0]["also"] == [{"kind": "start"}] and kept[1]["trigger"]["hold"] == 5
+kept[0]["trigger"]["hold"] = 2
+assert deck.clean(held)["automations"][0]["trigger"]["hold"] == 2, "a long press set since then stays"
+
+from dashhub import logic as live  # noqa: E402
+
+mark = live.running.set({"run": lambda: {"seconds": 21, "minute": 600}})
+assert live.test({}, "run.seconds", ">=", "20") and live.test({"clock": {"minute": 620}}, "clock.minute", ">=", "{run.minute + 20}")
+assert live.render("{run.seconds / 2} {run.seconds*2} {run.nope + 1}|{run.seconds / 0}", {}) == "10.5 42 |"
+live.running.reset(mark)
+assert live.resolve({}, "run.seconds") is None and live.test({"system": {"focus": "OBS64.exe"}}, "system.focus", "==", "obs64")
+assert not live.test({"system": {"focus": "obsidian.exe"}}, "system.focus", "==", "obs")
 
 from dashhub.builtin.timers import clean  # noqa: E402
 

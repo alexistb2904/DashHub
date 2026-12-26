@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { Link, data, useFetcher } from "react-router";
+import { data, useFetcher } from "react-router";
 import { log } from "../../../server/audit";
 import { canModerate, getUser } from "../../../server/auth";
 import { db, extensions, packs, users } from "../../../server/db";
@@ -10,6 +10,8 @@ import { Gallery } from "../../components/Gallery";
 import { Icon } from "../../components/Icon";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/profile";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 async function find(slug: string) {
 	const [row] = await db
@@ -47,7 +49,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export async function action({ params, request }: Route.ActionArgs) {
 	const user = await getUser(request);
 	const { pack } = await find(params.slug);
-	if (!user || (user.id !== pack.authorId && !canModerate(user))) return data({ error: "Not allowed." }, { status: 403 });
+	if (!user || (user.id !== pack.authorId && !canModerate(user))) return data({ error: t("store.not_allowed") }, { status: 403 });
 	if (!canModerate(user) && pack.syncedAt && Date.now() - pack.syncedAt.getTime() < 60_000) return { ok: true };
 	await syncPack(pack);
 	if (user.id !== pack.authorId) await log(user.id, "sync", { type: "pack", id: pack.id, label: pack.slug });
@@ -55,11 +57,11 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-	if (!d) return [{ title: "Profile not found" }];
+	if (!d) return [{ title: t("store.profile_not_found") }];
 	const path = `/profiles/${d.pack.slug}`;
 	return [
 		...seo({
-			title: `${d.pack.title}, a DashHub profile`,
+			title: t("store.title_profile", d.pack.title),
 			description: d.pack.summary,
 			origin: d.origin,
 			path,
@@ -91,16 +93,16 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 				{
 					"@context": "https://schema.org",
 					"@type": "HowTo",
-					name: `Import ${d.pack.title} in DashHub`,
+					name: t("store.import_in_dashhub", d.pack.title),
 					step: [
-						{ "@type": "HowToStep", name: "Download the profile", text: "On this page, press Download next to the profile you want. You get a .json file." },
-						{ "@type": "HowToStep", name: "Import it", text: "In the DashHub editor, open the Profiles panel, choose Import and pick the file." },
-						{ "@type": "HowToStep", name: "Check what it runs", text: "DashHub shows what the profile runs before it adds anything. Install the extensions it needs." },
+						{ "@type": "HowToStep", name: t("store.download_the_profile"), text: t("store.on_this_page_press_download_next") },
+						{ "@type": "HowToStep", name: t("store.import_it"), text: t("store.in_the_dashhub_editor_open_the_2") },
+						{ "@type": "HowToStep", name: t("store.check_what_it_runs"), text: t("store.dashhub_shows_what_the_profile_runs") },
 					],
 				},
 				crumbs(d.origin, [
 					["DashHub", "/"],
-					["Profiles", "/profiles"],
+					[t("common.profiles"), "/profiles"],
 					[d.pack.title, path],
 				]),
 			],
@@ -115,15 +117,15 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 	const ext = (slug: string) => known[slug];
 	return (
 		<main id="main" className="page">
-			<nav aria-label="Breadcrumb" className="hint" style={{ marginBottom: 20 }}>
-				<Link to="/profiles">Profiles</Link>
+			<nav aria-label={t("store.breadcrumb")} className="hint" style={{ marginBottom: 20 }}>
+				<Link to="/profiles">{t("common.profiles")}</Link>
 			</nav>
 
 			{pack.notice && (
 				<div className={`banner notice-${pack.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
 					<Icon name={pack.noticeLevel === "info" ? "info" : "megaphone"} />
 					<div>
-						<strong>Note from the moderators.</strong> <span className="pre">{pack.notice}</span>
+						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{pack.notice}</span>
 					</div>
 				</div>
 			)}
@@ -131,7 +133,7 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
 					<Icon name="forbid" />
 					<div>
-						<strong>The moderators turned this listing off.</strong> It can't be downloaded and doesn't show in the list anymore.
+						{rich("store.the_moderators_turned_this_listing_off_2", [<strong key={0} />])}
 						{pack.blockReason && <span className="pre"> {pack.blockReason}</span>}
 					</div>
 				</div>
@@ -149,35 +151,35 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 								{d.author.username}
 								{d.author.verified && (
 									<span className="verified">
-										<Icon name="verified" size={16} label="Verified" />
+										<Icon name="verified" size={16} label={t("store.verified")} />
 									</span>
 								)}
 							</Link>
 						)}
 						<span>
 							<Icon name="download" size={16} />
-							{count(pack.downloads)} {pack.downloads === 1 ? "download" : "downloads"}
+							{t(pack.downloads === 1 ? "store.one_download" : "store.n_downloads", count(pack.downloads))}
 						</span>
-						{pack.version && <span>Version {pack.version}</span>}
+						{pack.version && <span>{t("store.version", pack.version)}</span>}
 					</div>
 				</div>
 				<div className="ext-actions">
 					<a className="button" href={pack.repoUrl} rel="noopener">
 						<Icon name={pack.repoUrl.includes("gitlab.com") ? "gitlab" : "github"} />
-						Source
+						{t("store.source")}
 					</a>
 					{(d.owner || d.mod) && (
 						<sync.Form method="post">
 							<button className="button" disabled={sync.state !== "idle"}>
 								<Icon name="refresh" />
-								{sync.state !== "idle" ? "Reading…" : "Read again"}
+								{sync.state !== "idle" ? t("store.reading") : t("store.read_again")}
 							</button>
 						</sync.Form>
 					)}
 					{d.owner && (
 						<Link className="button" to={`/profiles/${pack.slug}/edit`}>
 							<Icon name="edit" />
-							Edit
+							{t("store.edit")}
 						</Link>
 					)}
 				</div>
@@ -187,32 +189,36 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 				<div className="banner" style={{ marginTop: 24 }} role="status">
 					<Icon name="alert" />
 					<div>
-						<strong>The last read of the repository failed.</strong> People still get the last copy that worked.
-						<span style={{ display: "block", color: "var(--text-2)" }}>{pack.syncError}</span>
+						{rich("store.the_last_read_of_the_repository", [
+							<strong key={0} />,
+							<span key={1} style={{ display: "block", color: "var(--text-2)" }}>
+								{pack.syncError}
+							</span>,
+						])}
 					</div>
 				</div>
 			)}
 
 			<div className="ext-layout">
 				<div className="ext-main">
-					<section aria-label="Pictures">
+					<section aria-label={t("store.pictures")}>
 						<Gallery title={pack.title} youtubeId={null} images={pack.images} />
 					</section>
 
 					<section aria-labelledby="files-title">
-						<h2 id="files-title">{d.files.length === 1 ? "The profile" : `${d.files.length} profiles`}</h2>
+						<h2 id="files-title">{d.files.length === 1 ? t("store.the_profile") : t("store.profiles", d.files.length)}</h2>
 						<ul className="pack-files">
 							{d.files.map((f) => (
 								<li key={f.path}>
 									<div className="what">
 										<strong>{f.name}</strong>
 										<small>
-											{f.pages} {f.pages === 1 ? "page" : "pages"}, {f.widgets} {f.widgets === 1 ? "key or widget" : "keys and widgets"} ·{" "}
-											<code>{f.path}</code>
+											{t(f.pages === 1 ? "store.one_page" : "store.n_pages", f.pages)},{" "}
+											{t(f.widgets === 1 ? "store.one_key_or_widget" : "store.n_keys_and_widgets", f.widgets)} · <code>{f.path}</code>
 										</small>
 										{f.requires.length > 0 && (
 											<span className="pack-needs">
-												Uses{" "}
+												{t("store.uses")}{" "}
 												{f.requires.map((r, i) => (
 													<span key={r}>
 														{i > 0 && ", "}
@@ -225,19 +231,19 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 									{!pack.blocked && (
 										<a className="btn" href={`/profiles/${pack.slug}/download?file=${encodeURIComponent(f.path)}`} download>
 											<Icon name="download" size={18} />
-											Download
+											{t("common.download")}
 										</a>
 									)}
 								</li>
 							))}
 						</ul>
 						<p className="hint" style={{ marginTop: 12 }}>
-							In DashHub, open the Profiles panel and choose Import, then pick the file. DashHub shows what the profile runs before it adds anything.
+							{t("store.in_dashhub_open_the_profiles_panel")}
 						</p>
 					</section>
 
 					<section aria-labelledby="about">
-						<h2 id="about">About</h2>
+						<h2 id="about">{t("store.about")}</h2>
 						{d.html ? <div className="prose" dangerouslySetInnerHTML={{ __html: d.html }} /> : <p className="prose">{pack.summary}</p>}
 					</section>
 				</div>
@@ -245,8 +251,8 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 				<aside className="ext-side">
 					{pack.dependencies.length > 0 && (
 						<section className="panel" aria-labelledby="needs-title">
-							<h2 id="needs-title">It needs</h2>
-							<p className="hint">Install these first, or some keys won't work.</p>
+							<h2 id="needs-title">{t("store.it_needs")}</h2>
+							<p className="hint">{t("store.install_these_first_or_some_keys")}</p>
 							<ul className="deps">
 								{pack.dependencies.map((x) =>
 									x.kind === "extension" ? (
@@ -254,7 +260,7 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 											<Icon name="puzzle" size={18} />
 											<Link className="what" to={`/extensions/${x.slug}`}>
 												<strong>{ext(x.slug)?.title ?? x.slug}</strong>
-												<small>Extension on the marketplace</small>
+												<small>{t("store.extension_on_the_marketplace")}</small>
 											</Link>
 										</li>
 									) : (
@@ -262,7 +268,7 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 											<Icon name="external" size={18} />
 											<a className="what" href={x.url} target="_blank" rel="noopener noreferrer nofollow">
 												<strong>{x.name}</strong>
-												<small>App · {new URL(x.url).hostname}</small>
+												<small>{t("store.app", new URL(x.url).hostname)}</small>
 											</a>
 										</li>
 									)
@@ -271,33 +277,33 @@ export default function PackPage({ loaderData: d }: Route.ComponentProps) {
 						</section>
 					)}
 					<section className="panel" aria-labelledby="details-title">
-						<h2 id="details-title">Details</h2>
+						<h2 id="details-title">{t("store.details")}</h2>
 						<dl className="facts">
 							{pack.version && (
 								<div>
-									<dt>Version</dt>
+									<dt>{t("store.version_2")}</dt>
 									<dd>{pack.version}</dd>
 								</div>
 							)}
 							<div>
-								<dt>Read from</dt>
+								<dt>{t("store.read_from")}</dt>
 								<dd>
 									<code>{pack.ref}</code>
 								</dd>
 							</div>
 							<div>
-								<dt>Shared</dt>
+								<dt>{t("store.shared")}</dt>
 								<dd>{date(pack.createdAt)}</dd>
 							</div>
 							{pack.syncedAt && (
 								<div>
-									<dt>Last checked</dt>
+									<dt>{t("store.last_checked")}</dt>
 									<dd>{date(pack.syncedAt)}</dd>
 								</div>
 							)}
 							{pack.tags.length > 0 && (
 								<div>
-									<dt>Tags</dt>
+									<dt>{t("store.tags")}</dt>
 									<dd>
 										{pack.tags.map((t, i) => (
 											<span key={t}>

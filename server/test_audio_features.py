@@ -2,6 +2,7 @@ import asyncio
 import json
 import math
 from pathlib import Path
+import random
 import sys
 from types import SimpleNamespace
 
@@ -43,6 +44,29 @@ assert meter.measure([(v * 1.5, v * 1.5) for v in wave], .75)[11] > measured[11]
 assert meter.measure(quiet, 1)[9] == 0
 assert meter.measure(signal(80), 1.125)[5] > 45
 
+clicks = [math.exp(-(i % (RATE // 2)) / 400) * math.sin(i * .5) * .5 for i in range(RATE * 10)]
+meter = Analyzer()
+for i in range(0, len(clicks), FRAMES):
+    measured = meter.measure([(v, v) for v in clicks[i:i + FRAMES]], i / RATE)
+assert abs(measured[14] - 500) < 8 and measured[6] > 60, measured
+since = (len(clicks) % (RATE // 2)) / RATE * 1000
+assert min((measured[15] - since) % 500, (since - measured[15]) % 500) < 45, measured
+
+noise = random.Random(3)
+def sung(gain, breath):
+    return [(v, v) for v in (gain * w + noise.gauss(0, breath) for w in wave)]
+meter = Analyzer()
+for i in range(48):
+    measured = meter.measure(sung(.5, .004), i / 8)
+assert measured[12] < 20 and measured[13] < 20, measured
+for i in range(12):
+    measured = meter.measure(sung(0, .02), 6 + i / 8)
+assert measured[12] > 60 and measured[13] < 20, measured
+for i in range(12):
+    measured = meter.measure(sung(1.3, .03), 8 + i / 8)
+assert measured[13] > 60 and measured[12] < 20, measured
+assert meter.measure(quiet, 10)[12:14] == [0, 0]
+
 
 async def check_service():
     starts = stops = 0
@@ -77,7 +101,7 @@ async def check_service():
             assert await asyncio.wait_for(response.content.readline(), 2) == b"event: audio\n"
             sample = json.loads((await response.content.readline())[6:])
             assert sample[0] == "Song|Artist"
-            assert len(sample) == 14 and all(isinstance(value, (int, float)) for value in sample[1:])
+            assert len(sample) == 18 and all(isinstance(value, (int, float)) for value in sample[1:])
             await features.close()
     assert starts == stops == 2
 

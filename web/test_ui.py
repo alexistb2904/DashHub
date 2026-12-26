@@ -779,7 +779,7 @@ def main():
 
                 page.goto(f"{base}/")
                 page.wait_for_selector("nav.rail")
-                pages = page.locator("nav.rail > button.rail-btn:not(.rail-view):not(.rail-immersive)")
+                pages = page.locator("nav.rail > button.rail-btn:not(.rail-view)")
                 for i in range(pages.count()):
                     pages.nth(i).click()
                     page.wait_for_timeout(300)
@@ -801,6 +801,8 @@ def main():
                 if sys.platform == "darwin":
                     page.goto(f"{base}/setup")
                     page.get_by_role("button", name="Get started", exact=True).click()
+                    page.get_by_role("heading", name="Pick your look", exact=True).wait_for()
+                    page.get_by_role("button", name="Continue", exact=True).click()
                     page.get_by_role("heading", name="macOS permissions", exact=True).wait_for()
                     page.get_by_role("button", name="Request access", exact=True).wait_for()
                     page.goto(f"{base}/setup?step=macos")
@@ -833,6 +835,28 @@ def main():
                 page.wait_for_timeout(300)
                 assert page.locator(".api-work .api-url").count() == 1, "a new API request opens its workspace"
                 print("profiles and automations: opened")
+
+                page.locator(".studio-tab[data-tab=automations]").click()
+                page.locator(".kind[data-card=click]").click()
+                page.locator(".keys-record").click()
+                page.locator(".keys.listening").wait_for()
+                page.keyboard.down("Control")
+                page.locator(".guide h2").click()
+                page.keyboard.up("Control")
+                page.locator(".keycap", has_text="Left click").wait_for()
+                page.locator(".btn[data-quick=hours]").click()
+                page.get_by_role("button", name="Continue", exact=True).click()
+                page.locator(".acts-ideas .chip", has_text="Type").click()
+                page.locator(".kind[data-mode=again]").click()
+                page.get_by_role("button", name="Continue", exact=True).click()
+                page.locator(".guide-on").wait_for()
+                page.get_by_role("button", name="See every setting", exact=True).click()
+                page.locator(".save.saved").wait_for(timeout=8000)
+                made = page.evaluate("window.DashHub.deck.value.automations.at(-1)")
+                assert (made["trigger"]["kind"], made["trigger"]["keys"], made["trigger"]["button"]) == ("click", "ctrl", "left"), made
+                assert made["repeat"]["mode"] == "again" and made["actions"][0]["do"] == "keyboard.text" and made["enabled"] is False, made
+                assert made["name"].startswith("Ctrl + Left click") and [c["value"] for c in made["only"]["conds"][0]["conds"]] == ["540", "1080"], made
+                print("automations: a guided one with a key, a click, hours and a loop")
 
                 page.goto(f"{base}/edit")
                 page.wait_for_selector(".ed-grid")

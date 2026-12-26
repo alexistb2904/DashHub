@@ -39,6 +39,8 @@ def picture(*colors):
 class Bulbs:
     """A brand kept in memory: what each light shows, and every order it got."""
 
+    released = False
+
     def __init__(self, **bulbs):
         self.bulbs = {k: {"name": k, "address": k, "color": True, "white": True, "state": {"on": True, "level": 0.5, "look": "#ffffff"}, **v} for k, v in bulbs.items()}
         self.got = []

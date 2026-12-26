@@ -6,6 +6,7 @@ import { ExtensionCard } from "../../components/ExtensionCard";
 import { Icon } from "../../components/Icon";
 import { date, seo } from "../../seo";
 import type { Route } from "./+types/user";
+import { t } from "../../i18n";
 
 export async function loader({ params }: Route.LoaderArgs) {
 	const user = await db.query.users.findFirst({ where: eq(users.username, params.username) });
@@ -18,8 +19,8 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 	if (!data) return [];
 	const n = data.items.length;
 	return seo({
-		title: `${data.user.username} on DashHub`,
-		description: `${data.user.username} has published ${n} DashHub ${n === 1 ? "extension" : "extensions"}.`,
+		title: t("account.name_on_dashhub", data.user.username),
+		description: t(n === 1 ? "account.name_has_published_one" : "account.name_has_published_n", data.user.username, n),
 		origin: data.origin,
 		path: `/u/${data.user.username}`,
 		type: "profile",
@@ -37,16 +38,16 @@ export default function Profile({ loaderData: d }: Route.ComponentProps) {
 						{d.user.username}
 						{d.user.verified && (
 							<span className="verified">
-								<Icon name="verified" size={22} label="Verified" />
+								<Icon name="verified" size={22} label={t("account.verified")} />
 							</span>
 						)}
 					</h1>
-					<p className="hint">Member since {date(d.user.createdAt)}</p>
+					<p className="hint">{t("account.member_since", date(d.user.createdAt))}</p>
 				</div>
 			</div>
 			<section className="shelf" aria-labelledby="published">
 				<h2 id="published" style={{ marginBottom: 16 }}>
-					Extensions
+					{t("common.extensions")}
 				</h2>
 				{d.items.length ? (
 					<div className="grid">
@@ -56,7 +57,7 @@ export default function Profile({ loaderData: d }: Route.ComponentProps) {
 					</div>
 				) : (
 					<div className="empty">
-						<strong>Nothing published yet.</strong>
+						<strong>{t("account.nothing_published_yet")}</strong>
 					</div>
 				)}
 			</section>

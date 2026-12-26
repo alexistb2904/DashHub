@@ -13,13 +13,16 @@ from unittest import mock
 from dashhub import hotkeys
 
 CTRL = frozenset({"ctrl"})
-assert hotkeys.combo({"kind": "keys", "keys": "Control + Shift + A"}) == (frozenset({"ctrl", "shift"}), "a")
-assert hotkeys.combo({"kind": "keys", "keys": "cmd+f1"}) == (frozenset({hotkeys.SYSTEM}), "f1")
-assert hotkeys.combo({"kind": "keys", "keys": "ctrl+shift"}) is None and hotkeys.combo({"kind": "keys", "keys": "a+b"}) is None
-assert hotkeys.combo({"kind": "click", "button": "left", "keys": "alt"}) == (frozenset({"alt"}), "mouse:left")
-assert hotkeys.combo({"kind": "click", "button": "button6"}) == (frozenset(), "mouse:button6")
+NONE = frozenset()
+assert hotkeys.combo({"kind": "keys", "keys": "Control + Shift + A"}) == (frozenset({"ctrl", "shift"}), {"a"})
+assert hotkeys.combo({"kind": "keys", "keys": "cmd+f1"}) == (frozenset({hotkeys.SYSTEM}), {"f1"})
+assert hotkeys.combo({"kind": "keys", "keys": "ctrl+shift"}) is None and hotkeys.combo({"kind": "keys", "keys": "a+e"}) == (NONE, {"a", "e"})
+assert hotkeys.combo({"kind": "click", "button": "left", "keys": "alt"}) == (frozenset({"alt"}), {"mouse:left"})
+assert hotkeys.combo({"kind": "click", "button": "left", "keys": "a+mouse:right"}) == (NONE, {"a", "mouse:left", "mouse:right"})
+assert hotkeys.combo({"kind": "click", "button": "button6"}) == (NONE, {"mouse:button6"})
 assert hotkeys.combo({"kind": "click", "button": "button17"}) is None
-assert hotkeys.combo({"kind": "click", "button": "wheel"}) is None and hotkeys.combo({"kind": "click", "button": "left", "keys": "a"}) is None
+assert hotkeys.combo({"kind": "click", "button": "wheel"}) is None and hotkeys.combo({"kind": "keys", "keys": "a+mouse:wheel"}) is None
+assert [hotkeys.hold({"hold": h}) for h in (None, "x", -1, 0.5, 90)] == [0, 0, 0, 0.5, 30]
 assert [hotkeys.times({"count": c}) for c in (None, "x", 0, 3, 50)] == [1, 1, 1, 3, 9]
 
 
@@ -81,12 +84,139 @@ async def engine():
 
 asyncio.run(engine())
 
+
+async def together():
+    ran, ended = [], []
+
+    class Fake:
+        def __init__(self, emit, fail, mouse):
+            self.emit, self.mouse = emit, mouse
+
+        def stop(self):
+            pass
+
+    hotkeys.Watch, hotkeys.GAP, hotkeys.TOGETHER, hotkeys.SETTLE = Fake, 0.05, 0.05, 0.2
+    keys = hotkeys.Hotkeys(lambda auto: ran.append(auto["id"]), lambda: None, lambda auto: ended.append(auto["id"]))
+    keys.sync([{"id": "ae", "trigger": {"kind": "keys", "keys": "a+e"}},
+               {"id": "e", "trigger": {"kind": "keys", "keys": "e"}},
+               {"id": "aim", "trigger": {"kind": "click", "button": "left", "keys": "f"}, "also": [{"kind": "keys", "keys": "f9"}, "junk"]},
+               {"id": "tap", "trigger": {"kind": "keys", "keys": "f2"}},
+               {"id": "long", "trigger": {"kind": "keys", "keys": "f2", "hold": 0.3}}])
+    assert keys.watch.mouse
+
+    async def do(*steps, wait=0.02):
+        for step in steps:
+            name = step.strip("-")
+            keys.watch.emit(NONE, name, not step.startswith("-"))
+        await asyncio.sleep(wait)
+
+    async def told(*expected):
+        assert ran == list(expected), (ran, expected)
+        ran.clear()
+
+    await do("a", "e")
+    await told("ae")
+    await do("-a", "-e")
+    await do("e", "a", "-e", "-a")
+    await told("e", "ae")
+    await do("a", wait=0.1)
+    await do("e", "-a", "-e", wait=0.3)
+    await told()
+    await do("a", wait=0.1)
+    await do("e", wait=0.4)
+    await told("ae")
+    await do("-a", "-e", "e", "-e")
+    await told("e")
+    await do("f", "mouse:left", "-mouse:left", "mouse:left", "-mouse:left", "-f", "mouse:left", "-mouse:left", wait=0.1)
+    await told("aim", "aim")
+    await do("f9", "-f9", wait=0.1)
+    await told("aim")
+    await do("f2")
+    await told()
+    await do("-f2")
+    await told("tap")
+    await do("f2", wait=0.6)
+    await do("-f2")
+    await told("long")
+    assert ended.count("long") == 2, "a release is told, so that a loop held by the key ends"
+    keys.pause(True)
+    assert keys.watch is None
+    keys.pause(False)
+    assert keys.watch
+    keys.sync([])
+
+
+asyncio.run(together())
+
+
+async def recording():
+    from dashhub import recorder
+
+    made = []
+
+    class Fake:
+        def __init__(self, emit, fail, mouse, **options):
+            self.emit, self.fail, self.mouse, self.stopped = emit, fail, mouse, False
+            made.append(self)
+
+        def stop(self):
+            self.stopped = True
+
+    hotkeys.Watch, recorder._position = Fake, lambda: (812.4, 440)
+    keys = hotkeys.Hotkeys(lambda auto: None, lambda: None)
+    keys.sync([{"id": "x", "trigger": {"kind": "keys", "keys": "f1"}}])
+    rec = recorder.Recorder(keys)
+    rec.start()
+    assert made[0].stopped and keys.watch is None, "one listener at a time on Windows"
+    emit = made[1].emit
+    emit(CTRL, "c")
+    emit(NONE, "c", False)
+    emit(NONE, "mouse:left")
+    await asyncio.sleep(0.05)
+    out = rec.read()
+    assert out["on"] and [(s.get("key"), s.get("button"), s["held"], s.get("x")) for s in out["steps"]] == [("c", None, ["ctrl"], None), (None, "left", [], 812)]
+    assert "hold" in out["steps"][0]
+    rec.stop("click")
+    out = rec.read()
+    assert not out["on"] and len(out["steps"]) == 1, "the click on Stop is left out"
+    assert made[1].stopped and keys.watch is made[2], "the shortcuts are listened to again"
+    rec.start(places=False)
+    made[3].emit(NONE, "mouse:left")
+    made[3].emit(NONE, "f10")
+    made[3].emit(NONE, "z")
+    await asyncio.sleep(0.05)
+    out = rec.read()
+    assert not out["on"] and len(out["steps"]) == 1 and "x" not in out["steps"][0], "F10 ends it, from any app"
+    rec.start(clicks=False)
+    emit = made[-1].emit
+    for held, main, down in ((NONE, "win", True), (NONE, "win", False), (NONE, "ctrl", True), (CTRL, "v", True), (NONE, "v", False), (NONE, "ctrl", False), (NONE, "enter", True)):
+        emit(held, main, down)
+    await asyncio.sleep(0.05)
+    rec.stop("click")
+    assert [(s["key"], s["held"]) for s in rec.read()["steps"]] == [("win", []), ("v", ["ctrl"]), ("enter", [])], "Win alone counts, and a click on Stop takes no key away"
+    recorder.GONE = 0.5
+    rec.start()
+    made[-1].emit(NONE, "secret")
+    await asyncio.sleep(0.05)
+    rec.stop()
+    assert rec.read()["steps"]
+    await asyncio.sleep(0.7)
+    assert rec.steps == [], "what was typed does not stay in memory"
+    rec.start()
+    made[-2].emit(NONE, "secret")
+    await asyncio.sleep(2.2)
+    assert not rec.watch and rec.steps == [], "nothing is kept when the editor is gone"
+    keys.sync([])
+
+
+asyncio.run(recording())
+
 if sys.platform == "win32":
     from dashhub.windows import input as native
 
     seen = []
     watch = native.Watch.__new__(native.Watch)
-    watch.emit, watch.injected, watch.down = lambda held, main: seen.append(main), False, set()
+    watch.emit, watch.injected, watch.exact, watch.down = lambda held, main, down=True: seen.append(main if down else "-" + main), False, False, {}
 
     def raw(kind, body, device):
         data = struct.pack("IIPP", kind, native.HEADER + len(body), device, 0) + body
@@ -110,12 +240,12 @@ if sys.platform == "win32":
     mouse(0x0010)
     mouse(0x0020)
     mouse(0x0040 | 0x0001)
-    assert seen == ["mouse:middle", "mouse:left", "mouse:back"], seen
+    assert seen == ["mouse:middle", "-mouse:middle", "mouse:left", "mouse:back"], seen
     seen.clear()
     for code, up in ((0x70, False), (0x70, False), (0x70, True), (0x70, False), (0x11, False), (0xFF, False), (0x41, False)):
         key(code, up)
     key(0x42, device=0)
-    assert seen == ["f1", "f1", "a"], "a held key repeats, modifiers alone and injected keys do not count"
+    assert seen == ["f1", "-f1", "f1", "a"], "a held key repeats, modifiers alone and injected keys do not count"
     assert [native.key_name(c) for c in (0x0D, 0x35, 0x60, 0x87, 0xAF)] == ["enter", "5", "numpad0", "f24", "volumeup"]
 
     class Queue:
@@ -157,7 +287,7 @@ if sys.platform == "win32":
         watch._event(key_entry(ord("A"), scan=0x10))
         watch._event(key_entry(ord("A"), up=True, scan=0x10))
         watch._event(key_entry(ord("Q"), scan=0x10))
-    assert seen == ["a", "q"], seen
+    assert seen == ["a", "-a", "q"], seen
 
 elif sys.platform.startswith("linux"):
     from dashhub.linux import input as native
@@ -172,7 +302,7 @@ elif sys.platform.startswith("linux"):
             failed.append(1)
             seen.put(("no device",))
 
-        watch = native.Watch(lambda held, main: seen.put((sorted(held), main)), no_device, True)
+        watch = native.Watch(lambda held, main, down=True: down and seen.put((sorted(held), main)), no_device, True)
         out = None
         try:
             assert seen.get(timeout=5) == ("no device",), "report a missing readable device first"
@@ -213,7 +343,7 @@ elif sys.platform.startswith("linux"):
     with tempfile.TemporaryDirectory() as folder, mock.patch.object(native, "_x11_layout", return_value=(active := ActiveX11())):
         native.DEVICES = folder
         seen = queue.Queue()
-        watch = native.Watch(lambda held, main: seen.put(main), lambda: seen.put("ready"), False)
+        watch = native.Watch(lambda held, main, down=True: down and seen.put(main), lambda: seen.put("ready"), False)
         out = None
         try:
             assert seen.get(timeout=5) == "ready"

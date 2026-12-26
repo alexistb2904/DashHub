@@ -8,6 +8,7 @@ import { env } from "./env";
 import { imageAllowed } from "./markdown";
 import { bounded } from "./repos";
 import { MAX_SVG, cleanSvg } from "./svg";
+import { t } from "../app/i18n.ts";
 
 export const MAX_UPLOAD = 10 * 1024 * 1024;
 const MAX_WEBP = 4 * 1024 * 1024;
@@ -43,12 +44,12 @@ export async function compress(input: Buffer) {
 async function shrink(input: Buffer) {
 	const image = sharp(input, { animated: true, limitInputPixels: 50_000_000 });
 	const meta = await image.metadata().catch((e: Error) => {
-		if (/pixel limit/i.test(e.message)) throw new Error("This picture is too large. Keep it under 50 megapixels.");
+		if (/pixel limit/i.test(e.message)) throw new Error(t("store.this_picture_is_too_large_keep"));
 		return null;
 	});
-	if (!meta?.format || !FORMATS.includes(meta.format)) throw new Error("Use a PNG, JPEG, WebP, GIF, AVIF or SVG file.");
+	if (!meta?.format || !FORMATS.includes(meta.format)) throw new Error(t("store.use_a_png_jpeg_webp_gif"));
 	// A tiny file can hold 100,000 one pixel frames, which pass the pixel limit and take minutes to encode.
-	if ((meta.pages ?? 1) > MAX_FRAMES) throw new Error(`This animation has too many frames. Keep it under ${MAX_FRAMES}.`);
+	if ((meta.pages ?? 1) > MAX_FRAMES) throw new Error(t("store.this_animation_has_too_many_frames", MAX_FRAMES));
 	const out = await image
 		.rotate()
 		.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
@@ -56,8 +57,8 @@ async function shrink(input: Buffer) {
 		.timeout({ seconds: 20 })
 		.toBuffer()
 		.catch(() => null);
-	if (!out) throw new Error("This picture couldn't be read. Try another file.");
-	if (out.length > MAX_WEBP) throw new Error("This picture is still over 4 MB once compressed. Use a shorter animation or a smaller picture.");
+	if (!out) throw new Error(t("store.this_picture_couldnt_be_read_try"));
+	if (out.length > MAX_WEBP) throw new Error(t("store.this_picture_is_still_over_4"));
 	return out;
 }
 
@@ -79,10 +80,10 @@ async function storeLocal(webp: Buffer, userId: number) {
 		.select({ kept: count() })
 		.from(uploads)
 		.where(and(eq(uploads.userId, userId), like(uploads.url, `${env.publicUrl}/img/%`)));
-	if (kept >= MAX_LOCAL) throw new Refused("You've uploaded a lot of pictures. Remove some from your listings first.");
+	if (kept >= MAX_LOCAL) throw new Refused(t("store.youve_uploaded_a_lot_of_pictures"));
 	await mkdir(DIR, { recursive: true });
 	const disk = await statfs(DIR);
-	if (disk.bavail * disk.bsize < MIN_FREE) throw new Refused("The site is short on space for pictures right now. Paste a link instead.");
+	if (disk.bavail * disk.bsize < MIN_FREE) throw new Refused(t("store.the_site_is_short_on_space"));
 	const file = `${randomUUID()}.webp`;
 	await writeFile(resolve(DIR, file), webp, { flag: "wx" });
 	const url = `${env.publicUrl}/img/${file}`;
@@ -114,7 +115,7 @@ export async function upload(file: File, userId: number) {
 	const link = json?.data?.link?.replace(/^http:/, "https:");
 	if (!res.ok || !link || !json?.data?.deletehash) {
 		const error = json?.data?.error;
-		throw new Error(typeof error === "string" ? error : (error?.message ?? `Imgur answered ${res.status}.`));
+		throw new Error(typeof error === "string" ? error : (error?.message ?? t("store.imgur_answered", res.status)));
 	}
 	await db.insert(uploads).values({ userId, url: link, deleteHash: json.data.deletehash });
 	return link;
@@ -125,7 +126,7 @@ export const localSvg = (src: string) => src.startsWith(`${env.publicUrl}/svg/`)
 /** Imgur won't take SVG files, so the site keeps them itself, cleaned of anything but the drawing. */
 export async function storeSvg(source: string, userId: number) {
 	const body = cleanSvg(source);
-	if (!body) throw new Error("This file isn't an SVG picture the site can show.");
+	if (!body) throw new Error(t("store.this_file_isnt_an_svg_picture"));
 	const url = `${env.publicUrl}/svg/${randomUUID()}.svg`;
 	await db.insert(uploads).values({ userId, url, deleteHash: "", body });
 	return url;
@@ -140,7 +141,7 @@ export async function importSvgs(urls: string[], userId: number) {
 			continue;
 		}
 		const res = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
-		if (!res?.ok || !imageAllowed(res.url)) throw new Error(`Couldn't download ${url}. Check that the link opens the SVG file.`);
+		if (!res?.ok || !imageAllowed(res.url)) throw new Error(t("store.couldnt_download_check_that_the_link", url));
 		const svg = await bounded(res, MAX_SVG);
 		if (svg === null) throw new Error(`${url} is over 512 KB.`);
 		out.push(await storeSvg(svg, userId).catch((e: Error) => Promise.reject(new Error(`${url}: ${e.message}`))));

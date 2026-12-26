@@ -1,5 +1,6 @@
 import asyncio
 import re
+import sys
 
 from aiohttp import web
 
@@ -11,7 +12,8 @@ routes = web.RouteTableDef()
 @routes.get("/api/admin/android")
 async def status(req):
     bridge = req.app["android"]
-    return web.json_response({"adb": bool(bridge.adb_path()), "active": bridge.serial, "install": bridge.install},
+    return web.json_response({"adb": bool(bridge.adb_path()), "os": sys.platform, "active": bridge.serial, "install": bridge.install,
+                              "failures": bridge.failures},
                              headers={"Cache-Control": "no-store"})
 
 

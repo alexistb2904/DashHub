@@ -45,3 +45,13 @@
 [data-stage] .as-side:not(:has(button)) {
   display: none;
 }
+
+/* The deck fills the page of a phone: a finger that goes up or down on it scrolls that page. */
+[data-stage] * {
+  overscroll-behavior: auto !important;
+}
+
+[data-stage] .deck .pages,
+[data-stage] .slider {
+  touch-action: pan-y;
+}

@@ -854,7 +854,8 @@ button.su-key:active:not(:disabled) {
 	box-shadow: inset 0 0 0 2px var(--accent-hi);
 }
 
-.su-key > span.su-check {
+.su-key > span.su-check,
+.su-app > .su-check {
 	position: absolute;
 	top: 8px;
 	right: 8px;
@@ -1103,6 +1104,78 @@ button.su-key:active:not(:disabled) {
 	margin-bottom: 12px;
 }
 
+.su-step > .ways {
+	max-width: 1120px;
+	margin-bottom: 32px;
+}
+
+.su-step > h1 + :is(.path, .su-connect) {
+	margin-top: 22px;
+}
+
+.su-step > .su-deck {
+	padding: 0;
+	background: none;
+}
+
+.su-connect {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px 40px;
+}
+
+.su-connect > .path {
+	flex: 1 1 520px;
+}
+
+.su-tips {
+	display: grid;
+	flex: 1 1 260px;
+	gap: 10px;
+	max-width: 360px;
+}
+
+.su-tips .su-note {
+	margin: 0;
+}
+
+.path-body .su-seen,
+.path-body .su-row {
+	margin-top: 0;
+}
+
+.su-step > .su-more {
+	max-width: 760px;
+}
+
+.su-step > .set-group {
+	max-width: 760px;
+	padding: 18px 20px;
+	border-radius: var(--r);
+	background: var(--tile);
+}
+
+.su-step > .set-group h4 {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.pair-inline {
+	display: grid;
+	gap: 16px;
+	max-width: 760px;
+}
+
+.pair-inline p {
+	margin: 0;
+}
+
+
 .su-qr {
 	display: flex;
 	align-items: center;
@@ -1310,5 +1383,232 @@ button.su-key:active:not(:disabled) {
 		flex-basis: 100%;
 		margin: -6px 0 0;
 		padding: 0;
+	}
+}
+
+.su-looks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+	gap: 10px;
+}
+
+/* ---- The look, with its page next to it */
+
+.su-look {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 32px;
+	align-items: start;
+}
+
+.su-look-stage {
+	position: sticky;
+	top: 0;
+	order: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
+	justify-items: center;
+}
+
+.su-look-stage .cat-stage {
+	width: 100%;
+	min-height: 0;
+	aspect-ratio: 1024 / 600;
+}
+
+.su-look-stage .cat-caption {
+	display: none;
+}
+
+.su-step .su-look-pages {
+	max-width: 100%;
+	margin: 0;
+	overflow-x: auto;
+}
+
+.su-look-pages button {
+	padding: 0 14px;
+	white-space: nowrap;
+}
+
+.su-look-controls {
+	min-width: 0;
+}
+
+.su-look .su-looks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+	gap: 6px;
+	margin: -6px;
+}
+
+.su-look-group {
+	margin-top: 26px;
+	padding-top: 22px;
+	border-top: 1px solid var(--line);
+}
+
+.su-look-group > h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	color: var(--text);
+	font-size: 15px;
+}
+
+.su-look-group .nav-opts {
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.su-look-group .mode-view {
+	height: 64px;
+}
+
+.su-look-accent {
+	display: grid;
+	gap: 8px;
+	margin: 18px 0;
+}
+
+.su-look-group :is(.look-choices, .look-sliders) {
+	margin-top: 18px;
+}
+
+.su-look-group > .hint {
+	margin: 10px 0 0;
+}
+
+.su-look-more {
+	margin-top: 16px;
+}
+
+@media (max-width: 1000px) {
+	.su-look {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 22px;
+	}
+
+	.su-look-stage {
+		position: static;
+		order: 0;
+	}
+}
+
+@media (max-width: 480px) {
+	.su-look-pages button {
+		padding: 0 10px;
+	}
+
+	.su-look-pages .icon {
+		display: none;
+	}
+}
+
+/* ---- The apps of this PC */
+
+.su-apps {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+	gap: 8px;
+}
+
+.su-app {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	min-height: 116px;
+	padding: 20px 8px 12px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: calc(14px * var(--round));
+	background: var(--field);
+	text-align: center;
+	transition: border-color 140ms var(--ease);
+}
+
+.su-app:hover {
+	border-color: color-mix(in oklab, var(--tint) 45%, var(--line));
+}
+
+.su-app.on {
+	border-color: var(--accent-hi);
+	background: color-mix(in oklab, var(--tint) 14%, var(--field));
+}
+
+.su-app > img {
+	width: 40px;
+	height: 40px;
+	object-fit: contain;
+}
+
+.su-app > .icon {
+	width: 32px;
+	height: 32px;
+	margin: 4px;
+	color: var(--text-2);
+}
+
+.su-app-name {
+	display: -webkit-box;
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 13px;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.su-app-hint {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.su-all {
+	margin-top: 10px;
+}
+
+.su-more-apps {
+	margin-top: 22px;
+}
+
+.su-more-apps > summary {
+	margin-bottom: 12px;
+}
+
+/* ---- The simple profiles, drawn larger than the others */
+
+.su-picks.big {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.su-pick.big {
+	grid-template: "shot shot" auto "name check" auto "text text" 1fr / minmax(0, 1fr) auto;
+	gap: 8px;
+}
+
+.su-pick.big > .page-preview {
+	width: 100%;
+	margin: 0 0 4px;
+}
+
+@media (max-width: 1240px) {
+	.su-picks.big {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 480px) {
+	.su-picks.big {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.su-apps {
+		grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
 	}
 }

@@ -1,12 +1,17 @@
 import asyncio
+from collections import deque
 from contextlib import aclosing, asynccontextmanager, suppress
+from itertools import accumulate
 import math
-from operator import mul
+from operator import mul, sub
 import time
 
 RATE = 16000
 FRAME_TIME = 0.125
 FRAMES = round(RATE * FRAME_TIME)
+WIDE, NARROW = 40, 3
+STEP = FRAMES // 5
+STEPS = RATE / STEP
 
 def _unit(value):
     return min(1.0, max(0.0, value))
@@ -41,66 +46,117 @@ def _pitch(samples):
         return 0.0, 0.0, 0.0
     return hz, b, math.sqrt(fundamental + second + third) / size
 
+def _bands(tail, samples):
+    data = tail + samples
+    sums = [0.0, *accumulate(data)]
+    half = WIDE // 2
+    low = [v / WIDE for v in map(sub, sums[WIDE:-1], sums)]
+    smooth = [v / NARROW for v in map(sub, sums[half + 2:], sums[half - 1:len(samples) + half - 1])]
+    return low, list(map(sub, smooth, low)), list(map(sub, data[half:], smooth)), data[-WIDE:]
+
+def _power(samples):
+    return [sum(map(mul, part, part)) for part in (samples[i:i + STEP] for i in range(0, len(samples), STEP))]
+
+class Tempo:
+    """Finds the beat in the last seconds of note attacks, with its period and the time since it last fell."""
+
+    def __init__(self):
+        self.attacks = deque(maxlen=round(8 * STEPS))
+        self.before = None
+        self.period = self.phase = self.strength = 0
+
+    def feed(self, *bands):
+        for levels in zip(*bands):
+            levels = [math.log1p(3000 * v / STEP) for v in levels]
+            self.attacks.append(sum(max(0, v - w) for v, w in zip(levels, self.before or levels)))
+            self.before = levels
+        self.phase += len(bands[0]) / STEPS
+
+    def find(self):
+        count = len(self.attacks)
+        if count < 4 * STEPS:
+            return
+        mean = sum(self.attacks) / count
+        wave = [v - mean for v in self.attacks]
+        total = sum(map(mul, wave, wave))
+        if total < 1e-6:
+            self.strength = 0
+            return
+        match = [sum(map(mul, wave, wave[lag:])) / total * count / (count - lag) for lag in range(count // 2 + 1)]
+        shortest, longest = round(.32 * STEPS), round(STEPS)
+
+        def score(lag):
+            found = match[lag] + .5 * max(match[2 * lag - 1:2 * lag + 2])
+            return found * math.exp(-.7 * math.log2(lag / STEPS / .5) ** 2)
+
+        lag = max(range(shortest, longest + 1), key=score)
+        strength = _unit((match[lag] - .08) / .35)
+        self.strength += (strength - self.strength) * .5
+        for times in (2, 4):
+            around = range(max(2, round(lag * times) - 2), min(len(match) - 2, round(lag * times) + 2) + 1)
+            if len(around) < 3:
+                break
+            peak = max(around, key=match.__getitem__)
+            a, b, c = match[peak - 1:peak + 2]
+            bend = a - 2 * b + c
+            lag = (peak + (max(-.5, min(.5, .5 * (a - c) / bend)) if bend < 0 else 0)) / times
+        slots = range(round(lag))
+
+        def fall(offset):
+            found, at, weight = 0, count - 1 - offset, 1
+            while at >= 1:
+                i = round(at)
+                found += weight * (wave[i] + .5 * wave[i - 1] + (.5 * wave[i + 1] if i + 1 < count else 0))
+                at -= lag
+                weight *= .9
+            return found
+
+        self.period, self.phase = lag / STEPS, (max(slots, key=fall) + .5) / STEPS
+
 class Analyzer:
     def __init__(self):
-        self.bass = self.treble = self.side_bass = self.side_treble = 0
+        self.tails = [[0.0] * WIDE, [0.0] * WIDE]
         self.short = self.song = None
         self.previous = (0, 0, 0)
-        self.last_hit = None
-        self.period = self.regularity = 0
+        self.tempo = Tempo()
         self.pitch = 0
         self.voice_level = None
+        self.blocks = self.heard = self.silent = 0
+        self.voice = self.tilt = 0
+        self.recent = deque(maxlen=9)
 
     def measure(self, frames, stamp):
-        bass, treble = self.bass, self.treble
-        side_bass, side_treble = self.side_bass, self.side_treble
-        low = mid = high = power = voice_mid = side = 0
-        contour, block = [], 0
-        for i, (left, right) in enumerate(frames):
-            x = (left + right) * .5
-            difference = (left - right) * .5
-            side += difference * difference
-            power += (left * left + right * right) * .5
-            bass += .072 * (x - bass)
-            treble += .61 * (x - treble)
-            side_bass += .072 * (difference - side_bass)
-            side_treble += .61 * (difference - side_treble)
-            voice_band = treble - bass
-            voice_mid += voice_band * voice_band
-            low += bass * bass + side_bass * side_bass
-            mid += voice_band * voice_band + (side_treble - side_bass) ** 2
-            high += (x - treble) ** 2 + (difference - side_treble) ** 2
-            block += voice_band
-            if i % 4 == 3:
-                contour.append(block * .25)
-                block = 0
-        self.bass, self.treble = bass, treble
-        self.side_bass, self.side_treble = side_bass, side_treble
-        db = max(-90, 10 * math.log10(max(1e-9, power / len(frames))))
-        bands = [math.sqrt(v / max(1e-9, low + mid + high)) for v in (low, mid, high)]
+        left, right = zip(*frames)
+        count = len(frames)
+        low, band, high, self.tails[0] = _bands(self.tails[0], [(a + b) * .5 for a, b in zip(left, right)])
+        lows, mids, highs = _power(low), _power(band), _power(high)
+        voice_mid, voice_high, side = sum(mids), sum(highs), 0
+        if left != right:
+            low, wide, high, self.tails[1] = _bands(self.tails[1], [(a - b) * .5 for a, b in zip(left, right)])
+            others = [_power(low), _power(wide), _power(high)]
+            side = sum(map(sum, others))
+            lows, mids, highs = ([a + b for a, b in zip(ours, more)] for ours, more in zip((lows, mids, highs), others))
+        powers = [sum(lows), sum(mids), sum(highs)]
+        db = max(-90, 10 * math.log10(max(1e-9, (sum(map(mul, left, left)) + sum(map(mul, right, right))) / 2 / count)))
+        bands = [math.sqrt(v / max(1e-9, sum(powers))) for v in powers]
         if self.short is None:
             self.short = self.song = max(-58, db)
         reference = .65 * self.short + .35 * self.song
         energy = _unit(.5 + (db - reference) / 29) if db > -69 else 0
         swell = _unit(.5 + (self.short - self.song) / 19)
-        rms = [math.sqrt(v / len(frames)) for v in (low, mid, high)]
+        rms = [math.sqrt(v / count) for v in powers]
         flux = sum(max(0, v - before) for v, before in zip(rms, self.previous))
         attack = _unit(flux / max(.035, sum(self.previous) * .85))
         self.previous = rms
         if db > -65:
             self.short += (db - self.short) * .07
             self.song += (db - self.song) * .005
-        if attack > .44 and (self.last_hit is None or stamp - self.last_hit > .19):
-            interval = stamp - self.last_hit if self.last_hit is not None else 0
-            if .24 <= interval <= 1.2:
-                close = self.period and abs(self.period - interval) < .15
-                self.regularity = _unit(self.regularity + (.24 if close else -.25))
-                self.period = .75 * self.period + .25 * interval if close else interval
-            else:
-                self.regularity = 0
-            self.last_hit = stamp
-        since_hit = stamp - self.last_hit if self.last_hit is not None else 0
-        beat = self.regularity * (1 - (since_hit / self.period) % 1) if self.period and since_hit < self.period * 2.5 else 0
+        self.tempo.feed(lows, mids, highs)
+        self.blocks += 1
+        if self.blocks % 8 == 0:
+            self.tempo.find()
+        sums = [0.0, *accumulate(band)][::4]
+        contour = [v * .25 for v in map(sub, sums[1:], sums)]
         hz, strength, harmonic = _pitch(contour) if db > -48 and voice_mid > side * 1.6 and bands[1] > .40 and len(contour) >= 194 else (0, 0, 0)
         delta = 12 * math.log2(hz / self.pitch) if hz and self.pitch else 0
         confidence = strength * .86 if hz and self.pitch and abs(delta) < 3.5 else 0
@@ -112,8 +168,35 @@ class Analyzer:
                 self.voice_level = level
             expression = _unit(.5 + (level - self.voice_level) / 24)
             self.voice_level += (level - self.voice_level) * .08
+        whisper, shout = self._tone(db, voice_mid / count, voice_high / count, hz)
+        self.silent = 0 if db > -60 else self.silent + 1
+        beat = self.tempo.strength if self.tempo.period and self.silent < 16 else 0
         return [round(db), *(round(v * 100) for v in (energy, *bands, attack, beat, swell)),
-                round(hz) if confidence else 0, round(confidence * 100), round(delta * 10) if confidence else 0, round(expression * 100)]
+                round(hz) if confidence else 0, round(confidence * 100), round(delta * 10) if confidence else 0, round(expression * 100),
+                round(whisper * 100), round(shout * 100),
+                round(self.tempo.period * 1000) if beat else 0, round(self.tempo.phase % self.tempo.period * 1000) if beat else 0]
+
+    def _tone(self, db, mid, high, hz):
+        """A whisper is breath: under the song's usual voice, hissing and without a note. A shout is over it, and as bright or brighter."""
+        if db <= -60:
+            return 0, 0
+        voice = 10 * math.log10(max(1e-9, mid))
+        tilt = 10 * math.log10(max(1e-9, high) / max(1e-9, mid))
+        self.heard += 1
+        rate = max(.006, 1 / self.heard)
+        self.voice += (voice - self.voice) * rate
+        self.tilt += (tilt - self.tilt) * rate
+        self.recent.append((voice, tilt, bool(hz)))
+        if self.heard < 24:
+            return 0, 0
+        # The median of a second: a drum hit or a breath between two words is not a change of voice.
+        voices, tilts, notes = zip(*self.recent)
+        middle = len(self.recent) // 2
+        over, brighter = sorted(voices)[middle] - self.voice, sorted(tilts)[middle] - self.tilt
+        sung = sum(notes) / len(notes)
+        whisper = _unit((-over - 3) / 5) * _unit((brighter + 1) / 4) * (1 - .7 * sung)
+        shout = _unit((over - 2) / 4) * _unit((brighter + 2.5) / 4)
+        return whisper, shout
 
 class AudioFeatures:
     def __init__(self, track, capture=None):

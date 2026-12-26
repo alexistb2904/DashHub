@@ -1,6 +1,20 @@
 [
   {
     "dashhub_theme": 1,
+    "id": "minimal",
+    "name": "Minimal",
+    "author": "DashHub",
+    "accent": "#0a84ff",
+    "editor": "#0a84ff",
+    "dark": { "ground": "#000000", "tile": "#1c1c1e", "text": "#f5f5f7", "desk": "#131315" },
+    "light": { "ground": "#f2f2f7", "tile": "#ffffff", "text": "#1c1c1e" },
+    "radius": 22,
+    "nav": "slim",
+    "keys": "badge",
+    "dots": true
+  },
+  {
+    "dashhub_theme": 1,
     "id": "ink",
     "name": "Ink",
     "author": "DashHub",

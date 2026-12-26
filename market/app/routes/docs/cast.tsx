@@ -1,21 +1,22 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { NEST_GUIDE } from "../../content/discover";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/cast";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/cast";
-const TITLE = "Cast DashHub to a Chromecast, TV or Nest Hub";
-const DESCRIPTION = "Show your DashHub deck on a Google Nest Hub, a Chromecast or a TV with Chromecast built in. There is nothing to install on the device.";
+const TITLE = "docs-cast.cast_dashhub_to_a_chromecast_tv";
+const DESCRIPTION = "docs-cast.show_your_dashhub_deck_on_a";
 
 const CONTENTS: [string, string][] = [
-	["devices", "Devices that work"],
-	["first", "Set it up the first time"],
-	["add", "Add a device later"],
-	["each", "Choose what each device shows"],
-	["stops", "When the cast stops"],
-	["troubleshoot", "Troubleshooting"],
+	["devices", "docs-cast.devices_that_work"],
+	["first", "docs-cast.set_it_up_the_first_time"],
+	["add", "docs-cast.add_a_device_later"],
+	["each", "docs-cast.choose_what_each_device_shows"],
+	["stops", "docs-cast.when_the_cast_stops"],
+	["troubleshoot", "docs-cast.troubleshooting"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -32,8 +33,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 			article(origin, { title: TITLE, description: DESCRIPTION, path: PATH }),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Cast to a display", PATH],
+				[t("common.docs"), "/docs"],
+				[t("docs-cast.cast_to_a_display"), PATH],
 			]),
 		],
 	});
@@ -42,129 +43,69 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function CastGuide() {
 	return (
 		<DocPage
-			crumb="Cast to a display"
+			crumb={t("docs-cast.cast_to_a_display")}
 			title={TITLE}
 			lede={DESCRIPTION}
 			toc={CONTENTS}
 			actions={
 				<>
 					<Link className="button primary" to="/download">
-						Download DashHub
+						{t("common.download_dashhub")}
 					</Link>
 					<Link className="button" to={NEST_GUIDE.path}>
-						What a Nest Hub can do
+						{t("docs-cast.what_a_nest_hub_can_do")}
 					</Link>
 				</>
 			}>
-			<h2 id="devices">Devices that work</h2>
-			<p>
-				DashHub runs on your computer and sends the dashboard to the device over Google Cast. The device only shows it, so you install nothing on it and you
-				don't need developer mode.
-			</p>
+			<h2 id="devices">{t("docs-cast.devices_that_work")}</h2>
+			<p>{t("docs-cast.dashhub_runs_on_your_computer_and")}</p>
 			<ul>
-				<li>
-					<strong>With touch:</strong> Nest Hub (1st and 2nd generation) and Nest Hub Max. People also report touch working on the Lenovo Smart Display 7 and 10.
-					You tap the keys right on the screen.
-				</li>
-				<li>
-					<strong>Without touch:</strong> a Chromecast plugged into a screen, Chromecast with Google TV, the Google TV Streamer and TVs with Chromecast built in.
-					They show your deck, but you can't tap it.
-				</li>
-				<li>
-					<strong>Won't work:</strong> Nest Mini, Nest Audio and Google Home have no screen. The Lenovo Smart Clock can't show cast web pages.
-				</li>
+				<li>{rich("docs-cast.with_touch_nest_hub_1st_and", [<strong key={0} />])}</li>
+				<li>{rich("docs-cast.without_touch_a_chromecast_plugged_into", [<strong key={0} />])}</li>
+				<li>{rich("docs-cast.wont_work_nest_mini_nest_audio", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				The deck is designed for the Nest Hub's 1024 × 600 screen and stretches to fill bigger ones. Landscape works best. The device and your computer must be on
-				the same network. On a Mac, allow DashHub when macOS asks to find devices on your local network.
-			</p>
+			<p>{t("docs-cast.the_deck_is_designed_for_the")}</p>
 
-			<h2 id="first">Set it up the first time</h2>
+			<h2 id="first">{t("docs-cast.set_it_up_the_first_time")}</h2>
 			<ol>
-				<li>
-					<Link to="/download">Install DashHub</Link> on your computer and open it. Its setup starts the first time.
-				</li>
-				<li>
-					At <strong>Your screen</strong>, choose <strong>Cast device</strong>.
-				</li>
-				<li>
-					DashHub searches your network for a few seconds. Pick your device under <strong>Devices found</strong>. If it isn't listed, choose{" "}
-					<strong>Enter an address</strong> and type its IP address, such as 192.168.1.20. Your router's list of connected devices shows it.
-				</li>
-				<li>
-					Choose <strong>Show it on the device</strong>. Your deck appears on the screen.
-				</li>
+				<li>{rich("docs-cast.install_dashhub_on_your_computer_and", [<Link key={0} to="/download" />])}</li>
+				<li>{rich("docs-cast.at_your_screen_choose_cast_device", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{rich("docs-cast.dashhub_searches_your_network_for_a", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{rich("docs-cast.choose_show_it_on_the_device", [<strong key={0} />])}</li>
 			</ol>
-			<p>
-				Give the device a fixed address in your router (often called a DHCP reservation), and the same for your computer. DashHub then finds them every time.
-			</p>
+			<p>{t("docs-cast.give_the_device_a_fixed_address")}</p>
 
-			<h2 id="add">Add a device later</h2>
+			<h2 id="add">{t("docs-cast.add_a_device_later")}</h2>
 			<ol>
-				<li>
-					In the DashHub editor, open <strong>Settings</strong>, then <strong>Devices</strong>. Go to <strong>Nest Hub or Chromecast</strong>.
-				</li>
-				<li>
-					Choose <strong>Search the network</strong>, then pick the device under <strong>Found on the network</strong>. You can also type its address in{" "}
-					<strong>Cast device address</strong> and choose <strong>Add</strong>.
-				</li>
+				<li>{rich("docs-cast.in_the_dashhub_editor_open_settings", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}.</li>
+				<li>{rich("docs-cast.choose_search_the_network_then_pick", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />])}.</li>
 			</ol>
-			<p>You can add up to 16 Cast devices. They appear under <strong>Your screens</strong>, and each row shows whether the device is connected.</p>
+			<p>{rich("docs-cast.you_can_add_up_to_16", [<strong key={0} />])}</p>
 
-			<h2 id="each">Choose what each device shows</h2>
-			<p>Choose <strong>Settings</strong> next to a device to open its settings.</p>
+			<h2 id="each">{t("docs-cast.choose_what_each_device_shows")}</h2>
+			<p>{rich("docs-cast.choose_settings_next_to_a_device", [<strong key={0} />])}</p>
 			<ul>
-				<li>
-					<strong>What this screen shows:</strong> <strong>Automatic profile</strong> switches profile based on what you do on the PC. <strong>A profile</strong> keeps it on
-					one profile. <strong>Some pages</strong> limits it to the pages you pick.
-				</li>
-				<li>
-					<strong>Don't interrupt what's playing:</strong> when this is on, DashHub waits until Spotify, YouTube or another app has finished with the device before
-					taking it back.
-				</li>
-				<li>
-					<strong>Navigation bar:</strong> where the bar sits and how thick it is.
-				</li>
+				<li>{rich("docs-cast.what_this_screen_shows_automatic_profile", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />])}</li>
+				<li>{rich("docs-cast.dont_interrupt_whats_playing_when_this", [<strong key={0} />])}</li>
+				<li>{rich("docs-cast.navigation_bar_where_the_bar_sits", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				<strong>Remove this screen</strong> at the bottom stops DashHub from using the device.
-			</p>
+			<p>{rich("docs-cast.remove_this_screen_at_the_bottom", [<strong key={0} />])}</p>
 
-			<h2 id="stops">When the cast stops</h2>
-			<p>
-				A cast has no time limit. DashHub checks the device every 30 seconds and puts your deck back if something else took over the screen. If you turned on{" "}
-				<strong>Don't interrupt what's playing</strong>, it waits for the other app to finish. <strong>Cast again</strong> in the device's settings takes the screen
-				back right away.
-			</p>
-			<p>
-				DashHub needs your computer awake. While it sleeps, the device shows a dim clock, and your deck comes back when the computer wakes up. 
-			</p>
-			<p>
-				To stop casting for a while, choose <strong>Stop casting</strong> next to the device in <strong>Settings</strong>, <strong>Devices</strong>. DashHub leaves
-				that screen alone, even after a restart, until you choose <strong>Start casting</strong>. Its settings stay as they are and your other screens keep going.
-				The tray menu can do the same: it lists each Cast device when you have several, along with a way to start or stop them all.
-			</p>
+			<h2 id="stops">{t("docs-cast.when_the_cast_stops")}</h2>
+			<p>{rich("docs-cast.a_cast_has_no_time_limit", [<strong key={0} />, <strong key={1} />])}</p>
+			<p>{t("docs-cast.dashhub_needs_your_computer_awake_while")}</p>
+			<p>{rich("docs-cast.to_stop_casting_for_a_while", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />])}</p>
 
-			<h2 id="troubleshoot">Troubleshooting</h2>
+			<h2 id="troubleshoot">{t("docs-cast.troubleshooting")}</h2>
 			<ul>
+				<li>{rich("docs-cast.dashhub_doesnt_find_the_device_check", [<strong key={0} />, <strong key={1} />])}</li>
 				<li>
-					<strong>DashHub doesn't find the device.</strong> Check that it's on and on the same network as your computer, then choose <strong>Search</strong> again,
-					or type its address instead.
+					{rich("docs-cast.the_device_shows_dashhub_but_the", [<strong key={0} />, <strong key={1} />])}, <strong>{t("docs-cast.devices")}</strong>,{" "}
+					<strong>{t("docs-cast.network_settings")}</strong>.
 				</li>
-				<li>
-					<strong>The device shows DashHub but the page never loads.</strong> Your computer's firewall is probably blocking DashHub. Let DashHub's port in. You
-					find the port in <strong>Settings</strong>, <strong>Devices</strong>, <strong>Network settings</strong>.
-				</li>
-				<li>
-					<strong>The device says Not connected.</strong> Open its settings. <strong>Cast status</strong> lists each step and shows a button next to the one that
-					failed. <strong>Reconnect</strong> in the list also casts it again.
-				</li>
-				<li>
-					<strong>Taps do nothing.</strong> Chromecast and TVs only show the deck. Use a Nest Hub or another touch display to tap keys.
-				</li>
-				<li>
-					<strong>Casting still fails.</strong> <Link to="/docs/browser">Open your deck in a browser</Link> instead. Cast status shows a QR code for it.
-				</li>
+				<li>{rich("docs-cast.the_device_says_not_connected_open", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
+				<li>{rich("docs-cast.taps_do_nothing_chromecast_and_tvs", [<strong key={0} />])}</li>
+				<li>{rich("docs-cast.casting_still_fails_open_your_deck", [<strong key={0} />, <Link key={1} to="/docs/browser" />])}</li>
 			</ul>
 		</DocPage>
 	);

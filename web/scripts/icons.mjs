@@ -219,6 +219,8 @@ const BRANDS = {
 	proxmox: "proxmox",
 	steelseries: "steelseries",
 	sonos: "sonos",
+	deezer: "deezer",
+	applemusic: "applemusic",
 	streamlabs: "streamlabs",
 	tailscale: "tailscale",
 	trello: "trello",

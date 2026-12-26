@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { useEffect } from "react";
-import { Link, data, useFetcher, useLocation, useNavigate } from "react-router";
+import { data, useFetcher, useLocation, useNavigate } from "react-router";
 import { canModerate, getUser } from "../../../server/auth";
 import { getExtension, hasLiked, listComments, listReleases, visible } from "../../../server/catalog";
 import { categoryName } from "../../categories";
@@ -10,6 +10,7 @@ import { comments, db, extensions, likes, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { plainText, renderMarkdown } from "../../../server/markdown";
 import { syncExtension } from "../../../server/sync";
+import { ExtensionIcon } from "../../components/AppIcon";
 import { Comments } from "../../components/Comments";
 import { Gallery } from "../../components/Gallery";
 import { Icon } from "../../components/Icon";
@@ -17,6 +18,8 @@ import { CompatPanel, InstallButton, ReleaseDate, downloadUrl, useDashhubVersion
 import { count, crumbs, date, seo } from "../../seo";
 import { track } from "../../track";
 import type { Route } from "./+types/extension";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
 	const [row, user] = await Promise.all([getExtension(params.slug), getUser(request)]);
@@ -55,7 +58,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const user = await getUser(request);
-	if (!user) return data({ error: "Sign in first." }, { status: 401 });
+	if (!user) return data({ error: t("store.sign_in_first") }, { status: 401 });
 	const ext = await db.query.extensions.findFirst({ where: eq(extensions.slug, params.slug) });
 	if (!ext || !visible(ext, user)) throw new Response("Not found", { status: 404 });
 	const form = await request.formData();
@@ -72,12 +75,12 @@ export async function action({ params, request }: Route.ActionArgs) {
 
 	if (intent === "comment") {
 		const body = String(form.get("body") ?? "").trim();
-		if (body.length < 2 || body.length > 2000) return data({ error: "A comment is 2 to 2,000 characters." }, { status: 400 });
+		if (body.length < 2 || body.length > 2000) return data({ error: t("store.a_comment_is_2_to_2") }, { status: 400 });
 		const [{ recent }] = await db
 			.select({ recent: sql<number>`count(*)::int` })
 			.from(comments)
 			.where(and(eq(comments.userId, user.id), gt(comments.createdAt, new Date(Date.now() - 10 * 60_000))));
-		if (recent >= 5) return data({ error: "That's a lot of comments in a short time. Try again in a few minutes." }, { status: 429 });
+		if (recent >= 5) return data({ error: t("store.thats_a_lot_of_comments_in") }, { status: 429 });
 		await db.insert(comments).values({ extensionId: ext.id, userId: user.id, body });
 		return { ok: true, posted: true };
 	}
@@ -102,18 +105,18 @@ export async function action({ params, request }: Route.ActionArgs) {
 		await syncExtension(ext, { trust: canModerate(user) });
 		return { ok: true };
 	}
-	return data({ error: "Unknown action." }, { status: 400 });
+	return data({ error: t("store.unknown_action") }, { status: 400 });
 }
 
 export function meta({ loaderData: d }: Route.MetaArgs) {
-	if (!d) return [{ title: "Extension not found" }];
+	if (!d) return [{ title: t("store.extension_not_found") }];
 	const { ext } = d;
 	const latest = d.releases[0];
 	const path = `/extensions/${ext.slug}`;
 	const image = ext.images[0] ?? (ext.youtubeId ? `https://i.ytimg.com/vi/${ext.youtubeId}/hqdefault.jpg` : undefined);
 	return [
 		...seo({
-			title: `${ext.title}, a DashHub extension`,
+			title: t("store.title_extension", ext.title),
 			description: ext.summary.slice(0, 300),
 			origin: d.origin,
 			path,
@@ -162,7 +165,7 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 				},
 				crumbs(d.origin, [
 					["DashHub", "/"],
-					["Extensions", "/extensions"],
+					[t("common.extensions"), "/extensions"],
 					[ext.title, path],
 				]),
 			],
@@ -189,31 +192,31 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 
 	return (
 		<main id="main" className="page">
-			<nav aria-label="Breadcrumb" className="hint" style={{ marginBottom: 20 }}>
-				<Link to="/extensions">Extensions</Link> / <Link to={`/extensions?category=${ext.category}`}>{categoryName(ext.category)}</Link>
+			<nav aria-label={t("store.breadcrumb")} className="hint" style={{ marginBottom: 20 }}>
+				<Link to="/extensions">{t("common.extensions")}</Link> / <Link to={`/extensions?category=${ext.category}`}>{categoryName(ext.category)}</Link>
 			</nav>
 
 			{ext.status !== "published" && (
 				<div className={`banner${ext.status === "changes" ? " warn" : ""}`} style={{ marginBottom: 16 }} role="status">
 					<Icon name={ext.status === "changes" ? "edit" : "info"} />
 					<div>
-						{UNPUBLISHED[ext.status]} Only {d.owner ? "you" : "the author"} and the moderators can see this page.
+						{t(UNPUBLISHED[ext.status])} {t(d.owner ? "store.only_you_and_the_moderators" : "store.only_the_author_and_the_moderators")}
 						{ext.reviewNote && (
 							<>
 								<br />
-								From the review: {ext.reviewNote}
+								{t("store.from_the_review", ext.reviewNote)}
 							</>
 						)}
 						{d.owner && (
 							<>
 								{" "}
-								<Link to={`/extensions/${ext.slug}/edit#review-title`}>Open the review</Link>
+								<Link to={`/extensions/${ext.slug}/edit#review-title`}>{t("store.open_the_review")}</Link>
 							</>
 						)}
 						{d.me?.mod && !d.owner && (
 							<>
 								{" "}
-								<Link to={`/admin/extensions/${ext.slug}`}>Open in the admin</Link>
+								<Link to={`/admin/extensions/${ext.slug}`}>{t("store.open_in_the_admin")}</Link>
 							</>
 						)}
 					</div>
@@ -224,7 +227,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				<div className={`banner notice-${ext.noticeLevel}`} style={{ marginBottom: 16 }} role="note">
 					<Icon name={ext.noticeLevel === "info" ? "info" : "megaphone"} />
 					<div>
-						<strong>Note from the moderators.</strong> <span className="pre">{ext.notice}</span>
+						<strong>{t("store.note_from_the_moderators")}</strong> <span className="pre">{ext.notice}</span>
 					</div>
 				</div>
 			)}
@@ -233,20 +236,14 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				<div className="banner notice-danger" style={{ marginBottom: 16 }} role="note">
 					<Icon name="forbid" />
 					<div>
-						<strong>Downloads are paused</strong> while the moderators look into this extension. If you already installed it, you may want to wait before using it.
+						{rich("store.downloads_are_paused_while_the_moderators", [<strong key={0} />])}
 						{ext.blockReason && <span className="pre"> {ext.blockReason}</span>}
 					</div>
 				</div>
 			)}
 
 			<header className="ext-head">
-				{ext.logo ? (
-					<img className="ext-key logo" src={ext.logo} alt="" width="88" height="88" referrerPolicy="no-referrer" />
-				) : (
-					<div className={`ext-key${ext.builtin ? " builtin" : ""}`} aria-hidden="true">
-						{ext.title.trim()[0]?.toUpperCase()}
-					</div>
-				)}
+				<ExtensionIcon ext={ext} className="ext-key" />
 				<div>
 					<h1>{ext.title}</h1>
 					<p className="lede">{ext.summary}</p>
@@ -257,31 +254,31 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 								{d.author.username}
 								{d.author.verified && (
 									<span className="verified">
-										<Icon name="verified" size={16} label="Verified" />
+										<Icon name="verified" size={16} label={t("store.verified")} />
 									</span>
 								)}
 							</Link>
 						) : (
-							<span>Included with DashHub</span>
+							<span>{t("store.included_with_dashhub")}</span>
 						)}
 						{!ext.builtin && (
 							<span>
 								<Icon name="download" size={16} />
-								{count(ext.downloads)} {ext.downloads === 1 ? "download" : "downloads"}
+								{t(ext.downloads === 1 ? "store.one_download" : "store.n_downloads", count(ext.downloads))}
 							</span>
 						)}
 						<span>
 							<Icon name="heart" size={16} />
-							{count(likeCount)} {likeCount === 1 ? "like" : "likes"}
+							{t(likeCount === 1 ? "store.one_like" : "store.n_likes", count(likeCount))}
 						</span>
-						{latest && <span>Version {latest.version}</span>}
+						{latest && <span>{t("store.version", latest.version)}</span>}
 					</div>
 				</div>
 				<div className="ext-actions">
 					{ext.builtin ? (
 						<a className="button primary" href="https://github.com/alexistb2904/DashHub/releases/latest">
 							<Icon name="download" />
-							Comes with DashHub
+							{t("store.comes_with_dashhub")}
 						</a>
 					) : (
 						<InstallButton slug={ext.slug} title={ext.title} releases={d.releases} version={version} breaks={d.breaks} blocked={ext.blocked} />
@@ -290,23 +287,23 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 						<like.Form method="post" data-track={liked ? undefined : "like"} data-track-extension={ext.slug}>
 							<button className="button like" name="intent" value="like" aria-pressed={liked}>
 								<Icon name={liked ? "heartFill" : "heart"} />
-								{liked ? "Liked" : "Like"}
+								{liked ? t("store.liked") : t("store.like_2")}
 							</button>
 						</like.Form>
 					) : (
 						<Link className="button like" to={`/login?next=/extensions/${ext.slug}`}>
 							<Icon name="heart" />
-							Like
+							{t("store.like_2")}
 						</Link>
 					)}
 					<a className="button" href={ext.repoUrl} rel="noopener">
 						<Icon name={ext.repoUrl.includes("gitlab.com") ? "gitlab" : "github"} />
-						Source
+						{t("store.source")}
 					</a>
 					{(d.owner || d.me?.mod) && !ext.builtin && (
 						<Link className="button" to={`/extensions/${ext.slug}/edit`}>
 							<Icon name="edit" />
-							Edit
+							{t("store.edit")}
 						</Link>
 					)}
 				</div>
@@ -316,7 +313,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 				<div className="banner" style={{ marginTop: 24 }} role="status">
 					<Icon name="alert" />
 					<div>
-						<strong>Some tags were skipped when reading the repository.</strong>
+						<strong>{t("store.some_tags_were_skipped_when_reading")}</strong>
 						<span style={{ display: "block", whiteSpace: "pre-line", color: "var(--text-2)" }}>{ext.syncError}</span>
 					</div>
 				</div>
@@ -325,19 +322,19 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 			<div className="ext-layout">
 				<div className="ext-main">
 					{(ext.youtubeId || ext.images.length > 0) && (
-						<section aria-label="Pictures and video">
+						<section aria-label={t("store.pictures_and_video")}>
 							<Gallery title={ext.title} youtubeId={ext.youtubeId} images={ext.images} />
 						</section>
 					)}
 
 					<section aria-labelledby="about">
-						<h2 id="about">About</h2>
+						<h2 id="about">{t("store.about")}</h2>
 						{d.html ? <div className="prose" dangerouslySetInnerHTML={{ __html: d.html }} /> : <p className="prose">{ext.summary}</p>}
 					</section>
 
 					{!ext.builtin && (
 						<section aria-labelledby="versions">
-							<h2 id="versions">Versions</h2>
+							<h2 id="versions">{t("store.versions")}</h2>
 							{d.releases.length ? (
 								<ul className="releases">
 									{d.releases.map((r, i) => (
@@ -348,19 +345,19 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 													<span className="when">
 														<ReleaseDate at={r.publishedAt} />
 													</span>
-													<span className="tag">For DashHub {r.dashhub}</span>
-													{i === 0 && <span className="tag">Latest</span>}
+													<span className="tag">{t("store.for_dashhub", r.dashhub)}</span>
+													{i === 0 && <span className="tag">{t("store.latest")}</span>}
 												</summary>
 												<div className="body">
 													{r.html ? (
 														<div className="prose" dangerouslySetInnerHTML={{ __html: r.html }} />
 													) : (
-														<p className="hint">No release notes for this version.</p>
+														<p className="hint">{t("store.no_release_notes_for_this_version")}</p>
 													)}
 													{!ext.blocked && (
 														<a className="btn" href={downloadUrl(ext.slug, r.tag)} data-track="download_zip" data-track-extension={ext.slug}>
 															<Icon name="download" size={18} />
-															Download {r.version} (.zip)
+															{t("store.download_zip", r.version)}
 														</a>
 													)}
 												</div>
@@ -369,10 +366,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 									))}
 								</ul>
 							) : (
-								<div className="empty">
-									<strong>No version yet.</strong>
-									Versions appear here when the repository gets a tag like v1.0.0 with a dashhub.json file in it.
-								</div>
+								<div className="empty">{rich("store.no_version_yet_versions_appear_here", [<strong key={0} />])}</div>
 							)}
 						</section>
 					)}
@@ -384,8 +378,8 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					{!ext.builtin && <CompatPanel releases={d.releases} versions={d.versions} breaks={d.breaks} version={version} onPick={pickVersion} />}
 					{d.needs.length > 0 && (
 						<section className="panel" aria-labelledby="needs-title">
-							<h2 id="needs-title">It needs</h2>
-							<p className="hint">Install these too, or it won't work.</p>
+							<h2 id="needs-title">{t("store.it_needs")}</h2>
+							<p className="hint">{t("store.install_these_too_or_it_wont")}</p>
 							<ul className="deps">
 								{d.needs.map((x) =>
 									x.kind === "extension" ? (
@@ -394,12 +388,12 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 											{x.title ? (
 												<Link className="what" to={`/extensions/${x.slug}`}>
 													<strong>{x.title}</strong>
-													<small>Extension on the marketplace</small>
+													<small>{t("store.extension_on_the_marketplace")}</small>
 												</Link>
 											) : (
 												<span className="what">
 													<strong>{x.slug}</strong>
-													<small>No longer on the marketplace</small>
+													<small>{t("store.no_longer_on_the_marketplace")}</small>
 												</span>
 											)}
 										</li>
@@ -408,7 +402,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 											<Icon name="external" size={18} />
 											<a className="what" href={x.url} target="_blank" rel="noopener noreferrer nofollow">
 												<strong>{x.name}</strong>
-												<small>App · {new URL(x.url).hostname}</small>
+												<small>{t("store.app", new URL(x.url).hostname)}</small>
 											</a>
 										</li>
 									)
@@ -417,38 +411,38 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 						</section>
 					)}
 					<section className="panel" aria-labelledby="details-title">
-						<h2 id="details-title">Details</h2>
+						<h2 id="details-title">{t("store.details")}</h2>
 						<dl className="facts">
 							{latest && (
 								<div>
-									<dt>Version</dt>
+									<dt>{t("store.version_2")}</dt>
 									<dd>{latest.version}</dd>
 								</div>
 							)}
 							{latest && (
 								<div>
-									<dt>Built for</dt>
-									<dd>DashHub {latest.dashhub}</dd>
+									<dt>{t("store.built_for")}</dt>
+									<dd>{t("store.dashhub", latest.dashhub)}</dd>
 								</div>
 							)}
 							{(ext.releasedAt ?? ext.publishedAt) && (
 								<div>
-									<dt>Updated</dt>
+									<dt>{t("store.updated")}</dt>
 									<dd>{date(ext.releasedAt ?? ext.publishedAt)}</dd>
 								</div>
 							)}
 							<div>
-								<dt>{ext.builtin ? "Listed" : "Published"}</dt>
+								<dt>{ext.builtin ? t("store.listed") : t("store.published")}</dt>
 								<dd>{date(ext.publishedAt ?? ext.createdAt)}</dd>
 							</div>
 							<div>
-								<dt>Category</dt>
+								<dt>{t("store.category")}</dt>
 								<dd>
 									<Link to={`/extensions?category=${ext.category}`}>{categoryName(ext.category)}</Link>
 								</dd>
 							</div>
 							<div>
-								<dt>Name in DashHub</dt>
+								<dt>{t("store.name_in_dashhub")}</dt>
 								<dd>
 									<code>{ext.slug}</code>
 								</dd>
@@ -457,7 +451,7 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					</section>
 					{ext.tags.length > 0 && (
 						<section className="panel" aria-labelledby="tags-title">
-							<h2 id="tags-title">Tags</h2>
+							<h2 id="tags-title">{t("store.tags")}</h2>
 							<div className="chips">
 								{ext.tags.map((t) => (
 									<Link key={t} className="tag" to={`/extensions?q=${encodeURIComponent(t)}`}>
@@ -469,17 +463,17 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 					)}
 					{(d.owner || d.me?.mod) && !ext.builtin && (
 						<section className="panel" aria-labelledby="owner-title">
-							<h2 id="owner-title">For the author</h2>
-							<p className="hint">New tags are picked up about every 30 minutes. Check now if you just pushed one.</p>
+							<h2 id="owner-title">{t("store.for_the_author")}</h2>
+							<p className="hint">{t("store.new_tags_are_picked_up_about")}</p>
 							<sync.Form method="post" style={{ marginTop: 12 }}>
 								<button className="btn" name="intent" value="sync" disabled={sync.state !== "idle"}>
 									<Icon name="refresh" size={18} />
-									{sync.state !== "idle" ? "Reading the tags…" : "Check for new versions"}
+									{sync.state !== "idle" ? t("store.reading_the_tags") : t("store.check_for_new_versions")}
 								</button>
 							</sync.Form>
 							{ext.syncedAt && (
 								<p className="hint" style={{ marginTop: 8 }}>
-									Last checked {date(ext.syncedAt)}.
+									{t("store.last_checked_2", date(ext.syncedAt))}.
 								</p>
 							)}
 						</section>
@@ -491,9 +485,9 @@ export default function ExtensionPage({ loaderData: d }: Route.ComponentProps) {
 }
 
 const UNPUBLISHED = {
-	pending: "This extension is waiting for review.",
-	changes: "The moderators asked for changes before publishing it.",
-	hidden: "The moderators took this extension out of the catalog.",
-	rejected: "This extension was not accepted.",
+	pending: "store.this_extension_is_waiting_for_review",
+	changes: "store.the_moderators_asked_for_changes_before",
+	hidden: "store.the_moderators_took_this_extension_out",
+	rejected: "store.this_extension_was_not_accepted",
 	published: "",
 };

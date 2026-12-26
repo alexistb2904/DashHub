@@ -1,10 +1,10 @@
 import { computed, signal } from "@preact/signals";
-import { Fragment, type ComponentChildren } from "preact";
-import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { createContext, Fragment, type ComponentChildren } from "preact";
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { clockTime, locale, t } from "../core/i18n";
 import { Icon, ICONS } from "../core/icons";
 import { paths, resolve } from "../core/logic";
-import { actionMeta, api, controlMeta, deck, editingServer, enabledPlugins, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
+import { actionMeta, api, appearance, controlMeta, deck, editingServer, enabledPlugins, paint, photoUrl, playSound, plugins, say, state, type Action, type Field } from "../core/store";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../widgets/labels";
 import { editorPlugins } from "./catalog";
 import { alphabetical } from "./groups";
@@ -20,10 +20,20 @@ import { CorrectionField } from "./CorrectionField";
 import { LevelsField } from "./LevelsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
+import { SpotField } from "./Recorder";
 import { ScreensField } from "./ScreensField";
 import { fuzzy } from "./search";
 import { SoundManager } from "./SoundManager";
 import { ColorPop, Modal, Select, Switch, Track, type Option } from "./ui";
+
+/** Inside an automation or a sequence, where a value of the run can be used. */
+export const InMacro = createContext(false);
+const RUN = ["run.time", "run.minute", "run.seconds", "run.count", "run.last_time", "run.last_seconds", "run.name", "loop.times", "loop.seconds"];
+const runOptions = (): Option[] =>
+	RUN.map((path) => {
+		const { name } = groupOf(path.split(".")[0]);
+		return { value: path, label: varLabel(path), sub: path, group: name, icon: "bolt", full: `${varLabel(path)} · ${name}` };
+	});
 
 const varNames = computed(() => {
 	const out = new Map<string, string>();
@@ -145,7 +155,8 @@ export function VariableSelect({
 	placeholder?: string;
 	extra?: Option[];
 }) {
-	const vars = variableOptions();
+	const macro = useContext(InMacro);
+	const vars = [...(macro ? runOptions() : []), ...variableOptions()];
 	const options =
 		value && !vars.some((v) => v.value === value) && !extra.some((v) => v.value === value)
 			? [...extra, { value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }, ...vars]
@@ -165,6 +176,7 @@ export function VariableSelect({
 }
 
 export function VarButton({ target, value, set }: { target: { current: HTMLInputElement | HTMLTextAreaElement | null }; value: string; set: (v: string) => void }) {
+	const macro = useContext(InMacro);
 	return (
 		<span class="var-insert">
 			<Select
@@ -172,7 +184,7 @@ export function VarButton({ target, value, set }: { target: { current: HTMLInput
 				adder
 				search
 				custom
-				{...useVarSearch(variableOptions())}
+				{...useVarSearch([...(macro ? runOptions() : []), ...variableOptions()])}
 				placeholder="{ }"
 				label={t("logic.insert_a_variable")}
 				onChange={(path) => {
@@ -215,7 +227,7 @@ export function TimeSelect({ id, value, label, onChange }: { id?: string; value:
 	);
 }
 
-const dayName = (d: number, style: "long" | "narrow") => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: style });
+export const dayName = (d: number, style: "long" | "short" | "narrow") => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: style });
 
 /** Days of the week, 1 Monday to 7 Sunday, none stored as every day. The last day on stays on. */
 export function DayChips({ days, onChange }: { days?: number[]; onChange: (days: number[]) => void }) {
@@ -575,6 +587,9 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 				<RemoteField id={id} field={f} value={value ?? ""} values={values} onChange={onChange} />
 			);
 			break;
+		case "spot":
+			control = <SpotField value={value} set={set} />;
+			break;
 		case "condition":
 			control = <ConditionField value={value} set={set} />;
 			break;
@@ -752,7 +767,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	);
 }
 
-function TemplateInput({ value, label, set }: { value: string; label: string; set: (v: string) => void }) {
+export function TemplateInput({ value, label, set }: { value: string; label: string; set: (v: string) => void }) {
 	const box = useRef<HTMLInputElement>(null);
 	return (
 		<span class="var-field">
@@ -860,7 +875,13 @@ function ColorField({ value, set, colors, label, auto }: { value: string; set: (
 					onClick={() => set(color)}
 				/>
 			))}
-			<ColorPop value={custom ? value : ""} onChange={set} active={Boolean(custom)} label={t("editor.other_color")} />
+			<ColorPop
+				value={custom ? value : ""}
+				onChange={set}
+				active={Boolean(custom)}
+				label={t("editor.other_color")}
+				none={auto ? undefined : { label: t("editor.color_transparent"), on: value === "transparent", pick: () => set("transparent") }}
+			/>
 		</span>
 	);
 }
@@ -1009,7 +1030,7 @@ function RemoteField({ id, field, value, values, onChange }: { id: string; field
 	);
 }
 
-function RemoteList({ field, value, values, set }: { field: Field; value: Option[]; values: Values; set: (v: Option[]) => void }) {
+export function RemoteList({ field, value, values, set }: { field: Field; value: Option[]; values: Values; set: (v: Option[]) => void }) {
 	const remote = useRemote(field, values);
 	const free = remote.options.filter((o) => !value.some((v) => v.value === o.value));
 	return (
@@ -1179,48 +1200,106 @@ const OTHER_KEYS = [
 ];
 const arrange = (keys: string[]) => [...new Set([...MODIFIERS.filter((m) => keys.includes(m)), ...keys.filter((k) => !MODIFIERS.includes(k))])].join("+");
 
-export function KeysField({ id, value, set }: { id: string; value: string; set: (v: string) => void }) {
-	const [listening, setListening] = useState(false);
+const BUTTONS = ["left", "right", "middle", "back", "forward"];
+// The order browsers number them in.
+const BY_BROWSER = ["left", "middle", "right", "back", "forward"];
+export const buttonName = (b: string) => (BUTTONS.includes(b) ? t(`automate.click_${b}`) : t("automate.click_button", { n: b.replace(/\D/g, "") }));
+const keyName = (k: string) => (k.startsWith("mouse:") ? buttonName(k.slice(6)) : k.charAt(0).toUpperCase() + k.slice(1));
+export const keysText = (value: string) => value.split("+").filter(Boolean).map(keyName).join(" + ");
+
+/** Keys that go down together, as "ctrl+a". With mouse, the buttons count too, as "ctrl+mouse:left". */
+export function KeysField({ id, value, set, mouse }: { id: string; value: string; set: (v: string) => void; mouse?: boolean }) {
+	const [down, setDown] = useState<string[] | null>(null);
+	const listening = !!down;
 	const mac = /Mac/.test(navigator.platform);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (!listening) return;
-		const onKey = (e: KeyboardEvent) => {
+		let held: string[] = [];
+		let done = false;
+		const quiet = (e: Event) => {
 			e.preventDefault();
 			e.stopPropagation();
-			if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+		};
+		const press = (e: KeyboardEvent | MouseEvent, main?: string) => {
 			const mods = [e.ctrlKey && "ctrl", e.shiftKey && "shift", e.altKey && "alt", e.metaKey && (mac ? "cmd" : "win")].filter(Boolean) as string[];
+			held = arrange([...held, ...mods, ...(main ? [main] : [])]).split("+");
+			setDown(held);
+		};
+		// The first release ends the recording, unless only Ctrl, Shift or Alt was down.
+		const release = () => {
+			if (done) return;
+			if (held.every((k) => MODIFIERS.includes(k))) {
+				held = [];
+				return setDown([]);
+			}
+			done = true;
+			set(held.join("+"));
+			// Later, so that a side button does not also go back a page.
+			setTimeout(() => setDown(null));
+		};
+		const onKey = (e: KeyboardEvent) => {
+			quiet(e);
+			if (e.repeat || done) return;
+			if (["Control", "Shift", "Alt", "Meta", "AltGraph"].includes(e.key)) return press(e);
 			// The digit row by position, except on a Mac: an AZERTY one types & there and e.key alone would record that.
 			const code = /^Numpad\d$/.test(e.code) ? `numpad${e.code.slice(-1)}` : !mac && /^Digit\d$/.test(e.code) ? e.code.slice(-1) : "";
-			set(arrange([...mods, code || KEY_NAMES[e.key] || e.key.toLowerCase()]));
-			setListening(false);
+			press(e, code || KEY_NAMES[e.key] || e.key.toLowerCase());
 		};
+		const onUp = (e: Event) => {
+			quiet(e);
+			release();
+		};
+		const cancels = (e: Event) => e.target instanceof Element && !!e.target.closest(".keys-record");
+		const onMouse = (e: MouseEvent) => {
+			if (cancels(e)) return;
+			quiet(e);
+			if (e.type === "mousedown" && BY_BROWSER[e.button]) press(e, `mouse:${BY_BROWSER[e.button]}`);
+			if (e.type === "mouseup" && held.length) release();
+		};
+		const clicks = mouse ? (["mousedown", "mouseup", "click", "auxclick", "contextmenu"] as const) : [];
 		window.addEventListener("keydown", onKey, true);
-		return () => window.removeEventListener("keydown", onKey, true);
+		window.addEventListener("keyup", onUp, true);
+		clicks.forEach((name) => window.addEventListener(name, onMouse, true));
+		return () => {
+			window.removeEventListener("keydown", onKey, true);
+			window.removeEventListener("keyup", onUp, true);
+			clicks.forEach((name) => window.removeEventListener(name, onMouse, true));
+		};
 	}, [listening]);
 	const keys = value
 		.split("+")
 		.map((k) => k.trim().toLowerCase())
 		.filter(Boolean);
-	const option = (key: string, group: string) => ({ value: key, label: key, group });
+	const option = (key: string, group: string) => ({ value: key, label: keyName(key), group });
+	const extra = appearance.value?.os === "Windows" ? [] : Array.from({ length: 11 }, (_, i) => `button${i + 6}`);
 	const options = [
 		...MODIFIERS.filter((m) => m !== (mac ? "win" : "cmd")).map((m) => option(m, t("editor.keys_modifiers"))),
+		...(mouse ? [...BUTTONS, ...extra].map((b) => option(`mouse:${b}`, t("automate.mouse"))) : []),
 		...OTHER_KEYS.map((k) => option(k, t("editor.keys_others"))),
 	].filter((o) => !keys.includes(o.value));
 	return (
 		<>
 			<div class={`keys${listening ? " listening" : ""}`}>
-				{listening ? (
-					<span class="keys-wait">{t("editor.press_the_shortcut")}</span>
+				{down ? (
+					down.length ? (
+						down.map((k) => (
+							<span key={k} class="keycap">
+								{keyName(k)}
+							</span>
+						))
+					) : (
+						<span class="keys-wait">{t(mouse ? "automate.press_keys_or_buttons" : "editor.press_the_shortcut")}</span>
+					)
 				) : keys.length ? (
 					keys.map((k) => (
 						<button
 							type="button"
 							key={k}
 							class="keycap"
-							aria-label={t("editor.remove_name", { name: k })}
-							title={t("editor.remove_name", { name: k })}
+							aria-label={t("editor.remove_name", { name: keyName(k) })}
+							title={t("editor.remove_name", { name: keyName(k) })}
 							onClick={() => set(arrange(keys.filter((x) => x !== k)))}>
-							{k}
+							{keyName(k)}
 							<Icon name="x" size={12} />
 						</button>
 					))
@@ -1229,12 +1308,12 @@ export function KeysField({ id, value, set }: { id: string; value: string; set: 
 				)}
 				<button
 					type="button"
-					class={`mini keys-record${listening ? " on" : ""}`}
+					class={`btn small keys-record${listening || keys.length ? "" : " primary"}`}
 					aria-pressed={listening}
-					aria-label={t("editor.record_the_shortcut")}
 					title={t("editor.record_the_shortcut")}
-					onClick={() => setListening(!listening)}>
-					<Icon name="keyboard" size={16} />
+					onClick={() => setDown(down ? null : [])}>
+					<Icon name={listening ? "x" : "keyboard"} size={14} />
+					{t(listening ? "profiles.cancel" : "automate.press_it")}
 				</button>
 			</div>
 			<Select
@@ -1249,6 +1328,35 @@ export function KeysField({ id, value, set }: { id: string; value: string; set: 
 			/>
 			{!mac && <span class="hint">{t("editor.keys_win_hint")}</span>}
 		</>
+	);
+}
+
+/** A length of time kept in seconds, typed in seconds or minutes. */
+export function Duration({ value, label, max = 86400, onChange }: { value: number; label: string; max?: number; onChange: (seconds: number) => void }) {
+	const [unit, setUnit] = useState(value >= 60 && value % 60 === 0 ? 60 : 1);
+	return (
+		<span class="act-inline">
+			<input
+				key={unit}
+				type="text"
+				inputMode="decimal"
+				defaultValue={(value / unit).toLocaleString(locale(), { maximumFractionDigits: 2, useGrouping: false })}
+				aria-label={label}
+				onInput={(e) => onChange(Math.min(max, Math.max(0, (Number(e.currentTarget.value.replace(",", ".")) || 0) * unit)))}
+			/>
+			<Select
+				value={String(unit)}
+				label={t("automate.unit")}
+				options={[
+					{ value: "1", label: t("automate.seconds") },
+					{ value: "60", label: t("automate.minutes") },
+				]}
+				onChange={(u) => {
+					onChange(Math.min(max, (value / unit) * Number(u)));
+					setUnit(Number(u));
+				}}
+			/>
+		</span>
 	);
 }
 
@@ -1381,7 +1489,7 @@ function AppField({ value, process, onChange }: { value: string; process: string
 	);
 }
 
-function ProcessField({ value, set }: { value: string; set: (v: string) => void }) {
+export function ProcessField({ value, set, title = t("editor.choose_a_process") }: { value: string; set: (v: string) => void; title?: string }) {
 	const [open, setOpen] = useState(false);
 	const [list, setList] = useState<{ name: string; count: number; exe?: string }[] | null>(null);
 	const [query, setQuery] = useState("");
@@ -1404,12 +1512,12 @@ function ProcessField({ value, set }: { value: string; set: (v: string) => void 
 					<Icon name="cpu" size={16} />
 				</span>
 				<span class="picker-text">
-					<span>{value || t("editor.choose_a_process")}</span>
+					<span>{value || title}</span>
 				</span>
 				<Icon name="chevron-right" size={14} />
 			</button>
 			{open && (
-				<Modal title={t("editor.choose_a_process")} onClose={() => setOpen(false)}>
+				<Modal title={title} onClose={() => setOpen(false)}>
 					<input
 						class="search"
 						autofocus
@@ -1459,7 +1567,8 @@ const iconName = (name: string) => {
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-function IconField({ value, set }: { value: string; set: (v: string) => void }) {
+/** `bare` shows the icon alone, for a header where its name says nothing. */
+export function IconField({ value, set, bare }: { value: string; set: (v: string) => void; bare?: boolean }) {
 	const [picker, setPicker] = useState<"icons" | "apps" | null>(null);
 	const [query, setQuery] = useState("");
 	const [savingApp, setSavingApp] = useState(false);
@@ -1528,13 +1637,22 @@ function IconField({ value, set }: { value: string; set: (v: string) => void }) 
 		: Object.keys(ICONS);
 	return (
 		<>
-			<button type="button" class="picker" onClick={() => setPicker("icons")}>
-				<span class="app-badge">{value ? <Icon name={value} size={18} /> : null}</span>
-				<span class="picker-text">
-					<span>{value ? (value.startsWith("img:") ? value.slice(4) : iconName(value)) : t("editor.no_icon")}</span>
-				</span>
-				<Icon name="chevron-right" size={14} />
-			</button>
+			{bare ? (
+				<button type="button" class="icon-pick" aria-label={t("editor.choose_an_icon")} title={t("editor.choose_an_icon")} onClick={() => setPicker("icons")}>
+					<Icon name={value} size={26} />
+					<span>
+						<Icon name="edit" size={12} />
+					</span>
+				</button>
+			) : (
+				<button type="button" class="picker" onClick={() => setPicker("icons")}>
+					<span class="app-badge">{value ? <Icon name={value} size={18} /> : null}</span>
+					<span class="picker-text">
+						<span>{value ? (value.startsWith("img:") ? value.slice(4) : iconName(value)) : t("editor.no_icon")}</span>
+					</span>
+					<Icon name="chevron-right" size={14} />
+				</button>
+			)}
 			{picker === "apps" && (
 				<AppPicker
 					initialTab="installed"

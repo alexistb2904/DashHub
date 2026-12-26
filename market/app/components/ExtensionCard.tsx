@@ -1,19 +1,26 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
 import type { Card } from "../../server/catalog";
 import { count } from "../seo";
+import { ExtensionIcon } from "./AppIcon";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
+import { Link } from "../link";
 
 export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/** Our own captures have a light copy for phones. Pictures hosted elsewhere have a single size. */
+export const srcSet = (src: string) => {
+	const name = /^\/shots\/([\w-]+)\.jpg$/.exec(src)?.[1];
+	return name && `/shots/small/${name}.webp 1080w, ${src} 1920w`;
+};
 export const ytEmbed = (id: string, preview = false) =>
 	`https://www.youtube-nocookie.com/embed/${id}?${preview ? `autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&` : "autoplay=1&"}rel=0&playsinline=1&modestbranding=1`;
 
-export function Cover({ ext }: { ext: Pick<Card, "title" | "images" | "youtubeId" | "builtin" | "logo"> }) {
+export function Cover({ ext }: { ext: Pick<Card, "slug" | "title" | "images" | "youtubeId" | "builtin" | "logo"> }) {
 	const src = ext.images[0] ?? (ext.youtubeId ? ytThumb(ext.youtubeId) : null);
-	if (src) return <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />;
+	if (src) return <img src={src} srcSet={srcSet(src)} sizes="(max-width: 700px) 92vw, 420px" alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />;
 	return (
 		<div className={`monogram${ext.builtin ? " builtin" : ""}`}>
-			{ext.logo ? <img src={ext.logo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span>{ext.title.trim()[0]?.toUpperCase()}</span>}
+			<ExtensionIcon ext={ext} className="" />
 		</div>
 	);
 }
@@ -37,11 +44,11 @@ export function ExtensionCard({ ext, level = 3 }: { ext: Card; level?: 2 | 3 }) 
 		<article className="card" onPointerEnter={(e) => e.pointerType === "mouse" && start()} onPointerLeave={stop}>
 			<div className="cover">
 				<Cover ext={ext} />
-				{ext.builtin && <span className="badge">Included with DashHub</span>}
+				{ext.builtin && <span className="badge">{t("store.included_with_dashhub")}</span>}
 				{ext.youtubeId && (
 					<span className="badge video">
 						<Icon name="play" size={14} />
-						Video
+						{t("store.video")}
 					</span>
 				)}
 				{playing && ext.youtubeId && (
@@ -51,16 +58,14 @@ export function ExtensionCard({ ext, level = 3 }: { ext: Card; level?: 2 | 3 }) 
 						title=""
 						tabIndex={-1}
 						aria-hidden="true"
-						allow="autoplay; encrypted-media"
+						allow={"autoplay; encrypted-media"}
 						onLoad={() => setTimeout(() => setShown(true), 600)}
 					/>
 				)}
 			</div>
 			<div className="card-body">
 				<H>
-					{ext.logo && (ext.images[0] || ext.youtubeId) && (
-						<img className="mini-logo" src={ext.logo} alt="" width="24" height="24" loading="lazy" referrerPolicy="no-referrer" />
-					)}
+					{(ext.logo || ext.builtin) && <ExtensionIcon ext={ext} className="mini-logo" />}
 					<Link to={`/extensions/${ext.slug}`} prefetch="intent">
 						{ext.title}
 					</Link>
@@ -68,19 +73,19 @@ export function ExtensionCard({ ext, level = 3 }: { ext: Card; level?: 2 | 3 }) 
 				<p>{ext.summary}</p>
 				<div className="meta">
 					{!ext.builtin && (
-						<span title={`${ext.downloads} downloads`}>
+						<span title={t(ext.downloads === 1 ? "store.one_download" : "store.n_downloads", ext.downloads)}>
 							<Icon name="download" size={15} />
-							{count(ext.downloads)}
-							<span className="sr">downloads</span>
+							<span aria-hidden="true">{count(ext.downloads)}</span>
+							<span className="sr">{t(ext.downloads === 1 ? "store.one_download" : "store.n_downloads", ext.downloads)}</span>
 						</span>
 					)}
-					<span title={`${ext.likes} likes`}>
+					<span title={t(ext.likes === 1 ? "store.one_like" : "store.n_likes", ext.likes)}>
 						<Icon name="heart" size={15} />
-						{count(ext.likes)}
-						<span className="sr">likes</span>
+						<span aria-hidden="true">{count(ext.likes)}</span>
+						<span className="sr">{t(ext.likes === 1 ? "store.one_like" : "store.n_likes", ext.likes)}</span>
 					</span>
 					{ext.version && <span>v{ext.version}</span>}
-					{ext.author && <span>by {ext.author}</span>}
+					{ext.author && <span>{t("store.by", ext.author)}</span>}
 				</div>
 			</div>
 		</article>

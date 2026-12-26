@@ -31,12 +31,17 @@ WARM, COLD = 2700, 6500
 STILL = "000640000E1"
 TAILS = {"breathe": "000640000E4{0}0000{0}1664", "gradient": "100640000E3{0}C2O6{0}", "move": "00164{0}E1", "back": "00264{0}E1", "circle": "100640000E1C2O6{0}"}
 ANSWER = 3
+# On a weak signal an answer can take seconds, and the order still arrives. Connecting again would take longer.
+LATE = 8
 WAITING = 4
+SMALLEST, LARGEST = 20, 500
 LISTEN = 5
 SEARCH_EVERY = 600
-# A strip takes one connection and vanishes for every other app meanwhile, so it is given back when nobody uses it.
+# A strip takes one connection and vanishes for every other app meanwhile. Unless it is kept, it is given back when nobody uses it.
 IDLE = 60
 READ_EVERY = 60
+# Connecting takes seconds, so a strip that was lost is listened for almost without a pause, then once a minute.
+RETRY, RETRIES = 3, 20
 
 
 def supported():
@@ -191,28 +196,46 @@ class Strip:
 
     def __init__(self, address):
         self.address, self.link, self.session, self.count = address, None, None, 25
-        self.lock, self.size = asyncio.Lock(), 128
+        self.lock, self.room = asyncio.Lock(), 0
         self.unanswered, self.heard, self.answers = 0, 0.0, None
 
-    async def _connect(self):
+    @property
+    def size(self):
+        # Read again for each order: it can grow after the connection.
+        return min(LARGEST, max(SMALLEST, self.room, self.link.services.get_characteristic(WRITE).max_write_without_response_size)) - 10
+
+    async def _measure(self, link):
+        # On Linux, bleak can keep the size from before the negotiation, which cuts a scene into dozens of packets. This is the way its documentation gives.
+        backend, self.room = getattr(link, "_backend", None), 0
+        if self.size <= SMALLEST - 10 and hasattr(backend, "_acquire_mtu"):
+            with contextlib.suppress(Exception):
+                await backend._acquire_mtu()
+                self.room = backend.mtu_size - 3
+
+    async def _connect(self, again=False):
         if self.link and self.link.is_connected:
             return
         await self._drop()
         device = (await search(12, self.address)).get(self.address)
         if not device:
             raise ConnectionError(f"{self.address} is not heard")
-        link = self.link = connection(device)
+        link, linked = connection(device), False
+        self.link = link
         try:
             await link.connect()
+            linked = True
             session = self.session = Session(self.address, secrets.randbits(32), int(time.time()))
             self.answers, self.unanswered = asyncio.Queue(), 0
             await link.start_notify(NOTIFY, lambda _, data: self._received(session, bytes(data)))
-            self.size = min(490, max(20, link.services.get_characteristic(WRITE).max_write_without_response_size) - 10)
+            await self._measure(link)
             await self._ask(session.hello(self.size), HELLO_ANSWER)
             self.count = max(1, min(500, int((await self._read()).get("d53") or 25)))
-        except BaseException:
+        except BaseException as e:
             await self._drop()
-            raise
+            if again or not linked or not isinstance(e, Exception):
+                raise
+            # An S1-5 now and then accepts a connection and answers nothing on it. The next one works.
+            await self._connect(again=True)
 
     async def _drop(self):
         link, self.link, self.session = self.link, None, None
@@ -232,11 +255,11 @@ class Strip:
             for packet in packets:
                 await self.link.write_gatt_char(WRITE, packet, response=False)
 
-    async def _ask(self, packets, answer):
+    async def _ask(self, packets, answer, patience=None):
         while not self.answers.empty():
             self.answers.get_nowait()
         await self._send(packets)
-        async with asyncio.timeout(ANSWER):
+        async with asyncio.timeout(patience or ANSWER):
             while True:
                 opcode, payload = await self.answers.get()
                 if opcode == answer:
@@ -263,7 +286,7 @@ class Strip:
         return await self._again(self._read)
 
     async def write(self, values):
-        await self._again(lambda: self._ask(self.session.order(SET, values, self.size), SET_ANSWER))
+        await self._again(lambda: self._ask(self.session.order(SET, values, self.size), SET_ANSWER, LATE))
 
     async def stream(self, values):
         """Without waiting for the answer. False when the strip lags behind: this picture is dropped, a newer one follows."""
@@ -286,12 +309,45 @@ class Lepro:
     # One full color for the whole strip needs no correction of its dim whites: its own mode gets them right.
     clean = True
 
-    def __init__(self):
+    def __init__(self, plugin):
+        self.plugin = plugin
         self.radio, self.strips = Radio(), {}
         # Each strip as last read, when, and when it was last used.
         self.raw, self.read_at, self.used, self.failed = {}, {}, {}, {}
         self.scanned, self.searching, self.reading, self.leaving = -math.inf, None, {}, {}
-        self.looked = False
+        self.looked = self.released = False
+
+    async def remember(self):
+        """Connects to the strips already known, without looking for them first."""
+        self.released = await self.plugin.storage.get("released", False) is True
+        known = await self.plugin.storage.get("strips", [])
+        for address in known if isinstance(known, list) else []:
+            self.strips[address] = Strip(address)
+            if supported() and "lepro" in self.plugin._brands() and self._keeps():
+                self.reading[address] = asyncio.create_task(self._look(self.plugin, address))
+
+    def _keeps(self):
+        return not self.released and self.plugin.config.get("lepro_keep", True) is not False
+
+    async def link(self, on):
+        """Takes the strips, or leaves them to another device until asked again."""
+        self.released = not on
+        await self.plugin.storage.set("released", self.released)
+        if on:
+            self.scanned = -math.inf
+            self.read_at.clear()
+            self.hurry()
+            return
+        for task in self.pending():
+            task.cancel()
+        for strip in self.strips.values():
+            await self.radio.run(strip.close())
+
+    def hurry(self):
+        """Tries the lost strips again right away."""
+        self.failed = {address: min(times, 2) for address, times in self.failed.items()}
+        for address in self.failed:
+            self.read_at.pop(address, None)
 
     async def close(self):
         for task in (*self.pending(), *self.leaving.values()):
@@ -309,7 +365,8 @@ class Lepro:
         try:
             for address in await self.radio.run(search(LISTEN)):
                 self.strips.setdefault(address, Strip(address))
-                self.failed.pop(address, None)
+                if self.failed.pop(address, None):
+                    self.read_at.pop(address, None)
             if self.strips:
                 plugin.refresh()
         except Exception as e:
@@ -322,13 +379,15 @@ class Lepro:
         try:
             self.raw[address] = await self.radio.run(strip.read())
             self.failed.pop(address, None)
+            if address not in (known := await plugin.storage.get("strips", [])):
+                await plugin.storage.set("strips", [*known, address])
         except (OSError, ValueError, asyncio.TimeoutError):
             # Held by the Lepro app for a moment: one miss is not an absence.
             self.failed[address] = self.failed.get(address, 0) + 1
         finally:
             self.read_at[address] = time.monotonic()
             self.reading.pop(address, None)
-        if address not in self.leaving:
+        if address not in self.leaving and not self._keeps():
             await self.radio.run(strip.close())
         plugin.refresh()
 
@@ -336,12 +395,13 @@ class Lepro:
         try:
             while (left := self.used[address] + IDLE - time.monotonic()) > 0:
                 await asyncio.sleep(left)
-            await self.radio.run(self.strips[address].close())
+            if not self._keeps():
+                await self.radio.run(self.strips[address].close())
         finally:
             self.leaving.pop(address, None)
 
     async def poll(self, plugin, addresses, known):
-        if not supported():
+        if not supported() or self.released:
             return {}
         now = time.monotonic()
         if not self.searching and now - self.scanned > (READ_EVERY if plugin.lepro_lost() else SEARCH_EVERY):
@@ -349,8 +409,10 @@ class Lepro:
             self.searching = asyncio.create_task(self._search(plugin))
         out = {}
         for address in self.strips:
-            busy = now - self.used.get(address, -IDLE) < IDLE
-            if address not in self.reading and now - self.read_at.get(address, -math.inf) > (10 if busy else READ_EVERY):
+            busy = self._keeps() or now - self.used.get(address, -IDLE) < IDLE
+            missed = self.failed.get(address, 0)
+            wait = (RETRY if missed < RETRIES else READ_EVERY) if missed else 10 if busy else READ_EVERY
+            if address not in self.reading and now - self.read_at.get(address, -math.inf) > wait:
                 self.reading[address] = asyncio.create_task(self._look(plugin, address))
             if address in self.raw and self.failed.get(address, 0) < 2:
                 out[f"lepro-{address.replace(':', '').lower()}"] = self._light(plugin, address)
@@ -377,7 +439,7 @@ class Lepro:
     async def _put(self, light, values, wait=True):
         address = light["address"]
         strip = self.strips.get(address)
-        if not strip:
+        if not strip or self.released:
             raise ConnectionError(f"{address} is gone")
         self.used[address] = time.monotonic()
         if address not in self.leaving:

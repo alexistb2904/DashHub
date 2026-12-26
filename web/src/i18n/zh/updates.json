@@ -57,5 +57,8 @@
   "updates.feedback_number": "反馈 {number}",
   "updates.feedback_yours": "你的消息",
   "updates.feedback_privacy": "无需账号，即可在此安装的「我的反馈」中查看回复。反馈单将在 90 天后过期。",
-  "updates.star_title": "喜欢 DashHub 吗？"
+  "updates.star_title": "喜欢 DashHub 吗？",
+  "updates.report_send": "发送给开发者",
+  "updates.report_text": "发送的内容",
+  "updates.report_hint": "发送上面的文字，以及你的 DashHub 版本、系统和语言。"
 }

@@ -1,9 +1,23 @@
 import { eq, inArray } from "drizzle-orm";
-import { categoryName } from "../app/categories";
+import { CATEGORIES } from "../app/categories";
+import english from "../app/locales/en/store.json";
 import { listReleases } from "./catalog";
 import { requireAdmin } from "./auth";
 import { db, extensions, packs, settings, shares, users, type User } from "./db";
-import { COMPONENTS_V2, NOTIFY_ROLE, RELEASE_TAG, type Message, changelogMessages, extensionMessage, packMessage, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "./discord-message";
+import {
+	COMPONENTS_V2,
+	NOTIFY_ROLE,
+	RELEASE_TAG,
+	type Message,
+	changelogMessages,
+	extensionMessage,
+	packMessage,
+	releaseNotes,
+	reviewMessage,
+	shareReviewMessage,
+	withButtons,
+	withTextLinks,
+} from "./discord-message";
 import { env } from "./env";
 
 import { HOOKS, type Hook } from "../app/webhooks";
@@ -84,7 +98,8 @@ export const announceExtension = (id: number) =>
 		const [latest] = await listReleases(e.id);
 		return extensionMessage(env.publicUrl, {
 			...e,
-			category: categoryName(e.category),
+			// The Discord channel reads English, whatever the language of the request that triggered it.
+			category: english[CATEGORIES.find((c) => c.id === e.category)?.name ?? "store.other"],
 			version: latest?.version ?? null,
 			dashhub: latest?.dashhub ?? null,
 			author: await author(e.authorId),

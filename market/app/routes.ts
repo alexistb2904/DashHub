@@ -1,65 +1,72 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, prefix, route } from "@react-router/dev/routes";
+
+/* What people read exists once per language: /download, /fr/download, /es/download. `localPath` in i18n.ts knows the same list. */
+const pages = (id: (name: string) => string) => [
+	index("routes/site/home.tsx", { id: id("home") }),
+	route("download", "routes/site/download.tsx", { id: id("site/download") }),
+	route("guides/old-phone-tablet-stream-deck", "routes/site/phone-stream-deck.tsx", { id: id("site/phone-stream-deck") }),
+	route("guides/google-nest-hub-dashboard", "routes/site/nest-hub-dashboard.tsx", { id: id("site/nest-hub-dashboard") }),
+	route("compare/:product", "routes/site/comparison.tsx", { id: id("site/comparison") }),
+
+	route("extensions", "routes/extensions/catalog.tsx", { id: id("extensions/catalog") }),
+	route("extensions/:slug", "routes/extensions/extension.tsx", { id: id("extensions/extension") }),
+	route("extensions/:slug/edit", "routes/extensions/edit.tsx", { id: id("extensions/edit") }),
+	route("submit", "routes/extensions/edit.tsx", { id: id("submit") }),
+
+	route("profiles", "routes/profiles/catalog.tsx", { id: id("profiles/catalog") }),
+	route("profiles/submit", "routes/profiles/edit.tsx", { id: id("pack-submit") }),
+	route("profiles/:slug", "routes/profiles/profile.tsx", { id: id("profiles/profile") }),
+	route("profiles/:slug/edit", "routes/profiles/edit.tsx", { id: id("profiles/edit") }),
+
+	route("themes", "routes/shares/catalog.tsx", { id: id("themes") }),
+	route("themes/:slug", "routes/shares/share.tsx", { id: id("theme") }),
+	route("themes/:slug/edit", "routes/shares/edit.tsx", { id: id("theme-edit") }),
+	route("widgets", "routes/shares/catalog.tsx", { id: id("widgets") }),
+	route("widgets/:slug", "routes/shares/share.tsx", { id: id("widget") }),
+	route("widgets/:slug/edit", "routes/shares/edit.tsx", { id: id("widget-edit") }),
+	route("share", "routes/shares/edit.tsx", { id: id("share") }),
+
+	route("docs", "routes/docs/index.tsx", { id: id("docs/index") }),
+	route("docs/faq", "routes/docs/faq.tsx", { id: id("docs/faq") }),
+	route("docs/android", "routes/docs/android.tsx", { id: id("docs/android") }),
+	route("docs/cast", "routes/docs/cast.tsx", { id: id("docs/cast") }),
+	route("docs/browser", "routes/docs/browser.tsx", { id: id("docs/browser") }),
+	route("docs/discord", "routes/docs/discord.tsx", { id: id("docs/discord") }),
+	route("docs/api-requests", "routes/docs/api-requests.tsx", { id: id("docs/api-requests") }),
+	route("docs/webhooks", "routes/docs/webhooks.tsx", { id: id("docs/webhooks") }),
+	route("docs/custom-html", "routes/docs/custom-html.tsx", { id: id("docs/custom-html") }),
+	route("docs/themes", "routes/docs/themes.tsx", { id: id("docs/themes") }),
+	route("docs/profiles", "routes/docs/profiles.tsx", { id: id("docs/profiles") }),
+	route("docs/widgets", "routes/docs/widgets.tsx", { id: id("docs/widgets") }),
+	route("docs/mcp", "routes/docs/mcp.tsx", { id: id("docs/mcp") }),
+	route("docs/server", "routes/docs/server.tsx", { id: id("docs/server") }),
+	route("docs/server/link-pc", "routes/docs/server-link-pc.tsx", { id: id("docs/server-link-pc") }),
+	route("docs/server/hosting", "routes/docs/server-hosting.tsx", { id: id("docs/server-hosting") }),
+	route("docs/server/reference", "routes/docs/server-reference.tsx", { id: id("docs/server-reference") }),
+	route("publishing", "routes/docs/publishing.tsx", { id: id("docs/publishing") }),
+
+	route("u/:username", "routes/account/user.tsx", { id: id("account/user") }),
+	route("login", "routes/account/login.tsx", { id: id("account/login") }),
+	route("account", "routes/account/index.tsx", { id: id("account/index") }),
+
+	route("search", "routes/site/search.tsx", { id: id("site/search") }),
+	route("terms", "routes/legal/terms.tsx", { id: id("legal/terms") }),
+	route("privacy", "routes/legal/privacy.tsx", { id: id("legal/privacy") }),
+];
 
 export default [
-	index("routes/site/home.tsx"),
-	route("download", "routes/site/download.tsx"),
-	route("guides/old-phone-tablet-stream-deck", "routes/site/phone-stream-deck.tsx"),
-	route("guides/google-nest-hub-dashboard", "routes/site/nest-hub-dashboard.tsx"),
-	route("compare/:product", "routes/site/comparison.tsx"),
+	...pages((name) => name),
+	...["fr", "es"].flatMap((lang) => prefix(lang, pages((name) => `${lang}/${name}`))),
 
-	route("extensions", "routes/extensions/catalog.tsx"),
-	route("extensions/:slug", "routes/extensions/extension.tsx"),
-	route("extensions/:slug/edit", "routes/extensions/edit.tsx"),
 	route("extensions/:slug/readme.md", "routes/extensions/readme.ts"),
-	route("submit", "routes/extensions/edit.tsx", { id: "submit" }),
-
-	route("profiles", "routes/profiles/catalog.tsx"),
-	route("profiles/submit", "routes/profiles/edit.tsx", { id: "pack-submit" }),
-	route("profiles/:slug", "routes/profiles/profile.tsx"),
-	route("profiles/:slug/edit", "routes/profiles/edit.tsx"),
 	route("profiles/:slug/download", "routes/profiles/download.ts"),
 	route("profiles/:slug/readme.md", "routes/profiles/readme.ts"),
-
-	route("themes", "routes/shares/catalog.tsx", { id: "themes" }),
-	route("themes/:slug", "routes/shares/share.tsx", { id: "theme" }),
-	route("themes/:slug/edit", "routes/shares/edit.tsx", { id: "theme-edit" }),
-	route("widgets", "routes/shares/catalog.tsx", { id: "widgets" }),
-	route("widgets/:slug", "routes/shares/share.tsx", { id: "widget" }),
-	route("widgets/:slug/edit", "routes/shares/edit.tsx", { id: "widget-edit" }),
-	route("share", "routes/shares/edit.tsx", { id: "share" }),
-
-	route("docs", "routes/docs/index.tsx"),
-	route("docs/faq", "routes/docs/faq.tsx"),
-	route("docs/android", "routes/docs/android.tsx"),
-	route("docs/cast", "routes/docs/cast.tsx"),
-	route("docs/browser", "routes/docs/browser.tsx"),
-	route("docs/discord", "routes/docs/discord.tsx"),
-	route("docs/api-requests", "routes/docs/api-requests.tsx"),
-	route("docs/webhooks", "routes/docs/webhooks.tsx"),
-	route("docs/custom-html", "routes/docs/custom-html.tsx"),
-	route("docs/themes", "routes/docs/themes.tsx"),
-	route("docs/profiles", "routes/docs/profiles.tsx"),
-	route("docs/widgets", "routes/docs/widgets.tsx"),
-	route("docs/mcp","routes/docs/mcp.tsx"),
-	route("docs/server", "routes/docs/server.tsx"),
-	route("docs/server/link-pc", "routes/docs/server-link-pc.tsx"),
-	route("docs/server/hosting", "routes/docs/server-hosting.tsx"),
-	route("docs/server/reference", "routes/docs/server-reference.tsx"),
 	route("docs/guide.md", "routes/docs/guide.ts"),
 	route("faq", "routes/docs/faq-moved.ts"),
-	route("publishing", "routes/docs/publishing.tsx"),
-
-	route("u/:username", "routes/account/user.tsx"),
-	route("login", "routes/account/login.tsx"),
-	route("account", "routes/account/index.tsx"),
 	route("account/export", "routes/account/export.ts"),
 	route("auth/:provider", "routes/account/auth.ts"),
 	route("auth/:provider/callback", "routes/account/auth-callback.ts"),
 	route("logout", "routes/account/logout.ts"),
-
-	route("terms", "routes/legal/terms.tsx"),
-	route("privacy", "routes/legal/privacy.tsx"),
-
 	route("admin", "routes/admin/layout.tsx", [
 		index("routes/admin/dashboard.tsx"),
 		route("analytics", "routes/admin/analytics.tsx"),
@@ -77,7 +84,6 @@ export default [
 		route("feedback", "routes/admin/feedback.tsx"),
 		route("webhooks", "routes/admin/webhooks.tsx"),
 	]),
-
 	route("api/uploads", "routes/api/upload.ts"),
 	route("api/v1/extensions", "routes/api/list.ts"),
 	route("api/v1/updates", "routes/api/updates.ts"),
@@ -92,7 +98,6 @@ export default [
 	route("api/v1/badge/downloads", "routes/api/badge.ts"),
 	route("svg/:file", "routes/api/svg.ts"),
 	route("img/:file", "routes/api/img.ts"),
-
 	route("sitemap.xml", "routes/seo/sitemap.ts"),
 	route("robots.txt", "routes/seo/robots.ts"),
 	route("llms.txt", "routes/seo/llms.ts"),

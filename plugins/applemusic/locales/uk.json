@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Плеєр Apple Music",
+  "applemusic.library": "Медіатека Apple Music",
+  "applemusic.search": "Пошук",
+  "applemusic.volume": "Гучність Apple Music",
+  "applemusic.description": "Плеєр, плейлисти й пошук через Cider, застосунок Apple Music у Windows або «Музику» на Mac.",
+  "applemusic.setup_help": "Відкрийте Apple Music у Windows або «Музику» на Mac. У Windows не закривайте вікно, згорнути можна. Cider теж підходить і додає у Windows вибране, альбоми й пошук.",
+  "applemusic.token": "Токен Cider",
+  "applemusic.token_help": "Лише для Cider. Створіть його в Cider: Settings → Connectivity → Manage External Application Access to Cider."
+}

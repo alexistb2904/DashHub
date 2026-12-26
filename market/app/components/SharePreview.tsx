@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { BASE, type Preview, fontOf } from "../../server/shares";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 const light = (hex: string) => {
 	const n = parseInt(hex.slice(1), 16);
@@ -11,7 +12,7 @@ const light = (hex: string) => {
 export function ThemeThumb({ p, mode = p.dark || !p.light ? "dark" : "light", big }: { p: Preview; mode?: "dark" | "light"; big?: boolean }) {
 	const c = p[mode] ?? BASE[mode];
 	const r = p.radius ?? 14;
-	const accent = p.accent ?? "#6b1a22";
+	const accent = p.accent ?? "#86393f";
 	return (
 		<span
 			className={`theme-thumb${big ? " big" : ""}`}
@@ -34,7 +35,7 @@ export function ThemeThumb({ p, mode = p.dark || !p.light ? "dark" : "light", bi
 				<b />
 			</i>
 			<i className="theme-tiles">
-				<b className="on">Aa</b>
+				<b className="on">{t("store.aa")}</b>
 				<b>12°</b>
 				<b>{big && <Icon name="house" size={26} />}</b>
 				<b>{big && <Icon name="music" size={26} />}</b>
@@ -91,7 +92,15 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 			if (e.origin !== location.origin || !win || e.data?.dashhub !== "preview" || e.data.frame !== name) return;
 			if (!e.data.ready) return setDrawn(e.data.drawn === true);
 			ready.current = true;
-			const data = latest.current ?? (fetched.current ??= slug ? (await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null))?.data?.widget : null);
+			const data =
+				latest.current ??
+				(fetched.current ??= slug
+					? (
+							await fetch(`/api/v1/shares/${encodeURIComponent(slug)}`)
+								.then((r) => (r.ok ? r.json() : null))
+								.catch(() => null)
+						)?.data?.widget
+					: null);
 			if (data) win.postMessage({ widget: data, code: true }, location.origin);
 		};
 		addEventListener("message", onMessage);
@@ -99,10 +108,10 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 		const seen = new IntersectionObserver(
 			(entries) => {
 				const on = entries[entries.length - 1].isIntersecting;
-				if (!on) (ready.current = false), setDrawn(false);
+				if (!on) ((ready.current = false), setDrawn(false));
 				setMounted(on);
 			},
-			{ rootMargin: "100px" },
+			{ rootMargin: "100px" }
 		);
 		if (still && box.current) seen.observe(box.current);
 		return () => (removeEventListener("message", onMessage), seen.disconnect());
@@ -117,9 +126,9 @@ export function LiveWidget({ p, widget, slug, still, image }: { p: Preview; widg
 				<iframe
 					ref={frame}
 					src={`/demo/widget.html#${encodeURIComponent(name)}`}
-					title={still ? "" : "Live preview of the widget"}
+					title={still ? "" : t("store.live_preview_of_the_widget")}
 					loading="lazy"
-					sandbox="allow-scripts allow-same-origin"
+					sandbox={"allow-scripts allow-same-origin"}
 					{...(still ? { tabIndex: -1, "aria-hidden": true } : {})}
 				/>
 			)}

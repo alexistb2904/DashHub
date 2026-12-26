@@ -1,37 +1,37 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage, DocTable } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/server-link-pc";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/server/link-pc";
-const TITLE = "Link a PC to your DashHub server";
-const DESCRIPTION =
-	"Link a Windows, macOS or Linux PC to a DashHub server. Copy its pages, run its actions from the server's screens, edit the server's pages from the PC, and choose what each side may do.";
+const TITLE = "docs-server-link-pc.link_a_pc_to_your_dashhub";
+const DESCRIPTION = "docs-server-link-pc.link_a_windows_macos_or_linux";
 
 const STEPS = [
-	{ name: "Create a link on the server", text: "In the server's editor, open Settings, Server, then Link a PC. Choose a role, create the link and copy it." },
-	{ name: "Paste it on the PC", text: "In DashHub on the PC, open Settings, Linked server, choose DashHub server and paste the link." },
-	{ name: "Name the PC and choose its rights", text: "Give the PC a name, keep Recommended or pick other rights, then press Link this PC." },
-	{ name: "Choose what its screens show", text: "Keep the PC's pages, or show the server's. On an empty server, DashHub offers to copy the PC's pages." },
+	{ name: "docs-server-link-pc.create_a_link_on_the_server", text: "docs-server-link-pc.in_the_servers_editor_open_settings" },
+	{ name: "docs-server-link-pc.paste_it_on_the_pc", text: "docs-server-link-pc.in_dashhub_on_the_pc_open" },
+	{ name: "docs-server-link-pc.name_the_pc_and_choose_its", text: "docs-server-link-pc.give_the_pc_a_name_keep" },
+	{ name: "docs-server-link-pc.choose_what_its_screens_show", text: "docs-server-link-pc.keep_the_pcs_pages_or_show" },
 ];
 
 const CONTENTS: [string, string][] = [
-	["why", "Why link a PC"],
-	["link", "Link a PC"],
-	["pages", "Send your pages to the server"],
-	["screens", "What a PC's screens show"],
-	["edit", "Edit the server's pages from a PC"],
-	["acts", "Which computer a page acts on"],
-	["profiles", "Profiles across machines"],
-	["automations", "Automations"],
-	["offline", "When a PC is offline"],
-	["server-rights", "What the server lets a PC do"],
-	["pc-rights", "What a PC lets the server do"],
-	["again", "Link a PC again"],
-	["move", "Move a screen to the server"],
+	["why", "docs-server-link-pc.why_link_a_pc"],
+	["link", "docs-server-link-pc.link_a_pc"],
+	["pages", "docs-server-link-pc.send_your_pages_to_the_server"],
+	["screens", "docs-server-link-pc.what_a_pcs_screens_show"],
+	["edit", "docs-server-link-pc.edit_the_servers_pages_from_a"],
+	["acts", "docs-server-link-pc.which_computer_a_page_acts_on"],
+	["profiles", "docs-server-link-pc.profiles_across_machines"],
+	["automations", "docs-server-link-pc.automations"],
+	["offline", "docs-server-link-pc.when_a_pc_is_offline"],
+	["server-rights", "docs-server-link-pc.what_the_server_lets_a_pc"],
+	["pc-rights", "docs-server-link-pc.what_a_pc_lets_the_server"],
+	["again", "docs-server-link-pc.link_a_pc_again"],
+	["move", "docs-server-link-pc.move_a_screen_to_the_server"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -46,12 +46,12 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: DESCRIPTION, path: PATH }),
-			howTo("Link a PC to a DashHub server", STEPS, "PT3M"),
+			howTo(t("docs-server-link-pc.link_a_pc_to_a_dashhub"), STEPS, "PT3M"),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["DashHub Server", "/docs/server"],
-				["Link a PC", PATH],
+				[t("common.docs"), "/docs"],
+				[t("docs-server-link-pc.dashhub_server"), "/docs/server"],
+				[t("docs-server-link-pc.link_a_pc"), PATH],
 			]),
 		],
 	});
@@ -59,338 +59,253 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerLinkGuide() {
 	return (
-		<DocPage crumb={<ServerCrumb page="Link a PC" />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
-			<h2 id="why">Why link a PC</h2>
-			<p>
-				The server can't press your media keys, change your PC's volume or shut it down. A linked PC can, so the server sends it those actions and gets the result back.
-				Linking also lets you copy the PC's pages to the server, show the server's pages on the PC's screens, and edit them from the PC's editor.
-			</p>
-			<p>The link is encrypted and each side proves who it is with a certificate. Both sides choose what the other may do, and each PC checks every request itself.</p>
+		<DocPage crumb={<ServerCrumb page={t("docs-server-link-pc.link_a_pc")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+			<h2 id="why">{t("docs-server-link-pc.why_link_a_pc")}</h2>
+			<p>{t("docs-server-link-pc.the_server_cant_press_your_media")}</p>
+			<p>{t("docs-server-link-pc.the_link_is_encrypted_and_each")}</p>
 
-			<h2 id="link">Link a PC</h2>
+			<h2 id="link">{t("docs-server-link-pc.link_a_pc")}</h2>
 			<ol>
 				<li>
-					In the server's editor, open <strong>Settings</strong>, then <strong>Server</strong>, and press <strong>Link a PC</strong>. Choose what this PC may do with the
-					server (the first PC starts on <em>Editor</em>), press <strong>Create the link</strong> and copy it. The link works once and for 10 minutes.
+					{rich("docs-server-link-pc.in_the_servers_editor_open_settings_2", [
+						<strong key={0} />,
+						<strong key={1} />,
+						<strong key={2} />,
+						<em key={3} />,
+						<strong key={4} />,
+					])}
 				</li>
-				<li>
-					On the PC, open DashHub, then <strong>Settings</strong>, <strong>Linked server</strong>. Choose <strong>DashHub server</strong> and paste the link.
-				</li>
-				<li>
-					Give the PC a name, such as <em>Office PC</em>. Choose what the server may do on it. <em>Recommended</em> is already selected. Press{" "}
-					<strong>Link this PC</strong>.
-				</li>
-				<li>
-					DashHub asks what the PC's screens should show. On an empty server they keep the PC's pages and DashHub offers to copy them to the server. If the server already
-					has pages, you pick between the PC's and the server's.
-				</li>
+				<li>{rich("docs-server-link-pc.on_the_pc_open_dashhub_then", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
+				<li>{rich("docs-server-link-pc.give_the_pc_a_name_such", [<em key={0} />, <em key={1} />, <strong key={2} />])}.</li>
+				<li>{t("docs-server-link-pc.dashhub_asks_what_the_pcs_screens")}</li>
 			</ol>
-			<p>
-				The rights apply from the first second and both sides can change them later. You can rename the server in <strong>Settings</strong>, <strong>Server</strong>. Every
-				linked PC shows that name.
-			</p>
+			<p>{rich("docs-server-link-pc.the_rights_apply_from_the_first", [<strong key={0} />, <strong key={1} />])}</p>
 
-			<h2 id="pages">Send your pages to the server</h2>
-			<p>
-				On the linked PC, open <strong>Settings</strong>, <strong>Linked server</strong> and press <strong>Send my pages to the server</strong>. DashHub copies each profile
-				of the PC, with its pages and the sequences they use, the way a profile import does.
-			</p>
+			<h2 id="pages">{t("docs-server-link-pc.send_your_pages_to_the_server")}</h2>
+			<p>{rich("docs-server-link-pc.on_the_linked_pc_open_settings", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
 			<ul>
-				<li>An action only this PC can run, such as its volume or its apps, is saved under the PC's name. The server's screens then run it on that PC.</li>
-				<li>
-					An action that would run something by itself, such as a command, a keyboard shortcut or an extension the server lacks, is turned off and marked for review. The
-					message after the copy says how many wait, with a button that opens them. Check each one in the server's editor and turn it back on.
-				</li>
-				<li>
-					From the first linked PC, the copied pages follow the screen, which controls that PC by default. From any other PC, the pages are pinned to it (
-					<em>Always Living room PC</em>) and its profiles follow its apps, so they keep acting on it from every screen.
-				</li>
-				<li>
-					On a fresh server, the copy replaces its single empty page, so the screens open on your pages. Pages that weren't in a profile arrive in one profile named after
-					the PC, for example <em>Pages from Office PC</em>.
-				</li>
+				<li>{t("docs-server-link-pc.an_action_only_this_pc_can")}</li>
+				<li>{t("docs-server-link-pc.an_action_that_would_run_something")}</li>
+				<li>{rich("docs-server-link-pc.from_the_first_linked_pc_the", [<em key={0} />])}</li>
+				<li>{rich("docs-server-link-pc.on_a_fresh_server_the_copy", [<em key={0} />])}.</li>
 			</ul>
-			<p>
-				Automations and settings are not copied. Pressing the button again adds a second copy. The button needs the <em>Edit the server's pages</em> right.
-			</p>
+			<p>{rich("docs-server-link-pc.automations_and_settings_are_not_copied", [<em key={0} />])}</p>
 
-			<h2 id="screens">What a PC's screens show</h2>
-			<p>
-				In DashHub on the PC, <strong>Settings</strong>, <strong>Linked server</strong>, the section <strong>Pages on this PC's screens</strong> sets this once for every
-				screen (<em>By default</em>, which includes DashHub's own window), then for each screen on its own. A tablet can show the server's pages while the Stream Deck keeps
-				the PC's.
-			</p>
+			<h2 id="screens">{t("docs-server-link-pc.what_a_pcs_screens_show")}</h2>
+			<p>{rich("docs-server-link-pc.in_dashhub_on_the_pc_settings", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <em key={3} />])}</p>
 			<ul>
-				<li>
-					<strong>The server's pages.</strong> The PC relays them. A press runs on the server, except what only this PC can do (its media keys, volume, apps and own
-					extensions), which runs on the PC. Widgets show the server's lights, timers and linked PCs. If the PC loses the server, it keeps the server's pages and shows
-					them again at the next start.
-				</li>
-				<li>
-					<strong>This PC's pages.</strong> The pages you made on the PC. They stay untouched while the server's pages show, and come back as they were.
-				</li>
+				<li>{rich("docs-server-link-pc.the_servers_pages_the_pc_relays", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-link-pc.this_pcs_pages_the_pages_you", [<strong key={0} />])}</li>
 			</ul>
-			<p>
-				The PC's own automations keep running on the PC either way. A PC only shares its readings while one of the setup's screens is open, so it does no work for the
-				server when nobody looks.
-			</p>
+			<p>{t("docs-server-link-pc.the_pcs_own_automations_keep_running")}</p>
 
-			<h2 id="edit">Edit the server's pages from a PC</h2>
-			<p>
-				When the server gives a PC the <em>Edit the server's pages</em> right, the PC's editor shows a switch next to the DashHub name: <em>This PC</em> or the server's
-				name. Pick the server and its pages open in the same editor. Each change is saved on the server and reaches every screen showing its pages. An action only this PC
-				can run is saved under the PC's name, so the server's screens run it on this PC too.
-			</p>
-			<p>
-				Every open editor picks up changes saved elsewhere as soon as it has nothing left to save. If two editors save over each other, the second one is told the pages
-				changed and chooses between reloading and keeping its own version.
-			</p>
+			<h2 id="edit">{t("docs-server-link-pc.edit_the_servers_pages_from_a")}</h2>
+			<p>{rich("docs-server-link-pc.when_the_server_gives_a_pc", [<em key={0} />, <em key={1} />])}</p>
+			<p>{t("docs-server-link-pc.every_open_editor_picks_up_changes")}</p>
 
-			<h2 id="acts">Which computer a page acts on</h2>
-			<p>
-				Each screen controls one computer. A PC's own screens control that PC. A screen of the server controls the computer set in its <strong>Controls</strong> column, in{" "}
-				<strong>Settings</strong>, <strong>Devices</strong>. Without a choice it controls the first linked PC, so linking a second PC moves no screen. Pick the server there
-				for a screen that should act on the server itself.
-			</p>
-			<p>
-				A page follows its screen by default (<em>The computer the screen controls</em>, under <strong>Acts on</strong> in the page's panel). One page can then drive the
-				office PC from the office tablet and the living room PC from the living room screen. You can also pin a page to the server or to one PC (<em>Always Office PC</em>),
-				and pin a single tile apart from its page. A pinned tile shows the computer's name as a badge in the preview. These choices only appear once a PC is linked.
-			</p>
+			<h2 id="acts">{t("docs-server-link-pc.which_computer_a_page_acts_on")}</h2>
+			<p>{rich("docs-server-link-pc.each_screen_controls_one_computer_a", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</p>
+			<p>{rich("docs-server-link-pc.a_page_follows_its_screen_by", [<em key={0} />, <strong key={1} />, <em key={2} />])}</p>
 			<ul>
-				<li>
-					What follows the computer: sound, microphone, media, keyboard and mouse, apps, power, brightness, system actions, and the readings a PC shares (system, media,
-					volume). Page changes, sequences, timers, API requests and extensions such as Home Assistant run where they always did.
-				</li>
-				<li>
-					Nothing falls back to another machine. If the computer is offline, doesn't share its readings or lacks the action, the tile says so and a press fails with that
-					message. The one exception is a tile that only shows CPU, memory or disks: it shows the server's values with a <em>Server</em> badge.
-				</li>
-				<li>
-					An action saved with a PC's name, such as <code>pc-&lt;id&gt;.windows.mute</code>, always goes to that PC, whatever the page says.
-				</li>
+				<li>{t("docs-server-link-pc.what_follows_the_computer_sound_microphone")}</li>
+				<li>{rich("docs-server-link-pc.nothing_falls_back_to_another_machine", [<em key={0} />])}</li>
+				<li>{rich("docs-server-link-pc.an_action_saved_with_a_pcs", [<code key={0} />])}</li>
 			</ul>
-			<p>A Stream Deck follows the same rules.</p>
+			<p>{t("docs-server-link-pc.a_stream_deck_follows_the_same")}</p>
 
-			<h2 id="profiles">Profiles across machines</h2>
-			<p>
-				A profile that switches on when an app opens watches the apps of one computer. Set it under <strong>Follows the apps of</strong> in the profile's editor:
-			</p>
+			<h2 id="profiles">{t("docs-server-link-pc.profiles_across_machines")}</h2>
+			<p>{rich("docs-server-link-pc.a_profile_that_switches_on_when", [<strong key={0} />])}</p>
 			<ul>
-				<li>
-					<em>The computer the screen controls</em>, the default.
-				</li>
-				<li>
-					<em>A PC</em> or <em>the server</em>: that machine only.
-				</li>
-				<li>
-					<em>Any PC</em>: every machine in sight, and the latest app change wins.
-				</li>
+				<li>{rich("docs-server-link-pc.the_computer_the_screen_controls_the", [<em key={0} />])}</li>
+				<li>{rich("docs-server-link-pc.a_pc_or_the_server_that", [<em key={0} />, <em key={1} />])}</li>
+				<li>{rich("docs-server-link-pc.any_pc_every_machine_in_sight", [<em key={0} />])}</li>
 			</ul>
-			<p>
-				While a profile chosen by an app is on screen, the pages that follow the screen act on the computer running that app. If that computer goes offline, the screen
-				keeps the profile for 15 seconds, then goes back to the default profile.
-			</p>
+			<p>{t("docs-server-link-pc.while_a_profile_chosen_by_an")}</p>
 
-			<h2 id="automations">Automations</h2>
-			<p>
-				Each automation shows where it starts and where each action runs. On a server, the trigger always comes from the server. An action of a linked PC shows which PC and
-				whether it's online. Triggers that need a keyboard, a mouse or a screen (keys, clicks, screen reading) aren't offered on a server.
-			</p>
-			<p>
-				A typical case: at noon, the server turns off the lights through Home Assistant, then asks Office PC to shut down. If Office PC is off, the lights still go off and
-				the history says the PC was offline. If it's on, it shows a notification and shuts down after its delay, unless someone cancels.
-			</p>
+			<h2 id="automations">{t("docs-server-link-pc.automations")}</h2>
+			<p>{t("docs-server-link-pc.each_automation_shows_where_it_starts")}</p>
+			<p>{t("docs-server-link-pc.a_typical_case_at_noon_the")}</p>
 
-			<h2 id="offline">When a PC is offline</h2>
-			<p>
-				The editor says so, and an action for that PC fails at once with <em>Office PC is offline, so the action did not run. It will not be run later.</em> The action
-				history keeps that line. Nothing is queued, so a shutdown asked at noon never happens at 6 pm because the PC came back.
-			</p>
+			<h2 id="offline">{t("docs-server-link-pc.when_a_pc_is_offline")}</h2>
+			<p>{rich("docs-server-link-pc.the_editor_says_so_and_an", [<em key={0} />])}</p>
 
-			<h2 id="server-rights">What the server lets a PC do</h2>
+			<h2 id="server-rights">{t("docs-server-link-pc.what_the_server_lets_a_pc")}</h2>
 			<p>
-				You choose a role in <strong>Link a PC</strong>, and you can change it later with the <strong>Rights</strong> button on the PC's row in <strong>Settings</strong>,{" "}
-				<strong>Server</strong>. The first PC starts on <em>Editor</em>, the next ones on <em>Screens only</em>.
+				{rich("docs-server-link-pc.you_choose_a_role_in_link", [
+					<strong key={0} />,
+					<strong key={1} />,
+					<strong key={2} />,
+					<strong key={3} />,
+					<em key={4} />,
+					<em key={5} />,
+				])}
+				.
 			</p>
-			<DocTable label="Linked PC roles">
+			<DocTable label={t("docs-server-link-pc.linked_pc_roles")}>
 				<thead>
 					<tr>
-						<th>Role</th>
-						<th>Rights it turns on</th>
+						<th>{t("docs-server-link-pc.role")}</th>
+						<th>{t("docs-server-link-pc.rights_it_turns_on")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Screens only</td>
-						<td>Show the server's pages, Control from its screens</td>
+						<td>{t("docs-server-link-pc.screens_only")}</td>
+						<td>{t("docs-server-link-pc.show_the_servers_pages_control_from")}</td>
 					</tr>
 					<tr>
-						<td>Editor</td>
-						<td>The same, plus Edit the server's pages and See every device</td>
+						<td>{t("docs-server-link-pc.editor")}</td>
+						<td>{t("docs-server-link-pc.the_same_plus_edit_the_servers")}</td>
 					</tr>
 					<tr>
-						<td>Admin</td>
-						<td>Every right</td>
+						<td>{t("common.admin")}</td>
+						<td>{t("docs-server-link-pc.every_right")}</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>
-				<strong>Details</strong>, under the roles, shows each right as a switch. A mix that matches no role shows as <em>Custom</em>.
-			</p>
-			<DocTable label="Linked PC rights">
+			<p>{rich("docs-server-link-pc.details_under_the_roles_shows_each", [<strong key={0} />, <em key={1} />])}.</p>
+			<DocTable label={t("docs-server-link-pc.linked_pc_rights")}>
 				<thead>
 					<tr>
-						<th>Right</th>
-						<th>Editor role</th>
-						<th>What it allows</th>
+						<th>{t("docs-server-link-pc.right")}</th>
+						<th>{t("docs-server-link-pc.editor_role")}</th>
+						<th>{t("docs-server-link-pc.what_it_allows")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Show the server's pages</td>
-						<td>on</td>
-						<td>The PC's screens can show the server's pages.</td>
+						<td>{t("docs-server-link-pc.show_the_servers_pages")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.the_pcs_screens_can_show_the")}</td>
 					</tr>
 					<tr>
-						<td>Edit the server's pages</td>
-						<td>on</td>
-						<td>The PC's editor can change the server's pages.</td>
+						<td>{t("docs-server-link-pc.edit_the_servers_pages")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.the_pcs_editor_can_change_the")}</td>
 					</tr>
 					<tr>
-						<td>Control from its screens</td>
-						<td>on</td>
-						<td>A press on the PC's screens can run the server's actions and those of the other PCs.</td>
+						<td>{t("docs-server-link-pc.control_from_its_screens")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.a_press_on_the_pcs_screens")}</td>
 					</tr>
 					<tr>
-						<td>See every device</td>
-						<td>on</td>
-						<td>The PC lists the devices of the server and of the other PCs.</td>
+						<td>{t("docs-server-link-pc.see_every_device")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.the_pc_lists_the_devices_of")}</td>
 					</tr>
 					<tr>
-						<td>Manage the devices</td>
-						<td>off</td>
-						<td>The PC can change what the server's screens may do and which PCs each may control.</td>
+						<td>{t("docs-server-link-pc.manage_the_devices")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.the_pc_can_change_what_the")}</td>
 					</tr>
 					<tr>
-						<td>Manage the linked PCs</td>
-						<td>off</td>
-						<td>The PC can rename or remove the other PCs and change their rights, never its own.</td>
+						<td>{t("docs-server-link-pc.manage_the_linked_pcs")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.the_pc_can_rename_or_remove")}</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>
-				A PC that may edit the server's pages but not control the PCs can't add or change an automation or a sequence that starts a PC's action. A PC without the edit right
-				gets the server's pages without the URL, headers and body of their API requests, like a screen does.
-			</p>
+			<p>{t("docs-server-link-pc.a_pc_that_may_edit_the")}</p>
 
-			<h2 id="pc-rights">What a PC lets the server do</h2>
-			<p>
-				Each PC keeps its own rights in its own data folder and checks every request. The server only sees a copy and can't change it. In DashHub on the PC,{" "}
-				<strong>Settings</strong>, <strong>Linked server</strong> offers three presets:
-			</p>
-			<DocTable label="Local permission presets">
+			<h2 id="pc-rights">{t("docs-server-link-pc.what_a_pc_lets_the_server")}</h2>
+			<p>{rich("docs-server-link-pc.each_pc_keeps_its_own_rights", [<strong key={0} />, <strong key={1} />])}</p>
+			<DocTable label={t("docs-server-link-pc.local_permission_presets")}>
 				<thead>
 					<tr>
-						<th>Right</th>
-						<th>Recommended</th>
-						<th>Refuse everything</th>
-						<th>Allow everything</th>
+						<th>{t("docs-server-link-pc.right")}</th>
+						<th>{t("docs-server-link-pc.recommended")}</th>
+						<th>{t("docs-server-link-pc.refuse_everything")}</th>
+						<th>{t("docs-server-link-pc.allow_everything")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Everyday actions (media, volume, apps, links)</td>
-						<td>on</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.everyday_actions_media_volume_apps_links")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Share the status (CPU, memory, volume, song)</td>
-						<td>on</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.share_the_status_cpu_memory_volume")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Share this PC's extensions</td>
-						<td>on</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.share_this_pcs_extensions")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Sleep</td>
-						<td>on</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.sleep")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Keyboard, mouse and clipboard</td>
-						<td>off</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.keyboard_mouse_and_clipboard")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Shut down</td>
-						<td>off</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.shut_down")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Restart</td>
-						<td>off</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.restart")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 					<tr>
-						<td>Approved commands</td>
-						<td>off</td>
-						<td>off</td>
-						<td>on</td>
+						<td>{t("docs-server-link-pc.approved_commands")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.off")}</td>
+						<td>{t("docs-server-link-pc.on")}</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>
-				Sleep, shutdown, restart and approved commands can each be changed on their own. <em>Allow everything</em> asks for confirmation and lists what it allows. A shared
-				extension runs on the PC: its widgets show on the server's pages and its settings stay on the PC.
-			</p>
+			<p>{rich("docs-server-link-pc.sleep_shutdown_restart_and_approved_commands", [<em key={0} />])}</p>
 			<p className="note">
 				<Icon name="shield" size={18} />
 				<span>
-					<strong>Shutdown and restart are never forced.</strong> The PC waits for its delay (60 seconds by default, up to 10 minutes) and shows a notification. You can
-					cancel from <strong>Settings</strong>, <strong>Linked server</strong>, and an automation can cancel with <em>Cancel shutdown</em>. The server can never send a
-					command line: it can only ask for a command the PC approved by name, such as <em>Backup</em>.
+					{rich("docs-server-link-pc.shutdown_and_restart_are_never_forced", [
+						<strong key={0} />,
+						<strong key={1} />,
+						<strong key={2} />,
+						<em key={3} />,
+						<em key={4} />,
+					])}
+					.
 				</span>
 			</p>
 
-			<h2 id="again">Link a PC again</h2>
-			<p>
-				A reinstalled PC, or one whose certificate changed, keeps its place with <strong>Link again</strong> on its row in <strong>Settings</strong>,{" "}
-				<strong>Server</strong>. On the PC, unlink it if it's still linked, choose <strong>DashHub server</strong> and paste the new link. It comes back under the same id,
-				so pages pinned to it keep working, and it keeps its rights, its rules and its screens. Each row also shows the PC's DashHub version and flags a PC older than the
-				server.
-			</p>
-			<p>Removing a PC on the server revokes its certificate, and the PC stops at once.</p>
+			<h2 id="again">{t("docs-server-link-pc.link_a_pc_again")}</h2>
+			<p>{rich("docs-server-link-pc.a_reinstalled_pc_or_one_whose", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />])}</p>
+			<p>{t("docs-server-link-pc.removing_a_pc_on_the_server")}</p>
 
-			<h2 id="move">Move a screen to the server</h2>
-			<p>
-				DashHub can't move a screen from a PC to the server by itself yet. To keep a screen on while the PC is off, pair it to the server, then remove it from the PC's{" "}
-				<strong>Devices</strong>:
-			</p>
+			<h2 id="move">{t("docs-server-link-pc.move_a_screen_to_the_server")}</h2>
+			<p>{rich("docs-server-link-pc.dashhub_cant_move_a_screen_from", [<strong key={0} />])}:</p>
 			<ul>
 				<li>
-					<strong>Phone, tablet or browser:</strong> open the server's screens address on it, or scan the QR code in <strong>Settings</strong>, <strong>Server</strong>.
-					Then allow it in the server's <strong>Settings</strong>, <strong>Devices</strong>.
+					{rich("docs-server-link-pc.phone_tablet_or_browser_open_the", [<strong key={0} />, <strong key={1} />, <strong key={2} />, <strong key={3} />])},{" "}
+					<strong>{t("docs-server-link-pc.devices")}</strong>.
 				</li>
+				<li>{rich("docs-server-link-pc.android_app_add_the_servers_address", [<strong key={0} />, <Link key={1} to="/docs/android" />])}.</li>
 				<li>
-					<strong>Android app:</strong> add the server's address in the app. See <Link to="/docs/android">Android Companion</Link>.
+					{rich("docs-server-link-pc.cast_add_the_tv_in_the", [
+						<strong key={0} />,
+						<strong key={1} />,
+						<strong key={2} />,
+						<Link key={3} to="/docs/server/hosting#cast" />,
+					])}
+					.
 				</li>
-				<li>
-					<strong>Cast:</strong> add the TV in the server's <strong>Settings</strong>, <strong>Devices</strong> and remove it from the PC. The server needs host
-					networking for this, see <Link to="/docs/server/hosting#cast">Docker networking and Cast</Link>.
-				</li>
-				<li>
-					<strong>Stream Deck:</strong> plug it into the server, see <Link to="/docs/server/hosting#streamdeck">Stream Deck on the server</Link>.
-				</li>
+				<li>{rich("docs-server-link-pc.stream_deck_plug_it_into_the", [<strong key={0} />, <Link key={1} to="/docs/server/hosting#streamdeck" />])}.</li>
 			</ul>
 		</DocPage>
 	);

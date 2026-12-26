@@ -25,6 +25,8 @@ export function loadServerActions() {
 		.finally(() => (loading = false));
 }
 
+/** The page is open on the PC itself: only there does DashHub hand over what is typed and clicked. */
+export const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 export const onServer = () => hosting.value === "server" || editingServer;
 export const pcOf = (id: string) => (state.value as Record<string, Pc | undefined>)[id];
 export const pcName = (id: string) => pcOf(id)?.name ?? id;

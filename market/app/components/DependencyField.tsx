@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { MAX_DEPENDENCIES, type Dependency } from "../dependencies";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 type Option = { slug: string; title: string; logo: string | null; summary: string };
 
@@ -33,7 +34,7 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 		.slice(0, 6);
 
 	const push = (dep: Dependency) => {
-		if (full) return setError(`Up to ${MAX_DEPENDENCIES}.`);
+		if (full) return setError(t("store.up_to", MAX_DEPENDENCIES));
 		setList((l) => [...l, dep]);
 		setError("");
 	};
@@ -47,8 +48,8 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 	const addApp = () => {
 		const n = name.trim();
 		const u = url.trim();
-		if (n.length < 2 || n.length > 60) return setError("Give the app a name of 2 to 60 characters.");
-		if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(u)) return setError("The app's link starts with https:// and points to its website or download page.");
+		if (n.length < 2 || n.length > 60) return setError(t("store.give_the_app_a_name_of"));
+		if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(u)) return setError(t("store.the_apps_link_starts_with_https"));
 		push({ kind: "app", name: n, url: u });
 		setName("");
 		setUrl("");
@@ -62,7 +63,7 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 		} else if (e.key === "Enter") {
 			e.preventDefault();
 			if (open && matches[active]) pick(matches[active]);
-			else if (term) setError("Pick an extension from the list. It has to be published on the marketplace.");
+			else if (term) setError(t("store.pick_an_extension_from_the_list"));
 		} else if (e.key === "Escape") setOpen(false);
 	};
 
@@ -92,9 +93,9 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 								)}
 								<span className="what">
 									{label}
-									<small>{d.kind === "extension" ? `Extension · ${d.slug}` : `App · ${d.url.replace(/^https:\/\//, "")}`}</small>
+									<small>{d.kind === "extension" ? t("store.extension_and_name", d.slug) : t("store.app_and_name", d.url.replace(/^https:\/\//, ""))}</small>
 								</span>
-								<button type="button" className="icon-btn" onClick={() => setList((l) => l.filter((_, j) => j !== i))} aria-label={`Remove ${label}`}>
+								<button type="button" className="icon-btn" onClick={() => setList((l) => l.filter((_, j) => j !== i))} aria-label={t("store.remove_name", label)}>
 									<Icon name="close" size={16} />
 								</button>
 							</li>
@@ -104,11 +105,11 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 			)}
 			{!full && (
 				<div className="dep-add">
-					<div className="seg" role="tablist" aria-label="What to add">
-						{(["extension", "app"] as const).map((t) => (
-							<button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => (setTab(t), setError(""))}>
-								<Icon name={t === "extension" ? "puzzle" : "external"} size={16} />
-								{t === "extension" ? "An extension" : "An app"}
+					<div className="seg" role="tablist" aria-label={t("store.what_to_add")}>
+						{(["extension", "app"] as const).map((kind) => (
+							<button key={kind} type="button" role="tab" aria-selected={tab === kind} onClick={() => (setTab(kind), setError(""))}>
+								<Icon name={kind === "extension" ? "puzzle" : "external"} size={16} />
+								{kind === "extension" ? t("store.an_extension") : t("store.an_app")}
 							</button>
 						))}
 					</div>
@@ -116,7 +117,7 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 						<div className="combo">
 							<Icon name="search" size={18} />
 							<label className="sr" htmlFor={`${id}-q`}>
-								Search the extensions
+								{t("store.search_the_extensions")}
 							</label>
 							<input
 								id={`${id}-q`}
@@ -131,12 +132,12 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 								onFocus={() => setOpen(true)}
 								onBlur={() => setOpen(false)}
 								onKeyDown={keys}
-								placeholder="Search by name"
+								placeholder={t("store.search_by_name")}
 								autoComplete="off"
 								spellCheck={false}
 							/>
 							{open && (
-								<ul className="combo-list" id={`${id}-list`} role="listbox" aria-label="Extensions">
+								<ul className="combo-list" id={`${id}-list`} role="listbox" aria-label={t("common.extensions")}>
 									{matches.length ? (
 										matches.map((o, i) => (
 											<li
@@ -155,7 +156,7 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 											</li>
 										))
 									) : (
-										<li className="none">No published extension matches.</li>
+										<li className="none">{t("store.no_published_extension_matches")}</li>
 									)}
 								</ul>
 							)}
@@ -163,16 +164,23 @@ export function DependencyField({ initial, options, describedBy, invalid }: { in
 					) : (
 						<div className="dep-app">
 							<label className="field">
-								<span>Name</span>
-								<input type="text" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} placeholder="OBS Studio" maxLength={60} />
+								<span>{t("store.name")}</span>
+								<input type="text" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} placeholder={t("store.obs_studio")} maxLength={60} />
 							</label>
 							<label className="field">
-								<span>Link</span>
-								<input type="url" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={enter} placeholder="https://obsproject.com" spellCheck={false} />
+								<span>{t("store.link")}</span>
+								<input
+									type="url"
+									value={url}
+									onChange={(e) => setUrl(e.target.value)}
+									onKeyDown={enter}
+									placeholder={"https://obsproject.com"}
+									spellCheck={false}
+								/>
 							</label>
 							<button type="button" className="btn" onClick={addApp}>
 								<Icon name="add" size={18} />
-								Add
+								{t("store.add")}
 							</button>
 						</div>
 					)}

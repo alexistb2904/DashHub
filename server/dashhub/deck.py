@@ -10,6 +10,7 @@ from .paths import DATA, read_json, write_json
 
 FILE = DATA / "deck.json"
 DEFAULT_IDLE = {"seconds": 90, "level": 0.6, "wake_only": False}
+ACCENT = "#86393f"
 SAVERS = ("dim", "clock", "photos", "page", "black")
 OVERLAYS = ("time", "music", "notification")
 HOUR = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
@@ -108,6 +109,19 @@ def revision(cfg):
     return hashlib.sha256(json.dumps(cfg, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()[:16]
 
 
+SIDES = ("left", "right", "top", "bottom")
+BARS = ("show", "swipe", "button")
+NAV = ("bar", "side", "nav", "dots", "dotsAt", "swipe")
+
+
+def _nav(own):
+    for key, known in (("side", SIDES), ("bar", BARS), ("nav", ("full", "slim")), ("dotsAt", SIDES), ("swipe", ("x", "y"))):
+        if own.get(key) not in known:
+            own.pop(key, None)
+    if not isinstance(own.get("dots"), bool):
+        own.pop("dots", None)
+
+
 class Conflict(Exception):
     pass
 
@@ -115,13 +129,14 @@ class Conflict(Exception):
 def clean(cfg):
     if not isinstance(cfg, dict) or not isinstance(cfg.get("pages"), list) or not cfg["pages"]:
         raise ValueError(i18n.t("core.you_need_at_least_one_page"))
-    cfg.setdefault("theme", {}).setdefault("accent", "#6b1a22")
+    cfg.setdefault("theme", {}).setdefault("accent", ACCENT)
     theme = cfg["theme"]
     if theme.get("mode") not in ("light", "hours", "sun", "system"):
         theme.pop("mode", None)
     for key in ("from", "to"):
         if not (isinstance(theme.get(key), str) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", theme[key])):
             theme.pop(key, None)
+    _nav(theme)
     if not (isinstance(theme.get("image"), str) and photos.IMAGE.fullmatch(theme["image"])):
         theme.pop("image", None)
         theme.pop("dim", None)
@@ -171,10 +186,13 @@ def clean(cfg):
         if not isinstance(auto.get("trigger"), dict):
             auto["trigger"] = {}
         auto["trigger"].setdefault("kind", "time")
+        if "also" in auto:
+            auto["also"] = [t for t in auto["also"] if isinstance(t, dict)] if isinstance(auto["also"], list) else []
         auto.setdefault("actions", [])
     migrate_http(cfg)
     migrate_games(cfg)
     migrate_clocks(cfg)
+    migrate_holds(cfg)
     _apis(cfg)
     return cfg
 
@@ -187,6 +205,16 @@ def migrate_clocks(cfg):
             if widget.get("type") in ("clock", "worldclock") and widget.get("hours") == "24":
                 del widget["hours"]
     cfg["clocks_follow"] = True
+
+
+def migrate_holds(cfg):
+    # The editor used to leave the duration of a condition on a trigger changed to keys, where it now asks for a long press.
+    if cfg.get("holds_press"):
+        return
+    for auto in cfg["automations"]:
+        if auto["trigger"]["kind"] in ("keys", "click"):
+            auto["trigger"].pop("hold", None)
+    cfg["holds_press"] = True
 
 
 # ---- The game library, before 0.4.4 part of the Steam extension ----
@@ -497,7 +525,10 @@ def _profiles(cfg):
             apps = profile.get(key)
             profile[key] = [str(a).strip().lower()[:120] for a in apps if str(a).strip()][:40] if isinstance(apps, list) else []
         profile["anyFullscreen"] = profile.get("anyFullscreen") is True
-        profile["immersive"] = profile.get("immersive") is True
+        # What a full screen profile was called before the bar had its own settings.
+        if profile.pop("immersive", False) is True:
+            profile.setdefault("bar", "swipe")
+        _nav(profile)
         profile["trigger"] = profile_trigger(profile)
         for key in ("only", "when"):
             only = profile.get(key) if isinstance(profile.get(key), dict) else {}
@@ -631,7 +662,7 @@ def page(name, icon, widgets=()):
 
 def empty():
     return {
-        "theme": {"accent": "#6b1a22"},
+        "theme": {"accent": ACCENT},
         "idle": DEFAULT_IDLE.copy(),
         "pages": [page("core.page", "grid")],
         "profiles": [],

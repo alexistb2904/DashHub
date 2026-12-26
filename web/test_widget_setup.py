@@ -57,6 +57,47 @@ def check_usage_refresh(page, base):
     expect(page.get_by_role("button", name="Refresh usage", exact=True)).to_have_count(0)
 
 
+def check_rail(page, directory):
+    names = lambda: [p["name"] for p in json.loads((Path(directory) / "deck.json").read_text(encoding="utf-8"))["pages"]]
+    before = names()
+    keys = page.locator(".hub > .rail .rail-btn")
+    first, third = (keys.nth(i).bounding_box() for i in (0, 2))
+    page.mouse.move(first["x"] + first["width"] / 2, first["y"] + first["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(third["x"] + third["width"] / 2 + 4, third["y"] + third["height"] / 2 + 4, steps=6)
+    page.wait_for_timeout(200)
+    page.mouse.up()
+    wanted = [*before[1:3], before[0], *before[3:]]
+    for _ in range(30):
+        if names() == wanted:
+            break
+        page.wait_for_timeout(200)
+    assert names() == wanted, names()
+
+
+def check_ai_pages(page, base, directory):
+    page.goto(f"{base}/setup?step=apps")
+    page.get_by_role("button", name="Continue", exact=True).click()
+    page.locator(".su-pick[aria-label='Streamer']").click()
+    page.get_by_role("button", name="Continue", exact=True).click()
+    page.get_by_role("button", name="Replace my pages", exact=True).click()
+    expect(page.get_by_role("heading", name="Want to add more pages?", exact=True)).to_be_visible()
+    page.locator(".su-stepbtn").filter(has_text="Profiles").click()
+    page.get_by_role("button", name="Let your AI build it").click()
+    clock = {"id": "w1", "type": "clock", "x": 0, "y": 0, "w": 6, "h": 4}
+    made = {"format": "dashhub.profile", "version": 1, "profile": {"name": "From my AI", "icon": "star", "trigger": "manual"},
+            "pages": [{"id": "p1", "name": "Made by my AI", "icon": "star", "cols": 16, "rows": 10, "widgets": [clock]}], "sequences": []}
+    page.get_by_role("textbox", name="Paste its answer here").fill(f"```json\n{json.dumps(made)}\n```")
+    page.get_by_role("button", name="See what it made").click()
+    page.locator(".import-foot .primary").click()
+    expect(page.get_by_role("button", name="Keep my pages", exact=True)).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("button", name="Gamer", exact=True).click()
+    page.get_by_role("button", name="Continue", exact=True).click()
+    expect(page.get_by_role("button", name="Replace my pages", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Cancel", exact=True).click()
+    assert "Made by my AI" in [p["name"] for p in json.loads((Path(directory) / "deck.json").read_text(encoding="utf-8"))["pages"]]
+
+
 def check_changed_mind(page, base):
     enabled = lambda: {p["id"] for p in page.request.get(f"{base}/api/manifest").json()["plugins"] if p["enabled"]}
     listed = page.request.get(f"{base}/api/admin/catalogue").json()
@@ -313,7 +354,8 @@ def main():
             page.get_by_role("searchbox", name="Search templates").fill("Cinema mode")
             expect(page.locator(".tpl")).to_have_count(1)
             page.get_by_role("button", name="Automations", exact=True).click()
-            page.get_by_role("button", name="Create an automation", exact=True).click()
+            page.locator(".kind[data-card=time]").click()
+            page.get_by_role("button", name="Continue", exact=True).click()
             page.get_by_role("button", name="Add an action", exact=True).click()
             palette = page.get_by_role("dialog", name="Add an action")
             palette.get_by_role("searchbox").fill("brightness")
@@ -326,9 +368,31 @@ def main():
             expect(palette.get_by_role("button", name="Start or stop recording · Streamlabs Desktop")).to_be_visible()
 
             page.set_viewport_size({"width": 1024, "height": 700})
+            page.goto(f"{base}/setup")
+            page.get_by_role("button", name="Get started", exact=True).click()
+            expect(page.get_by_role("heading", name="Pick your look", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Let your AI design it").click()
+            answer = page.get_by_role("textbox", name="Paste its answer here")
+            answer.fill("Sorry, no theme today.")
+            page.get_by_role("button", name="Use this theme").click()
+            expect(page.get_by_role("alert")).to_contain_text("no code in this text")
+            answer.fill('Here you go:\n```json\n{"dashhub_theme": 1, "name": "Harbor", "accent": "#3f8fb0"}\n```\nEnjoy {it}!')
+            page.get_by_role("button", name="Use this theme").click()
+            expect(page.get_by_role("button", name="Harbor").first).to_have_attribute("aria-pressed", "true")
+            page.locator(".color-card", has_text="Tiles").click()
+            page.get_by_role("button", name="Transparent", exact=True).click()
+            expect(page.locator(".color-card", has_text="Tiles")).to_contain_text("Transparent")
+            page.keyboard.press("Escape")
+            page.get_by_role("button", name="Minimal", exact=True).click()
+            page.locator(".color-card", has_text="Tiles").click()
+            page.locator(".color-pop:popover-open input").last.fill("#1f1a")
+            page.keyboard.press("Escape")
+            page.get_by_role("radio", name="Top", exact=True).click()
+            page.get_by_role("button", name="Continue", exact=True).click()
+            expect(page.get_by_role("heading", name="Pick your look", exact=True)).to_have_count(0)
             page.goto(f"{base}/setup?step=apps")
             expect(page.get_by_role("heading", name="Which apps do you use?", exact=True)).to_be_visible()
-            page.get_by_role("searchbox", name="Search extensions").fill("Jellyfin")
+            page.get_by_role("searchbox", name="Find an app or an extension").fill("Jellyfin")
             jellyfin = page.get_by_role("button", name="Jellyfin", exact=True)
             jellyfin.click()
             expect(jellyfin).to_have_attribute("aria-pressed", "true")
@@ -357,6 +421,8 @@ def main():
                 page.screenshot(path=str(Path(screenshots) / "onboarding-want.png"), animations="disabled")
             page.get_by_role("button", name="Continue", exact=True).click()
             expect(page.get_by_role("heading", name="Connect your screen", exact=True)).to_be_visible()
+            theme = json.loads((Path(directory) / "deck.json").read_text(encoding="utf-8"))["theme"]
+            assert (theme["look"]["id"], theme["look"]["nav"], theme["side"]) == ("minimal", "slim", "top"), theme
             page.get_by_role("button", name="Open the editor", exact=True).click()
             page.wait_for_url("**/edit")
             page.wait_for_selector(".pagetab")
@@ -368,7 +434,9 @@ def main():
             manifest = page.request.get(f"{base}/api/manifest").json()
             assert next(p for p in manifest["plugins"] if p["id"] == "jellyfin")["enabled"]
             assert next(p for p in manifest["plugins"] if p["id"] == "weather")["enabled"]
+            check_rail(page, directory)
             check_changed_mind(page, base)
+            check_ai_pages(page, base, directory)
             check_usage_refresh(page, base)
             assert not errors, errors
             print("widget setup, page catalogue and onboarding: ok")

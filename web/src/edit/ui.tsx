@@ -493,6 +493,21 @@ export function Group({ id, icon, title, hint, children }: { id?: string; icon?:
 	);
 }
 
+export function PathStep({ title, hint, state, children }: { title: string; hint?: string; state?: "done" | "now"; children?: ComponentChildren }) {
+	return (
+		<li class={`path-step${state ? ` ${state}` : ""}`} aria-current={state === "now" ? "step" : undefined}>
+			<span class="path-mark" aria-hidden="true">
+				{state === "done" && <Icon name="check" size={16} />}
+			</span>
+			<div class="path-body">
+				<strong class="path-title">{title}</strong>
+				{hint && <span class="hint">{hint}</span>}
+				{children}
+			</div>
+		</li>
+	);
+}
+
 export function Waiting({ title, hint }: { title: string; hint: string }) {
 	return (
 		<div class="waiting-slot">
@@ -554,7 +569,7 @@ export function Track({ value, min, max, step = (max - min) / 20, onChange, labe
 	);
 }
 
-export const ACCENTS = ["#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"];
+export const ACCENTS = ["#86393f", "#6b1a22", "#6b3413", "#5c4a12", "#1c5133", "#145055", "#1c3f6e", "#2f2f7a", "#4c2470", "#6b1d4d"];
 
 export function AccentPicker({ value, onChange, auto }: { value: string; onChange: (c: string) => void; auto?: { color: string; label: string; icon: string } }) {
 	const custom = !ACCENTS.includes(value) && !(auto && value === "system");
@@ -670,9 +685,10 @@ function toHex([h, s, v]: Hsv) {
 	return `#${f(5)}${f(3)}${f(1)}`;
 }
 
-type ColorProps = { value: string; onChange: (v: string) => void; active: boolean; label: string };
+/** `none` is the way to have no colour of its own, under the code: transparent, or the colour of something else. `card` shows the name and the colour next to the swatch. */
+type ColorProps = { value: string; onChange: (v: string) => void; active: boolean; label: string; card?: boolean; none?: { label: string; icon?: string; on: boolean; pick: () => void } };
 
-export function ColorPop({ value, onChange, active, label }: ColorProps) {
+export function ColorPop({ value, onChange, active, label, card, none }: ColorProps) {
 	const uid = useId().replace(/[^a-z0-9]/gi, "");
 	const [hsv, setHsv] = useState<Hsv>(() => toHsv(value || "#c0392b"));
 	const [text, setText] = useState(value);
@@ -696,17 +712,29 @@ export function ColorPop({ value, onChange, active, label }: ColorProps) {
 		const unit = (n: number) => Math.min(1, Math.max(0, n));
 		emit([h, unit((e.clientX - r.left) / r.width), 1 - unit((e.clientY - r.top) / r.height)]);
 	};
+	const clear = none?.on && !none.icon;
+	const fill = clear ? undefined : { background: value, "--c": value };
 	return (
 		<>
-			<button
-				type="button"
-				class={`swatch pick${active ? " on" : ""}`}
-				title={label}
-				aria-label={label}
-				popovertarget={`col-${uid}`}
-				style={{ anchorName: `--col-${uid}`, ...(active ? { background: value, "--c": value } : {}) }}>
-				{!active && <Icon name="plus" size={14} />}
-			</button>
+			{card ? (
+				<button type="button" class="color-card" popovertarget={`col-${uid}`} style={{ anchorName: `--col-${uid}` }}>
+					<span class={`swatch${clear ? " clear" : ""}`} style={fill} />
+					<span class="color-card-text">
+						<span>{label}</span>
+						<span class="color-card-value">{none?.on ? none.label : value}</span>
+					</span>
+				</button>
+			) : (
+				<button
+					type="button"
+					class={`swatch pick${active ? " on" : ""}${clear ? " clear" : ""}`}
+					title={label}
+					aria-label={label}
+					popovertarget={`col-${uid}`}
+					style={{ anchorName: `--col-${uid}`, ...(active ? fill : {}) }}>
+					{!active && <Icon name="plus" size={14} />}
+				</button>
+			)}
 			<div id={`col-${uid}`} popover="auto" class="select-pop color-pop" style={{ positionAnchor: `--col-${uid}` }}>
 				<div
 					class="color-area"
@@ -752,6 +780,12 @@ export function ColorPop({ value, onChange, active, label }: ColorProps) {
 						onChange(next);
 					}}
 				/>
+				{none && (
+					<button type="button" class={`btn small color-none${none.on ? " on" : ""}`} aria-pressed={none.on} onClick={none.pick}>
+						{none.icon ? <Icon name={none.icon} size={14} /> : <span class="swatch clear" />}
+						{none.label}
+					</button>
+				)}
 			</div>
 		</>
 	);

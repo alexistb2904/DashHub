@@ -3,7 +3,7 @@
 export const COMPONENTS_V2 = 1 << 15;
 export const MAX_TEXT = 4000;
 const MAX_COMPONENTS = 40;
-const ACCENT = 0x6b1a22;
+const ACCENT = 0x86393f;
 
 type Component = Record<string, unknown> & { type: number };
 type Box = Component & { components: Component[] };

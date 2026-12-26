@@ -55,10 +55,13 @@ Download the latest installer from the Releases page: `DashHub_x.y.z_x64-setup.e
 On first launch, an assistant walks you through:
 
 1. the language: the same as your system by default, or one you pick
-2. on Linux and macOS, the permissions DashHub needs there
-3. your screen: an Android phone or tablet, an iPhone or iPad, a Cast device, another browser, or a Stream Deck
-4. what to show: the clock and weather, music, the PC's controls, your home, your agenda, gaming, streaming, Discord or AI agents. Each pick adds a page. Among the extensions, Websites starts ticked, and Discord too when it is on the PC. The few settings a pick needs are asked right there. Skipped, this step still leaves a home page
-5. connecting the screen: a QR code and the address to open, then one button to allow the device when it shows up. If nothing shows up after 20 seconds, the assistant lists what usually stops it: another Wi-Fi, a typo in the address, or the Windows firewall
+2. the look: a theme, the colors, the corners and the navigation bar, with a live preview. Everything here is optional
+3. on Linux and macOS, the permissions DashHub needs there
+4. your screen: an Android phone or tablet, an iPhone or iPad, a Cast device, another browser, or a Stream Deck
+5. the apps you use. DashHub lists the programs on the PC and the services it knows. Each one you tick gets a button in the profiles you choose next, and its extension is turned on when there is one
+6. the profiles: simple ones with a few large tiles (Essentials, Just music, Quiet work, Just play), or more complete ones for gaming, streaming, Discord, work, your home and more. Essentials is ticked at the start, and the few settings a pick needs are asked right there
+7. more pages, if you want some
+8. connecting the screen: a QR code and the address to open, then one button to allow the device when it shows up. If nothing shows up after 20 seconds, the assistant lists what usually stops it: another Wi-Fi, a typo in the address, or the Windows firewall
 
 When the screen doesn't show up, check that Windows allowed DashHub on this network. Windows asks the first time DashHub starts. If you refused, open **Windows Security > Firewall & network protection > Allow an app through firewall** and tick `dashhub-server` for Private. If the network is set to Public, the screens can't reach the PC: set it to Private in **Settings > Network & internet**.
 
@@ -67,6 +70,8 @@ A screen needs a recent browser: Chrome or Edge 95, Firefox 121, Safari 17 (iOS 
 The starter pages use the extensions you enabled. You can skip the app steps and connect them later in the editor's **Extensions** panel.
 
 <img src="media/themes.webp" alt="The same DashHub page split in two: dark on the left, light on the right" width="100%">
+
+A theme sets the colors, the font, the corners, the buttons and the navigation bar, and you can edit all of it. The editor can have its own background, handy when the screens are pure black. In a color picker, **Transparent** removes the background of the tiles or of the page. If a theme's colors hide some text or blend two parts together, DashHub adjusts them just enough to keep everything readable. Turn off **Keep everything readable** in the theme to keep its exact colors on your screens. The editor itself always stays readable.
 
 You can choose Light or Dark mode in **Settings → Appearance**, switch between them at set hours or with sunrise and sunset, or follow your PC's choice.
 

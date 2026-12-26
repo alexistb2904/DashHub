@@ -15,6 +15,7 @@ import { Icon } from "../../components/Icon";
 import { Thread } from "../../components/Thread";
 import { categoryName } from "../../categories";
 import { LEVELS, type Level } from "../../status";
+import { t } from "../../i18n";
 import type { Route } from "./+types/extension";
 import { announceExtension, later } from "../../../server/webhooks";
 
@@ -500,7 +501,7 @@ function Controls({ d }: { d: D }) {
 						<select id="level" name="level" defaultValue={ext.noticeLevel} style={{ width: "auto", minHeight: 40 }}>
 							{(Object.keys(LEVELS) as Level[]).map((l) => (
 								<option key={l} value={l}>
-									{LEVELS[l]}
+									{t(LEVELS[l])}
 								</option>
 							))}
 						</select>

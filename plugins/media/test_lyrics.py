@@ -120,3 +120,35 @@ for playing, app, scripts in ((("Music", "Spotify"), "Spotify", ["Spotify"]), ((
                              read_player=lambda name: asked.append(name) or {"app": name, "playing": name in playing}):
         found = asyncio.run(macos.Backend(None).read("Spotify"))
     assert found["app"] == app and asked == scripts, "the other app is asked only when the preferred one does not play"
+
+
+async def sites(url, params=None, as_text=False):
+    if "lrc.red" in url:
+        return {"hits": [{"title": "Hi", "artist": "Me", "isrc": "SHORT", "duration": 90}, {"title": "Hi (Remastered)", "artist": "Me", "isrc": "FULL", "duration": 201}]}
+    if "reccobeats" in url:
+        return {"content": [{"tempo": t} for t in {"FULL": (62.4, 124.9, 124.8), "4uLU6hMC": (90,)}[params["ids"]]]}
+    return {"results": [{"trackName": "Hi (Remix)", "artistName": "Me", "trackTimeMillis": 90000, "primaryGenreName": "House"},
+                        {"trackName": "Hi", "artistName": "Me", "trackTimeMillis": 200000, "primaryGenreName": "Soundtrack"},
+                        {"trackName": "Hi", "artistName": "Me & You", "trackTimeMillis": 201000, "primaryGenreName": "R&B/Soul"}]}
+
+
+async def spotify_bpm(uri):
+    return 128.0
+
+
+async def signed_out(uri):
+    raise RuntimeError
+
+
+media._get = sites
+media.host = mock.Mock(plugins={}, state={})
+assert asyncio.run(media._profile("Hi", "Me, You", 200)) == {"bpm": 124.8, "genre": "soundtrack r&b"}
+assert asyncio.run(media._profile("Hi", "Other", 200)) is None
+with mock.patch.multiple(sys.modules[type(media).__module__], PROFILE_TIMEOUT=0.05), mock.patch.object(media, "_bpm", lambda *_: asyncio.sleep(5)):
+    assert asyncio.run(media._profile("Hi", "Me, You", 200)) == {"bpm": 0, "genre": "soundtrack r&b"}, "a slow tempo keeps the genre"
+media.host = mock.Mock(plugins={"spotify": mock.Mock(desktop_mode=True, local=mock.Mock(bpm=spotify_bpm))},
+                       state={"spotify": {"track": "Hi", "uri": "spotify:track:4uLU6hMC"}})
+assert asyncio.run(media._bpm("Hi", "Me", 200)) == 128, "Spotify knows the tempo of the song it plays"
+assert asyncio.run(media._bpm("Other", "Me", 200)) == 0
+media.host.plugins["spotify"].local.bpm = signed_out
+assert asyncio.run(media._bpm("Hi", "Me", 200)) == 90

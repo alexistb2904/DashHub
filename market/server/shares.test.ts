@@ -1,6 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Draft, MAX_BYTES, MAX_CHANGES, MAX_DESCRIPTION, acceptCode, firstCode, nextRevision, parseShareRevisions, placeCode, previewOf, ratingText, readChanges, readDescription, readShare, readStars, readTheme, readWidget, widgetFlags } from "./shares.ts";
+import { useLocaleFrom } from "../app/i18n.ts";
+import english from "../app/locales/en/store.json" with { type: "json" };
+import {
+	type Draft,
+	MAX_BYTES,
+	MAX_CHANGES,
+	MAX_DESCRIPTION,
+	acceptCode,
+	firstCode,
+	nextRevision,
+	parseShareRevisions,
+	placeCode,
+	previewOf,
+	ratingText,
+	readChanges,
+	readDescription,
+	readShare,
+	readStars,
+	readTheme,
+	readWidget,
+	widgetFlags,
+} from "./shares.ts";
+
+useLocaleFrom(() => ({ lang: "en", strings: english }));
 
 test("reads a rating of 1 to 5 whole stars only", () => {
 	assert.equal(readStars("1"), 1);
@@ -23,7 +46,9 @@ test("cleans a theme and keeps only known fields", () => {
 		dark: { ground: "#000", tile: "#111111", text: "#eee" },
 		radius: 99,
 		blur: -3,
-		opacity: 0.1,
+		opacity: -1,
+		nav: "slim",
+		keys: "huge",
 		fontFile: "0123456789abcdef01234567.woff2",
 		fontName: "Mine",
 		extra: "x",
@@ -35,7 +60,8 @@ test("cleans a theme and keeps only known fields", () => {
 		accent: "#ff00aa",
 		dark: { ground: "#000000", tile: "#111111", text: "#eeeeee" },
 		radius: 28,
-		opacity: 0.3,
+		opacity: 0,
+		nav: "slim",
 	});
 });
 
@@ -164,7 +190,13 @@ test("readChanges trims, empties to null and caps the length", () => {
 
 test("parseShareRevisions keeps good pairs and ignores bad ones", () => {
 	const m = parseShareRevisions("mic-mute@2,Bad Slug@1,ok-theme@0,x@-1,y@1.5,noat,z@,dark-2@12");
-	assert.deepEqual([...m], [["mic-mute", 2], ["dark-2", 12]]);
+	assert.deepEqual(
+		[...m],
+		[
+			["mic-mute", 2],
+			["dark-2", 12],
+		]
+	);
 	assert.equal(parseShareRevisions(null).size, 0);
 	const many = Array.from({ length: 150 }, (_, i) => `s${i}@1`).join(",");
 	assert.equal(parseShareRevisions(many).size, 100);
@@ -178,7 +210,8 @@ test("the HTML code of a widget waits for a moderator and never replaces the acc
 		return { ...read, preview: previewOf("widget", read.data), changes: null };
 	};
 	type Row = Parameters<typeof placeCode>[0];
-	const save = (old: Row | null, next: Draft, staff = false): Row => ({ ...(old ?? { revision: 1, reviewNote: null, draft: null }), ...(old ? placeCode(old, next, staff) : firstCode(next, staff)) }) as Row;
+	const save = (old: Row | null, next: Draft, staff = false): Row =>
+		({ ...(old ?? { revision: 1, reviewNote: null, draft: null }), ...(old ? placeCode(old, next, staff) : firstCode(next, staff)) }) as Row;
 
 	assert.equal(save(null, code(null)).approved, true);
 	assert.equal(save(null, code("a"), true).approved, true);

@@ -993,7 +993,7 @@ class OpenRGB:
     def __init__(self):
         self.stream = self.ears = self.waiting = None
         self.lock = asyncio.Lock()
-        self.moved = True
+        self.moved, self.away = True, -math.inf
         self.index, self.full, self.drawn, self.hoped = {}, {}, {}, {}
         self.wrote, self.later, self.turns = {}, {}, {}
 
@@ -1037,7 +1037,12 @@ class OpenRGB:
     async def _send(self, kind, index=0, data=b"", reply=None):
         host, port = host_port(self.address, OPENRGB_PORT)
         if not self.stream:
-            reader, self.stream = await asyncio.wait_for(asyncio.open_connection(host, port), 3)
+            try:
+                # Windows takes 2 seconds to say that nothing listens on this PC.
+                reader, self.stream = await asyncio.wait_for(asyncio.open_connection(host, port), 0.5 if host in ("127.0.0.1", "localhost", "::1") else 3)
+            except OSError:
+                self.away = time.monotonic()
+                raise
             self.moved = True
             self.ears = asyncio.create_task(self._listen(reader, self.stream))
             self.stream.write(struct.pack("<4sIII", b"ORGB", 0, self.NAME, 8) + b"DashHub\0")
@@ -1179,6 +1184,8 @@ class OpenRGB:
 
     async def poll(self, plugin, addresses, known):
         self.address = plugin.config.get("openrgb") or "127.0.0.1"
+        if not self.stream and time.monotonic() - self.away < SCAN_EVERY:
+            raise ConnectionError("OpenRGB isn't running")
         async with self.lock:
             devices = await self._devices()
         out = {}
@@ -1301,6 +1308,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
         field("openrgb", "lights.openrgb_address", default="127.0.0.1", help="lights.openrgb_address_help"),
         field("tapo_email", "lights.tapo_email", section="TP-Link Tapo"),
         field("tapo_password", "lights.tapo_password", kind="secret", help="lights.tapo_help"),
+        field("lepro_keep", "lights.lepro_keep", kind="bool", default=True, section="Lepro", help="lights.lepro_keep_help"),
         field("screen_monitor", "lights.screen_monitor", kind="remote", url="/p/lights/monitors", default="", section="lights.screen_section"),
         field("screen_layout", "lights.screen_layout", kind="ambient", url="/p/lights/surrounding", help="lights.screen_layout_help"),
         field("screen_rate", "lights.screen_rate", kind="range", default=RATE, min=1, max=FASTEST, step=1, plus="lights.per_second", help="lights.screen_rate_help"),
@@ -1350,7 +1358,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
         names = await self.storage.get("names", {})
         self.named = names if isinstance(names, dict) else {}
         self.drivers = {"govee": Govee(), "wiz": Wiz(), "lifx": Lifx(), "nanoleaf": Nanoleaf(self), "tapo": Tapo(self), "kasa": Kasa(),
-                        "yeelight": Yeelight(), "twinkly": Twinkly(self), "lepro": Lepro(), "openrgb": OpenRGB(), **{b: Guest(self, b) for b in GUESTS}}
+                        "yeelight": Yeelight(), "twinkly": Twinkly(self), "lepro": Lepro(self), "openrgb": OpenRGB(), **{b: Guest(self, b) for b in GUESTS}}
         self.zc = None
         self.lock = asyncio.Lock()
         self.scanning = False
@@ -1358,6 +1366,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
         self._correct_start()
         self.publish(self._state())
         self._browse()
+        await self.drivers["lepro"].remember()
         await self._follow_start()
 
     async def stop(self):
@@ -1435,7 +1444,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
 
     def lepro_lost(self):
         """The Lepro strips that went silent, or that something here still uses but nobody hears."""
-        if "lepro" not in self._brands() or not lepro.supported():
+        if "lepro" not in self._brands() or not lepro.supported() or self.drivers["lepro"].released:
             return []
         used = {str(p.get("light")) for p in self._layout() if isinstance(p, dict)} | set(self.rules)
         return [v["name"] for v in self.lights.values() if v["brand"] == "lepro" and not v.get("state")] + \
@@ -1527,6 +1536,8 @@ class Lights(Correct, Ambient, Follow, Plugin):
             try:
                 for brand in ("govee", "wiz", "lifx", "tapo", "kasa", "yeelight", "twinkly", "lepro"):
                     self.drivers[brand].scanned = -math.inf
+                self.drivers["openrgb"].away = -math.inf
+                self.drivers["lepro"].hurry()
                 self.found = dict.fromkeys(self.found)
                 with contextlib.suppress(asyncio.TimeoutError):
                     self.publish(await asyncio.wait_for(self.poll(), 6))
@@ -1614,7 +1625,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
             if self._screened(g):
                 following[g] = {**following[g], "screen": True}
         return {"connected": any(light.get("state") for light in self.lights.values()), "on": on, "brightness": level, "names": names, "brands": brands,
-                "colors": colors, "whites": whites, "looks": looks, "playing": playing, "following": following, "groups": groups, "profile": self.profile}
+                "colors": colors, "whites": whites, "looks": looks, "playing": playing, "following": following, "groups": groups, "profile": self.profile, "strip": not self.drivers["lepro"].released}
 
     def _follows(self, light):
         rule = self._rule(light)
@@ -1636,6 +1647,12 @@ class Lights(Correct, Ambient, Follow, Plugin):
             raise ValueError(self.t("lights.pick_a_light"))
         target = self.lights[light]
         if not target.get("state"):
+            if target["brand"] == "lepro" and self.drivers["lepro"].released:
+                raise ConnectionError(self.t("lights.strip_released", name=target["name"]))
+            if target["brand"] == "lepro":
+                self.drivers["lepro"].hurry()
+                self.refresh()
+                raise ConnectionError(self.t("lights.lepro_lost", name=target["name"]))
             raise ConnectionError(self.t("lights.isnt_answering", name=target["name"]))
         return target
 
@@ -1882,18 +1899,39 @@ class Lights(Correct, Ambient, Follow, Plugin):
         """Whether a light follows the screen, or at least one of a group."""
         return self.rules.get(light, {}).get("source") == "screen" or any((self._rule(m["key"]) or {}).get("source") == "screen" for m in self._members(light))
 
+    @action("strip", "lights.strip_link", icon="bluetooth", active="lights.strip", keywords=["Lepro", "bluetooth", "Home Assistant"], fields=[
+        field("mode", "lights.what_to_do", kind="select", default="toggle", choices=[["toggle", "lights.strip_toggle"], ["on", "lights.strip_connect"], ["off", "lights.strip_disconnect"]], help="lights.strip_help"),
+    ])
+    async def strip(self, mode="toggle"):
+        own = self.drivers["lepro"]
+        await own.link(mode == "on" or mode != "off" and own.released)
+        self.publish(await self.poll())
+
     @action("screen_follow", "lights.follow_screen", icon="monitor", active="lights.following.{light}.screen", keywords=["ambilight", "hue sync", "screen", "monitor"], fields=[
         LIGHT, field("mode", "lights.what_to_do", kind="select", default="toggle", choices=[["toggle", "lights.screen_toggle"], ["on", "lights.screen_section"], ["off", "lights.screen_stop"]]),
     ])
     async def screen_follow(self, light="all", mode="toggle"):
         light = light or "all"
         if mode == "on" or mode != "off" and not self._screened(light):
-            return await self.follow(light, "screen")
+            await self.follow(light, "screen")
+            return await self._turn_on(self._placed([self.lights[light]] if light in self.lights else self._members(light)))
         for key in [k for k, rule in self.rules.items() if rule["source"] == "screen" and light in self._chain(k)]:
             await self._follow_rule(key, None)
         if self._screened(light):
             return await self.follow(light, "off")
         self.publish(self._state())
+
+    def _placed(self, lights):
+        """Those the screen can drive: the ones placed around it, or all of them until some are."""
+        return [v for v in lights if v.get("state") and v["color"] and (self._surrounds(v["key"]) or not self._layout())]
+
+    async def _turn_on(self, targets):
+        """Turns these on when all of them are off. With one already on, the others were turned off on purpose."""
+        if not targets or any(t["state"]["on"] for t in targets):
+            return
+        await self._each(targets, lambda t: self._set(t, on=True))
+        for target in targets:
+            self.lights[target["key"]]["state"]["on"] = True
 
     async def _see(self):
         try:
@@ -1909,9 +1947,10 @@ class Lights(Correct, Ambient, Follow, Plugin):
     async def screen_test(self, on=True):
         if not on:
             self.testing = None
-        elif not any(v.get("state") and v["state"]["on"] and v["color"] and (self._surrounds(k) or not self._layout()) for k, v in self.lights.items()):
+        elif not (targets := self._placed(self.lights.values())):
             raise ValueError(self.t("lights.screen_turn_on"))
         else:
+            await self._turn_on(targets)
             self.testing, self.drafts, self.patience = time.monotonic(), {}, time.monotonic() + 8
             for one in self.filming.values():
                 one["count"] = 0
@@ -1922,8 +1961,9 @@ class Lights(Correct, Ambient, Follow, Plugin):
     @action("screen_paint", "lights.screen_layout", icon="palette", hidden=True, fields=[LIGHT, field("colors", "lights.screen_layout", kind="list")])
     async def screen_paint(self, light="", colors=()):
         target = self._light(light)
-        if colors and not target["state"]["on"]:
-            raise ValueError(self.t("lights.screen_turn_on"))
+        # Only as the preview starts: turned off during it, a light stays off.
+        if colors and target["key"] not in self.drafts:
+            await self._turn_on([target])
         await self.draft(target, colors)
 
     @action("try_color", "lights.correction", icon="palette", hidden=True, fields=[LIGHT, field("color", "lights.color", kind="bgcolor"), field("profile", "lights.correction", default=None)])

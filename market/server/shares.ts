@@ -1,5 +1,6 @@
+import { t } from "../app/i18n.ts";
 // Checks for the themes and widgets people paste on the site. The theme rules copy readLook in web/src/core/theme.ts: keep them in step.
-export type Palette = { ground: string; tile: string; text: string };
+export type Palette = { ground: string; tile: string; text: string; desk?: string };
 export type Theme = {
 	dashhub_theme: 1;
 	id: string;
@@ -14,6 +15,15 @@ export type Theme = {
 	radius?: number;
 	blur?: number;
 	opacity?: number;
+	nav?: "slim";
+	bar?: string;
+	side?: string;
+	dots?: boolean;
+	dotsAt?: string;
+	swipe?: string;
+	keys?: "badge";
+	exact?: true;
+	clear?: true;
 };
 export type Widget = { dashhub_widget: 1; name: string; widget: { type: string; [key: string]: unknown }; needs?: string[] };
 export type Flags = { html: boolean; runs: string[]; risky: string[]; addresses?: string[] };
@@ -26,7 +36,7 @@ export const KINDS: Record<Kind, { path: string; one: string; many: string }> = 
 	widget: { path: "/widgets", one: "widget", many: "widgets" },
 };
 
-export const SORTS = { popular: "Most downloaded", new: "Newest" } as const;
+export const SORTS = { popular: "store.most_downloaded", new: "store.newest" } as const;
 export type Sort = keyof typeof SORTS;
 export const readSort = (v: string | null): Sort => (v === "new" ? "new" : "popular");
 
@@ -36,7 +46,7 @@ export const MAX_CHANGES = 500;
 
 export function readChanges(raw: unknown): { value: string | null } | { error: string } {
 	const text = typeof raw === "string" ? raw.trim() : "";
-	if (text.length > MAX_CHANGES) return { error: `The note is limited to ${MAX_CHANGES} characters.` };
+	if (text.length > MAX_CHANGES) return { error: t("store.the_note_is_limited_to_characters", MAX_CHANGES) };
 	return { value: text || null };
 }
 
@@ -45,14 +55,21 @@ export const readStars = (raw: unknown) => (typeof raw === "string" && /^[1-5]$/
 
 /** "4.3 out of 5, 12 ratings", or "No ratings yet". */
 export const ratingText = (average: number | null, total: number) =>
-	!total || average == null ? "No ratings yet" : `${average.toFixed(1)} out of 5, ${total} ${total === 1 ? "rating" : "ratings"}`;
+	!total || average == null ? t("store.no_ratings_yet") : t("store.rating_text", average.toFixed(1), total === 1 ? t("store.one_rating") : t("store.n_ratings", total));
 
 const canon = (v: unknown): unknown =>
-	Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, canon(x)])) : v;
+	Array.isArray(v)
+		? v.map(canon)
+		: v && typeof v === "object"
+			? Object.fromEntries(
+					Object.entries(v)
+						.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+						.map(([k, x]) => [k, canon(x)])
+				)
+			: v;
 
 /** The revision after an edit: one more only when the code itself changed. */
-export const nextRevision = (oldData: unknown, newData: unknown, revision: number) =>
-	JSON.stringify(canon(oldData)) === JSON.stringify(canon(newData)) ? revision : revision + 1;
+export const nextRevision = (oldData: unknown, newData: unknown, revision: number) => (JSON.stringify(canon(oldData)) === JSON.stringify(canon(newData)) ? revision : revision + 1);
 
 export type Review = "waiting" | "refused";
 export type Draft = { data: Theme | Widget; flags: Flags | null; preview: Preview; changes: string | null };
@@ -104,7 +121,7 @@ export function parseShareRevisions(raw: string | null): Map<string, number> {
 /** The description as stored: null when empty, or an error text when it is too long. */
 export function readDescription(raw: unknown): { value: string | null } | { error: string } {
 	const text = typeof raw === "string" ? raw.trim() : "";
-	if (text.length > MAX_DESCRIPTION) return { error: "The description is limited to 10,000 characters." };
+	if (text.length > MAX_DESCRIPTION) return { error: t("store.the_description_is_limited_to_10") };
 	return { value: text || null };
 }
 
@@ -143,7 +160,8 @@ const slug = (text: string) =>
 function palette(v: any): Palette | undefined | null {
 	if (v === undefined) return undefined;
 	const p = { ground: color(v?.ground), tile: color(v?.tile), text: color(v?.text) };
-	return p.ground && p.tile && p.text ? (p as Palette) : null;
+	const desk = color(v?.desk);
+	return p.ground && p.tile && p.text ? ({ ...p, ...(desk ? { desk } : {}) } as Palette) : null;
 }
 
 // Copied from themeCss in web/src/core/theme.ts. Taken out until nothing is left to take: what a removal joins cannot form an address again.
@@ -153,7 +171,7 @@ function themeCss(css: string) {
 		.slice(0, 64 * 1024)
 		.replace(/@import[^;]*;?/gi, "")
 		.replace(/\t/g, " ");
-	for (let before = ""; before !== out; ) {
+	for (let before = ""; before !== out;) {
 		before = out;
 		out = out.replace(OUTSIDE, "");
 	}
@@ -162,17 +180,17 @@ function themeCss(css: string) {
 
 /** The cleaned theme, or a sentence saying what is wrong with it. */
 export function readTheme(raw: unknown): Theme | string {
-	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "This isn't a DashHub theme. Export one from Settings, Appearance in DashHub.";
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t("store.this_isnt_a_dashhub_theme_export");
 	const v = raw as any;
-	if (typeof v.dashhub_theme !== "number") return "This isn't a DashHub theme: the dashhub_theme field is missing.";
-	if (v.dashhub_theme > 1) return "This theme comes from a newer DashHub than the site knows.";
+	if (typeof v.dashhub_theme !== "number") return t("store.this_isnt_a_dashhub_theme_the");
+	if (v.dashhub_theme > 1) return t("store.this_theme_comes_from_a_newer");
 	const name = typeof v.name === "string" ? v.name.trim().slice(0, 40) : "";
 	const accent = color(v.accent);
-	if (!name) return "The theme has no name.";
-	if (!accent) return "The accent must be a color such as #6b1a22.";
+	if (!name) return t("store.the_theme_has_no_name");
+	if (!accent) return t("store.the_accent_must_be_a_color");
 	const dark = palette(v.dark),
 		light = palette(v.light);
-	if (dark === null || light === null) return "Each palette needs ground, tile and text colors such as #1a1314.";
+	if (dark === null || light === null) return t("store.each_palette_needs_ground_tile_and");
 	const look: Theme = { dashhub_theme: 1, id: typeof v.id === "string" && /^[a-z0-9-]{1,40}$/.test(v.id) ? v.id : slug(name), name, accent };
 	if (typeof v.author === "string" && v.author.trim()) look.author = v.author.trim().slice(0, 40);
 	const editor = color(v.editor);
@@ -184,10 +202,19 @@ export function readTheme(raw: unknown): Theme | string {
 	}
 	const radius = number(v.radius, 0, 28),
 		blur = number(v.blur, 0, 24),
-		opacity = number(v.opacity, 0.3, 1);
+		opacity = number(v.opacity, 0, 1);
 	if (radius !== undefined) look.radius = Math.round(radius);
 	if (blur) look.blur = Math.round(blur);
 	if (opacity !== undefined && opacity < 1) look.opacity = Math.round(opacity * 100) / 100;
+	if (v.nav === "slim") look.nav = "slim";
+	if (["show", "swipe", "button"].includes(v.bar)) look.bar = v.bar;
+	if (["left", "right", "top", "bottom"].includes(v.side)) look.side = v.side;
+	if (typeof v.dots === "boolean") look.dots = v.dots;
+	if (["left", "right", "top", "bottom"].includes(v.dotsAt)) look.dotsAt = v.dotsAt;
+	if (["x", "y"].includes(v.swipe)) look.swipe = v.swipe;
+	if (v.keys === "badge") look.keys = "badge";
+	if (v.exact === true) look.exact = true;
+	if (v.clear === true) look.clear = true;
 	// Same rule as the app: no @import, no escapes, and no address of another site.
 	const css = typeof v.css === "string" ? themeCss(v.css) : "";
 	if (css) look.css = css;
@@ -244,15 +271,14 @@ export function widgetFlags(widget: unknown): Flags {
 
 /** The widget as stored, or a sentence saying what is wrong with it. */
 export function readWidget(raw: unknown, bytes: number): Widget | string {
-	if (bytes > MAX_BYTES) return "A widget is 256 KB at most. Move big pictures out of it.";
-	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "This isn't a DashHub widget. In the editor, right-click a widget and copy its code.";
+	if (bytes > MAX_BYTES) return t("store.a_widget_is_256_kb_at");
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t("store.this_isnt_a_dashhub_widget_in");
 	const v = raw as any;
-	if (v.dashhub_widget !== 1) return typeof v.dashhub_widget === "number" ? "This widget comes from a newer DashHub than the site knows." : "This isn't a DashHub widget: the dashhub_widget field is missing.";
+	if (v.dashhub_widget !== 1) return typeof v.dashhub_widget === "number" ? t("store.this_widget_comes_from_a_newer") : t("store.this_isnt_a_dashhub_widget_the");
 	const w = v.widget;
-	if (!w || typeof w !== "object" || Array.isArray(w)) return "The widget field is missing.";
-	if (typeof w.type !== "string" || !w.type.trim() || w.type.length > 60) return "The widget has no type.";
-	if (v.needs !== undefined && (!Array.isArray(v.needs) || v.needs.some((n: unknown) => typeof n !== "string" || n.length > 60)))
-		return "needs must be a list of extension ids.";
+	if (!w || typeof w !== "object" || Array.isArray(w)) return t("store.the_widget_field_is_missing");
+	if (typeof w.type !== "string" || !w.type.trim() || w.type.length > 60) return t("store.the_widget_has_no_type");
+	if (v.needs !== undefined && (!Array.isArray(v.needs) || v.needs.some((n: unknown) => typeof n !== "string" || n.length > 60))) return t("store.needs_must_be_a_list_of");
 	const name = typeof v.name === "string" && v.name.trim() ? v.name.trim().slice(0, 60) : w.type;
 	return { ...v, dashhub_widget: 1, name, ...(v.needs ? { needs: [...new Set(v.needs as string[])].slice(0, 40) } : {}) };
 }
@@ -260,12 +286,12 @@ export function readWidget(raw: unknown, bytes: number): Widget | string {
 /** Reads pasted text as the given kind. */
 export function readShare(kind: Kind, text: string): { data: Theme | Widget; flags: Flags | null } | string {
 	const bytes = new TextEncoder().encode(text).length;
-	if (bytes > MAX_BYTES) return "The code is 256 KB at most.";
+	if (bytes > MAX_BYTES) return t("store.the_code_is_256_kb_at");
 	let raw: unknown;
 	try {
 		raw = JSON.parse(text);
 	} catch {
-		return "This isn't valid JSON. Copy the whole code, from the first { to the last }.";
+		return t("store.this_isnt_valid_json_copy_the");
 	}
 	if (kind === "theme") {
 		const theme = readTheme(raw);
@@ -281,7 +307,10 @@ const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : u
 export type Preview = ReturnType<typeof previewOf>;
 
 /** The few fields the app and the cards need to draw a thumbnail without the whole code. */
-export function previewOf(kind: Kind, data: unknown): {
+export function previewOf(
+	kind: Kind,
+	data: unknown
+): {
 	accent?: string;
 	dark?: Palette;
 	light?: Palette;

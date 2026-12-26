@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { t } from "../i18n";
 
 type Props = { children: string; language?: string };
 
@@ -24,17 +25,17 @@ export function DocCodeBlock({ children, language }: Props) {
 		<div className="doc-code">
 			<div className="doc-code-bar">
 				{language && <span className="doc-code-language">{language}</span>}
-				<button type="button" className="doc-code-copy" aria-label={status === "copied" ? "Copied code" : "Copy code"} onClick={copy}>
+				<button type="button" className="doc-code-copy" aria-label={status === "copied" ? t("common.copied_code") : t("common.copy_code")} onClick={copy}>
 					<Icon name={status === "copied" ? "check" : "copy"} size={16} />
-					{status === "copied" ? "Copied" : "Copy"}
+					{status === "copied" ? t("common.copied") : t("common.copy")}
 				</button>
 			</div>
-			<pre tabIndex={0} aria-label={language ? `${language} example` : "Code example"}>
+			<pre tabIndex={0} aria-label={language ? t("common.language_example", language) : t("common.code_example")}>
 				<code>{children}</code>
 			</pre>
 			<span className={status === "error" ? "doc-code-feedback" : "sr"} role="status">
-				{status === "copied" && "Code copied to clipboard."}
-				{status === "error" && "Could not copy. Select the code to copy it manually."}
+				{status === "copied" && t("common.code_copied_to_clipboard")}
+				{status === "error" && t("common.could_not_copy_select_the_code")}
 			</span>
 		</div>
 	);
