@@ -7,7 +7,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -279,6 +281,42 @@ def check_agent_conversation(page, data):
     assert history.evaluate("el => el.scrollHeight - el.scrollTop - el.clientHeight") > 40
     page.get_by_role("button", name="Close", exact=True).click()
     print("agents: message layout, Markdown and scrolling")
+
+
+def check_waiting_requests(page, base):
+    def post(path, sid, event, **more):
+        body = json.dumps({"session_id": sid, "cwd": f"C:/{sid}", "hook_event_name": event, "permission_mode": "auto", **more}).encode()
+        with urllib.request.urlopen(urllib.request.Request(f"{base}/p/agents/{path}", body, {"Content-Type": "application/json"}), timeout=60) as res:
+            return json.loads(res.read())
+
+    def blocked(sid):
+        post("claude", sid, "UserPromptSubmit", prompt="x")
+        post("claude", sid, "PermissionDenied", tool_name="Bash", tool_use_id="t", tool_input={"command": f"run {sid}"}, reason="[Rule]")
+        answer = threading.Thread(target=lambda: answers.update({sid: post("claude-reply", sid, "Stop")}), daemon=True)
+        answer.start()
+        return answer
+
+    # No request is allowed here: that would write in the real settings of Claude Code.
+    answers, card = {}, page.locator(".banner-approval")
+    first = blocked("first")
+    card.get_by_text("run first").wait_for()
+    second = blocked("second")
+    post("claude", "third", "UserPromptSubmit", prompt="x")
+    post("claude", "third", "Stop")
+    page.wait_for_function("Object.keys(window.DashHub.state.value.agents_approvals ?? {}).length === 2")
+    page.wait_for_timeout(700)
+    card.get_by_text("run first").wait_for()
+    card.get_by_role("button", name="Deny").click()
+    card.get_by_text("run second").wait_for()
+    card.get_by_role("button", name="Deny").click()
+    page.wait_for_timeout(700)
+    assert "second" not in answers, "a tap meant for the card before does not answer this one"
+    card.get_by_role("button", name="Deny").click()
+    page.locator(".banner.show:not(.banner-approval)").wait_for()
+    for thread in (first, second):
+        thread.join(10)
+    assert all("refused" in answers[sid]["reason"] for sid in ("first", "second")), answers
+    print("requests: one waits behind the other, and a finished session hides neither")
 
 
 def check_readouts(page):
@@ -748,6 +786,7 @@ def main():
                 print(f"hub: {pages.count()} pages")
                 check_agent_conversation(page, Path(tmp))
                 check_readouts(page)
+                check_waiting_requests(page, base)
                 check_hold_slider(page, base)
 
                 guessed = page.evaluate("""async () => {

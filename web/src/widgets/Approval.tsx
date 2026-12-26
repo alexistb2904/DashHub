@@ -190,9 +190,13 @@ function PlanReview({ request, disabled, send }: { request: Request; disabled: b
 	);
 }
 
+// One card can take the place of another under the finger: a tap meant for the first must not answer the second.
+const SETTLE = 500;
+
 export function Approval({ id, expanded = false }: { id: string; expanded?: boolean }) {
 	const request = requestFor(id);
 	const [busy, setBusy] = useState(false);
+	const [shown] = useState(Date.now);
 	const left = useLeft(request?.expires);
 	if (!request) {
 		const ended = state.value.agents_resolved?.[id] as Resolved | undefined;
@@ -211,7 +215,7 @@ export function Approval({ id, expanded = false }: { id: string; expanded?: bool
 	const hasMore = !expanded && !viewOnly && (needsDetail || visible.length < request.options.length);
 
 	async function send(choice: string, extra: object = {}) {
-		if (disabled) return;
+		if (disabled || Date.now() - shown < SETTLE) return;
 		setBusy(true);
 		try {
 			await api("POST", "/p/agents/decide", { id, choice, ...extra });

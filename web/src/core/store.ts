@@ -241,6 +241,7 @@ export const live = {
 export const plugins = signal<PluginInfo[]>([]);
 export const online = signal(false);
 export const banner = signal<Notif | null>(null);
+const queued: Notif[] = [];
 export const toast = signal<string | null>(null);
 export type ToastAction = { label: string; run: () => void };
 export const toastActions = signal<ToastAction[]>([]);
@@ -307,6 +308,18 @@ addEventListener("resize", () => {
 	viewport.value = [innerWidth, innerHeight];
 });
 export const sheet = signal<Sheet | null>(null);
+const QUEUED_FOR = 60;
+const waiting = (id?: string) => Boolean(id && state.value.agents_approvals?.[id]);
+const answering = () => waiting(banner.value?.approval_id) || waiting(sheet.value?.props.id);
+effect(() => {
+	const id = banner.value?.approval_id;
+	if (id && state.value.agents_resolved?.[id]) banner.value = null;
+	if (banner.value || answering() || !queued.length) return;
+	const fresh = queued.splice(0).filter((n) => (n.approval_id ? waiting(n.approval_id) : Date.now() / 1000 - n.time < QUEUED_FOR));
+	const next = fresh.find((n) => n.approval_id) ?? fresh[0];
+	queued.push(...fresh.filter((n) => n !== next));
+	if (next) banner.value = next;
+});
 export const ambient = signal<string | null>(null);
 /** What this screen may do: the PC itself is "admin", a Cast device or allowed device "control" or "view". */
 export const access = signal<"admin" | "control" | "view">("control");
@@ -825,7 +838,12 @@ function listen(sounds: boolean) {
 		for (const [key, g] of guesses) if (!same(at(real, g.path), g.was)) guesses.delete(key);
 		show();
 	});
-	source.addEventListener("notify", (e) => (banner.value = JSON.parse((e as MessageEvent).data)));
+	source.addEventListener("notify", (e) => {
+		const next: Notif = JSON.parse((e as MessageEvent).data);
+		// A request that waits for an answer keeps the screen, here or in its sheet. What comes meanwhile is shown after it.
+		if (answering()) queued.push({ ...next, time: Date.now() / 1000 });
+		else banner.value = next;
+	});
 	source.addEventListener("client", (e) => {
 		if (editing.value) return;
 		obey(JSON.parse((e as MessageEvent).data));
