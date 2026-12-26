@@ -1,4 +1,5 @@
 import asyncio
+import importlib.util
 import json
 import os
 import struct
@@ -11,6 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_follow import Bulbs, Host, Keyboard, fails, keep_polling, lights, started, until  # noqa: E402
 
 ambient, correct, lepro = (sys.modules[f"lights_plugin.{name}"] for name in ("ambient", "correct", "lepro"))
+if not importlib.util.find_spec("bleak"):
+    # Not installed on a Mac, where the strip is a fake all the same.
+    sys.modules["bleak"] = sys.modules["bleak.exc"] = SimpleNamespace(BleakError=OSError)
 MAC = "02:00:00:12:34:56"
 RED, GREEN, BLUE, BLACK = (255, 0, 0), (0, 255, 60), (0, 0, 255), (0, 0, 0)
 
