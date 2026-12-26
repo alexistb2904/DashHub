@@ -4,7 +4,7 @@ import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { restartAndOpen } from "../core/server";
 import { api, say, state } from "../core/store";
-import { Markdown } from "../widgets/Approval";
+import { Markdown } from "../widgets/Markdown";
 import { Logo } from "./Market";
 import { updateSharedTheme } from "./Themes";
 import { Modal } from "./ui";

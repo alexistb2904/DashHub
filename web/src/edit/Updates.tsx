@@ -3,7 +3,7 @@ import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Logo } from "../core/logo";
 import { api, say } from "../core/store";
-import { Markdown } from "../widgets/Approval";
+import { Markdown } from "../widgets/Markdown";
 import { Switch } from "./ui";
 
 const ENDPOINT = "/api/admin/updates";

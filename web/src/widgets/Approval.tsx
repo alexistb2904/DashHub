@@ -1,8 +1,8 @@
-import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { TextField } from "../core/keyboard";
 import { access, api, banner, editing, now, online, openSheet, say, live as state } from "../core/store";
+import { Line, Markdown } from "./Markdown";
 
 type Choice = { id: string; label: string; scope?: string };
 type Question = { question: string; header: string; options: { label: string; description: string }[]; multiSelect: boolean };
@@ -73,58 +73,6 @@ function ApprovalSheet({ id }: { id: string }) {
 	);
 }
 
-function inline(text: string, links = false): ComponentChildren[] {
-	return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g).map((part, i) => {
-		if (part.startsWith("`") && part.endsWith("`") && part.length > 1) return <code key={i}>{part.slice(1, -1)}</code>;
-		if (part.startsWith("**") && part.endsWith("**") && part.length > 3) return <strong key={i}>{inline(part.slice(2, -2), links)}</strong>;
-		const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
-		if (link)
-			return links ? (
-				<a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
-					{link[1]}
-				</a>
-			) : (
-				link[1]
-			);
-		return part;
-	});
-}
-
-/** Small markdown subset for plans. Builds elements, never HTML, so nothing in the plan can run. */
-export function Markdown({ text, links }: { text: string; links?: boolean }) {
-	const out: ComponentChildren[] = [];
-	const lines = text.replace(/\r/g, "").split("\n");
-	for (let i = 0; i < lines.length; i++) {
-		const line = lines[i];
-		if (line.startsWith("```")) {
-			const code: string[] = [];
-			while (++i < lines.length && !lines[i].startsWith("```")) code.push(lines[i]);
-			out.push(
-				<pre key={i} dir="ltr">
-					{code.join("\n")}
-				</pre>
-			);
-		} else if (/^#{1,6}\s/.test(line)) {
-			out.push(
-				<p key={i} class={`md-h md-h${line.match(/^#+/)![0].length}`}>
-					{inline(line.replace(/^#+\s*/, ""), links)}
-				</p>
-			);
-		} else if (/^\s*([-*+]|\d+[.)])\s/.test(line)) {
-			const ordered = /^\s*\d/.test(line);
-			const items: ComponentChildren[] = [];
-			for (; i < lines.length && /^\s*([-*+]|\d+[.)])\s/.test(lines[i]); i++) {
-				items.push(<li key={i}>{inline(lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ""), links)}</li>);
-			}
-			i--;
-			out.push(ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>);
-		} else if (line.trim()) {
-			out.push(<p key={i}>{inline(line, links)}</p>);
-		}
-	}
-	return <div class="md">{out}</div>;
-}
-
 function QuestionForm({ request, disabled, send }: { request: Request; disabled: boolean; send: (choice: string, extra?: object) => void }) {
 	const questions = request.questions ?? [];
 	const [picked, setPicked] = useState<Picked>({});
@@ -147,7 +95,9 @@ function QuestionForm({ request, disabled, send }: { request: Request; disabled:
 				<fieldset key={q.question} class="ask-q">
 					<legend>
 						{q.header && <span class="ask-chip">{q.header}</span>}
-						<span class="ask-text">{q.question}</span>
+						<span class="ask-text">
+							<Line text={q.question} />
+						</span>
 					</legend>
 					{q.options.map((o) => (
 						<label key={o.label} class="ask-option">
@@ -160,7 +110,11 @@ function QuestionForm({ request, disabled, send }: { request: Request; disabled:
 							/>
 							<span>
 								<b>{o.label}</b>
-								{o.description && <small>{o.description}</small>}
+								{o.description && (
+									<small>
+										<Line text={o.description} />
+									</small>
+								)}
 							</span>
 						</label>
 					))}
