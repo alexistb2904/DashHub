@@ -458,6 +458,10 @@ class Desktop:
                 self.facts_seen.pop(next(iter(self.facts_seen)))
         return self.facts_seen[uri]
 
+    async def bpm(self, uri):
+        found = await self.facts(uri, SONG_FIELDS)
+        return float((found or {}).get("meta", {}).get("bpm") or 0)
+
     async def taste(self):
         body = await self.cli("taste")
         artists = [u for u in body.get("artist_uris") or [] if isinstance(u, str) and u.startswith("spotify:artist:")][:8]

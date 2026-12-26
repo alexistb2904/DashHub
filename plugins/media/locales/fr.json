@@ -12,7 +12,7 @@
   "media.word_by_word_lyrics_when_available": "Paroles mot par mot quand elles existent",
   "media.whole_line_without_word_timing": "Afficher la ligne entière quand une chanson n'a pas de minutage par mot",
   "media.whole_line_help": "Sans cette option, DashHub devine le moment de chaque mot d'après la longueur de la ligne. Avec elle, une ligne sans minutage par mot apparaît d'un seul coup, dans tous les styles de paroles. Les chansons minutées mot par mot gardent leur animation.",
-  "media.only_the_title_and_artist_are": "Seuls le titre et l'artiste sont envoyés à LRCLIB, Unison, lrc.red et lrcmux, et seulement quand un écran affiche les paroles.",
+  "media.only_the_title_and_artist_are": "Seuls le titre et l'artiste sont envoyés à LRCLIB, Unison, lrc.red, ReccoBeats, iTunes et lrcmux, et seulement quand un écran affiche les paroles.",
   "media.now_playing_any_app": "Lecture en cours (toutes les applis)",
   "media.lyrics_text": "Paroles",
   "media.next_text": "Suivant",

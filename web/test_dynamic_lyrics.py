@@ -112,20 +112,20 @@ def run():
                 stage.locator('.dy-lane[data-voice="back"] .dy-label', has_text="higher").wait_for(state="hidden")
                 assert stage.locator(".dy-meter").count() == 0
                 lanes = stage.locator(".dy-lane:not([hidden])")
-                positions = lanes.evaluate_all("lanes => lanes.map(lane => getComputedStyle(lane).transform)")
+                positions = lanes.evaluate_all("lanes => lanes.map(lane => { const { e, f } = new DOMMatrix(getComputedStyle(lane).transform); return [e, f].map(Math.round); })")
                 initial_stretch = stage.locator(".dy-main .dy-word", has=page.locator(".dy-label", has_text="alive")).evaluate(
                     "(el) => new DOMMatrix(getComputedStyle(el).transform).a")
                 media(page, 3.10)
                 stretch = stage.locator(".dy-main .dy-word", has=page.locator(".dy-label", has_text="alive")).evaluate(
                     "(el) => new DOMMatrix(getComputedStyle(el).transform).a")
                 assert stretch > initial_stretch, (initial_stretch, stretch)
-                assert lanes.evaluate_all("lanes => lanes.map(lane => getComputedStyle(lane).transform)") == positions
-                font = stage.locator(".dy-main").evaluate("(el) => el.style.fontSize")
+                assert lanes.evaluate_all("lanes => lanes.map(lane => { const { e, f } = new DOMMatrix(getComputedStyle(lane).transform); return [e, f].map(Math.round); })") == positions
+                font = stage.locator(".dy-main:not([hidden])").evaluate("(el) => el.style.fontSize")
                 media(page, 1.3)
                 stage.locator('.dy-lane[data-voice="back"]:not([hidden])').wait_for(state="hidden")
                 stage.locator(".dy-main .dy-label", has_text="We").wait_for()
                 stage.locator(".dy-main .dy-label", has_text="alive").wait_for(state="hidden")
-                assert stage.locator(".dy-main").evaluate("(el) => el.style.fontSize") == font
+                assert stage.locator(".dy-main:not([hidden])").evaluate("(el) => el.style.fontSize") == font
                 media(page, 1.3, True)
                 stage.locator(".dy-main .dy-label", has_text="alive").wait_for()
                 media(page, 2.05)
@@ -141,6 +141,26 @@ def run():
                     assert credit.evaluate("(el) => parseFloat(getComputedStyle(el).fontSize)") <= 10, style
                 if path := os.environ.get("DASHHUB_TEST_LYRICS_SHOT"):
                     page.screenshot(path=path)
+
+                tile, light = page.locator('[data-id="words"]').bounding_box(), stage.bounding_box()
+                assert abs(tile["y"] + tile["height"] - light["y"] - light["height"]) <= 3, f"the background stops above the credit: {light} in {tile}"
+
+                clipped = page.locator('[data-id="player"]').evaluate("""tile => {
+                    const found = [], player = tile.querySelector('.mp'), before = [tile.style.cssText, player.className];
+                    for (const design of ['ambient', 'vinyl', 'classic', 'sleeve', 'ring', 'cassette', 'polaroid', 'poster', 'ticket'])
+                        for (const [width, height] of [[320, 200], [540, 262], [640, 284], [900, 330], [640, 460]]) {
+                            tile.style.cssText = before[0] + `;position:fixed!important;width:${width}px!important;height:${height}px!important`;
+                            player.className = before[1].replace(/\\bd-\\w+/, 'd-' + design);
+                            const row = player.querySelector('.mp-ctrl').getBoundingClientRect();
+                            for (const button of player.querySelectorAll('.mp-btn')) {
+                                const box = button.getBoundingClientRect();
+                                if (box.height && (box.top < row.top - 1 || box.bottom > row.bottom + 1)) found.push([design, width, height]);
+                            }
+                        }
+                    [tile.style.cssText, player.className] = before;
+                    return found;
+                }""")
+                assert not clipped, f"player buttons cut: {clipped}"
 
                 media(page, 3.72)
                 stage.locator(".dy-main .dy-label", has_text="Into").wait_for()
@@ -163,12 +183,48 @@ def run():
                 page.keyboard.press("Escape")
                 page.locator(".sheet.show").wait_for(state="hidden")
 
+                # A badge or tabs that an extension adds to the full-screen player leave the lyrics their half.
+                for kind in ("spotify", "deezer", "applemusic"):
+                    page.evaluate("""kind => {
+                        const { state, now, html, openSheet, widgetFor } = window.DashHub;
+                        const Player = widgetFor(`${kind}.player`);
+                        state.value = { ...state.value, [kind]: { connected: true, track: "Voices", artist: "Fixture", pos: 2.05, dur: 300, at: now(), playing: false, can: ["seek"] } };
+                        openSheet(({ w }) => html`<${Player} w=${w} />`, { w: { type: `${kind}.player`, style: "dynamic" } });
+                    }""", kind)
+                    page.locator(".sheet.show .mp-artbtn").evaluate("button => button.click()")
+                    page.locator(".sheet.show .dy-main .dy-label", has_text="alive").wait_for()
+                    room = page.locator(".sheet.show .dy-stage").bounding_box()
+                    assert room["height"] > 400 and room["width"] > 400, f"{kind}: the lyrics are left {room}"
+                    page.keyboard.press("Escape")
+                    page.locator(".sheet.show").wait_for(state="hidden")
+
+                faintest = stage.evaluate("""async stage => {
+                    const { state, now } = window.DashHub;
+                    const sung = [...stage.querySelectorAll('.dy-main .dy-word[data-phase="2"]')];
+                    state.value = { ...state.value, media: { ...state.value.media, playing: true, at: now() } };
+                    let faintest = sung.length ? 1 : 0;
+                    for (let i = 0; i < 8; i++) {
+                        await new Promise(resolve => setTimeout(resolve, 10));
+                        for (const word of sung) faintest = Math.min(faintest, +getComputedStyle(word).opacity);
+                    }
+                    return faintest;
+                }""")
+                assert faintest > 0.99, f"words already sung came in again when the song resumed: opacity {faintest}"
                 media(page, 2.05, True)
+                hidden = stage.evaluate("""async stage => {
+                    const { state, now } = window.DashHub;
+                    const shown = () => stage.querySelectorAll('.dy-main .dy-word:not([data-phase="0"])').length;
+                    const before = shown(), media = state.value.media;
+                    state.value = { ...state.value, media: { ...media, pos: media.pos + now() - media.at - .25, at: now() } };
+                    await new Promise(resolve => setTimeout(resolve, 60));
+                    return before - shown();
+                }""")
+                assert hidden <= 0, "a small correction of the position hid words already sung"
                 page.wait_for_function("() => window.dynamicStreams.size === 1")
                 page.evaluate("""() => {
                     for (const stream of window.dynamicStreams) for (let i = 0; i < 12; i++) {
                         stream.dispatchEvent(new MessageEvent('audio', {data: JSON.stringify(
-                            ['Voices|Fixture', window.DashHub.now() + i * .125, -10, 96, 95, 55, 32, 90, 90, 91, 220, 82, 16, 77])}));
+                            ['Voices|Fixture', window.DashHub.now() + i * .125, -10, 96, 95, 55, 32, 90, 90, 91, 220, 82, 16, 77, 0, 0, 500, 0])}));
                     }
                 }""")
                 page.wait_for_function("() => document.querySelector('.dy-stage').dataset.mood === 'burst'")
@@ -251,7 +307,7 @@ def run():
                         const words = [...stage.querySelectorAll('.dy-main .dy-word:not([data-phase="0"]) .dy-label')];
                         for (let j = 1; j < words.length; j++) {
                             const left = words[j - 1].getBoundingClientRect(), right = words[j].getBoundingClientRect();
-                            if (Math.min(left.bottom, right.bottom) - Math.max(left.top, right.top) > 2)
+                            if (words[j - 1].closest('.dy-row, .dy-part') === words[j].closest('.dy-row, .dy-part'))
                                 minimum = Math.min(minimum, right.left - left.right);
                         }
                     }
@@ -287,7 +343,7 @@ def run():
                     return { passes, audio: [audio.start, pickAccent(audio.words[0].seed, 'strong')],
                         ending: [last.end, last.words[0].effect] };
                 }""", lyrics["data"])
-                for effect in ("outline", "stamp", "cut", "stack", "hollow", "fold", "duotone", "cut"):
+                for effect in ("outline", "stamp", "cut", "stack", "hollow", "fold", "duotone", "neon", "glitch", "cut"):
                     at, end = accents["passes"][effect]
                     media(page, at + .08, False, "Accents")
                     word = stage.locator(f'.dy-main .dy-word[data-effect="{effect}"]', has_text="Tonight")
@@ -298,9 +354,11 @@ def run():
                       const echo = word.querySelector('.dy-echo');
                       return {
                         outline: !echo.hidden && getComputedStyle(echo).webkitTextStrokeWidth !== '0px',
+                        neon: label.textShadow.split('rgb').length > 2 && label.textShadow.includes(' 0px 0px '),
+                        glitch: !echo.hidden && getComputedStyle(echo).zIndex === '-1',
                         stamp: getComputedStyle(word, '::before').content !== 'none',
                         cut: !echo.hidden && label.clipPath !== 'none' && getComputedStyle(echo).clipPath !== 'none',
-                        stack: label.textShadow !== 'none',
+                        stack: label.textShadow !== 'none' && !label.textShadow.includes(' 0px 0px '),
                         hollow: label.webkitTextStrokeWidth !== '0px',
                         fold: label.transform.startsWith('matrix3d'),
                         duotone: label.backgroundImage.startsWith('linear-gradient'),
@@ -325,7 +383,7 @@ def run():
                     const stamp = window.DashHub.now();
                     for (const stream of window.dynamicStreams) for (let i = 0; i < 7; i++) {
                         stream.dispatchEvent(new MessageEvent('audio', {data: JSON.stringify(
-                            ['Audio accents|Fixture', stamp + i * .125, -10, 98, 90, 55, 32, 90, 90, 95, 220, 82, 16, 77])}));
+                            ['Audio accents|Fixture', stamp + i * .125, -10, 98, 90, 55, 32, 90, 90, 95, 220, 82, 16, 77, 0, 0, 0, 0])}));
                     }
                 }""")
                 word = stage.locator(f'.dy-main .dy-word[data-effect="{expected}"]', has_text="Tonight")
@@ -334,7 +392,7 @@ def run():
                     const stamp = window.DashHub.now() + .04;
                     for (const stream of window.dynamicStreams) for (let i = 0; i < 6; i++) {
                         stream.dispatchEvent(new MessageEvent('audio', {data: JSON.stringify(
-                            ['Audio accents|Fixture', stamp + i * .125, -34, 20, 20, 52, 23, 3, 6, 20, 0, 0, 0, 0])}));
+                            ['Audio accents|Fixture', stamp + i * .125, -34, 20, 20, 52, 23, 3, 6, 20, 0, 0, 0, 0, 0, 0, 0, 0])}));
                     }
                 }""")
                 stage.locator("xpath=self::*[@data-mood='hush']").wait_for()
@@ -410,7 +468,7 @@ def run():
                 keep_media(page, "document.querySelector('.ed-inner .dy-stage')", 2.05)
                 page.locator(".ed-inner .dy-stage").wait_for()
                 assert not errors, errors
-                print("Dynamic lyrics: seven word effects, audio-weighted choice and seek, timed reveals, splits, TTML and parenthetical voices, legacy modes, editor")
+                print("Dynamic lyrics: nine word effects, audio-weighted choice and seek, timed reveals, splits, TTML and parenthetical voices, legacy modes, editor")
         finally:
             server.terminate()
             server.communicate(timeout=10)

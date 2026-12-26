@@ -536,6 +536,7 @@ player.register("radio.player", {
 | `details(m, w)`   | Optional. A short line under the artist, such as the album or what plays next.                                                                                       |
 | `panels(m, w)`    | Optional. Tabs beside the lyrics in the full-screen player: a list of `{ id, label, icon, render }`.                                                                 |
 | `badge`           | Optional. A component drawn over the player, also while nothing plays and in full screen, with `{ w, m }`. For a status such as an exhausted quota. New after 0.3.6. |
+| `empty(w)`        | Optional. What to draw in place of "Nothing playing", such as a button that connects the app. Return `null` for the usual text. New after 0.5.1.                     |
 
 `m.can`, when the source sets it, turns off buttons: `{ prev: false }` disables previous, `{ seek: false }` hides the progress bar. These keys are new after 0.3.6.
 
