@@ -72,7 +72,7 @@ assert tools.describe("Edit", {"file_path": "C:\\p\\web\\a.js"}, "C:/p")[0] == "
 assert tools.describe("mcp__claude_ai_Docs__read", {"path": "x"})[:2] == ("MCP: Claude Ai Docs read", "x")
 assert tools.describe("TodoWrite", {"todos": [{"status": "completed"}, {"status": "in_progress", "content": "B"}]})[:2] == ("1/2 done", "B")
 assert tools.describe("apply_patch", "*** Begin Patch\n*** Update File: a.py\n*** Update File: b.py\n*** End Patch")[0] == "Edits 2 files"
-assert tools.describe("WebFetch", {"url": "https://x.org/a"})[0] == "x.org" and tools.describe("view_image", {}) is None
+assert tools.describe("WebFetch", {"url": "https://x.org/a"})[0] == "x.org" and tools.describe("view_image", {"path": "C:/a/b.png"}, "C:/a")[0] == "Reads b.png"
 assert tools.describe("powershell", {"command": "dir"})[0] == "dir" and tools.describe("read_file", {"absolute_path": "/a/b.c"})[0] == "Reads b.c"
 cell = lambda body: f"const r = await Promise.allSettled([{body}]);\ntext(JSON.stringify(r));"
 assert tools.describe("exec", cell('tools.write_stdin({session_id: 1}), tools.exec_command({cmd:"npm test", yield_time_ms: 1000})'))[:3:2] == ("npm test", "terminal")

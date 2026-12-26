@@ -10,7 +10,7 @@ from . import edits
 LOCALES = Path(__file__).parent / "locales"
 ALIASES = {
     "bash": "Bash", "shell": "Bash", "powershell": "Bash", "run_shell_command": "Bash", "exec_command": "Bash",
-    "local_shell": "Bash", "local_shell_call": "Bash", "read_file": "Read", "view": "Read", "read": "Read",
+    "local_shell": "Bash", "local_shell_call": "Bash", "read_file": "Read", "view": "Read", "read": "Read", "view_image": "Read",
     "write_file": "Write", "write": "Write", "create": "Write", "edit": "Edit", "replace": "Edit", "apply_diff": "Edit",
     "str_replace_editor": "Edit", "str_replace_based_edit_tool": "Edit", "multiedit": "MultiEdit", "grep": "Grep",
     "rg": "Grep", "search_code": "Grep", "grep_search": "Grep", "search_file_content": "Grep", "glob": "Glob",
@@ -19,7 +19,7 @@ ALIASES = {
     "todowrite": "TodoWrite", "update_plan": "TodoWrite", "task": "Task", "skill": "Skill", "use_mcp_tool": "MCP",
     "web__run": "WebSearch",
 }
-HIDDEN = {"write_stdin", "view_image"}
+HIDDEN = {"write_stdin"}
 CODE_CALL = re.compile(r"\btools\.(\w+)\s*\(")
 CODE_ARG = re.compile(r"""\b(cmd|command|q|query|url|path)["']?\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)""")
 WRAPPERS = re.compile(r"^(?:(?:/usr)?/bin/)?(?:ba|z)?sh\s+-l?c\s+|^(?:pwsh|powershell)(?:\.exe)?\s+(?:-NoProfile\s+)?-Command\s+", re.I)

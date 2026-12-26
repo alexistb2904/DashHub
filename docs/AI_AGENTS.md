@@ -89,6 +89,10 @@ Turn on **Cursor approvals** to allow or deny Cursor's shell and MCP commands fr
 
 On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain** to read quotas from there too. macOS may ask once.
 
+## Pictures in a conversation
+
+For Claude Code and Codex, the conversation shows the pictures the agent read, the ones you sent it, and the ones on this PC that its answers name. Tap one to see it in full, then tap it again for its real size. DashHub doesn't load pictures from the web. In WSL, only the pictures saved in the conversation show.
+
 ## Session details and pace
 
 The **Details** view of a session shows the model, tokens in and out, cache use, the last turn's length and the last tool. Session rows show when an agent is reading, searching or running tests, and whether the last test run passed.

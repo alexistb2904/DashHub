@@ -23,7 +23,7 @@ from dashhub.paths import read_json, write_json
 from collections import Counter, OrderedDict
 
 from dashhub.xdg import clean_env
-from . import accounts, approvals, chats, codex_app, conversation, edits, pace, ponytail, quotas, sources, tools, workflows
+from . import accounts, approvals, chats, codex_app, conversation, edits, pace, pictures, ponytail, quotas, sources, tools, workflows
 from .approval_hook import APPROVERS, TEST_COMMAND
 from .approval_hook import changes as relay_changes
 from .approval_hook import normalize as relay_normalize
@@ -368,7 +368,7 @@ class Agents(Plugin):
 
     def routes(self):
         return [("POST", "statusline", self.claude_statusline), ("POST", "decide", self.decide),
-                ("GET", "diff", self.diff), ("GET", "subagent", self.subagent), ("GET", "conversation", self.conversation), ("POST", "dismiss", self.dismiss),
+                ("GET", "diff", self.diff), ("GET", "subagent", self.subagent), ("GET", "conversation", self.conversation), ("GET", "picture", self.picture), ("POST", "dismiss", self.dismiss),
                 ("GET", "git", self.git),
                 ("GET", "codex-limits", self.codex_limits), ("POST", "codex-reset", self.codex_reset),
                 *[("POST", agent, self.agent_hook) for agent in AGENTS], ("POST", "claude-reply", self.reply_hook),
@@ -721,7 +721,8 @@ class Agents(Plugin):
         if not path:
             raise web.HTTPNotFound()
         try:
-            text = await asyncio.to_thread(conversation.answer, path, self.sessions.get(key, {}).get("cwd", ""))
+            text = await asyncio.to_thread(conversation.answer, path, self.sessions.get(key, {}).get("cwd", ""), False,
+                                           not self.sessions.get(key, {}).get("machine"))
         except OSError:
             raise web.HTTPNotFound()
         return web.json_response(text=text)
@@ -743,13 +744,33 @@ class Agents(Plugin):
             elif key[0] == "gemini":
                 found = await asyncio.to_thread(chats.gemini, path, cwd)
             else:
-                return web.json_response(text=await asyncio.to_thread(conversation.answer, path, cwd, True))
+                return web.json_response(text=await asyncio.to_thread(conversation.answer, path, cwd, True, not session.get("machine")))
             if found is None:
                 raise web.HTTPNotFound()
             messages, cut = conversation.shape(found)
         except (OSError, sqlite3.Error):
             raise web.HTTPNotFound()
         return web.json_response({"messages": messages, "cut": cut})
+
+    async def picture(self, req):
+        _private(req)
+        if req.get("commands") is False:
+            raise web.HTTPForbidden()
+        q = req.query
+        key = (q.get("agent", ""), q.get("id", ""))
+        session = self.sessions.get(key)
+        path = self.sub_files.get((*key, q["sub"])) if q.get("sub") else self.transcripts.get(key)
+        if not session or not path or key[0] in ("opencode", "copilot", "gemini"):
+            raise web.HTTPNotFound()
+        try:
+            found = await asyncio.to_thread(pictures.load, path, q.get("ref", ""), session.get("cwd", ""), not session.get("machine"),
+                                            q.get("small") == "1")
+        except OSError:
+            found = None
+        if not found:
+            raise web.HTTPNotFound()
+        return web.Response(body=found[0], content_type=found[1],
+                            headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"})
 
     async def diff(self, req):
         _private(req)

@@ -281,7 +281,54 @@ function Ask({ m }) {
 
 const prose = (text) => Markdown ? html`<${Markdown} text=${text || ""} links />` : text;
 
-function Messages({ talk }) {
+const picture = (from, p, small) => `/p/agents/picture?${new URLSearchParams({ ...from, ref: p.ref, ...(small ? { small: 1 } : {}) })}`;
+
+function Pictures({ list, from }) {
+  const [open, setOpen] = hooks.useState(null);
+  const [full, setFull] = hooks.useState(false);
+  const [lost, setLost] = hooks.useState({});
+  const strip = hooks.useRef(null), viewer = hooks.useRef(null);
+  hooks.useEffect(() => { if (open !== null) viewer.current?.focus({ preventScroll: true }); }, [open === null]);
+  if (!list?.length || !from) return null;
+  const show = (i) => { setFull(false); setOpen(i); };
+  const close = () => {
+    const from = open;
+    show(null);
+    setTimeout(() => strip.current?.children[from]?.focus({ preventScroll: true }));
+  };
+  const onKey = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.key !== "Escape" && !step) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!step) close();
+    else if (list[open + step]) show(open + step);
+  };
+  const p = list[open];
+  return html`
+    <div class="as-pics" ref=${strip}>
+      ${list.map((x, i) => html`
+        <button key=${x.ref} hidden=${lost[x.ref]} aria-label=${x.name || t("agents.picture")} onClick=${() => show(i)}>
+          <img src=${picture(from, x, true)} alt="" loading="lazy" onError=${() => setLost((old) => ({ ...old, [x.ref]: true }))} />
+        </button>`)}
+    </div>
+    ${p && html`
+      <div class="as-viewer" role="dialog" aria-modal="true" aria-label=${p.name || t("agents.picture")} tabindex="-1" ref=${viewer} onKeyDown=${onKey}>
+        <div class="as-viewer-bar">
+          <button aria-label=${t("agents.back_to_conversation")} onClick=${close}><${Icon} name="x" size=${22} /></button>
+          <span>${p.name || t("agents.picture")}</span>
+          ${list.length > 1 && html`
+            <button disabled=${!open} aria-label=${t("agents.previous_picture")} onClick=${() => show(open - 1)}><${Icon} name="chevron-left" size=${22} /></button>
+            <small>${open + 1}/${list.length}</small>
+            <button disabled=${open === list.length - 1} aria-label=${t("agents.next_picture")} onClick=${() => show(open + 1)}><${Icon} name="chevron-right" size=${22} /></button>`}
+        </div>
+        <div class=${`as-viewer-pic${full ? " full" : ""}`}>
+          <img key=${p.ref} src=${picture(from, p)} alt=${p.name || t("agents.picture")} onClick=${() => setFull(!full)} />
+        </div>
+      </div>`}`;
+}
+
+function Messages({ talk, from }) {
   const list = hooks.useRef(null);
   const follow = hooks.useRef(true);
   hooks.useLayoutEffect(() => {
@@ -306,6 +353,7 @@ function Messages({ talk }) {
             ${command(m.text) !== m.text && html`<p class="as-talk-out">${m.text}</p>`}
             <p class="as-talk-out">${m.result || (m.state === "running" ? t("agents.running") : t("agents.no_output"))}</p>
           </details>
+          <${Pictures} list=${m.pictures} from=${from} />
         </li>`
         : m.role === "result" ? html`<li key=${i} class=${`result${m.error ? " error" : ""}`}>${m.text || t("agents.no_output")}</li>`
         : m.role === "thinking" ? html`
@@ -317,6 +365,7 @@ function Messages({ talk }) {
               <ul>${m.items.map((x, j) => html`<li key=${j}>${x.icon && html`<${Icon} name=${x.icon} size=${16} />`}<span>${x.text}</span>${x.sub && html`<small>${x.sub}</small>`}</li>`)}
                 ${m.n > m.items.length && html`<li class="more">${t("agents.and_n_more", { n: m.n - m.items.length })}</li>`}</ul>
             </details>
+            <${Pictures} list=${m.pictures} from=${from} />
           </li>`
         : m.role === "compact" ? html`
           <li key=${i} class="compact"><span>${t(m.trigger === "manual" ? "agents.compacted_manual" : "agents.compacted_auto", { before: kilo(m.before), after: kilo(m.after) })}</span></li>`
@@ -324,7 +373,7 @@ function Messages({ talk }) {
         : m.role === "plan" ? html`
           <li key=${i} class="plan"><details open=${i === talk.messages.length - 1}><summary>${t("agents.plan")}<${Icon} name="chevron-down" size=${16} /></summary>${prose(m.text)}</details></li>`
         : html`<li key=${i} class=${`${m.role}${m.role === "assistant" ? (m.final ? " as-talk-final" : " as-talk-note") : ""}`}>
-            ${m.relay && html`<span class="relay"><${Icon} name="bot" size=${14} />${t("agents.started_by", { who: m.relay })}</span>`}${prose(m.text)}</li>`)}
+            ${m.relay && html`<span class="relay"><${Icon} name="bot" size=${14} />${t("agents.started_by", { who: m.relay })}</span>`}${m.text && prose(m.text)}<${Pictures} list=${m.pictures} from=${from} /></li>`)}
     </ol>`, [talk]);
 }
 
@@ -333,7 +382,7 @@ function Conversation({ s, talk }) {
     <section class="as-convo" aria-label=${t("agents.conversation")}>
       ${talk === undefined ? html`<p class="as-note">${t("agents.loading")}</p>`
         : !talk?.messages?.length ? html`<p class="as-note">${t("agents.nothing_to_read_in_this_conversation")}</p>`
-        : html`<${Messages} talk=${talk} />`}
+        : html`<${Messages} talk=${talk} from=${{ agent: s.agent, id: s.id }} />`}
       ${s.compacting && html`<p class="as-compacting" role="status"><span class="as-dot working" />${t(s.compacting.trigger === "manual" ? "agents.compacting_manual" : "agents.compacting_auto")}</p>`}
     </section>`;
 }
@@ -467,7 +516,7 @@ function AgentPane({ s, id, x, readable, onBack }) {
             <p class="as-quiet">${read ? t("agents.nothing_to_read_in_this_conversation") : t(SUB_TEXT[x.status])}</p>
           </div>`
           : talk === undefined ? html`<p class="as-note">${t("agents.loading")}</p>`
-          : html`<${Messages} talk=${talk} />`}
+          : html`<${Messages} talk=${talk} from=${{ agent: s.agent, id: s.id, sub: id }} />`}
       </div>
     </section>`;
 }
@@ -605,14 +654,15 @@ function Now({ s }) {
 function lastWords(talk) {
   const messages = talk?.messages ?? [];
   const from = messages.map((m) => m.role).lastIndexOf("user");
-  return { you: messages[from]?.text, said: messages.slice(from + 1).filter((m) => m.role === "assistant").at(-1)?.text };
+  return { you: messages[from]?.text, last: messages.slice(from + 1).filter((m) => m.role === "assistant").at(-1) };
 }
 
 function Overview({ s, talk, files, log, asking, go }) {
   const flows = flowsOf(s, true);
   const subs = subsOf(s).map(([, x]) => x).filter((x) => x.status === "working");
   const reply = state.value.agents_approvals?.[s.approvals?.[0]]?.reply;
-  const { you, said } = hooks.useMemo(() => lastWords(talk), [talk]);
+  const { you, last } = hooks.useMemo(() => lastWords(talk), [talk]);
+  const said = last?.text;
   const words = hooks.useMemo(() => said && prose(said), [said]);
   return html`
     <div class=${`as-over${log.length ? "" : " alone"}`}>
@@ -635,11 +685,12 @@ function Overview({ s, talk, files, log, asking, go }) {
               <//>`}
             ${s.pr && html`<${Row} icon="branch" title=${t("agents.pr_number", { n: s.pr.number })} href=${s.pr.url}>${s.branch && html`<span class="as-row-note">${s.branch}</span>`}<//>`}
           </div>`}
-        ${(words || you) && !reply && html`
+        ${(words || last?.pictures || you) && !reply && html`
           <section class="as-last">
             <button onClick=${() => go("talk")}><b>${t("agents.last_message")}</b><${Icon} name="chevron-right" size=${20} /></button>
             ${you && html`<p class="as-you">${you}</p>`}
             ${words && html`<div class="as-said">${words}</div>`}
+            <${Pictures} list=${last?.pictures} from=${{ agent: s.agent, id: s.id }} />
           </section>`}
         ${!log.length && html`<${Details} s=${s} />`}
       </div>
