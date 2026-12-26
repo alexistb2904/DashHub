@@ -3,6 +3,7 @@ import { and, eq, gt, lt } from "drizzle-orm";
 import { redirect } from "react-router";
 import { type User, db, sessions, users } from "./db";
 import { env } from "./env";
+import { localPath } from "../app/i18n.ts";
 
 export type Provider = "github" | "discord";
 export const PROVIDERS: Provider[] = ["github", "discord"];
@@ -160,7 +161,7 @@ export async function requireUser(request: Request) {
 		// Client navigations ask for /page.data (or /_root.data for the home page), not the page itself.
 		url.searchParams.delete("_routes");
 		const path = url.pathname.replace(/(\/_root)?\.data$/, "") || "/";
-		throw redirect(`/login?next=${encodeURIComponent(path + url.search)}`);
+		throw redirect(localPath(`/login?next=${encodeURIComponent(path + url.search)}`));
 	}
 	return user;
 }

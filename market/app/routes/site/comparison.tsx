@@ -1,5 +1,3 @@
-import { Fragment } from "react";
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
@@ -7,6 +5,8 @@ import { CHECKED, COMPARISONS, findComparison, NEST_GUIDE, PHONE_GUIDE, RIVALS, 
 import { app, article, crumbs, faqPage, seo } from "../../seo";
 import discoverCss from "../../styles/discover.css?url";
 import type { Route } from "./+types/comparison";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 export function loader({ params }: Route.LoaderArgs) {
 	const comparison = findComparison(params.product);
@@ -17,9 +17,9 @@ export function loader({ params }: Route.LoaderArgs) {
 export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: discoverCss }];
 
 export function meta({ loaderData }: Route.MetaArgs) {
-	if (!loaderData) return [{ title: "Comparison not found | DashHub" }, { name: "robots", content: "noindex, follow" }];
+	if (!loaderData) return [{ title: t("discover.comparison_not_found_dashhub") }, { name: "robots", content: "noindex, follow" }];
 	const { origin, comparison } = loaderData;
-	const title = `DashHub vs ${comparison.name}: Free Alternative | DashHub`;
+	const title = t("discover.dashhub_vs_free_alternative_dashhub", comparison.name);
 	const image = origin + comparison.image.src;
 	return seo({
 		title,
@@ -36,7 +36,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 			faqPage(comparison.faq.map(({ q, a }) => ({ q, a }))),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
+				[t("common.docs"), "/docs"],
 				[`DashHub vs ${comparison.name}`, comparison.path],
 			]),
 		],
@@ -52,7 +52,7 @@ export default function ComparisonPage({ loaderData }: Route.ComponentProps) {
 			src={src}
 			srcSet={`${small} 800w, ${src} ${width}w`}
 			sizes="(max-width: 860px) 100vw, 760px"
-			alt={alt}
+			alt={t(alt)}
 			width={width}
 			height={height}
 			loading={first ? "eager" : "lazy"}
@@ -67,139 +67,131 @@ export default function ComparisonPage({ loaderData }: Route.ComponentProps) {
 			title={comparison.title}
 			lede={comparison.intro}
 			toc={[
-				["why", "Why DashHub"],
-				["side-by-side", "Side by side"],
+				["why", t("discover.why_dashhub")],
+				["side-by-side", t("discover.side_by_side")],
 				...(comparison.looks ? [["looks", comparison.looks.title] as [string, string]] : []),
-				["uses", "What you can do with it"],
-				["move-over", `Coming from ${comparison.name}`],
-				["questions", "Questions"],
-				["sources", "Sources"],
+				["uses", t("discover.what_you_can_do_with_it")],
+				["move-over", t("discover.coming_from", t(comparison.name))],
+				["questions", t("discover.questions")],
+				["sources", t("discover.sources")],
 			]}
 			actions={
 				<>
 					<Link className="btn primary" to="/download">
-						Download DashHub
+						{t("common.download_dashhub")}
 					</Link>
 					<a className="btn" href="/demo/editor.html">
-						Try the web editor
+						{t("discover.try_the_web_editor")}
 					</a>
 				</>
-			}
-		>
+			}>
 			<figure className="doc-figure">
 				{picture(comparison.image, true)}
-				<figcaption>{comparison.image.credit}</figcaption>
+				<figcaption>{t(comparison.image.credit)}</figcaption>
 			</figure>
-			<h2 id="why">Why DashHub</h2>
+			<h2 id="why">{t("discover.why_dashhub")}</h2>
 			<ul className="vs-reasons">
 				{comparison.reasons.map(({ title, text }) => (
 					<li key={title}>
-						<h3>{title}</h3>
-						<p>{text}</p>
+						<h3>{t(title)}</h3>
+						<p>{t(text)}</p>
 					</li>
 				))}
 			</ul>
 
-			<h2 id="side-by-side">DashHub vs {comparison.name}, side by side</h2>
+			<h2 id="side-by-side">{t("discover.dashhub_vs_side_by_side", comparison.name)}</h2>
 			<table className="vs-table">
 				<thead>
 					<tr>
 						<td />
-						<th scope="col">DashHub</th>
+						<th scope="col">{t("common.dashhub")}</th>
 						<th scope="col">{comparison.name}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{comparison.rows.map(({ topic, dashhub, other }) => (
 						<tr key={topic}>
-							<th scope="row">{topic}</th>
+							<th scope="row">{t(topic)}</th>
 							<td>
 								<Icon name="check" size={18} />
-								{dashhub}
+								{t(dashhub)}
 							</td>
-							<td className={other.mark}>{other.text}</td>
+							<td className={other.mark}>{t(other.text)}</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
-			<p className="vs-source">Checked in {CHECKED}.</p>
+			<p className="vs-source">{t("discover.checked_in", t(CHECKED))}.</p>
 			<div className="actions">
 				<Link className="btn primary" to="/download">
-					Download DashHub for free
+					{t("discover.download_dashhub_for_free")}
 				</Link>
 			</div>
 
 			{comparison.looks && (
 				<>
-					<h2 id="looks">{comparison.looks.title}</h2>
-					<p>{comparison.looks.text}</p>
+					<h2 id="looks">{t(comparison.looks.title)}</h2>
+					<p>{t(comparison.looks.text)}</p>
 					<div className="vs-looks">
 						<figure className="doc-figure">
 							{picture(comparison.looks.dashhub)}
-							<figcaption>DashHub</figcaption>
+							<figcaption>{t("common.dashhub")}</figcaption>
 						</figure>
 						<figure className="doc-figure">
 							{picture(comparison.looks.other)}
-							<figcaption>{comparison.looks.credit}</figcaption>
+							<figcaption>{t(comparison.looks.credit)}</figcaption>
 						</figure>
 					</div>
 				</>
 			)}
 
-			<h2 id="uses">What you can do with it</h2>
+			<h2 id="uses">{t("discover.what_you_can_do_with_it")}</h2>
 			{comparison.scenes.map((scene) => (
 				<section className="vs-scene" key={scene.title}>
-					<h3>{scene.title}</h3>
-					<p>{scene.text}</p>
+					<h3>{t(scene.title)}</h3>
+					<p>{t(scene.text)}</p>
 					<figure className="doc-figure">
 						{picture(scene.image)}
-						{scene.image.credit && <figcaption>{scene.image.credit}</figcaption>}
+						{scene.image.credit && <figcaption>{t(scene.image.credit)}</figcaption>}
 					</figure>
 				</section>
 			))}
 
-			<h2 id="move-over">Coming from {comparison.name}</h2>
-			<p>You already know how it works. Only the names change.</p>
+			<h2 id="move-over">{t("discover.coming_from", comparison.name)}</h2>
+			<p>{t("discover.you_already_know_how_it_works")}</p>
 			<dl className="vs-map">
 				{comparison.moveOver.map(({ from, to }) => (
 					<div key={from}>
-						<dt>{from}</dt>
-						<dd>{to}</dd>
+						<dt>{t(from)}</dt>
+						<dd>{t(to)}</dd>
 					</div>
 				))}
 			</dl>
-			<p>
-				Got an old phone or tablet? <Link to={PHONE_GUIDE.path}>Turn it into your deck</Link>. Got a Nest Hub? <Link to={NEST_GUIDE.path}>Cast DashHub to it</Link>.
-			</p>
+			<p>{rich("discover.got_an_old_phone_or_tablet", [<Link key={0} to={PHONE_GUIDE.path} />, <Link key={1} to={NEST_GUIDE.path} />])}.</p>
 
-			<h2 id="questions">Questions</h2>
+			<h2 id="questions">{t("discover.questions")}</h2>
 			{comparison.faq.map(({ q, a }) => (
 				<section key={q}>
-					<h3>{q}</h3>
-					<p>{a}</p>
+					<h3>{t(q)}</h3>
+					<p>{t(a)}</p>
 				</section>
 			))}
 
-			<h2 id="sources">Sources</h2>
+			<h2 id="sources">{t("discover.sources")}</h2>
 			<ul>
 				{comparison.sources.map(({ href, label }) => (
 					<li key={href}>
-						<a href={href}>{label}</a>
+						<a href={href}>{t(label)}</a>
 					</li>
 				))}
 			</ul>
-			<p className="vs-source">
-				Prices and features change. If something is out of date, <a href="https://github.com/alexistb2904/DashHub/issues">open an issue</a> and we will fix it.
-			</p>
+			<p className="vs-source">{rich("discover.prices_and_features_change_if_something", [<a key={0} href="https://github.com/alexistb2904/DashHub/issues" />])}</p>
 			<p>
-				See also{" "}
-				{others.map(({ path, name }, i) => (
-					<Fragment key={path}>
-						{i > 0 && " and "}
-						<Link to={path}>DashHub vs {name}</Link>
-					</Fragment>
-				))}
-				, or <Link to="/#compare">all four in one table</Link>.
+				{rich(
+					"discover.see_also_the_others",
+					[...others.map(({ path }) => <Link key={path} to={path} />), <Link key="all" to="/#compare" />],
+					...others.map(({ name }) => name)
+				)}
 			</p>
 		</DocPage>
 	);

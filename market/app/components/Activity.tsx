@@ -1,6 +1,7 @@
-import { Link } from "react-router";
 import { ACTIONS } from "../status";
 import { Ago } from "./admin";
+import { t } from "../i18n";
+import { Link } from "../link";
 
 export type Entry = {
 	id: number;
@@ -23,7 +24,7 @@ const target = (e: Entry) => {
 	return <span>{e.targetLabel}</span>;
 };
 
-export function ActivityLog({ rows, empty = "Nothing yet." }: { rows: Entry[]; empty?: string }) {
+export function ActivityLog({ rows, empty = t("store.nothing_yet") }: { rows: Entry[]; empty?: string }) {
 	if (!rows.length) return <p className="a-empty">{empty}</p>;
 	return (
 		<ol className="log">
@@ -35,8 +36,8 @@ export function ActivityLog({ rows, empty = "Nothing yet." }: { rows: Entry[]; e
 						<span className="avatar" />
 					)}
 					<div>
-						{e.actorId ? <Link to={`/admin/users/${e.actorId}`}>{e.actor}</Link> : <strong>{e.actor ?? "A deleted account"}</strong>} {ACTIONS[e.action] ?? e.action}{" "}
-						{target(e)}
+						{e.actorId ? <Link to={`/admin/users/${e.actorId}`}>{e.actor}</Link> : <strong>{e.actor ?? t("store.a_deleted_account")}</strong>}{" "}
+						{t(ACTIONS[e.action] ?? e.action)} {target(e)}
 						{e.detail && <span className="detail">{e.detail}</span>}
 					</div>
 					<Ago at={e.createdAt} />

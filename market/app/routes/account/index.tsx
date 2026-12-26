@@ -1,5 +1,5 @@
 import { and, desc, eq, ne } from "drizzle-orm";
-import { Form, Link, data, redirect, useNavigation } from "react-router";
+import { data, useNavigation } from "react-router";
 import { USERNAME, cookie, requireUser } from "../../../server/auth";
 import { db, extensions, packs, shares, users } from "../../../server/db";
 import { KINDS } from "../../../server/shares";
@@ -9,6 +9,8 @@ import { Icon } from "../../components/Icon";
 import { date } from "../../seo";
 import { STATUS } from "../../status";
 import type { Route } from "./+types/index";
+import { rich, t } from "../../i18n";
+import { Form, Link, redirect } from "../../link";
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const user = await requireUser(request);
@@ -31,7 +33,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 		.where(eq(packs.authorId, user.id))
 		.orderBy(desc(packs.createdAt));
 	const community = await db
-		.select({ kind: shares.kind, slug: shares.slug, title: shares.title, downloads: shares.downloads, blocked: shares.blocked, review: shares.review, createdAt: shares.createdAt })
+		.select({
+			kind: shares.kind,
+			slug: shares.slug,
+			title: shares.title,
+			downloads: shares.downloads,
+			blocked: shares.blocked,
+			review: shares.review,
+			createdAt: shares.createdAt,
+		})
 		.from(shares)
 		.where(eq(shares.authorId, user.id))
 		.orderBy(desc(shares.createdAt));
@@ -45,9 +55,9 @@ export async function action({ request }: Route.ActionArgs) {
 		const name = String(f.get("username") ?? "")
 			.trim()
 			.toLowerCase();
-		if (!USERNAME.test(name)) return data({ rename: "Use 2 to 30 lowercase letters, digits, - or _, starting with a letter or a digit." }, { status: 400 });
+		if (!USERNAME.test(name)) return data({ rename: t("account.use_2_to_30_lowercase_letters") }, { status: 400 });
 		const taken = await db.query.users.findFirst({ where: and(eq(users.username, name), ne(users.id, user.id)), columns: { id: true } });
-		if (taken) return data({ rename: "That name is taken." }, { status: 400 });
+		if (taken) return data({ rename: t("account.that_name_is_taken") }, { status: 400 });
 		await db.update(users).set({ username: name }).where(eq(users.id, user.id));
 		return { saved: true };
 	}
@@ -57,7 +67,7 @@ export async function action({ request }: Route.ActionArgs) {
 				.trim()
 				.toLowerCase() !== user.username
 		)
-			return data({ remove: `Type ${user.username} to confirm.` }, { status: 400 });
+			return data({ remove: t("account.type_to_confirm", user.username) }, { status: 400 });
 		await purgeUploads({ userId: user.id });
 		await log(user.id, "delete", { type: "user", id: user.id, label: user.username }, "Deleted their own account.");
 		await db.delete(users).where(eq(users.id, user.id));
@@ -66,13 +76,13 @@ export async function action({ request }: Route.ActionArgs) {
 	return data({}, { status: 400 });
 }
 
-export const meta = () => [{ title: "Your account" }, { name: "robots", content: "noindex" }];
+export const meta = () => [{ title: t("account.your_account") }, { name: "robots", content: "noindex" }];
 
 export default function Account({ loaderData: d, actionData }: Route.ComponentProps) {
 	const a = actionData as { rename?: string; remove?: string; saved?: boolean } | undefined;
 	const nav = useNavigation();
 	const busy = (intent: string) => nav.state === "submitting" && nav.formData?.get("intent") === intent;
-	const provider = d.user.provider === "github" ? "GitHub" : "Discord";
+	const provider = d.user.provider === "github" ? "GitHub" : t("common.discord");
 	const renameError = a?.rename;
 	const removeError = a?.remove;
 	return (
@@ -80,18 +90,18 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 			<div className="profile-head">
 				{d.user.avatarUrl && <img className="avatar" src={d.user.avatarUrl} width="72" height="72" alt="" referrerPolicy="no-referrer" />}
 				<div>
-					<h1>Your account</h1>
+					<h1>{t("account.your_account")}</h1>
 					<p className="hint">
-						Signed in with {provider} since {date(d.user.createdAt)}. <Link to={`/u/${d.user.username}`}>See your public page</Link>
+						{t("account.signed_in_with_since", provider, date(d.user.createdAt))}. <Link to={`/u/${d.user.username}`}>{t("account.see_your_public_page")}</Link>
 					</p>
 				</div>
 			</div>
 
 			<section className="section-gap stack" aria-labelledby="name-title">
-				<h2 id="name-title">Name</h2>
+				<h2 id="name-title">{t("account.name")}</h2>
 				<Form method="post" className="stack" style={{ maxWidth: 460 }}>
 					<label className="field">
-						<span>Username</span>
+						<span>{t("account.username")}</span>
 						<input
 							type="text"
 							name="username"
@@ -102,7 +112,7 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 							aria-describedby="name-hint"
 							autoComplete="username"
 						/>
-						<small id="name-hint">Shown on your extensions and comments. Your picture comes from {provider} and updates each time you sign in.</small>
+						<small id="name-hint">{t("account.shown_on_your_extensions_and_comments", provider)}</small>
 						{renameError && (
 							<span className="error-text" role="alert">
 								{renameError}
@@ -111,11 +121,11 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 					</label>
 					<div className="actions">
 						<button className="btn primary" name="intent" value="rename" disabled={busy("rename")}>
-							{busy("rename") ? "Saving…" : "Save"}
+							{busy("rename") ? t("account.saving") : t("account.save")}
 						</button>
 						{a?.saved && (
 							<span className="hint" role="status">
-								Saved.
+								{t("account.saved")}
 							</span>
 						)}
 					</div>
@@ -124,10 +134,10 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 
 			<section className="section-gap" aria-labelledby="mine-title">
 				<div className="shelf-head">
-					<h2 id="mine-title">Your extensions</h2>
+					<h2 id="mine-title">{t("account.your_extensions")}</h2>
 					<Link className="btn primary" to="/submit">
 						<Icon name="add" size={18} />
-						Submit an extension
+						{t("account.submit_an_extension")}
 					</Link>
 				</div>
 				{d.mine.length ? (
@@ -137,32 +147,29 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 								<div className="grow">
 									<Link to={`/extensions/${e.slug}`}>{e.title}</Link>
 									<span className="sub">
-										{e.downloads} downloads, sent {date(e.createdAt)}
-										{e.reviewNote ? `\nReview: ${e.reviewNote}` : ""}
-										{e.syncError ? `\nSkipped tags: ${e.syncError}` : ""}
+										{t(e.downloads === 1 ? "account.one_download_sent" : "account.n_downloads_sent", e.downloads, date(e.createdAt))}
+										{e.reviewNote && `\n${t("account.review_note", e.reviewNote)}`}
+										{e.syncError && `\n${t("account.skipped_tags", e.syncError)}`}
 									</span>
 								</div>
-								<span className={`status ${e.status}`}>{STATUS[e.status]}</span>
+								<span className={`status ${e.status}`}>{t(STATUS[e.status])}</span>
 								<Link className="btn" to={`/extensions/${e.slug}/edit`}>
-									Edit
+									{t("account.edit")}
 								</Link>
 							</li>
 						))}
 					</ul>
 				) : (
-					<div className="empty">
-						<strong>You haven't published anything yet.</strong>
-						The <Link to="/publishing">publishing guide</Link> walks you through it.
-					</div>
+					<div className="empty">{rich("account.you_havent_published_anything_yet_the", [<strong key={0} />, <Link key={1} to="/publishing" />])}</div>
 				)}
 			</section>
 
 			<section className="section-gap" aria-labelledby="shared-title">
 				<div className="shelf-head">
-					<h2 id="shared-title">Your profiles</h2>
+					<h2 id="shared-title">{t("account.your_profiles")}</h2>
 					<Link className="btn primary" to="/profiles/submit">
 						<Icon name="add" size={18} />
-						Share a profile
+						{t("account.share_a_profile")}
 					</Link>
 				</div>
 				{d.shared.length ? (
@@ -172,31 +179,28 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 								<div className="grow">
 									<Link to={`/profiles/${p.slug}`}>{p.title}</Link>
 									<span className="sub">
-										{p.downloads} downloads, shared {date(p.createdAt)}
-										{p.blocked ? "\nTurned off by the moderators." : ""}
-										{p.syncError ? `\nLast read: ${p.syncError}` : ""}
+										{t(p.downloads === 1 ? "account.one_download_shared" : "account.n_downloads_shared", p.downloads, date(p.createdAt))}
+										{p.blocked && `\n${t("account.turned_off_by_the_moderators")}`}
+										{p.syncError && `\n${t("account.last_read", p.syncError)}`}
 									</span>
 								</div>
 								<Link className="btn" to={`/profiles/${p.slug}/edit`}>
-									Edit
+									{t("account.edit")}
 								</Link>
 							</li>
 						))}
 					</ul>
 				) : (
-					<div className="empty">
-						<strong>You haven't shared a profile yet.</strong>
-						Export one from DashHub and <Link to="/profiles/submit">share it here</Link>.
-					</div>
+					<div className="empty">{rich("account.you_havent_shared_a_profile_yet", [<strong key={0} />, <Link key={1} to="/profiles/submit" />])}.</div>
 				)}
 			</section>
 
 			<section className="section-gap" aria-labelledby="community-title">
 				<div className="shelf-head">
-					<h2 id="community-title">Your themes and widgets</h2>
+					<h2 id="community-title">{t("account.your_themes_and_widgets")}</h2>
 					<Link className="btn primary" to="/share">
 						<Icon name="add" size={18} />
-						Share one
+						{t("account.share_one")}
 					</Link>
 				</div>
 				{d.community.length ? (
@@ -206,54 +210,56 @@ export default function Account({ loaderData: d, actionData }: Route.ComponentPr
 								<div className="grow">
 									<Link to={`${KINDS[s.kind].path}/${s.slug}`}>{s.title}</Link>
 									<span className="sub">
-										{s.kind === "theme" ? "Theme" : "Widget"}, {s.downloads} downloads, shared {date(s.createdAt)}
-										{s.review === "waiting" ? "\nIts HTML code is waiting for a moderator." : s.review ? "\nA moderator refused its HTML code." : ""}
-										{s.blocked ? "\nTurned off by the moderators." : ""}
+										{s.kind === "theme" ? t("account.theme") : t("account.widget")},{" "}
+										{t(s.downloads === 1 ? "account.one_download_shared" : "account.n_downloads_shared", s.downloads, date(s.createdAt))}
+										{s.review && `\n${t(s.review === "waiting" ? "account.its_html_code_is_waiting_for" : "account.a_moderator_refused_its_html_code")}`}
+										{s.blocked && `\n${t("account.turned_off_by_the_moderators")}`}
 									</span>
 								</div>
 								<Link className="btn" to={`${KINDS[s.kind].path}/${s.slug}/edit`}>
-									Edit
+									{t("account.edit")}
 								</Link>
 							</li>
 						))}
 					</ul>
 				) : (
-					<div className="empty">
-						<strong>You haven't shared a theme or a widget yet.</strong>
-						Copy one from DashHub and <Link to="/share">share it here</Link>.
-					</div>
+					<div className="empty">{rich("account.you_havent_shared_a_theme_or", [<strong key={0} />, <Link key={1} to="/share" />])}.</div>
 				)}
 			</section>
 
 			<section className="section-gap stack" aria-labelledby="data-title">
-				<h2 id="data-title">Your data</h2>
-				<p className="hint">Download a copy of everything we store about you: your account, what you published, your likes, your ratings, your comments, your review messages and the moderation decisions about your account.</p>
+				<h2 id="data-title">{t("account.your_data")}</h2>
+				<p className="hint">{t("account.download_a_copy_of_everything_we")}</p>
 				<div className="actions">
 					<a className="btn" href="/account/export" download>
 						<Icon name="download" size={18} />
-						Download my data
+						{t("account.download_my_data")}
 					</a>
 					<Form method="post" action="/logout">
 						<button className="btn">
 							<Icon name="logout" size={18} />
-							Sign out
+							{t("account.sign_out")}
 						</button>
 					</Form>
 				</div>
 				<div className="danger-zone">
-					<h2>Delete your account</h2>
-					<p>
-						This deletes your account, your extensions, profiles, themes and widgets, your likes, your ratings and your comments, right away. It can't be undone. People who already
-						installed something you published keep their copy. The moderation log keeps your username, as the <Link to="/privacy">privacy policy</Link> explains.
-					</p>
+					<h2>{t("account.delete_your_account")}</h2>
+					<p>{rich("account.this_deletes_your_account_your_extensions", [<Link key={0} to="/privacy" />])}</p>
 					<Form method="post">
 						<label className="sr" htmlFor="confirm">
-							Type your username to confirm
+							{t("account.type_your_username_to_confirm")}
 						</label>
-						<input id="confirm" type="text" name="confirm" placeholder={`Type ${d.user.username} to confirm`} autoComplete="off" aria-invalid={!!removeError} />
+						<input
+							id="confirm"
+							type="text"
+							name="confirm"
+							placeholder={t("account.type_to_confirm_2", d.user.username)}
+							autoComplete="off"
+							aria-invalid={!!removeError}
+						/>
 						<button className="btn danger" name="intent" value="delete" disabled={busy("delete")}>
 							<Icon name="trash" size={18} />
-							Delete my account
+							{t("account.delete_my_account")}
 						</button>
 					</Form>
 					{removeError && (

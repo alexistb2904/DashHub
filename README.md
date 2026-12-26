@@ -1,33 +1,39 @@
 <p align="center">
-  <img src="docs/media/logo.svg" alt="" width="112">
+  <img src="docs/media/logo.svg" alt="" width="96">
 </p>
 
 <h1 align="center">DashHub</h1>
 
 <p align="center">
-  <strong>Turn an old Android phone, a tablet or a Google Nest Hub into a touch dashboard and remote for your PC.</strong><br>
-  A free, open source control deck for the screens you already own: an Android app, any browser, or a cast to a smart display.<br>
-  Music with synced lyrics, Discord, your audio mixer, OBS, your lights and your AI coding agents, one tap away.
+  <strong>Control your PC from your old phone.</strong><br>
+  A free, open source Stream Deck alternative for the phones, tablets and Nest Hubs you already own.
 </p>
 
 <p align="center">
-  <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/badge/Download-for%20PC-E5484D?style=for-the-badge&logo=github&logoColor=white" alt="Download DashHub for PC"></a>
-  <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/badge/Android-app-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android app"></a>
-  <a href="https://dashhub.alexistb.com/demo/editor.html"><img src="https://img.shields.io/badge/Try%20the-editor-111111?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Try the editor in your browser"></a>
-  <a href="https://youtu.be/D9KbH6HgBWM"><img src="https://img.shields.io/badge/Watch-the%20film-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the film"></a>
-  <a href="https://discord.gg/JCHJynjHPg"><img src="https://img.shields.io/badge/Join-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord"></a>
+  <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/badge/Download-for%20PC-86393F?style=for-the-badge&logo=github&logoColor=white" alt="Download DashHub for PC"></a>
+  <a href="https://dashhub.alexistb.com/download#android-companion"><img src="https://img.shields.io/badge/Android-app-2F2A2B?style=for-the-badge&logo=android&logoColor=white" alt="Android app"></a>
+  <a href="https://dashhub.alexistb.com"><img src="https://img.shields.io/badge/Try%20it-in%20your%20browser-2F2A2B?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Try DashHub in your browser"></a>
 </p>
+
+<p align="center">
+  <img src="docs/media/room/loop.webp" alt="A finger taps a phone next to a PC. The song changes on both, Elden Ring opens on the PC, the desk light goes off, then Claude Code gets its permission" width="100%">
+</p>
+
+DashHub runs on your PC and puts your music, games, Discord, lights and AI agents on another screen, over your own network. Tap the phone and the PC reacts. There is no account to create, and if you were about to buy a Stream Deck, try the phone in your drawer first.
 
 <p align="center">
   <a href="https://dashhub.alexistb.com"><strong>Website</strong></a> ·
-  <a href="https://dashhub.alexistb.com/docs/server">DashHub Server</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://dashhub.alexistb.com/extensions">Extensions</a> ·
+  <a href="https://youtu.be/D9KbH6HgBWM">Film</a> ·
+  <a href="https://discord.gg/JCHJynjHPg">Discord</a> ·
   <a href="https://github.com/alexistb2904/DashHub/releases">Changelog</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/github/v/release/alexistb2904/DashHub?style=flat-square&label=release&color=E5484D" alt="Latest release"></a>
+  <a href="https://github.com/alexistb2904/DashHub/releases/latest"><img src="https://img.shields.io/github/v/release/alexistb2904/DashHub?style=flat-square&label=release&color=86393F" alt="Latest release"></a>
   <a href="https://github.com/alexistb2904/DashHub/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdashhub.alexistb.com%2Fapi%2Fv1%2Fbadge%2Fdownloads" alt="Downloads"></a>
-  <a href="https://github.com/alexistb2904/DashHub/stargazers"><img src="https://img.shields.io/github/stars/alexistb2904/DashHub?style=flat-square&color=E5484D" alt="GitHub stars"></a>
+  <a href="https://github.com/alexistb2904/DashHub/stargazers"><img src="https://img.shields.io/github/stars/alexistb2904/DashHub?style=flat-square&color=86393F" alt="GitHub stars"></a>
   <a href="https://discord.gg/JCHJynjHPg"><img src="https://img.shields.io/discord/1578777258871623722?style=flat-square&logo=discord&logoColor=white&label=discord&color=5865F2" alt="Discord members online"></a>
   <a href="https://github.com/alexistb2904/DashHub/actions/workflows/test.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/alexistb2904/DashHub/test.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
   <img src="https://img.shields.io/badge/license-MIT-informational?style=flat-square" alt="MIT license">
@@ -38,49 +44,70 @@
   <img src="https://img.shields.io/badge/screens-Android%202.3%2B%20%7C%20Nest%20Hub%20%7C%20Chromecast%20%7C%20any%20browser-555?style=flat-square" alt="Android 2.3 and later, Nest Hub, Chromecast, any browser">
 </p>
 
-<p align="center">
-  <img src="docs/media/christmas/hero.webp" alt="DashHub on an old tablet, a laptop, an old phone and a Nest Hub in a room decorated for Christmas, behind a sign that reads: Any screen becomes a control panel" width="100%">
-</p>
+## Get started
 
-DashHub runs on your PC (Windows, Linux or macOS) and shows pages of widgets and buttons on another screen over your local network. That screen can be an Android phone or tablet with the free Companion app, an iPad, a Nest Hub, an Echo Show, or anything else with a browser. You build the pages yourself in a desktop editor. It needs no account, and everything stays on your network. If you were about to buy a Stream Deck, try the phone in your drawer first.
+On Windows, in PowerShell:
 
-<p align="center">
-  <a href="https://youtu.be/D9KbH6HgBWM"><img src="docs/media/christmas/film.webp" alt="The start of the DashHub film: a gift opens on a new phone, tablet and Nest Hub, then the old ones wake up one by one and show DashHub" width="100%"></a>
-</p>
+```powershell
+irm https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.ps1 | iex
+```
 
-<p align="center"><sub>The first nine seconds of the film. Click it to watch the rest on YouTube.</sub></p>
+On Linux or macOS, in a terminal:
 
-## An old Android phone or tablet as your PC dashboard
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
+```
 
-<img src="docs/media/christmas/android.webp" alt="The pairing window of the DashHub editor with its QR code, next to an Android phone that shows a DashHub page with the time, the weather, music and lyrics" width="100%">
+The script downloads the latest release, checks its SHA-256 checksum and installs it for your account. Run it again to update. You can also download an installer from the [Releases page](https://github.com/alexistb2904/DashHub/releases/latest): `DashHub_x.y.z_x64-setup.exe` for Windows, or a `.deb`, a `.rpm` or an AppImage for Linux. A macOS build exists too, with fewer integrations.
 
-Install DashHub Companion on a phone or tablet running Android 5 or later, scan the QR code the PC shows, and the device becomes a full-screen deck. It pairs over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The app can keep the screen awake while it charges and dim it to a clock or a black screen when nobody touches it. On a tablet that stays on the desk, you can make DashHub the Android Home app. Older tablets, from Android 2.3 to 4.4, can show the dashboard with [a small separate app](docs/ANDROID.md#android-23-to-44).
+On first launch, an assistant finds your screen, connects the apps you pick and builds your first pages. [Install and first launch](docs/SETUP.md) walks through it and lists the install script's options.
 
-<img src="docs/media/christmas/companion.webp" alt="The Companion Apps settings on a laptop, with the display settings of a phone enlarged: full screen, keep screen awake while charging and active brightness" width="100%">
+Then put it on a screen: install the [Android app](docs/ANDROID.md), cast to a Nest Hub, or open the address DashHub shows in a browser.
 
-The PC shows each paired device's battery and connection, and sets its brightness, standby, ringer and media volume. The app is free, like every extension and the editor, and there's no trial that runs out. Get the APK from the [download page](https://dashhub.alexistb.com/download#android-companion) or from the [latest release](https://github.com/alexistb2904/DashHub/releases/latest), then follow the [Android setup guide](docs/ANDROID.md).
+## Use any screen you have
 
-## A PC remote in any browser, on any device
+<img src="docs/media/room/screens.webp" alt="The same DashHub on an Android phone, a tablet and a Google Nest Hub. Each one shows its own page" width="100%">
 
-<img src="docs/media/christmas/browser.webp" alt="A tablet with the lights, a laptop with music, a phone with Discord and a Nest Hub with the weather, under a sign that reads: No app? Open a browser" width="100%">
+| Screen                                            | How it connects                                                                   |
+| :------------------------------------------------ | :-------------------------------------------------------------------------------- |
+| **Android phone or tablet**                       | The free [Companion app](docs/ANDROID.md), from Android 5                         |
+| **Older Android tablet**                          | [A small separate app](docs/ANDROID.md#android-23-to-44), from Android 2.3 to 4.4 |
+| **iPad, iPhone, Echo Show, laptop, Raspberry Pi** | The address DashHub shows, opened in the browser                                  |
+| **Google Nest Hub, Chromecast**                   | One click in DashHub, with no jailbreak or custom firmware                        |
 
-Without the app, open the address DashHub shows in Chrome, Safari, Firefox or Edge. An iPad, an iPhone, an Echo Show, an old laptop or a Raspberry Pi with a touch screen all work, and you can add the page to the home screen. A Google Nest Hub or another Cast display gets the page in one click, with no jailbreak or custom firmware. Each screen can show its own profile, and you choose whether it can only view or also control. [Screens](docs/SCREENS.md) lists the devices that were tested.
+Each screen can show its own pages, and you choose whether it can only view or also control. [Screens](docs/SCREENS.md) lists the devices that were tested.
 
-## What it does
+### Pair a phone with a QR code
 
-### Answer your AI agents with a tap
+<img src="docs/media/room/pair.webp" alt="The pairing window of DashHub on a laptop with its QR code, next to a phone that already shows apps, the PC volume and the processor load" width="100%">
 
-<img src="docs/media/christmas/agents.webp" alt="A tablet showing agent sessions, usage limits and a Claude Code permission request with Allow and Deny buttons, next to a toy robot" width="100%">
+Install the app, scan the code your PC shows, and the phone becomes a full-screen deck over Wi-Fi. USB and ADB over Wi-Fi are there if you want a wired panel. The screen can stay awake while it charges, then dim to a clock or go black when nobody touches it. From the PC you see each phone's battery and set its brightness, standby and volume. On a tablet that stays on the desk, DashHub can be the Android Home app.
 
-DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen other agents through their hooks. When one that supports it asks for permission, the request shows on the screen and you allow or deny it there, without switching windows. Each session also shows its live diffs, and a tile tracks your usage limits. See [AI agents](docs/AI_AGENTS.md).
+## What you can do with it
 
-### Lightweight clipping
+### Launch games, change the volume, lock the PC
 
-<img src="docs/media/christmas/clips.webp" alt="The Clips settings with the two screens to record on a small map, the shortcut and the notifications, next to a Nest Hub saying that 2 clips are saved" width="100%">
+<img src="docs/media/room/phone.webp" alt="A phone on a desk with the icons of Spotify, Discord, Steam and Elden Ring, the PC volume, the processor and memory load, and keys to lock the PC or put it to sleep" width="100%">
 
-Something great just happened in your game? Press a key on your screen, or a keyboard shortcut, and the last 30 seconds land in a folder as a video. Pick the screens to record on a small map, like in the Windows display settings, and each one gets its own file. Tap the notification, on the Nest Hub or on the PC, and the folder opens with the clip selected.
+A key can open an app or a game, send a hotkey, run a command, or do several things in a row. Faders set the volume of the PC, of each app or of Discord. There are pages for processor and graphics load, windows and saved window layouts, and a live dash for F1, Forza, Assetto Corsa and iRacing.
 
-The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. You don't need OBS or your graphics card's own app, and Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/INTEGRATIONS.md#clips).
+### Keep Discord and your music in sight
+
+<img src="docs/media/room/discord.webp" alt="Discord on a phone and on a tablet: who is talking, the messages of a channel, keys for the mic and the headset, and the song that is playing" width="100%">
+
+See who's talking, mute, deafen and read a text channel without leaving your game. The player shows the cover, the controls and the lyrics, in time with the song word by word.
+
+### Answer Claude Code and Codex from the sofa
+
+<img src="docs/media/room/agents.webp" alt="Claude Code waits for a permission on a laptop. The same question is on the phone, with Allow and Deny" width="100%">
+
+DashHub follows Claude Code, Codex, GitHub Copilot CLI, Cursor and eighteen other agents through their hooks. When one that supports it asks for permission, the request shows on your phone and you allow or deny it there. Each session also shows its live diffs, and a tile tracks your usage limits. See [AI agents](docs/AI_AGENTS.md).
+
+### Run your home
+
+<img src="docs/media/room/home.webp" alt="A phone with the desk light, the heating and the door lock, next to a Nest Hub with the porch camera, the thermostats, the alarm and a shopping list" width="100%">
+
+Lights, heating, blinds, doors and cameras come from Home Assistant. Google Home, Sonos, TVs and most smart lights also work without it.
 
 ### Control your lights from your PC, phone or tablet
 
@@ -98,47 +125,35 @@ You can then change its color, brightness and effects, color it LED by LED, or p
 
 [Set up your lights](docs/INTEGRATIONS.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-lepro-and-openrgb) has the steps for each brand.
 
-### A page for each thing you do
+### Save the last 30 seconds of a game
 
-<img src="docs/media/christmas/discord.webp" alt="The Discord page on a Nest Hub: the voice channel, the channel messages, mic and output faders, and keys for mute, deafen and push to talk" width="360" align="right">
+Something great just happened? Press a key on your phone, or a keyboard shortcut, and the last 30 seconds land in a folder as a video. Each screen you record gets its own file.
 
-- Music, with lyrics synced word by word
-- Discord: who's talking, mute, deafen, a text channel
-- Your audio mixer as faders: SteelSeries Sonar, Windows volume, Discord output
-- Streaming: OBS and Streamlabs scenes, Twitch, Kick and YouTube chat, alerts for follows and subs
-- Your PC: apps, windows and saved window layouts, power keys, CPU and GPU load
-- Sim racing: a live dash for F1, Forza, Assetto Corsa and iRacing
-- Buttons and macros: a hotkey, an app, a command, or several actions in a row
+The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/INTEGRATIONS.md#clips).
 
-The full list is in [Apps and devices](docs/INTEGRATIONS.md).
+### Automate the rest
 
-<br clear="right">
+<img src="docs/media/room/automations.webp" alt="The automation editor asks what should start it: a key, a mouse button, a set time, a timer, an app that comes to the front, a value or a condition" width="100%">
 
-### More than 50 extensions, all free
+Pick what starts it, such as a shortcut, a time, an app that comes to the front or a value, then what it does. One automation can turn the lights off, open Jellyfin and set the Sonos volume for a film. There are more than two hundred actions to pick from, and automations run on the PC even when no screen is open.
 
-<img src="docs/media/christmas/extensions.webp" alt="An advent calendar with the icon of an app behind each door, under a sign that reads: 50+ extensions" width="100%">
+## Make it yours
+
+<img src="docs/media/room/editor.webp" alt="The DashHub editor on a laptop, with its library of widgets and a page being built. The phone next to it shows the music player" width="100%">
+
+Drag keys and widgets on a page, and the phone changes while you edit. Ready-made profiles cover gaming, streaming, sim racing, office work, music and the smart home, and programs such as Photoshop, Premiere Pro, Blender, Figma, VS Code and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md), or [try the editor in your browser](https://dashhub.alexistb.com/demo/editor.html).
+
+<img src="docs/media/room/themes.webp" alt="DashHub in three themes: green on a phone, light on a tablet and gold on a Nest Hub" width="100%">
+
+Pick a theme and an accent colour, set the hours, or let it follow the sun.
+
+## More than 50 extensions, all free
+
+<img src="docs/media/room/extensions.webp" alt="The icons of 27 apps and games that work with DashHub, such as Spotify, Discord, Steam, Home Assistant, Claude Code, Minecraft and YouTube" width="100%">
 
 Spotify, Deezer, Apple Music, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, GitLab, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
 
-### Build every page yourself
-
-<img src="docs/media/christmas/editor.webp" alt="The DashHub editor with its widget library, a page and the settings of the music player. The player widget is lifted off the page, and a phone shows the same page" width="100%">
-
-Drag a widget in, resize it, point a key at a hotkey or an app, and the screen updates while you edit. A key can run several actions in a row and branch on a condition. The page catalogue also has ready-made profiles for gaming, streaming, sim racing, office work, music and the smart home, and for programs such as Photoshop, Premiere Pro, After Effects, DaVinci Resolve, Blender, Figma, VS Code, PowerPoint and Minecraft. A program's profile opens by itself when the program comes to the front. See [The editor](docs/EDITOR.md) and [Button logic](docs/LOGIC.md).
-
-### Automate your PC and your home
-
-<img src="docs/media/christmas/automations.webp" alt="The automation editor with an automation called Movie night. Its list of triggers and its five actions are enlarged: lights off, a Hue scene, an app, the Sonos volume and a message on the Google speakers" width="100%">
-
-An automation starts at a set time, when a timer ends, when a condition turns true, or when you press a keyboard shortcut or click a mouse button in any app. It then runs its actions in order. The one above gets the room ready for a film: it turns the lights off, sets a Hue scene, opens Jellyfin, sets the Sonos volume and tells the house on the Google speakers. There are more than two hundred actions to pick from, and automations run on the PC even when no screen is open.
-
-### Make it look like you
-
-<img src="docs/media/christmas/themes.webp" alt="The same DashHub page in four themes: blue on a tablet, green on a laptop, pink on a phone and gold on a Nest Hub" width="100%">
-
-Pick a theme, set the hours, or let it follow the sun. The accent colour is yours to choose too.
-
-### Private by default
+## Private by default
 
 Only the PC and the screens you allow can connect, each one as view only or with control. Data leaves the PC only when an extension needs it. [Privacy and security](docs/PRIVACY.md) says exactly what goes where.
 
@@ -162,55 +177,35 @@ DashHub is the only one of the four that does all of this for free. Checked in D
 
 See each one side by side: [DashHub vs Stream Deck](https://dashhub.alexistb.com/compare/stream-deck), [DashHub vs Macro Deck](https://dashhub.alexistb.com/compare/macro-deck) and [DashHub vs PhoneBox](https://dashhub.alexistb.com/compare/phonebox).
 
-## Get started
+## Minimum versions
 
-On Windows, in PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.ps1 | iex
-```
-
-On Linux or macOS, in a terminal:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
-```
-
-The script downloads the latest release, checks its SHA-256 checksum and installs it for your account. Run it again to update. You can also download an installer from the [Releases page](https://github.com/alexistb2904/DashHub/releases/latest): `DashHub_x.y.z_x64-setup.exe` for Windows, or a `.deb`, a `.rpm` or an AppImage for Linux. A macOS build exists too, with fewer integrations.
-
-On first launch, an assistant finds your screen, connects the apps you pick and builds your first pages. [Install and first launch](docs/SETUP.md) walks through it and lists the install script's options.
-
-Then put it on a screen: install the [Android app](docs/ANDROID.md), cast to a Nest Hub, or open the address DashHub shows in a browser.
-
-### Minimum versions
-
-| Device                      | Minimum version                                                                                                                    |
-| :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Windows PC**              | Windows 10, 64-bit                                                                                                                 |
-| **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                |
-| **Mac**                     | Apple Silicon or Intel                                                                                                             |
-| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                           |
+| Device                      | Minimum version                                                                                                                     |
+| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Windows PC**              | Windows 10, 64-bit                                                                                                                  |
+| **Linux PC**                | Ubuntu 22.04, Debian 12 or another distribution at least as recent, 64-bit (x86_64)                                                 |
+| **Mac**                     | Apple Silicon or Intel                                                                                                              |
+| **Android phone or tablet** | Android 5 with the Companion app, and Android System WebView 95 or later                                                            |
 | **Older Android device**    | Android 2.3 to 4.4 with [a small separate app](docs/ANDROID.md#android-23-to-44). The PC then needs Chrome, Edge, Brave or Chromium |
-| **iPhone or iPad**          | iOS or iPadOS 17                                                                                                                   |
-| **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 17                                                                                          |
+| **iPhone or iPad**          | iOS or iPadOS 17                                                                                                                    |
+| **Any other browser**       | Chrome or Edge 95, Firefox 121, Safari 17                                                                                           |
 
 ## Documentation
 
-| Guide                                             | What's in it                                                                                       |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [Install and first launch](docs/SETUP.md)         | The setup assistant, themes, where your data lives, what works on each platform                    |
-| [Screens](docs/SCREENS.md)                        | Cast displays, browsers, Echo Show, and what happens when the PC sleeps                            |
-| [Android Companion](docs/ANDROID.md)              | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC         |
-| [AI agents](docs/AI_AGENTS.md)                    | What the Hub shows for each agent, and how to install the hooks                                    |
-| [Link Discord](docs/DISCORD.md)                   | Creating the small Discord app DashHub needs, step by step                                         |
-| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Twitch, Kick, YouTube, Spotify, Home Assistant, lights, work apps, sim racing, windows, NAS   |
-| [The editor](docs/EDITOR.md)                      | Pages, profiles, sequences, importing and exporting a profile                                      |
-| [Privacy and security](docs/PRIVACY.md)           | Who can connect, view or control access, and what data leaves the PC                               |
-| [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits                                                         |
-| [DashHub Server](docs/SERVER.md)                  | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it                       |
-| [Writing a plugin](docs/PLUGINS.md)               | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md)                      |
-| [Webhooks](docs/WEBHOOKS.md)                      | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job            |
-| [Build from source](docs/BUILD.md)                | Running the server alone, building the desktop app and the installers                              |
+| Guide                                             | What's in it                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Install and first launch](docs/SETUP.md)         | The setup assistant, themes, where your data lives, what works on each platform                  |
+| [Screens](docs/SCREENS.md)                        | Cast displays, browsers, Echo Show, and what happens when the PC sleeps                          |
+| [Android Companion](docs/ANDROID.md)              | Pairing a phone or tablet, the dedicated tablet mode, USB and ADB, managing it from the PC       |
+| [AI agents](docs/AI_AGENTS.md)                    | What the Hub shows for each agent, and how to install the hooks                                  |
+| [Link Discord](docs/DISCORD.md)                   | Creating the small Discord app DashHub needs, step by step                                       |
+| [Apps and devices](docs/INTEGRATIONS.md)          | OBS, Twitch, Kick, YouTube, Spotify, Home Assistant, lights, work apps, sim racing, windows, NAS |
+| [The editor](docs/EDITOR.md)                      | Pages, profiles, sequences, importing and exporting a profile                                    |
+| [Privacy and security](docs/PRIVACY.md)           | Who can connect, view or control access, and what data leaves the PC                             |
+| [Linux](docs/LINUX.md) and [macOS](docs/MACOS.md) | Installing on each, permissions and limits                                                       |
+| [DashHub Server](docs/SERVER.md)                  | Hosting DashHub 24/7 on a Linux box or in Docker, with your PCs linked to it                     |
+| [Writing a plugin](docs/PLUGINS.md)               | Your own extension, with the reference in [PLUGIN_API.md](docs/PLUGIN_API.md)                    |
+| [Webhooks](docs/WEBHOOKS.md)                      | Values, banners, page changes and sequences sent by scripts, Home Assistant or a CI job          |
+| [Build from source](docs/BUILD.md)                | Running the server alone, building the desktop app and the installers                            |
 
 [docs/](docs/README.md) lists everything.
 

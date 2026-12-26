@@ -11,6 +11,7 @@ import { Ago, Head, UserCell, n } from "../../components/admin";
 import { Icon } from "../../components/Icon";
 import { LiveWidget, ThemeThumb, WidgetTile } from "../../components/SharePreview";
 import { LEVELS, type Level } from "../../status";
+import { t } from "../../i18n";
 import type { Route } from "./+types/shares";
 
 type Result = { ok?: string; error?: string; field?: string };
@@ -234,7 +235,7 @@ function Controls({ s, admin }: { s: Row; admin: boolean }) {
 					<select name="level" defaultValue={s.noticeLevel} aria-label="Kind of notice" style={{ width: "auto", minHeight: 40 }}>
 						{(Object.keys(LEVELS) as Level[]).map((l) => (
 							<option key={l} value={l}>
-								{LEVELS[l]}
+								{t(LEVELS[l])}
 							</option>
 						))}
 					</select>
@@ -266,7 +267,10 @@ function Controls({ s, admin }: { s: Row; admin: boolean }) {
 export default function AdminShares({ loaderData: d }: Route.ComponentProps) {
 	return (
 		<>
-			<Head title="Themes and widgets" sub="The HTML code of a widget waits for you before it goes public. Everything else goes live without a review. Turn one off, add a notice, or delete it." />
+			<Head
+				title="Themes and widgets"
+				sub="The HTML code of a widget waits for you before it goes public. Everything else goes live without a review. Turn one off, add a notice, or delete it."
+			/>
 			<div className="filters">
 				<Form method="get" role="search">
 					<label className="sr" htmlFor="sq">

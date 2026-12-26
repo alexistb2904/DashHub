@@ -1,9 +1,10 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
+import { t } from "../i18n";
 import { LINK } from "../seo";
 
 export function Rich({ text }: { text: string }) {
-	const parts = text.split(LINK);
+	const parts = t(text).split(LINK);
 	return (
 		<>
 			{parts.map((part, i) => {

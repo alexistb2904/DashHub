@@ -1,9 +1,10 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/webhooks";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const FIRST = "curl -X POST http://127.0.0.1:PORT/api/push/temperature -d 21.5";
 const RICH = `curl -X POST http://127.0.0.1:PORT/api/push/build -H "Content-Type: application/json" \\
@@ -21,24 +22,17 @@ const REMOTE = `curl -X POST http://192.168.1.10:PORT/api/push/temperature -H "A
 const PYTHON = `import requests
 
 requests.post("http://127.0.0.1:PORT/api/push/cpu_temp", json={"value": 64, "unit": "°C"})`;
-const HOME_ASSISTANT = `rest_command:
-  dashhub_push:
-    url: "http://192.168.1.10:PORT/api/push/{{ key }}"
-    method: POST
-    headers:
-      Authorization: "Bearer KEY"
-    content_type: "application/json"
-    payload: '{"value": "{{ value }}", "unit": "{{ unit }}"}'`;
+const HOME_ASSISTANT =
+	'rest_command:\n  dashhub_push:\n    url: "http://192.168.1.10:PORT/api/push/{{ key }}"\n    method: POST\n    headers:\n      Authorization: "Bearer KEY"\n    content_type: "application/json"\n    payload: \'{"value": "{{ value }}", "unit": "{{ unit }}"}\'';
 
-const TITLE = "Webhooks: send values to DashHub from any program";
-const DESCRIPTION =
-	"Put a value, a banner or a page change on your DashHub screens from a script, Home Assistant, a CI job or any program that can send an HTTP request. No extension to write.";
+const TITLE = "docs-webhooks.webhooks_send_values_to_dashhub_from";
+const DESCRIPTION = "docs-webhooks.put_a_value_a_banner_or";
 
 const STEPS = [
-	{ name: "Turn on the extension", text: "In the DashHub editor, open Extensions and turn on Webhooks." },
-	{ name: "Add the widget", text: "Open the library, go to Webhooks and add Webhook value to a page." },
-	{ name: "Send a value", text: `From a terminal on the PC, run ${FIRST}, with DashHub's port in place of PORT.` },
-	{ name: "Pick the key", text: "In the widget's settings, choose temperature under Key. The tile shows 21.5." },
+	{ name: "docs-webhooks.turn_on_the_extension", text: "docs-webhooks.in_the_dashhub_editor_open_extensions" },
+	{ name: "docs-webhooks.add_the_widget", text: "docs-webhooks.open_the_library_go_to_webhooks" },
+	{ name: "docs-webhooks.send_a_value", text: "docs-webhooks.from_a_terminal_on_the_pc" },
+	{ name: "docs-webhooks.pick_the_key", text: "docs-webhooks.in_the_widgets_settings_choose_temperature" },
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -53,11 +47,11 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: TITLE, description: DESCRIPTION, path: "/docs/webhooks" }),
-			howTo("Show a value from a script on DashHub", STEPS, "PT2M"),
+			howTo(t("docs-webhooks.show_a_value_from_a_script"), STEPS, "PT2M"),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["Webhooks", "/docs/webhooks"],
+				[t("common.docs"), "/docs"],
+				[t("docs-webhooks.webhooks"), "/docs/webhooks"],
 			]),
 		],
 	});
@@ -66,104 +60,87 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 export default function WebhooksGuide() {
 	return (
 		<DocPage
-			crumb="Webhooks"
-			title="Send values to your deck from any program"
-			lede="A webhook is an HTTP request a program sends to DashHub. With the Webhooks extension, a script, Home Assistant, a CI job or a Raspberry Pi can put a value on a tile, show a banner, switch the page or run a sequence, in any language, without writing an extension."
+			crumb={t("docs-webhooks.webhooks")}
+			title={t("docs-webhooks.send_values_to_your_deck_from")}
+			lede={t("docs-webhooks.a_webhook_is_an_http_request")}
 			toc={[
-				["what", "What you can send"],
-				["first", "Your first value"],
-				["value", "What a value can hold"],
-				["many", "Several values at once"],
-				["use", "Use a value elsewhere"],
-				["banner", "Show a banner"],
-				["page", "Switch the page"],
-				["run", "Run a sequence"],
-				["remote", "From another machine"],
-				["examples", "Examples"],
-				["trouble", "If something goes wrong"],
-			]}
-		>
-			<h2 id="what">What you can send</h2>
-			<DocTable label="Webhook types">
+				["what", t("docs-webhooks.what_you_can_send")],
+				["first", t("docs-webhooks.your_first_value")],
+				["value", t("docs-webhooks.what_a_value_can_hold")],
+				["many", t("docs-webhooks.several_values_at_once")],
+				["use", t("docs-webhooks.use_a_value_elsewhere")],
+				["banner", t("docs-webhooks.show_a_banner")],
+				["page", t("docs-webhooks.switch_the_page")],
+				["run", t("docs-webhooks.run_a_sequence")],
+				["remote", t("docs-webhooks.from_another_machine")],
+				["examples", t("docs-webhooks.examples")],
+				["trouble", t("docs-webhooks.if_something_goes_wrong")],
+			]}>
+			<h2 id="what">{t("docs-webhooks.what_you_can_send")}</h2>
+			<DocTable label={t("docs-webhooks.webhook_types")}>
 				<thead>
 					<tr>
-						<th>You want</th>
-						<th>Send</th>
+						<th>{t("docs-webhooks.you_want")}</th>
+						<th>{t("docs-webhooks.send")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>A number or a word on a tile: a temperature, a build state, a counter</td>
-						<td>
-							<code>POST /api/push/KEY</code> and the <strong>Webhook value</strong> widget
-						</td>
+						<td>{t("docs-webhooks.a_number_or_a_word_on")}</td>
+						<td>{rich("docs-webhooks.post_api_push_key_and_the", [<code key={0} />, <strong key={1} />])}</td>
 					</tr>
 					<tr>
-						<td>Several values in one request</td>
+						<td>{t("docs-webhooks.several_values_in_one_request")}</td>
 						<td>
 							<code>POST /api/push</code>
 						</td>
 					</tr>
 					<tr>
-						<td>A banner on every screen</td>
+						<td>{t("docs-webhooks.a_banner_on_every_screen")}</td>
 						<td>
 							<code>POST /api/notify</code>
 						</td>
 					</tr>
 					<tr>
-						<td>The screens to show a page</td>
+						<td>{t("docs-webhooks.the_screens_to_show_a_page")}</td>
 						<td>
 							<code>POST /api/goto/PAGE</code>
 						</td>
 					</tr>
 					<tr>
-						<td>A sequence to run on the PC</td>
+						<td>{t("docs-webhooks.a_sequence_to_run_on_the")}</td>
 						<td>
 							<code>POST /api/run/SEQUENCE</code>
 						</td>
 					</tr>
 					<tr>
-						<td>Another program to read the values</td>
+						<td>{t("docs-webhooks.another_program_to_read_the_values")}</td>
 						<td>
 							<code>GET /api/push</code>
 						</td>
 					</tr>
 				</tbody>
 			</DocTable>
-			<p>
-				Turn on the Webhooks extension first, in the editor under <strong>Extensions</strong>. Its settings live there too. If you want DashHub to fetch data on a
-				schedule rather than wait for it, use <Link to="/docs/api-requests">API requests</Link> instead.
-			</p>
+			<p>{rich("docs-webhooks.turn_on_the_webhooks_extension_first", [<strong key={0} />, <Link key={1} to="/docs/api-requests" />])}</p>
 
-			<h2 id="first">Your first value</h2>
+			<h2 id="first">{t("docs-webhooks.your_first_value")}</h2>
 			<ol>
+				<li>{rich("docs-webhooks.find_dashhubs_port_in_settings_network", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</li>
 				<li>
-					Find DashHub's port in <strong>Settings</strong>, <strong>Network</strong>, or in the address of the screen page. Replace <code>PORT</code> with it in
-					the commands on this page.
+					{rich("docs-webhooks.from_a_terminal_on_the_pc_2", [<code key={0} />])}:<DocCodeBlock>{FIRST}</DocCodeBlock>
 				</li>
-				<li>
-					From a terminal on the PC, send a value to the key <code>temperature</code>:
-					<DocCodeBlock>{FIRST}</DocCodeBlock>
-				</li>
-				<li>
-					In the editor, open the library, go to <strong>Webhooks</strong> and add <strong>Webhook value</strong> to a page. In its settings, choose{" "}
-					<code>temperature</code> under <strong>Key</strong>. The list shows every key DashHub has received so far, and you can type a new one before anything
-					arrives.
-				</li>
+				<li>{rich("docs-webhooks.in_the_editor_open_the_library", [<strong key={0} />, <strong key={1} />, <code key={2} />, <strong key={3} />])}</li>
 			</ol>
-			<p>
-				Send another number to the same key and the tile changes right away. The widget offers four styles: a big value, a gauge, a graph of the last 48 numbers, and
-				a list.
-			</p>
+			<p>{t("docs-webhooks.send_another_number_to_the_same")}</p>
 
-			<h2 id="value">What a value can hold</h2>
-			<p>Plain text or a number is the value. A JSON object can say more:</p>
+			<h2 id="value">{t("docs-webhooks.what_a_value_can_hold")}</h2>
+			<p>{t("docs-webhooks.plain_text_or_a_number_is")}</p>
 			<DocCodeBlock>{RICH}</DocCodeBlock>
-			<DocTable label="Webhook JSON fields">
+			<DocTable label={t("docs-webhooks.webhook_json_fields")}>
 				<thead>
 					<tr>
-						<th>Field</th>
-						<th>Meaning</th>
+						<th>{t("docs-webhooks.field")}</th>
+						<th>{t("docs-webhooks.meaning")}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -171,174 +148,137 @@ export default function WebhooksGuide() {
 						<td>
 							<code>value</code>
 						</td>
-						<td>What the widget shows in large type.</td>
+						<td>{t("docs-webhooks.what_the_widget_shows_in_large")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>title</code>, <code>sub</code>, <code>unit</code>, <code>icon</code>
 						</td>
-						<td>A caption, a line under the value, a unit, and an icon name from the editor's set.</td>
+						<td>{t("docs-webhooks.a_caption_a_line_under_the")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>level</code>
 						</td>
 						<td>
-							<code>ok</code>, <code>warn</code>, <code>error</code> or <code>info</code>. A <code>warn</code> or <code>error</code> value is drawn in the accent
-							so it stands out. Words such as <code>passed</code>, <code>failed</code>, <code>running</code>, <code>up</code> or <code>down</code> get a level on
-							their own.
+							<code>ok</code>, <code>warn</code>,{" "}
+							{rich("docs-webhooks.error_or_info_a_warn_or", [
+								<code key={0} />,
+								<code key={1} />,
+								<code key={2} />,
+								<code key={3} />,
+								<code key={4} />,
+								<code key={5} />,
+								<code key={6} />,
+								<code key={7} />,
+								<code key={8} />,
+							])}
 						</td>
 					</tr>
 					<tr>
 						<td>
 							<code>progress</code>
 						</td>
-						<td>From 0 to 1, or 0 to 100: a bar under the value, or the ring of the gauge style.</td>
+						<td>{t("docs-webhooks.from_0_to_1_or_0")}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>items</code>
 						</td>
-						<td>
-							A list of texts or of <code>{"{label, value, level}"}</code> objects, for the list style.
-						</td>
+						<td>{rich("docs-webhooks.a_list_of_texts_or_of", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>add</code>
 						</td>
-						<td>
-							A number to add to the current value, for counters: <code>{'{"add": 1}'}</code>. A key with no number yet starts at 0.
-						</td>
+						<td>{rich("docs-webhooks.a_number_to_add_to_the", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>history</code>
 						</td>
-						<td>
-							<code>false</code> to keep no graph for this value.
-						</td>
+						<td>{rich("docs-webhooks.false_to_keep_no_graph_for", [<code key={0} />])}</td>
 					</tr>
 					<tr>
 						<td>
 							<code>ttl</code>
 						</td>
-						<td>
-							Seconds until the value goes away. You can also put it in the address as <code>?ttl=</code>.
-						</td>
+						<td>{rich("docs-webhooks.seconds_until_the_value_goes_away", [<code key={0} />])}.</td>
 					</tr>
 				</tbody>
 			</DocTable>
 			<DocCodeBlock>{TTL}</DocCodeBlock>
-			<p>
-				A key uses letters, digits, <code>-</code> and <code>_</code>, up to 64 characters. DashHub keeps up to 200 keys, and the values survive a restart.{" "}
-				<code>DELETE /api/push/KEY</code> removes one.
-			</p>
+			<p>{rich("docs-webhooks.a_key_uses_letters_digits_and", [<code key={0} />, <code key={1} />, <code key={2} />])}</p>
 
-			<h2 id="many">Several values at once</h2>
+			<h2 id="many">{t("docs-webhooks.several_values_at_once")}</h2>
 			<DocCodeBlock>{MANY}</DocCodeBlock>
-			<p>
-				The body maps each key to what you would send to it alone, 50 keys at most. If one key or value is refused, DashHub keeps none of them.
-			</p>
+			<p>{t("docs-webhooks.the_body_maps_each_key_to")}</p>
 
-			<h2 id="use">Use a value elsewhere</h2>
-			<p>
-				Every value is also a DashHub variable named <code>push.</code> followed by the key: <code>push.temperature.value</code>, <code>push.temperature.level</code>{" "}
-				and so on. So you can:
-			</p>
+			<h2 id="use">{t("docs-webhooks.use_a_value_elsewhere")}</h2>
+			<p>{rich("docs-webhooks.every_value_is_also_a_dashhub", [<code key={0} />, <code key={1} />, <code key={2} />])}</p>
 			<ul>
-				<li>
-					write it in a button's label, as <code>{"{push.temperature.value}°"}</code>
-				</li>
-				<li>light a button up or hide a tile depending on it</li>
-				<li>start an automation when it changes, or when it passes a number</li>
-				<li>
-					read it in your own <Link to="/docs/custom-html">Custom HTML widget</Link>
-				</li>
+				<li>{rich("docs-webhooks.write_it_in_a_buttons_label", [<code key={0} />])}</li>
+				<li>{t("docs-webhooks.light_a_button_up_or_hide")}</li>
+				<li>{t("docs-webhooks.start_an_automation_when_it_changes")}</li>
+				<li>{rich("docs-webhooks.read_it_in_your_own_custom", [<Link key={0} to="/docs/custom-html" />])}</li>
 			</ul>
-			<p>
-				Buttons and automations can set or remove a value too, with the actions <strong>Set a webhook value</strong> and <strong>Remove a webhook value</strong>. The
-				automation templates include a few ready-made ones, such as a sound when a build fails.
-			</p>
+			<p>{rich("docs-webhooks.buttons_and_automations_can_set_or", [<strong key={0} />, <strong key={1} />])}</p>
 
-			<h2 id="banner">Show a banner</h2>
+			<h2 id="banner">{t("docs-webhooks.show_a_banner")}</h2>
 			<DocCodeBlock>{NOTIFY}</DocCodeBlock>
 			<p>
-				<code>title</code> and <code>text</code> make the banner, and <code>page</code> is the page a tap opens. A <code>level</code> of <code>warn</code> or{" "}
-				<code>error</code> plays the sound you chose for those in <strong>Settings</strong>, <strong>Sounds</strong>. <code>{'"sound": false'}</code> keeps it silent
-				and <code>{'"sticky": true'}</code> keeps it up longer. A plain-text body becomes the title.
+				{rich("docs-webhooks.title_and_text_make_the_banner", [
+					<code key={0} />,
+					<code key={1} />,
+					<code key={2} />,
+					<code key={3} />,
+					<code key={4} />,
+					<code key={5} />,
+					<strong key={6} />,
+					<strong key={7} />,
+					<code key={8} />,
+					<code key={9} />,
+				])}
 			</p>
 
-			<h2 id="page">Switch the page</h2>
+			<h2 id="page">{t("docs-webhooks.switch_the_page")}</h2>
 			<DocCodeBlock>{GOTO}</DocCodeBlock>
-			<p>Every screen showing the deck switches. Screens showing the editor don't move.</p>
+			<p>{t("docs-webhooks.every_screen_showing_the_deck_switches")}</p>
 
-			<h2 id="run">Run a sequence</h2>
+			<h2 id="run">{t("docs-webhooks.run_a_sequence")}</h2>
 			<DocCodeBlock>{RUN}</DocCodeBlock>
-			<p>
-				Give the sequence's name or id. From the PC, any sequence runs. From another machine, only the ones you tick under{" "}
-				<strong>Sequences other programs can run</strong> in the extension's settings. The others answer 404, like a name that doesn't exist. A sequence does what its
-				steps say, so tick only the ones you'd let anyone on your network start.
-			</p>
+			<p>{rich("docs-webhooks.give_the_sequences_name_or_id", [<strong key={0} />])}</p>
 
-			<h2 id="remote">From another machine</h2>
-			<p>From the PC itself, you don't need a key. To accept webhooks from other machines on your local network or on Tailscale:</p>
+			<h2 id="remote">{t("docs-webhooks.from_another_machine")}</h2>
+			<p>{t("docs-webhooks.from_the_pc_itself_you_dont")}</p>
 			<ol>
-				<li>
-					In the editor, open <strong>Extensions</strong>, <strong>Webhooks</strong>, and turn on <strong>Accept webhooks from other machines</strong>.
-				</li>
-				<li>
-					Copy one of the two keys that appear. The <strong>Webhook key</strong> sends values, banners and page changes and runs the sequences you allowed. The{" "}
-					<strong>Read key</strong> only reads values with <code>GET /api/push</code>, for a program that only needs to read.
-				</li>
-				<li>
-					Send the key with each request, in a header, or in the address for senders that can't set headers:
-					<DocCodeBlock>{REMOTE}</DocCodeBlock>
-					<p>
-						Add <code>?token=KEY</code> to the address instead of the header if you must, but a header stays out of proxy and router logs.
-					</p>
-				</li>
+				<li>{rich("docs-webhooks.in_the_editor_open_extensions_webhooks", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}.</li>
+				<li>{rich("docs-webhooks.copy_one_of_the_two_keys", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</li>
+				<li>{rich("docs-webhooks.send_the_key_with_each_request", [<DocCodeBlock key={0}>{REMOTE}</DocCodeBlock>, <p key={1} />, <code key={2} />])}</li>
 			</ol>
-			<p>
-				The keys open the webhook addresses only, never the editor, the screens or the actions of your buttons. Requests from public internet addresses are always
-				refused, key or not. After ten wrong keys in a minute, an address is blocked for five minutes. A sender with a key can make 60 requests every 10 seconds.
-			</p>
-			<p>To change a key, empty the field and save: DashHub makes a new one, and senders using the old one are refused from then on.</p>
+			<p>{t("docs-webhooks.the_keys_open_the_webhook_addresses")}</p>
+			<p>{t("docs-webhooks.to_change_a_key_empty_the")}</p>
 
-			<h2 id="examples">Examples</h2>
-			<h3>Python</h3>
+			<h2 id="examples">{t("docs-webhooks.examples")}</h2>
+			<h3>{t("docs-webhooks.python")}</h3>
 			<DocCodeBlock>{PYTHON}</DocCodeBlock>
-			<h3>Home Assistant</h3>
+			<h3>{t("docs-webhooks.home_assistant")}</h3>
 			<DocCodeBlock>{HOME_ASSISTANT}</DocCodeBlock>
-			<p>
-				Then call <code>rest_command.dashhub_push</code> from an automation with <code>key</code>, <code>value</code> and <code>unit</code>.
-			</p>
-			<h3>A CI job</h3>
-			<p>
-				At the end of a build, send <code>passed</code> or <code>failed</code> to a key such as <code>build</code>. The widget colours a failure on its own, and the{" "}
-				<strong>Pushed build failed</strong> automation template plays a sound.
-			</p>
+			<p>{rich("docs-webhooks.then_call_rest_command_dashhub_push", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />])}.</p>
+			<h3>{t("docs-webhooks.a_ci_job")}</h3>
+			<p>{rich("docs-webhooks.at_the_end_of_a_build", [<code key={0} />, <code key={1} />, <code key={2} />, <strong key={3} />])}</p>
 
-			<h2 id="trouble">If something goes wrong</h2>
-			<h3>Connection refused</h3>
-			<p>DashHub isn't running, or the port is wrong. Check it in Settings, Network.</p>
-			<h3>503: turn on the Webhooks extension</h3>
-			<p>
-				The extension is off. Turn it on in the editor, under <strong>Extensions</strong>.
-			</p>
-			<h3>403 from another machine</h3>
-			<p>
-				The key is missing or wrong, or <strong>Accept webhooks from other machines</strong> is off. A request from a public address is always refused.
-			</p>
-			<h3>The widget waits for a value</h3>
-			<p>
-				The key in the widget doesn't match the one in the address. Keys are case sensitive: <code>Temperature</code> and <code>temperature</code> are two keys.
-			</p>
-			<h3>Still stuck?</h3>
-			<p>
-				Look at the other <Link to="/docs/faq">questions and answers</Link>, or <a href="https://github.com/alexistb2904/DashHub/issues">open an issue on GitHub</a>{" "}
-				with the request you send (without your key) and what DashHub answers.
-			</p>
+			<h2 id="trouble">{t("docs-webhooks.if_something_goes_wrong")}</h2>
+			<h3>{t("docs-webhooks.connection_refused")}</h3>
+			<p>{t("docs-webhooks.dashhub_isnt_running_or_the_port")}</p>
+			<h3>{t("docs-webhooks.503_turn_on_the_webhooks_extension")}</h3>
+			<p>{rich("docs-webhooks.the_extension_is_off_turn_it", [<strong key={0} />])}.</p>
+			<h3>{t("docs-webhooks.403_from_another_machine")}</h3>
+			<p>{rich("docs-webhooks.the_key_is_missing_or_wrong", [<strong key={0} />])}</p>
+			<h3>{t("docs-webhooks.the_widget_waits_for_a_value")}</h3>
+			<p>{rich("docs-webhooks.the_key_in_the_widget_doesnt", [<code key={0} />, <code key={1} />])}</p>
+			<h3>{t("docs-webhooks.still_stuck")}</h3>
+			<p>{rich("docs-webhooks.look_at_the_other_questions_and", [<Link key={0} to="/docs/faq" />, <a key={1} href="https://github.com/alexistb2904/DashHub/issues" />])}</p>
 		</DocPage>
 	);
 }

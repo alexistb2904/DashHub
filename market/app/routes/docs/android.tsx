@@ -1,21 +1,22 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocPage } from "../../components/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/android";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/android";
-const TITLE = "Control your PC from an Android phone or tablet";
-const SEO_TITLE = "Android App to Control Your PC | DashHub Companion";
-const DESCRIPTION = "The free DashHub Companion turns an Android 5 or later phone or tablet into a touch control panel for your PC. Pair it over Wi-Fi by scanning a code.";
+const TITLE = "docs-android.control_your_pc_from_an_android";
+const SEO_TITLE = "docs-android.android_app_to_control_your_pc";
+const DESCRIPTION = "docs-android.the_free_dashhub_companion_turns_an";
 const CONTENTS: [string, string][] = [
-	["install", "Get the app"],
-	["pair", "Pair over Wi-Fi"],
-	["usb", "Install it with a USB cable"],
-	["android-23-to-44", "Android 2.3 to 4.4"],
-	["dedicated", "Set up a dedicated screen"],
-	["manage", "Manage the screen from your PC"],
-	["troubleshoot", "Troubleshooting"],
+	["install", "docs-android.get_the_app"],
+	["pair", "docs-android.pair_over_wi_fi"],
+	["usb", "docs-android.install_it_with_a_usb_cable"],
+	["android-23-to-44", "docs-android.android_2_3_to_4_4"],
+	["dedicated", "docs-android.set_up_a_dedicated_screen"],
+	["manage", "docs-android.manage_the_screen_from_your_pc"],
+	["troubleshoot", "docs-android.troubleshooting"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -30,13 +31,17 @@ export function meta({ loaderData }: Route.MetaArgs) {
 		type: "article",
 		jsonLd: [
 			article(origin, { title: SEO_TITLE, description: DESCRIPTION, path: PATH }),
-			howTo("Pair an Android phone or tablet with DashHub", [
-				{ name: "Install the app", text: "Download the APK from the DashHub download page and open it on the phone or tablet, which needs Android 5 or later." },
-				{ name: "Show a pairing code on the PC", text: "In DashHub, open Settings, Companion Apps and choose Pair an Android device." },
-				{ name: "Scan the code", text: "In the app, tap Scan the code and point the camera at the code on the PC, then confirm." },
-				{ name: "Choose what the screen can do", text: "Back on the PC, choose View to show your pages or Control to also make taps work on the PC." },
+			howTo(t("docs-android.pair_an_android_phone_or_tablet"), [
+				{ name: t("docs-android.install_the_app"), text: t("docs-android.download_the_apk_from_the_dashhub") },
+				{ name: t("docs-android.show_a_pairing_code_on_the"), text: t("docs-android.in_dashhub_open_settings_companion_apps") },
+				{ name: t("docs-android.scan_the_code"), text: t("docs-android.in_the_app_tap_scan_the") },
+				{ name: t("docs-android.choose_what_the_screen_can_do"), text: t("docs-android.back_on_the_pc_choose_view") },
 			]),
-			crumbs(origin, [["DashHub", "/"], ["Docs", "/docs"], ["Android Companion", PATH]]),
+			crumbs(origin, [
+				["DashHub", "/"],
+				[t("common.docs"), "/docs"],
+				[t("docs-android.android_companion"), PATH],
+			]),
 		],
 	});
 }
@@ -44,121 +49,75 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function AndroidGuide() {
 	return (
 		<DocPage
-			crumb="Android Companion"
+			crumb={t("docs-android.android_companion")}
 			title={TITLE}
 			lede={DESCRIPTION}
 			toc={CONTENTS}
-			actions={<Link className="button primary" to="/download#android-companion">Android download</Link>}>
-			<h2 id="install">Get the app</h2>
+			actions={
+				<Link className="button primary" to="/download#android-companion">
+					{t("docs-android.android_download")}
+				</Link>
+			}>
+			<h2 id="install">{t("docs-android.get_the_app")}</h2>
+			<p>{rich("docs-android.you_need_a_phone_or_tablet", [<a key={0} href="#android-23-to-44" />])}.</p>
+			<p>{rich("docs-android.on_android_5_update_android_system", [<strong key={0} />])}</p>
 			<p>
-				You need a phone or tablet running Android 5 or later, and DashHub running on your PC. The PC still holds your pages,
-				widgets and actions. The phone only shows them. For an older device, see <a href="#android-23-to-44">Android 2.3 to 4.4</a>.
-			</p>
-			<p>
-				On Android 5, update <strong>Android System WebView</strong> from the Play Store first. The dashboard needs version 95 or later.
-			</p>
-			<p>
-				Download the APK from <Link to="/download#android-companion">Android Companion</Link> on the download page, then open it on the phone.
-				Android may ask you to allow installs from your browser. If you would rather use a cable, DashHub can <a href="#usb">install it for you</a>.
-				You can also skip the app and <Link to="/docs/browser">open the dashboard in the phone's browser</Link>.
+				{rich("docs-android.download_the_apk_from_android_companion", [
+					<Link key={0} to="/download#android-companion" />,
+					<a key={1} href="#usb" />,
+					<Link key={2} to="/docs/browser" />,
+				])}
+				.
 			</p>
 
-			<h2 id="pair">Pair over Wi-Fi</h2>
-			<p>Put the phone and the PC on the same Wi-Fi network first. A guest network often blocks devices from seeing each other.</p>
+			<h2 id="pair">{t("docs-android.pair_over_wi_fi")}</h2>
+			<p>{t("docs-android.put_the_phone_and_the_pc")}</p>
 			<ol>
-				<li>
-					On the PC, open <strong>Settings → Companion Apps</strong> and choose <strong>Pair an Android device</strong>.
-					During DashHub's first setup, choosing <strong>Android app</strong> as your screen opens the same place.
-				</li>
-				<li>
-					Say whether the app is already on the phone. If it isn't, scan the <strong>download code</strong> with the phone's own camera, install the app,
-					then choose <strong>The app is installed</strong>.
-				</li>
-				<li>
-					In the app, tap <strong>Scan the code</strong> and point the camera at the <strong>pairing code</strong> on the PC, then confirm.
-					No camera? Tap <strong>Enter a link or address</strong> and paste the pairing link instead.
-					Each code works once and expires after two minutes.
-				</li>
-				<li>
-					Back on the PC, choose what the screen can do. <strong>View</strong> shows your pages. <strong>Control</strong> also makes
-					its taps work on the PC. You can change this later.
-				</li>
+				<li>{rich("docs-android.on_the_pc_open_settings_companion", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
+				<li>{rich("docs-android.say_whether_the_app_is_already", [<strong key={0} />, <strong key={1} />])}.</li>
+				<li>{rich("docs-android.in_the_app_tap_scan_the_2", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}</li>
+				<li>{rich("docs-android.back_on_the_pc_choose_what", [<strong key={0} />, <strong key={1} />])}</li>
 			</ol>
 
-			<h2 id="usb">Install it with a USB cable</h2>
-			<p>
-				If the phone doesn't have the app yet, DashHub can download it and install it over USB. This needs Android SDK Platform Tools on the PC
-				and USB debugging turned on in the phone's developer options.
-			</p>
+			<h2 id="usb">{t("docs-android.install_it_with_a_usb_cable")}</h2>
+			<p>{t("docs-android.if_the_phone_doesnt_have_the")}</p>
 			<ol>
-				<li>Plug the phone into the PC with a data cable and approve the PC when the phone asks.</li>
-				<li>On the PC, open <strong>Settings → Companion Apps</strong>, expand <strong>USB</strong> and choose <strong>Find devices</strong>.</li>
-				<li>Next to the phone, choose <strong>Install</strong>. DashHub downloads the latest release and shows its progress until the app is on the phone.</li>
+				<li>{t("docs-android.plug_the_phone_into_the_pc")}</li>
+				<li>{rich("docs-android.on_the_pc_open_settings_companion_2", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}.</li>
+				<li>{rich("docs-android.next_to_the_phone_choose_install", [<strong key={0} />])}</li>
 			</ol>
-			<p>
-				Wireless debugging (Android 11 or later) works the same way from <strong>ADB over Wi-Fi</strong>. Turn debugging off again once you no longer need it.
-			</p>
+			<p>{rich("docs-android.wireless_debugging_android_11_or_later", [<strong key={0} />])}</p>
 
-			<h2 id="android-23-to-44">Android 2.3 to 4.4</h2>
-			<p>
-				The Companion app doesn't install on these versions. They can still show your dashboard with a small separate app, DashHub Viewer,
-				which the device downloads from your PC. You need DashHub 0.5.0 or later, and Google Chrome, Microsoft Edge, Brave or Chromium on the PC.
-				On Linux, the snap version of Chromium doesn't work.
-			</p>
+			<h2 id="android-23-to-44">{t("docs-android.android_2_3_to_4_4")}</h2>
+			<p>{t("docs-android.the_companion_app_doesnt_install_on")}</p>
 			<ol>
-				<li>
-					On the PC, open <strong>Settings → Companion Apps</strong> and turn on <strong>Show the dashboard on old tablets</strong>.
-					An address appears below the switch.
-				</li>
-				<li>On the phone or tablet, open that address in the browser. It says it doesn't have access yet.</li>
-				<li>On the PC, allow the device in <strong>Settings → Devices</strong>. Its page continues by itself.</li>
-				<li>
-					On the device, tap <strong>Download the app</strong> and install it. If Android refuses, turn on <strong>Unknown sources</strong> in
-					its security settings.
-				</li>
-				<li>Go back to the page in the browser and tap <strong>Open the app</strong>. Your dashboard appears.</li>
+				<li>{rich("docs-android.on_the_pc_open_settings_companion_3", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{t("docs-android.on_the_phone_or_tablet_open")}</li>
+				<li>{rich("docs-android.on_the_pc_allow_the_device", [<strong key={0} />])}</li>
+				<li>{rich("docs-android.on_the_device_tap_download_the", [<strong key={0} />, <strong key={1} />])}</li>
+				<li>{rich("docs-android.go_back_to_the_page_in", [<strong key={0} />])}</li>
 			</ol>
-			<p>
-				Your PC draws the pages for the device, so the option is off by default. Expect about 500 MB of memory while a device is connected, and more
-				processor time on animated pages. Sounds play on the PC. To change the address or quit, press the device's Back button. This doesn't work with a
-				DashHub server.
-			</p>
+			<p>{t("docs-android.your_pc_draws_the_pages_for")}</p>
 
-			<h2 id="dedicated">Set up a dedicated screen</h2>
-			<p>
-				Once paired, the app opens straight to your dashboard. It then asks how you use the device. With <strong>Now and then</strong>, Android
-				turns the screen off as usual. With <strong>Dedicated screen</strong>, the screen stays on while plugged in and dims to black when
-				nobody touches it. You can switch later in the app, or turn off <strong>Open the dashboard at launch</strong>.
-			</p>
-			<p>
-				A dedicated device can also use DashHub as its Home app, so pressing Home brings the dashboard back. This is optional and Android asks you to confirm it.
-				It doesn't unlock the device or wake a screen that is fully off.
-			</p>
+			<h2 id="dedicated">{t("docs-android.set_up_a_dedicated_screen")}</h2>
+			<p>{rich("docs-android.once_paired_the_app_opens_straight", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}.</p>
+			<p>{t("docs-android.a_dedicated_device_can_also_use")}</p>
 
-			<h2 id="manage">Manage the screen from your PC</h2>
-			<p>
-				Pick the device in <strong>Companion Apps</strong> to see its battery, charging state and network. From there you can change
-				its brightness, standby, OLED protection and battery protection, switch between View and Control, and change media volume or
-				ringer mode where Android allows it. While the app is open, changes reach the phone within a second or two.
-			</p>
+			<h2 id="manage">{t("docs-android.manage_the_screen_from_your_pc")}</h2>
+			<p>{rich("docs-android.pick_the_device_in_companion_apps", [<strong key={0} />])}</p>
 			<ul>
-				<li>Brightness only applies to the dashboard. The phone's own brightness setting stays as it is.</li>
-				<li>OLED protection is on by default. It moves the whole screen by a few pixels every minute so nothing burns in.</li>
-				<li>
-					Battery protection keeps the screen on while on battery, down to the level you pick (30% by default).
-					Below it, Android turns the screen off as usual. It doesn't stop the phone from charging past a level.
-				</li>
+				<li>{t("docs-android.brightness_only_applies_to_the_dashboard")}</li>
+				<li>{t("docs-android.oled_protection_is_on_by_default")}</li>
+				<li>{t("docs-android.battery_protection_keeps_the_screen_on")}</li>
 			</ul>
-			<p>
-				To disconnect a device for good, choose <strong>Forget device</strong> in its settings on the PC. It loses access right away and has to be paired again.
-			</p>
+			<p>{rich("docs-android.to_disconnect_a_device_for_good", [<strong key={0} />])}</p>
 
-			<h2 id="troubleshoot">Troubleshooting</h2>
+			<h2 id="troubleshoot">{t("docs-android.troubleshooting")}</h2>
 			<ul>
-				<li><strong>The code will not scan.</strong> Paste the pairing link instead. If two minutes have passed, show a new code on the PC.</li>
-				<li><strong>The dashboard will not connect.</strong> Check that DashHub is running on the PC and that both devices are on the same network.</li>
-				<li><strong>The buttons do nothing when tapped.</strong> Open the device in <strong>Companion Apps</strong> and switch it to <strong>Control</strong>.</li>
-				<li><strong>DashHub can't install the app over USB.</strong> Check that the phone approved the PC and shows up under <strong>Find devices</strong>, or download the APK on the phone instead.</li>
+				<li>{rich("docs-android.the_code_will_not_scan_paste", [<strong key={0} />])}</li>
+				<li>{rich("docs-android.the_dashboard_will_not_connect_check", [<strong key={0} />])}</li>
+				<li>{rich("docs-android.the_buttons_do_nothing_when_tapped", [<strong key={0} />, <strong key={1} />, <strong key={2} />])}.</li>
+				<li>{rich("docs-android.dashhub_cant_install_the_app_over", [<strong key={0} />, <strong key={1} />])}</li>
 			</ul>
 		</DocPage>
 	);

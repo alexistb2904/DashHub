@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { STATUS, type Status } from "../status";
+import { t } from "../i18n";
 import { Icon } from "./Icon";
 
 const num = new Intl.NumberFormat("en-GB");
@@ -177,7 +178,7 @@ export function Bars({ data, unit, label }: { data: { day: string; value: number
 }
 
 export function StatusBadge({ status }: { status: Status }) {
-	return <span className={`status ${status}`}>{STATUS[status]}</span>;
+	return <span className={`status ${status}`}>{t(STATUS[status])}</span>;
 }
 
 export function Flags({ ext }: { ext: { locked: boolean; blocked: boolean; notice: string | null; syncError?: string | null } }) {

@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/DocPage";
@@ -6,14 +5,16 @@ import { Icon } from "../../components/Icon";
 import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-hosting";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 const PATH = "/docs/server/hosting";
-const TITLE = "Other ways to host DashHub Server";
-const DESCRIPTION = "Run DashHub Server on a Docker bridge network, on a VPS or with Coolify, with a Stream Deck plugged in, or as a systemd service without Docker.";
+const TITLE = "docs-server-hosting.other_ways_to_host_dashhub_server";
+const DESCRIPTION = "docs-server-hosting.run_dashhub_server_on_a_docker";
 
-const BRIDGE = `mkdir dashhub && cd dashhub
+const bridge = () => `mkdir dashhub && cd dashhub
 curl -O https://raw.githubusercontent.com/alexistb2904/DashHub/main/packaging/docker/compose.bridge.yaml
-# Set DASHHUB_ADDRESS and TZ in compose.bridge.yaml first
+# ${t("docs-server-hosting.set_address_and_tz_first")}
 docker compose -f compose.bridge.yaml up -d
 docker compose -f compose.bridge.yaml logs dashhub`;
 
@@ -24,10 +25,7 @@ const BRIDGE_ENV = `    ports:
       TZ: Europe/Paris
       DASHHUB_ADDRESS: 192.168.1.20`;
 
-const VPS = `git clone https://github.com/alexistb2904/DashHub
-cd DashHub
-echo "DASHHUB_ADDRESS=100.64.0.5" > .env
-docker compose -f docker-compose-coolify.yaml up -d --build`;
+const VPS = 'git clone https://github.com/alexistb2904/DashHub\ncd DashHub\necho "DASHHUB_ADDRESS=100.64.0.5" > .env\ndocker compose -f docker-compose-coolify.yaml up -d --build';
 
 const USB = `    devices:
       - /dev/bus/usb:/dev/bus/usb
@@ -49,12 +47,12 @@ sudo systemctl enable --now dashhub-server
 journalctl -u dashhub-server -f`;
 
 const CONTENTS: [string, string][] = [
-	["choose", "Pick a setup"],
-	["cast", "Docker networking and Cast"],
-	["bridge", "Bridge networking"],
-	["vps", "VPS and Coolify"],
-	["streamdeck", "Stream Deck on the server"],
-	["systemd", "Without Docker"],
+	["choose", "docs-server-hosting.pick_a_setup"],
+	["cast", "docs-server-hosting.docker_networking_and_cast"],
+	["bridge", "docs-server-hosting.bridge_networking"],
+	["vps", "docs-server-hosting.vps_and_coolify"],
+	["streamdeck", "docs-server-hosting.stream_deck_on_the_server"],
+	["systemd", "docs-server-hosting.without_docker"],
 ];
 
 export const loader = () => ({ origin: env.publicUrl });
@@ -71,9 +69,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
 			article(origin, { title: TITLE, description: DESCRIPTION, path: PATH }),
 			crumbs(origin, [
 				["DashHub", "/"],
-				["Docs", "/docs"],
-				["DashHub Server", "/docs/server"],
-				["Other setups", PATH],
+				[t("common.docs"), "/docs"],
+				[t("docs-server-hosting.dashhub_server"), "/docs/server"],
+				[t("docs-server-hosting.other_setups"), PATH],
 			]),
 		],
 	});
@@ -81,147 +79,109 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerHostingGuide() {
 	return (
-		<DocPage crumb={<ServerCrumb page="Other setups" />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
-			<h2 id="choose">Pick a setup</h2>
-			<DocTable label="Hosting setups">
+		<DocPage crumb={<ServerCrumb page={t("docs-server-hosting.other_setups")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+			<h2 id="choose">{t("docs-server-hosting.pick_a_setup")}</h2>
+			<DocTable label={t("docs-server-hosting.hosting_setups")}>
 				<thead>
 					<tr>
-						<th>Your machine</th>
-						<th>File to use</th>
-						<th>Cast</th>
+						<th>{t("docs-server-hosting.your_machine")}</th>
+						<th>{t("docs-server-hosting.file_to_use")}</th>
+						<th>{t("docs-server-hosting.cast")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td>Linux at home with Docker (Pi, NAS, home lab)</td>
-						<td>
-							<code>packaging/docker/compose.yaml</code>, see <Link to="/docs/server#start">Start in 10 minutes</Link>
-						</td>
-						<td>Yes</td>
+						<td>{t("docs-server-hosting.linux_at_home_with_docker_pi")}</td>
+						<td>{rich("docs-server-hosting.packaging_docker_compose_yaml_see_start", [<code key={0} />, <Link key={1} to="/docs/server#start" />])}</td>
+						<td>{t("docs-server-hosting.yes")}</td>
 					</tr>
 					<tr>
-						<td>Docker Desktop on Windows or macOS, or a NAS without host networking</td>
+						<td>{t("docs-server-hosting.docker_desktop_on_windows_or_macos")}</td>
 						<td>
 							<code>packaging/docker/compose.bridge.yaml</code>
 						</td>
-						<td>Yes, on the network of <code>DASHHUB_ADDRESS</code></td>
+						<td>{rich("docs-server-hosting.yes_on_the_network_of_dashhub", [<code key={0} />])}</td>
 					</tr>
 					<tr>
-						<td>A VPS, Coolify or any remote Docker host</td>
+						<td>{t("docs-server-hosting.a_vps_coolify_or_any_remote")}</td>
 						<td>
 							<code>docker-compose-coolify.yaml</code>
 						</td>
-						<td>Through a linked PC at home, or directly over a VPN</td>
+						<td>{t("docs-server-hosting.through_a_linked_pc_at_home")}</td>
 					</tr>
 					<tr>
-						<td>Linux without Docker</td>
+						<td>{t("docs-server-hosting.linux_without_docker")}</td>
 						<td>
 							<code>packaging/linux/dashhub-server.service</code>
 						</td>
-						<td>Yes</td>
+						<td>{t("docs-server-hosting.yes")}</td>
 					</tr>
 				</tbody>
 			</DocTable>
 
-			<h2 id="cast">Docker networking and Cast</h2>
-			<p>Cast needs two things from the network:</p>
+			<h2 id="cast">{t("docs-server-hosting.docker_networking_and_cast")}</h2>
+			<p>{t("docs-server-hosting.cast_needs_two_things_from_the")}</p>
 			<ol>
-				<li>
-					<strong>Discovery.</strong> Chromecasts and Nest Hubs announce themselves with mDNS, multicast on 224.0.0.251, UDP port 5353. A container on Docker's default
-					bridge network doesn't see that traffic, so it finds no TV.
-				</li>
-				<li>
-					<strong>An address the TV can reach.</strong> The TV opens the dashboard at the server's address. That has to be the host's address on your network, not the
-					container's internal 172.17.x.x one.
-				</li>
+				<li>{rich("docs-server-hosting.discovery_chromecasts_and_nest_hubs_announce", [<strong key={0} />])}</li>
+				<li>{rich("docs-server-hosting.an_address_the_tv_can_reach", [<strong key={0} />])}</li>
 			</ol>
-			<p>
-				With <code>network_mode: host</code>, both work with nothing to set. Host networking also opens both ports on every interface of the host, so keep them private with
-				your firewall.
-			</p>
+			<p>{rich("docs-server-hosting.with_network_mode_host_both_work", [<code key={0} />])}</p>
 
-			<h2 id="bridge">Bridge networking</h2>
-			<p>Use this when host networking isn't available. Download the bridge file, set your address, then start it:</p>
-			<DocCodeBlock>{BRIDGE}</DocCodeBlock>
-			<p>
-				In the file, publish both ports with the same number on both sides, and set <code>DASHHUB_ADDRESS</code> to the Docker host's address on your network. Screens, PCs
-				and the certificate all use it.
-			</p>
+			<h2 id="bridge">{t("docs-server-hosting.bridge_networking")}</h2>
+			<p>{t("docs-server-hosting.use_this_when_host_networking_isnt")}</p>
+			<DocCodeBlock>{bridge()}</DocCodeBlock>
+			<p>{rich("docs-server-hosting.in_the_file_publish_both_ports", [<code key={0} />])}</p>
 			<DocCodeBlock>{BRIDGE_ENV}</DocCodeBlock>
-			<p>
-				Browsers, phones, the Android app, the editor and linked PCs all work. Cast discovery by mDNS doesn't work. The editor also looks for Cast devices at every
-				address in the /24 around <code>DASHHUB_ADDRESS</code>, so it still finds the TVs on that network. A macvlan network gives the container its own address on
-				your LAN and brings mDNS back.
-			</p>
-			<p>
-				A device on your LAN usually keeps its own address as DashHub sees it. Requests from the Docker host itself appear to come from the bridge gateway. If every device
-				shows up at the same address, read the next section.
-			</p>
+			<p>{rich("docs-server-hosting.browsers_phones_the_android_app_the", [<code key={0} />])}</p>
+			<p>{t("docs-server-hosting.a_device_on_your_lan_usually")}</p>
 
-			<h2 id="vps">VPS and Coolify</h2>
+			<h2 id="vps">{t("docs-server-hosting.vps_and_coolify")}</h2>
 			<p className="note">
 				<Icon name="info" size={18} />
 				<span>
-					<strong>On a remote server, your screens at home go through a linked PC.</strong> A VPS can't see your home network, so it finds no TV to cast to. Behind
-					Docker's bridge it also sees every device at the same address and can't tell your screens apart. Pair the screens to a{" "}
-					<Link to="/docs/server/link-pc">linked PC</Link> at home and set them to the server's pages: the PC shows them and passes the presses on. The server's editor
-					says this at the top of <strong>Settings</strong>, <strong>Server</strong> when it detects such a setup.
+					{rich("docs-server-hosting.on_a_remote_server_your_screens", [
+						<strong key={0} />,
+						<Link key={1} to="/docs/server/link-pc" />,
+						<strong key={2} />,
+						<strong key={3} />,
+					])}
 				</span>
 			</p>
-			<p>
-				A VPS that reaches your home network through a VPN such as WireGuard can cast directly. Set <code>DASHHUB_SECOND_ADDRESS</code> to its address on that network,
-				for example <code>192.168.1.200</code>. The server then publishes both ports on it, gives it to the devices at home and searches that network for TVs.
-			</p>
-			<p>
-				Use <code>docker-compose-coolify.yaml</code>. It builds from source, uses bridge networking and publishes both ports only on the private IPv4 address in{" "}
-				<code>DASHHUB_ADDRESS</code>, such as the host's Tailscale address, and on <code>DASHHUB_SECOND_ADDRESS</code> if set. Each variable holds one address. The file refuses to start without the first.
-			</p>
-			<h3>With Coolify</h3>
+			<p>{rich("docs-server-hosting.a_vps_that_reaches_your_home", [<code key={0} />, <code key={1} />])}</p>
+			<p>{rich("docs-server-hosting.use_docker_compose_coolify_yaml_it", [<code key={0} />, <code key={1} />, <code key={2} />])}</p>
+			<h3>{t("docs-server-hosting.with_coolify")}</h3>
 			<ol>
-				<li>
-					Create a resource from the DashHub repository and choose <strong>Docker Compose</strong>.
-				</li>
-				<li>
-					Set the base directory to <code>/</code> and the Compose location to <code>/docker-compose-coolify.yaml</code>.
-				</li>
-				<li>
-					Add the variable <code>DASHHUB_ADDRESS</code> with the host's private address, and <code>DASHHUB_SECOND_ADDRESS</code> if needed, then deploy.
-				</li>
+				<li>{rich("docs-server-hosting.create_a_resource_from_the_dashhub", [<strong key={0} />])}.</li>
+				<li>{rich("docs-server-hosting.set_the_base_directory_to_and", [<code key={0} />, <code key={1} />])}.</li>
+				<li>{rich("docs-server-hosting.add_the_variable_dashhub_address_with", [<code key={0} />, <code key={1} />])}</li>
 			</ol>
-			<h3>On any other Docker host</h3>
+			<h3>{t("docs-server-hosting.on_any_other_docker_host")}</h3>
 			<DocCodeBlock>{VPS}</DocCodeBlock>
-			<p>Replace 100.64.0.5 with the host's private address.</p>
+			<p>{t("docs-server-hosting.replace_100_64_0_5_with")}</p>
 			<p className="note">
 				<Icon name="alert" size={18} />
-				<span>
-					<strong>Don't put a public reverse proxy or a generated domain in front of it.</strong> The editor and the linked PCs use DashHub's own TLS, and a request that
-					went through a proxy never opens the editor. Clients must reach the private address directly. Keep both ports private and check the host's firewall and VPN
-					rules.
-				</span>
+				<span>{rich("docs-server-hosting.dont_put_a_public_reverse_proxy", [<strong key={0} />])}</span>
 			</p>
-			<p>
-				On such a host, <strong>Settings</strong>, <strong>Devices</strong> marks the shared address (for example <code>10.0.13.1</code>). Allowing it would allow every
-				device that reaches the server, so per-device rights would mean nothing. Linked PCs aren't affected, because they prove who they are with their certificate.
-			</p>
+			<p>{rich("docs-server-hosting.on_such_a_host_settings_devices", [<strong key={0} />, <strong key={1} />, <code key={2} />])}</p>
 
-			<h2 id="streamdeck">Stream Deck on the server</h2>
-			<p>
-				A Stream Deck plugged into the server stays on day and night and works as it does on a PC, once the Stream Deck extension is on. In Docker, pass the USB bus to the
-				container and let its user open it. Add this to the <code>dashhub</code> service in your Compose file:
-			</p>
+			<h2 id="streamdeck">{t("docs-server-hosting.stream_deck_on_the_server")}</h2>
+			<p>{rich("docs-server-hosting.a_stream_deck_plugged_into_the", [<code key={0} />])}</p>
 			<DocCodeBlock>{USB}</DocCodeBlock>
-			<p>Then install DashHub's udev rules on the host, from a checkout of the repository:</p>
+			<p>{t("docs-server-hosting.then_install_dashhubs_udev_rules_on")}</p>
 			<DocCodeBlock>{UDEV}</DocCodeBlock>
 
-			<h2 id="systemd">Without Docker</h2>
-			<p>
-				On a Linux machine with Python 3.11 or newer and Node 22, install DashHub in <code>/opt/dashhub</code> and run it as a systemd service:
-			</p>
+			<h2 id="systemd">{t("docs-server-hosting.without_docker")}</h2>
+			<p>{rich("docs-server-hosting.on_a_linux_machine_with_python", [<code key={0} />])}</p>
 			<DocCodeBlock>{SYSTEMD}</DocCodeBlock>
 			<p>
-				The service runs as the <code>dashhub</code> user, keeps its data in <code>/var/lib/dashhub</code>, restarts after a crash and stops cleanly on shutdown. The setup
-				code shows in <code>journalctl</code>. Set the <Link to="/docs/server/reference#settings">environment variables</Link> with{" "}
-				<code>sudo systemctl edit dashhub-server</code>.
+				{rich("docs-server-hosting.the_service_runs_as_the_dashhub", [
+					<code key={0} />,
+					<code key={1} />,
+					<code key={2} />,
+					<Link key={3} to="/docs/server/reference#settings" />,
+					<code key={4} />,
+				])}
+				.
 			</p>
 		</DocPage>
 	);

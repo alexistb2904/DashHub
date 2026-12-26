@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SONGS, track } from "../demo/songs.ts";
+import { readLrc, SONGS, track } from "../demo/songs.ts";
+import strings from "../app/locales/en/home.json" with { type: "json" };
+import { useLocaleFrom } from "../app/i18n.ts";
 import { reaction, readDeck, songAt, START } from "../app/stage.ts";
 
-const sonar = (vol: number, muted = false) => ({ monitoring: { master: { vol, muted }, game: { vol: 0.72 }, chatRender: { vol: 0.8 }, media: { vol: 0.55 } } });
+useLocaleFrom(() => ({ lang: "en", strings }));
 
 const song = { title: START.title, artist: START.artist, art: START.art, up_next: START.next };
 
 test("a slice changes only its own part of the PC", () => {
-	const pc = readDeck(START, { media: { ...song, playing: false, pos: 50, at: 100, dur: 214 } }, 130, 9000);
+	const pc = readDeck(START, { media: { ...song, playing: false, pos: 50, at: 100, dur: START.dur } }, 130, 9000);
 	assert.deepEqual(pc, { ...START, playing: false, pos: 50, at: 9000 });
 	assert.equal(readDeck(START, { media: { playing: true, pos: 50, at: 100, dur: 214 } }, 130).pos, 80);
-	assert.equal(readDeck(START, { sonar: sonar(0.9, true) }, 0).mix.master, 0);
 	const house = {
 		"light.floor_lamp": { on: false, level: 0.8 },
 		"cover.living_blinds": { level: 0.4 },
@@ -24,8 +25,9 @@ test("a slice changes only its own part of the PC", () => {
 test("says what the visitor changed and stays quiet when time passes", () => {
 	assert.equal(reaction(START, { ...START, playing: false }), "The PC paused the song.");
 	assert.equal(reaction(START, { ...START, asked: "lock", times: 1 }), "The PC is locked.");
-	assert.equal(reaction(START, readDeck(START, { sonar: sonar(0.4) }, 0)), "Master at 40%.");
-	assert.equal(reaction(START, { ...START, pos: 90, cpu: 60, gpu: 12 }), null);
+	assert.equal(reaction(START, readDeck(START, { windows: { volume: 0.4, muted: false } }, 0)), "PC sound at 40%.");
+	assert.equal(reaction(START, { ...START, asked: "app:steam.svg", times: 1 }), "The PC opened Steam.");
+	assert.equal(reaction(START, { ...START, pos: 90 }), null);
 });
 
 test("the open Discord channel closes when the visitor mutes, and a locked PC stays locked", () => {
@@ -55,4 +57,13 @@ test("every song of the queue leads to the next one and its words fit in it", ()
 	);
 	assert.equal(track(0).title, START.title);
 	for (const { lines, dur } of SONGS) assert.ok(lines.at(-1)![0] < dur && lines.every(([at], i) => !i || at > lines[i - 1][0]));
+});
+
+test("synced lyrics are read line by line, with a note for a pause", () => {
+	assert.deepEqual(readLrc("[ti:Demo]\n[00:09.65] First line\r\n[01:02.50]\n[01:05]Second"), [
+		[9.65, "First line"],
+		[62.5, "♪"],
+		[65, "Second"],
+	]);
+	assert.deepEqual(readLrc(""), []);
 });

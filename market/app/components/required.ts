@@ -1,6 +1,7 @@
+import { locale, t } from "../i18n";
 import { useState } from "react";
 
-const join = (names: string[]) => (names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+const join = (names: string[]) => new Intl.ListFormat(locale()).format(names);
 
 export function useRequired() {
 	const [missing, setMissing] = useState("");
@@ -10,7 +11,7 @@ export function useRequired() {
 		e.preventDefault();
 		const first = empty[0];
 		(first.type === "hidden" ? first.closest(".field")?.querySelector<HTMLElement>("button, input:not([type=hidden])") : first)?.focus();
-		setMissing(`Fill in ${join(empty.map((i) => i.dataset.label ?? i.closest(".field")?.querySelector("span")?.textContent ?? i.name))} first.`);
+		setMissing(t("store.fill_in_first", join(empty.map((i) => i.dataset.label ?? i.closest(".field")?.querySelector("span")?.textContent ?? i.name))));
 	};
 	return { missing, onSubmit };
 }

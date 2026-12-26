@@ -1,4 +1,4 @@
-"""Dump the Hub manifest in English, as the editor sees it, without starting any plugin (no Discord, no hooks touched).
+"""Dump the Hub manifest in the languages of the site, as the editor sees it, without starting any plugin (no Discord, no hooks touched).
 
 The market's Docker build runs this, so the site's demo editor always has every extension's widgets, actions and settings.
 The default settings and the app's version go along too, for the demo's Settings window.
@@ -57,18 +57,20 @@ on = {p.id: host.enabled(p) for p in host.plugins.values()}
 host.enabled = lambda plugin: True
 tauri = ROOT / "desktop" / "src-tauri" / "tauri.conf.json"
 version = json.loads(tauri.read_text(encoding="utf-8"))["version"] if tauri.exists() else ""
-out = {**host.manifest(admin=True), "access": "control", "settings": DEFAULTS, "version": version,
-       "hook_agents": list(host.plugins["agents"].hook_agents), "link": LinkClient(host, DEFAULTS).snapshot()}
-for entry in out["plugins"]:
-    entry["enabled"] = on[entry["id"]]
-    # What this machine lacks says nothing about the visitor's PC.
-    entry["missing"] = []
-    for f in entry.get("settings") or []:
-        f.pop("error", None)
 # Some defaults hold a path of the PC that runs this. The demo is public, so its user name stays out.
 home = json.dumps(str(Path.home()))[1:-1]
-text = re.sub(re.escape(home) + r'(?=[/\\"])([^"]*)', lambda m: r"C:\\Users\\You" + m[1].replace("/", r"\\"), json.dumps(out, ensure_ascii=False))
-OUT.write_text(text, encoding="utf-8")
+for lang in ("fr", "es", "en"):  # English last: the catalogue below is in English
+    i18n.set_language(lang)
+    out = {**host.manifest(admin=True), "access": "control", "settings": DEFAULTS, "version": version,
+           "hook_agents": list(host.plugins["agents"].hook_agents), "link": LinkClient(host, DEFAULTS).snapshot()}
+    for entry in out["plugins"]:
+        entry["enabled"] = on[entry["id"]]
+        # What this machine lacks says nothing about the visitor's PC.
+        entry["missing"] = []
+        for f in entry.get("settings") or []:
+            f.pop("error", None)
+    text = re.sub(re.escape(home) + r'(?=[/\\"])([^"]*)', lambda m: r"C:\\Users\\You" + m[1].replace("/", r"\\"), json.dumps(out, ensure_ascii=False))
+    OUT.with_name(f"manifest.{lang}.json").write_text(text, encoding="utf-8")
 ctx = catalogue.Context(host)
 pages = {**catalogue.catalogue(ctx), "made": {p.id: catalogue.profile(ctx.label(p.name), p.icon, [], p) for p in catalogue.PACKS}}
 OUT.with_name("catalogue.en.json").write_text(json.dumps(pages, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

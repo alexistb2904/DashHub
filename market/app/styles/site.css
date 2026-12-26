@@ -1,5 +1,5 @@
 :root {
-	--accent: #6b1a22;
+	--accent: #86393f;
 	--ground: color-mix(in oklab, var(--accent) 8%, #050506);
 	--shell: color-mix(in oklab, var(--accent) 16%, #0d0d0e);
 	--tile: color-mix(in oklab, var(--accent) 9%, #171718);
@@ -8,7 +8,7 @@
 	--text: #d8d0cd;
 	--text-2: #a0978f;
 	--on-accent: #f1e7e4;
-	--accent-hi: #e57175;
+	--accent-hi: #f0989a;
 	--arrive: cubic-bezier(0.16, 1, 0.3, 1);
 	--move: cubic-bezier(0.33, 0, 0.2, 1);
 	--pad: clamp(20px, 5vw, 72px);
@@ -23,7 +23,11 @@
 	box-sizing: border-box;
 }
 
+/* The footer stays at the bottom of a screen taller than the page. */
 body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
 	margin: 0;
 	background: var(--ground);
 	color: var(--text);
@@ -36,6 +40,11 @@ body {
 		sans-serif;
 	-webkit-font-smoothing: antialiased;
 	scrollbar-color: var(--line) var(--ground);
+}
+
+body > main {
+	flex: 1 0 auto;
+	width: 100%;
 }
 
 ::selection {
