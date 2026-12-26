@@ -76,7 +76,8 @@ def move_corner(page):
 
 
 def add_app(page):
-    page.locator(".prof-detail .prof-card").nth(1).locator(".prof-sub").first.locator("button, input").first.click()
+    page.locator(".prof-trigger").nth(1).click()
+    page.locator(".prof-when .prof-sub").first.locator("button, input").first.click()
     field = page.locator("dialog.modal input.search")
     field.fill("tutorial.exe")
     field.press("Enter")
@@ -117,7 +118,7 @@ STEPS = {
         ("Give a button something to do", lambda p: p.locator("[data-widget='tour-music']").click()),
         ("Add a page", lambda p: (p.locator(".ed-new-page").click(), p.get_by_role("menuitem", name="Blank page").click())),
         ("The bar that switches pages", lambda p: tool(p, 0, "Profiles")),
-        ("Hide the bar", lambda p: p.locator(".prof-detail .switch").last.click()),
+        ("Hide the bar", lambda p: p.locator(".prof-nav .look-opt").nth(1).click()),
         ("Can't find something?", lambda p: p.keyboard.press("ControlOrMeta+k")),
         ("See it on a screen", lambda p: p.get_by_role("button", name="Continue").click()),
     ],
@@ -129,7 +130,7 @@ STEPS = {
     ],
     "profiles": [
         ("Create a profile", lambda p: p.locator(".prof .auto-side > .btn.dashed").click()),
-        ("Choose its pages", lambda p: p.locator(".prof-detail .prof-card").first.locator(".chip").last.click()),
+        ("Choose its pages", lambda p: p.locator(".prof-shot.off").last.click()),
         ("Let it open by itself", add_app),
     ],
     "look": [

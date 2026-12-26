@@ -24,6 +24,8 @@ export type Settings = {
 	clients: Client[];
 	others: Others;
 	api_limits?: Record<string, number>;
+	/** The programs picked in the first setup, by path. */
+	apps: string[];
 };
 export type Moved = { ip: string; from: string; name: string };
 export type AccessState = {

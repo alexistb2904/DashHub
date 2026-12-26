@@ -1,7 +1,8 @@
 import type { Cond } from "./logic";
+import type { Bar, Nav, Side } from "./theme";
 
 export type Trigger = "foreground" | "fullscreen" | "launch" | "manual" | "hours" | "state";
-export type Profile = {
+export type Profile = Nav & {
 	id: string;
 	name: string;
 	icon: string;
@@ -11,7 +12,6 @@ export type Profile = {
 	trigger?: Trigger;
 	anyFullscreen?: boolean;
 	exclude?: string[];
-	immersive?: boolean;
 	review?: boolean;
 	machine?: string;
 	only?: { conds: Cond[]; join?: "and" | "or" };
@@ -168,7 +168,23 @@ export const eligible = (
 			(!p.only?.conds?.length || holds(p.only)) && (mode(p) !== "hours" || holds(hoursConds(p))) && (mode(p) !== "state" || held(p, !!p.when?.conds?.length && holds(p.when)))
 	);
 
-export const hidesNav = (profile: Profile | undefined, shownFor: string | null) => !!profile?.immersive && shownFor !== profile.id;
+type Asked = { screen?: Nav; profile?: Nav; theme?: Nav; look?: Nav; handheld?: boolean };
+/** Each setting on its own: the screen's wins, then the profile's, Appearance and the theme. When none says, only a phone hides its navigation. */
+export function navOf({ screen, profile, theme, look, handheld }: Asked) {
+	const from = [screen, profile, theme, look];
+	const pick = <K extends keyof Nav>(key: K): Nav[K] => from.find((x) => x?.[key] !== undefined)?.[key];
+	const bar: Bar = pick("bar") ?? (handheld ? "swipe" : "show");
+	const slim = pick("nav") === "slim";
+	return { bar, side: pick("side"), slim, dots: pick("dots") ?? (slim || bar !== "show"), size: slim ? 48 : 60, dotsAt: pick("dotsAt"), swipe: pick("swipe") };
+}
+
+/** The edge the page dots sit on. Without a choice they stay with the bar, unless they would then point the other way than the swipe someone asked for. */
+export function dotsSide({ bar, dotsAt, swipe }: Pick<ReturnType<typeof navOf>, "bar" | "dotsAt" | "swipe">, side: Side): Side {
+	if (dotsAt) return dotsAt;
+	const along = side === "left" || side === "right" ? "y" : "x";
+	if (bar === "show" || !swipe || swipe === along) return side;
+	return swipe === "x" ? "bottom" : "right";
+}
 
 export function pagesOf<T extends { id: string }>(pages: T[], profiles: Profile[], active: string | null): T[] {
 	const profile = active ? profiles.find((p) => p.id === active) : undefined;

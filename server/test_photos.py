@@ -97,7 +97,7 @@ def test_full():
 def test_theme():
     page = [{"widgets": []}]
     name = photos.store(PNG)
-    assert deck.clean({"pages": page, "theme": {"image": name, "dim": 3}})["theme"] == {"accent": "#6b1a22", "image": name, "dim": 0.8}
+    assert deck.clean({"pages": page, "theme": {"image": name, "dim": 3}})["theme"] == {"accent": "#86393f", "image": name, "dim": 0.8}
     assert deck.clean({"pages": page, "theme": {"image": name, "dim": "x"}})["theme"]["dim"] == 0.3
     assert deck.clean({"pages": page, "theme": {"image": name, "dim": 10 ** 400}})["theme"]["dim"] == 0.8
     assert "image" not in deck.clean({"pages": page, "theme": {"image": "../x.png", "dim": 0.2}})["theme"]

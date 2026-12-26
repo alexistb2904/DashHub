@@ -12,7 +12,7 @@ from aiohttp import web
 from ..android import SCREEN_PREFIX
 from .. import devices, display_failover, feedback, i18n, whatsnew
 from ..cast import SHOW, CastKeeper, cast_url, find
-from ..deck import SAVERS
+from ..deck import BARS, SAVERS, SIDES
 from ..market import app_version
 from ..updates import ACTIONS
 from ..paths import KEYBOARDS, LOG, hub_url, locate, offered, port_free, raw_settings, save_settings, up_addresses
@@ -29,13 +29,11 @@ def _ipv4(value):
         return False
 
 
-SIDES = ("left", "right", "top", "bottom")
-
-
 def _rail(screen):
     size = screen.get("size")
     return {**({"side": screen["side"]} if screen.get("side") in SIDES else {}),
             **({"size": size} if type(size) is int and 40 <= size <= 120 else {}),
+            **({"bar": screen["bar"]} if screen.get("bar") in BARS else {}),
             **({"saver": screen["saver"]} if screen.get("saver") in SAVERS else {})}
 
 
@@ -386,6 +384,11 @@ async def put_settings(req):
         if body["keyboard"] not in KEYBOARDS:
             errors.append(i18n.t("core.unknown_keyboard_layout"))
         patch["keyboard"] = body["keyboard"]
+    if "apps" in body:
+        apps = body["apps"]
+        if not isinstance(apps, list) or len(apps) > 40 or not all(isinstance(path, str) and 0 < len(path) <= 1024 for path in apps):
+            raise web.HTTPBadRequest()
+        patch["apps"] = list(dict.fromkeys(apps))
     for key in ("onboarded", "autostart", "old_tablets"):
         if key in body:
             patch[key] = bool(body[key])

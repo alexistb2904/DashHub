@@ -208,7 +208,7 @@ const only = list("only"),
 	skip = list("skip");
 const metas = allWidgets().filter((m) => m.type !== "dial" && (!only.length || only.some((o) => m.type.startsWith(o))) && !skip.some((s) => m.type.startsWith(s)));
 const shown = {
-	theme: { accent: "#6b1a22", ...(q.get("theme") === "light" && { mode: "light" }) },
+	theme: { accent: "#86393f", ...(q.get("theme") === "light" && { mode: "light" }) },
 	idle: { seconds: 0, level: 1 },
 	pages: [...STACK_PAGES, ...metas.flatMap((m) => pack(m, configOf(m)))],
 };
@@ -228,7 +228,7 @@ class FakeSource extends EventTarget {
 }
 Object.assign(window, { EventSource: FakeSource });
 connect();
-applyAccent("#6b1a22");
+applyAccent("#86393f");
 document.documentElement.style.setProperty("--dbg-w", `${innerWidth}px`);
 document.documentElement.style.setProperty("--dbg-h", `${innerHeight}px`);
 render(<Harness metas={metas} />, document.getElementById("app")!);

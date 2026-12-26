@@ -57,5 +57,8 @@
   "updates.feedback_number": "Feedback {number}",
   "updates.feedback_yours": "Je bericht",
   "updates.feedback_privacy": "Je leest antwoorden zonder account in Mijn feedback op deze installatie. Het ticket verloopt na 90 dagen.",
-  "updates.star_title": "Vind je DashHub leuk?"
+  "updates.star_title": "Vind je DashHub leuk?",
+  "updates.report_send": "Naar de ontwikkelaar sturen",
+  "updates.report_text": "Wat er wordt verstuurd",
+  "updates.report_hint": "Verstuurt de tekst hierboven met je DashHub-versie, je systeem en je taal."
 }

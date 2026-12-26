@@ -50,6 +50,7 @@ import {
 	aimTile,
 	arrangePage,
 	canvas,
+	canvasNav,
 	canvasIsPhone,
 	carried,
 	copied,
@@ -215,6 +216,8 @@ function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 	const keys = page.target === "streamdeck";
 	const frame = keys ? { w: page.cols * KEY + CASE * 2, h: page.rows * KEY + CASE * 2 } : (canvas.value ?? HUB);
 	const phone = !keys && canvasIsPhone();
+	const nav = canvasNav();
+	const bare = !keys && nav.bar !== "show";
 	const gap = keys ? 0 : 8,
 		step = stepOf(page);
 	const snap = (n: number) => Math.round(n / step) * step;
@@ -408,9 +411,9 @@ function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 					</div>
 				) : (
 					<div
-						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}`}
-						data-side={canvas.value?.rail?.side ?? (phone ? "bottom" : "left")}
-						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? 60}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
+						class={`hub${backdrop(deck.value!.theme) ? " photo" : ""}${phone ? " phone" : ""}${bare ? " bare" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots ? " dot-nav" : ""}`}
+						data-side={bare ? "bottom" : (nav.side ?? (phone ? "bottom" : "left"))}
+						style={{ width: `${frame.w}px`, height: `${frame.h}px`, "--page-w": `${frame.w}px`, "--rail": `${canvas.value?.rail?.size ?? nav.size}px`, transform: `scale(${scale})`, "--k": scale, ...backdrop(deck.value!.theme) }}>
 						<nav class="rail" aria-label={t("editor.pages")}>
 							{deck.value!.pages.map(
 								(p, i) =>

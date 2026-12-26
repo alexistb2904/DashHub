@@ -9,7 +9,7 @@ from .. import deck, focus, i18n, starters, streamdeck
 from ..linux import deps as linuxdeps
 from ..apps import app_icon
 from ..mirror import filled
-from ..paths import PLUGINS
+from ..paths import PLUGINS, raw_settings
 from .base import NO_CACHE, _host, _installed
 from .editor import _save_program_icon
 
@@ -154,20 +154,24 @@ async def setup_apps(req):
     return web.json_response(out, headers={"Cache-Control": "no-store"})
 
 
-async def _save_icons(pages, installed):
-    programs = {app["path"]: app for app in installed}
+async def _save_icons(app, pages, installed):
+    """Gives the keys that open a program its own icon."""
+    programs = {program["path"]: program for program in installed}
+    saved = app.setdefault("program_icons", {})
     for page in pages:
         for widget in page["widgets"]:
             action = next((a for a in widget.get("actions", []) if a.get("do") == "windows.app"), None)
             program = programs.get(action.get("path")) if action else None
             if not program:
                 continue
-            try:
-                data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program["process"])
-                if data:
-                    widget["icon"] = f"img:{_save_program_icon(data, program['name'])}"
-            except (OSError, web.HTTPException):
-                pass
+            if program["path"] not in saved:
+                try:
+                    data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program["process"])
+                    saved[program["path"]] = data and _save_program_icon(data, program["name"])
+                except (OSError, web.HTTPException):
+                    saved[program["path"]] = None
+            if saved[program["path"]]:
+                widget["icon"] = f"img:{saved[program['path']]}"
 
 
 async def _starter(req, landing="general", *, save_icons=False):
@@ -178,8 +182,20 @@ async def _starter(req, landing="general", *, save_icons=False):
         available.discard("sonar")
     cfg = starters.build(available, host.state, landing, installed)
     if save_icons:
-        await _save_icons(cfg["pages"], installed)
+        await _save_icons(req.app, cfg["pages"], installed)
     return cfg
+
+
+def _context(req, installed):
+    from .. import catalogue
+
+    return catalogue.Context(_host(req), installed, raw_settings()["apps"])
+
+
+@routes.get("/api/admin/setup/programs")
+async def setup_programs(req):
+    installed, running = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names))
+    return web.json_response(starters.programs(installed, running), headers=NO_CACHE)
 
 
 @routes.get("/api/admin/catalogue")
@@ -188,8 +204,10 @@ async def get_catalogue(req):
 
     installed, running, games = await asyncio.gather(_installed(req.app), asyncio.to_thread(focus.running_names), _games(req.app))
     detected = set(running) | {focus.app_name(a.get("process") or a.get("name")) for a in installed}
-    ctx = catalogue.Context(_host(req), installed)
-    return web.json_response(catalogue.catalogue(ctx, detected, games), headers=NO_CACHE, dumps=functools.partial(json.dumps, separators=(",", ":")))
+    ctx = _context(req, installed)
+    out = catalogue.catalogue(ctx, detected, games)
+    await _save_icons(req.app, [template["page"] for template in out["templates"]], installed)
+    return web.json_response(out, headers=NO_CACHE, dumps=functools.partial(json.dumps, separators=(",", ":")))
 
 
 @routes.get("/api/admin/catalogue/widgets")
@@ -233,7 +251,7 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
         _this_pc_only(req)
     host = _host(req)
     installed = await _installed(req.app)
-    ctx = catalogue.Context(host, installed)
+    ctx = _context(req, installed)
     packs = [catalogue.PACK_BY_ID[i] for i in packs]
     own = [catalogue.first_pages(pack, ctx) for pack in packs]
     if packs:
@@ -251,9 +269,9 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
         if plugin and not host.enabled(plugin):
             await host.set_enabled(pid, True)
             turned_on.append(pid)
-    ctx = catalogue.Context(host, installed)
+    ctx = _context(req, installed)
     pages = [catalogue.build(t, ctx)[0] for t in templates]
-    await _save_icons(pages, installed)
+    await _save_icons(req.app, pages, installed)
     group = None
     if profile is not None:
         pack = catalogue.PACK_BY_ID.get(profile.get("pack"))
@@ -262,6 +280,12 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
     made = dict(zip(ids, pages))
     groups = [group] if group else [catalogue.profile(ctx.label(pack.name), pack.icon, [made[t]["id"] for t in mine], pack)
                                     for pack, mine in zip(packs, own) if mine]
+    # A simple profile puts the bar away, unless its owner already said where they want it.
+    theme = host.deck["theme"]
+    if not theme.get("bar") and not (theme.get("look") or {}).get("bar"):
+        for pack, made_group in zip([pack for pack, mine in zip(packs, own) if mine] or chosen, groups):
+            if pack.minimal:
+                made_group["bar"] = "swipe"
     default = groups[0]["id"] if groups else None
     # The first profile that fits wins. VS Code goes before Developer, which names every editor, and a game before the hours of the night.
     groups.sort(key=lambda g: (g.get("trigger") == "hours", len(g["apps"])))

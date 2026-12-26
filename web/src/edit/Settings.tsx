@@ -5,7 +5,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { PHOTO_DIM } from "../core/registry";
 import { asLook, LOOK_BYTES } from "../core/theme";
-import { accentOf, actionMeta, api, appearance, deck, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver } from "../core/store";
+import { accentOf, actionMeta, api, appearance, deck, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver, type Side } from "../core/store";
 import { OVERLAYS, SAVERS } from "../deck/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
 import { SaverFace, saverLabel } from "../deck/Saver";
@@ -23,6 +23,7 @@ import { AccentPicker, Group, Modal, Select, Setting, Switch, ThemeField, Track 
 import { Updates } from "./Updates";
 import { Vision } from "./Vision";
 import { CssField } from "./Code";
+import { NavField, putNav } from "./NavField";
 import { LookSettings } from "./Themes";
 import { TOURS } from "./tours";
 import { StarProject, Suggest } from "./WhatsNew";
@@ -59,6 +60,7 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["general", "restore", "editor.restore_default_layout"],
 	["appearance", "look", "settings.theme_look"],
 	["appearance", "theme", "settings.theme_mode"],
+	["appearance", "nav-side", "access.rail"],
 	["appearance", "accent", "settings.screen_accent"],
 	["appearance", "auto-accent", "settings.auto_accent"],
 	["appearance", "custom-css", "settings.custom_css"],
@@ -83,7 +85,8 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["devices", "address", "access.address_to_open"],
 	["companions", "android-companion", "android.pair_device"],
 	["companions", "old-tablets", "android.old_title"],
-	["companions", "android-debug", "android.adb"],
+	["devices", "connect", "setup.way_usb"],
+	["companions", "android-debug", "android.wireless"],
 	["devices", "others", "access.every_other_device_on_the_network"],
 	["devices", "network", "settings.network"],
 	["performance", "speed", "setup.check_speed"],
@@ -102,7 +105,7 @@ export type SettingEntry = { id: string; name: string; where: string; icon: stri
 
 export function settingEntries(mac: boolean): SettingEntry[] {
 	const tabs = onServer() ? TABS.filter((x) => x.id !== "vision") : TABS;
-	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && !(onServer() && (at === "vision" || id === "android-debug" || id === "old-tablets" || id === "setup-again"))).map(
+	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && !(onServer() && (at === "vision" || id === "android-debug" || id === "connect" || id === "old-tablets" || id === "setup-again"))).map(
 		([at, id, label]): SettingEntry => {
 			const tab = TABS.find((x) => x.id === at)!,
 				name = t(label),
@@ -321,6 +324,11 @@ function Appearance() {
 							})
 						}
 					/>
+				</Setting>
+			</Group>
+			<Group icon="menu" title={t("access.rail")}>
+				<Setting id="nav-side" stack label={t("settings.nav_all")} hint={t("settings.nav_side_hint")}>
+					<NavField value={d.theme} under={[asLook(d.theme.look)]} look={asLook(d.theme.look)} auto reset={t("settings.nav_reset")} onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />
 				</Setting>
 			</Group>
 			<Group icon="moon" title={t("settings.standby")}>

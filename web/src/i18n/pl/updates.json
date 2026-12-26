@@ -57,5 +57,8 @@
   "updates.feedback_number": "Opinia {number}",
   "updates.feedback_yours": "Twoja wiadomość",
   "updates.feedback_privacy": "Odpowiedzi znajdziesz w sekcji Moje opinie w tej instalacji, bez konta. Zgłoszenie wygasa po 90 dniach.",
-  "updates.star_title": "Podoba Ci się DashHub?"
+  "updates.star_title": "Podoba Ci się DashHub?",
+  "updates.report_send": "Wyślij do twórcy",
+  "updates.report_text": "Co zostanie wysłane",
+  "updates.report_hint": "Wysyła powyższy tekst z wersją DashHub, systemem i językiem."
 }

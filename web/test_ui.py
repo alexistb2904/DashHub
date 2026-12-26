@@ -779,7 +779,7 @@ def main():
 
                 page.goto(f"{base}/")
                 page.wait_for_selector("nav.rail")
-                pages = page.locator("nav.rail > button.rail-btn:not(.rail-view):not(.rail-immersive)")
+                pages = page.locator("nav.rail > button.rail-btn:not(.rail-view)")
                 for i in range(pages.count()):
                     pages.nth(i).click()
                     page.wait_for_timeout(300)

@@ -32,6 +32,23 @@ If your router gives a Nest Hub or another Cast device a new address, DashHub re
 
 When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.
 
+## The navigation bar
+
+The bar switches pages. In **Settings → Appearance** you choose when it shows, on every kind of screen:
+
+- **Automatic:** visible on a tablet or a PC, hidden on a phone.
+- **Always visible.**
+- **On a swipe:** the pages take the whole screen. Swipe from the edge, with a finger or the mouse, to bring the bar back.
+- **With a button:** the pages take the whole screen and a small button at the edge brings the bar back, without any gesture.
+
+You also choose its side (left, right, top or bottom), a full or a slim style, and dots that show which page is open. The dots sit with the bar, or on the edge you pick under **Dots position**.
+
+**Change pages** sets the direction: swipe sideways, or up and down. When you choose one, dots without a position of their own move to the edge that matches it. On a phone, a long page or a list scrolls first, and the next swipe changes the page.
+
+Tapping the dots brings a hidden bar back too, which helps on a device that keeps edge swipes for itself, such as a Nest Hub or an Android phone.
+
+A theme can set all of this. A setting in **Appearance** goes before the theme, a profile's own setting goes before Appearance, and a screen's own setting goes before everything.
+
 ## Install as an app
 
 On a phone or a tablet you can add DashHub to the home screen. It then gets the DashHub icon and the dark background while it loads, and opens on the profile or pages its address names (`?profile=` or `?pages=`).

@@ -6,7 +6,7 @@ import { KeyboardLayer } from "../core/keyboard";
 import { lookOf, resolve, testAll } from "../core/logic";
 import { Boot } from "../core/logo";
 import { NumpadLayer } from "../core/numpad";
-import { activeProfile, eligible, followAll, hidesNav, lingering, pick, watches } from "../core/profiles";
+import { activeProfile, dotsSide, eligible, followAll, navOf, lingering, pick, watches } from "../core/profiles";
 import { openNotification, PHOTO_DIM, TEXT_SIZES, widgetFor } from "../core/registry";
 import {
 	accentOf,
@@ -42,6 +42,7 @@ import {
 	say,
 	scoped,
 	sheet,
+	shownLook,
 	shownPages,
 	live as state,
 	viewport,
@@ -53,7 +54,7 @@ import {
 	type PluginInfo,
 	type Widget,
 } from "../core/store";
-import { plainColor } from "../core/theme";
+import { plainColor, type Side } from "../core/theme";
 import { Approval } from "../widgets/Approval";
 import { LinkLayer, useClock } from "./Link";
 import { SaverFace } from "./Saver";
@@ -101,9 +102,16 @@ type Box = { x: number; y: number; w: number; h: number };
 const upright = matchMedia("(max-width: 499px) and (orientation: portrait)");
 const phone = signal(upright.matches);
 upright.addEventListener("change", () => (phone.value = upright.matches));
+// A phone in the hand or on its stand, either way up. A narrow window on a PC is not one.
+const pocket = matchMedia("(pointer: coarse) and (orientation: portrait) and (max-width: 499px), (pointer: coarse) and (orientation: landscape) and (max-height: 499px)");
+const handheld = signal(pocket.matches);
+pocket.addEventListener("change", () => (handheld.value = pocket.matches));
 
 const INTRO_MS = 1500;
 const RELEASE_MS = 180;
+const NAV_MS = 6000;
+const PULL_PX = 14;
+const MAX_DOTS = 10;
 export const SLIDE_MS: Record<string, number> = { normal: 320, fast: 150, none: 0 };
 
 export function place(b: Box) {
@@ -164,7 +172,8 @@ export function tileStyle(widget: Widget) {
 		...textInk(w.textColor),
 		...(plainColor(w.iconColor) ? { "--icon": w.iconColor } : {}),
 		...(scale !== 1 ? { "--ts": scale } : {}),
-		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : {}),
+		// A colour of its own often is an alert: it stays visible under a theme without tiles.
+		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
 		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
 		...(clear ? { background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" } : {}),
 	};
@@ -600,6 +609,53 @@ function SheetLayer() {
 	);
 }
 
+export const OPENS: Record<Side, string> = { left: "chevron-right", right: "chevron-left", top: "chevron-down", bottom: "chevron-up" };
+
+export function NavDots({ count, index }: { count: number; index: number }) {
+	return (
+		<span class={`nav-dots${online.value ? "" : " off"}`}>
+			{count <= MAX_DOTS ? Array.from({ length: count }, (_, i) => <i key={i} class={i === index ? "on" : undefined} />) : <i class="on" />}
+		</span>
+	);
+}
+
+/** Whether something between `el` and `root` scrolls up and down by itself, such as a list in a tile. */
+function scrollsIn(el: HTMLElement | null, root: HTMLElement) {
+	for (; el && el !== root; el = el.parentElement) {
+		if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && !el.classList.contains("page")) return true;
+	}
+	return false;
+}
+
+/** The edge of a screen whose navigation is hidden. A tap or a swipe inwards brings the bar back. */
+function NavGrip({ side, dots, count, index, onOpen }: { side: Side; dots: boolean; count: number; index: number; onOpen: () => void }) {
+	const from = useRef<number | null>(null);
+	const upright = side === "left" || side === "right";
+	const inwards = side === "left" || side === "top" ? 1 : -1;
+	const at = (e: PointerEvent) => (upright ? e.clientX : e.clientY) * inwards;
+	return (
+		<button
+			type="button"
+			class="nav-grip"
+			aria-label={t("hub.show_navigation")}
+			title={t("hub.show_navigation")}
+			onPointerDown={(e) => {
+				from.current = at(e);
+				e.currentTarget.setPointerCapture(e.pointerId);
+			}}
+			onPointerMove={(e) => {
+				if (from.current === null || at(e) - from.current < PULL_PX) return;
+				from.current = null;
+				onOpen();
+			}}
+			onPointerUp={() => (from.current = null)}
+			onPointerCancel={() => (from.current = null)}
+			onClick={onOpen}>
+			{dots && <NavDots count={count} index={index} />}
+		</button>
+	);
+}
+
 let updatesTold = false;
 
 function useUpdatesBanner() {
@@ -625,6 +681,7 @@ export function Deck() {
 	const d = deck.value;
 	const track = useRef<HTMLDivElement>(null);
 	const swipe = useRef<{ x: number; y: number; on: boolean; warm?: boolean; t?: number } | null>(null);
+	const pull = useRef<{ x: number; y: number; first: boolean; last: boolean } | null>(null);
 	useTheme(d);
 	const dim = useIdle(d?.idle.seconds ?? 0, !editing.value, Boolean(d?.idle.wake_only));
 	useEffect(() => void (dimmed.value = dim), [dim]);
@@ -632,18 +689,35 @@ export function Deck() {
 	useUpdatesBanner();
 	// The Android app has already shown its own opening screen.
 	const [intro, setIntro] = useState(!companionScreen);
-	const [navFor, setNavFor] = useState<string | null>(null);
+	const [navOpen, setNavOpen] = useState(false);
 	const profileId = effectiveProfile.value;
 	useEffect(() => {
 		const id = setTimeout(() => setIntro(false), INTRO_MS);
 		return () => clearTimeout(id);
 	}, []);
-	useEffect(() => setNavFor((shown) => (shown === profileId ? shown : null)), [profileId]);
+	const at = Math.min(pageIndex.value, Math.max(0, shownPages.value.length - 1));
+	useEffect(() => setNavOpen(false), [profileId, at]);
+	useEffect(() => {
+		if (!navOpen) return;
+		let timer = 0;
+		const later = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => setNavOpen(false), NAV_MS);
+		};
+		later();
+		const bar = rail.current;
+		for (const type of ["pointerdown", "scroll", "keydown"]) bar?.addEventListener(type, later);
+		return () => {
+			clearTimeout(timer);
+			for (const type of ["pointerdown", "scroll", "keydown"]) bar?.removeEventListener(type, later);
+		};
+	}, [navOpen]);
 	// Only the page on screen is drawn. Its neighbours come back for the time of a swipe or a slide.
 	const slideMs = SLIDE_MS[d?.transition ?? "normal"] ?? SLIDE_MS.normal;
 	const [near, setNear] = useState<[number, number] | null>(null);
 	const [full, canFull, toggleFull] = useFullscreen();
 	const settling = useRef(0);
+	const rail = useRef<HTMLElement>(null);
 	const settle = () => {
 		clearTimeout(settling.current);
 		settling.current = window.setTimeout(
@@ -654,7 +728,6 @@ export function Deck() {
 			(slideMs || RELEASE_MS) + 80
 		);
 	};
-	const at = Math.min(pageIndex.value, Math.max(0, shownPages.value.length - 1));
 	const from = useRef(at);
 	useLayoutEffect(() => {
 		const was = from.current;
@@ -664,7 +737,6 @@ export function Deck() {
 		settle();
 	}, [at]);
 	useEffect(() => () => clearTimeout(settling.current), []);
-	const rail = useRef<HTMLElement>(null);
 	const booted = Boolean(d && !intro);
 	useEffect(() => {
 		const bar = rail.current;
@@ -692,28 +764,48 @@ export function Deck() {
 	const pages = shownPages.value;
 	const count = pages.length;
 	const profile = d.profiles?.find((p) => p.id === profileId);
-	const immersive = !editing.value && hidesNav(profile, navFor);
+	const nav = navOf({ screen: d.screen, profile, theme: d.theme, look: shownLook.value, handheld: handheld.value });
+	const immersive = !editing.value && nav.bar !== "show";
+	const side = nav.side ?? (phone.value || (immersive && handheld.value) ? "bottom" : "left");
+	const covered = immersive && !navOpen;
+	const dotsAt = dotsSide(nav, side);
+	const apart = nav.dots && dotsAt !== side;
+	const vertical = nav.swipe === "y";
+	// A page of a phone scrolls by itself, so the browser takes the vertical drags there: the page changes once its end is reached.
+	const scrolls = vertical && phone.value;
+	const along = (e: { clientX: number; clientY: number }) => (vertical ? e.clientY : e.clientX);
 	const index = Math.min(pageIndex.value, count - 1);
 	const shift = (dx: number, animate: boolean) => {
 		const el = track.current;
 		if (!el) return;
 		// A released drag always glides, even with page animations off: a jump under the finger reads as a bug.
 		el.style.transition = animate ? (slideMs ? "" : `transform ${RELEASE_MS}ms var(--ease)`) : "none";
-		el.style.transform = `translateX(calc(${-index * 100}% + ${dx}px))`;
+		el.style.transform = `translate${vertical ? "Y" : "X"}(calc(${-index * 100}% + ${dx}px))`;
 	};
 
 	return (
 		<div
-			class={`deck deck-enter${immersive ? " immersive" : ""}${phone.value ? " phone" : ""}${backdrop(d.theme) ? " photo" : ""}`}
-			data-side={d.screen?.side ?? (phone.value ? "bottom" : "left")}
-			style={{ "--slide": `${slideMs}ms`, "--rail": `${d.screen?.size ?? 60}px`, ...backdrop(d.theme) }}>
-			{immersive && (
-				<button type="button" class="nav-show" data-noswipe aria-label={t("hub.show_navigation")} title={t("hub.show_navigation")} onClick={() => setNavFor(profile!.id)}>
-					<Icon name="menu" size={20} />
-					{!online.value && <span class="nav-show-off" />}
-				</button>
+			class={`deck deck-enter${immersive ? " immersive" : ""}${immersive && navOpen ? " nav-open" : ""}${phone.value ? " phone" : ""}${nav.slim ? " slim-nav" : ""}${nav.dots && !apart ? " dot-nav" : ""}${backdrop(d.theme) ? " photo" : ""}`}
+			data-side={side}
+			data-swipe={nav.swipe ?? "x"}
+			style={{ "--slide": `${slideMs}ms`, "--rail": `${d.screen?.size ?? nav.size}px`, ...backdrop(d.theme) }}>
+			{immersive &&
+				(nav.bar === "button" ? (
+					!navOpen && (
+						<button type="button" class="nav-tab" data-noswipe aria-label={t("hub.show_navigation")} title={t("hub.show_navigation")} onClick={() => setNavOpen(true)}>
+							<span class={online.value ? undefined : "off"}>
+								{nav.dots && !apart && <NavDots count={count} index={index} />}
+								<Icon name={OPENS[side]} size={18} />
+							</span>
+						</button>
+					)
+				) : (
+					<NavGrip side={side} dots={nav.dots && !apart} count={count} index={index} onOpen={() => setNavOpen(true)} />
+				))}
+			{immersive && navOpen && (
+				<button type="button" class="nav-scrim" aria-label={t("hub.hide_navigation")} title={t("hub.hide_navigation")} onClick={() => setNavOpen(false)} />
 			)}
-			<nav class="rail" ref={rail} aria-label={t("editor.pages")} hidden={immersive}>
+			<nav class="rail" ref={rail} aria-label={t("editor.pages")} inert={covered} aria-hidden={covered}>
 				{(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && (
 					<button
 						type="button"
@@ -777,28 +869,20 @@ export function Deck() {
 							<Icon name="alert" size={20} />
 						</span>
 					)}
-					{!editing.value && profile?.immersive && navFor === profile.id && (
-						<button
-							type="button"
-							class="rail-btn rail-immersive"
-							aria-label={t("hub.hide_navigation")}
-							title={t("hub.hide_navigation")}
-							onClick={() => setNavFor(null)}>
-							<Icon name="fullscreen" size={22} />
-						</button>
-					)}
 				</div>
 			</nav>
 			<main
 				class="pages"
 				onPointerDown={(e) => {
-					if (!(e.target as HTMLElement).closest("[data-noswipe]")) swipe.current = { x: e.clientX, y: e.clientY, on: false };
+					const on = e.target as HTMLElement;
+					if (on.closest("[data-noswipe]") || (vertical && (scrollsIn(on, e.currentTarget) || (scrolls && e.pointerType === "touch")))) return;
+					swipe.current = { x: e.clientX, y: e.clientY, on: false };
 				}}
 				onPointerMove={(e) => {
 					const s = swipe.current;
 					if (!s) return;
-					let dx = e.clientX - s.x;
-					const dy = e.clientY - s.y,
+					let dx = vertical ? e.clientY - s.y : e.clientX - s.x;
+					const dy = vertical ? e.clientX - s.x : e.clientY - s.y,
 						across = Math.abs(dx) > Math.abs(dy) * 1.5;
 					// The neighbours are drawn a few pixels before the page moves, so that cost never lands on the first frame.
 					if (!s.warm && Math.abs(dx) > 3 && across) {
@@ -810,6 +894,7 @@ export function Deck() {
 						s.on = true;
 						s.t = e.timeStamp;
 						s.x = e.clientX;
+						s.y = e.clientY;
 						dx = 0;
 					}
 					if (s.on) shift((index === 0 && dx > 0) || (index === count - 1 && dx < 0) ? dx / 4 : dx, false);
@@ -819,10 +904,10 @@ export function Deck() {
 					swipe.current = null;
 					if ((s?.warm || near) && !s?.on) settle();
 					if (!s?.on) return;
-					const dx = e.clientX - s.x;
+					const dx = along(e) - (vertical ? s.y : s.x);
 					shift(0, true);
 					settle();
-					const far = Math.min(Math.max(e.currentTarget.clientWidth * 0.18, 60), 180);
+					const far = Math.min(Math.max((vertical ? e.currentTarget.clientHeight : e.currentTarget.clientWidth) * 0.18, 60), 180);
 					const flick = Math.abs(dx) > 30 && e.timeStamp - (s.t ?? 0) < 300;
 					if (Math.abs(dx) > far || flick) goToPage(Math.min(count - 1, Math.max(0, index + (dx < 0 ? 1 : -1))));
 				}}
@@ -830,8 +915,34 @@ export function Deck() {
 					swipe.current = null;
 					shift(0, true);
 					settle();
+				}}
+				onTouchStart={(e) => {
+					const on = e.target as HTMLElement;
+					const page = on.closest<HTMLElement>(".page");
+					pull.current = null;
+					if (!scrolls || !page || e.touches.length > 1 || on.closest('[data-noswipe], [role="slider"]') || scrollsIn(on, page)) return;
+					const { clientX: x, clientY: y } = e.touches[0];
+					pull.current = { x, y, first: page.scrollTop <= 1, last: page.scrollTop + page.clientHeight >= page.scrollHeight - 1 };
+				}}
+				onTouchEnd={(e) => {
+					const s = pull.current;
+					pull.current = null;
+					if (!s) return;
+					const dy = e.changedTouches[0].clientY - s.y;
+					if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(e.changedTouches[0].clientX - s.x) * 1.5) return;
+					if (dy < 0 ? s.last : s.first) goToPage(Math.min(count - 1, Math.max(0, index + (dy < 0 ? 1 : -1))));
 				}}>
-				<div class={`track${near ? " moving" : ""}`} ref={track} style={{ transform: `translateX(${-index * 100}%)` }}>
+				{apart &&
+					(immersive ? (
+						<button type="button" class="nav-spot" data-at={dotsAt} tabIndex={-1} aria-hidden="true" title={t("hub.show_navigation")} onClick={() => setNavOpen(true)}>
+							<NavDots count={count} index={index} />
+						</button>
+					) : (
+						<span class="nav-spot" data-at={dotsAt} aria-hidden="true">
+							<NavDots count={count} index={index} />
+						</span>
+					))}
+				<div class={`track${near ? " moving" : ""}`} ref={track} style={{ transform: `translate${vertical ? "Y" : "X"}(${-index * 100}%)` }}>
 					{pages.map((p, i) => {
 						const live = i === index || (near !== null && i >= near[0] && i <= near[1]);
 						return (

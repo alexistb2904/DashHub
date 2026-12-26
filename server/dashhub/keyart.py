@@ -20,7 +20,7 @@ SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lob
 CARD_ICONS, CARD_NAMES = {"web": "globe", "html": "window"}, {"web": "Web", "html": "HTML"}
 
 SS = 3
-GROUND, TILE, TRACK, ACCENT, ALERT, LIVE = "#000000", "#1f1e25", "#3a3842", "#6b1a22", "#c0392b", "#5fd38d"
+GROUND, TILE, TRACK, ACCENT, ALERT, LIVE = "#000000", "#1f1e25", "#3a3842", "#86393f", "#c0392b", "#5fd38d"
 LATIN = ("seguisb.ttf", "segoeui.ttf", "SFNS.ttf", "Helvetica.ttc", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf", "NotoSans-Regular.ttf")
 WIDE = ("msyh.ttc", "YuGothM.ttc", "malgun.ttf", "PingFang.ttc", "NotoSansCJK-Regular.ttc")
 SERIES = ("#5aa9e6", "#f2c14e", "#7bd389", "#c58af9", "#f28482")

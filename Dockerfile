@@ -8,6 +8,8 @@ RUN corepack enable && corepack prepare pnpm@10 --activate
 COPY web/package.json web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY web/ ./
+# The prompts the editor hands to the owner's AI.
+COPY HUB_CREATOR.md THEME_CREATOR.md ../
 RUN pnpm build
 
 FROM python:3.12-slim AS app

@@ -57,5 +57,8 @@
   "updates.feedback_number": "Відгук {number}",
   "updates.feedback_yours": "Ваше повідомлення",
   "updates.feedback_privacy": "Відповіді можна прочитати без облікового запису в розділі «Мої відгуки» цієї інсталяції. Термін звернення — 90 днів.",
-  "updates.star_title": "Вам подобається DashHub?"
+  "updates.star_title": "Вам подобається DashHub?",
+  "updates.report_send": "Надіслати розробнику",
+  "updates.report_text": "Що надсилається",
+  "updates.report_hint": "Надсилає текст вище разом із версією DashHub, системою та мовою."
 }

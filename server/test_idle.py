@@ -43,6 +43,14 @@ assert cleaned({**old, "image": PHOTO})["dim"] == 0.35, "a photo gets the widget
 
 assert preferences._rail({"saver": "black"}) == {"saver": "black"}
 assert preferences._rail({"saver": "sparkles"}) == {}
+assert preferences._rail({"bar": "swipe"}) == {"bar": "swipe"}
+assert preferences._rail({"bar": "sometimes"}) == {}
+nav = {"swipe": "y", "dotsAt": "bottom", "dots": True}
+deck._nav(nav)
+assert nav == {"swipe": "y", "dotsAt": "bottom", "dots": True}
+wrong = {"swipe": "diagonal", "dotsAt": "middle"}
+deck._nav(wrong)
+assert wrong == {}
 assert companion.clean_screen({"saver": "clock"}) == {"saver": "clock"}
 assert companion.clean_screen({"saver": ""}) == {"saver": ""}, "an empty choice clears the screen's own screensaver"
 try:

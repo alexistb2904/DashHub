@@ -6,7 +6,7 @@ import secrets
 import time
 
 from .cast import SHOW
-from .deck import SAVERS
+from .deck import BARS, SAVERS, SIDES
 from .display_failover import origin
 from .paths import read_json, write_json
 from .screens import _slug
@@ -20,7 +20,7 @@ MAX_DEVICES = 24
 MAX_LUX = 200_000
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,64}", re.ASCII)
 SCREEN_DEFAULTS = {"can": "view", "commands": True, "show": ""}
-SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "saver", "display_failover")
+SCREEN_KEYS = (*SCREEN_DEFAULTS, "side", "size", "bar", "saver", "display_failover")
 
 
 def digest(value):
@@ -40,7 +40,6 @@ MODES = ("wifi", "mobile", "ethernet", "vpn", "offline", "other", None)
 
 FLAGS = ("fullScreen", "dimOffline", "pinScreen", "oled", "batteryProtection", "thermalProtection", "sleepOffline", "sleepIdle")
 LIMITS = {"idleMinutes": (0, 60), "activeBrightness": (5, 100), "idleBrightness": (1, 20), "batteryFloor": (5, 95)}
-SIDES = ("left", "right", "top", "bottom")
 WAIT_LIMIT = 25
 CHOICES = {"awake": ("system", "charging", "always"), "idleStyle": ("black", "clock"), "ringer": RINGERS}
 
@@ -73,11 +72,19 @@ def clean_screen(body):
                  value == "" or (isinstance(value, str) and SHOW.fullmatch(value)) if key == "show" else
                  value in SIDES if key == "side" else
                  integer(value, 40, 120) if key == "size" else
+                 value in ("", *BARS) if key == "bar" else
                  value in ("", *SAVERS) if key == "saver" else
                  value is not None if key == "display_failover" else False)
         if not valid:
             raise ValueError(key)
         out[key] = value
+    return out
+
+
+def with_screen(kept, patch):
+    out = {**kept, **patch}
+    if not out.get("bar"):
+        out.pop("bar", None)
     return out
 
 
@@ -394,7 +401,7 @@ class Companions:
             raise ValueError("settings")
         device = self.devices[uid]
         if screen:
-            device["screen"] = {**device.get("screen", {}), **screen}
+            device["screen"] = with_screen(device.get("screen", {}), screen)
         if patch:
             device["settings"] = {**device["settings"], **patch}
             device["revision"] += 1

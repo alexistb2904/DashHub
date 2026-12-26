@@ -33,7 +33,7 @@ p:empty{display:none}
 CHOICES = """<style>
 nav{display:flex;gap:6px;margin-top:10px}
 button{flex:1;min-height:32px;padding:6px 10px;border:0;border-radius:8px;background:#2a2426;color:#d8d0cd;font:inherit;font-weight:600;cursor:pointer}
-button:first-child{background:#6b1a22;color:#fff}
+button:first-child{background:#86393f;color:#fff}
 button:hover{filter:brightness(1.15)}
 button:focus-visible{outline:2px solid #d8d0cd;outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}

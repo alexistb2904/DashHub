@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from aiohttp import web
 
-from ..companion import clean_screen, clean_settings, integer
+from ..companion import clean_screen, clean_settings, integer, with_screen
 from ..paths import page_url, save_settings
 
 routes = web.RouteTableDef()
@@ -190,7 +190,7 @@ async def patch(req):
     settings = app["settings"]
     client = service.browser_client(uid, settings["clients"]) if screen else None
     if client is not None:
-        clients = [{**c, **screen} if c is client else c for c in settings["clients"]]
+        clients = [with_screen(c, screen) if c is client else c for c in settings["clients"]]
         settings["clients"] = save_settings({"clients": clients})["clients"]
     if native or (screen and client is None):
         service.patch(uid, native, None if client is not None else screen)

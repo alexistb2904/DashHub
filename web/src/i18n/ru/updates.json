@@ -57,5 +57,8 @@
   "updates.feedback_number": "Отзыв {number}",
   "updates.feedback_yours": "Ваше сообщение",
   "updates.feedback_privacy": "Ответы можно прочитать без учётной записи в разделе «Мои отзывы» в этой установке. Срок обращения — 90 дней.",
-  "updates.star_title": "Вам нравится DashHub?"
+  "updates.star_title": "Вам нравится DashHub?",
+  "updates.report_send": "Отправить разработчику",
+  "updates.report_text": "Что отправляется",
+  "updates.report_hint": "Отправляет текст выше вместе с версией DashHub, системой и языком."
 }

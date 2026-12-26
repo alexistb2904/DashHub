@@ -60,8 +60,35 @@ NEEDS_CONFIG = {
     "homeassistant": ("token",),
 }
 
+# What people know and open every day, the names of a program on each system side by side. The first setup offers these before the rest of the PC.
+POPULAR = (
+    "spotify", "discord", "steam", "google chrome", "chrome", "google-chrome", "safari", "msedge", "microsoft edge", "firefox", "org.mozilla.firefox", "brave", "brave browser",
+    "opera", "vivaldi", "arc", "zen", "whatsapp", "telegram", "messages", "slack", "ms-teams", "microsoft teams", "zoom", "zoom.us", "outlook", "olk", "microsoft outlook",
+    "thunderbird", "mail", "winword", "microsoft word", "excel", "microsoft excel", "powerpnt", "microsoft powerpoint", "onenote", "notion", "obsidian", "claude", "chatgpt",
+    "applemusic", "music", "deezer", "tidal", "vlc", "plex", "netflix", "obs64", "obs", "streamlabs obs", "code", "visual studio code", "cursor", "devenv", "idea64", "studio64",
+    "zed", "githubdesktop", "github desktop", "docker desktop", "figma", "photoshop", "illustrator", "adobe premiere pro", "afterfx", "capcut", "resolve", "davinci resolve",
+    "blender", "blender-launcher", "epicgameslauncher", "epic games launcher", "battle.net launcher", "battle.net", "ealauncher", "eadesktop", "ubisoftconnect", "galaxyclient",
+    "riotclientservices", "launcherpatcher", "robloxplayerbeta", "roblox", "minecraftlauncher", "minecraft", "curseforge", "heroic", "lutris",
+)
+
 CHANNELS = (("master", "core.master", "volume"), ("game", "core.game", "gamepad"), ("chatRender", "core.chat", "chat"),
             ("chatCapture", "core.mic", "mic"), ("media", "core.media", "music"))
+
+
+def programs(installed, running=frozenset()):
+    """The programs of this PC, one entry each: those people know first, and among them those that run right now."""
+    plain = lambda app, name: (not app["name"].casefold().startswith(name), len(app["name"]))
+    best = {}
+    for app in installed:
+        name = app_name(app.get("process")) or app_name(app["name"])
+        # Several shortcuts can open one program: its own comes before its safe mode and its settings.
+        if name not in best or plain(app, name) < plain(best[name], name):
+            best[name] = app
+    rank = {name: i for i, name in enumerate(POPULAR)}
+    extension = {app_name(alias): pid for pid, aliases in APPS.items() for alias in aliases}
+    order = sorted(best, key=lambda name: (name not in rank, name in rank and name not in running, rank.get(name, 0), best[name]["name"].casefold()))
+    return [{"name": best[n]["name"], "path": best[n]["path"], "process": best[n].get("process", ""), "icon": best[n].get("exe") or best[n]["path"], "known": n in rank,
+             **({"plugin": extension[n]} if n in extension else {})} for n in order]
 
 
 def _configured(plugin):
@@ -92,7 +119,10 @@ def state(name, *conds, join="and", **props):
 
 
 class Kit:
-    def __init__(self, enabled, state, apps=()):
+    def __init__(self, enabled, state, apps=(), chosen=()):
+        by_path = {app["path"]: app for app in apps}
+        self.chosen = [by_path[path] for path in chosen if path in by_path]
+        self.apps = apps
         self.enabled = set(enabled)
         self.state = state or {}
         self.installed = {}
@@ -152,11 +182,58 @@ class Kit:
 
     def launch(self, x, y, width, height, processes, fallback, icon="app"):
         app = next((self.installed[name] for process in processes if (name := app_name(process)) in self.installed), None)
-        if not app:
-            return fallback
+        return self.open(x, y, width, height, app, icon) if app else fallback
+
+    def open(self, x, y, width, height, app, icon="app"):
         label = "VSCode" if app_name(app["process"]) in ("code", "visual studio code", "com.microsoft.vscode") else app["name"]
         return self.key(x, y, width, height, label, icon, "windows.app",
                         path=app["path"], process=app["process"], mode="open")
+
+    def favourites(self, count):
+        """The apps picked in the first setup, else those most people would pick."""
+        return (self.chosen or [app for app in programs(self.apps) if app["known"]])[:count]
+
+    def shortcuts(self, y, height, count=3, width=4):
+        """A row of apps. Without as many on this PC, keys that always work."""
+        spare = [("core.file_explorer", "folder", "windows.explorer"), ("core.screenshot", "camera", "windows.capture"), ("core.lock", "lock", "windows.lock")]
+        apps = self.favourites(count)
+        keys = [self.open(i * width, y, width, height, app) for i, app in enumerate(apps)]
+        return [*keys, *(self.key(i * width, y, width, height, *spare[i - len(apps)]) for i in range(len(apps), count))]
+
+    def my_apps(self):
+        apps = self.favourites(12)
+        if not apps:
+            return [*(self.shortcuts(0, 5) if self.pc else [self.rings(0, 0, 12, 5, "cpu", "ram", "disk")]), self.clock(12, 0, 4, 5), self.player(0, 5, 16, 5, self.clock(0, 5, 16, 5))]
+        rows = -(-len(apps) // 4)
+        tops = [0, 5] if rows < 3 else [0, 4, 7]
+        heights = [5, 5] if rows < 3 else [4, 3, 3]
+        left = rows * 4 - len(apps)
+        return [
+            *(self.open(i % 4 * 4, tops[i // 4], 4, heights[i // 4], app) for i, app in enumerate(apps)),
+            self.clock(16 - left * 4, tops[rows - 1], left * 4, heights[rows - 1]) if left else None,
+            self.player(0, 5, 16, 5, self.clock(0, 5, 16, 5), design="ambient") if rows == 1 else None,
+        ]
+
+    def calm_home(self):
+        weather = "weather" in self.enabled
+        return [
+            self.clock(0, 0, 9, 4 if weather else 6),
+            self.w("weather.now", 0, 4, 9, 2, showWhen=when("weather.icon"), giveTo="above") if weather else None,
+            self.player(9, 0, 7, 6, self.rings(9, 0, 7, 6, "cpu", "ram", design="ring"), design="ambient"),
+            *(self.shortcuts(6, 4) if self.pc else [self.w("timer", 0, 6, 12, 4, label="core.focus", minutes=25, mode="down")]),
+            self.volume(12, 6, 4, 4, design="rail", direction="v") if self.pc else self.rings(12, 6, 4, 4, "disk", design="ring"),
+        ]
+
+    def calm_music(self):
+        return [self.player(0, 0, 16, 10, self.clock(0, 0, 16, 10), design="ambient")]
+
+    def calm_focus(self):
+        return [
+            self.w("pomodoro", 0, 0, 10, 6, textSize="l"),
+            self.stack(10, 0, 6, 6, ("calendar.next", when("calendar.next"), {"textSize": "l"}) if "calendar" in self.enabled else None, ("clock", None, {})),
+            *(self.shortcuts(6, 4) if self.pc else [self.rings(0, 6, 12, 4, "cpu", "ram", "disk")]),
+            self.volume(12, 6, 4, 4, design="rail", direction="v") if self.pc else self.clock(12, 6, 4, 4),
+        ]
 
     def home(self):
         pc, discord, weather, media = self.pc, self.discord, "weather" in self.enabled, self.media or self.spotify

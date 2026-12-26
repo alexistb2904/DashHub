@@ -244,7 +244,7 @@ def _screen_deck(cfg, role, req, rev=None, machine=None, name=None):
     shared = _activity_shared(req)
     out["pages"] = [{**deck.only_layouts(page, lambda key: key.rpartition("@")[0] == name), "widgets": [activity_share(w, shared=shared) for w in page["widgets"]]} for page in cfg.get("pages", [])]
     screen = screen_of(req.app["settings"], req.remote) or {}
-    out["screen"] = {k: screen[k] for k in ("side", "size", "show", "saver") if screen.get(k)}
+    out["screen"] = {k: screen[k] for k in ("side", "size", "bar", "show", "saver") if screen.get(k)}
     return out
 
 

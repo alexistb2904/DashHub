@@ -19,7 +19,7 @@ import {
 } from "../core/server";
 import { api, deck, hosting, say } from "../core/store";
 import { tilesOf } from "./model";
-import { CAN_LABEL, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
+import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
 import { Select, Waiting } from "./ui";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");
@@ -413,7 +413,7 @@ export function AccessList({
 							setBusy(true);
 							try {
 								if (name) await api("PUT", "/api/admin/devices/name", { device: `a:${editing.companionId}`, name });
-								await api("PATCH", `/api/admin/companion/${encodeURIComponent(editing.companionId)}`, { screen: patch });
+								await api("PATCH", `/api/admin/companion/${encodeURIComponent(editing.companionId)}`, { screen: companionScreen(patch) });
 								refresh();
 								setOpen(null);
 							} catch (e) {

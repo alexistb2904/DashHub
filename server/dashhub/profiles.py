@@ -5,7 +5,7 @@ import time
 from urllib.parse import urlsplit
 
 from . import i18n, tiles
-from .deck import migrate_games, migrate_http, new_id, profile_trigger, walk, widget_controls
+from .deck import NAV, migrate_games, migrate_http, new_id, profile_trigger, walk, widget_controls
 
 FORMAT = "dashhub.profile"
 VERSION = 1
@@ -190,8 +190,8 @@ def export(cfg, host, profile_id=None):
     builtin = {p.id for p in host.plugins.values() if p.builtin}
     return {
         "format": FORMAT, "version": VERSION, "exported": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "profile": {**{k: profile[k] for k in ("name", "icon", "apps", "exclude", "anyFullscreen", "immersive")}, "trigger": profile_trigger(profile),
-                    **{k: profile[k] for k in ("from", "to", "days", "only", "when", "hold") if k in profile},
+        "profile": {**{k: profile[k] for k in ("name", "icon", "apps", "exclude", "anyFullscreen")}, "trigger": profile_trigger(profile),
+                    **{k: profile[k] for k in ("from", "to", "days", "only", "when", "hold", *NAV) if k in profile},
            "defaultPage": profile.get("defaultPage")}
         if profile else {"name": i18n.t("core.all_pages"), "icon": "layers", "apps": [], "trigger": "manual"},
         "pages": pages, "sequences": chosen, "apis": _apis_used(cfg, [pages, chosen]), "requires": sorted(needs - builtin - {""}),
@@ -344,9 +344,9 @@ def apply(cfg, data, host):
     new = {"id": new_id(), "name": str(profile.get("name") or i18n.t("core.imported_profile"))[:60],
            "icon": str(profile.get("icon") or "layers")[:40], "pages": page_ids,
            **{k: [str(a).lower()[:120] for a in profile.get(k) or [] if isinstance(a, str)][:20] for k in ("apps", "exclude")},
-           "anyFullscreen": profile.get("anyFullscreen") is True, "immersive": profile.get("immersive") is True,
+           "anyFullscreen": profile.get("anyFullscreen") is True,
            "trigger": profile_trigger(profile), **{k: profile[k] for k in ("only", "when") if isinstance(profile.get(k), dict)}, **({"hold": profile["hold"]} if "hold" in profile else {}),
-           **{k: profile[k] for k in ("from", "to", "days") if k in profile},
+           **{k: profile[k] for k in ("from", "to", "days", "immersive", *NAV) if k in profile},
            **({"review": True} if marked or apis else {})}
     default = profile.get("defaultPage")
     if default and default in old_ids:

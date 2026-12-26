@@ -57,5 +57,8 @@
   "updates.feedback_number": "フィードバック {number}",
   "updates.feedback_yours": "送った内容",
   "updates.feedback_privacy": "このインストールの「自分のフィードバック」で、アカウントなしで返信を読めます。チケットは90日で期限切れになります。",
-  "updates.star_title": "DashHub は気に入りましたか？"
+  "updates.star_title": "DashHub は気に入りましたか？",
+  "updates.report_send": "開発者に送信",
+  "updates.report_text": "送信される内容",
+  "updates.report_hint": "上のテキストを、DashHub のバージョン、システム、言語とあわせて送信します。"
 }

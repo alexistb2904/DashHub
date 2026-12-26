@@ -875,7 +875,13 @@ function ColorField({ value, set, colors, label, auto }: { value: string; set: (
 					onClick={() => set(color)}
 				/>
 			))}
-			<ColorPop value={custom ? value : ""} onChange={set} active={Boolean(custom)} label={t("editor.other_color")} />
+			<ColorPop
+				value={custom ? value : ""}
+				onChange={set}
+				active={Boolean(custom)}
+				label={t("editor.other_color")}
+				none={auto ? undefined : { label: t("editor.color_transparent"), on: value === "transparent", pick: () => set("transparent") }}
+			/>
 		</span>
 	);
 }
@@ -1561,7 +1567,8 @@ const iconName = (name: string) => {
 	return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-function IconField({ value, set }: { value: string; set: (v: string) => void }) {
+/** `bare` shows the icon alone, for a header where its name says nothing. */
+export function IconField({ value, set, bare }: { value: string; set: (v: string) => void; bare?: boolean }) {
 	const [picker, setPicker] = useState<"icons" | "apps" | null>(null);
 	const [query, setQuery] = useState("");
 	const [savingApp, setSavingApp] = useState(false);
@@ -1630,13 +1637,22 @@ function IconField({ value, set }: { value: string; set: (v: string) => void }) 
 		: Object.keys(ICONS);
 	return (
 		<>
-			<button type="button" class="picker" onClick={() => setPicker("icons")}>
-				<span class="app-badge">{value ? <Icon name={value} size={18} /> : null}</span>
-				<span class="picker-text">
-					<span>{value ? (value.startsWith("img:") ? value.slice(4) : iconName(value)) : t("editor.no_icon")}</span>
-				</span>
-				<Icon name="chevron-right" size={14} />
-			</button>
+			{bare ? (
+				<button type="button" class="icon-pick" aria-label={t("editor.choose_an_icon")} title={t("editor.choose_an_icon")} onClick={() => setPicker("icons")}>
+					<Icon name={value} size={26} />
+					<span>
+						<Icon name="edit" size={12} />
+					</span>
+				</button>
+			) : (
+				<button type="button" class="picker" onClick={() => setPicker("icons")}>
+					<span class="app-badge">{value ? <Icon name={value} size={18} /> : null}</span>
+					<span class="picker-text">
+						<span>{value ? (value.startsWith("img:") ? value.slice(4) : iconName(value)) : t("editor.no_icon")}</span>
+					</span>
+					<Icon name="chevron-right" size={14} />
+				</button>
+			)}
 			{picker === "apps" && (
 				<AppPicker
 					initialTab="installed"

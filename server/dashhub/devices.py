@@ -125,7 +125,7 @@ def canvases(app, theirs=False):
     def add(d, prefix="", owner=""):
         if SCREEN.fullmatch(d["id"]):
             out.append({"id": prefix + d["id"], "name": d["name"], "kind": d["kind"], "owner": owner, "sizes": d.get("sizes") or {},
-                        **({"rail": rail} if not owner and (rail := {k: s[k] for k in ("side", "size") if (s := screen_of(settings, d.get("ip")) or {}).get(k)}) else {})})
+                        **({"rail": rail} if not owner and (rail := {k: s[k] for k in ("side", "size", "bar") if (s := screen_of(settings, d.get("ip")) or {}).get(k)}) else {})})
 
     if sizes.get("pc") and here(None):
         out.append({"id": f"{cid}/pc" if theirs else "pc", "name": "", "kind": "pc", "owner": "", "sizes": sizes.get("pc")})

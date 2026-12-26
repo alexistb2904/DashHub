@@ -1,8 +1,9 @@
 import { computed, signal } from "@preact/signals";
 import { locale, t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
-import { api, ask, deck, deckRev, editingServer, machineFor, pageIndex, plugins, say, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
+import { api, ask, deck, deckRev, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
 import { moving, without } from "./drag";
+import { navOf } from "../core/profiles";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../deck/layout";
 import { FONT_FILE, FONTS, type Look } from "../core/theme";
 import type { Option } from "./ui";
@@ -178,6 +179,11 @@ export const redo = () => step(future, past);
 export type Canvas = { key: string; name: string; w: number; h: number; density: number; rail?: Rail };
 export const canvas = signal<Canvas | null>(null);
 export const canvasIsPhone = () => !!canvas.value && isPhone(canvas.value.w, canvas.value.h);
+/** The navigation bar of the chosen screen. */
+export function canvasNav() {
+	const { w = 0, h = 0, rail } = canvas.value ?? {};
+	return navOf({ screen: rail, theme: deck.value?.theme, look: shownLook.value, handheld: !!canvas.value && Math.min(w, h) <= 499 });
+}
 export const ownLayout = (page: Page) => (canvas.value && !page.target ? layoutKey(page.layouts, canvas.value.key, canvas.value.w, canvas.value.h) : undefined);
 
 /** A page as the chosen screen shows it. `left` holds the widgets its layout has no room for. */
