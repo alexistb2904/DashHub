@@ -112,9 +112,11 @@ def app_icon(path, process=""):
         return None
     with objc.autorelease_pool():
         icon = NSWorkspace.sharedWorkspace().iconForFile_(path)
-        rep = NSBitmapImageRep.imageRepWithData_(icon.TIFFRepresentation())
-        if rep is None:
+        # The icon holds one picture per size, and the first one can be only 32 pixels wide.
+        reps = NSBitmapImageRep.imageRepsWithData_(icon.TIFFRepresentation())
+        if not reps:
             return None
+        rep = min(reps, key=lambda r: abs(r.pixelsWide() - 256))
         return bytes(rep.representationUsingType_properties_(NSPNGFileType, {}))
 
 

@@ -534,15 +534,39 @@ def _app_icon_kind(data):
     return "image/svg+xml" if b"<svg" in data[:2048] else "image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png"
 
 
+def _icon_stem(label):
+    return re.sub(r"[^\w.-]", "_", label).strip("._-")[:48] or "app"
+
+
+def _png_side(data):
+    return struct.unpack(">I", data[16:20])[0] if data[:4] == b"\x89PNG" and len(data) > 24 else 0
+
+
+async def sharpen_icons(app):
+    """Program icons used to be saved 32 pixels wide. Once, those get today's picture under the same name, so every button and page keeps its icon."""
+    done = ICONS / ".sharpened"
+    if done.exists():
+        return
+    small = [p for p in ICONS.glob("*.png") if re.search(r"-[0-9a-f]{16}$", p.stem) and _png_side(p.read_bytes()[:32]) == 32]
+    programs = {}
+    for program in await _installed(app) if small else []:
+        programs.setdefault(_icon_stem(program["name"]), program)
+    for path in small:
+        if program := programs.get(path.stem[:-17]):
+            data = await asyncio.to_thread(app_icon, program.get("exe") or program["path"], program.get("process", ""))
+            if data and _png_side(data) > 32:
+                path.write_bytes(data)
+    done.touch()
+
+
 def _save_program_icon(data, label):
     if len(data) > 1_000_000:
         raise web.HTTPBadRequest(text=i18n.t("core.image_too_large_1_mb_max"))
     kind = _app_icon_kind(data)
     if kind == "image/png" and not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise web.HTTPUnsupportedMediaType(text=i18n.t("core.unsupported_image_format"))
-    stem = re.sub(r"[^\w.-]", "_", label).strip("._-")[:48] or "app"
     suffix = {"image/svg+xml": "svg", "image/jpeg": "jpg", "image/png": "png"}[kind]
-    name = f"{stem}-{hashlib.sha256(data).hexdigest()[:16]}.{suffix}"
+    name = f"{_icon_stem(label)}-{hashlib.sha256(data).hexdigest()[:16]}.{suffix}"
     path = ICONS / name
     if not path.exists():
         path.write_bytes(data)

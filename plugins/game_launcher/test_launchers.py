@@ -419,6 +419,12 @@ async def main():
     assert (plugin._covers / photo).read_bytes() == PNG + b"own"
     photos.find(photo).unlink()
     assert json.loads((await plugin._libraries_route(Req(role="admin"))).body)["libraries"] == sent
+    docked = [{"id": "app:0", "name": "Zed", "path": "C:\\Zed.lnk", "process": "Zed.exe"}, {"id": "app:1", "name": "Portal 2", "path": "C:\\Portal2.exe", "process": ""}]
+    mine = await plugin.library_for("My apps", docked)
+    assert mine and mine == await plugin.library_for("My apps", docked) and len(plugin.libraries) == 3, "the same apps share one library"
+    assert [g["name"] for g in plugin.games_of({"type": "games.programs", "libraries": [mine]})] == ["Zed", "Portal 2"], "in the order they were picked"
+    assert (await plugin._cover(Req(id=f"custom:{plugin.libraries[-1]['programs'][1]['id']}", icon="1"))).body == b"\x89PNGicon"
+    await plugin._save_libraries(Req(role="admin", body={"libraries": sent}))
     assert host.state["games_libraries"] == [
         {"id": "0123abcd", "name": "Mix", "sources": ["steam", "epic", "heroic"], "hidden": ["epic:Sugar"], "programs": ["custom:aaaaaaaaaaaa", "custom:bbbbbbbbbbbb"]},
         {"id": "4567cdef", "name": "Programs", "sources": [], "hidden": [], "programs": ["custom:cccccccccccc"]}]
@@ -496,7 +502,7 @@ async def main():
     assert ids({"type": "games.library", "launcher": "epic", "mine": True}) == ids({"type": "games.library", "mine": True}), "my libraries win"
     assert ids({"type": "games.library", "mine": True, "libraries": ["0123abcd"]}) == ["620", "heroic:legendary.Quail", minecraft, solitaire]
     assert ids({"type": "games.library", "mine": True}) == ["620", "heroic:legendary.Quail", minecraft, portal, solitaire]
-    assert ids({"type": "games.programs"}) == [minecraft, portal, solitaire]
+    assert ids({"type": "games.programs"}) == [solitaire, minecraft, portal]
     assert ids({"type": "games.programs", "libraries": ["4567cdef"]}) == [portal]
     faces = plugin.stream_deck({"type": "games.programs", "libraries": ["4567cdef"]}, 2, 1)["faces"]
     assert len(faces) == 1 and faces[0]["do"] == [{"do": "games.launch", "game": portal}]

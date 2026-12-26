@@ -220,7 +220,7 @@ def find_icon(name):
                 found += glob.glob(os.path.join(root, "**", f"{glob.escape(name)}.png"), recursive=True)
                 found += glob.glob(os.path.join(root, "**", f"{glob.escape(name)}.svg"), recursive=True)
         if found:
-            png = sorted((p for p in found if p.endswith(".png")), key=lambda p: (_size_of(p) < 32, abs(_size_of(p) - 64)))
+            png = sorted((p for p in found if p.endswith(".png")), key=lambda p: (_size_of(p) < 32, abs(_size_of(p) - 128)))
             return png[0] if png else found[0]
     for base in ("/usr/share/pixmaps", str(HOME / ".local/share/pixmaps")):
         for ext in ("png", "svg", "xpm"):

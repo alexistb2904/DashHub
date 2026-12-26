@@ -35,6 +35,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 WIDGETS = {w["type"]: {f["key"]: f for f in w.get("fields") or ()} for p in host.plugins.values() for w in p.widgets}
 # What any tile can carry, whatever its type.
 ANY = {"id", "type", "x", "y", "w", "h", "requires", "looks", "showWhen", "giveTo", "bg", "textSize", "textColor", "label", "icon"}
+FILLED = {"games.programs": {"apps"}}  # the apps of a dock, until its page is added
 en, fr = ({k: v for file in (HERE / f"dashhub/locales/{lang}.json", *ROOT.glob(f"plugins/*/locales/{lang}.json")) for k, v in json.loads(file.read_text("utf-8")).items()}
           for lang in ("en", "fr"))
 assert [d in json.dumps(catalogue.on_air_row()[1]) for d in ("obs.save_replay", "streamlabs.save_replay", "clips.save")] == [True, True, False]
@@ -73,7 +74,7 @@ def check_look(w, where):
         assert not any(path.startswith("activity") for path in paths(shown)), ("that state only reaches this PC", where)
     if fields := WIDGETS.get(w["type"]):
         # An activity report takes its settings from its preset.
-        assert w["type"].startswith("activity.") or set(w) <= ANY | set(fields), ("unknown setting", where, set(w) - ANY - set(fields))
+        assert w["type"].startswith("activity.") or set(w) <= ANY | set(fields) | FILLED.get(w["type"], set()), ("unknown setting", where, set(w) - ANY - set(fields))
         for name, value in w.items():
             choices = [c[0] if isinstance(c, (list, tuple)) else c for c in fields.get(name, {}).get("choices") or ()]
             assert not choices or isinstance(value, list) or value in choices, ("unknown choice", where, name, value)
@@ -174,6 +175,12 @@ for count in range(6):
         check_page(catalogue.build(catalogue.BY_ID[tid], mine)[0], (tid, count))
 opened = [a["path"] for w in catalogue.build(catalogue.BY_ID["my_apps"], catalogue.Context(host, PC, ["charmap.lnk", "Zed.lnk"]))[0]["widgets"] for a in w.get("actions", [])]
 assert opened == ["charmap.lnk", "Zed.lnk"], "only what was picked, in that order"
+mac = [{"name": n, "path": f"/Applications/{n}.app", "process": p, "exe": f"/Applications/{n}.app"}
+       for n, p in (("Automator", "com.apple.automator"), ("Spotify", "com.spotify.client"), ("Discord", "com.hnc.discord"), ("Google Chrome", "com.google.chrome"))]
+assert [(a["name"], a["known"]) for a in starters.programs(mac)] == [("Spotify", True), ("Discord", True), ("Google Chrome", True), ("Automator", False)]
+assert any(w["type"] == "games.programs" for w in catalogue.build(catalogue.BY_ID["calm_home"], catalogue.Context(host, mac, []))[0]["widgets"]), "the dock of a Mac"
+docks = [w for w in catalogue.build(catalogue.BY_ID["calm_home"], catalogue.Context(host, PC, ["charmap.lnk", "Zed.lnk", "Slack.lnk"]))[0]["widgets"] if w["type"] == "games.programs"]
+assert [[a["path"] for a in w["apps"]] for w in docks] == [["charmap.lnk", "Zed.lnk", "Slack.lnk"]] and docks[0]["layout"] == "dock"
 many = [{"name": f"App {n}", "path": f"{n}.lnk", "process": f"app{n}.exe"} for n in range(14)]
 for count in (1, 4, 5, 8, 9, 11, 12, 14):
     check_page(catalogue.build(catalogue.BY_ID["my_apps"], catalogue.Context(host, many, [a["path"] for a in many[:count]]))[0], ("my_apps", count))

@@ -586,6 +586,8 @@ def test_apps():
         assert macos.process_of(path) == "com.example.test"
         assert macos._entry(path)["name"] == "Example"
     assert macos.installed_apps(), "No macOS system applications discovered"
+    picture = macos.app_icon(macos.installed_apps()[0]["path"])
+    assert picture[:4] == b"\x89PNG" and int.from_bytes(picture[16:20], "big") >= 128, "The icon of an app is too small for a dock"
 
 
 def test_audio():

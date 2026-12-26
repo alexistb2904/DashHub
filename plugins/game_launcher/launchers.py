@@ -1098,15 +1098,17 @@ def clean_libraries(raw):
 
 
 def pick(games, libraries, chosen=(), programs_only=False):
-    """The games a widget shows from the libraries it names, all of them when it names none, in the order of games."""
+    """The games a widget shows from the libraries it names, all of them when it names none, in the order of games. Programs keep the order of their libraries."""
     libs = [lib for lib in libraries if not chosen or lib["id"] in chosen]
-    shown = set()
+    shown, order = set(), []
     for lib in libs:
-        own = {f"custom:{p['id']}" if isinstance(p, dict) else p for p in lib["programs"]}
+        own = [f"custom:{p['id']}" if isinstance(p, dict) else p for p in lib["programs"]]
+        order += own
         hidden = set(lib["hidden"])
         shown |= {g["id"] for g in games if g["id"] not in hidden
                   and (g["id"] in own or (not programs_only and g["source"] in lib["sources"]))}
-    return [g for g in games if g["id"] in shown]
+    found = [g for g in games if g["id"] in shown]
+    return sorted(found, key=lambda g: order.index(g["id"])) if programs_only else found
 
 
 def is_uri(target):

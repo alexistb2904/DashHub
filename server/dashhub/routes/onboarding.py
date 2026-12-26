@@ -159,9 +159,9 @@ async def _save_icons(app, pages, installed):
     programs = {program["path"]: program for program in installed}
     saved = app.setdefault("program_icons", {})
     for page in pages:
-        for widget in page["widgets"]:
-            action = next((a for a in widget.get("actions", []) if a.get("do") == "windows.app"), None)
-            program = programs.get(action.get("path")) if action else None
+        opening = [(widget, a) for widget in page["widgets"] for a in widget.get("actions", []) if a.get("do") == "windows.app"]
+        for widget, action in [*opening, *((a, a) for widget in page["widgets"] for a in widget.get("apps", []))]:
+            program = programs.get(action.get("path"))
             if not program:
                 continue
             if program["path"] not in saved:
@@ -172,6 +172,15 @@ async def _save_icons(app, pages, installed):
                     saved[program["path"]] = None
             if saved[program["path"]]:
                 widget["icon"] = f"img:{saved[program['path']]}"
+
+
+async def _fill_docks(host, pages):
+    """A dock opens its apps from a library of programs, which the page does not have until it is added."""
+    for page in pages:
+        for widget in page["widgets"]:
+            if apps := widget.pop("apps", None):
+                library = await host.plugins["games"].library_for(i18n.t("core.tpl_my_apps"), apps)
+                widget["libraries"] = [library] if library else []
 
 
 async def _starter(req, landing="general", *, save_icons=False):
@@ -271,6 +280,7 @@ async def _apply(req, ids, profile=None, mode="add", packs=()):
             turned_on.append(pid)
     ctx = _context(req, installed)
     pages = [catalogue.build(t, ctx)[0] for t in templates]
+    await _fill_docks(host, pages)
     await _save_icons(req.app, pages, installed)
     group = None
     if profile is not None:

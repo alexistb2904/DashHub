@@ -91,7 +91,7 @@ _icons = {}
 def app_icon(exe, process=""):
     key = os.path.normcase(os.path.abspath(exe)) if exe else ""
     if key not in _icons:
-        _icons[key] = _extract_icon(key) if key.endswith(".exe") and os.path.isfile(key) else None
+        _icons[key] = next(filter(None, (_extract_icon(*source) for source in _icon_sources(key))), None)
     if _icons[key] is None and process:
         name = process.lower()
         for p in psutil.process_iter(["name", "exe"]):
@@ -100,37 +100,59 @@ def app_icon(exe, process=""):
     return _icons[key]
 
 
-def _extract_icon(exe):
+def _icon_sources(path):
+    """Where Windows takes the icon of a program: its .exe, or for a shortcut the picture it names, then its target."""
+    if not os.path.isfile(path):
+        return []
+    if not path.endswith(".lnk"):
+        return [(path, 0)] if path.endswith(".exe") else []
+    import pythoncom
+    from win32com.client import Dispatch
+
+    pythoncom.CoInitialize()
+    try:
+        shortcut = Dispatch("WScript.Shell").CreateShortCut(path)
+        named, _, index = shortcut.IconLocation.rpartition(",")
+        found = [(os.path.expandvars(named), int(index))] if named else []
+        return [*found, *([(shortcut.Targetpath, 0)] if shortcut.Targetpath.lower().endswith(".exe") else [])]
+    except Exception:
+        return []
+
+
+def _extract_icon(source, index=0):
+    import ctypes
     import io
 
     import win32gui
     import win32ui
     from PIL import Image
 
+    side, handle = 256, ctypes.c_void_p()
     try:
-        large, small = win32gui.ExtractIconEx(exe, 0)
-    except Exception:
+        found = ctypes.windll.user32.PrivateExtractIconsW(ctypes.c_wchar_p(source), index, side, side, ctypes.byref(handle), None, 1, 0)
+    except (OSError, ValueError):
         return None
-    if not large:
+    if found in (0, 0xFFFFFFFF, -1) or not handle.value:
         return None
+    desktop = win32gui.GetDC(0)
     try:
-        screen = win32ui.CreateDCFromHandle(win32gui.GetDC(0))
+        screen = win32ui.CreateDCFromHandle(desktop)
         bitmap = win32ui.CreateBitmap()
-        bitmap.CreateCompatibleBitmap(screen, 32, 32)
+        bitmap.CreateCompatibleBitmap(screen, side, side)
         memory = screen.CreateCompatibleDC()
         memory.SelectObject(bitmap)
-        memory.DrawIcon((0, 0), large[0])
-        image = Image.frombuffer("RGBA", (32, 32), bitmap.GetBitmapBits(True), "raw", "BGRA", 0, 1)
+        win32gui.DrawIconEx(memory.GetSafeHdc(), 0, 0, handle.value, side, side, 0, 0, 3)
+        image = Image.frombuffer("RGBA", (side, side), bitmap.GetBitmapBits(True), "raw", "BGRA", 0, 1)
         if image.getextrema()[3][1] == 0:
             image.putalpha(image.convert("L").point(lambda v: 255 if v else 0))
         out = io.BytesIO()
-        image.save(out, "PNG")
+        image.resize((192, 192), Image.LANCZOS).save(out, "PNG")
         return out.getvalue()
     except Exception:
         return None
     finally:
-        for handle in list(large) + list(small):
-            win32gui.DestroyIcon(handle)
+        win32gui.ReleaseDC(0, desktop)
+        win32gui.DestroyIcon(handle.value)
 
 
 def browse_program():

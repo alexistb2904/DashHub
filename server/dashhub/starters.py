@@ -78,14 +78,16 @@ CHANNELS = (("master", "core.master", "volume"), ("game", "core.game", "gamepad"
 def programs(installed, running=frozenset()):
     """The programs of this PC, one entry each: those people know first, and among them those that run right now."""
     plain = lambda app, name: (not app["name"].casefold().startswith(name), len(app["name"]))
+    rank = {name: i for i, name in enumerate(POPULAR)}
+    extension = {app_name(alias): pid for pid, aliases in APPS.items() for alias in aliases}
     best = {}
     for app in installed:
-        name = app_name(app.get("process")) or app_name(app["name"])
+        # A Mac app or a Flatpak runs as com.spotify.client: the name people read tells which one it is.
+        names = [n for n in (app_name(app.get("process")), app_name(app["name"])) if n]
+        name = next((n for n in names if n in rank or n in extension), names[0])
         # Several shortcuts can open one program: its own comes before its safe mode and its settings.
         if name not in best or plain(app, name) < plain(best[name], name):
             best[name] = app
-    rank = {name: i for i, name in enumerate(POPULAR)}
-    extension = {app_name(alias): pid for pid, aliases in APPS.items() for alias in aliases}
     order = sorted(best, key=lambda name: (name not in rank, name in rank and name not in running, rank.get(name, 0), best[name]["name"].casefold()))
     return [{"name": best[n]["name"], "path": best[n]["path"], "process": best[n].get("process", ""), "icon": best[n].get("exe") or best[n]["path"], "known": n in rank,
              **({"plugin": extension[n]} if n in extension else {})} for n in order]
@@ -200,6 +202,13 @@ class Kit:
         keys = [self.open(i * width, y, width, height, app) for i, app in enumerate(apps)]
         return [*keys, *(self.key(i * width, y, width, height, *spare[i - len(apps)]) for i in range(len(apps), count))]
 
+    def dock(self, y):
+        """The apps in a bar at the bottom. The library it opens them from is made when the page is added."""
+        apps = self.favourites(10) if "games" in self.enabled else []
+        return self.w("games.programs", 0, y, 12, 10 - y, layout="dock", names=False, tap="launch", count=20,
+                      apps=[{"id": f"app:{i}", "name": app["name"], "path": app["path"], "process": app["process"], "state": "ready", "fit": "logo"}
+                            for i, app in enumerate(apps)]) if len(apps) > 2 else None
+
     def my_apps(self):
         apps = self.favourites(12)
         if not apps:
@@ -215,24 +224,32 @@ class Kit:
         ]
 
     def calm_home(self):
-        weather = "weather" in self.enabled
+        weather, dock = "weather" in self.enabled, self.dock(8)
+        room = 8 if dock else 6
+        sound = {"direction": "h"} if dock else {"design": "rail", "direction": "v"}
         return [
-            self.clock(0, 0, 9, 4 if weather else 6),
-            self.w("weather.now", 0, 4, 9, 2, showWhen=when("weather.icon"), giveTo="above") if weather else None,
-            self.player(9, 0, 7, 6, self.rings(9, 0, 7, 6, "cpu", "ram", design="ring"), design="ambient"),
-            *(self.shortcuts(6, 4) if self.pc else [self.w("timer", 0, 6, 12, 4, label="core.focus", minutes=25, mode="down")]),
-            self.volume(12, 6, 4, 4, design="rail", direction="v") if self.pc else self.rings(12, 6, 4, 4, "disk", design="ring"),
+            self.clock(0, 0, 9, room - 2 if weather else room),
+            self.w("weather.now", 0, room - 2, 9, 2, showWhen=when("weather.icon"), giveTo="above") if weather else None,
+            # Who is talking during a call, the music the rest of the time.
+            self.stack(9, 0, 7, room,
+                       ("discord.voice", when("discord.channel"), {"design": "list"}) if self.discord else None,
+                       ("spotify.player" if self.spotify else "media.player", None, {"design": "ambient"}) if self.spotify or self.media else
+                       ("rings", None, {"metrics": ["cpu", "ram"], "design": "ring"})),
+            *([dock] if dock else self.shortcuts(6, 4) if self.pc else [self.w("timer", 0, 6, 12, 4, label="core.focus", minutes=25, mode="down")]),
+            self.volume(12, room, 4, 10 - room, **sound) if self.pc else self.rings(12, room, 4, 10 - room, "disk", design="ring"),
         ]
 
     def calm_music(self):
         return [self.player(0, 0, 16, 10, self.clock(0, 0, 16, 10), design="ambient")]
 
     def calm_focus(self):
+        dock = self.dock(8)
+        room = 8 if dock else 6
         return [
-            self.w("pomodoro", 0, 0, 10, 6, textSize="l"),
-            self.stack(10, 0, 6, 6, ("calendar.next", when("calendar.next"), {"textSize": "l"}) if "calendar" in self.enabled else None, ("clock", None, {})),
-            *(self.shortcuts(6, 4) if self.pc else [self.rings(0, 6, 12, 4, "cpu", "ram", "disk")]),
-            self.volume(12, 6, 4, 4, design="rail", direction="v") if self.pc else self.clock(12, 6, 4, 4),
+            self.w("pomodoro", 0, 0, 10, room, textSize="l"),
+            self.stack(10, 0, 6, room, ("calendar.next", when("calendar.next"), {"textSize": "l"}) if "calendar" in self.enabled else None, ("clock", None, {})),
+            *([dock] if dock else self.shortcuts(6, 4) if self.pc else [self.rings(0, 6, 12, 4, "cpu", "ram", "disk")]),
+            self.volume(12, room, 4, 10 - room, **({"direction": "h"} if dock else {"design": "rail", "direction": "v"})) if self.pc else self.clock(12, room, 4, 10 - room),
         ]
 
     def home(self):

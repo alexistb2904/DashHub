@@ -55,6 +55,20 @@ function Cover({ game, cls, src, fallback }) {
     </span>`;
 }
 
+// A program shows its own icon. The letter stays when Windows, macOS or Linux has none for it.
+function AppIcon({ game }) {
+  const [tries, setTries] = hooks.useState(0);
+  // A web link has no icon on the PC: its picture from the store, when there is one, then its letter.
+  const src = [game.fit === "logo" && `${cover(game.id, game.art)}&icon=1`, cover(game.id, game.art)].filter(Boolean)[tries];
+  return html`
+    <span class="steam-app" aria-hidden="true">
+      <span class="steam-app-mark">${(game.name || "?").slice(0, 1).toUpperCase()}</span>
+      ${game.icon
+        ? html`<${Icon} name=${game.icon} size=${64} />`
+        : src && html`<img src=${src} alt="" loading="lazy" decoding="async" draggable="false" onError=${() => setTries((n) => n + 1)} />`}
+    </span>`;
+}
+
 const launch = (w, game) => !editing.value && run(w, "games.launch", { game: game.id });
 
 function useDetails(url) {
@@ -251,14 +265,15 @@ function pick(w) {
     return arrange(all.filter((g) => (!picked.size || picked.has(String(g.id))) && (!w.launcher || g.source === w.launcher)), w.show, w.order);
   }
   const chosen = new Set((w.libraries ?? []).map(String));
-  const shown = new Set();
+  const shown = new Set(), order = [];
   for (const lib of state.value.games_libraries ?? []) {
     if (chosen.size && !chosen.has(lib.id)) continue;
     const own = new Set(lib.programs), hidden = new Set(lib.hidden);
+    order.push(...lib.programs);
     for (const g of all) if (!hidden.has(g.id) && (own.has(g.id) || (!programsOnly && lib.sources.includes(g.source)))) shown.add(g.id);
   }
   const mine = all.filter((g) => shown.has(g.id));
-  return programsOnly ? mine : arrange(mine, w.show, w.order);
+  return programsOnly ? mine.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : arrange(mine, w.show, w.order);
 }
 
 // The host reuses the open sheet component, so each opening gets its own key and starts fresh.
@@ -324,8 +339,15 @@ function Library({ w }) {
   const s = games();
   const [menu, setMenu] = hooks.useState(false);
   const programs = w.type === "games.programs";
-  const shown = pick(w).slice(0, Math.max(1, Number(w.count) || 12));
-  const [grid, fit] = useCoverGrid(shown.length, { ratio: 1.5, min: 72, ideal: 120, scroll: w.layout === "shelf" ? "horizontal" : "vertical", cover: ".steam-cover" });
+  // The catalogue lists the apps of a page that is not on a screen yet.
+  const shown = (w.apps ?? pick(w)).slice(0, Math.max(1, Number(w.count) || 12));
+  const dock = programs && w.layout === "dock";
+  // Posters the user gave to programs keep their tall cards.
+  const icons = programs && (dock || shown.every((g) => g.fit === "logo"));
+  const [grid, fit] = useCoverGrid(shown.length, {
+    ...(icons ? { ratio: 1, min: 40, ideal: 64, cover: ".steam-app" } : { ratio: 1.5, min: 72, ideal: 120, cover: ".steam-cover" }),
+    scroll: w.layout === "shelf" ? "horizontal" : "vertical",
+  });
   if (!s) return html`<${Empty} icon="gamepad" title=${t("games.is_off")} hint=${t("games.turn_it_on_in_extensions")} />`;
   if (programs && !shown.length) return html`<${Empty} icon="app" title=${t("games.no_programs_yet")} hint=${t("games.add_programs_in_settings")} />`;
   if (w.mine && !shown.length) return html`<${Empty} icon="gamepad" title=${t("games.nothing_in_these_libraries")} hint=${t("games.add_games_in_settings")} />`;
@@ -341,12 +363,19 @@ function Library({ w }) {
     if (programs) propose(w, pool);
     else setMenu(!menu);
   };
+  const cls = `${dock ? "steam-dock" : `steam-grid${icons ? " icons" : ""}`}${w.names ? " names" : ""}`;
+  // A dock with more apps than it can show scrolls under the finger instead of changing the page.
+  const scrolls = (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+  const handlers = dock ? {
+    onPointerDown: (e) => e.currentTarget.toggleAttribute("data-noswipe", scrolls(e.currentTarget)),
+    onWheel: (e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; },
+  } : {};
   return html`
-    <div class=${`steam-grid${w.names ? " names" : ""}`} ref=${grid} style=${fit} role="group" aria-label=${t(programs ? "games.program_library" : "games.library")}>
+    <div class=${cls} ref=${dock ? null : grid} style=${dock ? { "--n": shown.length } : fit} ...${handlers} role="group" aria-label=${t(programs ? "games.program_library" : "games.library")}>
       ${shown.map((g) => html`
-        <button key=${g.id} class=${`steam-card${s.running_id === g.id ? " on" : ""}`} aria-label=${g.name}
+        <button key=${g.id} class=${`steam-card${s.running_id === g.id ? " on" : ""}`} aria-label=${g.name} title=${icons ? g.name : undefined}
           aria-disabled=${w.tap === "none"} onClick=${() => tap(g)}>
-          <${Cover} game=${g} />
+          <${icons ? AppIcon : Cover} game=${g} />
           ${g.state !== "ready" && html`
             <span class="steam-badge" title=${t(`games.game_${g.state}`)}><${Icon} name="download" size=${14} /></span>
             ${g.progress != null && html`<span class="steam-bar"><i style=${{ width: `${g.progress * 100}%` }} /></span>`}`}

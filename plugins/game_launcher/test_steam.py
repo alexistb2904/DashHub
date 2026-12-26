@@ -352,7 +352,9 @@ async def main():
     assert g == {"games": 3, "running": "", "running_id": "", "playing": False, "last_game": "Portal 2", "running_since": 0}, g
     assert plugin.status() is None and games.status() is None and games.found == {"steam"}
     assert [g["id"] for g in host.state["games_library"]] == ["620", "1145360", "70"] and fake.calls == []
-    assert [p["widget"]["actions"][0] for p in games.presets] == [{"do": "games.launch", "game": "620"}, {"do": "games.launch", "game": "1145360"}]
+    dock, *recent = games.presets
+    assert (dock["widget"]["type"], dock["widget"]["layout"]) == ("games.programs", "dock")
+    assert [p["widget"]["actions"][0] for p in recent] == [{"do": "games.launch", "game": "620"}, {"do": "games.launch", "game": "1145360"}]
     assert [p["widget"].get("launcher") for p in plugin.presets] == ["steam", None], "Steam offers a library of its own games"
 
     await games.launch("620")

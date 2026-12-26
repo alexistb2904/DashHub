@@ -30,6 +30,7 @@ from .phones import Phones
 from .routes import TABLES
 from .routes.base import LOCAL, RESTART, EXT_TYPES, NO_CACHE, CLOCK_SYNC_INTERVAL, access, display_peer, follow_names, guard, lens, screen_of, _host, _widget, _sse, _announce
 from .routes.companion import publish_phones
+from .routes.editor import sharpen_icons
 from .routes.extensions import _extension_updates
 from .routes.preferences import _keepers, follow_addresses, set_casting
 
@@ -717,12 +718,14 @@ async def _lifecycle(app):
     names = asyncio.create_task(follow_names(app))
     checker = asyncio.create_task(_extension_updates(app))
     replies = asyncio.create_task(feedback.watch(host, desktop=not server))
+    icons = asyncio.create_task(sharpen_icons(app))
     releases = asyncio.create_task(app["updates"].watch()) if server else None
     yield
     watcher.cancel()
     names.cancel()
     checker.cancel()
     replies.cancel()
+    icons.cancel()
     await app["beacon"].close()
     if releases:
         releases.cancel()
