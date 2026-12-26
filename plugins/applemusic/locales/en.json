@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music player",
+  "applemusic.library": "Apple Music library",
+  "applemusic.search": "Search",
+  "applemusic.volume": "Apple Music volume",
+  "applemusic.description": "Player, playlists and search, through Cider, the Apple Music app on Windows or the Music app on a Mac.",
+  "applemusic.setup_help": "Open Apple Music on Windows, or Music on a Mac. On Windows, keep its window open, minimized is fine. Cider works too, and adds likes, albums and search on Windows.",
+  "applemusic.token": "Cider token",
+  "applemusic.token_help": "Only for Cider. Create it in Cider, under Settings → Connectivity → Manage External Application Access to Cider."
+}

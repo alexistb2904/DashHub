@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Deezer spiller",
+  "deezer.library": "Deezer-bibliotek",
+  "deezer.search": "Søk",
+  "deezer.volume": "Deezer volum",
+  "deezer.flow": "Flow",
+  "deezer.description": "Spiller, spillelister, favoritter, søk og Flow gjennom Deezer-appen på denne datamaskinen.",
+  "deezer.setup_help": "Du trenger Deezer-appen for datamaskin og må være logget inn. Trykk på Koble til Deezer i en widget: Deezer lukkes og åpnes igjen, og DashHub styrer det til du avslutter det.",
+  "deezer.relink": "Koble til hver gang Deezer åpnes",
+  "deezer.relink_help": "Deezer lukkes og åpnes igjen rett etter at du starter det. Så lenge det er koblet til, kan andre programmer på denne PC-en også styre det.",
+  "deezer.play_flow": "Spill din Flow"
+}

@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music 플레이어",
+  "applemusic.library": "Apple Music 라이브러리",
+  "applemusic.search": "검색",
+  "applemusic.volume": "Apple Music 볼륨",
+  "applemusic.description": "Cider, Windows용 Apple Music 앱 또는 Mac의 음악 앱으로 플레이어, 플레이리스트, 검색을 사용해요.",
+  "applemusic.setup_help": "Windows에서는 Apple Music을, Mac에서는 음악 앱을 여세요. Windows에서는 창을 닫지 마세요. 최소화는 괜찮아요. Cider도 되며, Windows에서 좋아요, 앨범, 검색이 추가돼요.",
+  "applemusic.token": "Cider 토큰",
+  "applemusic.token_help": "Cider 전용이에요. Cider의 Settings → Connectivity → Manage External Application Access to Cider에서 만드세요."
+}

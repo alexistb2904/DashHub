@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Плеер Deezer",
+  "deezer.library": "Медиатека Deezer",
+  "deezer.search": "Поиск",
+  "deezer.volume": "Громкость Deezer",
+  "deezer.flow": "Flow",
+  "deezer.description": "Плеер, плейлисты, избранное, поиск и Flow через приложение Deezer на этом компьютере.",
+  "deezer.setup_help": "Нужно приложение Deezer для компьютера с выполненным входом. Нажмите «Подключить Deezer» на виджете: Deezer закроется и откроется снова, и DashHub будет управлять им, пока вы его не закроете.",
+  "deezer.relink": "Подключать при каждом запуске Deezer",
+  "deezer.relink_help": "Deezer закрывается и открывается снова сразу после запуска. Пока он подключён, другие программы на этом ПК тоже могли бы им управлять.",
+  "deezer.play_flow": "Включить ваш Flow"
+}

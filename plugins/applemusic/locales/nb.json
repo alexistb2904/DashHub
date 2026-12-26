@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music spiller",
+  "applemusic.library": "Apple Music-bibliotek",
+  "applemusic.search": "Søk",
+  "applemusic.volume": "Apple Music volum",
+  "applemusic.description": "Spiller, spillelister og søk gjennom Cider, Apple Music-appen i Windows eller Musikk-appen på Mac.",
+  "applemusic.setup_help": "Åpne Apple Music i Windows, eller Musikk på Mac. I Windows må vinduet være åpent, men det kan være minimert. Cider fungerer også, og gir likte sanger, album og søk i Windows.",
+  "applemusic.token": "Cider-token",
+  "applemusic.token_help": "Bare for Cider. Lag det i Cider, under Settings → Connectivity → Manage External Application Access to Cider."
+}

@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Apple Music oynatıcısı",
+  "applemusic.library": "Apple Music kitaplığı",
+  "applemusic.search": "Ara",
+  "applemusic.volume": "Apple Music ses düzeyi",
+  "applemusic.description": "Cider, Windows'taki Apple Music uygulaması veya Mac'teki Müzik uygulamasıyla oynatıcı, çalma listeleri ve arama.",
+  "applemusic.setup_help": "Windows'ta Apple Music'i, Mac'te Müzik uygulamasını aç. Windows'ta penceresini açık bırak, simge durumunda olabilir. Cider da çalışır ve Windows'ta beğenileri, albümleri ve aramayı ekler.",
+  "applemusic.token": "Cider belirteci",
+  "applemusic.token_help": "Yalnızca Cider için. Cider'da şuradan oluştur: Settings → Connectivity → Manage External Application Access to Cider."
+}

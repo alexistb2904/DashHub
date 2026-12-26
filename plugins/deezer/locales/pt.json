@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Player do Deezer",
+  "deezer.library": "Biblioteca do Deezer",
+  "deezer.search": "Buscar",
+  "deezer.volume": "Volume do Deezer",
+  "deezer.flow": "Flow",
+  "deezer.description": "Player, playlists, favoritos, busca e Flow, pelo aplicativo Deezer deste computador.",
+  "deezer.setup_help": "Você precisa do aplicativo Deezer para desktop, com a conta conectada. Toque em Conectar o Deezer em um widget: o Deezer fecha e abre de novo, e o DashHub o controla até você sair dele.",
+  "deezer.relink": "Conectar sempre que o Deezer abrir",
+  "deezer.relink_help": "O Deezer fecha e abre de novo logo depois de iniciar. Enquanto estiver conectado, outros programas deste PC também poderiam controlá-lo.",
+  "deezer.play_flow": "Tocar o seu Flow"
+}

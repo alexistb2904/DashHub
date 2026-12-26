@@ -7,7 +7,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 <img src="media/pages.webp" alt="Six DashHub pages on a Nest Hub: Discord voice and chat, Spotify playlists, a SteelSeries Sonar mixer, OBS with its live view, Home Assistant rooms, and a PC page with power keys and system load" width="100%">
 
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel, your direct messages and your groups.
-- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify extension is signed in, the same player gets like, shuffle and repeat buttons while Spotify is playing.
+- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer or Apple Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
 - **Your PC:** open and close apps, move and snap windows, save a window layout and bring it back (see [Windows and layouts](#windows-and-layouts)), lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM). CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
@@ -213,6 +213,39 @@ The **Now playing** widget already plays, pauses and shows the cover without any
 With the Spotify app, DashHub checks what plays every few seconds while a Spotify widget is in view, and there is no quota. It also looks once when it starts, and every 30 seconds while a **Now playing** or lyrics widget is on a page, so those widgets get Spotify's buttons as soon as the app opens. With the Web API, DashHub asks Spotify for as little as it can, because Spotify counts every request of all the apps on your developer account together. It checks what plays only while a Spotify widget is in view on a screen: every 15 seconds while music plays (the progress bar moves on its own in between, and DashHub checks again right when the song ends), every 30 seconds while paused and every 45 seconds when nothing plays. Lists load only when they're on screen and every screen shares the same answers. If Spotify says the quota is used up, DashHub stops asking until the time Spotify gives. The widgets keep showing the last songs and lists they got, with a small **Out of quota until 18:13** badge, and the card in Extensions says the same. Playback commands need Spotify Premium.
 
 When Spotify has nothing to show (you're signed out, out of quota or nothing plays on Spotify), the Spotify player shows what this PC plays instead, like the **Now playing** widget, with its play, pause and skip buttons.
+
+## Deezer
+
+Deezer has no official way to be controlled by another program, so DashHub talks to the page inside the Deezer desktop app. You need that app on the computer, signed in. It doesn't work with Deezer in a browser.
+
+1. Turn on **Deezer** in **Editor → Extensions** and add the **Deezer player** widget.
+2. Tap **Connect Deezer** on it. Deezer closes and opens again, so the music stops for a few seconds.
+
+Deezer stays connected until you quit it. After that, open it with **Open Deezer** on a widget. If you'd rather start it yourself, turn on **Connect each time Deezer opens** in the settings of the extension: DashHub then restarts it right after you open it.
+
+- **Deezer player**: the cover, the controls and the lyrics, with shuffle, repeat and like.
+- **Deezer library**: your playlists, liked songs, albums or artists. Tap a playlist to see its songs, and a song to play it.
+- **Search**: songs, artists, albums and playlists.
+
+Buttons, sequences and automations can also play your Flow, play a Deezer link, like, shuffle, repeat and change the volume. The state is under `deezer.`: `deezer.track`, `deezer.liked`, `deezer.volume`… Once connected, the **Now playing** widget gets the like, shuffle and repeat buttons while the music comes from Deezer.
+
+To connect, Deezer opens a port that only this computer can reach. While it's open, another program on the PC could use it to control Deezer too. A Deezer update can break this link, since Deezer doesn't promise to keep it. DashHub doesn't show the queue.
+
+## Apple Music
+
+Turn on **Apple Music** in **Editor → Extensions**. DashHub uses what is on the computer, in this order:
+
+| App | What works |
+| --- | --- |
+| **Cider** (Windows, macOS, Linux) | Everything: like, shuffle, repeat, volume, playlists, songs, albums, recently played and search |
+| **Music** (macOS) | Like, shuffle, repeat, volume, your playlists and a search in your library |
+| **Apple Music** (Windows) | Shuffle, repeat, the position in the song and the playlists of the sidebar |
+
+- **Cider** is a separate player for Apple Music. In Cider, create a token under **Settings → Connectivity → Manage External Application Access to Cider**, then paste it in the settings of the extension. A song played from a list plays alone. To play a whole playlist, open it and tap **Play**.
+- **Music** on a Mac asks once whether DashHub may control it.
+- **Apple Music** on Windows only lets other programs play, pause and skip. DashHub presses the other buttons in its window, so keep that window open. Minimized is fine, closed to the tray isn't. Opening a playlist on a screen opens it in the app too, and DashHub lists the songs the app shows on its page. DashHub only reads the repeat mode when Apple Music is in English.
+
+The **Now playing** widget gets the same extra buttons while the music comes from Apple Music.
 
 ## Home Assistant
 

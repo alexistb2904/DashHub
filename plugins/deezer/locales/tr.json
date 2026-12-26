@@ -1,0 +1,13 @@
+{
+  "deezer.name": "Deezer",
+  "deezer.player": "Deezer oynatıcısı",
+  "deezer.library": "Deezer kitaplığı",
+  "deezer.search": "Ara",
+  "deezer.volume": "Deezer ses düzeyi",
+  "deezer.flow": "Flow",
+  "deezer.description": "Bu bilgisayardaki Deezer uygulamasıyla oynatıcı, çalma listeleri, favoriler, arama ve Flow.",
+  "deezer.setup_help": "Giriş yapılmış Deezer masaüstü uygulaması gerekir. Bir widget'ta Deezer uygulamasını bağla düğmesine dokun: Deezer kapanıp yeniden açılır, sen çıkana kadar DashHub onu kontrol eder.",
+  "deezer.relink": "Deezer her açıldığında bağlan",
+  "deezer.relink_help": "Deezer başlatıldıktan hemen sonra kapanıp yeniden açılır. Bağlıyken bu bilgisayardaki başka programlar da onu kontrol edebilir.",
+  "deezer.play_flow": "Flow'unu çal"
+}

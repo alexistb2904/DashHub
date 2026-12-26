@@ -1,0 +1,11 @@
+{
+  "applemusic.name": "Apple Music",
+  "applemusic.player": "Pemutar Apple Music",
+  "applemusic.library": "Koleksi Apple Music",
+  "applemusic.search": "Cari",
+  "applemusic.volume": "Volume Apple Music",
+  "applemusic.description": "Pemutar, playlist, dan pencarian lewat Cider, aplikasi Apple Music di Windows, atau aplikasi Musik di Mac.",
+  "applemusic.setup_help": "Buka Apple Music di Windows, atau Musik di Mac. Di Windows, biarkan jendelanya terbuka, boleh diperkecil. Cider juga bisa, dan menambah suka, album, serta pencarian di Windows.",
+  "applemusic.token": "Token Cider",
+  "applemusic.token_help": "Hanya untuk Cider. Buat di Cider, di Settings → Connectivity → Manage External Application Access to Cider."
+}
