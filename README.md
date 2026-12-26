@@ -82,6 +82,22 @@ Something great just happened in your game? Press a key on your screen, or a key
 
 The graphics card does the work, and nothing is written to the disk until you save a clip. On our test PC, recording a 1440p and a 1080p screen together took less than 10% of one processor core and about 125 MB of memory. You don't need OBS or your graphics card's own app, and Clips can run only while you play or during a Discord call. It is still experimental: [how to set up Clips](docs/INTEGRATIONS.md#clips).
 
+### Control your lights from your PC, phone or tablet
+
+Philips Hue, Govee, WiZ, LIFX, Nanoleaf, TP-Link Tapo and Kasa, Xiaomi Yeelight, Twinkly, Elgato, WLED and Lepro lights all show up in one list, next to the RGB lighting of your PC through OpenRGB. Turn them on or off, dim them, pick a color or a white, and start an effect from a key, a widget or an automation. They can also follow the music that's playing, or the colors of your screen like Ambilight. DashHub talks to these lights over your own network or Bluetooth.
+
+#### How to control a Lepro LED strip from a PC
+
+DashHub controls Lepro LED strips over Bluetooth, on Windows and Linux, without the Lepro app or a Lepro account:
+
+1. Set up the strip once in the Lepro app, then close the app. The strip only takes one connection at a time.
+2. Keep the strip within Bluetooth range of the PC. There's nothing to pair.
+3. In DashHub, turn on **Lights** in **Editor → Extensions**. The strip shows up after a few seconds.
+
+You can then change its color, brightness and effects, color it LED by LED, or place it around your monitor so each LED takes the color of the part of the screen next to it. Some strips turn red when they show a dim white, and a color profile corrects that. Only the Lepro S1-5 has been tested so far. If you have another model, [tell us whether it works](https://github.com/alexistb2904/DashHub/issues).
+
+[Set up your lights](docs/INTEGRATIONS.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-lepro-and-openrgb) has the steps for each brand.
+
 ### A page for each thing you do
 
 <img src="docs/media/christmas/discord.webp" alt="The Discord page on a Nest Hub: the voice channel, the channel messages, mic and output faders, and keys for mute, deafen and push to talk" width="360" align="right">
@@ -102,7 +118,7 @@ The full list is in [Apps and devices](docs/INTEGRATIONS.md).
 
 <img src="docs/media/christmas/extensions.webp" alt="An advent calendar with the icon of an app behind each door, under a sign that reads: 50+ extensions" width="100%">
 
-Spotify, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, GitLab, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
+Spotify, Twitch, Kick, YouTube, OBS, Streamlabs, Streamer.bot, Home Assistant, Google Home, Sonos, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, Steam, Jellyfin, Plex, Kodi, Sonarr, Radarr, qBittorrent, Transmission, Android TV, Apple TV, Roku, LG and Samsung TVs, Denon, Yamaha, MIDI, OSC, Docker, Proxmox, Synology, TrueNAS, Unraid, Grafana, Voicemeeter, SteelSeries Sonar, GitHub, GitLab, Jira, Linear, Todoist, Slack, Trello, your calendar, your mail and your 3D printer each have an extension that ships with DashHub. The [store](https://dashhub.alexistb.com/extensions) lists them next to the ones other people write, and the app installs those in one click. Writing your own takes a Python file of about thirty lines: start with [Writing a plugin](docs/PLUGINS.md).
 
 ### Build every page yourself
 
