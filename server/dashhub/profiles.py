@@ -233,7 +233,7 @@ def _sensitive(do):
 
 def _review(action, have):
     do = action.get("do")
-    return bool(action.get("todo")) or _sensitive(do) or (_plugin_of(do) not in have and do != "flow.call")
+    return bool(action.get("todo") or do == "mouse.click" and action.get("keys")) or _sensitive(do) or (_plugin_of(do) not in have and do != "flow.call")
 
 
 def _review_widget(widget, host):

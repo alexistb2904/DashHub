@@ -1176,5 +1176,16 @@
   "core.surface_remove": "移除",
   "core.surface_choose_slider": "请选择它控制什么",
   "core.surface_choose_action": "请至少添加一个动作",
-  "core.surface_full": "列表已满。请先移除一项。"
+  "core.surface_full": "列表已满。请先移除一项。",
+  "core.repeat_until": "直到",
+  "core.stop_an_automation": "停止自动化",
+  "core.empty_stops_every_automation": "留空则停止所有正在运行的自动化。",
+  "core.hold_down_for_seconds": "按住时长（秒）",
+  "core.where_to_click": "点击位置",
+  "core.keys_held_while_clicking": "点击时按住的键",
+  "core.automation_started": "已启动。",
+  "core.automation_stopped": "已停止。",
+  "core.record_on_this_pc_only": "只能在本机打开的编辑器中录制按键和点击。",
+  "core.only_modifiers_during_a_click": "点击时只能按住 Ctrl、Shift、Alt 和 Win（Mac 上为 Cmd）。",
+  "core.choose_what_ends_this_loop": "请先选择结束此循环的条件。"
 }

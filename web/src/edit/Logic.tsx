@@ -1,5 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
+import { useContext, useEffect, useState } from "preact/hooks";
+import { clockTime, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { resolve } from "../core/logic";
 import { CORE_WIDGETS, translateField } from "../core/registry";
@@ -7,11 +7,12 @@ import { actionMeta, api, controlMeta, deck, hosting, ink, say, state, type Acti
 import { MAX_LABELS } from "../widgets/labels";
 import { actionLabels } from "./catalog";
 import { drops, grab, zone, type Carry } from "./drag";
-import { Fields, formatValue, VariableSelect, varLabel } from "./Fields";
-import { machineLabel, machineOf, remoteMeta } from "./machines";
+import { DayChips, dayName, Duration, Fields, formatValue, InMacro, keysText, ProcessField, TemplateInput, TimeSelect, VariableSelect, varLabel } from "./Fields";
+import { machineLabel, machineOf, onServer, remoteMeta } from "./machines";
 import { currentPage, dialTop } from "./model";
 import { loadPin, pinSet } from "./Pin";
 import { Palette } from "./Palette";
+import { canRecord, Recorder } from "./Recorder";
 import { saveAsSequence } from "./Sequences";
 import { reopen, settingsJump } from "./Settings";
 import { Modal, Select, Switch } from "./ui";
@@ -60,6 +61,44 @@ function show(v: unknown): string {
 	return String(v);
 }
 
+const clock = (minute: unknown) => `${String(Math.floor(Number(minute) / 60)).padStart(2, "0")}:${String(Number(minute) % 60).padStart(2, "0")}`;
+const minutes = (time: string) => String(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)));
+
+/** The conditions people ask for most, kept as plain ones and shown in one line. */
+const QUICK = {
+	hours: {
+		icon: "clock",
+		make: (from = "09:00", to = "18:00"): Cond => ({
+			join: from < to ? "and" : "or",
+			conds: [
+				{ path: "clock.minute", op: ">=", value: minutes(from) },
+				{ path: "clock.minute", op: "<", value: minutes(to) },
+			],
+		}),
+	},
+	days: { icon: "calendar", make: (days = [1, 2, 3, 4, 5]): Cond => ({ join: "or", conds: days.map((d) => ({ path: "clock.weekday", op: "==", value: String(d) })) }) },
+	app: { icon: "window", make: (value = "", op = "=="): Cond => ({ path: "system.focus", op, value }) },
+};
+type Quick = keyof typeof QUICK;
+
+function quickOf(c: Cond): Quick | undefined {
+	if (c.path === "system.focus" && (c.op === "==" || c.op === "!=")) return "app";
+	const all = c.conds;
+	if (!all?.length) return undefined;
+	if ((c.join === "or" || all.length === 1) && all.every((x) => x.path === "clock.weekday" && x.op === "==" && /^[1-7]$/.test(x.value ?? ""))) return "days";
+	const [a, b] = all;
+	const bound = (x: Cond, op: string) => x.path === "clock.minute" && x.op === op && /^\d+$/.test(x.value ?? "");
+	return all.length === 2 && bound(a, ">=") && bound(b, "<") && (c.join === "or") === Number(a.value) >= Number(b.value) ? "hours" : undefined;
+}
+
+function quickText(c: Cond, kind: Quick) {
+	if (kind === "app") return t(c.op === "!=" ? "logic.app_not_in_front" : "logic.app_in_front", { app: c.value || "…" });
+	if (kind === "days") return c.conds!.map((x) => dayName(Number(x.value), "short")).join(", ");
+	return t("logic.between_times", { from: clockTime(clock(c.conds![0].value)), to: clockTime(clock(c.conds![1].value)) });
+}
+
+export const appCond = QUICK.app.make;
+
 export function condText(c: Cond) {
 	const op = ops().find(([k]) => k === c.op)?.[1] ?? c.op;
 	return c.path ? `${varLabel(c.path)} ${op}${needsValue(c.op ?? "true") ? ` ${c.value ?? ""}` : ""}` : t("logic.condition_to_pick");
@@ -67,7 +106,8 @@ export function condText(c: Cond) {
 
 export function condsText(conds: Cond[], join?: string): string {
 	return conds
-		.map((c) => ({ c, text: isGroup(c) ? (c.conds!.length ? `(${condsText(c.conds!, c.join)})` : "") : c.path ? condText(c) : "" }))
+		.map((c) => ({ c, quick: quickOf(c) }))
+		.map(({ c, quick }) => ({ c, text: quick ? quickText(c, quick) : isGroup(c) ? (c.conds!.length ? `(${condsText(c.conds!, c.join)})` : "") : c.path ? condText(c) : "" }))
 		.filter((x) => x.text)
 		.map((x, i) => (i ? ` ${t((x.c.link ?? join) === "or" ? "logic.or" : "logic.and")} ${x.text}` : x.text))
 		.join("");
@@ -84,6 +124,7 @@ export function summarize(a: Action): string {
 	if (a.do === "flow.call") return deck.value?.sequences?.find((s) => s.id === a.sequence)?.name ?? t("sequences.sequence_missing");
 	if (a.do === "flow.repeat") {
 		const k = (a.actions ?? []).length;
+		if (a.until?.conds?.length) return untilText(a.until.conds, a.until.join);
 		return t(k === 1 ? "logic.n_times_1_action" : "logic.n_times_k_actions", { n: a.times ?? 2, k });
 	}
 	if (a.do === "flow.delay") return `${seconds(a.ms ?? 500)} s`;
@@ -101,13 +142,62 @@ export function summarize(a: Action): string {
 					.join(" / ");
 			if (f.kind === "bool") return v ? f.label : "";
 			if (f.kind === "select" || f.kind === "variant") return f.choices?.find(([k]) => String(k) === String(v))?.[1] ?? show(v);
-			if (f.kind === "keys") return String(v).split("+").join(" + ");
+			if (f.kind === "keys") return keysText(String(v));
+			if (f.kind === "spot") return `${v.x}, ${v.y}`;
+			if (f.key === "hold" && f.kind === "number") return v ? `${Number(v).toLocaleString(locale())} s` : "";
 			if (f.kind === "app" || f.kind === "path") return String(v).split(/[\\/]/).pop() ?? "";
 			return show(v);
 		})
 		.filter(Boolean)
 		.join(" · ");
 }
+
+export const lasts = (s: number) => (s >= 60 && s % 60 === 0 ? t("logic.n_minutes", { n: s / 60 }) : t("logic.n_seconds", { n: s.toLocaleString(locale(), { maximumFractionDigits: 2 }) }));
+
+export type UntilKind = "times" | "for" | "cond";
+/** What ends a loop: a number of rounds and a length of time are conditions on it, shown as one number. */
+export function untilKind(conds: Cond[] = []): UntilKind {
+	const [c] = conds;
+	if (conds.length !== 1 || c.op !== ">=" || !/^\d+(\.\d+)?$/.test(c.value ?? "")) return "cond";
+	return c.path === "loop.times" ? "times" : c.path === "loop.seconds" ? "for" : "cond";
+}
+export const untilConds = (kind: UntilKind): Cond[] =>
+	kind === "cond" ? [blank()] : [{ path: kind === "times" ? "loop.times" : "loop.seconds", op: ">=", value: kind === "times" ? "10" : "60" }];
+
+export function untilText(conds: Cond[], join?: string) {
+	const kind = untilKind(conds);
+	if (kind === "times") return t("logic.n_rounds", { n: conds[0].value! });
+	if (kind === "for") return t("logic.for_time", { time: lasts(Number(conds[0].value)) });
+	return t("logic.until_conds", { conds: condsText(conds, join) || t("logic.condition_to_pick") });
+}
+
+export function UntilFields({ conds, join, onChange }: { conds: Cond[]; join?: "and" | "or"; onChange: (conds: Cond[], join?: "and" | "or") => void }) {
+	const kind = untilKind(conds);
+	const value = (n: number) => onChange([{ ...conds[0], value: String(n) }]);
+	if (kind === "for") return <Duration value={Number(conds[0].value)} label={t("logic.how_long")} onChange={value} />;
+	if (kind === "times")
+		return (
+			<label class="act-inline">
+				<input
+					type="number"
+					min={1}
+					value={conds[0].value}
+					aria-label={t("logic.number_of_repeats")}
+					onInput={(e) => value(Math.max(1, Math.round(Number(e.currentTarget.value)) || 1))}
+				/>
+				<span>{t("logic.times")}</span>
+			</label>
+		);
+	return (
+		<>
+			<CondList conds={conds} join={join} onChange={onChange} />
+			<span class="hint">{t("logic.until_hint")}</span>
+		</>
+	);
+}
+
+// The first things people reach for, offered while a list is empty.
+const IDEAS = ["windows.app", "keyboard.hotkey", "keyboard.text", "mouse.click", "media.toggle", "sound.play", "flow.notify"];
 
 export const root: { add?: (id: string) => void } = {};
 
@@ -119,6 +209,7 @@ export function ActionList({
 	onSlider,
 	currentSlider,
 	children,
+	record,
 }: {
 	actions: Action[];
 	onChange: (v: Action[]) => void;
@@ -127,7 +218,10 @@ export function ActionList({
 	onSlider?: (id: string) => void;
 	currentSlider?: string;
 	children?: ComponentChildren;
+	record?: boolean;
 }) {
+	const macro = useContext(InMacro);
+	const [recording, setRecording] = useState(!!record);
 	const [naming, setNaming] = useState<string | null>(null);
 	const [fresh, setFresh] = useState<number | null>(null);
 	const [version, setVersion] = useState(0);
@@ -169,11 +263,39 @@ export function ActionList({
 				/>
 			))}
 			{children}
+			{macro && !nested && !actions.length && !recording && (
+				<div class="acts-ideas">
+					<span class="hint">{t("automate.ideas")}</span>
+					<div class="chips">
+						{IDEAS.filter(metaOf).map((id) => (
+							<button type="button" key={id} class="chip" onClick={() => add(id)}>
+								<Icon name={metaOf(id)!.icon ?? "bolt"} size={14} />
+								{actionLabels.value.get(id) ?? metaOf(id)!.label}
+							</button>
+						))}
+					</div>
+				</div>
+			)}
+			{recording && (
+				<Recorder
+					onClose={() => setRecording(false)}
+					onAdd={(made) => {
+						onChange([...actions, ...made]);
+						setRecording(false);
+					}}
+				/>
+			)}
 			<div class="acts-foot">
 				<button type="button" class="btn dashed" ref={zone({ accepts: takesAction, drop: (c) => put(c, actions.length) })} onClick={() => setPicking(true)}>
 					<Icon name="plus" size={14} />
 					{t("editor.add_an_action")}
 				</button>
+				{!nested && !recording && canRecord() && (
+					<button type="button" class="btn acts-record" onClick={() => setRecording(true)}>
+						<Icon name="record" size={14} />
+						{t("automate.rec_title")}
+					</button>
+				)}
 				{!nested && actions.length > 0 && (
 					<button
 						type="button"
@@ -285,18 +407,38 @@ function ActionCard({ a, startOpen, onChange, onRemove }: CardProps) {
 	else if (a.do === "flow.repeat") {
 		body = (
 			<>
-				<label class="act-inline">
-					<span>{t("logic.repeat")}</span>
-					<input
-						type="number"
-						min={1}
-						max={50}
-						value={a.times ?? 2}
-						aria-label={t("logic.number_of_repeats")}
-						onInput={(e) => onChange({ ...a, times: Math.min(50, Math.max(1, Number(e.currentTarget.value) || 1)) })}
-					/>
-					<span>{t("logic.times")}</span>
-				</label>
+				<div class="segmented small" role="radiogroup" aria-label={t("logic.repeat")}>
+					{(["times", "for", "cond"] as const).map((k) => {
+						const on = k === (a.until?.conds?.length ? untilKind(a.until.conds) : "times");
+						return (
+							<button
+								type="button"
+								key={k}
+								role="radio"
+								aria-checked={on}
+								class={on ? "on" : ""}
+								onClick={() => !on && onChange({ ...a, until: k === "times" ? undefined : { conds: untilConds(k), join: "and" } })}>
+								{t(`logic.repeat_${k}`)}
+							</button>
+						);
+					})}
+				</div>
+				{a.until?.conds?.length ? (
+					<UntilFields key={untilKind(a.until.conds)} conds={a.until.conds} join={a.until.join} onChange={(conds, join) => onChange({ ...a, until: conds.length ? { conds, join } : undefined })} />
+				) : (
+					<label class="act-inline">
+						<span>{t("logic.repeat")}</span>
+						<input
+							type="number"
+							min={1}
+							max={50}
+							value={a.times ?? 2}
+							aria-label={t("logic.number_of_repeats")}
+							onInput={(e) => onChange({ ...a, times: Math.min(50, Math.max(1, Number(e.currentTarget.value) || 1)) })}
+						/>
+						<span>{t("logic.times")}</span>
+					</label>
+				)}
 				<ActionList nested actions={a.actions ?? []} onChange={(actions) => onChange({ ...a, actions })} />
 			</>
 		);
@@ -402,6 +544,7 @@ export function CondList({
 	inGroup?: boolean;
 	optional?: boolean;
 }) {
+	const macro = useContext(InMacro);
 	const j = join === "or" ? "or" : "and";
 	const other = j === "or" ? "and" : "or";
 	const linkOf = (c: Cond) => c.link ?? j;
@@ -467,6 +610,45 @@ export function CondList({
 							</div>
 						</div>,
 					];
+				const quick = macro ? quickOf(c) : undefined;
+				if (quick) {
+					const { link: tie } = c;
+					const swap = (next: Cond) => onChange(conds.map((x, k) => (k === i ? { ...next, ...(tie ? { link: tie } : {}) } : x)), j);
+					const [from, to] = quick === "hours" ? c.conds!.map((x) => clock(x.value)) : ["", ""];
+					return [
+						chip,
+						<div key={i} class="cond quick">
+							{grip(c)}
+							<Icon name={QUICK[quick].icon} size={16} />
+							{quick === "hours" && (
+								<>
+									<span>{t("logic.between")}</span>
+									<TimeSelect value={from} label={t("logic.from_time")} onChange={(v) => swap(QUICK.hours.make(v, to))} />
+									<span>{t("logic.and")}</span>
+									<TimeSelect value={to} label={t("logic.to_time")} onChange={(v) => swap(QUICK.hours.make(from, v))} />
+								</>
+							)}
+							{quick === "days" && (
+								<DayChips days={c.conds!.map((x) => Number(x.value))} onChange={(days) => swap(QUICK.days.make(days.length ? days : [1, 2, 3, 4, 5, 6, 7]))} />
+							)}
+							{quick === "app" && (
+								<>
+									<ProcessField title={t("editor.choose_an_app")} value={c.value ?? ""} set={(value) => swap({ ...c, value })} />
+									<Select
+										value={c.op!}
+										label={t("editor.condition")}
+										options={[
+											{ value: "==", label: t("logic.is_in_front") },
+											{ value: "!=", label: t("logic.is_not_in_front") },
+										]}
+										onChange={(op) => swap({ ...c, op })}
+									/>
+								</>
+							)}
+							{removeBtn(i)}
+						</div>,
+					];
+				}
 				if (isGroup(c))
 					return [
 						chip,
@@ -493,14 +675,17 @@ export function CondList({
 						</div>
 						<div class="cond-test">
 							<Select value={c.op ?? "true"} options={ops().map(([value, label]) => ({ value, label }))} onChange={(op) => set(i, { op })} />
-							{needsValue(c.op ?? "true") && (
-								<input
-									value={c.value ?? ""}
-									placeholder={t("editor.value_2")}
-									aria-label={t("editor.value_2")}
-									onInput={(e) => set(i, { value: e.currentTarget.value })}
-								/>
-							)}
+							{needsValue(c.op ?? "true") &&
+								(macro ? (
+									<TemplateInput value={c.value ?? ""} label={t("editor.value_2")} set={(value) => set(i, { value })} />
+								) : (
+									<input
+										value={c.value ?? ""}
+										placeholder={t("editor.value_2")}
+										aria-label={t("editor.value_2")}
+										onInput={(e) => set(i, { value: e.currentTarget.value })}
+									/>
+								))}
 						</div>
 						{c.path && <span class="cond-now">{t("logic.now_value", { value: formatValue(now, c.path) })}</span>}
 					</div>,
@@ -508,6 +693,17 @@ export function CondList({
 			})}
 			{mixed && <span class="hint">{t("logic.and_before_or")}</span>}
 			<div class="cond-add">
+				{macro &&
+					!flat &&
+					!inGroup &&
+					(Object.keys(QUICK) as Quick[])
+						.filter((k) => k !== "app" || !onServer())
+						.map((k) => (
+							<button type="button" key={k} class="btn dashed small" data-quick={k} onClick={() => put(QUICK[k].make())}>
+								<Icon name={QUICK[k].icon} size={14} />
+								{t(`logic.quick_${k}`)}
+							</button>
+						))}
 				<button type="button" class="btn dashed small" ref={zone({ accepts: takes, drop: (c) => c.kind === "cond" && put(c.item) })} onClick={() => put(blank())}>
 					<Icon name="plus" size={14} />
 					{t("editor.condition")}

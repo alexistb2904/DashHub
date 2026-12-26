@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Usuń",
   "core.surface_choose_slider": "Wybierz, co ma przesuwać",
   "core.surface_choose_action": "Dodaj co najmniej jedną akcję",
-  "core.surface_full": "Lista jest pełna. Najpierw usuń jedną pozycję."
+  "core.surface_full": "Lista jest pełna. Najpierw usuń jedną pozycję.",
+  "core.repeat_until": "Do momentu",
+  "core.stop_an_automation": "Zatrzymaj automatyzację",
+  "core.empty_stops_every_automation": "Zostaw puste, aby zatrzymać wszystkie działające automatyzacje.",
+  "core.hold_down_for_seconds": "Przytrzymaj przez (sekundy)",
+  "core.where_to_click": "Gdzie kliknąć",
+  "core.keys_held_while_clicking": "Klawisze przytrzymane podczas klikania",
+  "core.automation_started": "Uruchomiono.",
+  "core.automation_stopped": "Zatrzymano.",
+  "core.record_on_this_pc_only": "Klawisze i kliknięcia można nagrywać tylko w edytorze otwartym na tym komputerze.",
+  "core.only_modifiers_during_a_click": "Podczas kliknięcia można przytrzymać tylko Ctrl, Shift, Alt i Win (Cmd na Macu).",
+  "core.choose_what_ends_this_loop": "Najpierw wybierz, co kończy tę pętlę."
 }

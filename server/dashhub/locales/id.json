@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Hapus",
   "core.surface_choose_slider": "Pilih yang digerakkan",
   "core.surface_choose_action": "Tambahkan minimal satu aksi",
-  "core.surface_full": "Daftar penuh. Hapus satu entri dulu."
+  "core.surface_full": "Daftar penuh. Hapus satu entri dulu.",
+  "core.repeat_until": "Sampai",
+  "core.stop_an_automation": "Hentikan otomatisasi",
+  "core.empty_stops_every_automation": "Kosongkan untuk menghentikan semua otomatisasi yang sedang berjalan.",
+  "core.hold_down_for_seconds": "Tahan selama (detik)",
+  "core.where_to_click": "Tempat mengeklik",
+  "core.keys_held_while_clicking": "Tombol yang ditahan saat mengeklik",
+  "core.automation_started": "Dimulai.",
+  "core.automation_stopped": "Dihentikan.",
+  "core.record_on_this_pc_only": "Tombol dan klik hanya bisa direkam di editor yang terbuka di PC ini.",
+  "core.only_modifiers_during_a_click": "Hanya Ctrl, Shift, Alt, dan Win (Cmd di Mac) yang bisa ditahan saat mengeklik.",
+  "core.choose_what_ends_this_loop": "Pilih dulu apa yang mengakhiri pengulangan ini."
 }

@@ -37,7 +37,7 @@ DIGITS = {str(d): 2 + (d - 1) % 10 for d in range(1, 11)} | {"0": 11}
 QWERTY = dict(zip("qwertyuiop", range(16, 26))) | dict(zip("asdfghjkl", range(30, 39))) | dict(zip("zxcvbnm", range(44, 51)))
 SHIFT, ALTGR = 42, 100
 
-_lock = threading.Lock()
+_lock = threading.RLock()
 _devices = {}
 _layout = None
 
@@ -205,17 +205,21 @@ def keycode(key):
     raise ValueError(f"unknown key: {key}")
 
 
-def hotkey(combo):
+def hotkey(combo, hold=0, during=None):
     codes = [keycode(k) for k in combo.split("+") if k.strip()]
     with _lock:
         fd = _device("keyboard")
-        for code in codes:
-            _emit(fd, [(EV_KEY, code, 1)])
-            time.sleep(0.01)
-        time.sleep(0.03)
-        for code in reversed(codes):
-            _emit(fd, [(EV_KEY, code, 0)])
-            time.sleep(0.01)
+        try:
+            for code in codes:
+                _emit(fd, [(EV_KEY, code, 1)])
+                time.sleep(0.01)
+            if during:
+                during()
+            time.sleep(max(hold, 0.03))
+        finally:
+            for code in reversed(codes):
+                _emit(fd, [(EV_KEY, code, 0)])
+                time.sleep(0.01)
 
 
 def _clipboard(text):
@@ -322,6 +326,16 @@ def move(x, y, relative=False):
         _emit(_device("pointer"), [(EV_ABS, ABS_X, ax), (EV_ABS, ABS_Y, ay)])
 
 
+def position():
+    if os.environ.get("WAYLAND_DISPLAY") or not which("xdotool"):
+        return None
+    try:
+        found = dict(line.split("=", 1) for line in run(["xdotool", "getmouselocation", "--shell"]).splitlines() if "=" in line)
+        return int(found["X"]), int(found["Y"])
+    except Exception:
+        return None
+
+
 EVIOCSMASK, EV_MSC = 0x40104593, 4
 WATCH_BUTTONS = BTN | {"back": 0x113, "forward": 0x114} | {f"button{n}": 0x10F + n for n in range(6, 17)}
 HELD = {29: "ctrl", 97: "ctrl", 42: "shift", 54: "shift", 56: "alt", 125: "win", 126: "win"}
@@ -409,8 +423,8 @@ class Watch:
     # Reads the event devices without grabbing them, so every key and click still reaches the desktop.
     # The kernel is asked to keep pointer movement to itself, so a moving mouse never wakes this thread.
 
-    def __init__(self, emit, fail, mouse):
-        self.emit, self.fail = emit, fail
+    def __init__(self, emit, fail, mouse, exact=False):
+        self.emit, self.fail, self.exact = emit, fail, exact
         self.quit, self.wake = os.pipe()
         self.kde_index = None
         self.layout_task = None
@@ -465,7 +479,10 @@ class Watch:
             open_devices[str(node)] = fd
 
     def _run(self):
-        names, open_devices, held, told = key_names(), {}, set(), False
+        open_devices, held, down, told = {}, set(), {}, False
+        # Before the layout, which is slow to read: from here on, the kernel keeps what is typed.
+        self._open(open_devices)
+        names = key_names()
         x11, selected, active_names = _x11_layout(), None, names
         while True:
             self._open(open_devices)
@@ -489,6 +506,12 @@ class Watch:
                         continue
                     if code in HELD:
                         (held.add if value else held.discard)(code)
+                        # Only a recording wants the modifiers themselves.
+                        if self.exact and value != 2:
+                            self.emit(frozenset(), HELD[code], bool(value))
+                    elif not value:
+                        if name := down.pop(code, None):
+                            self.emit(frozenset(), name, False)
                     elif value == 1:
                         index = self.kde_index
                         if index != selected:
@@ -507,6 +530,7 @@ class Watch:
                             name = x11.name(code)
                         name = name or active_names.get(code)
                         if name:
+                            down[code] = name
                             self.emit(frozenset(HELD[c] for c in held), name)
         if x11:
             x11.close()

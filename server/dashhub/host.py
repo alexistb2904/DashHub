@@ -799,7 +799,7 @@ class Host:
         videos.prune(force=True)
 
 
-    async def run(self, actions):
+    async def run(self, actions, quiet=False):
         out = {"client": [], "errors": []}
         depth = _depth.get()
         if depth > 8:
@@ -867,8 +867,15 @@ class Host:
                 _budget.reset(budget)
         if depth == 0:
             out["errors"] = list(dict.fromkeys(out["errors"]))
-            self.kick()
+            # A loop runs many times a second: waking every extension after each round would keep them all reading.
+            if not quiet:
+                self.kick()
         return out
+
+    @staticmethod
+    def refill():
+        if left := _budget.get():
+            left[0] = MAX_ACTIONS
 
     async def press(self, widget, gesture="tap", only=0, pin=None):
         key = {"hold": "holdActions", "double": "doubleActions"}.get(gesture, "actions")

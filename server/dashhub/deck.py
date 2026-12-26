@@ -171,10 +171,13 @@ def clean(cfg):
         if not isinstance(auto.get("trigger"), dict):
             auto["trigger"] = {}
         auto["trigger"].setdefault("kind", "time")
+        if "also" in auto:
+            auto["also"] = [t for t in auto["also"] if isinstance(t, dict)] if isinstance(auto["also"], list) else []
         auto.setdefault("actions", [])
     migrate_http(cfg)
     migrate_games(cfg)
     migrate_clocks(cfg)
+    migrate_holds(cfg)
     _apis(cfg)
     return cfg
 
@@ -187,6 +190,16 @@ def migrate_clocks(cfg):
             if widget.get("type") in ("clock", "worldclock") and widget.get("hours") == "24":
                 del widget["hours"]
     cfg["clocks_follow"] = True
+
+
+def migrate_holds(cfg):
+    # The editor used to leave the duration of a condition on a trigger changed to keys, where it now asks for a long press.
+    if cfg.get("holds_press"):
+        return
+    for auto in cfg["automations"]:
+        if auto["trigger"]["kind"] in ("keys", "click"):
+            auto["trigger"].pop("hold", None)
+    cfg["holds_press"] = True
 
 
 # ---- The game library, before 0.4.4 part of the Steam extension ----

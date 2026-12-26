@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Удалить",
   "core.surface_choose_slider": "Выберите, что он двигает",
   "core.surface_choose_action": "Добавьте хотя бы одно действие",
-  "core.surface_full": "Список заполнен. Сначала удалите один пункт."
+  "core.surface_full": "Список заполнен. Сначала удалите один пункт.",
+  "core.repeat_until": "До тех пор, пока",
+  "core.stop_an_automation": "Остановить автоматизацию",
+  "core.empty_stops_every_automation": "Оставьте пустым, чтобы остановить все запущенные автоматизации.",
+  "core.hold_down_for_seconds": "Удерживать (секунд)",
+  "core.where_to_click": "Где щёлкнуть",
+  "core.keys_held_while_clicking": "Клавиши, удерживаемые при щелчке",
+  "core.automation_started": "Запущено.",
+  "core.automation_stopped": "Остановлено.",
+  "core.record_on_this_pc_only": "Клавиши и щелчки можно записать только в редакторе, открытом на этом ПК.",
+  "core.only_modifiers_during_a_click": "Во время щелчка можно удерживать только Ctrl, Shift, Alt и Win (Cmd на Mac).",
+  "core.choose_what_ends_this_loop": "Сначала выберите, что завершает этот цикл."
 }

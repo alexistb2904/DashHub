@@ -1287,10 +1287,13 @@ class LinkHub:
             if data.get("op") == "activity":
                 return {"ok": True, "data": automations.activity()}
             auto = automations.find(str(data.get("aid") or ""))
-            if data.get("op") != "run" or not grants["control"]:
+            if data.get("op") not in ("run", "stop") or not grants["control"]:
                 raise PermissionError(i18n.t("core.edit_not_allowed"))
             if auto is None:
                 return {"ok": False, "missing": True}
+            if data["op"] == "stop":
+                automations.halt(auto["id"])
+                return {"ok": True, "data": {"errors": []}}
             return {"ok": True, "data": await automations.manual(auto)}
         if kind == "photo":
             if not grants["show"]:

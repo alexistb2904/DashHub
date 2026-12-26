@@ -1176,5 +1176,16 @@
   "core.surface_remove": "削除",
   "core.surface_choose_slider": "動かすものを選んでください",
   "core.surface_choose_action": "アクションを 1 つ以上追加してください",
-  "core.surface_full": "リストがいっぱいです。先に項目を削除してください。"
+  "core.surface_full": "リストがいっぱいです。先に項目を削除してください。",
+  "core.repeat_until": "終了条件",
+  "core.stop_an_automation": "オートメーションを停止",
+  "core.empty_stops_every_automation": "空欄にすると、実行中のオートメーションをすべて停止します。",
+  "core.hold_down_for_seconds": "押し続ける時間 (秒)",
+  "core.where_to_click": "クリックする場所",
+  "core.keys_held_while_clicking": "クリック中に押しておくキー",
+  "core.automation_started": "開始しました。",
+  "core.automation_stopped": "停止しました。",
+  "core.record_on_this_pc_only": "キーとクリックを記録できるのは、この PC で開いたエディターだけです。",
+  "core.only_modifiers_during_a_click": "クリック中に押したままにできるのは、Ctrl、Shift、Alt、Win（Mac では Cmd）だけです。",
+  "core.choose_what_ends_this_loop": "まず、このループを終了する条件を選んでください。"
 }

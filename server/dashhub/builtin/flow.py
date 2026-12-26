@@ -1,14 +1,19 @@
 import asyncio
 import contextvars
+import json
 import time
 
-from .. import devices, i18n, overlay, themes
+from .. import devices, i18n, logic, overlay, themes
 from ..api import Plugin, action, button, field
-from ..logic import convert, render, test_all
+from ..logic import complete, convert, render, test_all
 
 OP_LABELS = [["true", "core.is_true"], ["false", "core.is_false"], ["==", "core.equals"], ["!=", "core.is_not_equal_to"],
              [">", "core.is_greater_than"], ["<", "core.is_less_than"], [">=", "core.is_at_least"], ["<=", "core.is_at_most"],
              ["contains", "core.contains"]]
+# shortcut: a Repeat until gives up after an hour, because the button that started it waits for it. Raise it if someone needs longer inside a sequence.
+LONGEST = 3600
+# What the last rounds of a Repeat ask of the screen that started it.
+MOST_ANSWERS = 100
 
 
 class Flow(Plugin):
@@ -44,15 +49,44 @@ class Flow(Plugin):
 
     @action("repeat", "core.repeat", icon="repeat", fields=[
         field("times", "core.number_of_times", kind="number", default=2),
+        field("until", "core.repeat_until", kind="condition"),
         field("actions", "core.actions", kind="actions"),
     ])
-    async def repeat(self, times=2, actions=None):
-        out = {"client": [], "errors": []}
-        for _ in range(min(max(int(float(times or 1)), 1), 50)):
-            result = await self.host.run(actions or [])
-            out["client"] += result["client"]
-            out["errors"] += result["errors"]
-        return out
+    async def repeat(self, times=2, until=None, actions=None):
+        until = until if isinstance(until, dict) and until.get("conds") else None
+        if until:
+            if not complete(until["conds"]):
+                raise ValueError(i18n.t("core.choose_what_ends_this_loop"))
+            loops, key, mine = self.host.automations.loops, json.dumps([until, actions], sort_keys=True, default=str), object()
+            # Starting the same loop again ends it, as doing its trigger again does for an automation.
+            if loops.pop(key, None):
+                return None
+            loops[key] = mine
+        out, done, begun = {"client": [], "errors": []}, 0, time.time()
+        token = logic.running.set({**logic.running.get(), "loop": lambda: {"times": done, "seconds": int(time.time() - begun)}})
+        most = min(max(int(float(times or 1)), 1), 50)
+        try:
+            while True:
+                result = await self.host.run(actions or [])
+                if until and devices.unattended.get():
+                    self.host.publish("client", result["client"])
+                else:
+                    out["client"] = [*out["client"], *result["client"]][-MOST_ANSWERS:]
+                out["errors"] += result["errors"]
+                done += 1
+                if not until:
+                    if done >= most:
+                        return out
+                    continue
+                ended = loops.get(key) is not mine or logic.stopping.get()() or self.host.automations.closing
+                if ended or result["errors"] or test_all(self.host.state, until["conds"], until.get("join")) or time.time() - begun > LONGEST:
+                    return out
+                await asyncio.sleep(0.05)
+                self.host.refill()
+        finally:
+            logic.running.reset(token)
+            if until and loops.get(key) is mine:
+                del loops[key]
 
     @action("set", "core.set_a_variable", icon="variable", fields=[
         field("name", "core.variable"),
@@ -188,3 +222,10 @@ class Flow(Plugin):
         if not found:
             raise ValueError(i18n.t("core.this_automation_no_longer_exists"))
         autos.launch(found)
+
+    @action("stop_automation", "core.stop_an_automation", icon="stop", fields=[
+        field("automation", "core.automation", kind="remote", url="/api/admin/automation-choices", help="core.empty_stops_every_automation"),
+    ])
+    def stop_automation(self, automation=""):
+        if autos := getattr(self.host, "automations", None):
+            autos.halt(automation)

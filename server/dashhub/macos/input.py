@@ -46,7 +46,7 @@ def _key(code, down, flags):
     _post(event)
 
 
-def hotkey(combo):
+def hotkey(combo, hold=0, during=None):
     keys = [k.strip().lower() for k in combo.split("+") if k.strip()]
     if not keys:
         return
@@ -80,7 +80,9 @@ def hotkey(combo):
                 flags |= flag
                 _key(code, True, flags)
                 pressed.append((code, flag))
-            time.sleep(0.03)
+            if during:
+                during()
+            time.sleep(max(hold, 0.03))
         finally:
             for code, flag in reversed(pressed):
                 flags &= ~flag
@@ -120,7 +122,7 @@ def type_text(text):
                 _post(event)
 
 
-def _position():
+def position():
     point = Q.CGEventGetLocation(Q.CGEventCreate(None))
     return point.x, point.y
 
@@ -132,7 +134,7 @@ def click(button="left", double=False):
                "middle":(Q.kCGMouseButtonCenter,Q.kCGEventOtherMouseDown,Q.kCGEventOtherMouseUp)}
     b, down, up = buttons[button]
     with LOCK:
-        point = _position()
+        point = position()
         for count in range(1, 3 if double else 2):
             for kind in (down, up):
                 event = Q.CGEventCreateMouseEvent(None, kind, point, b)
@@ -152,13 +154,14 @@ def move(x, y, relative=False):
     require_access()
     with LOCK:
         if relative:
-            px, py = _position()
+            px, py = position()
             x, y = px + float(x), py + float(y)
         _post(Q.CGEventCreateMouseEvent(None, Q.kCGEventMouseMoved, (float(x), float(y)), Q.kCGMouseButtonLeft))
 
 
 HELD = {"ctrl": Q.kCGEventFlagMaskControl, "shift": Q.kCGEventFlagMaskShift,
         "alt": Q.kCGEventFlagMaskAlternate, "cmd": Q.kCGEventFlagMaskCommand}
+MOUSE_UP = (Q.kCGEventLeftMouseUp, Q.kCGEventRightMouseUp, Q.kCGEventOtherMouseUp)
 WATCH_BUTTONS = {0: "left", 1: "right", 2: "middle", 3: "back", 4: "forward"}
 
 
@@ -178,12 +181,12 @@ class Watch:
     # A listen-only event tap: macOS only calls it for key presses and clicks, never for pointer
     # movement, and never waits for it, so it cannot slow the keyboard or the mouse down.
 
-    def __init__(self, emit, fail, mouse):
-        self.emit, self.fail, self.mouse = emit, fail, mouse
+    def __init__(self, emit, fail, mouse, exact=False):
+        self.emit, self.fail, self.mouse, self.exact, self.mods = emit, fail, mouse, exact, frozenset()
         from .layout import ActiveMapping
         self.layout = ActiveMapping()
         self.layout_table = None
-        self.plain, self.shifted = {}, {}
+        self.plain, self.shifted, self.down = {}, {}, {}
         self.tap = self.loop = None
         self.ready = threading.Event()
         threading.Thread(target=self._run, daemon=True, name="input-watch").start()
@@ -199,21 +202,40 @@ class Watch:
         elif Q.CGEventGetIntegerValueField(event, Q.kCGEventSourceUnixProcessID) != os.getpid():
             flags = Q.CGEventGetFlags(event)
             mods = frozenset(name for name, bit in HELD.items() if flags & bit)
-            if kind != Q.kCGEventKeyDown:
+            if kind == Q.kCGEventFlagsChanged:
+                for name in self.mods ^ mods:
+                    self.emit(frozenset(), name, name in mods)
+                self.mods = mods
+            elif kind == Q.kCGEventKeyUp:
+                for name in self.down.pop(Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventKeycode), ()):
+                    self.emit(frozenset(), name, False)
+            elif kind != Q.kCGEventKeyDown:
                 number = Q.CGEventGetIntegerValueField(event, Q.kCGMouseEventButtonNumber)
-                self.emit(mods, "mouse:" + WATCH_BUTTONS.get(number, f"button{number + 1}"))
+                name = "mouse:" + WATCH_BUTTONS.get(number, f"button{number + 1}")
+                if kind in MOUSE_UP:
+                    self.emit(frozenset(), name, False)
+                else:
+                    self.emit(mods, name)
             elif not Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventAutorepeat):
                 table = self.layout.current()
                 if table is not self.layout_table:
                     self.plain, self.shifted = key_names(table)
                     self.layout_table = table
                 code = Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventKeycode)
-                for name in {self.plain.get(code), self.shifted.get(code) if "shift" in mods else None} - {None}:
+                plain, shifted = self.plain.get(code), self.shifted.get(code) if "shift" in mods else None
+                # A trigger may name the key either way. A recording keeps one name per press.
+                self.down[code] = ({plain or shifted} if self.exact else {plain, shifted}) - {None}
+                for name in self.down[code]:
                     self.emit(mods, name)
         return event
 
     def _run(self):
-        kinds = [Q.kCGEventKeyDown] + ([Q.kCGEventLeftMouseDown, Q.kCGEventRightMouseDown, Q.kCGEventOtherMouseDown] if self.mouse else [])
+        kinds = [Q.kCGEventKeyDown, Q.kCGEventKeyUp]
+        # Only a recording wants the modifiers themselves.
+        if self.exact:
+            kinds.append(Q.kCGEventFlagsChanged)
+        if self.mouse:
+            kinds += [Q.kCGEventLeftMouseDown, Q.kCGEventRightMouseDown, Q.kCGEventOtherMouseDown, *MOUSE_UP]
         mask = sum(Q.CGEventMaskBit(kind) for kind in kinds)
         # Without Accessibility, creating the tap would make macOS show its own permission prompt.
         self.tap = AXIsProcessTrusted() and Q.CGEventTapCreate(Q.kCGSessionEventTap, Q.kCGHeadInsertEventTap,

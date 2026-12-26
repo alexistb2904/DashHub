@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Remover",
   "core.surface_choose_slider": "Escolha o que ele move",
   "core.surface_choose_action": "Adicione pelo menos uma ação",
-  "core.surface_full": "A lista está cheia. Remova um item primeiro."
+  "core.surface_full": "A lista está cheia. Remova um item primeiro.",
+  "core.repeat_until": "Até",
+  "core.stop_an_automation": "Parar uma automação",
+  "core.empty_stops_every_automation": "Deixe vazio para parar todas as automações em execução.",
+  "core.hold_down_for_seconds": "Manter pressionado por (segundos)",
+  "core.where_to_click": "Onde clicar",
+  "core.keys_held_while_clicking": "Teclas mantidas durante o clique",
+  "core.automation_started": "Iniciada.",
+  "core.automation_stopped": "Parada.",
+  "core.record_on_this_pc_only": "Teclas e cliques só podem ser gravados em um editor aberto neste PC.",
+  "core.only_modifiers_during_a_click": "Durante um clique, só é possível segurar Ctrl, Shift, Alt e Win (Cmd no Mac).",
+  "core.choose_what_ends_this_loop": "Escolha primeiro o que encerra este loop."
 }

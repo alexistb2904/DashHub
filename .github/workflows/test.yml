@@ -83,6 +83,7 @@ jobs:
               run: |
                   node --test web/tests/dynamicLyrics.test.mjs
                   node --test web/tests/search.test.mjs
+                  node --test web/tests/macro.test.mjs
                   node --test web/tests/groups.test.mjs
                   node --test web/tests/covers.test.mjs
                   node --test web/tests/idle.test.mjs

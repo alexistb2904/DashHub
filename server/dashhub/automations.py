@@ -1,14 +1,16 @@
 import asyncio
 import datetime
+import functools
 import os
 import time
 import traceback
 from collections import deque
 
-from . import devices
+from . import devices, i18n, logic
 from .deck import checks
 from .hotkeys import KINDS as PRESSED, Hotkeys
-from .logic import resolve, test_all
+from .logic import resolve, starts, test_all
+from .recorder import Recorder
 
 from .vision_studio import (MAX_CONDITIONS, VisionAutomationLoop, choice, granted, grants_for,
                             reference_folder, source, synthetic_plugin)
@@ -16,6 +18,11 @@ from .vision_studio import (MAX_CONDITIONS, VisionAutomationLoop, choice, grante
 START_DELAY = 3
 WATCHED = {"when", "change", "interval", "timer"}
 HISTORY = 60
+LOOPS = ("again", "held", "until")
+# The shortest rest between two rounds of a loop, so that one made of instant actions leaves the PC its processor.
+BREATH = 0.05
+# How long Run now waits for the result before it answers that the automation has started.
+SOON = 5
 
 
 def _at(text):
@@ -38,6 +45,11 @@ def _number(value, default=0.0):
         return default
 
 
+def loop_of(auto):
+    repeat = auto.get("repeat")
+    return repeat if isinstance(repeat, dict) and repeat.get("mode") in LOOPS else None
+
+
 class Automations:
     def __init__(self, host):
         self.host = host
@@ -46,14 +58,18 @@ class Automations:
         self.vision_task = None
         self.running = {}
         self.history = deque(maxlen=HISTORY)
-        self.last = {}
+        self.last, self.counts = {}, {}
+        self.ending, self.saying, self.closing = set(), set(), False
+        # The Repeat until actions that run, whatever started them.
+        self.loops = {}
         self.armed, self.since, self.seen, self.due, self.rang = {}, {}, {}, {}, {}
         self.wake = asyncio.Event()
-        self.hotkeys = Hotkeys(self.launch, self._cannot_listen)
+        self.hotkeys = Hotkeys(functools.partial(self.launch, pressed=True), self._cannot_listen, self._released)
+        self.recorder = Recorder(self.hotkeys)
 
     def _cannot_listen(self):
         for auto in self.host.deck.get("automations", []):
-            if auto.get("enabled", True) and auto.get("trigger", {}).get("kind") in PRESSED:
+            if auto.get("enabled", True) and any(t.get("kind") in PRESSED for t in starts(auto)):
                 self.history.append({"id": auto["id"], "name": auto.get("name", auto["id"]), "at": time.time(), "ms": 0,
                                      "source": "trigger", "errors": ["input_unavailable"]})
 
@@ -63,6 +79,8 @@ class Automations:
         self.vision_task = asyncio.create_task(VisionAutomationLoop(self.host, self).run())
 
     async def stop(self):
+        self.closing = True
+        self.recorder.stop()
         self.hotkeys.stop()
         for task in [self.task, self.clock_task, self.vision_task, *self.running.values()]:
             if task:
@@ -76,14 +94,40 @@ class Automations:
     def activity(self):
         return {"runs": list(reversed(self.history)), "running": list(self.running)}
 
-    def launch(self, auto):
+    def launch(self, auto, pressed=False):
         aid = auto.get("id")
-        if aid in self.running or not self._allowed(auto):
+        if aid in self.running:
+            # Doing the trigger again is what ends a loop.
+            if (loop_of(auto) or {}).get("mode") in ("again", "until"):
+                self.halt(aid)
             return False
-        task = asyncio.create_task(self._run_trigger(auto))
+        if not self._allowed(auto):
+            return False
+        self._start(aid, self._run_trigger(auto, pressed))
+        return True
+
+    def _start(self, aid, run):
+        self.ending.discard(aid)
+        task = asyncio.create_task(run)
         self.running[aid] = task
         task.add_done_callback(lambda _: self.running.pop(aid, None))
-        return True
+        return task
+
+    def halt(self, aid=""):
+        """Stops an automation where it is, or every one but the caller. One that stops itself finishes its round."""
+        if not aid:
+            self.loops.clear()
+        for key, task in list(self.running.items()):
+            if task is not asyncio.current_task():
+                if key == aid or not aid:
+                    task.cancel()
+            elif key == aid:
+                self.ending.add(key)
+
+    def _released(self, auto):
+        # The round that runs goes on to its end, so a quick press still does everything once.
+        if auto.get("id") in self.running and (loop_of(auto) or {}).get("mode") == "held":
+            self.ending.add(auto["id"])
 
     @staticmethod
     def _vision_conditions(auto):
@@ -94,17 +138,24 @@ class Automations:
     def _allowed(self, auto):
         only = auto.get("only") or {}
         if not self._vision_conditions(auto):
-            if only.get("conds") and not test_all(self.host.state, only["conds"], only.get("join")):
+            if only.get("conds") and not self._passes(auto, only["conds"]):
                 return False
         last = self.last.get(auto.get("id"))
         return not last or time.time() - last >= _number(auto.get("cooldown"))
+
+    def _passes(self, auto, conds):
+        token = logic.running.set({"run": self._about(auto, time.time())})
+        try:
+            return test_all(self.host.state, conds, auto["only"].get("join"))
+        finally:
+            logic.running.reset(token)
 
     async def _check_vision_gate(self, auto):
         only = auto["only"]
         current = [c for c in only["conds"] if isinstance(c, dict) and "vision" not in c]
         any_of = only.get("join") == "or"
         if current:
-            settled = test_all(self.host.state, current, only.get("join"))
+            settled = self._passes(auto, current)
             if settled == any_of:
                 return settled, None
         probes = self._vision_conditions(auto)
@@ -144,7 +195,14 @@ class Automations:
                 failed = failed or error
         return (not any_of), failed
 
-    async def _run_trigger(self, auto):
+    def _about(self, auto, at):
+        aid, now = auto.get("id"), datetime.datetime.fromtimestamp(at)
+        before, count = self.last.get(aid, 0), self.counts.get(aid, 0) + 1
+        fixed = {"name": auto.get("name") or aid, "time": f"{now.hour:02d}:{now.minute:02d}", "minute": now.hour * 60 + now.minute, "count": count,
+                 "last_time": datetime.datetime.fromtimestamp(before).strftime("%H:%M") if before else "", "last_seconds": int(at - before)}
+        return lambda: {**fixed, "seconds": int(time.time() - at)}
+
+    async def _run_trigger(self, auto, pressed=False):
         if self._vision_conditions(auto):
             ok, error = await self._check_vision_gate(auto)
             if error:
@@ -152,24 +210,83 @@ class Automations:
                                      "at": time.time(), "ms": 0, "source": "trigger", "errors": [error]})
             if not ok or auto != self.find(auto["id"]):
                 return
-        return await self.run(auto, "trigger")
+        return await self.run(auto, "trigger", pressed)
 
     async def manual(self, auto):
+        if auto["id"] in self.running:
+            return {"errors": [], "skipped": "busy"}
         if self._vision_conditions(auto):
-            if auto["id"] in self.running:
-                return {"errors": [], "skipped": "busy"}
             ok, error = await self._check_vision_gate(auto)
             if not ok or auto != self.find(auto["id"]):
                 return {"errors": [error] if error else [], "skipped": "conditions"}
-        return await self.run(auto, "manual")
+        task = self._start(auto["id"], self.run(auto, "manual"))
+        endless = (loop_of(auto) or {}).get("mode") in ("again", "until")
+        await asyncio.wait({task}, timeout=0 if endless else SOON)
+        return task.result() if task.done() and not task.cancelled() else {"errors": [], "started": True}
 
-    async def run(self, auto, source):
-        aid, name = auto.get("id"), auto.get("name") or auto.get("id")
-        self.last[aid] = started = time.time()
+    async def run(self, auto, source, pressed=False):
+        aid, name, started = auto.get("id"), auto.get("name") or auto.get("id"), time.time()
+        repeat = loop_of(auto)
+        # Only keys that are down can come up again and end a loop held by them.
+        looped = repeat and (pressed or repeat["mode"] != "held")
+        token = logic.running.set({"run": self._about(auto, started)})
+        stopping = logic.stopping.set(lambda: aid in self.ending or auto != self.find(aid))
+        self.last[aid], self.counts[aid] = started, self.counts.get(aid, 0) + 1
+        out, loop = {"client": [], "errors": []}, {"times": 0}
+        try:
+            self._tell(auto, i18n.t("core.automation_started") if looped else "")
+            out = await (self._rounds(auto, repeat, loop) if looped else self._act(auto))
+        finally:
+            if looped and not self.closing:
+                self._tell(auto, i18n.t("core.automation_stopped"))
+            logic.running.reset(token)
+            logic.stopping.reset(stopping)
+            self.history.append({"id": aid, "name": name, "at": started, "ms": round((time.time() - started) * 1000),
+                                 "source": source, "errors": out["errors"][:5], **({"times": loop["times"]} if looped else {})})
+        return out
+
+    async def _rounds(self, auto, repeat, loop):
+        begun, pause = time.time(), max(min(_number(repeat.get("pause")), 3600), BREATH)
+        logic.running.set({**logic.running.get(), "loop": lambda: {"times": loop["times"], "seconds": int(time.time() - begun)}})
+
+        def over():
+            return logic.stopping.get()() or (repeat["mode"] == "until" and test_all(self.host.state, repeat.get("conds"), repeat.get("join")))
+
+        while True:
+            self.host.refill()
+            out = await self._act(auto, quiet=True)
+            loop["times"] += 1
+            if out["errors"] or over():
+                return out
+            await asyncio.sleep(pause)
+            if over():
+                return out
+
+    def _tell(self, auto, state):
+        tell = auto.get("tell")
+        if not isinstance(tell, dict):
+            return
+        text = {"title": auto.get("name") or "DashHub", "body": " ".join(filter(None, [state, str(tell.get("text") or "")]))}
+        actions = [{"do": "flow.notify", "screens": tell.get("ips") or [], **text}] if tell.get("screens") else []
+        if tell.get("pc") == "toast":
+            actions.append({"do": "flow.pc_notify", **text})
+        elif tell.get("pc"):
+            actions.append({"do": "flow.desktop_message", "position": tell["pc"], **text})
+        if actions:
+            task = asyncio.create_task(self._say(actions))
+            self.saying.add(task)
+            task.add_done_callback(self.saying.discard)
+
+    async def _say(self, actions):
+        for error in (await self.host.run(actions))["errors"]:
+            print(f"Automation notification: {error}", flush=True)
+
+    async def _act(self, auto, **options):
+        name = auto.get("name") or auto.get("id")
         out = {"client": [], "errors": []}
         token = devices.unattended.set(True)
         try:
-            out = await self.host.run(auto.get("actions"))
+            out = await self.host.run(auto.get("actions"), **options)
         except Exception:
             out["errors"].append(traceback.format_exc(limit=2).strip().splitlines()[-1])
             print(f"Automation \"{name}\" failed:\n{traceback.format_exc()}", flush=True)
@@ -180,14 +297,12 @@ class Automations:
             self.host.publish("client", out["client"])
         for error in out["errors"]:
             print(f"Automation \"{name}\": {error}", flush=True)
-        self.history.append({"id": aid, "name": name, "at": started, "ms": round((time.time() - started) * 1000),
-                             "source": source, "errors": out["errors"][:5]})
         return out
 
     async def _loop(self):
         await asyncio.sleep(START_DELAY)
         for auto in self.host.deck.get("automations", []):
-            if auto.get("enabled", True) and auto.get("trigger", {}).get("kind") == "start":
+            if auto.get("enabled", True) and any(t.get("kind") == "start" for t in starts(auto)):
                 self.launch(auto)
         minute = synced = None
         while True:
@@ -213,7 +328,7 @@ class Automations:
 
     async def _rest(self, now):
         autos = [a for a in self.host.deck.get("automations", []) if a.get("enabled", True)]
-        kinds = {a.get("trigger", {}).get("kind") for a in autos}
+        kinds = {t.get("kind") for a in autos for t in starts(a)}
         if kinds & WATCHED:
             delay = checks(self.host.deck)["automations"]
         else:
@@ -227,8 +342,11 @@ class Automations:
         self.wake.clear()
 
     def _check(self, auto, now, new_minute, mono):
-        trigger, on, aid = auto.get("trigger", {}), auto.get("enabled", True), auto["id"]
-        kind = trigger.get("kind")
+        for i, trigger in enumerate(starts(auto)):
+            self._check_one(auto, trigger, f"{auto['id']}#{i}" if i else auto["id"], now, new_minute, mono)
+
+    def _check_one(self, auto, trigger, aid, now, new_minute, mono):
+        on, kind = auto.get("enabled", True), trigger.get("kind")
         if kind == "when":
             true = test_all(self.host.state, trigger.get("conds"), trigger.get("join"))
             if not true or not on:

@@ -4,11 +4,13 @@
 
 The first time you open the editor, a short tutorial walks you through it on a practice page: place a widget, move and resize it, add a page, hide the side bar. Do what the card asks and it moves on by itself. Nothing you do there touches your own pages, and you can leave it at any step.
 
-**Settings → Tutorials** plays it again, whole or by chapter: first steps, buttons that do more, profiles, themes and screensaver, extensions, automations and API requests.
+**Settings → Tutorials** plays it again, whole or by chapter: first steps, buttons that do more, profiles, themes and screensaver, extensions, automations, macros, sequences and API requests.
 
 Pages slide with a swipe. Widgets go anywhere on a free grid in half-button steps, from 0.5 × 2 up to 4 × 2 and beyond.
 
 A button can run several actions in a row, branch on a condition, do something else on a long press or a double tap, and change its look when a variable changes. Automations run actions on their own at startup, at a set time, when a condition turns true, or when you press a keyboard shortcut or click a mouse button.
+
+**New automation** asks what should start it, then what it does, then lets you try it and turn it on. **See every setting** shows everything on one page. A shortcut can be several keys at once, or a key with a mouse button, and you can limit it to some hours, some days or one app. The actions can run once, or repeat until you do the shortcut again. **Record what I do** turns your own keys and clicks into actions. [Logic](LOGIC.md#automations) has the details.
 
 **Profiles** group pages, for streaming, work or games. Each screen can select a profile manually or follow the triggers configured in the editor. **Sequences** are named action lists that several buttons can call, so you fix them in one place. A profile exports to a JSON file you can import on another PC (see [Import and export](#import-and-export)).
 

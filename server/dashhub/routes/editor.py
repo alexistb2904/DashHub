@@ -423,6 +423,41 @@ async def automation_run(req):
     return web.json_response(await req.app["automations"].manual(auto))
 
 
+@routes.post("/api/admin/automation/{aid}/stop")
+async def automation_stop(req):
+    if req.query.get("deck") == "server":
+        return await _server_automations(req, {"op": "stop", "aid": req.match_info["aid"]}, 10)
+    req.app["automations"].halt(req.match_info["aid"])
+    return web.json_response({"errors": []})
+
+
+# What is typed on this PC only goes to an editor open on this PC, never to one on another device.
+def _recorder(req):
+    # A browser signed in to a DashHub server passes for a local one, wherever it is.
+    if req.remote not in LOCAL or "session" in req:
+        raise web.HTTPForbidden(text=i18n.t("core.record_on_this_pc_only"))
+    return req.app["automations"].recorder
+
+
+@routes.get("/api/admin/record")
+async def record_read(req):
+    return web.json_response(_recorder(req).read(), headers={"Cache-Control": "no-store"})
+
+
+@routes.post("/api/admin/record")
+async def record_start(req):
+    recorder, body = _recorder(req), await req.json()
+    recorder.start(bool(body.get("clicks", True)), bool(body.get("places", True)))
+    return web.json_response(recorder.read())
+
+
+@routes.post("/api/admin/record/stop")
+async def record_stop(req):
+    recorder, body = _recorder(req), await req.json()
+    recorder.stop(str(body.get("pressed") or ""))
+    return web.json_response(recorder.read(), headers={"Cache-Control": "no-store"})
+
+
 @routes.get("/api/admin/automations/activity")
 async def automation_activity(req):
     if req.query.get("deck") == "server":

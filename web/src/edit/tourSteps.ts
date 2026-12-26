@@ -1,10 +1,11 @@
 import { signal } from "@preact/signals";
 import { t } from "../core/i18n";
 import { deck, pageIndex, plugins, type Deck, type Widget } from "../core/store";
-import { studioStart } from "./Automations";
+import { guide, studioStart, type Automation } from "./Automations";
 import { closePalette, paletteKeys } from "./CommandPalette";
 import { addPage, addPreset, dialog, mutate, newWidget, panels, patchWidget, selected, steps as history, uid } from "./model";
 import { settingsJump } from "./Settings";
+import { freshTrigger, type Trigger } from "./Triggers";
 import type { TourId } from "./tours";
 
 export type Side = "right" | "left" | "below" | "above";
@@ -121,10 +122,18 @@ const ownProfile = () => {
 	if ((deck.value?.profiles?.length ?? 0) < 2) mutate((d) => d.profiles!.push({ id: uid(), name: t("profiles.new_profile"), icon: "layers", pages: [], apps: [] }));
 	press(".prof .auto-side li:last-child button");
 };
-const auto = () => deck.value?.automations?.[0];
-const automation = () => {
+const auto = () => deck.value?.automations?.[0] as Automation | undefined;
+/** The practice automation on one step of the guided creation, with another trigger when the chapter needs one. */
+const guided = (step: number, trigger?: Trigger) => {
 	studio("automations");
-	if (!auto()) mutate((d) => (d.automations = [{ id: uid(), name: t("logic.new_automation"), enabled: false, trigger: { kind: "time", at: "18:00", days: [] }, actions: [] }]));
+	if (!auto()) mutate((d) => (d.automations = [{ id: uid(), name: "", enabled: false, trigger: trigger ?? { kind: "keys", keys: "ctrl+f9" }, actions: [] }]));
+	else if (trigger && auto()!.trigger.kind !== trigger.kind) mutate((d) => (d.automations![0].trigger = trigger));
+	const { id } = auto()!;
+	soon(() => (guide.value = { id, step }));
+};
+const sequence = () => {
+	studio("sequences");
+	if (!deck.value?.sequences?.length) mutate((d) => (d.sequences = [{ id: uid(), name: t("sequences.new_sequence"), actions: [] }]));
 };
 const request = () => deck.value?.apis?.[0];
 const apiRequest = () => {
@@ -466,28 +475,31 @@ export const STEPS: Record<TourId, Step[]> = {
 		},
 		{
 			id: "auto_new",
-			opens: true,
-			lit: [[".studio-empty .btn.primary", ".studio-list .btn.dashed"]],
-			hand: { from: ".studio-empty .btn.primary, .studio-list .btn.dashed" },
-			prepare: () => studio("automations"),
+			lit: [[".starts"]],
+			hand: { from: '.kind[data-card="time"]' },
+			prepare: () => {
+				studio("automations");
+				if (auto()) soon(() => (guide.value = { step: 0 }));
+			},
 			count: () => deck.value?.automations?.length ?? 0,
-			words: () => ({ name: t("logic.create_an_automation") }),
+			opens: true,
+			sides: ["below", "right", "left", "above"],
+			words: () => ({ name: t("automate.kind_time") }),
 		},
 		{
 			id: "auto_when",
-			lit: [[".flow-step:nth-child(1) .flow-card"]],
-			hand: { from: ".flow-step:nth-child(1) .flow-card-head .btn" },
-			prepare: automation,
+			lit: [[".flow-step:nth-child(1) .flow-card"], [".recap"]],
+			hand: { from: ".trigger .chip.day" },
+			prepare: () => guided(1, freshTrigger("time")),
 			changed: () => auto()?.trigger,
 			long: true,
 			sides: ["below", "left", "right", "above"],
-			words: () => ({ name: t("automate.change_trigger") }),
 		},
 		{
 			id: "auto_then",
-			lit: [[PICKER, ".flow-step:nth-child(3) .flow-card"], [".studio-palette"]],
-			hand: { from: ".flow-step:nth-child(3) .acts-foot .btn.dashed" },
-			prepare: automation,
+			lit: [[PICKER, ".flow-step:nth-child(1) .flow-card"]],
+			hand: { from: ".flow-step:nth-child(1) .acts-foot .btn.dashed" },
+			prepare: () => guided(2),
 			count: () => auto()?.actions.length ?? 0,
 			long: true,
 			sides: ["left", "above", "below", "right"],
@@ -495,17 +507,22 @@ export const STEPS: Record<TourId, Step[]> = {
 		},
 		{
 			id: "auto_on",
-			lit: [[".flow-head"]],
-			hand: { from: ".flow-head .switch" },
+			lit: [[".guide-foot"]],
+			shown: ".flow-head",
+			hand: { from: ".guide-on" },
 			prepare: () => {
-				automation();
 				closePicker();
-				if (auto()?.enabled) mutate((d) => (d.automations![0].enabled = false));
+				guided(3);
+				mutate((d) => {
+					const a = d.automations![0];
+					a.enabled = false;
+					if (!a.actions.length) a.actions = [{ do: "media.toggle" }];
+				});
 			},
 			done: () => !!auto()?.enabled,
 			long: true,
-			sides: ["below", "left", "right", "above"],
-			words: () => ({ run: t("automate.run_now") }),
+			sides: ["above", "left", "right", "below"],
+			words: () => ({ run: t("automate.run_now"), name: t("automate.guide_turn_on") }),
 		},
 		{
 			id: "auto_tpl",
@@ -515,6 +532,95 @@ export const STEPS: Record<TourId, Step[]> = {
 			prepare: () => studio("automations"),
 			done: () => !!visible(".tpl-page"),
 			words: () => ({ name: t("automate.templates") }),
+		},
+	],
+
+	macros: [
+		{
+			id: "macro_keys",
+			lit: [[".flow-step:nth-child(1) .flow-card"]],
+			hand: { from: ".keys-record" },
+			prepare: () => guided(1, { kind: "keys" }),
+			changed: () => auto()?.trigger.keys || auto()?.trigger.button,
+			long: true,
+			sides: ["below", "left", "right", "above"],
+			words: () => ({ name: t("automate.press_it") }),
+		},
+		{
+			id: "macro_limit",
+			lit: [[".flow-step:nth-child(2) .flow-card"]],
+			hand: { from: '.btn[data-quick="hours"]' },
+			prepare: () => guided(1),
+			count: () => auto()?.only?.conds.length ?? 0,
+			long: true,
+			sides: ["above", "left", "right", "below"],
+			words: () => ({ name: t("logic.quick_hours") }),
+		},
+		{
+			id: "macro_record",
+			lit: [[".flow-step:nth-child(1) .flow-card"]],
+			hand: { from: ".rec .btn.primary, .acts-record" },
+			prepare: () => guided(2),
+			count: () => auto()?.actions.length ?? 0,
+			long: true,
+			sides: ["left", "right", "below", "above"],
+			words: () => ({ name: t("automate.rec_add") }),
+		},
+		{
+			id: "macro_repeat",
+			lit: [[".flow-step:nth-child(2) .flow-card"]],
+			hand: { from: '.kind[data-mode="again"]' },
+			prepare: () => {
+				guided(2);
+				mutate((d) => delete d.automations![0].repeat);
+			},
+			done: () => auto()?.repeat?.mode === "again",
+			long: true,
+			sides: ["above", "left", "right", "below"],
+			words: () => ({ name: t("automate.repeat_again") }),
+		},
+	],
+
+	sequences: [
+		{
+			id: "seq_open",
+			opens: true,
+			lit: [[".studio-tab[data-tab=sequences]"]],
+			hand: { from: ".studio-tab[data-tab=sequences]" },
+			prepare: () => studio("automations"),
+			done: () => !!visible(".studio-tab[data-tab=sequences].on"),
+			words: () => ({ name: t("automate.tab_sequences") }),
+		},
+		{
+			id: "seq_new",
+			opens: true,
+			lit: [[".start .kinds", ".studio-list .btn.dashed"]],
+			hand: { from: '.kind[data-card="pick"], .studio-list .btn.dashed' },
+			prepare: () => studio("sequences"),
+			count: () => deck.value?.sequences?.length ?? 0,
+			words: () => ({ name: t("sequences.start_pick") }),
+		},
+		{
+			id: "seq_fill",
+			lit: [[PICKER, ".flow-step:nth-child(1) .flow-card"], [".studio-palette"]],
+			hand: { from: ".flow-step:nth-child(1) .acts-foot .btn.dashed" },
+			prepare: sequence,
+			count: () => deck.value?.sequences?.[0]?.actions.length ?? 0,
+			long: true,
+			sides: ["left", "above", "below", "right"],
+			words: () => ({ add: t("editor.add_an_action") }),
+		},
+		{
+			id: "seq_use",
+			lit: [[".flow-step:nth-child(2) .flow-card"]],
+			hand: { from: '.kind[data-card="button"]' },
+			prepare: () => {
+				closePicker();
+				sequence();
+			},
+			count: () => deck.value?.pages.reduce((n, p) => n + p.widgets.length, 0) ?? 0,
+			sides: ["above", "left", "right", "below"],
+			words: () => ({ name: t("sequences.start_button") }),
 		},
 	],
 

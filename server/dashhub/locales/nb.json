@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Fjern",
   "core.surface_choose_slider": "Velg hva den flytter",
   "core.surface_choose_action": "Legg til minst én handling",
-  "core.surface_full": "Listen er full. Fjern en oppføring først."
+  "core.surface_full": "Listen er full. Fjern en oppføring først.",
+  "core.repeat_until": "Til",
+  "core.stop_an_automation": "Stopp en automatisering",
+  "core.empty_stops_every_automation": "La feltet stå tomt for å stoppe alle automatiseringer som kjører.",
+  "core.hold_down_for_seconds": "Hold nede i (sekunder)",
+  "core.where_to_click": "Hvor det skal klikkes",
+  "core.keys_held_while_clicking": "Taster som holdes nede under klikket",
+  "core.automation_started": "Startet.",
+  "core.automation_stopped": "Stoppet.",
+  "core.record_on_this_pc_only": "Taster og klikk kan bare tas opp i et redigeringsprogram som er åpent på denne PC-en.",
+  "core.only_modifiers_during_a_click": "Bare Ctrl, Shift, Alt og Win (Cmd på Mac) kan holdes nede under et klikk.",
+  "core.choose_what_ends_this_loop": "Velg først hva som avslutter denne løkken."
 }

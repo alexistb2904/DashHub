@@ -6,6 +6,7 @@ import { api, plugins, say, state } from "../core/store";
 import { pageAddress } from "./Access";
 import { Empty } from "./Automations";
 import { ago, formatValue } from "./Fields";
+import { LOOPBACK } from "./machines";
 import { addPreset, currentPage, dialog } from "./model";
 import { Select } from "./ui";
 
@@ -48,10 +49,9 @@ export function Webhooks() {
 	const [key, setKey] = useState(keys[0] ?? "temperature");
 	const lan = push?.config?.lan === true;
 	// In the PC's own window the page is on 127.0.0.1, which another machine can't call: give it the PC's network address.
-	const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 	const [origin, setOrigin] = useState(location.origin);
 	useEffect(() => {
-		if (!lan || !loopback) return setOrigin(location.origin);
+		if (!lan || !LOOPBACK) return setOrigin(location.origin);
 		void Promise.all([getSettings(), getNetwork()]).then(
 			([view, net]) => setOrigin(pageAddress(view, net.detected).replace(/\/$/, "")),
 			() => {}

@@ -1,5 +1,6 @@
 import asyncio
 import sys
+import time
 
 if sys.platform == "win32":
     from ..windows import input as winput
@@ -7,7 +8,9 @@ elif sys.platform == "darwin":
     from ..macos import input as winput
 else:
     from ..linux import input as winput
+from .. import i18n
 from ..api import Plugin, action, button, field
+from ..hotkeys import MODIFIERS
 
 
 class Keyboard(Plugin):
@@ -29,8 +32,9 @@ class Keyboard(Plugin):
 
     @action("hotkey", "core.send_a_shortcut", icon="keyboard", fields=[
         field("keys", "core.shortcut", kind="keys", help="core.examples_ctrl_shift_m_alt_f4"),
+        field("hold", "core.hold_down_for_seconds", kind="number", default=0, advanced=True),
     ])
-    async def hotkey(self, keys=""):
+    async def hotkey(self, keys="", hold=0):
         key = keys.strip().lower()
         if sys.platform == "darwin" and key in ("mediaplay", "medianext", "mediaprev", "mediastop"):
             media = self.host.plugins.get("media")
@@ -41,7 +45,7 @@ class Keyboard(Plugin):
                 return
             if key == "mediastop":
                 raise RuntimeError(self.t("core.mac_enable_media_first"))
-        await asyncio.to_thread(winput.hotkey, keys)
+        await asyncio.to_thread(winput.hotkey, keys, min(max(float(hold or 0), 0), 30))
 
     @action("text", "core.type_text", icon="type", fields=[field("text", "core.text", kind="textarea")])
     async def text(self, text=""):
@@ -66,9 +70,22 @@ class Mouse(Plugin):
     @action("click", "core.click_2", icon="mouse", fields=[
         field("button", "core.button", kind="select", choices=[["left", "core.left"], ["right", "core.right"], ["middle", "core.middle"]], default="left"),
         field("double", "core.double_click", kind="bool", default=False),
+        field("spot", "core.where_to_click", kind="spot"),
+        field("keys", "core.keys_held_while_clicking", kind="keys", advanced=True, help="core.only_modifiers_during_a_click"),
     ])
-    async def click(self, button="left", double=False):
-        await asyncio.to_thread(winput.click, button, double)
+    async def click(self, button="left", double=False, spot=None, keys=""):
+        # A click needs fewer rights than typing, so it must not be a way to press any shortcut.
+        if any(k.strip().lower() not in MODIFIERS for k in str(keys or "").split("+") if k.strip()):
+            raise ValueError(i18n.t("core.only_modifiers_during_a_click"))
+        place = (float(spot["x"]), float(spot["y"])) if isinstance(spot, dict) and spot.get("x") is not None and spot.get("y") is not None else None
+
+        def go():
+            if place:
+                winput.move(*place)
+                time.sleep(0.02)
+            winput.click(button, double)
+
+        await asyncio.to_thread(winput.hotkey, keys, 0, go) if keys else await asyncio.to_thread(go)
 
     @action("scroll", "core.scroll_2", icon="mouse", fields=[
         field("notches", "core.notches_negative_to_scroll_down", kind="number", default=-3),

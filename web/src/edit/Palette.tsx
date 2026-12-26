@@ -10,8 +10,8 @@ import { loadServerActions, machineLabel, machineOf, onServer, remoteGroups } fr
 import { fuzzy } from "./search";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
 
-export type Pick = { kind: "action" | "trigger"; id: string };
-export type PaletteItem = { id: string; label: string; icon: string; kind: Pick["kind"] | "slider"; setup?: string; keywords?: string[]; section?: string };
+type Pick = { id: string };
+type PaletteItem = { id: string; label: string; icon: string; kind: "action" | "slider"; setup?: string; keywords?: string[]; section?: string };
 type Group = { id: string; name: string; icon: string; items: PaletteItem[]; where?: string; off?: boolean };
 
 function offItems(p: PluginInfo): PaletteItem[] {
@@ -39,8 +39,7 @@ function keywordsByAction() {
 	return out;
 }
 
-export function Palette({ triggers, onPick, onSlider, autofocus }: {
-	triggers?: PaletteItem[];
+export function Palette({ onPick, onSlider, autofocus }: {
 	onPick: (pick: Pick) => void;
 	onSlider?: (id: string) => void;
 	autofocus?: boolean;
@@ -56,7 +55,6 @@ export function Palette({ triggers, onPick, onSlider, autofocus }: {
 	const words = keywordsByAction();
 	const off = plugins.value.filter((p) => !p.enabled && !p.load_error && p.adds.actions > 0 && !p.id.startsWith("pc-"));
 	const groups: Group[] = [
-		...(triggers?.length ? [{ id: "triggers", name: t("automate.palette_triggers"), icon: "bolt", items: triggers }] : []),
 		...alphabetical([
 			...groupByCategory(editorPlugins.value.filter((p) => p.actions.length || p.controls.length)).map((g) => ({ id: g.id, name: g.head.name, icon: g.head.icon, members: g.members })),
 			...remoteGroups.value.map((g) => ({ id: g.id, name: g.name, icon: g.icon, members: [g] })),
@@ -90,7 +88,7 @@ export function Palette({ triggers, onPick, onSlider, autofocus }: {
 	const choose = (item: PaletteItem) => {
 		if (item.kind === "slider") onSlider?.(item.id);
 		else if (item.setup) setSetup({ plugin: item.setup, then: item.id === item.setup ? undefined : item.id });
-		else onPick({ kind: item.kind, id: item.id });
+		else onPick({ id: item.id });
 	};
 	const q = query.trim();
 	const found = q
@@ -120,7 +118,7 @@ export function Palette({ triggers, onPick, onSlider, autofocus }: {
 						type="button"
 						class="pal-item"
 						title={item.setup ? t("automate.palette_set_up_hint") : item.kind === "slider" ? undefined : t("automate.palette_hint")}
-						onPointerDown={(e) => !item.setup && item.kind !== "slider" && grab(e, item.kind === "trigger" ? { kind: "trigger", id: item.id } : { kind: "new", id: item.id }, e.currentTarget)}
+						onPointerDown={(e) => !item.setup && item.kind !== "slider" && grab(e, { kind: "new", id: item.id }, e.currentTarget)}
 						onClick={() => choose(item)}>
 						<Icon name={item.icon} size={16} />
 						<span>{item.label}</span>
@@ -197,7 +195,7 @@ export function Palette({ triggers, onPick, onSlider, autofocus }: {
 					done={() => {
 						const now = plugins.value.find((p) => p.id === setup.plugin);
 						if (!setupPlugin.enabled && now?.enabled && missingFields(now, "").length) setSetup({ ...setup, again: true });
-						else if (setup.then) onPick({ kind: "action", id: setup.then });
+						else if (setup.then) onPick({ id: setup.then });
 					}}
 				/>
 			)}

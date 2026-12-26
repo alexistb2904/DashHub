@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Прибрати",
   "core.surface_choose_slider": "Виберіть, що він рухає",
   "core.surface_choose_action": "Додайте принаймні одну дію",
-  "core.surface_full": "Список заповнений. Спершу приберіть один пункт."
+  "core.surface_full": "Список заповнений. Спершу приберіть один пункт.",
+  "core.repeat_until": "Доки не",
+  "core.stop_an_automation": "Зупинити автоматизацію",
+  "core.empty_stops_every_automation": "Залиште порожнім, щоб зупинити всі запущені автоматизації.",
+  "core.hold_down_for_seconds": "Утримувати (секунд)",
+  "core.where_to_click": "Де клацнути",
+  "core.keys_held_while_clicking": "Клавіші, які утримуються під час клацання",
+  "core.automation_started": "Запущено.",
+  "core.automation_stopped": "Зупинено.",
+  "core.record_on_this_pc_only": "Клавіші та клацання можна записати лише в редакторі, відкритому на цьому ПК.",
+  "core.only_modifiers_during_a_click": "Під час клацання можна утримувати лише Ctrl, Shift, Alt і Win (Cmd на Mac).",
+  "core.choose_what_ends_this_loop": "Спершу виберіть, що завершує цей цикл."
 }

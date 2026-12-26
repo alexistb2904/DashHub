@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Verwijderen",
   "core.surface_choose_slider": "Kies wat het beweegt",
   "core.surface_choose_action": "Voeg minstens één actie toe",
-  "core.surface_full": "De lijst is vol. Verwijder eerst een item."
+  "core.surface_full": "De lijst is vol. Verwijder eerst een item.",
+  "core.repeat_until": "Tot",
+  "core.stop_an_automation": "Een automatisering stoppen",
+  "core.empty_stops_every_automation": "Laat leeg om alle actieve automatiseringen te stoppen.",
+  "core.hold_down_for_seconds": "Ingedrukt houden (seconden)",
+  "core.where_to_click": "Waar te klikken",
+  "core.keys_held_while_clicking": "Toetsen ingedrukt tijdens het klikken",
+  "core.automation_started": "Gestart.",
+  "core.automation_stopped": "Gestopt.",
+  "core.record_on_this_pc_only": "Toetsen en klikken kunnen alleen worden opgenomen in een editor die op deze pc open is.",
+  "core.only_modifiers_during_a_click": "Tijdens een klik kun je alleen Ctrl, Shift, Alt en Win (Cmd op een Mac) ingedrukt houden.",
+  "core.choose_what_ends_this_loop": "Kies eerst wat deze lus beëindigt."
 }

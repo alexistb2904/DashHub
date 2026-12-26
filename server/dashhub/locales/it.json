@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Rimuovi",
   "core.surface_choose_slider": "Scegli cosa muove",
   "core.surface_choose_action": "Aggiungi almeno un'azione",
-  "core.surface_full": "L'elenco è pieno. Rimuovi prima una voce."
+  "core.surface_full": "L'elenco è pieno. Rimuovi prima una voce.",
+  "core.repeat_until": "Fino a",
+  "core.stop_an_automation": "Ferma un'automazione",
+  "core.empty_stops_every_automation": "Lascia vuoto per fermare tutte le automazioni in esecuzione.",
+  "core.hold_down_for_seconds": "Tieni premuto per (secondi)",
+  "core.where_to_click": "Dove fare clic",
+  "core.keys_held_while_clicking": "Tasti tenuti premuti durante il clic",
+  "core.automation_started": "Avviata.",
+  "core.automation_stopped": "Fermata.",
+  "core.record_on_this_pc_only": "Tasti e clic si possono registrare solo in un editor aperto su questo PC.",
+  "core.only_modifiers_during_a_click": "Durante un clic si possono tenere premuti solo Ctrl, Maiusc, Alt e Win (Cmd su Mac).",
+  "core.choose_what_ends_this_loop": "Scegli prima che cosa termina questo ciclo."
 }

@@ -1176,5 +1176,16 @@
   "core.surface_remove": "Remove",
   "core.surface_choose_slider": "Choose what it moves",
   "core.surface_choose_action": "Add at least one action",
-  "core.surface_full": "The list is full. Remove an entry first."
+  "core.surface_full": "The list is full. Remove an entry first.",
+  "core.repeat_until": "Until",
+  "core.stop_an_automation": "Stop an automation",
+  "core.empty_stops_every_automation": "Leave it empty to stop every automation that is running.",
+  "core.hold_down_for_seconds": "Hold down for (seconds)",
+  "core.where_to_click": "Where to click",
+  "core.keys_held_while_clicking": "Keys held while clicking",
+  "core.automation_started": "Started.",
+  "core.automation_stopped": "Stopped.",
+  "core.record_on_this_pc_only": "Keys and clicks can only be recorded in an editor open on this PC.",
+  "core.only_modifiers_during_a_click": "Only Ctrl, Shift, Alt and Win (Cmd on a Mac) can be held during a click.",
+  "core.choose_what_ends_this_loop": "Choose what ends this loop first."
 }

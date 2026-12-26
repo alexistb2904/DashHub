@@ -1,12 +1,12 @@
 import { t } from "../core/i18n";
 import { plugins, type Action, type PluginInfo } from "../core/store";
-import type { Automation } from "./Automations";
+import type { Automation } from "./Triggers";
 import type { Cond } from "./Logic";
 
 // Every action id, field and state path below is checked against the extensions by server/test_automation_templates.py.
 // Name and description come from automate.tpl_<id> and automate.tpl_<id>_desc.
 
-export type Category = "work" | "developer" | "streaming" | "gaming" | "media" | "home" | "system" | "wellbeing";
+export type Category = "macros" | "work" | "developer" | "streaming" | "gaming" | "media" | "home" | "system" | "wellbeing";
 type Made = Partial<Automation> & { actions: Action[] };
 export type Template = {
 	id: string;
@@ -18,6 +18,7 @@ export type Template = {
 };
 
 export const CATEGORIES: { id: Category; icon: string }[] = [
+	{ id: "macros", icon: "keyboard" },
 	{ id: "work", icon: "calendar" },
 	{ id: "developer", icon: "terminal" },
 	{ id: "streaming", icon: "broadcast" },
@@ -35,6 +36,10 @@ const at = (time: string, days: number[] = []): Trigger => ({ kind: "time", at: 
 const every = (minutes: number): Trigger => ({ kind: "interval", every: minutes });
 const watch = (conds: Cond[], hold = 0): Trigger => ({ kind: "when", conds, join: "and", hold });
 const changes = (path: string): Trigger => ({ kind: "change", path });
+const keys = (combo: string, count = 1): Trigger => ({ kind: "keys", keys: combo, count });
+const press = (combo: string): Action => ({ do: "keyboard.hotkey", keys: combo });
+// The key of the usual shortcuts, copy and paste included.
+const MOD = /Mac/.test(navigator.platform) ? "cmd" : "ctrl";
 const only = (...conds: Cond[]) => ({ conds, join: "and" as const });
 
 const ifThen = (c: Cond, then: Action[]): Action => ({ do: "flow.if", branches: [{ join: "and", conds: [c], then }], else: [] });
@@ -62,6 +67,20 @@ const sequence = (id: string, cat: Category, icon: string, actions: () => Action
 });
 
 export const TEMPLATES: Template[] = [
+	automation("micshortcut", "macros", "mic-off", () => ({ trigger: keys("f9"), actions: [{ do: "windows.mic_mute" }] })),
+	automation("wheelpause", "macros", "mouse", () => ({ trigger: { kind: "click", button: "middle", count: 3 }, actions: [{ do: "media.toggle" }] })),
+	automation("autoclick", "macros", "repeat", () => ({
+		trigger: keys("ctrl+shift+f8"),
+		repeat: { mode: "again", pause: 0.1 },
+		tell: { pc: "bottom-right" },
+		actions: [{ do: "mouse.click", button: "left" }],
+	})),
+	automation("holdkey", "macros", "keyboard", () => ({ trigger: keys("f8"), repeat: { mode: "held", pause: 0.05 }, actions: [press("e")] })),
+	automation("searchtext", "macros", "search", () => ({
+		trigger: keys("ctrl+alt+g"),
+		actions: [press(`${MOD}+c`), wait(200), press(`${MOD}+t`), wait(400), press(`${MOD}+v`), press("enter")],
+	})),
+	automation("signature", "macros", "edit", () => ({ trigger: keys("ctrl+alt+s"), actions: [{ do: "keyboard.text", text: t("automate.tpl_signature_text") }] })),
 	automation("daystart", "work", "sun", () => ({ trigger: at("09:00", WEEKDAYS), actions: [bright(80), notify(t("automate.tpl_daystart_note"))] })),
 	sequence("workstart", "work", "rocket", () => [bright(80), { do: "mail.check" }, notify(t("automate.tpl_workstart_note"), t("automate.tpl_workstart_body"))]),
 	automation("agenda", "work", "calendar", () => ({
@@ -415,7 +434,7 @@ export function usesOf(tpl: Template): PluginInfo[] {
 		const id = byId.has(root) ? root : root.split("_")[0];
 		const p = byId.get(id);
 		if (p && (!p.builtin || !p.enabled)) out.set(id, p);
-		else if (!p && !["vars", "states", "timer"].includes(id)) out.set(id, { id, name: id, icon: "puzzle", enabled: false, builtin: false } as PluginInfo);
+		else if (!p && !["vars", "states", "timer", "run", "loop"].includes(id)) out.set(id, { id, name: id, icon: "puzzle", enabled: false, builtin: false } as PluginInfo);
 	}
 	return [...out.values()];
 }
