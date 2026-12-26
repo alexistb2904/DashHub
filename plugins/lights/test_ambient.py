@@ -25,12 +25,14 @@ class FakeStrip:
     def __init__(self):
         self.values = {"d1": 1, "d2": 2, "d3": 1000, "d4": 0, "d5": "000003E803E8", "d50": lepro.scene([(10, 20, 30)] * 25), "d52": 400, "d53": 25}
         self.is_connected, self.links, self.sets, self.deaf, self.session = False, 0, [], False, None
+        self.mute, self.slow, self.packets = 0, 0, 0
         self.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=100))
 
     async def connect(self):
         assert not self.is_connected, "a strip only takes one connection"
         self.is_connected, self.session = True, None
         self.links += 1
+        self.mute -= 1
 
     async def disconnect(self):
         self.is_connected = False
@@ -44,8 +46,9 @@ class FakeStrip:
         if not self.session:
             self.session = lepro.Session(MAC, 0, 0)
         assert packet[3] in (0x50, 0x51, 0x52, 0x53), "the strip ignores any other header"
+        self.packets += 1
         message = self.session.feed(packet)
-        if not message or self.deaf:
+        if not message or self.deaf or self.mute >= 0:
             return
         opcode, payload = message
         if opcode == lepro.HELLO:
@@ -61,6 +64,9 @@ class FakeStrip:
             self.sets.append(got)
             self.values.update(got)
             answers = self.session.packets(lepro.SET_ANSWER, b"ok", 60)
+            if self.slow:
+                asyncio.get_running_loop().call_later(self.slow, lambda: [self.heard(None, bytearray(a)) for a in answers])
+                return
         for answer in answers:
             self.heard(None, bytearray(answer))
 
@@ -299,6 +305,60 @@ async def kept(strip, key, search):
     polling.cancel()
     await plugin.stop()
     assert not strip.is_connected
+
+
+async def radio():
+    """What a weak signal or Linux does to the link."""
+    async def search(seconds, address=None):
+        return {MAC: MAC}
+
+    kept = lepro.search, lepro.connection, lepro.ANSWER
+    fake = FakeStrip()
+    lepro.search, lepro.connection, lepro.ANSWER = search, lambda _: fake, 0.1
+    picture = {"d50": lepro.scene([(i, 0, 0) for i in range(25)])}
+
+    # A connection that stays silent is tried once more, and only once.
+    fake.mute, strip = 1, lepro.Strip(MAC)
+    await strip.write({"d1": 0})
+    assert fake.values["d1"] == 0 and fake.links == 2
+    await strip.close()
+    fake.mute = 9
+    try:
+        await strip.write({"d1": 1})
+        raise AssertionError("did not fail")
+    except TimeoutError:
+        pass
+    assert fake.links == 4 and not fake.is_connected
+    fake.mute = 0
+
+    # A late answer does not cost the connection.
+    fake.slow = 0.3
+    await strip.write({"d1": 1})
+    assert fake.links == 5 and fake.is_connected and len(fake.sets) == 2
+    fake.slow = 0
+    await strip.close()
+
+    # Linux says 20 until it is asked for the real size.
+    class Backend:
+        mtu_size = 23
+
+        async def _acquire_mtu(self):
+            self.mtu_size = 517
+
+    fake.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=20))
+    fake._backend = Backend()
+    await strip.read()
+    before = fake.packets
+    await strip.write(picture)
+    assert strip.size == 490 and fake.packets == before + 1
+    await strip.close()
+    del fake._backend
+    await strip.read()
+    assert strip.size == 10
+    fake.services = SimpleNamespace(get_characteristic=lambda _: SimpleNamespace(max_write_without_response_size=244))
+    assert strip.size == 234, "the size can grow after the connection"
+    await strip.close()
+    lepro.search, lepro.connection, lepro.ANSWER = kept
 
 
 async def told():
@@ -564,6 +624,7 @@ async def main():
     corrected()
     places()
     await driver()
+    await radio()
     await told()
     await screen()
     print("lights ambient: ok")
