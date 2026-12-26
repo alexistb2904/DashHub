@@ -1,5 +1,6 @@
 import math
 import re
+import time
 
 from . import effects
 
@@ -10,6 +11,8 @@ READY = [{"id": "lepro-s1", "name": "Lepro S1-5", "least": 36, "reach": 0.3, "vi
     {"level": level, "to": to} for level, to in ((36, "#2e2d3e"), (40, "#2e3040"), (48, "#303746"), (64, "#404650"), (80, "#50545b"), (96, "#606265"), (110, "#6e6e6e"))]}]
 MADE_FOR = {"lepro": "lepro-s1"}
 NEAR = 5
+# How long what was just sent is trusted over what the light says, in seconds.
+FRESH = 5
 
 
 def number(value, default, low, high):
@@ -40,7 +43,8 @@ class Correction:
                 top = max(wanted)
                 self.anchors.append(([c / top for c in wanted], [(a - b) / top for a, b in zip(to, self._base(wanted))]))
         # White has its own values, and a color nobody corrected stays as it is.
-        self.anchors += [(at, (0, 0, 0)) for at in ((1, 1, 1), (1, 0, 0), (0, 1, 0), (0, 0, 1))] if self.anchors else []
+        plain = ((1, 1, 1), (1, 0, 0), (0, 1, 0), (0, 0, 1)) if self.anchors else ()
+        self.anchors += [(list(at), (0, 0, 0)) for at in plain if all(list(at) != known for known, _ in self.anchors)]
 
     def _white(self, level):
         above = next(i for i, (at, _) in enumerate(self.whites) if at >= level)
@@ -86,23 +90,48 @@ class Fixed:
         self.driver, self.fix, self.told = driver, fix, told
 
     def __getattr__(self, name):
+        if name == "play":
+            self.told.clear()
         return getattr(self.driver, name)
 
-    def _sent(self, colors, level):
-        sent = [self.fix(c, level or 1) for c in colors]
+    def _tell(self, asked, sent, level, painted=False):
         self.told.clear()
-        self.told.update(zip(sent, map(tuple, colors)))
+        self.told.update(asked=[tuple(c) for c in asked], sent=sent, level=level, painted=painted, at=time.monotonic())
         return sent
 
+    def _single(self, color, level):
+        """One color for the whole light. A light with a mode of its own for a full color shows its dim whites right."""
+        if getattr(self.driver, "clean", False):
+            if max(color) == 255:
+                sent = self.fix(color)
+                return tuple(round(c * 255 / max(1, *sent)) for c in sent)
+            return tuple(min(254, c) for c in self.fix(color, level))
+        # Never turned off by a color: under its dimmest white, a light keeps the balance of that one.
+        return self.fix(color, max(level, self.fix.least / max(1, *color)))
+
     async def send(self, light, **change):
+        state, told = light.get("state") or {}, self.told
+        level, shown = change.get("level"), told.get("asked")
+        if change.get("kelvin"):
+            told.clear()
+        elif level and shown and not change.get("color") and not state.get("effect") and (time.monotonic() - told["at"] < FRESH or state.get("look") in map(effects.tint, shown)):
+            # The correction depends on the brightness.
+            if not told["painted"]:
+                change["color"] = list(shown[0])
+            elif getattr(self.driver, "clean", False):
+                await self.driver.send(light, **change)
+                return await self.paint(light, shown, level)
+            else:
+                told["level"] = level
         if color := change.get("color"):
-            clean = max(color) == 255 and getattr(self.driver, "clean", False)
-            change["color"] = list(self._sent([color], 1 if clean else change.get("level") or (light.get("state") or {}).get("level"))[0])
+            level = level or state.get("level") or 1
+            change["color"] = list(self._tell([color], [self._single(color, level)], level)[0])
         return await self.driver.send(light, **change)
 
     async def paint(self, light, colors, level=None, fade=0, glow=1):
         shown = (light["state"]["level"] or 1) if level is None else level
-        return await self.driver.paint(light, self._sent(colors, shown * glow), level, fade, glow)
+        sent = [self.fix(c, shown * glow or 1) for c in colors]
+        return await self.driver.paint(light, self._tell(colors, sent, shown, True), level, fade, glow)
 
 
 class Correct:
@@ -129,16 +158,35 @@ class Correct:
 
     def _driver(self, target):
         driver, fix = self.drivers[target["brand"]], self._fix(target)
-        return Fixed(driver, fix, self.told.setdefault(target["key"], {})) if fix else driver
+        if not fix:
+            self.told.pop(target["key"], None)
+            return driver
+        return Fixed(driver, fix, self.told.setdefault(target["key"], {}))
 
     def _asked(self, key, color):
         """The color that was asked for, when the light says it shows its correction."""
-        color = tuple(color[:3])
-        return next((wanted for sent, wanted in self.told.get(key, {}).items() if max(abs(a - b) for a, b in zip(sent, color)) <= NEAR), color)
+        color, told = tuple(color[:3]), self.told.get(key) or {"sent": [], "asked": []}
+
+        def full(c):
+            return [x * 255 / max(1, *c) for x in c]
+
+        # Some lights only say their hue and saturation, whatever the brightness of the color.
+        for same in (lambda c: c, full):
+            for sent, asked in zip(told["sent"], told["asked"]):
+                if max(abs(a - b) for a, b in zip(same(sent), same(color))) <= NEAR:
+                    return asked
+        return color
 
     def _as_asked(self, light):
-        state = light.get("state")
-        if state and self.told.get(light["key"]):
-            for name in ("look", "looks"):
-                if shown := state.get(name):
-                    state[name] = [effects.tint(self._asked(light["key"], effects.parse(c))) for c in shown] if name == "looks" else effects.tint(self._asked(light["key"], effects.parse(shown)))
+        """Puts what was asked in the state of a light, and keeps what it said under `shown`."""
+        state, told = light.get("state"), self.told.get(light["key"])
+        if not state or not told:
+            return
+        state["shown"] = state.get("look")
+        for name in ("look", "looks"):
+            if shown := state.get(name):
+                state[name] = [effects.tint(self._asked(light["key"], effects.parse(c))) for c in shown] if name == "looks" else effects.tint(self._asked(light["key"], effects.parse(shown)))
+        # A light that only knows its colors says a weaker one is a lower brightness.
+        top = max(map(max, told["sent"]))
+        if max(map(max, told["asked"])) == 255 > top and abs(state["level"] - told["level"] * top / 255) < 0.006:
+            state["level"] = told["level"]

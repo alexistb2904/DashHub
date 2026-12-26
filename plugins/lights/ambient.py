@@ -397,6 +397,8 @@ class Ambient:
     async def _light_up(self, light, one, level, fix, exact):
         colors, driver, soft = one["colors"], self.drivers[light["brand"]] if exact else self._driver(light), {**light, "soft": True, "fade": 0}
         try:
+            if exact and getattr(driver, "own_level", False) and not one["count"]:
+                await driver.send(soft, level=1)
             if len(colors) > 1:
                 taken = await driver.paint(soft, colors, level)
             else:

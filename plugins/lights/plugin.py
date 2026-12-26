@@ -456,6 +456,9 @@ class Lifx:
 
 
 class Nanoleaf:
+    # Painting leaves its brightness as it is.
+    own_level = True
+
     # Controllers and connectors, which have no light of their own.
     NOT_PANELS = (1, 12, 16, 19, 20)
 
@@ -1239,6 +1242,8 @@ class OpenRGB:
 
 class Guest:
     """The lights of another DashHub extension, seen as one more brand."""
+
+    own_level = True
 
     def __init__(self, plugin, brand):
         self.plugin, self.brand = plugin, brand

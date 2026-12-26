@@ -98,6 +98,7 @@ def corrected():
     fix = correct.Correction(MINE)
     assert [fix(c) for c in ((255, 255, 255), RED, (255, 180, 120), (0, 0, 255))] == [(255, 230, 210), (230, 0, 16), (255, 160, 90), (0, 0, 255)]
     assert fix((128, 0, 0)) == (115, 0, 8)
+    assert max(abs(a - b) for a, b in zip(fix((255, 1, 1)), (230, 0, 16))) <= 2, "a color next to a corrected one gets nearly all of its correction"
     odd = correct.Correction({"whites": "x", "colors": [None, {"from": 5, "to": "#000000"}, {"from": "#000000", "to": "#ffffff"}], "vivid": "nan", "curve": None})
     assert odd((12, 200, 7)) == (12, 200, 7)
 
@@ -229,6 +230,48 @@ async def driver():
     await plugin.stop()
     assert not strip.is_connected
     lepro.supported = lambda: False
+
+
+async def told():
+    """Colors are corrected once, whatever the light says of them."""
+    class Tinted(Bulbs):
+        # As many brands do, it only says its hue and saturation.
+        async def poll(self, *_):
+            found = await super().poll()
+            for one in found.values():
+                color = lights.effects.parse(one["state"]["look"])
+                one["state"]["look"] = lights.tint(c * 255 / max(1, *color) for c in color)
+            return found
+
+    lamps, strip = Tinted(lamp={}), Tape(strip={"places": [0.25, 0.75], "live": True, "state": {"on": True, "level": 0.25, "look": "#ffffff"}})
+    strip.clean = True
+    plugin = await started(Host(), {"wiz": lamps, "lepro": strip})
+    plugin.config["correction"] = {"profiles": [{**MINE, "least": 40}], "lights": {"lamp": "mine"}}
+    polling = asyncio.create_task(keep_polling(plugin))
+    await plugin.color("lamp", "#ff0000")
+    for _ in range(3):
+        await until(lambda: plugin.lights["lamp"]["state"]["look"] == "#ff0000")
+        await plugin.flash("lamp", "#0000ff", 1)
+        await until(lambda: not plugin.alerts)
+        assert max(abs(a - b) for a, b in zip(lamps.got[-1][1]["color"], (255, 0, 18))) <= 1, lamps.got[-1]
+    plugin.lights["lamp"]["state"]["level"] = 0.1
+    await plugin.color("lamp", "#ffffff")
+    assert min(lamps.got[-1][1]["color"]) > 100, "a color never turns a lamp off"
+
+    # The correction follows the brightness, and a light gray stays in the mode it was corrected for.
+    painted = lambda: [d["paint"] for _, d in strip.got if "paint" in d]
+    await plugin.paint("strip", color="#ffffff")
+    assert painted()[-1] == [(204, 223, 255)] * 2
+    await plugin.set_brightness("strip", 100)
+    assert painted()[-1] == [(255, 255, 255)] * 2 and strip.got[-1][1]["level"] == 1
+    await plugin.set_brightness("strip", 20)
+    await until(lambda: plugin.lights["strip"]["state"]["level"] == 0.2)
+    await plugin.color("strip", "#dcdcdc")
+    assert max(strip.got[-1][1]["color"]) == 254
+    await plugin.color("strip", "#ffffff")
+    assert strip.got[-1][1]["color"] == [255, 255, 255]
+    polling.cancel()
+    await plugin.stop()
 
 
 async def screen():
@@ -436,6 +479,7 @@ async def main():
     corrected()
     places()
     await driver()
+    await told()
     await screen()
     print("lights ambient: ok")
 

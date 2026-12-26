@@ -132,6 +132,10 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 		const next = setLevel(profile, spot.at, n, balance.current);
 		setProfile(walking ? { ...next, least: n } : next);
 	};
+	const mix = (v: string) => {
+		balance.current = null;
+		setProfile(setTo(profile, spot, v));
+	};
 	const hint = !walking ? "" : spot.of === "colors" ? "editor.correct_step_color" : last ? "editor.correct_step_least" : spot.at ? "editor.correct_step_dim" : "editor.correct_step_white";
 	const save = () => {
 		setBusy(true);
@@ -238,13 +242,7 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 									/>
 								</div>
 							)}
-							<Mixer
-								to={to}
-								change={(v) => {
-									balance.current = null;
-									setProfile(setTo(profile, spot, v));
-								}}
-							/>
+							<Mixer to={to} change={mix} />
 						</>
 					)}
 					<div class="ambient-acts">
@@ -253,7 +251,7 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 							{t("editor.correct_before")}
 						</button>
 						{!trial && (
-							<button type="button" class="btn ghost" disabled={to === wanted} onClick={() => setProfile(setTo(profile, spot, wanted))}>
+							<button type="button" class="btn ghost" disabled={to === wanted} onClick={() => mix(wanted)}>
 								{t("editor.correct_reset")}
 							</button>
 						)}
@@ -262,6 +260,7 @@ function Calibrate({ start, lamp, lamps, guide, onSave, onClose }: { start: Prof
 								type="button"
 								class="btn ghost danger"
 								onClick={() => {
+									balance.current = null;
 									pick({ of: "whites", at: 0 });
 									adjust({ [spot.of]: (profile[spot.of] as unknown[]).filter((_, i) => i !== spot.at) });
 								}}>

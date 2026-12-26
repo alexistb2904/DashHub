@@ -368,7 +368,7 @@ class Follow:
         if snap and time.monotonic() - since < REST:
             return snap
         state, playing = light["state"], self.playing.get(light["key"])
-        return {**{k: state.get(k) for k in ("on", "level", "effect", "look", "kelvin", "kept")},
+        return {**{k: state.get(k) for k in ("on", "level", "effect", "look", "kelvin", "kept", "shown")}, "told": dict(self.told.get(light["key"], {})),
                 "playing": {k: playing.get(k) for k in ("effect", "speed", "flow")} if playing else None}
 
     @staticmethod
@@ -382,7 +382,9 @@ class Follow:
             return False
         light = light if full else {**light, "soft": True}
         level = level or full and snap["level"]
-        driver, level = self._driver(light), {"level": level} if level else {}
+        # What the light said it showed is already corrected.
+        driver, level = self.drivers[light["brand"]], {"level": level} if level else {}
+        self.told[key] = dict(snap.get("told") or {})
         if snap.get("playing"):
             if level:
                 await driver.send(light, **level)
@@ -397,7 +399,7 @@ class Follow:
         elif snap.get("kelvin") and light["white"]:
             await driver.send(light, kelvin=snap["kelvin"], **level)
         elif snap.get("look") and light["color"]:
-            await driver.send(light, color=list(effects.parse(snap["look"])), **level)
+            await driver.send(light, color=list(effects.parse(snap.get("shown") or snap["look"])), **level)
         elif level:
             await driver.send(light, **level)
         if full and not snap["on"]:
@@ -428,6 +430,8 @@ class Follow:
     def _settled(self, light):
         """The light without its alert, which would otherwise pass for its own look."""
         snap = self._calm_down(light["key"])
+        if snap:
+            self.told[light["key"]] = dict(snap.get("told") or {})
         return {**light, "state": {**light["state"], **{k: snap[k] for k in ("on", "level", "effect", "look", "kelvin", "kept")}}} if snap else light
 
     async def _alert(self, light, alert, color, times):
