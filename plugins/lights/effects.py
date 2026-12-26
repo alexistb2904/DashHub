@@ -1,3 +1,4 @@
+import colorsys
 import math
 
 STILL = {
@@ -59,3 +60,27 @@ def colors(effect, at, places=(0,)):
         return [palette[(int(turn) + int(p * 3.99)) % len(palette)] for p in places]
     beat, part = int(turn), turn % 1
     return [blend(palette, (noise(beat, i // 2) * (1 - part) + noise(beat + 1, i // 2) * part) * (len(palette) - 1)) for i in range(len(places))]
+
+
+def tint(color):
+    return "#{:02x}{:02x}{:02x}".format(*(max(0, min(255, round(c))) for c in color))
+
+
+def warmth(kelvin):
+    """The color a white of that temperature looks like."""
+    t = max(1000, min(12000, kelvin)) / 100
+    red = 255 if t <= 66 else 329.7 * (t - 60) ** -0.1332
+    green = 99.47 * math.log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -0.0755
+    blue = 255 if t >= 66 else 0 if t <= 19 else 138.52 * math.log(t - 10) - 305.04
+    return tint((red, green, blue))
+
+
+def sample(colors):
+    """Up to six of these colors, enough to draw what the light looks like."""
+    return list(dict.fromkeys(colors[i * len(colors) // 6] for i in range(6))) if colors else []
+
+
+def shade_of(kelvin, hue=0, saturation=0):
+    if kelvin:
+        return {"look": warmth(kelvin), "kelvin": kelvin}
+    return {"look": tint(c * 255 for c in colorsys.hsv_to_rgb((hue or 0) / 360 % 1, (saturation or 0) / 100, 1))}

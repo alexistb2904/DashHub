@@ -24,6 +24,7 @@ spec = importlib.util.spec_from_file_location("lights_plugin", HERE / "plugin.py
 lights = sys.modules["lights_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lights)
 lights.MDNS = False
+lights.lepro.supported = lambda: False
 lights.WAIT = 0.15
 lights.TIMEOUT = aiohttp.ClientTimeout(total=0.4)
 # no interface: every discovery goes to the patched *_SCAN targets only

@@ -20,6 +20,7 @@ lights = sys.modules["lights_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lights)
 follow = sys.modules["lights_plugin.follow"]
 lights.MDNS = False
+lights.lepro.supported = lambda: False
 follow.TICK = 0.02
 follow.QUIET = 0.1
 follow.REST = 0.2
@@ -395,6 +396,7 @@ async def after_the_review():
     assert state("lamp")["look"] == "#00ff00" and not state("desk")["on"], (state("lamp"), state("desk"))
 
 
-asyncio.run(main())
-asyncio.run(after_the_review())
-print("lights follow: ok")
+if __name__ == "__main__":
+    asyncio.run(main())
+    asyncio.run(after_the_review())
+    print("lights follow: ok")

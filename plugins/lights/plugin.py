@@ -19,8 +19,12 @@ from aiohttp import web
 
 from dashhub.api import Plugin, action, button, control, field, slider
 
-from . import effects
+from . import effects, lepro
+from .ambient import FASTEST, RATE, Ambient
+from .correct import MADE_FOR, READY, Correct, Correction
+from .effects import sample, shade_of, tint, warmth
 from .follow import SOURCES, Follow, between
+from .lepro import Lepro
 
 try:
     from dashhub import interfaces
@@ -32,7 +36,7 @@ SCAN_EVERY = 30
 MOST = 64
 TIMEOUT = aiohttp.ClientTimeout(total=3)
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, LookupError, TypeError, AttributeError, struct.error)
-OWN = ["govee", "wiz", "lifx", "nanoleaf", "tapo", "kasa", "yeelight", "twinkly", "openrgb"]
+OWN = ["govee", "wiz", "lifx", "nanoleaf", "tapo", "kasa", "yeelight", "twinkly", "lepro", "openrgb"]
 GUESTS = {"hue": "Philips Hue", "wled": "WLED", "elgato": "Elgato"}
 BRANDS = [*OWN, *GUESTS]
 MODES = [["toggle", "lights.toggle"], ["on", "lights.turn_on"], ["off", "lights.turn_off"]]
@@ -65,7 +69,7 @@ YEELIGHT_SCAN = [("239.255.255.250", 1982)]
 YEELIGHT_PORT = 55443
 TWINKLY_SCAN = [("255.255.255.255", 5555)]
 TWINKLY_PORT = 80
-NAMES = {"govee": "Govee", "wiz": "WiZ", "lifx": "LIFX", "nanoleaf": "Nanoleaf", "tapo": "Tapo", "kasa": "Kasa", "yeelight": "Yeelight", "twinkly": "Twinkly", "openrgb": "OpenRGB", **GUESTS}
+NAMES = {"govee": "Govee", "wiz": "WiZ", "lifx": "LIFX", "nanoleaf": "Nanoleaf", "tapo": "Tapo", "kasa": "Kasa", "yeelight": "Yeelight", "twinkly": "Twinkly", "lepro": "Lepro", "openrgb": "OpenRGB", **GUESTS}
 WIZ_SCENES = {1: "Ocean", 2: "Romance", 3: "Sunset", 4: "Party", 5: "Fireplace", 6: "Cozy", 7: "Forest", 8: "Pastel colors", 9: "Wake-up", 10: "Bedtime",
               11: "Warm white", 12: "Daylight", 13: "Cool white", 14: "Night light", 15: "Focus", 16: "Relax", 17: "True colors", 18: "TV time", 19: "Plant growth",
               20: "Spring", 21: "Summer", 22: "Fall", 23: "Deep dive", 24: "Jungle", 25: "Mojito", 26: "Club", 27: "Christmas", 28: "Halloween", 29: "Candlelight",
@@ -101,30 +105,6 @@ def whole(value):
         return int(value)
     except (TypeError, ValueError):
         return 0
-
-
-def tint(color):
-    return "#{:02x}{:02x}{:02x}".format(*(max(0, min(255, round(c))) for c in color))
-
-
-def warmth(kelvin):
-    """The color a white of that temperature looks like."""
-    t = max(1000, min(12000, kelvin)) / 100
-    red = 255 if t <= 66 else 329.7 * (t - 60) ** -0.1332
-    green = 99.47 * math.log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -0.0755
-    blue = 255 if t >= 66 else 0 if t <= 19 else 138.52 * math.log(t - 10) - 305.04
-    return tint((red, green, blue))
-
-
-def sample(colors):
-    """Up to six of these colors, enough to draw what the light looks like."""
-    return list(dict.fromkeys(colors[i * len(colors) // 6] for i in range(6))) if colors else []
-
-
-def shade_of(kelvin, hue=0, saturation=0):
-    if kelvin:
-        return {"look": warmth(kelvin), "kelvin": kelvin}
-    return {"look": tint(c * 255 for c in colorsys.hsv_to_rgb((hue or 0) / 360 % 1, (saturation or 0) / 100, 1))}
 
 
 def keep_reading_after_unreachable(sock):
@@ -1275,8 +1255,12 @@ class Guest:
             if state:
                 look = {} if "look" in state else shade_of(state.pop("kelvin", 0), state.pop("hue", 0), state.pop("saturation", 0))
                 state = {"on": state["on"], "level": state["level"], "look": state.get("look") or "", **look, "kept": state.get("kept")}
-            out[f"{self.brand}-{lamp}"] = {"name": info["name"], "address": "", "color": info["color"], "white": info["white"], "extra": {"lamp": lamp}, "state": state}
+            out[f"{self.brand}-{lamp}"] = {"name": info["name"], "address": "", "color": info["color"], "white": info["white"], "extra": {"lamp": lamp}, "state": state,
+                                           **({"leds": info["leds"]} if info.get("leds", 0) > 1 else {})}
         return out
+
+    async def paint(self, light, colors, level=None, fade=0, glow=1):
+        await self._there().paint_lamp(light["extra"]["lamp"], colors)
 
     def _there(self):
         if not self.other:
@@ -1290,7 +1274,7 @@ class Guest:
         await self._there().restore_lamp(light["extra"]["lamp"], kept)
 
 
-class Lights(Follow, Plugin):
+class Lights(Correct, Ambient, Follow, Plugin):
     pace = PACE
     bad = BAD
     id = "lights"
@@ -1302,16 +1286,24 @@ class Lights(Follow, Plugin):
     icon = "lightbulb"
     interval = 3
     on_demand = True
-    keywords = ["Govee", "WiZ", "LIFX", "Nanoleaf", "TP-Link Tapo", "Kasa", "Xiaomi Mi", "Yeelight", "Twinkly", "OpenRGB", "RGB", "LED"]
+    keywords = ["Govee", "WiZ", "LIFX", "Nanoleaf", "TP-Link Tapo", "Kasa", "Xiaomi Mi", "Yeelight", "Twinkly", "Lepro", "OpenRGB", "RGB", "LED", "ambilight", "Hue Sync", "Hyperion"]
     settings = [
         field("detected", "lights.detected", kind="devices", url="/p/lights/detected", help="lights.detected_help", rename="lights.rename"),
         field("brands", "lights.brands", kind="multi", default=BRANDS, choices=[
             ["govee", "Govee"], ["wiz", "WiZ"], ["lifx", "LIFX"], ["nanoleaf", "Nanoleaf"], ["tapo", "TP-Link Tapo"], ["kasa", "TP-Link Kasa"],
-            ["yeelight", "Xiaomi Yeelight"], ["twinkly", "Twinkly"], ["openrgb", "OpenRGB"], *([k, v] for k, v in GUESTS.items())], help="lights.brands_help"),
+            ["yeelight", "Xiaomi Yeelight"], ["twinkly", "Twinkly"], ["lepro", "Lepro"], ["openrgb", "OpenRGB"], *([k, v] for k, v in GUESTS.items())], help="lights.brands_help"),
         field("addresses", "lights.addresses", kind="list", help="lights.addresses_help"),
         field("openrgb", "lights.openrgb_address", default="127.0.0.1", help="lights.openrgb_address_help"),
         field("tapo_email", "lights.tapo_email", section="TP-Link Tapo"),
         field("tapo_password", "lights.tapo_password", kind="secret", help="lights.tapo_help"),
+        field("screen_monitor", "lights.screen_monitor", kind="remote", url="/p/lights/monitors", default="", section="lights.screen_section"),
+        field("screen_layout", "lights.screen_layout", kind="ambient", url="/p/lights/surrounding", help="lights.screen_layout_help"),
+        field("screen_rate", "lights.screen_rate", kind="range", default=RATE, min=1, max=FASTEST, step=1, plus="lights.per_second", help="lights.screen_rate_help"),
+        field("screen_bars", "lights.screen_bars", kind="bool", default=True, help="lights.screen_bars_help"),
+        field("screen_smooth", "lights.screen_smooth", kind="range", default=0.1, min=0, max=1, step=0.05, percent=True, help="lights.screen_smooth_help"),
+        field("screen_vivid", "lights.screen_vivid", kind="range", default=1.25, min=0, max=2, step=0.05, percent=True),
+        field("screen_least", "lights.screen_least", kind="range", default=0, min=0, max=0.5, step=0.01, percent=True, help="lights.screen_least_help"),
+        field("correction", "lights.correction", kind="correction", section="lights.correction_section", help="lights.correction_help"),
     ]
     widgets = [
         dict(type="lights.light", label="lights.one_light", icon="lightbulb", w=4, h=4, may=WIDGET_MAY, fields=[
@@ -1334,6 +1326,7 @@ class Lights(Follow, Plugin):
         button("lights.color_action", "drop", "lights.color", light="all", color="#3478f6"),
         button("lights.effect_action", "sparkle", "lights.effect", light="all", effect="rainbow", speed="normal"),
         button("lights.follow_cover", "music", "lights.follow", light="all", source="cover"),
+        button("lights.follow_screen", "monitor", "lights.screen_follow", light="all", mode="toggle", keywords=["ambilight", "hue sync"]),
         button("lights.flash_action", "alert", "lights.flash", light="all", color="#ff3b30", times=3),
         button("lights.profile_action", "layers", "lights.openrgb_profile", keywords=["rgb", "profile", "profil"], section="OpenRGB"),
     ]
@@ -1352,18 +1345,22 @@ class Lights(Follow, Plugin):
         names = await self.storage.get("names", {})
         self.named = names if isinstance(names, dict) else {}
         self.drivers = {"govee": Govee(), "wiz": Wiz(), "lifx": Lifx(), "nanoleaf": Nanoleaf(self), "tapo": Tapo(self), "kasa": Kasa(),
-                        "yeelight": Yeelight(), "twinkly": Twinkly(self), "openrgb": OpenRGB(), **{b: Guest(self, b) for b in GUESTS}}
+                        "yeelight": Yeelight(), "twinkly": Twinkly(self), "lepro": Lepro(), "openrgb": OpenRGB(), **{b: Guest(self, b) for b in GUESTS}}
         self.zc = None
         self.lock = asyncio.Lock()
         self.scanning = False
+        self._ambient_start()
+        self._correct_start()
         self.publish(self._state())
         self._browse()
         await self._follow_start()
 
     async def stop(self):
+        await self._ambient_stop()
         await self._follow_stop()
         for key in list(self.playing):
             self._halt(key)
+        await self.drivers["lepro"].close()
         await self.drivers["openrgb"].close()
         if self.zc:
             await self.browser.async_cancel()
@@ -1423,13 +1420,27 @@ class Lights(Follow, Plugin):
                 return self.t("lights.tapo_refused")
             if tapo.old:
                 return self.t("lights.tapo_old", address=", ".join(sorted(tapo.old)))
+        if self.sight.full:
+            return self.t("lights.screen_slow")
+        if self.drivers["lepro"].looked and (lost := self.lepro_lost()):
+            return self.t("lights.lepro_lost", name=", ".join(lost))
         if self.missing:
             return self.t("lights.isnt_answering", name=", ".join(self.missing))
         return None if self.lights else self.t("lights.no_light_found")
 
+    def lepro_lost(self):
+        """The Lepro strips that went silent, or that something here still uses but nobody hears."""
+        if "lepro" not in self._brands() or not lepro.supported():
+            return []
+        used = {str(p.get("light")) for p in self._layout() if isinstance(p, dict)} | set(self.rules)
+        return [v["name"] for v in self.lights.values() if v["brand"] == "lepro" and not v.get("state")] + \
+            [self.named.get(k) or f"Lepro {k[-4:].upper()}" for k in sorted(used) if k.startswith("lepro-") and k not in self.lights]
+
     def routes(self):
         return [("GET", "lights", self.lights_route), ("GET", "detected", self.detected_route), ("GET", "profiles", self.profiles_route),
-                ("GET", "effects", self.effects_route), ("GET", "zones", self.zones_route), ("GET", "sources", self.sources_route)]
+                ("GET", "effects", self.effects_route), ("GET", "zones", self.zones_route), ("GET", "sources", self.sources_route),
+                ("GET", "monitors", self.monitors_route), ("GET", "surrounding", self.surrounding_route), ("GET", "screen", self.screen_route),
+                ("GET", "corrections", self.corrections_route)]
 
     async def profiles_route(self, _):
         try:
@@ -1457,6 +1468,7 @@ class Lights(Follow, Plugin):
         out = [{"value": "off", "label": self.t("lights.follow_nothing"), "icon": "stop"}, {"value": "cover", "label": self.t("lights.follow_cover_short"), "icon": "music"}]
         if any(m.get("live") for m in members):
             out.append({"value": "music", "label": self.t("lights.follow_music"), "icon": "speaker"})
+        out.append({"value": "screen", "label": self.t("lights.follow_screen_short"), "icon": "monitor"})
         ready = {"path": "system.cpu", "label": self.t("lights.cpu_load"), "low": 0, "high": 100}, {"path": "system.gpu", "label": self.t("lights.gpu_load"), "low": 0, "high": 100}
         current = self._rule(light)
         if current and current["source"] == "value" and current["path"] not in {r["path"] for r in ready}:
@@ -1464,6 +1476,30 @@ class Lights(Follow, Plugin):
         out += [{"value": f"value:{r['path']}", "label": r["label"], "icon": "chart", "look": ["#34c759", "#ffd60a", "#ff3b30"] if "from" not in r else [r["from"], r["to"]],
                  "params": {"source": "value", **{k: r[k] for k in ("path", "low", "high", "from", "to", "gauge") if k in r}}} for r in ready]
         return web.json_response(out)
+
+    async def monitors_route(self, request):
+        out = [{"value": "", "label": self.t("lights.main_screen")}]
+        try:
+            out += [{"value": str(m["monitor"]), "label": self.t("lights.screen_n", n=m["monitor"]), "sub": f"{m['width']} × {m['height']}"} for m in await self.sight.monitors()]
+        except Exception:
+            await self.sight.close()
+        return web.json_response(out)
+
+    async def surrounding_route(self, request):
+        """The lights that can go around the screen, with how many LEDs each one has."""
+        out = [{"value": k, "label": v["name"], "group": NAMES[v["brand"]], "icon": "lightbulb", "leds": self._leds(v)} for k, v in self.lights.items() if v["color"]]
+        return web.json_response(sorted(out, key=lambda i: (-i["leds"], i["label"])))
+
+    async def corrections_route(self, request):
+        """The color profiles that come ready made, and the lights that can have one."""
+        lights = [{"value": k, "label": v["name"], "leds": self._leds(v), "own": MADE_FOR.get(v["brand"], ""), "on": bool((v.get("state") or {}).get("on"))} for k, v in self.lights.items() if v["color"]]
+        return web.json_response({"ready": READY, "lights": sorted(lights, key=lambda i: i["label"])})
+
+    async def screen_route(self, request):
+        # It shows what is on the screen, however small.
+        if request.get("role") != "admin":
+            return web.json_response({"error": "forbidden"}, status=403)
+        return web.json_response(self.ambient_view())
 
     async def effects_route(self, request):
         light = request.query.get("light") or "all"
@@ -1484,11 +1520,16 @@ class Lights(Follow, Plugin):
         if request.query.get("refresh") and not self.scanning and interfaces and interfaces.refresh_allowed(self, request):
             self.scanning = True
             try:
-                for brand in ("govee", "wiz", "lifx", "tapo", "kasa", "yeelight", "twinkly"):
+                for brand in ("govee", "wiz", "lifx", "tapo", "kasa", "yeelight", "twinkly", "lepro"):
                     self.drivers[brand].scanned = -math.inf
                 self.found = dict.fromkeys(self.found)
                 with contextlib.suppress(asyncio.TimeoutError):
                     self.publish(await asyncio.wait_for(self.poll(), 6))
+                    # Bluetooth is heard, then read, away from the poll.
+                    for _ in range(2):
+                        if pending := self.drivers["lepro"].pending():
+                            await asyncio.wait(pending, timeout=7)
+                            self.publish(await asyncio.wait_for(self.poll(), 6))
             finally:
                 self.scanning = False
         nets = await asyncio.to_thread(networks)
@@ -1498,7 +1539,7 @@ class Lights(Follow, Plugin):
                 continue
             host = host_port(v["address"], 0)[0]
             devices.append({"id": k, "label": v["name"], "detail": " ".join(x for x in (NAMES[v["brand"]], v.get("model")) if x),
-                            "icon": "lightbulb", "address": v["address"], "via": reached_through(host, nets),
+                            "icon": "lightbulb", "address": v["address"], "via": "Bluetooth" if v["brand"] == "lepro" else reached_through(host, nets),
                             "online": bool(v.get("state")), "own_name": v["own_name"]})
         shown = {d["address"] for d in devices} | {host_port(d["address"], 0)[0] for d in devices}
         for a in self._typed():
@@ -1529,13 +1570,14 @@ class Lights(Follow, Plugin):
             if isinstance(found, dict):
                 for k, light in found.items():
                     self.lights[k] = {**light, "brand": b, "key": k, "own_name": light["name"], "name": self.named.get(k) or light["name"]}
+                    self._as_asked(self.lights[k])
         self.lights = {k: v for k, v in self.lights.items() if v["brand"] in brands and (v["brand"] not in GUESTS or v.get("state") or self.drivers[v["brand"]].other)}
         for k, light in self.lights.items():
             s = light.get("state") or {}
             if s.get("on") and s.get("look") and not s.get("effect") and k not in self.playing and k not in self.held and k not in self.alerts:
                 self.before[k] = self._snapshot(light)
         answered = {v["address"] for v in self.lights.values() if v.get("state")} | set(self.drivers["nanoleaf"].waiting)
-        self.missing = [v["name"] for v in self.lights.values() if not v.get("state") and v["brand"] not in GUESTS] + \
+        self.missing = [v["name"] for v in self.lights.values() if not v.get("state") and v["brand"] not in GUESTS and v["brand"] != "lepro"] + \
             [a for a in sorted(typed) if a not in answered and host_port(a, 0)[0] not in answered]
         return self._state()
 
@@ -1564,6 +1606,8 @@ class Lights(Follow, Plugin):
             playing[g] = shared[0] if shared and all(p == shared[0] for p in shared) else {}
             follows = [following[k] for k in members]
             following[g] = follows[0] if follows and all(f == follows[0] for f in follows) else {}
+            if self._screened(g):
+                following[g] = {**following[g], "screen": True}
         return {"connected": any(light.get("state") for light in self.lights.values()), "on": on, "brightness": level, "names": names, "brands": brands,
                 "colors": colors, "whites": whites, "looks": looks, "playing": playing, "following": following, "groups": groups, "profile": self.profile}
 
@@ -1610,14 +1654,11 @@ class Lights(Follow, Plugin):
             try:
                 await call(target)
             except BAD as e:
-                raise ConnectionError(self.t("lights.isnt_answering", name=target["name"])) from e
+                raise ConnectionError(self.t("lights.lepro_lost" if target["brand"] == "lepro" else "lights.isnt_answering", name=target["name"])) from e
 
         failed = [e for e in await asyncio.gather(*(one(t) for t in targets), return_exceptions=True) if e]
         if failed and len(failed) == len(targets):
             raise failed[0]
-
-    def _driver(self, target):
-        return self.drivers[target["brand"]]
 
     async def _chosen(self, light, usable=None, refusal=""):
         """The lights an order by hand changes, now free of what they were following."""
@@ -1672,7 +1713,7 @@ class Lights(Follow, Plugin):
                 if not state:
                     raise ConnectionError
                 if fast:
-                    await self.drivers[brand].paint(light, effects.colors(playing["effect"], at, light.get("places") or [0]), playing["level"])
+                    await self._driver(light).paint(light, effects.colors(playing["effect"], at, light.get("places") or [0]), playing["level"])
                 else:
                     colors = effects.colors(playing["effect"], at, light.get("places") or [0])
                     if colors != last:
@@ -1736,7 +1777,7 @@ class Lights(Follow, Plugin):
                 return await self._restore(key, {**flashed, "level": level, "on": True}, True)
             if playing and target.get("live"):
                 playing["level"] = level
-            elif key not in self.dancing:
+            elif key not in self.dancing and (key not in self.filming or target.get("leds")):
                 await self._driver(target).send({**target, "fade": round(max(0.0, min(10.0, float(fade or 0))) * 1000)}, level=level)
 
         await self._each(self._targets(light), dim)
@@ -1783,7 +1824,7 @@ class Lights(Follow, Plugin):
                 old = target["state"].get("kept")
                 old = old.get("colors") if isinstance(old, dict) else old
                 plain = effects.parse(target["state"].get("look") or "#000000")
-                base = [tuple(c[:3]) for c in old] if old and target["brand"] != "lifx" and len(old) == len(places) else [plain] * len(places)
+                base = [self._asked(target["key"], c) for c in old] if old and target["brand"] != "lifx" and len(old) == len(places) else [plain] * len(places)
                 colors = [c if i in picked else base[i] for i, c in enumerate(colors)]
             await self._driver(target).paint(target, colors, target["state"]["level"] or 1, fade)
 
@@ -1796,9 +1837,9 @@ class Lights(Follow, Plugin):
         targets = await self._chosen(light, lambda t: t["white"], "lights.no_white_temperature")
         await self._each(targets, lambda t: self._set(t, fade, kelvin=round(float(kelvin or 2700))))
 
-    @action("follow", "lights.follow_action", icon="music", active="lights.following.{light}.{source}", keywords=["ambilight", "cover", "pochette"], fields=[
+    @action("follow", "lights.follow_action", icon="music", active="lights.following.{light}.{source}", keywords=["ambilight", "hue sync", "cover", "pochette", "screen"], fields=[
         LIGHT, field("source", "lights.follow_what", kind="select", default="cover", choices=[
-            ["cover", "lights.follow_cover_short"], ["music", "lights.follow_music"], ["value", "lights.follow_value"], ["off", "lights.follow_nothing"]], help="lights.follow_help"),
+            ["cover", "lights.follow_cover_short"], ["music", "lights.follow_music"], ["screen", "lights.follow_screen_short"], ["value", "lights.follow_value"], ["off", "lights.follow_nothing"]], help="lights.follow_help"),
         field("path", "lights.value", kind="path", when="source=value"),
         field("low", "lights.value_low", kind="number", default=0, when="source=value"), field("high", "lights.value_high", kind="number", default=100, when="source=value"),
         field("from", "lights.color_low", kind="bgcolor", default="#34c759", when="source=value"), field("to", "lights.color_high", kind="bgcolor", default="#ff3b30", when="source=value"),
@@ -1822,10 +1863,74 @@ class Lights(Follow, Plugin):
             if not str(path or "").strip() or low == high:
                 raise ValueError(self.t("lights.pick_a_value"))
             rule.update(path=str(path).strip(), low=low, high=high, gauge=bool(gauge), **{k: tint(self._color(colors.get(k) or d)) for k, d in (("from", "#34c759"), ("to", "#ff3b30"))})
+        elif source == "screen":
+            if light not in self.lights and self._layout() and not any(self._surrounds(m["key"]) for m in self._members(light)):
+                raise ValueError(self.t("lights.screen_none_placed"))
+            await self._see()
+            self.drafts = {}
         elif not (player := getattr(self.host, "plugins", {}).get("media")) or not self.host.enabled(player):
             raise ValueError(self.t("lights.needs_media", name=player.t(player.name) if player else "Media"))
         await self._follow_rule(light, rule)
         self.publish(self._state())
+
+    def _screened(self, light):
+        """Whether a light follows the screen, or at least one of a group."""
+        return self.rules.get(light, {}).get("source") == "screen" or any((self._rule(m["key"]) or {}).get("source") == "screen" for m in self._members(light))
+
+    @action("screen_follow", "lights.follow_screen", icon="monitor", active="lights.following.{light}.screen", keywords=["ambilight", "hue sync", "screen", "monitor"], fields=[
+        LIGHT, field("mode", "lights.what_to_do", kind="select", default="toggle", choices=[["toggle", "lights.screen_toggle"], ["on", "lights.screen_section"], ["off", "lights.screen_stop"]]),
+    ])
+    async def screen_follow(self, light="all", mode="toggle"):
+        light = light or "all"
+        if mode == "on" or mode != "off" and not self._screened(light):
+            return await self.follow(light, "screen")
+        for key in [k for k, rule in self.rules.items() if rule["source"] == "screen" and light in self._chain(k)]:
+            await self._follow_rule(key, None)
+        if self._screened(light):
+            return await self.follow(light, "off")
+        self.publish(self._state())
+
+    async def _see(self):
+        try:
+            await self.sight.look(self._monitor(), self._margins())
+        except Exception as e:
+            print(f"lights: can't read the screen: {type(e).__name__}: {e}", flush=True)
+            raise ValueError(self.t("lights.screen_unreadable")) from e
+        finally:
+            if not self.film:
+                await self.sight.close()
+
+    @action("screen_test", "lights.screen_section", icon="play", hidden=True, fields=[field("on", "lights.turn_on", kind="bool", default=True)])
+    async def screen_test(self, on=True):
+        if not on:
+            self.testing = None
+        elif not any(v.get("state") and v["state"]["on"] and v["color"] and (self._surrounds(k) or not self._layout()) for k, v in self.lights.items()):
+            raise ValueError(self.t("lights.screen_turn_on"))
+        else:
+            self.testing, self.drafts, self.patience = time.monotonic(), {}, time.monotonic() + 8
+            for one in self.filming.values():
+                one["count"] = 0
+        self._wake()
+        await self._tick()
+        self.publish(self._state())
+
+    @action("screen_paint", "lights.screen_layout", icon="palette", hidden=True, fields=[LIGHT, field("colors", "lights.screen_layout", kind="list")])
+    async def screen_paint(self, light="", colors=()):
+        target = self._light(light)
+        if colors and not target["state"]["on"]:
+            raise ValueError(self.t("lights.screen_turn_on"))
+        await self.draft(target, colors)
+
+    @action("try_color", "lights.correction", icon="palette", hidden=True, fields=[LIGHT, field("color", "lights.color", kind="bgcolor"), field("profile", "lights.correction", default=None)])
+    async def try_color(self, light="", color="", profile=None):
+        """Shows one color on a light as it is, or as a profile being edited corrects it. No color gives the light back."""
+        target = self._light(light)
+        if color and not target["state"]["on"]:
+            raise ValueError(self.t("lights.screen_turn_on"))
+        shade = self._color(color) if color else None
+        if shade and isinstance(profile, dict):
+            shade = Correction(profile)(shade)
+        await self.draft(target, [tint(shade)] * self._leds(target) if shade else [], exact=True)
 
     @action("flash", "lights.flash_action", icon="alert", keywords=["alert", "alerte", "blink"], fields=[
         LIGHT, field("color", "lights.color", kind="bgcolor", default="#ff3b30"), field("times", "lights.times", kind="number", default=3, min=1, max=10, help="lights.flash_help"),

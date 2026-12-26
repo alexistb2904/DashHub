@@ -195,7 +195,7 @@ const GROUPS: Group[] = [
 						["Chat and calls", "Discord, Slack, Microsoft Teams, Zoom, Google Meet"],
 						["Work", "Mail, calendars, reminders, notes, GitHub, Trello, slide shows"],
 						["AI agents", "Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and [others](#agents)"],
-						["Home", "Home Assistant, Google Home, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, WLED, OpenRGB, 3D printers"],
+						["Home", "Home Assistant, Google Home, Philips Hue, Elgato lights, Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro, WLED, OpenRGB, 3D printers"],
 						["Games", "Steam, Epic Games, GOG, Xbox, live stats from CS2, Dota 2 and LoL, Minecraft servers"],
 						["Films and series", "Plex, Jellyfin, Kodi"],
 						["Your PC", "Apps, power, volume, clipboard, notifications, batteries, temperatures"],

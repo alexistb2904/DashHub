@@ -4,6 +4,7 @@ import importlib
 import json
 import random
 import re
+import socket
 import time
 
 import aiohttp
@@ -28,6 +29,7 @@ BIG = 512 * 1024
 FRAME = 500  # An ESP8266 refuses a WebSocket message over 528 bytes, and WLED does not join split ones.
 MOST_LIGHTS, MOST_PRESETS, MOST_SEGMENTS = 32, 60, 32
 DOTS = 32
+LEDS_A_PACKET = 480
 ALL = "all"
 
 MODES = [["toggle", "wled.toggle"], ["on", "wled.turn_on"], ["off", "wled.turn_off"]]
@@ -207,7 +209,8 @@ class Wled(Plugin):
         self.missing = []
         self.scenes = {}
         self.jobs = set()
-        self.zc = self.browser = self.idle = self.pending = None
+        self.zc = self.browser = self.idle = self.pending = self.udp = None
+        self.places = {}
         self.scanning = False
         self.lock = asyncio.Lock()
         known = await self.storage.get("known", {})
@@ -222,6 +225,9 @@ class Wled(Plugin):
         if self.pending:
             self.pending.cancel()
             self.pending = None
+        if self.udp:
+            self.udp.close()
+            self.udp = None
         await self._sleep()
 
     async def configure(self):
@@ -939,7 +945,7 @@ class Wled(Plugin):
         out = {}
         for d in self.devices.values():
             s = self._light(d)
-            out[d.key] = {"name": d.name, "color": bool(s.get("colors")), "white": bool(s.get("whites")), "state": {
+            out[d.key] = {"name": d.name, "color": bool(s.get("colors")), "white": bool(s.get("whites")), "leds": 0 if d.matrix else whole(((d.info or {}).get("leds") or {}).get("count"), 0, 99999), "state": {
                 "on": s["on"], "level": s["brightness"], "look": next(iter(s["look"]), ""),
                 "kept": [{k: part[k] for k in ("id", "on", "bri", "fx", "sx", "ix", "pal", "col", "cct") if k in part} for part in d.segments],
             } if s["online"] else None}
@@ -960,6 +966,21 @@ class Wled(Plugin):
             await self.white(lamp, kelvin)
         if color is not None or kelvin is None or level is not None:
             await self._each(lamp, body)
+
+    async def paint_lamp(self, lamp, colors):
+        """Shows a color per LED for two seconds, then the light goes back to its own look unless more follow."""
+        d = self.devices[lamp]
+        host = str(d.address).partition(":")[0]
+        port = whole((d.info or {}).get("udpport"), 1, 65535, 21324)
+        ip, until = self.places.get(host, ("", 0))
+        if time.monotonic() > until:
+            ip = (await asyncio.get_running_loop().getaddrinfo(host, port, family=socket.AF_INET, type=socket.SOCK_DGRAM))[0][4][0]
+            self.places[host] = ip, time.monotonic() + 60
+        if not self.udp:
+            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.udp.setblocking(False)
+        for first in range(0, len(colors), LEDS_A_PACKET):
+            self.udp.sendto(bytes([4, 2, first >> 8, first & 255, *(c for color in colors[first:first + LEDS_A_PACKET] for c in color)]), (ip, port))
 
     async def restore_lamp(self, lamp, kept):
         await self._each(lamp, lambda d: {"on": True, "seg": kept})

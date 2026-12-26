@@ -13,7 +13,7 @@ QUIET = 8
 STEPS = 24
 GLIDE = 800
 REST = 5
-SOURCES = ("cover", "music", "value")
+SOURCES = ("cover", "music", "value", "screen")
 DANCE = [(255, 45, 85), (175, 82, 222), (52, 120, 246), (50, 211, 230)]
 PALE = (255, 236, 214)
 
@@ -58,6 +58,7 @@ class Follow:
     async def _follow_start(self):
         self.held, self.alerts, self.dancing, self.resting, self.lately = {}, {}, {}, {}, {}
         self.follower = self.dancer = None
+        self.busy = {}
         self.cover, self.palette, self.tries = None, [], 0
         self.heard, self.fed = -QUIET, {}
         rules = await self.storage.get("follow", {})
@@ -65,7 +66,7 @@ class Follow:
         self._wake()
 
     async def _follow_stop(self):
-        tasks = [t for t in (self.follower, self.dancer, *(a["task"] for a in self.alerts.values())) if t]
+        tasks = [t for t in (self.follower, self.dancer, *self.busy.values(), *(a["task"] for a in self.alerts.values())) if t]
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -88,7 +89,7 @@ class Follow:
         if alert:
             await self._restore(key, {**snap, "level": alert["snap"]["level"], "on": alert["snap"]["on"]}, True)
         elif snap:
-            await self._restore(key, snap)
+            await self._restore(key, snap, level=await self._dimmed(light, held))
 
     # ---- Who follows what: the closest choice wins ----
 
@@ -97,8 +98,14 @@ class Follow:
         return list(dict.fromkeys([light, *([f"all-{brand}"] if brand else []), "all"]))
 
     def _rule(self, light):
-        rule = next((self.rules[k] for k in self._chain(light) if k in self.rules), None)
-        return rule if rule and rule["source"] in SOURCES else None
+        by = next((k for k in self._chain(light) if k in self.rules), None)
+        rule = self.rules.get(by)
+        if not rule or rule["source"] not in SOURCES:
+            return None
+        # Once lights are placed around the screen, a group that follows it means only those.
+        if rule["source"] == "screen" and by != light and light in self.lights and self._layout() and not self._surrounds(light):
+            return None
+        return rule
 
     def _ruled(self):
         return [r for r in self.rules.values() if r["source"] in SOURCES]
@@ -134,15 +141,29 @@ class Follow:
         if any(k in self.rules and self.rules[k]["source"] in SOURCES for k in self._chain(light)[1:]):
             self.rules[light] = {"source": "none"}
         for t in free:
-            self.held.pop(t["key"], None)
+            held = self.held.pop(t["key"], None)
             self.lately.pop(t["key"], None)
             self.dancing.pop(t["key"], None)
+            self.filming.pop(t["key"], None)
+            if task := self.busy.pop(t["key"], None):
+                task.cancel()
+            if level := await self._dimmed(t, held):
+                with contextlib.suppress(*self.bad):
+                    await self._driver(t).send({**t, "soft": True}, level=level)
+                t["state"]["level"] = level
         await self.storage.set("follow", self.rules)
         self._wake()
         return free
 
+    async def _dimmed(self, light, held):
+        """The brightness a light goes back to once DashHub no longer sets it. None when it was left alone."""
+        if held and (task := held.get("filmed")):
+            # Its last color must not land after what follows.
+            await asyncio.wait({task}, timeout=2)
+        return held["level"] if held and (held.get("filmed") or light["brand"] == "lepro") else None
+
     def _wake(self):
-        follows = bool(self._ruled() or self.held)
+        follows = bool(self._ruled() or self.held or self.testing is not None or self.drafts)
         # An effect keeps the lights read too: one turned off elsewhere has to stop it.
         self.always = follows or any(p.get("task") for p in self.playing.values())
         if follows and not self.follower:
@@ -154,14 +175,14 @@ class Follow:
         return bool(getattr(self, "playing", None) or getattr(self, "held", None) or getattr(self, "rules", None) and self._ruled())
 
     def watching(self):
-        words = {w for r in self._ruled() for w in (str(r.get("path") or "").split(".") if r["source"] == "value" else ["media"])}
+        words = {w for r in self._ruled() for w in (str(r.get("path") or "").split(".") if r["source"] == "value" else ["media"] if r["source"] != "screen" else [])}
         return tuple(sorted(w for w in words if w))
 
     # ---- The loop ----
 
     async def _keep_following(self):
         told = False
-        while self._ruled() or self.held:
+        while self._ruled() or self.held or self.testing is not None or self.drafts:
             try:
                 await self._feed()
                 await self._look_at_cover()
@@ -228,15 +249,21 @@ class Follow:
             if rule.get("gauge") and len(places) > 1:
                 return [between(first, last, p) if p <= part else (0, 0, 0) for p in places]
             return [between(first, last, part)]
-        if not self._media() or rule["source"] == "music" and not light.get("live"):
+        if rule["source"] == "screen" or not self._media() or rule["source"] == "music" and not light.get("live"):
             return None
         return spread(self.palette, places) if self.palette else None
 
     async def _tick(self):
-        jobs, dancing = [], {}
+        self._expire()
+        jobs, dancing, filming = {}, {}, []
         for key, light in list(self.lights.items()):
             state, held = light.get("state"), self.held.get(key)
             if not state or key in self.alerts or not state["on"] or time.monotonic() < self.resting.get(key, 0):
+                continue
+            if light["color"] and self._filmed(key):
+                if not held:
+                    self._hold(light)
+                filming.append(key)
                 continue
             rule = self._rule(key)
             if rule and rule["source"] == "music" and light.get("live") and self._media():
@@ -244,28 +271,40 @@ class Follow:
                     self._hold(light)
                 dancing[key] = True
                 continue
+            if key in self.busy and not self.busy[key].done():
+                continue
             wish = self._wish(light, rule)
             if wish is None:
                 # Between two tracks, a light that already follows keeps its color.
                 if held and not (rule and rule["source"] != "value" and self._media()):
-                    jobs.append(self._give_back(key))
+                    jobs[key] = self._give_back(key)
             elif not held or wish != held["wish"] and time.monotonic() - held["at"] >= self.pace.get(light["brand"], 1):
-                jobs.append(self._show(light, wish))
+                jobs[key] = self._show(light, wish)
         self.dancing = dancing
+        self._film(filming)
         if dancing and (not self.dancer or self.dancer.done()):
             self.dancer = asyncio.create_task(self._dance())
         elif not dancing and self.dancer:
             self.dancer.cancel()
             self.dancer = None
-        for e in await asyncio.gather(*jobs, return_exceptions=True):
-            if isinstance(e, Exception) and not isinstance(e, self.bad):
-                raise e
+        if jobs:
+            started = {key: asyncio.create_task(self._quietly(job)) for key, job in jobs.items()}
+            self.busy.update(started)
+            # A light that takes long to answer goes on alone, the others don't wait for it.
+            for task in (await asyncio.wait(started.values(), timeout=1))[0]:
+                if not task.cancelled():
+                    task.result()
         return bool(jobs)
+
+    async def _quietly(self, job):
+        with contextlib.suppress(*self.bad):
+            await job
 
     def _rest(self, key):
         """A light just turned off may still read as on for a moment: following must not light it again."""
         self.resting[key] = time.monotonic() + REST
         self.dancing.pop(key, None)
+        self.filming.pop(key, None)
 
     def _hold(self, light):
         key = light["key"]
@@ -286,10 +325,13 @@ class Follow:
             await self._driver(light).halt(light)
 
     async def _give_back(self, key):
-        snap = self.held[key]["snap"]
-        if await self._restore(key, snap):
+        held = self.held[key]
+        snap, light = held["snap"], self.lights.get(key)
+        if light and await self._restore(key, snap, level=await self._dimmed(light, held)):
             self.held.pop(key, None)
             self.lately[key] = (time.monotonic(), snap)
+            if key in self.filming:
+                self.filming[key]["sent"] = None
 
     async def _paint(self, light, colors, level=None, fade=0):
         # Soft: a light turned off elsewhere a moment ago must not be lit again.
@@ -333,13 +375,14 @@ class Follow:
     def _playing_flow(snap):
         return bool((snap.get("playing") or {}).get("flow"))
 
-    async def _restore(self, key, snap, full=False):
-        """Puts a light back as `snap` found it. `full` also puts back its brightness, and turns it off again."""
+    async def _restore(self, key, snap, full=False, level=None):
+        """Puts a light back as `snap` found it, at `level` when given. `full` also puts back its brightness, and turns it off again."""
         light = self.lights.get(key)
         if not light or not light.get("state"):
             return False
         light = light if full else {**light, "soft": True}
-        driver, level = self._driver(light), {"level": snap["level"]} if full and snap["level"] else {}
+        level = level or full and snap["level"]
+        driver, level = self._driver(light), {"level": level} if level else {}
         if snap.get("playing"):
             if level:
                 await driver.send(light, **level)

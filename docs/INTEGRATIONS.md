@@ -17,7 +17,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Stream alerts:** a follow, a sub, bits, a raid or a tip shows as a banner on every screen, and a widget keeps the list. They come from Twitch, Kick or your Streamlabs account, and you pick which kinds get a banner.
 - **Twitch, Kick and YouTube:** a live card with the viewers of the last hour, and the chat on screen, where you can write, delete a message, time someone out or ban them. Keys change the title, and on Twitch add stream markers, clips, polls, raids, ads and chat modes.
 - **Spotify:** like the current song, start a playlist, shuffle, repeat, volume, move playback to another device, and a player that follows your account even when the music plays on a phone or a speaker.
-- **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, the history of a sensor, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Sonos speakers get a player, the volume of each room and grouping. Philips Hue, Elgato, Govee, WiZ, LIFX and Nanoleaf lights too, WLED strips with their presets and effects, and the RGB lighting of your PC through OpenRGB.
+- **Lights and home:** Home Assistant devices of any kind with their own controls, a view of the whole home with its rooms and what needs a look, cards for lights, blinds, sensors, scenes, a TV remote, the alarm and power use, the history of a sensor, thermostats, cameras, speakers, to-do lists and banners sent by your automations. Google Home gets the same cards, with Google speakers and Nest thermostats. Sonos speakers get a player, the volume of each room and grouping. Philips Hue, Elgato, Govee, WiZ, LIFX and Nanoleaf lights too, Lepro strips over Bluetooth, WLED strips with their presets and effects, and the RGB lighting of your PC through OpenRGB. The lights can also follow the colors of your screen.
 - **TVs, boxes and amplifiers:** one remote for Android TV, LG, Samsung, Apple TV, Roku, Denon, Marantz and Yamaha, plus anything that has an infrared remote. See [Universal remote](#universal-remote).
 - **Music and shows:** faders, pads and a piano for anything that speaks [MIDI](#midi) or [OSC](#osc), and your controller's own buttons to drive DashHub.
 - **Another computer or a TV:** a keyboard and a trackpad over Bluetooth, through an Android phone. See [Bluetooth keyboard and mouse](#bluetooth-keyboard-and-mouse).
@@ -386,14 +386,15 @@ Google doesn't tell DashHub the state of these devices, so the tiles show the la
 
 Neither needs anything plugged into the PC.
 
-## Lights: Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly and OpenRGB
+## Lights: Govee, WiZ, LIFX, Nanoleaf, Tapo, Kasa, Yeelight, Twinkly, Lepro and OpenRGB
 
-The **Lights** extension drives these brands on your local network. Only Tapo asks for an account. Each light gets on and off, a brightness slider, color and white temperature when it has them.
+The **Lights** extension drives these brands on your local network, and Lepro over Bluetooth. Only Tapo asks for an account. Each light gets on and off, a brightness slider, color and white temperature when it has them.
 
 - **Govee:** turn on **LAN Control** for each light in the Govee Home app. Lights without it can't be reached this way.
 - **WiZ**, **LIFX**, **TP-Link Kasa** and **Twinkly** are found by themselves.
 - **TP-Link Tapo:** enter the email and password of your Tapo app in the settings of the extension. The lights check them on your own network, nothing goes to the internet. If the status line says that a light doesn't accept other apps, update it in the Tapo app and turn on **Third-Party Compatibility**.
 - **Xiaomi Yeelight:** turn on **LAN Control** for each light in the Yeelight app. Xiaomi lights that only work with the Mi Home app can't be reached.
+- **Lepro strips:** the PC needs Bluetooth and has to be near the strip. Close the Lepro app first, because the strip only takes one connection at a time. It then shows up by itself after a few seconds, without an account. There is nothing to pair, in Windows or on the strip: don't hold its button to reset it, that would likely remove it from the Lepro app. If DashHub can't hear a strip you already use, it says so in the settings and keeps looking every minute. Only the S1-5 has been tested, already set up in the Lepro app. Lepro strips don't work with DashHub on macOS, and a future update of the strip could stop DashHub from reaching it.
 - **Nanoleaf:** when the status line asks, hold the power button of the panels for 5 to 7 seconds, until they flash. DashHub keeps the key it gets and never asks again.
 - **OpenRGB:** turn on the SDK server in OpenRGB (**SDK Server → Start Server**). Each device (keyboard, mouse, RAM…) shows up as one light. To switch profiles, save them in OpenRGB, then add the **OpenRGB profiles** widget, or give a button the action **Load an OpenRGB profile**. If OpenRGB runs on another computer, enter its address in the settings.
 
@@ -416,10 +417,46 @@ Press the name of a light in a widget to see everything it can do.
 Open a light, then **Follow**. You can also use the action **Make a light follow the music or a value** on a button or in an automation.
 
 - **The cover of the song:** the light takes the colors of the cover, then gets its look back when the music stops.
-- **The rhythm of the music:** for OpenRGB devices that have a Direct mode.
+- **The rhythm of the music:** for Lepro strips and OpenRGB devices that have a Direct mode.
+- **The colors of the screen:** see below.
 - **A value of DashHub:** the light goes from one color to another, for example from green to red as the processor heats up. On a keyboard or a strip, it can fill up like a gauge.
 
 You can choose this for one light, for a brand or for all of them. The closest choice wins: a light with its own choice ignores the one made for all the lights. A light that is off stays off.
+
+### Make the lights follow the screen
+
+Each light takes the colors of the part of the screen it sits next to. Set it up once in **Editor → Extensions → Lights**, under **Follow the screen**:
+
+1. Pick the **Screen**, then press **Add a light** under **Lights around the screen**. A strip shows up as a row of LEDs, a bulb as a single one.
+2. Pick a side, such as **Top**, then press or drag over the LEDs that are on it. The real strip shows the same colors, so you can see where each LED is. It keeps them until you press **Turn preview off** or leave the settings. **Behind or in front** gives the average color of the whole screen, and **Dark** leaves the LEDs off.
+3. Check the drawing. DashHub works out which way the strip runs from its corners, and how far it goes when it stops halfway along a side. Pull the round handles to correct where it stops, or press the name of a section to reverse it.
+4. Press **Play the test**. A moving picture fills the screen and the lights follow it.
+5. Press **Follow the screen**.
+
+The action **Lights follow the screen** starts it, stops it, or switches between the two, for all the lights or only one. Put it on a button, which stays lit while the lights follow, or use it in an automation.
+
+The other settings:
+
+- **Updates per second:** 15 suits a Lepro strip, 25 is the most. Bulbs stay slower, each brand has its own limit.
+- **Smoothness** and **Color intensity**.
+- **Minimum brightness:** at very low power, the white of some strips turns red. Raise this until dark scenes keep their color. The lights then never go fully dark, except the LEDs you marked **Dark**.
+- **Pixels to ignore at each edge**, for a taskbar or a border that shouldn't count.
+- **Ignore the black bars of films**.
+
+Games in borderless or windowed fullscreen work. A game in exclusive fullscreen or a protected video such as Netflix can come out black. On Windows, the graphics card does nearly all the work. Windows only lets four programs capture the screen that way at once, so if recording apps take every place, DashHub says so and uses a slower way until one is free.
+
+### Correct the colors of a light
+
+Two lights rarely show the same white, and some strips turn red when they are dim. A color profile corrects what DashHub sends to a light, whether you pick a color, play an effect or follow the screen. In **Editor → Extensions → Lights**, under **Color correction**, press **Calibrate** next to a light:
+
+1. The light shows white. Hold a white sheet of paper near it and move **Red**, **Green** and **Blue** until you see no tint. **Without correction** shows the color as it was, to compare.
+2. Do the same with two dimmer whites, then look for the dimmest one the light can show.
+3. Match red, green and blue with the square on the screen.
+4. Give the profile a name and save it. The light uses it at once.
+
+The last window is also the advanced mode, which **Edit profile** opens later. **Color** adds any color you want to get right, **Try a color** shows what the whole profile makes of one, and the settings below change the dimmest white, how far the correction of the whites reaches, the saturation and the contrast.
+
+One profile can serve several lights: pick it in the list under each one. **Lepro S1-5** comes ready made, measured with a camera on one strip, and Lepro strips use it unless you choose something else. Whites chosen by temperature and the effects built into a light are not corrected.
 
 ### Be warned by a light
 
@@ -427,7 +464,7 @@ Create an automation, choose when it runs (a doorbell, a download that ends, a t
 
 ### Color part of a light
 
-The action **Paint a gradient** colors OpenRGB devices, LIFX strips and Nanoleaf panels with one or two colors, on the whole light or on one zone, such as the logo of a keyboard.
+The action **Paint a gradient** colors OpenRGB devices, LIFX and Lepro strips and Nanoleaf panels with one or two colors, on the whole light or on one zone, such as the logo of a keyboard.
 
 ## WLED
 

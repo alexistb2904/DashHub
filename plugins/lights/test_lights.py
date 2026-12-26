@@ -19,6 +19,7 @@ spec = importlib.util.spec_from_file_location("lights_plugin", HERE / "plugin.py
 lights = sys.modules["lights_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lights)
 lights.MDNS = False
+lights.lepro.supported = lambda: False
 lights.WAIT = 0.25
 NETS = [{"name": "Wi-Fi", "ip": "127.0.0.1", "broadcast": "127.0.0.2", "network": "127.0.0.0/30", "kind": "lan"},
         {"name": "Tailscale", "ip": "127.0.0.5", "broadcast": "127.0.0.3", "network": "127.0.0.5/32", "kind": "tailscale"}]

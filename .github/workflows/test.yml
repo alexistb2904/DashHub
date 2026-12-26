@@ -89,6 +89,8 @@ jobs:
                   node --test web/tests/layout.test.mjs
                   node --test web/tests/displayFailover.test.mjs
                   node --test web/tests/theme.test.mjs
+                  node --test web/tests/ambient.test.mjs
+                  node --test web/tests/correction.test.mjs
                   node --test web/tests/markdown.test.mjs
                   node --test web/tests/looks.test.mjs
                   node --test web/tests/htmlManifest.test.mjs

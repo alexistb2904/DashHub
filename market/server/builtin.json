@@ -577,7 +577,7 @@
  {
   "slug": "lights",
   "title": "Govee, WiZ, LIFX and Nanoleaf lights",
-  "summary": "Brightness, color, moods and moving effects for your lights over the local network, Tapo, Kasa, Yeelight and Twinkly included. OpenRGB brings in the RGB lighting of your PC.",
+  "summary": "Brightness, color, moods and moving effects for your lights over the local network, Tapo, Kasa, Yeelight, Twinkly and Lepro strips included. They can follow the colors of your screen, and OpenRGB brings in the RGB lighting of your PC.",
   "category": "smart-home",
   "tags": [
    "govee",
@@ -586,6 +586,7 @@
    "nanoleaf",
    "tapo",
    "yeelight",
+   "lepro",
    "openrgb",
    "lights"
   ],
@@ -594,7 +595,7 @@
   "images": [
    "/shots/lights.jpg"
   ],
-  "description": "All your lights fit in one list, whatever the brand, each with a switch and a brightness slider. A light that has colors or warm and cool white gets those too. Through OpenRGB, your keyboard, mouse and RAM join the list as lights.\n\nPick a mood or a moving effect, switch OpenRGB profiles with one press, or let the lights take the colors of the cover that is playing. A light can also flash to warn you, then go back to what it was doing.\n\n## Connect your lights\n\n1. Turn on **Lights** in **Editor → Extensions**. WiZ, LIFX, TP-Link Kasa and Twinkly lights are found by themselves.\n2. For Govee, turn on **LAN Control** for each light in the Govee Home app. For Xiaomi Yeelight, do the same in the Yeelight app.\n3. For Nanoleaf, hold the power button of the panels for 5 to 7 seconds when DashHub asks.\n4. For TP-Link Tapo, enter the email and password of your Tapo app in the settings.\n5. For OpenRGB, start its SDK server.\n\nDashHub talks to the lights on your own network. Only Tapo asks for an account, and it never leaves your network.\n\n[Setup for each brand](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-and-openrgb)"
+  "description": "All your lights fit in one list, whatever the brand, each with a switch and a brightness slider. A light that has colors or warm and cool white gets those too. Through OpenRGB, your keyboard, mouse and RAM join the list as lights.\n\nPick a mood or a moving effect, switch OpenRGB profiles with one press, or let the lights take the colors of the cover that is playing or of your screen. For the screen, you color the LEDs of your strip by side, and each one follows the part next to it. A light can also flash to warn you, then go back to what it was doing.\n\n## Connect your lights\n\n1. Turn on **Lights** in **Editor → Extensions**. WiZ, LIFX, TP-Link Kasa and Twinkly lights are found by themselves.\n2. For Govee, turn on **LAN Control** for each light in the Govee Home app. For Xiaomi Yeelight, do the same in the Yeelight app.\n3. For Nanoleaf, hold the power button of the panels for 5 to 7 seconds when DashHub asks.\n4. For TP-Link Tapo, enter the email and password of your Tapo app in the settings.\n5. For a Lepro strip, close the Lepro app and keep the strip within Bluetooth range of the PC. Only the S1-5 has been tested.\n6. For OpenRGB, start its SDK server.\n\nDashHub talks to the lights on your own network, or over Bluetooth for Lepro. Only Tapo asks for an account, and it never leaves your network.\n\n[Setup for each brand](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#lights-govee-wiz-lifx-nanoleaf-tapo-kasa-yeelight-twinkly-lepro-and-openrgb)"
  },
  {
   "slug": "mail",

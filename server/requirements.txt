@@ -30,3 +30,5 @@ python-rtmidi>=1.5.8,<2; python_version < "3.13"
 androidtvremote2>=0.3,<0.4
 pyatv>=0.18,<0.19
 broadlink>=0.19,<0.20
+# Lepro light strips, over Bluetooth
+bleak>=3,<4; sys_platform != "darwin"

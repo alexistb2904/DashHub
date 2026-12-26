@@ -76,8 +76,11 @@ hidden = imports(sources) | {
 if sys.platform == "win32":
     hidden |= {"pythoncom", "pywintypes", "win32api", "win32con", "win32gui", "win32ui", "win32process", "win32pdh",
                "win32com", "win32com.client", "win32timezone", "comtypes", "comtypes.client", "pycaw", "pycaw.pycaw"}
+    # Compiled, and loaded by Bluetooth itself once it needs them.
+    from PyInstaller.utils.hooks import collect_submodules
+    hidden |= {"bleak.backends.winrt.scanner", "bleak.backends.winrt.client", *collect_submodules("winrt")}
 if sys.platform.startswith("linux"):
-    hidden |= {"dbus_fast", "dbus_fast.aio", "dbus_fast.service", "dbus_fast.message", "dbus_fast._private"}
+    hidden |= {"bleak.backends.bluezdbus.scanner", "bleak.backends.bluezdbus.client", "dbus_fast", "dbus_fast.aio", "dbus_fast.service", "dbus_fast.message", "dbus_fast._private"}
 hidden = {name for name in hidden if not name.startswith(("winsdk", "win32", "pythoncom", "pywintypes", "comtypes", "pycaw"))
           or sys.platform == "win32"}
 hidden = {name for name in hidden if not name.startswith("dbus_fast") or sys.platform.startswith("linux")}

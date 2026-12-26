@@ -15,6 +15,8 @@ import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
 import { InstallsField } from "./InstallsField";
 import { ManagerField } from "./ManagerField";
+import { AmbientField } from "./AmbientField";
+import { CorrectionField } from "./CorrectionField";
 import { LevelsField } from "./LevelsField";
 import { ActionList, CondList, States, type Cond } from "./Logic";
 import { VideosField, VideoStatus } from "./VideoFields";
@@ -463,6 +465,8 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	if (f.kind === "installs") return <InstallsField field={f} />;
 	if (f.kind === "manager") return <ManagerField field={f} />;
 	if (f.kind === "levels") return <LevelsField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
+	if (f.kind === "correction") return <CorrectionField field={f} value={value && typeof value === "object" ? value : {}} set={set} />;
+	if (f.kind === "ambient") return <AmbientField field={f} value={value && typeof value === "object" ? value : {}} values={values} set={set} />;
 	if (f.kind === "screens") return <ScreensField field={f} value={Array.isArray(value) ? value : []} values={values} set={set} />;
 	if (f.kind === "devices") {
 		return (
