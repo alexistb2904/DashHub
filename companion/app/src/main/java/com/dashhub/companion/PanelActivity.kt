@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.MutableContextWrapper
 import android.content.IntentFilter
 import android.graphics.Color
+import android.graphics.Rect
 import android.net.Uri
 import android.graphics.Typeface
 import android.net.http.SslError
@@ -58,6 +59,7 @@ import com.google.android.material.R as M
 class PanelActivity : ComponentActivity() {
     private lateinit var panel: WebView
     private lateinit var root: FrameLayout
+    private var cutout = IntArray(4)
     private lateinit var idle: FrameLayout
     private lateinit var clock: TextView
     private lateinit var connection: LinearLayout
@@ -201,18 +203,26 @@ class PanelActivity : ComponentActivity() {
         root.addView(connection, FrameLayout.LayoutParams(-1, -1))
         showConnection(failed = false)
         root.setOnApplyWindowInsetsListener { _, insets ->
+            val full = prefs.optBoolean("fullScreen")
             if (Build.VERSION.SDK_INT >= 30) {
-                val mask = if (prefs.optBoolean("fullScreen")) WindowInsets.Type.displayCutout()
-                    else WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-                val safe = insets.getInsets(mask)
-                root.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+                val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                if (full) root.setPadding(0, 0, 0, 0) else root.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            }
+            if (Build.VERSION.SDK_INT >= 28) {
+                val hole = insets.displayCutout.takeIf { full }
+                cutout = intArrayOf(hole?.safeInsetLeft ?: 0, hole?.safeInsetTop ?: 0, hole?.safeInsetRight ?: 0, hole?.safeInsetBottom ?: 0)
+                if (ownsPanel()) PanelZoom.setCutout(panel, cutout)
             }
             insets
+        }
+        // A swipe from the edge belongs to the dashboard's own navigation, not to Android's back gesture.
+        if (Build.VERSION.SDK_INT >= 29) root.addOnLayoutChangeListener { view, left, top, right, bottom, _, _, _, _ ->
+            view.systemGestureExclusionRects = if (prefs.optBoolean("fullScreen")) listOf(Rect(0, 0, right - left, bottom - top)) else emptyList()
         }
         clock = TextView(this).apply {
             textSize = 31f
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-            setTextColor(Color.rgb(174, 160, 164))
+            setTextColor(Color.rgb(160, 166, 174))
         }
         idle = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -282,6 +292,7 @@ class PanelActivity : ComponentActivity() {
             setSupportMultipleWindows(false)
         }
         PanelZoom.set(this, prefs.optInt("zoom"))
+        PanelZoom.setCutout(this, cutout)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
         webChromeClient = WebChromeClient()
@@ -396,7 +407,7 @@ class PanelActivity : ComponentActivity() {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
         setPadding(dp(24), dp(24), dp(24), dp(24))
-        setBackgroundColor(Color.rgb(16, 14, 19))
+        setBackgroundColor(Color.rgb(13, 15, 18))
         // Taps stay here instead of reaching the dashboard hidden below.
         isClickable = true
         connectionTitle = TextView(context).apply {
@@ -408,7 +419,7 @@ class PanelActivity : ComponentActivity() {
         connectionHint = TextView(context).apply {
             TextViewCompat.setTextAppearance(this, M.style.TextAppearance_Material3_BodyLarge)
             text = getString(if (usbSession) R.string.waiting_usb else R.string.waiting_lan)
-            setTextColor(Color.rgb(191, 179, 185))
+            setTextColor(Color.rgb(179, 184, 191))
             gravity = Gravity.CENTER
             maxWidth = dp(420)
             setPadding(0, dp(8), 0, 0)
@@ -477,6 +488,14 @@ class PanelActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun applyImmersive() {
         val full = prefs.optBoolean("fullScreen")
+        if (Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = when {
+                !full -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+                Build.VERSION.SDK_INT >= 30 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        root.requestApplyInsets()
         if (Build.VERSION.SDK_INT >= 30) {
             val control = window.insetsController ?: return
             control.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

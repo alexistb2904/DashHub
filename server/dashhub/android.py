@@ -18,6 +18,7 @@ import aiohttp
 from aiohttp import web
 
 from .companion import digest
+from .xdg import clean_env
 
 SCREEN_PREFIX = "android-usb:"
 COOKIE = "dashhub_usb"
@@ -29,6 +30,12 @@ DOWNLOADS = "https://github.com/alexistb2904/DashHub/releases/download/"
 APK_LIMIT = 80 * 1024 * 1024
 LAN = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 SERIAL = re.compile(r"[A-Za-z0-9._:\[\]-]{1,150}", re.ASCII)
+STATES = {"device": "device", "offline": "offline", "connecting": "offline", "unauthorized": "unauthorized", "authorizing": "unauthorized",
+          "recovery": "recovery", "sideload": "recovery", "rescue": "recovery", "bootloader": "recovery"}
+BROKEN = re.compile(r"error while loading shared libraries|symbol lookup error|version `[^']*' not found"
+                    r"|failed to start daemon|cannot connect to daemon|failed to check server version", re.I)
+NOT_READY = re.compile(r"device (?:'[^']*' not found|offline|unauthorized|still authorizing)|no devices/emulators found|insufficient permissions for device", re.I)
+PRIVATE = re.compile(r"https?://\S+|\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
 
 
 class AdbError(Exception):
@@ -52,17 +59,30 @@ def parse_devices(output):
     devices = []
     for line in output.splitlines():
         p = line.split()
-        if len(p) < 2 or not SERIAL.fullmatch(p[0]) or p[1] not in ("device", "offline", "unauthorized"):
+        if len(p) < 2:
+            continue
+        # Without access to the USB device, ADB may not even read its serial number and prints question marks.
+        state = "no_permissions" if p[1:3] == ["no", "permissions"] else STATES.get(p[1])
+        if not state or not SERIAL.fullmatch(p[0].replace("?", "0")):
             continue
         model = next((field[6:].replace("_", " ") for field in p[2:] if field.startswith("model:")), "")
-        devices.append({"serial": p[0], "state": p[1], "model": model[:80], "wireless": ":" in p[0] or p[0].endswith("._adb-tls-connect._tcp")})
+        devices.append({"serial": p[0], "state": state, "model": model[:80], "wireless": ":" in p[0] or p[0].endswith("._adb-tls-connect._tcp")})
     return devices[:64]
 
 
 def _verify_adb(output, error, code):
     if code or re.search(r"(?:^|\n)(?:failed|error|unable|cannot)", output + "\n" + error, re.I):
-        raise AdbError("command")
+        text = output + "\n" + error
+        raise AdbError("broken" if BROKEN.search(text) else "device" if NOT_READY.search(text) else "command")
     return output
+
+
+def _redact(text, args, input_text):
+    text = " | ".join(line.strip() for line in text.splitlines() if line.strip())
+    for secret in (*(arg for flag, arg in zip(args, args[1:]) if flag in ("-s", "dashhub_companion_ticket")), (input_text or "").strip()):
+        if secret:
+            text = text.replace(secret, "***")
+    return PRIVATE.sub("***", text).replace(str(Path.home()), "~")[:600]
 
 
 class AndroidBridge:
@@ -77,6 +97,7 @@ class AndroidBridge:
         self.expires = 0.0
         self.install = None
         self.installer = None
+        self.failures = {}
 
     @staticmethod
     def adb_path():
@@ -89,6 +110,7 @@ class AndroidBridge:
             local = os.environ.get("LOCALAPPDATA")
             if local:
                 roots.append(Path(local) / "Android" / "Sdk")
+                roots += (Path(local) / "Microsoft/WinGet/Packages").glob("Google.PlatformTools_*")
         elif sys.platform == "darwin":
             roots.append(home / "Library" / "Android" / "sdk")
             for path in ("/opt/homebrew/bin/adb", "/usr/local/bin/adb"):
@@ -103,20 +125,37 @@ class AndroidBridge:
         path = self.adb_path()
         if not path:
             raise AdbError("missing")
+        words = args[2:] if args[0] == "-s" else args
+        name = " ".join(words[:2] if words[0] == "shell" else words[:1])
+        text = ""
         try:
-            result = await asyncio.to_thread(subprocess.run, [path, *args], input=input_text,
+            result = await asyncio.to_thread(subprocess.run, [path, *args], input=input_text, env=clean_env(),
                                              capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
                                              creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
-        except (OSError, subprocess.TimeoutExpired):
-            raise AdbError("command") from None
-        return _verify_adb(result.stdout, result.stderr, result.returncode)
+            text = f"exit {result.returncode}\n{result.stderr}\n{result.stdout}"
+            output = _verify_adb(result.stdout, result.stderr, result.returncode)
+        except subprocess.TimeoutExpired:
+            error, text = AdbError("timeout"), f"no answer after {timeout} s"
+        except OSError as failed:
+            error, text = AdbError("broken"), failed.strerror or type(failed).__name__
+        except AdbError as failed:
+            error = failed
+        else:
+            self.failures.pop(name, None)
+            return output
+        detail = _redact(text, args, input_text)
+        # The settings page scans every few seconds: the same failure is written once.
+        if self.failures.get(name) != detail:
+            self.failures[name] = detail
+            print(f"Companion ADB {name}: {detail}", flush=True)
+        raise error
 
     async def devices(self):
         found = parse_devices(await self.adb("devices", "-l"))
         for device in found:
             if device["state"] == "device":
                 try:
-                    listed = await self.adb("-s", device["serial"], "shell", "pm", "list", "packages", PACKAGE)
+                    listed = await self.adb("-s", device["serial"], "shell", "pm", "list", "packages", "--user", "0", PACKAGE)
                     device["installed"] = f"package:{PACKAGE}" in listed.split()
                 except AdbError:
                     device["installed"] = None
@@ -160,8 +199,8 @@ class AndroidBridge:
             state.update(phase="install", progress=1.0)
             try:
                 await self.adb("-s", serial, "install", "-r", path, timeout=240)
-            except AdbError:
-                raise AdbError("install") from None
+            except AdbError as error:
+                raise AdbError("install" if str(error) == "command" else str(error)) from None
             state["phase"] = "done"
         except AdbError as error:
             state.update(phase="error", error=str(error))

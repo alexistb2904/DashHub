@@ -1,5 +1,9 @@
 import asyncio
+import contextlib
+import io
+import os
 import platform
+import subprocess
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +13,7 @@ from aiohttp import ClientSession, CookieJar, web
 from dashhub.android import AdbError, AndroidBridge, parse_devices, private_endpoint
 from dashhub.companion import Companions, digest
 from dashhub.routes.base import guard
+from dashhub.xdg import clean_env
 
 
 async def test_http():
@@ -198,8 +203,12 @@ def test_platform_tools():
                            "ABC123 device product:foo model:Pixel_6 transport_id:1\n"
                            "192.168.1.2:38000 device model:Tablet\n"
                            "NEXT unauthorized usb:123\n"
-                           "OFF offline\n")
-    assert [d["state"] for d in devices] == ["device", "device", "unauthorized", "offline"]
+                           "OFF offline\n"
+                           "????????????\tno permissions (missing udev rules? user is in the plugdev group); see [http://example.test] usb:1-2\n"
+                           "AUTH authorizing usb:1-3\n"
+                           "TWRP recovery product:olive model:Redmi_8\n"
+                           "* daemon started successfully\n")
+    assert [d["state"] for d in devices] == ["device", "device", "unauthorized", "offline", "no_permissions", "unauthorized", "recovery"]
     assert devices[0]["model"] == "Pixel 6" and not devices[0]["wireless"] and devices[1]["wireless"]
     assert private_endpoint("192.168.1.20:37123") == "192.168.1.20:37123"
     with patch("socket.gethostbyname", return_value="192.168.1.20"):
@@ -214,8 +223,70 @@ def test_platform_tools():
             raise AssertionError(value)
 
 
+def test_winget_adb():
+    with tempfile.TemporaryDirectory() as local:
+        tools = Path(local) / "Microsoft/WinGet/Packages/Google.PlatformTools_Source/platform-tools"
+        tools.mkdir(parents=True)
+        (tools / "adb.exe").touch()
+        with patch.dict("os.environ", {"LOCALAPPDATA": local, "ANDROID_HOME": "", "ANDROID_SDK_ROOT": "", "PATH": ""}), \
+                patch("sys.platform", "win32"), patch("shutil.which", lambda name: name if Path(name).is_file() else None):
+            assert Path(AndroidBridge.adb_path()) == tools / "adb.exe"
+
+
+def test_packaged_environment():
+    join = os.pathsep.join
+    with patch.dict("os.environ", {"APPDIR": "/tmp/.mount_Dash", "LD_LIBRARY_PATH": "/tmp/.mount_Dash/server/_internal",
+                                   "LD_LIBRARY_PATH_ORIG": join(["/tmp/.mount_Dash/usr/lib/", "/opt/cuda", ""])}):
+        assert clean_env()["LD_LIBRARY_PATH"] == "/opt/cuda"
+        os.environ["LD_LIBRARY_PATH_ORIG"] = join(["/tmp/.mount_Dash/usr/lib/", ""])
+        assert "LD_LIBRARY_PATH" not in clean_env()
+    with patch.dict("os.environ", {"LD_LIBRARY_PATH": "/usr/lib/DashHub/server/_internal"}), patch("sys.frozen", True, create=True):
+        assert "LD_LIBRARY_PATH" not in clean_env()
+
+
+async def test_adb_errors():
+    bridge, seen = AndroidBridge(), {}
+
+    async def attempt(result, *args, **options):
+        def run(*_, **kwargs):
+            seen.update(kwargs)
+            if isinstance(result, Exception):
+                raise result
+            return subprocess.CompletedProcess(args, *result)
+
+        log = io.StringIO()
+        with patch.object(AndroidBridge, "adb_path", return_value="adb"), patch("subprocess.run", run), \
+                patch("dashhub.android.clean_env", return_value={"CLEAN": "1"}), contextlib.redirect_stdout(log):
+            try:
+                await bridge.adb(*args, **options)
+            except AdbError as error:
+                return str(error), log.getvalue()
+        return "", log.getvalue()
+
+    library = (1, "", "adb: /usr/lib/DashHub/server/_internal/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by adb)\n")
+    code, log = await attempt(library, "devices", "-l")
+    assert code == "broken" and "GLIBCXX_3.4.32" in log and seen["env"] == {"CLEAN": "1"}
+    assert await attempt(library, "devices", "-l") == ("broken", ""), "a repeated failure is written once"
+    assert await attempt((0, "List of devices attached\n", "* daemon started successfully\n"), "devices", "-l") == ("", "")
+    assert (await attempt(library, "devices", "-l"))[1], "it is written again once ADB has worked in between"
+    assert (await attempt(subprocess.TimeoutExpired("adb", 10), "devices"))[0] == "timeout"
+    assert (await attempt(PermissionError(13, "Permission denied"), "devices"))[0] == "broken"
+    assert (await attempt((1, "", "adb: failed to check server version: cannot connect to daemon"), "devices"))[0] == "broken"
+    code, log = await attempt((1, "", "adb: device 'SECRETSERIAL' not found"), "-s", "SECRETSERIAL", "reverse", "tcp:1", "tcp:1")
+    assert code == "device" and "SECRETSERIAL" not in log and "reverse" in log
+    code, log = await attempt((0, "Failed: wrong code 123456 for 192.168.1.20:37123", ""), "pair", "192.168.1.20:37123", input_text="123456\n")
+    assert code == "command" and "123456" not in log and "192.168" not in log
+    url = "http://127.0.0.1:5000/?usb=TOKEN"
+    code, log = await attempt((1, "", f"Error: bad '{url}' TICKET {Path.home()}"), "-s", "S1", "shell", "am", "start",
+                              "--es", "dashhub_companion_ticket", "TICKET", "--es", "dashhub_url", url)
+    assert code == "command" and not any(secret in log for secret in ("TOKEN", "TICKET", str(Path.home())))
+
+
 if __name__ == "__main__":
     test_platform_tools()
+    test_packaged_environment()
+    asyncio.run(test_adb_errors())
+    test_winget_adb()
     asyncio.run(test_http())
     asyncio.run(test_install())
     asyncio.run(test_usb_wake())

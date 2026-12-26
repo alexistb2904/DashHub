@@ -32,6 +32,11 @@ def clean_env():
             env[key] = original
         elif key in env and getattr(sys, "frozen", False):
             del env[key]
+        # The AppImage launcher sets its own libraries before PyInstaller does, so the restored value still points at them.
+        if key in env and (appdir := env.get("APPDIR")):
+            env[key] = os.pathsep.join(p for p in env[key].split(os.pathsep) if p and not p.startswith(appdir))
+            if not env[key]:
+                del env[key]
     for key in ("PYTHONHOME", "PYTHONPATH", "_MEIPASS2", "_PYI_APPLICATION_HOME_DIR", "_PYI_ARCHIVE_FILE", "_PYI_PARENT_PROCESS_LEVEL"):
         env.pop(key, None)
     if sys.platform == "darwin":

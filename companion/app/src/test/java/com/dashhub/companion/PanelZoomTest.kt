@@ -25,6 +25,14 @@ class PanelZoomTest {
     }
 
     @Test
+    fun theCameraHoleReachesThePageInItsOwnPixels() {
+        val sides = intArrayOf(0, 96, 0, 0)
+        assertTrue(cutoutScript(sides, 3f, 100).contains("'--safe-t','32.0px'"))
+        assertTrue(cutoutScript(sides, 3f, 200).contains("'--safe-t','16.0px'"))
+        assertTrue(cutoutScript(sides, 3f, 100).contains("'--safe-l','0.0px'"))
+    }
+
+    @Test
     fun theScriptRestoresThePageViewportAtActualSize() {
         assertTrue(zoomScript(null).endsWith("(null)"))
         assertTrue(zoomScript(zoomViewport(1280f, 125)).endsWith("('width=1024.00, initial-scale=1.25, minimum-scale=1.25, maximum-scale=1.25, user-scalable=no')"))

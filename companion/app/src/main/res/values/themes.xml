@@ -1,9 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.DashHub" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#E57175</item>
-        <item name="colorOnPrimary">#2A0A0E</item>
-        <item name="colorPrimaryContainer">#6B1A22</item>
-        <item name="colorOnPrimaryContainer">#FFDAD8</item>
+        <item name="colorPrimary">#F0989A</item>
+        <item name="colorOnPrimary">#3A1216</item>
+        <item name="colorPrimaryContainer">#86393F</item>
+        <item name="colorOnPrimaryContainer">#FFE0DE</item>
         <item name="colorSecondary">#D9BFC2</item>
         <item name="colorOnSecondary">#3B2A2E</item>
         <item name="colorSecondaryContainer">#3B2D33</item>
