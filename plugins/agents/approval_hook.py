@@ -268,8 +268,8 @@ def main(*args):
         event, name = cursor_request(event, name), "PermissionRequest"
     if agent == "cline":
         event, name = cline_event(event, name)
-    asking = name == "reply"
-    event = normalize(event, "" if name in ("event", "reply") else name)
+    asking, unblocking = name == "reply", name == "unblock"
+    event = normalize(event, "" if name in ("event", "reply", "unblock") else name)
     if agent == "antigravity" and event["hook_event_name"] == "PreToolUse" and event["tool_name"] in ANTIGRAVITY_ASKS:
         event["hook_event_name"] = "PermissionRequest"
     if machine.startswith("wsl:"):
@@ -280,8 +280,8 @@ def main(*args):
     event.setdefault("entrypoint", os.environ.get("CLAUDE_CODE_ENTRYPOINT", ""))
     approval = event["hook_event_name"] == "PermissionRequest" and agent in APPROVERS
     result = None
-    wait = REPLY_WAIT if asking else 605 if event["tool_name"] in ASKS else 48 if agent != "antigravity" else 55
-    path = f"/p/agents/{agent}-reply" if asking else f"/p/agents/{agent}-approval" if approval else f"/p/agents/{agent}"
+    wait = REPLY_WAIT if asking else 605 if event["tool_name"] in ASKS or approval and agent == "claude" else 48 if agent != "antigravity" else 55
+    path = f"/p/agents/{agent}-{name}" if asking or unblocking else f"/p/agents/{agent}-approval" if approval else f"/p/agents/{agent}"
     body = json.dumps(event)
     if len(body) > MAX_EVENT:
         # The server refuses a larger request, and the whole edit would be lost with it.
@@ -304,7 +304,7 @@ def main(*args):
                 length = re.search(rb"(?i)\r\ncontent-length:\s*(\d+)", top)
                 if end and length and len(content) >= int(length[1]):
                     break
-        if (approval or asking) and re.match(rb"HTTP/1\.\d 200 ", answer):
+        if (approval or asking or unblocking) and re.match(rb"HTTP/1\.\d 200 ", answer):
             result = json.loads(answer.partition(b"\r\n\r\n")[2])
     except (OSError, ValueError):
         pass

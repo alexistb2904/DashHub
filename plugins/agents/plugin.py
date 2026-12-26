@@ -50,7 +50,10 @@ WAITING_NOTES = {"agent_needs_input", "elicitation_dialog", "elicitation_url_dia
 REMOTE_AGENTS = {"claude", "qwen", "workbuddy", "grok"}
 APPROVAL_TIMEOUT = 45
 REPLY_TIMEOUT = 300
-CONFIRM_WINDOW = 10
+UNBLOCK_KEEP = 300
+LOOKS = {"Read", "Grep", "Glob", "LS", "TodoWrite", "TaskUpdate", "TaskList"}
+LOOK = r"\s*(?:cat|ls|head|tail|wc|pwd|echo|grep|rg|git(?: -C \S+)? (?:status|log|show|diff))\b[^;&|<>`$\n]*"
+LOOK_COMMANDS = re.compile(rf"{LOOK}(?:(?:;|&&|\|\||\||\n){LOOK})*;?\s*")
 AWAY_AFTER = 60
 SCREEN_GRACE = 3
 QUOTA_EVERY = 180
@@ -156,6 +159,20 @@ def stamp_of(text):
         return float("-inf")
 
 
+def only_looks(event):
+    if event.get("tool_name") == "Bash" and isinstance(args := event.get("tool_input"), dict):
+        return bool(LOOK_COMMANDS.fullmatch(str(args.get("command") or "")[:2000]))
+    return event.get("tool_name") in LOOKS
+
+
+def same_call(event):
+    """What must not change between the call auto mode blocked and the one that runs. A command's label and time limit may."""
+    tool, args = event.get("tool_name"), event.get("tool_input")
+    if tool in ("Bash", "PowerShell") and isinstance(args, dict):
+        args = {k: v for k, v in args.items() if k not in ("description", "timeout")}
+    return tool, args, event.get("cwd")
+
+
 def what(event):
     tool = str(event.get("tool_name") or "")
     return tools.line(tool, event.get("tool_input"), event.get("cwd")) or tool[:90]
@@ -183,6 +200,7 @@ class Agents(Plugin):
         field("free_answer", "agents.offer_a_free_answer", kind="bool", default=True, help="agents.free_answer_hint", advanced=True),
         field("need_screen", "agents.only_with_a_screen", kind="bool", default=True, help="agents.only_with_a_screen_hint", advanced=True),
         field("reply_on_stop", "agents.reply_on_stop", kind="bool", default=False, help="agents.reply_on_stop_hint", advanced=True),
+        field("unblock", "agents.unblock", kind="bool", default=True, help="agents.unblock_hint", advanced=True),
         field("cursor_approvals", "agents.cursor_approvals", kind="bool", default=False, help="agents.cursor_approvals_hint", advanced=True),
         field("antigravity_approvals", "agents.antigravity_approvals", kind="bool", default=False, help="agents.antigravity_approvals_hint",
               advanced=True),
@@ -196,7 +214,7 @@ class Agents(Plugin):
         field("extra_accounts", "agents.extra_accounts", default="", help="agents.extra_accounts_hint", advanced=True, when="account_usage"),
     ]
     widgets = [
-        dict(type="agents.sessions", may=[], needs=["reply_on_stop", "cursor_approvals", "antigravity_approvals"],
+        dict(type="agents.sessions", may=[], needs=["reply_on_stop", "unblock", "cursor_approvals", "antigravity_approvals"],
              label="agents.ai_agent_sessions", icon="bot", w=6, h=4, keywords=["claude", "claude code", "codex", "ia", "ai", "agent", "agents", "session", "cursor"], fields=[
             field("only", "agents.sessions_shown", kind="select", default="all",
                   choices=[["all", "agents.all_agents"], *[[agent, name] for agent, name in NAMES.items()]]),
@@ -247,7 +265,8 @@ class Agents(Plugin):
         self.usage_refresh_task, self.usage_refresh_at = None, float("-inf")
         self.quota_seen, self.started, self.session_files, self.reset_seen = {}, time.time(), {}, set()
         self.hooked = set()
-        self.armed = {}
+        self.blocked, self.grants = {}, {}
+        self._sync_grants()
         self.probe = None
         self.providers, self.quota_next, self.quota_fails = {}, {}, {}
         self.codexbar, self.codexbar_next, self.cost, self.cost_next = {}, 0, None, 0
@@ -263,6 +282,13 @@ class Agents(Plugin):
         self._extra_homes()
         self.labels.clear()
         self.homes = (0, [])
+        if not self.config.get("unblock", True):
+            self.blocked.clear()
+            self.grants.clear()
+            self._sync_grants()
+            for pending in self.pending.values():
+                if pending.get("blocked") and not pending["answer"].done():
+                    pending["answer"].set_result(None)
 
     def _extra_homes(self):
         found = {"claude": [], "codex": []}
@@ -292,6 +318,10 @@ class Agents(Plugin):
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
         self.defer_pending_approvals()
+        if getattr(self, "grants", None):
+            self.grants.clear()
+            if gone := self._sync_grants():
+                await gone
         if getattr(self, "probe", None):
             self.probe.close()
             self.probe = None
@@ -342,6 +372,7 @@ class Agents(Plugin):
                 ("GET", "git", self.git),
                 ("GET", "codex-limits", self.codex_limits), ("POST", "codex-reset", self.codex_reset),
                 *[("POST", agent, self.agent_hook) for agent in AGENTS], ("POST", "claude-reply", self.reply_hook),
+                ("POST", "claude-unblock", self.unblock_hook),
                 ("POST", "remote", self.remote_hook),
                 *[("POST", f"{agent}-approval", self.approval_hook) for agent in APPROVERS]]
 
@@ -369,7 +400,18 @@ class Agents(Plugin):
         elif status == "error":
             self.notify(self.t("agents.who_stopped_on_an_error", who=who), where, who, open=target, kind="error")
         elif status == "done" and previous == "working" and self.config.get("notify_done", True) and not self._replying(session):
-            self.notify(self._done_title(session), where, who, open=target, kind="done")
+            self._notify_done(session)
+
+    def _notify_done(self, session):
+        self.notify(self._done_title(session), session["project"], NAMES[session["agent"]], open={"agent": session["agent"], "id": session["id"]},
+                    kind="done")
+
+    def _no_card(self, key):
+        """The blocked call gets no card, so the end of the turn is worth its notification after all, if it already came quietly."""
+        session = self.sessions.get(key)
+        if self.blocked.pop(key, None) and session and session["status"] == "done" and self.config.get("notify_done", True) \
+                and not (key in self.launched and self._flow(session)):
+            self._notify_done(session)
 
     def _done_title(self, session):
         name = conversation.first_words(session.get("title"))
@@ -922,7 +964,6 @@ class Agents(Plugin):
 
     def _close(self, request_id, pending, outcome):
         self.resolved[request_id] = {"state": outcome, "at": time.time(), "app": pending["public"]["app"]}
-        self.armed.pop(request_id, None)
         if self.pending.pop(request_id, None) is pending:
             key = pending["key"]
             s = self.sessions.get(key)
@@ -993,19 +1034,18 @@ class Agents(Plugin):
         else:
             # A risky action never offers a lasting rule from the Hub: that is better made at the PC, where it can be read.
             options, decisions = approvals.choices(agent, event, rules=not risky)
-        if risky:
-            extra["risky"] = True
         self._set(session, "waiting" if kind else "approval", tool, quiet=True)
+        # Claude also asks in its own window meanwhile, so a long wait here holds nobody up.
+        wait = ASK_TIMEOUT if kind or agent == "claude" else APPROVAL_TIMEOUT
         request_id = uuid.uuid4().hex
         answer = asyncio.get_running_loop().create_future()
         pending = {
             "key": key, "answer": answer, "decisions": decisions, "transport": req.transport, "event": event, "agent": agent,
-            "at": time.time(), "risky": risky,
-            "expires": time.monotonic() + (ASK_TIMEOUT if kind else APPROVAL_TIMEOUT),
+            "at": time.time(), "expires": time.monotonic() + wait,
             "public": {"id": request_id, "kind": kind or "permission", "tool": tool, "detail": detail, "cwd": cwd,
                        "app": NAMES[agent], "project": session["project"], "options": options,
                        **({"machine": session["machine"]} if session.get("machine") else {}),
-                       "since": round(time.time()), "expires": round(time.time() + (ASK_TIMEOUT if kind else APPROVAL_TIMEOUT)), **extra},
+                       "since": round(time.time()), "expires": round(time.time() + wait), **extra},
         }
         self.pending[request_id] = pending
         outcome = "disconnected"
@@ -1041,12 +1081,18 @@ class Agents(Plugin):
         sid = event.get("session_id")
         if not isinstance(sid, str) or not sid or len(sid) > 200:
             raise web.HTTPBadRequest()
-        if (not self.config.get("reply_on_stop", False) or str(event.get("entrypoint") or "").startswith("sdk")
+        blocked = self.blocked.get(("claude", sid))
+        described = approvals.describe("claude", blocked) if blocked and not blocked.get("cut") else None
+        if (not described and not self.config.get("reply_on_stop", False) or str(event.get("entrypoint") or "").startswith("sdk")
                 or len(self.pending) >= 30 or await self._hand_back()):
+            self._no_card(("claude", sid))
             return web.json_response({})
         self.hooked.add("claude")
         key = ("claude", sid)
         session = self._session("claude", sid)
+        if described:
+            return await self._blocked_card(req, key, session, blocked, *described)
+        self.blocked.pop(key, None)
         cwd = str(event.get("cwd") or "")[:2048]
         if cwd and session["project"] == "Session":
             session["project"] = project_of(cwd)
@@ -1078,6 +1124,80 @@ class Agents(Plugin):
             return web.json_response({"decision": "block", "reason": decision} if decision else {})
         finally:
             self._close(request_id, pending, outcome)
+
+    async def _blocked_card(self, req, key, session, event, tool, detail):
+        """Auto mode blocked the last call of the turn. Claude Code asks about it itself, but only once the turn is over and
+        without a hook that could answer. The end of the turn is held here instead: Allow sends Claude back to repeat the
+        call, and unblock_hook lets that one through."""
+        reason = str(event.get("reason") or "").strip()[:500]
+        name = self.t("agents.blocked_by_auto_mode", tool=tool)
+        # At the PC, Claude Code's own question waits for this card to end.
+        wait = REPLY_TIMEOUT if await self._away() else APPROVAL_TIMEOUT
+        options = [{"id": "allow", "label": self.t("agents.allow")}, {"id": "deny", "label": self.t("agents.deny")},
+                   {"id": "defer", "label": self.t("agents.answer_in_the_agent")}]
+        request_id = uuid.uuid4().hex
+        pending = {
+            "key": key, "answer": asyncio.get_running_loop().create_future(), "reply": True, "blocked": True,
+            "decisions": {"allow": "allow", "deny": "deny", "defer": None}, "transport": req.transport, "event": event,
+            "agent": "claude", "at": time.time(), "expires": time.monotonic() + wait,
+            "public": {"id": request_id, "kind": "permission", "tool": name, "detail": f"{reason}\n\n{detail}" if reason else detail,
+                       "cwd": str(event.get("cwd") or "")[:2048], "app": NAMES["claude"], "project": session["project"],
+                       "options": options, "since": round(time.time()), "expires": round(time.time() + wait)},
+        }
+        self.pending[request_id] = pending
+        outcome = "disconnected"
+        try:
+            self._emit()
+            if self.config.get("notify_approval", True):
+                self.notify(self.t("agents.who_is_waiting_for_permission", who=NAMES["claude"]), f"{session['project']} · {name}",
+                            NAMES["claude"], sticky=True, approval_id=request_id, open={"agent": "claude", "id": key[1]}, kind="attention")
+            decision, outcome = await self._wait(req, pending)
+            if decision == "allow":
+                self.grants[key] = (same_call(event), time.monotonic() + UNBLOCK_KEEP)
+                if armed := self._sync_grants():
+                    await armed
+                asyncio.get_running_loop().call_later(UNBLOCK_KEEP + 1, self._sync_grants)
+                return web.json_response({"decision": "block", "reason": (
+                    f"The user saw the {tool} call that auto mode blocked and allowed it in DashHub. It covers that exact call, once: "
+                    "same input, same folder. Repeat it unchanged now. Nothing else that was blocked is allowed.")})
+            if decision == "deny":
+                return web.json_response({"decision": "block", "reason": (
+                    f"The user saw the {tool} call that auto mode blocked and refused it in DashHub. Don't run it or do the same thing "
+                    "another way. End the turn with one short sentence on what is left undone.")})
+            return web.json_response({})
+        finally:
+            self.blocked.pop(key, None)
+            self._close(request_id, pending, outcome)
+
+    def _sync_grants(self):
+        """Adds the hook that lets an allowed call through, or removes it when no Allow is left to use."""
+        now = time.monotonic()
+        self.grants = {key: grant for key, grant in self.grants.items() if grant[1] > now}
+        # Not only when it changes: something else may have rewritten the settings of Claude Code since.
+        if self.grants or install.UNBLOCK:
+            install.UNBLOCK = bool(self.grants)
+            return asyncio.get_running_loop().run_in_executor(None, install.sync_unblock, self.host.settings["port"])
+
+    async def unblock_hook(self, req):
+        if req.remote not in LOCAL or req.headers.get("Origin"):
+            raise web.HTTPForbidden()
+        if req.content_type != "application/json":
+            raise web.HTTPUnsupportedMediaType()
+        try:
+            event = await req.json()
+        except ValueError:
+            raise web.HTTPBadRequest()
+        if not isinstance(event, dict) or event.get("hook_event_name") != "PreToolUse":
+            raise web.HTTPBadRequest()
+        key = ("claude", str(event.get("session_id")))
+        call, until = self.grants.get(key, (None, 0))
+        if event.get("agent_id") or event.get("cut") or call != same_call(event) or time.monotonic() >= until:
+            return web.json_response({})
+        del self.grants[key]
+        self._sync_grants()
+        return web.json_response({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "Allowed by the user in DashHub",
+        }})
 
     async def remote_hook(self, req):
         """A Claude Code (or compatible) session on another PC of the network, sent by its HTTP hooks. The network layer only
@@ -1131,28 +1251,6 @@ class Agents(Plugin):
         if self.remote_pcs.pop(pid, None) is not None:
             write_json(self.remote_store, self.remote_pcs)
 
-    def _arm(self, request_id, pending, who):
-        """First tap on Allow for a risky action: the button asks for a second tap from the same screen."""
-        self.armed[request_id] = (who, time.monotonic() + CONFIRM_WINDOW)
-        pending.setdefault("labels", {o["id"]: o["label"] for o in pending["public"]["options"]})
-        pending["public"]["options"] = [{**o, "label": self.t("agents.tap_again_to_allow")} if o["id"] == "allow" else o
-                                        for o in pending["public"]["options"]]
-        self._emit()
-        try:
-            asyncio.get_running_loop().call_later(CONFIRM_WINDOW, self._disarm, request_id, pending)
-        except RuntimeError:
-            pass
-
-    def _disarm(self, request_id, pending):
-        armed = self.armed.get(request_id)
-        if armed and time.monotonic() < armed[1]:
-            return
-        self.armed.pop(request_id, None)
-        labels = pending.get("labels") or {}
-        pending["public"]["options"] = [{**o, "label": labels.get(o["id"], o["label"])} for o in pending["public"]["options"]]
-        if request_id in self.pending:
-            self._emit()
-
     async def decide(self, req):
         if req.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
@@ -1172,7 +1270,7 @@ class Agents(Plugin):
         ):
             raise web.HTTPConflict(text=self.t("agents.this_request_is_no_longer_pending"))
         kind = pending["public"]["kind"]
-        if pending.get("reply"):
+        if pending.get("reply") and not pending.get("blocked"):
             decision = self._reply_text(choice, body)
             pending["outcome"] = "answered"
         elif kind == "question" and choice == "answer":
@@ -1187,11 +1285,6 @@ class Agents(Plugin):
                 if not isinstance(message, str) or not message.strip():
                     raise web.HTTPBadRequest(text=self.t("agents.say_what_to_change"))
                 decision = {**decision, "message": message.strip()[:4000]}
-            if pending.get("risky") and choice == "allow":
-                armed = self.armed.get(request_id)
-                if not armed or armed[0] != (req.remote or "") or time.monotonic() >= armed[1]:
-                    self._arm(request_id, pending, req.remote or "")
-                    return web.json_response({"ok": True, "confirm": True})
         else:
             raise web.HTTPBadRequest(text=self.t("agents.this_option_isnt_available"))
         pending["answer"].set_result(decision)
@@ -1356,6 +1449,9 @@ class Agents(Plugin):
             return
         key = (agent, sid)
         if name == "SessionEnd":
+            self.blocked.pop(key, None)
+            if self.grants.pop(key, None):
+                self._sync_grants()
             self._settle(key, outcome="disconnected")
             self._settle(key, outcome="disconnected", replies=True)
             ended = self.sessions.get(key)
@@ -1377,6 +1473,21 @@ class Agents(Plugin):
         if name in ("UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure") and not e.get("agent_id"):
             # The session went on in the terminal. A late async hook of the turn that just ended is not that, hence the second.
             self._settle(key, before=time.time() - 1, replies=True)
+        if agent == "claude" and not e.get("agent_id"):
+            if name == "PermissionDenied" and self.config.get("unblock", True) and not e.get("remote") and not e.get("machine") \
+                    and e.get("permission_mode") != "plan":
+                # In plan mode Claude Code ignores the "allow" of a hook, so the button would do nothing.
+                self.blocked[key] = e
+            elif name == "UserPromptSubmit" or name == "PreToolUse" and not only_looks(e) \
+                    and e.get("tool_use_id") != self.blocked.get(key, {}).get("tool_use_id"):
+                # Claude found something else to do. Only looking at files doesn't count: it often does before it says it is blocked.
+                self.blocked.pop(key, None)
+            grant = self.grants.get(key)
+            # Anything else Claude does first could change what the allowed call runs. The Stop of the held turn can come in late.
+            if grant and (name == "UserPromptSubmit" or name == "PreToolUse" and not only_looks(e) and same_call(e) != grant[0]
+                          or name == "Stop" and time.monotonic() > grant[1] - UNBLOCK_KEEP + 2):
+                del self.grants[key]
+                self._sync_grants()
         s = self._session(agent, sid)
         s["seen"] = time.time()
         if name == "SessionStart" and e.get("source") == "resume":
@@ -1453,7 +1564,7 @@ class Agents(Plugin):
         shown = [c for c in changes if c.file and (c.lines or c.added or c.removed)][:10 if shell else 200]
         if status and not shown:
             # The turn that starts a workflow ends at once and Claude takes over when it is done: only that end is worth a notification.
-            self._set(s, status, detail, quiet=status == "done" and key in self.launched and bool(self._flow(s)))
+            self._set(s, status, detail, quiet=status == "done" and (key in self.blocked or key in self.launched and bool(self._flow(s))))
         for change in shown:
             s["status"] = "working"
             self._edit(s, change, by=sub and (sub["name"] or sub["type"]))

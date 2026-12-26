@@ -177,6 +177,24 @@ old_claude["hooks"]["Stop"][1]["hooks"].pop()
 claude.write_text(json.dumps(old_claude), "utf-8")
 assert install.hook_status(port)["claude"]["state"] == "outdated", "an install from before the reply hook is offered an update"
 assert install.refresh(port) == {} and install.hook_status(port)["claude"]["state"] == "installed"
+pre = lambda: json.loads(claude.read_text("utf-8"))["hooks"]["PreToolUse"][0]["hooks"]
+backups = len(list(claude.parent.glob("*.avant-dashhub-*")))
+install.UNBLOCK = True
+install.sync_unblock(port)
+quick, through = pre()
+assert quick["async"] is True and "async" not in through and through["onFailure"] == "continue" and through["command"].endswith(" unblock")
+assert install.hook_status(port)["claude"]["state"] == "installed" and foreign in json.loads(claude.read_text("utf-8"))["hooks"]["Stop"][0]["hooks"]
+assert install.desired_hooks("claude", port, install.wsl_make("Ubuntu"))["PreToolUse"]["async"] is True
+install.UNBLOCK = False
+install.sync_unblock(port)
+assert pre() == [quick] and len(list(claude.parent.glob("*.avant-dashhub-*"))) == backups
+kept = claude.read_text("utf-8")
+claude.write_text('{"model": "x"}', "utf-8")
+install.UNBLOCK = True
+install.sync_unblock(port)
+assert claude.read_text("utf-8") == '{"model": "x"}', "hooks the user removed don't come back"
+claude.write_text(kept, "utf-8")
+install.UNBLOCK = False
 assert install.change_hooks(install.AGENTS, port, remove=True) == {}
 assert all(s["state"] == "absent" for s in install.hook_status(port).values())
 settings = json.loads(claude.read_text("utf-8"))
@@ -577,6 +595,8 @@ async def real_scripts():
                 await answer.write(part)
                 await asyncio.sleep(0.05)
             return answer
+        if sid == "granted":
+            return web.json_response({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}})
         if sid == "refused":
             return web.json_response(decided("allow"), status=403)
         return web.json_response({"ok": True, "language": "fr" if sid == "week" else "en"})
@@ -601,6 +621,8 @@ async def real_scripts():
     assert json.loads(await run("yes", "PermissionRequest")) == decided("allow")
     assert json.loads(await run("no", "PermissionRequest")) == decided("deny", message="no")
     assert await run("refused", "PermissionRequest") == "", "only a 200 is an answer"
+    let = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}}
+    assert json.loads(await run("granted", args=("claude", port, "unblock"))) == let and asked.pop() == ("claude-unblock", "granted")
     assert await run("never") == "", "an event nobody answers does not hold the agent"
     assert await run("line", script="statusline.py", args=(port,)) == "Opus"
     assert asked == [("claude", "plain"), ("claude-approval", "yes"), ("claude-approval", "no"), ("claude-approval", "refused"),

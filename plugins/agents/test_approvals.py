@@ -87,10 +87,17 @@ async def main():
     assert host.state["agents_resolved"][rid]["state"] == "answered"
     assert await decide(plugin, rid, "allow") == "conflict"
 
-    task, rid = await ask(plugin)
+    task, rid = await ask(plugin, name="codex-approval")
     reply = await task
     assert reply.body == b"{}" and host.state["agents_resolved"][rid]["state"] == "expired"
     assert await decide(plugin, rid, "allow") == "conflict"
+    hook(plugin, "codex", "SessionEnd")
+
+    long = "echo " + "x" * 40_000
+    task, rid = await ask(plugin, event={**EVENT, "tool_input": {"command": long}})
+    shown = host.state["agents_approvals"][rid]
+    assert long in shown["detail"] and shown["expires"] - shown["since"] >= 599, "Claude's request keeps its buttons"
+    assert await decide(plugin, rid, "allow") == "ok" and b'"behavior": "allow"' in (await task).body
 
     transport = Transport()
     task, rid = await ask(plugin, transport)
@@ -247,6 +254,147 @@ async def answered_elsewhere(plugin, host):
     await settled(host, task, rid)
 
 
+for command, looks in (("cat a.py", True), ("ls -la . b; git -C r status -sb && echo ---", True), ("cat a | head -5", True), ("cat a > b", False),
+                       ("ls; rm b", False), ("echo $(rm b)", False), ("git push", False), ("python a.py", False), ("", False)):
+    assert agents.only_looks({"tool_name": "Bash", "tool_input": {"command": command}}) is looks, command
+
+
+async def blocked_by_auto_mode():
+    agents.SCREEN_GRACE = 0
+    host = Host()
+    plugin = agents.Agents(host, HERE)
+    await plugin.stop()
+    await plugin.start()
+
+    async def away(): return True
+    async def present(): return False
+    plugin._away = away
+    synced = []
+    agents.install.sync_unblock = lambda port: synced.append(agents.install.UNBLOCK)
+    call = {"tool_name": "Bash", "cwd": "C:/work/app", "tool_input": {"command": "python talk.py", "description": "Talk", "timeout": 5}}
+    stop = {"hook_event_name": "Stop", "session_id": "b1", "cwd": "C:/work/app"}
+
+    def deny(**more):
+        hook(plugin, "claude", "PermissionDenied", **{"session_id": "b1", "tool_use_id": "t1", "reason": "[Risky]", **call, **more})
+
+    async def card():
+        before = set(plugin.pending)
+        task = asyncio.create_task(plugin.reply_hook(Request(dict(stop), name="claude-reply")))
+        while set(plugin.pending) == before and not task.done():
+            await asyncio.sleep(0.01)
+        return task, next(iter(set(plugin.pending) - before), None)
+
+    async def retry(**more):
+        event = {"hook_event_name": "PreToolUse", "session_id": "b1", **call, **more}
+        return json.loads((await plugin.unblock_hook(Request(event, name="claude-unblock"))).body)
+
+    async def nothing(why):
+        task, rid = await card()
+        assert rid is None and (await task).body == b"{}", why
+
+    async def allow():
+        task, rid = await card()
+        await decide(plugin, rid, "allow")
+        return json.loads((await task).body)
+
+    plugin.config["unblock"] = False
+    deny()
+    await nothing("the option is off")
+    del plugin.config["unblock"]
+    for late in (False, True):
+        hook(plugin, "claude", "UserPromptSubmit", session_id="b1")
+        plugin.config["only_away"], plugin._away = True, present
+        deny()
+        before = len(host.notes)
+        if not late:
+            hook(plugin, "claude", "Stop", session_id="b1")
+        await nothing("the person is at the PC")
+        if late:
+            hook(plugin, "claude", "Stop", session_id="b1")
+        assert len(host.notes) == before + 1, "without a card, the end of the turn is still announced once"
+        plugin.config["only_away"], plugin._away = False, away
+    deny(agent_id="sub")
+    await nothing("a sub-agent's call is not the end of the turn")
+    deny(machine="wsl:Ubuntu")
+    await nothing("WSL has no hook to let the call through")
+    deny(permission_mode="plan")
+    await nothing("plan mode ignores a hook that allows")
+    deny()
+    hook(plugin, "claude", "PreToolUse", session_id="b1", tool_use_id="t2", tool_name="Bash", tool_input={"command": "ls; npm test"})
+    await nothing("Claude went on with something else")
+
+    deny()
+    hook(plugin, "claude", "PreToolUse", session_id="b1", tool_use_id="t1", **call)
+    hook(plugin, "claude", "PreToolUse", session_id="b1", tool_use_id="t3", tool_name="Read", tool_input={"file_path": "talk.py"})
+    notes = len(host.notes)
+    task, rid = await card()
+    shown = host.state["agents_approvals"][rid]
+    assert "[Risky]" in shown["detail"] and "python talk.py" in shown["detail"] and shown["kind"] == "permission", shown
+    assert [o["id"] for o in shown["options"]] == ["allow", "deny", "defer"]
+    assert plugin.redact("agents_approvals", {rid: shown})[rid]["detail"] == ""
+    hook(plugin, "claude", "Stop", session_id="b1")
+    assert await still_waiting(task) and len(host.notes) == notes + 1, "one banner, and none that says the work is done"
+    assert host.state["agents"]["sessions"][0]["status"] == "approval"
+    await decide(plugin, rid, "deny")
+    answer = json.loads((await task).body)
+    assert answer["decision"] == "block" and "refused" in answer["reason"] and not agents.install.UNBLOCK and await retry() == {}
+    await nothing("the same call is not asked about twice")
+
+    deny()
+    answer = await allow()
+    assert answer["decision"] == "block" and "allowed it" in answer["reason"] and synced[-1]
+    for other in ({"tool_input": {"command": "python talk.py && rm -rf ."}}, {"cwd": "C:/"}, {"session_id": "b2"}, {"agent_id": "sub"},
+                  {"tool_name": "PowerShell"}, {"tool_input": {**call["tool_input"], "dangerouslyDisableSandbox": True}}):
+        assert await retry(**other) == {}, other
+    passed = await retry(tool_input={"command": "python talk.py", "description": "Again"})
+    assert passed["hookSpecificOutput"]["permissionDecision"] == "allow" and not agents.install.UNBLOCK
+    assert await retry() == {}, "one run only"
+
+    def later_stop():
+        plugin.grants = {key: (kept, until - 3) for key, (kept, until) in plugin.grants.items()}
+        hook(plugin, "claude", "Stop", session_id="b1")
+
+    deny()
+    await allow()
+    hook(plugin, "claude", "PreToolUse", session_id="b1", tool_use_id="t9", **call)
+    hook(plugin, "claude", "Stop", session_id="b1")
+    assert (await retry())["hookSpecificOutput"]["permissionDecision"] == "allow", "its own hooks and the late Stop of the held turn keep it"
+    issue = {"tool_name": "mcp__github__create_issue", "tool_input": {"title": "T", "description": "harmless"}}
+    deny(**issue)
+    await allow()
+    assert await retry(**{**issue, "tool_input": {"title": "T", "description": "other"}}) == {}, "a description is only a label for a command"
+    assert await retry(**issue)
+
+    for end in (later_stop, lambda: hook(plugin, "claude", "PreToolUse", session_id="b1", tool_name="Edit", tool_input={"file_path": "talk.py"}),
+                lambda: hook(plugin, "claude", "UserPromptSubmit", session_id="b1"), lambda: hook(plugin, "claude", "SessionEnd", session_id="b1")):
+        deny()
+        await allow()
+        end()
+        assert not agents.install.UNBLOCK and await retry() == {}, "an Allow doesn't outlive its turn"
+
+    deny()
+    await allow()
+    plugin.grants = {key: (kept, 0) for key, (kept, _) in plugin.grants.items()}
+    assert await retry() == {}
+    plugin._sync_grants()
+    assert not agents.install.UNBLOCK
+
+    deny(tool_input={"command": "x" * 100_001})
+    await nothing("too long to read on a screen")
+    deny()
+    task, rid = await card()
+    plugin.config["unblock"] = False
+    await plugin.configure()
+    assert (await task).body == b"{}" and not agents.install.UNBLOCK, "turning the option off closes the card"
+    plugin.config["unblock"] = True
+
+    deny()
+    task, rid = await card()
+    await decide(plugin, rid, "defer")
+    assert (await task).body == b"{}" and not agents.install.UNBLOCK
+    await plugin.stop()
+
+
 async def commands():
     CANARY = "CANARY_cmd_77"
     host = Host()
@@ -392,19 +540,13 @@ async def replies():
     rules = [{"type": "addRules", "behavior": "allow", "destination": "localSettings", "rules": [{"toolName": "Bash", "ruleContent": "rm:*"}]}]
     task, rid = await ask(plugin, event={**EVENT, "permission_suggestions": rules})
     shown = host.state["agents_approvals"][rid]
-    assert shown["risky"] and [o["id"] for o in shown["options"]] == ["allow", "deny", "defer"], shown["options"]
-    first = await plugin.decide(Request({"id": rid, "choice": "allow"}, name=""))
-    assert json.loads(first.body) == {"ok": True, "confirm": True} and not task.done()
-    label = agents.approvals.i18n.t("agents.tap_again_to_allow", agents.approvals.LOCALES)
-    assert host.state["agents_approvals"][rid]["options"][0]["label"] == label
-    await plugin.decide(Request({"id": rid, "choice": "allow"}, name="", remote="192.168.1.9"))
-    assert not task.done(), "a tap from another screen starts over"
-    await plugin.decide(Request({"id": rid, "choice": "allow"}, name="", remote="192.168.1.9"))
+    assert [o["id"] for o in shown["options"]] == ["allow", "deny", "defer"], shown["options"]
+    await decide(plugin, rid, "allow")
     assert b'"behavior": "allow"' in (await task).body
     task, rid = await ask(plugin, event={**EVENT, "tool_name": "Read", "tool_input": {"file_path": "a.py"}, "permission_suggestions": rules})
-    assert not host.state["agents_approvals"][rid].get("risky") and len(host.state["agents_approvals"][rid]["options"]) == 4
+    assert len(host.state["agents_approvals"][rid]["options"]) == 4
     await decide(plugin, rid, "allow")
-    assert b'"behavior": "allow"' in (await task).body, "a read-only tool is allowed in one tap"
+    assert b'"behavior": "allow"' in (await task).body
     assert agents.approvals.risky({"tool_name": "mcp__github__create_issue"}) and not agents.approvals.risky({"tool_name": "Grep"})
 
     host.clients = set()
@@ -444,6 +586,7 @@ async def decide_with(plugin, rid, choice, **extra):
 
 
 asyncio.run(main())
+asyncio.run(blocked_by_auto_mode())
 asyncio.run(commands())
 asyncio.run(replies())
 print("approvals: ok")

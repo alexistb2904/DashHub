@@ -6,6 +6,7 @@ from dashhub import i18n
 LOCALES = Path(__file__).parent / "locales"
 SAFE_TOOLS = {"Read", "Glob", "Grep", "LS", "WebFetch", "WebSearch", "TodoWrite", "AskUserQuestion", "read_file", "list_directory", "glob",
               "grep", "search_file_content", "fs_read", "view", "ls"}
+MAX_DETAIL = 100_000
 ASKING = {"claude", "opencode", "qwen", "workbuddy", "zcode", "kiro"}
 
 
@@ -188,6 +189,6 @@ def describe(agent, event):
     if agent == "claude" and tool in {"AskUserQuestion", "ExitPlanMode"}:
         return None
     detail = json.dumps(args, ensure_ascii=False, indent=2)
-    if len(detail) > 12000:
+    if len(detail) > MAX_DETAIL:
         return None
     return tool, detail

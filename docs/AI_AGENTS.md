@@ -67,13 +67,23 @@ Folders named `.claude-<name>` or `.codex-<name>` in your home folder count as m
 
 Turn on **Reply when Claude finishes** to answer Claude Code from the Hub at the end of a turn. The card shows Claude's last message. Type a reply and tap **Send**, and Claude carries on with it. Tap **Done** to let the turn end. If you type at the PC, the card closes.
 
+## Actions blocked by auto mode
+
+When auto mode blocks an action, Claude Code finishes its turn and then asks you about it on the PC. You can answer from the Hub instead. The card shows the action and why it was blocked.
+
+- **Allow** sends Claude back to run that exact action again, once and from the same folder, without auto mode checking it. Claude may still prefer to hear it from you: it then says so, and you can confirm in a message. An unused Allow ends when Claude does something else, stops or gets your next message, and after 5 minutes at most.
+- **Deny** tells Claude to leave it.
+- **Answer in the agent** brings up Claude Code's own question on the PC. It also appears if you don't answer within 45 seconds, or 5 minutes when you're away.
+
+This works for Claude Code on this PC, but not in plan mode, in WSL, on another PC or for an action of a sub-agent. DashHub adds a hook to Claude Code when you allow an action, and removes it once that action has run. To answer only on the PC, turn off **Allow what auto mode blocked** in the advanced settings of the extension.
+
 ## Cursor commands
 
 Turn on **Cursor approvals** to allow or deny Cursor's shell and MCP commands from the Hub. When it's off, Cursor asks you itself, as before.
 
 ## When the Hub asks
 
-- **Confirm risky actions** (on by default): allowing a file write, a shell command or an MCP tool takes a second tap. Risky requests can't be made into lasting rules from the Hub.
+- **Hide "always allow" for risky actions** (on by default): file writes, shell commands and MCP tools can only be allowed once at a time from the Hub. Make lasting rules on the PC.
 - **Only when I'm away**: if you used the PC in the last minute, requests stay in the agent's own prompt.
 - **Only with a screen on** (on by default): if no Hub screen is connected, requests stay in the agent's own prompt.
 

@@ -212,8 +212,12 @@ def desired_hooks(agent, port, make=None):
         # Stop gets a second, synchronous entry beside the async one: it waits for a reply typed on the Hub. With
         # "Reply to Claude Code" off the server answers at once, so turning the option on needs no new install.
         reply = {"type": "command", "command": run("sh", "reply"), "timeout": REPLY_WAIT}
-        return {**hooks, "PermissionRequest": {"type": "command", "command": run("sh", ""), "timeout": 610},
-                "Stop": [hooks["Stop"], reply]}
+        hooks = {**hooks, "PermissionRequest": {"type": "command", "command": run("sh", ""), "timeout": 610},
+                 "Stop": [hooks["Stop"], reply]}
+        if UNBLOCK and not make:
+            hooks["PreToolUse"] = [hooks["PreToolUse"], {"type": "command", "command": run("sh", "unblock"), "timeout": 10,
+                                                          "onFailure": "continue"}]
+        return hooks
     if agent == "codex":
         return {"PermissionRequest": {"type": "command", "command": run("cmd", ""), "timeout": 55}}
     if agent == "gemini":
@@ -592,6 +596,24 @@ def codex_homes():
 
 
 EXTRA_HOMES = {}
+UNBLOCK = False
+
+
+def sync_unblock(port):
+    """Claude Code reads its hooks again when its settings change, so the one that lets an allowed call through is only there
+    while an Allow waits to be used: it would slow down every tool call. No backup is kept, or these would push out the useful ones."""
+    with LOCK:
+        for home in claude_homes():
+            path = (home / "settings.json").resolve()
+            try:
+                settings = read_settings(path)
+                if any(owned_hook(hook) for group in groups_for(settings, "PreToolUse") for hook in group["hooks"]):
+                    update_hooks(settings, "claude", desired_hooks("claude", port), False)
+                    write(path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+            except (OSError, ValueError) as error:
+                print(f"agents: unblock hook: {error!r}", flush=True)
+
+
 RECENT_BACKUPS = 5
 
 
