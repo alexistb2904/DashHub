@@ -23,6 +23,7 @@ RUN cd web && pnpm install --frozen-lockfile
 COPY web web
 COPY HUB_CREATOR.md THEME_CREATOR.md ./
 COPY market/demo market/demo
+COPY market/public/logo.svg market/public/
 COPY plugins plugins
 COPY --from=manifest /out/ market/demo/capture/
 RUN cd web && pnpm site
