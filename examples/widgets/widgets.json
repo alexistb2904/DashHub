@@ -1,0 +1,107 @@
+{
+	"orrery": {
+		"name": "Orrery",
+		"w": 6,
+		"h": 4
+	},
+	"live-pill": {
+		"name": "Live pill",
+		"w": 6,
+		"h": 2
+	},
+	"daily-rings": {
+		"name": "Daily rings",
+		"w": 4,
+		"h": 4
+	},
+	"glance": {
+		"name": "At a glance",
+		"w": 6,
+		"h": 4
+	},
+	"volume-knob": {
+		"name": "Volume knob",
+		"w": 4,
+		"h": 4
+	},
+	"window-snap": {
+		"name": "Window snap",
+		"w": 6,
+		"h": 4
+	},
+	"campfire": {
+		"name": "Campfire",
+		"w": 6,
+		"h": 4
+	},
+	"good-time": {
+		"name": "Good time to call",
+		"w": 6,
+		"h": 4
+	},
+	"door-sign": {
+		"name": "Door sign",
+		"w": 6,
+		"h": 4
+	},
+	"pc-pet": {
+		"name": "PC pet",
+		"w": 4,
+		"h": 4
+	},
+	"lava-lamp": {
+		"name": "Lava lamp",
+		"w": 3,
+		"h": 6
+	},
+	"guest-wifi": {
+		"name": "Guest Wi-Fi",
+		"w": 6,
+		"h": 4
+	},
+	"bin-day": {
+		"name": "Bin day",
+		"w": 6,
+		"h": 4
+	},
+	"rounds": {
+		"name": "Rounds",
+		"w": 6,
+		"h": 4
+	},
+	"egg-timer": {
+		"name": "Egg timer",
+		"w": 6,
+		"h": 4
+	},
+	"noise-box": {
+		"name": "Noise box",
+		"w": 6,
+		"h": 4
+	},
+	"front-page": {
+		"name": "Front page",
+		"w": 8,
+		"h": 6
+	},
+	"dice-tray": {
+		"name": "Dice tray",
+		"w": 6,
+		"h": 4
+	},
+	"console": {
+		"name": "Console",
+		"w": 6,
+		"h": 5
+	},
+	"metronome": {
+		"name": "Metronome",
+		"w": 6,
+		"h": 4
+	},
+	"golden-hour": {
+		"name": "Golden hour",
+		"w": 6,
+		"h": 4
+	}
+}

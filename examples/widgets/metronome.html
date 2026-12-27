@@ -1,0 +1,94 @@
+<div id="m">
+	<div id="face"><div id="arm" data-bleed><div id="bob" role="slider" tabindex="0" aria-valuemin="40" aria-valuemax="208"></div></div></div>
+	<div id="side"><button id="go"><b id="bpm"></b><span id="word"></span></button><div id="beats"></div><div id="row"><button id="tap"></button><button id="sig"></button></div></div>
+</div>
+<style>
+	#m { display: flex; height: 100%; user-select: none; -webkit-user-select: none; }
+	button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+	button:focus-visible, #bob:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+	#face { --h: 88vh; position: relative; flex: 0 0 44%; overflow: hidden; background: var(--accent); touch-action: none; }
+	#arm { position: absolute; left: 50%; bottom: -4vh; width: max(3px, 1.1vmin); height: var(--h); margin-left: calc(max(3px, 1.1vmin) / -2); border-radius: 9px; background: var(--on-accent); transform-origin: 50% 100%; }
+	/* Slide the weight as on the real thing: high is slow, low is fast. */
+	#bob { position: absolute; left: 50%; width: clamp(30px, 15vmin, 84px); height: clamp(22px, 10.5vmin, 58px); transform: translate(-50%, -50%); background: var(--on-accent); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); cursor: grab; }
+	#bob::before { content: ""; position: absolute; inset: -14px; }
+	#side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4.5vh; padding: 4vmin 5vmin; box-sizing: border-box; }
+	#go { padding: 0; text-align: left; line-height: 0.9; }
+	#bpm { display: block; font-size: calc(clamp(38px, min(35vh, 21vw), 170px) * var(--ts)); font-weight: 750; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+	#word { display: block; margin-top: 0.6em; color: var(--text-2); font-size: calc(clamp(13px, 5.6vh, 22px) * var(--ts)); line-height: 1.2; }
+	#beats { display: flex; gap: 1.6vmin; height: clamp(8px, 5vh, 22px); }
+	#beats i { flex: 1; max-width: 9vw; background: var(--line); }
+	#beats i.on { background: var(--accent-hi); }
+	#row { display: flex; gap: 8px; }
+	#row button { min-width: 48px; min-height: max(44px, 13vh); padding: 0 0.7em; background: var(--raise); border-radius: 8px; font-size: calc(clamp(13px, min(5.2vh, 3.3vw), 20px) * var(--ts)); white-space: nowrap; }
+	#row button:active { background: var(--accent); color: var(--on-accent); }
+	@media (max-height: 215px) { #row, #word { display: none; } #side { gap: 10px; } #bpm { font-size: calc(min(44vh, 21vw) * var(--ts)); } }
+	@media (max-width: 150px) { #m { position: relative; } #face { position: absolute; inset: 0; } #side { position: relative; pointer-events: none; justify-content: flex-start; padding: 8px; color: var(--on-accent); } #go { pointer-events: auto; } #beats, #word { display: none; } #bpm { font-size: 26px; } #bob { display: none; } }
+	@media (max-aspect-ratio: 5/4) and (min-width: 151px) { #m { flex-direction: column; } #row button { font-size: calc(clamp(13px, 4.4vw, 20px) * var(--ts)); } #face { --h: 40vh; flex: 1 1 0; } #side { flex: none; gap: 2.4vh; } #go { display: flex; align-items: baseline; gap: 0.6em; } #bpm { font-size: calc(clamp(36px, 15vh, 110px) * var(--ts)); } #word { margin: 0; } #beats { height: 8px; } #beats i { max-width: none; } #row button { flex: 1; min-height: 44px; } }
+	@media (max-aspect-ratio: 5/4) and (max-height: 260px) and (min-width: 151px) { #row { display: none; } #word { display: block; } #go { min-height: 44px; } }
+	@media (max-aspect-ratio: 6/10) { #face { --h: 46vh; } #go { display: block; } #word { margin-top: 0.5em; font-size: 14px; } #row { flex-direction: column; } #row button { padding: 0 0.4em; font-size: 15px; } }
+</style>
+<script>
+	const L = dashhub.locale || navigator.language, WORDS = JSON.parse(document.getElementById("dashhub").textContent).translations[(dashhub.lang || L).replace(/^n[on]/, "nb").slice(0, 2)] || {}, T = (s, ...v) => (WORDS[s] || s).replace(/{(\d)}/g, (_, i) => v[i]);
+	const $ = (id) => document.getElementById(id), LOW = 40, HIGH = 208, SIGS = [2, 3, 4, 5, 6, 7];
+	const NAMES = [[60, "Largo"], [66, "Larghetto"], [76, "Adagio"], [108, "Andante"], [120, "Moderato"], [156, "Allegro"], [176, "Vivace"], [200, "Presto"], [999, "Prestissimo"]];
+	let c = {}, bpm = dashhub.saved?.bpm ?? null, sig = dashhub.saved?.sig ?? null, kept, audio, on = false, next = 0, count = 0, queue = [], shown = -1, taps = [], swing = null, looking;
+	const tempo = () => bpm ?? Math.min(HIGH, Math.max(LOW, Math.round(Number(c.bpm)) || 96)), beats = () => sig ?? (SIGS.includes(Number(c.beats)) ? Number(c.beats) : 4);
+	const still = matchMedia("(prefers-reduced-motion: reduce)");
+	function click(t, first) {
+		const o = audio.createOscillator(), g = audio.createGain();
+		o.frequency.value = first ? 1760 : 1175; g.gain.setValueAtTime(first ? 0.5 : 0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+		o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.05);
+	}
+	// Beats are placed on the sound card's own clock a little ahead, so a busy page never makes them late.
+	function plan() {
+		while (on && next < audio.currentTime + 0.35) { const beat = count % beats(); if (c.sound !== false) click(next, beat === 0 && c.accent !== false); queue.push([next, beat, count]); next += 60 / tempo(); count++; }
+	}
+	function frame() {
+		if (!on) return;
+		const now = audio.currentTime;
+		while (queue.length && queue[0][0] <= now) { const [t, beat, n] = queue.shift(); swing = [t, n]; if (beat !== shown) { shown = beat; light(); } }
+		if (swing && !still.matches) { const part = (now - swing[0]) / (60 / tempo()); lean(23 * Math.cos(Math.PI * (part + (swing[1] % 2)))); }
+		requestAnimationFrame(frame);
+	}
+	const lean = (deg) => ($("arm").style.transform = `rotate(${deg.toFixed(2)}deg)`);
+	const light = () => [...$("beats").children].forEach((x, i) => (x.className = on && i === shown ? "on" : ""));
+	function draw() {
+		const v = tempo();
+		$("bpm").textContent = v;
+		$("word").textContent = on ? NAMES.find(([top]) => v < top)[1] : T("{0}, tap to start", NAMES.find(([top]) => v < top)[1]);
+		$("bob").style.top = `${12 + ((v - LOW) / (HIGH - LOW)) * 56}%`;
+		$("bob").setAttribute("aria-valuenow", v); $("bob").setAttribute("aria-label", "Tempo");
+		$("tap").textContent = T("Tap tempo"); $("sig").textContent = T("{0} beats", beats());
+		$("go").setAttribute("aria-label", `${v} BPM, ${on ? T("Stop") : T("Start")}`);
+		if ($("beats").children.length !== beats()) { $("beats").innerHTML = "<i></i>".repeat(beats()); }
+		light();
+	}
+	const keep = () => { clearTimeout(kept); kept = setTimeout(() => dashhub.save?.({ bpm, sig }), 500); };
+	const set = (v) => { bpm = Math.min(HIGH, Math.max(LOW, Math.round(v))); keep(); draw(); };
+	function toggle() {
+		on = !on; clearInterval(looking);
+		if (on) { audio ||= new AudioContext(); audio.resume(); next = audio.currentTime + 0.08; count = 0; queue = []; shown = -1; plan(); looking = setInterval(plan, 60); requestAnimationFrame(frame); }
+		else { lean(still.matches ? 0 : 12); shown = -1; audio.suspend(); }
+		draw();
+	}
+	$("go").onclick = toggle;
+	$("sig").onclick = () => { sig = SIGS[(SIGS.indexOf(beats()) + 1) % SIGS.length]; count = 0; keep(); draw(); };
+	$("tap").onclick = () => { const now = performance.now(); if (now - taps[taps.length - 1] > 2000) taps = []; taps = [...taps, now].slice(-6); if (taps.length > 1) set(60000 / ((now - taps[0]) / (taps.length - 1))); };
+	let held = null;
+	$("face").onpointerdown = (e) => { held = { y: e.clientY, from: tempo(), moved: false }; $("face").setPointerCapture(e.pointerId); };
+	$("face").onpointermove = (e) => { if (!held) return; const dy = e.clientY - held.y; if (Math.abs(dy) > 5) held.moved = true; if (held.moved) set(held.from + (dy / ($("arm").offsetHeight * 0.56)) * (HIGH - LOW)); };
+	$("face").onpointerup = () => { if (held && !held.moved) toggle(); held = null; };
+	$("face").onpointercancel = () => (held = null);
+	$("face").onwheel = (e) => { e.preventDefault(); set(tempo() - Math.sign(e.deltaY)); };
+	$("bob").onkeydown = (e) => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key]; if (by) { e.preventDefault(); set(tempo() + by); } };
+	lean(12);
+	dashhub.on((_, v) => { c = v; draw(); });
+</script>
+<script type="application/json" id="dashhub">
+{ "settings": [
+	{ "key": "bpm", "label": "Tempo to start with", "type": "number", "default": 96, "min": 40, "max": 208 },
+	{ "key": "beats", "label": "Beats in a bar", "type": "select", "default": "4", "options": [["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["7", "7"]] },
+	{ "key": "accent", "label": "Stress the first beat", "type": "bool", "default": true },
+	{ "key": "sound", "label": "Sound", "type": "bool", "default": true }
+] }
+</script>
