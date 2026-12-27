@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { effect, signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
@@ -28,6 +28,7 @@ import {
 	textInk,
 	type Rule,
 } from "../core/store";
+import { keepPages, pagePlaying, pageVolume, playPage, stopPage } from "../core/sound";
 import { plainColor } from "../core/theme";
 import { swipeFrom } from "../deck/Deck";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
@@ -1006,8 +1007,9 @@ function Web({ w }: WidgetProps) {
 // `dashhub.theme` (the tile's colours and whether it is in light or dark mode), `dashhub.tile` (how the owner dressed the tile),
 // `dashhub.on(fn)`, called with all four at once and on every change, `dashhub.press()`, which runs the actions set on the widget
 // (all of them, or the one whose number it gives), and `dashhub.now()`, the PC's clock in milliseconds, which the times in the
-// state are measured on. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
-const bridge = (settings: string, theme: string, tile: string, up: string) => `<script>
+// state are measured on. `dashhub.play()` hands a sound over, which goes on when a change of profile unloads the page and comes out
+// where the owner chose, and `dashhub.save()` keeps something for the next time it is loaded. The frame is sandboxed without same-origin, so it can't reach DashHub itself.
+const bridge = (settings: string, theme: string, tile: string, up: string, now: string) => `<script>
   (function () {
     var l = [],
       o = 0,
@@ -1016,29 +1018,67 @@ const bridge = (settings: string, theme: string, tile: string, up: string) => `<
         settings: ${settings},
         theme: ${theme},
         tile: ${tile},
+        ${now},
 
         on: function (f) {
           l.push(f);
-          try {
-            f(d.state, d.settings, d.theme, d.tile);
-          } catch (e) {}
+          run(f);
         },
 
-        press: function (n) {
-          ${up}.postMessage({ dashhub: "press", only: n }, "*");
+        press: function (n, value) {
+          ${up}.postMessage({ dashhub: "press", only: n, value: value }, "*");
         },
 
         now: function () {
           return Date.now() + o;
+        },
+
+        play: function (b, how) {
+          how = how || {};
+          var delay = how.in > 0 ? +how.in : 0;
+          d.playing = { name: String(how.name || ""), at: d.now() + delay * 1000, until: null };
+          tellHub("play", {
+            samples: b.getChannelData(0).slice(0, 1e6),
+            rate: b.sampleRate,
+            name: d.playing.name,
+            loop: !!how.loop,
+            volume: how.volume == null ? 1 : +how.volume,
+            delay: delay
+          });
+        },
+
+        stop: function (how) {
+          how = how || {};
+          if (!(how.in > 0)) d.playing = null;
+          else if (d.playing) d.playing.until = how.in === Infinity ? null : d.now() + how.in * 1000;
+          tellHub("stop", { delay: +how.in || 0, fade: +how.fade || 0 });
+        },
+
+        volume: function (v) {
+          tellHub("volume", { volume: +v });
+        },
+
+        save: function (v) {
+          d.saved = v;
+          tellHub("save", { data: v });
         }
       };
 
+    function tellHub(what, more) {
+      more.dashhub = what;
+      ${up}.postMessage(more, "*");
+    }
+
+    function run(f) {
+      try {
+        f(d.state, d.settings, d.theme, d.tile);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     function tell() {
-      l.forEach(function (f) {
-        try {
-          f(d.state, d.settings, d.theme, d.tile);
-        } catch (x) {}
-      });
+      l.forEach(run);
     }
 
     addEventListener("message", function (e) {
@@ -1363,6 +1403,44 @@ const sharedShell = (page: string, colours: string, policy: string) => `<!doctyp
   </body>
 </html>`;
 
+const MAX_SAVED = 20_000;
+const savedKey = (id: string) => `dashhub.html.${id}`;
+
+function savedBy(id: string) {
+	try {
+		return (localStorage.getItem(savedKey(id)) ?? "null").replace(/</g, "\\u003c");
+	} catch {
+		return "null";
+	}
+}
+
+function keepSaved(id: string, data: unknown) {
+	try {
+		const text = JSON.stringify(data) ?? "null";
+		if (text.length <= MAX_SAVED) localStorage.setItem(savedKey(id), text);
+		else console.error(`dashhub.save: over ${MAX_SAVED} characters`);
+	} catch {
+		// Private browsing or a full storage: the page goes on without it.
+	}
+}
+
+const level = (v: unknown, or = 1) => (typeof v === "number" && v >= 0 ? Math.min(v, 1) : or);
+const seconds = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
+
+function soundAsked(id: string, m: any, elsewhere: boolean) {
+	if (m?.dashhub === "play" && m.samples instanceof Float32Array && m.samples.length && m.rate >= 8000 && m.rate <= 96000)
+		playPage(id, m.samples, m.rate, { name: String(m.name).slice(0, 500), loop: m.loop === true, volume: level(m.volume), delay: Math.min(seconds(m.delay), 86400) }, clockNow() * 1000, elsewhere);
+	else if (m?.dashhub === "stop") stopPage(id, seconds(m.delay), Math.min(seconds(m.fade), 30), clockNow() * 1000);
+	else if (m?.dashhub === "volume") pageVolume(id, level(m.volume));
+	else return false;
+	return true;
+}
+
+// A sound outlives its page, not its widget.
+effect(() => {
+	if (deck.value) keepPages(new Set(deck.value.pages.flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
+});
+
 function CustomHtml({ w }: WidgetProps) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	// Read once for the page itself: a new value there would reload it. Later colours (the accent follows the album cover) are sent to it.
@@ -1400,6 +1478,12 @@ function CustomHtml({ w }: WidgetProps) {
 		const later = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(later);
 	}, [tint, look, mode, drawn]);
+	// The accent glides to its new colour (deck.css), so the colours read when it starts are still the old ones.
+	useEffect(() => {
+		const settled = (e: TransitionEvent) => e.propertyName === "--accent-raw" && paint();
+		document.addEventListener("transitionend", settled);
+		return () => document.removeEventListener("transitionend", settled);
+	}, [w.shared]);
 	const code: string = w.html ?? "";
 	const own = JSON.stringify([w.paths, w.settings, w.denied]);
 	const { paths, settings, asks } = useMemo(() => {
@@ -1431,9 +1515,12 @@ function CustomHtml({ w }: WidgetProps) {
 			// The load event waits for every image and script of the page, so the page asks for its values as soon as it can take them.
 			if (e.source === inner() && e.data?.dashhub === "ready") return greet.current();
 			if (e.source === inner() && e.data?.dashhub === "swipe") return swipeFrom(frame.current!, e.data.x, e.data.y);
+			if (e.source === inner() && e.data?.dashhub === "save") return keepSaved(w.id, e.data.data);
+			if (e.source === inner() && !editing.value && soundAsked(w.id, e.data, !!w.soundWhere)) return;
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;
 			const only = Number.isInteger(e.data.only) && e.data.only > 0 ? `?only=${e.data.only}` : "";
-			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, undefined, w.label || t("hub.custom_html"));
+			const { value } = e.data;
+			void send(`/api/press/${encodeURIComponent(w.id)}${only}`, typeof value === "number" || typeof value === "boolean" ? { value } : undefined, w.label || t("hub.custom_html"));
 		};
 		addEventListener("message", onMessage);
 		return () => removeEventListener("message", onMessage);
@@ -1441,12 +1528,14 @@ function CustomHtml({ w }: WidgetProps) {
 	// A changed list of approved origins is a new policy: the page reloads under it.
 	const allowKey = Array.isArray(w.allow) ? w.allow.join(" ") : "";
 	const lock = !!w.shared && !(asks.includes("webrtc") && Array.isArray(w.grants) && w.grants.includes("webrtc"));
+	const language = `lang: ${JSON.stringify(lang.value)}, locale: ${JSON.stringify(locale())}`;
 	const doc = useMemo(() => {
-		const plain = `<!doctype html><html><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), firstTile, w.shared ? "parent.parent" : "parent")}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
+		const now = `${language}, saved: ${savedBy(w.id)}, playing: ${JSON.stringify(pagePlaying(w.id)).replace(/</g, "\\u003c")}`;
+		const plain = `<!doctype html><html lang="${lang.value}"><head>${w.shared ? sharedPolicy(w.allow, lock) + reporter("parent.parent") + (lock ? RTC_LOCK : "") : ""}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{${colours}}html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}</style>${bridge(first, JSON.stringify(firstTheme).replace(/</g, "\\u003c"), firstTile, w.shared ? "parent.parent" : "parent", now)}</head><body>${lock ? noDeclarativeRoots(code) : code}</body></html>`;
 		const page = lock ? nonced(plain) : plain;
 		return w.shared ? sharedShell(page, colours, sharedPolicy(w.allow)) : page;
-	}, [code, first, firstTile, allowKey, lock, w.shared]);
+	}, [code, first, firstTile, allowKey, lock, w.shared, language]);
 	if (!code.trim()) return <Empty icon="window" title={t("hub.custom_html")} hint={t("hub.write_some_html")} />;
 	return (
 		<iframe

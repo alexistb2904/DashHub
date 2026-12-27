@@ -857,7 +857,8 @@ class LinkClient:
         body = data.get("body") if isinstance(data.get("body"), dict) else {}
         if op == "press":
             only = data.get("only")
-            return await host.press(widget, str(data.get("gesture") or "tap"), only if isinstance(only, int) and only > 0 else 0, data.get("pin"))
+            return await host.press(widget, str(data.get("gesture") or "tap"), only if isinstance(only, int) and only > 0 else 0, data.get("pin"),
+                                    data.get("value"))
         if op == "do":
             return await host.run([body]) if host.widget_may(widget, str(body.get("do") or "")) else {"refused": True}
         if widget.get("review"):

@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Deze speaker is niet beschikbaar. Zet de extensie aan of kies een andere.",
   "core.every_screen": "Alle schermen",
   "core.one_screen": "Schermen",
+  "core.the_screen_you_touch": "Het scherm dat je aanraakt",
+  "core.the_pcs_sound_output": "De geluidsuitvoer van de pc",
   "core.sound_pop": "Plop",
   "core.sound_bubbles": "Bubbels",
   "core.sound_glass": "Glas",

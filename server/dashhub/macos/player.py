@@ -67,7 +67,7 @@ def _finish(done, ok):
         done.set_result(ok)
 
 
-async def play_file(path, device="", volume=1.0):
+async def play_file(path, device="", volume=1.0, loop=False):
     """Plays a sound file on an output device given by its CoreAudio UID ("" for the default).
 
     Returns (stop, done) where done resolves to False when the file cannot be decoded."""
@@ -78,6 +78,7 @@ async def play_file(path, device="", volume=1.0):
             if device:
                 player.setCurrentDevice_(device)
             player.setVolume_(min(max(float(volume), 0.0), 1.0))
+            player.setNumberOfLoops_(-1 if loop else 0)
     if player is None or not player.play():
         _finish(done, False)
         return lambda: None, done

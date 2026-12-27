@@ -514,8 +514,9 @@ def check_widget_code(page, base):
 
 HTML_MANIFEST = {"actions": [{"do": "flow.delay", "ms": 10, "note": "Wait a moment 640192"}, {"do": "windows.command", "cmd": "calc 640192"}],
                  "settings": [{"key": "greet", "label": "Greeting 640192", "type": "text", "default": "hello 640192"}]}
-HTML_BODY = ('<b id="out"></b><i id="born"></i><u id="look"></u><s id="tile"></s><script>document.getElementById("born").textContent = String(Math.random());'
+HTML_BODY = ('<b id="out"></b><i id="born"></i><u id="look"></u><s id="tile"></s><em id="accent"></em><q id="words"></q><script>document.getElementById("born").textContent = String(Math.random());'
              'dashhub.on(function (s, o, th, ti) { document.getElementById("out").textContent = o.greet + "|" + Object.keys(s).sort().join(",");'
+             'document.getElementById("accent").textContent = th.accent; document.getElementById("words").textContent = dashhub.lang + "|" + dashhub.locale;'
              'document.getElementById("look").textContent = th.mode + "|" + /^rgb/.test(th.accent) + "|" + /^rgb/.test(th.text);'
              'document.getElementById("tile").textContent = [ti.transparent, ti.own_text_color, th.text, ti.text_size, ti.look, ti.look_name, ti.own_icon_color, th.icon].join("|") });'
              'var t = dashhub.state["media.title"], c = dashhub.state["system.cpu"]; document.onclick = function () { dashhub.press(1) }</script>')
@@ -607,7 +608,18 @@ def check_html_widget(page, base):
         for mode in ("dark", "light"):
             assert page.request.put(writes, data={**fixture, "theme": {**(before.get("theme") or {}), "mode": mode}, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w}]}]}).ok
             expect(frame.locator("#look")).to_have_text(f"{mode}|true|true", timeout=10000)
+        # The accent glides for 1.4 s: the page must end on the new colour, not on the one it started from.
+        for color in ("#2f6fd8", "#b0452f"):
+            assert page.request.put(writes, data={**fixture, "theme": {**(before.get("theme") or {}), "mode": "light", "accent": color}, "pages": [{**fixture["pages"][0], "widgets": [{**widget, **w}]}]}).ok
+            page.wait_for_function("(c) => document.documentElement.style.getPropertyValue('--accent-raw') === c", arg=color, timeout=10000)
+            page.wait_for_timeout(1800)
+            drawn = page.evaluate("""() => { const i = document.createElement("i"); i.style.color = "var(--accent)"; document.body.append(i);
+              const c = document.createElement("canvas").getContext("2d"); c.fillStyle = getComputedStyle(i).color; c.fillRect(0, 0, 1, 1); i.remove();
+              return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3) }""")
+            sent = [int(float(n)) for n in re.findall(r"[\d.]+", frame.locator("#accent").inner_text())[:3]]
+            assert all(abs(a - b) <= 2 for a, b in zip(drawn, sent)), f"the page follows the accent to its new colour: {sent} instead of {drawn}"
         assert frame.locator("#born").inner_text() == born, "the screen's colours and mode reach the page without reloading it"
+        expect(frame.locator("#words")).to_have_text("en|en-US", timeout=10000)
         dressed = {**widget, **w, "transparent": True, "textColor": "#ff0000", "textSize": "l",
                    "looks": [{"name": "Always 640192", "conds": [{"path": "nothing.here_640192", "op": "false"}], "style": {"iconColor": "#00ff00"}}]}
         assert page.request.put(writes, data={**fixture, "pages": [{**fixture["pages"][0], "widgets": [dressed]}]}).ok
@@ -617,6 +629,75 @@ def check_html_widget(page, base):
         assert page.request.put(writes, data=before).ok
         open_loaded(page, f"{base}/")
     print("custom HTML: actions from the code added on a click and reviewed, settings, the screen's colours and mode and the tile's own look reach the page, a transparent tile draws nothing, a denied variable stays home")
+
+
+SOUND_BODY = ('<b id="out"></b><i id="kept"></i><button id="go">go</button><button id="halt">halt</button><button id="later">later</button><script>'
+              'var b = new OfflineAudioContext(1, 8000, 8000).createBuffer(1, 8000, 8000); b.getChannelData(0).fill(0.1);'
+              'function show() { var p = dashhub.playing; out.textContent = p ? p.name + "|" + (p.at <= dashhub.now()) + "|" + !!p.until : "nothing"; kept.textContent = JSON.stringify(dashhub.saved) }'
+              'go.onclick = function () { dashhub.play(b, { name: "rain </b>", loop: true, volume: 0.5 }); dashhub.save({ a: "</script><b>", n: 2 }); show() };'
+              'halt.onclick = function () { dashhub.stop(); show() }; later.onclick = function () { dashhub.stop({ in: 1.5 }); show() };'
+              'dashhub.on(show)</script>').replace('"</script><b>"', '"</" + "script><b>"')
+
+
+def check_html_sound(page, base):
+    # A page that is only swiped away stays loaded. A change of profile unloads it.
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    widget = {"id": "sound-test-551902", "type": "html", "label": "Sound test 551902", "x": 0, "y": 0, "w": 2, "h": 2, "html": SOUND_BODY, "shared": True}
+    page_of = lambda id, *widgets: {"id": id, "name": id, "icon": "grid", "cols": 4, "rows": 2, "widgets": [*widgets]}
+    profile = lambda id: {"id": id, "name": id, "icon": "grid", "pages": [id], "apps": []}
+    deck = lambda *widgets, on="Loud": {**before, "profiles": [profile("Loud"), profile("Quiet")], "defaultProfile": on, "pages": [page_of("Loud", *widgets), page_of("Quiet")]}
+    writes = f"{base}/api/admin/deck"
+    # Counts what the Hub itself plays: the page never touches these nodes.
+    page.add_init_script("""if (self === top) { window.heard = 0; const p = AudioBufferSourceNode.prototype, { start, stop } = p;
+      p.start = function (...a) { heard++; return start.apply(this, a) }; p.stop = function (...a) { heard--; return stop.apply(this, a) } }""")
+    heard = lambda n: page.wait_for_function("(n) => window.heard === n", arg=n, timeout=10000)
+    go = lambda name: page.request.put(writes, data=deck(widget, on=name))
+    frame = page.frame_locator(".tile[data-type='html'] iframe").frame_locator("iframe")
+    out, kept = frame.locator("#out"), frame.locator("#kept")
+    try:
+        assert page.request.put(writes, data=deck(widget)).ok
+        open_loaded(page, f"{base}/")
+        expect(out).to_have_text("nothing", timeout=10000)
+        expect(kept).to_have_text("null")
+        frame.locator("#go").click()
+        heard(1)
+        go("Quiet")
+        expect(page.locator(".tile[data-type='html'] iframe")).to_have_count(0, timeout=10000)
+        assert page.evaluate("heard") == 1, "the sound goes on once another profile takes its page away"
+        go("Loud")
+        expect(out).to_have_text("rain </b>|true|false", timeout=10000)
+        expect(kept).to_have_text('{"a":"</script><b>","n":2}')
+        frame.locator("#later").click()
+        expect(out).to_have_text("rain </b>|true|true")
+        heard(0)
+        frame.locator("#go").click()
+        heard(1)
+        assert page.request.put(writes, data=deck()).ok
+        heard(0)
+
+        assert page.request.put(writes, data=deck({**widget, "soundWhere": "screens"})).ok
+        with page.expect_response(lambda r: "/api/sound/" in r.url and r.status == 200):
+            frame.locator("#go").click(timeout=10000)
+        heard(1)
+        expect(kept).to_have_text('{"a":"</script><b>","n":2}')
+        frame.locator("#halt").click()
+        heard(0)
+
+        open_loaded(page, f"{base}/edit")
+        page.locator(".ed-tile[aria-label^='Sound test 551902,']").click()
+        field = page.locator(".field", has_text="Plays on").last
+        expect(field).to_contain_text("Every screen", timeout=10000)
+        field.get_by_role("combobox").or_(field.get_by_role("button")).first.click()
+        page.get_by_role("option", name="The PC's sound output").click()
+        page.wait_for_function("window.DashHub.deck.value.pages[0].widgets[0].soundWhere === 'pc'", timeout=10000)
+        page.wait_for_selector(".save.saved")
+    finally:
+        assert page.request.put(writes, data=before).ok
+        open_loaded(page, f"{base}/")
+    print("custom HTML: a page's sound outlives it, stops with its widget, plays where the owner chose, and what it saved comes back")
 
 
 RTC_CALL = ('try { var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:127.0.0.1:PORT" }] }); pc.createDataChannel("x");'
@@ -1059,6 +1140,7 @@ def main():
                 print("light mode: editor and hub readable, text follows the key colour")
                 check_widget_code(page, base)
                 check_html_widget(page, base)
+                check_html_sound(page, base)
                 check_shared_webrtc(page, base)
                 check_html_early_state(page, base)
                 # Touches are sent through the DevTools protocol, which WebKit does not have.

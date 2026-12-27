@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Эта колонка недоступна. Включите её расширение или выберите другую.",
   "core.every_screen": "Все экраны",
   "core.one_screen": "Экраны",
+  "core.the_screen_you_touch": "Экран, которого вы касаетесь",
+  "core.the_pcs_sound_output": "Звуковой выход ПК",
   "core.sound_pop": "Хлопок",
   "core.sound_bubbles": "Пузыри",
   "core.sound_glass": "Стекло",

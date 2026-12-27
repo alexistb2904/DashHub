@@ -1,5 +1,6 @@
 // What the code of a Custom HTML widget declares in <script type="application/json" id="dashhub">. That block is plain data the
 // browser never runs, and it is read here as text: anything malformed is dropped field by field, nothing throws.
+import { lang } from "../core/i18n";
 import type { Action } from "../core/store";
 
 export type SettingType = "text" | "number" | "bool" | "select" | "color" | "path";
@@ -36,17 +37,19 @@ const isObject = (v: unknown): v is Record<string, any> => !!v && typeof v === "
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
 
-function option(o: unknown): [string, string] | undefined {
-	if (typeof o === "string") return [o.slice(0, 500), o.slice(0, 60)];
-	if (Array.isArray(o) && typeof o[0] === "string") return [o[0].slice(0, 500), (typeof o[1] === "string" ? o[1] : o[0]).slice(0, 60)];
+type Words = (v: unknown) => unknown;
+
+function option(o: unknown, say: Words): [string, string] | undefined {
+	if (typeof o === "string") return [o.slice(0, 500), text(say(o), 60)!];
+	if (Array.isArray(o) && typeof o[0] === "string") return [o[0].slice(0, 500), text(say(typeof o[1] === "string" ? o[1] : o[0]), 60)!];
 }
 
-function setting(s: unknown): HtmlSetting | undefined {
+function setting(s: unknown, say: Words): HtmlSetting | undefined {
 	if (!isObject(s) || typeof s.key !== "string" || !KEY.test(s.key) || !TYPES.includes(s.type)) return;
-	const out: HtmlSetting = { key: s.key, label: (text(s.label, 60) ?? "").trim() || s.key, type: s.type, default: undefined };
+	const out: HtmlSetting = { key: s.key, label: (text(say(s.label), 60) ?? "").trim() || s.key, type: s.type, default: undefined };
 	if (s.type === "number") for (const k of ["min", "max", "step"] as const) if (finite(s[k])) out[k] = s[k];
 	if (s.type === "select") {
-		const options = (Array.isArray(s.options) ? s.options : []).map(option).filter((o): o is [string, string] => !!o);
+		const options = (Array.isArray(s.options) ? s.options : []).map((o: unknown) => option(o, say)).filter((o): o is [string, string] => !!o);
 		out.options = options.filter(([v], i) => options.findIndex(([x]) => x === v) === i).slice(0, MAX_OPTIONS);
 		if (!out.options.length) return;
 	}
@@ -83,16 +86,19 @@ export function readManifest(code: string): HtmlManifest {
 		return out;
 	}
 	if (!isObject(data)) return out;
+	// `translations` holds, per language, the labels and notes of the block by the text they replace.
+	const words = isObject(data.translations) && isObject(data.translations[lang.value]) ? data.translations[lang.value] : {};
+	const say: Words = (v) => (typeof v === "string" && Object.hasOwn(words, v) && typeof words[v] === "string" ? words[v] : v);
 	if (Array.isArray(data.actions))
 		out.actions = data.actions
 			.filter((a: unknown): a is Action => isObject(a) && typeof a.do === "string" && /^[\w-]+(?:\.[\w-]+)+$/.test(a.do) && a.do.length <= 80)
 			.slice(0, MAX_ACTIONS)
-			.map(({ off, review, note, ...a }: Action) => (typeof note === "string" && note.trim() ? { ...a, note: note.slice(0, 200) } : a));
+			.map(({ off, review, note, ...a }: Action) => (typeof note === "string" && note.trim() ? { ...a, note: text(say(note), 200) } : a));
 	if (Array.isArray(data.permissions)) out.permissions = PERMISSIONS.filter((p) => data.permissions.includes(p));
 	if (Array.isArray(data.settings)) {
 		const seen = new Set<string>();
 		for (const s of data.settings) {
-			const one = setting(s);
+			const one = setting(s, say);
 			if (one && !seen.has(one.key.toLowerCase()) && out.settings.length < MAX_SETTINGS) {
 				seen.add(one.key.toLowerCase());
 				out.settings.push(one);

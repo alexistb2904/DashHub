@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "このスピーカーは使用できません。拡張機能をオンにするか、別のスピーカーを選んでください。",
   "core.every_screen": "すべての画面",
   "core.one_screen": "画面",
+  "core.the_screen_you_touch": "タッチした画面",
+  "core.the_pcs_sound_output": "PC のサウンド出力",
   "core.sound_pop": "ポップ",
   "core.sound_bubbles": "泡",
   "core.sound_glass": "ガラス",

@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "此音箱不可用。请开启它的扩展，或选择其他音箱。",
   "core.every_screen": "所有屏幕",
   "core.one_screen": "屏幕",
+  "core.the_screen_you_touch": "你触摸的屏幕",
+  "core.the_pcs_sound_output": "电脑的声音输出",
   "core.sound_pop": "啵",
   "core.sound_bubbles": "气泡",
   "core.sound_glass": "玻璃",

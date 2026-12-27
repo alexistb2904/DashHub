@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Dieser Lautsprecher ist nicht verfügbar. Aktiviere seine Erweiterung oder wähle einen anderen.",
   "core.every_screen": "Alle Bildschirme",
   "core.one_screen": "Bildschirme",
+  "core.the_screen_you_touch": "Der Bildschirm, den du berührst",
+  "core.the_pcs_sound_output": "Audioausgabe des PCs",
   "core.sound_pop": "Plopp",
   "core.sound_bubbles": "Blasen",
   "core.sound_glass": "Glas",

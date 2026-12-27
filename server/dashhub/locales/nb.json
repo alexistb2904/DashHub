@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Denne høyttaleren er ikke tilgjengelig. Slå på utvidelsen, eller velg en annen.",
   "core.every_screen": "Hver skjerm",
   "core.one_screen": "Skjermer",
+  "core.the_screen_you_touch": "Skjermen du trykker på",
+  "core.the_pcs_sound_output": "PC-ens lydutgang",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Bobler",
   "core.sound_glass": "Glass",

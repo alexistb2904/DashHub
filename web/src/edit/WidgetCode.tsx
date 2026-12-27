@@ -440,7 +440,7 @@ async function sharedCode(slug: string) {
 	return { text: JSON.stringify(got.data, null, 2), share: got.share };
 }
 
-const HTML_CHOICES = ["allow", "denied", "settings", "paths", "transparent"];
+const HTML_CHOICES = ["allow", "denied", "settings", "paths", "transparent", "soundWhere"];
 
 // An update takes the new code and keeps where the widget sits, its size and what the owner chose for it.
 function merged(old: Widget, fresh: Widget, share: ShareOrigin): Widget {

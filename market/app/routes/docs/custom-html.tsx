@@ -48,6 +48,16 @@ const MANIFEST = `<script type="application/json" id="dashhub">
 }
 </script>`;
 
+const TRANSLATIONS = `<script type="application/json" id="dashhub">
+{
+  "settings": [{ "key": "color", "label": "Color", "type": "color" }],
+  "translations": {
+    "fr": { "Color": "Couleur" },
+    "de": { "Color": "Farbe" }
+  }
+}
+</script>`;
+
 const PERMISSIONS = `<script type="application/json" id="dashhub">
 {
   "permissions": ["webrtc"]
@@ -325,7 +335,7 @@ export default function CustomHtmlGuide() {
 			<h2 id="press">{t("docs-custom-html.run_actions")}</h2>
 			<p>{rich("docs-custom-html.the_actions_the_page_may_run", [<strong key={0} />, <code key={1} />])}</p>
 			<p>{rich("docs-custom-html.to_give_each_button_of_your", [<code key={0} />, <code key={1} />])}</p>
-			<p>{rich("docs-custom-html.the_page_cant_send_a_value", [<code key={0} />])}</p>
+			<p>{rich("docs-custom-html.the_page_cant_send_a_value", [<code key={0} />, <code key={1} />])}</p>
 			<p className="note">
 				<Icon name="info" size={18} />
 				<span>{rich("docs-custom-html.test_taps_on_a_screen_the", [<strong key={0} />, <code key={1} />])}</span>
@@ -356,6 +366,9 @@ export default function CustomHtmlGuide() {
 				])}
 				.
 			</p>
+			<h3 id="translations">{t("docs-custom-html.translations")}</h3>
+			<p>{rich("docs-custom-html.give_your_labels_in_other_languages", [<code key={0} />])}</p>
+			<DocCodeBlock language="HTML">{TRANSLATIONS}</DocCodeBlock>
 			<h3 id="permissions">{t("docs-custom-html.permissions")}</h3>
 			<p>{t("docs-custom-html.a_widget_that_someone_else_shared")}</p>
 			<DocCodeBlock language="HTML">{PERMISSIONS}</DocCodeBlock>
@@ -557,8 +570,39 @@ export default function CustomHtmlGuide() {
 						</td>
 						<td>{t("docs-custom-html.the_pcs_clock_in_milliseconds")}</td>
 					</tr>
+					<tr>
+						<td>
+							<code>dashhub.press(n, value)</code>
+						</td>
+						<td>{rich("docs-custom-html.runs_the_action_with_a_number", [<code key={0} />])}</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.play(sound, options)</code>
+						</td>
+						<td>{rich("docs-custom-html.hands_a_sound_to_dashhub", [<code key={0} />, <strong key={1} />])}</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.stop()</code>
+						</td>
+						<td>{rich("docs-custom-html.stops_the_sound_at_once_or", [<code key={0} />, <code key={1} />, <code key={2} />])}</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.save(data)</code>
+						</td>
+						<td>{rich("docs-custom-html.keeps_something_for_the_next_time", [<code key={0} />])}</td>
+					</tr>
+					<tr>
+						<td>
+							<code>dashhub.lang</code>
+						</td>
+						<td>{rich("docs-custom-html.dashhubs_language_and_its_locale", [<code key={0} />, <code key={1} />])}</td>
+					</tr>
 				</tbody>
 			</DocTable>
+			<p>{rich("docs-custom-html.the_last_five_rows_need_a", [<code key={0} />])}</p>
 			<h3 id="clock">{t("docs-custom-html.follow_a_position_in_time")}</h3>
 			<p>{rich("docs-custom-html.some_variables_are_tied_to_a", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />])}:</p>
 			<DocCodeBlock language="JavaScript">{POSITION}</DocCodeBlock>

@@ -12,7 +12,8 @@ MAX_ACTIONS = 32
 CORE = {"button", "slider", "clock", "worldclock", "gallery", "stack", "video", "timer", "pomodoro", "value", "gauge", "graph", "stat",
         "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "text", "web", "html"}
 # grants and refused are the owner's answers to what a shared page asks for: code that carried them would answer for its next owner.
-DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused")
+# soundWhere names one of the owner's speakers or screens, by its address.
+DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused", "soundWhere")
 # A Custom HTML page presses its actions without a tap: this one copies the PC's clipboard into the state, where the page that asked would read it.
 HOLD = {"clipboard.read"}
 COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn")
