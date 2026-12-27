@@ -13,7 +13,7 @@ from aiohttp import ClientSession, web
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dashhub import legacy  # noqa: E402
+from dashhub import legacy, xdg  # noqa: E402
 from dashhub.legacy import APK, COOKIE, MARK, OldTablets, clean_touches  # noqa: E402
 from dashhub.routes.base import access, guard  # noqa: E402
 from dashhub.routes.legacy import routes  # noqa: E402
@@ -204,6 +204,30 @@ for wrong in (None, [], {}, {"events": "x"}, {"events": [["tap", 0, 0]]}, {"even
     except web.HTTPBadRequest:
         continue
     raise AssertionError(wrong)
+
+
+def clean_env_appimage():
+    with patch.dict(os.environ, {
+        "APPDIR": "/tmp/.mount_dashhub", "LD_LIBRARY_PATH": "/tmp/.mount_dashhub/usr/lib",
+        "LD_LIBRARY_PATH_ORIG": "/tmp/.mount_dashhub/usr/lib:/opt/vendor/lib",
+        "LD_PRELOAD_ORIG": "/tmp/.mount_dashhub/usr/lib/libfoo.so:/opt/vendor/preload.so",
+        "PYTHONHOME": "/tmp/.mount_dashhub/usr", "PYTHONPATH": "/tmp/.mount_dashhub/usr/lib/python",
+    }, clear=True):
+        env = xdg.clean_env()
+        assert env["LD_LIBRARY_PATH"] == "/opt/vendor/lib", env
+        assert env["LD_PRELOAD"] == "/opt/vendor/preload.so", env
+        assert "PYTHONHOME" not in env and "PYTHONPATH" not in env, env
+    with patch.dict(os.environ, {
+        "APPDIR": "/tmp/.mount_dashhub", "LD_LIBRARY_PATH_ORIG": "/tmp/.mount_dashhub/usr/lib:/tmp/.mount_dashhub/usr/lib64",
+    }, clear=True):
+        env = xdg.clean_env()
+        assert "LD_LIBRARY_PATH" not in env, env
+    with patch.dict(os.environ, {"LD_LIBRARY_PATH": "/tmp/.mount_dashhub/usr/lib", "LD_LIBRARY_PATH_ORIG": "/opt/vendor/lib"}, clear=True):
+        env = xdg.clean_env()
+        assert env["LD_LIBRARY_PATH"] == "/opt/vendor/lib", env
+
+
 assert APK.is_file()
+clean_env_appimage()
 asyncio.run(main())
 print("old tablets: ok")
