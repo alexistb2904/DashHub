@@ -223,5 +223,18 @@
   "shared.music_unknown": "このリンクは認識できません。一覧から選んでください。",
   "shared.music_media_off": "{app} を使うには、「再生中」拡張機能をオンにしてください。",
   "shared.music_connected": "{app} に接続しました。",
-  "shared.music_volume_up_or_down": "音量を上げる、または下げる"
+  "shared.music_volume_up_or_down": "音量を上げる、または下げる",
+  "shared.music_queue": "この後に再生",
+  "shared.music_dislike": "低く評価",
+  "shared.music_play_next": "次に再生",
+  "shared.music_add_to_queue": "キューに追加",
+  "shared.music_remove_from_queue": "キューから削除",
+  "shared.music_more_options": "その他のオプション",
+  "shared.music_yt_closed": "このコンピューターで Pear Desktop または YouTube Music Desktop App を開いてください。ブラウザーの YouTube Music では使えません。",
+  "shared.music_yt_server": "Pear Desktop では Plugins → API Server をオンにします。YouTube Music Desktop App では Settings → Integrations → Companion server をオンにし、新しいアプリを許可します。その後、ウィジェットの接続ボタンをタップしてください。",
+  "shared.music_yt_pair": "接続をタップし、コンピューターに開くウィンドウで DashHub を許可してください。",
+  "shared.music_yt_private": "DashHub が曲を一覧できるのは公開プレイリストだけです。再生はできます。",
+  "shared.music_yt_gone": "その曲はもうキューにありません。",
+  "shared.music_yt_pear": "Pear Desktop でのみ使えます。",
+  "shared.music_yt_ytmd": "YouTube Music Desktop App でのみ使えます。Pear Desktop はプレイリストを共有しません。"
 }

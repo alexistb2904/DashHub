@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub herkent deze link niet. Kies iets uit de lijst.",
   "shared.music_media_off": "Zet de extensie “Nu aan het spelen” aan om {app} te gebruiken.",
   "shared.music_connected": "Verbonden met {app}.",
-  "shared.music_volume_up_or_down": "Volume harder of zachter zetten"
+  "shared.music_volume_up_or_down": "Volume harder of zachter zetten",
+  "shared.music_queue": "Hierna",
+  "shared.music_dislike": "Niet leuk",
+  "shared.music_play_next": "Hierna afspelen",
+  "shared.music_add_to_queue": "Toevoegen aan wachtrij",
+  "shared.music_remove_from_queue": "Verwijderen uit wachtrij",
+  "shared.music_more_options": "Meer opties",
+  "shared.music_yt_closed": "Open Pear Desktop of YouTube Music Desktop App op deze computer. YouTube Music in een browser is niet genoeg.",
+  "shared.music_yt_server": "Zet in Pear Desktop Plugins → API Server aan. Zet in YouTube Music Desktop App Settings → Integrations → Companion server aan en sta daar nieuwe apps toe. Tik daarna op Verbinden in een widget.",
+  "shared.music_yt_pair": "Tik op Verbinden en sta DashHub toe in het venster dat op de computer opent.",
+  "shared.music_yt_private": "DashHub kan alleen de nummers van openbare afspeellijsten tonen. Afspelen werkt wel.",
+  "shared.music_yt_gone": "Dat nummer staat niet meer in de wachtrij.",
+  "shared.music_yt_pear": "Werkt alleen met Pear Desktop.",
+  "shared.music_yt_ytmd": "Werkt alleen met YouTube Music Desktop App. Pear Desktop deelt je afspeellijsten niet."
 }

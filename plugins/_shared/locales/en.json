@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub doesn't recognize this link. Pick something from the list.",
   "shared.music_media_off": "Turn on the “Now playing” extension to use {app}.",
   "shared.music_connected": "Connected to {app}.",
-  "shared.music_volume_up_or_down": "Turn the volume up or down"
+  "shared.music_volume_up_or_down": "Turn the volume up or down",
+  "shared.music_queue": "Up next",
+  "shared.music_dislike": "Dislike",
+  "shared.music_play_next": "Play next",
+  "shared.music_add_to_queue": "Add to queue",
+  "shared.music_remove_from_queue": "Remove from queue",
+  "shared.music_more_options": "More options",
+  "shared.music_yt_closed": "Open Pear Desktop or YouTube Music Desktop App on this computer. YouTube Music in a browser isn't enough.",
+  "shared.music_yt_server": "In Pear Desktop, turn on Plugins → API Server. In YouTube Music Desktop App, turn on Settings → Integrations → Companion server and allow new apps there. Then tap Connect on a widget.",
+  "shared.music_yt_pair": "Tap Connect, then allow DashHub in the window that opens on the computer.",
+  "shared.music_yt_private": "DashHub can only list the songs of public playlists. Play still works.",
+  "shared.music_yt_gone": "That song isn't in the queue anymore.",
+  "shared.music_yt_pear": "This only works with Pear Desktop.",
+  "shared.music_yt_ytmd": "This only works with YouTube Music Desktop App. Pear Desktop doesn't share your playlists."
 }

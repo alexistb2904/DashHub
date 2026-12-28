@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { CORE_WIDGETS, widgetFor } from "../core/registry";
-import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, type PluginInfo, type Widget } from "../core/store";
+import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, say, type PluginInfo, type Widget } from "../core/store";
 import { tileStyle } from "../deck/Deck";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
@@ -30,6 +30,7 @@ export type Item = {
 	source: string;
 	owner?: string;
 	keywords?: string[];
+	note?: string;
 	aliases?: { key: string; label: string; keywords?: string[] }[];
 	where?: string;
 	section?: string;
@@ -55,6 +56,7 @@ function itemsOf(p: PluginInfo, from: string, head: PluginInfo): Item[] {
 			source: p.name,
 			owner: p.id,
 			keywords: m.keywords,
+			note: m.note,
 			where,
 			lookup,
 			...file(m),
@@ -304,6 +306,7 @@ function Peek({ item, top, left }: { item: Item; top: number; left: number }) {
 			<span class="lib-hint">
 				{item.from} · {item.hint}
 			</span>
+			{item.note && <span class="lib-hint">{item.note}</span>}
 		</div>
 	);
 }
@@ -353,6 +356,7 @@ export function Library() {
 
 	const place = (i: Item, at?: Spot) => {
 		addPreset(i.base, at);
+		if (i.note) say(i.note);
 		showPanel("right", true);
 		setRecent([i.key, ...recent.filter((k) => byKey.get(k) !== i)].slice(0, 8));
 	};
@@ -474,6 +478,8 @@ export function Library() {
 								<span class={cpuSetup ? "lib-hint lib-cpu-hint" : "lib-hint"}>
 									{cpuSetup ? (
 										<span class="lib-cpu-source" title={cpuSetup.hint}><Icon name="info" size={12} />{cpuSetup.label}</span>
+									) : i.note && !keys ? (
+										<span class="lib-cpu-source" title={i.note}><Icon name="info" size={12} />{i.hint}</span>
 									) : badge ? (
 										<span class="sd-badge">{badge}</span>
 									) : c.mixed ? (

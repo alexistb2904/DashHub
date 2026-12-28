@@ -7,7 +7,7 @@ What the pages can show, and how to connect each app or device. Discord has [its
 <img src="media/pages.webp" alt="Six DashHub pages on a Nest Hub: Discord voice and chat, Spotify playlists, a SteelSeries Sonar mixer, OBS with its live view, a Home Assistant room with its camera, and a PC page with system load, power keys and the volume" width="100%">
 
 - **Discord:** see who's in your voice channel and who's talking, mute, deafen or leave, and read a text channel, your direct messages and your groups.
-- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer or Apple Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing.
+- **Now playing:** cover art, controls and lyrics synced word by word when they're available. Works with Spotify and your browser. Once the Spotify, Deezer, Apple Music or YouTube Music extension is connected, the same player gets like, shuffle and repeat buttons while that app is playing.
 - **Mixing:** SteelSeries Sonar channel volumes and mutes, Windows volume and Discord output, as faders or buttons.
 - **Your PC:** open and close apps, move and snap windows, save a window layout and bring it back (see [Windows and layouts](#windows-and-layouts)), lock, sleep, turn the screen off, run commands, and watch CPU, RAM, GPU, disk and network load. The hardware widgets also show temperatures and fan readings where drivers expose them. On Windows, the GPU temperature uses NVIDIA NVML or the Windows display driver (WDDM). CPU temperature needs a compatible monitor. See [Windows hardware temperatures](#windows-hardware-temperatures).
 - **Notifications:** Windows, Linux or Mac desktop notifications, with a short banner and a list you can filter by app. On a Mac, turn on **Show the Mac's notifications** and give DashHub Full Disk Access.
@@ -246,6 +246,30 @@ Turn on **Apple Music** in **Editor → Extensions**. DashHub uses what is on th
 - **Apple Music** on Windows only lets other programs play, pause and skip. DashHub presses the other buttons in its window, so keep that window open. Minimized is fine, closed to the tray isn't. Opening a playlist on a screen opens it in the app too, and DashHub lists the songs the app shows on its page. DashHub only reads the repeat mode when Apple Music is in English.
 
 The **Now playing** widget gets the same extra buttons while the music comes from Apple Music.
+
+## YouTube Music
+
+YouTube Music has no official way to be controlled by another program. DashHub goes through one of two free apps that people make for it. YouTube Music in a browser, or installed from the browser, only gets the play, pause and skip buttons of the **Now playing** widget.
+
+| | **Pear Desktop** | **YouTube Music Desktop App** |
+| --- | --- | --- |
+| Player, lyrics, like, dislike, shuffle, repeat, volume | Yes | Yes |
+| Search, albums, artists, public playlists | Yes | Yes |
+| Up next | See it, add songs, move a song next, remove songs | See it |
+| Your own playlists | No | Yes |
+| About this song: plays and release date | Yes | No |
+
+1. Turn on **YouTube Music** in **Editor → Extensions** and add the **YouTube Music player** widget.
+2. In Pear Desktop, turn on **Plugins → API Server**. Leave its port at 26538 and HTTPS off. In YouTube Music Desktop App, turn on **Settings → Integrations → Companion server**, then **Enable companion authorization**.
+3. Tap **Connect YouTube Music** on the widget and allow DashHub in the window that opens on the computer.
+
+A widget that only works with one of the two apps says so when you add it, and in its settings.
+
+Likes and dislikes apply to the song playing, and need you to be signed in to YouTube Music in the app. Buttons, sequences and automations can also play a YouTube Music link, jump 15 or 30 seconds, change the volume and, with Pear Desktop, add a song to the queue. The state is under `youtubemusic.`: `youtubemusic.track`, `youtubemusic.liked`, `youtubemusic.volume`… The **Now playing** widget gets the same extra buttons while the music comes from one of these apps.
+
+Playing an album or a playlist with Pear Desktop replaces its queue. The first song starts right away and DashHub adds the others one by one, up to the first 100. Search results and lists come from YouTube Music without your account, so DashHub can't show the songs of a private playlist, but YouTube Music Desktop App can still play it.
+
+Both apps listen on your network, not only on this computer. They ask before they let a program in.
 
 ## Home Assistant
 

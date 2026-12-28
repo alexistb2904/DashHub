@@ -1356,7 +1356,7 @@ EDITORS = (*VSCODE, "cursor.exe", "cursor.app", "devenv.exe", *JETBRAINS, "rider
 OFFICE = ("winword.exe", "microsoft word.app", "excel.exe", "microsoft excel.app", "powerpnt.exe", "microsoft powerpoint.app", "outlook.exe", "olk.exe",
           "microsoft outlook.app", "onenote.exe", "soffice.bin", "libreoffice.app", "notion.exe", "notion.app", "slack.exe", "slack.app")
 PLAYERS = ("spotify", "applemusic.exe", "music.app", "itunes.exe", "deezer.exe", "deezer.app", "tidal.exe", "tidal.app", "vlc.exe", "vlc.app", "vlc",
-           "plex.exe", "plex.app", "jellyfinmediaplayer.exe")
+           "plex.exe", "plex.app", "jellyfinmediaplayer.exe", "youtube music.exe", "youtube music.app", "youtube-music", "youtube-music-desktop-app.exe")
 BROWSERS = ("chrome.exe", "google chrome.app", "google-chrome", "msedge.exe", "microsoft edge.app", "microsoft-edge", "firefox.exe",
             "org.mozilla.firefox", "brave.exe", "brave browser.app", "brave-browser", "opera.exe", "vivaldi.exe", "vivaldi-bin",
             "chromium.exe", "arc.exe", "zen.exe", "safari.app")

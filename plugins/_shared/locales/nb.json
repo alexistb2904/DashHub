@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub kjenner ikke igjen denne lenken. Velg noe fra listen.",
   "shared.music_media_off": "Slå på utvidelsen «Spilles nå» for å bruke {app}.",
   "shared.music_connected": "Koblet til {app}.",
-  "shared.music_volume_up_or_down": "Skru volumet opp eller ned"
+  "shared.music_volume_up_or_down": "Skru volumet opp eller ned",
+  "shared.music_queue": "Neste",
+  "shared.music_dislike": "Liker ikke",
+  "shared.music_play_next": "Spill neste",
+  "shared.music_add_to_queue": "Legg til i kø",
+  "shared.music_remove_from_queue": "Fjern fra køen",
+  "shared.music_more_options": "Flere valg",
+  "shared.music_yt_closed": "Åpne Pear Desktop eller YouTube Music Desktop App på denne datamaskinen. YouTube Music i en nettleser er ikke nok.",
+  "shared.music_yt_server": "Slå på Plugins → API Server i Pear Desktop. Slå på Settings → Integrations → Companion server i YouTube Music Desktop App, og tillat nye apper der. Trykk så på Koble til på en widget.",
+  "shared.music_yt_pair": "Trykk på Koble til, og tillat DashHub i vinduet som åpnes på datamaskinen.",
+  "shared.music_yt_private": "DashHub kan bare vise sangene i offentlige spillelister. Avspilling fungerer likevel.",
+  "shared.music_yt_gone": "Den låten er ikke i køen lenger.",
+  "shared.music_yt_pear": "Fungerer bare med Pear Desktop.",
+  "shared.music_yt_ytmd": "Fungerer bare med YouTube Music Desktop App. Pear Desktop deler ikke spillelistene dine."
 }

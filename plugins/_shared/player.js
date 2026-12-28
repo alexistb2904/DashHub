@@ -138,6 +138,7 @@ function Seek({ w, m, source, pos, jump }) {
 
 function Art({ src, onClick, label, over }) {
 	const img = html`<img
+		referrerpolicy="no-referrer"
 		class="mp-art"
 		alt=""
 		src=${src}
@@ -412,7 +413,7 @@ function PlayerSheet({ w, source, panel }) {
 	const level = source.volume?.(m, w);
 	const volume = level?.level == null ? null : { control: level.control };
 	return html` <div class=${`ps${volume ? " with-volume" : ""}${immersive ? " immersive" : ""}${source.id ? ` src-${source.id}` : ""}`}>
-		${immersive && html`<img class="ps-bg" src=${source.art(m, w)} alt="" />`}
+		${immersive && html`<img class="ps-bg" referrerpolicy="no-referrer" src=${source.art(m, w)} alt="" />`}
 		<div class="ps-side">
 			<${Art} src=${source.art(m, w)} />
 			<${Info} m=${m} w=${w} source=${source} />
@@ -437,7 +438,7 @@ function Player({ w, source }) {
 	const seek = progress && design !== "ring";
 	const at = progress && m.dur ? Math.min(1, pos / m.dur).toFixed(4) : 0;
 	return html` <div class=${`mp d-${design}${seek ? "" : " no-seek"}${m.playing ? " playing" : ""}${moreButtons(m, w, source).length ? " has-more" : ""}${source.id ? ` src-${source.id}` : ""}`} style=${design === "ring" || design === "cassette" ? { "--at": at } : undefined}>
-		${design === "ambient" && html`<img class="mp-bg" alt="" src=${source.art(m, w)} onError=${(e) => (e.currentTarget.style.visibility = "hidden")} />`}
+		${design === "ambient" && html`<img class="mp-bg" alt="" referrerpolicy="no-referrer" src=${source.art(m, w)} onError=${(e) => (e.currentTarget.style.visibility = "hidden")} />`}
 		${design !== "bar" &&
 		html`<${Art} src=${source.art(m, w)} onClick=${tap} label=${t(w.expand === false ? "shared.player_play_or_pause" : "shared.player_open_full_screen")}
 			over=${design === "cassette" && html`<span class="mp-tape"><i /><i /></span>`} />`}

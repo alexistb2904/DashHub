@@ -906,6 +906,12 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 			)}
 			<SharedNotice w={w} onChange={(patch) => patchWidget(w.id, patch)} />
 			<NeedsNotice w={w} machine={page.machine} onChange={(patch) => patchWidget(w.id, patch)} />
+			{meta?.note && (
+				<p class="hint sd-note">
+					<Icon name="info" size={16} />
+					<span>{meta.note}</span>
+				</p>
+			)}
 			{cpuSetup && (
 				<div class="sd-note insp-cpu-source">
 					<Icon name="info" size={16} />

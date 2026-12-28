@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub erkennt diesen Link nicht. Wähle etwas aus der Liste.",
   "shared.music_media_off": "Schalte die Erweiterung „Läuft gerade“ ein, um {app} zu nutzen.",
   "shared.music_connected": "Mit {app} verbunden.",
-  "shared.music_volume_up_or_down": "Lautstärke erhöhen oder verringern"
+  "shared.music_volume_up_or_down": "Lautstärke erhöhen oder verringern",
+  "shared.music_queue": "Als Nächstes",
+  "shared.music_dislike": "Mag ich nicht",
+  "shared.music_play_next": "Als Nächstes spielen",
+  "shared.music_add_to_queue": "Zur Warteschlange hinzufügen",
+  "shared.music_remove_from_queue": "Aus Warteschlange entfernen",
+  "shared.music_more_options": "Weitere Optionen",
+  "shared.music_yt_closed": "Öffne Pear Desktop oder YouTube Music Desktop App auf diesem Computer. YouTube Music im Browser reicht nicht aus.",
+  "shared.music_yt_server": "Aktiviere in Pear Desktop Plugins → API Server. Aktiviere in YouTube Music Desktop App Settings → Integrations → Companion server und erlaube dort neue Apps. Tippe dann in einem Widget auf Verbinden.",
+  "shared.music_yt_pair": "Tippe auf Verbinden und erlaube DashHub dann in dem Fenster, das sich auf dem Computer öffnet.",
+  "shared.music_yt_private": "DashHub kann nur die Songs öffentlicher Playlists auflisten. Die Wiedergabe funktioniert trotzdem.",
+  "shared.music_yt_gone": "Der Song ist nicht mehr in der Warteschlange.",
+  "shared.music_yt_pear": "Funktioniert nur mit Pear Desktop.",
+  "shared.music_yt_ytmd": "Funktioniert nur mit YouTube Music Desktop App. Pear Desktop gibt deine Playlists nicht weiter."
 }

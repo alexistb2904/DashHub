@@ -116,6 +116,21 @@
   "description": "The player shows the cover, the controls and the lyrics, and another tile holds your playlists. What else you get depends on the app you listen with.\n\n- **Cider** on Windows, macOS or Linux: like, volume, songs, albums, recently played and search.\n- **Music** on a Mac: like, volume and a search in your library.\n- **Apple Music** on Windows: shuffle, repeat and playlists, as long as its window stays open.\n\n## Connect Apple Music\n\nTurn **Apple Music** on in **Editor → Extensions** and open your app. With Cider, paste the token it gives you under **Settings → Connectivity**.\n\n[What works with each app](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#apple-music)"
  },
  {
+  "slug": "youtubemusic",
+  "title": "YouTube Music",
+  "summary": "YouTube Music on your screens: like, dislike, search and the queue, through Pear Desktop or YouTube Music Desktop App.",
+  "category": "music",
+  "tags": [
+   "youtube music",
+   "pear desktop",
+   "music"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/youtubemusic",
+  "since": "0.5.6",
+  "images": [],
+  "description": "The player shows the cover, the controls and the lyrics, with buttons to like, dislike, shuffle and repeat. Other tiles hold a search with albums, artists and playlists, and the songs that come next.\n\nSome things depend on the app you listen with:\n\n- **Pear Desktop** lets you add songs to the queue, move them and remove them, and shows the plays and release date of a song.\n- **YouTube Music Desktop App** gives your own playlists.\n\n## Connect YouTube Music\n\n1. In Pear Desktop, turn on **Plugins → API Server**. In YouTube Music Desktop App, turn on **Settings → Integrations → Companion server**, then **Enable companion authorization**.\n2. Turn **YouTube Music** on in **Editor → Extensions** and add the **YouTube Music player** widget.\n3. Tap **Connect YouTube Music** and allow DashHub on the computer.\n\nYouTube Music in a browser isn't enough. DashHub isn't affiliated with YouTube or with these apps.\n\n[What works with each app](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#youtube-music)"
+ },
+ {
   "slug": "homeassistant",
   "title": "Home Assistant",
   "summary": "Devices, sensors, rooms, cameras and to-do lists, plus banners sent by your automations.",

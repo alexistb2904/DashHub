@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub 无法识别此链接。请从列表中选择。",
   "shared.music_media_off": "要使用 {app}，请开启“正在播放”扩展。",
   "shared.music_connected": "已连接到 {app}。",
-  "shared.music_volume_up_or_down": "调高或调低音量"
+  "shared.music_volume_up_or_down": "调高或调低音量",
+  "shared.music_queue": "即将播放",
+  "shared.music_dislike": "不喜欢",
+  "shared.music_play_next": "下一首播放",
+  "shared.music_add_to_queue": "添加到队列",
+  "shared.music_remove_from_queue": "从队列中移除",
+  "shared.music_more_options": "更多选项",
+  "shared.music_yt_closed": "请在这台电脑上打开 Pear Desktop 或 YouTube Music Desktop App。浏览器里的 YouTube Music 无法使用。",
+  "shared.music_yt_server": "在 Pear Desktop 中打开 Plugins → API Server。在 YouTube Music Desktop App 中打开 Settings → Integrations → Companion server，并允许新应用。然后在小组件上点按“连接”。",
+  "shared.music_yt_pair": "点按“连接”，然后在电脑上弹出的窗口中允许 DashHub。",
+  "shared.music_yt_private": "DashHub 只能列出公开播放列表中的歌曲，但仍可以播放。",
+  "shared.music_yt_gone": "这首歌已经不在队列里了。",
+  "shared.music_yt_pear": "仅适用于 Pear Desktop。",
+  "shared.music_yt_ytmd": "仅适用于 YouTube Music Desktop App。Pear Desktop 不提供你的播放列表。"
 }

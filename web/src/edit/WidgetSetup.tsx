@@ -15,6 +15,7 @@ export function WidgetSetup({ plugin, type, close, done }: { plugin: PluginInfo;
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
 	const fields = missingFields(plugin, type);
+	const note = plugin.widgets.find((w) => w.type === type)?.note;
 	const form = (plugin.settings ?? []).filter((f) => fields.includes(f) || (fields.length && f.setup && (plugin.enabled || f.kind !== "link")));
 	// Its page to connect an account only opens once the extension is on.
 	const later = !plugin.enabled && plugin.settings?.some((f) => f.kind === "link" && f.setup);
@@ -60,6 +61,7 @@ export function WidgetSetup({ plugin, type, close, done }: { plugin: PluginInfo;
 				</>
 			}>
 			{!plugin.enabled && <p>{t("editor.widget_turn_on_hint", { name: plugin.name })}</p>}
+			{note && <p class="hint">{note}</p>}
 			{plugin.id === "discord" && fields.length > 0 ? <DiscordGuide /> : fields.length > 0 && !form.some((f) => f.help && f.help === plugin.setup_help) && <p class="hint">{plugin.setup_help || t("editor.widget_setup_required")}</p>}
 			{!!form.length && (
 				<Fields

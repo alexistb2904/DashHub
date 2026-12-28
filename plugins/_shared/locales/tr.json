@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub bu bağlantıyı tanımıyor. Listeden bir şey seç.",
   "shared.music_media_off": "{app} kullanmak için “Şimdi çalıyor” uzantısını aç.",
   "shared.music_connected": "{app} bağlı.",
-  "shared.music_volume_up_or_down": "Sesi aç veya kıs"
+  "shared.music_volume_up_or_down": "Sesi aç veya kıs",
+  "shared.music_queue": "Sırada",
+  "shared.music_dislike": "Beğenme",
+  "shared.music_play_next": "Sonra çal",
+  "shared.music_add_to_queue": "Sıraya ekle",
+  "shared.music_remove_from_queue": "Sıradan kaldır",
+  "shared.music_more_options": "Diğer seçenekler",
+  "shared.music_yt_closed": "Bu bilgisayarda Pear Desktop veya YouTube Music Desktop App uygulamasını aç. Tarayıcıdaki YouTube Music yeterli değil.",
+  "shared.music_yt_server": "Pear Desktop içinde Plugins → API Server seçeneğini aç. YouTube Music Desktop App içinde Settings → Integrations → Companion server seçeneğini aç ve orada yeni uygulamalara izin ver. Ardından bir widget üzerinde bağlan düğmesine dokun.",
+  "shared.music_yt_pair": "Bağlan düğmesine dokun, ardından bilgisayarda açılan pencerede DashHub'a izin ver.",
+  "shared.music_yt_private": "DashHub yalnızca herkese açık çalma listelerinin şarkılarını gösterebilir. Çalma yine de çalışır.",
+  "shared.music_yt_gone": "Bu şarkı artık sırada değil.",
+  "shared.music_yt_pear": "Yalnızca Pear Desktop ile çalışır.",
+  "shared.music_yt_ytmd": "Yalnızca YouTube Music Desktop App ile çalışır. Pear Desktop çalma listelerini paylaşmaz."
 }

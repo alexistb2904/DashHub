@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub не узнаёт эту ссылку. Выберите что-нибудь из списка.",
   "shared.music_media_off": "Включите расширение «Сейчас играет», чтобы использовать {app}.",
   "shared.music_connected": "Подключено к {app}.",
-  "shared.music_volume_up_or_down": "Сделать громче или тише"
+  "shared.music_volume_up_or_down": "Сделать громче или тише",
+  "shared.music_queue": "Далее",
+  "shared.music_dislike": "Не нравится",
+  "shared.music_play_next": "Включить следующим",
+  "shared.music_add_to_queue": "Добавить в очередь",
+  "shared.music_remove_from_queue": "Убрать из очереди",
+  "shared.music_more_options": "Ещё",
+  "shared.music_yt_closed": "Откройте Pear Desktop или YouTube Music Desktop App на этом компьютере. YouTube Music в браузере не подойдёт.",
+  "shared.music_yt_server": "В Pear Desktop включите Plugins → API Server. В YouTube Music Desktop App включите Settings → Integrations → Companion server и разрешите там новые приложения. Затем нажмите «Подключить» на виджете.",
+  "shared.music_yt_pair": "Нажмите «Подключить» и разрешите доступ DashHub в окне, которое откроется на компьютере.",
+  "shared.music_yt_private": "DashHub показывает треки только из открытых плейлистов. Воспроизведение всё равно работает.",
+  "shared.music_yt_gone": "Этого трека уже нет в очереди.",
+  "shared.music_yt_pear": "Работает только с Pear Desktop.",
+  "shared.music_yt_ytmd": "Работает только с YouTube Music Desktop App. Pear Desktop не передаёт ваши плейлисты."
 }

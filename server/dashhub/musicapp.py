@@ -16,7 +16,7 @@ STALE = 5
 REPEAT = {"off": "all", "all": "one", "one": "off"}
 STATES = field("state", "shared.music_what_to_do", kind="select", default="toggle", choices=[
     ["toggle", "shared.music_switch"], ["on", "shared.music_turn_on"], ["off", "shared.music_turn_off"]])
-CONTROLS = [["shuffle", "shared.music_shuffle"], ["repeat", "shared.music_repeat"], ["like", "shared.music_like"]]
+CONTROLS = {"shuffle": "shared.music_shuffle", "repeat": "shared.music_repeat", "like": "shared.music_like", "dislike": "shared.music_dislike"}
 
 
 class AppError(Exception):
@@ -37,13 +37,14 @@ def card(uri, kind, name, sub="", art=None, **more):
     return {"uri": uri, "type": kind, "name": name or "", "sub": sub or "", "art": art, **more}
 
 
-def widgets(pid, views):
+def widgets(pid, views, extra=()):
     names = {"playlists": "shared.music_playlists", "tracks": "shared.music_songs", "albums": "shared.music_albums",
-             "artists": "shared.music_artists", "recent": "shared.music_recent"}
+             "artists": "shared.music_artists", "recent": "shared.music_recent", "queue": "shared.music_queue"}
+    shown = ["shuffle", "repeat", "like", *extra]
     return [
         player(f"{pid}.player", f"{pid}.player", icon=pid, fields=[
-            field("controls", "shared.music_buttons_shown", kind="multi", choices=CONTROLS, default=["shuffle", "repeat", "like"])],
-            may=[f"{pid}.{a}" for a in ("toggle", "next", "prev", "seek", "shuffle", "repeat", "like", "connect")]),
+            field("controls", "shared.music_buttons_shown", kind="multi", choices=[[c, CONTROLS[c]] for c in shown], default=shown)],
+            may=[f"{pid}.{a}" for a in ("toggle", "next", "prev", "seek", *shown, "connect")]),
         dict(type=f"{pid}.library", label=f"{pid}.library", icon="list", w=8, h=4, may=[f"{pid}.play", f"{pid}.connect"], fields=[
             field("view", "shared.music_show", kind="variant", default=views[0], choices=[[v, names[v]] for v in views]),
             field("layout", "shared.music_layout", kind="variant", default="grid", choices=[
@@ -70,6 +71,7 @@ class MusicApp(Plugin):
     interval = 2
     extends = ["media.player"]
     app = ""  # the name people know, never translated
+    suggested = "playlists"  # the list offered before a search, in the field that asks what to play
 
     def __init_subclass__(cls, **kw):
         super().__init_subclass__(**kw)
@@ -189,13 +191,14 @@ class MusicApp(Plugin):
         return await self._answer(req, found(req.query.get("q", "").strip()[:200]))
 
     async def _find(self, req):
-        """The choices of the field that asks what to play: the playlists of the account, then the search."""
+        """The choices of the field that asks what to play: what the app suggests, then the search."""
         async def found(q):
             if q:
-                groups = await self.search(q, KINDS)
-                rows = [c for k in KINDS for c in groups.get(k, [])[:6]]
+                kinds = [k for k in KINDS if k in req.query.get("kinds", ",".join(KINDS)).split(",")]
+                groups = await self.search(q, kinds)
+                rows = [c for k in kinds for c in groups.get(k, [])[:6]]
             else:
-                rows = (await self.browse("playlists", ""))["items"]
+                rows = (await self.browse(self.suggested, ""))["items"]
             return [{"value": c["uri"], "label": " · ".join(x for x in (c["name"], c["sub"]) if x), "icon": "list" if c["type"] == "playlist" else "music"}
                     for c in rows]
 

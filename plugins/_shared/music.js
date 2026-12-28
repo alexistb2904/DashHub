@@ -4,11 +4,12 @@ const { useState, useEffect, useRef } = hooks;
 
 const ICON = { track: "music", album: "album", artist: "user", playlist: "list" };
 const VIEW = { playlists: ["list", "shared.music_playlists"], tracks: ["heart", "shared.music_songs"], albums: ["album", "shared.music_albums"],
-	artists: ["user", "shared.music_artists"], recent: ["history", "shared.music_recent"] };
+	artists: ["user", "shared.music_artists"], recent: ["history", "shared.music_recent"], queue: ["queue", "shared.music_queue"] };
+const ROWS = ["tracks", "artists", "queue"];
 const GROUPS = [["track", "shared.music_tracks"], ["artist", "shared.music_artists"], ["album", "shared.music_albums"], ["playlist", "shared.music_playlists"]];
 const MEDIA = { toggle: "media.toggle", next: "media.next", prev: "media.prev", seek: "media.seek" };
-const HINTS = ["closed", "unlinked", "starting", "signed_out", "token", "hidden"];
-const OPENS = { closed: "shared.music_open", unlinked: "shared.music_connect" };
+const HINTS = ["closed", "unlinked", "starting", "signed_out", "token", "hidden", "yt_closed", "yt_server", "yt_pair"];
+const OPENS = { closed: "shared.music_open", unlinked: "shared.music_connect", yt_closed: "shared.music_open", yt_pair: "shared.music_connect" };
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 const seen = new Map();
@@ -25,10 +26,11 @@ async function load(url, name) {
 	return data;
 }
 
+// Google refuses pictures at random (429) to a page served from 127.0.0.1.
 function Art({ item, size }) {
 	return html`<span class=${`mu-art${item.type === "artist" ? " round" : ""}`} style=${size && { "--s": `${size}px` }}>
 		<${Icon} name=${ICON[item.type] ?? "music"} size=${size ? Math.round(size / 2) : 28} />
-		${item.art && html`<img src=${item.art} alt="" loading="lazy" decoding="async" onError=${(e) => e.currentTarget.remove()} />`}
+		${item.art && html`<img src=${item.art} referrerpolicy="no-referrer" alt="" loading="lazy" decoding="async" onError=${(e) => e.currentTarget.remove()} />`}
 	</span>`;
 }
 
@@ -67,6 +69,9 @@ function app({ id, name, owns }) {
 		return { pages, items: pages.flatMap((p) => p.items ?? []), within: pages[0]?.within, error: !pages.length && got.url === url ? got.error : null, more: next ? () => more(next) : null };
 	}
 
+	// What comes next changes with the song.
+	const useShelf = (view) => useList("browse", view === "queue" ? { view, now: now().uri ?? "" } : { view }, view);
+
 	function Gate({ w, children }) {
 		const s = state.value[id];
 		if (!s) return html`<${Empty} icon=${id} title=${t("shared.music_off", { app: name })} hint=${t("shared.music_off_hint")} />`;
@@ -80,15 +85,31 @@ function app({ id, name, owns }) {
 		</div>`;
 	}
 
+	function Row({ w, item, onPick }) {
+		const [more, setMore] = useState(false);
+		const current = item.uri === now().uri;
+		const chip = (icon, label, action, params) => html`<button class="mu-pill" onClick=${() => (setMore(false), act(w, action, { uri: item.uri, ...params }))}><${Icon} name=${icon} size=${18} />${t(label)}</button>`;
+		return html`<li>
+			<div class="mu-line">
+				<button class=${`mu-row${current ? " now" : ""}`} onClick=${onPick}>
+					<${Art} item=${item} size=${44} />
+					<span class="mu-text"><span class="mu-t" data-fit="0.8">${item.name}</span>${item.sub && html`<span class="mu-s" data-fit="0.8">${item.sub}</span>`}</span>
+					${item.dur > 0 && html`<span class="mu-dur">${clock(item.dur)}</span>`}
+					${item.type !== "track" && html`<${Icon} name="chevron-right" size=${18} />`}
+				</button>
+				${item.type === "track" && !current && now().can?.includes("queue") && html`<button class="mu-back" aria-label=${t("shared.music_more_options")} aria-expanded=${more} onClick=${() => setMore(!more)}><${Icon} name="more" size=${22} /></button>`}
+			</div>
+			${more && html`<div class="mu-options">
+				${chip("arrow-up", "shared.music_play_next", "play_next", item.spot == null ? {} : { spot: item.spot })}
+				${item.spot == null ? chip("queue", "shared.music_add_to_queue", "queue") : chip("x", "shared.music_remove_from_queue", "unqueue", { spot: item.spot })}
+			</div>`}
+		</li>`;
+	}
+
 	function Rows({ w, list, onOpen }) {
 		const pick = (item, i) => (item.type === "track" ? act(w, "play", { uri: item.uri, within: list.within ?? "", at: i }) : !editing.value && onOpen(item));
 		return html`<ul class="mu-rows">
-			${list.items.map((item, i) => html`<li key=${item.uri + i}><button class=${`mu-row${item.uri === now().uri ? " now" : ""}`} onClick=${() => pick(item, i)}>
-				<${Art} item=${item} size=${44} />
-				<span class="mu-text"><span class="mu-t" data-fit="0.8">${item.name}</span>${item.sub && html`<span class="mu-s" data-fit="0.8">${item.sub}</span>`}</span>
-				${item.dur > 0 && html`<span class="mu-dur">${clock(item.dur)}</span>`}
-				${item.type !== "track" && html`<${Icon} name="chevron-right" size=${18} />`}
-			</button></li>`)}
+			${list.items.map((item, i) => html`<${Row} key=${item.uri + i} w=${w} item=${item} onPick=${() => pick(item, i)} />`)}
 			${list.more && html`<li><button class="mu-pill" onClick=${list.more}>${t("shared.music_more")}</button></li>`}
 		</ul>`;
 	}
@@ -103,8 +124,8 @@ function app({ id, name, owns }) {
 	}
 
 	function View({ w, view, onOpen }) {
-		const list = useList("browse", { view }, view);
-		return Status({ list, icon: VIEW[view][0] }) ?? (view === "tracks" || view === "artists" ? html`<${Rows} w=${w} list=${list} onOpen=${onOpen} />` : html`<${Cards} list=${list} onOpen=${onOpen} />`);
+		const list = useShelf(view);
+		return Status({ list, icon: VIEW[view][0] }) ?? (ROWS.includes(view) ? html`<${Rows} w=${w} list=${list} onOpen=${onOpen} />` : html`<${Cards} list=${list} onOpen=${onOpen} />`);
 	}
 
 	function Item({ w, item }) {
@@ -139,8 +160,8 @@ function app({ id, name, owns }) {
 	function Library({ w }) {
 		const view = VIEW[w.view] ? w.view : "playlists";
 		const layout = w.layout || "grid";
-		const list = useList("browse", { view }, view);
-		const rows = layout === "list" || view === "tracks" || view === "artists";
+		const list = useShelf(view);
+		const rows = layout === "list" || ROWS.includes(view);
 		const blocked = Status({ list, icon: VIEW[view][0] });
 		const fit = useCoverGrid(blocked || rows ? 0 : list.items.length, { min: 90, ideal: 140, scroll: layout === "shelf" ? "horizontal" : "vertical", cover: ".mu-art" });
 		const shown = { ...list, more: null };
@@ -169,7 +190,7 @@ function app({ id, name, owns }) {
 			return () => clearTimeout(id);
 		}, [typed]);
 		return html`<${Gate} w=${w}><div class="mu-tile">
-			<div class="mu-field"><${Icon} name="search" size=${20} /><${TextField} value=${typed} onInput=${setTyped} label=${t("shared.music_search")} placeholder=${t("shared.music_search_placeholder")} /></div>
+			<label class="mu-field"><${Icon} name="search" size=${20} /><${TextField} value=${typed} onInput=${setTyped} label=${t("shared.music_search")} placeholder=${t("shared.music_search_placeholder")} /></label>
 			${q || example("search") ? html`<${Results} w=${w} q=${q} onOpen=${(item) => open(w, { item })} />` : html`<${Empty} icon="search" title=${t("shared.music_search_hint")} />`}
 		</div><//>`;
 	}
@@ -179,6 +200,7 @@ function app({ id, name, owns }) {
 			shuffle: { icon: "shuffle", label: t("shared.music_shuffle"), active: !!s.shuffle, action: `${id}.shuffle`, path: [id, "shuffle"] },
 			repeat: { icon: s.repeat === "one" ? "repeat-one" : "repeat", label: t("shared.music_repeat"), active: !!s.repeat && s.repeat !== "off", action: `${id}.repeat` },
 			like: { icon: s.liked ? "heart-fill" : "heart", label: t(s.liked ? "shared.music_liked" : "shared.music_like"), active: !!s.liked, action: `${id}.like`, path: [id, "liked"] },
+			dislike: { icon: s.disliked ? "thumb-down-fill" : "thumb-down", label: t("shared.music_dislike"), active: !!s.disliked, action: `${id}.dislike`, path: [id, "disliked"] },
 		};
 		return Object.fromEntries(Object.entries(all).filter(([key]) => s.can?.includes(key)));
 	};
@@ -206,19 +228,22 @@ function app({ id, name, owns }) {
 			const link = OPENS[now().problem];
 			if (link) return [{ icon: id, label: t(link, { app: name }), action: `${id}.connect` }];
 			const all = now().connected && !fallback() ? buttons(now()) : {};
-			return (w.controls ?? ["shuffle", "repeat", "like"]).map((key) => all[key]).filter(Boolean);
+			return (w.controls ?? ["shuffle", "repeat", "like", "dislike"]).map((key) => all[key]).filter(Boolean);
 		},
 	};
 
 	player.register(`${id}.player`, source);
 	registerWidget(`${id}.library`, Library);
 	registerWidget(`${id}.search`, Search);
+	registerWidget(`${id}.queue`, ({ w }) => html`<${Library} w=${{ ...w, view: "queue" }} />`);
 	player.extend((m) => {
 		const from = String(m.app ?? "").toLowerCase();
 		// On Linux an app made of web pages goes by the name of its browser engine: the title tells it apart.
 		const ours = owns(from) || (/chrom|electron/.test(from) && now().track === m.title);
 		return now().connected && ours ? Object.values(buttons(now())) : null;
 	});
+	const Hint = ({ about }) => html`<${Empty} icon=${id} title=${t(`shared.music_${about}`, { app: name })} />`;
+	return { Gate, Art, Hint };
 }
 
 window.DashHub.music = { app };

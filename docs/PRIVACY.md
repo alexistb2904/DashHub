@@ -46,6 +46,7 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, GitHub, Forgejo, Gitea, Tailscale | That service | What the widget or key needs, with the account or token you gave |
 | Deezer | Deezer, through its app on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. Covers load from Deezer |
 | Apple Music | Apple, through Cider, Apple Music or Music on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. With Cider, covers load from Apple |
+| YouTube Music | YouTube Music, directly and through Pear Desktop or YouTube Music Desktop App | Your searches and the lists a screen opens, sent without your account. Likes and what you play go through the app, with the account signed in to it. Covers load from Google |
 | Google Home | Google | The commands you give it, once you've signed in. It finds Google speakers on the local network without any account |
 | Streamlabs | sockets.streamlabs.com | Your Socket API token, only if you give one |
 | Hue | discovery.meethue.com | A request for your bridge's address, only when you haven't set one |

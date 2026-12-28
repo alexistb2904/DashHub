@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub가 이 링크를 인식하지 못해요. 목록에서 고르세요.",
   "shared.music_media_off": "{app} 앱을 사용하려면 “지금 재생 중” 확장 프로그램을 켜세요.",
   "shared.music_connected": "{app}에 연결됨.",
-  "shared.music_volume_up_or_down": "볼륨 높이기 또는 낮추기"
+  "shared.music_volume_up_or_down": "볼륨 높이기 또는 낮추기",
+  "shared.music_queue": "다음 순서",
+  "shared.music_dislike": "싫어요",
+  "shared.music_play_next": "다음에 재생",
+  "shared.music_add_to_queue": "대기열에 추가",
+  "shared.music_remove_from_queue": "대기열에서 삭제",
+  "shared.music_more_options": "옵션 더보기",
+  "shared.music_yt_closed": "이 컴퓨터에서 Pear Desktop 또는 YouTube Music Desktop App 앱을 여세요. 브라우저의 YouTube Music으로는 사용할 수 없어요.",
+  "shared.music_yt_server": "Pear Desktop에서는 Plugins → API Server를 켜세요. YouTube Music Desktop App에서는 Settings → Integrations → Companion server를 켜고 새 앱을 허용하세요. 그런 다음 위젯에서 연결을 누르세요.",
+  "shared.music_yt_pair": "연결을 누른 다음 컴퓨터에 열리는 창에서 DashHub를 허용하세요.",
+  "shared.music_yt_private": "DashHub는 공개 재생목록의 곡만 표시할 수 있어요. 재생은 가능해요.",
+  "shared.music_yt_gone": "그 곡은 이제 대기열에 없어요.",
+  "shared.music_yt_pear": "Pear Desktop에서만 작동해요.",
+  "shared.music_yt_ytmd": "YouTube Music Desktop App에서만 작동해요. Pear Desktop은 재생목록을 공유하지 않아요."
 }

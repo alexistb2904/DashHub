@@ -223,5 +223,18 @@
   "shared.music_unknown": "DashHub tidak mengenali tautan ini. Pilih sesuatu dari daftar.",
   "shared.music_media_off": "Aktifkan ekstensi “Sedang diputar” untuk memakai {app}.",
   "shared.music_connected": "Terhubung ke {app}.",
-  "shared.music_volume_up_or_down": "Naikkan atau turunkan volume"
+  "shared.music_volume_up_or_down": "Naikkan atau turunkan volume",
+  "shared.music_queue": "Selanjutnya",
+  "shared.music_dislike": "Tidak suka",
+  "shared.music_play_next": "Putar berikutnya",
+  "shared.music_add_to_queue": "Tambah ke antrean",
+  "shared.music_remove_from_queue": "Hapus dari antrean",
+  "shared.music_more_options": "Opsi lainnya",
+  "shared.music_yt_closed": "Buka Pear Desktop atau YouTube Music Desktop App di komputer ini. YouTube Music di browser tidak cukup.",
+  "shared.music_yt_server": "Di Pear Desktop, aktifkan Plugins → API Server. Di YouTube Music Desktop App, aktifkan Settings → Integrations → Companion server dan izinkan aplikasi baru di sana. Lalu ketuk Hubungkan di widget.",
+  "shared.music_yt_pair": "Ketuk Hubungkan, lalu izinkan DashHub di jendela yang terbuka di komputer.",
+  "shared.music_yt_private": "DashHub hanya bisa menampilkan lagu dari playlist publik. Pemutaran tetap berfungsi.",
+  "shared.music_yt_gone": "Lagu itu sudah tidak ada di antrean.",
+  "shared.music_yt_pear": "Hanya berfungsi dengan Pear Desktop.",
+  "shared.music_yt_ytmd": "Hanya berfungsi dengan YouTube Music Desktop App. Pear Desktop tidak membagikan playlist Anda."
 }
