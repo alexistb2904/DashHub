@@ -19,6 +19,7 @@ const STEPS: Record<string, string> = {
 	list_actions: "catalog",
 	list_widget_types: "catalog",
 	get_examples: "catalog",
+	get_html_guide: "html",
 	get_options: "options",
 	list_extensions: "extensions",
 	get_extension: "extensions",
@@ -126,7 +127,7 @@ function Composer() {
 		void send(text).then(() => loadStatus().catch(() => {}));
 		setText("");
 	};
-	const suggestions = [t("assistant.try_page"), enabledPlugins.value.has("homeassistant") ? t("assistant.try_home") : t("assistant.try_media"), t("assistant.try_automation")];
+	const suggestions = [t("assistant.try_widget"), t("assistant.try_page"), enabledPlugins.value.has("homeassistant") ? t("assistant.try_home") : t("assistant.try_media"), t("assistant.try_automation")];
 	return (
 		<form
 			class="assist-form"

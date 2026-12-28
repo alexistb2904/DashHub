@@ -180,12 +180,12 @@ async def main():
     assert (await plugin._rpc(Req(None, key=key))).status == 400
     assert (await rpc("ping"))["result"] == {} and (await rpc("resources/list"))["error"]["code"] == -32601
     names = [t["name"] for t in (await rpc("tools/list"))["result"]["tools"]]
-    assert len(names) == len(mcp.TOOLS) == 27 and all(hasattr(plugin, f"tool_{name}") for name in names)
+    assert len(names) == len(mcp.TOOLS) == 28 and all(hasattr(plugin, f"tool_{name}") for name in names)
 
     plugin.config["access"] = "read"
-    assert len((await rpc("tools/list"))["result"]["tools"]) == 10 and (await call("press_button", id="a1"))[1] and not host.ran
+    assert len((await rpc("tools/list"))["result"]["tools"]) == 11 and (await call("press_button", id="a1"))[1] and not host.ran
     plugin.config["access"] = "use"
-    assert len((await rpc("tools/list"))["result"]["tools"]) == 14 and await fails("remove_widget", id="a1") and await fails("run_actions", actions=[{"do": "obs.scene"}])
+    assert len((await rpc("tools/list"))["result"]["tools"]) == 15 and await fails("remove_widget", id="a1") and await fails("run_actions", actions=[{"do": "obs.scene"}])
     plugin.config["access"] = "full"
 
     seen = (await call("get_deck"))[0]
@@ -298,6 +298,23 @@ async def main():
     assert code()["allow"] == ["https://ok.example"] and code()["w"] == 6
     await call("update_widget", id=page["id"], changes={"html": "<b>2</b>"})
     assert "allow" not in code() and code()["denied"] == ["media.title"] and code()["shared"] is True
+
+    # A detail costs a detail: passages are replaced, and the long code is never read back.
+    guide = (await call("get_html_guide"))[0]
+    assert "dashhub.on(" in guide and len(guide) < 9000, "read at each step that follows, so it stays short"
+    await call("update_widget", id=page["id"], edits=[{"find": "2", "replace": "3"}, {"find": "<b>3", "replace": "<b class=x>3"}])
+    assert code()["html"] == "<b class=x>3</b>" and code()["denied"] == ["media.title"]
+    for bad in ([{"find": "b", "replace": "i"}], [{"find": "3", "replace": "4"}, {"find": "nope", "replace": ""}], [{"find": "", "replace": "i"}], [{"find": "3"}], "3"):
+        assert await fails("update_widget", id=page["id"], edits=bad), bad
+    assert await fails("update_widget", id=page["id"]) and await fails("update_widget", id=page["id"], changes={"html": "<i>"}, edits=[{"find": "3", "replace": "4"}])
+    assert code()["html"] == "<b class=x>3</b>"
+    fine = "<svg xmlns='http://www.w3.org/2000/svg'></svg><script>dashhub.on(s => s['media.title'] + s['media.cover']);dashhub.press(1)</script><script type='application/json' id='dashhub'>{\"settings\": []}</script>"
+    assert "check" not in (await call("update_widget", id=page["id"], changes={"html": fine, "actions": [{"do": "obs.scene"}]}))[0]
+    wrong = "x" * 2000 + "<script>dashhub.on(s => s['media.nope']);dashhub.press(2);localStorage.a = 1;fetch('https://x.example/a')</script><script type='application/json' id='dashhub'>{oops</script>"
+    told = (await call("update_widget", id=page["id"], changes={"html": wrong}))[0]
+    assert told["html"] == deck_tools.FOLDED and code()["html"] == wrong
+    for said, note in zip(("media.nope", "press(2)", "settings block", "dashhub.save", "https://x.example/a"), told["check"], strict=True):
+        assert said in note, told["check"]
 
     assert (await call("list_extensions", search="chat"))[0] == {"on": {}, "off": {"twitch": "Twitch: Chat."}} and await fails("list_extensions", search="nope")
     # A widget whose extension is off now: what does not change is not checked again.

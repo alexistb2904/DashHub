@@ -23,6 +23,7 @@
 	"docs-mcp.the_actions_a_button_can_run": "The actions a button can run and the controls a slider can drive, with their settings.",
 	"docs-mcp.the_widgets_a_page_can_hold": "The widgets a page can hold, and the ready-made ones each extension ships.",
 	"docs-mcp.ready_made_pages_to_learn_from": "The ready-made pages of DashHub, to learn from before building one.",
+	"docs-mcp.how_to_write_a_custom_html": "How to write a beautiful Custom HTML widget: what its page can use, styles and a frame to start from.",
 	"docs-mcp.the_real_values_a_setting_accepts": "The real values a setting accepts on your PC: your OBS scenes, your sound devices, your apps.",
 	"docs-mcp.every_extension_whether_it_is_on": "Every extension, whether it is on, and its status line.",
 	"docs-mcp.one_extensions_settings_passwords_and_tokens": "One extension's settings. Passwords and tokens come back empty.",

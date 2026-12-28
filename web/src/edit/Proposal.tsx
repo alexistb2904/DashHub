@@ -7,6 +7,7 @@ import { allWidgets } from "../core/registry";
 import { actionMeta, controlMeta, deck, plugins, type Action, type Page, type Sequence, type Widget } from "../core/store";
 import { answer, type Step } from "./assistantState";
 import { PagePreview } from "./Catalogue";
+import { Preview } from "./Code";
 import { branchesOf, condsText, summarize } from "./Logic";
 import { findWidget } from "./model";
 import { opensWhen } from "./Profiles";
@@ -130,8 +131,10 @@ function ProfileCard({ p }: { p: Profile }) {
 /** One condition, or several with their join, as the conditions of a rule. */
 const whenText = (rule?: Cond) => condsText(rule?.conds ?? (rule?.path ? [rule] : []), rule?.join);
 
+const LIVE_HEIGHT = 280;
+
 /** What a widget does and when it changes. A stack lists its own widgets: a yes covers their actions too. */
-function WidgetLine({ w }: { w: Widget }) {
+function WidgetLine({ w, box = w }: { w: Widget; box?: Widget }) {
 	const shown = whenText(w.showWhen);
 	const slides = w.type === "button" && controlMeta.value.get(w.holdSlider?.control)?.label;
 	const changes = [...(Array.isArray(w.rules) && !w.cycle ? w.rules : []), ...(Array.isArray(w.looks) ? w.looks : [])];
@@ -139,6 +142,11 @@ function WidgetLine({ w }: { w: Widget }) {
 	return (
 		<li>
 			<strong>{widgetName(w)}</strong>
+			{w.type === "html" && (
+				<div class="assist-live" style={{ maxWidth: `${(LIVE_HEIGHT * box.w) / box.h}px` }}>
+					<Preview w={{ ...w, w: box.w, h: box.h }} />
+				</div>
+			)}
 			{shown && (
 				<div class="hint">
 					{t("hub.show_only_if")} {shown}
@@ -167,7 +175,7 @@ function WidgetLine({ w }: { w: Widget }) {
 			{kids.length > 0 && (
 				<ul class="assist-widgets assist-inside">
 					{kids.map((c) => (
-						<WidgetLine key={c.id} w={c} />
+						<WidgetLine key={c.id} w={c} box={w} />
 					))}
 				</ul>
 			)}

@@ -23,6 +23,7 @@
 	"docs-mcp.the_actions_a_button_can_run": "Les actions qu'un bouton peut lancer et les commandes d'un curseur, avec leurs réglages.",
 	"docs-mcp.the_widgets_a_page_can_hold": "Les widgets qu'une page peut contenir, et ceux prêts à l'emploi de chaque extension.",
 	"docs-mcp.ready_made_pages_to_learn_from": "Les pages toutes faites de DashHub, pour s'en inspirer avant d'en créer une.",
+	"docs-mcp.how_to_write_a_custom_html": "Comment écrire un beau widget HTML personnalisé : ce que sa page peut utiliser, des styles et une base de départ.",
 	"docs-mcp.the_real_values_a_setting_accepts": "Les vraies valeurs qu'un réglage accepte sur ton PC : tes scènes OBS, tes périphériques audio, tes applis.",
 	"docs-mcp.every_extension_whether_it_is_on": "Chaque extension, activée ou non, avec sa ligne d'état.",
 	"docs-mcp.one_extensions_settings_passwords_and_tokens": "Les réglages d'une extension. Les mots de passe et jetons reviennent vides.",
