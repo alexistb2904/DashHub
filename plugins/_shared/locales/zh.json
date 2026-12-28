@@ -23,6 +23,7 @@
   "shared.lyrics_pop": "弹出：一行大字，字词随演唱弹出",
   "shared.lyrics_dynamic": "动态：随音乐律动的层叠排版",
   "shared.lyrics_colors": "在歌词背后显示颜色",
+  "shared.lyrics_hide_credit": "隐藏歌词来源",
   "shared.player_pause": "暂停",
   "shared.player_position": "播放进度",
   "shared.lyrics_looking": "正在查找歌词…",

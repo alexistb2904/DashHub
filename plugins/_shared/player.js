@@ -199,12 +199,13 @@ function Credit({ c }) {
 	</div>`;
 }
 
-function Lines({ m, source, style, colors }) {
+function Lines({ m, source, style, colors, hideCredit }) {
 	const Dynamic = window.DashHub.dynamicLyrics;
 	const dynamic = style === "dynamic" && Boolean(Dynamic);
 	const lead = leadOf(m);
 	const url = source.lyrics?.(m);
 	const data = useLyrics(m, dynamic && url ? url + (url.includes("?") ? "&" : "?") + "style=dynamic" : url, dynamic);
+	const credit = hideCredit ? null : data.credit;
 	if (dynamic && data.synced && data.lines.length) {
 		const track = (m.title || "") + "|" + (m.artist || "");
 		const local = state.value.media;
@@ -218,12 +219,12 @@ function Lines({ m, source, style, colors }) {
 			track=${track}
 			whole=${Boolean(m.whole)}
 			colors=${colors}
-			credit=${html`<${Credit} c=${data.credit} />`} />`;
+			credit=${html`<${Credit} c=${credit} />`} />`;
 	}
-	return html`<${ClassicLines} m=${m} data=${data} style=${style} early=${lead} />`;
+	return html`<${ClassicLines} m=${m} data=${data} style=${style} early=${lead} credit=${credit} />`;
 }
 
-function ClassicLines({ m, data: given, style, early }) {
+function ClassicLines({ m, data: given, style, early, credit }) {
 	// The note of the introduction, or no line would be lit before the first one.
 	const data = hooks.useMemo(() => (given.synced && given.lines[0]?.[0] > 2 ? { ...given, lines: [[0, ""], ...given.lines] } : given), [given]);
 	const box = hooks.useRef(null);
@@ -269,7 +270,7 @@ function ClassicLines({ m, data: given, style, early }) {
 				)}
 			</div>
 		</div>
-		<${Credit} c=${data.credit} />`;
+		<${Credit} c=${credit} />`;
 }
 
 // Background vocals are usually written in parentheses: "(Oh, baby)".
@@ -396,7 +397,7 @@ function Panels({ w, m, source, panel }) {
 				</button>`
 			)}
 		</div>
-		<div class="ps-panel">${current.id === "lyrics" ? html`<${Lines} m=${m} source=${source} style=${w.style} colors=${w.lyricsColors} />` : html`<${current.render} w=${w} m=${m} />`}</div>
+		<div class="ps-panel">${current.id === "lyrics" ? html`<${Lines} m=${m} source=${source} style=${w.style} colors=${w.lyricsColors} hideCredit=${w.hideCredit} />` : html`<${current.render} w=${w} m=${m} />`}</div>
 	</div>`;
 }
 
@@ -416,7 +417,7 @@ function PlayerSheet({ w, source, panel }) {
 			<${Seek} w=${w} m=${m} source=${source} pos=${pos} jump=${jump} />
 		</div>
 		${source.badge && html`<${source.badge} w=${w} m=${m} />`}
-		${panel && source.panels?.length ? html`<${Panels} w=${w} m=${m} source=${source} panel=${panel} />` : html`<${Lines} m=${m} source=${source} style=${w.style} colors=${w.lyricsColors} />`}
+		${panel && source.panels?.length ? html`<${Panels} w=${w} m=${m} source=${source} panel=${panel} />` : html`<${Lines} m=${m} source=${source} style=${w.style} colors=${w.lyricsColors} hideCredit=${w.hideCredit} />`}
 		${volume && html`<div class="ps-volume">
 			<${widgetFor("slider")} popup w=${{ ...w, ...volume, label: t("shared.home_volume"), icon: "volume", direction: "v", design: "fill", swipePages: false, showValue: false, w: 1, h: 4 }} />
 		</div>`}
@@ -446,7 +447,7 @@ function Player({ w, source }) {
 function Lyrics({ w, source }) {
 	const m = source.read(w) ?? {};
 	if (!m.has) return html`<${Empty} icon="music" title=${t("shared.lyrics_soon")} hint=${t("shared.lyrics_soon_hint")} />`;
-	return html`<${Lines} m=${m} source=${source} style=${w?.style} colors=${w?.lyricsColors} />`;
+	return html`<${Lines} m=${m} source=${source} style=${w?.style} colors=${w?.lyricsColors} hideCredit=${w?.hideCredit} />`;
 }
 
 window.DashHub.player = {

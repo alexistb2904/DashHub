@@ -23,6 +23,7 @@
   "shared.lyrics_pop": "Поп: одна крупная строка, слова выскакивают, когда их поют",
   "shared.lyrics_dynamic": "Динамика: многослойная типографика, движущаяся под музыку",
   "shared.lyrics_colors": "Показывать цвета за текстом песни",
+  "shared.lyrics_hide_credit": "Скрыть источник текста песни",
   "shared.player_pause": "Пауза",
   "shared.player_position": "Позиция в треке",
   "shared.lyrics_looking": "Поиск текста песни…",
