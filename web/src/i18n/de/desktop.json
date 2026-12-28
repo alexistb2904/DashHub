@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub kann das Hintergrundbild dieses Monitors nicht lesen. Wähl ein Bild, um deine Widgets darauf zu sehen. Es erscheint nur im Editor.",
   "desktop.problem_gnome": "GNOME unter Wayland lässt keine Widgets einer App auf dem Desktop zu. Melde dich mit einer X11-Sitzung an oder nutze KDE Plasma, Sway oder Hyprland.",
   "desktop.problem_layer_shell": "Die Bibliothek gtk-layer-shell fehlt. Installiere sie mit deiner Paketverwaltung und starte DashHub neu.",
+  "desktop.problem_unsupported": "DashHub kann auf diesem Desktop keine Widgets anzeigen. Melde dich mit einer X11-Sitzung an oder nutze KDE Plasma, Sway oder Hyprland.",
   "desktop.problem_failed": "DashHub konnte die Widgets nicht auf dem Desktop anzeigen. Schalte den Desktop aus und wieder ein, um es erneut zu versuchen.",
   "desktop.open": "Desktop öffnen",
   "desktop.accent": "Akzentfarbe",

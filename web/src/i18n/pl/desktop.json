@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub nie może odczytać tapety tego monitora. Wybierz obraz, aby zobaczyć na nim widżety. Widać go tylko w edytorze.",
   "desktop.problem_gnome": "GNOME na Waylandzie nie pozwala aplikacji umieszczać widżetów na pulpicie. Zaloguj się do sesji X11 albo użyj KDE Plasma, Sway lub Hyprland.",
   "desktop.problem_layer_shell": "Brakuje biblioteki gtk-layer-shell. Zainstaluj ją menedżerem pakietów i uruchom DashHub ponownie.",
+  "desktop.problem_unsupported": "DashHub nie może umieścić widżetów na tym pulpicie. Zaloguj się w sesji X11 albo użyj KDE Plasma, Sway lub Hyprland.",
   "desktop.problem_failed": "DashHub nie mógł pokazać widżetów na pulpicie. Wyłącz pulpit i włącz go ponownie, aby spróbować jeszcze raz.",
   "desktop.open": "Otwórz pulpit",
   "desktop.accent": "Kolor akcentu",

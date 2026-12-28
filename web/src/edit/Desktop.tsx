@@ -80,7 +80,7 @@ function Problem() {
 	return (
 		<p class="stage-mirror lost" role="status">
 			<Icon name="alert" size={16} />
-			<span>{t(why === "gnome" || why === "layer_shell" ? `desktop.problem_${why}` : "desktop.problem_failed")}</span>
+			<span>{t(["gnome", "layer_shell", "unsupported"].includes(why) ? `desktop.problem_${why}` : "desktop.problem_failed")}</span>
 		</p>
 	);
 }

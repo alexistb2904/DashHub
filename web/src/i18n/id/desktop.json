@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub tidak bisa membaca wallpaper monitor ini. Pilih gambar untuk melihat widget di atasnya. Gambar ini hanya tampil di editor.",
   "desktop.problem_gnome": "GNOME di Wayland tidak mengizinkan aplikasi menaruh widget di desktop. Masuk dengan sesi X11, atau gunakan KDE Plasma, Sway, atau Hyprland.",
   "desktop.problem_layer_shell": "Pustaka gtk-layer-shell tidak ada. Pasang dengan pengelola paket, lalu mulai ulang DashHub.",
+  "desktop.problem_unsupported": "DashHub tidak bisa menaruh widget di desktop ini. Masuk dengan sesi X11, atau gunakan KDE Plasma, Sway, atau Hyprland.",
   "desktop.problem_failed": "DashHub tidak bisa menampilkan widget di desktop. Matikan lalu aktifkan lagi desktop untuk mencoba ulang.",
   "desktop.open": "Buka desktop",
   "desktop.accent": "Warna aksen",

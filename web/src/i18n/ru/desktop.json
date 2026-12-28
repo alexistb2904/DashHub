@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub не может прочитать обои этого монитора. Выберите картинку, чтобы увидеть виджеты на ней. Она видна только в редакторе.",
   "desktop.problem_gnome": "GNOME на Wayland не разрешает приложениям размещать виджеты на рабочем столе. Войдите в сеанс X11 или используйте KDE Plasma, Sway или Hyprland.",
   "desktop.problem_layer_shell": "Нет библиотеки gtk-layer-shell. Установите её через менеджер пакетов и перезапустите DashHub.",
+  "desktop.problem_unsupported": "DashHub не может разместить виджеты на этом рабочем столе. Войдите в сеанс X11 или используйте KDE Plasma, Sway либо Hyprland.",
   "desktop.problem_failed": "DashHub не смог показать виджеты на рабочем столе. Выключите рабочий стол и включите снова, чтобы повторить попытку.",
   "desktop.open": "Открыть рабочий стол",
   "desktop.accent": "Акцентный цвет",

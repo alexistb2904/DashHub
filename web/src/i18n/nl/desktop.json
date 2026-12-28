@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub kan de achtergrond van deze monitor niet lezen. Kies een afbeelding om je widgets erop te zien. Die staat alleen in de editor.",
   "desktop.problem_gnome": "GNOME op Wayland laat een app geen widgets op het bureaublad zetten. Log in met een X11-sessie of gebruik KDE Plasma, Sway of Hyprland.",
   "desktop.problem_layer_shell": "De bibliotheek gtk-layer-shell ontbreekt. Installeer die met je pakketbeheerder en start DashHub opnieuw.",
+  "desktop.problem_unsupported": "DashHub kan geen widgets op dit bureaublad zetten. Log in met een X11-sessie of gebruik KDE Plasma, Sway of Hyprland.",
   "desktop.problem_failed": "DashHub kon de widgets niet op het bureaublad tonen. Zet het bureaublad uit en weer aan om het opnieuw te proberen.",
   "desktop.open": "Bureaublad openen",
   "desktop.accent": "Accentkleur",

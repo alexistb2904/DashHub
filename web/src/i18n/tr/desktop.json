@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub bu monitörün duvar kağıdını okuyamıyor. Widget'larını üzerinde görmek için bir resim seç. Yalnızca düzenleyicide görünür.",
   "desktop.problem_gnome": "Wayland üzerinde GNOME, bir uygulamanın masaüstüne widget koymasına izin vermiyor. X11 oturumuyla giriş yap ya da KDE Plasma, Sway veya Hyprland kullan.",
   "desktop.problem_layer_shell": "gtk-layer-shell kitaplığı eksik. Paket yöneticinle kur, sonra DashHub'ı yeniden başlat.",
+  "desktop.problem_unsupported": "DashHub bu masaüstüne widget koyamıyor. X11 oturumuyla giriş yap ya da KDE Plasma, Sway veya Hyprland kullan.",
   "desktop.problem_failed": "DashHub widget'ları masaüstünde gösteremedi. Yeniden denemek için masaüstünü kapatıp aç.",
   "desktop.open": "Masaüstünü aç",
   "desktop.accent": "Vurgu rengi",

@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub kan ikke lese bakgrunnsbildet på denne skjermen. Velg et bilde for å se widgetene på det. Det vises bare i redigeringen.",
   "desktop.problem_gnome": "GNOME på Wayland lar ikke en app legge widgeter på skrivebordet. Logg inn med en X11-økt, eller bruk KDE Plasma, Sway eller Hyprland.",
   "desktop.problem_layer_shell": "Biblioteket gtk-layer-shell mangler. Installer det med pakkebehandleren og start DashHub på nytt.",
+  "desktop.problem_unsupported": "DashHub kan ikke legge widgeter på dette skrivebordet. Logg inn med en X11-økt, eller bruk KDE Plasma, Sway eller Hyprland.",
   "desktop.problem_failed": "DashHub klarte ikke å vise widgetene på skrivebordet. Slå skrivebordet av og på igjen for å prøve på nytt.",
   "desktop.open": "Åpne skrivebordet",
   "desktop.accent": "Aksentfarge",

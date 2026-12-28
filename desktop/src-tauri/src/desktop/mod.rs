@@ -56,6 +56,14 @@ pub fn on_event(app: &AppHandle, event: &str, msg: &Value) {
             let rects: Vec<Rect> = rects.iter().filter_map(rect).map(|r| scaled(r, ratio)).collect();
             on_main(app, move || system::shape(&window, &rects));
         }
+        "desktop-rest" => {
+            if let Some(window) = window() {
+                let covered = msg["on"].as_bool().unwrap_or(false);
+                on_main(app, move || {
+                    let _ = if covered { window.as_ref().hide() } else { window.as_ref().show() };
+                });
+            }
+        }
         "desktop-keyboard" => {
             if let Some(window) = window() {
                 on_main(app, move || system::keyboard(&window));
@@ -154,11 +162,16 @@ fn settle(app: &AppHandle, attempt: u32) {
 fn open(app: &AppHandle, label: &str, surface: &Surface) -> tauri::Result<WebviewWindow> {
     let (nav, popup) = (app.clone(), app.clone());
     let (_, _, w, h) = surface.area;
-    WebviewWindowBuilder::new(app, label, WebviewUrl::External(surface.url.clone()))
+    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::External(surface.url.clone()));
+    // Tauri only offers `transparent` on macOS along with every other private API.
+    #[cfg(target_os = "macos")]
+    let window = window.background_color(tauri::window::Color(0, 0, 0, 0));
+    #[cfg(not(target_os = "macos"))]
+    let window = window.transparent(true);
+    window
         .title("DashHub")
         .inner_size(w as f64, h as f64)
         .decorations(false)
-        .transparent(true)
         .shadow(false)
         .resizable(false)
         .skip_taskbar(true)

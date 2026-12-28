@@ -37,6 +37,7 @@ Every file in `docs/` and what it is for. AI agents: start with the `ai/` files,
 | [ACTIVITY.md](ACTIVITY.md)                     | Local activity tracking, widgets, privacy and automations                         |
 | [STREAMDECK.md](STREAMDECK.md)                 | Elgato Stream Deck keys: setup, the Elgato app, what was tested                   |
 | [STREAMDECK_TEST_FR.md](STREAMDECK_TEST_FR.md) | Test protocol for the Stream Deck build, in French, for testers with the hardware |
+| [DESKTOP.md](DESKTOP.md)                       | Widgets on the computer's own desktop: setup, cost, what was tested               |
 | [PRIVACY.md](PRIVACY.md)                       | Who can connect, and what data leaves the PC                                      |
 
 ## Platforms and server

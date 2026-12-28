@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub가 이 모니터의 배경을 읽을 수 없습니다. 이미지를 고르면 그 위에서 위젯을 볼 수 있습니다. 편집기에만 표시됩니다.",
   "desktop.problem_gnome": "Wayland의 GNOME은 앱이 바탕 화면에 위젯을 놓는 것을 허용하지 않습니다. X11 세션으로 로그인하거나 KDE Plasma, Sway 또는 Hyprland를 사용하세요.",
   "desktop.problem_layer_shell": "gtk-layer-shell 라이브러리가 없습니다. 패키지 관리자로 설치한 다음 DashHub를 다시 시작하세요.",
+  "desktop.problem_unsupported": "이 바탕 화면에는 위젯을 놓을 수 없습니다. X11 세션으로 로그인하거나 KDE Plasma, Sway, Hyprland를 사용하세요.",
   "desktop.problem_failed": "DashHub가 바탕 화면에 위젯을 표시하지 못했습니다. 바탕 화면을 껐다가 다시 켜서 시도해 보세요.",
   "desktop.open": "바탕 화면 열기",
   "desktop.accent": "강조 색상",

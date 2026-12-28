@@ -22,6 +22,7 @@
   "desktop.picture_help": "O DashHub não consegue ler o papel de parede deste monitor. Escolha uma imagem para ver seus widgets sobre ela. Ela só aparece no editor.",
   "desktop.problem_gnome": "O GNOME no Wayland não deixa um aplicativo colocar widgets na área de trabalho. Entre com uma sessão X11 ou use KDE Plasma, Sway ou Hyprland.",
   "desktop.problem_layer_shell": "Falta a biblioteca gtk-layer-shell. Instale-a com o gerenciador de pacotes e reinicie o DashHub.",
+  "desktop.problem_unsupported": "O DashHub não consegue colocar widgets nesta área de trabalho. Entre com uma sessão X11 ou use KDE Plasma, Sway ou Hyprland.",
   "desktop.problem_failed": "O DashHub não conseguiu mostrar os widgets na área de trabalho. Desative e ative de novo para tentar outra vez.",
   "desktop.open": "Abrir a área de trabalho",
   "desktop.accent": "Cor de destaque",

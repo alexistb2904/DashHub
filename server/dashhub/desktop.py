@@ -78,6 +78,7 @@ class Desktop:
         self.options = options(host.settings.get("desktop"))
         self.ready = False
         self.monitors, self.sent, self.problem, self.timers = [], None, None, []
+        self.covered, self.unwatch = set(), None
         stored = read_json(FILE, {})
         self.links = stored["links"] if isinstance(stored, dict) and isinstance(stored.get("links"), dict) else {}
 
@@ -111,6 +112,7 @@ class Desktop:
         elif word in ("ok", "failed"):
             self.problem = (reason or "failed")[:40] if word == "failed" else None
             self.tell_editor()
+            self.rest()
 
     @property
     def pages(self):
@@ -139,7 +141,7 @@ class Desktop:
         if not self.ready:
             return
         windows, pages = [], {p["id"]: p for p in self.pages}
-        if self.options["on"]:
+        if self.options["on"] and not system().problem():
             held = self.held()
             for monitor in self.monitors:
                 page = pages.get(held.get(monitor["id"]))
@@ -152,6 +154,27 @@ class Desktop:
         if out != self.sent or again:
             self.sent = out
             _managed_event("desktop", **out)
+        self.follow(bool(windows))
+
+    def follow(self, on):
+        """Where the system does not tell the app that its windows are covered, the server looks at the other windows for it."""
+        watch = getattr(system(), "watch", None)
+        if watch and on and not self.unwatch:
+            self.unwatch = watch(self.cover)
+        elif self.unwatch and not on:
+            self.unwatch()
+            self.covered, self.unwatch = set(), None
+
+    def cover(self, monitors):
+        self.covered = monitors
+        self.rest()
+
+    def rest(self):
+        from .routes.base import _managed_event
+
+        if self.unwatch:
+            for monitor, page in self.held().items():
+                _managed_event("desktop-rest", id=page, on=monitor in self.covered)
 
     def tell_editor(self):
         for queue in self.host.clients:

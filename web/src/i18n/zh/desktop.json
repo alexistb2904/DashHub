@@ -22,6 +22,7 @@
   "desktop.picture_help": "DashHub 无法读取这台显示器的壁纸。选一张图片，看看小组件放在上面的效果。它只在编辑器中显示。",
   "desktop.problem_gnome": "Wayland 下的 GNOME 不允许应用在桌面上放置小组件。请使用 X11 会话登录，或改用 KDE Plasma、Sway 或 Hyprland。",
   "desktop.problem_layer_shell": "缺少 gtk-layer-shell 库。请用包管理器安装，然后重启 DashHub。",
+  "desktop.problem_unsupported": "DashHub 无法在此桌面上放置小组件。请使用 X11 会话登录，或改用 KDE Plasma、Sway 或 Hyprland。",
   "desktop.problem_failed": "DashHub 无法在桌面上显示小组件。请关闭桌面再重新开启，以便重试。",
   "desktop.open": "打开桌面",
   "desktop.accent": "强调色",

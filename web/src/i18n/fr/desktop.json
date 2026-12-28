@@ -22,6 +22,7 @@
 	"desktop.picture_help": "DashHub n'arrive pas à lire le fond de cet écran. Choisis une image pour voir tes widgets dessus. Elle ne sert que dans l'éditeur.",
 	"desktop.problem_gnome": "GNOME sous Wayland n'autorise pas une application à poser des widgets sur le bureau. Ouvre une session X11, ou utilise KDE Plasma, Sway ou Hyprland.",
 	"desktop.problem_layer_shell": "La bibliothèque gtk-layer-shell est absente. Installe-la avec ton gestionnaire de paquets, puis redémarre DashHub.",
+	"desktop.problem_unsupported": "DashHub ne peut pas poser de widgets sur ce bureau. Ouvre une session X11, ou utilise KDE Plasma, Sway ou Hyprland.",
 	"desktop.problem_failed": "DashHub n'a pas pu afficher les widgets sur le bureau. Désactive puis réactive le bureau pour réessayer.",
 	"desktop.open": "Ouvrir le bureau",
 	"desktop.accent": "Couleur d'accent",

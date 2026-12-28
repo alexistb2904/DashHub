@@ -140,4 +140,46 @@ async def windows():
     assert events == [[]], "off closes every window"
 
 asyncio.run(windows())
+
+
+# Linux
+from dashhub.linux import desktop as linux  # noqa: E402
+
+assert linux.seen((0, 0, 1920, 1080), []) and not linux.seen((0, 0, 1920, 1080), [(0, 0, 1920, 1080)])
+assert not linux.seen((0, 30, 1920, 1050), [(10, 40, 945, 1030), (965, 40, 945, 1030)]), "two tiled windows cover a monitor, gaps and all"
+assert linux.seen((0, 0, 1920, 1080), [(0, 0, 1920, 900)]) == [(0, 900, 1920, 180)]
+look = linux.gsettings_look("""org.gnome.desktop.background picture-uri 'file:///usr/share/a%20b.jpg'
+org.gnome.desktop.background picture-options 'zoom'
+org.gnome.desktop.background primary-color '#023c88'""")
+assert look == {"uri": "file:///usr/share/a%20b.jpg", "dark": "", "position": "fill", "color": "#023c88"}
+assert linux.kde_looks("""[Containments][1]
+lastScreen=0
+[Containments][1][Wallpaper][org.kde.image][General]
+Image=/usr/share/wallpapers/Next/
+FillMode=2
+[Containments][9][Wallpaper][org.kde.image][General]
+Image=/old.jpg""") == {0: {"Image": "/usr/share/wallpapers/Next/", "FillMode": "2"}}
+assert linux.swaybg_looks(["swaybg", "-o", "*", "-i", "/a.png", "-m", "fill", "-o", "DP-1", "-c", "#112233"]) == {
+    "*": {"path": "/a.png", "position": "fill"}, "DP-1": {"color": "#112233"}}
+
+
+async def covered():
+    events, told, ended = [], [], []
+
+    async def monitors():
+        return there(LEFT, RIGHT)
+
+    host.set_deck(cfg)
+    base._managed_event = lambda event, **details: events.append((event, details))
+    desktop.system = lambda: SimpleNamespace(monitors=monitors, problem=lambda: None, watch=lambda cover: told.append(cover) or (lambda: ended.append(1)))
+    mine = host.desktop
+    await mine.change({"on": True})
+    await mine.refresh()
+    events.clear()
+    told[0]({next(iter(mine.held()))})
+    assert sorted(d["on"] for _, d in events) == [False, True] and all(e == "desktop-rest" for e, _ in events)
+    await mine.change({"on": False})
+    assert ended == [1], "nothing is followed once the desktop is off"
+
+asyncio.run(covered())
 print("ok")
