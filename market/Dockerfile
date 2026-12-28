@@ -37,7 +37,6 @@ COPY market/package.json market/pnpm-lock.yaml market/
 RUN cd market && pnpm install --frozen-lockfile
 COPY market market
 COPY --from=demo /src/market/demo/dist/assets market/public/demo/assets
-COPY --from=demo /src/market/demo/dist/media market/public/demo/media
 COPY --from=demo /src/market/demo/dist/hub.html /src/market/demo/dist/editor.html /src/market/demo/dist/widget.html market/public/demo/
 # Forms are refused behind the HTTPS proxy unless the build knows the public address.
 ARG PUBLIC_URL

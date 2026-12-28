@@ -3,6 +3,7 @@ import { Link } from "../link";
 import { Apps } from "./Apps";
 import { Features } from "./Features";
 import { Icon } from "./Icon";
+import { Looks } from "./Looks";
 import { SendLink } from "./SendLink";
 import { Stage } from "./Stage";
 import { Versus } from "./Versus";
@@ -107,6 +108,13 @@ export function LandingBody() {
 				</div>
 				<Shot name="screens" alt={t("home.screens_alt")} sizes="(max-width: 700px) 100vw, (max-width: 999px) 94vw, 62vw" />
 			</section>
+
+			<Looks>
+				<Link className="text-link" to="/themes">
+					{t("home.looks_more")}
+					<Arrow />
+				</Link>
+			</Looks>
 
 			<section className="apple" aria-labelledby="apple-title">
 				<h2 id="apple-title">{t("home.apple")}</h2>

@@ -1599,6 +1599,79 @@
 	border-radius: 24px;
 }
 
+/* One picture for each theme, on top of each other. The new one fades in over the last one, which leaves once it is covered. */
+.looks-shots {
+	position: relative;
+}
+
+.looks-shots picture:not(:first-child) {
+	position: absolute;
+	inset: 0;
+}
+
+.looks-shots img {
+	display: block;
+	height: auto;
+	opacity: 0;
+	transition: opacity 0s 600ms;
+}
+
+.looks-shots .on {
+	z-index: 1;
+}
+
+.looks-shots .on img {
+	opacity: 1;
+	transition: opacity 600ms var(--arrive);
+}
+
+.looks-set {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 16px 4px;
+	width: 100%;
+	max-width: 460px;
+	margin-top: 10px;
+}
+
+.looks-set button {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.looks-set button:hover,
+.looks-set button[aria-pressed="true"] {
+	color: var(--text);
+}
+
+/* The tile and the accent of the theme, and a ring around the one that shows. */
+.looks-set i {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: radial-gradient(circle, var(--accent-of) 31%, var(--tile-of) 33%);
+	box-shadow:
+		0 0 0 3px var(--ground),
+		0 0 0 4px var(--line);
+	transition: box-shadow 180ms var(--arrive);
+}
+
+.looks-set [aria-pressed="true"] i {
+	box-shadow:
+		0 0 0 3px var(--ground),
+		0 0 0 6px var(--text);
+}
+
 .links {
 	display: flex;
 	flex-wrap: wrap;
@@ -1975,6 +2048,11 @@
 
 	.show .show-head {
 		margin: 0;
+	}
+
+	.looks-set {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		max-width: 320px;
 	}
 }
 

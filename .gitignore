@@ -31,6 +31,9 @@ secrets/
 promo/
 showcase/
 
+# Reusable Three.js video studio (engine, scenes, films), kept on this PC only
+studio/
+
 # Private notes, design thinking and release drafts, kept on this PC only
 .claude/
 DESIGN.md
