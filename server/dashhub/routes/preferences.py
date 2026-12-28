@@ -209,11 +209,11 @@ async def whats_new(req):
         save_settings({"seen_version": version})
         return web.json_response({"show": False})
     try:
-        sections = await whatsnew.release(tag)
+        notes = await whatsnew.release(tag)
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
-        sections = []
+        notes = ""
     repo = f"https://github.com/{whatsnew.REPO}"
-    return web.json_response({"show": True, "version": version, "sections": sections, "repo": repo, "url": f"{repo}/releases/tag/{tag}"})
+    return web.json_response({"show": True, "version": version, "notes": notes, "repo": repo, "url": f"{repo}/releases/tag/{tag}"})
 
 
 @routes.post("/api/admin/whatsnew")

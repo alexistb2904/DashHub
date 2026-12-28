@@ -1386,28 +1386,6 @@ from dashhub.builtin.system import slug  # noqa: E402
 assert [slug(n) for n in ("C:", "/", "/mnt/data", "Wi-Fi", "Connexion réseau 2", "vEthernet (WSL)")] == \
     ["c", "root", "mnt_data", "wi_fi", "connexion_r_seau_2", "vethernet_wsl"]
 
-from dashhub.whatsnew import highlights  # noqa: E402
-
-NOTES = """DashHub 9.9 adds things. Click **Restart to update**.
-
-## What's new
-
-### 👁️ Vision (experimental)
-
-- **Four ways to read a region.** Sample its colors, or find an image.
-- **Four layouts for the voice channel:** List, Grid.
-- The **Download speed** preset now comes from [Network](https://x.example/a) and `ping`.
-
-### 🔒 Empty
-
-## Download
-
-- `DashHub_9.9_x64-setup.exe`
-"""
-assert highlights(NOTES) == [{"title": "Vision (experimental)", "items": [
-    "Four ways to read a region.", "Four layouts for the voice channel", "The Download speed preset now comes from Network and ping."]}]
-assert highlights("Just a sentence.") == []
-
 from dashhub.market import app_version  # noqa: E402
 from dashhub.updates import newest_server  # noqa: E402
 

@@ -1,16 +1,19 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { ANCHORS, POPOVERS } from "../core/engine";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Logo } from "../core/logo";
 import { api } from "../core/store";
+import { Blocks } from "../widgets/Markdown";
+import type { Block } from "../widgets/parseMarkdown";
 import { DISCORD, FeedbackInbox, MAX_MESSAGE, refreshFeedback } from "./FeedbackInbox";
+import { type Media, mediaOf, releaseNotes } from "./releaseNotes";
 import { Group, Modal, Setting } from "./ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
 const REPO = "https://github.com/alexistb2904/DashHub";
 
-type News = { show: boolean; version: string; sections: { title: string; items: string[] }[]; url: string };
+type News = { show: boolean; version: string; notes: string; url: string };
 
 export function engine() {
 	const names = (navigator.userAgent.match(/(AppleWebKit|Chrome|Firefox|Version|Edg)\/[\d.]+/g) ?? []).map((part) => part.replace("/", " "));
@@ -38,7 +41,7 @@ export function StarProject() {
 	);
 }
 
-export function Suggest() {
+export function Suggest({ brief }: { brief?: boolean }) {
 	const [text, setText] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [sent, setSent] = useState(false);
@@ -70,13 +73,25 @@ export function Suggest() {
 		}
 	};
 
+	const privacy = <p class="hint">{t("updates.suggest_hint")} {t("updates.feedback_privacy")}</p>;
+
 	return (
 		<form class="wn-form" onSubmit={send}>
 			<label class="field">
 				<span class="label">{t("updates.suggest_label")}</span>
 				<textarea rows={4} maxLength={MAX_MESSAGE} value={text} placeholder={t("updates.suggest_placeholder")} onInput={(e) => setText(e.currentTarget.value)} />
 			</label>
-			<p class="hint">{t("updates.suggest_hint")} {t("updates.feedback_privacy")}</p>
+			{brief ? (
+				<details class="wn-sends">
+					<summary>
+						{t("updates.report_text")}
+						<Icon name="chevron-down" size={14} />
+					</summary>
+					{privacy}
+				</details>
+			) : (
+				privacy
+			)}
 			{error && (
 				<p class="hint warn" role="alert">
 					{error}
@@ -100,8 +115,41 @@ export function Suggest() {
 	);
 }
 
+function Shot({ media: { src, alt, video, href } }: { media: Media }) {
+	const [broken, setBroken] = useState(false);
+	if (broken) return null;
+	const lost = () => setBroken(true);
+	if (video) return <video class="wn-shot" src={src} aria-label={alt || undefined} controls playsInline preload="metadata" onError={lost} />;
+	const picture = <img class="wn-shot" src={src} alt={alt} onError={lost} />;
+	return href ? (
+		<a href={href} target="_blank" rel="noopener noreferrer">
+			{picture}
+		</a>
+	) : (
+		picture
+	);
+}
+
+const Shots = ({ media }: { media: Media[] }) => (
+	<>
+		{media.map((one) => (
+			<Shot key={one.src} media={one} />
+		))}
+	</>
+);
+
+const Text = ({ blocks }: { blocks: Block[] }) => (
+	<div class="md">
+		{blocks.map((block, i) => {
+			const media = mediaOf(block);
+			return media.length ? <Shots key={i} media={media} /> : <Blocks key={i} nodes={[block]} links />;
+		})}
+	</div>
+);
+
 export function WhatsNew() {
 	const [news, setNews] = useState<News | null>(null);
+	const notes = useMemo(() => releaseNotes(news?.notes ?? ""), [news]);
 
 	useEffect(() => {
 		let alive = true;
@@ -124,34 +172,42 @@ export function WhatsNew() {
 	return (
 		<Modal title={t("updates.updated")} class="wn-modal" onClose={close}>
 			<div class="wn">
-				<header class="wn-head">
-					<Logo size={76} />
-					<div class="wn-head-text">
-						<h3>{t("updates.now_on", { version: news.version })}</h3>
-						<p>{t("updates.star_ask")}</p>
-					</div>
-					<StarLink primary />
-				</header>
 				<section class="wn-notes" aria-labelledby="wn-notes-title" tabIndex={0}>
-					<h3 id="wn-notes-title">{t("updates.notes_for", { version: news.version })}</h3>
-					{news.sections.length === 0 && <p class="hint">{t("updates.notes_unavailable")}</p>}
-					{news.sections.map((section) => (
-						<div key={section.title}>
-							{section.title && <h4>{section.title}</h4>}
-							<ul>
-								{section.items.map((item) => (
-									<li key={item}>{item}</li>
-								))}
-							</ul>
-						</div>
-					))}
+					<header class="wn-head">
+						<Logo size={44} />
+						<h3 id="wn-notes-title">{t("updates.now_on", { version: news.version })}</h3>
+					</header>
+					{!news.notes && <p class="hint">{t("updates.notes_unavailable")}</p>}
+					<div class="wn-text" lang="en">
+						{notes.intro.length > 0 && (
+							<div class="wn-intro">
+								<Text blocks={notes.intro} />
+							</div>
+						)}
+						<Shots media={notes.cover} />
+						{notes.highlights.length > 0 && (
+							<div class="wn-highlights">
+								<Text blocks={notes.highlights} />
+							</div>
+						)}
+						{notes.sections.map((section) => (
+							<section key={section.title} class="wn-section">
+								<h4>{section.title}</h4>
+								<Text blocks={section.blocks} />
+							</section>
+						))}
+					</div>
 					<a class="wn-full" href={news.url} target="_blank" rel="noopener noreferrer">
 						{t("updates.full_notes")}
 						<Icon name="external" size={14} />
 					</a>
 				</section>
 				<div class="wn-side">
-					<Suggest />
+					<div class="wn-star">
+						<p>{t("updates.star_ask")}</p>
+						<StarLink primary />
+					</div>
+					<Suggest brief />
 				</div>
 			</div>
 		</Modal>

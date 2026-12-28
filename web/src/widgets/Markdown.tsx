@@ -84,6 +84,8 @@ function blocks(nodes: Block[], links?: boolean): ComponentChildren[] {
 	});
 }
 
+export const Blocks = ({ nodes, links }: { nodes: Block[]; links?: boolean }) => <>{blocks(nodes, links)}</>;
+
 /** Builds elements, never HTML, so nothing in the text can run. */
 export function Markdown({ text, links }: { text: string; links?: boolean }) {
 	return <div class="md">{blocks(parseMarkdown(text), links)}</div>;

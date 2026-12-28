@@ -3,7 +3,7 @@ export type Inline =
 	| { kind: "code"; text: string }
 	| { kind: "br" }
 	| { kind: "strong" | "em" | "del"; children: Inline[] }
-	| { kind: "link"; href?: string; children: Inline[] };
+	| { kind: "link"; href?: string; picture?: true; children: Inline[] };
 export type Item = { done?: boolean; children: Block[] };
 export type Block =
 	| { kind: "p"; children: Inline[] }
@@ -63,7 +63,8 @@ export function parseInline(text: string, depth = 0): Inline[] {
 		const inner = (s: string) => parseInline(s, depth + 1);
 		if (m[1]) say(m[1]);
 		else if (m[3] !== undefined) out.push({ kind: "code", text: /^ .*\S.* $/.test(m[3]) ? m[3].slice(1, -1) : m[3] });
-		else if (m[4] !== undefined) out.push({ kind: "link", href: /^https?:\/\//i.test(m[5]) ? m[5] : undefined, children: inner(m[4] || m[5]) });
+		else if (m[4] !== undefined)
+			out.push({ kind: "link", href: /^https?:\/\//i.test(m[5]) ? m[5] : undefined, ...(m[0][0] === "!" ? { picture: true } : {}), children: inner(m[4] || m[5]) });
 		else if (m[6]) {
 			let href = m[6].replace(/[.,;:!?'"*_~]+$/, "");
 			if (href.endsWith(")") && !href.includes("(")) href = href.slice(0, -1);
