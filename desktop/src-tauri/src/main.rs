@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod desktop;
+
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -94,6 +96,10 @@ fn main() {
                     api.prevent_close();
                     let _ = window.hide();
                 }
+            }
+            // Alt+F4 in a widget that takes text must not close the desktop's window.
+            if let (true, tauri::WindowEvent::CloseRequested { api, .. }) = (desktop::is_surface(window.label()), event) {
+                api.prevent_close();
             }
             // WebView2 is not told that its window is minimised, so the page would go on drawing as if somebody looked at it.
             if cfg!(windows) && window.label() == "main" && matches!(event, tauri::WindowEvent::Resized(_)) {
@@ -346,6 +352,7 @@ fn external(app: &AppHandle, url: &Url) -> bool {
     false
 }
 fn show_error(app: &AppHandle) {
+    desktop::clear(app);
     let state = app.state::<State>();
     let mut url = state.splash.clone();
     url.query_pairs_mut()
@@ -579,6 +586,7 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
         if event == "overlay_close" {
             close_overlays(app);
         }
+        desktop::on_event(app, event, &msg);
     }
 }
 fn casts(msg: &Value) -> Vec<CastScreen> {
