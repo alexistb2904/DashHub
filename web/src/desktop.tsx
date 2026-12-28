@@ -20,16 +20,17 @@ function capFrames() {
 	const next = window.requestAnimationFrame.bind(window);
 	const waiting = new Map<number, FrameRequestCallback>();
 	let id = 0,
-		last = 0,
+		due = 0,
 		asked = false;
 	const tick = (now: number) => {
 		asked = false;
 		const fps = desktopOptions.value?.fps;
-		if (fps && now - last < 1000 / fps - 2) return ask();
-		last = now;
-		const due = [...waiting.values()];
+		if (fps && now < due - 2) return ask();
+		// Counted from the frame that was due, or 60 would come out as 37 on a 75 Hz monitor.
+		due = fps ? Math.max(due + 1000 / fps, now) : 0;
+		const draws = [...waiting.values()];
 		waiting.clear();
-		for (const draw of due) {
+		for (const draw of draws) {
 			try {
 				draw(now);
 			} catch (e) {

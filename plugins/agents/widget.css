@@ -43,7 +43,7 @@
 
 .ag-item.working .ag-dot {
   background: var(--accent-hi);
-  animation: ag-pulse 1.6s ease-in-out infinite;
+  animation: ag-pulse 1.6s steps(12) infinite;
 }
 
 .ag-item.done .ag-dot {
@@ -433,7 +433,7 @@
 }
 
 .as-head .as-dot.working {
-  animation: ag-pulse 1.6s ease-in-out infinite;
+  animation: ag-pulse 1.6s steps(12) infinite;
 }
 
 .as-dot.error {
@@ -2489,7 +2489,7 @@
   border-radius: 50%;
   background: var(--accent-hi);
   vertical-align: super;
-  animation: ag-pulse 1.6s ease-in-out infinite;
+  animation: ag-pulse 1.6s steps(12) infinite;
 }
 
 .us-credit.soon {

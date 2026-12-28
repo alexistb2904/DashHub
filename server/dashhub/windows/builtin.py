@@ -134,7 +134,7 @@ def _extract_icon(source, index=0):
         return None
     if found in (0, 0xFFFFFFFF, -1) or not handle.value:
         return None
-    desktop = win32gui.GetDC(0)
+    desktop, bitmap, memory = win32gui.GetDC(0), None, None
     try:
         screen = win32ui.CreateDCFromHandle(desktop)
         bitmap = win32ui.CreateBitmap()
@@ -151,6 +151,10 @@ def _extract_icon(source, index=0):
     except Exception:
         return None
     finally:
+        if memory:
+            memory.DeleteDC()
+        if bitmap:
+            win32gui.DeleteObject(bitmap.GetHandle())
         win32gui.ReleaseDC(0, desktop)
         win32gui.DestroyIcon(handle.value)
 

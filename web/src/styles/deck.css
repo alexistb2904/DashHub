@@ -42,8 +42,7 @@
 /* Old engines work the accent out in script. There this transition does nothing, and with the container query polyfill it crashes the tab on a reload. */
 @supports (color: oklch(from red l c h)) {
 	:root,
-	.deck-tint,
-	.tile[style*="--on-photo"] {
+	.deck-tint {
 		transition: --accent-raw 1400ms ease;
 	}
 }
@@ -2863,6 +2862,7 @@ span.nav-spot {
 	*::before,
 	*::after {
 		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
 		transition-duration: 0s !important;
 	}
 

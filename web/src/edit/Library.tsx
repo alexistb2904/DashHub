@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { CORE_WIDGETS, widgetFor } from "../core/registry";
-import { accentOf, actionMeta, deck, hosting, light, plugins, readings, scoped, type PluginInfo, type Widget } from "../core/store";
+import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, type PluginInfo, type Widget } from "../core/store";
 import { tileStyle } from "../deck/Deck";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
@@ -439,7 +439,7 @@ export function Library() {
 		);
 	};
 
-	const cpuPlatform = scoped(readings(), currentPage()?.machine).system?.platform;
+	const cpuPlatform = platformOf(currentPage()?.machine);
 	const rows = (c: Category, shared = sharedBadge(c)) => (c.mixed ? [{ name: "", off: false, items: c.items }] : bySection(c.items, locale(), !!q)).map((part) => (
 		<Fragment key={part.name}>
 		{part.name && (

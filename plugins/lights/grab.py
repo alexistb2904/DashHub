@@ -11,6 +11,13 @@ def small(pixels, wide, high, pitch=0):
     return Image.frombuffer("RGB", (wide, high), pixels, "raw", "BGRX", pitch, 1).resize((WIDE, HIGH), Image.BOX)
 
 
+def unlocked():
+    user = c.WinDLL("user32")
+    user.OpenInputDesktop.restype, user.CloseDesktop.argtypes = c.c_void_p, [c.c_void_p]
+    desktop = user.OpenInputDesktop(0, False, 1)
+    return bool(desktop and user.CloseDesktop(desktop))
+
+
 class Shrunk:
     """The screen, made small by Windows itself. Works everywhere, reads the whole screen each time."""
 

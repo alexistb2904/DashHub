@@ -15,7 +15,9 @@ import { askKeyboard,
 	autoAccent,
 	now as clockNow,
 	controlMeta,
+	covered,
 	deck,
+	desktopOptions,
 	everyPage,
 	editing,
 	guess,
@@ -1069,6 +1071,39 @@ const bridge = (settings: string, theme: string, tile: string, up: string, now: 
         }
       };
 
+    // A page that draws without end follows the hub's pace, not a fast monitor's. A pace of 0 waits, as in a hidden tab.
+    var next = requestAnimationFrame.bind(window), frames = new Map(), turn = 0, due = 0, asked = false, pace = 60;
+
+    function ask() {
+      if (asked || !pace || !frames.size) return;
+      asked = true;
+      next(function (at) {
+        asked = false;
+        if (!pace || at < due - 1) return ask();
+        // At 30 or less a frame never comes early: a page that counts 33 ms by itself would skip it.
+        due = (pace > 30 ? Math.max(due, at - 1000 / pace) : at) + 1000 / pace;
+        var list = Array.from(frames.values());
+        frames.clear();
+        list.forEach(function (f) {
+          try {
+            f(at);
+          } catch (e) {
+            console.error(e);
+          }
+        });
+      });
+    }
+
+    window.requestAnimationFrame = function (f) {
+      frames.set(++turn, f);
+      ask();
+      return turn;
+    };
+
+    window.cancelAnimationFrame = function (id) {
+      frames.delete(id);
+    };
+
     function tellHub(what, more) {
       more.dashhub = what;
       ${up}.postMessage(more, "*");
@@ -1097,6 +1132,11 @@ const bridge = (settings: string, theme: string, tile: string, up: string, now: 
           tell();
         }
         return;
+      }
+
+      if (m.dashhub === "pace") {
+        pace = m.fps;
+        return ask();
       }
 
       if (m.dashhub !== "state") return;
@@ -1554,8 +1594,13 @@ function CustomHtml({ w }: WidgetProps) {
 	const json = JSON.stringify([values, settings, tile]);
 	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, tile, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
+	// The editor only previews the page, and nobody sees it behind the screen saver.
+	const pace = covered.value && frame.current?.closest(".pages") ? 0 : editing.value ? 30 : desktopOptions.value?.fps || 60;
+	const slow = () => inner()?.postMessage({ dashhub: "pace", fps: pace }, "*");
+	useEffect(slow, [pace]);
 	const greet = useRef(post);
 	greet.current = () => {
+		slow();
 		paint();
 		post();
 	};

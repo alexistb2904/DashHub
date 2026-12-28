@@ -349,7 +349,8 @@ class Discord(Plugin):
                 tail += " " + self.t("discord.discord_refused_access_to_notifications")
             if tail:
                 tail += " " + self.t("discord.turn_the_setting_off_and_on")
-            refused = [self.t(name) for do, (scopes, name) in NEEDS.items() if do in self._scan()["uses"] and any(s in declined for s in scopes)]
+            uses = self._scan()["uses"] if declined else ()
+            refused = [self.t(name) for do, (scopes, name) in NEEDS.items() if do in uses and any(s in declined for s in scopes)]
             if refused:
                 tail += " " + self.t("discord.refused_permissions", names=", ".join(refused))
             if self.rpc.renewal_refused:

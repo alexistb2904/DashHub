@@ -34,7 +34,8 @@ export type Option = { value: string; label: string; group?: string; icon?: stri
 
 type SelectProps = {
 	value: string;
-	options: Option[];
+	/** A function makes the list only while it is open. `selected` then names the current value. */
+	options: Option[] | (() => Option[]);
 	onChange: (value: string) => void;
 	placeholder?: string;
 	label?: string;
@@ -157,8 +158,10 @@ if (!POPOVERS && typeof document !== "undefined") {
 	});
 }
 
+const NONE: Option[] = [];
+
 export function Select(props: SelectProps) {
-	const { value, options, onChange } = props;
+	const { value, onChange } = props;
 	const uid = useId().replace(/[^a-z0-9]/gi, "");
 	const pop = useRef<HTMLDivElement>(null);
 	const search = useRef<HTMLInputElement>(null);
@@ -166,6 +169,7 @@ export function Select(props: SelectProps) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [active, setActive] = useState(0);
+	const options = typeof props.options !== "function" ? props.options : open ? props.options() : NONE;
 	const searchable = props.search ?? (props.custom || options.length > 8);
 	const current = options.find((o) => o.value === value) ?? (value ? props.selected : undefined);
 	const shown = useMemo(() => {

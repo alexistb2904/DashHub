@@ -1098,7 +1098,7 @@
   vertical-align: 1px;
   background: var(--accent-hi);
   content: "";
-  animation: steam-live 1.6s var(--ease) infinite alternate;
+  animation: steam-live 1.6s steps(24) infinite alternate;
 }
 
 @keyframes steam-live {

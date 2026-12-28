@@ -951,6 +951,30 @@ def check_page_swipe(browser, base):
     print("page swipe: starts from buttons, still lists and frames, and leaves sliders and scrolling lists alone")
 
 
+def check_html_pace(browser, base):
+    page = browser.new_page()
+    page.goto(f"{base}/")
+    page.wait_for_function("window.DashHub?.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    code = '<b id="n">0</b><script>(function f(){n.textContent++;requestAnimationFrame(f)})()</script>'
+    widget = {"id": "pace-730991", "type": "html", "x": 0, "y": 0, "w": 4, "h": 4, "html": code}
+    try:
+        assert page.request.put(f"{base}/api/admin/deck", data={**before, "profiles": [], "pages": [
+            {"id": "pace", "name": "Pace", "icon": "grid", "cols": 8, "rows": 5, "widgets": [widget]}]}).ok
+        for path, most in (("/", 66), ("/edit", 34)):
+            page.goto(f"{base}{path}")
+            count = page.frame_locator("iframe.html-frame").first.locator("#n")
+            count.wait_for()
+            page.wait_for_timeout(700)
+            rate = count.evaluate("n => { const from = +n.textContent, at = performance.now(); return new Promise(ok => setTimeout(() => ok((n.textContent - from) / (performance.now() - at) * 1000), 1500)); }")
+            assert 3 < rate < most, f"a custom HTML page draws {rate:.0f} times a second on {path}"
+    finally:
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+        page.close()
+    print("custom HTML: a page that draws without end keeps to 60 frames a second, 30 in the editor")
+
+
 def check_live_stream(browser, base):
     page = browser.new_page(service_workers="block")
     streams = []
@@ -1232,6 +1256,7 @@ def main():
                 # Touches are sent through the DevTools protocol, which WebKit does not have.
                 if browser_name == "chromium":
                     check_page_swipe(page.context.browser, base)
+                check_html_pace(page.context.browser, base)
                 check_live_stream(page.context.browser, base)
                 check_themes(page, base)
         finally:

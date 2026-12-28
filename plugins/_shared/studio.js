@@ -122,7 +122,7 @@ function register(id, about) {
         </button>
         <div class="studio-fader" data-noswipe role="slider" tabindex="0" aria-label=${t("shared.studio_volume_of_name", { name })}
           aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(at * 100)}
-          style=${{ "--v": `${at * 100}%`, "--l": `${(level ?? 0) * 100}%` }}
+          style=${{ "--v": `${at * 100}%`, "--l": level ?? 0 }}
           onPointerDown=${(e) => {
             if (editing.value) return;
             e.currentTarget.setPointerCapture(e.pointerId);

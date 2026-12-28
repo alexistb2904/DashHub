@@ -1365,7 +1365,8 @@
 
 .mp.d-vinyl .mp-art {
 	border-radius: 50%;
-	animation: mp-spin 14s linear infinite paused;
+	/* 30 small steps a second look the same as a smooth turn, and the graphics chip rests in between. */
+	animation: mp-spin 14s steps(420) infinite paused;
 	-webkit-mask: radial-gradient(circle, transparent 7%, #000 7.5%);
 	mask: radial-gradient(circle, transparent 7%, #000 7.5%);
 }

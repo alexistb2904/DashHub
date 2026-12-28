@@ -10,9 +10,6 @@ import sys
 import threading
 import time
 
-from cryptography.hazmat.primitives import padding
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-
 from . import effects
 
 SERVICE = "0000a501-0000-1000-8000-00805f9b34fb"
@@ -64,22 +61,39 @@ def supported():
     return sys.platform != "darwin"
 
 
+def _crc_of(byte):
+    for _ in range(8):
+        byte = byte >> 1 ^ 0xA001 if byte & 1 else byte >> 1
+    return byte
+
+
+CRC = [_crc_of(byte) for byte in range(256)]
+
+
 def crc16(data):
     crc = 0
     for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            crc = crc >> 1 ^ 0xA001 if crc & 1 else crc >> 1
+        crc = crc >> 8 ^ CRC[(crc ^ byte) & 0xFF]
     return crc
 
 
+def _aes(key, iv):
+    # Loaded for the first strip: few people have one.
+    from cryptography.hazmat.primitives import padding
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    return padding.PKCS7(128), Cipher(algorithms.AES(key), modes.CBC(iv))
+
+
 def lock(data, key, iv):
-    pad, cipher = padding.PKCS7(128).padder(), Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+    pad, cipher = _aes(key, iv)
+    pad, cipher = pad.padder(), cipher.encryptor()
     return cipher.update(pad.update(data) + pad.finalize()) + cipher.finalize()
 
 
 def unlock(data, key, iv):
-    pad, cipher = padding.PKCS7(128).unpadder(), Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+    pad, cipher = _aes(key, iv)
+    pad, cipher = pad.unpadder(), cipher.decryptor()
     return pad.update(cipher.update(data) + cipher.finalize()) + pad.finalize()
 
 
@@ -293,9 +307,12 @@ class Strip:
             for packet in packets:
                 await self.link.write_gatt_char(WRITE, packet, response=response)
 
-    async def _ask(self, packets, answer, patience=None):
+    def _forget(self):
         while not self.answers.empty():
             self.answers.get_nowait()
+
+    async def _ask(self, packets, answer, patience=None):
+        self._forget()
         await self._send(packets)
         async with asyncio.timeout(patience or ANSWER):
             while True:
@@ -334,6 +351,7 @@ class Strip:
                 if time.monotonic() - self.heard > ANSWER:
                     await self._drop()
                 return False
+            self._forget()
             await self._send(self.session.order(SET, values, self.size))
             self.unanswered += 1
             return True

@@ -22,6 +22,7 @@ import {
 	deck,
 	dimmed,
 	editing,
+	covered,
 	effectiveProfile,
 	enabledPlugins,
 	goToPage,
@@ -381,7 +382,11 @@ function Standby({ d, on }: { d: DeckConfig; on: boolean }) {
 	const saver = on && !dims ? mode : "";
 	useLayoutEffect(() => {
 		if (saver) document.documentElement.dataset.covered = saver;
-		return () => void delete document.documentElement.dataset.covered;
+		covered.value = Boolean(saver);
+		return () => {
+			delete document.documentElement.dataset.covered;
+			covered.value = false;
+		};
 	}, [saver]);
 	return (
 		<>

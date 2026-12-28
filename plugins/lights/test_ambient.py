@@ -153,13 +153,20 @@ def places():
     def crowded(area):
         raise ambient.Full("full")
 
-    kept = ambient.Shared, ambient.Shrunk
+    kept = ambient.Shared, ambient.Shrunk, ambient.unlocked
+    ambient.unlocked = lambda: True
     ambient.Shared, ambient.Shrunk = crowded, lambda: SimpleNamespace(grab=lambda area: "slow way")
     sight = ambient.Sight()
     assert sight._windows({}) == "slow way" and sight.full
     ambient.Shared, sight.retry = (lambda area: SimpleNamespace(area=area, grab=lambda: "fast way")), 0
     assert sight._windows({}) == "fast way" and not sight.full
-    ambient.Shared, ambient.Shrunk = kept
+    sight.shared, ambient.Shared, ambient.unlocked = None, crowded, lambda: False
+    try:
+        sight._windows({})
+        raise AssertionError("a locked screen was read")
+    except OSError as error:
+        assert "can't be read" in str(error)
+    ambient.Shared, ambient.Shrunk, ambient.unlocked = kept
     screen = {"left": 100, "top": 0, "width": 1000, "height": 500}
     assert ambient.inside(screen, {"left": 15, "bottom": "20", "right": 9999, "top": "x"}) == {"left": 115, "top": 0, "width": 535, "height": 480} and ambient.inside(screen, {}) == screen
     film = ambient.Image.new("RGB", (64, 36))

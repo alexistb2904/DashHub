@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFilter
 
 from . import effects
-from .grab import HIGH, WIDE, Full, Shared, Shrunk, small
+from .grab import HIGH, WIDE, Full, Shared, Shrunk, small, unlocked
 
 SIDES = ("left", "top", "right", "bottom", "all")
 SOFT = 4
@@ -230,6 +230,9 @@ class Sight:
         return display.read(monitor, shot)
 
     def _windows(self, area):
+        # Asked first: on a locked session the capture only fails after a graphics device was made, once a second.
+        if not unlocked():
+            raise OSError("the screen can't be read")
         if self.shared and self.shared.area != area:
             self._unshare(0)
         if not self.shared and time.monotonic() >= self.retry:

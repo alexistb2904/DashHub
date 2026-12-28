@@ -249,10 +249,12 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: var(--l);
+  width: 100%;
   height: 4px;
   background: var(--accent-hi);
-  transition: width 180ms linear;
+  transform: scaleX(var(--l));
+  transform-origin: left;
+  transition: transform 180ms linear;
 }
 
 .studio-strip.muted .studio-level {

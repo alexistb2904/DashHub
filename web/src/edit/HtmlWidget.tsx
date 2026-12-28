@@ -72,7 +72,7 @@ export function HtmlPaths({ field, values, onChange }: Props) {
 					)}
 				</span>
 			)}
-			<Select value="" adder custom search placeholder={t("editor.add")} onChange={(v) => v && share(v)} options={variableOptions().filter((o) => !shown.includes(o.value))} />
+			<Select value="" adder custom search placeholder={t("editor.add")} onChange={(v) => v && share(v)} options={() => variableOptions().filter((o) => !shown.includes(o.value))} />
 			{field.help && <span class="hint">{field.help}</span>}
 		</div>
 	);

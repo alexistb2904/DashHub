@@ -241,7 +241,7 @@ function ClassicLines({ m, data: given, style, early, credit }) {
 		let frame = 0,
 			timer = 0;
 		// A closed sheet keeps its place in the song without asking for frames, each one makes the browser draw the whole page.
-		const again = () => (box.current?.closest(".sheet.gone") ? check() : (frame = requestAnimationFrame(check)));
+		const again = () => (box.current?.closest(".sheet.gone, .page.away") ? check() : (frame = requestAnimationFrame(check)));
 		// Capped at 100 ms, because a seek made on another tile moves the position without telling this one.
 		const check = () => {
 			const at = positionNow(m) + lead;
@@ -318,9 +318,12 @@ function Words({ m, line, early }) {
 		const words = ref.current?.querySelectorAll(".w") ?? [];
 		const track = ref.current?.closest(".track");
 		const sheet = ref.current?.closest(".sheet");
+		const page = ref.current?.closest(".page");
 		const again = () => (frame = requestAnimationFrame(paint));
 		const paint = (stamp = 0) => {
 			const runs = m.playing && !sheet?.classList.contains("gone");
+			// A page out of sight keeps the time without asking for frames.
+			if (runs && page?.classList.contains("away")) return void (timer = setTimeout(paint, 100));
 			// About 60 a second also on a faster screen: each one draws the words again, and a word fills up too slowly to show more.
 			if (stamp - painted < (track?.classList.contains("moving") ? 100 : 14)) return runs && again();
 			const pos = forward(seen, m, early);

@@ -68,7 +68,7 @@ export type Deck = {
 	/** What this screen is called in the layouts of the pages. */
 	layout_key?: string;
 	desktop?: { pages: Page[] };
-	streamdeck?: { model: string; cols: number; rows: number; dials?: number; brightness: number };
+	streamdeck?: { model: string; cols: number; rows: number; dials?: number; brightness: number; theme?: string; pin?: "hold"; sleep?: number };
 };
 export type Saver = "dim" | "clock" | "photos" | "page" | "black";
 export type Idle = {
@@ -252,6 +252,8 @@ export const toastActions = signal<ToastAction[]>([]);
 export const pageIndex = signal(0);
 export const link = signal<"up" | "down" | "sleep">("up");
 export const dimmed = signal(false);
+/** The screen saver hides the pages. */
+export const covered = signal(false);
 const asleep = computed(() => dimmed.value || link.value === "sleep");
 
 const CHOICE_KEY = "dashhub.profile";
@@ -543,6 +545,15 @@ export function readings() {
 	return real;
 }
 
+/** The system a widget aimed at another machine runs on. Read alone, it redraws nothing while the other readings move. */
+const platforms = new Map<string, Signal<string | undefined>>();
+export function platformOf(target?: string) {
+	const key = target ?? "";
+	let found = platforms.get(key);
+	if (!found) platforms.set(key, (found = computed(() => scoped(readings(), target).system?.platform)));
+	return found.value;
+}
+
 export const reachable = (from?: Machine) => !!from?.online && Object.keys(from.state ?? {}).length > 0;
 
 /** The readings as a page or a widget aimed at another machine sees them. A PC that can't answer shows nothing of its own,
@@ -827,6 +838,7 @@ function listen(sounds: boolean) {
 	lastHeard = performance.now();
 	const query = new URLSearchParams(location.search);
 	query.set("tab", TAB);
+	query.set("kept", "1");
 	const source = new EventSource(`/api/events?${query}`);
 	if (sounds) {
 		const channels = new Map<string, { pause(): void }>();
@@ -898,8 +910,15 @@ function listen(sounds: boolean) {
 	});
 	// The first message holds every reading this screen may see: older ones that are not in it are gone.
 	let fresh = true;
+	// In a long list the server only writes what changed: a number is the place an entry had in the list before.
+	const lists = new Map<string, any[]>();
 	source.addEventListener("state", (e) => {
-		const news = JSON.parse((e as MessageEvent).data);
+		const { "~": long = [], ...news } = JSON.parse((e as MessageEvent).data);
+		for (const [key, field] of long as [string, string][]) {
+			const before = lists.get(key) ?? [];
+			news[key][field] = news[key][field].map((x: unknown) => (typeof x === "number" ? before[x] : x));
+			lists.set(key, news[key][field]);
+		}
 		if (fresh || !desktopPage) return take(news);
 		held = { ...held, ...news };
 		clearTimeout(holding);
@@ -1197,7 +1216,8 @@ export const systemLight = computed(() => appearance.value?.light ?? deviceLight
 const minute = signal(0);
 setInterval(() => minute.value++, 20000);
 const SAFE = new URLSearchParams(location.search).has("safe");
-export const lookOverride = computed(() => asLook((state.value as any).flow_theme));
+const flowTheme = computed(() => (state.value as any).flow_theme);
+export const lookOverride = computed(() => asLook(flowTheme.value));
 export const shownLook = computed(() => (editing.value ? undefined : lookOverride.value) ?? asLook(deck.value?.theme.look));
 // ?safe drops the theme too: it is the way back from one that left the page unreadable.
 const wornLook = computed(() => (SAFE ? undefined : shownLook.value));

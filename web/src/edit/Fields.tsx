@@ -123,24 +123,29 @@ export function formatValue(v: unknown, path?: string): string {
 	return text.length > 40 ? `${text.slice(0, 39)}…` : text;
 }
 
-export function variableOptions(): Option[] {
+function variablePaths() {
 	const keys = paths(state.value);
 	const current = state.value.activity?.app;
 	if (typeof current === "string" && current) {
 		const key = `activity.app_seconds.${encodeURIComponent(current).replaceAll(".", "%2E")}`;
 		if (!keys.includes(key)) keys.push(key);
 	}
-	return keys.map((path) => {
-		const group = groupOf(path.split(".")[0]);
-		const label = varLabel(path);
-		return { value: path, label, sub: path, group: group.name, icon: group.icon, hint: formatValue(resolve(state.value, path), path), full: `${label} · ${group.name}` };
-	});
+	return keys;
 }
 
-function useVarSearch(options: Option[]) {
+function variableOption(path: string): Option {
+	const group = groupOf(path.split(".")[0]);
+	const label = varLabel(path);
+	return { value: path, label, sub: path, group: group.name, icon: group.icon, hint: formatValue(resolve(state.value, path), path), full: `${label} · ${group.name}` };
+}
+
+/** Every reading, named and formatted: a long list, so ask for it only while it shows. */
+export const variableOptions = (): Option[] => variablePaths().map(variableOption);
+
+function useVarSearch(options: () => Option[]) {
 	const [query, setQuery] = useState("");
 	const q = query.trim();
-	const shown = q ? options.filter((o) => fuzzy(q, `${o.label} ${o.group ?? ""} ${o.value}`)) : options;
+	const shown = () => (q ? options().filter((o) => fuzzy(q, `${o.label} ${o.group ?? ""} ${o.value}`)) : options());
 	return { options: shown, onQuery: setQuery };
 }
 
@@ -158,11 +163,10 @@ export function VariableSelect({
 	extra?: Option[];
 }) {
 	const macro = useContext(InMacro);
-	const vars = [...(macro ? runOptions() : []), ...variableOptions()];
-	const options =
-		value && !vars.some((v) => v.value === value) && !extra.some((v) => v.value === value)
-			? [...extra, { value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }, ...vars]
-			: [...extra, ...vars];
+	const own = macro ? runOptions() : [];
+	const given = [...extra, ...own].find((o) => o.value === value);
+	const typed = value && !given && !variablePaths().includes(value) ? [{ value, label: varLabel(value), sub: value, group: t("logic.typed_variable") }] : [];
+	const options = () => [...extra, ...typed, ...own, ...variableOptions()];
 	return (
 		<Select
 			id={id}
@@ -170,7 +174,7 @@ export function VariableSelect({
 			custom
 			search
 			{...useVarSearch(options)}
-			selected={options.find((o) => o.value === value)}
+			selected={given ?? typed[0] ?? (value ? variableOption(value) : undefined)}
 			placeholder={placeholder ?? t("editor.choose_a_variable")}
 			onChange={onChange}
 		/>
@@ -186,7 +190,7 @@ export function VarButton({ target, value, set }: { target: { current: HTMLInput
 				adder
 				search
 				custom
-				{...useVarSearch([...(macro ? runOptions() : []), ...variableOptions()])}
+				{...useVarSearch(() => [...(macro ? runOptions() : []), ...variableOptions()])}
 				placeholder="{ }"
 				label={t("logic.insert_a_variable")}
 				onChange={(path) => {
@@ -663,7 +667,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			control = <ListField value={value ?? []} set={set} options={(f.source ? (resolve(state.value, f.source) ?? []) : []).map((s: string) => ({ value: s, label: s }))} />;
 			break;
 		case "paths":
-			control = <ListField value={value ?? []} options={variableOptions()} set={set} />;
+			control = <ListField value={value ?? []} options={variableOptions} set={set} />;
 			break;
 		case "entries":
 			control = (
@@ -1124,7 +1128,7 @@ function OrderField({ field: f, value, set }: { field: Field; value: string[]; s
 	);
 }
 
-export function ListField({ value, options, set }: { value: string[]; options: Option[]; set: (v: string[]) => void }) {
+export function ListField({ value, options, set }: { value: string[]; options: Option[] | (() => Option[]); set: (v: string[]) => void }) {
 	return (
 		<>
 			{value.length > 0 && (
@@ -1142,7 +1146,8 @@ export function ListField({ value, options, set }: { value: string[]; options: O
 				custom
 				placeholder={t("editor.add")}
 				onChange={(v) => v && !value.includes(v) && set([...value, v])}
-				options={options.filter((o) => !value.includes(o.value))}
+				search
+				options={() => (typeof options === "function" ? options() : options).filter((o) => !value.includes(o.value))}
 			/>
 		</>
 	);

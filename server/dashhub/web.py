@@ -1,4 +1,5 @@
 import asyncio
+import json
 import base64
 import binascii
 import contextlib
@@ -116,6 +117,26 @@ class ScreenQueue(asyncio.Queue):
             super()._put(item)
 
 
+# Long lists where one entry moves at a time. A screen that says it keeps them gets, for each entry it has, only its place.
+LONG_LISTS = {"agents": "sessions"}
+
+
+def _only_changed(state, known):
+    out, long = state, []
+    for key, field in LONG_LISTS.items():
+        if key not in state:
+            continue
+        before, items = known.pop(key, {}), (state[key] or {}).get(field)
+        if not items:
+            continue
+        # By their text: an extension may complete an entry in place, and it would then equal itself.
+        marks = [hash(json.dumps(item, ensure_ascii=False)) for item in items]
+        known[key] = {mark: i for i, mark in enumerate(marks)}
+        out = {**out, key: {**state[key], field: [before.get(mark, item) for mark, item in zip(marks, items)]}}
+        long.append([key, field])
+    return {**out, "~": long} if long else out
+
+
 @routes.get("/api/events")
 async def events(req):
     host, settings, viewers = _host(req), req.app["settings"], req.app["viewers"]
@@ -130,6 +151,7 @@ async def events(req):
     wants_server = req.query.get("deck") == "server" and req["role"] == "admin" and host.mirror is not None
     # On a server: the linked PC whose pages this screen shows now, with its readings in place of the server's.
     source, machine, sent = None, None, set()
+    known = {} if req.query.get("kept") else None
 
     def deck_now():
         nonlocal source, machine
@@ -161,6 +183,10 @@ async def events(req):
         names = {screen_name(), screen_name().rpartition("/")[2]}
         return {**data, "media_lead": {**lead, "screens": {k: v for k, v in lead["screens"].items() if k in names}}}
 
+    def state_event(data):
+        data = own_timing(data)
+        return _sse("state", data if known is None else _only_changed(data, known))
+
     def rev_now():
         return deck.revision(mirror.server_deck if wants_server else host.deck)
     host.clients.add(queue)
@@ -182,7 +208,7 @@ async def events(req):
         first = deck_now()
         now = state_now(req["see"], req["commands"])
         sent = set(now)
-        await resp.write((_sse("deck", _screen_deck(first, req["role"], req, rev_now(), machine, screen_name())) if first is not None else b"") + _sse("state", own_timing(now)))
+        await resp.write((_sse("deck", _screen_deck(first, req["role"], req, rev_now(), machine, screen_name())) if first is not None else b"") + state_event(now))
         held = None
         while True:
             delay = next_sync - loop.time()
@@ -213,7 +239,7 @@ async def events(req):
                     continue
                 if source != was:
                     now = state_now(see, commands)
-                    await resp.write(_sse("state", {**dict.fromkeys(sent - now.keys()), **own_timing(now)}))
+                    await resp.write(state_event({**dict.fromkeys(sent - now.keys()), **now}))
                     sent = set(now)
             elif event == "shown":
                 if data[0] != source:
@@ -225,10 +251,9 @@ async def events(req):
                 data = host.visible(data, see, commands)
             visible = (_screen_deck(data, see, req, rev_now(), machine, screen_name()) if event == "deck" else host.notice(data, commands) if event == "notify" else data)
             if event == "state":
-                visible = own_timing(visible)
                 sent |= visible.keys()
             if visible or event != "state":
-                await resp.write(_sse(event, visible))
+                await resp.write(state_event(visible) if event == "state" else _sse(event, visible))
     except (ConnectionResetError, asyncio.CancelledError):
         pass
     finally:

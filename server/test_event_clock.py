@@ -88,7 +88,21 @@ def test_burst_is_one_message():
     asyncio.run(_check_burst_is_one_message())
 
 
+def test_a_long_list_sends_only_what_moved():
+    known, one, two = {}, {"id": "a", "log": ["x"]}, {"id": "b"}
+    assert hub._only_changed({"agents": {"n": 1, "sessions": [one, two]}, "b": 1}, known) == {
+        "agents": {"n": 1, "sessions": [one, two]}, "b": 1, "~": [["agents", "sessions"]]}
+    # Completed in place: the same object, and still news.
+    one["log"].append("y")
+    assert hub._only_changed({"agents": {"n": 2, "sessions": [two, one]}}, known)["agents"] == {"n": 2, "sessions": [1, one]}
+    assert hub._only_changed({"agents": {"n": 2, "sessions": [two]}}, known)["agents"]["sessions"] == [0]
+    assert hub._only_changed({"b": 2}, known) == {"b": 2}
+    assert hub._only_changed({"agents": None}, known) == {"agents": None}
+    assert hub._only_changed({"agents": {"sessions": [two]}}, known)["agents"]["sessions"] == [two]
+
+
 if __name__ == "__main__":
+    test_a_long_list_sends_only_what_moved()
     test_clock_under_continuous_updates()
     test_burst_is_one_message()
     print("Event clock: ok")
