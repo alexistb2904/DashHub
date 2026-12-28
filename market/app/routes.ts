@@ -88,6 +88,7 @@ export default [
 	]),
 	route("api/uploads", "routes/api/upload.ts"),
 	route("api/v1/extensions", "routes/api/list.ts"),
+	route("api/v1/latest.json", "routes/api/latest.ts"),
 	route("api/v1/updates", "routes/api/updates.ts"),
 	route("api/v1/feedback", "routes/api/feedback.ts"),
 	route("api/v1/feedback/inbox", "routes/api/feedback-inbox.ts"),

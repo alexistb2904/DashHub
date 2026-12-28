@@ -42,7 +42,13 @@ private const val MAX_APK_SIZE = 100L * 1024 * 1024
 private const val MAX_FEED_SIZE = 64 * 1024
 private const val CHECK_INTERVAL = 6 * 60 * 60_000L
 private const val RETRY_INTERVAL = 15 * 60_000L
-private val releaseHosts = setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+private const val OFFICIAL_REPO = "alexistb2904/DashHub"
+private const val SITE_FEED = "https://dashhub.alexistb.com/api/v1/latest.json"
+private val releaseHosts = setOf("dashhub.alexistb.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+
+// The site only knows the releases of the official repository. GitHub counts each read as a download, so it comes last.
+internal fun releaseFeeds(repo: String) =
+    listOfNotNull(SITE_FEED.takeIf { repo == OFFICIAL_REPO }, "https://github.com/$repo/releases/latest/download/latest.json")
 
 internal fun companionRelease(manifest: JSONObject, installedCode: Long, repo: String): CompanionRelease? {
     val apk = manifest.optJSONObject("android") ?: return null
@@ -105,14 +111,17 @@ internal class CompanionUpdates private constructor(private val app: Context) {
         }
         checked.add(callback)
         worker.execute {
-            val found = runCatching {
-                val url = URL("https://github.com/$repo/releases/latest/download/latest.json")
-                val feed = read(url) { input ->
-                    val bytes = input.readNBytesCompat(MAX_FEED_SIZE + 1)
-                    check(bytes.size <= MAX_FEED_SIZE)
-                    JSONObject(bytes.toString(Charsets.UTF_8))
+            var found = Result.success<CompanionRelease?>(null)
+            for (source in releaseFeeds(repo)) {
+                found = runCatching {
+                    val feed = read(URL(source)) { input ->
+                        val bytes = input.readNBytesCompat(MAX_FEED_SIZE + 1)
+                        check(bytes.size <= MAX_FEED_SIZE)
+                        JSONObject(bytes.toString(Charsets.UTF_8))
+                    }
+                    companionRelease(feed, installedCode(), repo)
                 }
-                companionRelease(feed, installedCode(), repo)
+                if (found.isSuccess) break
             }
             main.post {
                 result = found
@@ -239,13 +248,13 @@ internal class CompanionUpdates private constructor(private val app: Context) {
                 when (val status = connection.responseCode) {
                     200 -> return connection.inputStream.use(consume)
                     301, 302, 303, 307, 308 -> url = URL(url, checkNotNull(connection.getHeaderField("Location")))
-                    else -> error("GitHub returned HTTP $status")
+                    else -> error("${url.host} returned HTTP $status")
                 }
             } finally {
                 connection.disconnect()
             }
         }
-        error("Too many GitHub redirects")
+        error("Too many redirects")
     }
 
     companion object {

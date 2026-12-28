@@ -144,7 +144,10 @@ jobs:
               run: |
                   echo "owner=${RELEASES%%/*}" >> "$GITHUB_OUTPUT"
                   echo "repo=${RELEASES##*/}" >> "$GITHUB_OUTPUT"
-                  printf '{"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"endpoints":["https://github.com/%s/releases/latest/download/latest.json"]}}}' "$RELEASES" > "$GITHUB_WORKSPACE/release.conf.json"
+                  # The site only knows the releases of the official repository.
+                  site=""
+                  if [ "$RELEASES" = alexistb2904/DashHub ]; then site='"https://dashhub.alexistb.com/api/v1/latest.json",'; fi
+                  printf '{"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"endpoints":[%s"https://github.com/%s/releases/latest/download/latest.json"]}}}' "$site" "$RELEASES" > "$GITHUB_WORKSPACE/release.conf.json"
                   if [ "$RUNNER_OS" = Linux ]; then
                     libs=$(find "$GITHUB_WORKSPACE/desktop/src-tauri/resources/server/_internal" -maxdepth 1 -type d -name '*.libs' | paste -sd: -)
                     echo "LD_LIBRARY_PATH=$libs" >> "$GITHUB_ENV"

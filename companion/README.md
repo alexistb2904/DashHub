@@ -16,7 +16,7 @@ The release workflow builds `DashHub-Companion.apk` with `:app:assembleRelease` 
 
 To ship a new APK alone, bump both, then push an annotated tag `android-v<versionName>` (`android-v0.3.7` for example), or create that release on GitHub. The companion release workflow builds the APK, attaches it to that release (with the tag's message as notes when it creates it), and replaces the APK, the `android` entry of `latest.json` and `SHA256SUMS.txt` in the latest DashHub release, which is where the app, the download page and the PC look for it.
 
-Companion checks GitHub Releases while open. In its app settings, you can also check manually and download a newer APK. The shared `latest.json` describes the APK's own `versionCode`, so a desktop release carrying the same Companion version does not trigger an Android download. Android requires permission to install from Companion and confirmation in the system installer.
+While open, Companion checks for a new version on the DashHub site, or on GitHub Releases if the site doesn't answer. In its app settings, you can also check manually and download a newer APK. The shared `latest.json` describes the APK's own `versionCode`, so a desktop release carrying the same Companion version does not trigger an Android download. Android requires permission to install from Companion and confirmation in the system installer.
 
 ## Connect
 

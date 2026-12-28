@@ -107,6 +107,7 @@ export default function Privacy({ loaderData: d }: Route.ComponentProps) {
 				<ul>
 					<li>{t("legal.when_you_open_the_store_in")}</li>
 					<li>{t("legal.at_startup_and_every_15_minutes")}</li>
+					<li>{t("legal.to_look_for_a_new_version")}</li>
 					<li>{t("legal.when_you_send_a_suggestion_or")}</li>
 				</ul>
 				<p>{rich("legal.we_dont_store_those_lists_dashhub", [<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/docs/PRIVACY.md" />])}</p>

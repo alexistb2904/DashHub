@@ -120,7 +120,7 @@ Uninstalling on macOS: turn off start at sign-in in Settings (this removes `~/Li
 
 ## Updates
 
-The app updates itself with the [Tauri updater plugin](https://v2.tauri.app/plugin/updater/). At startup and then every 6 hours, it reads `latest.json` from the latest published release, downloads the package that matches its install, and checks its signature. It installs it when the user clicks **Restart to update**, in Settings or in the tray menu. **Settings → Updates** can also turn automatic checks off. The tray menu's **Force update** downloads the latest release even when it's the installed version, then restarts into it, which repairs a broken install.
+The app updates itself with the [Tauri updater plugin](https://v2.tauri.app/plugin/updater/). At startup and then every 6 hours, it reads the `latest.json` of the latest published release, downloads the package that matches its install, and checks its signature. It installs it when the user clicks **Restart to update**, in Settings or in the tray menu. **Settings → Updates** can also turn automatic checks off. The tray menu's **Force update** downloads the latest release even when it's the installed version, then restarts into it, which repairs a broken install.
 
 What updates itself:
 
@@ -145,7 +145,9 @@ To create a new pair: `npx @tauri-apps/cli@2 signer generate -w ~/.tauri/dashhub
 
 ### Where the app looks for releases
 
-By default, `https://github.com/<this repository>/releases/latest/download/latest.json`. The app sends no token, so the repository that holds the releases must be public. To keep the code private, create a public repository that only holds the releases, then set:
+The app and Companion first read `https://dashhub.alexistb.com/api/v1/latest.json`. The site looks for a new release on GitHub every 5 minutes at most, and downloads `latest.json` again only when it has changed, so update checks don't add to GitHub's download count. If the site fails or takes too long, they read `https://github.com/<this repository>/releases/latest/download/latest.json`. Builds that use another releases repository only read GitHub.
+
+The app sends no token, so the repository that holds the releases must be public. To keep the code private, create a public repository that only holds the releases, then set:
 
 - variable `DASHHUB_RELEASES_REPO`: `owner/name` of that public repository;
 - secret `DASHHUB_RELEASES_TOKEN`: a fine-grained token limited to that repository, with read and write access to Contents.

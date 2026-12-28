@@ -27,7 +27,7 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 
 | When | Where | What |
 | --- | --- | --- |
-| At startup and every six hours, unless you turn automatic updates off. A DashHub server checks once a day | GitHub | A request for the latest version. After an update, the editor also reads its release notes there |
+| At startup and every six hours, unless you turn automatic updates off. The Android app does the same while it is open. A DashHub server checks once a day | dashhub.alexistb.com, or GitHub if the site doesn't answer. A DashHub server always asks GitHub | A request for the latest version. After an update, the editor also reads its release notes on GitHub |
 | At startup and every 15 minutes, if you installed something from the store | dashhub.alexistb.com | The names and versions of those extensions, themes and widgets, and your DashHub version |
 | When you open the store or install from it | dashhub.alexistb.com, then GitHub or GitLab for the files | What you open or install, and your DashHub version |
 | When you install the Companion app or a text recognition pack from DashHub | GitHub | A download request |

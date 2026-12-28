@@ -4,7 +4,7 @@ import type { Route } from "./+types/terms";
 import { rich, t } from "../../i18n";
 import { Link } from "../../link";
 
-export const UPDATED = "legal.26_december_2026";
+export const UPDATED = "legal.28_december_2026";
 
 export const loader = () => ({ origin: env.publicUrl, operator: env.operator, contact: env.contactEmail, hosting: env.hosting });
 

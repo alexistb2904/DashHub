@@ -42,6 +42,12 @@ class CompanionUpdatesTest {
         }
     }
 
+    @Test fun theSiteIsAskedBeforeGitHubForTheOfficialRepositoryOnly() {
+        val github = { name: String -> "https://github.com/$name/releases/latest/download/latest.json" }
+        assertEquals(listOf("https://dashhub.alexistb.com/api/v1/latest.json", github(repo)), releaseFeeds(repo))
+        assertEquals(listOf(github("another/DashHub")), releaseFeeds("another/DashHub"))
+    }
+
     @Test fun bundledRootsAreTheExpectedCertificates() {
         val expected = mapOf(
             "isrg_root_x1" to "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6",

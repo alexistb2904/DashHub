@@ -27,6 +27,7 @@ const MAX_CRASHES: u32 = 3;
 const SPLASH: &str = if cfg!(windows) { "http://tauri.localhost/index.html" } else { "tauri://localhost/index.html" };
 const HIDDEN: &str = "--hidden";
 const FIRST_CHECK: Duration = Duration::from_secs(20);
+const CHECK_TIMEOUT: Duration = Duration::from_secs(15);
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 const UPDATE_FILE: &str = "update.bin";
@@ -858,11 +859,26 @@ fn check(app: &AppHandle, manual: bool, force: bool) {
     }
     publish(app);
     let result = tauri::async_runtime::block_on(async {
-        if force {
-            app.updater_builder().version_comparator(|_, _| true).build()?.check().await
-        } else {
-            app.updater()?.check().await
+        let endpoints: Vec<tauri::Url> = app
+            .config()
+            .plugins
+            .0
+            .get("updater")
+            .and_then(|updater| serde_json::from_value(updater["endpoints"].clone()).ok())
+            .unwrap_or_default();
+        let mut found = Err(tauri_plugin_updater::Error::EmptyEndpoints);
+        // One at a time: given the whole list, the plugin stops at a site that stalls or answers something else than JSON.
+        for endpoint in endpoints {
+            let mut updater = app.updater_builder().endpoints(vec![endpoint])?.timeout(CHECK_TIMEOUT);
+            if force {
+                updater = updater.version_comparator(|_, _| true);
+            }
+            found = updater.build()?.check().await;
+            if found.is_ok() {
+                break;
+            }
         }
+        found
     });
     let download_now = {
         let state = app.state::<State>();
