@@ -8,6 +8,7 @@ from subprocess import DEVNULL
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, field
 
 DISCOVERY = "https://all.api.radio-browser.info/json/servers"
@@ -92,6 +93,28 @@ class Radio(Plugin):
     ]
     widgets = [dict(type="radio.stations", may=["radio.play", "radio.stop", "radio.favorite"], label="radio.stations",
                     icon="broadcast", w=4, h=4)]
+
+    stream_deck_support = {"radio.stations": "keys"}
+
+    def stream_deck(self, w, wide, high):
+        s = self.host.state.get(self.id) or {}
+        now = (s.get("station") or {}).get("id")
+        rows = list(s.get("favorites") or [])
+        if now and all(x["id"] != now for x in rows):
+            rows.insert(0, s["station"])
+        if wide * high == 1:
+            rows = sorted(rows, key=lambda x: x["id"] != now)[:1]
+        if not rows:
+            return keyart.away("star" if s else "broadcast")
+
+        def key(x):
+            on, url = x["id"] == now, x.get("favicon") or ""
+            src = keyart.image(url) if url.startswith("https://") else ""
+            face = ({"t": "cover", "src": src, "icon": "broadcast", "over": "stop" if on else None, "foot": x["name"]} if src
+                    else {"t": "words", "text": x["name"], "icon": "stop" if on else "broadcast"})
+            return {**face, "fill": "on" if on else None, "do": [{"do": "radio.play", "station": x["id"]}]}
+
+        return {"faces": [key(x) for x in rows], "more": True}
 
     async def start(self):
         self.servers, self.seen, self.handle = [], {}, None

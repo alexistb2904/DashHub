@@ -7,10 +7,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 from aiohttp import web
 from PIL import Image, ImageOps
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field
 
 if sys.platform == "win32":
@@ -73,6 +75,7 @@ class WallpaperEngine(Plugin):
     interval = Engine.interval
     opt_in = True
     on_demand = True
+    stream_deck_support = {"wallpaperengine.library": "keys", "wallpaperengine.current": "keys"}
     presets = [button("wallpaperengine.set_wallpaper", "image", "wallpaperengine.set", wallpaper="", monitor="")]
     widgets = [
         dict(type="wallpaperengine.current", may=["wallpaperengine.set", "wallpaperengine.random"], label="wallpaperengine.current", icon="image", w=6, h=4, fields=[
@@ -114,6 +117,9 @@ class WallpaperEngine(Plugin):
     async def poll(self):
         if self.engine.problem():
             return {"running": False}
+        # The keys of a Stream Deck read the list from memory, and only the editor asks for it otherwise
+        if any(self.deck_widgets("library")):
+            await self._library()
         token = await asyncio.to_thread(self.engine.token)
         if token == self.token:
             return None
@@ -142,6 +148,39 @@ class WallpaperEngine(Plugin):
         return {"running": bool(self.token), "wallpaper": main["wallpaper"], "title": main["title"], "paused": self.paused, "muted": self.muted,
                 "on": {s["wallpaper"]: True for s in self.screens if s["wallpaper"]},
                 "screens": [{"monitor": s["id"], "name": s["name"], "wallpaper": s["wallpaper"], "title": s["title"], "v": self._key(s)} for s in self.screens]}
+
+    # Stream Deck
+
+    def _art(self, wallpaper, version):
+        return keyart.image(f"http://127.0.0.1:{self.host.settings['port']}/p/wallpaperengine/thumb?id={quote(wallpaper, safe='')}&v={version}")
+
+    def stream_deck(self, w, wide, high):
+        s, monitor, keys = self.host.state.get("wallpaperengine") or {}, w.get("monitor") or "", wide * high
+        if not s.get("running"):
+            return keyart.away("image")
+        if w.get("type") == "wallpaperengine.current":
+            screens = s.get("screens") or []
+            screen = next((x for x in screens if (x["monitor"] == monitor if monitor else x["wallpaper"] == s.get("wallpaper"))), screens[0] if screens else None)
+            if not screen or not screen["wallpaper"]:
+                return keyart.away("image")
+            face = {"t": "cover", "src": self._art(screen["wallpaper"], screen["v"]), "icon": "image",
+                    "do": [{"do": "wallpaperengine.random", "monitor": monitor}] if w.get("tap") == "random" else None}
+            return {"faces": [face, *(keyart.say(screen["title"], 1) if w.get("title", True) is not False else [])][:keys]}
+        picked = [p.get("value") if isinstance(p, dict) else p for p in w.get("wallpapers") or []]
+        items = [self.library[i] for i in picked if i in self.library] if picked else list(self.library.values())
+        if not items:
+            return keyart.away("image")
+        # Only the pictures of the keys in sight are asked for: a whole library would push each other out of the cache
+        room = keys if len(items) <= keys else max(keys - 1, 1)
+        start = keyart.SCROLL.get(w.get("id"), 0) % -(-len(items) // room) * room
+
+        def face(n, item):
+            src = self._art(item["id"], item["v"]) if start <= n < start + room and item["preview"] else ""
+            on = (s.get("on") or {}).get(item["id"])
+            look = {"t": "cover", "src": src, "icon": "image", "over": "check" if on else None} if src else keyart.say(item["title"], 1)[0]
+            return {**look, "do": [{"do": "wallpaperengine.set", "wallpaper": item["id"], "monitor": monitor}]}
+
+        return {"faces": [face(n, item) for n, item in enumerate(items)], "more": True}
 
     # Pictures
 

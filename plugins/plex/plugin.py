@@ -2,11 +2,12 @@ import asyncio
 import ipaddress
 import itertools
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field, player, read_capped
 
 LOCAL = {"127.0.0.1", "::1"}
@@ -92,6 +93,8 @@ class Plex(Plugin):
     ]
     widgets = [player("plex.player", "plex.player", icon="film", fields=[PLAYER], may=["plex.command", "plex.seek"])]
     presets = [button("plex.play_or_pause_plex", "play", "plex.command", icon_on="pause", command="play_pause", player="")]
+
+    stream_deck_support = {"plex.player": "keys"}
 
     async def start(self):
         self.problem = "setup"
@@ -196,6 +199,20 @@ class Plex(Plugin):
                       "playing": any(m["playing"] for m in self.players.values()), "count": len(self.players),
                       "title": first["title"] if first else ""})
         self.publish({pid: {k: v for k, v in m.items() if k not in ("name", "thumb")} for pid, m in self.players.items()}, part="players")
+
+    def stream_deck(self, w, wide, high):
+        players = self.host.state.get("plex_players") or {}
+        pid = w.get("player") or next((k for k, x in players.items() if x.get("playing")), next(iter(players), ""))
+        m = players.get(pid) or {}
+        url = f"http://127.0.0.1:{self.host.settings['port']}/p/plex/art?player={quote(pid, safe='')}&k={quote(m.get('key') or '', safe='')}" if m.get("art") else ""
+        if not m.get("title"):
+            return keyart.away("film")
+
+        def go(command, icon):
+            ok = m.get("control") is not False
+            return {"t": "icon", "icon": icon, "off": not ok, "do": [{"do": "plex.command", "player": pid, "command": command}] if ok else None}
+
+        return keyart.player(w, wide, high, m, keyart.image(url), "film", go("play_pause", "pause" if m.get("playing") else "play"), go("previous", "prev"), go("next", "next"))
 
     def routes(self):
         return [("GET", "players", self._players_route), ("GET", "art", self._art)]

@@ -1,5 +1,6 @@
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -10,6 +11,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, field, preset
 from dashhub.paths import DATA, write_json
 
@@ -168,6 +170,7 @@ class GameState(Plugin):
     keywords = ["Counter-Strike 2", "CS2", "Dota 2", "League of Legends"]
     on_demand = True
     interval = 2
+    stream_deck_support = {"gamestate.hud": "simple"}
 
     settings = [
         field("lol", "gamestate.read_lol", kind="bool", default=True, help="gamestate.read_lol_help"),
@@ -182,6 +185,31 @@ class GameState(Plugin):
         preset("gamestate.money", "coin", "value", w=2, h=2, label="gamestate.money", icon="coin", text="{gamestate.money}"),
         preset("gamestate.gold", "coin", "value", w=2, h=2, label="gamestate.gold", icon="coin", text="{gamestate.gold}"),
     ]
+
+    def stream_deck(self, w, wide, high):
+        g = self.host.state.get("gamestate") or {}
+        faces = []
+
+        def add(value, icon, most=None, low=False, **more):
+            if value is not None:
+                bar = {"bar": keyart.part(value / most)} if most else {}
+                faces.append(keyart.big(keyart.fmt(value, "full"), icon=icon, fill=keyart.ALERT if low else None, **bar, **more))
+
+        health, cs2_game = g.get("health_percent"), g.get("game") == "cs2"
+        if g.get("alive") is False:
+            add(math.ceil(g.get("respawn") or 0), "alert", low=True)
+        elif g.get("health") is not None:
+            add(g["health"], "heart", g.get("health_max"), health is not None and health <= 25)
+        if cs2_game:
+            add(g.get("armor"), "shield", 100)
+            ammo, clip, spare = g.get("ammo"), g.get("ammo_max"), g.get("ammo_reserve")
+            add(ammo, "target", low=bool(clip) and ammo is not None and ammo <= clip / 4, foot="" if spare is None else f"/ {spare}")
+        elif g.get("mana_max") and g.get("mana") is not None:
+            add(round(g["mana"]), "drop", g["mana_max"])
+        add(g.get("money" if cs2_game else "gold"), "coin")
+        if g.get("kda"):
+            faces.append(keyart.big(g["kda"], icon="trophy"))
+        return {"faces": faces[:wide * high]} if g.get("game") and faces else keyart.away("gamepad")
 
     async def start(self):
         self.games = {}

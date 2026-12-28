@@ -115,6 +115,15 @@ async def main():
     await plugin.stop()
     assert len(host.notes) == 1
 
+    deck = lambda wide: plugin.stream_deck({"type": "presentation.remote", "minutes": 5}, wide, 1)["faces"]  # noqa: E731
+    plugin.config, plugin.total, plugin.ends, plugin.left = {}, None, None, None
+    plugin.publish(plugin._state())
+    one = deck(1)[0]
+    assert [one[k][0]["do"] for k in ("do", "double", "hold")] == ["presentation.next", "presentation.previous", "presentation.black"]
+    back, ahead, black, clock = deck(4)
+    assert back["icon"] == "prev" and "hold" not in ahead and black["do"] == [{"do": "presentation.black"}]
+    assert clock["do"] == [{"do": "presentation.timer", "minutes": 5}] and clock["text"] == "05:00"
+
     assert set(plugin.declared("action")) == {"next", "previous", "black", "timer", "stop_timer"}
     assert set(pr.Presentation.widgets[0]["may"]) == {f"presentation.{a}" for a in plugin.declared("action")}
 

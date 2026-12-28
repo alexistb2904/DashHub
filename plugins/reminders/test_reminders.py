@@ -177,5 +177,11 @@ async def plugin():
 
 
 rules()
+def check_deck():
+    plugin = mod.Reminders(__import__("types").SimpleNamespace(state={"reminders": {"items": [{"id": n, "text": "x", "done": False, "when": 0, "repeat": "none", "overdue": False} for n in range(70)]}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 60
+
+check_deck()
 asyncio.run(plugin())
 print("reminders: ok")

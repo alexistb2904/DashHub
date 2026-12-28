@@ -3,6 +3,7 @@ import sys
 
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 from dashhub.manager import Manager
 from dashhub.paths import read_json, write_json
@@ -87,6 +88,26 @@ class Midi(Plugin):
     ]
 
     surface = None
+    stream_deck_support = {"midi.pads": "keys"}
+
+    def stream_deck(self, w, wide, high):
+        device = w.get("device") or FIRST
+        d = ((self.host.state.get(self.id) or {}).get("devices") or {}).get(device)
+        if not d:
+            return keyart.away("piano")
+        channel, start, velocity = whole(w.get("channel"), 1, 16, 10), whole(w.get("start"), 0, 127, 36), whole(w.get("velocity"), 1, 127, 100)
+        rows, cols = {"2x4": (2, 4), "8x8": (8, 8)}.get(w.get("size"), (4, 4))
+        lit, fits = (d.get("notes") or {}).get(str(channel)) or {}, wide >= cols and high >= rows
+
+        def key(note):
+            sent = {"do": "midi.hold", "device": device, "note": note, "channel": channel, "velocity": velocity}
+            face = keyart.big(note_name(note)) if w.get("names") is not False else {"t": "icon", "icon": "music"}
+            face |= {"off": not d.get("online"), "fill": "on" if str(note) in lit else None, "do": [{**sent, "down": True}, {**sent, "down": False}]}
+            # The lowest note is at the bottom left, as on the screens.
+            return {**face, "at": [(note - start) % cols, rows - 1 - (note - start) // cols]} if fits else face
+
+        faces = [key(note) for note in range(start, min(start + rows * cols, 128))]
+        return {"faces": faces} if fits else {"faces": faces, "more": True}
 
     def wanted(self):
         return bool(self.surface and self.surface.keys)

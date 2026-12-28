@@ -125,9 +125,9 @@ class Notifications(Plugin):
             subprocess.Popen(["/usr/bin/open", "-b", app_id], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def stream_deck(self, w, wide, high):
-        items = list(reversed((self.host.state.get("notifications") or {}).get("list") or []))[:wide * high]
+        items = list(reversed((self.host.state.get("notifications") or {}).get("list") or []))[:60]
         return {"faces": [{"t": "words", "text": n.get("title") or n.get("body") or "", "top": n.get("app") or "",
-                           "do": [{"do": "notifications.dismiss", "id": str(n["id"])}]} for n in items]} if items else keyart.away("bell")
+                           "do": [{"do": "notifications.dismiss", "id": str(n["id"])}]} for n in items], "more": True} if items else keyart.away("bell")
 
     async def poll(self):
         if sys.platform == "darwin":

@@ -1313,7 +1313,8 @@ class Spotify(Plugin):
         if w.get("dial"):
             return {"faces": [both] + [{**face, "do": toggle["do"]} for face in names(2)[:1]]}
         if 1 in (wide, high):
-            line = [[both], [both, on], [back, both, on]][keys - 1] if keys < 4 else ([cover, back, toggle, on] + extras)[:keys]
+            single = {**both, "double": on["do"], "hold": back["do"]}
+            line = [[single], [both, {**on, "hold": back["do"]}], [back, both, on]][keys - 1] if keys < 4 else ([cover, back, toggle, on] + extras)[:keys]
             line += names(keys - len(line))
             return {"faces": [{**face, "at": [i, 0] if high == 1 else [0, i]} for i, face in enumerate(line)]}
         dur = keyart.number(s.get("dur"))
@@ -1331,7 +1332,8 @@ class Spotify(Plugin):
         if s.get("volume") is None:
             return {"faces": [device]}
         level = keyart.part(s["volume"])
-        ring = {"t": "ring", "ratio": level, "icon": device["icon"] if keys < 4 else "volume", "foot": f"{round(level * 100)} %"}
+        ring = {"t": "ring", "ratio": level, "icon": device["icon"] if keys < 4 else "volume", "foot": f"{round(level * 100)} %",
+                "slide": {"at": level, "do": {"do": "spotify.volume_to"}, "key": "level", "most": 100}}
         step = lambda icon, n: {"t": "icon", "icon": icon, "do": [{"do": "spotify.volume_step", "step": n}]}
         return {"faces": [[ring], [device, ring], [step("minus", -10), ring, step("plus", 10)]][keys - 1] if keys < 4
                 else [device, step("minus", -10), ring, step("plus", 10)]}

@@ -68,5 +68,11 @@ async def plugin():
 
 
 streaks()
+def check_deck():
+    plugin = mod.Habits(__import__("types").SimpleNamespace(state={"habits": {"list": [{"id": str(n), "label": "x", "done": False, "streak": 1} for n in range(5)]}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({"type": "habits.today"}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 6
+
+check_deck()
 asyncio.run(plugin())
 print("habits: ok")

@@ -187,5 +187,12 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = plex.Plex(__import__("types").SimpleNamespace(state={"plex_players": {"tv": {"title": "Film", "playing": False, "control": True, "art": False}}}, settings={"port": 1}), HERE)
+    faces = plugin.stream_deck({"type": "plex.player"}, 3, 1)["faces"]
+    assert [f["do"][0]["command"] for f in faces] == ["previous", "play_pause", "next"] and faces[0]["do"][0]["player"] == "tv"
+    assert plugin.stream_deck({"type": "plex.player"}, 2, 1)["faces"][1]["hold"][0]["command"] == "previous"
+
+check_deck()
 asyncio.run(main())
 print("plex: ok")

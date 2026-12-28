@@ -2,8 +2,9 @@ import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { api, deck, pageIndex, say, type Page, type Widget } from "../core/store";
+import { api, deck, pageIndex, say, type Deck, type Page, type Widget } from "../core/store";
 import { addPage, dialTop, gridRows, isDial, mutate, saving, surface } from "./model";
+import { Fields } from "./Fields";
 import { Select, Switch, Track } from "./ui";
 
 type Model = { id: string; name: string; cols: number; rows: number; px: number; dials: number };
@@ -17,6 +18,9 @@ type Status = {
 	page: string | null;
 	error: string | null;
 	sim: { plugged: boolean; busy: boolean; elgato: boolean; model: string } | null;
+	// What takes all the keys for a moment (a number pad, a level), and a key with no item when the theme colours it.
+	panel: Record<string, string> | null;
+	blank: string | null;
 };
 
 const models = signal<Model[]>([]);
@@ -69,7 +73,8 @@ export function useStreamDeck(page: string | undefined) {
 	useEffect(() => {
 		if (page) void ask("/page", { id: page });
 	}, [page]);
-	const saved = saving.value === "saved";
+	const saved = saving.value === "saved",
+		quick = pressing.value;
 	useEffect(() => {
 		let live = true;
 		const read = async () => {
@@ -81,12 +86,12 @@ export function useStreamDeck(page: string | undefined) {
 			marksOf.value = page ?? null;
 		};
 		void read();
-		const timer = setInterval(read, 1000);
+		const timer = setInterval(read, quick ? 250 : 1000);
 		return () => {
 			live = false;
 			clearInterval(timer);
 		};
-	}, [page, saved]);
+	}, [page, saved, quick]);
 }
 
 function Facts({ s }: { s: Status }) {
@@ -178,7 +183,7 @@ export function DeckStatus() {
 	);
 }
 
-export function setGrid(next: { model?: string; cols?: number; rows?: number; dials?: number; brightness?: number }) {
+export function setGrid(next: Partial<NonNullable<Deck["streamdeck"]>>) {
 	const now = deck.value?.streamdeck;
 	if (!now) return;
 	const grid = { ...now, ...next, dials: Math.min(next.dials ?? now.dials ?? 0, next.cols ?? now.cols) };
@@ -364,6 +369,32 @@ export function DeckPanel() {
 					<span class="hint">{t("streamdeck.grid_help")}</span>
 					<span class="label">{t("streamdeck.brightness")}</span>
 					<Track label={t("streamdeck.brightness")} value={grid.brightness} min={0} max={100} step={5} onChange={(v) => setGrid({ brightness: Math.round(v / 5) * 5 })} />
+					<Fields
+						fields={[
+							{ key: "theme", label: t("streamdeck.theme"), kind: "remote", url: "/api/admin/theme-choices", default: "usual", help: t("streamdeck.theme_help") },
+							{
+								key: "pin",
+								label: t("streamdeck.pin"),
+								kind: "select",
+								default: "",
+								help: t("streamdeck.pin_help"),
+								choices: [
+									["", t("streamdeck.pin_type")],
+									["hold", t("streamdeck.pin_hold")],
+								],
+							},
+							{
+								key: "sleep",
+								label: t("streamdeck.sleep"),
+								kind: "select",
+								default: "0",
+								help: grid.sleep ? t("streamdeck.sleep_help") : undefined,
+								choices: [["0", t("streamdeck.sleep_never")], ...["5", "10", "30", "60"].map((n): [string, string] => [n, t("streamdeck.sleep_after", { n })])],
+							},
+						]}
+						values={{ ...grid, sleep: String(grid.sleep ?? 0) }}
+						onChange={(patch) => setGrid("sleep" in patch ? { sleep: Number(patch.sleep) } : patch)}
+					/>
 				</div>
 			</details>
 			{presets.value.length > 0 && (
@@ -405,6 +436,39 @@ export function DeckLink({ page }: { page: string }) {
 
 const KNOB: Record<string, string> = { follow: "chevron-up", control: "sliders", media: "music", pages: "layers", actions: "bolt" };
 
+const hold = (e: PointerEvent) => {
+	e.stopPropagation();
+	(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+};
+
+const pressed = (key: number) => ({
+	class: "press",
+	onPointerDown: (e: PointerEvent) => {
+		hold(e);
+		void ask("/sim/key", { key, down: true });
+		// The key may be gone by the time it is let go: closing a panel removes it.
+		window.addEventListener("pointerup", () => void ask("/sim/key", { key, down: false }), { once: true });
+	},
+});
+
+export const blankKey = (key: number) => {
+	const mark = status.value?.blank;
+	return mark ? { backgroundImage: `url("/api/admin/streamdeck/key.png?blank&key=${key}&v=${mark}")` } : undefined;
+};
+
+/** What takes over the keys for a moment, over the items of the page. */
+export function KeyPanel({ page }: { page: Page }) {
+	const s = status.value;
+	if (!pressing.value || !s?.panel || !s.device || s.page !== page.id) return null;
+	return (
+		<div class="sd-keys sd-panel" style={{ "--cols": page.cols, "--rows": page.rows }}>
+			{Array.from({ length: s.device.cols * s.device.rows }, (_, key) => (
+				<i key={key} style={s.panel![key] ? { backgroundImage: `url("/api/admin/streamdeck/key.png?key=${key}&v=${s.panel![key]}")` } : undefined} {...pressed(key)} />
+			))}
+		</div>
+	);
+}
+
 export function KeyShots({ page, w }: { page: Page; w: Widget }) {
 	const dial = isDial(w),
 		strip = !dial && w.y >= dialTop(page);
@@ -413,8 +477,7 @@ export function KeyShots({ page, w }: { page: Page; w: Widget }) {
 	const known = marksOf.value === page.id;
 	const mark = known ? marks.value[w.id] : undefined;
 	// A key the Stream Deck does not show is drawn from the widget itself: the picture is right, only its live values wait.
-	const { x: _x, ...look } = w;
-	const drawn = encodeURIComponent(JSON.stringify(look));
+	const drawn = encodeURIComponent(JSON.stringify(w));
 	// shortcut: a widget too long for a URL is drawn as last saved, send it in a POST body if that shows up stale.
 	const picture = mark
 		? shot(`id=${w.id}&v=${mark}`)
@@ -426,10 +489,6 @@ export function KeyShots({ page, w }: { page: Page; w: Widget }) {
 	const live = pressing.value;
 	const from = useRef({ x: 0, at: 0 });
 	const [turned, setTurned] = useState(0);
-	const hold = (e: PointerEvent) => {
-		e.stopPropagation();
-		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-	};
 	const cut = (dx: number, dy: number) =>
 		picture
 			? {
@@ -500,20 +559,7 @@ export function KeyShots({ page, w }: { page: Page; w: Widget }) {
 				return strip ? (
 					<i key={i} class={live ? "press" : ""} style={cut(dx, 0)} {...touch(dx)} />
 				) : (
-					<i
-						key={i}
-						class={live ? "press" : ""}
-						style={cut(dx, dy)}
-						onPointerDown={
-							live
-								? (e) => {
-										hold(e);
-										void ask("/sim/key", { key, down: true });
-									}
-								: undefined
-						}
-						onPointerUp={live ? () => void ask("/sim/key", { key, down: false }) : undefined}
-					/>
+					<i key={i} style={cut(dx, dy)} {...(live ? pressed(key) : {})} />
 				);
 			})}
 		</div>

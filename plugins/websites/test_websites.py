@@ -215,5 +215,12 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = websites.Websites(__import__("types").SimpleNamespace(state={"websites": {"sites": [{"id": n, "name": "x", "up": True, "ms": 1, "cert_days": None, "failing": False} for n in range(5)]}}, settings={"port": 1}), HERE)
+    plugin.t = lambda key, **_: key
+    deck = plugin.stream_deck({}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 6
+
+check_deck()
 asyncio.run(main())
 print("websites: ok")

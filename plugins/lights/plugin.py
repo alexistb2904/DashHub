@@ -17,6 +17,7 @@ import time
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, control, field, slider
 
 from . import effects, lepro
@@ -45,6 +46,7 @@ EFFECT = field("effect", "lights.effect", kind="remote", url="/p/lights/effects?
 SPEED = field("speed", "lights.speed", kind="select", default="normal", choices=[["slow", "lights.slow"], ["normal", "lights.normal"], ["fast", "lights.fast"]])
 FADE = field("fade", "lights.fade", kind="number", default=0, min=0, max=10, advanced=True, help="lights.fade_help")
 WIDGET_MAY = [f"lights.{a}" for a in ("light", "set_brightness", "color", "white", "effect", "follow", "rename")]
+SWATCHES = ["#ff3b30", "#ff8a3d", "#ffd60a", "#34c759", "#32d3e6", "#3478f6", "#af52de", "#ff5fa2", "#ffffff", "#ffd9a8"]
 FRAME = 0.1
 PACE = {"tapo": 2, "kasa": 2, "nanoleaf": 2, "yeelight": 2}
 
@@ -1344,6 +1346,8 @@ class Lights(Correct, Ambient, Follow, Plugin):
         button("lights.profile_action", "layers", "lights.openrgb_profile", keywords=["rgb", "profile", "profil"], section="OpenRGB"),
     ]
 
+    stream_deck_support = {"lights.light": "keys", "lights.list": "keys", "lights.effects": "keys"}
+
     @property
     def reads(self):
         # Only those already on: naming the others would turn them on, on a DashHub Server.
@@ -1450,6 +1454,35 @@ class Lights(Correct, Ambient, Follow, Plugin):
         return [v["name"] for v in self.lights.values() if v["brand"] == "lepro" and not v.get("state")] + \
             [self.named.get(k) or f"Lepro {k[-4:].upper()}" for k in sorted(used) if k.startswith("lepro-") and k not in self.lights]
 
+    def stream_deck(self, w, wide, high):
+        kind, s = str(w.get("type")).partition(".")[2], self.host.state.get("lights") or {}
+        names, on = s.get("names") or {}, s.get("on") or {}
+
+        def face(k):
+            level, look = keyart.part((s.get("brightness") or {}).get(k) or 0) if on[k] else 0, (s.get("looks") or {}).get(k) or [None]
+            out = {"t": "icon", "icon": "lightbulb", "foot": (s.get("groups") or {}).get(k) or names.get(k) or k, "off": not on[k],
+                   "fill": (look[0] or "on") if on[k] else None}
+            return out if on[k] is None else {**out, "do": [{"do": "lights.light", "light": k, "mode": "toggle"}],
+                                              "slide": {"at": level, "do": {"do": "lights.set_brightness", "light": k}, "key": "percent", "most": 100}}
+
+        if kind == "list":
+            picked = [str(x.get("value") if isinstance(x, dict) else x) for x in w.get("lights") or []]
+            keys = [k for k in picked or sorted(names, key=names.get) if k in on]
+            return {"faces": [face(k) for k in keys], "more": True} if keys else keyart.away("lightbulb")
+        light = w.get("light") or "all"
+        if light not in on:
+            return keyart.away("lightbulb")
+        if kind == "light":
+            colors = SWATCHES if (s.get("colors") or {}).get(light) else []
+            return {"faces": [face(light), *({"t": "big", "text": "", "fill": c, "do": [{"do": "lights.color", "light": light, "color": c}]} for c in colors)], "more": True}
+        if kind != "effects":
+            return None
+        playing, only = (s.get("playing") or {}).get(light) or {}, [str(x.get("value") if isinstance(x, dict) else x) for x in w.get("effects") or []]
+        shown = [e for e in self._effect_choices(light) if (e["value"] in only if only else e["value"] != "stop")]
+        return {"faces": [face(light), *({"t": "words", "text": e["label"], "icon": "sparkle", "fill": "on" if playing.get(e["value"]) else None,
+                                          "do": [{"do": "lights.effect", "light": light, "effect": "stop" if playing.get(e["value"]) else e["value"],
+                                                  "speed": w.get("speed") or "normal"}]} for e in shown)], "more": True}
+
     def routes(self):
         return [("GET", "lights", self.lights_route), ("GET", "detected", self.detected_route), ("GET", "profiles", self.profiles_route),
                 ("GET", "effects", self.effects_route), ("GET", "zones", self.zones_route), ("GET", "sources", self.sources_route),
@@ -1516,7 +1549,9 @@ class Lights(Correct, Ambient, Follow, Plugin):
         return web.json_response(self.ambient_view())
 
     async def effects_route(self, request):
-        light = request.query.get("light") or "all"
+        return web.json_response(self._effect_choices(request.query.get("light") or "all"))
+
+    def _effect_choices(self, light):
         members = self._members(light) or list(self.lights.values())
         out = [{"value": "stop", "label": self.t("lights.effect_stop"), "icon": "stop"}]
         out += [{"value": k, "label": self.t(f"lights.fx_{k}"), "group": self.t("lights.ambiences"), "icon": "sparkle", "look": [v["look"]]}
@@ -1528,7 +1563,7 @@ class Lights(Correct, Ambient, Follow, Plugin):
             for k, name in m.get("effects", {}).items():
                 own.setdefault((BRANDS.index(m["brand"]), k), name)
         out += [{"value": f"{BRANDS[b]}:{k}", "label": name, "group": NAMES[BRANDS[b]], "icon": "sparkle"} for (b, k), name in sorted(own.items(), key=lambda i: (i[0][0], i[1]))]
-        return web.json_response(out)
+        return out
 
     async def detected_route(self, request):
         if request.query.get("refresh") and not self.scanning and interfaces and interfaces.refresh_allowed(self, request):

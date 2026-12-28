@@ -668,4 +668,12 @@ with contextlib.redirect_stdout(out):
     verifier = asyncio.run(main())
 for secret in ("tok-1", "tok-r1", "ref-1", verifier):
     assert secret not in out.getvalue()
+def check_deck():
+    plugin = spotify.Spotify(__import__("types").SimpleNamespace(state={"spotify": {"connected": True, "track": "Song", "playing": True, "device": "PC", "volume": 0.5}}, settings={"port": 1}), HERE)
+    key = plugin.stream_deck({"type": "spotify.player"}, 1, 1)["faces"][0]
+    assert key["double"] == [{"do": "spotify.next"}] and key["hold"] == [{"do": "spotify.prev"}]
+    assert plugin.stream_deck({"type": "spotify.player"}, 2, 1)["faces"][1]["hold"] == [{"do": "spotify.prev"}]
+    assert plugin.stream_deck({"type": "spotify.devices"}, 1, 1)["faces"][0]["slide"]["do"] == {"do": "spotify.volume_to"}
+
+check_deck()
 print("spotify: ok")

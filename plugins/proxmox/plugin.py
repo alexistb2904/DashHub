@@ -6,6 +6,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field, preset
 
 TOKEN_ID = re.compile(r"[^\s=!@]+@[^\s=!@]+![A-Za-z][A-Za-z0-9._-]*")
@@ -64,6 +65,7 @@ class Proxmox(Plugin):
     on_demand = True
     setup_help = "proxmox.token_help"
     interval = 15
+    stream_deck_support = {"proxmox.guests": "keys"}
     settings = [
         field("url", "proxmox.address", required=True, help="proxmox.address_help"),
         field("token_id", "proxmox.token_id", required=True, help="proxmox.token_id_help"),
@@ -79,6 +81,28 @@ class Proxmox(Plugin):
         preset("proxmox.running", "computer", "value", text="{proxmox.running}/{proxmox.total}", label="proxmox.running", icon="computer"),
         button("proxmox.start_a_guest", "power", "proxmox.power", what="start", guest=""),
     ]
+
+    def stream_deck(self, w, wide, high):
+        s = self.host.state.get("proxmox") or {}
+        guests = [g for g in s.get("guests") or [] if not w.get("only_running") or g["status"] == "running"]
+        if not s.get("guests") or (wide * high > 1 and not guests):
+            return keyart.away("computer")
+        if wide * high == 1:
+            bad = any(g["status"] not in ("running", "stopped") for g in s["guests"])
+            return {"faces": [keyart.big(f"{s['running']}/{s['total']}", icon="computer", fill=keyart.ALERT if bad else None)]}
+
+        def face(g):
+            def power(what):
+                return [{"do": "proxmox.power", "guest": g["id"], "what": what}]
+
+            if g["status"] == "stopped":
+                return {"t": "icon", "icon": "play", "foot": g["name"], "off": True, "do": power("start")}
+            if g["status"] == "running":
+                cpu = "…" if g["cpu"] is None else f"{round(g['cpu'])} %"
+                return keyart.big(cpu, g["name"], icon="computer", do=power("shutdown"), confirm="power")
+            return {"t": "icon", "icon": "alert", "foot": g["name"], "fill": keyart.ALERT, "do": power("shutdown"), "confirm": "power"}
+
+        return {"faces": [face(g) for g in guests], "more": True}
 
     async def start(self):
         self.problem = "setup"

@@ -95,6 +95,11 @@ async def main():
         assert words in plugin.status(), (config, plugin.status())
         assert host.state["uptimekuma"]["monitors"] == [] and host.state["uptimekuma"]["connected"] is False
 
+    plugin.host.state = {"uptimekuma": {"up": 1, "total": 2, "monitors": [{"name": "Site", "status": "up", "ping": 40}, {"name": "NAS", "status": "down", "ping": None}]}}
+    assert [f.get("foot") for f in plugin.stream_deck({}, 2, 1)["faces"]] == ["NAS", "ms"]
+    one = plugin.stream_deck({}, 1, 1)["faces"][0]
+    assert (one["text"], one["top"]) == ("1", "NAS") and one["fill"]
+
     await runner.cleanup()
     await host.http.close()
 

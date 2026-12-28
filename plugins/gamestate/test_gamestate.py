@@ -218,6 +218,13 @@ async def main():
     setup = {g["game"]: g for g in await (await client.get("/p/gamestate/setup")).json()}
     assert setup["cs2"]["state"] == "missing" and setup["cs2"]["path"] is None and setup["cs2"]["text"]
 
+    plugin.host.state = {"gamestate": {"game": "cs2", "alive": True, "health": 20, "health_max": 100, "health_percent": 20, "armor": 50,
+                                       "ammo": 30, "ammo_max": 30, "ammo_reserve": 90, "money": 4100, "kda": "3/1/0"}}
+    faces = plugin.stream_deck({}, 5, 1)["faces"]
+    assert [f["text"] for f in faces] == ["20", "50", "30", "4 100", "3/1/0"] and faces[0]["fill"] and not faces[2]["fill"]
+    plugin.host.state = {"gamestate": {"game": None}}
+    assert plugin.stream_deck({}, 1, 1)["faces"][0]["off"]
+
     await client.close()
     await lol_server.close()
     await host.http.close()

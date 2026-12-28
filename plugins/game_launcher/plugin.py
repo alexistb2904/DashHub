@@ -1827,18 +1827,18 @@ class Games(_Images, Plugin):
                                  str(w.get("show") or ""), str(w.get("order") or ""))
 
     def stream_deck(self, w, wide, high):
-        s, keys = self.host.state.get("games") or {}, wide * high
+        s = self.host.state.get("games") or {}
         games = self.games_of(w)[:max(1, int(keyart.number(w.get("count")) or 12))]
         if not games:
             return keyart.away("app" if w.get("type") == "games.programs" else "gamepad")
         faces = []
-        for g in games[:keys]:
+        for g in games[:60]:
             running, src = g["id"] == s.get("running_id"), keyart.image(self._deck_url(g["id"]))
             mark = "gamepad" if running else "download" if g["state"] != "ready" else None
             face = {"t": "cover", "src": src, "over": mark} if src else {**keyart.say(g["name"], 1)[0], "icon": mark or "gamepad"}
             faces.append({**face, "fill": "on" if running else None,
                           "do": None if running or w.get("tap") == "none" else [{"do": "games.launch", "game": g["id"]}]})
-        return {"faces": faces}
+        return {"faces": faces, **({} if w.get("tap") == "none" else {"more": True})}
 
 
 class Steam(_Images, Plugin):

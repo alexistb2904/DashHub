@@ -345,7 +345,7 @@ class Reminders(Plugin):
             return i18n.hour_minute(at.hour, at.minute) if at.date().isoformat() == s.get("today") else f"{at.day}/{at.month:02}"
 
         return {"faces": [{"t": "words", "text": i["text"], "top": when(i), "icon": "repeat" if i["repeat"] != "none" else None, "fill": keyart.ALERT if i["overdue"] else None,
-                           "off": i["done"], "do": None if i["done"] else [{"do": "reminders.done", "id": i["id"]}]} for i in items[:wide * high]]}
+                           "off": i["done"], "do": None if i["done"] else [{"do": "reminders.done", "id": i["id"]}]} for i in items[:60]], "more": True}
 
     def _arm(self, now):
         if self.timer:

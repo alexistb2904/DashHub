@@ -516,5 +516,13 @@ async def main():
     await runner.cleanup()
 
 
+def check_deck():
+    plugin = sl.Streamlabs(__import__("types").SimpleNamespace(state={"streamlabs": {"connected": True, "scene": "A", "scenes": ["A", "B", "C"], "mixer": ["Mic", "Desktop"],
+                                                "volume": {"Mic": 0.5, "Desktop": 1}, "muted": {}}}, settings={"port": 1}), HERE)
+    scenes, mixer = (plugin.stream_deck({"type": f"streamlabs.{kind}"}, 2, 1) for kind in ("scenes", "mixer"))
+    assert scenes["more"] and len(scenes["faces"]) == 3 and mixer["more"] and len(mixer["faces"]) == 2
+    assert mixer["faces"][0]["slide"] == {"at": 0.5, "do": {"do": "streamlabs.set_volume", "input": "Mic"}, "key": "level", "most": 100}
+
+check_deck()
 asyncio.run(main())
 print("streamlabs: ok")

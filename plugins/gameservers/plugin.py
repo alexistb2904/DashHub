@@ -8,6 +8,7 @@ import time
 
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field, preset
 
 TIMEOUT = 5
@@ -204,6 +205,7 @@ class GameServers(Plugin):
     keywords = ["Minecraft", "Steam"]
     on_demand = True
     interval = 30
+    stream_deck_support = {"gameservers.status": "keys"}
     setup_help = "gameservers.servers_help"
 
     settings = [
@@ -219,6 +221,23 @@ class GameServers(Plugin):
                text="{gameservers.players}"),
         button("gameservers.check_now", "refresh", "gameservers.check"),
     ]
+
+    def stream_deck(self, w, wide, high):
+        servers = [s for s in (self.host.state.get("gameservers") or {}).get("servers") or [] if not w.get("server") or s["id"] == w["server"]]
+        if not servers:
+            return keyart.away("gamepad")
+        check = [{"do": "gameservers.check"}]
+
+        def face(s):
+            if s["up"] is False:
+                return keyart.big("-", s["name"], icon="alert", fill=keyart.ALERT, do=check)
+            return keyart.big("…" if s["up"] is None else str(s["players"]), s["name"], foot=f"/ {s['max']}" if s["up"] else "", do=check)
+
+        if len(servers) == 1:
+            return {"faces": [face(servers[0])]}
+        head = keyart.big(str(sum(s["players"] or 0 for s in servers)), icon="group", foot=f"{sum(s['up'] is True for s in servers)}/{len(servers)}",
+                          fill=keyart.ALERT if any(s["up"] is False for s in servers) else None, do=check)
+        return {"faces": [head, *map(face, servers)], "more": True}
 
     async def start(self):
         self.lock = asyncio.Lock()

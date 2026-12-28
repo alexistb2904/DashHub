@@ -187,6 +187,10 @@ async def main():
     await asyncio.gather(plugin._search(Req(q="one")), plugin._search(Req(q="two")))
     first, second = http.calls[-2][3], http.calls[-1][3]
     assert second - first >= 0.045
+    plugin.host.state = {"markets": {"assets": {"a": {"value": "crypto:bitcoin", "symbol": "BTC", "price": 97000.6, "change": -1.25}}}}
+    keys = plugin.stream_deck({"assets": [{"value": "crypto:bitcoin"}, "stock:AAPL"]}, 2, 1)
+    assert [(f["text"], f["top"], f.get("tone")) for f in keys["faces"]] == [("97 001", "BTC", "down"), ("…", "AAPL", None)] and keys["more"]
+    assert plugin.stream_deck({"assets": []}, 1, 1)["faces"][0]["off"]
     print("markets: ok")
 
 

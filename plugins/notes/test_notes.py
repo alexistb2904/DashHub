@@ -82,5 +82,11 @@ async def plugin():
     assert again.stream_deck({"list": "nothing"}, 1, 1)["faces"][0]["off"]
 
 
+def check_deck():
+    plugin = mod.Notes(__import__("types").SimpleNamespace(state={"notes": {"lists": {mod.key_of(""): {"items": [{"id": n, "text": "x", "done": False} for n in range(5)]}}}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 5
+
+check_deck()
 asyncio.run(plugin())
 print("notes: ok")

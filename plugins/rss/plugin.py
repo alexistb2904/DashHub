@@ -263,4 +263,4 @@ class Rss(Plugin):
         if not rows:
             return keyart.away("bookmark")
         return {"faces": [{"t": "words", "text": r["title"], "top": r["source"] if w.get("source", True) else None,
-                           "do": [{"do": "rss.open", "id": r["id"]}] if r["link"] else None} for r in rows[:wide * high]]}
+                           "do": [{"do": "rss.open", "id": r["id"]}] if r["link"] else None} for r in rows[:60]], "more": True}

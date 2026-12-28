@@ -371,6 +371,14 @@ async def main():
     plugin.seen["new"] = radio.station({"stationuuid": "new"})
     assert await refused(plugin.favorite("new"), "up to 60")
     await plugin.stop()
+
+    deck = lambda wide: plugin.stream_deck({"type": "radio.stations"}, wide, 1)  # noqa: E731
+    host.set_state("radio", {"station": radio.station(JAZZ), "favorites": [radio.station(FIP)]})
+    out = deck(3)
+    assert out["more"] and [f["do"][0]["station"] for f in out["faces"]] == ["jazz", "fip"] and out["faces"][0]["fill"] == "on"
+    assert deck(1)["faces"][0]["do"] == [{"do": "radio.play", "station": "jazz"}]
+    host.set_state("radio", {"station": None, "favorites": []})
+    assert deck(1)["faces"][0]["off"]
     print("radio: ok")
 
 

@@ -478,7 +478,9 @@ def _streamdeck(cfg):
     first = pages[0] if pages else {}
     cols = _whole(raw.get("cols", first.get("cols")), 1, 16, 5)
     cfg["streamdeck"] = {"model": str(raw.get("model") or "mk2")[:20], "cols": cols, "rows": _whole(raw.get("rows", first.get("rows")), 1, 8, 3),
-                         "dials": _whole(raw.get("dials"), 0, cols, 0), "brightness": _whole(raw.get("brightness"), 0, 100, 70)}
+                         "dials": _whole(raw.get("dials"), 0, cols, 0), "brightness": _whole(raw.get("brightness"), 0, 100, 70),
+                         **({"sleep": sleep} if (sleep := _whole(raw.get("sleep"), 0, 240, 0)) else {}), **({"pin": "hold"} if raw.get("pin") == "hold" else {}),
+                         **({"theme": raw["theme"][:40]} if isinstance(raw.get("theme"), str) and raw["theme"] not in ("", "usual") else {})}
     rows, dials = cfg["streamdeck"]["rows"], cfg["streamdeck"]["dials"]
     for page in pages:
         # With dials, one more row under the keys: its top half is the touch strip, its bottom half holds one item per dial.

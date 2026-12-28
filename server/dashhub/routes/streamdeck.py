@@ -24,6 +24,12 @@ async def _body(req):
     return body
 
 
+def _picture(data):
+    if not data:
+        raise web.HTTPNotFound()
+    return web.Response(body=data, content_type="image/png", headers=NO_STORE)
+
+
 def _answer(decks):
     return web.json_response({"ok": True, "status": decks.status()}, headers=NO_STORE)
 
@@ -76,10 +82,17 @@ async def render(req):
             widget = None
     if not isinstance(widget, dict):
         raise web.HTTPNotFound()
-    picture = await asyncio.to_thread(decks.preview, widget)
-    if not picture:
-        raise web.HTTPNotFound()
-    return web.Response(body=picture, content_type="image/png", headers=NO_STORE)
+    return _picture(await asyncio.to_thread(decks.preview, widget))
+
+
+@routes.get("/api/admin/streamdeck/key.png")
+async def key(req):
+    try:
+        number = min(max(int(req.query["key"]), 0), 127)
+    except (KeyError, ValueError):
+        raise web.HTTPBadRequest() from None
+    signature = _decks(req).key_face(number, "blank" in req.query)
+    return _picture(signature and await asyncio.to_thread(streamdeck.png, signature))
 
 
 @routes.post("/api/admin/streamdeck/choice")

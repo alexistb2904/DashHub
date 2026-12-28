@@ -686,7 +686,28 @@ async def test_order():
         await host.http.close()
 
 
+def test_deck():
+    p = remotes.Remotes.__new__(remotes.Remotes)
+    d = {"online": True, "power": True, "muted": True, "volume": 0.4, "app": "nf", "can": [],
+         "keys": ["power", "up", "down", "left", "right", "ok", "back", "volume_up", "volume_down", "mute"]}
+    lists = {"default": {"apps": [{"id": "nf", "name": "Netflix"}], "sources": []}}
+    p.host = type("Host", (), {"state": {"remotes": {"devices": {"default": d}}, "remotes_lists": lists}})()
+    deck = lambda kind, wide, high, **w: p.stream_deck({"type": f"remotes.{kind}", **w}, wide, high)  # noqa: E731
+    pad = {f["do"][0]["key"]: f["at"] for f in deck("pad", 3, 3)["faces"]}
+    assert pad["ok"] == [1, 1] and pad["up"] == [1, 0] and pad["right"] == [2, 1]
+    assert [f["hold"][0]["key"] for f in deck("pad", 2, 2)["faces"]] == ["ok"] * 4
+    two = deck("keys", 1, 2, group="volume")["faces"]
+    assert [f["do"][0]["key"] for f in two] == ["volume_up", "volume_down"] and two[1]["hold"][0]["key"] == "mute"
+    app = deck("launch", 2, 2)
+    assert app["more"] and app["faces"][0]["fill"] == "on" and app["faces"][0]["do"] == [{"do": "remotes.open_app", "device": "default", "app": "nf"}]
+    row = deck("remote", 2, 6, power="amp")
+    assert row["more"] and row["faces"][0]["do"] == [{"do": "remotes.power", "device": x, "mode": "off"} for x in ("default", "amp")]
+    grid = deck("remote", 5, 3)["faces"]
+    assert len({tuple(f["at"]) for f in grid}) == len(grid) == 11
+
+
 async def main():
+    test_deck()
     async with aiohttp.ClientSession() as http:
         await test_webos(http)
         await test_tizen(http)

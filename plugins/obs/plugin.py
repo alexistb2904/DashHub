@@ -201,13 +201,15 @@ class Obs(Plugin):
                 return {"faces": [{"t": "words", "text": now or "", "icon": "broadcast" if s.get("streaming") else "video",
                                    "do": [{"do": f"{self.id}.scene", "scene": after}]}]}
             return {"faces": [{"t": "words", "text": n, "fill": "on" if n == now else None,
-                               "do": None if n == now else [{"do": f"{self.id}.scene", "scene": n}]} for n in scenes[:keys]]}
+                               "do": None if n == now else [{"do": f"{self.id}.scene", "scene": n}]} for n in scenes], "more": True}
         if kind == "mixer":
             volume, muted = s.get("volume") or {}, s.get("muted") or {}
             picked = [n for n in ((x.get("value") if isinstance(x, dict) else x) for x in w.get("inputs") or []) if n in volume]
-            names = (picked or [n for n in s.get("mixer") or [] if n in volume])[:keys]
+            names = picked or [n for n in s.get("mixer") or [] if n in volume]
             return {"faces": [{"t": "ring", "ratio": keyart.part(keyart.number(volume[n])), "icon": "volume-off" if muted.get(n) else "volume", "foot": n,
-                               "off": bool(muted.get(n)), "do": [{"do": f"{self.id}.mute", "input": n}]} for n in names]} if names else keyart.away("sliders")
+                               "off": bool(muted.get(n)), "do": [{"do": f"{self.id}.mute", "input": n}],
+                               "slide": {"at": keyart.part(keyart.number(volume[n])), "do": {"do": f"{self.id}.set_volume", "input": n}, "key": "level", "most": 100}}
+                              for n in names], "more": True} if names else keyart.away("sliders")
         if kind != "status":
             return None
         st, clock = state.get(f"{self.id}_stats") or {}, state.get(f"{self.id}_time") or {}

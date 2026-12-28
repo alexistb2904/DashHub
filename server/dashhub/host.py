@@ -32,12 +32,18 @@ IDLE_EVERY, HIDDEN_EVERY = 5, 12
 PIN_TRIES, PIN_LOCK = 5, 60
 PIN_ANSWERS = ("unset", "ask", "locked", "wrong")
 CONFIRMS = {"actions": "confirm", "holdActions": "holdConfirm", "doubleActions": "doubleConfirm"}
+GESTURE_KEYS = {"hold": "holdActions", "double": "doubleActions"}
 VARS = DATA / "vars.json"
 STATES = DATA / "states.json"
 
 # Bundled extensions DashHub no longer ships. An update can leave their folder behind.
 RETIRED = {"http", "steam"}
 GAME_LAUNCHERS = ("epic", "gog", "xbox", "heroic", "lutris")
+
+
+def gesture_key(widget, gesture):
+    key = GESTURE_KEYS.get(gesture, "actions")
+    return key if widget.get(key) else "actions"
 
 
 def split_games(disabled, folder=None):
@@ -884,8 +890,7 @@ class Host:
             left[0] = MAX_ACTIONS
 
     async def press(self, widget, gesture="tap", only=0, pin=None, value=None):
-        key = {"hold": "holdActions", "double": "doubleActions"}.get(gesture, "actions")
-        key = key if not only and widget.get(key) else "actions"
+        key = "actions" if only else gesture_key(widget, gesture)
         if widget.get(CONFIRMS[key]) == "pin" and (refused := await self.pin_refusal(pin)):
             return {"client": [], "errors": [refused[1]], "pin": refused[0]}
         if only:

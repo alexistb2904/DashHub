@@ -21,7 +21,12 @@ A profile can have several pages. The action that changes page, placed on a key,
 
 The page panel also lists ready-made pages: PC controls, Music, This PC and Focus, plus Discord voice and Live with OBS when those extensions are set up. A click adds the page, laid out for your grid. With dials it also gives them a job (volume, music, brightness, pages). Everything on it can be changed afterwards.
 
-The brightness slider in the page panel sets the key brightness. DashHub applies it when it takes the device, and again each time you move it.
+The page panel also has the settings of the device itself:
+
+- "Key brightness". DashHub applies it when it takes the device, and again each time you move it.
+- "Theme of the keys". See [The theme on the keys](#the-theme-on-the-keys).
+- "Buttons that ask for a PIN". See [PIN codes](#pin-codes).
+- "Turn the keys off". After 5, 10, 30 or 60 minutes without anyone at the PC, or as soon as the PC is locked, the keys go dark. The first press lights them up again and does nothing else, so you never press a key you can't read.
 
 ## What each widget shows
 
@@ -30,8 +35,8 @@ One key is a small picture of its own. Text never runs across the gap between tw
 | Widget | On one key | On several keys | Pressing a key |
 | --- | --- | --- | --- |
 | Button | Icon, text and live state | The icon and the text take a key each | Tap, long press and double tap, as on a screen |
-| Slider | A ring with the level | A plus key and a minus key, the level fills the keys between them | Plus and minus change the level by 5 %, and keep going while held. The middle key mutes |
-| Timer, Pomodoro | Time left and a bar | A play or pause key, then the time | A press starts or pauses, a long press resets |
+| Slider | A ring with the level | A plus key and a minus key, the level fills the keys between them | Plus and minus change the level by 5 %, and keep going while held. The middle key mutes. On a single key, a press mutes and a long press opens the level on all the keys |
+| Timer, Pomodoro | Time left and a bar | A play or pause key, then the time | A press starts or pauses, a long press resets. A long press on a timer that hasn't started opens a number pad for its duration |
 | Clock | The time and the date | Hours, minutes, seconds and the date on a key each. The analog, hour, words and binary styles have their own layout | None |
 | World clock | The first city | One city per key | None |
 | Gauge | A ring | The value, then a bar across the other keys | None |
@@ -42,8 +47,9 @@ One key is a small picture of its own. Text never runs across the gap between tw
 | Calendar heatmap | Seven weeks | Seven weeks per key | None |
 | Goal | A ring | The ring, then the value and the target | None |
 | PC load rings | One ring | One ring per key | None |
-| Now playing | The cover, press to play or pause | Previous, play or pause, next. With more keys: the cover, the title, the artist and the position | Each control key runs its command |
-| Discord voice controls | The mic | Mic, headphones, leave | Each key runs its command |
+| Now playing | The cover | Previous, play or pause, next. With more keys: the cover, the title, the artist and the position | Each control key runs its command. On a single key: press to play or pause, press twice for the next track, hold for the previous one |
+| Discord voice controls | The mic | Mic, headphones, leave | Each key runs its command. On a single key: press for the mic, press twice for the headphones, hold to leave |
+| Discord mixer | The first person | One person per key, with their volume | A press mutes that person for you, a long press opens their volume |
 | Discord voice channel | Who is speaking | One person per key, with a green ring while they speak | Your own key mutes you |
 | Discord server voice channels | The first channel | One channel per key, with the number of people in it | Joins the channel |
 | Discord channel messages | The last message | The author, then the message | None |
@@ -55,10 +61,33 @@ In the library, a "Simplified" badge marks widgets that show less than on a scre
 
 Things that work differently from a screen:
 
-- A timer's duration is set in the editor. On a screen a long press opens a number pad, which keys cannot do, so a long press resets instead.
 - The Pomodoro chime at each switch is played by the screens. With a Stream Deck alone there is no chime. A timer's end sound still plays.
 - World clock cities use the time zone's own name (Kolkata, Toronto), and dates are written in numbers (15/12).
-- The Lyrics widget and the players of other extensions (Spotify, Google Home, Home Assistant) only show their name for now.
+- A press that fails shows the reason on its key for three seconds.
+
+### Gestures
+
+- **Hold a key.** While you hold a key that has a long press, a bar fills at the bottom of it, so you can see when to let go.
+- **Press twice.** Both presses count as one gesture when the second comes right after the first. A key with a double press waits a moment before it runs its single press.
+- **Hold for a level.** A button with a slider on its long press, a light, a Sonos room or a mixer line opens a level on all the keys: minus, plus, ready steps (0, 25, 50, 75, 100 %) and a key to close it. It closes by itself after 20 seconds.
+- **Long lists.** When a list has more rows than keys, the last key shows the next rows and says where you are (1/3). On a single key, a long press does it, or a double press when the long press already sets a level.
+
+### PIN codes
+
+A button that asks for a PIN works on the keys too. Choose how in the page panel:
+
+- "Type the PIN on the keys", the default. The keys turn into a number pad until you press the check key. Five wrong codes lock the PIN for a minute, on the keys and on the screens alike. A Stream Deck Mini, Neo or + has too few keys for the ten digits, so an arrow key switches between them, and the last key shows what you typed and confirms it.
+- "Hold the key for 3 seconds". Quicker, but anyone near the keys can do it. Choose it when the PIN is only there to avoid a press by mistake.
+
+The screens keep asking for the PIN either way.
+
+### The theme on the keys
+
+The keys wear the theme of your screens: its colours, its light or dark version, the roundness of its corners, its font, the transparency of its tiles and its wallpaper, which spreads over the whole Stream Deck. When an automation or a scene changes the theme, the keys follow.
+
+To give the keys their own look, pick another theme in "Theme of the keys". Each item can also have its own background colour or picture, corners, transparency, text colour and icon colour, as on a screen.
+
+A font you uploaded shows on the keys when it is a TTF or OTF file. With any other font, the keys use the closest one the PC has.
 
 ### Lyrics
 
@@ -68,14 +97,22 @@ The Lyrics widget of the Now playing extension works on keys and on the touch st
 
 On a Stream Deck page, widgets that show more than their name have a "Look on the keys" setting:
 
-- "Large and clear", the default: big text and icons on a plain background.
-- "Styled": the cover, blurred, or your accent colour fading to black behind the keys, rounded keys, round buttons with the main one in the accent colour, and a vinyl record that turns while the music plays.
+- "Large and clear", the default: big text and icons on the plain tiles of the theme.
+- "Styled": the cover, blurred, or your accent colour fading to black behind the keys, round buttons with the main one in the accent colour, and a vinyl record that turns while the music plays.
 
 Styled keys are smaller and less readable from afar. That's why it's a choice per widget.
 
 ### Extension widgets
 
-Most widgets of the bundled extensions have keys of their own: players (Spotify, Home Assistant, Google Home, Jellyfin), scenes, lights, rooms, mixers, lists (notifications, reminders, pull requests), counters, levels and the weather. Where the screen widget reacts to a tap, its keys do too (a scene to switch, a light to toggle, a reminder to tick). A few widgets show only their name: camera and video pictures, web pages, and lists the screens load on demand (Spotify library and search, activity charts). Extension authors can describe their own keys: see "Stream Deck keys" in [PLUGINS.md](PLUGINS.md).
+Most widgets of the bundled extensions have keys of their own:
+
+- players (Spotify, Sonos, Plex, Kodi, Home Assistant, Google Home, Jellyfin) and radio stations
+- lights, rooms, scenes and mixers
+- meetings, slides, TV remotes and MIDI pads
+- lists (notifications, reminders, pull requests) and counters
+- PC sensors, game servers, monitors, market prices, the weather and race data
+
+Where the screen widget reacts to a tap, its keys do too (a scene to switch, a light to toggle, a reminder to tick). A few widgets show only their name: camera and video pictures, web pages, track maps, and lists the screens load on demand (Spotify library and search, activity charts). Extension authors can describe their own keys: see "Stream Deck keys" in [PLUGINS.md](PLUGINS.md).
 
 ## Dials and the touch strip
 
@@ -85,7 +122,7 @@ Each dial is set per page. Click a dial and choose what it does on that page:
 
 | Job | Turning | Pushing | On the strip above it |
 | --- | --- | --- | --- |
-| Follows the item above it | Acts on the item placed above it: sets a slider, skips tracks on a player, runs the Left and Right actions of a button | Mutes a slider, plays or pauses a player, presses a button | The item itself |
+| Follows the item above it | Acts on the item placed above it: sets a slider, skips tracks on a player, sets the level of a light or a mixer line, changes the duration of a timer that hasn't started, runs the Left and Right actions of a button | Mutes a slider, plays or pauses a player, presses a button | The item itself |
 | Sets a level | Changes the level by 2 % per click (PC volume, screen brightness, or any other level) | Mutes, when the level has a mute | The icon, the name, the value and a bar |
 | Controls the music | Next or previous track, one track per turn | Play or pause | The cover and the title |
 | Turns the pages | Next or previous page | Nothing | The name of the page |
@@ -205,7 +242,10 @@ Everything below ran against the simulated MK.2 and the simulated Stream Deck +,
 | Ready-made pages | Laid out without overlap on 5 × 3, 3 × 2, 8 × 4 and 4 × 2 with dials. Added from the editor on the simulated + | How they look on real keys |
 | Neo touch keys and screen, + XL | Not tested, written from the library's description of these models | Everything |
 | Elgato conflict | With the app flagged as running, DashHub writes nothing. Keep and retry both work | That the real Elgato app is detected by its process name, and what Windows answers when both want the device |
+| PIN, levels, timer duration | Right and wrong codes, the lock after five of them, the 3 second hold, levels and minutes typed on the keys | How the number pad reads on the real keys, and whether 3 seconds feels right |
+| Themes | Corners, colours, a theme for the keys only | Light themes and wallpapers on real keys, which look brighter than a monitor |
+| Turning the keys off | Dark after the delay, the first press only lights them | That it follows the PC's own idle time and its lock |
 | Unplug and plug back | DashHub lets go, then repaints all keys | The same with a real cable, and after the PC sleeps |
 | Other models, Linux, macOS | Not tested | Everything |
 
-Known limits of this version: one Stream Deck at a time, no Stream Deck Studio, a timer on the strip does not react to its dial being turned, and the Stream Deck texts of the editor exist in English, French and Norwegian only (other languages show them in English).
+Known limits of this version: one Stream Deck at a time, and no Stream Deck Studio.

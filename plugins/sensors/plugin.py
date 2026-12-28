@@ -10,6 +10,7 @@ import threading
 import time
 
 from aiohttp import web
+from dashhub import keyart
 from dashhub.api import Plugin, field
 from dashhub.builtin import power
 from dashhub.builtin.system import readable_hwinfo
@@ -19,6 +20,7 @@ ROWS = ("linux_", "thermal_", "wmi_", "smc_", "hwinfo_", "aida64_")
 EVERY_ROW = re.compile(rf"sensors\b(?!\.reading\b|\.items\.(?:{'|'.join(ROWS)}))")
 LINUX_INPUT = re.compile(r"(temp|fan)([1-9][0-9]*)_input")
 UNITS = {"Temperature": "°C", "Fan": "rpm"}
+SYSTEM = {"cpu": ("cpu_temp", "°C"), "gpu": ("gpu_temp", "°C"), "fan": ("fan_rpm", "rpm")}
 
 
 def row_id(source, address):
@@ -126,6 +128,7 @@ class Sensors(Plugin):
     on_demand = True
     interval = 3
     reads = ("system",)
+    stream_deck_support = {"sensors.reading": "simple"}
     widgets = [dict(type="sensors.reading", label="sensors.widget", icon="thermometer", w=4, h=2,
                     keywords=["temperature", "CPU", "GPU", "fan", "AIDA64", "HWiNFO", "LibreHardwareMonitor"],
                     fields=[field("sensor", "sensors.choose", kind="remote",
@@ -179,6 +182,19 @@ class Sensors(Plugin):
             rows.update(hwinfo_rows(await asyncio.to_thread(hwinfo.sample)))
         rows = dict(list(rows.items())[:MAX_ROWS])
         return {"items": rows if shown is None else {key: row for key, row in rows.items() if key in shown}}
+
+    def stream_deck(self, w, wide, high):
+        selected = w.get("sensor") or "cpu"
+        if selected in SYSTEM:
+            key, unit = SYSTEM[selected]
+            name, value = self.t(f"sensors.{selected}"), (self.host.state.get("system") or {}).get(key)
+        else:
+            item = ((self.host.state.get("sensors") or {}).get("items") or {}).get(selected) or {}
+            name, value, unit = item.get("name"), item.get("value"), item.get("unit")
+        icon = "pulse" if unit == "rpm" else "thermometer"
+        if not isinstance(value, (int, float)):
+            return keyart.away(icon)
+        return {"faces": [keyart.big(keyart.fmt(value, "full"), name, foot=unit, icon=icon)]}
 
     def routes(self):
         return [("GET", "choices", self.choices)]

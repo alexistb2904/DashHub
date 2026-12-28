@@ -817,5 +817,12 @@ async def main():
     await runner.cleanup()
 
 
+def check_deck():
+    plugin = ha.HomeAssistant(__import__("types").SimpleNamespace(state={"homeassistant": {"connected": True}, "homeassistant_entities": [{"light.a": {"on": True, "level": 0.5, "dim": True}}],
+                                                        "homeassistant_info": {"light.a": {"name": "A"}}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({"type": "homeassistant.lights", "entities": ["light.a"]}, 1, 1)
+    assert deck["more"] and deck["faces"][1]["slide"] == {"at": 0.5, "do": {"do": "homeassistant.set_level", "entity": "light.a"}, "key": "percent", "most": 100}
+
+check_deck()
 asyncio.run(main())
 print("homeassistant: ok")

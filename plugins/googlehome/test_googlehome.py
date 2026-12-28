@@ -414,5 +414,13 @@ def test_tls():
 
 
 test_tls()
+def check_deck():
+    plugin = gh.GoogleHome(__import__("types").SimpleNamespace(state={"googlehome_casts": {"u": {"name": "Den", "volume": 0.2, "has": False}}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({"type": "googlehome.speakers"}, 1, 1)
+    assert deck["more"] and deck["faces"][0]["slide"]["do"] == {"do": "googlehome.set_volume", "device": "u"}
+    key = plugin._thing_key({"name": "Lamp", "kind": "light"})
+    assert key["slide"]["do"] == {"do": "googlehome.device", "device": "Lamp", "command": "level"} and key["slide"]["key"] == "value"
+
+check_deck()
 asyncio.run(main())
 print("googlehome: ok")

@@ -285,7 +285,18 @@ async def test_plugin():
     assert [0x80, 72, 0] in Rtmidi.sent
 
 
+def test_deck():
+    p = midi.Midi.__new__(midi.Midi)
+    p.host = type("Host", (), {"state": {"midi": {"devices": {"default": {"online": True, "notes": {"10": {"36": 1}}}}}}})()
+    out = p.stream_deck({"type": "midi.pads"}, 3, 3)
+    first = out["faces"][0]
+    assert out["more"] and len(out["faces"]) == 16 and first["fill"] == "on" and [a["down"] for a in first["do"]] == [True, False]
+    assert first["do"][0] == {"do": "midi.hold", "device": "default", "note": 36, "channel": 10, "velocity": 100, "down": True}
+    assert p.stream_deck({"type": "midi.pads", "size": "2x4"}, 4, 2)["faces"][0]["at"] == [0, 1]
+
+
 test_messages()
+test_deck()
 asyncio.run(test_missing())
 asyncio.run(test_no_sound())
 asyncio.run(test_plugin())

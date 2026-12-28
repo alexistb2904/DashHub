@@ -148,6 +148,14 @@ async def main():
     host.set_state("meetings", await plugin.poll())
     assert s() == {"in_call": True, "app": "teams", "mic": True, "camera": None}
 
+    deck = lambda wide, **w: plugin.stream_deck({"type": "meetings.controls", **w}, wide, 1)["faces"]  # noqa: E731
+    host.set_state("meetings", {"in_call": True, "app": "teams", "mic": True, "camera": True})
+    assert deck(1)[0]["do"] == [{"do": "meetings.mute", "app": "auto"}] and deck(1)[0]["hold"] == [{"do": "meetings.leave", "app": "auto"}]
+    assert [f["icon"] for f in deck(4)] == ["mic", "webcam", "user", "phone-off"] and deck(4)[1]["fill"] == "on"
+    assert [f["icon"] for f in deck(3, app="meet")] == ["mic", "webcam", "user"] and "hold" not in deck(2, app="meet")[0]
+    host.set_state("meetings", {"in_call": False, "app": None, "mic": False, "camera": False})
+    assert deck(4)[3]["off"] and not deck(4)[3]["do"] and "hold" not in deck(1)[0]
+
     assert set(plugin.declared("action")) == {"mute", "camera", "hand", "leave"}
     assert set(mt.Meetings.widgets[0]["may"]) == {f"meetings.{a}" for a in plugin.declared("action")}
 

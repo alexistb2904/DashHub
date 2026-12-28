@@ -125,6 +125,12 @@ async def check_plugin():
     await plugin.pause()
     assert engine.told[-2:] == [("pause", True), ("pause", False)]
 
+    host.settings = {"port": 1}
+    keys = plugin.stream_deck({"type": "wallpaperengine.library", "monitor": "left"}, 3, 2)
+    assert [f["do"][0]["wallpaper"] for f in keys["faces"]] == ["3333", "2222", "1111"] and keys["more"] and keys["faces"][0]["do"][0]["monitor"] == "left"
+    current = plugin.stream_deck({"type": "wallpaperengine.current", "tap": "random"}, 1, 1)["faces"]
+    assert current[0]["do"] == [{"do": "wallpaperengine.random", "monitor": ""}]
+
     await plugin.set("1111")
     await plugin.poll()
     engine.quiet = True

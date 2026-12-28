@@ -160,6 +160,12 @@ async def main():
     await plugin.configure()
     assert plugin.status() == "Offline: Gone"
 
+    plugin.host.state = {"gameservers": {"servers": [{"id": "a", "name": "Survival", "up": True, "players": 3, "max": 20},
+                                                     {"id": "b", "name": "Gone", "up": False, "players": None, "max": None}]}}
+    head, up, down = plugin.stream_deck({}, 3, 1)["faces"]
+    assert (head["text"], head["foot"], up["text"], up["foot"]) == ("3", "1/2", "3", "/ 20") and head["fill"] == down["fill"] != up.get("fill")
+    assert plugin.stream_deck({"server": "a"}, 1, 1)["faces"][0]["do"] == [{"do": "gameservers.check"}]
+
     mc.close()
     transport.close()
     await plugin.stop()

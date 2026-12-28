@@ -114,4 +114,4 @@ class Notes(Plugin):
         if w.get("show") == "note":
             return {"faces": keyart.say(notes["note"], wide * high)} if notes["note"] else keyart.away("note")
         return {"faces": [{"t": "words", "text": i["text"], "icon": "check" if i["done"] else None, "off": i["done"],
-                           "do": [{"do": "notes.toggle", "list": w.get("list") or "", "item": i["id"]}]} for i in notes["items"][:wide * high]]}
+                           "do": [{"do": "notes.toggle", "list": w.get("list") or "", "item": i["id"]}]} for i in notes["items"][:60]], "more": True}

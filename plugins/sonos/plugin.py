@@ -5,11 +5,12 @@ import re
 import socket
 import sys
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, control, field, player, read_capped, slider
 from dashhub.interfaces import interface_of, networks, refresh_allowed
 
@@ -182,6 +183,7 @@ class Sonos(Plugin):
         button("sonos.play_or_pause_sonos", "play", "sonos.command", icon_on="pause", command="play_pause", room=""),
         slider("sonos.volume", "speaker", "sonos.volume"),
     ]
+    stream_deck_support = {"sonos.player": "keys", "sonos.rooms": "keys"}
 
     async def start(self):
         self.problem = "looking"
@@ -286,6 +288,34 @@ class Sonos(Plugin):
                       "playing": any(g["playing"] for g in self.groups.values()), "count": len(self.rooms)})
         self.publish({k: {x: v for x, v in r.items() if x != "address"} for k, r in self.rooms.items()}, part="rooms")
         self.publish({k: {x: v for x, v in g.items() if x != "image"} for k, g in self.groups.items()}, part="groups")
+
+    def stream_deck(self, w, wide, high):
+        rooms, groups = self.host.state.get("sonos_rooms") or {}, self.host.state.get("sonos_groups") or {}
+        if w.get("type") == "sonos.rooms":
+            picked = [str(x.get("value") if isinstance(x, dict) else x) for x in w.get("rooms") or []]
+            faces = []
+            for k in sorted((k for k in picked or rooms if k in rooms), key=lambda k: rooms[k]["name"]):
+                r, has = rooms[k], bool((groups.get(rooms[k]["group"]) or {}).get("has"))
+                face = {"t": "icon", "icon": ("pause" if r["playing"] else "play") if has else "speaker", "foot": r["name"],
+                        "do": [{"do": "sonos.command", "room": k, "command": "play_pause"}] if has else None}
+                if r.get("volume") is not None:
+                    level = keyart.part(r["volume"])
+                    face.update(t="ring", ratio=level, off=bool(r.get("muted")),
+                                slide={"at": level, "do": {"do": "sonos.set_volume", "room": k}, "key": "percent", "most": 100})
+                faces.append(face)
+            return {"faces": faces, "more": True} if faces else keyart.away("speaker")
+        room = w["room"] if w.get("room") in rooms else next((k for k, r in rooms.items() if r["coordinator"] and r["playing"]), None) or \
+            next((k for k, r in rooms.items() if r["coordinator"]), None)
+        group = rooms[room]["group"] if room else ""
+        m = groups.get(group) or {}
+        url = f"http://127.0.0.1:{self.host.settings['port']}/p/sonos/art?group={quote(group, safe='')}&k={quote(m.get('key') or '', safe='')}" if m.get("art") else ""
+        if not m.get("has"):
+            return keyart.away("speaker")
+
+        def go(command, icon):
+            return {"t": "icon", "icon": icon, "do": [{"do": "sonos.command", "room": w.get("room") or "", "command": command}]}
+
+        return keyart.player(w, wide, high, m, keyart.image(url), "speaker", go("play_pause", "pause" if m.get("playing") else "play"), go("previous", "prev"), go("next", "next"))
 
     def routes(self):
         return [("GET", "rooms", self._rooms_route), ("GET", "art", self._art), ("GET", "detected", self._detected)]

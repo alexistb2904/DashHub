@@ -1547,6 +1547,28 @@ async def test_paused_game_lets_go(memory):
         shm_.view = real
 
 
+def test_keys():
+    state = {"simracing": {"on": True, "pit": None, "flag": "yellow", "sectors": 3, "unit": "kmh", "pressure": "psi", "temp": "c"},
+             "simracing_live": {"gear": "4", "speed": 212, "rpm": 6000}, "simracing_car": {"max_rpm": 8000},
+             "simracing_fuel": {"laps": 1.5, "level": 4.0, "unit": "L"}, "simracing_laps": [[1, 92.366, 1], [2, 91.0, 0]],
+             "simracing_sectors": {"now": [{"time": 30.5, "mark": "best"}], "last": [{"time": 31, "mark": "own"}] * 3},
+             "simracing_tyres": {"cold": 70, "hot": 100, "wheels": [{"temp": t, "pressure": 26.5} for t in (60, 80, 110, 80)]}}
+    fake = type("Fake", (), {"host": type("Host", (), {"state": state}), "t": lambda self, key, **_: key})()
+
+    def shown(kind, wide=2, high=2, **w):
+        return mod.SimRacing.stream_deck(fake, {"type": f"simracing.{kind}", **w}, wide, high)["faces"]
+
+    assert shown("dash")[0]["text"] == "4" and shown("dash")[0]["bar"] == 0.75 and shown("dash", 1, 1)[0]["foot"] == "212 simracing.kmh"
+    assert len({f["fill"] for f in shown("flag")}) == 1
+    assert shown("fuel", 1, 1)[0]["text"] == "1.5" and shown("fuel", 1, 1)[0]["foot"] == "4.0 L" and shown("fuel", 1, 1)[0]["fill"]
+    assert [f["text"] for f in shown("laps")] == ["1:31.000", "1:32.366"]
+    assert [f["off"] for f in shown("sectors", 3, 1)] == [False, True, True] and shown("sectors", 1, 1)[0]["text"] == "30.500"
+    assert [f["at"] for f in shown("tyres")] == [[0, 0], [1, 0], [0, 1], [1, 1]] and shown("tyres", 1, 1)[0]["text"] == "110°"
+    assert len({f["fill"] for f in shown("tyres")}) == 3 and mod.SimRacing.stream_deck(fake, {"type": "simracing.map"}, 2, 2) is None
+    state["simracing"]["on"] = False
+    assert shown("dash")[0]["off"] and shown("laps")[0]["text"] == "1:31.000"
+
+
 memory, MEMORY = FakeMemory(), mod.MEMORY
 test_model()
 test_session()
@@ -1558,6 +1580,7 @@ test_forza()
 test_dirt()
 test_beamng()
 test_demo()
+test_keys()
 if sys.platform == "win32":
     test_real_memory()
 assetto.shm = iracing.shm = evo.shm = lmu.shm = madness.shm = raceroom.shm = memory

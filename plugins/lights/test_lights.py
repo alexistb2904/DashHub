@@ -505,5 +505,14 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = lights.Lights(__import__("types").SimpleNamespace(state={"lights": {"names": {"d": "Desk"}, "on": {"d": True}, "brightness": {"d": 0.4}, "looks": {"d": ["#ff0000"]},
+                                                  "colors": {"d": True}, "playing": {"d": {}}}}, settings={"port": 1}), HERE)
+    one = plugin.stream_deck({"type": "lights.light", "light": "d"}, 2, 1)
+    assert one["more"] and one["faces"][0]["slide"]["at"] == 0.4 and one["faces"][0]["fill"] == "#ff0000" and one["faces"][1]["do"][0]["do"] == "lights.color"
+    listed = plugin.stream_deck({"type": "lights.list"}, 1, 1)
+    assert listed["more"] and listed["faces"][0]["do"] == [{"do": "lights.light", "light": "d", "mode": "toggle"}]
+
+check_deck()
 asyncio.run(main())
 print("lights: ok")

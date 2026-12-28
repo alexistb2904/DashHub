@@ -611,7 +611,7 @@ class GoogleHome(Plugin):
             command = "close" if known["open"] else "open"
         elif command == "toggle":
             command = "off" if known.get("on") else "on"
-        value = str(value or "").strip()
+        value = "" if value is None else str(value).strip()
         if command == "level":
             if not re.fullmatch(r"\d+(\.\d+)?", value):
                 raise ValueError(self.t("googlehome.write_a_level"))
@@ -1049,6 +1049,8 @@ class GoogleHome(Plugin):
             return None
         ready = kind in ("player", "speakers", "assistant") or (self.host.state.get("googlehome") or {}).get("signed_in") or self._part("casts")
         out = getattr(self, f"_deck_{kind}")(w, wide, high) if ready else None
+        if out and kind in ("speakers", "room", "home", "lights", "covers", "scenes"):
+            return {"faces": out, "more": True}
         return out if isinstance(out, dict) else {"faces": out} if out else keyart.away(DECK_AWAY[kind])
 
     def _part(self, name):
@@ -1083,8 +1085,12 @@ class GoogleHome(Plugin):
         d, kind = self._known(spec), spec.get("kind") or "light"
         flip = {"lock": "unlock" if d.get("locked") else "lock", "blind": "close" if d.get("open") else "open", "garage": "close" if d.get("open") else "open",
                 "vacuum": "dock" if d.get("running") else "start", "scene": "activate"}.get(kind, "off" if lit(d) else "on")
-        return {"t": "icon", "icon": spec.get("icon") or DECK_ICONS.get(kind, "lightbulb"), "foot": foot or spec["name"],
+        face = {"t": "icon", "icon": spec.get("icon") or DECK_ICONS.get(kind, "lightbulb"), "foot": foot or spec["name"],
                 "fill": "on" if lit(d) and kind != "scene" else None, "do": self._say(spec, flip)}
+        if kind in ("light", "fan", "blind") and spec.get("dim") is not False:
+            face["slide"] = {"at": keyart.part(keyart.number(d.get("level", 100)) / 100) if lit(d) else 0,
+                             "do": {"do": "googlehome.device", "device": spec["name"], "command": "level"}, "key": "value", "most": 100}
+        return face
 
     def _cast_faces(self, uid, c):
         has, playing, skip = bool(c.get("has")), bool(c.get("playing")), bool(c.get("can_skip"))
@@ -1117,7 +1123,9 @@ class GoogleHome(Plugin):
                      key=lambda uid: (not casts[uid].get("playing"), str(casts[uid].get("name") or "").lower()))
         return [{"t": "ring", "ratio": keyart.part(keyart.number(c.get("volume"))), "foot": c.get("name") or "", "off": bool(c.get("muted")) or c.get("online") is False,
                  "icon": ("pause" if c.get("playing") else "play") if c.get("has") else "volume-off" if c.get("muted") else CAST_ICONS.get(c.get("kind"), "speaker"),
-                 "do": self._media(uid, "toggle") if c.get("has") else None} for uid, c in ((uid, casts[uid]) for uid in ids)]
+                 "do": self._media(uid, "toggle") if c.get("has") else None,
+                 "slide": {"at": keyart.part(keyart.number(c.get("volume"))), "do": {"do": "googlehome.set_volume", "device": uid}, "key": "percent", "most": 100}}
+                for uid, c in ((uid, casts[uid]) for uid in ids)]
 
     def _deck_device(self, w, wide, high, spec=None):
         spec = spec or self._declared(w)

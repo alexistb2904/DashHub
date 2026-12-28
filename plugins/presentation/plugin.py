@@ -1,7 +1,9 @@
 import asyncio
+import math
 import sys
 import time
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field
 from dashhub.builtin.inputs import winput
 
@@ -136,6 +138,30 @@ class Presentation(Plugin):
         button("presentation.black_short", "eye-off", "presentation.black"),
         button("presentation.timer_short", "timer", "presentation.timer", minutes=20),
     ]
+
+    stream_deck_support = {"presentation.remote": "keys"}
+
+    def stream_deck(self, w, wide, high):
+        p = self.host.state.get(self.id)
+        if not p:
+            return keyart.away("monitor")
+        keys, timer, minutes = wide * high, p.get("timer") or {}, w.get("minutes") or 20
+
+        def does(name, **params):
+            return [{"do": f"presentation.{name}", **params}]
+
+        ahead = {"t": "icon", "icon": "next", "foot": f"{p['slide']}/{p['slides']}" if p.get("slide") else "", "do": does("next")}
+        black = [{"t": "icon", "icon": "eye-off", "fill": "on" if p.get("black") else None, "do": does("black")}] if p.get("can_black") else []
+        if black and keys < 3:
+            ahead["hold"] = black[0]["do"]
+        if keys == 1:
+            return {"faces": [{**ahead, "double": does("previous")}]}
+        left = timer["ends"] / 1000 - time.time() if timer.get("ends") else timer.get("left")
+        left = keyart.number(minutes) * 60 if left is None else max(left, 0)
+        clock = keyart.big(keyart.span(math.ceil(left)), icon="timer", alert=bool(timer.get("over")), do=does("timer", minutes=minutes))
+        if timer.get("total"):
+            clock["hold"] = does("stop_timer")
+        return {"faces": [{"t": "icon", "icon": "prev", "do": does("previous")}, ahead, *black, clock][:keys]}
 
     async def start(self):
         self.black, self.show, self.ends, self.left, self.total, self.alarm = False, None, None, None, None, None

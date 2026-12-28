@@ -146,6 +146,13 @@ async def main():
     else:
         print("proxmox: openssl missing, certificate check skipped")
 
+    plugin.host.state = {"proxmox": {"running": 1, "total": 2, "guests": [{"id": "100", "name": "web", "status": "running", "cpu": 12.4},
+                                                                      {"id": "101", "name": "db", "status": "stopped", "cpu": None}]}}
+    on, off = plugin.stream_deck({}, 2, 1)["faces"]
+    assert on["text"] == "12 %" and on["confirm"] == "power" and on["do"] == [{"do": "proxmox.power", "guest": "100", "what": "shutdown"}]
+    assert off["do"] == [{"do": "proxmox.power", "guest": "101", "what": "start"}] and "confirm" not in off
+    assert plugin.stream_deck({}, 1, 1)["faces"][0]["text"] == "1/2" and "do" not in plugin.stream_deck({}, 1, 1)["faces"][0]
+
     await runner.cleanup()
     await host.http.close()
 

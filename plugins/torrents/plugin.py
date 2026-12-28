@@ -630,7 +630,7 @@ class Torrents(Plugin):
         faces = [{"t": "ring", "ratio": s["percent"] / 100, "text": f"{s['percent']} %" if s["total"] else "0", "foot": f"{mb} MB/s"},
                  {"t": "icon", "icon": "play" if s["paused"] else "pause", "do": [{"do": "torrents.pause"}], "off": not s["total"]},
                  {"t": "icon", "icon": "walk", "fill": "on" if s["slow"] else None, "do": [{"do": "torrents.slow"}]}]
-        for r in (self.host.state.get("torrents_list") or [])[:max(0, wide * high - 3)]:
+        for r in (self.host.state.get("torrents_list") or [])[:60]:
             faces.append({"t": "ring", "ratio": r["percent"] / 100, "text": str(r["percent"]), "foot": r["name"][:24], "off": r["state"] == "paused",
                           "alert": r["state"] in ("error", "missing"), "do": [{"do": "torrents.pause", "torrent": r["id"]}]})
-        return {"faces": faces[:wide * high]}
+        return {"faces": faces, "more": True}

@@ -133,7 +133,7 @@ class Websites(Plugin):
         rows = [x for x in sites if x["up"] is False or x["failing"]] if w.get("only_down") else sites
         if len(sites) == 1:
             return {"faces": [face(sites[0])]}
-        return {"faces": [head, *map(face, rows)][:wide * high]}
+        return {"faces": [head, *map(face, rows[:60])], "more": True}
 
     async def start(self):
         self.lock = asyncio.Lock()

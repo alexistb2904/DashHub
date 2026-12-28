@@ -345,8 +345,8 @@ async def main():
     assert (await body(plugin.live_route(Req(light=SHELF))))["colors"] is None and (await body(plugin.live_route(Req(light="x"))))["colors"] is None
 
     deck = plugin.stream_deck({"type": "wled.strip", "light": DESK}, 3, 1)["faces"]
-    assert deck[0]["do"][0]["do"] == "wled.power" and deck[1]["do"][0] == {"do": "wled.preset", "light": DESK, "preset": "4"} and len(deck) == 3
-    assert len(plugin.stream_deck({"type": "wled.lights"}, 1, 1)["faces"]) == 1
+    assert deck[0]["do"][0]["do"] == "wled.power" and deck[1]["do"][0] == {"do": "wled.preset", "light": DESK, "preset": "4"} and len(deck) >= 3
+    assert plugin.stream_deck({"type": "wled.lights"}, 1, 1)["more"]
 
     # A name that tries to break out is cut, not trusted.
     desk.info["name"] = "x" * 500 + "\n"
@@ -412,5 +412,11 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = wled.Wled(__import__("types").SimpleNamespace(state={"wled": {"lights": {"a": {"name": "A", "on": True, "brightness": 0.5}, "b": {"name": "B", "on": False, "brightness": 0.5}}}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({"type": "wled.lights"}, 1, 1)
+    assert deck["more"] and [f["slide"]["at"] for f in deck["faces"]] == [0.5, 0] and deck["faces"][0]["slide"]["do"] == {"do": "wled.set_brightness", "light": "a"}
+
+check_deck()
 asyncio.run(main())
 print("wled: ok")

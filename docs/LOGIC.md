@@ -24,7 +24,7 @@ This document describes how `data/deck.json` records what a button does, and wha
 
 The Hub sends `POST /api/press/<widget>?gesture=tap|hold|double` (`?hold=1` is still understood).
 
-`confirm`, `holdConfirm` and `doubleConfirm` set what each gesture asks before it runs: `none` (the default), `tap` (a Run or Cancel dialog on the screen) or `pin` (the deck's PIN code, typed on a keypad). A gesture with no actions of its own runs the tap's, and asks what the tap asks. The PIN code is checked by the PC: without the right code in the body (`{"pin": "1234"}`), the press runs nothing and answers `"pin": "ask"`, `"wrong"`, `"locked"` (5 wrong codes block every PIN button for a minute) or `"unset"` (no PIN code chosen yet, in Settings > General). The code is kept hashed in `data/pin.json`, never in the deck. Automations never ask for it. A Stream Deck key can't type a code, so its PIN gestures don't run.
+`confirm`, `holdConfirm` and `doubleConfirm` set what each gesture asks before it runs: `none` (the default), `tap` (a Run or Cancel dialog on the screen) or `pin` (the deck's PIN code, typed on a keypad). A gesture with no actions of its own runs the tap's, and asks what the tap asks. The PIN code is checked by the PC: without the right code in the body (`{"pin": "1234"}`), the press runs nothing and answers `"pin": "ask"`, `"wrong"`, `"locked"` (5 wrong codes block every PIN button for a minute) or `"unset"` (no PIN code chosen yet, in Settings > General). The code is kept hashed in `data/pin.json`, never in the deck. Automations never ask for it. On a Stream Deck, `tap` turns the key into "Press again" for four seconds, and a second press runs it. A key can't type a code, so its PIN gestures don't run.
 
 ## Conditions
 

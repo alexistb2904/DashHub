@@ -20,11 +20,10 @@ import {
 	linkInfo,
 	machineFor,
 	pageIndex,
+	platformOf,
 	plugins,
 	practicing,
-	readings,
 	say,
-	scoped,
 	type Field,
 	type LinkInfo,
 	type Page,
@@ -114,7 +113,7 @@ import {
 } from "./model";
 import { Profiles } from "./Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./Settings";
-import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
+import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, blankKey, KeyPanel, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
 import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./Desktop";
 import { inPixels, inside } from "../deck/desktop";
 import { viewOf } from "../deck/layout";
@@ -530,10 +529,11 @@ function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 						<div class="sd-keys" style={{ "--cols": page.cols, "--rows": page.rows }} aria-hidden="true">
 							{Array.from({ length: page.cols * page.rows }, (_, i) => {
 								const dial = i - (dialTop(page) / 2) * page.cols;
-								return <i key={i} class={dial < 0 ? "" : dial < (deck.value!.streamdeck?.dials ?? 0) ? "sd-under" : "sd-off"} />;
+								return <i key={i} class={dial < 0 ? "" : dial < (deck.value!.streamdeck?.dials ?? 0) ? "sd-under" : "sd-off"} style={dial < 0 ? blankKey(i) : undefined} />;
 							})}
 						</div>
 						{tiles}
+						<KeyPanel page={page} />
 					</div>
 				) : (
 					<div
@@ -737,12 +737,12 @@ function StackChildren({ page, stack }: { page: Page; stack: Widget }) {
 function fieldsOf(w: Widget, keys = false): Field[] {
 	return [
 		...(allWidgets().find((m) => m.type === w.type)?.fields ?? []),
-		...(w.type === "text" ? [] : [TEXT_SIZE]),
-		TEXT_FIT,
+		...(w.type === "text" || (keys && w.type !== "button") ? [] : [TEXT_SIZE]),
+		...(keys ? [] : [TEXT_FIT]),
 		BACKGROUND,
-		...(keys ? [] : TILE_STYLE),
-		...(keys ? [] : INK),
-		...(["gallery", "video", "web", "html"].includes(w.type) || keys ? [] : BACKGROUND_PHOTO),
+		...TILE_STYLE,
+		...INK,
+		...(["gallery", "video", "web", "html"].includes(w.type) ? [] : BACKGROUND_PHOTO),
 	];
 }
 
@@ -848,7 +848,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 		</Section>
 	);
 	const needsSetup = owner && (!owner.enabled || (!extKeys.length && missingFields(owner, w.type).length > 0));
-	const cpuSetup = cpuTemperatureSetup(w, scoped(readings(), w.machine || page.machine).system?.platform);
+	const cpuSetup = cpuTemperatureSetup(w, platformOf(w.machine || page.machine));
 	const actionId = w.actions?.[0]?.do;
 	const groups: [string, Field[]][] = [
 		[t("editor.content"), fields.filter((f) => !APPEARANCE.has(f.key) && !BEHAVIOUR.has(f.key))],

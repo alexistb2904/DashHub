@@ -5,6 +5,7 @@ import time
 import aiohttp
 from aiohttp import web
 
+from dashhub import i18n, keyart
 from dashhub.api import Plugin, field, preset
 
 COINGECKO = "https://api.coingecko.com/api/v3"
@@ -56,6 +57,7 @@ class Markets(Plugin):
     scope = "network"
     on_demand = True
     interval = 60
+    stream_deck_support = {"markets.watch": "simple"}
     settings = [
         field("currency", "markets.currency", kind="select", default="usd", choices=[[c, c.upper()] for c in CURRENCIES], quick=True,
               help="markets.currency_help"),
@@ -175,6 +177,26 @@ class Markets(Plugin):
                 "price": number(q.get("close")), "change": number(q.get("percent_change")), "currency": str(q.get("currency") or "").upper(),
                 "chart": chart, "open": bool(q.get("is_market_open")), "updated": now}
         return None if any(self.assets.get(parse(f"stock:{s}")[2], {}).get("open") for s in symbols) else CLOSED_EVERY
+
+    def stream_deck(self, w, wide, high):
+        assets = {a["value"]: a for a in ((self.host.state.get("markets") or {}).get("assets") or {}).values()}
+
+        def face(value):
+            a = assets.get(value)
+            if not a or a["price"] is None:
+                return keyart.big("…", value.partition(":")[2].upper(), off=True)
+            price, change = a["price"], a["change"]
+            if abs(price) >= 1:
+                text = keyart.fmt(round(price) if abs(price) >= 1000 else price, "full")
+            else:
+                text = f"{price:.4g}".replace(".", "," if i18n.current() in keyart.COMMA else ".")
+            if change is None:
+                return keyart.big(text, a["symbol"])
+            return keyart.big(text, a["symbol"], foot=f"{'+' if change >= 0 else ''}{keyart.fmt(change, 'percent')}", tone="up" if change >= 0 else "down")
+
+        picks = [str((p.get("value") if isinstance(p, dict) else p) or "") for p in w.get("assets") or []]
+        faces = [face(value) for value in picks if value]
+        return {"faces": faces, "more": True} if faces else keyart.away("coin")
 
     def routes(self):
         return [("GET", "search", self._search)]

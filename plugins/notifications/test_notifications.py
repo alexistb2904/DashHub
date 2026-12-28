@@ -186,5 +186,11 @@ async def main():
         assert mac_host.notify_sink is None
 
 
+def check_deck():
+    plugin = mod.Notifications(__import__("types").SimpleNamespace(state={"notifications": {"list": [{"id": n, "title": "x"} for n in range(5)]}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 5
+
+check_deck()
 asyncio.run(main())
 print("notifications: ok")

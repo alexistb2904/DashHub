@@ -15,7 +15,7 @@ from aiohttp import web
 from dashhub import tiles
 from dashhub.api import Plugin, field, preset
 
-from . import parts
+from . import keys, parts
 from .model import clean, rev_lights
 from .session import Session, field as standings
 from .track import Track, dead_reckoning, learn, reduce
@@ -112,6 +112,7 @@ def slot(n, designs):
 
 
 class SimRacing(Plugin):
+    stream_deck_support = dict.fromkeys((f"simracing.{kind}" for kind in keys.KINDS), "simple")
     id = "simracing"
     keywords = ["F1", "Assetto Corsa", "iRacing", "Forza Horizon", "Forza Motorsport", "Assetto Corsa Competizione", "Le Mans Ultimate", "BeamNG.drive", "Assetto Corsa EVO", "Assetto Corsa Rally", "Automobilista 2", "RaceRoom", "DiRT Rally 2.0", "Project CARS 2"]
     name = "simracing.name"
@@ -186,6 +187,9 @@ class SimRacing(Plugin):
         preset("simracing.position", "trophy", "value", label="simracing.position", icon="trophy", text="{simracing.position}"),
         preset("simracing.laps_of_fuel", "drop", "value", label="simracing.laps_of_fuel", icon="drop", text="{simracing_fuel.laps}"),
     ]
+
+    def stream_deck(self, w, wide, high):
+        return keys.faces(self, w, wide, high)
 
     async def start(self):
         self.udp = [getattr(importlib.import_module(f".{module}", __package__), name)() for module, name in UDP]

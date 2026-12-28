@@ -1615,6 +1615,8 @@ class HomeAssistant(Plugin):
         if kind != "activity" and not (state.get("homeassistant") or {}).get("connected"):
             return keyart.away(DECK_ICONS[kind])
         out = view(w, Records(state), wide * high, wide, high)
+        if out and kind in ("room", "home", "lights", "covers", "scenes", "todo"):
+            return {"faces": out, "more": True}
         return out if isinstance(out, dict) else {"faces": out} if out else keyart.away(DECK_ICONS[kind])
 
     def _deck_text(self, entity_id, e):
@@ -1652,8 +1654,18 @@ class HomeAssistant(Plugin):
         text, icon, name = self._deck_text(entity_id, e), w.get("icon") or e.get("icon") or "home", name or e.get("name") or entity_id
         alert = alert_of(entity_id, e) not in (None, "motion", "offline")
         face = {"t": "big", "text": text, "icon": icon, "foot": name} if text else {"t": "icon", "icon": icon, "foot": name}
-        return {**face, "off": e.get("state") == "unavailable", "do": self._deck_press(w, entity_id, e),
+        face = {**face, "off": e.get("state") == "unavailable", "do": self._deck_press(w, entity_id, e),
                 "fill": keyart.ALERT if alert else "on" if e.get("on") and not entity_id.startswith("sensor.") else None}
+        slide = self._deck_slide(w, entity_id, e)
+        return {**face, "slide": slide} if slide else face
+
+    def _deck_slide(self, w, entity_id, e):
+        domain, level = entity_id.split(".", 1)[0], e.get("level")
+        able = e.get("dim") if domain == "light" else domain in ("fan", "cover", "valve", "media_player") and level is not None
+        if not able or e.get("fixed") or w.get("tap") == "none" or e.get("state") == "unavailable":
+            return None
+        at = keyart.part(level or 0) if e.get("on") or domain not in ("light", "fan") else 0
+        return {"at": at, "do": {"do": "homeassistant.set_level", "entity": entity_id}, "key": "percent", "most": 100}
 
     def _deck_command(self, entity_id, command, icon, **more):
         return {"t": "icon", "icon": icon, "do": [{"do": "homeassistant.command", "entity": entity_id, "command": command}], **more}
@@ -1823,6 +1835,8 @@ class HomeAssistant(Plugin):
         level, muted = e.get("level"), e.get("muted")
         volume = {"t": "big" if level is not None else "icon", "text": str(round((level or 0) * 100)), "icon": "volume-off" if muted else "volume",
                   "fill": "on" if muted else None, "do": self._deck_command(eid, "mute", "")["do"] if e.get("mute") is not False else None}
+        slide = self._deck_slide(w, eid, e)
+        volume.update({"slide": slide} if slide else {})
         skip = [self._deck_command(eid, "previous", "prev"), play, self._deck_command(eid, "next", "next")] if e.get("skip") is not False else [play]
         power = {"t": "icon", "icon": "power", "fill": "on" if e.get("on") else None,
                  "do": [{"do": "homeassistant.entity", "entity": eid, "mode": "on" if e.get("state") == "off" else "off"}]}

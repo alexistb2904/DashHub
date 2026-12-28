@@ -994,13 +994,15 @@ class Wled(Plugin):
 
         def face(key, icon="lightbulb"):
             s = lights[key]
+            level = keyart.part(s.get("brightness") or 0) if s["on"] else 0
             return {"t": "icon", "icon": icon, "foot": s["name"], "fill": (s.get("look") or [None])[0] if s["on"] else None, "off": not s["on"],
-                    "do": [{"do": "wled.power", "light": key, "mode": "toggle"}]}
+                    "do": [{"do": "wled.power", "light": key, "mode": "toggle"}],
+                    "slide": {"at": level, "do": {"do": "wled.set_brightness", "light": key}, "key": "percent", "most": 100}}
 
         if w.get("type") == "wled.lights":
             picked = [str(x.get("value") if isinstance(x, dict) else x) for x in w.get("lights") or []]
-            return {"faces": [face(k) for k in (picked or lights) if k in lights][:wide * high]}
+            return {"faces": [face(k) for k in (picked or lights) if k in lights], "more": True}
         key = w.get("light") if w.get("light") in lights else next(iter(lights))
         scenes = (self.host.state.get("wled_presets") or {}).get(key) or []
         return {"faces": [face(key), *({"t": "words", "text": p["name"], "fill": (p["look"] or [None])[0],
-                                        "do": [{"do": "wled.preset", "light": key, "preset": p["id"]}]} for p in scenes[:wide * high - 1])]}
+                                        "do": [{"do": "wled.preset", "light": key, "preset": p["id"]}]} for p in scenes)], "more": True}

@@ -264,5 +264,14 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = sonos.Sonos(__import__("types").SimpleNamespace(state={"sonos_rooms": {"a": {"name": "Den", "group": "a", "coordinator": True, "playing": True, "volume": 0.3, "muted": False}},
+                                                      "sonos_groups": {"a": {"has": True, "title": "Song", "playing": True, "art": True, "key": "k"}}}, settings={"port": 1}), HERE)
+    key = plugin.stream_deck({"type": "sonos.player"}, 1, 1)["faces"][0]
+    assert key["double"][0]["command"] == "next" and key["hold"][0]["command"] == "previous" and key["over"] == "pause"
+    rooms = plugin.stream_deck({"type": "sonos.rooms"}, 2, 1)
+    assert rooms["more"] and rooms["faces"][0]["slide"]["do"] == {"do": "sonos.set_volume", "room": "a"} and rooms["faces"][0]["do"][0]["command"] == "play_pause"
+
+check_deck()
 asyncio.run(main())
 print("sonos: ok")

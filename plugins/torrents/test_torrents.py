@@ -379,7 +379,7 @@ async def check_routes(base, port, host):
     assert faces == plugin.stream_deck({}, 3, 2)["faces"] and plugin.stream_deck({}, 1, 1)
     await again(plugin)
     faces = plugin.stream_deck({}, 3, 2)["faces"]
-    assert faces[0]["text"] == "50 %" and faces[3]["do"] == [{"do": "torrents.pause", "torrent": A}] and len(plugin.stream_deck({}, 1, 1)["faces"]) == 1
+    assert faces[0]["text"] == "50 %" and faces[3]["do"] == [{"do": "torrents.pause", "torrent": A}] and plugin.stream_deck({}, 1, 1)["more"]
     await plugin.stop()
 
 

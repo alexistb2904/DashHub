@@ -148,4 +148,4 @@ class Habits(Plugin):
         if keys == 1:
             return {"faces": [ring]}
         return {"faces": [ring] + [{"t": "words", "text": x["label"], "top": str(x["streak"]), "icon": "fire", "fill": "on" if x["done"] else None,
-                                    "do": tick(x)} for x in items[:keys - 1]]}
+                                    "do": tick(x)} for x in items[:60]], "more": True}

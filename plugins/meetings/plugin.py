@@ -4,7 +4,7 @@ import shutil
 import subprocess
 import sys
 
-from dashhub import focus
+from dashhub import focus, keyart
 from dashhub.api import Plugin, action, button, field
 from dashhub.builtin.inputs import winput
 from dashhub.pc import sensors
@@ -133,6 +133,25 @@ class Meetings(Plugin):
         button("meetings.hand_short", "user", "meetings.hand", app="auto"),
         button("meetings.leave_short", "phone-off", "meetings.leave", app="auto"),
     ]
+
+    stream_deck_support = {"meetings.controls": "keys"}
+
+    def stream_deck(self, w, wide, high):
+        m = self.host.state.get(self.id)
+        if not m:
+            return keyart.away("webcam")
+        app, keys, call = w.get("app") or "auto", wide * high, bool(m.get("in_call"))
+        # Google Meet has no shortcut to leave.
+        can_leave = (m.get("app") if app == "auto" else app) != "meet"
+
+        def key(icon, name, on=False, off=False):
+            return {"t": "icon", "icon": icon, "off": off, "fill": "on" if on else None, "do": None if off else [{"do": f"meetings.{name}", "app": app}]}
+
+        mic, camera, hand = key("mic", "mute"), key("webcam", "camera", on=bool(m.get("camera"))), key("user", "hand")
+        leave = [key("phone-off", "leave", off=not call)] if can_leave else []
+        if keys < 3 and can_leave and call:
+            mic["hold"] = leave[0]["do"]
+        return {"faces": ([mic, camera, *leave] if keys == 3 and leave else [mic, camera, hand, *leave])[:keys]}
 
     async def start(self):
         self.mic = self.cam = None

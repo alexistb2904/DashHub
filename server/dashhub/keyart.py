@@ -4,29 +4,31 @@ import math
 import re
 import time
 from collections import deque
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from . import deck, i18n, logic
+from . import deck, fonts, i18n, keytheme, logic, photos
 from .paths import ICONS, read_json
 
 SUPPORT = {"button": "full", "dial": "full", "timer": "timer", "pomodoro": "timer", "slider": "slider",
            **dict.fromkeys(("clock", "worldclock", "value", "text", "gauge", "goal", "rings", "graph", "stat", "linechart", "barchart", "piechart",
                             "ranking", "funnel", "heatmap"), "simple")}
-SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lobby": "keys", "discord.soundboard": "keys", "soundboard.board": "keys",
+SUPPORT.update({"media.player": "keys", "discord.controls": "keys", "discord.lobby": "keys", "discord.soundboard": "keys", "soundboard.board": "keys", "discord.mixer": "keys",
                 "discord.voice": "simple", "discord.channel": "simple", "media.lyrics": "lyrics"})
 CARD_ICONS, CARD_NAMES = {"web": "globe", "html": "window"}, {"web": "Web", "html": "HTML"}
 
 SS = 3
-GROUND, TILE, TRACK, ACCENT, ALERT, LIVE = "#000000", "#1f1e25", "#3a3842", "#86393f", "#c0392b", "#5fd38d"
+TILE, ALERT, LIVE = "#1f1e25", "#c0392b", "#5fd38d"
 LATIN = ("seguisb.ttf", "segoeui.ttf", "SFNS.ttf", "Helvetica.ttc", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf", "NotoSans-Regular.ttf")
 WIDE = ("msyh.ttc", "YuGothM.ttc", "malgun.ttf", "PingFang.ttc", "NotoSansCJK-Regular.ttc")
 SERIES = ("#5aa9e6", "#f2c14e", "#7bd389", "#c58af9", "#f28482")
 COMMA = {"fr", "de", "es", "it", "pt", "nl", "pl", "ru", "uk", "tr", "id", "nb"}
 MONTH_FIRST = {"en", "ja", "zh", "ko"}
 LABEL_SIZES = {"s": 0.8, "m": 1, "l": 1.3, "xl": 1.7}
+TEXT_SIZES = {"s": 0.85, "m": 1, "l": 1.2, "xl": 1.45}
 ICON_SIZES = {"s": 0.34, "m": 0.46, "l": 0.62}
 
 
@@ -195,14 +197,38 @@ def ink(background, dim=False):
     return ((168, 160, 154) if dim else (240, 235, 231)) if dark else ((70, 66, 64) if dim else (24, 22, 22))
 
 
+FONT = ContextVar("font", default="")
+HEAVIER = {b"SemiBold", b"Semibold Display"}
+
+
+@functools.lru_cache(maxsize=32)
+def _files(family):
+    # The font of a theme: a kind of font, a file it brought, or a family of this computer.
+    if family in keytheme.FACES:
+        return keytheme.FACES[family]
+    own = photos.find(family) or fonts.installed().get(fonts.find(family))
+    return (str(own),) if own else ()
+
+
 @functools.lru_cache(maxsize=128)
-def font(px, wide):
-    for name in (WIDE if wide else LATIN):
+def _font(px, wide, family):
+    for name in (*(() if wide or not family else _files(family)), *(WIDE if wide else LATIN)):
         try:
-            return ImageFont.truetype(name, px)
+            face = ImageFont.truetype(name, px)
         except OSError:
             continue
+        try:
+            weight = next((n for n in face.get_variation_names() if n in ({b"SemiBold Condensed"} if family == "condensed" else HEAVIER)), None)
+            if weight:
+                face.set_variation_by_name(weight)
+        except (OSError, NotImplementedError):
+            pass
+        return face
     return ImageFont.load_default(px)
+
+
+def font(px, wide):
+    return _font(px, wide, FONT.get())
 
 
 def _fit(draw, text, width, px, smallest):
@@ -361,20 +387,26 @@ def _labels(w, rule):
     return out
 
 
+def rule_of(state, w):
+    rules = [r for r in w.get("rules") or [] if isinstance(r, dict)]
+    if w.get("cycle"):
+        at = int(_number((state.get("states") or {}).get(w["id"]))) - 1
+        return rules[at] if 0 <= at < len(rules) else None
+    return next((r for r in rules if (logic.test_all(state, r["conds"], r.get("join")) if r.get("conds")
+                                      else r.get("path") and logic.test(state, r["path"], r.get("op", "true"), r.get("value")))), None)
+
+
 def _button(host, w, wide, high):
+    if armed(w):
+        hold = isinstance(ARMED[w["id"]][0], tuple)
+        return {"kind": "button", "icon": "lock" if hold else w.get("icon"), "size": "s", "fit": "contain", "on": True, "bg": None,
+                "labels": [{"text": i18n.t("core.hold_n_seconds", n=PROOF) if hold else i18n.t("core.press_again"), "pos": "auto", "size": "m", "color": None}]}
     state = host.state
     first = next(iter(w.get("actions") or []), None) or {}
     meta = (host.actions.get(first.get("do")) or ({},))[0]
     active = bool(_lookup(state, meta["active"], _defaults(meta, first))) if meta.get("active") else False
     icon = w.get("iconOn") if active and w.get("iconOn") else w.get("icon")
-    rules = [r for r in w.get("rules") or [] if isinstance(r, dict)]
-    if w.get("cycle"):
-        at = int(_number((state.get("states") or {}).get(w["id"]))) - 1
-        rule = rules[at] if 0 <= at < len(rules) else None
-    else:
-        rule = next((r for r in rules if (logic.test_all(state, r["conds"], r.get("join")) if r.get("conds")
-                                         else r.get("path") and logic.test(state, r["path"], r.get("op", "true"), r.get("value")))), None)
-    background = None
+    rule, background = rule_of(state, w), None
     if rule:
         icon, background = rule.get("icon") or icon, rule.get("color") or None
         if isinstance(rule.get("active"), bool):
@@ -383,11 +415,23 @@ def _button(host, w, wide, high):
         background = w["bgOn"]
     labels = [] if w.get("showLabel") is False else [{"text": logic.render(l["text"], state), "pos": l.get("pos") or "auto",
                                                       "size": l.get("size") or "m", "color": l.get("color")} for l in _labels(w, rule)]
+    lit = {key: w[f"{key}On"] for key in ("textColor", "iconColor") if active and w.get(f"{key}On")}
     return {"kind": "button", "icon": icon, "size": w.get("iconSize") or "m", "fit": w.get("iconFit") or "cover", "on": active, "bg": background or (None if active else w.get("bg")),
-            "labels": [l for l in labels if l["text"]]}
+            "labels": [l for l in labels if l["text"]], "scale": TEXT_SIZES.get(w.get("textSize"), 1), **lit}
 
 
 HELD = {}
+ARMED = {}  # widget id: (what its next press confirms, when it was asked)
+ARM_FOR = 4
+PROOF = 3  # the seconds that holding a key takes to stand for the PIN code
+FAILED = {}  # widget id: (why its last press failed, until when the keys say so)
+SCROLL = {}  # widget id: the part of its list the keys show
+MORE = "more"
+
+
+def armed(w, what=None):
+    asked = ARMED.get(w.get("id"))
+    return bool(asked and time.monotonic() - asked[1] < ARM_FOR and what in (None, asked[0]))
 
 
 def level_of(host, w):
@@ -504,6 +548,20 @@ def timer_actions(host, w, gesture):
     if run["since"] and not run["before"] and w.get("startSound") not in (None, "", "none"):
         actions.append({"do": "sound.play", "speaker": w.get("soundWhere") or "screens", "sound": w["startSound"]})
     return actions
+
+
+def settable(host, w):
+    # A countdown that has not started takes another duration.
+    if w.get("type") != "timer" or w.get("mode") in ("up", "date"):
+        return False
+    t = timing(host, w)
+    return not t["run"] and not t["elapsed"]
+
+
+def timer_set(w, minutes, start=False):
+    now = time.time() * 1000
+    return [{"do": "timer.set", "widget": w["id"], "run": {"before": 0, "since": now if start else None, "set": [minutes], "was": _js(w.get("minutes")),
+                                                          **({"ends": now + minutes * 60000} if start else {})}}]
 
 
 def _timer(host, w, wide, high):
@@ -778,36 +836,52 @@ def _card(host, w, wide, high):
     return {"faces": [{**icon, "foot": label} if len(label) <= 11 else {"t": "words", "text": label, "icon": icon["icon"], "off": True}]}
 
 
-COVERS, WANTED, MISSES = {}, {}, {}
+COVERS, WANTED, MISSES, SEEN = {}, {}, {}, {}
 
 
 def _wanted(key, url=None):
     if key not in COVERS and time.monotonic() - MISSES.get(key, -60) > 15:
         WANTED[key] = url
+    SEEN[key] = time.monotonic()
     return key if key in COVERS else ""
+
+
+def forget():
+    # The covers no key asked for in the last minute.
+    for key in [k for k, at in SEEN.items() if time.monotonic() - at > 60]:
+        del SEEN[key]
+        COVERS.pop(key, None)
 
 
 def _player(host, w, wide, high):
     m = host.state.get("media") or {}
-    has, playing, keys = bool(m.get("has")), bool(m.get("playing")), wide * high
+    has = bool(m.get("has"))
 
     def key(icon, do):
         return {"t": "icon", "icon": icon, "off": not has, "do": [{"do": do}]}
 
-    toggle, back, on = key("pause" if playing else "play", "media.toggle"), key("prev", "media.prev"), key("next", "media.next")
     art = _wanted(f"media:{m.get('title')}|{m.get('artist')}") if has else ""
-    cover = {"t": "cover", "src": art, "icon": "music", "do": toggle["do"]}
-    both = {**cover, "over": toggle["icon"]}
-    names = lambda room: (_say(m.get("title") or "", max(room - 1, 1)) + [{**f, "off": True} for f in _say(m.get("artist") or "", 1)])[:room] if has else []
+    return player(w, wide, high, m if has else {}, art, "music", key("pause" if m.get("playing") else "play", "media.toggle"), key("prev", "media.prev"), key("next", "media.next"))
+
+
+def player(w, wide, high, m, art, icon, toggle, back, on):
+    """The keys of anything that plays: the cover, the title, the artist, the position, and its three commands."""
+    keys, title, dur = wide * high, m.get("title"), _number(m.get("dur"))
+    cover = {"t": "cover", "src": art, "icon": icon, "do": toggle["do"]}
+    # The gestures of headphones, for the commands that have no key of their own.
+    both = {**cover, "over": toggle["icon"], **({"double": on["do"], "hold": back["do"]} if keys == 1 else {})}
+    if keys == 2:
+        on = {**on, "hold": back["do"]}
+    names = lambda room: (_say(title, max(room - 1, 1)) + [{**f, "off": True} for f in _say(m.get("artist") or "", 1)])[:room] if title else []
     if w.get("dial"):
-        return {"backdrop": art, "faces": [both] + ([{**face, "do": toggle["do"]} for face in names(2)[:1]] if has else [{"t": "icon", "icon": "music", "off": True}])}
+        return {"backdrop": art, "faces": [both] + ([{**face, "do": toggle["do"]} for face in names(2)[:1]] if title else [{"t": "icon", "icon": icon, "off": True}])}
     if 1 in (wide, high):
         line = [[both], [both, on], [back, both, on]][keys - 1] if keys < 4 else [cover, back, toggle, on] + names(keys - 4)
         return {"backdrop": art, "faces": [{**face, "at": [i, 0] if high == 1 else [0, i]} for i, face in enumerate(line)]}
     # Whole seconds, as the clock shows: the bar then moves with it, not four times a second under a turning record.
-    spent = int(min(max(_number(m.get("pos")) + (time.time() - _number(m.get("at")) if playing else 0), 0), _number(m.get("dur"))))
-    clock = _big(_span(spent), foot=_span(_number(m.get("dur"))), bar=_part(spent / _number(m.get("dur")))) if has and m.get("dur") else None
-    low = ([toggle, on] if wide == 2 else [back, toggle, on] + ([clock] if clock else []))[:wide]
+    spent = int(min(max(_number(m.get("pos")) + (time.time() - _number(m.get("at")) if m.get("playing") else 0), 0), dur))
+    clock = [_big(_span(spent), foot=_span(dur), bar=_part(spent / dur))] if dur else []
+    low = ([toggle, on] if wide == 2 else [back, toggle, on] + clock)[:wide]
     return {"backdrop": art, "faces": [{**face, "at": [i, 0]} for i, face in enumerate([cover] + names(wide - 1))]
             + [{**face, "at": [i, high - 1]} for i, face in enumerate(low)]}
 
@@ -894,11 +968,14 @@ def _discord_controls(host, w, wide, high):
     d = _discord(host)
     if not d:
         return _away("discord")
+    leave = [{"do": "discord.leave"}] if d.get("channel") else None
     faces = [{"t": "icon", "icon": "mic-off" if d.get("mute") else "mic", "fill": ALERT if d.get("mute") else None, "do": [{"do": "discord.mute"}]},
              {"t": "icon", "icon": "headphones-off" if d.get("deaf") else "headphones", "fill": ALERT if d.get("deaf") else None, "do": [{"do": "discord.deafen"}]},
              *({"t": "icon", "icon": icon, "fill": "on" if d.get(live) else None, "do": [{"do": do}]}
                for key, icon, live, do in (("camera", "webcam", "camera", "discord.camera"), ("share", "monitor", "sharing", "discord.screenshare")) if w.get(key)),
-             {"t": "icon", "icon": "phone-off", "off": not d.get("channel"), "do": [{"do": "discord.leave"}] if d.get("channel") else None}]
+             {"t": "icon", "icon": "phone-off", "off": not d.get("channel"), "do": leave}]
+    # What has no key of its own goes on the mic: a double press deafens, a long one leaves.
+    faces[0].update({"double": [{"do": "discord.deafen"}]} if wide * high == 1 else {}, **({"hold": leave} if wide * high < len(faces) else {}))
     return {"faces": faces + [{**face, "off": True} for face in _say(d.get("channel") or "", max(wide * high - len(faces), 1))]}
 
 
@@ -909,8 +986,18 @@ def _discord_voice(host, w, wide, high):
         return _away("discord")
     if wide * high == 1:
         return {"faces": [_member(next((m for m in members if m.get("speaking")), members[0]), d.get("user_id"))]}
-    shown = members if len(members) <= wide * high else members[:wide * high - 1]
-    return {"faces": [_member(m, d.get("user_id")) for m in shown] + ([_big(f"+{len(members) - len(shown)}")] if len(shown) < len(members) else [])}
+    return {"faces": [_member(m, d.get("user_id")) for m in members], "more": True}
+
+
+def _discord_mixer(host, w, wide, high):
+    d = _discord(host)
+    people = [m for m in (d or {}).get("members") or [] if m.get("id") != d.get("user_id")]
+    if not d or not d.get("channel") or not people:
+        return _away("discord")
+    return {"faces": [{**_member(m), "badge": "volume-off" if m.get("local_mute") else None,
+                       "do": [{"do": "discord.user_mute", "user": m["id"], "mute": not m.get("local_mute")}],
+                       "slide": {"at": _part(_number(m.get("volume")) / 200), "do": {"do": "discord.user_volume", "user": m["id"]}, "key": "volume", "most": 200}}
+                      for m in people], "more": True}
 
 
 def _discord_lobby(host, w, wide, high):
@@ -924,7 +1011,7 @@ def _discord_lobby(host, w, wide, high):
         return _away("group")
     return {"faces": [{"t": "words", "text": r.get("name") or "", "icon": "group" if r["members"] else None, "top": str(len(r["members"])) if r["members"] else "",
                        "off": not r["members"] and r["id"] != d.get("channel_id"), "fill": "on" if r["id"] == d.get("channel_id") else None,
-                       "do": None if r["id"] == d.get("channel_id") else [{"do": "discord.join", "guild": w.get("guild"), "channel": r["id"]}]} for r in rooms]}
+                       "do": None if r["id"] == d.get("channel_id") else [{"do": "discord.join", "guild": w.get("guild"), "channel": r["id"]}]} for r in rooms], "more": True}
 
 
 def _discord_channel(host, w, wide, high):
@@ -946,7 +1033,7 @@ def _discord_sounds(host, w, wide, high):
     if not sounds:
         return _away("music")
     sounds.sort(key=lambda s: picked.index(s["key"]) if picked else 0 if not s.get("guild") else 1 if s["guild"] == d.get("guild_id") else 2)
-    return {"faces": [{"t": "words", "text": s.get("name") or "", "icon": "music", "do": [{"do": "discord.play_sound", "sound": s["key"]}]} for s in sounds]}
+    return {"faces": [{"t": "words", "text": s.get("name") or "", "icon": "music", "do": [{"do": "discord.play_sound", "sound": s["key"]}]} for s in sounds], "more": True}
 
 
 def _soundboard(host, w, wide, high):
@@ -958,10 +1045,10 @@ def _soundboard(host, w, wide, high):
         sounds.sort(key=lambda s: picked.index(s["name"]))
     playing = (host.state.get("soundboard") or {}).get("playing") or {}
     return {"faces": [{"t": "words", "text": s["label"], "icon": "music", "fill": "on" if s["name"] in playing else None,
-                       "do": [{"do": "soundboard.play", "sound": s["name"], "volume": w.get("volume", 100)}]} for s in sounds]}
+                       "do": [{"do": "soundboard.play", "sound": s["name"], "volume": w.get("volume", 100)}]} for s in sounds], "more": True}
 
 
-VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discord.voice": _discord_voice, "discord.lobby": _discord_lobby,
+VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discord.voice": _discord_voice, "discord.mixer": _discord_mixer, "discord.lobby": _discord_lobby,
          "discord.channel": _discord_channel, "discord.soundboard": _discord_sounds, "soundboard.board": _soundboard, "media.lyrics": _lyrics,
          "button": _button, "slider": _slider, "timer": _timer, "pomodoro": _timer, "clock": _clock, "worldclock": _world, "gauge": _gauge,
          "goal": _goal, "rings": _rings, "graph": _graph, "stat": _stat, "linechart": _linechart, "barchart": _barchart, "piechart": _piechart,
@@ -991,19 +1078,75 @@ def _extension(host, w, wide, high):
     return out if isinstance(out, dict) and isinstance(out.get("faces"), list) else _card(host, w, wide, high)
 
 
+def _listed(w, out, wide, high):
+    # A list longer than its keys: the last key turns to the next rows. On a single key a long press does, or a double press when holding sets a level.
+    faces, keys = out.get("faces") or [], wide * high
+    if not out.pop("more", None) or len(faces) <= keys:
+        return out
+    room = max(keys - 1, 1)
+    parts = -(-len(faces) // room)
+    at = SCROLL.get(w.get("id"), 0) % parts
+    shown = faces[at * room:(at + 1) * room]
+    if keys == 1:
+        return {**out, "faces": [{**shown[0], "double" if shown[0].get("slide") else "hold": MORE}]}
+    return {**out, "faces": [*shown, {"t": "icon", "icon": "chevron-right", "foot": f"{at + 1}/{parts}", "do": MORE, "at": [wide - 1, high - 1]}]}
+
+
+def _failure(w, keys):
+    text = FAILED[w["id"]][0]
+    alert = {"t": "icon", "icon": "alert"}
+    return {"kind": "keys", "bg": ALERT, "faces": [alert, *_say(text, keys - 1)] if keys > 1 else [{**alert, "t": "words", "text": text} if len(text) <= 24 else alert]}
+
+
+def _dress(host, w):
+    # The theme of the screens, then what the item sets for itself.
+    theme = keytheme.worn(host)
+    corners, glass = w.get("corners"), w.get("opacity")
+    if corners not in (None, ""):
+        theme["radius"] = min(max(_number(corners), 0), 40)
+    if glass not in (None, ""):
+        theme["glass"] = _part(_number(glass))
+    elif w.get("bg"):
+        theme["glass"] = max(theme["glass"], 0.3)
+    if w.get("strip") or "x" not in w or "y" not in w:
+        theme.pop("wall", None)
+    grid = (host.deck or {}).get("streamdeck") or {}
+    if "wall" in theme:
+        theme["wall"] = [*theme["wall"], int(_number(w["x"])) // 2, int(_number(w["y"])) // 2, grid.get("cols") or 5, grid.get("rows") or 3]
+    return {"theme": theme, **{key: w[key] for key in ("textColor", "iconColor") if w.get(key)},
+            **({"photo": [w["bgImage"], _number(w.get("bgDim", 0.35))]} if w.get("bgImage") else {})}
+
+
+def failed(w):
+    return FAILED.get(w.get("id"), ("", 0))[1] > time.monotonic()
+
+
 def view(host, w):
-    accent = (host.deck.get("theme") or {}).get("accent")
-    if accent == "system":
-        accent = (host.state.get("appearance") or {}).get("accent")
-    blocked = getattr(host, "blocked", None)
+    size, blocked = _size(w), getattr(host, "blocked", None)
+    dress = {"bg": w.get("bg"), **_dress(host, w)}
     away = blocked(w) if blocked else None
     if away:
-        return {"kind": "keys", "bg": w.get("bg"), **_empty({"icon": "wifi-off", "label": away}, "wifi-off"), "accent": accent or ACCENT}
-    out = {"kind": "keys", "bg": w.get("bg"), **VIEWS.get(w.get("type"), _extension)(host, w, *_size(w)), "accent": accent or ACCENT}
+        return {"kind": "keys", **dress, **_empty({"icon": "wifi-off", "label": away}, "wifi-off")}
+    if failed(w):
+        return {"kind": "keys", **dress, **_failure(w, size[0] * size[1])}
+    out = {"kind": "keys", **dress, **_listed(w, VIEWS.get(w.get("type"), _extension)(host, w, *size), *size)}
+    if out["kind"] == "keys" and armed(w):
+        out["faces"] = [{**{k: f[k] for k in ("at", "do", "confirm") if k in f}, "t": "words", "icon": f["confirm"], "text": i18n.t("core.press_again"), "fill": "on"}
+                        if f.get("confirm") and armed(w, f.get("do")) else f for f in out["faces"]]
     if w.get("look") == "styled":
         return _dressed({**out, "look": "styled", "strip": bool(w.get("strip"))}, w)
     out.pop("backdrop", None)
-    return out
+    return {**out, "strip": True} if w.get("strip") else out
+
+
+def bare(host, col, row, face=None):
+    # A key with no item: a face of a panel, or the page of the theme, None when that is plain black.
+    dress = _dress(host, {"x": col * 2, "y": row * 2})
+    if face is None:
+        if "wall" not in dress["theme"] and keytheme.luminance(dress["theme"]["ground"]) < 0.0005:
+            return None
+        dress["theme"]["glass"] = 0
+    return json.dumps({"kind": "keys", "bg": None, **dress, "faces": [face] if face else []}, sort_keys=True, ensure_ascii=False, default=str)
 
 
 SOON = None
@@ -1026,17 +1169,57 @@ def image(url):
     return _wanted(url, url) if url else ""
 
 
+@functools.lru_cache(maxsize=4)
+def _photo(name, wide, high, dim):
+    path = photos.find(name)
+    try:
+        with Image.open(path) as img:
+            img.draft("RGB", (wide, high))  # A JPEG of 4K is then decoded near the size of the keys, not whole.
+            fit = ImageOps.fit(img.convert("RGB"), (wide, high), Image.LANCZOS)
+    except (AttributeError, OSError, ValueError):
+        return None
+    return Image.blend(fit, Image.new("RGB", fit.size), min(max(dim, 0), 1))
+
+
+def _wall(wall, wide, high, k):
+    # One picture behind the whole Stream Deck. A part of it falls between the keys, as if it went on under the case.
+    name, dim, col, row, cols, rows = wall
+    # Kept at the size of the keys, and enlarged only while one is drawn: at the size of the drawing it took nine times the memory.
+    one = k // SS
+    step = round(one * 1.3)
+    photo = _photo(name, (cols - 1) * step + one, (rows - 1) * step + one, dim)
+    if not photo:
+        return None
+    out = Image.new("RGB", (wide * k, high * k))
+    for c in range(wide):
+        for r in range(high):
+            x, y = (col + c) * step, (row + r) * step
+            out.paste(photo.crop((x, y, x + one, y + one)).resize((k, k), Image.BICUBIC), (c * k, r * k))
+    return out
+
+
 class Pad:
     def __init__(self, canvas, k, v):
-        self.canvas, self.pen, self.k, self.styled = canvas, ImageDraw.Draw(canvas), k, v.get("look") == "styled"
+        self.k, self.styled, self.theme = k, v.get("look") == "styled", v["theme"]
         self.wide, self.high = canvas.width // k, canvas.height // k
-        self.accent = rgb(v.get("accent") or ACCENT)
-        self.ground = rgb(v.get("bg") or (v["accent"] if v.get("on") else TILE))
-        self.ink, self.dim = ink(self.ground), ink(self.ground, dim=True)
+        t = self.theme
+        self.accent, self.glow, self.badge = rgb(t["accent"]), rgb(t["glow"]), t["badge"]
+        self.base = (_wall(t["wall"], self.wide, self.high, k) if t.get("wall") else None) or Image.new("RGB", canvas.size, rgb(t["ground"]))
+        lit = v.get("on") and not v.get("bg") and not self.badge
+        tile, glass = rgb(v.get("bg") or (t["accent"] if lit else t["tile"])), 1 if lit else t["glass"]
+        photo = _photo(v["photo"][0], canvas.width // SS, canvas.height // SS, v["photo"][1]) if v.get("photo") else None
+        canvas.paste(photo and photo.resize(canvas.size, Image.BICUBIC) or Image.blend(self.base, Image.new("RGB", canvas.size, tile), glass))
+        self.canvas, self.pen = canvas, ImageDraw.Draw(canvas)
+        self.ground = (24, 22, 24) if photo else tuple(round(g + (c - g) * glass) for g, c in zip(rgb(t["ground"]), tile))
+        plain = not (v.get("bg") or lit or photo)
+        own = v.get("textColor")
+        self.ink = rgb(own) if own else rgb(t["text"]) if plain else ink(self.ground)
+        self.dim = self.mix(self.ink, 0.72) if own or plain else ink(self.ground, dim=True)
+        self.tint = rgb(v["iconColor"]) if v.get("iconColor") else None
         self.track = self.mix(self.ink, 0.15)
-        # A level reads better lighter than the page accent, which is picked for big dark fills.
-        self.glow = tuple(min(255, c + 70) for c in self.accent)
-        self.pen.rectangle((0, 0, *canvas.size), fill=self.ground)
+        # The colour of a level has to stand out on a key that wears a colour of its own.
+        if not plain and keytheme.contrast(keytheme.hexed(self.glow), keytheme.hexed(self.ground)) < 2:
+            self.glow = self.ink
 
     def mix(self, colour, share):
         return tuple(round(g + (c - g) * share) for g, c in zip(self.ground, colour))
@@ -1053,7 +1236,7 @@ class Pad:
 
     def icon(self, c, r, name, x, y, size, fill=None):
         k = self.k
-        return _icon(self.canvas, name, ((c + x - size / 2) * k, (r + y - size / 2) * k, size * k), fill or self.ink)
+        return _icon(self.canvas, name, ((c + x - size / 2) * k, (r + y - size / 2) * k, size * k), fill or self.tint or self.ink)
 
     def pill(self, box, ratio, fill, upright=False):
         x0, y0, x1, y1 = (round(edge) for edge in box)
@@ -1113,9 +1296,9 @@ def _face_ring(P, c, r, f):
     P.text(c, r, 0.5, 0.88, foot, 0.14, P.dim)
 
 
-def _chip(P, c, r, radius, fill=None):
+def _chip(P, c, r, radius, fill=None, at=(0.5, 0.5)):
     k = P.k
-    box = tuple(round(v) for v in ((c + 0.5) * k - radius, (r + 0.5) * k - radius, (c + 0.5) * k + radius, (r + 0.5) * k + radius))
+    box = tuple(round(v) for v in ((c + at[0]) * k - radius, (r + at[1]) * k - radius, (c + at[0]) * k + radius, (r + at[1]) * k + radius))
     mask = Image.new("L", (box[2] - box[0], box[3] - box[1]))
     ImageDraw.Draw(mask).ellipse((0, 0, mask.width - 1, mask.height - 1), fill=255)
     area = P.canvas.crop(box)
@@ -1237,6 +1420,13 @@ def _disc(size):
     return mask
 
 
+def _caption(P, c, r, text, over=True):
+    if text and over:
+        box = tuple(round(v * P.k) for v in (c, r + 0.74, c + 1, r + 1))
+        P.canvas.paste(Image.blend(P.canvas.crop(box), Image.new("RGB", (box[2] - box[0], box[3] - box[1])), 0.6), box[:2])
+    P.text(c, r, 0.5, 0.87, text, 0.15, (255, 255, 255) if over else P.dim)
+
+
 def _face_cover(P, c, r, f):
     k, image, foot = P.k, COVERS.get(f.get("src")), f.get("foot")
     if P.styled and not f.get("round"):
@@ -1253,7 +1443,7 @@ def _face_cover(P, c, r, f):
             _chip(P, c, r, 0.2 * k, P.accent)
         if f.get("over") or not image and f.get("spin") is None:
             P.icon(c, r, f.get("over") or f["icon"], 0.5, 0.5, 0.22 if f.get("over") else 0.34, (255, 255, 255))
-        return
+        return _caption(P, c, r, foot)
     if not f.get("round"):
         if image:
             P.canvas.paste(ImageOps.fit(image, (k, k), Image.LANCZOS), (c * k, r * k))
@@ -1262,7 +1452,7 @@ def _face_cover(P, c, r, f):
                 P.canvas.paste(Image.blend(P.canvas.crop((c * k, r * k, (c + 1) * k, (r + 1) * k)), shade, 0.45), (c * k, r * k))
         if f.get("over") or not image:
             P.icon(c, r, f.get("over") or f["icon"], 0.5, 0.5, 0.44, (255, 255, 255) if image else P.dim if f.get("off") or not f.get("over") else None)
-        return
+        return _caption(P, c, r, foot, bool(image))
     side, cy = round((0.54 if foot else 0.7) * k), 0.4 if foot else 0.5
     x, y = round((c + 0.5) * k - side / 2), round((r + cy) * k - side / 2)
     disc = Image.new("L", (side, side))
@@ -1383,19 +1573,24 @@ def _styled(P, v):
     P.track = (78, 74, 82)
 
 
-@functools.lru_cache(maxsize=16)
-def _corners(wide, high, k, strip):
+@functools.lru_cache(maxsize=32)
+def _corners(wide, high, k, strip, radius):
     mask = Image.new("L", (wide, high), 255)
     pen = ImageDraw.Draw(mask)
     boxes = [(0, 0, wide, high)] if strip else [(c * k, r * k, (c + 1) * k, (r + 1) * k) for r in range(high // k) for c in range(wide // k)]
     for x0, y0, x1, y1 in boxes:
-        pen.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=0.17 * k, fill=0)
-    return mask, Image.new("RGB", (wide, high), rgb(GROUND))
+        pen.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=radius, fill=0)
+    return mask
+
+
+# The side of a key in the editor, where a radius of the theme looks as it does on a screen.
+SIDE = 116
 
 
 def _rounded(P, strip):
-    mask, black = _corners(*P.canvas.size, P.k, bool(strip))
-    P.canvas.paste(black, (0, 0), mask)
+    radius = min(P.theme["radius"] / SIDE, 0.5) * P.k
+    if radius >= 1:
+        P.canvas.paste(P.base, (0, 0), _corners(*P.canvas.size, P.k, bool(strip), round(radius)))
 
 
 def _placed(v, wide, high):
@@ -1415,7 +1610,9 @@ def _draw_keys(P, v):
         _styled(P, v)
     if tank:
         width, height = P.canvas.size
-        fill = P.track if tank.get("off") else P.accent if P.ground != P.accent else P.glow
+        clear = keytheme.contrast(keytheme.hexed(P.ink), keytheme.hexed(P.accent)) >= 3 and P.ground != P.accent
+        fill = P.track if tank.get("off") else P.mix(P.ink, 0.3) if P.badge else P.accent if clear else P.mix(P.accent, 0.35)
+        P.dim = P.ink
         P.pen.rectangle((0, height * (1 - tank["ratio"]), width, height) if tank["upright"] else (0, 0, width * tank["ratio"], height), fill=fill)
     if body:
         box = (0, 0, P.wide, P.high) if not faces else (1, 0, P.wide, 1) if P.high == 1 else (0, 1, P.wide, P.high)
@@ -1423,12 +1620,14 @@ def _draw_keys(P, v):
             BODY[body["t"]](P, tuple(edge * k for edge in box), body)
     placed = _placed(v, P.wide, P.high)
     said = min((_wrapped(P, face, 0.34)[0] for _, face in placed if face["t"] == "words"), default=0.34)
+    worn = P.ink, P.dim, P.tint
     for (c, r), face in placed:
         if face.get("fill"):
-            P.pen.rectangle((c * k, r * k, (c + 1) * k - 1, (r + 1) * k - 1), fill=P.accent if face["fill"] == "on" else rgb(face["fill"]))
+            filled = P.accent if face["fill"] == "on" else rgb(face["fill"])
+            P.pen.rectangle((c * k, r * k, (c + 1) * k - 1, (r + 1) * k - 1), fill=filled)
+            P.ink, P.dim, P.tint = ink(filled), ink(filled, dim=True), None
         FACE[face["t"]](P, c, r, {**face, "size": said} if face["t"] == "words" else face)
-    if P.styled:
-        _rounded(P, v.get("strip"))
+        P.ink, P.dim, P.tint = worn
 
 
 def _draw_button(P, v):
@@ -1441,7 +1640,11 @@ def _draw_button(P, v):
     icon_at, text_at = (((0, middle[1]), (1, middle[1])) if P.wide > 1 else ((0, 0), (0, 1))) if split else (middle, middle)
     if icon:
         size = ICON_SIZES.get(v["size"], ICON_SIZES["m"]) * (1.2 if split else 1)
-        if not P.icon(*icon_at, icon, 0.5, 0.5 - (0.13 if low and not split else 0), size):
+        spot, drawn = (0.5, 0.5 - (0.13 if low and not split else 0)), not str(icon).startswith("img:")
+        if P.badge and drawn:
+            _chip(P, *icon_at, size * 0.68 * P.k, P.accent if v["on"] else P.mix(P.tint or P.ink, 0.16), spot)
+            size *= 0.78
+        if not P.icon(*icon_at, icon, *spot, size, ink(P.accent) if P.badge and drawn and v["on"] else None):
             icon = None
     pad, base = 0.07, 0.17
     for l in labels:
@@ -1451,7 +1654,7 @@ def _draw_button(P, v):
         r = 0 if "top" in pos else P.high - 1 if "bottom" in pos else text_at[1] if auto else middle[1]
         x, across = (pad, "l") if "left" in pos else (1 - pad, "r") if "right" in pos else (0.5, "m")
         y, down = (pad, "a") if "top" in pos else (1 - pad, "d") if "bottom" in pos else (0.5, "m")
-        P.text(c, r, x, y, l["text"], base * LABEL_SIZES.get(l["size"], 1) * (1.25 if auto and pos == "middle" else 1),
+        P.text(c, r, x, y, l["text"], base * v.get("scale", 1) * LABEL_SIZES.get(l["size"], 1) * (1.25 if auto and pos == "middle" else 1),
                rgb(l["color"]) if l.get("color") else None, across + down, 1 - 2 * pad)
 
 
@@ -1461,7 +1664,7 @@ def _turned(v, face, keys_wide, keys_high, px):
                  keys_wide, keys_high, px).copy()
     c, r = next(spot for spot, f in _placed(v, keys_wide, keys_high) if f is face)
     d = round(0.9 * px)
-    disc, mask = _small_record(face.get("src") if COVERS.get(face.get("src")) else "", face["spin"], d, rgb(v.get("accent") or ACCENT))
+    disc, mask = _small_record(face.get("src") if COVERS.get(face.get("src")) else "", face["spin"], d, rgb(v["theme"]["accent"]))
     still.paste(disc, (round((c + 0.5) * px - d / 2), round((r + 0.5) * px - d / 2)), mask)
     return still
 
@@ -1469,11 +1672,14 @@ def _turned(v, face, keys_wide, keys_high, px):
 def _drawn(signature, keys_wide, keys_high, px):
     pillow()
     v = json.loads(signature)
+    FONT.set(v["theme"]["font"])
     face = next((f for f in v.get("faces") or [] if f.get("spin")), None) if v.get("look") == "styled" else None
     if face:
         return _turned(v, face, keys_wide, keys_high, px)
-    canvas = Image.new("RGB", (keys_wide * px * SS, keys_high * px * SS), GROUND)
-    (_draw_button if v["kind"] == "button" else _draw_keys)(Pad(canvas, px * SS, v), v)
+    canvas = Image.new("RGB", (keys_wide * px * SS, keys_high * px * SS))
+    pad = Pad(canvas, px * SS, v)
+    (_draw_button if v["kind"] == "button" else _draw_keys)(pad, v)
+    _rounded(pad, v.get("strip"))
     return canvas.resize((keys_wide * px, keys_high * px), Image.LANCZOS)
 
 
@@ -1483,6 +1689,16 @@ _single, _wide = functools.lru_cache(maxsize=256)(_drawn), functools.lru_cache(m
 
 def draw(signature, keys_wide, keys_high, px):
     return (_single if keys_wide * keys_high == 1 else _wide)(signature, keys_wide, keys_high, px)
+
+
+def filling(image, share):
+    # A bar that fills while the key is held says how long is left.
+    out = image.copy()
+    wide, high = out.size
+    pen = ImageDraw.Draw(out)
+    pen.rectangle((0, high * 0.9, wide, high), fill=(0, 0, 0))
+    pen.rectangle((0, high * 0.92, wide * share, high), fill=(255, 255, 255))
+    return out
 
 
 def signature(host, w):

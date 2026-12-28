@@ -14,8 +14,8 @@ sys.path.insert(0, str(HERE))
 
 from PIL import Image  # noqa: E402
 
-from dashhub import catalogue, deck, i18n, keyart, starters, streamdeck, windows  # noqa: E402
-from dashhub.host import Host  # noqa: E402
+from dashhub import catalogue, deck, i18n, keyart, keypanel, keytheme, starters, streamdeck, windows  # noqa: E402
+from dashhub.host import PIN_TRIES, Host  # noqa: E402
 
 keyart.pillow()
 assert len(keyart.icons()) > 150 and all(keyart.outline(d) for d in keyart.icons().values()), "every icon has a shape to fill"
@@ -39,6 +39,8 @@ PAGE = {"id": "sd", "name": "Deck", "target": "streamdeck", "cols": 9, "rows": 9
 ]}
 cfg = deck.clean({"pages": [{"id": "home", "widgets": []}, PAGE, {"id": "sd2", "target": "streamdeck", "widgets": []}], "streamdeck": {"model": "mk2", "cols": 5, "rows": 3}})
 assert cfg["streamdeck"] == {"model": "mk2", "cols": 5, "rows": 3, "dials": 0, "brightness": 70}
+assert deck.clean({"pages": [{"id": "home", "widgets": []}], "streamdeck": {"cols": 5, "rows": 3, "pin": "hold", "sleep": 10, "theme": "paper"}})["streamdeck"] \
+    == {"model": "mk2", "cols": 5, "rows": 3, "dials": 0, "brightness": 70, "sleep": 10, "pin": "hold", "theme": "paper"}
 assert [(p["cols"], p["rows"]) for p in cfg["pages"]] == [(8, 5), (5, 3), (5, 3)], "Stream Deck pages take the device's grid"
 assert "target" not in deck.clean({"pages": [{"id": "a", "target": "tv", "widgets": []}]})["pages"][0]
 try:
@@ -78,6 +80,204 @@ assert [keyart.slider_part(flat, x, 0) for x in range(3)] == ["less", "mute", "m
 def picture(sim, key):
     # The MK.2 takes its pictures upside down.
     return Image.open(io.BytesIO(sim.images[key])).convert("RGB").rotate(180)
+
+
+async def panels(host, decks, sim, ran, tap, settle):
+    """What a screen does with a dialog, a slider or a pad, on keys."""
+    page = next(p for p in host.deck["pages"] if p["id"] == "sd")
+    mic, tea = (next(w for w in page["widgets"] if w["id"] == wid) for wid in ("mic", "tea"))
+    before, clock = copy.deepcopy(page), copy.deepcopy(host.state.get("timer"))
+    pad = {d: key for key, (_, d) in keypanel.digits({"kind": "pin", "typed": "1", "part": 0, "note": "", "w": {}}, 5, 3).items() if d}
+    assert sorted(pad) == sorted([*"0123456789", "close", "erase", "ok"])
+
+    async def hold(key, seconds):
+        sim.press(key, True)
+        await asyncio.sleep(seconds)
+        sim.press(key, False)
+        await asyncio.sleep(0.1)
+
+    # The PIN
+    mic["confirm"], mic["rules"] = "pin", [{"path": "test.cpu", "op": ">", "value": "0", "confirm": "none"}]
+    ran.clear()
+    await tap(0)
+    assert ran == [] and decks.panel is None and "mic" in keyart.FAILED, "no PIN is set: the key says so"
+    keyart.FAILED.clear()
+    deck.set_pin("4821")
+    await tap(0)
+    assert ran == [] and decks.panel["kind"] == "pin" and decks.status()["panel"][0]
+    for key in "4820":
+        await tap(pad[key])
+    await tap(pad["erase"])
+    await tap(pad["2"])
+    await tap(pad["ok"])
+    await settle(lambda: decks.panel["note"])
+    assert ran == [] and not decks.panel["typed"], "a wrong PIN runs nothing"
+    for key in "4821":
+        await tap(pad[key])
+    await tap(pad["ok"])
+    await settle(lambda: ran == ["toggle"] and not decks.panel)
+    await tap(0)
+    decks.panel["until"] = 0
+    await settle(lambda: not decks.panel)
+    assert ran == ["toggle"], "a pad left alone closes"
+    await tap(0)
+    for _ in range(PIN_TRIES):
+        if decks.panel:
+            await tap(pad["9"])
+            await tap(pad["ok"])
+            await asyncio.sleep(0.2)
+    assert host.pin_locked and not decks.panel and "mic" in keyart.FAILED and ran == ["toggle"], "too many wrong codes lock the PIN here too"
+    host.pin_locked, host.pin_fails = 0, 0
+    keyart.FAILED.clear()
+
+    await tap(0)
+    for key in "4821":
+        await tap(pad[key])
+    ran.clear()
+    for _ in range(2):
+        sim.press(pad["ok"], True)
+        sim.press(pad["ok"], False)
+    await settle(lambda: ran and not decks.panel)
+    await asyncio.sleep(0.2)
+    assert ran == ["toggle"] and not host.pin_fails, "two quick presses on the check key run it once"
+
+    # A long hold instead of the PIN, only when chosen
+    host.deck["streamdeck"]["pin"], proof, keyart.PROOF = "hold", keyart.PROOF, 0.5
+    ran.clear()
+    await tap(0)
+    assert ran == [] and not decks.panel and keyart.armed(mic), "too short: the key says how long to hold"
+    await hold(0, 0.7)
+    assert ran == ["toggle"] and not keyart.armed(mic)
+    ran.clear()
+    decks.push("touch", True, (mic, 0, 0))
+    await settle(lambda: decks.panel)
+    assert decks.panel["kind"] == "pin" and ran == [] and not decks.holds, "a touch on the strip can't be timed: it asks for the code"
+    decks.push("touch", False)
+    decks.panel = None
+    keyart.PROOF = proof
+    del host.deck["streamdeck"]["pin"]
+
+    # The question after a long press is answered by a plain one
+    mic.update(confirm="none", holdConfirm="tap", holdActions=[{"do": "test.held"}])
+    await hold(0, 0.8)
+    assert ran == [] and keyart.ARMED["mic"][0] == "hold"
+    keyart.ARMED["mic"] = "hold", time.monotonic() - 1
+    await tap(0)
+    assert ran == ["held"], "not the action of a plain press"
+
+    # One level at a time, and the last one wins
+    sent, gate = [], asyncio.Event()
+
+    async def slow(n):
+        await gate.wait()
+        sent.append(n)
+        return streamdeck.NOTHING
+
+    jobs = [asyncio.create_task(decks.latest("x", lambda n=n: slow(n))) for n in range(4)]
+    await asyncio.sleep(0.05)
+    gate.set()
+    await asyncio.gather(*jobs)
+    assert sent == [0, 3] and not decks.sending
+
+    # The level behind a long press, and a level that failed
+    page["widgets"][:] = [w for w in page["widgets"] if w["id"] != "mic"] + [{**before["widgets"][0], "holdSlider": {"control": "test.level"}}]
+    ran.clear()
+    host.set_state("test", {**host.state["test"], "level": 0.5})
+    await hold(0, 0.8)
+    assert decks.panel["kind"] == "level" and ran == [], "the release of the hold presses nothing"
+    await tap(2)
+    await settle(lambda: abs(host.state["test"]["level"] - 0.55) < 0.001)
+    await tap(5)
+    await settle(lambda: host.state["test"]["level"] == 0)
+    await tap(14)
+    assert not decks.panel
+    keyart.HELD.clear()
+
+    page["widgets"][-1]["review"] = True
+    await hold(0, 0.8)
+    assert not decks.panel, "an imported button waiting for its review opens no level"
+
+    # The minutes of a timer that has not started
+    host.set_state("timer", {})
+    await hold(7, 0.8)
+    assert decks.panel["kind"] == "minutes"
+    await tap(pad["1"])
+    await tap(pad["2"])
+    await tap(pad["ok"])
+    await settle(lambda: (host.state["timer"].get("tea") or {}).get("set") == [12])
+    assert round(keyart.timing(host, tea)["total"]) == 720 and not decks.panel
+    await hold(7, 0.8)
+    assert not decks.panel and not keyart.timing(host, tea)["run"], "once started, a long press resets"
+
+    # The keys of a widget: a double press, a long press, the rest of a list
+    drawn, ring = keyart.VIEWS["discord.controls"], {"do": [{"do": "test.toggle"}], "double": [{"do": "test.next"}], "hold": [{"do": "test.held"}]}
+    keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [{"t": "icon", "icon": "play", **ring}]}
+    del ran[:]
+    await tap(3)
+    await settle(lambda: ran == ["toggle"])
+    await hold(3, 0.8)
+    assert ran == ["toggle", "held"]
+    sim.press(3, True)
+    sim.press(3, False)
+    sim.press(3, True)
+    sim.press(3, False)
+    await settle(lambda: decks.status()["page"] == "sd2")
+    assert ran == ["toggle", "held"]
+    decks.go("sd")
+    rows = [{"t": "words", "text": str(n), "do": [{"do": "test.toggle"}]} for n in range(5)]
+    keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [dict(r) for r in rows], "more": True}
+    single, wide = ({"id": "dc", "type": "discord.controls", "w": w, "h": 2} for w in (2, 6))
+    await hold(3, 0.8)
+    assert keyart.view(host, single)["faces"][0]["text"] == "1", "on one key a long press shows the next row"
+    keyart.SCROLL["dc"] = 1
+    assert [f.get("text") or f["foot"] for f in keyart.view(host, wide)["faces"]] == ["2", "3", "2/3"]
+    rows[1]["slide"] = {"at": 0.5}
+    assert keyart.view(host, single)["faces"][0]["double"] == keyart.MORE, "holding sets the level, so a double press shows the next row"
+    keyart.SCROLL.clear()
+    keyart.VIEWS["discord.controls"] = drawn
+
+    # Dark keys: the first press only lights them
+    host.deck["streamdeck"]["sleep"], decks.used = 5, time.monotonic() - 600
+    await settle(lambda: sim.brightness == 0)
+    ran.clear()
+    page["widgets"][:] = copy.deepcopy(before["widgets"])
+    await tap(0)
+    await settle(lambda: sim.brightness == 70)
+    assert ran == []
+    await tap(0)
+    assert ran == ["toggle"]
+    del host.deck["streamdeck"]["sleep"]
+    host.set_state("timer", clock or {})
+    host.set_state("test", {**host.state["test"], "live": True})
+    ran.clear()
+
+
+def themes_on_keys():
+    host = SimpleNamespace(state={}, deck={"streamdeck": {"cols": 5, "rows": 3}}, actions={}, controls={}, plugins={}, widget_meta=lambda t: None)
+
+    def key(theme, **w):
+        host.deck["theme"] = theme
+        return keyart.draw(keyart.signature(host, {"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, **w}), 1, 1, 72)
+
+    look = {"dark": {"ground": "#204060", "tile": "#6080a0", "text": "#ffffff"}, "exact": True}
+    square, rounded = key({"look": {**look, "radius": 0}}), key({"look": {**look, "radius": 30}})
+    assert square.getpixel((0, 0)) == square.getpixel((36, 5)) == (96, 128, 160), "square corners, in the colour of the tiles"
+    assert rounded.getpixel((0, 0)) == (32, 64, 96) and rounded.getpixel((36, 5)) == (96, 128, 160), "round corners show the page behind"
+    assert key({"look": {**look, "radius": 30}}, corners="0").getpixel((0, 0)) == (96, 128, 160), "the corners of an item win over the theme"
+    assert key({"look": {**look, "opacity": 0}}).getpixel((36, 5)) == (32, 64, 96), "tiles the theme hides leave the page"
+    assert keyart.bare(host, 0, 0) and key({}).getpixel((36, 5)) == key({"look": {}}).getpixel((36, 5))
+    host.deck["theme"] = {}
+    assert keyart.bare(host, 0, 0) is None, "a black page sends no picture"
+    host.deck["theme"], host.deck["themes"] = {"look": look}, [{"id": "own", "name": "Own", **look, "dark": {**look["dark"], "ground": "#ff0000"}}]
+    host.deck["streamdeck"]["theme"] = "own"
+    assert keytheme.worn(host)["ground"] == "#ff0000", "the theme picked for the keys wins over the screens"
+    assert keytheme.contrast("#000000", "#ffffff") == 21
+    keyart.COVERS.update(old="cover", new="cover")
+    keyart.SEEN.update(old=time.monotonic() - 61, new=time.monotonic())
+    keyart.forget()
+    assert "old" not in keyart.COVERS and keyart.COVERS.pop("new"), "a cover no key shows any more is let go"
+    light, chroma, hue = keytheme.oklch("#86393f")
+    assert keytheme.from_oklch(light, chroma, hue) == "#86393f"
 
 
 async def main():
@@ -170,10 +370,52 @@ async def main():
     sim.press(3, True)
     sim.press(3, False)
     await settle(lambda: "mute" in ran)
+    PAGE_SD = next(p for p in host.deck["pages"] if p["id"] == "sd")
+    asked = next(w for w in PAGE_SD["widgets"] if w["id"] == "mic")
+    asked["confirm"] = "tap"
+    ran.clear()
+
+    async def tap(key):
+        sim.press(key, True)
+        sim.press(key, False)
+        await asyncio.sleep(0.15)
+
+    await tap(0)
+    assert ran == [] and keyart.armed(asked) and keyart.view(host, asked)["labels"][0]["text"] == "Press again", "a button that asks turns into the question"
+    await tap(0)
+    assert ran == [], "a double press does not answer it"
+    keyart.ARMED["mic"] = ("tap", time.monotonic() - 1)
+    await tap(0)
+    assert ran == ["toggle"] and not keyart.armed(asked)
+    keyart.ARMED["mic"] = ("tap", time.monotonic() - keyart.ARM_FOR)
+    await tap(0)
+    assert ran == ["toggle"], "a late press asks again"
+    keyart.ARMED.clear()
+    del asked["confirm"]
+    host.set_state("test", {**host.state["test"], "live": True})
+    ran.clear()
+
+    keys, first, second = keyart.VIEWS["discord.controls"], [{"do": "test.toggle"}], [{"do": "test.held"}]
+    keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [{"t": "icon", "icon": "stop", "confirm": "stop", "do": first}]}
+    await tap(3)
+    face = keyart.face_at(host, {"id": "dc", "type": "discord.controls", "w": 2, "h": 2}, 0, 0)
+    assert ran == [] and face["text"] == "Press again" and face["do"] == first
+    keyart.ARMED["dc"] = (first, time.monotonic() - 1)
+    keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [{"t": "icon", "icon": "play", "confirm": "play", "do": second}]}
+    await tap(3)
+    assert ran == [], "a key that changed meanwhile asks for its new action"
+    keyart.ARMED["dc"] = (second, time.monotonic() - 1)
+    await tap(3)
+    assert ran == ["held"]
+    keyart.VIEWS["discord.controls"] = keys
+    ran.clear()
+
     host.set_state("media", {"has": True, "title": "Song", "artist": "Band", "playing": True, "pos": 1, "dur": 10, "at": 0})
     player = {"id": "p", "type": "media.player", "w": 6, "h": 2}
     assert [keyart.face_at(host, player, x, 0)["do"][0]["do"] for x in range(3)] == ["media.prev", "media.toggle", "media.next"]
     assert "media:Song|Band" in keyart.WANTED, "the cover is asked for, and drawn once it has arrived"
+
+    await panels(host, decks, sim, ran, tap, settle)
 
     sim.press(14, True)
     await settle(lambda: "held" in ran)
@@ -343,6 +585,7 @@ fresh = starters.restore({"pages": [{"id": "old"}, {"id": "keys", "target": "str
                          {"pages": [{"id": "new"}], "profiles": []})
 assert [p["id"] for p in fresh["pages"]] == ["new", "keys"] and fresh["streamdeck"] == {"cols": 5}
 
+themes_on_keys()
 asyncio.run(main())
 
 names, asked = {4: "", 8: "chrome.exe"}, []

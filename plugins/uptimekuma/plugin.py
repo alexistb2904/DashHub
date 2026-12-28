@@ -5,6 +5,7 @@ from urllib.parse import quote, urlsplit
 
 import aiohttp
 
+from dashhub import keyart
 from dashhub.api import Plugin, field, preset
 
 SLUG = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -71,6 +72,7 @@ class UptimeKuma(Plugin):
     on_demand = True
     setup_help = "uptimekuma.slug_help"
     interval = 60
+    stream_deck_support = {"uptimekuma.status": "simple"}
     settings = [
         field("url", "uptimekuma.address", required=True, help="uptimekuma.address_help"),
         field("slug", "uptimekuma.slug", required=True, help="uptimekuma.slug_help"),
@@ -85,6 +87,31 @@ class UptimeKuma(Plugin):
         preset("uptimekuma.alert", "alert", "uptimekuma.status", w=4, h=2, only_down=True,
                showWhen={"path": "uptimekuma.all_up", "op": "false"}),
     ]
+
+    def stream_deck(self, w, wide, high):
+        s = self.host.state.get("uptimekuma") or {}
+        monitors = s.get("monitors") or []
+        if not monitors:
+            return keyart.away("pulse")
+        down = [m for m in monitors if m["status"] == "down"]
+
+        def face(m):
+            if m["status"] == "down":
+                return {"t": "icon", "icon": "alert", "foot": m["name"], "fill": keyart.ALERT}
+            if m["status"] == "up":
+                ping = "-" if m["ping"] is None else str(m["ping"])
+                return keyart.big(ping, m["name"], foot=self.t("uptimekuma.ms", n="").strip())
+            return {"t": "icon", "icon": "pause" if m["status"] == "maintenance" else "timer", "foot": m["name"], "off": True}
+
+        total = f"{s['up']}/{s['total']}"
+        if wide * high == 1:
+            if not down:
+                return {"faces": [keyart.big(total, icon="pulse")]}
+            return {"faces": [keyart.big(str(len(down)), down[0]["name"] if len(down) == 1 else self.t("uptimekuma.down"), icon="alert", fill=keyart.ALERT)]}
+        rows = [m for m in monitors if not w.get("only_down") or m["status"] != "up"]
+        if not rows:
+            return {"faces": [{"t": "icon", "icon": "check", "foot": total}]}
+        return {"faces": [face(m) for m in sorted(rows, key=lambda m: m["status"] != "down")], "more": True}
 
     async def start(self):
         self.problem = "setup"

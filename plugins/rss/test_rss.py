@@ -168,5 +168,11 @@ async def plugin():
 
 
 parsing()
+def check_deck():
+    plugin = rss.Rss(__import__("types").SimpleNamespace(state={"rss": {"items": [{"id": n, "title": "x", "source": "s", "link": "u"} for n in range(5)]}}, settings={"port": 1}), HERE)
+    deck = plugin.stream_deck({}, 2, 1)
+    assert deck["more"] and len(deck["faces"]) == 5
+
+check_deck()
 asyncio.run(plugin())
 print("rss: ok")

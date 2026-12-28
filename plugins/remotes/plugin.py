@@ -5,6 +5,7 @@ import time
 
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 from dashhub.interfaces import networks, refresh_allowed
 from dashhub.manager import Manager
@@ -37,6 +38,12 @@ GROUPS = [["volume", "remotes.group_volume"], ["playback", "remotes.group_playba
           ["channels", "remotes.group_channels"], ["colors", "remotes.group_colors"]]
 DOES = ("remotes.key", "remotes.power", "remotes.mute")
 AT = "remotes.devices.{device}"
+DECK_GROUPS = {"volume": ("volume_up", "mute", "volume_down"), "channels": ("channel_up", "channel_down"),
+               "playback": ("previous", "rewind", "play_pause", "play", "pause", "stop", "forward", "next", "record"),
+               "colors": ("red", "green", "yellow", "blue"), "numbers": ("1", "2", "3", "4", "5", "6", "7", "8", "9", "delete", "0", "enter")}
+INKS = {"red": keyart.ALERT, "green": "#2e7d4f", "yellow": "#a87b00", "blue": "#2563a8"}
+CROSS = {"up": (1, 0), "left": (0, 1), "ok": (1, 1), "right": (2, 1), "down": (1, 2), "back": (0, 2)}
+FLAT_CROSS = {"back": (0, 0), "up": (1, 0), "ok": (2, 0), "left": (0, 1), "down": (1, 1), "right": (2, 1)}
 
 
 class Remotes(Plugin):
@@ -76,6 +83,83 @@ class Remotes(Plugin):
         preset("remotes.sources", "swap", "remotes.launch", w=4, h=4, show="sources"),
         preset("remotes.design_touch", "target", "remotes.pad", w=6, h=6, design="touch"),
     ]
+
+    stream_deck_support = {f"remotes.{kind}": "keys" for kind in ("remote", "pad", "keys", "launch")}
+
+    def stream_deck(self, w, wide, high):
+        kind, keys, id = str(w.get("type")).partition(".")[2], wide * high, w.get("device") or MAIN
+        devices = (self.host.state.get(self.id) or {}).get("devices") or {}
+        d = devices.get(id)
+        if not d:
+            return keyart.away("remote")
+        has = d.get("keys") or []
+        if kind == "launch":
+            show = "sources" if w.get("show") == "sources" else "apps"
+            rows = self._deck_rows(d, id, show)
+            return {"faces": rows, "more": True} if rows else keyart.away("swap" if show == "sources" else "app")
+        if kind == "keys":
+            return self._deck_group(w, d, id, keys)
+        if kind == "pad":
+            if "ok" not in has:
+                return keyart.away("target")
+            if wide >= 3 and high >= 2:
+                spots = CROSS if high >= 3 else FLAT_CROSS
+                return {"faces": [{**self._deck_key(d, id, k), "at": list(at)} for k, at in spots.items() if k in has]}
+            if keys == 4:
+                ok = self._deck_key(d, id, "ok")["do"]
+                return {"faces": [{**self._deck_key(d, id, k), "hold": ok} for k in ("up", "down", "left", "right") if k in has]}
+            order = ("left", "up", "ok", "down", "right") if keys > 4 else ("ok", "up", "down", "left", "right")
+            return {"faces": [self._deck_key(d, id, k) for k in order if k in has], "more": True}
+        return self._deck_remote(w, devices, id, wide, high) if kind == "remote" else None
+
+    def _deck_key(self, d, id, name):
+        if name == "ok" or name.isdigit():
+            face = keyart.big(name.upper())
+        else:
+            face = {"t": "icon", "icon": "pause" if name == "play_pause" and d.get("playing") else KEYS[name]}
+        fill = INKS.get(name) or (keyart.ALERT if name == "mute" and d.get("muted") else None)
+        return {**face, "fill": fill, "off": not d.get("online"), "do": [{"do": "remotes.key", "device": id, "key": name}]}
+
+    def _deck_rows(self, d, id, show):
+        rows = ((self.host.state.get(f"{self.id}_lists") or {}).get(id) or {}).get(show) or []
+        one, does = ("app", "remotes.open_app") if show == "apps" else ("source", "remotes.source")
+        return [{"t": "words", "text": r["name"], "fill": "on" if d.get(one) == r["id"] else None, "do": [{"do": does, "device": id, one: r["id"]}]} for r in rows]
+
+    def _deck_group(self, w, d, id, keys):
+        has, group = d.get("keys") or [], w.get("group") if w.get("group") in DECK_GROUPS else "playback"
+        names = [k for k in DECK_GROUPS[group] if k in has and not (k in ("play", "pause") and "play_pause" in has)]
+        if not names:
+            return keyart.away("remote")
+        if group == "playback" and keys < len(names):
+            names.sort(key=lambda k: ("play_pause", "next", "previous").index(k) if k in ("play_pause", "next", "previous") else 3)
+        if group == "volume" and keys == 2 and {"volume_up", "volume_down", "mute"} <= set(names):
+            return {"faces": [self._deck_key(d, id, "volume_up"), {**self._deck_key(d, id, "volume_down"), "hold": self._deck_key(d, id, "mute")["do"]}]}
+        return {"faces": [self._deck_key(d, id, k) for k in names], "more": True}
+
+    def _deck_remote(self, w, devices, id, wide, high):
+        d, sound_id = devices[id], w.get("sound") if w.get("sound") in devices else id
+        sound, has, faces = devices[sound_id], d.get("keys") or [], {}
+        if "power" in has or {"on", "off"} & set(d.get("can") or ()):
+            mode = "toggle" if d.get("power") is None or not d.get("online") else "off" if d["power"] else "on"
+            both = [id, *([w["power"]] if w.get("power") not in (None, "", id) else [])]
+            faces["power"] = {"t": "icon", "icon": "power", "fill": "on" if d.get("power") else None,
+                              "do": [{"do": "remotes.power", "device": x, "mode": mode} for x in both]}
+        faces.update({k: self._deck_key(sound, sound_id, k) for k in ("volume_up", "volume_down", "mute") if k in (sound.get("keys") or [])})
+        if "mute" in faces and sound.get("volume") is not None:
+            faces["mute"]["foot"] = str(round(sound["volume"] * 100))
+        faces.update({k: self._deck_key(d, id, k) for k in ("ok", "up", "down", "left", "right", "back", "home", "menu", "play_pause") if k in has})
+        sources = self._deck_rows(d, id, "sources")
+        more = sources or ([self._deck_key(d, id, "input")] if "input" in has else [])
+        if w.get("apps") is not False:
+            more = more + self._deck_rows(d, id, "apps")
+        if wide < 3 or high < 3:
+            return {"faces": [*faces.values(), *more], "more": True}
+        spots = {"power": (0, 0), "volume_up": (2, 0), "volume_down": (2, 2), **CROSS}
+        placed = [{**face, "at": list(spots[k])} for k, face in faces.items() if k in spots]
+        taken = {tuple(face["at"]) for face in placed}
+        free = [(c, r) for r in range(high) for c in range(wide) if (c, r) not in taken]
+        rest = [face for k, face in faces.items() if k not in spots] + more
+        return {"faces": placed + [{**face, "at": list(at)} for at, face in zip(free, rest)]}
 
     async def start(self):
         self.path = self.data_dir / "remotes.devices.json"

@@ -171,5 +171,12 @@ async def main():
     await host.http.close()
 
 
+def check_deck():
+    plugin = kodi.Kodi(__import__("types").SimpleNamespace(state={"kodi": {"has": True, "title": "Film", "playing": True, "art": False}}, settings={"port": 1}), HERE)
+    key = plugin.stream_deck({"type": "kodi.player"}, 1, 1)["faces"][0]
+    assert key["do"] == [{"do": "kodi.command", "command": "play_pause"}] and key["double"][0]["command"] == "next"
+    assert plugin.stream_deck({"type": "kodi.player"}, 3, 2)["faces"][-1]["at"][1] == 1
+
+check_deck()
 asyncio.run(main())
 print("kodi: ok")

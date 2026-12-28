@@ -205,6 +205,12 @@ async def main():
     assert "isn't answering" in plugin.status()
     await fails(plugin.pause(), "isn't answering")
 
+    plugin.host.state = {"adblock": {"connected": True, "paused": False, "percent": 23.4, "blocked": 1200, "total": 5000, "until": None}}
+    ring = plugin.stream_deck({"minutes": 10}, 1, 1)["faces"][0]
+    assert ring["ratio"] == 0.234 and ring["text"] == "23 %" and ring["do"] == [{"do": "adblock.pause", "minutes": 10}]
+    plugin.host.state["adblock"].update(paused=True)
+    assert plugin.stream_deck({}, 1, 1)["faces"][0]["icon"] == "play"
+
     await plugin.stop()
     await runner.cleanup()
     await host.http.close()

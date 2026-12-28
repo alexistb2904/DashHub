@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, field, preset
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -52,6 +53,7 @@ class Adblock(Plugin):
     on_demand = True
     setup_help = "adblock.password_help"
     interval = 30
+    stream_deck_support = {"adblock.stats": "keys"}
     settings = [
         field("kind", "adblock.kind", kind="select", default="pihole", setup=True, choices=[["pihole", "adblock.pihole"], ["adguard", "adblock.adguard"]]),
         field("url", "adblock.address", required=True, help="adblock.address_help"),
@@ -66,6 +68,19 @@ class Adblock(Plugin):
     presets = [
         preset("adblock.blocked_today", "shield", "value", text="{adblock.percent} %", label="adblock.blocked", icon="shield"),
     ]
+
+    def stream_deck(self, w, wide, high):
+        s = self.host.state.get("adblock") or {}
+        if not s.get("connected"):
+            return keyart.away("shield")
+        press = [{"do": "adblock.pause", "minutes": max(1, keyart.number(w.get("minutes")) or 5)}]
+        if s["paused"]:
+            left = keyart.span(max(0, s["until"] - time.time())) if s.get("until") else self.t("adblock.paused")
+            ring = {"t": "ring", "ratio": 0, "icon": "play", "foot": left, "fill": keyart.ALERT, "do": press}
+        else:
+            ring = {"t": "ring", "ratio": keyart.part(s["percent"] / 100), "text": f"{round(s['percent'])} %", "foot": self.t("adblock.blocked"), "do": press}
+        count = keyart.big(keyart.fmt(s["blocked"]), self.t("adblock.blocked"), foot=f"/ {keyart.fmt(s['total'])}")
+        return {"faces": [ring, count][:wide * high]}
 
     async def start(self):
         self.problem = "setup"

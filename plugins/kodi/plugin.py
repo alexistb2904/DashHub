@@ -7,6 +7,7 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
+from dashhub import keyart
 from dashhub.api import Plugin, action, button, field, player, read_capped
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -79,6 +80,8 @@ class Kodi(Plugin):
     ]
     widgets = [player("kodi.player", "kodi.player", icon="tv", may=["kodi.command", "kodi.seek"])]
     presets = [button("kodi.play_or_pause_kodi", "play", "kodi.command", icon_on="pause", command="play_pause")]
+
+    stream_deck_support = {"kodi.player": "keys"}
 
     async def start(self):
         self.problem = "setup"
@@ -171,6 +174,17 @@ class Kodi(Plugin):
 
     def _state(self):
         return {"connected": self.problem == "ready", "problem": "" if self.problem == "ready" else self.problem, **self.media}
+
+    def stream_deck(self, w, wide, high):
+        m = self.host.state.get("kodi") or {}
+        url = f"http://127.0.0.1:{self.host.settings['port']}/p/kodi/art?k={quote(m.get('key') or '', safe='')}" if m.get("art") else ""
+        if not m.get("has"):
+            return keyart.away("tv")
+
+        def go(command, icon):
+            return {"t": "icon", "icon": icon, "do": [{"do": "kodi.command", "command": command}]}
+
+        return keyart.player(w, wide, high, m, keyart.image(url), "tv", go("play_pause", "pause" if m.get("playing") else "play"), go("previous", "prev"), go("next", "next"))
 
     def routes(self):
         return [("GET", "art", self._art_route)]
