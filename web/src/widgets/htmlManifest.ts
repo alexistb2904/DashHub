@@ -1,6 +1,6 @@
 // What the code of a Custom HTML widget declares in <script type="application/json" id="dashhub">. That block is plain data the
 // browser never runs, and it is read here as text: anything malformed is dropped field by field, nothing throws.
-import { lang } from "../core/i18n";
+import { lang } from "../core/lang.ts";
 import type { Action } from "../core/store";
 
 export type SettingType = "text" | "number" | "bool" | "select" | "color" | "path";

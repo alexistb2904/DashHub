@@ -1,4 +1,5 @@
 import { signal } from "@preact/signals";
+import { lang } from "./lang.ts";
 
 // English (the fallback) and French ship in the main bundle. Every other language is its own chunk, fetched only by
 // the screens that use it, so a Nest Hub doesn't download and parse fifteen languages.
@@ -25,7 +26,7 @@ async function fetchLanguage(code: string) {
 	return Object.assign({}, ...parts) as Record<string, string>;
 }
 
-export const lang = signal("en");
+export { lang };
 export const timeFormat = signal<"auto" | "24" | "12">("auto");
 // Bumped when a table changes, so t() re-renders even when the language code itself stays the same.
 const revision = signal(0);
