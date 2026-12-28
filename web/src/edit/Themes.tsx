@@ -10,6 +10,8 @@ import { editorColor, setEditorAccent } from "../core/server";
 import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
 import { AiCard, AiGuide } from "./AiGuide";
 import { CssField } from "./Code";
+import { rank } from "./search";
+import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "./Shelf";
 import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "./ui";
 
 const BASE: Record<"dark" | "light", Palette> = {
@@ -298,25 +300,6 @@ export function LookAsk() {
 	);
 }
 
-// Shared themes come through the DashHub server, which keeps the list a few minutes: the store opens without waiting on the market.
-const community = signal<Look[] | "failed" | null>(null);
-let communityAsked = 0;
-function loadCommunity() {
-	if (Date.now() - communityAsked < 60_000) return;
-	communityAsked = Date.now();
-	fetch("/api/admin/shares?kind=theme")
-		.then((r) => (r.ok ? r.json() : Promise.reject()))
-		.then(({ items, offline }: { items: { slug: string; title: string; author?: string; preview?: object }[]; offline?: boolean }) => {
-			if (offline) throw new Error();
-			community.value = items
-				.map((i) => readLook({ ...i.preview, dashhub_theme: 1, id: i.slug, name: i.title, author: i.author }))
-				.filter((l): l is Look => typeof l !== "string");
-		})
-		.catch(() => {
-			community.value = "failed";
-		});
-}
-
 const installing = signal("");
 async function installShared(slugName: string) {
 	installing.value = slugName;
@@ -354,7 +337,7 @@ export async function updateSharedTheme(slug: string, targets: string[]) {
 	}, true);
 }
 
-function CommunityCard({ look }: { look: Look }) {
+function CommunityCard({ look, item }: { look: Look; item: SharedItem }) {
 	const own = savedLooks().find((l) => l.id === look.id) ?? asLook((deck.value?.themes ?? []).find((l) => l?.share?.slug === look.id));
 	const busy = installing.value === look.id;
 	return (
@@ -366,35 +349,50 @@ function CommunityCard({ look }: { look: Look }) {
 					<span class="hint">{own ? t("settings.theme_installed") : look.author ? t("editor.market_by", { name: look.author }) : t("settings.theme_get")}</span>
 				</span>
 			</button>
+			<ShareMeta item={item} />
 		</li>
 	);
 }
 
-function CommunityLooks() {
-	loadCommunity();
-	const list = community.value;
+function CommunityLooks({ query }: { query: string }) {
+	const [sort, setSort] = useState<Sort>("new");
+	const shares = useShares("theme", sort, query);
+	const { find, loading, failed } = shares;
+	const all = shares.items.flatMap((item) => {
+		const look = readLook({ ...item.preview, dashhub_theme: 1, id: item.slug, name: item.title, author: item.author });
+		return typeof look === "string" ? [] : [{ ...words(item), item, look }];
+	});
+	const shown = find ? rank(find, all) : all;
 	return (
-		<section class="mk-section" aria-busy={!list}>
+		<section class="mk-section" aria-busy={loading}>
 			<div class="mk-section-head look-head">
 				<h4>{t("settings.theme_community")}</h4>
-				{Array.isArray(list) && !!list.length && <span class="count">{list.length}</span>}
-				<a class="btn small ghost look-head-tools" href="https://dashhub.alexistb.com/themes" target="_blank" rel="noopener noreferrer">
-					<Icon name="external" size={14} />
-					{t("settings.theme_share")}
-				</a>
+				{!!shown.length && <span class="count">{`${shown.length}${shares.next ? "+" : ""}`}</span>}
+				<span class="look-head-tools">
+					<SortBy value={sort} onChange={setSort} />
+					<a class="btn small ghost" href="https://dashhub.alexistb.com/share?kind=theme" target="_blank" rel="noopener noreferrer">
+						<Icon name="external" size={14} />
+						{t("settings.theme_share")}
+					</a>
+				</span>
 			</div>
-			{list === "failed" ? (
+			{failed && !all.length ? (
 				<p class="hint">{t("settings.theme_community_offline")}</p>
-			) : list && !list.length ? (
+			) : !loading && !all.length && !query ? (
 				<p class="hint">{t("settings.theme_community_empty")}</p>
+			) : !loading && !shown.length ? (
+				<p class="hint" role="status">
+					{t("editor.nothing_matches_query", { query })}
+				</p>
 			) : (
-				list && (
+				<>
 					<ul class="look-cards">
-						{list.map((look) => (
-							<CommunityCard key={look.id} look={look} />
+						{shown.map(({ look, item }) => (
+							<CommunityCard key={look.id} look={look} item={item} />
 						))}
 					</ul>
-				)
+					<MoreShares shares={shares} />
+				</>
 			)}
 		</section>
 	);
@@ -784,46 +782,56 @@ function CreateLook({ primary }: { primary?: boolean }) {
 // The Themes shelf of the store: the same cards as the extensions, a click applies, another click on Back undoes.
 export function ThemeStore() {
 	loadLooks();
+	const [query, setQuery] = useState("");
+	const q = query.trim();
 	const current = currentLook();
-	const saved = savedLooks();
+	const matching = <T extends Look | undefined>(looks: T[]) =>
+		q ? rank(q, looks.map((look) => ({ name: lookName(look), text: `${lookName(look)} ${look?.author ?? ""}`, look }))).map((x) => x.look) : looks;
+	const builtin = matching([undefined, ...(builtinLooks.value ?? [])]);
+	const saved = matching(savedLooks());
 	const [menuEl, menu] = useLookMenu();
 	return (
 		<div class="look-store">
+			<ShelfSearch kind="theme" label={t("settings.theme_store_search")} value={query} onChange={setQuery} />
 			<div class="look-store-bar">
 				<p class="hint">{t("settings.theme_store_hint")}</p>
 				<UndoLook />
 			</div>
-			<section class="mk-section" aria-busy={!builtinLooks.value}>
-				<div class="mk-section-head">
-					<h4>{t("settings.theme_builtin")}</h4>
-				</div>
-				<ul class="look-cards">
-					{[undefined, ...(builtinLooks.value ?? [])].map((look) => (
-						<LookCard key={look?.id ?? ""} look={look} current={current} menu={menu} />
-					))}
-				</ul>
-			</section>
-			<section class="mk-section">
-				<div class="mk-section-head look-head">
-					<h4>{t("settings.theme_yours")}</h4>
-					{!!saved.length && <span class="count">{saved.length}</span>}
-					<span class="look-head-tools">
-						<ImportLook />
-						<CreateLook primary />
-					</span>
-				</div>
-				<AiLook />
-				{saved.length ? (
+			{builtin.length > 0 && (
+				<section class="mk-section" aria-busy={!builtinLooks.value}>
+					<div class="mk-section-head">
+						<h4>{t("settings.theme_builtin")}</h4>
+					</div>
 					<ul class="look-cards">
-						{saved.map((look) => (
-							<LookCard key={look.id} look={look} current={current} menu={menu} saved />
+						{builtin.map((look) => (
+							<LookCard key={look?.id ?? ""} look={look} current={current} menu={menu} />
 						))}
 					</ul>
-				) : (
-					<p class="hint">{t("settings.theme_yours_empty")}</p>
-				)}
-			</section>
-			<CommunityLooks />
+				</section>
+			)}
+			{(!q || saved.length > 0) && (
+				<section class="mk-section">
+					<div class="mk-section-head look-head">
+						<h4>{t("settings.theme_yours")}</h4>
+						{!!saved.length && <span class="count">{saved.length}</span>}
+						<span class="look-head-tools">
+							<ImportLook />
+							<CreateLook primary />
+						</span>
+					</div>
+					{!q && <AiLook />}
+					{saved.length ? (
+						<ul class="look-cards">
+							{saved.map((look) => (
+								<LookCard key={look.id} look={look} current={current} menu={menu} saved />
+							))}
+						</ul>
+					) : (
+						<p class="hint">{t("settings.theme_yours_empty")}</p>
+					)}
+				</section>
+			)}
+			<CommunityLooks query={q} />
 			{menuEl}
 		</div>
 	);

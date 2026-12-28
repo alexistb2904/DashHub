@@ -3,6 +3,7 @@ from collections import OrderedDict
 import importlib.util
 import inspect
 import json
+import math
 import re
 import sys
 import time
@@ -575,7 +576,7 @@ class Host:
                             "actions": [], "controls": [], "widgets": [], "presets": [], "script": None, "style": None,
                             "adds": {"widgets": 0, "presets": 0, "actions": 0, "controls": 0}})
         shared = sorted(f"/ext/_shared/{f.name}" for f in i18n.SHARED.parent.glob("*") if f.suffix in (".js", ".css"))
-        return {"plugins": out, "ops": OPS, "lang": i18n.current(), "languages": i18n.LANGUAGES, "keyboard": raw_settings()["keyboard"],
+        return {"plugins": out, "ops": OPS, "platform": sys.platform, "lang": i18n.current(), "languages": i18n.LANGUAGES, "keyboard": raw_settings()["keyboard"],
                 "time_format": raw_settings()["time_format"],
                 "strings": i18n.catalog(i18n.SHARED), "shared": shared}
 
@@ -877,14 +878,18 @@ class Host:
         if left := _budget.get():
             left[0] = MAX_ACTIONS
 
-    async def press(self, widget, gesture="tap", only=0, pin=None):
+    async def press(self, widget, gesture="tap", only=0, pin=None, value=None):
         key = {"hold": "holdActions", "double": "doubleActions"}.get(gesture, "actions")
         key = key if not only and widget.get(key) else "actions"
         if widget.get(CONFIRMS[key]) == "pin" and (refused := await self.pin_refusal(pin)):
             return {"client": [], "errors": [refused[1]], "pin": refused[0]}
         if only:
             # A Custom HTML page asks for one action of its own list by its number, never for anything outside it.
-            return await self.run((widget.get("actions") or [])[only - 1:only] if widget.get("type") == "html" else [])
+            chosen = (widget.get("actions") or [])[only - 1:only] if widget.get("type") == "html" else []
+            # Only a number or true/false: a text would be read as a template and could fetch what the page was denied.
+            if isinstance(value, (int, float)) and math.isfinite(value):
+                chosen = [{k: value if v == "{value}" else v for k, v in a.items()} for a in chosen]
+            return await self.run(chosen)
         if gesture == "tap" and widget.get("cycle"):
             self.advance(widget)
         return await self.run(widget.get(key))

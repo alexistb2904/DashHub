@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Este alto-falante não está disponível. Ative a extensão dele ou escolha outro.",
   "core.every_screen": "Todas as telas",
   "core.one_screen": "Telas",
+  "core.the_screen_you_touch": "A tela que você toca",
+  "core.the_pcs_sound_output": "A saída de som do PC",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Bolhas",
   "core.sound_glass": "Vidro",

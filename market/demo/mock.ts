@@ -763,6 +763,12 @@ async function route(method: string, url: URL, body: any): Promise<unknown> {
     const { extensions } = await (await realFetch("/api/v1/extensions")).json();
     return { extensions: extensions.map((e: any) => ({ ...e, installed: manifest.plugins.some((x: any) => x.id === e.slug) })) };
   }
+  if (p === "/api/admin/shares") return (await realFetch(`/api/v1/shares${url.search}`)).json();
+  if (p.startsWith("/api/admin/shares/")) {
+    const res = await realFetch(`/api/v1/shares/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(NO_PC);
+    return (await res.json()).data;
+  }
   if (p === "/api/admin/market/install") throw new Error(NO_PC);
   if (p.startsWith("/api/admin/market/")) {
     const res = await realFetch(`/api/v1/extensions/${encodeURIComponent(id)}?dashhub=${manifestFile.version}`);

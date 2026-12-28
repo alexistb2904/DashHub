@@ -9,6 +9,7 @@ import {
 	MAX_DESCRIPTION,
 	acceptCode,
 	firstCode,
+	kindOfCode,
 	nextRevision,
 	parseShareRevisions,
 	placeCode,
@@ -29,6 +30,12 @@ test("reads a rating of 1 to 5 whole stars only", () => {
 	assert.equal(readStars("1"), 1);
 	assert.equal(readStars("5"), 5);
 	for (const bad of ["0", "6", "4.5", " 3", "", "03", null, 3]) assert.equal(readStars(bad), null);
+});
+
+test("tells a theme from a widget by its code", () => {
+	assert.equal(kindOfCode('{ "dashhub_widget": 1, "widget": {} }'), "widget");
+	assert.equal(kindOfCode('{ "dashhub_theme": 1 }'), "theme");
+	for (const other of ["", "{", "null", "[]", '{ "name": "x" }']) assert.equal(kindOfCode(other), null);
 });
 
 test("words the average rating", () => {

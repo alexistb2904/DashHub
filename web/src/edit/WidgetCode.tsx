@@ -3,12 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { allWidgets, widgetFor } from "../core/registry";
-import { actionMeta, api, deck, plugins, say, type Action, type Widget } from "../core/store";
+import { actionMeta, api, deck, enabledPlugins, say, type Action, type Widget } from "../core/store";
 import { actionLabels } from "./catalog";
-import { addPreset, copyWidget, dialog, fetchShare, findWidget, isDial, mutate, spotUnder, stackOf, storeSlug, uid, type ShareOrigin, type Spot } from "./model";
+import { addPreset, copyWidget, currentPage, dialog, fetchShare, findWidget, isDial, mutate, spotUnder, stackOf, uid, type ShareOrigin, type Spot } from "./model";
 import { blockedBy, ORIGIN } from "../widgets/core";
-import { keptAnswers, newlyShared, readManifest, sharedPaths } from "../widgets/htmlManifest";
+import { keptAnswers, neededBy, newlyShared, readManifest, sharedPaths } from "../widgets/htmlManifest";
 import { Preview } from "./Code";
+import { Requirements, systemWarning, unmet } from "./Requirements";
+import { rank } from "./search";
+import { MoreShares, ShareMeta, ShelfSearch, SortBy, Tags, useNear, useShares, words, type SharedItem, type Sort } from "./Shelf";
 import { Modal } from "./ui";
 
 const MAX_BYTES = 256 * 1024;
@@ -69,7 +72,6 @@ function* walk(list?: Action[]): Generator<Action> {
 }
 
 export const readable = (id: string) => actionLabels.value.get(id) ?? actionMeta.value.get(id)?.label ?? allWidgets().find((m) => m.type === id)?.label ?? id;
-const pluginName = (id: string) => plugins.value.find((p) => p.id === id)?.name ?? id;
 
 export const originOf = (url: string) => {
 	try {
@@ -103,7 +105,7 @@ function Probe({ w, run }: { w: Widget; run: number }) {
 	return Html ? (
 		<div class="widget-code-probe" aria-hidden="true" inert>
 			{htmlIn(w).map((x, i) => (
-				<Html key={probeId(run, i)} w={{ ...x, id: probeId(run, i), shared: true, allow: undefined, grants: undefined }} />
+				<Html key={probeId(run, i)} w={{ ...x, id: probeId(run, i), shared: true, anyway: true, allow: undefined, grants: undefined }} />
 			))}
 		</div>
 	) : null;
@@ -182,34 +184,6 @@ function Summary({ code, out, addresses, probing }: { code: Record<string, any>;
 	);
 }
 
-function Missing({ ids, close }: { ids: string[]; close: () => void }) {
-	if (!ids.length) return null;
-	return (
-		<section>
-			<h4>{t("profiles.missing_extensions")}</h4>
-			<ul class="import-review">
-				{ids.map((id) => (
-					<li key={id}>
-						<Icon name="puzzle" size={14} />
-						<span>{pluginName(id)}</span>
-						<button
-							type="button"
-							class="btn small"
-							onClick={() => {
-								close();
-								storeSlug.value = id;
-								dialog.value = "plugins";
-							}}>
-							{t("editor.lib_open_store")}
-						</button>
-					</li>
-				))}
-			</ul>
-			<span class="hint">{t("profiles.missing_hint")}</span>
-		</section>
-	);
-}
-
 export function PasteCode() {
 	const at = pasteCode.value!;
 	const [text, setText] = useState(at.text ?? "");
@@ -225,6 +199,8 @@ export function PasteCode() {
 	}, []);
 	const raw = text.trim();
 	const code = raw ? parseCode(raw) : null;
+	// Turning on an extension from here changes what the check says of the widget's actions.
+	const on = [...enabledPlugins.value].sort().join();
 	useEffect(() => {
 		setOut(null);
 		setError("");
@@ -243,7 +219,7 @@ export function PasteCode() {
 			clearTimeout(timer);
 			ask.abort();
 		};
-	}, [raw]);
+	}, [raw, on]);
 	const [probing, setProbing] = useState(false);
 	const run = useMemo(() => ++probes, [out]);
 	useEffect(() => {
@@ -260,7 +236,7 @@ export function PasteCode() {
 	const tried = out ? htmlIn(out.widget).flatMap((_, i) => blockedBy.value[probeId(run, i)] ?? []) : [];
 	const addresses = [...new Set([...(out?.addresses ?? []), ...tried].map(plainAddress))];
 	const needs: string[] = Array.isArray(code?.needs) ? code!.needs.filter((id: unknown) => typeof id === "string") : [];
-	const missing = out ? out.missing : needs.filter((id) => !plugins.value.some((p) => p.id === id && p.enabled));
+	const required = out ? [...out.missing, ...htmlIn(out.widget).flatMap(neededBy)] : needs;
 	const html = !!out && htmlIn(out.widget).length > 0;
 	const [warned, setWarned] = useState(false);
 	// An address that shows up after the warning asks again: nothing is approved that was not on the list when it was confirmed.
@@ -313,7 +289,20 @@ export function PasteCode() {
 			{out && code && <Summary code={code} out={out} addresses={addresses} probing={probing} />}
 			{warned && <HtmlWarning />}
 			{out && <Probe w={out.widget} run={run} />}
-			<Missing ids={missing} close={close} />
+			{out &&
+				[...new Set(htmlIn(out.widget).map((x) => systemWarning(x, currentPage()?.machine)))].filter(Boolean).map((text) => (
+					<p key={text} class="hint sd-note">
+						<Icon name="computer" size={16} />
+						<span>{text}</span>
+					</p>
+				))}
+			{unmet(required) && (
+				<section>
+					<h4>{t("hub.html_needs")}</h4>
+					<Requirements ids={required} leave={close} />
+					<span class="hint">{t("profiles.missing_hint")}</span>
+				</section>
+			)}
 		</Modal>
 	);
 }
@@ -416,31 +405,12 @@ export function SharedNotice({ w, onChange }: { w: Widget; onChange: (patch: Rec
 
 // ---- Widget store
 
-type SharedWidget = { slug: string; title: string; summary?: string; author?: string; flags?: { html?: boolean; runs?: boolean; risky?: boolean } | null; preview?: { icon?: string; label?: string; w?: number; h?: number } };
-
-// The list comes through the DashHub server, which keeps it a few minutes. A widget's code is only fetched for a preview, a copy or an add.
-const sharedWidgets = signal<SharedWidget[] | "failed" | null>(null);
-let widgetsAsked = 0;
-function loadSharedWidgets() {
-	if (Date.now() - widgetsAsked < 60_000) return;
-	widgetsAsked = Date.now();
-	fetch("/api/admin/shares?kind=widget")
-		.then((r) => (r.ok ? r.json() : Promise.reject()))
-		.then(({ items, offline }: { items: SharedWidget[]; offline?: boolean }) => {
-			if (offline) throw new Error();
-			sharedWidgets.value = items;
-		})
-		.catch(() => {
-			sharedWidgets.value = "failed";
-		});
-}
-
-async function sharedCode(slug: string) {
-	const got = await fetchShare(slug).catch(() => Promise.reject(new Error(t("editor.widget_store_failed"))));
+async function sharedCode(slug: string, preview = false) {
+	const got = await fetchShare(slug, preview).catch(() => Promise.reject(new Error(t("editor.widget_store_failed"))));
 	return { text: JSON.stringify(got.data, null, 2), share: got.share };
 }
 
-const HTML_CHOICES = ["allow", "denied", "settings", "paths", "transparent"];
+const HTML_CHOICES = ["allow", "denied", "settings", "paths", "transparent", "soundWhere", "anyway"];
 
 // An update takes the new code and keeps where the widget sits, its size and what the owner chose for it.
 function merged(old: Widget, fresh: Widget, share: ShareOrigin): Widget {
@@ -493,7 +463,8 @@ async function storePreview(slug: string) {
 			if (loading >= 3) await new Promise<void>((go) => waiting.push(go));
 			loading++;
 			try {
-				const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: (await sharedCode(slug)).text });
+				const out = await api<Checked>("POST", "/api/admin/widget-code/check", { code: (await sharedCode(slug, true)).text });
+				for (const x of htmlIn(out.widget)) x.anyway = true;
 				return { ...out.widget, id: `store-${slug}`, x: 0, y: 0 };
 			} finally {
 				loading--;
@@ -506,21 +477,13 @@ async function storePreview(slug: string) {
 	return previews.get(slug)!;
 }
 
-function SharedCard({ item }: { item: SharedWidget }) {
+function SharedCard({ item }: { item: SharedItem }) {
 	const [shown, setShown] = useState<Widget | "failed" | null>(null);
-	const [seen, setSeen] = useState(false);
-	const card = useRef<HTMLLIElement>(null);
+	const { ref: card, near, height } = useNear<HTMLLIElement>();
 	const flags = item.flags ?? {};
 	const fail = (e: unknown) => say((e as Error).message || t("editor.widget_store_failed"));
 	useEffect(() => {
-		const el = card.current;
-		if (!el) return;
-		const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { rootMargin: "200px" });
-		watch.observe(el);
-		return () => watch.disconnect();
-	}, []);
-	useEffect(() => {
-		if (!seen || shown) return;
+		if (!near || shown) return;
 		let live = true;
 		storePreview(item.slug).then(
 			(w) => live && setShown(w),
@@ -529,8 +492,9 @@ function SharedCard({ item }: { item: SharedWidget }) {
 		return () => {
 			live = false;
 		};
-	}, [seen, shown, item.slug]);
-	const ratio = shown && shown !== "failed" ? `${shown.w} / ${shown.h}` : `${item.preview?.w ?? 2} / ${item.preview?.h ?? 2}`;
+	}, [near, shown, item.slug]);
+	const size = shown && shown !== "failed" ? shown : item.preview;
+	const ratio = (size?.w ?? 2) / (size?.h ?? 2);
 	const add = async () => {
 		try {
 			const { text, share } = await sharedCode(item.slug);
@@ -550,32 +514,36 @@ function SharedCard({ item }: { item: SharedWidget }) {
 			fail(e);
 		}
 	};
+	// Far from the screen, a card only keeps its place.
+	if (!near) return <li class="widget-card" ref={card} aria-label={item.title} style={{ height: height && `${height}px` }} />;
 	return (
 		<li class="widget-card" ref={card}>
-			<div class="widget-card-head">
-				<span class="lib-key">
-					<Icon name={item.preview?.icon || "grid"} size={22} />
-				</span>
-				<span class="widget-card-text">
-					<span class="look-name">{item.title}</span>
-					<span class="hint">{item.author ? t("editor.market_by", { name: item.author }) : item.summary}</span>
-				</span>
+			<div class="widget-card-stage">
+				<div class="widget-card-preview" style={{ "--ratio": ratio }} aria-busy={!shown}>
+					{shown && shown !== "failed" ? (
+						<Preview w={shown} />
+					) : (
+						<span class="widget-card-stub">
+							<Icon name={shown === "failed" ? "alert" : item.preview?.icon || "grid"} size={28} />
+						</span>
+					)}
+				</div>
 			</div>
-			{(flags.html || flags.runs) && (
-				<span class={`widget-card-flags${flags.risky ? " warn" : ""}`}>
-					{flags.html && <span class="badge">{t("editor.widget_store_html")}</span>}
-					{flags.runs && <span class="badge">{t("editor.widget_store_runs")}</span>}
-				</span>
-			)}
-			<div class="widget-card-preview" style={{ aspectRatio: ratio }} aria-busy={!shown}>
-				{shown && shown !== "failed" && seen ? (
-					<Preview w={shown} />
-				) : (
-					<span class="widget-card-stub">
-						<Icon name={shown === "failed" ? "alert" : item.preview?.icon || "grid"} size={28} />
+			<div class="widget-card-text">
+				<span class="look-name">{item.title}</span>
+				{item.author && <span class="hint">{t("editor.market_by", { name: item.author })}</span>}
+			</div>
+			{item.summary && <p class="mk-sum">{item.summary}</p>}
+			<div class="widget-card-labels">
+				{(flags.html || !!flags.runs?.length) && (
+					<span class={`widget-card-flags${flags.risky?.length ? " warn" : ""}`}>
+						{flags.html && <span class="badge">{t("editor.widget_store_html")}</span>}
+						{!!flags.runs?.length && <span class="badge">{t("editor.widget_store_runs")}</span>}
 					</span>
 				)}
+				<Tags list={item.tags} />
 			</div>
+			<ShareMeta item={item} />
 			{asking && <HtmlWarning />}
 			<span class="widget-card-tools">
 				{asking && (
@@ -596,31 +564,46 @@ function SharedCard({ item }: { item: SharedWidget }) {
 	);
 }
 
-export function WidgetStore() {
-	loadSharedWidgets();
-	const list = sharedWidgets.value;
+/** `query` comes from the search box of the panel it sits in. Without one, the store draws its own. */
+export function WidgetStore({ query }: { query?: string }) {
+	const [typed, setTyped] = useState("");
+	const [sort, setSort] = useState<Sort>("new");
+	const q = (query ?? typed).trim();
+	const shares = useShares("widget", sort, q);
+	const { items, find, loading, failed } = shares;
+	const shown = find ? rank(find, items.map((item) => ({ ...words(item), item }))).map((x) => x.item) : items;
 	return (
 		<div class="look-store">
+			<p class="mk-warn" role="note">
+				<Icon name="alert" size={16} />
+				<span>{t("editor.widget_store_trust")}</span>
+			</p>
+			{query === undefined && <ShelfSearch kind="widget" label={t("editor.widget_shop_search")} value={typed} onChange={setTyped} />}
 			<div class="look-store-bar">
-				<p class="hint">{t("editor.widget_store_hint")}</p>
-				<a class="btn small ghost" href="https://dashhub.alexistb.com/widgets" target="_blank" rel="noopener noreferrer">
+				<SortBy value={sort} onChange={setSort} />
+				<a class="btn small ghost" href="https://dashhub.alexistb.com/share?kind=widget" target="_blank" rel="noopener noreferrer">
 					<Icon name="external" size={14} />
 					{t("editor.widget_store_share")}
 				</a>
 			</div>
-			<section class="mk-section" aria-busy={!list}>
-				{list === "failed" ? (
+			<section class="mk-section" aria-busy={loading}>
+				{failed && !items.length ? (
 					<p class="hint">{t("editor.widget_store_offline")}</p>
-				) : list && !list.length ? (
+				) : !loading && !items.length && !q ? (
 					<p class="hint">{t("editor.widget_store_empty")}</p>
+				) : !loading && !shown.length ? (
+					<p class="hint" role="status">
+						{t("editor.nothing_matches_query", { query: q })}
+					</p>
 				) : (
-					list && (
+					<>
 						<ul class="widget-cards">
-							{list.map((item) => (
-								<SharedCard key={item.slug} item={item} />
+							{shown.map((item) => (
+								<SharedCard key={`${item.slug}:${item.revision}`} item={item} />
 							))}
 						</ul>
-					)
+						<MoreShares shares={shares} />
+					</>
 				)}
 			</section>
 		</div>

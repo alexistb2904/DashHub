@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Bu hoparlör kullanılamıyor. Eklentisini aç veya başka bir hoparlör seç.",
   "core.every_screen": "Tüm ekranlar",
   "core.one_screen": "Ekranlar",
+  "core.the_screen_you_touch": "Dokunduğun ekran",
+  "core.the_pcs_sound_output": "PC'nin ses çıkışı",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Baloncuklar",
   "core.sound_glass": "Cam",

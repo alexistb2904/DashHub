@@ -17,8 +17,9 @@ export const uid = () => Math.random().toString(16).slice(2, 10);
 
 export type ShareOrigin = { slug: string; revision: number };
 
-export async function fetchShare(slug: string): Promise<{ data: unknown; share?: ShareOrigin }> {
-	const r = await fetch(`/api/admin/shares/${encodeURIComponent(slug)}`);
+/** `preview` only draws it: the site counts any other call as a download. */
+export async function fetchShare(slug: string, preview = false): Promise<{ data: unknown; share?: ShareOrigin }> {
+	const r = await fetch(`/api/admin/shares/${encodeURIComponent(slug)}${preview ? "?preview=1" : ""}`);
 	if (!r.ok) throw new Error();
 	const revision = Number(r.headers.get("X-Share-Revision"));
 	return { data: await r.json(), share: Number.isInteger(revision) && revision > 0 ? { slug, revision } : undefined };

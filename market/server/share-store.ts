@@ -9,8 +9,11 @@ import { KINDS, type Kind, type Sort } from "./shares";
 
 const TTL = 60_000;
 
-export const listShares = (kind: Kind, q: string, sort: Sort) =>
-	cached(`share:list:${kind}:${sort}:${q.toLowerCase()}`, TTL, () => {
+export const SHARE_PAGE = 48;
+
+/** Without a page, the first 120. With one, a row more than the page holds when another page follows. */
+export const listShares = (kind: Kind, q: string, sort: Sort, page = 0) =>
+	cached(`share:list:${kind}:${sort}:${page}:${q.toLowerCase()}`, TTL, () => {
 		const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
 		return db
 			.select({
@@ -19,6 +22,7 @@ export const listShares = (kind: Kind, q: string, sort: Sort) =>
 				kind: shares.kind,
 				title: shares.title,
 				summary: shares.summary,
+				tags: shares.tags,
 				image: sql<string | null>`${shares.images}[1]`,
 				downloads: shares.downloads,
 				createdAt: shares.createdAt,
@@ -37,11 +41,12 @@ export const listShares = (kind: Kind, q: string, sort: Sort) =>
 					eq(shares.kind, kind),
 					eq(shares.blocked, false),
 					eq(shares.approved, true),
-					q ? or(ilike(shares.title, like), ilike(shares.summary, like), sql`${q.toLowerCase()} = any(${shares.tags})`) : undefined
+					q ? or(ilike(shares.title, like), ilike(shares.summary, like), ilike(users.username, like), sql`${q.toLowerCase()} = any(${shares.tags})`) : undefined
 				)
 			)
 			.orderBy(sort === "new" ? desc(shares.createdAt) : desc(shares.downloads), desc(shares.id))
-			.limit(120);
+			.limit(page ? SHARE_PAGE + 1 : 120)
+			.offset(page ? (page - 1) * SHARE_PAGE : 0);
 	});
 
 export const getShare = (slug: string) =>
@@ -102,6 +107,7 @@ export const apiItem = (r: Row) => ({
 	kind: r.kind,
 	title: r.title,
 	summary: r.summary,
+	tags: r.tags,
 	author: r.author,
 	image: r.image,
 	downloads: r.downloads,

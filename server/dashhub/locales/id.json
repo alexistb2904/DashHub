@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Speaker ini tidak tersedia. Aktifkan ekstensinya, atau pilih speaker lain.",
   "core.every_screen": "Semua layar",
   "core.one_screen": "Layar",
+  "core.the_screen_you_touch": "Layar yang kamu sentuh",
+  "core.the_pcs_sound_output": "Output suara PC",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Gelembung",
   "core.sound_glass": "Kaca",

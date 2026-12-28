@@ -8,6 +8,7 @@ import { askPin } from "./numpad";
 import type { Cond, State } from "./logic";
 import { activeProfile, landingPage, pagesOf, restoreChoice, START, switchProfile, type Choice, type Profile } from "./profiles";
 import { flat, flatten, RELATIVE, shift } from "./oklch";
+import { loopFrom } from "./sound";
 import { asLook, customSheet, lightAt, lookSheet, paleAt, pickAccent, plainColor, type Bar, type Look, type Side, type Theme } from "./theme";
 
 export type Action = { do: string; [key: string]: any };
@@ -239,6 +240,7 @@ export const live = {
 	peek: () => state.peek(),
 };
 export const plugins = signal<PluginInfo[]>([]);
+export const hostPlatform = signal("");
 export const online = signal(false);
 export const banner = signal<Notif | null>(null);
 const queued: Notif[] = [];
@@ -637,6 +639,7 @@ export async function loadPlugins() {
 		plugins: PluginInfo[];
 		lang: string;
 		time_format?: typeof timeFormat.value;
+		platform?: string;
 		keyboard?: Layout;
 		access?: string;
 		display_failover?: string;
@@ -653,6 +656,7 @@ export async function loadPlugins() {
 	linkInfo.value = data.link ?? null;
 	document.documentElement.toggleAttribute("data-view-only", viewOnly);
 	setLanguage(data.lang, Object.assign({}, data.strings, ...data.plugins.map((p) => p.strings ?? {})));
+	hostPlatform.value = data.platform ?? "";
 	keyboardLayout.value = data.keyboard ?? "auto";
 	timeFormat.value = data.time_format ?? "auto";
 	await Promise.all((data.shared ?? []).map((url) => load(url, "Shared code")));
@@ -794,12 +798,17 @@ function listen(sounds: boolean) {
 	query.set("tab", TAB);
 	const source = new EventSource(`/api/events?${query}`);
 	if (sounds) {
-		const channels = new Map<string, HTMLAudioElement>();
+		const channels = new Map<string, { pause(): void }>();
 		source.addEventListener("sound", (e) => {
-			const { url, channel, stop, volume } = JSON.parse((e as MessageEvent).data) as { url?: string; channel?: string; stop?: boolean; volume?: number };
+			const { url, channel, stop, volume, loop } = JSON.parse((e as MessageEvent).data) as { url?: string; channel?: string; stop?: boolean; volume?: number; loop?: boolean };
 			channels.get(channel ?? "")?.pause();
 			channels.delete(channel ?? "");
 			if (stop || !url) return;
+			if (loop && channel) {
+				const held = loopFrom(url, volume ?? 1).catch(() => null);
+				channels.set(channel, { pause: () => void held.then((sound) => sound?.stop(0)) });
+				return;
+			}
 			const audio = new Audio(url);
 			if (typeof volume === "number") audio.volume = Math.min(Math.max(volume, 0), 1);
 			if (channel) channels.set(channel, audio);

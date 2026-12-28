@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Цей динамік недоступний. Увімкніть його розширення або виберіть інший.",
   "core.every_screen": "Усі екрани",
   "core.one_screen": "Екрани",
+  "core.the_screen_you_touch": "Екран, якого ви торкаєтеся",
+  "core.the_pcs_sound_output": "Аудіовихід ПК",
   "core.sound_pop": "Поп",
   "core.sound_bubbles": "Бульбашки",
   "core.sound_glass": "Скло",

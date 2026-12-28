@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Використати цей CSS на моїх екранах",
   "settings.theme_options": "Параметри: {name}",
   "settings.theme_store": "Магазин",
+  "settings.theme_store_search": "Пошук тем",
   "settings.theme_font_styles": "Накреслення",
   "settings.theme_font_on_pc": "На цьому ПК",
   "settings.theme_font_missing": "Шрифт {name} не встановлено на цьому ПК.",

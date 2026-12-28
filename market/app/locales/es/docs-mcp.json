@@ -23,6 +23,7 @@
 	"docs-mcp.the_actions_a_button_can_run": "Las acciones que puede ejecutar un botón y los controles que puede mover un control deslizante, con sus ajustes.",
 	"docs-mcp.the_widgets_a_page_can_hold": "Los widgets que puede tener una página, y los ya preparados de cada extensión.",
 	"docs-mcp.ready_made_pages_to_learn_from": "Las páginas ya preparadas de DashHub, para inspirarse antes de crear una.",
+	"docs-mcp.how_to_write_a_custom_html": "Cómo escribir un buen widget HTML personalizado: lo que su página puede usar, estilos y una base para empezar.",
 	"docs-mcp.the_real_values_a_setting_accepts": "Los valores reales que admite un ajuste en tu PC: tus escenas de OBS, tus dispositivos de sonido, tus apps.",
 	"docs-mcp.every_extension_whether_it_is_on": "Todas las extensiones, si están activadas y su línea de estado.",
 	"docs-mcp.one_extensions_settings_passwords_and_tokens": "Los ajustes de una extensión. Las contraseñas y los tokens salen vacíos.",

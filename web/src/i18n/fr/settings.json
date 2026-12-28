@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Utiliser ce CSS sur mes écrans",
   "settings.theme_options": "Options de {name}",
   "settings.theme_store": "Boutique",
+  "settings.theme_store_search": "Chercher un thème",
   "settings.theme_font_styles": "Styles",
   "settings.theme_font_on_pc": "Sur ce PC",
   "settings.theme_font_missing": "{name} n'est pas installée sur ce PC.",

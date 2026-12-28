@@ -872,6 +872,31 @@ async def shared_themes():
     res = await extensions.share_get(make_mocked_request("GET", "/api/admin/shares/night-owl-7341", app=app, match_info={"slug": "night-owl-7341"}))
     assert json.loads(res.body) == {"dashhub_theme": 1, "name": "Owl"} and res.headers["X-Share-Revision"] == "4", "the data comes with the revision it was taken at"
     assert [str(c[0][0]).rsplit("/", 1)[1] for c in host.http.get.call_args_list] == ["night-owl-7341", "download"], "the download is still counted"
+    app["market_cache"].clear()
+    host.http.get.reset_mock()
+    await extensions.share_get(make_mocked_request("GET", "/api/admin/shares/night-owl-7341?preview=1", app=app, match_info={"slug": "night-owl-7341"}))
+    assert host.http.get.call_count == 1, "a card drawn in the store is not a download"
+    host.http.get = mock.Mock(return_value=Res())
+    for query in ("", "&sort=popular", "&sort=odd"):
+        await extensions.share_list(make_mocked_request("GET", f"/api/admin/shares?kind=widget{query}", app=app))
+    assert [c[0][0].query["sort"] for c in host.http.get.call_args_list] == ["new", "popular"], "the newest first unless asked"
+
+    class Page(Res):
+        async def json(self): return {"items": [{"slug": "night-owl-7341"}], "next": 3}
+
+    host.http.get = mock.Mock(return_value=Page())
+    ask = lambda query: extensions.share_list(make_mocked_request("GET", f"/api/admin/shares?kind=widget{query}", app=app))
+    for query, sent in (("&page=2&q=night%20owl", {"page": "2", "q": "night owl"}), ("&page=0&q=%20", {}), ("&page=-1&q=" + "a" * 90, {"q": "a" * 80})):
+        app["market_cache"].clear()
+        assert json.loads((await ask(query)).body)["next"] == 3
+        assert dict(host.http.get.call_args[0][0].query) == {"kind": "widget", "sort": "new", **sent}, query
+    app["market_cache"]["other"] = (time.monotonic(), {})
+    host.http.get.reset_mock()
+    await ask("&page=1")
+    await ask("&page=1")
+    await ask("&page=1&fresh=1")
+    assert host.http.get.call_count == 2 and "fresh" not in host.http.get.call_args[0][0].query, "a refresh asks the market again"
+    assert "other" in app["market_cache"], "a refresh of the shares leaves the rest of the cache"
 
 asyncio.run(shared_themes())
 

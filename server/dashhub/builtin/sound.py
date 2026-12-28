@@ -1,9 +1,15 @@
+import asyncio
+import contextlib
 import functools
 import io
 import math
 import random
 import re
+import secrets
 import struct
+import tempfile
+import wave
+from pathlib import Path
 
 from .. import i18n
 from ..api import Plugin, action, button, field
@@ -123,8 +129,6 @@ def _reverb(dry, wet):
 
 @functools.cache
 def wav(name):
-    import wave
-
     notes, wet = SOUNDS[name]
     rendered = [(int(start * RATE), gain, {"drop": _drop, "whoosh": _whoosh}.get(voice, functools.partial(_tone, voice))(hz(note)))
                 for start, voice, note, gain in notes]
@@ -166,12 +170,66 @@ class Sound(Plugin):
             url = f"{self.host.settings['hub_url']}sounds/{sound}.wav"
         else:
             raise ValueError(i18n.t("core.pick_a_sound"))
+        # Relative: each screen fetches it from the address it loaded its page from, whatever its network.
+        await self._send(speaker, url, {"url": url if sound == "url" else f"/sounds/{sound}.wav"})
+
+    async def _send(self, speaker, url, event):
         owner, _, target = str(speaker or "screens").partition(":")
         if owner in ("screens", "screen"):
-            # Relative: each screen fetches it from the address it loaded its page from, whatever its network.
-            self.host.publish("sound", {"url": url if sound == "url" else f"/sounds/{sound}.wav"}, ips=[target] if target else None)
+            self.host.publish("sound", event, ips=[target] if target else None)
             return
         plugin = self.host.plugins.get(owner)
         if not plugin or not target or not self.host.enabled(plugin):
             raise ValueError(i18n.t("core.this_speaker_is_not_available"))
         await plugin.play_sound(target, url)
+
+    async def start(self):
+        self.pages = {}
+
+    async def stop(self):
+        for wid in list(self.pages):
+            self.stop_page(wid)
+
+    async def play_page(self, wid, speaker, pcm, rate, loop, volume):
+        """Plays the sound a Custom HTML page made, as 16-bit mono samples: its owner chose where, the page never does."""
+        self.stop_page(wid)
+        name, held = f"page-{secrets.token_hex(8)}", io.BytesIO()
+        with wave.open(held, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(pcm)
+        entry = self.pages[wid] = {"name": name, "wav": held.getvalue(), "stop": None}
+        if speaker != "pc":
+            path = f"sounds/{name}.wav"
+            return await self._send(speaker, f"{self.host.settings['hub_url']}{path}",
+                                    {"url": f"/{path}", "channel": wid, "loop": loop, "volume": volume})
+        from ..player import play
+
+        file = Path(tempfile.gettempdir()) / f"dashhub-{name}.wav"
+        file.write_bytes(entry["wav"])
+        try:
+            entry["stop"], done = await play(file, "", volume, loop)
+        except BaseException:
+            file.unlink(missing_ok=True)
+            raise
+        if self.pages.get(wid) is not entry:
+            entry["stop"]()
+        self.ending = asyncio.ensure_future(self._ended(wid, entry, done, file))
+
+    async def _ended(self, wid, entry, done, file):
+        await done
+        if self.pages.get(wid) is entry:
+            self.stop_page(wid)
+        with contextlib.suppress(OSError):
+            file.unlink(missing_ok=True)
+
+    def stop_page(self, wid):
+        entry = self.pages.pop(wid, None)
+        if entry and entry["stop"]:
+            entry["stop"]()
+        else:
+            self.host.publish("sound", {"channel": wid, "stop": True})
+
+    def page_wav(self, name):
+        return next((e["wav"] for e in self.pages.values() if e["name"] == name), None)

@@ -469,15 +469,41 @@ async def gallery(req):
 async def press(req):
     gesture = req.query.get("gesture") or ("hold" if req.query.get("hold") else "tap")
     only = req.query.get("only", "")
-    pin = None
+    pin = value = None
     with contextlib.suppress(ValueError):
         body = await req.json()
-        pin = body.get("pin") if isinstance(body, dict) else None
-    if away := await _asked(req, "press", gesture=gesture, only=int(only) if only.isdigit() else 0, pin=pin):
+        pin, value = (body.get("pin"), body.get("value")) if isinstance(body, dict) else (None, None)
+    if away := await _asked(req, "press", gesture=gesture, only=int(only) if only.isdigit() else 0, pin=pin, value=value):
         return away
     host, widget = _host(req), _widget(req)
     _acting(req, widget)
-    return web.json_response(await host.press(widget, gesture, int(only) if only.isdigit() else 0, pin))
+    return web.json_response(await host.press(widget, gesture, int(only) if only.isdigit() else 0, pin, value))
+
+
+@routes.post("/api/sound/{wid}")
+async def page_sound(req):
+    """The sound of a Custom HTML page, for the output its owner chose. An empty body stops it."""
+    # shortcut: a server's screen that shows a linked PC's pages plays them itself; relay the samples if that PC must.
+    if _source(req):
+        raise web.HTTPNotFound()
+    host, wid, pcm = _host(req), req.match_info["wid"], await req.read()
+    if not pcm:
+        host.plugins["sound"].stop_page(wid)
+        return web.json_response({"ok": True})
+    widget = _widget(req)
+    if widget.get("type") != "html" or widget.get("review"):
+        raise web.HTTPForbidden()
+    try:
+        rate, volume = int(req.query["rate"]), float(req.query["volume"])
+    except (KeyError, ValueError):
+        raise web.HTTPBadRequest() from None
+    if len(pcm) % 2 or not 8000 <= rate <= 96000 or not 0 <= volume <= 1:
+        raise web.HTTPBadRequest()
+    try:
+        await host.plugins["sound"].play_page(wid, widget.get("soundWhere") or "screens", pcm, rate, req.query.get("loop") == "1", volume)
+    except (OSError, RuntimeError, ValueError) as e:
+        raise web.HTTPBadRequest(text=plain(e, "sound.play")) from None
+    return web.json_response({"ok": True})
 
 
 @routes.post("/api/control/{wid}")

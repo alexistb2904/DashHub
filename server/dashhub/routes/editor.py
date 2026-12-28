@@ -245,12 +245,17 @@ async def speakers(req):
     app = req.app
     addresses = {cast["ip"] for cast in app["settings"]["casts"]} | app["viewers"].keys()
     names = known_names(app, addresses)
-    return web.json_response(_host(req).speaker_choices(addresses, lambda ip: address_label(ip, names)))
+    # The sound of a Custom HTML page also plays where it was started, or on the PC.
+    page = [{"value": "", "label": i18n.t("core.the_screen_you_touch"), "icon": "tablet"},
+            {"value": "pc", "label": i18n.t("core.the_pcs_sound_output"), "icon": "computer"}] if req.query.get("page") else []
+    return web.json_response(page + _host(req).speaker_choices(addresses, lambda ip: address_label(ip, names)))
 
 
 @routes.get("/sounds/{name}.wav")
 async def builtin_sound(req):
     name = req.match_info["name"]
+    if made := _host(req).plugins["sound"].page_wav(name):
+        return web.Response(body=made, content_type="audio/wav", headers={"Cache-Control": "no-store"})
     if name not in SOUNDS:
         raise web.HTTPNotFound()
     return web.Response(body=await asyncio.to_thread(wav, name), content_type="audio/wav",

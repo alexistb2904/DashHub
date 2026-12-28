@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Ten głośnik jest niedostępny. Włącz jego rozszerzenie lub wybierz inny.",
   "core.every_screen": "Wszystkie ekrany",
   "core.one_screen": "Ekrany",
+  "core.the_screen_you_touch": "Ekran, którego dotykasz",
+  "core.the_pcs_sound_output": "Wyjście dźwięku komputera",
   "core.sound_pop": "Pyk",
   "core.sound_bubbles": "Bąbelki",
   "core.sound_glass": "Szkło",

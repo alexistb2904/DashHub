@@ -12,7 +12,8 @@ MAX_ACTIONS = 32
 CORE = {"button", "slider", "clock", "worldclock", "gallery", "stack", "video", "timer", "pomodoro", "value", "gauge", "graph", "stat",
         "linechart", "barchart", "piechart", "ranking", "funnel", "heatmap", "goal", "rings", "text", "web", "html"}
 # grants and refused are the owner's answers to what a shared page asks for: code that carried them would answer for its next owner.
-DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused")
+# soundWhere names one of the owner's speakers or screens, by its address.
+DROP = ("id", "x", "y", "machine", "review", "off", "shared", "allow", "share", "grants", "refused", "soundWhere", "anyway")
 # A Custom HTML page presses its actions without a tap: this one copies the PC's clipboard into the state, where the page that asked would read it.
 HOLD = {"clipboard.read"}
 COLORS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn")
@@ -39,6 +40,7 @@ def _needs(widget, host):
             needs.add(profiles._plugin_of(item["type"]))
         needs.update(profiles._plugin_of(control) for control in widget_controls(item))
         needs.update(profiles._plugin_of(a.get("do")) for a in profiles._widget_actions(item))
+        needs |= profiles.declared_needs(item)
     builtin = {p.id for p in host.plugins.values() if p.builtin}
     return sorted(needs - builtin - {""})
 
@@ -58,7 +60,9 @@ def export(widget, host, name=None):
             if known is None or profiles._sensitive(a.get("do")) or "secret" in known.values():
                 profiles._share_action(a, fields)
     label = name if isinstance(name, str) and name.strip() else out.get("label") or out["type"]
-    return {FORMAT: VERSION, "name": str(label)[:60], "widget": out, "needs": _needs(out, host)}
+    works = set(profiles.SYSTEMS).intersection(*(profiles.declared_systems(item) for item in tiles.of({"widgets": [out]})))
+    return {FORMAT: VERSION, "name": str(label)[:60], "widget": out, "needs": _needs(out, host), **(profiles.listing(out) if out["type"] == "html" else {}),
+            **({"os": [s for s in profiles.SYSTEMS if s in works]} if len(works) < len(profiles.SYSTEMS) else {})}
 
 
 def _read(code):
@@ -123,7 +127,7 @@ def check(code, host):
         size = widget.get(key)
         widget[key] = min(max(size, 1), 24) if isinstance(size, int) and not isinstance(size, bool) else 2
     have = profiles._available(host)
-    review, html, addresses = [], False, []
+    review, html, addresses, declared = [], False, [], set()
     for item in tiles.of({"widgets": [widget]}):
         for key in DROP:
             item.pop(key, None)
@@ -138,6 +142,7 @@ def check(code, host):
                 a["off"] = True
                 a["review"] = True
                 review.append(str(a.get("do") or ""))
+        declared |= profiles.declared_needs(item)
         if item["type"] == "html":
             item["shared"] = True
             html = True
@@ -145,7 +150,7 @@ def check(code, host):
         if item["type"] == "web" and isinstance(item.get("url"), str):
             item["url"] = item["url"].replace("{", "").replace("}", "")
         addresses += _addresses(item)
-    return {"widget": widget, "review": review[:100], "missing": sorted(set(_needs(widget, host)) - have), "html": html,
+    return {"widget": widget, "review": review[:100], "missing": sorted((declared | set(_needs(widget, host))) - have), "html": html,
             "addresses": list(dict.fromkeys(addresses))[:50]}
 
 

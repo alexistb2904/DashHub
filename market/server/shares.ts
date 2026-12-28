@@ -285,6 +285,16 @@ export function readWidget(raw: unknown, bytes: number): Widget | string {
 	return { ...v, dashhub_widget: 1, name, ...(v.needs ? { needs: [...new Set(v.needs as string[])].slice(0, 40) } : {}) };
 }
 
+/** What pasted text says it is, or null when it doesn't say. */
+export function kindOfCode(text: string): Kind | null {
+	try {
+		const v = JSON.parse(text);
+		return v?.dashhub_widget !== undefined ? "widget" : v?.dashhub_theme !== undefined ? "theme" : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Reads pasted text as the given kind. */
 export function readShare(kind: Kind, text: string): { data: Theme | Widget; flags: Flags | null } | string {
 	const bytes = new TextEncoder().encode(text).length;

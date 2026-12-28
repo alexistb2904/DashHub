@@ -11,9 +11,10 @@ import { alphabetical, bySection } from "./groups";
 import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
 import { useExtensionMenu } from "./ExtensionMenu";
 import { fuzzy } from "./search";
+import { ShelfRefresh } from "./Shelf";
 import { useStored } from "./stored";
 import { badgeOf, noteOf, shot } from "./StreamDeck";
-import { pasteCode } from "./WidgetCode";
+import { pasteCode, WidgetStore } from "./WidgetCode";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
 
 const units = (n: number) => (n / 2).toLocaleString(locale());
@@ -311,6 +312,7 @@ export function Library() {
 	const categories = useCategories();
 	const [query, setQuery] = useState("");
 	const [open, setOpen] = useState("core");
+	const [shop, setShop] = useState(false);
 	const [everything, setEverything] = useState(false);
 	const [favorites, setFavorites] = useStored("dashhub.library.favorites");
 	const [recent, setRecent] = useStored("dashhub.library.recent");
@@ -321,6 +323,7 @@ export function Library() {
 	const dragged = useRef(false);
 
 	const keys = surface.value === "streamdeck" && !!currentPage()?.target;
+	const shopping = shop && !keys;
 	const q = query.trim().toLowerCase();
 	const byKey = new Map(categories.flatMap((c) => c.items.flatMap((i) => [i.key, ...(i.aliases ?? []).map((a) => a.key)].map((key) => [key, i] as const))));
 	const pick = (keys: string[]) => [...new Set(keys.map((k) => byKey.get(k)).filter((i): i is Item => !!i))];
@@ -496,15 +499,38 @@ export function Library() {
 	return (
 		<aside class="ed-left" ref={aside} aria-label={t("editor.library")}>
 			<div class="lib-head">
-				<h2>{t("editor.library")}</h2>
-				<input
-					class="search"
-					type="search"
-					placeholder={t("editor.search_buttons_and_widgets")}
-					aria-label={t("editor.search_the_library")}
-					value={query}
-					onInput={(e) => setQuery(e.currentTarget.value)}
-				/>
+				{keys ? (
+					<h2>{t("editor.library")}</h2>
+				) : (
+					<div class="segmented lib-tabs" role="group" aria-label={t("editor.library")}>
+						{([false, true] as const).map((on) => (
+							<button
+								type="button"
+								key={String(on)}
+								class={shop === on ? "on" : ""}
+								aria-pressed={shop === on}
+								onClick={() => {
+									peekAt(null);
+									setQuery("");
+									setShop(on);
+								}}>
+								<Icon name={on ? "store" : "grid"} size={16} />
+								<span>{t(on ? "editor.widget_shop" : "editor.library")}</span>
+							</button>
+						))}
+					</div>
+				)}
+				<div class="shelf-find">
+					<input
+						class="search"
+						type="search"
+						placeholder={t(shopping ? "editor.widget_shop_search" : "editor.search_buttons_and_widgets")}
+						aria-label={t(shopping ? "editor.widget_shop_search" : "editor.search_the_library")}
+						value={query}
+						onInput={(e) => setQuery(e.currentTarget.value)}
+					/>
+					{shopping && <ShelfRefresh kind="widget" />}
+				</div>
 			</div>
 			{carried.value && (
 				<div class="lib-carry" style={{ left: `${carried.value.x}px`, top: `${carried.value.y}px` }} aria-hidden="true">
@@ -512,63 +538,75 @@ export function Library() {
 					{carried.value.label}
 				</div>
 			)}
-			<div class="lib-body">
-				<nav class={`lib-cats${q ? " searching" : ""}`} aria-label={t("editor.extensions")}>
-					{all.map((c, n) => {
-						const on = !q && c.id === current.id;
-						return (
+			{shopping ? (
+				<div class="lib-shop">
+					<WidgetStore query={query} />
+				</div>
+			) : (
+				<div class="lib-body">
+					<nav class={`lib-cats${q ? " searching" : ""}`} aria-label={t("editor.extensions")}>
+						{all.map((c, n) => {
+							const on = !q && c.id === current.id;
+							return (
+								<button
+									type="button"
+									key={c.id}
+									data-cat={c.id}
+									class={`lib-cat${on ? " on" : ""}${c.off ? " off" : ""}${n && starts.includes(n) ? " split" : ""}`}
+									aria-current={on ? "true" : undefined}
+									title={c.where ? `${c.name} · ${c.where}` : c.name}
+									onContextMenu={(e) => {
+										const members = onThisPc(plugins.value.filter((p) => p.category === c.id));
+										if (members.length) openMenu(e, { id: c.id, name: c.name, members: members.sort((a, b) => Number(b.id === c.id) - Number(a.id === c.id)) });
+									}}
+									onClick={() => {
+										setQuery("");
+										setOpen(c.id);
+									}}>
+									<Icon name={c.icon} size={18} />
+									<span>{c.name}</span>
+								</button>
+							);
+						})}
+						{hidden > 0 && (
 							<button
 								type="button"
-								key={c.id}
-								data-cat={c.id}
-								class={`lib-cat${on ? " on" : ""}${c.off ? " off" : ""}${n && starts.includes(n) ? " split" : ""}`}
-								aria-current={on ? "true" : undefined}
-								title={c.where ? `${c.name} · ${c.where}` : c.name}
-								onContextMenu={(e) => {
-									const members = onThisPc(plugins.value.filter((p) => p.category === c.id));
-									if (members.length) openMenu(e, { id: c.id, name: c.name, members: members.sort((a, b) => Number(b.id === c.id) - Number(a.id === c.id)) });
-								}}
-								onClick={() => {
-									setQuery("");
-									setOpen(c.id);
-								}}>
-								<Icon name={c.icon} size={18} />
-								<span>{c.name}</span>
+								class="lib-cat lib-more"
+								title={t(everything ? "editor.lib_show_on" : "editor.lib_show_all_n", { n: hidden })}
+								onClick={() => setEverything(!everything)}>
+								<Icon name={everything ? "eye-off" : "eye"} size={18} />
+								<span>{t(everything ? "editor.lib_show_on" : "editor.lib_show_all_n", { n: hidden })}</span>
 							</button>
-						);
-					})}
-					{hidden > 0 && (
-						<button
-							type="button"
-							class="lib-cat lib-more"
-							title={t(everything ? "editor.lib_show_on" : "editor.lib_show_all_n", { n: hidden })}
-							onClick={() => setEverything(!everything)}>
-							<Icon name={everything ? "eye-off" : "eye"} size={18} />
-							<span>{t(everything ? "editor.lib_show_on" : "editor.lib_show_all_n", { n: hidden })}</span>
-						</button>
-					)}
-				</nav>
-				{menu}
-				<div class="lib-items" onScroll={() => peekAt(null)}>
-					{q ? (
-						found.length ? (
-							found.map((c) => (
-								<section key={c.id}>
-									{head(c)}
-									{rows(c)}
-								</section>
-							))
+						)}
+					</nav>
+					{menu}
+					<div class="lib-items" onScroll={() => peekAt(null)}>
+						{q ? (
+							found.length ? (
+								found.map((c) => (
+									<section key={c.id}>
+										{head(c)}
+										{rows(c)}
+									</section>
+								))
+							) : (
+								<p class="empty">{t("editor.nothing_matches_query", { query })}</p>
+							)
 						) : (
-							<p class="empty">{t("editor.nothing_matches_query", { query })}</p>
-						)
-					) : (
-						<section key={current.id}>
-							{head(current)}
-							{rows(current)}
-						</section>
-					)}
+							<section key={current.id}>
+								{head(current)}
+								{rows(current)}
+							</section>
+						)}
+						{q && !keys && (
+							<button type="button" class="btn small lib-to-shop" onClick={() => setShop(true)}>
+								<Icon name="store" size={14} />
+								<span>{t("editor.widget_shop_find", { q: query.trim() })}</span>
+							</button>
+						)}
+					</div>
 				</div>
-			</div>
+			)}
 			{peek && !carried.value && (keys ? <KeyPeek {...peek} /> : <Peek {...peek} />)}
 			{setup && setupPlugin && <WidgetSetup plugin={setupPlugin} type={setup.item.base.type} close={() => setSetup(null)} done={() => place(setup.item, setup.at)} />}
 		</aside>

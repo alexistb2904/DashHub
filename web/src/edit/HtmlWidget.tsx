@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { t } from "../core/i18n";
+import { lang, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { actionMeta, api, say, type Action, type Field } from "../core/store";
 import { readManifest, settingValues, sharedPaths, type HtmlSetting } from "../widgets/htmlManifest";
@@ -21,9 +21,12 @@ const fieldOf = (s: HtmlSetting): Field => {
 	return { ...base, kind: { bool: "bool", color: "inkcolor", path: "path", text: "text" }[s.type] };
 };
 
+const SOUND = { key: "soundWhere", kind: "remote", url: "/api/admin/speakers?page=1", default: "" };
+
 export function HtmlSettings({ field, values, onChange }: Props) {
-	const { settings } = useMemo(() => readManifest(values.html ?? ""), [values.html]);
-	if (!settings.length) return null;
+	const { settings } = useMemo(() => readManifest(values.html ?? ""), [values.html, lang.value]);
+	const sound = (values.html ?? "").includes("dashhub.play(") && <Fields fields={[{ ...SOUND, label: t("hub.sound_plays_on") }]} values={values} onChange={onChange} />;
+	if (!settings.length) return sound || null;
 	const now = settingValues(settings, values.settings);
 	const saved = values.settings && typeof values.settings === "object" ? values.settings : {};
 	return (
@@ -34,6 +37,7 @@ export function HtmlSettings({ field, values, onChange }: Props) {
 				values={Object.fromEntries(settings.map((s) => [`@${s.key}`, now[s.key]]))}
 				onChange={(patch) => onChange({ settings: { ...saved, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k.slice(1), v ?? undefined])) } })}
 			/>
+			{sound}
 		</div>
 	);
 }

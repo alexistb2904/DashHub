@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Deze CSS op mijn schermen gebruiken",
   "settings.theme_options": "Opties voor {name}",
   "settings.theme_store": "Winkel",
+  "settings.theme_store_search": "Thema's zoeken",
   "settings.theme_font_styles": "Stijlen",
   "settings.theme_font_on_pc": "Op deze pc",
   "settings.theme_font_missing": "{name} is niet op deze pc geïnstalleerd.",

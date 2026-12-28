@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Dieses CSS auf meinen Bildschirmen verwenden",
   "settings.theme_options": "Optionen für {name}",
   "settings.theme_store": "Store",
+  "settings.theme_store_search": "Designs suchen",
   "settings.theme_font_styles": "Schnitte",
   "settings.theme_font_on_pc": "Auf diesem PC",
   "settings.theme_font_missing": "{name} ist auf diesem PC nicht installiert.",

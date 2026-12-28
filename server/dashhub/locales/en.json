@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "This speaker isn't available. Turn its extension on, or pick another one.",
   "core.every_screen": "Every screen",
   "core.one_screen": "Screens",
+  "core.the_screen_you_touch": "The screen you touch",
+  "core.the_pcs_sound_output": "The PC's sound output",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Bubbles",
   "core.sound_glass": "Glass",

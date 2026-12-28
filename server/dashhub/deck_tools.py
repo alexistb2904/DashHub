@@ -10,6 +10,7 @@ from urllib.parse import quote
 import aiohttp
 
 from . import deck, devices, tiles
+from .html_guide import HTML_GUIDE, html_notes, named, patched
 from .logic import OPS
 from .widget_code import COLOR, FETCHES
 
@@ -52,10 +53,7 @@ CORE = {
                     "children [widgets without x, y, w, h, each with its own looks and showWhen]"),
     "gallery": (4, 4, "source photos|folder, photos [names already on the deck], folder, design slideshow|single|grid|carousel, every (seconds), effect fade|slide|zoom, fit cover|contain, shuffle"),
     "video": (4, 3, "source videos|folder, videos, folder, design one|playlist, fit cover|contain, shuffle, sound"),
-    "html": (4, 4, "html (the inside of a page: tags, <style>, <script>, all inline, no network), actions (what its buttons run), transparent (no tile behind it). "
-                   "dashhub.on(s => ...) runs at each change with the state by full path: s['media.title']. Write each path whole, between quotes, and plan for a missing one. "
-                   "dashhub.press(1) runs the first of its actions. Colours: var(--text), var(--text-2), var(--accent-hi), var(--on-accent), var(--raise), var(--line). "
-                   "The root fills the tile (height:100%, box-sizing:border-box) and fits any size (clamp, %, flex). No storage, alert or form."),
+    "html": (4, 4, "label, html (the page you write), actions (what its dashhub.press(n) runs), transparent (no tile behind it). Call get_html_guide before you write one."),
 }
 EVERY = ("showWhen {path, op, value} or {conds, join}: the widget is there only while it holds. giveTo left|right|above|below: the neighbour that grows over its place meanwhile. "
          "looks [{name, conds, join, style: {bg, textColor, iconColor, opacity, corners}}]: another style while its conditions hold, the first that holds wins. "
@@ -87,7 +85,7 @@ A living page. The deck is a screen that follows its owner, not a sheet of keys.
 - rules on a button: label, icon and color follow the state, so the key says what is on and what the next tap does. The first rule that holds wins: put the most urgent first.
 - labels on a button, text on a value: live texts such as {media.title}, with one operation if needed: {vars.price * 1.2}.
 - one key, several jobs: a tap, a long press (holdActions), a double tap, or holdSlider to drag a level. flow.if lets one key start or stop. confirm asks before what can't be taken back.
-- charts, rings and gauges for numbers, html for a view no widget draws. Prefer the widgets of the extensions when they do it.
+- charts, rings and gauges for numbers. Prefer the widgets of the extensions when they do it.
 Limits: keys pressed without looking (mic, volume, mute) never move and never sit in a stack that swipes. One to three areas that change are enough on a page. Leave colours to the theme, except bg on the one or two main keys and dark tints in looks: #2a1618 red, #2a2212 amber, #000000 night. A simple request, such as one more key, stays simple.
 
 {"type": "stack", "x": 0, "y": 0, "w": 9, "h": 6, "mode": "first", "children": [
@@ -96,6 +94,8 @@ Limits: keys pressed without looking (mic, volume, mute) never move and never si
  {"type": "rings", "metrics": ["cpu", "gpu"], "design": "card", "looks": [{"name": "Hot", "conds": [{"path": "system.gpu_temp", "op": ">=", "value": 85}], "style": {"bg": "#2a1618"}}]}]}
 {"type": "button", "label": "Mic", "icon": "mic", "actions": [{"do": "discord.mute"}], "holdSlider": {"control": "discord.input", "direction": "h"},
  "rules": [{"name": "Muted", "conds": [{"path": "discord.mute", "op": "true"}], "label": "Muted", "icon": "mic-off", "active": true}]}
+
+Custom widget: when the owner asks for a custom or HTML widget, or for a look, a drawing, a game or a view no widget has, make one of type html, never an imitation out of keys and texts. Call get_html_guide once before you write it. A short request still deserves a finished design: choose the idea, the style and the extras yourself. To change one, read it with get_page and its id, then send update_widget with edits.
 
 Style: the name and the colours of the theme (in get_deck) say what the owner likes. Let them guide the whole page, unless the owner asks for something else. A minimal theme calls for few large tiles, empty space, short labels or none and no colour of your own. A terminal one calls for digits, charts and compact tiles, a glass one for covers, photos and ambient designs. A name that says nothing of a style, such as a first name, gives only its colours. When mode is light, the tints in looks are pale: #f7dcdc red, #f6e7c6 amber. With hours, sun or system the screens go from light to dark: change iconColor there rather than bg.
 
@@ -139,6 +139,7 @@ TOOLS = [
          "plus its ready-made widgets you can pass to add_widgets as they are.", {"extension": text("An extension id.")}),
     tool("read", "get_examples", "Ready-made pages designed by hand for this PC. With search: the ids of the closest ones and what each is for. With an id: its widgets, as add_widgets takes them. "
          "Read one before you build a page.", {"search": text("Words such as music or stream. One that matches is enough."), "id": text("An id from the list.")}),
+    tool("read", "get_html_guide", "How to write a beautiful Custom HTML widget. Read it before you write one."),
     tool("read", "get_options", "The values a param accepts right now (scenes, devices, apps, entities), for params marked options.",
          {"of": text("An action id, a control id, a widget type or an extension id (for its settings)."), "field": text("The param key."),
           "values": {"type": "object", "description": "Other params already chosen, when the list depends on them."},
@@ -162,8 +163,10 @@ TOOLS = [
           "replace": {"type": "boolean", "description": "Clear the page first, to redo it in one go. A widget sent with the id it had keeps it."}},
          ["page", "widgets"], destructiveHint=False),
     tool("full", "update_widget", "Change fields of a widget, also one inside a stack, move it, resize it or send it to another page. A field set to null is removed.",
-         {"id": WIDGET, "changes": {"type": "object", "description": "Only the fields to change."}, "page": text("Move it to this page.")},
-         ["id", "changes"], destructiveHint=False),
+         {"id": WIDGET, "changes": {"type": "object", "description": "Only the fields to change."}, "page": text("Move it to this page."),
+          "edits": {"type": "array", "description": "Passages to replace in the code of an html widget, each find there exactly once.",
+                    "items": {"type": "object", "properties": {"find": {"type": "string"}, "replace": {"type": "string"}}, "required": ["find", "replace"]}}},
+         ["id"], destructiveHint=False),
     tool("full", "remove_widget", "Remove a widget from the deck.", {"id": WIDGET}, ["id"], destructiveHint=True),
     tool("full", "add_page", "Add an empty page at the end of the deck. Returns its id.",
          {"name": text("The page name."), "icon": text("An icon name. grid by default.")}, ["name"], destructiveHint=False),
@@ -246,6 +249,8 @@ def read_paths(node):
     elif isinstance(node, dict):
         if isinstance(node.get("path"), str) and ("op" in node or node.get("type") in CORE):
             yield node["path"]
+        if node.get("type") == "html":
+            yield from named(str(node.get("html") or ""))
         for key, value in node.items():
             if key in ("showWhen", "conds", "looks", "rules"):
                 yield from (c["path"] for c in (value if isinstance(value, list) else [value]) if isinstance(c, dict) and isinstance(c.get("path"), str))
@@ -279,12 +284,13 @@ def where(cfg, wid):
     raise LookupError(f"No widget has the id {wid}. Call get_deck for the current ones.")
 
 
+def fold(widget):
+    out = {**widget, "html": FOLDED} if len(str(widget.get("html") or "")) > MAX_HTML else widget
+    return {**out, "children": [fold(child) for child in widget["children"]]} if widget.get("children") else out
+
+
 def folded(page):
     """A page as an AI reads it: without the arrangement of each screen, nor the long code of its Custom HTML widgets."""
-    def fold(widget):
-        out = {**widget, "html": FOLDED} if len(str(widget.get("html") or "")) > MAX_HTML else widget
-        return {**out, "children": [fold(child) for child in widget["children"]]} if widget.get("children") else out
-
     return {**{k: v for k, v in page.items() if k != "layouts"}, "widgets": [fold(w) for w in page["widgets"]]}
 
 
@@ -436,6 +442,9 @@ class DeckTools:
 
         return {"name": page["name"], "icon": page["icon"], "widgets": [plain(w) for w in page["widgets"]],
                 "extensions_to_turn_on": [need["id"] for need in needs if not need["enabled"]]}
+
+    async def tool_get_html_guide(self):
+        return HTML_GUIDE
 
     async def tool_get_options(self, of, field, values=None, search=""):
         catalog = self._catalog()
@@ -622,6 +631,9 @@ class DeckTools:
         paths = sorted({p for p in read_paths(widgets) if p.split(".")[0] not in ("vars", "run", "loop", "flow", "states") and missing(p)})
         if paths:
             notes.append(f"Nothing is at {', '.join(paths[:10])} right now. Check the spelling with get_state, unless the value only exists at times.")
+        for w in tiles.of({"widgets": widgets}):
+            if w["type"] == "html":
+                notes += html_notes(w)
         for w in widgets:
             name = w.get("label") or w["type"]
             if w["type"] == tiles.STACK and w.get("mode") == "first" and w["children"][-1].get("showWhen"):
@@ -664,11 +676,16 @@ class DeckTools:
             notes.append("Some screens had their own arrangement of this page. It is gone with the old page: tell the owner.")
         return {"added": placed, "check": notes} if notes else placed
 
-    async def tool_update_widget(self, id, changes, page=None):
+    async def tool_update_widget(self, id, changes=None, page=None, edits=None):
         cfg = copy.deepcopy(self.host.deck)
         home, widget, around = where(cfg, id)
+        changes = {} if changes is None and (edits or page) else changes
         if not isinstance(changes, dict) or changes.get("type") not in (None, widget["type"]):
             raise ValueError("changes holds the fields to change. A widget keeps its type: remove it and add another one instead.")
+        if edits:
+            if widget["type"] != "html" or "html" in changes:
+                raise ValueError("edits replace passages in the code of an html widget. Send them without html in changes.")
+            changes = {**changes, "html": patched(str(widget.get("html") or ""), edits)}
         target = page_of(cfg, page) if page else home
         merged = {k: v for k, v in {**widget, **changes, "id": id}.items() if v is not None}
         if target is not home and not {"x", "y"} <= set(changes):
@@ -688,6 +705,7 @@ class DeckTools:
             if target.get("layouts") and {"x", "y", "w", "h"} & set(changes):
                 notes.append("Some screens have their own arrangement of this page: this widget does not move there.")
         self._save(cfg)
+        done = fold(done)
         return {**done, "check": notes} if notes else done
 
     async def tool_remove_widget(self, id):

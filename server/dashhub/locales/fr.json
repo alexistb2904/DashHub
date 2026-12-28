@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Cette enceinte n'est pas disponible. Active son extension ou choisis-en une autre.",
   "core.every_screen": "Tous les écrans",
   "core.one_screen": "Écrans",
+  "core.the_screen_you_touch": "L'écran que tu touches",
+  "core.the_pcs_sound_output": "La sortie audio du PC",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Bulles",
   "core.sound_glass": "Verre",

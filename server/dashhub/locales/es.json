@@ -261,6 +261,8 @@
   "core.this_speaker_is_not_available": "Este altavoz no está disponible. Activa su extensión o elige otro.",
   "core.every_screen": "Todas las pantallas",
   "core.one_screen": "Pantallas",
+  "core.the_screen_you_touch": "La pantalla que tocas",
+  "core.the_pcs_sound_output": "La salida de audio del PC",
   "core.sound_pop": "Pop",
   "core.sound_bubbles": "Burbujas",
   "core.sound_glass": "Cristal",

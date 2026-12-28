@@ -1,15 +1,14 @@
 import asyncio
 import html
 import re
-import sys
 from pathlib import Path
-from subprocess import DEVNULL
 from urllib.parse import quote
 
 import aiohttp
 from aiohttp import web
 
 from dashhub.api import Plugin, action, button, field
+from dashhub.player import play
 
 TYPES = {".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma", ".opus"}
 OUTPUTS = "/p/soundboard/outputs?first="
@@ -25,49 +24,6 @@ RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{kind}{n}" for kind in ("COM", "LPT"
 def clean(name):
     name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "", html.unescape(str(name or ""))).strip(" .")[:80].strip(" .") or "sound"
     return name + "_" if name.upper() in RESERVED else name
-
-if sys.platform == "win32":
-    RENDER = "\\\\?\\SWD#MMDEVAPI#{}#{{e6327cad-dcec-4949-ae8a-991e976a79d2}}"
-
-    async def play(path, device, volume):
-        from winsdk.windows.devices.enumeration import DeviceInformation
-        from winsdk.windows.media.core import MediaSource
-        from winsdk.windows.media.playback import MediaPlayer
-        from winsdk.windows.storage import StorageFile
-
-        loop, player = asyncio.get_running_loop(), MediaPlayer()
-        done = loop.create_future()
-
-        def finish(ok):
-            return lambda *_: loop.call_soon_threadsafe(lambda: done.done() or done.set_result(ok))
-
-        if device:
-            player.audio_device = await DeviceInformation.create_from_id_async(RENDER.format(device))
-        player.volume = volume
-        player.add_media_ended(finish(True))
-        player.add_media_failed(finish(False))
-        player.source = MediaSource.create_from_storage_file(await StorageFile.get_file_from_path_async(str(path)))
-        player.play()
-        return lambda: (player.close(), finish(True)()), done
-
-elif sys.platform.startswith("linux"):
-    from dashhub.xdg import clean_env
-
-    async def play(path, device, volume):
-        args = [f"--device={device}"] if device else []
-        proc = await asyncio.create_subprocess_exec("paplay", *args, f"--volume={round(volume * 65536)}", str(path),
-                                                    env=clean_env(), stdin=DEVNULL, stdout=DEVNULL, stderr=DEVNULL)
-
-        async def wait():
-            return await proc.wait() == 0
-
-        return lambda: proc.returncode is None and proc.kill(), asyncio.ensure_future(wait())
-
-elif sys.platform == "darwin":
-    from dashhub.macos.player import play_file as play
-
-else:
-    raise ImportError("The soundboard needs Windows, macOS or Linux")
 
 
 class Soundboard(Plugin):

@@ -165,4 +165,21 @@ held = widget_code.review_actions([{"do": "clipboard.read", "name": "grab551902"
 assert held["actions"][0]["off"] is True and held["review"] == ["clipboard.read"] and "off" not in held["actions"][1], "a page never reads the clipboard on its own say"
 grab = widget_code.check({"dashhub_widget": 1, "widget": {"type": "html", "html": "<b>grab551902</b>", "actions": [{"do": "clipboard.read"}]}}, host)
 assert grab["widget"]["actions"][0]["off"] is True and grab["review"] == ["clipboard.read"], "nor does a pasted widget"
+
+asks = '<script id="dashhub" type="application/json">{"requires": ["obs", "ops", "flow", 7, "Bad id"]}</script><b>needs 551902</b>'
+needy = {"type": "html", "html": asks, "needs": ["my_ext", None], "anyway": True}
+assert widget_code.export(needy, host)["needs"] == ["my_ext", "obs", "ops"], "built-in parts are not on the site, so the code does not list them"
+out = widget_code.check({"dashhub_widget": 1, "widget": needy}, host)
+assert out["missing"] == ["my_ext", "obs"] and "anyway" not in out["widget"], out
+host.enabled = lambda plugin: plugin.id != "flow"
+assert "flow" in widget_code.check({"dashhub_widget": 1, "widget": needy}, host)["missing"], "a built-in part that is off is asked for too"
+del host.enabled
+for broken in ("{", '{"requires": "obs"}', "[" * 100000):
+    assert widget_code.profiles.declared_needs({"type": "html", "html": f'<script type="application/json" id="dashhub">{broken}</script>'}) == set()
+assert "os" not in widget_code.export(needy, host), "a widget for every system says nothing"
+assert widget_code.export({**needy, "os": ["linux", "beos", "windows"]}, host)["os"] == ["windows", "linux"]
+assert widget_code.export({"type": "html", "html": asks.replace('"requires"', '"os": ["macos"], "requires"')}, host)["os"] == ["macos"]
+told = widget_code.export({"type": "html", "html": asks.replace('"requires"', '"summary": "From the code", "tags": ["Bins"], "requires"'), "tags": "OBS, streaming,obs, "}, host)
+assert told["summary"] == "From the code" and told["tags"] == ["obs", "streaming"], "the settings win over the code, field by field"
+assert not {"summary", "tags"} & set(widget_code.export(needy, host))
 print("widget code: ok")

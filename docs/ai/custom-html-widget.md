@@ -5,7 +5,7 @@ Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `we
 
 ## Runtime
 
-- Widget type `html`. Default size `w:4 h:4` grid cells (1 to 24 each). Fields: `html` (code), `settings` (values by key), `paths` (extra shared variables), `denied` (unshared ones), `actions`, `transparent` (bool).
+- Widget type `html`. Default size `w:4 h:4` grid cells (1 to 24 each). Fields: `html` (code), `settings` (values by key), `paths` (extra shared variables), `needs` (required extension ids), `os` (systems it works on), `denied` (unshared ones), `actions`, `transparent` (bool).
 - Code is a page BODY: tags, `<style>`, `<script>`, any order. DashHub wraps it in `<!doctype html><html><head>` with `meta charset=utf-8`, `meta viewport width=device-width`, the bridge script, and `html,body{margin:0;height:100%;background:transparent;color:var(--text);font-family:system-ui,sans-serif}`.
 - NEVER write `<html>`, `<head>`, `<body>`, `<!doctype>`.
 - Rendered in `<iframe srcdoc sandbox="allow-scripts">`: opaque origin. Blocked: `localStorage`/`sessionStorage`/`indexedDB`/cookies (access throws), `alert`/`confirm`/`prompt`, form submission, popups/`window.open`, top navigation, access to `parent` DOM, DashHub API, other widgets.
@@ -21,15 +21,28 @@ Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `we
 | `dashhub.settings` | object | Manifest setting values by `key`. Present at load.                                                                                                                   |
 | `dashhub.theme`    | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, icon, tile, tile_bg, raise, ground, line}` as `rgb()` or `rgba()` strings. Read inside the tile: `text`, `text_2`, `icon`, `tile_bg` already include the owner's picks and the active look. |
 | `dashhub.tile`     | object | How the owner dressed the tile: `{transparent: bool, own_background, own_text_color, own_icon_color: bool (owner or active look picked one, the drawn value is in theme.tile_bg, text, icon), photo: bool (background photo), text_size: number (0.85, 1, 1.2, 1.45), opacity: 0..1 or null, corners: px or null, look: 1 based index of the active conditional look or null, look_name: string or null}`. With `transparent`, `own_background` and `photo` are false and `theme.tile_bg` holds the deck's tile colour. Looks can test variables the widget was denied, so `look` reveals whether such a condition holds. |
-| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme, tile)` immediately, then on every state, setting, theme or tile change. Exceptions in `fn` are swallowed silently. Multiple listeners allowed. |
+| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme, tile)` immediately, then on every state, setting, theme or tile change. Exceptions in `fn` go to the browser console. Multiple listeners allowed. |
 | `dashhub.press()`  | void   | Runs all widget `actions` in order.                                                                                                                                  |
-| `dashhub.press(n)` | void   | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all. No payload possible.                                   |
+| `dashhub.press(n)` | void   | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all.                                  |
 | `dashhub.now()`    | number | PC clock in ms. Use instead of `Date.now()` for state timestamps.                                                                                                    |
+| `dashhub.press(n, value)` | void | NEW. As above, and every action field that is exactly `"{value}"` takes `value`. Number (finite) or boolean only, never text. Example: action `{"do":"windows.volume_step","step":"{value}"}`, call `dashhub.press(1, -6)`. |
+| `dashhub.lang` | string | NEW. DashHub's language: `en fr de es it pt nl pl ru uk tr ja zh ko id nb`. The `lang` attribute of `<html>` is set to it. |
+| `dashhub.locale` | string | NEW. Locale for `Intl`, 12 or 24 hour clock of the owner included. |
+| `dashhub.play(buffer, {name, loop, volume, in})` | void | NEW. Hands an `AudioBuffer` (first channel, max 1,000,000 samples) to DashHub, which plays it after `in` seconds. It goes on when the page is unloaded and comes out where the owner chose (field `Plays on`, shown when the code contains `dashhub.play(`). One sound per widget: a new one replaces the last. Never blocked in shared code. |
+| `dashhub.stop({in, fade})` | void | NEW. Stops it, now or after `in` seconds. `in: Infinity` takes back a planned stop. `fade` in seconds, max 30. |
+| `dashhub.volume(v)` | void | NEW. Level of the sound, 0 to 1. |
+| `dashhub.playing` | object | NEW. `{name, at, until}` (PC clock, ms) or `null`. Read at load to show a sound that is already playing. |
+| `dashhub.save(data)` | void | NEW. Keeps JSON data for this widget on this screen, max 20,000 characters. Other screens don't get it. |
+| `dashhub.saved` | any | NEW. What was last saved, `null` at first. Present at load. |
 
-Transport (internal, do not call directly): parent posts `{dashhub:"state",state,settings,tile,now}` and `{dashhub:"theme",css,theme}`. Page posts `{dashhub:"press",only:n}`, which becomes `POST /api/press/{widgetId}?only=n`.
+- NEW = needs a DashHub later than 0.5.4. Older versions lack these members: test them (`dashhub.play ? ... : ...`, `dashhub.save?.(x)`, `dashhub.lang || navigator.language`) and MUST keep a fallback in a published widget. `press(n, value)` cannot be detected by itself: test `dashhub.play`.
+- A page left by swiping stays loaded: its timers and its own `AudioContext` go on. It is unloaded by a change of profile, a reload of the Hub or a change of its code. Use `dashhub.play` and `dashhub.save` for what must survive that.
+- A speaker of an extension (Sonos, Google Home) plays the sound once: no loop, no stop. On a tile that belongs to a linked PC, the sound plays on the screen.
+
+Transport (internal, do not call directly): parent posts `{dashhub:"state",state,settings,tile,now}` and `{dashhub:"theme",css,theme}`. Page posts `{dashhub:"press",only:n,value}`, which becomes `POST /api/press/{widgetId}?only=n` with `{value}` as body, and `play`, `stop`, `volume`, `save` messages.
 
 - `press` is ignored in the editor preview and when the widget has no actions. Test on a screen.
-- Page CANNOT run anything outside its `actions` list, send values, or write state.
+- Page CANNOT run anything outside its `actions` list, send text, or write state.
 
 ## Which variables reach the page
 
@@ -43,7 +56,7 @@ Only these, minus names in `denied`:
 - Side effect: any quoted dotted literal (`"logo.png"`) is also requested. Harmless, avoid when easy.
 - Value is resolved by dotted path in the state tree, so `push.temperature` gives an object `{value,unit,level,at}`. Read numbers as `Number(v?.value ?? v)`.
 
-Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `system.cpu` `system.ram` (%), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions.
+Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.4: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions.
 Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
 
 ## Manifest
@@ -54,13 +67,22 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
 {
 	"actions": [{ "do": "media.toggle", "note": "Play or pause" }],
 	"settings": [{ "key": "source", "label": "Variable", "type": "path", "default": "system.cpu" }],
-	"permissions": ["webrtc"]
+	"permissions": ["webrtc"],
+	"requires": ["obs"],
+	"os": ["windows"],
+	"summary": "Play and pause the current track.",
+	"tags": ["music", "player"],
+	"translations": { "fr": { "Play or pause": "Lecture ou pause" } }
 }
 ```
 
 - `actions`: max 32. Each `{do, ...options, note?}` in DashHub's stored action format. `do` matches `^[\w-]+(\.[\w-]+)+$`, max 80 chars. `note` max 200. `off`/`review` stripped. Get exact option fields by copying a configured button as code. The owner MUST click `Add these actions` (or `Use these actions`) in the editor. Risky actions (commands, power, keys, open app, `clipboard.read`...) arrive switched off in shared code.
 - `settings`: max 24. `key` matches `^[a-z][a-z0-9_]{0,31}$` (case insensitive), unique ignoring case. `label` max 60 (empty: shows key).
 - `permissions`: only `"webrtc"`, others ignored. Only matters for shared code. Owner picks Allow or Not now.
+- `requires`: NEW. Ids of the extensions the widget can't work without, max 10, matching `^[a-z][a-z0-9_]{1,39}$`: bundled ones (`obs`, `spotify`) and store ones alike. While one is off or not installed, the tile shows `Needs <name>` instead of the page, and the editor offers to turn it on or install it. The owner can still choose `Show it anyway`. The widget field `needs` (same list) adds to it. Do NOT list an extension the page only reads when present: test the variable instead. Older versions ignore this entry.
+- `os`: NEW. Systems the widget works on, among `windows` `macos` `linux`. Missing or empty: all. Compared with the PC the tile is aimed at. On another one the tile shows `Only works on <list>` and the owner can choose `Show it anyway`. The widget field `os` (same list) replaces it.
+- `summary` (one English sentence, 10 to 200 chars) and `tags` (max 8, 24 chars each): NEW. What the sharing form of the site asks for. `Copy widget code` puts them at the top level of the code, and pasting that code on the site fills the form in. The widget fields `summary` and `tags` (comma separated text) replace them.
+- `translations`: NEW. Per language, the setting labels, option labels and action notes by the text they replace. A missing text stays as written. The page can read the same block for its own texts: `JSON.parse(document.getElementById("dashhub").textContent).translations[dashhub.lang]`.
 
 | type     | extra keys                                                                               | panel field                                | page value                      | default when missing or invalid                     |
 | -------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- | --------------------------------------------------- |
@@ -222,9 +244,9 @@ Pasteable JSON (editor paste, or `.json` file, max 256 KB):
 | Symptom                     | Cause                                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Value always `undefined`    | Name built dynamically, typo, name in `denied`, extension off, or read before first state (use `dashhub.on`).   |
-| Blank tile                  | Script error (stops that script, `on` callbacks swallow errors). Large editor lists problems with line numbers. |
+| Blank tile                  | Script error (stops that script, errors in `on` callbacks go to the browser console). Large editor lists problems with line numbers. |
 | Tap does nothing            | In editor preview, no actions added, action switched off, `press(n)` beyond list.                               |
-| `SecurityError` on storage  | Opaque origin. Keep state in variables.                                                                         |
+| `SecurityError` on storage  | Opaque origin. Use `dashhub.save()`.                                                                         |
 | Shared widget loads nothing | Origin not in `allow`, API without CORS, or external font/image. Inline assets.                                 |
 | Settings missing in panel   | Invalid JSON, wrong `id`/`type` on the block, bad `key`, unknown `type`, select without options.                |
 | Manifest not applied        | Only the first `id="dashhub"` block counts.                                                                     |
@@ -238,5 +260,6 @@ Pasteable JSON (editor paste, or `.json` file, max 256 KB):
 - [ ] All rendering inside `dashhub.on`. Time math with `dashhub.now()`.
 - [ ] Manifest is valid JSON with `type="application/json" id="dashhub"`, keys valid, actions in stored format.
 - [ ] `press(n)` indexes match the `actions` order.
-- [ ] No storage, alerts, popups, forms. No external assets unless documented as origins to allow.
+- [ ] No browser storage (`dashhub.save()` instead), no alerts, popups, forms. No external assets unless documented as origins to allow.
+- [ ] New bridge members tested before use, with a fallback.
 - [ ] Timers 500 ms or slower, no heavy libraries.

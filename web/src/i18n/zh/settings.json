@@ -233,6 +233,7 @@
   "settings.custom_css_use": "在我的屏幕上使用此 CSS",
   "settings.theme_options": "{name} 的选项",
   "settings.theme_store": "商店",
+  "settings.theme_store_search": "搜索主题",
   "settings.theme_font_styles": "样式",
   "settings.theme_font_on_pc": "这台电脑上的字体",
   "settings.theme_font_missing": "这台电脑上没有安装 {name}。",
