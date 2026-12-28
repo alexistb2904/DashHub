@@ -140,6 +140,9 @@ unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPA
             pos.flags &= !SWP_NOZORDER;
         }
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as LRESULT,
+        // Windows paints a title bar when the focus comes or goes, even on a window without one. -1 asks it not to.
+        WM_NCACTIVATE => return DefSubclassProc(hwnd, msg, wp, -1),
+        WM_NCPAINT => return 0,
         // The size comes from the server for each monitor: the one Windows suggests here would be scaled twice.
         WM_DPICHANGED => {
             let result = DefSubclassProc(hwnd, msg, wp, lp);
