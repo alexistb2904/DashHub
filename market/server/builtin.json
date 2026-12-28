@@ -1147,6 +1147,25 @@
   "description": "Each project shows its last pipeline with the stage it's at, and the name of the job when it fails. Next to it, your merge requests say what holds them up: a conflict, open threads or a missing approval. There are also lists for your to-dos and your issues, and a banner when a pipeline fails or someone asks for your review.\n\nKeys can retry, cancel or run a pipeline, or open a page on the PC.\n\n## Connect GitLab\n\n1. Open [this page on GitLab](https://gitlab.com/-/user_settings/personal_access_tokens?name=DashHub&scopes=read_api), where the name and the right box are already filled in, and click **Generate token**. For your own server, replace `gitlab.com` with its address.\n2. Paste the token in DashHub, under **Editor → Extensions → GitLab**.\n3. Add the **GitLab pipelines** widget. It follows your 8 most recently active projects unless you pick others.\n\n`read_api` is enough to see everything. Tick `api` instead if you want the keys that retry or run a pipeline.\n\n[More about GitLab](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#gitlab)"
  },
  {
+  "slug": "forgejo",
+  "title": "Forgejo / Gitea",
+  "summary": "The CI of your repositories with the job that failed, your pull requests, the reviews you owe, your notifications and your issues, from your own server or Codeberg.",
+  "category": "productivity",
+  "tags": [
+   "forgejo",
+   "gitea",
+   "codeberg",
+   "ci",
+   "developer"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/forgejo",
+  "since": "0.5.6",
+  "images": [
+   "/shots/forgejo.jpg"
+  ],
+  "description": "Each repository shows the checks of its last commit, and the name of the job when one fails. It works with Actions, and with Woodpecker, Drone or any other CI that reports to your server. Next to it, your pull requests show their CI and whether they can be merged. There are also lists for your notifications and your issues, and a banner when CI fails or someone asks for your review.\n\nKeys can re-run or cancel CI, start a workflow, or open a page on the PC. Re-running needs Forgejo 17 or Gitea 1.26, or newer.\n\n## Connect your server\n\n1. On your server, open **Settings → Applications** and create a token. Set **issue**, **notification**, **repository** and **user** to **Read**.\n2. In DashHub, under **Editor → Extensions → Forgejo / Gitea**, enter the address of your server and paste the token.\n3. Add the **Repository CI** widget. It follows your 8 most recently active repositories unless you pick others.\n\nSet **repository** and **notification** to **Read and write** instead if you want the buttons that re-run CI and mark notifications as read.\n\n[More about Forgejo and Gitea](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#forgejo-and-gitea)"
+ },
+ {
   "slug": "jira",
   "title": "Jira",
   "summary": "Your open issues and the sprint with the days left. Move an issue to its next status from the screen, on Jira Cloud or a company server.",

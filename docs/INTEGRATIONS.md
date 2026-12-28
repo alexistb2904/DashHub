@@ -22,11 +22,11 @@ What the pages can show, and how to connect each app or device. Discord has [its
 - **Music and shows:** faders, pads and a piano for anything that speaks [MIDI](#midi) or [OSC](#osc), and your controller's own buttons to drive DashHub.
 - **Another computer or a TV:** a keyboard and a trackpad over Bluetooth, through an Android phone. See [Bluetooth keyboard and mouse](#bluetooth-keyboard-and-mouse).
 - **Calendar and reminders:** your agenda from Google Calendar, iCloud, Outlook or Notion, a "next up" key with a countdown, a month view, and local reminders that stay on screen until you tap them.
-- **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, GitLab pipelines, merge requests and to-dos, Jira and Linear issues with the current sprint or cycle, your Todoist tasks, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
+- **Work:** GitHub pull requests, CI, notifications and contributions, with buttons to re-run CI and start workflows, GitLab pipelines, merge requests and to-dos, the CI, pull requests and notifications of a Forgejo or Gitea server, Jira and Linear issues with the current sprint or cycle, your Todoist tasks, Slack mentions and direct messages, Trello cards by due date, and unread counts for up to three mail accounts.
 - **Game state:** your health, armor, money or gold, level and kills live from Counter-Strike 2, Dota 2 and League of Legends.
 - **Sim racing:** dashes, a track map, opponents, delta, tyres, fuel, stints and flags from Assetto Corsa, Competizione, AC EVO, AC Rally, iRacing, Le Mans Ultimate, RaceRoom, Automobilista 2, F1, Forza, DiRT Rally 2.0 and BeamNG.drive.
 - **Games and films:** a game library with one-tap launch for Steam, Epic Games, GOG, Xbox and any other game, Steam friends in game, what plays on a Jellyfin or Plex server or on Kodi, and the episodes and films Sonarr and Radarr expect, download and add.
-- **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends.
+- **3D printers:** progress, time left and temperatures from Klipper, OctoPrint and Bambu Lab printers, with a banner when a print ends, and pause, resume and cancel on Klipper and OctoPrint.
 - **Presentations:** next and previous slide, a black screen and a talk timer for PowerPoint, Keynote, Google Slides and PDFs, with the slide number and the speaker notes of a PowerPoint slide show on Windows or a Mac and of a Keynote slide show.
 - **Video calls:** mute, camera, raised hand and leave in Microsoft Teams, Zoom and Google Meet, sent as each app's own keyboard shortcut to its window, and whether you're in a call, read from the apps using the microphone and the camera. Teams removed its local API for outside controls in June 2026, so DashHub can't read whether you're muted.
 - **Websites:** whether your sites answer, how fast, and when their certificate expires.
@@ -780,6 +780,39 @@ DashHub checks GitLab every 2 minutes, every 30 seconds while a pipeline runs, a
 
 The token stays in DashHub and only goes to your GitLab.
 
+## Forgejo and Gitea
+
+Shows the CI of your repositories with the job that failed, the pull requests waiting for your review, your own ones, your notifications and the issues assigned to you. It works with your own Forgejo or Gitea server and with Codeberg.
+
+1. On your server, click your picture, then **Settings → Applications**. On Forgejo 17, also click **New access token**.
+2. Type a name, like DashHub. If the page asks which repositories the token can reach, pick **All**.
+3. Under the permissions, set **issue**, **notification**, **repository** and **user** to **Read**. If you want the buttons that re-run or cancel CI, start a workflow and mark notifications as read, set **repository** and **notification** to **Read and write**.
+4. Click **Generate token** and copy it. Your server shows it only once.
+5. In **Editor → Extensions → Forgejo / Gitea**, turn it on, enter the address of your server, like `https://git.example.com`, and paste the token.
+6. Add a widget:
+    - **Repository CI** shows the last commit on the main branch of each repository: a dot for each check, and the job to look at when one fails. Pick up to 12 repositories, or leave the list empty to follow your 8 most recently active ones. Woodpecker, Drone and any other CI that reports to your server show up too.
+    - **Pull requests** lists the ones you still have to review, then yours, with their CI and whether they can be merged.
+    - **Notifications** lists what you haven't read. A check mark removes a line.
+    - **Assigned issues** lists yours, the ones with a due date first.
+7. For keys, pick these actions: **Open a Forgejo / Gitea page on the PC**, **Re-run failed CI**, **Cancel a running CI**, **Run a Forgejo / Gitea workflow** and **Mark all Forgejo / Gitea notifications as read**. A workflow can only be started this way when its file lists `workflow_dispatch` under `on:`.
+
+Tap a line to open it in the PC's browser. On the smallest tile, each widget shows one number or one state, and a tap opens the list.
+
+A banner tells you when CI fails on the main branch of a repository or on one of your pull requests, and when someone asks you for a review. You can turn banners off in the settings.
+
+DashHub checks your server every 2 minutes, every 30 seconds for the repositories whose CI is running, and every 5 minutes when only the banners need it. A repository without CI is checked every 10 minutes.
+
+**In your automations.** `forgejo.red` is the number of repositories whose CI failed, `forgejo.running` the number where it's running, `forgejo.to_review` the reviews you owe, `forgejo.unread` your unread notifications and `forgejo.failing` your pull requests with a failed CI.
+
+**If something is missing**
+
+- The re-run button needs Forgejo 17 or Gitea 1.26, and the cancel button Forgejo 16 or Gitea 28. Both only work on runs of Actions. With Woodpecker or Drone, tap the line to open the page of the commit.
+- A mirror is left out of the automatic list. Pick it in the widget if you want it.
+- "The certificate of this server isn't trusted": if it's your own server, turn on **Accept a self-signed certificate** under Advanced.
+- An address in plain `http` only works on your own network.
+
+The token stays in DashHub and only goes to your server.
+
 ## Slack
 
 Shows your unread Slack mentions and direct messages, through a small Slack app you create in your own workspace. It only reads, it's free and it takes about three minutes.
@@ -1231,7 +1264,7 @@ Your library is read from this PC, and nothing about it is sent. Only the editor
 
 ## 3D printers (Klipper, OctoPrint, Bambu Lab)
 
-Shows up to three printers: state, progress, time left and finish time, layer, file name, nozzle and bed temperatures. It only reads: it never starts, pauses or stops a print.
+Shows up to three printers: state, progress, time left and finish time, layer, file name, nozzle and bed temperatures. On Klipper and OctoPrint, it can also pause, resume or cancel a print.
 
 1. Turn on **3D printers** in **Editor → Extensions**.
 2. For **Printer 1**, pick the type and enter a name and the printer's IP address (your printer's screen or your router's device list shows it). Printers 2 and 3 are under **Advanced options**.
@@ -1240,17 +1273,25 @@ Shows up to three printers: state, progress, time left and finish time, layer, f
     - **Bambu Lab:** enter the printer's serial number and its **LAN access code**, both shown in the printer's network settings.
 3. Add the **3D printers** widget (or **One 3D printer**) to a page.
 
+To pause, resume or cancel a print, tap the widget, then tap the button twice. **Pause the print**, **Resume the print** and **Cancel the print** are also in the library as buttons, and they ask you to confirm. With several printers, pick which one in the button's settings. On a Stream Deck, the widget has a key for each command, and with several printers (or a single key) you press the printer itself to pause or resume it. Each one asks for a second press. The OctoPrint key must belong to a user who is allowed to print. Klipper runs your own `PAUSE`, `RESUME` and `CANCEL_PRINT` macros.
+
+Bambu Lab printers stay read only. They accept commands from other apps only in developer mode, which disconnects the printer from Bambu's cloud.
+
 DashHub only talks to your printers on your home network, and nothing goes to the internet. Keys and access codes stay on this PC, and screens only get the printer's name and job. Bambu Lab printers can't prove who they are, so DashHub only connects to one at an address on your home network.
 
 A banner shows when a print finishes or fails (switch **Tell me when a print ends** off to stop it). For buttons and automations: `printers.printing`, `printers.any_printing`, `printers.list.0.state`, `printers.list.0.progress`…
 
 ## Docker
 
-Lists your Docker containers with their state, health, CPU and memory, and restarts, stops or starts them.
+Lists your Docker containers with their state, health, CPU and memory, shows their logs, restarts, stops or starts them, and tells you when an image has an update.
 
 1. Turn on **Docker** in **Editor → Extensions**.
 2. Leave **Docker host** empty for Docker on the machine that runs DashHub: Docker Desktop on Windows and macOS, or Docker Engine on Linux. On Linux, DashHub's user must be allowed to open `/var/run/docker.sock`, usually by joining the `docker` group. That group is as powerful as root, so prefer a socket proxy (below) on a shared machine.
 3. Add the **Docker containers** widget. Tap it to see every container, with **Restart**, **Stop** and **Start**. Restart and Stop ask for a second tap.
+
+**Logs** shows the last 200 lines of a container and adds the new ones while it is open. Logs can hold private details, so view-only screens can't read them. A container whose logging driver sends its logs elsewhere may have none to show.
+
+Twice a day, Docker asks the registry of each image if its tag now points to another image. Containers with an update are marked in the widget, and **Check for updates** asks again right away. DashHub never installs an update: pull the image and recreate the container the way you made it, for example with `docker compose pull` then `docker compose up -d`. Images that need a sign-in, that you built yourself or that are pinned to a digest can't be checked. To stop asking the registries, turn off **Look for image updates**. For buttons and automations: `docker.updates`, `docker.unhealthy`, `docker.stopped`…
 
 For Docker on another machine, enter its address, like `tcp://192.168.1.10:2375`. Docker on a TCP port has no password: anyone who can reach that port controls the machine, so only use it on your home network, ideally through a socket proxy. TLS client certificates aren't supported.
 
@@ -1282,7 +1323,7 @@ docker-proxy:
         - 127.0.0.1:2375:2375
 ```
 
-With the root `docker-compose.yaml` (host networking), **Docker host** is then `tcp://127.0.0.1:2375`. This proxy only lets DashHub read the containers. For the Restart, Stop and Start buttons, also set `POST: 1`, `ALLOW_RESTARTS: 1`, `ALLOW_STOP: 1` and `ALLOW_START: 1`. DashHub then shows "Docker refused it" for anything the proxy blocks.
+With the root `docker-compose.yaml` (host networking), **Docker host** is then `tcp://127.0.0.1:2375`. This proxy only lets DashHub read the containers and their logs. To look for updates, also set `IMAGES: 1` and `DISTRIBUTION: 1`. For the Restart, Stop and Start buttons, also set `POST: 1`, `ALLOW_RESTARTS: 1`, `ALLOW_STOP: 1` and `ALLOW_START: 1`. DashHub then shows "Docker refused it" for anything the proxy blocks.
 
 ## Uptime Kuma
 

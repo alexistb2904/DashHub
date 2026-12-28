@@ -43,7 +43,7 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | Media, for lyrics | LRCLIB, Unison, lrc.red, lrcmux, ReccoBeats and iTunes | The track title, artist and length |
 | Games | Steam, GOG, Epic Games, Microsoft and Wikipedia, plus SteamGridDB if you add a key | The games you have, to find covers, descriptions and ratings. Turn off **Get missing covers and game details online** to stop it |
 | AI agents, for quotas | The provider of each agent you use, such as Anthropic, OpenAI, GitHub, Google, xAI or Mistral | A usage request made with the sign-in that agent already keeps on your PC. Turn off **Read quotas from your agent accounts** to stop it |
-| Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, GitHub, Tailscale | That service | What the widget or key needs, with the account or token you gave |
+| Discord, Twitch, YouTube, Spotify, Kick, Slack, Trello, GitHub, Forgejo, Gitea, Tailscale | That service | What the widget or key needs, with the account or token you gave |
 | Deezer | Deezer, through its app on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. Covers load from Deezer |
 | Apple Music | Apple, through Cider, Apple Music or Music on your computer | Your searches, likes and the lists a screen opens, with the account signed in to the app. With Cider, covers load from Apple |
 | Google Home | Google | The commands you give it, once you've signed in. It finds Google speakers on the local network without any account |
@@ -53,6 +53,7 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | Radio | Radio Browser and the station | Your search and the station you play |
 | Soundboard | myinstants.com | Your search and the sounds you download |
 | Network, for the speed test | Cloudflare | Test data |
+| Docker, for image updates | The registry of each image, such as Docker Hub or GitHub | The name of the image, asked by Docker itself twice a day. Turn off **Look for image updates** to stop it |
 | Google Calendar, iCloud, Notion or a CalDAV server | That service, only if you connect an account | A read of the calendars or databases you ticked, with the sign-in you gave. A copy of the events stays on your PC |
 | Mail, calendar links, RSS, websites and API requests | The addresses you enter | What that server needs, including the sign-in you typed |
 | Home Assistant, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, your MQTT broker and other services you host | The address you enter | Your commands and the sign-in you typed. If you turn on **Show this PC in Home Assistant**, the sensors you pick go to your own MQTT broker |

@@ -16,17 +16,18 @@ MAX_AUTOMATIONS = 100
 SENSITIVE = {"windows.command", "windows.open", "windows.app", "windows.power", "windows.lock", "windows.sleep", "windows.close_window",
              "windows.recycle", "keyboard.text", "keyboard.hotkey", "bthid.text", "bthid.keys", "network.wake", "youtube.chat",
              "twitch.chat", "twitch.announce", "twitch.raid", "twitch.ad", "twitch.shoutout", "twitch.title", "twitch.category",
-             "docker.power", "proxmox.power", "nas.power",
+             "docker.power", "proxmox.power", "nas.power", "printers.job",
              "windows.window_focus", "windows.layout_restore", "windows.layout_delete",
              "twitch.moderate", "kick.chat", "kick.moderate", "kick.title", "kick.category", "kick.add_reward", "kick.reward",
              "youtube.moderate", "youtube.title",
              "arr.drop", "arr.search_missing", "torrents.remove", "torrents.add", "todoist.add",
              "gitlab.run", "gitlab.retry", "gitlab.cancel", "gitlab.control", "gitlab.todos_done",
+             "forgejo.run", "forgejo.rerun", "forgejo.cancel", "forgejo.control", "forgejo.notes_read",
              "jira.move", "jira.assign", "linear.move", "linear.priority", "linear.assign"}
 SENSITIVE_PLUGINS = {"homeassistant", "googlehome", "mqtt"}
 # The sensitive actions that stop or delete something: a new button for one of them asks before it runs.
 ASK_FIRST = {"windows.power", "windows.sleep", "windows.close_window", "windows.recycle", "windows.layout_delete",
-             "nas.power", "torrents.remove", "gitlab.run", "gitlab.cancel"}
+             "nas.power", "printers.job", "torrents.remove", "gitlab.run", "gitlab.cancel", "forgejo.run", "forgejo.cancel"}
 # All that an imported automation may do by itself. SENSITIVE is about a button, that a person taps.
 UNATTENDED = {*(f"flow.{k}" for k in ("delay", "if", "repeat", "set", "call", "automation", "stop_automation", "notify", "desktop_message", "pc_notify",
                                       "page", "next_page", "prev_page", "profile", "profile_on", "profile_off")),

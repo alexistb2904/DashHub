@@ -391,7 +391,7 @@ class Kit:
 
     def dev(self):
         w, key, agents = self.w, self.key, "agents" in self.enabled
-        ci = "github.ci" if "github" in self.enabled else "gitlab.pipelines" if "gitlab" in self.enabled else None
+        ci = next((kind for kind in ("github.ci", "gitlab.pipelines", "forgejo.ci") if kind.split(".")[0] in self.enabled), None)
         widgets = [
             self.stack(0, 0, 10, 6, ("agents.sessions", when("agents.sessions.0"), {}) if agents else None,
                        ("rings", None, {"metrics": ["cpu", "ram", "disk"], "design": "card"})),

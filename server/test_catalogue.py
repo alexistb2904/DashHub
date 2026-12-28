@@ -129,7 +129,7 @@ assert "mixer" in missing, "no Sonar, no page of Sonar faders"
 host.state["sonar"] = {"monitoring": {"master": {"vol": 0.5}}}
 assert ("mixer" in {t["id"] for t in catalogue.catalogue(ctx)["templates"]}) == ("sonar" in host.plugins)
 del host.state["sonar"]
-assert len(catalogue.TEMPLATES) == 129 and len(ids) == 129 - len(missing), len(ids)
+assert len(catalogue.TEMPLATES) == 130 and len(ids) == 130 - len(missing), len(ids)
 for item in out["templates"]:
     template = catalogue.BY_ID[item["id"]]
     assert item["name"] and item["description"] and item["tags"], item["id"]

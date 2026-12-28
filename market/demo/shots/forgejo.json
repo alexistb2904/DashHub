@@ -1,0 +1,414 @@
+{
+  "page": {
+    "id": "shot",
+    "name": "Forgejo",
+    "icon": "forgejo",
+    "cols": 8,
+    "rows": 5,
+    "widgets": [
+      {
+        "id": "fj-1",
+        "type": "forgejo.ci",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 7,
+        "requires": "forgejo",
+        "repos": [],
+        "failing_only": false
+      },
+      {
+        "id": "fj-2",
+        "type": "forgejo.pulls",
+        "x": 6,
+        "y": 0,
+        "w": 5,
+        "h": 7,
+        "requires": "forgejo",
+        "show": "both",
+        "drafts": true
+      },
+      {
+        "id": "fj-3",
+        "type": "forgejo.inbox",
+        "x": 11,
+        "y": 0,
+        "w": 5,
+        "h": 5,
+        "requires": "forgejo"
+      },
+      {
+        "id": "fj-4",
+        "type": "forgejo.issues",
+        "x": 11,
+        "y": 5,
+        "w": 5,
+        "h": 5,
+        "requires": "forgejo"
+      },
+      {
+        "id": "fj-5",
+        "type": "button",
+        "x": 0,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "forgejo",
+        "label": "Re-run checkout",
+        "icon": "refresh",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "forgejo.rerun",
+            "repository": "harborlab/checkout",
+            "branch": "main"
+          }
+        ]
+      },
+      {
+        "id": "fj-6",
+        "type": "button",
+        "x": 2,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "forgejo",
+        "label": "Deploy docs",
+        "icon": "rocket",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "forgejo.run",
+            "repository": "harborlab/docs",
+            "workflow": "deploy.yml",
+            "branch": "main",
+            "inputs": []
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "fj-7",
+        "type": "button",
+        "x": 4,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "forgejo",
+        "label": "Stop api",
+        "icon": "stop",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "forgejo.cancel",
+            "repository": "harborlab/api",
+            "branch": "main"
+          }
+        ],
+        "confirm": "tap"
+      },
+      {
+        "id": "fj-8",
+        "type": "button",
+        "x": 6,
+        "y": 7,
+        "w": 2,
+        "h": 3,
+        "requires": "forgejo",
+        "label": "Reviews",
+        "icon": "eye",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "forgejo.open",
+            "page": "reviews",
+            "repository": ""
+          }
+        ]
+      },
+      {
+        "id": "fj-9",
+        "type": "button",
+        "x": 8,
+        "y": 7,
+        "w": 3,
+        "h": 3,
+        "requires": "forgejo",
+        "label": "Open pull requests",
+        "icon": "branch",
+        "iconSize": "l",
+        "actions": [
+          {
+            "do": "forgejo.open",
+            "page": "pulls",
+            "repository": ""
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "forgejo": {
+      "connected": true,
+      "problem": "",
+      "mark": true,
+      "rerun": true,
+      "cancel": true,
+      "red": 1,
+      "running": 1,
+      "to_review": 2,
+      "mine": 3,
+      "failing": 1,
+      "issues": 4,
+      "unread": 5
+    },
+    "forgejo_ci": [
+      {
+        "id": "harborlab/checkout",
+        "repo": "harborlab/checkout",
+        "ref": "main",
+        "status": "failed",
+        "marks": "ssfs",
+        "total": 4,
+        "done": 4,
+        "job": "test / checkout-e2e",
+        "time": 1796420520,
+        "auto": true,
+        "act": true
+      },
+      {
+        "id": "harborlab/api",
+        "repo": "harborlab/api",
+        "ref": "main",
+        "status": "running",
+        "marks": "ssrr",
+        "total": 4,
+        "done": 2,
+        "job": "build / image",
+        "time": 1796421060,
+        "auto": true,
+        "act": true
+      },
+      {
+        "id": "harborlab/website",
+        "repo": "harborlab/website",
+        "ref": "main",
+        "status": "success",
+        "marks": "sss",
+        "total": 3,
+        "done": 3,
+        "job": "",
+        "time": 1796415540,
+        "auto": true,
+        "act": true
+      },
+      {
+        "id": "harborlab/mobile-app",
+        "repo": "harborlab/mobile-app",
+        "ref": "main",
+        "status": "success",
+        "marks": "ssss",
+        "total": 4,
+        "done": 4,
+        "job": "",
+        "time": 1796413440,
+        "auto": true,
+        "act": true
+      },
+      {
+        "id": "harborlab/design-system",
+        "repo": "harborlab/design-system",
+        "ref": "main",
+        "status": "warning",
+        "marks": "sw",
+        "total": 2,
+        "done": 2,
+        "job": "audit",
+        "time": 1796409840,
+        "auto": true,
+        "act": true
+      },
+      {
+        "id": "harborlab/docs",
+        "repo": "harborlab/docs",
+        "ref": "main",
+        "status": "success",
+        "marks": "ss",
+        "total": 2,
+        "done": 2,
+        "job": "",
+        "time": 1796400840,
+        "auto": true,
+        "act": true
+      }
+    ],
+    "forgejo_pulls": {
+      "review": [
+        {
+          "id": "harborlab/api#52",
+          "title": "Cache the product list",
+          "updated": 1796419740,
+          "draft": false,
+          "author": "river"
+        },
+        {
+          "id": "harborlab/website#118",
+          "title": "Translate the footer",
+          "updated": 1796413440,
+          "draft": false,
+          "author": "sage"
+        }
+      ],
+      "mine": [
+        {
+          "id": "harborlab/checkout#241",
+          "title": "Add dark mode to the settings",
+          "updated": 1796420160,
+          "draft": false,
+          "author": "you",
+          "ci": "success",
+          "stuck": false
+        },
+        {
+          "id": "harborlab/checkout#240",
+          "title": "Refactor the router",
+          "updated": 1796417940,
+          "draft": false,
+          "author": "you",
+          "ci": "failed",
+          "stuck": true
+        },
+        {
+          "id": "harborlab/docs#39",
+          "title": "Rewrite the install guide",
+          "updated": 1796397240,
+          "draft": true,
+          "author": "you",
+          "ci": "running",
+          "stuck": false
+        }
+      ]
+    },
+    "forgejo_inbox": [
+      {
+        "id": "note/904",
+        "title": "Refactor the router",
+        "kind": "pull",
+        "repo": "harborlab/checkout",
+        "time": 1796420520,
+        "link": true
+      },
+      {
+        "id": "note/903",
+        "title": "Cache the product list",
+        "kind": "pull",
+        "repo": "harborlab/api",
+        "time": 1796419740,
+        "link": true
+      },
+      {
+        "id": "note/902",
+        "title": "Crash on an empty cart",
+        "kind": "issue",
+        "repo": "harborlab/checkout",
+        "time": 1796416440,
+        "link": true
+      },
+      {
+        "id": "note/901",
+        "title": "Add a CSV export",
+        "kind": "issue",
+        "repo": "harborlab/api",
+        "time": 1796403240,
+        "link": true
+      },
+      {
+        "id": "note/900",
+        "title": "Bump the base image",
+        "kind": "commit",
+        "repo": "harborlab/website",
+        "time": 1796401440,
+        "link": true
+      }
+    ],
+    "forgejo_issues": [
+      {
+        "id": "harborlab/checkout#317",
+        "title": "Crash on an empty cart",
+        "updated": 1796403240,
+        "due": "2026-12-07"
+      },
+      {
+        "id": "harborlab/api#312",
+        "title": "Add a CSV export",
+        "updated": 1796331240,
+        "due": "2026-12-11"
+      },
+      {
+        "id": "harborlab/website#98",
+        "title": "Typo in the welcome email",
+        "updated": 1796157240,
+        "due": ""
+      },
+      {
+        "id": "harborlab/checkout#301",
+        "title": "Round the tax the same way",
+        "updated": 1795881240,
+        "due": ""
+      }
+    ]
+  },
+  "routes": {
+    "/p/forgejo/repos": [
+      {
+        "value": "harborlab/checkout",
+        "label": "harborlab/checkout",
+        "icon": "forgejo"
+      },
+      {
+        "value": "harborlab/api",
+        "label": "harborlab/api",
+        "icon": "forgejo"
+      },
+      {
+        "value": "harborlab/website",
+        "label": "harborlab/website",
+        "icon": "forgejo"
+      },
+      {
+        "value": "harborlab/mobile-app",
+        "label": "harborlab/mobile-app",
+        "icon": "forgejo"
+      },
+      {
+        "value": "harborlab/design-system",
+        "label": "harborlab/design-system",
+        "icon": "forgejo"
+      },
+      {
+        "value": "harborlab/docs",
+        "label": "harborlab/docs",
+        "icon": "forgejo"
+      }
+    ],
+    "/p/forgejo/branches": [
+      {
+        "value": "main",
+        "label": "main",
+        "icon": "branch"
+      }
+    ],
+    "/p/forgejo/workflows": [
+      {
+        "value": "ci.yml",
+        "label": "ci.yml",
+        "icon": "play"
+      },
+      {
+        "value": "deploy.yml",
+        "label": "deploy.yml",
+        "icon": "play"
+      }
+    ]
+  }
+}

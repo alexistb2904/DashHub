@@ -100,11 +100,12 @@ export const MORE: { name: string; icon: string; color?: string; dark?: true; wi
 	{ name: "Bitcoin", icon: "bitcoin", color: "#F7931A" },
 	{ name: "RSS", icon: "rss", color: "#E08A00" },
 	{ name: "MIDI", icon: "midi", color: "#101012" },
+	{ name: "Forgejo", icon: "forgejo", color: "#FB923C", dark: true },
 	{ name: "Klipper", icon: "klipper", image: true },
 ];
 
 /** The mark of each bundled extension in the store: the logo of its app, or a plain drawing (app/icons/glyphs.svg) when it covers several apps or none. */
-const LOGOS: Record<string, string> = { agents: "claude-code", games: "steam", streamdeck: "elgato", adblock: "pihole", mqtt: "mqtt", rss: "rss", slack: "slack", midi: "midi" };
+const LOGOS: Record<string, string> = { agents: "claude-code", games: "steam", streamdeck: "elgato", adblock: "pihole", mqtt: "mqtt", rss: "rss", slack: "slack", midi: "midi", forgejo: "forgejo" };
 const GLYPHS: Record<string, string> = {
 	activity: "clock",
 	"api-requests": "terminal",

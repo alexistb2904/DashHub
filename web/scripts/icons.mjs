@@ -228,6 +228,7 @@ const BRANDS = {
 	uptimekuma: "uptimekuma",
 	blender: "blender",
 	figma: "figma",
+	forgejo: "forgejo",
 	gitlab: "gitlab",
 	jira: "jira",
 	linear: "linear",

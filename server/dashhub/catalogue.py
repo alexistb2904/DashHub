@@ -945,6 +945,11 @@ SERVER_PAGES = (
         tile("gitlab.merges", 8, 0, 8, 6, looks=[look("gitlab.reviews_waiting", when("gitlab.to_review", ">", 0), bg=AMBER)]),
         tile("gitlab.issues", 0, 6, 8, 4), tile("gitlab.todos", 8, 6, 8, 4),
     )),
+    Template("forgejo", "core.tpl_forgejo", "core.tpl_forgejo_hint", "forgejo", (
+        tile("forgejo.ci", 0, 0, 8, 6, looks=red_when("forgejo.failing_repos", "forgejo.red")),
+        tile("forgejo.pulls", 8, 0, 8, 6, looks=[look("forgejo.reviews_waiting", when("forgejo.to_review", ">", 0), bg=AMBER)]),
+        tile("forgejo.issues", 0, 6, 8, 4), tile("forgejo.inbox", 8, 6, 8, 4),
+    )),
     Template("linear", "core.tpl_linear", "core.tpl_linear_hint", "linear", (
         tile("linear.issues", 0, 0, 9, 10), tile("linear.cycle", 9, 0, 7, 3), tile("linear.inbox", 9, 3, 7, 4, unread=True),
         issue_key(9, 7, 7, 3, "linear", "mine", LINEAR),
@@ -1404,8 +1409,8 @@ PACKS = (
          ("agenda", "tasks", "focus", "music", "nightstand"), ("calendar", "activity"), ("anki.exe", "anki.app", "obsidian.exe", "obsidian.app"),
          autos=("focusquiet", "pomodoro")),
     Pack("developer", "core.pack_developer", "core.pack_developer_hint", "terminal", ("dev_desk", "agents", "github"),
-         ("incident", "gitlab", "linear", "jira", "coding_stats", "deep_work", "services", "servers", "inbox", "music"),
-         ("github", "gitlab", "linear", "jira"), EDITORS, True,
+         ("incident", "gitlab", "forgejo", "linear", "jira", "coding_stats", "deep_work", "services", "servers", "inbox", "music"),
+         ("github", "gitlab", "forgejo", "linear", "jira"), EDITORS, True,
          opens="core.pack_program_hint", front=("VS Code", "Cursor", "Visual Studio", "IntelliJ IDEA"),
          autos=("cifail", "cifixed", "agentwait", "agentdone")),
     Pack("media", "core.pack_media", "core.pack_media_hint", "film", ("music", "cinema", "lyrics"),
