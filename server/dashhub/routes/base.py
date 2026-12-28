@@ -597,10 +597,17 @@ async def _installed(app):
     return app["apps"]
 
 
-# Tray menu items and their texts, written out so the i18n test sees each key in use.
+# Items of the tray menu and of the macOS menu bar (`menu_`) and their texts, written out so the i18n test sees each key in use.
 TRAY = {"open": "core.tray_open", "recast": "core.tray_recast", "uncast": "core.tray_uncast", "restart": "core.tray_restart",
         "log": "core.tray_log", "update_install": "core.tray_update_install", "update_check": "core.tray_update_check",
-        "update_force": "core.tray_update_force", "quit": "core.tray_quit"}
+        "update_force": "core.tray_update_force", "quit": "core.tray_quit",
+        "menu_about": "core.menu_about", "menu_services": "core.menu_services", "menu_hide": "core.menu_hide",
+        "menu_hide_others": "core.menu_hide_others", "menu_quit": "core.menu_quit", "menu_file": "core.menu_file",
+        "menu_close": "core.menu_close", "menu_edit": "core.menu_edit", "menu_undo": "core.menu_undo",
+        "menu_redo": "core.menu_redo", "menu_cut": "core.menu_cut", "menu_copy": "core.menu_copy",
+        "menu_paste": "core.menu_paste", "menu_select_all": "core.menu_select_all", "menu_view": "core.menu_view",
+        "menu_fullscreen": "core.menu_fullscreen", "menu_window": "core.menu_window", "menu_minimize": "core.menu_minimize",
+        "menu_zoom": "core.menu_zoom", "menu_help": "core.menu_help"}
 TRAY_ALL = {"recast": "core.tray_recast_all", "uncast": "core.tray_uncast_all"}
 
 

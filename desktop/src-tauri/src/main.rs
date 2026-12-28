@@ -12,7 +12,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu, HELP_SUBMENU_ID, WINDOW_SUBMENU_ID};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::NewWindowResponse;
 use tauri::window::Color;
@@ -66,7 +66,7 @@ struct State {
     data: PathBuf,
     splash: Url,
     page: Mutex<Option<Url>>,
-    // The tray menu's text in the user's language, sent by the server (`tray` in its DASHHUB lines). English until then.
+    // The text of the tray menu and of the macOS menu bar in the user's language, sent by the server (`tray` in its DASHHUB lines). English until then.
     tray: Mutex<HashMap<String, String>>,
     casts: Mutex<Vec<CastScreen>>,
     updates: Mutex<Updates>,
@@ -414,6 +414,53 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     menu.append(&item("quit", "Quit", true)?)?;
     Ok(menu)
 }
+// Tauri's default macOS menu bar, which has no translations. Windows and Linux windows have no menu bar.
+fn menu_bar(app: &AppHandle, texts: &HashMap<String, String>) -> tauri::Result<Menu<tauri::Wry>> {
+    let text = |id: &str| texts.get(id).map(String::as_str);
+    let title = |id: &str, en_text: &'static str| text(id).unwrap_or(en_text).to_string();
+    let separator = || PredefinedMenuItem::separator(app);
+    let info = app.package_info();
+    let about = AboutMetadata {
+        name: Some(info.name.clone()),
+        version: Some(info.version.to_string()),
+        copyright: app.config().bundle.copyright.clone(),
+        ..Default::default()
+    };
+    Menu::with_items(app, &[
+        &Submenu::with_items(app, &info.name, true, &[
+            &PredefinedMenuItem::about(app, text("menu_about"), Some(about))?,
+            &separator()?,
+            &PredefinedMenuItem::services(app, text("menu_services"))?,
+            &separator()?,
+            &PredefinedMenuItem::hide(app, text("menu_hide"))?,
+            &PredefinedMenuItem::hide_others(app, text("menu_hide_others"))?,
+            &separator()?,
+            &PredefinedMenuItem::quit(app, text("menu_quit"))?,
+        ])?,
+        &Submenu::with_items(app, title("menu_file", "File"), true, &[
+            &PredefinedMenuItem::close_window(app, text("menu_close"))?,
+        ])?,
+        &Submenu::with_items(app, title("menu_edit", "Edit"), true, &[
+            &PredefinedMenuItem::undo(app, text("menu_undo"))?,
+            &PredefinedMenuItem::redo(app, text("menu_redo"))?,
+            &separator()?,
+            &PredefinedMenuItem::cut(app, text("menu_cut"))?,
+            &PredefinedMenuItem::copy(app, text("menu_copy"))?,
+            &PredefinedMenuItem::paste(app, text("menu_paste"))?,
+            &PredefinedMenuItem::select_all(app, text("menu_select_all"))?,
+        ])?,
+        &Submenu::with_items(app, title("menu_view", "View"), true, &[
+            &PredefinedMenuItem::fullscreen(app, text("menu_fullscreen"))?,
+        ])?,
+        &Submenu::with_id_and_items(app, WINDOW_SUBMENU_ID, title("menu_window", "Window"), true, &[
+            &PredefinedMenuItem::minimize(app, text("menu_minimize"))?,
+            &PredefinedMenuItem::maximize(app, text("menu_zoom"))?,
+            &separator()?,
+            &PredefinedMenuItem::close_window(app, text("menu_close"))?,
+        ])?,
+        &Submenu::with_id(app, HELP_SUBMENU_ID, title("menu_help", "Help"), true)?,
+    ])
+}
 fn refresh_tray(app: &AppHandle) {
     if let Some(tray) = app.tray_by_id("main") {
         let _ = tray.set_menu(tray_menu(app).ok());
@@ -564,8 +611,11 @@ fn read(app: &AppHandle, stdout: ChildStdout) {
         }
         if event == "ready" || event == "settings" {
             if let Some(tray) = msg["tray"].as_object() {
-                *app.state::<State>().tray.lock().unwrap() =
-                    tray.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect();
+                let texts: HashMap<_, _> = tray.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect();
+                let changed = std::mem::replace(&mut *app.state::<State>().tray.lock().unwrap(), texts.clone()) != texts;
+                if cfg!(target_os = "macos") && changed {
+                    let _ = menu_bar(app, &texts).and_then(|menu| app.set_menu(menu));
+                }
             }
             *app.state::<State>().casts.lock().unwrap() = casts(&msg);
             refresh_tray(app);
