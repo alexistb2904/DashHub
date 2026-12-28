@@ -57,7 +57,7 @@ CORE = {
 }
 EVERY = ("showWhen {path, op, value} or {conds, join}: the widget is there only while it holds. giveTo left|right|above|below: the neighbour that grows over its place meanwhile. "
          "looks [{name, conds, join, style: {bg, textColor, iconColor, opacity, corners}}]: another style while its conditions hold, the first that holds wins. "
-         "bg (#1c3f6e, or transparent), textColor, iconColor, textSize s|m|l|xl, opacity 0.3 to 1, corners 0 to 40.")
+         "bg (#1c3f6e, or transparent), textColor, iconColor, textSize s|m|l|xl, opacity 0 (no tile behind it) to 1, corners 0 to 40.")
 STYLE = {"bg", "textColor", "iconColor", "opacity", "corners"}
 COLOURS = ("bg", "textColor", "iconColor", "bgOn", "textColorOn", "iconColorOn", "color")
 # What the owner decided for the code of a Custom HTML widget. An AI never answers for them.
@@ -96,6 +96,8 @@ Limits: keys pressed without looking (mic, volume, mute) never move and never si
  "rules": [{"name": "Muted", "conds": [{"path": "discord.mute", "op": "true"}], "label": "Muted", "icon": "mic-off", "active": true}]}
 
 Custom widget: when the owner asks for a custom or HTML widget, or for a look, a drawing, a game or a view no widget has, make one of type html, never an imitation out of keys and texts. Call get_html_guide once before you write it. A short request still deserves a finished design: choose the idea, the style and the extras yourself. To change one, read it with get_page and its id, then send update_widget with edits.
+
+Desktop: get_deck may also list the monitors of this PC, under desktop. Widgets placed there show on its own desktop, over the wallpaper and behind the windows. add_widgets, update_widget and get_page take the id of a monitor's page as any page, but x, y, w and h are pixels there: a classic key is 120x120, a player about 440x184, and the size of the page is the room there is. When the owner says desktop, wallpaper or monitor, use these pages. When they name a corner, put the widget 16 pixels from its edges. Few widgets, on a side, leave the icons free. opacity 0 suits a clock or a text alone on the wallpaper. Nothing grows over the place of a hidden widget there.
 
 Style: the name and the colours of the theme (in get_deck) say what the owner likes. Let them guide the whole page, unless the owner asks for something else. A minimal theme calls for few large tiles, empty space, short labels or none and no colour of your own. A terminal one calls for digits, charts and compact tiles, a glass one for covers, photos and ambient designs. A name that says nothing of a style, such as a first name, gives only its colours. When mode is light, the tints in looks are pale: #f7dcdc red, #f6e7c6 amber. With hours, sun or system the screens go from light to dark: change iconColor there rather than bg.
 
@@ -217,18 +219,27 @@ def dig(fields, key):
             return found
 
 
+def room(page):
+    """What a page holds: units of its grid, or pixels on a monitor."""
+    return (page["monitor"]["w"], page["monitor"]["h"]) if page.get("monitor") else (page["cols"] * 2, page["rows"] * 2)
+
+
 def clash(page, box):
     return any(box["x"] < o["x"] + o["w"] and o["x"] < box["x"] + box["w"] and box["y"] < o["y"] + o["h"] and o["y"] < box["y"] + box["h"]
                for o in page["widgets"])
 
 
 def fits(page, box):
-    return (box["x"] >= 0 and box["y"] >= 0 and box["w"] >= 1 and box["h"] >= 1 and box["x"] + box["w"] <= page["cols"] * 2
-            and box["y"] + box["h"] <= page["rows"] * 2 and not clash(page, box))
+    (wide, high), least = room(page), deck.DESKTOP_LEAST if page.get("monitor") else 1
+    # On a monitor the owner may lay a widget over another one.
+    return (box["x"] >= 0 and box["y"] >= 0 and box["w"] >= least and box["h"] >= least and box["x"] + box["w"] <= wide
+            and box["y"] + box["h"] <= high and (bool(page.get("monitor")) or not clash(page, box)))
 
 
 def free(page, w, h):
-    return next(({"x": x, "y": y} for y in range(page["rows"] * 2 - h + 1) for x in range(page["cols"] * 2 - w + 1)
+    (wide, high), step = room(page), 16 if page.get("monitor") else 1
+    first = step if step > 1 else 0
+    return next(({"x": x, "y": y} for y in range(first, high - h - first + 1, step) for x in range(first, wide - w - first + 1, step)
                  if not clash(page, {"x": x, "y": y, "w": w, "h": h})), None)
 
 
@@ -276,7 +287,7 @@ def theme_of(cfg):
 
 def where(cfg, wid):
     """A widget with its page and the list that holds it: the page's own, or the children of a stack."""
-    for page in cfg["pages"]:
+    for page in tiles.pages(cfg):
         for around in (page["widgets"], *(w["children"] for w in page["widgets"] if w.get("children"))):
             for widget in around:
                 if widget["id"] == wid:
@@ -306,11 +317,13 @@ def aimed(host, widget):
             var.reset(mark)
 
 
-def page_of(cfg, ref):
-    ref = str(ref or "").strip()
-    found = [p for p in cfg["pages"] if p["id"] == ref] or [p for p in cfg["pages"] if p["name"].lower() == ref.lower()]
+def page_of(cfg, ref, desktop=False):
+    """`desktop` when a page of the PC's own desktop will do. Its monitor names it too: the editor may show it before it is saved."""
+    ref, pages = str(ref or "").strip(), list(tiles.pages(cfg)) if desktop else cfg["pages"]
+    found = ([p for p in pages if ref and ref in (p["id"], (p.get("monitor") or {}).get("id"))]
+             or [p for p in pages if p["name"].lower() == ref.lower()])
     if not found:
-        raise LookupError(f"No page {ref!r}. Pages: " + ", ".join(f"{p['name']} ({p['id']})" for p in cfg["pages"]))
+        raise LookupError(f"No page {ref!r}. Pages: " + ", ".join(f"{p['name']} ({p['id']})" for p in pages))
     return found[0]
 
 
@@ -333,6 +346,13 @@ class DeckTools:
         except REFUSED as e:
             return {"content": [{"type": "text", "text": str(e) or type(e).__name__}], "isError": True}
 
+    def _deck(self):
+        """A copy of the deck, with a page for each monitor of the desktop while it is on."""
+        cfg = copy.deepcopy(self.host.deck)
+        if (mine := getattr(self.host, "desktop", None)) and mine.options["on"]:
+            mine.seat(cfg)
+        return cfg
+
     def _catalog(self):
         return [p for p in self.host.manifest(admin=True)["plugins"] if p["enabled"]]
 
@@ -343,7 +363,7 @@ class DeckTools:
         return found
 
     async def tool_get_deck(self):
-        cfg = self.host.deck
+        cfg, mine = self._deck(), getattr(self.host, "desktop", None)
 
         def short(w):
             out = {"id": w["id"], "type": w["type"], "at": [w.get(k) for k in ("x", "y", "w", "h")]}
@@ -359,13 +379,15 @@ class DeckTools:
         return {"access": LEVELS[self._level()], "theme": theme_of(cfg),
                 "pages": [{"id": p["id"], "name": p["name"], "icon": p["icon"], "size": [p["cols"] * 2, p["rows"] * 2],
                            "widgets": [short(w) for w in p["widgets"]]} for p in cfg["pages"]],
+                **({"desktop": [{"id": p["id"], "name": p["name"], "pixels": room(p), "widgets": [short(w) for w in p["widgets"]]} for p in cfg.get("desktop", {}).get("pages", [])]
+                    if mine.options["on"] else "Off. The owner turns it on in Settings, Desktop widgets."} if mine else {}),
                 "variables": self.host.state.get("vars") or {},
                 "sequences": [{"id": s["id"], "name": s.get("name")} for s in cfg.get("sequences") or []],
                 "automations": [{"id": a["id"], "name": a.get("name"), "enabled": a.get("enabled")} for a in cfg.get("automations") or []],
                 "profiles": [{"id": p["id"], "name": p.get("name"), "pages": p.get("pages")} for p in cfg.get("profiles") or []]}
 
     async def tool_get_page(self, page, widget=None):
-        return where(self.host.deck, widget)[1] if widget else folded(page_of(self.host.deck, page))
+        return where(self.host.deck, widget)[1] if widget else folded(page_of(self._deck(), page, desktop=True))
 
     async def tool_get_logic(self):
         return {key: self.host.deck.get(key) or [] for key in SAVED.values()}
@@ -638,16 +660,20 @@ class DeckTools:
             name = w.get("label") or w["type"]
             if w["type"] == tiles.STACK and w.get("mode") == "first" and w["children"][-1].get("showWhen"):
                 notes.append(f"The last child of the stack at x {w['x']}, y {w['y']} has a showWhen: its place stays empty when no condition holds.")
-            if w.get("showWhen") and not any(beside(w, o) for o in page["widgets"] if o is not w):
+            if page.get("monitor"):
+                if clash({"widgets": [o for o in page["widgets"] if o is not w]}, w):
+                    notes.append(f"{name} at x {w['x']}, y {w['y']} lies over another widget.")
+            elif w.get("showWhen") and not any(beside(w, o) for o in page["widgets"] if o is not w):
                 notes.append(f"No neighbour shares a whole edge with {name} at x {w['x']}, y {w['y']}: it leaves a hole while it is hidden.")
         return notes
 
     def _ready(self, widget, page, sizes, old):
         widget = self._checked(widget, sizes, old)
         kind = widget["type"]
-        w, h = (int(widget.get(key, default)) for key, default in zip("wh", sizes.get(kind, (2, 2))))
+        pixels = (lambda units: units * 64 - 8) if page.get("monitor") else int
+        w, h = (int(widget.get(key, pixels(default))) for key, default in zip("wh", sizes.get(kind, (2, 2))))
         spot = {"x": int(widget["x"]), "y": int(widget["y"])} if "x" in widget and "y" in widget else free(page, w, h)
-        size = f"{page['cols'] * 2}x{page['rows'] * 2}"
+        size = "{}x{}".format(*room(page)) + (" pixels" if page.get("monitor") else "")
         if not spot:
             raise ValueError(f"No room left for a {w}x{h} widget on {page['name']} ({size}). Make it smaller, remove something or add a page.")
         if not fits(page, {**spot, "w": w, "h": h}):
@@ -659,8 +685,8 @@ class DeckTools:
     async def tool_add_widgets(self, page, widgets, replace=False):
         if not isinstance(widgets, list) or not widgets:
             raise ValueError("widgets is a list with at least one widget.")
-        cfg = copy.deepcopy(self.host.deck)
-        target, added, sizes, old, arranged = page_of(cfg, page), [], self._sizes(widgets), {}, False
+        cfg = self._deck()
+        target, added, sizes, old, arranged = page_of(cfg, page, desktop=True), [], self._sizes(widgets), {}, False
         if replace:
             # The dials of a Stream Deck are always there, with their settings.
             widgets = [w for w in widgets if not (isinstance(w, dict) and w.get("type") == "dial")]
@@ -677,7 +703,7 @@ class DeckTools:
         return {"added": placed, "check": notes} if notes else placed
 
     async def tool_update_widget(self, id, changes=None, page=None, edits=None):
-        cfg = copy.deepcopy(self.host.deck)
+        cfg = self._deck()
         home, widget, around = where(cfg, id)
         changes = {} if changes is None and (edits or page) else changes
         if not isinstance(changes, dict) or changes.get("type") not in (None, widget["type"]):
@@ -686,11 +712,14 @@ class DeckTools:
             if widget["type"] != "html" or "html" in changes:
                 raise ValueError("edits replace passages in the code of an html widget. Send them without html in changes.")
             changes = {**changes, "html": patched(str(widget.get("html") or ""), edits)}
-        target = page_of(cfg, page) if page else home
+        target = page_of(cfg, page, desktop=True) if page else home
         merged = {k: v for k, v in {**widget, **changes, "id": id}.items() if v is not None}
         if target is not home and not {"x", "y"} <= set(changes):
             merged.pop("x", None)
             merged.pop("y", None)
+        if bool(target.get("monitor")) != bool(home.get("monitor")):
+            # Units on one side, pixels on the other.
+            merged = {k: v for k, v in merged.items() if k not in ("w", "h") or k in changes}
         sizes, old = self._sizes([merged]), {w["id"]: w for w in tiles.of({"widgets": [widget]})}
         if around is not home["widgets"]:
             if page or {"x", "y", "w", "h"} & set(changes):
@@ -698,9 +727,11 @@ class DeckTools:
             done = around[around.index(widget)] = self._checked(merged, sizes, old, inside=True)
             notes = self._notes(home, [w for w in home["widgets"] if w.get("children") is around])
         else:
+            # Widgets overlap on a monitor: one that stays on its page stays under the same ones.
+            at = around.index(widget) if target is home else len(target["widgets"])
             around.remove(widget)
             done = self._ready(merged, target, sizes, old)
-            target["widgets"].append(done)
+            target["widgets"].insert(at, done)
             notes = self._notes(target, [done])
             if target.get("layouts") and {"x", "y", "w", "h"} & set(changes):
                 notes.append("Some screens have their own arrangement of this page: this widget does not move there.")

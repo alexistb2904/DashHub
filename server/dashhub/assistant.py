@@ -69,7 +69,7 @@ AUTO = """Permissions: the owner allows every change without being asked. Do onl
 def changed(old, new):
     """What differs between two decks, for the card that shows it."""
     for kind in ("pages", *SAVED.values()):
-        had, has = old.get(kind) or [], new.get(kind) or []
+        had, has = (list(tiles.pages(cfg)) if kind == "pages" else cfg.get(kind) or [] for cfg in (old, new))
         fresh = [x for x in has if x not in had]
         known = [w for x in had for w in x.get("widgets") or []]
         # A widget changed and sent to another page: the card shows the page it goes to.
@@ -356,9 +356,12 @@ class Assistant(DeckTools):
         return "\n\n".join(parts)
 
     def _context(self, page, selected):
-        parts = ["Pages: " + ", ".join(f"{p['name']} ({p['id']})" for p in self.host.deck["pages"])]
+        cfg = self._deck()
+        parts = ["Pages: " + ", ".join(f"{p['name']} ({p['id']})" for p in cfg["pages"])]
+        if desks := (cfg.get("desktop") or {}).get("pages"):
+            parts.append("Monitors of the desktop: " + ", ".join(f"{p['name']} ({p['id']})" for p in desks))
         try:
-            shown = folded(page_of(self.host.deck, page))
+            shown = folded(page_of(cfg, page, desktop=True))
         except LookupError:
             shown = None
         if shown:

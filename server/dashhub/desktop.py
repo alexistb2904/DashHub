@@ -148,6 +148,16 @@ class Desktop:
             write_json(FILE, {"links": self.links})
         return found
 
+    def seat(self, cfg):
+        """Adds to a deck a page for each monitor that has none yet, always under the same id."""
+        held = self.held()
+        for monitor in self.monitors:
+            if monitor["id"] not in held:
+                w, h = (round(side / monitor["scale"]) for side in monitor["work"][2:])
+                cfg.setdefault("desktop", {"pages": []})["pages"].append({
+                    "id": hashlib.sha1(monitor["id"].encode()).hexdigest()[:8], "name": monitor["name"], "icon": "monitor",
+                    "monitor": {"id": monitor["id"], "name": monitor["name"], "w": w, "h": h}, "widgets": []})
+
     def push(self, again=False):
         from .routes.base import _managed_event
 

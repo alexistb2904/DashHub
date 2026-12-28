@@ -160,6 +160,35 @@ async def windows():
 asyncio.run(windows())
 
 
+async def assistant():
+    from dashhub.assistant import Assistant
+
+    said = lambda out: json.loads(out["content"][0]["text"])
+    host.set_deck({**cfg, "desktop": {"pages": cfg["desktop"]["pages"][:1]}})
+    host.desktop.monitors = there(LEFT, RIGHT)
+    ai = Assistant(host)
+    ai._level = lambda: 2
+    assert said(await ai._call("get_deck", {}))["desktop"].startswith("Off")
+    host.desktop.options = {**host.desktop.options, "on": True}
+    seen = said(await ai._call("get_deck", {}))["desktop"]
+    assert [(p["name"], p["pixels"]) for p in seen] == [("LG", [1920, 1032]), ("Dell", [2560, 1392])] and seen[0]["id"] == "left"
+    assert "Dell" in ai._context("path-2", None).split("open in the editor")[1], "it knows the monitor the owner looks at, even an empty one"
+    added = said(await ai._call("add_widgets", {"page": seen[1]["id"], "widgets": [{"type": "clock", "x": 2296, "y": 16, "opacity": 0}, {"type": "button", "label": "A", "actions": []}]}))
+    added = added["added"] if isinstance(added, dict) else added
+    assert (added[0]["x"], added[1]["w"], added[1]["h"], added[1]["x"]) == (2296, 120, 120, 16), "in pixels, at the size a screen gives them"
+    kept = next(p for p in host.deck["desktop"]["pages"] if p["monitor"]["id"] == "path-2")
+    assert len(kept["widgets"]) == 2 and kept["id"] == seen[1]["id"] and [p["id"] for p in host.deck["pages"]] == ["home", "sd"]
+    assert (await ai._call("add_widgets", {"page": kept["id"], "widgets": [{"type": "clock", "x": 0, "y": 0, "w": 4, "h": 2}]})).get("isError"), "units of the screens are refused"
+    await ai._call("update_widget", {"id": added[0]["id"], "changes": {"accent": "#112233"}})
+    kept = next(p for p in host.deck["desktop"]["pages"] if p["monitor"]["id"] == "path-2")
+    assert [w["id"] for w in kept["widgets"]] == [w["id"] for w in added], "a widget that changes stays under the same ones"
+    await ai._call("update_widget", {"id": added[1]["id"], "page": "home"})
+    assert next(p for p in host.deck["pages"] if p["id"] == "home")["widgets"][0]["w"] == 2, "back in units on a screen"
+    assert (await ai._call("remove_page", {"page": "left"})).get("isError") and host.deck["desktop"]["pages"][0]["id"] == "left"
+
+asyncio.run(assistant())
+
+
 async def backup():
     host.set_deck(cfg)
     deck.backup({"pages": [{"id": "before", "widgets": []}], "desktop": {"pages": [copy.deepcopy(pages[1])]}})
