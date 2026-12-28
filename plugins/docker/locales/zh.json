@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "显示你的 Docker 容器及其状态、CPU 和内存，并可重启、停止或启动它们。",
+  "docker.description": "显示你的 Docker 容器及其状态、CPU、内存和日志，可重启、停止或启动它们，并在镜像有更新时告诉你。",
   "docker.host": "Docker 主机",
   "docker.host_help": "使用本机的 Docker 时留空。对于其他机器或套接字代理，请输入其地址，例如 tcp://192.168.1.10:2375。能访问这个地址的人都能控制 Docker，所以请只在家庭网络内使用。",
   "docker.containers": "Docker 容器",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "再点一次即可重启",
   "docker.tap_again_to_stop": "再点一次即可停止",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "内存 {n}"
+  "docker.memory": "内存 {n}",
+  "docker.look_for_updates": "查找镜像更新",
+  "docker.look_for_updates_help": "Docker 每天两次向每个镜像的仓库（Docker Hub、GitHub 等）查询其标签是否有变化。DashHub 只会告诉你，绝不会安装更新。",
+  "docker.updates": "可用更新",
+  "docker.check_for_updates": "检查更新",
+  "docker.updates_are_off": "请在 Docker 设置中打开“查找镜像更新”。",
+  "docker.cant_read_logs": "Docker 无法提供此容器的日志。它的日志驱动可能把日志发送到了别处。",
+  "docker.logs": "日志",
+  "docker.logs_of": "{name} 的日志",
+  "docker.loading": "正在加载…",
+  "docker.back": "返回",
+  "docker.no_logs": "此容器还没有任何输出。",
+  "docker.n_updates": "更新：{n}",
+  "docker.up_to_date": "镜像已是最新",
+  "docker.checking": "正在检查更新…",
+  "docker.n_unchecked": "未检查：{n}。镜像是私有的或在本机构建的，仓库没有响应，或套接字代理阻止了检查。",
+  "docker.update_available": "有可用更新"
 }

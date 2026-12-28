@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Menampilkan kontainer Docker, statusnya, CPU dan memorinya, serta memulai ulang, menghentikan, atau menjalankannya.",
+  "docker.description": "Menampilkan kontainer Docker, status, CPU, memori, dan lognya, memulai ulang, menghentikan, atau menjalankannya, serta memberi tahu saat ada pembaruan image.",
   "docker.host": "Host Docker",
   "docker.host_help": "Biarkan kosong untuk Docker di mesin ini. Untuk mesin lain atau proxy soket, masukkan alamatnya, seperti tcp://192.168.1.10:2375. Siapa pun yang bisa menjangkau alamat itu bisa mengendalikan Docker, jadi simpan di jaringan rumahmu.",
   "docker.containers": "Kontainer Docker",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Ketuk lagi untuk memulai ulang",
   "docker.tap_again_to_stop": "Ketuk lagi untuk menghentikan",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Memori {n}"
+  "docker.memory": "Memori {n}",
+  "docker.look_for_updates": "Cari pembaruan image",
+  "docker.look_for_updates_help": "Dua kali sehari, Docker bertanya ke registry setiap image (Docker Hub, GitHub, dan lainnya) apakah tag-nya berubah. DashHub hanya memberi tahu dan tidak pernah memasang pembaruannya.",
+  "docker.updates": "Pembaruan tersedia",
+  "docker.check_for_updates": "Periksa pembaruan",
+  "docker.updates_are_off": "Aktifkan Cari pembaruan image di pengaturan Docker.",
+  "docker.cant_read_logs": "Docker tidak bisa memberikan log kontainer ini. Mungkin driver log-nya mengirimnya ke tempat lain.",
+  "docker.logs": "Log",
+  "docker.logs_of": "Log {name}",
+  "docker.loading": "Memuat…",
+  "docker.back": "Kembali",
+  "docker.no_logs": "Kontainer ini belum menulis apa pun.",
+  "docker.n_updates": "Pembaruan: {n}",
+  "docker.up_to_date": "Semua image sudah terbaru",
+  "docker.checking": "Memeriksa pembaruan…",
+  "docker.n_unchecked": "Belum diperiksa: {n}. Image-nya privat atau dibuat di sini, registry tidak menjawab, atau proxy soket memblokir pemeriksaan.",
+  "docker.update_available": "Pembaruan tersedia"
 }

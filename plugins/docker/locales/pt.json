@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Mostra seus contêineres Docker, o estado, a CPU e a memória de cada um, e os reinicia, para ou inicia.",
+  "docker.description": "Mostra seus contêineres Docker, o estado, a CPU, a memória e os logs de cada um, os reinicia, para ou inicia, e avisa quando uma imagem tem atualização.",
   "docker.host": "Host do Docker",
   "docker.host_help": "Deixe vazio para o Docker desta máquina. Para outra máquina ou um proxy do socket, digite o endereço, como tcp://192.168.1.10:2375. Quem alcança esse endereço controla o Docker, então mantenha-o na sua rede de casa.",
   "docker.containers": "Contêineres Docker",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Toque de novo para reiniciar",
   "docker.tap_again_to_stop": "Toque de novo para parar",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Memória {n}"
+  "docker.memory": "Memória {n}",
+  "docker.look_for_updates": "Procurar atualizações das imagens",
+  "docker.look_for_updates_help": "Duas vezes por dia, o Docker pergunta ao registro de cada imagem (Docker Hub, GitHub e outros) se a tag mudou. O DashHub só avisa: ele nunca instala a atualização.",
+  "docker.updates": "Atualizações disponíveis",
+  "docker.check_for_updates": "Procurar atualizações",
+  "docker.updates_are_off": "Ative “Procurar atualizações das imagens” nas configurações do Docker.",
+  "docker.cant_read_logs": "O Docker não consegue fornecer os logs deste contêiner. O driver de logs dele talvez os envie para outro lugar.",
+  "docker.logs": "Logs",
+  "docker.logs_of": "Logs de {name}",
+  "docker.loading": "Carregando…",
+  "docker.back": "Voltar",
+  "docker.no_logs": "Este contêiner ainda não escreveu nada.",
+  "docker.n_updates": "Atualizações: {n}",
+  "docker.up_to_date": "As imagens estão atualizadas",
+  "docker.checking": "Procurando atualizações…",
+  "docker.n_unchecked": "Não verificados: {n}. A imagem é privada ou foi criada aqui, o registro não respondeu ou um proxy do socket bloqueia a busca.",
+  "docker.update_available": "Atualização disponível"
 }

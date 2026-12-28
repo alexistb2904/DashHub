@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Mostra i tuoi container Docker, il loro stato, CPU e memoria, e li riavvia, arresta o avvia.",
+  "docker.description": "Mostra i tuoi container Docker, il loro stato, CPU, memoria e log, li riavvia, arresta o avvia e ti dice quando un'immagine ha un aggiornamento.",
   "docker.host": "Host Docker",
   "docker.host_help": "Lascia vuoto per il Docker di questo computer. Per un altro computer o un proxy del socket, inserisci il suo indirizzo, come tcp://192.168.1.10:2375. Chi raggiunge quell'indirizzo controlla Docker, quindi tienilo nella tua rete di casa.",
   "docker.containers": "Container Docker",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Tocca di nuovo per riavviare",
   "docker.tap_again_to_stop": "Tocca di nuovo per arrestare",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Memoria {n}"
+  "docker.memory": "Memoria {n}",
+  "docker.look_for_updates": "Cerca aggiornamenti delle immagini",
+  "docker.look_for_updates_help": "Due volte al giorno Docker chiede al registro di ogni immagine (Docker Hub, GitHub e altri) se il suo tag è cambiato. DashHub ti avvisa soltanto: non installa mai l'aggiornamento.",
+  "docker.updates": "Aggiornamenti disponibili",
+  "docker.check_for_updates": "Cerca aggiornamenti",
+  "docker.updates_are_off": "Attiva «Cerca aggiornamenti delle immagini» nelle impostazioni di Docker.",
+  "docker.cant_read_logs": "Docker non può fornire i log di questo container. Forse il suo driver di log li invia altrove.",
+  "docker.logs": "Log",
+  "docker.logs_of": "Log di {name}",
+  "docker.loading": "Caricamento…",
+  "docker.back": "Indietro",
+  "docker.no_logs": "Questo container non ha ancora scritto nulla.",
+  "docker.n_updates": "Aggiornamenti: {n}",
+  "docker.up_to_date": "Le immagini sono aggiornate",
+  "docker.checking": "Ricerca di aggiornamenti…",
+  "docker.n_unchecked": "Non controllati: {n}. L'immagine è privata o creata qui, il registro non ha risposto o un proxy del socket blocca la ricerca.",
+  "docker.update_available": "Aggiornamento disponibile"
 }

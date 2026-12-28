@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Docker kapsayıcılarını, durumlarını, CPU ve bellek kullanımlarını gösterir; onları yeniden başlatır, durdurur veya başlatır.",
+  "docker.description": "Docker kapsayıcılarını, durumlarını, CPU ve bellek kullanımlarını ve günlüklerini gösterir, onları yeniden başlatır, durdurur veya başlatır, bir imajın güncellemesi olduğunda haber verir.",
   "docker.host": "Docker sunucusu",
   "docker.host_help": "Bu makinedeki Docker için boş bırak. Başka bir makine veya soket proxy'si için adresini gir, örneğin tcp://192.168.1.10:2375. Bu adrese ulaşabilen herkes Docker'ı yönetir, bu yüzden ev ağında tut.",
   "docker.containers": "Docker kapsayıcıları",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Yeniden başlatmak için tekrar dokun",
   "docker.tap_again_to_stop": "Durdurmak için tekrar dokun",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Bellek {n}"
+  "docker.memory": "Bellek {n}",
+  "docker.look_for_updates": "İmaj güncellemelerini ara",
+  "docker.look_for_updates_help": "Docker günde iki kez her imajın kayıt deposuna (Docker Hub, GitHub ve diğerleri) etiketinin değişip değişmediğini sorar. DashHub yalnızca haber verir, güncellemeyi asla yüklemez.",
+  "docker.updates": "Mevcut güncellemeler",
+  "docker.check_for_updates": "Güncellemeleri denetle",
+  "docker.updates_are_off": "Docker ayarlarında İmaj güncellemelerini ara seçeneğini aç.",
+  "docker.cant_read_logs": "Docker bu kapsayıcının günlüklerini veremiyor. Günlük sürücüsü onları başka bir yere gönderiyor olabilir.",
+  "docker.logs": "Günlükler",
+  "docker.logs_of": "{name} günlükleri",
+  "docker.loading": "Yükleniyor…",
+  "docker.back": "Geri",
+  "docker.no_logs": "Bu kapsayıcı henüz bir şey yazmadı.",
+  "docker.n_updates": "Güncellemeler: {n}",
+  "docker.up_to_date": "İmajlar güncel",
+  "docker.checking": "Güncellemeler denetleniyor…",
+  "docker.n_unchecked": "Denetlenemeyen: {n}. İmaj özel veya burada oluşturulmuş, kayıt deposu yanıt vermemiş ya da bir soket proxy'si denetimi engelliyor.",
+  "docker.update_available": "Güncelleme var"
 }

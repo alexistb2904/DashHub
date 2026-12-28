@@ -100,6 +100,12 @@ li.is-bad .docker-num {
   white-space: nowrap;
 }
 
+.docker-num svg {
+  display: inline;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
 .docker-num {
   color: var(--text-2);
   font-size: calc(12px * var(--ts, 1));
@@ -188,6 +194,7 @@ li.is-bad .docker-num {
 
 .docker-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -213,4 +220,105 @@ li.is-bad .docker-num {
 .docker-power.is-armed {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.docker-actions:has(.is-armed) .docker-power:not(.is-armed) {
+  display: none;
+}
+
+.docker-power:disabled {
+  opacity: 0.5;
+}
+
+.docker-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-hi);
+}
+
+.docker-updates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.docker-updates p {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: calc(15px * var(--ts, 1));
+}
+
+.docker-updates small {
+  display: block;
+  color: var(--text-2);
+  font-size: calc(13px * var(--ts, 1));
+}
+
+.docker-updates .docker-power {
+  flex: none;
+}
+
+.docker-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.docker-back button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r);
+  background: var(--raise);
+}
+
+.docker-note {
+  margin: 0;
+  color: var(--text-2);
+  font-size: calc(14px * var(--ts, 1));
+}
+
+.docker-logs {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: calc(12px * var(--ts, 1));
+  line-height: 1.45;
+  list-style: none;
+  touch-action: pan-y;
+}
+
+.docker-logs li {
+  display: flex;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.docker-logs time {
+  flex: none;
+  color: var(--text-2);
+}
+
+.docker-logs span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 480px) {
+  .docker-logs li {
+    display: block;
+  }
+
+  .docker-logs time {
+    margin-right: 8px;
+  }
 }

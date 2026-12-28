@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Zeigt deine Docker-Container, ihren Zustand, CPU und Arbeitsspeicher, und startet sie neu, stoppt oder startet sie.",
+  "docker.description": "Zeigt deine Docker-Container, ihren Zustand, CPU, Arbeitsspeicher und Protokolle, startet sie neu, stoppt oder startet sie und sagt dir, wenn es für ein Image ein Update gibt.",
   "docker.host": "Docker-Host",
   "docker.host_help": "Leer lassen für Docker auf diesem Rechner. Für einen anderen Rechner oder einen Socket-Proxy gib seine Adresse ein, etwa tcp://192.168.1.10:2375. Wer diese Adresse erreicht, steuert Docker, also lass sie in deinem Heimnetz.",
   "docker.containers": "Docker-Container",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Zum Neustarten erneut tippen",
   "docker.tap_again_to_stop": "Zum Stoppen erneut tippen",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Speicher {n}"
+  "docker.memory": "Speicher {n}",
+  "docker.look_for_updates": "Nach Image-Updates suchen",
+  "docker.look_for_updates_help": "Zweimal am Tag fragt Docker die Registry jedes Images (Docker Hub, GitHub und andere), ob sich sein Tag geändert hat. DashHub sagt dir nur Bescheid und installiert das Update nie.",
+  "docker.updates": "Verfügbare Updates",
+  "docker.check_for_updates": "Nach Updates suchen",
+  "docker.updates_are_off": "Schalte „Nach Image-Updates suchen“ in den Docker-Einstellungen ein.",
+  "docker.cant_read_logs": "Docker kann die Protokolle dieses Containers nicht ausgeben. Vielleicht schickt sein Logging-Treiber sie woandershin.",
+  "docker.logs": "Protokolle",
+  "docker.logs_of": "Protokolle von {name}",
+  "docker.loading": "Wird geladen…",
+  "docker.back": "Zurück",
+  "docker.no_logs": "Dieser Container hat noch nichts geschrieben.",
+  "docker.n_updates": "Updates: {n}",
+  "docker.up_to_date": "Die Images sind aktuell",
+  "docker.checking": "Suche nach Updates…",
+  "docker.n_unchecked": "Nicht geprüft: {n}. Das Image ist privat oder wurde hier gebaut, die Registry hat nicht geantwortet oder ein Socket-Proxy blockiert die Suche.",
+  "docker.update_available": "Update verfügbar"
 }

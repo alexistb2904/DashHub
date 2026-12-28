@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Muestra tus contenedores de Docker, su estado, CPU y memoria, y los reinicia, detiene o inicia.",
+  "docker.description": "Muestra tus contenedores de Docker, su estado, CPU, memoria y registros, los reinicia, detiene o inicia, y te avisa cuando una imagen tiene una actualización.",
   "docker.host": "Host de Docker",
   "docker.host_help": "Déjalo vacío para el Docker de este equipo. Para otro equipo o un proxy del socket, escribe su dirección, como tcp://192.168.1.10:2375. Quien pueda llegar a esa dirección controla Docker, así que mantenla en tu red de casa.",
   "docker.containers": "Contenedores de Docker",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Toca otra vez para reiniciar",
   "docker.tap_again_to_stop": "Toca otra vez para detener",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Memoria {n}"
+  "docker.memory": "Memoria {n}",
+  "docker.look_for_updates": "Buscar actualizaciones de las imágenes",
+  "docker.look_for_updates_help": "Dos veces al día, Docker pregunta al registro de cada imagen (Docker Hub, GitHub y otros) si su etiqueta ha cambiado. DashHub solo te avisa: nunca instala la actualización.",
+  "docker.updates": "Actualizaciones disponibles",
+  "docker.check_for_updates": "Buscar actualizaciones",
+  "docker.updates_are_off": "Activa «Buscar actualizaciones de las imágenes» en los ajustes de Docker.",
+  "docker.cant_read_logs": "Docker no puede dar los registros de este contenedor. Puede que su controlador de registros los envíe a otro sitio.",
+  "docker.logs": "Registros",
+  "docker.logs_of": "Registros de {name}",
+  "docker.loading": "Cargando…",
+  "docker.back": "Volver",
+  "docker.no_logs": "Este contenedor aún no ha escrito nada.",
+  "docker.n_updates": "Actualizaciones: {n}",
+  "docker.up_to_date": "Las imágenes están al día",
+  "docker.checking": "Buscando actualizaciones…",
+  "docker.n_unchecked": "Sin comprobar: {n}. La imagen es privada o se creó aquí, el registro no respondió o un proxy del socket bloquea la búsqueda.",
+  "docker.update_available": "Actualización disponible"
 }

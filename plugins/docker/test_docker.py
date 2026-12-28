@@ -21,16 +21,22 @@ DB = "b" * 64
 OLD = "c" * 64
 
 
+def frame(stream, text):
+    raw = text.encode()
+    return bytes([stream, 0, 0, 0]) + len(raw).to_bytes(4, "big") + raw
+
+
 class FakeDocker:
     def __init__(self):
         self.posts, self.cpu = [], 1_000_000
+        self.asked, self.latest = [], {"nginx": "sha256:new", "postgres:16": "sha256:same", "ghcr.io/me/old:1": "sha256:moved"}
 
     async def containers(self, req):
         assert req.query.get("all") == "1"
         return web.json_response([
-            {"Id": DB, "Names": ["/db"], "Image": "postgres:16", "State": "running", "Status": "Up 2 hours (unhealthy)"},
-            {"Id": WEB, "Names": ["/web"], "Image": "nginx", "State": "running", "Status": "Up 3 hours"},
-            {"Id": OLD, "Names": ["/old"], "Image": "busybox", "State": "exited", "Status": "Exited (0) 2 days ago"},
+            {"Id": DB, "Names": ["/db"], "Image": "postgres:16", "ImageID": "sha256:db", "State": "running", "Status": "Up 2 hours (unhealthy)"},
+            {"Id": WEB, "Names": ["/web"], "Image": "nginx", "ImageID": "sha256:web", "State": "running", "Status": "Up 3 hours"},
+            {"Id": OLD, "Names": ["/old"], "Image": "sha256:old", "ImageID": "sha256:old", "State": "exited", "Status": "Exited (0) 2 days ago"},
             "junk",
         ])
 
@@ -54,8 +60,35 @@ class FakeDocker:
             raise web.HTTPForbidden()
         return web.Response(status=204)
 
+    async def inspect(self, req):
+        assert req.match_info["id"] == OLD[:12], "only a container whose tag moved needs a look inside"
+        return web.json_response({"Config": {"Image": "ghcr.io/me/old:1"}})
+
+    async def image(self, req):
+        digest = {"sha256:db": "sha256:same", "sha256:web": "sha256:was", "sha256:old": "sha256:was"}[req.match_info["id"]]
+        return web.json_response({"RepoDigests": [f"some/name@{digest}"]})
+
+    async def registry(self, req):
+        name = req.match_info["name"]
+        self.asked.append(name)
+        if name not in self.latest:
+            raise web.HTTPForbidden()
+        return web.json_response({"Descriptor": {"digest": self.latest[name]}})
+
+    async def logs(self, req):
+        assert dict(req.query) == {"stdout": "1", "stderr": "1", "timestamps": "1", "tail": "200"}
+        if req.match_info["id"] == "mute":
+            raise web.HTTPNotImplemented()
+        if req.match_info["id"] == "ghost":
+            raise web.HTTPNotFound()
+        return web.Response(body=frame(1, "2026-12-28T10:00:00.123456789Z \x1b[32mready\x1b[0m\n") + frame(2, "2026-12-28T10:00:01.5Z 10%\r100% é\n"))
+
     def app(self):
         app = web.Application()
+        app.router.add_get("/containers/{id}/json", self.inspect)
+        app.router.add_get("/containers/{id}/logs", self.logs)
+        app.router.add_get("/images/{id}/json", self.image)
+        app.router.add_get("/distribution/{name:.+}/json", self.registry)
         app.router.add_get("/containers/json", self.containers)
         app.router.add_get("/containers/{id}/stats", self.stats)
         app.router.add_post("/containers/{name}/{what}", self.power)
@@ -71,6 +104,12 @@ class Host:
 
     def kick(self, *_):
         pass
+
+
+class Request(dict):
+    def __init__(self, name, role):
+        super().__init__(role=role)
+        self.query = {"container": name}
 
 
 async def fails(call, words):
@@ -93,8 +132,27 @@ def check_endpoint():
         assert docker.endpoint("")[1] == "http://docker"
 
 
+def check_logs():
+    assert docker.log_lines(b"") == []
+    tty = docker.log_lines(b"2026-12-28T10:00:00Z one\r\n2026-12-28T10:00:01Z two\r\nno stamp here\n")
+    assert [x["text"] for x in tty] == ["one", "two", "no stamp here"] and tty[2]["at"] is None, tty
+    assert tty[1]["at"] - tty[0]["at"] == 1 and tty[0]["at"] == 1798452000, tty
+    many = docker.log_lines(b"".join(frame(1, f"2026-12-28T10:00:00Z {i} {'x' * 2000}\n") for i in range(250)))
+    assert len(many) == 200 and many[-1]["text"].startswith("249 ") and len(many[-1]["text"]) == 1000
+    assert docker.log_lines(frame(1, "2026-12-28T10:00:00Z whole\n") + frame(1, "2026-12-28T10:00:00Z cut")[:-3])[0]["text"] == "whole"
+
+
+async def checked(plugin):
+    for _ in range(500):
+        if not plugin._busy():
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("the check never ended")
+
+
 async def main():
     check_endpoint()
+    check_logs()
     fake = FakeDocker()
     runner = web.AppRunner(fake.app())
     await runner.setup()
@@ -158,6 +216,53 @@ async def main():
     await plugin.configure()
     await plugin.poll()
     assert "Check the Docker host" in plugin.status() and host.state["docker"]["containers"] == []
+
+    plugin.config = {"host": f"tcp://127.0.0.1:{port}"}
+    await plugin.configure()
+    plugin.updates, fake.asked = {}, []
+    await plugin.poll()
+    assert host.state["docker"]["checking"] is True, "the list doesn't wait for the registries"
+    await checked(plugin)
+    s = host.state["docker"]
+    assert {c["name"]: c["update"] for c in s["containers"]} == {"db": False, "web": True, "old": True}, s["containers"]
+    assert s["updates"] == 2 and s["unchecked"] == 0 and s["checking"] is False
+    assert sorted(fake.asked) == ["ghcr.io/me/old:1", "nginx", "postgres:16"], fake.asked
+
+    await plugin.poll()
+    assert not plugin._busy() and len(fake.asked) == 3, "a registry is asked twice a day at most"
+    again = docker.Docker(host, HERE)
+    again.config = plugin.config
+    await again.start()
+    await again.poll()
+    assert not again._busy() and host.state["docker"]["updates"] == 2, "a restart keeps what was found"
+    await again.stop()
+
+    del fake.latest["nginx"]
+    await plugin.check_updates()
+    await plugin.poll()
+    await checked(plugin)
+    s = host.state["docker"]
+    assert len(fake.asked) == 6 and s["unchecked"] == 1 and s["updates"] == 2, "a registry that fails doesn't hide a known update"
+
+    plugin.config = {**plugin.config, "updates": False}
+    await plugin.configure()
+    await plugin.poll()
+    s = host.state["docker"]
+    assert s["looking"] is False and s["updates"] == 0 and len(fake.asked) == 6
+    await fails(plugin.check_updates(), "Look for image updates")
+
+    def ask(name, role="control"):
+        return plugin._logs_route(Request(name, role))
+    got = json.loads((await ask("web")).text)
+    assert [x["text"] for x in got["lines"]] == ["ready", "100% é"] and "error" not in got, got
+    assert "no container" in json.loads((await ask("ghost")).text)["error"]
+    assert "logging driver" in json.loads((await ask("mute")).text)["error"]
+    for name, role, error in (("web", "view", web.HTTPForbidden), ("../etc", "control", web.HTTPBadRequest)):
+        try:
+            await ask(name, role)
+        except error:
+            continue
+        raise AssertionError(f"{role} read {name}")
 
     await plugin.stop()
     await runner.cleanup()

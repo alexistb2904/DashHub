@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Viser Docker-containerne dine, tilstanden deres, CPU og minne, og starter dem på nytt, stopper eller starter dem.",
+  "docker.description": "Viser Docker-containerne dine, tilstand, CPU, minne og logger, starter dem på nytt, stopper eller starter dem, og sier fra når et image har en oppdatering.",
   "docker.host": "Docker-vert",
   "docker.host_help": "La stå tomt for Docker på denne maskinen. For en annen maskin eller en socket-proxy skriver du adressen, som tcp://192.168.1.10:2375. Alle som når den adressen styrer Docker, så hold den på hjemmenettet.",
   "docker.containers": "Docker-containere",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Trykk igjen for å starte på nytt",
   "docker.tap_again_to_stop": "Trykk igjen for å stoppe",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Minne {n}"
+  "docker.memory": "Minne {n}",
+  "docker.look_for_updates": "Se etter image-oppdateringer",
+  "docker.look_for_updates_help": "To ganger om dagen spør Docker registeret til hvert image (Docker Hub, GitHub og andre) om taggen er endret. DashHub sier bare fra og installerer aldri oppdateringen.",
+  "docker.updates": "Tilgjengelige oppdateringer",
+  "docker.check_for_updates": "Se etter oppdateringer",
+  "docker.updates_are_off": "Slå på Se etter image-oppdateringer i Docker-innstillingene.",
+  "docker.cant_read_logs": "Docker kan ikke vise loggene til denne containeren. Kanskje loggdriveren sender dem et annet sted.",
+  "docker.logs": "Logger",
+  "docker.logs_of": "Loggene til {name}",
+  "docker.loading": "Laster…",
+  "docker.back": "Tilbake",
+  "docker.no_logs": "Denne containeren har ikke skrevet noe ennå.",
+  "docker.n_updates": "Oppdateringer: {n}",
+  "docker.up_to_date": "Alle images er oppdatert",
+  "docker.checking": "Ser etter oppdateringer…",
+  "docker.n_unchecked": "Ikke sjekket: {n}. Imaget er privat eller bygget her, registeret svarte ikke, eller en socket-proxy blokkerer sjekken.",
+  "docker.update_available": "Oppdatering tilgjengelig"
 }

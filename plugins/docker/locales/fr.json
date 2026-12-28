@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Montre tes conteneurs Docker, leur état, leur CPU et leur mémoire, et les redémarre, les arrête ou les lance.",
+  "docker.description": "Montre tes conteneurs Docker, leur état, leur CPU, leur mémoire et leurs journaux, les redémarre, les arrête ou les lance, et te dit quand une image a une mise à jour.",
   "docker.host": "Hôte Docker",
   "docker.host_help": "Laisse vide pour le Docker de cette machine. Pour une autre machine ou un proxy de socket, saisis son adresse, comme tcp://192.168.1.10:2375. Toute personne qui peut joindre cette adresse contrôle Docker, alors garde-la sur ton réseau local.",
   "docker.containers": "Conteneurs Docker",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Touche encore pour redémarrer",
   "docker.tap_again_to_stop": "Touche encore pour arrêter",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Mémoire {n}"
+  "docker.memory": "Mémoire {n}",
+  "docker.look_for_updates": "Chercher les mises à jour des images",
+  "docker.look_for_updates_help": "Deux fois par jour, Docker demande au registre de chaque image (Docker Hub, GitHub et d'autres) si son tag a changé. DashHub te prévient seulement : il n'installe jamais la mise à jour.",
+  "docker.updates": "Mises à jour disponibles",
+  "docker.check_for_updates": "Chercher des mises à jour",
+  "docker.updates_are_off": "Active « Chercher les mises à jour des images » dans les réglages de Docker.",
+  "docker.cant_read_logs": "Docker ne peut pas donner les journaux de ce conteneur. Son pilote de journaux les envoie peut-être ailleurs.",
+  "docker.logs": "Journaux",
+  "docker.logs_of": "Journaux de {name}",
+  "docker.loading": "Chargement…",
+  "docker.back": "Retour",
+  "docker.no_logs": "Ce conteneur n'a encore rien écrit.",
+  "docker.n_updates": "Mises à jour : {n}",
+  "docker.up_to_date": "Les images sont à jour",
+  "docker.checking": "Recherche de mises à jour…",
+  "docker.n_unchecked": "Non vérifiés : {n}. L'image est privée ou construite ici, le registre n'a pas répondu, ou un proxy de socket bloque la recherche.",
+  "docker.update_available": "Mise à jour disponible"
 }

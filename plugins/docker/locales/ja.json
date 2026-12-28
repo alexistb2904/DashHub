@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Docker コンテナの状態、CPU、メモリを表示し、再起動、停止、起動ができます。",
+  "docker.description": "Docker コンテナの状態、CPU、メモリ、ログを表示し、再起動、停止、起動ができます。イメージに更新があるとお知らせします。",
   "docker.host": "Docker ホスト",
   "docker.host_help": "このマシンの Docker なら空欄のままにします。別のマシンやソケットプロキシの場合は、tcp://192.168.1.10:2375 のようにアドレスを入力します。このアドレスに届く人は誰でも Docker を操作できるので、家庭内ネットワークにとどめてください。",
   "docker.containers": "Docker コンテナ",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "もう一度タップで再起動",
   "docker.tap_again_to_stop": "もう一度タップで停止",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "メモリ {n}"
+  "docker.memory": "メモリ {n}",
+  "docker.look_for_updates": "イメージの更新を確認",
+  "docker.look_for_updates_help": "1 日 2 回、Docker が各イメージのレジストリ（Docker Hub、GitHub など）にタグの変更を問い合わせます。DashHub は知らせるだけで、更新をインストールすることはありません。",
+  "docker.updates": "利用可能な更新",
+  "docker.check_for_updates": "更新を確認",
+  "docker.updates_are_off": "Docker の設定で [イメージの更新を確認] をオンにしてください。",
+  "docker.cant_read_logs": "Docker はこのコンテナのログを表示できません。ログドライバーが別の場所に送っている可能性があります。",
+  "docker.logs": "ログ",
+  "docker.logs_of": "{name} のログ",
+  "docker.loading": "読み込み中…",
+  "docker.back": "戻る",
+  "docker.no_logs": "このコンテナはまだ何も出力していません。",
+  "docker.n_updates": "更新: {n}",
+  "docker.up_to_date": "イメージは最新です",
+  "docker.checking": "更新を確認しています…",
+  "docker.n_unchecked": "未確認: {n}。イメージが非公開かこのマシンで作成されたもの、レジストリの応答なし、またはソケットプロキシによるブロックが考えられます。",
+  "docker.update_available": "更新があります"
 }

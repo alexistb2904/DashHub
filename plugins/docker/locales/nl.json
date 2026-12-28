@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Toont je Docker-containers, hun status, CPU en geheugen, en herstart, stopt of start ze.",
+  "docker.description": "Toont je Docker-containers, hun status, CPU, geheugen en logs, herstart, stopt of start ze, en laat weten wanneer een image een update heeft.",
   "docker.host": "Docker-host",
   "docker.host_help": "Laat leeg voor Docker op deze computer. Voor een andere computer of een socketproxy vul je het adres in, zoals tcp://192.168.1.10:2375. Wie dat adres kan bereiken bestuurt Docker, dus houd het binnen je thuisnetwerk.",
   "docker.containers": "Docker-containers",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Tik nog eens om te herstarten",
   "docker.tap_again_to_stop": "Tik nog eens om te stoppen",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Geheugen {n}"
+  "docker.memory": "Geheugen {n}",
+  "docker.look_for_updates": "Zoeken naar image-updates",
+  "docker.look_for_updates_help": "Twee keer per dag vraagt Docker het register van elke image (Docker Hub, GitHub en andere) of de tag is veranderd. DashHub laat het alleen weten en installeert de update nooit.",
+  "docker.updates": "Beschikbare updates",
+  "docker.check_for_updates": "Zoeken naar updates",
+  "docker.updates_are_off": "Zet Zoeken naar image-updates aan in de Docker-instellingen.",
+  "docker.cant_read_logs": "Docker kan de logs van deze container niet geven. Misschien stuurt de logdriver ze ergens anders heen.",
+  "docker.logs": "Logs",
+  "docker.logs_of": "Logs van {name}",
+  "docker.loading": "Laden…",
+  "docker.back": "Terug",
+  "docker.no_logs": "Deze container heeft nog niets geschreven.",
+  "docker.n_updates": "Updates: {n}",
+  "docker.up_to_date": "De images zijn up-to-date",
+  "docker.checking": "Zoeken naar updates…",
+  "docker.n_unchecked": "Niet gecontroleerd: {n}. De image is privé of hier gebouwd, het register antwoordde niet, of een socketproxy blokkeert de controle.",
+  "docker.update_available": "Update beschikbaar"
 }

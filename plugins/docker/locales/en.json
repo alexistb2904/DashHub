@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Shows your Docker containers, their state, CPU and memory, and restarts, stops or starts them.",
+  "docker.description": "Shows your Docker containers, their state, CPU, memory and logs, restarts, stops or starts them, and tells you when an image has an update.",
   "docker.host": "Docker host",
   "docker.host_help": "Leave empty for Docker on this machine. For another machine or a socket proxy, enter its address, like tcp://192.168.1.10:2375. Anyone who can reach that address controls Docker, so keep it on your home network.",
   "docker.containers": "Docker containers",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Tap again to restart",
   "docker.tap_again_to_stop": "Tap again to stop",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Memory {n}"
+  "docker.memory": "Memory {n}",
+  "docker.look_for_updates": "Look for image updates",
+  "docker.look_for_updates_help": "Twice a day, Docker asks the registry of each image (Docker Hub, GitHub and others) if its tag has changed. DashHub only tells you: it never installs the update.",
+  "docker.updates": "Updates available",
+  "docker.check_for_updates": "Check for updates",
+  "docker.updates_are_off": "Turn on Look for image updates in the Docker settings.",
+  "docker.cant_read_logs": "Docker can't give this container's logs. Its logging driver may send them somewhere else.",
+  "docker.logs": "Logs",
+  "docker.logs_of": "Logs of {name}",
+  "docker.loading": "Loading…",
+  "docker.back": "Back",
+  "docker.no_logs": "This container hasn't written anything yet.",
+  "docker.n_updates": "Updates: {n}",
+  "docker.up_to_date": "Images are up to date",
+  "docker.checking": "Checking for updates…",
+  "docker.n_unchecked": "Not checked: {n}. The image is private or was built here, the registry didn't answer, or a socket proxy blocks the check.",
+  "docker.update_available": "Update available"
 }

@@ -1,6 +1,6 @@
 {
   "docker.name": "Docker",
-  "docker.description": "Pokazuje kontenery Dockera, ich stan, CPU i pamięć, i uruchamia je ponownie, zatrzymuje lub uruchamia.",
+  "docker.description": "Pokazuje kontenery Dockera, ich stan, CPU, pamięć i logi, uruchamia je ponownie, zatrzymuje lub uruchamia i informuje, gdy obraz ma aktualizację.",
   "docker.host": "Host Dockera",
   "docker.host_help": "Zostaw puste dla Dockera na tym komputerze. Dla innego komputera lub proxy gniazda wpisz jego adres, np. tcp://192.168.1.10:2375. Każdy, kto dotrze do tego adresu, steruje Dockerem, więc trzymaj go w sieci domowej.",
   "docker.containers": "Kontenery Dockera",
@@ -42,5 +42,21 @@
   "docker.tap_again_to_restart": "Dotknij ponownie, by zrestartować",
   "docker.tap_again_to_stop": "Dotknij ponownie, by zatrzymać",
   "docker.cpu": "CPU {n}",
-  "docker.memory": "Pamięć {n}"
+  "docker.memory": "Pamięć {n}",
+  "docker.look_for_updates": "Szukaj aktualizacji obrazów",
+  "docker.look_for_updates_help": "Dwa razy dziennie Docker pyta rejestr każdego obrazu (Docker Hub, GitHub i inne), czy jego tag się zmienił. DashHub tylko informuje i nigdy nie instaluje aktualizacji.",
+  "docker.updates": "Dostępne aktualizacje",
+  "docker.check_for_updates": "Sprawdź aktualizacje",
+  "docker.updates_are_off": "Włącz „Szukaj aktualizacji obrazów” w ustawieniach Dockera.",
+  "docker.cant_read_logs": "Docker nie może podać logów tego kontenera. Być może jego sterownik logów wysyła je gdzie indziej.",
+  "docker.logs": "Logi",
+  "docker.logs_of": "Logi: {name}",
+  "docker.loading": "Wczytywanie…",
+  "docker.back": "Wstecz",
+  "docker.no_logs": "Ten kontener nic jeszcze nie zapisał.",
+  "docker.n_updates": "Aktualizacje: {n}",
+  "docker.up_to_date": "Obrazy są aktualne",
+  "docker.checking": "Sprawdzanie aktualizacji…",
+  "docker.n_unchecked": "Niesprawdzone: {n}. Obraz jest prywatny lub zbudowany tutaj, rejestr nie odpowiedział albo proxy gniazda blokuje sprawdzanie.",
+  "docker.update_available": "Dostępna aktualizacja"
 }
