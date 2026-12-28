@@ -7,7 +7,8 @@ import { appName, dotsSide, navOf, type Profile } from "../core/profiles";
 import { accentOf, api, backdrop, borrowWidgets, deck, lent, light, loadPlugins, pageIndex, paint, plugins, sample, say, setIn, shownLook, state, type Page, type Widget } from "../core/store";
 import { NavDots, OPENS, PageGrid } from "../deck/Deck";
 import { LAST_EXTENSION } from "./Extensions";
-import { dialog, mutate, selected as selectedTile, tilesOf, undo } from "./model";
+import { asGrid } from "../deck/desktop";
+import { addBlocks, currentPage, dialog, isDesktop, mutate, selected as selectedTile, tilesOf, undo } from "./model";
 import { attachAutomations } from "./packAutomations";
 import { blocking, TEMPLATES, usesOf } from "./templates";
 import { Modal, Switch } from "./ui";
@@ -154,7 +155,7 @@ function draw(page: Page) {
 /** The layout of a page as one small drawing, light enough for a list of a hundred. */
 export function PagePreview({ page, icons }: { page: Page; icons?: boolean }) {
 	const dark = !light.value;
-	const d = useMemo(() => draw(page), [page, dark]);
+	const d = useMemo(() => draw(asGrid(page)), [page, dark]);
 	return (
 		<svg class="page-preview deck-tint" data-light={dark ? undefined : ""} style={{ "--accent-raw": accentOf(deck.value?.theme) }} viewBox={`-12 -12 ${W + 24} ${H + 24}`} aria-hidden="true">
 			<path class="pp-tile" d={d.tile} />
@@ -260,19 +261,10 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const NOTHING = { id: "", from: [] as string[] };
 
 /** One page as the screens draw it, with the theme, the navigation bar and real widgets. */
-export function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
-	const stage = useRef<HTMLDivElement>(null);
-	const [scale, setScale] = useState(0);
+/** The page of a template with something to show in each widget, once what it needs is there. */
+export function useExamples(item: Template, stage: { current: HTMLDivElement | null }) {
 	// The page on screen, and the extensions that show examples on it.
 	const [shown, setShown] = useState(NOTHING);
-	useLayoutEffect(() => {
-		const el = stage.current!;
-		const fit = () => setScale(Math.min(1.1, el.clientWidth / HUB.w, el.clientHeight / HUB.h));
-		fit();
-		const observer = new ResizeObserver(fit);
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, []);
 	useEffect(() => {
 		let gone = false;
 		const show = async (from: string[]) => {
@@ -313,6 +305,22 @@ export function PageStage({ item, pages, caption }: { item: Template; pages: Tem
 			setShown(NOTHING);
 		};
 	}, [item]);
+	const page = useMemo(() => filled(item.page, shown.from), [item, shown]);
+	return { page, ready: shown.id === item.id };
+}
+
+export function PageStage({ item, pages, caption }: { item: Template; pages: Template[]; caption: boolean }) {
+	const stage = useRef<HTMLDivElement>(null);
+	const [scale, setScale] = useState(0);
+	useLayoutEffect(() => {
+		const el = stage.current!;
+		const fit = () => setScale(Math.min(1.1, el.clientWidth / HUB.w, el.clientHeight / HUB.h));
+		fit();
+		const observer = new ResizeObserver(fit);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+	const { page, ready } = useExamples(item, stage);
 	const theme = deck.value?.theme;
 	const nav = navOf({ theme, look: shownLook.value });
 	const bare = nav.bar !== "show";
@@ -320,8 +328,6 @@ export function PageStage({ item, pages, caption }: { item: Template; pages: Tem
 	const at = Math.max(0, pages.indexOf(item));
 	const dotsAt = dotsSide(nav, side);
 	const apart = nav.dots && dotsAt !== side;
-	const ready = shown.id === item.id;
-	const page = useMemo(() => filled(item.page, shown.from), [item, shown]);
 	const invented = ready && (Object.keys(sample.value).length > 0 || tilesOf(page).some((w) => w.example));
 	return (
 		<>
@@ -431,6 +437,7 @@ export function Catalogue({
 	data,
 	start,
 	asProfile,
+	pagesOnly,
 	busy,
 	error,
 	onUse,
@@ -439,6 +446,8 @@ export function Catalogue({
 	start: Mode;
 	/** Pages picked one by one make a profile too. */
 	asProfile?: boolean;
+	/** A monitor takes pages, never a profile. */
+	pagesOnly?: boolean;
 	busy: boolean;
 	error: string;
 	onUse: (templates: Template[], pack?: string, automate?: boolean) => void;
@@ -556,14 +565,16 @@ export function Catalogue({
 	return (
 		<div class={`cat${open ? " open" : ""}${mode === "pages" && picked.length ? " picking" : ""}`} ref={root}>
 			<div class="cat-side" inert={busy}>
-				<div class="segmented cat-modes" role="group" aria-label={t("editor.catalogue")}>
-					{(["profiles", "pages"] as Mode[]).map((m) => (
-						<button type="button" key={m} class={mode === m ? "on" : ""} aria-pressed={mode === m} onClick={() => setMode(m)}>
-							{tabName(m)}
-							<span>{count(m)}</span>
-						</button>
-					))}
-				</div>
+				{!pagesOnly && (
+					<div class="segmented cat-modes" role="group" aria-label={t("editor.catalogue")}>
+						{(["profiles", "pages"] as Mode[]).map((m) => (
+							<button type="button" key={m} class={mode === m ? "on" : ""} aria-pressed={mode === m} onClick={() => setMode(m)}>
+								{tabName(m)}
+								<span>{count(m)}</span>
+							</button>
+						))}
+					</div>
+				)}
 				<input
 					type="search"
 					class="cat-search"
@@ -610,7 +621,7 @@ export function Catalogue({
 					{!rows.length && (
 						<div class="cat-none">
 							<p role="status">{t("editor.nothing_matches_query", { query: query.trim() })}</p>
-							{count(other) > 0 && (
+							{!pagesOnly && count(other) > 0 && (
 								<button
 									type="button"
 									class="btn"
@@ -768,6 +779,7 @@ export async function addFromCatalogue(templates: string[], profile?: { pack?: s
 	const out = await api<Built>("POST", "/api/admin/catalogue/apply", { templates, profile, mode: "build" });
 	if (out.enabled.length) await loadPlugins();
 	mutate((d) => {
+		if (!out.profile && isDesktop(d.pages[pageIndex.value])) return addBlocks(d, out.pages);
 		if (!out.profile) return void d.pages.push(...out.pages);
 		const mine = out.profile;
 		// A page the deck already has, untouched since, serves both profiles.
@@ -844,15 +856,19 @@ export function useAdding(onDone: (out: Built) => void, name?: string) {
 
 export function PagesFromCatalogue({ onClose }: { onClose: () => void }) {
 	const { data, error, retry } = useCatalogue();
+	const onMonitor = isDesktop(currentPage());
 	const adding = useAdding((out) => {
-		pageIndex.value = deck.value!.pages.length - out.pages.length;
-		selectedTile.value = null;
+		if (onMonitor) selectedTile.value = out.pages[0]?.widgets[0]?.id ?? null;
+		else {
+			pageIndex.value = deck.value!.pages.length - out.pages.length;
+			selectedTile.value = null;
+		}
 		onClose();
 		focusOn(() => document.querySelector<HTMLElement>(".pagetab.on"));
 	});
 	return (
 		<Modal title={t("editor.catalogue")} wide class="cat-window" locked={adding.busy} onClose={onClose}>
-			{data ? <Catalogue data={data} start="pages" {...adding} /> : error ? <CatalogueState error={error} retry={retry} /> : <CatalogueGhost />}
+			{data ? <Catalogue data={data} start="pages" pagesOnly={onMonitor} {...adding} /> : error ? <CatalogueState error={error} retry={retry} /> : <CatalogueGhost />}
 		</Modal>
 	);
 }

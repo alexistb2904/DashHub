@@ -8,7 +8,7 @@ import time
 
 from aiohttp import web
 
-from dashhub.api import LYRICS_COLORS, LYRICS_STYLE, Plugin, action, field, player
+from dashhub.api import LYRICS_COLORS, LYRICS_NO_CREDIT, LYRICS_STYLE, Plugin, action, field, player
 
 def make_backend(http, changed):
     if sys.platform == "win32":
@@ -311,7 +311,7 @@ class Media(Plugin):
     widgets = [
         player("media.player", "media.now_playing_any_app", may=["media.toggle", "media.next", "media.prev", "media.seek"],
                keywords=["musique", "music", "lecture", "titre", "morceau", "song", "player", "média", "media", "spotify"]),
-        dict(type="media.lyrics", may=[], label="media.lyrics_text", icon="type", w=6, h=4, lyrics=True, fields=[LYRICS_STYLE, LYRICS_COLORS]),
+        dict(type="media.lyrics", may=[], label="media.lyrics_text", icon="type", w=6, h=4, lyrics=True, fields=[LYRICS_STYLE, LYRICS_COLORS, LYRICS_NO_CREDIT]),
     ]
 
     def wanted(self):

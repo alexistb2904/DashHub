@@ -1,3 +1,4 @@
+import { joined } from "../deck/desktop";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { AiCard, AiGuide } from "./AiGuide";
 import { clockTime, locale, t } from "../core/i18n";
@@ -266,7 +267,7 @@ function PageShot({ page, first, onFirst, onToggle }: { page: Page; first?: bool
 }
 
 function Pages({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) {
-	const pages = deck.value!.pages.filter((x) => x.target !== "streamdeck");
+	const pages = deck.value!.pages.filter((x) => !x.target);
 	const own = pages.filter((x) => p.pages.includes(x.id));
 	const others = pages.filter((x) => !own.includes(x));
 	const opens = own.find((x) => x.id === p.defaultPage) ?? own[0];
@@ -615,7 +616,7 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
 			const query = [editingServer && "deck=server", automate && "automations=1"].filter(Boolean).join("&");
 			const out = await api<{ profile: string; deck: Deck; rev?: string | null }>("POST", `/api/admin/import${query && `?${query}`}`, file);
 			deckRev.value = out.rev ?? null;
-			deck.value = out.deck;
+			deck.value = joined(out.deck);
 			onDone(out.profile);
 		} catch (e) {
 			say((e as Error).message);

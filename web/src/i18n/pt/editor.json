@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Automático tenta primeiro a esquerda, depois a direita, acima e abaixo. Se o lado escolhido não tiver um widget da mesma altura ou largura, vale o Automático.",
   "editor.tile_opacity": "Opacidade",
   "editor.tile_opacity_solid": "Sólido",
+  "editor.tile_opacity_none": "Transparente",
   "editor.tile_corners": "Cantos",
   "editor.style_like_theme": "Como o tema",
   "editor.corners_square": "Quadrados",

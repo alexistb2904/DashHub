@@ -1,9 +1,10 @@
-import { computed, signal } from "@preact/signals";
+import { computed, effect, signal } from "@preact/signals";
 import { locale, t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
-import { api, ask, deck, deckRev, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
+import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
 import { moving, without } from "./drag";
 import { navOf } from "../core/profiles";
+import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../deck/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../deck/layout";
 import { FONT_FILE, FONTS, type Look } from "../core/theme";
 import type { Option } from "./ui";
@@ -25,20 +26,65 @@ export async function fetchShare(slug: string, preview = false): Promise<{ data:
 	return { data: await r.json(), share: Number.isInteger(revision) && revision > 0 ? { slug, revision } : undefined };
 }
 
-export const surface = signal<"screens" | "streamdeck">(new URLSearchParams(location.search).get("surface") === "streamdeck" ? "streamdeck" : "screens");
-export const onSurface = (p: Page) => (surface.value === "streamdeck") === (p.target === "streamdeck");
+export type Surface = "screens" | "streamdeck" | "desktop";
+const askedSurface = new URLSearchParams(location.search).get("surface");
+export const surface = signal<Surface>(askedSurface === "streamdeck" || askedSurface === "desktop" ? askedSurface : "screens");
+export const onSurface = (p: Page) => (p.target ?? "screens") === surface.value;
+export const isKeys = (page?: { target?: string } | null) => page?.target === "streamdeck";
+export const isDesktop = (page?: { target?: string } | null) => page?.target === "desktop";
+
+// ---- The desktop
+
+/** A monitor as the computer has it now. `area` and `work` are in the system's units, `scale` of them in a CSS pixel. */
+export type Monitor = {
+	id: string;
+	name: string;
+	primary: boolean;
+	area: [number, number, number, number];
+	work: [number, number, number, number];
+	scale: number;
+	page: string | null;
+	wallpaper: { position: string; color: string | null; url: string | null; size: [number, number] | null };
+};
+export const monitors = signal<Monitor[]>([]);
+export const deskGrid = () => desktopOptions.value?.grid ?? 0;
+export const workSize = (m: Monitor) => [Math.round(m.work[2] / m.scale), Math.round(m.work[3] / m.scale)] as const;
+const ownOf = (m: Monitor) => ({ id: m.id, name: m.name, w: workSize(m)[0], h: workSize(m)[1] });
+/** The page a monitor shows. The PC knows which one it is when a monitor moved to another port. */
+export const pageOfMonitor = (d: Deck, m: Monitor) => d.pages.find((p) => p.target === "desktop" && p.monitor?.id === m.id) ?? d.pages.find((p) => p.target === "desktop" && p.id === m.page);
+export const monitorOf = (page?: Page) => (page?.target === "desktop" && deck.value ? monitors.value.find((m) => pageOfMonitor(deck.value!, m)?.id === page.id) : undefined);
+
+/** A desktop page as its monitor shows it now. The first change made there keeps those places. */
+function onMonitor<P extends Page>(page: P): P {
+	const m = monitorOf(page);
+	if (!m) return page;
+	const now = fitted(page, ...workSize(m));
+	return now === page && page.monitor!.id === m.id ? page : { ...now, monitor: ownOf(m) };
+}
+
+/** Gives every monitor a page to drop widgets on. Saved with the first change, and never a step to undo. */
+export function seatMonitors() {
+	const d = deck.value;
+	const bare = d ? monitors.value.filter((m) => !pageOfMonitor(d, m)) : [];
+	if (!d || !bare.length) return;
+	const next = { ...d, pages: [...d.pages] };
+	for (const m of bare)
+		next.pages.push({ id: uid(), name: freeName(next, "desktop", (n) => (n === 1 ? m.name : `${m.name} (${n})`), 1), icon: "monitor", cols: 8, rows: 5, target: "desktop", monitor: ownOf(m), widgets: [] });
+	if (known === d) known = next;
+	deck.value = next;
+}
 // A Stream Deck key is one whole button (two grid units), so its widgets move and grow by whole keys.
-export const stepOf = (page?: Page | null) => (page?.target ? 2 : 1);
+export const stepOf = (page?: Page | null) => (isKeys(page) ? 2 : isDesktop(page) ? deskGrid() || 1 : 1);
 // With dials, a Stream Deck page has one more row: its top half is the touch strip, its bottom half holds one item per dial.
 export const gridRows = (grid: { rows: number; dials?: number }) => grid.rows + (grid.dials ? 1 : 0);
-export const dialTop = (page?: Page | null) => (page?.target && deck.value?.streamdeck?.dials ? deck.value.streamdeck.rows * 2 : Infinity);
+export const dialTop = (page?: Page | null) => (isKeys(page) && deck.value?.streamdeck?.dials ? deck.value.streamdeck.rows * 2 : Infinity);
 export const isDial = (w?: { type: string } | null) => w?.type === "dial";
 type Box = { x: number; y: number; w: number; h: number };
 // A box that reaches under the keys lies on the touch strip (half a row, above the dials), and one brought back up is a whole key again.
 export function seat(page: Page, box: Box): Box {
 	const top = dialTop(page),
 		wide = (deck.value?.streamdeck?.dials ?? 0) * 2;
-	if (box.y + box.h <= top) return page.target && box.h % 2 ? { ...box, h: box.h + 1 } : box;
+	if (box.y + box.h <= top) return isKeys(page) && box.h % 2 ? { ...box, h: box.h + 1 } : box;
 	const w = Math.min(box.w, wide);
 	return { x: Math.min(box.x, wide - w), y: top, w, h: 1 };
 }
@@ -46,7 +92,7 @@ export function seat(page: Page, box: Box): Box {
 function seatDials(d: Deck) {
 	const grid = d.streamdeck;
 	for (const p of d.pages) {
-		if (!p.target || !grid) continue;
+		if (!isKeys(p) || !grid) continue;
 		const own = p.widgets.filter(isDial);
 		p.widgets = p.widgets.filter((w) => !isDial(w));
 		for (let x = 0; x < (grid.dials ?? 0) * 2; x += 2)
@@ -54,6 +100,7 @@ function seatDials(d: Deck) {
 	}
 }
 export function keySized(page: Page, box: { w: number; h: number }) {
+	if (isDesktop(page)) return { w: inPixels(box.w), h: inPixels(box.h) };
 	if (!page.target) return box;
 	const whole = (n: number, most: number) => Math.min(Math.max(2, Math.ceil(n / 2) * 2), most * 2);
 	return { w: whole(box.w, page.cols), h: whole(box.h, page.rows) };
@@ -98,7 +145,7 @@ function scheduleSave(wait = 350, force = false) {
 }
 async function send(force: boolean) {
 	try {
-		const out = await api("PUT", editingServer ? "/api/admin/deck?deck=server" : "/api/admin/deck", { ...deck.value, rev: force ? null : deckRev.value });
+		const out = await api("PUT", editingServer ? "/api/admin/deck?deck=server" : "/api/admin/deck", { ...parted(deck.value!), rev: force ? null : deckRev.value });
 		deckRev.value = out.rev ?? null;
 		if (!waiting && queued === 1) {
 			saving.value = "saved";
@@ -158,6 +205,8 @@ export function mutate(change: (draft: Deck) => void, apart = false) {
 	stamp = apart ? 0 : now;
 	future.length = 0;
 	const draft = structuredClone(deck.value);
+	const seen = draft.pages[pageIndex.value];
+	if (isDesktop(seen)) draft.pages[pageIndex.value] = onMonitor(seen);
 	change(draft);
 	seatDials(draft);
 	if (moving.item) Object.assign(draft, without(draft, moving.item));
@@ -239,6 +288,34 @@ export const placeWidget = (id: string, box: Partial<Box>) =>
 		if (w) Object.assign(w, box);
 	});
 
+/** Several widgets of a monitor moved in one step. */
+export const placeWidgets = (boxes: Record<string, Box>) =>
+	mutate((d) => {
+		for (const w of d.pages[pageIndex.value].widgets) if (boxes[w.id]) Object.assign(w, boxes[w.id]);
+	});
+/** Every selected widget of a monitor when there are several. `selected` is the last one taken. */
+export const picked = signal<string[]>([]);
+// An undo or another computer can take some of them away.
+effect(() => {
+	const [d, last, had] = [deck.value, selected.value, picked.peek()];
+	if (!had.length) return;
+	const kept = d && last && had.includes(last) ? had.filter((id) => findWidget(d, id)) : [];
+	if (kept.length !== had.length) picked.value = kept.length > 1 ? kept : [];
+});
+/** The widgets that move together with this one: the selected ones, or those of a ready-made page put on a monitor. */
+export function blockOf(page: Page, w: Widget) {
+	if (!isDesktop(page)) return [w];
+	if (picked.value.includes(w.id)) return page.widgets.filter((x) => picked.value.includes(x.id));
+	return w.group ? page.widgets.filter((x) => x.group === w.group) : [w];
+}
+/** Selects several widgets of a monitor. A ready-made page is taken whole. */
+export function pick(page: Page, ids: string[]) {
+	const groups = new Set(page.widgets.flatMap((w) => (ids.includes(w.id) && w.group) || []));
+	const all = page.widgets.filter((w) => ids.includes(w.id) || groups.has(w.group));
+	picked.value = all.length > 1 ? all.map((w) => w.id) : [];
+	selected.value = ids.filter((id) => all.some((w) => w.id === id)).at(-1) ?? null;
+}
+
 /** Two widgets take each other's place and size. */
 export const swapWidgets = (one: string, other: string) =>
 	arrangePage((page) => {
@@ -272,7 +349,10 @@ export function syncLayout() {
 	say(t("editor.layout_synced"), { label: t("editor.undo"), run: undo });
 }
 
-export const currentPage = () => deck.value?.pages[Math.min(pageIndex.value, (deck.value?.pages.length ?? 1) - 1)];
+export const currentPage = () => {
+	const page = deck.value?.pages[Math.min(pageIndex.value, (deck.value?.pages.length ?? 1) - 1)];
+	return page && onMonitor(page);
+};
 
 export function findWidget(d: Deck, id: string | null): Widget | undefined {
 	for (const p of d.pages) for (const w of tilesOf(p)) if (w.id === id) return w;
@@ -290,6 +370,7 @@ export function stackOf(d: Deck, id: string | null): Widget | undefined {
 const renewed = <T extends Record<string, any>>(w: T): T & { id: string } => ({
 	...w,
 	id: uid(),
+	group: undefined,
 	...(Array.isArray(w.children) && { children: w.children.map((c: Widget) => ({ ...c, id: uid() })) }),
 });
 
@@ -299,7 +380,7 @@ const bare = (w: Record<string, any>) => Object.fromEntries(Object.entries(w).fi
 export function makeStack(id: string) {
 	const page = currentPage();
 	const w = page?.widgets.find((x) => x.id === id);
-	if (!page || page.target || !w || w.type === "stack" || isDial(w)) return;
+	if (!page || isKeys(page) || !w || w.type === "stack" || isDial(w)) return;
 	const stack = { id: uid(), type: "stack", mode: "swipe", x: w.x, y: w.y, w: w.w, h: w.h, children: [bare(w)] } as Widget;
 	mutate((d) => {
 		const widgets = d.pages[pageIndex.value].widgets;
@@ -336,6 +417,14 @@ export function moveInStack(stackId: string, id: string, by: number) {
 	}, true);
 }
 
+/** The widgets a change of look reaches when several are selected: a stack passes it on to the ones it holds. */
+export const pickedTiles = (page: Page): Widget[] =>
+	page.widgets.filter((w) => picked.value.includes(w.id)).flatMap((w) => (w.type === "stack" ? ((w.children ?? []) as Widget[]) : [w]));
+
+export function patchPicked(patch: Record<string, unknown>) {
+	mutate((d) => pickedTiles(d.pages[pageIndex.value]).forEach((w) => Object.assign(w, structuredClone(patch))));
+}
+
 export function patchWidget(id: string, patch: Record<string, unknown>) {
 	mutate((d) => {
 		const w = findWidget(d, id);
@@ -348,6 +437,7 @@ export function overlaps(page: Page, box: { x: number; y: number; w: number; h: 
 }
 
 export function fits(page: Page, box: Box, ignore?: string) {
+	if (isDesktop(page)) return box.x >= 0 && box.y >= 0 && box.w >= LEAST && box.h >= LEAST && box.x + box.w <= page.monitor!.w && box.y + box.h <= page.monitor!.h;
 	const top = dialTop(page);
 	const placed = box.y >= top ? box.y === top && box.h === 1 && box.x + box.w <= deck.value!.streamdeck!.dials! * 2 : box.y + box.h <= Math.min(top, page.rows * 2);
 	return box.x >= 0 && box.y >= 0 && box.w >= 1 && box.h >= 1 && box.x + box.w <= page.cols * 2 && box.y + box.h <= page.rows * 2 && placed && !overlaps(page, box, ignore);
@@ -393,16 +483,28 @@ export function fitAround(page: Page, box: Box, ignore?: string, mid?: { x: numb
 }
 
 function freeSpot(page: Page, w: number, h: number) {
+	if (isDesktop(page)) return freePlace(page.widgets, w, h, page.monitor!.w, page.monitor!.h, deskGrid());
 	const step = stepOf(page);
 	for (let y = page.target && h < 2 ? dialTop(page) : 0; y + h <= page.rows * 2; y += step)
 		for (let x = 0; x + w <= page.cols * 2; x += step) if (fits(page, { x, y, w, h })) return { x, y };
 	return null;
 }
 
+function dropOnDesktop(page: Page, given: Record<string, any> & { w: number; h: number }, at?: Spot) {
+	const { w, h } = page.monitor!;
+	const size = inside({ x: 0, y: 0, w: given.w, h: given.h }, w, h);
+	const box = inside({ ...size, ...(at ?? freeSpot(page, size.w, size.h)) }, w, h);
+	const widget = { ...renewed(structuredClone(given)), ...box } as unknown as Widget;
+	mutate((d) => d.pages[pageIndex.value].widgets.push(widget));
+	selected.value = widget.id;
+}
+
 function drop(given: Record<string, any> & { type: string; w: number; h: number }, at?: Spot) {
 	const page = currentPage();
 	if (!page) return;
-	const base = stamped(page, { ...given, ...keySized(page, given) });
+	const { desk, ...rest } = given;
+	if (isDesktop(page)) return dropOnDesktop(page, { ...rest, ...(desk ?? keySized(page, given)) }, at);
+	const base = stamped(page, { ...rest, ...keySized(page, given) });
 	const shown = pageOn(page);
 	// A screen with places of its own takes the widget where it was dropped, and the page finds it a free spot.
 	const there = at && shown !== page ? fitAround(shown, { x: at.x, y: at.y, w: Math.min(base.w, shown.cols * 2), h: base.h }, undefined, at.mid) : undefined;
@@ -441,11 +543,32 @@ export function newWidget(type: string) {
 	return { type, w: meta.w, h: meta.h, ...defaults, ...extra };
 }
 
+/** Lays ready-made pages on the monitor that is open, each one as a block. */
+export function addBlocks(d: Deck, pages: Page[]) {
+	const { monitor, widgets } = d.pages[pageIndex.value];
+	for (const page of pages) widgets.push(...asBlock(page, widgets, monitor!.w, monitor!.h).map((w) => ({ ...w, group: page.id })));
+}
+
 export function addPreset(widget: Record<string, any>, at?: Spot) {
 	drop(widget as { type: string; w: number; h: number }, at);
 }
 
+function removePicked() {
+	const [ids, last] = [picked.value, selected.value];
+	mutate((d) => d.pages.forEach((p) => (p.widgets = p.widgets.filter((w) => !ids.includes(w.id)))), true);
+	selected.value = null;
+	say(t("desktop.many_deleted", { n: ids.length }), {
+		label: t("editor.undo"),
+		run: () => {
+			if (!undo()) return;
+			picked.value = ids;
+			selected.value = last;
+		},
+	});
+}
+
 export function removeWidget(id: string) {
+	if (picked.value.includes(id)) return removePicked();
 	const dial = deck.value && findWidget(deck.value, id);
 	if (isDial(dial))
 		return mutate(
@@ -474,6 +597,16 @@ export function duplicateWidget(id: string) {
 	const page = currentPage();
 	const source = page?.widgets.find((w) => w.id === id);
 	if (!page || !source || isDial(source)) return;
+	if (picked.value.includes(id)) {
+		const block = blockOf(page, source);
+		const all = around(block);
+		const to = freeSpot(page, all.w, all.h)!;
+		const copies = block.map((w) => ({ ...renewed(structuredClone(w)), ...inside({ ...w, x: w.x + to.x - all.x, y: w.y + to.y - all.y }, page.monitor!.w, page.monitor!.h) }));
+		mutate((d) => d.pages[pageIndex.value].widgets.push(...copies));
+		picked.value = copies.map((w) => w.id);
+		selected.value = copies[copies.length - 1].id;
+		return;
+	}
 	const spot = freeSpot(page, source.w, source.h);
 	if (!spot) return say(t("editor.not_enough_room_for_a_copy"));
 	const copy = { ...renewed(structuredClone(source)), ...spot };
@@ -485,11 +618,17 @@ export const copied = signal<Widget | null>(null);
 // A page menu carries the order of the page row it was opened from, so Move left and Move right follow what the row shows.
 export const menu = signal<{ x: number; y: number; id?: string; page?: number; order?: number[] } | null>(null);
 
+/** A widget that leaves its page, at the size it has there and in the grid's units. */
+export function sized(id: string, source: Widget): Widget {
+	const { w, h } = stackOf(deck.value!, id) ?? source;
+	const pixels = deck.value!.pages.some((p) => isDesktop(p) && tilesOf(p).some((x) => x.id === id));
+	return pixels ? { ...source, w: inUnits(w), h: inUnits(h), desk: { w, h } } : { ...source, w, h };
+}
+
 export function copyWidget(id: string) {
 	const source = deck.value && findWidget(deck.value, id);
 	if (!source || isDial(source)) return;
-	const stack = stackOf(deck.value!, id);
-	copied.value = structuredClone(stack ? { ...source, w: stack.w, h: stack.h } : source);
+	copied.value = structuredClone(sized(id, source));
 	say(t("editor.widget_copied"));
 }
 
@@ -501,10 +640,11 @@ export function moveWidget(id: string, to: number) {
 	const target = deck.value?.pages[to];
 	const source = deck.value && findWidget(deck.value, id);
 	if (!target || !source || isDial(source) || target.widgets.includes(source)) return;
-	const spot = freeSpot(target, source.w, source.h);
+	const room = target.monitor && inside(source, target.monitor.w, target.monitor.h);
+	const spot = freeSpot(target, room?.w ?? source.w, room?.h ?? source.h);
 	if (!spot) return say(t("editor.that_page_is_full"));
 	const from = deck.value?.pages.find((p) => p.widgets.includes(source));
-	const moved = stamped(target, { ...structuredClone(source), ...spot }, from);
+	const moved = stamped(target, { ...structuredClone(source), ...room, ...spot }, from);
 	mutate((d) => {
 		d.pages.forEach((p) => (p.widgets = p.widgets.filter((w) => w.id !== id)));
 		d.pages[to].widgets.push(moved);
@@ -514,7 +654,7 @@ export function moveWidget(id: string, to: number) {
 }
 
 function freeName(d: Deck, kind: string | undefined, name: (n: number) => string, from: number) {
-	const taken = new Set(d.pages.filter((p) => !p.target === !kind).map((p) => p.name));
+	const taken = new Set(d.pages.filter((p) => p.target === kind).map((p) => p.name));
 	let n = from;
 	while (taken.has(name(n))) n++;
 	return name(n);
@@ -528,7 +668,7 @@ export function addPage(template?: Page, profile?: string) {
 	const fallback = home?.pages.some((id) => deck.value?.pages.some((x) => x.id === id)) ? home : undefined;
 	mutate((d) => {
 		const kind = template ? template.target : keys ? "streamdeck" : undefined;
-		const count = d.pages.filter((p) => !p.target === !kind).length;
+		const count = d.pages.filter((p) => p.target === kind).length;
 		const name = template ? freeName(d, kind, (n) => (n === 1 ? template.name : `${template.name} (${n})`), 1) : freeName(d, kind, (n) => t("editor.page_n", { n }), count + 1);
 		d.pages.push(
 			template
@@ -563,13 +703,13 @@ export function duplicatePage(index: number) {
 
 export function removePage(index: number) {
 	const gone = deck.value?.pages[index];
-	if (!gone) return;
+	if (!gone || monitorOf(gone)) return;
 	const kind = gone.target;
 	// The screens always keep one page. A Stream Deck can lose its last one: that takes DashHub off its keys.
 	if (!kind && deck.value!.pages.filter((p) => !p.target).length < 2) return say(t("editor.you_need_to_keep_at_least"));
 	mutate((d) => {
 		d.pages.splice(index, 1);
-		if (kind && !d.pages.some((p) => p.target)) delete d.streamdeck;
+		if (kind === "streamdeck" && !d.pages.some(isKeys)) delete d.streamdeck;
 	});
 	const left = deck.value!.pages;
 	let next = -1;
@@ -614,7 +754,7 @@ export const machineList = (machines: string[]) => new Intl.ListFormat(locale(),
 // extension, else the first machine that shares it.
 function stamped<T extends Record<string, any> & { type: string }>(page: Page, w: T, from?: Page): T {
 	const pid = extensionOf(w);
-	const machines = page.target ? null : relayedMachines(pid);
+	const machines = isKeys(page) ? null : relayedMachines(pid);
 	if (!machines?.length) return w;
 	const sibling = page.widgets.find((o) => o.id !== w.id && extensionOf(o) === pid);
 	if (sibling) return { ...w, machine: sibling.machine };

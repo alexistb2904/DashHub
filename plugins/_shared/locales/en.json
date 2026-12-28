@@ -23,6 +23,7 @@
   "shared.lyrics_pop": "Pop: one big line, words pop in as they are sung",
   "shared.lyrics_dynamic": "Dynamic: layered typography that moves with the music",
   "shared.lyrics_colors": "Show colors behind the lyrics",
+  "shared.lyrics_hide_credit": "Hide the source of the lyrics",
   "shared.player_pause": "Pause",
   "shared.player_position": "Position in the track",
   "shared.lyrics_looking": "Looking for lyrics…",

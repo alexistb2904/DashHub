@@ -5,7 +5,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { PHOTO_DIM } from "../core/registry";
 import { asLook, LOOK_BYTES, type Theme } from "../core/theme";
-import { accentOf, actionMeta, api, appearance, deck, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver, type Side } from "../core/store";
+import { accentOf, actionMeta, api, appearance, deck, desktopOptions, editingServer, hosting, linkInfo, plugins, state, systemAccent, type Idle, type Saver, type Side } from "../core/store";
 import { OVERLAYS, SAVERS } from "../deck/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../deck/Link";
 import { SaverFace, saverLabel } from "../deck/Saver";
@@ -14,6 +14,7 @@ import { ApiLimits } from "./Apis";
 import { AssistantSettings } from "./AssistantSettings";
 import { CheckSpeed, Devices, General } from "./Connection";
 import { CompanionApps } from "./CompanionApps";
+import { DesktopSettings } from "./Desktop";
 import { Hosting, hostingTab } from "./Hosting";
 import { LAST_EXTENSION, ManageSounds, QuickSettings } from "./Extensions";
 import { editorPlugins } from "./catalog";
@@ -40,6 +41,7 @@ const TABS = [
 	{ id: "assistant", icon: "sparkle", label: "assistant.title", part: "settings.nav_advanced" },
 	{ id: "hosting", icon: "cloud", label: "hosting.tab_linked", part: "settings.nav_advanced" },
 	{ id: "performance", icon: "speed", label: "settings.performance", part: "settings.nav_advanced" },
+	{ id: "desktop", icon: "computer", label: "desktop.widgets", part: "settings.nav_advanced" },
 	{ id: "vision", icon: "eye", label: "vision.title", part: "settings.nav_advanced" },
 	{ id: "updates", icon: "download", label: "updates.title", part: "settings.nav_about" },
 	{ id: "suggest", icon: "send", label: "settings.suggest", part: "settings.nav_about" },
@@ -49,6 +51,7 @@ type Tab = (typeof TABS)[number]["id"];
 const DECK_TABS: Tab[] = ["appearance", "sounds", "performance"];
 const NO_SAVE_TABS: Tab[] = ["tutorials", "suggest", "help"];
 const onServer = () => hosting.value === "server";
+const shownTabs = () => TABS.filter((x) => (x.id !== "vision" || !onServer()) && (x.id !== "desktop" || desktopOptions.value));
 const labelOf = (s: (typeof TABS)[number]) => t(s.id === "hosting" ? hostingTab() : s.label);
 
 // Every setting the search can land on: its tab, the id of its row and its label. Its other names live in settings.kw_<id>.
@@ -97,6 +100,10 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 	["assistant", "assistant-dictation", "assistant.dictation"],
 	["performance", "speed", "setup.check_speed"],
 	["performance", "limits", "settings.api_limits"],
+	["desktop", "desktop-on", "desktop.show"],
+	["desktop", "desktop-accent", "desktop.accent"],
+	["desktop", "desktop-grid", "desktop.grid"],
+	["desktop", "desktop-speed", "desktop.performance_open"],
 	["vision", "vision", "vision.title"],
 	["updates", "updates", "updates.title"],
 	["suggest", "suggest", "updates.suggest_label"],
@@ -110,8 +117,8 @@ const INDEX: [tab: Tab, id: string, label: string][] = [
 export type SettingEntry = { id: string; name: string; where: string; icon: string; text: string; tab?: Tab; plugin?: string; field?: string; off?: boolean };
 
 export function settingEntries(mac: boolean): SettingEntry[] {
-	const tabs = onServer() ? TABS.filter((x) => x.id !== "vision") : TABS;
-	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && !(onServer() && (at === "vision" || id === "android-debug" || id === "connect" || id === "old-tablets" || id === "setup-again"))).map(
+	const tabs = shownTabs();
+	const rows = INDEX.filter(([at, id]) => (id !== "macos" || mac) && (at !== "desktop" || desktopOptions.value) && !(onServer() && (at === "vision" || id === "android-debug" || id === "connect" || id === "old-tablets" || id === "setup-again"))).map(
 		([at, id, label]): SettingEntry => {
 			const tab = TABS.find((x) => x.id === at)!,
 				name = t(label),
@@ -817,7 +824,7 @@ function SettingsBody() {
 		setTarget(r.id || null);
 	};
 	const current = TABS.find((x) => x.id === tab)!;
-	const tabs = onServer() ? TABS.filter((x) => x.id !== "vision") : TABS;
+	const tabs = shownTabs();
 	const sv = onServer() ? "_server" : "";
 	const at = tabs.findIndex((x) => x.id === tab);
 	const opens = (i: number) => tabs[i].part !== tabs[i - 1]?.part;
@@ -943,6 +950,8 @@ function SettingsBody() {
 							<Hosting onScreens={(to) => setTab(to ?? "devices")} />
 						) : tab === "performance" ? (
 							<Performance />
+						) : tab === "desktop" ? (
+							<DesktopSettings />
 						) : tab === "vision" ? (
 							<Vision />
 						) : tab === "updates" ? (

@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Автоматично: спершу ліворуч, потім праворуч, зверху й знизу. Якщо на вибраному боці немає віджета тієї ж висоти чи ширини, вибір робиться автоматично.",
   "editor.tile_opacity": "Прозорість",
   "editor.tile_opacity_solid": "Суцільний",
+  "editor.tile_opacity_none": "Прозорий",
   "editor.tile_corners": "Кути",
   "editor.style_like_theme": "Як у темі",
   "editor.corners_square": "Прямі",

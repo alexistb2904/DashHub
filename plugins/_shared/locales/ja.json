@@ -23,6 +23,7 @@
   "shared.lyrics_pop": "ポップ: 大きな 1 行に、歌われる単語が飛び出す",
   "shared.lyrics_dynamic": "ダイナミック: 音楽に合わせて動く重なり合う文字",
   "shared.lyrics_colors": "歌詞の背景に色を表示",
+  "shared.lyrics_hide_credit": "歌詞の提供元を隠す",
   "shared.player_pause": "一時停止",
   "shared.player_position": "トラックの再生位置",
   "shared.lyrics_looking": "歌詞を探しています…",

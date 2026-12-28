@@ -8,7 +8,7 @@ import { tileStyle } from "../deck/Deck";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
 import { alphabetical, bySection } from "./groups";
-import { addPreset, carried, currentPage, dialog, fits, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
+import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
 import { useExtensionMenu } from "./ExtensionMenu";
 import { fuzzy } from "./search";
 import { ShelfRefresh } from "./Shelf";
@@ -322,7 +322,7 @@ export function Library() {
 	const timer = useRef(0);
 	const dragged = useRef(false);
 
-	const keys = surface.value === "streamdeck" && !!currentPage()?.target;
+	const keys = surface.value === "streamdeck" && isKeys(currentPage());
 	const shopping = shop && !keys;
 	const q = query.trim().toLowerCase();
 	const byKey = new Map(categories.flatMap((c) => c.items.flatMap((i) => [i.key, ...(i.aliases ?? []).map((a) => a.key)].map((key) => [key, i] as const))));
@@ -360,7 +360,7 @@ export function Library() {
 		if (i.key === CODE) return void (pasteCode.value = { spot: at });
 		const page = currentPage();
 		const plugin = plugins.value.find((p) => p.id === i.owner);
-		if (plugin && page && (!at || fits(pageOn(page), { ...at, w: i.base.w, h: i.base.h })) && (!plugin.enabled || missingFields(plugin, i.base.type).length)) {
+		if (plugin && page && (!at || fits(pageOn(page), { ...at, ...keySized(page, i.base) })) && (!plugin.enabled || missingFields(plugin, i.base.type).length)) {
 			clearTimeout(timer.current);
 			setPeek(null);
 			setSetup({ id: plugin.id, item: i, at });

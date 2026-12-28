@@ -5,7 +5,7 @@ import { Icon } from "../core/icons";
 import { allWidgets, widgetFor } from "../core/registry";
 import { actionMeta, api, deck, enabledPlugins, say, type Action, type Widget } from "../core/store";
 import { actionLabels } from "./catalog";
-import { addPreset, copyWidget, currentPage, dialog, fetchShare, findWidget, isDial, mutate, spotUnder, stackOf, uid, type ShareOrigin, type Spot } from "./model";
+import { addPreset, copyWidget, currentPage, dialog, fetchShare, findWidget, isDial, mutate, sized, spotUnder, uid, type ShareOrigin, type Spot } from "./model";
 import { blockedBy, ORIGIN } from "../widgets/core";
 import { keptAnswers, neededBy, newlyShared, readManifest, sharedPaths } from "../widgets/htmlManifest";
 import { Preview } from "./Code";
@@ -51,10 +51,10 @@ async function writeClipboard(text: string) {
 export async function copyWidgetCode(id: string, name: string) {
 	const source = deck.value && findWidget(deck.value, id);
 	if (!source || isDial(source)) return;
-	const stack = stackOf(deck.value!, id);
+	const { desk: _, ...widget } = sized(id, source);
 	copyWidget(id);
 	try {
-		const code = await api("POST", "/api/admin/widget-code/export", { widget: stack ? { ...source, w: stack.w, h: stack.h } : source, name });
+		const code = await api("POST", "/api/admin/widget-code/export", { widget, name });
 		say(t((await writeClipboard(JSON.stringify(code, null, 2))) ? "editor.widget_code_copied" : "editor.widget_code_copy_failed"));
 	} catch (e) {
 		say((e as Error).message);

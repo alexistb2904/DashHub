@@ -139,6 +139,7 @@ const GLYPHS: Record<string, string> = {
 	soundboard: "megaphone",
 	streamerbot: "bot",
 	voicemeeter: "sliders",
+	wallpaperengine: "palette",
 	weather: "cloud-sun",
 	websites: "globe",
 	wled: "palette",

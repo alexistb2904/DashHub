@@ -710,7 +710,12 @@ dependencies = [
 name = "dashhub"
 version = "0.5.4"
 dependencies = [
+ "block2",
+ "gtk",
  "libc",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "serde_json",
  "tauri",
  "tauri-build",
@@ -719,6 +724,9 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "webview2-com",
+ "windows-core",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

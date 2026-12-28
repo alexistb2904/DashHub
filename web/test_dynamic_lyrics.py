@@ -186,6 +186,17 @@ def run():
                 page.keyboard.press("Escape")
                 page.locator(".sheet.show").wait_for(state="hidden")
 
+                for style in ("dynamic", "fill"):
+                    page.evaluate("""style => {
+                        const { html, openSheet, widgetFor } = window.DashHub;
+                        const Lyrics = widgetFor("media.lyrics");
+                        openSheet(({ w }) => html`<${Lyrics} w=${w} />`, { w: { type: "media.lyrics", style, hideCredit: true } });
+                    }""", style)
+                    page.locator(".sheet.show .dy-main .dy-label" if style == "dynamic" else ".sheet.show .ly.s-fill p").first.wait_for()
+                    assert page.locator(".sheet.show .ly-credit").count() == 0, f"{style}: the source is still there"
+                    page.keyboard.press("Escape")
+                    page.locator(".sheet.show").wait_for(state="hidden")
+
                 # A badge or tabs that an extension adds to the full-screen player leave the lyrics their half.
                 for kind in ("spotify", "deezer", "applemusic"):
                     page.evaluate("""kind => {

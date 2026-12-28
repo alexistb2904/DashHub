@@ -69,7 +69,7 @@ function choicesFor(source: Source | null): DeckSummary {
 	const here = editingServer ? "server" : "pc";
 	const summary = source && source !== here ? linkInfo.value?.decks?.[source] : null;
 	if (summary) return summary;
-	return { pages: (live?.pages ?? []).filter((p) => p.target !== "streamdeck"), profiles: live?.profiles ?? [] };
+	return { pages: (live?.pages ?? []).filter((p) => !p.target), profiles: live?.profiles ?? [] };
 }
 
 export function showSummary(show = "", device?: string) {

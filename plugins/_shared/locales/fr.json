@@ -23,6 +23,7 @@
   "shared.lyrics_pop": "Pop : une seule ligne en grand, les mots surgissent quand ils sont chantés",
   "shared.lyrics_dynamic": "Dynamique : composition typographique qui évolue avec la musique",
   "shared.lyrics_colors": "Afficher des couleurs derrière les paroles",
+  "shared.lyrics_hide_credit": "Masquer la source des paroles",
   "shared.player_pause": "Pause",
   "shared.player_position": "Position dans le titre",
   "shared.lyrics_looking": "Recherche des paroles…",

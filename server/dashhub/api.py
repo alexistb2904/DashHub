@@ -35,6 +35,7 @@ def field(key, label, kind="text", default=None, choices=None, help=None, **extr
 LYRICS_STYLE = field("style", "shared.lyrics_animation", kind="variant", default="fill", choices=[
     ["fill", "shared.lyrics_fill"], ["glow", "shared.lyrics_glow"], ["karaoke", "shared.lyrics_karaoke"],
     ["pop", "shared.lyrics_pop"], ["dynamic", "shared.lyrics_dynamic"]])
+LYRICS_NO_CREDIT = field("hideCredit", "shared.lyrics_hide_credit", kind="bool", default=False)
 LYRICS_COLORS = field("lyricsColors", "shared.lyrics_colors", kind="bool", default=True, when="style=dynamic")
 
 
@@ -57,6 +58,7 @@ def player(type, label, icon="music", fields=(), may=(), designs=None, keywords=
         field("expand", "shared.player_expand", kind="bool", default=True),
         LYRICS_STYLE,
         LYRICS_COLORS,
+        LYRICS_NO_CREDIT,
     ])
 
 
@@ -196,6 +198,10 @@ class Plugin:
 
     async def play_sound(self, speaker, url):
         raise NotImplementedError
+
+    async def wallpapers(self, monitors):
+        """What this extension draws over the system's wallpaper: {monitor id: {"path": picture, "position": "fill" or "span"}}."""
+        return {}
 
 
     @functools.cached_property

@@ -61,6 +61,7 @@ CPU and GPU temperatures and fan speeds are read from the System Management Cont
 ## Not available on macOS
 
 - SteelSeries Sonar and Voicemeeter: both are Windows-only programs with Windows-only APIs. The Linux Arctis mixer is also left out.
+- Wallpaper Engine: it does not exist on macOS, so the extension does not load there.
 - **Keep a window on top**: macOS doesn't let an app keep another app's window on top.
 - Per-app volume: macOS has no per-app volume API. It needs either Core Audio process taps (macOS 14.2 and later), which means a dedicated audio engine with device switching and safe restoration, or a virtual audio driver. Both are large projects; neither is started, and none should ship without an explicit opt-in and real-device testing. FineTune (process taps) and Background Music (driver) are reference designs, not dependencies.
 - Claude account usage when the credentials live only in the Keychain: DashHub does not read the Keychain.

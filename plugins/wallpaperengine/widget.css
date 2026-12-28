@@ -1,0 +1,119 @@
+.wpe-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.wpe-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.wpe-sheet .wpe-grid {
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  padding: 3px;
+}
+
+.wpe-pic.key,
+.wpe-current.key {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--raise);
+}
+
+.wpe-pic.key {
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+.wpe-current.key {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.wpe-pic img,
+.wpe-current img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wpe-pic > .icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--text-2);
+}
+
+.wpe-shade {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 8px 7px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.8));
+}
+
+.wpe-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #fff;
+  font-size: calc(12px * var(--ts, 1));
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.wpe-current .wpe-shade {
+  padding: 40px 14px 11px;
+}
+
+.wpe-current .wpe-name {
+  font-size: calc(15px * var(--ts, 1));
+}
+
+@container (max-width: 150px) {
+  .wpe-current .wpe-shade {
+    padding: 24px 8px 7px;
+  }
+
+  .wpe-current .wpe-name {
+    -webkit-line-clamp: 1;
+    font-size: calc(12px * var(--ts, 1));
+  }
+}
+
+.wpe-pic.on {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.wpe-on {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}

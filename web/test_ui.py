@@ -27,7 +27,7 @@ def free_port():
 VERSION = json.loads((ROOT / "desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"]
 
 
-def start(data, port, *, companion_lan=False):
+def start(data, port, *, companion_lan=False, desktop=False):
     every = sorted(p.name for p in (ROOT / "plugins").iterdir() if (p / "plugin.py").exists() and not p.name.startswith("_"))
     (data / "settings.json").write_text(json.dumps({"port": port, "language": "en", "onboarded": True, "autostart": False, "opted": every, "seen_version": VERSION}))
     code = """
@@ -70,11 +70,26 @@ if '--companion-lan-fixture' in sys.argv:
         return app
     dashweb.make_app = app_with_phone
     device_names._reverse_name = lambda ip: 'workshop.local' if ip == '192.168.10.43' else ''
+if '--desktop-fixture' in sys.argv:
+    from types import SimpleNamespace
+    from dashhub import desktop, web as dashweb
+
+    async def monitors():
+        return [{"id": f"m{n}", "name": name, "primary": n == 1, "area": [n * 1920, 0, 1920, 1080], "work": [n * 1920, 0, 1920, 1032], "scale": 1,
+                 "wallpaper": {"path": None, "position": "fill", "color": "#203040"}} for n, name in enumerate(("Left", "Right"))]
+
+    desktop.system = lambda: SimpleNamespace(monitors=monitors, problem=lambda: None, FULL_SCREEN=True)
+    make_plain = dashweb.make_app
+    def app_with_desktop(*args, **kwargs):
+        app = make_plain(*args, **kwargs)
+        app["desktop"] = app["host"].desktop = desktop.Desktop(app["host"])
+        return app
+    dashweb.make_app = app_with_desktop
 runpy.run_module('dashhub', run_name='__main__')
 """
     # A file, not a pipe: nobody reads a pipe during the test, and a full one freezes the server.
     log = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
-    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-lan-fixture"] if companion_lan else [])], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    server = subprocess.Popen([sys.executable, "-c", code, "--data", str(data), *(["--companion-lan-fixture"] if companion_lan else []), *(["--desktop-fixture"] if desktop else [])], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for _ in range(60):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=1).close()
@@ -1017,6 +1032,7 @@ def main():
                 if sys.platform == "darwin":
                     page.goto(f"{base}/setup")
                     page.get_by_role("button", name="Get started", exact=True).click()
+                    page.get_by_role("button", name="Continue", exact=True).click()
                     page.locator(".su-styles .su-key", has_text="Complete").click()
                     page.get_by_role("button", name="Continue", exact=True).click()
                     page.get_by_role("heading", name="Pick your theme", exact=True).wait_for()

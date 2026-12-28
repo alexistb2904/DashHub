@@ -306,5 +306,10 @@
   "settings.about_assistant": "按你的要求创建和更改页面、自动化和配置文件的 AI。点击编辑器中的 AI 按钮即可打开。",
   "settings.kw_assistant_provider": "ai 人工智能 chatgpt openai openrouter ollama lm studio 本地 模型 大模型 llm 密钥",
   "settings.kw_assistant_may": "ai 权限 允许 访问 安全",
-  "settings.kw_assistant_dictation": "语音 说话 听写 语音输入 麦克风 nemotron whisper"
+  "settings.kw_assistant_dictation": "语音 说话 听写 语音输入 麦克风 nemotron whisper",
+  "settings.about_desktop": "你的小组件显示在这台电脑的桌面上，位于壁纸之上、窗口之后。",
+  "settings.kw_desktop_on": "壁纸 小组件 背景 rainmeter 显示器 启用",
+  "settings.kw_desktop_accent": "颜色 主题 色调 同步",
+  "settings.kw_desktop_grid": "对齐 吸附 大小 间距",
+  "settings.kw_desktop_speed": "刷新 频率 fps 电池 处理器 内存 分辨率 游戏"
 }

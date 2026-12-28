@@ -164,6 +164,7 @@ export function tileStyle(widget: Widget) {
 	const scale = TEXT_SIZES[w.textSize] ?? 1;
 	const clear = w.type === "html" && !!w.transparent;
 	const photo = !clear && w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
+	const own = parseFloat(w.opacity);
 	const { background, ...inks } = ink(clear ? undefined : w.bg) as Record<string, string>;
 	return {
 		...inks,
@@ -173,7 +174,8 @@ export function tileStyle(widget: Widget) {
 		...(plainColor(w.iconColor) ? { "--icon": w.iconColor } : {}),
 		...(scale !== 1 ? { "--ts": scale } : {}),
 		// A colour of its own often is an alert: it stays visible under a theme without tiles.
-		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
+		...(own >= 0 ? { "--tile-alpha": Math.min(1, own) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
+		...(own === 0 || background === "transparent" ? { "--blur": "none" } : {}),
 		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
 		...(clear ? { background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" } : {}),
 	};
@@ -227,7 +229,7 @@ const WHY: Record<string, [string, string]> = {
 	update: ["hub.ext_update_on_server", "download"],
 };
 
-export function Tile({ w, box, machine }: { w: Widget; box?: Box; machine?: string }) {
+export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: string; at?: Record<string, string> }) {
 	const Component = widgetFor(w.type);
 	const shown = isShown(w);
 	const pid = plugin(w.type),
@@ -250,7 +252,7 @@ export function Tile({ w, box, machine }: { w: Widget; box?: Box; machine?: stri
 			data-id={w.id}
 			data-nofit={w.textFit === false ? "" : undefined}
 			inert={!shown}
-			style={{ ...place(box ?? w), ...tileStyle(w) }}>
+			style={{ ...(at ?? place(box ?? w)), ...tileStyle(w) }}>
 			{away?.kind === "server" && (
 				<span class="tile-from" title={why!}>
 					{t("hosting.short_server")}
@@ -334,12 +336,12 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 	);
 }
 
-export function useTheme(d: DeckConfig | null, accent?: string) {
+export function useTheme(d: DeckConfig | null, accent?: string, fixed?: string) {
 	const tint = editing.value ? null : (ambient.value ?? autoAccent.value);
 	const screens = (editing.value ? undefined : lookOverride.value?.accent) ?? accentOf(d?.theme);
 	useEffect(() => {
-		if (d) applyAccent(tint ?? accent ?? screens);
-	}, [screens, tint, accent]);
+		if (d) applyAccent(fixed || (tint ?? accent ?? screens));
+	}, [screens, tint, accent, fixed]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {
@@ -582,7 +584,7 @@ function useFollow() {
 	}, [every]);
 }
 
-function SheetLayer() {
+export function SheetLayer() {
 	const current = sheet.value;
 	const last = useRef(current);
 	const box = useRef<HTMLDivElement>(null);

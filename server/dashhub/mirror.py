@@ -204,9 +204,15 @@ class Mirror:
     def shows(self, plugin):
         return self.on and (plugin.id in self.enabled or plugin.id in self.offers)
 
+    @staticmethod
+    def _acting():
+        # A widget on this PC's desktop is this PC itself, which the server knows without a name.
+        device = devices.acting.get()
+        return None if device == devices.DESKTOP else device
+
     async def forward(self, actions):
         try:
-            answer = await self.client.request({"t": "press", "actions": actions, "device": devices.acting.get(), "via": devices.asked.get()}, REQUEST_SECONDS)
+            answer = await self.client.request({"t": "press", "actions": actions, "device": self._acting(), "via": devices.asked.get()}, REQUEST_SECONDS)
         except (ConnectionError, asyncio.TimeoutError, TimeoutError):
             return {"client": [], "errors": [i18n.t("core.server_no_answer")]}
         if answer.get("refused"):
@@ -216,7 +222,7 @@ class Mirror:
 
     async def control(self, widget, value):
         try:
-            answer = await self.client.request({"t": "control", "widget": widget, "value": value, "device": devices.acting.get(),
+            answer = await self.client.request({"t": "control", "widget": widget, "value": value, "device": self._acting(),
                                                 "via": devices.asked.get()}, REQUEST_SECONDS)
         except (ConnectionError, asyncio.TimeoutError, TimeoutError):
             raise RuntimeError(i18n.t("core.server_no_answer")) from None

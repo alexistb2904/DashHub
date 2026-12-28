@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Автоматически: сначала слева, затем справа, сверху и снизу. Если на выбранной стороне нет виджета той же высоты или ширины, выбор делается автоматически.",
   "editor.tile_opacity": "Прозрачность",
   "editor.tile_opacity_solid": "Сплошной",
+  "editor.tile_opacity_none": "Прозрачный",
   "editor.tile_corners": "Углы",
   "editor.style_like_theme": "Как в теме",
   "editor.corners_square": "Прямые",

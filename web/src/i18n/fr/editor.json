@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Automatique essaie d'abord la gauche, puis la droite, le dessus et le dessous. Si le côté choisi n'a pas de widget de même hauteur ou largeur, le choix automatique s'applique.",
   "editor.tile_opacity": "Opacité",
   "editor.tile_opacity_solid": "Opaque",
+  "editor.tile_opacity_none": "Transparent",
   "editor.tile_corners": "Angles",
   "editor.style_like_theme": "Comme le thème",
   "editor.corners_square": "Carrés",

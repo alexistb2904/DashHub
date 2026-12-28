@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "自動では左、右、上、下の順に探します。選んだ側に高さや幅が同じウィジェットがない場合は自動になります。",
   "editor.tile_opacity": "不透明度",
   "editor.tile_opacity_solid": "不透明",
+  "editor.tile_opacity_none": "透明",
   "editor.tile_corners": "角",
   "editor.style_like_theme": "テーマに合わせる",
   "editor.corners_square": "四角",

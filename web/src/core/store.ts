@@ -1,3 +1,4 @@
+import { joined, type OwnMonitor } from "../deck/desktop";
 import type { Layout as Places } from "../deck/layout";
 import { computed, effect, signal, type Signal } from "@preact/signals";
 import type { ComponentType } from "preact";
@@ -27,7 +28,7 @@ export type Rule = {
 	confirm?: "none" | "tap";
 };
 export type Widget = { id: string; type: string; x: number; y: number; w: number; h: number; machine?: string; [key: string]: any };
-export type Page = { id: string; name: string; icon: string; cols: number; rows: number; view?: number; widgets: Widget[]; requires?: string; target?: "streamdeck"; machine?: string; layouts?: Record<string, Places> };
+export type Page = { id: string; name: string; icon: string; cols: number; rows: number; view?: number; widgets: Widget[]; requires?: string; target?: "streamdeck" | "desktop"; machine?: string; layouts?: Record<string, Places>; /** On the desktop: the monitor the page was laid out on, and the picture its preview shows. */ monitor?: OwnMonitor; image?: string };
 export type Sequence = { id: string; name: string; actions: Action[] };
 export type ApiSource = {
 	id: string;
@@ -66,6 +67,7 @@ export type Deck = {
 	machine?: MachineInfo;
 	/** What this screen is called in the layouts of the pages. */
 	layout_key?: string;
+	desktop?: { pages: Page[] };
 	streamdeck?: { model: string; cols: number; rows: number; dials?: number; brightness: number };
 };
 export type Saver = "dim" | "clock" | "photos" | "page" | "black";
@@ -288,10 +290,13 @@ export const profileBy = computed(() => {
 	return shown && (shown === choice.automatic || shown === choice.active) ? choice.by : undefined;
 });
 export const enabledPlugins = computed(() => new Set(plugins.value.filter((p) => p.enabled).map((p) => p.id)));
+/** With the pages of the desktop, which `pages` only holds in the editor. */
+export const everyPage = () => [...(deck.value?.pages ?? []), ...(deck.value?.desktop?.pages ?? [])];
 export const shownPages = computed(() => {
 	const d = deck.value;
 	if (!d) return [];
 	if (editing.value) return d.pages;
+	if (desktopPage) return d.desktop?.pages.filter((p) => p.id === desktopPage) ?? [];
 	const enabled = enabledPlugins.value;
 	const screens = d.pages.filter((p) => !p.target);
 	const pages = screens.filter((p) => !p.requires || enabled.has(p.requires));
@@ -343,6 +348,30 @@ export const linkInfo = signal<LinkInfo | null>(null);
 export const deckRev: { value: string | null; busy: boolean } = { value: null, busy: false };
 export const editingServer = typeof location !== "undefined" && new URLSearchParams(location.search).get("deck") === "server";
 /** The tutorial: the editor runs on made-up pages that never leave this window. */
+/** The page of the desktop this window shows, in the windows the desktop app puts over the wallpaper. */
+export const desktopPage = typeof location !== "undefined" && location.pathname === "/desktop" ? new URLSearchParams(location.search).get("page") : null;
+/** A click never gives a desktop window the keyboard: it is asked for when there is something to type in. */
+const LIVE_AFTER_TOUCH = 3000;
+let touchedAt = -LIVE_AFTER_TOUCH;
+if (desktopPage) addEventListener("pointerdown", () => (touchedAt = performance.now()), true);
+export const askKeyboard = () => {
+	if (desktopPage) void api("POST", "/api/desktop/keyboard", { page: desktopPage }).catch(() => {});
+};
+/** `grid` in pixels, `rate` in milliseconds between two updates, `fps` for what widgets draw themselves. 0 is no grid and no limit. */
+export type DesktopOptions = {
+	on: boolean;
+	grid: number;
+	accent: string;
+	rate: number;
+	fps: number;
+	motion: boolean;
+	pictures: "sharp" | "light";
+	game: boolean;
+};
+/** null where there is no desktop to offer: only the desktop app has one, and only for pages of its own computer. */
+export const desktopOptions = signal<DesktopOptions | null>(null);
+/** Goes up when the monitors or the desktop windows change. */
+export const desktopChanged = signal(0);
 export const practicing = typeof location !== "undefined" && new URLSearchParams(location.search).has("tour");
 
 export function openSheet(component: ComponentType<any>, props: Record<string, any> = {}) {
@@ -747,8 +776,10 @@ export function connect(sounds = false) {
 	document.addEventListener("visibilitychange", recheck);
 	window.addEventListener("online", recheck);
 	listen(sounds);
-	if (editing.value) restWhileHidden();
+	if (editing.value) restWhileHidden(60_000);
 	else tellScreen();
+	// Nobody sees a covered desktop, so its windows stop hearing of anything at once.
+	if (desktopPage) restWhileHidden(500);
 }
 
 // A proxy whose DashHub is restarting answers with an error page: loaded in place of the Hub, nothing would ever leave it.
@@ -859,33 +890,53 @@ function listen(sounds: boolean) {
 		// An editor with nothing left to save takes pages changed elsewhere (a restore, an import, another window).
 		if (editing.value && deck.value && (practicing || deckRev.busy || !next.rev || next.rev === deckRev.value)) return;
 		deckRev.value = next.rev ?? null;
-		deck.value = next;
+		deck.value = editing.value ? joined(next) : next;
+	});
+	source.addEventListener("desktop", (e) => {
+		desktopOptions.value = JSON.parse((e as MessageEvent).data);
+		desktopChanged.value++;
 	});
 	// The first message holds every reading this screen may see: older ones that are not in it are gone.
 	let fresh = true;
 	source.addEventListener("state", (e) => {
+		const news = JSON.parse((e as MessageEvent).data);
+		if (fresh || !desktopPage) return take(news);
+		held = { ...held, ...news };
+		clearTimeout(holding);
+		const wait = touchedAt + LIVE_AFTER_TOUCH > performance.now() ? 0 : tookAt + (desktopOptions.value?.rate ?? 0) - performance.now();
+		if (wait > 0) holding = window.setTimeout(() => take(held), wait);
+		else take(held);
+	});
+	// The desktop is redrawn at the pace its owner chose, except right after a click, whose result has to show.
+	let held: Record<string, unknown> = {},
+		holding = 0,
+		tookAt = 0;
+	const take = (news: Record<string, unknown>) => {
+		held = {};
+		tookAt = performance.now();
 		const next = fresh ? {} : { ...real };
 		fresh = false;
-		for (const [key, value] of Object.entries(JSON.parse((e as MessageEvent).data))) {
+		for (const [key, value] of Object.entries(news)) {
 			if (value === null) delete next[key];
 			else next[key] = value;
 		}
 		real = next;
 		for (const [key, g] of guesses) if (!same(at(real, g.path), g.was)) guesses.delete(key);
 		show();
-	});
+	};
 	source.addEventListener("notify", (e) => {
+		if (desktopPage) return;
 		const next: Notif = JSON.parse((e as MessageEvent).data);
 		// A request that waits for an answer keeps the screen, here or in its sheet. What comes meanwhile is shown after it.
 		if (answering()) queued.push({ ...next, time: Date.now() / 1000 });
 		else banner.value = next;
 	});
 	source.addEventListener("client", (e) => {
-		if (editing.value) return;
+		if (editing.value || desktopPage) return;
 		obey(JSON.parse((e as MessageEvent).data));
 	});
 	source.addEventListener("power", (e) => {
-		if (JSON.parse((e as MessageEvent).data).state === "sleep" && !editing.value) goToSleep();
+		if (JSON.parse((e as MessageEvent).data).state === "sleep" && !editing.value && !desktopPage) goToSleep();
 	});
 	let reload = 0;
 	source.addEventListener("manifest", () => {
@@ -894,6 +945,7 @@ function listen(sounds: boolean) {
 	});
 	hangUp = () => {
 		clearTimeout(reload);
+		clearTimeout(holding);
 		source.close();
 	};
 	reopen = () => {
@@ -903,7 +955,7 @@ function listen(sounds: boolean) {
 }
 
 // An open editor keeps every reading of the PC going, so one left in the background lets go of them.
-function restWhileHidden() {
+function restWhileHidden(after: number) {
 	let timer = 0,
 		resting = false;
 	document.addEventListener("visibilitychange", () => {
@@ -913,7 +965,7 @@ function restWhileHidden() {
 				resting = true;
 				lastHeard = 0;
 				hangUp();
-			}, 60_000);
+			}, after);
 		else if (resting) {
 			resting = false;
 			reopen();
@@ -1028,7 +1080,8 @@ const SCREEN = Math.max(screen.width, screen.height, innerWidth, innerHeight) * 
 // Given the box it fills, in real pixels, the PC sends a copy that still covers it. A copy loses the HDR layer, so an HDR screen gets the photo itself.
 export function photoUrl(name: unknown, width = 0, height = width) {
 	if (typeof name !== "string" || !/^([0-9a-f]{24}|[0-9a-f]{32})\.(webp|jpg|png|gif)$/.test(name)) return undefined;
-	const [w, h] = [width, height].map((side) => SIDES.find((s) => s >= side));
+	const light = desktopPage && desktopOptions.value?.pictures === "light" ? 0.5 : 1;
+	const [w, h] = [width * light, height * light].map((side) => SIDES.find((s) => s >= side));
 	return `/photos/${name}${width && w && h && !matchMedia("(dynamic-range: high)").matches ? `?w=${w}&h=${h}` : ""}`;
 }
 

@@ -881,6 +881,109 @@ button.su-key:active:not(:disabled) {
 	min-height: 148px;
 }
 
+.su-places {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	max-width: 780px;
+}
+
+.su-places .su-key {
+	width: auto;
+	padding: 20px 16px 18px;
+	justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+	.su-places {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.su-art {
+	position: relative;
+	width: min(132px, 100%);
+	margin-bottom: 8px;
+	fill: none;
+}
+
+.su-art .line {
+	stroke: var(--text-2);
+	stroke-width: 2.5;
+	stroke-linecap: round;
+}
+
+.su-art .front {
+	fill: var(--tile);
+}
+
+.su-art .dim {
+	fill: var(--text-2);
+	opacity: 0.35;
+}
+
+.su-art .lit {
+	fill: var(--accent-hi);
+}
+
+.su-key.on .su-art .line {
+	stroke: var(--on-accent);
+}
+
+.su-key.on .su-art .front {
+	fill: var(--accent);
+}
+
+.su-key.on .su-art :is(.lit, .dim) {
+	fill: var(--on-accent);
+}
+
+.su-place-note {
+	margin-top: 20px;
+}
+
+.desk-preview {
+	display: grid;
+	justify-items: center;
+	width: 100%;
+	min-height: 200px;
+}
+
+.desk-sample {
+	display: contents;
+}
+
+.desk-sample > .tile {
+	position: absolute;
+	animation: su-in 260ms var(--ease);
+}
+
+.su-desk .su-styles .su-key {
+	min-height: 128px;
+}
+
+.su-desk .su-styles .su-key:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+	min-height: 0;
+}
+
+.su-desk .su-key-hint {
+	-webkit-line-clamp: 3;
+}
+
+.su-desk .su-look-stage > .desk-preview {
+	order: 0;
+}
+
+.su-desk-map {
+	width: min(260px, 100%);
+}
+
+.su-desk-map h2 {
+	margin: 4px 0 0;
+	text-align: center;
+}
+
 .su-devices .su-key > .icon {
 	width: 40px;
 	height: 40px;

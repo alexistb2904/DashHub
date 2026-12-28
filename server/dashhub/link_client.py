@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
 
-from . import deck, devices, i18n, market, permissions, photos, pki
+from . import deck, devices, i18n, market, permissions, photos, pki, screens
 from .mirror import filled
 from .paths import DATA, read_json, write_json
 
@@ -260,7 +260,7 @@ class LinkClient:
         return answer
 
     def pages_of(self, device):
-        return "pc" if device == devices.SERVER_SCREEN else self.config["screens"].get(device) or self.config["pages"]
+        return "pc" if device in (devices.SERVER_SCREEN, devices.DESKTOP) else self.config["screens"].get(device) or self.config["pages"]
 
     def devices(self):
         listed = devices.listed(self.app) if self.app is not None else []
@@ -792,7 +792,7 @@ class LinkClient:
             plugins = [{**{k: p[k] for k in PAGE_PLUGIN if k in p}, "script": bool(p.get("script")), "style": bool(p.get("style"))}
                        for p in self.host.manifest(False)["plugins"]]
         # Like a screen, the server gets the API requests without their URL, headers and body, and no automation.
-        return {"deck": {**{k: v for k, v in cfg.items() if k != "automations"},
+        return {"deck": {**{k: v for k, v in cfg.items() if k not in ("automations", "desktop")},
                          "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg.get("apis") or [] if isinstance(a, dict)],
                          "pages": [{**deck.only_layouts(page, lambda key: key.startswith("server/")), "widgets": [activity_share(w) for w in page.get("widgets") or []]}
                                    for page in cfg.get("pages") or []]},
@@ -824,7 +824,7 @@ class LinkClient:
         if not self.sent_pages:
             return
         private = self.host.private_state_ids
-        data = {k: v for k, v in (self.host.state if full else pending).items() if k.partition("_")[0] not in private}
+        data = screens.others({k: v for k, v in (self.host.state if full else pending).items() if k.partition("_")[0] not in private})
         looks = self.host.visible(data, "view", False)
         if not self.config["permissions"].get("control"):
             # Without the right to control, the server's screens only look: what a screen that only looks gets, whatever the server says of them.

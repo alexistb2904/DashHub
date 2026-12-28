@@ -189,7 +189,7 @@ export function setGrid(next: { model?: string; cols?: number; rows?: number; di
 	if (streamdeckPages().some((p) => p.widgets.some((w) => !stays(moved(w))))) return say(t("editor.some_items_wouldnt_fit_move_them"));
 	mutate((d) => {
 		d.streamdeck = grid;
-		for (const p of d.pages) if (p.target) Object.assign(p, { cols: grid.cols, rows: gridRows(grid), widgets: p.widgets.map(moved) });
+		for (const p of d.pages) if (p.target === "streamdeck") Object.assign(p, { cols: grid.cols, rows: gridRows(grid), widgets: p.widgets.map(moved) });
 	});
 }
 

@@ -6,7 +6,7 @@ import { Icon } from "../core/icons";
 import { lookIndex, lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
-import {
+import { askKeyboard,
 	actionMeta,
 	aimOf,
 	aimedId,
@@ -16,6 +16,7 @@ import {
 	now as clockNow,
 	controlMeta,
 	deck,
+	everyPage,
 	editing,
 	guess,
 	ink,
@@ -316,7 +317,7 @@ const sliderOf = (x: Mate): Mate => (x.type === "slider" ? x : x.type === "butto
 // The apps a slider set to "others" leaves alone: those the other sliders of its page set with the same control on the same
 // machine. Same rule as deck.with_others on the PC.
 function othersSkip(wid: string): string[] {
-	for (const page of deck.value?.pages ?? []) {
+	for (const page of everyPage()) {
 		const mates: Mate[] = (page.widgets ?? []).flatMap((x: Mate) => (x.type === "stack" && Array.isArray(x.children) ? [x, ...x.children] : [x]));
 		const me = mates.find((x) => x.id === wid);
 		if (!me) continue;
@@ -1134,6 +1135,10 @@ const bridge = (settings: string, theme: string, tile: string, up: string, now: 
       ${up}.postMessage({ dashhub: "swipe", x: x, y: y }, "*");
     }, { passive: true });
 
+    addEventListener("focusin", function (e) {
+      if (e.target.isContentEditable || (e.target.matches && e.target.matches("input,textarea"))) ${up}.postMessage({ dashhub: "typing" }, "*");
+    });
+
     ${up}.postMessage({ dashhub: "ready" }, "*");
   })();
 </script>`;
@@ -1445,7 +1450,7 @@ function soundAsked(id: string, m: any, elsewhere: boolean) {
 
 // A sound outlives its page, not its widget.
 effect(() => {
-	if (deck.value) keepPages(new Set(deck.value.pages.flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
+	if (deck.value) keepPages(new Set(everyPage().flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
 });
 
 function HtmlTile(props: WidgetProps) {
@@ -1567,6 +1572,7 @@ function CustomHtml({ w }: WidgetProps) {
 			// The load event waits for every image and script of the page, so the page asks for its values as soon as it can take them.
 			if (e.source === inner() && e.data?.dashhub === "ready") return greet.current();
 			if (e.source === inner() && e.data?.dashhub === "swipe") return swipeFrom(frame.current!, e.data.x, e.data.y);
+			if (e.source === inner() && e.data?.dashhub === "typing") return askKeyboard();
 			if (e.source === inner() && e.data?.dashhub === "save") return keepSaved(w.id, e.data.data);
 			if (e.source === inner() && !editing.value && soundAsked(w.id, e.data, !!w.soundWhere)) return;
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;

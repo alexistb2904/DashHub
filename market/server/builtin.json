@@ -1324,5 +1324,21 @@
    "/shots/bthid.jpg"
   ],
   "description": "DashHub Companion makes your phone a Bluetooth keyboard and mouse. The phone does it alone, without a PC running DashHub. When it is paired with DashHub, this extension adds a trackpad, a keyboard, shortcuts, text and media keys to your screens and automations, so DashHub can sit on one computer and type on another.\n\n## Set it up\n\n1. On a phone with Android 9 or later, open **Keyboard and mouse** in DashHub Companion.\n2. Tap **Make visible**, then add the phone from the Bluetooth settings of the computer or TV.\n3. Turn on **Bluetooth keyboard and mouse** in **Editor → Extensions**, and add the **Keyboard and trackpad** page.\n\nSome phone makers turn this part of Android off. The app then says so.\n\n[More about the keyboard](https://github.com/alexistb2904/DashHub/blob/main/docs/ANDROID.md#keyboard-and-mouse)"
+ },
+ {
+  "slug": "wallpaperengine",
+  "title": "Wallpaper Engine",
+  "summary": "See your animated wallpaper on your screens and change it from a button, a gallery or an automation.",
+  "category": "system",
+  "tags": [
+   "wallpaper",
+   "wallpaper engine",
+   "steam",
+   "desktop"
+  ],
+  "repoUrl": "https://github.com/alexistb2904/DashHub/tree/main/plugins/wallpaperengine",
+  "since": "0.5.5",
+  "images": [],
+  "description": "Every wallpaper you have in Wallpaper Engine shows up on your phone or tablet as a gallery. Tap one and your PC changes. A button can set a wallpaper, pick one at random, start a playlist, pause or mute it, and an automation can do the same, for example every evening or when a game opens.\n\nIf you use the desktop widgets, the editor shows your real wallpaper behind them.\n\n## Set it up\n\n1. Start Wallpaper Engine on your Windows PC.\n2. Turn on **Wallpaper Engine** in **Editor → Extensions**.\n3. Add **Wallpapers** or **Current wallpaper** from the library.\n\nOn Linux it works with linux-wallpaperengine, without the playlists. Wallpaper Engine does not exist on macOS.\n\n[More about wallpapers](https://github.com/alexistb2904/DashHub/blob/main/docs/INTEGRATIONS.md#wallpaper-engine)"
  }
 ]

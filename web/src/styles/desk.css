@@ -1,0 +1,11 @@
+/* The desktop, as its windows and its preview in the editor both draw it. */
+
+/* Nothing can blur the real wallpaper, and a tile clearer than this is hard to read on a busy picture. */
+.desk {
+	--glass: max(var(--t-glass, 0.78), 0.55);
+	--blur: none;
+}
+
+.desk > .tile {
+	position: absolute;
+}

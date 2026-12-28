@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Automatisk prøver først venstre, så høyre, over og under. Har den valgte siden ingen widget med samme høyde eller bredde, gjelder Automatisk.",
   "editor.tile_opacity": "Gjennomsiktighet",
   "editor.tile_opacity_solid": "Solid",
+  "editor.tile_opacity_none": "Gjennomsiktig",
   "editor.tile_corners": "Hjørner",
   "editor.style_like_theme": "Som temaet",
   "editor.corners_square": "Firkantet",

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from dashhub import tiles
 from dashhub.api import Plugin, field, preset
 
 from . import parts
@@ -267,8 +268,8 @@ class SimRacing(Plugin):
         cfg = self.host.deck
         if cfg is not self.cfg:
             self.cfg = cfg
-            self.pages = {p.get("id"): parts.needs(text) | {""} for p in cfg.get("pages") or [] if self.id in (text := json.dumps(p, ensure_ascii=False))}
-            rest = json.dumps({k: v for k, v in cfg.items() if k != "pages"}, ensure_ascii=False)
+            self.pages = {p.get("id"): parts.needs(text) | {""} for p in tiles.pages(cfg) if self.id in (text := json.dumps(p, ensure_ascii=False))}
+            rest = json.dumps({k: v for k, v in cfg.items() if k not in ("pages", "desktop")}, ensure_ascii=False)
             self.elsewhere = parts.needs(rest) | {""} if self.id in rest else set()
             self.everything = set().union(*self.pages.values(), self.elsewhere)
         clients = [c for c in self.host.clients if not getattr(c, "idle", False)]

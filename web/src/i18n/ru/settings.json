@@ -306,5 +306,10 @@
   "settings.about_assistant": "ИИ, который по вашей просьбе создаёт и меняет страницы, автоматизации и профили. Откройте его кнопкой «ИИ» в редакторе.",
   "settings.kw_assistant_provider": "ии ai нейросеть chatgpt openai openrouter ollama lm studio локальная модель llm ключ",
   "settings.kw_assistant_may": "ии ai разрешение доступ безопасность",
-  "settings.kw_assistant_dictation": "голос речь диктовка микрофон говорить nemotron whisper"
+  "settings.kw_assistant_dictation": "голос речь диктовка микрофон говорить nemotron whisper",
+  "settings.about_desktop": "Ваши виджеты на рабочем столе этого компьютера, поверх обоев и позади окон.",
+  "settings.kw_desktop_on": "обои виджеты фон rainmeter монитор включить",
+  "settings.kw_desktop_accent": "цвет тема оттенок синхронизация",
+  "settings.kw_desktop_grid": "выравнивание привязка размер отступ",
+  "settings.kw_desktop_speed": "обновление частота fps батарея процессор память разрешение игра"
 }

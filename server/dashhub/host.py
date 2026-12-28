@@ -13,7 +13,7 @@ from pathlib import Path
 
 import aiohttp
 
-from . import appearance, deck, devices, heaps, i18n, market, permissions, photos, tiles, videos
+from . import appearance, deck, devices, heaps, i18n, market, permissions, photos, screens, tiles, videos
 from .api import Plugin
 from .audio import AudioFeatures
 from .vision import VisionService
@@ -84,6 +84,7 @@ class Host:
         self.opted = set(settings.get("opted", []))
         self.notify_sink = None
         self.managed = False
+        self.desktop = None  # the widgets on this computer's desktop, only when the desktop app runs this server
         self.http = None
         self.taps = OrderedDict()
         self.chimes = set()
@@ -585,6 +586,8 @@ class Host:
         """State as a screen may see it: view-only screens get what each plugin's redact() leaves,
         and a screen without commands also gets what hide_commands() leaves."""
         private = getattr(self, "private_state_ids", ())
+        if role != "admin":
+            data = screens.others(data)
         if role == "admin" or (role != "view" and commands
                                and not any(k.partition("_")[0] in private for k in data)):
             return data
@@ -730,7 +733,7 @@ class Host:
         return "server" if self.hub else self.mirror.me if self.mirror else None
 
     def pinned_of(self, widget, device):
-        page = next((p for p in self.deck_for(device).get("pages") or [] if any(w.get("id") == widget.get("id") for w in tiles.of(p))), {})
+        page = next((p for p in tiles.pages(self.deck_for(device)) if any(w.get("id") == widget.get("id") for w in tiles.of(p))), {})
         target = str(widget.get("machine") or page.get("machine") or "")
         return target if devices.MACHINE.fullmatch(target) else ""
 
@@ -789,6 +792,8 @@ class Host:
         cfg = deck.clean(cfg)
         deck.save(cfg)
         self.deck = cfg
+        if self.desktop:
+            self.desktop.push()
         self.set_state("share_updates", market.share_updates(cfg, self.state.get("share_updates") or []))
         self.usage.changed()
         self.wake_automations()

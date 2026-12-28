@@ -1,0 +1,66 @@
+@import "./desk.css";
+
+html,
+body {
+	background: none;
+	overflow: hidden;
+	user-select: none;
+}
+
+.desk {
+	position: fixed;
+	inset: 0;
+}
+
+/* The window is cut to the tiles, so nothing can be drawn past their edges. */
+.desk :focus-visible {
+	outline-offset: -2px;
+}
+
+.desk-layers > .sheet {
+	inset: 0;
+	width: min(720px, 100% - 32px);
+	height: min(560px, 100% - 32px);
+	margin: auto;
+	border: 1px solid var(--line);
+	border-radius: calc(18px * var(--round));
+}
+
+.desk-layers > .kb {
+	inset: 0;
+	width: min(820px, 100% - 32px);
+	height: fit-content;
+	max-height: calc(100% - 32px);
+	margin: auto;
+	padding: 0;
+	overflow: hidden auto;
+	border: 1px solid var(--line);
+	border-radius: calc(18px * var(--round));
+	background: var(--shell);
+}
+
+.desk-layers > .kb > * {
+	width: 100%;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.desk-layers > .toast {
+	inset: 16px 0 auto;
+	width: fit-content;
+	margin: 0 auto;
+	box-shadow: none;
+	transform: translateY(-12px);
+}
+
+.desk-layers > .toast.show {
+	transform: none;
+}
+
+.desk.still *,
+.desk.still *::before,
+.desk.still *::after {
+	transition: none !important;
+	animation: none !important;
+}

@@ -1,8 +1,9 @@
+import { desktopOn, openDesktop } from "./Desktop";
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deck, enabledPlugins, pageIndex, practicing, say } from "../core/store";
+import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from "../core/store";
 import { studioStart } from "./Automations";
 import { variableOptions } from "./Fields";
 import { itemWords, libraryAdd, useCategories } from "./Library";
@@ -67,7 +68,7 @@ function commands(): Result[] {
 				showPanel("right", !panels.value.right);
 			},
 		],
-		...(keysOn
+		...(keysOn || desktopOptions.value
 			? ([
 					[
 						"monitor",
@@ -78,6 +79,10 @@ function commands(): Result[] {
 							openScreens();
 						},
 					],
+				] as [string, string, () => void][])
+			: []),
+		...(keysOn
+			? ([
 					[
 						"grid",
 						"streamdeck.title",
@@ -85,6 +90,19 @@ function commands(): Result[] {
 							leave();
 							selected.value = null;
 							openStreamDeck();
+						},
+					],
+				] as [string, string, () => void][])
+			: []),
+		...(desktopOptions.value
+			? ([
+					[
+						"computer",
+						"desktop.title",
+						() => {
+							leave();
+							selected.value = null;
+							openDesktop();
 						},
 					],
 				] as [string, string, () => void][])
@@ -140,9 +158,9 @@ function Palette({ onClose }: { onClose: () => void }) {
 				t("editor.pages"),
 				(d?.pages ?? [])
 					.map((p, i) => ({ p, i }))
-					.filter(({ p }) => !p.target || keysOn)
+					.filter(({ p }) => !p.target || (p.target === "desktop" ? desktopOn() : keysOn))
 					.map(({ p, i }) => {
-						const where = t(p.target ? "streamdeck.title" : "streamdeck.screens");
+						const where = t(p.target ? `${p.target}.title` : "streamdeck.screens");
 						return {
 							key: `page-${p.id}`,
 							name: p.name,
@@ -151,7 +169,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 							hint: where,
 							run: () => {
 								leave();
-								(p.target ? openStreamDeck : openScreens)();
+								(p.target === "desktop" ? openDesktop : p.target ? openStreamDeck : openScreens)();
 								pageIndex.value = i;
 								selected.value = null;
 							},

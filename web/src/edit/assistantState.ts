@@ -137,7 +137,7 @@ export async function send(text: string) {
 			const res = await fetch(`${BASE}/chat`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ text, page: currentPage()?.id, selected: selected.value, fresh }),
+				body: JSON.stringify({ text, page: currentPage()?.monitor?.id ?? currentPage()?.id, selected: selected.value, fresh }),
 			});
 			if (!res.ok) throw new Error((await res.text()) || t("hub.error_status", { status: res.status }));
 			fresh = false;
