@@ -600,7 +600,7 @@ export function SheetLayer() {
 		const id = setTimeout(() => box.current?.classList.add("gone"), 400);
 		return () => clearTimeout(id);
 	}, [current]);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (!current) return;
 		const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSheet();
 		window.addEventListener("keydown", onKey);
