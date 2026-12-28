@@ -1,4 +1,4 @@
-import { parted } from "../deck/desktop";
+import { joined, parted } from "../deck/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { OldEngine } from "../core/engine";
@@ -23,14 +23,15 @@ import {
 	type SettingsView,
 } from "../core/server";
 import { asLook } from "../core/theme";
-import { accentOf, api, applyAccent, deck, deckRev, enabledPlugins, hosting, loadPlugins, plugins, type Deck, type PluginInfo } from "../core/store";
+import { accentOf, api, applyAccent, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
 import { AccessList, Allow, connections, useAccess, usePhoneAddress, WebAddress } from "../edit/Access";
 import { AgentHooks } from "../edit/AgentHooks";
 import { PageCode, useCast } from "../edit/Cast";
-import { CatalogueState, forYou, PageStage, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../edit/Catalogue";
+import { addFromCatalogue, CatalogueState, forYou, PageStage, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../edit/Catalogue";
 import { WayBody, Ways, type Way } from "../edit/CompanionApps";
+import { DeskPreview, MonitorMap, problem, useDesktop } from "../edit/Desktop";
 import { linked, QuickSettings } from "../edit/Extensions";
-import { gridRows, mutate, saving, uid } from "../edit/model";
+import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../edit/model";
 import { attachAutomations, usable } from "../edit/packAutomations";
 import { NavField, putNav } from "../edit/NavField";
 import { EditorAccent, ScreenAccent } from "../edit/Settings";
@@ -46,26 +47,31 @@ import { ember } from "../widgets/core";
 // The setup is where a theme gets chosen: trying one never opens a question here.
 Object.assign(unasked, { css: "mine", nav: "theirs" });
 
-const STEPS = ["welcome", "style", "look", "linux", "macos", "device", "apps", "profiles", "pages", "settings", "connect"] as const;
+const STEPS = ["welcome", "device", "style", "look", "linux", "macos", "apps", "profiles", "pages", "settings", "desktop", "connect"] as const;
 type Step = (typeof STEPS)[number];
 // The steps whose choices build the deck.
 const BUILDS: Step[] = ["profiles", "pages"];
+const SCREENS_ONLY: Step[] = ["style", "profiles", "pages", "connect"];
 const LABELS: Record<Step, string> = {
 	welcome: "setup.language",
 	linux: "setup.linux",
 	macos: "setup.mac_title",
-	device: "setup.step_device",
+	device: "setup.step_where",
 	apps: "setup.step_apps",
 	profiles: "profiles.profiles",
 	pages: "editor.pages",
 	settings: "setup.step_settings",
 	style: "setup.step_style",
 	look: "setup.step_look",
+	desktop: "desktop.title",
 	connect: "setup.step_connect",
 };
 const sv = () => (hosting.value === "server" ? "_server" : "");
 
 type Mode = "phone" | "iphone" | "cast" | "web" | "deck";
+const PLACES = ["screens", "desktop", "both"] as const;
+type Place = (typeof PLACES)[number];
+const PLACE_KEY = "dashhub.setup.place";
 const BROWSER: Mode[] = ["phone", "iphone", "web"];
 type Ctx = {
 	view: SettingsView;
@@ -76,12 +82,15 @@ type Ctx = {
 	setSeen: (ip: string | null) => void;
 	mode: Mode | null;
 	setMode: (m: Mode) => void;
+	/** Nothing where this computer has no desktop to offer. */
+	place: Place | null;
+	setPlace: (p: Place) => void;
 	macos: boolean;
 };
 type Ready = (save: () => Promise<void>) => void;
 type Savers = Record<string, () => Promise<void>>;
 
-function Choice(props: { on?: boolean; icon?: string; image?: string; mark?: string; title: string; hint?: string; disabled?: boolean; onClick: () => void }) {
+function Choice(props: { on?: boolean; icon?: string; image?: string; mark?: string; art?: ComponentChildren; title: string; hint?: string; disabled?: boolean; onClick: () => void }) {
 	const [failed, setFailed] = useState(false);
 	return (
 		<button
@@ -97,7 +106,9 @@ function Choice(props: { on?: boolean; icon?: string; image?: string; mark?: str
 					<Icon name="check" size={14} />
 				</span>
 			)}
-			{props.mark ? (
+			{props.art ? (
+				props.art
+			) : props.mark ? (
 				<span class="su-mark">{props.mark}</span>
 			) : props.image && !failed ? (
 				<img class="su-app-icon" src={props.image} width={28} height={28} alt="" onError={() => setFailed(true)} />
@@ -136,7 +147,7 @@ function Welcome({ ctx }: { ctx: Ctx }) {
 	return (
 		<>
 			<h1>{t("setup.welcome_to_dashhub")}</h1>
-			<p class="su-lead">{t("setup.welcome_lead")}</p>
+			<p class="su-lead">{t(ctx.place ? "setup.welcome_lead_desktop" : "setup.welcome_lead")}</p>
 			<OldEngine />
 			<h2>{t("setup.language")}</h2>
 			<div class="su-keys">
@@ -974,7 +985,54 @@ function DeviceKeys({ ctx }: { ctx: Ctx }) {
 	);
 }
 
+/** This computer and a phone beside it, with the widgets where they will be. */
+function PlaceArt({ place }: { place: Place }) {
+	const [desk, phone] = [place !== "screens", place !== "desktop"];
+	return (
+		<svg class="su-art" viewBox="0 0 132 80" aria-hidden="true">
+			<g transform={phone ? undefined : "translate(12)"}>
+				<rect class="line" x="9" y="5" width="90" height="56" rx="5" />
+				<path class="line" d="M42 74h24M54 61v13" />
+				{desk ? (
+					<path class="lit" d="M62 12h14v10H62zM79 12h13v10H79zM62 25h30v12H62z" />
+				) : (
+					<path class="dim" d="M20 17h46v30H20z" />
+				)}
+			</g>
+			{phone && (
+				<>
+					<rect class="line front" x="92" y="28" width="28" height="48" rx="5" />
+					<path class="lit" d="M97 34h18v12H97zM97 49h8v9h-8zM107 49h8v9h-8zM97 61h18v9H97z" />
+				</>
+			)}
+		</svg>
+	);
+}
+
 function DeviceStep({ ctx }: { ctx: Ctx }) {
+	if (ctx.place)
+		return (
+			<>
+				<h1>{t("setup.place_title")}</h1>
+				<p class="su-lead">{t("setup.place_lead")}</p>
+				<div class="su-places" role="group" aria-label={t("setup.place_title")}>
+					{PLACES.map((p) => (
+						<Choice key={p} on={ctx.place === p} art={<PlaceArt place={p} />} title={t(`setup.place_${p}`)} hint={t(`setup.place_${p}_hint`)} onClick={() => ctx.setPlace(p)} />
+					))}
+				</div>
+				{ctx.place === "desktop" ? (
+					<p class="su-note su-place-note">
+						<Icon name="smartphone" size={16} />
+						<span>{t("setup.place_desktop_note")}</span>
+					</p>
+				) : (
+					<>
+						<h2>{t("setup.place_which")}</h2>
+						<DeviceKeys ctx={ctx} />
+					</>
+				)}
+			</>
+		);
 	return (
 		<>
 			<h1>{t("setup.device_title")}</h1>
@@ -991,6 +1049,16 @@ const CONNECT: Record<Mode, [title: string, lead?: string]> = {
 	cast: ["setup.connect_cast"],
 	deck: ["setup.connect_deck"],
 };
+
+function Autostart({ ctx }: { ctx: Ctx }) {
+	if (!ctx.view.managed) return null;
+	return (
+		<label class="su-switch">
+			<Switch checked={ctx.view.settings.autostart} label={t("setup.start_dashhub_when_you_sign_in")} onChange={(autostart) => void save({ autostart }, ctx)} />
+			<span>{t("setup.start_dashhub_when_you_sign_in_2")}</span>
+		</label>
+	);
+}
 
 function Connect({ ctx, onReady, onGrid }: { ctx: Ctx; onReady: Ready; onGrid: (grid: Grid, first: string) => void }) {
 	const savers = useRef<Savers>({}).current;
@@ -1015,12 +1083,7 @@ function Connect({ ctx, onReady, onGrid }: { ctx: Ctx; onReady: Ready; onGrid: (
 			{(ctx.mode === "phone" || ctx.mode === "iphone" || ctx.mode === "web") && <WayPick key={ctx.mode} ctx={ctx} />}
 			{ctx.mode === "cast" && <CastScreens ctx={ctx} savers={savers} />}
 			{ctx.mode && ctx.mode !== "deck" && <NetworkSettings ctx={ctx} savers={savers} />}
-			{ctx.view.managed && (
-				<label class="su-switch">
-					<Switch checked={ctx.view.settings.autostart} label={t("setup.start_dashhub_when_you_sign_in")} onChange={(autostart) => void save({ autostart }, ctx)} />
-					<span>{t("setup.start_dashhub_when_you_sign_in_2")}</span>
-				</label>
-			)}
+			<Autostart ctx={ctx} />
 		</>
 	);
 }
@@ -1608,13 +1671,14 @@ async function saved() {
 
 // What the setup itself added, to take it back when other profiles or none replace it.
 let added = new Set<string>();
+const screenPages = (d: Deck) => d.pages.some((p) => p.target !== "desktop" && p.widgets.length > 0);
 const itemsOf = (d: Deck) => [...(d.automations ?? []), ...(d.sequences ?? [])];
 
 async function replace(path: string, body: Record<string, unknown>, autos: boolean) {
 	await saved();
 	const out = await api<{ deck: Deck; rev: string; autos?: Record<string, string[]> }>("POST", path, body);
 	deckRev.value = out.rev;
-	deck.value = out.deck;
+	deck.value = joined(out.deck);
 	const given = autos ? Object.entries(out.autos ?? {}).filter(([, ids]) => ids.length) : [];
 	if (!given.length && !added.size) return;
 	// An extension that the pages just turned on may be the one an automation waits for.
@@ -1848,9 +1912,81 @@ function SettingsStep({ list: { needed, later }, macos }: { list: ToSet; macos: 
 	);
 }
 
+const DESK_PAGES = ["calm_home", "calm_music", "calm_day", "performance"];
+/** What this setup put on the desktop, so that another choice takes its place. */
+type Laid = { key: string; group: string | null; monitor: string | null };
+
+function DesktopStep({ ctx, pick, setPick, laid, onReady }: { ctx: Ctx; pick: string | null; setPick: (pick: string) => void; laid: Laid; onReady: Ready }) {
+	const { data, error, retry } = useCatalogue();
+	useEffect(() => seatMonitors(), [monitors.value, deck.value]);
+	const pages = deck.value?.pages ?? [];
+	const aim = () => {
+		const all = deck.value!.pages.map((p, i) => ({ i, m: monitorOf(p) })).filter(({ m }) => m);
+		pageIndex.value = (all.find(({ m }) => m!.id === laid.monitor) ?? all.find(({ m }) => m!.primary) ?? all[0])?.i ?? 0;
+	};
+	useEffect(aim, [pages.map((p) => p.id).join()]);
+	useEffect(() => () => void (pageIndex.value = 0), []);
+	const loaded = useRef({ data, error });
+	loaded.current = { data, error };
+	const mine = pages.some((p) => p.target === "desktop" && p.widgets.some((w) => !laid.group || w.group !== laid.group));
+	const chosen = pick ?? (mine ? "keep" : DESK_PAGES[0]);
+	const items = DESK_PAGES.map((id) => data?.templates.find((x) => x.id === id)).filter((x): x is Template => !!x);
+	const item = items.find((x) => x.id === chosen);
+	onReady(async () => {
+		const ready = chosen !== "keep" && chosen !== "empty";
+		while (ready && !loaded.current.data && !loaded.current.error) await new Promise((done) => setTimeout(done, 100));
+		const item = ready && loaded.current.data?.templates.find((x) => x.id === chosen);
+		if (ready && !item) throw new Error(loaded.current.error || t("editor.catalogue_failed"));
+		aim();
+		const key = JSON.stringify([chosen, item && monitorOf(currentPage())?.id]);
+		if (laid.key !== key) {
+			const { group } = laid;
+			if (group) mutate((d) => d.pages.forEach((p) => p.target === "desktop" && (p.widgets = p.widgets.filter((w) => w.group !== group))));
+			Object.assign(laid, { key: "", group: null });
+			if (item) laid.group = (await addFromCatalogue([item.id])).pages[0].id;
+			laid.key = key;
+			await saved();
+		}
+		await showDesktop(true);
+	});
+	return (
+		<>
+			<h1>{t("setup.desk_title")}</h1>
+			<p class="su-lead">{t("setup.desk_lead")}</p>
+			<div class="su-look su-desk">
+				<div class="su-look-stage">
+					<DeskPreview item={item} without={laid.group} />
+					{monitors.value.length > 1 && (
+						<div class="su-desk-map">
+							<h2>{t("setup.desk_monitor")}</h2>
+							<MonitorMap onPick={(m) => (laid.monitor = m.id)} />
+						</div>
+					)}
+				</div>
+				<div class="su-look-controls">
+					{error && <CatalogueState error={error} retry={retry} />}
+					<div class="su-styles" role="group" aria-label={t("setup.desk_title")}>
+						{mine && <Choice on={chosen === "keep"} icon="check" title={t("setup.desk_keep")} hint={t("setup.desk_keep_hint")} onClick={() => setPick("keep")} />}
+						{items.map((x) => (
+							<Choice key={x.id} on={x === item} icon={x.icon} title={x.name} hint={x.description} onClick={() => setPick(x.id)} />
+						))}
+						{!mine && <Choice on={chosen === "empty"} icon="plus" title={t("setup.desk_empty")} hint={t("setup.desk_empty_hint")} onClick={() => setPick("empty")} />}
+					</div>
+					<p class="su-hint">{t("setup.desk_safe")}</p>
+					{ctx.place === "desktop" && <Autostart ctx={ctx} />}
+				</div>
+			</div>
+		</>
+	);
+}
+
+async function showDesktop(on: boolean) {
+	if (desktopOptions.value && desktopOptions.value.on !== on) desktopOptions.value = await api<DesktopOptions>("PUT", "/api/admin/desktop", { on });
+}
+
 const SHOWN_PAGES = ["calm_home", "calm_music", "calm_focus"];
 
-function LookStep({ onReady }: { onReady: Ready }) {
+function LookStep({ onReady, nav }: { onReady: Ready; nav: boolean }) {
 	const { data } = useCatalogue();
 	const [at, setAt] = useState(0);
 	useEffect(() => {
@@ -1909,7 +2045,7 @@ function LookStep({ onReady }: { onReady: Ready }) {
 					</div>
 					{theme && (
 						<>
-							{group("menu", t("access.rail"), <NavField value={theme} under={[look]} look={look} auto onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />)}
+							{nav && group("menu", t("access.rail"), <NavField value={theme} under={[look]} look={look} auto onChange={(patch) => mutate((x) => putNav(x.theme, patch))} />)}
 							{group(
 								"palette",
 								t("setup.look_yours"),
@@ -1982,6 +2118,10 @@ export function Setup() {
 	const [hubLit, setHubLit] = useState(false);
 	const [seen, setSeen] = useState<string | null>(null);
 	const [mode, setMode] = useState<Mode | null>(null);
+	const [wanted, setPlace] = useState(() => PLACES.find((p) => p === sessionStorage.getItem(PLACE_KEY)) ?? null);
+	const [deskPick, setDeskPick] = useState<string | null>(null);
+	const laid = useRef<Laid>({ key: "", group: null, monitor: null }).current;
+	useDesktop();
 	const [picks, setPicks] = useState(NO_PICKS);
 	const [start, setStart] = useState<Start>(null);
 	const [selections, setSelections] = useState<Record<string, boolean>>({});
@@ -2051,7 +2191,7 @@ export function Setup() {
 		settled.current = true;
 		if (view.settings.onboarded) return;
 		// A setup reloaded halfway: the pages it made are the owner's by now.
-		if (deck.value.pages.some((p) => p.widgets.length)) {
+		if (screenPages(deck.value)) {
 			owned.current = true;
 			setStart("keep");
 		} else setLevel("full");
@@ -2125,6 +2265,10 @@ export function Setup() {
 	const step = STEPS[index];
 	const showLinux = !!linux?.linux && (linux.missing.length > 0 || linux.ok !== undefined);
 	const mine = view.settings.onboarded || owned.current;
+	const { clients, casts, others } = view.settings;
+	const now = desktopOptions.value;
+	const place: Place | null = !now || problem.value || !monitors.value.length ? null : (wanted ?? (!now.on ? "screens" : clients.length || casts.length || others !== "none" || deck.value?.streamdeck ? "both" : "desktop"));
+	const screens = place !== "desktop";
 	const toSet = (): ToSet => {
 		const { selections } = latest;
 		const wanted = [...chosenApps({ selections, quiet }), ...needsOf(latest.picks, catalogue), ...owned.needs];
@@ -2133,17 +2277,17 @@ export function Setup() {
 	};
 	const needsSettings = () => {
 		const { needed, later } = toSet();
-		return needed.length > 0 || (level !== "simple" && later.length > 0);
+		return needed.length > 0 || (screens && level !== "simple" && later.length > 0);
 	};
 	const settings = toSet();
 	// What gets filled in stays on the page.
 	if (step === "settings") for (const p of [...settings.needed, ...settings.later]) inSettings.add(p.id);
 	// Pages kept as they are leave nothing to add to.
 	const stepsFor = (start: ReturnType<typeof effectiveStart>) =>
-		STEPS.filter((s) => (s !== "linux" || showLinux) && (s !== "macos" || mac.macos) && (s !== "pages" || !mine || start !== "keep") && (level !== "simple" || !BUILDS.includes(s)) && (s !== "settings" || step === s || needsSettings()));
+		STEPS.filter((s) => (screens || !SCREENS_ONLY.includes(s)) && (s !== "desktop" || (place && place !== "screens")) && (s !== "linux" || showLinux) && (s !== "macos" || mac.macos) && (s !== "pages" || !mine || start !== "keep") && (level !== "simple" || !BUILDS.includes(s)) && (s !== "settings" || step === s || needsSettings()));
 	const visibleSteps = stepsFor(effectiveStart({ picks, start }));
 	const onScreen = hubLit || !!seen;
-	const preview = onScreen && step !== "settings";
+	const preview = onScreen && step !== "settings" && step !== "desktop";
 	const setPlugin = (id: string, enabled: boolean) => api("PUT", `/api/admin/plugin/${id}`, { enabled });
 	// Turned on for a pick, and used neither by the pages already built nor by the owner's own choice.
 	const unneeded = () => {
@@ -2207,7 +2351,13 @@ export function Setup() {
 		deckOn.current = on;
 		void api("PUT", "/api/admin/plugin/streamdeck", { enabled: on }).then(loadPlugins);
 	};
-	const ctx: Ctx = { view, setView, hubLit, setHubLit, seen, setSeen, mode, setMode: pickMode, macos: mac.macos };
+	const pickPlace = (p: Place) => {
+		setPlace(p);
+		// The setup can be loaded again halfway.
+		sessionStorage.setItem(PLACE_KEY, p);
+		if (p === "desktop" && mode === "deck") pickMode("phone");
+	};
+	const ctx: Ctx = { view, setView, hubLit, setHubLit, seen, setSeen, mode, setMode: pickMode, place, setPlace: pickPlace, macos: mac.macos };
 	const wants: Wants = {
 		picks,
 		start,
@@ -2239,12 +2389,13 @@ export function Setup() {
 			if (keep && pending.current) await pending.current();
 			pending.current = null;
 			await syncing.current;
+			if (place) await showDesktop(place !== "screens");
 			let d = deck.value;
-			if (!view.settings.onboarded && starts !== "blank" && d && !d.pages.some((p) => p.widgets.length)) {
+			if (!view.settings.onboarded && starts !== "blank" && d && !screenPages(d)) {
 				await build(FIRST_PROFILE[level ?? "full"], [], autos);
 				d = deck.value!;
 			}
-			const grid = mode === "deck" ? keys.current?.grid : null;
+			const grid = screens && mode === "deck" ? keys.current?.grid : null;
 			if (d && grid && !d.pages.some((p) => p.target === "streamdeck")) {
 				const first = keys.current!.first;
 				const made = first ? await api<{ page: Deck["pages"][number] }>("POST", "/api/admin/streamdeck/presets", { id: first, grid }).catch(() => null) : null;
@@ -2261,10 +2412,11 @@ export function Setup() {
 				await api("PUT", "/api/admin/deck", { ...parted(d), rev: null });
 				deck.value = d;
 			}
-			const query = [mode === "deck" && "surface=streamdeck", !view.settings.onboarded && "tour=start"].filter(Boolean).join("&");
+			const query = [!screens ? "surface=desktop" : mode === "deck" && "surface=streamdeck", screens && !view.settings.onboarded && "tour=start"].filter(Boolean).join("&");
 			const editor = `/edit${query && `?${query}`}`;
 			const v = await saveSettings({ onboarded: true });
 			finished.current = true;
+			sessionStorage.removeItem(PLACE_KEY);
 			if (v.restart || view.restart) await restartAndOpen(editor);
 			else location.href = editor;
 		} catch (e) {
@@ -2273,7 +2425,7 @@ export function Setup() {
 		}
 	};
 	// The simple style asks for nothing more than the apps: its pages are made once they are known.
-	const makes = level === "simple" && step === "apps";
+	const makes = screens && level === "simple" && step === "apps";
 	const next = async (keep: boolean, to?: Step) => {
 		aim.current = to;
 		if (keep && (makes || (BUILDS.includes(step) && starts !== "keep")) && mine && (!applied.current || owned.ask) && !confirmed.current) return setAsking(true);
@@ -2283,6 +2435,8 @@ export function Setup() {
 			let after: ReturnType<typeof effectiveStart> = starts;
 			if (keep && pending.current) await pending.current();
 			else if (BUILDS.includes(step)) after = release();
+			// Skipped, the desktop stays as it was.
+			else if (step === "desktop" && !now!.on) setPlace("screens");
 			pending.current = null;
 			const choice = JSON.stringify(["simple", makes && (await getSettings()).settings.apps, makes && [...enabledPlugins.peek()].sort(), autos]);
 			if (makes && (keep || !mine)) {
@@ -2303,7 +2457,7 @@ export function Setup() {
 			setBusy(false);
 		}
 	};
-	const last = step === "connect";
+	const last = step === visibleSteps[visibleSteps.length - 1];
 	const todo = step === "settings" ? settings.needed.filter(lacks).length : 0;
 	// Leaving before the search ends would lose what it finds.
 	const searching = step === "apps" && !(results && programs);
@@ -2342,8 +2496,10 @@ export function Setup() {
 						class="btn ghost su-skipall"
 						disabled={busy}
 						onClick={() => {
-							go("connect");
-							setReached(STEPS.indexOf("connect"));
+							const end = step !== "desktop" && visibleSteps.includes("desktop") ? "desktop" : visibleSteps[visibleSteps.length - 1];
+							if (step === "desktop" && !now!.on) setPlace("screens");
+							go(end);
+							setReached(STEPS.indexOf(end));
 						}}>
 						{t("setup.skip_setup")}
 					</button>
@@ -2361,7 +2517,8 @@ export function Setup() {
 					{step === "profiles" && <ProfilesStep ctx={ctx} w={wants} known={catalogue} onReady={onReady} onData={learn} />}
 					{step === "pages" && <PagesStep ctx={ctx} w={wants} known={catalogue} onReady={onReady} onData={learn} />}
 					{step === "settings" && <SettingsStep list={settings} macos={mac.macos} />}
-					{step === "look" && <LookStep onReady={onReady} />}
+					{step === "look" && <LookStep onReady={onReady} nav={screens} />}
+					{step === "desktop" && place && <DesktopStep ctx={ctx} pick={deskPick} setPick={setDeskPick} laid={laid} onReady={onReady} />}
 					{step === "connect" && <Connect ctx={ctx} onReady={onReady} onGrid={(grid, first) => (keys.current = { grid, first })} />}
 				</div>
 				<footer class="su-foot">
@@ -2400,7 +2557,7 @@ export function Setup() {
 						</button>
 					)}
 					{last ? (
-						<button type="button" class={`btn${onScreen || mode === "deck" ? " primary" : ""}`} disabled={busy} onClick={() => void finish(true)}>
+						<button type="button" class={`btn${onScreen || mode === "deck" || !screens ? " primary" : ""}`} disabled={busy} onClick={() => void finish(true)}>
 							{busy ? t("setup.opening") : t("setup.open_the_editor")}
 							<Icon name="chevron-right" size={16} />
 						</button>

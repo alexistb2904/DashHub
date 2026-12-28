@@ -367,18 +367,23 @@ def check_minimal(page, base, directory):
     assert page.request.put(f"{base}/api/admin/deck", data={**mine, "rev": None}).ok
     mine = read()
 
+    def starts():
+        button("Get started").click()
+        expect(page.locator(".su-stepbtn[aria-current=step]")).to_contain_text("Where")
+        expect(page.locator(".su-devices .su-key.on")).to_contain_text("Android phone or tablet")
+        expect(page.locator(".su-places")).to_have_count(0)
+        button("Continue").click()
+
     def reaches_the_end():
-        for name in ("Theme", "Which device", "Apps"):
+        for name in ("Theme", "Apps"):
             expect(page.locator(".su-stepbtn[aria-current=step]")).to_contain_text(name)
-            if name == "Which device":
-                expect(page.locator(".su-devices .su-key.on")).to_contain_text("Android phone or tablet")
             if name == "Apps":
                 expect(page.locator(".su-app").first).to_be_visible()
                 expect(page.get_by_text("Looking for apps and local devices")).to_have_count(0)
             button("Continue").click()
 
     page.goto(f"{base}/setup")
-    button("Get started").click()
+    starts()
     style("Minimal")
     button("Continue").click()
     reaches_the_end()
@@ -418,7 +423,7 @@ def check_minimal(page, base, directory):
             empty = {"id": "blank", "name": "Page", "icon": "grid", "cols": 16, "rows": 10, "widgets": []}
             assert page.request.put(f"{base}/api/admin/deck", data={**read(), "pages": [empty], "profiles": [], "automations": [], "rev": None}).ok
         page.goto(f"{base}/setup")
-        button("Get started").click()
+        starts()
         expect(page.locator(".su-styles .su-key.on")).to_have_count(int(new))
         if new:
             expect(page.locator(".su-styles .su-key.on")).to_contain_text("Complete")
@@ -665,6 +670,7 @@ def main():
             page.set_viewport_size({"width": 1024, "height": 700})
             page.goto(f"{base}/setup")
             page.get_by_role("button", name="Get started", exact=True).click()
+            page.get_by_role("button", name="Continue", exact=True).click()
             profiles_step = page.locator(".su-stepbtn").filter(has_text="Profiles")
             page.locator(".su-styles .su-key", has_text="Minimal").click()
             expect(profiles_step).to_have_count(0)
