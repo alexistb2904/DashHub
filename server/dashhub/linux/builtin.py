@@ -206,9 +206,15 @@ class Linux(PcIntegration, Capture, Plugin):
     async def _audio_devices(self, req):
         return web.json_response(await self.audio_devices(req.query.get("kind")))
 
+    async def audio_defaults(self):
+        speaker = await pulse.default("sink")
+        found = {"pc": next((n for n in await pulse.nodes("sinks") if n["name"] == speaker), None),
+                 "mic": await pulse.twin(await pulse.default("source"))}
+        return {key: n and (n["name"], n["description"] or n["name"]) for key, n in found.items()}
+
     async def audio_devices(self, kind=None):
-        outputs, inputs = ([(n["name"], n["description"] or n["name"]) for n in await pulse.nodes(nodes) if not n["monitor"]]
-                           for nodes in ("sinks", "sources"))
+        outputs, inputs = [[(n["name"], n["description"] or n["name"]) for n in await pulse.nodes(nodes) if not n["monitor"]]
+                           for nodes in ("sinks", "sources")]
         groups = (("output", outputs, "core.outputs", "speaker"), ("input", inputs, "core.microphones", "mic"))
         return [{"value": value, "label": label, "group": i18n.t(group), "icon": icon}
                 for name, devices, group, icon in groups if kind in (None, name) for value, label in devices]

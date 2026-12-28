@@ -79,6 +79,21 @@ async def nodes(kind="sinks"):
     return await _cached(("nodes", kind), lambda: _nodes(kind))
 
 
+async def twin(name):
+    """The output that feeds a virtual microphone, or None for a real one."""
+    sinks = {n["name"]: n for n in await nodes("sinks")}
+    source = next((n for n in await nodes("sources") if n["name"] == name), None)
+    group = source and source["props"].get("node.link-group")
+    if sink := group and next((n for n in sinks.values() if n["props"].get("node.link-group") == group), None):
+        return sink
+    if source and not source["monitor"] and "pulse.module.id" in source["props"]:
+        for module in json.loads(await arun("pactl", "-f", "json", "list", "modules") or "[]"):
+            args = dict(a.split("=", 1) for a in (module.get("argument") or "").split() if "=" in a)
+            if module.get("name") == "module-remap-source" and args.get("source_name") == name:
+                name = args.get("master", "")
+    return sinks.get(name.removesuffix(".monitor")) if name.endswith(".monitor") else None
+
+
 async def default(kind="sink"):
     return await _cached(("default", kind), lambda: _default(kind))
 
