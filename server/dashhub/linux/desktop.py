@@ -134,7 +134,7 @@ def watch(told):
     wake = asyncio.Event()
 
     async def look():
-        before = None
+        before, failed = None, False
         while True:
             try:
                 found, windows = await windowing.snapshot()
@@ -143,9 +143,12 @@ def watch(told):
                 if now != before:
                     told(now)
                     before = now
+                failed = False
             except (OSError, RuntimeError, ValueError, KeyError) as e:
-                print(f"Desktop: the windows could not be read: {e!r}", flush=True)
-                return told(set())
+                if not failed:
+                    print(f"Desktop: the windows could not be read: {e!r}", flush=True)
+                    told(set())
+                before, failed = None, True
             wake.clear()
             try:
                 await asyncio.wait_for(wake.wait(), EVERY)

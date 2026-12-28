@@ -238,4 +238,28 @@ async def covered():
     assert ended == [1], "nothing is followed once the desktop is off"
 
 asyncio.run(covered())
+
+
+async def silent():
+    replies, told = [None, RuntimeError("core.win_kwin_silent"), RuntimeError("core.win_kwin_silent"), None], []
+    screen, window = {"id": "a", "work": (0, 0, 1920, 1080)}, {"rect": (0, 0, 1920, 1080), "state": "max"}
+
+    async def snapshot():
+        reply = replies.pop(0) if replies else None
+        if reply:
+            raise reply
+        return [screen], [window]
+
+    kept = linux.windowing, linux.EVERY
+    linux.windowing, linux.EVERY = SimpleNamespace(snapshot=snapshot, watch=lambda wake: None), 0.01
+    end = linux.watch(told.append)
+    for _ in range(500):
+        if len(told) > 2:
+            break
+        await asyncio.sleep(0.01)
+    end()
+    linux.windowing, linux.EVERY = kept
+    assert told == [{"a"}, set(), {"a"}], "a desktop that does not answer once is still followed"
+
+asyncio.run(silent())
 print("ok")

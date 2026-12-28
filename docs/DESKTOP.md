@@ -97,20 +97,21 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 
 ## What was tested
 
-"Ran" means that the real app did it on that system. "Test desktop" is a virtual display (Xvfb with openbox, headless sway) in Ubuntu 24.04 under WSL: the real app ran there, without a real monitor, mouse or graphics card.
+"Ran" means that the real app did it on that system. "Test desktop" is a virtual display (Xvfb with openbox, headless sway) in Ubuntu 24.04 under WSL: the real app ran there, without a real monitor, mouse or graphics card. "KDE VM" is Fedora 44 with Plasma on Wayland in VirtualBox, with one monitor and no graphics card. X11 went through XWayland there.
 
 | Area | Windows 11 | macOS | Linux |
 | --- | --- | --- | --- |
 | Compiles | Yes | Types checked only, never built or run on a Mac | Yes |
 | Widgets on two monitors, transparent background | Ran, both at 100 % | Not tested | Test desktop, X11 and sway |
 | Clicks go to Explorer outside of the widgets | Ran, checked with the window under the pointer | Not tested | Not tested |
-| Covered widgets rest, then come back | Ran | Not tested | Test desktop, X11 and sway |
+| Covered widgets rest, then come back whole | Ran | Not tested | KDE VM, Wayland and X11. Test desktop, X11 and sway |
 | Server restarted, on the same port and on a new one | Ran | Not tested | Not tested |
 | Explorer restart, change of display | Simulated with the messages Windows sends | Does not apply | Not tested |
 | Hidden during a full screen app | Ran, with a test window | Does not apply | Does not apply |
 | Wallpaper in the preview | Ran | Not tested | Sway on the test desktop. Only the parsers for GNOME and KDE |
 | A monitor that goes and comes back, new resolution | Automated test of the layout | The same | The same |
-| Windows 10, KDE Plasma, Hyprland, Cinnamon, XFCE | Not tested | | Not tested |
+| Widgets stay behind a file manager that opens | Ran, with a window like the one Explorer makes | Not tested | KDE VM |
+| Windows 10, Hyprland, Cinnamon, XFCE | Not tested | | Not tested |
 
 ### Checklist for a real machine
 

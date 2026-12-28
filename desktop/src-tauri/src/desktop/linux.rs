@@ -125,6 +125,7 @@ pub fn shape(window: &WebviewWindow, rects: &[Rect]) {
     let Ok(gtk) = window.gtk_window() else { return };
     let rects: Vec<RectangleInt> = rects.iter().map(|&(x, y, w, h)| RectangleInt::new(x, y, w, h)).collect();
     cut(&gtk, &Region::create_rectangles(&rects));
+    redraw(window);
 }
 
 fn cut(gtk: &gtk::ApplicationWindow, region: &Region) {
@@ -149,6 +150,20 @@ pub fn keyboard(window: &WebviewWindow) {
 /// The server tells which monitors are covered, since it already follows the windows.
 pub fn wake(window: &WebviewWindow) {
     let _ = window.as_ref().show();
+    redraw(window);
+}
+
+/// WebKit loses parts of what it draws while a page starts or comes back, and then only draws again what changes. Once more a
+/// second later, because the first time can come too early on X11.
+fn redraw(window: &WebviewWindow) {
+    let _ = window.eval(
+        "for (const wait of [0, 1000]) setTimeout(() => {
+            const root = document.documentElement;
+            root.style.background = '#00000001';
+            root.offsetHeight;
+            root.style.background = '';
+        }, wait);",
+    );
 }
 
 pub fn expect(_: &WebviewWindow, _: Vec<Rect>) {}
