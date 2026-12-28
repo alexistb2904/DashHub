@@ -19,12 +19,12 @@ const UPDATE_IMAGE = `docker compose pull
 docker compose up -d`;
 
 const UPDATE_SOURCE = `git fetch --tags
-git checkout server-v0.1.15
+git checkout server-v0.1.16
 docker compose up -d --build`;
 
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
-sudo git checkout server-v0.1.15
+sudo git checkout server-v0.1.16
 sudo .venv/bin/pip install -r server/requirements.txt
 cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
 sudo systemctl restart dashhub-server`;
