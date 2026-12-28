@@ -199,6 +199,10 @@ class Plugin:
     async def play_sound(self, speaker, url):
         raise NotImplementedError
 
+    async def wallpapers(self, monitors):
+        """What this extension draws over the system's wallpaper: {monitor id: {"path": picture, "position": "fill" or "span"}}."""
+        return {}
+
 
     @functools.cached_property
     def vision(self):

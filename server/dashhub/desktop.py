@@ -4,6 +4,7 @@ import hashlib
 import io
 import re
 import sys
+from pathlib import Path
 
 from .paths import DATA, read_json, save_settings, write_json
 
@@ -88,7 +89,7 @@ class Desktop:
         self.options = options(host.settings.get("desktop"))
         self.ready = False
         self.monitors, self.sent, self.problem, self.timers = [], None, None, []
-        self.covered, self.unwatch = set(), None
+        self.covered, self.unwatch, self.painted = set(), None, {}
         stored = read_json(FILE, {})
         self.links = stored["links"] if isinstance(stored, dict) and isinstance(stored.get("links"), dict) else {}
 
@@ -140,6 +141,20 @@ class Desktop:
         self.push()
         if tell:
             self.tell_editor()
+
+    async def paint(self):
+        """The editor is looking: asks the extensions that draw their own wallpaper what is on each monitor."""
+        painted = {}
+        for plugin in self.host.plugins.values():
+            if self.host.enabled(plugin):
+                try:
+                    painted.update({id: {**look, "path": Path(look["path"])} for id, look in (await plugin.wallpapers(self.monitors)).items()})
+                except Exception as e:
+                    print(f"{plugin.id}.wallpapers() failed: {e!r}", flush=True)
+        self.painted = painted
+
+    def wallpaper_of(self, monitor):
+        return {**monitor["wallpaper"], **self.painted.get(monitor["id"], {})}
 
     def held(self):
         before = dict(self.links)
@@ -218,8 +233,8 @@ class Desktop:
         held = self.held() if self.monitors else {}
         return {"problem": system().problem() or self.problem, "full_screen": getattr(system(), "FULL_SCREEN", False),
                 "monitors": [{**{k: m[k] for k in ("id", "name", "primary", "area", "work", "scale")}, "page": held.get(m["id"]),
-                              "wallpaper": {**{k: m["wallpaper"][k] for k in ("position", "color")}, **self.picture(m["wallpaper"]["path"])}}
-                             for m in self.monitors]}
+                              "wallpaper": {**{k: look[k] for k in ("position", "color")}, **self.picture(look["path"])}}
+                             for m in self.monitors for look in [self.wallpaper_of(m)]]}
 
     @staticmethod
     def picture(path):
@@ -236,7 +251,7 @@ class Desktop:
         """A picture for the preview, no bigger than it needs. Blocking: call it in a thread."""
         from PIL import Image, ImageOps
 
-        path = next((m["wallpaper"]["path"] for m in self.monitors if (self.picture(m["wallpaper"]["path"])["url"] or "").endswith(f"/{key}")), None)
+        path = next((path for m in self.monitors if (self.picture(path := self.wallpaper_of(m)["path"])["url"] or "").endswith(f"/{key}")), None)
         if path is None:
             return None
         with Image.open(path) as image:

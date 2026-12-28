@@ -33,6 +33,8 @@ async def _page(req):
 async def about(req):
     desktop = _desktop(req)
     await desktop.refresh()
+    if desktop.options["on"]:
+        await desktop.paint()
     return web.json_response(desktop.snapshot(), headers=NO_STORE)
 
 
