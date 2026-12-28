@@ -26,6 +26,8 @@ const TRIES: u32 = 5;
 struct Surface {
     url: Url,
     area: Rect,
+    /// Where the page has widgets, even the ones it hides for now.
+    boxes: Vec<Rect>,
 }
 
 static WANTED: Mutex<Option<HashMap<String, Surface>>> = Mutex::new(None);
@@ -86,8 +88,9 @@ fn on_main(app: &AppHandle, run: impl FnOnce() + Send + 'static) {
 fn surface(row: &Value) -> Option<(String, Surface)> {
     let id = row["id"].as_str().filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))?;
     let url = row["url"].as_str().and_then(|url| Url::parse(url).ok()).filter(crate::local)?;
+    let boxes = row["boxes"].as_array().map(Vec::as_slice).unwrap_or_default().iter().filter_map(rect).collect();
     let side = |key: &str| row[key].as_i64().and_then(|n| i32::try_from(n).ok());
-    Some((format!("{PREFIX}{id}"), Surface { url, area: (side("x")?, side("y")?, side("w")?, side("h")?) }))
+    Some((format!("{PREFIX}{id}"), Surface { url, area: (side("x")?, side("y")?, side("w")?, side("h")?), boxes }))
 }
 
 fn rect(row: &Value) -> Option<Rect> {
@@ -121,9 +124,12 @@ fn settle(app: &AppHandle, attempt: u32) {
         match (app.get_webview_window(label), shown.get(label)) {
             (Some(_), Some(now)) if now == surface => continue,
             (Some(window), Some(now)) => {
-                let (moved, Surface { url, area }) = (now.url != surface.url, surface.clone());
+                let (moved, resized, Surface { url, area, boxes }) = (now.url != surface.url, now.area != surface.area, surface.clone());
                 on_main(app, move || {
-                    system::place(&window, area);
+                    if resized {
+                        system::place(&window, area);
+                    }
+                    system::expect(&window, boxes);
                     if moved {
                         system::wake(&window);
                         let _ = window.navigate(url);
@@ -132,8 +138,11 @@ fn settle(app: &AppHandle, attempt: u32) {
             }
             _ => match open(app, label, surface) {
                 Ok(window) => {
-                    let area = surface.area;
-                    on_main(app, move || system::adopt(&window, area));
+                    let Surface { area, boxes, .. } = surface.clone();
+                    on_main(app, move || {
+                        system::adopt(&window, area);
+                        system::expect(&window, boxes);
+                    });
                 }
                 Err(why) => {
                     error = Some(why.to_string());
@@ -194,9 +203,10 @@ mod tests {
 
     #[test]
     fn a_window_only_shows_this_server() {
-        let row = |id: &str, url: &str| json!({"id": id, "url": url, "x": -1920, "y": 0, "w": 1920, "h": 1032});
+        let row = |id: &str, url: &str| json!({"id": id, "url": url, "x": -1920, "y": 0, "w": 1920, "h": 1032, "boxes": [[4, 8, 100, 50]]});
         let (label, one) = surface(&row("a1", "http://127.0.0.1:47615/desktop?page=a1")).unwrap();
         assert_eq!((label.as_str(), one.area), ("desktop-a1", (-1920, 0, 1920, 1032)));
+        assert_eq!(one.boxes, [(4, 8, 100, 50)]);
         assert!(is_surface(&label) && !is_surface("main"));
         assert!(surface(&row("a1", "https://example.com/desktop")).is_none());
         assert!(surface(&row("../main", "http://127.0.0.1:1/")).is_none());

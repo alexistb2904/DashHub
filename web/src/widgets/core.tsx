@@ -16,6 +16,7 @@ import { askKeyboard,
 	now as clockNow,
 	controlMeta,
 	deck,
+	everyPage,
 	editing,
 	guess,
 	ink,
@@ -316,7 +317,7 @@ const sliderOf = (x: Mate): Mate => (x.type === "slider" ? x : x.type === "butto
 // The apps a slider set to "others" leaves alone: those the other sliders of its page set with the same control on the same
 // machine. Same rule as deck.with_others on the PC.
 function othersSkip(wid: string): string[] {
-	for (const page of deck.value?.pages ?? []) {
+	for (const page of everyPage()) {
 		const mates: Mate[] = (page.widgets ?? []).flatMap((x: Mate) => (x.type === "stack" && Array.isArray(x.children) ? [x, ...x.children] : [x]));
 		const me = mates.find((x) => x.id === wid);
 		if (!me) continue;
@@ -1449,7 +1450,7 @@ function soundAsked(id: string, m: any, elsewhere: boolean) {
 
 // A sound outlives its page, not its widget.
 effect(() => {
-	if (deck.value) keepPages(new Set(deck.value.pages.flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
+	if (deck.value) keepPages(new Set(everyPage().flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
 });
 
 function HtmlTile(props: WidgetProps) {

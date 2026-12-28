@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
 
-from . import deck, devices, i18n, market, permissions, photos, pki
+from . import deck, devices, i18n, market, permissions, photos, pki, screens
 from .mirror import filled
 from .paths import DATA, read_json, write_json
 
@@ -824,7 +824,7 @@ class LinkClient:
         if not self.sent_pages:
             return
         private = self.host.private_state_ids
-        data = {k: v for k, v in (self.host.state if full else pending).items() if k.partition("_")[0] not in private}
+        data = screens.others({k: v for k, v in (self.host.state if full else pending).items() if k.partition("_")[0] not in private})
         looks = self.host.visible(data, "view", False)
         if not self.config["permissions"].get("control"):
             # Without the right to control, the server's screens only look: what a screen that only looks gets, whatever the server says of them.

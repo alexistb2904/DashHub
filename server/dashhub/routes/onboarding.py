@@ -401,6 +401,8 @@ async def restore_backup(req):
     if cfg is None:
         raise web.HTTPNotFound()
     host = _host(req)
+    # The backup is about the pages of the screens. The desktop keeps the ones it has.
+    cfg = {**{k: v for k, v in cfg.items() if k != "desktop"}, **{k: v for k, v in host.deck.items() if k == "desktop"}}
     deck.backup(host.deck)
     host.set_deck(cfg)
     return _replaced(host)

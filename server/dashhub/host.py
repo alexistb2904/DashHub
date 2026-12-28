@@ -13,7 +13,7 @@ from pathlib import Path
 
 import aiohttp
 
-from . import appearance, deck, devices, heaps, i18n, market, permissions, photos, tiles, videos
+from . import appearance, deck, devices, heaps, i18n, market, permissions, photos, screens, tiles, videos
 from .api import Plugin
 from .audio import AudioFeatures
 from .vision import VisionService
@@ -586,6 +586,8 @@ class Host:
         """State as a screen may see it: view-only screens get what each plugin's redact() leaves,
         and a screen without commands also gets what hide_commands() leaves."""
         private = getattr(self, "private_state_ids", ())
+        if role != "admin":
+            data = screens.others(data)
         if role == "admin" or (role != "view" and commands
                                and not any(k.partition("_")[0] in private for k in data)):
             return data

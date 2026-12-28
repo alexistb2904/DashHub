@@ -6,7 +6,7 @@ import { fitted } from "./desktop";
 import { isShown, SheetLayer, Tile, useTheme } from "./Deck";
 
 type Rect = [number, number, number, number];
-const LAYERS = ".sheet.show, .kb, .toast.show";
+const LAYERS = ".desk-layers :is(.sheet.show, .kb, .toast.show), .desk dialog[open]";
 // A tile that hides fades out first.
 const SHRINK_MS = 350;
 
@@ -46,7 +46,7 @@ export function DesktopPage() {
 	const tiles = (page?.widgets ?? []).filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
 	// Only these parts of the window exist for the mouse: everywhere else is the real desktop.
 	const measure = () => {
-		const open = [...(layers.current?.querySelectorAll<HTMLElement>(LAYERS) ?? [])];
+		const open = [...document.querySelectorAll<HTMLElement>(LAYERS)];
 		tell([...tiles, ...open.map((el): Rect => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight])]);
 	};
 	const latest = useRef(measure);
@@ -63,10 +63,19 @@ export function DesktopPage() {
 			typing = asks;
 		});
 		watch.observe(layers.current!, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+		// A widget opens its own dialog, in the middle of the window.
+		let dialogs = 0;
+		const opened = new MutationObserver(() => {
+			const now = document.querySelectorAll(".desk dialog[open]").length;
+			if (now !== dialogs) latest.current();
+			dialogs = now;
+		});
+		opened.observe(layers.current!.parentElement!, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
 		const onFocus = (e: FocusEvent) => (e.target as Element).matches?.("input:not([type=range], [type=checkbox], [type=button]), textarea, [contenteditable]") && askKeyboard();
 		addEventListener("focusin", onFocus);
 		return () => {
 			watch.disconnect();
+			opened.disconnect();
 			removeEventListener("focusin", onFocus);
 		};
 	}, []);

@@ -1181,6 +1181,7 @@ function EditingWhere() {
 	const go = (server: boolean) => {
 		const url = new URL(location.href);
 		url.searchParams.set("deck", server ? "server" : "pc");
+		url.searchParams.delete("surface");
 		location.assign(url.toString());
 	};
 	const busy = saving.value === "saving";

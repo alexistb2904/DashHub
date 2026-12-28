@@ -36,6 +36,7 @@ struct Surface {
     hwnd: isize,
     area: Rect,
     shape: Vec<Rect>,
+    boxes: Vec<Rect>,
     covered: Option<Instant>,
     rest: Rest,
 }
@@ -65,7 +66,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect) {
         SetWindowSubclass(hwnd, Some(surface_proc), SUBCLASS, 0);
         SetWindowRgn(hwnd, CreateRectRgn(0, 0, 0, 0), 1);
     }
-    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, area, shape: Vec::new(), covered: None, rest: Rest::Awake });
+    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, area, shape: Vec::new(), boxes: Vec::new(), covered: None, rest: Rest::Awake });
     place(window, area);
     unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
 }
@@ -99,6 +100,13 @@ unsafe fn full_screen() -> bool {
 pub fn keyboard(window: &WebviewWindow) {
     if let Some(hwnd) = handle(window) {
         unsafe { SetForegroundWindow(hwnd) };
+    }
+}
+
+/// A page at rest does not say that a widget appears where nothing covers it, so its place counts before it shows.
+pub fn expect(window: &WebviewWindow, boxes: Vec<Rect>) {
+    if let Some(s) = SURFACES.lock().unwrap().iter_mut().find(|s| s.label == window.label()) {
+        s.boxes = boxes;
     }
 }
 
@@ -251,7 +259,7 @@ unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> i32 {
 fn tend() {
     let Some((app, _)) = APP.get() else { return };
     let mut seen = unsafe {
-        let left = SURFACES.lock().unwrap().iter().map(|s| (s.hwnd, region(&s.shape, (s.area.0, s.area.1)))).collect::<Vec<_>>();
+        let left = SURFACES.lock().unwrap().iter().map(|s| (s.hwnd, region(&[&s.shape[..], &s.boxes[..]].concat(), (s.area.0, s.area.1)))).collect::<Vec<_>>();
         Seen { left, surface: false, desktop: false, astray: false }
     };
     if seen.left.is_empty() {

@@ -43,7 +43,7 @@ export function openDesktop() {
 
 /** Keeps the monitors up to date, and a page ready for each of them while the section is open. */
 export function useDesktop() {
-	const there = desktopOptions.value !== null;
+	const there = desktopOptions.value !== null && !editingServer;
 	useEffect(() => {
 		if (!there) return;
 		let live = true;
@@ -60,7 +60,7 @@ export function useDesktop() {
 			live = false;
 		};
 	}, [there, desktopChanged.value]);
-	const on = surface.value === "desktop" && desktopOn();
+	const on = there && surface.value === "desktop" && desktopOn();
 	useEffect(() => {
 		if (on) seatMonitors();
 	}, [on, monitors.value, deck.value]);

@@ -6,7 +6,7 @@ import time
 import traceback
 from collections import deque
 
-from . import devices, i18n, logic
+from . import devices, i18n, logic, tiles
 from .deck import checks
 from .hotkeys import KINDS as PRESSED, Hotkeys
 from .logic import resolve, starts, test_all
@@ -374,7 +374,7 @@ class Automations:
         elif kind == "timer":
             wanted, at = trigger.get("timer"), time.time() * 1000
             runs = {wid: run["ends"] for wid, run in (self.host.state.get("timer") or {}).items() if run.get("ends") and run.get("since") is not None}
-            runs.update((w["id"], w["until"]) for page in self.host.deck.get("pages", []) for w in page.get("widgets", [])
+            runs.update((w["id"], w["until"]) for w in tiles.every(self.host.deck)
                         if w.get("type") == "timer" and w.get("mode") == "date" and isinstance(w.get("until"), (int, float)))
             done = {(wid, ends) for wid, ends in runs.items() if ends <= at and (not wanted or wid == wanted)}
             before = self.rang.get(aid)

@@ -151,6 +151,8 @@ pub fn wake(window: &WebviewWindow) {
     let _ = window.as_ref().show();
 }
 
+pub fn expect(_: &WebviewWindow, _: Vec<Rect>) {}
+
 pub fn forget(_: &WebviewWindow) {}
 
 /// `changed` is told when the monitors or the panels may have moved.

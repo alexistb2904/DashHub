@@ -7,6 +7,8 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
+from PIL import Image
+
 HERE = Path(__file__).resolve().parent
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(HERE))
@@ -14,7 +16,7 @@ sys.path.insert(0, str(HERE))
 from dashhub import deck, desktop, devices, profiles, screens, starters, tiles  # noqa: E402
 from dashhub.host import Host  # noqa: E402
 from dashhub.link_client import LinkClient  # noqa: E402
-from dashhub.routes import base  # noqa: E402
+from dashhub.routes import base, onboarding  # noqa: E402
 from dashhub.web import _screen_deck, make_app  # noqa: E402
 
 LEFT, RIGHT = {"id": "path-1", "name": "LG", "w": 1920, "h": 1032}, {"id": "path-2", "name": "Dell", "w": 2560, "h": 1392}
@@ -58,8 +60,21 @@ assert desktop.match(pages, there(docked, RIGHT), links)["path-9"] == "left", "t
 assert desktop.match(pages, there(docked, RIGHT), links)["path-9"] == "left", "every time"
 assert desktop.match(pages, there(docked, LEFT), links) == {"path-1": "left"}, "until the first one is back"
 twin = {**RIGHT, "id": "path-8"}
+again, moved = {}, [{**pages[0], "monitor": {**pages[0]["monitor"], "id": "path-9"}}, *pages[1:]]
+assert desktop.match([], there(LEFT), again) == {} and not again, "nothing is decided before there is a page"
+assert desktop.match(pages, there(LEFT), again) and desktop.match(moved, there(docked), again)
+assert desktop.match(moved, there(LEFT), again) == {"path-1": "left"}, "a dock and back, with a change in between"
 seen = {}
 assert "path-8" not in desktop.match(pages, there(RIGHT, twin), seen) and desktop.match(pages, there(twin), seen) == {}, "the twin of a monitor never takes its widgets"
+
+place = {**there(LEFT)[0], "scale": 1.5, "work": (0, 0, 2880, 1548)}
+assert desktop.boxes(pages[0], place)[0] == [60, 62, 375, 196], "in the pixels of the monitor"
+assert desktop.boxes(pages[1], place) == [[0, 0, 2880, 1548]], "anywhere, for a page made at another size"
+huge, limit = Path(os.environ["DASHHUB_DATA"]) / "huge.png", Image.MAX_IMAGE_PIXELS
+Image.new("1", (100, 100)).save(huge)
+Image.MAX_IMAGE_PIXELS = 10
+assert desktop.picture_size(huge, 0) is None, "a wallpaper too big to open is left out"
+Image.MAX_IMAGE_PIXELS = limit
 
 # What leaves this PC
 app = make_app({"disabled": [], "opted": [], "casts": [], "clients": [{"ip": "10.0.0.5", "can": "control"}], "others": "none", "port": 47600, "pc_ip": "10.0.0.2", "language": "en", "time_format": "auto", "_local": ()}, managed=True)
@@ -85,6 +100,9 @@ entry = {"page": "", "page_name": "", "profile": "", "profile_name": "", "asleep
 screens.report(host, app["screens_seen"], screens.DESKTOP + "left", "desktop LG", entry)
 screens.report(host, app["screens_seen"], "b:10.0.0.5", "Tablet", {**entry, "asleep": True})
 assert host.state["screens"]["desktop_lg"] == entry and host.state["screens"]["all_asleep"] is True, "a desktop window never keeps the screens awake"
+host.state["screens"]["desktop_lg"] = {**entry, "desktop": True}
+told = {role: host.visible({"screens": host.state["screens"]}, role)["screens"] for role in ("admin", "control", "view")}
+assert "desktop_lg" in told["admin"] and all("desktop_lg" not in told[r] and "tablet" in told[r] for r in ("control", "view")), "no screen hears of the monitors"
 assert make_app({**app["settings"]}, managed=False)["desktop"] is None, "no desktop without the desktop app"
 
 
@@ -140,6 +158,15 @@ async def windows():
     assert events == [[]], "off closes every window"
 
 asyncio.run(windows())
+
+
+async def backup():
+    host.set_deck(cfg)
+    deck.backup({"pages": [{"id": "before", "widgets": []}], "desktop": {"pages": [copy.deepcopy(pages[1])]}})
+    await onboarding.restore_backup(SimpleNamespace(app=app, remote="127.0.0.1", headers={}, query={}, cookies={}))
+    assert [p["id"] for p in host.deck["pages"]] == ["before"] and host.deck["desktop"] == cfg["desktop"], "going back to other pages keeps the desktop"
+
+asyncio.run(backup())
 
 
 # Linux

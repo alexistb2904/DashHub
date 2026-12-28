@@ -290,10 +290,13 @@ export const profileBy = computed(() => {
 	return shown && (shown === choice.automatic || shown === choice.active) ? choice.by : undefined;
 });
 export const enabledPlugins = computed(() => new Set(plugins.value.filter((p) => p.enabled).map((p) => p.id)));
+/** With the pages of the desktop, which `pages` only holds in the editor. */
+export const everyPage = () => [...(deck.value?.pages ?? []), ...(deck.value?.desktop?.pages ?? [])];
 export const shownPages = computed(() => {
 	const d = deck.value;
 	if (!d) return [];
 	if (editing.value) return d.pages;
+	if (desktopPage) return d.desktop?.pages.filter((p) => p.id === desktopPage) ?? [];
 	const enabled = enabledPlugins.value;
 	const screens = d.pages.filter((p) => !p.target);
 	const pages = screens.filter((p) => !p.requires || enabled.has(p.requires));
@@ -942,6 +945,7 @@ function listen(sounds: boolean) {
 	});
 	hangUp = () => {
 		clearTimeout(reload);
+		clearTimeout(holding);
 		source.close();
 	};
 	reopen = () => {
@@ -1012,7 +1016,7 @@ function tellScreen() {
 	};
 	effect(() => {
 		if (!online.value) return void ((sent = ""), (resting = false));
-		const pages = desktopPage ? (deck.value?.desktop?.pages.filter((p) => p.id === desktopPage) ?? []) : shownPages.value,
+		const pages = shownPages.value,
 			page = pages[Math.min(pageIndex.value, pages.length - 1)];
 		if (!page) return;
 		body = JSON.stringify({ page: page.id, profile: effectiveProfile.value, asleep: asleep.value, hidden: hidden.value, unseen: unseen.value, tab: TAB, size: self === top ? [...viewport.value, devicePixelRatio] : undefined });

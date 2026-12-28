@@ -2245,7 +2245,7 @@ export function Setup() {
 				d = deck.value!;
 			}
 			const grid = mode === "deck" ? keys.current?.grid : null;
-			if (d && grid && !d.pages.some((p) => p.target)) {
+			if (d && grid && !d.pages.some((p) => p.target === "streamdeck")) {
 				const first = keys.current!.first;
 				const made = first ? await api<{ page: Deck["pages"][number] }>("POST", "/api/admin/streamdeck/presets", { id: first, grid }).catch(() => null) : null;
 				d = {

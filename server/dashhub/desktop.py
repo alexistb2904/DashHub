@@ -9,6 +9,7 @@ from .paths import DATA, read_json, save_settings, write_json
 
 FILE = DATA / "desktop.json"
 SETTLE = (0.4, 2.5)
+RETRY = 15
 LOCAL = {"127.0.0.1", "::1"}
 PREVIEW = 1920
 MAX_RECTS = 400
@@ -43,8 +44,16 @@ def picture_size(path, stamp):
     try:
         with Image.open(path) as image:
             return image.size[::-1] if image.getexif().get(0x0112) in (5, 6, 7, 8) else image.size
-    except (OSError, ValueError, SyntaxError):
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
         return None
+
+
+def boxes(page, monitor):
+    """Where the widgets are, shown or not, in the monitor's own pixels. A page made for another size is moved by the window itself."""
+    (_, _, w, h), scale = monitor["work"], monitor["scale"]
+    if any(abs(a / scale - b) > 1 for a, b in ((w, page["monitor"]["w"]), (h, page["monitor"]["h"]))):
+        return [[0, 0, w, h]]
+    return [[round(widget[k] * scale) for k in "xywh"] for widget in page["widgets"]]
 
 
 def match(pages, monitors, links):
@@ -54,7 +63,7 @@ def match(pages, monitors, links):
     free = {p["id"]: p for p in pages}
     for monitor in monitors:
         if page := next((p for p in free.values() if p["monitor"]["id"] == monitor["id"]), None):
-            out[monitor["id"]] = page["id"]
+            out[monitor["id"]] = links[monitor["id"]] = page["id"]
             del free[page["id"]]
     for monitor in monitors:
         if monitor["id"] in out:
@@ -66,7 +75,8 @@ def match(pages, monitors, links):
         if page:
             out[monitor["id"]] = page["id"]
             del free[page["id"]]
-        links.setdefault(monitor["id"], page["id"] if page else None)
+        if any(p["monitor"]["name"] == monitor["name"] for p in pages):
+            links.setdefault(monitor["id"], page["id"] if page else None)
     return out
 
 
@@ -123,6 +133,9 @@ class Desktop:
             self.monitors = await system().monitors()
         except Exception as e:
             print(f"Desktop: the monitors could not be read: {e!r}", flush=True)
+            if self.options["on"]:
+                loop = asyncio.get_running_loop()
+                self.timers = [*self.timers[-1:], loop.call_later(RETRY, lambda: loop.create_task(self.refresh(tell=True)))]
             return
         self.push()
         if tell:
@@ -149,7 +162,7 @@ class Desktop:
                 if page and page["widgets"]:
                     x, y, w, h = monitor["work"]
                     windows.append({"id": page["id"], "url": f"http://127.0.0.1:{self.host.settings['port']}/desktop?page={page['id']}",
-                                    "monitor": monitor["name"], "x": x, "y": y, "w": w, "h": h})
+                                    "monitor": monitor["name"], "x": x, "y": y, "w": w, "h": h, "boxes": boxes(page, monitor)})
         out = {"on": self.options["on"], "game": self.options["game"], "windows": windows}
         if out != self.sent or again:
             self.sent = out

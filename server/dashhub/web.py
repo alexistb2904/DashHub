@@ -447,7 +447,7 @@ async def screen_report(req):
     if device == devices.DESKTOP:
         page = next((p for p in (host.deck.get("desktop") or {}).get("pages", ()) if p["id"] == body.get("page")), None)
         if page:
-            entry.update(page=page["id"], page_name=page["name"])
+            entry.update(page=page["id"], page_name=page["name"], desktop=True)
             screens.report(host, req.app["screens_seen"], screens.DESKTOP + page["id"], f"desktop {page['name']}", entry)
         host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True)
         return web.json_response({"ok": True})

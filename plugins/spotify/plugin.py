@@ -532,7 +532,7 @@ class Spotify(Plugin):
         # A plain slider or knob bound to Spotify has no widget of ours to say it is in view: an awake screen on its page counts.
         screens = (getattr(self.host, "state", None) or {}).get("screens") or {}
         shown = {s.get("page") for s in screens.values() if isinstance(s, dict) and not s.get("asleep") and not s.get("hidden")}
-        pages = (getattr(self.host, "deck", None) or {}).get("pages") or []
+        pages = tiles.pages(getattr(self.host, "deck", None))
         return any('"control": "spotify.' in json.dumps(p.get("widgets") or []) for p in pages if p.get("id") in shown)
 
     def _on_keys(self):

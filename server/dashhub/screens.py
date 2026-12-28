@@ -41,6 +41,14 @@ def prune(host, seen, now=None):
         publish(host, seen)
 
 
+def others(data):
+    """The state without what the widgets on this computer's desktop report: it is nobody else's."""
+    found = data.get("screens")
+    if not isinstance(found, dict):
+        return data
+    return {**data, "screens": {k: v for k, v in found.items() if not (isinstance(v, dict) and v.get("desktop"))}}
+
+
 def publish(host, seen):
     out, taken = {}, set(TOTALS)
     for device, (name, entry, _) in sorted(seen.items()):
