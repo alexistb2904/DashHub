@@ -96,7 +96,7 @@ jobs:
                     - { image: "debian:12", format: package, setup: apt-get update -q && apt-get install -y -q sudo curl }
                     - { image: "ubuntu:24.04", format: package, setup: apt-get update -q && apt-get install -y -q sudo curl }
                     - { image: "fedora:latest", format: package, setup: dnf install -y -q sudo curl }
-                    - { image: "opensuse/tumbleweed", format: package, setup: zypper --non-interactive install sudo curl tar gzip }
+                    - { image: "opensuse/tumbleweed", format: package, setup: zypper --non-interactive install sudo curl tar gzip gawk }
                     - { image: "archlinux:latest", format: appimage, setup: pacman -Syu --noconfirm sudo curl }
                     - { image: "rockylinux/rockylinux:10", format: appimage, setup: dnf install -y -q sudo curl }
         runs-on: ubuntu-latest

@@ -993,6 +993,7 @@ EOF
   fi
 
   have curl || have wget || die "curl or wget is needed to download DashHub."
+  have awk || die "awk is needed to read the release checksums. Install it with your package manager (gawk)."
   have sha256sum || have shasum || die "sha256sum (coreutils) or shasum is needed to check the download."
   if [ "$os" = linux ]; then install_linux; else install_macos; fi
 }
