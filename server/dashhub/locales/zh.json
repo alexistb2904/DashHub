@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "你没有允许 DashHub 使用你的 ChatGPT 账户。",
   "core.assistant_signed_in": "已用 ChatGPT 登录",
   "core.assistant_too_long": "AI 执行了太多步骤仍未完成。请提出更小的请求，或让它继续。",
-  "core.assistant_unreadable": "DashHub 无法读取 AI 的回答。请重试或选择其他模型。",
-  "core.desktop_help": "在这台电脑的桌面上显示你的小组件，位于壁纸之上、窗口之后。关闭时，DashHub 完全不会动你的桌面。",
-  "core.desktop_setup_help": "在编辑器中布置：选择顶部“屏幕”旁边的“桌面”。",
-  "core.desktop_kw": "桌面 小组件 壁纸 显示器"
+  "core.assistant_unreadable": "DashHub 无法读取 AI 的回答。请重试或选择其他模型。"
 }

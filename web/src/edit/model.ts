@@ -1,10 +1,10 @@
 import { computed, signal } from "@preact/signals";
 import { locale, t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
-import { api, ask, deck, deckRev, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
+import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
 import { moving, without } from "./drag";
 import { navOf } from "../core/profiles";
-import { fitted, freePlace, inPixels, inside, inUnits, LEAST, parted, SNAP } from "../deck/desktop";
+import { fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../deck/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../deck/layout";
 import { FONT_FILE, FONTS, type Look } from "../core/theme";
 import type { Option } from "./ui";
@@ -47,12 +47,7 @@ export type Monitor = {
 	wallpaper: { position: string; color: string | null; url: string | null; size: [number, number] | null };
 };
 export const monitors = signal<Monitor[]>([]);
-const SNAPPING = "dashhub.editor.desktopSnap";
-export const snapping = signal(localStorage.getItem(SNAPPING) !== "off");
-export function setSnapping(on: boolean) {
-	snapping.value = on;
-	localStorage.setItem(SNAPPING, on ? "on" : "off");
-}
+export const deskGrid = () => desktopOptions.value?.grid ?? 0;
 export const workSize = (m: Monitor) => [Math.round(m.work[2] / m.scale), Math.round(m.work[3] / m.scale)] as const;
 const ownOf = (m: Monitor) => ({ id: m.id, name: m.name, w: workSize(m)[0], h: workSize(m)[1] });
 /** The page a monitor shows. The PC knows which one it is when a monitor moved to another port. */
@@ -79,7 +74,7 @@ export function seatMonitors() {
 	deck.value = next;
 }
 // A Stream Deck key is one whole button (two grid units), so its widgets move and grow by whole keys.
-export const stepOf = (page?: Page | null) => (isKeys(page) ? 2 : isDesktop(page) ? (snapping.value ? SNAP : 1) : 1);
+export const stepOf = (page?: Page | null) => (isKeys(page) ? 2 : isDesktop(page) ? deskGrid() || 1 : 1);
 // With dials, a Stream Deck page has one more row: its top half is the touch strip, its bottom half holds one item per dial.
 export const gridRows = (grid: { rows: number; dials?: number }) => grid.rows + (grid.dials ? 1 : 0);
 export const dialTop = (page?: Page | null) => (isKeys(page) && deck.value?.streamdeck?.dials ? deck.value.streamdeck.rows * 2 : Infinity);
@@ -451,7 +446,7 @@ export function fitAround(page: Page, box: Box, ignore?: string, mid?: { x: numb
 }
 
 function freeSpot(page: Page, w: number, h: number) {
-	if (isDesktop(page)) return freePlace(page.widgets, w, h, page.monitor!.w, page.monitor!.h);
+	if (isDesktop(page)) return freePlace(page.widgets, w, h, page.monitor!.w, page.monitor!.h, deskGrid());
 	const step = stepOf(page);
 	for (let y = page.target && h < 2 ? dialTop(page) : 0; y + h <= page.rows * 2; y += step)
 		for (let x = 0; x + w <= page.cols * 2; x += step) if (fits(page, { x, y, w, h })) return { x, y };

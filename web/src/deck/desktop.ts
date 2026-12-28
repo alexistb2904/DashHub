@@ -5,9 +5,8 @@ export type OwnMonitor = { id: string; name: string; w: number; h: number };
 type Placed = Box & { id: string };
 type Desk = { widgets: Placed[]; monitor?: OwnMonitor };
 
-export const SNAP = 8;
 export const LEAST = 24;
-const MARGIN = 16;
+const GAP = 8;
 /** A half button of the screens' grid, so a widget starts here at the size it has there. */
 export const inPixels = (units: number) => units * 64 - 8;
 export const inUnits = (pixels: number) => Math.max(1, Math.round((pixels + 8) / 64));
@@ -35,16 +34,26 @@ export function fitted<P extends Desk>(page: P, w: number, h: number): P {
 	};
 }
 
+/** The grid of a work area, centered so both sides keep the same margin. Its cells are `step` apart and 8 pixels are left between
+ * widgets, as on the screens. A step of 0 is no grid at all. */
+export function gridOf(room: number, step: number) {
+	const from = step ? GAP / 2 + Math.floor((room % step) / 2) : 0;
+	const near = (n: number) => (step ? from + Math.round((n - from) / step) * step : Math.round(n));
+	return { from, start: near, end: (n: number) => (step ? near(n + GAP) - GAP : Math.round(n)) };
+}
+
 const over = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Where a new widget goes: the first free place next to the others, or a step away from the last one when there is none. */
-export function freePlace(widgets: Box[], w: number, h: number, wide: number, high: number) {
-	const xs = [MARGIN, ...widgets.map((o) => o.x + o.w + SNAP)].sort((a, b) => a - b);
-	const ys = [MARGIN, ...widgets.flatMap((o) => [o.y, o.y + o.h + SNAP])].sort((a, b) => a - b);
+export function freePlace(widgets: Box[], w: number, h: number, wide: number, high: number, step = 0) {
+	const across = gridOf(wide, step),
+		down = gridOf(high, step);
+	const xs = [across.from || GAP * 2, ...widgets.map((o) => o.x + o.w + GAP)].sort((a, b) => a - b);
+	const ys = [down.from || GAP * 2, ...widgets.flatMap((o) => [o.y, o.y + o.h + GAP])].sort((a, b) => a - b);
 	for (const y of ys)
 		for (const x of xs) if (x + w <= wide && y + h <= high && !widgets.some((o) => over(o, { x, y, w, h }))) return { x, y };
 	const last = widgets[widgets.length - 1];
-	const { x, y } = inside({ x: (last?.x ?? 0) + SNAP * 3, y: (last?.y ?? 0) + SNAP * 3, w, h }, wide, high);
+	const { x, y } = inside({ x: (last?.x ?? 0) + (step || GAP * 3), y: (last?.y ?? 0) + (step || GAP * 3), w, h }, wide, high);
 	return { x, y };
 }
 

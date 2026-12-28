@@ -348,9 +348,25 @@ export const editingServer = typeof location !== "undefined" && new URLSearchPar
 /** The page of the desktop this window shows, in the windows the desktop app puts over the wallpaper. */
 export const desktopPage = typeof location !== "undefined" && location.pathname === "/desktop" ? new URLSearchParams(location.search).get("page") : null;
 /** A click never gives a desktop window the keyboard: it is asked for when there is something to type in. */
+const LIVE_AFTER_TOUCH = 3000;
+let touchedAt = -LIVE_AFTER_TOUCH;
+if (desktopPage) addEventListener("pointerdown", () => (touchedAt = performance.now()), true);
 export const askKeyboard = () => {
 	if (desktopPage) void api("POST", "/api/desktop/keyboard", { page: desktopPage }).catch(() => {});
 };
+/** `grid` in pixels, `rate` in milliseconds between two updates, `fps` for what widgets draw themselves. 0 is no grid and no limit. */
+export type DesktopOptions = {
+	on: boolean;
+	grid: number;
+	accent: string;
+	rate: number;
+	fps: number;
+	motion: boolean;
+	pictures: "sharp" | "light";
+	game: boolean;
+};
+/** null where there is no desktop to offer: only the desktop app has one, and only for pages of its own computer. */
+export const desktopOptions = signal<DesktopOptions | null>(null);
 /** Goes up when the monitors or the desktop windows change. */
 export const desktopChanged = signal(0);
 export const practicing = typeof location !== "undefined" && new URLSearchParams(location.search).has("tour");
@@ -873,20 +889,38 @@ function listen(sounds: boolean) {
 		deckRev.value = next.rev ?? null;
 		deck.value = editing.value ? joined(next) : next;
 	});
-	source.addEventListener("desktop", () => desktopChanged.value++);
+	source.addEventListener("desktop", (e) => {
+		desktopOptions.value = JSON.parse((e as MessageEvent).data);
+		desktopChanged.value++;
+	});
 	// The first message holds every reading this screen may see: older ones that are not in it are gone.
 	let fresh = true;
 	source.addEventListener("state", (e) => {
+		const news = JSON.parse((e as MessageEvent).data);
+		if (fresh || !desktopPage) return take(news);
+		held = { ...held, ...news };
+		clearTimeout(holding);
+		const wait = touchedAt + LIVE_AFTER_TOUCH > performance.now() ? 0 : tookAt + (desktopOptions.value?.rate ?? 0) - performance.now();
+		if (wait > 0) holding = window.setTimeout(() => take(held), wait);
+		else take(held);
+	});
+	// The desktop is redrawn at the pace its owner chose, except right after a click, whose result has to show.
+	let held: Record<string, unknown> = {},
+		holding = 0,
+		tookAt = 0;
+	const take = (news: Record<string, unknown>) => {
+		held = {};
+		tookAt = performance.now();
 		const next = fresh ? {} : { ...real };
 		fresh = false;
-		for (const [key, value] of Object.entries(JSON.parse((e as MessageEvent).data))) {
+		for (const [key, value] of Object.entries(news)) {
 			if (value === null) delete next[key];
 			else next[key] = value;
 		}
 		real = next;
 		for (const [key, g] of guesses) if (!same(at(real, g.path), g.was)) guesses.delete(key);
 		show();
-	});
+	};
 	source.addEventListener("notify", (e) => {
 		if (desktopPage) return;
 		const next: Notif = JSON.parse((e as MessageEvent).data);
@@ -1042,7 +1076,8 @@ const SCREEN = Math.max(screen.width, screen.height, innerWidth, innerHeight) * 
 // Given the box it fills, in real pixels, the PC sends a copy that still covers it. A copy loses the HDR layer, so an HDR screen gets the photo itself.
 export function photoUrl(name: unknown, width = 0, height = width) {
 	if (typeof name !== "string" || !/^([0-9a-f]{24}|[0-9a-f]{32})\.(webp|jpg|png|gif)$/.test(name)) return undefined;
-	const [w, h] = [width, height].map((side) => SIDES.find((s) => s >= side));
+	const light = desktopPage && desktopOptions.value?.pictures === "light" ? 0.5 : 1;
+	const [w, h] = [width * light, height * light].map((side) => SIDES.find((s) => s >= side));
 	return `/photos/${name}${width && w && h && !matchMedia("(dynamic-range: high)").matches ? `?w=${w}&h=${h}` : ""}`;
 }
 

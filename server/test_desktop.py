@@ -88,41 +88,56 @@ assert host.state["screens"]["desktop_lg"] == entry and host.state["screens"]["a
 assert make_app({**app["settings"]}, managed=False)["desktop"] is None, "no desktop without the desktop app"
 
 
+# Options
+start = desktop.options(None)
+assert start == {"on": False, "grid": 64, "rate": 1000, "fps": 60, "motion": True, "pictures": "sharp", "game": False, "accent": ""}, "off until wanted"
+assert desktop.options({"on": 1, "grid": True, "rate": 7, "accent": "red;}", "fps": "60", "extra": 1}) == start, "nothing else gets in"
+assert desktop.options({"on": True, "grid": 0, "accent": "#12AbCd", "motion": False}) == {**start, "on": True, "grid": 0, "accent": "#12AbCd", "motion": False}
+
+
 async def windows():
     events, here = [], [there(LEFT, RIGHT)]
 
     async def monitors():
         return here[0]
 
-    base._managed_event = lambda event, **details: events.append((event, details))
+    base._managed_event = lambda event, **details: events.append(details["windows"] if event == "desktop" else (event, details))
     desktop.system = lambda: SimpleNamespace(monitors=monitors, problem=lambda: None)
     mine = host.desktop
-    await mine.start()
-    assert not events, "nothing opens before the server answers"
-    mine.open()
-    assert [(w["id"], w["x"], w["w"], w["url"]) for w in events.pop()[1]["windows"]] == [
+    await mine.change({"on": True})
+    assert not events and app["settings"]["desktop"]["on"], "nothing opens before the server answers"
+    await mine.open()
+    assert [(w["id"], w["x"], w["w"], w["url"]) for w in events.pop()] == [
         ("left", 0, 1920, "http://127.0.0.1:47600/desktop?page=left"), ("right", 3000, 2560, "http://127.0.0.1:47600/desktop?page=right")]
+    events.clear()
     mine.push()
-    assert not events, "the app hears of a change only"
+    await mine.change({"grid": 16, "accent": "#112233"})
+    assert not events and mine.options["grid"] == 16, "the app hears of a change of its own only"
+    theme = copy.deepcopy(cfg)
+    theme["theme"] = {**cfg["theme"], "accent": "#445566"}
+    host.set_deck(theme)
+    assert mine.options["accent"] == "#112233", "another theme leaves the desktop's own colour alone"
     here[0] = there(RIGHT)
     await mine.refresh()
-    assert [w["id"] for w in events.pop()[1]["windows"]] == ["right"]
+    assert [w["id"] for w in events.pop()] == ["right"]
     here[0] = there(RIGHT, LEFT)
     await mine.refresh()
-    assert {w["id"] for w in events.pop()[1]["windows"]} == {"left", "right"}
+    assert {w["id"] for w in events.pop()} == {"left", "right"}
     emptied = copy.deepcopy(cfg)
     emptied["desktop"]["pages"][1]["widgets"] = []
     host.set_deck(emptied)
-    assert [w["id"] for w in events.pop()[1]["windows"]] == ["left"], "a monitor with no widget costs no window"
+    assert [w["id"] for w in events.pop()] == ["left"], "a monitor with no widget costs no window"
     host.settings["port"] = 47601
-    mine.open()
-    assert ":47601/" in events.pop()[1]["windows"][0]["url"], "the windows follow the server to its new port"
+    await mine.open()
+    assert ":47601/" in events.pop()[0]["url"], "the windows follow the server to its new port"
     mine.told("failed layer_shell")
     assert mine.snapshot()["problem"] == "layer_shell"
     mine.told("ok")
-    assert mine.snapshot()["problem"] is None and [m["page"] for m in mine.snapshot()["monitors"]] == ["right", "left"]
-    mine.stop()
-    assert events.pop() == ("desktop", {"windows": []}), "off closes every window"
+    now = mine.snapshot()
+    assert now["problem"] is None and [m["page"] for m in now["monitors"]] == ["right", "left"]
+    events.clear()
+    await mine.change({"on": False})
+    assert events == [[]], "off closes every window"
 
 asyncio.run(windows())
 print("ok")

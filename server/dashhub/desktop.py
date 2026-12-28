@@ -2,15 +2,28 @@ import asyncio
 import functools
 import hashlib
 import io
+import re
 import sys
 
-from .paths import DATA, read_json, write_json
+from .paths import DATA, read_json, save_settings, write_json
 
 FILE = DATA / "desktop.json"
 SETTLE = (0.4, 2.5)
 LOCAL = {"127.0.0.1", "::1"}
 PREVIEW = 1920
 MAX_RECTS = 400
+# The first value is the one a new desktop has.
+CHOICES = {"on": (False, True), "grid": (64, 0, 8, 16, 32, 128), "rate": (1000, 0, 2000, 5000, 10000),
+           "fps": (60, 0, 30, 15), "motion": (True, False), "pictures": ("sharp", "light"), "game": (False, True)}
+COLOR = re.compile(r"#[0-9a-f]{6}", re.IGNORECASE)
+
+
+def options(raw):
+    raw = raw if isinstance(raw, dict) else {}
+    out = {key: next((v for v in values if type(v) is type(raw.get(key)) and v == raw[key]), values[0]) for key, values in CHOICES.items()}
+    # Without a colour of its own, the desktop follows the accent of the screens.
+    accent = raw.get("accent")
+    return {**out, "accent": accent if isinstance(accent, str) and COLOR.fullmatch(accent) else ""}
 
 
 def system():
@@ -62,23 +75,30 @@ class Desktop:
 
     def __init__(self, host):
         self.host = host
-        self.on = self.ready = False
+        self.options = options(host.settings.get("desktop"))
+        self.ready = False
         self.monitors, self.sent, self.problem, self.timers = [], None, None, []
         stored = read_json(FILE, {})
         self.links = stored["links"] if isinstance(stored, dict) and isinstance(stored.get("links"), dict) else {}
 
-    async def start(self):
-        self.on, self.problem = True, None
-        await self.refresh()
-
-    def stop(self):
-        self.on = False
-        self.push()
-
-    def open(self):
+    async def open(self):
         """The server answers on its port from here on, which may not be the one it had before."""
         self.ready = True
+        if self.options["on"]:
+            await self.refresh()
         self.push(again=True)
+
+    async def change(self, patch):
+        was, self.options = self.options, options({**self.options, **patch})
+        if self.options == was:
+            return
+        self.host.settings["desktop"] = save_settings({"desktop": self.options})["desktop"]
+        if self.options["on"] != was["on"]:
+            self.problem = None
+            self.host.usage.changed()
+            await self.refresh()
+        self.push()
+        self.tell_editor()
 
     def told(self, said):
         """What the desktop app says: the monitors changed, or its windows work or do not."""
@@ -87,7 +107,7 @@ class Desktop:
             for timer in self.timers:
                 timer.cancel()
             loop = asyncio.get_running_loop()
-            self.timers = [loop.call_later(wait, lambda: loop.create_task(self.refresh())) for wait in SETTLE]
+            self.timers = [loop.call_later(wait, lambda: loop.create_task(self.refresh(tell=True))) for wait in SETTLE]
         elif word in ("ok", "failed"):
             self.problem = (reason or "failed")[:40] if word == "failed" else None
             self.tell_editor()
@@ -96,14 +116,15 @@ class Desktop:
     def pages(self):
         return (self.host.deck.get("desktop") or {}).get("pages", [])
 
-    async def refresh(self):
+    async def refresh(self, tell=False):
         try:
             self.monitors = await system().monitors()
         except Exception as e:
             print(f"Desktop: the monitors could not be read: {e!r}", flush=True)
             return
         self.push()
-        self.tell_editor()
+        if tell:
+            self.tell_editor()
 
     def held(self):
         before = dict(self.links)
@@ -118,7 +139,7 @@ class Desktop:
         if not self.ready:
             return
         windows, pages = [], {p["id"]: p for p in self.pages}
-        if self.on:
+        if self.options["on"]:
             held = self.held()
             for monitor in self.monitors:
                 page = pages.get(held.get(monitor["id"]))
@@ -127,14 +148,15 @@ class Desktop:
                     x, y, w, h = monitor["work"]
                     windows.append({"id": page["id"], "url": f"http://127.0.0.1:{self.host.settings['port']}/desktop?page={page['id']}",
                                     "monitor": monitor["name"], "x": x, "y": y, "w": w, "h": h})
-        if windows != self.sent or again:
-            self.sent = windows
-            _managed_event("desktop", windows=windows)
+        out = {"on": self.options["on"], "game": self.options["game"], "windows": windows}
+        if out != self.sent or again:
+            self.sent = out
+            _managed_event("desktop", **out)
 
     def tell_editor(self):
         for queue in self.host.clients:
             if getattr(queue, "ip", None) in LOCAL:
-                queue.put_nowait(("desktop", {}))
+                queue.put_nowait(("desktop", self.options))
 
     def shape(self, page, rects, ratio):
         from .routes.base import _managed_event
@@ -148,7 +170,7 @@ class Desktop:
 
     def snapshot(self):
         held = self.held() if self.monitors else {}
-        return {"on": self.on, "problem": system().problem() or self.problem,
+        return {"problem": system().problem() or self.problem, "full_screen": getattr(system(), "FULL_SCREEN", False),
                 "monitors": [{**{k: m[k] for k in ("id", "name", "primary", "area", "work", "scale")}, "page": held.get(m["id"]),
                               "wallpaper": {**{k: m["wallpaper"][k] for k in ("position", "color")}, **self.picture(m["wallpaper"]["path"])}}
                              for m in self.monitors]}

@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "No has permitido que DashHub use tu cuenta de ChatGPT.",
   "core.assistant_signed_in": "Has iniciado sesión con ChatGPT",
   "core.assistant_too_long": "La IA ha dado demasiados pasos sin terminar. Pide algo más pequeño o dile que continúe.",
-  "core.assistant_unreadable": "La IA ha enviado una respuesta que DashHub no ha podido leer. Inténtalo de nuevo o elige otro modelo.",
-  "core.desktop_help": "Muestra tus widgets en el escritorio de este ordenador, sobre el fondo de pantalla y detrás de tus ventanas. Mientras está desactivada, DashHub no toca el escritorio.",
-  "core.desktop_setup_help": "Lo organizas en el editor: elige Escritorio arriba, junto a Pantallas.",
-  "core.desktop_kw": "escritorio widgets fondo de pantalla monitor"
+  "core.assistant_unreadable": "La IA ha enviado una respuesta que DashHub no ha podido leer. Inténtalo de nuevo o elige otro modelo."
 }

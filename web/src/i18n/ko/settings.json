@@ -306,5 +306,10 @@
   "settings.about_assistant": "요청하면 페이지, 자동화, 프로필을 만들고 바꿔 주는 AI예요. 편집기의 AI 버튼으로 여세요.",
   "settings.kw_assistant_provider": "ai 인공지능 chatgpt 챗gpt openai openrouter ollama lm studio 로컬 모델 llm 키",
   "settings.kw_assistant_may": "ai 권한 허용 접근 안전 보안",
-  "settings.kw_assistant_dictation": "음성 목소리 받아쓰기 마이크 말하기 nemotron whisper"
+  "settings.kw_assistant_dictation": "음성 목소리 받아쓰기 마이크 말하기 nemotron whisper",
+  "settings.about_desktop": "이 컴퓨터의 바탕 화면에서 배경 위, 창 뒤에 위젯을 표시합니다.",
+  "settings.kw_desktop_on": "배경 화면 위젯 rainmeter 모니터 켜기",
+  "settings.kw_desktop_accent": "색 색상 테마 동기화",
+  "settings.kw_desktop_grid": "정렬 맞춤 크기 간격",
+  "settings.kw_desktop_speed": "새로 고침 빈도 fps 배터리 프로세서 메모리 해상도 게임"
 }

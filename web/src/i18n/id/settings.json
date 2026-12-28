@@ -306,5 +306,10 @@
   "settings.about_assistant": "AI yang membuat dan mengubah halaman, otomatisasi, dan profil saat Anda memintanya. Buka dengan tombol AI di editor.",
   "settings.kw_assistant_provider": "ai kecerdasan buatan chatgpt openai openrouter ollama lm studio model lokal llm kunci",
   "settings.kw_assistant_may": "ai izin akses keamanan",
-  "settings.kw_assistant_dictation": "suara ucapan dikte mikrofon mik nemotron whisper bicara"
+  "settings.kw_assistant_dictation": "suara ucapan dikte mikrofon mik nemotron whisper bicara",
+  "settings.about_desktop": "Widget kamu di desktop komputer ini, di atas wallpaper dan di belakang jendela.",
+  "settings.kw_desktop_on": "wallpaper widget latar rainmeter monitor aktifkan",
+  "settings.kw_desktop_accent": "warna tema rona selaraskan",
+  "settings.kw_desktop_grid": "sejajarkan tempel ukuran jarak",
+  "settings.kw_desktop_speed": "penyegaran frekuensi fps baterai prosesor memori resolusi game"
 }

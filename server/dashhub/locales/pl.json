@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "Nie udzielono DashHub zgody na korzystanie z twojego konta ChatGPT.",
   "core.assistant_signed_in": "Zalogowano przez ChatGPT",
   "core.assistant_too_long": "AI wykonała zbyt wiele kroków i nie skończyła. Poproś o coś mniejszego albo każ jej kontynuować.",
-  "core.assistant_unreadable": "AI wysłała odpowiedź, której DashHub nie mógł odczytać. Spróbuj ponownie lub wybierz inny model.",
-  "core.desktop_help": "Pokazuje widżety na pulpicie tego komputera, nad tapetą i za oknami. Gdy jest wyłączone, DashHub w ogóle nie rusza pulpitu.",
-  "core.desktop_setup_help": "Układasz go w edytorze: wybierz Pulpit u góry, obok Ekrany.",
-  "core.desktop_kw": "pulpit widżety tapeta monitor"
+  "core.assistant_unreadable": "AI wysłała odpowiedź, której DashHub nie mógł odczytać. Spróbuj ponownie lub wybierz inny model."
 }

@@ -12,6 +12,7 @@ import {
 	actionMeta,
 	backdrop,
 	deck,
+	desktopOptions,
 	editingServer,
 	enabledPlugins,
 	hosting,
@@ -108,7 +109,7 @@ import {
 import { Profiles } from "./Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./Settings";
 import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
-import { DesktopPanel, desktopOn, DesktopSetup, DesktopStage, hasDesktop, MonitorRow, openDesktop, PixelBox, useDesktop } from "./Desktop";
+import { DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, useDesktop } from "./Desktop";
 import { inPixels, inside } from "../deck/desktop";
 import { viewOf } from "../deck/layout";
 import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
@@ -1472,12 +1473,13 @@ export function Editor() {
 	const here = d?.pages[Math.min(pageIndex.value, (d?.pages.length ?? 1) - 1)];
 	const keysOn = enabledPlugins.value.has("streamdeck");
 	useDesktop();
-	const deskOn = desktopOn();
+	const deskOn = desktopOn(),
+		hasDesktop = desktopOptions.value !== null;
 	useEffect(() => {
-		if ((surface.value === "streamdeck" && !keysOn && plugins.value.length) || (surface.value === "desktop" && hasDesktop.value === false)) openScreens();
+		if ((surface.value === "streamdeck" && !keysOn && plugins.value.length) || (surface.value === "desktop" && !hasDesktop && here)) openScreens();
 		// An undo or an import can leave the editor on a page of the other surface.
 		else if (here && !onSurface(here) && (surface.value === "screens" || tabsOf.length)) OPEN[surface.value]();
-	}, [here?.id, surface.value, tabsOf.length, keysOn, hasDesktop.value]);
+	}, [here?.id, surface.value, tabsOf.length, keysOn, hasDesktop]);
 
 	const top = useRef<HTMLElement>(null);
 	const [narrow, setNarrow] = useState(false);
@@ -1503,7 +1505,7 @@ export function Editor() {
 	}, [!d, dialog.value === "automations"]);
 	// The bar's own size does not change when its content does, so these refit it too.
 	const where = !!linkInfo.value && (editingServer || (!!linkInfo.value.shown && linkInfo.value.edit));
-	useLayoutEffect(fit, [lang.value, where, linkInfo.value?.server, keysOn, hasDesktop.value, hosting.value, saving.value]);
+	useLayoutEffect(fit, [lang.value, where, linkInfo.value?.server, keysOn, hasDesktop, hosting.value, saving.value]);
 
 	document.title = editingServer && linkInfo.value ? `${t("editor.dashhub_editor")} · ${linkInfo.value.server}` : t("editor.dashhub_editor");
 	if (!d && editingServer) {
@@ -1566,12 +1568,12 @@ export function Editor() {
 					</span>
 				)}
 				{linkInfo.value && (editingServer || (linkInfo.value.shown && linkInfo.value.edit)) && <EditingWhere />}
-				{(keysOn || hasDesktop.value) && (
+				{(keysOn || hasDesktop) && (
 					<span class="segmented ed-surface" role="group" aria-label={t("streamdeck.surface")}>
 						{(
 							[
 								["screens", "devices", "streamdeck.screens", true],
-								["desktop", "computer", "desktop.title", hasDesktop.value],
+								["desktop", "computer", "desktop.title", hasDesktop],
 								["streamdeck", "grid", "streamdeck.title", keysOn],
 							] as const
 						).map(

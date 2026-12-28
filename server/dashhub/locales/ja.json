@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "DashHub による ChatGPT アカウントの使用が許可されませんでした。",
   "core.assistant_signed_in": "ChatGPT でサインインしました",
   "core.assistant_too_long": "手順が多すぎて、AI が最後まで完了できませんでした。もっと小さな内容を頼むか、続けるよう伝えてください。",
-  "core.assistant_unreadable": "DashHub が AI の回答を読み取れませんでした。もう一度試すか、別のモデルを選んでください。",
-  "core.desktop_help": "このパソコンのデスクトップにウィジェットを表示します。壁紙の上、ウィンドウの後ろに置かれます。オフの間、DashHub はデスクトップに一切触れません。",
-  "core.desktop_setup_help": "エディターで配置します。上部の「画面」の隣にある「デスクトップ」を選んでください。",
-  "core.desktop_kw": "デスクトップ ウィジェット 壁紙 モニター"
+  "core.assistant_unreadable": "DashHub が AI の回答を読み取れませんでした。もう一度試すか、別のモデルを選んでください。"
 }

@@ -12,6 +12,8 @@ from .windowing import _monitors, physical
 # IDesktopWallpaper, in the order of DESKTOP_WALLPAPER_POSITION.
 POSITIONS = ("center", "tile", "stretch", "fit", "fill", "span")
 NEAREST = 2
+# The desktop app can tell here that a full screen app is open.
+FULL_SCREEN = True
 SPI_GETDESKWALLPAPER = 0x73
 
 

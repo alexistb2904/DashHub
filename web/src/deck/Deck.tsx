@@ -334,12 +334,12 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 	);
 }
 
-export function useTheme(d: DeckConfig | null, accent?: string) {
+export function useTheme(d: DeckConfig | null, accent?: string, fixed?: string) {
 	const tint = editing.value ? null : (ambient.value ?? autoAccent.value);
 	const screens = (editing.value ? undefined : lookOverride.value?.accent) ?? accentOf(d?.theme);
 	useEffect(() => {
-		if (d) applyAccent(tint ?? accent ?? screens);
-	}, [screens, tint, accent]);
+		if (d) applyAccent(fixed || (tint ?? accent ?? screens));
+	}, [screens, tint, accent, fixed]);
 }
 
 function useIdle(seconds: number, enabled: boolean, wakeOnly: boolean) {

@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "Anda tidak mengizinkan DashHub memakai akun ChatGPT Anda.",
   "core.assistant_signed_in": "Anda sudah masuk dengan ChatGPT",
   "core.assistant_too_long": "AI menjalankan terlalu banyak langkah tanpa selesai. Minta sesuatu yang lebih kecil, atau minta AI melanjutkan.",
-  "core.assistant_unreadable": "AI mengirim jawaban yang tidak dapat dibaca DashHub. Coba lagi atau pilih model lain.",
-  "core.desktop_help": "Menampilkan widget di desktop komputer ini, di atas wallpaper dan di belakang jendela. Selama nonaktif, DashHub sama sekali tidak menyentuh desktop.",
-  "core.desktop_setup_help": "Atur di editor: pilih Desktop di bagian atas, di sebelah Layar.",
-  "core.desktop_kw": "desktop widget wallpaper monitor"
+  "core.assistant_unreadable": "AI mengirim jawaban yang tidak dapat dibaca DashHub. Coba lagi atau pilih model lain."
 }

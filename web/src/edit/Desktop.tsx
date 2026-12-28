@@ -3,21 +3,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
-import { accentOf, api, deck, desktopChanged, editingServer, enabledPlugins, light, pageIndex, photoUrl, practicing, say, type Page, type Widget } from "../core/store";
-import { inPixels, inside, LEAST, SNAP } from "../deck/desktop";
+import { accentOf, api, deck, desktopChanged, desktopOptions, editingServer, light, pageIndex, photoUrl, say, type DesktopOptions, type Page, type Widget } from "../core/store";
+import { gridOf, inPixels, inside, LEAST } from "../deck/desktop";
 import { isShown, Missing, tileStyle } from "../deck/Deck";
 import { nameOf } from "./catalog";
-import { LOCAL_BASE } from "./ExtensionMenu";
 import { Fields } from "./Fields";
-import { carried, menu, monitorOf, monitors, mutate, pageOfMonitor, placeWidget, removePage, seatMonitors, selected, setSnapping, showPanel, snapping, spotUnder, surface, workSize, type Monitor } from "./model";
-import { Switch } from "./ui";
+import { carried, deskGrid, dialog, menu, monitorOf, monitors, mutate, pageOfMonitor, placeWidget, removePage, seatMonitors, selected, showPanel, spotUnder, surface, workSize, type Monitor } from "./model";
+import { reopen, settingsJump } from "./Settings";
+import { AccentPicker, Group, Select, Setting, Switch } from "./ui";
 
 type Box = { x: number; y: number; w: number; h: number };
 
 const problem = signal<string | null>(null);
-/** null until the PC has answered. Only the desktop app has a desktop to offer, so elsewhere it stays false. */
-export const hasDesktop = signal<boolean | null>(null);
-export const desktopOn = () => enabledPlugins.value.has("desktop");
+const fullScreen = signal(false);
+export const desktopOn = () => !!desktopOptions.value?.on;
 
 const EDGES: Record<string, [number, number, number, number]> = {
 	n: [0, 1, 0, 0],
@@ -44,29 +43,36 @@ export function openDesktop() {
 
 /** Keeps the monitors up to date, and a page ready for each of them while the section is open. */
 export function useDesktop() {
+	const there = desktopOptions.value !== null;
 	useEffect(() => {
-		if (practicing) return void (hasDesktop.value = false);
+		if (!there) return;
 		let live = true;
 		void api("GET", "/api/admin/desktop").then(
-			(now: { problem: string | null; monitors: Monitor[] }) => {
+			(now: { problem: string | null; monitors: Monitor[]; full_screen: boolean }) => {
 				if (!live) return;
 				problem.value = now.problem;
 				monitors.value = now.monitors;
-				hasDesktop.value = true;
+				fullScreen.value = now.full_screen;
 			},
-			() => live && (hasDesktop.value ??= false)
+			() => {}
 		);
 		return () => {
 			live = false;
 		};
-	}, [desktopChanged.value]);
+	}, [there, desktopChanged.value]);
 	const on = surface.value === "desktop" && desktopOn();
 	useEffect(() => {
 		if (on) seatMonitors();
 	}, [on, monitors.value, deck.value]);
 }
 
-const setOn = (enabled: boolean) => api("PUT", `${LOCAL_BASE}/desktop`, { enabled }).catch((e) => say(e.message));
+async function setOptions(patch: Partial<DesktopOptions>) {
+	try {
+		desktopOptions.value = await api<DesktopOptions>("PUT", "/api/admin/desktop", patch);
+	} catch (e) {
+		say((e as Error).message);
+	}
+}
 
 function Problem() {
 	const why = problem.value;
@@ -91,14 +97,13 @@ export function DesktopSetup() {
 				<p class="hint">{t("desktop.intro")}</p>
 				<Problem />
 				<MonitorMap />
-				<p class="hint">{t("desktop.icons_covered")}</p>
 				<button
 					type="button"
 					class="btn primary"
 					disabled={busy}
 					onClick={() => {
 						setBusy(true);
-						void setOn(true).then(() => setBusy(false));
+						void setOptions({ on: true }).then(() => setBusy(false));
 					}}>
 					{t("desktop.turn_on")}
 				</button>
@@ -208,7 +213,9 @@ export function DesktopStage({ page }: { page: Page }) {
 	const desk = useRef<HTMLDivElement>(null);
 	const [scale, setScale] = useState(0);
 	const [ghost, setGhost] = useState<(Box & { id: string }) | null>(null);
-	const step = snapping.value ? SNAP : 1;
+	const step = deskGrid();
+	const accent = desktopOptions.value?.accent || accentOf(deck.value!.theme);
+	const [across, down] = [gridOf(W, step), gridOf(H, step)];
 
 	useLayoutEffect(() => {
 		const el = wrap.current!;
@@ -223,8 +230,7 @@ export function DesktopStage({ page }: { page: Page }) {
 		const r = desk.current?.getBoundingClientRect();
 		if (!r || px < r.left || px > r.right || py < r.top || py > r.bottom) return null;
 		const size = inside({ x: 0, y: 0, w: inPixels(wide), h: inPixels(high) }, W, H);
-		const round = (n: number) => Math.round(n / step) * step;
-		const box = inside({ ...size, x: round((px - r.left) / scale - size.w / 2), y: round((py - r.top) / scale - size.h / 2) }, W, H);
+		const box = inside({ ...size, x: across.start((px - r.left) / scale - size.w / 2), y: down.start((py - r.top) / scale - size.h / 2) }, W, H);
 		return { x: box.x, y: box.y, ok: true, box };
 	};
 	spotUnder.find = spotAt;
@@ -242,20 +248,19 @@ export function DesktopStage({ page }: { page: Page }) {
 		const [l, u, r, b] = edge ? EDGES[edge] : [0, 0, 0, 0];
 		let now: Box | null = null;
 		const onMove = (ev: PointerEvent) => {
-			const grid = ev.altKey ? 1 : step;
-			const to = (n: number) => Math.round(n / grid) * grid;
+			const [gx, gy] = ev.altKey ? [gridOf(W, 0), gridOf(H, 0)] : [across, down];
 			const dx = (ev.clientX - from.x) / scale,
 				dy = (ev.clientY - from.y) / scale;
 			if (!now && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 3) return;
 			if (edge) {
 				// The side that is pulled lands on the grid, the opposite one does not move.
 				const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(n, high));
-				const x1 = l ? clamp(to(w.x + dx), 0, w.x + w.w - LEAST) : w.x,
-					y1 = u ? clamp(to(w.y + dy), 0, w.y + w.h - LEAST) : w.y;
-				const x2 = r ? clamp(to(w.x + w.w + dx), w.x + LEAST, W) : w.x + w.w,
-					y2 = b ? clamp(to(w.y + w.h + dy), w.y + LEAST, H) : w.y + w.h;
+				const x1 = l ? clamp(gx.start(w.x + dx), 0, w.x + w.w - LEAST) : w.x,
+					y1 = u ? clamp(gy.start(w.y + dy), 0, w.y + w.h - LEAST) : w.y;
+				const x2 = r ? clamp(gx.end(w.x + w.w + dx), w.x + LEAST, W) : w.x + w.w,
+					y2 = b ? clamp(gy.end(w.y + w.h + dy), w.y + LEAST, H) : w.y + w.h;
 				now = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-			} else now = inside({ x: to(w.x + dx), y: to(w.y + dy), w: w.w, h: w.h }, W, H);
+			} else now = inside({ x: gx.start(w.x + dx), y: gy.start(w.y + dy), w: w.w, h: w.h }, W, H);
 			setGhost({ id: w.id, ...now });
 		};
 		const stop = () => {
@@ -291,7 +296,7 @@ export function DesktopStage({ page }: { page: Page }) {
 			<div
 				class="hub-frame deck-tint desk-frame"
 				data-light={light.value ? "" : undefined}
-				style={{ width: `${frame.w * scale}px`, height: `${frame.h * scale}px`, "--accent-raw": accentOf(deck.value!.theme) }}>
+				style={{ width: `${frame.w * scale}px`, height: `${frame.h * scale}px`, "--accent-raw": accent }}>
 				<div class="desk-screen" style={{ width: `${frame.w}px`, height: `${frame.h}px`, transform: `scale(${scale})`, "--k": scale, ...(m && wallpaperOf(m, page.image)) }}>
 					<div
 						class="desk ed-desk"
@@ -302,6 +307,14 @@ export function DesktopStage({ page }: { page: Page }) {
 							selected.value = null;
 							menu.value = { x: e.clientX, y: e.clientY };
 						}}>
+						{/* Lines closer than this would be a grey veil. */}
+						{step * scale >= 5 && (
+							<div
+								class={`desk-grid${ghost || c ? " on" : ""}`}
+								aria-hidden="true"
+								style={{ backgroundSize: `${step}px ${step}px`, backgroundPosition: `${across.from - 4}px ${down.from - 4}px`, "--line-w": `${1 / scale}px` }}
+							/>
+						)}
 						{page.widgets.map((w) => {
 							const g = ghost?.id === w.id ? ghost : null;
 							const box = { ...w, ...g };
@@ -348,8 +361,107 @@ export function DesktopStage({ page }: { page: Page }) {
 					</div>
 				</div>
 			</div>
-			<p class="stage-note">{t("desktop.stage_note")}</p>
+			<p class="stage-note">
+				{t("desktop.stage_note")}
+				{step > 0 && ` ${t("desktop.snap_help")}`}
+			</p>
 		</div>
+	);
+}
+
+const openSettings = () => {
+	settingsJump.value = { tab: "desktop", id: "desktop-speed" };
+	reopen("settings");
+};
+
+type Choice<K extends keyof DesktopOptions> = [value: DesktopOptions[K], label: string][];
+
+function Pick<K extends "grid" | "rate" | "fps" | "pictures">({ name, choices }: { name: K; choices: Choice<K> }) {
+	return (
+		<Select
+			label={t(`desktop.${name}`)}
+			value={String(desktopOptions.value![name])}
+			options={choices.map(([value, label]) => ({ value: String(value), label }))}
+			onChange={(id) => void setOptions({ [name]: choices.find(([value]) => String(value) === id)![0] })}
+		/>
+	);
+}
+
+const pixels = (n: number) => t("desktop.n_pixels", { n });
+const GridPick = () => (
+	<Pick name="grid" choices={[[0, t("desktop.grid_none")], [8, pixels(8)], [16, pixels(16)], [32, pixels(32)], [64, t("desktop.grid_half", { n: 64 })], [128, t("desktop.grid_button", { n: 128 })]]} />
+);
+
+/** The desktop's own colour is kept apart from the theme, so another theme leaves it alone. */
+function Accent() {
+	const own = desktopOptions.value!.accent;
+	return (
+		<span class="desk-accent">
+			<button type="button" class={`btn small${own ? "" : " on"}`} aria-pressed={!own} onClick={() => void setOptions({ accent: "" })}>
+				<i class="desk-dot" style={{ background: accentOf(deck.value?.theme) }} aria-hidden="true" />
+				{t("desktop.accent_synced")}
+			</button>
+			<AccentPicker value={own || accentOf(deck.value?.theme)!} onChange={(accent) => void setOptions({ accent })} />
+		</span>
+	);
+}
+
+export function DesktopSettings() {
+	const now = desktopOptions.value;
+	if (!now) return null;
+	const seconds = (n: number) => t("desktop.every_n_seconds", { n });
+	const frames = (n: number) => t("desktop.n_frames", { n });
+	const flip = (name: "on" | "motion" | "game") => <Switch label={t(`desktop.${name === "on" ? "show" : name}`)} checked={now[name]} onChange={(on) => void setOptions({ [name]: on })} />;
+	return (
+		<>
+			<Problem />
+			<Group>
+				<Setting id="desktop-on" label={t("desktop.show")} hint={t("desktop.show_help")}>
+					{flip("on")}
+				</Setting>
+				{now.on && (
+					<Setting label={t("desktop.arrange")} hint={t("desktop.arrange_help")}>
+						<button
+							type="button"
+							class="btn"
+							onClick={() => {
+								dialog.value = null;
+								openDesktop();
+							}}>
+							<Icon name="computer" size={16} />
+							{t("desktop.open")}
+						</button>
+					</Setting>
+				)}
+			</Group>
+			<Group icon="palette" title={t("editor.appearance")}>
+				<Setting id="desktop-accent" label={t("desktop.accent")} hint={t("desktop.accent_help")} stack>
+					<Accent />
+				</Setting>
+				<Setting id="desktop-grid" label={t("desktop.grid")} hint={t("desktop.grid_help")}>
+					<GridPick />
+				</Setting>
+			</Group>
+			<Group id="desktop-speed" icon="speed" title={t("settings.performance")} hint={t("desktop.performance_help")}>
+				<Setting id="desktop-rate" label={t("desktop.rate")} hint={t("desktop.rate_help")}>
+					<Pick name="rate" choices={[[0, t("desktop.rate_live")], [1000, t("desktop.every_second")], [2000, seconds(2)], [5000, seconds(5)], [10000, seconds(10)]]} />
+				</Setting>
+				<Setting id="desktop-motion" label={t("desktop.motion")} hint={t("desktop.motion_help")}>
+					{flip("motion")}
+				</Setting>
+				<Setting id="desktop-fps" label={t("desktop.fps")} hint={t("desktop.fps_help")}>
+					<Pick name="fps" choices={[[0, t("desktop.fps_max")], [60, frames(60)], [30, frames(30)], [15, frames(15)]]} />
+				</Setting>
+				<Setting id="desktop-pictures" label={t("desktop.pictures")} hint={t("desktop.pictures_help")}>
+					<Pick name="pictures" choices={[["sharp", t("desktop.pictures_sharp")], ["light", t("desktop.pictures_light")]]} />
+				</Setting>
+				{fullScreen.value && (
+					<Setting id="desktop-game" label={t("desktop.game")} hint={t("desktop.game_help")}>
+						{flip("game")}
+					</Setting>
+				)}
+			</Group>
+		</>
 	);
 }
 
@@ -374,14 +486,20 @@ export function DesktopPanel({ page }: { page: Page }) {
 			<div class="desk-options">
 				<label class="sd-switch">
 					<span>{t("desktop.show")}</span>
-					<Switch label={t("desktop.show")} checked onChange={() => void setOn(false)} />
+					<Switch label={t("desktop.show")} checked onChange={() => void setOptions({ on: false })} />
 				</label>
-				<span class="hint">{t("desktop.show_help")}</span>
-				<label class="sd-switch">
-					<span>{t("desktop.snap")}</span>
-					<Switch label={t("desktop.snap")} checked={snapping.value} onChange={setSnapping} />
-				</label>
-				<span class="hint">{t("desktop.snap_help")}</span>
+				<div class="field">
+					<span class="label">{t("desktop.grid")}</span>
+					<GridPick />
+				</div>
+				<div class="field">
+					<span class="label">{t("desktop.accent")}</span>
+					<Accent />
+				</div>
+				<button type="button" class="btn" onClick={() => openSettings()}>
+					<Icon name="speed" size={16} />
+					{t("desktop.performance_open")}
+				</button>
 				{monitors.value.length > 1 && <MonitorMap />}
 				{m && !m.wallpaper.url && (
 					<>

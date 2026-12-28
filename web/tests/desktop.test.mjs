@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fitted, freePlace, inPixels, inside, inUnits, joined, parted } from "../src/deck/desktop.ts";
+import { fitted, freePlace, inPixels, inside, inUnits, joined, parted, gridOf } from "../src/deck/desktop.ts";
 
 const monitor = { id: "m", name: "LG", w: 1920, h: 1032 };
 const page = { id: "p", monitor, widgets: [
@@ -38,3 +38,10 @@ assert.deepEqual(parted(all), deck, "saved as it came");
 assert.equal(parted(deck), deck);
 assert.equal(joined({ pages: [] }).pages.length, 0);
 console.log("ok");
+
+// The grid leaves 8 pixels between widgets and the same margin on both sides.
+const across = gridOf(1920, 64);
+assert.deepEqual([across.from, across.start(100), across.end(250), 1920 - across.end(1920)], [4, 132, 252, 4]);
+assert.equal(gridOf(1392, 64).from, 28);
+assert.deepEqual([gridOf(1920, 0).start(100.4), gridOf(1920, 0).end(250.6)], [100, 251]);
+assert.equal(freePlace([], 248, 120, 1920, 1032, 64).x, 4);

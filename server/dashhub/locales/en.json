@@ -1237,8 +1237,5 @@
   "core.assistant_sign_in_refused": "You didn't allow DashHub to use your ChatGPT account.",
   "core.assistant_signed_in": "You're signed in with ChatGPT",
   "core.assistant_too_long": "The AI took too many steps without finishing. Ask for something smaller, or ask it to continue.",
-  "core.assistant_unreadable": "The AI sent an answer DashHub couldn't read. Try again or choose another model.",
-  "core.desktop_help": "Shows your widgets on this computer's desktop, above the wallpaper and behind your windows. While it's off, DashHub doesn't touch the desktop at all.",
-  "core.desktop_setup_help": "You arrange it in the editor: pick Desktop at the top, next to Screens.",
-  "core.desktop_kw": "desktop widgets wallpaper monitor"
+  "core.assistant_unreadable": "The AI sent an answer DashHub couldn't read. Try again or choose another model."
 }

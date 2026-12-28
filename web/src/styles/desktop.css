@@ -57,3 +57,10 @@ body {
 .desk-layers > .toast.show {
 	transform: none;
 }
+
+.desk.still *,
+.desk.still *::before,
+.desk.still *::after {
+	transition: none !important;
+	animation: none !important;
+}

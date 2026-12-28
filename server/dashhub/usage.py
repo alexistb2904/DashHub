@@ -54,7 +54,7 @@ class Usage:
     def refresh(self):
         self.timer = None
         cfg, plugins = self.host.deck, self.host.plugins
-        if "desktop" in cfg and not ("desktop" in plugins and self.host.enabled(plugins["desktop"])):
+        if "desktop" in cfg and not (self.host.desktop and self.host.desktop.options["on"]):
             cfg = {k: v for k, v in cfg.items() if k != "desktop"}
         mirror = getattr(self.host, "mirror", None)
         theirs = mirror.server_deck if mirror and mirror.server_deck and any(mirror.client.config["permissions"].get(r) for r in ("status", "extensions")) else {"pages": []}

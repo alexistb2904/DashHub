@@ -177,6 +177,8 @@ async def events(req):
         next_sync = loop.time() + CLOCK_SYNC_INTERVAL
         index = WEB / "index.html"
         await resp.write(_sse("build", index.stat().st_mtime if index.exists() else 0))
+        if req.remote in LOCAL and req.app["desktop"]:
+            await resp.write(_sse("desktop", req.app["desktop"].options))
         first = deck_now()
         now = state_now(req["see"], req["commands"])
         sent = set(now)
@@ -934,7 +936,7 @@ async def _run(state):
         _listen_stdin(state)
     _announce(app, "ready")
     if app["desktop"]:
-        app["desktop"].open()
+        await app["desktop"].open()
     version = app_version(app["updates"].snapshot()) or "dev"
     print(f"DashHub {version} is listening on port {settings['port']} ({platform.platform()}, Python {platform.python_version()}).", flush=True)
     if settings.get("_server"):

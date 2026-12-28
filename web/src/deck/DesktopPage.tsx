@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { KeyboardLayer } from "../core/keyboard";
 import { NumpadLayer } from "../core/numpad";
-import { api, askKeyboard, deck, desktopPage, toast, viewport } from "../core/store";
+import { api, askKeyboard, deck, desktopOptions, desktopPage, toast, viewport } from "../core/store";
 import { fitted } from "./desktop";
 import { isShown, SheetLayer, Tile, useTheme } from "./Deck";
 
@@ -40,7 +40,8 @@ export function DesktopPage() {
 	const saved = d?.desktop?.pages.find((p) => p.id === desktopPage);
 	const page = useMemo(() => saved && fitted(saved, w, h), [saved, w, h]);
 	const layers = useRef<HTMLDivElement>(null);
-	useTheme(d);
+	const options = desktopOptions.value;
+	useTheme(d, undefined, options?.accent);
 
 	const tiles = (page?.widgets ?? []).filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
 	// Only these parts of the window exist for the mouse: everywhere else is the real desktop.
@@ -71,7 +72,7 @@ export function DesktopPage() {
 	}, []);
 
 	return (
-		<div class="desk">
+		<div class={`desk${options?.motion === false ? " still" : ""}`}>
 			{page?.widgets.map((x) => <Tile key={x.id} w={x} machine={page.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />)}
 			<div class="desk-layers" ref={layers}>
 				<SheetLayer />

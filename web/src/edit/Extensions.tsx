@@ -7,7 +7,6 @@ import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
 import { DiscordGuide } from "./DiscordGuide";
-import { openDesktop } from "./Desktop";
 import { LOCAL_BASE, SERVER_BASE, useExtensionMenu, type ServerSide } from "./ExtensionMenu";
 import { ExtensionUpdate, updateCount, UpdatesPane } from "./ExtensionUpdates";
 import { Fields } from "./Fields";
@@ -236,24 +235,6 @@ function Detail({ p, server, onStore }: { p: PluginInfo; server?: ServerSide; on
 							</span>
 						))}
 					</span>
-				) : p.id === "desktop" ? (
-					<>
-						<p class="hint">{t("desktop.ext_adds")}</p>
-						{local && p.enabled && (
-							<div class="row">
-								<button
-									type="button"
-									class="btn"
-									onClick={() => {
-										openDesktop();
-										dialog.value = null;
-									}}>
-									<Icon name="computer" size={16} />
-									{t("desktop.open")}
-								</button>
-							</div>
-						)}
-					</>
 				) : p.id === "streamdeck" ? (
 					<>
 						<p class="hint">{t("editor.ext_adds_streamdeck")}</p>

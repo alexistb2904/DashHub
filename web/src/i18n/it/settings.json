@@ -306,5 +306,10 @@
   "settings.about_assistant": "Un'IA che crea e modifica le tue pagine, automazioni e profili quando lo chiedi. Aprila con il pulsante IA nell'editor.",
   "settings.kw_assistant_provider": "ia ai intelligenza artificiale chatgpt openai openrouter ollama lm studio modello locale llm chiave",
   "settings.kw_assistant_may": "ia ai permesso permessi accesso sicurezza",
-  "settings.kw_assistant_dictation": "voce vocale dettare dettatura microfono nemotron whisper parlare"
+  "settings.kw_assistant_dictation": "voce vocale dettare dettatura microfono nemotron whisper parlare",
+  "settings.about_desktop": "I tuoi widget sul desktop di questo computer, sopra lo sfondo e dietro le finestre.",
+  "settings.kw_desktop_on": "sfondo widget rainmeter monitor attivare",
+  "settings.kw_desktop_accent": "colore tema tinta sincronizzare",
+  "settings.kw_desktop_grid": "allineare agganciare dimensione spaziatura",
+  "settings.kw_desktop_speed": "aggiornamento frequenza fps batteria processore memoria risoluzione gioco"
 }

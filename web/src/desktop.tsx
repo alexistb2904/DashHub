@@ -12,9 +12,44 @@ import "./widgets/Stack";
 import "./widgets/charts";
 import "./widgets/pc";
 import { openNewTabLinks } from "./core/server";
-import { connect, loadPlugins } from "./core/store";
+import { connect, desktopOptions, loadPlugins } from "./core/store";
 import { DesktopPage } from "./deck/DesktopPage";
 
+/** What widgets draw by themselves follows the pace the owner chose, not the monitor's. */
+function capFrames() {
+	const next = window.requestAnimationFrame.bind(window);
+	const waiting = new Map<number, FrameRequestCallback>();
+	let id = 0,
+		last = 0,
+		asked = false;
+	const tick = (now: number) => {
+		asked = false;
+		const fps = desktopOptions.value?.fps;
+		if (fps && now - last < 1000 / fps - 2) return ask();
+		last = now;
+		const due = [...waiting.values()];
+		waiting.clear();
+		for (const draw of due) {
+			try {
+				draw(now);
+			} catch (e) {
+				reportError(e);
+			}
+		}
+	};
+	const ask = () => {
+		if (!asked) next(tick);
+		asked = true;
+	};
+	window.requestAnimationFrame = (draw) => {
+		waiting.set(++id, draw);
+		ask();
+		return id;
+	};
+	window.cancelAnimationFrame = (which) => void waiting.delete(which);
+}
+
+capFrames();
 openNewTabLinks();
 const field = (e: Event) => (e.target as Element | null)?.closest?.("input, textarea, [contenteditable]");
 addEventListener("contextmenu", (e) => void (field(e) || e.preventDefault()));

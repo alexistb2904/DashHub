@@ -36,6 +36,15 @@ async def about(req):
     return web.json_response(desktop.snapshot(), headers=NO_STORE)
 
 
+@routes.put("/api/admin/desktop")
+async def change(req):
+    desktop, body = _desktop(req), await req.json()
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest()
+    await desktop.change(body)
+    return web.json_response(desktop.options, headers=NO_STORE)
+
+
 @routes.get("/api/admin/desktop/wallpaper/{key}")
 async def wallpaper(req):
     try:

@@ -1,9 +1,9 @@
-import { desktopOn, hasDesktop, openDesktop } from "./Desktop";
+import { desktopOn, openDesktop } from "./Desktop";
 import { signal } from "@preact/signals";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { deck, enabledPlugins, pageIndex, practicing, say } from "../core/store";
+import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from "../core/store";
 import { studioStart } from "./Automations";
 import { variableOptions } from "./Fields";
 import { itemWords, libraryAdd, useCategories } from "./Library";
@@ -68,7 +68,7 @@ function commands(): Result[] {
 				showPanel("right", !panels.value.right);
 			},
 		],
-		...(keysOn || hasDesktop.value
+		...(keysOn || desktopOptions.value
 			? ([
 					[
 						"monitor",
@@ -94,7 +94,7 @@ function commands(): Result[] {
 					],
 				] as [string, string, () => void][])
 			: []),
-		...(hasDesktop.value
+		...(desktopOptions.value
 			? ([
 					[
 						"computer",
@@ -158,7 +158,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 				t("editor.pages"),
 				(d?.pages ?? [])
 					.map((p, i) => ({ p, i }))
-					.filter(({ p }) => !p.target || (p.target === "desktop" ? hasDesktop.value && desktopOn() : keysOn))
+					.filter(({ p }) => !p.target || (p.target === "desktop" ? desktopOn() : keysOn))
 					.map(({ p, i }) => {
 						const where = t(p.target ? `${p.target}.title` : "streamdeck.screens");
 						return {

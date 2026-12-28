@@ -306,5 +306,10 @@
   "settings.about_assistant": "En AI som lager og endrer sidene, automatiseringene og profilene dine når du ber om det. Åpne den med AI-knappen i editoren.",
   "settings.kw_assistant_provider": "ai ki chatgpt openai openrouter ollama lm studio lokal modell llm nøkkel",
   "settings.kw_assistant_may": "ai ki tillatelse tilgang sikkerhet",
-  "settings.kw_assistant_dictation": "stemme tale diktere mikrofon nemotron whisper snakke"
+  "settings.kw_assistant_dictation": "stemme tale diktere mikrofon nemotron whisper snakke",
+  "settings.about_desktop": "Widgetene dine på skrivebordet til denne datamaskinen, over bakgrunnsbildet og bak vinduene.",
+  "settings.kw_desktop_on": "bakgrunnsbilde widgeter rainmeter skjerm slå på",
+  "settings.kw_desktop_accent": "farge tema tone synkronisere",
+  "settings.kw_desktop_grid": "juster fest størrelse avstand",
+  "settings.kw_desktop_speed": "oppdatering frekvens fps batteri prosessor minne oppløsning spill"
 }
