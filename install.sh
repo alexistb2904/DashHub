@@ -11,10 +11,10 @@
 #   --yes                    answer every question with its default (unattended)
 #   --version <x.y.z>        install this release instead of the latest
 #   --format deb|rpm|appimage  Linux: the package to install (default: the one already installed, else
-#                            .deb with apt, .rpm with dnf or zypper, the AppImage otherwise)
+#                            .deb with apt, .rpm with dnf or zypper, the AppImage otherwise or when those fail)
 #   --no-start               install only; do not start DashHub
 #   --dry-run                download and check everything, show what would happen, change nothing
-#   --uninstall [--purge]    remove DashHub; --purge also deletes your settings and pages
+#   --uninstall [--purge]    remove DashHub; --purge also deletes your settings and pages without asking
 #
 # DASHHUB_REPO=owner/name installs from another repository's releases (a fork).
 
@@ -53,7 +53,7 @@ Options:
   --format deb|rpm|appimage  Linux: the package to install
   --no-start                 install only; do not start DashHub
   --dry-run                  download and check everything, change nothing
-  --uninstall [--purge]      remove DashHub; --purge also deletes your settings and pages
+  --uninstall [--purge]      remove DashHub; --purge also deletes your settings and pages without asking
 EOF
   }
 
@@ -220,17 +220,21 @@ EOF
     caution 'The uninstaller leaves these files alone. To remove the hooks, open DashHub first:'
     caution 'Editor > Extensions > AI agents, then Remove on each agent'"'"'s card. Without DashHub, those agents'
     caution 'report a failing hook until the DashHub entries are removed from the files above.'
-    if [ "$purge" = 1 ]; then caution 'With --purge the hook scripts kept in the DashHub data folder are deleted too.'; fi
+    caution 'Deleting your data also deletes the hook scripts these files point to.'
   }
 
   # ---- sudo ---------------------------------------------------------------------------------------------------------
   sudo_ready=0
+  sudo_refused=0
   need_sudo() { # need_sudo "why" [optional] -> dies when sudo cannot be used, or returns 1 for an optional step
     [ "$sudo_ready" = 1 ] && return 0
     local why=""
     if ! have sudo; then why="$1 needs root, and sudo is not available."
+    elif [ "$sudo_refused" = 1 ]; then why="$1 needs sudo, which this account could not use."
     elif ! sudo -n true 2>/dev/null; then
-      if [ "$tty_ok" = 1 ]; then info "$1 uses sudo; you may be asked for your password."
+      if [ "$tty_ok" = 1 ]; then
+        info "$1 uses sudo; you may be asked for your password."
+        if ! sudo -v; then sudo_refused=1; why="$1 needs sudo, which this account could not use."; fi
       else why="$1 needs sudo, which asks for a password, and there is no terminal to type it in."; fi
     fi
     if [ -n "$why" ]; then
@@ -273,8 +277,22 @@ EOF
     if [ -z "$installed_format" ] && [ -n "$installed_appimage" ]; then installed_format=appimage; fi
   }
 
-  linux_pm() {
-    local p
+  linux_pm() { # the distribution's own package manager: Fedora and Arch can have apt installed next to theirs
+    local id ids p
+    if [ -e /run/ostree-booted ]; then return 0; fi   # Silverblue, Bazzite: packages cannot be installed in place
+    # shellcheck disable=SC1091
+    ids="$(. /etc/os-release 2>/dev/null && printf '%s %s' "${ID:-}" "${ID_LIKE:-}")" || ids=""
+    for id in $ids; do
+      case "$id" in
+        steamos|nixos) return 0 ;;
+        debian|ubuntu) p=apt-get ;;
+        fedora|rhel|centos) p=dnf ;;
+        suse|opensuse*) p=zypper ;;
+        arch) p=pacman ;;
+        *) continue ;;
+      esac
+      if have "$p"; then printf '%s' "$p"; return; fi
+    done
     for p in apt-get dnf zypper pacman; do
       if have "$p"; then printf '%s' "$p"; return; fi
     done
@@ -299,50 +317,41 @@ EOF
     ls /usr/lib/"$1"* /usr/lib64/"$1"* /usr/lib/*-linux-gnu/"$1"* /lib/*-linux-gnu/"$1"* >/dev/null 2>&1
   }
 
-  fuse2_package() {
-    case "$1" in
-      apt-get) if apt-cache show libfuse2t64 >/dev/null 2>&1; then printf libfuse2t64; else printf libfuse2; fi ;;
-      dnf) printf fuse-libs ;;
-      zypper) printf libfuse2 ;;
-      pacman) printf fuse2 ;;
-    esac
-  }
-
   pkg_install() { # pkg_install pm package
     case "$1" in
-      apt-get) quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$2" </dev/null ;;
+      apt-get)
+        quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$2" </dev/null && return 0
+        sudo apt-get update -q </dev/null >/dev/null 2>&1 || true
+        quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$2" </dev/null ;;
       dnf) quietly sudo dnf install -y -q "$2" </dev/null ;;
       zypper) quietly sudo zypper --non-interactive --quiet install "$2" </dev/null ;;
       pacman) quietly sudo pacman -S --needed --noconfirm "$2" </dev/null ;;
+      brew) quietly brew install "$2" </dev/null ;;
       *) return 1 ;;
     esac
   }
 
-  check_fuse2() {
-    local pm="$1" pkg
+  check_fuse() { # the AppImage carries its own libfuse, but mounts itself with the system's fusermount
+    local pm="$1"
     if [ -e /dev/fuse ] && { [ ! -r /dev/fuse ] || [ ! -w /dev/fuse ]; }; then
       caution 'This account cannot open /dev/fuse (common in containers), so the AppImage cannot mount itself.'
       caution 'Start it with APPIMAGE_EXTRACT_AND_RUN=1 dashhub, or use --format deb or --format rpm.'
     fi
-    if has_lib libfuse.so.2; then ok 'libfuse2 is installed (the AppImage needs it)'; return 0; fi
-    pkg="$(fuse2_package "$pm")"
-    caution 'The AppImage needs libfuse2 (FUSE 2), which is not installed.'
-    if [ "$dry" = 1 ]; then info "Would offer to install ${pkg:-it}."; return 0; fi
-    if [ -n "$pkg" ] && ask "Install $pkg now?" y; then
-      if need_sudo "Installing $pkg" optional; then
-        if pkg_install "$pm" "$pkg" && has_lib libfuse.so.2; then ok "$pkg installed"; return 0; fi
-        caution "$pkg could not be installed."
-      fi
+    if have fusermount3 || have fusermount; then ok 'FUSE is installed (the AppImage needs it)'; return 0; fi
+    caution 'The AppImage needs FUSE (the fusermount3 command), which is not installed.'
+    if [ "$dry" = 1 ]; then info "Would offer to install fuse3."; return 0; fi
+    if [ -n "$pm" ] && ask 'Install fuse3 now?' y && need_sudo 'Installing fuse3' optional; then
+      if pkg_install "$pm" fuse3 && have fusermount3; then ok 'fuse3 installed'; return 0; fi
+      caution 'fuse3 could not be installed.'
     fi
-    caution 'Install libfuse2 with your package manager (Debian/Ubuntu: libfuse2t64 or libfuse2, Fedora: fuse-libs,'
-    caution 'Arch: fuse2, openSUSE: libfuse2). Until then, start DashHub with APPIMAGE_EXTRACT_AND_RUN=1 dashhub'
+    caution 'Install fuse3 with your package manager. Until then, start DashHub with APPIMAGE_EXTRACT_AND_RUN=1 dashhub'
   }
 
   egl_package() {
     case "$1" in
       apt-get) printf libegl1 ;;
       dnf) printf libglvnd-egl ;;
-      zypper) printf libEGL1 ;;
+      zypper) printf libglvnd ;;
       pacman) printf libglvnd ;;
     esac
   }
@@ -358,7 +367,7 @@ EOF
       caution "$pkg could not be installed."
     fi
     caution 'Install libEGL with your package manager (Debian/Ubuntu: libegl1, Fedora: libglvnd-egl,'
-    caution 'Arch: libglvnd, openSUSE: libEGL1).'
+    caution 'Arch and openSUSE: libglvnd).'
   }
 
   offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/LINUX.md)
@@ -388,6 +397,73 @@ EOF
     else
       info 'Skipped. If the Keyboard and Mouse actions do not work later, see docs/LINUX.md.'
     fi
+  }
+
+  # ---- optional tools -------------------------------------------------------------------------------------------------
+  need_tool() { # need_tool "commands, any one is enough" "what it is for" debian fedora-and-opensuse arch
+    local c pkg
+    for c in $1; do if have "$c"; then return 0; fi; done
+    case "$pm" in apt-get) pkg="$3" ;; dnf|zypper) pkg="$4" ;; pacman) pkg="$5" ;; *) pkg="${1%% *}" ;; esac
+    info "$pkg: $2"
+    packages="$packages $pkg"
+  }
+
+  install_tools() { # install_tools package... -> one at a time, so a name this distribution lacks does not block the others
+    local p
+    for p in "$@"; do
+      if pkg_install "$pm" "$p"; then ok "$p installed"; else caution "$p could not be installed."; fi
+    done
+  }
+
+  offer_extra() { # offer_extra package "what it is for"
+    if [ "$dry" = 1 ]; then info "Would offer to install the optional $1 ($2)."; return 0; fi
+    ask "Install the optional $1 ($2)?" n || return 0
+    if [ "$pm" = brew ] || need_sudo "Installing $1" optional; then install_tools "$1"; fi
+  }
+
+  offer_tools_linux() { # the list the setup assistant checks (server/dashhub/linux/deps.py), then what only some features use
+    local pm="$1" packages="" wayland=0 kde=0 ffmpeg=ffmpeg
+    if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = wayland ]; then wayland=1; fi
+    case "${XDG_CURRENT_DESKTOP:-}" in *KDE*) kde=1 ;; esac
+    step 'Tools DashHub uses'
+    need_tool pactl 'PC volume and mute' pulseaudio-utils pulseaudio-utils libpulse
+    if [ "$wayland" = 1 ]; then need_tool wl-copy 'clipboard' wl-clipboard wl-clipboard wl-clipboard
+    elif [ -n "${DISPLAY:-}" ]; then
+      need_tool xclip 'clipboard' xclip xclip xclip
+      need_tool 'xprop xdotool' 'profiles that follow the app in front' x11-utils xprop xorg-xprop
+      need_tool 'xrandr kscreen-doctor' 'moving the mouse to a spot on the screen' x11-xserver-utils xrandr xorg-xrandr
+    fi
+    need_tool xdg-open 'opening links and files' xdg-utils xdg-utils xdg-utils
+    if [ "$kde" = 1 ]; then need_tool 'kdialog zenity' 'the file picker' kdialog kdialog kdialog
+    else need_tool 'zenity kdialog' 'the file picker' zenity zenity zenity; fi
+    need_tool ping 'the network monitor' iputils-ping iputils iputils
+    if [ -z "$packages" ]; then ok 'All installed'
+    elif [ -z "$pm" ]; then caution 'Install the ones above the way your distribution does it, if you use these features.'
+    elif [ "$dry" = 1 ]; then info "Would offer to install:$packages."
+    elif ask 'Install them now?' y; then
+      # shellcheck disable=SC2086 # one argument per package
+      if need_sudo 'Installing them' optional; then install_tools $packages; fi
+    fi
+
+    [ -n "$pm" ] || return 0
+    if [ "$pm" = dnf ]; then ffmpeg="ffmpeg-free"; fi
+    if ! have ffmpeg; then offer_extra "$ffmpeg" 'plays videos in the video widget, and the radio on this PC'; fi
+    if ! have brightnessctl && [ -n "$(ls /sys/class/backlight 2>/dev/null)" ]; then
+      offer_extra brightnessctl 'brightness of this laptop screen'
+    fi
+    if ! have ddcutil; then offer_extra ddcutil 'brightness and inputs of external monitors'; fi
+  }
+
+  offer_tools_macos() {
+    local pm=brew
+    if ! have brew; then return 0; fi
+    step 'Optional tools (Homebrew)'
+    if ! have ffmpeg; then offer_extra ffmpeg 'plays videos in the video widget'; fi
+    if [ "$arch" = x64 ] && ! have brightness; then offer_extra brightness 'brightness of external monitors'; fi
+    # since macOS 15.4 only the helper DashHub ships can read what other apps play
+    if [ "$(printf '15.4\n%s\n' "$(sw_vers -productVersion)" | sort -t. -k1,1n -k2,2n | head -n1)" = 15.4 ]; then
+      info 'To show what any app plays, turn on "Read Now Playing from every app" in the Now Playing extension: no tool needed.'
+    elif ! have nowplaying-cli; then offer_extra nowplaying-cli 'shows what any app plays, not only Music and Spotify'; fi
   }
 
   quietly() { # quietly command... -> runs it with its output in a log, shown only when it fails
@@ -440,6 +516,45 @@ EOF
     ok "Menu entry: $desktop_file"
   }
 
+  fetch_linux() { # downloads the $fmt of the release: its name goes in $asset
+    step "Downloading DashHub $ver ($fmt)"
+    case "$fmt" in
+      deb) asset="$(pick_asset "DashHub_${ver}_amd64.deb" 'DashHub_*_amd64.deb')" || die "release $ver has no .deb. Try --format appimage." ;;
+      rpm) asset="$(pick_asset "DashHub-${ver}-1.x86_64.rpm" 'DashHub-*.x86_64.rpm')" || die "release $ver has no .rpm. Try --format appimage." ;;
+      appimage) asset="$(pick_asset "DashHub_${ver}_amd64.AppImage" 'DashHub_*_amd64.AppImage')" || die "release $ver has no AppImage." ;;
+    esac
+    fetch_verified "$asset"
+    if [ "$fmt" = appimage ]; then check_fuse "$pm"; check_egl "$pm"; fi
+  }
+
+  install_deb() {
+    need_sudo 'Installing the .deb' optional || return 1
+    chmod 755 "$tmp"; chmod 644 "$tmp/$asset"   # apt reads local files as its _apt user
+    info "Installing $asset with apt. The first time, apt also installs the libraries DashHub needs (WebKitGTK ...),"
+    info 'which can take a few minutes.'
+    if apt_install_file "$tmp/$asset"; then return 0; fi
+    # stale package lists can name dependency versions the mirrors no longer have
+    info 'Refreshing the package lists and trying again ...'
+    quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get update -q </dev/null || true
+    apt_install_file "$tmp/$asset"
+  }
+
+  install_rpm() {
+    local rpm_ver action=install
+    need_sudo 'Installing the .rpm' optional || return 1
+    rpm_ver="$(rpm -qp --qf '%{VERSION}' "$tmp/$asset" 2>/dev/null)" || rpm_ver="$ver"
+    if [ "$installed_format" = rpm ] && [ -n "$installed_ver" ]; then
+      if [ "$installed_ver" = "$rpm_ver" ]; then action=reinstall
+      elif version_lt "$rpm_ver" "$installed_ver"; then action=downgrade; fi
+    fi
+    info "Installing $asset ($action). The first time, the libraries DashHub needs are installed too."
+    case "$pm" in
+      dnf) sudo dnf "$action" -y "$tmp/$asset" </dev/null ;;
+      zypper) sudo zypper --non-interactive install --allow-unsigned-rpm --oldpackage --force "$tmp/$asset" </dev/null ;;
+      *) sudo rpm -U --replacepkgs --oldpackage "$tmp/$asset" </dev/null ;;
+    esac
+  }
+
   install_linux() {
     step 'Checking this computer'
     case "$(uname -m)" in
@@ -450,7 +565,13 @@ EOF
     if [ -f /etc/alpine-release ] || case "$(ldd --version 2>&1 || true)" in *musl*) true ;; *) false ;; esac; then
       die "DashHub's Linux builds need glibc; musl systems such as Alpine are not supported."
     fi
-    local pm
+    local pm glibc
+    # the release is built on Ubuntu 22.04 (.github/workflows/release.yml)
+    glibc="$(getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p')" || glibc=""
+    if [ -n "$glibc" ] && version_lt "$glibc" 2.35; then
+      die "DashHub needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, openSUSE Leap 15.6, RHEL 10 or newer), and this system has $glibc. Update it, or run the DashHub server with Docker: https://github.com/$repo/blob/main/docs/SERVER.md"
+    fi
+    if [ -e /etc/NIXOS ]; then die "NixOS does not run other distributions' programs as they are. Download the AppImage from https://github.com/$repo/releases and start it with appimage-run."; fi
     pm="$(linux_pm)"
     linux_detect
     ok "Linux $(uname -r), x86_64${pm:+, package manager: $pm}"
@@ -460,11 +581,12 @@ EOF
     esac
     if [ -d "$source_lib" ]; then info "Found a copy built from source in $source_lib."; fi
 
-    local fmt="$format"
+    local fmt="$format" auto=0
     if [ -z "$fmt" ]; then
       if [ -n "$installed_format" ]; then fmt="$installed_format"
       else
         case "$pm" in apt-get) fmt=deb ;; dnf|zypper) fmt=rpm ;; *) fmt=appimage ;; esac
+        auto=1
       fi
     fi
     if [ "$fmt" = deb ] && ! have apt-get; then die "the .deb needs apt (apt-get). Use --format appimage instead."; fi
@@ -478,25 +600,18 @@ EOF
     elif [ -n "$installed_ver" ] && [ "$installed_ver" = "$ver" ]; then info "DashHub $ver is already installed: it is reinstalled (repair). Settings stay."
     elif [ -n "$installed_ver" ]; then info "Updating from $installed_ver. Settings stay."; fi
 
-    step "Downloading DashHub $ver ($fmt)"
     local asset
-    case "$fmt" in
-      deb) asset="$(pick_asset "DashHub_${ver}_amd64.deb" 'DashHub_*_amd64.deb')" || die "release $ver has no .deb. Try --format appimage." ;;
-      rpm) asset="$(pick_asset "DashHub-${ver}-1.x86_64.rpm" 'DashHub-*.x86_64.rpm')" || die "release $ver has no .rpm. Try --format appimage." ;;
-      appimage) asset="$(pick_asset "DashHub_${ver}_amd64.AppImage" 'DashHub_*_amd64.AppImage')" || die "release $ver has no AppImage." ;;
-    esac
-    fetch_verified "$asset"
-
-    if [ "$fmt" = appimage ]; then check_fuse2 "$pm"; check_egl "$pm"; fi
+    fetch_linux
 
     if [ "$dry" = 1 ]; then
       if [ "$fmt" = appimage ]; then offer_udev; fi
+      offer_tools_linux "$pm"
       step 'Dry run finished'
       [ -z "$switching" ] || info "Would remove the $switching install of DashHub (settings stay)."
       info 'Would close DashHub if it is running.'
       case "$fmt" in
         deb) info "Would run: sudo apt-get install ./$asset" ;;
-        rpm) info "Would install $asset with sudo ($(linux_pm))" ;;
+        rpm) info "Would install $asset with sudo (${pm:-rpm})" ;;
         appimage) info "Would install $appimage, link it as $bin_link and add a menu entry." ;;
       esac
       [ "$start" = 0 ] || info 'Would start DashHub.'
@@ -515,35 +630,17 @@ EOF
     if [ "$switching" = appimage ]; then remove_appimage; fi
     local bin
     case "$fmt" in
-      deb)
-        need_sudo 'Installing the .deb'
-        chmod 755 "$tmp"; chmod 644 "$tmp/$asset"   # apt reads local files as its _apt user
-        info "Installing $asset with apt. The first time, apt also installs the libraries DashHub needs (WebKitGTK ...),"
-        info 'which can take a few minutes.'
-        if ! apt_install_file "$tmp/$asset"; then
-          # stale package lists can name dependency versions the mirrors no longer have
-          info 'Refreshing the package lists and trying again ...'
-          quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get update -q </dev/null || true
-          apt_install_file "$tmp/$asset" || die "apt could not install $asset (see the messages above)."
-        fi
-        bin=/usr/bin/dashhub ;;
-      rpm)
-        need_sudo 'Installing the .rpm'
-        local rpm_ver action=install
-        rpm_ver="$(rpm -qp --qf '%{VERSION}' "$tmp/$asset" 2>/dev/null)" || rpm_ver="$ver"
-        if [ "$installed_format" = rpm ] && [ -n "$installed_ver" ]; then
-          if [ "$installed_ver" = "$rpm_ver" ]; then action=reinstall
-          elif version_lt "$rpm_ver" "$installed_ver"; then action=downgrade; fi
-        fi
-        info "Installing $asset ($action). The first time, the libraries DashHub needs are installed too."
-        if have dnf; then sudo dnf "$action" -y "$tmp/$asset" </dev/null || die "dnf could not install $asset (see the messages above)."
-        elif have zypper; then
-          sudo zypper --non-interactive install --allow-unsigned-rpm --oldpackage --force "$tmp/$asset" </dev/null \
-            || die "zypper could not install $asset (see the messages above)."
-        else
-          sudo rpm -U --replacepkgs --oldpackage "$tmp/$asset" </dev/null || die "rpm could not install $asset (see the messages above)."
-        fi
-        bin=/usr/bin/dashhub ;;
+      deb|rpm)
+        bin=/usr/bin/dashhub
+        if ! "install_$fmt"; then
+          [ "$auto" = 1 ] || die "$asset could not be installed (see the messages above)."
+          caution "The .$fmt could not be installed here. The AppImage carries its own libraries and needs no root."
+          ask 'Install the AppImage instead?' y || die "$asset could not be installed (see the messages above)."
+          fmt=appimage
+          fetch_linux
+        fi ;;
+    esac
+    case "$fmt" in
       appimage)
         mkdir -p "$(dirname "$appimage")" "$(dirname "$bin_link")"
         rm -f "$appimage.new"
@@ -563,6 +660,7 @@ EOF
       caution "A copy built from source is still in $source_lib: remove it with sh packaging/install-linux.sh --uninstall"
     fi
     if [ "$fmt" = appimage ]; then offer_udev; fi
+    offer_tools_linux "$pm"
 
     start_app_linux "$bin"
     good_to_know
@@ -605,8 +703,8 @@ EOF
     if [ "$1" = deb ]; then
       quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get remove -y -q "$installed_pkg" </dev/null \
         || quietly sudo dpkg -r "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."
-    elif have dnf; then quietly sudo dnf remove -y "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."
-    elif have zypper; then quietly sudo zypper --non-interactive remove "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."
+    elif [ "$(linux_pm)" = dnf ]; then quietly sudo dnf remove -y "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."
+    elif [ "$(linux_pm)" = zypper ]; then quietly sudo zypper --non-interactive remove "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."
     else quietly sudo rpm -e "$installed_pkg" </dev/null || die "the package $installed_pkg could not be removed."; fi
     ok "Removed the $1 package $installed_pkg"
   }
@@ -740,6 +838,7 @@ EOF
     if [ "$dry" = 1 ]; then
       step 'Dry run finished'
       info 'Would quit DashHub if it is running.'
+      offer_tools_macos
       info "Would install DashHub $ver as $dest${mac_app:+ (replacing the current one; settings stay)}."
       [ "$start" = 0 ] || info 'Would start DashHub.'
       info 'Nothing was changed.'
@@ -768,6 +867,8 @@ EOF
       caution 'actions may stop working. Then, in System Settings > Privacy & Security > Accessibility, remove DashHub'
       caution 'with the minus button and add it again (or switch it off and on).'
     fi
+
+    offer_tools_macos
 
     if [ "$start" = 0 ]; then step 'Done (not started)'; info "Start DashHub from Launchpad or with: open \"$dest\""
     else
@@ -812,17 +913,18 @@ EOF
   confirm_uninstall() {
     if [ "$dry" = 1 ]; then
       info 'Dry run: would quit DashHub and remove it, its menu entry and its start-at-login entry.'
-      if [ "$purge" = 1 ]; then data_dirs | while IFS= read -r d; do [ ! -e "$d" ] || info "Would delete $d"; done; fi
+      if [ "$purge" = 0 ]; then info 'Would ask whether to delete your data too.'; else data_dirs | while IFS= read -r d; do [ ! -e "$d" ] || info "Would delete $d"; done; fi
       info 'Nothing was changed.'
       return 1
     fi
     if ! ask 'Uninstall DashHub?' y; then info 'Nothing was changed.'; return 1; fi
+    if [ "$purge" = 0 ] && ask 'Delete your data too (settings, pages, uploads)? This cannot be undone.' n; then purge=1; fi
   }
 
   purge_data() {
     local d
     if [ "$purge" = 0 ]; then
-      info "Your settings and pages stay in $(main_data_dir) (run with --uninstall --purge to delete them)."
+      info "Your settings and pages stay in $(main_data_dir) (delete that folder if you no longer need them)."
       return 0
     fi
     while IFS= read -r d; do
@@ -840,7 +942,7 @@ EOF
     info 'On first launch, the setup assistant finds your screen and builds your first pages.'
     info 'DashHub updates itself (Settings > Restart to update). Run this installer again any time to repair it.'
     info "Settings and pages: $(main_data_dir)"
-    info "Uninstall: curl -fsSL https://raw.githubusercontent.com/$repo/main/install.sh | bash -s -- --uninstall [--purge]"
+    info "Uninstall: curl -fsSL https://raw.githubusercontent.com/$repo/main/uninstall.sh | bash"
   }
 
   # ---- main ---------------------------------------------------------------------------------------------------------
@@ -891,6 +993,7 @@ EOF
   fi
 
   have curl || have wget || die "curl or wget is needed to download DashHub."
+  have awk || die "awk is needed to read the release checksums. Install it with your package manager (gawk)."
   have sha256sum || have shasum || die "sha256sum (coreutils) or shasum is needed to check the download."
   if [ "$os" = linux ]; then install_linux; else install_macos; fi
 }

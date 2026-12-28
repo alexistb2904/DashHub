@@ -30,6 +30,8 @@ export async function loader() {
 		source: `https://github.com/${env.dashhubRepo}`,
 		issues: `https://github.com/${env.dashhubRepo}/issues`,
 		rules: `https://raw.githubusercontent.com/${env.dashhubRepo}/main/packaging/linux/70-dashhub.rules`,
+		installSh: `https://raw.githubusercontent.com/${env.dashhubRepo}/main/install.sh`,
+		installPs1: `https://raw.githubusercontent.com/${env.dashhubRepo}/main/install.ps1`,
 		compose: `https://raw.githubusercontent.com/${env.dashhubRepo}/main/packaging/docker/compose.yaml`,
 		serverReleases: `https://github.com/${env.dashhubRepo}/releases?q=server-v&expanded=true`,
 		image: `ghcr.io/${env.dashhubRepo.split("/")[0].toLowerCase()}/dashhub-server`,
@@ -288,6 +290,21 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 						<JoinDiscord />
 					</section>
 				)}
+
+				<section className="linux" aria-labelledby="command-title">
+					<h3 id="command-title">{t("download.or_install_it_with_one_command")}</h3>
+					<div className="linux-grid two">
+						<div className="pkg">
+							<strong>{t("download.windows_in_powershell")}</strong>
+							<Cmd text={`irm ${d.installPs1} | iex`} />
+						</div>
+						<div className="pkg">
+							<strong>{t("download.linux_or_macos_in_a_terminal")}</strong>
+							<Cmd text={`curl -fsSL ${d.installSh} | bash`} />
+						</div>
+					</div>
+					<p className="os-note">{rich("download.the_command_picks_the_right_version", [<a key={0} href={d.installPs1} />, <a key={1} href={d.installSh} />])}</p>
+				</section>
 
 				<p className="os-alt dl-server-hint">{rich("download.want_dashhub_on_all_the_time", [<a key={0} href="#server" />])}.</p>
 

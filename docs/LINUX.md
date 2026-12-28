@@ -4,13 +4,30 @@ DashHub runs on Linux with the same features as on Windows. It was tested on Man
 
 ## Install
 
-Download a package from the Releases page:
+In a terminal, this picks the right package for your distribution, checks it and installs it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
+```
+
+It then lists the tools DashHub uses that are missing and asks whether to install them. It asks about each optional one separately: `ffmpeg` (videos, and the radio on this PC), `brightnessctl` (laptop screen brightness) and `ddcutil` (external monitors).
+
+| Distribution | What the script installs |
+| --- | --- |
+| Debian 12, Ubuntu 22.04 and later, and what is built on them (Mint, Pop!\_OS, Kali…) | the `.deb` |
+| Fedora, openSUSE Leap and Tumbleweed | the `.rpm` |
+| Arch, Manjaro, Void, SteamOS, Silverblue, Bazzite and the rest | the AppImage |
+| Rocky, Alma and RHEL 10, which have no WebKitGTK, or any system where the package can't be installed | the AppImage, after asking |
+
+DashHub needs an x86_64 processor and glibc 2.35 or later, so Debian 11, Ubuntu 20.04 and RHEL 9 are too old, and Alpine (musl) isn't supported. On NixOS, start the AppImage with `appimage-run`.
+
+Or download a package from the Releases page:
 
 - **Debian, Ubuntu, Mint, Pop!\_OS:** `DashHub_x.y.z_amd64.deb`, then `sudo apt install ./DashHub_x.y.z_amd64.deb`
-- **Fedora, openSUSE:** `DashHub-x.y.z-1.x86_64.rpm`, then `sudo dnf install ./DashHub-x.y.z-1.x86_64.rpm`
+- **Fedora, openSUSE:** `DashHub-x.y.z-1.x86_64.rpm`, then `sudo dnf install ./DashHub-x.y.z-1.x86_64.rpm`, or `sudo zypper install --allow-unsigned-rpm ./DashHub-x.y.z-1.x86_64.rpm` on openSUSE
 - **Anything else, Arch and Manjaro included:** `DashHub_x.y.z_amd64.AppImage`. Make it executable (`chmod +x`) and run it. Then do the one-time step below.
 
-On first launch, the setup checks for the tools DashHub uses (`pactl`, `wl-clipboard` or `xclip`, `xdg-utils` and a few others) and for the keyboard and mouse permission. It can install what's missing on Debian, Ubuntu, Fedora and Arch and their derivatives, asking for your password through pkexec, or show you the command to run. You can skip it.
+On first launch, the setup checks for the tools DashHub uses (`pactl`, `wl-clipboard` or `xclip`, `xdg-utils` and a few others) and for the keyboard and mouse permission. It can install what's missing on Debian, Ubuntu, Fedora, openSUSE and Arch and their derivatives, asking for your password through pkexec, or show you the command to run. You can skip it.
 
 The `.deb` and `.rpm` packages install the udev rule for you. Unplug and replug a SteelSeries headset once after installing, or restart.
 

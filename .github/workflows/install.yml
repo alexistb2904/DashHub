@@ -1,13 +1,13 @@
-# Runs the one-line installers (install.sh, install.ps1) for real against the latest published release:
+# Runs the one-line installers (install.sh, install.ps1, uninstall.sh, uninstall.ps1) for real against the latest published release:
 # download, checksum, install, start, a second run that updates a running DashHub, then an uninstall with --purge.
 name: install
 
 on:
     pull_request:
-        paths: [install.sh, install.ps1, .github/workflows/install.yml]
+        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, .github/workflows/install.yml]
     push:
         branches: [main]
-        paths: [install.sh, install.ps1, .github/workflows/install.yml]
+        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, .github/workflows/install.yml]
     schedule:
         - cron: "23 5 * * 1" # weekly: the latest release against current runner images and distribution packages
     workflow_dispatch:
@@ -25,13 +25,13 @@ jobs:
                   persist-credentials: false
             - name: shellcheck
               run: |
-                  bash -n install.sh
-                  shellcheck install.sh
+                  bash -n install.sh uninstall.sh
+                  shellcheck install.sh uninstall.sh
             - name: PSScriptAnalyzer
               shell: pwsh
               run: |
                   Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
-                  $issues = Invoke-ScriptAnalyzer -Path install.ps1 -Severity Error, ParseError
+                  $issues = 'install.ps1', 'uninstall.ps1' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error, ParseError }
                   $issues | Format-Table -AutoSize | Out-String -Width 200
                   if ($issues) { throw "PSScriptAnalyzer: $($issues.Count) error(s)" }
 
@@ -69,7 +69,7 @@ jobs:
               run: *check_linux
             - name: Uninstall with --purge
               run: |
-                  bash install.sh --uninstall --purge --yes
+                  bash uninstall.sh --purge --yes
                   if pgrep -x dashhub; then echo "DashHub still runs"; exit 1; fi
                   test ! -e /usr/bin/dashhub
                   test ! -e ~/.local/share/DashHub/DashHub.AppImage
@@ -85,6 +85,41 @@ jobs:
             - name: Stop the app
               if: always()
               run: pkill -x dashhub || true
+
+    distributions:
+        name: install.sh (${{ matrix.image }})
+        needs: lint
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { image: "debian:12", format: package, setup: apt-get update -q && apt-get install -y -q sudo curl }
+                    - { image: "ubuntu:24.04", format: package, setup: apt-get update -q && apt-get install -y -q sudo curl }
+                    - { image: "fedora:latest", format: package, setup: dnf install -y -q sudo curl }
+                    - { image: "opensuse/tumbleweed", format: package, setup: zypper --non-interactive install sudo curl tar gzip gawk }
+                    - { image: "archlinux:latest", format: appimage, setup: pacman -Syu --noconfirm sudo curl }
+                    - { image: "rockylinux/rockylinux:10", format: appimage, setup: dnf install -y -q sudo curl }
+        runs-on: ubuntu-latest
+        container: ${{ matrix.image }}
+        steps:
+            - name: An account that can use sudo
+              run: |
+                  ${{ matrix.setup }}
+                  useradd -m tester
+                  echo 'tester ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tester
+            - uses: actions/checkout@v5
+              with:
+                  persist-credentials: false
+            - name: Install
+              run: sudo -u tester -H env DISPLAY=:99 bash install.sh --yes --no-start
+            - name: Check the app and the tools
+              run: |
+                  if [ "${{ matrix.format }}" = package ]; then
+                      if ldd /usr/bin/dashhub | grep 'not found'; then exit 1; fi
+                  else
+                      test -x ~tester/.local/share/DashHub/DashHub.AppImage
+                  fi
+                  for tool in pactl xdg-open zenity ping; do command -v "$tool"; done
 
     macos:
         name: install.sh (${{ matrix.os }})
@@ -113,7 +148,7 @@ jobs:
               run: *check_macos
             - name: Uninstall with --purge
               run: |
-                  bash install.sh --uninstall --purge --yes
+                  bash uninstall.sh --purge --yes
                   if pgrep -f 'DashHub.app/Contents/MacOS/'; then echo "DashHub still runs"; exit 1; fi
                   test ! -e /Applications/DashHub.app
                   test ! -e ~/Library/LaunchAgents/DashHub.plist
@@ -151,7 +186,7 @@ jobs:
             - name: Uninstall with -Purge
               shell: powershell
               run: |
-                  & ([scriptblock]::Create((Get-Content -Raw .\install.ps1))) -Uninstall -Purge -Yes
+                  .\uninstall.ps1 -Purge -Yes
                   Start-Sleep -Seconds 3
                   if (Get-Process dashhub -ErrorAction SilentlyContinue) { throw 'DashHub still runs' }
                   if (Test-Path "$env:LOCALAPPDATA\DashHub\dashhub.exe") { throw 'dashhub.exe is still installed' }

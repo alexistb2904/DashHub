@@ -28,7 +28,7 @@
 .PARAMETER Uninstall
   Remove DashHub.
 .PARAMETER Purge
-  With -Uninstall: also delete your settings and pages.
+  With -Uninstall: also delete your settings and pages, without asking.
 .PARAMETER AllowAdministrator
   Run even as administrator: only for PCs where every window runs elevated (UAC turned off) and for CI.
   DASHHUB_ALLOW_ADMINISTRATOR=1 does the same.
@@ -271,7 +271,7 @@ function Invoke-DashHubInstaller {
         Write-Caution 'The uninstaller leaves these files alone. To remove the hooks, open DashHub first:'
         Write-Caution "Editor > Extensions > AI agents, then Remove on each agent's card. Without DashHub, those agents"
         Write-Caution 'report a failing hook until the DashHub entries are removed from the files above.'
-        if ($Purge) { Write-Caution 'With -Purge the hook scripts kept in the DashHub data folder are deleted too.' }
+        Write-Caution 'Deleting your data also deletes the hook scripts these files point to.'
     }
 
     function Invoke-Uninstall {
@@ -290,10 +290,12 @@ function Invoke-DashHubInstaller {
         if ($DryRun) {
             Write-Info 'Dry run: would close DashHub, run its uninstaller and remove its start-at-sign-in entry.'
             if ($Purge) { foreach ($folder in $dataFolders) { if (Test-Path -LiteralPath $folder) { Write-Info "Would delete $folder" } } }
+            else { Write-Info 'Would ask whether to delete your data too.' }
             Write-Info 'Nothing was changed.'
             return
         }
         if (-not (Read-YesNo 'Uninstall DashHub?')) { Write-Info 'Nothing was changed.'; return }
+        $deleteData = $Purge -or (Read-YesNo 'Delete your data too (settings, pages, uploads)? This cannot be undone.' $false)
         Stop-DashHub
         if ($entry -and (Test-Path -LiteralPath $entry.Uninstaller)) {
             $process = Start-Process -FilePath $entry.Uninstaller -ArgumentList '/S' -PassThru -Wait
@@ -307,12 +309,12 @@ function Invoke-DashHubInstaller {
         Remove-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'DashHub' -ErrorAction SilentlyContinue
         if ($task) { [void](Invoke-Native 'schtasks.exe' @('/Delete', '/TN', 'DashHub', '/F')) }
         if ($runValue -or $task) { Write-Ok 'Removed the start-at-sign-in entry' }
-        if ($Purge) {
+        if ($deleteData) {
             foreach ($folder in $dataFolders) {
                 if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force; Write-Ok "Deleted $folder" }
             }
         } else {
-            Write-Info "Your settings and pages stay in $DataDir (uninstall with -Purge to delete them)."
+            Write-Info "Your settings and pages stay in $DataDir (delete that folder if you no longer need them)."
         }
         Write-Step 'DashHub is uninstalled'
         Write-Info "Reinstall any time: irm https://raw.githubusercontent.com/$Repo/main/install.ps1 | iex"
@@ -413,7 +415,7 @@ function Invoke-DashHubInstaller {
         Write-Info 'On first launch, the setup assistant finds your screen and builds your first pages.'
         Write-Info 'DashHub updates itself (Settings > Restart to update). Run this installer again any time to repair it.'
         Write-Info "Settings and pages: $DataDir"
-        Write-Info "Uninstall: & ([scriptblock]::Create((irm https://raw.githubusercontent.com/$Repo/main/install.ps1))) -Uninstall [-Purge]"
+        Write-Info "Uninstall: irm https://raw.githubusercontent.com/$Repo/main/uninstall.ps1 | iex"
         Write-Info '(or Settings > Apps > Installed apps > DashHub)'
     }
 
