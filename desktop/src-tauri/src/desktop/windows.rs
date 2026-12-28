@@ -158,8 +158,14 @@ unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPA
     DefSubclassProc(hwnd, msg, wp, lp)
 }
 
+/// Explorer opens each folder in a hidden window that holds the same view for a moment, above everything.
 unsafe fn holds_icons(hwnd: HWND) -> bool {
-    !FindWindowExW(hwnd, null_mut(), windows_sys::core::w!("SHELLDLL_DefView"), null()).is_null()
+    if IsWindowVisible(hwnd) == 0 {
+        return false;
+    }
+    let mut name = [0u16; 16];
+    let length = GetClassNameW(hwnd, name.as_mut_ptr(), name.len() as i32) as usize;
+    matches!(String::from_utf16_lossy(&name[..length]).as_str(), "Progman" | "WorkerW") && !FindWindowExW(hwnd, null_mut(), windows_sys::core::w!("SHELLDLL_DefView"), null()).is_null()
 }
 
 /// Where a surface goes in the z-order: right above the desktop, wherever Windows puts it. That is the very bottom, or
@@ -168,26 +174,34 @@ fn above_desktop(me: HWND) -> HWND {
     struct Walk {
         me: HWND,
         before: HWND,
-        found: bool,
+        desktop: HWND,
         under: bool,
     }
     unsafe extern "system" fn visit(hwnd: HWND, data: LPARAM) -> i32 {
         let walk = &mut *(data as *mut Walk);
-        if walk.found {
+        if !walk.desktop.is_null() {
             walk.under |= hwnd == walk.me;
         } else if holds_icons(hwnd) {
-            walk.found = true;
+            walk.desktop = hwnd;
         } else if IsWindowVisible(hwnd) != 0 && !ours(hwnd) {
             walk.before = hwnd;
         }
         1
     }
     let topmost = |hwnd: HWND| unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 };
-    let mut walk = Walk { me, before: null_mut(), found: false, under: false };
+    let mut walk = Walk { me, before: null_mut(), desktop: null_mut(), under: false };
     unsafe { EnumWindows(Some(visit), &mut walk as *mut Walk as LPARAM) };
     match walk {
-        Walk { found: false, .. } => HWND_BOTTOM,
-        Walk { before, .. } if !before.is_null() && !topmost(before) => before,
+        Walk { desktop, .. } if desktop.is_null() => HWND_BOTTOM,
+        // Windows keeps its own desktop under the bottom. The window right above it can come to the front in the meantime,
+        // and would take the surface along, so it only serves when the icons are in another window.
+        Walk { before, desktop, .. } if !before.is_null() && !topmost(before) => {
+            if desktop == unsafe { GetShellWindow() } {
+                HWND_BOTTOM
+            } else {
+                before
+            }
+        }
         // Nothing but the taskbar is over the desktop. An app in the background may not raise its window over the one in
         // front, except by making it topmost. It stops being so as soon as another window opens.
         Walk { under: true, .. } => HWND_TOPMOST,
@@ -227,6 +241,9 @@ struct Seen {
 
 unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> i32 {
     let seen = &mut *(data as *mut Seen);
+    if IsWindowVisible(hwnd) == 0 {
+        return 1;
+    }
     if holds_icons(hwnd) {
         seen.desktop = true;
         return 1;
@@ -237,7 +254,7 @@ unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> i32 {
         return 1;
     }
     let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
-    if seen.desktop || IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 || see_through(hwnd, style) || cloaked(hwnd) {
+    if seen.desktop || IsIconic(hwnd) != 0 || see_through(hwnd, style) || cloaked(hwnd) {
         return 1;
     }
     seen.astray |= seen.surface;
@@ -362,5 +379,26 @@ pub fn watch(app: &AppHandle, game: bool, changed: fn(&AppHandle)) {
         SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, null_mut(), Some(on_event), 0, 0, WINEVENT_OUTOFCONTEXT);
         SetWinEventHook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, null_mut(), Some(on_event), 0, 0, WINEVENT_OUTOFCONTEXT);
         SetWinEventHook(EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND, null_mut(), Some(on_event), 0, 0, WINEVENT_OUTOFCONTEXT);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows_sys::core::w;
+
+    #[test]
+    fn a_folder_that_opens_is_not_the_desktop() {
+        unsafe {
+            let view = WNDCLASSW { lpfnWndProc: Some(DefWindowProcW), lpszClassName: w!("SHELLDLL_DefView"), ..std::mem::zeroed() };
+            RegisterClassW(&view);
+            let folder = CreateWindowExW(WS_EX_NOACTIVATE, w!("STATIC"), null(), WS_POPUP | WS_VISIBLE, 0, 0, 0, 0, null_mut(), null_mut(), null_mut(), null());
+            let child = CreateWindowExW(0, w!("SHELLDLL_DefView"), null(), WS_CHILD, 0, 0, 0, 0, folder, null_mut(), null_mut(), null());
+            let found = FindWindowExW(folder, null_mut(), w!("SHELLDLL_DefView"), null());
+            let desktop = holds_icons(folder);
+            DestroyWindow(folder);
+            assert!(!child.is_null() && found == child);
+            assert!(!desktop);
+        }
     }
 }
