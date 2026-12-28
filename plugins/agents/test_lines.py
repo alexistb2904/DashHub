@@ -275,6 +275,7 @@ async def main():
         assert bench.counted() == (2, 1, 0)
 
         opencode_waits()
+        opencode_answers()
         await codex(bench)
         await copilot(bench)
         await bench.plugin.stop()
@@ -329,7 +330,7 @@ def opencode_waits():
     (folder / "bridge.mjs").write_text(bridge.replace("{RELAY}", json.dumps([sys.executable, str(folder / "relay.py"), str(folder / "read")])), "utf-8")
     (folder / "run.mjs").write_text("""import fs from "node:fs";
 import plugin from "./bridge.mjs";
-const hooks = await plugin({});
+const hooks = await plugin.server({});
 for (const tool of ["read", "write"]) {
   await hooks["tool.execute.before"]({ tool, callID: tool }, { args: {} });
   console.log(tool, fs.existsSync(process.argv[2]));
@@ -339,6 +340,64 @@ for (const tool of ["read", "write"]) {
 process.exit();""", "utf-8")
     said = subprocess.run(["node", str(folder / "run.mjs"), str(folder / "read")], capture_output=True, text=True, timeout=30)
     assert said.stdout.split() == ["read", "false", "write", "true"], said
+
+
+def opencode_answers():
+    """Each request and each answer carry the id of the request, and one answered at once in OpenCode asks for no card."""
+    if not shutil.which("node"):
+        return
+    folder = Path(tempfile.mkdtemp())
+    (folder / "relay.py").write_text("""import json, sys
+event = json.loads(sys.stdin.read())
+with open(sys.argv[1], "a") as f:
+    f.write(json.dumps(event) + chr(10))
+decision = {"behavior": "allow", "lists": [["Tea"], ["Milk", "Oat"]]} if event.get("request_id") == "frm_1" else {"behavior": "deny"}
+if event["session_id"] == "two":
+    print(json.dumps({"hookSpecificOutput": {"decision": decision}}))
+""", "utf-8")
+    (folder / "bridge.mjs").write_text((HERE / "bridges" / "opencode.js").read_text("utf-8").replace(
+        "{RELAY}", json.dumps([sys.executable, str(folder / "relay.py"), str(folder / "sent")])), "utf-8")
+    (folder / "run.mjs").write_text("""import plugin from "./bridge.mjs";
+const { event } = await plugin.server({ serverUrl: "http://127.0.0.1:9" });
+const say = (type, properties) => event({ event: { type, properties: { sessionID: "s", ...properties } } });
+await say("permission.asked", { id: "quick", permission: "bash" });
+await say("permission.replied", { requestID: "quick" });
+await say("permission.asked", { id: "slow", permission: "bash" });
+await say("question.asked", { id: "which", questions: [] });
+setTimeout(() => process.exit(), 4000);""", "utf-8")
+    subprocess.run(["node", str(folder / "run.mjs")], check=True, timeout=30)
+    sent = sorted((e["hook_event_name"], e["request_id"]) for e in map(json.loads, (folder / "sent").read_text().splitlines()))
+    assert sent == [("PermissionReplied", "quick"), ("PermissionRequest", "slow"), ("PermissionRequest", "which")], sent
+
+    # OpenCode 2: an object with setup(), forms in place of questions, and the events of every folder.
+    (folder / "sent").unlink()
+    (folder / "two.mjs").write_text("""import plugin from "./bridge.mjs";
+const replies = [];
+const options = [{ value: "tea", label: "Tea" }, { value: "coffee", label: "Coffee" }];
+const field = { key: "q0", title: "Drink", description: "Which?", type: "string", options, custom: true };
+const created = (id, fields) => ({ type: "form.created", location: { directory: "here" }, data: { form: { id, sessionID: "two", title: "Questions", fields } } });
+const events = [
+  created("frm_1", [field, { key: "q1", description: "Extras?", type: "multiselect", options: [{ value: "milk", label: "Milk" }], custom: true }]),
+  created("frm_2", [field]),
+  created("frm_3", [{ key: "n", type: "number" }]),
+  { type: "permission.asked", location: { directory: "here" }, data: { id: "per_1", sessionID: "two", action: "shell", resources: ["ls"] } },
+  { type: "session.execution.started", data: { sessionID: "two" } },
+  { type: "session.execution.started", data: { sessionID: "elsewhere" } },
+  { type: "session.renamed", location: { directory: "there" }, data: { sessionID: "elsewhere", title: "x" } },
+];
+await plugin.setup({
+  location: { directory: "here" }, event: { subscribe: async function* () { yield* events; } }, tool: { hook: async () => {} },
+  permission: { reply: async (x) => replies.push(x) },
+  session: { form: { reply: async (x) => replies.push(x), cancel: async (x) => replies.push(x) } },
+});
+setTimeout(() => { console.log(JSON.stringify(replies)); process.exit(); }, 4000);""", "utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "OPENCODE_PID"}
+    said = json.loads(subprocess.run(["node", str(folder / "two.mjs")], check=True, capture_output=True, text=True, timeout=30, env=env).stdout)
+    assert sorted(said, key=str) == sorted([
+        {"sessionID": "two", "formID": "frm_1", "answer": {"q0": "tea", "q1": ["milk", "Oat"]}}, {"sessionID": "two", "formID": "frm_2"},
+        {"sessionID": "two", "requestID": "per_1", "decision": "reject"}], key=str), said
+    sent = sorted((e["session_id"], e["hook_event_name"]) for e in map(json.loads, (folder / "sent").read_text().splitlines()))
+    assert sent == [("two", "Notification"), *[("two", "PermissionRequest")] * 3, ("two", "UserPromptSubmit")], sent
 
 
 def stamp(at=None):

@@ -32,6 +32,10 @@ def opencode(session, cwd=""):
     if not db or not session:
         return None
     with _connect(db) as conn:
+        if conn.execute("select 1 from sqlite_master where name = 'session_part'").fetchone():
+            found = _opencode_2(conn, session, cwd)
+            if found or not conn.execute("select 1 from sqlite_master where name = 'message'").fetchone():
+                return found
         messages = conn.execute("select id, data from message where session_id = ? order by time_created desc limit ?", (session, MESSAGES)).fetchall()
         if not messages:
             return None
@@ -54,6 +58,32 @@ def opencode(session, cwd=""):
             elif kind == "tool":
                 out.extend(_opencode_tool(part, cwd))
     return out
+
+
+def _opencode_2(conn, session, cwd):
+    rows = conn.execute("select id, type, data from session_message where session_id = ? order by seq desc limit ?", (session, MESSAGES)).fetchall()
+    parts, out = {}, []
+    for mid, data in conn.execute("select message_id, data from session_part where session_id = ? order by ordinal", (session,)):
+        parts.setdefault(mid, []).append(_json(data))
+    for mid, kind, data in reversed(rows):
+        data = _json(data)
+        if kind == "user":
+            out.append(conversation._said("user", str(data.get("text") or ""), LIMIT))
+        elif kind == "compaction":
+            out.append({"role": "compact", "trigger": "manual" if data.get("reason") == "manual" else "auto", "before": 0, "after": 0})
+        elif kind == "assistant":
+            for part in parts.get(mid) or data.get("content") or []:
+                text = str(part.get("text") or "")
+                if part.get("type") == "text":
+                    out.append(conversation._said("assistant", text, LIMIT))
+                elif part.get("type") == "reasoning" and text.strip():
+                    out.append({"role": "thinking", "text": text[:LIMIT]})
+                elif part.get("type") == "tool" and isinstance(part.get("state"), dict):
+                    state = part["state"]
+                    error = state["error"].get("message") if isinstance(state.get("error"), dict) else None
+                    out.extend(_opencode_tool({"tool": part.get("name"), "callID": part.get("id"),
+                                               "state": {**state, "output": state.get("content"), "error": error}}, cwd))
+    return [entry for entry in out if entry] or None
 
 
 def _opencode_tool(part, cwd):

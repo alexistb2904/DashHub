@@ -70,6 +70,7 @@ CLAUDE_TIMEOUT = 3600
 ASK_GRACE = 3
 QUESTION_TIMEOUT = 590
 SILENT = 600
+AT_REST = 10
 USAGE_FRESH = 3600
 QUOTA_WINDOWS = [["all", "agents.both_windows"], ["five_hour", "agents.5_hours"], ["seven_day", "agents.7_days"]]
 QUOTA_LEVELS = [["20, 10", "agents.at_20_and_10_left"], ["10", "agents.at_10_left"], ["50, 20, 10", "agents.at_50_20_and_10_left"],
@@ -241,7 +242,7 @@ class Agents(Plugin):
         self.shell_diffs, self.codex_sizes, self.codex_forks = set(), {}, {}
         self.counted_calls, self.copilot_skips = OrderedDict(), set()
         self.codex_swept = self.codex_sought = 0
-        self.session_infos = {}
+        self.session_infos, self.claude_open = {}, set()
         self.emit_timer = None
         self.codex_usage = (0, None)
         self.codex_resets = []
@@ -339,7 +340,7 @@ class Agents(Plugin):
                 pending["answer"].set_result(None)
         approvals.clear()
 
-    def _settle(self, key, thread=None, done=None, outcome="elsewhere", prompt=None, same=True, before=float("inf"), replies=False):
+    def _settle(self, key, thread=None, done=None, outcome="elsewhere", prompt=None, same=True, before=float("inf"), replies=False, request=None):
         for pending in self.pending.values():
             asked = pending["event"]
             if pending["key"] != key or pending["answer"].done() or pending["at"] > before:
@@ -355,10 +356,22 @@ class Agents(Plugin):
             # Async hooks can arrive late: a prompt only settles requests from other prompts, a stop only its own.
             if prompt and asked.get("prompt_id") and (asked["prompt_id"] == prompt) != same:
                 continue
-            if done and (asked.get("tool_name"), asked.get("tool_input")) != (done.get("tool_name"), done.get("tool_input")):
+            if request and asked.get("request_id") and asked["request_id"] != request:
+                continue
+            if done and not self._same_request(asked, done):
                 continue
             pending["outcome"] = outcome
             pending["answer"].set_result(None)
+
+    @staticmethod
+    def _same_request(asked, done):
+        """The finished call may say more than the request: an answered question comes back with its answers."""
+        before, after = asked.get("tool_input"), done.get("tool_input")
+        if asked.get("tool_name") != done.get("tool_name"):
+            return False
+        if not before or not isinstance(before, dict) or not isinstance(after, dict):
+            return before == after
+        return all(key in after and after[key] == value for key, value in before.items())
 
     def status(self):
         if self.error:
@@ -989,9 +1002,25 @@ class Agents(Plugin):
             closing = not req.transport or req.transport.is_closing()
             if remaining <= 0 or closing:
                 return None, "disconnected" if closing else "expired"
+            if self._answered_at_pc(pending):
+                return None, "elsewhere"
             await asyncio.wait({answer}, timeout=min(remaining, 1))
         decision = answer.result()
         return decision, pending.get("outcome") or ("answered" if decision else "deferred")
+
+    def _answered_at_pc(self, pending):
+        """Claude Code leaves the hook running when its own window gets the answer, and the next hook only comes once the tool has run."""
+        if pending["key"][0] != "claude" or pending.get("held") or pending.get("reply"):
+            return False
+        state, _ = self._claude_live(pending["key"][1])
+        if state == "waiting":
+            pending["asked"] = True
+        if state not in ("busy", "idle") or not pending.get("asked"):
+            return False
+        s = self.sessions.get(pending["key"])
+        if s and s["status"] in ("approval", "waiting"):
+            self._set(s, "working" if state == "busy" else "idle", quiet=True)
+        return True
 
     def _close(self, request_id, pending, outcome):
         self.resolved[request_id] = {"state": outcome, "at": time.time(), "app": pending["public"]["app"]}
@@ -1628,7 +1657,7 @@ class Agents(Plugin):
             return self._emit(soon=True)
         if name in TURN_EVENTS or name in TOOL_DONE:
             self._settle(key, str(e.get("agent_id") or ""), e if name in TOOL_DONE else None, prompt=e.get("prompt_id"),
-                         same=name != "UserPromptSubmit")
+                         same=name != "UserPromptSubmit", request=e.get("request_id"))
         if name in ("UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure") and not e.get("agent_id"):
             # The session went on in the terminal. A late async hook of the turn that just ended is not that, hence the second.
             self._settle(key, before=time.time() - 1, replies=True)
@@ -1647,6 +1676,10 @@ class Agents(Plugin):
                           or name == "Stop" and time.monotonic() > grant[1] - UNBLOCK_KEEP + 2):
                 del self.grants[key]
                 self._sync_grants()
+        if name in ("PreCompact", "PostCompact") and e.get("trigger") != "manual" \
+                and self.sessions.get(key, {}).get("status") not in ("working", "approval"):
+            # Claude Code compacts a conversation left alone for an hour. No turn is running, so no Stop would follow.
+            return
         s = self._session(agent, sid)
         s["seen"] = time.time()
         if name == "SessionStart" and e.get("source") == "resume":
@@ -2339,9 +2372,9 @@ class Agents(Plugin):
 
     def _claude_names(self):
         """Names Claude Code gives its sessions in ~/.claude/sessions/<pid>.json. A derived name (project-xx) says nothing, so it is skipped."""
-        folder = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "sessions"
+        folders = [Path(home) / "sessions" for home in (os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude", *install.EXTRA_HOMES.get("claude", ()))]
         try:
-            stamps = {f: f.stat().st_mtime for f in folder.glob("*.json")}
+            stamps = {f: f.stat().st_mtime for folder in folders for f in folder.glob("*.json")}
         except OSError:
             return
         for file, mtime in stamps.items():
@@ -2362,6 +2395,29 @@ class Agents(Plugin):
                 s["pname"] = s["title"] = " ".join(name.split())[:120]
         for file in self.session_infos.keys() - stamps.keys():
             del self.session_infos[file]
+
+    def _claude_live(self, sid):
+        """What Claude Code says of a session it has open: (busy, waiting or idle, since when)."""
+        found = None, 0
+        for file, (_, known) in list(self.session_infos.items()):
+            if known.get("sessionId") != sid:
+                continue
+            try:
+                info = json.loads(file.read_text("utf-8"))
+                state, at = info.get("status"), float(info.get("statusUpdatedAt") or 0) / 1000
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+            if info.get("sessionId") == sid and at >= found[1]:
+                found = state, at
+        return found
+
+    def _claude_closed(self):
+        """A window closed or a process killed may send no SessionEnd, but its session leaves the list of Claude Code."""
+        listed = {str(info.get("sessionId") or "") for _, info in self.session_infos.values()}
+        for sid in self.claude_open - listed:
+            if self.sessions.get(("claude", sid), {}).get("status", "ended") != "ended":
+                self._event("claude", {"hook_event_name": "SessionEnd", "session_id": sid})
+        self.claude_open = listed
 
     def _ponytail(self):
         changed = False
@@ -2458,6 +2514,7 @@ class Agents(Plugin):
                 if await asyncio.to_thread(codex_app.executable):
                     self.codex_task = asyncio.create_task(self._codex_refresh())
         await asyncio.to_thread(self._claude_names)
+        self._claude_closed()
         await asyncio.to_thread(self._ponytail)
         for key, s in list(self.sessions.items()):
             if s["status"] == "ended":
@@ -2480,7 +2537,16 @@ class Agents(Plugin):
         """A session still marked working after 10 minutes without a hook or a transcript write stopped without telling us
         (a lost Stop hook, hooks sent to another Hub), so it becomes idle instead of working forever."""
         now = time.time()
+        asking = {pending["key"] for pending in self.pending.values()}
         for key, s in list(self.sessions.items()):
+            if key[0] == "claude" and s["status"] in ("working", "approval") and key not in asking \
+                    and all(sub["status"] != "working" for sub in s.get("subagents", {}).values()):
+                state, at = self._claude_live(key[1])
+                if state == "idle" and now - max(at, s.get("seen", 0), s["since"]) > AT_REST:
+                    # An interrupted turn calls no Stop hook.
+                    self._set(s, "idle", quiet=True)
+                elif state == "busy" and s["status"] == "approval" and at > s["since"]:
+                    self._set(s, "working", quiet=True)
             if key[0] == "codex" or s["status"] != "working":
                 continue
             try:

@@ -199,6 +199,7 @@ async def answered_elsewhere(plugin, host):
     hook(plugin, "claude", "SubagentStop", agent_id="sub-1")
     await settled(host, task, rid)
 
+    hook(plugin, "claude", "UserPromptSubmit")
     hook(plugin, "claude", "PreCompact", trigger="auto")
     live = plugin.sessions[("claude", "s1")]
     assert live["compacting"]["trigger"] == "auto" and live["status"] == "working" and live["detail"] == "Compacting the conversation", live
@@ -215,6 +216,13 @@ async def answered_elsewhere(plugin, host):
     task, rid = await ask(plugin, event={**EVENT, "tool_input": {"command": "x"}}, name="opencode-approval")
     hook(plugin, "opencode", "PermissionReplied")
     await settled(host, task, rid)
+    one, first = await ask(plugin, event={**EVENT, "request_id": "per_1"}, name="opencode-approval")
+    two, second = await ask(plugin, event={**EVENT, "request_id": "per_2"}, name="opencode-approval")
+    hook(plugin, "opencode", "PermissionReplied", request_id="per_1")
+    await settled(host, one, first)
+    assert await still_waiting(two) and host.state["agents"]["sessions"][0]["approvals"] == [second], "an answer closes its own card only"
+    hook(plugin, "opencode", "PermissionReplied", request_id="per_2")
+    await settled(host, two, second)
 
     sid = "01a24189-1e2b-7241-b83f-381f90d863e1"
     folder = os.path.join(os.environ["CODEX_HOME"], "sessions", "2026", "12", "04")
@@ -646,7 +654,67 @@ async def decide_with(plugin, rid, choice, **extra):
         return "conflict"
 
 
+async def answered_in_claude():
+    host = Host()
+    plugin = agents.Agents(host, HERE)
+    await plugin.start()
+    os.environ.pop("CLAUDE_CONFIG_DIR", None)
+    folder = Path(home) / ".claude" / "sessions"
+    folder.mkdir(parents=True, exist_ok=True)
+    file, key = folder / "42.json", ("claude", "s1")
+
+    def says(status, at=None):
+        file.write_text(json.dumps({"sessionId": "s1", "status": status, "statusUpdatedAt": (at or time.time()) * 1000}), "utf-8")
+        plugin._claude_names()
+        plugin._claude_closed()
+
+    question = {**EVENT, "tool_name": "AskUserQuestion",
+                "tool_input": {"questions": [{"question": "Tea?", "options": [{"label": "Yes"}, {"label": "No"}]}]}}
+    task, rid = await ask(plugin, event=question)
+    hook(plugin, "claude", "PostToolUse", tool_name="AskUserQuestion", tool_input={**question["tool_input"], "answers": {"Tea?": "Yes"}})
+    await settled(host, task, rid)
+
+    # Claude Code leaves the hook running, and a long command only calls the next one when it ends.
+    for after, status in (("busy", "working"), ("idle", "idle")):
+        says("busy")
+        task, rid = await ask(plugin)
+        await asyncio.sleep(1.1)
+        assert not task.done(), "busy before the window asked is no answer"
+        says("waiting")
+        await asyncio.sleep(1.1)
+        assert not task.done() and plugin.sessions[key]["status"] == "approval"
+        says(after)
+        await settled(host, task, rid)
+        assert plugin.sessions[key]["status"] == status, plugin.sessions[key]
+
+    live = plugin.sessions[key]
+    hook(plugin, "claude", "UserPromptSubmit")
+    says("idle")
+    plugin._quiet_sessions()
+    assert live["status"] == "working", "the hooks and the file may cross"
+    live["seen"] = live["since"] = time.time() - 20
+    says("busy", time.time() - 20)
+    plugin._quiet_sessions()
+    assert live["status"] == "working"
+    says("idle", time.time() - 20)
+    plugin._quiet_sessions()
+    assert live["status"] == "idle"
+
+    for name in ("Stop", "PreCompact", "PostCompact"):
+        hook(plugin, "claude", name, trigger="auto")
+        assert live["status"] == "done" and "compacting" not in live, (name, live)
+    hook(plugin, "claude", "PreCompact", trigger="manual")
+    assert live["status"] == "working"
+
+    file.unlink()
+    plugin._claude_names()
+    plugin._claude_closed()
+    assert live["status"] == "ended"
+    await plugin.stop()
+
+
 asyncio.run(main())
+asyncio.run(answered_in_claude())
 asyncio.run(blocked_by_auto_mode())
 asyncio.run(commands())
 asyncio.run(replies())

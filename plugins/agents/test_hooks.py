@@ -392,6 +392,19 @@ db.commit(); db.close()
 shaped, _ = conversation.shape(chats.opencode("s9"))
 assert [(m["role"], m.get("final")) for m in shaped] == [("user", None), ("thinking", None), ("actions", None), ("compact", None), ("assistant", True)], shaped
 assert chats.opencode("nobody") is None
+db = sqlite3.connect(str(Path(data_home, "opencode", "opencode.db")))
+db.executescript("create table session_message (id text primary key, session_id text, type text, seq integer, data text);"
+                 "create table session_part (message_id text, session_id text, ordinal integer, data text);")
+tool = lambda name, **state: {"type": "tool", "id": "c1", "name": name, "state": state}
+db.executemany("insert into session_message values (?, 'v2', ?, ?, ?)", [
+    ("m1", "user", 1, json.dumps({"text": "Hello"})), ("m2", "assistant", 2, "{}"), ("m3", "idle", 3, "{}"), ("m4", "compaction", 4, json.dumps({"reason": "manual"}))])
+db.executemany("insert into session_part values ('m2', 'v2', ?, ?)", [(i, json.dumps(body)) for i, body in enumerate([
+    tool("question", status="completed", input={"questions": [{"question": "Which?", "options": [{"label": "A"}]}]}, metadata={"answers": [["A"]]}),
+    tool("shell", status="error", input={"command": "ls"}, error={"type": "x", "message": "refused"}), {"type": "text", "text": "Done."}])])
+db.commit(); db.close()
+found = chats.opencode("v2")
+assert [m["role"] for m in found] == ["user", "ask", "tool", "result", "assistant", "compact"] and found[1]["answers"] == {"Which?": "A"}, found
+assert found[3]["error"] and found[3]["text"] == "refused" and len(chats.opencode("s9")) == 6, "a database OpenCode 2 took over keeps its old sessions"
 
 events = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8")
 events.write(chr(10).join([
