@@ -103,13 +103,17 @@ import {
 	storeSlug,
 	swapWidgets,
 	surface,
+	blockOf,
+	pick,
+	picked,
+	placeWidgets,
 	tilesOf,
 	undo,
 } from "./model";
 import { Profiles } from "./Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./Settings";
 import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
-import { DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, useDesktop } from "./Desktop";
+import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./Desktop";
 import { inPixels, inside } from "../deck/desktop";
 import { viewOf } from "../deck/layout";
 import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
@@ -953,6 +957,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					<Looks w={w} onChange={(patch) => patchWidget(w.id, patch)} />
 				</Section>
 			)}
+			{blockOf(page, w).length > 1 && <BlockPanel page={page} w={w} />}
 			{!stack && (
 				<Section title={t("editor.size_and_position")} closed>
 					<span class="chips">
@@ -1019,6 +1024,7 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: numb
 		</button>
 	);
 	const id = at.id;
+	const one = id && picked.value.includes(id) ? undefined : id;
 	const p = at.page;
 	const same = pages.filter((x) => p !== undefined && x.target === pages[p]?.target);
 	const order = at.order ?? pages.flatMap((x, i) => (same.includes(x) ? [i] : []));
@@ -1064,12 +1070,12 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: numb
 				</>
 			)}
 			{id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
-			{id && item("note", t("access.copy"), () => copyWidget(id), SHORTCUTS.copy)}
-			{id && item("api", t("editor.widget_code_copy"), () => void copyWidgetCode(id, nameOf(findWidget(deck.value!, id)!)))}
+			{one && item("note", t("access.copy"), () => copyWidget(one), SHORTCUTS.copy)}
+			{one && item("api", t("editor.widget_code_copy"), () => void copyWidgetCode(one, nameOf(findWidget(deck.value!, one)!)))}
 			{p === undefined && !id && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
 			{p === undefined && !id && item("api", t("editor.widget_code_paste"), () => (pasteCode.value = { screen: { x: at.x, y: at.y } }))}
-			{id && pages.filter(onSurface).length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
-			{id && pages.map((p, i) => i !== pageIndex.value && onSurface(p) && item(p.icon, p.name, () => moveWidget(id, i)))}
+			{one && pages.filter(onSurface).length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
+			{one && pages.map((p, i) => i !== pageIndex.value && onSurface(p) && item(p.icon, p.name, () => moveWidget(one, i)))}
 			{id && <hr />}
 			{id && item("trash", t("editor.delete"), () => removeWidget(id), t("editor.key_del"))}
 		</div>
@@ -1426,8 +1432,13 @@ export function Editor() {
 				pasteLater = window.setTimeout(() => copied.value && pasteWidget(), 150);
 				return;
 			}
-			if (!selected.value) return;
 			const base = currentPage();
+			if (combo && key === "a" && base && isDesktop(base) && onSurface(base) && desktopOn()) {
+				e.preventDefault();
+				pick(base, base.widgets.map((w) => w.id));
+				return;
+			}
+			if (!selected.value) return;
 			const page = base && pageOn(base);
 			const w = page?.widgets.find((x) => x.id === selected.value) ?? findWidget(deck.value!, selected.value);
 			if (!page || !w) return;
@@ -1435,6 +1446,8 @@ export function Editor() {
 			if (step && page.widgets.includes(w)) {
 				e.preventDefault();
 				const by = isDesktop(page) && e.altKey ? 1 : stepOf(page);
+				const block = blockOf(page, w);
+				if (block.length > 1) return placeWidgets(shifted(page, block, step[0] * by, step[1] * by));
 				const moved = { x: w.x + step[0] * by, y: w.y + step[1] * by, w: w.w, h: w.h };
 				const box = isDesktop(page) ? inside(moved, page.monitor!.w, page.monitor!.h) : moved;
 				if (!isDial(w) && fits(page, box, w.id)) placeWidget(w.id, { x: box.x, y: box.y });
@@ -1443,7 +1456,7 @@ export function Editor() {
 			else if (combo && key === "d") {
 				e.preventDefault();
 				duplicateWidget(w.id);
-			} else if (combo && key === "c" && !getSelection()?.toString()) {
+			} else if (combo && key === "c" && !picked.value.length && !getSelection()?.toString()) {
 				e.preventDefault();
 				copyWidget(w.id);
 			} else if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
@@ -1650,7 +1663,7 @@ export function Editor() {
 					<Icon name="panel-right" size={18} />
 				</button>
 			</header>
-			{!setup && (isDesktop(page) ? <MonitorRow /> : <PageRow onCatalogue={() => setCatalogueOpen(true)} />)}
+			{!setup && (isDesktop(page) ? <MonitorRow onCatalogue={() => setCatalogueOpen(true)} /> : <PageRow onCatalogue={() => setCatalogueOpen(true)} />)}
 			{catalogueOpen && <PagesFromCatalogue onClose={() => setCatalogueOpen(false)} />}
 
 			<Library />
@@ -1662,6 +1675,8 @@ export function Editor() {
 					<p class="empty">{t(surface.value === "desktop" ? "desktop.setup_first" : "streamdeck.setup_first")}</p>
 				) : isDial(widget) ? (
 					<DialPanel key={widget!.id} w={widget!} />
+				) : widget && picked.value.length ? (
+					<SeveralPanel id={widget.id} />
 				) : widget ? (
 					<WidgetPanel key={widget.id} page={page} w={widget} />
 				) : isDesktop(page) ? (

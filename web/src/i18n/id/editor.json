@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Otomatis mencoba kiri dulu, lalu kanan, atas, dan bawah. Jika sisi yang dipilih tidak punya widget dengan tinggi atau lebar yang sama, Otomatis yang dipakai.",
   "editor.tile_opacity": "Opasitas",
   "editor.tile_opacity_solid": "Solid",
+  "editor.tile_opacity_none": "Transparan",
   "editor.tile_corners": "Sudut",
   "editor.style_like_theme": "Seperti tema",
   "editor.corners_square": "Persegi",

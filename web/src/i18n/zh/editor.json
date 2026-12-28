@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "自动会依次尝试左、右、上、下。如果所选一侧没有高度或宽度相同的小组件，则改为自动。",
   "editor.tile_opacity": "不透明度",
   "editor.tile_opacity_solid": "实心",
+  "editor.tile_opacity_none": "透明",
   "editor.tile_corners": "圆角",
   "editor.style_like_theme": "跟随主题",
   "editor.corners_square": "方形",

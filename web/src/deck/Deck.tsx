@@ -164,6 +164,7 @@ export function tileStyle(widget: Widget) {
 	const scale = TEXT_SIZES[w.textSize] ?? 1;
 	const clear = w.type === "html" && !!w.transparent;
 	const photo = !clear && w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
+	const own = parseFloat(w.opacity);
 	const { background, ...inks } = ink(clear ? undefined : w.bg) as Record<string, string>;
 	return {
 		...inks,
@@ -173,7 +174,7 @@ export function tileStyle(widget: Widget) {
 		...(plainColor(w.iconColor) ? { "--icon": w.iconColor } : {}),
 		...(scale !== 1 ? { "--ts": scale } : {}),
 		// A colour of its own often is an alert: it stays visible under a theme without tiles.
-		...(Number(w.opacity) > 0 ? { "--tile-alpha": Math.min(1, Number(w.opacity)) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
+		...(own >= 0 ? { "--tile-alpha": Math.min(1, own), ...(own === 0 ? { "--blur": "none" } : {}) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
 		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
 		...(clear ? { background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" } : {}),
 	};

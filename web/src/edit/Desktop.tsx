@@ -4,17 +4,35 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
 import { accentOf, api, deck, desktopChanged, desktopOptions, editingServer, light, pageIndex, photoUrl, say, type DesktopOptions, type Page, type Widget } from "../core/store";
-import { gridOf, inPixels, inside, LEAST } from "../deck/desktop";
+import { around, asBlock, gridOf, inPixels, inside, LEAST, scaled } from "../deck/desktop";
 import { isShown, Missing, tileStyle } from "../deck/Deck";
 import { nameOf } from "./catalog";
+import { useExamples, type Template } from "./Catalogue";
 import { Fields } from "./Fields";
-import { carried, deskGrid, dialog, menu, monitorOf, monitors, mutate, pageOfMonitor, placeWidget, removePage, seatMonitors, selected, showPanel, spotUnder, surface, workSize, type Monitor } from "./model";
+import { blockOf, carried, currentPage, deskGrid, dialog, duplicateWidget, menu, monitorOf, monitors, mutate, pageOfMonitor, pick, picked, placeWidget, placeWidgets, removePage, removeWidget, seatMonitors, selected, showPanel, spotUnder, surface, undo, type Monitor } from "./model";
 import { reopen, settingsJump } from "./Settings";
 import { AccentPicker, Group, Select, Setting, Switch } from "./ui";
 
 type Box = { x: number; y: number; w: number; h: number };
+const byId = (widgets: Widget[]): Record<string, Box> => Object.fromEntries(widgets.map(({ id, x, y, w, h }) => [id, { x, y, w, h }]));
 
-const problem = signal<string | null>(null);
+// Ctrl and a click is the right click of a Mac.
+const several = (e: PointerEvent) => e.shiftKey || e.metaKey || (e.ctrlKey && !/^Mac/.test(navigator.platform));
+
+/** Follows the pointer until it is let go. */
+function follow(onMove: (e: PointerEvent) => void, onEnd: (dropped: boolean) => void) {
+	const end = (e: PointerEvent) => {
+		window.removeEventListener("pointermove", onMove);
+		window.removeEventListener("pointerup", end);
+		window.removeEventListener("pointercancel", end);
+		onEnd(e.type === "pointerup");
+	};
+	window.addEventListener("pointermove", onMove);
+	window.addEventListener("pointerup", end);
+	window.addEventListener("pointercancel", end);
+}
+
+export const problem = signal<string | null>(null);
 const fullScreen = signal(false);
 export const desktopOn = () => !!desktopOptions.value?.on;
 
@@ -37,7 +55,7 @@ export function openDesktop() {
 	surface.value = "desktop";
 	if (desktopOn()) seatMonitors();
 	const all = desktopPages();
-	const first = all.find(({ m }) => m?.primary) ?? all.find(({ m }) => m) ?? all[0];
+	const first = all.find(({ m }) => m?.primary) ?? all.find(({ m }) => m) ?? all.find(({ p }) => p.widgets.length) ?? all[0];
 	if (first) pageIndex.value = first.i;
 }
 
@@ -112,7 +130,7 @@ export function DesktopSetup() {
 	);
 }
 
-export function MonitorRow() {
+export function MonitorRow({ onCatalogue }: { onCatalogue: () => void }) {
 	const all = desktopPages();
 	// As they stand on the desk, then the ones that are away.
 	const spot = ({ m }: (typeof all)[number]) => (m ? m.area[0] : Infinity);
@@ -137,12 +155,16 @@ export function MonitorRow() {
 						</button>
 					))}
 			</nav>
+			<button type="button" class="btn small" onClick={onCatalogue}>
+				<Icon name="sparkle" size={16} />
+				{t("editor.catalogue_open")}
+			</button>
 		</div>
 	);
 }
 
 /** The monitors as they are arranged in the system's settings. */
-function MonitorMap() {
+export function MonitorMap({ onPick }: { onPick?: (m: Monitor) => void }) {
 	const all = monitors.value;
 	if (!all.length) return null;
 	const left = Math.min(...all.map((m) => m.area[0])),
@@ -166,6 +188,7 @@ function MonitorMap() {
 						title={`${m.name}, ${w} × ${h}${m.scale === 1 ? "" : `, ${Math.round(m.scale * 100)} %`}`}
 						style={{ left: `${((x - left) / wide) * 100}%`, top: `${((y - top) / high) * 100}%`, width: `${(w / wide) * 100}%`, height: `${(h / high) * 100}%`, "--shape": cw / ch }}
 						onClick={() => {
+							onPick?.(m);
 							pageIndex.value = deck.value!.pages.indexOf(page!);
 							selected.value = null;
 						}}>
@@ -204,6 +227,69 @@ function wallpaperOf(m: Monitor, image?: string) {
 	return { ...picture, backgroundSize: { fit: "contain", stretch: "100% 100%" }[position] ?? "cover", backgroundPosition: "center" };
 }
 
+const placed = (b: Box) => ({ left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+
+function Still({ widgets }: { widgets: Widget[] }) {
+	return (
+		<>
+			{widgets.map((w) => {
+				const Component = widgetFor(w.type);
+				return (
+					<div key={w.id} data-id={w.id} class="tile ed-tile" style={{ ...placed(w as Box), ...tileStyle(w) }}>
+						<div class="ed-inner">{Component ? <Component w={w} /> : <Missing type={w.type} />}</div>
+					</div>
+				);
+			})}
+		</>
+	);
+}
+
+function Sample({ item, others, w, h }: { item: Template; others: Box[]; w: number; h: number }) {
+	const box = useRef<HTMLDivElement>(null);
+	const { page, ready } = useExamples(item, box);
+	return (
+		<div class="desk-sample" ref={box}>
+			{ready && <Still widgets={asBlock(page, others, w, h)} />}
+		</div>
+	);
+}
+
+/** The monitor that is chosen as it will look with a ready-made page. `without` is a block that the page takes the place of. */
+export function DeskPreview({ item, without }: { item?: Template; without: string | null }) {
+	const page = currentPage();
+	const m = monitorOf(page);
+	const wrap = useRef<HTMLDivElement>(null);
+	const [room, setRoom] = useState(0);
+	useLayoutEffect(() => {
+		const el = wrap.current!;
+		const fit = () => setRoom(el.clientWidth);
+		fit();
+		const observer = new ResizeObserver(fit);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+	const [w, h] = m ? [m.area[2] / m.scale, m.area[3] / m.scale] : [16, 9];
+	const scale = Math.min(room / w, (innerHeight * 0.55) / h);
+	const own = page?.widgets.filter((x) => !without || x.group !== without) ?? [];
+	return (
+		<div class="desk-preview" ref={wrap}>
+			{page && m && (
+				<div
+					class="hub-frame deck-tint desk-frame"
+					data-light={light.value ? "" : undefined}
+					style={{ width: `${w * scale}px`, height: `${h * scale}px`, "--accent-raw": desktopOptions.value?.accent || accentOf(deck.value!.theme) }}>
+					<div class="desk-screen" style={{ width: `${w}px`, height: `${h}px`, transform: `scale(${scale})`, "--k": scale, ...wallpaperOf(m) }} inert>
+						<div class="desk ed-desk" style={placed({ x: (m.work[0] - m.area[0]) / m.scale, y: (m.work[1] - m.area[1]) / m.scale, w: page.monitor!.w, h: page.monitor!.h })}>
+							<Still widgets={own} />
+							{item && <Sample key={item.id} item={item} others={own as Box[]} w={page.monitor!.w} h={page.monitor!.h} />}
+						</div>
+					</div>
+				</div>
+			)}
+		</div>
+	);
+}
+
 export function DesktopStage({ page }: { page: Page }) {
 	const m = monitorOf(page);
 	const { w: W, h: H } = page.monitor!;
@@ -212,7 +298,8 @@ export function DesktopStage({ page }: { page: Page }) {
 	const wrap = useRef<HTMLDivElement>(null);
 	const desk = useRef<HTMLDivElement>(null);
 	const [scale, setScale] = useState(0);
-	const [ghost, setGhost] = useState<(Box & { id: string }) | null>(null);
+	const [ghost, setGhost] = useState<Record<string, Box> | null>(null);
+	const [band, setBand] = useState<{ box: Box; ids: string[] } | null>(null);
 	const step = deskGrid();
 	const accent = desktopOptions.value?.accent || accentOf(deck.value!.theme);
 	const [across, down] = [gridOf(W, step), gridOf(H, step)];
@@ -238,54 +325,89 @@ export function DesktopStage({ page }: { page: Page }) {
 	const c = carried.value;
 	const landing = c && spotAt(c.x, c.y, c.w, c.h);
 
-	const begin = (e: PointerEvent, w: Widget, edge?: string) => {
+	const begin = (e: PointerEvent, w: Widget, edge?: string, whole = !edge) => {
 		e.stopPropagation();
 		if (e.button === 2) return;
 		e.preventDefault();
+		if (!edge && several(e)) {
+			const mine = page.widgets.filter((x) => x === w || (w.group && x.group === w.group)).map((x) => x.id);
+			return pick(page, taken().includes(w.id) ? taken().filter((id) => !mine.includes(id)) : [...taken(), w.id]);
+		}
 		selected.value = w.id;
 		showPanel("right", true);
 		const from = { x: e.clientX, y: e.clientY };
 		const [l, u, r, b] = edge ? EDGES[edge] : [0, 0, 0, 0];
-		let now: Box | null = null;
+		const block = whole ? blockOf(page, w) : [w];
+		const all = around(block);
+		let now: Record<string, Box> | null = null;
 		const onMove = (ev: PointerEvent) => {
 			const [gx, gy] = ev.altKey ? [gridOf(W, 0), gridOf(H, 0)] : [across, down];
 			const dx = (ev.clientX - from.x) / scale,
 				dy = (ev.clientY - from.y) / scale;
 			if (!now && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 3) return;
-			if (edge) {
+			if (edge && whole) {
+				const width = l ? all.x + all.w - gx.start(all.x + dx) : gx.end(all.x + all.w + dx) - all.x;
+				const height = u ? all.y + all.h - gy.start(all.y + dy) : gy.end(all.y + all.h + dy) - all.y;
+				now = byId(scaled(block, Math.max(width / all.w, height / all.h), [l, u], W, H));
+			} else if (edge) {
 				// The side that is pulled lands on the grid, the opposite one does not move.
 				const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(n, high));
 				const x1 = l ? clamp(gx.start(w.x + dx), 0, w.x + w.w - LEAST) : w.x,
 					y1 = u ? clamp(gy.start(w.y + dy), 0, w.y + w.h - LEAST) : w.y;
 				const x2 = r ? clamp(gx.end(w.x + w.w + dx), w.x + LEAST, W) : w.x + w.w,
 					y2 = b ? clamp(gy.end(w.y + w.h + dy), w.y + LEAST, H) : w.y + w.h;
-				now = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-			} else now = inside({ x: gx.start(w.x + dx), y: gy.start(w.y + dy), w: w.w, h: w.h }, W, H);
-			setGhost({ id: w.id, ...now });
+				now = { [w.id]: { x: x1, y: y1, w: x2 - x1, h: y2 - y1 } };
+			} else now = shifted(page, block, gx.start(all.x + dx) - all.x, gy.start(all.y + dy) - all.y);
+			setGhost(now);
 		};
-		const stop = () => {
-			window.removeEventListener("pointermove", onMove);
-			window.removeEventListener("pointerup", onUp);
-			window.removeEventListener("pointercancel", stop);
+		follow(onMove, (dropped) => {
 			setGhost(null);
+			if (!dropped) return;
+			if (now && block.some((b) => (["x", "y", "w", "h"] as const).some((k) => now![b.id][k] !== b[k]))) placeWidgets(now);
+			// A plain click on one of them leaves the others.
+			else if (!now && !edge) picked.value = [];
+		});
+	};
+	const taken = () => {
+		const last = page.widgets.find((w) => w.id === selected.value);
+		return last ? blockOf(page, last).map((w) => w.id) : [];
+	};
+	/** A frame pulled over the empty desk takes every widget it touches. */
+	const lasso = (e: PointerEvent) => {
+		if (e.button === 2) return;
+		const had = several(e) ? taken() : [];
+		if (!had.length) selected.value = null;
+		const at = (ev: PointerEvent) => {
+			const r = desk.current!.getBoundingClientRect();
+			return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale];
 		};
-		const onUp = () => {
-			stop();
-			if (now && (now.x !== w.x || now.y !== w.y || now.w !== w.w || now.h !== w.h)) placeWidget(w.id, now);
-		};
-		window.addEventListener("pointermove", onMove);
-		window.addEventListener("pointerup", onUp);
-		window.addEventListener("pointercancel", stop);
+		const [x0, y0] = at(e);
+		let ids: string[] | null = null;
+		follow(
+			(ev) => {
+				if (!ids && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return;
+				const [x1, y1] = at(ev);
+				const box = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+				ids = [...new Set([...had, ...page.widgets.filter((w) => w.x < box.x + box.w && w.x + w.w > box.x && w.y < box.y + box.h && w.y + w.h > box.y).map((w) => w.id)])];
+				setBand({ box, ids });
+			},
+			(dropped) => {
+				setBand(null);
+				if (!dropped || !ids?.length) return;
+				pick(page, ids);
+				showPanel("right", true);
+			}
+		);
 	};
 
-	const at = (b: Box) => ({ left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+	const chosen = page.widgets.find((w) => w.id === selected.value);
+	const block = chosen ? blockOf(page, chosen) : [];
+	const at = placed;
 	return (
 		<div
-			class="stage"
+			class="stage desk-stage"
 			ref={wrap}
-			onPointerDown={(e) => {
-				if (e.button !== 2) selected.value = null;
-			}}>
+			onPointerDown={lasso}>
 			<Problem />
 			{!m && monitors.value.length > 0 && (
 				<p class="stage-mirror" role="status">
@@ -316,7 +438,7 @@ export function DesktopStage({ page }: { page: Page }) {
 							/>
 						)}
 						{page.widgets.map((w) => {
-							const g = ghost?.id === w.id ? ghost : null;
+							const g = ghost?.[w.id];
 							const box = { ...w, ...g };
 							const Component = widgetFor(w.type);
 							return (
@@ -326,7 +448,7 @@ export function DesktopStage({ page }: { page: Page }) {
 									role="button"
 									tabIndex={0}
 									aria-label={t("editor.name_w_by_h", { name: nameOf(w), w: w.w, h: w.h })}
-									class={`tile ed-tile${selected.value === w.id ? " sel" : ""}${g ? " moving" : ""}${isShown(w) ? "" : " cond-off"}`}
+									class={`tile ed-tile${selected.value === w.id || picked.value.includes(w.id) || band?.ids.includes(w.id) ? " sel" : ""}${g ? " moving" : ""}${isShown(w) ? "" : " cond-off"}`}
 									style={{ ...at(box), ...tileStyle(w) }}
 									onPointerDown={(e) => begin(e, w)}
 									onContextMenu={(e) => {
@@ -341,9 +463,8 @@ export function DesktopStage({ page }: { page: Page }) {
 										showPanel("right", true);
 									}}>
 									<div class="ed-inner">{Component ? <Component w={w} /> : <Missing type={w.type} />}</div>
-									{Object.keys(EDGES).map((edge) => (
-										<span key={edge} class={`ed-edge ed-${edge}`} onPointerDown={(e) => begin(e, w, edge)} />
-									))}
+									{blockOf(page, w).length === 1 &&
+										Object.keys(EDGES).map((edge) => <span key={edge} class={`ed-edge ed-${edge}`} onPointerDown={(e) => begin(e, w, edge)} />)}
 									{g && (
 										<span class="ed-size">
 											{g.w} × {g.h}
@@ -352,6 +473,14 @@ export function DesktopStage({ page }: { page: Page }) {
 								</div>
 							);
 						})}
+						{block.length > 1 && (
+							<div class="ed-tile sel desk-block" style={at(around(block.map((b) => ghost?.[b.id] ?? b)))}>
+								{["nw", "ne", "sw", "se"].map((edge) => (
+									<span key={edge} class={`ed-edge ed-${edge}`} onPointerDown={(e) => begin(e, chosen!, edge, true)} />
+								))}
+							</div>
+						)}
+						{band && <div class="desk-band" style={at(band.box)} aria-hidden="true" />}
 						{c && landing && (
 							<div class="ed-drop" style={at(landing.box)} aria-hidden="true">
 								<Icon name={c.icon} size={24} />
@@ -364,6 +493,7 @@ export function DesktopStage({ page }: { page: Page }) {
 			<p class="stage-note">
 				{t("desktop.stage_note")}
 				{step > 0 && ` ${t("desktop.snap_help")}`}
+				{page.widgets.length > 1 && ` ${t("desktop.select_help")}`}
 			</p>
 		</div>
 	);
@@ -412,6 +542,7 @@ export function DesktopSettings() {
 	const seconds = (n: number) => t("desktop.every_n_seconds", { n });
 	const frames = (n: number) => t("desktop.n_frames", { n });
 	const flip = (name: "on" | "motion" | "game") => <Switch label={t(`desktop.${name === "on" ? "show" : name}`)} checked={now[name]} onChange={(on) => void setOptions({ [name]: on })} />;
+	const always = ["covered", "monitor", ...(fullScreen.value ? ["locked"] : [])];
 	return (
 		<>
 			<Problem />
@@ -443,6 +574,14 @@ export function DesktopSettings() {
 				</Setting>
 			</Group>
 			<Group id="desktop-speed" icon="speed" title={t("settings.performance")} hint={t("desktop.performance_help")}>
+				<ul class="desk-always">
+					{always.map((what) => (
+						<li key={what}>
+							<Icon name="check" size={16} />
+							{t(`desktop.always_${what}`)}
+						</li>
+					))}
+				</ul>
 				<Setting id="desktop-rate" label={t("desktop.rate")} hint={t("desktop.rate_help")}>
 					<Pick name="rate" choices={[[0, t("desktop.rate_live")], [1000, t("desktop.every_second")], [2000, seconds(2)], [5000, seconds(5)], [10000, seconds(10)]]} />
 				</Setting>
@@ -519,6 +658,69 @@ export function DesktopPanel({ page }: { page: Page }) {
 			</div>
 			<p class="empty">{t("editor.click_an_item_in_the_preview")}</p>
 		</>
+	);
+}
+
+/** A block moved as a whole, as far as the work area goes. */
+export function shifted(page: Page, block: Widget[], dx: number, dy: number) {
+	const all = around(block);
+	const to = inside({ ...all, x: all.x + dx, y: all.y + dy }, page.monitor!.w, page.monitor!.h);
+	return byId(block.map((b) => ({ ...b, x: b.x + to.x - all.x, y: b.y + to.y - all.y })));
+}
+
+export function SeveralPanel({ id }: { id: string }) {
+	return (
+		<>
+			<header class="insp-head">
+				<span class="lib-icon">
+					<Icon name="layers" size={20} />
+				</span>
+				<span class="lib-text">
+					<span role="status">{t("desktop.many", { n: picked.value.length })}</span>
+				</span>
+			</header>
+			<div class="desk-options">
+				<span class="hint">{t("desktop.many_help")}</span>
+				<div class="row wrap">
+					<button type="button" class="btn small" onClick={() => duplicateWidget(id)}>
+						<Icon name="copy" size={14} />
+						{t("editor.duplicate")}
+					</button>
+					<button type="button" class="btn small danger" onClick={() => removeWidget(id)}>
+						<Icon name="trash" size={14} />
+						{t("editor.delete")}
+					</button>
+				</div>
+			</div>
+		</>
+	);
+}
+
+/** What the widgets of a ready-made page share. */
+export function BlockPanel({ page, w }: { page: Page; w: Widget }) {
+	const mine = (x: Widget) => x.group === w.group;
+	const change = (what: (widgets: Widget[]) => Widget[]) => mutate((d) => void (d.pages[pageIndex.value].widgets = what(d.pages[pageIndex.value].widgets)), true);
+	return (
+		<div class="desk-options">
+			<span class="label">{t("desktop.block", { n: blockOf(page, w).length })}</span>
+			<span class="hint">{t("desktop.block_help")}</span>
+			<div class="row wrap">
+				<button type="button" class="btn small" onClick={() => change((all) => all.map((x) => (mine(x) ? { ...x, group: undefined } : x)))}>
+					{t("desktop.block_split")}
+				</button>
+				<button
+					type="button"
+					class="btn small danger"
+					onClick={() => {
+						change((all) => all.filter((x) => !mine(x)));
+						selected.value = null;
+						say(t("desktop.block_removed"), { label: t("editor.undo"), run: undo });
+					}}>
+					<Icon name="trash" size={14} />
+					{t("desktop.block_remove")}
+				</button>
+			</div>
+		</div>
 	);
 }
 

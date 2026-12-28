@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Otomatik önce solu, sonra sağı, üstü ve altı dener. Seçilen tarafta aynı yükseklikte veya genişlikte bir widget yoksa Otomatik geçerli olur.",
   "editor.tile_opacity": "Saydamlık",
   "editor.tile_opacity_solid": "Düz",
+  "editor.tile_opacity_none": "Saydam",
   "editor.tile_corners": "Köşeler",
   "editor.style_like_theme": "Temadaki gibi",
   "editor.corners_square": "Kare",

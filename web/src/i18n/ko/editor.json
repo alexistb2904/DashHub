@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "자동은 왼쪽, 오른쪽, 위, 아래 순서로 찾습니다. 선택한 쪽에 높이나 너비가 같은 위젯이 없으면 자동으로 정합니다.",
   "editor.tile_opacity": "불투명도",
   "editor.tile_opacity_solid": "불투명",
+  "editor.tile_opacity_none": "투명",
   "editor.tile_corners": "모서리",
   "editor.style_like_theme": "테마와 같게",
   "editor.corners_square": "각지게",

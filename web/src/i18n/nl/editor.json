@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Automatisch probeert eerst links, dan rechts, boven en onder. Heeft de gekozen kant geen widget met dezelfde hoogte of breedte, dan geldt Automatisch.",
   "editor.tile_opacity": "Dekking",
   "editor.tile_opacity_solid": "Effen",
+  "editor.tile_opacity_none": "Transparant",
   "editor.tile_corners": "Hoeken",
   "editor.style_like_theme": "Zoals het thema",
   "editor.corners_square": "Vierkant",

@@ -19,6 +19,22 @@ If DashHub can't read a wallpaper, the preview has a plain background and you ca
 
 Widgets line up on a grid of 64 pixels, half a button of your screens. The settings offer 8, 16, 32, 64 and 128 pixels, or no grid. Hold Alt while you drag to place a widget freely. The arrow keys move an item by one step, and by one pixel with Alt.
 
+### Several widgets at once
+
+Drag over an empty area of the preview to select every widget the frame touches. Drag one of them to move them all, or pull a corner of the frame to resize them all. Shift or Ctrl and a click adds or removes a widget, and Ctrl+A takes them all. Duplicate, Delete and the arrow keys act on the whole selection.
+
+### Ready-made pages
+
+"Add pages from the catalogue" puts a whole page on the monitor, small, from the top right corner. Its widgets move together, and the corners of the frame resize them all. "Separate the widgets" makes them independent.
+
+### Without a background
+
+In the Appearance of a widget, set Opacity to Transparent to keep only its content on the wallpaper. For lyrics, "Hide the source of the lyrics" removes the line that names the site they come from.
+
+### With the assistant
+
+Ask the assistant of the editor to add or change widgets on the desktop, for example "put a clock at the top right of my desktop". It sees each monitor and its size.
+
 ### The accent color
 
 The desktop follows the accent color of your theme. Pick another one in the Desktop widgets settings and it stays, even when you change the theme. "Synced with the theme" goes back to the color of the theme.
@@ -33,7 +49,7 @@ A monitor that is unplugged keeps its layout and gets it back when it returns. D
 
 ## What it costs
 
-Widgets that nobody can see do nothing. When your windows cover all the widgets of a monitor, DashHub stops drawing them, cuts their connection and suspends their page. They come back as soon as one shows. The same happens while the session is locked on Windows.
+Widgets that nobody can see do nothing. When your windows cover all the widgets of a monitor, DashHub stops drawing them, cuts their connection and suspends their page. They come back as soon as one shows. The same happens while the session is locked on Windows. Each monitor rests on its own: a full screen app on one leaves the widgets of the others running. This is always on, there is nothing to turn on.
 
 These settings are for the rest of the time:
 

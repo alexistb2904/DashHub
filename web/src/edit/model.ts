@@ -1,10 +1,10 @@
-import { computed, signal } from "@preact/signals";
+import { computed, effect, signal } from "@preact/signals";
 import { locale, t } from "../core/i18n";
 import { allWidgets } from "../core/registry";
 import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
 import { moving, without } from "./drag";
 import { navOf } from "../core/profiles";
-import { fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../deck/desktop";
+import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../deck/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../deck/layout";
 import { FONT_FILE, FONTS, type Look } from "../core/theme";
 import type { Option } from "./ui";
@@ -288,6 +288,34 @@ export const placeWidget = (id: string, box: Partial<Box>) =>
 		if (w) Object.assign(w, box);
 	});
 
+/** Several widgets of a monitor moved in one step. */
+export const placeWidgets = (boxes: Record<string, Box>) =>
+	mutate((d) => {
+		for (const w of d.pages[pageIndex.value].widgets) if (boxes[w.id]) Object.assign(w, boxes[w.id]);
+	});
+/** Every selected widget of a monitor when there are several. `selected` is the last one taken. */
+export const picked = signal<string[]>([]);
+// An undo or another computer can take some of them away.
+effect(() => {
+	const [d, last, had] = [deck.value, selected.value, picked.peek()];
+	if (!had.length) return;
+	const kept = d && last && had.includes(last) ? had.filter((id) => findWidget(d, id)) : [];
+	if (kept.length !== had.length) picked.value = kept.length > 1 ? kept : [];
+});
+/** The widgets that move together with this one: the selected ones, or those of a ready-made page put on a monitor. */
+export function blockOf(page: Page, w: Widget) {
+	if (!isDesktop(page)) return [w];
+	if (picked.value.includes(w.id)) return page.widgets.filter((x) => picked.value.includes(x.id));
+	return w.group ? page.widgets.filter((x) => x.group === w.group) : [w];
+}
+/** Selects several widgets of a monitor. A ready-made page is taken whole. */
+export function pick(page: Page, ids: string[]) {
+	const groups = new Set(page.widgets.flatMap((w) => (ids.includes(w.id) && w.group) || []));
+	const all = page.widgets.filter((w) => ids.includes(w.id) || groups.has(w.group));
+	picked.value = all.length > 1 ? all.map((w) => w.id) : [];
+	selected.value = ids.filter((id) => all.some((w) => w.id === id)).at(-1) ?? null;
+}
+
 /** Two widgets take each other's place and size. */
 export const swapWidgets = (one: string, other: string) =>
 	arrangePage((page) => {
@@ -342,6 +370,7 @@ export function stackOf(d: Deck, id: string | null): Widget | undefined {
 const renewed = <T extends Record<string, any>>(w: T): T & { id: string } => ({
 	...w,
 	id: uid(),
+	group: undefined,
 	...(Array.isArray(w.children) && { children: w.children.map((c: Widget) => ({ ...c, id: uid() })) }),
 });
 
@@ -506,11 +535,32 @@ export function newWidget(type: string) {
 	return { type, w: meta.w, h: meta.h, ...defaults, ...extra };
 }
 
+/** Lays ready-made pages on the monitor that is open, each one as a block. */
+export function addBlocks(d: Deck, pages: Page[]) {
+	const { monitor, widgets } = d.pages[pageIndex.value];
+	for (const page of pages) widgets.push(...asBlock(page, widgets, monitor!.w, monitor!.h).map((w) => ({ ...w, group: page.id })));
+}
+
 export function addPreset(widget: Record<string, any>, at?: Spot) {
 	drop(widget as { type: string; w: number; h: number }, at);
 }
 
+function removePicked() {
+	const [ids, last] = [picked.value, selected.value];
+	mutate((d) => d.pages.forEach((p) => (p.widgets = p.widgets.filter((w) => !ids.includes(w.id)))), true);
+	selected.value = null;
+	say(t("desktop.many_deleted", { n: ids.length }), {
+		label: t("editor.undo"),
+		run: () => {
+			if (!undo()) return;
+			picked.value = ids;
+			selected.value = last;
+		},
+	});
+}
+
 export function removeWidget(id: string) {
+	if (picked.value.includes(id)) return removePicked();
 	const dial = deck.value && findWidget(deck.value, id);
 	if (isDial(dial))
 		return mutate(
@@ -539,6 +589,16 @@ export function duplicateWidget(id: string) {
 	const page = currentPage();
 	const source = page?.widgets.find((w) => w.id === id);
 	if (!page || !source || isDial(source)) return;
+	if (picked.value.includes(id)) {
+		const block = blockOf(page, source);
+		const all = around(block);
+		const to = freeSpot(page, all.w, all.h)!;
+		const copies = block.map((w) => ({ ...renewed(structuredClone(w)), ...inside({ ...w, x: w.x + to.x - all.x, y: w.y + to.y - all.y }, page.monitor!.w, page.monitor!.h) }));
+		mutate((d) => d.pages[pageIndex.value].widgets.push(...copies));
+		picked.value = copies.map((w) => w.id);
+		selected.value = copies[copies.length - 1].id;
+		return;
+	}
 	const spot = freeSpot(page, source.w, source.h);
 	if (!spot) return say(t("editor.not_enough_room_for_a_copy"));
 	const copy = { ...renewed(structuredClone(source)), ...spot };

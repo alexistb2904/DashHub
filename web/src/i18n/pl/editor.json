@@ -604,6 +604,7 @@
   "editor.space_goes_to_help": "Automatycznie sprawdza najpierw lewą stronę, potem prawą, górę i dół. Jeśli po wybranej stronie nie ma widżetu o tej samej wysokości lub szerokości, działa tryb automatyczny.",
   "editor.tile_opacity": "Przezroczystość",
   "editor.tile_opacity_solid": "Pełny kolor",
+  "editor.tile_opacity_none": "Przezroczyste",
   "editor.tile_corners": "Rogi",
   "editor.style_like_theme": "Jak w motywie",
   "editor.corners_square": "Kwadratowe",

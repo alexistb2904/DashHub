@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fitted, freePlace, inPixels, inside, inUnits, joined, parted, gridOf } from "../src/deck/desktop.ts";
+import { around, asBlock, asGrid, scaled, fitted, freePlace, inPixels, inside, inUnits, joined, parted, gridOf } from "../src/deck/desktop.ts";
 
 const monitor = { id: "m", name: "LG", w: 1920, h: 1032 };
 const page = { id: "p", monitor, widgets: [
@@ -45,3 +45,20 @@ assert.deepEqual([across.from, across.start(100), across.end(250), 1920 - across
 assert.equal(gridOf(1392, 64).from, 28);
 assert.deepEqual([gridOf(1920, 0).start(100.4), gridOf(1920, 0).end(250.6)], [100, 251]);
 assert.equal(freePlace([], 248, 120, 1920, 1032, 64).x, 4);
+
+const ready = { cols: 8, rows: 5, widgets: [{ id: "l", x: 0, y: 0, w: 8, h: 10 }, { id: "r", x: 8, y: 0, w: 8, h: 4 }, { id: "s", x: 8, y: 4, w: 8, h: 6 }] };
+const laid = asBlock(ready, [], 1920, 1032);
+apart(laid);
+const whole = around(laid);
+assert.ok(whole.x > 960 && whole.y === 16 && whole.x + whole.w >= 1900 && whole.x + whole.w <= 1908, "a ready-made page goes to the top right corner");
+assert.ok(Math.abs(whole.w - 640) < 3, "at a third of the monitor");
+const second = asBlock(ready, laid, 1920, 1032);
+apart([...laid, ...second.map((w) => ({ ...w, id: `${w.id}2` }))]);
+const bigger = scaled(laid, 1.2, [1, 0], 1920, 1032);
+assert.ok(Math.abs(around(bigger).w - whole.w * 1.2) < 3 && Math.abs(around(bigger).x + around(bigger).w - whole.x - whole.w) < 2, "the opposite corner stays");
+apart(bigger);
+for (const by of [0.001, 50]) {
+  const end = scaled(laid, by, [1, 0], 1920, 1032);
+  assert.ok(end.every((w) => w.w >= 24 && w.h >= 24 && w.x >= 0 && w.y >= 0 && w.x + w.w <= 1920 && w.y + w.h <= 1032), "never too small nor out of the monitor");
+}
+assert.deepEqual(asGrid({ monitor, widgets: [{ x: 64, y: 0, w: 248, h: 120 }] }).widgets[0], { x: 1, y: 0, w: 4, h: 2 });

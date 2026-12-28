@@ -5,6 +5,7 @@ import type { Cond } from "../core/logic";
 import type { Profile } from "../core/profiles";
 import { allWidgets } from "../core/registry";
 import { actionMeta, controlMeta, deck, plugins, type Action, type Page, type Sequence, type Widget } from "../core/store";
+import { asGrid } from "../deck/desktop";
 import { answer, type Step } from "./assistantState";
 import { PagePreview } from "./Catalogue";
 import { Preview } from "./Code";
@@ -183,7 +184,8 @@ function WidgetLine({ w, box = w }: { w: Widget; box?: Widget }) {
 	);
 }
 
-function PageCard({ before, after }: { before?: Page | null; after?: Page | null }) {
+function PageCard(preview: { before?: Page | null; after?: Page | null }) {
+	const [before, after] = [preview.before && asGrid(preview.before), preview.after && asGrid(preview.after)];
 	const had = new Map(before?.widgets.map((w) => [w.id, JSON.stringify(w)]));
 	const kept = new Set(after?.widgets.map((w) => w.id));
 	const fresh = after?.widgets.filter((w) => had.get(w.id) !== JSON.stringify(w)) ?? [];

@@ -57,6 +57,40 @@ export function freePlace(widgets: Box[], w: number, h: number, wide: number, hi
 	return { x, y };
 }
 
+/** The smallest box around several. */
+export function around(boxes: Box[]): Box {
+	const x = Math.min(...boxes.map((b) => b.x)),
+		y = Math.min(...boxes.map((b) => b.y));
+	return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+}
+
+/** A block made `by` times bigger from the corner that stays, [1, 1] for the bottom right one. No widget gets too small, and the block stays in the work area. */
+export function scaled<T extends Box>(block: T[], by: number, [right, bottom]: [number, number], w: number, h: number): T[] {
+	const all = around(block);
+	const at = { x: all.x + right * all.w, y: all.y + bottom * all.h };
+	const least = LEAST / Math.min(...block.flatMap((b) => [b.w, b.h]));
+	const most = Math.min((right ? at.x : w - at.x) / all.w, (bottom ? at.y : h - at.y) / all.h);
+	const k = Math.max(Math.min(by, most), Math.min(least, 1));
+	return block.map((b) => ({ ...b, ...inside({ x: at.x + (b.x - at.x) * k, y: at.y + (b.y - at.y) * k, w: b.w * k, h: b.h * k }, w, h) }));
+}
+
+/** A page of the screens laid on a work area: a third of its width, in the first free place from the top right corner. */
+export function asBlock<T extends Box>(page: { cols: number; rows: number; widgets: T[] }, others: Box[], w: number, h: number): T[] {
+	const wide = inPixels(page.cols * 2),
+		high = inPixels(page.rows * 2);
+	const k = Math.min(between(w / 3 / wide, 0.5, 1), (w - GAP * 4) / wide, (h - GAP * 4) / high);
+	const size = { w: Math.floor(wide * k), h: Math.floor(high * k) };
+	const spot = freePlace(others.map((o) => ({ ...o, x: w - o.x - o.w })), size.w, size.h, w, h);
+	const left = w - spot.x - size.w;
+	return page.widgets.map((x) => ({ ...x, ...inside({ x: left + x.x * 64 * k, y: spot.y + x.y * 64 * k, w: inPixels(x.w) * k, h: inPixels(x.h) * k }, w, h) }));
+}
+
+/** A work area as a page of the screens' grid, for what only draws those. */
+export function asGrid<P extends Desk>(page: P): P {
+	const unit = <T extends Box>(b: T) => ({ ...b, x: b.x / 64, y: b.y / 64, w: (b.w + GAP) / 64, h: (b.h + GAP) / 64 });
+	return page.monitor ? { ...page, cols: page.monitor.w / 128, rows: page.monitor.h / 128, widgets: page.widgets.map(unit) } : page;
+}
+
 type Paged = { pages: any[]; desktop?: { pages: any[] } };
 
 /** The editor lists every page together. Everywhere else the desktop's are apart, so no screen takes one for its own. */

@@ -111,6 +111,8 @@ export const TILE_STYLE: Field[] = [
 				["0.7", "70 %"],
 				["0.5", "50 %"],
 				["0.3", "30 %"],
+				["0.15", "15 %"],
+				["0", t("editor.tile_opacity_none")],
 			];
 		},
 	} as Field,
