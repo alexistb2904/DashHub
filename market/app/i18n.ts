@@ -34,7 +34,7 @@ const PAGES = new Set([
 	"privacy",
 	"search",
 ]);
-const FILES = /^\/(account\/export|docs\/guide\.md|extensions\/[^/]+\/readme\.md|profiles\/[^/]+\/(readme\.md|download))/;
+const FILES = /^\/(account\/export|compare\/.+\.webp|docs\/guide\.md|extensions\/[^/]+\/readme\.md|profiles\/[^/]+\/(readme\.md|download))/;
 
 export const langOf = (path: string): Lang => (/^\/(fr|es)(?=[/.?#]|$)/.exec(path)?.[1] as Lang) ?? "en";
 export const bare = (path: string) => path.replace(/^\/(fr|es)(?=[/?#]|$)/, "").replace(/^(?!\/)/, "/");

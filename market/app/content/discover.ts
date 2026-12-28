@@ -1,3 +1,5 @@
+import { none, part, yes, type Cell, type Rival } from "./rounds.ts";
+
 export const PHONE_GUIDE = {
 	path: "/guides/old-phone-tablet-stream-deck",
 	title: "discover.use_an_old_phone_or_tablet",
@@ -63,12 +65,6 @@ export const NEST_QUESTIONS = [
 
 export const CHECKED = "versus.december_2026";
 
-export type Cell = { mark: "yes" | "part" | "none"; text: string };
-
-const yes = (text: string): Cell => ({ mark: "yes", text });
-const part = (text: string): Cell => ({ mark: "part", text });
-const no: Cell = { mark: "none", text: "versus.no" };
-
 export const VERSUS: { topic: string; dashhub: Cell; deck: Cell; macro: Cell; phonebox: Cell }[] = [
 	{
 		topic: "versus.price",
@@ -92,36 +88,43 @@ export const VERSUS: { topic: string; dashhub: Cell; deck: Cell; macro: Cell; ph
 		phonebox: yes("versus.free"),
 	},
 	{
+		topic: "versus.widgets_on_the_pc_desktop",
+		dashhub: yes("versus.included"),
+		deck: part("versus.a_grid_of_keys"),
+		macro: part("versus.with_a_third_party_plugin"),
+		phonebox: none(),
+	},
+	{
 		topic: "versus.ways_to_connect",
 		dashhub: yes("versus.connect_dashhub"),
-		deck: part("versus.wi_fi"),
+		deck: part("versus.wi_fi_usb_on_iphone"),
 		macro: yes("versus.wi_fi_or_usb"),
 		phonebox: yes("versus.wi_fi_or_usb"),
 	},
-	{ topic: "versus.google_nest_hub", dashhub: yes("versus.cast_from_your_pc"), deck: no, macro: no, phonebox: no },
-	{ topic: "versus.drives_a_stream_deck", dashhub: yes("versus.included"), deck: yes("versus.yes"), macro: part("versus.with_a_plugin"), phonebox: no },
+	{ topic: "versus.google_nest_hub", dashhub: yes("versus.cast_from_your_pc"), deck: none(), macro: none(), phonebox: none() },
+	{ topic: "versus.drives_a_stream_deck", dashhub: yes("versus.included"), deck: yes(), macro: part("versus.with_a_plugin_no_dials"), phonebox: none() },
 	{
-		topic: "versus.game_integration",
-		dashhub: yes("versus.yes"),
+		topic: "versus.live_match_stats",
+		dashhub: yes("versus.cs2_dota_2_league_of_legends"),
 		deck: part("versus.with_plugins_some_paid"),
-		macro: no,
-		phonebox: no,
+		macro: part("versus.with_plugins_for_a_few_games"),
+		phonebox: part("versus.with_a_community_add_on"),
 	},
 	{
 		topic: "versus.answers_claude_code_and_codex",
-		dashhub: yes("versus.yes"),
+		dashhub: yes(),
 		deck: part("versus.with_a_third_party_plugin"),
-		macro: no,
-		phonebox: yes("versus.yes"),
+		macro: part("versus.in_its_beta"),
+		phonebox: yes(),
 	},
 	{
 		topic: "versus.lyrics_in_time_with_the_music",
 		dashhub: yes("versus.word_by_word"),
-		deck: no,
+		deck: none(),
 		macro: part("versus.with_a_plugin"),
-		phonebox: yes("versus.line_by_line"),
+		phonebox: yes("versus.mostly_line_by_line"),
 	},
-	{ topic: "versus.extension_store", dashhub: yes("versus.directly_in_the_app"), deck: part("versus.free_and_paid"), macro: yes("versus.yes"), phonebox: no },
+	{ topic: "versus.extension_store", dashhub: yes("versus.directly_in_the_app"), deck: part("versus.free_and_paid"), macro: yes("versus.directly_in_the_app"), phonebox: none() },
 	{
 		topic: "versus.windows_linux_and_macos",
 		dashhub: yes("versus.all_three"),
@@ -134,7 +137,7 @@ export const VERSUS: { topic: string; dashhub: Cell; deck: Cell; macro: Cell; ph
 		dashhub: yes("versus.pc_and_phone_apps"),
 		deck: part("versus.plugin_sdk_only"),
 		macro: part("versus.not_the_phone_apps"),
-		phonebox: yes("versus.yes"),
+		phonebox: yes(),
 	},
 ];
 
@@ -144,45 +147,32 @@ export const RIVALS = [
 	{ name: "PhoneBox", url: "https://github.com/ersinkoc/phonebox", os: "Windows, macOS, Linux" },
 ] as const;
 
-export type Shot = { src: string; small: string; alt: string; width?: number; height?: number; credit?: string };
+type Shot = { src: string; small: string; alt: string; credit?: string };
 
 export type Comparison = {
 	slug: string;
 	path: string;
+	rival: Rival;
 	name: string;
 	title: string;
 	description: string;
 	intro: string;
-	image: Shot;
-	reasons: { title: string; text: string }[];
+	image: string;
 	rows: { topic: string; dashhub: string; other: Cell }[];
-	looks?: { title: string; text: string; dashhub: Shot; other: Shot; credit: string };
+	well: { title: string; text: string; but: string }[];
 	scenes: { title: string; text: string; image: Shot }[];
 	moveOver: { from: string; to: string }[];
 	faq: { q: string; a: string }[];
 	sources: { href: string; label: string }[];
 };
 
-const FAMILY: Shot = {
-	src: "/home/screens-1600.webp",
-	small: "/home/screens-900.webp",
-	alt: "discover.the_same_dashhub_deck_on_a",
-	width: 1600,
-	height: 900,
-};
-const DESK: Shot = {
-	src: "/home/phone-1600.webp",
-	small: "/home/phone-900.webp",
-	alt: "discover.a_game_on_the_monitor_with",
-	width: 1600,
-	height: 900,
-};
 const GAMES: Shot = {
 	src: "/shots/games.webp",
 	small: "/shots/games-800.webp",
 	alt: "discover.a_dashhub_page_for_gaming_a",
 	credit: "discover.game_covers_belong_to_their_publishers",
 };
+const HOME: Shot = { src: "/shots/homeassistant.jpg", small: "/shots/homeassistant-800.webp", alt: "discover.a_dashhub_page_for_the_home" };
 const HOMELAB: Shot = { src: "/shots/homelab.webp", small: "/shots/homelab-800.webp", alt: "discover.a_dashhub_page_for_a_home" };
 const DEVELOPER: Shot = { src: "/shots/developer.webp", small: "/shots/developer-800.webp", alt: "discover.a_dashhub_page_for_developers_github" };
 const SECOND: Shot = { src: "/shots/second-screen.webp", small: "/shots/second-screen-800.webp", alt: "discover.a_dashhub_page_for_the_desk" };
@@ -192,46 +182,35 @@ export const COMPARISONS: Comparison[] = [
 	{
 		slug: "stream-deck",
 		path: "/compare/stream-deck",
+		rival: "deck",
 		name: "Stream Deck",
-		title: "discover.a_free_stream_deck_alternative_for",
+		title: "discover.deck_title",
 		description: "discover.dashhub_vs_stream_deck_as_many",
-		intro: "discover.before_you_spend_59_99_or",
-		image: FAMILY,
-		reasons: [
-			{ title: "discover.nothing_to_buy", text: "discover.an_old_android_phone_a_tablet" },
-			{ title: "discover.a_whole_screen_to_use", text: "discover.a_pull_request_a_chat_or" },
-			{ title: "discover.keep_the_keys_you_have", text: "discover.already_own_a_stream_deck_plug" },
-		],
+		intro: "discover.deck_intro",
+		image: "/home/screens-1600.webp",
 		rows: [
 			{ topic: "versus.price", dashhub: "versus.free_everything_included", other: part("discover.from_59_99_for_the_6") },
 			{ topic: "discover.keys_on_a_phone", dashhub: "discover.as_many_as_you_want", other: part("discover.6_free_up_to_64_with") },
 			{ topic: "discover.old_android_phones", dashhub: "discover.android_5_and_later_2_3", other: part("discover.android_9_and_later") },
-			{ topic: "versus.ways_to_connect", dashhub: "versus.connect_dashhub", other: part("versus.wi_fi") },
+			{ topic: "versus.ways_to_connect", dashhub: "versus.connect_dashhub", other: part("versus.wi_fi_usb_on_iphone") },
 			{ topic: "discover.ipad_laptop_any_browser", dashhub: "versus.yes", other: part("discover.iphone_and_ipad_app_only") },
-			{ topic: "versus.google_nest_hub", dashhub: "discover.yes_cast_from_your_pc", other: no },
-			{ topic: "discover.stream_deck_keys_dials_and_touch", dashhub: "discover.yes_over_usb", other: yes("versus.yes") },
+			{ topic: "versus.google_nest_hub", dashhub: "versus.cast_from_your_pc", other: none() },
+			{ topic: "versus.widgets_on_the_pc_desktop", dashhub: "versus.included", other: part("versus.a_grid_of_keys") },
+			{ topic: "discover.stream_deck_keys_dials_and_touch", dashhub: "discover.yes_over_usb", other: yes() },
 			{ topic: "discover.widgets_of_any_size", dashhub: "discover.chat_lyrics_calendar_cameras_graphs", other: part("discover.one_picture_per_key") },
 			{ topic: "versus.answers_claude_code_and_codex", dashhub: "versus.included", other: part("versus.with_a_third_party_plugin") },
-			{ topic: "discover.linux", dashhub: "versus.yes", other: no },
+			{ topic: "discover.linux", dashhub: "versus.yes", other: none() },
 			{ topic: "discover.account", dashhub: "discover.none", other: part("discover.needed_for_the_marketplace") },
 			{ topic: "versus.open_source", dashhub: "discover.yes_mit", other: part("versus.plugin_sdk_only") },
 		],
+		well: [
+			{ title: "discover.keys_you_can_feel", text: "discover.keys_you_can_feel_text", but: "discover.keys_you_can_feel_but" },
+			{ title: "discover.a_giant_marketplace", text: "discover.a_giant_marketplace_text", but: "discover.a_giant_marketplace_but" },
+		],
 		scenes: [
-			{
-				title: "discover.for_developers",
-				text: "discover.your_pull_requests_and_their_ci",
-				image: DEVELOPER,
-			},
-			{
-				title: "discover.for_streamers",
-				text: "discover.scenes_audio_levels_twitch_chat_and",
-				image: { src: "/shots/obs.jpg", small: "/shots/obs-800.webp", alt: "discover.a_dashhub_page_with_the_live" },
-			},
-			{
-				title: "discover.for_calls",
-				text: "discover.mute_camera_raised_hand_and_leave",
-				image: WORK,
-			},
+			{ title: "discover.for_developers", text: "discover.your_pull_requests_and_their_ci", image: DEVELOPER },
+			{ title: "discover.while_you_play", text: "discover.your_game_library_your_discord_friends", image: GAMES },
+			{ title: "discover.for_calls", text: "discover.mute_camera_raised_hand_and_leave", image: WORK },
 		],
 		moveOver: [
 			{ from: "discover.a_key", to: "discover.a_button_with_a_label_an" },
@@ -242,16 +221,20 @@ export const COMPARISONS: Comparison[] = [
 		faq: [
 			{ q: "discover.is_there_a_free_alternative_to", a: "discover.yes_dashhub_is_free_and_open" },
 			{ q: "discover.can_i_use_my_phone_as", a: "discover.yes_install_the_free_dashhub_companion" },
-			{ q: "discover.shared_wi_fi", a: "discover.shared_wi_fi_yes" },
+			{ q: "discover.is_stream_deck_mobile_free", a: "discover.stream_deck_mobile_is_free_for" },
 			{ q: "discover.can_dashhub_control_my_stream_deck", a: "discover.yes_turn_on_the_stream_deck" },
-			{ q: "discover.does_dashhub_work_on_linux", a: "discover.yes_dashhub_runs_on_windows_linux" },
-			{ q: "discover.what_do_real_keys_do_better", a: "discover.you_can_find_them_without_looking" },
+			{ q: "discover.stream_deck_alternative_for_linux", a: "discover.yes_dashhub_runs_on_linux" },
 		],
 		sources: [
 			{ href: "https://www.elgato.com/us/en/p/stream-deck-mini", label: "discover.elgato_stream_deck_mini" },
+			{ href: "https://www.elgato.com/us/en/p/stream-deck-neo", label: "discover.elgato_stream_deck_neo" },
+			{ href: "https://www.elgato.com/us/en/p/stream-deck", label: "discover.elgato_stream_deck_mk2" },
+			{ href: "https://www.elgato.com/us/en/p/stream-deck-xl", label: "discover.elgato_stream_deck_xl" },
 			{ href: "https://www.elgato.com/us/en/s/stream-deck-mobile", label: "discover.elgato_stream_deck_mobile" },
 			{ href: "https://help.elgato.com/hc/en-us/articles/19662381509261-Stream-Deck-Mobile-Pro", label: "discover.elgato_stream_deck_mobile_pro" },
+			{ href: "https://help.elgato.com/hc/en-us/articles/28704781966605", label: "discover.elgato_usb" },
 			{ href: "https://www.elgato.com/us/en/s/stream-deck-app", label: "discover.elgato_stream_deck_software" },
+			{ href: "https://www.elgato.com/us/en/s/virtual-stream-deck", label: "discover.elgato_virtual_stream_deck" },
 			{ href: "https://marketplace.elgato.com/", label: "discover.elgato_marketplace" },
 			{ href: "https://github.com/paultyng/agentsd", label: "discover.agentsd_a_third_party_claude_code" },
 		],
@@ -259,48 +242,36 @@ export const COMPARISONS: Comparison[] = [
 	{
 		slug: "macro-deck",
 		path: "/compare/macro-deck",
+		rival: "macro",
 		name: "Macro Deck",
-		title: "discover.a_macro_deck_alternative_with_a",
-		description: "discover.dashhub_vs_macro_deck_a_free",
-		intro: "discover.macro_deck_puts_buttons_on_your",
-		image: DESK,
-		reasons: [
-			{ title: "discover.the_phone_app_is_free", text: "discover.macro_decks_app_costs_8_99" },
-			{ title: "discover.made_for_the_evening_too", text: "discover.start_a_game_from_any_of" },
-			{ title: "discover.your_servers_on_one_page", text: "discover.docker_proxmox_uptime_kuma_pi_hole" },
-		],
+		title: "discover.macro_title",
+		description: "discover.macro_description",
+		intro: "discover.macro_intro",
+		image: "/home/phone-1600.webp",
 		rows: [
 			{ topic: "common.android_app", dashhub: "versus.free", other: part("discover.8_99_after_a_7_day") },
 			{ topic: "versus.ways_to_connect", dashhub: "versus.connect_dashhub", other: yes("versus.wi_fi_or_usb") },
-			{ topic: "discover.any_browser", dashhub: "versus.yes", other: yes("versus.yes") },
-			{ topic: "versus.google_nest_hub", dashhub: "discover.yes_cast_from_your_pc", other: no },
-			{ topic: "discover.stream_deck_keys", dashhub: "versus.included", other: part("versus.with_a_plugin") },
+			{ topic: "versus.any_browser", dashhub: "versus.yes", other: yes() },
+			{ topic: "versus.google_nest_hub", dashhub: "versus.cast_from_your_pc", other: none() },
+			{ topic: "versus.widgets_on_the_pc_desktop", dashhub: "versus.included", other: part("discover.with_a_windows_plugin") },
+			{ topic: "versus.stream_deck_keys", dashhub: "versus.included", other: part("versus.with_a_plugin_no_dials") },
 			{ topic: "discover.game_library", dashhub: "discover.steam_epic_gog_xbox_and_9", other: part("discover.steam") },
-			{ topic: "discover.live_match_stats", dashhub: "versus.cs2_dota_2_league_of_legends", other: no },
+			{ topic: "versus.live_match_stats", dashhub: "versus.cs2_dota_2_league_of_legends", other: part("versus.with_plugins_for_a_few_games") },
 			{ topic: "discover.home_lab", dashhub: "discover.docker_proxmox_uptime_kuma_pi_hole_2", other: part("discover.adguard_home_ping_and_wake_on") },
 			{ topic: "versus.lyrics_in_time_with_the_music", dashhub: "discover.included_word_by_word", other: part("versus.with_a_plugin") },
-			{ topic: "discover.github_slack_and_trello", dashhub: "versus.included", other: no },
-			{ topic: "versus.answers_claude_code_and_codex", dashhub: "discover.yes_allow_or_deny_with_a", other: no },
-			{ topic: "discover.runs_on_a_raspberry_pi", dashhub: "discover.yes_with_docker", other: no },
-			{ topic: "discover.conditions_loops_and_variables", dashhub: "versus.yes", other: yes("versus.yes") },
+			{ topic: "versus.answers_claude_code_and_codex", dashhub: "discover.yes_allow_or_deny_with_a", other: part("versus.in_its_beta") },
+			{ topic: "discover.conditions_loops_and_variables", dashhub: "versus.yes", other: yes() },
+			{ topic: "versus.extension_store", dashhub: "versus.directly_in_the_app", other: yes("versus.directly_in_the_app") },
 			{ topic: "versus.open_source", dashhub: "versus.pc_and_phone_apps", other: part("versus.not_the_phone_apps") },
 		],
+		well: [
+			{ title: "discover.a_real_iphone_app", text: "discover.a_real_iphone_app_text", but: "discover.a_real_iphone_app_but" },
+			{ title: "discover.years_behind_it", text: "discover.years_behind_it_text", but: "discover.years_behind_it_but" },
+		],
 		scenes: [
-			{
-				title: "discover.while_you_play",
-				text: "discover.pick_a_game_from_the_couch",
-				image: GAMES,
-			},
-			{
-				title: "discover.for_your_home_lab",
-				text: "discover.see_which_container_stopped_and_restart",
-				image: HOMELAB,
-			},
-			{
-				title: "discover.as_a_second_screen",
-				text: "discover.music_with_its_lyrics_the_weather",
-				image: SECOND,
-			},
+			{ title: "discover.while_you_play", text: "discover.pick_a_game_from_the_couch", image: GAMES },
+			{ title: "discover.for_your_home_lab", text: "discover.see_which_container_stopped_and_restart", image: HOMELAB },
+			{ title: "discover.as_a_second_screen", text: "discover.music_with_its_lyrics_the_weather", image: SECOND },
 		],
 		moveOver: [
 			{ from: "discover.an_action_button", to: "discover.a_button_with_one_or_several" },
@@ -310,8 +281,8 @@ export const COMPARISONS: Comparison[] = [
 		],
 		faq: [
 			{ q: "discover.is_dashhub_a_good_alternative_to", a: "discover.yes_you_keep_buttons_sliders_widgets" },
-			{ q: "discover.is_the_dashhub_android_app_really", a: "discover.yes_theres_no_trial_and_no" },
-			{ q: "discover.shared_wi_fi", a: "discover.shared_wi_fi_yes" },
+			{ q: "discover.is_macro_deck_free_on_android", a: "discover.macro_deck_on_android_costs" },
+			{ q: "discover.does_macro_deck_work_over_bluetooth", a: "discover.macro_deck_lists_wi_fi_and_usb" },
 			{ q: "discover.can_i_use_dashhub_on_a", a: "discover.yes_dashhub_casts_your_deck_from" },
 			{ q: "discover.can_dashhub_run_on_a_raspberry", a: "discover.yes_dashhub_server_runs_in_docker" },
 			{ q: "discover.does_it_work_on_an_iphone", a: "discover.yes_in_safari_for_free_open" },
@@ -320,67 +291,41 @@ export const COMPARISONS: Comparison[] = [
 			{ href: "https://macro-deck.app/integrations", label: "discover.macro_deck_integrations" },
 			{ href: "https://macro-deck.app/store", label: "discover.macro_deck_store" },
 			{ href: "https://macro-deck.app/compare", label: "discover.macro_deck_prices_and_platforms" },
-			{ href: "https://docs.macro-deck.app/guide/companion-app/", label: "discover.macro_deck_companion_documentation" },
-			{ href: "https://docs.macro-deck.app/guide/compatibility/", label: "discover.macro_deck_compatibility" },
+			{ href: "https://docs.macro-deck.app/guide/usb-connection/", label: "discover.macro_deck_usb" },
+			{ href: "https://macro-deck.app/blog/how-to-use-a-stream-deck-with-macro-deck", label: "discover.macro_deck_stream_deck" },
+			{ href: "https://macro-deck.app/store/io.github.murciasindicatolibre.desktop-overlay", label: "discover.macro_deck_overlay" },
+			{ href: "https://macro-deck.app/roadmap", label: "discover.macro_deck_roadmap" },
 		],
 	},
 	{
 		slug: "phonebox",
 		path: "/compare/phonebox",
+		rival: "phonebox",
 		name: "PhoneBox",
-		title: "discover.a_phonebox_alternative_with_a_cleaner",
-		description: "discover.dashhub_vs_phonebox_cleaner_pages_a",
-		intro: "discover.both_turn_an_old_phone_into",
-		image: FAMILY,
-		reasons: [
-			{ title: "discover.pages_you_want_to_look_at", text: "discover.one_icon_set_one_palette_and" },
-			{ title: "discover.more_than_a_phone", text: "discover.the_same_deck_runs_on_your" },
-			{ title: "discover.a_store_not_a_folder", text: "discover.open_the_store_press_install_extensions" },
-		],
-		looks: {
-			title: "discover.see_the_difference",
-			text: "discover.the_same_idea_in_both_the",
-			dashhub: SECOND,
-			other: {
-				src: "/shots/phonebox-dashboard.webp",
-				small: "/shots/phonebox-dashboard-800.webp",
-				alt: "discover.phoneboxs_dashboard_page_a_clock_a",
-				width: 1560,
-				height: 720,
-			},
-			credit: "discover.phonebox_picture_the_dashboard_page_in",
-		},
+		title: "discover.phonebox_title",
+		description: "discover.phonebox_description",
+		intro: "discover.phonebox_intro",
+		image: "/compare/devices-calm-1600.webp",
 		rows: [
 			{ topic: "versus.price", dashhub: "versus.free", other: yes("versus.free") },
-			{ topic: "common.android_app", dashhub: "versus.yes", other: yes("versus.yes") },
+			{ topic: "common.android_app", dashhub: "versus.yes", other: yes() },
+			{ topic: "discover.iphone_ipad_and_browsers", dashhub: "versus.yes", other: yes() },
+			{ topic: "discover.editing_the_real_page", dashhub: "versus.yes", other: part("discover.in_a_separate_preview") },
+			{ topic: "discover.undo_in_the_editor", dashhub: "versus.yes", other: none("discover.planned") },
+			{ topic: "versus.widgets_on_the_pc_desktop", dashhub: "versus.included", other: none() },
 			{ topic: "versus.ways_to_connect", dashhub: "versus.connect_dashhub", other: yes("versus.wi_fi_or_usb") },
-			{ topic: "discover.iphone_ipad_and_browsers", dashhub: "versus.yes", other: yes("versus.yes") },
-			{ topic: "versus.google_nest_hub", dashhub: "discover.yes_cast_from_your_pc", other: no },
-			{ topic: "discover.stream_deck_keys", dashhub: "discover.yes_over_usb", other: no },
-			{ topic: "discover.store_with_one_click_install", dashhub: "discover.extensions_themes_layouts_widgets", other: no },
-			{ topic: "discover.live_match_stats", dashhub: "versus.cs2_dota_2_league_of_legends", other: no },
-			{ topic: "discover.twitch_kick_and_youtube_live", dashhub: "discover.viewers_on_all_three_twitch_chat", other: no },
-			{ topic: "discover.hue_govee_wiz_lifx_nanoleaf_lights", dashhub: "discover.directly_on_your_network", other: part("discover.through_home_assistant") },
-			{ topic: "discover.proxmox_and_tailscale_devices", dashhub: "versus.included", other: no },
-			{ topic: "versus.lyrics_in_time_with_the_music", dashhub: "versus.word_by_word", other: part("versus.line_by_line") },
-			{ topic: "versus.answers_claude_code_and_codex", dashhub: "versus.yes", other: yes("versus.yes") },
+			{ topic: "versus.google_nest_hub", dashhub: "versus.cast_from_your_pc", other: none() },
+			{ topic: "versus.stream_deck_keys", dashhub: "discover.yes_over_usb", other: none() },
+			{ topic: "discover.store_with_one_click_install", dashhub: "discover.extensions_themes_layouts_widgets", other: none() },
+			{ topic: "versus.live_match_stats", dashhub: "versus.cs2_dota_2_league_of_legends", other: part("versus.with_a_community_add_on") },
+			{ topic: "discover.lights", dashhub: "discover.lights_dashhub", other: part("discover.lights_phonebox") },
+			{ topic: "versus.answers_claude_code_and_codex", dashhub: "versus.yes", other: yes() },
 		],
+		well: [],
 		scenes: [
-			{
-				title: "discover.while_you_play",
-				text: "discover.your_game_library_your_discord_friends",
-				image: GAMES,
-			},
-			{
-				title: "discover.at_home",
-				text: "discover.turn_on_the_lamp_warm_up",
-				image: { src: "/shots/homeassistant.jpg", small: "/shots/homeassistant-800.webp", alt: "discover.a_dashhub_page_for_the_home" },
-			},
-			{
-				title: "discover.for_your_home_lab",
-				text: "discover.containers_virtual_machines_monitors_blocked_que",
-				image: HOMELAB,
-			},
+			{ title: "discover.while_you_play", text: "discover.your_game_library_your_discord_friends", image: GAMES },
+			{ title: "discover.at_home", text: "discover.turn_on_the_lamp_warm_up", image: HOME },
+			{ title: "discover.for_your_home_lab", text: "discover.containers_virtual_machines_monitors_blocked_que", image: HOMELAB },
 		],
 		moveOver: [
 			{ from: "discover.shortcuts_and_macros", to: "discover.buttons_with_one_or_several_actions" },
@@ -399,7 +344,7 @@ export const COMPARISONS: Comparison[] = [
 			{ href: "https://github.com/ersinkoc/phonebox", label: "discover.phonebox_readme" },
 			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md", label: "discover.phonebox_guide" },
 			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md", label: "discover.phonebox_setup" },
-			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/CONTROL-DECK.md", label: "discover.phonebox_control_deck_documentation" },
+			{ href: "https://github.com/ersinkoc/phonebox/issues/1377", label: "discover.phonebox_bluetooth" },
 			{ href: "https://github.com/ersinkoc/phonebox/blob/main/docs/COMMUNITY-ADDONS.md", label: "discover.phonebox_community_add_ons" },
 		],
 	},

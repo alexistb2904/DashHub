@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "./catalog";
 import { DISCOVERY_PATHS } from "../app/content/discover";
+import { RIVAL_PICTURES } from "../app/content/rounds";
 import type { Dependency } from "../app/dependencies";
 import { LANGS, type Lang, localPath } from "../app/i18n";
 import { db, packs, shares, users } from "./db";
@@ -113,6 +114,7 @@ export const robots = () =>
 			"Disallow: /auth/",
 			...["", "/fr", "/es"].flatMap((lang) => ["account", "submit"].map((page) => `Disallow: ${lang}/${page}`)),
 			"Disallow: /api/v1/extensions/*/download/",
+			...RIVAL_PICTURES.map((path) => `Disallow: ${path}`),
 			"",
 			`Sitemap: ${env.publicUrl}/sitemap.xml`,
 			"",
@@ -153,8 +155,8 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [FAQ](${o}/docs/faq): screens that work, antivirus warnings, privacy, and what each version (Windows, Linux, macOS) can do`,
 		`- [Google Nest Hub dashboard](${o}/guides/google-nest-hub-dashboard): cast DashHub to a Nest Hub from a PC, with no jailbreak or custom firmware`,
 		`- [DashHub vs Stream Deck](${o}/compare/stream-deck): a free control deck on a screen you own, compared with Elgato Stream Deck and Stream Deck Mobile, and how DashHub drives a Stream Deck over USB`,
-		`- [DashHub vs Macro Deck](${o}/compare/macro-deck): Google Cast, Sonar, Discord and AI agent approvals, compared with Macro Deck`,
-		`- [DashHub vs PhoneBox](${o}/compare/phonebox): two free, open source panels for an old phone, compared on screens, widgets, AI agents and add-ons`,
+		`- [DashHub vs Macro Deck](${o}/compare/macro-deck): widgets on the PC's desktop, a Bluetooth link, Google Cast and a free phone app, compared with Macro Deck`,
+		`- [DashHub vs PhoneBox](${o}/compare/phonebox): two free, open source panels for an old phone, compared on the editor, the PC's desktop, Bluetooth, screens and the store`,
 		`- [Link Discord](${o}/docs/discord): create the Discord app DashHub needs, step by step`,
 		`- [API requests](${o}/docs/api-requests): call any web API from the PC and show its answer in widgets, with a path, fields or JavaScript`,
 		`- [Webhooks](${o}/docs/webhooks): send values, banners, page changes and sequence runs to DashHub from any program over HTTP`,

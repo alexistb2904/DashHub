@@ -106,6 +106,26 @@ p {
 	top: 12px;
 }
 
+.loading-bar {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 40;
+	height: 3px;
+	background: var(--accent-hi);
+	transform-origin: left;
+	pointer-events: none;
+	animation: loading-bar 4s var(--arrive) 150ms both;
+}
+
+@keyframes loading-bar {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(0.9);
+	}
+}
+
 .actions {
 	display: flex;
 	flex-wrap: wrap;

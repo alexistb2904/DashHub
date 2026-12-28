@@ -35,7 +35,7 @@ test("an address keeps its language, and what has no translation keeps its addre
 	assert.equal(localPath("/#try", "es"), "/es#try");
 	assert.equal(localPath("/fr/download?x=1", "es"), "/es/download?x=1");
 	assert.equal(localPath("/fr/download", "en"), "/download");
-	for (const path of ["/admin/users", "/demo/editor.html", "/api/v1/extensions", "/profiles/a/download?file=b", "https://github.com", "#top"]) assert.equal(localPath(path, "fr"), path);
+	for (const path of ["/admin/users", "/demo/editor.html", "/api/v1/extensions", "/profiles/a/download?file=b", "/compare/desk-off-900.webp", "https://github.com", "#top"]) assert.equal(localPath(path, "fr"), path);
 	assert.equal(bare("/fr"), "/");
 	assert.equal(bare("/free"), "/free");
 	assert.deepEqual(["/fr", "/fr/docs", "/free", "/es.data"].map(langOf), ["fr", "fr", "en", "es"]);

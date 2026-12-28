@@ -4,6 +4,7 @@ import { LandingBody } from "../../components/LandingBody";
 import { RIG_SET, RIG_SIZES } from "../../rig";
 import { org, seo } from "../../seo";
 import landingCss from "../../styles/landing.css?url";
+import versusCss from "../../styles/versus.css?url";
 import { stringsWith } from "../../i18n";
 import type { Route } from "./+types/home";
 
@@ -14,6 +15,7 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export const links: Route.LinksFunction = () => [
 	{ rel: "stylesheet", href: landingCss },
+	{ rel: "stylesheet", href: versusCss },
 	{
 		rel: "preload",
 		as: "image",

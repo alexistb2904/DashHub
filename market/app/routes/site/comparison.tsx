@@ -1,12 +1,13 @@
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
 import { Icon } from "../../components/Icon";
+import { Answer, Proof } from "../../components/Proof";
 import { Rich } from "../../components/Rich";
-import { CHECKED, COMPARISONS, findComparison, NEST_GUIDE, PHONE_GUIDE, RIVALS, type Shot } from "../../content/discover";
+import { CHECKED, COMPARISONS, findComparison, NEST_GUIDE, PHONE_GUIDE, RIVALS } from "../../content/discover";
+import { OTHERS, type Rival, type RoundId } from "../../content/rounds";
 import { app, article, crumbs, faqPage, plain, seo } from "../../seo";
-import discoverCss from "../../styles/discover.css?url";
+import versusCss from "../../styles/versus.css?url";
 import type { Route } from "./+types/comparison";
-import { rich, t } from "../../i18n";
+import { demoUrl, rich, t } from "../../i18n";
 import { Link } from "../../link";
 
 export function loader({ params }: Route.LoaderArgs) {
@@ -15,13 +16,13 @@ export function loader({ params }: Route.LoaderArgs) {
 	return { origin: env.publicUrl, comparison };
 }
 
-export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: discoverCss }];
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: versusCss }];
 
 export function meta({ loaderData }: Route.MetaArgs) {
 	if (!loaderData) return [{ title: t("discover.comparison_not_found_dashhub") }, { name: "robots", content: "noindex, follow" }];
 	const { origin, comparison } = loaderData;
 	const title = t("discover.dashhub_vs_free_alternative_dashhub", comparison.name);
-	const image = origin + comparison.image.src;
+	const image = origin + comparison.image;
 	return seo({
 		title,
 		description: comparison.description,
@@ -44,158 +45,197 @@ export function meta({ loaderData }: Route.MetaArgs) {
 	});
 }
 
-export default function ComparisonPage({ loaderData }: Route.ComponentProps) {
-	const { comparison } = loaderData;
-	const others = COMPARISONS.filter(({ slug }) => slug !== comparison.slug);
+const Download = () => (
+	<Link className="button primary" to="/download">
+		<Icon name="download" size={20} />
+		{t("common.download_dashhub")}
+	</Link>
+);
 
-	const picture = ({ src, small, alt, width = 1920, height = 1080 }: Shot, first = false) => (
-		<img
-			src={src}
-			srcSet={`${small} 800w, ${src} ${width}w`}
-			sizes="(max-width: 860px) 100vw, 760px"
-			alt={t(alt)}
-			width={width}
-			height={height}
-			loading={first ? "eager" : "lazy"}
-			fetchPriority={first ? "high" : undefined}
-			decoding="async"
-		/>
-	);
-
+function Round({ round, rival }: { round: RoundId; rival: Rival }) {
 	return (
-		<DocPage
-			crumb={`DashHub vs ${comparison.name}`}
-			title={comparison.title}
-			lede={comparison.intro}
-			toc={[
-				["why", t("discover.why_dashhub")],
-				["side-by-side", t("discover.side_by_side")],
-				...(comparison.looks ? [["looks", comparison.looks.title] as [string, string]] : []),
-				["uses", t("discover.what_you_can_do_with_it")],
-				["move-over", t("discover.coming_from", t(comparison.name))],
-				["questions", t("discover.questions")],
-				["sources", t("discover.sources")],
-			]}
-			actions={
-				<>
-					<Link className="btn primary" to="/download">
-						{t("common.download_dashhub")}
-					</Link>
-					<a className="btn" href="/demo/editor.html">
+		<section className="duel" aria-labelledby={round}>
+			<div className="duel-words">
+				<h2 id={round}>{t(`versus.round_${round}`)}</h2>
+				<p>{t(`versus.round_${round}_text`)}</p>
+			</div>
+			<div className="duel-stage">
+				<Proof round={round} rival={rival} />
+			</div>
+			<div className="duel-foot">
+				<Answer round={round} rival={rival} />
+				{round === "editor" && (
+					<a className="button" href="/demo/editor.html">
 						{t("discover.try_the_web_editor")}
 					</a>
-				</>
-			}>
-			<figure className="doc-figure">
-				{picture(comparison.image, true)}
-				<figcaption>{t(comparison.image.credit)}</figcaption>
-			</figure>
-			<h2 id="why">{t("discover.why_dashhub")}</h2>
-			<ul className="vs-reasons">
-				{comparison.reasons.map(({ title, text }) => (
-					<li key={title}>
-						<h3>{t(title)}</h3>
-						<p>{t(text)}</p>
-					</li>
-				))}
-			</ul>
-
-			<h2 id="side-by-side">{t("discover.dashhub_vs_side_by_side", comparison.name)}</h2>
-			<table className="vs-table">
-				<thead>
-					<tr>
-						<td />
-						<th scope="col">{t("common.dashhub")}</th>
-						<th scope="col">{comparison.name}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{comparison.rows.map(({ topic, dashhub, other }) => (
-						<tr key={topic}>
-							<th scope="row">{t(topic)}</th>
-							<td>
-								<Icon name="check" size={18} />
-								{t(dashhub)}
-							</td>
-							<td className={other.mark}>{t(other.text)}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-			<p className="vs-source">{t("discover.checked_in", t(CHECKED))}.</p>
-			<div className="actions">
-				<Link className="btn primary" to="/download">
-					{t("discover.download_dashhub_for_free")}
-				</Link>
+				)}
+				{round === "store" && (
+					<Link className="button" to="/extensions">
+						{t("discover.visit_the_store")}
+					</Link>
+				)}
 			</div>
+		</section>
+	);
+}
 
-			{comparison.looks && (
-				<>
-					<h2 id="looks">{t(comparison.looks.title)}</h2>
-					<p>{t(comparison.looks.text)}</p>
-					<div className="vs-looks">
-						<figure className="doc-figure">
-							{picture(comparison.looks.dashhub)}
-							<figcaption>{t("common.dashhub")}</figcaption>
-						</figure>
-						<figure className="doc-figure">
-							{picture(comparison.looks.other)}
-							<figcaption>{t(comparison.looks.credit)}</figcaption>
-						</figure>
+export default function ComparisonPage({ loaderData }: Route.ComponentProps) {
+	const { comparison } = loaderData;
+	const { name, rival } = comparison;
+	const [first, ...rounds] = OTHERS[rival].rounds;
+	const others = COMPARISONS.filter(({ slug }) => slug !== comparison.slug);
+
+	return (
+		<main id="main" className="vs" key={rival}>
+			<section className="duel vs-hero" aria-labelledby="vs-title">
+				<div className="duel-words">
+					<h1 id="vs-title">{t(comparison.title)}</h1>
+					<p className="lede">{t(comparison.intro)}</p>
+					<div className="actions">
+						<Download />
+						<a className="button" href={demoUrl()}>
+							{t("discover.try_the_demo")}
+						</a>
 					</div>
-				</>
+				</div>
+				<div className="duel-stage">
+					<Proof round={first} rival={rival} hero />
+				</div>
+				<div className="duel-foot">
+					<Answer round={first} rival={rival} />
+				</div>
+			</section>
+
+			{rounds.map((round) => (
+				<Round key={round} round={round} rival={rival} />
+			))}
+
+			{comparison.well.length > 0 && (
+				<section className="vs-well" aria-labelledby="well">
+					<h2 id="well">{t("discover.where_it_shines", name)}</h2>
+					<ul>
+						{comparison.well.map(({ title, text, but }) => (
+							<li key={title}>
+								<h3>{t(title)}</h3>
+								<p>{t(text)}</p>
+								<p className="but">{t(but)}</p>
+							</li>
+						))}
+					</ul>
+				</section>
 			)}
 
-			<h2 id="uses">{t("discover.what_you_can_do_with_it")}</h2>
-			{comparison.scenes.map((scene) => (
-				<section className="vs-scene" key={scene.title}>
-					<h3>{t(scene.title)}</h3>
-					<p>{t(scene.text)}</p>
-					<figure className="doc-figure">
-						{picture(scene.image)}
-						{scene.image.credit && <figcaption>{t(scene.image.credit)}</figcaption>}
-					</figure>
-				</section>
-			))}
+			<section className="vs-uses" aria-labelledby="uses">
+				<h2 id="uses">{t("discover.what_you_can_do_with_it")}</h2>
+				<ul>
+					{comparison.scenes.map(({ title, text, image }) => (
+						<li key={title}>
+							<img
+								src={image.src}
+								srcSet={`${image.small} 800w, ${image.src} 1920w`}
+								sizes="(max-width: 700px) 100vw, (max-width: 999px) 46vw, 430px"
+								width="1920"
+								height="1080"
+								loading="lazy"
+								decoding="async"
+								alt={t(image.alt)}
+							/>
+							<h3>{t(title)}</h3>
+							<p>{t(text)}</p>
+							{image.credit && <p className="fine">{t(image.credit)}</p>}
+						</li>
+					))}
+				</ul>
+			</section>
 
-			<h2 id="move-over">{t("discover.coming_from", comparison.name)}</h2>
-			<p>{t("discover.you_already_know_how_it_works")}</p>
-			<dl className="vs-map">
-				{comparison.moveOver.map(({ from, to }) => (
-					<div key={from}>
-						<dt>{t(from)}</dt>
-						<dd>{t(to)}</dd>
-					</div>
-				))}
-			</dl>
-			<p>{rich("discover.got_an_old_phone_or_tablet", [<Link key={0} to={PHONE_GUIDE.path} />, <Link key={1} to={NEST_GUIDE.path} />])}.</p>
+			<section className="vs-lines" aria-labelledby="side-by-side">
+				<h2 id="side-by-side">{t("discover.dashhub_vs_side_by_side", name)}</h2>
+				<details className="versus-all">
+					<summary className="button">{t("discover.show_the_table", comparison.rows.length)}</summary>
+					<table>
+						<thead>
+							<tr>
+								<td />
+								<th scope="col">{t("common.dashhub")}</th>
+								<th scope="col">{name}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{comparison.rows.map(({ topic, dashhub, other }) => (
+								<tr key={topic}>
+									<th scope="row">{t(topic)}</th>
+									<td className="yes">{t(dashhub)}</td>
+									<td className={other.mark}>{t(other.text)}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</details>
+			</section>
 
-			<h2 id="questions">{t("discover.questions")}</h2>
-			{comparison.faq.map(({ q, a }) => (
-				<section key={q}>
-					<h3>{t(q)}</h3>
-					<p>
-						<Rich text={a} />
-					</p>
-				</section>
-			))}
+			<section className="vs-move" aria-labelledby="move-over">
+				<div>
+					<h2 id="move-over">{t("discover.coming_from", name)}</h2>
+					<p>{t("discover.you_already_know_how_it_works")}</p>
+				</div>
+				<dl>
+					{comparison.moveOver.map(({ from, to }) => (
+						<div key={from}>
+							<dt>{t(from)}</dt>
+							<dd>{t(to)}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
 
-			<h2 id="sources">{t("discover.sources")}</h2>
-			<ul>
-				{comparison.sources.map(({ href, label }) => (
-					<li key={href}>
-						<a href={href}>{t(label)}</a>
-					</li>
-				))}
-			</ul>
-			<p className="vs-source">{rich("discover.prices_and_features_change_if_something", [<a key={0} href="https://github.com/alexistb2904/DashHub/issues" />])}</p>
-			<p>
-				{rich(
-					"discover.see_also_the_others",
-					[...others.map(({ path }) => <Link key={path} to={path} />), <Link key="all" to="/#compare" />],
-					...others.map(({ name }) => name)
-				)}
-			</p>
-		</DocPage>
+			<section className="vs-faq" aria-labelledby="questions">
+				<h2 id="questions">{t("discover.questions_about", name)}</h2>
+				<div>
+					{comparison.faq.map(({ q, a }) => (
+						<section key={q}>
+							<h3>{t(q)}</h3>
+							<p>
+								<Rich text={a} />
+							</p>
+						</section>
+					))}
+				</div>
+			</section>
+
+			<section className="vs-close" aria-labelledby="close">
+				<h2 id="close">{t("discover.try_it_tonight")}</h2>
+				<div className="actions">
+					<Download />
+					<a className="button" href={demoUrl()}>
+						{t("discover.try_the_demo")}
+					</a>
+				</div>
+				<p>{rich("discover.got_an_old_phone_or_tablet", [<Link key={0} to={PHONE_GUIDE.path} />, <Link key={1} to={NEST_GUIDE.path} />])}.</p>
+			</section>
+
+			<footer className="vs-sources fine">
+				<details>
+					<summary>{t("discover.checked_see_sources", t(CHECKED))}</summary>
+					<ul>
+						{comparison.sources.map(({ href, label }) => (
+							<li key={href}>
+								<a href={href} rel="nofollow noopener">
+									{t(label)}
+								</a>
+							</li>
+						))}
+					</ul>
+				</details>
+				<p>{t(`versus.credit_${rival}`)}</p>
+				<p>{rich("discover.prices_and_features_change_if_something", [<a key={0} href="https://github.com/alexistb2904/DashHub/issues" />])}</p>
+				<p>
+					{rich(
+						"discover.see_also_the_others",
+						[...others.map(({ path }) => <Link key={path} to={path} />), <Link key="all" to="/#compare" />],
+						...others.map(({ name }) => name)
+					)}
+				</p>
+			</footer>
+		</main>
 	);
 }

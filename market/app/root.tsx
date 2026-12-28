@@ -1,6 +1,6 @@
 import { DISCORD, REDDIT } from "./seo";
 import { memo, useEffect, useRef, useState } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useRouteLoaderData } from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigation, useRouteLoaderData } from "react-router";
 import { getUser } from "../server/auth";
 import { dashhub } from "../server/dashhub";
 import { env } from "../server/env";
@@ -69,6 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<a className="skip" href="#main">
 					{t("common.skip_to_content")}
 				</a>
+				<Loading />
 				<Header />
 				{children}
 				<Footer />
@@ -92,6 +93,20 @@ const PageStrings = memo(
 	),
 	() => true
 );
+
+const STUCK_MS = 4000;
+
+/* Clicking a link again restarts its request, so someone who insists on a slow page never gets it. The wait counts from the first click, then the browser loads the page itself. */
+function Loading() {
+	const { state, location: to, formMethod } = useNavigation();
+	const href = state === "loading" && (!formMethod || formMethod === "GET") ? to.pathname + to.search + to.hash : null;
+	useEffect(() => {
+		if (!href) return;
+		const id = setTimeout(() => location.assign(href), STUCK_MS);
+		return () => clearTimeout(id);
+	}, [href]);
+	return state === "idle" ? null : <div className="loading-bar" aria-hidden="true" />;
+}
 
 function Header() {
 	const root = useRoot();
