@@ -177,8 +177,8 @@ async def events(req):
         next_sync = loop.time() + CLOCK_SYNC_INTERVAL
         index = WEB / "index.html"
         await resp.write(_sse("build", index.stat().st_mtime if index.exists() else 0))
-        if req.remote in LOCAL and req.app["desktop"]:
-            await resp.write(_sse("desktop", req.app["desktop"].options))
+        if req.remote in LOCAL and (desktop := req.app.get("desktop")):
+            await resp.write(_sse("desktop", desktop.options))
         first = deck_now()
         now = state_now(req["see"], req["commands"])
         sent = set(now)
