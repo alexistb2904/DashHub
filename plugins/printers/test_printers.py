@@ -41,6 +41,7 @@ class FakeMoonraker:
         }
         self.meta_asked = []
         self.down = self.broken = False
+        self.commands, self.slow = [], 0
 
     async def query(self, req):
         if req.headers.get("X-Api-Key") != MOON_KEY:
@@ -51,6 +52,14 @@ class FakeMoonraker:
             return web.Response(status=500, text="<html>Internal error</html>")
         assert set(req.query) == set(printers.KLIPPER_OBJECTS), req.query
         return web.json_response({"result": {"eventtime": 1.0, "status": self.status}})
+
+    async def command(self, req):
+        assert req.headers.get("X-Api-Key") == MOON_KEY
+        what = req.match_info["what"]
+        self.commands.append(what)
+        await asyncio.sleep(self.slow)
+        self.status["print_stats"]["state"] = {"pause": "paused", "resume": "printing", "cancel": "cancelled"}[what]
+        return web.json_response({"result": "ok"})
 
     async def metadata(self, req):
         self.meta_asked.append(req.query["filename"])
@@ -64,6 +73,7 @@ class FakeOctoPrint:
         self.job = {"state": "Printing", "job": {"file": {"name": "benchy.gcode", "display": "Benchy.gcode", "path": "benchy.gcode"}},
                     "progress": {"completion": 25.0, "printTime": 600, "printTimeLeft": 1800}}
         self.connected = True
+        self.commands, self.refuse = [], 0
 
     def check(self, req):
         if req.headers.get("X-Api-Key") != KEY:
@@ -72,6 +82,11 @@ class FakeOctoPrint:
     async def api_job(self, req):
         self.check(req)
         return web.json_response(self.job)
+
+    async def command(self, req):
+        self.check(req)
+        self.commands.append(await req.json())
+        return web.Response(status=self.refuse or 204)
 
     async def api_printer(self, req):
         self.check(req)
@@ -82,10 +97,12 @@ class FakeOctoPrint:
                                   "state": {"text": self.job["state"]}})
 
 
-async def serve(routes):
+async def serve(routes, posts=()):
     app = web.Application()
     for path, handler in routes:
         app.router.add_get(path, handler)
+    for path, handler in posts:
+        app.router.add_post(path, handler)
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, "127.0.0.1", 0)
@@ -466,11 +483,81 @@ async def test_plugin(tls):
     broker.server.close()
 
 
+async def test_commands():
+    moon, octo = FakeMoonraker(), FakeOctoPrint()
+    moon_runner, moon_port = await serve([("/printer/objects/query", moon.query), ("/server/files/metadata", moon.metadata)],
+                                         [("/printer/print/{what}", moon.command)])
+    octo_runner, octo_port = await serve([("/api/job", octo.api_job), ("/api/printer", octo.api_printer)], [("/api/job", octo.command)])
+    host = Host(aiohttp.ClientSession())
+    plugin = printers.Printers(host, HERE)
+    plugin.config = {"p1_type": "klipper", "p1_name": "Voron", "p1_host": f"127.0.0.1:{moon_port}", "p1_secret": MOON_KEY,
+                     "p2_type": "octoprint", "p2_host": f"127.0.0.1:{octo_port}", "p2_secret": KEY, "p3_type": "bambu"}
+    await plugin.start()
+
+    async def fails(said, **params):
+        try:
+            await plugin.job(**params)
+        except RuntimeError as e:
+            assert said in str(e), e
+            return
+        raise AssertionError(f"{params} went through")
+
+    def keys(*states, wide=4, **more):
+        host.state["printers"] = {"list": [{"slot": n + 1, "name": "P", "type": "klipper", "online": True, "progress": 0.5, "state": s, **more} for n, s in enumerate(states)]}
+        return [(f["t"], f.get("confirm"), f["do"][0]["what"] if f.get("do") else None) for f in plugin.stream_deck({}, wide, 1)["faces"]]
+
+    assert keys("printing") == [("ring", None, None), ("icon", "pause", "pause"), ("icon", "stop", "cancel")]
+    assert keys("paused") == [("ring", None, None), ("icon", "play", "resume"), ("icon", "stop", "cancel")]
+    assert keys("paused", wide=1) == [("ring", "play", "resume")]
+    assert keys("printing", "idle") == [("ring", "pause", "pause"), ("ring", None, None)]
+    assert keys("printing", type="bambu") == keys("finished") == [("ring", None, None)]
+
+    listed = json.loads((await plugin._controllable_route(None)).body)
+    assert [(p["value"], p["label"]) for p in listed] == [("1", "Voron"), ("2", "Printer 2")]
+    await fails("Pick a", what="pause")
+    await fails("Pick a", printer="3", what="pause")
+    await fails("Pick a", printer="1", what="emergency_stop")
+    await fails("isn't paused", printer="1", what="resume")
+    assert moon.commands == []
+    await plugin.job("1", "pause")
+    await fails("isn't printing", printer="1", what="pause")
+    await plugin.job("voron", "resume")
+    await plugin.job("1", "cancel")
+    await fails("isn't printing", printer="1", what="cancel")
+    assert moon.commands == ["pause", "resume", "cancel"]
+
+    moon.status["print_stats"]["state"] = "printing"
+    normal, printers.COMMAND_TIMEOUT = printers.COMMAND_TIMEOUT, aiohttp.ClientTimeout(total=None, sock_read=0.1)
+    moon.slow = 0.5
+    await plugin.job("1", "pause")
+    printers.COMMAND_TIMEOUT = normal
+    assert moon.commands[-1] == "pause"
+
+    await plugin.job("2", "pause")
+    octo.job["state"] = "Paused"
+    await plugin.job("2", "resume")
+    await plugin.job("2", "cancel")
+    assert octo.commands == [{"command": "pause", "action": "pause"}, {"command": "pause", "action": "resume"}, {"command": "cancel"}]
+    for octo.refuse in (403, 409):
+        await fails("refused", printer="2", what="cancel")
+    octo.connected = False
+    await fails("Connect", printer="2", what="cancel")
+
+    plugin.config.update(p1_type="", p2_host=f"127.0.0.1:{closed_port()}")
+    await plugin.configure()
+    await fails("isn't answering", what="cancel")
+    await plugin.stop()
+    await host.http.close()
+    await moon_runner.cleanup()
+    await octo_runner.cleanup()
+
+
 async def main():
     test_pure()
     tls = server_tls(Path(tempfile.mkdtemp()))
     await test_mqtt_client(tls)
     await test_plugin(tls)
+    await test_commands()
 
 
 asyncio.run(main())

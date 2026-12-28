@@ -1,6 +1,6 @@
 {
   "printers.name": "Imprimantes 3D",
-  "printers.description": "Avancement, temps restant et températures des imprimantes Klipper, OctoPrint et Bambu Lab de ton réseau.",
+  "printers.description": "Avancement, temps restant et températures des imprimantes Klipper, OctoPrint et Bambu Lab de ton réseau. Mets en pause, reprends ou annule une impression avec Klipper et OctoPrint.",
   "printers.notify": "Me prévenir à la fin d'une impression",
   "printers.notify_help": "Affiche une bannière quand une impression se termine ou échoue.",
   "printers.printer_1": "Imprimante 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (réseau local)",
-  "printers.type_help": "Toutes les quelques secondes tant qu'un écran est allumé, DashHub demande son état à chaque imprimante sur ton réseau local. Il se contente de lire : il ne lance, ne met en pause ni n'arrête jamais une impression, et rien ne part vers un service en ligne. Les imprimantes 2 et 3 sont dans les options avancées.",
+  "printers.type_help": "Toutes les quelques secondes tant qu'un écran est allumé, DashHub demande son état à chaque imprimante sur ton réseau local. Avec Klipper et OctoPrint, tu peux aussi mettre une impression en pause, la reprendre ou l'annuler. Les imprimantes Bambu Lab sont en lecture seule. Rien ne part vers un service en ligne. Les imprimantes 2 et 3 sont dans les options avancées.",
   "printers.printer_name": "Nom",
   "printers.address": "Adresse",
   "printers.address_help": "L'adresse IP de l'imprimante, comme 192.168.1.35, affichée sur son écran ou dans la liste des appareils de ta box. Si tu as changé le port, ajoute-le après deux-points. Pour OctoPrint hors OctoPi, c'est en général :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Couche",
   "printers.nozzle": "Buse",
   "printers.bed": "Plateau",
-  "printers.message": "Erreur"
+  "printers.message": "Erreur",
+  "printers.job": "Mettre en pause, reprendre ou annuler une impression",
+  "printers.job_help": "Klipper et OctoPrint uniquement. Tu peux laisser vide si tu n'en as qu'une.",
+  "printers.what_to_do": "Que faire",
+  "printers.pause": "Mettre l'impression en pause",
+  "printers.resume": "Reprendre l'impression",
+  "printers.cancel": "Annuler l'impression",
+  "printers.tap_again_pause": "Touche encore pour mettre en pause",
+  "printers.tap_again_resume": "Touche encore pour reprendre",
+  "printers.tap_again_cancel": "Touche encore pour annuler",
+  "printers.pick_a_printer": "Choisis une imprimante Klipper ou OctoPrint.",
+  "printers.not_printing": "{name} n'imprime pas.",
+  "printers.not_paused": "{name} n'est pas en pause.",
+  "printers.refused": "{name} a refusé. Dans OctoPrint, vérifie que l'utilisateur de la clé a le droit d'imprimer."
 }

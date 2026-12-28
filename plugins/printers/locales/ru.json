@@ -1,6 +1,6 @@
 {
   "printers.name": "3D-принтеры",
-  "printers.description": "Прогресс, оставшееся время и температура принтеров Klipper, OctoPrint и Bambu Lab в вашей сети.",
+  "printers.description": "Прогресс, оставшееся время и температура принтеров Klipper, OctoPrint и Bambu Lab в вашей сети. Приостанавливайте, продолжайте и отменяйте печать в Klipper и OctoPrint.",
   "printers.notify": "Сообщать об окончании печати",
   "printers.notify_help": "Показывает баннер, когда печать завершается или прерывается ошибкой.",
   "printers.printer_1": "Принтер 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Пока экран включён, DashHub каждые несколько секунд запрашивает состояние каждого принтера по локальной сети. Он только читает: никогда не запускает, не приостанавливает и не останавливает печать, и ничего не отправляется в облако. Принтеры 2 и 3 находятся в дополнительных параметрах.",
+  "printers.type_help": "Пока экран включён, DashHub каждые несколько секунд запрашивает состояние каждого принтера по локальной сети. В Klipper и OctoPrint можно также приостановить, продолжить или отменить печать. Принтеры Bambu Lab доступны только для чтения. Ничего не отправляется в облако. Принтеры 2 и 3 находятся в дополнительных параметрах.",
   "printers.printer_name": "Название",
   "printers.address": "Адрес",
   "printers.address_help": "IP-адрес принтера, например 192.168.1.35. Он показан на экране принтера или в списке устройств вашего роутера. Если вы меняли порт, добавьте его после двоеточия. Для OctoPrint вне OctoPi это обычно :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Слой",
   "printers.nozzle": "Сопло",
   "printers.bed": "Стол",
-  "printers.message": "Ошибка"
+  "printers.message": "Ошибка",
+  "printers.job": "Приостановить, продолжить или отменить печать",
+  "printers.job_help": "Только Klipper и OctoPrint. Если принтер один, поле можно оставить пустым.",
+  "printers.what_to_do": "Действие",
+  "printers.pause": "Приостановить печать",
+  "printers.resume": "Продолжить печать",
+  "printers.cancel": "Отменить печать",
+  "printers.tap_again_pause": "Нажмите ещё раз для паузы",
+  "printers.tap_again_resume": "Нажмите ещё раз, чтобы продолжить",
+  "printers.tap_again_cancel": "Нажмите ещё раз для отмены",
+  "printers.pick_a_printer": "Выберите принтер Klipper или OctoPrint.",
+  "printers.not_printing": "{name} сейчас не печатает.",
+  "printers.not_paused": "{name} не на паузе.",
+  "printers.refused": "{name}: отказано. В OctoPrint проверьте, что пользователю ключа разрешено печатать."
 }

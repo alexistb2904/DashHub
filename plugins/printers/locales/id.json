@@ -1,6 +1,6 @@
 {
   "printers.name": "Printer 3D",
-  "printers.description": "Progres, sisa waktu, dan suhu printer Klipper, OctoPrint, dan Bambu Lab di jaringan Anda.",
+  "printers.description": "Progres, sisa waktu, dan suhu printer Klipper, OctoPrint, dan Bambu Lab di jaringan Anda. Jeda, lanjutkan, atau batalkan cetakan di Klipper dan OctoPrint.",
   "printers.notify": "Beri tahu saya saat cetakan selesai",
   "printers.notify_help": "Menampilkan banner saat cetakan selesai atau gagal.",
   "printers.printer_1": "Printer 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Setiap beberapa detik selama layar menyala, DashHub menanyakan status setiap printer melalui jaringan lokal Anda. DashHub hanya membaca: tidak pernah memulai, menjeda, atau menghentikan cetakan, dan tidak ada yang dikirim ke layanan cloud. Printer 2 dan 3 ada di Opsi lanjutan.",
+  "printers.type_help": "Setiap beberapa detik selama layar menyala, DashHub menanyakan status setiap printer melalui jaringan lokal Anda. Di Klipper dan OctoPrint, Anda juga bisa menjeda, melanjutkan, atau membatalkan cetakan. Printer Bambu Lab hanya dibaca. Tidak ada yang dikirim ke layanan cloud. Printer 2 dan 3 ada di Opsi lanjutan.",
   "printers.printer_name": "Nama",
   "printers.address": "Alamat",
   "printers.address_help": "Alamat IP printer, seperti 192.168.1.35, yang tertera di layar printer atau di daftar perangkat router Anda. Jika Anda mengubah port, tambahkan setelah titik dua. Untuk OctoPrint di luar OctoPi, biasanya :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Lapisan",
   "printers.nozzle": "Nozzle",
   "printers.bed": "Bed",
-  "printers.message": "Galat"
+  "printers.message": "Galat",
+  "printers.job": "Jeda, lanjutkan, atau batalkan cetakan",
+  "printers.job_help": "Hanya Klipper dan OctoPrint. Boleh dikosongkan jika Anda hanya punya satu.",
+  "printers.what_to_do": "Yang dilakukan",
+  "printers.pause": "Jeda cetakan",
+  "printers.resume": "Lanjutkan cetakan",
+  "printers.cancel": "Batalkan cetakan",
+  "printers.tap_again_pause": "Ketuk lagi untuk menjeda",
+  "printers.tap_again_resume": "Ketuk lagi untuk melanjutkan",
+  "printers.tap_again_cancel": "Ketuk lagi untuk membatalkan",
+  "printers.pick_a_printer": "Pilih printer Klipper atau OctoPrint.",
+  "printers.not_printing": "{name} tidak sedang mencetak.",
+  "printers.not_paused": "{name} tidak sedang dijeda.",
+  "printers.refused": "{name} menolak. Di OctoPrint, pastikan pengguna kunci ini diizinkan mencetak."
 }

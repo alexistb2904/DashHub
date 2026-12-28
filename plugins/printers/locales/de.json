@@ -1,6 +1,6 @@
 {
   "printers.name": "3D-Drucker",
-  "printers.description": "Fortschritt, Restzeit und Temperaturen von Klipper-, OctoPrint- und Bambu Lab-Druckern in deinem Netzwerk.",
+  "printers.description": "Fortschritt, Restzeit und Temperaturen von Klipper-, OctoPrint- und Bambu Lab-Druckern in deinem Netzwerk. Mit Klipper und OctoPrint kannst du Drucke pausieren, fortsetzen oder abbrechen.",
   "printers.notify": "Benachrichtigen, wenn ein Druck endet",
   "printers.notify_help": "Zeigt ein Banner, wenn ein Druck fertig ist oder fehlschlägt.",
   "printers.printer_1": "Drucker 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Alle paar Sekunden, solange ein Bildschirm an ist, fragt DashHub jeden Drucker über dein lokales Netzwerk nach seinem Zustand. Es liest nur: Es startet, pausiert oder stoppt nie einen Druck, und nichts geht an einen Cloud-Dienst. Drucker 2 und 3 findest du unter „Erweiterte Optionen“.",
+  "printers.type_help": "Alle paar Sekunden, solange ein Bildschirm an ist, fragt DashHub jeden Drucker über dein lokales Netzwerk nach seinem Zustand. Bei Klipper und OctoPrint kannst du einen Druck auch pausieren, fortsetzen oder abbrechen. Bambu Lab-Drucker werden nur ausgelesen. Nichts geht an einen Cloud-Dienst. Drucker 2 und 3 findest du unter „Erweiterte Optionen“.",
   "printers.printer_name": "Name",
   "printers.address": "Adresse",
   "printers.address_help": "Die IP-Adresse des Druckers, etwa 192.168.1.35. Du findest sie auf seinem Display oder in der Geräteliste deines Routers. Wenn du den Port geändert hast, füge ihn nach einem Doppelpunkt hinzu. Bei OctoPrint außerhalb von OctoPi ist das meist :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Schicht",
   "printers.nozzle": "Düse",
   "printers.bed": "Druckbett",
-  "printers.message": "Fehler"
+  "printers.message": "Fehler",
+  "printers.job": "Druck pausieren, fortsetzen oder abbrechen",
+  "printers.job_help": "Nur Klipper und OctoPrint. Wenn du nur einen hast, kannst du das Feld leer lassen.",
+  "printers.what_to_do": "Aktion",
+  "printers.pause": "Druck pausieren",
+  "printers.resume": "Druck fortsetzen",
+  "printers.cancel": "Druck abbrechen",
+  "printers.tap_again_pause": "Zum Pausieren erneut tippen",
+  "printers.tap_again_resume": "Zum Fortsetzen erneut tippen",
+  "printers.tap_again_cancel": "Zum Abbrechen erneut tippen",
+  "printers.pick_a_printer": "Wähle einen Klipper- oder OctoPrint-Drucker.",
+  "printers.not_printing": "{name} druckt gerade nicht.",
+  "printers.not_paused": "{name} ist nicht pausiert.",
+  "printers.refused": "{name} hat abgelehnt. Prüfe in OctoPrint, ob der Benutzer des Schlüssels drucken darf."
 }

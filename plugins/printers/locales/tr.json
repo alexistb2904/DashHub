@@ -1,6 +1,6 @@
 {
   "printers.name": "3D yazıcılar",
-  "printers.description": "Ağındaki Klipper, OctoPrint ve Bambu Lab yazıcılarının ilerlemesi, kalan süresi ve sıcaklıkları.",
+  "printers.description": "Ağındaki Klipper, OctoPrint ve Bambu Lab yazıcılarının ilerlemesi, kalan süresi ve sıcaklıkları. Klipper ve OctoPrint'te baskıyı duraklat, sürdür veya iptal et.",
   "printers.notify": "Bir baskı bittiğinde haber ver",
   "printers.notify_help": "Bir baskı bittiğinde veya başarısız olduğunda afiş gösterir.",
   "printers.printer_1": "Yazıcı 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (yerel ağ)",
-  "printers.type_help": "Bir ekran açıkken DashHub birkaç saniyede bir her yazıcıya yerel ağın üzerinden durumunu sorar. Yalnızca okur: hiçbir baskıyı başlatmaz, duraklatmaz veya durdurmaz ve hiçbir şey bir bulut hizmetine gitmez. Yazıcı 2 ve 3 Gelişmiş seçenekler altındadır.",
+  "printers.type_help": "Bir ekran açıkken DashHub birkaç saniyede bir her yazıcıya yerel ağın üzerinden durumunu sorar. Klipper ve OctoPrint'te bir baskıyı duraklatabilir, sürdürebilir veya iptal edebilirsin. Bambu Lab yazıcıları yalnızca okunur. Hiçbir şey bir bulut hizmetine gitmez. Yazıcı 2 ve 3 Gelişmiş seçenekler altındadır.",
   "printers.printer_name": "Ad",
   "printers.address": "Adres",
   "printers.address_help": "Yazıcının IP adresi, örneğin 192.168.1.35. Yazıcının ekranında veya modeminin cihaz listesinde görünür. Bağlantı noktasını değiştirdiysen iki noktadan sonra ekle. OctoPi dışındaki OctoPrint için bu genelde :5000'dir.",
@@ -69,5 +69,18 @@
   "printers.layer": "Katman",
   "printers.nozzle": "Nozül",
   "printers.bed": "Tabla",
-  "printers.message": "Hata"
+  "printers.message": "Hata",
+  "printers.job": "Baskıyı duraklat, sürdür veya iptal et",
+  "printers.job_help": "Yalnızca Klipper ve OctoPrint. Tek yazıcın varsa boş bırakabilirsin.",
+  "printers.what_to_do": "Ne yapılsın",
+  "printers.pause": "Baskıyı duraklat",
+  "printers.resume": "Baskıyı sürdür",
+  "printers.cancel": "Baskıyı iptal et",
+  "printers.tap_again_pause": "Duraklatmak için tekrar dokun",
+  "printers.tap_again_resume": "Sürdürmek için tekrar dokun",
+  "printers.tap_again_cancel": "İptal etmek için tekrar dokun",
+  "printers.pick_a_printer": "Bir Klipper veya OctoPrint yazıcısı seç.",
+  "printers.not_printing": "{name} şu anda yazdırmıyor.",
+  "printers.not_paused": "{name} duraklatılmış değil.",
+  "printers.refused": "{name} reddetti. OctoPrint'te anahtarın kullanıcısının yazdırma izni olduğunu kontrol et."
 }

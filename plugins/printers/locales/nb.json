@@ -1,6 +1,6 @@
 {
   "printers.name": "3D-skrivere",
-  "printers.description": "Fremgang, tid igjen og temperaturer på Klipper-, OctoPrint- og Bambu Lab-skrivere på nettverket ditt.",
+  "printers.description": "Fremgang, tid igjen og temperaturer på Klipper-, OctoPrint- og Bambu Lab-skrivere på nettverket ditt. Sett en utskrift på pause, fortsett den eller avbryt den med Klipper og OctoPrint.",
   "printers.notify": "Fortell meg når en utskrift slutter",
   "printers.notify_help": "Viser et banner når en utskrift fullføres eller mislykkes.",
   "printers.printer_1": "Skriver 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Med noen sekunders mellomrom mens en skjerm er på, spør DashHub hver skriver om statusen over ditt lokale nettverk. Den leser bare: den starter aldri, pauser eller stopper en utskrift, og ingenting går til en skytjeneste. Skrivere 2 og 3 er under Avanserte alternativer.",
+  "printers.type_help": "Med noen sekunders mellomrom mens en skjerm er på, spør DashHub hver skriver om statusen over ditt lokale nettverk. Med Klipper og OctoPrint kan du også sette en utskrift på pause, fortsette den eller avbryte den. Bambu Lab-skrivere blir bare lest. Ingenting går til en skytjeneste. Skrivere 2 og 3 er under Avanserte alternativer.",
   "printers.printer_name": "Navn",
   "printers.address": "Adresse",
   "printers.address_help": "Skriverens IP-adresse, som 192.168.1.35, vist på skjermen dens eller i ruterens enhetsliste. Hvis du har endret porten, legg den til etter et kolon. For OctoPrint utenfor OctoPi er det vanligvis :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Lag",
   "printers.nozzle": "Dyse",
   "printers.bed": "Seng",
-  "printers.message": "Feil"
+  "printers.message": "Feil",
+  "printers.job": "Sett på pause, fortsett eller avbryt en utskrift",
+  "printers.job_help": "Bare Klipper og OctoPrint. Du kan la feltet stå tomt hvis du bare har én.",
+  "printers.what_to_do": "Hva som skal gjøres",
+  "printers.pause": "Sett utskriften på pause",
+  "printers.resume": "Fortsett utskriften",
+  "printers.cancel": "Avbryt utskriften",
+  "printers.tap_again_pause": "Trykk igjen for å sette på pause",
+  "printers.tap_again_resume": "Trykk igjen for å fortsette",
+  "printers.tap_again_cancel": "Trykk igjen for å avbryte",
+  "printers.pick_a_printer": "Velg en Klipper- eller OctoPrint-skriver.",
+  "printers.not_printing": "{name} skriver ikke ut.",
+  "printers.not_paused": "{name} er ikke satt på pause.",
+  "printers.refused": "{name} avviste det. Sjekk i OctoPrint at brukeren til nøkkelen har lov til å skrive ut."
 }

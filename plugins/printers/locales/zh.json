@@ -1,6 +1,6 @@
 {
   "printers.name": "3D 打印机",
-  "printers.description": "你网络中 Klipper、OctoPrint 和 Bambu Lab 打印机的进度、剩余时间和温度。",
+  "printers.description": "你网络中 Klipper、OctoPrint 和 Bambu Lab 打印机的进度、剩余时间和温度。可在 Klipper 和 OctoPrint 上暂停、继续或取消打印。",
   "printers.notify": "打印结束时通知我",
   "printers.notify_help": "打印完成或失败时显示横幅。",
   "printers.printer_1": "打印机 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper（Moonraker）",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab（局域网）",
-  "printers.type_help": "屏幕开启时，DashHub 每隔几秒通过本地网络查询每台打印机的状态。它只读取数据：绝不会开始、暂停或停止打印，也不会向任何云服务发送数据。打印机 2 和 3 在“高级选项”中。",
+  "printers.type_help": "屏幕开启时，DashHub 每隔几秒通过本地网络查询每台打印机的状态。在 Klipper 和 OctoPrint 上，你还可以暂停、继续或取消打印。Bambu Lab 打印机仅供读取。不会向任何云服务发送数据。打印机 2 和 3 在“高级选项”中。",
   "printers.printer_name": "名称",
   "printers.address": "地址",
   "printers.address_help": "打印机的 IP 地址，例如 192.168.1.35，可以在打印机屏幕或路由器的设备列表中查看。如果你改过端口，请把端口加在冒号后面。在 OctoPi 以外的环境中运行 OctoPrint 时，通常是 :5000。",
@@ -69,5 +69,18 @@
   "printers.layer": "层",
   "printers.nozzle": "喷嘴",
   "printers.bed": "热床",
-  "printers.message": "错误"
+  "printers.message": "错误",
+  "printers.job": "暂停、继续或取消打印",
+  "printers.job_help": "仅限 Klipper 和 OctoPrint。如果只有一台，可以留空。",
+  "printers.what_to_do": "操作",
+  "printers.pause": "暂停打印",
+  "printers.resume": "继续打印",
+  "printers.cancel": "取消打印",
+  "printers.tap_again_pause": "再点一次即可暂停",
+  "printers.tap_again_resume": "再点一次即可继续",
+  "printers.tap_again_cancel": "再点一次即可取消",
+  "printers.pick_a_printer": "请选择一台 Klipper 或 OctoPrint 打印机。",
+  "printers.not_printing": "{name} 没有在打印。",
+  "printers.not_paused": "{name} 没有暂停。",
+  "printers.refused": "{name} 拒绝了请求。请在 OctoPrint 中检查该密钥的用户是否有打印权限。"
 }

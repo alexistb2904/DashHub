@@ -1,6 +1,6 @@
 {
   "printers.name": "3D 프린터",
-  "printers.description": "네트워크에 있는 Klipper, OctoPrint, Bambu Lab 프린터의 진행률, 남은 시간, 온도.",
+  "printers.description": "네트워크에 있는 Klipper, OctoPrint, Bambu Lab 프린터의 진행률, 남은 시간, 온도. Klipper와 OctoPrint에서는 출력을 일시정지, 재개, 취소할 수 있어요.",
   "printers.notify": "출력이 끝나면 알림",
   "printers.notify_help": "출력이 완료되거나 실패하면 배너를 표시해요.",
   "printers.printer_1": "프린터 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper(Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab(LAN)",
-  "printers.type_help": "화면이 켜져 있는 동안 DashHub가 몇 초마다 로컬 네트워크로 각 프린터의 상태를 요청해요. 읽기만 하고 출력을 시작, 일시정지, 중지하지 않으며 클라우드 서비스로는 아무것도 보내지 않아요. 프린터 2와 3은 고급 옵션에 있어요.",
+  "printers.type_help": "화면이 켜져 있는 동안 DashHub가 몇 초마다 로컬 네트워크로 각 프린터의 상태를 요청해요. Klipper와 OctoPrint에서는 출력을 일시정지, 재개, 취소할 수도 있어요. Bambu Lab 프린터는 읽기만 해요. 클라우드 서비스로는 아무것도 보내지 않아요. 프린터 2와 3은 고급 옵션에 있어요.",
   "printers.printer_name": "이름",
   "printers.address": "주소",
   "printers.address_help": "프린터의 IP 주소예요. 예: 192.168.1.35. 프린터 화면이나 공유기의 기기 목록에서 확인할 수 있어요. 포트를 바꿨다면 콜론 뒤에 붙이세요. OctoPi가 아닌 환경의 OctoPrint라면 보통 :5000이에요.",
@@ -69,5 +69,18 @@
   "printers.layer": "레이어",
   "printers.nozzle": "노즐",
   "printers.bed": "베드",
-  "printers.message": "오류"
+  "printers.message": "오류",
+  "printers.job": "출력 일시정지, 재개 또는 취소",
+  "printers.job_help": "Klipper와 OctoPrint만 돼요. 한 대뿐이면 비워 둬도 돼요.",
+  "printers.what_to_do": "할 일",
+  "printers.pause": "출력 일시정지",
+  "printers.resume": "출력 재개",
+  "printers.cancel": "출력 취소",
+  "printers.tap_again_pause": "한 번 더 탭하면 일시정지",
+  "printers.tap_again_resume": "한 번 더 탭하면 재개",
+  "printers.tap_again_cancel": "한 번 더 탭하면 취소",
+  "printers.pick_a_printer": "Klipper 또는 OctoPrint 프린터를 고르세요.",
+  "printers.not_printing": "{name}: 출력 중이 아니에요.",
+  "printers.not_paused": "{name}: 일시정지 상태가 아니에요.",
+  "printers.refused": "{name}: 요청이 거부됐어요. OctoPrint에서 키의 사용자에게 출력 권한이 있는지 확인하세요."
 }

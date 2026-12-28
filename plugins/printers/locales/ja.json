@@ -1,6 +1,6 @@
 {
   "printers.name": "3D プリンター",
-  "printers.description": "ネットワーク上の Klipper、OctoPrint、Bambu Lab プリンターの進行状況、残り時間、温度。",
+  "printers.description": "ネットワーク上の Klipper、OctoPrint、Bambu Lab プリンターの進行状況、残り時間、温度。Klipper と OctoPrint では、印刷の一時停止、再開、中止もできます。",
   "printers.notify": "印刷の終了を知らせる",
   "printers.notify_help": "印刷が完了または失敗したらバナーを表示します。",
   "printers.printer_1": "プリンター 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "画面がオンの間、DashHub は数秒ごとにローカルネットワーク経由で各プリンターに状態を問い合わせます。読み取りのみで、印刷の開始、一時停止、停止は行わず、クラウドサービスには何も送信しません。プリンター 2 と 3 は [詳細オプション] にあります。",
+  "printers.type_help": "画面がオンの間、DashHub は数秒ごとにローカルネットワーク経由で各プリンターに状態を問い合わせます。Klipper と OctoPrint では、印刷の一時停止、再開、中止もできます。Bambu Lab プリンターは読み取りのみです。クラウドサービスには何も送信しません。プリンター 2 と 3 は [詳細オプション] にあります。",
   "printers.printer_name": "名前",
   "printers.address": "アドレス",
   "printers.address_help": "プリンターの IP アドレスです。例: 192.168.1.35。プリンターの画面か、ルーターの接続機器の一覧で確認できます。ポートを変更した場合は、コロンのあとに付けてください。OctoPi 以外で動かしている OctoPrint では、通常 :5000 です。",
@@ -69,5 +69,18 @@
   "printers.layer": "レイヤー",
   "printers.nozzle": "ノズル",
   "printers.bed": "ベッド",
-  "printers.message": "エラー"
+  "printers.message": "エラー",
+  "printers.job": "印刷を一時停止、再開、中止",
+  "printers.job_help": "Klipper と OctoPrint のみ。1 台だけなら空欄でかまいません。",
+  "printers.what_to_do": "操作",
+  "printers.pause": "印刷を一時停止",
+  "printers.resume": "印刷を再開",
+  "printers.cancel": "印刷を中止",
+  "printers.tap_again_pause": "もう一度タップで一時停止",
+  "printers.tap_again_resume": "もう一度タップで再開",
+  "printers.tap_again_cancel": "もう一度タップで中止",
+  "printers.pick_a_printer": "Klipper か OctoPrint のプリンターを選んでください。",
+  "printers.not_printing": "{name} は印刷中ではありません。",
+  "printers.not_paused": "{name} は一時停止中ではありません。",
+  "printers.refused": "{name} に拒否されました。OctoPrint では、キーのユーザーに印刷の権限があるか確認してください。"
 }

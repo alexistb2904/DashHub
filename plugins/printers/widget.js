@@ -1,6 +1,9 @@
-const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Icon, Key, Empty, openSheet, t, locale, now, editing } = window.DashHub;
 
 const ICONS = { idle: "layers", finished: "check", error: "alert", offline: "wifi-off" };
+const COMMANDS = { printing: [["pause", "pause"], ["cancel", "stop"]], paused: [["resume", "play"], ["cancel", "stop"]] };
+const ARM_MS = 4000;
+const TWICE_MS = 500; // a double tap must not answer the question it opens
 
 function useTick(ms) {
   const [, setTick] = hooks.useState(0);
@@ -124,7 +127,7 @@ function Status({ w }) {
       ${list.map((p) => html`<${Card} key=${p.slot} p=${p} w=${w} />`)}
     </div>`;
   if (w.expand === false) return html`<div class="printers" role="group" aria-label=${summary(list)}>${body}</div>`;
-  return html`<${Key} class="printers" label=${summary(list)} onPress=${() => openSheet(Details, { slot: w.printer })}>${body}<//>`;
+  return html`<${Key} class="printers" label=${summary(list)} onPress=${() => openSheet(Details, { w })}>${body}<//>`;
 }
 
 function Fact({ icon, label, value }) {
@@ -132,9 +135,26 @@ function Fact({ icon, label, value }) {
   return html`<li><span class="printers-fact-label"><${Icon} name=${icon} size=${15} />${label}</span><span class="printers-fact-value" data-fit="0.8">${value}</span></li>`;
 }
 
-function Details({ slot }) {
+function Command({ w, p, what, icon }) {
+  const [armed, setArmed] = hooks.useState(0);
+  hooks.useEffect(() => {
+    if (!armed) return undefined;
+    const id = setTimeout(() => setArmed(0), ARM_MS);
+    return () => clearTimeout(id);
+  }, [armed]);
+  const press = () => {
+    if (editing.value) return;
+    if (!armed) return setArmed(performance.now());
+    if (performance.now() - armed < TWICE_MS) return;
+    setArmed(0);
+    run(w, "printers.job", { printer: String(p.slot), what });
+  };
+  return html`<button class=${`printers-command${armed ? " is-armed" : ""}`} onClick=${press}><${Icon} name=${icon} size=${18} />${t(armed ? `printers.tap_again_${what}` : `printers.${what}`)}</button>`;
+}
+
+function Details({ w }) {
   useTick(30000);
-  const list = chosen({ printer: slot });
+  const list = chosen(w);
   return html`
     <div class="sheet-body printers-sheet">
       <h2 class="sheet-title">${t("printers.name")}</h2>
@@ -158,6 +178,8 @@ function Details({ slot }) {
               <${Fact} icon="thermometer" label=${t("printers.bed")} value=${p.online && p.bed != null ? t("printers.temp_of", { now: deg(p.bed), target: deg(p.bed_target) }) : null} />
               <${Fact} icon="alert" label=${t("printers.message")} value=${k === "error" ? p.message : null} />
             </ul>
+            ${p.type !== "bambu" && COMMANDS[k] && html`
+              <div class="printers-commands">${COMMANDS[k].map(([what, icon]) => html`<${Command} key=${what} w=${w} p=${p} what=${what} icon=${icon} />`)}</div>`}
           </section>`;
       })}
     </div>`;

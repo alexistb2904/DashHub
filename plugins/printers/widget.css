@@ -419,7 +419,39 @@ div.printers {
   text-wrap: balance;
 }
 
+.printers-commands {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.printers-command {
+  display: flex;
+  flex: 1 1 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r);
+  background: var(--raise);
+  color: var(--text);
+  font-size: calc(14px * var(--ts, 1));
+  transition: transform 120ms var(--ease), background 180ms var(--ease);
+}
+
+.printers-command:active {
+  transform: scale(0.98);
+}
+
+.printers-command.is-armed {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .printers-command,
   .printers-arc,
   .printers-bar i {
     transition: none;

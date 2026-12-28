@@ -1,6 +1,6 @@
 {
   "printers.name": "Drukarki 3D",
-  "printers.description": "Postęp, pozostały czas i temperatury drukarek Klipper, OctoPrint i Bambu Lab w twojej sieci.",
+  "printers.description": "Postęp, pozostały czas i temperatury drukarek Klipper, OctoPrint i Bambu Lab w twojej sieci. Wstrzymuj, wznawiaj i anuluj wydruki w Klipperze i OctoPrint.",
   "printers.notify": "Powiadamiaj o końcu wydruku",
   "printers.notify_help": "Pokazuje baner, gdy wydruk się zakończy lub nie powiedzie.",
   "printers.printer_1": "Drukarka 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Co kilka sekund, gdy ekran jest włączony, DashHub pyta każdą drukarkę o stan przez sieć lokalną. Tylko odczytuje: nigdy nie uruchamia, nie wstrzymuje ani nie zatrzymuje wydruku i nic nie trafia do usług w chmurze. Drukarki 2 i 3 są w opcjach zaawansowanych.",
+  "printers.type_help": "Co kilka sekund, gdy ekran jest włączony, DashHub pyta każdą drukarkę o stan przez sieć lokalną. W Klipperze i OctoPrint możesz też wstrzymać, wznowić lub anulować wydruk. Drukarki Bambu Lab są tylko odczytywane. Nic nie trafia do usług w chmurze. Drukarki 2 i 3 są w opcjach zaawansowanych.",
   "printers.printer_name": "Nazwa",
   "printers.address": "Adres",
   "printers.address_help": "Adres IP drukarki, np. 192.168.1.35, widoczny na jej ekranie lub na liście urządzeń w routerze. Jeśli port został zmieniony, dopisz go po dwukropku. Dla OctoPrint poza OctoPi zwykle jest to :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Warstwa",
   "printers.nozzle": "Dysza",
   "printers.bed": "Stół",
-  "printers.message": "Błąd"
+  "printers.message": "Błąd",
+  "printers.job": "Wstrzymaj, wznów lub anuluj wydruk",
+  "printers.job_help": "Tylko Klipper i OctoPrint. Jeśli masz tylko jedną, możesz zostawić to pole puste.",
+  "printers.what_to_do": "Co zrobić",
+  "printers.pause": "Wstrzymaj wydruk",
+  "printers.resume": "Wznów wydruk",
+  "printers.cancel": "Anuluj wydruk",
+  "printers.tap_again_pause": "Dotknij ponownie, by wstrzymać",
+  "printers.tap_again_resume": "Dotknij ponownie, by wznowić",
+  "printers.tap_again_cancel": "Dotknij ponownie, by anulować",
+  "printers.pick_a_printer": "Wybierz drukarkę Klipper lub OctoPrint.",
+  "printers.not_printing": "{name}: nic się teraz nie drukuje.",
+  "printers.not_paused": "{name}: wydruk nie jest wstrzymany.",
+  "printers.refused": "{name}: odmowa. W OctoPrint sprawdź, czy użytkownik klucza ma prawo drukować."
 }

@@ -1,7 +1,8 @@
 """3D printers: Klipper (Moonraker), OctoPrint and Bambu Lab, read on the local network.
 
 Klipper and OctoPrint are asked over HTTP while a screen is connected. A Bambu Lab printer pushes its reports over
-MQTT: one connection per printer stays open from start() to stop(). Nothing is ever sent that changes a printer.
+MQTT: one connection per printer stays open from start() to stop(). Klipper and OctoPrint also take pause, resume and
+cancel. Bambu Lab stays read only: it takes commands only in developer mode, which cuts the printer from its cloud.
 """
 
 import asyncio
@@ -15,9 +16,10 @@ import time
 from urllib.parse import quote, urlsplit
 
 import aiohttp
+from aiohttp import web
 
 from dashhub import keyart
-from dashhub.api import Plugin, field, preset
+from dashhub.api import Plugin, action, button, field, preset
 
 from dashhub.mqtt import MqttClient
 
@@ -27,10 +29,12 @@ TYPES = [["", "printers.none"], ["klipper", "printers.klipper"], ["octoprint", "
 PORTS = {"klipper": 7125, "octoprint": 80, "bambu": 8883}
 HTTP_TYPES = ("klipper", "octoprint")
 TIMEOUT = aiohttp.ClientTimeout(total=5)
+COMMAND_TIMEOUT = aiohttp.ClientTimeout(total=None, connect=5, sock_connect=5, sock_read=8)
 BAMBU_FIRST_WAIT = 5.0  # seconds before the first reconnection; doubles up to a minute
 BAMBU_CANCELLED = 50348044  # print_error of a print stopped from the printer or the app: not a failure
 META_RETRY = 60
 ACTIVE = ("printing", "paused")
+COMMANDS = {"pause": ("printing",), "resume": ("paused",), "cancel": ACTIVE}
 KLIPPER_OBJECTS = ("webhooks", "print_stats", "virtual_sdcard", "display_status", "extruder", "heater_bed")
 KLIPPER_STATES = {"printing": "printing", "paused": "paused", "complete": "finished", "error": "error", "shutdown": "error",
                   "standby": "idle", "cancelled": "idle", "startup": "idle"}
@@ -376,7 +380,7 @@ class Printers(Plugin):
             field(f"p{n}_secret", "printers.key", kind="secret", when=f"p{n}_type", help="printers.key_help", advanced=n > 1, setup=n == 1),
         )],
     ]
-    widgets = [dict(type="printers.status", may=[], needs=["p1_type", "p1_host"], label="printers.all_printers", icon="layers", w=4, h=4, fields=[
+    widgets = [dict(type="printers.status", may=["printers.job"], needs=["p1_type", "p1_host"], label="printers.all_printers", icon="layers", w=4, h=4, fields=[
         field("printer", "printers.show", kind="select", default="",
               choices=[["", "printers.every_printer"], *[[str(n), LABELS[n]] for n in SLOTS]]),
         field("file", "printers.show_the_file_name", kind="bool", default=True),
@@ -385,14 +389,28 @@ class Printers(Plugin):
     ])]
     presets = [
         preset("printers.one_printer", "layers", "printers.status", w=4, h=2, printer="1"),
+        button("printers.pause", "pause", "printers.job", printer="", what="pause"),
+        button("printers.resume", "play", "printers.job", printer="", what="resume"),
+        button("printers.cancel", "stop", "printers.job", printer="", what="cancel"),
     ]
 
-    stream_deck_support = {"printers.status": "simple"}
+    stream_deck_support = {"printers.status": "keys"}
 
     def stream_deck(self, w, wide, high):
         rows = [r for r in (self.host.state.get("printers") or {}).get("list") or [] if not w.get("printer") or str(r["slot"]) == str(w["printer"])]
         if not rows:
             return keyart.away("layers")
+
+        def command(r, what):
+            icon = {"pause": "pause", "resume": "play", "cancel": "stop"}[what]
+            return {"t": "icon", "icon": icon, "confirm": icon, "do": [{"do": "printers.job", "printer": str(r["slot"]), "what": what}]}
+
+        def commands(r):
+            able = r["online"] and r["type"] in HTTP_TYPES
+            return [command(r, what) for what, states in COMMANDS.items() if able and r["state"] in states]
+
+        def pressed(r):
+            return {**{k: v for f in commands(r)[:1] for k, v in f.items() if k in ("do", "confirm")}, **ring(r)}
 
         def ring(r):
             kind, n = r["state"] if r["online"] else "offline", r.get("progress")
@@ -401,14 +419,16 @@ class Printers(Plugin):
                     **({"text": f"{int(n * 100)} %"} if shown else {"icon": {"paused": "pause", "finished": "check", "error": "alert", "offline": "wifi-off"}.get(kind, "layers")})}
 
         if len(rows) > 1:
-            return {"faces": [ring(r) for r in rows[:wide * high]]}
+            return {"faces": [pressed(r) for r in rows[:wide * high]]}
         r = rows[0]
         left = max(0, r["eta"] - time.time()) if r["state"] == "printing" and r.get("eta") else r.get("remaining")
         temps = [(r.get(k), r.get(f"{k}_target"), icon) for k, icon in (("nozzle", "fire"), ("bed", "thermometer"))] if w.get("temps") is not False else []
         more = ([keyart.big(keyart.fmt(left, "minutes"), icon="timer")] if r["state"] in ACTIVE and left is not None else []) + (
             [keyart.big(f"{r['layer']}/{r['layers']}", icon="layers")] if r.get("layer") is not None and r.get("layers") else []) + [
             keyart.big(f"{round(now)}°", icon=icon, foot=f"/{round(goal)}°" if goal else "") for now, goal, icon in temps if now is not None]
-        return {"faces": [ring(r), *(more if r["online"] else [])][:wide * high]}
+        if wide * high == 1:
+            return {"faces": [pressed(r)]}
+        return {"faces": [ring(r), *commands(r), *(more if r["online"] else [])][:wide * high]}
 
     async def start(self):
         self.printers = []
@@ -511,6 +531,50 @@ class Printers(Plugin):
             if r.status != 200:
                 return r.status, None
             return r.status, await r.json(content_type=None)
+
+    def routes(self):
+        return [("GET", "controllable", self._controllable_route)]
+
+    async def _controllable_route(self, _):
+        return web.json_response([{"value": str(p.slot), "label": self._name(p), "icon": "layers"} for p in self.printers if p.kind in HTTP_TYPES])
+
+    @action("job", "printers.job", icon="pause", fields=[
+        field("printer", "printers.show", kind="remote", url="/p/printers/controllable", custom=True, default="", help="printers.job_help"),
+        field("what", "printers.what_to_do", kind="select", default="pause", choices=[[k, f"printers.{k}"] for k in COMMANDS]),
+    ])
+    async def job(self, printer="", what="pause"):
+        wanted = str(printer or "").strip()
+        able = [p for p in self.printers if p.kind in HTTP_TYPES]
+        found = [p for p in able if wanted == str(p.slot)] or [p for p in able if wanted.lower() == self._name(p).lower()] if wanted else able
+        if len(found) != 1 or what not in COMMANDS:
+            raise RuntimeError(self.t("printers.pick_a_printer"))
+        p = found[0]
+        if not p.missing():
+            # A macro of Klipper moves the head even when nothing prints, so the state is read again just before.
+            await self._read(p)
+        if p.problem:
+            raise RuntimeError(self.t("printers.name_problem", name=self._name(p), problem=self.t(PROBLEMS[p.problem])))
+        if p.job["state"] not in COMMANDS[what]:
+            raise RuntimeError(self.t("printers.not_paused" if what == "resume" else "printers.not_printing", name=self._name(p)))
+        try:
+            await self._command(p, what)
+        except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+            raise RuntimeError(self.t("printers.name_problem", name=self._name(p), problem=self.t(PROBLEMS["unreachable"]))) from None
+        finally:
+            self.refresh()
+
+    async def _command(self, p, what):
+        if p.kind == "klipper":
+            path, body = f"/printer/print/{what}", None
+        else:
+            path, body = "/api/job", {"command": "cancel"} if what == "cancel" else {"command": "pause", "action": what}
+        headers = {"X-Api-Key": p.secret} if p.secret else {}
+        try:
+            async with self.http.post(base_url(p.host, p.kind) + path, json=body, headers=headers, timeout=COMMAND_TIMEOUT, allow_redirects=False) as r:
+                if r.status not in (200, 204):
+                    raise RuntimeError(self.t("printers.refused", name=self._name(p)))
+        except aiohttp.SocketTimeoutError:
+            pass  # Moonraker answers once the macro is over, which can take minutes: the printer has the command.
 
     async def _read(self, p):
         try:

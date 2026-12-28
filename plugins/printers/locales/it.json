@@ -1,6 +1,6 @@
 {
   "printers.name": "Stampanti 3D",
-  "printers.description": "Avanzamento, tempo rimanente e temperature delle stampanti Klipper, OctoPrint e Bambu Lab nella tua rete.",
+  "printers.description": "Avanzamento, tempo rimanente e temperature delle stampanti Klipper, OctoPrint e Bambu Lab nella tua rete. Metti in pausa, riprendi o annulla una stampa con Klipper e OctoPrint.",
   "printers.notify": "Avvisami quando una stampa finisce",
   "printers.notify_help": "Mostra un banner quando una stampa termina o non riesce.",
   "printers.printer_1": "Stampante 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Ogni pochi secondi, finché uno schermo è acceso, DashHub chiede a ogni stampante il suo stato tramite la rete locale. Legge e basta: non avvia, mette in pausa o ferma mai una stampa, e nulla va a un servizio cloud. Le stampanti 2 e 3 sono in Opzioni avanzate.",
+  "printers.type_help": "Ogni pochi secondi, finché uno schermo è acceso, DashHub chiede a ogni stampante il suo stato tramite la rete locale. Con Klipper e OctoPrint puoi anche mettere in pausa, riprendere o annullare una stampa. Le stampanti Bambu Lab sono in sola lettura. Nulla va a un servizio cloud. Le stampanti 2 e 3 sono in Opzioni avanzate.",
   "printers.printer_name": "Nome",
   "printers.address": "Indirizzo",
   "printers.address_help": "L'indirizzo IP della stampante, come 192.168.1.35, mostrato sul suo schermo o nell'elenco dei dispositivi del router. Se hai cambiato la porta, aggiungila dopo i due punti. Per OctoPrint fuori da OctoPi, di solito è :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Strato",
   "printers.nozzle": "Ugello",
   "printers.bed": "Piatto",
-  "printers.message": "Errore"
+  "printers.message": "Errore",
+  "printers.job": "Metti in pausa, riprendi o annulla una stampa",
+  "printers.job_help": "Solo Klipper e OctoPrint. Puoi lasciarlo vuoto se ne hai una sola.",
+  "printers.what_to_do": "Cosa fare",
+  "printers.pause": "Metti in pausa la stampa",
+  "printers.resume": "Riprendi la stampa",
+  "printers.cancel": "Annulla la stampa",
+  "printers.tap_again_pause": "Tocca di nuovo per mettere in pausa",
+  "printers.tap_again_resume": "Tocca di nuovo per riprendere",
+  "printers.tap_again_cancel": "Tocca di nuovo per annullare",
+  "printers.pick_a_printer": "Scegli una stampante Klipper o OctoPrint.",
+  "printers.not_printing": "{name} non sta stampando.",
+  "printers.not_paused": "{name} non è in pausa.",
+  "printers.refused": "{name} ha rifiutato. In OctoPrint, controlla che l'utente della chiave abbia il permesso di stampare."
 }

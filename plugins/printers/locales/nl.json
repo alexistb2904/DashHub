@@ -1,6 +1,6 @@
 {
   "printers.name": "3D-printers",
-  "printers.description": "Voortgang, resterende tijd en temperaturen van Klipper-, OctoPrint- en Bambu Lab-printers op je netwerk.",
+  "printers.description": "Voortgang, resterende tijd en temperaturen van Klipper-, OctoPrint- en Bambu Lab-printers op je netwerk. Pauzeer, hervat of annuleer een print met Klipper en OctoPrint.",
   "printers.notify": "Laat me weten als een print klaar is",
   "printers.notify_help": "Toont een banner als een print klaar of mislukt is.",
   "printers.printer_1": "Printer 1",
@@ -10,7 +10,7 @@
   "printers.klipper": "Klipper (Moonraker)",
   "printers.octoprint": "OctoPrint",
   "printers.bambu": "Bambu Lab (LAN)",
-  "printers.type_help": "Zolang er een scherm aan is, vraagt DashHub elke paar seconden de status van elke printer op via je lokale netwerk. Het leest alleen: het start, pauzeert of stopt nooit een print, en er gaat niets naar een clouddienst. Printers 2 en 3 staan onder Geavanceerde opties.",
+  "printers.type_help": "Zolang er een scherm aan is, vraagt DashHub elke paar seconden de status van elke printer op via je lokale netwerk. Met Klipper en OctoPrint kun je een print ook pauzeren, hervatten of annuleren. Bambu Lab-printers worden alleen uitgelezen. Er gaat niets naar een clouddienst. Printers 2 en 3 staan onder Geavanceerde opties.",
   "printers.printer_name": "Naam",
   "printers.address": "Adres",
   "printers.address_help": "Het IP-adres van de printer, zoals 192.168.1.35, te zien op het scherm van de printer of in de apparatenlijst van je router. Heb je de poort gewijzigd, voeg die dan toe na een dubbele punt. Voor OctoPrint buiten OctoPi is dat meestal :5000.",
@@ -69,5 +69,18 @@
   "printers.layer": "Laag",
   "printers.nozzle": "Nozzle",
   "printers.bed": "Bed",
-  "printers.message": "Fout"
+  "printers.message": "Fout",
+  "printers.job": "Een print pauzeren, hervatten of annuleren",
+  "printers.job_help": "Alleen Klipper en OctoPrint. Je kunt dit leeg laten als je er maar één hebt.",
+  "printers.what_to_do": "Wat te doen",
+  "printers.pause": "Print pauzeren",
+  "printers.resume": "Print hervatten",
+  "printers.cancel": "Print annuleren",
+  "printers.tap_again_pause": "Tik nog eens om te pauzeren",
+  "printers.tap_again_resume": "Tik nog eens om te hervatten",
+  "printers.tap_again_cancel": "Tik nog eens om te annuleren",
+  "printers.pick_a_printer": "Kies een Klipper- of OctoPrint-printer.",
+  "printers.not_printing": "{name} is niet aan het printen.",
+  "printers.not_paused": "{name} is niet gepauzeerd.",
+  "printers.refused": "{name} weigerde. Controleer in OctoPrint of de gebruiker van de sleutel mag printen."
 }
