@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { keptAnswers, newlyShared, readManifest, settingValues, sharedPaths } from "../src/widgets/htmlManifest.ts";
+import { keptAnswers, neededBy, newlyShared, readManifest, settingValues, sharedPaths, systemsOf, wrongSystem } from "../src/widgets/htmlManifest.ts";
 
 const block = (data, type = "application/json") => `<b>hi</b><script type="${type}" id="dashhub">${typeof data === "string" ? data : JSON.stringify(data)}</script><script>dashhub.on(s => s["media.title"])</script>`;
 
@@ -31,10 +31,11 @@ assert.deepEqual(settingValues(m.settings, { warn: -5, style: "light", track: "b
 });
 assert.deepEqual(settingValues(m.settings, "junk").warn, 100);
 
-assert.deepEqual(readManifest(block("{not json")), { actions: [], settings: [], permissions: [] }, "invalid JSON is ignored");
+const empty = { actions: [], settings: [], permissions: [], requires: [], os: [], summary: "", tags: [] };
+assert.deepEqual(readManifest(block("{not json")), empty, "invalid JSON is ignored");
 assert.deepEqual(readManifest(block({ actions: [{ do: "media.next" }] }, "text/javascript")).actions, [], "only a JSON block is read");
 assert.deepEqual(readManifest(block({ actions: Array.from({ length: 50 }, () => ({ do: "media.next" })) })).actions.length, 32);
-assert.deepEqual(readManifest(block([1, 2])), { actions: [], settings: [], permissions: [] });
+assert.deepEqual(readManifest(block([1, 2])), empty);
 
 assert.deepEqual(m.permissions, [], "a code that asks for nothing gets nothing");
 assert.deepEqual(readManifest(block({ permissions: ["camera", "webrtc", 7, "webrtc", ["webrtc"], "WebRTC"] })).permissions, ["webrtc"], "only a known permission is kept, once");
@@ -56,5 +57,15 @@ const asking = block({ permissions: ["webrtc"] });
 assert.deepEqual(keptAnswers({ grants: ["webrtc", "camera", 5], refused: "webrtc" }, asking), { grants: ["webrtc"] }, "an update keeps the owner's answer while the code still asks");
 assert.deepEqual(keptAnswers({ refused: ["webrtc"] }, asking), { refused: ["webrtc"] });
 assert.deepEqual(keptAnswers({ grants: ["webrtc"], refused: ["webrtc"] }, code), {}, "and drops it once the code stops asking");
+
+const needy = { html: block({ requires: ["obs", "Bad id", 7, "obs"], os: ["windows", "beos"], summary: " Bins ", tags: ["home", 5] }), needs: ["my_ext", "obs"] };
+const { requires, os, summary, tags } = readManifest(needy.html);
+assert.deepEqual({ requires, os, summary, tags }, { requires: ["obs"], os: ["windows"], summary: "Bins", tags: ["home"] }, "malformed entries are dropped one by one");
+assert.deepEqual(neededBy(needy), ["obs", "my_ext"], "the code and the settings add up");
+assert.equal(wrongSystem(needy, "linux"), "linux");
+assert.equal(wrongSystem(needy, "win32"), undefined);
+assert.equal(wrongSystem(needy, undefined), undefined, "an unknown system rules nothing out");
+assert.deepEqual(systemsOf({ ...needy, os: ["linux"] }), ["linux"], "the settings win over the code");
+assert.deepEqual(systemsOf({ html: "" }), ["windows", "macos", "linux"]);
 
 console.log("html manifest ok");
