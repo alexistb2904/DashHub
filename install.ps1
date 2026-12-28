@@ -115,12 +115,16 @@ function Invoke-DashHubInstaller {
             -Headers @{ 'User-Agent' = $Agent; 'Accept' = 'application/vnd.github+json' }
     }
 
-    function Get-LatestVersion([string]$Temp) {
-        # latest.json is what installed copies read to update themselves, so it names the release they would get
-        try {
-            $latest = (Get-Text "https://github.com/$Repo/releases/latest/download/latest.json" $Temp) | ConvertFrom-Json
-            if ($latest.version) { return [string]$latest.version }
-        } catch { }
+    function Get-LatestVersion {
+        # The site's latest.json is what installed copies read to update themselves, so it names the release they would get.
+        # The same file on GitHub would count as a download. The site only knows the official repository.
+        if ($Repo -eq 'alexistb2904/DashHub') {
+            try {
+                $latest = Invoke-RestMethod -UseBasicParsing -Uri 'https://dashhub.alexistb.com/api/v1/latest.json' -TimeoutSec 15 `
+                    -Headers @{ 'User-Agent' = $Agent }
+                if ($latest.version) { return [string]$latest.version }
+            } catch { }
+        }
         try {
             $release = Get-Api 'releases/latest'
             if ($release.tag_name) { return [string]$release.tag_name }
@@ -347,7 +351,7 @@ function Invoke-DashHubInstaller {
         }
 
         Write-Step 'Finding the release'
-        $tag = if ($Version) { $Version } else { Get-LatestVersion $Temp }
+        $tag = if ($Version) { $Version } else { Get-LatestVersion }
         $ver = "$tag".Trim().TrimStart('v')
         if ($ver -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Unexpected version '$tag'." }
         $base = "https://github.com/$Repo/releases/download/v$ver"

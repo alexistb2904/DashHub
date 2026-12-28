@@ -106,8 +106,12 @@ EOF
 
   latest_version() {
     local text="" v=""
-    # latest.json is what installed copies read to update themselves, so it names the release they would get
-    text="$(download_text "https://github.com/$repo/releases/latest/download/latest.json" 2>/dev/null)" || text=""
+    # The site's latest.json is what installed copies read to update themselves, so it names the release they would get.
+    # The same file on GitHub would count as a download. The site only knows the official repository.
+    local site="https://dashhub.alexistb.com/api/v1/latest.json"
+    if [ "$repo" != alexistb2904/DashHub ]; then :
+    elif have curl; then text="$(curl -fsSL --proto '=https' --proto-redir '=https' --max-time 15 -A dashhub-install "$site" 2>/dev/null)" || text=""
+    else text="$(wget -q --https-only --tries=1 --timeout=15 -U dashhub-install -O - "$site" 2>/dev/null)" || text=""; fi
     v="$(printf '%s\n' "$text" | grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n1 | sed 's/.*"\([^"]*\)"$/\1/')" || true
     if [ -z "$v" ]; then
       text="$(download_text "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null)" || text=""
