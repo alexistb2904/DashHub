@@ -63,6 +63,7 @@
   "desktop.select_help": "Arrastra sobre una zona vacía para seleccionar varios widgets.",
   "desktop.many": "{n} widgets seleccionados",
   "desktop.many_help": "Arrastra uno para moverlos todos. Tira de una esquina del marco para cambiar el tamaño de todos. Mayús y un clic añade o quita uno.",
+  "desktop.many_look": "Un cambio aquí se aplica a todos los widgets seleccionados. Los valores que ves son los del último que elegiste.",
   "desktop.many_deleted": "{n} widgets eliminados",
   "desktop.always_covered": "Cuando tus ventanas tapan todos los widgets de un monitor, DashHub deja de dibujarlos.",
   "desktop.always_monitor": "Cada monitor descansa por su cuenta. Una app a pantalla completa en uno deja funcionando los widgets de los demás.",

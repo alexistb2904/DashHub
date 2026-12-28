@@ -63,6 +63,7 @@
   "desktop.select_help": "Seret di area kosong untuk memilih beberapa widget.",
   "desktop.many": "{n} widget dipilih",
   "desktop.many_help": "Seret salah satu untuk memindahkan semuanya. Tarik sudut bingkai untuk mengubah ukuran semuanya. Shift dan klik menambah atau menghapus satu.",
+  "desktop.many_look": "Perubahan di sini berlaku untuk semua widget yang dipilih. Nilai yang tampil adalah milik widget yang terakhir dipilih.",
   "desktop.many_deleted": "{n} widget dihapus",
   "desktop.always_covered": "Saat jendela menutupi semua widget di sebuah monitor, DashHub berhenti menggambarnya.",
   "desktop.always_monitor": "Setiap monitor beristirahat sendiri. Aplikasi layar penuh di satu monitor membiarkan widget di monitor lain tetap berjalan.",

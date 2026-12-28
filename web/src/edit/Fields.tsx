@@ -281,6 +281,7 @@ const linked = (text: string) =>
 
 const TILE_COLORS: [string, string][] = [
 	["", "editor.default"],
+	["transparent", "editor.color_transparent"],
 	["#2a1618", "editor.red"],
 	["#2b1c12", "editor.orange"],
 	["#2a2212", "editor.amber"],
@@ -308,6 +309,7 @@ const TEXT_COLORS: [string, string][] = [
 ];
 const ON_COLORS: [string, string][] = [
 	["", "editor.accent"],
+	["transparent", "editor.color_transparent"],
 	["#6b1a22", "editor.red"],
 	["#6b3413", "editor.orange"],
 	["#5c4a12", "editor.amber"],
@@ -888,21 +890,15 @@ function ColorField({ value, set, colors, label, auto }: { value: string; set: (
 				<button
 					type="button"
 					key={name}
-					class={`swatch${value === color ? " on" : ""}${color ? "" : " base"}`}
-					style={color ? { background: paint(color) } : undefined}
+					class={`swatch${value === color ? " on" : ""}${{ "": " base", transparent: " clear" }[color] ?? ""}`}
+					style={color && color !== "transparent" ? { background: paint(color) } : undefined}
 					title={t(name)}
 					aria-label={t(name)}
 					aria-pressed={value === color}
 					onClick={() => set(color)}
 				/>
 			))}
-			<ColorPop
-				value={custom ? value : ""}
-				onChange={set}
-				active={Boolean(custom)}
-				label={t("editor.other_color")}
-				none={auto ? undefined : { label: t("editor.color_transparent"), on: value === "transparent", pick: () => set("transparent") }}
-			/>
+			<ColorPop value={custom ? value : ""} onChange={set} active={Boolean(custom)} label={t("editor.other_color")} />
 		</span>
 	);
 }

@@ -63,6 +63,7 @@
   "desktop.select_help": "Zieh über eine leere Fläche, um mehrere Widgets auszuwählen.",
   "desktop.many": "{n} Widgets ausgewählt",
   "desktop.many_help": "Zieh eines, um alle zu verschieben. Zieh an einer Ecke des Rahmens, um alle in der Größe zu ändern. Umschalt und ein Klick fügt eines hinzu oder entfernt es.",
+  "desktop.many_look": "Eine Änderung hier gilt für alle ausgewählten Widgets. Angezeigt werden die Werte des zuletzt gewählten.",
   "desktop.many_deleted": "{n} Widgets gelöscht",
   "desktop.always_covered": "Wenn deine Fenster alle Widgets eines Monitors verdecken, zeichnet DashHub sie nicht mehr.",
   "desktop.always_monitor": "Jeder Monitor pausiert für sich. Eine Vollbild-App auf einem lässt die Widgets der anderen weiterlaufen.",

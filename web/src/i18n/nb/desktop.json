@@ -63,6 +63,7 @@
   "desktop.select_help": "Dra over et tomt område for å velge flere widgeter.",
   "desktop.many": "{n} widgeter valgt",
   "desktop.many_help": "Dra én for å flytte alle. Dra i et hjørne av rammen for å endre størrelsen på alle. Skift og et klikk legger til eller fjerner én.",
+  "desktop.many_look": "En endring her gjelder alle de valgte widgetene. Verdiene som vises, er fra den du valgte sist.",
   "desktop.many_deleted": "{n} widgeter slettet",
   "desktop.always_covered": "Når vinduene dekker alle widgetene på en skjerm, slutter DashHub å tegne dem.",
   "desktop.always_monitor": "Hver skjerm hviler for seg. En fullskjermsapp på én lar widgetene på de andre fortsette.",

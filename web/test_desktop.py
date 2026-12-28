@@ -138,6 +138,18 @@ def check_selection(browser, base, read):
     drag(50, 200, 178, 264)
     moved = places()
     assert [[b[i] - a[i] for i in range(4)] for a, b in zip(before, moved)] == [[128, 64, 0, 0]] * 2, (before, moved)
+    page.locator(".ed-right .swatch.clear").click()
+    page.wait_for_timeout(1000)
+    page.locator(".ed-right .ink-swatches").first.get_by_role("button", name="Amber").click()
+    page.wait_for_timeout(1000)
+    looks = {}
+    for _ in range(50):
+        looks = {w["id"]: (w.get("bg"), w.get("textColor")) for p in read("deck")["desktop"]["pages"] for w in p["widgets"]}
+        if looks["a"][1]:
+            break
+        page.wait_for_timeout(100)
+    assert looks["a"] == looks["b"] == ("transparent", "#f5c451") and looks["c"] == (None, None), looks
+    assert tile("a").evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "oklab(0 0 0 / 0)", "color(srgb 0 0 0 / 0)")
     corner = page.locator(".desk-block .ed-se").bounding_box()
     x, y = (corner["x"] + corner["width"] / 2 - desk["x"]) / scale, (corner["y"] + corner["height"] / 2 - desk["y"]) / scale
     drag(x, y, x + 256, y + 64)
@@ -147,7 +159,7 @@ def check_selection(browser, base, read):
     page.keyboard.press("Control+z")
     expect(page.locator("[data-widget]")).to_have_count(5)
     tile("c").click()
-    tile("d").click(modifiers=["Shift"])
+    tile("d").click(modifiers=["Shift"], position={"x": 3, "y": 3})
     assert chosen() == "cde", "a ready-made page comes whole"
     tile("d").click(modifiers=["Shift"])
     assert chosen() == "c"

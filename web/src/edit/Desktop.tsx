@@ -1,4 +1,5 @@
 import { signal } from "@preact/signals";
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
@@ -329,7 +330,7 @@ export function DesktopStage({ page }: { page: Page }) {
 		e.stopPropagation();
 		if (e.button === 2) return;
 		e.preventDefault();
-		if (!edge && several(e)) {
+		if (several(e) && !(edge && whole)) {
 			const mine = page.widgets.filter((x) => x === w || (w.group && x.group === w.group)).map((x) => x.id);
 			return pick(page, taken().includes(w.id) ? taken().filter((id) => !mine.includes(id)) : [...taken(), w.id]);
 		}
@@ -668,7 +669,7 @@ export function shifted(page: Page, block: Widget[], dx: number, dy: number) {
 	return byId(block.map((b) => ({ ...b, x: b.x + to.x - all.x, y: b.y + to.y - all.y })));
 }
 
-export function SeveralPanel({ id }: { id: string }) {
+export function SeveralPanel({ id, children }: { id: string; children: ComponentChildren }) {
 	return (
 		<>
 			<header class="insp-head">
@@ -692,6 +693,7 @@ export function SeveralPanel({ id }: { id: string }) {
 					</button>
 				</div>
 			</div>
+			{children}
 		</>
 	);
 }

@@ -21,7 +21,7 @@ Widgets line up on a grid of 64 pixels, half a button of your screens. The setti
 
 ### Several widgets at once
 
-Drag over an empty area of the preview to select every widget the frame touches. Drag one of them to move them all, or pull a corner of the frame to resize them all. Shift or Ctrl and a click adds or removes a widget, and Ctrl+A takes them all. Duplicate, Delete and the arrow keys act on the whole selection.
+Drag over an empty area of the preview to select every widget the frame touches. Drag one of them to move them all, or pull a corner of the frame to resize them all. Shift or Ctrl and a click adds or removes a widget, and Ctrl+A takes them all. Duplicate, Delete and the arrow keys act on the whole selection. The panel on the right shows the appearance settings they have in common: a new background, text size or color goes to every selected widget at once.
 
 ### Ready-made pages
 
@@ -29,7 +29,7 @@ Drag over an empty area of the preview to select every widget the frame touches.
 
 ### Without a background
 
-In the Appearance of a widget, set Opacity to Transparent to keep only its content on the wallpaper. For lyrics, "Hide the source of the lyrics" removes the line that names the site they come from.
+In the Appearance of a widget, pick the checkered swatch of the background color, or set Opacity to Transparent, to keep only its content on the wallpaper. For lyrics, "Hide the source of the lyrics" removes the line that names the site they come from.
 
 ### With the assistant
 

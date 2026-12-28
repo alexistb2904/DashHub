@@ -63,6 +63,7 @@
   "desktop.select_help": "在空白处拖动可选择多个小组件。",
   "desktop.many": "已选择 {n} 个小组件",
   "desktop.many_help": "拖动其中一个可移动全部。拖动外框的一角可调整全部大小。按住 Shift 点击可添加或移除一个。",
+  "desktop.many_look": "此处的更改会应用到所有选中的小组件。显示的是你最后选中的那个小组件的值。",
   "desktop.many_deleted": "已删除 {n} 个小组件",
   "desktop.always_covered": "当窗口遮住某台显示器上的所有小组件时，DashHub 会停止绘制它们。",
   "desktop.always_monitor": "每台显示器单独休息。一台上有全屏应用时，其他显示器的小组件继续运行。",

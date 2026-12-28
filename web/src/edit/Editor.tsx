@@ -106,6 +106,8 @@ import {
 	blockOf,
 	pick,
 	picked,
+	patchPicked,
+	pickedTiles,
 	placeWidgets,
 	tilesOf,
 	undo,
@@ -731,6 +733,41 @@ function StackChildren({ page, stack }: { page: Page; stack: Widget }) {
 	);
 }
 
+/** The settings of a widget that are not about its place, in their order. */
+function fieldsOf(w: Widget, keys = false): Field[] {
+	return [
+		...(allWidgets().find((m) => m.type === w.type)?.fields ?? []),
+		...(w.type === "text" ? [] : [TEXT_SIZE]),
+		TEXT_FIT,
+		BACKGROUND,
+		...(keys ? [] : TILE_STYLE),
+		...(keys ? [] : INK),
+		...(["gallery", "video", "web", "html"].includes(w.type) || keys ? [] : BACKGROUND_PHOTO),
+	];
+}
+
+/** What the selected widgets can all look like, changed on every one of them. It shows the values of the last one taken. */
+function SharedLook({ page, last }: { page: Page; last: Widget }) {
+	const all = pickedTiles(page);
+	if (!all.length) return null;
+	const shown = all.find((w) => w === last || (last.children as Widget[] | undefined)?.includes(w)) ?? all[0];
+	const same = (f: Field) => JSON.stringify([f.key, f.kind, f.choices]);
+	const others = [...new Map(all.map((w) => [w.type, w])).values()].map((w) => new Set(fieldsOf(w).map(same)));
+	const fields = fieldsOf(shown).filter((f) => APPEARANCE.has(f.key) && !LIT.has(f.key) && others.every((had) => had.has(same(f))));
+	return (
+		<Section title={t("editor.appearance")}>
+			<span class="hint">{t("desktop.many_look")}</span>
+			<Fields key={shown.id} fields={fields} values={shown} onChange={patchPicked} />
+			{all.some((w) => OWN_STYLE.some((k) => w[k] !== undefined && w[k] !== "")) && (
+				<button type="button" class="btn small tile-style-reset" onClick={() => patchPicked(Object.fromEntries(OWN_STYLE.map((k) => [k, undefined])))}>
+					<Icon name="palette" size={14} />
+					{t("editor.style_reset")}
+				</button>
+			)}
+		</Section>
+	);
+}
+
 function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 	const [setup, setSetup] = useState(false);
 	const meta = allWidgets().find((m) => m.type === w.type);
@@ -744,13 +781,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 		desk = isDesktop(page);
 	const styled = keys && !["button", "slider", "dial"].includes(w.type) && levelOf(w.type) !== "static";
 	const all: Field[] = [
-		...(meta?.fields ?? []),
-		...(w.type === "text" ? [] : [TEXT_SIZE]),
-		TEXT_FIT,
-		BACKGROUND,
-		...(keys ? [] : TILE_STYLE),
-		...(keys ? [] : INK),
-		...(["gallery", "video", "web", "html"].includes(w.type) || keys ? [] : BACKGROUND_PHOTO),
+		...fieldsOf(w, keys),
 		...(styled
 			? [
 					{
@@ -1676,7 +1707,9 @@ export function Editor() {
 				) : isDial(widget) ? (
 					<DialPanel key={widget!.id} w={widget!} />
 				) : widget && picked.value.length ? (
-					<SeveralPanel id={widget.id} />
+					<SeveralPanel id={widget.id}>
+						<SharedLook page={page} last={widget} />
+					</SeveralPanel>
 				) : widget ? (
 					<WidgetPanel key={widget.id} page={page} w={widget} />
 				) : isDesktop(page) ? (

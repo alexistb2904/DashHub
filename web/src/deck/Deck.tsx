@@ -174,7 +174,8 @@ export function tileStyle(widget: Widget) {
 		...(plainColor(w.iconColor) ? { "--icon": w.iconColor } : {}),
 		...(scale !== 1 ? { "--ts": scale } : {}),
 		// A colour of its own often is an alert: it stays visible under a theme without tiles.
-		...(own >= 0 ? { "--tile-alpha": Math.min(1, own), ...(own === 0 ? { "--blur": "none" } : {}) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
+		...(own >= 0 ? { "--tile-alpha": Math.min(1, own) } : background ? { "--tile-alpha": "max(var(--glass), 0.3)" } : {}),
+		...(own === 0 || background === "transparent" ? { "--blur": "none" } : {}),
 		...(w.corners !== undefined && w.corners !== "" && Number(w.corners) >= 0 ? { "--r": `${Math.min(40, Number(w.corners))}px` } : {}),
 		...(clear ? { background: "none", backdropFilter: "none", WebkitBackdropFilter: "none" } : {}),
 	};

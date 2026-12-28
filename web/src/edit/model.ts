@@ -417,6 +417,14 @@ export function moveInStack(stackId: string, id: string, by: number) {
 	}, true);
 }
 
+/** The widgets a change of look reaches when several are selected: a stack passes it on to the ones it holds. */
+export const pickedTiles = (page: Page): Widget[] =>
+	page.widgets.filter((w) => picked.value.includes(w.id)).flatMap((w) => (w.type === "stack" ? ((w.children ?? []) as Widget[]) : [w]));
+
+export function patchPicked(patch: Record<string, unknown>) {
+	mutate((d) => pickedTiles(d.pages[pageIndex.value]).forEach((w) => Object.assign(w, structuredClone(patch))));
+}
+
 export function patchWidget(id: string, patch: Record<string, unknown>) {
 	mutate((d) => {
 		const w = findWidget(d, id);

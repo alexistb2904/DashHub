@@ -63,6 +63,7 @@
   "desktop.select_help": "Birkaç widget seçmek için boş bir alanda sürükle.",
   "desktop.many": "{n} widget seçildi",
   "desktop.many_help": "Hepsini taşımak için birini sürükle. Hepsini boyutlandırmak için çerçevenin bir köşesini çek. Shift ve tıklama birini ekler veya çıkarır.",
+  "desktop.many_look": "Buradaki bir değişiklik seçili tüm widget'lara uygulanır. Görünen değerler en son seçtiğin widget'ındır.",
   "desktop.many_deleted": "{n} widget silindi",
   "desktop.always_covered": "Pencerelerin bir monitördeki tüm widget'ları örttüğünde DashHub onları çizmeyi bırakır.",
   "desktop.always_monitor": "Her monitör kendi başına dinlenir. Birindeki tam ekran uygulama diğerlerindeki widget'ları durdurmaz.",

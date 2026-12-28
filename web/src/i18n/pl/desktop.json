@@ -63,6 +63,7 @@
   "desktop.select_help": "Przeciągnij po pustym miejscu, aby zaznaczyć kilka widżetów.",
   "desktop.many": "Zaznaczone widżety: {n}",
   "desktop.many_help": "Przeciągnij jeden, aby przesunąć wszystkie. Pociągnij za róg ramki, aby zmienić rozmiar wszystkich. Shift i kliknięcie dodaje lub usuwa jeden z zaznaczenia.",
+  "desktop.many_look": "Zmiana tutaj dotyczy wszystkich zaznaczonych widżetów. Widoczne wartości należą do ostatnio wybranego.",
   "desktop.many_deleted": "Usunięte widżety: {n}",
   "desktop.always_covered": "Gdy okna zasłaniają wszystkie widżety na monitorze, DashHub przestaje je rysować.",
   "desktop.always_monitor": "Każdy monitor odpoczywa osobno. Aplikacja pełnoekranowa na jednym nie zatrzymuje widżetów na pozostałych.",
