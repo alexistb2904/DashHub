@@ -9,8 +9,9 @@ UBUNTU = os_release('NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\nPRETTY_NAME="Ubun
 MINT = os_release("ID=linuxmint\nID_LIKE='ubuntu debian'\n")
 FEDORA = os_release("ID=fedora\nPRETTY_NAME=\"Fedora Linux 41\"\n")
 MANJARO = os_release("ID=manjaro\nID_LIKE=arch\n")
+VOID = os_release('ID="void"\n')
 SUSE = os_release('ID=opensuse-tumbleweed\nID_LIKE="opensuse suse"\n')
-assert [family(r) for r in (UBUNTU, MINT, FEDORA, MANJARO, SUSE)] == ["debian", "debian", "fedora", "arch", None]
+assert [family(r) for r in (UBUNTU, MINT, FEDORA, MANJARO, SUSE)] == ["debian", "debian", "fedora", "arch", "suse"]
 
 nothing = lambda name: None  # noqa: E731
 everything = lambda name: "/usr/bin/" + name  # noqa: E731
@@ -32,6 +33,10 @@ assert "focus" not in [m["id"] for m in r["missing"]] and "screen" not in [m["id
 assert "dialog" not in [m["id"] for m in r["missing"]]
 
 r = check(SUSE, GNOME_WAYLAND, nothing, uinput_ok=True)
+assert r["command"] == "sudo zypper install iputils pulseaudio-utils wl-clipboard xdg-utils zenity"
+assert r["script"] == "zypper --non-interactive install iputils pulseaudio-utils wl-clipboard xdg-utils zenity"
+
+r = check(VOID, GNOME_WAYLAND, nothing, uinput_ok=True)
 assert r["family"] is None and r["command"] == "" and not r["can_install"]
 assert all(m["package"] is None for m in r["missing"]) and r["missing"][0]["tool"] == "pactl"
 

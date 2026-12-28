@@ -10,13 +10,15 @@ from ..paths import BUNDLE, FROZEN
 
 RULES = BUNDLE / ("linux" if FROZEN else "packaging/linux") / "70-dashhub.rules"
 RULES_TARGET = "/etc/udev/rules.d/70-dashhub.rules"
-FAMILIES = {"debian": "debian", "ubuntu": "debian", "fedora": "fedora", "rhel": "fedora", "arch": "arch"}
+FAMILIES = {"debian": "debian", "ubuntu": "debian", "fedora": "fedora", "rhel": "fedora", "arch": "arch",
+            "suse": "suse", "opensuse": "suse"}
 INSTALL = {
     "debian": (["apt-get update -q || true", "DEBIAN_FRONTEND=noninteractive apt-get install -y {}"], "sudo apt install {}"),
     "fedora": (["dnf install -y {}"], "sudo dnf install {}"),
+    "suse": (["zypper --non-interactive install {}"], "sudo zypper install {}"),
     "arch": (["pacman -S --needed --noconfirm {}"], "sudo pacman -S --needed {}"),
 }
-# id, binaries (any one is enough), packages for debian / fedora / arch, when it matters
+# id, binaries (any one is enough), packages for debian / fedora and suse / arch, when it matters
 TOOLS = [
     ("audio", ["pactl"], ("pulseaudio-utils", "pulseaudio-utils", "libpulse"), "any"),
     ("clipboard", ["wl-copy"], ("wl-clipboard", "wl-clipboard", "wl-clipboard"), "wayland"),
@@ -61,7 +63,7 @@ def rule_lines():
 
 def check(release, env, which=shutil.which, uinput_ok=None):
     fam = family(release)
-    index = ("debian", "fedora", "arch").index(fam) if fam else None
+    index = {"debian": 0, "fedora": 1, "suse": 1, "arch": 2}.get(fam)
     missing = []
     for tid, bins, packages, when in TOOLS:
         if applies(when, env) and not any(which(b) for b in bins):
