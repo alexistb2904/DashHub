@@ -1,3 +1,4 @@
+import { parted } from "../deck/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { OldEngine } from "../core/engine";
@@ -2257,7 +2258,7 @@ export function Setup() {
 							: { id: uid(), name: t("editor.page_n", { n: 1 }), icon: "grid", cols: grid.cols, rows: gridRows(grid), widgets: [], target: "streamdeck" },
 					],
 				};
-				await api("PUT", "/api/admin/deck", { ...d, rev: null });
+				await api("PUT", "/api/admin/deck", { ...parted(d), rev: null });
 				deck.value = d;
 			}
 			const query = [mode === "deck" && "surface=streamdeck", !view.settings.onboarded && "tour=start"].filter(Boolean).join("&");

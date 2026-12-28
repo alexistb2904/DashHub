@@ -1,5 +1,7 @@
 import { computed } from "@preact/signals";
-import { plugins } from "../core/store";
+import { t } from "../core/i18n";
+import { allWidgets } from "../core/registry";
+import { actionMeta, plugins, type Widget } from "../core/store";
 
 const computerBrightness = computed(() => plugins.value.find((p) => p.id === "brightness" && p.enabled && p.category === "windows"));
 
@@ -40,3 +42,10 @@ export const actionLabels = computed(() => {
 	const actions = editorPlugins.value.flatMap((p) => p.actions.filter((a) => !a.hidden).map((a) => ({ id: a.id, label: a.label, extension: p.name })));
 	return new Map(qualifyLabels(actions, (a) => a.extension).map((a) => [a.id, a.label]));
 });
+
+/** What a widget is called in the editor. */
+export const nameOf = (w: Widget) =>
+	w.label ||
+	(w.type === "button" && (actionLabels.value.get(w.actions?.[0]?.do) ?? actionMeta.value.get(w.actions?.[0]?.do)?.label)) ||
+	allWidgets().find((m) => m.type === w.type)?.label ||
+	t("editor.extension_turned_off");

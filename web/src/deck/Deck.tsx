@@ -227,7 +227,7 @@ const WHY: Record<string, [string, string]> = {
 	update: ["hub.ext_update_on_server", "download"],
 };
 
-export function Tile({ w, box, machine }: { w: Widget; box?: Box; machine?: string }) {
+export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: string; at?: Record<string, string> }) {
 	const Component = widgetFor(w.type);
 	const shown = isShown(w);
 	const pid = plugin(w.type),
@@ -250,7 +250,7 @@ export function Tile({ w, box, machine }: { w: Widget; box?: Box; machine?: stri
 			data-id={w.id}
 			data-nofit={w.textFit === false ? "" : undefined}
 			inert={!shown}
-			style={{ ...place(box ?? w), ...tileStyle(w) }}>
+			style={{ ...(at ?? place(box ?? w)), ...tileStyle(w) }}>
 			{away?.kind === "server" && (
 				<span class="tile-from" title={why!}>
 					{t("hosting.short_server")}
@@ -582,7 +582,7 @@ function useFollow() {
 	}, [every]);
 }
 
-function SheetLayer() {
+export function SheetLayer() {
 	const current = sheet.value;
 	const last = useRef(current);
 	const box = useRef<HTMLDivElement>(null);

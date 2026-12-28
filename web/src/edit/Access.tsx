@@ -56,7 +56,7 @@ export function useAccess(every = 2000, enabled = true) {
  * shortcut: looks at every page of the deck being edited, not the ones this screen will show, and only at buttons and sliders. */
 function suggestedCan(): Can {
 	if (hosting.value === "server") return "view";
-	const pages = (deck.value?.pages ?? []).filter((p) => p.target !== "streamdeck");
+	const pages = (deck.value?.pages ?? []).filter((p) => !p.target);
 	return pages.some((p) => tilesOf(p).some((w) => w.actions?.length || w.hold?.length || w.control)) ? "control" : "view";
 }
 

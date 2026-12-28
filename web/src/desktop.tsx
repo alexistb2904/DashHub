@@ -1,0 +1,25 @@
+import "./core/legacy";
+import { render } from "preact";
+import "./styles/deck.css";
+import "./styles/desktop.css";
+import "./core/fit";
+import "./widgets/core";
+import "./widgets/Gallery";
+import "./widgets/Mixer";
+import "./widgets/OpenWindows";
+import "./widgets/Video";
+import "./widgets/Stack";
+import "./widgets/charts";
+import "./widgets/pc";
+import { openNewTabLinks } from "./core/server";
+import { connect, loadPlugins } from "./core/store";
+import { DesktopPage } from "./deck/DesktopPage";
+
+openNewTabLinks();
+const field = (e: Event) => (e.target as Element | null)?.closest?.("input, textarea, [contenteditable]");
+addEventListener("contextmenu", (e) => void (field(e) || e.preventDefault()));
+addEventListener("wheel", (e) => void (e.ctrlKey && e.preventDefault()), { passive: false });
+for (const type of ["dragover", "drop"]) addEventListener(type, (e) => e.preventDefault());
+await loadPlugins().catch(console.error);
+connect();
+render(<DesktopPage />, document.getElementById("app")!);

@@ -16032,3 +16032,113 @@ button.sm-key:active {
 		animation: none;
 	}
 }
+
+/* ---- Desktop */
+
+.desk-frame {
+	--bezel: min(8px * var(--round), 10px);
+	overflow: hidden;
+}
+
+.desk-screen {
+	position: relative;
+	overflow: hidden;
+	background-color: var(--well);
+	font-size: 15px;
+	transform-origin: 0 0;
+	user-select: none;
+}
+
+/* What is outside the work area belongs to the taskbar, the Dock or a panel. */
+.ed-desk {
+	position: absolute;
+	box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55);
+}
+
+.ed-desk > .ed-tile:hover {
+	box-shadow: 0 0 0 calc(1px / var(--k)) var(--text-2);
+}
+
+.ed-desk > .ed-tile.sel {
+	z-index: 4;
+	box-shadow: 0 0 0 calc(2px / var(--k)) var(--accent-hi);
+}
+
+.ed-desk > .ed-drop {
+	position: absolute;
+}
+
+.ed-desk > .ed-blank {
+	position: absolute;
+	inset: 0;
+	width: fit-content;
+	height: fit-content;
+	margin: auto;
+	padding: 0.7em 1.1em;
+	border-radius: calc(12px * var(--round));
+	background: var(--shell);
+	color: var(--text);
+	font-size: calc(14px / var(--k));
+}
+
+.desk-away {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.desk-options {
+	display: grid;
+	gap: 10px;
+	padding: 14px 16px;
+}
+
+.desk-options .hint + .sd-switch {
+	margin-top: 8px;
+}
+
+.desk-box {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+
+.desk-map {
+	position: relative;
+	width: 100%;
+	margin: 6px auto;
+}
+
+.desk-map button {
+	position: absolute;
+	display: grid;
+	place-content: center;
+	padding: 4px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: calc(6px * var(--round));
+	background: var(--field);
+	background-clip: padding-box;
+	color: var(--text-2);
+	font-size: 12px;
+	text-align: center;
+	transition: background 140ms var(--ease);
+}
+
+.desk-map button:hover:not(:disabled) {
+	background: var(--hover);
+}
+
+.desk-map button.on {
+	border-color: var(--accent-hi);
+	color: var(--text);
+}
+
+.desk-map span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.desk-map small {
+	color: var(--text-2);
+}

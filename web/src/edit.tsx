@@ -2,6 +2,7 @@ import "./core/legacy";
 // Before the store, which adds the theme's own sheet: under Vite's dev server the last one added wins.
 import "./styles/deck.css";
 import "./styles/edit.css";
+import "./styles/desk.css";
 import "./styles/direct.css";
 import { render } from "preact";
 import { editorColor, openNewTabLinks } from "./core/server";

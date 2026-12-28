@@ -1,0 +1,86 @@
+import { useEffect, useMemo, useRef } from "preact/hooks";
+import { KeyboardLayer } from "../core/keyboard";
+import { NumpadLayer } from "../core/numpad";
+import { api, askKeyboard, deck, desktopPage, toast, viewport } from "../core/store";
+import { fitted } from "./desktop";
+import { isShown, SheetLayer, Tile, useTheme } from "./Deck";
+
+type Rect = [number, number, number, number];
+const LAYERS = ".sheet.show, .kb, .toast.show";
+// A tile that hides fades out first.
+const SHRINK_MS = 350;
+
+let told = "";
+let shrink = 0;
+function tell(rects: Rect[]) {
+	const ratio = devicePixelRatio;
+	const post = (list: Rect[]) => {
+		const body = JSON.stringify({ page: desktopPage, rects: list, ratio });
+		if (body === told) return;
+		told = body;
+		// The next change says it again.
+		void api("POST", "/api/desktop/shape", JSON.parse(body)).catch(() => void (told = ""));
+	};
+	clearTimeout(shrink);
+	const now = new Set(rects.map(String));
+	const going = shown.filter((r) => !now.has(String(r)));
+	post([...rects, ...going]);
+	if (going.length)
+		shrink = window.setTimeout(() => {
+			shown = rects;
+			post(rects);
+		}, SHRINK_MS);
+	else shown = rects;
+}
+let shown: Rect[] = [];
+
+export function DesktopPage() {
+	const d = deck.value;
+	const [w, h] = viewport.value;
+	const saved = d?.desktop?.pages.find((p) => p.id === desktopPage);
+	const page = useMemo(() => saved && fitted(saved, w, h), [saved, w, h]);
+	const layers = useRef<HTMLDivElement>(null);
+	useTheme(d);
+
+	const tiles = (page?.widgets ?? []).filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
+	// Only these parts of the window exist for the mouse: everywhere else is the real desktop.
+	const measure = () => {
+		const open = [...(layers.current?.querySelectorAll<HTMLElement>(LAYERS) ?? [])];
+		tell([...tiles, ...open.map((el): Rect => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight])]);
+	};
+	const latest = useRef(measure);
+	latest.current = measure;
+	useEffect(() => {
+		if (d) measure();
+	}, [d && String(tiles), toast.value, devicePixelRatio]);
+	useEffect(() => {
+		let typing = false;
+		const watch = new MutationObserver(() => {
+			latest.current();
+			const asks = !!layers.current?.querySelector(".kb");
+			if (asks && !typing) askKeyboard();
+			typing = asks;
+		});
+		watch.observe(layers.current!, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+		const onFocus = (e: FocusEvent) => (e.target as Element).matches?.("input:not([type=range], [type=checkbox], [type=button]), textarea, [contenteditable]") && askKeyboard();
+		addEventListener("focusin", onFocus);
+		return () => {
+			watch.disconnect();
+			removeEventListener("focusin", onFocus);
+		};
+	}, []);
+
+	return (
+		<div class="desk">
+			{page?.widgets.map((x) => <Tile key={x.id} w={x} machine={page.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />)}
+			<div class="desk-layers" ref={layers}>
+				<SheetLayer />
+				<KeyboardLayer />
+				<NumpadLayer />
+				<div class={`toast${toast.value ? " show" : ""}`} role="status">
+					{toast.value}
+				</div>
+			</div>
+		</div>
+	);
+}

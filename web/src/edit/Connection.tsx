@@ -1,3 +1,4 @@
+import { joined } from "../deck/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../core/i18n";
@@ -156,7 +157,7 @@ function Previous() {
 		try {
 			const out = await api<{ deck: DeckConfig; rev: string }>("POST", "/api/admin/deck/backup");
 			deckRev.value = out.rev;
-			deck.value = out.deck;
+			deck.value = joined(out.deck);
 			pageIndex.value = 0;
 			selected.value = null;
 			saving.value = "saved";
@@ -191,7 +192,7 @@ function Reset() {
 			deckRev.value = restored.rev;
 			pageIndex.value = 0;
 			selected.value = null;
-			deck.value = restored.deck;
+			deck.value = joined(restored.deck);
 			saving.value = "saved";
 			setConfirm(false);
 			say(t("editor.default_layout_restored"));

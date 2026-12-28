@@ -6,7 +6,7 @@ import { Icon } from "../core/icons";
 import { lookIndex, lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
-import {
+import { askKeyboard,
 	actionMeta,
 	aimOf,
 	aimedId,
@@ -1134,6 +1134,10 @@ const bridge = (settings: string, theme: string, tile: string, up: string, now: 
       ${up}.postMessage({ dashhub: "swipe", x: x, y: y }, "*");
     }, { passive: true });
 
+    addEventListener("focusin", function (e) {
+      if (e.target.isContentEditable || (e.target.matches && e.target.matches("input,textarea"))) ${up}.postMessage({ dashhub: "typing" }, "*");
+    });
+
     ${up}.postMessage({ dashhub: "ready" }, "*");
   })();
 </script>`;
@@ -1567,6 +1571,7 @@ function CustomHtml({ w }: WidgetProps) {
 			// The load event waits for every image and script of the page, so the page asks for its values as soon as it can take them.
 			if (e.source === inner() && e.data?.dashhub === "ready") return greet.current();
 			if (e.source === inner() && e.data?.dashhub === "swipe") return swipeFrom(frame.current!, e.data.x, e.data.y);
+			if (e.source === inner() && e.data?.dashhub === "typing") return askKeyboard();
 			if (e.source === inner() && e.data?.dashhub === "save") return keepSaved(w.id, e.data.data);
 			if (e.source === inner() && !editing.value && soundAsked(w.id, e.data, !!w.soundWhere)) return;
 			if (e.source !== inner() || e.data?.dashhub !== "press" || editing.value || !pressable) return;

@@ -574,7 +574,7 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 					options={[
 						{ value: "next", label: t("editor.next_page"), icon: "chevron-right" },
 						{ value: "prev", label: t("editor.previous_page"), icon: "chevron-left" },
-						...(deck.value?.pages ?? []).map((p) => ({ value: p.id, label: p.name, icon: p.icon, group: t("editor.your_pages") })),
+						...(deck.value?.pages ?? []).filter((p) => p.target !== "desktop").map((p) => ({ value: p.id, label: p.name, icon: p.icon, group: t("editor.your_pages") })),
 					]}
 				/>
 			);

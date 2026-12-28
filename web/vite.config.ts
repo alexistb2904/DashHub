@@ -63,7 +63,7 @@ export default defineConfig({
   css: { postcss: { plugins: [oldColors] } },
   build: {
     target: "chrome95",
-    rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html") } },
+    rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), edit: resolve(import.meta.dirname, "edit.html"), setup: resolve(import.meta.dirname, "setup.html"), desktop: resolve(import.meta.dirname, "desktop.html") } },
   },
   server: { fs: { allow: [resolve(import.meta.dirname, "..")] }, proxy: Object.fromEntries(["/api", "/ext", "/p", "/icons", "/photos", "/sounds/", "/videos/", "^/(app|login|healthz|overlay|old-tablet(\\.apk)?|manifest\\.webmanifest)(\\?|$)", "/overlay/"].map((path) => [path, SERVER])) },
 });

@@ -35,7 +35,7 @@ import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { AccessAsks } from "./Access";
 import { Assistant } from "./Assistant";
 import { AutomationStudio, studioStart } from "./Automations";
-import { actionLabels } from "./catalog";
+import { actionLabels, nameOf } from "./catalog";
 import { PagesFromCatalogue } from "./Catalogue";
 import { openPalette, paletteKeys } from "./CommandPalette";
 import { Extensions, QuickSettings } from "./Extensions";
@@ -66,7 +66,9 @@ import {
 	findWidget,
 	fitAround,
 	fits,
+	isDesktop,
 	isDial,
+	isKeys,
 	keySized,
 	makeStack,
 	moveInStack,
@@ -106,6 +108,8 @@ import {
 import { Profiles } from "./Profiles";
 import { reopen as openDialog, Settings, settingsJump } from "./Settings";
 import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
+import { DesktopPanel, desktopOn, DesktopSetup, DesktopStage, hasDesktop, MonitorRow, openDesktop, PixelBox, useDesktop } from "./Desktop";
+import { inPixels, inside } from "../deck/desktop";
 import { viewOf } from "../deck/layout";
 import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./WhatsNew";
@@ -210,12 +214,6 @@ const EDGES: Record<string, [number, number, number, number]> = {
 };
 
 type Ghost = { id: string; x: number; y: number; w: number; h: number; ok: boolean; swap?: Widget };
-
-const nameOf = (w: Widget) =>
-	w.label ||
-	(w.type === "button" && (actionLabels.value.get(w.actions?.[0]?.do) ?? actionMeta.value.get(w.actions?.[0]?.do)?.label)) ||
-	allWidgets().find((m) => m.type === w.type)?.label ||
-	t("editor.extension_turned_off");
 
 /** Drags a page along the row or the column that lists them. `order` holds the place of each one in the deck, `scale` how much the preview is shrunk. */
 function sortPages(e: PointerEvent, el: HTMLElement, selector: string, from: number, order: number[], scale = 1) {
@@ -737,15 +735,17 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 		editedChild.value = stack ? w.id : null;
 		return () => void (editedChild.value = null);
 	}, [w.id, stack?.id]);
-	const styled = page.target && !["button", "slider", "dial"].includes(w.type) && levelOf(w.type) !== "static";
+	const keys = isKeys(page),
+		desk = isDesktop(page);
+	const styled = keys && !["button", "slider", "dial"].includes(w.type) && levelOf(w.type) !== "static";
 	const all: Field[] = [
 		...(meta?.fields ?? []),
 		...(w.type === "text" ? [] : [TEXT_SIZE]),
 		TEXT_FIT,
 		BACKGROUND,
-		...(page.target ? [] : TILE_STYLE),
-		...(page.target ? [] : INK),
-		...(["gallery", "video", "web", "html"].includes(w.type) || page.target ? [] : BACKGROUND_PHOTO),
+		...(keys ? [] : TILE_STYLE),
+		...(keys ? [] : INK),
+		...(["gallery", "video", "web", "html"].includes(w.type) || keys ? [] : BACKGROUND_PHOTO),
 		...(styled
 			? [
 					{
@@ -766,7 +766,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 	const shared = relayedOf(owner);
 	const offered = shared?.machines ?? [];
 	const machines =
-		page.target || isStack ? [] : shared ? always(machineOptions(offered)) : [...(page.machine || w.machine === "profile" ? [screenAim()] : []), ...always(machineOptions())];
+		keys || isStack ? [] : shared ? always(machineOptions(offered)) : [...(page.machine || w.machine === "profile" ? [screenAim()] : []), ...always(machineOptions())];
 	const pageAim = !page.machine ? t("editor.machine_screen_short") : machines.some((m) => m.value === page.machine) ? machineName(page.machine) : undefined;
 	// A relayed extension runs only on a PC that shares it (machineFor): the choice to follow the page says where that lands.
 	const follow: Option =
@@ -842,7 +842,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					<span>{nameOf(w)}</span>
 					{what !== nameOf(w) && <span class="lib-hint">{what}</span>}
 				</span>
-				{!stack && !page.target && !isStack && !isDial(w) && (
+				{!stack && !keys && !isStack && !isDial(w) && (
 					<button type="button" class="mini" title={t("editor.stack_make_hint")} aria-label={t("editor.stack_make")} onClick={() => makeStack(w.id)}>
 						<Icon name="layers" size={16} />
 					</button>
@@ -856,7 +856,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					<Icon name="trash" size={16} />
 				</button>
 			</header>
-			{page.target && levelOf(w.type) !== "full" && (
+			{keys && levelOf(w.type) !== "full" && (
 				<p class="hint sd-note">
 					<Icon name="info" size={16} />
 					<span>{noteOf(w.type)}</span>
@@ -947,7 +947,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 				<Fields fields={stack || page.target ? [SHOW_WHEN] : [SHOW_WHEN, translateField(GIVE_TO)]} values={w} onChange={(patch) => patchWidget(w.id, patch)} />
 				<span class="hint">{t(stack ? "editor.stack_child_condition" : "logic.when_its_hidden_on_the_hub")}</span>
 			</Section>
-			{!page.target && !isStack && (
+			{!keys && !isStack && (
 				<Section title={t("editor.conditional_appearance")} closed={!w.looks?.length}>
 					<Looks w={w} onChange={(patch) => patchWidget(w.id, patch)} />
 				</Section>
@@ -955,19 +955,23 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 			{!stack && (
 				<Section title={t("editor.size_and_position")} closed>
 					<span class="chips">
-						{SIZES.filter(([sw, sh]) => !page.target || (sw % 2 === 0 && sh % 2 === 0)).map(([sw, sh]) => (
-							<button type="button" key={`${sw}-${sh}`} class={`chip${w.w === sw && w.h === sh ? " on" : ""}`} onClick={() => tryBox({ w: sw, h: sh })}>
-								{units(sw)} × {units(sh)}
-							</button>
-						))}
+						{SIZES.filter(([sw, sh]) => !keys || (sw % 2 === 0 && sh % 2 === 0)).map(([sw, sh]) => {
+							const [bw, bh] = desk ? [inPixels(sw), inPixels(sh)] : [sw, sh];
+							const box = desk ? inside({ x: w.x, y: w.y, w: bw, h: bh }, page.monitor!.w, page.monitor!.h) : { w: bw, h: bh };
+							return (
+								<button type="button" key={`${sw}-${sh}`} class={`chip${w.w === bw && w.h === bh ? " on" : ""}`} onClick={() => tryBox(box)}>
+									{units(sw)} × {units(sh)}
+								</button>
+							);
+						})}
 					</span>
-					<div class="steppers">
+					{desk ? <PixelBox page={page} w={w} /> : <div class="steppers">
 						<Stepper label={t("editor.width")} value={w.w} min={stepOf(page)} max={page.cols * 2 - w.x} step={stepOf(page)} onChange={(v) => tryBox({ w: v })} />
 						<Stepper label={t("editor.height")} value={w.h} min={stepOf(page)} max={page.rows * 2 - w.y} step={stepOf(page)} onChange={(v) => tryBox({ h: v })} />
 						<Stepper label={t("editor.column")} value={w.x} min={0} max={page.cols * 2 - w.w} step={stepOf(page)} onChange={(v) => tryBox({ x: v })} />
 						<Stepper label={t("editor.row")} value={w.y} min={0} max={page.rows * 2 - w.h} step={stepOf(page)} onChange={(v) => tryBox({ y: v })} />
-					</div>
-					<span class="hint">{t("editor.the_unit_is_one_button_0")}</span>
+					</div>}
+					<span class="hint">{t(desk ? "desktop.size_help" : "editor.the_unit_is_one_button_0")}</span>
 				</Section>
 			)}
 		</>
@@ -1341,6 +1345,8 @@ function PageRow({ onCatalogue }: { onCatalogue: () => void }) {
 	);
 }
 
+const OPEN = { screens: openScreens, streamdeck: openStreamDeck, desktop: openDesktop };
+
 export function Editor() {
 	const [catalogueOpen, setCatalogueOpen] = useState(false);
 	const [panelWidths, setPanelWidths] = useState(readPanelWidths);
@@ -1426,7 +1432,9 @@ export function Editor() {
 			const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
 			if (step && page.widgets.includes(w)) {
 				e.preventDefault();
-				const box = { x: w.x + step[0] * stepOf(page), y: w.y + step[1] * stepOf(page), w: w.w, h: w.h };
+				const by = isDesktop(page) && e.altKey ? 1 : stepOf(page);
+				const moved = { x: w.x + step[0] * by, y: w.y + step[1] * by, w: w.w, h: w.h };
+				const box = isDesktop(page) ? inside(moved, page.monitor!.w, page.monitor!.h) : moved;
 				if (!isDial(w) && fits(page, box, w.id)) placeWidget(w.id, { x: box.x, y: box.y });
 			} else if (e.key === "Delete") removeWidget(w.id);
 			else if (e.key === "Escape") selected.value = null;
@@ -1463,11 +1471,13 @@ export function Editor() {
 	const tabsOf = (d?.pages ?? []).map((p, i) => ({ p, i })).filter(({ p }) => onSurface(p));
 	const here = d?.pages[Math.min(pageIndex.value, (d?.pages.length ?? 1) - 1)];
 	const keysOn = enabledPlugins.value.has("streamdeck");
+	useDesktop();
+	const deskOn = desktopOn();
 	useEffect(() => {
-		if (surface.value === "streamdeck" && !keysOn && plugins.value.length) openScreens();
+		if ((surface.value === "streamdeck" && !keysOn && plugins.value.length) || (surface.value === "desktop" && hasDesktop.value === false)) openScreens();
 		// An undo or an import can leave the editor on a page of the other surface.
-		else if (here && !onSurface(here) && (surface.value === "screens" || tabsOf.length)) (surface.value === "screens" ? openScreens : openStreamDeck)();
-	}, [here?.id, surface.value, tabsOf.length, keysOn]);
+		else if (here && !onSurface(here) && (surface.value === "screens" || tabsOf.length)) OPEN[surface.value]();
+	}, [here?.id, surface.value, tabsOf.length, keysOn, hasDesktop.value]);
 
 	const top = useRef<HTMLElement>(null);
 	const [narrow, setNarrow] = useState(false);
@@ -1493,7 +1503,7 @@ export function Editor() {
 	}, [!d, dialog.value === "automations"]);
 	// The bar's own size does not change when its content does, so these refit it too.
 	const where = !!linkInfo.value && (editingServer || (!!linkInfo.value.shown && linkInfo.value.edit));
-	useLayoutEffect(fit, [lang.value, where, linkInfo.value?.server, keysOn, hosting.value, saving.value]);
+	useLayoutEffect(fit, [lang.value, where, linkInfo.value?.server, keysOn, hasDesktop.value, hosting.value, saving.value]);
 
 	document.title = editingServer && linkInfo.value ? `${t("editor.dashhub_editor")} · ${linkInfo.value.server}` : t("editor.dashhub_editor");
 	if (!d && editingServer) {
@@ -1510,7 +1520,7 @@ export function Editor() {
 	if (!d) return <Boot text={t("editor.loading_your_setup")} />;
 	if (dialog.value === "automations") return <AutomationStudio onClose={() => (dialog.value = null)} />;
 	const page = pageOn(currentPage()!);
-	const setup = surface.value === "streamdeck" && !page.target;
+	const setup = surface.value !== "screens" && (!onSurface(page) || (surface.value === "desktop" && !deskOn));
 	const widget = setup ? undefined : (page.widgets.find((w) => w.id === selected.value) ?? findWidget(d, selected.value));
 	const status = { saved: t("editor.saved"), saving: t("editor.saving"), error: t("editor.not_saved") }[saving.value];
 	const { left, right } = panels.value;
@@ -1556,32 +1566,32 @@ export function Editor() {
 					</span>
 				)}
 				{linkInfo.value && (editingServer || (linkInfo.value.shown && linkInfo.value.edit)) && <EditingWhere />}
-				{keysOn && (
+				{(keysOn || hasDesktop.value) && (
 					<span class="segmented ed-surface" role="group" aria-label={t("streamdeck.surface")}>
-						<button
-							type="button"
-							class={surface.value === "screens" ? "on" : ""}
-							aria-pressed={surface.value === "screens"}
-							title={t("streamdeck.screens")}
-							onClick={() => {
-								selected.value = null;
-								openScreens();
-							}}>
-							<Icon name="devices" size={16} />
-							<span>{t("streamdeck.screens")}</span>
-						</button>
-						<button
-							type="button"
-							class={surface.value === "streamdeck" ? "on" : ""}
-							aria-pressed={surface.value === "streamdeck"}
-							title={t("streamdeck.title")}
-							onClick={() => {
-								selected.value = null;
-								openStreamDeck();
-							}}>
-							<Icon name="grid" size={16} />
-							<span>{t("streamdeck.title")}</span>
-						</button>
+						{(
+							[
+								["screens", "devices", "streamdeck.screens", true],
+								["desktop", "computer", "desktop.title", hasDesktop.value],
+								["streamdeck", "grid", "streamdeck.title", keysOn],
+							] as const
+						).map(
+							([id, icon, label, there]) =>
+								there && (
+									<button
+										type="button"
+										key={id}
+										class={surface.value === id ? "on" : ""}
+										aria-pressed={surface.value === id}
+										title={t(label)}
+										onClick={() => {
+											selected.value = null;
+											OPEN[id]();
+										}}>
+										<Icon name={icon} size={16} />
+										<span>{t(label)}</span>
+									</button>
+								)
+						)}
 					</span>
 				)}
 				<span class="ed-top-gap" />
@@ -1637,20 +1647,22 @@ export function Editor() {
 					<Icon name="panel-right" size={18} />
 				</button>
 			</header>
-			{!setup && <PageRow onCatalogue={() => setCatalogueOpen(true)} />}
+			{!setup && (isDesktop(page) ? <MonitorRow /> : <PageRow onCatalogue={() => setCatalogueOpen(true)} />)}
 			{catalogueOpen && <PagesFromCatalogue onClose={() => setCatalogueOpen(false)} />}
 
 			<Library />
 			{left && <PanelResize side="left" onResize={resizePanel} />}
-			{setup ? <DeckSetup /> : <Stage page={page} />}
+			{setup ? surface.value === "desktop" ? <DesktopSetup /> : <DeckSetup /> : isDesktop(page) ? <DesktopStage key={page.id} page={page} /> : <Stage page={page} />}
 
 			<aside class="ed-right" aria-label={t("editor.selection_settings")}>
 				{setup ? (
-					<p class="empty">{t("streamdeck.setup_first")}</p>
+					<p class="empty">{t(surface.value === "desktop" ? "desktop.setup_first" : "streamdeck.setup_first")}</p>
 				) : isDial(widget) ? (
 					<DialPanel key={widget!.id} w={widget!} />
 				) : widget ? (
 					<WidgetPanel key={widget.id} page={page} w={widget} />
+				) : isDesktop(page) ? (
+					<DesktopPanel page={page} />
 				) : (
 					<PagePanel page={page} />
 				)}
