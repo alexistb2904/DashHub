@@ -1,8 +1,11 @@
 import asyncio
+import colorsys
+import contextlib
 import json
 import math
 import re
 import socket
+import time
 
 import aiohttp
 from aiohttp import web
@@ -16,6 +19,15 @@ SETTLE = 2
 PAIR_EVERY = 3
 PAIR_TRIES = 100
 TIMEOUT = aiohttp.ClientTimeout(total=3)
+CLIP_TIMEOUT = aiohttp.ClientTimeout(total=10, sock_connect=3)
+# The bridge sends no heartbeat: a stream silent for that long is opened again, in case the PC slept or the link died.
+STREAM_TIMEOUT = aiohttp.ClientTimeout(total=None, sock_connect=3, sock_read=300)
+LIVE_EVERY = 60
+UNUSED = 150
+RETRY = 5
+PROBE_EVERY = 300
+KINDS = {"light", "grouped_light", "room", "zone", "device", "zigbee_connectivity", "scene"}
+LOST = ("disconnected", "connectivity_issue")
 UNAUTHORIZED = 1
 BAD = (aiohttp.ClientError, OSError, ValueError, LookupError, TypeError, AttributeError)
 MODES = [["toggle", "hue.toggle"], ["on", "hue.turn_on"], ["off", "hue.turn_off"]]
@@ -46,6 +58,44 @@ def xy(color):
     z = r * 0.000088 + g * 0.072310 + b * 0.986039
     total = x + y + z
     return [round(x / total, 4), round(y / total, 4)] if total else None
+
+
+def hue_sat(x, y):
+    if not y:
+        return 0, 0
+    x, z = x / y, (1 - x - y) / y
+    rgb = [max(0, c) for c in (
+        x * 1.656492 - 0.354851 - z * 0.255038,
+        -x * 0.707196 + 1.655397 + z * 0.036152,
+        x * 0.051713 - 0.121364 + z * 1.011530,
+    )]
+    top = max(rgb) or 1
+    return colorsys.rgb_to_hsv(*(12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in (c / top for c in rgb)))[:2]
+
+
+def number(resource):
+    """The id this light, room or scene has in API v1, which the saved widgets use."""
+    return (resource.get("id_v1") or resource["id"]).rpartition("/")[2]
+
+
+def title(resource):
+    return (resource.get("metadata") or {}).get("name") or ""
+
+
+def modern(body):
+    """An API v1 change, as API v2 wants it."""
+    out = {}
+    if "on" in body:
+        out["on"] = {"on": body["on"]}
+    if "bri" in body:
+        out["dimming"] = {"brightness": round(body["bri"] / 2.54, 2)}
+    if "xy" in body:
+        out["color"] = {"xy": dict(zip("xy", body["xy"]))}
+    if "ct" in body:
+        out["color_temperature"] = {"mirek": body["ct"]}
+    if "transitiontime" in body:
+        out["dynamics"] = {"duration": body["transitiontime"] * 100}
+    return out
 
 
 async def browse(net):
@@ -96,7 +146,9 @@ class Hue(Plugin):
 
     async def start(self):
         self.lights, self.groups = {}, {}
-        self.pairing = None
+        self.pairing = self.listener = self.unused = None
+        self.v2, self.known, self.late = None, {}, None
+        self.synced, self.probed, self.lock, self.opened = 0, 0, asyncio.Lock(), asyncio.Event()
         self.found, self.scanned = [], False
         try:
             self.saved = json.loads(self._token().read_text("utf-8"))
@@ -110,8 +162,12 @@ class Hue(Plugin):
     async def stop(self):
         if self.pairing:
             self.pairing.cancel()
+        self.saved = {}
+        self._drop()
 
     async def configure(self):
+        self._drop()
+        self.problem = "connecting"
         if not self.saved.get("username"):
             self._pair_again()
 
@@ -135,6 +191,12 @@ class Hue(Plugin):
         return web.json_response(items)
 
     async def scenes_route(self, _):
+        if not self.lights:
+            await self.poll()
+        if self.v2:
+            items = [{"value": number(s), "label": title(s) or number(s), "icon": "star",
+                      "group": title(self.known.get((s.get("group") or {}).get("rid")) or {})} for s in self._all("scene")]
+            return web.json_response(sorted(items, key=lambda i: (i["group"], i["label"])))
         try:
             scenes = await self._call("GET", "/scenes")
         except BAD:
@@ -166,10 +228,18 @@ class Hue(Plugin):
         cloud, local = await asyncio.gather(self._cloud(), self._mdns(await self._nets()))
         self.found, self.scanned = list(dict.fromkeys(cloud + local)), True
 
+    async def _ask(self, method, address, path, body=None):
+        """Recent bridges refuse plain HTTP, the round ones only speak that. A bridge signs its own certificate, so it isn't checked."""
+        try:
+            async with self.http.request(method, f"https://{address}{path}", json=body, timeout=TIMEOUT, ssl=False) as r:
+                return await r.json(content_type=None)
+        except (aiohttp.ClientError, OSError, ValueError):
+            async with self.http.request(method, f"http://{address}{path}", json=body, timeout=TIMEOUT) as r:
+                return await r.json(content_type=None)
+
     async def _probe(self, address):
         try:
-            async with self.http.get(f"http://{address}/api/config", timeout=TIMEOUT) as r:
-                info = await r.json(content_type=None)
+            info = await self._ask("GET", address, "/api/config")
             return {"id": str(info["bridgeid"]), "label": str(info.get("name") or ""), "detail": str(info.get("modelid") or "")}
         except BAD:
             return None
@@ -206,6 +276,7 @@ class Hue(Plugin):
         self.pairing = asyncio.create_task(self._pair())
 
     def _forget(self):
+        self._drop()
         self.saved = {}
         self._token().unlink(missing_ok=True)
         self._pair_again()
@@ -221,9 +292,7 @@ class Hue(Plugin):
             address = found[0]
         for _ in range(PAIR_TRIES):
             try:
-                async with self.http.post(f"http://{address}/api", timeout=TIMEOUT,
-                                          json={"devicetype": f"dashhub#{socket.gethostname()[:19]}"}) as r:
-                    answer = (await r.json(content_type=None))[0]
+                answer = (await self._ask("POST", address, "/api", {"devicetype": f"dashhub#{socket.gethostname()[:19]}"}))[0]
                 if "success" in answer:
                     self.saved = {"bridge": address, "username": answer["success"]["username"]}
                     self._token().write_text(json.dumps(self.saved), "utf-8")
@@ -235,6 +304,143 @@ class Hue(Plugin):
                 self.problem = "off"
             await asyncio.sleep(PAIR_EVERY)
         self.problem = "late"
+
+    # ---- API v2: the bridge sends each change as it happens ----
+
+    async def _speaks_v2(self):
+        try:
+            async with self.http.get(f"https://{self._address()}/clip/v2/resource", timeout=TIMEOUT, ssl=False) as r:
+                return r.status in (401, 403)
+        except BAD:
+            return False
+
+    async def _clip(self, method, path="", body=None):
+        try:
+            async with self.http.request(method, f"https://{self._address()}/clip/v2/resource{path}", json=body, timeout=CLIP_TIMEOUT,
+                                         headers={"hue-application-key": self.saved["username"]}, ssl=False) as r:
+                if r.status in (401, 403):
+                    # Another device may have taken the address of the bridge: its refusal says nothing about the key.
+                    if not await self._probe(self._address()):
+                        raise ConnectionError(self.t("hue.isnt_answering"))
+                    self._forget()
+                    raise ValueError(self.t("hue.press_the_button"))
+                # 207 means that some lights of the room didn't get it, not that the bridge refused.
+                if r.status >= 400:
+                    raise ValueError(self.t("hue.refused"))
+                return (await r.json(content_type=None))["data"]
+        except (aiohttp.ClientError, OSError) as e:
+            self.synced = 0
+            raise ConnectionError(self.t("hue.isnt_answering")) from e
+
+    def _all(self, *kinds):
+        return sorted((r for r in self.known.values() if r["type"] in kinds), key=title)
+
+    def _quiet(self):
+        if self.unused:
+            self.unused.cancel()
+        if self.listener:
+            self.listener.cancel()
+        self.unused = self.listener = None
+
+    def _drop(self):
+        self._quiet()
+        self.v2 = None
+
+    async def _sync(self):
+        async with self.lock:
+            if self.unused:
+                self.unused.cancel()
+            self.unused = asyncio.get_running_loop().call_later(UNUSED, self._quiet)
+            listening = self.listener and not self.listener.done()
+            if listening and time.monotonic() - self.synced < LIVE_EVERY / 2:
+                return
+            self.late = []
+            try:
+                if not listening:
+                    self.opened.clear()
+                    self.listener = asyncio.create_task(self._listen())
+                    # The stream first, or a change made between the reading and the stream would be missed.
+                    with contextlib.suppress(asyncio.TimeoutError):
+                        await asyncio.wait_for(self.opened.wait(), 3)
+                found = await self._clip("GET")
+                self.known = {r["id"]: r for r in found if r.get("type") in KINDS}
+                missed = self.late
+            finally:
+                self.late = None
+            self._apply(missed)
+            self.synced = time.monotonic()
+
+    async def _listen(self):
+        try:
+            async with self.http.get(f"https://{self._address()}/eventstream/clip/v2", timeout=STREAM_TIMEOUT, ssl=False, read_bufsize=2 ** 20,
+                                     headers={"hue-application-key": self.saved["username"], "Accept": "text/event-stream"}) as r:
+                r.raise_for_status()
+                self.opened.set()
+                async for line in r.content:
+                    if line.startswith(b"data:"):
+                        self._apply(json.loads(line[5:]))
+                        if self.problem == "ready":
+                            self.publish(self._state())
+        except BAD:
+            pass
+        self.opened.set()
+        await asyncio.sleep(RETRY)
+        self.refresh()
+
+    def _apply(self, events):
+        if self.late is not None:
+            self.late += events
+        for event in events:
+            for part in event.get("data") or []:
+                old = self.known.get(part["id"])
+                if event.get("type") == "delete":
+                    self.known.pop(part["id"], None)
+                elif old:
+                    self.known[part["id"]] = {**old, **{k: {**old[k], **v} if isinstance(v, dict) and isinstance(old.get(k), dict) else v
+                                                        for k, v in part.items()}}
+                elif event.get("type") == "add" and part.get("type") in KINDS:
+                    self.known[part["id"]] = part
+        self._rebuild()
+
+    def _rebuild(self):
+        """The lights and rooms in the shape of API v1, which the rest of the extension reads."""
+        lost = {r["owner"]["rid"] for r in self._all("zigbee_connectivity") if r.get("status") in LOST}
+        lights, owners = {}, {}
+        for r in self._all("light"):
+            owner = r["owner"]["rid"]
+            state = {"on": r["on"]["on"], "reachable": owner not in lost}
+            if r.get("dimming"):
+                state["bri"] = r["dimming"]["brightness"] * 2.54
+            if r.get("color"):
+                x, y = r["color"]["xy"]["x"], r["color"]["xy"]["y"]
+                hue, sat = hue_sat(x, y)
+                state.update(xy=[x, y], hue=hue * 65536, sat=sat * 254)
+            if r.get("color_temperature"):
+                state.update(ct=r["color_temperature"].get("mirek"), colormode="ct" if r["color_temperature"].get("mirek_valid") else "xy")
+            lights[number(r)] = {"name": title(r) or title(self.known.get(owner) or {}), "id": r["id"], "state": state}
+            owners[number(r)] = {r["id"], owner}
+        groups = {}
+        for r in self._all("room", "zone"):
+            inside = {c["rid"] for c in r.get("children") or []}
+            rid = next((s["rid"] for s in r.get("services") or [] if s["rtype"] == "grouped_light"), "")
+            groups[number(r)] = {"name": title(r), "id": rid, "lights": [k for k, ids in owners.items() if ids & inside],
+                                 "state": {"any_on": ((self.known.get(rid) or {}).get("on") or {}).get("on")}}
+        self.lights, self.groups = lights, groups
+
+    async def _put(self, path, body):
+        if not self.v2:
+            await self._call("PUT", path, body)
+            return
+        _, kind, n, _ = path.split("/")
+        rid = (self.lights if kind == "lights" else self.groups)[n]["id"]
+        body = modern(body)
+        reach = ((self.known.get(rid) or {}).get("color_temperature") or {}).get("mirek_schema")
+        if reach and "color_temperature" in body:
+            body["color_temperature"]["mirek"] = max(reach["mirek_minimum"], min(reach["mirek_maximum"], body["color_temperature"]["mirek"]))
+        await self._clip("PUT", f"/{'light' if kind == 'lights' else 'grouped_light'}/{rid}", body)
+        self._apply([{"type": "update", "data": [{"id": rid, **body}]}])
+
+    # ---- API v1, for the round bridges ----
 
     async def _call(self, method, path, body=None):
         if not self.saved.get("username"):
@@ -257,13 +463,20 @@ class Hue(Plugin):
         if not self.saved.get("username"):
             return self._state()
         try:
-            self.lights = await self._call("GET", "/lights")
-            groups = await self._call("GET", "/groups")
-            self.groups = {k: g for k, g in groups.items() if g.get("type") in ("Room", "Zone")}
+            if not self.v2 and (self.v2 is None or time.monotonic() - self.probed > PROBE_EVERY):
+                self.v2, self.probed = await self._speaks_v2(), time.monotonic()
+            if self.v2:
+                await self._sync()
+            else:
+                self.lights = await self._call("GET", "/lights")
+                groups = await self._call("GET", "/groups")
+                self.groups = {k: g for k, g in groups.items() if g.get("type") in ("Room", "Zone")}
             self.problem = "ready"
         except BAD:
             if self.saved.get("username"):
                 self.problem = "off"
+                self._drop()
+        self.interval = LIVE_EVERY if self.v2 else Hue.interval
         return self._state()
 
     def _state(self):
@@ -308,7 +521,8 @@ class Hue(Plugin):
             body["xy"] = point
         if kelvin is not None:
             body["ct"] = max(153, min(500, round(1e6 / kelvin)))
-        await self._call("PUT", f"/lights/{lamp}/state", body)
+        path, _ = self._target(f"light-{lamp}")
+        await self._put(path, body)
 
     # ---- Actions ----
 
@@ -332,13 +546,13 @@ class Hue(Plugin):
     async def light(self, light="", mode="toggle"):
         path, _ = self._target(light)
         on = mode == "on" or (mode == "toggle" and not self._state()["on"].get(light))
-        await self._call("PUT", path, {"on": on})
+        await self._put(path, {"on": on})
 
     @control("brightness", "hue.brightness", icon="sun", value="hue.brightness.{light}", tap="hue.light", fields=[LIGHT])
     async def brightness(self, value=0, light=""):
         path, _ = self._target(light)
         level = max(0.0, min(1.0, float(value or 0)))
-        await self._call("PUT", path, {"on": True, "bri": max(1, round(level * 254))} if level else {"on": False})
+        await self._put(path, {"on": True, "bri": max(1, round(level * 254))} if level else {"on": False})
 
     @action("set_brightness", "hue.brightness", icon="sun", fields=[
         LIGHT, field("percent", "hue.percent", kind="number", default=50),
@@ -354,7 +568,7 @@ class Hue(Plugin):
         point = xy(color)
         if point is None:
             raise ValueError(self.t("hue.pick_a_color"))
-        await self._call("PUT", path, {"on": True, "xy": point})
+        await self._put(path, {"on": True, "xy": point})
 
     @action("white", "hue.white_action", icon="sun", fields=[
         LIGHT, field("kelvin", "hue.kelvin", kind="number", default=2700, help="hue.kelvin_help"),
@@ -363,11 +577,19 @@ class Hue(Plugin):
         path, members = self._target(light)
         if not self._can(members, "ct"):
             raise ValueError(self.t("hue.no_white_temperature"))
-        await self._call("PUT", path, {"on": True, "ct": max(153, min(500, round(1e6 / max(float(kelvin or 2700), 1))))})
+        await self._put(path, {"on": True, "ct": max(153, min(500, round(1e6 / max(float(kelvin or 2700), 1))))})
 
     @action("scene", "hue.scene_action", icon="star", fields=[field("scene", "hue.scene", kind="remote", url="/p/hue/scenes")])
     async def scene(self, scene=""):
         if not re.fullmatch(r"[\w-]+", str(scene or "")):
             raise ValueError(self.t("hue.pick_a_scene"))
+        if self.v2 is None:
+            await self.poll()
+        if self.v2:
+            rid = next((s["id"] for s in self._all("scene") if number(s) == scene), None)
+            if not rid:
+                raise ValueError(self.t("hue.pick_a_scene"))
+            await self._clip("PUT", f"/scene/{rid}", {"recall": {"action": "active"}})
+            return
         found = await self._call("GET", f"/scenes/{scene}")
         await self._call("PUT", f"/groups/{found.get('group') or 0}/action", {"scene": scene})
