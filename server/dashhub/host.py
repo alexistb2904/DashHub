@@ -576,7 +576,7 @@ class Host:
                             "actions": [], "controls": [], "widgets": [], "presets": [], "script": None, "style": None,
                             "adds": {"widgets": 0, "presets": 0, "actions": 0, "controls": 0}})
         shared = sorted(f"/ext/_shared/{f.name}" for f in i18n.SHARED.parent.glob("*") if f.suffix in (".js", ".css"))
-        return {"plugins": out, "ops": OPS, "lang": i18n.current(), "languages": i18n.LANGUAGES, "keyboard": raw_settings()["keyboard"],
+        return {"plugins": out, "ops": OPS, "platform": sys.platform, "lang": i18n.current(), "languages": i18n.LANGUAGES, "keyboard": raw_settings()["keyboard"],
                 "time_format": raw_settings()["time_format"],
                 "strings": i18n.catalog(i18n.SHARED), "shared": shared}
 

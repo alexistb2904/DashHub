@@ -4,6 +4,8 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { restartAndOpen } from "../core/server";
 import { say } from "../core/store";
+import { rank } from "./search";
+import { count, Downloads, Tags } from "./Shelf";
 import { ThemeStore, themesWanted } from "./Themes";
 import { Modal } from "./ui";
 import { WidgetStore } from "./WidgetCode";
@@ -66,8 +68,6 @@ export function slugFrom(text: string) {
 	const fromLink = value.match(/\/extensions\/([a-z][a-z0-9_]{1,39})(?:[/?#]|$)/);
 	return fromLink ? fromLink[1] : value.toLowerCase();
 }
-
-const count = (n = 0) => n.toLocaleString(undefined, { notation: n >= 10000 ? "compact" : "standard" });
 
 export function Logo({ src, name, icon }: { src?: string | null; name: string; icon?: string }) {
 	const [broken, setBroken] = useState(false);
@@ -195,7 +195,11 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 
 	const needle = query.trim().toLowerCase();
 	const community = (list ?? []).filter((e) => !e.builtin);
-	const shown = community.filter((e) => !needle || `${e.title} ${e.slug} ${e.summary} ${e.author ?? ""} ${e.tags ?? ""}`.toLowerCase().includes(needle));
+	const shown = !needle
+		? community
+		: needle.includes("/")
+			? community.filter((e) => e.slug === slugFrom(query))
+			: rank(needle, community.map((e) => ({ name: e.title, text: `${e.title} ${e.slug} ${e.summary} ${e.author ?? ""} ${e.tags ?? ""}`, e }))).map((x) => x.e);
 	const busy = state === "loading" || state === "installing";
 
 	const chosen = info?.releases.find((r) => r.tag === tag);
@@ -248,7 +252,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 					</span>
 					<div class="ext-title">
 						<Heading>{t("editor.widget_store")}</Heading>
-						<p>{t("editor.widget_store_trust")}</p>
+						<p>{t("editor.widget_store_hint")}</p>
 					</div>
 					{shelfBar}
 				</header>
@@ -354,11 +358,9 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 										{e.author && <span class="mk-by">{t("editor.market_by", { name: e.author })}</span>}
 									</p>
 									{e.summary && <p class="mk-sum">{e.summary}</p>}
+									<Tags list={e.tags} />
 									<p class="mk-meta">
-										<span title={t(e.downloads === 1 ? "editor.market_download_one" : "editor.market_downloads", { n: count(e.downloads) })}>
-											<Icon name="download" size={14} />
-											{count(e.downloads)}
-										</span>
+										<Downloads n={e.downloads} />
 										{!!e.likes && (
 											<span>
 												<Icon name="heart" size={14} />

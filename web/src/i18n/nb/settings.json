@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Bruk denne CSS-en på skjermene mine",
   "settings.theme_options": "Valg for {name}",
   "settings.theme_store": "Butikk",
+  "settings.theme_store_search": "Søk etter temaer",
   "settings.theme_font_styles": "Stiler",
   "settings.theme_font_on_pc": "På denne PC-en",
   "settings.theme_font_missing": "{name} er ikke installert på denne PC-en.",

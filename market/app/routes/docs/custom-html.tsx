@@ -58,6 +58,12 @@ const TRANSLATIONS = `<script type="application/json" id="dashhub">
 }
 </script>`;
 
+const REQUIRES = `<script type="application/json" id="dashhub">
+{
+  "requires": ["obs"]
+}
+</script>`;
+
 const PERMISSIONS = `<script type="application/json" id="dashhub">
 {
   "permissions": ["webrtc"]
@@ -369,6 +375,12 @@ export default function CustomHtmlGuide() {
 			<h3 id="translations">{t("docs-custom-html.translations")}</h3>
 			<p>{rich("docs-custom-html.give_your_labels_in_other_languages", [<code key={0} />])}</p>
 			<DocCodeBlock language="HTML">{TRANSLATIONS}</DocCodeBlock>
+			<h3 id="requires">{t("docs-custom-html.requires")}</h3>
+			<p>{rich("docs-custom-html.list_the_extensions_your_widget", [<strong key={0} />])}</p>
+			<DocCodeBlock language="HTML">{REQUIRES}</DocCodeBlock>
+			<p>{rich("docs-custom-html.while_an_extension_is_off", [<strong key={0} />])}</p>
+			<p>{rich("docs-custom-html.if_your_page_only_makes_sense", [<code key={0} />, <code key={1} />, <code key={2} />, <code key={3} />])}</p>
+			<p>{rich("docs-custom-html.to_share_your_widget_you_can", [<code key={0} />, <code key={1} />])}</p>
 			<h3 id="permissions">{t("docs-custom-html.permissions")}</h3>
 			<p>{t("docs-custom-html.a_widget_that_someone_else_shared")}</p>
 			<DocCodeBlock language="HTML">{PERMISSIONS}</DocCodeBlock>

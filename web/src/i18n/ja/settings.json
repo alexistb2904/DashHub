@@ -233,6 +233,7 @@
   "settings.custom_css_use": "この CSS を画面で使う",
   "settings.theme_options": "{name} のオプション",
   "settings.theme_store": "ストア",
+  "settings.theme_store_search": "テーマを検索",
   "settings.theme_font_styles": "スタイル",
   "settings.theme_font_on_pc": "この PC のフォント",
   "settings.theme_font_missing": "{name} はこの PC にインストールされていません。",

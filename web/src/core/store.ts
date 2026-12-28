@@ -240,6 +240,7 @@ export const live = {
 	peek: () => state.peek(),
 };
 export const plugins = signal<PluginInfo[]>([]);
+export const hostPlatform = signal("");
 export const online = signal(false);
 export const banner = signal<Notif | null>(null);
 const queued: Notif[] = [];
@@ -638,6 +639,7 @@ export async function loadPlugins() {
 		plugins: PluginInfo[];
 		lang: string;
 		time_format?: typeof timeFormat.value;
+		platform?: string;
 		keyboard?: Layout;
 		access?: string;
 		display_failover?: string;
@@ -654,6 +656,7 @@ export async function loadPlugins() {
 	linkInfo.value = data.link ?? null;
 	document.documentElement.toggleAttribute("data-view-only", viewOnly);
 	setLanguage(data.lang, Object.assign({}, data.strings, ...data.plugins.map((p) => p.strings ?? {})));
+	hostPlatform.value = data.platform ?? "";
 	keyboardLayout.value = data.keyboard ?? "auto";
 	timeFormat.value = data.time_format ?? "auto";
 	await Promise.all((data.shared ?? []).map((url) => load(url, "Shared code")));

@@ -9,7 +9,7 @@ import { importSvgs, keepUploads, localSvg, purgeUploads } from "../../../server
 import { imageAllowed, rawImage } from "../../../server/markdown";
 import { forgetShares, freeShareSlug } from "../../../server/share-store";
 import { announceShareReview, later } from "../../../server/webhooks";
-import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
+import { KINDS, type Kind, MAX_CHANGES, MAX_DESCRIPTION, firstCode, kindOfCode, placeCode, previewOf, readChanges, readDescription, readShare } from "../../../server/shares";
 import { Icon } from "../../components/Icon";
 import { ImageField } from "../../components/ImageField";
 import { useRequired } from "../../components/required";
@@ -63,7 +63,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 		return redirect("/account");
 	}
 
-	const kind = share?.kind ?? kindOf(f.get("kind"));
+	const kind = share?.kind ?? kindOfCode(s("code")) ?? kindOf(f.get("kind"));
 	const errors: Errors = {};
 	const title = s("title");
 	const summary = s("summary").replace(/\s+/g, " ");
@@ -172,6 +172,8 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 	const [kind, setKind] = useState<Kind>(d.kind);
 	const [code, setCode] = useState(share?.code ?? "");
 	const [title, setTitle] = useState(share?.title ?? "");
+	const [summary, setSummary] = useState(share?.summary ?? "");
+	const [tags, setTags] = useState(share?.tags.join(", ") ?? "");
 	const field = (name: keyof Errors) => ({ name, "aria-invalid": !!e[name], "aria-describedby": e[name] ? `${name}-error` : `${name}-hint` });
 	const Err = ({ name }: { name: keyof Errors }) =>
 		e[name] ? (
@@ -181,10 +183,12 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 		) : null;
 	const paste = (text: string) => {
 		setCode(text);
-		if (title) return;
+		if (!share) setKind((now) => kindOfCode(text) ?? now);
 		try {
-			const name = JSON.parse(text)?.name;
-			if (typeof name === "string") setTitle(name.trim().slice(0, 60));
+			const given = JSON.parse(text);
+			if (!title && typeof given?.name === "string") setTitle(given.name.trim().slice(0, 60));
+			if (!summary && typeof given?.summary === "string") setSummary(given.summary.trim().slice(0, 200));
+			if (!tags && Array.isArray(given?.tags)) setTags(given.tags.filter((x: unknown) => typeof x === "string").slice(0, 8).join(", "));
 		} catch {}
 	};
 
@@ -262,7 +266,8 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 								{...field("summary")}
 								required
 								maxLength={200}
-								defaultValue={share?.summary}
+								value={summary}
+								onChange={(ev) => setSummary(ev.target.value)}
 								placeholder={kind === "theme" ? t("store.warm_dark_tones_with_rounded_corners") : t("store.a_mic_mute_key_that_turns")}
 							/>
 							<small id="summary-hint">{t("store.say_what_its_for_in_one")}</small>
@@ -273,7 +278,8 @@ export default function ShareEdit({ loaderData: d, actionData }: Route.Component
 							<input
 								type="text"
 								{...field("tags")}
-								defaultValue={share?.tags.join(", ")}
+								value={tags}
+								onChange={(ev) => setTags(ev.target.value)}
 								placeholder={kind === "theme" ? t("store.dark_minimal") : t("store.obs_streaming")}
 							/>
 							<small id="tags-hint">{t("store.comma_separated_they_help_search")}</small>

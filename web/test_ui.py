@@ -776,6 +776,39 @@ def check_shared_webrtc(page, base):
     print(f"shared HTML and WebRTC: constructors gone, added frame removed, nothing sent until the owner allows it ({proof})")
 
 
+def check_html_colours(page, base):
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    pages = [{"id": f"tint-{n}", "name": f"Tint {n}", "icon": "grid", "cols": 6, "rows": 2, "widgets": [
+        {"id": f"tint-{n}-{i}", "type": "html", "label": "Tint", "x": i * 2, "y": 0, "w": 2, "h": 2, "shared": True, "html": "<p>Tint</p>"} for i in range(3)]} for n in range(4)]
+    seen = {}
+
+    def themes():
+        found = [f.evaluate("() => window.dashhub?.theme?.text ? [dashhub.theme.mode, dashhub.theme.text, dashhub.theme.accent] : null") for f in page.frames[1:] if not f.child_frames]
+        return [t for t in found if t]
+
+    try:
+        for mode in ("dark", "light"):
+            assert page.request.put(f"{base}/api/admin/deck", data={**before, "profiles": [], "pages": pages, "theme": {**before["theme"], "mode": mode}}).ok
+            for _ in range(3):
+                open_loaded(page, f"{base}/")
+                page.wait_for_function("document.querySelectorAll('iframe.html-frame').length === 12", timeout=20000)
+                for _ in range(40):
+                    page.wait_for_timeout(250)
+                    seen[mode] = themes()
+                    if len(seen[mode]) == 12 and all(t == seen[mode][0] and t[0] == mode and t[1] != t[2] for t in seen[mode]):
+                        break
+                else:
+                    raise AssertionError(f"every page, shown or not, gets the colours of the deck in {mode} mode: {seen[mode]}")
+        assert seen["dark"][0][1] != seen["light"][0][1], seen
+    finally:
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+        open_loaded(page, f"{base}/")
+    print("HTML colours: right on the pages that aren't shown, in dark and light mode")
+
+
 def check_html_early_state(page, base):
     open_loaded(page, f"{base}/edit")
     page.wait_for_function("window.DashHub.deck.value?.pages")
@@ -812,6 +845,40 @@ SWIPE_WIDGETS = """() => {
   registerWidget("swipe-wide", list(30, "overflow-x:auto;touch-action:pan-x"));
   deck.value = { ...deck.value };
 }"""
+
+
+def check_html_cover(page, base):
+    open_loaded(page, f"{base}/edit")
+    page.wait_for_function("window.DashHub.deck.value?.pages")
+    before = page.evaluate("window.DashHub.deck.value")
+    before.pop("rev", None)
+    html = '<p id="out">wait</p><script>dashhub.on(function (s) { document.getElementById("out").textContent = String(s["media.cover"]).slice(0, 22) })</script>'
+    widget = {"id": "cover-551904", "type": "html", "label": "Cover", "x": 0, "y": 0, "w": 2, "h": 2, "shared": True, "html": html}
+    deck = lambda **more: {**before, "profiles": [], "pages": [{"id": "cover-page", "name": "Cover", "icon": "grid", "cols": 4, "rows": 2, "widgets": [{**widget, **more}]}]}
+    art = io.BytesIO()
+    Image.new("RGB", (900, 900), "#c03050").save(art, "PNG")
+    page.route("**/p/media/art*", lambda route: route.fulfill(status=404) if "Bare" in route.request.url else route.fulfill(content_type="image/png", body=art.getvalue()))
+    play = """(title) => { const { state, effect } = window.DashHub; window.song = title;
+      const put = () => { if (state.value.media?.title !== window.song) state.value = { ...state.value, media: { has: true, title: window.song, artist: "" } } };
+      window.held ? put() : (window.held = effect(put)) }"""
+    out = page.frame_locator(".tile[data-type='html'] iframe").frame_locator("iframe").locator("#out")
+    try:
+        assert page.request.put(f"{base}/api/admin/deck", data=deck()).ok
+        open_loaded(page, f"{base}/")
+        page.evaluate(play, "Song")
+        expect(out).to_have_text("data:image/jpeg;base64", timeout=10000)
+        page.evaluate(play, "Bare")
+        expect(out).to_have_text("undefined", timeout=10000)
+        assert page.request.put(f"{base}/api/admin/deck", data=deck(denied=["media.cover"])).ok
+        open_loaded(page, f"{base}/")
+        page.evaluate(play, "Song")
+        page.wait_for_timeout(500)
+        expect(out).to_have_text("undefined")
+    finally:
+        page.unroute("**/p/media/art*")
+        assert page.request.put(f"{base}/api/admin/deck", data=before).ok
+        open_loaded(page, f"{base}/")
+    print("shared HTML: the cover of the current track reaches the page, unless it has none or the owner holds it back")
 
 
 def check_page_swipe(browser, base):
@@ -922,7 +989,8 @@ def main():
                 note = lambda text: "due to access control checks" in text or "-884213.invalid" in text or errors.append(f"{page.url}: {text}")
                 page.on("pageerror", lambda e: note(str(e)))
                 # The server sees the games of this PC, and one without a cover is normal: the page shows its name instead.
-                page.on("console", lambda m: m.type == "error" and "/p/games/cover" not in (m.location or {}).get("url", "") and note(m.text))
+                # The cover check plays a track without a picture on purpose.
+                page.on("console", lambda m: m.type == "error" and not any(x in (m.location or {}).get("url", "") for x in ("/p/games/cover", "/p/media/art?t=Bare")) and note(m.text))
                 base = f"http://127.0.0.1:{port}"
 
                 page.goto(f"{base}/")
@@ -1142,7 +1210,9 @@ def main():
                 check_html_widget(page, base)
                 check_html_sound(page, base)
                 check_shared_webrtc(page, base)
+                check_html_colours(page, base)
                 check_html_early_state(page, base)
+                check_html_cover(page, base)
                 # Touches are sent through the DevTools protocol, which WebKit does not have.
                 if browser_name == "chromium":
                     check_page_swipe(page.context.browser, base)

@@ -8,6 +8,7 @@ import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
 import {
 	actionMeta,
+	aimOf,
 	aimedId,
 	ambient,
 	api,
@@ -27,13 +28,16 @@ import {
 	live as state,
 	textInk,
 	type Rule,
+	enabledPlugins,
+	hostPlatform,
+	plugins,
 } from "../core/store";
 import { keepPages, pagePlaying, pageVolume, playPage, stopPage } from "../core/sound";
 import { plainColor } from "../core/theme";
 import { swipeFrom } from "../deck/Deck";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
-import { readManifest, settingValues, sharedPaths } from "./htmlManifest";
+import { neededBy, readManifest, settingValues, sharedPaths, systemNames, systemsOf, wrongSystem } from "./htmlManifest";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";
 import { ringPlan } from "./ringPlan";
@@ -1152,15 +1156,18 @@ function asRgb(value: string) {
 }
 
 function palette(at?: Element | null) {
-	const probe = document.createElement("i");
-	probe.style.display = "none";
-	(at ?? document.body).append(probe);
-	const colours = THEME.map((name) => {
+	// One probe for each colour: on a page that isn't shown, Chromium can keep answering with the first colour of a reused one.
+	const probes = THEME.map((name) => {
+		const probe = document.createElement("i");
+		probe.style.display = "none";
 		probe.style.color = `var(${name}${FALLBACK[name] ? `, ${FALLBACK[name]}` : ""})`;
-		const value = getComputedStyle(probe).color;
-		return [name, /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value) ? value : ""];
-	}).filter(([, value]) => value);
-	probe.remove();
+		return probe;
+	});
+	(at ?? document.body).append(...probes);
+	const colours = probes
+		.map((probe, i) => [THEME[i], getComputedStyle(probe).color])
+		.filter(([, value]) => /^[a-z]+\([\d\s.,%/a-z-]*\)$/i.test(value));
+	probes.forEach((probe) => probe.remove());
 	const look = getComputedStyle(at ?? document.documentElement);
 	const ts = Math.min(3, Math.max(0.5, parseFloat(look.getPropertyValue("--ts")) || 1));
 	const out = colours.map(([name, value]) => `${name}:${value};`).join("") + `--ts:${ts};`;
@@ -1441,6 +1448,50 @@ effect(() => {
 	if (deck.value) keepPages(new Set(deck.value.pages.flatMap((p) => p.widgets.flatMap((w) => [w.id, ...((w.children as { id: string }[] | undefined) ?? []).map((c) => c.id)]))));
 });
 
+function HtmlTile(props: WidgetProps) {
+	const { w, data } = props;
+	const platform = ((data ?? state.value).system as { platform?: string } | undefined)?.platform ?? (aimOf(w.machine) ? undefined : hostPlatform.value);
+	const wrong = useMemo(() => wrongSystem(w, platform), [w.html, JSON.stringify(w.os), platform]);
+	const needs = useMemo(() => neededBy(w), [w.html, JSON.stringify(w.needs)]);
+	// The list of extensions arrives after the deck: an empty one says nothing yet.
+	const lacks = w.anyway || !plugins.value.length ? [] : needs.filter((id) => !enabledPlugins.value.has(id));
+	if (w.anyway || (!wrong && !lacks.length)) return <CustomHtml {...props} />;
+	return (
+		<div class="missing">
+			<Icon name={wrong ? "computer" : "puzzle"} size={22} />
+			<span>
+				{wrong
+					? t("hub.html_os_tile", { list: systemNames(systemsOf(w)) })
+					: t("hub.html_needs_tile", { list: lacks.map((id) => plugins.value.find((p) => p.id === id)?.name ?? id).join(", ") })}
+			</span>
+		</div>
+	);
+}
+
+// The picture of the current track, for a page that names `media.cover`. A frame without an origin can't load it from DashHub, so it gets a small copy.
+function useCover(wanted: boolean) {
+	const media = (state.value as any).media;
+	const url = wanted && media?.has && media.title ? `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}` : "";
+	const [cover, setCover] = useState<string>();
+	useEffect(() => {
+		if (!url) return setCover(undefined);
+		let left = false;
+		const img = new Image();
+		img.src = url;
+		img.decode()
+			.then(() => {
+				const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+				const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+				canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+				return canvas.toDataURL("image/jpeg", 0.85);
+			})
+			.catch(() => undefined)
+			.then((data) => !left && setCover(data));
+		return () => void (left = true);
+	}, [url]);
+	return cover;
+}
+
 function CustomHtml({ w }: WidgetProps) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	// Read once for the page itself: a new value there would reload it. Later colours (the accent follows the album cover) are sent to it.
@@ -1493,7 +1544,8 @@ function CustomHtml({ w }: WidgetProps) {
 	// Only the first settings are written in the page, so a new value reaches it as a message instead of a reload.
 	const first = useMemo(() => JSON.stringify(settings).replace(/</g, "\\u003c"), [code]);
 	const firstTile = useMemo(() => dressed.replace(/</g, "\\u003c"), [code]);
-	const values = Object.fromEntries(paths.map((p) => [p, resolve(state.value, p)]));
+	const cover = useCover(paths.includes("media.cover"));
+	const values = Object.fromEntries(paths.map((p) => [p, p === "media.cover" ? cover : resolve(state.value, p)]));
 	const json = JSON.stringify([values, settings, tile]);
 	const post = () => inner()?.postMessage({ dashhub: "state", state: values, settings, tile, now: clockNow() * 1000 }, "*");
 	useEffect(post, [json]);
@@ -1683,7 +1735,7 @@ registerWidget("gauge", Gauge);
 registerWidget("graph", Graph);
 registerWidget("text", Text);
 registerWidget("web", Web);
-registerWidget("html", CustomHtml);
+registerWidget("html", HtmlTile);
 registerWidget("system.stats", SystemStats);
 registerWidget("rings", Rings);
 

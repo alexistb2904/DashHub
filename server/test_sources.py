@@ -237,8 +237,8 @@ def make_client(rights):
                             redact=lambda key, value: None, hide_commands=lambda key, value: value)
     diary = SimpleNamespace(id="diary", builtin=False, private_state=True)
 
-    async def press(widget, gesture, only, pin=None):
-        ran.append(("press", widget["id"], gesture, only, devices.acting.get(), *([pin] if pin else [])))
+    async def press(widget, gesture, only, pin=None, value=None):
+        ran.append(("press", widget["id"], gesture, only, devices.acting.get(), *(x for x in (pin, value) if x is not None)))
         client.guarded = (devices.guard.get(), devices.asked.get())
         return {"client": [{"do": "flow.page", "page": "p2"}], "errors": []}
 
@@ -338,6 +338,8 @@ async def test_pc_answers():
     assert pc.pages_of(devices.SERVER_SCREEN) == "pc" and pc.pages_of("b:1.2.3.4") == "server"
     await pc.screen({"op": "press", "wid": "w1", "gesture": "tap", "only": 0, "pin": "0420"})
     assert pc.ran[-1][-1] == "0420", "a server screen's PIN code reaches the PC that checks it"
+    await pc.screen({"op": "press", "wid": "w1", "gesture": "tap", "only": 2, "value": -6})
+    assert pc.ran[-1] == ("press", "w1", "tap", 2, devices.SERVER_SCREEN, -6), "so does the value a page sends with its press"
     assert (await pc.screen({"op": "press", "wid": "nope"})) == {"missing": True}
     assert (await pc.screen({"op": "control", "wid": "w2", "body": {"value": 0.4}})) == {"errors": []}
     assert (await pc.screen({"op": "control", "wid": "w2", "body": {"value": 7}})) == {"errors": ["too loud"]}

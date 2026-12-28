@@ -5,6 +5,7 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
 import { accentOf, backdrop, deck, light, type Widget } from "../core/store";
+import { copyWidgetCode } from "./WidgetCode";
 import { customSheet } from "../core/theme";
 import { PageGrid, tileStyle } from "../deck/Deck";
 import { variableOptions } from "./Fields";
@@ -248,7 +249,7 @@ export function Preview({ w }: { w: Widget }) {
 	return (
 		<div class="code-preview deck-tint" data-light={light.value ? "" : undefined} style={{ aspectRatio: `${w.w} / ${w.h}`, "--accent-raw": accentOf(deck.value?.theme) }}>
 			<div class="tile" style={tileStyle(shown)}>
-				<Component w={shown} />
+				<Component w={{ ...shown, anyway: true }} />
 			</div>
 		</div>
 	);
@@ -493,10 +494,18 @@ export function CodeField({ id, label, value, values, set }: { id: string; label
 				onInput={(e) => set(e.currentTarget.value)}
 				onKeyDown={(e) => onKey(e, set)}
 			/>
-			<button type="button" class="btn code-open" onClick={() => setOpen(true)}>
-				<Icon name="fullscreen" size={14} />
-				{t("editor.code_open_editor")}
-			</button>
+			<span class="code-tools">
+				<button type="button" class="btn code-open" onClick={() => setOpen(true)}>
+					<Icon name="fullscreen" size={14} />
+					{t("editor.code_open_editor")}
+				</button>
+				{values.type === "html" && values.id && (
+					<button type="button" class="btn code-open" onClick={() => void copyWidgetCode(values.id, values.label || t("hub.custom_html"))}>
+						<Icon name="copy" size={14} />
+						{t("editor.widget_code_copy")}
+					</button>
+				)}
+			</span>
 			{open && <CodeModal label={label} value={value} values={values} set={set} onClose={() => setOpen(false)} />}
 		</>
 	);

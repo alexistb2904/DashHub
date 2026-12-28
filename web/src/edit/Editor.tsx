@@ -110,6 +110,7 @@ import { viewOf } from "../deck/layout";
 import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./WhatsNew";
 import { ThemeButton, ThemeEditor } from "./Themes";
+import { NeedsNotice } from "./Requirements";
 import { missingFields, WidgetSetup } from "./WidgetSetup";
 import { Looks } from "./Looks";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode, SharedNotice } from "./WidgetCode";
@@ -868,6 +869,7 @@ function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 				</p>
 			)}
 			<SharedNotice w={w} onChange={(patch) => patchWidget(w.id, patch)} />
+			<NeedsNotice w={w} machine={page.machine} onChange={(patch) => patchWidget(w.id, patch)} />
 			{cpuSetup && (
 				<div class="sd-note insp-cpu-source">
 					<Icon name="info" size={16} />

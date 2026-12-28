@@ -233,6 +233,7 @@
   "settings.custom_css_use": "내 화면에서 이 CSS 사용",
   "settings.theme_options": "{name} 옵션",
   "settings.theme_store": "스토어",
+  "settings.theme_store_search": "테마 검색",
   "settings.theme_font_styles": "스타일",
   "settings.theme_font_on_pc": "이 PC",
   "settings.theme_font_missing": "{name}이(가) 이 PC에 설치되어 있지 않아요.",

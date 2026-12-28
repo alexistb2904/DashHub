@@ -2,6 +2,7 @@ import asyncio
 import copy
 import json
 import math
+import re
 import shutil
 import tempfile
 import time
@@ -32,18 +33,29 @@ async def market_list(req):
     return web.json_response({"extensions": items}, headers={"Cache-Control": "no-store"})
 
 
-# Themes and widgets shared on the market: the list is kept 5 minutes, so browsing the store costs the market one request.
+# Themes and widgets shared on the market: each page of the list is kept 5 minutes, unless the owner asks for a fresh one.
 @routes.get("/api/admin/shares")
 async def share_list(req):
     kind = req.query.get("kind")
     if kind not in ("theme", "widget"):
         raise web.HTTPBadRequest()
+    query = {"kind": kind, "sort": "popular" if req.query.get("sort") == "popular" else "new"}
+    if q := req.query.get("q", "").strip()[:80]:
+        query["q"] = q
+    if re.fullmatch("[1-9][0-9]{0,5}", page := req.query.get("page", "")):
+        query["page"] = page
+    url = URL(f"{market.MARKET}/api/v1/shares")
+    if "fresh" in req.query:
+        cache = req.app.setdefault("market_cache", {})
+        for key in [k for k in cache if k.startswith(str(url))]:
+            del cache[key]
     try:
-        found = (await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares").with_query({"kind": kind, "sort": "popular"}), 300)).get("items")
+        answer = await _market_get(req.app, url.with_query(query), 300)
+        found, after = answer.get("items"), answer.get("next")
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, AttributeError):
         return web.json_response({"items": [], "offline": True}, headers={"Cache-Control": "no-store"})
     items = [i for i in found if isinstance(i, dict) and isinstance(i.get("slug"), str)] if isinstance(found, list) else []
-    return web.json_response({"items": items}, headers={"Cache-Control": "no-store"})
+    return web.json_response({"items": items, "next": after if type(after) is int else None}, headers={"Cache-Control": "no-store"})
 
 
 @routes.get("/api/admin/shares/{slug}")
@@ -51,10 +63,11 @@ async def share_get(req):
     slug = req.match_info["slug"]
     if not market.SHARE_SLUG.fullmatch(slug):
         raise web.HTTPNotFound()
-    # The details give the data and its revision together, the download is still asked so the market counts it.
+    # The details give the data and its revision together. The download is still asked so the market counts it, except for a preview.
     try:
         info = await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}"), 300)
-        await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}/download"), 300)
+        if "preview" not in req.query:
+            await _market_get(req.app, URL(f"{market.MARKET}/api/v1/shares/{slug}/download"), 300)
     except aiohttp.ClientResponseError as e:
         raise (web.HTTPNotFound() if e.status == 404 else web.HTTPBadGateway()) from None
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):

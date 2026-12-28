@@ -52,6 +52,7 @@ export function untrusted(raw: unknown, code = false): Item | null {
 		if (item.type === "html") {
 			for (const key of GESTURES) delete item[key];
 			item.shared = true;
+			item.anyway = true;
 		}
 	});
 	return widget;

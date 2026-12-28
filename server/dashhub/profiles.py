@@ -48,6 +48,12 @@ MESSAGES = {"flow.notify", "flow.pc_notify", "flow.desktop_message"}
 LONG_CODE = re.compile(r"(?=\S*\d)[\w+/=-]{16,}")
 ADDRESS = re.compile(r"://|\b\d{1,3}(?:\.\d{1,3}){3}\b")
 PATH_ROOT = re.compile(r'"path": "(\w+)\.')
+# The block a Custom HTML page declares its needs in, read the way web/src/widgets/htmlManifest.ts does.
+OPENER = re.compile(r"<script\b([^>]{0,300})>", re.I)
+CLOSER = re.compile(r"</script\s*>", re.I)
+MANIFEST_ID = re.compile(r"""(?:^|\s)id\s*=\s*(["']?)dashhub\1(?:\s|$)""", re.I)
+SYSTEMS = ("windows", "macos", "linux")
+EXTENSION = re.compile(r"[a-z][a-z0-9_]{1,39}")
 TIMER_REF = re.compile(r"\btimer\.(\w+)")
 # The actions that name a page, a profile, a sequence, an automation or a widget by its id.
 REFS = {"flow.page": "page", "flow.profile_on": "profile", "flow.profile_off": "profile", "flow.call": "sequence",
@@ -56,6 +62,41 @@ REFS = {"flow.page": "page", "flow.profile_on": "profile", "flow.profile_off": "
 
 def _plugin_of(do):
     return str(do or "").split(".")[0]
+
+
+def _html_manifest(widget):
+    code = widget.get("html")
+    if widget.get("type") == "html" and isinstance(code, str):
+        for m in OPENER.finditer(code):
+            if MANIFEST_ID.search(m[1]) and "application/json" in m[1].lower():
+                end = CLOSER.search(code, m.end())
+                try:
+                    data = json.loads(code[m.end():end.start()]) if end else None
+                except (ValueError, RecursionError):
+                    data = None
+                return data if isinstance(data, dict) else {}
+    return {}
+
+
+def declared_needs(widget):
+    lists = [v for v in (widget.get("needs"), _html_manifest(widget).get("requires")) if isinstance(v, list)]
+    return {i for ids in lists for i in ids if isinstance(i, str) and EXTENSION.fullmatch(i)}
+
+
+def declared_systems(widget):
+    for given in (widget.get("os"), _html_manifest(widget).get("os")):
+        if found := {s for s in SYSTEMS if isinstance(given, list) and s in given}:
+            return found
+    return set(SYSTEMS)
+
+
+def listing(widget):
+    code = _html_manifest(widget)
+    summary, tags = widget.get("summary") or code.get("summary"), widget.get("tags") or code.get("tags")
+    summary = " ".join(summary.split())[:200] if isinstance(summary, str) else ""
+    tags = tags.split(",") if isinstance(tags, str) else tags if isinstance(tags, list) else []
+    tags = list(dict.fromkeys(t.strip().lower()[:24] for t in tags if isinstance(t, str) and t.strip()))[:8]
+    return {**({"summary": summary} if summary else {}), **({"tags": tags} if tags else {})}
 
 
 def _widget_actions(widget):
@@ -297,6 +338,7 @@ def export(cfg, host, profile_id=None):
             if "." in widget.get("type", ""):
                 needs.add(_plugin_of(widget["type"]))
             needs.update(_plugin_of(control) for control in widget_controls(widget))
+            needs |= declared_needs(widget)
             for a in _widget_actions(widget):
                 needs.add(_plugin_of(a.get("do")))
                 _share_action(a, fields)
@@ -393,6 +435,7 @@ def preview(data, host):
             if "." in str(w.get("type", "")):
                 needs.add(_plugin_of(w["type"]))
             needs.update(_plugin_of(control) for control in widget_controls(w))
+            needs |= declared_needs(w)
     for where, what, actions in lists:
         for a in actions:
             needs.add(_plugin_of(a.get("do")))

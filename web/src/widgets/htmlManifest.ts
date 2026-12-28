@@ -5,11 +5,13 @@ import type { Action } from "../core/store";
 
 export type SettingType = "text" | "number" | "bool" | "select" | "color" | "path";
 export type HtmlSetting = { key: string; label: string; type: SettingType; default: unknown; min?: number; max?: number; step?: number; options?: [string, string][] };
-export type HtmlManifest = { actions: Action[]; settings: HtmlSetting[]; permissions: string[] };
+export type HtmlManifest = { actions: Action[]; settings: HtmlSetting[]; permissions: string[]; requires: string[]; os: System[]; summary: string; tags: string[] };
 
 const MAX_ACTIONS = 32;
 const MAX_SETTINGS = 24;
 const MAX_OPTIONS = 50;
+const MAX_NEEDS = 10;
+export const EXTENSION = /^[a-z][a-z0-9_]{1,39}$/;
 const KEY = /^[a-z][a-z0-9_]{0,31}$/i;
 const PATH = /^[a-z_][\w-]*(?:\.[\w%-]+)*$/i;
 const TYPES: SettingType[] = ["text", "number", "bool", "select", "color", "path"];
@@ -76,8 +78,15 @@ function fit(s: HtmlSetting, v: unknown, fallback = false): unknown {
 	}
 }
 
+export const SYSTEMS = { windows: "Windows", macos: "macOS", linux: "Linux" };
+export type System = keyof typeof SYSTEMS;
+const ALL = Object.keys(SYSTEMS) as System[];
+const listedSystems = (v: unknown) => (Array.isArray(v) ? ALL.filter((s) => v.includes(s)) : []);
+
+export const listedNeeds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && EXTENSION.test(x)))].slice(0, MAX_NEEDS) : []);
+
 export function readManifest(code: string): HtmlManifest {
-	const out: HtmlManifest = { actions: [], settings: [], permissions: [] };
+	const out: HtmlManifest = { actions: [], settings: [], permissions: [], requires: [], os: [], summary: "", tags: [] };
 	const block = manifestBlock(code);
 	let data: unknown;
 	try {
@@ -95,6 +104,10 @@ export function readManifest(code: string): HtmlManifest {
 			.slice(0, MAX_ACTIONS)
 			.map(({ off, review, note, ...a }: Action) => (typeof note === "string" && note.trim() ? { ...a, note: text(say(note), 200) } : a));
 	if (Array.isArray(data.permissions)) out.permissions = PERMISSIONS.filter((p) => data.permissions.includes(p));
+	out.requires = listedNeeds(data.requires);
+	out.os = listedSystems(data.os);
+	out.summary = (text(data.summary, 200) ?? "").trim();
+	out.tags = Array.isArray(data.tags) ? data.tags.filter((x: unknown): x is string => typeof x === "string").slice(0, 8) : [];
 	if (Array.isArray(data.settings)) {
 		const seen = new Set<string>();
 		for (const s of data.settings) {
@@ -131,6 +144,30 @@ export function sharedPaths(w: Record<string, unknown>) {
 	const held = new Set(strings(w.denied));
 	const all = [...listed, ...found];
 	return { shared: all.filter((p) => !held.has(p)), listed, found, denied: all.filter((p) => held.has(p)) };
+}
+
+/** The extensions the widget can't work without: those its code declares and those picked in its settings. */
+export const neededBy = (w: Record<string, unknown>) => [...new Set([...readManifest(typeof w.html === "string" ? w.html : "").requires, ...listedNeeds(w.needs)])];
+
+/** The systems it works on. What its settings say wins over its code, and naming none means all of them. */
+export function systemsOf(w: Record<string, unknown>) {
+	const picked = listedSystems(w.os);
+	const list = picked.length ? picked : readManifest(typeof w.html === "string" ? w.html : "").os;
+	return list.length ? list : ALL;
+}
+
+/** The system of the PC when the widget doesn't work on it. An unknown one rules nothing out. */
+export function wrongSystem(w: Record<string, unknown>, platform: unknown) {
+	const now: System | undefined = platform === "win32" ? "windows" : platform === "darwin" ? "macos" : platform === "linux" ? "linux" : undefined;
+	return now && !systemsOf(w).includes(now) ? now : undefined;
+}
+
+export const systemNames = (list: System[]) => list.map((s) => SYSTEMS[s]).join(", ");
+
+/** The extensions behind the variables it reads and the actions it runs. Only a hint: a page may read one without needing it. */
+export function usedBy(w: Record<string, unknown>) {
+	const actions = JSON.stringify([readManifest(typeof w.html === "string" ? w.html : "").actions, w.actions ?? []]);
+	return [...new Set([...sharedPaths(w).shared.map((p) => p.split(".")[0]), ...[...actions.matchAll(/"do":"([\w-]+)\./g)].map((m) => m[1])])];
 }
 
 // The owner's answer about a permission lasts only while the code still asks for it.

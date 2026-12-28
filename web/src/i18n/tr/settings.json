@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Bu CSS'i ekranlarımda kullan",
   "settings.theme_options": "{name} seçenekleri",
   "settings.theme_store": "Mağaza",
+  "settings.theme_store_search": "Tema ara",
   "settings.theme_font_styles": "Stiller",
   "settings.theme_font_on_pc": "Bu PC'de",
   "settings.theme_font_missing": "{name} bu PC'de yüklü değil.",

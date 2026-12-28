@@ -13,6 +13,7 @@ import { DevicesField } from "./DevicesField";
 import { GameEditField } from "./GameEditor";
 import { GameLibrariesField } from "./GameLibraries";
 import { HtmlActions, HtmlPaths, HtmlSettings } from "./HtmlWidget";
+import { HtmlListing, HtmlNeeds, HtmlSystems } from "./Requirements";
 import { InstallsField } from "./InstallsField";
 import { ManagerField } from "./ManagerField";
 import { AmbientField } from "./AmbientField";
@@ -469,6 +470,9 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 	}
 	if (f.kind === "htmlsettings") return <HtmlSettings field={f} values={values} onChange={onChange} />;
 	if (f.kind === "htmlpaths") return <HtmlPaths field={f} values={values} onChange={onChange} />;
+	if (f.kind === "htmlneeds") return <HtmlNeeds field={f} values={values} onChange={onChange} />;
+	if (f.kind === "htmlos") return <HtmlSystems field={f} values={values} onChange={onChange} />;
+	if (f.kind === "htmllisting") return <HtmlListing field={f} values={values} onChange={onChange} />;
 	if (f.kind === "htmlactions") return <HtmlActions field={f} values={values} onChange={onChange} />;
 	if (f.kind === "buttons") return <ButtonsField field={f} value={Array.isArray(value) ? value : []} set={set} />;
 	if (f.kind === "rules") {

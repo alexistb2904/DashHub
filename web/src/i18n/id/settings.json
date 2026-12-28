@@ -233,6 +233,7 @@
   "settings.custom_css_use": "Pakai CSS ini di layar saya",
   "settings.theme_options": "Opsi untuk {name}",
   "settings.theme_store": "Toko",
+  "settings.theme_store_search": "Cari tema",
   "settings.theme_font_styles": "Gaya",
   "settings.theme_font_on_pc": "Di PC ini",
   "settings.theme_font_missing": "{name} tidak terpasang di PC ini.",
