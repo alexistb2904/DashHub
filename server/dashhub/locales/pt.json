@@ -1237,5 +1237,8 @@
   "core.assistant_sign_in_refused": "Você não permitiu que o DashHub usasse sua conta do ChatGPT.",
   "core.assistant_signed_in": "Você entrou com o ChatGPT",
   "core.assistant_too_long": "A IA deu passos demais sem terminar. Peça algo menor ou diga para ela continuar.",
-  "core.assistant_unreadable": "A IA enviou uma resposta que o DashHub não conseguiu ler. Tente de novo ou escolha outro modelo."
+  "core.assistant_unreadable": "A IA enviou uma resposta que o DashHub não conseguiu ler. Tente de novo ou escolha outro modelo.",
+  "core.desktop_help": "Mostra seus widgets na área de trabalho deste computador, sobre o papel de parede e atrás das janelas. Enquanto está desativada, o DashHub não mexe na área de trabalho.",
+  "core.desktop_setup_help": "Você a organiza no editor: escolha Área de trabalho no topo, ao lado de Telas.",
+  "core.desktop_kw": "área de trabalho widgets papel de parede monitor"
 }

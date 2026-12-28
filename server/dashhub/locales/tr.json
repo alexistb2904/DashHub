@@ -1237,5 +1237,8 @@
   "core.assistant_sign_in_refused": "DashHub'ın ChatGPT hesabını kullanmasına izin vermedin.",
   "core.assistant_signed_in": "ChatGPT ile oturum açtın",
   "core.assistant_too_long": "Yapay zekâ çok fazla adım attı ama işi bitiremedi. Daha küçük bir şey iste veya devam etmesini söyle.",
-  "core.assistant_unreadable": "Yapay zekâ, DashHub'ın okuyamadığı bir yanıt gönderdi. Tekrar dene veya başka bir model seç."
+  "core.assistant_unreadable": "Yapay zekâ, DashHub'ın okuyamadığı bir yanıt gönderdi. Tekrar dene veya başka bir model seç.",
+  "core.desktop_help": "Widget'larını bu bilgisayarın masaüstünde, duvar kağıdının üstünde ve pencerelerinin arkasında gösterir. Kapalıyken DashHub masaüstüne hiç dokunmaz.",
+  "core.desktop_setup_help": "Düzenleyicide ayarlarsın: üstte, Ekranlar'ın yanındaki Masaüstü'nü seç.",
+  "core.desktop_kw": "masaüstü widget duvar kağıdı monitör"
 }

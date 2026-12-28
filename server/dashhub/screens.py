@@ -3,6 +3,7 @@ import time
 
 STALE = 600
 TOTALS = ("any_asleep", "all_asleep")
+DESKTOP = "desktop:"
 
 
 def _slug(text):
@@ -49,5 +50,6 @@ def publish(host, seen):
             key, n = f"{base}_{n}", n + 1
         taken.add(key)
         out[key] = entry
-    asleep = [e["asleep"] for e in out.values()]
+    # The widgets on the desktop never sleep: they would keep "every screen is asleep" from ever being true.
+    asleep = [entry["asleep"] for device, (_, entry, _) in seen.items() if not device.startswith(DESKTOP)]
     host.set_state("screens", {**out, "any_asleep": any(asleep), "all_asleep": bool(asleep) and all(asleep)})

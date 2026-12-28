@@ -4,9 +4,9 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from .. import deck, devices, i18n, videos
+from .. import deck, i18n, videos
 from ..usage import EDITORS
-from .base import NO_CACHE, _host
+from .base import NO_CACHE, _device, _host
 
 routes = web.RouteTableDef()
 
@@ -18,7 +18,7 @@ async def status(_):
 
 def _remote(req):
     """Whether this screen shows pages another machine holds: a video can't go through the link, it carries small messages."""
-    host, device = _host(req), devices.for_ip(req.app, req.remote)
+    host, device = _host(req), _device(req)
     hub = getattr(host, "hub", None)
     if hub is not None and not urlsplit(req.headers.get("Referer", "")).path.startswith(EDITORS) and hub.source_of(device):
         return True

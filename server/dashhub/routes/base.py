@@ -25,7 +25,7 @@ from ..paths import offered, raw_settings
 from ..apps import installed_apps
 
 LOCAL = {"127.0.0.1", "::1"}
-PC_ONLY = {"/edit", "/setup", "/app"}
+PC_ONLY = {"/edit", "/setup", "/app", "/desktop"}
 READ_ONLY = {"GET", "HEAD"}
 ROLES = ("none", "view", "control")
 RESTART = "restart"
@@ -570,8 +570,14 @@ def _host(req) -> Host:
     return req.app["host"]
 
 
+def _device(req):
+    if req.remote in LOCAL and urlsplit(req.headers.get("Referer", "")).path == "/desktop" and not req.app["settings"].get("_server"):
+        return devices.DESKTOP
+    return devices.for_ip(req.app, req.remote)
+
+
 def _widget(req):
-    widget = deck.find(_host(req).deck_for(devices.for_ip(req.app, req.remote)), req.match_info["wid"])
+    widget = deck.find(_host(req).deck_for(_device(req)), req.match_info["wid"])
     if not widget:
         raise web.HTTPNotFound()
     return widget

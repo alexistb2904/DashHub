@@ -54,6 +54,8 @@ class Usage:
     def refresh(self):
         self.timer = None
         cfg, plugins = self.host.deck, self.host.plugins
+        if "desktop" in cfg and not ("desktop" in plugins and self.host.enabled(plugins["desktop"])):
+            cfg = {k: v for k, v in cfg.items() if k != "desktop"}
         mirror = getattr(self.host, "mirror", None)
         theirs = mirror.server_deck if mirror and mirror.server_deck and any(mirror.client.config["permissions"].get(r) for r in ("status", "extensions")) else {"pages": []}
         enabled = [p for p in plugins.values() if self.host.enabled(p)]
@@ -103,7 +105,7 @@ class Usage:
             words = WORD.findall(json.dumps(node, ensure_ascii=False))
             return any(w == pid or w.partition("_")[0] == pid for w in words)
         cfg = self.host.deck
-        return {"tiles": sum(uses(w) for page in cfg.get("pages") or [] for w in page.get("widgets") or []),
+        return {"tiles": sum(uses(w) for page in tiles.pages(cfg) for w in page.get("widgets") or []),
                 "automations": sum(uses(a) for a in cfg.get("automations") or []),
                 "sequences": sum(uses(s) for s in cfg.get("sequences") or [])}
 

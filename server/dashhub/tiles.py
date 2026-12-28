@@ -11,7 +11,14 @@ def of(page):
                 yield from (child for child in widget["children"] if isinstance(child, dict))
 
 
+def pages(cfg):
+    """Every page of a deck, the ones of the computer's own desktop included. cfg["pages"] alone is what screens may show."""
+    cfg = cfg if isinstance(cfg, dict) else {}
+    for kept in (cfg, cfg.get("desktop")):
+        found = kept.get("pages") if isinstance(kept, dict) else None
+        yield from found if isinstance(found, list) else ()
+
+
 def every(cfg):
-    pages = cfg.get("pages") if isinstance(cfg, dict) else None
-    for page in pages if isinstance(pages, list) else ():
+    for page in pages(cfg):
         yield from of(page)

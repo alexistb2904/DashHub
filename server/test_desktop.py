@@ -1,0 +1,128 @@
+import asyncio
+import copy
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+HERE = Path(__file__).resolve().parent
+os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
+sys.path.insert(0, str(HERE))
+
+from dashhub import deck, desktop, devices, profiles, screens, starters, tiles  # noqa: E402
+from dashhub.host import Host  # noqa: E402
+from dashhub.link_client import LinkClient  # noqa: E402
+from dashhub.routes import base  # noqa: E402
+from dashhub.web import _screen_deck, make_app  # noqa: E402
+
+LEFT, RIGHT = {"id": "path-1", "name": "LG", "w": 1920, "h": 1032}, {"id": "path-2", "name": "Dell", "w": 2560, "h": 1392}
+KEYS = {"id": "sd", "name": "Keys", "target": "streamdeck", "cols": 5, "rows": 3, "widgets": [{"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2}]}
+CFG = {"pages": [{"id": "home", "widgets": []}, KEYS], "streamdeck": {"model": "mk2", "cols": 5, "rows": 3},
+       "desktop": {"pages": [
+           {"id": "left", "name": "LG", "monitor": LEFT, "widgets": [
+               {"id": "clock", "type": "clock", "x": 40, "y": 41, "w": 250, "h": 131, "hours": "24"},
+               {"id": "pile", "type": "stack", "x": 300, "y": 40, "w": 200, "h": 200, "children": [{"id": "kid", "type": "button", "x": 3, "actions": [{"do": "test.run"}]}]},
+               {"id": "odd", "type": "button", "x": -5, "y": "no", "w": 1, "h": 10 ** 9}, {"id": "knob", "type": "dial"}, "nonsense"]},
+           {"id": "right", "monitor": RIGHT, "widgets": [{"id": "cpu", "type": "gauge", "x": 0, "y": 0, "w": 100, "h": 100, "path": "system.cpu"}]},
+           {"id": "home", "monitor": {"id": "path-3"}, "widgets": []}, {"id": "lost", "widgets": []}, None]}}
+
+# Saving and loading
+cfg = deck.clean(copy.deepcopy(CFG))
+assert [p["id"] for p in cfg["pages"]] == ["home", "sd"] and cfg["pages"][1]["target"] == "streamdeck", "Stream Deck pages stay as they were"
+assert "desktop" not in deck.clean({"pages": [{"id": "a", "widgets": []}, copy.deepcopy(KEYS)]}), "a deck without a desktop gets none"
+pages = cfg["desktop"]["pages"]
+assert [p["id"] for p in pages[:2]] == ["left", "right"] and len(pages) == 3 and pages[2]["id"] != "home", "a page needs its monitor and an id of its own"
+clock, pile, odd = pages[0]["widgets"]
+assert (clock["x"], clock["y"], clock["w"], clock["h"]) == (40, 41, 250, 131) and "hours" not in clock, "places are free, and the old formats are updated here too"
+assert "x" not in pile["children"][0] and (odd["x"], odd["y"], odd["w"], odd["h"]) == (0, 0, 24, 32000)
+deck.save(cfg)
+assert deck.load() == cfg and deck.clean(copy.deepcopy(cfg)) == cfg, "saved and loaded without a change"
+assert {"clock", "kid", "k"} <= {w["id"] for w in tiles.every(cfg)} and deck.find(cfg, "kid")
+old = json.loads(json.dumps(cfg))
+assert [p["id"] for p in old["pages"] if p.get("target") != "streamdeck"] == ["home"], "an older DashHub finds no page to show"
+assert starters.restore(cfg, {"pages": [{"id": "new", "widgets": []}], "profiles": []})["desktop"] == cfg["desktop"], "starting the pages over keeps the desktop"
+
+# Monitors
+def there(*monitors):
+    return [{"id": m["id"], "name": m["name"], "primary": n == 0, "area": (n * 3000, 0, m["w"], m["h"] + 48), "work": (n * 3000, 0, m["w"], m["h"]), "scale": 1,
+             "wallpaper": {"path": None, "position": "fill", "color": "#000000"}} for n, m in enumerate(monitors)]
+
+links = {}
+assert desktop.match(pages, there(LEFT, RIGHT), links) == {"path-1": "left", "path-2": "right"}
+assert desktop.match(pages, there(RIGHT), links) == {"path-2": "right"}, "a monitor that is gone gives its page to no other"
+assert desktop.match(pages, there(RIGHT, LEFT), links) == {"path-1": "left", "path-2": "right"}, "and gets it back"
+docked = {**LEFT, "id": "path-9"}
+assert desktop.match(pages, there(docked, RIGHT), links)["path-9"] == "left", "the same monitor on another port keeps its widgets"
+assert desktop.match(pages, there(docked, RIGHT), links)["path-9"] == "left", "every time"
+assert desktop.match(pages, there(docked, LEFT), links) == {"path-1": "left"}, "until the first one is back"
+twin = {**RIGHT, "id": "path-8"}
+seen = {}
+assert "path-8" not in desktop.match(pages, there(RIGHT, twin), seen) and desktop.match(pages, there(twin), seen) == {}, "the twin of a monitor never takes its widgets"
+
+# What leaves this PC
+app = make_app({"disabled": [], "opted": [], "casts": [], "clients": [{"ip": "10.0.0.5", "can": "control"}], "others": "none", "port": 47600, "pc_ip": "10.0.0.2", "language": "en", "time_format": "auto", "_local": ()}, managed=True)
+host = app["host"]
+host.deck = cfg
+req = SimpleNamespace(app=app, remote="10.0.0.5", headers={}, query={}, cookies={})
+for role in ("view", "control"):
+    sent = _screen_deck(cfg, role, req)
+    assert "desktop" not in sent and '"clock"' not in json.dumps(sent), "a screen never gets the desktop"
+assert _screen_deck(cfg, "admin", req)["desktop"] == cfg["desktop"]
+assert [p["id"] for p in profiles.export(cfg, host)["pages"]] == ["home", "sd"], "an export leaves the desktop out"
+shared = LinkClient.pages(SimpleNamespace(page_want=True, config={"permissions": {"pages": True}}, host=host, server_lang="en"))
+assert "desktop" not in shared["deck"] and '"clock"' not in json.dumps(shared["deck"]), "a server that shows this PC's pages does not get them either"
+
+# Who a desktop window is
+mine = SimpleNamespace(app=app, remote="127.0.0.1", headers={"Referer": "http://127.0.0.1:47600/desktop?page=left"})
+assert base._device(mine) == devices.DESKTOP and base._device(SimpleNamespace(app=app, remote="127.0.0.1", headers={})) is None
+assert base._device(SimpleNamespace(app=app, remote="10.0.0.5", headers=mine.headers)) == "b:10.0.0.5", "another machine cannot pass for it"
+host.mirror = SimpleNamespace(on=True, deck={"pages": []}, serves=lambda device: device is None, me="pc:1", shows=lambda p: False)
+assert host.deck_for(None) == {"pages": []} and host.deck_for(devices.DESKTOP) is cfg, "it shows this PC's pages even when its screens show a server's"
+host.mirror = None
+entry = {"page": "", "page_name": "", "profile": "", "profile_name": "", "asleep": False, "hidden": False}
+screens.report(host, app["screens_seen"], screens.DESKTOP + "left", "desktop LG", entry)
+screens.report(host, app["screens_seen"], "b:10.0.0.5", "Tablet", {**entry, "asleep": True})
+assert host.state["screens"]["desktop_lg"] == entry and host.state["screens"]["all_asleep"] is True, "a desktop window never keeps the screens awake"
+assert make_app({**app["settings"]}, managed=False)["desktop"] is None, "no desktop without the desktop app"
+
+
+async def windows():
+    events, here = [], [there(LEFT, RIGHT)]
+
+    async def monitors():
+        return here[0]
+
+    base._managed_event = lambda event, **details: events.append((event, details))
+    desktop.system = lambda: SimpleNamespace(monitors=monitors, problem=lambda: None)
+    mine = host.desktop
+    await mine.start()
+    assert not events, "nothing opens before the server answers"
+    mine.open()
+    assert [(w["id"], w["x"], w["w"], w["url"]) for w in events.pop()[1]["windows"]] == [
+        ("left", 0, 1920, "http://127.0.0.1:47600/desktop?page=left"), ("right", 3000, 2560, "http://127.0.0.1:47600/desktop?page=right")]
+    mine.push()
+    assert not events, "the app hears of a change only"
+    here[0] = there(RIGHT)
+    await mine.refresh()
+    assert [w["id"] for w in events.pop()[1]["windows"]] == ["right"]
+    here[0] = there(RIGHT, LEFT)
+    await mine.refresh()
+    assert {w["id"] for w in events.pop()[1]["windows"]} == {"left", "right"}
+    emptied = copy.deepcopy(cfg)
+    emptied["desktop"]["pages"][1]["widgets"] = []
+    host.set_deck(emptied)
+    assert [w["id"] for w in events.pop()[1]["windows"]] == ["left"], "a monitor with no widget costs no window"
+    host.settings["port"] = 47601
+    mine.open()
+    assert ":47601/" in events.pop()[1]["windows"][0]["url"], "the windows follow the server to its new port"
+    mine.told("failed layer_shell")
+    assert mine.snapshot()["problem"] == "layer_shell"
+    mine.told("ok")
+    assert mine.snapshot()["problem"] is None and [m["page"] for m in mine.snapshot()["monitors"]] == ["right", "left"]
+    mine.stop()
+    assert events.pop() == ("desktop", {"windows": []}), "off closes every window"
+
+asyncio.run(windows())
+print("ok")

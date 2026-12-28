@@ -177,6 +177,7 @@ def clean(cfg):
                 _stack(widget)
         _layouts(page)
     _streamdeck(cfg)
+    _desktop(cfg)
     _profiles(cfg)
     if "defaultProfile" in cfg and cfg["defaultProfile"] not in [p["id"] for p in cfg["profiles"]]:
         cfg.pop("defaultProfile")
@@ -213,10 +214,9 @@ def clean(cfg):
 def migrate_clocks(cfg):
     if cfg.get("clocks_follow"):
         return
-    for page in cfg["pages"]:
-        for widget in tiles.of(page):
-            if widget.get("type") in ("clock", "worldclock") and widget.get("hours") == "24":
-                del widget["hours"]
+    for widget in tiles.every(cfg):
+        if widget.get("type") in ("clock", "worldclock") and widget.get("hours") == "24":
+            del widget["hours"]
     cfg["clocks_follow"] = True
 
 
@@ -266,7 +266,7 @@ def _games(node, name=None, paths=True):
 def migrate_games(cfg):
     """The library widgets, the actions that start and stop a game and the readings about the game being played moved
     from "steam" to "games". Friends stay with Steam."""
-    for key in ("pages", "sequences", "automations", "profiles"):
+    for key in ("pages", "desktop", "sequences", "automations", "profiles"):
         _games(cfg.get(key))
     # An API's path is a path in its own answer, not a reading.
     _games(cfg.get("apis"), paths=False)
@@ -292,7 +292,7 @@ def migrate_http(cfg):
             for value in node.values():
                 visit(value)
 
-    visit([cfg.get(k) for k in ("pages", "sequences", "automations")])
+    visit([cfg.get(k) for k in ("pages", "desktop", "sequences", "automations")])
     if not found:
         return
     taken = {a.get("name"): a for a in apis if isinstance(a, dict)}
@@ -331,7 +331,7 @@ def migrate_http(cfg):
         return f"api.{name}.{path}" if part == "value" and path else f"api.{name}"
 
     if renamed:
-        for key in ("pages", "sequences", "automations", "apis"):
+        for key in ("pages", "desktop", "sequences", "automations", "apis"):
             if key in cfg:
                 cfg[key] = json.loads(HTTP_REF.sub(swap, json.dumps(cfg[key], ensure_ascii=False)))
 
@@ -487,6 +487,39 @@ def _streamdeck(cfg):
         page["widgets"] = [w for w in page["widgets"] if w.get("type") != "dial"]
         for cell in range(dials):
             page["widgets"].append({"id": new_id(), "mode": "follow", **knobs.get(cell, {}), "type": "dial", "x": cell * 2, "y": rows * 2 + 1, "w": 2, "h": 1})
+
+
+DESKTOP_PAGES, DESKTOP_SIDE, DESKTOP_LEAST = 24, 32000, 24
+
+
+def _desktop(cfg):
+    """The pages of the computer's own desktop, one per monitor. They are kept away from cfg["pages"], so no screen, no linked
+    machine and no older DashHub ever takes one for a page of its own. Places are in CSS pixels of the monitor's work area."""
+    raw = cfg.pop("desktop", None)
+    pages, taken = [], {p["id"] for p in cfg["pages"]}
+    for page in raw["pages"] if isinstance(raw, dict) and isinstance(raw.get("pages"), list) else ():
+        monitor = page.get("monitor") if isinstance(page, dict) else None
+        if not isinstance(monitor, dict) or not isinstance(monitor.get("id"), str) or not monitor["id"]:
+            continue
+        pid = page.get("id") if isinstance(page.get("id"), str) and page["id"] not in taken else new_id()
+        taken.add(pid)
+        kept = {"id": pid, "name": str(page.get("name") or monitor.get("name") or "")[:120], "icon": str(page.get("icon") or "computer")[:200],
+                "monitor": {"id": monitor["id"][:400], "name": str(monitor.get("name") or "")[:120],
+                            "w": _whole(monitor.get("w"), 100, DESKTOP_SIDE, 1920), "h": _whole(monitor.get("h"), 100, DESKTOP_SIDE, 1080)},
+                "widgets": []}
+        if isinstance(page.get("image"), str) and photos.IMAGE.fullmatch(page["image"]):
+            kept["image"] = page["image"]
+        for widget in page["widgets"] if isinstance(page.get("widgets"), list) else ():
+            if not isinstance(widget, dict) or widget.get("type") == "dial":
+                continue
+            _widget(widget)
+            if widget.get("type") == tiles.STACK:
+                _stack(widget)
+            widget.update({k: _whole(widget.get(k), 0, DESKTOP_SIDE, 0) for k in "xy"}, **{k: _whole(widget.get(k), DESKTOP_LEAST, DESKTOP_SIDE, 184) for k in "wh"})
+            kept["widgets"].append(widget)
+        pages.append(kept)
+    if pages:
+        cfg["desktop"] = {"pages": pages[:DESKTOP_PAGES]}
 
 
 def _widget(widget):
@@ -646,8 +679,7 @@ def with_others(cfg, wid, slider):
     slider = {k: v for k, v in slider.items() if k != "skip"}
     if slider.get("target") != "others":
         return slider
-    pages = cfg.get("pages") if isinstance(cfg, dict) else None
-    for page in pages if isinstance(pages, list) else ():
+    for page in tiles.pages(cfg):
         mates = list(tiles.of(page))
         me = next((w for w in mates if w.get("id") == wid), None)
         if me is None:

@@ -1237,5 +1237,8 @@
   "core.assistant_sign_in_refused": "Du hast DashHub nicht erlaubt, dein ChatGPT-Konto zu nutzen.",
   "core.assistant_signed_in": "Du bist mit ChatGPT angemeldet",
   "core.assistant_too_long": "Die KI hat zu viele Schritte gebraucht, ohne fertig zu werden. Bitte um etwas Kleineres oder sag ihr, dass sie weitermachen soll.",
-  "core.assistant_unreadable": "Die KI hat eine Antwort gesendet, die DashHub nicht lesen konnte. Versuch es noch einmal oder wähle ein anderes Modell."
+  "core.assistant_unreadable": "Die KI hat eine Antwort gesendet, die DashHub nicht lesen konnte. Versuch es noch einmal oder wähle ein anderes Modell.",
+  "core.desktop_help": "Zeigt deine Widgets auf dem Desktop dieses Computers, über dem Hintergrundbild und hinter deinen Fenstern. Solange die Erweiterung aus ist, rührt DashHub den Desktop nicht an.",
+  "core.desktop_setup_help": "Du richtest ihn im Editor ein: Wähle oben Desktop, neben Bildschirme.",
+  "core.desktop_kw": "Desktop Widgets Hintergrundbild Monitor"
 }

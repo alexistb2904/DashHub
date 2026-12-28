@@ -1237,5 +1237,8 @@
   "core.assistant_sign_in_refused": "Je hebt DashHub geen toestemming gegeven om je ChatGPT-account te gebruiken.",
   "core.assistant_signed_in": "Je bent ingelogd met ChatGPT",
   "core.assistant_too_long": "De AI heeft te veel stappen gezet zonder klaar te zijn. Vraag om iets kleiners of laat de AI verdergaan.",
-  "core.assistant_unreadable": "De AI stuurde een antwoord dat DashHub niet kon lezen. Probeer het opnieuw of kies een ander model."
+  "core.assistant_unreadable": "De AI stuurde een antwoord dat DashHub niet kon lezen. Probeer het opnieuw of kies een ander model.",
+  "core.desktop_help": "Toont je widgets op het bureaublad van deze computer, boven de achtergrond en achter je vensters. Zolang dit uit staat, komt DashHub niet aan het bureaublad.",
+  "core.desktop_setup_help": "Je deelt het in de editor in: kies bovenaan Bureaublad, naast Schermen.",
+  "core.desktop_kw": "bureaublad widgets achtergrond monitor"
 }

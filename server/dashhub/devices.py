@@ -40,6 +40,8 @@ SCREEN = re.compile(r"[cab]:[\w.:%-]{1,80}")
 # What acts on a linked PC for a screen of the server that shows this PC's pages: it counts as a screen kept on them.
 # No address or name of a real screen holds an underscore, so none can pass for it.
 SERVER_SCREEN = "b:_server"
+# The widgets on this computer's own desktop. They come from its own address, yet always show this PC's pages.
+DESKTOP = "b:_desktop"
 MAX = 120
 SIDES = ("p", "l")
 MAX_SOURCES = 8

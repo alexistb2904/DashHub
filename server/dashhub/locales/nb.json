@@ -1237,5 +1237,8 @@
   "core.assistant_sign_in_refused": "Du lot ikke DashHub bruke ChatGPT-kontoen din.",
   "core.assistant_signed_in": "Du er logget på med ChatGPT",
   "core.assistant_too_long": "AI-en brukte for mange trinn uten å bli ferdig. Be om noe mindre, eller be den fortsette.",
-  "core.assistant_unreadable": "AI-en sendte et svar DashHub ikke kunne lese. Prøv igjen, eller velg en annen modell."
+  "core.assistant_unreadable": "AI-en sendte et svar DashHub ikke kunne lese. Prøv igjen, eller velg en annen modell.",
+  "core.desktop_help": "Viser widgetene dine på skrivebordet til denne datamaskinen, over bakgrunnsbildet og bak vinduene. Når den er av, rører DashHub ikke skrivebordet.",
+  "core.desktop_setup_help": "Du setter det opp i redigeringen: velg Skrivebord øverst, ved siden av Skjermer.",
+  "core.desktop_kw": "skrivebord widgeter bakgrunnsbilde skjerm"
 }

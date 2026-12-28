@@ -84,6 +84,7 @@ class Host:
         self.opted = set(settings.get("opted", []))
         self.notify_sink = None
         self.managed = False
+        self.desktop = None  # the widgets on this computer's desktop, only when the desktop app runs this server
         self.http = None
         self.taps = OrderedDict()
         self.chimes = set()
@@ -116,7 +117,8 @@ class Host:
         for folder in folders:
             file = folder / "plugin.py"
             if folder.parent == PLUGINS and (SERVER and folder.name in SESSION_ONLY or
-                                               folder.name == "hwinfo" and sys.platform != "win32"):
+                                               folder.name == "hwinfo" and sys.platform != "win32" or
+                                               folder.name == "desktop" and self.desktop is None):
                 continue
             if folder.name.startswith(("_", ".")) or not file.exists() or any(p.folder and p.folder.name == folder.name for p in self.plugins.values()):
                 continue
@@ -730,7 +732,7 @@ class Host:
         return "server" if self.hub else self.mirror.me if self.mirror else None
 
     def pinned_of(self, widget, device):
-        page = next((p for p in self.deck_for(device).get("pages") or [] if any(w.get("id") == widget.get("id") for w in tiles.of(p))), {})
+        page = next((p for p in tiles.pages(self.deck_for(device)) if any(w.get("id") == widget.get("id") for w in tiles.of(p))), {})
         target = str(widget.get("machine") or page.get("machine") or "")
         return target if devices.MACHINE.fullmatch(target) else ""
 
@@ -789,6 +791,8 @@ class Host:
         cfg = deck.clean(cfg)
         deck.save(cfg)
         self.deck = cfg
+        if self.desktop:
+            self.desktop.push()
         self.set_state("share_updates", market.share_updates(cfg, self.state.get("share_updates") or []))
         self.usage.changed()
         self.wake_automations()

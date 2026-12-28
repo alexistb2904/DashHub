@@ -260,7 +260,7 @@ class LinkClient:
         return answer
 
     def pages_of(self, device):
-        return "pc" if device == devices.SERVER_SCREEN else self.config["screens"].get(device) or self.config["pages"]
+        return "pc" if device in (devices.SERVER_SCREEN, devices.DESKTOP) else self.config["screens"].get(device) or self.config["pages"]
 
     def devices(self):
         listed = devices.listed(self.app) if self.app is not None else []
@@ -792,7 +792,7 @@ class LinkClient:
             plugins = [{**{k: p[k] for k in PAGE_PLUGIN if k in p}, "script": bool(p.get("script")), "style": bool(p.get("style"))}
                        for p in self.host.manifest(False)["plugins"]]
         # Like a screen, the server gets the API requests without their URL, headers and body, and no automation.
-        return {"deck": {**{k: v for k, v in cfg.items() if k != "automations"},
+        return {"deck": {**{k: v for k, v in cfg.items() if k not in ("automations", "desktop")},
                          "apis": [{k: a[k] for k in ("id", "name", "every", "open", "enabled") if k in a} for a in cfg.get("apis") or [] if isinstance(a, dict)],
                          "pages": [{**deck.only_layouts(page, lambda key: key.startswith("server/")), "widgets": [activity_share(w) for w in page.get("widgets") or []]}
                                    for page in cfg.get("pages") or []]},
