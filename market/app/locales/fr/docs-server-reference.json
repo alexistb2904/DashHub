@@ -47,7 +47,7 @@
 	"docs-server-reference.the_server_has_its_own_version": "Le serveur a sa propre version, publiée à part des applis de bureau. Son éditeur l'affiche dans <0>Réglages</0>, <1>Mises à jour</1>, en cherche une nouvelle au démarrage puis chaque jour, et montre les notes de version. Il ne se met jamais à jour tout seul, c'est toi qui mets à jour l'hôte. Tes données restent en place dans tous les cas.",
 	"docs-server-reference.with_the_published_image": "Avec l'image publiée :",
 	"docs-server-reference.built_from_a_checkout_the_root": "Pour une construction depuis une copie du dépôt (le <0>docker-compose.yaml</0> racine ou Coolify), bascule sur le tag de la nouvelle version et reconstruis :",
-	"docs-server-reference.replace_server_v0_1_11_with": "Remplace <0>server-v0.1.14</0> par la version affichée dans <1>Réglages</1>",
+	"docs-server-reference.replace_server_v0_1_11_with": "Remplace <0>server-v0.1.15</0> par la version affichée dans <1>Réglages</1>",
 	"docs-server-reference.updates": "Mises à jour",
 	"docs-server-reference.curl_returns_a_404_or_the": "<0><1>curl</1> renvoie une erreur 404, ou l'image ne se télécharge pas.</0> Aucune version du serveur n'est encore sortie. <2>Construis l'image toi-même</2>",
 	"docs-server-reference.the_editor_never_opens_open_it": "<0>L'éditeur ne s'ouvre jamais.</0> Ouvre-le depuis un appareil de ton réseau ou via Tailscale, à l'adresse HTTPS avec le port 8771. Retire tout reverse proxy placé devant.",

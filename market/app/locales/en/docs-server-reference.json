@@ -47,7 +47,7 @@
 	"docs-server-reference.the_server_has_its_own_version": "The server has its own version, released apart from the desktop apps. Its editor shows it in <0>Settings</0>, <1>Updates</1>, checks for a new one at start and then daily, and shows the release notes. It never updates itself, so you update the host. Your data stays where it is in every case.",
 	"docs-server-reference.with_the_published_image": "With the published image:",
 	"docs-server-reference.built_from_a_checkout_the_root": "Built from a checkout (the root <0>docker-compose.yaml</0> or Coolify), check out the new version tag and build again:",
-	"docs-server-reference.replace_server_v0_1_11_with": "Replace <0>server-v0.1.14</0> with the version shown in <1>Settings</1>",
+	"docs-server-reference.replace_server_v0_1_11_with": "Replace <0>server-v0.1.15</0> with the version shown in <1>Settings</1>",
 	"docs-server-reference.updates": "Updates",
 	"docs-server-reference.curl_returns_a_404_or_the": "<0><1>curl</1> returns a 404, or the image won't pull.</0> No server release is out yet. <2>Build the image yourself</2>",
 	"docs-server-reference.the_editor_never_opens_open_it": "<0>The editor never opens.</0> Open it from a device on your network or over Tailscale, at the HTTPS address with port 8771. Remove any reverse proxy in front of it.",
