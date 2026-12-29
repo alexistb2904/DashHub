@@ -46,7 +46,7 @@ You also need Rust, see [Build the desktop app](building-desktop.md#requirements
 
 ```sh
 cd apps/desktop/src-tauri
-DASHHUB_SERVER_CMD="python -m dashhub" DASHHUB_DATA=/tmp/dashhub-dev cargo run
+DASHHUB_SERVER_CMD="$PWD/../../server/.venv/bin/python -m dashhub" DASHHUB_DATA=/tmp/dashhub-dev cargo run
 ```
 
-In PowerShell: `$env:DASHHUB_SERVER_CMD = "python -m dashhub"` before `cargo run`. A development build never registers itself to start with the system.
+The path of the repository must not contain a space. In PowerShell, activate the environment first, then set the variable: `..\..\server\.venv\Scripts\Activate.ps1`, then `$env:DASHHUB_SERVER_CMD = "python -m dashhub"`, then `cargo run`. A development build never registers itself to start with the system.

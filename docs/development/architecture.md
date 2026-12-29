@@ -32,7 +32,7 @@ DashHub is several programs in one repository. The server is the center: it read
 
 | From | To | How |
 | --- | --- | --- |
-| A screen or the editor | The server | HTTP. The page listens to `/api/events`, a stream of server-sent events, and sends each press to `/api/do/<item>` |
+| A screen or the editor | The server | HTTP. The page listens to `/api/events`, a stream of server-sent events, and sends a press to `/api/press/<item>`, or to `/api/do/<item>` when a widget runs an action of its extension |
 | The desktop app | The server | It starts it and talks over standard input and output, see [below](#how-the-app-and-the-server-talk) |
 | DashHub Companion | The server | HTTP under `/api/companion/`, over Wi-Fi, a USB cable (ADB) or Bluetooth |
 | A PC | A DashHub server it is linked to | A WebSocket over HTTPS, opened by the PC, see [Link a PC](../server/link-a-pc.md) |
@@ -106,11 +106,11 @@ Its [README](https://github.com/alexistb2904/DashHub/blob/main/apps/website/READ
 
 The app starts `dashhub-server --managed --data <folder>`, with standard input and output connected to it (and no console window on Windows).
 
-- On standard output, the server only writes announcements, one per line: `DASHHUB {"event": "ready", "port": …, "url": "http://127.0.0.1:<port>/app", "hub_url": …, "lang": "en", "autostart": true}`. `ready` arrives when it listens, and again after an in-place restart (new port). `settings` arrives when the settings change or when this PC's addresses change (an interface connects, disconnects or gets a new address). Everything else goes to `<folder>/dashhub.log`.
+- On standard output, the server writes announcements, one per line: `DASHHUB {"event": "ready", "port": …, "url": "http://127.0.0.1:<port>/app", "hub_url": …, "lang": "en", "autostart": true}`, with the texts of the tray menu and the Cast devices. `ready` arrives when it listens, and again after an in-place restart (new port). `settings` arrives when the settings change or when this PC's addresses change (an interface connects, disconnects or gets a new address). `update` asks the app to check for an update, install it or change the automatic checks. Everything else goes to `<folder>/dashhub.log`.
 - On `ready`, the window loads `url`. On `ready` and `settings`, the app rebuilds the tray menu and the macOS menu bar in the language it received and turns start-at-sign-in on or off (with `--hidden`: the app then starts in the notification area, without a window).
 - For the widgets on the desktop (see [Desktop widgets](../screens/desktop-widgets.md)), the server also writes `desktop` (`on`, `game`, and `windows`: the page id, the address and the place of each window, and `boxes`, where that page has widgets, even hidden ones), `desktop-shape` (the rectangles of the widgets of a page, in its own pixels, and the `ratio` to those of the monitor), `desktop-keyboard` (a text field of that page wants the keyboard) and, on Linux, `desktop-rest` (whether other windows cover that page). The app answers `desktop ok`, `desktop failed <reason>` or `desktop changed` when the monitors, the taskbar or the wallpaper may have moved.
-- On standard input, the app sends `recast`, `uncast`, `quit` or one of the `desktop` lines above. If the input closes, the server stops: it never outlives the app.
-- If the server stops without being asked, the app restarts it after 2 s. After three stops in a row, each less than 30 s after starting, it gives up and shows an error page with the path of the log and a Retry button.
+- On standard input, the app sends `recast` or `uncast` (with the address of a display, or without it for all of them), `update <json>` with the state of the updates, `quit`, or one of the `desktop` lines above. If the input closes, the server stops: it never outlives the app.
+- If the server stops without being asked, the app restarts it after 2 s. After three stops in a row, the last two less than 30 s after starting, it gives up and shows an error page with the path of the log and a Retry button.
 - Quit (in the tray menu) sends `quit`, waits up to 3 s, then kills the server.
 - Links to anything other than `http://127.0.0.1` or `http://localhost` open in the system browser.
 

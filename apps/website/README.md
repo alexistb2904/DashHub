@@ -1,6 +1,6 @@
 # DashHub website and extension marketplace
 
-The site at the root is the DashHub landing page. `/extensions` is the marketplace: a catalog of extensions, one page per extension, sign-in with GitHub or Discord, likes, comments, submissions and an admin area.
+The site at the root is the DashHub landing page. `/extensions` is the marketplace: a catalog of extensions, one page per extension, sign-in with GitHub or Discord, likes, comments, submissions and an admin area. `/profiles`, `/themes` and `/widgets` hold the profiles, themes and widgets that people share.
 
 It's a React Router app rendered on the server, with PostgreSQL through Drizzle. The database isn't part of the image: you point it at your own.
 
@@ -10,7 +10,7 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 - **Versions come from Git tags.** Every 30 minutes the server reads each repository's tags. A tag that looks like a version (`v1.2.0`, `1.2.0`) and holds a valid `dashhub.json` at the root becomes a version. Later tags appear without another review. With a `GITHUB_TOKEN`, an app that checks for updates also makes the server read again the repositories it last read over 5 minutes ago. Deleting a tag removes the version.
 - **Compatibility.** `dashhub.json` says which DashHub version the extension was built on. The site compares it with the list of breaking API changes in `docs/plugin-api-breaks.json` (read from the main branch on GitHub) and warns people when the latest version won't run on their DashHub, pointing them at the newest one that will.
 - **Install.** The Install button opens `dashhub://install/<name>`. The desktop app reads `/api/v1/extensions/<name>` and downloads the tag from `/api/v1/extensions/<name>/download/<tag>`, which counts the download and redirects to the GitHub or GitLab zip.
-- **Updates.** The app records the tag it installed. At startup it asks `/api/v1/updates?dashhub=<version>&have=<name>@<tag>,...` which extensions have a newer release that fits its DashHub version, then offers them in the editor and on the cast screens.
+- **Updates.** The app records the tag it installed. At startup, then every 15 minutes, it asks `/api/v1/updates?dashhub=<version>&have=<name>@<tag>,...` which extensions have a newer release that fits its DashHub version, then offers them in the editor and on the cast screens.
 - **DashHub updates.** The desktop app and Companion read `/api/v1/latest.json`, a cached copy of the latest release's updater manifest. The site looks for a new release every 5 minutes at most.
 - **Built-in extensions** (`server/extensions/builtin.json`) are listed so people can find them, and are marked as included with DashHub. The site copies that file into the database when it starts. To add one, give it a `description` in Markdown and a picture in `public/shots` if there is one.
 
@@ -89,13 +89,13 @@ The desktop app looks for the marketplace at the address in its `DASHHUB_MARKET`
 
 Every moderation and admin action goes to the activity log at `/admin/activity`.
 
-Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The extension reviews webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review, and widgets whose HTML code is new or changed. Use a private Discord channel for review notifications.
+Owners listed in `ADMINS` can configure Discord webhooks at `/admin/webhooks`. The **Reviews** webhook posts new submissions, resubmissions, author edits and newly detected version tags while an extension is waiting for review, and widgets whose HTML code is new or changed. Use a private Discord channel for review notifications.
 
-Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, up to 200 pictures an account, and only while the disk has 2 GB free. They are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
+Uploaded pictures are shrunk to WebP (1920 pixels on the longest side, 10 MB at most before and 4 MB after) and sent to Imgur, which keeps their delete key in the `uploads` table. When Imgur isn't set up or refuses a picture, the site saves it in `UPLOAD_DIR` and serves it from `/img/`, up to 200 pictures an account, and only while the disk has 2 GB free. SVG files are cleaned and stay on the site, 512 KB at most each. All of them are deleted when someone removes them from a listing, when the listing or the account is deleted, and when an upload was never attached to a listing after a day.
 
 ## Android companion downloads
 
-Attach the public release APK as `DashHub-Companion.apk` to the current stable DashHub release. The download page picks it up with the other release assets (cached for up to an hour). Debug APKs are not offered. If a release has no APK, the page links to the setup guide and browser instructions.
+Attach the public release APK as `DashHub-Companion.apk` to the current stable DashHub release. The download page picks it up with the other release assets (the site reads them again every 5 minutes at most). Debug APKs are not offered. If a release has no APK, the page links to the setup guide and browser instructions.
 
 ## Local development
 
@@ -126,7 +126,7 @@ visit `/admin/feedback` (an owner account from `ADMINS` is required) to read it 
 the conversation in **My feedback** under its existing suggestion form, where the person can write back in plain text
 (`POST /api/v1/feedback/reply`). A ticket closes five days after your last reply, or 30 days after their last message.
 Replying to a closed ticket reopens it. Each side can add 20 messages. Your replies can include free text, up to eight
-HTTPS links, and two still images (PNG, JPEG or WebP, up to 2 MB each). Images are re-encoded as WebP
+HTTPS links, and two still images (PNG, JPEG or WebP, up to 2 MB each, 12 a ticket). Images are re-encoded as WebP
 and carried inline as Base64, so no remote image host sees the recipient. The ticket secret is stored
 only on the installation that sent it, never in Discord or in a browser URL. Tickets and replies expire after 90 days.
 Apps up to 0.5.0 see your last six replies and can't write back. Earlier submissions and versions without inbox support continue through Discord only.

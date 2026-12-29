@@ -13,7 +13,7 @@ order: 30
 - Rust stable
 - The Tauri CLI: `cargo install tauri-cli --version "^2" --locked`, or, without installing it, `pnpm dlx @tauri-apps/cli@2` in place of `cargo tauri`
 - Linux (Ubuntu 22.04): `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libxdo-dev`
-- Linux (Arch, Manjaro): `sudo pacman -S --needed webkit2gtk-4.1 libayatana-appindicator librsvg rust nodejs`. Without pnpm installed, `npx pnpm@10` does the job. If the build runs out of memory (full LTO), `CARGO_PROFILE_RELEASE_LTO=thin CARGO_BUILD_JOBS=6` eases it for a local build.
+- Linux (Arch, Manjaro): `sudo pacman -S --needed webkit2gtk-4.1 libayatana-appindicator librsvg rust nodejs`. Without pnpm installed, build the interface with `npx pnpm@10 --dir apps/ui install` and `npx pnpm@10 --dir apps/ui build`, then run `tools/bundle/build.py --skip-web`. If the build runs out of memory (full LTO), `CARGO_PROFILE_RELEASE_LTO=thin CARGO_BUILD_JOBS=6` eases it for a local build.
 - macOS: the Xcode command line tools (`xcode-select --install`)
 
 ## Building locally
@@ -26,11 +26,11 @@ cd apps/desktop/src-tauri
 cargo tauri build                  # app and installers
 ```
 
-`tools/bundle/build.py --skip-web` reuses `apps/ui/dist` without rebuilding it. The bundled server (a `dashhub-server/` folder rather than a single file: it starts faster and antivirus software trusts it more) lands in `apps/desktop/src-tauri/resources/server/`, which Tauri ships with the app. Plugin folders whose name starts with `_`, such as the template, are left out of the bundle.
+`tools/bundle/build.py --skip-web` reuses `apps/ui/dist` without rebuilding it. The bundled server (a `dashhub-server/` folder rather than a single file: it starts faster and antivirus software trusts it more) lands in `apps/desktop/src-tauri/resources/server/`, which Tauri ships with the app. Plugin folders whose name starts with `_`, such as the template, are left out of the bundle, except `_shared`.
 
 What `cargo tauri build` produces, in `apps/desktop/src-tauri/target/release/bundle/`:
 
-- Windows: `nsis/DashHub_<version>_x64-setup.exe` (per-user install, no admin rights). `cargo tauri build --bundles nsis` saves you from installing WiX for the `.msi`.
+- Windows: `nsis/DashHub_<version>_x64-setup.exe` (per-user install, no admin rights). `cargo tauri build --bundles nsis` builds only this installer, without the `.msi`.
 - macOS: `macos/DashHub.app` and `dmg/DashHub_<version>_aarch64.dmg` on Apple Silicon or `dmg/DashHub_<version>_x64.dmg` on Intel, ad-hoc signed. The release workflow builds both natively, including the bundled Python executable and architecture-specific updater signatures.
 - Linux: `deb/`, `rpm/` and `appimage/`. The `.deb` and `.rpm` install the udev rule `deploy/linux/70-dashhub.rules` (SteelSeries headsets over hidraw, `/dev/uinput`). `sh tools/local-install/install-linux.sh` installs the local build into `~/.local` instead, without root (see [DashHub on Linux](../getting-started/linux.md)).
 
@@ -56,7 +56,7 @@ Build it from its own folder, where `.cargo/config.toml` links the Visual C++ ru
 ```sh
 git clone https://github.com/alexistb2904/DashHub && cd DashHub
 python -m venv apps/server/.venv && apps/server/.venv/bin/pip install -r apps/server/requirements.txt pyinstaller
-apps/server/.venv/bin/python tools/bundle/build.py          # needs pnpm, or npx
+apps/server/.venv/bin/python tools/bundle/build.py          # needs pnpm
 cd apps/desktop/src-tauri && cargo tauri build --bundles deb && cd ../../..
 sh tools/local-install/install-linux.sh --udev                  # installs in ~/.local, without root (sudo only for the rule)
 ```
