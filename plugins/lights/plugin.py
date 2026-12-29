@@ -1241,7 +1241,7 @@ class Guest:
     @property
     def other(self):
         found = getattr(self.plugin.host, "plugins", {}).get(self.brand)
-        return found if found and hasattr(found, "lamps") and self.plugin.host.enabled(found) else None
+        return found if found and self.plugin.host.enabled(found) and hasattr(found, "lamps") else None
 
     async def poll(self, plugin, addresses, known):
         out = {}

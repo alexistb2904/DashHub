@@ -333,7 +333,7 @@ host.state["hue"] = {}
 assert aimed(dark)[0]["actions"][0]["do"] == "windows.mute", "no light known, the other key"
 del host.state["habits"], host.state["hue"], home.raw, home.registry, home.by_area
 
-kuma = host.plugins["uptimekuma"]
+kuma = host.awake(host.plugins["uptimekuma"])
 host.opted.add("uptimekuma")
 assert host.enabled(kuma) and "uptimekuma" not in starters.available(host), "an extension without its required settings is not ready"
 slot = c.opt(c.tile("uptimekuma.status", 0, 0, 4, 4), c.tile("clock", 0, 0, 4, 4))

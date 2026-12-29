@@ -1064,7 +1064,7 @@ VIEWS = {"media.player": _player, "discord.controls": _discord_controls, "discor
 
 def _owner(host, kind):
     plugin = host.plugins.get(str(kind).partition(".")[0]) if "." in str(kind) else None
-    return plugin if plugin and callable(getattr(plugin, "stream_deck", None)) and host.enabled(plugin) else None
+    return plugin if plugin and host.enabled(plugin) and callable(getattr(plugin, "stream_deck", None)) else None
 
 
 def support(host):

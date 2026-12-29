@@ -1,6 +1,8 @@
 """The running centre of DashHub: the extensions, the state they publish, the actions people start, and what the screens receive."""
 import asyncio
 from collections import OrderedDict
+import contextlib
+import gc
 import importlib.util
 import inspect
 import json
@@ -27,6 +29,7 @@ from ..screen_vision.service import VisionService
 from ..core.logic import OPS
 from ..dashboard.profiles import ASK_FIRST
 from ..hosting.relay import asset_folder
+from .asleep import Asleep, asleep, can_sleep, unload
 from .usage import HOLD, Usage
 from ..core.paths import DATA, PLUGINS, USER_PLUGINS, bundled, raw_settings, read_json, save_disabled, write_json
 
@@ -138,7 +141,25 @@ class Host:
             if folder.parent == USER_PLUGINS and bundled(folder.name).exists():
                 print(f"Extension {folder.name} skipped: DashHub now ships its own. {folder} can be deleted.", flush=True)
                 continue
+            # Only what this extension brings is searched for what to free, so putting it to sleep costs next to nothing.
+            gc.freeze()
             self._load(folder)
+            if folder.parent == PLUGINS:
+                self._put_to_sleep(folder)
+        gc.unfreeze()
+
+    def _put_to_sleep(self, folder):
+        if (found := [p for p in self.plugins.values() if p.folder == folder]) and all(map(can_sleep, found)):
+            self.plugins.update({p.id: asleep(p) for p in found})
+            unload(folder)
+            found.clear()
+            gc.collect()
+
+    def awake(self, plugin):
+        """The extension with its code, in the same place of the list."""
+        if isinstance(self.plugins[plugin.id], Asleep) and (error := self._load(plugin.folder)):
+            raise error
+        return self.plugins[plugin.id]
 
     def _load(self, folder):
         name = f"dashhub_ext_{folder.name}"
@@ -160,6 +181,7 @@ class Host:
             if folder.parent == USER_PLUGINS:
                 self.extension_errors[folder.name] = str(e) or type(e).__name__
             print(f"Extension {folder.name} failed to load:\n{traceback.format_exc()}", flush=True)
+            return e
 
     async def swap_extension(self, plugin_id, write):
         """Stops an installed extension, lets `write` change its files and runs what is there then, without restarting DashHub.
@@ -303,6 +325,7 @@ class Host:
         plugin.error = None
         self.running.add(plugin.id)
         try:
+            plugin = self.awake(plugin)
             await plugin.start()
             # start() may have added actions to its class.
             vars(plugin).pop("_marked", None)
@@ -429,7 +452,11 @@ class Host:
         save_disabled(self.disabled, self.opted)
         if not on and plugin.id in self.running:
             await self._stop(plugin)
-        elif on and not self.on_call(plugin):
+        elif on and self.on_call(plugin):
+            # It starts with its first use, but its status counts from now. If its code does not load, that start says why.
+            with contextlib.suppress(Exception):
+                self.awake(plugin)
+        elif on:
             await self._start(plugin)
         self.usage.changed()
         self.wake_automations()
