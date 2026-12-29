@@ -19,7 +19,7 @@ order: 40
 
 An automation runs actions without a button. This example turns the lights off at 11 PM:
 
-1. Open **More tools → Automations and APIs** and click **New automation**.
+1. Open **Editor → Automations and APIs** and click **New automation**.
 2. **What should start it?** Choose **At a set time**, set 23:00, then click **Continue**.
 3. **What should it do?** Add the action that turns off your lights, then click **Continue**.
 4. **Try it, then turn it on.** Click **Run now** to test it, then **Turn it on**.
