@@ -1,16 +1,15 @@
-import { joined } from "../../core/layout/desktop";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AiCard, AiGuide } from "../assistant/AiGuide";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { asLook, type Nav } from "../../core/theme";
 import type { Profile } from "../../core/profiles";
-import { actionMeta, api, deck, deckRev, editingServer, pageIndex, plugins, say, type Action, type Deck, type Page, type Widget } from "../../core/store";
+import { actionMeta, api, deck, editingServer, pageIndex, plugins, say, type Action, type Deck, type Page, type Widget } from "../../core/store";
 import { IconField } from "../fields/IconField";
 import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, useAdding, useCatalogue } from "./Catalogue";
 import { appsLine, hoursLine, modeOf, When, whenOf } from "./OpensWhen";
 import { PagePreview } from "./PagePreview";
-import { dialog, mutate, tilesOf, uid } from "../model";
+import { dialog, mutate, takeDeck, tilesOf, uid } from "../model";
 import { hasNav, NavField, NO_NAV, putNav } from "../themes/NavField";
 import { studioJump } from "../CommandPalette";
 import { walk } from "../automations/packAutomations";
@@ -399,8 +398,7 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
 		try {
 			const query = [editingServer && "deck=server", automate && "automations=1"].filter(Boolean).join("&");
 			const out = await api<{ profile: string; deck: Deck; rev?: string | null }>("POST", `/api/admin/import${query && `?${query}`}`, file);
-			deckRev.value = out.rev ?? null;
-			deck.value = joined(out.deck);
+			takeDeck(out);
 			onDone(out.profile);
 		} catch (e) {
 			say((e as Error).message);

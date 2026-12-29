@@ -1,10 +1,9 @@
-import { joined } from "../../core/layout/desktop";
 import { useEffect, useState } from "preact/hooks";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import type { Settings } from "../../core/server";
-import { api, deck, deckRev, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../../core/store";
-import { saving, selected } from "../model";
+import { api, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../../core/store";
+import { saving, selected, takeDeck } from "../model";
 import { PinCode } from "./Pin";
 import { Group, Select, Setting, Switch } from "../ui";
 import { StarProject } from "../help/WhatsNew";
@@ -21,8 +20,7 @@ function Previous() {
 		setBusy(true);
 		try {
 			const out = await api<{ deck: DeckConfig; rev: string }>("POST", "/api/admin/deck/backup");
-			deckRev.value = out.rev;
-			deck.value = joined(out.deck);
+			takeDeck(out);
 			pageIndex.value = 0;
 			selected.value = null;
 			saving.value = "saved";
@@ -54,10 +52,9 @@ function Reset() {
 		setRestoring(true);
 		try {
 			const restored = await api<{ deck: DeckConfig; rev: string }>("POST", "/api/admin/deck/restore");
-			deckRev.value = restored.rev;
 			pageIndex.value = 0;
 			selected.value = null;
-			deck.value = joined(restored.deck);
+			takeDeck(restored);
 			saving.value = "saved";
 			setConfirm(false);
 			say(t("editor.default_layout_restored"));

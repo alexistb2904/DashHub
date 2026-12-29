@@ -1,4 +1,4 @@
-import { joined, parted } from "../core/layout/desktop";
+import { parted } from "../core/layout/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { accentOf, applyAccent } from "../core/appearance";
@@ -9,11 +9,11 @@ import { Boot, Logo } from "../core/logo";
 import { glide } from "../core/motion";
 import { editorColor, getSettings, restartAndOpen, saveSettings, type SettingsView } from "../core/server";
 import { asLook } from "../core/theme";
-import { api, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
+import { api, deck, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
 import { AgentHooks } from "../editor/extensions/AgentHooks";
 import { addFromCatalogue, CatalogueState, forYou, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../editor/profiles/Catalogue";
 import { DeskPreview, MonitorMap, problem, useDesktop } from "../editor/Desktop";
-import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../editor/model";
+import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, takeDeck, uid } from "../editor/model";
 import { attachAutomations, usable } from "../editor/automations/packAutomations";
 import { NavField, putNav } from "../editor/themes/NavField";
 import { PageStage } from "../editor/profiles/PagePreview";
@@ -649,8 +649,7 @@ const itemsOf = (d: Deck) => [...(d.automations ?? []), ...(d.sequences ?? [])];
 async function replace(path: string, body: Record<string, unknown>, autos: boolean) {
 	await saved();
 	const out = await api<{ deck: Deck; rev: string; autos?: Record<string, string[]> }>("POST", path, body);
-	deckRev.value = out.rev;
-	deck.value = joined(out.deck);
+	takeDeck(out);
 	const given = autos ? Object.entries(out.autos ?? {}).filter(([, ids]) => ids.length) : [];
 	if (!given.length && !added.size) return;
 	// An extension that the pages just turned on may be the one an automation waits for.

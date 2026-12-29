@@ -22,7 +22,7 @@ import "./catalogues";
 import { moving, without } from "./logic/drag";
 import { navOf } from "../core/profiles";
 import { overlap, type Box } from "../core/layout/box";
-import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../core/layout/desktop";
+import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, joined, LEAST, parted } from "../core/layout/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../core/layout/screens";
 import { allWidgets } from "../widgets/definitions";
 
@@ -179,6 +179,12 @@ async function send(force: boolean) {
 	}
 }
 export const saveNow = () => scheduleSave(0);
+
+/** Shows the deck an answer of the server holds. Its revision goes with it, or the next save is refused. */
+export function takeDeck(got: { deck: Deck; rev?: string | null }) {
+	deckRev.value = got.rev ?? null;
+	deck.value = joined(got.deck);
+}
 
 export function tourUrl(tour?: string) {
 	const url = new URL(location.href);
