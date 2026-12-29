@@ -35,6 +35,10 @@ export function lookup(state: any, template: string, params: Record<string, any>
 	return node;
 }
 
+/** Where the state says whether an app is open. */
+export const OPEN_APP = "system.open.";
+export const openApp = (name: string) => OPEN_APP + name.trim().toLowerCase().split(/[/\\]/).pop()!.replace(APP_SUFFIX, "").replaceAll(".", "_");
+
 const APP_SUFFIX = /\.(exe|app)$/;
 const num = (v: any) => (v === null || v === undefined || v === "" || isNaN(Number(v)) ? null : Number(v));
 

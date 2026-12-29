@@ -6,6 +6,7 @@ import { actionLabels } from "../catalog";
 import { ProcessField } from "../fields/AppField";
 import { KeysField, keysText } from "../fields/KeysField";
 import { DayChips, dayName, Duration, TimeSelect } from "../fields/time";
+import { OPEN_APP } from "../../core/logic";
 import { VariableSelect, varLabel } from "../fields/variables";
 import { appCond, CondList, condsText, lasts, untilText, type Cond } from "../logic/Conditions";
 import { summarize } from "../logic/Logic";
@@ -108,7 +109,8 @@ const timerWidgets = () =>
 			.map((w) => ({ value: w.id, label: `${w.label || t("hub.timer")} · ${p.name}` }))
 	);
 
-const usable = (conds?: Cond[]): boolean => !!conds?.length && conds.every((c) => (c.conds ? usable(c.conds) : !!c.path && (c.path !== "system.focus" || !!c.value)));
+const usable = (conds?: Cond[]): boolean =>
+	!!conds?.length && conds.every((c) => (c.conds ? usable(c.conds) : !!c.path && (c.path !== "system.focus" || !!c.value) && c.path !== OPEN_APP));
 
 export function isReady(tr: Trigger): boolean {
 	if (tr.kind === "keys") return !!tr.keys?.split("+").some((k) => k && !["ctrl", "shift", "alt", "win", "cmd"].includes(k));

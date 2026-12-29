@@ -17,13 +17,13 @@ TICK = 0.01
 
 
 async def main():
-    front, reads, heard = {"app": "code.exe"}, [], []
+    front, reads, heard, asked = {"app": "code.exe"}, [], [], {"focus": False}
 
     async def foreground(fullscreen=False, details=False):
         reads.append(details)
         return focus.Window(front["app"], False, 1, "title" if details is True else "", "w" if details else "")
 
-    host = SimpleNamespace(deck={"pages": [], "profiles": [{"anyFullscreen": True, "apps": []}]}, clients={"screen"}, watched=lambda: True, usage=SimpleNamespace(waits=lambda plugin: False), enabled=lambda plugin: True, profiles=lambda: host.deck["profiles"],
+    host = SimpleNamespace(deck={"pages": [], "profiles": [{"anyFullscreen": True, "apps": []}]}, clients={"screen"}, watched=lambda: True, usage=SimpleNamespace(waits=lambda plugin: False, reads=lambda *keys, strict: asked["focus"]), enabled=lambda plugin: True, profiles=lambda: host.deck["profiles"],
                            state={"system": {}}, set_state=lambda key, value: host.state.update({key: value}))
     probe = system.System.__new__(system.System)
     probe.host, probe.front, probe.focus_listeners = host, {}, {}
@@ -49,8 +49,31 @@ async def main():
         wake.set()
         await asyncio.sleep(3 * TICK)
         assert len(heard) > before, "a focus event delivers at once"
+
+        host.deck["profiles"].clear()
+        await asyncio.sleep(0.3)
+        assert "focus" not in host.state["system"], "nobody asks for it"
+        asked["focus"] = True
+        wake.set()
+        await asyncio.sleep(5 * TICK)
+        assert host.state["system"]["focus"] == "game.exe", "a condition is enough, without a profile"
         task.cancel()
 
 
+async def programs():
+    from dashhub.extensions.usage import OPEN_APP
+
+    asked = frozenset(OPEN_APP.findall('{"path": "system.open.cs2", "op": "true"}, {"path": "system.open.my_game"}, {"path": "system.open."}'))
+    assert asked == {"cs2", "my_game"}
+    probe = system.System.__new__(system.System)
+    probe.launches = focus.LaunchWatch()
+    probe.host = SimpleNamespace(usage=SimpleNamespace(open_apps=asked), profiles=lambda: [])
+    with mock.patch.object(focus, "running_names", lambda: {"my.game", "explorer"}):
+        assert await probe._programs() == {"profile_launches": {}, "open": {"cs2": False, "my_game": True}}
+        probe.host.usage.open_apps = frozenset()
+        assert await probe._programs() == {"profile_launches": {}}, "nobody asks, nothing is listed"
+
+
+asyncio.run(programs())
 asyncio.run(main())
 print("focus follow: ok")

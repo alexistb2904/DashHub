@@ -511,13 +511,16 @@ class System(Plugin):
                 pass
         if "gpus" in out:
             out["card"] = {str(i + 1): card for i, card in enumerate(out["gpus"])}
-        out["profile_launches"] = await self._launched()
-        return {**out, **self.front}
+        return {**out, **await self._programs(), **self.front}
 
-    async def _launched(self):
+    async def _programs(self):
+        """When the apps of a profile started, and whether the ones that conditions name are open."""
         watched = {focus.app_name(app) for p in self.host.profiles() if deck.profile_trigger(p) == "launch" for app in p["apps"]} - {""}
-        running = await asyncio.to_thread(focus.running_names) if watched else set()
-        return self.launches.update(watched, running)
+        asked = self.host.usage.open_apps
+        running = await asyncio.to_thread(focus.running_names) if watched or asked else set()
+        # A dot would cut the path of the value in two.
+        names = {name.replace(".", "_") for name in running} if asked else ()
+        return {"profile_launches": dict(self.launches.update(watched, running)), **({"open": {app: app in names for app in asked}} if asked else {})}
 
     async def _windows_gpus(self, temps, sensors, watts):
         cards = []
@@ -659,13 +662,14 @@ class System(Plugin):
             modes = {deck.profile_trigger(p) for p in profiles if p.get("apps")}
             modes |= {"fullscreen" for p in profiles if p.get("anyFullscreen")}
             shown = self.host.watched() and not self.host.usage.waits(self)
-            profiles_need = bool(shown and modes & {"foreground", "fullscreen"})
+            # A condition on a widget or in an automation reads it too.
+            front_need = bool(shown and (modes & {"foreground", "fullscreen"} or self.host.usage.reads("system", "focus", strict=True)))
             watchers = self.focus_listeners
             details = True if any(v is True for v in watchers.values()) else "app" if any(watchers.values()) else False
             due = not details or woke or time.monotonic() - detailed_at >= WATCH_EVERY
-            if profiles_need or watchers:
+            if front_need or watchers:
                 wake.clear()
-                fullscreen = profiles_need and "fullscreen" in modes
+                fullscreen = front_need and "fullscreen" in modes
                 # Profiles may check many times a second: the window title the listeners want is read on focus changes and every WATCH_EVERY.
                 window = await focus.foreground(fullscreen=fullscreen, details=details if due else False)
                 if not due and window and detailed and window.app != detailed.app:
@@ -684,12 +688,12 @@ class System(Plugin):
                     except Exception:
                         print("Could not deliver a foreground notification.", flush=True)
             if shown:
-                front = window if profiles_need else None
+                front = window if front_need else None
                 found = {} if front is None else {"focus": front.app, **({} if front.fullscreen is None else {"fullscreen": front.fullscreen})}
                 if not self.host.enabled(self):
-                    if profiles:
+                    if profiles or self.host.usage.open_apps:
                         try:
-                            self.host.set_state("system", {"profile_launches": dict(await self._launched()), **found})
+                            self.host.set_state("system", {**await self._programs(), **found})
                         except psutil.Error:
                             pass
                 elif found != self.front:
@@ -699,9 +703,9 @@ class System(Plugin):
                         self.host.set_state("system", {**{k: v for k, v in current.items() if k not in ("focus", "fullscreen")}, **found})
             try:
                 interval = focus.poll_every(deck.checks(self.host.deck)["focus"])
-                if not (profiles_need or watchers):
+                if not (front_need or watchers):
                     interval = IDLE_CHECK
-                elif watchers and not profiles_need:
+                elif watchers and not front_need:
                     interval = max(interval, WATCH_EVERY)
                 elif not watchers and focus.backend() == "windows" and "fullscreen" not in modes:
                     interval = max(interval, HOOK_SAFETY)

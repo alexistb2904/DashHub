@@ -1,7 +1,7 @@
 import { useContext } from "preact/hooks";
 import { clockTime, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { resolve } from "../../core/logic";
+import { OPEN_APP, openApp, resolve } from "../../core/logic";
 import { state } from "../../core/store";
 import { grab, zone, type Carry } from "./drag";
 import { ProcessField } from "../fields/AppField";
@@ -30,6 +30,7 @@ const needsValue = (op: string) => op !== "true" && op !== "false";
 export const isGroup = (c: Cond) => Array.isArray(c.conds);
 export const blank = (): Cond => ({ path: "", op: "true" });
 const clock = (minute: unknown) => `${String(Math.floor(Number(minute) / 60)).padStart(2, "0")}:${String(Number(minute) % 60).padStart(2, "0")}`;
+const appOf = (c: Cond) => (c.path!.startsWith(OPEN_APP) ? c.path!.slice(OPEN_APP.length) : (c.value ?? ""));
 const minutes = (time: string) => String(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)));
 
 /** The conditions people ask for most, kept as plain ones and shown in one line. */
@@ -45,12 +46,16 @@ const QUICK = {
 		}),
 	},
 	days: { icon: "calendar", make: (days = [1, 2, 3, 4, 5]): Cond => ({ join: "or", conds: days.map((d) => ({ path: "clock.weekday", op: "==", value: String(d) })) }) },
-	app: { icon: "window", make: (value = "", op = "=="): Cond => ({ path: "system.focus", op, value }) },
+	app: {
+		icon: "window",
+		make: (app = "", op = "=="): Cond => (op === "true" || op === "false" ? { path: openApp(app), op } : { path: "system.focus", op, value: app }),
+	},
 };
 type Quick = keyof typeof QUICK;
 
 function quickOf(c: Cond): Quick | undefined {
 	if (c.path === "system.focus" && (c.op === "==" || c.op === "!=")) return "app";
+	if (c.path?.startsWith(OPEN_APP) && (c.op === "true" || c.op === "false")) return "app";
 	const all = c.conds;
 	if (!all?.length) return undefined;
 	if ((c.join === "or" || all.length === 1) && all.every((x) => x.path === "clock.weekday" && x.op === "==" && /^[1-7]$/.test(x.value ?? ""))) return "days";
@@ -60,11 +65,12 @@ function quickOf(c: Cond): Quick | undefined {
 }
 
 function quickText(c: Cond, kind: Quick) {
-	if (kind === "app") return t(c.op === "!=" ? "logic.app_not_in_front" : "logic.app_in_front", { app: c.value || "…" });
+	if (kind === "app") return t(APP_TEXT[c.op!], { app: appOf(c) || "…" });
 	if (kind === "days") return c.conds!.map((x) => dayName(Number(x.value), "short")).join(", ");
 	return t("logic.between_times", { from: clockTime(clock(c.conds![0].value)), to: clockTime(clock(c.conds![1].value)) });
 }
 
+const APP_TEXT: Record<string, string> = { "==": "logic.app_in_front", "!=": "logic.app_not_in_front", true: "logic.app_open", false: "logic.app_not_open" };
 export const appCond = QUICK.app.make;
 
 export function condText(c: Cond) {
@@ -211,7 +217,8 @@ export function CondList({
 							</div>
 						</div>,
 					];
-				const quick = macro ? quickOf(c) : undefined;
+				const found = quickOf(c);
+				const quick = macro || found === "app" ? found : undefined;
 				if (quick) {
 					const { link: tie } = c;
 					const swap = (next: Cond) =>
@@ -238,15 +245,17 @@ export function CondList({
 							)}
 							{quick === "app" && (
 								<>
-									<ProcessField title={t("editor.choose_an_app")} value={c.value ?? ""} set={(value) => swap({ ...c, value })} />
+									<ProcessField title={t("editor.choose_an_app")} value={appOf(c)} set={(app) => swap(QUICK.app.make(app, c.op))} />
 									<Select
 										value={c.op!}
 										label={t("editor.condition")}
 										options={[
 											{ value: "==", label: t("logic.is_in_front") },
 											{ value: "!=", label: t("logic.is_not_in_front") },
+											{ value: "true", label: t("logic.is_open") },
+											{ value: "false", label: t("logic.is_not_open") },
 										]}
-										onChange={(op) => swap({ ...c, op })}
+										onChange={(op) => swap(QUICK.app.make(appOf(c), op))}
 									/>
 								</>
 							)}
@@ -298,11 +307,11 @@ export function CondList({
 			})}
 			{mixed && <span class="hint">{t("logic.and_before_or")}</span>}
 			<div class="cond-add">
-				{macro &&
+				{(macro || optional) &&
 					!flat &&
 					!inGroup &&
 					(Object.keys(QUICK) as Quick[])
-						.filter((k) => k !== "app" || !onServer())
+						.filter((k) => (k === "app" ? !onServer() : macro))
 						.map((k) => (
 							<button type="button" key={k} class="btn dashed small" data-quick={k} onClick={() => put(QUICK[k].make())}>
 								<Icon name={QUICK[k].icon} size={14} />

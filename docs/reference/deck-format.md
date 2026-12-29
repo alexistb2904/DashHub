@@ -30,7 +30,7 @@ Operators: `true`, `false`, `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Severa
 
 `value` can hold a value in braces, with one operation on it: `{ "path": "clock.minute", "op": ">=", "value": "{run.minute + 20}" }`. The same goes for every text that accepts values: `{vars.price * 1.2}`. The operations are `+`, `-`, `*` and `/`, with a number on the right. A missing value or a division by zero gives an empty text.
 
-On `system.focus`, `==` and `!=` ignore a final `.exe` or `.app`.
+On `system.focus`, `==` and `!=` ignore a final `.exe` or `.app`. `system.open.<app>` is true while an app is open, in front or not. The name is in lower case, without `.exe` or `.app`, and `_` takes the place of any other dot: `system.open.cs2`. DashHub only looks for the apps that a condition names.
 
 ## Variables
 

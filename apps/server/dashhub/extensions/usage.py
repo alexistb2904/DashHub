@@ -9,6 +9,7 @@ from . import reads
 from ..core.paths import PLUGINS
 
 WORD = re.compile(r"[A-Za-z_]\w*")
+OPEN_APP = re.compile(r'"system\.open\.([^"]+)"')
 DEBOUNCE = 0.3
 HOLD = 30
 IMPLICIT = {"rings": ("system", "battery")}
@@ -28,7 +29,7 @@ class Usage:
     def __init__(self, host):
         self.host = host
         self.scans = {}
-        self.words = self.types = self.used = self.automated = self.unseen = self.asked = self.sensor_defaults = frozenset()
+        self.words = self.types = self.used = self.automated = self.unseen = self.asked = self.sensor_defaults = self.open_apps = frozenset()
         self.everything = True
         self.holds = {}
         self.timer = None
@@ -62,7 +63,8 @@ class Usage:
         theirs = mirror.server_deck if mirror and mirror.server_deck and any(mirror.client.config["permissions"].get(r) for r in ("status", "extensions")) else {"pages": []}
         enabled = [p for p in plugins.values() if self.host.enabled(p)]
         watched = [list(getattr(p, "watching", tuple)()) for p in enabled if p.wanted()]
-        self.words = frozenset(WORD.findall(json.dumps([cfg, theirs, watched], ensure_ascii=False)))
+        text = json.dumps([cfg, theirs, watched], ensure_ascii=False)
+        self.words, self.open_apps = frozenset(WORD.findall(text)), frozenset(OPEN_APP.findall(text))
         self.asked = frozenset(w for words in (*watched, *(p.reads or () for p in enabled)) for w in words)
         autos = [a for a in cfg.get("automations") or [] if isinstance(a, dict) and a.get("enabled", True)]
         automated, self.automated = self.automated, frozenset(WORD.findall(json.dumps(autos, ensure_ascii=False)))
