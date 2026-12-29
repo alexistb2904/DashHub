@@ -1,7 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../../core/i18n";
+import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
+import { listText } from "../format";
 import { Switch } from "../ui";
 
 const RESTART = "hooks.restart_name_to_load_the_hooks";
@@ -47,7 +48,7 @@ const STATUS = {
 	error: "hooks.settings_cannot_be_read",
 } as const;
 
-const listOf = (agents: readonly AgentInfo[]) => new Intl.ListFormat(locale(), { type: "conjunction" }).format(agents.map((a) => a.name));
+const listOf = (agents: readonly AgentInfo[]) => listText(agents.map((a) => a.name));
 const nextOf = (a: AgentInfo) => t(a.next, { name: a.name });
 
 export function AgentHooks({ onInstalled }: { onInstalled?: (installed: boolean) => void }) {

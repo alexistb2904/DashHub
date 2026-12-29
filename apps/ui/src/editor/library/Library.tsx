@@ -10,6 +10,7 @@ import { CORE_WIDGETS } from "../../widgets/definitions";
 import { qualifyLabels } from "../catalog";
 import { WidgetStore } from "./WidgetStore";
 import { alphabetical, bySection } from "./groups";
+import { units } from "../format";
 import { machineList, pcNames } from "../machines";
 import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, newWidget, onThisPc, pageOn, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "../model";
 import { useExtensionMenu } from "../extensions/ExtensionMenu";
@@ -21,8 +22,6 @@ import { badgeOf, noteOf, shot } from "../StreamDeck";
 import { pasteCode } from "../code/WidgetCode";
 import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
 import { tileStyle } from "../../hub/PageGrid";
-
-const units = (n: number) => (n / 2).toLocaleString(locale());
 
 type Base = Record<string, any> & { type: string; w: number; h: number };
 export type Item = {

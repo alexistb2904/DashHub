@@ -4,7 +4,7 @@ import { Icon } from "../../core/icons";
 import { getSettings, saveSettings } from "../../core/server";
 import { api, deck, say, state, type ApiSource } from "../../core/store";
 import { DeleteButton, Empty } from "./Automations";
-import { addPreset, currentPage, mutate, uid } from "../model";
+import { addToPage, mutate, uid } from "../model";
 import { RadioBar, Select, Setting, Switch } from "../ui";
 import { ago } from "../fields/time";
 
@@ -355,10 +355,7 @@ export function Apis({ pick, setPick }: { pick?: string; setPick: (id?: string) 
 					<button
 						type="button"
 						class="btn small"
-						onClick={() => {
-							addPreset({ type: "value", w: 2, h: 2, label: selected.name, icon: "api", text: `{${variable}}`, fit: true });
-							say(t("automate.added_to_page", { page: currentPage()?.name ?? "" }));
-						}}>
+						onClick={() => addToPage({ type: "value", w: 2, h: 2, label: selected.name, icon: "api", text: `{${variable}}`, fit: true })}>
 						<Icon name="grid" size={14} />
 						{t("automate.show_in_widget")}
 					</button>

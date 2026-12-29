@@ -1,6 +1,7 @@
 import { computed, signal } from "@preact/signals";
-import { locale, t } from "../core/i18n";
+import { t } from "../core/i18n";
 import { actionMeta, api, deck, editingServer, hosting, state, type Meta } from "../core/store";
+import { listText } from "./format";
 import type { Device, Grants, Overview } from "./screens/DeviceMap";
 import type { Option } from "./ui";
 
@@ -127,8 +128,7 @@ export function autoLine() {
 		for (const pc of ov.pcs.filter((p) => p.id === ov.me)) for (const d of pc.devices) if (d.pages !== "server") add(pc.name, d.name);
 	}
 	if (!by.size) return t("access.machine_no_screen");
-	const list = new Intl.ListFormat(locale(), { type: "conjunction" });
-	return t("access.machine_here", { list: [...by].map(([machine, screens]) => t("access.machine_on", { machine, screens: list.format(screens) })).join(", ") });
+	return t("access.machine_here", { list: [...by].map(([machine, screens]) => t("access.machine_on", { machine, screens: listText(screens) })).join(", ") });
 }
 
 const PC_KEY = /^pc-[0-9a-f]{8}$/;
@@ -142,7 +142,7 @@ export const pcNames = computed(() =>
 		.map(([k, v]) => `${k}=${(v as any)?.name ?? ""}`)
 		.join("|")
 );
-export const machineList = (machines: string[]) => new Intl.ListFormat(locale(), { type: "conjunction" }).format(machines.map(machineName));
+export const machineList = (machines: string[]) => listText(machines.map(machineName));
 
 export function machineOptions(only?: string[] | null): Option[] {
 	const info = deck.value?.machine;

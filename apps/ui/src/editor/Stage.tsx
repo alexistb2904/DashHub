@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { accentOf, backdrop, light } from "../core/appearance";
-import { locale, t } from "../core/i18n";
+import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { widgetFor } from "../core/registry";
 import { deck, editingServer, linkInfo, pageIndex, say, type LinkInfo, type Page, type Widget } from "../core/store";
 import { nameOf } from "./catalog";
+import { units } from "./format";
 import { ScreenPick } from "./screens/ScreenPick";
 import { autoLine } from "./machines";
 import {
@@ -15,6 +16,7 @@ import {
 	dialTop,
 	fitAround,
 	fits,
+	HUB,
 	isDial,
 	keySized,
 	menu,
@@ -33,11 +35,8 @@ import { EDGES, swallowClick } from "./pointer";
 import { viewOf } from "../core/layout/screens";
 import { isShown, Missing, place, tileStyle } from "../hub/PageGrid";
 
-const HUB = { w: 1024, h: 600 };
 const KEY = 116,
 	CASE = 26;
-
-export const units = (n: number) => (n / 2).toLocaleString(locale());
 
 type Ghost = { id: string; x: number; y: number; w: number; h: number; ok: boolean; swap?: Widget };
 

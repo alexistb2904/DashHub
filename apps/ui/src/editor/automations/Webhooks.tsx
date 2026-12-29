@@ -8,7 +8,7 @@ import { Empty } from "./Automations";
 import { ago } from "../fields/time";
 import { formatValue } from "../fields/variables";
 import { LOOPBACK } from "../machines";
-import { addPreset, currentPage, dialog } from "../model";
+import { addToPage, dialog } from "../model";
 import { Select } from "../ui";
 import { usePolling } from "../usePolling";
 
@@ -22,10 +22,7 @@ async function copy(text: string) {
 	say(t("automate.hook_copied"));
 }
 
-export function showPushed(key: string) {
-	addPreset({ type: "push.value", w: 4, h: 2, key, style: "value", stale: true });
-	say(t("automate.added_to_page", { page: currentPage()?.name ?? "" }));
-}
+export const showPushed = (key: string) => addToPage({ type: "push.value", w: 4, h: 2, key, style: "value", stale: true });
 
 function useCalls() {
 	const [calls, setCalls] = useState<Call[]>([]);

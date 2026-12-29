@@ -4,6 +4,7 @@ import { Icon } from "../../core/icons";
 import { Logo } from "../../core/logo";
 import { api, say } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
+import { dateTimeText } from "../format";
 import { Switch } from "../ui";
 
 const ENDPOINT = "/api/admin/updates";
@@ -90,7 +91,7 @@ export function Updates() {
 	const busy = sending || ["checking", "downloading", "installing"].includes(view.status);
 	const total = view.total ?? 0;
 	const done = Math.min(view.downloaded ?? 0, total);
-	const checked = view.checked ? new Date(view.checked * 1000).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) : null;
+	const checked = view.checked ? dateTimeText(view.checked) : null;
 	const admin = view.bundle === "deb" || view.bundle === "rpm";
 
 	const offer = view.status === "available" || view.status === "ready";

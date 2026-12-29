@@ -8,10 +8,8 @@ import { borrowWidgets, deck, lent, sample, setIn, state, type Page, type Widget
 import { NavDots, OPENS } from "../../hub/Deck";
 import { PageGrid } from "../../hub/PageGrid";
 import { asGrid } from "../../core/layout/desktop";
-import { tilesOf } from "../model";
+import { HUB, tilesOf } from "../model";
 import type { Template } from "./Catalogue";
-
-const HUB = { w: 1024, h: 600 };
 
 const W = 940,
 	H = 576,

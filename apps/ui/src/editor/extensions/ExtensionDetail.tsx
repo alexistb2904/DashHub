@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../../core/i18n";
+import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, plugins, say, type Field, type PluginInfo } from "../../core/store";
 import { ActivityHistory } from "./ActivityHistory";
@@ -9,6 +9,7 @@ import { DiscordGuide } from "./DiscordGuide";
 import { LOCAL_BASE, SERVER_BASE, type ServerSide } from "./ExtensionMenu";
 import { ExtensionUpdate } from "./ExtensionUpdates";
 import { Fields } from "../fields/Fields";
+import { listText } from "../format";
 import { machineList } from "../machines";
 import { dialog, relayedOf } from "../model";
 import { SoundManager } from "./SoundManager";
@@ -334,8 +335,7 @@ function OnCall({ p }: { p: PluginInfo }) {
 	const used = p.used ?? { tiles: 0, automations: 0, sequences: 0 };
 	const parts = PLACES.filter(([k]) => used[k]).map(([k, one, many]) => t(used[k] > 1 ? many : one, { n: used[k] }));
 	if (!parts.length) return p.running ? null : <p class="hint">{t("editor.ext_asleep_hint")}</p>;
-	const list = new Intl.ListFormat(locale(), { type: "conjunction" }).format(parts);
-	return <p class={`hint${p.missing?.length ? " warn" : ""}`}>{t(p.missing?.length ? "editor.ext_used_needs_setup" : "editor.ext_used_by", { list })}</p>;
+	return <p class={`hint${p.missing?.length ? " warn" : ""}`}>{t(p.missing?.length ? "editor.ext_used_needs_setup" : "editor.ext_used_by", { list: listText(parts) })}</p>;
 }
 
 function Uninstall({ p }: { p: PluginInfo }) {

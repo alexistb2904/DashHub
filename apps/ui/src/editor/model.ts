@@ -271,6 +271,9 @@ export function showAdded(before: Deck) {
 export const undo = () => step(past, future);
 export const redo = () => step(future, past);
 
+/** The size the pages are drawn at when no screen is chosen. */
+export const HUB = { w: 1024, h: 600 };
+
 /** The screen the pages are shown and arranged for. None is every screen, on the page itself. */
 export type Canvas = { key: string; name: string; w: number; h: number; density: number; rail?: Rail };
 export const canvas = signal<Canvas | null>(null);
@@ -571,6 +574,11 @@ export function addBlocks(d: Deck, pages: Page[]) {
 
 export function addPreset(widget: Record<string, any>, at?: Spot) {
 	drop(widget as { type: string; w: number; h: number }, at);
+}
+
+export function addToPage(widget: Record<string, any>) {
+	addPreset(widget);
+	say(t("automate.added_to_page", { page: currentPage()?.name ?? "" }));
 }
 
 function removePicked() {

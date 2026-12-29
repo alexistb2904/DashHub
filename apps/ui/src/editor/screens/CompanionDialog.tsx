@@ -3,6 +3,7 @@ import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
 import { companionScreen, ScreenDialog, type ScreenPrefs } from "./ScreenDialog";
+import { dateTimeText } from "../format";
 import { Group, Select, Setting, Switch, Track } from "../ui";
 
 export const ENDPOINT = "/api/admin/companion";
@@ -111,7 +112,7 @@ const DEFAULTS: Preferences = {
 
 function lastSeen(device: Device) {
 	return typeof device.lastSeen === "number" && Number.isFinite(device.lastSeen) && device.lastSeen > 0
-		? new Date(device.lastSeen * 1000).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" })
+		? dateTimeText(device.lastSeen)
 		: label("unknown");
 }
 

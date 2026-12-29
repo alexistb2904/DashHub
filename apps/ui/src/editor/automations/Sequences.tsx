@@ -1,12 +1,12 @@
 import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { deck, say, type Action, type Sequence } from "../../core/store";
+import { deck, type Action, type Sequence } from "../../core/store";
 import { DeleteButton, Step, type Automation } from "./Automations";
 import { ActionList, root } from "../logic/Logic";
 import { Palette } from "../logic/ActionPalette";
 import { canRecord } from "../logic/Recorder";
-import { addPreset, currentPage, mutate, tilesOf, uid } from "../model";
+import { addToPage, mutate, tilesOf, uid } from "../model";
 import { InMacro } from "../fields/variables";
 
 const list = (): Sequence[] => deck.value?.sequences ?? [];
@@ -164,10 +164,7 @@ export function Sequences({ pick, setPick, onTemplates, onAutomate, onOpen }: {
 									</div>
 								)}
 								<div class="kinds">
-									{card("button", "grid", () => {
-										addPreset({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] });
-										say(t("automate.added_to_page", { page: currentPage()?.name ?? "" }));
-									})}
+									{card("button", "grid", () => addToPage({ type: "button", w: 2, h: 2, label: selected.name, icon: "play", actions: [{ do: "flow.call", sequence: selected.id }] }))}
 									{card("auto", "bolt", () => onAutomate([{ do: "flow.call", sequence: selected.id }]))}
 								</div>
 							</Step>

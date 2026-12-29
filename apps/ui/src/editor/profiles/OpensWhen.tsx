@@ -1,10 +1,10 @@
 import { useId } from "preact/hooks";
-import { clockTime, locale, t } from "../../core/i18n";
+import { clockTime, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { appName, STATE_HOLD, type Profile, type Trigger } from "../../core/profiles";
 import { editingServer, hosting, state } from "../../core/store";
 import { Fields } from "../fields/Fields";
-import { DayChips, TimeSelect } from "../fields/time";
+import { DayChips, dayName, TimeSelect } from "../fields/time";
 import { autoLine, machineOptions } from "../machines";
 import { Select } from "../ui";
 import { CondList, condsText } from "../logic/Conditions";
@@ -26,7 +26,7 @@ const MOMENTS: [Mode, string][] = [
 ];
 export const whenOf = (mode: Mode): When => (mode === "manual" || mode === "hours" || mode === "state" ? mode : "app");
 export const hoursLine = (p: Profile) => {
-	const days = p.days?.length && p.days.length < 7 ? ` · ${p.days.map((d) => new Date(2026, 0, 4 + d).toLocaleDateString(locale(), { weekday: "short" })).join(", ")}` : "";
+	const days = p.days?.length && p.days.length < 7 ? ` · ${p.days.map((d) => dayName(d, "short")).join(", ")}` : "";
 	return t("profiles.from_to", { from: clockTime(p.from ?? "06:00"), to: clockTime(p.to ?? "09:00") }) + days;
 };
 

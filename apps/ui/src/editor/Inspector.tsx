@@ -6,9 +6,9 @@ import { actionMeta, deck, editingServer, machineFor, pageIndex, platformOf, plu
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
-import { units } from "./Stage";
 import { actionLabels, nameOf } from "./catalog";
 import { Fields, visibleFields } from "./fields/Fields";
+import { units } from "./format";
 import { condsText } from "./logic/Conditions";
 import { Gestures, States } from "./logic/Logic";
 import { autoLine, machineList, machineName, machineOptions } from "./machines";

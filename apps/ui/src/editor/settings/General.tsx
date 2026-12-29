@@ -1,8 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../../core/i18n";
+import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import type { Settings } from "../../core/server";
 import { api, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../../core/store";
+import { dateTimeText } from "../format";
 import { saving, selected, takeDeck } from "../model";
 import { PinCode } from "./Pin";
 import { Group, Select, Setting, Switch } from "../ui";
@@ -15,7 +16,7 @@ function Previous() {
 	const load = () => void api<{ pages?: number; saved?: number }>("GET", "/api/admin/deck/backup").then(setKept, () => setKept(null));
 	useEffect(load, []);
 	if (!kept?.pages) return null;
-	const when = new Date(kept.saved! * 1000).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+	const when = dateTimeText(kept.saved!);
 	const bring = async () => {
 		setBusy(true);
 		try {
