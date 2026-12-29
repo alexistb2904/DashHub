@@ -5,6 +5,7 @@ import { deck, say, type Deck } from "../../core/store";
 import { asLook, LOOK_BYTES, NAV, readLook, slug, FONT_FILE, FONTS, type Look, type Nav, type Palette, type Theme } from "../../core/theme";
 import { setEditorAccent } from "../../core/server";
 import { dialog, fetchShare, mutate } from "../model";
+import { saveFile } from "../saveFile";
 
 export const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1e1719", text: "#ebe5e2" },
@@ -192,12 +193,7 @@ export function updateLook(id: string, change: (look: Look) => Look) {
 	});
 }
 
-export function exportLook(look: Look) {
-	const url = URL.createObjectURL(new Blob([JSON.stringify(packLook(look), null, "\t") + "\n"], { type: "application/json" }));
-	const a = Object.assign(document.createElement("a"), { href: url, download: `${look.id}.dashhub-theme.json` });
-	a.click();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+export const exportLook = (look: Look) => saveFile(`${look.id}.dashhub-theme.json`, JSON.stringify(packLook(look), null, "\t") + "\n");
 
 export function removeLook(look: Look) {
 	mutate((x) => {

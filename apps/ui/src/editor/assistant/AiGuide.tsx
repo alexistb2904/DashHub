@@ -4,6 +4,7 @@ import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { plugins } from "../../core/store";
 import { forTheAi, jsonIn } from "./prompt";
+import { saveFile } from "../saveFile";
 import { Modal, PathStep } from "../ui";
 
 type About = "theme" | "profile";
@@ -66,11 +67,7 @@ export function AiGuide({ about, start, take, onClose }: { about: About; start: 
 			getSelection()?.selectAllChildren(whole.current!.querySelector("pre")!);
 		}
 	};
-	const save = () => {
-		const url = URL.createObjectURL(new Blob([prompt], { type: "text/markdown" }));
-		Object.assign(document.createElement("a"), { href: url, download: `dashhub-${about}-prompt.md` }).click();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
-	};
+	const save = () => saveFile(`dashhub-${about}-prompt.md`, prompt, "text/markdown");
 	const use = async (text: string) => {
 		const json = jsonIn(text);
 		if (!json) return setError(t("editor.ai_no_code"));

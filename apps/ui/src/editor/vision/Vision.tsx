@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hook
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api } from "../../core/store";
+import { saveFile } from "../saveFile";
 import { Select } from "../ui";
 import { VisionComparison, type VisionMode, type VisionRole, type VisionSource } from "./VisionAutomation";
 
@@ -624,16 +625,7 @@ function Calibration({ pack, plugin, onShowPack, editor }: { pack: Pack | null; 
 		setExportZones(Object.keys(regions).length ? { ...exportZones, regions } : null);
 		setCopied(false);
 	};
-	const downloadExport = () => {
-		const url = URL.createObjectURL(new Blob([preset + "\n"], { type: "application/json" }));
-		const link = document.createElement("a");
-		link.href = url;
-		link.download = "dashhub-vision-zones.json";
-		document.body.append(link);
-		link.click();
-		link.remove();
-		window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-	};
+	const downloadExport = () => saveFile("dashhub-vision-zones.json", preset + "\n");
 	const sourceReady = valid && zoneDefined && !!displayAspect && reading !== null && reading.value !== null && (!wantsOcr || ocrReady);
 	return (
 		<>

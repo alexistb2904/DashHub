@@ -10,6 +10,7 @@ import { addFromCatalogue, Catalogue, CatalogueGhost, CatalogueState, useAdding,
 import { appsLine, hoursLine, modeOf, When, whenOf } from "./OpensWhen";
 import { PagePreview } from "./PagePreview";
 import { dialog, mutate, takeDeck, tilesOf, uid } from "../model";
+import { saveFile } from "../saveFile";
 import { hasNav, NavField, NO_NAV, putNav } from "../themes/NavField";
 import { studioJump } from "../CommandPalette";
 import { walk } from "../automations/packAutomations";
@@ -41,9 +42,7 @@ async function download(profile?: string) {
 			.replace(/[^\p{L}\p{N}]+/gu, "-")
 			.replace(/^-|-$/g, "") || "profile"
 	}.json`;
-	const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
-	link.click();
-	setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+	saveFile(name, text);
 	say(t("profiles.exported_name", { name }));
 }
 
