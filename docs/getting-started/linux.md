@@ -52,6 +52,8 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 The rule gives these devices to the user sitting at the computer, the way Steam's own rules do for controllers. Many systems already allow some of them because Steam, KDE Connect or Arctis Sound Manager is installed. If the Keyboard and Mouse actions, your headset and your Stream Deck already work, you can skip this.
 
+If you installed this rule with version 0.5.6 or earlier and your Stream Deck stays dark, install the new one the same way, then unplug the Stream Deck and plug it back in: the older rule did not cover it.
+
 ### Optional: keyboard and mouse triggers
 
 The automation triggers **A key or a shortcut** and **A mouse button** read your keyboards and mice, on Wayland and X11 alike. Linux keeps those devices for root and the `input` group, so this needs one more rule, [`71-dashhub-triggers.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/71-dashhub-triggers.rules). No package installs it for you:

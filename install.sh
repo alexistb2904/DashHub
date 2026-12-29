@@ -383,24 +383,31 @@ EOF
   }
 
   offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/getting-started/linux.md)
-    local d rule="$tmp/70-dashhub.rules"
+    local d rule="$tmp/70-dashhub.rules" older=
     for d in /etc/udev/rules.d /usr/lib/udev/rules.d /lib/udev/rules.d; do
-      if [ -f "$d/70-dashhub.rules" ]; then ok "udev rule already installed ($d/70-dashhub.rules)"; return 0; fi
+      [ -f "$d/70-dashhub.rules" ] || continue
+      if grep -q '^SUBSYSTEM=="usb"' "$d/70-dashhub.rules"; then ok "udev rule already installed ($d/70-dashhub.rules)"; return 0; fi
+      older="$d/70-dashhub.rules"
+      break
     done
     have udevadm || { info 'No udevadm here, so the udev rule is skipped.'; return 0; }
     step 'Keyboard, mouse and headset permissions (udev rule)'
-    info 'DashHub presses keys and moves the mouse through /dev/uinput, and reads SteelSeries headsets over hidraw.'
-    info 'A udev rule gives these two devices to the user at the computer, as Steam'"'"'s rules do for controllers.'
+    info 'DashHub presses keys and moves the mouse through /dev/uinput, reads SteelSeries headsets over hidraw, and drives the Elgato Stream Deck over USB.'
+    info 'A udev rule gives these devices to the user at the computer, as Steam'"'"'s rules do for controllers.'
     if ! download_source deploy/linux/70-dashhub.rules packaging/linux/70-dashhub.rules >"$rule" || ! grep -q 'uinput' "$rule"; then
       caution 'The rule could not be downloaded. See docs/getting-started/linux.md, "One-time step for the AppImage".'
       return 0
+    fi
+    if [ -n "$older" ]; then
+      if cmp -s "$older" "$rule"; then ok "udev rule already installed ($older)"; return 0; fi
+      info "The rule already installed ($older) lacks the line for the Elgato Stream Deck."
     fi
     grep -v '^#' "$rule" | sed '/^$/d' | while IFS= read -r line; do info "  $line"; done
     if [ "$dry" = 1 ]; then info "Would offer to install it as $udev_rule."; return 0; fi
     if ask "Install it in $udev_rule (sudo)?" y; then
       if need_sudo 'Installing the udev rule' optional && sudo install -m 644 "$rule" "$udev_rule" </dev/null; then
         sudo udevadm control --reload-rules </dev/null || true
-        sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc </dev/null || true
+        sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc --subsystem-match=usb </dev/null || true
         ok "udev rule installed: $udev_rule"
       else
         caution 'The udev rule could not be installed.'

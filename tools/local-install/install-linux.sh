@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs DashHub, built from this repository, into ~/.local for the current user, without root.
 # Requires: python tools/bundle/build.py, then cargo tauri build (or --bundles deb) in apps/desktop/src-tauri.
-# --udev also installs the udev rule (SteelSeries headsets over hidraw, /dev/uinput), with sudo.
+# --udev also installs the udev rule (SteelSeries headsets over hidraw, Stream Deck over USB, /dev/uinput), with sudo.
 # --uninstall removes the app (settings stay in ~/.local/share/com.dashhub.desktop).
 set -eu
 
@@ -58,7 +58,7 @@ command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t 
 if [ "${1:-}" = "--udev" ]; then
     sudo install -m 644 "$rules" /etc/udev/rules.d/70-dashhub.rules
     sudo udevadm control --reload-rules
-    sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc
+    sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=misc --subsystem-match=usb
     echo "udev rule installed."
 fi
 
