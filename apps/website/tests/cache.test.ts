@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cached, forget, limited } from "../server/cache.ts";
+import { cached, forget, limited, limitedKey, sweep } from "../server/cache.ts";
 
 test("one load per key while fresh", async () => {
 	let n = 0;
@@ -31,4 +31,16 @@ test("forget drops the keys under a prefix only", async () => {
 	forget("share:");
 	assert.equal(await cached("share:list:a", 60_000, load), 3);
 	assert.equal(await cached("other:a", 60_000, load), 2);
+});
+
+test("a sweep drops only what is out of date", async () => {
+	let n = 0;
+	const load = async () => ++n;
+	await cached("short", 1000, load);
+	await cached("long", 60_000, load);
+	limitedKey("swept", 1);
+	sweep(Date.now() + 2000);
+	assert.equal(await cached("long", 60_000, load), 2);
+	assert.equal(await cached("short", 1000, load), 3);
+	assert.equal(limitedKey("swept", 1), true);
 });
