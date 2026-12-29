@@ -60,7 +60,7 @@ import { reopen as openDialog, Settings, settingsJump } from "./settings/Setting
 import { DeckSetup, firstPage, openScreens, openStreamDeck, presets } from "./StreamDeck";
 import { SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, shifted, useDesktop } from "./Desktop";
 import { inside } from "../core/layout/desktop";
-import { Menu, Select, Toast, type MenuItem, type Option } from "./ui";
+import { Menu, MenuButton, PointMenu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./help/WhatsNew";
 import { ThemeButton, ThemeEditor } from "./themes/Themes";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode } from "./code/WidgetCode";
@@ -138,18 +138,11 @@ function PanelResize({ side, onResize }: { side: Side; onResize: (side: Side, wi
 const SHORTCUTS = { duplicate: "Ctrl+D", copy: "Ctrl+C", paste: "Ctrl+V" };
 
 function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: number; order?: number[] } }) {
-	const el = useRef<HTMLDivElement>(null);
 	const pages = deck.value!.pages;
 	const close = () => (menu.value = null);
 	const [confirm, setConfirm] = useState(false);
 	useLayoutEffect(() => {
 		setConfirm(false);
-		const pop = el.current!;
-		pop.showPopover();
-		const r = pop.getBoundingClientRect();
-		pop.style.left = `${Math.max(8, Math.min(at.x, innerWidth - r.width - 8))}px`;
-		pop.style.top = `${Math.max(8, Math.min(at.y, innerHeight - r.height - 8))}px`;
-		pop.querySelector("button")?.focus();
 		window.addEventListener("scroll", close, true);
 		window.addEventListener("wheel", close, true);
 		window.addEventListener("resize", close);
@@ -160,19 +153,16 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: numb
 		};
 	}, [at]);
 	const item = (icon: string, label: string, run: () => void, keys?: string, off?: boolean) => (
-		<button
-			type="button"
-			role="menuitem"
-			class="select-opt"
+		<MenuButton
+			icon={icon}
+			label={label}
+			hint={keys}
 			disabled={off}
 			onClick={() => {
 				close();
 				run();
-			}}>
-			<Icon name={icon} size={16} />
-			<span class="select-text">{label}</span>
-			{keys && <span class="select-hint">{keys}</span>}
-		</button>
+			}}
+		/>
 	);
 	const id = at.id;
 	const one = id && picked.value.includes(id) ? undefined : id;
@@ -182,54 +172,40 @@ function TileMenu({ at }: { at: { x: number; y: number; id?: string; page?: numb
 	const spot = p === undefined ? -1 : order.indexOf(p);
 	const shift = (by: number) => p !== undefined && movePage(p, order[spot + by] - p);
 	return (
-		<div
-			ref={el}
-			popover="auto"
-			role="menu"
-			class="select-pop tile-menu"
-			aria-label={t(p === undefined ? "editor.widget_menu" : "editor.page_menu")}
-			onToggle={(e) => {
-				if (e.newState === "closed") close();
-			}}
-			onContextMenu={(e) => e.preventDefault()}
-			onKeyDown={(e) => {
-				const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-				if (!step) return;
-				e.preventDefault();
-				const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
-				all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
-			}}>
-			{p !== undefined && (
+		<PointMenu at={at} label={t(p === undefined ? "editor.widget_menu" : "editor.page_menu")} onClose={close}>
+			{() => (
 				<>
-					{item("chevron-left", t("editor.move_left"), () => shift(-1), undefined, spot <= 0)}
-					{item("chevron-right", t("editor.move_right"), () => shift(1), undefined, spot < 0 || spot === order.length - 1)}
-					{item("copy", t("editor.duplicate"), () => duplicatePage(p))}
-					<hr />
-					<button
-						type="button"
-						role="menuitem"
-						class={`select-opt${confirm ? " danger" : ""}`}
-						disabled={!pages[p]?.target && same.length < 2}
-						onClick={() => {
-							if (!confirm) return setConfirm(true);
-							close();
-							removePage(p);
-						}}>
-						<Icon name="trash" size={16} />
-						<span class="select-text">{confirm ? t("editor.confirm_q") : t("editor.delete_page")}</span>
-					</button>
+					{p !== undefined && (
+						<>
+							{item("chevron-left", t("editor.move_left"), () => shift(-1), undefined, spot <= 0)}
+							{item("chevron-right", t("editor.move_right"), () => shift(1), undefined, spot < 0 || spot === order.length - 1)}
+							{item("copy", t("editor.duplicate"), () => duplicatePage(p))}
+							<hr />
+							<MenuButton
+								icon="trash"
+								label={confirm ? t("editor.confirm_q") : t("editor.delete_page")}
+								danger={confirm}
+								disabled={!pages[p]?.target && same.length < 2}
+								onClick={() => {
+									if (!confirm) return setConfirm(true);
+									close();
+									removePage(p);
+								}}
+							/>
+						</>
+					)}
+					{id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
+					{one && item("note", t("access.copy"), () => copyWidget(one), SHORTCUTS.copy)}
+					{one && item("api", t("editor.widget_code_copy"), () => void copyWidgetCode(one, nameOf(findWidget(deck.value!, one)!)))}
+					{p === undefined && !id && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
+					{p === undefined && !id && item("api", t("editor.widget_code_paste"), () => (pasteCode.value = { screen: { x: at.x, y: at.y } }))}
+					{one && pages.filter(onSurface).length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
+					{one && pages.map((p, i) => i !== pageIndex.value && onSurface(p) && item(p.icon, p.name, () => moveWidget(one, i)))}
+					{id && <hr />}
+					{id && item("trash", t("editor.delete"), () => removeWidget(id), t("editor.key_del"))}
 				</>
 			)}
-			{id && item("copy", t("editor.duplicate"), () => duplicateWidget(id), SHORTCUTS.duplicate)}
-			{one && item("note", t("access.copy"), () => copyWidget(one), SHORTCUTS.copy)}
-			{one && item("api", t("editor.widget_code_copy"), () => void copyWidgetCode(one, nameOf(findWidget(deck.value!, one)!)))}
-			{p === undefined && !id && item("download", t("editor.paste"), pasteWidget, SHORTCUTS.paste, !copied.value)}
-			{p === undefined && !id && item("api", t("editor.widget_code_paste"), () => (pasteCode.value = { screen: { x: at.x, y: at.y } }))}
-			{one && pages.filter(onSurface).length > 1 && <p class="select-group">{t("editor.move_to_page")}</p>}
-			{one && pages.map((p, i) => i !== pageIndex.value && onSurface(p) && item(p.icon, p.name, () => moveWidget(one, i)))}
-			{id && <hr />}
-			{id && item("trash", t("editor.delete"), () => removeWidget(id), t("editor.key_del"))}
-		</div>
+		</PointMenu>
 	);
 }
 

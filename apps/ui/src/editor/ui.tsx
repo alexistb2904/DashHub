@@ -311,6 +311,25 @@ export function Select(props: SelectProps) {
 	);
 }
 
+/** One line of a menu. It does not close the menu. */
+export function MenuButton({ icon, label, hint, danger, disabled, onClick }: { icon: string; label: string; hint?: string; danger?: boolean; disabled?: boolean; onClick: () => void }) {
+	return (
+		<button type="button" role="menuitem" class={`select-opt${danger ? " danger" : ""}`} disabled={disabled} onClick={onClick}>
+			<Icon name={icon} size={16} />
+			<span class="select-text">{label}</span>
+			{hint && <span class="select-hint">{hint}</span>}
+		</button>
+	);
+}
+
+function arrowKeys(e: KeyboardEvent, menu: HTMLElement | null) {
+	const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+	if (!step || !menu) return;
+	e.preventDefault();
+	const all = Array.from(menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+	all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
+}
+
 export type MenuItem = { icon: string; label: string; run: () => void; hint?: string };
 
 export function Menu({ label, icon, text, items, class: extra }: { label: string; icon: string; text?: string; items: MenuItem[]; class?: string }) {
@@ -342,27 +361,18 @@ export function Menu({ label, icon, text, items, class: extra }: { label: string
 					if (ANCHORS) keepOnScreen(pop.current);
 					pop.current.querySelector("button")?.focus();
 				}}
-				onKeyDown={(e) => {
-					const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-					if (!step || !pop.current) return;
-					e.preventDefault();
-					const all = Array.from(pop.current.querySelectorAll<HTMLButtonElement>("button"));
-					all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
-				}}>
+				onKeyDown={(e) => arrowKeys(e, pop.current)}>
 				{items.map((item) => (
-					<button
-						type="button"
-						role="menuitem"
+					<MenuButton
 						key={item.label}
-						class="select-opt"
+						icon={item.icon}
+						label={item.label}
+						hint={item.hint}
 						onClick={() => {
 							pop.current?.hidePopover();
 							item.run();
-						}}>
-						<Icon name={item.icon} size={16} />
-						<span class="select-text">{item.label}</span>
-						{item.hint && <span class="select-hint">{item.hint}</span>}
-					</button>
+						}}
+					/>
 				))}
 			</div>
 		</>
@@ -389,13 +399,7 @@ export function PointMenu({ at, label, class: cls, onClose, children }: { at: { 
 			aria-label={label}
 			onToggle={(e) => e.newState === "closed" && onClose()}
 			onContextMenu={(e) => e.preventDefault()}
-			onKeyDown={(e) => {
-				const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-				if (!step) return;
-				e.preventDefault();
-				const all = Array.from(el.current!.querySelectorAll<HTMLButtonElement>("button"));
-				all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length]?.focus();
-			}}>
+			onKeyDown={(e) => arrowKeys(e, el.current)}>
 			{children(() => el.current?.hidePopover())}
 		</div>
 	);

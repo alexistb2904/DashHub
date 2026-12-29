@@ -1,10 +1,9 @@
 import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
-import { Icon } from "../../core/icons";
 import { api, say, type PluginInfo } from "../../core/store";
 import { relayedOf } from "../model";
 import { useStored } from "../library/stored";
-import { PointMenu } from "../ui";
+import { MenuButton, PointMenu } from "../ui";
 
 export const LOCAL_BASE = "/api/admin/plugin";
 export const SERVER_BASE = "/api/admin/server-plugins";
@@ -49,30 +48,25 @@ function ExtensionMenu({ at, liked, like, server, onClose }: { at: MenuAt; liked
 			{(close) => (
 				<>
 					{change.length > 0 && (
-						<button
-							type="button"
-							role="menuitem"
-							class={`select-opt${sure ? " danger" : ""}`}
+						<MenuButton
+							icon={sure ? "check" : "power"}
+							label={sure ? t("editor.confirm") : on.length ? t("editor.turn_off") : t("editor.turn_on")}
+							danger={sure}
 							onClick={() => {
 								if (!sure) return setSure(true);
 								close();
 								void toggle();
-							}}>
-							<Icon name={sure ? "check" : "power"} size={16} />
-							<span class="select-text">{sure ? t("editor.confirm") : on.length ? t("editor.turn_off") : t("editor.turn_on")}</span>
-						</button>
+							}}
+						/>
 					)}
-					<button
-						type="button"
-						role="menuitem"
-						class="select-opt"
+					<MenuButton
+						icon="star"
+						label={liked ? t("editor.remove_from_favorites") : t("editor.add_to_favorites")}
 						onClick={() => {
 							close();
 							like(!liked);
-						}}>
-						<Icon name="star" size={16} />
-						<span class="select-text">{liked ? t("editor.remove_from_favorites") : t("editor.add_to_favorites")}</span>
-					</button>
+						}}
+					/>
 				</>
 			)}
 		</PointMenu>

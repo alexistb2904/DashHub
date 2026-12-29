@@ -9,7 +9,7 @@ import { deck, type Side } from "../../core/store";
 import { asLook, fontFace, legible, fontOf, readLook, contrast, deskOf, FONTS, type Bar, type Look, type Palette } from "../../core/theme";
 import { AiCard, AiGuide } from "../assistant/AiGuide";
 import { rank } from "../search";
-import { PointMenu, ColorPop, Modal, Select, Switch, Track } from "../ui";
+import { MenuButton, PointMenu, ColorPop, Modal, Select, Switch, Track } from "../ui";
 import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "../library/Shelf";
 import { NavField, putNav } from "./NavField";
 import {
@@ -276,17 +276,14 @@ function LookMenu({ at, onClose }: { at: MenuAt; onClose: () => void }) {
 		<PointMenu at={at} label={lookName(look)} class="look-menu" onClose={onClose}>
 			{(close) => {
 				const item = (icon: string, label: string, run: () => void) => (
-					<button
-						type="button"
-						role="menuitem"
-						class="select-opt"
+					<MenuButton
+						icon={icon}
+						label={label}
 						onClick={() => {
 							close();
 							run();
-						}}>
-						<Icon name={icon} size={16} />
-						<span class="select-text">{label}</span>
-					</button>
+						}}
+					/>
 				);
 				return (
 					<>
@@ -295,18 +292,16 @@ function LookMenu({ at, onClose }: { at: MenuAt; onClose: () => void }) {
 						{saved && look && (
 							<>
 								<hr />
-								<button
-									type="button"
-									role="menuitem"
-									class={`select-opt${sure ? " danger" : ""}`}
+								<MenuButton
+									icon="trash"
+									label={t(sure ? "settings.theme_remove_sure" : "settings.theme_remove")}
+									danger={sure}
 									onClick={() => {
 										if (!sure) return setSure(true);
 										close();
 										removeLook(look);
-									}}>
-									<Icon name="trash" size={16} />
-									<span class="select-text">{t(sure ? "settings.theme_remove_sure" : "settings.theme_remove")}</span>
-								</button>
+									}}
+								/>
 							</>
 						)}
 					</>

@@ -15,7 +15,7 @@ import { hasNav, NavField, NO_NAV, putNav } from "../themes/NavField";
 import { studioJump } from "../CommandPalette";
 import { walk } from "../automations/packAutomations";
 import { triggerIcon, type Automation } from "../automations/Triggers";
-import { Menu, Modal, PointMenu, Select, Switch } from "../ui";
+import { Menu, MenuButton, Modal, PointMenu, Select, Switch } from "../ui";
 import { allWidgets } from "../../widgets/definitions";
 
 type Preview = {
@@ -229,17 +229,14 @@ function RowMenu({ at, p, first, last, onMove, onChange, onRemove, onClose }: Ro
 		<PointMenu at={at} label={p.name || t("logic.untitled")} onClose={onClose}>
 			{(close) => {
 				const item = (icon: string, label: string, run: () => void) => (
-					<button
-						type="button"
-						role="menuitem"
-						class="select-opt"
+					<MenuButton
+						icon={icon}
+						label={label}
 						onClick={() => {
 							close();
 							run();
-						}}>
-						<Icon name={icon} size={16} />
-						<span class="select-text">{label}</span>
-					</button>
+						}}
+					/>
 				);
 				return (
 					<>
@@ -248,20 +245,16 @@ function RowMenu({ at, p, first, last, onMove, onChange, onRemove, onClose }: Ro
 						{hasNav(p) && item("refresh", t("profiles.nav_sync"), () => onChange(withNav(p, NO_NAV)))}
 						{item("download", t("profiles.export"), () => void download(p.id).catch((e) => say(e.message)))}
 						<hr />
-						<button
-							type="button"
-							role="menuitem"
-							class={`select-opt${sure ? " danger" : ""}`}
+						<MenuButton
+							icon="trash"
+							label={t(sure ? "settings.theme_remove_sure" : "profiles.delete_profile")}
+							danger={sure}
 							onClick={() => {
 								if (!sure) return setSure(true);
 								close();
 								onRemove();
-							}}>
-							<Icon name="trash" size={16} />
-							<span class="select-text">
-								{t(sure ? "settings.theme_remove_sure" : "profiles.delete_profile")}
-							</span>
-						</button>
+							}}
+						/>
 						{sure && <p class="hint tile-menu-note">{t("profiles.its_pages_stay_in_the_deck")}</p>}
 					</>
 				);
