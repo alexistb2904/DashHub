@@ -1,12 +1,13 @@
 import { useMemo } from "preact/hooks";
 import { ink, onPhoto, paint, photoUrl } from "../core/appearance";
-import { locale } from "../core/i18n";
+import { hourMinute } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
+import { useClock } from "../core/useClock";
 import { shuffled, Slideshow } from "../widgets/Gallery";
 import { PHOTO_DIM } from "../widgets/definitions";
 import { PageGrid } from "./PageGrid";
-import { clock, SleepFace, sleepShows, useClock } from "./SleepFace";
+import { SleepFace, sleepShows } from "./SleepFace";
 
 const art = (m: { title: string; artist: string }) => `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}`;
 
@@ -28,7 +29,7 @@ function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 	const drift = mode === "black" ? { transform: `translate(${(now.getMinutes() % 5) * 3}px, ${-(now.getMinutes() % 3) * 3}px)` } : undefined;
 	return (
 		<div class="saver-over" style={drift}>
-			{time && <time class="saver-time">{clock(now)}</time>}
+			{time && <time class="saver-time">{hourMinute(now)}</time>}
 			<div class="saver-cards">
 				{playing && (
 					<div class="saver-card">
@@ -45,9 +46,7 @@ function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
 						<span>
 							<b>{last.title}</b>
 							<small>
-								{[last.app, last.time && new Date(last.time * 1000).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })]
-									.filter(Boolean)
-									.join(" · ")}
+								{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}
 							</small>
 						</span>
 					</div>

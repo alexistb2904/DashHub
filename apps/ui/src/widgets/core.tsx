@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ink, legible, textInk } from "../core/appearance";
-import { lang, locale, t } from "../core/i18n";
+import { hourMinute, lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { calm } from "../core/motion";
@@ -9,6 +9,7 @@ import { askConfirm, numpad } from "../core/numpad";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { actionMeta, aimedId, api, now as clockNow, controlMeta, everyPage, editing, guess, playSound, say, send, live as state, type Rule } from "../core/store";
 import { plainColor } from "../core/theme";
+import { useClock } from "../core/useClock";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
 import { keyLabels, LABEL_SIZES } from "./labels";
@@ -482,20 +483,11 @@ function Slider({ w, data, popup }: WidgetProps & { popup?: boolean }) {
 	);
 }
 
-function useNow(fast: boolean) {
-	const [now, setNow] = useState(new Date());
-	useEffect(() => {
-		const id = setInterval(() => setNow(new Date()), fast ? 1000 : 5000);
-		return () => clearInterval(id);
-	}, [fast]);
-	return now;
-}
-
 const cityOf = (zone: string) => t(ZONES.find(([z]) => z === zone)?.[1] ?? zone.split("/").pop()!.replace(/_/g, " "));
 
 function Clock({ w }: WidgetProps) {
 	const design = w.design || "digital";
-	const now = useNow(Boolean(w.seconds) && ["digital", "analog", "binary"].includes(design));
+	const now = useClock(true, w.seconds && ["digital", "analog", "binary"].includes(design) ? 1000 : 5000);
 	const zone = zoneOk(w.zone);
 	const wall = wallTime(now, zone);
 	const hour12 = w.hours ? w.hours === "12" : undefined;
@@ -593,7 +585,7 @@ function Clock({ w }: WidgetProps) {
 }
 
 function WorldClock({ w }: WidgetProps) {
-	const now = useNow(false);
+	const now = useClock(true, 5000);
 	const here = wallTime(now);
 	const zones = (Array.isArray(w.zones) ? w.zones : []).map(zoneOk).filter((z): z is string => Boolean(z));
 	if (!zones.length) return <Empty icon="globe" title={t("hub.no_city_yet")} hint={t("hub.pick_cities_in_the_settings")} />;
@@ -1117,7 +1109,7 @@ type FeedItem = { id: string; icon: string; title: string; body?: string; time: 
 
 function FeedRow({ item }: { item: FeedItem }) {
 	const lang = locale();
-	const hour = useMemo(() => new Date(item.time * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }), [item.time, lang]);
+	const hour = useMemo(() => hourMinute(new Date(item.time * 1000)), [item.time, lang]);
 	return (
 		<li class="feed-item">
 			<span class="feed-icon">

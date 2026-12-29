@@ -1,7 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
+import { hourMinute, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { PING_EVERY, carryOn, check, cycle, deck, goToSleep, link, live as state } from "../core/store";
+import { useClock } from "../core/useClock";
 
 export const SLEEP_SHOWS = ["date", "weather", "hours"];
 export const sleepShows = (): string[] => deck.value?.idle.sleep ?? ["date", "weather"];
@@ -59,25 +60,13 @@ function useLiveWeather(on: boolean) {
 	return live;
 }
 
-export function useClock(on: boolean, every = 1000) {
-	const [now, setNow] = useState(() => new Date());
-	useEffect(() => {
-		if (!on) return;
-		setNow(new Date());
-		const id = setInterval(() => setNow(new Date()), every);
-		return () => clearInterval(id);
-	}, [on, every]);
-	return now;
-}
-
-export const clock = (now: Date) => now.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 const hour = (time: string) => new Date(2000, 0, 1, Number(time.slice(0, 2))).toLocaleTimeString(locale(), { hour: "numeric" });
 
 export function SleepFace({ shows, weather, onWake, style }: { shows: string[]; weather?: SleepWeather | null; onWake?: () => void; style?: Record<string, any> }) {
 	const now = useClock(true);
 	return (
 		<div class="link sleep" data-noswipe onPointerDown={onWake} style={style}>
-			<time class="link-time">{clock(now)}</time>
+			<time class="link-time">{hourMinute(now)}</time>
 			{shows.includes("date") && <span class="link-date">{now.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</span>}
 			{shows.includes("weather") && weather?.temp !== undefined && (
 				<span class="link-wx">
@@ -112,7 +101,7 @@ export function LinkLayer({ covered = false }: { covered?: boolean }) {
 	return (
 		<div class="link down" role="alertdialog" aria-modal="true" aria-label={t("hub.pc_not_reachable")} data-noswipe>
 			<div class="link-bar" key={cycle.value} style={{ "--every": `${PING_EVERY}s` }} />
-			<time class="link-time">{clock(now)}</time>
+			<time class="link-time">{hourMinute(now)}</time>
 			<p class="link-msg">{t("hub.pc_not_reachable")}</p>
 			<div class="link-actions">
 				<button type="button" class="link-btn primary" onClick={carryOn}>

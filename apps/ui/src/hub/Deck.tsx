@@ -39,9 +39,10 @@ import {
 	type Widget,
 } from "../core/store";
 import { type Side } from "../core/theme";
+import { useClock } from "../core/useClock";
 import { Approval } from "../widgets/Approval";
 import { ownLayout, PageGrid, phone } from "./PageGrid";
-import { LinkLayer, useClock } from "./SleepFace";
+import { LinkLayer } from "./SleepFace";
 import { SaverFace } from "./Saver";
 import { saverAt } from "./idle";
 import { laid, viewOf } from "../core/layout/screens";

@@ -98,5 +98,7 @@ export function locale() {
 	return timeFormat.value === "auto" ? region : `${region}-u-hc-h${timeFormat.value === "24" ? 23 : 12}`;
 }
 
-/** A stored "HH:MM" as the time format setting writes it. */
-export const clockTime = (time: string) => new Date(`2000-01-01T${time}`).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+/** Hours and minutes, as the time format setting writes them. */
+export const hourMinute = (date: Date) => date.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+/** A stored "HH:MM", written the same way. */
+export const clockTime = (time: string) => hourMinute(new Date(`2000-01-01T${time}`));
