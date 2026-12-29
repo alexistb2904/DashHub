@@ -137,8 +137,7 @@ async def hosting_name(req):
     body = await json_object(req)
     name = _name(body.get("name"), "DashHub Server")
     req.app["settings"]["server_name"] = save_settings({"server_name": name})["server_name"]
-    for cid in list(hub.sockets):
-        hub.send_overview(cid)
+    hub.send_overviews()
     return web.json_response({"ok": True, "name": name})
 
 
@@ -198,8 +197,7 @@ async def hosting_rules(req):
         hub.rules.set(str(body.get("device") or ""), str(body["pc"]), body.get("allow") is True)
     except ValueError:
         raise web.HTTPBadRequest() from None
-    for cid in list(hub.sockets):
-        hub.send_overview(cid)
+    hub.send_overviews()
     return web.json_response({"ok": True, "overview": hub.overview()})
 
 
@@ -226,8 +224,7 @@ async def hosting_sources(req):
         hub.set_sources(str(body.get("device") or ""), body.get("sources"))
     except ValueError:
         raise web.HTTPBadRequest() from None
-    for cid in list(hub.sockets):
-        hub.send_overview(cid)
+    hub.send_overviews()
     return web.json_response({"ok": True, "overview": hub.overview()})
 
 
@@ -241,8 +238,7 @@ async def hosting_device_can(req):
         raise web.HTTPBadRequest() from None
     if not found:
         raise web.HTTPNotFound()
-    for cid in list(hub.sockets):
-        hub.send_overview(cid)
+    hub.send_overviews()
     return web.json_response({"ok": True, "overview": hub.overview()})
 
 
@@ -257,8 +253,8 @@ async def device_name(req):
         raise web.HTTPNotFound()
     _announce(req.app, "settings")
     hub = req.app.get("link_hub")
-    for cid in list(hub.sockets) if hub else []:
-        hub.send_overview(cid)
+    if hub:
+        hub.send_overviews()
     return web.json_response({"ok": True})
 
 

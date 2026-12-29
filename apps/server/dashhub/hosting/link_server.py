@@ -1041,6 +1041,10 @@ class LinkHub:
             self.overviews[cid] = message
             self.send(cid, message)
 
+    def send_overviews(self):
+        for cid in list(self.sockets):
+            self.send_overview(cid)
+
     async def _overview_loop(self):
         while True:
             await asyncio.sleep(OVERVIEW_EVERY)
@@ -1310,6 +1314,5 @@ class LinkHub:
         else:
             raise ValueError(op)
         self.host.publish("manifest", {})
-        for other in list(self.sockets):
-            self.send_overview(other)
+        self.send_overviews()
         return {"ok": True}

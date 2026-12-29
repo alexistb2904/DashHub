@@ -175,6 +175,11 @@ def _help(title, *parts):
 RESET = ("cmd", "docker compose exec dashhub python -m dashhub --server admin reset")
 
 
+def _next_path(value):
+    """Where to go once signed in: a page of this server, never another site."""
+    return value if value.startswith("/") and not value.startswith("//") else "/edit"
+
+
 def login_page(auth, next_path="/edit", error="", code=""):
     setup = not auth.configured
     t = i18n.t
@@ -193,10 +198,9 @@ def login_page(auth, next_path="/edit", error="", code=""):
         fields = _field("password", t("core.server_login_password"), extra="autofocus")
         title, intro, button = t("core.server_login_title"), t("core.server_login_intro"), t("core.server_login_button")
         help_ = _help(t("core.server_help_reset_title"), t("core.server_help_reset_body"), RESET, t("core.server_help_reset_after"))
-    safe_next = next_path if next_path.startswith("/") and not next_path.startswith("//") else "/edit"
     content = (f'<p class="lead">{html.escape(intro)}</p>'
                + (f'<p class="error" role="alert">{html.escape(error)}</p>' if error else "")
-               + f'<form method="post" action="/api/login" autocomplete="on"><input type="hidden" name="next" value="{html.escape(safe_next, quote=True)}">'
+               + f'<form method="post" action="/api/login" autocomplete="on"><input type="hidden" name="next" value="{html.escape(_next_path(next_path), quote=True)}">'
                + fields + f'<button class="go" type="submit">{html.escape(button)}</button></form>'
                + f'<div class="help">{help_}</div>')
     return _shell(title, content)
@@ -232,7 +236,7 @@ async def login_get(req):
             return _page(login_page(auth, error=i18n.t(network_refusal(req))), 403)
         next_path = req.query.get("next", "/edit")
         if auth.session(req.cookies.get(COOKIE)):
-            raise web.HTTPFound(next_path if next_path.startswith("/") and not next_path.startswith("//") else "/edit")
+            raise web.HTTPFound(_next_path(next_path))
         return _page(login_page(auth, next_path))
 
 
@@ -247,8 +251,7 @@ async def login_post(req):
         raise web.HTTPForbidden()
     form = await req.post() if req.content_type != "application/json" else await json_object(req)
     wants_json = req.content_type == "application/json"
-    next_path = str(form.get("next") or "/edit")
-    next_path = next_path if next_path.startswith("/") and not next_path.startswith("//") else "/edit"
+    next_path = _next_path(str(form.get("next") or "/edit"))
     ip = req.remote
 
     def fail(key, status, keep_code=False, **values):

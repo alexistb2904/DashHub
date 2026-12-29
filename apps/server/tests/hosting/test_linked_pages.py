@@ -42,7 +42,7 @@ def test_pages_after_link(folder):
 
 async def test_rules_belong_to_their_pc(folder):
     hub = SimpleNamespace(clients={"0a1b2c3d": {}, "11112222": {}}, rules=devices.Rules(folder / "owned_rules.json"),
-                          host=SimpleNamespace(publish=lambda *_: None), sockets={}, send_overview=lambda _: None)
+                          host=SimpleNamespace(publish=lambda *_: None), send_overviews=lambda: None)
     rule = {"op": "rule", "device": "0a1b2c3d/s:DECK", "pc": "11112222", "allow": False}
     every = dict.fromkeys(permissions.GRANTS, True)
     try:

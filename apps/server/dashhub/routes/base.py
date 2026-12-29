@@ -267,6 +267,14 @@ class WebhookLimits:
 
 
 LIMITS = WebhookLimits()
+
+
+def _refuse_locked(remote):
+    if LIMITS.blocked(remote):
+        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
+                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+
+
 READ_PATH = re.compile(r"/api/push(/[A-Za-z0-9_-]{1,64})?")
 
 
@@ -288,9 +296,7 @@ def webhook(req, remote):
     given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip() or req.query.get("token", "")
     if not given:
         return None
-    if LIMITS.blocked(remote):
-        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
-                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    _refuse_locked(remote)
     given = given.encode()
     write = hmac.compare_digest(given, plugin.webhook_key().encode())
     read_key = getattr(plugin, "read_key", lambda: "")().encode()
@@ -317,9 +323,7 @@ def agent_pc(req, remote):
     given = req.headers.get("Authorization", "").removeprefix("Bearer ").strip()
     if not plugin or not hasattr(plugin, "remote_key") or not given or len(given) > 200:
         return None
-    if LIMITS.blocked(remote):
-        raise web.HTTPTooManyRequests(text="Too many wrong keys from this address. Try again in five minutes.\n",
-                                      headers={"Retry-After": str(int(LIMITS.LOCKOUT))})
+    _refuse_locked(remote)
     pc = plugin.remote_key(given)
     if not pc:
         LIMITS.failed(remote)

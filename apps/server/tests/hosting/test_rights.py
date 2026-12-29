@@ -108,7 +108,7 @@ def test_aim():
 def test_partner_from_pc(folder):
     published = []
     hub = SimpleNamespace(clients={"0a1b2c3d": {}, "11112222": {}}, partners=devices.Partners(folder / "partners.json"),
-                          host=SimpleNamespace(publish=lambda *a: published.append(a[0]), deck={}), sockets={}, send_overview=lambda _: None,
+                          host=SimpleNamespace(publish=lambda *a: published.append(a[0]), deck={}), send_overviews=lambda: None,
                           app={"settings": {"casts": [], "clients": [{"ip": "192.168.1.5", "can": "control"}]}})
     every, none = dict.fromkeys(permissions.GRANTS, True), dict.fromkeys(permissions.GRANTS, False)
     change = {"op": "partner", "device": "b:192.168.1.5", "pc": "11112222"}
