@@ -151,6 +151,28 @@ def run():
                 stage.locator(".dy-main:not([hidden]) .dy-label", has_text="night").wait_for()
                 page.wait_for_function(f"() => ({fill})() === 'Into the night'")
 
+                page.evaluate("""() => {
+                    const { animate } = Element.prototype, motions = window.dynamicMotions = [];
+                    Element.prototype.animate = function (...args) {
+                        const motion = animate.apply(this, args);
+                        motions.push(motion);
+                        return motion;
+                    };
+                }""")
+                on_beat = [[at, "Few words to sing right now", [[at + i * .5, at + i * .5 + .4, word + " "] for i, word in enumerate("Few words to sing right now".split())]]
+                           for at in (1, 4, 7)]
+                lyrics["data"] = {"synced": True, "words": True, "profile": {"bpm": 120}, "lines": on_beat}
+                beats = "() => window.dynamicMotions.some(m => !m.old && m.playState === 'running' && m.effect.getTiming().iterations === Infinity)"
+                for title in ("Beat one", "Beat two"):
+                    page.evaluate("() => { for (const motion of window.dynamicMotions) motion.old = true; }")
+                    media(page, 1.6, True, title)
+                    page.wait_for_function(beats)
+                lyrics["data"] = WORDS
+                media(page, 2.05)
+                stage.locator(".dy-main .dy-label", has_text="alive").wait_for()
+                left = page.evaluate("() => window.dynamicMotions.filter(m => m.playState === 'running' && !m.effect.target.isConnected).length")
+                assert not left, f"{left} animations of the songs before still run"
+
                 media(page, 2.05)
                 for style in ("dynamic", "fill", "glow", "karaoke", "pop"):
                     tile = page.locator(f'[data-id="{"words" if style == "dynamic" else style}"]')

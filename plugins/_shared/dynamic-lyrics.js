@@ -1305,6 +1305,8 @@ function mount(stage, plan, latest) {
 			document.removeEventListener("visibilitychange", refresh);
 			document.fonts?.removeEventListener?.("loadingdone", fonts);
 			mediaQuery.removeEventListener("change", relayout);
+			// The browser keeps drawing for an animation without end, even once its element is gone.
+			for (const motion of stage.getAnimations?.({ subtree: true }) ?? []) motion.cancel();
 			stage.replaceChildren();
 		},
 	};
