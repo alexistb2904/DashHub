@@ -262,7 +262,8 @@ async def run(exe, folder, hud, assets, monitor=1):
             while any(w.is_running() for w in workers) and time.perf_counter()-t<15:
                 await asyncio.sleep(.05)
             idle=time.perf_counter()-t
-            assert 11.6 <= idle <= 14, idle
+            # Turning the extension off during a reading ends the worker at once; otherwise it leaves after its idle delay.
+            assert idle < 1 or 11.6 <= idle <= 14, idle
             print(f"Vision child exited after disable in {idle:.3f}s", flush=True)
         finally:
             out=await stop()
