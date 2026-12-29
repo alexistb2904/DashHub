@@ -147,6 +147,11 @@ def translate_widget(w, folder=None):
     return out
 
 
+def folder_of(plugin):
+    """Where the texts of an extension are, None when it has no folder."""
+    return plugin.folder / "locales" if plugin and plugin.folder else None
+
+
 def strings(folders):
     out = {}
     for folder in folders:

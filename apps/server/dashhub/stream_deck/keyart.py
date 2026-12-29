@@ -829,7 +829,7 @@ def _note(host, w, wide, high):
 def _card(host, w, wide, high):
     kind = w.get("type")
     meta, owner = host.widget_meta(kind) or {}, host.plugins.get(str(kind).split(".")[0])
-    name = i18n.t(meta["label"], owner.folder / "locales" if owner and owner.folder else None) if meta.get("label") else CARD_NAMES.get(kind) or _leaf(kind)
+    name = i18n.t(meta["label"], i18n.folder_of(owner)) if meta.get("label") else CARD_NAMES.get(kind) or _leaf(kind)
     if kind == "web":
         name = urlsplit(logic.render(w.get("url") or "", host.state).strip()).hostname or name
     label = w.get("label") or name

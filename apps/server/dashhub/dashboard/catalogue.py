@@ -1514,7 +1514,7 @@ class Context:
     def plugin_name(self, pid):
         plugin = self.host.plugins.get(pid)
         if plugin:
-            return i18n.t(plugin.name, plugin.folder / "locales" if plugin.folder else None)
+            return i18n.t(plugin.name, i18n.folder_of(plugin))
         folder = bundled(pid) / "locales"
         name = i18n.t(f"{pid}.name", folder) if folder.is_dir() else pid
         return pid.capitalize() if name == f"{pid}.name" else name

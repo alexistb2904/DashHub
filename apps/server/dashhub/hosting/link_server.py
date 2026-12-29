@@ -798,7 +798,7 @@ class LinkHub:
         for plugin in self.host.plugins.values():
             if plugin.id == f"pc-{cid}" or not self.host.enabled(plugin):
                 continue
-            loc = plugin.folder / "locales" if plugin.folder else None
+            loc = i18n.folder_of(plugin)
             found = [{**Host._meta(meta, loc), "id": f"{plugin.id}.{key}"} for key, (meta, _) in plugin.declared("action").items() if not meta.get("hidden")]
             if found:
                 groups.append({"id": plugin.id, "name": i18n.t(plugin.name, loc), "icon": plugin.icon, "actions": found})

@@ -235,7 +235,7 @@ class Plugin:
         return other.storage
 
     def t(self, text, **values):
-        return i18n.t(text, self.folder / "locales" if self.folder else None, **values)
+        return i18n.t(text, i18n.folder_of(self), **values)
 
     def publish(self, state, part=None):
         self.host.set_state(f"{self.id}_{part}" if part else self.id, state)

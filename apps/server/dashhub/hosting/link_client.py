@@ -342,7 +342,7 @@ class LinkClient:
                 if right is None or do.startswith("pc-"):
                     continue
                 plugin = self.host.plugins.get(do.partition(".")[0])
-                loc = plugin.folder / "locales" if plugin and plugin.folder else None
+                loc = i18n.folder_of(plugin)
                 shown = Host._meta(meta, loc)
                 group = i18n.t(plugin.name, loc) if plugin else ""
                 out.append({"id": do, "label": shown["label"], "right": right, "group": group, "icon": meta.get("icon") or (plugin.icon if plugin else None),
@@ -368,7 +368,7 @@ class LinkClient:
                 if name.startswith("pc-") or permissions.right_for(name) is None:
                     continue
                 plugin = self.host.plugins.get(name.partition(".")[0])
-                shown = Host._meta(meta, plugin.folder / "locales" if plugin and plugin.folder else None)
+                shown = Host._meta(meta, i18n.folder_of(plugin))
                 out.append({"id": name, "label": shown["label"], "icon": meta.get("icon") or (plugin.icon if plugin else None),
                             "value": meta.get("value"), "muted": meta.get("muted"), "tap": meta.get("tap"), "pool": meta.get("pool"),
                             "fields": shown["fields"]})
@@ -738,7 +738,7 @@ class LinkClient:
             for p in self.host.plugins.values():
                 if not self._shares(p):
                     continue
-                loc = p.folder / "locales" if p.folder else None
+                loc = i18n.folder_of(p)
                 widgets = (i18n.translate_widget(w, loc) for w in p.widgets)
                 presets = (i18n.translate_widget(x, loc) for x in Host._presets(p))
                 out.append({"id": p.id, "version": market.installed_tag(p.folder) if p.folder else None, "name": i18n.t(p.name, loc),

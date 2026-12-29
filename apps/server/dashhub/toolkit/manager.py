@@ -50,7 +50,7 @@ class Manager:
     def _step(self):
         if not self.flow:
             return None
-        folder = self.plugin.folder / "locales" if self.plugin.folder else None
+        folder = i18n.folder_of(self.plugin)
         step = dict(self.flow.step)
         step["fields"] = [i18n.translate_field(f, folder) for f in step.get("fields") or ()]
         return step
