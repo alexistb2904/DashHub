@@ -4,7 +4,6 @@ import { accentOf, appearance, systemAccent } from "../../core/appearance";
 import { OldEngine } from "../../core/engine";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
-import { PHOTO_DIM } from "../../core/registry";
 import { asLook, LOOK_BYTES, type Theme } from "../../core/theme";
 import { actionMeta, api, deck, desktopOptions, editingServer, hosting, linkInfo, plugins, state, type Idle, type Saver, type Side } from "../../core/store";
 import { OVERLAYS, SAVERS } from "../../hub/idle";
@@ -31,6 +30,7 @@ import { LookSettings } from "../themes/Themes";
 import { TOURS } from "../help/tours";
 import { StarProject, Suggest } from "../help/WhatsNew";
 import { deviceLabel, editorAccent, setEditorAccent } from "../../core/server";
+import { PHOTO_DIM } from "../../widgets/definitions";
 
 const TABS = [
 	{ id: "general", icon: "settings", label: "editor.general", part: "settings.nav_start" },

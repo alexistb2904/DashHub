@@ -5,7 +5,6 @@ import { clockTime, locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { asLook, type Nav } from "../../core/theme";
 import { appName, STATE_HOLD, type Profile, type Trigger } from "../../core/profiles";
-import { allWidgets } from "../../core/registry";
 import { actionMeta, api, deck, deckRev, editingServer, hosting, pageIndex, plugins, say, state, type Action, type Deck, type Page, type Widget } from "../../core/store";
 import { DayChips, Fields, IconField, TimeSelect } from "../fields/Fields";
 import { CondList, condsText } from "../logic/Logic";
@@ -17,6 +16,7 @@ import { studioJump } from "../CommandPalette";
 import { walk } from "../automations/packAutomations";
 import { triggerIcon, type Automation } from "../automations/Triggers";
 import { Menu, Modal, PointMenu, Select, Switch } from "../controls/ui";
+import { allWidgets } from "../../widgets/definitions";
 
 type Preview = {
 	name: string;

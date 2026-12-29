@@ -1,7 +1,7 @@
 import { computed } from "@preact/signals";
 import { t } from "../../core/i18n";
-import { allWidgets } from "../../core/registry";
 import { actionMeta, plugins, type Widget } from "../../core/store";
+import { allWidgets } from "../../widgets/definitions";
 
 const computerBrightness = computed(() => plugins.value.find((p) => p.id === "brightness" && p.enabled && p.category === "windows"));
 

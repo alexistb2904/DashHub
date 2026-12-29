@@ -3,7 +3,6 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import type { Cond } from "../../core/logic";
 import type { Profile } from "../../core/profiles";
-import { allWidgets } from "../../core/registry";
 import { actionMeta, controlMeta, deck, plugins, type Action, type Page, type Sequence, type Widget } from "../../core/store";
 import { asGrid } from "../../core/layout/desktop";
 import { answer, type Step } from "./assistantState";
@@ -13,6 +12,7 @@ import { branchesOf, condsText, summarize } from "../logic/Logic";
 import { findWidget } from "../model/model";
 import { opensWhen } from "../profiles/Profiles";
 import { actionName, describeTrigger, repeatText, startsOf, triggerIcon, type Automation } from "../automations/Triggers";
+import { allWidgets } from "../../widgets/definitions";
 
 const GESTURES: Record<string, string> = { actions: "logic.tap", holdActions: "logic.long_press", doubleActions: "logic.double_tap" };
 const PRESSED: Record<string, string> = { hold: "holdActions", double: "doubleActions" };

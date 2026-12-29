@@ -13,11 +13,11 @@ import "../src/widgets/pc";
 import { PageGrid } from "../src/hub/Deck";
 import { applyAccent } from "../src/core/appearance";
 import { Icon } from "../src/core/icons";
-import { allWidgets } from "../src/core/registry";
 import { closeSheet, connect, editing, loadPlugins, sheet, type Page, type Widget, type WidgetMeta } from "../src/core/store";
 import { check, summary } from "./checks";
 import type { Fixture, MakeFixture } from "./fixture";
 import "./debug.css";
+import { allWidgets } from "../src/widgets/definitions";
 
 const q = new URLSearchParams(location.search);
 const list = (key: string) => (q.get(key) ?? "").split(",").filter(Boolean);

@@ -6,7 +6,7 @@ import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { lookIndex, lookOf, lookup, pathOf, render, resolve, test, testAll, withDefaults } from "../core/logic";
 import { askConfirm, numpad } from "../core/numpad";
-import { registerWidget, TEXT_SIZES, type WidgetProps } from "../core/registry";
+import { registerWidget, type WidgetProps } from "../core/registry";
 import {
 	askKeyboard,
 	actionMeta,
@@ -36,6 +36,7 @@ import { plainColor } from "../core/theme";
 import { swipeFrom } from "../hub/Deck";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
+import { TEXT_SIZES } from "./definitions";
 import { neededBy, readManifest, settingValues, sharedPaths, systemNames, systemsOf, wrongSystem } from "./htmlManifest";
 import { keyLabels, LABEL_SIZES } from "./labels";
 import { chosen, DEFAULT_METRICS, stats } from "./measures";

@@ -2,9 +2,9 @@ import { useMemo } from "preact/hooks";
 import { ink, onPhoto, paint, photoUrl } from "../core/appearance";
 import { locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { PHOTO_DIM } from "../core/registry";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
 import { shuffled, Slideshow } from "../widgets/Gallery";
+import { PHOTO_DIM } from "../widgets/definitions";
 import { PageGrid } from "./Deck";
 import { clock, SleepFace, sleepShows, useClock } from "./SleepFace";
 

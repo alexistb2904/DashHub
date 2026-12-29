@@ -5,7 +5,7 @@ import { accentOf, backdrop, light, useTheme } from "../core/appearance";
 import { lang, locale, t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { Boot, Logo } from "../core/logo";
-import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField, widgetFor } from "../core/registry";
+import { widgetFor } from "../core/registry";
 import { editorColor } from "../core/server";
 import { asLook } from "../core/theme";
 import {
@@ -30,6 +30,7 @@ import {
 import { isShown, Missing, place, tileStyle } from "../hub/Deck";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
+import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
 import { AccessAsks } from "./screens/Access";
 import { Assistant } from "./assistant/Assistant";
 import { AutomationStudio, studioStart } from "./automations/Automations";

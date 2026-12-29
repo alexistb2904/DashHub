@@ -8,7 +8,7 @@ import { lookOf, resolve, testAll } from "../core/logic";
 import { Boot } from "../core/logo";
 import { NumpadLayer } from "../core/numpad";
 import { activeProfile, dotsSide, eligible, followAll, navOf, lingering, pick, watches } from "../core/profiles";
-import { openNotification, PHOTO_DIM, TEXT_SIZES, widgetFor } from "../core/registry";
+import { openNotification, widgetFor } from "../core/registry";
 import {
 	access,
 	aimOf,
@@ -48,6 +48,7 @@ import {
 } from "../core/store";
 import { plainColor, type Side } from "../core/theme";
 import { Approval } from "../widgets/Approval";
+import { PHOTO_DIM, TEXT_SIZES } from "../widgets/definitions";
 import { LinkLayer, useClock } from "./SleepFace";
 import { SaverFace } from "./Saver";
 import { saverAt } from "./idle";

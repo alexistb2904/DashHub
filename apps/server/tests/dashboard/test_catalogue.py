@@ -24,8 +24,8 @@ from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.routes import onboarding  # noqa: E402
 
 ROOT = SERVER.parents[1]
-registry = (ROOT / "apps/ui/src/core/registry.ts").read_text("utf-8")
-core = registry[registry.index("export const CORE_WIDGETS"):registry.index("const translateField")]
+definitions = (ROOT / "apps/ui/src/widgets/definitions.ts").read_text("utf-8")
+core = definitions[definitions.index("export const CORE_WIDGETS"):definitions.index("const translateField")]
 CORE = set(re.findall(r'^\t\ttype: "([\w.]+)"', core, re.M))
 CORE |= set(re.findall(r'registerWidget\("([\w.]+)"', (ROOT / "apps/ui/src/widgets/core.tsx").read_text("utf-8")))
 assert {"button", "slider", "clock", "rings", "pomodoro", "worldclock", "stack", "stat"} <= CORE, CORE
