@@ -11,8 +11,8 @@ For people who build and release DashHub Server. To install and use it, see [How
 ## Releasing a server version
 
 1. Set the new number in `apps/server/VERSION`.
-2. Push a tag with the same number: `git tag server-v0.1.1 && git push origin server-v0.1.1`.
-3. `.github/workflows/server.yml` tests the server, builds the image for amd64 and arm64, pushes `ghcr.io/<owner>/dashhub-server` as `0.1.1`, `0.1` and `latest`, then publishes a GitHub release `server-v0.1.1`. That release is never marked as the latest one, so the desktop apps keep finding their own updates.
+2. Push a tag with the same number: `git tag server-v<version> && git push origin server-v<version>`.
+3. `.github/workflows/server.yml` tests the server, builds the image for amd64 and arm64, pushes `ghcr.io/<owner>/dashhub-server` as the full version, as its first two numbers and as `latest`, then publishes a GitHub release `server-v<version>`. That release is never marked as the latest one, so the desktop apps keep finding their own updates.
 
 The first time, make the `dashhub-server` package public in the repository's Packages settings, so hosts can pull it without signing in. Extensions from the marketplace are still matched against the engine's version (`apps/desktop/src-tauri/tauri.conf.json`), the same as the desktop apps.
 
@@ -26,8 +26,8 @@ Automated, on every push that touches the server (`.github/workflows/server.yml`
 On Windows, run the end-to-end part with `DASHHUB_HOSTING_E2E=1` and the server's own virtual environment:
 
 ```sh
-cd server
-DASHHUB_HOSTING_E2E=1 .venv/Scripts/python.exe test_hosting.py
+cd apps/server
+DASHHUB_HOSTING_E2E=1 .venv/Scripts/python.exe tests/hosting/test_hosting.py
 ```
 
 Simulated, not real hardware: the TV and the Cast session (the tests check the editor's Cast commands and the server's state, not a picture on a TV), Home Assistant (a fake server speaking its API), the PC's shutdown (`DASHHUB_LINK_DRY_POWER=1` records it instead of shutting down), and the PC itself (a Linux process, not Windows).

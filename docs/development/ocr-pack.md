@@ -32,6 +32,10 @@ and extraction stage in user data, and an interrupted or invalid download
 does not replace a working pack. No recognition frames are uploaded, and no
 downloaded Python package is installed via the user's system pip.
 
+## Build
+
+[`engines/ocr/README.md`](https://github.com/alexistb2904/DashHub/blob/main/engines/ocr/README.md) has the commands that build the pack on your machine, and the format of the signed files.
+
 ## Release setup
 
 - Generate one Ed25519 key for OCR release metadata, separately from the Tauri
@@ -78,8 +82,7 @@ tests exercise the explicit install route, version and signature mismatch,
 download interruption, and archive path/contents validation:
 
 ~~~sh
-cd server
-python -m unittest -v test_vision test_vision_packs
+python tools/checks/test_all.py apps/server/tests/screen_vision/test_vision.py apps/server/tests/screen_vision/test_vision_packs.py
 ~~~
 
 Measure both the standard installer and the separate ZIP on each target OS.

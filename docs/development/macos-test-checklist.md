@@ -6,7 +6,7 @@ order: 140
 
 # macOS test checklist
 
-The shared `test.yml` workflow runs all server and extension tests, Chromium UI tests and dependency checks on Ubuntu, Windows, macOS ARM and Intel. `apps/server/tests/platform/test_macos.py` has two parts: CoreAudio, SMC, `nowplaying-cli`, the Now Playing helper protocol and `system_profiler` parsing run against fakes on every OS; the native part (input, permissions, clipboard, audio actions with a mocked CoreAudio, media backends with mocked players) runs on macOS only and never changes the volume, the default device or the clipboard.
+The shared `test.yml` workflow runs all server and extension tests, Chromium UI tests and dependency checks on Ubuntu, Windows, macOS ARM and Intel. Two files cover macOS: `apps/server/tests/platform/test_macos_parsers.py` runs CoreAudio, SMC, `nowplaying-cli`, the Now Playing helper protocol and `system_profiler` parsing against fakes on every OS; `apps/server/tests/platform/test_macos.py`, the native part (input, permissions, clipboard, audio actions with a mocked CoreAudio, media backends with mocked players) runs on macOS only and never changes the volume, the default device or the clipboard.
 
 `test-macos.yml` runs on Apple silicon and Intel runners: WebKit UI tests, the native tests, on Apple silicon a soundboard and microphone check through a BlackHole loopback device installed on the runner only, the Now Playing helper build and smoke run, the PyInstaller server and its startup, Rust compilation and an ad hoc signed DMG whose architecture and contents are checked. It publishes nothing.
 

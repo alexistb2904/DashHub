@@ -14,7 +14,7 @@ The Store build is the same Tauri app and the same bundled Python server as the 
 powershell -ExecutionPolicy Bypass -File deploy/msix/build-msix.ps1
 ```
 
-This builds `web/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `deploy/msix/out\DashHub_<version>_x64.msix`. It needs what [Build the desktop app](building-desktop.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
+This builds `apps/ui/`, the server (PyInstaller) and the app (`cargo build --release`), then packs `deploy/msix/out\DashHub_<version>_x64.msix`. It needs what [Build the desktop app](building-desktop.md) lists, plus the Windows SDK for `makeappx.exe` and `signtool.exe`. The Tauri CLI is not needed.
 
 - `-SkipBuild` packs the last build without rebuilding it.
 - `-TestSign` also writes a signed copy for local installs (see below).
