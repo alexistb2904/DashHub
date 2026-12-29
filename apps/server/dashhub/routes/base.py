@@ -18,7 +18,7 @@ from aiohttp import web
 
 from ..dashboard import deck
 from ..displays import devices, display_failover
-from ..core import i18n
+from ..core import desktop_app, i18n
 from ..extensions.host import Host
 from ..mobile.android import SCREEN_PREFIX
 from ..displays.old_tablets import MARK
@@ -631,7 +631,7 @@ TRAY_ALL = {"recast": "core.tray_recast_all", "uncast": "core.tray_uncast_all"}
 
 
 def _managed_event(event, **details):
-    print("DASHHUB " + json.dumps({"event": event, **details}), file=sys.__stdout__, flush=True)
+    desktop_app.tell({"event": event, **details})
 
 
 def _announce(app, event):

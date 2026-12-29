@@ -3,13 +3,12 @@ import asyncio
 import json
 import os
 import re
-import sys
 import time
 import webbrowser
 
 import aiohttp
 
-from . import i18n
+from . import desktop_app, i18n
 from ..platform import overlay
 from ..extensions.market import MARKET
 from .paths import DATA, read_json
@@ -166,7 +165,7 @@ async def unannounced():
 
 def show_inbox(host):
     if host.managed:
-        print("DASHHUB " + json.dumps({"event": "feedback"}), file=sys.__stdout__, flush=True)
+        desktop_app.tell({"event": "feedback"})
     else:
         webbrowser.open(f"http://127.0.0.1:{host.settings['port']}/edit#feedback")
 

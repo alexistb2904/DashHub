@@ -6,6 +6,7 @@ import time
 
 import aiohttp
 
+from . import desktop_app
 from .paths import BUNDLE
 from .whatsnew import REPO, TIMEOUT
 
@@ -107,5 +108,5 @@ class Updates:
         line = {"event": "update", "action": action}
         if action == "automatic":
             line["value"] = bool(value)
-        self.write("DASHHUB " + json.dumps(line))
+        self.write(desktop_app.line(line))
         return True

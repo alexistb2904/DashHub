@@ -8,7 +8,7 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
-from ..core import i18n
+from ..core import desktop_app, i18n
 
 SPOTS = ["top-right", "top-left", "center", "bottom-right", "bottom-left"]
 POWERSHELL = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe"
@@ -70,11 +70,11 @@ def show(port, title, body, position, seconds, buttons=(), key=None):
     event = {"event": "overlay", "url": url, "position": position if position in SPOTS else SPOTS[0], "seconds": seconds}
     if buttons:
         event["buttons"] = True
-    print("DASHHUB " + json.dumps(event), file=sys.__stdout__, flush=True)
+    desktop_app.tell(event)
 
 
 def close():
-    print("DASHHUB " + json.dumps({"event": "overlay_close"}), file=sys.__stdout__, flush=True)
+    desktop_app.tell({"event": "overlay_close"})
 
 
 def wait(on_answer, count, seconds):
