@@ -16,7 +16,7 @@ Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type 
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/ui/src/widgets/<Name>.tsx` (or append to `core.tsx`, `charts.tsx`, `pc.tsx`)                   | component + `registerWidget("<type>", Comp)` at file end                                                                                                      |
 | `apps/ui/src/entries/hub.tsx` and `apps/ui/src/entries/edit.tsx`                                                         | `import "../widgets/<Name>"` (MUST: both, only for a new file)                                                                                                 |
-| `apps/ui/src/core/registry.ts` `CORE_WIDGETS`                                                        | `WidgetMeta` entry: `type, label, icon, w, h, fields, keywords?` (order = Library order)                                                                      |
+| `apps/ui/src/widgets/definitions.ts` `CORE_WIDGETS`                                                        | `WidgetMeta` entry: `type, label, icon, w, h, fields, keywords?` (order = Library order)                                                                      |
 | `apps/ui/src/i18n/<lang>/hub.json`, all 16 langs (`de en es fr id it ja ko nb nl pl pt ru tr uk zh`) | every new key (`hub.*` in `hub.json`, `editor.*` in `editor.json`)                                                                                            |
 | `apps/ui/src/styles/deck/<name>.css` + its `@import` in `apps/ui/src/styles/deck.css`                | widget classes. The import goes before `navigation-styles.css`: the order is the cascade                                                                                                                                                |
 | `apps/server/dashhub/dashboard/widget_code.py` `CORE`                                                           | the type, else pasting or importing widget code refuses it (`core.widget_code_unknown_type`)                                                                  |
@@ -35,7 +35,7 @@ type WidgetProps = { w: Widget; data?: Record<string, unknown> }; // core/regist
 type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/store.ts
 ```
 
-- `w`: the saved tile. Settings are top-level keys (`w.path`, `w.design`). Old tiles may lack new keys: MUST read with a fallback (`w.max ?? 100`, `Number(w.max) || 100`). `newWidget()` (`apps/ui/src/editor/model/model.ts`) only fills `default`s at creation.
+- `w`: the saved tile. Settings are top-level keys (`w.path`, `w.design`). Old tiles may lack new keys: MUST read with a fallback (`w.max ?? 100`, `Number(w.max) || 100`). `newWidget()` (`apps/ui/src/editor/model.ts`) only fills `default`s at creation.
 - `data`: readings of another PC when the tile is pinned to one. MUST read live values as `data ?? state.value`, never `state.value` alone.
 - `state` (signal, `core/store`): flat map of published paths (`system.cpu`, `media.title`, `vars.<name>`). Reading `.value` in render subscribes. In timers use `state.peek()`.
 - Helpers (`core/logic`): `resolve(obj, path)` value at a path, `render(template, obj)` fills `{path}` placeholders, `test`/`testAll` conditions.
@@ -46,18 +46,18 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
 - Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
 - Errors: `registerWidget` wraps in an error boundary (shows `.missing`). Do not add your own try around render.
-- Tile (`apps/ui/src/hub/Deck.tsx`) renders `<div class="tile" data-type={w.type} data-id={w.id}><Comp w data/></div>`. Tile applies background, colours, opacity, corners, text scale. The component fills it.
+- Tile (`apps/ui/src/hub/PageGrid.tsx`) renders `<div class="tile" data-type={w.type} data-id={w.id}><Comp w data/></div>`. Tile applies background, colours, opacity, corners, text scale. The component fills it.
 
 ## Settings schema (`Field`, `core/store.ts`)
 
-Helpers in registry.ts: `text(key, label, extra)`, `bool(key, label, default)`, `choice(key, label, [[value, labelKey]], default)`, `variant(...)` (visual style picker). Shared consts: `LIST`, `LABEL_KEY`, `VALUE_KEY`, `FORMAT`, `UNIT`.
+Helpers in `widgets/definitions.ts`: `text(key, label, extra)`, `bool(key, label, default)`, `choice(key, label, [[value, labelKey]], default)`, `variant(...)` (visual style picker). Shared consts: `LIST`, `LABEL_KEY`, `VALUE_KEY`, `FORMAT`, `UNIT`.
 
 - `label`, `help`, choice labels are i18n keys (translated by `translateField`). NEVER literal text.
 - Props: `default`, `help`, `when` (`"key"` truthy, `"key=a|b"`), `custom` (select accepts a typed value), `min max step plus percent` (range), `url` (remote), `multi`, `choicesFrom(state, current)`, `placeholder`.
 - Kinds (`apps/ui/src/editor/fields/Fields.tsx`): `text textarea code number datetime secret select variant modes bool range multi remote path condition icon image images videos folder folders sound app process keys list paths entries page api actions rules labels control bgcolor inkcolor`.
 - MUST: a value from a known set (zones, devices, speakers, apps) is `select` with `custom: true`, or `remote` with `url` returning `[{value, label, icon?, group?}]` (e.g. `/api/admin/speakers`). NEVER a bare `text`.
 - A state path is kind `path` (has the variable picker). Text keys named `text title body value` get the `{var}` button automatically.
-- Do NOT redeclare shared fields: the editor appends `TEXT_SIZE`, `TEXT_FIT`, `BACKGROUND`, `TILE_STYLE`, `INK`, `BACKGROUND_PHOTO`, `SHOW_WHEN` (`apps/ui/src/editor/Editor.tsx`).
+- Do NOT redeclare shared fields: the editor appends `TEXT_SIZE`, `TEXT_FIT`, `BACKGROUND`, `TILE_STYLE`, `INK`, `BACKGROUND_PHOTO`, `SHOW_WHEN` (`apps/ui/src/editor/Inspector.tsx`).
 
 ## Sizing
 
@@ -103,7 +103,7 @@ registerWidget("meter", Meter);
 ```
 
 ```ts
-// registry.ts CORE_WIDGETS
+// widgets/definitions.ts CORE_WIDGETS
 { type: "meter", label: "hub.meter", icon: "speed", w: 4, h: 2, keywords: ["hub.meter_keywords"],
   fields: [text("label", "hub.title"), { key: "path", label: "hub.variable", kind: "path", default: "system.cpu" },
     { key: "max", label: "hub.maximum_value", kind: "number", default: 100 }] },
@@ -140,7 +140,7 @@ Plus: imports in `entries/hub.tsx` and `entries/edit.tsx`, the CSS in a sheet of
 - NEVER comments or docstrings, except section delimiters or a why the code cannot show.
 - NEVER a semicolon or em dash in comments or user-facing strings.
 - No new dependency. Reuse helpers above.
-- Not a breaking plugin API change unless you alter `window.DashHub` (registry.ts end): then log it in `docs/plugin-api-breaks.json`.
+- Not a breaking plugin API change unless you alter `window.DashHub` (`core/registry.ts` end): then log it in `docs/plugin-api-breaks.json`.
 
 ## Final checklist
 
