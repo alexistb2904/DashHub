@@ -1,3 +1,5 @@
+import { linear } from "./oklch.ts";
+
 /** `desk` is the background of the editor, when it differs from the one of the screens. */
 export type Palette = { ground: string; tile: string; text: string; desk?: string };
 export const SIDES = ["left", "right", "top", "bottom"] as const;
@@ -175,7 +177,7 @@ export const mix = (a: string, b: string, part: number) =>
 
 const luminance = (hex: string) =>
 	rgb(hex)
-		.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+		.map(linear)
 		.reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
 export function contrast(a: string, b: string) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -211,7 +213,7 @@ const quiet = (p: Palette) => push(mix(p.text, p.tile, 0.28), p.text, (c) => con
 
 /** Its lightness in oklch, the one the accent is held in. */
 function lightness(hex: string) {
-	const [r, g, b] = rgb(hex).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+	const [r, g, b] = rgb(hex).map(linear);
 	return 0.2105 * Math.cbrt(0.4122 * r + 0.5363 * g + 0.0514 * b) + 0.7936 * Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b) - 0.0041 * Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
 }
 

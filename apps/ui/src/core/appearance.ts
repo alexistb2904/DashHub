@@ -1,7 +1,7 @@
 // The theme painted on this page: its colours, its photo, light or dark, and the two style sheets of its own. The calculations on a theme are in theme.ts.
 import { computed, effect, signal } from "@preact/signals";
 import { useEffect } from "preact/hooks";
-import { flat, RELATIVE, shift } from "./oklch";
+import { flat, linear, RELATIVE, shift } from "./oklch";
 import { ambient, deck, desktopOptions, desktopPage, editing, minute, readings, state, type Deck as DeckConfig } from "./store";
 import { asLook, customSheet, lightAt, lookSheet, paleAt, pickAccent, plainColor, type Theme } from "./theme";
 
@@ -102,7 +102,7 @@ function lum(css: string) {
 		const c = document.createElement("canvas").getContext("2d")!;
 		c.fillStyle = css;
 		c.fillRect(0, 0, 1, 1);
-		const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+		const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(linear);
 		lums.set(css, (seen = 0.2126 * r + 0.7152 * g + 0.0722 * b));
 	}
 	return seen;
