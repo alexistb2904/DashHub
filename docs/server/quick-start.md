@@ -28,7 +28,7 @@ You need a Linux machine with [Docker](https://docs.docker.com/engine/install/) 
 
     ```
     DashHub server is running.
-      Version:          0.1.16
+      Version:          0.1.17
       Screens and Cast: http://192.168.1.20:8770/
       Editor:           https://192.168.1.20:8771/edit
       Root certificate (DashHub server CA) fingerprint, SHA-256: 5c9f2e…

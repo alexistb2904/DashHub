@@ -47,7 +47,7 @@
 	"docs-server-reference.the_server_has_its_own_version": "El servidor tiene su propia versión, publicada aparte de las apps de escritorio. Su editor la muestra en <0>Ajustes</0>, <1>Actualizaciones</1>, busca una nueva al arrancar y luego a diario, y muestra las notas de la versión. Nunca se actualiza solo, así que actualizas tú el host. Tus datos se quedan donde están en todos los casos.",
 	"docs-server-reference.with_the_published_image": "Con la imagen publicada:",
 	"docs-server-reference.built_from_a_checkout_the_root": "Si compilas desde una copia (el <0>docker-compose.yaml</0> de la raíz o Coolify), cambia a la etiqueta de la versión nueva y vuelve a compilar:",
-	"docs-server-reference.replace_server_v0_1_11_with": "Sustituye <0>server-v0.1.16</0> por la versión que aparece en <1>Ajustes</1>",
+	"docs-server-reference.replace_server_v0_1_11_with": "Sustituye <0>server-v0.1.17</0> por la versión que aparece en <1>Ajustes</1>",
 	"docs-server-reference.updates": "Actualizaciones",
 	"docs-server-reference.curl_returns_a_404_or_the": "<0><1>curl</1> devuelve un 404, o la imagen no se descarga.</0> Todavía no hay ninguna versión del servidor publicada. <2>Compila tú la imagen</2>",
 	"docs-server-reference.the_editor_never_opens_open_it": "<0>El editor no se abre nunca.</0> Ábrelo desde un dispositivo de tu red o por Tailscale, en la dirección HTTPS con el puerto 8771. Quita cualquier proxy inverso que tenga delante.",

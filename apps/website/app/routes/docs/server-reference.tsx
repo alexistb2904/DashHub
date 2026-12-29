@@ -20,12 +20,12 @@ const UPDATE_IMAGE = `docker compose pull
 docker compose up -d`;
 
 const UPDATE_SOURCE = `git fetch --tags
-git checkout server-v0.1.16
+git checkout server-v0.1.17
 docker compose up -d --build`;
 
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
-sudo git checkout server-v0.1.16
+sudo git checkout server-v0.1.17
 sudo python3 tools/migrate.py --apply
 sudo systemctl daemon-reload
 sudo .venv/bin/pip install -r apps/server/requirements.txt
