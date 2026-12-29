@@ -532,7 +532,7 @@ POST http://127.0.0.1:<port>/api/admin/import           (body: the file)
 
 The preview lists the pages, the missing extensions and the actions that will arrive switched off. Show that summary to the user and import only after they agree. Never write `deck.json` yourself: the import keeps their current setup safe, and a direct edit doesn't.
 
-After the import, tell the user to open the new profile in the editor and turn on, one by one, the actions marked for review. DashHub leaves them off on purpose: commands, apps, files and links to open, keyboard shortcuts and typing, power, lock and sleep, chat messages, API requests, and actions that post, moderate, restart or delete something in another service, and everything from Home Assistant, Google Home and MQTT. The preview lists them under `review`.
+After the import, tell the user to open the new profile in the editor and turn on, one by one, the actions marked for review. DashHub leaves them off on purpose: commands, apps, files and links to open, keyboard shortcuts and typing, power, lock and sleep, chat messages, API requests, actions that post, moderate, restart or delete something in another service, and everything from Home Assistant, Google Home and MQTT. The preview lists them under `review`.
 
 ### 10. A full example
 
