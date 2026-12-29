@@ -563,10 +563,10 @@ EOF
     server_found=1
     case "$folder" in */apps/server) return 0 ;; */server) ;; *) return 0 ;; esac
     root="${folder%/server}"
-    if [ -e "$root/.git" ] && [ -f "$folder/dashhub/__main__.py" ]; then server_root="$root"
-    elif [ -e "$root/.git" ] && [ -f "$root/apps/server/dashhub/__main__.py" ]; then
-      caution "The new version of DashHub Server is checked out in $root, but its service still starts in the old folder, $folder."
-      caution "Finish by hand with the steps that follow git checkout: ${server_guide%#*}#by-hand"
+    if [ -e "$root/.git" ] && [ -f "$root/apps/server/dashhub/__main__.py" ]; then
+      caution "The new version of DashHub Server is checked out in $root. Its service still names the old folder, $folder, which works."
+      caution "To finish the move, follow the steps that come after git checkout: ${server_guide%#*}#by-hand"
+    elif [ -e "$root/.git" ] && [ -f "$folder/dashhub/__main__.py" ]; then server_root="$root"
     else caution "DashHub Server runs from $folder, which is not a complete git checkout, so this installer cannot update it. See $server_guide"; fi
   }
 

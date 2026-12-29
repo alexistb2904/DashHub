@@ -98,6 +98,8 @@ A Python test is a plain script with asserts. It never calls a real service or a
 3. Add its line to [docs/README.md](docs/README.md), the only index.
 4. Link to other pages with relative paths, and to code with its GitHub address. `python tools/checks/test_docs.py` checks all of this.
 
+The website publishes `extensions`, `reference`, `development` and `ai` at [/developers](https://dashhub.alexistb.com/developers). It reads the files when it is built, so there is nothing to do there.
+
 ## Conventions
 
 - **Code.** Keep the change small and follow the code around it. A comment says why, when the code can't show it. It never repeats what the code does. Names are in English.

@@ -41,7 +41,7 @@ If you come from DashHub Server 0.1.16 or older, the [install script](migrate-fo
     sudo git checkout 'server-v<version>'
     ```
 
-2. Only if you come from DashHub Server 0.1.16 or older, once. The folders of the repository moved, and the service still starts in the old one:
+2. Only if you come from DashHub Server 0.1.16 or older, once. The folders of the repository moved, and the service still names the old one:
 
     ```sh
     sudo python3 tools/migrate.py --apply

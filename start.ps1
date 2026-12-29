@@ -25,6 +25,7 @@ if (-not (Test-Path $py)) {
                 if ($LASTEXITCODE) { Stop-Start "the migration stopped, see above" }
                 # not now: the hooks of AI agents run from server\.venv until DashHub starts and updates them
                 Write-Host "Once DashHub has started, you can delete the old folders with: $base tools\migrate.py --apply --clean"
+                Write-Host "If you use AI agents in WSL, install their hooks again in the editor before that."
             } else {
                 Write-Host "Not done. To do it later: $base tools\migrate.py --apply"
             }

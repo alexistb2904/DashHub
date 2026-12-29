@@ -150,6 +150,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     await tap(0)
     assert ran == [] and not decks.panel and keyart.armed(mic), "too short: the key says how long to hold"
     await hold(0, 0.7)
+    await settle(lambda: ran == ["toggle"])
     assert ran == ["toggle"] and not keyart.armed(mic)
     ran.clear()
     decks.push("touch", True, (mic, 0, 0))
@@ -166,6 +167,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     assert ran == [] and keyart.ARMED["mic"][0] == "hold"
     keyart.ARMED["mic"] = "hold", time.monotonic() - 1
     await tap(0)
+    await settle(lambda: ran == ["held"])
     assert ran == ["held"], "not the action of a plain press"
 
     # One level at a time, and the last one wins
@@ -248,6 +250,7 @@ async def panels(host, decks, sim, ran, tap, settle):
     await settle(lambda: sim.brightness == 70)
     assert ran == []
     await tap(0)
+    await settle(lambda: ran == ["toggle"])
     assert ran == ["toggle"]
     del host.deck["streamdeck"]["sleep"]
     host.set_state("timer", clock or {})
@@ -361,6 +364,7 @@ async def main():
     assert ran == [], "a double press does not answer it"
     keyart.ARMED["mic"] = ("tap", time.monotonic() - 1)
     await tap(0)
+    await settle(lambda: ran == ["toggle"])
     assert ran == ["toggle"] and not keyart.armed(asked)
     keyart.ARMED["mic"] = ("tap", time.monotonic() - keyart.ARM_FOR)
     await tap(0)
@@ -381,6 +385,7 @@ async def main():
     assert ran == [], "a key that changed meanwhile asks for its new action"
     keyart.ARMED["dc"] = (second, time.monotonic() - 1)
     await tap(3)
+    await settle(lambda: ran == ["held"])
     assert ran == ["held"]
     keyart.VIEWS["discord.controls"] = keys
     ran.clear()

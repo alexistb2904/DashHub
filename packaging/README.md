@@ -6,6 +6,7 @@ This folder only keeps the addresses that people already use. The files now live
 | --- | --- |
 | `packaging/docker/compose.yaml` | `deploy/docker/compose.yaml` |
 | `packaging/docker/compose.bridge.yaml` | `deploy/docker/compose.bridge.yaml` |
+| `packaging/linux/70-dashhub.rules` | `deploy/linux/70-dashhub.rules` |
 | `packaging/install-linux.sh` | `tools/local-install/install-linux.sh` |
 
 `tools/checks/test_moved_files.py` checks that the copies stay identical.

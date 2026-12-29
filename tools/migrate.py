@@ -256,10 +256,9 @@ def main(argv=None, root=ROOT):
         sys.exit(f"Stopped: {error}\nRun it again, with sudo if the service or the files belong to another user.")
     known = moving | set(builds)
     left = [] if args.only == "service" else [f for top in OLD for f in files(root / top, lambda p: personal(p) or p in known)]
-    if args.to:
-        listed = git(root, "ls-files", "-z", "--", *OLD)
-        replaced = set(listed.stdout.split("\0")) if listed else set()
-        left = [f for f in left if f.relative_to(root).as_posix() not in replaced]
+    listed = git(root, "ls-files", "-z", "--", *OLD)
+    versioned = set(listed.stdout.split("\0")) if listed else set()
+    left = [f for f in left if f.relative_to(root).as_posix() not in versioned]
     if left:
         print("Other files in the old folders, not touched. Git hides them now: move or delete them yourself")
         for file in left[:20]:

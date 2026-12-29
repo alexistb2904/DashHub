@@ -6,7 +6,7 @@ order: 10
 
 # DashHub extension: AI agent reference
 
-Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`. Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour). Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
+Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: [`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template). One short extension per subject: [examples](https://github.com/alexistb2904/DashHub/blob/main/examples/README.md). Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour). Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
 
@@ -135,6 +135,8 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 ## Data routes
 
 ```python
+from aiohttp import web
+
 def routes(self):
     return [("GET", "devices", self.devices)]
 

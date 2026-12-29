@@ -91,8 +91,9 @@ def builds():
     write(root / "web/dist/kept.txt")
     write(root / "packaging/README.md")
     write(root / "server/notes.txt")
+    write(root / "server/dashhub/__main__.py")
     write(root / "secrets/key")
-    subprocess.run(["git", "-C", str(root), "add", "-f", "web/dist/kept.txt", "packaging/README.md"], check=True)
+    subprocess.run(["git", "-C", str(root), "add", "-f", "web/dist/kept.txt", "packaging/README.md", "server/dashhub/__main__.py"], check=True)
     before = tree(root)
 
     out = run(root, "--clean")
@@ -104,7 +105,8 @@ def builds():
     assert "web/dist kept" in out
     assert (root / "web/dist/index.html").exists() and not (root / "web/node_modules").exists()
     assert not (root / "desktop").exists() and not (root / "native").exists() and not (root / "packaging/build").exists()
-    assert sorted(p.name for p in (root / "server").iterdir()) == ["notes.txt"]
+    assert "  server/notes.txt" in out and "server/dashhub/__main__.py" not in out, "only the files git does not have are named"
+    assert sorted(p.relative_to(root / "server").as_posix() for p in (root / "server").rglob("*.*")) == ["dashhub/__main__.py", "notes.txt"]
     assert (root / "secrets/key").exists() and (root / "packaging/README.md").exists()
 
     # Without git, nobody can tell what is tracked.

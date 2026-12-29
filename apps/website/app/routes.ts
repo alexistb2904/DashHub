@@ -65,6 +65,13 @@ export default [
 		)
 	),
 
+	/* Written in English only, like docs/. */
+	route("developers", "routes/developers/index.tsx"),
+	route("developers/*", "routes/developers/page.tsx"),
+	route("developers/:folder/:page.md", "routes/developers/markdown.ts"),
+	route("developers/:folder/:group/:page.md", "routes/developers/markdown.ts", { id: "developers/markdown-in-group" }),
+	route("developers/llms.txt", "routes/developers/llms.ts"),
+	route("developers/llms-full.txt", "routes/developers/llms-full.ts"),
 	route("extensions/:slug/readme.md", "routes/extensions/readme.ts"),
 	route("profiles/:slug/download", "routes/profiles/download.ts"),
 	route("profiles/:slug/readme.md", "routes/profiles/readme.ts"),

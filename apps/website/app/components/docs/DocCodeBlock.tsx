@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "../ui/Icon";
 import { t } from "../../i18n";
 
-type Props = { children: string; language?: string };
+type Props = { children: string; language?: string; html?: string };
 
-export function DocCodeBlock({ children, language }: Props) {
+export function DocCodeBlock({ children, language, html }: Props) {
 	const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 	const reset = useRef<number | undefined>(undefined);
 
@@ -31,7 +31,7 @@ export function DocCodeBlock({ children, language }: Props) {
 				</button>
 			</div>
 			<pre tabIndex={0} aria-label={language ? t("common.language_example", language) : t("common.code_example")}>
-				<code>{children}</code>
+				{html ? <code dangerouslySetInnerHTML={{ __html: html }} /> : <code>{children}</code>}
 			</pre>
 			<span className={status === "error" ? "doc-code-feedback" : "sr"} role="status">
 				{status === "copied" && t("common.code_copied_to_clipboard")}

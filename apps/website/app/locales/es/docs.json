@@ -59,5 +59,6 @@
 	"docs.popular_privacy": "Privacidad",
 	"docs.ideas": "Ideas para tu pantalla",
 	"docs.compare": "Comparar DashHub",
-	"docs.how_it_differs": "Precios y funciones junto a los decks que quizá ya conoces."
+	"docs.how_it_differs": "Precios y funciones junto a los decks que quizá ya conoces.",
+	"docs.developer_docs_text": "Escribe una extensión, consulta la API de plugins, ejecuta DashHub desde el código fuente o dale a una IA la página que necesita."
 }

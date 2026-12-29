@@ -1,4 +1,5 @@
 # Build from the repository root: docker build -f apps/website/Dockerfile .
+# The build turns some folders of docs/ into the pages at /developers. Dockerfile.dockerignore lists them.
 # The landing page embeds the real Hub and editor, built from apps/ui and apps/website/demo in the demo stage.
 # The manifest stage reads every extension from plugins/ through the real server, so the demo editor lists
 # the same widgets, actions and settings as the app. If it fails, the demo keeps the committed copy.
@@ -36,6 +37,7 @@ FROM base AS build
 COPY apps/website/package.json apps/website/pnpm-lock.yaml apps/website/
 RUN cd apps/website && pnpm install --frozen-lockfile
 COPY apps/website apps/website
+COPY docs docs
 COPY --from=demo /src/apps/website/demo/dist/assets apps/website/public/demo/assets
 COPY --from=demo /src/apps/website/demo/dist/hub.html /src/apps/website/demo/dist/editor.html /src/apps/website/demo/dist/widget.html apps/website/public/demo/
 # Forms are refused behind the HTTPS proxy unless the build knows the public address.

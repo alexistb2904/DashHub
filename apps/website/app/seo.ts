@@ -31,7 +31,7 @@ export function seo({ title, description, origin, path, image, noindex, type = "
 		{ title },
 		{ name: "description", content: description },
 		{ tagName: "link", rel: "canonical", href: url },
-		...(noindex
+		...(noindex || localPath(path, "fr") === path
 			? []
 			: [...Object.keys(LANGS), "x-default"].map((to) => ({
 					tagName: "link",

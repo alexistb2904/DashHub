@@ -5,6 +5,11 @@
 !apps/server
 !apps/desktop/src-tauri/tauri.conf.json
 !plugins
+!docs/README.md
+!docs/ai
+!docs/development
+!docs/extensions
+!docs/reference
 !apps/website
 **/node_modules
 **/__pycache__

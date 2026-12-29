@@ -148,10 +148,10 @@ function Header() {
 						<Icon name="play" size={18} />
 						{t("common.try_it")}
 					</a>
-					<NavLink to="/docs">
+					<Link to="/docs" aria-current={/^\/docs(\/|$)/.test(pathname) ? "page" : pathname.startsWith("/developers") ? "true" : undefined}>
 						<Icon name="book" size={18} />
 						{t("common.docs")}
-					</NavLink>
+					</Link>
 					<Menu at={pathname} icon="team" label={t("common.community")} current={pathname === "/publishing"} end>
 						<NavLink to="/publishing">
 							<Icon name="rocket" size={18} />
@@ -240,6 +240,8 @@ function Menu({ at, icon, label, current, end, children }: { at: string; icon: I
 
 function Languages() {
 	const { pathname, search } = useLocation();
+	/* The developer documentation is in English only: another language leads to the guides. */
+	const page = bare(pathname).replace(/^\/developers.*/, "/docs");
 	/* A new language is a new page: its texts come with it. The cookie stops the home page from switching back. */
 	return (
 		<nav className="foot-langs" aria-label={t("common.language")}>
@@ -247,7 +249,7 @@ function Languages() {
 			{(Object.keys(LANGS) as Lang[]).map((to) => (
 				<a
 					key={to}
-					href={localPath(bare(pathname), to) + search}
+					href={localPath(page, to) + search}
 					hrefLang={to}
 					lang={to}
 					aria-current={to === lang() ? "true" : undefined}
@@ -295,6 +297,7 @@ function Footer() {
 					<h2>{t("common.make")}</h2>
 					<Link to="/publishing">{t("common.publish_an_extension")}</Link>
 					<Link to="/share">{t("common.share_a_theme_or_widget")}</Link>
+					<Link to="/developers">{t("common.developer_docs")}</Link>
 					<a href="/demo/editor.html">{t("common.try_the_editor")}</a>
 					<a href="https://github.com/alexistb2904/DashHub" target="_blank" rel="noopener">
 						{t("common.source_code")}

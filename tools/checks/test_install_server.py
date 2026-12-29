@@ -77,7 +77,7 @@ def releases():
     git("commit", "-qm", "old", cwd=origin)
     git("tag", OLD, cwd=origin)
     shutil.rmtree(origin / "server")
-    for file in ("apps/server/dashhub/__main__.py", "apps/server/requirements.txt", "apps/ui/package.json", "README"):
+    for file in ("server/dashhub/__main__.py", "apps/server/dashhub/__main__.py", "apps/server/requirements.txt", "apps/ui/package.json", "README"):
         write(origin / file, "new\n")
     write(origin / "tools/migrate.py", (ROOT / "tools/migrate.py").read_text("utf-8"))
     git("add", "-A", cwd=origin)
@@ -244,7 +244,7 @@ try:
     terminal.type("\n")
     terminal.read()
     terminal.close()
-    assert "still starts in the old folder" in terminal.text and "Do it now?" not in terminal.text, terminal.text
+    assert "still names the old folder" in terminal.text and "Do it now?" not in terminal.text, terminal.text
 finally:
     shutil.rmtree(TMP, ignore_errors=True)
 print("test_install_server: ok")

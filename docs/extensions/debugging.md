@@ -11,7 +11,7 @@ order: 100
 - The server writes everything to `dashhub.log` in the data folder (tray icon → Open the log). Run from source, it writes to the terminal instead.
 - A plugin that fails to import, or whose `start()` raises, gets its traceback in the log.
 - `print(..., flush=True)` from a plugin ends up in the log too. Prefix lines with the plugin id.
-- `http://127.0.0.1:<port>/api/manifest` shows what the editor sees: your actions, controls, widgets and presets, already translated.
+- `http://127.0.0.1:<port>/api/manifest` shows what the editor sees: your actions, controls, widgets and presets, already translated. `<port>` is shown in **Editor → Settings → Devices → Network settings**.
 - Open the Hub page in a desktop browser (`http://127.0.0.1:<port>/`) to use the developer tools on your widget. In the console, `DashHub.state.value` is the whole live state.
 
 ## Platform-specific plugins
