@@ -1,6 +1,6 @@
 ---
 title: Bluetooth keyboard and mouse
-description: Use a phone or this PC as the Bluetooth keyboard and mouse of another device.
+description: Use an Android phone as the Bluetooth keyboard and mouse of another device.
 order: 250
 ---
 

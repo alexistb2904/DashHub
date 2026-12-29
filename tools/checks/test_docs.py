@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = re.compile(r"https://github\.com/alexistb2904/DashHub/(?:blob|tree)/main/(.*)")
 LINK = re.compile(r"\]\(([^)\s]+)\)|(?:href|src)=\"([^\"]+)\"")
 # Released apps, scripts and other sites link to these addresses, and to these headings.
-LANDING = {"SERVER": ["update"], "LOGIC": ["api-requests"], "LINUX": [], "SETUP": [], "BUILD": [], "PLUGINS": [], "PLUGIN_API": [], "INTEGRATIONS": [], "SERVER_FR": []}
+LANDING = {"SERVER": ["update"], "LOGIC": ["api-requests"], "LINUX": [], "SETUP": [], "BUILD": [], "PLUGINS": [], "PLUGIN_API": [], "INTEGRATIONS": [],
+           "PRIVACY": [], "AI_AGENTS": [], "ACTIVITY": [], "STREAMDECK": [], "ANDROID": ["keyboard-and-mouse"]}
 FIXED = ["HUB_CREATOR.md", "THEME_CREATOR.md", "docs/ai/custom-html-widget.md", "docs/plugin-api-breaks.json", "docs/media/logo.svg"]
 
 

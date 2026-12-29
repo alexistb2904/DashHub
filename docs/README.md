@@ -1,6 +1,19 @@
 # DashHub documentation
 
-New here? Read [Install DashHub](getting-started/install.md), then [First launch](getting-started/first-launch.md).
+## I want to...
+
+- [install DashHub](getting-started/install.md), then [open it for the first time](getting-started/first-launch.md)
+- [update DashHub](getting-started/install.md#update)
+- [connect a screen](screens/overview.md)
+- [fix a screen that does not connect](screens/connection-problems.md)
+- [connect an app or a device](integrations/overview.md)
+- [run DashHub day and night on a server](server/overview.md)
+- [update a server](server/update.md)
+- [write an extension](extensions/first-extension.md)
+- give an AI one link to write [a custom widget](ai/custom-html-widget.md) or [an extension](ai/extension.md)
+- [add a built-in widget](../CONTRIBUTING.md#add-something)
+
+## All the pages
 
 - [Getting started](#getting-started): install DashHub and open it for the first time.
 - [Screens](#screens): what you put DashHub on: Cast displays, Android, browsers, Stream Deck and the desktop.
@@ -100,7 +113,7 @@ One page per app, device or family.
 | [Hardware sensors and temperatures](integrations/hardware-sensors.md) | Show temperatures, loads and other hardware readings on a tile. |
 | [Monitor brightness and inputs](integrations/monitors.md) | Change the brightness and the input of your monitors. |
 | [Network and Wake-on-LAN](integrations/network.md) | Watch devices on your network, test your speed and wake a PC. |
-| [Bluetooth keyboard and mouse](integrations/bluetooth-keyboard.md) | Use a phone or this PC as the Bluetooth keyboard and mouse of another device. |
+| [Bluetooth keyboard and mouse](integrations/bluetooth-keyboard.md) | Use an Android phone as the Bluetooth keyboard and mouse of another device. |
 | [Clipboard](integrations/clipboard.md) | Copy text, an image or files to the PC's clipboard, or read it when you ask. |
 | [Clips](integrations/clips.md) | Save the last moments of your screen as a video when you press a key. |
 | [Wallpaper Engine](integrations/wallpaper-engine.md) | Change the wallpaper of your PC with Wallpaper Engine. |
@@ -214,7 +227,7 @@ For the people who build, test and release DashHub.
 | [Microsoft Store package](development/msix.md) | Build and check the MSIX package for the Microsoft Store. |
 | [SourceForge mirror](development/sourceforge.md) | How the SourceForge mirror picks its default downloads. |
 | [OCR pack](development/ocr-pack.md) | How the optional OCR program is built, signed, installed and checked. |
-| [Build and test the Companion](development/android-testing.md) | Build the Android Companion and check it on a real phone. |
+| [DashHub Companion](../apps/android/README.md) | Build the Android app and check it on a real phone. |
 | [Activity engineering notes](development/activity-internals.md) | How Activity collects its data, and what was verified on each system. |
 | [Desktop widgets internals](development/desktop-widgets-internals.md) | How DashHub draws widgets on the desktop, what was measured and what was tested. |
 | [Stream Deck internals](development/stream-deck-internals.md) | The Stream Deck library, tests without a device, the Elgato SDK and what was tested. |
