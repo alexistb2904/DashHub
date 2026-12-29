@@ -44,7 +44,8 @@ RUN test -n "$PUBLIC_URL" || (echo "PUBLIC_URL must be available at build time, 
 RUN cd apps/website && pnpm build
 
 FROM node:24-slim
-ENV NODE_ENV=production PORT=3000
+# glibc otherwise keeps the large blocks sharp frees after each picture. The trailing underscores are part of the names.
+ENV NODE_ENV=production PORT=3000 MALLOC_TRIM_THRESHOLD_=1048576 MALLOC_MMAP_THRESHOLD_=4194304
 WORKDIR /app
 COPY --from=deps /src/apps/website/node_modules node_modules
 COPY --from=build /src/apps/website/package.json ./

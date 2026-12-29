@@ -110,7 +110,7 @@ export async function syncAll() {
 			.from(extensions)
 			.where(and(eq(extensions.builtin, false), inArray(extensions.status, ["pending", "changes", "published"])));
 		for (const ext of list) await syncExtension(ext);
-		for (const pack of await db.select().from(packs)) await syncPack(pack);
+		for (const pack of await db.select({ id: packs.id, repoUrl: packs.repoUrl }).from(packs)) await syncPack(pack);
 		await cleanUploads();
 	} finally {
 		running = false;
