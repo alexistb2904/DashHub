@@ -1,10 +1,10 @@
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import type { Look } from "../core/logic";
-import { BACKGROUND, INK, TILE_STYLE } from "../core/registry";
-import { ink, type Field, type Widget } from "../core/store";
-import { Fields } from "./Fields";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import type { Look } from "../../core/logic";
+import { BACKGROUND, INK, TILE_STYLE } from "../../core/registry";
+import { ink, type Field, type Widget } from "../../core/store";
+import { Fields } from "../fields/Fields";
 import { CondList, condsText } from "./Logic";
 
 // In a look an empty value keeps the widget's own style, so the first choice says that instead of "like the theme".

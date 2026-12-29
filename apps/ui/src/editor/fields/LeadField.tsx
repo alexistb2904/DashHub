@@ -1,11 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, deck, type Field } from "../core/store";
-import { KIND_ICON } from "./DeviceMap";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, deck, type Field } from "../../core/store";
+import { KIND_ICON } from "../screens/DeviceMap";
 import { rangeText, type Range } from "./Fields";
-import { goneName, type Known } from "./ScreenPick";
-import { Select, Track } from "./ui";
+import { goneName, type Known } from "../screens/ScreenPick";
+import { Select, Track } from "../controls/ui";
 
 type Lead = { all: number; screens?: Record<string, number> };
 

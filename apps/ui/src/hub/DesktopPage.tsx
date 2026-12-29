@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import { KeyboardLayer } from "../core/keyboard";
 import { NumpadLayer } from "../core/numpad";
 import { api, askKeyboard, deck, desktopOptions, desktopPage, toast, viewport } from "../core/store";
-import { fitted } from "./desktop";
+import { fitted } from "../core/layout/desktop";
 import { isShown, SheetLayer, Tile, useTheme } from "./Deck";
 
 type Rect = [number, number, number, number];

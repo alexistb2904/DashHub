@@ -1,4 +1,4 @@
-import { type Block, type Inline, parseMarkdown } from "../widgets/parseMarkdown.ts";
+import { type Block, type Inline, parseMarkdown } from "../../widgets/parseMarkdown.ts";
 
 export type Media = { src: string; alt: string; video: boolean; href?: string };
 export type Section = { title: string; blocks: Block[] };

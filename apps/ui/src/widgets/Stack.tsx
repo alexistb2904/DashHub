@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { deck, editing, type Widget } from "../core/store";
-import { isShown, Tile } from "../deck/Deck";
+import { isShown, Tile } from "../hub/Deck";
 import { Empty } from "./core";
 import { useShown } from "./Gallery";
 

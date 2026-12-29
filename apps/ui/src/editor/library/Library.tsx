@@ -1,21 +1,21 @@
 import { Fragment } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { lang, locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { CORE_WIDGETS, widgetFor } from "../core/registry";
-import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, say, type PluginInfo, type Widget } from "../core/store";
-import { tileStyle } from "../deck/Deck";
-import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
+import { lang, locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { CORE_WIDGETS, widgetFor } from "../../core/registry";
+import { accentOf, actionMeta, deck, hosting, light, platformOf, plugins, say, type PluginInfo, type Widget } from "../../core/store";
+import { tileStyle } from "../../hub/Deck";
+import { cpuTemperatureSetup } from "../../widgets/cpuTemperature";
 import { qualifyLabels } from "./catalog";
 import { alphabetical, bySection } from "./groups";
-import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "./model";
-import { useExtensionMenu } from "./ExtensionMenu";
+import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, machineList, newWidget, onThisPc, pageOn, pcNames, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "../model/model";
+import { useExtensionMenu } from "../extensions/ExtensionMenu";
 import { fuzzy } from "./search";
 import { ShelfRefresh } from "./Shelf";
 import { useStored } from "./stored";
-import { badgeOf, noteOf, shot } from "./StreamDeck";
-import { pasteCode, WidgetStore } from "./WidgetCode";
-import { missingFields, WidgetSetup } from "./WidgetSetup";
+import { badgeOf, noteOf, shot } from "../streamdeck/StreamDeck";
+import { pasteCode, WidgetStore } from "../code/WidgetCode";
+import { missingFields, WidgetSetup } from "../extensions/WidgetSetup";
 
 const units = (n: number) => (n / 2).toLocaleString(locale());
 

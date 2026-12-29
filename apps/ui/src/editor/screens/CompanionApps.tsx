@@ -1,14 +1,14 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { deviceLabel, saveSettings } from "../core/server";
-import { api, hosting } from "../core/store";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { deviceLabel, saveSettings } from "../../core/server";
+import { api, hosting } from "../../core/store";
 import { UsbGuide, WirelessDebug } from "./AndroidCompanion";
 import { DirectConnection } from "./DirectConnection";
-import { ReportProblem } from "./ReportProblem";
+import { ReportProblem } from "../help/ReportProblem";
 import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, type ScreenPrefs, screenSummary } from "./ScreenDialog";
-import { Group, Modal, Select, Setting, Switch, Track, Waiting } from "./ui";
+import { Group, Modal, Select, Setting, Switch, Track, Waiting } from "../controls/ui";
 
 const ENDPOINT = "/api/admin/companion";
 const RELEASES = "https://github.com/alexistb2904/DashHub/releases/latest";

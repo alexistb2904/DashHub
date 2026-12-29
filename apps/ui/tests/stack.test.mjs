@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PHONE_ROWS, STACK_COLS, stack } from "../src/deck/stack.ts";
+import { PHONE_ROWS, STACK_COLS, stack } from "../src/core/layout/stack.ts";
 
 const page = [
   { id: "clock", x: 0, y: 0, w: 6, h: 4 }, { id: "player", x: 6, y: 0, w: 10, h: 4 },

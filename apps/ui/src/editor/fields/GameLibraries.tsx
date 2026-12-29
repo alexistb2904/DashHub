@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, photoUrl, say, type Field } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, photoUrl, say, type Field } from "../../core/store";
 import { AppBadge, AppPicker, usePhotoUpload } from "./Fields";
 import { CoverImg, GameEditor } from "./GameEditor";
-import { Modal } from "./ui";
+import { Modal } from "../controls/ui";
 
 type Program = { id: string; name: string; path: string; process: string; cover: string };
 type Lib = { id: string; name: string; sources: string[]; programs: Program[]; hidden: string[] };

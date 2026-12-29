@@ -57,11 +57,11 @@ import {
 } from "../core/store";
 import { plainColor, type Side } from "../core/theme";
 import { Approval } from "../widgets/Approval";
-import { LinkLayer, useClock } from "./Link";
+import { LinkLayer, useClock } from "./SleepFace";
 import { SaverFace } from "./Saver";
 import { saverAt } from "./idle";
-import { foldedView, laid, layoutKey, sideOf, viewOf } from "./layout";
-import { PHONE_ROWS, stack, STACK_COLS } from "./stack";
+import { foldedView, laid, layoutKey, sideOf, viewOf } from "../core/layout/screens";
+import { PHONE_ROWS, stack, STACK_COLS } from "../core/layout/stack";
 
 const companionQuery = new URLSearchParams(location.search);
 const companionScreen = companionQuery.get("companion") === "1";

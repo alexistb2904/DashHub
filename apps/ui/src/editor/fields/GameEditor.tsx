@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { lang, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, photoUrl, say, type Field } from "../core/store";
+import { lang, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, photoUrl, say, type Field } from "../../core/store";
 import { ListField, usePhotoUpload } from "./Fields";
-import { Modal, Select, type Option } from "./ui";
+import { Modal, Select, type Option } from "../controls/ui";
 
 type Override = {
 	name?: string;

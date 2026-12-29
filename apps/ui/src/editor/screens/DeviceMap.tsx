@@ -1,11 +1,11 @@
 import { useEffect } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { getSettings, saveSettings } from "../core/server";
-import { api, say } from "../core/store";
-import { loadSetup, pilotOf, setupOverview, setupView } from "./machines";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { getSettings, saveSettings } from "../../core/server";
+import { api, say } from "../../core/store";
+import { loadSetup, pilotOf, setupOverview, setupView } from "../logic/machines";
 import { CAN_LABEL, openScreen } from "./ScreenDialog";
-import { Menu, Select } from "./ui";
+import { Menu, Select } from "../controls/ui";
 
 export type Device = {
 	id: string;

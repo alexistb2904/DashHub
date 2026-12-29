@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { lang, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { actionMeta, api, say, type Action, type Field } from "../core/store";
-import { readManifest, settingValues, sharedPaths, type HtmlSetting } from "../widgets/htmlManifest";
-import { editorPlugins } from "./catalog";
-import { Fields, variableOptions } from "./Fields";
-import { ActionList, summarize } from "./Logic";
+import { lang, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { actionMeta, api, say, type Action, type Field } from "../../core/store";
+import { readManifest, settingValues, sharedPaths, type HtmlSetting } from "../../widgets/htmlManifest";
+import { editorPlugins } from "../library/catalog";
+import { Fields, variableOptions } from "../fields/Fields";
+import { ActionList, summarize } from "../logic/Logic";
 import { readable } from "./WidgetCode";
-import { Select } from "./ui";
+import { Select } from "../controls/ui";
 
 type Values = Record<string, any>;
 type Props = { field: Field; values: Values; onChange: (patch: Values) => void };

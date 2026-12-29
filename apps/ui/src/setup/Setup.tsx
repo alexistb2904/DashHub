@@ -1,4 +1,4 @@
-import { joined, parted } from "../deck/desktop";
+import { joined, parted } from "../core/layout/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { OldEngine } from "../core/engine";
@@ -24,24 +24,24 @@ import {
 } from "../core/server";
 import { asLook } from "../core/theme";
 import { accentOf, api, applyAccent, deck, deckRev, desktopOptions, enabledPlugins, hosting, loadPlugins, pageIndex, plugins, type Deck, type DesktopOptions, type PluginInfo } from "../core/store";
-import { AccessList, Allow, connections, useAccess, usePhoneAddress, WebAddress } from "../edit/Access";
-import { AgentHooks } from "../edit/AgentHooks";
-import { PageCode, useCast } from "../edit/Cast";
-import { addFromCatalogue, CatalogueState, forYou, PageStage, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../edit/Catalogue";
-import { WayBody, Ways, type Way } from "../edit/CompanionApps";
-import { DeskPreview, MonitorMap, problem, useDesktop } from "../edit/Desktop";
-import { linked, QuickSettings } from "../edit/Extensions";
-import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../edit/model";
-import { attachAutomations, usable } from "../edit/packAutomations";
-import { NavField, putNav } from "../edit/NavField";
-import { EditorAccent, ScreenAccent } from "../edit/Settings";
-import { AiProfile } from "../edit/Profiles";
-import { AiLook, applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, LookThumb, QuickLook, savedLooks, ThemeEditor, unasked } from "../edit/Themes";
-import { DiscordGuide, Link } from "../edit/DiscordGuide";
-import { NetHelp } from "../edit/NetHelp";
-import { ReportProblem } from "../edit/ReportProblem";
-import { DeckGrid, type Grid } from "../edit/StreamDeck";
-import { ACCENTS, PathStep, Modal, Switch, ThemeField, Toast } from "../edit/ui";
+import { AccessList, Allow, connections, useAccess, usePhoneAddress, WebAddress } from "../editor/screens/Access";
+import { AgentHooks } from "../editor/extensions/AgentHooks";
+import { PageCode, useCast } from "../editor/screens/Cast";
+import { addFromCatalogue, CatalogueState, forYou, PageStage, pickedLine, useCatalogue, type CatalogueData, type Pack, type Template } from "../editor/profiles/Catalogue";
+import { WayBody, Ways, type Way } from "../editor/screens/CompanionApps";
+import { DeskPreview, MonitorMap, problem, useDesktop } from "../editor/desktop/Desktop";
+import { linked, QuickSettings } from "../editor/extensions/Extensions";
+import { currentPage, gridRows, monitorOf, monitors, mutate, saving, seatMonitors, uid } from "../editor/model/model";
+import { attachAutomations, usable } from "../editor/automations/packAutomations";
+import { NavField, putNav } from "../editor/themes/NavField";
+import { EditorAccent, ScreenAccent } from "../editor/settings/Settings";
+import { AiProfile } from "../editor/profiles/Profiles";
+import { AiLook, applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, LookThumb, QuickLook, savedLooks, ThemeEditor, unasked } from "../editor/themes/Themes";
+import { DiscordGuide, Link } from "../editor/extensions/DiscordGuide";
+import { NetHelp } from "../editor/screens/NetHelp";
+import { ReportProblem } from "../editor/help/ReportProblem";
+import { DeckGrid, type Grid } from "../editor/streamdeck/StreamDeck";
+import { ACCENTS, PathStep, Modal, Switch, ThemeField, Toast } from "../editor/controls/ui";
 import { ember } from "../widgets/core";
 
 // The setup is where a theme gets chosen: trying one never opens a question here.

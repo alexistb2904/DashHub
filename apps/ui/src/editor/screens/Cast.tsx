@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { deviceAddress, deviceLabel, discoverDevices, getNetwork, type CastDevice, type CastScreen, type Network, type Settings } from "../core/server";
-import { api, say } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { deviceAddress, deviceLabel, discoverDevices, getNetwork, type CastDevice, type CastScreen, type Network, type Settings } from "../../core/server";
+import { api, say } from "../../core/store";
 import { usePhoneAddress } from "./Access";
 import { NetHelp, type Trouble } from "./NetHelp";
 import { openScreen, ScreenDialog } from "./ScreenDialog";

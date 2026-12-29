@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
 import {
 	deviceAddress,
 	deviceLabel,
@@ -16,11 +16,11 @@ import {
 	type Others,
 	type Settings,
 	type SettingsView,
-} from "../core/server";
-import { api, deck, hosting, say } from "../core/store";
-import { tilesOf } from "./model";
+} from "../../core/server";
+import { api, deck, hosting, say } from "../../core/store";
+import { tilesOf } from "../model/model";
 import { CAN_LABEL, companionScreen, openScreen, ScreenDialog, screenSummary } from "./ScreenDialog";
-import { Select, Waiting } from "./ui";
+import { Select, Waiting } from "../controls/ui";
 
 const sv = () => (hosting.value === "server" ? "_server" : "");
 

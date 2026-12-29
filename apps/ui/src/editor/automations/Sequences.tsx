@@ -1,13 +1,13 @@
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { deck, say, type Action, type Sequence } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { deck, say, type Action, type Sequence } from "../../core/store";
 import { Step, type Automation } from "./Automations";
-import { InMacro } from "./Fields";
-import { ActionList, root } from "./Logic";
-import { Palette } from "./Palette";
-import { canRecord } from "./Recorder";
-import { addPreset, currentPage, mutate, tilesOf, uid } from "./model";
+import { InMacro } from "../fields/Fields";
+import { ActionList, root } from "../logic/Logic";
+import { Palette } from "../logic/ActionPalette";
+import { canRecord } from "../logic/Recorder";
+import { addPreset, currentPage, mutate, tilesOf, uid } from "../model/model";
 
 const list = (): Sequence[] => deck.value?.sequences ?? [];
 const save = (next: Sequence[]) => mutate((d) => (d.sequences = next));

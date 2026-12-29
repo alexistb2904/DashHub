@@ -1,13 +1,13 @@
 import { computed, effect, signal } from "@preact/signals";
-import { locale, t } from "../core/i18n";
-import { allWidgets } from "../core/registry";
-import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../core/store";
-import { moving, without } from "./drag";
-import { navOf } from "../core/profiles";
-import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../deck/desktop";
-import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../deck/layout";
-import { FONT_FILE, FONTS, type Look } from "../core/theme";
-import type { Option } from "./ui";
+import { locale, t } from "../../core/i18n";
+import { allWidgets } from "../../core/registry";
+import { api, ask, deck, deckRev, desktopOptions, editingServer, machineFor, pageIndex, plugins, say, shownLook, state, type Deck, type Page, type PluginInfo, type Rail, type Widget } from "../../core/store";
+import { moving, without } from "../logic/drag";
+import { navOf } from "../../core/profiles";
+import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../../core/layout/desktop";
+import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../../core/layout/screens";
+import { FONT_FILE, FONTS, type Look } from "../../core/theme";
+import type { Option } from "../controls/ui";
 
 export const selected = signal<string | null>(null);
 export const dialog = signal<"plugins" | "settings" | "automations" | "profiles" | null>(null);

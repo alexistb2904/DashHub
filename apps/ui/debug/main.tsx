@@ -10,7 +10,7 @@ import "../src/widgets/Video";
 import "../src/widgets/Stack";
 import "../src/widgets/charts";
 import "../src/widgets/pc";
-import { PageGrid } from "../src/deck/Deck";
+import { PageGrid } from "../src/hub/Deck";
 import { Icon } from "../src/core/icons";
 import { allWidgets } from "../src/core/registry";
 import { applyAccent, closeSheet, connect, editing, loadPlugins, sheet, type Page, type Widget, type WidgetMeta } from "../src/core/store";

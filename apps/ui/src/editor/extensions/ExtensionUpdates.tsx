@@ -1,14 +1,14 @@
 import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { restartAndOpen } from "../core/server";
-import { api, say, state } from "../core/store";
-import { Markdown } from "../widgets/Markdown";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { restartAndOpen } from "../../core/server";
+import { api, say, state } from "../../core/store";
+import { Markdown } from "../../widgets/Markdown";
 import { Logo } from "./Market";
-import { updateSharedTheme } from "./Themes";
-import { Modal } from "./ui";
-import { updateSharedWidget } from "./WidgetCode";
+import { updateSharedTheme } from "../themes/Themes";
+import { Modal } from "../controls/ui";
+import { updateSharedWidget } from "../code/WidgetCode";
 
 type ExtensionUpdate = {
 	slug: string;

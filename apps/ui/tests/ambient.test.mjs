@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrange, autoZone, clip, dragZone, edgeZone, placeLamp, pushLamp, settle, slide, stretch, zonesOf } from "../src/edit/ambient.ts";
+import { arrange, autoZone, clip, dragZone, edgeZone, placeLamp, pushLamp, settle, slide, stretch, zonesOf } from "../src/editor/fields/ambient.ts";
 
 const paint = (...runs) => runs.flatMap(([side, n]) => Array(n).fill(side));
 

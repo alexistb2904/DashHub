@@ -1,4 +1,4 @@
-import type { Action } from "../core/store";
+import type { Action } from "../../core/store";
 
 /** One key or one click of a recording, as apps/server/dashhub/automation/recorder.py keeps it. Times are in seconds. */
 export type Step = { at: number; held: string[]; key?: string; button?: string; x?: number; y?: number; hold?: number };

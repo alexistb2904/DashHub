@@ -1,16 +1,16 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import type { Can } from "../core/server";
-import { api, deck, editingServer, hosting, linkInfo, say, shownLook, type DeckSummary, type Rail, type Saver } from "../core/store";
-import { navOf } from "../core/profiles";
-import { BARS, SIDES, type Bar, type Side } from "../core/theme";
-import { SAVERS } from "../deck/idle";
-import { saverLabel } from "../deck/Saver";
-import { loadSetup, pilotOf, setupOverview } from "./machines";
-import { Group, Modal, Select, Setting, Switch } from "./ui";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import type { Can } from "../../core/server";
+import { api, deck, editingServer, hosting, linkInfo, say, shownLook, type DeckSummary, type Rail, type Saver } from "../../core/store";
+import { navOf } from "../../core/profiles";
+import { BARS, SIDES, type Bar, type Side } from "../../core/theme";
+import { SAVERS } from "../../hub/idle";
+import { saverLabel } from "../../hub/Saver";
+import { loadSetup, pilotOf, setupOverview } from "../logic/machines";
+import { Group, Modal, Select, Setting, Switch } from "../controls/ui";
 
 export type ScreenPrefs = Rail & { name?: string; show?: string; can?: Can; commands?: boolean; patient?: boolean; saver?: Saver | ""; display_failover?: string };
 /** A companion merges what it receives: an empty value takes its own setting away. */

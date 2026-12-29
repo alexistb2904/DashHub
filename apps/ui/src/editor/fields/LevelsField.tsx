@@ -1,8 +1,8 @@
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import type { Field } from "../core/store";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import type { Field } from "../../core/store";
 import { useRemote } from "./Fields";
-import { Select, Switch, Track } from "./ui";
+import { Select, Switch, Track } from "../controls/ui";
 
 type Level = { value: string; label: string; level: number; on?: boolean };
 const LOUDEST = 200;

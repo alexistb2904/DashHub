@@ -1,9 +1,9 @@
 import { useId } from "preact/hooks";
-import { t } from "../core/i18n";
-import { dotsSide, navOf } from "../core/profiles";
-import { BARS, NAV, SIDES, type Bar, type Look, type Nav, type Side } from "../core/theme";
+import { t } from "../../core/i18n";
+import { dotsSide, navOf } from "../../core/profiles";
+import { BARS, NAV, SIDES, type Bar, type Look, type Nav, type Side } from "../../core/theme";
 import { LookThumb } from "./Themes";
-import { Select, Switch } from "./ui";
+import { Select, Switch } from "../controls/ui";
 
 type Props = {
 	value: Nav;

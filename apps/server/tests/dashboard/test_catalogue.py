@@ -197,7 +197,7 @@ for pack in catalogue.PACKS:
     assert len(set(pack.pages) | set(pack.more)) >= 4, pack.id
     assert not set(pack.pages) & set(pack.more), pack.id
     assert all(t in catalogue.BY_ID for t in pack.pages + pack.more), pack.id
-templates_ts = (ROOT / "apps/ui/src/edit/templates.ts").read_text("utf-8")
+templates_ts = (ROOT / "apps/ui/src/editor/automations/templates.ts").read_text("utf-8")
 known = set(re.findall(r'\b(?:automation|sequence)\("(\w+)"', templates_ts))
 assert all(set(p.autos) <= known for p in catalogue.PACKS), [set(p.autos) - known for p in catalogue.PACKS if set(p.autos) - known]
 programs = {p.id: p for p in catalogue.PACKS if p.program}

@@ -1,15 +1,15 @@
 import type { ComponentChildren } from "preact";
 import { createPortal } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { widgetFor } from "../core/registry";
-import { accentOf, backdrop, deck, light, type Widget } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { widgetFor } from "../../core/registry";
+import { accentOf, backdrop, deck, light, type Widget } from "../../core/store";
 import { copyWidgetCode } from "./WidgetCode";
-import { customSheet } from "../core/theme";
-import { PageGrid, tileStyle } from "../deck/Deck";
-import { variableOptions } from "./Fields";
-import { Modal, Select } from "./ui";
+import { customSheet } from "../../core/theme";
+import { PageGrid, tileStyle } from "../../hub/Deck";
+import { variableOptions } from "../fields/Fields";
+import { Modal, Select } from "../controls/ui";
 
 const INDENT = "  ";
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);

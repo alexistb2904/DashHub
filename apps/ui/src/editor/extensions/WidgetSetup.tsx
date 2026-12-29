@@ -1,9 +1,9 @@
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { api, loadPlugins, type PluginInfo } from "../core/store";
+import { t } from "../../core/i18n";
+import { api, loadPlugins, type PluginInfo } from "../../core/store";
 import { DiscordGuide } from "./DiscordGuide";
-import { Fields } from "./Fields";
-import { Modal } from "./ui";
+import { Fields } from "../fields/Fields";
+import { Modal } from "../controls/ui";
 
 export function missingFields(p: PluginInfo, type: string) {
 	const needs = p.widgets.find((w) => w.type === type)?.needs;

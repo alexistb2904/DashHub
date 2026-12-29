@@ -1,9 +1,9 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, say } from "../core/store";
-import { Modal } from "./ui";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, say } from "../../core/store";
+import { Modal } from "../controls/ui";
 
 type Sound = { name: string; label: string; size: number };
 type Found = { path: string; title: string; url: string };

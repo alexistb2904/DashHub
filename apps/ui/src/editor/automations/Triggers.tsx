@@ -1,13 +1,13 @@
 import { useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { actionMeta, deck, editingServer, state, type Action } from "../core/store";
-import { actionLabels } from "./catalog";
-import { DayChips, dayName, Duration, KeysField, keysText, ProcessField, TimeSelect, VariableSelect, varLabel } from "./Fields";
-import { appCond, CondList, condsText, lasts, summarize, untilText, type Cond } from "./Logic";
-import { loadServerActions, onServer, serverZone } from "./machines";
-import { tilesOf } from "./model";
-import { Select } from "./ui";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { actionMeta, deck, editingServer, state, type Action } from "../../core/store";
+import { actionLabels } from "../library/catalog";
+import { DayChips, dayName, Duration, KeysField, keysText, ProcessField, TimeSelect, VariableSelect, varLabel } from "../fields/Fields";
+import { appCond, CondList, condsText, lasts, summarize, untilText, type Cond } from "../logic/Logic";
+import { loadServerActions, onServer, serverZone } from "../logic/machines";
+import { tilesOf } from "../model/model";
+import { Select } from "../controls/ui";
 import { describeVision, type VisionSource } from "./VisionAutomation";
 
 type Kind = "time" | "interval" | "when" | "change" | "timer" | "keys" | "click" | "start" | "vision";

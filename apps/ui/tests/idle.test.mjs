@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { saverAt, within } from "../src/deck/idle.ts";
+import { saverAt, within } from "../src/hub/idle.ts";
 
 const at = (h, m = 0) => new Date(2026, 0, 1, h, m);
 assert.ok(within(at(23), "23:00", "07:00") && within(at(3), "23:00", "07:00") && within(at(6, 59), "23:00", "07:00"), "a range across midnight");

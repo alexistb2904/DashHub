@@ -307,7 +307,7 @@ The listener only runs while an enabled automation has one of these triggers, an
 
 A click runs that button's actions, as if they came after the notification in its list, and sets `flow.answer` (the button's text), `flow.question` (the title) and `flow.at` (when). An automation on `change` of `flow.at` sees every answer. After `timeout` seconds (5 to 600, 60 by default) a click no longer counts. Windows shows the buttons in its toast, Linux through the desktop's notification server, macOS in a small window of the DashHub app. A DashHub server can't send buttons that carry actions to a linked PC.
 
-The editor opens automations as a page of their own (`/edit#automations`), with sequences, a template gallery and the activity log. Templates live in `apps/ui/src/edit/templates.ts`. An automation made from one starts paused with `"review": true`.
+The editor opens automations as a page of their own (`/edit#automations`), with sequences, a template gallery and the activity log. Templates live in `apps/ui/src/editor/automations/templates.ts`. An automation made from one starts paused with `"review": true`.
 
 ## Sequences
 

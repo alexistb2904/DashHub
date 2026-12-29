@@ -1,14 +1,14 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { getNetwork, getSettings } from "../core/server";
-import { api, plugins, say, state } from "../core/store";
-import { pageAddress } from "./Access";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { getNetwork, getSettings } from "../../core/server";
+import { api, plugins, say, state } from "../../core/store";
+import { pageAddress } from "../screens/Access";
 import { Empty } from "./Automations";
-import { ago, formatValue } from "./Fields";
-import { LOOPBACK } from "./machines";
-import { addPreset, currentPage, dialog } from "./model";
-import { Select } from "./ui";
+import { ago, formatValue } from "../fields/Fields";
+import { LOOPBACK } from "../logic/machines";
+import { addPreset, currentPage, dialog } from "../model/model";
+import { Select } from "../controls/ui";
 
 type Call = { at: number; method: string; path: string; from: string; status: number; error: string };
 type Pushed = { value?: unknown; at?: number };

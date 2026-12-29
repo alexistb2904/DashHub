@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mediaOf, releaseNotes } from "../src/edit/releaseNotes.ts";
+import { mediaOf, releaseNotes } from "../src/editor/help/releaseNotes.ts";
 
 const text = (nodes) => nodes.map((n) => n.text ?? text(n.children ?? [])).join("");
 const CLIP = "https://github.com/user-attachments/assets/7f4ab901-29c5";

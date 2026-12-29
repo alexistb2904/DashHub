@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api } from "../../core/store";
 
 type HookState = { state: "absent" | "installed" | "outdated" | "error"; error?: string };
 type Distro = { distro: string; home: string; agents: Partial<Record<"claude" | "codex", HookState>> };

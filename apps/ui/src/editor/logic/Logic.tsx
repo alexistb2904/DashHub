@@ -1,24 +1,24 @@
 import { useContext, useEffect, useState } from "preact/hooks";
-import { clockTime, locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { resolve } from "../core/logic";
-import { CORE_WIDGETS, translateField } from "../core/registry";
-import { actionMeta, api, controlMeta, deck, hosting, ink, say, state, type Action, type Field, type Widget } from "../core/store";
-import { MAX_LABELS } from "../widgets/labels";
-import { actionLabels } from "./catalog";
+import { clockTime, locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { resolve } from "../../core/logic";
+import { CORE_WIDGETS, translateField } from "../../core/registry";
+import { actionMeta, api, controlMeta, deck, hosting, ink, say, state, type Action, type Field, type Widget } from "../../core/store";
+import { MAX_LABELS } from "../../widgets/labels";
+import { actionLabels } from "../library/catalog";
 import { drops, grab, zone, type Carry } from "./drag";
-import { DayChips, dayName, Duration, Fields, formatValue, InMacro, keysText, ProcessField, TemplateInput, TimeSelect, VariableSelect, varLabel } from "./Fields";
+import { DayChips, dayName, Duration, Fields, formatValue, InMacro, keysText, ProcessField, TemplateInput, TimeSelect, VariableSelect, varLabel } from "../fields/Fields";
 import { machineLabel, machineOf, onServer, remoteMeta } from "./machines";
-import { currentPage, dialTop } from "./model";
-import { loadPin, pinSet } from "./Pin";
-import { Palette } from "./Palette";
+import { currentPage, dialTop } from "../model/model";
+import { loadPin, pinSet } from "../settings/Pin";
+import { Palette } from "./ActionPalette";
 import { canRecord, Recorder } from "./Recorder";
-import { saveAsSequence } from "./Sequences";
-import { reopen, settingsJump } from "./Settings";
-import { Modal, Select, Switch } from "./ui";
+import { saveAsSequence } from "../automations/Sequences";
+import { reopen, settingsJump } from "../settings/Settings";
+import { Modal, Select, Switch } from "../controls/ui";
 
 import type { ComponentChildren } from "preact";
-import type { VisionSource } from "./VisionAutomation";
+import type { VisionSource } from "../automations/VisionAutomation";
 
 // A condition, or a group of them (conds and join) tested as one. link ties it to the one before, join of the list when unset.
 export type Cond = { path?: string; op?: string; value?: string; vision?: VisionSource; join?: "and" | "or"; link?: "and" | "or"; conds?: Cond[] };

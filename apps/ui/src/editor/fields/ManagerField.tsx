@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, type Field } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, type Field } from "../../core/store";
 import { Fields } from "./Fields";
-import { Modal } from "./ui";
+import { Modal } from "../controls/ui";
 
 type Act = { do: string; label: string; icon: string; danger?: boolean; main?: boolean };
 type Item = { id: string; label: string; detail?: string; icon?: string; online?: boolean; status?: string; warn?: boolean; actions?: Act[] };

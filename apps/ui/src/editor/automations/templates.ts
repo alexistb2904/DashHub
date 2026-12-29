@@ -1,7 +1,7 @@
-import { t } from "../core/i18n";
-import { plugins, type Action, type PluginInfo } from "../core/store";
+import { t } from "../../core/i18n";
+import { plugins, type Action, type PluginInfo } from "../../core/store";
 import type { Automation } from "./Triggers";
-import type { Cond } from "./Logic";
+import type { Cond } from "../logic/Logic";
 
 // Every action id, field and state path below is checked against the extensions by apps/server/tests/automation/test_automation_templates.py.
 // Name and description come from automate.tpl_<id> and automate.tpl_<id>_desc.

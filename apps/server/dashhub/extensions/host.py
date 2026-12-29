@@ -969,7 +969,7 @@ GESTURES = ("actions", "holdActions", "doubleActions", "leftActions", "rightActi
 
 
 def machine_use(w, bound):
-    """(acts on a machine, shows its readings, shows only its system readings), like machineUse in deck/Deck.tsx."""
+    """(acts on a machine, shows its readings, shows only its system readings), like machineUse in hub/Deck.tsx."""
     plugin = lambda value: str(value or "").partition(".")[0]  # noqa: E731
     acts = any(plugin(a.get("do")) in bound for k in GESTURES for a in w.get(k) or [] if isinstance(a, dict)) \
         or any(plugin(name) in bound for name in deck.widget_controls(w))

@@ -1,4 +1,4 @@
-"""The automation and sequence templates (apps/ui/src/edit/templates.ts) only use what the extensions really offer.
+"""The automation and sequence templates (apps/ui/src/editor/automations/templates.ts) only use what the extensions really offer.
 
 Checks every action id and its parameters against the actions the extensions declare (with the choices of select
 fields), every state path against the keys the extensions publish, trigger kinds, condition operators, times,
@@ -22,7 +22,7 @@ sys.path.insert(0, str(SERVER))
 from dashhub.extensions.host import Host  # noqa: E402
 from dashhub.core.logic import OPS  # noqa: E402
 
-SOURCE = (ROOT / "apps/ui/src/edit/templates.ts").read_text(encoding="utf-8")
+SOURCE = (ROOT / "apps/ui/src/editor/automations/templates.ts").read_text(encoding="utf-8")
 LOCALES = {lang: json.loads((ROOT / f"apps/ui/src/i18n/{lang}/automate.json").read_text(encoding="utf-8")) for lang in ("en", "fr")}
 ICONS = set(re.findall(r'^\s*"?([a-z0-9-]+)"?:', (ROOT / "apps/ui/src/core/remix.ts").read_text(encoding="utf-8"), re.M))
 TRIGGERS = {"time", "interval", "when", "change", "timer", "start", "keys", "click"}

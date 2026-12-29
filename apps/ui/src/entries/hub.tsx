@@ -1,19 +1,19 @@
-import "./core/legacy";
+import "../core/legacy";
 import { render } from "preact";
-import "./styles/deck.css";
-import "./core/fit";
-import "./widgets/core";
-import "./widgets/Gallery";
-import "./widgets/Mixer";
-import "./widgets/OpenWindows";
-import "./widgets/Video";
-import "./widgets/Stack";
-import "./widgets/charts";
-import "./widgets/pc";
-import { Deck } from "./deck/Deck";
+import "../styles/deck.css";
+import "../core/fit";
+import "../widgets/core";
+import "../widgets/Gallery";
+import "../widgets/Mixer";
+import "../widgets/OpenWindows";
+import "../widgets/Video";
+import "../widgets/Stack";
+import "../widgets/charts";
+import "../widgets/pc";
+import { Deck } from "../hub/Deck";
 import { effect } from "@preact/signals";
-import { access, api, connect, deck, loadPlugins, pageIndex, shownPages, watchLink } from "./core/store";
-import { homeScreen } from "./core/homescreen";
+import { access, api, connect, deck, loadPlugins, pageIndex, shownPages, watchLink } from "../core/store";
+import { homeScreen } from "../core/homescreen";
 
 // This module runs, so the browser is recent enough: a slow start must not show the "too old" page.
 document.querySelector(".too-old")?.remove();

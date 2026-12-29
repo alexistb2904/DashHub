@@ -29,23 +29,23 @@ import {
 	type Page,
 	type Widget,
 } from "../core/store";
-import { isShown, Missing, place, tileStyle, useTheme } from "../deck/Deck";
+import { isShown, Missing, place, tileStyle, useTheme } from "../hub/Deck";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
-import { AccessAsks } from "./Access";
-import { Assistant } from "./Assistant";
-import { AutomationStudio, studioStart } from "./Automations";
-import { actionLabels, nameOf } from "./catalog";
-import { PagesFromCatalogue } from "./Catalogue";
+import { AccessAsks } from "./screens/Access";
+import { Assistant } from "./assistant/Assistant";
+import { AutomationStudio, studioStart } from "./automations/Automations";
+import { actionLabels, nameOf } from "./library/catalog";
+import { PagesFromCatalogue } from "./profiles/Catalogue";
 import { openPalette, paletteKeys } from "./CommandPalette";
-import { Extensions, QuickSettings } from "./Extensions";
-import { ExtensionUpdates } from "./ExtensionUpdates";
-import { FeedbackBadge, inboxAsked } from "./FeedbackInbox";
-import { Fields, visibleFields } from "./Fields";
-import { Library } from "./Library";
-import { ScreenPick } from "./ScreenPick";
-import { condsText, Gestures, States } from "./Logic";
-import { autoLine } from "./machines";
+import { Extensions, QuickSettings } from "./extensions/Extensions";
+import { ExtensionUpdates } from "./extensions/ExtensionUpdates";
+import { FeedbackBadge, inboxAsked } from "./help/FeedbackInbox";
+import { Fields, visibleFields } from "./fields/Fields";
+import { Library } from "./library/Library";
+import { ScreenPick } from "./screens/ScreenPick";
+import { condsText, Gestures, States } from "./logic/Logic";
+import { autoLine } from "./logic/machines";
 import {
 	addPage,
 	addToStack,
@@ -110,20 +110,20 @@ import {
 	placeWidgets,
 	tilesOf,
 	undo,
-} from "./model";
-import { Profiles } from "./Profiles";
-import { reopen as openDialog, Settings, settingsJump } from "./Settings";
-import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, blankKey, KeyPanel, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./StreamDeck";
-import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./Desktop";
-import { inPixels, inside } from "../deck/desktop";
-import { viewOf } from "../deck/layout";
-import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./ui";
-import { WhatsNew } from "./WhatsNew";
-import { ThemeButton, ThemeEditor } from "./Themes";
-import { NeedsNotice } from "./Requirements";
-import { missingFields, WidgetSetup } from "./WidgetSetup";
-import { Looks } from "./Looks";
-import { copyWidgetCode, parseCode, pasteCode, PasteCode, SharedNotice } from "./WidgetCode";
+} from "./model/model";
+import { Profiles } from "./profiles/Profiles";
+import { reopen as openDialog, Settings, settingsJump } from "./settings/Settings";
+import { DeckLink, DeckPanel, DeckSetup, DeckStatus, firstPage, blankKey, KeyPanel, KeyShots, levelOf, marks, marksOf, noteOf, openScreens, openStreamDeck, presets } from "./streamdeck/StreamDeck";
+import { BlockPanel, SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, MonitorRow, openDesktop, PixelBox, shifted, useDesktop } from "./desktop/Desktop";
+import { inPixels, inside } from "../core/layout/desktop";
+import { viewOf } from "../core/layout/screens";
+import { Menu, Select, Switch, Toast, type MenuItem, type Option } from "./controls/ui";
+import { WhatsNew } from "./help/WhatsNew";
+import { ThemeButton, ThemeEditor } from "./themes/Themes";
+import { NeedsNotice } from "./code/Requirements";
+import { missingFields, WidgetSetup } from "./extensions/WidgetSetup";
+import { Looks } from "./logic/Looks";
+import { copyWidgetCode, parseCode, pasteCode, PasteCode, SharedNotice } from "./code/WidgetCode";
 
 const HUB = { w: 1024, h: 600 };
 const KEY = 116,

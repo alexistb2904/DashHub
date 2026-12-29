@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { say } from "../core/store";
+import { t } from "../../core/i18n";
+import { say } from "../../core/store";
 import { transcribe } from "./assistantState";
 
 const RATE = 16_000;

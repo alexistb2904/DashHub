@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carry, guided, setLevel, setTo, wantedOf } from "../src/edit/correction.ts";
+import { carry, guided, setLevel, setTo, wantedOf } from "../src/editor/fields/correction.ts";
 
 test("the guide keeps what the light already has and passes the balance on", () => {
 	const own = { id: "x", name: "x", whites: [{ level: 64, to: "#404650" }], colors: [{ from: "#ffb478", to: "#ffa05a" }], least: 36, reach: 0.3, vivid: 1, curve: 1 };

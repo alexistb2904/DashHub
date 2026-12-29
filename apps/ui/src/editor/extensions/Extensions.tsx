@@ -1,25 +1,25 @@
 import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, editingServer, hosting, plugins, practicing, say, state, type Field, type PluginInfo } from "../core/store";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, editingServer, hosting, plugins, practicing, say, state, type Field, type PluginInfo } from "../../core/store";
 import { ActivityHistory } from "./ActivityHistory";
 import { AgentHooks } from "./AgentHooks";
 import { AgentPlaces } from "./AgentPlaces";
 import { DiscordGuide } from "./DiscordGuide";
 import { LOCAL_BASE, SERVER_BASE, useExtensionMenu, type ServerSide } from "./ExtensionMenu";
 import { ExtensionUpdate, updateCount, UpdatesPane } from "./ExtensionUpdates";
-import { Fields } from "./Fields";
-import { alphabetical, groupByCategory, type Grouped } from "./groups";
-import { loadSetup, setupView } from "./machines";
+import { Fields } from "../fields/Fields";
+import { alphabetical, groupByCategory, type Grouped } from "../library/groups";
+import { loadSetup, setupView } from "../logic/machines";
 import { Market } from "./Market";
-import { dialog, machineList, onThisPc, relayedOf } from "./model";
-import { fuzzy } from "./search";
+import { dialog, machineList, onThisPc, relayedOf } from "../model/model";
+import { fuzzy } from "../library/search";
 import { SoundManager } from "./SoundManager";
-import { openStreamDeck } from "./StreamDeck";
-import { Modal, Switch } from "./ui";
-import { themesWanted } from "./Themes";
-import { ExtensionVision } from "./Vision";
+import { openStreamDeck } from "../streamdeck/StreamDeck";
+import { Modal, Switch } from "../controls/ui";
+import { themesWanted } from "../themes/Themes";
+import { ExtensionVision } from "../vision/Vision";
 
 
 export const linked = (text: string) =>

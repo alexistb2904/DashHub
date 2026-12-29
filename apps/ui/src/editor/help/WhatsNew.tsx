@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { ANCHORS, POPOVERS } from "../core/engine";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { Logo } from "../core/logo";
-import { api } from "../core/store";
-import { Blocks } from "../widgets/Markdown";
-import type { Block } from "../widgets/parseMarkdown";
+import { ANCHORS, POPOVERS } from "../../core/engine";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { Logo } from "../../core/logo";
+import { api } from "../../core/store";
+import { Blocks } from "../../widgets/Markdown";
+import type { Block } from "../../widgets/parseMarkdown";
 import { DISCORD, FeedbackInbox, MAX_MESSAGE, refreshFeedback } from "./FeedbackInbox";
 import { type Media, mediaOf, releaseNotes } from "./releaseNotes";
-import { Group, Modal, Setting } from "./ui";
+import { Group, Modal, Setting } from "../controls/ui";
 
 const ENDPOINT = "/api/admin/whatsnew";
 const REPO = "https://github.com/alexistb2904/DashHub";

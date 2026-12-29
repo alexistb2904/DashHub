@@ -1,14 +1,14 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { restartAndOpen } from "../core/server";
-import { say } from "../core/store";
-import { rank } from "./search";
-import { count, Downloads, Tags } from "./Shelf";
-import { ThemeStore, themesWanted } from "./Themes";
-import { Modal } from "./ui";
-import { WidgetStore } from "./WidgetCode";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { restartAndOpen } from "../../core/server";
+import { say } from "../../core/store";
+import { rank } from "../library/search";
+import { count, Downloads, Tags } from "../library/Shelf";
+import { ThemeStore, themesWanted } from "../themes/Themes";
+import { Modal } from "../controls/ui";
+import { WidgetStore } from "../code/WidgetCode";
 
 const SHELVES = { extensions: ["puzzle", "editor.extensions"], themes: ["palette", "settings.themes"], widgets: ["grid", "editor.widgets"] } as const;
 

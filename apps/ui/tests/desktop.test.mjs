@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { around, asBlock, asGrid, scaled, fitted, freePlace, inPixels, inside, inUnits, joined, parted, gridOf } from "../src/deck/desktop.ts";
+import { around, asBlock, asGrid, scaled, fitted, freePlace, inPixels, inside, inUnits, joined, parted, gridOf } from "../src/core/layout/desktop.ts";
 
 const monitor = { id: "m", name: "LG", w: 1920, h: 1032 };
 const page = { id: "p", monitor, widgets: [

@@ -1,14 +1,14 @@
 import { effect } from "@preact/signals";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { Logo } from "../core/logo";
-import { deck, hush, pageIndex, plugins, type Deck } from "../core/store";
-import { closePalette } from "./CommandPalette";
-import { dialog, menu, surface, tourUrl } from "./model";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { Logo } from "../../core/logo";
+import { deck, hush, pageIndex, plugins, type Deck } from "../../core/store";
+import { closePalette } from "../CommandPalette";
+import { dialog, menu, surface, tourUrl } from "../model/model";
 import { at, FRAME, lacksClock, practicePages, STEPS, switched, visible, type Point, type Side, type Step } from "./tourSteps";
 import { TOURS, type TourId } from "./tours";
-import "../styles/tour.css";
+import "../../styles/tour.css";
 
 const NEXT_MS = 1800,
 	LOOK_MS = 4500;

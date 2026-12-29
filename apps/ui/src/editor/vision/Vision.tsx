@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api } from "../core/store";
-import { Select } from "./ui";
-import { VisionComparison, type VisionMode, type VisionRole, type VisionSource } from "./VisionAutomation";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api } from "../../core/store";
+import { Select } from "../controls/ui";
+import { VisionComparison, type VisionMode, type VisionRole, type VisionSource } from "../automations/VisionAutomation";
 
 const PACK = "/api/admin/vision/ocr";
 const CALIBRATE = "/api/admin/vision/calibrate";

@@ -1,10 +1,10 @@
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, say, type PluginInfo } from "../core/store";
-import { relayedOf } from "./model";
-import { useStored } from "./stored";
-import { PointMenu } from "./ui";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, say, type PluginInfo } from "../../core/store";
+import { relayedOf } from "../model/model";
+import { useStored } from "../library/stored";
+import { PointMenu } from "../controls/ui";
 
 export const LOCAL_BASE = "/api/admin/plugin";
 export const SERVER_BASE = "/api/admin/server-plugins";

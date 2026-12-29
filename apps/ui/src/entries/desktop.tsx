@@ -1,19 +1,19 @@
-import "./core/legacy";
+import "../core/legacy";
 import { render } from "preact";
-import "./styles/deck.css";
-import "./styles/desktop.css";
-import "./core/fit";
-import "./widgets/core";
-import "./widgets/Gallery";
-import "./widgets/Mixer";
-import "./widgets/OpenWindows";
-import "./widgets/Video";
-import "./widgets/Stack";
-import "./widgets/charts";
-import "./widgets/pc";
-import { openNewTabLinks } from "./core/server";
-import { connect, desktopOptions, loadPlugins } from "./core/store";
-import { DesktopPage } from "./deck/DesktopPage";
+import "../styles/deck.css";
+import "../styles/desktop.css";
+import "../core/fit";
+import "../widgets/core";
+import "../widgets/Gallery";
+import "../widgets/Mixer";
+import "../widgets/OpenWindows";
+import "../widgets/Video";
+import "../widgets/Stack";
+import "../widgets/charts";
+import "../widgets/pc";
+import { openNewTabLinks } from "../core/server";
+import { connect, desktopOptions, loadPlugins } from "../core/store";
+import { DesktopPage } from "../hub/DesktopPage";
 
 /** What widgets draw by themselves follows the pace the owner chose, not the monitor's. */
 function capFrames() {

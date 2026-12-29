@@ -1,9 +1,9 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, editingServer, say } from "../core/store";
-import { FFMPEG_URL, videoUrl } from "../widgets/Video";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, editingServer, say } from "../../core/store";
+import { FFMPEG_URL, videoUrl } from "../../widgets/Video";
 
 const VIDEO_MAX = 2 * 1024 ** 3;
 const ffmpeg = signal<boolean | null>(null);

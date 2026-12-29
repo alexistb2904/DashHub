@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
 
 export function Link({ href, children }: { href: string; children: ComponentChildren }) {
 	return (

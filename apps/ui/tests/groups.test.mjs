@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { alphabetical, bySection, groupByCategory } from "../src/edit/groups.ts";
+import { alphabetical, bySection, groupByCategory } from "../src/editor/library/groups.ts";
 
 const ext = (id, category = id) => ({ id, category });
 const shape = (list) => groupByCategory(list).map((g) => [g.id, g.head.id, g.members.map((p) => p.id)]);

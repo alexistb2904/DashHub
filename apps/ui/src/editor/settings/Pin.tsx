@@ -1,9 +1,9 @@
 import { signal } from "@preact/signals";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, say } from "../core/store";
-import { Group, Setting } from "./ui";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, say } from "../../core/store";
+import { Group, Setting } from "../controls/ui";
 
 export const pinSet = signal<boolean | null>(null);
 

@@ -1,18 +1,18 @@
 import { signal } from "@preact/signals";
 import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { accentOf, day, deck, DEFAULT_ACCENT, say, type Deck, type Side } from "../core/store";
-import { asLook, contrast, deskOf, fontFace, legible, fontOf, FONTS, LOOK_BYTES, NAV, readLook, slug, type Bar, type Look, type Nav, type Palette, type Theme } from "../core/theme";
-import { dotsSide, navOf } from "../core/profiles";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { accentOf, day, deck, DEFAULT_ACCENT, say, type Deck, type Side } from "../../core/store";
+import { asLook, contrast, deskOf, fontFace, legible, fontOf, FONTS, LOOK_BYTES, NAV, readLook, slug, type Bar, type Look, type Nav, type Palette, type Theme } from "../../core/theme";
+import { dotsSide, navOf } from "../../core/profiles";
 import { NavField, putNav } from "./NavField";
-import { editorColor, setEditorAccent } from "../core/server";
-import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "./model";
-import { AiCard, AiGuide } from "./AiGuide";
-import { CssField } from "./Code";
-import { rank } from "./search";
-import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "./Shelf";
-import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "./ui";
+import { editorColor, setEditorAccent } from "../../core/server";
+import { dialog, fetchShare, fontFor, mutate, packLook, systemFonts, uploadFont, useFont } from "../model/model";
+import { AiCard, AiGuide } from "../assistant/AiGuide";
+import { CssField } from "../code/Code";
+import { rank } from "../library/search";
+import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "../library/Shelf";
+import { ColorPop, Modal, PointMenu, Select, Switch, Track } from "../controls/ui";
 
 const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1e1719", text: "#ebe5e2" },

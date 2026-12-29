@@ -1,10 +1,10 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, deck } from "../core/store";
-import { ReportProblem } from "./ReportProblem";
-import { PathStep, Select, Setting, Waiting } from "./ui";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, deck } from "../../core/store";
+import { ReportProblem } from "../help/ReportProblem";
+import { PathStep, Select, Setting, Waiting } from "../controls/ui";
 
 const ENDPOINT = "/api/admin/android";
 type Device = { serial: string; state: "device" | "unauthorized" | "offline" | "no_permissions" | "recovery"; model: string; wireless: boolean; installed?: boolean | null };

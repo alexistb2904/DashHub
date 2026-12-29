@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { Logo } from "../core/logo";
-import { api, say } from "../core/store";
-import { Markdown } from "../widgets/Markdown";
-import { Switch } from "./ui";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { Logo } from "../../core/logo";
+import { api, say } from "../../core/store";
+import { Markdown } from "../../widgets/Markdown";
+import { Switch } from "../controls/ui";
 
 const ENDPOINT = "/api/admin/updates";
 const SERVER_GUIDE = "https://github.com/alexistb2904/DashHub/blob/main/docs/SERVER.md#update";

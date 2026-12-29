@@ -5,7 +5,7 @@ import { PHOTO_DIM } from "../core/registry";
 import { deck, ink, onPhoto, paint, photoUrl, live as state, type Idle, type Saver } from "../core/store";
 import { shuffled, Slideshow } from "../widgets/Gallery";
 import { PageGrid } from "./Deck";
-import { clock, SleepFace, sleepShows, useClock } from "./Link";
+import { clock, SleepFace, sleepShows, useClock } from "./SleepFace";
 
 const art = (m: { title: string; artist: string }) => `/p/media/art?t=${encodeURIComponent(`${m.title}|${m.artist}`)}`;
 

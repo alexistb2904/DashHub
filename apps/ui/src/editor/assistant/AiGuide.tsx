@@ -1,15 +1,15 @@
 import { useEffect, useId, useRef, useState } from "preact/hooks";
-import { lang, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { appearance, plugins } from "../core/store";
+import { lang, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { appearance, plugins } from "../../core/store";
 import { forTheAi, jsonIn } from "./prompt";
-import { Modal, PathStep } from "./ui";
+import { Modal, PathStep } from "../controls/ui";
 
 type About = "theme" | "profile";
 
 const GUIDES: Record<About, () => Promise<{ default: string }>> = {
-	theme: () => import("../../../../THEME_CREATOR.md?raw"),
-	profile: () => import("../../../../HUB_CREATOR.md?raw"),
+	theme: () => import("../../../../../THEME_CREATOR.md?raw"),
+	profile: () => import("../../../../../HUB_CREATOR.md?raw"),
 };
 
 function promptOf(about: About, guide: string, start: string) {

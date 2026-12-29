@@ -1329,7 +1329,7 @@ class Pack:
     extra: dict = None  # what else opens the profile by itself: trigger, when, hold, from, to
     minimal: bool = False  # a few large tiles, and the bar out of the way
     games: tuple = ()  # how the names of games in a launcher start, when they point to it too
-    autos: tuple = ()  # ids of apps/ui/src/edit/templates.ts that the editor adds with the profile
+    autos: tuple = ()  # ids of apps/ui/src/editor/automations/templates.ts that the editor adds with the profile
 
 
 def program(id, name, icon, pages, more, apps, opens="core.pack_program_hint", front=None, games=()):

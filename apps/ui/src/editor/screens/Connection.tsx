@@ -1,23 +1,23 @@
-import { joined } from "../deck/desktop";
+import { joined } from "../../core/layout/desktop";
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type AccessState, type Network, type Settings, type SettingsView } from "../core/server";
-import { api, deck, deckRev, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../core/store";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { checkPort, getNetwork, getSettings, restartAndOpen, saveSettings, type AccessState, type Network, type Settings, type SettingsView } from "../../core/server";
+import { api, deck, deckRev, editingServer, hosting, pageIndex, say, type Deck as DeckConfig } from "../../core/store";
 import { AccessAsking, AccessList, connections, usePhoneAddress, WebAddress } from "./Access";
 import { CastScreens } from "./Cast";
 import { reach, Screens, type ScreensTab } from "./DeviceMap";
-import { mutate, saving, selected } from "./model";
-import { PinCode } from "./Pin";
+import { mutate, saving, selected } from "../model/model";
+import { PinCode } from "../settings/Pin";
 import { WayBody, Ways, type Way } from "./CompanionApps";
-import { Group, Select, Setting, Switch } from "./ui";
-import { StarProject } from "./WhatsNew";
+import { Group, Select, Setting, Switch } from "../controls/ui";
+import { StarProject } from "../help/WhatsNew";
 
 type Checks = { automations: number; system: number; focus: number };
 type Speed = Checks & { id: "minimal" | "light" | "balanced" | "fast" | "custom"; profile?: string };
 
-// Mirrors CHECKS and CUSTOM_RANGE in apps/server/dashhub/dashboard/deck.py and the screen's own check in deck/Deck.tsx.
+// Mirrors CHECKS and CUSTOM_RANGE in apps/server/dashhub/dashboard/deck.py and the screen's own check in hub/Deck.tsx.
 const PRESETS: Speed[] = [
 	{ id: "minimal", profile: "≈ 5", automations: 3, system: 5, focus: 2 },
 	{ id: "light", profile: "≈ 2", automations: 1, system: 2, focus: 1 },

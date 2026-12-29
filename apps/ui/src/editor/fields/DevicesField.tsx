@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, type Field } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, type Field } from "../../core/store";
 
 type Device = { id: string; label: string; detail?: string; icon?: string; address?: string; via?: string; online?: boolean; own_name?: string };
 type Net = { name: string; ip?: string; kind?: string };

@@ -1,5 +1,5 @@
-import { joined, type OwnMonitor } from "../deck/desktop";
-import type { Layout as Places } from "../deck/layout";
+import { joined, type OwnMonitor } from "./layout/desktop";
+import type { Layout as Places } from "./layout/screens";
 import { computed, effect, signal, type Signal } from "@preact/signals";
 import type { ComponentType } from "preact";
 import { DisplayFailover, probeBackup } from "./displayFailover";
@@ -450,7 +450,7 @@ export async function send(url: string, body?: unknown, what = ""): Promise<bool
 		}
 		obey(out.client);
 		const fix = (out.client ?? []).find((c: { do?: string }) => c?.do === "flow.fix");
-		if (fix && !editing.value) openSheet((await import("../deck/FixSheet")).FixSheet, { ...fix, retry: () => send(url, body, what) });
+		if (fix && !editing.value) openSheet((await import("../hub/FixSheet")).FixSheet, { ...fix, retry: () => send(url, body, what) });
 		else if (out.errors?.length) say(out.errors[0]);
 		return !out.errors?.length;
 	} catch (e) {

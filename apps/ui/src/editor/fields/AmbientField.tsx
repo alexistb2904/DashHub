@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, type Field } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, type Field } from "../../core/store";
 import { ASPECT, arrange, autoZone, type Box, clip, dragZone, edgeZone, past, placeLamp, placeOf, pushLamp, REACH, type Section, type Side, settle, slide, stretch, type Zone, zonesOf } from "./ambient";
 import { useRemote } from "./Fields";
-import { type Option, Select, Track } from "./ui";
+import { type Option, Select, Track } from "../controls/ui";
 
 type Margins = Partial<Record<"left" | "top" | "right" | "bottom", number>>;
 type Around = { parts?: Section[]; margins?: Margins };

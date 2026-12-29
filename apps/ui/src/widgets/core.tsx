@@ -37,7 +37,7 @@ import { askKeyboard,
 } from "../core/store";
 import { keepPages, pagePlaying, pageVolume, playPage, stopPage } from "../core/sound";
 import { plainColor } from "../core/theme";
-import { swipeFrom } from "../deck/Deck";
+import { swipeFrom } from "../hub/Deck";
 import { inWords, wallTime, zoneOk, ZONES } from "./clocks";
 import { cpuTemperatureSetup } from "./cpuTemperature";
 import { neededBy, readManifest, settingValues, sharedPaths, systemNames, systemsOf, wrongSystem } from "./htmlManifest";

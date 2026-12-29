@@ -1,4 +1,4 @@
-import type { Action } from "../core/store";
+import type { Action } from "../../core/store";
 import type { Cond } from "./Logic";
 
 export type Carry = { kind: "action"; item: Action } | { kind: "cond"; item: Cond } | { kind: "new"; id: string };

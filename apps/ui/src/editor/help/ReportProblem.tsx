@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api } from "../core/store";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api } from "../../core/store";
 import { DISCORD, MAX_MESSAGE, refreshFeedback } from "./FeedbackInbox";
 import { engine } from "./WhatsNew";
 

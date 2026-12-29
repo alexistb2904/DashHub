@@ -1,8 +1,8 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { say } from "../core/store";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { say } from "../../core/store";
 
 export type SharedItem = {
 	slug: string;

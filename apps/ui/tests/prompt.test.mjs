@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { asLook } from "../src/core/theme.ts";
-import { forTheAi, jsonIn } from "../src/edit/prompt.ts";
+import { forTheAi, jsonIn } from "../src/editor/assistant/prompt.ts";
 
 const theme = { dashhub_theme: 1, name: "Sea", accent: "#3f8fb0", css: ".tile { color: red }" };
 const code = JSON.stringify(theme, null, 2);

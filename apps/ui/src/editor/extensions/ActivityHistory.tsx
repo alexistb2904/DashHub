@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { locale, t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { api, say } from "../core/store";
-import { format } from "../widgets/charts";
-import { Fields } from "./Fields";
-import { Select } from "./ui";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, say } from "../../core/store";
+import { format } from "../../widgets/charts";
+import { Fields } from "../fields/Fields";
+import { Select } from "../controls/ui";
 
 const PERIODS = ["day", "week", "month", "year"] as const;
 type Period = (typeof PERIODS)[number];

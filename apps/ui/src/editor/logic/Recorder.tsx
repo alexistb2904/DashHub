@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../core/i18n";
-import { Icon } from "../core/icons";
-import { actionMeta, api, say, type Action } from "../core/store";
-import { buttonName, Duration } from "./Fields";
+import { t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { actionMeta, api, say, type Action } from "../../core/store";
+import { buttonName, Duration } from "../fields/Fields";
 import { summarize } from "./Logic";
 import { LOOPBACK, onServer } from "./machines";
 import { toActions, withPauses, type Pace, type Step } from "./macro";
-import { Switch } from "./ui";
+import { Switch } from "../controls/ui";
 
 type Reading = { on: boolean; failed: boolean; full: boolean; steps: Step[] };
 
