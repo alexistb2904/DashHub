@@ -63,7 +63,9 @@ jobs:
                   pnpm install --frozen-lockfile
                   pnpm build
             - name: Native macOS contracts
-              run: python apps/server/tests/platform/test_macos.py
+              run: |
+                  python apps/server/tests/platform/test_macos_parsers.py
+                  python apps/server/tests/platform/test_macos.py
             - name: Loopback audio device
               if: matrix.os == 'macos-15'
               env:
