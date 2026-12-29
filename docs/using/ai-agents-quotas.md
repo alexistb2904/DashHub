@@ -29,9 +29,9 @@ With **Read quotas from your agent accounts** on, the Hub also reads:
 - OpenCode Go, with `OPENCODE_GO_API_KEY` or the key OpenCode saved
 - Cline, with `CLINE_API_KEY` or the sign-in in `~/.cline/data/settings/providers.json`
 - Kiro credits, with the sign-in of the Kiro IDE or of kiro-cli
-- Antigravity, by running its own `agy usage --json` every 15 minutes
+- Antigravity, by running its own `agy usage --json`
 
-Each is read every 3 minutes, and less often after errors. Keys stay on the PC. If CodexBar is installed, the Hub uses its readings for any provider it can't read itself. Turn on **Cost** in the Usage widget to see the last 30 days of spend.
+Each is read every 3 minutes (every 10 for GitHub Copilot and Kiro, every 15 for Antigravity), and less often after errors. Keys stay on the PC. If CodexBar is installed, the Hub uses its readings for any provider it can't read itself. With CodexBar installed, turn on **Show the 30-day cost** in the settings of the **AI agent usage** widget to see the last 30 days of spend.
 
 ## Claude's sign-in on a Mac
 
