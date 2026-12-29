@@ -3,8 +3,9 @@ import { photoUrl } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, say, type Field } from "../../core/store";
-import { AppBadge, AppPicker, usePhotoUpload } from "./Fields";
+import { AppBadge, AppPicker } from "./AppField";
 import { CoverImg, GameEditor } from "./GameEditor";
+import { usePhotoUpload } from "./PhotoField";
 import { Modal } from "../ui";
 
 type Program = { id: string; name: string; path: string; process: string; cover: string };

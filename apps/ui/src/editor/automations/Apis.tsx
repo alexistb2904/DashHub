@@ -4,9 +4,9 @@ import { Icon } from "../../core/icons";
 import { getSettings, saveSettings } from "../../core/server";
 import { api, deck, say, state, type ApiSource } from "../../core/store";
 import { Empty } from "./Automations";
-import { ago } from "../fields/Fields";
 import { addPreset, currentPage, mutate, uid } from "../model";
 import { Select, Setting, Switch } from "../ui";
+import { ago } from "../fields/time";
 
 type Answer = {
 	ok: boolean;

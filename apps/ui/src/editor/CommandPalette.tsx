@@ -5,12 +5,12 @@ import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, desktopOptions, enabledPlugins, pageIndex, practicing, say } from "../core/store";
 import { studioStart } from "./automations/Automations";
-import { variableOptions } from "./fields/Fields";
 import { itemWords, libraryAdd, useCategories } from "./library/Library";
 import { addPage, dialog, panels, redo, selected, showPanel, undo } from "./model";
 import { rank } from "./search";
 import { openSetting, reopen, settingEntries } from "./settings/Settings";
 import { openScreens, openStreamDeck } from "./StreamDeck";
+import { variableOptions } from "./fields/variables";
 
 const mac = /Mac/.test(navigator.platform);
 export const paletteKeys = mac ? "⌘ K" : "Ctrl K";

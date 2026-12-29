@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, type Field } from "../../core/store";
-import { FolderDialog } from "./Fields";
+import { FolderDialog } from "./FolderField";
 
 type Row = { id: string; name: string; text: string; path?: string | null; done?: boolean; install?: string | null; remove?: string | null; folder?: boolean };
 type Data = { rows: Row[]; empty?: string | null };

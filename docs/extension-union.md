@@ -85,7 +85,7 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 - Cleared (set to None) when the PC goes offline or stops offering the pid.
 - `RemotePC.redact` (link_server.py:142-145) returns the value as is for keys other than its own id. `_Forward` skips echoing a PC its own keys.
 - Front: `scoped()` (store.ts:368-377) overlays every `pc-<cid>_*` key of the aimed PC onto its bare name. `show()` (379-383) then applies `machineFor` per relayed extension of the current page. Server twin in `Aimed.__init__` (host.py:641-650) for the Stream Deck.
-- Fix the loose filters: model.ts:335 and apps/ui/src/editor/fields/Fields.tsx:45 must match `^pc-[0-9a-f]{8}$`.
+- Fix the loose filters: model.ts:335 and `machineOf` (apps/ui/src/editor/fields/variables.tsx) must match `^pc-[0-9a-f]{8}$`.
 - Editor preview uses the same `Tile` and store, so it needs nothing more. In a PC's editor a tile bound to that PC reads the PC's own state.
 
 **2.6 Data routes**

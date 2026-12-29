@@ -3,7 +3,8 @@ import { photoUrl } from "../../core/appearance";
 import { lang, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, say, type Field } from "../../core/store";
-import { ListField, usePhotoUpload } from "./Fields";
+import { ListField } from "./Fields";
+import { usePhotoUpload } from "./PhotoField";
 import { Modal, Select, type Option } from "../ui";
 
 type Override = {

@@ -1,7 +1,7 @@
 import { t } from "../../core/i18n";
 import { type Field } from "../../core/store";
-import { useRemote } from "./Fields";
 import type { Option } from "../ui";
+import { useRemote } from "./RemoteField";
 
 type Screen = Option & { number: number; note: string; primary: boolean; width: number; height: number; area?: [number, number, number, number] | null };
 const TALLEST = 180;
