@@ -7,7 +7,7 @@ Thanks for helping. Bug reports, translations, docs, extensions and code are all
 - **Bugs and ideas** go in [Issues](https://github.com/alexistb2904/DashHub/issues/new/choose). Search first, someone may have asked already.
 - **Security problems** never go in a public issue. Follow [SECURITY.md](SECURITY.md).
 - **A large change** (a new screen, a new extension in this repository, a change to the plugin API) starts with an issue, so we can agree on the approach before you spend time on it.
-- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://dashhub.alexistb.com/): [How extensions work](docs/extensions/overview.md) explains how.
+- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://dashhub.alexistb.com/): [Write your first extension](docs/extensions/first-extension.md) explains how.
 
 ## The repository
 
@@ -67,11 +67,17 @@ A Python test is a plain script with asserts. It never calls a real service or a
 
 **An extension in this repository**
 
-1. Copy `plugins/_template/` to `plugins/<id>/`, and replace `template` with your id everywhere. [Your first extension](docs/extensions/first-extension.md) explains each part.
+1. Copy `plugins/_template/` to `plugins/<id>/`, and replace `template` with your id everywhere. [Write your first extension](docs/extensions/first-extension.md) and the pages after it explain each part.
 2. Write its texts in the 16 languages, in `locales/`, and a `test_<id>.py`.
 3. Add its page in `docs/integrations/` and its entry in `apps/website/server/extensions/builtin.json`, which the marketplace reads.
 
 **A core widget**, one that comes with the interface: follow the list of files in [Built-in widget](docs/ai/builtin-widget.md). If the widget needs data or actions of its own, write an extension instead.
+
+**A language**
+
+1. Declare it in `LANGUAGES`, in `apps/server/dashhub/core/i18n.py`.
+2. Add `apps/server/dashhub/locales/<language>.json` and an `apps/ui/src/i18n/<language>/` folder, with one file per area as in `en/`.
+3. Add a `locales/<language>.json` for every extension of `plugins/`.
 
 **A page of the documentation**
 
@@ -95,7 +101,7 @@ A Python test is a plain script with asserts. It never calls a real service or a
 - **Code.** Keep the change small and follow the code around it. A comment says why, when the code can't show it. It never repeats what the code does. Names are in English.
 - **Text people read** (the interface, the docs, the site) is plain and short. Say what to do: "Enter a city to turn on the weather", not "No city".
 - **Settings with known values** are a select that also accepts a custom value, never a bare text field.
-- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. `python tools/translations.py status` shows what is missing. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
+- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. `python tools/translations.py status` shows what is missing. `test_i18n.py` checks that each language has the same keys as English, that every `t("…")` points to an existing key, and that no key is unused. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
 - **The plugin API.** A breaking change is logged in [docs/plugin-api-breaks.json](docs/plugin-api-breaks.json), and `plugins/_template/dashhub.json` stays current.
 - **Privacy.** Data leaves the PC only when a feature needs it, and the setting's help text says so. Secrets go in `secret` fields, never in code or logs.
 

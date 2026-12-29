@@ -8,25 +8,44 @@ order: 130
 
 ## Storage and privacy
 
-No raw window titles, full paths, file contents, keystrokes, screenshots, prompts, commands or agent replies are saved. DashHub reads when the last input happened, never which key was pressed. To count the lines a command changed, the AI Agents extension compares the files before and after in memory, and keeps only the two numbers. What you put in **Don't count** leaves no name in the history. Names of apps, projects and files can still be personal, so treat an exported history as private.
+**What is saved:** times, and the names of apps, games, categories, projects, languages and Git branches. File names are saved only if you turn that on. These names can be personal, so treat an exported history as private.
 
-History lives in the extension's private `storage/activity.db`. By default, the screens you paired (the Nest Hub, or a device you added in **Settings → Devices**) see what their Activity widgets show. They never get exports or deletion controls. **What your screens see** can limit them to anonymous totals, or to nothing. A device you never added gets no history. Activity's automation state is PC-only. Neither profile exports nor ordinary screen layouts contain Activity history. Saved Activity filters and custom labels are removed from shared profiles. Do not copy Activity values into shared variables or notifications if you want to keep those values private.
+**What is never saved:**
 
-The SQLite limit remains 10 MiB. Sessions are intervals, not a row per tick. The last confirmed point is checkpointed about every 30 seconds, so a sudden power loss can lose the latest portion but doesn't create an overnight session. Details normally retain 90 days. Daily rollups keep about 400 days when space permits. Older history becomes monthly. Under pressure, the app may discard fine detail or old rollups rather than go over the limit. Timeline and exact per-session or per-hour views need saved details. Archived agent session counts are interval counts. If a filtered historical overlap can't be reconstructed reliably it is unavailable. The package limits the database pages. SQLite's WAL is a separate temporary file, truncated during maintenance. Deleting history compacts the SQLite file and clears the WAL. It does not erase backups, previously downloaded exports or storage-device snapshots.
+- window titles, full paths, file contents and screenshots
+- the keys you press. DashHub reads when the last input happened, never which key it was
+- prompts, commands and replies of your AI agents. To count the lines a command changed, the AI Agents extension compares the files before and after in memory, and keeps only the two numbers
+- the name of anything you put in **Don't count**
 
-Recent timestamps are stored as epochs and split at local calendar boundaries, including daylight-saving changes. Daily and monthly bins already rolled up keep the timezone in use when built. Moving timezones doesn't retroactively relabel them.
+**Who sees it:**
+
+- The history stays on your PC, in the extension's own file.
+- By default, the screens you paired (the Nest Hub, or a device you added in **Settings → Devices**) see what their Activity widgets show. They never get exports or deletion controls. **What your screens see** can limit them to anonymous totals, or to nothing.
+- A device you never added gets no history.
+- The values automations read stay on the PC. Don't copy them into shared variables or notifications if you want to keep them private.
+- Exported profiles and layouts contain no history, and shared profiles lose their Activity filters and custom labels.
+
+**How long it is kept:**
+
+- in detail for about 90 days
+- then by day, for about 400 days
+- then by month
+
+The file never goes over 10 MB: when it gets full, DashHub drops fine detail and old days first. The timeline and the views by hour or by session need the detailed history.
+
+**How to erase it:** open the Activity page in **Extensions**, then **Export or erase history**. This does not erase your backups, the exports you already downloaded or snapshots of the disk.
 
 ## Platform support
 
-| Platform | Foreground and idle |
+| System | What works |
 |---|---|
-| Windows 10 / 11 | WinEvent + existing foreground APIs, native last input, lock screen, screen saver and account switching, apps that keep the screen on, and controllers. No game injection. |
-| Linux X11 | XCB/EWMH foreground window and native XScreenSaver idle. Lock/sleep additionally use existing logind signals when available. |
-| KDE Wayland | DashHub's KWin bridge, window metadata varies. If supported, compositor idle notifications. |
-| Sway / Hyprland | Existing compositor IPC, plus advertised Wayland idle protocol when available. V1 can respect inhibitor policies and may not see idle during games. |
-| GNOME Wayland | Needs a compatible Focused Window Shell extension for foreground. Mutter idle is best effort. |
-| macOS Intel / Apple Silicon | AppKit frontmost app, Quartz idle, Accessibility for title and fullscreen details where granted. The service doesn't grant itself permission. |
+| Windows 10 / 11 | The app in front, fullscreen, time away, the lock screen, the screen saver, account switching, films and calls, and controllers. |
+| Linux, X11 | The app in front and time away. Lock and sleep when the system reports them. |
+| Linux, KDE Plasma on Wayland | The app in front, with details that vary by app. Time away when the desktop reports it. |
+| Linux, Sway and Hyprland | The app in front. Time away when the desktop reports it. It may not see you leave during a game. |
+| Linux, GNOME on Wayland | The app in front needs a compatible Focused Window extension. Time away is best effort. |
+| macOS, Intel and Apple Silicon | The app in front and time away. Window details and fullscreen need the Accessibility permission, which you give yourself. |
 
-What was tested on each system is in the [engineering notes](../development/activity-internals.md#what-was-verified).
+If the system only gives an app name, Activity shows just that. If it can't tell when you are away, the time at the PC is unknown and the recent apps show what was in front.
 
-If the platform only exposes an app name, Activity shows just that. If idle is unavailable, its time is unknown. Recent app time then reflects foreground presence. Workstations with unusual compositor setups can report no focused app without crashing the extension.
+How each system is read, and what was tested on it, is in the [engineering notes](../development/activity-internals.md).

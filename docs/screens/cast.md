@@ -1,12 +1,25 @@
 ---
 title: Nest Hub and Google Cast displays
-description: Which Google Cast devices work, with or without touch, and what DashHub does when a cast stops.
+description: Cast DashHub to a Nest Hub or a Chromecast, which devices work, and what happens when a cast stops.
 order: 20
 ---
 
 # Nest Hub and Google Cast displays
 
-**Google Cast displays with touch.** DashHub casts the page with DashCast, and you use it with your fingers.
+## Start a cast
+
+1. On the PC, open **Settings → Devices** and click **Add a screen**.
+2. Choose **Cast screen (Nest Hub, Chromecast)**.
+3. Click **Search the network** and pick your device, or type its address and click **Add**. The Google Home app shows the address under **Device information**. The cast starts by itself.
+4. In the window that opens, choose what the device shows, such as a profile or some pages, and click **Save**.
+
+To stop the cast and start it again later, use **Stop casting** and **Start casting** in the list of screens.
+
+A Cast screen paired to a PC can always press buttons.
+
+## Which devices work
+
+**With touch.** DashHub casts the page with DashCast, and you use it with your fingers.
 
 | Device                                                       | Status                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -16,8 +29,16 @@ order: 20
 | Lenovo Smart Display 7 and 10                                | Touch works on cast pages, reported by Home Assistant users. Not tested here          |
 | Lenovo Smart Display 8, JBL Link View, LG XBOOM AI ThinQ WK9 | Google Assistant displays built on the same platform. Nobody has reported a test yet. |
 
-**Google Cast devices without touch.** The page shows, and you watch it: a clock, your music, notifications, agent sessions. Use the PC or another screen for the buttons. This covers the Chromecast with a screen attached, Chromecast with Google TV, Google TV Streamer, and TVs with Chromecast built in (Google TV and Android TV sets from Sony, TCL, Philips and others). Speakers such as the Nest Mini, Nest Audio and Google Home have no screen and can't show anything.
+**Without touch.** The page shows, and you watch it: a clock, your music, notifications, agent sessions. Use the PC or another screen for the buttons. This covers:
 
-A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back by itself, waiting a little longer after each failure (up to two minutes). **Settings → Devices** shows where it's stuck: the device doesn't answer, the cast was refused, or the page shows but hasn't connected. When something's wrong it also shows a QR code of the page address, to open it in a browser instead. The QR code holds only the address: the device still has to be allowed in **Settings → Devices**, and DashHub never opens access by itself. The Lenovo Smart Clock can't show cast web pages.
+- the Chromecast with a screen attached, Chromecast with Google TV and Google TV Streamer
+- TVs with Chromecast built in (Google TV and Android TV sets from Sony, TCL, Philips and others)
 
-If your router gives a Nest Hub or another Cast device a new address, DashHub recognizes it by its Cast identifier, finds it again and keeps its settings. This can take a minute or two, and DashHub then searches again every ten minutes. It never casts to another device that took the old address, unless you choose **Cast again** and the first device is nowhere on the network.
+**Not supported.** Speakers such as the Nest Mini, Nest Audio and Google Home have no screen. The Lenovo Smart Clock can't show cast web pages.
+
+## When the cast stops
+
+- **A dropped cast comes back by itself.** A Nest Hub sometimes drops a cast after a while. DashHub notices and puts the page back, waiting a little longer after each failure (up to two minutes).
+- **A new address is found again.** If your router gives the device a new address, DashHub recognizes it by its Cast identifier and keeps its settings. This can take a minute or two, and DashHub then searches again every ten minutes. A fixed address for the device in your router avoids the wait.
+- **Another device never gets the cast by mistake.** If one took the old address, DashHub doesn't cast to it, unless you choose **Show DashHub** and the first device is nowhere on the network.
+- **If it stays stuck,** see [The Nest Hub or Cast screen](connection-problems.md#the-nest-hub-or-cast-screen).

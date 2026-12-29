@@ -6,6 +6,44 @@ order: 40
 
 # Automations and sequences
 
-A button can run several actions in a row, branch on a condition, do something else on a long press or a double tap, and change its look when a variable changes. Automations run actions on their own at startup, at a set time, when a condition turns true, or when you press a keyboard shortcut or click a mouse button.
+## Give a button several actions
 
-**New automation** asks what should start it, then what it does, then lets you try it and turn it on. **See every setting** shows everything on one page. A shortcut can be several keys at once, or a key with a mouse button, and you can limit it to some hours, some days or one app. The actions can run once, or repeat until you do the shortcut again. **Record what I do** turns your own keys and clicks into actions. [Logic](../reference/automations.md) has the details.
+1. In the editor, click the button.
+2. Choose the gesture: **Tap**, **Long press** or **Double tap**. Each one has its own list.
+3. Click **Add an action** and pick one. Add as many as you want: they run in order. The list can also hold a wait, a repeat or an If with conditions.
+4. To change the look of the button when a value changes, click **Add a state**, for example "Muted" with a red color.
+
+**Record what I do** turns your own keys and clicks into actions. F10 stops the recording. Don't type a password while it runs.
+
+## Make an automation
+
+An automation runs actions without a button. This example turns the lights off at 11 PM:
+
+1. Open **Editor → Automations and APIs** and click **New automation**.
+2. **What should start it?** Choose **At a set time**, set 23:00, then click **Continue**.
+3. **What should it do?** Add the action that turns off your lights, then click **Continue**.
+4. **Try it, then turn it on.** Click **Run now** to test it, then **Turn it on**.
+
+**See every setting** shows everything on one page. There you can limit it to some hours, some days or one app.
+
+An automation can also start when a condition is met, when a value changes, on a timer, when a timer ends, when an app comes to the front, when DashHub starts, or with a key or a mouse button. The **Templates** tab has ready-made ones.
+
+## Keyboard and mouse shortcuts
+
+Choose **A key or a shortcut**, or **A mouse button**. It can be several keys at once, or a key with a mouse button. You can ask for several presses, or for the keys to be held down. The actions run once, or repeat: until you do it again, while you hold it, a number of times, for a while, or until a condition is met.
+
+- The key or the click still reaches the app in front. Pick a shortcut that app doesn't use.
+- Modifiers must match exactly. Ctrl + F1 does not run on Ctrl + Shift + F1.
+- Holding a key down counts as one press.
+- When several shortcuts match, the one with the most keys wins: A + E does not also run the one on E.
+- Keys and clicks sent by DashHub itself never start an automation.
+- A mouse with more than five buttons on Windows: give the others a key in the mouse's own software. F13 to F24 are free on most keyboards.
+- DashHub compares each press with the ones your automations wait for and keeps nothing else.
+
+Linux needs a permission, see [DashHub on Linux](../getting-started/linux.md#optional-keyboard-and-mouse-triggers). macOS needs Accessibility, see [DashHub on macOS](../getting-started/macos.md#permissions).
+
+## Reuse actions: sequences
+
+A sequence is a named list of actions that several buttons and automations can call, so you fix it in one place. Under a list of actions, click **Save as sequence**: it becomes a sequence, and the list now calls it. Elsewhere, add the action **Run a sequence**. The **Sequences** tab lists them all, with how many places call each one.
+
+The exact rules and the JSON are in [Automations](../reference/automations.md) and [The format of deck.json](../reference/deck-format.md).

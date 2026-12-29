@@ -7,7 +7,7 @@ order: 20
 # DashHub Custom HTML widget: agent reference
 
 Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing.
-Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/core.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlManifest.ts`.
+Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/CustomHtml.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlIsolation.ts`, `apps/ui/src/widgets/htmlManifest.ts`.
 
 ## Runtime
 
@@ -62,7 +62,7 @@ Only these, minus names in `denied`:
 - Side effect: any quoted dotted literal (`"logo.png"`) is also requested. Harmless, avoid when easy.
 - Value is resolved by dotted path in the state tree, so `push.temperature` gives an object `{value,unit,level,at}`. Read numbers as `Number(v?.value ?? v)`.
 
-Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.4: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions.
+Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.4: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `windows.muted` `windows.mic_muted` `discord.mute` (bool), `discord.channel` (true during a call), `obs.streaming` `obs.recording`, `clock.minute` (minutes since midnight), `clock.weekday` (1 Monday to 7 Sunday), `vars.<name>` (set with `flow.set`), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions. More names: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 7.
 Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
 
 ## Manifest
@@ -83,6 +83,25 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
 ```
 
 - `actions`: max 32. Each `{do, ...options, note?}` in DashHub's stored action format. `do` matches `^[\w-]+(\.[\w-]+)+$`, max 80 chars. `note` max 200. `off`/`review` stripped. Get exact option fields by copying a configured button as code. The owner MUST click `Add these actions` (or `Use these actions`) in the editor. Risky actions (commands, power, keys, open app, `clipboard.read`...) arrive switched off in shared code.
+
+  Verified actions:
+
+  | `do` | fields |
+  | --- | --- |
+  | `media.toggle` `media.next` `media.prev` | none |
+  | `windows.volume_step` | `step` (such as `5` or `-5`) |
+  | `windows.mute` | none |
+  | `windows.app` | `path` |
+  | `keyboard.hotkey` | `keys` (`ctrl+shift+m`) |
+  | `flow.page` | `page` (page id) |
+  | `flow.set` | `name`, `op` (`set` `toggle` `add`), `value` |
+  | `flow.call` | `sequence` (sequence id) |
+  | `homeassistant.entity` | `entity`, `mode` (`toggle` `on` `off`) |
+  | `api.run` | `source` (API request name) |
+  | `push.set` | `key`, `value` |
+
+  Every other action: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 6. A value from the user's setup (entity, sequence, path, page id) MUST be asked for or left to the editor, NEVER invented.
+
 - `settings`: max 24. `key` matches `^[a-z][a-z0-9_]{0,31}$` (case insensitive), unique ignoring case. `label` max 60 (empty: shows key).
 - `permissions`: only `"webrtc"`, others ignored. Only matters for shared code. Owner picks Allow or Not now.
 - `requires`: NEW. Ids of the extensions the widget can't work without, max 10, matching `^[a-z][a-z0-9_]{1,39}$`: bundled ones (`obs`, `spotify`) and store ones alike. While one is off or not installed, the tile shows `Needs <name>` instead of the page, and the editor offers to turn it on or install it. The owner can still choose `Show it anyway`. The widget field `needs` (same list) adds to it. Do NOT list an extension the page only reads when present: test the variable instead. Older versions ignore this entry.

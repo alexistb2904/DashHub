@@ -48,12 +48,13 @@ In DashHub on the PC, Settings, Linked server shows three presets with a summary
 | Everyday actions (media, volume, apps, links) | on | off | on |
 | Share the status (CPU, memory, volume, song) | on | off | on |
 | Share this PC's extensions (their widgets show on the server's pages, their settings stay on the PC) | on | off | on |
+| Share this PC's pages (the server's screens can show them while the PC is on, and their buttons also need Everyday actions) | off | off | on |
 | Sleep | on | off | on |
 | Keyboard, mouse and clipboard | off | off | on |
 | Shut down | off | off | on |
 | Restart | off | off | on |
 | Approved commands | off | off | on |
 
-Sleep, shutdown, restart and approved commands can each be changed on their own. "Allow everything" asks for confirmation and lists what it allows.
+Each right can also be changed on its own, under "Set each right". "Allow everything" asks for confirmation and lists what it allows.
 
 Shutdown and restart are never forced. The PC waits for the delay set on it (60 seconds by default, up to 10 minutes), shows a notification, and can cancel from Settings, Linked server. An automation can also cancel with "Cancel shutdown".

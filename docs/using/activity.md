@@ -6,14 +6,22 @@ order: 110
 
 # Activity
 
-Activity tracks what you use on the computer running DashHub. It ships with the app and is **off by default**. You can turn it on in **Extensions → Activity**. No IDE plug-in, game modification, DashHub account or external service is required. Tracking continues with the editor closed, with no browser connected, and with the Nest Hub turned off. It stops when the DashHub server stops.
+Activity shows how long you use your apps, games and projects on the computer running DashHub. It is **off by default**. It needs no editor plug-in, no change to your games and no account. It keeps counting with the editor closed and with no screen connected, and stops when DashHub stops.
 
 ## Set it up
 
-1. Turn on Activity. There is nothing else to set up.
-2. In the widget library, open **Activity** and add a widget. It shows your data right away, on the PC and on the Nest Hub. To show something else, pick another report in the widget settings. Reports are grouped under General, Development and AI, and Gaming. You can also add a starter from **Profiles**. A starter adds a new profile and page and leaves your layout alone.
-3. The Activity page in **Extensions** shows your time at the PC, the time away, the lines changed by AI and your top apps and projects. Export and deletion are under **Export or erase history**. Trends compare calendar periods, so the current week or month is usually incomplete.
-4. **Pause for an hour** on the same page stops the recording. There are also Pause and Resume actions for a key on your screens.
+1. Open **Extensions → Activity** and turn it on.
+2. In the widget library, open **Activity** and add a widget. It shows your data right away.
+3. To show something else, pick another **Report** in the widget settings. Reports are grouped under General, Development and AI, and Gaming.
+
+You can also add a starter from **Profiles**: it adds a new profile and page and leaves your layout alone.
+
+The Activity page in **Extensions** shows your time at the PC, the time away, the lines changed by AI and your top apps and projects. Trends compare calendar periods, so the current week or month is usually incomplete. There you can also:
+
+- stop the recording for a while with **Pause for an hour**. Pause and Resume also exist as actions for a key on your screens.
+- export or delete your history under **Export or erase history**.
+
+## Choose how much it collects
 
 | Level | What's collected |
 |---|---|
@@ -21,7 +29,7 @@ Activity tracks what you use on the computer running DashHub. It ships with the 
 | Standard | Essential, plus editor, project, language, Git branch when known, and signals from Agents when it is on. |
 | Advanced | Standard, and can remember file **names** by enabling the separate setting. No recursive project or file-content history. |
 
-Use `app=category` in App categories, e.g. `*Notion*=study` or `Firefox=research`. You can define your own categories. Productivity is undefined until you pick categories.
+To put an app in a category, write `app=category` in **App categories**, for example `*Notion*=study` or `Firefox=research`. You can define your own categories. Productivity stays empty until you pick categories.
 
 ## Time at the PC
 
@@ -50,7 +58,13 @@ Playing with a controller, a wheel or a flight stick counts as being at the PC w
 
 ## Projects and languages
 
-Project and language are inferred from the current editor's visible context. An open editor is not proof of typing or coding. Workspace management, virtual paths, unsaved files and products that hide titles can leave context blank. For supported IDEs the resolver uses bounded process and window information, a short walk toward a Git root and reads to Git HEAD. It does not walk the repository tree or call `git status`. Explicit project or filename metadata may not be visible on a specific OS. Window title patterns cover VS Code and derivatives, JetBrains IDEs, Visual Studio, Xcode, Eclipse, Zed, Sublime Text, Notepad++, Kate, terminal editors, Unity, Unreal, Godot and Roblox Studio. This is recognition and parsing, not a guarantee of full metadata for every combination.
+DashHub finds the project and the language from the editor in front: its window title, its folder and the Git branch when there is one. It does not go through your files.
+
+It recognizes VS Code and the editors built on it, JetBrains IDEs, Visual Studio, Xcode, Eclipse, Zed, Sublime Text, Notepad++, Kate, terminal editors, Unity, Unreal, Godot and Roblox Studio.
+
+- An open editor counts as time in the project, even if you don't type.
+- The project can stay empty when the editor hides its title, or for an unsaved file or a remote folder.
+- Some systems don't give the project or the file name for every editor.
 
 ## Don't count
 
@@ -64,9 +78,9 @@ Websites are recognized from the window title while the browser is in front. If 
 
 ## Widgets and automations
 
-The library shows nine Activity items. All 55 reports stay available from the **Report** setting of a widget. Chart reports reuse DashHub's existing stat, line, bar, pie, ranking, heatmap, goal and gauge components. Activity adds a timeline and a current-activity tile. Widget previews in the editor explicitly label example data. Filters, applicable periods, goals and chart formats live in widget settings. The Activity history panel is part of the existing Extensions UI.
+The library shows nine Activity items, and each widget can show any of the 55 reports with its **Report** setting. Filters, periods, goals and chart types are in the widget settings too. Previews in the editor say when they show example data.
 
-Automations use DashHub's **A condition is met** and **A value changes** triggers. They don't start another tracker. The following variables are available in the editor:
+Automations use DashHub's **A condition is met** and **A value changes** triggers. These variables are available in the editor:
 
 | Path | Example |
 |---|---|
@@ -76,4 +90,6 @@ Automations use DashHub's **A condition is met** and **A value changes** trigger
 | `activity.focus_session`, `activity.session_seconds` | A manual focus session starts/ends, or a foreground session runs long. |
 | `activity.category`, `activity.project`, `activity.idle_return` | A category changes, a project changes, or the return-from-idle counter changes. |
 
-The condition trigger fires on a false-to-true edge. A threshold reference refreshes at most every ten seconds and history checkpoints normally every 30 seconds, so this isn't suitable for time-critical triggers. Activity actions include pause for a chosen duration, resume, start focus, and end focus. Manual focus sessions are separate from screen time, so overlapping with a regular app doesn't double-count your time.
+A condition starts the automation when it becomes true, not again while it stays true. A value refreshes every ten seconds at most, so don't use these for something that must happen on the second.
+
+Activity also has actions to pause for a chosen time, resume, start focus and end focus. A focus session is counted apart from your time at the PC, so nothing is counted twice.

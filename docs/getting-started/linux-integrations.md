@@ -14,13 +14,13 @@ order: 50
 | Screen off, show desktop, close window, screenshot | KDE (KWin, Spectacle, kscreen-doctor), or GNOME and X11 equivalents                                                              |
 | Move windows, window layouts, open windows         | X11, and KDE, Sway or Hyprland on Wayland. GNOME on Wayland needs the [Window Calls](https://extensions.gnome.org/extension/4724/window-calls/) extension. See [Windows and layouts](../integrations/windows-layouts.md) |
 | Keyboard and mouse                                 | a virtual device on `/dev/uinput`, so it works on Wayland. Shortcuts follow your keyboard layout (AZERTY, QWERTZ…)               |
-| Keyboard and mouse triggers                        | the event devices in `/dev/input`, with the optional rule above. Not tried on a real desktop yet, only the reading code was tested |
+| Keyboard and mouse triggers                        | the event devices in `/dev/input`, with the [optional rule](linux.md#optional-keyboard-and-mouse-triggers). Not tried on a real desktop yet, only the reading code was tested |
 | Now playing                                        | MPRIS: Spotify, Firefox, Chrome, VLC and any other player that shows up in your desktop's media controls                         |
 | Notifications                                      | every notification your desktop shows                                                                                            |
 | Batteries                                          | UPower: Bluetooth devices, PlayStation and Xbox controllers, Logitech devices supported by the kernel, plus SteelSeries headsets |
 | Hardware                                           | CPU, RAM, disks, network, and NVIDIA (NVML) or AMD GPUs                                                                          |
 | Profile that follows the app in front              | X11 (`xdotool` or `xprop`), Hyprland, Sway and KDE on Wayland. GNOME on Wayland needs the Focused Window D-Bus extension. Only the X11 parsers were tested, no desktop was tried yet |
-| SteelSeries                                        | see below                                                                                                                        |
+| SteelSeries                                        | see [SteelSeries headsets](#steelseries-headsets)                                                                                |
 | Discord, weather, AI agents, API requests          | the same as on Windows                                                                                                           |
 
 ## SteelSeries headsets

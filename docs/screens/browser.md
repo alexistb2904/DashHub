@@ -6,9 +6,17 @@ order: 30
 
 # Browsers, tablets and Echo Show
 
-**Any recent browser.** DashHub needs Chrome or Edge 95 or newer (late 2021), Firefox 121 or newer, or Safari 15.4 or newer. An older tablet that can't update its browser shows a message saying so after a few seconds. Open the address that DashHub shows (`http://<PC address>:<port>/`) in Chrome, Firefox, Safari or Edge on a tablet, a phone, an old laptop or a Raspberry Pi with a touch screen in kiosk mode. You pick which devices may do that, and whether they can only view or also control (see [Privacy and security](../using/privacy.md)).
+This works in Chrome, Edge, Firefox or Safari on a tablet, a phone, an old laptop, or a Raspberry Pi with a touch screen in kiosk mode.
 
-**Amazon Echo Show.** An Echo Show with the Amazon Silk browser opens the same page. Start DashHub on the PC, connect the Echo Show to the same local network, then open the address DashHub shows in Silk and allow the Echo Show in **Settings → Devices**. You don't need Google Cast, an Alexa skill or Home Assistant, and nothing changes on the Echo. It works like any other browser: there's no native integration, and it hasn't been tested on every model. Silk can go back to the Echo's home screen after a while without use or after a restart, so you may have to open the page again.
+1. On the device, open the address DashHub shows (`http://<PC address>:<port>/`).
+2. On the PC, open **Settings → Devices** and click **Allow** next to the new device.
+3. Choose **Display only** or **Display and control**. [Privacy and security](../using/privacy.md) explains the difference.
+
+The browser must be recent enough: see the [minimum versions](../getting-started/platforms.md#minimum-versions). If the page doesn't open, see [Connection problems](connection-problems.md).
+
+## Amazon Echo Show
+
+Follow the same steps in the Amazon Silk browser. You don't need Google Cast, an Alexa skill or Home Assistant, and nothing changes on the Echo. It hasn't been tested on every model. Silk can go back to the Echo's home screen after a while without use or after a restart, so you may have to open the page again.
 
 ## Install as an app
 

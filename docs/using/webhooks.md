@@ -17,9 +17,9 @@ Any program that can send an HTTP request can put something on your screens, wit
 | A sequence to run on the PC | `POST /api/run/<sequence>` |
 | Another program to read the values | `GET /api/push` |
 | Your own widget in HTML, CSS and JavaScript | the **Custom HTML** widget, see [below](#your-own-widget-in-html) |
-| A full integration with settings, actions and its own widgets | an [extension](../extensions/overview.md) |
+| A full integration with settings, actions and its own widgets | an [extension](../extensions/first-extension.md) |
 
-Webhooks sit next to [extensions](../extensions/overview.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
+Webhooks sit next to [extensions](../extensions/first-extension.md), they don't replace them. An extension runs inside DashHub, in Python, and can read devices and run actions on the PC. A webhook is the quickest way in from anything else, in any language, from any machine.
 
 ## Push a value
 
@@ -82,10 +82,10 @@ Every screen showing the deck switches. Screens showing the editor don't move.
 ## Run a sequence
 
 ```sh
-curl -X POST "http://127.0.0.1:<port>/api/run/Lights off"
+curl -X POST "http://127.0.0.1:<port>/api/run/Lights%20off"
 ```
 
-Give the sequence's name or id. From the PC, any sequence runs. From another machine, only the ones you tick under **Sequences other programs can run** in the extension's settings; the others answer 404, the same as a name that doesn't exist. A sequence does what its steps say, so tick only the ones you would let anyone on your network start.
+Give the sequence's name or id. Write a space as `%20`, or use the sequence's id. From the PC, any sequence runs. From another machine, only the ones you tick under **Sequences other programs can run** in the extension's settings; the others answer 404, the same as a name that doesn't exist. A sequence does what its steps say, so tick only the ones you would let anyone on your network start.
 
 ## From another machine
 

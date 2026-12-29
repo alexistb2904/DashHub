@@ -6,16 +6,38 @@ order: 90
 
 # Android over USB and ADB
 
-New to USB debugging? The [step-by-step guide](https://dashhub.alexistb.com/docs/android#usb) covers it from the start.
+Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi doesn't work. Normal use over [Wi-Fi](android.md) needs neither. New to USB debugging? The [step-by-step guide](https://dashhub.alexistb.com/docs/android#usb) covers it from the start.
 
-These alternatives are under **Settings → Companion apps** for dedicated devices. Normal Wi-Fi does not require either. Install the companion APK and Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). DashHub looks for ADB on the PATH and in usual Android SDK locations. Windows may require the phone's USB driver; Linux may require Android USB rules. Restart DashHub after installing Platform Tools or changing its PATH.
+## Before you start
 
-On Linux, `adb devices -l` must list the phone as `device` without `sudo`. **no permissions** means the Android udev rules are missing: install them from your distribution (`android-sdk-platform-tools-common` on Debian and Ubuntu, `android-udev` on Arch), then plug the phone in again. Fedora already has them in systemd.
+1. Install DashHub Companion on the device.
+2. Install Google's [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on the PC. DashHub looks for ADB on the PATH and in the usual Android SDK folders.
+3. Give the PC access to the device:
+   - **Windows** may need the phone's USB driver.
+   - **Linux** may need the Android udev rules: `android-sdk-platform-tools-common` on Debian and Ubuntu, `android-udev` on Arch. Fedora already has them in systemd. Then plug the phone in again. `adb devices -l` must list it as `device` without `sudo`, not as **no permissions**.
+4. Restart DashHub.
 
-- **USB:** enable USB debugging, connect a data cable and accept this computer's authorization on the phone. Find the device on the PC, choose a profile, and open DashHub. Confirm the pairing on the phone. Use **Close the tunnel** to revoke this live connection.
-- **ADB over Wi-Fi (Android 11+):** enable **Wireless debugging** and open the pairing-code dialog. In DashHub enter the dialog's address and six-digit code. Then connect using the address on Android's main Wireless debugging screen, which may have a different port. Select the connected device and open DashHub.
+## USB cable
 
-ADB is opt-in. The desktop creates one restricted tunnel at a time. Reopen it from the PC after losing the reverse mapping, or after restarting DashHub unless the tablet wakes over USB (below). The companion doesn't get desktop admin rights through localhost. The Android app uses a separate, one-time native pairing ticket for telemetry and settings on each new tunnel. It never gives that token to the dashboard WebView. Disable debugging on a phone once you no longer need it. Never open ADB ports to the Internet.
+1. Turn on USB debugging on the phone.
+2. Connect it with a data cable, and accept this computer on the phone.
+3. On the PC, open **Settings → Companion apps**, find the device and choose a profile.
+4. Click **Open DashHub**, then confirm the pairing on the phone.
+
+## ADB over Wi-Fi (Android 11+)
+
+1. On the phone, turn on **Wireless debugging** and open the pairing-code dialog.
+2. On the PC, in **Settings → Companion apps**, enter the address and the six-digit code of that dialog.
+3. Connect with the address on the main Wireless debugging screen, which may have a different port.
+4. Select the connected device and open DashHub.
+
+## Good to know
+
+- DashHub opens one tunnel at a time. Reopen it from the PC when the link is lost or after DashHub restarts, unless the tablet [wakes over USB](#wake-a-usb-tablet-when-dashhub-starts).
+- **Close the tunnel** ends the connection at once.
+- The dashboard on the phone gets no admin rights on the PC.
+- Turn debugging off on a phone once you no longer need it.
+- Never open ADB ports to the Internet.
 
 ## Wake a USB tablet when DashHub starts
 

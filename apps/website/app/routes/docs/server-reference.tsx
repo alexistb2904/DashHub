@@ -12,7 +12,8 @@ const TITLE = "docs-server-reference.dashhub_server_reference";
 const DESCRIPTION = "docs-server-reference.environment_variables_security_model_screen_righ";
 
 const RESET = "docker compose exec dashhub python -m dashhub --server admin reset";
-const RESET_SYSTEMD = "sudo -u dashhub DASHHUB_DATA=/var/lib/dashhub /opt/dashhub/.venv/bin/python -m dashhub --server admin reset";
+const RESET_SYSTEMD = `cd /opt/dashhub/apps/server
+sudo -u dashhub DASHHUB_DATA=/var/lib/dashhub /opt/dashhub/.venv/bin/python -m dashhub --server admin reset`;
 const SESSIONS = "docker compose exec dashhub python -m dashhub --server admin sessions";
 
 const UPDATE_IMAGE = `docker compose pull
@@ -25,8 +26,10 @@ docker compose up -d --build`;
 const UPDATE_SYSTEMD = `cd /opt/dashhub
 sudo git fetch --tags
 sudo git checkout server-v0.1.16
+sudo python3 tools/migrate.py --apply
+sudo systemctl daemon-reload
 sudo .venv/bin/pip install -r apps/server/requirements.txt
-cd web && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build && cd ..
+(cd apps/ui && sudo corepack pnpm install --frozen-lockfile && sudo corepack pnpm build)
 sudo systemctl restart dashhub-server`;
 
 const SETTINGS: [name: string, value: string, text: string][] = [

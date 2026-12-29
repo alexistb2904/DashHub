@@ -18,6 +18,19 @@ To ship a new APK alone, bump both, then push an annotated tag `android-v<versio
 
 While open, Companion checks for a new version on the DashHub site, or on GitHub Releases if the site doesn't answer. In its app settings, you can also check manually and download a newer APK. The shared `latest.json` describes the APK's own `versionCode`, so a desktop release carrying the same Companion version does not trigger an Android download. Android requires permission to install from Companion and confirmation in the system installer.
 
+## Check on a real phone
+
+- [ ] Pair with the QR code. Unplug and reconnect.
+- [ ] Use a Wi-Fi with no Internet.
+- [ ] Try different brightness levels, both charge states and the ringer restrictions.
+- [ ] Return from Android Home. The launcher role needs the device owner's approval.
+- [ ] Wake over Wi-Fi, on a tablet on its charger in Dedicated screen mode: shut the PC down, let the tablet's screen go off, turn the PC back on. The dashboard returns without touching the tablet.
+- [ ] The same over USB, with **Wake over USB when DashHub starts** on.
+- [ ] The same with a PIN set: the lock screen must stay.
+- [ ] The same over Wi-Fi, unplugged from the charger: the screen must stay off.
+
+This project does not ship a managed kiosk, a silent boot unlock, or a Play Store release.
+
 ## Connect
 
 For normal Wi-Fi, open **Settings → Companion Apps** on the PC and show a QR code. On Android, choose **Scan the code**, grant camera permission, scan and confirm the PC address. The camera is used only on the scan screen. You can paste the same one-use pairing link under **Enter a link or address**, or enter the ordinary dashboard address to use it without native device sync. No Android debugging needed.

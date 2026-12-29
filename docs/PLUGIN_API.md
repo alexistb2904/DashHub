@@ -9,7 +9,7 @@
 - [Widget declarations and API](reference/widget-api.md): declare a widget in Python and draw it with window.DashHub in JavaScript.
 - [Shared widget code](reference/shared-code.md): the media player and the streaming widgets that several extensions share.
 - [Icons](reference/icons.md): the names of the icons an extension can use, and how to add one.
-- [HTTP endpoints](reference/http-endpoints.md): the HTTP addresses of DashHub that an extension or a script can call.
-- [API changes](reference/api-changes.md): where DashHub lists the versions that broke the extension API.
+- [Addresses DashHub serves for an extension](extensions/http-routes.md#addresses-dashhub-serves-for-an-extension): the HTTP addresses an extension or a script can call.
+- [`plugin-api-breaks.json`](plugin-api-breaks.json): the DashHub versions that broke this API, each with a one-line summary.
 
-For a walkthrough, start with [How extensions work](extensions/overview.md). For an AI agent, give it [the extension reference for AI agents](ai/extension.md).
+For a walkthrough, start with [Write your first extension](extensions/first-extension.md). For an AI agent, give it [the extension reference for AI agents](ai/extension.md).

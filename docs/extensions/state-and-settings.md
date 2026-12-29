@@ -69,6 +69,8 @@ After a save, DashHub calls `configure()` and then polls again.
 
 ## Storing files
 
+To keep values, use `self.storage`, see [Storage](../reference/storage.md). Use a file only for what does not fit there.
+
 `self.data_dir` is a folder for the plugin's own files. It's shared by every plugin and also holds their settings (`<id>.json`), so prefix your file names with the plugin id and never write `<id>.json` yourself.
 
 `self.http` is an [aiohttp](https://docs.aiohttp.org/) client session shared by every plugin, with an 8-second total timeout. Use it rather than opening your own.

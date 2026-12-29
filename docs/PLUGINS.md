@@ -1,6 +1,6 @@
 # Write an extension
 
-Start with [How extensions work](extensions/overview.md), then [Your first extension](extensions/first-extension.md). The template is in [`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template).
+Start with [Write your first extension](extensions/first-extension.md). The template is in [`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template).
 
 - [State, settings and files](extensions/state-and-settings.md): the life of an extension, the values it shares with screens, its settings and its files.
 - [Actions, buttons and sliders](extensions/actions-and-sliders.md): give an extension actions, buttons that light up, ready-made buttons and sliders.

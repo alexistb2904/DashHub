@@ -1,6 +1,19 @@
 # DashHub documentation
 
-New here? Read [Install DashHub](getting-started/install.md), then [First launch](getting-started/first-launch.md).
+## I want to...
+
+- [install DashHub](getting-started/install.md), then [open it for the first time](getting-started/first-launch.md)
+- [update DashHub](getting-started/install.md#update)
+- [connect a screen](screens/overview.md)
+- [fix a screen that does not connect](screens/connection-problems.md)
+- [connect an app or a device](integrations/overview.md)
+- [run DashHub day and night on a server](server/overview.md)
+- [update a server](server/update.md)
+- [write an extension](extensions/first-extension.md)
+- give an AI one link to write [a custom widget](ai/custom-html-widget.md) or [an extension](ai/extension.md)
+- [add a built-in widget](../CONTRIBUTING.md#add-something)
+
+## All the pages
 
 - [Getting started](#getting-started): install DashHub and open it for the first time.
 - [Screens](#screens): what you put DashHub on: Cast displays, Android, browsers, Stream Deck and the desktop.
@@ -18,7 +31,7 @@ Install DashHub and open it for the first time.
 
 | Page | What it covers |
 | --- | --- |
-| [Install DashHub](getting-started/install.md) | Install DashHub on Windows, Linux or macOS with one command or with an installer. |
+| [Install DashHub](getting-started/install.md) | Install or update DashHub on Windows, Linux or macOS. |
 | [First launch](getting-started/first-launch.md) | What the assistant asks the first time, and where to change the look, the pages and the tray options later. |
 | [Platforms and minimum versions](getting-started/platforms.md) | What works on Windows, Linux and macOS, and the oldest browsers and Android versions a screen can use. |
 | [DashHub on Linux](getting-started/linux.md) | Install DashHub on Linux, update it, and set up the AppImage and the keyboard and mouse triggers. |
@@ -33,7 +46,7 @@ What you put DashHub on: Cast displays, Android, browsers, Stream Deck and the d
 | Page | What it covers |
 | --- | --- |
 | [Which screens work](screens/overview.md) | The kinds of screens DashHub can use, and what they show while the PC is off. |
-| [Nest Hub and Google Cast displays](screens/cast.md) | Which Google Cast devices work, with or without touch, and what DashHub does when a cast stops. |
+| [Nest Hub and Google Cast displays](screens/cast.md) | Cast DashHub to a Nest Hub or a Chromecast, which devices work, and what happens when a cast stops. |
 | [Browsers, tablets and Echo Show](screens/browser.md) | Open DashHub in a browser on a tablet, a phone, a Raspberry Pi or an Echo Show, and add it to the home screen. |
 | [The navigation bar](screens/navigation-bar.md) | Choose when the bar that switches pages shows, on which side, and how you change pages. |
 | [Android Companion](screens/android.md) | Connect an Android phone or tablet to DashHub over Wi-Fi or Bluetooth with the Companion app. |
@@ -44,7 +57,7 @@ What you put DashHub on: Cast displays, Android, browsers, Stream Deck and the d
 | [Android 2.3 to 4.4](screens/old-android.md) | Show your dashboard on a very old Android tablet with DashHub Viewer. |
 | [Direct connection](screens/direct-connection.md) | Link a phone and a PC with a hotspot or Bluetooth when the Wi-Fi keeps devices apart. |
 | [Backup address for a screen](screens/backup-address.md) | Let a screen switch to a second DashHub when its own computer goes offline. |
-| [Connection problems](screens/connection-problems.md) | What to check when a screen does not show up or cannot reach the PC. |
+| [Connection problems](screens/connection-problems.md) | What to check when a screen is not allowed, does not open the page, ignores taps or drops a cast. |
 | [Elgato Stream Deck](screens/stream-deck.md) | Put DashHub buttons and widgets on a Stream Deck, share it with the Elgato app, and see the supported models. |
 | [What Stream Deck keys show](screens/stream-deck-keys.md) | What each widget draws on Stream Deck keys, with gestures, PIN codes, themes and extension widgets. |
 | [Stream Deck dials and touch strip](screens/stream-deck-dials.md) | Set what the dials and the touch strip of a Stream Deck + do on each page. |
@@ -56,16 +69,14 @@ The editor, profiles, automations, AI agents and privacy.
 
 | Page | What it covers |
 | --- | --- |
-| [The editor](using/editor.md) | Place widgets on the grid, let a page scroll, and play the built-in tutorials. |
-| [Ready-made pages](using/page-catalogue.md) | Add ready-made pages and profiles from the catalogue. |
+| [The editor](using/editor.md) | Build a page, add ready-made pages and profiles, let a page scroll, and play the built-in tutorials. |
 | [Profiles](using/profiles.md) | Group pages in profiles that open by themselves with an app, at set times or on an event. |
 | [Automations and sequences](using/automations.md) | Give a button several actions, or let DashHub run actions on its own. |
-| [Turn extensions on and off](using/extensions.md) | Every app and device is an extension you turn on or off in the editor. |
 | [The AI assistant](using/ai-assistant.md) | Ask the AI of the editor to build or change your pages, choose the model, and control what it does. |
 | [Import and export](using/import-export.md) | Save a profile to a file, share it, import one, or let your own AI build one. |
 | [AI coding agents](using/ai-agents.md) | Follow Claude Code, Codex and other coding agents, and answer their requests from a screen. |
 | [Connect your AI agents](using/ai-agents-connect.md) | Install the hooks of each coding agent, also in WSL, on another PC or with several accounts. |
-| [AI agent quotas](using/ai-agents-quotas.md) | Which agent accounts DashHub can read quotas from, and where it finds the sign-in. |
+| [AI agent quotas](using/ai-agents-quotas.md) | See how much of your AI plans is left, which accounts DashHub reads, and where it finds the sign-in. |
 | [Activity](using/activity.md) | See your time at the PC, in games and in projects, and leave out what you don't want counted. |
 | [Lines and time spent with AI](using/activity-ai-lines.md) | How Activity counts the lines your AI agents changed and the time you spent with them. |
 | [Activity storage and platform support](using/activity-privacy.md) | What Activity saves, for how long, who can see it, and what each system can measure. |
@@ -78,7 +89,7 @@ One page per app, device or family.
 
 | Page | What it covers |
 | --- | --- |
-| [Apps and devices](integrations/overview.md) | Everything the pages can show, and how to connect an extension. |
+| [Apps and devices](integrations/overview.md) | Connect an extension, what the pages can show, and the guide of each app and device. |
 | [OBS Studio and Streamlabs Desktop](integrations/obs-streamlabs.md) | Connect OBS Studio or Streamlabs Desktop to switch scenes, stream, record and mix from a screen. |
 | [Twitch](integrations/twitch.md) | Create your own Twitch app and show your channel, its chat and its alerts. |
 | [Kick](integrations/kick.md) | Create your own Kick app to show your channel, and add the chat and the events. |
@@ -102,7 +113,7 @@ One page per app, device or family.
 | [Hardware sensors and temperatures](integrations/hardware-sensors.md) | Show temperatures, loads and other hardware readings on a tile. |
 | [Monitor brightness and inputs](integrations/monitors.md) | Change the brightness and the input of your monitors. |
 | [Network and Wake-on-LAN](integrations/network.md) | Watch devices on your network, test your speed and wake a PC. |
-| [Bluetooth keyboard and mouse](integrations/bluetooth-keyboard.md) | Use a phone or this PC as the Bluetooth keyboard and mouse of another device. |
+| [Bluetooth keyboard and mouse](integrations/bluetooth-keyboard.md) | Use an Android phone as the Bluetooth keyboard and mouse of another device. |
 | [Clipboard](integrations/clipboard.md) | Copy text, an image or files to the PC's clipboard, or read it when you ask. |
 | [Clips](integrations/clips.md) | Save the last moments of your screen as a video when you press a key. |
 | [Wallpaper Engine](integrations/wallpaper-engine.md) | Change the wallpaper of your PC with Wallpaper Engine. |
@@ -152,8 +163,7 @@ DashHub on a machine that stays on.
 | [Start DashHub Server in 10 minutes](server/quick-start.md) | Run DashHub Server on a Raspberry Pi, a NAS or a Linux machine with Docker. |
 | [Démarrage rapide du serveur](server/quick-start-fr.md) | Lancer DashHub Server avec Docker, ouvrir l'éditeur et lier un PC. |
 | [VPS and Coolify](server/vps-coolify.md) | Run DashHub Server on a remote server, with or without Coolify. |
-| [Link a PC](server/link-a-pc.md) | Link a PC to the server, and edit the server's pages from that PC. |
-| [Screens of a linked PC and the relay](server/screens-and-relay.md) | Choose which pages the screens of a linked PC show, and how they reach the server. |
+| [Link a PC](server/link-a-pc.md) | Link a PC to the server, choose what its screens show, and edit the server's pages from it. |
 | [Which computer a page acts on](server/which-computer.md) | How DashHub picks the computer a button controls when a server and several PCs are linked. |
 | [Move your pages to the server](server/move-pages.md) | Send your pages, extension settings and automations from a PC to the server. |
 | [Rights between the server and each PC](server/rights.md) | What the server lets each PC do, and what each PC lets the server do. |
@@ -172,8 +182,7 @@ A tutorial, from the template to the marketplace.
 
 | Page | What it covers |
 | --- | --- |
-| [How extensions work](extensions/overview.md) | What an extension can do, where DashHub looks for them, and how one can depend on the system. |
-| [Your first extension](extensions/first-extension.md) | Start from the template and write a small extension in Python. |
+| [Write your first extension](extensions/first-extension.md) | What an extension is made of, a small one in Python to write step by step, and the template. |
 | [State, settings and files](extensions/state-and-settings.md) | The life of an extension, the values it shares with screens, its settings and its files. |
 | [Actions, buttons and sliders](extensions/actions-and-sliders.md) | Give an extension actions, buttons that light up, ready-made buttons and sliders. |
 | [Your own widget](extensions/widgets.md) | Draw a widget in JavaScript, style it and serve images. |
@@ -199,13 +208,8 @@ The extension API and the format of `deck.json`, to look things up.
 | [Widget declarations and API](reference/widget-api.md) | Declare a widget in Python and draw it with window.DashHub in JavaScript. |
 | [Shared widget code](reference/shared-code.md) | The media player and the streaming widgets that several extensions share. |
 | [Icons](reference/icons.md) | The names of the icons an extension can use, and how to add one. |
-| [HTTP endpoints](reference/http-endpoints.md) | The HTTP addresses of DashHub that an extension or a script can call. |
-| [API changes](reference/api-changes.md) | Where DashHub lists the versions that broke the extension API. |
-| [Buttons, gestures and states](reference/deck-format.md) | How deck.json records what a button does and how it looks. |
-| [Conditions, loops and variables](reference/conditions-and-flow.md) | How deck.json records conditions, branches, loops, waits and variables. |
+| [The format of deck.json](reference/deck-format.md) | How deck.json records buttons, gestures, conditions, variables, loops, sequences and profiles. |
 | [Automations](reference/automations.md) | How deck.json records automations, their triggers, loops and values. |
-| [PC readings](reference/pc-readings.md) | The hardware values automations can read, with their units. |
-| [Sequences and profiles](reference/sequences-profiles.md) | How deck.json records sequences and profiles, and when a profile opens. |
 | [API requests](reference/api-requests.md) | How deck.json records API requests and what they save. |
 | [Import and export format](reference/import-export-format.md) | The JSON file of an exported profile, and what an import does with it. |
 
@@ -223,7 +227,7 @@ For the people who build, test and release DashHub.
 | [Microsoft Store package](development/msix.md) | Build and check the MSIX package for the Microsoft Store. |
 | [SourceForge mirror](development/sourceforge.md) | How the SourceForge mirror picks its default downloads. |
 | [OCR pack](development/ocr-pack.md) | How the optional OCR program is built, signed, installed and checked. |
-| [Build and test the Companion](development/android-testing.md) | Build the Android Companion and check it on a real phone. |
+| [DashHub Companion](../apps/android/README.md) | Build the Android app and check it on a real phone. |
 | [Activity engineering notes](development/activity-internals.md) | How Activity collects its data, and what was verified on each system. |
 | [Desktop widgets internals](development/desktop-widgets-internals.md) | How DashHub draws widgets on the desktop, what was measured and what was tested. |
 | [Stream Deck internals](development/stream-deck-internals.md) | The Stream Deck library, tests without a device, the Elgato SDK and what was tested. |

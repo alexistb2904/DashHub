@@ -41,7 +41,7 @@ DashHub is several programs in one repository. The server is the center: it read
 | Another program | The server | [Webhooks](../using/webhooks.md) |
 | The app | The website | HTTPS under `/api/v1/`, for updates and the marketplace |
 
-An extension runs inside the server: `plugin.py` in Python, and `widget.js` in the page. See [How extensions work](../extensions/overview.md).
+An extension runs inside the server: `plugin.py` in Python, and `widget.js` in the page. See [Write your first extension](../extensions/first-extension.md).
 
 ## The server
 
@@ -53,7 +53,7 @@ An extension runs inside the server: `plugin.py` in Python, and `widget.js` in t
 | `web.py`, `routes/` | The web application and its HTTP routes |
 | `core/` | Settings and paths, translations, storage, conditions, updates |
 | `extensions/` | Finds, loads and runs the extensions, and installs them from the marketplace |
-| `toolkit/` | Ready-made parts for extensions: lists to manage, the addresses a key may be sent to, MQTT, music apps, a guided setup, screenshots, MIDI and OSC surfaces, streaming programs, a virtual camera |
+| `toolkit/` | Ready-made parts, mostly for extensions: lists to manage, the addresses a key may be sent to, MQTT, music apps, a guided setup, screenshots, MIDI and OSC surfaces, streaming programs, a virtual camera |
 | `builtin/` | The actions and readings that need no extension: the system, sound, inputs, power, brightness, timers, action chains |
 | `dashboard/` | The pages: `deck.json`, tiles, profiles, themes, ready-made pages |
 | `automation/` | Automations, shortcuts and the macro recorder |
