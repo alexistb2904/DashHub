@@ -78,7 +78,11 @@ jobs:
             - name: Translations
               run: python apps/server/tests/i18n/test_i18n.py
             - name: Server mode, end to end (server and PC processes, pairing, rights, Home Assistant, restart)
-              run: python apps/server/tests/hosting/test_hosting.py
+              working-directory: apps/server/tests/hosting
+              run: |
+                  for test in rights relayed_extensions admin_auth pairing linked_pages linked_devices hosting; do
+                    python "test_$test.py"
+                  done
 
     image:
         name: docker image
