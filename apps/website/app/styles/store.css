@@ -2,8 +2,6 @@
 @import "./store/top-bar.css";
 @import "./store/footer.css";
 @import "./store/motion.css";
-@import "./store/spotlight.css";
-@import "./store/categories.css";
+@import "./store/extension-store.css";
 @import "./store/login.css";
 @import "./store/download.css";
-@import "./store/download-screens.css";

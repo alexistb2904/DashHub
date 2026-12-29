@@ -547,3 +547,279 @@ a.pkg:hover {
 	flex: none;
 }
 
+.screen-tabs {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.screen-tab {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: 14px;
+	row-gap: 2px;
+	padding: 16px 18px;
+	border: 0;
+	border-radius: 22px;
+	background: var(--tile);
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--line) 60%, transparent);
+	transition:
+		background-color 200ms var(--arrive),
+		box-shadow 200ms var(--arrive),
+		transform 320ms var(--spring);
+}
+
+.screen-tab:hover {
+	background: var(--raise);
+}
+
+.screen-tab:active {
+	transform: scale(0.98);
+}
+
+.screen-tab[aria-selected="true"] {
+	background: var(--raise);
+	box-shadow: 0 0 0 2px color-mix(in oklab, var(--text) 45%, transparent);
+}
+
+.screen-glyph {
+	grid-row: span 2;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 14px;
+	background: var(--raise);
+	color: var(--on-accent);
+	transition: background-color 200ms var(--arrive);
+}
+
+.screen-tab.mine .screen-glyph {
+	background: var(--accent);
+}
+
+.screen-tab.mine .screen-glyph {
+	animation: lit-press 650ms var(--spring) 450ms both;
+}
+
+.screen-tab strong {
+	align-self: end;
+	color: var(--on-accent);
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.screen-sub {
+	align-self: start;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+.screen-tab .os-badge {
+	top: -11px;
+	right: 14px;
+}
+
+.screen-panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 20px 40px;
+	margin-top: 12px;
+	padding: 28px 32px;
+	border-radius: 22px;
+	background: var(--tile);
+	animation: panel-in 320ms var(--arrive);
+}
+
+@keyframes panel-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+.screen-copy {
+	display: grid;
+	justify-items: start;
+	align-content: start;
+	gap: 10px;
+}
+
+.screen-copy h3 {
+	font-size: 22px;
+	letter-spacing: -0.015em;
+}
+
+.screen-copy p {
+	max-width: 60ch;
+	color: var(--text-2);
+	font-size: 16px;
+}
+
+.screen-copy .screen-tip {
+	color: var(--text);
+}
+
+.screen-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.screen-facts {
+	display: grid;
+	align-content: start;
+	gap: 12px;
+	margin: 0;
+	padding: 4px 0 0;
+	list-style: none;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.screen-facts li {
+	display: grid;
+	grid-template-columns: 10px minmax(0, 1fr);
+	gap: 12px;
+	align-items: baseline;
+}
+
+.screen-facts li::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	background: var(--accent);
+}
+
+.screen-facts strong {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.dl-server-hint {
+	margin-top: 20px;
+}
+
+.dl-server {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 20px 40px;
+	margin-top: 56px;
+	padding: 28px 32px;
+	border-radius: 22px;
+	background: var(--tile);
+	scroll-margin-top: 90px;
+}
+
+.dl-server h2 {
+	font-size: clamp(1.6rem, 2.6vw, 2rem);
+	letter-spacing: -0.02em;
+}
+
+.dl-server .cmd {
+	margin-top: 4px;
+}
+
+.dl-server .screen-facts a {
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.dl-foot {
+	margin-top: 40px;
+	color: var(--text-2);
+	font-size: 14px;
+	text-align: center;
+}
+
+.dl-foot a {
+	color: var(--text);
+}
+
+@media (max-width: 820px) {
+	.dl-faq {
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 24px;
+	}
+
+	.os-grid,
+	.linux-grid,
+	.dl-next ol {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dl-next ol {
+		gap: 20px;
+	}
+
+	.screen-panel,
+	.dl-server {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 24px;
+	}
+}
+
+@media (max-width: 620px) {
+	.screen-tabs {
+		gap: 8px;
+	}
+
+	.screen-tab {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		gap: 8px;
+		padding: 18px 8px 14px;
+		text-align: center;
+	}
+
+	.screen-glyph {
+		grid-row: auto;
+	}
+
+	.screen-tab strong {
+		font-size: 15px;
+	}
+
+	.screen-sub {
+		display: none;
+	}
+
+	.screen-tab .os-badge {
+		right: 50%;
+		translate: 50% 0;
+		white-space: nowrap;
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		animation-delay: 0ms !important;
+		transition-duration: 1ms !important;
+	}
+
+	.js .reveal {
+		transform: none;
+	}
+}
