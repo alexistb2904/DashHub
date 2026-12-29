@@ -20,6 +20,7 @@ jobs:
     lint:
         name: Lint
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v5
               with:
@@ -44,6 +45,7 @@ jobs:
             matrix:
                 format: [deb, appimage]
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v5
               with:
@@ -89,7 +91,7 @@ jobs:
                   before=$(installed)
                   sed 's/last_old_version="0.5.6"/last_old_version="0.5.5"/' install.sh > "$RUNNER_TEMP/install.sh"
                   if cmp -s install.sh "$RUNNER_TEMP/install.sh"; then echo "the last old version was not replaced"; exit 1; fi
-                  printf 'n\n' | script -qec "bash '$RUNNER_TEMP/install.sh' --no-start --version 0.5.6" /dev/null | tee declined.log
+                  (until grep -qs 'Do it now' declined.log; do sleep 1; done; echo n) | script -qfec "bash '$RUNNER_TEMP/install.sh' --no-start --version 0.5.6" declined.log
                   grep 'Nothing was changed' declined.log
                   [ "$(installed)" = "$before" ]
                   bash "$RUNNER_TEMP/install.sh" --yes --no-start --version 0.5.6 | tee update.log
@@ -121,6 +123,7 @@ jobs:
                     - { image: "archlinux:latest", format: appimage, setup: pacman -Syu --noconfirm sudo curl }
                     - { image: "rockylinux/rockylinux:10", format: appimage, setup: dnf install -y -q sudo curl }
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         container: ${{ matrix.image }}
         steps:
             - name: An account that can use sudo
@@ -146,6 +149,7 @@ jobs:
         name: install.sh (DashHub Server 0.1.16 with systemd)
         needs: lint
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         defaults:
             run:
                 shell: bash
@@ -201,7 +205,8 @@ jobs:
               run: |
                   bash install.sh --dry-run | tee dry.log
                   grep '+ WorkingDirectory=/opt/dashhub/apps/server' dry.log
-                  printf 'n\n' | script -qec 'bash install.sh' /dev/null | tee declined.log
+                  # after the question: sudo takes what is typed while it runs
+                  (until grep -qs 'Do it now' declined.log; do sleep 1; done; echo n) | script -qfec 'bash install.sh' declined.log
                   grep 'Nothing was changed' declined.log
                   test ! -e /etc/systemd/system/dashhub-server.service.bak
                   bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
@@ -267,6 +272,7 @@ jobs:
             matrix:
                 os: [macos-latest, macos-15-intel]
         runs-on: ${{ matrix.os }}
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v5
               with:
@@ -307,6 +313,7 @@ jobs:
         name: install.ps1 (Windows)
         needs: lint
         runs-on: windows-latest
+        timeout-minutes: 20
         env:
             DASHHUB_ALLOW_ADMINISTRATOR: "1" # runner accounts are administrators; the installer refuses that otherwise
         steps:
