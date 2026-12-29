@@ -369,6 +369,7 @@ async def main():
     assert ran == ["toggle"] and not keyart.armed(asked)
     keyart.ARMED["mic"] = ("tap", time.monotonic() - keyart.ARM_FOR)
     await tap(0)
+    await settle(lambda: keyart.armed(asked))
     assert ran == ["toggle"], "a late press asks again"
     keyart.ARMED.clear()
     del asked["confirm"]
@@ -384,6 +385,7 @@ async def main():
     keyart.ARMED["dc"] = (first, time.monotonic() - 1)
     keyart.VIEWS["discord.controls"] = lambda *_: {"faces": [{"t": "icon", "icon": "play", "confirm": "play", "do": second}]}
     await tap(3)
+    await settle(lambda: keyart.ARMED.get("dc", ("",))[0] == second)
     assert ran == [], "a key that changed meanwhile asks for its new action"
     keyart.ARMED["dc"] = (second, time.monotonic() - 1)
     await tap(3)
