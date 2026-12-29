@@ -28,7 +28,7 @@ if (stage && parent !== window) {
     if (typeof accent === "string") setTheme({ accent });
     if (typeof mode === "string") setTheme({ mode });
     if (typeof action?.do === "string") run([action]);
-    if (Array.isArray(set)) setPath(set[0], set[1]);
+    if (Array.isArray(set)) setPath(set[0].split("."), set[1]);
     if (typeof paused === "boolean") pause(paused);
   });
   for (const type of ["pointerdown", "pointermove", "keydown"]) addEventListener(type, (e) => (type !== "pointermove" || (e as PointerEvent).buttons) && tell({ touch: true }), true);
