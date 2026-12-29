@@ -13,6 +13,7 @@ import type { Template } from "./profiles/Catalogue";
 import { useExamples } from "./profiles/PagePreview";
 import { Fields } from "./fields/Fields";
 import { blockOf, carried, currentPage, deskGrid, dialog, duplicateWidget, menu, monitorOf, monitors, mutate, pageOfMonitor, pick, picked, placeWidget, placeWidgets, removePage, removeWidget, seatMonitors, selected, showPanel, spotUnder, surface, undo, type Monitor } from "./model";
+import { EDGES, follow } from "./pointer";
 import { reopen, settingsJump } from "./settings/Settings";
 import { AccentPicker, Group, Select, Setting, Switch } from "./ui";
 import { isShown, Missing, tileStyle } from "../hub/PageGrid";
@@ -22,33 +23,9 @@ const byId = (widgets: Widget[]): Record<string, Box> => Object.fromEntries(widg
 // Ctrl and a click is the right click of a Mac.
 const several = (e: PointerEvent) => e.shiftKey || e.metaKey || (e.ctrlKey && !/^Mac/.test(navigator.platform));
 
-/** Follows the pointer until it is let go. */
-function follow(onMove: (e: PointerEvent) => void, onEnd: (dropped: boolean) => void) {
-	const end = (e: PointerEvent) => {
-		window.removeEventListener("pointermove", onMove);
-		window.removeEventListener("pointerup", end);
-		window.removeEventListener("pointercancel", end);
-		onEnd(e.type === "pointerup");
-	};
-	window.addEventListener("pointermove", onMove);
-	window.addEventListener("pointerup", end);
-	window.addEventListener("pointercancel", end);
-}
-
 export const problem = signal<string | null>(null);
 const fullScreen = signal(false);
 export const desktopOn = () => !!desktopOptions.value?.on;
-
-const EDGES: Record<string, [number, number, number, number]> = {
-	n: [0, 1, 0, 0],
-	s: [0, 0, 0, 1],
-	w: [1, 0, 0, 0],
-	e: [0, 0, 1, 0],
-	nw: [1, 1, 0, 0],
-	ne: [0, 1, 1, 0],
-	sw: [1, 0, 0, 1],
-	se: [0, 0, 1, 1],
-};
 
 const desktopPages = () => (deck.value?.pages ?? []).map((p, i) => ({ p, i, m: monitorOf(p) })).filter(({ p }) => p.target === "desktop");
 

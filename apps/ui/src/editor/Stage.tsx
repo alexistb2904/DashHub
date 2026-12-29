@@ -29,6 +29,7 @@ import {
 	swapWidgets,
 } from "./model";
 import { DeckLink, DeckStatus, blankKey, KeyPanel, KeyShots, marks, marksOf } from "./StreamDeck";
+import { EDGES, swallowClick } from "./pointer";
 import { viewOf } from "../core/layout/screens";
 import { isShown, Missing, place, tileStyle } from "../hub/PageGrid";
 
@@ -37,17 +38,6 @@ const KEY = 116,
 	CASE = 26;
 
 export const units = (n: number) => (n / 2).toLocaleString(locale());
-
-const EDGES: Record<string, [number, number, number, number]> = {
-	n: [0, 1, 0, 0],
-	s: [0, 0, 0, 1],
-	w: [1, 0, 0, 0],
-	e: [0, 0, 1, 0],
-	nw: [1, 1, 0, 0],
-	ne: [0, 1, 1, 0],
-	sw: [1, 0, 0, 1],
-	se: [0, 0, 1, 1],
-};
 
 type Ghost = { id: string; x: number; y: number; w: number; h: number; ok: boolean; swap?: Widget };
 
@@ -100,10 +90,7 @@ export function sortPages(e: PointerEvent, el: HTMLElement, selector: string, fr
 		all[from].classList.remove("dragging");
 		for (const tab of all) tab.style.transform = "";
 		if (to < 0) return;
-		// The click that ends a drag must not also select the tab under the pointer.
-		const swallow = (c: Event) => c.stopPropagation();
-		window.addEventListener("click", swallow, { capture: true, once: true });
-		setTimeout(() => window.removeEventListener("click", swallow, true));
+		swallowClick();
 		if (ev.type === "pointerup") movePage(order[from], order[to] - order[from]);
 	};
 	const onKey = (ev: KeyboardEvent) => {

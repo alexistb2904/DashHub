@@ -13,6 +13,7 @@ import { alphabetical, bySection } from "./groups";
 import { machineList, pcNames } from "../machines";
 import { addPreset, carried, currentPage, dialog, fits, isKeys, keySized, newWidget, onThisPc, pageOn, relayedOf, showPanel, spotUnder, storeSlug, surface, type Spot } from "../model";
 import { useExtensionMenu } from "../extensions/ExtensionMenu";
+import { follow } from "../pointer";
 import { fuzzy } from "../search";
 import { ShelfRefresh } from "./Shelf";
 import { useStored } from "./stored";
@@ -223,23 +224,17 @@ function carry(e: PointerEvent, item: Item, put: (at?: Spot) => void, dragged: {
 	const from = { x: e.clientX, y: e.clientY };
 	const { w, h } = item.base;
 	dragged.current = false;
-	const move = (ev: PointerEvent) => {
+	const onMove = (ev: PointerEvent) => {
 		if (!dragged.current && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 6) return;
 		dragged.current = true;
 		carried.value = { label: item.label, icon: item.icon, w, h, add: put, x: ev.clientX, y: ev.clientY };
 	};
-	const end = (ev: PointerEvent) => {
-		window.removeEventListener("pointermove", move);
-		window.removeEventListener("pointerup", end);
-		window.removeEventListener("pointercancel", end);
+	follow(onMove, (dropped, ev) => {
 		if (!carried.value) return;
 		carried.value = null;
-		const spot = ev.type === "pointerup" ? spotUnder.find?.(ev.clientX, ev.clientY, w, h) : null;
+		const spot = dropped ? spotUnder.find?.(ev.clientX, ev.clientY, w, h) : null;
 		if (spot) put({ x: spot.x, y: spot.y, mid: spot.mid });
-	};
-	window.addEventListener("pointermove", move);
-	window.addEventListener("pointerup", end);
-	window.addEventListener("pointercancel", end);
+	});
 }
 
 function Thumb({ w, h, icon }: { w: number; h: number; icon: string }) {

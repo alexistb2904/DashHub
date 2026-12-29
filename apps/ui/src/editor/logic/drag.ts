@@ -1,4 +1,5 @@
 import type { Action } from "../../core/store";
+import { swallowClick } from "../pointer";
 import type { Cond } from "./Conditions";
 
 export type Carry = { kind: "action"; item: Action } | { kind: "cond"; item: Cond } | { kind: "new"; id: string };
@@ -103,10 +104,7 @@ export function grab(e: PointerEvent, carry: Carry, source: HTMLElement, look: H
 		ghost.remove();
 		source.classList.remove("dragging");
 		document.documentElement.classList.remove("drag-on");
-		// The click that ends a drag must not also open or pick what is under the pointer.
-		const swallow = (c: Event) => c.stopPropagation();
-		window.addEventListener("click", swallow, { capture: true, once: true });
-		setTimeout(() => window.removeEventListener("click", swallow, true));
+		swallowClick();
 		if (ev.type !== "pointerup" || !target) return;
 		drops.n++;
 		if (carry.kind === "action" || carry.kind === "cond") moving.item = carry.item;
