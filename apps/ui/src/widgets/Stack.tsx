@@ -4,7 +4,7 @@ import { t } from "../core/i18n";
 import { registerWidget, type WidgetProps } from "../core/registry";
 import { deck, editing, type Widget } from "../core/store";
 import { Empty } from "./core";
-import { useShown } from "./Gallery";
+import { useShown } from "./useShown";
 import { isShown, Tile } from "../hub/PageGrid";
 
 /** The child the editor is working on, shown in its stack on the stage. */
