@@ -1,0 +1,25 @@
+---
+title: Uninstall DashHub
+description: Remove DashHub from Windows, Linux or macOS, with or without your settings.
+order: 70
+---
+
+# Uninstall DashHub
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/alexistb2904/DashHub/main/uninstall.ps1 | iex
+```
+
+On Linux or macOS, in a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/uninstall.sh | bash
+```
+
+It asks before removing DashHub, then whether to delete your data too (settings, pages, uploads). Your data stays unless you answer yes. `--yes`, `--purge` and `--dry-run` (`-Yes`, `-Purge`, `-DryRun` on Windows) work here too.
+
+Uninstalling leaves the hooks DashHub added to your AI agents' settings (`~/.claude`, `~/.codex` and the others). Remove them first in **Editor → Extensions → AI agents**.
+
+To uninstall DashHub on macOS, first turn off **Start DashHub when you sign in** in Settings, so it stops opening at login. Quit it from its menu bar icon, then drag it from Applications to the Trash. Your settings stay in `~/Library/Application Support/com.dashhub.desktop` until you delete that folder.
