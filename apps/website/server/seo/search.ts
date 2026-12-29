@@ -1,7 +1,7 @@
+import { GROUPS } from "../../app/content/faq";
 import { COMPARE, GUIDES } from "../../app/content/guides";
 import { SERVER_PAGES } from "../../app/components/docs/ServerDocs";
 import { stringsIn, t } from "../../app/i18n";
-import { GROUPS } from "../../app/routes/docs/faq";
 import { type Entry, correct, fold, match, wordsOf } from "../../app/search";
 import { plain } from "../../app/seo";
 import { cached } from "../cache";
