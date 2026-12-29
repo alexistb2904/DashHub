@@ -24,7 +24,7 @@ def tree(source, target):
             for f in source.rglob("*") if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc"]
 
 
-# The server compiled its extensions at every start, 0.4 s of processor. The hash of the source decides, so a file edited in place still counts.
+# Compiled here, the extensions save the server 0.4 s of processor at every start. The hash of the source decides, so a file edited in place still counts.
 def compiled(files):
     for source, target in files:
         file = Path(source)

@@ -1,6 +1,6 @@
 """Builds the bundled server and drops it into the desktop app.
 
-python tools/bundle/build.py             compile apps/ui/ (pnpm build), puis le serveur (PyInstaller)
+python tools/bundle/build.py             builds apps/ui/ (pnpm build), then the server (PyInstaller)
 python tools/bundle/build.py --skip-web  reuses apps/ui/dist as it is
 
 Output: apps/desktop/src-tauri/resources/server/dashhub-server(.exe), ready for cargo tauri build.
