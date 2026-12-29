@@ -7,7 +7,7 @@ order: 20
 # DashHub Custom HTML widget: agent reference
 
 Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing.
-Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/core.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlManifest.ts`.
+Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/CustomHtml.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlIsolation.ts`, `apps/ui/src/widgets/htmlManifest.ts`.
 
 ## Runtime
 
