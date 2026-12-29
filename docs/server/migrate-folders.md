@@ -90,13 +90,21 @@ Both mean the same thing: the unit still names the old folder. Your data in `/va
 
 ### With the installer
 
-`install.sh` finds this server and does the update for you. Run it as your own account, which must be able to use `sudo`:
+`install.sh` does the update for you when the checkout is still at 0.1.16 or older. If you already checked out a newer version, do the steps of [By hand](#by-hand) that follow `git checkout`.
+
+Run it as your own account, which must be able to use `sudo`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
 ```
 
 It shows what will change, then asks. After your yes, it checks out the newest `server-v` tag, installs the Python packages, builds the pages, changes the unit and restarts the service. If a step fails, it puts the previous version back. It does not install the desktop app unless you say so.
+
+The update runs as a service of its own, `dashhub-server-update`. It goes on if you press Ctrl+C or if your SSH session closes. To stop it and get the previous version back:
+
+```sh
+sudo systemctl stop dashhub-server-update
+```
 
 Add `--dry-run` after `bash -s --` to only see the changes. It stops if you changed files the new version replaces. It does nothing if the server does not come from `git clone`, or if the unit is a link: update by hand then.
 

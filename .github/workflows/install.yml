@@ -93,7 +93,7 @@ jobs:
                   grep 'Nothing was changed' declined.log
                   [ "$(installed)" = "$before" ]
                   bash "$RUNNER_TEMP/install.sh" --yes --no-start --version 0.5.6 | tee update.log
-                  grep 'Preview of the update from DashHub 0.5.5 to 0.5.6' update.log
+                  grep 'Preview of the update.* to 0.5.6' update.log
                   grep 'Would close DashHub' update.log
                   grep 'DashHub 0.5.6 installed' update.log
                   [ "$(installed)" != "$before" ]
@@ -210,6 +210,20 @@ jobs:
                   if bash install.sh > failed.log 2>&1; then cat failed.log; exit 1; fi
                   cat failed.log
                   grep 'Its previous version is back' failed.log
+                  bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
+            - name: The same with the terminal closed during the build
+              run: |
+                  python3 - <<'EOF'
+                  import os, pty
+                  pid, screen = pty.fork()
+                  if pid == 0:
+                      os.execvp("bash", ["bash", "install.sh", "--yes"])
+                  text = b""
+                  while b"Building its pages" not in text:
+                      text += os.read(screen, 4096)
+                  EOF
+                  systemctl is-active dashhub-server-update
+                  while systemctl is-active -q dashhub-server-update; do sleep 1; done
                   bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
             - name: The update
               run: |

@@ -262,7 +262,7 @@ EOF
   autostart_file="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/DashHub.desktop"
   local source_lib="$HOME/.local/lib/DashHub"   # tools/local-install/install-linux.sh
   local udev_rule="/etc/udev/rules.d/70-dashhub.rules"
-  local installed_format="" installed_pkg="" installed_ver="" installed_appimage="" was_running=0
+  local installed_format="" installed_pkg="" installed_ver="" seen_ver="" installed_appimage="" was_running=0
 
   linux_detect() {
     local out pid
@@ -282,7 +282,7 @@ EOF
       done
     fi
     if [ -z "$installed_format" ] && [ -n "$installed_appimage" ]; then installed_format=appimage; fi
-    if [ "$installed_format" = appimage ] || { [ -z "$installed_format" ] && [ -d "$source_lib" ]; }; then installed_ver="$(seen_version)"; fi
+    if [ "$installed_format" = appimage ] || { [ -z "$installed_format" ] && [ -d "$source_lib" ]; }; then seen_ver="$(seen_version)"; fi
   }
 
   linux_pm() { # the distribution's own package manager: Fedora and Arch can have apt installed next to theirs
@@ -495,7 +495,7 @@ EOF
     [[ ${1%%-*} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && ! version_lt "$last_old_version" "${1%%-*}"
   }
 
-  seen_version() { # the last version DashHub ran as: the AppImage and the copy built from source do not say theirs
+  seen_version() { # the last version whose notes were read: the only hint for the AppImage and the copy built from source
     grep -o '"seen_version"[[:space:]]*:[[:space:]]*"[^"]*"' "$(main_data_dir)/settings.json" 2>/dev/null \
       | head -n1 | sed 's/.*"\([^"]*\)"$/\1/' || true
   }
@@ -537,29 +537,37 @@ EOF
 
   # ---- DashHub Server, run by systemd from a checkout -----------------------------------------------------------------
   local server_unit=dashhub-server.service server_found=0 server_root="" server_file="" server_python="" server_uid=""
-  local server_tag="" server_before="" server_active=0
+  local server_tag="" server_before="" server_active=0 server_update=dashhub-server-update.service owner_path="$PATH"
   local server_guide="https://github.com/$repo/blob/main/docs/server/migrate-folders.md#server-with-systemd"
 
   as_owner() { # as the owner of the checkout, from / because that account may not be able to read the current folder
-    local run=(env "PATH=$PATH" GIT_TERMINAL_PROMPT=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true)
+    local run=(env "PATH=$owner_path" GIT_TERMINAL_PROMPT=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true)
     if [ "$server_uid" != "$(id -u)" ]; then run=(sudo -H -u "#$server_uid" "${run[@]}"); fi
-    (cd / && "${run[@]}" "$@" </dev/null)
+    # the account of the service reads these files too, whatever the umask of the person who runs this
+    (umask 022 && cd / && "${run[@]}" "$@" </dev/null)
   }
 
   server_git() { as_owner git -C "$server_root" "$@"; }
 
-  server_property() { systemctl show -p "$1" "$server_unit" 2>/dev/null | sed -n "s/^$1=//p"; }
+  server_property() { systemctl show -p "$1" "${2:-$server_unit}" 2>/dev/null | sed -n "s/^$1=//p"; }
 
   detect_server() { # sets $server_root when the server still runs from the old folders of a git checkout
-    local folder
+    local folder root
     have systemctl || return 0
+    case "$(server_property ActiveState "$server_update")" in
+      ""|inactive|failed) ;;
+      *) die "DashHub Server is being updated right now. Run this again once it is done. To see it: systemctl status $server_update" ;;
+    esac
     folder="$(server_property WorkingDirectory)" || folder=""
     [ -n "$folder" ] || return 0
     server_found=1
-    case "$folder" in */server) ;; *) return 0 ;; esac
-    if [ -e "${folder%/server}/.git" ] && [ -f "$folder/dashhub/__main__.py" ]; then server_root="${folder%/server}"; return 0; fi
-    case "$folder" in */apps/server) return 0 ;; esac
-    caution "DashHub Server runs from $folder, which is not a git checkout this installer can update. See $server_guide"
+    case "$folder" in */apps/server) return 0 ;; */server) ;; *) return 0 ;; esac
+    root="${folder%/server}"
+    if [ -e "$root/.git" ] && [ -f "$folder/dashhub/__main__.py" ]; then server_root="$root"
+    elif [ -e "$root/.git" ] && [ -f "$root/apps/server/dashhub/__main__.py" ]; then
+      caution "The new version of DashHub Server is checked out in $root, but its service still starts in the old folder, $folder."
+      caution "Finish by hand with the steps that follow git checkout: ${server_guide%#*}#by-hand"
+    else caution "DashHub Server runs from $folder, which is not a complete git checkout, so this installer cannot update it. See $server_guide"; fi
   }
 
   preview_server() { # sets $server_tag when the server can be updated, and says why when it cannot
@@ -567,12 +575,14 @@ EOF
     step 'Checking DashHub Server'
     info "It runs from $server_root, with the folders of DashHub Server 0.1.16 and older."
     need_sudo 'Updating DashHub Server' optional || return 0
-    server_uid="$(stat -c %u "$server_root")"
+    server_uid="$(stat -Lc %u "$server_root/.git")"
     server_file="$(server_property FragmentPath)"
     server_python="$(server_property ExecStart | sed -n 's/^{ path=\(.*\) ; argv\[\]=.*/\1/p')"
-    if systemctl is-active --quiet "$server_unit"; then server_active=1; fi
-    mkdir -m 700 "$tmp/units"
-    if [ -L "$server_file" ] || [[ $server_file == "$server_root"/* ]] || [[ ${server_python##*/} != python* ]] || ! cp -R "$server_file"* "$tmp/units/"; then
+    # a server that crashes and is started again by systemd is "activating": it is not stopped
+    case "$(server_property ActiveState)" in inactive|failed) ;; *) server_active=1 ;; esac
+    mkdir "$tmp/server"
+    mkdir -m 700 "$tmp/server/units"
+    if [ -L "$server_file" ] || [[ $server_file == "$server_root"/* ]] || [[ ${server_python##*/} != python* ]] || ! cp -R "$server_file"* "$tmp/server/units/"; then
       caution "Its unit is not the documented one, so it has to be updated by hand: $server_guide"
       return 0
     fi
@@ -592,10 +602,10 @@ EOF
       || die "$tag would overwrite the files above, which were changed in $server_root. Put your changes elsewhere, or undo them with git, then run this again. Nothing was changed."
     server_before="$(server_git symbolic-ref -q --short HEAD || server_git rev-parse HEAD)"
 
-    chmod 755 "$tmp"
+    chmod 755 "$tmp" "$tmp/server"
     preview=""
-    if ! server_git show "$tag:tools/migrate.py" >"$tmp/migrate.py" || ! chmod 644 "$tmp/migrate.py" \
-      || ! preview="$(as_owner "$server_python" "$tmp/migrate.py" --root "$server_root" --unit "$server_file" --to "$tag" 2>&1)"; then
+    if ! server_git show "$tag:tools/migrate.py" >"$tmp/server/migrate.py" || ! chmod 644 "$tmp/server/migrate.py" \
+      || ! preview="$(as_owner "$server_python" "$tmp/server/migrate.py" --root "$server_root" --unit "$server_file" --to "$tag" 2>&1)"; then
       info "$preview"
       caution "The change could not be worked out, so the server stays as it is. By hand: $server_guide"
       return 0
@@ -607,24 +617,25 @@ EOF
     server_tag="$tag"
   }
 
+  # From here to run_server_update, everything runs as root in a service of its own: see migrate_server.
   put_units() { # put_units folder -> a plain cp keeps the owner and the mode of the file it writes over
     local file target
     target="$(dirname "$server_file")"
     while IFS= read -r file; do
-      cmp -s "$1/$file" "$target/$file" || sudo cp "$1/$file" "$target/$file" </dev/null || return 1
+      cmp -s "$1/$file" "$target/$file" || cp "$1/$file" "$target/$file" || return 1
     done < <(cd "$1" && find . -type f)
   }
 
   restart_server() {
     local pid
-    sudo systemctl daemon-reload </dev/null || return 1
+    systemctl daemon-reload || return 1
     if [ "$server_active" = 0 ]; then info 'The service was stopped: it stays stopped.'; return 0; fi
-    sudo systemctl restart "$server_unit" </dev/null || return 1
+    systemctl restart "$server_unit" || return 1
     # systemd starts a server that crashes again and again, active each time: only the same process proves that it runs
     pid="$(server_property MainPID)"
     sleep 15
     if systemctl is-active --quiet "$server_unit" && [ "$pid" = "$(server_property MainPID)" ]; then return 0; fi
-    sudo journalctl -u "$server_unit" -n 15 --no-pager </dev/null 2>/dev/null | while IFS= read -r line; do info "  $line"; done
+    journalctl -u "$server_unit" -n 15 --no-pager 2>/dev/null | while IFS= read -r line; do info "  $line"; done
     return 1
   }
 
@@ -639,35 +650,81 @@ EOF
     # shellcheck disable=SC2016 # $1 is for the inner shell
     quietly as_owner sh -c 'cd "$1" && corepack pnpm install --frozen-lockfile && corepack pnpm build' sh "$server_root/apps/ui" || return 1
     info 'Changing the unit and restarting the service ...'
-    # on a copy, so that root runs no code of the checkout
-    cp -R "$tmp/units" "$tmp/units.before" || return 1
-    quietly "$(command -v python3 || printf '%s' "$server_python")" "$tmp/migrate.py" --root "$server_root" \
+    # on a copy and as the person who runs the installer, so that root runs no code of the checkout
+    server_uid="$user_uid" quietly as_owner "$(command -v python3 || printf '%s' "$server_python")" "$tmp/migrate.py" --root "$server_root" \
       --unit "$tmp/units/${server_file##*/}" --only service --apply || return 1
     put_units "$tmp/units" || return 1
     restart_server
   }
 
+  restore_checkout() {
+    # A checkout that stopped half way leaves HEAD at the old commit, so git finds nothing to do: the files that differ
+    # between the two versions are put back one by one. preview_server checked that none of them had local changes.
+    # shellcheck disable=SC2016 # the $ are for the inner shell
+    as_owner sh -c '
+      cd "$1" && git checkout -q "$2" && git reset -q || exit
+      git diff -z --name-only --no-renames --diff-filter=A "$2" "$3" | xargs -0 rm -f -- &&
+      git diff -z --name-only --no-renames --diff-filter=a "$2" "$3" | xargs -0 -r git checkout -q "$2" --
+    ' sh "$server_root" "$server_before" "$server_tag"
+  }
+
   restore_server() {
-    quietly server_git checkout -q "$server_before" || return 1
+    quietly restore_checkout || return 1
+    put_units "$tmp/units.before" || return 1
     as_owner rm -rf "$server_root/apps/ui/node_modules" "$server_root/apps/ui/dist" || true
     install_server_packages server || caution 'Its Python packages could not be put back.'
-    if [ -d "$tmp/units.before" ]; then put_units "$tmp/units.before" || return 1; fi
     restart_server
+  }
+
+  undo_server_update() {
+    trap '' TERM
+    exec >>"$tmp/update.log" 2>&1   # the trap can run while the output still goes to the log of the stopped command
+    caution 'That failed. Putting the previous version back ...'
+    if restore_server; then caution 'DashHub Server was not updated. Its previous version is back.'
+    else
+      caution "DashHub Server was not updated, and its previous version does not run. In $server_root, run"
+      caution "git checkout -f $server_before (it drops the changes made to the files of DashHub), then see $server_guide"
+    fi
+    exit 1
+  }
+
+  run_server_update() {
+    # systemctl stop, or the computer that shuts down
+    trap undo_server_update TERM
+    update_server || undo_server_update
+    trap - TERM
+    quietly as_owner "$server_python" "$tmp/migrate.py" --root "$server_root" --only files --apply \
+      || caution "The local files of the old folders were not moved. See $server_guide"
+    ok "DashHub Server is at $server_tag"
+    touch "$tmp/updated"
   }
 
   migrate_server() {
     step "Updating DashHub Server to $server_tag"
-    # Ctrl+C or a closed terminal ends the command that runs, which then counts as a failure: the old version comes back
-    trap ':' INT TERM HUP
-    if ! update_server; then
-      caution 'That failed. Putting the previous version back ...'
-      if restore_server; then die "DashHub Server could not be updated (see above). Its previous version is back."; fi
-      die "DashHub Server could not be updated, and its previous version could not be put back. In $server_root, run git checkout $server_before, then see $server_guide"
-    fi
-    trap - INT TERM HUP
-    quietly as_owner "$server_python" "$tmp/migrate.py" --root "$server_root" --only files --apply \
-      || caution "The local files of the old folders were not moved. See $server_guide"
-    ok "DashHub Server is at $server_tag"
+    local work pid user_uid
+    user_uid="$(id -u)"
+    work="$(mktemp -d "${TMPDIR:-/tmp}/dashhub-server-update.XXXXXX")" || die "could not create a temporary folder. Nothing was changed."
+    chmod 755 "$work"
+    cp -R "$tmp/server/." "$work"
+    cp -R "$work/units" "$work/units.before"
+    local tmp="$work"
+    : >"$tmp/update.log"
+    {
+      declare -p tmp user_uid owner_path server_unit server_root server_file server_python server_uid server_tag server_before \
+        server_active server_guide c_ok c_warn c_off
+      declare -f info ok caution quietly as_owner server_git server_property put_units restart_server install_server_packages \
+        update_server restore_checkout restore_server undo_server_update run_server_update
+      echo "run_server_update >>'$tmp/update.log' 2>&1"
+    } >"$tmp/update.sh"
+    # As a service: a closed SSH session, Ctrl+C or a sudo that asks for the password again cannot stop it half way.
+    quietly sudo systemd-run --quiet --collect --unit="$server_update" --uid=0 --property=TimeoutStopSec=5min bash "$tmp/update.sh" </dev/null \
+      || die "the update of DashHub Server could not be started. Nothing was changed."
+    info "It goes on if you press Ctrl+C or close this terminal. Its log: $tmp/update.log"
+    info "To stop it and put the previous version back: sudo systemctl stop $server_update"
+    pid="$(server_property MainPID "$server_update")"
+    if [ "${pid:-0}" = 0 ]; then cat "$tmp/update.log"; else tail -n +1 -f --pid="$pid" "$tmp/update.log"; fi
+    [ -e "$tmp/updated" ] || die "DashHub Server could not be updated (see above)."
+    rm -rf "$tmp"
   }
 
   fetch_linux() { # sets $asset
@@ -768,7 +825,7 @@ EOF
     ok "Linux $(uname -r), x86_64${pm:+, package manager: $pm}"
     case "$installed_format" in
       deb|rpm) ok "DashHub ${installed_ver:+$installed_ver }is installed ($installed_format package $installed_pkg)" ;;
-      appimage) ok "DashHub ${installed_ver:+$installed_ver }is installed (AppImage: $installed_appimage)" ;;
+      appimage) ok "DashHub is installed (AppImage: $installed_appimage)" ;;
     esac
     if [ -d "$source_lib" ]; then info "Found a copy built from source in $source_lib."; fi
 
@@ -793,11 +850,12 @@ EOF
 
     local asset
     fetch_linux
+    if [ "$fmt" = appimage ] && cmp -s "$tmp/$asset" "$appimage"; then seen_ver="$ver"; fi
 
     if [ -n "$server_root" ]; then preview_server; fi
     local previewed=0
     if [ "$dry" = 1 ]; then preview_linux 'Dry run finished'; info 'Nothing was changed.'; return 0; fi
-    if [ -n "$server_tag" ] || { is_old "$installed_ver" && ! is_old "$ver"; }; then
+    if [ -n "$server_tag" ] || { is_old "${installed_ver:-$seen_ver}" && ! is_old "$ver"; }; then
       preview_linux "Preview of the update${installed_ver:+ from DashHub $installed_ver} to $ver"
       if ! ask 'Do it now?' y; then info 'Nothing was changed.'; return 0; fi
       previewed=1
