@@ -132,8 +132,6 @@ def plan(window, place, monitor, monitors):
     return {"id": window["id"], "state": "max" if window["state"] == "max" else "normal", "rect": moved, "work": there["work"]}
 
 
-# Layouts
-
 def bare(app):
     return re.sub(r"\.(exe|app)$", "", str(app or "").strip().lower())
 
@@ -308,8 +306,6 @@ class Windowing:
         exe = self.window_exes.get(app)
         # With no path, app_icon goes through every process to find one: only when there is nothing better.
         return self._icon_reply(exe is not None and await asyncio.to_thread(app_icon, exe, "" if exe and sys.platform == "win32" else app))
-
-    # Actions
 
     def _said(self, error):
         text = str(error)

@@ -53,8 +53,6 @@ class SocketRadio:
             self.listener.close()
 
 
-# Windows
-
 def _windows_service(channel):
     """The announcement of the service, which Windows keeps for as long as its socket is open."""
     import ctypes
@@ -118,8 +116,6 @@ class WindowsRadio(SocketRadio):
 
         return not self.alive or await self.state() != RadioState.ON
 
-
-# Linux
 
 RECORD = """<?xml version="1.0" encoding="UTF-8"?><record>
 <attribute id="0x0001"><sequence><uuid value="{service}"/></sequence></attribute>
@@ -199,8 +195,6 @@ class LinuxRadio:
         if self.bus:
             self.bus.disconnect()
 
-
-# macOS
 
 class MacRadio(SocketRadio):
     """IOBluetooth only works on the main thread of a program, so a helper holds it and hands each phone over a local socket."""

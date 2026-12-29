@@ -296,8 +296,6 @@ class Assistant(DeckTools):
         # OpenRouter says which models can call tools. The others can't change anything here.
         return [described(m, name) for m in rows or [] if "supported_parameters" not in m or "tools" in m["supported_parameters"]]
 
-    # ---- A conversation ----
-
     def forget(self):
         self.history, self.kind, self.acted = [], None, False
         self.used = {"input": 0, "cached": 0, "output": 0}

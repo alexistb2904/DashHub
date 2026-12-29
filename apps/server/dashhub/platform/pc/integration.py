@@ -158,8 +158,6 @@ class PcIntegration(Windowing):
         kind = "image/svg+xml" if b"<svg" in data[:2048] else "image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/png"
         return web.Response(body=data, content_type=kind, headers={"Cache-Control": "max-age=86400", "Content-Security-Policy": "sandbox"})
 
-    # State
-
     def _publish_data(self):
         self.latest = {**(self.host.state.get(self.id) or self.latest), **self.data}
         self.publish(dict(self.latest))
@@ -215,8 +213,6 @@ class PcIntegration(Windowing):
 
     def hide_commands(self, key, value):
         return {**value, "commands": {}} if key == self.id and isinstance(value, dict) else value
-
-    # Actions
 
     async def _do(self, work):
         try:
@@ -290,8 +286,6 @@ class PcIntegration(Windowing):
                 failed.append(e)
         if failed and len(failed) == sum(level != found[key]["volume"] for key, level in levels.items()):
             raise failed[0]
-
-    # Home Assistant
 
     def _label(self, key):
         if key in LABELS:

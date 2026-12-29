@@ -54,8 +54,6 @@ def physical(fn):
     return run
 
 
-# Monitors
-
 def edid_name(edid):
     for at in range(54, min(len(edid), 126), 18):
         if edid[at:at + 4] == b"\0\0\0\xfc":
@@ -94,8 +92,6 @@ def _monitors():
         raise RuntimeError("core.win_none")
     return sorted(out, key=lambda m: m["area"][:2])
 
-
-# Windows
 
 def _cloaked(hwnd):
     value = wintypes.DWORD()
@@ -325,8 +321,6 @@ def _keep_on_top(hwnd, on):
     except win32gui.error as e:
         raise RuntimeError("core.win_admin" if e.winerror == ACCESS_DENIED else "core.win_gone") from None
 
-
-# Starting an app again
 
 def _store_apps():
     import pythoncom

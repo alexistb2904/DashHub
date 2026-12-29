@@ -908,7 +908,6 @@ class LinkHub:
                 return out
         return out
 
-
     def send(self, cid, message):
         ws = self.sockets.get(cid)
         if ws is None or ws.closed:

@@ -135,7 +135,6 @@ class Plugin:
         self.config = {}
         self.error = None
 
-
     async def start(self):
         pass
 

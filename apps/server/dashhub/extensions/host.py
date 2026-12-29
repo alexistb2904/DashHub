@@ -593,7 +593,6 @@ class Host:
                 "time_format": raw_settings()["time_format"],
                 "strings": i18n.catalog(i18n.SHARED), "shared": shared}
 
-
     def visible(self, data, role, commands=True):
         """State as a screen may see it: view-only screens get what each plugin's redact() leaves,
         and a screen without commands also gets what hide_commands() leaves."""
@@ -815,7 +814,6 @@ class Host:
         self.kick()
         photos.prune(force=True)
         videos.prune(force=True)
-
 
     async def run(self, actions, quiet=False):
         out = {"client": [], "errors": []}

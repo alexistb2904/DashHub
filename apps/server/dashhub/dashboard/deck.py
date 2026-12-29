@@ -717,7 +717,6 @@ def all_actions(cfg):
         yield from walk(seq.get("actions"))
 
 
-
 def page(name, icon, widgets=()):
     return {"id": new_id(), "name": i18n.t(name), "icon": icon, "cols": 8, "rows": 5,
             "widgets": [w for w in widgets if w is not None]}
