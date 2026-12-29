@@ -66,7 +66,7 @@ Websites are recognized from the window title while the browser is in front. If 
 
 The library shows nine Activity items. All 55 reports stay available from the **Report** setting of a widget. Chart reports reuse DashHub's existing stat, line, bar, pie, ranking, heatmap, goal and gauge components. Activity adds a timeline and a current-activity tile. Widget previews in the editor explicitly label example data. Filters, applicable periods, goals and chart formats live in widget settings. The Activity history panel is part of the existing Extensions UI.
 
-Automations use DashHub's **When a condition is true** and **When a value changes** controls. They don't start another tracker. The following variables are available in the editor:
+Automations use DashHub's **A condition is met** and **A value changes** triggers. They don't start another tracker. The following variables are available in the editor:
 
 | Path | Example |
 |---|---|

@@ -54,7 +54,7 @@ The rule gives these devices to the user sitting at the computer, the way Steam'
 
 ### Optional: keyboard and mouse triggers
 
-The automation triggers **A shortcut is pressed** and **A mouse button is clicked** read your keyboards and mice, on Wayland and X11 alike. Linux keeps those devices for root and the `input` group, so this needs one more rule, [`71-dashhub-triggers.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/71-dashhub-triggers.rules). No package installs it for you:
+The automation triggers **A key or a shortcut** and **A mouse button** read your keyboards and mice, on Wayland and X11 alike. Linux keeps those devices for root and the `input` group, so this needs one more rule, [`71-dashhub-triggers.rules`](https://github.com/alexistb2904/DashHub/blob/main/deploy/linux/71-dashhub-triggers.rules). No package installs it for you:
 
 ```sh
 sudo install -m 644 71-dashhub-triggers.rules /etc/udev/rules.d/
@@ -68,5 +68,5 @@ DashHub picks up the permission within five seconds, and a keyboard or mouse plu
 ## Where things are
 
 - Settings, pages and log: `~/.local/share/com.dashhub.desktop/` (`dashhub.log` there)
-- Start at login: `~/.config/autostart/DashHub.desktop`, managed by the **Start with the computer** setting
+- Start at login: `~/.config/autostart/DashHub.desktop`, managed by the **Start DashHub when you sign in** setting
 - If the window stays blank on an NVIDIA card, DashHub already sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Try `WEBKIT_DISABLE_COMPOSITING_MODE=1 dashhub` too.

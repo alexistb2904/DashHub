@@ -15,6 +15,6 @@ order: 30
 | Batteries | Bluetooth and supported devices | UPower and supported devices | MacBook, Bluetooth devices and AirPods, game controllers, Logitech and DualSense (best effort) |
 | SteelSeries | Sonar, through SteelSeries GG | Arctis headsets, through Arctis Sound Manager or directly | not supported |
 
-On Linux, see [DashHub on Linux](linux.md). On macOS, see [DashHub on macOS](macos.md) for permissions, limitations and the validation checklist. The new native macOS backend must pass CI and manual testing before release.
+On Linux, see [DashHub on Linux](linux.md). On macOS, see [DashHub on macOS](macos.md) for permissions and limitations.
 
 A screen needs a recent browser: Chrome or Edge 95, Firefox 121, Safari 15.4 (iOS or iPadOS 15.4). The Android app needs Android 5 or later.

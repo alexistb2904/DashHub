@@ -8,7 +8,7 @@ order: 170
 
 DashHub can put its widgets on the desktop of the computer it runs on, above the wallpaper and behind every window. They are the widgets of your screens, live and clickable, and you place them with the same editor. Each monitor has its own layout.
 
-It works on Windows, macOS and Linux with the desktop app. A DashHub server (Docker, NAS) has no desktop to draw on, so the editor doesn't offer it there. The table at the end says what was tested on each system.
+It works on Windows, macOS and Linux with the desktop app. A DashHub server (Docker, NAS) has no desktop to draw on, so the editor doesn't offer it there. [Desktop widgets internals](../development/desktop-widgets-internals.md) says what was tested on each system.
 
 ## Set it up
 

@@ -20,8 +20,8 @@ order: 90
 | --- | --- | --- |
 | Claude Code, OpenCode, Qwen Code, WorkBuddy, ZCode, Kiro | yes | yes |
 | Codex, GitHub Copilot CLI, Muse Code | yes | yes, held |
-| Cursor | with **Cursor approvals** on | yes, held |
-| Antigravity | its terminal commands, with **Antigravity approvals** on | yes, held |
+| Cursor | with **Answer Cursor's commands from the screen** on | yes, held |
+| Antigravity | its terminal commands, with **Answer Antigravity's commands from the screen** on | yes, held |
 | Grok, Hermes Agent, Kimi Code, Mistral Vibe, Command Code, Factory Droid, Auggie, Pi | no | yes, held |
 | Gemini CLI, Cline, Amp | no | no, you answer in the agent |
 
@@ -33,7 +33,7 @@ The banner, the **Notifications** widget and the **AI agent sessions** widget ca
 
 For Codex, DashHub reads what each task is doing and how much you've used from the files Codex keeps on the PC, and asks the Codex app for your stored resets. For Claude, turn on **Show Claude usage limits** on the Claude card: Claude Code then passes your limits to DashHub through its status line (the line under the prompt). It works when your plan shows those limits. If you already have your own status line, it looks the same as before, and removing the hooks puts it back as it was.
 
-The **Read quotas from your agent accounts** option in the AI Agents settings is off by default. It reads Claude, Codex and Gemini quotas with the sign-in each agent saved on the PC, even when no session is open. These services don't officially allow this, so it may stop working one day. DashHub never signs in for you: when a sign-in expires, the quota waits until you use the agent again.
+The **Read quotas from your agent accounts** option in the AI Agents settings is on by default. It reads quotas with the sign-in each agent saved on the PC, even when no session is open. [AI agent quotas](ai-agents-quotas.md) lists the agents. These services don't officially allow this, so it may stop working one day. DashHub never signs in for you: when a sign-in expires, the quota waits until you use the agent again.
 
 ## WSL
 

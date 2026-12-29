@@ -6,6 +6,8 @@ order: 150
 
 # Privacy and security
 
+## Who can connect
+
 - By default, only the PC itself and the Cast device you picked can connect. Every other device on the network is refused.
 - You can allow more devices by IP address, each one either **view** (it sees the pages, its taps do nothing) or **control** (it can press your keys). A device that was refused shows up in the settings, so you can allow it in one click. A phone paired with a code from DashHub Companion gets **control** from the start, because the code only shows on your PC. You can change it to **view** at the end of the pairing or in **Settings → Devices**.
 - Each allowed browser gets a random secret in a cookie, so the device keeps its access when your router gives it a new address. The old address then loses that access. If another browser is still using the old address, DashHub asks you on the PC whether it's the same device before it changes anything. DashHub stores only a digest of the secret. Removing the device from the list cancels it.
@@ -13,16 +15,19 @@ order: 150
 - The Bluetooth connection is off until you turn it on. The phone and the PC then prove to each other that they know the pairing key, and everything between them is encrypted with AES-256-GCM. A phone linked that way has the rights you gave it, and can't open the editor.
 - **Direct connection** can turn your PC into a Wi-Fi hotspot, only when you ask. A device that joins it still has to be allowed before it sees a page.
 - A view-only screen shows a lock in its side rail. It sees that an agent is waiting and for how long, but not the command, the files or the session log, and it can't answer.
-- Screens you added show what each agent is running by default. In **Access**, or in a cast screen's settings, turn off **Show agent commands** to hide it on that screen. The activity, the time and the result stay, and the setting never gives the right to approve anything. A device you didn't add never receives a command, even when you open the pages to the local network.
+- Screens you added show what each agent is running by default. In **Settings → Devices**, or in a cast screen's settings, turn off **Show agent commands** to hide it on that screen. The activity, the time and the result stay, and the setting never gives the right to approve anything. A device you didn't add never receives a command, even when you open the pages to the local network.
 - You can also open the pages to the whole local network, view only or with control. Both are off by default, and full control asks you to confirm first, because a key can start apps and run commands on your PC. This option only covers local addresses.
 - Out of the box, DashHub only answers on your local network. It can work away from home too, if you set it up: connect the remote device through a VPN (Tailscale or WireGuard on the PC itself, WireGuard on your router, a Tailscale subnet router and so on), open the PC's address on that network (`http://<PC address>:<port>/`) on it, and add the device's VPN address (IPv4) to the allowed devices. In **Settings › Devices › Network settings**, **Automatic** already gives each device the address of its own network, and **Choose** limits DashHub to the connections you tick, such as Wi-Fi and Tailscale. Forwarding the port on your router isn't enough. DashHub refuses any request addressed to something other than `localhost`, the PC's name or one of the PC's own addresses, which keeps web pages from reaching it through DNS rebinding. The pages are plain HTTP, so keep them behind a VPN rather than open to the internet.
 - The editor and anything that changes your setup answer only on `127.0.0.1`, whatever you allow.
-- DashHub only listens to your keyboard and mouse while one of your automations starts on a shortcut or a click, or while an extension has a shortcut you chose, such as the one that saves a clip. It compares each press with those shortcuts, on your PC, and keeps or sends nothing.
 - A screen can only run the actions of widgets you set up. It can't send arbitrary commands.
 - The server checks the `Host` header and the origin of each request, so a web page open on your PC can't drive it.
-- DashHub has no analytics, no advertising and no account. Your layouts, keys, activity history and sign-ins stay on your PC. The next section lists what leaves it.
+
+## What DashHub keeps
+
+- DashHub has no analytics, no advertising and no account. Your layouts, keys, activity history and sign-ins stay on your PC. [What leaves your PC](#what-leaves-your-pc) lists the rest.
 - Activity is off until you turn it on. It saves times and the names of apps, games, projects and languages (file names only if you turn that on), never window titles, file contents, prompts or the keys you press. To count the lines an AI agent changed, DashHub compares the file before and after in memory and keeps only the two numbers. What you put in **Don't count** leaves no name in the history. [Activity](activity.md) has the details.
 - The AI assistant sends nothing until you connect an AI and write to it. Your key or your ChatGPT sign-in stays in a file on your PC that only your account can read. It reads without asking, and shows you each change before it makes it, unless you choose **Allow everything**. If Codex on this PC uses the same ChatGPT account, DashHub asks it for your 5-hour and weekly limits. Dictation runs on your PC: your voice is turned into text there and is never saved or sent.
+- DashHub only listens to your keyboard and mouse while one of your automations starts on a shortcut or a click, or while an extension has a shortcut you chose, such as the one that saves a clip. It compares each press with those shortcuts, on your PC, and keeps or sends nothing.
 - Clips is off until you turn it on. It then keeps the last seconds of your screen, and the sounds you added, in the memory of your PC, and writes them to your clips folder only when a key or an automation asks. Your microphone is left out unless you turn it on. Nothing is sent anywhere.
 
 ## What leaves your PC
@@ -69,8 +74,8 @@ Any service you contact sees your IP address. HTML and web page widgets, and ext
 
 ## Resources
 
-The server uses about 50 MB of memory and less than 0.2% of the CPU. The compiled interface is under 20 KB compressed.
+The server uses about 50 MB of memory and less than 0.2% of the CPU.
 
-### Android Companion battery data and suggestions
+## Android Companion battery data and suggestions
 
 Battery measurements and the rolling 24-hour sample history stay on the Android device and are sent only to its paired DashHub PC through the existing local Companion sync. Measurements are collected while Companion is running. Suggestions are optional: tapping Send, on a suggestion or on a reply in My feedback, transfers the message, Companion version, language and Android version to the DashHub website and its private Discord feedback channel. New versions keep a private access key on the Android or desktop installation that sent the suggestion so it can read replies and write back without an account. The site stores only the key's hash and deletes private feedback tickets and replies after 90 days. The Discord notification does not include that key. The site uses the existing IP-based hourly feedback rate limit. No pairing token, battery measurements or device identifiers are attached. Optional local Shelly control stores its private address and device ID only on Android; the paired PC receives only the control mode, thresholds and last reported status.

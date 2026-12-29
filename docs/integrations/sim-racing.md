@@ -9,7 +9,7 @@ order: 470
 Turns a phone or tablet into a racing dash: gear, revs, shift lights, the gap to your best lap, tyres, fuel, flags, a track map and the cars around you. DashHub finds the running game by itself.
 
 1. Turn on **Sim racing** in **Editor → Extensions**.
-2. Under **Games on this PC**, press the button next to your game. DashHub finds Assetto Corsa, Competizione, F1 23 to F1 25, DiRT Rally 2.0 and BeamNG.drive by itself and sets them up. For the other games, follow the list below, or tap an empty dash to read the same steps on the screen.
+2. Under **Games on this PC**, press the button next to your game. DashHub finds Assetto Corsa, Competizione, F1 23 to F1 25, DiRT Rally 2.0 and BeamNG.drive by itself and sets them up. For the other games, follow [the list of games](sim-racing-games.md), or tap an empty dash to read the same steps on the screen.
 3. Add the **Racing dash** widget. For a phone on a wheel stand, give it a page of its own and make it fill the page. It works upright and on its side.
 4. No game at hand? Set **Demo drive** to a GT race, a formula race or a rally stage, and place your widgets while it runs. A real game takes over as soon as it starts.
 

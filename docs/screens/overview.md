@@ -14,6 +14,17 @@ Your game stays on the monitor while the music, the voice channel and the mixer 
 
 DashHub was designed on a first-generation Nest Hub: a 1024 × 600 touch screen. Any screen that can load a web page works too, and the grid stretches to fill it. Landscape works best.
 
-**Android companion.** On an Android phone or tablet, the optional [DashHub Companion](android.md) adds full screen, display brightness and standby. Connect over Wi-Fi, or use ADB for a wired panel. A browser still works.
+| Screen | How it connects |
+| --- | --- |
+| [Nest Hub and other Google Cast displays](cast.md) | DashHub casts the page to it |
+| [Tablet, phone, Raspberry Pi or Echo Show](browser.md) | Open the address of DashHub in the browser |
+| [Android phone or tablet](android.md) | The optional DashHub Companion adds full screen, display brightness and standby. Connect over Wi-Fi, or use [ADB](android-usb-adb.md) for a wired panel. A browser still works |
+| [Old Android tablet](old-android.md) | A small separate app, DashHub Viewer, shows the picture your PC sends |
+| [Elgato Stream Deck](stream-deck.md) | Plugged into the PC |
+| [The desktop of your PC](desktop-widgets.md) | Widgets above the wallpaper |
+
+Many devices can't reach the PC on the Wi-Fi of a school, a hotel or an office. [Direct connection](direct-connection.md) links them without it.
+
+## When the PC is off
 
 When the PC sleeps or can't be reached, the screen switches to a dim clock. In **Settings → Appearance** you pick what goes with the time: the date, the weather and the next hours. While the PC is off, the screen gets the weather from Open-Meteo itself, so it stays current.

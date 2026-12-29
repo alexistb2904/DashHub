@@ -12,7 +12,7 @@ DashHub follows Claude Code, Codex, GitHub Copilot CLI, Gemini CLI, Cursor, Muse
 
 - Answer permission requests from the Hub: allow, deny, or allow for the rest of the session, without switching windows on the PC.
 - Answer Claude Code's multiple-choice questions, including the one the desktop app shows at the end of a turn, and review its plans from the Hub. You can approve a plan, refuse it, or send back what should change.
-- Each session shows how much of its context window it has used. The usage tile shows Claude and Codex limits and when they reset, plus Gemini quotas when you turn on account reading. It warns you when a stored Codex reset expires within three days, and you can spend one from the usage sheet after a confirmation. If you're on pace to hit a limit before it resets, the tile says how long is left.
+- Each session shows how much of its context window it has used. The usage tile shows Claude and Codex limits and when they reset, plus Gemini quotas while **Read quotas from your agent accounts** is on. It warns you when a stored Codex reset expires within three days, and you can spend one from the usage sheet after a confirmation. If you're on pace to hit a limit before it resets, the tile says how long is left.
 - Remove a finished session with its cross, or let it clear itself twelve hours after its last activity.
 - Each request shows how long it has left. Claude Code on this PC waits up to an hour for your answer. Once one screen answers, the others can't answer again. A request that times out, or whose agent went away, goes back to the agent's own dialog: it is never allowed by default.
 
@@ -30,7 +30,7 @@ For a Claude Code workflow, you see how many agents are done and how far each ph
 
 ## Reply when Claude Code finishes
 
-Turn on **Reply when Claude finishes** to answer Claude Code from the Hub at the end of a turn. The card shows Claude's last message. Type a reply and tap **Send**, and Claude carries on with it. Tap **Done** to let the turn end. If you type at the PC, the card closes.
+Turn on **Reply to Claude Code when it stops** to answer Claude Code from the Hub at the end of a turn. The card shows Claude's last message. Type a reply and tap **Send**, and Claude carries on with it. Tap **Done** to let the turn end. If you type at the PC, the card closes.
 
 ## Actions blocked by auto mode
 
@@ -44,13 +44,13 @@ This works for Claude Code on this PC, but not in plan mode, in WSL, on another 
 
 ## Cursor commands
 
-Turn on **Cursor approvals** to allow or deny Cursor's shell and MCP commands from the Hub. When it's off, Cursor asks you itself, as before.
+Turn on **Answer Cursor's commands from the screen** to allow or deny Cursor's shell and MCP commands from the Hub. When it's off, Cursor asks you itself, as before.
 
 ## When the Hub asks
 
 - **Hide "always allow" for risky actions** (on by default): file writes, shell commands and MCP tools can only be allowed once at a time from the Hub. Make lasting rules on the PC.
-- **Only when I'm away**: if you used the PC in the last minute, requests stay in the agent's own prompt.
-- **Only with a screen on** (on by default): if no Hub screen is connected, requests stay in the agent's own prompt.
+- **Send requests to the screen only when I'm away**: if you used the PC in the last minute, requests stay in the agent's own prompt.
+- **Only when a screen is open** (on by default): if no Hub screen is connected, requests stay in the agent's own prompt.
 
 On a Mac, Claude Code usually keeps its sign-in in the keychain. Turn on **Read Claude's sign-in from the Mac keychain** to read quotas from there too. macOS may ask once.
 

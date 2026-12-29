@@ -32,9 +32,9 @@ A profile groups pages. Screens on a profile show only its pages, and **All page
 
 **Editor → Profiles** sets the trigger for each profile.
 
-- **Foreground** (`foreground`) switches while a listed app is in front, then returns to the previous selection.
-- **Fullscreen** (`fullscreen`) requires the app to be in front and fullscreen. It takes precedence if the app also matches a foreground profile.
-- **On launch** (`launch`) selects the profile when a listed app starts and keeps the selection after it closes. Apps already running when DashHub starts watching establish the initial state.
+- **When an app is in front** (`foreground`) switches while a listed app is in front, then returns to the previous selection.
+- **When an app is fullscreen** (`fullscreen`) requires the app to be in front and fullscreen. It takes precedence if the app also matches a foreground profile.
+- **When an app launches** (`launch`) selects the profile when a listed app starts and keeps the selection after it closes. Apps already running when DashHub starts watching establish the initial state.
 - **Manual** (`manual`) leaves selection to the screen.
 
 Automatic switching is on by default. Each screen can disable it or lock its current profile from the profile button in the side rail. A switch waits for five seconds after a touch and while a sheet or agent approval is active. Foreground changes must appear in two consecutive checks of the screen (every 0.4 seconds at the default reaction speed, from 0.25 to 3 seconds depending on the speed chosen in Settings). When the foreground is temporarily unknown, the screen keeps its current profile.

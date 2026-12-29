@@ -30,7 +30,7 @@ curl -X POST http://127.0.0.1:<port>/api/push/build -H "Content-Type: applicatio
 curl -X POST "http://127.0.0.1:<port>/api/push/door?ttl=600" -d open    # gone after 10 minutes
 ```
 
-`<port>` is DashHub's port, shown in **Editor → Settings → Network** and in the address of the Hub page. Plain text or a number is the value. A JSON object can say more:
+`<port>` is DashHub's port, shown in **Editor → Settings → Devices → Network settings** and in the address of the Hub page. Plain text or a number is the value. A JSON object can say more:
 
 | Field | Meaning |
 | --- | --- |

@@ -8,7 +8,7 @@ order: 140
 
 DashHub can put its buttons and widgets on the keys of an Elgato Stream Deck. It talks to the device over USB, the same way the Elgato app does, so only one of the two can use the keys at a time.
 
-It was built against a simulated Stream Deck MK.2 and a simulated Stream Deck +, then tried on a real Stream Deck, where it works. The table at the end lists what the automated tests cover.
+It was built against a simulated Stream Deck MK.2 and a simulated Stream Deck +, then tried on a real Stream Deck, where it works. [Stream Deck internals](../development/stream-deck-internals.md#what-was-tested) lists what the automated tests cover.
 
 ## Set it up
 
