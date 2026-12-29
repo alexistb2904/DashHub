@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "アプリケーション ID (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "ボイスチャンネルの一覧に自分を表示しない",
   "discord.call": "通話",
-  "discord.create_an_application_at_discord_com": "作成した Discord アプリの Client ID をここに貼り付けます。すべての手順のガイド: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "作成した Discord アプリの Client ID をここに貼り付けます。すべての手順のガイド: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord マイク",
   "discord.discord_output": "Discord 出力",
   "discord.voice_channel": "ボイスチャンネル",

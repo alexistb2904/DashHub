@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "애플리케이션 ID(Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "음성 채널 목록에서 나를 숨기기",
   "discord.call": "통화",
-  "discord.create_an_application_at_discord_com": "만든 Discord 앱의 Client ID를 여기에 붙여 넣으세요. 전체 단계 안내: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "만든 Discord 앱의 Client ID를 여기에 붙여 넣으세요. 전체 단계 안내: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord 마이크",
   "discord.discord_output": "Discord 출력",
   "discord.voice_channel": "음성 채널",

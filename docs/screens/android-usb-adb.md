@@ -6,7 +6,7 @@ order: 90
 
 # Android over USB and ADB
 
-Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi doesn't work. Normal use over [Wi-Fi](android.md) needs neither. New to USB debugging? The [step-by-step guide](https://dashhub.alexistb.com/docs/android#usb) covers it from the start.
+Use a cable or ADB for a screen that stays plugged into the PC, or when Wi-Fi doesn't work. Normal use over [Wi-Fi](android.md) needs neither. New to USB debugging? The [step-by-step guide](https://getdashhub.app/docs/android#usb) covers it from the start.
 
 ## Before you start
 

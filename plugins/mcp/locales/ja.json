@@ -6,5 +6,5 @@
   "mcp.only_look": "表示のみ",
   "mcp.look_and_use_the_deck": "表示、ボタンの操作、メッセージの表示",
   "mcp.use_and_change_the_deck": "上記すべてに加え、デッキと拡張機能の変更",
-  "mcp.add_this_address_to_your_ai_app": "このアドレスを MCP サーバー (HTTP) として AI アプリに追加し、他人には教えないでください: {url} (設定ガイド: dashhub.alexistb.com/docs/mcp)"
+  "mcp.add_this_address_to_your_ai_app": "このアドレスを MCP サーバー (HTTP) として AI アプリに追加し、他人には教えないでください: {url} (設定ガイド: getdashhub.app/docs/mcp)"
 }

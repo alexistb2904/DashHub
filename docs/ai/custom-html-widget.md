@@ -6,7 +6,7 @@ order: 20
 
 # DashHub Custom HTML widget: agent reference
 
-Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing. Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/CustomHtml.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlIsolation.ts`, `apps/ui/src/widgets/htmlManifest.ts`.
+Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing. Human guide: https://getdashhub.app/docs/custom-html. Source of truth: `apps/ui/src/widgets/CustomHtml.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlIsolation.ts`, `apps/ui/src/widgets/htmlManifest.ts`.
 
 ## Runtime
 
@@ -259,7 +259,7 @@ Pasteable JSON (editor paste, or `.json` file, max 256 KB):
 
 - `name` max 60. `needs`: extension ids the widget or its actions require (core actions need none). `w`/`h` clamped 1 to 24, default 2.
 - Import strips `id x y machine review off shared allow share grants refused soundWhere anyway`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
-- Publish: https://dashhub.alexistb.com/share?kind=widget (account, 10 shares per day, public at once). Description takes Markdown: list actions to switch on, origins to allow, settings. New versions show in the store `Updates`, keeping user settings, allowed origins and actions.
+- Publish: https://getdashhub.app/share?kind=widget (account, 10 shares per day, public at once). Description takes Markdown: list actions to switch on, origins to allow, settings. New versions show in the store `Updates`, keeping user settings, allowed origins and actions.
 - NEVER put secrets, tokens, personal names or LAN addresses in shared code.
 
 ## Common errors

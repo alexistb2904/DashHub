@@ -40,19 +40,21 @@ order: 150
 
 ## What leaves your PC
 
-The website and its store have their own [privacy policy](https://dashhub.alexistb.com/privacy).
+The website and its store have their own [privacy policy](https://getdashhub.app/privacy).
 
 **DashHub itself**
 
 | When | Where | What |
 | --- | --- | --- |
-| At startup and every six hours, unless you turn automatic updates off. The Android app does the same while it is open. A DashHub server checks once a day | dashhub.alexistb.com, or GitHub if the site doesn't answer. A DashHub server always asks GitHub | A request for the latest version. After an update, the editor also reads its release notes on GitHub |
-| At startup and every 15 minutes, if you installed something from the store | dashhub.alexistb.com | The names and versions of those extensions, themes and widgets, and your DashHub version |
-| When you open the store or install from it | dashhub.alexistb.com, then GitHub or GitLab for the files | What you open or install, and your DashHub version |
+| At startup and every six hours, unless you turn automatic updates off. The Android app does the same while it is open. A DashHub server checks once a day | getdashhub.app, or GitHub if the site doesn't answer. A DashHub server always asks GitHub | A request for the latest version. After an update, the editor also reads its release notes on GitHub |
+| At startup and every 15 minutes, if you installed something from the store | getdashhub.app | The names and versions of those extensions, themes and widgets, and your DashHub version |
+| When you open the store or install from it | getdashhub.app, then GitHub or GitLab for the files | What you open or install, and your DashHub version |
 | When you install the Companion app or a text recognition pack from DashHub | GitHub | A download request |
 | When you ask the editor's AI assistant something | The provider you chose: ChatGPT, OpenAI, OpenRouter or the address you typed. An AI on your PC keeps it there | Your message, the page you are on, and what the assistant looks up to answer: your pages, extensions and their settings without passwords or tokens, what the widgets show, and the names of your devices, apps and Home Assistant entities |
 | When you download a dictation model | Hugging Face | A download request |
-| When you send a suggestion or read the replies | dashhub.alexistb.com | Your text, the app version, your language and a short description of your setup: the system and its version (on Linux, the distribution and the desktop), the kind of package, the processor type and the web engine |
+| When you send a suggestion or read the replies | getdashhub.app | Your text, the app version, your language and a short description of your setup: the system and its version (on Linux, the distribution and the desktop), the kind of package, the processor type and the web engine |
+
+DashHub up to 0.5.7 and Companion up to 0.3.17 reach the same site at its previous address, dashhub.alexistb.com.
 
 **Extensions included with DashHub**, only while you use them
 

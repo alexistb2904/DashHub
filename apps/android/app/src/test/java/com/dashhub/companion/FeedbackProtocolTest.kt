@@ -38,13 +38,13 @@ class FeedbackProtocolTest {
     }
 
     @Test fun onlySafeLinksAndInlineWebpAreOffered() {
-        val reply = JSONObject().put("text", "Use https://dashhub.alexistb.com/docs/android.")
+        val reply = JSONObject().put("text", "Use https://getdashhub.app/docs/android.")
             .put("links", JSONArray(listOf("javascript:alert(1)", "https://info:pass@example.com/", "https://example.com/help")))
             .put("images", JSONArray(listOf("https://example.com/tracking.png", "UklGRml4dHVyZQ==")))
         val data = JSONObject().put("tickets", JSONArray().put(summary())).put("replies", JSONArray().put(reply))
         val thread = FeedbackProtocol.thread(ticket, data)!!
         assertTrue(thread.available)
-        assertEquals(listOf("https://example.com/help", "https://dashhub.alexistb.com/docs/android"), thread.replies.single().links)
+        assertEquals(listOf("https://example.com/help", "https://getdashhub.app/docs/android"), thread.replies.single().links)
         assertEquals(listOf("UklGRml4dHVyZQ=="), thread.replies.single().images)
         assertNull(FeedbackProtocol.thread(ticket.copy(id = 16), data))
     }

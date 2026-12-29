@@ -4,7 +4,7 @@
   "discord.application_id_client_id": "Applicatie-ID (Client ID)",
   "discord.hide_me_from_the_voice_channel_list": "Mij verbergen in de lijst van het spraakkanaal",
   "discord.call": "Gesprek",
-  "discord.create_an_application_at_discord_com": "Plak hier de Client ID van de Discord-app die je hebt gemaakt. Handleiding met alle stappen: https://dashhub.alexistb.com/docs/discord",
+  "discord.create_an_application_at_discord_com": "Plak hier de Client ID van de Discord-app die je hebt gemaakt. Handleiding met alle stappen: https://getdashhub.app/docs/discord",
   "discord.discord_mic": "Discord-microfoon",
   "discord.discord_output": "Discord-uitvoer",
   "discord.voice_channel": "Spraakkanaal",

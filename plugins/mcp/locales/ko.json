@@ -6,5 +6,5 @@
   "mcp.only_look": "보기만",
   "mcp.look_and_use_the_deck": "보기, 버튼 누르기, 메시지 표시",
   "mcp.use_and_change_the_deck": "위의 모든 것과 덱 및 확장 프로그램 변경",
-  "mcp.add_this_address_to_your_ai_app": "이 주소를 AI 앱에 MCP 서버(HTTP)로 추가하고 다른 사람과 공유하지 마세요: {url}(설정 가이드: dashhub.alexistb.com/docs/mcp)"
+  "mcp.add_this_address_to_your_ai_app": "이 주소를 AI 앱에 MCP 서버(HTTP)로 추가하고 다른 사람과 공유하지 마세요: {url}(설정 가이드: getdashhub.app/docs/mcp)"
 }

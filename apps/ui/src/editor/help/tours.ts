@@ -1,6 +1,6 @@
 export type TourId = "start" | "buttons" | "profiles" | "look" | "extensions" | "automations" | "macros" | "sequences" | "apis";
 
-const DOCS = "https://dashhub.alexistb.com/docs";
+const DOCS = "https://getdashhub.app/docs";
 
 export const TOURS: { id: TourId; icon: string; docs: string }[] = [
 	{ id: "start", icon: "rocket", docs: DOCS },

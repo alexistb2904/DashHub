@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub가 10초마다 다시 시도하고 자동으로 다시 연결돼요.",
 	"hub.custom_html": "사용자 지정 HTML",
 	"hub.html_code": "HTML, CSS, JavaScript",
-	"hub.html_code_help": "직접 작성한 HTML, CSS, JavaScript입니다. 변수 읽기, 액션 실행, 설정 추가 방법은 가이드를 참고하세요: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "직접 작성한 HTML, CSS, JavaScript입니다. 변수 읽기, 액션 실행, 설정 추가 방법은 가이드를 참고하세요: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "페이지와 공유할 상태",
 	"hub.html_paths_help": "페이지가 읽을 수 있는 변수입니다(예: media.title). 코드에서 따옴표로 쓴 변수(dashhub.state[\"media.artist\"] 등)는 자동으로 추가돼요. 탭하면 공유를 멈춰요. 페이지는 그 밖의 것을 볼 수 없습니다.",
 	"hub.html_needs": "필요한 확장 프로그램",

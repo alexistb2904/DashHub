@@ -6,5 +6,5 @@
   "mcp.only_look": "Лише переглядати",
   "mcp.look_and_use_the_deck": "Переглядати, натискати кнопки й показувати повідомлення",
   "mcp.use_and_change_the_deck": "Усе це, а також змінювати панель і її розширення",
-  "mcp.add_this_address_to_your_ai_app": "Додайте цю адресу у свою ШІ-програму як сервер MCP (HTTP) і нікому її не показуйте: {url} (посібник з налаштування: dashhub.alexistb.com/docs/mcp)"
+  "mcp.add_this_address_to_your_ai_app": "Додайте цю адресу у свою ШІ-програму як сервер MCP (HTTP) і нікому її не показуйте: {url} (посібник з налаштування: getdashhub.app/docs/mcp)"
 }

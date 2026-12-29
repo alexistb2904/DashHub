@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub versucht es alle 10 Sekunden erneut und verbindet sich von selbst wieder.",
 	"hub.custom_html": "Eigenes HTML",
 	"hub.html_code": "HTML, CSS und JavaScript",
-	"hub.html_code_help": "Dein HTML, CSS und JavaScript. Die Anleitung zeigt, wie du Variablen liest, Aktionen startest und Einstellungen hinzufügst: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "Dein HTML, CSS und JavaScript. Die Anleitung zeigt, wie du Variablen liest, Aktionen startest und Einstellungen hinzufügst: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Mit der Seite geteilter Zustand",
 	"hub.html_paths_help": "Variablen, die die Seite lesen darf, etwa media.title. Die, die dein Code in Anführungszeichen nennt, wie dashhub.state[\"media.artist\"], kommen von selbst dazu. Tippe eine an, um sie nicht mehr zu teilen. Mehr sieht die Seite nicht.",
 	"hub.html_needs": "Benötigte Erweiterungen",

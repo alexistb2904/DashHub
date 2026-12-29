@@ -6,5 +6,5 @@
   "mcp.only_look": "Bare se",
   "mcp.look_and_use_the_deck": "Se, trykk på knappene og vis meldinger",
   "mcp.use_and_change_the_deck": "Alt dette, pluss endre kortstokken og dens utvidelser",
-  "mcp.add_this_address_to_your_ai_app": "Legg til denne adressen til AI-appen din som en MCP-server (HTTP), og hold den for deg selv: {url} (oppsettveiledning: dashhub.alexistb.com/docs/mcp)"
+  "mcp.add_this_address_to_your_ai_app": "Legg til denne adressen til AI-appen din som en MCP-server (HTTP), og hold den for deg selv: {url} (oppsettveiledning: getdashhub.app/docs/mcp)"
 }

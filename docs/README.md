@@ -248,7 +248,7 @@ Dense pages to give to an AI that writes an extension or a widget.
 
 ## Guides on the website
 
-These topics are explained on the website only: [themes](https://dashhub.alexistb.com/docs/themes), [Custom HTML widgets](https://dashhub.alexistb.com/docs/custom-html), [widgets](https://dashhub.alexistb.com/docs/widgets), [profiles to share](https://dashhub.alexistb.com/docs/profiles), [MCP](https://dashhub.alexistb.com/docs/mcp), [iPhone and iPad](https://dashhub.alexistb.com/docs/iphone-ipad) and [publishing an extension](https://dashhub.alexistb.com/publishing).
+These topics are explained on the website only: [themes](https://getdashhub.app/docs/themes), [Custom HTML widgets](https://getdashhub.app/docs/custom-html), [widgets](https://getdashhub.app/docs/widgets), [profiles to share](https://getdashhub.app/docs/profiles), [MCP](https://getdashhub.app/docs/mcp), [iPhone and iPad](https://getdashhub.app/docs/iphone-ipad) and [publishing an extension](https://getdashhub.app/publishing).
 
 ## For the AI you already use
 

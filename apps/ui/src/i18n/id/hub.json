@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub mencoba lagi setiap 10 detik dan akan tersambung kembali dengan sendirinya.",
 	"hub.custom_html": "HTML kustom",
 	"hub.html_code": "HTML, CSS, dan JavaScript",
-	"hub.html_code_help": "HTML, CSS, dan JavaScript milikmu. Panduan menjelaskan cara membaca variabel, menjalankan aksi, dan menambah pengaturan: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "HTML, CSS, dan JavaScript milikmu. Panduan menjelaskan cara membaca variabel, menjalankan aksi, dan menambah pengaturan: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Status yang dibagikan ke halaman",
 	"hub.html_paths_help": "Variabel yang boleh dibaca halaman, misalnya media.title. Variabel yang ditulis kodemu dalam tanda kutip, seperti dashhub.state[\"media.artist\"], ditambahkan sendiri. Ketuk salah satunya untuk berhenti membagikannya. Halaman tidak melihat yang lain.",
 	"hub.html_needs": "Ekstensi yang diperlukan",

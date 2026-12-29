@@ -6,7 +6,7 @@ order: 170
 
 # API requests
 
-API requests live in `deck.json` under `apis`, and the editor builds them under **Automations and APIs**, on the **API requests** tab. The [guide on the site](https://dashhub.alexistb.com/docs/api-requests) covers paths, fields, JavaScript and widgets. A request runs on its own (`every` seconds, `open` when a page that reads it opens) or, with `"manual": true`, only when an action sends it:
+API requests live in `deck.json` under `apis`, and the editor builds them under **Automations and APIs**, on the **API requests** tab. The [guide on the site](https://getdashhub.app/docs/api-requests) covers paths, fields, JavaScript and widgets. A request runs on its own (`every` seconds, `open` when a page that reads it opens) or, with `"manual": true`, only when an action sends it:
 
 ```json
 { "do": "api.run", "source": "user" }

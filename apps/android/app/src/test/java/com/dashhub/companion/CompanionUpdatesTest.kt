@@ -44,7 +44,7 @@ class CompanionUpdatesTest {
 
     @Test fun theSiteIsAskedBeforeGitHubForTheOfficialRepositoryOnly() {
         val github = { name: String -> "https://github.com/$name/releases/latest/download/latest.json" }
-        assertEquals(listOf("https://dashhub.alexistb.com/api/v1/latest.json", github(repo)), releaseFeeds(repo))
+        assertEquals(listOf("https://getdashhub.app/api/v1/latest.json", github(repo)), releaseFeeds(repo))
         assertEquals(listOf(github("another/DashHub")), releaseFeeds("another/DashHub"))
     }
 

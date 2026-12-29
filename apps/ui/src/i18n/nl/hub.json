@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub probeert het elke 10 seconden opnieuw en komt vanzelf terug.",
 	"hub.custom_html": "Eigen HTML",
 	"hub.html_code": "HTML, CSS en JavaScript",
-	"hub.html_code_help": "Je eigen HTML, CSS en JavaScript. De handleiding laat zien hoe je variabelen leest, acties start en instellingen toevoegt: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "Je eigen HTML, CSS en JavaScript. De handleiding laat zien hoe je variabelen leest, acties start en instellingen toevoegt: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Status gedeeld met de pagina",
 	"hub.html_paths_help": "Variabelen die de pagina mag lezen, zoals media.title. Die je code tussen aanhalingstekens noemt, zoals dashhub.state[\"media.artist\"], komen er vanzelf bij. Tik op een variabele om die niet meer te delen. De pagina ziet verder niets.",
 	"hub.html_needs": "Vereiste extensies",

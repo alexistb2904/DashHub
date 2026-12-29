@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 from ..dashboard import tiles
 from ..core.paths import BUNDLE, USER_PLUGINS, bundled, read_json
 
-MARKET = os.environ.get("DASHHUB_MARKET", "https://dashhub.alexistb.com").rstrip("/")
+MARKET = os.environ.get("DASHHUB_MARKET", "https://getdashhub.app").rstrip("/")
 SLUG = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 TAG = re.compile(r"^[A-Za-z0-9._\-/+]{1,100}$")
 HOSTS = {"codeload.github.com", "gitlab.com", "github.com"}

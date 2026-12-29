@@ -302,7 +302,7 @@
 	"hub.tries_again": "DashHub 10 saniyede bir yeniden dener ve kendiliğinden geri gelir.",
 	"hub.custom_html": "Özel HTML",
 	"hub.html_code": "HTML, CSS ve JavaScript",
-	"hub.html_code_help": "Kendi HTML, CSS ve JavaScript kodun. Değişkenleri okumayı, eylem çalıştırmayı ve ayar eklemeyi rehber anlatıyor: https://dashhub.alexistb.com/docs/custom-html",
+	"hub.html_code_help": "Kendi HTML, CSS ve JavaScript kodun. Değişkenleri okumayı, eylem çalıştırmayı ve ayar eklemeyi rehber anlatıyor: https://getdashhub.app/docs/custom-html",
 	"hub.html_paths": "Sayfayla paylaşılan durum",
 	"hub.html_paths_help": "Sayfanın okuyabileceği değişkenler, örneğin media.title. Kodunun tırnak içinde yazdıkları, dashhub.state[\"media.artist\"] gibi, kendiliğinden eklenir. Paylaşmayı bırakmak için birine dokun. Sayfa başka bir şey görmez.",
 	"hub.html_needs": "Gerekli uzantılar",
