@@ -31,6 +31,8 @@ If you started it with `docker-compose-coolify.yaml`, name the file again: `dock
 
 ## Without Docker
 
+If you come from DashHub Server 0.1.16 or older, the [install script](migrate-folders.md#with-the-installer) can do this update for you. By hand:
+
 1. Get the new version:
 
     ```sh

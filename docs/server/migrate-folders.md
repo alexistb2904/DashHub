@@ -88,6 +88,28 @@ No module named dashhub.__main__; 'dashhub' is a package and cannot be directly 
 
 Both mean the same thing: the unit still names the old folder. Your data in `/var/lib/dashhub` is safe.
 
+### With the installer
+
+`install.sh` does the update for you when the checkout is still at 0.1.16 or older. If you already checked out a newer version, do the steps of [By hand](#by-hand) that follow `git checkout`.
+
+Run it as your own account, which must be able to use `sudo`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.sh | bash
+```
+
+It shows what will change, then asks. After your yes, it checks out the newest `server-v` tag, installs the Python packages, builds the pages, changes the unit and restarts the service. If a step fails, it puts the previous version back. It does not install the desktop app unless you say so.
+
+The update runs as a service of its own, `dashhub-server-update`. It goes on if you press Ctrl+C or if your SSH session closes. To stop it and get the previous version back:
+
+```sh
+sudo systemctl stop dashhub-server-update
+```
+
+Add `--dry-run` after `bash -s --` to only see the changes. It stops if you changed files the new version replaces. It does nothing if the server does not come from `git clone`, or if the unit is a link: update by hand then.
+
+### By hand
+
 Update like this, once. Replace `<version>` by the version you want:
 
 ```sh
@@ -124,6 +146,8 @@ If your unit runs a Python in `/opt/dashhub/server/.venv`, that line stays as it
 git pull
 python tools/migrate.py --apply
 ```
+
+`start.sh` and `start.ps1` also offer it at the first start after `git pull`.
 
 Then start DashHub as before, with `./start.sh` or `.\start.ps1`. The first start needs the network: it makes a new Python environment in `apps/server/.venv` and installs the packages of `apps/ui`. Your settings stay in `data/`.
 

@@ -15,6 +15,23 @@ if (Test-Path $py) {
 }
 if (-not (Test-Path $py)) {
     $base = @(if (Get-Command py -ErrorAction SilentlyContinue) { "py", "-3.11" } elseif (Get-Command python -ErrorAction SilentlyContinue) { "python" } else { Stop-Start "Python 3.11 is missing" })
+    if (Test-Path server\.venv) {
+        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+            Write-Step "This checkout comes from DashHub 0.5.6 or older. What moves to the new folders:"
+            & $base[0] $base[1..9] tools\migrate.py
+            if ($LASTEXITCODE) { Stop-Start "the migration cannot run, nothing was changed" }
+            if ((Read-Host "Do it now? [Y/n]") -match "^\s*(y|yes)?\s*$") {
+                & $base[0] $base[1..9] tools\migrate.py --apply
+                if ($LASTEXITCODE) { Stop-Start "the migration stopped, see above" }
+                # not now: the hooks of AI agents run from server\.venv until DashHub starts and updates them
+                Write-Host "Once DashHub has started, you can delete the old folders with: $base tools\migrate.py --apply --clean"
+            } else {
+                Write-Host "Not done. To do it later: $base tools\migrate.py --apply"
+            }
+        } else {
+            Write-Host "This checkout comes from DashHub 0.5.6 or older. To move your files to the new folders: $base tools\migrate.py --apply"
+        }
+    }
     Write-Step "Creating the Python environment in $venv"
     & $base[0] $base[1..9] -m venv $venv
     if ($LASTEXITCODE) { Stop-Start "could not create the Python environment" }

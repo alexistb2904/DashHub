@@ -16,6 +16,23 @@ if [ -x "$py" ] && ! "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))'
 fi
 if [ ! -x "$py" ]; then
   base=$(command -v python3.11 || command -v python3 || command -v python) || fail "Python 3.11 is missing"
+  if [ -d server/.venv ]; then
+    if [ -t 0 ]; then
+      step "This checkout comes from DashHub 0.5.6 or older. What moves to the new folders:"
+      "$base" tools/migrate.py || fail "the migration cannot run, nothing was changed"
+      printf 'Do it now? [Y/n] '
+      read -r answer || answer=n
+      case $answer in
+        '' | [Yy] | [Yy][Ee][Ss])
+          "$base" tools/migrate.py --apply || fail "the migration stopped, see above"
+          # not now: the hooks of AI agents run from server/.venv until DashHub starts and updates them
+          echo "Once DashHub has started, you can delete the old folders with: $base tools/migrate.py --apply --clean" ;;
+        *) echo "Not done. To do it later: $base tools/migrate.py --apply" ;;
+      esac
+    else
+      echo "This checkout comes from DashHub 0.5.6 or older. To move your files to the new folders: $base tools/migrate.py --apply"
+    fi
+  fi
   step "Creating the Python environment in $venv"
   "$base" -m venv "$venv" || fail "could not create the Python environment (on Debian or Ubuntu: apt install python3-venv)"
 fi

@@ -16,7 +16,6 @@ cd "$repo/apps/desktop/src-tauri"
 if cargo tauri --version >/dev/null 2>&1; then
     cargo tauri build --no-bundle
 else
-    # Without the Tauri CLI installed, pnpm fetches it for this run.
     pnpm dlx @tauri-apps/cli@2 build --no-bundle
 fi
 

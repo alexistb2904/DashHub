@@ -31,7 +31,6 @@ cmd /c "cargo tauri --version >nul 2>&1"
 if ($LASTEXITCODE -eq 0) {
     Invoke-Step "cargo" @("tauri", "build", "--bundles", "nsis") $tauri
 } else {
-    # Without the Tauri CLI installed, pnpm fetches it for this run.
     Invoke-Step "pnpm" @("dlx", "@tauri-apps/cli@2", "build", "--bundles", "nsis") $tauri
 }
 

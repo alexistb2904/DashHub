@@ -87,7 +87,12 @@ def stays_private(root, path):
     return answer is not None and answer.returncode == 0
 
 
-def new_paths(root, text):
+def in_tag(root, tag, path):
+    answer = git(root, "cat-file", "-e", f"{tag}:{path}") if tag else None
+    return answer is not None and answer.returncode == 0
+
+
+def new_paths(root, text, to=None):
     """The text of a unit with the new folders of this checkout, and the old paths whose new place does not exist yet."""
     names = {str(root)}
     for path in re.findall(r"/[^\s\"'=:;]+", text):
@@ -98,7 +103,7 @@ def new_paths(root, text):
     def move(found):
         checkout, old, rest = found.groups()
         new = f"{checkout}/{FOLDERS[old]}{rest}"
-        if os.path.exists(new):
+        if os.path.exists(new) or in_tag(root, to, f"{FOLDERS[old]}{rest}"):
             return new
         waiting.append((f"{old}{rest}", new))
         return found[0]
@@ -114,7 +119,7 @@ def free_backup(path):
     return backup
 
 
-def migrate_unit(root, unit, apply):
+def migrate_unit(root, unit, apply, to=None):
     """Returns the old folders the service still uses."""
     if not os.path.lexists(unit):
         print(f"  No unit at {unit}. If yours has another name, give it with --unit.")
@@ -126,7 +131,7 @@ def migrate_unit(root, unit, apply):
             print(f"  {file} is a link, not changed. Put a real file in its place: deploy/linux/dashhub-server.service is the current unit.")
             continue
         before = file.read_bytes().decode("utf-8", "surrogateescape")
-        after, left = new_paths(root, before)
+        after, left = new_paths(root, before, to)
         waiting += left
         if after == before:
             print(f"  {file}: nothing to change.")
@@ -142,7 +147,7 @@ def migrate_unit(root, unit, apply):
             file.write_bytes(after.encode("utf-8", "surrogateescape"))
     for old, new in waiting:
         print(f"  {old} stays as it is: {new} does not exist yet. Create it, then run this again.")
-    if changed:
+    if changed and not to:
         print(f"  {'Now' if apply else 'Then'} run: sudo systemctl daemon-reload && sudo systemctl restart {unit.stem}")
     return [root / old for old, _ in waiting]
 
@@ -157,15 +162,16 @@ def local_files(root):
                 yield file, root / FOLDERS[old] / file.relative_to(root / old)
 
 
-def move_files(root, apply):
+def move_files(root, apply, to=None):
     found = list(local_files(root))
     for old, new in found:
         name, target = old.relative_to(root).as_posix(), new.relative_to(root).as_posix()
         if through_link(root, old) or through_link(root, new.parent):
             print(f"  {name} goes through a link, not moved. Its new place is {target}.")
-        elif os.path.lexists(new):
+        elif os.path.lexists(new) or in_tag(root, to, target):
             print(f"  {name} not moved: {target} already exists. Compare them, then delete the old one.")
-        elif not stays_private(root, target):
+        # The .gitignore of --to is not there yet: --apply checks it.
+        elif not to and not stays_private(root, target):
             print(f"  {name} not moved: git does not ignore {target}, or did not answer, so a commit could publish it.")
         else:
             print(f"  {name} {'moved' if apply else 'would move'} to {target}")
@@ -221,31 +227,46 @@ def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description="Moves an existing checkout to the folders used after DashHub 0.5.6. Without --apply it changes nothing.")
     parser.add_argument("--apply", action="store_true", help="do it, instead of only showing it")
     parser.add_argument("--clean", action="store_true", help="with --apply, also delete the old build folders")
+    parser.add_argument("--only", choices=("service", "files"), help="do one half: the systemd unit, or the files of the checkout")
+    parser.add_argument("--root", type=Path, default=root, help="the checkout (default: the one of this script)")
+    parser.add_argument("--to", metavar="TAG", help="show what the move to this tag would do, before it is checked out")
     parser.add_argument("--unit", help=f"name or path of the systemd unit (default: dashhub-server.service in {SYSTEMD})")
     args = parser.parse_args(argv)
-    if not (root / "apps/server/dashhub").is_dir():
-        sys.exit(f"{root} still has the old folders. Get the new version first (git pull, or git checkout with its tag).")
+    if args.to and args.apply:
+        parser.error("--to only shows. Check the tag out, then use --apply.")
+    if args.only and args.clean:
+        parser.error("--clean must know what the service uses: leave --only out.")
+    root = args.root.resolve()
+    if not (in_tag(root, args.to, "apps/server/dashhub") if args.to else (root / "apps/server/dashhub").is_dir()):
+        sys.exit(f"{args.to} has no apps/server/dashhub in {root}." if args.to else
+                 f"{root} still has the old folders. Get the new version first (git pull, or git checkout with its tag).")
+    moving, builds = set(), []
     try:
         in_use = [Path(sys.prefix).resolve()]
-        if args.unit or sys.platform == "linux":
+        if args.only != "files" and (args.unit or sys.platform == "linux"):
             print("Service")
             unit = Path(SYSTEMD, args.unit or "dashhub-server.service")
-            in_use += migrate_unit(root, unit if unit.suffix else unit.with_suffix(".service"), args.apply)
-        print("Local files in the old folders")
-        moving = move_files(root, args.apply)
-        print("Old build folders")
-        builds = clean_builds(root, in_use, args.apply and args.clean)
+            in_use += migrate_unit(root, unit if unit.suffix else unit.with_suffix(".service"), args.apply, args.to)
+        if args.only != "service":
+            print("Local files in the old folders")
+            moving = move_files(root, args.apply, args.to)
+            print("Old build folders")
+            builds = clean_builds(root, in_use, args.apply and args.clean)
     except OSError as error:
         sys.exit(f"Stopped: {error}\nRun it again, with sudo if the service or the files belong to another user.")
     known = moving | set(builds)
-    left = [f for top in OLD for f in files(root / top, lambda p: personal(p) or p in known)]
+    left = [] if args.only == "service" else [f for top in OLD for f in files(root / top, lambda p: personal(p) or p in known)]
+    if args.to:
+        listed = git(root, "ls-files", "-z", "--", *OLD)
+        replaced = set(listed.stdout.split("\0")) if listed else set()
+        left = [f for f in left if f.relative_to(root).as_posix() not in replaced]
     if left:
         print("Other files in the old folders, not touched. Git hides them now: move or delete them yourself")
         for file in left[:20]:
             print(f"  {file.relative_to(root).as_posix()}")
         if len(left) > 20:
             print(f"  and {len(left) - 20} more")
-    if not args.apply:
+    if not args.apply and not args.to:
         print("Nothing changed. Run it again with --apply to do it.")
 
 
