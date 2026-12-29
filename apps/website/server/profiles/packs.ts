@@ -54,7 +54,7 @@ export async function readPack(repoUrl: string) {
 }
 
 /** Refreshes the profiles of one listing. A failed read keeps the last good copy and records the problem. */
-export async function syncPack(pack: Pack) {
+export async function syncPack(pack: Pick<Pack, "id" | "repoUrl">) {
 	try {
 		const { version, ref, files } = await readPack(pack.repoUrl);
 		await db.update(packs).set({ version, ref, files, syncedAt: new Date(), syncError: null }).where(eq(packs.id, pack.id));
