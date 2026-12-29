@@ -1,10 +1,12 @@
 # A page arranged for one screen: size reported by the screen, preview, own layout, rotation, sync. Needs apps/ui/dist (pnpm build) and Playwright.
 # DASHHUB_TEST_SCREENSHOTS=<dir> saves pictures.
+import io
 import json
 import os
 import tempfile
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 from harness import free_port, start
@@ -56,6 +58,55 @@ def place(page, widget):
 def ratio(page):
     box = page.locator(".hub-frame").bounding_box()
     return box["width"] / box["height"]
+
+
+PHOTO_SIZES = "() => Object.fromEntries([...document.querySelectorAll('.tile')].map(e => [e.dataset.id, getComputedStyle(e).backgroundImage.match(/photos[^?]+([^\"]*)/)?.[1]]))"
+COVERS = """async () => {
+    for (const tile of document.querySelectorAll('.tile')) {
+        const image = new Image();
+        image.src = getComputedStyle(tile).backgroundImage.match(/url\\("([^"]+)/)[1];
+        await image.decode();
+        const { width, height } = tile.getBoundingClientRect();
+        if (image.naturalWidth < width * devicePixelRatio || image.naturalHeight < height * devicePixelRatio) return tile.dataset.id;
+    }
+}"""
+
+
+def check_photos(screen, base):
+    """A tile asks for a photo of its own size, at an address that stays the same when the screen turns."""
+    def photo(kind, colour):
+        out = io.BytesIO()
+        Image.new("RGB", (3840, 2160), colour).save(out, kind)
+        sent = screen.request.post(f"{base}/api/admin/photo", data=out.getvalue(), headers={"Content-Type": "application/octet-stream"})
+        assert sent.ok, sent.text()
+        return sent.json()["name"]
+
+    def show(**page):
+        put = screen.request.put(f"{base}/api/admin/deck", data={"pages": [{"id": "home", "name": "Home", "icon": "home", "cols": 8, "rows": 5, **page}], "rev": None})
+        assert put.ok, put.text()
+        screen.reload()
+        screen.wait_for_selector('.tile[data-id="small"]')
+        return screen.evaluate(PHOTO_SIZES)
+
+    blue, red, moving = photo("JPEG", "navy"), photo("PNG", "maroon"), photo("GIF", "green")
+    tile = lambda name, image, x, y, w, h, **more: {"id": name, "type": "button", "label": name, "bgImage": image, "x": x, "y": y, "w": w, "h": h, "actions": [], **more}
+    widgets = [tile("wide", blue, 0, 0, 8, 4), tile("small", red, 8, 0, 4, 4), tile("gif", moving, 12, 0, 4, 4), tile("low", photo("JPEG", "teal"), 0, 4, 16, 6)]
+    screen.set_viewport_size({"width": 1280, "height": 800})
+    full = "?w=1280&h=1280"
+    sizes = show(widgets=widgets)
+    assert sizes == {"wide": "?w=640&h=640", "small": "?w=320&h=640", "gif": full, "low": "?w=1280&h=960"}, sizes
+    assert screen.evaluate(COVERS) is None
+    screen.set_viewport_size({"width": 800, "height": 1280})
+    screen.wait_for_timeout(300)
+    assert screen.evaluate(PHOTO_SIZES) == sizes, "a new address would make the photos blink"
+    assert screen.evaluate(COVERS) is None
+
+    hides = [{**widgets[0], "showWhen": {"path": "media.playing", "op": "is", "value": True}}, *widgets[1:]]
+    assert show(widgets=hides)["small"] == full, "it takes the place of the tile that hides"
+    assert show(widgets=[{**w, "bgImage": blue} for w in widgets[:2]]) == {"wide": "?w=640&h=640", "small": "?w=640&h=640"}, "one copy of a photo for all its tiles"
+    assert show(widgets=widgets, layouts={"1280x800": {"cols": 8, "rows": 5, "at": {}}})["wide"] == full, "a layout of its own for one way up"
+    screen.set_viewport_size({"width": 480, "height": 900})
+    assert set(show(widgets=widgets).values()) == {"?w=960&h=960"}, "a phone folds the page when it turns"
 
 
 def main():
@@ -206,6 +257,7 @@ def main():
             edit.keyboard.press("Control+z")
             saved(edit)
             assert spots()["one"] == [10, 0, 6, 6], "one Ctrl+Z undoes both"
+            check_photos(opened(1280, 800, "/"), base)
             assert not errors, errors
             browser.close()
     finally:

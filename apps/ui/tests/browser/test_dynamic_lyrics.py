@@ -134,6 +134,46 @@ def run():
                 media(page, 2.05)
                 for style in ("fill", "glow", "karaoke", "pop"):
                     page.locator(f'[data-id="{style}"] .ly.s-{style}.synced p.words').wait_for()
+                saver = lambda on: page.evaluate("(on) => { if (on) document.documentElement.dataset.covered = 'clock'; else delete document.documentElement.dataset.covered; }", on)
+                running = "() => document.querySelector('[data-id=words] .dy-stage').getAnimations({ subtree: true }).some(a => a.playState === 'running')"
+                fill = "() => document.querySelector('[data-id=fill] p.now.words')?.textContent.trim()"
+                media(page, 1.3, True)
+                page.wait_for_function(running)
+                saver(True)
+                page.wait_for_timeout(500)
+                assert page.evaluate(running), "the words still move while the screen saver fades in"
+                page.wait_for_timeout(1500)
+                media(page, 1.3, True)
+                page.wait_for_timeout(200)
+                assert not page.evaluate(running), "nothing moves behind a screen saver"
+                media(page, 3.5, True)
+                saver(False)
+                stage.locator(".dy-main:not([hidden]) .dy-label", has_text="night").wait_for()
+                page.wait_for_function(f"() => ({fill})() === 'Into the night'")
+
+                page.evaluate("""() => {
+                    const { animate } = Element.prototype, motions = window.dynamicMotions = [];
+                    Element.prototype.animate = function (...args) {
+                        const motion = animate.apply(this, args);
+                        motions.push(motion);
+                        return motion;
+                    };
+                }""")
+                on_beat = [[at, "Few words to sing right now", [[at + i * .5, at + i * .5 + .4, word + " "] for i, word in enumerate("Few words to sing right now".split())]]
+                           for at in (1, 4, 7)]
+                lyrics["data"] = {"synced": True, "words": True, "profile": {"bpm": 120}, "lines": on_beat}
+                beats = "() => window.dynamicMotions.some(m => !m.old && m.playState === 'running' && m.effect.getTiming().iterations === Infinity)"
+                for title in ("Beat one", "Beat two"):
+                    page.evaluate("() => { for (const motion of window.dynamicMotions) motion.old = true; }")
+                    media(page, 1.6, True, title)
+                    page.wait_for_function(beats)
+                lyrics["data"] = WORDS
+                media(page, 2.05)
+                stage.locator(".dy-main .dy-label", has_text="alive").wait_for()
+                left = page.evaluate("() => window.dynamicMotions.filter(m => m.playState === 'running' && !m.effect.target.isConnected).length")
+                assert not left, f"{left} animations of the songs before still run"
+
+                media(page, 2.05)
                 for style in ("dynamic", "fill", "glow", "karaoke", "pop"):
                     tile = page.locator(f'[data-id="{"words" if style == "dynamic" else style}"]')
                     credit = tile.locator(".ly-credit")
@@ -486,6 +526,18 @@ def run():
                     else:
                         assert second["size"] > first["size"] and second["y"] > first["y"]
                 stage.evaluate("(stage) => stage.style.width = ''")
+
+                rail = page.locator("nav.rail > .rail-btn")
+                rail.nth(1).click()
+                page.wait_for_function("() => document.querySelector('[data-id=words]').closest('.page.away')")
+                for i in range(5):
+                    media(page, i * 5 + 1, True, "Splits")
+                    page.wait_for_timeout(150)
+                kept = page.evaluate("document.getAnimations().filter(a => a instanceof CSSTransition && a.effect.target.closest('.page.away')).length")
+                assert not kept, f"{kept} transitions wait on a page nobody sees"
+                rail.nth(0).click()
+                media(page, 27, True, "Splits")
+                stage.locator(".dy-main:not([hidden]) .dy-label", has_text="through").wait_for()
 
                 lyrics["data"] = WORDS
                 page.goto(base + "/edit")

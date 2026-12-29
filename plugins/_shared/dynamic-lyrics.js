@@ -1215,6 +1215,7 @@ function mount(stage, plan, latest) {
 		return (
 			intersecting &&
 			!document.hidden &&
+			!(pages && root.dataset.covered && getComputedStyle(pages).opacity === "0") &&
 			width > 0 &&
 			height > 0 &&
 			(preview || containers.every((el) => !el.hasAttribute("inert") && el.getAttribute("aria-hidden") !== "true"))
@@ -1255,6 +1256,8 @@ function mount(stage, plan, latest) {
 		refresh();
 	}
 
+	const root = document.documentElement;
+	const pages = stage.closest(".pages");
 	const resize = new ResizeObserver(([entry]) => {
 		const { width: wide, height: high } = entry.contentRect;
 		if (wide === width && high === height) return refresh();
@@ -1274,6 +1277,14 @@ function mount(stage, plan, latest) {
 		relayout();
 	};
 	const activity = new MutationObserver(refresh);
+	// The deck stays visible while the screen saver fades in over it.
+	let resting = 0;
+	const saver = new MutationObserver(() => {
+		clearTimeout(resting);
+		if (root.dataset.covered) resting = setTimeout(refresh, 1500);
+		else refresh();
+	});
+	if (pages) saver.observe(root, { attributes: true, attributeFilter: ["data-covered"] });
 	for (const el of containers) activity.observe(el, { attributes: true, attributeFilter: ["inert", "aria-hidden"] });
 	resize.observe(stage);
 	intersection.observe(stage);
@@ -1289,9 +1300,13 @@ function mount(stage, plan, latest) {
 			resize.disconnect();
 			intersection.disconnect();
 			activity.disconnect();
+			saver.disconnect();
+			clearTimeout(resting);
 			document.removeEventListener("visibilitychange", refresh);
 			document.fonts?.removeEventListener?.("loadingdone", fonts);
 			mediaQuery.removeEventListener("change", relayout);
+			// The browser keeps drawing for an animation without end, even once its element is gone.
+			for (const motion of stage.getAnimations?.({ subtree: true }) ?? []) motion.cancel();
 			stage.replaceChildren();
 		},
 	};

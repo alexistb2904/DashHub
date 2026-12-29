@@ -10,6 +10,7 @@ import { useCoverGrid } from "./covers";
 import { keyboard, TextField } from "./keyboard";
 import { lookup, render, resolve, test } from "./logic";
 import { numpad } from "./numpad";
+import "./vnodes";
 import {
 	access,
 	ambient,

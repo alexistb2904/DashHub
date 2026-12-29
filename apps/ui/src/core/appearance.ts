@@ -50,7 +50,9 @@ export function ink(picked?: string, fill = false) {
 // The sides photos.py makes copies for.
 const SIDES = [320, 640, 960, 1280, 1600, 1920, 2560];
 // A background covers the screen either way up: its address stays the same when the screen turns, or it would blink.
-const SCREEN = Math.max(screen.width, screen.height, innerWidth, innerHeight) * devicePixelRatio;
+// It only grows, for a window moved to a larger screen.
+let longest = 0;
+const screenSide = () => (longest = Math.max(longest, Math.max(screen.width, screen.height, innerWidth, innerHeight) * devicePixelRatio));
 
 // Only a name the server gave out becomes a URL: a deck mirrored from elsewhere can hold any text there.
 // Given the box it fills, in real pixels, the PC sends a copy that still covers it. A copy loses the HDR layer, so an HDR screen gets the photo itself.
@@ -65,8 +67,9 @@ export function photoUrl(name: unknown, width = 0, height = width) {
 export const coverUrl = (media: { title: string; artist?: string | null }) => `/p/media/art?t=${encodeURIComponent(`${media.title}|${media.artist ?? ""}`)}`;
 
 // The veil is exactly the dim the owner picked, so 0% shows the photo as is. The text shadow keeps light text readable.
-export function onPhoto(name: unknown, dim: number) {
-	const url = photoUrl(name, SCREEN);
+// `share` is the part of the screen the box takes, across and down.
+export function onPhoto(name: unknown, dim: number, share = [1, 1]) {
+	const url = photoUrl(name, screenSide() * share[0], screenSide() * share[1]);
 	if (!url) return {};
 	const veil = `rgb(0 0 0 / ${Math.min(0.8, Math.max(0, dim)).toFixed(2)})`;
 	return {
@@ -90,7 +93,7 @@ export const textInk = (color?: string) =>
 	color && plainColor(color) ? { "--text": color, "--text-2": RELATIVE ? `color-mix(in srgb, ${color} 72%, transparent)` : color, color } : {};
 
 export function backdrop(theme?: Theme) {
-	const url = photoUrl(theme?.image, SCREEN);
+	const url = photoUrl(theme?.image, screenSide());
 	return url ? { "--photo": `url("${url}")`, "--photo-dim": theme!.dim ?? 0.3 } : undefined;
 }
 

@@ -39,24 +39,26 @@ export function place(b: Box) {
 
 const SIDES = ["left", "right", "above", "below"];
 
+/** The place in SIDES of `b`, when it shares a whole edge with `g`, or -1. */
+const sideNext = (b: Box, g: Box) =>
+	[
+		b.y === g.y && b.h === g.h && b.x + b.w === g.x,
+		b.y === g.y && b.h === g.h && g.x + g.w === b.x,
+		b.x === g.x && b.w === g.w && b.y + b.h === g.y,
+		b.x === g.x && b.w === g.w && g.y + g.h === b.y,
+	].indexOf(true);
+
 export function arrange(widgets: Widget[], shown: (w: Widget) => boolean): Map<string, Box> {
 	const boxes = new Map<string, Box>(widgets.map((w) => [w.id, { x: w.x, y: w.y, w: w.w, h: w.h }]));
 	const visible = widgets.filter(shown);
 	const hidden = widgets.filter((w) => !shown(w)).sort((a, b) => a.y - b.y || a.x - b.x);
 	for (const gone of hidden) {
 		const g = boxes.get(gone.id)!;
-		const side = (b: Box) =>
-			[
-				b.y === g.y && b.h === g.h && b.x + b.w === g.x,
-				b.y === g.y && b.h === g.h && g.x + g.w === b.x,
-				b.x === g.x && b.w === g.w && b.y + b.h === g.y,
-				b.x === g.x && b.w === g.w && g.y + g.h === b.y,
-			].indexOf(true);
 		const chosen = SIDES.indexOf(gone.giveTo);
 		let best: Widget | null = null;
 		let rank = 4;
 		for (const v of visible) {
-			const r = side(boxes.get(v.id)!);
+			const r = sideNext(boxes.get(v.id)!, g);
 			const score = r === chosen ? -1 : r;
 			if (r >= 0 && score < rank) [best, rank] = [v, score];
 		}
@@ -78,11 +80,29 @@ export function isShown(w: Widget): boolean {
 	return !(rule?.path || rule?.conds?.length) || testAll(state.value, [rule]);
 }
 
-export function tileStyle(widget: Widget) {
+const canHide = (w: Widget): boolean =>
+	Boolean((w.requires && !enabledPlugins.value.has(w.requires)) || w.showWhen?.path || w.showWhen?.conds?.length) ||
+	(w.type === "stack" && !(Array.isArray(w.children) && w.children.some((c: Widget) => !canHide(c))));
+
+/** The part of the screen each photo of a page fills, for the PC to send a smaller copy. All of it for a tile that takes the place of one
+ * that hides, because a photo blinks when its address changes, and for a GIF, which has no smaller copy. */
+function photoShares(page: Page, rows: number) {
+	const shares = new Map<string, number[]>();
+	const hiding = page.widgets.filter(canHide);
+	for (const w of page.widgets) {
+		if (!w.bgImage) continue;
+		const fixed = !String(w.bgImage).endsWith(".gif") && !hiding.some((g) => sideNext(w, g) >= 0);
+		const [across, down] = shares.get(w.bgImage) ?? [0, 0];
+		shares.set(w.bgImage, fixed ? [Math.max(across, w.w / (page.cols * 2)), Math.max(down, w.h / (rows * 2))] : [1, 1]);
+	}
+	return shares;
+}
+
+export function tileStyle(widget: Widget, share?: number[]) {
 	const w = widget.looks?.length ? lookOf(widget, state.value) : widget;
 	const scale = TEXT_SIZES[w.textSize] ?? 1;
 	const clear = w.type === "html" && !!w.transparent;
-	const photo = !clear && w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM) : {};
+	const photo = !clear && w.type !== "gallery" && w.type !== "video" ? onPhoto(w.bgImage, w.bgDim ?? PHOTO_DIM, share) : {};
 	const own = parseFloat(w.opacity);
 	const { background, ...inks } = ink(clear ? undefined : w.bg) as Record<string, string>;
 	return {
@@ -148,7 +168,7 @@ const WHY: Record<string, [string, string]> = {
 	update: ["hub.ext_update_on_server", "download"],
 };
 
-export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: string; at?: Record<string, string> }) {
+export function Tile({ w, box, machine, at, share }: { w: Widget; box?: Box; machine?: string; at?: Record<string, string>; share?: number[] }) {
 	const Component = widgetFor(w.type);
 	const shown = isShown(w);
 	const pid = plugin(w.type),
@@ -171,7 +191,7 @@ export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: 
 			data-id={w.id}
 			data-nofit={w.textFit === false ? "" : undefined}
 			inert={!shown}
-			style={{ ...(at ?? place(box ?? w)), ...tileStyle(w) }}>
+			style={{ ...(at ?? place(box ?? w)), ...tileStyle(w, share) }}>
 			{away?.kind === "server" && (
 				<span class="tile-from" title={why!}>
 					{t("hub.short_server")}
@@ -220,6 +240,8 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 	const boxes = stacked ? stack(page.widgets.filter(isShown).map((w) => ({ id: w.id, ...arranged.get(w.id)! }))) : arranged;
 	const rows = stacked ? Math.max(PHONE_ROWS / 2, ...[...boxes.values()].map((b) => Math.ceil((b.y + b.h) / 2))) : page.rows;
 	const view = stacked ? foldedView(page, rows) : viewOf(page);
+	// A phone folds the page when it is held upright, and a layout can be made for one way up only: the tiles change size when the screen turns.
+	const shares = !stacked && !given.layouts && Math.min(screen.width, screen.height) >= 500 ? photoShares(page, view || rows) : undefined;
 	const drawn =
 		(stacked ? "s" : "") +
 		page.widgets
@@ -249,7 +271,7 @@ export function PageGrid({ page: given, live = true }: { page: Page; live?: bool
 	return (
 		<div class={`grid${stacked ? " stack" : ""}${view ? " scrolls" : ""}`} ref={grid} style={{ "--cols": stacked ? STACK_COLS : page.cols * 2, "--rows": rows * 2, ...(view && { "--view": view * 2 }) }}>
 			{page.widgets.map((w) => (
-				<Tile key={w.id} w={w} box={boxes.get(w.id)} machine={page.machine} />
+				<Tile key={w.id} w={w} box={boxes.get(w.id)} machine={page.machine} share={shares?.get(w.bgImage)} />
 			))}
 		</div>
 	);
