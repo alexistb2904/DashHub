@@ -46,7 +46,7 @@ export function machineOf(id: string): string {
 	return "server";
 }
 
-export const machineLabel = (machine: string) => (machine === "server" ? t("hosting.short_server") : pcName(machine));
+export const machineLabel = (machine: string) => (machine === "server" ? t("hub.short_server") : pcName(machine));
 
 /** The actions only the server or another PC has, as the server labels them. An older server sends no labels: the other
  * PCs' actions are then labelled with this PC's own catalogue. */
@@ -120,7 +120,7 @@ export function autoLine() {
 	if (onServer()) {
 		for (const d of ov.server.devices) {
 			const pilot = pilotOf(ov, d.id);
-			add(pilot === "server" ? t("hosting.short_server") : (ov.pcs.find((pc) => pc.id === pilot)?.name ?? "PC"), d.name);
+			add(pilot === "server" ? t("hub.short_server") : (ov.pcs.find((pc) => pc.id === pilot)?.name ?? "PC"), d.name);
 		}
 		for (const pc of ov.pcs) for (const d of pc.devices) if (d.pages === "server") add(pc.name, d.name);
 	} else {
@@ -134,7 +134,7 @@ export function autoLine() {
 const PC_KEY = /^pc-[0-9a-f]{8}$/;
 
 export const machineName = (m: string) =>
-	m === "server" ? t("hosting.short_server") : (((state.value as Record<string, any>)[`pc-${m.slice(3)}`]?.name as string | undefined) ?? m.slice(3));
+	m === "server" ? t("hub.short_server") : (((state.value as Record<string, any>)[`pc-${m.slice(3)}`]?.name as string | undefined) ?? m.slice(3));
 /** The linked PCs' names, as one value that changes only when a name does: a dependency for lists that show them. */
 export const pcNames = computed(() =>
 	Object.entries(state.value)
@@ -150,7 +150,7 @@ export function machineOptions(only?: string[] | null): Option[] {
 	if (!info || !pcs.length) return [];
 	const here = (id: string, name: string) => (id === info.me ? t("editor.machine_here", { name }) : name);
 	const all = [
-		{ value: "server", label: here("server", t("hosting.short_server")), icon: "cloud" },
+		{ value: "server", label: here("server", t("hub.short_server")), icon: "cloud" },
 		...pcs.map(([k, v]) => ({ value: `pc:${k.slice(3)}`, label: here(`pc:${k.slice(3)}`, v.name), icon: "computer", hint: v.online ? undefined : t("hosting.device_off") })),
 	];
 	return only ? all.filter((o) => only.includes(o.value)) : all;

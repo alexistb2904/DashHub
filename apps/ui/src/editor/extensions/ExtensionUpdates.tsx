@@ -294,7 +294,7 @@ export function ExtensionUpdates() {
 			footer={
 				<>
 					<button type="button" class={key || waitsForRestart() ? "btn" : "btn primary"} onClick={close}>
-						{t(key || waitsForRestart() ? "editor.ext_updates_later" : "editor.close")}
+						{t(key || waitsForRestart() ? "editor.ext_updates_later" : "hub.close")}
 					</button>
 					{waitsForRestart() && !key ? <RestartButton /> : <UpdateAllButton />}
 				</>

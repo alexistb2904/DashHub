@@ -364,7 +364,7 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 	];
 	const lit = w.type === "button" && (actionMeta.value.get(actionId)?.active || w.iconOn || w.bgOn || w.textColorOn || w.iconColorOn);
 	const what =
-		w.type === "button" ? (actionLabels.value.get(actionId) ?? actionMeta.value.get(actionId)?.label ?? t("editor.button")) : (meta?.label ?? t("editor.extension_turned_off"));
+		w.type === "button" ? (actionLabels.value.get(actionId) ?? actionMeta.value.get(actionId)?.label ?? t("editor.button")) : (meta?.label ?? t("hub.extension_turned_off"));
 	const tryBox = (patch: Partial<Widget>) => {
 		const box = { x: w.x, y: w.y, w: w.w, h: w.h, ...patch };
 		if (fits(page, box, w.id)) placeWidget(w.id, patch);

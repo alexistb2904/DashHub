@@ -50,7 +50,6 @@
 	"setup.discord_intro": "Discord ingin Anda membuat aplikasi kecil sendiri sebelum DashHub bisa terhubung. Terdengar teknis, tetapi Anda hanya perlu mengeklik dan menempel: tanpa kode, tanpa biaya, sekitar dua menit. Buka Discord di PC ini dulu, lalu ikuti langkahnya.",
 	"setup.discord_new_application": "Klik New Application di kanan atas. Ketik DashHub sebagai nama, centang kotak untuk menyetujui ketentuan, lalu klik Create.",
 	"setup.discord_open_oauth2": "Di menu sebelah kiri, klik OAuth2.",
-	"setup.open_the_editor": "Buka editor",
 	"setup.open_the_portal": "Buka portal",
 	"setup.no_screen": "Tanpa layar",
 	"setup.skip": "Lewati",

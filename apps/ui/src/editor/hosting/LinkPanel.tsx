@@ -258,7 +258,7 @@ function PagesChoice({ value, shared, label, onPick }: { value: "server" | "pc";
 					disabled={p === "server" && !shared}
 					onClick={() => value !== p && onPick(p)}>
 					<Icon name={p === "server" ? "cloud" : "computer"} size={14} />
-					{t(p === "server" ? "hosting.short_server" : "hosting.edit_this_pc")}
+					{t(p === "server" ? "hub.short_server" : "hosting.edit_this_pc")}
 				</button>
 			))}
 		</span>

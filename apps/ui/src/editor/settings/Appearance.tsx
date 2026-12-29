@@ -6,7 +6,7 @@ import { asLook, LOOK_BYTES, type Theme } from "../../core/theme";
 import { deck, state, type Idle, type Saver } from "../../core/store";
 import { OVERLAYS, SAVERS } from "../../hub/idle";
 import { SLEEP_SHOWS, SleepFace, sleepShows } from "../../hub/SleepFace";
-import { SaverFace, saverLabel } from "../../hub/Saver";
+import { SaverFace } from "../../hub/Saver";
 import { Fields } from "../fields/Fields";
 import { PhotoField } from "../fields/PhotoField";
 import { TimeSelect } from "../fields/time";
@@ -167,7 +167,7 @@ export function Appearance() {
 					<Select
 						label={t("settings.saver")}
 						value={mode}
-						options={SAVERS.map((v) => ({ value: v, label: saverLabel(v), icon: SAVER_ICONS[v] }))}
+						options={SAVERS.map((v) => ({ value: v, label: t(`settings.saver_${v}`), icon: SAVER_ICONS[v] }))}
 						onChange={(v) =>
 							setIdle((x) => {
 								if (v === "dim") delete x.mode;
@@ -324,7 +324,7 @@ export function Appearance() {
 						<Select
 							label={t("settings.saver_night")}
 							value={night ?? ""}
-							options={[{ value: "", label: t("settings.saver_night_same") }, ...SAVERS.map((v) => ({ value: v, label: saverLabel(v), icon: SAVER_ICONS[v] }))]}
+							options={[{ value: "", label: t("settings.saver_night_same") }, ...SAVERS.map((v) => ({ value: v, label: t(`settings.saver_${v}`), icon: SAVER_ICONS[v] }))]}
 							onChange={(v) =>
 								setIdle((x) => {
 									if (v) x.night = { from: "23:00", to: "07:00", ...x.night, mode: v as Saver };

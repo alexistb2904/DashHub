@@ -48,4 +48,4 @@ export const nameOf = (w: Widget) =>
 	w.label ||
 	(w.type === "button" && (actionLabels.value.get(w.actions?.[0]?.do) ?? actionMeta.value.get(w.actions?.[0]?.do)?.label)) ||
 	allWidgets().find((m) => m.type === w.type)?.label ||
-	t("editor.extension_turned_off");
+	t("hub.extension_turned_off");

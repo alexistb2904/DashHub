@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Baca {r} · tulis {w} MB/dtk",
 	"hub.n_mb_s": "{n} MB/dtk",
 	"hub.battery_of_this_pc": "Baterai PC ini",
-	"hub.n_plugged_in": "{n}%, dicolokkan"
+	"hub.n_plugged_in": "{n}%, dicolokkan",
+	"hub.all_apps": "Semua aplikasi",
+	"hub.screen_settings": "Pengaturan Companion",
+	"hub.close": "Tutup",
+	"hub.extension_turned_off": "Ekstensi dinonaktifkan",
+	"hub.widget_failed": "Widget ini mengalami galat",
+	"hub.pages": "Halaman",
+	"hub.short_server": "Server",
+	"hub.open_the_editor": "Buka editor"
 }

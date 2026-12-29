@@ -37,8 +37,6 @@
 	"android.about": "Pair an Android screen with this PC and manage its display and sound settings.",
 	"android.about_server": "Pair an Android screen with this server and manage its display and sound settings.",
 	"android.android": "Android",
-	"android.screen_settings": "Companion settings",
-	"android.all_apps": "All apps",
 	"android.pair_device": "Pair an Android device",
 	"android.pair_instructions": "Open DashHub Companion and tap Scan the code. Point the camera at this code.",
 	"android.preparing": "Preparing the pairing code…",

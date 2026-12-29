@@ -37,8 +37,6 @@
 	"android.about": "Выполните сопряжение экрана Android с этим ПК и управляйте его настройками экрана и звука.",
 	"android.about_server": "Подключите экран Android к этому серверу и управляйте его настройками дисплея и звука.",
 	"android.android": "Android",
-	"android.screen_settings": "Настройки Companion",
-	"android.all_apps": "Все приложения",
 	"android.pair_device": "Сопряжение с устройством Android",
 	"android.pair_instructions": "Откройте DashHub Companion и нажмите «Сканировать код». Наведите камеру на этот код.",
 	"android.preparing": "Подготовка кода сопряжения…",

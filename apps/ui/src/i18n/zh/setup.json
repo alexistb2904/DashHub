@@ -50,7 +50,6 @@
 	"setup.discord_intro": "在 DashHub 连接之前，Discord 要求你先创建一个自己的小应用。听起来很专业，其实只需点击和粘贴：不用写代码，不用付费，大约两分钟。先在这台电脑上打开 Discord，然后按步骤操作。",
 	"setup.discord_new_application": "点击右上角的 New Application。名称填写 DashHub，勾选同意条款，然后点击 Create。",
 	"setup.discord_open_oauth2": "在左侧菜单中点击 OAuth2。",
-	"setup.open_the_editor": "打开编辑器",
 	"setup.open_the_portal": "打开门户",
 	"setup.no_screen": "无屏幕",
 	"setup.skip": "跳过",

@@ -274,7 +274,7 @@ function HoldSlider({ w, data, close }: WidgetProps & { close: () => void }) {
 				<Slider w={w} data={data} popup />
 			</div>
 			<form method="dialog">
-				<button type="submit" aria-label={t("editor.close")}>
+				<button type="submit" aria-label={t("hub.close")}>
 					<Icon name="x" size={20} />
 				</button>
 			</form>

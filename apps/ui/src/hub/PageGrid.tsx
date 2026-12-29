@@ -120,7 +120,7 @@ function machineStatus(w: Widget, pageMachine?: string) {
 	if (!found || (readings(), reachable(found.from))) return null;
 	const { acts, reads, onlySystem } = machineUse(w, bound);
 	if (!acts && !reads) return null;
-	const name = found.from?.name ?? (found.aim === "server" ? t("hosting.short_server") : "PC");
+	const name = found.from?.name ?? (found.aim === "server" ? t("hub.short_server") : "PC");
 	if (found.from?.online && !reads) return null;
 	if (!acts && onlySystem && found.aim !== "server") return { kind: "server" as const, name };
 	return { kind: found.from?.online ? ("unshared" as const) : ("offline" as const), name };
@@ -162,7 +162,7 @@ export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: 
 		: pin === "profile"
 			? t("hub.tile_on_screen_pc")
 			: pin === "server"
-				? t("hosting.short_server")
+				? t("hub.short_server")
 				: String((readings()[`pc-${pin.slice(3)}`] as { name?: string } | undefined)?.name ?? "PC");
 	return (
 		<div
@@ -174,7 +174,7 @@ export function Tile({ w, box, machine, at }: { w: Widget; box?: Box; machine?: 
 			style={{ ...(at ?? place(box ?? w)), ...tileStyle(w) }}>
 			{away?.kind === "server" && (
 				<span class="tile-from" title={why!}>
-					{t("hosting.short_server")}
+					{t("hub.short_server")}
 				</span>
 			)}
 			{pinName && (
@@ -199,7 +199,7 @@ export function Missing({ type }: { type: string }) {
 	return (
 		<div class="missing">
 			<Icon name={need ? "download" : "alert"} size={22} />
-			<span>{need ? t(WHY[need][0], { ext: info!.name }) : t("editor.extension_turned_off")}</span>
+			<span>{need ? t(WHY[need][0], { ext: info!.name }) : t("hub.extension_turned_off")}</span>
 			{!need && info && <b>{info.name}</b>}
 		</div>
 	);

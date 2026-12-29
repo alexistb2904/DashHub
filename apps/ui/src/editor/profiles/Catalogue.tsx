@@ -170,7 +170,7 @@ export function Catalogue({
 	const current = every.find((r) => r.id === at[mode]) ?? every[0];
 	const stop = rows.includes(current) ? current : rows[0];
 	const other: Mode = mode === "pages" ? "profiles" : "pages";
-	const tabName = (m: Mode) => t(m === "profiles" ? "profiles.profiles" : "editor.pages");
+	const tabName = (m: Mode) => t(m === "profiles" ? "profiles.profiles" : "hub.pages");
 
 	const pack = mode === "profiles" ? data.profiles.find((p) => p.id === current?.id) : undefined;
 	const chosen = pack ? (own[pack.id] ?? pack.pages) : picked;

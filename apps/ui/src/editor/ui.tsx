@@ -435,7 +435,7 @@ export function Modal(props: {
 			<header class="modal-head">
 				<h2>{props.title}</h2>
 				{props.actions}
-				<button type="button" class="mini" disabled={props.locked} aria-label={t("editor.close")} onClick={() => ref.current?.close()}>
+				<button type="button" class="mini" disabled={props.locked} aria-label={t("hub.close")} onClick={() => ref.current?.close()}>
 					<Icon name="x" size={16} />
 				</button>
 			</header>

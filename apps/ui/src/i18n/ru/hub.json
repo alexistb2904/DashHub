@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Чтение {r} · запись {w} МБ/с",
 	"hub.n_mb_s": "{n} МБ/с",
 	"hub.battery_of_this_pc": "Батарея этого ПК",
-	"hub.n_plugged_in": "{n}%, от сети"
+	"hub.n_plugged_in": "{n}%, от сети",
+	"hub.all_apps": "Все приложения",
+	"hub.screen_settings": "Настройки Companion",
+	"hub.close": "Закрыть",
+	"hub.extension_turned_off": "Расширение выключено",
+	"hub.widget_failed": "В этом виджете произошла ошибка",
+	"hub.pages": "Страницы",
+	"hub.short_server": "Сервер",
+	"hub.open_the_editor": "Открыть редактор"
 }

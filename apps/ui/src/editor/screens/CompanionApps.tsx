@@ -312,7 +312,7 @@ function PairWizard({
 			)}
 			{step !== "rights" && !inline && (
 				<button type="button" class="btn" onClick={onClose}>
-					{t("editor.close")}
+					{t("hub.close")}
 				</button>
 			)}
 			{step === "install" && (

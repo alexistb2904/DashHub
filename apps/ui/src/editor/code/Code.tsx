@@ -246,7 +246,7 @@ export function Preview({ w }: { w: Widget }) {
 		return () => clearTimeout(id);
 	}, [w]);
 	const Component = widgetFor(w.type);
-	if (!Component) return <p class="hint">{t("editor.extension_turned_off")}</p>;
+	if (!Component) return <p class="hint">{t("hub.extension_turned_off")}</p>;
 	return (
 		<div class="code-preview deck-tint" data-light={light.value ? "" : undefined} style={{ aspectRatio: `${w.w} / ${w.h}`, "--accent-raw": accentOf(deck.value?.theme) }}>
 			<div class="tile" style={tileStyle(shown)}>

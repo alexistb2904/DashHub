@@ -186,7 +186,7 @@ function Pages({ p, onChange }: { p: Profile; onChange: (p: Profile) => void }) 
 	return (
 		<section class="prof-card prof-pages">
 			<div class="prof-card-head">
-				<h3>{t("editor.pages")}</h3>
+				<h3>{t("hub.pages")}</h3>
 				<span class="hint">{t(!own.length ? "profiles.no_page_yet_screens_show_all" : own.length > 1 ? "profiles.pages_hint" : "profiles.screens_on_this_profile_show_one")}</span>
 			</div>
 			{own.length > 0 && (
@@ -423,7 +423,7 @@ function ImportPreview({ file, preview, onDone, onCancel }: { file: unknown; pre
 				{preview.legacy ? ` · ${t("profiles.older_deck_file")}` : ""}
 			</p>
 			<section>
-				<h4>{t("editor.pages")}</h4>
+				<h4>{t("hub.pages")}</h4>
 				<span class="chips">
 					{preview.pages.map((p, i) => (
 						<span key={i} class="chip">

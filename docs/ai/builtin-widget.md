@@ -68,7 +68,7 @@ Helpers in `widgets/definitions.ts`: `text(key, label, extra)`, `bool(key, label
 
 ## i18n
 
-- Web keys live in `apps/ui/src/i18n/<lang>/<ns>.json`, key prefix = file name (`hub.foo` in `hub.json`). en and fr are bundled, others lazy.
+- Web keys live in `apps/ui/src/i18n/<lang>/<ns>.json`, key prefix = file name (`hub.foo` in `hub.json`). en and fr are bundled, others lazy. A screen only loads `hub.*` and `windows.*`; `apps/ui/tests/unit/screenTexts.test.mjs` fails on any other web key in the code of a widget or of an extension.
 - `apps/server/tests/i18n/test_i18n.py` fails on: a key missing in any of the 16 langs, a key not in English, `t("a.b")` with an unknown key, literal text inside `t()`. Write real translations, not English copies.
 
 ## Minimal complete example (`meter`)

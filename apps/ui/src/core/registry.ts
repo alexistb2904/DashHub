@@ -40,7 +40,7 @@ export const registered = signal(0);
 function guard(Widget: ComponentType<WidgetProps>): ComponentType<WidgetProps> {
 	return (props) => {
 		const [error] = hooks.useErrorBoundary((e) => console.error(`DashHub: the ${props.w.type} widget failed`, e));
-		return error ? h("div", { class: "missing" }, h(Icon, { name: "alert", size: 22 }), h("span", null, t("editor.widget_failed"))) : h(Widget, props);
+		return error ? h("div", { class: "missing" }, h(Icon, { name: "alert", size: 22 }), h("span", null, t("hub.widget_failed"))) : h(Widget, props);
 	};
 }
 

@@ -1,6 +1,6 @@
 import { useMemo } from "preact/hooks";
 import { ink, onPhoto, paint, photoUrl } from "../core/appearance";
-import { locale, t } from "../core/i18n";
+import { locale } from "../core/i18n";
 import { Icon } from "../core/icons";
 import { deck, live as state, type Idle, type Saver } from "../core/store";
 import { shuffled, Slideshow } from "../widgets/Gallery";
@@ -91,5 +91,3 @@ export function SaverFace({ idle, mode, wakes, preview }: { idle: Idle; mode: Sa
 		</div>
 	);
 }
-
-export const saverLabel = (mode: Saver) => t(`settings.saver_${mode}`);

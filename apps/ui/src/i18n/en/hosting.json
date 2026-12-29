@@ -167,7 +167,6 @@
 	"hosting.pair_choose": "Choose what the next PC may do with the server. You can change it later in its Rights.",
 	"hosting.pair_create": "Create the link",
 	"hosting.more_rights": "Set each right",
-	"hosting.short_server": "Server",
 	"hosting.edit_this_pc": "This PC",
 	"hosting.pages_default": "By default",
 	"hosting.pages_default_hint": "For every screen without a choice of its own, and for DashHub's window on this PC.",

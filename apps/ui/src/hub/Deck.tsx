@@ -364,7 +364,7 @@ export function SheetLayer() {
 	return (
 		<div ref={box} class={`sheet${current ? " show" : ""}`} role="dialog" aria-modal="true" aria-hidden={!current} inert={!current} data-noswipe>
 			{Component && <Component {...shown!.props} close={closeSheet} />}
-			<button class="sheet-close" aria-label={t("editor.close")} onClick={closeSheet}>
+			<button class="sheet-close" aria-label={t("hub.close")} onClick={closeSheet}>
 				<Icon name="x" size={24} />
 			</button>
 		</div>
@@ -591,7 +591,7 @@ export function Deck() {
 			{immersive && navOpen && (
 				<button type="button" class="nav-scrim" aria-label={t("hub.hide_navigation")} title={t("hub.hide_navigation")} onClick={() => setNavOpen(false)} />
 			)}
-			<nav class="rail" ref={rail} aria-label={t("editor.pages")} inert={covered} aria-hidden={covered}>
+			<nav class="rail" ref={rail} aria-label={t("hub.pages")} inert={covered} aria-hidden={covered}>
 				{(d.profiles?.length ?? 0) > 0 && !pinnedPages.value.length && (
 					<button
 						type="button"
@@ -629,13 +629,13 @@ export function Deck() {
 							class="rail-btn rail-editor rail-companion"
 							href={companionHome ? "/_companion/apps" : "/_companion/settings"}
 							data-noswipe
-							aria-label={t(companionHome ? "android.all_apps" : "android.screen_settings")}
-							title={t(companionHome ? "android.all_apps" : "android.screen_settings")}>
+							aria-label={t(companionHome ? "hub.all_apps" : "hub.screen_settings")}
+							title={t(companionHome ? "hub.all_apps" : "hub.screen_settings")}>
 							<Icon name={companionHome ? "app" : "settings"} size={22} />
 						</a>
 					) : (
 						access.value === "admin" && (
-							<a class="rail-btn rail-editor" href="/edit" aria-label={t("setup.open_the_editor")} title={t("setup.open_the_editor")}>
+							<a class="rail-btn rail-editor" href="/edit" aria-label={t("hub.open_the_editor")} title={t("hub.open_the_editor")}>
 								<Icon name="settings" size={22} />
 							</a>
 						)

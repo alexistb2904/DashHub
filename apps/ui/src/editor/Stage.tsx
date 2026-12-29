@@ -132,7 +132,7 @@ function StageRail({ scale }: { scale: number }) {
 		<nav
 			class="rail"
 			ref={rail}
-			aria-label={t("editor.pages")}
+			aria-label={t("hub.pages")}
 			onWheel={(e) => {
 				const bar = e.currentTarget;
 				if (e.deltaX || bar.scrollWidth <= bar.clientWidth) return;

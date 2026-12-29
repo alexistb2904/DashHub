@@ -229,7 +229,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 	);
 	const later = (
 		<button type="button" class={restart ? "btn ghost" : "btn primary"} onClick={close}>
-			{t(!restart ? "editor.close" : "editor.market_later")}
+			{t(!restart ? "hub.close" : "editor.market_later")}
 		</button>
 	);
 	const Heading = onInstalled ? "h1" : "h3";
@@ -518,7 +518,7 @@ export function Market({ initial, onInstalled }: { initial?: string; onInstalled
 								<SiteLink url={info.url} />
 								<span class="mk-foot-gap" />
 								<button type="button" class="btn ghost" onClick={close}>
-									{t(canInstall ? "editor.market_cancel" : "editor.close")}
+									{t(canInstall ? "editor.market_cancel" : "hub.close")}
 								</button>
 								{canInstall && (
 									<button type="button" class="btn primary" disabled={!tag || state === "installing"} onClick={install}>

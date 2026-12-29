@@ -167,7 +167,6 @@
 	"hosting.pair_choose": "Choisis ce que le prochain PC pourra faire avec le serveur. Tu pourras le changer ensuite dans ses Droits.",
 	"hosting.pair_create": "Créer le lien",
 	"hosting.more_rights": "Régler chaque droit",
-	"hosting.short_server": "Serveur",
 	"hosting.edit_this_pc": "Ce PC",
 	"hosting.pages_default": "Par défaut",
 	"hosting.pages_default_hint": "Pour chaque écran sans choix propre, et pour la fenêtre DashHub de ce PC.",

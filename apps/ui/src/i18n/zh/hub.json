@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "读取 {r} · 写入 {w} MB/s",
 	"hub.n_mb_s": "{n} MB/s",
 	"hub.battery_of_this_pc": "这台电脑的电池",
-	"hub.n_plugged_in": "{n}%，已接通电源"
+	"hub.n_plugged_in": "{n}%，已接通电源",
+	"hub.all_apps": "所有应用",
+	"hub.screen_settings": "Companion 设置",
+	"hub.close": "关闭",
+	"hub.extension_turned_off": "扩展已关闭",
+	"hub.widget_failed": "此小组件出错了",
+	"hub.pages": "页面",
+	"hub.short_server": "服务器",
+	"hub.open_the_editor": "打开编辑器"
 }

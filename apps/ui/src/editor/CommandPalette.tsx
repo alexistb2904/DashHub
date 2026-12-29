@@ -155,7 +155,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 		const all: [string, string, Result[]][] = [
 			[
 				"pages",
-				t("editor.pages"),
+				t("hub.pages"),
 				(d?.pages ?? [])
 					.map((p, i) => ({ p, i }))
 					.filter(({ p }) => !p.target || (p.target === "desktop" ? desktopOn() : keysOn))

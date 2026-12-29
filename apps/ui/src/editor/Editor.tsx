@@ -353,7 +353,7 @@ function PageRow({ onCatalogue }: { onCatalogue: () => void }) {
 			<nav
 				class="pagetabs"
 				ref={strip}
-				aria-label={t("editor.pages")}
+				aria-label={t("hub.pages")}
 				onScroll={fade}
 				onWheel={(e) => {
 					if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY;
@@ -629,7 +629,7 @@ export function Editor() {
 				{hosting.value === "server" && (
 					<span class="chip static ed-host">
 						<Icon name="cloud" size={14} />
-						<span>{t("hosting.short_server")}</span>
+						<span>{t("hub.short_server")}</span>
 					</span>
 				)}
 				{linkInfo.value && (editingServer || (linkInfo.value.shown && linkInfo.value.edit)) && <EditingWhere />}

@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Odczyt {r} · zapis {w} MB/s",
 	"hub.n_mb_s": "{n} MB/s",
 	"hub.battery_of_this_pc": "Bateria tego komputera",
-	"hub.n_plugged_in": "{n}%, podłączony"
+	"hub.n_plugged_in": "{n}%, podłączony",
+	"hub.all_apps": "Wszystkie aplikacje",
+	"hub.screen_settings": "Ustawienia aplikacji Companion",
+	"hub.close": "Zamknij",
+	"hub.extension_turned_off": "Rozszerzenie wyłączone",
+	"hub.widget_failed": "W tym widżecie wystąpił błąd",
+	"hub.pages": "Strony",
+	"hub.short_server": "Serwer",
+	"hub.open_the_editor": "Otwórz edytor"
 }

@@ -50,7 +50,6 @@
 	"setup.discord_intro": "Discord vil at du lager en liten egen app før DashHub kan koble til. Det høres teknisk ut, men du skal bare klikke og lime inn: ingen kode, ingenting å betale, rundt to minutter. Åpne Discord på denne PC-en først, og følg deretter trinnene.",
 	"setup.discord_new_application": "Klikk på New Application øverst til høyre. Skriv inn DashHub som navn, merk av i boksen for å godta vilkårene, og klikk deretter på Create.",
 	"setup.discord_open_oauth2": "I menyen til venstre klikker du OAuth2.",
-	"setup.open_the_editor": "Åpne editoren",
 	"setup.open_the_portal": "Åpne portalen",
 	"setup.no_screen": "Ingen skjerm",
 	"setup.skip": "Hopp over",

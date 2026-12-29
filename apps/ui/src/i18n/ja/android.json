@@ -37,8 +37,6 @@
 	"android.about": "Android の画面をこの PC とペアリングし、表示と音の設定を管理します。",
 	"android.about_server": "Android 画面をこのサーバーとペアリングし、表示とサウンドの設定を管理します。",
 	"android.android": "Android",
-	"android.screen_settings": "Companion の設定",
-	"android.all_apps": "すべてのアプリ",
 	"android.pair_device": "Android デバイスをペアリング",
 	"android.pair_instructions": "DashHub Companion を開いて「コードをスキャン」をタップし、このコードにカメラを向けてください。",
 	"android.preparing": "ペアリングコードを準備しています…",

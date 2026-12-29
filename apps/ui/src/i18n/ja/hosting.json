@@ -164,7 +164,6 @@
 	"hosting.pair_choose": "次の PC がサーバーでできることを選びます。後からその権限で変更できます。",
 	"hosting.pair_create": "リンクを作成",
 	"hosting.more_rights": "権限を個別に設定",
-	"hosting.short_server": "サーバー",
 	"hosting.edit_this_pc": "この PC",
 	"hosting.pages_default": "既定",
 	"hosting.pages_default_hint": "個別に選んでいない画面と、この PC の DashHub ウィンドウに適用されます。",

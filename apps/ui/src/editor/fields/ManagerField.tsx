@@ -206,7 +206,7 @@ export function ManagerField({ field: f }: { field: Field }) {
 					footer={
 						step.done ? (
 							<button type="button" class="btn" onClick={close}>
-								{t("editor.close")}
+								{t("hub.close")}
 							</button>
 						) : (
 							<>

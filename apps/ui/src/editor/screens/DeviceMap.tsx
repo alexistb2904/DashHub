@@ -115,11 +115,11 @@ function Sources({ device, pcs, edit }: SourcesProps) {
 	return (
 		<>
 			{listed.length === 0 ? (
-				<Ruled text={t("hosting.short_server")} />
+				<Ruled text={t("hub.short_server")} />
 			) : (
 				<span class="chips" role="group" aria-label={t("hosting.pages_of", { name: device.name })}>
 					{listed.map((id, i) => chip(id, named(id)?.name ?? "PC", i))}
-					{chip("server", t("hosting.short_server"), listed.length)}
+					{chip("server", t("hub.short_server"), listed.length)}
 				</span>
 			)}
 			{edit && left.length > 0 && (
@@ -275,20 +275,20 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 												{owner === null && d.sources ? (
 													<Sources device={d} pcs={pcs} edit={server || grants.manage_devices ? (sources) => void setSources(d, sources) : undefined} />
 												) : owner === null ? (
-													<Ruled text={t("hosting.short_server")} />
+													<Ruled text={t("hub.short_server")} />
 												) : local && link && grants.show ? (
 													<Select
 														label={t("hosting.pages_of", { name: d.name })}
 														value={d.pages ?? link.pages}
 														options={[
-															{ value: "server", label: t("hosting.short_server"), icon: "cloud" },
+															{ value: "server", label: t("hub.short_server"), icon: "cloud" },
 															{ value: "pc", label: t("hosting.edit_this_pc"), icon: "computer" },
 														]}
 														onChange={(p) => void run(() => api("PUT", "/api/admin/link/pages", { device: d.id, pages: p === link.pages ? null : p }))}
 													/>
 												) : (
 													<Ruled
-														text={d.pages === "server" ? t("hosting.short_server") : local ? t("hosting.edit_this_pc") : ownerName}
+														text={d.pages === "server" ? t("hub.short_server") : local ? t("hosting.edit_this_pc") : ownerName}
 														by={local ? undefined : ownerName}
 													/>
 												)}
@@ -303,7 +303,7 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 														label={t("hosting.pilot_of", { name: d.name })}
 														value={pilot}
 														options={[
-															{ value: "server", label: t("hosting.short_server"), icon: "cloud" },
+															{ value: "server", label: t("hub.short_server"), icon: "cloud" },
 															...pcs.map((pc) => ({ value: pc.id, label: pc.name, icon: "computer" })),
 														]}
 														onChange={(pc) =>
@@ -315,7 +315,7 @@ export function Screens({ go, adder }: { go: (tab: ScreensTab) => void; adder?: 
 														}
 													/>
 												) : (
-													<Ruled text={pilot === "server" ? t("hosting.short_server") : pcName(pilot)} by={ov.server.name} />
+													<Ruled text={pilot === "server" ? t("hub.short_server") : pcName(pilot)} by={ov.server.name} />
 												)}
 												{owner === null && pilot !== "server" && can === "view" && (
 													<small class="hint warn">{t("hosting.machine_view_only", { pc: pcName(pilot) })}</small>

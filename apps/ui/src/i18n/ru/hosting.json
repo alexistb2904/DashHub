@@ -164,7 +164,6 @@
 	"hosting.pair_choose": "Выберите, что следующий ПК сможет делать с сервером. Это можно изменить позже в его правах.",
 	"hosting.pair_create": "Создать ссылку",
 	"hosting.more_rights": "Настроить каждое право",
-	"hosting.short_server": "Сервер",
 	"hosting.edit_this_pc": "Этот ПК",
 	"hosting.pages_default": "По умолчанию",
 	"hosting.pages_default_hint": "Для каждого экрана без своего выбора и для окна DashHub на этом ПК.",

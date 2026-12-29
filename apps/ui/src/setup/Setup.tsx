@@ -44,7 +44,7 @@ const LABELS: Record<Step, string> = {
 	device: "setup.step_where",
 	apps: "setup.step_apps",
 	profiles: "profiles.profiles",
-	pages: "editor.pages",
+	pages: "hub.pages",
 	settings: "setup.step_settings",
 	style: "setup.step_style",
 	look: "setup.step_look",
@@ -436,7 +436,7 @@ function Showcase({ shown, children }: { shown?: Shown; children: ComponentChild
 					<>
 						<PageStage item={page} pages={shown.pages} caption={false} />
 						{shown.pages.length > 1 && (
-							<div class="segmented small su-look-pages" role="group" aria-label={t("editor.pages")}>
+							<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
 								{shown.pages.map((p, i) => (
 									<button type="button" key={p.id} class={p === page ? "on" : ""} aria-pressed={p === page} onClick={() => setAt(i)}>
 										<Icon name={p.icon} size={16} />
@@ -720,7 +720,7 @@ function StyleStep({ w, level, setLevel }: { w: Wants; level: Level | null; setL
 				<div class="su-look-stage">
 					{pages.length > 0 ? <PageStage item={pages[at] ?? pages[0]} pages={pages} caption={false} /> : error ? <CatalogueState error={error} retry={retry} /> : <div class="su-stage-ghost" role="status" aria-label={t("editor.loading")} />}
 					{pages.length > 1 && (
-						<div class="segmented small su-look-pages" role="group" aria-label={t("editor.pages")}>
+						<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
 							{pages.map((p, i) => (
 								<button type="button" key={p.id} class={i === at ? "on" : ""} aria-pressed={i === at} onClick={() => setAt(i)}>
 									<Icon name={p.icon} size={16} />
@@ -1011,7 +1011,7 @@ function LookStep({ onReady, nav }: { onReady: Ready; nav: boolean }) {
 						</div>
 					)}
 					{pages.length > 1 && (
-						<div class="segmented small su-look-pages" role="group" aria-label={t("editor.pages")}>
+						<div class="segmented small su-look-pages" role="group" aria-label={t("hub.pages")}>
 							{pages.map((p, i) => (
 								<button type="button" key={p.id} class={i === at ? "on" : ""} aria-pressed={i === at} onClick={() => setAt(i)}>
 									<Icon name={p.icon} size={16} />
@@ -1246,7 +1246,7 @@ export function Setup() {
 							onClick={() => {
 								location.href = "/edit";
 							}}>
-							{t("setup.open_the_editor")}
+							{t("hub.open_the_editor")}
 						</button>
 					</footer>
 				</main>
@@ -1549,7 +1549,7 @@ export function Setup() {
 					)}
 					{last ? (
 						<button type="button" class={`btn${onScreen || mode === "deck" || !screens ? " primary" : ""}`} disabled={busy} onClick={() => void finish(true)}>
-							{busy ? t("setup.opening") : t("setup.open_the_editor")}
+							{busy ? t("setup.opening") : t("hub.open_the_editor")}
 							<Icon name="chevron-right" size={16} />
 						</button>
 					) : (

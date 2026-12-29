@@ -50,7 +50,6 @@
 	"setup.discord_intro": "DashHub가 연결하려면 먼저 Discord에서 나만의 작은 앱을 만들어야 해요. 어려워 보이지만 클릭하고 붙여 넣기만 하면 돼요. 코드도 비용도 없고 약 2분이면 끝나요. 먼저 이 PC에서 Discord를 연 다음 단계를 따라 하세요.",
 	"setup.discord_new_application": "오른쪽 위의 New Application을 클릭하세요. 이름에 DashHub를 입력하고 약관 동의 상자를 체크한 다음 Create를 클릭하세요.",
 	"setup.discord_open_oauth2": "왼쪽 메뉴에서 OAuth2를 클릭하세요.",
-	"setup.open_the_editor": "편집기 열기",
 	"setup.open_the_portal": "포털 열기",
 	"setup.no_screen": "화면 없음",
 	"setup.skip": "건너뛰기",

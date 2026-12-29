@@ -18,6 +18,7 @@ import {
 	type Rail,
 	type Widget,
 } from "../core/store";
+import "./catalogues";
 import { moving, without } from "./logic/drag";
 import { navOf } from "../core/profiles";
 import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../core/layout/desktop";

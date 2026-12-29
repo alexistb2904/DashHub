@@ -1,6 +1,7 @@
 // Every widget on mock data, at several sizes, laid out like a page of the real deck. Query: only, skip, variant (full|long|empty), sizes, theme=light, ts=s|l|xl, editing=1.
 import { render } from "preact";
 import "../src/styles/deck.css";
+import "../src/editor/catalogues";
 import "../src/core/fit";
 import "../src/widgets/core";
 import "../src/widgets/CustomHtml";

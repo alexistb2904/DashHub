@@ -9,7 +9,6 @@ import { api, deck, editingServer, hosting, linkInfo, say, type DeckSummary, typ
 import { navOf } from "../../core/profiles";
 import { BARS, SIDES, type Bar, type Side } from "../../core/theme";
 import { SAVERS } from "../../hub/idle";
-import { saverLabel } from "../../hub/Saver";
 import { loadSetup, pilotOf, setupOverview } from "../machines";
 import { Group, Modal, Select, Setting, Switch } from "../ui";
 
@@ -328,7 +327,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 							label={t("access.pilot_title")}
 							value={pilot}
 							onChange={setPilot}
-							options={[{ value: "server", label: t("hosting.short_server"), icon: "cloud" }, ...pcs.map((pc) => ({ value: pc.id, label: pc.name, icon: "computer" }))]}
+							options={[{ value: "server", label: t("hub.short_server"), icon: "cloud" }, ...pcs.map((pc) => ({ value: pc.id, label: pc.name, icon: "computer" }))]}
 						/>
 					</Setting>
 				)}
@@ -347,7 +346,7 @@ export function ScreenDialog({ kind, device, title, value, defaultBackup, sugges
 						<Select
 							label={t("access.saver")}
 							value={saver}
-							options={[{ value: "", label: t("access.saver_same") }, ...SAVERS.map((v) => ({ value: v, label: saverLabel(v) }))]}
+							options={[{ value: "", label: t("access.saver_same") }, ...SAVERS.map((v) => ({ value: v, label: t(`settings.saver_${v}`) }))]}
 							onChange={(v) => setSaver(v as Saver | "")}
 						/>
 					</Setting>

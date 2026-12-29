@@ -450,5 +450,13 @@
 	"hub.read_r_write_w_mb_s": "Читання {r} · запис {w} МБ/с",
 	"hub.n_mb_s": "{n} МБ/с",
 	"hub.battery_of_this_pc": "Батарея цього ПК",
-	"hub.n_plugged_in": "{n}%, від мережі"
+	"hub.n_plugged_in": "{n}%, від мережі",
+	"hub.all_apps": "Усі застосунки",
+	"hub.screen_settings": "Налаштування Companion",
+	"hub.close": "Закрити",
+	"hub.extension_turned_off": "Розширення вимкнено",
+	"hub.widget_failed": "У цьому віджеті сталася помилка",
+	"hub.pages": "Сторінки",
+	"hub.short_server": "Сервер",
+	"hub.open_the_editor": "Відкрити редактор"
 }

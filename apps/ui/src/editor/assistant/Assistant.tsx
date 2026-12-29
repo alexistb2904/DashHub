@@ -308,7 +308,7 @@ function Panel() {
 				<button type="button" class="mini" aria-label={t("assistant.open_settings")} title={t("assistant.open_settings")} onClick={openSettings}>
 					<Icon name="settings" size={16} />
 				</button>
-				<button type="button" class="mini" aria-label={t("editor.close")} title={t("editor.close")} onClick={close}>
+				<button type="button" class="mini" aria-label={t("hub.close")} title={t("hub.close")} onClick={close}>
 					<Icon name="x" size={16} />
 				</button>
 			</header>
