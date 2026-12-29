@@ -167,7 +167,7 @@ and save its rectangle. Required slots must be configured before reading starts.
 Call read_calibrated() without an aspect override in production; DashHub picks
 the matching profile for the current display. Catch VisionCalibrationRequired
 (from dashhub.vision_profiles) to show a setup hint. A missing OCR pack is
-reported independently. See the [complete HUD example](../examples/extensions/vision_hud).
+reported independently. See the [complete HUD example](../examples/vision-hud).
 
 Coordinates are fractions of the display, not pixel counts. A 16:9 profile is
 reused across 16:9 resolutions, including nominal 16:9 1366×768. If the HUD
