@@ -1,0 +1,58 @@
+/* Motion shared by every page: content is there without scripts, and rises once with them. */
+.js .reveal {
+	opacity: 0;
+	transform: translateY(24px);
+	transition:
+		opacity 800ms var(--arrive),
+		transform 800ms var(--arrive);
+}
+
+.js .reveal.in {
+	opacity: 1;
+	transform: none;
+}
+
+.js .pop {
+	animation: pop 600ms var(--arrive) calc(var(--i, 0) * 45ms) backwards;
+}
+
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: translateY(16px) scale(0.97);
+	}
+}
+
+@keyframes float {
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+.card {
+	height: 100%;
+	transition:
+		background-color 200ms var(--arrive),
+		transform 320ms var(--arrive),
+		box-shadow 320ms var(--arrive);
+}
+
+.card:hover,
+.card:focus-within {
+	transform: translateY(-6px);
+	box-shadow:
+		var(--lift),
+		0 24px 48px -28px var(--glow);
+}
+
+.card .cover img {
+	transition:
+		transform 600ms var(--arrive),
+		filter 300ms var(--arrive);
+}
+
+.card:hover .cover img {
+	transform: scale(1.05);
+	filter: brightness(1);
+}
+

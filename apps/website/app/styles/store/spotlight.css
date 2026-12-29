@@ -1,0 +1,362 @@
+.store {
+	max-width: calc(var(--max) + 2 * var(--pad));
+	margin: 0 auto;
+	padding: 28px var(--pad) 40px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.store .shelf-head h2,
+.store .toolbar h2 {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 24px;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+
+.store .shelf-head h2 .icon {
+	color: var(--accent-hi);
+}
+
+.rail-block {
+	margin-top: 56px;
+}
+
+.rail-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.rail-tools a {
+	margin-right: 6px;
+}
+
+.round {
+	display: inline-grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--tile);
+	color: var(--text);
+	cursor: pointer;
+	transition:
+		background-color 160ms var(--arrive),
+		transform 160ms var(--arrive);
+}
+
+.round:hover {
+	background: var(--raise);
+}
+
+.round:active {
+	transform: scale(0.9);
+}
+
+.spotlight {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 16px;
+}
+
+.spot-stage {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+	align-items: center;
+	gap: 32px;
+	min-height: 440px;
+	padding: 40px;
+	border-radius: 28px;
+	background: radial-gradient(120% 140% at 0% 100%, color-mix(in oklab, var(--accent) 70%, transparent), transparent 60%), var(--shell);
+	overflow: hidden;
+	isolation: isolate;
+	animation: stage-in 700ms var(--arrive) both;
+}
+
+.spot-bg {
+	position: absolute;
+	inset: -40px;
+	z-index: -1;
+	width: calc(100% + 80px);
+	height: calc(100% + 80px);
+	object-fit: cover;
+	filter: blur(48px) saturate(1.3) brightness(0.45);
+	opacity: 0.85;
+	animation: drift 18s ease-in-out infinite alternate;
+}
+
+.spot-stage::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(90deg, rgb(0 0 0 / 0.55), transparent 70%);
+}
+
+.spot-copy {
+	display: grid;
+	justify-items: start;
+	gap: 16px;
+}
+
+.spot-copy > * {
+	animation: rise 700ms var(--arrive) both;
+}
+
+.spot-copy > :nth-child(2) {
+	animation-delay: 60ms;
+}
+
+.spot-copy > :nth-child(3) {
+	animation-delay: 120ms;
+}
+
+.spot-copy > :nth-child(4) {
+	animation-delay: 180ms;
+}
+
+.spot-copy > :nth-child(5) {
+	animation-delay: 240ms;
+}
+
+.spot-kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.4);
+	color: #ffb3a8;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.spot-title {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.spot-title h1 {
+	font-size: clamp(2rem, 4vw, 3.4rem);
+	line-height: 1.02;
+	letter-spacing: -0.035em;
+}
+
+.spot-copy p {
+	max-width: 46ch;
+	font-size: 18px;
+	color: color-mix(in oklab, var(--text) 85%, white);
+}
+
+.spot-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	color: var(--text-2);
+	font-size: 14px;
+}
+
+.spot-meta span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.spot-meta .tag {
+	background: rgb(255 255 255 / 0.1);
+	color: var(--text);
+}
+
+.spot-shot {
+	perspective: 1200px;
+	animation: rise 900ms var(--arrive) 120ms both;
+}
+
+.spot-shot img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	border-radius: 18px;
+	box-shadow:
+		0 40px 80px -30px rgb(0 0 0 / 0.9),
+		0 0 0 1px rgb(255 255 255 / 0.08);
+	transform: rotateY(-10deg) rotateX(4deg);
+	animation: float 6s ease-in-out infinite;
+}
+
+.spot-shot.bare {
+	display: grid;
+	place-items: center;
+}
+
+.spot-shot.bare .app-icon {
+	border-radius: 28%;
+	box-shadow:
+		0 40px 90px -20px var(--glow),
+		inset 0 2px 0 rgb(255 255 255 / 0.15);
+	transform: rotate(-8deg);
+	animation: float 6s ease-in-out infinite;
+}
+
+.spot-picks {
+	display: grid;
+	align-content: start;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.spot-picks button {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--tile);
+	color: var(--text-2);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+	overflow: hidden;
+	isolation: isolate;
+	transition:
+		background-color 200ms var(--arrive),
+		color 200ms var(--arrive),
+		transform 200ms var(--arrive);
+}
+
+.spot-picks button:hover {
+	background: var(--raise);
+	color: var(--text);
+	transform: translateX(-3px);
+}
+
+.spot-picks button[aria-current="true"] {
+	background: var(--raise);
+	color: var(--on-accent);
+}
+
+.spot-picks button span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.spot-picks button > :not(i) {
+	position: relative;
+	z-index: 1;
+}
+
+.spot-picks i {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background: linear-gradient(to right, color-mix(in oklab, var(--accent) 22%, transparent), color-mix(in oklab, var(--accent) 48%, transparent));
+	transform: scaleX(0);
+	transform-origin: left;
+	pointer-events: none;
+}
+
+.spot-picks button[aria-current="true"] i {
+	animation: progress 7s linear both;
+}
+
+.spot-picks button.held[aria-current="true"] i {
+	animation-play-state: paused;
+}
+
+@keyframes progress {
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@keyframes stage-in {
+	from {
+		opacity: 0.4;
+	}
+}
+
+@keyframes drift {
+	to {
+		transform: scale(1.12) translate(20px, -10px);
+	}
+}
+
+.app-icon {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	width: var(--s);
+	height: var(--s);
+	border-radius: 24%;
+	background: linear-gradient(140deg, color-mix(in oklab, var(--accent) 70%, var(--accent-hi)), var(--accent));
+	color: var(--on-accent);
+	font-size: calc(var(--s) * 0.46);
+	font-weight: 600;
+	line-height: 1;
+	overflow: hidden;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.15),
+		0 6px 16px -8px rgb(0 0 0 / 0.8);
+}
+
+.app-icon.builtin {
+	background: linear-gradient(140deg, var(--line), var(--raise));
+}
+
+.app-icon img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+@media (max-width: 1000px) {
+	.spotlight {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.spot-picks {
+		display: flex;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.spot-picks li {
+		flex: none;
+	}
+
+	.spot-picks button {
+		width: auto;
+	}
+}
+
+@media (max-width: 760px) {
+	.spot-stage {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+		padding: 28px 22px;
+	}
+
+	.spot-shot {
+		display: none;
+	}
+}
+

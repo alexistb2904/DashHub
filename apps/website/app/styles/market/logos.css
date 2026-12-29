@@ -1,0 +1,89 @@
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.status.changes {
+	background: color-mix(in oklab, var(--warn) 34%, var(--tile));
+	color: var(--text);
+}
+
+.status.hidden,
+.status.rejected {
+	background: var(--raise);
+	color: var(--text-2);
+}
+
+.pre {
+	white-space: pre-line;
+}
+
+.banner.notice-warning {
+	background: color-mix(in oklab, var(--warn) 18%, var(--tile));
+}
+
+.banner.notice-warning .icon {
+	color: var(--warn);
+}
+
+.banner.notice-danger {
+	background: color-mix(in oklab, var(--danger) 45%, var(--tile));
+	color: var(--on-danger);
+}
+
+.banner.notice-danger .icon {
+	color: var(--on-danger);
+}
+
+.ext-key.logo,
+.ext-key > img {
+	object-fit: cover;
+	background: var(--raise);
+}
+
+.ext-key > img {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+}
+
+.mini-logo > img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+	border-radius: 6px;
+	object-fit: cover;
+}
+
+.monogram img {
+	width: 96px;
+	height: 96px;
+	border-radius: 18px;
+	object-fit: cover;
+}
+
+.card :is(h2, h3):has(> .mini-logo) {
+	display: flex;
+	align-items: flex-start;
+	gap: 11px;
+}
+
+/* Centred on the first line of the title, and in even sizes so that the drawing falls on whole pixels. */
+.card .mini-logo {
+	flex: none;
+	width: 28px;
+	margin-block: calc((1.3em - 28px) / 2);
+}
+
+.mini-logo .home-icon:not(.wide) svg {
+	width: 16px;
+}
+
+.mini-logo .home-icon.wide svg {
+	width: 22px;
+}
+

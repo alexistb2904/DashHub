@@ -1,0 +1,271 @@
+.table-wrap {
+	overflow-x: auto;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.table th {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--line);
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.table td {
+	padding: 11px 14px;
+	border-bottom: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+	vertical-align: middle;
+}
+
+.table tr:last-child td {
+	border-bottom: 0;
+}
+
+.table th:first-child,
+.table td:first-child {
+	padding-left: 20px;
+}
+
+.table th:last-child,
+.table td:last-child {
+	padding-right: 20px;
+}
+
+.table .num {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.table .muted {
+	color: var(--text-2);
+	white-space: nowrap;
+}
+
+.table tbody tr {
+	transition: background-color 120ms var(--arrive);
+}
+
+.table tbody tr:hover {
+	background: color-mix(in oklab, var(--raise) 60%, transparent);
+}
+
+.table a {
+	color: var(--text);
+}
+
+.table a.row-link {
+	color: var(--on-accent);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.table a.row-link:hover {
+	text-decoration: underline;
+}
+
+.table th a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.table th a:hover,
+.table th a[aria-current="true"] {
+	color: var(--text);
+}
+
+.who-cell {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.who-cell .sub {
+	display: block;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.who-cell img,
+.who-cell .key {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	object-fit: cover;
+}
+
+.who-cell img.avatar {
+	border-radius: 50%;
+}
+
+.who-cell .key {
+	display: grid;
+	place-items: center;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.who-cell .key.builtin {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.clip {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	max-width: 56ch;
+	overflow-wrap: anywhere;
+}
+
+.flags {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	vertical-align: middle;
+}
+
+.flag {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 0 8px;
+	border-radius: 12px;
+	background: var(--raise);
+	color: var(--text);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.flag.danger {
+	background: color-mix(in oklab, var(--danger) 55%, var(--tile));
+	color: var(--on-danger);
+}
+
+.flag.warn {
+	background: color-mix(in oklab, var(--warn) 24%, var(--tile));
+}
+
+.role {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 0 9px;
+	border-radius: 12px;
+	background: var(--raise);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.role.admin {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.role.moderator {
+	background: color-mix(in oklab, var(--accent) 40%, var(--raise));
+	color: var(--on-accent);
+}
+
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+	margin-bottom: 14px;
+}
+
+.filters form[role="search"] {
+	flex: 1 1 260px;
+	max-width: 360px;
+}
+
+.filters input[type="search"] {
+	min-height: 40px;
+}
+
+.tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 12px;
+	background: var(--tile);
+}
+
+.tabs a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: 8px;
+	color: var(--text-2);
+	font-size: 14px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.tabs a:hover {
+	color: var(--text);
+}
+
+.tabs a[aria-current="true"] {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.tabs a small {
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+.a-pager {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--line);
+	color: var(--text-2);
+	font-size: 14px;
+}
+
+.a-pager div {
+	display: flex;
+	gap: 8px;
+}
+
+.a-pager .btn {
+	min-height: 34px;
+}
+
+.a-empty {
+	padding: 40px 20px;
+	color: var(--text-2);
+	text-align: center;
+	font-size: 15px;
+}
+
+.a-empty strong {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--text);
+	font-weight: 500;
+}
+

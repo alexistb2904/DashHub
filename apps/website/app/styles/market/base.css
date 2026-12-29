@@ -1,0 +1,70 @@
+@font-face {
+	font-family: "Google Sans";
+	src: url("/fonts/GoogleSansFlex.woff2") format("woff2");
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+:root {
+	--field: color-mix(in oklab, var(--accent) 6%, #1c1c1e);
+	--panel: color-mix(in oklab, var(--shell) 50%, var(--ground));
+	--danger: oklch(40% 0.13 25);
+	--on-danger: #f3dcdc;
+	--warn: oklch(78% 0.13 85);
+}
+
+body {
+	font-variant-numeric: tabular-nums;
+	caret-color: var(--accent-hi);
+}
+
+img {
+	max-width: 100%;
+}
+
+.page {
+	max-width: calc(var(--max) + 2 * var(--pad));
+	margin: 0 auto;
+	padding: clamp(28px, 5vh, 56px) var(--pad) 72px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.page.narrow {
+	max-width: calc(860px + 2 * var(--pad));
+}
+
+.page h1 {
+	font-size: clamp(2rem, 3.4vw, 3rem);
+	line-height: 1.06;
+	letter-spacing: -0.03em;
+}
+
+.page .lede {
+	margin-top: 12px;
+	max-width: 62ch;
+	font-size: 18px;
+	color: var(--text-2);
+}
+
+.page h2 {
+	font-size: 24px;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+
+.notice {
+	min-height: 60vh;
+	display: grid;
+	align-content: center;
+	gap: 8px;
+}
+
+.notice .actions {
+	margin-top: 20px;
+}
+
+.icon {
+	flex: none;
+}
+

@@ -1,0 +1,161 @@
+/* The desk is a render in three pictures. Everything on it is placed in shares of the PC picture, and the live screens fill the two holes. */
+.scene {
+	--lit: color-mix(in oklab, var(--accent) 78%, var(--accent-hi));
+	position: relative;
+	container-type: size;
+	scroll-margin-top: var(--bar);
+}
+
+.set {
+	--y: calc((100cqh - 0.9 * var(--p)) * 0.72);
+	position: absolute;
+	inset: 0;
+}
+
+.lamp {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		46cqw 74cqh at calc(var(--x) + 0.44 * var(--p)) calc(var(--y) + 0.24 * var(--p)),
+		var(--lit),
+		color-mix(in oklab, var(--accent) 60%, var(--ground)) 45%,
+		transparent
+	);
+	opacity: calc(0.12 + 0.6 * var(--lamp));
+	transition: opacity 260ms linear;
+}
+
+.wood {
+	position: absolute;
+	top: calc(var(--y) + 0.5887 * var(--p));
+	right: 0;
+	left: 0;
+	height: calc(0.92 * var(--p));
+	overflow: hidden;
+	mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+
+.home .wood img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 0;
+}
+
+.rig {
+	position: absolute;
+	top: var(--y);
+	left: var(--x);
+	width: var(--p);
+	aspect-ratio: 1932 / 1871;
+}
+
+.monitor {
+	position: absolute;
+	inset: 0;
+}
+
+.monitor > picture img,
+.phone > picture img {
+	width: 100%;
+	height: 100%;
+}
+
+.glow {
+	position: absolute;
+	inset: 0;
+	background: var(--accent-hi);
+	mask: url("/home/rig-glow.webp") 0 0 / 100% 100%;
+	opacity: calc(0.7 * var(--lamp));
+	pointer-events: none;
+}
+
+.phone {
+	--f: calc(0.69 * var(--p));
+	position: absolute;
+	top: -15.4%;
+	left: -31%;
+	width: var(--f);
+	aspect-ratio: 828 / 1363;
+}
+
+.phone > picture {
+	pointer-events: none;
+}
+
+.phone-screen {
+	position: absolute;
+	top: 2.061%;
+	left: 16.526%;
+	width: 66.224%;
+	aspect-ratio: 360 / 676;
+	overflow: hidden;
+	border-radius: calc(0.08136 * var(--f));
+	background: #08090b;
+}
+
+/* The lens sits in the live screen, and the deck keeps clear of it like it does on a real phone. */
+.phone-screen img,
+.phone-screen iframe {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.phone-screen img {
+	width: 100%;
+	height: 100%;
+	transition: opacity 300ms var(--move);
+}
+
+.phone-screen iframe {
+	width: 360px;
+	height: 676px;
+	max-width: none;
+	border: 0;
+	background: #08090b;
+	transform: scale(var(--s, 0.9));
+	transform-origin: 0 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 400ms var(--move);
+}
+
+.phone-screen iframe.on {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* The picture is the music page: it leaves once the live deck covers it, or it would show through the other pages. */
+.phone-screen.live picture {
+	visibility: hidden;
+	transition: visibility 0s 450ms;
+}
+
+.phone-screen.waking img {
+	opacity: 0.45;
+}
+
+.say {
+	position: absolute;
+	top: clamp(16px, 3.4cqh, 34px);
+	right: max(var(--pad), (100cqw - var(--max)) / 2);
+	color: var(--on-accent);
+	font-size: clamp(13px, 0.034 * var(--p), 26px);
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	transition: opacity 500ms var(--move);
+}
+
+.say.done {
+	opacity: 0;
+}
+
+.unseen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+

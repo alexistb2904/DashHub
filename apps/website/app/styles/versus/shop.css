@@ -1,0 +1,249 @@
+.screens-proof :is(picture, img) {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 0;
+}
+
+.screens-proof table {
+	width: 100%;
+	border-spacing: 0;
+	table-layout: fixed;
+	font-size: 17px;
+	line-height: 1.35;
+	text-align: left;
+}
+
+.screens-proof :is(th, td) {
+	padding: 13px clamp(12px, 2vw, 24px);
+	font-weight: 400;
+	vertical-align: middle;
+}
+
+.screens-proof thead th {
+	padding-top: 20px;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.screens-proof tbody :is(th, td) {
+	border-top: 1px solid var(--line);
+}
+
+.screens-proof tbody th {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.screens-proof tbody th {
+	position: relative;
+	padding-left: clamp(44px, 4.4vw, 56px);
+}
+
+.screens-proof tbody th svg {
+	position: absolute;
+	top: calc(50% - 10px);
+	left: clamp(12px, 2vw, 24px);
+	color: var(--text-2);
+}
+
+.screens-proof :is(td, th):nth-child(2) {
+	background: var(--accent);
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.screens-proof tbody td:nth-child(2) {
+	border-color: color-mix(in oklab, var(--on-accent) 16%, var(--accent));
+}
+
+.screens-proof :is(td, th):nth-child(3) {
+	color: var(--text-2);
+}
+
+/* A page of the deck that fills up as one picks widgets. */
+.shop {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(8px, 1vw, 14px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.shop button {
+	position: relative;
+	display: block;
+	width: 100%;
+	padding: 0;
+	overflow: clip;
+	border: 0;
+	border-radius: 20px;
+	background: var(--tile);
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.shop img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 0;
+	opacity: 0.32;
+	filter: grayscale(1);
+	transition:
+		opacity 420ms var(--arrive),
+		filter 420ms var(--arrive),
+		transform 420ms var(--arrive);
+	transform: scale(0.92);
+}
+
+.shop button:hover img {
+	opacity: 0.55;
+}
+
+.shop [aria-pressed="true"] img {
+	opacity: 1;
+	filter: none;
+	transform: none;
+}
+
+.shop span {
+	display: grid;
+	justify-items: start;
+	gap: 8px;
+	padding: 12px 14px 14px;
+	background: var(--raise);
+	font-size: 16px;
+	line-height: 1.25;
+}
+
+.shop b {
+	font-weight: 500;
+}
+
+.shop em {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 36px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 15px;
+	font-style: normal;
+	font-weight: 500;
+}
+
+.shop [aria-pressed="true"] em {
+	background: none;
+	padding-inline: 0;
+	color: var(--accent-hi);
+}
+
+.price-proof {
+	display: grid;
+	gap: 18px;
+	padding: clamp(20px, 3.4vw, 44px);
+}
+
+.price-proof label {
+	display: grid;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 18px;
+}
+
+.price-proof label b {
+	margin-left: 6px;
+	color: var(--on-accent);
+	font-size: clamp(2.2rem, 4vw, 3.4rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+}
+
+.price-proof input {
+	width: 100%;
+	height: 56px;
+	margin: 0;
+	appearance: none;
+	background: none;
+	cursor: pointer;
+}
+
+.price-proof input::-webkit-slider-runnable-track {
+	height: 12px;
+	border-radius: 999px;
+	background: var(--line);
+}
+
+.price-proof input::-moz-range-track {
+	height: 12px;
+	border-radius: 999px;
+	background: var(--line);
+}
+
+.price-proof input::-webkit-slider-thumb {
+	appearance: none;
+	width: 48px;
+	height: 48px;
+	margin-top: -18px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--grip) center / contain no-repeat;
+}
+
+.price-proof input::-moz-range-thumb {
+	width: 48px;
+	height: 48px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--grip) center / contain no-repeat;
+}
+
+.bill {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.bill p {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	padding: clamp(16px, 2vw, 28px);
+	border-radius: 18px;
+	background: var(--ground);
+	line-height: 1.35;
+}
+
+.bill span {
+	color: var(--text-2);
+	font-size: 16px;
+}
+
+.bill strong {
+	color: var(--text);
+	font-size: clamp(2.2rem, 5.4vw, 4.6rem);
+	font-weight: 500;
+	line-height: 1.05;
+	letter-spacing: -0.045em;
+}
+
+.bill em {
+	color: var(--text-2);
+	font-size: 16px;
+	font-style: normal;
+}
+
+.bill .ours {
+	background: var(--accent);
+}
+
+.bill .ours :is(span, strong, em) {
+	color: var(--on-accent);
+}
+

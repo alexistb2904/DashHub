@@ -1,0 +1,225 @@
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--raise);
+	color: var(--text);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color 180ms var(--arrive),
+		color 180ms var(--arrive),
+		transform 120ms var(--arrive);
+}
+
+.btn:hover {
+	background: color-mix(in oklab, var(--accent) 18%, #2c2c2e);
+}
+
+.btn:active {
+	transform: scale(0.97);
+}
+
+.btn.primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.btn.primary:hover {
+	background: color-mix(in oklab, var(--accent) 86%, var(--accent-hi));
+}
+
+.btn.danger:hover {
+	background: var(--danger);
+	color: var(--on-danger);
+}
+
+.btn.quiet {
+	background: transparent;
+	color: var(--text-2);
+}
+
+.btn.quiet:hover {
+	background: var(--tile);
+	color: var(--text);
+}
+
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+	transform: none;
+}
+
+button.button {
+	border: 0;
+	font: inherit;
+	font-weight: 500;
+	font-size: 17px;
+	cursor: pointer;
+}
+
+.field {
+	display: grid;
+	gap: 6px;
+}
+
+.field > span {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--text);
+}
+
+.field small,
+.hint {
+	font-size: 13px;
+	color: var(--text-2);
+	line-height: 1.45;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="url"],
+textarea,
+select {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 14px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	background: var(--field);
+	color: var(--text);
+	font: inherit;
+	font-size: 15px;
+	transition:
+		border-color 180ms var(--arrive),
+		background-color 180ms var(--arrive);
+}
+
+textarea {
+	min-height: 140px;
+	resize: vertical;
+	line-height: 1.5;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+	border-color: var(--line);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 1px;
+	border-radius: 10px;
+}
+
+::placeholder {
+	color: color-mix(in oklab, var(--text-2) 80%, var(--tile));
+}
+
+[aria-invalid="true"] {
+	border-color: var(--accent-hi);
+}
+
+.error-text {
+	color: var(--accent-hi);
+	font-size: 14px;
+}
+
+.banner {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--tile);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.banner.warn {
+	background: color-mix(in oklab, var(--accent) 34%, var(--tile));
+	color: var(--on-accent);
+}
+
+.banner .icon {
+	margin-top: 2px;
+	color: var(--accent-hi);
+}
+
+.banner.warn .icon {
+	color: var(--on-accent);
+}
+
+.banner a {
+	color: inherit;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 14px;
+	border-radius: 18px;
+	background: var(--tile);
+	color: var(--text-2);
+	font-size: 14px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background-color 180ms var(--arrive),
+		color 180ms var(--arrive);
+}
+
+.chip:hover {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.chip[aria-current="true"],
+.chip[aria-current="page"] {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	min-height: 26px;
+	padding: 0 10px;
+	border-radius: 13px;
+	background: var(--raise);
+	color: var(--text-2);
+	font-size: 13px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+a.tag:hover {
+	color: var(--text);
+}
+
+.avatar {
+	border-radius: 50%;
+	flex: none;
+	background: var(--raise);
+	object-fit: cover;
+}
+

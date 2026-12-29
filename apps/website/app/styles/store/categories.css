@@ -1,0 +1,273 @@
+.cats {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+	gap: 12px;
+}
+
+.cat {
+	--tint: oklch(42% 0.11 var(--hue));
+	position: relative;
+	display: grid;
+	align-content: space-between;
+	gap: 18px;
+	min-height: 124px;
+	padding: 14px;
+	border-radius: 20px;
+	background: linear-gradient(150deg, var(--tint), color-mix(in oklab, var(--tint) 30%, var(--tile)) 75%);
+	color: var(--on-accent);
+	font-weight: 600;
+	font-size: 15px;
+	line-height: 1.2;
+	text-decoration: none;
+	overflow: hidden;
+	transition:
+		transform 300ms var(--spring),
+		box-shadow 300ms var(--arrive);
+}
+
+.cat::before {
+	content: "";
+	position: absolute;
+	right: -30px;
+	top: -30px;
+	width: 110px;
+	height: 110px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgb(255 255 255 / 0.18), transparent 70%);
+	transition: transform 500ms var(--arrive);
+}
+
+.cat:hover {
+	transform: translateY(-5px) rotate(-1deg);
+	box-shadow: 0 20px 40px -20px oklch(50% 0.15 var(--hue));
+}
+
+.cat:hover::before {
+	transform: scale(1.6);
+}
+
+.cat:active {
+	transform: scale(0.97);
+}
+
+.cat-glyph {
+	display: inline-grid;
+	place-items: center;
+	width: 46px;
+	height: 46px;
+	border-radius: 14px;
+	background: rgb(0 0 0 / 0.22);
+	transition: transform 400ms var(--spring);
+}
+
+.cat:hover .cat-glyph {
+	transform: scale(1.1) rotate(-8deg);
+}
+
+.js .reveal .cat {
+	opacity: 0;
+	transform: translateY(14px);
+}
+
+.js .reveal.in .cat {
+	animation: pop 600ms var(--arrive) calc(var(--i) * 50ms) backwards;
+	opacity: 1;
+	transform: none;
+}
+
+.js .reveal.in .cat:hover {
+	transform: translateY(-5px) rotate(-1deg);
+}
+
+.top-chart {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-rows: repeat(3, auto);
+	grid-auto-flow: column;
+	gap: 6px 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.top-chart a {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 10px 12px;
+	border-radius: 18px;
+	text-decoration: none;
+	transition: background-color 180ms var(--arrive);
+}
+
+.top-chart a:hover {
+	background: var(--tile);
+}
+
+.top-chart b {
+	width: 24px;
+	font-size: 20px;
+	font-weight: 600;
+	color: var(--text-2);
+	text-align: center;
+}
+
+.top-chart li:nth-child(-n + 3) b {
+	color: var(--accent-hi);
+}
+
+.top-chart a:hover .app-icon {
+	transform: scale(1.06) rotate(-4deg);
+}
+
+.top-chart .app-icon {
+	transition: transform 300ms var(--spring);
+}
+
+.top-chart-text {
+	display: grid;
+	min-width: 0;
+	font-size: 13px;
+	color: var(--text-2);
+}
+
+.top-chart-text strong {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text);
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.top-chart-stats {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.top-chart-stats .icon + .icon,
+.top-chart-stats .icon:nth-of-type(2) {
+	margin-left: 8px;
+}
+
+@media (max-width: 980px) {
+	.top-chart {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: none;
+		grid-auto-flow: row;
+	}
+}
+
+@media (max-width: 620px) {
+	.top-chart {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.rail {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(260px, calc((100% - 3 * 16px) / 4));
+	gap: 16px;
+	padding: 10px 4px 24px;
+	margin: -10px -4px -24px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+	display: none;
+}
+
+.rail > * {
+	scroll-snap-align: start;
+}
+
+@media (max-width: 860px) {
+	.rail-tools .round {
+		display: none;
+	}
+}
+
+.store-head {
+	--hue: 15;
+	display: grid;
+	gap: 18px;
+	padding: 28px;
+	border-radius: 28px;
+	background: radial-gradient(100% 160% at 0% 0%, oklch(36% 0.1 var(--hue) / 0.9), transparent 70%), var(--tile);
+	animation: stage-in 600ms var(--arrive) both;
+}
+
+.store-head h1 {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: clamp(2rem, 3.6vw, 3rem);
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+}
+
+.back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	justify-self: start;
+	color: var(--text-2);
+	font-size: 15px;
+	text-decoration: none;
+}
+
+.back-link:hover {
+	color: var(--text);
+}
+
+.store-head .chip .icon {
+	opacity: 0.8;
+}
+
+.store .shelf {
+	margin-top: 56px;
+}
+
+.maker {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 24px;
+	margin-top: 72px;
+	padding: 32px;
+	border-radius: 28px;
+	background: radial-gradient(80% 200% at 100% 50%, color-mix(in oklab, var(--accent) 60%, transparent), transparent 70%), var(--tile);
+}
+
+.maker h2 {
+	font-size: 26px;
+	letter-spacing: -0.02em;
+}
+
+.maker p {
+	margin-top: 6px;
+	color: var(--text-2);
+}
+
+.maker-glyph {
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 20px;
+	background: var(--accent);
+	color: var(--on-accent);
+	animation: float 4s ease-in-out infinite;
+}
+
+@media (max-width: 700px) {
+	.maker {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+	}
+}
+
