@@ -31,4 +31,4 @@ The log shows the addresses and a setup code. Continue with step 2 of [Start Das
 
 The service runs as the `dashhub` user with its data in `/var/lib/dashhub`, restarts after a crash and stops cleanly on shutdown.
 
-To update it later, see [Update the server](update.md#without-docker). If you installed it before the folders of the repository moved, run `sudo python3 tools/migrate.py --apply` once after the update: see [Move to the new folders](migrate-folders.md).
+To update it later, see [Update the server](update.md#without-docker). If you installed it before the folders of the repository moved, the first update needs one more step, which the install script can do: see [Move to the new folders](migrate-folders.md#server-with-systemd).

@@ -6,6 +6,8 @@
 #
 # Run it as yourself, not with sudo: it asks for sudo itself when a package or the udev rule needs it.
 # Running it again updates DashHub or repairs it. Your settings and pages are kept.
+# From DashHub 0.5.6 or older, it shows what the update will do and asks before doing it. On Linux it does the same for a
+# DashHub Server that systemd runs from a checkout (docs/server/migrate-folders.md).
 #
 # Options:
 #   --yes                    answer every question with its default (unattended)
@@ -23,6 +25,7 @@ dashhub_install() {
 
   local repo="${DASHHUB_REPO:-alexistb2904/DashHub}"
   local app_id="com.dashhub.desktop"
+  local last_old_version="0.5.6"   # the folders of the repository moved after it
   local yes=0 version="" dry=0 start=1 uninstall=0 purge=0 format=""
   local os="" arch="" tty_ok=0 tmp="" sums="" sums_from="" ver="" base=""
   local c_step="" c_ok="" c_warn="" c_err="" c_off=""
@@ -79,7 +82,7 @@ EOF
   }
 
   # ---- downloads and checksums ------------------------------------------------------------------------------------
-  download() { # download url file
+  download() {
     if have curl; then
       local progress=(-sS)
       if [ -t 2 ]; then progress=(--progress-bar); fi
@@ -90,7 +93,7 @@ EOF
     fi
   }
 
-  download_text() { # download_text url -> stdout
+  download_text() {
     if have curl; then
       curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --retry-delay 2 --connect-timeout 20 \
         -A dashhub-install -H 'Accept: application/vnd.github+json' "$1"
@@ -150,7 +153,7 @@ EOF
     sums_from="GitHub's file digests"
   }
 
-  listed() { # listed name -> is this file in the release?
+  listed() {
     awk -v n="$1" '{ f = $2; sub(/^\*/, "", f); if (f == n) { found = 1; exit } } END { exit !found }' "$sums"
   }
 
@@ -165,7 +168,7 @@ EOF
     return 1
   }
 
-  fetch_verified() { # fetch_verified name -> downloads the release file into $tmp and checks it against $sums
+  fetch_verified() {
     local name="$1" expected actual
     expected="$(awk -v n="$name" '{ f = $2; sub(/^\*/, "", f); if (f == n) { print tolower($1); exit } }' "$sums")"
     [ -n "$expected" ] || die "$name is not listed in the release checksums, so it cannot be verified."
@@ -192,7 +195,7 @@ EOF
   }
 
   # ---- agent hooks and data -----------------------------------------------------------------------------------------
-  data_dirs() { # the folders that hold settings, pages, caches and web data (see apps/server/dashhub/core/paths.py)
+  data_dirs() { # see apps/server/dashhub/core/paths.py
     if [ "$os" = macos ]; then
       printf '%s\n' "$HOME/Library/Application Support/$app_id" "$HOME/Library/Caches/$app_id" \
         "$HOME/Library/WebKit/$app_id" "$HOME/Library/HTTPStorages/$app_id" "$HOME/Library/Logs/$app_id" \
@@ -205,7 +208,7 @@ EOF
 
   main_data_dir() { data_dirs | head -n1; }
 
-  hook_files() { # agent settings files that mention DashHub (see plugins/agents/install.py)
+  hook_files() { # see plugins/agents/install.py
     local f
     for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "${CODEX_HOME:-$HOME/.codex}/hooks.json" \
       "$HOME/.copilot/hooks/dashhub.json" "$HOME/.gemini/settings.json" "$HOME/.cursor/hooks.json" \
@@ -279,6 +282,7 @@ EOF
       done
     fi
     if [ -z "$installed_format" ] && [ -n "$installed_appimage" ]; then installed_format=appimage; fi
+    if [ "$installed_format" = appimage ] || { [ -z "$installed_format" ] && [ -d "$source_lib" ]; }; then installed_ver="$(seen_version)"; fi
   }
 
   linux_pm() { # the distribution's own package manager: Fedora and Arch can have apt installed next to theirs
@@ -314,14 +318,14 @@ EOF
     pkill -u "$(id -u)" -x dashhub-server 2>/dev/null || true
   }
 
-  has_lib() { # has_lib libfuse.so.2
+  has_lib() {
     local libs
     libs="$({ ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null)" || true
     case "$libs" in *"$1"*) return 0 ;; esac
     ls /usr/lib/"$1"* /usr/lib64/"$1"* /usr/lib/*-linux-gnu/"$1"* /lib/*-linux-gnu/"$1"* >/dev/null 2>&1
   }
 
-  pkg_install() { # pkg_install pm package
+  pkg_install() {
     case "$1" in
       apt-get)
         quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$2" </dev/null && return 0
@@ -473,7 +477,7 @@ EOF
     elif ! have nowplaying-cli; then offer_extra nowplaying-cli 'shows what any app plays, not only Music and Spotify'; fi
   }
 
-  quietly() { # quietly command... -> runs it with its output in a log, shown only when it fails
+  quietly() {
     if "$@" >"$tmp/command.log" 2>&1; then return 0; fi
     tail -n 25 "$tmp/command.log" | while IFS= read -r line; do info "  $line"; done
     return 1
@@ -484,7 +488,16 @@ EOF
   }
 
   version_lt() { # version_lt a b -> 0 when a is older than b
-    [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$1" ]
+    [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | head -n1)" = "$1" ]
+  }
+
+  is_old() { # is_old version -> 0 for a version with the old folders; unknown is not old
+    [[ ${1%%-*} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && ! version_lt "$last_old_version" "${1%%-*}"
+  }
+
+  seen_version() { # the last version DashHub ran as: the AppImage and the copy built from source do not say theirs
+    grep -o '"seen_version"[[:space:]]*:[[:space:]]*"[^"]*"' "$(main_data_dir)/settings.json" 2>/dev/null \
+      | head -n1 | sed 's/.*"\([^"]*\)"$/\1/' || true
   }
 
   remove_source_install() { # what tools/local-install/install-linux.sh put in ~/.local
@@ -495,7 +508,7 @@ EOF
     info "Removed the copy built from source ($source_lib)."
   }
 
-  write_desktop_entry() { # write_desktop_entry appimage-path
+  write_desktop_entry() {
     local exec_path="$1"
     mkdir -p "$(dirname "$desktop_file")" "$(dirname "$icon_file")"
     if ! download_source apps/desktop/src-tauri/icons/128x128.png desktop/src-tauri/icons/128x128.png >"$tmp/dashhub.png" || [ ! -s "$tmp/dashhub.png" ]; then
@@ -522,7 +535,142 @@ EOF
     ok "Menu entry: $desktop_file"
   }
 
-  fetch_linux() { # downloads the $fmt of the release: its name goes in $asset
+  # ---- DashHub Server, run by systemd from a checkout -----------------------------------------------------------------
+  local server_unit=dashhub-server.service server_found=0 server_root="" server_file="" server_python="" server_uid=""
+  local server_tag="" server_before="" server_active=0
+  local server_guide="https://github.com/$repo/blob/main/docs/server/migrate-folders.md#server-with-systemd"
+
+  as_owner() { # as the owner of the checkout, from / because that account may not be able to read the current folder
+    local run=(env "PATH=$PATH" GIT_TERMINAL_PROMPT=0 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true)
+    if [ "$server_uid" != "$(id -u)" ]; then run=(sudo -H -u "#$server_uid" "${run[@]}"); fi
+    (cd / && "${run[@]}" "$@" </dev/null)
+  }
+
+  server_git() { as_owner git -C "$server_root" "$@"; }
+
+  server_property() { systemctl show -p "$1" "$server_unit" 2>/dev/null | sed -n "s/^$1=//p"; }
+
+  detect_server() { # sets $server_root when the server still runs from the old folders of a git checkout
+    local folder
+    have systemctl || return 0
+    folder="$(server_property WorkingDirectory)" || folder=""
+    [ -n "$folder" ] || return 0
+    server_found=1
+    case "$folder" in */server) ;; *) return 0 ;; esac
+    if [ -e "${folder%/server}/.git" ] && [ -f "$folder/dashhub/__main__.py" ]; then server_root="${folder%/server}"; return 0; fi
+    case "$folder" in */apps/server) return 0 ;; esac
+    caution "DashHub Server runs from $folder, which is not a git checkout this installer can update. See $server_guide"
+  }
+
+  preview_server() { # sets $server_tag when the server can be updated, and says why when it cannot
+    local tags tag preview
+    step 'Checking DashHub Server'
+    info "It runs from $server_root, with the folders of DashHub Server 0.1.16 and older."
+    need_sudo 'Updating DashHub Server' optional || return 0
+    server_uid="$(stat -c %u "$server_root")"
+    server_file="$(server_property FragmentPath)"
+    server_python="$(server_property ExecStart | sed -n 's/^{ path=\(.*\) ; argv\[\]=.*/\1/p')"
+    if systemctl is-active --quiet "$server_unit"; then server_active=1; fi
+    mkdir -m 700 "$tmp/units"
+    if [ -L "$server_file" ] || [[ $server_file == "$server_root"/* ]] || [[ ${server_python##*/} != python* ]] || ! cp -R "$server_file"* "$tmp/units/"; then
+      caution "Its unit is not the documented one, so it has to be updated by hand: $server_guide"
+      return 0
+    fi
+    if ! as_owner corepack --version >/dev/null 2>&1; then
+      caution "Its pages are built with Node 22 and corepack, which were not found, so the server stays as it is."
+      return 0
+    fi
+    if ! quietly server_git fetch --tags; then caution 'Its new versions could not be fetched, so the server stays as it is.'; return 0; fi
+    tags="$(server_git tag -l 'server-v*' --sort=-v:refname | grep -E '^server-v[0-9]+\.[0-9]+\.[0-9]+$')" || tags=""
+    tag="${tags%%$'\n'*}"
+    if [ -z "$tag" ] || ! server_git cat-file -e "$tag:apps/server/dashhub" 2>/dev/null; then
+      info "No release of the server has the new folders yet${tag:+ (the newest is $tag)}, so it stays as it is."
+      return 0
+    fi
+    server_git update-index -q --refresh >/dev/null 2>&1 || true
+    quietly server_git read-tree -m -u -n HEAD "$tag" \
+      || die "$tag would overwrite the files above, which were changed in $server_root. Put your changes elsewhere, or undo them with git, then run this again. Nothing was changed."
+    server_before="$(server_git symbolic-ref -q --short HEAD || server_git rev-parse HEAD)"
+
+    chmod 755 "$tmp"
+    preview=""
+    if ! server_git show "$tag:tools/migrate.py" >"$tmp/migrate.py" || ! chmod 644 "$tmp/migrate.py" \
+      || ! preview="$(as_owner "$server_python" "$tmp/migrate.py" --root "$server_root" --unit "$server_file" --to "$tag" 2>&1)"; then
+      info "$preview"
+      caution "The change could not be worked out, so the server stays as it is. By hand: $server_guide"
+      return 0
+    fi
+    info "Would check out $tag in $server_root, now at $(server_git describe --tags --always --match 'server-v*')."
+    info 'Would install its Python packages and build its pages.'
+    printf '%s\n' "$preview" | while IFS= read -r line; do info "  $line"; done
+    if [ "$server_active" = 1 ]; then info 'Would restart the service. Its data stays. If a step fails, the version it has now is put back.'; fi
+    server_tag="$tag"
+  }
+
+  put_units() { # put_units folder -> a plain cp keeps the owner and the mode of the file it writes over
+    local file target
+    target="$(dirname "$server_file")"
+    while IFS= read -r file; do
+      cmp -s "$1/$file" "$target/$file" || sudo cp "$1/$file" "$target/$file" </dev/null || return 1
+    done < <(cd "$1" && find . -type f)
+  }
+
+  restart_server() {
+    local pid
+    sudo systemctl daemon-reload </dev/null || return 1
+    if [ "$server_active" = 0 ]; then info 'The service was stopped: it stays stopped.'; return 0; fi
+    sudo systemctl restart "$server_unit" </dev/null || return 1
+    # systemd starts a server that crashes again and again, active each time: only the same process proves that it runs
+    pid="$(server_property MainPID)"
+    sleep 15
+    if systemctl is-active --quiet "$server_unit" && [ "$pid" = "$(server_property MainPID)" ]; then return 0; fi
+    sudo journalctl -u "$server_unit" -n 15 --no-pager </dev/null 2>/dev/null | while IFS= read -r line; do info "  $line"; done
+    return 1
+  }
+
+  install_server_packages() { quietly as_owner "$server_python" -m pip install --disable-pip-version-check -r "$server_root/$1/requirements.txt"; }
+
+  update_server() {
+    info "Checking out $server_tag ..."
+    quietly server_git checkout -q --detach "$server_tag" || return 1
+    info 'Installing its Python packages ...'
+    install_server_packages apps/server || return 1
+    info 'Building its pages, which can take a few minutes ...'
+    # shellcheck disable=SC2016 # $1 is for the inner shell
+    quietly as_owner sh -c 'cd "$1" && corepack pnpm install --frozen-lockfile && corepack pnpm build' sh "$server_root/apps/ui" || return 1
+    info 'Changing the unit and restarting the service ...'
+    # on a copy, so that root runs no code of the checkout
+    cp -R "$tmp/units" "$tmp/units.before" || return 1
+    quietly "$(command -v python3 || printf '%s' "$server_python")" "$tmp/migrate.py" --root "$server_root" \
+      --unit "$tmp/units/${server_file##*/}" --only service --apply || return 1
+    put_units "$tmp/units" || return 1
+    restart_server
+  }
+
+  restore_server() {
+    quietly server_git checkout -q "$server_before" || return 1
+    as_owner rm -rf "$server_root/apps/ui/node_modules" "$server_root/apps/ui/dist" || true
+    install_server_packages server || caution 'Its Python packages could not be put back.'
+    if [ -d "$tmp/units.before" ]; then put_units "$tmp/units.before" || return 1; fi
+    restart_server
+  }
+
+  migrate_server() {
+    step "Updating DashHub Server to $server_tag"
+    # Ctrl+C or a closed terminal ends the command that runs, which then counts as a failure: the old version comes back
+    trap ':' INT TERM HUP
+    if ! update_server; then
+      caution 'That failed. Putting the previous version back ...'
+      if restore_server; then die "DashHub Server could not be updated (see above). Its previous version is back."; fi
+      die "DashHub Server could not be updated, and its previous version could not be put back. In $server_root, run git checkout $server_before, then see $server_guide"
+    fi
+    trap - INT TERM HUP
+    quietly as_owner "$server_python" "$tmp/migrate.py" --root "$server_root" --only files --apply \
+      || caution "The local files of the old folders were not moved. See $server_guide"
+    ok "DashHub Server is at $server_tag"
+  }
+
+  fetch_linux() { # sets $asset
     step "Downloading DashHub $ver ($fmt)"
     case "$fmt" in
       deb) asset="$(pick_asset "DashHub_${ver}_amd64.deb" 'DashHub_*_amd64.deb')" || die "release $ver has no .deb. Try --format appimage." ;;
@@ -530,7 +678,23 @@ EOF
       appimage) asset="$(pick_asset "DashHub_${ver}_amd64.AppImage" 'DashHub_*_amd64.AppImage')" || die "release $ver has no AppImage." ;;
     esac
     fetch_verified "$asset"
-    if [ "$fmt" = appimage ]; then check_fuse "$pm"; check_egl "$pm"; fi
+  }
+
+  preview_linux() { # preview_linux title -> what an install would do, for --dry-run and before an update from an old version
+    local dry=1
+    if [ "$fmt" = appimage ]; then check_fuse "$pm"; check_egl "$pm"; offer_udev; fi
+    offer_tools_linux "$pm"
+    step "$1"
+    [ -z "$switching" ] || info "Would remove the $switching install of DashHub (settings stay)."
+    info 'Would close DashHub if it is running.'
+    case "$fmt" in
+      deb) info "Would run: sudo apt-get install ./$asset" ;;
+      rpm) info "Would install $asset with sudo (${pm:-rpm})" ;;
+      appimage)
+        info "Would install $appimage, link it as $bin_link and add a menu entry."
+        [ ! -d "$source_lib" ] || info "Would remove the copy built from source ($source_lib)." ;;
+    esac
+    [ "$start" = 0 ] || info 'Would start DashHub.'
   }
 
   install_deb() {
@@ -563,6 +727,28 @@ EOF
 
   install_linux() {
     step 'Checking this computer'
+    linux_detect
+    detect_server
+    if [ "$server_found" = 1 ] && [ -z "$installed_format$format$version" ] && [ ! -d "$source_lib" ]; then
+      ok 'DashHub Server is here, without the desktop app'
+      if [ -n "$server_root" ]; then preview_server; fi
+      if [ "$dry" = 1 ]; then
+        step 'Dry run finished'
+        info 'Would then ask whether to install the desktop app too (no by default).'
+        info 'Nothing was changed.'
+        return 0
+      fi
+      if [ -n "$server_tag" ]; then
+        if ! ask 'Do it now?' y; then info 'Nothing was changed.'; return 0; fi
+        migrate_server
+      fi
+      server_root="" server_tag=""
+      case "$(uname -m)" in x86_64|amd64) ;; *) return 0 ;; esac
+      if ! ask 'Install the DashHub desktop app on this computer too?' n; then
+        info 'To install it later, run this again and answer yes, or add --format deb, rpm or appimage.'
+        return 0
+      fi
+    fi
     case "$(uname -m)" in
       x86_64|amd64) arch=x64 ;;
       aarch64|arm64) die "DashHub has no Linux build for ARM (aarch64) yet; only x86_64 is released. See https://github.com/$repo/blob/main/docs/development/building-desktop.md to build it yourself." ;;
@@ -579,11 +765,10 @@ EOF
     fi
     if [ -e /etc/NIXOS ]; then die "NixOS does not run other distributions' programs as they are. Download the AppImage from https://github.com/$repo/releases and start it with appimage-run."; fi
     pm="$(linux_pm)"
-    linux_detect
     ok "Linux $(uname -r), x86_64${pm:+, package manager: $pm}"
     case "$installed_format" in
       deb|rpm) ok "DashHub ${installed_ver:+$installed_ver }is installed ($installed_format package $installed_pkg)" ;;
-      appimage) ok "DashHub is installed (AppImage: $installed_appimage)" ;;
+      appimage) ok "DashHub ${installed_ver:+$installed_ver }is installed (AppImage: $installed_appimage)" ;;
     esac
     if [ -d "$source_lib" ]; then info "Found a copy built from source in $source_lib."; fi
 
@@ -609,26 +794,21 @@ EOF
     local asset
     fetch_linux
 
-    if [ "$dry" = 1 ]; then
-      if [ "$fmt" = appimage ]; then offer_udev; fi
-      offer_tools_linux "$pm"
-      step 'Dry run finished'
-      [ -z "$switching" ] || info "Would remove the $switching install of DashHub (settings stay)."
-      info 'Would close DashHub if it is running.'
-      case "$fmt" in
-        deb) info "Would run: sudo apt-get install ./$asset" ;;
-        rpm) info "Would install $asset with sudo (${pm:-rpm})" ;;
-        appimage) info "Would install $appimage, link it as $bin_link and add a menu entry." ;;
-      esac
-      [ "$start" = 0 ] || info 'Would start DashHub.'
-      info 'Nothing was changed.'
-      return 0
+    if [ -n "$server_root" ]; then preview_server; fi
+    local previewed=0
+    if [ "$dry" = 1 ]; then preview_linux 'Dry run finished'; info 'Nothing was changed.'; return 0; fi
+    if [ -n "$server_tag" ] || { is_old "$installed_ver" && ! is_old "$ver"; }; then
+      preview_linux "Preview of the update${installed_ver:+ from DashHub $installed_ver} to $ver"
+      if ! ask 'Do it now?' y; then info 'Nothing was changed.'; return 0; fi
+      previewed=1
     fi
+    if [ -n "$server_tag" ]; then migrate_server; fi
 
-    if [ -n "$switching" ]; then
+    if [ -n "$switching" ] && [ "$previewed" = 0 ]; then
       caution "DashHub is installed as $switching; two copies would fight over the same settings and port."
       ask "Remove the $switching install first (settings stay)?" y || die "two installs of DashHub would conflict. Run again without --format to update the $switching install."
     fi
+    if [ "$fmt" = appimage ]; then check_fuse "$pm"; check_egl "$pm"; fi
 
     step "Installing DashHub $ver"
     stop_app_linux
@@ -644,6 +824,7 @@ EOF
           ask 'Install the AppImage instead?' y || die "$asset could not be installed (see the messages above)."
           fmt=appimage
           fetch_linux
+          check_fuse "$pm"; check_egl "$pm"
         fi ;;
     esac
     case "$fmt" in
@@ -672,7 +853,7 @@ EOF
     good_to_know
   }
 
-  wait_for_server() { # wait_for_server -> 0 when the DashHub server answers on this computer
+  wait_for_server() {
     local settings port i=0
     settings="$(main_data_dir)/settings.json"
     while [ "$i" -lt 60 ]; do
@@ -704,7 +885,7 @@ EOF
     report_start
   }
 
-  remove_linux_package() { # remove_linux_package deb|rpm
+  remove_linux_package() {
     need_sudo "Removing the DashHub package ($installed_pkg)"
     if [ "$1" = deb ]; then
       quietly sudo env DEBIAN_FRONTEND=noninteractive apt-get remove -y -q "$installed_pkg" </dev/null \
@@ -778,7 +959,7 @@ EOF
     if [ -d "$HOME/Applications/DashHub.app" ]; then printf '%s' "$HOME/Applications/DashHub.app"; return; fi
   }
 
-  mac_version_of() { # mac_version_of app -> CFBundleShortVersionString
+  mac_version_of() {
     /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist" 2>/dev/null || true
   }
 
@@ -793,6 +974,15 @@ EOF
     pkill -u "$me" -f 'DashHub\.app/Contents/MacOS/' 2>/dev/null || true
     sleep 1
     pkill -u "$me" -f 'DashHub\.app/Contents/Resources/server/dashhub-server' 2>/dev/null || true
+  }
+
+  preview_macos() {
+    local dry=1
+    step "$1"
+    info 'Would quit DashHub if it is running.'
+    offer_tools_macos
+    info "Would install DashHub $ver as $dest${mac_app:+ (replacing the current one; settings stay)}."
+    [ "$start" = 0 ] || info 'Would start DashHub.'
   }
 
   install_macos() {
@@ -841,14 +1031,10 @@ EOF
     if codesign --verify --deep --strict "$src" >/dev/null 2>&1; then ok 'Its code signature is intact'
     else caution 'codesign could not verify the app'"'"'s signature; macOS may refuse to open it.'; fi
 
-    if [ "$dry" = 1 ]; then
-      step 'Dry run finished'
-      info 'Would quit DashHub if it is running.'
-      offer_tools_macos
-      info "Would install DashHub $ver as $dest${mac_app:+ (replacing the current one; settings stay)}."
-      [ "$start" = 0 ] || info 'Would start DashHub.'
-      info 'Nothing was changed.'
-      return 0
+    if [ "$dry" = 1 ]; then preview_macos 'Dry run finished'; info 'Nothing was changed.'; return 0; fi
+    if is_old "$installed_ver" && ! is_old "$ver"; then
+      preview_macos "Preview of the update from DashHub $installed_ver to $ver"
+      if ! ask 'Do it now?' y; then info 'Nothing was changed.'; return 0; fi
     fi
 
     step "Installing to $dest"

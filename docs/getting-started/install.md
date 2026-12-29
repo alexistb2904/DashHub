@@ -30,6 +30,8 @@ DashHub downloads new versions by itself. Click **Restart to update** in **Setti
 
 You can also run the install command again: it updates or repairs DashHub. If DashHub is running, the script closes it, installs over it and starts it again. Your settings and pages stay.
 
+From DashHub 0.5.6 or older, the script first shows what it will do, then asks once before it does it. On Linux, it also finds a [DashHub Server that runs with systemd](../server/migrate-folders.md#with-the-installer) from the old folders and updates it at the same time.
+
 ## Download an installer yourself
 
 Get the latest installer from the [Releases page](https://github.com/alexistb2904/DashHub/releases/latest):
@@ -62,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/alexistb2904/DashHub/main/install.s
 | --- | --- | --- |
 | `--version 0.3.6` | `-Version 0.3.6` | Installs that release instead of the latest |
 | `--yes` | `-Yes` | Takes the default answer to every question |
-| `--dry-run` | `-DryRun` | Downloads and checks everything, changes nothing |
+| `--dry-run` | `-DryRun` | Downloads and checks everything, shows what would change, changes nothing |
 | `--no-start` | `-NoStart` | Doesn't start DashHub at the end |
 | `--format deb`, `rpm` or `appimage` |  | Linux only: the package to install. By default the script keeps the one already installed |
 | `--uninstall` | `-Uninstall` | Removes DashHub and its start-at-login entry |

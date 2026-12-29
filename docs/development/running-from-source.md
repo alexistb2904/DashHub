@@ -21,7 +21,7 @@ It creates the Python environment in `apps/server/.venv`, installs what is missi
 - a change in the Python code of `apps/server/dashhub` or `plugins` restarts the server
 - Ctrl+C stops both
 
-If your checkout is older than the `apps/` folder, run `python tools/migrate.py --apply` once after `git pull`. [Move to the new folders](../server/migrate-folders.md#source-checkout) explains it.
+If your checkout is older than the `apps/` folder, the first start after `git pull` offers to move your local files to the new folders. [Move to the new folders](../server/migrate-folders.md#source-checkout) explains it.
 
 ## Step by step
 

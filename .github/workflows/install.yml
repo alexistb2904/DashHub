@@ -1,13 +1,14 @@
 # Runs the one-line installers (install.sh, install.ps1, uninstall.sh, uninstall.ps1) for real against the latest published release:
 # download, checksum, install, start, a second run that updates a running DashHub, then an uninstall with --purge.
+# Then the update from the old folders: 0.5.5 to 0.5.6 with 0.5.5 as the last old version, and a DashHub Server 0.1.16 under systemd.
 name: install
 
 on:
     pull_request:
-        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, .github/workflows/install.yml]
+        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, tools/migrate.py, deploy/linux/dashhub-server.service, .github/workflows/install.yml]
     push:
         branches: [main]
-        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, .github/workflows/install.yml]
+        paths: [install.sh, install.ps1, uninstall.sh, uninstall.ps1, tools/migrate.py, deploy/linux/dashhub-server.service, .github/workflows/install.yml]
     schedule:
         - cron: "23 5 * * 1" # weekly: the latest release against current runner images and distribution packages
     workflow_dispatch:
@@ -76,6 +77,26 @@ jobs:
                   test ! -e ~/.local/bin/dashhub
                   test ! -e ~/.local/share/com.dashhub.desktop
                   test ! -e ~/.config/autostart/DashHub.desktop
+            - name: From an old version, a preview and one question come first
+              shell: bash
+              run: |
+                  bash install.sh --yes --no-start --version 0.5.5 --format ${{ matrix.format }}
+                  if [ "${{ matrix.format }}" = appimage ]; then
+                      mkdir -p ~/.local/share/com.dashhub.desktop
+                      echo '{"seen_version": "0.5.5"}' > ~/.local/share/com.dashhub.desktop/settings.json
+                  fi
+                  installed() { if [ "${{ matrix.format }}" = deb ]; then dpkg -s "$(dpkg -S /usr/bin/dashhub | cut -d: -f1)" | grep '^Version:'; else sha256sum ~/.local/share/DashHub/DashHub.AppImage; fi; }
+                  before=$(installed)
+                  sed 's/last_old_version="0.5.6"/last_old_version="0.5.5"/' install.sh > "$RUNNER_TEMP/install.sh"
+                  if cmp -s install.sh "$RUNNER_TEMP/install.sh"; then echo "the last old version was not replaced"; exit 1; fi
+                  printf 'n\n' | script -qec "bash '$RUNNER_TEMP/install.sh' --no-start --version 0.5.6" /dev/null | tee declined.log
+                  grep 'Nothing was changed' declined.log
+                  [ "$(installed)" = "$before" ]
+                  bash "$RUNNER_TEMP/install.sh" --yes --no-start --version 0.5.6 | tee update.log
+                  grep 'Preview of the update from DashHub 0.5.5 to 0.5.6' update.log
+                  grep 'Would close DashHub' update.log
+                  grep 'DashHub 0.5.6 installed' update.log
+                  [ "$(installed)" != "$before" ]
             - name: Why the app did not answer
               if: failure()
               run: |
@@ -121,6 +142,95 @@ jobs:
                   fi
                   for tool in pactl xdg-open zenity ping; do command -v "$tool"; done
 
+    server:
+        name: install.sh (DashHub Server 0.1.16 with systemd)
+        needs: lint
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+            - name: DashHub Server 0.1.16, as its guide installs it, and a newer release that does not build
+              run: |
+                  sudo apt-get update -q
+                  sudo apt-get install -y -q python3-venv python3-dev gcc
+                  good=$(git rev-parse HEAD)
+                  echo "good=$good" >> "$GITHUB_ENV"
+                  git clone -q . "$RUNNER_TEMP/broken"
+                  cd "$RUNNER_TEMP/broken"
+                  sed -i 's/"build": "[^"]*"/"build": "exit 3"/' apps/ui/package.json
+                  git -c user.name=ci -c user.email=ci@localhost commit -qam "a build that fails"
+                  git tag server-v999.0.0
+                  sudo git clone -q --bare . /opt/origin.git
+
+                  sudo useradd --system --home /var/lib/dashhub dashhub
+                  sudo git clone -q /opt/origin.git /opt/dashhub
+                  cd /opt/dashhub
+                  sudo git checkout -q server-v0.1.16
+                  sudo python3 -m venv .venv
+                  sudo .venv/bin/pip install -q -r server/requirements.txt
+                  (cd web && sudo env "PATH=$PATH" corepack pnpm install --frozen-lockfile && sudo env "PATH=$PATH" corepack pnpm build)
+                  sudo cp packaging/linux/dashhub-server.service /etc/systemd/system/
+                  sudo systemctl daemon-reload
+                  sudo systemctl enable --now dashhub-server
+
+                  cat > "$RUNNER_TEMP/check.sh" <<'EOF'
+                  # check.sh folder-of-the-service commit: it answers, from there, with the same data
+                  set -euo pipefail
+                  systemctl show -p WorkingDirectory dashhub-server | grep -x "WorkingDirectory=/opt/dashhub/$1"
+                  for _ in $(seq 1 60); do curl -fs http://127.0.0.1:8770/healthz && curl -fsko /dev/null https://127.0.0.1:8771/login && break; sleep 1; done
+                  systemctl is-active dashhub-server
+                  [ "$(sudo git -C /opt/dashhub rev-parse HEAD)" = "$2" ]
+                  sudo test "$(sudo readlink "/proc/$(systemctl show -p MainPID --value dashhub-server)/cwd")" = "/opt/dashhub/$1"
+                  curl -fsk https://127.0.0.1:8771/link/ca > ca.now
+                  [ -e ca.first ] || cp ca.now ca.first
+                  cmp ca.first ca.now
+                  sudo grep -x mine /var/lib/dashhub/marker
+                  EOF
+                  echo mine | sudo tee /var/lib/dashhub/marker
+                  cd "$GITHUB_WORKSPACE"
+                  bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
+            - name: The dry run and a no change nothing
+              run: |
+                  bash install.sh --dry-run | tee dry.log
+                  grep '+ WorkingDirectory=/opt/dashhub/apps/server' dry.log
+                  printf 'n\n' | script -qec 'bash install.sh' /dev/null | tee declined.log
+                  grep 'Nothing was changed' declined.log
+                  test ! -e /etc/systemd/system/dashhub-server.service.bak
+                  bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
+            - name: A build that fails puts the old server back
+              run: |
+                  if bash install.sh > failed.log 2>&1; then cat failed.log; exit 1; fi
+                  cat failed.log
+                  grep 'Its previous version is back' failed.log
+                  bash "$RUNNER_TEMP/check.sh" server "$(git rev-parse 'server-v0.1.16^{commit}')"
+            - name: The update
+              run: |
+                  sudo git -C /opt/origin.git tag server-v999.0.1 "$good"
+                  cat install.sh | bash | tee update.log
+                  grep 'DashHub Server is at server-v999.0.1' update.log
+                  bash "$RUNNER_TEMP/check.sh" apps/server "$good"
+                  grep -x 'WorkingDirectory=/opt/dashhub/server' /etc/systemd/system/dashhub-server.service.bak
+                  test ! -e /usr/bin/dashhub
+            - name: A second run offers nothing
+              run: |
+                  bash install.sh | tee second.log
+                  if grep -E 'Do it now|Checking DashHub Server' second.log; then exit 1; fi
+                  test ! -e /usr/bin/dashhub
+                  bash "$RUNNER_TEMP/check.sh" apps/server "$good"
+            - name: Why the server did not answer
+              if: failure()
+              run: |
+                  systemctl status dashhub-server --no-pager || true
+                  sudo journalctl -u dashhub-server -n 100 --no-pager || true
+
     macos:
         name: install.sh (${{ matrix.os }})
         needs: lint
@@ -153,6 +263,14 @@ jobs:
                   test ! -e /Applications/DashHub.app
                   test ! -e ~/Library/LaunchAgents/DashHub.plist
                   test ! -e "$HOME/Library/Application Support/com.dashhub.desktop"
+            - name: From an old version, a preview comes first
+              shell: bash
+              run: |
+                  bash install.sh --yes --no-start --version 0.5.5
+                  sed 's/last_old_version="0.5.6"/last_old_version="0.5.5"/' install.sh > "$RUNNER_TEMP/install.sh"
+                  bash "$RUNNER_TEMP/install.sh" --yes --no-start --version 0.5.6 | tee update.log
+                  grep 'Preview of the update from DashHub 0.5.5 to 0.5.6' update.log
+                  /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/DashHub.app/Contents/Info.plist | grep -x 0.5.6
             - name: Stop the app
               if: always()
               run: pkill -f 'DashHub.app/Contents/MacOS/' || true
@@ -191,6 +309,17 @@ jobs:
                   if (Get-Process dashhub -ErrorAction SilentlyContinue) { throw 'DashHub still runs' }
                   if (Test-Path "$env:LOCALAPPDATA\DashHub\dashhub.exe") { throw 'dashhub.exe is still installed' }
                   if (Test-Path "$env:APPDATA\com.dashhub.desktop") { throw 'the data folder is still there' }
+            - name: From an old version, a preview comes first
+              shell: powershell
+              run: |
+                  $script = Get-Content -Raw .\install.ps1
+                  & ([scriptblock]::Create($script)) -Yes -NoStart -Version 0.5.5
+                  $script = $script.Replace("LastOldVersion = '0.5.6'", "LastOldVersion = '0.5.5'")
+                  $log = & ([scriptblock]::Create($script)) -Yes -NoStart -Version 0.5.6 6>&1 | Out-String
+                  $log
+                  if ($log -notmatch 'Preview of the update from DashHub 0\.5\.5 to 0\.5\.6') { throw 'no preview' }
+                  $version = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DashHub').DisplayVersion
+                  if ($version -ne '0.5.6') { throw "DashHub is at $version" }
             - name: Stop the app
               if: always()
               shell: powershell
