@@ -96,6 +96,35 @@ if sys.platform == "win32":
 
 assert focus.name_of(os.getpid()) in ("python.exe", "python", "python3", "python3.11") and focus.name_of(0) == "" and focus.name_of("x") == ""
 
+if sys.platform == "linux":
+    import shutil
+    import subprocess
+    import tempfile
+    import time
+
+    import psutil
+
+    with tempfile.TemporaryDirectory() as folder:
+        long, started = "very-long-program-name-here", []
+        for name in ["with space (x) y", "sho)rt (", long, "éàüéàüéàüéàü", "line\nbreak", "exactly15-chars", "only-14-chars-"]:
+            shutil.copy("/bin/sleep", Path(folder, name))
+            started.append(subprocess.Popen([Path(folder, name), "60"]))
+        # A title the program wrote itself, one with its arguments in the same text, and one that ended and still waits to be read.
+        for args in (["another title", "60"], [f"{long} --flag 1", "60"], [Path(folder, long), "0"]):
+            started.append(subprocess.Popen(args, executable=Path(folder, long)))
+        try:
+            until = time.monotonic() + 10
+            while psutil.Process(started[-1].pid).status() != psutil.STATUS_ZOMBIE:
+                assert time.monotonic() < until
+                time.sleep(0.05)
+            found = focus.programs()
+            assert {p.pid: found[p.pid] for p in started} == {p.pid: focus.whole(psutil.Process(p.pid).name()).lower() for p in started}
+            assert found[started[2].pid] == long and found[os.getpid()] == focus.name_of(os.getpid())
+        finally:
+            for p in started:
+                p.kill()
+                p.wait()
+
 front = asyncio.run(focus.foreground(fullscreen=True))
 assert front is None or (isinstance(front, focus.Window) and front.app == front.app.lower()), front
 if front is None:

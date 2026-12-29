@@ -83,8 +83,45 @@ def name_of(pid):
         return ""
 
 
+def _linux_name(pid):
+    """What psutil calls this process. The system keeps the first 15 bytes of a name, and the command line has the rest."""
+    fd = os.open(f"/proc/{pid}/comm", os.O_RDONLY)
+    try:
+        name = os.fsdecode(os.read(fd, 64).removesuffix(b"\n"))
+    finally:
+        os.close(fd)
+    if len(name) < 15:
+        return name
+    try:
+        with open(f"/proc/{pid}/cmdline", encoding=sys.getfilesystemencoding(), errors="surrogateescape") as f:
+            line = f.read()
+    except PermissionError:
+        return name
+    end = "\0" if line.endswith("\0") else " "
+    first, *others = line.removesuffix(end).split(end)
+    if end == "\0" and not others:
+        # A program that rewrote its title: one text, with spaces.
+        first = first.split(" ")[0]
+    program = os.path.basename(first)
+    return program if program.startswith(name) else name
+
+
+def _linux_names():
+    names = {}
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            names[int(pid)] = _linux_name(pid)
+        except PermissionError:
+            names[int(pid)] = ""
+        except (FileNotFoundError, ProcessLookupError):
+            pass
+    return names
+
+
 def programs():
     """The name of every program by process id, in lower case."""
+    if sys.platform == "linux":
+        return {pid: whole(name).lower() for pid, name in _linux_names().items()}
     if sys.platform != "win32":
         return {p.pid: whole(p.info["name"]).lower() for p in psutil.process_iter(["name"])}
     from .windows import load

@@ -8,6 +8,8 @@ import time
 import psutil
 from StreamDeck.Transport.Transport import Transport, TransportError
 
+from ..platform import focus
+
 # The Elgato app as the system names its process: StreamDeck.exe on Windows, Stream Deck on macOS. On Linux, streamdeck is streamdeck-ui.
 ELGATO = {"streamdeck.exe", "stream deck", "streamdeck"}
 NAMES = {0x0060: "Stream Deck (2017)", 0x006D: "Stream Deck (2019)", 0x0080: "Stream Deck MK.2", 0x00A5: "Stream Deck MK.2 (scissor keys)",
@@ -58,10 +60,7 @@ def elgato_running():
         app = frozenset(pid for pid, name in load.programs((pids - known) | (pids & app)) if name in ELGATO)
         _programs = listed, pids, app
         return bool(app)
-    for proc in psutil.process_iter(["name"]):
-        if (proc.info.get("name") or "").lower() in ELGATO:
-            return True
-    return False
+    return not ELGATO.isdisjoint(focus.programs().values())
 
 
 def quit_elgato():

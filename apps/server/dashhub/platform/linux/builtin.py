@@ -4,7 +4,7 @@ import shlex
 
 import psutil
 
-from .. import elevate, xdg
+from .. import elevate, focus, xdg
 from ...core import i18n
 from . import pulse
 from . import input as linput
@@ -52,7 +52,7 @@ def flatpaks_running():
 
 
 def running_processes():
-    names = {whole(p.info["name"]).lower() for p in psutil.process_iter(["name"])}
+    names = set(focus.programs().values())
     if any(a["flatpak"] for a in _app_list()):
         names |= flatpaks_running()
     return names
