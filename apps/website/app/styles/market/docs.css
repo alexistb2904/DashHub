@@ -293,6 +293,21 @@
 	font-size: 15px;
 }
 
+.toc {
+	display: grid;
+	gap: 4px;
+	font-size: 15px;
+}
+
+.toc a {
+	color: var(--text-2);
+	text-decoration: none;
+}
+
+.toc a:hover {
+	color: var(--text);
+}
+
 @media (max-width: 599px) {
 	.docs-ideas > div {
 		grid-template-columns: minmax(0, 1fr);

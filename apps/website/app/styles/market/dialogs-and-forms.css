@@ -141,3 +141,12 @@ dialog.lightbox form {
 		monospace;
 }
 
+@media (max-width: 960px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.split aside {
+		position: static;
+	}
+}

@@ -425,3 +425,32 @@
 	gap: 8px;
 }
 
+@media (max-width: 960px) {
+	.ext-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ext-head.solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ext-head.solo .ext-actions {
+		grid-column: 1;
+	}
+}
+
+@media (max-width: 560px) {
+	.ext-head {
+		grid-template-columns: 1fr;
+	}
+
+	.ext-actions {
+		grid-column: 1;
+	}
+
+	.ext-key {
+		width: 64px;
+		height: 64px;
+		font-size: 30px;
+	}
+}

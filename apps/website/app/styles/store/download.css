@@ -801,25 +801,3 @@ a.pkg:hover {
 		white-space: nowrap;
 	}
 }
-
-@keyframes rise {
-	from {
-		opacity: 0;
-		transform: translateY(14px);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 1ms !important;
-		animation-iteration-count: 1 !important;
-		animation-delay: 0ms !important;
-		transition-duration: 1ms !important;
-	}
-
-	.js .reveal {
-		transform: none;
-	}
-}
