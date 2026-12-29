@@ -1,5 +1,4 @@
 import asyncio
-import ipaddress
 import time
 import zlib
 from urllib.parse import quote, urlsplit
@@ -8,6 +7,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
+from dashhub.toolkit.address import server_url
 from dashhub.api import Plugin, action, button, field, player, read_capped
 
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
@@ -24,21 +24,8 @@ class KodiError(Exception):
 
 
 def kodi_url(text):
-    text = str(text or "").strip().rstrip("/")
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return ""
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.path or parts.query or parts.fragment:
-        return ""
-    if parts.scheme == "http":
-        try:
-            ip = ipaddress.ip_address(parts.hostname)
-        except ValueError:
-            return text
-        if not (ip.is_private or ip.is_loopback or ip.is_link_local):
-            return ""
-    return text
+    url = server_url(text)
+    return "" if urlsplit(url).path else url
 
 
 def clean(text, limit=200):

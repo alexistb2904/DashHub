@@ -5,7 +5,6 @@ through the poster route, so the screens never get the server's address or the A
 """
 
 import asyncio
-import ipaddress
 import re
 import time
 from urllib.parse import quote, urlsplit
@@ -14,6 +13,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
+from dashhub.toolkit.address import server_url
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 LOCAL = {"127.0.0.1", "::1"}
@@ -37,26 +37,6 @@ class JellyfinError(Exception):
     def __init__(self, kind):
         super().__init__(kind)
         self.kind = kind
-
-
-def server_url(text):
-    """The server address as a base without a trailing slash, or "" when the API key must not be sent there."""
-    text = str(text or "").strip().rstrip("/")
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return ""
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.query or parts.fragment:
-        return ""
-    if parts.scheme == "http":
-        # over http the key can be read on the way: refuse a public address typed as a number
-        try:
-            ip = ipaddress.ip_address(parts.hostname)
-        except ValueError:
-            return text
-        if not (ip.is_private or ip.is_loopback or ip.is_link_local):
-            return ""
-    return text
 
 
 def clean_id(value):

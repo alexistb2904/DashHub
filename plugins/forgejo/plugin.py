@@ -12,6 +12,7 @@ from aiohttp import web
 
 from dashhub.stream_deck import keyart
 from dashhub.platform.xdg import open_url
+from dashhub.toolkit.address import HOME_NAMES
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 RUNNING_EVERY, SHOWN_EVERY, HIDDEN_EVERY = 30, 120, 300
@@ -23,8 +24,6 @@ MAX_BODY = 8_000_000
 MAX_REPOS, MAX_AUTO, MAX_CHECKED, MAX_ROWS, MAX_MARKS, MAX_RUNS = 12, 8, 10, 15, 12, 5
 AT_ONCE = 4  # these servers often run on a small machine
 SEEN = 1000
-# The names a home router, mDNS or Tailscale gives out: any other name with a dot can lead outside, where http is read on the way.
-HOME_NAMES = (".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain", ".fritz.box", ".ts.net")
 TOKEN = re.compile(r"[A-Za-z0-9_.-]{20,400}")
 REPO = re.compile(r"[\w-][\w.-]{0,99}/(?!\.{1,2}$)[\w.-]{1,100}", re.A)
 SCOPE = re.compile(r"(?:read|write):(\w+)")
