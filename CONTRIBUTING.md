@@ -48,6 +48,7 @@ Run the checks for what you touched before you open a pull request. CI runs them
 | Interface in a browser | `pnpm --dir apps/ui build`, then `python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py` (needs `playwright`) |
 | Translations | `python apps/server/tests/i18n/test_i18n.py` |
 | Documentation | `python tools/checks/test_docs.py` |
+| Formatting | `npx prettier@3.10.3 --check .`, or `--write .` to fix it |
 | Website | `pnpm --dir apps/website test` and `pnpm --dir apps/website typecheck` |
 | Android app | `./gradlew :app:testDebugUnitTest` in `apps/android/` |
 
