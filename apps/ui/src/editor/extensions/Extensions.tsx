@@ -18,8 +18,8 @@ import { fuzzy } from "../search";
 import { SoundManager } from "./SoundManager";
 import { openStreamDeck } from "../StreamDeck";
 import { Modal, Switch } from "../ui";
-import { themesWanted } from "../themes/Themes";
 import { ExtensionVision } from "../vision/Vision";
+import { themesWanted } from "../themes/themeState";
 
 // A running extension writes these texts, so an http:// address is one to open here, not an example as in the help of a field.
 export const linked = (text: string) =>

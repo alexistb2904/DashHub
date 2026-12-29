@@ -62,7 +62,8 @@ import { SeveralPanel, DesktopPanel, desktopOn, DesktopSetup, DesktopStage, Moni
 import { inside } from "../core/layout/desktop";
 import { Menu, Select, Toast, type MenuItem, type Option } from "./ui";
 import { WhatsNew } from "./help/WhatsNew";
-import { ThemeButton, ThemeEditor } from "./themes/Themes";
+import { ThemeEditor } from "./themes/ThemeEditor";
+import { ThemeButton } from "./themes/Themes";
 import { copyWidgetCode, parseCode, pasteCode, PasteCode } from "./code/WidgetCode";
 import { AutomationStudio, studioStart } from "./automations/AutomationStudio";
 

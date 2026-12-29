@@ -6,9 +6,9 @@ import { restartAndOpen } from "../../core/server";
 import { api, say, state } from "../../core/store";
 import { Markdown } from "../../widgets/Markdown";
 import { Logo } from "./Market";
-import { updateSharedTheme } from "../themes/Themes";
 import { Modal } from "../ui";
 import { updateSharedWidget } from "../code/WidgetCode";
+import { updateSharedTheme } from "../themes/themeState";
 
 type ExtensionUpdate = {
 	slug: string;

@@ -18,7 +18,9 @@ import { attachAutomations, usable } from "../editor/automations/packAutomations
 import { NavField, putNav } from "../editor/themes/NavField";
 import { EditorAccent, ScreenAccent } from "../editor/settings/Settings";
 import { AiProfile } from "../editor/profiles/Profiles";
-import { AiLook, applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, LookThumb, QuickLook, savedLooks, ThemeEditor, unasked } from "../editor/themes/Themes";
+import { QuickLook, ThemeEditor } from "../editor/themes/ThemeEditor";
+import { AiLook, LookThumb } from "../editor/themes/Themes";
+import { applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, savedLooks, unasked } from "../editor/themes/themeState";
 import { DiscordGuide, Link } from "../editor/extensions/DiscordGuide";
 import { type Grid } from "../editor/StreamDeck";
 import { ACCENTS, Modal, Switch, ThemeField, Toast } from "../editor/ui";

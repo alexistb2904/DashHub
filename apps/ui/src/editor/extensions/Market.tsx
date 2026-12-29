@@ -6,7 +6,8 @@ import { restartAndOpen } from "../../core/server";
 import { say } from "../../core/store";
 import { rank } from "../search";
 import { count, Downloads, Tags } from "../library/Shelf";
-import { ThemeStore, themesWanted } from "../themes/Themes";
+import { ThemeStore } from "../themes/Themes";
+import { themesWanted } from "../themes/themeState";
 import { Modal } from "../ui";
 import { WidgetStore } from "../code/WidgetCode";
 
