@@ -61,8 +61,8 @@ text detection. The other Vision modes work without the pack or Internet.
 
 The extension still declares opt-in and requests the local capture setting.
 Neither `read()` nor `prepare_ocr()` can start a download. If the pack is
-missing, incompatible or damaged, they raise `OCRPackRequired`, a
-`RuntimeError` with code `ocr_pack_required`. Tell the owner to open
+missing, incompatible or damaged, they raise `OCRPackRequired` (from
+`dashhub.vision_packs`), a `RuntimeError` with code `ocr_pack_required`. Tell the owner to open
 **Settings → Vision** to check size and install the matching official pack;
 other extension functionality can remain available. Once installed, the pack
 is shared by extensions and runs offline. Both workers stop independently after
@@ -94,7 +94,7 @@ settings, the owner can pick a screen, make a single local preview, test a slot
 and save its rectangle. Required slots must be configured before reading starts.
 Call read_calibrated() without an aspect override in production; DashHub picks
 the matching profile for the current display. Catch VisionCalibrationRequired
-(from dashhub.vision_profiles) to show a setup hint. A missing OCR pack is
+(from `dashhub.vision_profiles`) to show a setup hint. A missing OCR pack is
 reported independently. See the [complete HUD example](https://github.com/alexistb2904/DashHub/tree/main/examples/extensions/vision_hud).
 
 Coordinates are fractions of the display, not pixel counts. A 16:9 profile is
@@ -105,18 +105,18 @@ Display changes are checked in both capture workers.
 
 ## Vision in an automation
 
-Open **Automations → New automation**. Use **Vision** under **When** to
-watch for a reading to become true. Under **Only if**, use **Vision
+Open **Automations and APIs → Automations → New automation**. Pick **Screen
+reading (Vision)** under **When** to watch for a reading to become true. Under **Only if**, use **Vision
 condition** to take a reading only when the rule's trigger fires.
-Ordinary conditions and Vision conditions can use the same All / At least
-one selector. The **Then** step still accepts the usual actions and sequences.
+Ordinary conditions and Vision conditions are joined with the same **and** /
+**or** switch. The **Then** step still accepts the usual actions and sequences.
 
 | Goal                          | When                                                                                   | Only if                                          |
 | ----------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | React to a red (or green) dot | Vision → Color match. Pick the color, draw tightly around the dot, and choose Present. | Optional ordinary conditions.                    |
-| Check a gauge at 20:00        | Time → 20:00.                                                                          | Vision → Gauge fill → At least 90%, for example. |
+| Check a gauge at 20:00        | At a set time → 20:00.                                                                 | Vision → Gauge fill → At least 90%, for example. |
 | React to new text on the HUD  | Vision → Read text → Contains the desired text.                                        | Optional ordinary or Vision conditions.          |
-| React when an icon appears    | Vision → Reference image. Choose a tight PNG/JPG crop at the icon's on-screen size.    | Optional.                                        |
+| React when an icon appears    | Vision → Match an image. Choose a tight PNG/JPG crop at the icon's on-screen size.     | Optional.                                        |
 
 Preview and test a region before using it. DashHub pauses the rule whenever
 you add or edit a Vision block. Turn it back on after checking the actions.
@@ -133,5 +133,5 @@ Shared decks do not include local permissions or stored reference images.
 
 For extension development, **Settings → Vision** can test regions and export
 their coordinates. To calibrate a specific extension with multiple named zones,
-use its **Calibrate zones** section. Save each zone in order; the editor advances
+use its **Calibrate Vision zones** section. Save each zone in order; the editor advances
 to the next required one. An on-demand preview is never written to disk.

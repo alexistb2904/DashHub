@@ -26,4 +26,4 @@ async def play_sound(self, speaker, url):
 
 Built-in sounds: `chime`, `ding`, `pop`, `bubbles`, `glass`, `message`, `kalimba`, `marimba`, `soft`, `tap`, `knock`, `doorbell`, `question`, `nudge`, `success`, `complete`, `levelup`, `error`, `beep`, `alert`, `timer`, `alarm`, `whoosh`.
 
-In **Settings > Sounds**, the user picks a sound for notifications and, if they want, other sounds by `kind` (see `notify()`). The hub plays it each time a banner shows up.
+In **Settings > Sounds**, the user picks a sound for notifications and, if they want, other sounds by `kind` (see `notify()`). It plays each time a banner shows up, on every open screen unless **Where sounds play** names another place.

@@ -38,4 +38,4 @@ After that, every new tag is picked up and published on its own within about 30 
 
 ## Installing without the marketplace page
 
-In **Editor → Extensions → Get from the marketplace**, paste the extension's name or its marketplace link. The same window opens when a link `dashhub://install/<id>` reaches the desktop app, or when the editor opens at `/edit?install=<id>`.
+In **Editor → Extensions → Store**, paste the extension's name or its marketplace link in the search box, press Enter, then choose **Install**. **Install from a .zip** on the same page takes a file or a link, for an extension that isn't on the marketplace. DashHub does not look for updates of that one. The same page opens when a link `dashhub://install/<id>` reaches the desktop app, or when the editor opens at `/edit?install=<id>`.
