@@ -633,6 +633,15 @@ span.nav-spot {
 	will-change: transform;
 }
 
+/* On a Cast screen each page is a layer of its own: they only slide, and nothing is drawn again. */
+.track.ready {
+	will-change: auto;
+}
+
+.track.ready > .page:not(.away) {
+	will-change: transform;
+}
+
 .page {
 	flex: 0 0 100%;
 	min-width: 0;

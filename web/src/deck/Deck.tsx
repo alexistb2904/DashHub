@@ -59,6 +59,7 @@ import { plainColor, type Side } from "../core/theme";
 import { Approval } from "../widgets/Approval";
 import { LinkLayer, useClock } from "./Link";
 import { SaverFace } from "./Saver";
+import { isDrawn } from "./drawn";
 import { saverAt } from "./idle";
 import { foldedView, laid, layoutKey, sideOf, viewOf } from "./layout";
 import { PHONE_ROWS, stack, STACK_COLS } from "./stack";
@@ -750,6 +751,8 @@ export function Deck() {
 	// Only the page on screen is drawn. Its neighbours come back for the time of a swipe or a slide.
 	const slideMs = SLIDE_MS[d?.transition ?? "normal"] ?? SLIDE_MS.normal;
 	const [near, setNear] = useState<[number, number] | null>(null);
+	// A Nest Hub takes up to 0.2 s to draw a page. It draws the neighbours of a page that stays, so that a swipe finds them ready.
+	const [ahead, setAhead] = useState(-1);
 	const [full, canFull, toggleFull] = useFullscreen();
 	const settling = useRef(0);
 	const rail = useRef<HTMLElement>(null);
@@ -758,6 +761,7 @@ export function Deck() {
 		settling.current = window.setTimeout(
 			() => {
 				setNear(null);
+				if (castScreen) setAhead(from.current);
 				if (track.current) track.current.style.transition = "";
 			},
 			(slideMs || RELEASE_MS) + 80
@@ -767,12 +771,15 @@ export function Deck() {
 	useLayoutEffect(() => {
 		const was = from.current;
 		from.current = at;
-		if (was === at || !slideMs) return;
-		setNear((n) => [Math.min(was, at, n?.[0] ?? at), Math.max(was, at, n?.[1] ?? at)]);
+		if (was === at || (!slideMs && !castScreen)) return;
+		if (slideMs) setNear((n) => [Math.min(was, at, n?.[0] ?? at), Math.max(was, at, n?.[1] ?? at)]);
 		settle();
 	}, [at]);
 	useEffect(() => () => clearTimeout(settling.current), []);
 	const booted = Boolean(d && !intro);
+	useEffect(() => {
+		if (booted && castScreen) settle();
+	}, [booted]);
 	useEffect(() => {
 		const bar = rail.current;
 		if (!bar) return;
@@ -996,9 +1003,9 @@ export function Deck() {
 							<NavDots count={count} index={index} />
 						</span>
 					))}
-				<div class={`track${near ? " moving" : ""}`} ref={track} style={{ transform: `translate${vertical ? "Y" : "X"}(${-index * 100}%)` }}>
+				<div class={`track${near ? " moving" : ""}${castScreen ? " ready" : ""}`} ref={track} style={{ transform: `translate${vertical ? "Y" : "X"}(${-index * 100}%)` }}>
 					{pages.map((p, i) => {
-						const live = i === index || (near !== null && i >= near[0] && i <= near[1]);
+						const live = isDrawn(i, index, near, ahead);
 						return (
 							<section key={p.id} class={`page${live ? "" : " away"}`} aria-label={p.name} aria-hidden={i !== index} inert={i !== index || Boolean(sheet.value)}>
 								{p.widgets.length ? (
