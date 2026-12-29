@@ -6,6 +6,7 @@ import { comments, db, extensions, likes, sessions, shareComments, shares, users
 import { KINDS } from "../../../server/shares/shares";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { ActivityLog } from "../../components/admin/Activity";
+import { Feedback, type Result } from "../../components/admin/Feedback";
 import { Ago, ExtCell, Figure, Flags, Head, ROLES, RoleBadge, StatusBadge, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/user";
@@ -70,8 +71,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 		.slice(0, 10);
 	return { user, exts, comments: latest, commentCount: extCount + shareCount, likes: liked, sessions: live, log: log.rows, self: me.id === user.id };
 }
-
-type Result = { ok?: string; error?: string; field?: string };
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const me = await requireAdmin(request);
@@ -143,19 +142,6 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
 }
 
 type D = Route.ComponentProps["loaderData"];
-
-function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
-	if (f.state !== "idle" || !f.data) return null;
-	return f.data.error ? (
-		<span className="error-text" role="alert">
-			{f.data.error}
-		</span>
-	) : (
-		<span className="hint" role="status">
-			{f.data.ok}
-		</span>
-	);
-}
 
 export default function AdminUser({ loaderData: d }: Route.ComponentProps) {
 	const { user } = d;

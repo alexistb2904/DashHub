@@ -36,6 +36,9 @@ export function Ago({ at }: { at: Date | string | null }) {
 	);
 }
 
+/** A choice read from the address, or the usual one when it is not in the list. */
+export const pick = <T extends string>(keys: readonly T[], v: string | null, fallback: T) => keys.find((k) => k === v) ?? fallback;
+
 export function query(base: string, current: Record<string, string | number | undefined>, change: Record<string, string | number | undefined>) {
 	const p = new URLSearchParams();
 	for (const [k, v] of Object.entries({ ...current, page: undefined, ...change })) if (v !== undefined && v !== "" && !(k === "page" && Number(v) === 1)) p.set(k, String(v));

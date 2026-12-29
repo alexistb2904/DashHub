@@ -2,7 +2,7 @@ import { and, asc, desc, eq, ilike, isNotNull, or, sql, type SQL } from "drizzle
 import { Form, Link } from "react-router";
 import { requireModerator } from "../../../server/auth";
 import { containing, db, extensions, users } from "../../../server/db";
-import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
+import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, pick, query } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Status } from "../../status";
 import type { Route } from "./+types/extensions";
@@ -22,7 +22,6 @@ const SORTS = { updated: "Last change", new: "Newest", downloads: "Downloads", l
 type View = keyof typeof VIEWS;
 type Flag = keyof typeof FLAGS;
 type Sort = keyof typeof SORTS;
-const pick = <T extends string>(keys: readonly T[], v: string | null, fallback: T) => keys.find((k) => k === v) ?? fallback;
 
 const likeCount = sql<number>`(select count(*)::int from likes l where l.extension_id = "extensions"."id")`;
 

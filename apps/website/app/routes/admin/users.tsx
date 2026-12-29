@@ -2,7 +2,7 @@ import { and, asc, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
 import { requireAdmin } from "../../../server/auth";
 import { containing, db, users } from "../../../server/db";
-import { Ago, Head, Pager, RoleBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
+import { Ago, Head, Pager, RoleBadge, Tabs, UserCell, n, pick, query } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/users";
 
@@ -11,7 +11,6 @@ const VIEWS = { all: "Everyone", admin: "Admins", moderator: "Moderators", user:
 const SORTS = { joined: "Joined", seen: "Last seen", extensions: "Extensions", comments: "Comments", name: "Name" } as const;
 type View = keyof typeof VIEWS;
 type Sort = keyof typeof SORTS;
-const pick = <T extends string>(keys: readonly T[], v: string | null, fallback: T) => keys.find((k) => k === v) ?? fallback;
 
 const extCount = sql<number>`(select count(*)::int from extensions e where e.author_id = "users"."id")`;
 const commentCount = sql<number>`((select count(*)::int from comments c where c.user_id = "users"."id") + (select count(*)::int from share_comments c where c.user_id = "users"."id"))`;

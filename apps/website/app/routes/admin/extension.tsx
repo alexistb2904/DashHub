@@ -10,6 +10,7 @@ import { say, thread } from "../../../server/extensions/review";
 import { downloadsSeries } from "../../../server/admin/stats";
 import { syncExtension } from "../../../server/extensions/sync";
 import { ActivityLog } from "../../components/admin/Activity";
+import { Feedback, type Result } from "../../components/admin/Feedback";
 import { Ago, Bars, Figure, Flags, Head, StatusBadge, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import { Thread } from "../../components/store/Thread";
@@ -39,8 +40,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	]);
 	return { ext, author, releases: rels, thread: talk, series, likes: likeCount, comments: commentCount, log: log.rows, admin: me.role === "admin" };
 }
-
-type Result = { ok?: string; error?: string; field?: string };
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const me = await requireModerator(request);
@@ -273,19 +272,6 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 }
 
 type D = Route.ComponentProps["loaderData"];
-
-function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
-	if (f.state !== "idle" || !f.data) return null;
-	return f.data.error ? (
-		<span className="error-text" role="alert">
-			{f.data.error}
-		</span>
-	) : (
-		<span className="hint" role="status">
-			{f.data.ok}
-		</span>
-	);
-}
 
 function Review({ d }: { d: D }) {
 	const f = useFetcher<Result>();

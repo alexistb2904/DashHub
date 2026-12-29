@@ -7,14 +7,13 @@ import { containing, db, shares, users } from "../../../server/db";
 import { purgeUploads } from "../../../server/pictures/imgur";
 import { forgetShares } from "../../../server/shares/share-store";
 import { type Draft, KINDS, acceptCode } from "../../../server/shares/shares";
+import { Feedback, type Result } from "../../components/admin/Feedback";
+import { ListingControls } from "../../components/admin/ListingControls";
 import { Ago, Head, UserCell, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
 import { LiveWidget, ThemeThumb, WidgetTile } from "../../components/store/SharePreview";
 import { LEVELS, type Level } from "../../status";
-import { t } from "../../i18n";
 import type { Route } from "./+types/shares";
-
-type Result = { ok?: string; error?: string; field?: string };
 
 export async function loader({ request }: Route.LoaderArgs) {
 	const me = await requireModerator(request);
@@ -126,19 +125,6 @@ export async function action({ request }: Route.ActionArgs) {
 
 export const meta = () => [{ title: "Themes and widgets · Admin" }, { name: "robots", content: "noindex" }];
 
-function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
-	if (f.state !== "idle" || !f.data) return null;
-	return f.data.error ? (
-		<span className="error-text" role="alert">
-			{f.data.error}
-		</span>
-	) : (
-		<span className="hint" role="status">
-			{f.data.ok}
-		</span>
-	);
-}
-
 type Row = Route.ComponentProps["loaderData"]["rows"][number];
 
 function CodeReview({ s, waiting }: { s: Row; waiting: Draft }) {
@@ -193,63 +179,16 @@ const html = (code: Draft["data"]) => {
 };
 
 function Controls({ s, admin }: { s: Row; admin: boolean }) {
-	const block = useFetcher<Result>();
-	const notice = useFetcher<Result>();
 	const other = useFetcher<Result>();
 	return (
 		<div className="pack-controls">
 			{s.waiting && <CodeReview key={String(s.updatedAt)} s={s} waiting={s.waiting} />}
-			<block.Form method="post" className="control">
-				<input type="hidden" name="slug" value={s.slug} />
-				<h3>
-					<Icon name="forbid" size={16} />
-					Turn off
-				</h3>
-				{s.blocked ? (
-					s.blockReason && <p className="pre">{s.blockReason}</p>
-				) : (
-					<textarea name="reason" maxLength={500} aria-label="Reason shown to the author" placeholder="Optional. The author sees it on the page." />
-				)}
-				<div className="row">
-					<button className={`btn${s.blocked ? "" : " danger"}`} name="intent" value={s.blocked ? "unblock" : "block"} disabled={block.state !== "idle"}>
-						{s.blocked ? "Turn back on" : "Turn off"}
-					</button>
-					<Feedback f={block} />
-				</div>
-			</block.Form>
-			<notice.Form method="post" className="control" key={s.notice ?? "none"}>
-				<input type="hidden" name="slug" value={s.slug} />
-				<h3>
-					<Icon name="megaphone" size={16} />
-					Notice
-				</h3>
-				<textarea
-					name="notice"
-					maxLength={1000}
-					defaultValue={s.notice ?? ""}
-					aria-label="Notice text"
-					placeholder="For example: this widget needs the OBS extension."
-					aria-invalid={notice.data?.field === "notice"}
-				/>
-				<div className="row">
-					<select name="level" defaultValue={s.noticeLevel} aria-label="Kind of notice" style={{ width: "auto", minHeight: 40 }}>
-						{(Object.keys(LEVELS) as Level[]).map((l) => (
-							<option key={l} value={l}>
-								{t(LEVELS[l])}
-							</option>
-						))}
-					</select>
-					<button className="btn primary" name="intent" value="notice" disabled={notice.state !== "idle"}>
-						{s.notice ? "Update" : "Show notice"}
-					</button>
-					{s.notice && (
-						<button className="btn quiet" name="intent" value="clear-notice" disabled={notice.state !== "idle"}>
-							Remove
-						</button>
-					)}
-					<Feedback f={notice} />
-				</div>
-			</notice.Form>
+			<ListingControls
+				listing={s}
+				reasonLabel="Reason shown to the author"
+				reasonHint="Optional. The author sees it on the page."
+				noticeHint="For example: this widget needs the OBS extension."
+			/>
 			{admin && (
 				<other.Form method="post" className="row" onSubmit={(e) => !confirm(`Delete ${s.title} for good?`) && e.preventDefault()}>
 					<input type="hidden" name="slug" value={s.slug} />
