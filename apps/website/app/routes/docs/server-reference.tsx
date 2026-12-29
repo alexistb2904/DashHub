@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/docs/DocPage";
-import { ServerCrumb, ServerLinks } from "../../components/docs/ServerDocs";
+import { ServerCrumb } from "../../components/docs/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-reference";
 import { rich, t } from "../../i18n";
@@ -77,7 +77,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerReference() {
 	return (
-		<DocPage crumb={<ServerCrumb page={t("docs-server-reference.reference")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+		<DocPage crumb={<ServerCrumb page={t("docs-server-reference.reference")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS}>
 			<h2 id="settings">{t("docs-server-reference.environment_variables")}</h2>
 			<p>{rich("docs-server-reference.set_them_under_environment_in_your", [<code key={0} />, <code key={1} />])}</p>
 			<DocTable label={t("docs-server-reference.environment_variables")}>

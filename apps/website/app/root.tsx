@@ -8,6 +8,7 @@ import { inLocale } from "../server/locale";
 import type { Route } from "./+types/root";
 import { Icon, type IconName } from "./components/ui/Icon";
 import { SiteSearch } from "./components/site/SiteSearch";
+import { DocsTabs } from "./components/docs/DocsTabs";
 import { useNonce } from "./nonce";
 import { PRIVACY_SCRIPT, useTracking } from "./track";
 import "./styles/site.css";
@@ -71,6 +72,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				</a>
 				<Loading />
 				<Header />
+				<DocsTabs pathname={pathname} />
 				{children}
 				<Footer />
 				<PageStrings pathname={pathname} />

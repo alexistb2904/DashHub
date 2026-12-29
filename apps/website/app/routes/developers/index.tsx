@@ -2,8 +2,10 @@ import "../../styles/developers.css";
 import { env } from "../../../server/env";
 import { developerSections } from "../../../server/seo/developers";
 import { CopyButton } from "../../components/developers/CopyButton";
+import { DeveloperShell } from "../../components/developers/DeveloperShell";
+import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
 import { Anchor } from "../../components/ui/Anchor";
-import { Icon, type IconName } from "../../components/ui/Icon";
+import { Icon } from "../../components/ui/Icon";
 import { GIVE_TO_AI } from "../../content/developers";
 import { Link } from "../../link";
 import { article, crumbs, itemList, seo } from "../../seo";
@@ -42,74 +44,95 @@ export function meta({ loaderData: data }: Route.MetaArgs) {
 	];
 }
 
-const START: { to: string; icon: IconName; title: string; text: string }[] = [
-	{ to: "/developers/reference/plugin-class", icon: "book", title: "The Plugin class", text: "Every attribute, method and helper." },
+const SOURCE = `git clone https://github.com/alexistb2904/DashHub.git
+cd DashHub
+./start.sh        # .\\start.ps1 on Windows`;
+
+const GITHUB = "https://github.com/alexistb2904/DashHub";
+
+const TASKS: { id: string; title: string; text: string; code?: string; links: [to: string, title: string, text: string][] }[] = [
 	{
-		to: "https://github.com/alexistb2904/DashHub/tree/main/plugins/_template",
-		icon: "copy",
-		title: "The template",
-		text: "A working extension that uses every feature, to copy and rename.",
+		id: "fix-or-change-dashhub",
+		title: "Fix or change DashHub",
+		text: "Run your own copy, find the code behind what you see, and change it. You need Python 3.11 and Node.js with pnpm.",
+		code: SOURCE,
+		links: [
+			["/developers/development/architecture", "Find where the code is", "The folders, the programs and how they talk to each other"],
+			["/developers/development/running-from-source", "Run from source", "The server and the interface, with live reload"],
+			["/developers/development/building-desktop", "Build the desktop app", "On Windows, Linux and macOS"],
+			[`${GITHUB}/blob/main/CONTRIBUTING.md`, "Send your change", "How to test it and open a pull request"],
+		],
 	},
-	{ to: "/developers/development/architecture", icon: "folder", title: "Architecture", text: "The folders, the programs and how they talk to each other." },
-	{ to: "/developers/development/running-from-source", icon: "terminal", title: "Run from source", text: "The server and the interface, with live reload." },
+	{
+		id: "make-an-extension",
+		title: "Make an extension",
+		text: "One folder, one Python file, and your own keys and widgets on the screen.",
+		links: [
+			["/developers/extensions/first-extension", "Write your first extension", "A small counter, step by step"],
+			[`${GITHUB}/tree/main/plugins/_template`, "Copy the template", "A working extension that uses every feature"],
+			["/developers/extensions/debugging", "Find why it fails", "The log, the manifest and the developer tools"],
+			["/developers/extensions/publishing", "Publish it", "Tag a release and submit it once"],
+		],
+	},
+	{
+		id: "look-something-up",
+		title: "Look something up",
+		text: "Names, arguments and formats, to keep open while you code.",
+		links: [
+			["/developers/reference/plugin-class", "The Plugin class", "Every attribute, method and helper"],
+			["/developers/reference/fields", "field()", "Every kind of form field"],
+			["/developers/reference/widget-api", "The widget API", "window.DashHub, in JavaScript"],
+			["/developers/reference/deck-format", "The format of deck.json", "Buttons, gestures, conditions and variables"],
+		],
+	},
 ];
 
 export default function Developers({ loaderData: { origin, sections } }: Route.ComponentProps) {
 	return (
-		<main id="main" className="page docs-index">
-			<p className="crumbs">
-				<Link to="/docs">Docs</Link> / Developers
-			</p>
-			<h1>Developer documentation</h1>
-			<p className="lede">Write an extension, look up the API, or work on DashHub itself. Every page is also plain Markdown, for the AI you work with.</p>
-
-			<section className="docs-start" aria-label="Start here">
-				<div className="docs-start-grid">
-					<Link to="/developers/extensions/first-extension" className="docs-feature main">
-						<span className="docs-glyph">
-							<Icon name="puzzle" size={28} />
-						</span>
-						<strong>Write your first extension</strong>
-						<span>A small counter in Python, step by step, from an empty folder to a button on your screen.</span>
-						<ul className="docs-facts">
-							<li>One folder, one Python file</li>
-							<li>State, actions, settings and your own widgets</li>
-							<li>Published from your own repository</li>
-						</ul>
-						<span className="docs-go">
-							Start the tutorial <Icon name="arrow" size={18} />
-						</span>
-					</Link>
-					{START.map((s) => (
-						<Link key={s.to} to={s.to} className="docs-feature">
-							<span className="docs-glyph">
-								<Icon name={s.icon} size={24} />
-							</span>
-							<span className="docs-feature-text">
-								<strong>{s.title}</strong>
-								<span>{s.text}</span>
-							</span>
-							<Icon name={s.to.startsWith("/") ? "arrow" : "external"} size={20} />
-						</Link>
-					))}
-				</div>
-			</section>
-
-			<section className="docs-section" aria-labelledby="build-with-an-ai">
-				<div className="docs-section-head">
-					<h2 id="build-with-an-ai">
-						Build with an AI
-						<Anchor id="build-with-an-ai" />
+		<DeveloperShell
+			sections={sections}
+			head={
+				<>
+					<h1>Developer documentation</h1>
+					<p className="lede">Repair DashHub, write an extension, or look up how something works. Every page is also plain Markdown, for the AI you work with.</p>
+				</>
+			}>
+			{TASKS.map((task) => (
+				<section key={task.id} className="dev-task" aria-labelledby={task.id}>
+					<h2 id={task.id}>
+						{task.title}
+						<Anchor id={task.id} />
 					</h2>
-					<p>Give your AI the link for what you want to make, then describe it. Each link holds everything the AI needs to know.</p>
-				</div>
+					<p>{task.text}</p>
+					{task.code && <DocCodeBlock language="Shell">{task.code}</DocCodeBlock>}
+					<ul>
+						{task.links.map(([to, title, text]) => (
+							<li key={to}>
+								<Link to={to}>
+									<strong>
+										{title}
+										{!to.startsWith("/") && <Icon name="external" size={16} />}
+									</strong>
+									<span>{text}</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+
+			<section className="dev-task" aria-labelledby="build-with-an-ai">
+				<h2 id="build-with-an-ai">
+					Build with an AI
+					<Anchor id="build-with-an-ai" />
+				</h2>
+				<p>Give your AI the link for what you want to make, then describe it. Each link holds everything the AI needs to know.</p>
 				<ul className="dev-links">
 					{GIVE_TO_AI.map(({ make, text, link }) => (
 						<li key={make}>
 							<div>
-								<strong>{make}</strong>
+								<a href={link}>{make}</a>
 								<span>{text}</span>
-								<a href={link}>{link.replace(/^\//, `${origin.replace(/^https?:\/\//, "")}/`).replace(/^https:\/\//, "")}</a>
 							</div>
 							<CopyButton text={new URL(link, origin).href} label="Copy link" about={make} />
 						</li>
@@ -117,30 +140,25 @@ export default function Developers({ loaderData: { origin, sections } }: Route.C
 				</ul>
 			</section>
 
-			{sections.map((s) => (
-				<section key={s.id} className="docs-section" aria-labelledby={s.id}>
-					<div className="docs-section-head">
-						<h2 id={s.id}>
+			<div className="dev-all">
+				<h2>Every page</h2>
+				{sections.map((s) => (
+					<section key={s.id} aria-labelledby={s.id}>
+						<h3 id={s.id}>
 							{s.title}
 							<Anchor id={s.id} />
-						</h2>
+						</h3>
 						<p>{s.text}</p>
-					</div>
-					<ul className="docs-rows">
-						{s.pages.map((p) => (
-							<li key={p.path}>
-								<Link to={p.path}>
-									<span>
-										<strong>{p.title}</strong>
-										<span>{p.description}</span>
-									</span>
-									<Icon name="arrow" size={18} />
-								</Link>
-							</li>
-						))}
-					</ul>
-				</section>
-			))}
-		</main>
+						<ul>
+							{s.pages.map((p) => (
+								<li key={p.path}>
+									<Link to={p.path}>{p.title}</Link>
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
+		</DeveloperShell>
 	);
 }

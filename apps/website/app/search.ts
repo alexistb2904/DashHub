@@ -33,6 +33,12 @@ export function match<T extends Entry>(q: string, entries: T[]): T[] {
 	return rated.filter((r) => r.held >= enough).map((r) => r.entry);
 }
 
+/** The first heading of a page that holds every word, when its title does not. */
+export function headingFor(q: string, title: string, headings: { id: string; text: string }[]) {
+	const holds = (text: string) => wordsOf(q).every((w) => fold(text).includes(w));
+	return holds(title) ? undefined : headings.find((h) => holds(h.text));
+}
+
 /* How many letters to add, drop, change or swap to go from one word to the other. */
 function distance(a: string, b: string) {
 	const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);

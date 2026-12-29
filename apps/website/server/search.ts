@@ -1,8 +1,9 @@
 import { GROUPS } from "../app/content/faq";
+import { FIXES } from "../app/content/fixes";
 import { COMPARE, GUIDES } from "../app/content/guides";
 import { SERVER_PAGES } from "../app/components/docs/ServerDocs";
 import { stringsIn, t } from "../app/i18n";
-import { type Entry, correct, fold, match, wordsOf } from "../app/search";
+import { type Entry, correct, fold, headingFor, match, wordsOf } from "../app/search";
 import { plain } from "../app/seo";
 import { cached } from "./cache";
 import { developerPages } from "./seo/developers";
@@ -21,6 +22,12 @@ const guides = (): Entry[] =>
 		text: t(g.text),
 		body: g.to === "/docs/faq" ? "" : `${stringsIn(g.to.slice(1).replaceAll("/", "-")).join(" ")} ${("words" in g && g.words) || ""}`,
 	}));
+
+/* The other ones answer with the texts of the FAQ, which has them already. */
+const fixes = (): Entry[] =>
+	FIXES.flatMap((g) => g.fixes)
+		.filter((fix) => fix.steps[0].startsWith("docs-troubleshooting."))
+		.map((fix) => ({ to: `/docs/troubleshooting#${fix.id}`, title: t(fix.q), text: plain(fix.steps[0]), body: fix.steps.map(plain).join(" ") }));
 
 const questions = (): Entry[] =>
 	GROUPS.flatMap((g) => g.questions).map((item) => ({
@@ -41,13 +48,26 @@ const extensions = async () =>
 
 const developers = (): Entry[] => developerPages.map((page) => ({ to: page.path, title: page.title, text: page.description, body: page.words }));
 
+const inFull = (): Entry[] => developerPages.map((page) => ({ to: page.path, title: page.title, text: page.description, body: page.markdown }));
+
+const findDeveloper = (q: string, found = match(q, developers())) =>
+	group(
+		"developers",
+		found.map((entry) => {
+			const heading = headingFor(q, entry.title, developerPages.find((page) => page.path === entry.to)!.headings);
+			return heading ? { ...entry, to: `${entry.to}#${heading.id}`, text: heading.text } : entry;
+		}),
+		24
+	);
+
 const group = (id: Results[number]["id"], all: Hit[], most = 8) => ({
 	id,
 	total: all.length,
 	hits: all.slice(0, most).map(({ to, title, text, image }) => ({ to, title, text, image })),
 });
 
-async function find(q: string): Promise<Results> {
+async function find(q: string, within?: "developers"): Promise<Results> {
+	if (within) return [findDeveloper(q), findDeveloper(q, match(q, inFull()))].filter((g) => g.total).slice(0, 1);
 	const [cards, packs, themes, widgets] = await Promise.all([
 		extensions(),
 		cached(`packs:${q.toLowerCase()}`, 30_000, () => listPacks(q, "downloads")),
@@ -58,25 +78,25 @@ async function find(q: string): Promise<Results> {
 	const named = (g: Results[number]) => Math.max(...g.hits.map((hit) => (fold(hit.title) === fold(q) ? 2 : Number(fold(hit.title).includes(fold(q))))));
 	return [
 		group("guides", match(q, guides())),
-		group("questions", match(q, questions())),
+		group("questions", match(q, [...fixes(), ...questions()])),
 		group("extensions", match(q, cards), 24),
 		group("widgets", widgets.map(at("/widgets"))),
 		group("themes", themes.map(at("/themes"))),
 		group("profiles", packs.map(at("/profiles"))),
-		group("developers", match(q, developers())),
+		findDeveloper(q),
 	]
 		.filter((g) => g.total)
 		.sort((a, b) => named(b) - named(a));
 }
 
 /** What the site has for these words, or for the closest ones when they are mistyped. */
-export async function searchSite(q: string): Promise<{ used: string; results: Results }> {
-	const results = await find(q);
+export async function searchSite(q: string, within?: "developers"): Promise<{ used: string; results: Results }> {
+	const results = await find(q, within);
 	if (results.length) return { used: q, results };
 	const cards = await extensions();
-	const known = new Set([...guides(), ...questions(), ...developers(), ...cards].flatMap((e) => wordsOf(e.title)).concat(cards.flatMap((e) => wordsOf(e.body))));
+	const known = new Set([...guides(), ...fixes(), ...questions(), ...developers(), ...cards].flatMap((e) => wordsOf(e.title)).concat(cards.flatMap((e) => wordsOf(e.body))));
 	const used = correct(q, known);
-	return used === wordsOf(q).join(" ") ? { used: q, results } : { used, results: await find(used) };
+	return used === wordsOf(q).join(" ") ? { used: q, results } : { used, results: await find(used, within) };
 }
 
 const FIRST = ["discord", "spotify", "homeassistant", "agents", "games", "lights"].map((slug) => `/extensions/${slug}`);

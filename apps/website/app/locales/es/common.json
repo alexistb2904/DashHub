@@ -32,7 +32,7 @@
 	"common.try_the_editor": "Probar el editor",
 	"common.source_code": "Código fuente",
 	"common.help": "Ayuda",
-	"common.faq": "Preguntas frecuentes",
+	"common.faq": "FAQ",
 	"common.old_phone_or_tablet_setup": "Configurar un móvil viejo o una tablet",
 	"common.google_nest_hub_setup": "Configurar un Google Nest Hub",
 	"common.stream_deck_comparison": "Comparación con Stream Deck",
@@ -82,5 +82,10 @@
 	"common.corrected": "Nada para «{0}». Estos son los resultados para «{1}».",
 	"common.results": "Resultados",
 	"common.good_places_to_start": "Por dónde empezar",
-	"common.developer_docs": "Docs para desarrolladores (en inglés)"
+	"common.developer_docs": "Docs para desarrolladores (en inglés)",
+	"common.fix_a_problem": "Problemas",
+	"common.developers": "Desarrolladores",
+	"common.documentation": "Documentación",
+	"common.search_developer_docs": "Buscar en la documentación para desarrolladores",
+	"common.search_everywhere": "Buscar en todo el sitio"
 }

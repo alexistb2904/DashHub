@@ -55,11 +55,13 @@ export function filesFor(path: string) {
 		.split("/")
 		.filter(Boolean);
 	if (!first || first === "_root") return ["common", "home", "versus", "features"];
-	if (first === "docs") return ["common", "docs", ...(rest.length ? [["docs", ...rest].join("-")] : ["discover", "versus"])];
+	if (rest[0] === "troubleshooting") return ["common", "docs", "docs-troubleshooting", "docs-faq"];
+	if (first === "docs") return ["common", "docs", ...(rest.length ? [["docs", ...rest].join("-")] : ["docs-troubleshooting", "discover", "versus"])];
 	if (first === "guides" || first === "compare") return ["common", "docs", "discover", "versus"];
 	if (first === "terms" || first === "privacy") return ["common", "legal"];
 	if (first === "download" || first === "publishing") return ["common", "docs", first];
-	if (first === "search" || first === "developers") return ["common"];
+	if (first === "developers") return ["common", "docs"];
+	if (first === "search") return ["common"];
 	return ["common", "store", "account"];
 }
 

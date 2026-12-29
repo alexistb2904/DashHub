@@ -2,7 +2,7 @@ import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
 import { DocPage } from "../../components/docs/DocPage";
 import { Icon } from "../../components/ui/Icon";
-import { SERVER_PAGES, ServerLinks } from "../../components/docs/ServerDocs";
+import { SERVER_PAGES } from "../../components/docs/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/server";
 import { rich, t } from "../../i18n";
@@ -74,7 +74,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerGuide() {
 	return (
-		<DocPage crumb={t("docs-server.dashhub_server")} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+		<DocPage crumb={t("docs-server.dashhub_server")} title={TITLE} lede={DESCRIPTION} toc={CONTENTS}>
 			<h2 id="what">{t("docs-server.what_the_server_does")}</h2>
 			<p>{rich("docs-server.dashhub_server_is_the_dashhub_you", [<strong key={0} />])}</p>
 			<p>{t("docs-server.you_make_two_separate_choices")}</p>

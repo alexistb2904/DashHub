@@ -2,7 +2,7 @@ import { env } from "../../../server/env";
 import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
 import { DocPage, DocTable } from "../../components/docs/DocPage";
 import { Icon } from "../../components/ui/Icon";
-import { ServerCrumb, ServerLinks } from "../../components/docs/ServerDocs";
+import { ServerCrumb } from "../../components/docs/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-hosting";
 import { rich, t } from "../../i18n";
@@ -79,7 +79,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerHostingGuide() {
 	return (
-		<DocPage crumb={<ServerCrumb page={t("docs-server-hosting.other_setups")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+		<DocPage crumb={<ServerCrumb page={t("docs-server-hosting.other_setups")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS}>
 			<h2 id="choose">{t("docs-server-hosting.pick_a_setup")}</h2>
 			<DocTable label={t("docs-server-hosting.hosting_setups")}>
 				<thead>

@@ -23,9 +23,9 @@ export const GUIDES: Card[] = [
 		icon: "house",
 		title: "docs.dashhub_server",
 		text: "docs.run_dashhub_on_a_pi_or",
-		group: "start",
 	},
-	{ to: "/docs/faq", icon: "question", title: "docs.questions_and_answers", text: "docs.screens_that_work_antivirus_warnings_privacy", group: "start" },
+	{ to: "/docs/faq", icon: "question", title: "docs.questions_and_answers", text: "docs.screens_that_work_antivirus_warnings_privacy" },
+	{ to: "/docs/troubleshooting", icon: "pulse", title: "common.fix_a_problem", text: "docs.troubleshooting_text" },
 	{ to: "/docs/discord", icon: "discord", title: "docs.link_discord", text: "docs.create_the_small_discord_app_dashhub", group: "apps" },
 	{
 		to: "/docs/api-requests",
@@ -59,7 +59,7 @@ export const GUIDES: Card[] = [
 	{ to: "/docs/profiles", icon: "dashboard", title: "common.profiles", text: "docs.export_a_whole_setup_import_one", group: "build" },
 	{ to: "/docs/widgets", icon: "copy", title: "docs.copy_and_share_widgets", text: "docs.copy_a_widget_as_code_paste", group: "build" },
 	{ to: "/publishing", icon: "puzzle", title: "common.publish_an_extension", text: "docs.put_a_plugin_in_a_public", group: "build" },
-	{ to: "/developers", icon: "terminal", title: "common.developer_docs", text: "docs.developer_docs_text", group: "build" },
+	{ to: "/developers", icon: "terminal", title: "common.developer_docs", text: "docs.developer_docs_text" },
 	{ to: PHONE_GUIDE.path, icon: "phone", title: PHONE_GUIDE.linkText, text: "docs.turn_the_phone_or_tablet_in", group: "ideas" },
 	{
 		to: NEST_GUIDE.path,

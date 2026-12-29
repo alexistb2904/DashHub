@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
 import { DocPage, DocTable } from "../../components/docs/DocPage";
 import { Icon } from "../../components/ui/Icon";
-import { ServerCrumb, ServerLinks } from "../../components/docs/ServerDocs";
+import { ServerCrumb } from "../../components/docs/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/server-link-pc";
 import { rich, t } from "../../i18n";
@@ -59,7 +59,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export default function ServerLinkGuide() {
 	return (
-		<DocPage crumb={<ServerCrumb page={t("docs-server-link-pc.link_a_pc")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS} actions={<ServerLinks current={PATH} />}>
+		<DocPage crumb={<ServerCrumb page={t("docs-server-link-pc.link_a_pc")} />} title={TITLE} lede={DESCRIPTION} toc={CONTENTS}>
 			<h2 id="why">{t("docs-server-link-pc.why_link_a_pc")}</h2>
 			<p>{t("docs-server-link-pc.the_server_cant_press_your_media")}</p>
 			<p>{t("docs-server-link-pc.the_link_is_encrypted_and_each")}</p>

@@ -1,0 +1,346 @@
+.docs-tabs {
+	border-bottom: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+}
+
+.docs-tabs > div {
+	display: flex;
+	gap: 28px;
+	max-width: calc(var(--max) + 2 * var(--pad));
+	margin: 0 auto;
+	padding: 0 var(--pad);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.docs-tabs a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	border-bottom: 2px solid transparent;
+	color: var(--text-2);
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 180ms var(--arrive);
+}
+
+.docs-tabs a:hover {
+	color: var(--text);
+}
+
+.docs-tabs a:focus-visible {
+	outline-offset: -3px;
+}
+
+.docs-tabs a[aria-current] {
+	border-bottom-color: var(--accent-hi);
+	color: var(--on-accent);
+}
+
+.docs-tabs a[aria-current] .icon {
+	color: var(--accent-hi);
+}
+
+.doc {
+	display: grid;
+	grid-template-columns: 232px minmax(0, 1fr) 208px;
+	gap: 48px;
+	align-items: start;
+}
+
+.doc.wide {
+	grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.doc-side,
+.doc-toc {
+	position: sticky;
+	top: calc(var(--bar) + 20px);
+	max-height: calc(100dvh - var(--bar) - 40px);
+}
+
+.doc-side {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 12px;
+}
+
+.doc-side > .doc-pages,
+.doc-toc {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+.doc-side > .doc-pages:only-child {
+	grid-row: 1 / -1;
+}
+
+.doc-main > .actions {
+	margin-top: 20px;
+}
+
+.doc-main > .actions .button {
+	min-height: 44px;
+	padding: 0 18px;
+	font-size: 16px;
+}
+
+.doc-main > .prose {
+	max-width: 76ch;
+	margin-top: 32px;
+}
+
+.doc-main > .prose > :first-child {
+	margin-top: 0;
+}
+
+.doc .prose :is(h2, h3, h4) code {
+	font-size: 0.85em;
+}
+
+.doc .prose li > * + * {
+	margin-top: 8px;
+}
+
+.doc .doc-table td:first-child code {
+	overflow-wrap: break-word;
+}
+
+.doc .doc-table table:has(th:nth-child(3)) {
+	min-width: 36em;
+}
+
+.doc-toc {
+	scroll-target-group: auto;
+}
+
+.doc-toc h2 {
+	margin-bottom: 10px;
+	font-size: 15px;
+	letter-spacing: 0;
+}
+
+.doc .toc {
+	gap: 0;
+	overflow-wrap: anywhere;
+}
+
+.doc .toc a {
+	padding: 5px 0;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.doc-toc .toc a:target-current {
+	color: var(--accent-hi);
+}
+
+.doc .toc .depth-3 {
+	padding-left: 14px;
+}
+
+.doc .toc code {
+	font: inherit;
+}
+
+.doc-pages {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	font-size: 15px;
+}
+
+.doc-pages a,
+.doc-pages summary,
+.doc-fold > summary {
+	padding: 7px 12px;
+	border-radius: 10px;
+	line-height: 1.4;
+}
+
+.doc-pages summary,
+.doc-fold > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	color: var(--on-accent);
+	font-weight: 500;
+	cursor: pointer;
+	list-style: none;
+}
+
+.doc summary::-webkit-details-marker {
+	display: none;
+}
+
+.doc summary .icon {
+	color: var(--text-2);
+	transition: rotate 200ms var(--arrive);
+}
+
+.doc details[open] > summary .icon {
+	rotate: 180deg;
+}
+
+.doc-pages a {
+	display: block;
+	color: var(--text-2);
+	text-decoration: none;
+}
+
+.doc-pages :is(a, summary):hover {
+	background: var(--tile);
+}
+
+.doc-pages a:hover {
+	color: var(--text);
+}
+
+.doc-pages a[aria-current="page"] {
+	background: color-mix(in oklab, var(--accent) 55%, transparent);
+	color: var(--on-accent);
+}
+
+.doc-pages :focus-visible,
+.doc-toc :focus-visible {
+	outline-offset: -2px;
+}
+
+.doc-folds {
+	display: none;
+	gap: 8px;
+	margin-top: 24px;
+}
+
+.doc-fold {
+	border-radius: 14px;
+	background: var(--tile);
+}
+
+.doc-fold > summary {
+	min-height: 48px;
+	padding-inline: 16px;
+}
+
+.doc-fold > nav {
+	padding: 4px 8px 12px;
+}
+
+.doc-fold > .toc {
+	padding-inline: 16px;
+}
+
+.doc-fold .doc-pages :is(a, summary):hover {
+	background: var(--raise);
+}
+
+.doc-stuck {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	max-width: 76ch;
+	margin-top: 56px;
+	padding: 18px 22px;
+	border-radius: 18px;
+	background: var(--tile);
+	color: var(--text-2);
+	font-size: 15px;
+	text-decoration: none;
+	transition: background-color 160ms var(--move);
+}
+
+.doc-stuck:hover {
+	background: var(--raise);
+}
+
+.doc-stuck strong {
+	display: block;
+	color: var(--on-accent);
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.doc-stuck .icon:first-child {
+	color: var(--accent-hi);
+}
+
+.doc-stuck .icon:last-child {
+	margin-left: auto;
+}
+
+@media (max-width: 1279px) {
+	.doc {
+		grid-template-columns: 232px minmax(0, 1fr);
+	}
+
+	.doc-toc {
+		display: none;
+	}
+
+	.doc:not(.wide) .doc-folds {
+		display: grid;
+	}
+}
+
+@media (min-width: 1024px) {
+	.doc-fold:first-child {
+		display: none;
+	}
+}
+
+@media (max-width: 1023px) {
+	.doc,
+	.doc.wide {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+	}
+
+	.doc-side {
+		position: relative;
+		top: 0;
+		z-index: 2;
+		max-height: none;
+	}
+
+	.doc-side > .doc-pages,
+	.doc-side:not(:has(.site-search)) {
+		display: none;
+	}
+
+	.doc .doc-folds {
+		display: grid;
+	}
+}
+
+@media (max-width: 599px) {
+	.docs-tabs > div {
+		justify-content: space-between;
+		gap: 14px;
+	}
+
+	.docs-tabs .icon {
+		display: none;
+	}
+
+	.doc .doc-table td:first-child:nth-last-child(2) code {
+		overflow-wrap: anywhere;
+	}
+
+	.doc .doc-table :is(th, td):nth-child(-n + 2) {
+		min-width: 6em;
+	}
+
+	.doc .doc-table :is(th, td):first-child:nth-last-child(2) {
+		min-width: 8em;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		scroll-behavior: auto;
+	}
+}

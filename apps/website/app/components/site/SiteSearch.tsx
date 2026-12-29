@@ -26,8 +26,10 @@ export function HitIcon({ group, hit, size }: { group: Results[number]["id"]; hi
 	return <Icon name={GROUPS[group].icon} size={size} />;
 }
 
-/** Searches the guides, the questions and the store. Results show while typing, and Enter opens them on their own page. */
-export function SiteSearch({ id, className, q = "", placeholder = "common.search_dashhub" }: { id: string; className: string; q?: string; placeholder?: string }) {
+type Props = { id: string; className: string; q?: string; placeholder?: string; within?: "developers" };
+
+/** Searches the guides, the questions and the store, or the developer documentation alone. Results show while typing, and Enter opens them on their own page. */
+export function SiteSearch({ id, className, q = "", placeholder = "common.search_dashhub", within }: Props) {
 	const [value, setValue] = useState(q);
 	const [open, setOpen] = useState(false);
 	const box = useRef<HTMLDivElement>(null);
@@ -36,9 +38,9 @@ export function SiteSearch({ id, className, q = "", placeholder = "common.search
 
 	useEffect(() => {
 		if (!open || words.length < 2) return;
-		const wait = setTimeout(() => load(localPath(`/search?q=${encodeURIComponent(words)}`)), 180);
+		const wait = setTimeout(() => load(localPath(`/search?q=${encodeURIComponent(words)}${within ? `&in=${within}` : ""}`)), 180);
 		return () => clearTimeout(wait);
-	}, [open, words, load]);
+	}, [open, words, load, within]);
 	useEffect(() => {
 		const away = (e: Event) => !box.current?.contains(e.target as Node) && setOpen(false);
 		document.addEventListener("pointerdown", away);
@@ -69,8 +71,9 @@ export function SiteSearch({ id, className, q = "", placeholder = "common.search
 			<Form method="get" action="/search" role="search" onSubmit={() => setOpen(false)} data-track="search" data-track-field="q">
 				<Icon name="search" size={className === "search" ? 22 : 18} />
 				<label className="sr" htmlFor={id}>
-					{t("common.search_dashhub")}
+					{t(within ? placeholder : "common.search_dashhub")}
 				</label>
+				{within && <input type="hidden" name="in" value={within} />}
 				<input
 					id={id}
 					type="search"
@@ -92,7 +95,7 @@ export function SiteSearch({ id, className, q = "", placeholder = "common.search
 						{data.results.map((g) => (
 							<section key={g.id} aria-label={t(GROUPS[g.id].label)}>
 								<h2>{t(GROUPS[g.id].label)}</h2>
-								{g.hits.slice(0, 3).map((hit) => (
+								{g.hits.slice(0, within ? 8 : 3).map((hit) => (
 									<Link key={hit.to} to={hit.to} onClick={() => setOpen(false)}>
 										<HitIcon group={g.id} hit={hit} size={20} />
 										<span>

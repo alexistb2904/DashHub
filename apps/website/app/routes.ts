@@ -28,6 +28,7 @@ const pages = (id: (name: string) => string) => [
 
 	route("docs", "routes/docs/index.tsx", { id: id("docs/index") }),
 	route("docs/faq", "routes/docs/faq.tsx", { id: id("docs/faq") }),
+	route("docs/troubleshooting", "routes/docs/troubleshooting.tsx", { id: id("docs/troubleshooting") }),
 	route("docs/connect", "routes/docs/connect.tsx", { id: id("docs/connect") }),
 	route("docs/android", "routes/docs/android.tsx", { id: id("docs/android") }),
 	route("docs/iphone-ipad", "routes/docs/iphone-ipad.tsx", { id: id("docs/iphone-ipad") }),

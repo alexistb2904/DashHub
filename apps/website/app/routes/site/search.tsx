@@ -9,10 +9,12 @@ import { seo } from "../../seo";
 import type { Route } from "./+types/search";
 
 export async function loader({ request }: Route.LoaderArgs) {
-	const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
+	const { searchParams } = new URL(request.url);
+	const q = searchParams.get("q")?.trim().slice(0, 80) ?? "";
+	const within = searchParams.get("in") === "developers" ? ("developers" as const) : undefined;
 	if (q && limited(request, "site", 120)) throw new Response("Too many searches. Try again in a minute.", { status: 429, headers: { "retry-after": "60" } });
-	const { used, results } = q ? await searchSite(q) : { used: "", results: [] };
-	return { q, used, results, start: results.length ? [] : await startingPoints(), origin: env.publicUrl };
+	const { used, results } = q ? await searchSite(q, within) : { used: "", results: [] };
+	return { q, within, used, results, start: results.length ? [] : await startingPoints(), origin: env.publicUrl };
 }
 
 export const meta = ({ loaderData: d }: Route.MetaArgs) =>
@@ -32,7 +34,12 @@ export default function Search({ loaderData: d }: Route.ComponentProps) {
 			<header className="docs-hero">
 				<h1>{title}</h1>
 				{d.used !== d.q && found && <p className="lede">{t("common.corrected", d.q, d.used)}</p>}
-				<SiteSearch id="q" className="search" key={d.q} q={d.q} />
+				<SiteSearch id="q" className="search" key={d.q} q={d.q} within={d.within} placeholder={d.within && "common.search_developer_docs"} />
+				{d.within && d.q && (
+					<Link className="chip" to={`/search?q=${encodeURIComponent(d.q)}`}>
+						{t("common.search_everywhere")}
+					</Link>
+				)}
 				{d.results.length > 1 && (
 					<nav className="chips" aria-label={t("common.results")}>
 						{d.results.map((g) => (

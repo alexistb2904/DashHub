@@ -1,0 +1,187 @@
+.page.fixes {
+	max-width: calc(920px + 2 * var(--pad));
+	interpolate-size: allow-keywords;
+}
+
+.fixes-places {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+	margin: 28px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.fixes-places legend {
+	margin-bottom: 10px;
+	padding: 0;
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.fixes-places .chip {
+	position: relative;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 22px;
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.fixes-places input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.fixes-places .chip:has(:checked) {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.fixes-places .chip:has(:focus-visible) {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 3px;
+}
+
+.fixes section {
+	margin-top: 44px;
+}
+
+.fixes-list {
+	display: grid;
+	gap: 6px;
+	margin-top: 14px;
+}
+
+.fixes-list details {
+	border-radius: 16px;
+	background: var(--tile);
+	scroll-margin-top: 8px;
+}
+
+.fixes-list summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 56px;
+	padding: 12px 20px;
+	border-radius: 16px;
+	cursor: pointer;
+	list-style: none;
+	transition: background-color 160ms var(--move);
+}
+
+.fixes-list summary::-webkit-details-marker {
+	display: none;
+}
+
+.fixes-list summary:hover {
+	background: var(--raise);
+}
+
+.fixes-list summary strong {
+	color: var(--on-accent);
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+.fixes-list summary .icon {
+	color: var(--text-2);
+	transition: rotate 260ms var(--arrive);
+}
+
+.fixes-list [open] > summary .icon {
+	rotate: 180deg;
+}
+
+.fixes-list details::details-content {
+	block-size: 0;
+	overflow: hidden;
+	transition:
+		block-size 260ms var(--arrive),
+		content-visibility 260ms allow-discrete;
+}
+
+.fixes-list details[open]::details-content {
+	block-size: auto;
+}
+
+.fixes-list details > div {
+	padding: 6px 20px 20px;
+	line-height: 1.6;
+}
+
+.fixes-list :is(p, li) {
+	max-width: 68ch;
+}
+
+.fixes-list ol {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: fix;
+}
+
+.fixes-list li {
+	position: relative;
+	padding: 1px 0 0 42px;
+	counter-increment: fix;
+}
+
+.fixes-list li::before {
+	content: counter(fix);
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: var(--raise);
+	color: var(--on-accent);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.fixes-list li:first-child::before {
+	background: var(--accent);
+}
+
+.fixes a:not(.button, .anchor) {
+	color: var(--accent-hi);
+}
+
+.fixes-more {
+	margin-top: 16px;
+	font-size: 15px;
+}
+
+.fixes-more .anchor {
+	opacity: 1;
+}
+
+.fixes-code {
+	margin-top: 44px;
+	color: var(--text-2);
+}
+
+@media (max-width: 599px) {
+	.fixes-list summary,
+	.fixes-list details > div {
+		padding-inline: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fixes-list details::details-content,
+	.fixes-list summary .icon {
+		transition: none;
+	}
+}

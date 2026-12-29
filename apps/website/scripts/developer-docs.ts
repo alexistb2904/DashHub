@@ -95,6 +95,7 @@ export async function readDeveloperDocs() {
 			});
 
 			const seen: Record<string, number> = {};
+			const headings: { id: string; text: string }[] = [];
 			let label = title;
 			const blocks = (list: Token[]): Block[] =>
 				list.flatMap((token): Block[] => {
@@ -103,7 +104,9 @@ export async function readDeveloperDocs() {
 						const name = slug(token.text);
 						const before = (seen[name] = (seen[name] ?? -1) + 1);
 						label = plain(token.text);
-						return [{ id: before ? `${name}-${before}` : name, depth: token.depth, html: inline(token.tokens!) }];
+						const id = before ? `${name}-${before}` : name;
+						headings.push({ id, text: label });
+						return [{ id, depth: token.depth, html: inline(token.tokens!) }];
 					}
 					if (token.type === "code") {
 						const language = languageOf(token.lang);
@@ -118,7 +121,7 @@ export async function readDeveloperDocs() {
 					return [{ html: marked.parser([token]) }];
 				});
 			const path = `/developers/${source.slice("docs/".length, -".md".length)}`;
-			return { path, source, folder: source.split("/")[1], title, description, order, markdown, words: [...words].join(" "), blocks: blocks(tokens) };
+			return { path, source, folder: source.split("/")[1], title, description, order, markdown, words: [...words].join(" "), headings, blocks: blocks(tokens) };
 		})
 		.sort((a, b) => FOLDERS.indexOf(a.folder) - FOLDERS.indexOf(b.folder) || a.order - b.order);
 

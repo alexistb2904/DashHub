@@ -82,5 +82,10 @@
 	"common.corrected": "Rien pour « {0} ». Voici les résultats pour « {1} ».",
 	"common.results": "Résultats",
 	"common.good_places_to_start": "Par où commencer",
-	"common.developer_docs": "Docs développeur (en anglais)"
+	"common.developer_docs": "Docs développeur (en anglais)",
+	"common.fix_a_problem": "Dépannage",
+	"common.developers": "Développeurs",
+	"common.documentation": "Documentation",
+	"common.search_developer_docs": "Chercher dans la doc développeurs",
+	"common.search_everywhere": "Chercher sur tout le site"
 }

@@ -14,13 +14,3 @@ export const ServerCrumb = ({ page }: { page: string }) => (
 		<Link to="/docs/server">{t("docs.dashhub_server")}</Link> / {t(page)}
 	</>
 );
-
-export const ServerLinks = ({ current }: { current: string }) => (
-	<>
-		{SERVER_PAGES.filter((p) => p.to !== current).map((p) => (
-			<Link key={p.to} className="button" to={p.to}>
-				{t(p.title)}
-			</Link>
-		))}
-	</>
-);

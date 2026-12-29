@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { correct, match } from "../app/search.ts";
+import { correct, headingFor, match } from "../app/search.ts";
 
 const entry = (title: string, text = "", body = "") => ({ to: `/${title}`, title, text, body });
 const titles = (q: string, ...entries: ReturnType<typeof entry>[]) => match(q, entries).map((e) => e.title);
@@ -24,4 +24,14 @@ test("a mistyped word becomes the closest known one, and a word with no neighbou
 	assert.equal(correct("Spotfy phone", known), "spotify phone");
 	assert.equal(correct("fff", known), "fff");
 	assert.equal(correct("wxyzabc", known), "wxyzabc");
+});
+
+test("a word that is only in a heading leads to that heading", () => {
+	const headings = [
+		{ id: "kinds", text: "Kinds of field" },
+		{ id: "choices", text: "Dynamic choices" },
+	];
+	assert.equal(headingFor("dynamic choices", "field()", headings)?.id, "choices");
+	assert.equal(headingFor("field", "field()", headings), undefined);
+	assert.equal(headingFor("printer", "field()", headings), undefined);
 });

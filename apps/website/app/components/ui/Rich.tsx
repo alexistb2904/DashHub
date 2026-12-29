@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { Link } from "react-router";
 import { t } from "../../i18n";
+import { Link } from "../../link";
 import { LINK } from "../../seo";
 
 export function Rich({ text }: { text: string }) {

@@ -12,3 +12,5 @@
 @import "./market/packs-and-shares.css";
 @import "./market/site-search.css";
 @import "./market/docs.css";
+@import "./market/docs-shell.css";
+@import "./market/docs-fixes.css";
