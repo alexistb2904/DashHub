@@ -164,6 +164,7 @@ DashHub on a machine that stays on.
 | [Stream Deck, MIDI, HDMI-CEC and Docker on the server](server/hardware.md) | Give the server's container access to USB devices, MIDI, HDMI-CEC and Docker. |
 | [Install the server without Docker](server/without-docker.md) | Run DashHub Server from a checkout with systemd. |
 | [Update the server](server/update.md) | Update DashHub Server with Docker, Coolify or systemd. |
+| [Move to the new folders](server/migrate-folders.md) | Update a source checkout, a systemd server or a fork from the folders of DashHub 0.5.6 to the new ones. |
 
 ## Write an extension
 

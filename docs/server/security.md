@@ -24,6 +24,7 @@ docker compose exec dashhub python -m dashhub --server admin reset
 Without Docker:
 
 ```sh
+cd /opt/dashhub/apps/server
 sudo -u dashhub DASHHUB_DATA=/var/lib/dashhub /opt/dashhub/.venv/bin/python -m dashhub --server admin reset
 ```
 

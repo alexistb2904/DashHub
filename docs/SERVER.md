@@ -17,7 +17,8 @@ These pages explain how to install and use DashHub Server. Start with [How DashH
 - [Stream Deck, MIDI, HDMI-CEC and Docker on the server](server/hardware.md): give the server's container access to USB devices, MIDI, HDMI-CEC and Docker.
 - [Install the server without Docker](server/without-docker.md): run DashHub Server from a checkout with systemd.
 - [Update the server](server/update.md): update DashHub Server with Docker, Coolify or systemd.
+- [Move to the new folders](server/migrate-folders.md): update a source checkout, a systemd server or a fork from the folders of DashHub 0.5.6 to the new ones.
 
 ## Update
 
-See [Update the server](server/update.md). A server installed without Docker before the folders moved needs one more command, once. It is on that page.
+See [Update the server](server/update.md). A server installed without Docker before the folders moved needs one more command, once: `sudo python3 tools/migrate.py --apply`. [Move to the new folders](server/migrate-folders.md) explains it.
