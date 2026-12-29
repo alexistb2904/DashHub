@@ -25,7 +25,7 @@ Small, working examples of every way to add something to DashHub. A test loads a
   - macOS: `~/Library/Application Support/com.dashhub.desktop`
 - **Webhook**: turn on **Webhooks** in **Editor > Extensions**, then run a script with the address of DashHub, such as `python push.py http://127.0.0.1:<port>`. The port is under **Editor > Settings > Devices > Network settings**.
 - **Custom HTML**: add a **Custom HTML** widget and paste the file.
-- **Theme**: import the file in the editor's theme settings.
+- **Theme**: use **Import a theme** in **Editor > Extensions > Store > Themes**.
 - **Profile**: import the file in the editor's profiles. An imported API request stays off until you approve it.
 - **MCP**: turn on **AI assistants (MCP)** in **Editor > Extensions**, which shows the address to use.
 

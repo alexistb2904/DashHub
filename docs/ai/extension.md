@@ -44,9 +44,12 @@ Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/e
 | `settings`, `widgets`, `presets` | `()` | see below |
 | `extends` | `()` | other plugins' widget types allowed to run its actions |
 | `category`, `system` | `None`, `False` | id of the plugin this one is a sub-category of, list with built-ins |
-| `keywords` | `()` | brands and products the searches find it with. `button`/`slider`/`preset`/`@action`/widgets take `keywords=` and `section=` (heading inside the category). New after 0.4.8 |
+| `keywords` | `()` | brands and products the searches find it with. `button`/`slider`/`preset`/`@action`/widgets take `keywords=` and `section=` (heading inside the category). The attribute and `section=` are new after 0.4.8 |
 | `private_storage` | `False` | block `storage.of(id)`. Set when storing tokens or history |
 | `private_state` | `False` | state never sent to remote screens |
+| `shown_only` | `False` | only screens use its state: polled every 12 s at most while every open page is hidden |
+| `vision_zones` | `{}` | screen regions the owner calibrates (see [Local Vision](../reference/vision.md)) |
+| `credits` | `()` | `(name, url)` pairs shown under Credits |
 | `setup_help` | `None` | locale key shown when a widget is added |
 | `retired` | `()` | setting keys erased on load |
 | `stream_deck_support` | none | `{"<type>": "full"\|"keys"\|"simple"}` + `stream_deck(self, w, wide, high)` (see [Draw a widget on Stream Deck keys](../extensions/stream-deck-keys.md)) |
@@ -104,6 +107,8 @@ Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=
 | `remote` | `url="/p/<id>/<route>?x={other}"`, route returns `[{"value","label","group"?,"icon"?}]`. `{query}` = server search (`debounce`, `min_chars`). `multi=True` gives `[{value,label}]`. Saves `<key>_label`. NEVER name a field `query` |
 | `list`, `entries` | `list[str]` (`source` state path), rows (`choices` columns, default `name`,`url`) |
 | `link` | button that opens `url`, a page of the plugin, in a new tab. No value. New after 0.5.3 |
+| `order` | every one of `choices`, in the user's order, gives a list. New after 0.5.3 |
+| `installs` | settings only: what the plugin can install in other programs, rows from `url`. New after 0.4.7. See [field()](../reference/fields.md) |
 | `secret` | never sent to browser, empty save keeps it. MUST hold every token/password |
 | `keys`, `app`, `process`, `path`, `paths`, `page`, `icon`, `sound`, `bgcolor`, `inkcolor`, `image`, `images`, `videos`, `folder`, `folders`, `actions` | pickers |
 
@@ -111,13 +116,13 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 
 ## Actions, controls, presets
 
-`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, guess=True, keywords=())`
+`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=(), section=None, guess=True)`
 
 - Id `<plugin>.<id>`. Fields arrive as kwargs, give each a default. Prefer `async`.
 - `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `guess=False`: lit only once the state says so, for a press that may be refused or needs a next step. `short`: library button. `hidden`: only own widgets.
-- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise: screen shows `"<label>: <msg>"`, write msg for users.
+- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise `RuntimeError`/`ValueError`: screen shows `"<label>: <msg>"`, write msg for users. `OSError` and its children (`FileNotFoundError`, `ConnectionError`, `TimeoutError`, most aiohttp errors): msg goes to the log, screen shows a general sentence.
 
-`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/platform/pc/integration.py`.
+`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None, section=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/platform/pc/integration.py`.
 
 `button(label, icon, do, icon_on=None, **params)`, `slider(label, icon, control, w=2, h=6, **params)`, `preset(label, icon, type, /, w=2, h=2, **props)`.
 
@@ -167,7 +172,7 @@ async def devices(self, req):
 
 ## OS-specific
 
-Top of `plugin.py`: `if sys.platform != "win32": raise ImportError("Windows only")`. Multi-OS backends: pick in `start()` (`plugins/media/`).
+Top of `plugin.py`: `if sys.platform != "win32": raise ImportError("Windows only")`. Multi-OS backends: pick by `sys.platform` when first used (`make_backend` in `plugins/media/plugin.py`).
 
 ## Minimal example
 
@@ -255,7 +260,7 @@ print("counter: ok")
 2. Release = tag `v1.0.0`, `1.2.3` or `v2.0.0-beta.1` whose commit has a valid `dashhub.json` (matching `id`). Seen tags are frozen: every fix needs a new tag. Notes from the forge release.
 3. Sign in (GitHub/Discord), submit at `/submit`: name, title, one-line summary, Markdown description, square logo (SVG or 256 px+), pictures, video, dependencies. First version is moderated, later tags auto-publish (about 30 min, or "Check for new versions").
 4. Review rejects: behavior unlike the description, undisclosed data leaving the PC, downloading code to run.
-5. Install: `dashhub://install/<id>`, `/edit?install=<id>`, Editor > Extensions > Get from the marketplace. Limits 2000 files, 80 MB.
+5. Install: `dashhub://install/<id>`, `/edit?install=<id>`, Editor > Extensions > Store. Limits 2000 files, 20 MB zipped, 80 MB unpacked.
 
 ## API breaks (core changes)
 

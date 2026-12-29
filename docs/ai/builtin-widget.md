@@ -41,7 +41,7 @@ type Widget = { id; type; x; y; w; h; machine?; [field: string]: any }; // core/
 - Helpers (`core/logic`): `resolve(obj, path)` value at a path, `render(template, obj)` fills `{path}` placeholders, `test`/`testAll` conditions.
 - Strings: `t(key, values?)` from `core/i18n`. `locale()` for `Intl` and `toLocaleString`.
 - `Icon` (`core/icons`): `<Icon name={w.icon} size={18} />`, unknown names fall back to `grid`.
-- `useShown(ref)` (`widgets/useShown`): false when off-page, tab hidden or screen asleep. MUST gate intervals, animations and fetches with it.
+- `useShown(ref)` (`widgets/useShown`): false when off-page or when the browser tab is hidden. MUST gate intervals, animations and fetches with it.
 - `editing` signal (`core/store`): true in the editor preview. No side effects (sounds, sends) while editing.
 - Server actions: `send("/api/do/" + w.id, { do, ...params })` (store) only if a builtin plugin handles it (see `apps/server/dashhub/builtin/timers.py`).
 - Reusable UI in `core.tsx`: `Key` (pressable tile), `Bar`, `Empty`, `Feed`. Chart helpers in `charts.tsx`, metrics in `measures.ts`.
@@ -131,7 +131,7 @@ Plus: imports in `entries/hub.tsx` and `entries/edit.tsx`, the CSS in a sheet of
 ## Tests and checks
 
 - `pnpm --dir apps/ui check` (tsc).
-- `apps/server/.venv` python: `apps/server/tests/i18n/test_i18n.py`, `apps/server/tests/dashboard/test_catalogue.py` (template tiles must be core or extension types, core list = `registerWidget("...")` calls), `apps/server/tests/dashboard/test_widget_code.py`. Full: `python tools/checks/test_all.py`.
+- `apps/server/.venv` python: `apps/server/tests/i18n/test_i18n.py`, `apps/server/tests/dashboard/test_catalogue.py` (template tiles must be core or extension types, and `deck_tools.py` `CORE` must list every type of `CORE_WIDGETS`), `apps/server/tests/dashboard/test_widget_code.py`. Full: `python tools/checks/test_all.py`.
 - `apps/ui/tests/browser/test_ui.py` (Chromium + WebKit): hovers every Library item, asserts a preview and zero `.missing`. A widget that throws in the editor fails it. If you change editor DOM, labels or flows, MUST update its selectors in the same commit. In WebKit a click does not focus: assert focus only after a key press.
 - New pure logic (a parser, a plan like `ringPlan.ts`): export it and add a small assert test.
 

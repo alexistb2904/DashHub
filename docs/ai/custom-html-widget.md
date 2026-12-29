@@ -62,7 +62,7 @@ Only these, minus names in `denied`:
 - Side effect: any quoted dotted literal (`"logo.png"`) is also requested. Harmless, avoid when easy.
 - Value is resolved by dotted path in the state tree, so `push.temperature` gives an object `{value,unit,level,at}`. Read numbers as `Number(v?.value ?? v)`.
 
-Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.4: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `windows.muted` `windows.mic_muted` `discord.mute` (bool), `discord.channel` (true during a call), `obs.streaming` `obs.recording`, `clock.minute` (minutes since midnight), `clock.weekday` (1 Monday to 7 Sunday), `vars.<name>` (set with `flow.set`), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions. More names: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 7.
+Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.6: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `windows.muted` `windows.mic_muted` `discord.mute` (bool), `discord.channel` (name of the voice channel, `null` outside a call), `obs.streaming` `obs.recording`, `clock.minute` (minutes since midnight), `clock.weekday` (1 Monday to 7 Sunday), `vars.<name>` (set with `flow.set`), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions. More names: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 7.
 Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
 
 ## Manifest
@@ -260,7 +260,7 @@ Pasteable JSON (editor paste, or `.json` file, max 256 KB):
 ```
 
 - `name` max 60. `needs`: extension ids the widget or its actions require (core actions need none). `w`/`h` clamped 1 to 24, default 2.
-- Import strips `id x y machine review off shared allow share grants refused`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
+- Import strips `id x y machine review off shared allow share grants refused soundWhere anyway`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
 - Publish: https://dashhub.alexistb.com/share?kind=widget (account, 10 shares per day, public at once). Description takes Markdown: list actions to switch on, origins to allow, settings. New versions show in the store `Updates`, keeping user settings, allowed origins and actions.
 - NEVER put secrets, tokens, personal names or LAN addresses in shared code.
 

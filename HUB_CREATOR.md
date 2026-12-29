@@ -85,8 +85,8 @@ Leave it out where it brings nothing. A button the user presses without looking 
 - The navigation bar can be set for this profile. Leave these out to follow the user's own settings: `bar` (show, swipe, button), `side` (left, right, top, bottom), `nav` (full, slim), `dots` (true or false, the page dots), `dotsAt` (left, right, top, bottom) and `swipe` (`x` to change page sideways, `y` to change page up and down). They fit a profile that needs the whole screen, such as a game dashboard with `"bar": "swipe"`.
 - `profile.only` (conditions, written like `when`) limits any trigger. `profile.defaultPage` is the id of the page to open on, else the first one.
 - At most 30 pages and 400 widgets in one file.
-- Ids can be any short text. Import gives every page, widget and sequence a new id, so only `flow.call` → sequence ids need to match inside the file.
-- `flow.page` with a page id and `flow.profile_on` with a profile id won't survive import. Use `"page": "next"` or `"page": "prev"`.
+- Ids can be any short text. Import gives every page, widget and sequence a new id, and follows the references between them, so they only need to match inside the file.
+- `flow.page` takes the id of a page of the file, `next` or `prev`. `flow.profile_on` and `flow.profile_off` can't name a profile of another file: the user picks it in the editor.
 - A profile file can hold automations, in an `automations` list next to `sequences`. [Automations](https://github.com/alexistb2904/DashHub/blob/main/docs/reference/automations.md) describes their format. If you can't read that page, describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**. Imported automations stay off until the user turns them on.
 
 ### 4. The grid
@@ -139,10 +139,10 @@ y:8 [           ][          ][ btn 4×2 ][ btn 2×2 ][ btn 3×2 ]
 | `text` | 4 × 2 | `text`, `size` (s, m, l), `align` (left, center) |
 | `web` | 6 × 4 | `url`, `zoom`, `reload` (minutes), `interactive` |
 | `html` | 4 × 4 | `html`, `paths` (the readings it uses), `transparent`. How to write one: [docs/ai/custom-html-widget.md](https://github.com/alexistb2904/DashHub/blob/main/docs/ai/custom-html-widget.md) |
-| `gallery` | 4 × 4 | `photos` (a list of photo names), `design` (slideshow, single, grid, carousel), `every` (seconds, 3 to 120), `effect` (fade, slide, zoom), `fit` (cover, contain), `shuffle` |
+| `gallery` | 4 × 4 | `source` (photos, folder), `photos` (a list of photo names), `folder`, `design` (slideshow, single, grid, carousel), `every` (seconds, 3 to 120), `effect` (fade, slide, zoom), `fit` (cover, contain), `shuffle` |
 | `video` | 4 × 3 | `source` (videos, folder), `videos`, `folder`, `design` (one, playlist), `fit` (cover, contain), `shuffle`, `sound` |
 
-Every widget also takes `bg` (a background color such as `#1c3f6e`, or `transparent` for no tile at all), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (left out for automatic), `textSize` (s, m, l, xl), `opacity` (0.3 to 1), `corners`, `looks` and `showWhen` (both in section 7).
+Every widget also takes `bg` (a background color such as `#1c3f6e`, or `transparent` for no tile at all), `bgImage` (a photo name) with `bgDim` (0 to 0.8), `textColor` and `iconColor` (left out for automatic), `textSize` (s, m, l, xl), `opacity` (0 for no background, up to 1), `corners`, `looks` and `showWhen` (both in section 7).
 
 Leave the colors out by default: the user's theme already sets them. Keep `bg` for the one or two main keys of a page, and for a state worth noticing.
 
@@ -191,7 +191,7 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `discord.tuning`, `discord.mixer` | see the manifest | only once **Voice tuning widgets** is on in the Discord extension. `discord.mixer` has `balance` |
 | `docker.containers` | 6 × 4 | `only_running` |
 | `games.library` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `show` (new, recent, forgotten, solo, multi, coop, controller), `order` (name, playtime, size), `launcher`, `mine`, `libraries`, `games` |
-| `games.programs` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf), `names`, `shuffle`, `libraries` |
+| `games.programs` | 8 × 4 | `tap` (sheet, launch, none), `count`, `layout` (grid, shelf, dock), `names`, `shuffle`, `libraries` |
 | `games.continue` | 8 × 4 | `launcher` |
 | `games.free` | 8 × 4 | `next` |
 | `games.random` | 2 × 2 | `show` (new, recent, forgotten, solo, multi, coop, controller), `launcher` |
@@ -260,14 +260,16 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `kodi.player` | 8 × 4 | the fields of `media.player` |
 | `lights.list` | 4 × 4 | `title`, `lights` |
 | `lights.effects` | 6 × 6 | `light`, `title`, `effects`, `speed` (slow, normal, fast) |
+| `lights.color` | 6 × 6 | `light`, `title` |
+| `lights.light` | 4 × 4 | `light`, `title` |
 | `lights.profiles` | 4 × 4 | `title` |
 | `linear.issues` | 6 × 4 | `source` |
 | `linear.cycle` | 6 × 4 | `team`, `mine` |
 | `linear.inbox` | 6 × 4 | `unread` |
 | `mail.unread` | 2 × 2 | `account` (all, 1, 2, 3), `breakdown` |
 | `markets.watch` | 4 × 2 | `assets` |
-| `media.player` | 8 × 4 | `design` (ambient, vinyl, classic, cover, minimal, bar, art, sleeve, ring, cassette, polaroid, poster, ticket), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic) |
-| `media.lyrics` | 6 × 4 | `style` (fill, glow, karaoke, pop, dynamic) |
+| `media.player` | 8 × 4 | `design` (ambient, vinyl, classic, cover, minimal, bar, art, sleeve, ring, cassette, polaroid, poster, ticket), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic), `lyricsColors`, `hideCredit` |
+| `media.lyrics` | 6 × 4 | `style` (fill, glow, karaoke, pop, dynamic), `lyricsColors`, `hideCredit` |
 | `meetings.controls` | 6 × 4 | `app` (auto, teams, zoom, meet) |
 | `midi.piano` | 12 × 5 | `device`, `start`, `octaves`, `channel`, `velocity` |
 | `midi.pads` | 6 × 6 | `device`, `start`, `size` (2x4, 4x4, 8x8), `names`, `channel`, `velocity` |
@@ -317,7 +319,7 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `sonos.player` | 8 × 4 | `room`, the fields of `media.player` |
 | `sonos.rooms` | 4 × 4 | `rooms` |
 | `soundboard.board` | 6 × 4 | `sounds`, `volume` |
-| `spotify.player` | 8 × 4 | `controls`, `details`, `design` (the same as `media.player`), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic) |
+| `spotify.player` | 8 × 4 | `controls`, `details`, `design` (the same as `media.player`), `seek`, `immersive`, `expand`, `style` (fill, glow, karaoke, pop, dynamic), `lyricsColors`, `hideCredit` |
 | `spotify.library` | 8 × 4 | `view` (playlists, tracks, albums, artists, shows, recent, top_tracks, top_artists, playlist), `playlist`, `range` (short_term, medium_term, long_term), `layout` (grid, list, shelf), `titles` |
 | `spotify.search` | 8 × 5 | `types` |
 | `spotify.queue` | 4 × 4 | `design` (list, next) |
@@ -340,6 +342,8 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `twitch.events` | 6 × 4 |  |
 | `twitch.chat` | 6 × 6 | `write` |
 | `uptimekuma.status` | 4 × 4 | `only_down` |
+| `wallpaperengine.current` | 6 × 4 | `monitor`, `tap` (list, random, none), `title` |
+| `wallpaperengine.library` | 8 × 6 | `wallpapers`, `monitor` |
 | `weather.now` | 4 × 2 |  |
 | `weather.hours` | 8 × 2 | `rain` |
 | `weather.days` | 4 × 4 |  |
@@ -355,7 +359,7 @@ A photo name is what `POST /api/admin/photo` answers for the image sent as the r
 | `wled.lights` | 6 × 4 | `title`, `lights` |
 | `youtube.live` | 6 × 4 | `trend` |
 | `youtube.chat` | 6 × 6 | `write` |
-| `activity.summary` | 4 × 2 | `report`, `period` (day, week, month, year), `display` (stat, linechart, barchart, piechart, ranking, heatmap, goal, gauge), `app`, `category`, `project`, `language`, `game`, `label` |
+| `activity.summary` | 4 × 2 | `report`, `period` (day, week, month, year), `display` (stat, linechart, barchart, piechart, ranking, heatmap, goal, gauge), `app`, `category`, `project`, `language`, `game`, `label`, `results`, `goalMinutes` |
 | `activity.current` | 4 × 2 | `report` (current_activity, current_project, current_game), `label` |
 | `activity.timeline` | 8 × 4 | `app`, `category`, `project`, `language`, `game`, `label` |
 
@@ -373,7 +377,7 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 
 - `flow.call` (`sequence`), `flow.delay` (`ms`, up to 10000), `flow.repeat` (`times` or `until`, `actions`). `until` takes conditions, such as `{ "conds": [{ "path": "loop.seconds", "op": ">=", "value": "60" }] }`, and a second press ends the loop
 - `flow.if` (`branches`, `else`), `flow.set` (`name`, `op`: set, toggle, add, `value`)
-- `flow.page` (`page`: next, prev), `flow.profile_on` and `flow.profile_off` (`profile`), `flow.theme` (`theme`), `flow.automation` (`automation`), `flow.stop_automation` (`automation`, empty to stop every loop)
+- `flow.page` (`page`: a page id, next, prev), `flow.profile_on` and `flow.profile_off` (`profile`), `flow.theme` (`theme`), `flow.automation` (`automation`), `flow.stop_automation` (`automation`, empty to stop every loop)
 - `flow.notify` (`title`, `body`, `screens`): a banner on the DashHub screens
 - `flow.pc_notify` (`title`, `body`, `buttons`, `timeout`): a notification on the PC, with up to 3 buttons that run actions
 - `flow.desktop_message` (`title`, `body`, `position`, `seconds`): a message over whatever is on the PC screen
@@ -395,7 +399,7 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 - **Clips:** `clips.folder`, `clips.record` (`mode` (toggle, start, stop)), `clips.save` (`seconds` (15, 20, 30, 60, 120, 300, 600))
 - **Deezer:** `deezer.flow`, `deezer.like` (`state` (toggle, on, off)), `deezer.next`, `deezer.pause`, `deezer.play` (`uri`), `deezer.prev`, `deezer.repeat` (`state` (cycle, off, all, one)), `deezer.resume`, `deezer.seek` (`pos`), `deezer.shuffle` (`state` (toggle, on, off)), `deezer.toggle`, `deezer.volume_step` (`step`)
 - **YouTube Music:** `youtubemusic.dislike` (`state` (toggle, on, off)), `youtubemusic.like` (`state` (toggle, on, off)), `youtubemusic.next`, `youtubemusic.pause`, `youtubemusic.play` (`uri`), `youtubemusic.play_next` (`uri`), `youtubemusic.prev`, `youtubemusic.queue` (`uri`), `youtubemusic.repeat` (`state` (cycle, off, all, one)), `youtubemusic.resume`, `youtubemusic.seek` (`pos`), `youtubemusic.shuffle` (`state` (toggle, on, off)), `youtubemusic.skip_by` (`seconds`), `youtubemusic.toggle`, `youtubemusic.volume_step` (`step`), `youtubemusic.volume_to` (`level`). `play_next` and `queue` only work with Pear Desktop
-- **Discord:** `discord.camera`, `discord.deafen`, `discord.device` (`side` (input, output), `device`), `discord.invite` (`guild`, `channel`, `max_age`, `max_uses`, `temporary`), `discord.join` (`guild`, `channel`), `discord.leave`, `discord.mute`, `discord.open_call`, `discord.open_channel` (`guild`, `channel`), `discord.option` (`option` (noise_suppression, echo_cancellation, automatic_gain_control)), `discord.ptt`, `discord.screenshare` (`source` (ask, screen, program), `program`), `discord.status` (`kind` (playing, listening, watching, competing), `name`, `text`, `line`, `timer` (none, since, until), `minutes`), `discord.play_sound` (`sound`), `discord.talk`
+- **Discord:** `discord.camera`, `discord.deafen`, `discord.device` (`side` (input, output), `device`), `discord.invite` (`guild`, `channel`, `max_age`, `max_uses`, `temporary`), `discord.join` (`guild`, `channel`), `discord.leave`, `discord.mute`, `discord.open_call`, `discord.open_channel` (`guild`, `channel`), `discord.option` (`option` (noise_suppression, echo_cancellation, automatic_gain_control)), `discord.ptt`, `discord.screenshare` (`source` (ask, screen, program), `program`), `discord.status` (`kind` (playing, listening, watching, competing), `name`, `text`, `line`, `timer` (none, since, until), `minutes`, `image`, `image_text`, `button1`, `link1`, `button2`, `link2`), `discord.play_sound` (`sound`), `discord.talk`
 - **Docker:** `docker.power` (`container`, `what` (restart, stop, start)), `docker.check_updates`
 - **Elgato lights:** `elgato.color` (`light`, `color`), `elgato.light` (`light`, `mode` (toggle, on, off)), `elgato.temperature` (`light`, `kelvin`)
 - **Game:** `games.stop` (`game`), `games.launch` (`game`), `games.folder` (`game`), `games.store` (`game`), `games.random` (`show` (new, recent, forgotten, solo, multi, coop, controller), `launcher`)
@@ -427,13 +431,14 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 - **OSC (VRChat, mixers, lighting software):** `osc.chatbox` (`target`, `text`, `sound`), `osc.press` (`target`, `address`), `osc.send` (`target`, `address`, `value`, `type` (auto, float, int, text, bool, none)), `osc.toggle` (`target`, `address`, `on`, `off`)
 - **Plex:** `plex.command` (`command` (play_pause, next, previous, stop), `player`)
 - **Presentation remote:** `presentation.black`, `presentation.next`, `presentation.previous`, `presentation.stop_timer`, `presentation.timer` (`minutes`)
+- **3D printers:** `printers.job` (`printer` (1, 2, 3), `what` (pause, resume, cancel))
 - **Proxmox VE:** `proxmox.power` (`guest`, `what` (start, shutdown, reboot, stop))
 - **Webhooks:** `push.clear` (`key`), `push.set` (`key`, `value`)
 - **Radio:** `radio.play` (`station`, `output`), `radio.stop`
 - **Reminders:** `reminders.add` (`text`, `minutes`, `at`, `repeat` (none, daily, weekdays, weekly, monthly)), `reminders.clear_done`, `reminders.done_next`, `reminders.snooze_next` (`minutes`)
 - **Universal remote (TVs and boxes):** `remotes.key` (`device`, `key`), `remotes.mute` (`device`), `remotes.open_app` (`device`, `app`), `remotes.power` (`device`, `mode` (toggle, on, off)), `remotes.source` (`device`, `source`), `remotes.text` (`device`, `text`)
 - **RSS feeds:** `rss.refresh`
-- **SteelSeries Sonar:** `sonar.mute` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming, both), `op` (toggle, on, off)), `sonar.set_volume` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming), `value`, `relative`)
+- **SteelSeries Sonar:** `sonar.mute` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming, both), `op` (toggle, on, off)), `sonar.set_volume` (`channel` (master, game, chatRender, chatCapture, media, aux), `mix` (monitoring, streaming), `value`, `relative`). On Linux: `sonar.headset_setting` (`setting`, `value`)
 - **Sonos:** `sonos.command` (`command` (play_pause, next, previous, stop), `room`), `sonos.join` (`room`, `to`), `sonos.leave` (`room`), `sonos.mute` (`room`)
 - **Sound / Soundboard:** `soundboard.folder`, `soundboard.play` (`sound`, `volume`, `again` (stop, restart, overlap), `device`), `soundboard.stop`
 - **Spotify:** `spotify.add` (`playlist`), `spotify.add_to` (`playlists`, `uri`), `spotify.device` (`device`), `spotify.follow` (`mode` (toggle, add, remove), `uri`), `spotify.jam` (`state` (toggle, on, off)), `spotify.like` (`mode` (toggle, add, remove), `uri`), `spotify.liked_songs` (`shuffle`), `spotify.new_playlist` (`name`, `uri`), `spotify.next`, `spotify.pause`, `spotify.play` (`uri`, `within`, `device`), `spotify.playlist` (`playlist`), `spotify.prev`, `spotify.queue` (`uri`), `spotify.remove` (`playlist`, `uri`), `spotify.repeat` (`state` (cycle, off, context, track)), `spotify.resume`, `spotify.reveal` (`uri`), `spotify.save` (`mode` (toggle, add, remove), `uri`), `spotify.seek` (`pos`), `spotify.shuffle` (`state` (toggle, on, off)), `spotify.skip_by` (`seconds`), `spotify.speed` (`rate`), `spotify.toggle`, `spotify.volume_step` (`step`), `spotify.volume_to` (`level`)
@@ -502,7 +507,7 @@ A button calls it with `{ "do": "flow.call", "sequence": "golive" }`. The full r
 
 Use one of these names for `icon`, `iconOn`, a page or a profile:
 
-`home edit grid mic mic-wave mic-off headphones headphones-off volume volume-off play pause next prev music gamepad chat discord phone-off lock sliders plug bell clock cpu monitor memory disk app folder terminal keyboard mouse globe moon sun cloud cloud-sun rain snow fog bolt drop branch grip repeat variable note layers type puzzle star heart power camera video record broadcast user bot battery settings alert image plus minus x check trash copy chevron-up chevron-down chevron-left chevron-right bluetooth battery-charging battery-low download upload shuffle wifi speed lightbulb thermometer lock-open door shield tv speaker fire leaf gift user-add coin megaphone trophy flag eye eye-off scissors film timer pulse refresh swap stop group send list map-pin rocket chart cart key window sparkle search webcam screenshot bookmark windy snowflake garage sofa water siren walk menu plane backspace shift steam xbox spotify twitch youtube external store wifi-off file-zip fullscreen panel-left panel-right arrow-up arrow-down line-chart pie-chart info devices help palette funnel calendar target api ranking undo redo heart-fill queue playlist-add album history more smartphone computer tablet repeat-one user-follow user-unfollow car github slack reddit epic gog heroic lutris docker elgato googlehome grafana homeassistant hue jellyfin kick kodi obs plex proxmox steelseries sonos streamlabs tailscale trello uptimekuma star-fill amazon riot battlenet ea ubisoft itch rockstar steering snap-left snap-right blender figma forgejo gitlab jira linear android apple applemusic deezer dial forward rewind piano remote rotate signal subtitles qbittorrent radarr resolve sonarr synology todoist transmission truenas unraid thumb-down thumb-down-fill youtubemusic`
+`home edit grid mic mic-wave mic-off headphones headphones-off volume volume-off play pause next prev music gamepad chat discord phone-off lock sliders plug bell clock cpu monitor memory disk app folder terminal keyboard mouse globe moon sun cloud cloud-sun rain snow fog bolt drop branch grip repeat variable note layers type puzzle star heart thumb-down thumb-down-fill power camera video record broadcast user bot battery settings alert image plus minus x check trash copy chevron-up chevron-down chevron-left chevron-right bluetooth battery-charging battery-low download upload shuffle wifi speed lightbulb thermometer lock-open door shield tv speaker fire leaf gift user-add coin megaphone trophy flag eye eye-off scissors film timer pulse rotate refresh swap stop group send list map-pin rocket chart cart key window sparkle openai search webcam screenshot bookmark windy snowflake garage sofa water siren walk menu plane backspace shift steam xbox spotify twitch youtube external store wifi-off file-zip fullscreen panel-left panel-right arrow-up arrow-down line-chart pie-chart info devices help palette funnel calendar target api ranking undo redo heart-fill queue playlist-add album history more smartphone computer tablet repeat-one user-follow user-unfollow car github slack reddit epic gog heroic lutris docker elgato googlehome grafana homeassistant hue jellyfin kick kodi obs plex proxmox steelseries sonos deezer applemusic youtubemusic streamlabs tailscale trello uptimekuma star-fill amazon riot battlenet ea ubisoft itch rockstar steering snap-left snap-right blender figma forgejo gitlab jira linear qbittorrent radarr resolve sonarr synology todoist transmission truenas unraid remote dial rewind forward subtitles android apple piano signal`
 
 ### 9. Check, then import
 
