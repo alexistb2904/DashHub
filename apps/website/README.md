@@ -23,7 +23,7 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 | `app/content` | What the pages list: guides, questions, brands. `discover.ts` holds the comparisons and the phone and Nest Hub guides |
 | `app/locales` | Every text, one file per page in `en`, `fr` and `es` |
 | `app/styles` | One sheet per area. `market.css`, `store.css` and `landing.css` only import the files of the folder of the same name, in the order of the cascade |
-| `server` | Everything that runs on the server only. What every subject uses is at the root (`auth.ts`, `search.ts`, `api.ts`, `cache.ts`, `env.ts`), the rest by subject: `admin`, `announcements`, `downloads`, `extensions`, `feedback`, `pictures`, `profiles`, `releases`, `repositories`, `seo`, `shares`. `server/db` holds the tables |
+| `server` | Everything that runs on the server only. What every subject uses is at the root (`auth.ts`, `search.ts`, `listing.ts`, `comments.ts`, `api.ts`, `cache.ts`, `env.ts`), the rest by subject: `admin`, `announcements`, `downloads`, `extensions`, `feedback`, `pictures`, `profiles`, `releases`, `repositories`, `seo`, `shares`. `server/db` holds the tables |
 | `drizzle` | The database migrations, made by `pnpm db:generate` |
 | `demo` | The real Hub and editor on made-up data, built by `apps/ui` and shown on the landing page |
 | `tests` | The tests |
