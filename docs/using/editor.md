@@ -10,7 +10,7 @@ order: 10
 
 ## Your first page
 
-1. Click **+** after the page tabs, then **New page**.
+1. Click **+** after the page tabs, then **Blank page**.
 2. Drag a widget or a button from the library on the left onto the page. Move it and resize it where you want. Drop an item on another one and they trade places.
 3. Click it to change its settings on the right.
 
