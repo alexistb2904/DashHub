@@ -39,17 +39,21 @@ STUBS = {
         while :; do case "$1" in -n|-H|-v) shift ;; -u) shift 2 ;; *) break ;; esac; done
         [ $# = 0 ] || exec "$@" """,
     "corepack": f"""
+        [ "$2" = install ] && exec mkdir -p node_modules
         [ "$2" = build ] || exit 0
         touch {STATE}/building
         until [ -e {STATE}/build ]; do /usr/bin/sleep 0.05; done
         exit "$(cat {STATE}/build)" """,
     # A checkout stopped half way: files changed, HEAD not moved yet. Then a stop during the rollback: git dies, once.
+    # Last, a disk that the update filled: git writes nothing until the files of the new version are gone.
     "git": f"""
         if [ -e {STATE}/half ] && [ "$5" = --detach ]; then
           cd {CO} && rm -r server/dashhub README && mkdir -p apps/server/dashhub && echo new >apps/server/dashhub/__main__.py
           touch {STATE}/halfway; exec /usr/bin/sleep 60
         fi
         case "$1" in checkout|reset) if rm {STATE}/stop 2>/dev/null; then kill -TERM 0; exit 128; fi ;; esac
+        case "$1" in symbolic-ref|update-ref|reset) if [ -e {CO}/apps/ui/node_modules ] || [ -e {CO}/apps/server/dashhub/__main__.py ]; then
+          echo "No space left on device" >&2; exit 128; fi ;; esac
         exec {shutil.which('git')} "$@" """,
     "sleep": "exit 0",
     **{name: "exit 1" for name in ("dpkg", "dpkg-query", "rpm", "pgrep", "pkill", "curl", "journalctl")},

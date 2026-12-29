@@ -660,22 +660,22 @@ EOF
   restore_checkout() {
     # A checkout that stopped half way leaves HEAD at the old commit, or at the new one with old files, so git checkout
     # finds nothing to do or refuses: HEAD is moved alone, then the files that differ between the two versions are put
-    # back one by one. preview_server checked that none of them had local changes.
+    # back one by one. preview_server checked that none of them had local changes. What the new version added goes
+    # first: after an update that filled the disk, git has no room to write even HEAD.
     # shellcheck disable=SC2016 # the $ are for the inner shell
     as_owner sh -c '
-      cd "$1" || exit
+      cd "$1" && git diff -z --name-only --no-renames --diff-filter=A "$2" "$3" | xargs -0 rm -f -- || exit
       if git show-ref -q --verify "refs/heads/$2"; then git symbolic-ref HEAD "refs/heads/$2"
       else git update-ref --no-deref HEAD "$2"; fi && git reset -q || exit
-      git diff -z --name-only --no-renames --diff-filter=A "$2" "$3" | xargs -0 rm -f -- &&
       git diff -z --name-only --no-renames --diff-filter=a "$2" "$3" | xargs -0 -r git checkout -q "$2" --
     ' sh "$server_root" "$server_before" "$server_tag"
   }
 
   restore_server() {
+    as_owner rm -rf "$server_root/apps/ui/node_modules" "$server_root/apps/ui/dist" || true
     put_units "$tmp/units.before" || return 1
     # twice: systemctl stop reaches git too, which then stops half way
     quietly restore_checkout || quietly restore_checkout || return 1
-    as_owner rm -rf "$server_root/apps/ui/node_modules" "$server_root/apps/ui/dist" || true
     install_server_packages server || caution 'Its Python packages could not be put back.'
     restart_server
   }
