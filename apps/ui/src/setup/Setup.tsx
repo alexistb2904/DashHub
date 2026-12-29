@@ -17,8 +17,7 @@ import { attachAutomations, usable } from "../editor/automations/packAutomations
 import { NavField, putNav } from "../editor/themes/NavField";
 import { PageStage } from "../editor/profiles/PagePreview";
 import { AiProfile } from "../editor/profiles/Profiles";
-import { QuickLook, ThemeEditor } from "../editor/themes/ThemeEditor";
-import { AiLook, LookThumb } from "../editor/themes/Themes";
+import { AiLook, LookThumb, QuickLook, ThemeEditor } from "../editor/themes/Themes";
 import { applyLook, builtinLooks, currentLook, editLook, loadLooks, lookName, savedLooks, unasked } from "../editor/themes/themeState";
 import { DiscordGuide, Link } from "../editor/extensions/DiscordGuide";
 import { linked, QuickSettings } from "../editor/extensions/ExtensionDetail";
