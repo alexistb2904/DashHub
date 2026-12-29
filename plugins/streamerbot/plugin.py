@@ -9,6 +9,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
+from dashhub.toolkit import studio
 from dashhub.api import Plugin, action, field
 
 ALERTS = {"Follow", "Cheer", "Sub", "ReSub", "GiftSub", "GiftBomb", "Raid", "HypeChat", "CharityDonation", "Donation", "Tip", "Merch",
@@ -19,10 +20,6 @@ ICONS = (("follow", "user-add"), ("gift", "gift"), ("raid", "megaphone"), ("orde
 WHO = ("displayName", "display_name", "userName", "user_name", "username", "name", "from", "login")
 AMOUNT = ("formattedAmount", "amount", "bits", "viewers", "viewerCount", "gifts", "total")
 OWN = {"twitch": "twitch", "youTube": "youtube"}
-
-
-class AuthFailed(Exception):
-    pass
 
 
 def secret(password, salt, challenge):
@@ -73,14 +70,14 @@ class Streamerbot(Plugin):
         self.ws, self.problem, self.info, self.available = None, "connecting", {}, {}
         self.waiting, self.ids = {}, itertools.count(1)
         self.publish({"connected": False})
-        self.task = asyncio.create_task(self._keep())
+        self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
 
     async def stop(self):
         self.task.cancel()
 
     async def configure(self):
         self.task.cancel()
-        self.task = asyncio.create_task(self._keep())
+        self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
 
     def status(self):
         return {"ready": None, "connecting": self.t("streamerbot.connecting"), "auth": self.t("streamerbot.wrong_password"),
@@ -89,26 +86,6 @@ class Streamerbot(Plugin):
     def _offline(self, problem):
         self.problem = problem
         self.publish({"connected": False})
-
-    async def _keep(self):
-        wait = 2
-        while True:
-            try:
-                await self._session()
-                self._offline("off")
-                wait = 1
-            except AuthFailed:
-                self._offline("auth")
-                wait = 60
-            except (aiohttp.ClientError, OSError, asyncio.TimeoutError, ConnectionError):
-                self._offline("off")
-            except asyncio.CancelledError:
-                raise
-            except Exception as e:
-                print(f"streamerbot: {e!r}", flush=True)
-                self._offline(str(e) or type(e).__name__)
-            await asyncio.sleep(wait)
-            wait = min(wait * 2, 30)
 
     async def _session(self):
         host = str(self.config.get("host") or "127.0.0.1").strip()
@@ -126,7 +103,7 @@ class Streamerbot(Plugin):
                     self.available = (await self.call("GetEvents")).get("events") or {}
                 except RuntimeError:
                     if challenge:
-                        raise AuthFailed() from None
+                        raise studio.AuthFailed() from None
                     raise
                 wanted = self._wanted()
                 if wanted:
