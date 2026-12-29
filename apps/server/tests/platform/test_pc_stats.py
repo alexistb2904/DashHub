@@ -101,6 +101,17 @@ assert power.amd_power(str(card)) == {"gpu_watts": 87.5, "gpu_watts_max": 220, "
 state = power.battery()
 assert state == {} or (0 <= state["pc_battery"] <= 100 and isinstance(state["on_battery"], bool)), state
 
+assert [system.slug(n) for n in ("C:", "/", "/mnt/data", "Wi-Fi", "Connexion réseau 2", "vEthernet (WSL)")] == \
+    ["c", "root", "mnt_data", "wi_fi", "connexion_r_seau_2", "vethernet_wsl"]
+
+real_psutil = system.psutil
+system.psutil = NS(sensors_temperatures=lambda: {"acpitz": [NS(current=27.8)], "k10temp": [NS(current=61.4), NS(current=58.0)]},
+                   sensors_fans=lambda: {"nct6798": [NS(current=0), NS(current=1180)]})
+assert system.board_sensors() == {"cpu_temp": 61, "fan_rpm": 1180}
+system.psutil = NS()
+assert system.board_sensors() == {}
+system.psutil = real_psutil
+
 
 def fake_host(deck, editing=False):
     host = NS(deck=deck, plugins={}, clients=set(), enabled=lambda p: True, kick=lambda pid=None: None)

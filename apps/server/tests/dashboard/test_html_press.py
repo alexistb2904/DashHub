@@ -50,6 +50,20 @@ async def over_http():
     assert [got["step"] for got in ran] == [42, "{value}", "{value}"], ran
 
 
+async def one_action():
+    real, ran = Host({"disabled": [], "opted": []}), []
+    for name in ("a", "b"):
+        real.actions[f"test.{name}"] = ({"label": name, "fields": []}, lambda name=name: ran.append(name))
+    page = {"type": "html", "actions": [{"do": "test.a"}, {"do": "test.b"}]}
+    await real.press(page, only=2)
+    await real.press(page, only=9)
+    await real.press({**page, "type": "button"}, only=1)
+    assert ran == ["b"], "a Custom HTML page runs one action of its list by number, and only such a page"
+    await real.press(page)
+    assert ran == ["b", "a", "b"]
+
+
+asyncio.run(one_action())
 asyncio.run(values())
 asyncio.run(over_http())
 print("html press: ok")
