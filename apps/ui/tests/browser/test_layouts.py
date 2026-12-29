@@ -42,6 +42,26 @@ def drag(page, widget, dx, dy):
     page.mouse.up()
 
 
+def cut_short(page, data):
+    """A phone call or a system gesture takes the finger away in the middle of a drag: the tile goes back where it was."""
+    before = deck(data)
+    tile = page.locator('[data-widget="one"]')
+    box = tile.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    fire = """([type, x, y]) => (type === "pointerdown" ? document.elementFromPoint(x, y) : window)
+        .dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true }))"""
+    page.evaluate(fire, ["pointerdown", x, y])
+    page.evaluate(fire, ["pointermove", x, y + box["height"] * 2])
+    expect(page.locator(".ed-tile.moving")).to_have_count(1)
+    page.evaluate(fire, ["pointercancel", 0, 0])
+    expect(page.locator(".ed-tile.moving")).to_have_count(0)
+    page.evaluate(fire, ["pointermove", x, y + box["height"] * 2])
+    page.evaluate(fire, ["pointerup", x, y + box["height"] * 2])
+    page.wait_for_timeout(500)
+    assert deck(data) == before and tile.bounding_box() == box, "a cancelled drag moves nothing, then or at the next touch"
+    page.keyboard.press("Escape")
+
+
 def saved(page):
     page.wait_for_timeout(500)
     expect(page.locator(".ed-top .save.saved")).to_be_visible()
@@ -201,6 +221,8 @@ def main():
             edit.keyboard.press("Delete")
             saved(edit)
             assert new["id"] not in deck(data)["layouts"]["pc@p"]["at"], "deleted everywhere"
+
+            cut_short(edit, data)
 
             phone = opened(360, 800, "/?screen", 3, has_touch=True, is_mobile=True)
             phone.wait_for_selector('.grid.stack .tile[data-id="one"]')

@@ -31,7 +31,7 @@ import {
 	swapWidgets,
 } from "./model";
 import { DeckLink, DeckStatus, blankKey, KeyPanel, KeyShots, marks, marksOf } from "./StreamDeck";
-import { EDGES, swallowClick } from "./pointer";
+import { EDGES, follow, swallowClick } from "./pointer";
 import { viewOf } from "../core/layout/screens";
 import { isShown, Missing, place, tileStyle } from "../hub/PageGrid";
 
@@ -242,18 +242,15 @@ export function Stage({ page }: { page: Page & { left?: Widget[] } }) {
 			live.current = { id: w.id, ...box, ok: !!swap || fits(page, box, w.id), swap };
 			setGhost(live.current);
 		};
-		const onUp = () => {
-			window.removeEventListener("pointermove", onMove);
-			window.removeEventListener("pointerup", onUp);
+		follow(onMove, (dropped) => {
 			const g = live.current;
 			live.current = null;
 			setGhost(null);
+			if (!dropped) return;
 			if (g?.swap) swapWidgets(w.id, g.swap.id);
 			else if (g?.ok && (g.x !== w.x || g.y !== w.y || g.w !== w.w || g.h !== w.h)) placeWidget(w.id, { x: g.x, y: g.y, w: g.w, h: g.h });
 			else if (g && !g.ok) say(t("editor.that_spot_is_taken_or_goes"));
-		};
-		window.addEventListener("pointermove", onMove);
-		window.addEventListener("pointerup", onUp);
+		});
 	};
 
 	const tiles = (
