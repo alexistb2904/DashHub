@@ -1,6 +1,5 @@
 import { count, eq } from "drizzle-orm";
-import { useEffect, useRef } from "react";
-import { Form, Link, data, redirect, useFetcher } from "react-router";
+import { Link, data, redirect } from "react-router";
 import { activity, log } from "../../../server/admin/audit";
 import { requireModerator } from "../../../server/accounts/auth";
 import { listReleases } from "../../../server/extensions/catalog";
@@ -10,12 +9,15 @@ import { say, thread } from "../../../server/extensions/review";
 import { downloadsSeries } from "../../../server/admin/stats";
 import { syncExtension } from "../../../server/extensions/sync";
 import { ActivityLog } from "../../components/admin/Activity";
+import { Controls } from "../../components/admin/extension/Controls";
+import { Delete } from "../../components/admin/extension/Delete";
+import { Review } from "../../components/admin/extension/Review";
+import type { Result } from "../../components/admin/extension/types";
+import { Versions } from "../../components/admin/extension/Versions";
 import { Ago, Bars, Figure, Flags, Head, StatusBadge, n } from "../../components/admin/ui";
 import { Icon } from "../../components/ui/Icon";
-import { Thread } from "../../components/store/Thread";
 import { categoryName } from "../../categories";
 import { LEVELS, type Level } from "../../status";
-import { t } from "../../i18n";
 import type { Route } from "./+types/extension";
 import { announceExtension, later } from "../../../server/announcements/webhooks";
 
@@ -39,8 +41,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 	]);
 	return { ext, author, releases: rels, thread: talk, series, likes: likeCount, comments: commentCount, log: log.rows, admin: me.role === "admin" };
 }
-
-type Result = { ok?: string; error?: string; field?: string };
 
 export async function action({ params, request }: Route.ActionArgs) {
 	const me = await requireModerator(request);
@@ -269,275 +269,5 @@ export default function AdminExtension({ loaderData: d }: Route.ComponentProps) 
 				</div>
 			</div>
 		</>
-	);
-}
-
-type D = Route.ComponentProps["loaderData"];
-
-function Feedback({ f }: { f: ReturnType<typeof useFetcher<Result>> }) {
-	if (f.state !== "idle" || !f.data) return null;
-	return f.data.error ? (
-		<span className="error-text" role="alert">
-			{f.data.error}
-		</span>
-	) : (
-		<span className="hint" role="status">
-			{f.data.ok}
-		</span>
-	);
-}
-
-function Review({ d }: { d: D }) {
-	const f = useFetcher<Result>();
-	const form = useRef<HTMLFormElement>(null);
-	const { ext } = d;
-	const open = ext.status === "pending" || ext.status === "changes";
-	useEffect(() => {
-		if (f.state === "idle" && f.data?.ok) form.current?.reset();
-	}, [f.state, f.data]);
-	return (
-		<section className="box" aria-labelledby="review-title">
-			<div className="box-head">
-				<h2 id="review-title">Review</h2>
-				<span className="hint">The author sees messages and decisions. Internal notes stay with the moderators.</span>
-			</div>
-			{d.thread.length ? <Thread messages={d.thread} /> : <p className="hint">No messages yet.</p>}
-			<f.Form method="post" className="decide" ref={form}>
-				<label className="sr" htmlFor="body">
-					Message
-				</label>
-				<textarea
-					id="body"
-					name="body"
-					maxLength={4000}
-					placeholder={open ? "What should change, or a word for the author when you publish it." : "A message for the author, or an internal note."}
-					aria-invalid={f.data?.field === "body"}
-				/>
-				<div className="row">
-					<label className="check">
-						<input type="checkbox" name="internal" />
-						Internal note
-					</label>
-					<button className="btn" name="intent" value="message" disabled={f.state !== "idle"}>
-						<Icon name="message" size={16} />
-						Send
-					</button>
-					<span className="spacer" />
-					{open && (
-						<>
-							<button className="btn" name="intent" value="reject" disabled={f.state !== "idle"}>
-								Refuse
-							</button>
-							<button className="btn" name="intent" value="changes" disabled={f.state !== "idle"}>
-								<Icon name="edit" size={16} />
-								Ask for changes
-							</button>
-							<button
-								className="btn primary"
-								name="intent"
-								value="approve"
-								disabled={f.state !== "idle" || !d.releases.length}
-								title={d.releases.length ? undefined : "It has no valid version yet"}>
-								<Icon name="check" size={16} />
-								Publish
-							</button>
-						</>
-					)}
-					{ext.status === "rejected" && (
-						<button className="btn primary" name="intent" value="approve" disabled={f.state !== "idle" || !d.releases.length}>
-							<Icon name="check" size={16} />
-							Publish after all
-						</button>
-					)}
-					{ext.status === "published" && (
-						<button className="btn" name="intent" value="hide" disabled={f.state !== "idle"}>
-							<Icon name="eyeOff" size={16} />
-							Hide from the catalog
-						</button>
-					)}
-					{ext.status === "hidden" && (
-						<button className="btn primary" name="intent" value="unhide" disabled={f.state !== "idle"}>
-							<Icon name="eye" size={16} />
-							Put back in the catalog
-						</button>
-					)}
-				</div>
-				<Feedback f={f} />
-				{open && !d.releases.length && <p className="hint">It can't be published until the repository has a tag with a valid dashhub.json. See Versions below.</p>}
-			</f.Form>
-		</section>
-	);
-}
-
-function Versions({ d }: { d: D }) {
-	const f = useFetcher<Result>();
-	return (
-		<section className="box flush" aria-labelledby="versions-title">
-			<div className="box-head">
-				<h2 id="versions-title">Versions</h2>
-				<f.Form method="post">
-					<button className="btn" name="intent" value="sync" disabled={f.state !== "idle"}>
-						<Icon name="refresh" size={16} />
-						{f.state !== "idle" ? "Reading the tags…" : "Check tags now"}
-					</button>
-				</f.Form>
-			</div>
-			{d.ext.syncError && (
-				<p className="callout" style={{ padding: "0 20px 14px" }}>
-					<Icon name="alert" />
-					<span className="pre">Skipped tags: {d.ext.syncError}</span>
-				</p>
-			)}
-			{d.releases.length ? (
-				<table className="table">
-					<thead>
-						<tr>
-							<th>Version</th>
-							<th>Tag</th>
-							<th>Built for</th>
-							<th>Released</th>
-						</tr>
-					</thead>
-					<tbody>
-						{d.releases.map((r) => (
-							<tr key={r.id}>
-								<td>{r.version}</td>
-								<td className="muted">{r.tag}</td>
-								<td>DashHub {r.dashhub}</td>
-								<td className="muted">
-									<Ago at={r.publishedAt} />
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			) : (
-				<p className="a-empty">No valid tag yet.</p>
-			)}
-			<p className="hint" style={{ padding: "10px 20px 16px" }}>
-				Last checked <Ago at={d.ext.syncedAt} />.
-			</p>
-		</section>
-	);
-}
-
-function Controls({ d }: { d: D }) {
-	const { ext } = d;
-	const lock = useFetcher<Result>();
-	const block = useFetcher<Result>();
-	const notice = useFetcher<Result>();
-	return (
-		<section className="box" aria-labelledby="controls-title">
-			<div className="box-head">
-				<h2 id="controls-title">Controls</h2>
-			</div>
-
-			<div className="control">
-				<h3>
-					<Icon name="lock" size={16} />
-					Lock the listing
-				</h3>
-				<p>The author can't edit the text, pictures or repository. New versions keep coming from tags.</p>
-				<lock.Form method="post" className="row">
-					<button className="btn" name="intent" value={ext.locked ? "unlock" : "lock"} disabled={lock.state !== "idle"}>
-						{ext.locked ? "Unlock" : "Lock"}
-					</button>
-					<Feedback f={lock} />
-				</lock.Form>
-			</div>
-
-			<div className="control">
-				<h3>
-					<Icon name="forbid" size={16} />
-					Pause downloads
-				</h3>
-				<p>Install and download stop on the site and in the app, and the page says why. Use it while you look into something odd.</p>
-				<block.Form method="post">
-					{!ext.blocked && (
-						<>
-							<label className="sr" htmlFor="reason">
-								Reason shown on the page
-							</label>
-							<textarea
-								id="reason"
-								name="reason"
-								maxLength={500}
-								placeholder="Optional. Shown on the extension page, for example: a version sends data the description doesn't mention."
-							/>
-						</>
-					)}
-					{ext.blocked && ext.blockReason && <p className="pre">{ext.blockReason}</p>}
-					<div className="row">
-						<button className={`btn${ext.blocked ? "" : " danger"}`} name="intent" value={ext.blocked ? "unblock" : "block"} disabled={block.state !== "idle"}>
-							{ext.blocked ? "Resume downloads" : "Pause downloads"}
-						</button>
-						<Feedback f={block} />
-					</div>
-				</block.Form>
-			</div>
-
-			<div className="control">
-				<h3>
-					<Icon name="megaphone" size={16} />
-					Notice
-				</h3>
-				<p>A note on the extension page and in the app, for anything people should know before installing.</p>
-				<notice.Form method="post" key={ext.notice ?? "none"}>
-					<label className="sr" htmlFor="notice">
-						Notice text
-					</label>
-					<textarea
-						id="notice"
-						name="notice"
-						maxLength={1000}
-						defaultValue={ext.notice ?? ""}
-						placeholder="For example: version 1.3 needs OBS 31 or later."
-						aria-invalid={notice.data?.field === "notice"}
-					/>
-					<div className="row">
-						<label className="sr" htmlFor="level">
-							Kind of notice
-						</label>
-						<select id="level" name="level" defaultValue={ext.noticeLevel} style={{ width: "auto", minHeight: 40 }}>
-							{(Object.keys(LEVELS) as Level[]).map((l) => (
-								<option key={l} value={l}>
-									{t(LEVELS[l])}
-								</option>
-							))}
-						</select>
-						<button className="btn primary" name="intent" value="notice" disabled={notice.state !== "idle"}>
-							{ext.notice ? "Update" : "Show notice"}
-						</button>
-						{ext.notice && (
-							<button className="btn quiet" name="intent" value="clear-notice" disabled={notice.state !== "idle"}>
-								Remove
-							</button>
-						)}
-					</div>
-					<Feedback f={notice} />
-				</notice.Form>
-			</div>
-		</section>
-	);
-}
-
-function Delete({ slug }: { slug: string }) {
-	const f = useFetcher<Result>();
-	return (
-		<section className="danger-zone" aria-labelledby="delete-title">
-			<h2 id="delete-title">Delete for good</h2>
-			<p>The listing, versions, likes, comments and uploaded pictures go. The author's repository stays. Hiding it is usually enough.</p>
-			<f.Form method="post">
-				<label className="sr" htmlFor="confirm">
-					Type the extension name to confirm
-				</label>
-				<input id="confirm" type="text" name="confirm" placeholder={`Type ${slug}`} autoComplete="off" aria-invalid={f.data?.field === "confirm"} />
-				<button className="btn danger" name="intent" value="delete" disabled={f.state !== "idle"}>
-					<Icon name="trash" size={16} />
-					Delete
-				</button>
-			</f.Form>
-			<Feedback f={f} />
-		</section>
 	);
 }
