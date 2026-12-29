@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BRANDS, markOf, MORE } from "../app/content/brands.ts";
-import builtin from "./builtin.json" with { type: "json" };
+import builtin from "../server/extensions/builtin.json" with { type: "json" };
 
 test("every app on the home page has its drawing, and a link only when the store has its page", () => {
 	const sprite = readFileSync(new URL("../app/icons/apps.svg", import.meta.url), "utf8");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { redditPost, submitLink } from "./reddit.ts";
+import { redditPost, submitLink } from "../server/announcements/reddit.ts";
 
 const release = (body: string) => ({ tag: "v1.2.3", body, url: "https://github.com/a/b/releases/tag/v1.2.3" });
 

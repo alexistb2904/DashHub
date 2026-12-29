@@ -1,5 +1,5 @@
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
+import { DocPage } from "../../components/docs/DocPage";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/browser";
 import { rich, t, demoUrl } from "../../i18n";

@@ -1,5 +1,5 @@
 import { and, desc, eq, or } from "drizzle-orm";
-import { audit, db, users } from "./db";
+import { audit, db, users } from "../db";
 
 export type Target = { type: "extension" | "user" | "comment" | "pack" | "share"; id: number | null; label: string };
 

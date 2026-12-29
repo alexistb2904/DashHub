@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receipt, receiptHash, replyParts, feedbackImage, boundedBody, QUESTION } from "./feedback-content.ts";
+import { receipt, receiptHash, replyParts, feedbackImage, boundedBody, QUESTION } from "../server/feedback/feedback-content.ts";
 import sharp from "sharp";
 
 test("questions and requests are told apart from kind words", () => {

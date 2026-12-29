@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { tally } from "./counter";
-import { db } from "./db";
+import { db } from "../db";
 
 const values = (counts: Map<number, number>) =>
 	sql.join(

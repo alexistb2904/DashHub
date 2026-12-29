@@ -1,4 +1,4 @@
-import { extensionMarkdown } from "../../../server/seo";
+import { extensionMarkdown } from "../../../server/seo/seo";
 import type { Route } from "./+types/readme";
 
 export async function loader({ params }: Route.LoaderArgs) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "./discord-message.ts";
+import { RELEASE_TAG, changelogMessages, pictures, productOf, NOTIFY_ROLE, extensionMessage, feedbackMessage, fits, MAX_FEEDBACK, packMessage, parseFeedback, releaseNotes, reviewMessage, shareReviewMessage, withButtons, withTextLinks } from "../server/announcements/discord-message.ts";
 
 test("a suggestion from the app is checked and posted as inert text", () => {
 	assert.equal(parseFeedback(null), null);

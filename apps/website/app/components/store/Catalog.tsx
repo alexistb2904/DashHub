@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { t } from "../i18n";
-import { Link } from "../link";
-import { Icon } from "./Icon";
+import { t } from "../../i18n";
+import { Link } from "../../link";
+import { Icon } from "../ui/Icon";
 import { ThemeThumb, WidgetTile } from "./SharePreview";
 
 export type CatalogKind = "widget" | "theme" | "profile";

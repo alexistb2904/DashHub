@@ -1,7 +1,7 @@
-import { ACTIONS } from "../status";
-import { Ago } from "./admin";
-import { t } from "../i18n";
-import { Link } from "../link";
+import { ACTIONS } from "../../status";
+import { Ago } from "./ui";
+import { t } from "../../i18n";
+import { Link } from "../../link";
 
 export type Entry = {
 	id: number;

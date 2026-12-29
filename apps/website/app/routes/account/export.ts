@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import { requireUser } from "../../../server/auth";
+import { requireUser } from "../../../server/accounts/auth";
 import { audit, comments, db, extensions, likes, packs, reviewMessages, shareComments, shareRatings, shares, uploads } from "../../../server/db";
 import type { Route } from "./+types/export";
 

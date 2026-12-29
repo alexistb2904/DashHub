@@ -1,5 +1,5 @@
 import { installInfo, json, overLimit } from "../../../server/api";
-import { VERSION } from "../../../server/compat";
+import { VERSION } from "../../../server/extensions/compat";
 import type { Route } from "./+types/extension";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

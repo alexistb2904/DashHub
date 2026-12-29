@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { overLimit } from "../../../server/api";
 import { limited } from "../../../server/cache";
 import { db, packs } from "../../../server/db";
-import { packDownloads } from "../../../server/downloads";
+import { packDownloads } from "../../../server/downloads/downloads";
 import type { Route } from "./+types/download";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

@@ -1,9 +1,9 @@
 import { useFetcher } from "react-router";
-import type { listComments } from "../../server/catalog";
-import { date } from "../seo";
-import { Icon } from "./Icon";
-import { rich, t } from "../i18n";
-import { Link } from "../link";
+import type { listComments } from "../../../server/extensions/catalog";
+import { date } from "../../seo";
+import { Icon } from "../ui/Icon";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
 
 type Comment = Awaited<ReturnType<typeof listComments>>[number];
 type Result = { error?: string; posted?: boolean };

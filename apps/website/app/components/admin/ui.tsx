@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { STATUS, type Status } from "../status";
-import { t } from "../i18n";
-import { Icon } from "./Icon";
+import { STATUS, type Status } from "../../status";
+import { t } from "../../i18n";
+import { Icon } from "../ui/Icon";
 
 const num = new Intl.NumberFormat("en-GB");
 export const n = (v: number) => num.format(v);

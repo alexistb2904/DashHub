@@ -1,4 +1,4 @@
-import type { IconName } from "../components/Icon";
+import type { IconName } from "../components/ui/Icon";
 import { APPLE_MODELS } from "./apple";
 import { COMPARISONS, NEST_GUIDE, PHONE_GUIDE } from "./discover";
 

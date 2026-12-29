@@ -1,6 +1,6 @@
-import { Icon, type IconName } from "./Icon";
-import { date } from "../seo";
-import { rich, t } from "../i18n";
+import { Icon, type IconName } from "../ui/Icon";
+import { date } from "../../seo";
+import { rich, t } from "../../i18n";
 
 export type Message = {
 	id: number;

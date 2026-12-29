@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CHECKED, VERSUS } from "../content/discover";
-import { OTHERS, RIVAL_IDS, WIPES, type Cell, type Rival, type RoundId } from "../content/rounds";
-import { t } from "../i18n";
-import { Link } from "../link";
+import { CHECKED, VERSUS } from "../../content/discover";
+import { OTHERS, RIVAL_IDS, WIPES, type Cell, type Rival, type RoundId } from "../../content/rounds";
+import { t } from "../../i18n";
+import { Link } from "../../link";
 import { Answer, Proof } from "./Proof";
 
 function Mark({ cell }: { cell: Cell }) {

@@ -1,9 +1,9 @@
-import { cached } from "./cache";
+import { cached } from "../cache";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { comments, db, extensions, likes, releases, users } from "./db";
+import { comments, db, extensions, likes, releases, users } from "../db";
 
-export { CATEGORIES, SORTS, categoryName, type Sort } from "../app/categories";
-import type { Sort } from "../app/categories";
+export { CATEGORIES, SORTS, categoryName, type Sort } from "../../app/categories";
+import type { Sort } from "../../app/categories";
 
 const likeCount = sql<number>`(select count(*)::int from likes l where l.extension_id = "extensions"."id")`;
 const latestTag = sql<string | null>`(select r.version from releases r where r.extension_id = "extensions"."id" order by r.published_at desc limit 1)`;

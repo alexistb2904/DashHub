@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";
-import { t } from "../i18n";
-import { Link } from "../link";
-import { Anchor } from "./Anchor";
+import { t } from "../../i18n";
+import { Link } from "../../link";
+import { Anchor } from "../ui/Anchor";
 
 type Props = { crumb: ReactNode; title: string; lede: ReactNode; toc: [id: string, label: string][]; actions?: ReactNode; children: ReactNode };
 

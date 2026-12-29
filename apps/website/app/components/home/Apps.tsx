@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { BRANDS } from "../content/brands";
-import { t } from "../i18n";
-import { Link } from "../link";
-import { AppIcon } from "./AppIcon";
+import { BRANDS } from "../../content/brands";
+import { t } from "../../i18n";
+import { Link } from "../../link";
+import { AppIcon } from "../ui/AppIcon";
 
 /* A row that scrolls by itself under a finger. The two buttons turn a page of it and stop at each end. */
 export function Apps({ children }: { children: React.ReactNode }) {

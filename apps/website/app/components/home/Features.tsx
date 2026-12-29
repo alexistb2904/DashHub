@@ -1,6 +1,6 @@
-import { rich, t } from "../i18n";
-import { Link } from "../link";
-import { AppIcon } from "./AppIcon";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
+import { AppIcon } from "../ui/AppIcon";
 
 const GROUPS: { id: string; icons: string[]; items: [id: string, to?: string][] }[] = [
 	{

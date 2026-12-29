@@ -1,4 +1,4 @@
-import { t } from "../app/i18n.ts";
+import { t } from "../../app/i18n.ts";
 // Checks for the themes and widgets people paste on the site. The theme rules copy readLook in apps/ui/src/core/theme.ts: keep them in step.
 export type Palette = { ground: string; tile: string; text: string; desk?: string };
 export type Theme = {

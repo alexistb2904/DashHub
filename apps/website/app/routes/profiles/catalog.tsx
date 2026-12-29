@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
-import { listPacks } from "../../../server/packs";
-import { CatalogHero, EmptyShelf } from "../../components/Catalog";
-import { Icon } from "../../components/Icon";
+import { listPacks } from "../../../server/profiles/packs";
+import { CatalogHero, EmptyShelf } from "../../components/store/Catalog";
+import { Icon } from "../../components/ui/Icon";
 import { count, crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { rich, t } from "../../i18n";

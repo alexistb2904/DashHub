@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { androidDownload } from "./android-download.ts";
+import { androidDownload } from "../server/releases/android-download.ts";
 
 const asset = (name: string, size = 1_200_000) => ({
 	name,

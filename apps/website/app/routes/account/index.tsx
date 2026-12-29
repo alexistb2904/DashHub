@@ -1,11 +1,11 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import { data, useNavigation } from "react-router";
-import { USERNAME, cookie, requireUser } from "../../../server/auth";
+import { USERNAME, cookie, requireUser } from "../../../server/accounts/auth";
 import { db, extensions, packs, shares, users } from "../../../server/db";
-import { KINDS } from "../../../server/shares";
-import { purgeUploads } from "../../../server/imgur";
-import { log } from "../../../server/audit";
-import { Icon } from "../../components/Icon";
+import { KINDS } from "../../../server/shares/shares";
+import { purgeUploads } from "../../../server/pictures/imgur";
+import { log } from "../../../server/admin/audit";
+import { Icon } from "../../components/ui/Icon";
 import { date } from "../../seo";
 import { STATUS } from "../../status";
 import type { Route } from "./+types/index";

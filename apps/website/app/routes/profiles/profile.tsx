@@ -1,13 +1,13 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { data, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
-import { canModerate, getUser } from "../../../server/auth";
+import { log } from "../../../server/admin/audit";
+import { canModerate, getUser } from "../../../server/accounts/auth";
 import { db, extensions, packs, users } from "../../../server/db";
 import { env } from "../../../server/env";
 import { renderMarkdown } from "../../../server/markdown";
-import { syncPack } from "../../../server/packs";
-import { Gallery } from "../../components/Gallery";
-import { Icon } from "../../components/Icon";
+import { syncPack } from "../../../server/profiles/packs";
+import { Gallery } from "../../components/store/Gallery";
+import { Icon } from "../../components/ui/Icon";
 import { count, crumbs, date, seo } from "../../seo";
 import type { Route } from "./+types/profile";
 import { rich, t } from "../../i18n";

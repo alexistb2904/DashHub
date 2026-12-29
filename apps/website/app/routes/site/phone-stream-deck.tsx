@@ -1,6 +1,6 @@
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
-import { Rich } from "../../components/Rich";
+import { DocPage } from "../../components/docs/DocPage";
+import { Rich } from "../../components/ui/Rich";
 import { NEST_GUIDE, PHONE_GUIDE, PHONE_QUESTIONS, PHONE_STEPS } from "../../content/discover";
 import { article, crumbs, faqPage, howTo, plain, seo } from "../../seo";
 import discoverCss from "../../styles/discover.css?url";

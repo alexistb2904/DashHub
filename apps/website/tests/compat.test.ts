@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advise, compare, epoch } from "./compat.ts";
+import { advise, compare, epoch } from "../server/extensions/compat.ts";
 
 const breaks = [
 	{ version: "0.3.0", summary: "a" },

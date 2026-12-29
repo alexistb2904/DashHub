@@ -1,4 +1,4 @@
-import { APPLE_MODELS } from "../content/apple";
+import { APPLE_MODELS } from "../../content/apple";
 
 export const AppleModels = () => (
 	<dl className="apple-models">

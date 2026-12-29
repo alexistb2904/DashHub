@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { useNavigation } from "react-router";
-import { listCards, type Card } from "../../../server/catalog";
+import { listCards, type Card } from "../../../server/extensions/catalog";
 import { CATEGORIES, SORTS, type Sort, categoryName } from "../../categories";
 import { limited } from "../../../server/cache";
 import { env } from "../../../server/env";
-import { ExtensionIcon } from "../../components/AppIcon";
-import { ExtensionCard, srcSet, ytThumb } from "../../components/ExtensionCard";
-import { Icon, type IconName } from "../../components/Icon";
+import { ExtensionIcon } from "../../components/ui/AppIcon";
+import { ExtensionCard, srcSet, ytThumb } from "../../components/store/ExtensionCard";
+import { Icon, type IconName } from "../../components/ui/Icon";
 import { count, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { bare, rich, t } from "../../i18n";

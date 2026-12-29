@@ -1,5 +1,5 @@
-import { type Break, VERSION, compare } from "./compat.ts";
-import { env } from "./env.ts";
+import { type Break, VERSION, compare } from "../extensions/compat.ts";
+import { env } from "../env.ts";
 
 export type Asset = { name: string; url: string; size: number };
 type Manifest = { stamp: string; body: string };

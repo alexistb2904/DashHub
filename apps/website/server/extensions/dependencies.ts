@@ -1,7 +1,7 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import { MAX_DEPENDENCIES, type Dependency } from "../app/dependencies";
-import { db, extensions } from "./db";
-import { t } from "../app/i18n.ts";
+import { MAX_DEPENDENCIES, type Dependency } from "../../app/dependencies";
+import { db, extensions } from "../db";
+import { t } from "../../app/i18n.ts";
 
 export const dependencyOptions = (self?: string) =>
 	db

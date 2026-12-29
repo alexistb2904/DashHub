@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { renderMarkdown, youtubeId } from "./markdown.ts";
+import { renderMarkdown, youtubeId } from "../server/markdown.ts";
 
 test("raw html is escaped, not run", () => {
 	const html = renderMarkdown("<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>");

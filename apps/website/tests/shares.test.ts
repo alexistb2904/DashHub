@@ -22,7 +22,7 @@ import {
 	readTheme,
 	readWidget,
 	widgetFlags,
-} from "./shares.ts";
+} from "../server/shares/shares.ts";
 
 useLocaleFrom(() => ({ lang: "en", strings: english }));
 

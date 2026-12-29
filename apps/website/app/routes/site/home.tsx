@@ -1,6 +1,6 @@
 import { env } from "../../../server/env";
 import { greet } from "../../../server/locale";
-import { LandingBody } from "../../components/LandingBody";
+import { LandingBody } from "../../components/home/LandingBody";
 import { RIG_SET, RIG_SIZES } from "../../rig";
 import { org, seo } from "../../seo";
 import landingCss from "../../styles/landing.css?url";

@@ -87,7 +87,7 @@ test("search engines are asked to leave out every picture of another project", (
 		theirs.filter((file) => !RIVAL_PICTURES.some((path) => file.startsWith(path))),
 		[]
 	);
-	assert.match(readFileSync(new URL("seo.ts", import.meta.url), "utf8"), /RIVAL_PICTURES\.map\(\(path\) => `Disallow: /);
+	assert.match(readFileSync(new URL("../server/seo/seo.ts", import.meta.url), "utf8"), /RIVAL_PICTURES\.map\(\(path\) => `Disallow: /);
 	for (const them of Object.values(WIPES)) for (const { theirs: name } of Object.values(them.them)) assert.match(name, /^rivals\//);
 });
 

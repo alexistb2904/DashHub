@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "../i18n";
+import { t } from "../../i18n";
 
 /* Six of the themes that come with DashHub: its name, the colour of its tiles and its accent. */
 const LOOKS = [

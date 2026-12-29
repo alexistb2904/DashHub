@@ -1,5 +1,5 @@
 import { LIST_CACHE, json, overLimit } from "../../../server/api";
-import { listCards } from "../../../server/catalog";
+import { listCards } from "../../../server/extensions/catalog";
 import { env } from "../../../server/env";
 import type { Route } from "./+types/list";
 

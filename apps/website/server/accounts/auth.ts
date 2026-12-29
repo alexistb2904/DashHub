@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { redirect } from "react-router";
-import { type User, db, sessions, users } from "./db";
-import { env } from "./env";
-import { localPath } from "../app/i18n.ts";
+import { type User, db, sessions, users } from "../db";
+import { env } from "../env";
+import { localPath } from "../../app/i18n.ts";
 
 export type Provider = "github" | "discord";
 export const PROVIDERS: Provider[] = ["github", "discord"];

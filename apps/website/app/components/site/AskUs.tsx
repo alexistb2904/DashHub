@@ -1,6 +1,6 @@
-import { t } from "../i18n";
-import { DISCORD } from "../seo";
-import { Icon } from "./Icon";
+import { t } from "../../i18n";
+import { DISCORD } from "../../seo";
+import { Icon } from "../ui/Icon";
 
 /** The way out when a page did not answer: people who can. */
 export function AskUs() {

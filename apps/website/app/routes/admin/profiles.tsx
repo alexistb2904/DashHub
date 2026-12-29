@@ -1,12 +1,12 @@
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Form, Link, data, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
-import { requireModerator } from "../../../server/auth";
+import { log } from "../../../server/admin/audit";
+import { requireModerator } from "../../../server/accounts/auth";
 import { db, packs, users } from "../../../server/db";
-import { purgeUploads } from "../../../server/imgur";
-import { syncPack } from "../../../server/packs";
-import { Ago, Head, UserCell, n } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { purgeUploads } from "../../../server/pictures/imgur";
+import { syncPack } from "../../../server/profiles/packs";
+import { Ago, Head, UserCell, n } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import { LEVELS, type Level } from "../../status";
 import { t } from "../../i18n";
 import type { Route } from "./+types/profiles";

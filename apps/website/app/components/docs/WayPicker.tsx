@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { rich, t } from "../i18n";
-import { Link } from "../link";
-import { Icon, type IconName } from "./Icon";
+import { rich, t } from "../../i18n";
+import { Link } from "../../link";
+import { Icon, type IconName } from "../ui/Icon";
 
 type By = "home" | "pc" | "phone" | "bluetooth" | "usb";
 const BY_ICONS: Record<By, IconName> = { home: "wifi", pc: "wifi", phone: "wifi", bluetooth: "bluetooth", usb: "plug" };

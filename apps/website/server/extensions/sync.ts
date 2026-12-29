@@ -1,11 +1,11 @@
-import { cleanUploads } from "./imgur";
+import { cleanUploads } from "../pictures/imgur";
 import { and, eq, inArray, max, notInArray } from "drizzle-orm";
-import { cached, forget } from "./cache";
-import { type Extension, db, extensions, packs, releases } from "./db";
-import { syncPack } from "./packs";
-import { env } from "./env";
-import { describe, listTags, parseRepo, readManifest, tagDate } from "./repos";
-import { announceReview, later } from "./webhooks";
+import { cached, forget } from "../cache";
+import { type Extension, db, extensions, packs, releases } from "../db";
+import { syncPack } from "../profiles/packs";
+import { env } from "../env";
+import { describe, listTags, parseRepo, readManifest, tagDate } from "../repositories/repos";
+import { announceReview, later } from "../announcements/webhooks";
 
 async function setError(ext: Extension, message: string) {
 	await db.update(extensions).set({ syncedAt: new Date(), syncError: message }).where(eq(extensions.id, ext.id));

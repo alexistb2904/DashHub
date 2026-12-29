@@ -1,9 +1,9 @@
 import { eq, inArray } from "drizzle-orm";
-import { CATEGORIES } from "../app/categories";
-import english from "../app/locales/en/store.json";
-import { listReleases } from "./catalog";
-import { requireAdmin } from "./auth";
-import { db, extensions, packs, settings, shares, users, type User } from "./db";
+import { CATEGORIES } from "../../app/categories";
+import english from "../../app/locales/en/store.json";
+import { listReleases } from "../extensions/catalog";
+import { requireAdmin } from "../accounts/auth";
+import { db, extensions, packs, settings, shares, users, type User } from "../db";
 import {
 	COMPONENTS_V2,
 	NOTIFY_ROLE,
@@ -18,9 +18,9 @@ import {
 	withButtons,
 	withTextLinks,
 } from "./discord-message";
-import { env } from "./env";
+import { env } from "../env";
 
-import { HOOKS, type Hook } from "../app/webhooks";
+import { HOOKS, type Hook } from "../../app/webhooks";
 
 export { HOOKS, type Hook };
 

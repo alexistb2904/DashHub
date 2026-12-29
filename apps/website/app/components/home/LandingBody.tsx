@@ -1,12 +1,12 @@
-import { t, demoUrl } from "../i18n";
-import { Link } from "../link";
+import { t, demoUrl } from "../../i18n";
+import { Link } from "../../link";
 import { Apps } from "./Apps";
 import { Features } from "./Features";
-import { Icon } from "./Icon";
+import { Icon } from "../ui/Icon";
 import { Looks } from "./Looks";
-import { SendLink } from "./SendLink";
+import { SendLink } from "../site/SendLink";
 import { Stage } from "./Stage";
-import { Versus } from "./Versus";
+import { Versus } from "../compare/Versus";
 
 const REPO = "https://github.com/alexistb2904/DashHub";
 

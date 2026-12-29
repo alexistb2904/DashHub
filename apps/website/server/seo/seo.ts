@@ -1,13 +1,13 @@
 import { and, desc, eq } from "drizzle-orm";
-import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "./catalog";
-import { DISCOVERY_PATHS } from "../app/content/discover";
-import { RIVAL_PICTURES } from "../app/content/rounds";
-import type { Dependency } from "../app/dependencies";
-import { LANGS, type Lang, localPath } from "../app/i18n";
-import { db, packs, shares, users } from "./db";
+import { CATEGORIES, categoryName, getExtension, listCards, listReleases } from "../extensions/catalog";
+import { DISCOVERY_PATHS } from "../../app/content/discover";
+import { RIVAL_PICTURES } from "../../app/content/rounds";
+import type { Dependency } from "../../app/dependencies";
+import { LANGS, type Lang, localPath } from "../../app/i18n";
+import { db, packs, shares, users } from "../db";
 import { faqMarkdown } from "./search";
-import { KINDS } from "./shares";
-import { env } from "./env";
+import { KINDS } from "../shares/shares";
+import { env } from "../env";
 import guideText from "./guide.md?raw";
 
 export const guide = () => guideText.replaceAll("ORIGIN", env.publicUrl);

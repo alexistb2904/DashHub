@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
-import { Icon } from "../../components/Icon";
-import { Answer, Proof } from "../../components/Proof";
-import { Rich } from "../../components/Rich";
+import { Icon } from "../../components/ui/Icon";
+import { Answer, Proof } from "../../components/compare/Proof";
+import { Rich } from "../../components/ui/Rich";
 import { CHECKED, COMPARISONS, findComparison, NEST_GUIDE, PHONE_GUIDE, RIVALS } from "../../content/discover";
 import { OTHERS, type Rival, type RoundId } from "../../content/rounds";
 import { app, article, crumbs, faqPage, plain, seo } from "../../seo";

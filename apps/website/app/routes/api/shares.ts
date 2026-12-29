@@ -1,6 +1,6 @@
 import { LIST_CACHE, json, overLimit } from "../../../server/api";
-import { SHARE_PAGE, apiItem, listShares } from "../../../server/share-store";
-import { readSort } from "../../../server/shares";
+import { SHARE_PAGE, apiItem, listShares } from "../../../server/shares/share-store";
+import { readSort } from "../../../server/shares/shares";
 import type { Route } from "./+types/shares";
 
 export async function loader({ request }: Route.LoaderArgs) {

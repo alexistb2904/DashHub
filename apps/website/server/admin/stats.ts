@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gte, isNotNull, lt, sql, sum } from "drizzle-orm";
-import { comments, db, downloadsDaily, extensions, likes, shares, users } from "./db";
+import { comments, db, downloadsDaily, extensions, likes, shares, users } from "../db";
 
 const DAY = 86_400_000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);

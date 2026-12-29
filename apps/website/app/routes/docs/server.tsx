@@ -1,8 +1,8 @@
 import { env } from "../../../server/env";
-import { DocCodeBlock } from "../../components/DocCodeBlock";
-import { DocPage } from "../../components/DocPage";
-import { Icon } from "../../components/Icon";
-import { SERVER_PAGES, ServerLinks } from "../../components/ServerDocs";
+import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
+import { DocPage } from "../../components/docs/DocPage";
+import { Icon } from "../../components/ui/Icon";
+import { SERVER_PAGES, ServerLinks } from "../../components/docs/ServerDocs";
 import { article, crumbs, howTo, seo } from "../../seo";
 import type { Route } from "./+types/server";
 import { rich, t } from "../../i18n";

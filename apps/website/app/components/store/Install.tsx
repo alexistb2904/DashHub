@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type Break, advise } from "../../server/compat";
-import { date } from "../seo";
-import { Icon } from "./Icon";
-import { rich, t } from "../i18n";
+import { type Break, advise } from "../../../server/extensions/compat";
+import { date } from "../../seo";
+import { Icon } from "../ui/Icon";
+import { rich, t } from "../../i18n";
 
 type Rel = { tag: string; version: string; dashhub: string; publishedAt: Date | string };
 const KEY = "dashhub-version";

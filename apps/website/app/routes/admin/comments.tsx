@@ -1,11 +1,11 @@
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { Form, Link, useFetcher } from "react-router";
-import { log } from "../../../server/audit";
-import { requireModerator } from "../../../server/auth";
+import { log } from "../../../server/admin/audit";
+import { requireModerator } from "../../../server/accounts/auth";
 import { comments, db, extensions, shareComments, shares, users } from "../../../server/db";
-import { KINDS } from "../../../server/shares";
-import { Ago, Head, Pager, UserCell, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { KINDS } from "../../../server/shares/shares";
+import { Ago, Head, Pager, UserCell, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/comments";
 
 const SIZE = 50;

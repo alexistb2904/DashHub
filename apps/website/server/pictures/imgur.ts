@@ -3,12 +3,12 @@ import { mkdir, readFile, statfs, unlink, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { and, count, eq, inArray, isNull, like, lt, notInArray, or } from "drizzle-orm";
-import { db, extensions, uploads } from "./db";
-import { env } from "./env";
-import { imageAllowed } from "./markdown";
-import { bounded } from "./repos";
+import { db, extensions, uploads } from "../db";
+import { env } from "../env";
+import { imageAllowed } from "../markdown";
+import { bounded } from "../repositories/repos";
 import { MAX_SVG, cleanSvg } from "./svg";
-import { t } from "../app/i18n.ts";
+import { t } from "../../app/i18n.ts";
 
 export const MAX_UPLOAD = 10 * 1024 * 1024;
 const MAX_WEBP = 4 * 1024 * 1024;

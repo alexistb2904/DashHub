@@ -1,7 +1,7 @@
 import { type Repo, SHA, archiveUrl, bounded } from "./archive";
-import { VERSION } from "./compat";
-import { env } from "./env";
-import { t } from "../app/i18n.ts";
+import { VERSION } from "../extensions/compat";
+import { env } from "../env";
+import { t } from "../../app/i18n.ts";
 
 export { type Repo, archiveUrl, bounded };
 export type Tag = { name: string; sha?: string; date?: string; notes?: string };

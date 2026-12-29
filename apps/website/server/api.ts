@@ -1,8 +1,8 @@
-import { getUser, canModerate } from "./auth";
+import { getUser, canModerate } from "./accounts/auth";
 import { cached, limited, tooMany } from "./cache";
-import { advise } from "./compat";
-import { getExtension, listReleases } from "./catalog";
-import { dashhub } from "./dashhub";
+import { advise } from "./extensions/compat";
+import { getExtension, listReleases } from "./extensions/catalog";
+import { dashhub } from "./releases/dashhub";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, extensions } from "./db";
 import { env } from "./env";

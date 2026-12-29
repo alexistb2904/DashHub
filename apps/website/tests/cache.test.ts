@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cached, forget, limited } from "./cache.ts";
+import { cached, forget, limited } from "../server/cache.ts";
 
 test("one load per key while fresh", async () => {
 	let n = 0;

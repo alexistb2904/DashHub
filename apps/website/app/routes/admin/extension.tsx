@@ -1,23 +1,23 @@
 import { count, eq } from "drizzle-orm";
 import { useEffect, useRef } from "react";
 import { Form, Link, data, redirect, useFetcher } from "react-router";
-import { activity, log } from "../../../server/audit";
-import { requireModerator } from "../../../server/auth";
-import { listReleases } from "../../../server/catalog";
+import { activity, log } from "../../../server/admin/audit";
+import { requireModerator } from "../../../server/accounts/auth";
+import { listReleases } from "../../../server/extensions/catalog";
 import { comments, db, extensions, likes, users } from "../../../server/db";
-import { purgeUploads } from "../../../server/imgur";
-import { say, thread } from "../../../server/review";
-import { downloadsSeries } from "../../../server/stats";
-import { syncExtension } from "../../../server/sync";
-import { ActivityLog } from "../../components/Activity";
-import { Ago, Bars, Figure, Flags, Head, StatusBadge, n } from "../../components/admin";
-import { Icon } from "../../components/Icon";
-import { Thread } from "../../components/Thread";
+import { purgeUploads } from "../../../server/pictures/imgur";
+import { say, thread } from "../../../server/extensions/review";
+import { downloadsSeries } from "../../../server/admin/stats";
+import { syncExtension } from "../../../server/extensions/sync";
+import { ActivityLog } from "../../components/admin/Activity";
+import { Ago, Bars, Figure, Flags, Head, StatusBadge, n } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
+import { Thread } from "../../components/store/Thread";
 import { categoryName } from "../../categories";
 import { LEVELS, type Level } from "../../status";
 import { t } from "../../i18n";
 import type { Route } from "./+types/extension";
-import { announceExtension, later } from "../../../server/webhooks";
+import { announceExtension, later } from "../../../server/announcements/webhooks";
 
 async function find(slug: string) {
 	const ext = await db.query.extensions.findFirst({ where: eq(extensions.slug, slug) });

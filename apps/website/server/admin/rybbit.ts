@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { env } from "../env";
 
 type Overview = { sessions?: number; pageviews?: number; users?: number; bounce_rate?: number | null; session_duration?: number | null; pages_per_session?: number | null };
 type Row = { value: string; count: number; percentage?: number };

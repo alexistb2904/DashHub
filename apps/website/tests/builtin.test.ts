@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { CATEGORIES } from "../app/categories.ts";
-import builtin from "./builtin.json" with { type: "json" };
+import builtin from "../server/extensions/builtin.json" with { type: "json" };
 
 const root = new URL("../../../", import.meta.url);
 

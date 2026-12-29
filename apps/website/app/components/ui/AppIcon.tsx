@@ -1,7 +1,7 @@
-import { BRANDS, MORE, markOf } from "../content/brands";
-import apps from "../icons/apps.svg?url";
-import appsMore from "../icons/apps-more.svg?url";
-import glyphs from "../icons/glyphs.svg?url";
+import { BRANDS, MORE, markOf } from "../../content/brands";
+import apps from "../../icons/apps.svg?url";
+import appsMore from "../../icons/apps-more.svg?url";
+import glyphs from "../../icons/glyphs.svg?url";
 
 export function AppIcon({ icon }: { icon: string }) {
 	const known = BRANDS.find((b) => b.icon === icon);

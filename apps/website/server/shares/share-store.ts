@@ -1,10 +1,10 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
-import { canModerate, getUser } from "./auth";
-import { PRIVATE, json } from "./api";
-import { cached, forget, limited } from "./cache";
-import { db, shareComments, shareRatings, shares, users } from "./db";
-import { shareDownloads } from "./downloads";
-import { env } from "./env";
+import { canModerate, getUser } from "../accounts/auth";
+import { PRIVATE, json } from "../api";
+import { cached, forget, limited } from "../cache";
+import { db, shareComments, shareRatings, shares, users } from "../db";
+import { shareDownloads } from "../downloads/downloads";
+import { env } from "../env";
 import { KINDS, type Kind, type Sort } from "./shares";
 
 const TTL = 60_000;

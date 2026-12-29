@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import type { Card } from "../../server/catalog";
-import { count } from "../seo";
-import { ExtensionIcon } from "./AppIcon";
-import { Icon } from "./Icon";
-import { t } from "../i18n";
-import { Link } from "../link";
+import type { Card } from "../../../server/extensions/catalog";
+import { count } from "../../seo";
+import { ExtensionIcon } from "../ui/AppIcon";
+import { Icon } from "../ui/Icon";
+import { t } from "../../i18n";
+import { Link } from "../../link";
 
 export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 /** Our own captures have a light copy for phones. Pictures hosted elsewhere have a single size. */

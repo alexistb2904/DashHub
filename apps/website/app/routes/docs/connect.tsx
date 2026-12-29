@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { env } from "../../../server/env";
-import { DocPage } from "../../components/DocPage";
-import { Icon } from "../../components/Icon";
-import { PathBetween, WayPicker } from "../../components/WayPicker";
+import { DocPage } from "../../components/docs/DocPage";
+import { Icon } from "../../components/ui/Icon";
+import { PathBetween, WayPicker } from "../../components/docs/WayPicker";
 import { article, crumbs, howTo, seo } from "../../seo";
 import connectCss from "../../styles/connect.css?url";
 import type { Route } from "./+types/connect";

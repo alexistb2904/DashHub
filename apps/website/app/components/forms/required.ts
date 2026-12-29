@@ -1,4 +1,4 @@
-import { locale, t } from "../i18n";
+import { locale, t } from "../../i18n";
 import { useState } from "react";
 
 const join = (names: string[]) => new Intl.ListFormat(locale()).format(names);

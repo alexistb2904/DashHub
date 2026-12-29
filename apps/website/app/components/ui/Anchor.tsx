@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { t } from "../i18n";
+import { t } from "../../i18n";
 import { Icon } from "./Icon";
 
 export function Anchor({ id }: { id: string }) {

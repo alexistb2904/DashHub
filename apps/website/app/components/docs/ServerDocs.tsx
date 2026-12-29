@@ -1,6 +1,6 @@
-import type { IconName } from "./Icon";
-import { t } from "../i18n";
-import { Link } from "../link";
+import type { IconName } from "../ui/Icon";
+import { t } from "../../i18n";
+import { Link } from "../../link";
 
 export const SERVER_PAGES: { to: string; icon: IconName; title: string; text: string }[] = [
 	{ to: "/docs/server", icon: "house", title: "docs.start_a_server", text: "docs.run_dashhub_on_a_pi_or_2" },

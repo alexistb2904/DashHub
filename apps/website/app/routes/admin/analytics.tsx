@@ -1,9 +1,9 @@
-import { requireModerator } from "../../../server/auth";
+import { requireModerator } from "../../../server/accounts/auth";
 import { env } from "../../../server/env";
-import { insights, traffic } from "../../../server/rybbit";
+import { insights, traffic } from "../../../server/admin/rybbit";
 import { RANGES, pickRange } from "../../range";
-import { Bars, Figure, Head, Tabs, n, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { Bars, Figure, Head, Tabs, n, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Route } from "./+types/analytics";
 
 export async function loader({ request }: Route.LoaderArgs) {

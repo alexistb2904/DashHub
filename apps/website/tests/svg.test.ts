@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanSvg } from "./svg.ts";
+import { cleanSvg } from "../server/pictures/svg.ts";
 
 test("a plain icon keeps its drawing, case and gradient references", () => {
 	const svg = `<?xml version="1.0"?><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#f00"/></linearGradient></defs><path d="M0 0h24v24H0z" fill="url(#g)"/></svg>`;

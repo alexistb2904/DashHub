@@ -1,7 +1,7 @@
 import { env } from "../../../server/env";
-import { DocCodeBlock } from "../../components/DocCodeBlock";
-import { DocPage, DocTable } from "../../components/DocPage";
-import { ServerCrumb, ServerLinks } from "../../components/ServerDocs";
+import { DocCodeBlock } from "../../components/docs/DocCodeBlock";
+import { DocPage, DocTable } from "../../components/docs/DocPage";
+import { ServerCrumb, ServerLinks } from "../../components/docs/ServerDocs";
 import { article, crumbs, seo } from "../../seo";
 import type { Route } from "./+types/server-reference";
 import { rich, t } from "../../i18n";

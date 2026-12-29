@@ -1,9 +1,9 @@
 import { and, eq, notInArray, sql } from "drizzle-orm";
-import { pruneSessions } from "./auth";
-import builtin from "./builtin.json";
+import { pruneSessions } from "./accounts/auth";
+import builtin from "./extensions/builtin.json";
 import { db, extensions, migrateDb } from "./db";
-import { pruneFeedback } from "./feedback-store";
-import { startSync } from "./sync";
+import { pruneFeedback } from "./feedback/feedback-store";
+import { startSync } from "./extensions/sync";
 
 async function seedBuiltin() {
 	const publishedAt = new Date();

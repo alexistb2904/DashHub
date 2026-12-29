@@ -1,4 +1,4 @@
-import type { PackFile } from "./db/schema";
+import type { PackFile } from "../db/schema";
 
 export const SKIP = /(^|\/)(package(-lock)?|tsconfig|composer|renovate|\.?[a-z]*rc)\.json$/i;
 

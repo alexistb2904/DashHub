@@ -1,5 +1,5 @@
 import { redirect } from "react-router";
-import { signOut } from "../../../server/auth";
+import { signOut } from "../../../server/accounts/auth";
 import type { Route } from "./+types/logout";
 
 export async function action({ request }: Route.ActionArgs) {

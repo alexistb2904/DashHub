@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tally } from "./counter.ts";
+import { tally } from "../server/downloads/counter.ts";
 
 test("adds hits up and writes them in one batch", async () => {
 	const writes: [number, number][][] = [];

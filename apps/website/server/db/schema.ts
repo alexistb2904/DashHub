@@ -1,5 +1,5 @@
 import type { Dependency } from "../../app/dependencies";
-import type { Draft, Flags, Preview, Review } from "../shares";
+import type { Draft, Flags, Preview, Review } from "../shares/shares";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, smallint, text, timestamp, unique } from "drizzle-orm/pg-core";
 

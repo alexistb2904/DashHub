@@ -1,8 +1,8 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
-import { type Pack, type PackFile, db, packs, users } from "./db";
+import { type Pack, type PackFile, db, packs, users } from "../db";
 import { SKIP, asProfile } from "./profile-file";
-import { checkPublic, listFiles, listTags, parseRepo, readText } from "./repos";
-import { t } from "../app/i18n.ts";
+import { checkPublic, listFiles, listTags, parseRepo, readText } from "../repositories/repos";
+import { t } from "../../app/i18n.ts";
 
 const MAX_FILES = 20;
 const MAX_BYTES = 2 * 1024 * 1024;

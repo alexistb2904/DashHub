@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Repo, archiveUrl, bounded } from "./archive.ts";
+import { type Repo, archiveUrl, bounded } from "../server/repositories/archive.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 

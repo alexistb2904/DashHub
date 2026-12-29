@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { Form, Link } from "react-router";
-import { requireModerator } from "../../../server/auth";
+import { requireModerator } from "../../../server/accounts/auth";
 import { db, extensions, users } from "../../../server/db";
-import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, query } from "../../components/admin";
-import { Icon } from "../../components/Icon";
+import { Ago, ExtCell, Flags, Head, Pager, StatusBadge, Tabs, UserCell, n, query } from "../../components/admin/ui";
+import { Icon } from "../../components/ui/Icon";
 import type { Status } from "../../status";
 import type { Route } from "./+types/extensions";
 

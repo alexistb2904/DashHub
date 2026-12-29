@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, inArray, lt, sql } from "drizzle-orm";
-import type { Feedback } from "./discord-message";
+import type { Feedback } from "../announcements/discord-message";
 import { LEGACY_REPLIES, receipt, receiptHash, MAX_REPLIES, MAX_TICKET_IMAGES } from "./feedback-content";
-import { db, feedbackReplies, feedbackTickets } from "./db";
+import { db, feedbackReplies, feedbackTickets } from "../db";
 
 export const activeFeedback = () => gt(feedbackTickets.expiresAt, new Date());
 export const openFeedback = sql<boolean>`${feedbackTickets.closesAt} > now()`;

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { env } from "../../../server/env";
-import { Anchor } from "../../components/Anchor";
-import { Icon } from "../../components/Icon";
-import { Rich } from "../../components/Rich";
+import { Anchor } from "../../components/ui/Anchor";
+import { Icon } from "../../components/ui/Icon";
+import { Rich } from "../../components/ui/Rich";
 import { DISCORD, crumbs, faqPage, plain, seo } from "../../seo";
 import faqCss from "../../styles/faq.css?url";
 import type { Route } from "./+types/faq";

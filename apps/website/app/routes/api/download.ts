@@ -2,8 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { overLimit } from "../../../server/api";
 import { cached, limited } from "../../../server/cache";
 import { db, extensions, releases } from "../../../server/db";
-import { extensionDownloads } from "../../../server/downloads";
-import { archiveUrl, parseRepo } from "../../../server/repos";
+import { extensionDownloads } from "../../../server/downloads/downloads";
+import { archiveUrl, parseRepo } from "../../../server/repositories/repos";
 import type { Route } from "./+types/download";
 
 const find = (slug: string, tag: string) =>

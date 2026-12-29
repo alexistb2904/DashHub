@@ -1,8 +1,8 @@
 import { limited, tooMany } from "../../../server/cache";
-import { feedbackMessage, parseFeedback } from "../../../server/discord-message";
-import { getHooks, post } from "../../../server/webhooks";
-import { boundedJson, replyBody } from "../../../server/feedback-content";
-import { createFeedback } from "../../../server/feedback-store";
+import { feedbackMessage, parseFeedback } from "../../../server/announcements/discord-message";
+import { getHooks, post } from "../../../server/announcements/webhooks";
+import { boundedJson, replyBody } from "../../../server/feedback/feedback-content";
+import { createFeedback } from "../../../server/feedback/feedback-store";
 import { env } from "../../../server/env";
 import type { Route } from "./+types/feedback";
 

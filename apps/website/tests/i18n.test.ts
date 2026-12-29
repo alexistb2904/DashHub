@@ -21,7 +21,7 @@ for (const lang of ["fr", "es"])
 	});
 
 test("the code only names texts that exist, and every text is used", () => {
-	const code = [...files("app/**/*.{ts,tsx}"), ...files("server/*.ts")].filter((file) => !file.endsWith(".test.ts")).map(read).join("\n");
+	const code = [...files("app/**/*.{ts,tsx}"), ...files("server/**/*.ts")].map(read).join("\n");
 	const spaces = [...new Set(Object.keys(en).map((id) => id.split(".")[0]))].join("|");
 	const used = new Set([...code.matchAll(new RegExp(`["'\`]((?:${spaces})\\.[a-z0-9_]+)["'\`]`, "g"))].map(([, id]) => id));
 	const built = [...code.matchAll(new RegExp(`\`((?:${spaces})\\.[a-z0-9_]*)\\$\\{`, "g"))].map(([, start]) => start);

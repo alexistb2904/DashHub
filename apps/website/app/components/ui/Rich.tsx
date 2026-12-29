@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
-import { t } from "../i18n";
-import { LINK } from "../seo";
+import { t } from "../../i18n";
+import { LINK } from "../../seo";
 
 export function Rich({ text }: { text: string }) {
 	const parts = t(text).split(LINK);

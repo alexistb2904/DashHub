@@ -1,4 +1,4 @@
-/** The apps named on the home page. The drawings are in app/icons/apps.svg, one symbol per `icon`: brand logos from Simple Icons (CC0). `image` takes public/home/apps/<icon>.webp instead, for games whose icon is a picture. `slug` is the page in server/builtin.json. `dark` draws the mark in black, `wide` is a logo that needs the width. */
+/** The apps named on the home page. The drawings are in app/icons/apps.svg, one symbol per `icon`: brand logos from Simple Icons (CC0). `image` takes public/home/apps/<icon>.webp instead, for games whose icon is a picture. `slug` is the page in server/extensions/builtin.json. `dark` draws the mark in black, `wide` is a logo that needs the width. */
 export const BRANDS: { name: string; icon: string; slug: string; color?: string; dark?: true; wide?: true; image?: true }[] = [
 	{ name: "Spotify", icon: "spotify", slug: "spotify", color: "#1ED760", dark: true },
 	{ name: "Discord", icon: "discord", slug: "discord", color: "#5865F2" },

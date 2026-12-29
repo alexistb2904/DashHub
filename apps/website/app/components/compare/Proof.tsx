@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ANSWERS, DESKS, DEVICES, LINKS, LOOKS, OTHERS, PRICES, SHOP, WIPES, type Cell, type Rival, type RoundId } from "../content/rounds";
-import { lang, locale, t } from "../i18n";
-import { Icon } from "./Icon";
+import { ANSWERS, DESKS, DEVICES, LINKS, LOOKS, OTHERS, PRICES, SHOP, WIPES, type Cell, type Rival, type RoundId } from "../../content/rounds";
+import { lang, locale, t } from "../../i18n";
+import { Icon } from "../ui/Icon";
 
 /* A phone gets the picture framed closer, and so does the top of a page. A plain capture is always whole. */
 function Pic({ name, alt, className, hero, whole }: { name: string; alt: string; className?: string; hero?: boolean; whole?: boolean }) {

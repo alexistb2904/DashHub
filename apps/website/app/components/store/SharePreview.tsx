@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { BASE, type Preview, fontOf } from "../../server/shares";
-import { Icon } from "./Icon";
-import { t } from "../i18n";
+import { BASE, type Preview, fontOf } from "../../../server/shares/shares";
+import { Icon } from "../ui/Icon";
+import { t } from "../../i18n";
 
 const light = (hex: string) => {
 	const n = parseInt(hex.slice(1), 16);

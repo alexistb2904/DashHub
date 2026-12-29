@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { lang, t } from "../i18n";
-import { APPS, opened, songAt, type Pc } from "../stage";
-import { Icon, type IconName } from "./Icon";
+import { lang, t } from "../../i18n";
+import { APPS, opened, songAt, type Pc } from "../../stage";
+import { Icon, type IconName } from "../ui/Icon";
 
 type Send = (message: object) => void;
 

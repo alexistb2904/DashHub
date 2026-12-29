@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
-import { Icon } from "./Icon";
-import { t } from "../i18n";
+import { Icon } from "../ui/Icon";
+import { t } from "../../i18n";
 
 type Props = {
 	name: string;

@@ -1,13 +1,13 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
-import type { Results } from "../../server/search";
-import { localPath, t } from "../i18n";
-import { Form, Link } from "../link";
-import { DISCORD } from "../seo";
-import type { loader } from "../routes/site/search";
-import { markOf } from "../content/brands";
-import { ExtensionIcon } from "./AppIcon";
-import { Icon, type IconName } from "./Icon";
+import type { Results } from "../../../server/seo/search";
+import { localPath, t } from "../../i18n";
+import { Form, Link } from "../../link";
+import { DISCORD } from "../../seo";
+import type { loader } from "../../routes/site/search";
+import { markOf } from "../../content/brands";
+import { ExtensionIcon } from "../ui/AppIcon";
+import { Icon, type IconName } from "../ui/Icon";
 
 export const GROUPS: Record<Results[number]["id"], { icon: IconName; label: string }> = {
 	guides: { icon: "book", label: "common.guides" },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { refreshDashhub } from "./dashhub.ts";
+import { refreshDashhub } from "../server/releases/dashhub.ts";
 
 test("the download badge counts packages and ignores updater metadata", async (t) => {
 	const asset = (name: string, download_count: number) => ({ name, download_count, browser_download_url: "", size: 1 });

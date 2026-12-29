@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { db, reviewMessages, users } from "./db";
+import { db, reviewMessages, users } from "../db";
 
 export async function thread(extensionId: number, internal: boolean) {
 	const rows = await db

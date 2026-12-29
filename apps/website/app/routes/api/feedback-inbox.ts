@@ -1,6 +1,6 @@
 import { limited } from "../../../server/cache";
-import { boundedJson, INBOX_SIZE, receiptHash, replyBody } from "../../../server/feedback-content";
-import { feedbackInbox } from "../../../server/feedback-store";
+import { boundedJson, INBOX_SIZE, receiptHash, replyBody } from "../../../server/feedback/feedback-content";
+import { feedbackInbox } from "../../../server/feedback/feedback-store";
 import type { Route } from "./+types/feedback-inbox";
 
 export async function action({ request }: Route.ActionArgs) {

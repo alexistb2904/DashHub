@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { demoUrl, lang, t } from "../i18n";
-import { BEATS, frame as frameOf, picture, useReel } from "../reel";
-import { RIG_SET, RIG_SIZES } from "../rig";
-import { closeChannel, reaction, readDeck, START } from "../stage";
+import { demoUrl, lang, t } from "../../i18n";
+import { BEATS, frame as frameOf, picture, useReel } from "../../reel";
+import { RIG_SET, RIG_SIZES } from "../../rig";
+import { closeChannel, reaction, readDeck, START } from "../../stage";
 import { Desktop } from "./Desktop";
-import { AppIcon } from "./AppIcon";
-import { Icon } from "./Icon";
+import { AppIcon } from "../ui/AppIcon";
+import { Icon } from "../ui/Icon";
 
 /* One page of the phone each, under the logo people know it by. The home page comes first, then the order is the one of what people search for. */
 const SCENES: { id: string; icon?: string }[] = [

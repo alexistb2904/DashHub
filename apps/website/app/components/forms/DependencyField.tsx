@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { MAX_DEPENDENCIES, type Dependency } from "../dependencies";
-import { Icon } from "./Icon";
-import { t } from "../i18n";
+import { MAX_DEPENDENCIES, type Dependency } from "../../dependencies";
+import { Icon } from "../ui/Icon";
+import { t } from "../../i18n";
 
 type Option = { slug: string; title: string; logo: string | null; summary: string };
 

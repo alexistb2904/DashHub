@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { localPath, t } from "../i18n";
-import { Icon } from "./Icon";
+import { localPath, t } from "../../i18n";
+import { Icon } from "../ui/Icon";
 
 /* DashHub installs on the PC, and most visitors hold a phone: the link goes there by itself. Hidden on a computer. */
 export function SendLink() {

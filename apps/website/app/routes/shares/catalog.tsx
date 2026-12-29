@@ -1,9 +1,9 @@
 import { env } from "../../../server/env";
-import { listShares } from "../../../server/share-store";
-import { type Kind, SORTS, type Sort, ratingText, readSort } from "../../../server/shares";
-import { CatalogHero, EmptyShelf } from "../../components/Catalog";
-import { Icon } from "../../components/Icon";
-import { LiveWidget, ThemeThumb } from "../../components/SharePreview";
+import { listShares } from "../../../server/shares/share-store";
+import { type Kind, SORTS, type Sort, ratingText, readSort } from "../../../server/shares/shares";
+import { CatalogHero, EmptyShelf } from "../../components/store/Catalog";
+import { Icon } from "../../components/ui/Icon";
+import { LiveWidget, ThemeThumb } from "../../components/store/SharePreview";
 import { count, crumbs, itemList, seo } from "../../seo";
 import type { Route } from "./+types/catalog";
 import { bare, rich, t } from "../../i18n";
