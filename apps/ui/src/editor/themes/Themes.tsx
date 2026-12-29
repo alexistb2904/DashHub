@@ -5,7 +5,6 @@ import { Icon } from "../../core/icons";
 import { deck, type Side } from "../../core/store";
 import { asLook, fontFace, legible, fontOf, readLook, type Bar, type Look } from "../../core/theme";
 import { dotsSide, navOf } from "../../core/profiles";
-import { packLook } from "../model";
 import { AiCard, AiGuide } from "../assistant/AiGuide";
 import { rank } from "../search";
 import { MoreShares, ShareMeta, ShelfSearch, SortBy, useShares, words, type SharedItem, type Sort } from "../library/Shelf";
@@ -31,6 +30,7 @@ import {
 	savedLooks,
 	take,
 	undoLook,
+	packLook,
 } from "./themeState";
 
 function CommunityCard({ look, item }: { look: Look; item: SharedItem }) {

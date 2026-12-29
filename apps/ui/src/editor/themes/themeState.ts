@@ -2,9 +2,9 @@ import { signal } from "@preact/signals";
 import { accentOf, DEFAULT_ACCENT } from "../../core/appearance";
 import { t } from "../../core/i18n";
 import { deck, say, type Deck } from "../../core/store";
-import { asLook, LOOK_BYTES, NAV, readLook, slug, type Look, type Nav, type Palette, type Theme } from "../../core/theme";
+import { asLook, LOOK_BYTES, NAV, readLook, slug, FONT_FILE, FONTS, type Look, type Nav, type Palette, type Theme } from "../../core/theme";
 import { setEditorAccent } from "../../core/server";
-import { dialog, fetchShare, fontFor, mutate, packLook } from "../model";
+import { dialog, fetchShare, mutate } from "../model";
 
 export const BASE: Record<"dark" | "light", Palette> = {
 	dark: { ground: "#0a0607", tile: "#1e1719", text: "#ebe5e2" },
@@ -289,4 +289,54 @@ export const createLook = () => (editingLook.value = duplicateLook(currentLook()
 
 export function copyLook(look?: Look) {
 	editingLook.value = duplicateLook(look).id;
+}
+
+const FONT_TYPES = /\.(woff2|woff|ttf|otf)$/i;
+const FONT_BYTES = 5_000_000;
+type FontAnswer = { name: string; family: string } | { error: string };
+
+async function fontAnswer(res: Response | null, fallback: string): Promise<FontAnswer> {
+	if (!res) return { error: "hub.the_pc_didnt_answer" };
+	if (res.status === 413) return { error: "settings.theme_font_error_size" };
+	if (res.status === 404) return { error: "settings.theme_font_missing" };
+	if (!res.ok) return { error: "settings.theme_font_error_type" };
+	const body = await res.json().catch(() => ({}));
+	return typeof body.name === "string" && FONT_FILE.test(body.name) ? { name: body.name, family: String(body.family || fallback).slice(0, 40) } : { error: "settings.theme_font_error_type" };
+}
+
+// The fonts installed on the PC that runs DashHub, by family name.
+export const systemFonts = (): Promise<string[]> =>
+	fetch("/api/admin/fonts")
+		.then((r) => (r.ok ? r.json() : []))
+		.then((list: { value: string }[]) => list.map((f) => f.value))
+		.catch(() => []);
+
+// A font of the PC is copied for the screens, which do not have it.
+export const useFont = (family: string) =>
+	fetch("/api/admin/fonts/use", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ family }) })
+		.catch(() => null)
+		.then((res) => fontAnswer(res, family));
+
+export async function uploadFont(file: File): Promise<FontAnswer> {
+	if (!FONT_TYPES.test(file.name)) return { error: "settings.theme_font_error_type" };
+	if (file.size > FONT_BYTES) return { error: "settings.theme_font_error_size" };
+	const res = await fetch("/api/admin/fonts", { method: "POST", body: file }).catch(() => null);
+	return fontAnswer(res, file.name.replace(FONT_TYPES, ""));
+}
+
+// A theme travels with the name of its font, never the file: a font has its own licence.
+export const packLook = (look: Look): Record<string, unknown> => {
+	const { fontFile: _, fontName: __, ...rest } = look;
+	return { ...rest, ...(look.fontFile && !look.font ? { font: look.fontName } : {}) };
+};
+
+// An imported theme that names a font of its own gets it from this PC. `missing` is the family to warn about: the owner
+// then cancels, or goes on with the standard font.
+export async function fontFor(look: Look): Promise<{ look: Look; missing?: string }> {
+	const { fontFile: _, fontName: __, ...clean } = look;
+	if (!clean.font || Object.hasOwn(FONTS, clean.font)) return { look: clean };
+	const got = await useFont(clean.font);
+	if ("name" in got) return { look: { ...clean, font: got.family, fontFile: got.name, fontName: got.family } };
+	const { font, ...fallback } = clean;
+	return { look: fallback, missing: font };
 }

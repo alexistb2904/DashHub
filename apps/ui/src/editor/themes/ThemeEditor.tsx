@@ -7,9 +7,8 @@ import { deck } from "../../core/store";
 import { contrast, deskOf, legible, FONTS, type Look, type Palette } from "../../core/theme";
 import { NavField, putNav } from "./NavField";
 import { LookThumb } from "./Themes";
-import { applyLook, BASE, currentLook, draft, editingLook, exportLook, fontAsk, keepImported, lookAsk, lookName, savedLooks, tuneLook, updateLook } from "./themeState";
+import { applyLook, BASE, currentLook, draft, editingLook, exportLook, fontAsk, keepImported, lookAsk, lookName, savedLooks, tuneLook, updateLook, systemFonts, uploadFont, useFont } from "./themeState";
 import { editorColor } from "../../core/server";
-import { systemFonts, uploadFont, useFont } from "../model";
 import { CssField } from "../code/Code";
 import { ColorPop, Modal, Select, Switch, Track } from "../ui";
 

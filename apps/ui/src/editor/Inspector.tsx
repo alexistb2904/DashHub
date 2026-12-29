@@ -12,7 +12,7 @@ import { QuickSettings } from "./extensions/Extensions";
 import { Fields, visibleFields } from "./fields/Fields";
 import { condsText } from "./logic/Conditions";
 import { Gestures, States } from "./logic/Logic";
-import { autoLine } from "./machines";
+import { autoLine, machineList, machineName, machineOptions } from "./machines";
 import {
 	addToStack,
 	aimTile,
@@ -26,9 +26,6 @@ import {
 	isKeys,
 	makeStack,
 	moveInStack,
-	machineList,
-	machineName,
-	machineOptions,
 	mutate,
 	patchWidget,
 	placeWidget,

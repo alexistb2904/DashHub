@@ -4,7 +4,8 @@ import { Icon } from "../../core/icons";
 import { api, deck, say, type Page, type Rail } from "../../core/store";
 import { isPhone, sideOf, sizeKey } from "../../core/layout/screens";
 import { KIND_ICON } from "./DeviceMap";
-import { arrangedScreens, canvas, machineName, ownLayout, syncLayout, takeLayouts, undo } from "../model";
+import { machineName } from "../machines";
+import { arrangedScreens, canvas, ownLayout, syncLayout, takeLayouts, undo } from "../model";
 import { Menu, Select, type Option } from "../ui";
 
 type Size = [number, number, number];

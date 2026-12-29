@@ -36,7 +36,7 @@ Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing her
 - `machine` is validated by `devices.TARGET` (deck.py:82,90, devices.py:20-22). `Host.machine_of` (host.py:450-461) resolves it, `devices.aim` carries it per press (web.py:297-301).
 - `Host.aimed` renames to `pc-<cid>.<name>` only for `permissions.MACHINE_PLUGINS` (host.py:463-472, permissions.py:24-25). The same set drives `_Named` (host.py:627), `machine_use` (609-617), and goes to screens as `deck.machine.bound` (web.py:172-178).
 - Front: `aimOf`, `scoped`, `reachable` (store.ts:324-377) overlay only system, media, windows, at page level (`show()`, store.ts:379-383). The away overlay "X est hors ligne" exists: `machineStatus` and `tile-away` (PageGrid.tsx), server twin `Aimed.blocked` (host.py:655-662).
-- Editor: tile select and page select (`WidgetPanel` and `PagePanel` in apps/ui/src/editor/Inspector.tsx), `machineOptions` (apps/ui/src/editor/model.ts:333-342).
+- Editor: tile select and page select (`WidgetPanel` and `PagePanel` in apps/ui/src/editor/Inspector.tsx), `machineOptions` (apps/ui/src/editor/machines.ts).
 
 **The mirror**
 
@@ -85,7 +85,7 @@ On the server, in the hub, merged into `Host.manifest()` (host.py:281). No new e
 - Cleared (set to None) when the PC goes offline or stops offering the pid.
 - `RemotePC.redact` (link_server.py:142-145) returns the value as is for keys other than its own id. `_Forward` skips echoing a PC its own keys.
 - Front: `scoped()` (store.ts:368-377) overlays every `pc-<cid>_*` key of the aimed PC onto its bare name. `show()` (379-383) then applies `machineFor` per relayed extension of the current page. Server twin in `Aimed.__init__` (host.py:641-650) for the Stream Deck.
-- Fix the loose filters: model.ts:335 and `machineOf` (apps/ui/src/editor/fields/variables.tsx) must match `^pc-[0-9a-f]{8}$`.
+- Fix the loose filters: `machineOptions` (apps/ui/src/editor/machines.ts) and `machineOf` (apps/ui/src/editor/fields/variables.tsx) must match `^pc-[0-9a-f]{8}$`.
 - Editor preview uses the same `Tile` and store, so it needs nothing more. In a PC's editor a tile bound to that PC reads the PC's own state.
 
 **2.6 Data routes**

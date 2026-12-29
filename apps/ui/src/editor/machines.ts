@@ -2,6 +2,7 @@ import { computed, signal } from "@preact/signals";
 import { locale, t } from "../core/i18n";
 import { actionMeta, api, deck, editingServer, hosting, state, type Meta } from "../core/store";
 import type { Device, Grants, Overview } from "./screens/DeviceMap";
+import type { Option } from "./ui";
 
 type Pc = { name?: string; online?: boolean };
 export type RemoteGroup = { id: string; name: string; icon: string; actions: Meta[] };
@@ -128,4 +129,29 @@ export function autoLine() {
 	if (!by.size) return t("access.machine_no_screen");
 	const list = new Intl.ListFormat(locale(), { type: "conjunction" });
 	return t("access.machine_here", { list: [...by].map(([machine, screens]) => t("access.machine_on", { machine, screens: list.format(screens) })).join(", ") });
+}
+
+const PC_KEY = /^pc-[0-9a-f]{8}$/;
+
+export const machineName = (m: string) =>
+	m === "server" ? t("hosting.short_server") : (((state.value as Record<string, any>)[`pc-${m.slice(3)}`]?.name as string | undefined) ?? m.slice(3));
+/** The linked PCs' names, as one value that changes only when a name does: a dependency for lists that show them. */
+export const pcNames = computed(() =>
+	Object.entries(state.value)
+		.filter(([k]) => PC_KEY.test(k))
+		.map(([k, v]) => `${k}=${(v as any)?.name ?? ""}`)
+		.join("|")
+);
+export const machineList = (machines: string[]) => new Intl.ListFormat(locale(), { type: "conjunction" }).format(machines.map(machineName));
+
+export function machineOptions(only?: string[] | null): Option[] {
+	const info = deck.value?.machine;
+	const pcs = Object.entries(state.value).filter(([k, v]) => PC_KEY.test(k) && (v as any)?.name) as [string, { name: string; online?: boolean }][];
+	if (!info || !pcs.length) return [];
+	const here = (id: string, name: string) => (id === info.me ? t("editor.machine_here", { name }) : name);
+	const all = [
+		{ value: "server", label: here("server", t("hosting.short_server")), icon: "cloud" },
+		...pcs.map(([k, v]) => ({ value: `pc:${k.slice(3)}`, label: here(`pc:${k.slice(3)}`, v.name), icon: "computer", hint: v.online ? undefined : t("hosting.device_off") })),
+	];
+	return only ? all.filter((o) => only.includes(o.value)) : all;
 }

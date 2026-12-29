@@ -1,6 +1,6 @@
-import { computed, effect, signal } from "@preact/signals";
+import { effect, signal } from "@preact/signals";
 import { shownLook } from "../core/appearance";
-import { locale, t } from "../core/i18n";
+import { t } from "../core/i18n";
 import {
 	api,
 	ask,
@@ -12,7 +12,6 @@ import {
 	pageIndex,
 	plugins,
 	say,
-	state,
 	type Deck,
 	type Page,
 	type PluginInfo,
@@ -23,8 +22,6 @@ import { moving, without } from "./logic/drag";
 import { navOf } from "../core/profiles";
 import { around, asBlock, fitted, freePlace, inPixels, inside, inUnits, LEAST, parted } from "../core/layout/desktop";
 import { copied as copiedLayouts, isPhone, laid, layoutKey, layoutOf, phoneLayout, type Layout } from "../core/layout/screens";
-import { FONT_FILE, FONTS, type Look } from "../core/theme";
-import type { Option } from "./ui";
 import { allWidgets } from "../widgets/definitions";
 
 export const selected = signal<string | null>(null);
@@ -743,8 +740,6 @@ export function movePage(index: number, by: number) {
 	pageIndex.value = target;
 }
 
-const PC_KEY = /^pc-[0-9a-f]{8}$/;
-
 export const extensionOf = (w: { type: string; control?: string; actions?: { do: string }[] }) =>
 	(w.type.includes(".") ? w.type : w.control || w.actions?.[0]?.do || w.type).split(".")[0];
 
@@ -753,17 +748,6 @@ export const relayedOf = (p?: PluginInfo) => (p?.relayed ? p : undefined);
 export const onThisPc = (list: PluginInfo[]) =>
 	list.map((p) => ({ ...p, enabled: p.here ?? p.enabled })).map((p) => (p.blocked ? { ...p, enabled: false, relayed: false } : editingServer && p.relayed ? { ...p, relayed: false } : p));
 export const relayedMachines = (pid: string) => relayedOf(plugins.value.find((p) => p.id === pid))?.machines ?? null;
-
-export const machineName = (m: string) =>
-	m === "server" ? t("hosting.short_server") : (((state.value as Record<string, any>)[`pc-${m.slice(3)}`]?.name as string | undefined) ?? m.slice(3));
-/** The linked PCs' names, as one value that changes only when a name does: a dependency for lists that show them. */
-export const pcNames = computed(() =>
-	Object.entries(state.value)
-		.filter(([k]) => PC_KEY.test(k))
-		.map(([k, v]) => `${k}=${(v as any)?.name ?? ""}`)
-		.join("|")
-);
-export const machineList = (machines: string[]) => new Intl.ListFormat(locale(), { type: "conjunction" }).format(machines.map(machineName));
 
 // A page shows one machine per relayed extension: a tile arriving on a page follows the tiles of its extension already
 // there, else keeps its machine, else the one it had on the page it comes `from`, else the page's when it has the
@@ -798,66 +782,4 @@ export function aimTile(id: string, machine: string | undefined) {
 		})
 	);
 	return ids.size - 1;
-}
-
-export function machineOptions(only?: string[] | null): Option[] {
-	const info = deck.value?.machine;
-	const pcs = Object.entries(state.value).filter(([k, v]) => PC_KEY.test(k) && (v as any)?.name) as [string, { name: string; online?: boolean }][];
-	if (!info || !pcs.length) return [];
-	const here = (id: string, name: string) => (id === info.me ? t("editor.machine_here", { name }) : name);
-	const all = [
-		{ value: "server", label: here("server", t("hosting.short_server")), icon: "cloud" },
-		...pcs.map(([k, v]) => ({ value: `pc:${k.slice(3)}`, label: here(`pc:${k.slice(3)}`, v.name), icon: "computer", hint: v.online ? undefined : t("hosting.device_off") })),
-	];
-	return only ? all.filter((o) => only.includes(o.value)) : all;
-}
-
-const FONT_TYPES = /\.(woff2|woff|ttf|otf)$/i;
-const FONT_BYTES = 5_000_000;
-type FontAnswer = { name: string; family: string } | { error: string };
-
-async function fontAnswer(res: Response | null, fallback: string): Promise<FontAnswer> {
-	if (!res) return { error: "hub.the_pc_didnt_answer" };
-	if (res.status === 413) return { error: "settings.theme_font_error_size" };
-	if (res.status === 404) return { error: "settings.theme_font_missing" };
-	if (!res.ok) return { error: "settings.theme_font_error_type" };
-	const body = await res.json().catch(() => ({}));
-	return typeof body.name === "string" && FONT_FILE.test(body.name) ? { name: body.name, family: String(body.family || fallback).slice(0, 40) } : { error: "settings.theme_font_error_type" };
-}
-
-// The fonts installed on the PC that runs DashHub, by family name.
-export const systemFonts = (): Promise<string[]> =>
-	fetch("/api/admin/fonts")
-		.then((r) => (r.ok ? r.json() : []))
-		.then((list: { value: string }[]) => list.map((f) => f.value))
-		.catch(() => []);
-
-// A font of the PC is copied for the screens, which do not have it.
-export const useFont = (family: string) =>
-	fetch("/api/admin/fonts/use", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ family }) })
-		.catch(() => null)
-		.then((res) => fontAnswer(res, family));
-
-export async function uploadFont(file: File): Promise<FontAnswer> {
-	if (!FONT_TYPES.test(file.name)) return { error: "settings.theme_font_error_type" };
-	if (file.size > FONT_BYTES) return { error: "settings.theme_font_error_size" };
-	const res = await fetch("/api/admin/fonts", { method: "POST", body: file }).catch(() => null);
-	return fontAnswer(res, file.name.replace(FONT_TYPES, ""));
-}
-
-// A theme travels with the name of its font, never the file: a font has its own licence.
-export const packLook = (look: Look): Record<string, unknown> => {
-	const { fontFile: _, fontName: __, ...rest } = look;
-	return { ...rest, ...(look.fontFile && !look.font ? { font: look.fontName } : {}) };
-};
-
-// An imported theme that names a font of its own gets it from this PC. `missing` is the family to warn about: the owner
-// then cancels, or goes on with the standard font.
-export async function fontFor(look: Look): Promise<{ look: Look; missing?: string }> {
-	const { fontFile: _, fontName: __, ...clean } = look;
-	if (!clean.font || Object.hasOwn(FONTS, clean.font)) return { look: clean };
-	const got = await useFont(clean.font);
-	if ("name" in got) return { look: { ...clean, font: got.family, fontFile: got.name, fontName: got.family } };
-	const { font, ...fallback } = clean;
-	return { look: fallback, missing: font };
 }
