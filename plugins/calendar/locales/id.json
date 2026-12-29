@@ -101,5 +101,22 @@
   "calendar.setup_week": "Harus login lagi setiap minggu?",
   "calendar.setup_week_text": "Itu terjadi pada proyek lama yang berstatus Testing: Google mengakhiri loginnya setelah 7 hari. Buka Audience, klik Publish app, lalu konfirmasikan.",
   "calendar.open_audience": "Buka Audience",
-  "calendar.open_the_api_page": "Buka Google Calendar API"
+  "calendar.open_the_api_page": "Buka Google Calendar API",
+  "calendar.mac_title": "Kalender di Mac ini",
+  "calendar.mac_text": "DashHub membaca isi aplikasi Kalender di Mac ini: iCloud, Google, Exchange, dan lainnya. Tidak perlu mengetik kata sandi, macOS hanya meminta izin sekali.",
+  "calendar.mac_button": "Gunakan kalender Mac ini",
+  "calendar.mac_denied": "macOS tidak mengizinkan DashHub membaca kalender Anda. Izinkan akses penuh di Pengaturan Sistem, Privasi & Keamanan, Kalender.",
+  "calendar.mac_gone": "kalender ini sudah tidak ada di Mac. Segarkan daftarnya.",
+  "calendar.open_the_details_on_tap": "Buka detail saat diketuk",
+  "calendar.current_event": "Acara saat ini",
+  "calendar.event": "Acara",
+  "calendar.open_the_link": "Buka tautan di PC",
+  "calendar.join": "Gabung di PC",
+  "calendar.no_link": "Acara ini tidak punya tautan.",
+  "calendar.open_event_label": "{title}. Ketuk untuk melihat detail.",
+  "calendar.organized_by": "Diselenggarakan oleh {name}",
+  "calendar.guest_yes": "{name}, hadir",
+  "calendar.guest_no": "{name}, tidak hadir",
+  "calendar.guest_maybe": "{name}, mungkin",
+  "calendar.more_guests": "{n} lagi"
 }

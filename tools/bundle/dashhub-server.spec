@@ -82,7 +82,7 @@ if sys.platform.startswith("linux"):
 hidden = {name for name in hidden if not name.startswith(("winsdk", "win32", "pythoncom", "pywintypes", "comtypes", "pycaw"))
           or sys.platform == "win32"}
 hidden = {name for name in hidden if not name.startswith("dbus_fast") or sys.platform.startswith("linux")}
-hidden = {name for name in hidden if name.split(".")[0] not in ("objc", "AppKit", "Foundation", "Quartz", "ApplicationServices", "GameController", "ScreenCaptureKit", "CoreMedia", "IOBluetooth", "PyObjCTools") or sys.platform == "darwin"}
+hidden = {name for name in hidden if name.split(".")[0] not in ("objc", "AppKit", "Foundation", "Quartz", "ApplicationServices", "GameController", "ScreenCaptureKit", "CoreMedia", "IOBluetooth", "EventKit", "PyObjCTools") or sys.platform == "darwin"}
 # The optional worker owns its native OCR stack even in a developer venv
 # where those packages happen to be installed.
 ocr_only = {"cv2", "numpy", "onnxruntime", "rapidocr_onnxruntime"}

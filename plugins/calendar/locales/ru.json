@@ -101,5 +101,22 @@
   "calendar.setup_week": "Приходится входить каждую неделю?",
   "calendar.setup_week_text": "Так бывает со старым проектом в статусе Testing: Google завершает его сеансы через 7 дней. Откройте Audience, нажмите Publish app и подтвердите.",
   "calendar.open_audience": "Открыть Audience",
-  "calendar.open_the_api_page": "Открыть Google Calendar API"
+  "calendar.open_the_api_page": "Открыть Google Calendar API",
+  "calendar.mac_title": "Календари на этом Mac",
+  "calendar.mac_text": "DashHub читает то, что показывает приложение «Календарь» на этом Mac: iCloud, Google, Exchange и другие. Пароль вводить не нужно, macOS один раз спросит разрешение.",
+  "calendar.mac_button": "Использовать календари этого Mac",
+  "calendar.mac_denied": "macOS не даёт DashHub читать календари. Разрешите полный доступ в Системных настройках, Конфиденциальность и безопасность, Календари.",
+  "calendar.mac_gone": "этого календаря больше нет на Mac. Обновите список.",
+  "calendar.open_the_details_on_tap": "Открывать подробности касанием",
+  "calendar.current_event": "Текущее событие",
+  "calendar.event": "Событие",
+  "calendar.open_the_link": "Открыть ссылку на ПК",
+  "calendar.join": "Подключиться на ПК",
+  "calendar.no_link": "У этого события нет ссылки.",
+  "calendar.open_event_label": "{title}. Нажмите, чтобы увидеть подробности.",
+  "calendar.organized_by": "Организатор: {name}",
+  "calendar.guest_yes": "{name}, участвует",
+  "calendar.guest_no": "{name}, не участвует",
+  "calendar.guest_maybe": "{name}, возможно",
+  "calendar.more_guests": "Ещё {n}"
 }

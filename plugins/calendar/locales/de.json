@@ -101,5 +101,22 @@
   "calendar.setup_week": "Jede Woche abgemeldet?",
   "calendar.setup_week_text": "Das passiert bei einem älteren Projekt mit dem Status Testing: Google beendet dessen Anmeldungen nach 7 Tagen. Öffne Audience, klicke auf Publish app und bestätige.",
   "calendar.open_audience": "Audience öffnen",
-  "calendar.open_the_api_page": "Google Calendar API öffnen"
+  "calendar.open_the_api_page": "Google Calendar API öffnen",
+  "calendar.mac_title": "Kalender auf diesem Mac",
+  "calendar.mac_text": "DashHub liest, was die App „Kalender“ auf diesem Mac zeigt: iCloud, Google, Exchange und die anderen. Du brauchst kein Passwort, macOS fragt einmal um Erlaubnis.",
+  "calendar.mac_button": "Kalender dieses Mac verwenden",
+  "calendar.mac_denied": "macOS lässt DashHub deine Kalender nicht lesen. Erlaube den vollen Zugriff in den Systemeinstellungen, Datenschutz & Sicherheit, Kalender.",
+  "calendar.mac_gone": "dieser Kalender ist nicht mehr auf dem Mac. Aktualisiere die Liste.",
+  "calendar.open_the_details_on_tap": "Details beim Tippen öffnen",
+  "calendar.current_event": "Aktueller Termin",
+  "calendar.event": "Termin",
+  "calendar.open_the_link": "Link auf dem PC öffnen",
+  "calendar.join": "Auf dem PC beitreten",
+  "calendar.no_link": "Dieser Termin hat keinen Link.",
+  "calendar.open_event_label": "{title}. Tippen für die Details.",
+  "calendar.organized_by": "Organisiert von {name}",
+  "calendar.guest_yes": "{name}, nimmt teil",
+  "calendar.guest_no": "{name}, nimmt nicht teil",
+  "calendar.guest_maybe": "{name}, vielleicht",
+  "calendar.more_guests": "{n} weitere"
 }

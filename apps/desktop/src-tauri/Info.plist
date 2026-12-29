@@ -29,6 +29,14 @@
   <string>DashHub records your microphone in a clip when you add it to the Clips sources, and writes what you say when you dictate to the AI assistant.</string>
   <key>NSBluetoothAlwaysUsageDescription</key>
   <string>DashHub uses Bluetooth to reach your phone when you turn on the Bluetooth connection.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>DashHub shows the calendars you pick on your screens. It never changes them.</string>
+  <key>NSCalendarsUsageDescription</key>
+  <string>DashHub shows the calendars you pick on your screens. It never changes them.</string>
+  <key>NSRemindersFullAccessUsageDescription</key>
+  <string>DashHub shows the reminder lists you pick on your screens, and marks a reminder done when you tap it.</string>
+  <key>NSRemindersUsageDescription</key>
+  <string>DashHub shows the reminder lists you pick on your screens, and marks a reminder done when you tap it.</string>
   <key>NSBonjourServices</key>
   <array>
     <string>_googlecast._tcp</string>

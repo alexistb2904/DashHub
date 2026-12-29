@@ -21,6 +21,7 @@ pyobjc-framework-ApplicationServices; sys_platform == "darwin"
 pyobjc-framework-GameController; sys_platform == "darwin"
 pyobjc-framework-ScreenCaptureKit; sys_platform == "darwin"
 pyobjc-framework-IOBluetooth; sys_platform == "darwin"
+pyobjc-framework-EventKit; sys_platform == "darwin"
 # Lightweight local capture and verification of optional, signed OCR packs
 mss>=10.2,<11
 PyNaCl>=1.5,<2

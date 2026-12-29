@@ -101,5 +101,22 @@
   "calendar.setup_week": "Sai da conta toda semana?",
   "calendar.setup_week_text": "Isso acontece com um projeto mais antigo cujo status é Testing: o Google encerra os logins dele depois de 7 dias. Abra Audience, clique em Publish app e confirme.",
   "calendar.open_audience": "Abrir Audience",
-  "calendar.open_the_api_page": "Abrir a Google Calendar API"
+  "calendar.open_the_api_page": "Abrir a Google Calendar API",
+  "calendar.mac_title": "Calendários deste Mac",
+  "calendar.mac_text": "O DashHub lê o que o app Calendário deste Mac mostra: iCloud, Google, Exchange e os outros. Não há senha para digitar, e o macOS pede permissão uma única vez.",
+  "calendar.mac_button": "Usar os calendários deste Mac",
+  "calendar.mac_denied": "O macOS não deixa o DashHub ler seus calendários. Permita o acesso total em Ajustes do Sistema, Privacidade e Segurança, Calendários.",
+  "calendar.mac_gone": "este calendário não está mais no Mac. Atualize a lista.",
+  "calendar.open_the_details_on_tap": "Abrir os detalhes ao tocar",
+  "calendar.current_event": "Evento em andamento",
+  "calendar.event": "Evento",
+  "calendar.open_the_link": "Abrir o link no PC",
+  "calendar.join": "Entrar no PC",
+  "calendar.no_link": "Este evento não tem link.",
+  "calendar.open_event_label": "{title}. Toque para ver os detalhes.",
+  "calendar.organized_by": "Organizado por {name}",
+  "calendar.guest_yes": "{name}, vai",
+  "calendar.guest_no": "{name}, não vai",
+  "calendar.guest_maybe": "{name}, talvez",
+  "calendar.more_guests": "Mais {n}"
 }

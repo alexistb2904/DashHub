@@ -10,6 +10,7 @@ PANES = {
     "screen": "Privacy_ScreenCapture",
     "files": "Privacy_FilesAndFolders",
     "fulldisk": "Privacy_AllFiles",
+    "calendars": "Privacy_Calendars",
     "login": None,
 }
 

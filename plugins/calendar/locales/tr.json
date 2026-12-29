@@ -101,5 +101,22 @@
   "calendar.setup_week": "Her hafta oturumun mu kapanıyor?",
   "calendar.setup_week_text": "Bu, durumu Testing olan eski bir projede olur: Google girişleri 7 gün sonra sonlandırır. Audience'ı aç, Publish app'e tıkla ve onayla.",
   "calendar.open_audience": "Audience'ı aç",
-  "calendar.open_the_api_page": "Google Calendar API'yi aç"
+  "calendar.open_the_api_page": "Google Calendar API'yi aç",
+  "calendar.mac_title": "Bu Mac'teki takvimler",
+  "calendar.mac_text": "DashHub, bu Mac'teki Takvim uygulamasının gösterdiklerini okur: iCloud, Google, Exchange ve diğerleri. Parola yazman gerekmez, macOS bir kez izin ister.",
+  "calendar.mac_button": "Bu Mac'in takvimlerini kullan",
+  "calendar.mac_denied": "macOS, DashHub'ın takvimlerini okumasına izin vermiyor. Sistem Ayarları, Gizlilik ve Güvenlik, Takvimler bölümünde tam erişime izin ver.",
+  "calendar.mac_gone": "bu takvim artık Mac'te değil. Listeyi yenile.",
+  "calendar.open_the_details_on_tap": "Dokununca ayrıntıları aç",
+  "calendar.current_event": "Şu anki etkinlik",
+  "calendar.event": "Etkinlik",
+  "calendar.open_the_link": "Bağlantıyı PC'de aç",
+  "calendar.join": "PC'de katıl",
+  "calendar.no_link": "Bu etkinliğin bağlantısı yok.",
+  "calendar.open_event_label": "{title}. Ayrıntılar için dokun.",
+  "calendar.organized_by": "Düzenleyen: {name}",
+  "calendar.guest_yes": "{name}, katılıyor",
+  "calendar.guest_no": "{name}, katılmıyor",
+  "calendar.guest_maybe": "{name}, belki",
+  "calendar.more_guests": "{n} kişi daha"
 }

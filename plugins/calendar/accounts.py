@@ -2,6 +2,7 @@ import asyncio
 import base64
 import datetime as dt
 import json
+import platform
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -10,6 +11,7 @@ from urllib.parse import quote, unquote, urljoin
 import aiohttp
 
 from dashhub.api import read_capped
+from dashhub.platform.macos import eventkit, permissions
 
 UTC = dt.timezone.utc
 MAX_BYTES = 20 * 1024 * 1024
@@ -61,9 +63,18 @@ def moment(name, value):
     return f"{name}:{dt.datetime.fromisoformat(value).astimezone(UTC):%Y%m%dT%H%M%SZ}"
 
 
-def vevent(uid, title, start, end, location="", free=False):
+def person(name, state=""):
+    name = " ".join(str(name or "").replace('"', "").split())
+    return f';CN="{name}"' + (f";PARTSTAT={state}" if state else "") + ":" + (f"mailto:{name}" if "@" in name else "")
+
+
+def vevent(uid, title, start, end, location="", free=False, notes="", link="", meeting="", organizer="", guests=()):
+    more = [f"DESCRIPTION:{escaped(notes)}"] if notes else []
+    more += [f"{key}:{''.join(url.split())}" for key, url in (("URL", link), ("X-GOOGLE-CONFERENCE", meeting)) if url]
+    more += [f"ORGANIZER{person(organizer)}"] if organizer else []
+    more += [f"ATTENDEE{person(name, state)}" for name, state in guests if name]
     return "\n".join(["BEGIN:VEVENT", f"UID:{escaped(uid)}", f"SUMMARY:{escaped(title)}", moment("DTSTART", start), *([moment("DTEND", end)] if end else []),
-                      *([f"LOCATION:{escaped(location)}"] if location else []), *(["TRANSP:TRANSPARENT"] if free else []), "END:VEVENT"])
+                      *([f"LOCATION:{escaped(location)}"] if location else []), *(["TRANSP:TRANSPARENT"] if free else []), *more, "END:VEVENT"])
 
 
 def vcalendar(events):
@@ -108,15 +119,25 @@ async def google_lists(http, account):
     return owner, owner, [{"id": c["id"], "name": c.get("summaryOverride") or c.get("summary") or c["id"], "on": bool(c.get("selected") or c.get("primary"))} for c in found]
 
 
+ANSWERS = {"accepted": "ACCEPTED", "declined": "DECLINED", "tentative": "TENTATIVE"}
+
+
+def google_name(who):
+    return (who or {}).get("displayName") or (who or {}).get("email") or ""
+
+
 async def google_events(http, account, calendar, lo, hi):
     out = []
     for e in await google_get(http, account, f"/calendars/{quote(calendar['id'], safe='')}/events", singleEvents="true", maxResults="2500",
                               timeMin=f"{lo:%Y-%m-%dT%H:%M:%SZ}", timeMax=f"{hi:%Y-%m-%dT%H:%M:%SZ}",
-                              fields="nextPageToken,items(id,status,summary,location,transparency,eventType,start,end,attendees(self,responseStatus))"):
+                              fields="nextPageToken,items(id,status,summary,location,transparency,eventType,start,end,description,hangoutLink,htmlLink,"
+                                     "organizer(displayName,email),attendees(displayName,email,self,resource,responseStatus))"):
         start, end = ((e.get(k) or {}).get("dateTime") or (e.get(k) or {}).get("date") for k in ("start", "end"))
         declined = any(a.get("self") and a.get("responseStatus") == "declined" for a in e.get("attendees") or [])
         if start and not declined and e.get("status") != "cancelled" and e.get("eventType") != "workingLocation":
-            out.append(vevent(e.get("id"), e.get("summary"), start, end, e.get("location"), e.get("transparency") == "transparent"))
+            out.append(vevent(e.get("id"), e.get("summary"), start, end, e.get("location"), e.get("transparency") == "transparent",
+                              e.get("description"), e.get("htmlLink"), e.get("hangoutLink"), google_name(e.get("organizer")) if e.get("attendees") else "",
+                              [(google_name(a), ANSWERS.get(a.get("responseStatus"), "")) for a in e.get("attendees") or [] if not a.get("resource")]))
     return vcalendar(out)
 
 
@@ -236,9 +257,26 @@ async def notion_events(http, account, calendar, lo, hi):
             continue
         if end and "T" not in end:
             end = (dt.date.fromisoformat(end) + dt.timedelta(days=1)).isoformat()
-        out.append(vevent(page["id"], next((plain(p.get("title")) for p in fields.values() if p.get("type") == "title"), ""), start, end))
+        out.append(vevent(page["id"], next((plain(p.get("title")) for p in fields.values() if p.get("type") == "title"), ""), start, end, link=page.get("url")))
     return vcalendar(out)
 
 
-LISTS = {"google": google_lists, "caldav": caldav_lists, "notion": notion_lists}
-EVENTS = {"google": google_events, "caldav": caldav_events, "notion": notion_events}
+async def mac_lists(http, account):
+    if not await asyncio.to_thread(eventkit.ask, eventkit.EVENTS):
+        await asyncio.to_thread(permissions.open_pane, "calendars")
+        raise Problem("calendar.mac_denied")
+    return "mac", platform.node().removesuffix(".local") or "Mac", await asyncio.to_thread(eventkit.lists, eventkit.EVENTS)
+
+
+async def mac_events(http, account, calendar, lo, hi):
+    try:
+        found = await asyncio.to_thread(eventkit.events, calendar["id"], lo, hi)
+    except PermissionError:
+        raise Problem("calendar.mac_denied") from None
+    except LookupError:
+        raise Problem("calendar.mac_gone") from None
+    return vcalendar([vevent(**e) for e in found])
+
+
+LISTS = {"google": google_lists, "caldav": caldav_lists, "notion": notion_lists, "mac": mac_lists}
+EVENTS = {"google": google_events, "caldav": caldav_events, "notion": notion_events, "mac": mac_events}

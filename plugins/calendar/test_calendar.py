@@ -147,7 +147,89 @@ def sources():
     assert cal.iana("America/New_York").utcoffset(winter) == dt.timedelta(hours=-5)
     cal.ZoneInfo = real
     assert cal.split_line('DTSTART;TZID="A:B;C":20261210T140000') == ("DTSTART", {"TZID": "A:B;C"}, "20261210T140000")
-    assert [set(e) for e in cal.parse(ics(event("UID:n@test", "DESCRIPTION:Long notes", "SUMMARY:Short")))["events"]] == [{"UID", "SUMMARY"}]
+    assert [set(e) for e in cal.parse(ics(event("UID:n@test", "X-APPLE-STRUCTURED-LOCATION:geo", "SUMMARY:Short")))["events"]] == [{"UID", "SUMMARY"}]
+
+
+def about():
+    def of(*lines):
+        return cal.details(cal.parse(ics(event("UID:d@test", "DTSTART:20261208T100000Z", *lines)))["events"][0])
+
+    assert of() == {"notes": "", "link": "", "call": False, "organizer": "", "guests": [], "more": 0}
+    d = of("DESCRIPTION:<p>Bring the <b>plans</b> &amp\\; tea</p><br><a href=\"https://us02web.zoom.us/j/123?pwd=a&amp\\;b=1\">Call</a>", "URL:https://example.com/e",
+           'ORGANIZER;CN="Doe, Ana":mailto:ana@example.com', "ATTENDEE;PARTSTAT=ACCEPTED;CN=Bo:mailto:bo@example.com", "ATTENDEE;PARTSTAT=DECLINED:mailto:cy@example.com",
+           "ATTENDEE;CUTYPE=ROOM;CN=Room 4:mailto:room@example.com")
+    assert d["notes"] == "Bring the plans & tea\n\nCall" and d["call"] and d["link"] == "https://us02web.zoom.us/j/123?pwd=a&b=1", d
+    assert d["organizer"] == "Doe, Ana" and d["guests"] == [{"name": "Bo", "state": "yes"}, {"name": "cy@example.com", "state": "no"}], d
+    wave = "-::~:~::~:~:~::~:~::-"
+    d = of(f"DESCRIPTION:Agenda 1 < 2\\n\\n{wave}\\nJoin with Google Meet: https://meet.google.com/abc-defg-hij\\n{wave}")
+    assert d["notes"] == "Agenda 1 < 2" and d["link"] == "https://meet.google.com/abc-defg-hij" and d["call"], d
+    assert of("URL:javascript:alert(1)")["link"] == "" and of("X-GOOGLE-CONFERENCE:file:///etc/passwd")["link"] == ""
+    assert of("URL:https://example.com/e")["link"] == "https://example.com/e" and not of("URL:https://example.com/e")["call"]
+    many = of(*(f"ATTENDEE;CN=G{i}:mailto:g{i}@example.com" for i in range(200)))
+    assert len(many["guests"]) == 30 and many["more"] == cal.MAX_GUESTS - 30
+    acc = sys.modules["calendar_plugin.accounts"]
+    line = acc.vevent("u", "T", "2026-12-08", None, notes="a\nEND:VEVENT", link="https://x/\nATTENDEE:evil", organizer='A"\nB', guests=[("C;D:E", "ACCEPTED"), ("", "")])
+    raw = cal.parse(ics(line))["events"]
+    assert len(raw) == 1 and cal.details(raw[0])["guests"] == [{"name": "C;D:E", "state": "yes"}] and cal.details(raw[0])["organizer"] == "A B", raw
+
+
+async def mac():
+    acc, host, clock = sys.modules["calendar_plugin.accounts"], Host(), Clock(utc(2026, 12, 8, 7))
+    host.data = Path(tempfile.mkdtemp()).resolve()
+    kit = acc.eventkit
+    kept, panes = (kit.ask, kit.lists, kit.events, acc.permissions.open_pane), []
+    title, allowed, reads = "Mac call", False, []
+
+    def events(calendar, lo, hi):
+        if not allowed:
+            raise PermissionError
+        reads.append(calendar)
+        return [{"uid": "m1", "title": title, "start": "2026-12-08T09:00:00+00:00", "end": "2026-12-08T10:00:00+00:00", "location": "", "free": False,
+                 "notes": "Bring tea", "link": "", "organizer": "", "guests": [("Bo", "ACCEPTED")]}]
+
+    kit.ask, kit.events, acc.permissions.open_pane = lambda kind: allowed, events, panes.append
+    kit.lists = lambda kind: [{"id": "home", "name": "Home", "on": True}, {"id": "days", "name": "Birthdays", "on": False}]
+    p = cal.Calendar(host, HERE)
+    p.clock, p.zone, p.config = clock, PARIS, {"calendars": [], "days": 1, "refresh": 15}
+    await p.start()
+    try:
+        try:
+            await p._connect({"kind": "mac"})
+            raise AssertionError("connected without a yes")
+        except acc.Problem as e:
+            assert e.key == "calendar.mac_denied" and panes == ["calendars"]
+        allowed = True
+        await p._connect({"kind": "mac"})
+        await p.poll()
+        first = host.state["calendar_events"][0]
+        assert reads == ["home"] and first["title"] == "Mac call", "only the ticked calendars are read"
+
+        class Req(dict):
+            query = {"id": first["id"]}
+
+        seen = json.loads((await p._event_route(Req(role="control"))).text)
+        assert seen["notes"] == "Bring tea" and seen["guests"] == [{"name": "Bo", "state": "yes"}]
+        assert json.loads((await p._event_route(Req(role="view"))).text) == {}, "a view-only screen gets no details"
+        assert "Bring tea" not in json.dumps(host.state), "the details only travel when asked for"
+        try:
+            await p.open_link(first["id"])
+            raise AssertionError("opened nothing")
+        except ValueError:
+            pass
+        title, before = "Moved", (await p.poll())["details"]
+        clock.at += 60
+        assert (await p.poll())["details"] > before, "an open event asks for its details again"
+        assert host.state["calendar_events"][0]["title"] == "Moved", "the Mac is read every minute"
+        p.accounts[0]["calendars"][0]["on"] = False
+        await p.configure()
+        assert (await p.poll())["configured"] is False and not p.raws
+        p.accounts[0]["calendars"][0]["on"], allowed = True, False
+        await p.configure()
+        await p.poll()
+        assert "System Settings" in p.status()[1]
+    finally:
+        kit.ask, kit.lists, kit.events, acc.permissions.open_pane = kept
+        await host.http.close()
 
 
 async def main():
@@ -209,7 +291,7 @@ async def main():
     await p.poll()
     assert [(b[0], b[1]) for b in host.banners] == [("Stand-up", "Starts in 8 min")], host.banners
     assert server.hits == 1
-    assert host.banners[0][2]["open"] == {"plugin": "calendar", "params": {"agenda": True}}
+    assert host.banners[0][2]["open"] == {"plugin": "calendar", "params": {"event": host.state["calendar_events"][1]["id"]}}
     clock.at = utc(2026, 12, 7, 9, 55)
     state = await p.poll()
     assert host.banners[-1][:2] == ("Team sync (moved)", "Starts in 5 min · Room 4, 2nd floor"), host.banners[-1]
@@ -249,7 +331,7 @@ async def main():
         return src["name"] == "Moved"
 
     alone._load = load
-    assert await alone._fetch(cal.sources([f"Moved | {folder / 'home.ics'}", home])), "a calendar with no change does not hide the change of another"
+    assert await alone._fetch(*[cal.sources([f"Moved | {folder / 'home.ics'}", home])] * 2), "a calendar with no change does not hide the change of another"
     await host.http.close()
 
 
@@ -479,6 +561,8 @@ async def accounts():
 sources()
 entries = cal.sources([{"name": "Work", "url": "webcal://x/a.ics"}, {"name": "", "url": "https://x/b.ics"}, {"name": "Empty", "url": ""}, "Home | https://x/c.ics"])
 assert [(e["name"], e["address"]) for e in entries] == [("Work", "https://x/a.ics"), ("", "https://x/b.ics"), ("Home", "https://x/c.ics")], entries
+about()
+asyncio.run(mac())
 asyncio.run(main())
 asyncio.run(accounts())
 print("calendar: ok")

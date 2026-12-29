@@ -101,5 +101,22 @@
   "calendar.setup_week": "Signed out every week?",
   "calendar.setup_week_text": "That happens with an older project whose status is Testing: Google ends its sign-ins after 7 days. Open Audience, click Publish app and confirm.",
   "calendar.open_audience": "Open Audience",
-  "calendar.open_the_api_page": "Open Google Calendar API"
+  "calendar.open_the_api_page": "Open Google Calendar API",
+  "calendar.mac_title": "Calendars on this Mac",
+  "calendar.mac_text": "DashHub reads what the Calendar app on this Mac shows: iCloud, Google, Exchange and the others. There's no password to type, and macOS asks you to allow it once.",
+  "calendar.mac_button": "Use this Mac's calendars",
+  "calendar.mac_denied": "macOS doesn't let DashHub read your calendars. Allow full access in System Settings, Privacy & Security, Calendars.",
+  "calendar.mac_gone": "this calendar is no longer on the Mac. Refresh the list.",
+  "calendar.open_the_details_on_tap": "Open the details on tap",
+  "calendar.current_event": "Current event",
+  "calendar.event": "Event",
+  "calendar.open_the_link": "Open the link on the PC",
+  "calendar.join": "Join on the PC",
+  "calendar.no_link": "This event has no link.",
+  "calendar.open_event_label": "{title}. Tap for the details.",
+  "calendar.organized_by": "Organized by {name}",
+  "calendar.guest_yes": "{name}, going",
+  "calendar.guest_no": "{name}, not going",
+  "calendar.guest_maybe": "{name}, maybe",
+  "calendar.more_guests": "{n} more"
 }

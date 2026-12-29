@@ -6,6 +6,7 @@ import io
 import math
 import re
 import secrets
+import sys
 import time
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
@@ -17,9 +18,11 @@ from aiohttp import web
 from dashhub.core import i18n
 from dashhub.stream_deck import keyart
 from dashhub.toolkit import setup_page
-from dashhub.api import Plugin, field
+from dashhub.api import Plugin, action, field
+from dashhub.platform.xdg import open_url
 
 from .accounts import EVENTS, FETCH, LISTS, MAX_BYTES, Problem, google_token
+from .details import NOTES, details, unescape
 
 try:
     from zoneinfo import ZoneInfo
@@ -33,8 +36,9 @@ FAST = re.compile(r"FREQ=(SECONDLY|MINUTELY)", re.I)  # too many steps from a st
 STAMP = re.compile(r"\nDTSTAMP[^\r\n]*")  # Google writes the time of the download there: no sign of a change
 SIGN_IN = "https://accounts.google.com"
 SCOPE = "https://www.googleapis.com/auth/calendar.readonly"
-# All that build() reads: notes and guest lists would only fill the memory.
-USED = {"UID", "SUMMARY", "LOCATION", "STATUS", "TRANSP", "DTSTART", "DTEND", "DURATION", "RECURRENCE-ID", "RRULE", "RDATE", "EXDATE"}
+MAX_GUESTS = 100
+# All that build() and details() read: the rest would only fill the memory.
+USED = {"DESCRIPTION", "URL", "ORGANIZER", "ATTENDEE", "X-GOOGLE-CONFERENCE", "X-MICROSOFT-SKYPETEAMSMEETINGURL", "UID", "SUMMARY", "LOCATION", "STATUS", "TRANSP", "DTSTART", "DTEND", "DURATION", "RECURRENCE-ID", "RRULE", "RDATE", "EXDATE"}
 
 # The Windows names Outlook and Exchange put in TZID, for the most common zones.
 WINDOWS = {
@@ -92,20 +96,6 @@ def split_line(line):
     return parts[0].upper(), params, line[cut + 1:]
 
 
-def unescape(value):
-    out, i = [], 0
-    while i < len(value):
-        ch = value[i]
-        if ch == "\\" and i + 1 < len(value):
-            nxt = value[i + 1]
-            out.append("\n" if nxt in "nN" else nxt)
-            i += 2
-        else:
-            out.append(ch)
-            i += 1
-    return "".join(out)
-
-
 def parse(text):
     """The VEVENTs (as {NAME: [(params, value)]}), the calendar's name and its VTIMEZONE blocks."""
     events, zones, name, stack, current, zone_lines = [], [], "", [], None, None
@@ -133,7 +123,9 @@ def parse(text):
                 zone_lines = None
                 continue
         elif current is not None and stack and stack[-1] == "VEVENT" and key in USED:
-            current.setdefault(key, []).append((params, value))
+            held = current.setdefault(key, [])
+            if key != "ATTENDEE" or len(held) < MAX_GUESTS:
+                held.append((params, value[:NOTES] if key == "DESCRIPTION" else value))
         elif key == "X-WR-CALNAME" and stack == ["VCALENDAR"]:
             name = unescape(value).strip()
         if zone_lines is not None:
@@ -275,7 +267,7 @@ def build(raw, zones):
         rid = None
     text = lambda key: unescape(first(raw, key)[1] or "").strip()  # noqa: E731
     return {
-        "uid": text("UID"), "title": text("SUMMARY"), "location": text("LOCATION"),
+        "raw": raw, "uid": text("UID"), "title": text("SUMMARY"), "location": text("LOCATION"),
         "cancelled": text("STATUS").upper() == "CANCELLED", "transparent": text("TRANSP").upper() == "TRANSPARENT",
         "start": start, "end": end, "all_day": all_day, "rid": rid,
         "rrule": first(raw, "RRULE")[1], "rdate": values(raw, "RDATE", zones), "exdate": values(raw, "EXDATE", zones),
@@ -349,9 +341,10 @@ def occurrences(ev, lo, hi, local):
     return out
 
 
-def expand(calendars, lo, hi, local, hide_all_day=False):
+def expand(calendars, lo, hi, local, hide_all_day=False, raws=None):
     """Every occurrence of every event of `calendars` that overlaps [lo, hi), sorted.
-    `calendars` is a list of (meta, parsed) where meta holds the calendar's name and key."""
+    `calendars` is a list of (meta, parsed) where meta holds the calendar's name and key.
+    `raws` receives the lines of each one, under its id."""
     out = []
     lo_ts, hi_ts = int(lo.timestamp()), int(hi.timestamp())
     for meta, parsed in calendars:
@@ -375,6 +368,8 @@ def expand(calendars, lo, hi, local, hide_all_day=False):
                 if max(b, a + 1) <= lo_ts or a >= hi_ts:
                     continue
                 ident = hashlib.sha1(f"{meta['key']}|{ev['uid']}|{a}".encode()).hexdigest()[:12]
+                if raws is not None:
+                    raws[ident] = ev["raw"]
                 begins = dt.datetime.fromtimestamp(a, local)
                 out.append({
                     "id": ident, "title": ev["title"], "start": a, "end": b, "all_day": ev["all_day"],
@@ -462,19 +457,22 @@ class Calendar(Plugin):
 
     calendar_field = field("calendar", "calendar.calendars", kind="remote", url="/p/calendar/calendars")
     widgets = [
-        dict(type="calendar.agenda", may=[], label="calendar.agenda", icon="list", w=4, h=4, fields=[
+        dict(type="calendar.agenda", may=["calendar.open_link"], label="calendar.agenda", icon="list", w=4, h=4, fields=[
             calendar_field, field("expand", "calendar.open_the_agenda_on_tap", kind="bool", default=True),
             field("location", "calendar.show_the_location", kind="bool", default=True),
         ]),
-        dict(type="calendar.next", may=[], label="calendar.next_up", icon="clock", w=4, h=2, fields=[
-            calendar_field, field("expand", "calendar.open_the_agenda_on_tap", kind="bool", default=True),
+        dict(type="calendar.next", may=["calendar.open_link"], label="calendar.next_up", icon="clock", w=4, h=2, fields=[
+            calendar_field, field("expand", "calendar.open_the_details_on_tap", kind="bool", default=True),
         ]),
-        dict(type="calendar.month", may=[], label="calendar.month", icon="calendar", w=4, h=4, fields=[
+        dict(type="calendar.current", may=["calendar.open_link"], label="calendar.current_event", icon="info", w=6, h=5, fields=[
+            calendar_field, field("expand", "calendar.open_the_details_on_tap", kind="bool", default=True),
+        ]),
+        dict(type="calendar.month", may=["calendar.open_link"], label="calendar.month", icon="calendar", w=4, h=4, fields=[
             calendar_field, field("expand", "calendar.open_the_agenda_on_tap", kind="bool", default=True),
         ]),
     ]
 
-    stream_deck_support = {"calendar.agenda": "simple", "calendar.next": "simple", "calendar.month": "simple"}
+    stream_deck_support = {"calendar.agenda": "simple", "calendar.next": "simple", "calendar.current": "simple", "calendar.month": "simple"}
 
     clock = staticmethod(time.time)
     accounts = ()
@@ -489,7 +487,7 @@ class Calendar(Plugin):
         self.offline = set()
         self.fetched = 0.0
         self.expanded = None
-        self.occ = []
+        self.occ, self.raws, self.read = [], {}, 0
         self.timer = None
         self.upcoming = []
         self.notified = await self.storage.get("notified", {})
@@ -508,7 +506,7 @@ class Calendar(Plugin):
         self.expanded = None
 
     def routes(self):
-        return [("GET", "calendars", self._calendars_route), ("GET", "setup", self.setup_get), ("POST", "setup", self.setup_post),
+        return [("GET", "calendars", self._calendars_route), ("GET", "event", self._event_route), ("GET", "setup", self.setup_get), ("POST", "setup", self.setup_post),
                 ("GET", "login", self.login), ("GET", "callback", self.callback)]
 
     def missing_settings(self):
@@ -517,6 +515,9 @@ class Calendar(Plugin):
     def remote(self):
         # Google sends the browser back to this very machine, which a DashHub Server's editor never runs on.
         return bool(getattr(self.host, "hub", None))
+
+    def on_mac(self):
+        return sys.platform == "darwin" and not self.remote()
 
     def _url(self, name):
         return f"http://127.0.0.1:{self.host.settings['port']}/p/calendar/{name}"
@@ -627,6 +628,8 @@ class Calendar(Plugin):
                                      "user": text("user"), "password": text("password")})
             elif do == "notion":
                 await self._connect({"kind": do, "token": text("token")})
+            elif do == "mac" and self.on_mac():
+                await self._connect({"kind": do})
             elif do == "file":
                 await self._add_file(form.get("file"))
             elif account and do == "refresh":
@@ -678,6 +681,19 @@ class Calendar(Plugin):
                     self.parsed.get(s["key"], {}).get("name") or self.t("calendar.calendar_n", n=i + 1)}
                    for i, s in enumerate(self._sources()))
         return web.json_response(out)
+
+    async def _event_route(self, req):
+        raw = self.raws.get(req.query.get("id", ""))
+        if raw is None:
+            raise web.HTTPNotFound()
+        return web.json_response({} if req.get("see", req.get("role")) == "view" else details(raw), headers={"Cache-Control": "no-store"})
+
+    @action("open_link", "calendar.open_the_link", icon="external", hidden=True, fields=[field("id", "calendar.event")])
+    async def open_link(self, id=""):
+        link = details(self.raws.get(str(id)) or {})["link"]
+        if not link:
+            raise ValueError(self.t("calendar.no_link"))
+        await asyncio.to_thread(open_url, link)
 
     def status(self):
         if not self._sources():
@@ -741,7 +757,7 @@ class Calendar(Plugin):
             await asyncio.to_thread(self._cache(src).write_text, text, "utf-8")
         return True
 
-    async def _fetch(self, srcs):
+    async def _fetch(self, srcs, due):
         changed = False
 
         async def one(src):
@@ -765,7 +781,7 @@ class Calendar(Plugin):
                 self.problems[src["key"]] = self.t("calendar.failed_kept" if shown else "calendar.failed",
                                                    name=label, error=str(e) or type(e).__name__)
 
-        await asyncio.gather(*(one(s) for s in srcs))
+        await asyncio.gather(*(one(s) for s in due))
         now = {s["key"] for s in self._sources()}
         self._erase(*(self._cache(s) for s in srcs if "account" in s and s["key"] not in now))
         keys = {s["key"] for s in srcs}
@@ -794,6 +810,7 @@ class Calendar(Plugin):
             self.parsed.clear()
             self.digests.clear()
             self.problems.clear()
+            self.raws = {}
             self.publish([], part="events")
             return {"configured": False, "events": [], "next": None, "current": None, "now": False, "today_count": 0,
                     "minutes_to_next": None, "count": 0, "calendars": [], "month": {}, "today": None}
@@ -801,15 +818,20 @@ class Calendar(Plugin):
         changed = False
         if self.problems:
             refresh = min(refresh, 300)
+        # The Mac keeps its calendars in sync itself, and reading them there costs nothing.
+        due = [s for s in srcs if s.get("account", {}).get("kind") == "mac"]
         if not self.fetched or now - self.fetched >= refresh:
-            self.fetched = now
-            changed = await self._fetch(srcs)
+            self.fetched, due = now, srcs
+        if due:
+            changed = await self._fetch(srcs, due)
         today, lo, hi, month_lo, month_hi = self._window(now)
         hide = bool(self.config.get("hide_all_day"))
         stamp = (today, hide, tuple((s["key"], s["name"]) for s in srcs), int(hi.timestamp()))
         if changed or stamp != self.expanded:
             cals = [(s, self.parsed[s["key"]]) for s in srcs if s["key"] in self.parsed]
-            self.occ = await asyncio.to_thread(expand, cals, month_lo, month_hi, self.zone, hide)
+            raws = {}
+            self.occ = await asyncio.to_thread(expand, cals, month_lo, month_hi, self.zone, hide, raws)
+            self.raws, self.read = raws, int(now)
             self.expanded = stamp
         state = self._state(now, today, lo, hi, srcs)
         if self._notify(self.upcoming, now):
@@ -850,6 +872,7 @@ class Calendar(Plugin):
             "month": month,
             "months": months, "today_counts": today_counts,
             "updated": int(self.fetched),
+            "details": self.read,
             "offline": bool(self.offline),
             "problem": " ".join(self.problems.values()),
             "calendars": [{"name": s["name"] or self.parsed.get(s["key"], {}).get("name") or self.t("calendar.calendar_n", n=i + 1),
@@ -906,7 +929,7 @@ class Calendar(Plugin):
             body = self.t("calendar.starts_in_n_min", n=minutes)
             if e["location"]:
                 body = self.t("calendar.body_with_location", body=body, location=e["location"])
-            self.notify(e["title"] or self.t("calendar.untitled"), body, open={"agenda": True})
+            self.notify(e["title"] or self.t("calendar.untitled"), body, open={"event": e["id"]})
         if fresh:
             self.notified = {k: v for k, v in self.notified.items() if v > now - 86400}
         return fresh

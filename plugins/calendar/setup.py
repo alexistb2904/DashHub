@@ -10,7 +10,7 @@ AUDIENCE = "https://console.cloud.google.com/auth/audience"
 APPLE = "https://account.apple.com/account/manage"
 TOKENS = "https://www.notion.so/developers/tokens"
 HERE = "/p/calendar/setup"
-KINDS = {"google": "Google", "caldav": "iCloud", "notion": "Notion"}
+KINDS = {"google": "Google", "caldav": "iCloud", "notion": "Notion", "mac": "Mac"}
 STYLE = page.STYLE + page.CODE + """
 h3 { margin: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .account { display: grid; gap: 10px; }
@@ -84,7 +84,9 @@ def main(plugin):
               f'<input type="file" name="file" accept=".ics,text/calendar" required aria-label="{escape(t("calendar.file_title"))}">'
               f'<button class="primary">{escape(t("calendar.add_file"))}</button></form>')
     steps = [page.step("✓", t("calendar.your_calendars"), connected(plugin), True)] if plugin.accounts else []
-    for kind, title, body in (("google", "Google Calendar", google(plugin)), ("caldav", t("calendar.icloud_title"), apple),
+    mac = page.text(t("calendar.mac_text")) + f'<form method="post" action="{HERE}">{hidden("mac")}<button class="primary">{escape(t("calendar.mac_button"))}</button></form>'
+    here = plugin.on_mac() and not any(a["kind"] == "mac" for a in plugin.accounts)
+    for kind, title, body in (*((("mac", t("calendar.mac_title"), mac),) if here else ()), ("google", "Google Calendar", google(plugin)), ("caldav", t("calendar.icloud_title"), apple),
                               ("notion", "Notion", notion), ("file", t("calendar.file_title"), file)):
         where, said = plugin.said
         steps.append(page.step("+", title, body + (page.text(said, "error") if where == kind else ""), False))

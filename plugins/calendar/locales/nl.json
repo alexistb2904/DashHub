@@ -101,5 +101,22 @@
   "calendar.setup_week": "Elke week uitgelogd?",
   "calendar.setup_week_text": "Dat gebeurt bij een ouder project met de status Testing: Google beëindigt de logins na 7 dagen. Open Audience, klik op Publish app en bevestig.",
   "calendar.open_audience": "Audience openen",
-  "calendar.open_the_api_page": "Google Calendar API openen"
+  "calendar.open_the_api_page": "Google Calendar API openen",
+  "calendar.mac_title": "Agenda's op deze Mac",
+  "calendar.mac_text": "DashHub leest wat de app Agenda op deze Mac toont: iCloud, Google, Exchange en de andere. Je hoeft geen wachtwoord te typen, macOS vraagt één keer om toestemming.",
+  "calendar.mac_button": "Agenda's van deze Mac gebruiken",
+  "calendar.mac_denied": "macOS laat DashHub je agenda's niet lezen. Sta volledige toegang toe in Systeeminstellingen, Privacy en beveiliging, Agenda's.",
+  "calendar.mac_gone": "deze agenda staat niet meer op de Mac. Vernieuw de lijst.",
+  "calendar.open_the_details_on_tap": "Details openen met een tik",
+  "calendar.current_event": "Huidige afspraak",
+  "calendar.event": "Afspraak",
+  "calendar.open_the_link": "De link openen op de pc",
+  "calendar.join": "Deelnemen op de pc",
+  "calendar.no_link": "Deze afspraak heeft geen link.",
+  "calendar.open_event_label": "{title}. Tik voor de details.",
+  "calendar.organized_by": "Georganiseerd door {name}",
+  "calendar.guest_yes": "{name}, komt",
+  "calendar.guest_no": "{name}, komt niet",
+  "calendar.guest_maybe": "{name}, misschien",
+  "calendar.more_guests": "Nog {n}"
 }

@@ -496,6 +496,69 @@ def test_mediaremote():
     assert helper.proc is None and helper.retry_at > now[0] and helper.request("get") is None
 
 
+def test_eventkit():
+    from contextlib import nullcontext
+    from datetime import datetime, timezone
+
+    from dashhub.platform.macos import eventkit
+
+    def fake(**values):
+        return SimpleNamespace(**{name: (lambda v=v: v) for name, v in values.items()})
+
+    def date(*at, zone=None):
+        return fake(timeIntervalSince1970=datetime(*at, tzinfo=zone).timestamp())
+
+    def event(**more):
+        return fake(**{"attendees": None, "status": 1, "startDate": date(2026, 12, 8, 9, zone=timezone.utc), "endDate": date(2026, 12, 8, 10, zone=timezone.utc), "isAllDay": False,
+                       "calendarItemIdentifier": "e", "title": "Call", "location": None, "availability": 0, "notes": None, "URL": None, "organizer": None, **more})
+
+    guest = lambda name, status, me=False: fake(name=name, participantStatus=status, isCurrentUser=me, URL=fake(resourceSpecifier="bo@example.com"))  # noqa: E731
+    home, birthdays, twin = (fake(calendarIdentifier=i, title=t, source=fake(title=s), type=k) for i, t, s, k in (("c1", "Home", "iCloud", 1), ("c2", "Birthdays", "Other", 4), ("c3", "Home", "Google", 1)))
+    unset = 2 ** 63 - 1
+    parts = lambda *p: fake(year=p[0], hour=p[1])  # noqa: E731
+    todo = lambda i, due: fake(calendarItemIdentifier=i, title=i, dueDateComponents=due, calendar=home, hasRecurrenceRules=False)  # noqa: E731
+    saved, access, found = [], [0], [event(), event(status=3), event(attendees=[guest("Me", 3, True)]), event(attendees=[guest(None, 2)]),
+                                      event(isAllDay=True, startDate=date(2026, 12, 8), endDate=date(2026, 12, 9, 23, 59, 59))]
+    item = SimpleNamespace(setCompleted_=saved.append)
+
+    class Store:
+        alloc = classmethod(lambda cls: cls())
+        init = lambda self: self  # noqa: E731
+        reset = lambda self: None  # noqa: E731
+        authorizationStatusForEntityType_ = staticmethod(lambda kind: access[0])
+        calendarsForEntityType_ = lambda self, kind: [home, birthdays, twin]  # noqa: E731
+        calendarWithIdentifier_ = lambda self, i: home if i == "c1" else None  # noqa: E731
+        predicateForEventsWithStartDate_endDate_calendars_ = lambda self, a, b, c: c  # noqa: E731
+        eventsMatchingPredicate_ = lambda self, q: found  # noqa: E731
+        predicateForIncompleteRemindersWithDueDateStarting_ending_calendars_ = lambda self, a, b, c: c  # noqa: E731
+        fetchRemindersMatchingPredicate_completion_ = lambda self, q, done: done([todo("none", None), todo("day", parts(2026, unset)), todo("time", parts(2026, 9))])  # noqa: E731
+        calendarItemWithIdentifier_ = lambda self, i: item if i == "time" else None  # noqa: E731
+        saveReminder_commit_error_ = lambda self, r, commit, error: (True, None)  # noqa: E731
+
+        def requestFullAccessToEventsWithCompletion_(self, done):
+            access[0] = 3
+            done(True, None)
+
+    modules = {"EventKit": SimpleNamespace(EKEventStore=Store), "objc": SimpleNamespace(autorelease_pool=nullcontext),
+               "Foundation": SimpleNamespace(NSDate=SimpleNamespace(dateWithTimeIntervalSince1970_=float),
+                                             NSCalendar=SimpleNamespace(calendarWithIdentifier_=lambda name: SimpleNamespace(dateFromComponents_=lambda p: date(2026, 12, 8))))}
+    with mock.patch.dict(sys.modules, modules), mock.patch.object(eventkit, "_kept", []):
+        raises(PermissionError, eventkit.lists, eventkit.EVENTS)
+        assert access[0] == 0, "reading never asks macOS by itself"
+        assert eventkit.ask(eventkit.EVENTS)
+        assert [(c["id"], c["name"], c["on"]) for c in eventkit.lists(eventkit.EVENTS)] == [("c1", "Home (iCloud)", True), ("c2", "Birthdays", False), ("c3", "Home (Google)", True)]
+        now = datetime.now(timezone.utc)
+        raises(LookupError, eventkit.events, "gone", now, now)
+        timed, invited, whole = eventkit.events("c1", now, now)
+        assert timed["start"] == "2026-12-08T09:00:00+00:00" and invited["guests"] == [("bo@example.com", "ACCEPTED")]
+        assert (whole["start"], whole["end"]) == ("2026-12-08", "2026-12-10"), "the last day counts"
+        assert [(r["id"], r["when"] is None, r["timed"]) for r in eventkit.reminders({"c1"})] == [("none", True, False), ("day", False, False), ("time", False, True)]
+        assert eventkit.reminders({"gone"}) == []
+        eventkit.complete("time")
+        assert saved == [True]
+        raises(LookupError, eventkit.complete, "gone")
+
+
 test_coreaudio()
 test_activity()
 test_slow_volume_reading()
@@ -503,5 +566,6 @@ test_smc()
 test_nowplaying()
 test_bluetooth_profiler()
 test_mediaremote()
+test_eventkit()
 
 print("macOS portable tests: ok")

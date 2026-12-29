@@ -101,5 +101,22 @@
   "calendar.setup_week": "Logget ut hver uke?",
   "calendar.setup_week_text": "Det skjer med et eldre prosjekt som har statusen Testing: Google avslutter påloggingene etter 7 dager. Åpne Audience, klikk Publish app og bekreft.",
   "calendar.open_audience": "Åpne Audience",
-  "calendar.open_the_api_page": "Åpne Google Calendar API"
+  "calendar.open_the_api_page": "Åpne Google Calendar API",
+  "calendar.mac_title": "Kalendere på denne Mac-en",
+  "calendar.mac_text": "DashHub leser det Kalender-appen på denne Mac-en viser: iCloud, Google, Exchange og de andre. Du trenger ikke å skrive noe passord, og macOS spør om tillatelse én gang.",
+  "calendar.mac_button": "Bruk kalenderne på denne Mac-en",
+  "calendar.mac_denied": "macOS lar ikke DashHub lese kalenderne dine. Gi full tilgang i Systeminnstillinger, Personvern og sikkerhet, Kalendere.",
+  "calendar.mac_gone": "denne kalenderen er ikke lenger på Mac-en. Oppdater listen.",
+  "calendar.open_the_details_on_tap": "Åpne detaljene med et trykk",
+  "calendar.current_event": "Pågående hendelse",
+  "calendar.event": "Hendelse",
+  "calendar.open_the_link": "Åpne lenken på PC-en",
+  "calendar.join": "Bli med på PC-en",
+  "calendar.no_link": "Denne hendelsen har ingen lenke.",
+  "calendar.open_event_label": "{title}. Trykk for detaljer.",
+  "calendar.organized_by": "Arrangert av {name}",
+  "calendar.guest_yes": "{name}, kommer",
+  "calendar.guest_no": "{name}, kommer ikke",
+  "calendar.guest_maybe": "{name}, kanskje",
+  "calendar.more_guests": "{n} til"
 }

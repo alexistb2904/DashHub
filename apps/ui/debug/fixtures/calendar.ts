@@ -85,6 +85,18 @@ const make: MakeFixture = (T) => {
 		)
 	);
 	const empty = pack([], { next: null, current: null, now: false, today_count: 0, minutes_to_next: null, count: 0, month: {}, months: {}, today_counts: {} });
+	const about = {
+		notes: "Agenda:\n1. The new home page\n2. What is left before the release\n\nBring your notes from last week.",
+		link: "https://meet.google.com/abc-defg-hij",
+		call: true,
+		organizer: "Ana Silva",
+		guests: [
+			{ name: "Ana Silva", state: "yes" },
+			{ name: "Tom Weber", state: "maybe" },
+			{ name: "Lea Martin", state: "no" },
+		],
+		more: 0,
+	};
 	return {
 		state: { calendar: pack(base), calendar_events: base },
 		long: {
@@ -92,7 +104,7 @@ const make: MakeFixture = (T) => {
 			calendar_events: lots,
 		},
 		empty: { calendar: { ...empty, configured: false, events: [], today: null, calendars: [] }, calendar_events: [] },
-		routes: { "/p/calendar/calendars": [{ value: "", label: "All calendars" }, ...cals.map((c, i) => ({ value: ids[i], label: c.name }))] },
+		routes: { "/p/calendar/event": about, "/p/calendar/calendars": [{ value: "", label: "All calendars" }, ...cals.map((c, i) => ({ value: ids[i], label: c.name }))] },
 		widgets: {},
 	};
 };

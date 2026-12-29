@@ -101,5 +101,22 @@
   "calendar.setup_week": "Déconnecté chaque semaine ?",
   "calendar.setup_week_text": "Ça arrive avec un ancien projet dont l'état est Testing : Google coupe ses connexions au bout de 7 jours. Ouvre Audience, clique sur Publish app et confirme.",
   "calendar.open_audience": "Ouvrir Audience",
-  "calendar.open_the_api_page": "Ouvrir Google Calendar API"
+  "calendar.open_the_api_page": "Ouvrir Google Calendar API",
+  "calendar.mac_title": "Agendas de ce Mac",
+  "calendar.mac_text": "DashHub lit ce que montre l'app Calendrier de ce Mac : iCloud, Google, Exchange et les autres. Aucun mot de passe à taper, macOS te demande une seule fois de l'autoriser.",
+  "calendar.mac_button": "Utiliser les agendas de ce Mac",
+  "calendar.mac_denied": "macOS empêche DashHub de lire tes agendas. Autorise l'accès complet dans Réglages Système, Confidentialité et sécurité, Calendriers.",
+  "calendar.mac_gone": "ce calendrier n'est plus sur le Mac. Actualise la liste.",
+  "calendar.open_the_details_on_tap": "Ouvrir les détails d'un appui",
+  "calendar.current_event": "Événement en cours",
+  "calendar.event": "Événement",
+  "calendar.open_the_link": "Ouvrir le lien sur le PC",
+  "calendar.join": "Rejoindre sur le PC",
+  "calendar.no_link": "Cet événement n'a pas de lien.",
+  "calendar.open_event_label": "{title}. Appuie pour voir les détails.",
+  "calendar.organized_by": "Organisé par {name}",
+  "calendar.guest_yes": "{name}, participe",
+  "calendar.guest_no": "{name}, ne participe pas",
+  "calendar.guest_maybe": "{name}, peut-être",
+  "calendar.more_guests": "{n} de plus"
 }

@@ -1,4 +1,4 @@
-const { html, hooks, live: state = window.DashHub.state, registerWidget, registerOpener, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
+const { html, hooks, live: state = window.DashHub.state, registerWidget, registerOpener, run, Icon, Key, Empty, openSheet, t, locale, now } = window.DashHub;
 
 const cal = () => state.value.calendar ?? {};
 const events = (w) => (state.value.calendar_events ?? cal().events ?? []).filter((e) => !w?.calendar || e.calendar_id === w.calendar);
@@ -54,27 +54,102 @@ const nothing = () =>
     : html`<${Empty} icon="check" title=${t("calendar.nothing_coming_up")} hint=${t("calendar.free_for_n_days", { n: cal().days ?? 7 })} />`;
 const ready = () => cal().configured === true;
 
-function frame(w, cls, label, body) {
-  if (w.expand === false) return html`<div class=${cls} role="group" aria-label=${label}>${body}</div>`;
-  return html`<${Key} class=${cls} label=${t("calendar.open_label", { label })} onPress=${() => openSheet(AgendaSheet, { w })}>${body}<//>`;
-}
-
-function Row({ e, where, full }) {
+// The tile stays one button: the event under the finger opens its details, the rest of the tile opens the agenda.
+function Frame({ w, cls, label, event, children }) {
+  const hit = hooks.useRef(null);
+  if (w.expand === false) return html`<div class=${cls} role="group" aria-label=${label}>${children}</div>`;
+  const press = () => {
+    const e = event ?? events(w).find((x) => x.id === hit.current);
+    hit.current = null;
+    if (e) openSheet(EventSheet, { w, e });
+    else openSheet(AgendaSheet, { w });
+  };
+  const said = event ? t("calendar.open_event_label", { title: event.title || t("calendar.untitled") }) : t("calendar.open_label", { label });
   return html`
-    <li class=${`cal-ev${e.now ? " cal-on" : ""}`}>
-      <span class="cal-time">${e.now && !e.all_day ? t("calendar.now") : span(e)}</span>
-      <span class="cal-title">${e.title || t("calendar.untitled")}</span>
-      ${where && e.location && html`<span class="cal-where">${e.location}</span>`}
-      ${full && html`<span class="cal-from">${e.calendar}</span>`}
-    </li>`;
+    <div class="cal-hit" onPointerDownCapture=${(ev) => (hit.current = ev.target.closest("[data-ev]")?.dataset.ev ?? null)}>
+      <${Key} class=${cls} label=${said} onPress=${press}>${children}<//>
+    </div>`;
 }
 
-function Days({ list, where, full }) {
+function Row({ w, e, where, full }) {
+  const cells = html`
+    <span class="cal-time">${e.now && !e.all_day ? t("calendar.now") : span(e)}</span>
+    <span class="cal-title">${e.title || t("calendar.untitled")}</span>
+    ${where && e.location && html`<span class="cal-where">${e.location}</span>`}
+    ${full && html`<span class="cal-from">${e.calendar}</span>`}`;
+  const cls = `cal-ev${e.now ? " cal-on" : ""}`;
+  if (!w) return html`<li class=${cls} data-ev=${e.id}>${cells}</li>`;
+  const label = t("calendar.open_event_label", { title: e.title || t("calendar.untitled") });
+  return html`<li><${Key} class=${`${cls} cal-row`} label=${label} onPress=${() => openSheet(EventSheet, { w, e })}>${cells}<//></li>`;
+}
+
+function useDetails(id) {
+  const [got, set] = hooks.useState(null);
+  const { details } = cal();
+  hooks.useEffect(() => {
+    if (!id) return;
+    const stop = new AbortController();
+    fetch(`/p/calendar/event?id=${encodeURIComponent(id)}`, { signal: stop.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data && set({ id, data }))
+      .catch(() => {});
+    return () => stop.abort();
+  }, [id, details]);
+  return got && got.id === id ? got.data : {};
+}
+
+function Facts({ e, d }) {
+  const guests = d.guests ?? [];
+  return html`
+    ${e.location && html`<p class="cal-fact"><${Icon} name="map-pin" size=${18} /><span>${e.location}</span></p>`}
+    ${
+      (guests.length > 0 || d.organizer) &&
+      html`<div class="cal-fact"><${Icon} name="user" size=${18} />
+        <ul class="cal-guests">
+          ${d.organizer && html`<li>${t("calendar.organized_by", { name: d.organizer })}</li>`}
+          ${guests.map((g, i) => html`<li key=${i} class=${g.state === "no" ? "cal-out" : ""}>${g.state ? t(`calendar.guest_${g.state}`, { name: g.name }) : g.name}</li>`)}
+          ${d.more > 0 && html`<li>${t("calendar.more_guests", { n: d.more })}</li>`}
+        </ul></div>`
+    }
+    ${d.notes && html`<div class="cal-fact"><${Icon} name="note" size=${18} /><span class="cal-notes">${d.notes}</span></div>`}`;
+}
+
+const lasting = (e) => {
+  if (!e.all_day || !(e.days > 1)) return `${dayLabel(e.day)} · ${span(e)}`;
+  return `${dayLabel(e.day)} – ${dayLabel(shift(e.day, e.days - 1))}`;
+};
+
+function EventSheet({ w, e: opened }) {
+  useTick(15000);
+  const e = events().find((x) => x.id === opened.id) ?? opened;
+  const d = useDetails(e.id);
+  const left = e.all_day ? "" : e.start > now() ? t("calendar.starts_in", { time: wait(e.start - now()) }) : e.end > now() ? t("calendar.ends_in", { time: wait(e.end - now()) }) : "";
+  return html`
+    <div class="sheet-body cal-sheet">
+      <h2 class="sheet-title">${e.title || t("calendar.untitled")}</h2>
+      <p class="sheet-sub">${lasting(e)}</p>
+      <div class="cal-about">
+        <p class="cal-fact"><${Icon} name="calendar" size=${18} /><span>${[e.calendar, left].filter(Boolean).join(" · ")}</span></p>
+        <${Facts} e=${e} d=${d} />
+      </div>
+      <div class="cal-actions">
+        ${
+          d.link &&
+          w?.id &&
+          html`<${Key} class="cal-go cal-main" label=${t(d.call ? "calendar.join" : "calendar.open_the_link")} onPress=${() => run(w, "calendar.open_link", { id: e.id })}>
+            <${Icon} name=${d.call ? "video" : "external"} size=${20} /><span>${t(d.call ? "calendar.join" : "calendar.open_the_link")}</span><//>`
+        }
+        <${Key} class="cal-go" label=${t("calendar.agenda")} onPress=${() => openSheet(AgendaSheet, { w })}><span>${t("calendar.agenda")}</span><//>
+      </div>
+    </div>`;
+}
+
+function Days({ w, list, where, full }) {
   return byDay(list).map(
     ([day, items]) => html`
     <li class="cal-group" key=${day}>
       <span class="cal-day">${dayLabel(day)}</span>
-      <ul>${items.map((e) => html`<${Row} key=${e.id} e=${e} where=${where} full=${full} />`)}</ul>
+      <ul>${items.map((e) => html`<${Row} key=${e.id} w=${w} e=${e} where=${where} full=${full} />`)}</ul>
     </li>`
   );
 }
@@ -93,7 +168,7 @@ function AgendaSheet({ w }) {
             ? nothing()
             : html`
         <ol class="cal-list cal-full">
-          <${Days} list=${list} where=${true} full=${(c.calendars ?? []).length > 1} />
+          <${Days} w=${w ?? {}} list=${list} where=${true} full=${(c.calendars ?? []).length > 1} />
         </ol>`
       }
     </div>`;
@@ -106,28 +181,49 @@ function Agenda({ w }) {
     <span class="cal-head"><${Icon} name="calendar" size=${18} /><span data-fit>${t("calendar.agenda")}</span>
       ${cal().offline && html`<${Icon} name="wifi-off" size=${15} />`}</span>
     ${list.length ? html`<ol class="cal-list"><${Days} list=${list} where=${w.location !== false} /></ol>` : nothing()}`;
-  return frame(w, "cal-agenda", t("calendar.agenda"), body);
+  return html`<${Frame} w=${w} cls="cal-agenda" label=${t("calendar.agenda")}>${body}<//>`;
 }
 
-function Next({ w }) {
-  useTick(15000);
-  if (!ready()) return notSetUp();
+function upNow(w) {
   const c = cal();
   const at = now(),
     timed = w.calendar ? events(w).filter((e) => !e.all_day) : [];
   const cur = w.calendar ? timed.filter((e) => e.start <= at && e.end > at && !e.free).at(-1) : c.current;
   const next = w.calendar ? timed.find((e) => e.start > at) : c.next;
-  if (!cur && !next) return frame(w, "cal-next", t("calendar.next_up"), nothing());
+  const soon = cur || next?.day === todayIso();
+  const when = cur ? t("calendar.ends_in", { time: wait(cur.end - at) }) : !next ? "" : soon ? t("calendar.starts_in", { time: wait(next.start - at) }) : dayLabel(next.day);
+  return { cur, next, when };
+}
+
+function Next({ w }) {
+  useTick(15000);
+  if (!ready()) return notSetUp();
+  const { cur, next, when } = upNow(w);
+  if (!cur && !next) return html`<${Frame} w=${w} cls="cal-next" label=${t("calendar.next_up")}>${nothing()}<//>`;
   const e = cur ?? next;
-  const left = cur ? cur.end - now() : next.start - now();
-  const soon = cur || next.day === todayIso();
-  const when = cur ? t("calendar.ends_in", { time: wait(left) }) : soon ? t("calendar.starts_in", { time: wait(left) }) : `${dayLabel(next.day)}`;
   const body = html`
     <span class="cal-label">${cur ? t("calendar.now") : t("calendar.next_up")}</span>
     <span class="cal-big">${e.title || t("calendar.untitled")}</span>
     <span class="cal-sub"><span class="cal-when">${when}</span><span class="cal-range">${span(e)}</span></span>
     ${cur && next && html`<span class="cal-then">${t("calendar.then_title_at", { title: next.title || t("calendar.untitled"), time: next.day === todayIso() ? clock(next.start, next.offset) : dayLabel(next.day, "short") })}</span>`}`;
-  return frame(w, `cal-next${cur ? " cal-busy" : ""}`, t("calendar.next_up"), body);
+  return html`<${Frame} w=${w} cls=${`cal-next${cur ? " cal-busy" : ""}`} label=${t("calendar.next_up")} event=${e}>${body}<//>`;
+}
+
+function Current({ w }) {
+  useTick(15000);
+  const { cur, next, when } = upNow(w);
+  const e = cur ?? next;
+  const d = useDetails(e?.id);
+  if (!ready()) return notSetUp();
+  if (!e) return html`<${Frame} w=${w} cls="cal-next" label=${t("calendar.current_event")}>${nothing()}<//>`;
+  const done = cur && Math.min(100, Math.max(0, ((now() - cur.start) / (cur.end - cur.start)) * 100));
+  const body = html`
+    <span class="cal-label">${cur ? t("calendar.now") : t("calendar.next_up")}</span>
+    <span class="cal-big">${e.title || t("calendar.untitled")}</span>
+    <span class="cal-sub"><span class="cal-when">${when}</span><span class="cal-range">${span(e)}</span></span>
+    ${cur && html`<span class="cal-bar"><i style=${{ width: `${done}%` }}></i></span>`}
+    <div class="cal-facts"><${Facts} e=${e} d=${d} /></div>`;
+  return html`<${Frame} w=${w} cls=${`cal-current${cur ? " cal-busy" : ""}`} label=${t("calendar.current_event")} event=${e}>${body}<//>`;
 }
 
 function weekStart() {
@@ -170,10 +266,15 @@ function Month({ w }) {
           <b>${d}</b><span class="cal-dots">${[...Array(n)].map((_, k) => html`<i key=${k}></i>`)}</span></span>`;
       })}
     </div>`;
-  return frame(w, "cal-month", t("calendar.month"), body);
+  return html`<${Frame} w=${w} cls="cal-month" label=${t("calendar.month")}>${body}<//>`;
 }
 
 registerWidget("calendar.agenda", Agenda);
 registerWidget("calendar.next", Next);
+registerWidget("calendar.current", Current);
 registerWidget("calendar.month", Month);
-registerOpener("calendar", () => openSheet(AgendaSheet));
+registerOpener("calendar", (params) => {
+  const e = events().find((x) => x.id === params?.event);
+  if (e) openSheet(EventSheet, { e });
+  else openSheet(AgendaSheet);
+});

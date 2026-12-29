@@ -101,5 +101,22 @@
   "calendar.setup_week": "毎週サインアウトされますか？",
   "calendar.setup_week_text": "以前に作ったプロジェクトのステータスが「テスト」になっていると起こります。Google が 7 日後にサインインを終了するためです。[対象] を開き、[アプリを公開] をクリックして確定してください。",
   "calendar.open_audience": "[対象] を開く",
-  "calendar.open_the_api_page": "Google Calendar API を開く"
+  "calendar.open_the_api_page": "Google Calendar API を開く",
+  "calendar.mac_title": "この Mac のカレンダー",
+  "calendar.mac_text": "この Mac のカレンダーアプリに表示される予定（iCloud、Google、Exchange など）を DashHub が読み取ります。パスワードの入力は不要で、macOS が一度だけ許可を求めます。",
+  "calendar.mac_button": "この Mac のカレンダーを使う",
+  "calendar.mac_denied": "macOS が DashHub によるカレンダーの読み取りを許可していません。システム設定の「プライバシーとセキュリティ」の「カレンダー」でフルアクセスを許可してください。",
+  "calendar.mac_gone": "このカレンダーは Mac にもうありません。リストを更新してください。",
+  "calendar.open_the_details_on_tap": "タップで詳細を開く",
+  "calendar.current_event": "現在の予定",
+  "calendar.event": "予定",
+  "calendar.open_the_link": "PC でリンクを開く",
+  "calendar.join": "PC で参加",
+  "calendar.no_link": "この予定にはリンクがありません。",
+  "calendar.open_event_label": "{title}。タップで詳細を表示します。",
+  "calendar.organized_by": "主催者：{name}",
+  "calendar.guest_yes": "{name}、参加",
+  "calendar.guest_no": "{name}、不参加",
+  "calendar.guest_maybe": "{name}、未定",
+  "calendar.more_guests": "他 {n} 人"
 }

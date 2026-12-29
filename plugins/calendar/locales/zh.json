@@ -101,5 +101,22 @@
   "calendar.setup_week": "每周都被退出登录？",
   "calendar.setup_week_text": "这种情况出现在状态为 Testing（测试）的旧项目中，Google 会在 7 天后结束登录。请打开 Audience，点击 Publish app（发布应用）并确认。",
   "calendar.open_audience": "打开 Audience",
-  "calendar.open_the_api_page": "打开 Google Calendar API"
+  "calendar.open_the_api_page": "打开 Google Calendar API",
+  "calendar.mac_title": "这台 Mac 上的日历",
+  "calendar.mac_text": "DashHub 读取这台 Mac 的“日历”App 中显示的内容：iCloud、Google、Exchange 等。无需输入密码，macOS 只会请求一次许可。",
+  "calendar.mac_button": "使用这台 Mac 的日历",
+  "calendar.mac_denied": "macOS 不允许 DashHub 读取你的日历。请在“系统设置”的“隐私与安全性”的“日历”中允许完全访问。",
+  "calendar.mac_gone": "这个日历已不在 Mac 上。请刷新列表。",
+  "calendar.open_the_details_on_tap": "点按打开详情",
+  "calendar.current_event": "当前日程",
+  "calendar.event": "日程",
+  "calendar.open_the_link": "在电脑上打开链接",
+  "calendar.join": "在电脑上加入",
+  "calendar.no_link": "这个日程没有链接。",
+  "calendar.open_event_label": "{title}。点按查看详情。",
+  "calendar.organized_by": "组织者：{name}",
+  "calendar.guest_yes": "{name}，参加",
+  "calendar.guest_no": "{name}，不参加",
+  "calendar.guest_maybe": "{name}，待定",
+  "calendar.more_guests": "还有 {n} 人"
 }

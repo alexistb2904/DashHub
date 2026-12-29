@@ -101,5 +101,22 @@
   "calendar.setup_week": "매주 로그아웃되나요?",
   "calendar.setup_week_text": "Testing 상태인 오래된 프로젝트에서 생기는 일이에요. Google이 7일 뒤에 로그인을 끊어요. Audience를 열고 Publish app을 클릭한 다음 확인하세요.",
   "calendar.open_audience": "Audience 열기",
-  "calendar.open_the_api_page": "Google Calendar API 열기"
+  "calendar.open_the_api_page": "Google Calendar API 열기",
+  "calendar.mac_title": "이 Mac의 캘린더",
+  "calendar.mac_text": "이 Mac의 캘린더 앱에 표시되는 iCloud, Google, Exchange 등의 일정을 DashHub가 읽습니다. 암호를 입력할 필요가 없고, macOS가 한 번만 허용 여부를 묻습니다.",
+  "calendar.mac_button": "이 Mac의 캘린더 사용",
+  "calendar.mac_denied": "macOS가 DashHub의 캘린더 읽기를 막고 있습니다. 시스템 설정의 개인정보 보호 및 보안, 캘린더에서 전체 접근을 허용하세요.",
+  "calendar.mac_gone": "이 캘린더는 더 이상 Mac에 없습니다. 목록을 새로 고치세요.",
+  "calendar.open_the_details_on_tap": "탭하면 세부사항 열기",
+  "calendar.current_event": "진행 중인 일정",
+  "calendar.event": "일정",
+  "calendar.open_the_link": "PC에서 링크 열기",
+  "calendar.join": "PC에서 참여",
+  "calendar.no_link": "이 일정에는 링크가 없습니다.",
+  "calendar.open_event_label": "{title}. 탭하면 세부사항이 열려요.",
+  "calendar.organized_by": "주최자: {name}",
+  "calendar.guest_yes": "{name}, 참석",
+  "calendar.guest_no": "{name}, 불참",
+  "calendar.guest_maybe": "{name}, 미정",
+  "calendar.more_guests": "{n}명 더"
 }
