@@ -18,6 +18,11 @@ def aspect_key(value):
     return f"{width // divisor}:{height // divisor}"
 
 
+def format_aspect(w, h):
+    divisor = math.gcd(w, h)
+    return f"{w//divisor}:{h//divisor}"
+
+
 def aspect_difference(width, height, expected):
     target_w, target_h = map(int, expected.split(":"))
     return abs(width * target_h - height * target_w) / (height * target_w)

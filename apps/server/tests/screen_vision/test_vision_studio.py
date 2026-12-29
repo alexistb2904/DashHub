@@ -14,6 +14,7 @@ sys.path.insert(0, str(SERVER))
 
 from dashhub.routes import vision as routes
 from dashhub.screen_vision import studio
+from dashhub.screen_vision.service import VisionService
 from dashhub.screen_vision.packs import OCRPackRequired
 
 
@@ -102,14 +103,15 @@ class StudioTest(unittest.IsolatedAsyncioTestCase):
         app[routes.PREVIEW_STATE] = routes.PreviewState()
         async def read(*args, **kw):
             raise OCRPackRequired()
-        self.host.vision = SimpleNamespace(read=read)
+        self.host.vision = VisionService()
+        self.host.vision.read = read
         app.add_routes(routes.routes)
         async with TestClient(TestServer(app)) as client:
             response = await client.post("/api/admin/vision/calibrate", json={
                 "mode": "digits", "region": [0, 0, .1, .1]})
             self.assertEqual(response.status, 409)
             self.assertEqual((await response.json())["error"], "ocr_pack_required")
-            with patch.object(routes, "image_preview", return_value={
+            with patch("dashhub.screen_vision.service.sys.platform", "linux"), patch("dashhub.screen_vision.worker.image_preview", return_value={
                     "image": "data:image/jpeg;base64,eA==", "width": 1280, "height": 720, "aspect": "16:9"}) as image:
                 method = await client.get("/api/admin/vision/preview")
                 self.assertEqual(method.status, 405)

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from ..dashboard import deck
 from ..core.paths import read_json, write_json
 from .service import validate_regions
-from .aspect import aspect_key, aspect_matches
+from .aspect import aspect_key, aspect_matches, format_aspect
 
 MAX_RULES = 8
 RULE_KINDS = {"color", "gauge", "ocr", "digits", "template"}
@@ -20,11 +20,6 @@ def lookup_monitor(monitor):
     if type(monitor) is not int or not 1 <= monitor <= 32:
         raise ValueError("invalid_monitor")
     return monitor
-
-
-def format_aspect(w, h):
-    divisor = math.gcd(w, h)
-    return f"{w//divisor}:{h//divisor}"
 
 
 def _comparison(kind, condition):

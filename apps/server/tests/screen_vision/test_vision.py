@@ -16,6 +16,7 @@ sys.path.insert(0, str(SERVER))
 
 from dashhub.screen_vision.packs import OCRPackRequired
 from dashhub.screen_vision.service import PluginVision, VisionService, normalize_region, pixel_region, validate_regions
+from dashhub.screen_vision import worker
 from dashhub.screen_vision.worker import VisionWorker
 
 BOX = [0, 0, .1, .1]
@@ -284,6 +285,26 @@ class VisionLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(queued.done())
             finally:
                 await self._cancel_and_join(queued)
+
+    async def test_macos_previews_in_the_process_that_reads(self):
+        """macOS lets one living process per program capture the screen: the server must never be a second one."""
+        asked = []
+        with (patch("dashhub.screen_vision.service.sys.platform", "darwin"), patch("dashhub.screen_vision.service.IDLE_SECONDS", .01),
+              patch("dashhub.screen_vision.worker.image_preview", side_effect=AssertionError("captured in the server")),
+              patch.object(self.service, "_exchange", side_effect=lambda request: asked.append(request) or {"width": 1}),
+              patch.object(self.service, "_dispose") as dispose):
+            self.assertEqual(await self.service.preview(2), {"width": 1})
+            self.assertEqual(asked, [(2, None)])
+            await asyncio.sleep(.1)
+            dispose.assert_called()
+
+    async def test_worker_answers_a_preview_and_then_a_reading(self):
+        requests, sent = [(1, None), (1, {"red": {}})], []
+        pipe = SimpleNamespace(recv=lambda: requests.pop(0) if requests else (_ for _ in ()).throw(EOFError), send=sent.append, close=lambda: None)
+        engine = SimpleNamespace(read=lambda monitor, specs: {"red": True}, close=lambda: None)
+        with patch.object(worker, "image_preview", return_value={"width": 1}), patch.object(worker, "VisionWorker", return_value=engine):
+            await asyncio.to_thread(worker.run, pipe)
+        self.assertEqual([m for m in sent if "stage" not in m], [{"result": {"width": 1}}, {"result": {"red": True}}])
 
     async def test_repeated_cancellation_keeps_pipe_serialized(self):
         started, second, release = asyncio.Event(), asyncio.Event(), threading.Event()

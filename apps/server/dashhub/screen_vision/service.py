@@ -293,15 +293,29 @@ class VisionService:
                 if not isinstance(readings, dict) or set(readings) != set(specs):
                     raise ValueError("invalid Vision worker result")
                 return readings
-            task = asyncio.create_task(asyncio.to_thread(self._exchange, (monitor, specs)))
-            try:
-                return await asyncio.shield(task)
-            except asyncio.CancelledError:
-                # The underlying thread still owns the pipe, even after repeated cancellation.
-                await self._drain(task)
-                raise
-            finally:
-                self._idle = asyncio.create_task(self._expire())
+            return await self._ask_child(monitor, specs)
+
+    async def _ask_child(self, monitor, specs):
+        task = asyncio.create_task(asyncio.to_thread(self._exchange, (monitor, specs)))
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            # The underlying thread still owns the pipe, even after repeated cancellation.
+            await self._drain(task)
+            raise
+        finally:
+            self._idle = asyncio.create_task(self._expire())
+
+    async def preview(self, monitor):
+        if sys.platform != "darwin":
+            from .worker import image_preview
+            return await asyncio.to_thread(image_preview, monitor)
+        # macOS serves one living process per program: a server that captured the screen itself would block its worker.
+        async with self._lock:
+            if self._closed:
+                raise RuntimeError("Vision service is closed")
+            self._cancel_idle()
+            return await self._ask_child(monitor, None)
 
     @staticmethod
     async def _drain(task):

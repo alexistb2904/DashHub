@@ -1,4 +1,6 @@
 """Small, capture-only process: Pillow/MSS handle pixels locally, without OCR libraries."""
+import base64
+import io
 import json
 import math
 import sys
@@ -8,8 +10,9 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops
 
-from .service import pixel_region
+from .aspect import format_aspect
 from .display import DisplayCapture, enforce_expected_aspect
+from .service import check_capture_backend, pixel_region
 
 CACHE_LIMIT = 48
 TEMPLATE_POSITIONS = 16_384
@@ -180,6 +183,31 @@ class VisionWorker:
         self.display.close()
 
 
+def image_preview(monitor):
+    """Single low-resolution frame, never written to disk."""
+    check_capture_backend()
+    if sys.platform == "darwin":
+        from Quartz import CGPreflightScreenCaptureAccess
+        if not CGPreflightScreenCaptureAccess():
+            raise PermissionError("Grant DashHub Screen Recording in macOS System Settings")
+    import mss
+    with mss.MSS() as cap:
+        if monitor >= len(cap.monitors):
+            raise ValueError("Selected display is unavailable")
+        display = cap.monitors[monitor]
+        width, height = display["width"], display["height"]
+        if width * height > 35_000_000:
+            raise ValueError("Display is too large to preview")
+        shot = cap.grab(display)
+        img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
+    img.thumbnail((960, 600), Image.Resampling.BILINEAR)
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=78)
+    encoded = base64.b64encode(out.getvalue()).decode("ascii")
+    return {"image": "data:image/jpeg;base64," + encoded, "width": width, "height": height,
+            "aspect": format_aspect(width, height)}
+
+
 def run(pipe):
     engine = None
     try:
@@ -194,6 +222,10 @@ def run(pipe):
             except EOFError:
                 break
             try:
+                if specs is None:
+                    pipe.send({"stage": "capture"})
+                    pipe.send({"result": image_preview(monitor)})
+                    continue
                 if engine is None:
                     pipe.send({"stage": "capture"})
                     engine = VisionWorker()

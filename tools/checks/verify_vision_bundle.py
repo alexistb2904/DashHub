@@ -216,7 +216,7 @@ async def run(exe, folder, hud, assets, monitor=1):
                     x, y, w, h = regions["red"]["region"]
                     r, g, b = preview.getpixel((int((x + w/2)*preview.width), int((y + h/2)*preview.height)))
                     assert r > 200 and g < 50 and b < 50, (r, g, b)
-            assert not models.exists() and not workers_of(pid)
+            assert not models.exists() and (sys.platform == "darwin" or not workers_of(pid))
             print("Packaged Vision rendered the expected JPEG preview without an OCR pack", flush=True)
             # The packaged Vision worker has a 25 s pipe timeout. A shorter
             # SSE watchdog masks its actual initialization/capture error on a

@@ -5,14 +5,13 @@ import io
 import binascii
 import hashlib
 import os
-import sys
 import tempfile
 import threading
 
 from aiohttp import web
 
 from ..screen_vision.packs import OCRPackRequired
-from ..screen_vision.studio import REFERENCE, create_automation, format_aspect, grant_source, lookup_monitor, reference_folder, synthetic_plugin
+from ..screen_vision.studio import REFERENCE, create_automation, grant_source, lookup_monitor, reference_folder, synthetic_plugin
 from .base import _host, json_object
 
 routes = web.RouteTableDef()
@@ -44,33 +43,6 @@ async def ocr_install(req):
     return web.json_response(req.app["ocr_install"].begin(), headers=NO_STORE)
 
 
-def image_preview(monitor):
-    """Single low-resolution frame, never written to disk."""
-    from ..screen_vision.service import check_capture_backend
-    check_capture_backend()
-    if sys.platform == "darwin":
-        from Quartz import CGPreflightScreenCaptureAccess
-        if not CGPreflightScreenCaptureAccess():
-            raise PermissionError("Grant DashHub Screen Recording in macOS System Settings")
-    import mss
-    from PIL import Image
-    with mss.MSS() as cap:
-        if monitor >= len(cap.monitors):
-            raise ValueError("Selected display is unavailable")
-        display = cap.monitors[monitor]
-        width, height = display["width"], display["height"]
-        if width * height > 35_000_000:
-            raise ValueError("Display is too large to preview")
-        shot = cap.grab(display)
-        img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
-    img.thumbnail((960, 600), Image.Resampling.BILINEAR)
-    out = io.BytesIO()
-    img.save(out, format="JPEG", quality=78)
-    encoded = base64.b64encode(out.getvalue()).decode("ascii")
-    return {"image": "data:image/jpeg;base64," + encoded, "width": width, "height": height,
-            "aspect": format_aspect(width, height)}
-
-
 @routes.post("/api/admin/vision/preview")
 async def preview(req):
     # Busy and cooldown checks also prevent a client from turning this into
@@ -86,7 +58,7 @@ async def preview(req):
         return web.json_response({"error": "preview_busy"}, status=429, headers=NO_STORE)
     state.busy = True
     state.last = now
-    task = asyncio.create_task(asyncio.to_thread(image_preview, monitor))
+    task = asyncio.create_task(_host(req).vision.preview(monitor))
     try:
         return web.json_response(await asyncio.shield(task), headers=NO_STORE)
     except asyncio.CancelledError:
