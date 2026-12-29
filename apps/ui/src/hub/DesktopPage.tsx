@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import { useTheme } from "../core/appearance";
 import { KeyboardLayer } from "../core/keyboard";
 import { NumpadLayer } from "../core/numpad";
-import { api, askKeyboard, deck, desktopOptions, desktopPage, toast, viewport } from "../core/store";
+import { api, askKeyboard, deck, desktopFront, desktopOptions, desktopPage, toast, viewport } from "../core/store";
 import { fitted } from "../core/layout/desktop";
 import { SheetLayer, ToastLayer } from "./Deck";
 import { isShown, Tile } from "./PageGrid";
@@ -17,7 +17,7 @@ let shrink = 0;
 function tell(rects: Rect[]) {
 	const ratio = devicePixelRatio;
 	const post = (list: Rect[]) => {
-		const body = JSON.stringify({ page: desktopPage, rects: list, ratio });
+		const body = JSON.stringify({ page: desktopPage, front: desktopFront, rects: list, ratio });
 		if (body === told) return;
 		told = body;
 		// The next change says it again.
@@ -40,12 +40,22 @@ export function DesktopPage() {
 	const d = deck.value;
 	const [w, h] = viewport.value;
 	const saved = d?.desktop?.pages.find((p) => p.id === desktopPage);
-	const page = useMemo(() => saved && fitted(saved, w, h), [saved, w, h]);
+	const moved = desktopOptions.value?.moved;
+	const page = useMemo(() => {
+		if (!saved) return;
+		const widgets = saved.widgets.flatMap((x) => {
+			const { shown = true, ...now } = moved?.[x.id] ?? {};
+			// An action that shows a widget goes before its own condition.
+			return shown ? [{ ...x, ...now, ...(moved?.[x.id] && { showWhen: undefined }) }] : [];
+		});
+		return fitted({ ...saved, widgets }, w, h);
+	}, [saved, moved, w, h]);
+	const widgets = page?.widgets.filter((x) => !!x.front === desktopFront) ?? [];
 	const layers = useRef<HTMLDivElement>(null);
 	const options = desktopOptions.value;
 	useTheme(d, undefined, options?.accent);
 
-	const tiles = (page?.widgets ?? []).filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
+	const tiles = widgets.filter(isShown).map((x): Rect => [x.x, x.y, x.w, x.h]);
 	// Only these parts of the window exist for the mouse: everywhere else is the real desktop.
 	const measure = () => {
 		const open = [...document.querySelectorAll<HTMLElement>(LAYERS)];
@@ -84,8 +94,8 @@ export function DesktopPage() {
 
 	return (
 		<div class={`desk${options?.motion === false ? " still" : ""}`}>
-			{page?.widgets.map((x) => (
-				<Tile key={x.id} w={x} machine={page.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />
+			{widgets.map((x) => (
+				<Tile key={x.id} w={x} machine={page!.machine} at={{ left: `${x.x}px`, top: `${x.y}px`, width: `${x.w}px`, height: `${x.h}px` }} />
 			))}
 			<div class="desk-layers" ref={layers}>
 				<SheetLayer />

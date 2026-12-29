@@ -13,6 +13,7 @@ SERVER = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 sys.path.insert(0, str(SERVER))
 
+from dashhub.builtin.flow import Flow  # noqa: E402
 from dashhub.dashboard import deck, profiles, starters, tiles  # noqa: E402
 from dashhub.displays import devices, screens  # noqa: E402
 from dashhub.extensions.host import Host  # noqa: E402
@@ -29,7 +30,7 @@ CFG = {"pages": [{"id": "home", "widgets": []}, KEYS], "streamdeck": {"model": "
            {"id": "left", "name": "LG", "monitor": LEFT, "widgets": [
                {"id": "clock", "type": "clock", "x": 40, "y": 41, "w": 250, "h": 131, "hours": "24"},
                {"id": "pile", "type": "stack", "x": 300, "y": 40, "w": 200, "h": 200, "children": [{"id": "kid", "type": "button", "x": 3, "actions": [{"do": "test.run"}]}]},
-               {"id": "odd", "type": "button", "x": -5, "y": "no", "w": 1, "h": 10 ** 9}, {"id": "knob", "type": "dial"}, "nonsense"]},
+               {"id": "odd", "type": "button", "x": -5, "y": "no", "w": 1, "h": 10 ** 9, "front": "yes"}, {"id": "knob", "type": "dial"}, "nonsense"]},
            {"id": "right", "monitor": RIGHT, "widgets": [{"id": "cpu", "type": "gauge", "x": 0, "y": 0, "w": 100, "h": 100, "path": "system.cpu"}]},
            {"id": "home", "monitor": {"id": "path-3"}, "widgets": []}, {"id": "lost", "widgets": []}, None]}}
 
@@ -41,7 +42,7 @@ pages = cfg["desktop"]["pages"]
 assert [p["id"] for p in pages[:2]] == ["left", "right"] and len(pages) == 3 and pages[2]["id"] != "home", "a page needs its monitor and an id of its own"
 clock, pile, odd = pages[0]["widgets"]
 assert (clock["x"], clock["y"], clock["w"], clock["h"]) == (40, 41, 250, 131) and "hours" not in clock, "places are free, and the old formats are updated here too"
-assert "x" not in pile["children"][0] and (odd["x"], odd["y"], odd["w"], odd["h"]) == (0, 0, 24, 32000)
+assert "x" not in pile["children"][0] and (odd["x"], odd["y"], odd["w"], odd["h"]) == (0, 0, 24, 32000) and "front" not in odd
 deck.save(cfg)
 assert deck.load() == cfg and deck.clean(copy.deepcopy(cfg)) == cfg, "saved and loaded without a change"
 assert {"clock", "kid", "k"} <= {w["id"] for w in tiles.every(cfg)} and deck.find(cfg, "kid")
@@ -71,8 +72,8 @@ seen = {}
 assert "path-8" not in desktop.match(pages, there(RIGHT, twin), seen) and desktop.match(pages, there(twin), seen) == {}, "the twin of a monitor never takes its widgets"
 
 place = {**there(LEFT)[0], "scale": 1.5, "work": (0, 0, 2880, 1548)}
-assert desktop.boxes(pages[0], place)[0] == [60, 62, 375, 196], "in the pixels of the monitor"
-assert desktop.boxes(pages[1], place) == [[0, 0, 2880, 1548]], "anywhere, for a page made at another size"
+assert desktop.boxes(pages[0], place, [clock])[0] == [60, 62, 375, 196], "in the pixels of the monitor"
+assert desktop.boxes(pages[1], place, []) == [[0, 0, 2880, 1548]], "anywhere, for a page made at another size"
 huge, limit = Path(os.environ["DASHHUB_DATA"]) / "huge.png", Image.MAX_IMAGE_PIXELS
 Image.new("1", (100, 100)).save(huge)
 Image.MAX_IMAGE_PIXELS = 10
@@ -148,6 +149,45 @@ async def windows():
     emptied["desktop"]["pages"][1]["widgets"] = []
     host.set_deck(emptied)
     assert [w["id"] for w in events.pop()] == ["left"], "a monitor with no widget costs no window"
+    above = copy.deepcopy(emptied)
+    above["desktop"]["pages"][0]["widgets"][0]["front"] = True
+    host.set_deck(above)
+    behind, front = events.pop()
+    assert (behind["id"], behind["front"], len(behind["boxes"])) == ("left", False, 2) and front["boxes"] == [[40, 41, 250, 131]], "a widget kept on top has a window of its own"
+    assert front["id"] == "left-front" and front["front"] and front["url"].endswith("/desktop?page=left&front")
+    above["desktop"]["pages"][0]["widgets"] = above["desktop"]["pages"][0]["widgets"][:1]
+    host.set_deck(copy.deepcopy(above))
+    assert [w["id"] for w in events.pop()] == ["left-front"], "which is the only one when nothing is behind"
+    host.set_deck(emptied)
+    events.clear()
+
+    act = lambda **params: Flow(host, None).desktop_widget(**{"widget": "clock", **params})
+    windows = lambda: {w["id"]: [box for box in w["boxes"] if box[3] < 32000] for w in events.pop()}
+    act(op="show", layer="front", x=5000, y="10")
+    assert windows() == {"left": [[300, 40, 200, 200]], "left-front": [[1670, 10, 250, 131]]}, "on top, and never outside of its monitor"
+    assert host.deck["desktop"]["pages"][0]["widgets"][0]["x"] == 40, "its settings stay"
+    assert desktop.Desktop(host).moved["clock"]["x"] == 1670, "a restart keeps it there"
+    act(op="toggle")
+    assert windows() == {"left": [[300, 40, 200, 200]]} and mine.shared()["moved"]["clock"]["shown"] is False
+    act(op="toggle", x="", y=None)
+    assert windows() == {"left": [[40, 41, 250, 131], [300, 40, 200, 200]]}, "without a place, it has its own"
+    act(op="show", x=0, y=0)
+    changed = copy.deepcopy(emptied)
+    changed["desktop"]["pages"][0]["widgets"][0]["x"] = 80
+    host.set_deck(changed)
+    assert windows()["left"][0] == [80, 41, 250, 131] and not mine.moved, "moved in the editor, it goes where the editor says"
+    act(op="hide")
+    act(op="back")
+    assert windows()["left"][0] == [80, 41, 250, 131] and not mine.moved
+    for wrong in ({"widget": "nobody"}, {"x": "left"}):
+        try:
+            act(**wrong)
+        except ValueError:
+            continue
+        raise AssertionError(wrong)
+    assert not mine.moved, "a place that is not a number changes nothing"
+    host.set_deck(emptied)
+    events.clear()
     host.settings["port"] = 47601
     await mine.open()
     assert ":47601/" in events.pop()[0]["url"], "the windows follow the server to its new port"

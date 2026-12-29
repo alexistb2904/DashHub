@@ -379,12 +379,14 @@ export const deckRev: { value: string | null; busy: boolean } = { value: null, b
 export const editingServer = typeof location !== "undefined" && new URLSearchParams(location.search).get("deck") === "server";
 /** The page of the desktop this window shows, in the windows the desktop app puts over the wallpaper. */
 export const desktopPage = typeof location !== "undefined" && location.pathname === "/desktop" ? new URLSearchParams(location.search).get("page") : null;
+/** That window holds the widgets that stay above the other windows, or else the ones behind them. */
+export const desktopFront = !!desktopPage && new URLSearchParams(location.search).has("front");
 const LIVE_AFTER_TOUCH = 3000;
 let touchedAt = -LIVE_AFTER_TOUCH;
 if (desktopPage) addEventListener("pointerdown", () => (touchedAt = performance.now()), true);
 /** A click never gives a desktop window the keyboard: it is asked for when there is something to type in. */
 export const askKeyboard = () => {
-	if (desktopPage) void api("POST", "/api/desktop/keyboard", { page: desktopPage }).catch(() => {});
+	if (desktopPage) void api("POST", "/api/desktop/keyboard", { page: desktopPage, front: desktopFront }).catch(() => {});
 };
 /** `grid` in pixels, `rate` in milliseconds between two updates, `fps` for what widgets draw themselves. 0 is no grid and no limit. */
 export type DesktopOptions = {
@@ -396,6 +398,7 @@ export type DesktopOptions = {
 	motion: boolean;
 	pictures: "sharp" | "light";
 	game: boolean;
+	/** What actions changed, by widget. */ moved?: Record<string, { shown: boolean; x?: number; y?: number; front?: boolean }>;
 };
 /** null where there is no desktop to offer: only the desktop app has one, and only for pages of its own computer. */
 export const desktopOptions = signal<DesktopOptions | null>(null);
@@ -1091,6 +1094,7 @@ function tellScreen() {
 			hidden: hidden.value,
 			unseen: unseen.value,
 			tab: TAB,
+			front: desktopFront || undefined,
 			size: self === top ? [...viewport.value, devicePixelRatio] : undefined,
 		});
 		clearTimeout(timer);

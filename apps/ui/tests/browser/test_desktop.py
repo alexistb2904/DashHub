@@ -184,6 +184,66 @@ def check_selection(browser, base, read):
     print("editor: several widgets selected, moved, resized and deleted together")
 
 
+def check_front(browser, base, read):
+    page = browser.new_page(viewport={"width": 1600, "height": 950})
+    page.goto(f"{base}/edit?surface=desktop")
+    page.locator("[data-widget=a]").click()
+    page.get_by_role("checkbox", name="Always on top").check(force=True)
+    kept = lambda: {w["id"]: w.get("front") for p in read("deck")["desktop"]["pages"] for w in p["widgets"]}
+    for _ in range(50):
+        if kept()["a"]:
+            break
+        page.wait_for_timeout(100)
+    assert kept()["a"] is True and not any(on for name, on in kept().items() if name != "a"), kept()
+    others = sorted(name for name in kept() if name != "a")
+    page.close()
+    for query, shown in (("", others), ("&front", ["a"])):
+        window = browser.new_page(viewport={"width": 1920, "height": 1032})
+        with window.expect_request("**/api/desktop/shape") as told:
+            window.goto(f"{base}/desktop?page=right{query}")
+        assert (told.value.post_data_json["front"], len(told.value.post_data_json["rects"])) == (bool(query), len(shown))
+        assert told.value.response().ok
+        assert sorted(window.locator(".desk > .tile").evaluate_all("all => all.map((e) => e.dataset.id)")) == shown, "each window has its own widgets"
+        window.close()
+    print("a widget kept on top: its option, and a window of its own")
+
+    window = browser.new_page(viewport={"width": 1920, "height": 1032})
+    window.goto(f"{base}/desktop?page=right")
+    tile = window.locator(".desk > .tile[data-id=b]")
+    tile.wait_for()
+    act = lambda **params: window.request.post(f"{base}/api/admin/run", data={"actions": [{"do": "flow.desktop_widget", "widget": "b", **params}]}).json()
+    own = tile.bounding_box()
+    assert not act(op="show", x=600, y=700)["errors"]
+    window.wait_for_function("() => document.querySelector('.tile[data-id=b]').offsetLeft === 600")
+    act(op="hide")
+    expect(tile).to_have_count(0)
+    page = browser.new_page(viewport={"width": 1600, "height": 950})
+    page.goto(f"{base}/edit?surface=desktop")
+    page.locator("[data-widget=b]").click()
+    page.get_by_role("button", name="Back to its settings").click()
+    expect(tile).to_have_count(1)
+    expect(page.get_by_role("button", name="Back to its settings")).to_have_count(0)
+    assert tile.bounding_box() == own
+    window.close()
+
+    page.get_by_text("Conditional display", exact=True).click()
+    page.locator(".ed-right [data-quick=app]").click()
+    row = page.locator(".ed-right .cond.quick")
+    row.get_by_role("button", name="Choose an app").click()
+    page.get_by_role("textbox", name="Search processes").fill("My.Game.exe")
+    page.keyboard.press("Enter")
+    row.locator("select, [role=combobox], button.select, .select button").first.click()
+    page.get_by_text("is open", exact=True).click()
+    rule = lambda: next((w.get("showWhen") for p in read("deck")["desktop"]["pages"] for w in p["widgets"] if w["id"] == "b"), None)
+    for _ in range(50):
+        if (rule() or {}).get("conds", [{}])[0].get("op") == "true":
+            break
+        page.wait_for_timeout(100)
+    assert rule()["conds"] == [{"path": "system.open.my_game", "op": "true"}], rule()
+    page.close()
+    print("an action moves a widget, hides it, and the editor puts it back")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="dashhub-desktop-", ignore_cleanup_errors=True) as directory:
         port = free_port()
@@ -194,6 +254,7 @@ def main():
                 browser = p.chromium.launch()
                 check_setup(browser, f"http://127.0.0.1:{port}", read)
                 check_selection(browser, f"http://127.0.0.1:{port}", read)
+                check_front(browser, f"http://127.0.0.1:{port}", read)
         finally:
             server.terminate()
             server.wait()

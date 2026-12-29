@@ -15,6 +15,7 @@ use tauri::{AppHandle, WebviewWindow};
 
 use super::Rect;
 
+const FLOATING_WINDOW_LEVEL_KEY: i32 = 5;
 const DESKTOP_ICON_WINDOW_LEVEL_KEY: i32 = 18;
 
 #[link(name = "CoreGraphics", kind = "framework")]
@@ -57,16 +58,16 @@ fn native(window: &WebviewWindow) -> Option<Retained<NSWindow>> {
     unsafe { Retained::retain(window.ns_window().ok()?.cast()) }
 }
 
-pub fn adopt(window: &WebviewWindow, area: Rect) {
+pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
     let Some(ns) = native(window) else { return };
     unsafe {
         AnyObject::set_class(&ns, Panel::class());
-        ns.setLevel(CGWindowLevelForKey(DESKTOP_ICON_WINDOW_LEVEL_KEY) as isize + 1);
+        let level = if front { CGWindowLevelForKey(FLOATING_WINDOW_LEVEL_KEY) } else { CGWindowLevelForKey(DESKTOP_ICON_WINDOW_LEVEL_KEY) + 1 };
+        ns.setLevel(level as isize);
     }
     ns.setStyleMask(NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel);
-    ns.setCollectionBehavior(
-        NSWindowCollectionBehavior::CanJoinAllSpaces | NSWindowCollectionBehavior::Stationary | NSWindowCollectionBehavior::IgnoresCycle | NSWindowCollectionBehavior::FullScreenNone,
-    );
+    let full_screen = if front { NSWindowCollectionBehavior::FullScreenAuxiliary } else { NSWindowCollectionBehavior::FullScreenNone };
+    ns.setCollectionBehavior(NSWindowCollectionBehavior::CanJoinAllSpaces | NSWindowCollectionBehavior::Stationary | NSWindowCollectionBehavior::IgnoresCycle | full_screen);
     ns.setOpaque(false);
     ns.setBackgroundColor(Some(&NSColor::clearColor()));
     ns.setHasShadow(false);

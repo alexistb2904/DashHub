@@ -99,6 +99,8 @@ The listener only runs while an enabled automation has one of these triggers or 
 
 `flow.notify` shows a banner on the hub. Its `title` and `body` accept values in braces, like `{system.cpu}`.
 
+`flow.desktop_widget` shows, hides or moves a [desktop widget](../screens/desktop-widgets.md): `{ "do": "flow.desktop_widget", "widget": "<id>", "op": "show", "layer": "front", "x": 20, "y": 20 }`. `op` is `show`, `hide`, `toggle` or `back`, `layer` is `front`, `behind` or empty, and `x` and `y` are in pixels of the page of the monitor.
+
 `flow.pc_notify` shows a notification on the PC. It can ask a question with 1 to 3 buttons, each with its own actions:
 
 ```json

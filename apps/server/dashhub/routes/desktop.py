@@ -2,6 +2,7 @@ import asyncio
 
 from aiohttp import web
 
+from ..platform.desktop import window_id
 from .base import LOCAL, _device, devices, json_object
 
 routes = web.RouteTableDef()
@@ -16,14 +17,14 @@ def _desktop(req):
     return desktop
 
 
-async def _page(req):
+async def _window(req):
     desktop = _desktop(req)
     if _device(req) != devices.DESKTOP:
         raise web.HTTPForbidden()
     body = await json_object(req)
     if not any(p["id"] == body.get("page") for p in desktop.pages):
         raise web.HTTPBadRequest()
-    return desktop, body
+    return desktop, window_id(body["page"], body.get("front") is True), body
 
 
 @routes.get("/api/admin/desktop")
@@ -41,7 +42,7 @@ async def change(req):
     if not isinstance(body, dict):
         raise web.HTTPBadRequest()
     await desktop.change(body)
-    return web.json_response(desktop.options, headers=NO_STORE)
+    return web.json_response(desktop.shared(), headers=NO_STORE)
 
 
 @routes.get("/api/admin/desktop/wallpaper/{key}")
@@ -57,17 +58,17 @@ async def wallpaper(req):
 
 @routes.post("/api/desktop/shape")
 async def shape(req):
-    desktop, body = await _page(req)
+    desktop, window, body = await _window(req)
     rects, ratio = body.get("rects"), body.get("ratio")
     if (not isinstance(rects, list) or not isinstance(ratio, (int, float)) or not 0.1 <= ratio <= 10
             or not all(isinstance(r, list) and len(r) == 4 and all(type(n) is int and abs(n) <= 40000 for n in r) for r in rects)):
         raise web.HTTPBadRequest()
-    desktop.shape(body["page"], rects, ratio)
+    desktop.shape(window, rects, ratio)
     return web.json_response({"ok": True})
 
 
 @routes.post("/api/desktop/keyboard")
 async def keyboard(req):
-    desktop, body = await _page(req)
-    desktop.keyboard(body["page"])
+    desktop, window, _ = await _window(req)
+    desktop.keyboard(window)
     return web.json_response({"ok": True})

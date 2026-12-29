@@ -6,7 +6,7 @@ order: 170
 
 # Desktop widgets
 
-DashHub can put its widgets on the desktop of the computer it runs on, above the wallpaper and behind every window. They are the widgets of your screens, live and clickable, and you place them with the same editor. Each monitor has its own layout.
+DashHub can put its widgets on the desktop of the computer it runs on, above the wallpaper and behind every window, or on top of them if you want. They are the widgets of your screens, live and clickable, and you place them with the same editor. Each monitor has its own layout.
 
 It works on Windows, macOS and Linux with the desktop app. On Linux, it needs an X11 session, or KDE Plasma, Sway or Hyprland on Wayland with the gtk-layer-shell library. GNOME on Wayland doesn't let an app do it. A DashHub server (Docker, NAS) has no desktop to draw on, so the editor doesn't offer it there. [Desktop widgets internals](../development/desktop-widgets-internals.md) says what was tested on each system.
 
@@ -39,6 +39,22 @@ Drag over an empty area of the preview to select every widget the frame touches.
 
 In the Appearance of a widget, pick the checkered swatch of the background color, or set Opacity to Transparent, to keep only its content on the wallpaper. For lyrics, "Hide the source of the lyrics" removes the line that names the site they come from.
 
+### Always on top
+
+Turn on "Always on top" in the settings of a widget to keep it above your other windows. The other widgets stay behind them. A click on it doesn't take the keyboard from the app you are in.
+
+### Only with a game or an app
+
+To show a widget only while a game runs, select it, open **Conditional display** and click **With an app in front**. Pick the game, then choose **is open**, which stays true while the game is in the background, or **is in front**.
+
+### Show, hide or move a widget with an action
+
+**Show, hide or move a desktop widget** is an action for a button, a sequence or an automation. It can show the widget at another place, on top of the windows or behind them, hide it, do one then the other each time, or put it back to its settings. For example, one automation starts when a game is open and shows the timer on top, at 20 pixels from the left and the top. A second one starts when the game is not open and puts the timer back to its settings.
+
+The action doesn't change the settings of the widget, and the change stays after a restart. The panel of the widget says so, with a button to put it back. Moving the widget in the editor, or changing "Always on top", also puts it back.
+
+Over a game on Windows, choose borderless or windowed mode in the settings of the game: nothing shows over a game in exclusive full screen. "Hide while a full screen app is open" also hides these widgets. On Linux, a full screen app covers them. On a Mac, they stay above it.
+
 ### With the assistant
 
 Ask the assistant of the editor to add or change widgets on the desktop, for example "put a clock at the top right of my desktop". It sees each monitor and its size.
@@ -56,6 +72,8 @@ A widget covers the desktop icons under it, as Rainmeter does. Everywhere else y
 A monitor that is unplugged keeps its layout and gets it back when it returns. DashHub knows it by its own identity, not by its number. A monitor plugged in through another port, with the same model name, takes the layout of the one that is gone. When the size of a monitor changes, the widgets move and change size with it.
 
 ## What it costs
+
+Widgets that are always on top use a second page on their monitor, so more memory, and they never rest while the session is open. With none, nothing is added.
 
 Widgets that nobody can see do nothing. When your windows cover all the widgets of a monitor, DashHub stops drawing them, cuts their connection and suspends their page. They come back as soon as one shows. The same happens while the session is locked on Windows. Each monitor rests on its own: a full screen app on one leaves the widgets of the others running. This is always on, there is nothing to turn on.
 

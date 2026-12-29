@@ -4,9 +4,10 @@ import { paint } from "../../core/appearance";
 import { locale, t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { resolve } from "../../core/logic";
-import { actionMeta, api, controlMeta, deck, playSound, say, state, type Action, type Field } from "../../core/store";
+import { actionMeta, api, controlMeta, deck, everyPage, playSound, say, state, type Action, type Field } from "../../core/store";
+import { allWidgets } from "../../widgets/definitions";
 import { keyLabels, LABEL_SPOTS, MAX_LABELS, storeLabels, type KeyLabel } from "../../widgets/labels";
-import { editorPlugins } from "../catalog";
+import { editorPlugins, nameOf } from "../catalog";
 import { alphabetical } from "../library/groups";
 import { CodeField } from "../code/Code";
 import { AppField, ProcessField } from "./AppField";
@@ -319,6 +320,19 @@ function FieldRow({ field: f, values, onChange }: { field: Field; values: Values
 			break;
 		case "inkcolor":
 			control = <ColorField value={value ?? ""} set={set} colors={TEXT_COLORS} label={f.label} auto />;
+			break;
+		case "desktop_widget":
+			control = (
+				<Select
+					id={id}
+					value={value ?? ""}
+					onChange={set}
+					placeholder={t("desktop.choose_widget")}
+					options={everyPage()
+						.filter((p) => p.monitor)
+						.flatMap((p) => p.widgets.map((w) => ({ value: w.id, label: nameOf(w), icon: allWidgets().find((m) => m.type === w.type)?.icon, group: p.name })))}
+				/>
+			);
 			break;
 		case "page":
 			control = (

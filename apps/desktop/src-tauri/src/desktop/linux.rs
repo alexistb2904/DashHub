@@ -11,6 +11,7 @@ use super::Rect;
 
 const LIBRARY: &CStr = c"libgtk-layer-shell.so.0";
 const BOTTOM: c_int = 1;
+const TOP: c_int = 2;
 const EDGES: c_int = 4;
 const NO_KEYBOARD: c_int = 0;
 const KEYBOARD_ON_DEMAND: c_int = 2;
@@ -63,7 +64,7 @@ fn pointer(window: &gtk::ApplicationWindow) -> *mut c_void {
     window.cast()
 }
 
-pub fn adopt(window: &WebviewWindow, area: Rect) {
+pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
     let Ok(gtk) = window.gtk_window() else { return };
     gtk.set_app_paintable(true);
     if wayland() {
@@ -72,7 +73,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect) {
             let at = pointer(&gtk);
             unsafe {
                 (shell.init)(at);
-                (shell.layer)(at, BOTTOM);
+                (shell.layer)(at, if front { TOP } else { BOTTOM });
                 (shell.keyboard)(at, NO_KEYBOARD);
                 // Held by the four sides, it fills what the panels leave free.
                 (0..EDGES).for_each(|edge| (shell.anchor)(at, edge, 1));
@@ -84,7 +85,8 @@ pub fn adopt(window: &WebviewWindow, area: Rect) {
         }
     } else {
         gtk.set_type_hint(gdk::WindowTypeHint::Normal);
-        gtk.set_keep_below(true);
+        gtk.set_keep_below(!front);
+        gtk.set_keep_above(front);
         gtk.stick();
         gtk.set_skip_taskbar_hint(true);
         gtk.set_skip_pager_hint(true);

@@ -24,7 +24,7 @@ from . import permissions
 from ..media import photos
 
 # Run where the press happens: the logic of a sequence and what belongs to the screens.
-HERE = {"flow.if", "flow.repeat", "flow.delay", "flow.notify", "flow.pc_notify", "flow.desktop_message", "flow.page",
+HERE = {"flow.if", "flow.repeat", "flow.delay", "flow.notify", "flow.pc_notify", "flow.desktop_message", "flow.desktop_widget", "flow.page",
         "flow.next_page", "flow.prev_page", "flow.profile_on", "flow.profile_off", "flow.call", "sound.play"}
 REQUEST_SECONDS = 20
 

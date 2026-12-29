@@ -27,6 +27,10 @@ The server decides what goes where. It keeps one page per monitor under `desktop
 
 Desktop pages are left out of the profiles: changing profile changes the screens only.
 
+Widgets that stay on top (`front` in the deck) go in a second window on the same monitor, opened only when there is one, on `/desktop?page=…&front`. Its id is the one of the page followed by `-front`. It is the same window at another level: topmost on Windows, the floating level on macOS, `keep_above` on X11 and the top layer on Wayland. It never rests because of other windows.
+
+What the action `flow.desktop_widget` changes is kept apart from the deck, under `moved` in `desktop.json`, and sent to the pages of this computer with the options. A widget that an action hides counts for nothing: a window with no other widget closes.
+
 Each system has one file in `apps/desktop/src-tauri/src/desktop/`:
 
 - **Windows**: an ordinary window kept right above the desktop and cut to its widgets with `SetWindowRgn`. It is never attached to Explorer's own windows and no mouse hook is used.
@@ -52,6 +56,7 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 | Wallpaper in the preview | Ran | Not tested | Sway on the test desktop. Only the parsers for GNOME and KDE |
 | A monitor that goes and comes back, new resolution | Automated test of the layout | The same | The same |
 | Widgets stay behind a file manager that opens | Ran, with a window like the one Explorer makes | Not tested | KDE VM |
+| Widgets always on top | Not tested | Not tested | Not tested |
 | Windows 10, Hyprland, Cinnamon, XFCE | Not tested |  | Not tested |
 
 ### Checklist for a real machine
@@ -64,4 +69,5 @@ GNOME on Wayland doesn't let an app put anything on the desktop. The editor says
 6. Unplug a monitor, plug it back. Its layout returns.
 7. Put the computer to sleep, wake it. Lock the session, unlock it.
 8. Start a full screen game, with and without "Hide while a full screen app is open".
-9. Click a text field in a widget and type. Then click a window and type there.
+9. Turn on "Always on top" for one widget: it stays over a maximized window, clicks beside it reach that window, and the other widgets stay behind.
+10. Click a text field in a widget and type. Then click a window and type there.

@@ -172,6 +172,22 @@ class Flow(Plugin):
         state = self.host.state
         overlay.show(self.host.settings["port"], render(title, state), render(body, state), position, seconds)
 
+    @action("desktop_widget", "core.desktop_widget", icon="monitor", keywords=["overlay", "front", "game", "position", "show", "hide"], fields=[
+        field("widget", "core.desktop_widget_which", kind="desktop_widget"),
+        field("op", "core.operation", kind="select", default="show",
+              choices=[["show", "core.desktop_widget_show"], ["hide", "core.desktop_widget_hide"], ["toggle", "core.desktop_widget_toggle"],
+                       ["back", "core.desktop_widget_back"]]),
+        field("layer", "core.desktop_widget_layer", kind="select", default="", when="op=show|toggle",
+              choices=[["", "core.desktop_widget_as_set"], ["front", "core.desktop_widget_front"], ["behind", "core.desktop_widget_behind"]]),
+        field("x", "core.desktop_widget_x", kind="number", when="op=show|toggle"),
+        field("y", "core.desktop_widget_y", kind="number", when="op=show|toggle", help="core.desktop_widget_spot_help"),
+    ])
+    def desktop_widget(self, widget="", op="show", layer="", x=None, y=None):
+        if not self.host.desktop:
+            raise RuntimeError(i18n.t("core.needs_the_dashhub_app"))
+        if not self.host.desktop.move(widget, op, layer, x, y):
+            raise ValueError(i18n.t("core.desktop_widget_gone"))
+
     @action("page", "core.go_to_page", icon="layers", fields=[field("page", "core.page", kind="page")])
     def page(self, page=None):
         return {"client": [{"do": "flow.page", "page": page}]}

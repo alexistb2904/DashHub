@@ -836,6 +836,7 @@ class Host:
         deck.save(cfg)
         self.deck = cfg
         if self.desktop:
+            self.desktop.tidy()
             self.desktop.push()
         self.set_state("share_updates", market.share_updates(cfg, self.state.get("share_updates") or []))
         self.usage.changed()

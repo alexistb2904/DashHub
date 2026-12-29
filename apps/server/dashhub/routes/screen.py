@@ -127,7 +127,8 @@ async def screen_report(req):
 
     if device == devices.DESKTOP:
         page = next((p for p in (host.deck.get("desktop") or {}).get("pages", ()) if p["id"] == body.get("page")), None)
-        if page:
+        # Its widgets above the other windows are in a window of their own, which would say that a covered desktop is in view.
+        if page and body.get("front") is not True:
             entry.update(page=page["id"], page_name=page["name"], desktop=True)
             screens.report(host, req.app["screens_seen"], screens.DESKTOP + page["id"], f"desktop {page['name']}", entry)
         host.page_hidden(body.get("tab"), req.remote, body.get("unseen") is True)

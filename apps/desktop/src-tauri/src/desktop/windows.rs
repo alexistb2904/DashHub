@@ -34,6 +34,7 @@ enum Rest {
 struct Surface {
     label: String,
     hwnd: isize,
+    front: bool,
     area: Rect,
     shape: Vec<Rect>,
     boxes: Vec<Rect>,
@@ -51,12 +52,21 @@ fn handle(window: &WebviewWindow) -> Option<HWND> {
     window.hwnd().ok().map(|hwnd| hwnd.0 as HWND)
 }
 
-fn ours(hwnd: HWND) -> bool {
-    SURFACES.lock().unwrap().iter().any(|s| s.hwnd == hwnd as isize)
+/// Whether one of the surfaces stays above the other windows. None for any other window.
+fn front(hwnd: HWND) -> Option<bool> {
+    SURFACES.lock().unwrap().iter().find(|s| s.hwnd == hwnd as isize).map(|s| s.front)
+}
+
+fn level(hwnd: HWND) -> HWND {
+    if front(hwnd) == Some(true) {
+        HWND_TOPMOST
+    } else {
+        above_desktop(hwnd)
+    }
 }
 
 /// Runs on the main thread, before the window is first shown.
-pub fn adopt(window: &WebviewWindow, area: Rect) {
+pub fn adopt(window: &WebviewWindow, area: Rect, front: bool) {
     let Some(hwnd) = handle(window) else { return };
     unsafe {
         SetWindowLongPtrW(hwnd, GWL_STYLE, (WS_POPUP | WS_CLIPCHILDREN | WS_CLIPSIBLINGS) as isize);
@@ -66,7 +76,7 @@ pub fn adopt(window: &WebviewWindow, area: Rect) {
         SetWindowSubclass(hwnd, Some(surface_proc), SUBCLASS, 0);
         SetWindowRgn(hwnd, CreateRectRgn(0, 0, 0, 0), 1);
     }
-    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, area, shape: Vec::new(), boxes: Vec::new(), covered: None, rest: Rest::Awake });
+    SURFACES.lock().unwrap().push(Surface { label: window.label().to_string(), hwnd: hwnd as isize, front, area, shape: Vec::new(), boxes: Vec::new(), covered: None, rest: Rest::Awake });
     place(window, area);
     unsafe { ShowWindow(hwnd, SW_SHOWNOACTIVATE) };
 }
@@ -78,7 +88,7 @@ pub fn place(window: &WebviewWindow, area: Rect) {
     }
     // Twice: the first call can land on a monitor with another scale, and the window then answers to a new DPI.
     for _ in 0..2 {
-        unsafe { SetWindowPos(hwnd, above_desktop(hwnd), area.0, area.1, area.2, area.3, SWP_NOACTIVATE | SWP_FRAMECHANGED) };
+        unsafe { SetWindowPos(hwnd, level(hwnd), area.0, area.1, area.2, area.3, SWP_NOACTIVATE | SWP_FRAMECHANGED) };
     }
 }
 
@@ -134,7 +144,8 @@ unsafe fn region(rects: &[Rect], at: (i32, i32)) -> HRGN {
 
 unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM, _: usize, _: usize) -> LRESULT {
     match msg {
-        WM_WINDOWPOSCHANGING => {
+        // Another window that stays on top may still come over a surface that does.
+        WM_WINDOWPOSCHANGING if front(hwnd) != Some(true) => {
             let pos = &mut *(lp as *mut WINDOWPOS);
             pos.hwndInsertAfter = above_desktop(hwnd);
             pos.flags &= !SWP_NOZORDER;
@@ -183,7 +194,7 @@ fn above_desktop(me: HWND) -> HWND {
             walk.under |= hwnd == walk.me;
         } else if holds_icons(hwnd) {
             walk.desktop = hwnd;
-        } else if IsWindowVisible(hwnd) != 0 && !ours(hwnd) {
+        } else if IsWindowVisible(hwnd) != 0 && front(hwnd).is_none() {
             walk.before = hwnd;
         }
         1
@@ -231,8 +242,10 @@ unsafe fn see_through(hwnd: HWND, style: u32) -> bool {
 }
 
 struct Seen {
-    /// What of each surface no window hides, in screen pixels.
+    /// What of each surface behind the windows none of them hides, in screen pixels.
     left: Vec<(isize, HRGN)>,
+    /// The surfaces above the other windows, which none of them hides.
+    fronts: Vec<(isize, HRGN)>,
     surface: bool,
     desktop: bool,
     /// A surface is under the desktop, or over another window.
@@ -248,9 +261,9 @@ unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> i32 {
         seen.desktop = true;
         return 1;
     }
-    if ours(hwnd) {
-        seen.surface = true;
-        seen.astray |= seen.desktop;
+    if let Some(front) = front(hwnd) {
+        seen.surface |= !front;
+        seen.astray |= !front && seen.desktop;
         return 1;
     }
     let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
@@ -279,10 +292,13 @@ unsafe extern "system" fn look(hwnd: HWND, data: LPARAM) -> i32 {
 fn tend() {
     let Some((app, _)) = APP.get() else { return };
     let mut seen = unsafe {
-        let left = SURFACES.lock().unwrap().iter().map(|s| (s.hwnd, region(&[&s.shape[..], &s.boxes[..]].concat(), (s.area.0, s.area.1)))).collect::<Vec<_>>();
-        Seen { left, surface: false, desktop: false, astray: false }
+        let part = |front: bool| {
+            let surfaces = SURFACES.lock().unwrap();
+            surfaces.iter().filter(|s| s.front == front).map(|s| (s.hwnd, region(&[&s.shape[..], &s.boxes[..]].concat(), (s.area.0, s.area.1)))).collect::<Vec<_>>()
+        };
+        Seen { left: part(false), fronts: part(true), surface: false, desktop: false, astray: false }
     };
-    if seen.left.is_empty() {
+    if seen.left.is_empty() && seen.fronts.is_empty() {
         return;
     }
     unsafe { EnumWindows(Some(look), &mut seen as *mut Seen as LPARAM) };
@@ -295,7 +311,7 @@ fn tend() {
     let mut turned = Vec::new();
     {
         let mut surfaces = SURFACES.lock().unwrap();
-        for (hwnd, left) in seen.left {
+        for (hwnd, left) in seen.left.into_iter().chain(seen.fronts) {
             let hidden = unsafe {
                 let empty = CreateRectRgn(0, 0, 0, 0);
                 let hidden = CombineRgn(empty, left, empty, RGN_OR) == NULLREGION;

@@ -2,7 +2,7 @@ import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../core/i18n";
 import { Icon } from "../core/icons";
-import { actionMeta, deck, editingServer, machineFor, pageIndex, platformOf, plugins, say, type Field, type Page, type Widget } from "../core/store";
+import { actionMeta, api, deck, desktopOptions, editingServer, machineFor, pageIndex, platformOf, plugins, say, type Field, type Page, type Widget } from "../core/store";
 import { editedChild } from "../widgets/Stack";
 import { cpuTemperatureSetup } from "../widgets/cpuTemperature";
 import { allWidgets, BACKGROUND, BACKGROUND_PHOTO, GIVE_TO, INK, SHOW_WHEN, TEXT_FIT, TEXT_SIZE, TILE_STYLE, translateField } from "../widgets/definitions";
@@ -515,6 +515,31 @@ export function WidgetPanel({ page, w }: { page: Page; w: Widget }) {
 					<Select label={t("editor.machine")} value={w.machine ?? ""} options={[follow, ...machines]} onChange={aim} />
 					<span class="hint">{shared ? t("editor.machine_shared_hint", { name: shared.name, list: machineList(offered) }) : t("editor.machine_tile_hint")}</span>
 					{(w.machine === "profile" || (!w.machine && !page.machine)) && !shared && <span class="hint">{autoLine()}</span>}
+				</Section>
+			)}
+			{desk && !stack && (
+				<Section title={t("desktop.place")}>
+					<label class="row">
+						<Switch label={t("desktop.front")} checked={!!w.front} onChange={(on) => patchWidget(w.id, { front: on || undefined })} />
+						<span>{t("desktop.front")}</span>
+					</label>
+					<span class="hint">{t("desktop.front_help")}</span>
+					{desktopOptions.value?.moved?.[w.id] && (
+						<>
+							<p class="hint warn" role="status">
+								{t("desktop.moved")}
+							</p>
+							<button
+								type="button"
+								class="btn small"
+								onClick={() =>
+									void api("POST", "/api/admin/run", { actions: [{ do: "flow.desktop_widget", widget: w.id, op: "back" }] }).catch((e) => say(e.message))
+								}>
+								<Icon name="undo" size={14} />
+								{t("desktop.moved_back")}
+							</button>
+						</>
+					)}
 				</Section>
 			)}
 			<Section title={t("editor.conditional_display")} closed={!(w.showWhen?.path || w.showWhen?.conds?.length || w.giveTo)}>

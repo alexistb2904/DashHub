@@ -1,4 +1,5 @@
-//! The widgets on the computer's own desktop: one transparent window per monitor, drawn by the page the server names.
+//! The widgets on the computer's own desktop: one transparent window per monitor, drawn by the page the server names, and a
+//! second one for the widgets that stay above the other windows.
 //! The server decides what goes where. Each system has one file, and all of them answer to the same calls.
 
 use std::collections::HashMap;
@@ -28,6 +29,8 @@ struct Surface {
     area: Rect,
     /// Where the page has widgets, even the ones it hides for now.
     boxes: Vec<Rect>,
+    /// Above the other windows, instead of right above the desktop.
+    front: bool,
 }
 
 static WANTED: Mutex<Option<HashMap<String, Surface>>> = Mutex::new(None);
@@ -94,7 +97,7 @@ fn surface(row: &Value) -> Option<(String, Surface)> {
     let url = row["url"].as_str().and_then(|url| Url::parse(url).ok()).filter(crate::local)?;
     let boxes = row["boxes"].as_array().map(Vec::as_slice).unwrap_or_default().iter().filter_map(rect).collect();
     let side = |key: &str| row[key].as_i64().and_then(|n| i32::try_from(n).ok());
-    Some((format!("{PREFIX}{id}"), Surface { url, area: (side("x")?, side("y")?, side("w")?, side("h")?), boxes }))
+    Some((format!("{PREFIX}{id}"), Surface { url, area: (side("x")?, side("y")?, side("w")?, side("h")?), boxes, front: row["front"].as_bool().unwrap_or(false) }))
 }
 
 fn rect(row: &Value) -> Option<Rect> {
@@ -128,7 +131,7 @@ fn settle(app: &AppHandle, attempt: u32) {
         match (app.get_webview_window(label), shown.get(label)) {
             (Some(_), Some(now)) if now == surface => continue,
             (Some(window), Some(now)) => {
-                let (moved, resized, Surface { url, area, boxes }) = (now.url != surface.url, now.area != surface.area, surface.clone());
+                let (moved, resized, Surface { url, area, boxes, .. }) = (now.url != surface.url, now.area != surface.area, surface.clone());
                 on_main(app, move || {
                     if resized {
                         system::place(&window, area);
@@ -142,9 +145,9 @@ fn settle(app: &AppHandle, attempt: u32) {
             }
             _ => match open(app, label, surface) {
                 Ok(window) => {
-                    let Surface { area, boxes, .. } = surface.clone();
+                    let Surface { area, boxes, front, .. } = surface.clone();
                     on_main(app, move || {
-                        system::adopt(&window, area);
+                        system::adopt(&window, area, front);
                         system::expect(&window, boxes);
                     });
                 }
@@ -211,6 +214,7 @@ mod tests {
         let (label, one) = surface(&row("a1", "http://127.0.0.1:47615/desktop?page=a1")).unwrap();
         assert_eq!((label.as_str(), one.area), ("desktop-a1", (-1920, 0, 1920, 1032)));
         assert_eq!(one.boxes, [(4, 8, 100, 50)]);
+        assert!(!one.front);
         assert!(is_surface(&label) && !is_surface("main"));
         assert!(surface(&row("a1", "https://example.com/desktop")).is_none());
         assert!(surface(&row("../main", "http://127.0.0.1:1/")).is_none());

@@ -7,6 +7,7 @@ import re
 import sys
 from pathlib import Path
 
+from ..core import logic
 from ..core.paths import DATA, read_json, save_settings, write_json
 
 FILE = DATA / "desktop.json"
@@ -50,12 +51,20 @@ def picture_size(path, stamp):
         return None
 
 
-def boxes(page, monitor):
-    """Where the widgets are, shown or not, in the monitor's own pixels. A page made for another size is moved by the window itself."""
+def boxes(page, monitor, widgets):
+    """Where these widgets of a page are, shown or not, in the monitor's own pixels. A page made for another size is moved by the window itself."""
     (_, _, w, h), scale = monitor["work"], monitor["scale"]
     if any(abs(a / scale - b) > 1 for a, b in ((w, page["monitor"]["w"]), (h, page["monitor"]["h"]))):
         return [[0, 0, w, h]]
-    return [[round(widget[k] * scale) for k in "xywh"] for widget in page["widgets"]]
+    return [[round(widget[k] * scale) for k in "xywh"] for widget in widgets]
+
+
+def spot(widget):
+    return [widget["x"], widget["y"], widget.get("front", False)]
+
+
+def window_id(page, front):
+    return f"{page}-front" if front else page
 
 
 def match(pages, monitors, links):
@@ -93,6 +102,8 @@ class Desktop:
         self.covered, self.unwatch, self.painted = set(), None, {}
         stored = read_json(FILE, {})
         self.links = stored["links"] if isinstance(stored, dict) and isinstance(stored.get("links"), dict) else {}
+        # What actions changed, by widget, until another one or the editor says otherwise. The deck keeps the widget as its owner made it.
+        self.moved = stored["moved"] if isinstance(stored, dict) and isinstance(stored.get("moved"), dict) else {}
 
     async def open(self):
         """The server answers on its port from here on, which may not be the one it had before."""
@@ -161,8 +172,49 @@ class Desktop:
         before = dict(self.links)
         found = match(self.pages, self.monitors, self.links)
         if self.links != before:
-            write_json(FILE, {"links": self.links})
+            self.keep()
         return found
+
+    def keep(self):
+        write_json(FILE, {"links": self.links, "moved": self.moved})
+
+    def shared(self):
+        """What the pages of this computer get."""
+        return {**self.options, "moved": self.moved}
+
+    def move(self, widget, op="show", layer="", x=None, y=None):
+        """Shows a widget, where it is or elsewhere, or hides it, until it is told to go `back` to its settings."""
+        page, found = next(((p, w) for p in self.pages for w in p["widgets"] if w["id"] == widget), (None, None))
+        if not found:
+            return False
+        if op == "toggle":
+            now, rule = self.moved.get(widget), found.get("showWhen")
+            op = "hide" if (now["shown"] if now else not rule or logic.test_all(self.host.state, [rule])) else "show"
+        now = {"shown": op == "show", "was": spot(found)}
+        if op == "show":
+            for key, at, side in (("x", x, "w"), ("y", y, "h")):
+                if at not in (None, ""):
+                    now[key] = min(max(round(float(at)), 0), max(page["monitor"][side] - found[side], 0))
+            if layer:
+                now["front"] = layer == "front"
+        self.moved = {id: was for id, was in self.moved.items() if id != widget} | ({} if op == "back" else {widget: now})
+        self.keep()
+        self.push()
+        self.tell_editor()
+        return True
+
+    def tidy(self):
+        """A widget that is changed in the editor goes where the editor puts it."""
+        here = {w["id"]: w for p in self.pages for w in p["widgets"]}
+        kept = {id: now for id, now in self.moved.items() if id in here and (not now["shown"] or now["was"] == spot(here[id]))}
+        if kept != self.moved:
+            self.moved = kept
+            self.keep()
+            self.tell_editor()
+
+    def widgets_of(self, page):
+        """The widgets of a page as actions left them."""
+        return [{**w, **{k: now[k] for k in ("x", "y", "front") if k in now}} for w in page["widgets"] if (now := self.moved.get(w["id"], {"shown": True}))["shown"]]
 
     def seat(self, cfg):
         """Adds to a deck a page for each monitor that has none yet, always under the same id."""
@@ -184,16 +236,19 @@ class Desktop:
             held = self.held()
             for monitor in self.monitors:
                 page = pages.get(held.get(monitor["id"]))
-                # A monitor with nothing on it costs no window.
-                if page and page["widgets"]:
-                    x, y, w, h = monitor["work"]
-                    windows.append({"id": page["id"], "url": f"http://127.0.0.1:{self.host.settings['port']}/desktop?page={page['id']}",
-                                    "monitor": monitor["name"], "x": x, "y": y, "w": w, "h": h, "boxes": boxes(page, monitor)})
+                shown = self.widgets_of(page) if page else []
+                for front in (False, True):
+                    # Neither a monitor nor a side of the other windows with nothing on it costs a window.
+                    if widgets := [widget for widget in shown if widget.get("front", False) is front]:
+                        x, y, w, h = monitor["work"]
+                        windows.append({"id": window_id(page["id"], front), "front": front, "monitor": monitor["name"], "x": x, "y": y, "w": w, "h": h,
+                                        "url": f"http://127.0.0.1:{self.host.settings['port']}/desktop?page={page['id']}{'&front' if front else ''}",
+                                        "boxes": boxes(page, monitor, widgets)})
         out = {"on": self.options["on"], "game": self.options["game"], "windows": windows}
         if out != self.sent or again:
             self.sent = out
             _managed_event("desktop", **out)
-        self.follow(bool(windows))
+        self.follow(any(not window["front"] for window in windows))
 
     def follow(self, on):
         """Where the system does not tell the app that its windows are covered, the server looks at the other windows for it."""
@@ -218,17 +273,17 @@ class Desktop:
     def tell_editor(self):
         for queue in self.host.clients:
             if getattr(queue, "ip", None) in LOCAL:
-                queue.put_nowait(("desktop", self.options))
+                queue.put_nowait(("desktop", self.shared()))
 
-    def shape(self, page, rects, ratio):
+    def shape(self, window, rects, ratio):
         from ..routes.base import _managed_event
 
-        _managed_event("desktop-shape", id=page, rects=rects[:MAX_RECTS], ratio=ratio)
+        _managed_event("desktop-shape", id=window, rects=rects[:MAX_RECTS], ratio=ratio)
 
-    def keyboard(self, page):
+    def keyboard(self, window):
         from ..routes.base import _managed_event
 
-        _managed_event("desktop-keyboard", id=page)
+        _managed_event("desktop-keyboard", id=window)
 
     def snapshot(self):
         held = self.held() if self.monitors else {}

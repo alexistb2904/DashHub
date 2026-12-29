@@ -143,7 +143,7 @@ async def events(req):
         index = WEB / "index.html"
         await resp.write(_sse("build", index.stat().st_mtime if index.exists() else 0))
         if req.remote in LOCAL and (desktop := req.app.get("desktop")):
-            await resp.write(_sse("desktop", desktop.options))
+            await resp.write(_sse("desktop", desktop.shared()))
         first = deck_now()
         now = state_now(req["see"], req["commands"])
         sent = set(now)
