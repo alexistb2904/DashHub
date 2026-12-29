@@ -43,12 +43,13 @@ STUBS = {
         touch {STATE}/building
         until [ -e {STATE}/build ]; do /usr/bin/sleep 0.05; done
         exit "$(cat {STATE}/build)" """,
-    # A checkout stopped half way: files changed, HEAD not moved yet.
+    # A checkout stopped half way: files changed, HEAD not moved yet. Then a stop during the rollback: git dies, once.
     "git": f"""
         if [ -e {STATE}/half ] && [ "$5" = --detach ]; then
           cd {CO} && rm -r server/dashhub README && mkdir -p apps/server/dashhub && echo new >apps/server/dashhub/__main__.py
           touch {STATE}/halfway; exec /usr/bin/sleep 60
         fi
+        case "$1" in checkout|reset) if rm {STATE}/stop 2>/dev/null; then kill -TERM 0; exit 128; fi ;; esac
         exec {shutil.which('git')} "$@" """,
     "sleep": "exit 0",
     **{name: "exit 1" for name in ("dpkg", "dpkg-query", "rpm", "pgrep", "pkill", "curl", "journalctl")},
@@ -188,6 +189,24 @@ try:
     assert terminal.close() == 1 and "Its previous version is back" in terminal.text, terminal.text
     is_old()
 
+    server(build="3")
+    git("checkout", "-qb", "mine")
+    (STATE / "stop").touch()
+    terminal = Terminal()
+    terminal.read("Do it now?")
+    terminal.type("\n")
+    terminal.read()
+    assert terminal.close() == 1 and "Its previous version is back" in terminal.text, terminal.text
+    assert not (STATE / "stop").exists() and git("branch", "--show-current") == "mine"
+    is_old()
+
+    server()
+    terminal = Terminal()
+    terminal.read("Do it now?")
+    terminal.type("\x04")
+    terminal.read()
+    assert terminal.close() == 0 and "Nothing was changed" in terminal.text and not (STATE / "pid").exists(), terminal.text
+
     for closed in (True, False):
         server(build=None)
         terminal = Terminal()
@@ -195,6 +214,7 @@ try:
         terminal.type("\n")
         terminal.read("Building its pages")
         wait((STATE / "building").exists, "no build")
+        assert {f.stat().st_mode & 0o777 for f in TMP.glob("dashhub-server-update.*/migrate.py")} == {0o644}
         if not closed:
             terminal.type("\x03\x03")
             terminal.read()

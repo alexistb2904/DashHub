@@ -72,7 +72,7 @@ EOF
     fi
     while :; do
       printf '    %s %s ' "$question" "$hint" >/dev/tty
-      IFS= read -r answer </dev/tty || answer=""
+      IFS= read -r answer </dev/tty || return 1
       case "$answer" in
         "") [ "$default" = y ]; return ;;
         [Yy]|[Yy][Ee][Ss]) return 0 ;;
@@ -658,19 +658,23 @@ EOF
   }
 
   restore_checkout() {
-    # A checkout that stopped half way leaves HEAD at the old commit, so git finds nothing to do: the files that differ
-    # between the two versions are put back one by one. preview_server checked that none of them had local changes.
+    # A checkout that stopped half way leaves HEAD at the old commit, or at the new one with old files, so git checkout
+    # finds nothing to do or refuses: HEAD is moved alone, then the files that differ between the two versions are put
+    # back one by one. preview_server checked that none of them had local changes.
     # shellcheck disable=SC2016 # the $ are for the inner shell
     as_owner sh -c '
-      cd "$1" && git checkout -q "$2" && git reset -q || exit
+      cd "$1" || exit
+      if git show-ref -q --verify "refs/heads/$2"; then git symbolic-ref HEAD "refs/heads/$2"
+      else git update-ref --no-deref HEAD "$2"; fi && git reset -q || exit
       git diff -z --name-only --no-renames --diff-filter=A "$2" "$3" | xargs -0 rm -f -- &&
       git diff -z --name-only --no-renames --diff-filter=a "$2" "$3" | xargs -0 -r git checkout -q "$2" --
     ' sh "$server_root" "$server_before" "$server_tag"
   }
 
   restore_server() {
-    quietly restore_checkout || return 1
     put_units "$tmp/units.before" || return 1
+    # twice: systemctl stop reaches git too, which then stops half way
+    quietly restore_checkout || quietly restore_checkout || return 1
     as_owner rm -rf "$server_root/apps/ui/node_modules" "$server_root/apps/ui/dist" || true
     install_server_packages server || caution 'Its Python packages could not be put back.'
     restart_server
@@ -683,7 +687,8 @@ EOF
     if restore_server; then caution 'DashHub Server was not updated. Its previous version is back.'
     else
       caution "DashHub Server was not updated, and its previous version does not run. In $server_root, run"
-      caution "git checkout -f $server_before (it drops the changes made to the files of DashHub), then see $server_guide"
+      caution "git checkout -f $server_before (it drops the changes made to the files of DashHub), then"
+      caution "sudo systemctl daemon-reload && sudo systemctl restart $server_unit. See $server_guide"
     fi
     exit 1
   }
@@ -705,7 +710,7 @@ EOF
     user_uid="$(id -u)"
     work="$(mktemp -d "${TMPDIR:-/tmp}/dashhub-server-update.XXXXXX")" || die "could not create a temporary folder. Nothing was changed."
     chmod 755 "$work"
-    cp -R "$tmp/server/." "$work"
+    cp -Rp "$tmp/server/." "$work"
     cp -R "$work/units" "$work/units.before"
     local tmp="$work"
     : >"$tmp/update.log"
