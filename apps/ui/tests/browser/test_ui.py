@@ -10,20 +10,9 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from check_html_widgets import check_html_colours, check_html_cover, check_html_early_state, check_html_pace, check_html_sound, check_html_widget, check_shared_webrtc, check_widget_code
-from check_themes import CONTRAST, check_contrast, check_themes
-from check_tiles import check_agent_conversation, check_hold_slider, check_live_stream, check_page_swipe, check_readouts, check_waiting_requests
+from check_hub import check_agent_conversation, check_guess, check_hold_slider, check_live_stream, check_page_swipe, check_readouts, check_waiting_requests
+from check_themes import CONTRAST, check_light_mode, check_themes
 from harness import free_port, start
-
-
-def check_guess(page):
-    guessed = page.evaluate("""async () => {
-      const { guess, state } = window.DashHub;
-      guess(["_guess", "on"], true, new Promise((r) => setTimeout(() => r(false), 50)));
-      const atOnce = state.value._guess?.on;
-      await new Promise((r) => setTimeout(r, 150));
-      return [atOnce, state.value._guess?.on ?? "gone"];
-    }""")
-    assert guessed == [True, "gone"], f"an optimistic guess shows at once and goes when the action fails: {guessed}"
 
 
 def check_macos_setup(page, base):
@@ -139,99 +128,6 @@ def check_vision(page, base):
     assert page.locator(".vision-selection").get_attribute("style") == area
     assert previews == [2]
     page.unroute("**/api/admin/vision/preview", preview)
-
-
-def check_light_mode(page, base):
-    page.get_by_role("tab", name="Appearance", exact=True).click()
-    swatch = "() => getComputedStyle(document.querySelector('.accents .swatch')).backgroundColor"
-    dark_swatch = page.evaluate(swatch)
-    page.get_by_role("radio", name="Light", exact=True).click()
-    page.wait_for_selector(".hub-frame[data-light]", state="attached")
-    page.emulate_media(color_scheme="light")
-    page.wait_for_selector("html[data-light]", state="attached")
-    assert page.evaluate(swatch) != dark_swatch, "the accent swatches follow the theme"
-    check_contrast(page, "editor")
-    page.emulate_media(color_scheme="dark")
-    page.locator("#set-accent .swatch.pick").click()
-    page.get_by_role("slider", name="Hue", exact=True).press("ArrowRight")
-    page.keyboard.press("Escape")
-    page.wait_for_selector(".save.saved")
-    page.goto(f"{base}/")
-    page.wait_for_selector("html[data-light] nav.rail")
-    check_contrast(page, "hub")
-    tones = page.evaluate("""async () => {
-      const { deck } = window.DashHub;
-      const shade = async (bg) => {
-        const next = structuredClone(deck.value);
-        const key = { id: "ink", type: "clock", x: 0, y: 0, w: 2, h: 2, bg };
-        next.pages[0].widgets = [key];
-        deck.value = next;
-        await new Promise((r) => setTimeout(r, 100));
-        const tile = document.querySelector(`.tile[data-id="${key.id}"]`);
-        const probe = tile.appendChild(document.createElement("i"));
-        const red = (css) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[0]; };
-        const seen = [red(getComputedStyle(probe).color), red(getComputedStyle(tile).backgroundColor)];
-        probe.remove();
-        return seen;
-      };
-      return [await shade("#ffffff"), await shade("#101010"), await shade("#141f2e"), await shade("#6b1a22")];
-    }""")
-    assert tones[0][0] < 80 and tones[1][0] > 180, f"text turns dark on a white key and light on a dark one: {tones}"
-    assert tones[2][1] > 150 and tones[2][0] < 80, f"in light mode a dark preset tint shows as a pale one under dark text: {tones}"
-    assert tones[3][1] > 0x6b + 30 and tones[3][0] > 180, f"in light mode an on fill is lifted like the accent, under light text: {tones}"
-    page.evaluate("""() => {
-      const { deck } = window.DashHub;
-      const next = structuredClone(deck.value);
-      next.pages[0].widgets = [{ id: "rail-bg", type: "slider", design: "rail", x: 0, y: 0, w: 2, h: 4, bg: "#17a86b" }];
-      deck.value = next;
-    }""")
-    rail_bg = page.locator('.tile[data-id="rail-bg"] .slider').evaluate("""(slider) => {
-      const rgba = (css) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
-      return [rgba(getComputedStyle(slider.closest(".tile")).backgroundColor), rgba(getComputedStyle(slider).backgroundColor)];
-    }""")
-    assert rail_bg == [[23, 168, 107, 255], [0, 0, 0, 0]], f"the slider shows the chosen tile background: {rail_bg}"
-    labels = page.evaluate("""async () => {
-      const { deck } = window.DashHub;
-      const label = async (bg) => {
-        const next = structuredClone(deck.value);
-        next.pages[0].widgets = [{ id: "lab", type: "button", x: 0, y: 0, w: 2, h: 2, bg, labels: [{ text: "Label", color: "#ffffff" }] }];
-        deck.value = next;
-        await new Promise((r) => setTimeout(r, 100));
-        await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
-        const c = document.createElement("canvas").getContext("2d");
-        c.fillStyle = getComputedStyle(document.querySelector('.tile[data-id="lab"] .key-label')).color;
-        c.fillRect(0, 0, 1, 1);
-        return c.getImageData(0, 0, 1, 1).data[0];
-      };
-      return [await label("#ffffff"), await label("#101010"), await label("#6b1a22"), await label(undefined), await label("#b0707a")];
-    }""")
-    assert labels[0] < 80 and labels[3] < 80, f"a white label on a light key gives way to dark text: {labels}"
-    assert labels[4] < 80, f"on a mid tone where the icon turns dark, a white label turns dark with it: {labels}"
-    assert labels[1] > 240 and labels[2] > 240, f"a white label stays white on a dark key and on a lifted fill: {labels}"
-
-    page.goto(f"{base}/edit")
-    page.wait_for_selector(".ed-grid")
-    page.get_by_role("button", name="Settings", exact=True).click()
-    page.get_by_role("tab", name="Appearance", exact=True).click()
-    page.get_by_role("radio", name="Auto", exact=True).click()
-    for button, at, option in (("#light-from", "07:30", "07:30 AM"), ("#light-to", "07:31", "07:31")):
-        page.locator(button).click()
-        page.locator(f"{button} ~ .select-pop input").fill(at)
-        page.locator(f"{button} ~ .select-pop .select-opt", has_text=option).click()
-    page.wait_for_selector(".save.saved")
-    page.wait_for_selector(".hub-frame:not([data-light])", state="attached")
-    page.reload()
-    page.wait_for_selector(".ed-grid")
-    saved = page.evaluate("() => window.DashHub.deck.value.theme")
-    assert (saved.get("mode"), saved.get("from"), saved.get("to")) == ("hours", "07:30", "07:31"), f"the scheduled theme is saved: {saved}"
-    page.get_by_role("button", name="Settings", exact=True).click()
-    page.get_by_role("tab", name="Appearance", exact=True).click()
-    page.get_by_role("radio", name="Sunrise to sunset", exact=True).click()
-    page.wait_for_selector(".save.saved")
-    page.reload()
-    page.wait_for_selector(".ed-grid")
-    assert page.evaluate("() => window.DashHub.deck.value.theme.mode") == "sun", "the sunrise to sunset choice is saved"
-    print("light mode: editor and hub readable, text follows the key colour")
 
 
 def main():

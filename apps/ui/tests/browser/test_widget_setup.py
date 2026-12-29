@@ -6,10 +6,65 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from check_library import check_casts, check_catalog, check_extension_menu, check_required_extensions, check_usage_refresh
+from check_library import check_catalog, check_extension_menu, check_required_extensions, check_widget_shop
 from check_onboarding import check_ai_pages, check_changed_mind, check_minimal, check_rail, open_profile, past_settings
-from check_widget_shop import check_widget_shop
 from harness import free_port, start
+
+
+def check_usage_refresh(page, base):
+    page.route("**/p/agents/codex-limits", lambda route: route.fulfill(json={"resets": []}))
+    page.goto(f"{base}/")
+    page.wait_for_function("() => !!window.DashHub?.deck.value")
+    fixture = page.evaluate("""() => {
+      const { deck } = window.DashHub;
+      return { ...deck.value, profiles: [], pages: [{
+        id: "quotas", name: "Quotas", icon: "bot", cols: 4, rows: 2,
+        widgets: [{ id: "usage-test", type: "agents.usage", x: 0, y: 0, w: 4, h: 4 }],
+      }] };
+    }""")
+    assert page.request.put(f"{base}/api/admin/deck", data=fixture).ok
+    page.reload()
+    page.get_by_role("button", name="Open agent usage", exact=True).click()
+    with page.expect_response(f"{base}/api/do/usage-test") as sent:
+        page.get_by_role("button", name="Refresh usage", exact=True).click()
+    assert sent.value.ok and sent.value.json()["errors"] == []
+    assert sent.value.request.post_data_json == {"do": "agents.refresh_usage"}
+    expect(page.get_by_role("button", name="Refresh usage", exact=True)).to_be_enabled()
+    if screenshots := os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+        page.screenshot(path=str(Path(screenshots) / "agents-usage.png"), animations="disabled")
+    page.evaluate("window.DashHub.access.value = 'view'")
+    expect(page.get_by_role("button", name="Refresh usage", exact=True)).to_have_count(0)
+
+
+def check_casts(page, base):
+    """Each Cast screen starts and stops alone in Settings, and stays stopped."""
+    casts = [{"ip": "192.0.2.10", "name": "Kitchen", "show": ""}, {"ip": "192.0.2.11", "name": "Office", "show": ""}]
+    assert page.request.put(f"{base}/api/admin/settings", data={"casts": casts}).ok
+    paused = lambda: [bool(c.get("paused")) for c in page.request.get(f"{base}/api/admin/cast").json()["casts"]]
+
+    def settles(wanted):
+        for _ in range(50):
+            if paused() == wanted:
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError((paused(), wanted))
+
+    page.locator(".ed-settings").click()
+    modal = page.get_by_role("dialog")
+    modal.get_by_text("Devices", exact=True).first.click()
+    page.get_by_role("button", name="Stop casting to Kitchen", exact=True).click()
+    settles([True, False])
+    expect(page.locator(".screens-table tr:has(button[aria-label='Start casting to Kitchen'])")).to_contain_text("Stopped")
+    if os.environ.get("DASHHUB_TEST_SCREENSHOTS"):
+        page.screenshot(path=str(Path(os.environ["DASHHUB_TEST_SCREENSHOTS"]) / "casts.png"), animations="disabled")
+    page.get_by_role("button", name="Stop all casts", exact=True).click()
+    settles([True, True])
+    page.get_by_role("button", name="Start casting to Office", exact=True).click()
+    settles([True, False])
+    page.get_by_role("button", name="Start all casts", exact=True).click()
+    settles([False, False])
+    assert page.request.put(f"{base}/api/admin/settings", data={"casts": []}).ok
+    modal.get_by_role("button", name="Close", exact=True).click()
 
 
 def main():
