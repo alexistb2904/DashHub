@@ -3,7 +3,7 @@ import json
 
 from aiohttp import web
 
-from ..stream_deck import keyart, streamdeck
+from ..stream_deck import hardware, keyart, streamdeck
 from .base import _host
 
 routes = web.RouteTableDef()
@@ -40,7 +40,7 @@ async def about(req):
 
     decks = _decks(req)
     decks.nudge()
-    return web.json_response({"models": streamdeck.models(), "support": keyart.support(_host(req)), "status": decks.status(),
+    return web.json_response({"models": hardware.models(), "support": keyart.support(_host(req)), "status": decks.status(),
                               "presets": catalogue.deck_pages(catalogue.Context(_host(req)))}, headers=NO_STORE)
 
 

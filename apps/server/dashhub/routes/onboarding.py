@@ -9,7 +9,7 @@ from aiohttp import web
 from ..dashboard import deck, starters
 from ..platform import focus
 from ..core import i18n
-from ..stream_deck import streamdeck
+from ..stream_deck import hardware
 from ..platform.linux import deps as linuxdeps
 from ..platform.apps import app_icon
 from ..hosting.mirror import filled
@@ -138,7 +138,7 @@ async def setup_apps(req):
         _installed(req.app), _network_apps(), asyncio.to_thread(_steelseries_audio), _games(req.app),
     )
     running = await asyncio.to_thread(focus.running_names)
-    plugged = await asyncio.to_thread(lambda: bool(streamdeck.attached(streamdeck.Hid())))
+    plugged = await asyncio.to_thread(lambda: bool(hardware.attached(hardware.Hid())))
     detected = network_apps | ({"sonar"} if _sonar_detected(host, physical) else set()) | ({"streamdeck"} if plugged else set())
     detected |= {"github"} if shutil.which("git") else set()
     detected |= req.app.get("stores", set())

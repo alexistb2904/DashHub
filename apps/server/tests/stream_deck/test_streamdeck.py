@@ -18,7 +18,7 @@ from dashhub.core import i18n  # noqa: E402
 from dashhub.dashboard import catalogue, deck, starters  # noqa: E402
 from dashhub.extensions.host import PIN_TRIES, Host  # noqa: E402
 from dashhub.platform import windows  # noqa: E402
-from dashhub.stream_deck import keyart, keypanel, streamdeck  # noqa: E402
+from dashhub.stream_deck import hardware, keyart, keypanel, streamdeck  # noqa: E402
 
 keyart.pillow()
 assert len(keyart.icons()) > 150 and all(keyart.outline(d) for d in keyart.icons().values()), "every icon has a shape to fill"
@@ -51,8 +51,8 @@ try:
     raise AssertionError("a deck needs a page for the screens")
 except ValueError:
     pass
-assert {m["id"]: (m["cols"], m["rows"], m["px"]) for m in streamdeck.models()}["mk2"] == (5, 3, 72)
-assert {m["id"]: m["dials"] for m in streamdeck.models()} == {"mk2": 0, "mini": 0, "xl": 0, "plus": 4, "plusxl": 6, "neo": 0}
+assert {m["id"]: (m["cols"], m["rows"], m["px"]) for m in hardware.models()}["mk2"] == (5, 3, 72)
+assert {m["id"]: m["dials"] for m in hardware.models()} == {"mk2": 0, "mini": 0, "xl": 0, "plus": 4, "plusxl": 6, "neo": 0}
 PLUS = deck.clean({"pages": [{"id": "home", "widgets": []}, {"id": "p", "name": "Plus", "target": "streamdeck", "widgets": [
     {"id": "k", "type": "button", "x": 0, "y": 0, "w": 2, "h": 2, "label": "Mic", "actions": [{"do": "test.toggle"}]},
     {"id": "dv", "type": "slider", "x": 0, "y": 4, "w": 2, "h": 1, "control": "test.level", "direction": "h"},
@@ -554,12 +554,12 @@ asyncio.run(main())
 
 names, asked = {4: "", 8: "chrome.exe"}, []
 windows.load = SimpleNamespace(programs=lambda pids: asked.append(sorted(pids)) or [(pid, names[pid]) for pid in pids])
-streamdeck.sys, streamdeck.psutil = SimpleNamespace(platform="win32"), SimpleNamespace(pids=lambda: list(names))
-assert not streamdeck.elgato_running()
+hardware.sys, hardware.psutil = SimpleNamespace(platform="win32"), SimpleNamespace(pids=lambda: list(names))
+assert not hardware.elgato_running()
 names[12] = "streamdeck.exe"
-assert streamdeck.elgato_running() and streamdeck.elgato_running() and asked == [[4, 8], [12], [12]], asked
+assert hardware.elgato_running() and hardware.elgato_running() and asked == [[4, 8], [12], [12]], asked
 names[12] = "notepad.exe"
-assert not streamdeck.elgato_running(), "its number went to another program"
-names[8], streamdeck.LIST_EVERY = "streamdeck.exe", 0
-assert streamdeck.elgato_running(), "a program that took a known number is found on the next full list"
+assert not hardware.elgato_running(), "its number went to another program"
+names[8], hardware.LIST_EVERY = "streamdeck.exe", 0
+assert hardware.elgato_running(), "a program that took a known number is found on the next full list"
 print("streamdeck ok")
