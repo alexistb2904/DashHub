@@ -62,8 +62,8 @@ export default function Publishing() {
 			<h2 id="write">{t("publishing.1_write_the_plugin")}</h2>
 			<p>
 				{rich("publishing.start_from_the_template_in_the", [
-					<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/docs/PLUGINS.md" />,
-					<a key={1} href="https://github.com/alexistb2904/DashHub/blob/main/docs/PLUGIN_API.md" />,
+					<a key={0} href="https://github.com/alexistb2904/DashHub/blob/main/docs/extensions/overview.md" />,
+					<a key={1} href="https://github.com/alexistb2904/DashHub/blob/main/docs/reference/plugin-class.md" />,
 					<code key={2} />,
 				])}
 			</p>

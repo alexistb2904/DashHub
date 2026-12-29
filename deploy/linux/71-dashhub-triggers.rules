@@ -1,5 +1,5 @@
 # DashHub, optional: lets the user at the seat read keyboards and mice, for the automation triggers
 # "A shortcut is pressed" and "A mouse button is clicked" (works on Wayland and X11).
-# Every program that user runs can then read them too, so it is kept out of 70-dashhub.rules. See docs/LINUX.md.
+# Every program that user runs can then read them too, so it is kept out of 70-dashhub.rules. See docs/getting-started/linux.md.
 KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_KEY}=="1", TAG+="uaccess"
 KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"

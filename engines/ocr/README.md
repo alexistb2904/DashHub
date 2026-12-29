@@ -27,18 +27,8 @@ not only the build directory.
 
 ## Release signing
 
-Generate a distinct private key **outside the repository**, for example:
-
-```sh
-umask 077
-openssl genpkey -algorithm ED25519 -out /secure/location/dashhub-ocr.pem
-openssl pkey -in /secure/location/dashhub-ocr.pem -pubout -outform DER |
-  tail -c 32 | openssl base64 -A
-```
-
-Store the PEM as the GitHub Actions secret `DASHHUB_OCR_SIGNING_PRIVATE_KEY`.
-Store the raw public key command output as the GitHub Actions repository
-variable `DASHHUB_OCR_PUBLIC_KEY`. Never commit the private key. The public key,
+[OCR pack](../../docs/development/ocr-pack.md#release-setup) says how to make the signing key, and which
+variable and secret hold it. The public key,
 release repository (`DASHHUB_RELEASES_REPO` if configured), and Tauri version
 are embedded into the base server build. If the public-key variable is unset,
 the base app still builds but no OCR pack is published or offered for download.

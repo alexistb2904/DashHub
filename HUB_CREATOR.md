@@ -87,7 +87,7 @@ Leave it out where it brings nothing. A button the user presses without looking 
 - At most 30 pages and 400 widgets in one file.
 - Ids can be any short text. Import gives every page, widget and sequence a new id, so only `flow.call` → sequence ids need to match inside the file.
 - `flow.page` with a page id and `flow.profile_on` with a profile id won't survive import. Use `"page": "next"` or `"page": "prev"`.
-- A profile file can't hold automations: import ignores them. Describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**.
+- A profile file can hold automations, in an `automations` list next to `sequences`. [Automations](https://github.com/alexistb2904/DashHub/blob/main/docs/reference/automations.md) describes their format. If you can't read that page, describe the ones you suggest (the trigger, the condition, the actions), and the user builds them in **Editor → Automations and APIs**. Imported automations stay off until the user turns them on.
 
 ### 4. The grid
 
@@ -448,7 +448,7 @@ A button runs a list of actions: `{ "do": "<extension>.<action>", ...fields }`.
 - **WLED:** `wled.color` (`light`, `color`, `plain`, `segment`), `wled.cycle` (`light`, `step` (next, previous, random)), `wled.effect` (`light`, `effect`, `segment`), `wled.nightlight` (`light`, `minutes`, `mode` (toggle, on, off)), `wled.palette` (`light`, `palette`, `segment`), `wled.power` (`light`, `mode` (toggle, on, off)), `wled.preset` (`light`, `preset`), `wled.segment` (`light`, `segment`, `mode` (toggle, on, off)), `wled.set_brightness` (`light`, `percent`, `change` (set, up, down), `segment`), `wled.sync` (`light`, `mode` (toggle, on, off)), `wled.tune` (`light`, `speed`, `intensity`, `segment`), `wled.white` (`light`, `kelvin`, `segment`)
 - **YouTube Live:** `youtube.chat` (`text`), `youtube.title` (`title`)
 
-**API requests** replaced the old `http.request` and `http.get_json` actions. Put the request in the file under `apis` and run it with `api.run`. See [docs/LOGIC.md](https://github.com/alexistb2904/DashHub/blob/main/docs/LOGIC.md#api-requests).
+**API requests** replaced the old `http.request` and `http.get_json` actions. Put the request in the file under `apis` and run it with `api.run`. See [API requests](https://github.com/alexistb2904/DashHub/blob/main/docs/reference/api-requests.md).
 
 **Controls** for a slider's `control` field, with the extra fields they need on the slider: `windows.app_level` (`target`, `app`, `apps`), `windows.volume`, `youtubemusic.volume`, `applemusic.volume`, `brightness.level` (`display`), `deezer.volume`, `discord.input`, `discord.output`, `elgato.brightness` (`light`), `googlehome.volume` (`device`), `homeassistant.brightness` (`light`), `homeassistant.level` (`entity`), `hue.brightness` (`light`), `lights.brightness` (`light`), `midi.level` (`device`, `number`, `channel`), `midi.pitch` (`device`, `channel`), `mqtt.level` (`device`), `mqtt.topic_level` (`topic`, `min`, `max`, `payload`, `state`, `retain`), `obs.volume` (`input`), `osc.level` (`target`, `address`, `low`, `high`, `whole`), `remotes.volume` (`device`), `sonar.volume` (`channel`, `mix`), `sonos.volume` (`room`), `spotify.volume`, `streamlabs.volume` (`input`), `voicemeeter.volume` (`channel`), `wled.brightness` (`light`), `wled.intensity` (`light`), `wled.speed` (`light`). A button takes one too, as `"holdSlider": { "control": "discord.input", "direction": "h" }`: hold the key, then drag to set the level.
 
@@ -496,7 +496,7 @@ A sequence is a named action list several buttons can call:
 "sequences": [{ "id": "golive", "name": "Go live", "actions": [{ "do": "obs.scene", "scene": "Starting" }, { "do": "flow.delay", "ms": 5000 }, { "do": "obs.stream", "mode": "start" }] }]
 ```
 
-A button calls it with `{ "do": "flow.call", "sequence": "golive" }`. The full rules for branches, gestures and variables are in [docs/LOGIC.md](https://github.com/alexistb2904/DashHub/blob/main/docs/LOGIC.md).
+A button calls it with `{ "do": "flow.call", "sequence": "golive" }`. The full rules for branches, gestures and variables are in [Buttons, gestures and states](https://github.com/alexistb2904/DashHub/blob/main/docs/reference/deck-format.md).
 
 ### 8. Icons
 

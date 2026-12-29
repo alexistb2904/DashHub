@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $setup = Get-ChildItem (Join-Path $repo "apps\desktop\src-tauri\target\release\bundle\nsis") -Filter "DashHub_*_x64-setup.exe" |
     Sort-Object LastWriteTime | Select-Object -Last 1
-if (-not $setup) { throw "Installer not found. Build the app first (see docs\BUILD.md)." }
+if (-not $setup) { throw "Installer not found. Build the app first (see docs\development\building-desktop.md)." }
 $data = Join-Path $env:APPDATA "com.dashhub.desktop"
 $dev = Join-Path $repo "data"
 

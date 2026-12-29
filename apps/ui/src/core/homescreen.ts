@@ -2,7 +2,7 @@ import { effect } from "@preact/signals";
 import { lang, locale, t } from "./i18n";
 
 // What a phone or tablet needs once the Hub is added to its home screen. Over http://<PC address> the browser treats the page
-// as insecure: no service worker and no wake lock there, only the manifest and the Apple meta tags of index.html (see docs/SCREENS.md).
+// as insecure: no service worker and no wake lock there, only the manifest and the Apple meta tags of index.html (see docs/screens/browser.md).
 
 const PINNED = ["profile", "pages"];
 // An installed app, or a phone or tablet in its browser. A tab on the PC itself must not keep the monitor on.

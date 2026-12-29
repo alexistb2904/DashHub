@@ -34,7 +34,7 @@ dashhub_install() {
   caution() { printf '    %s!   %s%s\n' "$c_warn" "$1" "$c_off"; }
   die() {
     printf '\n%s%s stopped: %s%s\n' "$c_err" "$([ "$uninstall" = 1 ] && echo Uninstall || echo Install)" "$1" "$c_off" >&2
-    printf '%sHelp: https://github.com/%s/blob/main/docs/SETUP.md  -  issues: https://github.com/%s/issues%s\n' \
+    printf '%sHelp: https://github.com/%s/blob/main/docs/getting-started/install.md  -  issues: https://github.com/%s/issues%s\n' \
       "$c_err" "$repo" "$repo" "$c_off" >&2
     exit 1
   }
@@ -378,7 +378,7 @@ EOF
     download_text "https://raw.githubusercontent.com/$repo/v$ver/$1" 2>/dev/null || download_text "https://raw.githubusercontent.com/$repo/v$ver/$2" 2>/dev/null
   }
 
-  offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/LINUX.md)
+  offer_udev() { # the AppImage cannot install the rule the .deb and .rpm ship (see docs/getting-started/linux.md)
     local d rule="$tmp/70-dashhub.rules"
     for d in /etc/udev/rules.d /usr/lib/udev/rules.d /lib/udev/rules.d; do
       if [ -f "$d/70-dashhub.rules" ]; then ok "udev rule already installed ($d/70-dashhub.rules)"; return 0; fi
@@ -388,7 +388,7 @@ EOF
     info 'DashHub presses keys and moves the mouse through /dev/uinput, and reads SteelSeries headsets over hidraw.'
     info 'A udev rule gives these two devices to the user at the computer, as Steam'"'"'s rules do for controllers.'
     if ! download_source deploy/linux/70-dashhub.rules packaging/linux/70-dashhub.rules >"$rule" || ! grep -q 'uinput' "$rule"; then
-      caution 'The rule could not be downloaded. See docs/LINUX.md, "One-time step for the AppImage".'
+      caution 'The rule could not be downloaded. See docs/getting-started/linux.md, "One-time step for the AppImage".'
       return 0
     fi
     grep -v '^#' "$rule" | sed '/^$/d' | while IFS= read -r line; do info "  $line"; done
@@ -402,7 +402,7 @@ EOF
         caution 'The udev rule could not be installed.'
       fi
     else
-      info 'Skipped. If the Keyboard and Mouse actions do not work later, see docs/LINUX.md.'
+      info 'Skipped. If the Keyboard and Mouse actions do not work later, see docs/getting-started/linux.md.'
     fi
   }
 
@@ -565,7 +565,7 @@ EOF
     step 'Checking this computer'
     case "$(uname -m)" in
       x86_64|amd64) arch=x64 ;;
-      aarch64|arm64) die "DashHub has no Linux build for ARM (aarch64) yet; only x86_64 is released. See https://github.com/$repo/blob/main/docs/BUILD.md to build it yourself." ;;
+      aarch64|arm64) die "DashHub has no Linux build for ARM (aarch64) yet; only x86_64 is released. See https://github.com/$repo/blob/main/docs/development/building-desktop.md to build it yourself." ;;
       *) die "DashHub has no Linux build for this processor ($(uname -m)); only x86_64 is released." ;;
     esac
     if [ -f /etc/alpine-release ] || case "$(ldd --version 2>&1 || true)" in *musl*) true ;; *) false ;; esac; then
@@ -575,7 +575,7 @@ EOF
     # the release is built on Ubuntu 22.04 (.github/workflows/release.yml)
     glibc="$(getconf GNU_LIBC_VERSION 2>/dev/null | sed -n 's/^glibc //p')" || glibc=""
     if [ -n "$glibc" ] && version_lt "$glibc" 2.35; then
-      die "DashHub needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, openSUSE Leap 15.6, RHEL 10 or newer), and this system has $glibc. Update it, or run the DashHub server with Docker: https://github.com/$repo/blob/main/docs/SERVER.md"
+      die "DashHub needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36, openSUSE Leap 15.6, RHEL 10 or newer), and this system has $glibc. Update it, or run the DashHub server with Docker: https://github.com/$repo/blob/main/docs/server/quick-start.md"
     fi
     if [ -e /etc/NIXOS ]; then die "NixOS does not run other distributions' programs as they are. Download the AppImage from https://github.com/$repo/releases and start it with appimage-run."; fi
     pm="$(linux_pm)"

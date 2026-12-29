@@ -7,56 +7,95 @@ Thanks for helping. Bug reports, translations, docs, extensions and code are all
 - **Bugs and ideas** go in [Issues](https://github.com/alexistb2904/DashHub/issues/new/choose). Search first, someone may have asked already.
 - **Security problems** never go in a public issue. Follow [SECURITY.md](SECURITY.md).
 - **A large change** (a new screen, a new extension in this repository, a change to the plugin API) starts with an issue, so we can agree on the approach before you spend time on it.
-- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://dashhub.alexistb.com/): [docs/PLUGINS.md](docs/PLUGINS.md) explains how.
+- **An extension of your own** doesn't need to live here. Publish it from your own repository and list it on the [marketplace](https://dashhub.alexistb.com/): [How extensions work](docs/extensions/overview.md) explains how.
 
 ## The repository
 
-| Folder       | What it holds                                                                                                     |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `server/`    | The Python server: web server, action engine, extension loader, casting, translations                             |
-| `plugins/`   | One built-in extension per folder. `_template/` is a starting point, `_shared/` holds code several extensions use |
-| `web/`       | The Hub, the editor and the setup assistant (Preact, Vite, TypeScript)                                            |
-| `desktop/`   | The desktop app (Tauri 2, Rust): window, tray icon, updates                                                       |
-| `companion/` | The Android app (Kotlin)                                                                                          |
-| `market/`    | The website and the marketplace                                                                                   |
-| `packaging/` | The server bundle, the installers and the test runner                                                             |
-| `docs/`      | The guides linked from the README                                                                                 |
+| Folder | What it holds |
+| --- | --- |
+| `apps/server/` | The Python server: web server, actions, extension loader, casting, translations |
+| `apps/ui/` | The Hub, the editor and the setup assistant (Preact, Vite, TypeScript) |
+| `apps/desktop/` | The desktop app (Tauri 2, Rust) |
+| `apps/android/`, `apps/android-legacy/` | The Android app (Kotlin), and the one for very old tablets |
+| `apps/website/` | The website and the marketplace |
+| `plugins/` | One built-in extension per folder |
+| `engines/` | The screen recorder and the text recognition, run beside the server |
+| `tools/`, `deploy/` | Scripts to build and check, and the files to host and package DashHub |
+| `examples/`, `docs/` | Small working examples, and the documentation |
+
+[Architecture](docs/development/architecture.md) goes further: the packages of the server, the folders of the interface, and how the programs talk to each other.
 
 ## Run it from source
 
-You need Python 3.11, Node.js with pnpm 10, and Rust only if you work on the desktop app. [docs/BUILD.md](docs/BUILD.md) has the details.
+You need Python 3.11 and Node.js with pnpm 10, plus Rust if you work on the desktop app.
 
 ```sh
-python -m venv apps/server/.venv
-apps/server/.venv/bin/python -m pip install -r apps/server/requirements.txt   # apps/server\.venv\Scripts\python on Windows
-pnpm --dir web install
-pnpm --dir web build
-cd server && .venv/bin/python -m dashhub
+./start.sh        # .\start.ps1 on Windows
 ```
 
-The server keeps its data in `data/` at the root of the repository. Open `http://127.0.0.1:<port>/app`, the port is in `data/settings.json`. For the web app with live reload, run `pnpm --dir web dev` while the server runs.
+It installs what is missing, then starts the server and the web app with live reload: the Hub at `http://localhost:5173/`, the editor at `http://localhost:5173/edit.html`. Your data goes in `data/` at the root of the repository, which Git ignores. [Run from source](docs/development/running-from-source.md) has the separate steps.
 
-For the Android app, open `companion/` in Android Studio, or run `./gradlew :app:assembleDebug` in it with JDK 17 or 21.
+For the Android app, open `apps/android/` in Android Studio, or run `./gradlew :app:assembleDebug` in it with JDK 17 or 21.
 
 ## Checks
 
-Run the checks for what you touched before you open a pull request. CI runs them on Windows, macOS and Linux.
+Run the checks for what you touched before you open a pull request. CI runs them on Windows, macOS and Linux. Python here is the one of `apps/server/.venv`.
 
-| Area                  | Command                                                                    |
-| --------------------- | -------------------------------------------------------------------------- |
-| Server and extensions | `python tools/checks/test_all.py`, or a single `python apps/server/tests/<area>/test_<name>.py` |
-| Web app               | `pnpm --dir web check`                                                     |
-| Website               | `pnpm --dir market test` and `pnpm --dir market typecheck`                 |
-| Android app           | `./gradlew :app:testDebugUnitTest` in `companion/`                         |
+| Area | Command |
+| --- | --- |
+| Server and extensions | `python tools/checks/test_all.py`, or with the files to run after it |
+| Interface | `pnpm --dir apps/ui check` and `node --test "apps/ui/tests/unit/*.test.mjs"` |
+| Interface in a browser | `pnpm --dir apps/ui build`, then `python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py` (needs `playwright`) |
+| Translations | `python apps/server/tests/i18n/test_i18n.py` |
+| Documentation | `python tools/checks/test_docs.py` |
+| Website | `pnpm --dir apps/website test` and `pnpm --dir apps/website typecheck` |
+| Android app | `./gradlew :app:testDebugUnitTest` in `apps/android/` |
 
-New logic comes with a test. A server test is a plain Python script with asserts, next to the others in `server/`.
+New logic comes with a test. Put it here:
+
+| What you test | Where |
+| --- | --- |
+| The server | `apps/server/tests/<area>/test_<name>.py`, in the area named after the part you test |
+| An extension | `plugins/<folder>/test_<name>.py` |
+| A function of the interface | `apps/ui/tests/unit/<name>.test.mjs` |
+| The Hub or the editor in a browser | `apps/ui/tests/browser/` |
+| The website | `apps/website/tests/<name>.test.ts` |
+
+A Python test is a plain script with asserts. It never calls a real service or a real device.
+
+## Add something
+
+**An extension in this repository**
+
+1. Copy `plugins/_template/` to `plugins/<id>/`, and replace `template` with your id everywhere. [Your first extension](docs/extensions/first-extension.md) explains each part.
+2. Write its texts in the 16 languages, in `locales/`, and a `test_<id>.py`.
+3. Add its page in `docs/integrations/` and its entry in `apps/website/server/extensions/builtin.json`, which the marketplace reads.
+
+**A core widget**, one that comes with the interface: follow the list of files in [Built-in widget](docs/ai/builtin-widget.md). If the widget needs data or actions of its own, write an extension instead.
+
+**A page of the documentation**
+
+1. Create a file with a short name in lowercase and hyphens, in the folder of its readers: `getting-started`, `screens`, `using`, `integrations`, `server`, `extensions`, `reference` or `development`.
+2. Start it with this, then write the same title as the only `#` heading:
+
+   ```md
+   ---
+   title: Nest Hub and Google Cast displays
+   description: One sentence of less than 160 characters.
+   order: 20
+   ---
+   ```
+
+   `order` places the page in its folder and is used once per folder.
+3. Add its line to [docs/README.md](docs/README.md), the only index.
+4. Link to other pages with relative paths, and to code with its GitHub address. `python tools/checks/test_docs.py` checks all of this.
 
 ## Conventions
 
-- **Code.** Keep the change small and follow the code around it. No comments or docstrings, except a line that explains a reason the code can't show.
+- **Code.** Keep the change small and follow the code around it. A comment says why, when the code can't show it. It never repeats what the code does. Names are in English.
 - **Text people read** (the interface, the docs, the site) is plain and short. Say what to do: "Enter a city to turn on the weather", not "No city".
 - **Settings with known values** are a select that also accepts a custom value, never a bare text field.
-- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
+- **Translations.** English is the source. A new string goes in every language: `apps/ui/src/i18n/<lang>/`, `apps/server/dashhub/locales/`, `apps/android/app/src/main/res/values-<lang>/` and each extension's `locales/`. `python tools/translations.py status` shows what is missing. Native speakers can fix existing translations at any time, that kind of pull request is very welcome.
 - **The plugin API.** A breaking change is logged in [docs/plugin-api-breaks.json](docs/plugin-api-breaks.json), and `plugins/_template/dashhub.json` stays current.
 - **Privacy.** Data leaves the PC only when a feature needs it, and the setting's help text says so. Secrets go in `secret` fields, never in code or logs.
 

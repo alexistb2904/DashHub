@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Volume en dempen voor elk kanaal van je Arctis-headset, batterij en ChatMix. Gaat via Arctis Sound Manager als dat is geïnstalleerd, anders rechtstreeks naar de headset.",
   "sonar.no_steelseries_headset_found": "Geen SteelSeries-headset gevonden. Sluit hem aan of start Arctis Sound Manager.",
-  "sonar.no_access_to_the_headset_install": "Geen toegang tot de headset voor batterij en ChatMix: installeer de udev-regel van DashHub (zie docs/LINUX.md).",
+  "sonar.no_access_to_the_headset_install": "Geen toegang tot de headset voor batterij en ChatMix: installeer de udev-regel van DashHub (zie docs/getting-started/linux.md).",
   "sonar.this_channel_isnt_available": "Dit kanaal bestaat niet op deze pc. De kanalen Game, Chat, Media en Aux komen van Arctis Sound Manager.",
   "sonar.change_a_headset_setting": "Headsetinstelling wijzigen",
   "sonar.setting": "Instelling",

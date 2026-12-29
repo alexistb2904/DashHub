@@ -454,7 +454,7 @@ try {
 } catch {
     Write-Host ''
     Write-Host "$(if ($Uninstall) { 'Uninstall' } else { 'Install' }) stopped: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Help: https://github.com/$(if ($env:DASHHUB_REPO) { $env:DASHHUB_REPO } else { 'alexistb2904/DashHub' })/blob/main/docs/SETUP.md" -ForegroundColor Red
+    Write-Host "Help: https://github.com/$(if ($env:DASHHUB_REPO) { $env:DASHHUB_REPO } else { 'alexistb2904/DashHub' })/blob/main/docs/getting-started/install.md" -ForegroundColor Red
     # unattended runs must fail visibly; in a console window, an error must not close it
     $unattended = $Yes
     try { if (-not [Environment]::UserInteractive -or [Console]::IsInputRedirected) { $unattended = $true } } catch { $unattended = $true }

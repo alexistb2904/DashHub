@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Arctis kulaklığının her kanalı için ses düzeyi ve sessize alma, pil ve ChatMix. Yüklüyse Arctis Sound Manager üzerinden, değilse doğrudan kulaklığa gider.",
   "sonar.no_steelseries_headset_found": "SteelSeries kulaklık bulunamadı. Tak veya Arctis Sound Manager'ı başlat.",
-  "sonar.no_access_to_the_headset_install": "Pil ve ChatMix için kulaklığa erişim yok: DashHub'ın udev kuralını yükle (bkz. docs/LINUX.md).",
+  "sonar.no_access_to_the_headset_install": "Pil ve ChatMix için kulaklığa erişim yok: DashHub'ın udev kuralını yükle (bkz. docs/getting-started/linux.md).",
   "sonar.this_channel_isnt_available": "Bu kanal bu PC'de yok. Game, Chat, Media ve Aux kanalları Arctis Sound Manager'dan gelir.",
   "sonar.change_a_headset_setting": "Kulaklık ayarını değiştir",
   "sonar.setting": "Ayar",

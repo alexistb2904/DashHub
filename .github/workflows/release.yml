@@ -1,5 +1,5 @@
 # Builds the DashHub installers for Windows, macOS and Linux and attaches them to a draft GitHub release,
-# along with the latest.json the app reads to update itself (see docs/BUILD.md, Updates).
+# along with the latest.json the app reads to update itself (see docs/development/releasing-desktop.md, Updates).
 # The updater job also builds DashHub-Companion.apk, signed with the DASHHUB_ANDROID_KEYSTORE_BASE64 and
 # DASHHUB_ANDROID_KEYSTORE_PASSWORD secrets: the download page and the PC's ADB install both fetch it from the release.
 # Runs on a version tag (v0.1.0 for example) or by hand from the Actions tab, and only builds once test.yml passes.

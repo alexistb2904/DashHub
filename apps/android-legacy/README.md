@@ -2,7 +2,7 @@
 
 A tablet with Android 2.3 to 4.4 can't run the Companion app, and its browser can't run the dashboard. This small app shows the dashboard there anyway: DashHub draws the page in a hidden Chrome or Edge on the PC and sends the pictures to the tablet, which sends its touches back.
 
-It is off by default. To use it, see [Android 2.3 to 4.4](../docs/ANDROID.md#android-23-to-44).
+It is off by default. To use it, see [Android 2.3 to 4.4](../../docs/screens/old-android.md).
 
 ## How it works
 

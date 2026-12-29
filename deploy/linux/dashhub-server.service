@@ -1,8 +1,8 @@
 # DashHub Server as a systemd service, from a checkout or an extracted release, without Docker.
-# Install: see docs/SERVER.md, "Without Docker".
+# Install: see docs/server/without-docker.md.
 [Unit]
 Description=DashHub Server
-Documentation=https://github.com/alexistb2904/DashHub/blob/main/docs/SERVER.md
+Documentation=https://github.com/alexistb2904/DashHub/blob/main/docs/server/overview.md
 Wants=network-online.target
 After=network-online.target
 

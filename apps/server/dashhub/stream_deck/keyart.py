@@ -1162,7 +1162,7 @@ def soon(seconds):
     SOON = at if SOON is None else min(SOON, at)
 
 
-# ---- For the extensions that draw their own keys (see docs/PLUGINS.md, "Stream Deck keys") ----
+# ---- For the extensions that draw their own keys (see docs/extensions/stream-deck-keys.md) ----
 
 big, say, away, member, part, number, span = _big, _say, _away, _member, _part, _number, _span
 
