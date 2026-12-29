@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Nowe przypomnienie",
   "reminders.what_to_remember": "O czym ci przypomnieć?",
   "reminders.remind_me": "Przypomnij mi",
-  "reminders.item_label": "{text}, {when}. Dotknij, gdy zrobisz, przytrzymaj, aby odłożyć."
+  "reminders.item_label": "{text}, {when}. Dotknij, gdy zrobisz, przytrzymaj, aby odłożyć.",
+  "reminders.apple_lists": "Listy z Przypomnień Apple",
+  "reminders.apple_lists_help": "Wybrane listy pojawiają się obok innych przypomnień. Gdy dotkniesz jednego z nich, będzie zrobione także na iPhonie. macOS tylko raz pyta o zgodę.",
+  "reminders.apple_denied": "macOS nie pozwala DashHub czytać przypomnień. Zezwól na to w Ustawieniach systemowych, Prywatność i ochrona, Przypomnienia.",
+  "reminders.apple_silent": "Przypomnienia Apple nie odpowiedziały. DashHub spróbuje ponownie.",
+  "reminders.today": "Dzisiaj",
+  "reminders.apple_label": "{text}, {when}. Dotknij, gdy zrobisz."
 }

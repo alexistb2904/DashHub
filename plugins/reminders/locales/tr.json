@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Yeni hatırlatıcı",
   "reminders.what_to_remember": "Sana neyi hatırlatayım?",
   "reminders.remind_me": "Hatırlat",
-  "reminders.item_label": "{text}, {when}. Tamamlandığında dokun, ertelemek için basılı tut."
+  "reminders.item_label": "{text}, {when}. Tamamlandığında dokun, ertelemek için basılı tut.",
+  "reminders.apple_lists": "Apple Anımsatıcılar listeleri",
+  "reminders.apple_lists_help": "Seçtiğin listeler diğer anımsatıcılarınla birlikte görünür. Birine dokunduğunda iPhone'unda da tamamlanır. macOS bir kez izin ister.",
+  "reminders.apple_denied": "macOS, DashHub'ın anımsatıcılarını okumasına izin vermiyor. Sistem Ayarları, Gizlilik ve Güvenlik, Anımsatıcılar bölümünde izin ver.",
+  "reminders.apple_silent": "Apple Anımsatıcılar yanıt vermedi. DashHub yeniden deneyecek.",
+  "reminders.today": "Bugün",
+  "reminders.apple_label": "{text}, {when}. Tamamlandığında dokun."
 }

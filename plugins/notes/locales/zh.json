@@ -33,5 +33,16 @@
   "notes.add_hint": "点按 + 添加一项。",
   "notes.item_done": "{text}，已完成",
   "notes.item_open": "{text}，待办",
-  "notes.turn_it_on": "在“扩展”中开启“笔记”。"
+  "notes.turn_it_on": "在“扩展”中开启“笔记”。",
+  "notes.show_apple": "Apple“备忘录”中的一条备忘录",
+  "notes.apple_note": "Apple 备忘录",
+  "notes.apple_note_help": "只显示文字，Mac 上的“备忘录”App 打开时每分钟更新一次。已锁定的备忘录不会列出。",
+  "notes.apple_denied": "macOS 不允许 DashHub 读取“备忘录”。请在“系统设置”的“隐私与安全性”的“自动化”中允许。",
+  "notes.apple_silent": "“备忘录”App 没有响应。",
+  "notes.apple_pick": "请在编辑器中选择一条备忘录。",
+  "notes.apple_gone": "这条备忘录已不在“备忘录”中。",
+  "notes.apple_hidden": "仅查看的屏幕不会显示 Apple 备忘录。",
+  "notes.apple_empty": "这条备忘录没有文字。",
+  "notes.apple_waiting": "正在读取备忘录…",
+  "notes.read_the_note": "{name}。点按阅读全文。"
 }

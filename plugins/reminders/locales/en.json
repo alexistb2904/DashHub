@@ -55,5 +55,11 @@
   "reminders.new_reminder": "New reminder",
   "reminders.what_to_remember": "What should I remind you of?",
   "reminders.remind_me": "Remind me",
-  "reminders.item_label": "{text}, {when}. Tap when done, hold to snooze."
+  "reminders.item_label": "{text}, {when}. Tap when done, hold to snooze.",
+  "reminders.apple_lists": "Lists from Apple Reminders",
+  "reminders.apple_lists_help": "The lists you pick show up with your other reminders. When you tap one of theirs, it's marked done on your iPhone too. macOS asks you to allow it once.",
+  "reminders.apple_denied": "macOS doesn't let DashHub read your reminders. Allow it in System Settings, Privacy & Security, Reminders.",
+  "reminders.apple_silent": "Apple Reminders didn't answer. DashHub will try again.",
+  "reminders.today": "Today",
+  "reminders.apple_label": "{text}, {when}. Tap when done."
 }

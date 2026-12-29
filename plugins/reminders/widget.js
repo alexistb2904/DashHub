@@ -9,6 +9,12 @@ const clock = (ts, offset) => shifted(ts, offset).toLocaleTimeString(locale(), {
 const nine = () => new Date(Date.UTC(2000, 0, 1, 9)).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 function when(i, s) {
+  if (i.when === null) return i.list;
+  if (i.all_day) {
+    const day = shifted(i.when, i.offset).toISOString().slice(0, 10);
+    if (day === s.today) return t("reminders.today");
+    return shifted(i.when, i.offset).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  }
   const time = clock(i.when, i.offset);
   if (i.done) return t("reminders.done");
   if (i.overdue) return t("reminders.overdue_at", { time });
@@ -79,11 +85,12 @@ function List({ w }) {
             const sent = run(w, "reminders.done", { id: i.id });
             if (i.repeat === "none") guess(["reminders", "items", all.indexOf(i), "done"], true, sent);
           };
-          const label = t("reminders.item_label", { text: i.text, when: when(i, s) });
+          const apple = i.id.startsWith("apple:");
+          const label = t(apple ? "reminders.apple_label" : "reminders.item_label", { text: i.text, when: when(i, s) });
           return html`
             <li key=${i.id}>
               <${Key} class=${`rm-item${i.overdue ? " rm-late" : ""}${i.done ? " rm-done" : ""}`} label=${label} active=${i.overdue}
-                onPress=${done} onHold=${() => !editing.value && !i.done && run(w, "reminders.snooze", { id: i.id, minutes: w.snooze || s.snooze || 10 })}>
+                onPress=${done} onHold=${apple ? undefined : () => !editing.value && !i.done && run(w, "reminders.snooze", { id: i.id, minutes: w.snooze || s.snooze || 10 })}>
                 <span class="rm-tick">${i.done && html`<${Icon} name="check" size=${16} />`}</span>
                 <span class="rm-text" data-fit="0.8">${i.text}</span>
                 <span class="rm-when">${i.repeat !== "none" && html`<${Icon} name="repeat" size=${13} />`}${when(i, s)}</span>

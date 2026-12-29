@@ -33,5 +33,16 @@
   "notes.add_hint": "Dotknij +, aby dodać pozycję.",
   "notes.item_done": "{text}, zrobione",
   "notes.item_open": "{text}, do zrobienia",
-  "notes.turn_it_on": "Włącz Notatki w Rozszerzeniach."
+  "notes.turn_it_on": "Włącz Notatki w Rozszerzeniach.",
+  "notes.show_apple": "Notatka z Notatek Apple",
+  "notes.apple_note": "Notatka Apple",
+  "notes.apple_note_help": "Widać tylko tekst, odświeżany co minutę, gdy aplikacja Notatki jest otwarta na Macu. Zablokowanych notatek nie ma na liście.",
+  "notes.apple_denied": "macOS nie pozwala DashHub czytać Notatek. Zezwól na to w Ustawieniach systemowych, Prywatność i ochrona, Automatyzacja.",
+  "notes.apple_silent": "Aplikacja Notatki nie odpowiedziała.",
+  "notes.apple_pick": "Wybierz notatkę w edytorze.",
+  "notes.apple_gone": "Tej notatki nie ma już w Notatkach.",
+  "notes.apple_hidden": "Ekrany tylko do podglądu nie pokazują notatek Apple.",
+  "notes.apple_empty": "Ta notatka nie zawiera tekstu.",
+  "notes.apple_waiting": "Wczytywanie notatki…",
+  "notes.read_the_note": "{name}. Dotknij, aby przeczytać całość."
 }

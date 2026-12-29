@@ -75,6 +75,7 @@ The website and its store have their own [privacy policy](https://dashhub.alexis
 | Network, for the speed test | Cloudflare | Test data |
 | Docker, for image updates | The registry of each image, such as Docker Hub or GitHub | The name of the image, asked by Docker itself twice a day. Turn off **Look for image updates** to stop it |
 | Google Calendar, iCloud, Notion or a CalDAV server | That service, only if you connect an account | A read of the calendars or databases you ticked, with the sign-in you gave. A copy of the events stays on your PC |
+| Calendars, reminders and notes of a Mac | None | DashHub reads the calendars, lists and notes you picked in Apple's own apps, on the Mac. A copy of the events and notes stays there. A reminder you mark done is saved in Apple Reminders |
 | Mail, calendar links, RSS, websites and API requests | The addresses you enter | What that server needs, including the sign-in you typed |
 | Home Assistant, Jellyfin, Plex, Kodi, Docker, Proxmox, Grafana, your MQTT broker and other services you host | The address you enter | Your commands and the sign-in you typed. If you turn on **Show this PC in Home Assistant**, the sensors you pick go to your own MQTT broker |
 

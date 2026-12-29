@@ -33,5 +33,16 @@
   "notes.add_hint": "Tippe auf +, um einen Eintrag hinzuzufügen.",
   "notes.item_done": "{text}, erledigt",
   "notes.item_open": "{text}, offen",
-  "notes.turn_it_on": "Aktiviere „Notizen“ unter „Erweiterungen“."
+  "notes.turn_it_on": "Aktiviere „Notizen“ unter „Erweiterungen“.",
+  "notes.show_apple": "Eine Notiz aus Apple Notizen",
+  "notes.apple_note": "Apple-Notiz",
+  "notes.apple_note_help": "Nur der Text wird angezeigt und jede Minute aktualisiert, solange die App „Notizen“ auf dem Mac geöffnet ist. Gesperrte Notizen fehlen in der Liste.",
+  "notes.apple_denied": "macOS lässt DashHub die Notizen nicht lesen. Erlaube es in den Systemeinstellungen, Datenschutz & Sicherheit, Automation.",
+  "notes.apple_silent": "Die App „Notizen“ hat nicht geantwortet.",
+  "notes.apple_pick": "Wähle im Editor eine Notiz.",
+  "notes.apple_gone": "Diese Notiz ist nicht mehr in „Notizen“.",
+  "notes.apple_hidden": "Reine Anzeigebildschirme zeigen keine Apple-Notizen.",
+  "notes.apple_empty": "Diese Notiz enthält keinen Text.",
+  "notes.apple_waiting": "Notiz wird gelesen…",
+  "notes.read_the_note": "{name}. Tippen, um alles zu lesen."
 }

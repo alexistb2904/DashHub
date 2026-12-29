@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Новое напоминание",
   "reminders.what_to_remember": "О чём напомнить?",
   "reminders.remind_me": "Напомнить",
-  "reminders.item_label": "{text}, {when}. Нажмите, когда будет сделано, удерживайте, чтобы отложить."
+  "reminders.item_label": "{text}, {when}. Нажмите, когда будет сделано, удерживайте, чтобы отложить.",
+  "reminders.apple_lists": "Списки из «Напоминаний» Apple",
+  "reminders.apple_lists_help": "Выбранные списки показываются вместе с другими напоминаниями. Нажмите на напоминание, и оно будет выполнено и на iPhone. macOS один раз спросит разрешение.",
+  "reminders.apple_denied": "macOS не даёт DashHub читать напоминания. Разрешите доступ в Системных настройках, Конфиденциальность и безопасность, Напоминания.",
+  "reminders.apple_silent": "«Напоминания» Apple не ответили. DashHub попробует ещё раз.",
+  "reminders.today": "Сегодня",
+  "reminders.apple_label": "{text}, {when}. Нажмите, когда будет сделано."
 }

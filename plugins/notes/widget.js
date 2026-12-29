@@ -61,6 +61,28 @@ function Note({ w, list }) {
     <//>`;
 }
 
+function AppleSheet({ id }) {
+  const note = state.value.notes?.apple?.[id];
+  return html`
+    <div class="sheet-body nt-sheet">
+      <h2 class="sheet-title">${note?.name || t("notes.note")}</h2>
+      <div class="nt-read">${note?.text}</div>
+    </div>`;
+}
+
+function AppleNote({ w }) {
+  const note = state.value.notes?.apple?.[w.apple];
+  if (!note?.text) {
+    const hint = !w.apple ? "notes.apple_pick" : note?.hidden ? "notes.apple_hidden" : note?.gone ? "notes.apple_gone" : note ? "notes.apple_empty" : "notes.apple_waiting";
+    return html`<${Empty} icon="note" title=${note?.name || t("notes.apple_note")} hint=${t(hint)} />`;
+  }
+  return html`
+    <${Key} class="nt-note" label=${t("notes.read_the_note", { name: note.name })} onPress=${() => openSheet(AppleSheet, { id: w.apple })}>
+      <span class="nt-head"><${Icon} name="note" size=${18} /><span data-fit="0.8">${note.name}</span></span>
+      <span class="nt-body">${note.text}</span>
+    <//>`;
+}
+
 function Checklist({ w, list }) {
   const key = keyOf(w.list);
   const items = list?.items ?? [];
@@ -107,6 +129,7 @@ function Checklist({ w, list }) {
 function Notes({ w }) {
   const s = state.value.notes;
   if (!s) return html`<${Empty} icon="note" title=${t("notes.notes")} hint=${t("notes.turn_it_on")} />`;
+  if (w.show === "apple") return html`<${AppleNote} w=${w} />`;
   const list = s.lists?.[keyOf(w.list)];
   return w.show === "note" ? html`<${Note} w=${w} list=${list} />` : html`<${Checklist} w=${w} list=${list} />`;
 }

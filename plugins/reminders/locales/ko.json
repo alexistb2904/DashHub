@@ -55,5 +55,11 @@
   "reminders.new_reminder": "새 리마인더",
   "reminders.what_to_remember": "무엇을 알려 드릴까요?",
   "reminders.remind_me": "알림 설정",
-  "reminders.item_label": "{text}, {when}. 완료하면 탭하고, 다시 알림은 길게 누르세요."
+  "reminders.item_label": "{text}, {when}. 완료하면 탭하고, 다시 알림은 길게 누르세요.",
+  "reminders.apple_lists": "Apple 미리 알림 목록",
+  "reminders.apple_lists_help": "선택한 목록이 다른 알림과 함께 표시됩니다. 항목을 탭하면 iPhone에서도 완료됩니다. macOS가 한 번만 허용 여부를 묻습니다.",
+  "reminders.apple_denied": "macOS가 DashHub의 미리 알림 읽기를 막고 있습니다. 시스템 설정의 개인정보 보호 및 보안, 미리 알림에서 허용하세요.",
+  "reminders.apple_silent": "Apple 미리 알림이 응답하지 않았습니다. DashHub가 다시 시도합니다.",
+  "reminders.today": "오늘",
+  "reminders.apple_label": "{text}, {when}. 완료하면 탭하세요."
 }

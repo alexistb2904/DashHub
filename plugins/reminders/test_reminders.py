@@ -183,5 +183,62 @@ def check_deck():
     assert deck["more"] and len(deck["faces"]) == 60
 
 check_deck()
+async def apple():
+    kit = mod.eventkit
+    real, allowed, finished = (mod.MAC, kit.reminders, kit.complete), True, []
+    noon = paris(2026, 12, 11, 12, 0)
+    held = [{"id": "A", "text": "Late", "when": noon - 7200, "timed": True, "list": "Home", "repeats": False},
+            {"id": "B", "text": "Soon", "when": noon + 20, "timed": True, "list": "Home", "repeats": True},
+            {"id": "C", "text": "Some day", "when": None, "timed": False, "list": "Home", "repeats": False},
+            {"id": "D", "text": "All day", "when": paris(2026, 12, 11), "timed": False, "list": "Work", "repeats": False}]
+
+    def reminders(wanted):
+        if not allowed:
+            raise PermissionError
+        assert wanted == {"home"}
+        return [r for r in held if r["id"] not in finished]
+
+    mod.MAC, kit.reminders, kit.complete = True, reminders, finished.append
+    host = Host()
+    host.data = Path(tempfile.mkdtemp())
+    p = mod.Reminders(host, HERE)
+    p.clock, p.zone, p.config = Clock(noon), PARIS, {"apple": [{"value": "home", "label": "Home"}]}
+    try:
+        await p.start()
+        await p.poll()
+        s = host.state["reminders"]
+        assert [i["text"] for i in s["items"]] == ["All day", "Late", "Soon", "Some day"] and s["count"] == 4
+        assert s["due"] == {"apple:A": True} and not host.banners, "what was late before stays quiet"
+        p.clock.at = noon + 21
+        await p.poll()
+        await p.poll()
+        assert [b["title"] for b in host.banners] == ["Soon"] and host.banners[0]["actions"][0]["id"] == "apple:B"
+        await p.done("apple:A")
+        assert finished == ["A"] and "apple:A" not in host.state["reminders"]["due"]
+        await fails(p.done("apple:other"), "no longer exists")
+        assert finished == ["A"]
+        await p.done_next()
+        assert finished == ["A", "B"]
+        assert host.state["reminders"]["next"] is None and host.state["reminders"]["count"] == 2
+        await fails(p.done_next(), "")
+        assert finished == ["A", "B"], "a reminder without a time is never the due one"
+        kit.reminders = lambda wanted: 1 / 0
+        await p.add("Tea", minutes=1)
+        p.clock.at += 61
+        await p.poll()
+        assert host.banners[-1]["title"] == "Tea" and "division" in p.status(), "a fault of EventKit doesn't silence the others"
+        await p.done_next()
+        kit.reminders, allowed = reminders, False
+        await p.poll()
+        assert "System Settings" in p.status() and host.state["reminders"]["count"] == 0
+        p.config = {"apple": []}
+        await p.configure()
+        assert p.status() is None
+    finally:
+        p.timer and p.timer.cancel()
+        mod.MAC, kit.reminders, kit.complete = real
+
+
+asyncio.run(apple())
 asyncio.run(plugin())
 print("reminders: ok")

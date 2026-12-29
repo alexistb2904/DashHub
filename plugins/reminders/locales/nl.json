@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Nieuwe herinnering",
   "reminders.what_to_remember": "Waaraan moet ik je herinneren?",
   "reminders.remind_me": "Herinner me",
-  "reminders.item_label": "{text}, {when}. Tik als het klaar is, houd vast om uit te stellen."
+  "reminders.item_label": "{text}, {when}. Tik als het klaar is, houd vast om uit te stellen.",
+  "reminders.apple_lists": "Lijsten uit Apple Herinneringen",
+  "reminders.apple_lists_help": "De gekozen lijsten staan bij je andere herinneringen. Tik je er een aan, dan is die ook op je iPhone voltooid. macOS vraagt één keer om toestemming.",
+  "reminders.apple_denied": "macOS laat DashHub je herinneringen niet lezen. Sta het toe in Systeeminstellingen, Privacy en beveiliging, Herinneringen.",
+  "reminders.apple_silent": "Apple Herinneringen gaf geen antwoord. DashHub probeert het opnieuw.",
+  "reminders.today": "Vandaag",
+  "reminders.apple_label": "{text}, {when}. Tik als het klaar is."
 }

@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Ny påminnelse",
   "reminders.what_to_remember": "Hva bør jeg minne deg på?",
   "reminders.remind_me": "Minn meg på det",
-  "reminders.item_label": "{text}, {when}. Trykk når du er ferdig, hold for å slumre."
+  "reminders.item_label": "{text}, {when}. Trykk når du er ferdig, hold for å slumre.",
+  "reminders.apple_lists": "Lister fra Apple Påminnelser",
+  "reminders.apple_lists_help": "Listene du velger, vises sammen med de andre påminnelsene dine. Trykker du på en av dem, blir den også fullført på iPhonen din. macOS spør om tillatelse én gang.",
+  "reminders.apple_denied": "macOS lar ikke DashHub lese påminnelsene dine. Gi tilgang i Systeminnstillinger, Personvern og sikkerhet, Påminnelser.",
+  "reminders.apple_silent": "Apple Påminnelser svarte ikke. DashHub prøver igjen.",
+  "reminders.today": "I dag",
+  "reminders.apple_label": "{text}, {when}. Trykk når du er ferdig."
 }

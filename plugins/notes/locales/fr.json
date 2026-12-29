@@ -33,5 +33,16 @@
   "notes.add_hint": "Appuie sur + pour ajouter un élément.",
   "notes.item_done": "{text}, fait",
   "notes.item_open": "{text}, à faire",
-  "notes.turn_it_on": "Active Notes dans Extensions."
+  "notes.turn_it_on": "Active Notes dans Extensions.",
+  "notes.show_apple": "Une note de l'app Notes d'Apple",
+  "notes.apple_note": "Note Apple",
+  "notes.apple_note_help": "Seul le texte s'affiche, mis à jour chaque minute tant que l'app Notes est ouverte sur le Mac. Les notes verrouillées ne sont pas proposées.",
+  "notes.apple_denied": "macOS empêche DashHub de lire Notes. Autorise-le dans Réglages Système, Confidentialité et sécurité, Automatisation.",
+  "notes.apple_silent": "L'app Notes n'a pas répondu.",
+  "notes.apple_pick": "Choisis une note dans l'éditeur.",
+  "notes.apple_gone": "Cette note n'est plus dans Notes.",
+  "notes.apple_hidden": "Les écrans en lecture seule n'affichent pas les notes Apple.",
+  "notes.apple_empty": "Cette note ne contient pas de texte.",
+  "notes.apple_waiting": "Lecture de la note…",
+  "notes.read_the_note": "{name}. Appuie pour tout lire."
 }

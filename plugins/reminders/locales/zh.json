@@ -55,5 +55,11 @@
   "reminders.new_reminder": "新提醒",
   "reminders.what_to_remember": "要提醒你什么？",
   "reminders.remind_me": "提醒我",
-  "reminders.item_label": "{text}，{when}。完成后点按，按住稍后提醒。"
+  "reminders.item_label": "{text}，{when}。完成后点按，按住稍后提醒。",
+  "reminders.apple_lists": "Apple“提醒事项”中的列表",
+  "reminders.apple_lists_help": "所选列表会与其他提醒一起显示。点按其中一项，它在 iPhone 上也会标为完成。macOS 只会请求一次许可。",
+  "reminders.apple_denied": "macOS 不允许 DashHub 读取你的提醒事项。请在“系统设置”的“隐私与安全性”的“提醒事项”中允许。",
+  "reminders.apple_silent": "Apple“提醒事项”没有响应。DashHub 会再试一次。",
+  "reminders.today": "今天",
+  "reminders.apple_label": "{text}，{when}。完成后点按。"
 }

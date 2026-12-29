@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Novo lembrete",
   "reminders.what_to_remember": "Do que devo lembrar você?",
   "reminders.remind_me": "Me lembrar",
-  "reminders.item_label": "{text}, {when}. Toque quando terminar, mantenha pressionado para adiar."
+  "reminders.item_label": "{text}, {when}. Toque quando terminar, mantenha pressionado para adiar.",
+  "reminders.apple_lists": "Listas do Lembretes da Apple",
+  "reminders.apple_lists_help": "As listas escolhidas aparecem com seus outros lembretes. Ao tocar em um deles, ele também fica concluído no seu iPhone. O macOS pede permissão uma única vez.",
+  "reminders.apple_denied": "O macOS não deixa o DashHub ler seus lembretes. Permita em Ajustes do Sistema, Privacidade e Segurança, Lembretes.",
+  "reminders.apple_silent": "O Lembretes da Apple não respondeu. O DashHub vai tentar de novo.",
+  "reminders.today": "Hoje",
+  "reminders.apple_label": "{text}, {when}. Toque quando terminar."
 }

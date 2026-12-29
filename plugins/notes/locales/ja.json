@@ -33,5 +33,16 @@
   "notes.add_hint": "+ をタップして項目を追加します。",
   "notes.item_done": "{text}、完了",
   "notes.item_open": "{text}、未完了",
-  "notes.turn_it_on": "[拡張機能] でメモをオンにしてください。"
+  "notes.turn_it_on": "[拡張機能] でメモをオンにしてください。",
+  "notes.show_apple": "Apple メモのメモ",
+  "notes.apple_note": "Apple のメモ",
+  "notes.apple_note_help": "テキストだけを表示し、Mac でメモアプリが開いている間は毎分更新します。ロックされたメモは一覧に出ません。",
+  "notes.apple_denied": "macOS が DashHub によるメモの読み取りを許可していません。システム設定の「プライバシーとセキュリティ」の「オートメーション」で許可してください。",
+  "notes.apple_silent": "メモアプリが応答しませんでした。",
+  "notes.apple_pick": "エディターでメモを選んでください。",
+  "notes.apple_gone": "このメモはメモアプリにもうありません。",
+  "notes.apple_hidden": "閲覧専用の画面には Apple のメモは表示されません。",
+  "notes.apple_empty": "このメモにはテキストがありません。",
+  "notes.apple_waiting": "メモを読み込んでいます…",
+  "notes.read_the_note": "{name}。タップで全文を表示します。"
 }

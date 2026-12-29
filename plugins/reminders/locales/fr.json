@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Nouveau rappel",
   "reminders.what_to_remember": "De quoi dois-je te faire penser ?",
   "reminders.remind_me": "Me le rappeler",
-  "reminders.item_label": "{text}, {when}. Appuie quand c'est fait, maintiens pour reporter."
+  "reminders.item_label": "{text}, {when}. Appuie quand c'est fait, maintiens pour reporter.",
+  "reminders.apple_lists": "Listes de l'app Rappels d'Apple",
+  "reminders.apple_lists_help": "Les listes choisies s'affichent avec tes autres rappels. Quand tu en coches un, il est aussi coché sur ton iPhone. macOS te demande une seule fois de l'autoriser.",
+  "reminders.apple_denied": "macOS empêche DashHub de lire tes rappels. Autorise-le dans Réglages Système, Confidentialité et sécurité, Rappels.",
+  "reminders.apple_silent": "L'app Rappels n'a pas répondu. DashHub va réessayer.",
+  "reminders.today": "Aujourd'hui",
+  "reminders.apple_label": "{text}, {when}. Appuie quand c'est fait."
 }

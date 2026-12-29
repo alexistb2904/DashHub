@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Nuevo recordatorio",
   "reminders.what_to_remember": "¿Qué quieres que te recuerde?",
   "reminders.remind_me": "Recordármelo",
-  "reminders.item_label": "{text}, {when}. Toca cuando esté hecho, mantén pulsado para posponer."
+  "reminders.item_label": "{text}, {when}. Toca cuando esté hecho, mantén pulsado para posponer.",
+  "reminders.apple_lists": "Listas de Recordatorios de Apple",
+  "reminders.apple_lists_help": "Las listas que elijas aparecen con tus otros recordatorios. Si tocas uno de ellos, también queda hecho en tu iPhone. macOS te pide permiso una sola vez.",
+  "reminders.apple_denied": "macOS no deja que DashHub lea tus recordatorios. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Recordatorios.",
+  "reminders.apple_silent": "Recordatorios de Apple no respondió. DashHub volverá a intentarlo.",
+  "reminders.today": "Hoy",
+  "reminders.apple_label": "{text}, {when}. Toca cuando esté hecho."
 }

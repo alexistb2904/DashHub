@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Нове нагадування",
   "reminders.what_to_remember": "Про що вам нагадати?",
   "reminders.remind_me": "Нагадати",
-  "reminders.item_label": "{text}, {when}. Торкніться, коли виконаєте, утримуйте, щоб відкласти."
+  "reminders.item_label": "{text}, {when}. Торкніться, коли виконаєте, утримуйте, щоб відкласти.",
+  "reminders.apple_lists": "Списки з «Нагадувань» Apple",
+  "reminders.apple_lists_help": "Вибрані списки показуються разом з іншими нагадуваннями. Торкніться нагадування, і воно буде виконане й на iPhone. macOS один раз запитає дозвіл.",
+  "reminders.apple_denied": "macOS не дає DashHub читати нагадування. Дозвольте доступ у Системних параметрах, Приватність і безпека, Нагадування.",
+  "reminders.apple_silent": "«Нагадування» Apple не відповіли. DashHub спробує ще раз.",
+  "reminders.today": "Сьогодні",
+  "reminders.apple_label": "{text}, {when}. Торкніться, коли виконаєте."
 }

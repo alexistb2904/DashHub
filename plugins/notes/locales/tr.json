@@ -33,5 +33,16 @@
   "notes.add_hint": "Öğe eklemek için + simgesine dokun.",
   "notes.item_done": "{text}, bitti",
   "notes.item_open": "{text}, yapılacak",
-  "notes.turn_it_on": "Uzantılar bölümünden Notlar'ı aç."
+  "notes.turn_it_on": "Uzantılar bölümünden Notlar'ı aç.",
+  "notes.show_apple": "Apple Notlar'dan bir not",
+  "notes.apple_note": "Apple notu",
+  "notes.apple_note_help": "Yalnızca metin gösterilir ve Notlar uygulaması Mac'te açıkken her dakika güncellenir. Kilitli notlar listede yer almaz.",
+  "notes.apple_denied": "macOS, DashHub'ın Notlar'ı okumasına izin vermiyor. Sistem Ayarları, Gizlilik ve Güvenlik, Otomasyon bölümünde izin ver.",
+  "notes.apple_silent": "Notlar uygulaması yanıt vermedi.",
+  "notes.apple_pick": "Düzenleyicide bir not seç.",
+  "notes.apple_gone": "Bu not artık Notlar'da değil.",
+  "notes.apple_hidden": "Salt görüntüleme ekranları Apple notlarını göstermez.",
+  "notes.apple_empty": "Bu notta metin yok.",
+  "notes.apple_waiting": "Not okunuyor…",
+  "notes.read_the_note": "{name}. Tamamını okumak için dokun."
 }

@@ -33,5 +33,16 @@
   "notes.add_hint": "+를 눌러 항목을 추가하세요.",
   "notes.item_done": "{text}, 완료",
   "notes.item_open": "{text}, 할 일",
-  "notes.turn_it_on": "확장 기능에서 메모를 켜세요."
+  "notes.turn_it_on": "확장 기능에서 메모를 켜세요.",
+  "notes.show_apple": "Apple 메모의 메모",
+  "notes.apple_note": "Apple 메모",
+  "notes.apple_note_help": "텍스트만 표시되며, Mac에서 메모 앱이 열려 있는 동안 1분마다 업데이트됩니다. 잠긴 메모는 목록에 없습니다.",
+  "notes.apple_denied": "macOS가 DashHub의 메모 읽기를 막고 있습니다. 시스템 설정의 개인정보 보호 및 보안, 자동화에서 허용하세요.",
+  "notes.apple_silent": "메모 앱이 응답하지 않았습니다.",
+  "notes.apple_pick": "편집기에서 메모를 선택하세요.",
+  "notes.apple_gone": "이 메모는 더 이상 메모 앱에 없습니다.",
+  "notes.apple_hidden": "보기 전용 화면에는 Apple 메모가 표시되지 않습니다.",
+  "notes.apple_empty": "이 메모에는 텍스트가 없습니다.",
+  "notes.apple_waiting": "메모를 읽는 중…",
+  "notes.read_the_note": "{name}. 탭하면 전체를 볼 수 있어요."
 }

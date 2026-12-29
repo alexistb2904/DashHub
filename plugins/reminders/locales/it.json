@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Nuovo promemoria",
   "reminders.what_to_remember": "Cosa devo ricordarti?",
   "reminders.remind_me": "Ricordamelo",
-  "reminders.item_label": "{text}, {when}. Tocca quando è fatto, tieni premuto per posticipare."
+  "reminders.item_label": "{text}, {when}. Tocca quando è fatto, tieni premuto per posticipare.",
+  "reminders.apple_lists": "Elenchi di Promemoria di Apple",
+  "reminders.apple_lists_help": "Gli elenchi scelti compaiono con gli altri promemoria. Se ne tocchi uno, risulta completato anche sul tuo iPhone. macOS chiede il permesso una volta sola.",
+  "reminders.apple_denied": "macOS non permette a DashHub di leggere i tuoi promemoria. Consentilo in Impostazioni di Sistema, Privacy e sicurezza, Promemoria.",
+  "reminders.apple_silent": "Promemoria di Apple non ha risposto. DashHub riproverà.",
+  "reminders.today": "Oggi",
+  "reminders.apple_label": "{text}, {when}. Tocca quando è fatto."
 }

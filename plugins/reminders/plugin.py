@@ -6,9 +6,13 @@ import datetime as dt
 import hashlib
 import re
 import secrets
+import sys
 import time
 
+from aiohttp import web
+
 from dashhub.core import i18n
+from dashhub.platform.macos import eventkit
 from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 
@@ -22,6 +26,8 @@ REPEAT = field("repeat", "reminders.repeat", kind="select", default="none", choi
     ["none", "reminders.repeat_none"], ["daily", "reminders.repeat_daily"], ["weekdays", "reminders.repeat_weekdays"],
     ["weekly", "reminders.repeat_weekly"], ["monthly", "reminders.repeat_monthly"]])
 ID = field("id", "reminders.reminder")
+MAC = sys.platform == "darwin"
+APPLE = "apple:"
 MINUTES = field("minutes", "reminders.snooze_minutes", kind="number", default=10)
 
 
@@ -103,6 +109,8 @@ class Reminders(Plugin):
         field("banner", "reminders.show_a_banner", kind="bool", default=True, quick=True, help="reminders.banner_help"),
         field("snooze", "reminders.snooze_minutes", kind="number", default=10, min=1, max=1440, quick=True),
         field("daily", "reminders.every_day", kind="list", default=[], help="reminders.every_day_help"),
+        *([field("apple", "reminders.apple_lists", kind="remote", url="/p/reminders/apple", multi=True, default=[], quick=True,
+                 help="reminders.apple_lists_help")] if MAC else []),
     ]
 
     widgets = [
@@ -129,6 +137,7 @@ class Reminders(Plugin):
         self.items = await self.storage.get("items", [])
         self.problems = []
         self.timer = None
+        self.apple, self.apple_problem, self.apple_since = [], "", self.clock()
         await self._sync()
         await self._check()
 
@@ -138,12 +147,43 @@ class Reminders(Plugin):
 
     async def configure(self):
         await self._sync()
+        await self._pull_apple()
         await self._check()
 
     async def poll(self):
+        await self._pull_apple()
         await self._check()
 
+    def routes(self):
+        return [("GET", "apple", self._apple_route)]
+
+    async def _apple_route(self, req):
+        if not MAC or getattr(self.host, "hub", None):
+            return web.json_response([])
+        if req.get("role") != "admin":
+            raise web.HTTPForbidden()
+        if not await asyncio.to_thread(eventkit.ask, eventkit.REMINDERS):
+            raise web.HTTPForbidden(text=self.t("reminders.apple_denied"))
+        return web.json_response([{"value": l["id"], "label": l["name"], "icon": "list"} for l in await asyncio.to_thread(eventkit.lists, eventkit.REMINDERS)])
+
+    async def _pull_apple(self):
+        wanted = {str(l.get("value") if isinstance(l, dict) else l) for l in self.config.get("apple") or []} if MAC else set()
+        self.apple_problem = ""
+        if not wanted:
+            self.apple = []
+            return
+        try:
+            self.apple = await asyncio.to_thread(eventkit.reminders, wanted)
+        except PermissionError:
+            self.apple, self.apple_problem = [], self.t("reminders.apple_denied")
+        except TimeoutError:
+            self.apple_problem = self.t("reminders.apple_silent")
+        except Exception as e:  # whatever EventKit does, the other reminders still ring
+            self.apple_problem = self.t("reminders.error", error=str(e) or type(e).__name__)
+
     def status(self):
+        if self.apple_problem:
+            return self.apple_problem
         if self.problems:
             return self.t("reminders.lines_not_understood", lines=", ".join(self.problems))
         return self.t("reminders.error", error=self.error) if self.error else None
@@ -191,7 +231,7 @@ class Reminders(Plugin):
 
     @action("done_next", "reminders.mark_the_due_reminder_done", icon="check", short="reminders.mark_the_due_reminder_done")
     async def done_next(self):
-        target = self._pick()
+        target = self._state(self._now()[0])["next"]
         if not target:
             raise ValueError(self.t("reminders.nothing_to_mark"))
         await self.done(target["id"])
@@ -215,6 +255,8 @@ class Reminders(Plugin):
 
     @action("done", "reminders.mark_a_reminder_done", icon="check", fields=[ID, field("at", "reminders.at", kind="number")], hidden=True)
     async def done(self, id="", at=None):
+        if str(id).startswith(APPLE):
+            return await self._done_apple(str(id).removeprefix(APPLE))
         r = self._find(id)
         now, local = self._now()
         if r["done"] or (at not in (None, "") and float(at) < self._stamp(dt.datetime.fromisoformat(r["due"])) - 1):
@@ -225,6 +267,19 @@ class Reminders(Plugin):
         else:
             r.update(done=True, done_at=now, snoozed=None)
         await self._save()
+
+    async def _done_apple(self, ident):
+        # Only what a ticked list holds, so a screen can't reach the others.
+        if not any(r["id"] == ident for r in self.apple):
+            raise ValueError(self.t("reminders.not_found"))
+        try:
+            await asyncio.to_thread(eventkit.complete, ident)
+        except LookupError:
+            raise ValueError(self.t("reminders.not_found")) from None
+        except PermissionError:
+            raise ValueError(self.t("reminders.apple_denied")) from None
+        self.apple = [r for r in self.apple if r["id"] != ident]
+        await self._check()
 
     @action("snooze", "reminders.snooze_a_reminder", icon="timer", fields=[ID, MINUTES], hidden=True)
     async def snooze(self, id="", minutes=None):
@@ -263,10 +318,6 @@ class Reminders(Plugin):
                 return r
         raise ValueError(self.t("reminders.not_found"))
 
-    def _pick(self):
-        waiting = sorted((r for r in self.items if not r["done"]), key=self._when)
-        return waiting[0] if waiting else None
-
     async def _sync(self):
         _, local = self._now()
         lines = daily_lines(self.config.get("daily"))
@@ -302,6 +353,12 @@ class Reminders(Plugin):
             if self.config.get("banner", True):
                 self.notify(r["text"] or self.t("reminders.reminder"), self.t("reminders.tap_when_done"), sticky=True,
                             kind="attention", actions=[{"do": "reminders.done", "id": r["id"], "at": when}], until=f"reminders.due.{r['id']}")
+        # Only what comes due from now on rings: the late ones of a list just added stay quiet.
+        for r in self.apple:
+            if r["timed"] and self.apple_since < r["when"] <= now and self.config.get("banner", True):
+                self.notify(r["text"] or self.t("reminders.reminder"), self.t("reminders.tap_when_done"), sticky=True, kind="attention",
+                            actions=[{"do": "reminders.done", "id": APPLE + r["id"]}], until=f"reminders.due.{APPLE}{r['id']}")
+        self.apple_since = now
         if changed and not saved:
             await self.storage.set("items", self.items)
         self.publish(self._state(now))
@@ -311,14 +368,17 @@ class Reminders(Plugin):
         local = dt.datetime.fromtimestamp(now, self.zone).astimezone(self.zone)
         waiting = sorted((r for r in self.items if not r["done"]), key=self._when)
         done = sorted((r for r in self.items if r["done"]), key=lambda r: -(r["done_at"] or 0))[:SHOWN_DONE]
-        items = [self._item(r, now) for r in waiting + done]
-        upcoming = [i for i in items if not i["done"] and not i["overdue"]]
+        todo = [self._item(r, now) for r in waiting] + [self._apple_item(r, now, local) for r in self.apple]
+        todo.sort(key=lambda i: (i["when"] is None, i["when"] or 0))
+        items = todo + [self._item(r, now) for r in done]
+        timed = [i for i in todo if i["when"] is not None and not i["all_day"]]
+        upcoming = [i for i in timed if not i["overdue"]]
         return {
             "items": items,
             "due_count": sum(i["overdue"] for i in items),
             "due": {i["id"]: True for i in items if i["overdue"]},
-            "count": len(waiting),
-            "next": items[0] if waiting else None,
+            "count": len(todo),
+            "next": timed[0] if timed else None,
             "minutes_to_next": -(-int(upcoming[0]["when"] - now) // 60) if upcoming else None,
             "snooze": self._minutes(None),
             "today": local.date().isoformat(),
@@ -326,10 +386,19 @@ class Reminders(Plugin):
             "offset": int(local.utcoffset().total_seconds()),
         }
 
+    def _apple_item(self, r, now, local):
+        when, all_day = r["when"], r["when"] is not None and not r["timed"]
+        at = dt.datetime.fromtimestamp(when, self.zone).astimezone(self.zone) if when is not None else None
+        return {
+            "id": APPLE + r["id"], "text": r["text"] or self.t("reminders.reminder"), "when": when, "all_day": all_day,
+            "offset": int(at.utcoffset().total_seconds()) if at else 0, "snoozed": False, "repeat": "apple" if r["repeats"] else "none", "done": False,
+            "overdue": at is not None and (at.date() < local.date() if all_day else when <= now), "from_list": False, "list": r["list"],
+        }
+
     def _item(self, r, now):
         when = self._when(r)
         return {
-            "id": r["id"], "text": r["text"] or self.t("reminders.reminder"), "when": int(when),
+            "all_day": False, "list": "", "id": r["id"], "text": r["text"] or self.t("reminders.reminder"), "when": int(when),
             "offset": int(dt.datetime.fromtimestamp(when, self.zone).astimezone(self.zone).utcoffset().total_seconds()),
             "snoozed": bool(r["snoozed"]) and not r["done"], "repeat": r["repeat"], "done": r["done"],
             "overdue": not r["done"] and when <= now, "from_list": bool(r.get("from_list")),
@@ -342,8 +411,10 @@ class Reminders(Plugin):
             return keyart.away("bell")
 
         def when(i):
+            if i["when"] is None:
+                return i.get("list") or " "
             at = dt.datetime.fromtimestamp(i["when"], dt.timezone(dt.timedelta(seconds=i.get("offset") or 0)))
-            return i18n.hour_minute(at.hour, at.minute) if at.date().isoformat() == s.get("today") else f"{at.day}/{at.month:02}"
+            return i18n.hour_minute(at.hour, at.minute) if at.date().isoformat() == s.get("today") and not i.get("all_day") else f"{at.day}/{at.month:02}"
 
         return {"faces": [{"t": "words", "text": i["text"], "top": when(i), "icon": "repeat" if i["repeat"] != "none" else None, "fill": keyart.ALERT if i["overdue"] else None,
                            "off": i["done"], "do": None if i["done"] else [{"do": "reminders.done", "id": i["id"]}]} for i in items[:60]], "more": True}
@@ -353,6 +424,7 @@ class Reminders(Plugin):
             self.timer.cancel()
             self.timer = None
         coming = [self._when(r) for r in self.items if not r["done"] and self._when(r) > now]
+        coming += [r["when"] for r in self.apple if r["timed"] and r["when"] > now]
         if coming and min(coming) - now < self.interval:
             try:
                 self.timer = asyncio.get_running_loop().call_later(min(coming) - now + 0.2, self.refresh)

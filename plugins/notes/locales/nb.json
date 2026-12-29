@@ -33,5 +33,16 @@
   "notes.add_hint": "Trykk på + for å legge til et punkt.",
   "notes.item_done": "{text}, fullført",
   "notes.item_open": "{text}, gjenstår",
-  "notes.turn_it_on": "Slå på Notater under Utvidelser."
+  "notes.turn_it_on": "Slå på Notater under Utvidelser.",
+  "notes.show_apple": "Et notat fra Apple Notater",
+  "notes.apple_note": "Apple-notat",
+  "notes.apple_note_help": "Bare teksten vises, og den oppdateres hvert minutt så lenge Notater-appen er åpen på Mac-en. Låste notater er ikke med i listen.",
+  "notes.apple_denied": "macOS lar ikke DashHub lese Notater. Gi tilgang i Systeminnstillinger, Personvern og sikkerhet, Automatisering.",
+  "notes.apple_silent": "Notater-appen svarte ikke.",
+  "notes.apple_pick": "Velg et notat i redigeringen.",
+  "notes.apple_gone": "Dette notatet finnes ikke lenger i Notater.",
+  "notes.apple_hidden": "Skjermer med bare visning viser ikke Apple-notater.",
+  "notes.apple_empty": "Dette notatet har ingen tekst.",
+  "notes.apple_waiting": "Leser notatet…",
+  "notes.read_the_note": "{name}. Trykk for å lese alt."
 }

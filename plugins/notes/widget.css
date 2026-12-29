@@ -141,6 +141,19 @@
   mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 
+.nt-read {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--text);
+  font-size: calc(17px * var(--ts, 1));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
 .nt-field {
   width: 100%;
   min-height: 52px;

@@ -33,5 +33,16 @@
   "notes.add_hint": "Ketuk + untuk menambah item.",
   "notes.item_done": "{text}, selesai",
   "notes.item_open": "{text}, belum",
-  "notes.turn_it_on": "Aktifkan Catatan di Ekstensi."
+  "notes.turn_it_on": "Aktifkan Catatan di Ekstensi.",
+  "notes.show_apple": "Catatan dari Catatan Apple",
+  "notes.apple_note": "Catatan Apple",
+  "notes.apple_note_help": "Hanya teksnya yang tampil, diperbarui setiap menit selama aplikasi Catatan terbuka di Mac. Catatan yang dikunci tidak ada di daftar.",
+  "notes.apple_denied": "macOS tidak mengizinkan DashHub membaca Catatan. Izinkan di Pengaturan Sistem, Privasi & Keamanan, Otomatisasi.",
+  "notes.apple_silent": "Aplikasi Catatan tidak menjawab.",
+  "notes.apple_pick": "Pilih catatan di editor.",
+  "notes.apple_gone": "Catatan ini sudah tidak ada di Catatan.",
+  "notes.apple_hidden": "Layar khusus lihat tidak menampilkan catatan Apple.",
+  "notes.apple_empty": "Catatan ini tidak berisi teks.",
+  "notes.apple_waiting": "Membaca catatan…",
+  "notes.read_the_note": "{name}. Ketuk untuk membaca semuanya."
 }

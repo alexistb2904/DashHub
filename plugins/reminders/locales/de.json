@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Neue Erinnerung",
   "reminders.what_to_remember": "Woran soll ich dich erinnern?",
   "reminders.remind_me": "Erinnern",
-  "reminders.item_label": "{text}, {when}. Tippen, wenn erledigt, gedrückt halten zum Schlummern."
+  "reminders.item_label": "{text}, {when}. Tippen, wenn erledigt, gedrückt halten zum Schlummern.",
+  "reminders.apple_lists": "Listen aus Apple Erinnerungen",
+  "reminders.apple_lists_help": "Die gewählten Listen erscheinen bei deinen anderen Erinnerungen. Tippst du dort eine an, ist sie auch auf deinem iPhone erledigt. macOS fragt einmal um Erlaubnis.",
+  "reminders.apple_denied": "macOS lässt DashHub deine Erinnerungen nicht lesen. Erlaube es in den Systemeinstellungen, Datenschutz & Sicherheit, Erinnerungen.",
+  "reminders.apple_silent": "Apple Erinnerungen hat nicht geantwortet. DashHub versucht es erneut.",
+  "reminders.today": "Heute",
+  "reminders.apple_label": "{text}, {when}. Tippen, wenn erledigt."
 }

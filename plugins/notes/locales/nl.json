@@ -33,5 +33,16 @@
   "notes.add_hint": "Tik op + om een item toe te voegen.",
   "notes.item_done": "{text}, klaar",
   "notes.item_open": "{text}, te doen",
-  "notes.turn_it_on": "Zet Notities aan onder Extensies."
+  "notes.turn_it_on": "Zet Notities aan onder Extensies.",
+  "notes.show_apple": "Een notitie uit Apple Notities",
+  "notes.apple_note": "Apple-notitie",
+  "notes.apple_note_help": "Alleen de tekst wordt getoond en elke minuut bijgewerkt zolang de app Notities open is op de Mac. Vergrendelde notities staan niet in de lijst.",
+  "notes.apple_denied": "macOS laat DashHub Notities niet lezen. Sta het toe in Systeeminstellingen, Privacy en beveiliging, Automatisering.",
+  "notes.apple_silent": "De app Notities gaf geen antwoord.",
+  "notes.apple_pick": "Kies een notitie in de editor.",
+  "notes.apple_gone": "Deze notitie staat niet meer in Notities.",
+  "notes.apple_hidden": "Schermen die alleen kunnen kijken, tonen geen Apple-notities.",
+  "notes.apple_empty": "Deze notitie bevat geen tekst.",
+  "notes.apple_waiting": "Notitie wordt gelezen…",
+  "notes.read_the_note": "{name}. Tik om alles te lezen."
 }

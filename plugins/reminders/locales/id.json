@@ -55,5 +55,11 @@
   "reminders.new_reminder": "Pengingat baru",
   "reminders.what_to_remember": "Apa yang perlu saya ingatkan?",
   "reminders.remind_me": "Ingatkan saya",
-  "reminders.item_label": "{text}, {when}. Ketuk jika selesai, tahan untuk menunda."
+  "reminders.item_label": "{text}, {when}. Ketuk jika selesai, tahan untuk menunda.",
+  "reminders.apple_lists": "Daftar dari Pengingat Apple",
+  "reminders.apple_lists_help": "Daftar yang dipilih muncul bersama pengingat Anda yang lain. Jika salah satunya diketuk, pengingat itu juga selesai di iPhone Anda. macOS hanya meminta izin sekali.",
+  "reminders.apple_denied": "macOS tidak mengizinkan DashHub membaca pengingat Anda. Izinkan di Pengaturan Sistem, Privasi & Keamanan, Pengingat.",
+  "reminders.apple_silent": "Pengingat Apple tidak menjawab. DashHub akan mencoba lagi.",
+  "reminders.today": "Hari ini",
+  "reminders.apple_label": "{text}, {when}. Ketuk jika selesai."
 }

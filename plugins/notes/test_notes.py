@@ -8,8 +8,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
-spec = importlib.util.spec_from_file_location("notes_plugin", HERE / "plugin.py")
-mod = importlib.util.module_from_spec(spec)
+spec = importlib.util.spec_from_file_location("notes_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
+mod = sys.modules["notes_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
@@ -88,5 +88,64 @@ def check_deck():
     assert deck["more"] and len(deck["faces"]) == 5
 
 check_deck()
+async def apple():
+    mac, real = mod.macos, (mod.MAC, mod.macos.run, mod.macos.awake)
+    ident, asked, up = "x-coredata://AB-12/ICNote/p7", [], False
+    answers = {"list": f"{ident}\x1fx-coredata://AB-12/ICNote/p8\x1eTrip\x1fSecret\x1efalse\x1ftrue", "note": "Trip\x1fTrip\nPassport\nTickets"}
+
+    def run(script):
+        asked.append(script)
+        said = answers["list" if "id of notes" in script else "note"]
+        if isinstance(said, Exception):
+            raise said
+        return said
+
+    mac.run, mac.awake, mod.MAC = run, lambda: up, True
+    try:
+        assert mac.names() == [(ident, "Trip")], "a locked note is not offered"
+        answers["list"] = ""
+        assert mac.names() == [], "a Mac without notes"
+        for bad in ('x"\ndo shell script "id"', "", "x-coredata://a/ICNote/p1 "):
+            try:
+                mac.note(bad)
+                raise AssertionError(bad)
+            except LookupError:
+                pass
+        host = Host()
+        host.deck = {"pages": [{"id": "p", "widgets": [{"id": "w", "type": "notes.list", "show": "apple", "apple": ident}]}]}
+        p = mod.Notes(host, HERE)
+        await p.start()
+        asked.clear()
+        await p.poll()
+        assert host.state["notes"]["apple"] == {ident: {"name": "Trip", "text": "Passport\nTickets"}} and len(asked) == 1
+        p.read.clear()
+        await p.poll()
+        assert len(asked) == 1, "a closed Notes app is not opened again for a note already read"
+        up, answers["note"] = True, "Trip\x1fTrip\nVisa"
+        await p.poll()
+        await p.poll()
+        assert host.state["notes"]["apple"][ident]["text"] == "Visa" and len(asked) == 2
+        p.read.clear()
+        answers["note"] = RuntimeError("Not authorized to send Apple events to Notes. (-1743)")
+        await p.poll()
+        assert "Automation" in p.status() and host.state["notes"]["apple"][ident]["text"] == "Visa"
+        up = False
+        await p.poll()
+        assert "Automation" in p.status(), "the reason stays while Notes is closed"
+        up = True
+        seen = p.redact("notes", host.state["notes"])["apple"][ident]
+        assert seen["hidden"] and "Visa" not in str(seen) and "Trip" not in str(seen)
+        p.read.clear()
+        answers["note"] = RuntimeError("Can\u2019t get note. (-1728)")
+        await p.poll()
+        assert host.state["notes"]["apple"][ident]["gone"] and p.status() is None
+        host.deck = {"pages": []}
+        await p.poll()
+        assert "apple" not in host.state["notes"], "a note no widget shows is forgotten"
+    finally:
+        mod.MAC, mac.run, mac.awake = real
+
+
+asyncio.run(apple())
 asyncio.run(plugin())
 print("notes: ok")

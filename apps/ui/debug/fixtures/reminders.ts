@@ -1,6 +1,6 @@
 import type { MakeFixture } from "../fixture";
 const day = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);
-const item = (id: string, text: string, when: number, o: Record<string, unknown> = {}) => ({
+const item = (id: string, text: string, when: number | null, o: Record<string, unknown> = {}) => ({
 	id,
 	text,
 	when,
@@ -10,6 +10,8 @@ const item = (id: string, text: string, when: number, o: Record<string, unknown>
 	done: false,
 	overdue: false,
 	from_list: false,
+	all_day: false,
+	list: "",
 	...o,
 });
 const wrap = (T: number, items: ReturnType<typeof item>[]) => {
@@ -21,7 +23,7 @@ const wrap = (T: number, items: ReturnType<typeof item>[]) => {
 		due: Object.fromEntries(due.map((i) => [i.id, true])),
 		count: waiting.length,
 		next: waiting[0] ?? null,
-		minutes_to_next: waiting.find((i) => !i.overdue) ? Math.ceil((waiting.find((i) => !i.overdue)!.when - T) / 60) : null,
+		minutes_to_next: waiting.find((i) => !i.overdue) ? Math.ceil((waiting.find((i) => !i.overdue)!.when! - T) / 60) : null,
 		snooze: 10,
 		today: day(T),
 		tomorrow: day(T + 86400),
@@ -37,6 +39,8 @@ const make: MakeFixture = (T) => ({
 			item("r4", "Water the plants", T + 86400 + 3600, { repeat: "weekly" }),
 			item("r5", "Pay the rent", T + 5 * 86400, { repeat: "monthly" }),
 			item("r6", "Snoozed one", T + 1200, { snoozed: true }),
+			item("apple:1", "Renew the passport", Math.floor(T / 86400) * 86400, { all_day: true, list: "Home" }),
+			item("apple:2", "Find a present for Tom", null, { list: "Ideas" }),
 			item("r7", "Send the invoice", T - 7200, { done: true }),
 		]),
 	},

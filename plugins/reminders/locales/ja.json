@@ -55,5 +55,11 @@
   "reminders.new_reminder": "新しいリマインダー",
   "reminders.what_to_remember": "何をお知らせしますか?",
   "reminders.remind_me": "通知する",
-  "reminders.item_label": "{text}、{when}。終わったらタップ、長押しでスヌーズ。"
+  "reminders.item_label": "{text}、{when}。終わったらタップ、長押しでスヌーズ。",
+  "reminders.apple_lists": "Apple リマインダーのリスト",
+  "reminders.apple_lists_help": "選んだリストは他のリマインダーと一緒に表示されます。タップすると iPhone でも完了になります。macOS が一度だけ許可を求めます。",
+  "reminders.apple_denied": "macOS が DashHub によるリマインダーの読み取りを許可していません。システム設定の「プライバシーとセキュリティ」の「リマインダー」で許可してください。",
+  "reminders.apple_silent": "Apple リマインダーが応答しませんでした。DashHub がもう一度試します。",
+  "reminders.today": "今日",
+  "reminders.apple_label": "{text}、{when}。終わったらタップ。"
 }

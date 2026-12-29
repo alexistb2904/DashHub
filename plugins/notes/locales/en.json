@@ -33,5 +33,16 @@
   "notes.add_hint": "Tap + to add an item.",
   "notes.item_done": "{text}, done",
   "notes.item_open": "{text}, to do",
-  "notes.turn_it_on": "Turn Notes on under Extensions."
+  "notes.turn_it_on": "Turn Notes on under Extensions.",
+  "notes.show_apple": "A note from Apple Notes",
+  "notes.apple_note": "Apple note",
+  "notes.apple_note_help": "Only the text shows, and it updates every minute while the Notes app is open on the Mac. Locked notes aren't listed.",
+  "notes.apple_denied": "macOS doesn't let DashHub read Notes. Allow it in System Settings, Privacy & Security, Automation.",
+  "notes.apple_silent": "The Notes app didn't answer.",
+  "notes.apple_pick": "Pick a note in the editor.",
+  "notes.apple_gone": "This note is no longer in Notes.",
+  "notes.apple_hidden": "View-only screens don't show Apple notes.",
+  "notes.apple_empty": "This note has no text.",
+  "notes.apple_waiting": "Reading the note…",
+  "notes.read_the_note": "{name}. Tap to read it all."
 }

@@ -1,15 +1,23 @@
+import asyncio
 import re
 import secrets
+import subprocess
+import sys
+import time
 
 from aiohttp import web
 
 from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 
+from . import macos
+
 MAX_LISTS = 50
 MAX_ITEMS = 200
 MAX_TEXT = 200
 MAX_NOTE = 4000
+MAC = sys.platform == "darwin"
+REREAD = 50
 
 LIST = field("list", "notes.list", kind="remote", url="/p/notes/lists", custom=True, help="notes.list_help")
 
@@ -29,13 +37,16 @@ class Notes(Plugin):
     description = "notes.description"
     icon = "note"
     private_storage = True
+    interval = 60 if MAC else None
 
     widgets = [
         dict(type="notes.list", label="notes.checklist", icon="list", w=4, h=4,
              may=["notes.add", "notes.toggle", "notes.clear_done", "notes.set_note"], fields=[
                  LIST,
                  field("show", "notes.show", kind="select", default="checklist", choices=[
-                     ["checklist", "notes.show_checklist"], ["note", "notes.show_note"]]),
+                     ["checklist", "notes.show_checklist"], ["note", "notes.show_note"],
+                     *([["apple", "notes.show_apple"]] if MAC else [])]),
+                 *([field("apple", "notes.apple_note", kind="remote", url="/p/notes/apple", when="show=apple", help="notes.apple_note_help")] if MAC else []),
              ]),
     ]
     stream_deck_support = {"notes.list": "keys"}
@@ -46,10 +57,53 @@ class Notes(Plugin):
 
     async def start(self):
         self.lists = await self.storage.get("lists", {})
+        self.apple = await self.storage.get("apple", {}) if MAC else {}
+        self.read, self.problem = {}, ""
         self._publish()
 
+    def status(self):
+        return self.problem or self.error
+
     def routes(self):
-        return [("GET", "lists", self._lists_route)]
+        return [("GET", "lists", self._lists_route), ("GET", "apple", self._apple_route)]
+
+    async def _apple_route(self, req):
+        if not MAC:
+            return web.json_response([])
+        if req.get("role") != "admin":
+            raise web.HTTPForbidden()
+        try:
+            return web.json_response([{"value": ident, "label": name or self.t("notes.note"), "icon": "note"} for ident, name in await asyncio.to_thread(macos.names)])
+        except (OSError, RuntimeError, subprocess.SubprocessError) as e:
+            raise web.HTTPServiceUnavailable(text=self._refused(e)) from None
+
+    def _refused(self, error):
+        return self.t("notes.apple_denied" if "-1743" in str(error) else "notes.apple_silent")
+
+    async def poll(self):
+        if not MAC:
+            return
+        wanted = {str(w.get("apple")) for w in self.deck_widgets("list") if w.get("show") == "apple" and w.get("apple")}
+        before, self.apple = self.apple, {k: n for k, n in self.apple.items() if k in wanted}
+        problem = self.problem if wanted else ""
+        # Asking Notes a question opens it, so a note already read waits until the person opens the app.
+        awake = bool(wanted) and await asyncio.to_thread(macos.awake)
+        for ident in wanted:
+            last = self.read.get(ident)
+            if (not awake and (ident in self.apple or last)) or (last and time.monotonic() - last < REREAD):
+                continue
+            self.read[ident] = time.monotonic()
+            try:
+                name, text = await asyncio.to_thread(macos.note, ident)
+                self.apple[ident], problem = {"name": name, "text": text[:MAX_NOTE]}, ""
+            except LookupError:
+                self.apple[ident], problem = {"name": "", "text": "", "gone": True}, ""
+            except (OSError, RuntimeError, subprocess.SubprocessError) as e:
+                problem = self._refused(e)
+        self.problem = problem
+        if self.apple != before:
+            await self.storage.set("apple", self.apple)
+        self._publish()
 
     async def _lists_route(self, _):
         return web.json_response([{"value": l["name"], "label": l["name"] or self.t("notes.notes")} for l in self.lists.values()])
@@ -105,9 +159,18 @@ class Notes(Plugin):
         self.publish({
             "lists": {k: {**l, "left": sum(not i["done"] for i in l["items"])} for k, l in self.lists.items()},
             "left": sum(not i["done"] for l in self.lists.values() for i in l["items"]),
+            **({"apple": self.apple} if self.apple else {}),
         })
 
+    def redact(self, key, value):
+        if key == "notes" and isinstance(value, dict) and value.get("apple"):
+            return {**value, "apple": {k: {"name": "", "text": "", "hidden": True} for k in value["apple"]}}
+        return value
+
     def stream_deck(self, w, wide, high):
+        if w.get("show") == "apple":
+            text = (((self.host.state.get("notes") or {}).get("apple") or {}).get(w.get("apple")) or {}).get("text")
+            return {"faces": keyart.say(text, wide * high)} if text else keyart.away("note")
         notes = ((self.host.state.get("notes") or {}).get("lists") or {}).get(key_of(w.get("list")))
         if not notes:
             return keyart.away("note")
