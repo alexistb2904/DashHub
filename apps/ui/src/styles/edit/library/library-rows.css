@@ -1,0 +1,46 @@
+.lib-add .lib-text > span:first-child {
+	display: -webkit-box;
+	overflow-wrap: break-word;
+	white-space: normal;
+	line-height: 1.3;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+.lib-cat.off:not(.on) > span {
+	opacity: 0.6;
+}
+
+.lib-cat.lib-more {
+	margin-top: 9px;
+	position: relative;
+	font-size: 12px;
+}
+
+.lib-cat.lib-more::before {
+	position: absolute;
+	top: -6px;
+	right: 6px;
+	left: 6px;
+	height: 1px;
+	background: var(--line);
+	content: "";
+}
+
+.lib-items h3 .tag {
+	margin-left: auto;
+	font-weight: 400;
+}
+
+.lib-note {
+	margin: 0 8px 10px;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.lib-note .sd-badge {
+	margin-right: 6px;
+	font-size: 11px;
+}

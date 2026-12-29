@@ -13,9 +13,10 @@ import aiohttp
 import certifi
 from aiohttp import web
 
-from dashhub import i18n, keyart
-from dashhub.cast import chromecast
-from dashhub.interfaces import interface_of, networks, refresh_allowed
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
+from dashhub.displays.cast import chromecast
+from dashhub.platform.interfaces import interface_of, networks, refresh_allowed
 from dashhub.api import Plugin, action, button, control, field, player, slider
 
 AUTH = "https://accounts.google.com/o/oauth2/v2/auth"

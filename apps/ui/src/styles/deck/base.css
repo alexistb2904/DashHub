@@ -1,0 +1,124 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+}
+
+/* The Android app pads its own view for the system bars, so its panel takes no inset twice. */
+html {
+	--safe-t: env(safe-area-inset-top, 0px);
+	--safe-r: env(safe-area-inset-right, 0px);
+	--safe-b: env(safe-area-inset-bottom, 0px);
+	--safe-l: env(safe-area-inset-left, 0px);
+}
+
+html[data-companion] {
+	--safe-t: 0px;
+	--safe-r: 0px;
+	--safe-b: 0px;
+	--safe-l: 0px;
+}
+
+body {
+	background: var(--page, var(--ground));
+	color: var(--text);
+	font: 15px/1.35 var(--font);
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+button {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.icon,
+.icon-img {
+	display: block;
+	flex: none;
+}
+
+/* An icon colour picked for a tile tints its drawn icons only, never an image. Unset, the icon keeps its parent's colour. */
+:where(.tile) svg.icon {
+	color: var(--icon, currentcolor);
+}
+
+/* A preview of the screens inside the editor: its text takes the screens' tokens, not the colour computed for the editor. */
+.deck-tint {
+	color: var(--text);
+	font-family: var(--font);
+}
+
+.icon-img {
+	object-fit: contain;
+	border-radius: calc(6px * var(--round));
+}
+
+.deck {
+	position: fixed;
+	inset: 0;
+	padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+	display: grid;
+	grid-template-columns: var(--rail, 60px) minmax(0, 1fr);
+	overflow: hidden;
+	user-select: none;
+}
+
+.boot {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 26px;
+	background: var(--ground);
+	color: var(--text-2);
+}
+
+.boot-text {
+	margin: 0;
+	font-size: 15px;
+	animation: boot-text 520ms var(--ease) 760ms both;
+}
+
+@keyframes boot-text {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+.deck-enter {
+	animation: deck-enter 420ms var(--ease) backwards;
+}
+
+@keyframes deck-enter {
+	from {
+		opacity: 0;
+	}
+}

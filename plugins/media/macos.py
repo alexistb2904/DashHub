@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 import objc
 from AppKit import NSWorkspace
 
-from dashhub.macos.builtin import _script
+from dashhub.platform.macos.builtin import _script
 
 from . import nowplaying
 from .mediaremote import NAME as MEDIAREMOTE, Helper, MediaRemoteSource
@@ -114,7 +114,7 @@ SCRIPTS = {"toggle": "playpause", "next": "next track", "prev": "previous track"
 
 def media_key(operation):
     """System media key for any Now Playing app (needs Accessibility). Raises PermissionError without it."""
-    from dashhub.macos import input as minput
+    from dashhub.platform.macos import input as minput
     minput.media_key({"toggle": "mediaplay", "next": "medianext", "prev": "mediaprev"}[operation])
 
 

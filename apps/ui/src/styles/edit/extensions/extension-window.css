@@ -1,0 +1,83 @@
+.modal:has(.ext-shell) {
+	width: min(1180px, calc(100vw - 96px));
+	max-height: min(900px, calc(100vh - 56px));
+	max-height: min(900px, calc(100dvh - 56px));
+}
+
+.modal:has(.ext-shell) > .modal-body {
+	overflow: hidden;
+}
+
+.modal:has(.ext-pane) {
+	width: min(1440px, calc(100vw - 64px));
+	max-height: min(1040px, calc(100vh - 32px));
+	max-height: min(1040px, calc(100dvh - 32px));
+}
+
+@media (max-width: 760px) {
+	.modal:has(.ext-shell) {
+		width: calc(100vw - 24px);
+	}
+}
+
+.ext-shell {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: min(790px, calc(100vh - 140px));
+	height: min(790px, calc(100dvh - 140px));
+}
+
+.ext-shell:has(> .ext-pane) {
+	height: min(930px, calc(100vh - 116px));
+	height: min(930px, calc(100dvh - 116px));
+}
+
+.ext-shell > .ext {
+	flex: 1;
+	height: auto;
+	min-height: 0;
+}
+
+.ext-shell > .ext-tabs {
+	align-self: flex-start;
+}
+
+.ext-shell > .ext-tabs button {
+	flex: none;
+	min-width: 112px;
+	padding: 0 14px;
+}
+
+.ext-pane {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.screens-gear :is(.btn, .mini) + :is(.btn, .mini) {
+	margin-left: 8px;
+}
+
+.ext-line hr {
+	margin: 10px 10px 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
+.ext-group h4 {
+	margin: 16px 10px 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ext-saved {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 18px;
+	margin: 0;
+}

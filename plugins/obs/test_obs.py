@@ -12,12 +12,12 @@ from pathlib import Path
 from aiohttp import WSCloseCode, web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("obs_plugin", HERE / "plugin.py")
 obs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(obs)
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 
 PASSWORD = "hunter2"
 PICTURE = b"\xff\xd8 a small picture"

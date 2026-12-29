@@ -1,0 +1,52 @@
+.tile[data-type="stack"],
+.photo .tile[data-type="stack"],
+.tile:has(> .ed-inner > .stack-box) {
+	background: var(--tile-bg, transparent);
+}
+
+.stack-box {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	touch-action: pan-y;
+}
+
+.stack-box:focus-visible {
+	outline-offset: -3px;
+}
+
+.stack-slot {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	animation: stack-in 320ms var(--ease) both;
+	transition: transform 240ms var(--ease);
+}
+
+.stack-slot > .tile {
+	position: absolute;
+	inset: 0;
+}
+
+@keyframes stack-in {
+	from {
+		opacity: 0;
+		transform: translateX(calc(var(--from, 0) * 24px));
+	}
+}
+
+.stack-dots {
+	z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gallery .gl-frame,
+	.fx-slide .gl-frame {
+		animation: gl-in 600ms ease both;
+	}
+
+	.fx-slide .gl-frame.out,
+	.fx-zoom .gl-img {
+		animation: none;
+	}
+}

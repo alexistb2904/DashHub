@@ -49,7 +49,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background 180ms var(--ease), color 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .studio-mark.on {
@@ -80,7 +82,9 @@
   border-radius: 10px;
   background: var(--raise);
   color: var(--text-2);
-  transition: background 180ms var(--ease), color 180ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .studio-out.on {
@@ -200,7 +204,10 @@
   border-radius: 10px;
   background: var(--raise);
   color: var(--text);
-  transition: background 180ms var(--ease), color 180ms var(--ease), transform 120ms var(--ease);
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .studio-mute:active {
@@ -237,7 +244,9 @@
   width: var(--v);
   border-right: 2px solid var(--accent-hi);
   background: color-mix(in oklab, var(--tint) 62%, var(--tile));
-  transition: width 90ms var(--ease), background 180ms var(--ease);
+  transition:
+    width 90ms var(--ease),
+    background 180ms var(--ease);
 }
 
 .studio-strip.muted .studio-fill {

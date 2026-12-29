@@ -1,17 +1,18 @@
 const { html, hooks, live: state = window.DashHub.state, registerWidget, run, Icon, Key, Empty, openSheet, t, locale, now, editing } = window.DashHub;
 
 const ICONS = { idle: "layers", finished: "check", error: "alert", offline: "wifi-off" };
-const COMMANDS = { printing: [["pause", "pause"], ["cancel", "stop"]], paused: [["resume", "play"], ["cancel", "stop"]] };
+const COMMANDS = {
+  printing: [
+    ["pause", "pause"],
+    ["cancel", "stop"],
+  ],
+  paused: [
+    ["resume", "play"],
+    ["cancel", "stop"],
+  ],
+};
 const ARM_MS = 4000;
 const TWICE_MS = 500; // a double tap must not answer the question it opens
-
-function useTick(ms) {
-  const [, setTick] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
 
 // A callback ref, because the list only appears once a printer is set up.
 function useSize() {
@@ -43,9 +44,7 @@ function duration(s) {
 function clock(ts) {
   const at = new Date(ts * 1000);
   const time = at.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
-  return at.toDateString() === new Date(now() * 1000).toDateString()
-    ? time
-    : `${at.toLocaleDateString(locale(), { weekday: "short" })} ${time}`;
+  return at.toDateString() === new Date(now() * 1000).toDateString() ? time : `${at.toLocaleDateString(locale(), { weekday: "short" })} ${time}`;
 }
 
 function stateText(p) {
@@ -65,7 +64,7 @@ function timeLine(p) {
 function Ring({ p }) {
   const k = kind(p);
   const n = pct(p);
-  const fill = k === "finished" ? 100 : n ?? 0;
+  const fill = k === "finished" ? 100 : (n ?? 0);
   const shown = (k === "printing" || k === "paused") && n != null;
   return html`
     <span class="printers-ring" aria-hidden="true">
@@ -81,6 +80,7 @@ function Ring({ p }) {
 }
 
 function Card({ p, w }) {
+  void state.value; // drawn again with the clock: the time left moves even when the printer sends nothing new
   const k = kind(p);
   const n = pct(p);
   const temps = w.temps !== false && p.online && (p.nozzle != null || p.bed != null);
@@ -95,12 +95,15 @@ function Card({ p, w }) {
       <span class="printers-time" data-fit>${main}${at && html`<span class="printers-at">${at}</span>`}</span>
       ${w.file !== false && p.file && k !== "idle" && html`<span class="printers-file">${p.file}</span>`}
       ${layer && k !== "idle" && html`<span class="printers-layer" data-fit>${layer}</span>`}
-      ${temps && html`
+      ${
+        temps &&
+        html`
         <span class="printers-temps">
           <span><${Icon} name="fire" size=${14} />${t("printers.temp_of", { now: deg(p.nozzle), target: deg(p.nozzle_target) })}</span>
           <span><${Icon} name="thermometer" size=${14} />${t("printers.temp_of", { now: deg(p.bed), target: deg(p.bed_target) })}</span>
-        </span>`}
-      <span class="printers-bar" aria-hidden="true"><i style=${{ width: `${k === "finished" ? 100 : n ?? 0}%` }} /></span>
+        </span>`
+      }
+      <span class="printers-bar" aria-hidden="true"><i style=${{ width: `${k === "finished" ? 100 : (n ?? 0)}%` }} /></span>
     </div></div>`;
 }
 
@@ -114,7 +117,6 @@ function summary(list) {
 }
 
 function Status({ w }) {
-  useTick(30000);
   const [ref, size] = useSize();
   const s = state.value.printers;
   if (!s) return html`<${Empty} icon="layers" title=${t("printers.not_running")} hint=${t("printers.turn_it_on")} />`;
@@ -153,7 +155,6 @@ function Command({ w, p, what, icon }) {
 }
 
 function Details({ w }) {
-  useTick(30000);
   const list = chosen(w);
   return html`
     <div class="sheet-body printers-sheet">
@@ -178,8 +179,12 @@ function Details({ w }) {
               <${Fact} icon="thermometer" label=${t("printers.bed")} value=${p.online && p.bed != null ? t("printers.temp_of", { now: deg(p.bed), target: deg(p.bed_target) }) : null} />
               <${Fact} icon="alert" label=${t("printers.message")} value=${k === "error" ? p.message : null} />
             </ul>
-            ${p.type !== "bambu" && COMMANDS[k] && html`
-              <div class="printers-commands">${COMMANDS[k].map(([what, icon]) => html`<${Command} key=${what} w=${w} p=${p} what=${what} icon=${icon} />`)}</div>`}
+            ${
+              p.type !== "bambu" &&
+              COMMANDS[k] &&
+              html`
+              <div class="printers-commands">${COMMANDS[k].map(([what, icon]) => html`<${Command} key=${what} w=${w} p=${p} what=${what} icon=${icon} />`)}</div>`
+            }
           </section>`;
       })}
     </div>`;

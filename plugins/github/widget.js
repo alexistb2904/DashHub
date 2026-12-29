@@ -7,7 +7,15 @@ const CI = { success: "github.ci_success", failure: "github.ci_failure", pending
 
 const count = (n) => (n == null ? "–" : n.toLocaleString(locale()));
 
-const STEPS = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]];
+const STEPS = [
+  [60, "second"],
+  [60, "minute"],
+  [24, "hour"],
+  [7, "day"],
+  [4.35, "week"],
+  [12, "month"],
+  [Infinity, "year"],
+];
 function ago(ts) {
   if (!ts) return "";
   let n = ts - Date.now() / 1000;
@@ -22,7 +30,9 @@ function Row({ w, p, mine }) {
   const open = p.url && !editing.value;
   const badge = p.draft ? "github.draft" : mine ? REVIEW[p.review] : null;
   const label = t("github.pr_label", {
-    title: p.title, repo: p.repo, number: p.number,
+    title: p.title,
+    repo: p.repo,
+    number: p.number,
     state: [mine ? t(CI[p.ci] ?? CI.none) : null, badge ? t(badge) : null].filter(Boolean).join(", "),
   });
   return html`
@@ -31,8 +41,11 @@ function Row({ w, p, mine }) {
         ${mine ? html`<i class=${`github-dot github-${p.ci}`} aria-hidden="true"></i>` : html`<${Icon} name="eye" size=${14} />`}
         <span class="github-title">${p.title}</span>
         ${badge && html`<span class=${`github-badge github-${p.draft ? "draft" : p.review}`}>${t(badge)}</span>`}
-        ${w.repo !== false && html`
-          <span class="github-where">${p.repo} #${p.number}${!mine && p.author ? " · " + p.author : ""}</span>`}
+        ${
+          w.repo !== false &&
+          html`
+          <span class="github-where">${p.repo} #${p.number}${!mine && p.author ? " · " + p.author : ""}</span>`
+        }
       </button>
     </li>`;
 }
@@ -52,7 +65,13 @@ function IssueRow({ w, p }) {
 
 const SECTIONS = {
   mine: { title: "github.section_mine", items: "prs", total: "mine", none: "github.nothing_open", row: (w, p) => html`<${Row} key=${p.id} w=${w} p=${p} mine=${true} />` },
-  review: { title: "github.section_review", items: "review_requests", total: "to_review", none: "github.nothing_to_review", row: (w, p) => html`<${Row} key=${p.id} w=${w} p=${p} />` },
+  review: {
+    title: "github.section_review",
+    items: "review_requests",
+    total: "to_review",
+    none: "github.nothing_to_review",
+    row: (w, p) => html`<${Row} key=${p.id} w=${w} p=${p} />`,
+  },
   issues: { title: "github.section_issues", items: "issues", total: "assigned", none: "github.nothing_assigned", row: (w, p) => html`<${IssueRow} key=${p.id} w=${w} p=${p} />` },
 };
 const SHOW = { both: ["mine", "review"], mine: ["mine"], review: ["review"], issues: ["issues"], all: ["mine", "review", "issues"] };
@@ -82,10 +101,14 @@ function Counts() {
   ];
   return html`
     <div class="github-counts">
-      ${items.filter(([, n]) => n != null).map(([icon, n, key, tone]) => html`
+      ${items
+        .filter(([, n]) => n != null)
+        .map(
+          ([icon, n, key, tone]) => html`
         <span key=${key} class=${`github-count${tone}`} title=${t(key)}>
           <${Icon} name=${icon} size=${14} /><b data-fit>${count(n)}${key === "github.count_unread" && s.unread_more ? "+" : ""}</b>
-        </span>`)}
+        </span>`
+        )}
     </div>`;
 }
 
@@ -116,32 +139,42 @@ function PullRequests({ w }) {
 }
 
 function repoKey(name) {
-  const key = String(name || "").trim().replace(/^(?:https?:\/\/)?github\.com\//i, "")
-    .replace(/\/+$/, "").replace(/\.git$/i, "").toLowerCase();
+  const key = String(name || "")
+    .trim()
+    .replace(/^(?:https?:\/\/)?github\.com\//i, "")
+    .replace(/\/+$/, "")
+    .replace(/\.git$/i, "")
+    .toLowerCase();
   return /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/.test(key) ? key : "";
 }
 
 function Stars({ w }) {
   const repo = repoKey(w.repository);
   const defaults = github()?.star_defaults;
-  const list = (github()?.stars ?? []).filter((item) => repo ? item.repo.toLowerCase() === repo
-    : !w.repository && (!defaults || defaults.includes(item.repo.toLowerCase())));
+  const list = (github()?.stars ?? []).filter((item) => (repo ? item.repo.toLowerCase() === repo : !w.repository && (!defaults || defaults.includes(item.repo.toLowerCase()))));
   if (repo && !list.length) return html`<${Empty} icon="star" title=${repo} hint=${t("github.stars_waiting")} />`;
   if (!list.length) return html`<${Empty} icon="star" title=${t("github.no_stars")} hint=${t("github.repository_help")} />`;
   return html`
     <ul class="github-stars">
-      ${list.map((r) => html`
+      ${list.map(
+        (r) => html`
         <li key=${r.repo} class="github-star">
           <span class="github-star-repo">${r.repo}</span>
-          ${r.stars == null
-            ? html`<span class="github-star-note">${t(r.error === "missing" ? "github.stars_missing" : "github.stars_waiting")}</span>`
-            : html`
+          ${
+            r.stars == null
+              ? html`<span class="github-star-note">${t(r.error === "missing" ? "github.stars_missing" : "github.stars_waiting")}</span>`
+              : html`
               <span class="github-star-count"><${Icon} name="star" size=${14} /><b>${count(r.stars)}</b></span>
-              ${r.today != null && html`
+              ${
+                r.today != null &&
+                html`
                 <span class=${`github-star-delta${r.today > 0 ? " up" : ""}`}>
                   ${t("github.stars_today", { n: (r.today > 0 ? "+" : "") + count(r.today) })}
-                </span>`}`}
-        </li>`)}
+                </span>`
+              }`
+          }
+        </li>`
+      )}
     </ul>`;
 }
 
@@ -152,15 +185,21 @@ function Feed({ w }) {
   const items = (data?.items ?? []).filter((r) => name !== "actions" || !w.active_only || r.status === "pending");
   items.sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
   const title = t(`github.feed_${name}`);
-  const hint = !repo ? t("github.repository_help") : !data ? t("github.stars_waiting")
-    : data.error ? t("github.feed_unavailable") : t("github.feed_empty");
+  const hint = !repo ? t("github.repository_help") : !data ? t("github.stars_waiting") : data.error ? t("github.feed_unavailable") : t("github.feed_empty");
   return html`
     <div class="github-section github-feed">
       <h3 class="github-head">${title}<span title=${repo}>${repo}</span></h3>
-      ${items.length ? html`<ul>${items.map((item) => html`
+      ${
+        items.length
+          ? html`<ul>${items.map(
+              (item) => html`
         <li key=${item.id} class=${name === "actions" && item.status === "failure" ? "github-tailed" : ""}>
-          ${name === "actions" && item.status === "failure" && html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
-            action="github.rerun_run" params=${{ repository: repo, run: item.id.split("/").pop() }} />`}
+          ${
+            name === "actions" &&
+            item.status === "failure" &&
+            html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
+            action="github.rerun_run" params=${{ repository: repo, run: item.id.split("/").pop() }} />`
+          }
           <button type="button" class="github-row" disabled=${!item.url}
             onClick=${() => !editing.value && run(w, "github.open_item", { id: item.id })}>
             <i class=${`github-dot github-${item.status}`} aria-hidden="true"></i>
@@ -168,7 +207,10 @@ function Feed({ w }) {
             ${name === "actions" && html`<span class="github-badge">${t(CI[item.status] ?? CI.none)}</span>`}
             ${item.detail && html`<span class="github-where">${item.detail}</span>`}
           </button>
-        </li>` )}</ul>` : html`<p class="github-none">${hint}</p>`}
+        </li>`
+            )}</ul>`
+          : html`<p class="github-none">${hint}</p>`
+      }
     </div>`;
 }
 
@@ -206,10 +248,16 @@ function Branches({ w }) {
       <div class="github-list github-feed-tile">
         <section class="github-section">
           <h3 class="github-head">${t("github.ci_widget")}<span class=${red ? "lit" : ""}>${red ? t("github.ci_red", { n: count(red) }) : ""}</span></h3>
-          ${rows.length ? html`<ul>${rows.map((b) => html`
+          ${
+            rows.length
+              ? html`<ul>${rows.map(
+                  (b) => html`
             <li key=${b.id} class=${b.ci === "failure" ? "github-tailed" : ""}>
-              ${b.ci === "failure" && html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
-                action="github.rerun" params=${{ repository: b.repo, branch: b.branch }} />`}
+              ${
+                b.ci === "failure" &&
+                html`<${Tail} w=${w} icon="refresh" label=${t("github.rerun_short")}
+                action="github.rerun" params=${{ repository: b.repo, branch: b.branch }} />`
+              }
               <button type="button" class="github-row" disabled=${!b.url}
                 aria-label=${t("github.branch_label", { repo: b.repo, branch: b.branch, state: t(CI[b.ci] ?? CI.none) })}
                 onClick=${() => b.url && !editing.value && run(w, "github.open_item", { id: b.id })}>
@@ -218,15 +266,25 @@ function Branches({ w }) {
                 <span class="github-badge">${b.branch}</span>
                 <span class="github-where">${[b.title, ago(b.updated)].filter(Boolean).join(" · ")}</span>
               </button>
-            </li>`)}</ul>`
-            : html`<p class="github-none">${t(w.failing_only && (picked.length || all.length) ? "github.ci_all_green" : "github.ci_empty")}</p>`}
+            </li>`
+                )}</ul>`
+              : html`<p class="github-none">${t(w.failing_only && (picked.length || all.length) ? "github.ci_all_green" : "github.ci_empty")}</p>`
+          }
         </section>
       </div>
     </div>`;
 }
 
-const NOTE_ICONS = { PullRequest: "branch", Issue: "target", Release: "rocket", Discussion: "chat", CheckSuite: "pulse", Commit: "pulse",
-  RepositoryVulnerabilityAlert: "shield", RepositoryDependabotAlertsThread: "shield" };
+const NOTE_ICONS = {
+  PullRequest: "branch",
+  Issue: "target",
+  Release: "rocket",
+  Discussion: "chat",
+  CheckSuite: "pulse",
+  Commit: "pulse",
+  RepositoryVulnerabilityAlert: "shield",
+  RepositoryDependabotAlertsThread: "shield",
+};
 const REASONS = new Set(["assign", "author", "comment", "mention", "review_requested", "team_mention", "ci_activity", "security_alert"]);
 const PARTICIPATING = new Set(["assign", "author", "comment", "manual", "mention", "review_requested", "team_mention"]);
 
@@ -240,9 +298,15 @@ function Inbox({ w }) {
       <div class="github-list github-feed-tile">
         <section class="github-section">
           <h3 class="github-head">${t("github.inbox_widget")}<span class="github-head-end">${count(s.unread)}${s.unread_more ? "+" : ""}
-            ${s.unread > 0 && html`<button type="button" class="github-head-btn" onClick=${() => !editing.value && run(w, "github.mark_read")}>
-              <${Icon} name="check" size=${14} />${t("github.mark_all_read")}</button>`}</span></h3>
-          ${notes.length ? html`<ul>${notes.map((n) => html`
+            ${
+              s.unread > 0 &&
+              html`<button type="button" class="github-head-btn" onClick=${() => !editing.value && run(w, "github.mark_read")}>
+              <${Icon} name="check" size=${14} />${t("github.mark_all_read")}</button>`
+            }</span></h3>
+          ${
+            notes.length
+              ? html`<ul>${notes.map(
+                  (n) => html`
             <li key=${n.id} class="github-tailed">
               <${Tail} w=${w} icon="check" label=${t("github.mark_one_read")} action="github.read_thread" params=${{ id: n.id }} />
               <button type="button" class="github-row" disabled=${!n.url}
@@ -252,7 +316,10 @@ function Inbox({ w }) {
                 <span class="github-badge">${REASONS.has(n.reason) ? t(`github.reason_${n.reason}`) : ago(n.updated)}</span>
                 <span class="github-where">${[n.repo, REASONS.has(n.reason) && ago(n.updated)].filter(Boolean).join(" · ")}</span>
               </button>
-            </li>`)}</ul>` : html`<p class="github-none">${t("github.inbox_empty")}</p>`}
+            </li>`
+                )}</ul>`
+              : html`<p class="github-none">${t("github.inbox_empty")}</p>`
+          }
         </section>
       </div>
     </div>`;
@@ -272,17 +339,27 @@ function Activity({ w }) {
   const cut = [0.25, 0.5, 0.75].map((q) => busy[Math.floor(q * (busy.length - 1))] ?? 1);
   const level = (n) => (n <= 0 ? 0 : n <= cut[0] ? 1 : n <= cut[1] ? 2 : n <= cut[2] ? 3 : 4);
   const cols = Math.ceil(days.length / 7);
-  const stats = [["github.activity_today", a.today], ["github.activity_week", a.week], ["github.activity_streak", a.streak]];
+  const stats = [
+    ["github.activity_today", a.today],
+    ["github.activity_week", a.week],
+    ["github.activity_streak", a.streak],
+  ];
   return html`
     <div class="github github-activity">
       <div class="github-activity-top">
-        ${stats.map(([key, n]) => html`<span key=${key} class=${`github-count${key === "github.activity_streak" && n ? " lit" : ""}`}>
-          <b data-fit>${count(n)}</b>${t(key)}</span>`)}
+        ${stats.map(
+          ([key, n]) => html`<span key=${key} class=${`github-count${key === "github.activity_streak" && n ? " lit" : ""}`}>
+          <b data-fit>${count(n)}</b>${t(key)}</span>`
+        )}
       </div>
       <svg class="github-heat" viewBox=${`0 0 ${cols * 12 - 2} ${7 * 12 - 2}`} preserveAspectRatio="xMidYMid meet"
         role="img" aria-label=${t("github.activity_year", { n: count(a.total) })}>
-        ${days.map((n, i) => n >= 0 && html`<rect key=${i} x=${Math.floor(i / 7) * 12} y=${(i % 7) * 12} width="10" height="10" rx="2"
-          class=${`github-heat-${level(n)}`} />`)}
+        ${days.map(
+          (n, i) =>
+            n >= 0 &&
+            html`<rect key=${i} x=${Math.floor(i / 7) * 12} y=${(i % 7) * 12} width="10" height="10" rx="2"
+          class=${`github-heat-${level(n)}`} />`
+        )}
       </svg>
       <p class="github-activity-year">${t("github.activity_year", { n: count(a.total) })}</p>
     </div>`;

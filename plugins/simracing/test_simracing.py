@@ -17,7 +17,7 @@ import psutil
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("simracing_test_pkg", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 mod = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = mod
@@ -1343,6 +1343,20 @@ async def test_forza_track():
                 await lap(1, 60, radius=500.0, east=5000.0)
                 await lap(2, 60, radius=500.0, last=60.0, east=5000.0, end=0.5)
                 assert abs(bench["track"]["box"][2] - 1000) < 8, "another event, on a road without a name"
+
+
+async def test_motion_on_the_map():
+    """A game whose world is mirrored: the place given to widgets is on the same side as the map."""
+    for turn in (1, -1):
+        async with Bench("simracing.map") as bench:
+            game = next(g for g in bench.p.udp if isinstance(g, Forza))
+            game.turn = turn
+            bench.p.needs = {*bench.p.needs, "motion"}
+            packet = bytearray(forza_packet(331, lap=0))
+            struct.pack_into("<3f", packet, 232, 120.0, 0, -40.0)
+            assert game.feed(bytes(packet))
+            await bench.show(game, 0.1)
+            assert (bench["motion"]["x"], bench["motion"]["y"]) == (120.0 * turn, -40.0), bench["motion"]
 
 
 async def test_silence_keeps_the_session():

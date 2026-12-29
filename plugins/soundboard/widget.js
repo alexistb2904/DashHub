@@ -9,12 +9,14 @@ function Board({ w }) {
   const playing = state.value.soundboard?.playing ?? {};
   return html`
     <div class="sb">
-      ${list.map((s) => html`
+      ${list.map(
+        (s) => html`
         <${Key} key=${s.name} class="sb-key" label=${s.label} active=${!!playing[s.name]}
           onPress=${() => !editing.value && run(w, "soundboard.play", { sound: s.name, volume: w.volume ?? 100 })}>
           <${Icon} name=${playing[s.name] ? "stop" : "music"} size=${22} />
           <span class="sb-name">${s.label}</span>
-        <//>`)}
+        <//>`
+      )}
     </div>`;
 }
 

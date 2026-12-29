@@ -2,88 +2,88 @@ name: Bug report
 description: Something doesn't work as it should.
 labels: [bug]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for taking the time. Search the [open issues](https://github.com/alexistb2904/DashHub/issues) first, it may be known already. A security problem goes through [SECURITY.md](https://github.com/alexistb2904/DashHub/blob/main/SECURITY.md) instead.
-  - type: textarea
-    id: what
-    attributes:
-      label: What happened
-      description: What did you expect, and what did you get instead?
-    validations:
-      required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. Open the editor
-        2. Add a Video tile
-        3. ...
-    validations:
-      required: true
-  - type: dropdown
-    id: part
-    attributes:
-      label: Where
-      description: Pick every part involved.
-      multiple: true
-      options:
-        - The Hub on a screen
-        - The editor
-        - The setup assistant
-        - An extension
-        - The Android app (Companion)
-        - Casting to a Nest Hub or a TV
-        - Stream Deck
-        - DashHub Server
-        - Install or update
-        - Something else
-    validations:
-      required: true
-  - type: input
-    id: extension
-    attributes:
-      label: Extension
-      description: If an extension is involved, which one?
-      placeholder: Spotify, Discord, OBS...
-  - type: input
-    id: version
-    attributes:
-      label: DashHub version
-      description: In Settings, Updates.
-      placeholder: "0.5.6"
-    validations:
-      required: true
-  - type: dropdown
-    id: os
-    attributes:
-      label: Operating system of the PC
-      options:
-        - Windows 11
-        - Windows 10
-        - macOS (Apple silicon)
-        - macOS (Intel)
-        - Linux
-        - DashHub Server (Docker)
-    validations:
-      required: true
-  - type: input
-    id: screen
-    attributes:
-      label: Screen
-      description: The device and app or browser that shows the pages, if it matters.
-      placeholder: Pixel 4a with Companion 0.3.16, Nest Hub, iPad with Safari 17...
-  - type: textarea
-    id: logs
-    attributes:
-      label: Logs
-      description: |
-        The logs help a lot: in Settings, Help, Application logs, press Copy and paste them here. Check them for anything private first.
-      render: text
-  - type: textarea
-    id: more
-    attributes:
-      label: Anything else
-      description: Screenshots, a short clip, or what you already tried.
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for taking the time. Search the [open issues](https://github.com/alexistb2904/DashHub/issues) first, it may be known already. A security problem goes through [SECURITY.md](https://github.com/alexistb2904/DashHub/blob/main/SECURITY.md) instead.
+    - type: textarea
+      id: what
+      attributes:
+          label: What happened
+          description: What did you expect, and what did you get instead?
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          placeholder: |
+              1. Open the editor
+              2. Add a Video tile
+              3. ...
+      validations:
+          required: true
+    - type: dropdown
+      id: part
+      attributes:
+          label: Where
+          description: Pick every part involved.
+          multiple: true
+          options:
+              - The Hub on a screen
+              - The editor
+              - The setup assistant
+              - An extension
+              - The Android app (Companion)
+              - Casting to a Nest Hub or a TV
+              - Stream Deck
+              - DashHub Server
+              - Install or update
+              - Something else
+      validations:
+          required: true
+    - type: input
+      id: extension
+      attributes:
+          label: Extension
+          description: If an extension is involved, which one?
+          placeholder: Spotify, Discord, OBS...
+    - type: input
+      id: version
+      attributes:
+          label: DashHub version
+          description: In Settings, Updates.
+          placeholder: "0.5.7"
+      validations:
+          required: true
+    - type: dropdown
+      id: os
+      attributes:
+          label: Operating system of the PC
+          options:
+              - Windows 11
+              - Windows 10
+              - macOS (Apple silicon)
+              - macOS (Intel)
+              - Linux
+              - DashHub Server (Docker)
+      validations:
+          required: true
+    - type: input
+      id: screen
+      attributes:
+          label: Screen
+          description: The device and app or browser that shows the pages, if it matters.
+          placeholder: Pixel 4a with Companion 0.3.17, Nest Hub, iPad with Safari 17...
+    - type: textarea
+      id: logs
+      attributes:
+          label: Logs
+          description: |
+              The logs help a lot: in Settings, Help, Application logs, press Copy and paste them here. Check them for anything private first.
+          render: text
+    - type: textarea
+      id: more
+      attributes:
+          label: Anything else
+          description: Screenshots, a short clip, or what you already tried.

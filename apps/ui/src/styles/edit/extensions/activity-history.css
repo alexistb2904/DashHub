@@ -1,0 +1,39 @@
+.act-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.act-head .select-btn {
+	width: auto;
+	min-width: 160px;
+}
+
+.act-apps .act-time {
+	flex: none;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+
+.act-manage {
+	display: grid;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.act-start {
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: calc(10px * var(--round));
+	background: var(--panel);
+	font-size: 13px;
+}
+
+.act-start .icon {
+	flex: none;
+	color: var(--accent-hi);
+}

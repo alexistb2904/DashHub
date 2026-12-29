@@ -3,7 +3,7 @@ import os
 import re
 from functools import lru_cache
 
-from dashhub import i18n
+from dashhub.core import i18n
 
 from . import pictures, tools
 

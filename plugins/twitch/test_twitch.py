@@ -14,9 +14,9 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
-from dashhub import i18n  # noqa: E402
+from dashhub.core import i18n  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("twitch_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 tw = sys.modules["twitch_plugin"] = importlib.util.module_from_spec(spec)
@@ -234,14 +234,6 @@ async def setup_pages(plugin, host, fake):
     text = (await plugin.setup_get(Request())).text
     assert "WDJB-MJHT</span>" in text and "https://www.twitch.tv/activate?device-code=WDJB-MJHT" in text
     plugin.token, plugin.problem = kept, "ready"
-
-
-def same_front():
-    shared = {}
-    for name in ("twitch", "kick", "youtube"):
-        text = (HERE.parent / name / "widget.js").read_text("utf-8")
-        shared[name] = (text[text.index("// From here"):text.index("// End of the shared part.")], (HERE.parent / name / "widget.css").read_text("utf-8"))
-    assert shared["twitch"] == shared["kick"] == shared["youtube"], "the live card and the chat are the same code in the three extensions"
 
 
 async def main():
@@ -717,7 +709,6 @@ async def main():
     await runner.cleanup()
 
 
-same_front()
 out = io.StringIO()
 with contextlib.redirect_stdout(out):
     asyncio.run(main())

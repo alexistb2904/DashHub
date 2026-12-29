@@ -94,7 +94,8 @@ function Logs({ c, onBack }) {
       // A closed sheet stays in the page.
       if (!document.hidden && !box.current?.closest("[inert]")) {
         const next = await fetch(`/p/docker/logs?container=${encodeURIComponent(c.id)}`, { signal: stop.signal, cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
         if (stop.signal.aborted) return;
         setGot((old) => next ?? { lines: old?.lines ?? [], error: t("docker.cant_read_logs") });
       }
@@ -152,7 +153,8 @@ function Sheet({ w }) {
       <p class="sheet-sub">${s ? t("docker.summary", { running: s.running, total: s.total }) : ""}</p>
       ${s?.connected && s.looking && s.total > 0 && html`<${Updates} w=${w} s=${s} />`}
       <ul class="docker-cards">
-        ${containers.map((c) => html`
+        ${containers.map(
+          (c) => html`
           <li key=${c.id} class=${`docker-card is-${mood(c)}`}>
             <div class="docker-card-top">
               <span class="docker-dot" aria-hidden="true"></span>
@@ -166,12 +168,15 @@ function Sheet({ w }) {
               ${c.mem != null && html`<span>${t("docker.memory", { n: size(c.mem) })}</span>`}
             </p>
             <div class="docker-actions">
-              ${c.state === "running" || c.state === "restarting" || c.state === "paused"
-                ? html`<${Power} w=${w} c=${c} what="restart" icon="refresh" /><${Power} w=${w} c=${c} what="stop" icon="stop" />`
-                : html`<${Power} w=${w} c=${c} what="start" icon="play" />`}
+              ${
+                c.state === "running" || c.state === "restarting" || c.state === "paused"
+                  ? html`<${Power} w=${w} c=${c} what="restart" icon="refresh" /><${Power} w=${w} c=${c} what="stop" icon="stop" />`
+                  : html`<${Power} w=${w} c=${c} what="start" icon="play" />`
+              }
               ${access.value !== "view" && html`<button class="docker-power" onClick=${() => setReading(c)}><${Icon} name="terminal" size=${18} />${t("docker.logs")}</button>`}
             </div>
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </div>`;
 }

@@ -1,0 +1,362 @@
+.clock,
+.value {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	padding: 0 18px;
+}
+
+.clock-time,
+.value-text {
+	margin-block: -0.16em;
+	padding-block: 0.16em;
+	overflow: hidden;
+	font-size: calc(clamp(18px, min(50cqh, 30cqw), 96px) * var(--ts, 1));
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.clock-date,
+.value-head {
+	color: var(--text-2);
+	font-size: calc(13px * var(--ts, 1));
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.clock-date::first-letter {
+	text-transform: uppercase;
+}
+
+.value-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	line-height: 1.35;
+	order: -1;
+}
+
+.value-text {
+	min-width: 0;
+	font-size: calc(clamp(18px, min(36cqh, 30cqw), 56px) * var(--ts, 1));
+	text-overflow: ellipsis;
+}
+
+.clock.secs .clock-time {
+	font-size: calc(clamp(16px, min(44cqh, 19cqw), 72px) * var(--ts, 1));
+}
+
+.clock-time {
+	display: flex;
+}
+
+.clock-time i {
+	font-style: normal;
+}
+
+.value-head > span {
+	min-width: 0;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.value-head > .icon {
+	flex: none;
+}
+
+@container (max-width: 120px) {
+	:not(.timer) > .value-head > .icon {
+		display: none;
+	}
+}
+
+.clock-date .short,
+.bar-text .short {
+	display: none;
+}
+
+@container (max-height: 74px) {
+	.clock-date {
+		display: none;
+	}
+}
+
+.clock-date b {
+	color: var(--text);
+	font-weight: 600;
+}
+
+.clock-date b + span::before {
+	content: " · ";
+}
+
+.clock.analog {
+	flex-direction: row;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 18px;
+}
+
+.dial {
+	flex: none;
+	height: 100%;
+	max-width: 100%;
+	aspect-ratio: 1;
+}
+
+.dial-face {
+	fill: color-mix(in oklab, var(--text) 6%, transparent);
+	stroke: var(--line);
+	stroke-width: 1.2;
+}
+
+.tick {
+	stroke: var(--text-2);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}
+
+.tick.major {
+	stroke: var(--text);
+	stroke-width: 2.4;
+}
+
+.hand {
+	stroke: var(--text);
+	stroke-linecap: round;
+}
+
+.hand.hour {
+	stroke-width: 4.6;
+}
+
+.hand.minute {
+	stroke-width: 2.8;
+}
+
+.hand.second,
+.pin {
+	stroke: var(--accent-hi);
+	stroke-width: 1.2;
+	fill: var(--accent-hi);
+}
+
+.clock.analog .clock-date {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	font-size: calc(clamp(13px, 11cqh, 18px) * var(--ts, 1));
+}
+
+.clock.analog .clock-date b + span::before {
+	content: none;
+}
+
+.clock.analog .clock-date span {
+	white-space: normal;
+}
+
+@container (max-aspect-ratio: 7/5) {
+	.clock.analog {
+		justify-content: center;
+	}
+
+	.clock.analog .clock-date {
+		display: none;
+	}
+}
+
+.clock.hour .clock-time {
+	font-size: calc(clamp(20px, min(52cqh, 38cqw), 120px) * var(--ts, 1));
+	font-weight: 600;
+}
+
+.clock-bar {
+	position: relative;
+	height: 6px;
+	overflow: hidden;
+	border-radius: calc(3px * var(--round));
+	background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), var(--ground) calc(25% - 2px) 25%), color-mix(in oklab, var(--text) 12%, transparent);
+}
+
+.clock-bar i {
+	position: absolute;
+	inset: 0 auto 0 0;
+	background: var(--accent-hi);
+}
+
+.clock.words {
+	gap: 2px;
+}
+
+.clock-lead {
+	color: var(--text-2);
+	font-size: calc(clamp(12px, 12cqh, 20px) * var(--ts, 1));
+}
+
+.clock-words {
+	/* Room for the tail of q and p, which the clipping would cut. */
+	margin-bottom: -0.14em;
+	padding-bottom: 0.14em;
+	overflow: hidden;
+	font-size: calc(clamp(15px, min(24cqh, 12cqw), 52px) * var(--ts, 1));
+	font-weight: 600;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+
+.clock.words .clock-date {
+	margin-top: 4px;
+}
+
+.clock.binary {
+	padding: 12px 18px;
+}
+
+.bits {
+	display: flex;
+	flex: 1;
+	gap: clamp(4px, 2cqw, 10px);
+	min-height: 0;
+	max-height: 150px;
+}
+
+.bit-col {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8%;
+	height: 100%;
+	aspect-ratio: 1 / 5.4;
+}
+
+.bit-col:nth-child(2n):not(:last-child) {
+	margin-right: clamp(6px, 3cqw, 16px);
+}
+
+.bit-col i {
+	width: 100%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: color-mix(in oklab, var(--text) 12%, transparent);
+}
+
+.bit-col i.on {
+	background: var(--accent-hi);
+}
+
+.bit-col small {
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.world {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-rows: repeat(var(--n), 1fr);
+	padding: 8px 16px;
+}
+
+.world-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	min-height: 0;
+	color: var(--text-2);
+}
+
+.world-row + .world-row {
+	border-top: 1px solid var(--line);
+}
+
+.world-row.night .world-time {
+	color: var(--text-2);
+}
+
+.world-city {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text);
+	font-size: calc(clamp(13px, calc(16cqh / var(--n)), 18px) * var(--ts, 1));
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.world-city small {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	color: var(--text-2);
+	font-size: max(11px, 0.75em);
+	font-weight: 400;
+}
+
+.world-time {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text);
+	white-space: nowrap;
+	font-size: calc(clamp(16px, min(calc(42cqh / var(--n)), 14cqw), 44px) * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+}
+
+@container (max-width: 200px) {
+	.world-row > svg {
+		display: none;
+	}
+
+	.world {
+		padding-inline: 10px;
+	}
+
+	.world-row {
+		gap: 6px;
+	}
+
+	.world-city {
+		display: block;
+		text-overflow: ellipsis;
+	}
+
+	.world-city small {
+		display: block;
+	}
+}
+
+@container (max-width: 150px) {
+	.world-city small {
+		display: none;
+	}
+}
+
+@container (max-width: 120px) and (min-height: 150px) {
+	.world-row {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 0;
+	}
+
+	.world-city {
+		flex: none;
+		max-width: 100%;
+	}
+}

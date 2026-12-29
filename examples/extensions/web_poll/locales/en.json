@@ -1,0 +1,9 @@
+{
+  "web_poll.name": "Web service",
+  "web_poll.description": "Reads the stars of a GitHub repository every five minutes.",
+  "web_poll.repo": "Repository",
+  "web_poll.repo_help": "Its owner and name, such as alexistb2904/DashHub.",
+  "web_poll.repo_missing": "Type a repository as owner/name.",
+  "web_poll.stars": "Stars",
+  "web_poll.no_answer": "GitHub did not answer: {error}"
+}

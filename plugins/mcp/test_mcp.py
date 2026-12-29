@@ -11,9 +11,10 @@ from types import SimpleNamespace
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
-from dashhub import deck_tools, devices  # noqa: E402
+from dashhub.ai import deck_tools
+from dashhub.displays import devices  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("mcp_plugin", HERE / "plugin.py")
 mcp = importlib.util.module_from_spec(spec)

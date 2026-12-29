@@ -1,0 +1,266 @@
+.rings {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+	grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+	gap: 12px;
+	padding: 10px 12px;
+	overflow: hidden;
+}
+
+.ring,
+.rc {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: 0;
+	min-height: 0;
+}
+
+.rings.side .ring,
+.rings.side .rc {
+	flex-direction: row;
+	gap: 10px;
+}
+
+.rings-more {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	z-index: 1;
+	padding: 1px 7px;
+	border-radius: calc(999px * var(--round));
+	background: var(--raise);
+	color: var(--text-2);
+	font-size: calc(11px * var(--ts, 1));
+	line-height: 1.5;
+}
+
+.ring-dial {
+	position: relative;
+	flex: none;
+	width: var(--d);
+	color: var(--text-2);
+}
+
+.ring-arc {
+	display: block;
+	width: 100%;
+	height: auto;
+	fill: none;
+	stroke: var(--raise);
+	stroke-linecap: round;
+	stroke-width: 8;
+}
+
+.ring-fill {
+	stroke: var(--text-2);
+	transition:
+		stroke-dasharray var(--glide, 600ms) var(--ease),
+		stroke 300ms var(--ease);
+}
+
+.ring.high .ring-fill {
+	stroke: var(--accent-hi);
+}
+
+.ring-dial .icon {
+	position: absolute;
+	top: 53.2%;
+	left: 50%;
+	width: 32%;
+	height: auto;
+	transform: translate(-50%, -50%);
+}
+
+.ring-text {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.rings.side .ring-text {
+	align-items: flex-start;
+}
+
+.ring-value {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--text);
+	font-size: calc(15px * var(--ts, 1));
+	font-weight: 500;
+	line-height: 1.1;
+	white-space: nowrap;
+	transition: color 300ms var(--ease);
+}
+
+.ring-value small {
+	margin-left: 1px;
+	font-size: calc(12px * var(--ts, 1));
+	font-weight: 400;
+}
+
+.ring.high .ring-value {
+	color: var(--accent-hi);
+}
+
+.ring-name {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: calc(12px * var(--ts, 1));
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rings.big .ring-value {
+	font-size: calc(22px * var(--ts, 1));
+}
+
+.rings.side .ring-value {
+	font-size: calc(clamp(15px, var(--d) * 0.2, 24px) * var(--ts, 1));
+}
+
+.rings.big .ring-value small {
+	font-size: calc(13px * var(--ts, 1));
+}
+
+.rings.big .ring-name {
+	font-size: calc(14px * var(--ts, 1));
+}
+
+.ring.off .ring-arc,
+.ring.off .ring-value {
+	opacity: 0.55;
+}
+
+.rc {
+	gap: 8px;
+	container-type: inline-size;
+}
+
+@container (max-width: 70px) {
+	.rc-title {
+		display: none;
+	}
+}
+
+.rc-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	max-width: 100%;
+	color: var(--text);
+	font-size: calc(14px * var(--ts, 1));
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+.rings.big .rc-head {
+	font-size: calc(16px * var(--ts, 1));
+}
+
+.rings.side .rc-head {
+	order: 1;
+}
+
+@container (max-width: 360px) {
+	.rings:not(.big) .rc-head {
+		gap: 4px;
+		font-size: calc(12px * var(--ts, 1));
+	}
+
+	.rings:not(.big) .rc-head .icon {
+		width: 14px;
+		height: 14px;
+	}
+}
+
+.rc-head .icon {
+	flex: none;
+	color: var(--text-2);
+}
+
+.rc-title {
+	min-width: 0;
+	overflow: hidden;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.rc-dial {
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--d);
+	aspect-ratio: 1;
+}
+
+.rc-arc {
+	display: block;
+	grid-area: 1 / 1;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: var(--raise);
+	stroke-linecap: round;
+	stroke-width: 11;
+}
+
+.rc .ring-fill {
+	stroke: var(--accent-hi);
+}
+
+.rc-value {
+	grid-area: 1 / 1;
+	max-width: 100%;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text);
+	font-size: max(11px, calc(var(--d) * 0.22 * var(--ts, 1)));
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1;
+	white-space: nowrap;
+	transition: color 300ms var(--ease);
+}
+
+.rc-value small {
+	margin-left: 2px;
+	font-size: 0.5em;
+	font-weight: 400;
+}
+
+.rc-glyph {
+	position: absolute;
+	bottom: 1%;
+	left: 50%;
+	display: grid;
+	color: var(--text-2);
+	transform: translateX(-50%);
+}
+
+.rings:not(.big) .rc-glyph {
+	display: none;
+}
+
+.rc.high .rc-value {
+	color: var(--accent-hi);
+}
+
+.rc.off .rc-arc,
+.rc.off .rc-value {
+	opacity: 0.55;
+}

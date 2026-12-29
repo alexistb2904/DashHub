@@ -2,11 +2,39 @@ const { html, hooks, live: state = window.DashHub.state, editing, registerWidget
 const { useEffect, useRef, useState } = hooks;
 
 const ICONS = {
-  power: "power", power_on: "power", power_off: "power", up: "chevron-up", down: "chevron-down", left: "chevron-left", right: "chevron-right",
-  back: "undo", home: "home", menu: "menu", exit: "x", info: "info", guide: "calendar", settings: "settings", search: "search",
-  volume_up: "plus", volume_down: "minus", mute: "volume-off", channel_up: "chevron-up", channel_down: "chevron-down", input: "swap",
-  play_pause: "play", play: "play", pause: "pause", stop: "stop", previous: "prev", next: "next", rewind: "rewind", forward: "forward",
-  record: "record", subtitles: "subtitles", enter: "check", delete: "backspace",
+  power: "power",
+  power_on: "power",
+  power_off: "power",
+  up: "chevron-up",
+  down: "chevron-down",
+  left: "chevron-left",
+  right: "chevron-right",
+  back: "undo",
+  home: "home",
+  menu: "menu",
+  exit: "x",
+  info: "info",
+  guide: "calendar",
+  settings: "settings",
+  search: "search",
+  volume_up: "plus",
+  volume_down: "minus",
+  mute: "volume-off",
+  channel_up: "chevron-up",
+  channel_down: "chevron-down",
+  input: "swap",
+  play_pause: "play",
+  play: "play",
+  pause: "pause",
+  stop: "stop",
+  previous: "prev",
+  next: "next",
+  rewind: "rewind",
+  forward: "forward",
+  record: "record",
+  subtitles: "subtitles",
+  enter: "check",
+  delete: "backspace",
 };
 const GROUPS = {
   volume: ["volume_up", "mute", "volume_down"],
@@ -71,7 +99,8 @@ function useHold(send, repeats) {
 function Key({ w, id, name, icon, text, on, cls = "", label }) {
   const hold = useHold(() => press(w, id, name), REPEATS.has(name));
   const color = GROUPS.colors.includes(name);
-  const body = text ?? (color ? html`<i class="rmt-ink" />` : /^\d$/.test(name) ? name : ICONS[name] || icon ? html`<${Icon} name=${icon ?? ICONS[name]} size=${24} />` : named(name));
+  const body =
+    text ?? (color ? html`<i class="rmt-ink" />` : /^\d$/.test(name) ? name : ICONS[name] || icon ? html`<${Icon} name=${icon ?? ICONS[name]} size=${24} />` : named(name));
   return html`<button type="button" class=${`rmt-key ${cls}${color ? ` rmt-${name}` : ""}${on ? " on" : ""}`} aria-label=${label ?? named(name)} title=${label ?? named(name)}
     aria-pressed=${on === undefined ? null : Boolean(on)} ...${hold}>${body}</button>`;
 }
@@ -92,8 +121,10 @@ function Nav({ w, id, d }) {
 function Group({ w, id, d, group }) {
   const keys = GROUPS[group].filter((k) => d.keys.includes(k) && !((k === "play" || k === "pause") && d.keys.includes("play_pause")));
   return html`<div class=${`rmt-group rmt-g-${group}`} role="group" aria-label=${t(`remotes.group_${group}`)}>
-    ${keys.map((k) => html`<${Key} key=${k} w=${w} id=${id} name=${k} on=${k === "mute" && d.muted !== null ? d.muted : undefined}
-      icon=${k === "play_pause" && d.playing ? "pause" : undefined} />`)}
+    ${keys.map(
+      (k) => html`<${Key} key=${k} w=${w} id=${id} name=${k} on=${k === "mute" && d.muted !== null ? d.muted : undefined}
+      icon=${k === "play_pause" && d.playing ? "pause" : undefined} />`
+    )}
   </div>`;
 }
 
@@ -101,9 +132,14 @@ function Launch({ w, id, d, show, tap }) {
   const rows = listed(id, show);
   const at = show === "apps" ? d.app : d.source;
   return html`<div class="rmt-list">
-    ${rows.map((r) => html`<${Tap} key=${r.id} cls="rmt-row" label=${r.name} on=${at === r.id}
-      tap=${() => { run(w, show === "apps" ? "remotes.open_app" : "remotes.source", { device: id || "default", [show === "apps" ? "app" : "source"]: r.id }); tap?.(); }}>
-      <span>${r.name}</span><//>`)}
+    ${rows.map(
+      (r) => html`<${Tap} key=${r.id} cls="rmt-row" label=${r.name} on=${at === r.id}
+      tap=${() => {
+        run(w, show === "apps" ? "remotes.open_app" : "remotes.source", { device: id || "default", [show === "apps" ? "app" : "source"]: r.id });
+        tap?.();
+      }}>
+      <span>${r.name}</span><//>`
+    )}
   </div>`;
 }
 
@@ -121,8 +157,13 @@ function KeysSheet({ w, id }) {
   return html`<div class="sheet-body rmt-sheet"><h2 class="sheet-title">${d.name}</h2>
     ${d.keys.includes("1") && html`<${Group} w=${w} id=${id} d=${d} group="numbers" />`}
     ${d.keys.includes("red") && html`<${Group} w=${w} id=${id} d=${d} group="colors" />`}
-    ${others.length > 0 && html`<div class="rmt-list">${others.map((k) => html`<${Key} key=${k} w=${w} id=${id} name=${k} cls="rmt-row"
-      text=${html`${ICONS[k] && html`<${Icon} name=${ICONS[k]} size=${20} />`}<span>${named(k)}</span>`} />`)}</div>`}</div>`;
+    ${
+      others.length > 0 &&
+      html`<div class="rmt-list">${others.map(
+        (k) => html`<${Key} key=${k} w=${w} id=${id} name=${k} cls="rmt-row"
+      text=${html`${ICONS[k] && html`<${Icon} name=${ICONS[k]} size=${20} />`}<span>${named(k)}</span>`} />`
+      )}</div>`
+    }</div>`;
 }
 
 function TextSheet({ w, id, close }) {
@@ -177,8 +218,13 @@ function Remote({ w }) {
         ${["volume_down", "mute", "volume_up"].filter((k) => sound.keys.includes(k)).map((k) => html`<${Key} key=${k} w=${w} id=${soundId} name=${k} on=${k === "mute" && sound.muted !== null ? sound.muted : undefined} />`)}
         ${sound.volume !== null && html`<span class="rmt-level" aria-label=${t("remotes.volume")}>${Math.round(sound.volume * 100)}</span>`}
       </div>
-      ${play && html`<div class="rmt-line">${["previous", "rewind", "play_pause", ...(has("play_pause") ? [] : ["play", "pause"]), "forward", "next"].filter(has).map((k) => html`<${Key} key=${k} w=${w} id=${id} name=${k}
-        icon=${k === "play_pause" && d.playing ? "pause" : undefined} />`)}</div>`}
+      ${
+        play &&
+        html`<div class="rmt-line">${["previous", "rewind", "play_pause", ...(has("play_pause") ? [] : ["play", "pause"]), "forward", "next"].filter(has).map(
+          (k) => html`<${Key} key=${k} w=${w} id=${id} name=${k}
+        icon=${k === "play_pause" && d.playing ? "pause" : undefined} />`
+        )}</div>`
+      }
       ${apps.length > 0 && html`<${Tap} icon="app" cls="rmt-apps" label=${t("remotes.apps")} tap=${() => openSheet(ListSheet, { w, id, show: "apps" })}><span>${t("remotes.apps")}</span><//>`}
     </div>
   </div>`;
@@ -192,28 +238,47 @@ function Touch({ w, id, d }) {
   const go = (key) => {
     if (busy.current || !d.keys.includes(key)) return;
     busy.current = true;
-    Promise.resolve(press(w, id, key)).finally(() => { busy.current = false; });
+    Promise.resolve(press(w, id, key)).finally(() => {
+      busy.current = false;
+    });
   };
   const place = (e) => {
     const r = box.current.getBoundingClientRect();
     setDot({ x: e.clientX - r.left, y: e.clientY - r.top });
   };
   return html`<div ref=${box} class="rmt-touch" data-noswipe tabIndex="0" role="application" aria-label=${t("remotes.touch_hint")}
-    onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, y: e.clientY, moved: false }; place(e); }}
+    onPointerDown=${(e) => {
+      if (editing.value) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      at.current = { x: e.clientX, y: e.clientY, moved: false };
+      place(e);
+    }}
     onPointerMove=${(e) => {
       const s = at.current;
       if (!s) return;
       place(e);
-      const x = e.clientX - s.x, y = e.clientY - s.y;
+      const x = e.clientX - s.x,
+        y = e.clientY - s.y;
       if (Math.max(Math.abs(x), Math.abs(y)) < SWIPE) return;
       go(Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : y > 0 ? "down" : "up");
       at.current = { x: e.clientX, y: e.clientY, moved: true };
     }}
-    onPointerUp=${(e) => { const s = at.current; at.current = null; setDot(null); if (s && !s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < SLIP) go("ok"); }}
-    onPointerCancel=${() => { at.current = null; setDot(null); }}
+    onPointerUp=${(e) => {
+      const s = at.current;
+      at.current = null;
+      setDot(null);
+      if (s && !s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < SLIP) go("ok");
+    }}
+    onPointerCancel=${() => {
+      at.current = null;
+      setDot(null);
+    }}
     onKeyDown=${(e) => {
       const key = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "ok", Backspace: "back" }[e.key];
-      if (key && !editing.value) { e.preventDefault(); go(key); }
+      if (key && !editing.value) {
+        e.preventDefault();
+        go(key);
+      }
     }}>
     <span>${d.problem ? says(d) : t("remotes.touch_hint")}</span>${dot && html`<i style=${`transform: translate(${dot.x}px, ${dot.y}px)`} />`}
   </div>`;

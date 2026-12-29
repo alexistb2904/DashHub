@@ -4,10 +4,11 @@ import shutil
 import subprocess
 import sys
 
-from dashhub import focus, keyart
+from dashhub.platform import focus
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 from dashhub.builtin.inputs import winput
-from dashhub.pc import sensors
+from dashhub.platform.pc import sensors
 
 # Teams retired its local API for third-party controls on June 30, 2026: each app gets its own documented shortcuts.
 KEYS = {

@@ -10,8 +10,20 @@ const offline = () => ({ icon: "broadcast", title: t("mqtt.not_connected"), hint
 const OPENS = ["mqtt.is_open", "mqtt.is_closed"];
 const SENSES = ["mqtt.detected", "mqtt.clear"];
 const BINARY = {
-  door: OPENS, window: OPENS, opening: OPENS, garage_door: OPENS, motion: SENSES, occupancy: SENSES, presence: SENSES,
-  smoke: SENSES, gas: SENSES, carbon_monoxide: SENSES, moisture: SENSES, vibration: SENSES, problem: SENSES, tamper: SENSES,
+  door: OPENS,
+  window: OPENS,
+  opening: OPENS,
+  garage_door: OPENS,
+  motion: SENSES,
+  occupancy: SENSES,
+  presence: SENSES,
+  smoke: SENSES,
+  gas: SENSES,
+  carbon_monoxide: SENSES,
+  moisture: SENSES,
+  vibration: SENSES,
+  problem: SENSES,
+  tamper: SENSES,
 };
 
 function plain(value, unit) {
@@ -36,7 +48,12 @@ function thing(id) {
   const r = record(id);
   if (!r) return undefined;
   const th = {
-    name: r.name, icon: r.icon, text: describe(r), on: r.on, online: r.online, assumed: r.assumed,
+    name: r.name,
+    icon: r.icon,
+    text: describe(r),
+    on: r.on,
+    online: r.online,
+    assumed: r.assumed,
     kind: ["light", "switch", "cover", "sensor"].includes(r.kind) ? r.kind : r.kind === "binary_sensor" ? "sensor" : "other",
     power: r.kind === "switch" || r.kind === "light",
     tap: { switch: "toggle", light: "toggle", button: "run", number: "sheet", select: "sheet", cover: "sheet" }[r.kind] ?? "none",
@@ -124,8 +141,13 @@ function Row({ w, id }) {
         <span class="mqtt-label">${r.name}</span>
         ${text && html`<span class="mqtt-state">${text}</span>`}
       </button>
-      ${!sensor && (r.kind === "switch" || r.kind === "light") && !r.assumed && html`
-        <button class="mqtt-press" aria-pressed=${Boolean(r.on)} aria-label=${r.name} onClick=${() => go("toggle")}><${Icon} name="power" size=${20} /></button>`}
+      ${
+        !sensor &&
+        (r.kind === "switch" || r.kind === "light") &&
+        !r.assumed &&
+        html`
+        <button class="mqtt-press" aria-pressed=${Boolean(r.on)} aria-label=${r.name} onClick=${() => go("toggle")}><${Icon} name="power" size=${20} /></button>`
+      }
       ${r.kind === "button" && html`<button class="mqtt-press" aria-label=${`${t("mqtt.press")}, ${r.name}`} onClick=${() => go("run")}><${Icon} name="bolt" size=${20} /></button>`}
     </li>`;
 }
@@ -136,8 +158,7 @@ function Devices({ w }) {
   const every = !picked.length;
   const sorted = useMemo(() => (every && all ? Object.keys(all).sort((a, b) => all[a].name.localeCompare(all[b].name)) : []), [all, every]);
   if (!connected()) return html`<${Empty} ...${offline()} />`;
-  const ids = (every ? sorted : picked.filter((id) => all?.[id]))
-    .filter((id) => !w.group || all[id].group === w.group || all[id].area === w.group);
+  const ids = (every ? sorted : picked.filter((id) => all?.[id])).filter((id) => !w.group || all[id].group === w.group || all[id].area === w.group);
   if (!ids.length) return html`<${Empty} icon="list" title=${t("mqtt.no_device")} hint=${t("mqtt.no_device_hint")} />`;
   return html`
     <div class="mqtt-list">

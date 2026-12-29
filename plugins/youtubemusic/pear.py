@@ -6,7 +6,7 @@ import time
 
 import aiohttp
 
-from dashhub.musicapp import AppError, card
+from dashhub.toolkit.musicapp import AppError, card
 
 from .catalogue import artwork, picture, said, seconds
 

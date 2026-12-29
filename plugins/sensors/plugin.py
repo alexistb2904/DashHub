@@ -10,7 +10,7 @@ import threading
 import time
 
 from aiohttp import web
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, field
 from dashhub.builtin import power
 from dashhub.builtin.system import readable_hwinfo
@@ -109,7 +109,7 @@ def hwinfo_rows(snapshot):
 
 
 def aida_rows(snapshot):
-    from dashhub.windows.sensor_exports import parse_aida
+    from dashhub.platform.windows.sensor_exports import parse_aida
     out = {}
     for ident, title, value, unit in parse_aida(snapshot):
         if row := reading(title, value, unit, "AIDA64"):
@@ -149,10 +149,10 @@ class Sensors(Plugin):
             if sys.platform.startswith("linux"):
                 out = linux_rows()
             elif sys.platform == "darwin":
-                from dashhub.macos.hardware import sensors
+                from dashhub.platform.macos.hardware import sensors
                 out = mac_rows(sensors().sample()[1])
             elif sys.platform == "win32":
-                from dashhub.windows.sensor_exports import aida_snapshot
+                from dashhub.platform.windows.sensor_exports import aida_snapshot
                 try:
                     out = wmi_rows(*power.hardware_monitor().sample())
                 except Exception:

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE.parent)]
 SID = "01a25271-b94a-7933-86f1-8f0f9ddd547e"
 
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE.parent)]
 
 
 async def main():

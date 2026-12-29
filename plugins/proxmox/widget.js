@@ -72,7 +72,8 @@ function Sheet({ w }) {
       <h2 class="sheet-title">${t("proxmox.name")}</h2>
       <p class="sheet-sub">${s ? t("proxmox.summary", { running: s.running, total: s.total }) : ""}</p>
       <ul class="proxmox-cards">
-        ${guests.map((g) => html`
+        ${guests.map(
+          (g) => html`
           <li key=${g.id} class=${`proxmox-card is-${mood(g)}`}>
             <div class="proxmox-card-top">
               <span class="proxmox-dot" aria-hidden="true"></span>
@@ -85,11 +86,14 @@ function Sheet({ w }) {
               ${g.status === "running" && g.mem != null && html`<span>${t("proxmox.memory", { n: size(g.mem), max: size(g.maxmem) })}</span>`}
             </p>
             <div class="proxmox-actions">
-              ${g.status === "stopped"
-                ? html`<${Power} w=${w} g=${g} what="start" icon="play" />`
-                : html`<${Power} w=${w} g=${g} what="reboot" icon="refresh" /><${Power} w=${w} g=${g} what="shutdown" icon="power" />`}
+              ${
+                g.status === "stopped"
+                  ? html`<${Power} w=${w} g=${g} what="start" icon="play" />`
+                  : html`<${Power} w=${w} g=${g} what="reboot" icon="refresh" /><${Power} w=${w} g=${g} what="shutdown" icon="power" />`
+              }
             </div>
-          </li>`)}
+          </li>`
+        )}
       </ul>
     </div>`;
 }

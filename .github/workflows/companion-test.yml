@@ -2,10 +2,10 @@ name: companion test
 
 on:
     push:
-        branches: [main, "feat/companion-*"]
-        paths: ["companion/**", ".github/workflows/companion-test.yml"]
+        branches: [main, "feat/**"]
+        paths: ["apps/android/**", ".github/workflows/companion-test.yml"]
     pull_request:
-        paths: ["companion/**", ".github/workflows/companion-test.yml"]
+        paths: ["apps/android/**", ".github/workflows/companion-test.yml"]
     workflow_dispatch:
 
 permissions:
@@ -26,5 +26,5 @@ jobs:
               with:
                   packages: "platform-tools platforms;android-36 build-tools;36.0.0"
             - name: Compile Android Companion and run JVM tests
-              working-directory: companion
+              working-directory: apps/android
               run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug

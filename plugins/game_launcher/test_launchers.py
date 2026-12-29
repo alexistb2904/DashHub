@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("steam_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 steam = importlib.util.module_from_spec(spec)
@@ -383,7 +383,8 @@ async def main():
         f.truncate(250_000_000)
     launchers.heroic_folders = lambda: [heroic]
     launchers.lutris_folders = lambda: [lutris]
-    from dashhub import apps, photos
+    from dashhub.platform import apps
+    from dashhub.media import photos
     apps.app_icon = lambda path, process: b"\x89PNGicon" if path.endswith("Portal2.exe") else None
 
     host = Host()

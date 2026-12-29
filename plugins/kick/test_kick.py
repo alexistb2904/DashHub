@@ -19,13 +19,13 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 
 spec = importlib.util.spec_from_file_location("kick_plugin", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 kk = sys.modules["kick_plugin"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kk)
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 
 SECRETS = ("tok-secret-1", "tok-secret-2", "ref-secret-1", "ref-secret-2", "app-secret")
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)

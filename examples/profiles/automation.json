@@ -1,0 +1,21 @@
+{
+	"format": "dashhub.profile",
+	"version": 1,
+	"profile": { "name": "Work breaks", "icon": "clock", "trigger": "manual" },
+	"pages": [{ "id": "breaks", "name": "Breaks", "icon": "clock", "cols": 8, "rows": 5, "widgets": [{ "id": "clock", "type": "clock", "x": 0, "y": 0, "w": 6, "h": 4 }] }],
+	"automations": [
+		{
+			"id": "lunch",
+			"name": "Lunch",
+			"trigger": { "kind": "time", "at": "12:30", "days": [1, 2, 3, 4, 5] },
+			"actions": [{ "do": "flow.notify", "title": "Time for lunch" }]
+		},
+		{
+			"id": "busy",
+			"name": "Computer busy",
+			"trigger": { "kind": "when", "conds": [{ "path": "system.cpu", "op": ">", "value": "90" }], "join": "and", "hold": 30 },
+			"cooldown": 600,
+			"actions": [{ "do": "flow.notify", "title": "The processor has been busy for 30 seconds" }]
+		}
+	]
+}

@@ -1,0 +1,262 @@
+.ed {
+	--panel: color-mix(in oklab, var(--shell) 50%, var(--ground));
+	--field: color-mix(in oklab, var(--accent) 6%, var(--well));
+	--placeholder: color-mix(in oklab, var(--text-2) 80%, var(--tile));
+	display: grid;
+	grid-template:
+		"top top top" 56px "left pages right" auto "left stage right" minmax(0, 1fr) / min(var(--left-width, clamp(372px, 24vw, 480px)), (100vw - 280px) / 2) minmax(0, 1fr)
+		min(var(--right-width, 388px), (100vw - 280px) / 2);
+	height: 100vh;
+	font-size: 14px;
+}
+
+.ed-top {
+	grid-area: top;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 0 14px 0 18px;
+	overflow: hidden;
+	background: var(--shell);
+}
+
+.ed-top-gap {
+	flex: 1 1 0;
+}
+
+.brand {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 9px;
+	margin-right: 8px;
+	font-size: 16px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.pagetabs {
+	--fl: #000;
+	--fr: #000;
+	display: flex;
+	flex: 0 1 auto;
+	gap: 4px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+	mask-image: linear-gradient(to right, var(--fl), #000 28px, #000 calc(100% - 28px), var(--fr));
+}
+
+.pagetabs.more-left {
+	--fl: transparent;
+}
+
+.pagetabs.more-right {
+	--fr: transparent;
+}
+
+.pagetab {
+	display: flex;
+	align-items: center;
+	flex: none;
+	gap: 8px;
+	height: 36px;
+	padding: 0 14px;
+	border-radius: calc(10px * var(--round));
+	color: var(--text-2);
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.pagetab:hover {
+	background: var(--tile);
+	color: var(--text);
+}
+
+.pagetab.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.pagetabs.sorting .pagetab,
+.rail.sorting .rail-btn {
+	transition: transform 160ms var(--ease);
+}
+
+.pagetabs.sorting .pagetab.dragging,
+.rail.sorting .rail-btn.dragging {
+	position: relative;
+	z-index: 1;
+	box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+	cursor: grabbing;
+	transition: none;
+}
+
+:is(.pagetab, .rail-btn).dragging:not(.on) {
+	background: var(--raise);
+	color: var(--text);
+}
+
+button.save {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: calc(8px * var(--round));
+}
+
+button.save:hover {
+	background: var(--raise);
+}
+
+.save {
+	display: flex;
+	align-items: center;
+	flex: none;
+	gap: 8px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.save-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--text-2);
+	transition: background 200ms var(--ease);
+}
+
+.save.saving .save-dot {
+	background: var(--warn);
+}
+
+.save.error {
+	color: var(--accent-hi);
+}
+
+.save.error .save-dot {
+	background: var(--accent-hi);
+}
+
+.ed-left,
+.ed-right {
+	min-height: 0;
+	background: var(--panel);
+}
+
+.ed-left {
+	grid-area: left;
+	display: flex;
+	flex-direction: column;
+}
+
+.ed-right {
+	grid-area: right;
+	padding-bottom: 32px;
+	overflow-y: auto;
+}
+
+.ed {
+	position: relative;
+}
+
+.ed.no-left {
+	grid-template-columns: 0 minmax(0, 1fr) min(var(--right-width, 388px), (100vw - 280px) / 2);
+}
+
+.ed.no-right {
+	grid-template-columns: min(var(--left-width, clamp(372px, 24vw, 480px)), (100vw - 280px) / 2) minmax(0, 1fr) 0;
+}
+
+.ed.no-left.no-right {
+	grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.ed.no-left .ed-left,
+.ed.no-right .ed-right {
+	display: none;
+}
+
+.ed-toggle {
+	flex: none;
+	padding: 0 9px;
+}
+
+.ed-toggle[aria-pressed="false"] {
+	color: var(--text-2);
+}
+
+.ed-resize {
+	z-index: 31;
+	width: 10px;
+	cursor: col-resize;
+	touch-action: none;
+}
+
+.ed-resize.left {
+	grid-area: left;
+	justify-self: end;
+	margin-right: -5px;
+}
+.ed-resize.right {
+	grid-area: right;
+	justify-self: start;
+	margin-left: -5px;
+}
+.ed-resize:hover,
+.ed-resize:focus-visible {
+	background: var(--accent-hi);
+	outline: none;
+}
+
+@media (max-width: 1179px) {
+	.ed,
+	.ed.no-left,
+	.ed.no-right {
+		grid-template-columns: 0 minmax(0, 1fr) 0;
+	}
+
+	.ed-left,
+	.ed-right {
+		grid-area: auto;
+		position: absolute;
+		top: 56px;
+		bottom: 0;
+		z-index: 30;
+		width: min(380px, calc(100vw - 40px));
+		box-shadow:
+			0 0 0 1px var(--line),
+			0 20px 50px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	}
+
+	.ed-left {
+		left: 0;
+		width: min(var(--left-width, 380px), calc(100vw - 40px));
+	}
+
+	.ed-right {
+		right: 0;
+		width: min(var(--right-width, 380px), calc(100vw - 40px));
+	}
+
+	.ed-resize {
+		position: absolute;
+		top: 56px;
+		bottom: 0;
+	}
+	.ed-resize.left {
+		left: min(var(--left-width, 380px), calc(100vw - 40px));
+		transform: translateX(-50%);
+		margin: 0;
+	}
+	.ed-resize.right {
+		right: min(var(--right-width, 380px), calc(100vw - 40px));
+		transform: translateX(50%);
+		margin: 0;
+	}
+
+	.ed-top {
+		gap: 8px;
+		padding: 0 10px;
+	}
+}

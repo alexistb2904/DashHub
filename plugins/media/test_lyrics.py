@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE.parent)]
 
 from media.plugin import parse_lrc, parse_lyricsfile, parse_ttml  # noqa: E402
 
@@ -111,7 +111,7 @@ for source, name in ((media._from_lrclib, "LRCLIB"), (media._from_lrcmux, "lrcmu
 from types import SimpleNamespace  # noqa: E402
 from unittest import mock  # noqa: E402
 
-with mock.patch.dict(sys.modules, {name: mock.MagicMock() for name in ("objc", "AppKit", "dashhub.macos.builtin")}):
+with mock.patch.dict(sys.modules, {name: mock.MagicMock() for name in ("objc", "AppKit", "dashhub.platform.macos.builtin")}):
     from media import macos  # noqa: E402
 
 for playing, app, scripts in ((("Music", "Spotify"), "Spotify", ["Spotify"]), (("Music",), "Music", ["Spotify", "Music"]),

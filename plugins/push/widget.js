@@ -1,5 +1,5 @@
 // The Webhook value widget. Values arrive under state.push.<key>, sent by POST /api/push/<key>.
-const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, Empty, t, now } = window.DashHub;
+const { html, live: state = window.DashHub.state, registerWidget, Icon, Empty, t, now } = window.DashHub;
 
 const ALERT = new Set(["warn", "error"]);
 const alertClass = (level) => (ALERT.has(level) ? " is-alert" : "");
@@ -13,18 +13,11 @@ function age(at) {
   return t("push.days_ago", { n: Math.round(s / 86400) });
 }
 
-function useTick(ms) {
-  const [, set] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 const shown = (v) => (typeof v === "boolean" ? t(v ? "push.on" : "push.off") : v == null ? "" : String(v));
 
 function Ring({ ratio }) {
-  const r = 42, c = 2 * Math.PI * r;
+  const r = 42,
+    c = 2 * Math.PI * r;
   return html`<svg class="push-ring" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r=${r} class="push-ring-track" />
     <circle cx="50" cy="50" r=${r} class="push-ring-fill" stroke-dasharray=${`${c * ratio} ${c}`} transform="rotate(-90 50 50)" />
@@ -34,7 +27,9 @@ function Ring({ ratio }) {
 function Spark({ series }) {
   const points = series.filter((v) => typeof v === "number" && Number.isFinite(v));
   if (points.length < 2) return null;
-  const lo = Math.min(...points), hi = Math.max(...points), span = hi - lo || 1;
+  const lo = Math.min(...points),
+    hi = Math.max(...points),
+    span = hi - lo || 1;
   const x = (i) => (i / (points.length - 1)) * 100;
   const y = (v) => 38 - ((v - lo) / span) * 36;
   const line = points.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join(" ");
@@ -44,7 +39,6 @@ function Spark({ series }) {
 }
 
 function PushedValue({ w }) {
-  useTick(30000);
   const key = (w.key || "").trim();
   if (!key) return html`<${Empty} icon="send" title=${t("push.pick_a_key")} hint=${t("push.pick_a_key_hint")} />`;
   const v = state.value.push?.[key];

@@ -22,8 +22,10 @@ function Calendar() {
 function Today() {
   const h = data();
   if (!h.list.length) return none();
-  const done = h.list.filter((x) => x.done).length, all = h.list.length;
-  const R = 40, C = 2 * Math.PI * R;
+  const done = h.list.filter((x) => x.done).length,
+    all = h.list.length;
+  const R = 40,
+    C = 2 * Math.PI * R;
   return html`
     <div class="hb-today">
       <svg viewBox="0 0 100 100" aria-hidden="true">

@@ -10,14 +10,14 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "server"), str(HERE.parent)]
+sys.path[:0] = [str(HERE.parents[1] / "apps" / "server"), str(HERE.parent)]
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 from applemusic import windows  # noqa: E402
 from applemusic.cider import Cider  # noqa: E402
 from applemusic.plugin import AppleMusic  # noqa: E402
-from dashhub.musicapp import AppError  # noqa: E402
+from dashhub.toolkit.musicapp import AppError  # noqa: E402
 
-with mock.patch.dict(sys.modules, {"dashhub.macos.builtin": mock.MagicMock()}):
+with mock.patch.dict(sys.modules, {"dashhub.platform.macos.builtin": mock.MagicMock()}):
     from applemusic import macos  # noqa: E402
 
 

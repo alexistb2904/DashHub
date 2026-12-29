@@ -1,0 +1,393 @@
+:is(.deck, .hub) > .rail {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 8px;
+	background: var(--shell);
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+.rail-btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: calc(var(--rail, 60px) - 16px);
+	height: calc(var(--rail, 60px) - 16px);
+	border-radius: calc(12px * var(--round));
+	color: var(--text-2);
+	transition:
+		background 180ms var(--ease),
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.deck .rail-btn > :is(svg, img) {
+	width: calc(var(--rail) * 0.4);
+	height: calc(var(--rail) * 0.4);
+}
+
+.rail-btn:active {
+	transform: scale(0.94);
+}
+
+.rail-btn.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.rail-end {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-direction: inherit;
+	flex: none;
+	gap: inherit;
+	margin-top: auto;
+	background: var(--shell);
+	box-shadow: 0 12px 0 var(--shell);
+}
+
+.rail-end:empty {
+	display: none;
+}
+
+.rail-end::before {
+	content: "";
+	position: absolute;
+	inset: auto 0 100%;
+	height: 12px;
+	background: linear-gradient(to bottom, transparent, var(--shell));
+	pointer-events: none;
+}
+
+.rail-off {
+	display: grid;
+	place-items: center;
+	width: calc(var(--rail, 60px) - 16px);
+	height: calc(var(--rail, 60px) - 16px);
+	color: var(--accent-hi);
+}
+
+:is(.deck, .hub)[data-side="right"] {
+	grid-template-columns: minmax(0, 1fr) var(--rail);
+}
+
+:is(.deck, .hub)[data-side="right"] > .rail {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) {
+	grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+:is(.deck, .hub)[data-side="bottom"] {
+	grid-template-rows: minmax(0, 1fr) auto;
+}
+
+:is(.deck, .hub)[data-side="bottom"] > .rail {
+	grid-row: 2;
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail {
+	flex-direction: row;
+	padding: 8px 12px;
+	overflow: auto hidden;
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > * {
+	margin-top: 0;
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end {
+	right: 0;
+	bottom: auto;
+	margin-left: auto;
+	padding-left: 24px;
+	background: linear-gradient(to right, transparent, var(--shell) 24px);
+	box-shadow: 12px 0 0 var(--shell);
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-end::before {
+	display: none;
+}
+
+@media (max-width: 400px) {
+	:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail {
+		gap: 4px;
+		padding-inline: 8px;
+	}
+}
+
+:is(.deck, .hub):is([data-side="top"], [data-side="bottom"]) > .rail > .rail-profile {
+	margin: 0 4px 0 0;
+}
+
+/* Without its navigation the page takes the whole glass: the ground runs under a camera hole, the tiles stay clear of it. */
+.deck.immersive {
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	padding: 0;
+}
+
+.deck.immersive .page {
+	padding: max(12px, var(--safe-t)) max(12px, var(--safe-r)) max(12px, var(--safe-b)) max(12px, var(--safe-l));
+}
+
+:is(.deck.immersive, .hub.bare).phone .page {
+	padding-bottom: calc(28px + var(--safe-b));
+}
+
+.deck.immersive > .pages {
+	grid-area: 1 / 1;
+}
+
+.deck.immersive > .rail {
+	position: absolute;
+	z-index: 14;
+	inset: auto 0 0;
+	box-shadow: 0 0 32px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	transition:
+		transform 260ms var(--ease),
+		visibility 0s;
+}
+
+.deck.immersive[data-side="top"] > .rail {
+	inset: 0 0 auto;
+	padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) 8px calc(12px + var(--safe-l));
+}
+
+.deck.immersive[data-side="bottom"] > .rail {
+	padding: 8px calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l));
+}
+
+.deck.immersive[data-side="left"] > .rail {
+	inset: 0 auto 0 0;
+	padding: calc(12px + var(--safe-t)) 8px calc(12px + var(--safe-b)) calc(8px + var(--safe-l));
+}
+
+.deck.immersive[data-side="right"] > .rail {
+	inset: 0 0 0 auto;
+	padding: calc(12px + var(--safe-t)) calc(8px + var(--safe-r)) calc(12px + var(--safe-b)) 8px;
+}
+
+.deck.immersive:not(.nav-open) > .rail {
+	visibility: hidden;
+	transition:
+		transform 220ms var(--ease),
+		visibility 0s 220ms;
+}
+
+.deck.immersive[data-side="bottom"]:not(.nav-open) > .rail {
+	transform: translateY(100%);
+}
+
+.deck.immersive[data-side="top"]:not(.nav-open) > .rail {
+	transform: translateY(-100%);
+}
+
+.deck.immersive[data-side="left"]:not(.nav-open) > .rail {
+	transform: translateX(-100%);
+}
+
+.deck.immersive[data-side="right"]:not(.nav-open) > .rail {
+	transform: translateX(100%);
+}
+
+.nav-scrim {
+	position: absolute;
+	inset: 0;
+	z-index: 13;
+	cursor: default;
+}
+
+.nav-grip {
+	position: absolute;
+	z-index: 12;
+	inset: auto 0 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	height: calc(22px + var(--safe-b));
+	padding-bottom: calc(3px + var(--safe-b));
+	touch-action: none;
+}
+
+[data-side="top"] > .nav-grip {
+	inset: 0 0 auto;
+	align-items: flex-start;
+	height: calc(22px + var(--safe-t));
+	padding: calc(3px + var(--safe-t)) 0 0;
+}
+
+[data-side="left"] > .nav-grip,
+[data-side="right"] > .nav-grip {
+	inset: 0 auto 0 0;
+	align-items: center;
+	justify-content: flex-start;
+	width: calc(22px + var(--safe-l));
+	height: auto;
+	padding: 0 0 0 calc(3px + var(--safe-l));
+}
+
+[data-side="right"] > .nav-grip {
+	inset: 0 0 0 auto;
+	justify-content: flex-end;
+	width: calc(22px + var(--safe-r));
+	padding: 0 calc(3px + var(--safe-r)) 0 0;
+}
+
+.nav-tab {
+	position: absolute;
+	z-index: 12;
+	inset: auto auto 0 calc(50% - 32px);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	min-width: 64px;
+	min-height: 44px;
+	padding-bottom: var(--safe-b);
+	color: var(--text);
+}
+
+.nav-tab > span {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px 12px;
+	border-radius: 12px 12px 0 0;
+	background: color-mix(in srgb, var(--raise) 88%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+	transition: background 140ms var(--ease);
+}
+
+.nav-tab:is(:hover, :focus-visible) > span {
+	background: var(--line);
+}
+
+.nav-tab > .off {
+	color: var(--bad);
+}
+
+.nav-tab .nav-dots {
+	padding: 2px;
+	background: none;
+}
+
+[data-side="top"] > .nav-tab {
+	inset: 0 auto auto calc(50% - 32px);
+	align-items: flex-start;
+	padding: var(--safe-t) 0 0;
+}
+
+[data-side="top"] > .nav-tab > span {
+	border-radius: 0 0 12px 12px;
+}
+
+[data-side="left"] > .nav-tab,
+[data-side="right"] > .nav-tab {
+	inset: calc(50% - 32px) auto auto 0;
+	align-items: center;
+	justify-content: flex-start;
+	min-width: 44px;
+	min-height: 64px;
+	padding: 0 0 0 var(--safe-l);
+}
+
+[data-side="right"] > .nav-tab {
+	inset: calc(50% - 32px) 0 auto auto;
+	justify-content: flex-end;
+	padding: 0 var(--safe-r) 0 0;
+}
+
+:is([data-side="left"], [data-side="right"]) > .nav-tab > span {
+	flex-direction: column;
+	padding: 12px 1px;
+	border-radius: 0 12px 12px 0;
+}
+
+[data-side="right"] > .nav-tab > span {
+	border-radius: 12px 0 0 12px;
+}
+
+/* The dots on another edge than the bar. */
+.nav-spot {
+	position: absolute;
+	z-index: 12;
+	inset: auto auto 0 calc(50% - 48px);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 96px;
+	height: calc(22px + var(--safe-b));
+	padding-bottom: calc(3px + var(--safe-b));
+}
+
+span.nav-spot {
+	pointer-events: none;
+}
+
+.nav-spot[data-at="top"] {
+	inset: 0 auto auto calc(50% - 48px);
+	align-items: flex-start;
+	height: calc(22px + var(--safe-t));
+	padding: calc(3px + var(--safe-t)) 0 0;
+}
+
+.nav-spot:is([data-at="left"], [data-at="right"]) {
+	inset: calc(50% - 48px) auto auto 0;
+	align-items: center;
+	justify-content: flex-start;
+	width: calc(22px + var(--safe-l));
+	height: 96px;
+	padding: 0 0 0 calc(3px + var(--safe-l));
+}
+
+.nav-spot[data-at="right"] {
+	inset: calc(50% - 48px) 0 auto auto;
+	justify-content: flex-end;
+	width: calc(22px + var(--safe-r));
+	padding: 0 calc(3px + var(--safe-r)) 0 0;
+}
+
+.nav-dots {
+	display: flex;
+	gap: 5px;
+	padding: 2px 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ground) 72%, transparent);
+}
+
+:is([data-side="left"], [data-side="right"]) > :is(.nav-grip, .nav-tab) .nav-dots,
+.nav-spot:is([data-at="left"], [data-at="right"]) .nav-dots {
+	flex-direction: column;
+	padding: 6px 2px;
+}
+
+.nav-dots > i {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--text-2);
+	opacity: 0.55;
+	transition:
+		opacity 180ms var(--ease),
+		background 180ms var(--ease);
+}
+
+.nav-dots > i.on {
+	background: var(--text);
+	opacity: 1;
+}
+
+.nav-dots.off > i {
+	background: var(--bad);
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.deck.immersive > .rail,
+	.deck.immersive:not(.nav-open) > .rail {
+		transition: none;
+	}
+}

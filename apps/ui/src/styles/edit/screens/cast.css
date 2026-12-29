@@ -1,0 +1,251 @@
+.cast-status,
+.cast-part {
+	display: grid;
+	gap: 10px;
+}
+
+.cast-part {
+	margin-top: 8px;
+}
+
+.cast-status-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.cast-status-head .btn {
+	margin-left: auto;
+}
+
+.cast-phase {
+	padding: 2px 9px;
+	border-radius: calc(999px * var(--round));
+	background: var(--field);
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.cast-phase.on {
+	color: var(--text);
+}
+
+.cast-steps {
+	margin: 0;
+	padding: 0 14px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	list-style: none;
+}
+
+.cast-step {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 42px;
+	padding: 8px 0;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+.cast-step + .cast-step {
+	border-top: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
+}
+
+.cast-step.on,
+.cast-step.broken {
+	color: var(--text);
+}
+
+.cast-mark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.cast-step.on .cast-mark {
+	background: var(--raise);
+	box-shadow: none;
+}
+
+.cast-step.broken .cast-mark {
+	background: var(--accent);
+	color: var(--on-accent);
+	box-shadow: none;
+}
+
+.cast-step.pending .cast-mark {
+	animation: dot-pulse 1.2s steps(9) infinite;
+}
+
+.cast-step-text {
+	flex: 1;
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+}
+
+.cast-why {
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.cast-step .btn {
+	flex: none;
+}
+
+.cast-again {
+	justify-self: start;
+}
+
+.net-help {
+	max-width: 68ch;
+	margin-top: 12px;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.net-help > strong {
+	color: var(--text);
+	font-weight: 500;
+}
+
+.net-help p {
+	margin: 4px 0 0;
+}
+
+.net-help :is(ul, ol) {
+	display: grid;
+	gap: 6px;
+	margin: 6px 0 0;
+	padding-left: 18px;
+}
+
+.net-help .btn {
+	margin: 6px 0 2px;
+}
+
+.net-help li > .btn {
+	display: flex;
+}
+
+.cast-more summary {
+	padding: 4px 0;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.cast-more[open] summary {
+	margin-bottom: 8px;
+}
+
+.cast-option {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-top: 8px;
+	padding: 12px 14px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.cast-option strong {
+	font-weight: 500;
+}
+
+.cast-choices {
+	display: grid;
+	gap: 6px;
+}
+
+.cast-choice {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	padding: 8px 14px;
+	border: 1px solid transparent;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	color: inherit;
+	text-align: start;
+	transition:
+		background 140ms var(--ease),
+		border-color 140ms var(--ease);
+}
+
+.cast-choice:hover {
+	background: var(--raise);
+}
+
+.cast-choice.on {
+	border-color: var(--accent-hi);
+}
+
+.cast-choice > svg:last-child {
+	margin-left: auto;
+	color: var(--accent-hi);
+}
+
+.cast-choice-text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.cast-choice-text strong {
+	font-weight: 500;
+}
+
+.cast-choice-text span {
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cast-remove {
+	margin-right: auto;
+}
+
+.cast-qr {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px;
+	border-radius: calc(12px * var(--round));
+	background: color-mix(in oklch, var(--field) 60%, var(--panel));
+}
+
+.cast-qr img {
+	flex: none;
+	border-radius: calc(8px * var(--round));
+	image-rendering: pixelated;
+}
+
+.cast-qr-text {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+	font-size: 13px;
+}
+
+.cast-qr-text code {
+	color: var(--accent-hi);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}

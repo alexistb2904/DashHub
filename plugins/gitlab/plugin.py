@@ -2,9 +2,7 @@ import asyncio
 import ipaddress
 import json
 import math
-import os
 import re
-import sys
 import time
 from datetime import date, datetime
 from urllib.parse import quote, urlsplit
@@ -12,7 +10,9 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform.xdg import open_url
+from dashhub.toolkit.address import HOME_NAMES
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 SITE = "https://gitlab.com"
@@ -26,8 +26,6 @@ MAX_PROJECTS, MAX_AUTO, MAX_ROWS, MAX_STAGES = 12, 8, 30, 12
 REFS_WITH_LISTS, REFS_PER_READ = 4, 8  # GitLab scores a query and refuses one above 250, each branch name costs about 22
 EXPIRY_WARNING = 14
 SEEN = 1000
-# The names a home router, mDNS or Tailscale gives out: any other name with a dot can lead outside, where http is read on the way.
-HOME_NAMES = (".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain", ".fritz.box", ".ts.net")
 TOKEN = re.compile(r"[A-Za-z0-9_.=~+/-]{20,400}")
 PROJECT = re.compile(r"[A-Za-z0-9_][\w.+-]{0,254}(?:/[A-Za-z0-9_][\w.+-]{0,254}){1,20}", re.A)
 GID = re.compile(r"gid://gitlab/[A-Za-z:]+/(\d{1,20})")
@@ -62,13 +60,6 @@ class GitLabError(Exception):
     def __init__(self, kind, retry=0, text=""):
         super().__init__(kind)
         self.kind, self.retry, self.text = kind, retry, text
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def today():

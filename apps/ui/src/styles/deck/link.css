@@ -1,0 +1,131 @@
+.link {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 14px;
+	overflow: hidden;
+	text-align: center;
+	background: var(--ground);
+}
+
+.link > :not(.link-bar) {
+	position: relative;
+}
+
+.link-bar {
+	position: absolute;
+	inset: 0;
+	background: var(--shell);
+	transform-origin: left;
+	animation: link-fill var(--every) linear forwards;
+}
+
+@keyframes link-fill {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+.link-time {
+	font-size: calc(112px * var(--ts, 1));
+	font-weight: 300;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.link-msg {
+	margin: 0;
+	font-size: calc(28px * var(--ts, 1));
+	color: var(--text-2);
+}
+
+.link-actions {
+	display: flex;
+	gap: 16px;
+	margin-top: 18px;
+}
+
+.link-btn {
+	min-height: 56px;
+	padding: 0 32px;
+	border: 1px solid var(--line);
+	border-radius: var(--r);
+	background: var(--tile);
+	color: var(--text);
+	font: inherit;
+	font-size: calc(20px * var(--ts, 1));
+}
+
+.link-btn.primary {
+	border-color: transparent;
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.link.sleep {
+	background: #000;
+	color: #3d3836;
+}
+
+.link.sleep .link-time {
+	font-size: calc(150px * var(--ts, 1));
+}
+
+.link-date,
+.link-wx {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: calc(26px * var(--ts, 1));
+}
+
+.link-date {
+	display: block;
+}
+
+.link-date::first-letter {
+	text-transform: uppercase;
+}
+
+.link-hours {
+	display: flex;
+	gap: calc(36px * var(--ts, 1));
+	margin: calc(14px * var(--ts, 1)) 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: calc(22px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+}
+
+.link-hours li {
+	display: grid;
+	justify-items: center;
+	gap: calc(8px * var(--ts, 1));
+}
+
+.link-hours b {
+	font-weight: 500;
+}
+
+.link-wx .icon,
+.link-hours .icon {
+	width: calc(28px * var(--ts, 1));
+	height: calc(28px * var(--ts, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0s !important;
+	}
+
+	.link-bar {
+		display: none;
+	}
+}

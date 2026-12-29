@@ -10,9 +10,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from aiohttp import web
-from PIL import Image, ImageOps
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field
 
 if sys.platform == "win32":
@@ -57,6 +56,8 @@ def scan(roots):
 
 def thumbnail(file, longest=THUMB):
     """A preview comes from the author of the wallpaper: it is always drawn again, never sent as it is."""
+    from PIL import Image, ImageOps
+
     with Image.open(file, formats=("JPEG", "PNG", "GIF", "WEBP", "BMP")) as image:
         image.draft("RGB", (longest, longest))
         side = min(longest, *image.size)
@@ -357,6 +358,8 @@ class WallpaperEngine(Plugin):
 
     @staticmethod
     async def _send_preview(file, longest, cache):
+        from PIL import Image
+
         try:
             body = await asyncio.to_thread(thumbnail, file, longest)
         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):

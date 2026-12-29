@@ -1,0 +1,57 @@
+.insp-head {
+	padding: 18px 16px 14px;
+}
+
+.insp-head .lib-text > span:first-child {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.section {
+	border-top: 1px solid var(--line);
+}
+
+.section > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 44px;
+	padding: 0 16px;
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	list-style: none;
+	transition: color 140ms var(--ease);
+}
+
+.section > summary::-webkit-details-marker {
+	display: none;
+}
+
+.section > summary:hover {
+	color: var(--text);
+}
+
+.section > summary .icon {
+	transition: transform 200ms var(--ease);
+}
+
+.section[open] > summary .icon {
+	transform: rotate(180deg);
+}
+
+.section-body {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 2px 16px 18px;
+}
+
+.empty {
+	max-width: 34ch;
+	margin: 32px auto;
+	padding: 0 16px;
+	color: var(--text-2);
+	text-align: center;
+}

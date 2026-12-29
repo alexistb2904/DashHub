@@ -311,7 +311,9 @@
   height: 20px;
   border-radius: 50%;
   background: var(--text-2);
-  transition: transform 180ms var(--ease), background 180ms var(--ease);
+  transition:
+    transform 180ms var(--ease),
+    background 180ms var(--ease);
 }
 
 .lt-switch.on {

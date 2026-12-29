@@ -1,4 +1,21 @@
-const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, registerOpener, Icon, run, guess, openSheet, closeSheet, access, t, locale, Empty, Key } = window.DashHub;
+const {
+  html,
+  hooks,
+  live: state = window.DashHub.state,
+  editing,
+  registerWidget,
+  registerOpener,
+  Icon,
+  run,
+  guess,
+  openSheet,
+  closeSheet,
+  access,
+  t,
+  locale,
+  Empty,
+  Key,
+} = window.DashHub;
 
 const MESSAGES = {
   no_app: ["discord.discord_isnt_connected", "discord.connect_it_from_the_editor_on"],
@@ -45,10 +62,12 @@ function useSize() {
 function fit(n, box, { gap, padW, padH, min, max, text = () => 0 }) {
   if (!box || !n) return { size: min, cols: Math.max(1, n) };
   const tallest = (room) => {
-    let lo = 0, hi = Math.max(0, Math.floor(room));
+    let lo = 0,
+      hi = Math.max(0, Math.floor(room));
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (mid + text(mid) <= room) lo = mid; else hi = mid - 1;
+      if (mid + text(mid) <= room) lo = mid;
+      else hi = mid - 1;
     }
     return lo;
   };
@@ -56,7 +75,7 @@ function fit(n, box, { gap, padW, padH, min, max, text = () => 0 }) {
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
     const size = Math.min(max, Math.floor((box.width - gap * (cols - 1)) / cols - padW), tallest((box.height - gap * (rows - 1)) / rows - padH));
-    const off = Math.abs(Math.log((cols * (size + padW) / (rows * (size + padH + text(size)))) / (box.width / box.height)));
+    const off = Math.abs(Math.log((cols * (size + padW)) / (rows * (size + padH + text(size))) / (box.width / box.height)));
     if (size > best.size || (size === best.size && off < best.off)) best = { size, cols, off };
   }
   if (best.size < min) return { size: min, cols: Math.max(1, Math.floor((box.width + gap) / (min + padW + gap))) };
@@ -73,7 +92,7 @@ async function act(w, name, params) {
   if (w) return (await run(w, `discord.${name}`, params)) ? "" : t("discord.discord_error");
   try {
     const r = await fetch("/p/discord/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ do: name, ...params }) });
-    return r.ok ? (await r.json()).errors?.[0] ?? "" : t("discord.discord_is_not_connected");
+    return r.ok ? ((await r.json()).errors?.[0] ?? "") : t("discord.discord_is_not_connected");
   } catch {
     return t("discord.discord_is_not_connected");
   }
@@ -101,10 +120,22 @@ function Level({ value, min = 0, max, snap, label, inline, format = percent, onS
     ${!inline && html`<div class="dm-row">${text}</div>`}
     <div class=${`dm-slider${inline ? " dm-inline" : ""}${middle ? " dm-middle" : ""}`} role="slider" tabindex="0" aria-label=${label} aria-valuemin=${min} aria-valuemax=${max} aria-valuenow=${shown}
       aria-valuetext=${format(shown)}
-      onKeyDown=${(e) => { if (!step[e.key]) return; e.preventDefault(); onSet(Math.min(max, Math.max(min, shown + step[e.key] * Math.max(1, Math.round(span / 20))))); }}
-      onPointerDown=${(e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(at(e)); }}
+      onKeyDown=${(e) => {
+        if (!step[e.key]) return;
+        e.preventDefault();
+        onSet(Math.min(max, Math.max(min, shown + step[e.key] * Math.max(1, Math.round(span / 20)))));
+      }}
+      onPointerDown=${(e) => {
+        if (editing.value) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDrag(at(e));
+      }}
       onPointerMove=${(e) => drag !== null && setDrag(at(e))}
-      onPointerUp=${(e) => { if (drag === null) return; onSet(at(e)); setTimeout(() => setDrag(null), 700); }}
+      onPointerUp=${(e) => {
+        if (drag === null) return;
+        onSet(at(e));
+        setTimeout(() => setDrag(null), 700);
+      }}
       onPointerCancel=${() => setDrag(null)}>
       <span class="dm-fill" style=${middle ? { left: `${Math.min(spot(0), spot(shown))}%`, width: `${Math.abs(spot(shown) - spot(0))}%` } : { width: `${spot(shown)}%` }} />
       ${snap !== undefined && html`<span class="dm-mark" style=${{ left: `${spot(snap)}%` }} />`}
@@ -131,19 +162,21 @@ function MemberSheet({ w, id }) {
           <p class="dm-state">${t(m.deaf ? "discord.deafened" : m.mute ? "discord.mic_muted" : m.speaking ? "discord.speaking" : "discord.in_the_channel")}</p>
         </div>
       </div>
-      ${self
-        ? html`
+      ${
+        self
+          ? html`
           <div class="dm-pair">
             <${Toggle} on=${d.mute} icon="mic" iconOn="mic-off" label=${t(d.mute ? "discord.mic_muted" : "discord.mute_my_mic")} onClick=${() => guess(["discord", "mute"], !d.mute, run(w, "discord.mute"))} />
             <${Toggle} on=${d.deaf} icon="headphones" iconOn="headphones-off" label=${t(d.deaf ? "discord.deafened" : "discord.deafen_me")} onClick=${() => guess(["discord", "deaf"], !d.deaf, run(w, "discord.deafen"))} />
           </div>
           <${Level} label=${t("discord.my_mic_volume")} value=${d.input ?? 100} max=${100} onSet=${(v) => run(w, "discord.set_volume", { side: "input", value: v })} />
           <${Level} label=${t("discord.volume_of_what_i_hear")} value=${d.output ?? 100} max=${100} onSet=${(v) => run(w, "discord.set_volume", { side: "output", value: v })} />`
-        : html`
+          : html`
           <${Level} label=${t("discord.their_volume_for_you")} value=${m.volume} max=${200} snap=${100} onSet=${(v) => run(w, "discord.user_volume", { user: m.id, volume: v })} />
           <${Toggle} on=${m.local_mute} icon="volume" iconOn="volume-off" label=${t(m.local_mute ? "discord.muted_for_you_tap_to_unmute" : "discord.mute_this_person_for_you")}
             onClick=${() => guess(["discord", "members", d.members.indexOf(m), "local_mute"], !m.local_mute, run(w, "discord.user_mute", { user: m.id, mute: !m.local_mute }))} />
-          ${d.tuning && html`<${Level} label=${t("discord.balance")} value=${m.balance ?? 0} min=${-100} max=${100} snap=${0} format=${sides} onSet=${(v) => run(w, "discord.balance", { user: m.id, value: v })} />`}`}
+          ${d.tuning && html`<${Level} label=${t("discord.balance")} value=${m.balance ?? 0} min=${-100} max=${100} snap=${0} format=${sides} onSet=${(v) => run(w, "discord.balance", { user: m.id, value: v })} />`}`
+      }
       <button class="dm-mute" onClick=${() => run(w, "discord.open_call")}>
         <${Icon} name="discord" size=${24} />${t("discord.open_the_call_in_discord")}
       </button>
@@ -172,7 +205,12 @@ function Faces({ d, names, open, warn }) {
   const ts = box?.ts ?? 1;
   const name = (size) => label(size, ts, 0.12, 30);
   const { size, cols } = fit(d.members.length, box, {
-    gap: 8, padW: 12, padH: 12, min: 40, max: 320, text: names ? (size) => Math.ceil(name(size) * 1.25) + 4 : undefined,
+    gap: 8,
+    padW: 12,
+    padH: 12,
+    min: 40,
+    max: 320,
+    text: names ? (size) => Math.ceil(name(size) * 1.25) + 4 : undefined,
   });
   return html`
     <div class="dv dv-compact">
@@ -193,7 +231,8 @@ function Grid({ d, open }) {
   const mark = Math.round(Math.min(40, Math.max(24, size * 0.26)));
   return html`
     <ul class="dv-list" ref=${ref} style=${{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-      ${d.members.map((m) => html`
+      ${d.members.map(
+        (m) => html`
         <li key=${m.id}>
           <button class=${`dv-member${m.speaking ? " speaking" : ""}${quiet(m) ? " quiet" : ""}`} onClick=${() => open(m)}>
             <span class="dv-pic">
@@ -202,7 +241,8 @@ function Grid({ d, open }) {
             </span>
             <span class="dv-who" style=${{ fontSize: `${name(size)}px` }}>${m.name}</span>
           </button>
-        </li>`)}
+        </li>`
+      )}
     </ul>`;
 }
 
@@ -222,12 +262,17 @@ function Spotlight({ d, open }) {
           <span class="dv-star-state"><${Status} m=${star} size=${16} /><span>${d.channel}</span></span>
         </span>
       </button>
-      ${others.length > 0 && html`
-        <div class="dv-row">${others.map((m) => html`<${Face} key=${m.id} m=${m} size=${36} onClick=${() => open(m)} />`)}</div>`}
+      ${
+        others.length > 0 &&
+        html`
+        <div class="dv-row">${others.map((m) => html`<${Face} key=${m.id} m=${m} size=${36} onClick=${() => open(m)} />`)}</div>`
+      }
     </div>`;
 }
 
-const PttWarning = ({ w, d }) => d.ptt_nokey && html`
+const PttWarning = ({ w, d }) =>
+  d.ptt_nokey &&
+  html`
   <button class="dv-warn" onClick=${() => !editing.value && run(w, "discord.ptt")}>
     <${Icon} name="alert" size=${18} />
     <span>${t("discord.push_to_talk_has_no_key")}</span>
@@ -256,23 +301,35 @@ function Voice({ w }) {
         </span>
         <span class="dv-count">${d.members.length}${d.limit > 0 && `/${d.limit}`}</span>
       </div>
-      ${grid
-        ? html`<${Grid} d=${d} open=${open} />`
-        : html`<ul class="dv-list">
-            ${d.members.map((m) => html`
+      ${
+        grid
+          ? html`<${Grid} d=${d} open=${open} />`
+          : html`<ul class="dv-list">
+            ${d.members.map(
+              (m) => html`
               <li key=${m.id}>
                 <button class=${`dv-member${m.speaking ? " speaking" : ""}${quiet(m) ? " quiet" : ""}`} onClick=${() => open(m)}>
                   <${Avatar} m=${m} />
                   <span class="dv-who">${m.name}</span>
                   <span class="dv-icons"><${Status} m=${m} /></span>
                 </button>
-              </li>`)}
-          </ul>`}
+              </li>`
+            )}
+          </ul>`
+      }
     </div>`;
 }
 
 const STAMP = /<t:(-?\d{1,12})(?::([tTdDfFR]))?>/g;
-const UNITS = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+const UNITS = [
+  ["year", 31536000],
+  ["month", 2592000],
+  ["week", 604800],
+  ["day", 86400],
+  ["hour", 3600],
+  ["minute", 60],
+  ["second", 1],
+];
 function stamp(seconds, style) {
   const d = new Date(seconds * 1000);
   if (Number.isNaN(d.getTime())) return null;
@@ -283,7 +340,10 @@ function stamp(seconds, style) {
     return new Intl.RelativeTimeFormat(loc, { numeric: "auto" }).format(Math.round(diff / size), unit);
   }
   const opts = {
-    t: { timeStyle: "short" }, T: { timeStyle: "medium" }, d: { dateStyle: "short" }, D: { dateStyle: "long" },
+    t: { timeStyle: "short" },
+    T: { timeStyle: "medium" },
+    d: { dateStyle: "short" },
+    D: { dateStyle: "long" },
     F: { dateStyle: "full", timeStyle: "short" },
   }[style] ?? { dateStyle: "long", timeStyle: "short" };
   return d.toLocaleString(loc, opts);
@@ -295,23 +355,28 @@ const hour = (iso) => (iso ? new Date(iso).toLocaleTimeString(locale(), { hour: 
 function MediaSheet({ file }) {
   return html`
     <div class="dc-view">
-      ${file.kind === "video"
-        ? html`<video src=${file.url} poster=${file.preview} controls autoplay playsinline />`
-        : html`<img src=${file.url || file.preview} alt=${file.name || ""} />`}
+      ${
+        file.kind === "video"
+          ? html`<video src=${file.url} poster=${file.preview} controls autoplay playsinline />`
+          : html`<img src=${file.url || file.preview} alt=${file.name || ""} />`
+      }
     </div>`;
 }
 
 function Attachments({ m }) {
   const open = (file) => !editing.value && openSheet(MediaSheet, { file });
   return html`
-    ${(m.files ?? []).map((f) => f.kind === "file"
-      ? html`<span key=${f.url} class="dc-file"><${Icon} name="folder" size=${16} />${f.name}</span>`
-      : html`
+    ${(m.files ?? []).map((f) =>
+      f.kind === "file"
+        ? html`<span key=${f.url} class="dc-file"><${Icon} name="folder" size=${16} />${f.name}</span>`
+        : html`
         <button key=${f.url} class=${`dc-media${f.sticker ? " dc-sticker" : ""}`} aria-label=${t(f.kind === "video" ? "discord.play_video_name" : "discord.view_image_name", { name: f.name })} onClick=${() => open(f)}>
           <img src=${f.preview} alt="" loading="lazy" />
           ${f.kind === "video" && html`<span class="dc-play"><${Icon} name="play" size=${22} /></span>`}
-        </button>`)}
-    ${(m.embeds ?? []).map((e, i) => html`
+        </button>`
+    )}
+    ${(m.embeds ?? []).map(
+      (e, i) => html`
       <div key=${i} class="dc-embed">
         <div class="dc-embed-text">
           ${e.site && html`<span class="dc-site">${e.site}</span>`}
@@ -319,12 +384,16 @@ function Attachments({ m }) {
           ${e.text && html`<span class="dc-embed-desc">${e.text}</span>`}
           ${(e.fields ?? []).map((f) => html`<span key=${f.name} class="dc-field"><b>${f.name}</b> ${f.value}</span>`)}
         </div>
-        ${e.image && html`
+        ${
+          e.image &&
+          html`
           <button class="dc-thumb" aria-label=${t("discord.view_image")} onClick=${() => open({ kind: "image", url: e.image, name: e.title })}>
             <img src=${e.image} alt="" loading="lazy" />
             ${e.video && html`<span class="dc-play"><${Icon} name="play" size=${18} /></span>`}
-          </button>`}
-      </div>`)}`;
+          </button>`
+        }
+      </div>`
+    )}`;
 }
 
 function Poll({ poll }) {
@@ -332,10 +401,12 @@ function Poll({ poll }) {
   return html`
     <div class="dc-poll">
       <b>${poll.question}</b>
-      ${poll.answers.map((a, i) => html`
+      ${poll.answers.map(
+        (a, i) => html`
         <span key=${i} class="dc-answer">
           <i style=${{ width: `${total ? (a.votes / total) * 100 : 0}%` }} /><span>${a.text}</span><span>${a.votes}</span>
-        </span>`)}
+        </span>`
+      )}
     </div>`;
 }
 
@@ -350,11 +421,16 @@ const Extra = ({ m, media, reply }) => html`
   ${m.game && html`<${Game} m=${m} reply=${reply} />`}
   ${m.poll && html`<${Poll} poll=${m.poll} />`}
   ${media && html`<${Attachments} m=${m} />`}
-  ${m.reactions?.length > 0 && html`
+  ${
+    m.reactions?.length > 0 &&
+    html`
     <span class="dc-reactions">
-      ${m.reactions.map((r) => html`
-        <span key=${r.image ?? r.emoji} class=${`dc-reaction${r.me ? " on" : ""}`}>${r.image ? html`<img src=${r.image} alt=${r.emoji} />` : r.emoji}<b>${r.count}</b></span>`)}
-    </span>`}`;
+      ${m.reactions.map(
+        (r) => html`
+        <span key=${r.image ?? r.emoji} class=${`dc-reaction${r.me ? " on" : ""}`}>${r.image ? html`<img src=${r.image} alt=${r.emoji} />` : r.emoji}<b>${r.count}</b></span>`
+      )}
+    </span>`
+  }`;
 
 const Author = ({ m }) => html`<span class="dc-author" style=${m.color ? { "--name": m.color } : null}>${m.author}</span>`;
 const Time = ({ m }) => html`
@@ -417,13 +493,13 @@ function Page({ chat, media, design, reply }) {
     ? html`<p class="dc-none">${t("discord.loading_channel")}</p>`
     : chat.hidden
       ? html`<p class="dc-none">${t("discord.hidden_on_view_only")}</p>`
-    : chat.error && !count
-      ? html`<p class="dc-none">${chat.error}</p>`
-    : !count
-      ? html`<p class="dc-none">${t("discord.no_recent_messages_in_this_channel")}</p>`
-      : design === "latest"
-        ? html`<${Latest} m=${chat.messages[count - 1]} media=${media} reply=${reply} />`
-        : html`<ul class="dc-list" ref=${list}>
+      : chat.error && !count
+        ? html`<p class="dc-none">${chat.error}</p>`
+        : !count
+          ? html`<p class="dc-none">${t("discord.no_recent_messages_in_this_channel")}</p>`
+          : design === "latest"
+            ? html`<${Latest} m=${chat.messages[count - 1]} media=${media} reply=${reply} />`
+            : html`<ul class="dc-list" ref=${list}>
             ${chat.messages.map((m, i) => html`<${Message} key=${m.id} m=${m} prev=${chat.messages[i - 1]} design=${design} media=${media} reply=${reply} />`)}
           </ul>`;
   return html`<div class="dc-page">${body}</div>`;
@@ -437,31 +513,39 @@ const newer = (a, b) => !!a && (!b || (a.length === b.length ? a > b : a.length 
 function useSeen(id) {
   const key = `discord.seen.${id}`;
   const [seen, setSeen] = hooks.useState(() => {
-    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+    try {
+      return JSON.parse(localStorage.getItem(key)) || {};
+    } catch {
+      return {};
+    }
   });
   const mark = (changes) => {
     const next = { ...seen };
     let changed = false;
     for (const [cid, mid] of Object.entries(changes)) {
-      if (mid && newer(mid, next[cid])) { next[cid] = mid; changed = true; }
+      if (mid && newer(mid, next[cid])) {
+        next[cid] = mid;
+        changed = true;
+      }
     }
     if (!changed) return;
     setSeen(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode: kept for this session */ }
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      /* private mode: kept for this session */
+    }
   };
   return [seen, mark];
 }
 
-const badgeOf = (chat, seen) => !chat ? null
-  : chat.mention && newer(chat.mention, seen) ? "mention"
-    : chat.latest && newer(chat.latest, seen) ? "unread" : null;
+const badgeOf = (chat, seen) => (!chat ? null : chat.mention && newer(chat.mention, seen) ? "mention" : chat.latest && newer(chat.latest, seen) ? "unread" : null);
 
 function Channel({ w }) {
   const d = state.value.discord ?? { status: "connecting" };
   const chats = state.value.discord_chat ?? {};
   const call = w.call === true && d.channel_id ? [{ value: d.channel_id, label: d.channel, call: true }] : [];
-  const followed = [...call, ...(w.channels ?? []), ...(w.channel ? [{ value: w.channel, label: "" }] : [])]
-    .filter((c, i, all) => all.findIndex((x) => x.value === c.value) === i);
+  const followed = [...call, ...(w.channels ?? []), ...(w.channel ? [{ value: w.channel, label: "" }] : [])].filter((c, i, all) => all.findIndex((x) => x.value === c.value) === i);
   const many = followed.length > 1;
   const named = new Set(followed.map((c) => c.group).filter(Boolean)).size > 1;
   const [current, setCurrent] = hooks.useState(0);
@@ -479,7 +563,8 @@ function Channel({ w }) {
     if (i !== now.current) setCurrent(i);
   };
   hooks.useEffect(() => {
-    const el = tabs.current, tab = el?.children[at];
+    const el = tabs.current,
+      tab = el?.children[at];
     if (tab) el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: reduced() ? "auto" : "smooth" });
   }, [at]);
   hooks.useEffect(() => {
@@ -492,21 +577,30 @@ function Channel({ w }) {
     return () => clearInterval(timer);
   }, [w.rotate, w.every, followed.length]);
   const shown = followed[at]?.value;
-  const newest = (cid) => { const list = chats[cid]?.messages; return list?.length ? list[list.length - 1].id : null; };
+  const newest = (cid) => {
+    const list = chats[cid]?.messages;
+    return list?.length ? list[list.length - 1].id : null;
+  };
   const marks = {};
   if (shown && !editing.value && !document.hidden) marks[shown] = newest(shown);
   for (const c of followed) if (seen[c.value] === undefined && newest(c.value)) marks[c.value] = newest(c.value);
   const markKey = JSON.stringify(marks);
-  hooks.useEffect(() => { mark(marks); }, [markKey]);
+  hooks.useEffect(() => {
+    mark(marks);
+  }, [markKey]);
 
   if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
   if (!followed.length) {
-    return empty(w.call === true ? ["discord.not_in_a_voice_channel", "discord.the_chat_of_your_call_shows_here"] : ["discord.no_channels_followed", "discord.pick_a_server_and_channels_in"]);
+    return empty(
+      w.call === true ? ["discord.not_in_a_voice_channel", "discord.the_chat_of_your_call_shows_here"] : ["discord.no_channels_followed", "discord.pick_a_server_and_channels_in"]
+    );
   }
   if (!d.messages) {
-    return empty((d.declined ?? []).includes("messages.read")
-      ? ["discord.discord_refused_access_to_messages", "discord.turn_the_setting_off_and_on"]
-      : ["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]);
+    return empty(
+      (d.declined ?? []).includes("messages.read")
+        ? ["discord.discord_refused_access_to_messages", "discord.turn_the_setting_off_and_on"]
+        : ["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]
+    );
   }
   const touch = () => (touched.current = Date.now());
   const openHere = () => !editing.value && shown && run(w, "discord.open_channel", { channel: shown });
@@ -519,9 +613,13 @@ function Channel({ w }) {
             return html`
               <button key=${c.value} role="tab" aria-selected=${i === at} class=${`dc-tab${i === at ? " on" : ""}`} onClick=${() => go(i)}
                 aria-label=${flag ? t(flag === "mention" ? "discord.name_mentions_you" : "discord.name_new_messages", { name: chats[c.value]?.name || c.label || t("discord.channel_text_2") }) : null}>
-                ${c.call ? html`<${Icon} name="volume" size=${16} />`
-                  : chats[c.value]?.private ? html`<${Avatar} m=${{ avatar: chats[c.value].avatar, name: chats[c.value].name || c.label }} size=${20} />`
-                    : html`<i class="dc-hash">#</i>`}
+                ${
+                  c.call
+                    ? html`<${Icon} name="volume" size=${16} />`
+                    : chats[c.value]?.private
+                      ? html`<${Avatar} m=${{ avatar: chats[c.value].avatar, name: chats[c.value].name || c.label }} size=${20} />`
+                      : html`<i class="dc-hash">#</i>`
+                }
                 <span class="dc-label"><b>${chats[c.value]?.name || c.label || t("discord.channel_text_2")}</b>${named && c.group && html`<small>${c.group}</small>`}</span>
                 ${flag && html`<i class=${`dc-badge dc-${flag}`}>${flag === "mention" ? "@" : ""}</i>`}
               </button>`;
@@ -531,8 +629,10 @@ function Channel({ w }) {
       </div>
       ${w.topic === true && chats[shown]?.topic && html`<p class="dc-topic">${chats[shown].topic}</p>`}
       <div class=${`dc-track${many ? "" : " one"}`} ref=${track} onScroll=${seenAt} data-noswipe=${many ? "" : null}>
-        ${followed.map((c) => html`<${Page} key=${c.value} chat=${chats[c.value]} media=${w.media !== false} design=${w.design || "list"}
-          reply=${(m) => run(w, "discord.open_message", { guild: chats[c.value]?.guild_id ?? "", channel: c.value, message: m.id })} />`)}
+        ${followed.map(
+          (c) => html`<${Page} key=${c.value} chat=${chats[c.value]} media=${w.media !== false} design=${w.design || "list"}
+          reply=${(m) => run(w, "discord.open_message", { guild: chats[c.value]?.guild_id ?? "", channel: c.value, message: m.id })} />`
+        )}
       </div>
     </div>`;
 }
@@ -548,7 +648,11 @@ function when(iso) {
 
 function gist(m) {
   if (!m) return "";
-  const what = m.game ? t("discord.game_invite") : m.poll ? m.poll.question : rich(m.text) || (m.files?.[0]?.kind === "image" ? t("discord.sent_a_picture") : m.files?.length ? m.files[0].name : m.embeds?.[0]?.title ?? "");
+  const what = m.game
+    ? t("discord.game_invite")
+    : m.poll
+      ? m.poll.question
+      : rich(m.text) || (m.files?.[0]?.kind === "image" ? t("discord.sent_a_picture") : m.files?.length ? m.files[0].name : (m.embeds?.[0]?.title ?? ""));
   return m.self ? t("discord.you_said", { text: what }) : what;
 }
 
@@ -563,8 +667,10 @@ function ConversationSheet({ w, id, note }) {
     const timer = setInterval(peek, 20000);
     return () => clearInterval(timer);
   }, [id]);
-  const chat = known?.messages?.length ? known : { ...known, error: null, messages: note?.body ? [{ id: note.message, author: note.title, text: note.body, time: note.time }] : [] };
-  const name = known?.name ? `${known.private ? "" : "#"}${known.name}` : note?.title ?? t("discord.direct_messages");
+  const chat = known?.messages?.length
+    ? known
+    : { ...known, error: null, messages: note?.body ? [{ id: note.message, author: note.title, text: note.body, time: note.time }] : [] };
+  const name = known?.name ? `${known.private ? "" : "#"}${known.name}` : (note?.title ?? t("discord.direct_messages"));
   const calling = (known?.call ?? []).filter((m) => m.id !== d.user_id);
   const go = async (what, params) => setError(await act(w, what, { channel: id, ...params }));
   const reply = (m) => go("open_message", { guild: known?.guild_id ?? note?.guild ?? "", message: m?.id ?? "" });
@@ -581,8 +687,12 @@ function ConversationSheet({ w, id, note }) {
       ${error && html`<p class="dq-error" role="alert">${error}</p>`}
       <div class="dq-keys">
         <button class="dm-mute" onClick=${() => reply(chat.messages[chat.messages.length - 1])}><${Icon} name="discord" size=${24} />${t("discord.open_in_discord")}</button>
-        ${calling.length > 0 && d.channel_id !== id && html`
-          <button class="dm-mute on" onClick=${() => go("join")}><${Icon} name="headphones" size=${24} />${t("discord.join_the_call")}</button>`}
+        ${
+          calling.length > 0 &&
+          d.channel_id !== id &&
+          html`
+          <button class="dm-mute on" onClick=${() => go("join")}><${Icon} name="headphones" size=${24} />${t("discord.join_the_call")}</button>`
+        }
       </div>
     </div>`;
 }
@@ -596,13 +706,17 @@ function Dms({ w }) {
   const first = {};
   for (const c of list) if (seen[c.id] === undefined && lastOf(c.id)) first[c.id] = lastOf(c.id).id;
   const firstKey = JSON.stringify(first);
-  hooks.useEffect(() => { mark(first); }, [firstKey]);
+  hooks.useEffect(() => {
+    mark(first);
+  }, [firstKey]);
   if (d.status !== "ready") return empty(MESSAGES[d.status] ?? MESSAGES.error);
   if (access.value === "view") return empty(["discord.direct_messages", "discord.hidden_on_view_only"]);
   if (!d.messages) {
-    return empty((d.declined ?? []).includes("messages.read")
-      ? ["discord.discord_refused_access_to_messages", "discord.turn_the_setting_off_and_on"]
-      : ["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]);
+    return empty(
+      (d.declined ?? []).includes("messages.read")
+        ? ["discord.discord_refused_access_to_messages", "discord.turn_the_setting_off_and_on"]
+        : ["discord.waiting_to_read_messages", "discord.accept_discords_request_on_the_pc"]
+    );
   }
   if (!list.length) return empty(["discord.no_conversations_yet", "discord.a_conversation_shows_up_when"]);
   const pinned = (w.pinned ?? []).map((c) => c.value);
@@ -617,21 +731,28 @@ function Dms({ w }) {
   return html`
     <div class="dd">
       ${rows.map((c) => {
-        const chat = chats[c.id], last = lastOf(c.id);
+        const chat = chats[c.id],
+          last = lastOf(c.id);
         const name = chat?.name || c.name || names[c.id] || t("discord.conversation");
         const unread = last && !last.self && badgeOf(chat, seen[c.id]);
         const calling = chat?.call?.length > 0;
         return html`
           <button key=${c.id} class=${`dd-row${unread ? " unread" : ""}`} onClick=${() => open(c)} aria-label=${unread ? t("discord.name_new_messages", { name }) : name}>
             <span class="dd-face">
-              ${chat?.avatar || c.avatar || !(chat?.group ?? c.group) ? html`<${Avatar} m=${{ avatar: chat?.avatar || c.avatar, name }} size=${40} />`
-                : html`<span class="dv-avatar dv-initial dd-group"><${Icon} name="group" size=${20} /></span>`}
+              ${
+                chat?.avatar || c.avatar || !(chat?.group ?? c.group)
+                  ? html`<${Avatar} m=${{ avatar: chat?.avatar || c.avatar, name }} size=${40} />`
+                  : html`<span class="dv-avatar dv-initial dd-group"><${Icon} name="group" size=${20} /></span>`
+              }
               ${unread && html`<i class="dd-dot" />`}
             </span>
             <span class="dd-text">
               <span class="dd-name">${name}</span>
-              ${calling ? html`<span class="dd-last dd-call"><${Icon} name="headphones" size=${15} /><span>${t("discord.call_in_progress")}</span></span>`
-                : w.preview !== false && last && html`<span class="dd-last">${gist(last)}</span>`}
+              ${
+                calling
+                  ? html`<span class="dd-last dd-call"><${Icon} name="headphones" size=${15} /><span>${t("discord.call_in_progress")}</span></span>`
+                  : w.preview !== false && last && html`<span class="dd-last">${gist(last)}</span>`
+              }
             </span>
             <span class="dd-time">${when(last?.time)}</span>
           </button>`;
@@ -655,7 +776,10 @@ function ShareSheet({ step: first, pass }) {
   const [busy, setBusy] = hooks.useState(null);
   const [error, setError] = hooks.useState("");
   hooks.useEffect(() => {
-    if (first === "ask") fetch("/p/discord/programs").then((r) => (r.ok ? r.json() : [])).then(setPrograms, () => setPrograms([]));
+    if (first === "ask")
+      fetch("/p/discord/programs")
+        .then((r) => (r.ok ? r.json() : []))
+        .then(setPrograms, () => setPrograms([]));
   }, []);
   const send = async (key, params, next) => {
     if (busy !== null) return;
@@ -699,9 +823,13 @@ function ShareSheet({ step: first, pass }) {
         <section class="dp-programs">
           <h3>${t("discord.share_a_program")}</h3>
           <div class="dp-grid" aria-busy=${programs === null}>
-            ${programs === null ? html`<p class="dc-none">${t("discord.looking_for_programs")}</p>`
-              : !programs.length ? html`<p class="dc-none">${t("discord.no_program_open")}</p>`
-                : programs.map((p) => html`<${Program} key=${p.value} p=${p} busy=${busy} onPick=${() => send(p.value, { source: "program", program: p.value }, "pc")} />`)}
+            ${
+              programs === null
+                ? html`<p class="dc-none">${t("discord.looking_for_programs")}</p>`
+                : !programs.length
+                  ? html`<p class="dc-none">${t("discord.no_program_open")}</p>`
+                  : programs.map((p) => html`<${Program} key=${p.value} p=${p} busy=${busy} onPick=${() => send(p.value, { source: "program", program: p.value }, "pc")} />`)
+            }
           </div>
           <p>${t("discord.share_program_sound")}</p>
         </section>
@@ -728,11 +856,13 @@ function Tuning({ w }) {
         ${mode(false, "mic-wave", t("discord.voice_activity"))}
         ${mode(true, "keyboard", t("discord.push_to_talk"))}
       </div>
-      ${d.ptt
-        ? html`<${Level} inline label=${t("discord.release_delay")} value=${d.delay ?? 20} max=${2000} format=${(v) => `${v} ms`} onSet=${(v) => set("delay", v)} />`
-        : html`
+      ${
+        d.ptt
+          ? html`<${Level} inline label=${t("discord.release_delay")} value=${d.delay ?? 20} max=${2000} format=${(v) => `${v} ms`} onSet=${(v) => set("delay", v)} />`
+          : html`
           ${option("auto_threshold", t("discord.automatic_sensitivity"))}
-          ${!d.auto_threshold && html`<${Level} inline label=${t("discord.opens_above")} value=${d.threshold ?? -60} min=${-100} max=${0} format=${(v) => `${v} dB`} onSet=${(v) => set("threshold", v)} />`}`}
+          ${!d.auto_threshold && html`<${Level} inline label=${t("discord.opens_above")} value=${d.threshold ?? -60} min=${-100} max=${0} format=${(v) => `${v} dB`} onSet=${(v) => set("threshold", v)} />`}`
+      }
       <div class="dt-options">
         ${option("noise_suppression", t("discord.noise_suppression"))}
         ${option("echo_cancellation", t("discord.echo_cancellation"))}
@@ -752,7 +882,8 @@ function Mixer({ w }) {
   if (!people.length) return empty(["discord.nobody_else_here", "discord.people_show_up_when_they_join"]);
   return html`
     <ul class="dx">
-      ${people.map((m) => html`
+      ${people.map(
+        (m) => html`
         <li key=${m.id}>
           <span class=${`dv-ring${m.speaking ? " speaking" : ""}`}><${Avatar} m=${m} size=${36} /></span>
           <span class="dv-who">${m.name}</span>
@@ -764,7 +895,8 @@ function Mixer({ w }) {
             <${Level} inline label=${t("discord.volume")} value=${m.volume} max=${200} snap=${100} onSet=${(v) => run(w, "discord.user_volume", { user: m.id, volume: v })} />
             ${w.balance !== false && html`<${Level} inline label=${t("discord.balance")} value=${m.balance ?? 0} min=${-100} max=${100} snap=${0} format=${sides} onSet=${(v) => run(w, "discord.balance", { user: m.id, value: v })} />`}
           </div>
-        </li>`)}
+        </li>`
+      )}
     </ul>`;
 }
 
@@ -842,15 +974,21 @@ function Soundboard({ w }) {
   const play = async (s) => {
     if (editing.value || busy) return;
     setBusy(s.key);
-    try { await run(w, "discord.play_sound", { sound: s.key }); } finally { setTimeout(() => setBusy(null), 600); }
+    try {
+      await run(w, "discord.play_sound", { sound: s.key });
+    } finally {
+      setTimeout(() => setBusy(null), 600);
+    }
   };
   return html`
     <div class="ds">
-      ${list.map((s) => html`
+      ${list.map(
+        (s) => html`
         <${Key} key=${s.key} label=${s.name} class=${`ds-key${busy === s.key ? " busy" : ""}`} active=${busy === s.key} onPress=${() => play(s)}>
           <span class="ds-emoji">${s.emoji || html`<${Icon} name="music" size=${22} />`}</span>
           <span class="ds-name">${s.name}</span>
-        </${Key}>`)}
+        </${Key}>`
+      )}
     </div>`;
 }
 

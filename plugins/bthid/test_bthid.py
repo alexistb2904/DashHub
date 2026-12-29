@@ -8,11 +8,11 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 
-from dashhub import devices  # noqa: E402
-from dashhub.phones import Phones  # noqa: E402
+from dashhub.displays import devices  # noqa: E402
+from dashhub.mobile.phones import Phones  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("bthid", HERE / "plugin.py")
 bthid = importlib.util.module_from_spec(spec)

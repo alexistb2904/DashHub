@@ -1,0 +1,5 @@
+{
+  "vision_hud.name": "HUD calibration example",
+  "vision_hud.description": "Reads three numbers drawn on the screen by a game.",
+  "vision_hud.capture": "Allow local screen capture"
+}

@@ -1,0 +1,72 @@
+@property --accent-raw {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #86393f;
+}
+
+/* .deck-tint shows the screens' accent inside the editor, which has its own. A tile over its own photo always wears the dark tokens. */
+:root,
+.deck-tint,
+.tile[style*="--on-photo"] {
+	--a-lo: 0.3;
+	--a-hi: 0.42;
+	--a-c: 0.14;
+	--a-add: 0;
+	--accent: oklch(from var(--accent-raw) clamp(var(--a-lo), l, var(--a-hi)) min(calc(c + var(--a-add)), var(--a-c)) h);
+	--warn: oklch(78% 0.13 85);
+	--danger: oklch(40% 0.13 25);
+	--on-danger: #f3dcdc;
+	--ground: color-mix(in oklab, var(--accent) 8%, #050506);
+	--shell: color-mix(in oklab, var(--accent) 16%, #0d0d0e);
+	--tile: color-mix(in oklab, var(--accent) 9%, #19191b);
+	--raise: color-mix(in oklab, var(--accent) 11%, #242426);
+	--line: color-mix(in oklab, var(--accent) 16%, #323235);
+	--text: #ebe5e2;
+	--text-2: #aba19b;
+	--on-accent: #f1e7e4;
+	--accent-hi: oklch(from var(--accent) calc(l + 0.33) calc(c + 0.03) h);
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--r: var(--t-r, 14px);
+	--round: var(--t-round, 1);
+	--font: var(--t-font, "Google Sans", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif);
+	--glass: var(--t-glass, 1);
+	--blur: var(--t-blur, none);
+	--well: #1c1c1e;
+	--bad: #ef8a7d;
+	--tint: var(--accent);
+	--hover: var(--line);
+	--depth: 1;
+	color-scheme: dark;
+}
+
+/* Old engines work the accent out in script. There this transition does nothing, and with the container query polyfill it crashes the tab on a reload. */
+@supports (color: oklch(from red l c h)) {
+	:root,
+	.deck-tint {
+		transition: --accent-raw 1400ms ease;
+	}
+}
+
+:root[data-light],
+.deck-tint[data-light] {
+	--a-lo: 0.46;
+	--a-hi: 0.54;
+	--a-c: 0.17;
+	--a-add: 0.04;
+	--accent-hi: oklch(from var(--accent) calc(l - 0.07) calc(c + 0.02) h);
+	--on-accent: #fff;
+	--warn: oklch(58% 0.13 70);
+	--ground: color-mix(in oklab, var(--accent) 4%, #e9e5e1);
+	--shell: color-mix(in oklab, var(--accent) 7%, #dcd7d2);
+	--tile: color-mix(in oklab, var(--accent) 2%, #fbf9f7);
+	--raise: color-mix(in oklab, var(--accent) 5%, #f1edea);
+	--line: color-mix(in oklab, var(--accent) 8%, #cbc5bf);
+	--text: #221d1b;
+	--text-2: #524a45;
+	--well: #f4f1ee;
+	--bad: #a8362b;
+	--tint: oklch(from var(--accent) 0.72 calc(c * 0.75) h);
+	--depth: 0.3;
+	--hover: color-mix(in oklab, var(--raise), var(--text) 8%);
+	color-scheme: light;
+}

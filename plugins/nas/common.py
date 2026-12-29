@@ -1,5 +1,4 @@
 import asyncio
-import ipaddress
 import json
 import math
 import re
@@ -7,6 +6,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
+from dashhub.toolkit.address import local
 from dashhub.api import read_capped
 
 TIMEOUT = aiohttp.ClientTimeout(total=10, connect=4)
@@ -16,9 +16,6 @@ BIG = 64 * 1024  # a longer answer is parsed in a thread, to leave the loop to t
 MAX_VOLUMES, MAX_DISKS, MAX_ALERTS, MAX_APPS = 24, 60, 8, 60
 SSD_MARGIN = 15  # an SSD is at ease where a hard disk is already too hot
 NEARLY_NONE = 97
-# The names a home router, mDNS or Tailscale gives out: any other name with a dot can lead outside, where http is read on the way.
-HOME_NAMES = (".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain", ".fritz.box", ".ts.net")
-TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
 WIRED = re.compile(r"(?:eth|en|wl|ib)[a-z0-9]+")
 BAD = (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError, AttributeError, LookupError)
 
@@ -121,14 +118,6 @@ def judge(data, hot, full, told=()):
         if not any(re.search(rf"\b{re.escape(n)}\b", a["text"].lower()) for n in named):
             found.append({"level": a["level"], "kind": "own", "name": "", "text": a["text"]})
     return sorted(found, key=lambda a: a["level"] != "bad")[:MAX_ALERTS]
-
-
-def local(host):
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        return "." not in host or host.endswith(HOME_NAMES)
-    return ip.is_private or ip.is_loopback or ip.is_link_local or ip in TAILSCALE
 
 
 async def loads(raw):

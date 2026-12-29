@@ -2,7 +2,7 @@ import datetime as dt
 
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field
 
 WEEKS = 21

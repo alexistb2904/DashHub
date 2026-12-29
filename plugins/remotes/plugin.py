@@ -5,11 +5,11 @@ import time
 
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, control, field, preset, slider
-from dashhub.interfaces import networks, refresh_allowed
-from dashhub.manager import Manager
-from dashhub.paths import read_json, write_json
+from dashhub.platform.interfaces import networks, refresh_allowed
+from dashhub.toolkit.manager import Manager
+from dashhub.core.paths import read_json, write_json
 
 from . import androidtv, appletv, cec, denon, discover, infrared, musiccast, roku, tizen, webos
 from .base import KEYS, slug
@@ -322,7 +322,7 @@ class Remotes(Plugin):
 
     @action("text", "remotes.type_text", icon="type", fields=[DEVICE, field("text", "remotes.text", kind="template")])
     async def text(self, device=MAIN, text=""):
-        from dashhub.logic import render
+        from dashhub.core.logic import render
 
         if text := "".join(c for c in render(str(text), self.host.state) if c.isprintable())[:MAX_TEXT]:
             await self._adapter(device).type(text)

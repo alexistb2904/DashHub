@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from dashhub.api import action, button, field
-from dashhub.musicapp import STATES, AppError, MusicApp, presets, processes, widgets
+from dashhub.toolkit.musicapp import STATES, AppError, MusicApp, presets, processes, widgets
 
 from .catalogue import Catalogue
 from .pear import Pear

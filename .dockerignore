@@ -1,4 +1,4 @@
-# Only server/, plugins/, web/ and the version file go into the image.
+# Only apps/server/, plugins/, apps/ui/ and the version file go into the image.
 .git
 .github
 data
@@ -6,16 +6,21 @@ data
 **/*.pyc
 **/node_modules
 **/.venv
-web/dist
-companion
-market
+**/target
+apps/ui/dist
+apps/server/tests
+apps/server/benchmarks
+apps/android
+apps/android-legacy
+apps/website
+apps/desktop/*
+!apps/desktop/src-tauri
+apps/desktop/src-tauri/*
+!apps/desktop/src-tauri/tauri.conf.json
 docs
 examples
-external-plugins
-packaging/build
-desktop/*
-!desktop/src-tauri
-desktop/src-tauri/*
-!desktop/src-tauri/tauri.conf.json
+engines
+deploy
+tools/bundle/out
 secrets
 *.log

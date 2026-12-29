@@ -67,7 +67,12 @@ const LONGEST = 250;
 
 // Goes from one sample to the next in the time that separates them
 function glide(el, apply) {
-  let from = null, to = null, at = 0, span = 50, shown = null, seen = true;
+  let from = null,
+    to = null,
+    at = 0,
+    span = 50,
+    shown = null,
+    seen = true;
   const leave = onSight(el, (now) => {
     seen = now;
     if (!seen || to == null) return;
@@ -203,16 +208,20 @@ function put(el, text) {
 
 function Slot({ path, bare, fit }) {
   const own = path.split(".")[0];
-  const ref = useWatch([own, "simracing", "simracing_fuel"], (el) => {
-    const [text, unit] = written(path) ?? [NONE];
-    const [number, small] = el.lastElementChild.children;
-    put(number, String(text));
-    put(small, unit || "");
-    if (GAPS.includes(path)) {
-      const v = valueAt(path);
-      el.dataset.gap = v == null || !v ? "" : v > 0 ? "slower" : "faster";
-    }
-  }, [path]);
+  const ref = useWatch(
+    [own, "simracing", "simracing_fuel"],
+    (el) => {
+      const [text, unit] = written(path) ?? [NONE];
+      const [number, small] = el.lastElementChild.children;
+      put(number, String(text));
+      put(small, unit || "");
+      if (GAPS.includes(path)) {
+        const v = valueAt(path);
+        el.dataset.gap = v == null || !v ? "" : v > 0 ? "slower" : "faster";
+      }
+    },
+    [path]
+  );
   return html`<div class="simracing-slot" ref=${ref}>
     ${!bare && html`<span class="simracing-name">${nameOf(path)}</span>`}
     <span class="simracing-number" data-fit=${fit}><span></span><small></small></span>
@@ -222,13 +231,43 @@ function Slot({ path, bare, fit }) {
 /* ---------- Shared pieces of the dashes ---------- */
 
 const SLOTS = {
-  digital: ["simracing_live.time", "simracing.position", "simracing_live.delta", "simracing.lap", "simracing_live.rpm", "simracing.gap", "simracing.last", "simracing.best", "simracing_fuel.laps"],
-  race: ["simracing.position", "simracing_live.time", "simracing.lap", "simracing.last", "simracing.gap", "simracing.best", "simracing_fuel.laps", "simracing_fuel.per_lap", "simracing_live.predicted"],
+  digital: [
+    "simracing_live.time",
+    "simracing.position",
+    "simracing_live.delta",
+    "simracing.lap",
+    "simracing_live.rpm",
+    "simracing.gap",
+    "simracing.last",
+    "simracing.best",
+    "simracing_fuel.laps",
+  ],
+  race: [
+    "simracing.position",
+    "simracing_live.time",
+    "simracing.lap",
+    "simracing.last",
+    "simracing.gap",
+    "simracing.best",
+    "simracing_fuel.laps",
+    "simracing_fuel.per_lap",
+    "simracing_live.predicted",
+  ],
   analog: ["simracing.position", "simracing_fuel.laps", "simracing_live.time", "simracing_live.delta"],
   arc: ["simracing_live.time", "simracing_live.delta"],
 };
 // A rally stage has no opponents on the road and no laps
-const ON_STAGE = { "simracing_live.delta": "simracing_live.throttle", "simracing_fuel.per_lap": "simracing_live.brake", "simracing_live.predicted": "simracing_live.rpm", "simracing.position": "simracing.distance_left", "simracing.lap": "simracing_live.boost", "simracing.gap": "simracing_car.water", "simracing_fuel.laps": "simracing_fuel.level", "simracing.last": "simracing_car.oil", "simracing.best": "simracing_car.damage" };
+const ON_STAGE = {
+  "simracing_live.delta": "simracing_live.throttle",
+  "simracing_fuel.per_lap": "simracing_live.brake",
+  "simracing_live.predicted": "simracing_live.rpm",
+  "simracing.position": "simracing.distance_left",
+  "simracing.lap": "simracing_live.boost",
+  "simracing.gap": "simracing_car.water",
+  "simracing_fuel.laps": "simracing_fuel.level",
+  "simracing.last": "simracing_car.oil",
+  "simracing.best": "simracing_car.damage",
+};
 // The strip of the race dash already shows the distance left
 const RACE_ON_STAGE = { ...ON_STAGE, "simracing.position": "simracing_live.throttle" };
 
@@ -249,7 +288,7 @@ function noticeOf(s) {
 }
 
 function Notice({ notice: [kind, text], children }) {
-  return kind ? html`<div class=${`simracing-alert is-${kind}`} role="status">${text}</div>` : children ?? null;
+  return kind ? html`<div class=${`simracing-alert is-${kind}`} role="status">${text}</div>` : (children ?? null);
 }
 
 const TITLES = {
@@ -278,10 +317,13 @@ function Lights() {
 }
 
 function Live({ name, extra, children }) {
-  const ref = useLive((el, live) => {
-    put(el.firstElementChild, live[name] == null ? NONE : String(live[name]));
-    if (name === "gear" && el.classList.contains("is-shift") !== Boolean(live.shift)) el.classList.toggle("is-shift");
-  }, [name]);
+  const ref = useLive(
+    (el, live) => {
+      put(el.firstElementChild, live[name] == null ? NONE : String(live[name]));
+      if (name === "gear" && el.classList.contains("is-shift") !== Boolean(live.shift)) el.classList.toggle("is-shift");
+    },
+    [name]
+  );
   return html`<div class=${`simracing-live is-${name}${extra ? " is-extra" : ""}`} ref=${ref}><span></span>${children}</div>`;
 }
 
@@ -357,10 +399,13 @@ function Race({ w, s, notice }) {
     <${Centre} s=${s} w=${w} />
     <div class="simracing-side is-right">${[1, 3, 5].map((i) => html`<${Slot} key=${i} path=${slots[i]} />`)}</div>
     <div class="simracing-foot">${[6, 7, 8].map((i) => html`<${Slot} key=${i} path=${slots[i]} />`)}</div>
-    ${(aids.length > 0 || s.aid) && html`<div class="simracing-aids">
+    ${
+      (aids.length > 0 || s.aid) &&
+      html`<div class="simracing-aids">
       ${aids.map((k) => html`<div key=${k} class=${`is-${k}${car[`${k}_on`] ? " is-on" : ""}`}><span>${t(k === "bias" ? "simracing.bias" : `simracing.v_car_${k}`)}</span><b>${k === "bias" ? car[k].toFixed(1) : car[k]}</b></div>`)}
       ${s.aid && html`<div class=${`is-aid${s.aid_on ? " is-on" : ""}`}><b>${t(s.aid === "overtake" ? "simracing.overtake" : "simracing.drs")}</b></div>`}
-    </div>`}`;
+    </div>`
+    }`;
 }
 
 const SWEEP = 270;
@@ -379,11 +424,15 @@ function useTop(name, first) {
   const s = usePart();
   const id = `${name} ${s?.unit} ${s?.car_id ?? s?.car ?? ""}`;
   const [top, setTop] = hooks.useState(first);
-  hooks.useEffect(() => watch(LIVE, ([live]) => {
-    const v = live?.[name];
-    if (v != null && v > (highest.get(id) ?? first)) highest.set(id, v * 1.04);
-    setTop(highest.get(id) ?? first);
-  }), [id, first]);
+  hooks.useEffect(
+    () =>
+      watch(LIVE, ([live]) => {
+        const v = live?.[name];
+        if (v != null && v > (highest.get(id) ?? first)) highest.set(id, v * 1.04);
+        setTop(highest.get(id) ?? first);
+      }),
+    [id, first]
+  );
   return top;
 }
 
@@ -520,7 +569,8 @@ function Dash({ w }) {
   if (!s?.on) return html`<${Idle} w=${w} />`;
   const design = w.design in DESIGNS ? w.design : "digital";
   const [kind, text] = noticeOf(s);
-  const alert = alertOf(s), brief = alert && !news && design !== "race";
+  const alert = alertOf(s),
+    brief = alert && !news && design !== "race";
   const tag = [brief && text, s.demo && t("simracing.demo_tag")].filter(Boolean).join(" · ");
   return html`<div class=${`simracing-dash is-${design}${kind ? ` is-${kind}` : ""}${kind && !brief ? " has-notice" : ""}${alert ? " has-alert" : ""}${tag ? " is-tagged" : ""}`} role="group" aria-label=${s.title}>
     <${DESIGNS[design]} w=${w} s=${s} notice=${brief ? [null, ""] : [kind, text]} />
@@ -605,7 +655,10 @@ const apart = (a, b) => ((((a - b) % 1) + 1.5) % 1) - 0.5;
 // Every car goes from one position to the next at the speed it really has, seen ten times a second
 function crowd({ box, draw }, pause) {
   const cars = new Map();
-  let at = 0, span = 100, heading = null, drawn = 0;
+  let at = 0,
+    span = 100,
+    heading = null,
+    drawn = 0;
   // On a whole track a car moves by a pixel or less per frame, so those maps are drawn less often than the needles
   const step = (now) => {
     const k = Math.min(Math.max(now - at, 0) / span, 1);
@@ -656,13 +709,15 @@ const FOLLOW = 260;
 const NEAR = 3;
 
 function pointAt(points, spot) {
-  let low = 0, high = points.length;
+  let low = 0,
+    high = points.length;
   while (low < high) {
     const mid = (low + high) >> 1;
     if (points[mid][2] < spot) low = mid + 1;
     else high = mid;
   }
-  const a = points[(low - 1 + points.length) % points.length], b = points[low % points.length];
+  const a = points[(low - 1 + points.length) % points.length],
+    b = points[low % points.length];
   const span = (b[2] - a[2] + 1) % 1 || 1;
   const k = Math.min(((spot - a[2] + 1) % 1) / span, 1);
   return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, dx: b[0] - a[0], dy: b[1] - a[1] };
@@ -721,10 +776,13 @@ function stamp(pen, x, y, r, color, { text, me, hollow, ink, font }) {
 
 // What was measured on this lap, by place on the track
 function traces() {
-  const speed = new Array(BINS), delta = new Array(BINS);
-  let bin = -1, before = null;
+  const speed = new Array(BINS),
+    delta = new Array(BINS);
+  let bin = -1,
+    before = null;
   return {
-    speed, delta,
+    speed,
+    delta,
     add(live) {
       if (live?.spot == null) return -1;
       const next = Math.min(Math.floor(live.spot * BINS), BINS - 1);
@@ -741,26 +799,38 @@ function traces() {
 
 function shades(kind, trace) {
   if (kind === "delta") return Array.from(trace.delta, (d) => (d == null ? null : d < -0.004 ? "#2fb866" : d > 0.004 ? "#e5484d" : "#8a8a8a"));
-  const seen = trace.speed.filter((v) => v != null), low = Math.min(...seen), span = Math.max(Math.max(...seen) - low, 40);
+  const seen = trace.speed.filter((v) => v != null),
+    low = Math.min(...seen),
+    span = Math.max(Math.max(...seen) - low, 40);
   return Array.from(trace.speed, (v) => (v == null ? null : `hsl(${Math.round(((v - low) / span) * 130)} 70% 48%)`));
 }
 
 function mapEngine(root, w, shape) {
   const { design } = shape;
-  let track = null, meta = new Map(), fit = null, foot = 0, outline = null, sectors = null, race = {};
+  let track = null,
+    meta = new Map(),
+    fit = null,
+    foot = 0,
+    outline = null,
+    sectors = null,
+    race = {};
   const trace = traces();
   const paintBy = w.paint?.startsWith("simracing_live.") ? w.paint.slice(15) : null;
-  const flat = design === "strip", ring = design === "ring", follow = design === "follow", minimal = design === "minimal";
+  const flat = design === "strip",
+    ring = design === "ring",
+    follow = design === "follow",
+    minimal = design === "minimal";
 
   const place = (box) => {
     fit = null;
-    foot = flat ? root.parentElement.querySelector(".simracing-strip-foot")?.offsetHeight ?? 0 : 0;
+    foot = flat ? (root.parentElement.querySelector(".simracing-strip-foot")?.offsetHeight ?? 0) : 0;
     if (!track?.box || flat || ring) return;
     const [x, y, tw, th] = track.box;
     const pad = Math.max(Math.min(box.w, box.h) * (minimal ? 0.09 : 0.1), 12);
     const [left, top] = [pad, pad + (shape.head && !follow ? shape.head() : 0)];
     const [iw, ih] = [box.w - pad * 2, box.h - top - pad - (track.learning != null ? 36 : 0)];
-    const straight = Math.min(iw / (tw || 1), ih / (th || 1)), turned = Math.min(iw / (th || 1), ih / (tw || 1));
+    const straight = Math.min(iw / (tw || 1), ih / (th || 1)),
+      turned = Math.min(iw / (th || 1), ih / (tw || 1));
     const over = turned > straight * 1.15;
     const k = over ? turned : straight;
     fit = { k, over, cx: x + tw / 2, cy: y + th / 2, mx: left + iw / 2, my: top + ih / 2 };
@@ -774,8 +844,10 @@ function mapEngine(root, w, shape) {
     }
     const me = crew.cars.get(shape.me);
     if (me?.x == null) return null;
-    const k = Math.min(box.w, box.h) / FOLLOW, a = w.up === "north" ? 0 : (-(crew.heading() ?? 0) * Math.PI) / 180;
-    const c = Math.cos(a) * k, n = Math.sin(a) * k;
+    const k = Math.min(box.w, box.h) / FOLLOW,
+      a = w.up === "north" ? 0 : (-(crew.heading() ?? 0) * Math.PI) / 180;
+    const c = Math.cos(a) * k,
+      n = Math.sin(a) * k;
     const [mx, my] = [box.w / 2, box.h * (w.up === "north" ? 0.5 : 0.66)];
     return [c, n, -n, c, mx - me.x * c + me.y * n, my - me.x * n - me.y * c];
   };
@@ -798,7 +870,8 @@ function mapEngine(root, w, shape) {
   const width = (box) => (follow ? 14 : Math.min(Math.max(Math.min(box.w, box.h) * (minimal ? 0.01 : 0.022), minimal ? 2 : 4), 14));
 
   const road = (pen, box, m) => {
-    const thick = width(box), k = follow ? 1 : Math.hypot(m[0], m[1]);
+    const thick = width(box),
+      k = follow ? 1 : Math.hypot(m[0], m[1]);
     pen.save();
     pen.transform(...m);
     pen.lineJoin = pen.lineCap = "round";
@@ -834,12 +907,16 @@ function mapEngine(root, w, shape) {
     let x, y, nx, ny;
     if (ring) [[x, y], [nx, ny]] = [hoop(box)(spot, -size), hoop(box)(spot, size)];
     else if (flat) {
-      const tall = box.h > box.w * 1.3, [cx, cy] = lane(box)(spot);
+      const tall = box.h > box.w * 1.3,
+        [cx, cy] = lane(box)(spot);
       [x, y, nx, ny] = tall ? [cx - size, cy, cx + size, cy] : [cx, cy - size, cx, cy + size];
     } else {
-      const p = pointAt(track.points, spot || 0.0005), [cx, cy] = on(m, p), far = Math.hypot(p.dx, p.dy) || 1;
+      const p = pointAt(track.points, spot || 0.0005),
+        [cx, cy] = on(m, p),
+        far = Math.hypot(p.dx, p.dy) || 1;
       const k = Math.hypot(m[0], m[1]);
-      const ox = ((m[0] * -p.dy + m[2] * p.dx) / far / k) * size, oy = ((m[1] * -p.dy + m[3] * p.dx) / far / k) * size;
+      const ox = ((m[0] * -p.dy + m[2] * p.dx) / far / k) * size,
+        oy = ((m[1] * -p.dy + m[3] * p.dx) / far / k) * size;
       [x, y, nx, ny] = [cx - ox, cy - oy, cx + ox, cy + oy];
     }
     pen.beginPath();
@@ -855,9 +932,11 @@ function mapEngine(root, w, shape) {
 
   const marks = (pen, box, m) => {
     const thick = follow ? width(box) * Math.hypot(m[0], m[1]) : width(box);
-    const lines = starts(), ends = [...lines.slice(1), 1];
+    const lines = starts(),
+      ends = [...lines.slice(1), 1];
     if (w.paint === "simracing_sectors" && lines.length) {
-      const now = sectors?.now ?? [], last = sectors?.last ?? [];
+      const now = sectors?.now ?? [],
+        last = sectors?.last ?? [];
       lines.forEach((from, i) => {
         const mark = (now[i] ?? last[i])?.mark;
         if (mark) stretch(pen, box, m, from, ends[i], MARKS[mark], thick);
@@ -878,17 +957,33 @@ function mapEngine(root, w, shape) {
     pen.textAlign = "left";
     const [cx, cy] = on(m, { x: track.box[0] + track.box[2] / 2, y: track.box[1] + track.box[3] / 2 });
     // Clear of the badges, on the outside of the corner first, and never on another stretch of road
-    const far = Math.max(Math.min(box.w, box.h) * 0.034, 7.5) * 1.5 + 6, edge = width(box) + 2, half = 8;
-    const line = track.points.map(([x, y]) => on(m, { x, y })), used = [];
+    const far = Math.max(Math.min(box.w, box.h) * 0.034, 7.5) * 1.5 + 6,
+      edge = width(box) + 2,
+      half = 8;
+    const line = track.points.map(([x, y]) => on(m, { x, y })),
+      used = [];
     for (const [name, from, to] of track.corners) {
       const [x, y] = on(m, pointAt(track.points, (from + apart(to, from) / 2 + 1) % 1));
-      const size = pen.measureText(name).width, sx = x > cx ? 1 : -1, sy = y > cy ? 1 : -1;
-      const places = [[sx, sy * 0.4], [0, sy], [-sx, sy * 0.4], [0, -sy]].map(([dx, dy]) => {
-        const left = Math.min(Math.max(x + dx * far - (dx > 0 ? 0 : dx < 0 ? size : size / 2), 4), box.w - size - 4), middle = y + dy * far;
+      const size = pen.measureText(name).width,
+        sx = x > cx ? 1 : -1,
+        sy = y > cy ? 1 : -1;
+      const places = [
+        [sx, sy * 0.4],
+        [0, sy],
+        [-sx, sy * 0.4],
+        [0, -sy],
+      ].map(([dx, dy]) => {
+        const left = Math.min(Math.max(x + dx * far - (dx > 0 ? 0 : dx < 0 ? size : size / 2), 4), box.w - size - 4),
+          middle = y + dy * far;
         return [left, middle - half, left + size, middle + half];
       });
-      const area = places.find((p) => p[1] > 0 && p[3] < box.h && !used.some((u) => p[0] < u[2] && p[2] > u[0] && p[1] < u[3] && p[3] > u[1])
-        && !line.some(([px, py]) => px > p[0] - edge && px < p[2] + edge && py > p[1] - edge && py < p[3] + edge));
+      const area = places.find(
+        (p) =>
+          p[1] > 0 &&
+          p[3] < box.h &&
+          !used.some((u) => p[0] < u[2] && p[2] > u[0] && p[1] < u[3] && p[3] > u[1]) &&
+          !line.some(([px, py]) => px > p[0] - edge && px < p[2] + edge && py > p[1] - edge && py < p[3] + edge)
+      );
       if (!area) continue;
       used.push(area);
       pen.fillText(name, area[0], area[1] + half);
@@ -902,7 +997,7 @@ function mapEngine(root, w, shape) {
       stretch(pen, box, null, 0, 1, box.ink.line, width(box) * 1.7);
       stretch(pen, box, null, 0, 1, box.ink["text-2"], width(box));
     } else {
-      if (!drawn || !fit && !follow) return;
+      if (!drawn || (!fit && !follow)) return;
       m = spin(box);
       if (!m) return;
       road(pen, box, m);
@@ -920,12 +1015,13 @@ function mapEngine(root, w, shape) {
     const all = [...crew.cars.values()].map((c) => ({ ...c, ...meta.get(c.id), spot: c.spot, x: c.x, y: c.y, me: c.id === shape.me }));
     const me = all.find((c) => c.me);
     if (!me) return all;
-    if (minimal) return all.filter((c) => c.me || c.position === 1 || me.position && c.position && Math.abs(c.position - me.position) === 1);
+    if (minimal) return all.filter((c) => c.me || c.position === 1 || (me.position && c.position && Math.abs(c.position - me.position) === 1));
     if (w.who === "class") return all.filter((c) => c.me || c.pace || c.class === me.class);
     if (w.who === "near" && me.spot != null) {
       const away = (c) => apart(c.spot ?? me.spot + 0.5, me.spot);
       const line = all.filter((c) => !c.me && c.spot != null).sort((a, b) => away(a) - away(b));
-      const ahead = line.filter((c) => away(c) >= 0).slice(0, NEAR), behind = line.filter((c) => away(c) < 0).slice(-NEAR);
+      const ahead = line.filter((c) => away(c) >= 0).slice(0, NEAR),
+        behind = line.filter((c) => away(c) < 0).slice(-NEAR);
       return [...ahead, ...behind, me];
     }
     return all;
@@ -940,13 +1036,15 @@ function mapEngine(root, w, shape) {
     const label = w.label || "position";
     const r = Math.max((minimal ? 0.026 : follow ? 0.045 : 0.034) * size * crowded, minimal ? 4 : label === "none" ? 4 : 7.5) * (label === "none" && !minimal ? 0.62 : 1);
     cars.sort((a, b) => (a.me ? 1 : b.me ? -1 : (b.position ?? 999) - (a.position ?? 999)));
-    const lift = flat ? size * (label === "none" ? 0.05 : 0.09) + r : 0, tall = box.h > box.w * 1.3;
+    const lift = flat ? size * (label === "none" ? 0.05 : 0.09) + r : 0,
+      tall = box.h > box.w * 1.3;
     for (const c of cars) {
       const at = ring ? c.spot != null && hoop(box)(c.spot) : flat ? c.spot != null && lane(box)(c.spot) : m && c.x != null && on(m, c);
       if (!at || at[0] < -40 || at[1] < -40 || at[0] > box.w + 40 || at[1] > box.h + 40) continue;
       if (lift && !c.me) {
         // Above the line, below the line, by race position: a car never jumps from one side to the other on its own
-        const away = (c.position ?? 0) % 2 ? -lift : lift, [x, y] = at;
+        const away = (c.position ?? 0) % 2 ? -lift : lift,
+          [x, y] = at;
         if (tall) at[0] += away;
         else at[1] += away;
         pen.beginPath();
@@ -1044,7 +1142,7 @@ function Circuit({ w, s }) {
   // A stage is not a loop, and a game that only gives the share of the lap has nothing to draw but a ring
   const design = asked === "ring" && s.session === "stage" ? "strip" : drawn || asked === "strip" ? asked : placed ? (s.session === "stage" ? "strip" : "ring") : asked;
   const ready = placed || drawn;
-  hooks.useEffect(() => ready ? mapEngine(root.current, w, { design, head: () => head.current?.offsetHeight ?? 0 }) : undefined, [ready, design, w.who, w.label, w.up, w.paint]);
+  hooks.useEffect(() => (ready ? mapEngine(root.current, w, { design, head: () => head.current?.offsetHeight ?? 0 }) : undefined), [ready, design, w.who, w.label, w.up, w.paint]);
   const learning = track?.learning != null;
   const small = design === "minimal" || design === "strip" || design === "ring";
   if (!ready) return html`<${Empty} icon="map-pin" title=${t("simracing.no_map")} hint=${t("simracing.no_map_hint")} />`;
@@ -1064,9 +1162,11 @@ const CLOSE = 9;
 
 function radarEngine(root, w) {
   const range = Math.min(Math.max(Number(w.range) || 30, 10), 100);
-  let me = null, beside = null;
+  let me = null,
+    beside = null;
   const front = (pen, box) => {
-    const [cx, cy, size] = [box.w / 2, box.h / 2, Math.min(box.w, box.h) / 2 - 6], k = size / range;
+    const [cx, cy, size] = [box.w / 2, box.h / 2, Math.min(box.w, box.h) / 2 - 6],
+      k = size / range;
     pen.lineWidth = 1.5;
     pen.strokeStyle = box.ink.line;
     for (const part of [0.5, 1]) {
@@ -1094,12 +1194,16 @@ function radarEngine(root, w) {
       pen.fillRect(x - bw * 0.34, y + bh * 0.26, bw * 0.68, bh * 0.09);
     };
     const own = crew.cars.get(me);
-    let left = /left|both/.test(beside ?? ""), right = /right|both/.test(beside ?? "");
+    let left = /left|both/.test(beside ?? ""),
+      right = /right|both/.test(beside ?? "");
     if (own?.x != null) {
-      const a = (-(crew.heading() ?? 0) * Math.PI) / 180, [c, n] = [Math.cos(a), Math.sin(a)];
+      const a = (-(crew.heading() ?? 0) * Math.PI) / 180,
+        [c, n] = [Math.cos(a), Math.sin(a)];
       for (const o of crew.cars.values()) {
         if (o === own || o.x == null) continue;
-        const [dx, dy] = [o.x - own.x, o.y - own.y], [x, y] = [dx * c - dy * n, dx * n + dy * c], away = Math.hypot(x, y);
+        const [dx, dy] = [o.x - own.x, o.y - own.y],
+          [x, y] = [dx * c - dy * n, dx * n + dy * c],
+          away = Math.hypot(x, y);
         if (away > range) continue;
         if (Math.abs(y) < CAR[1] && Math.abs(x) > 1 && Math.abs(x) < 4.5) x < 0 ? (left = true) : (right = true);
         body(cx + x * k, cy + y * k, away < CLOSE ? "#ef3b34" : box.ink["text-2"], away < CLOSE);
@@ -1107,7 +1211,8 @@ function radarEngine(root, w) {
     }
     body(cx, cy, box.ink.text);
     pen.fillStyle = "#ef3b34";
-    const tall = size * 0.9, thick = Math.max(size * 0.09, 6);
+    const tall = size * 0.9,
+      thick = Math.max(size * 0.09, 6);
     if (left) pen.fillRect(cx - size * 0.62, cy - tall / 2, thick, tall);
     if (right) pen.fillRect(cx + size * 0.62 - thick, cy - tall / 2, thick, tall);
   };
@@ -1188,21 +1293,23 @@ function Rows({ w }) {
     rows = around(all, Math.max(all.indexOf(me), 0), n);
     if (rows.length > 3 && rows[0] !== all[0]) rows = [all[0], ...rows.slice(1)];
   } else {
-    const away = (c) => (c.me ? 0 : c.gap ?? (c.metres != null ? c.metres / 50 : null));
+    const away = (c) => (c.me ? 0 : (c.gap ?? (c.metres != null ? c.metres / 50 : null)));
     const all = list.filter((c) => away(c) != null).sort((a, b) => away(b) - away(a));
     rows = around(all, all.indexOf(me), n);
   }
   const led = order && rows.some(toLeader);
   const lap = (c) => (c.laps_ahead > 0 ? " is-lap-up" : c.laps_ahead < 0 ? " is-lap-down" : "");
   return html`<ol class=${`simracing-rows${led ? " has-lead" : ""}`} ref=${ref}>
-    ${rows.map((c) => html`<li key=${c.id} class=${`${c.me ? "is-me" : ""}${order ? "" : lap(c)}${c.pit ? " is-pit" : ""}`}>
+    ${rows.map(
+      (c) => html`<li key=${c.id} class=${`${c.me ? "is-me" : ""}${order ? "" : lap(c)}${c.pit ? " is-pit" : ""}`}>
       <span class="simracing-place">${(w.who === "class" ? c.class_position : c.position) ?? ""}</span>
       <span class="simracing-plate" style=${c.color && (many || order) ? { background: c.color, color: inkOn(c.color) } : null}>${c.number ?? ""}</span>
       <span class="simracing-driver"><span>${c.driver || c.short || (c.me ? t("simracing.you") : "")}</span><span class="simracing-short">${shortOf(c)}</span></span>
       ${c.pit && html`<span class="simracing-pit">${t("simracing.pit")}</span>`}
       ${led && html`<span class="simracing-lead">${toLeader(c)}</span>`}
       <span class=${`simracing-far${order && c.last && c.last === best ? " is-best" : ""}`}>${order ? (c.last ? clock(c.last) : NONE) : c.me ? "0.0" : c.gap != null ? signed(c.gap, 1) : `${signed(c.metres, 0)} m`}</span>
-    </li>`)}
+    </li>`
+    )}
   </ol>`;
 }
 
@@ -1214,10 +1321,17 @@ const toF = (c) => c * 1.8 + 32;
 function tone(v, low, high) {
   if (v == null || low == null || high == null || high <= low) return null;
   const k = (v - low) / (high - low);
-  const stops = [[-0.45, 212], [0.05, 150], [0.9, 130], [1.15, 45], [1.45, 4]];
+  const stops = [
+    [-0.45, 212],
+    [0.05, 150],
+    [0.9, 130],
+    [1.15, 45],
+    [1.45, 4],
+  ];
   if (k <= stops[0][0]) return "hsl(212 75% 55%)";
   for (let i = 1; i < stops.length; i++) {
-    const [a, from] = stops[i - 1], [b, to] = stops[i];
+    const [a, from] = stops[i - 1],
+      [b, to] = stops[i];
     if (k <= b) return `hsl(${Math.round(from + ((to - from) * (k - a)) / (b - a))} 65% 47%)`;
   }
   return "hsl(4 78% 52%)";
@@ -1232,7 +1346,15 @@ function Wheel({ v, i, cold, hot, low, high, unit }) {
   const off = v.pressure != null && low != null && high != null ? (v.pressure < low ? "low" : v.pressure > high ? "high" : "good") : "";
   const psi = v.pressure != null && `${v.pressure.toFixed(unit === "bar" ? 2 : 1)}`;
   const three = bands.length === 3 && bands.every((x) => x != null) && bands.map((x) => Math.round(x));
-  const says = [one != null && `${Math.round(one)}°`, state && t(`simracing.is_${state}`), three && three.join(" "), psi && `${psi} ${unit}`, (off === "low" || off === "high") && t(`simracing.is_${off}`)].filter(Boolean).join(", ");
+  const says = [
+    one != null && `${Math.round(one)}°`,
+    state && t(`simracing.is_${state}`),
+    three && three.join(" "),
+    psi && `${psi} ${unit}`,
+    (off === "low" || off === "high") && t(`simracing.is_${off}`),
+  ]
+    .filter(Boolean)
+    .join(", ");
   return html`<div class=${`simracing-wheel${left ? "" : " is-right"}`} role="img" aria-label=${`${t(`simracing.wheel_${["fl", "fr", "rl", "rr"][i]}`)}: ${says}`}>
     <div class="simracing-tyre">
       ${bands.map((x, n) => html`<i key=${n} style=${{ background: paint(x) || undefined }}></i>`)}
@@ -1313,14 +1435,19 @@ function Times({ s }) {
   const count = Math.max(sectors?.last?.length ?? 0, sectors?.now?.length ?? 0, Math.min(s.sectors ?? 0, 4));
   return html`<div class="simracing-times" role="group" aria-label=${t("simracing.timing")}>
     <div class="simracing-now"><${Slot} path="simracing_live.time" /><${Slot} path=${stage ? "simracing.distance_left" : "simracing_live.delta"} /></div>
-    ${count > 1 && count < 7 && html`<div class="simracing-sectors">
+    ${
+      count > 1 &&
+      count < 7 &&
+      html`<div class="simracing-sectors">
       ${Array.from({ length: count }, (_, i) => {
-        const now = sectors?.now?.[i], one = now ?? sectors?.last?.[i];
+        const now = sectors?.now?.[i],
+          one = now ?? sectors?.last?.[i];
         return html`<div key=${i} class=${`${one?.mark ? `is-${one.mark}` : ""}${now ? "" : " is-old"}`}>
           <span class="simracing-name">${t("simracing.sector", { n: i + 1 })}</span><b data-fit>${one ? clock(one.time) : NONE}</b>
         </div>`;
       })}
-    </div>`}
+    </div>`
+    }
     ${!stage && html`<div class="simracing-under"><${Slot} path="simracing.last" fit /><${Slot} path="simracing.best" fit /><${Slot} path="simracing_sectors.ideal" fit /></div>`}
   </div>`;
 }
@@ -1334,12 +1461,14 @@ function Laps({ w }) {
   const best = Math.min(...valid.map((l) => l[1]));
   const says = ([, time, ok, kind]) => (ok === 0 ? t("simracing.not_valid") : kind ? t(`simracing.lap_${kind}`) : time === best ? t("simracing.best") : signed(time - best, 3));
   return html`<ol class="simracing-laps">
-    ${[...laps].reverse().map((lap) => html`
+    ${[...laps].reverse().map(
+      (lap) => html`
       <li key=${lap[0]} class=${lap[1] === best && lap[2] !== 0 ? "is-best" : lap[2] === 0 ? "is-void" : lap[3] ? "is-apart" : ""}>
         <span class="simracing-lap">${lap[0]}</span>
         <span class="simracing-time">${clock(lap[1])}</span>
         <span class="simracing-gap">${says(lap)}</span>
-      </li>`)}
+      </li>`
+    )}
   </ol>`;
 }
 
@@ -1375,8 +1504,15 @@ function Setup() {
   const [rows, setRows] = hooks.useState([]);
   const [failed, setFailed] = hooks.useState({});
   hooks.useEffect(() => {
-    fetch("/p/simracing/games").then((r) => (r.ok ? r.json() : null)).then((d) => setRows(d?.rows ?? []), () => {});
-    fetch("/p/simracing/setup").then((r) => (r.ok ? r.json() : null)).then(setInfo, () => {});
+    fetch("/p/simracing/games")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (d) => setRows(d?.rows ?? []),
+        () => {}
+      );
+    fetch("/p/simracing/setup")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setInfo, () => {});
   }, []);
   const install = async (id) => {
     setFailed({});
@@ -1389,15 +1525,21 @@ function Setup() {
     <h2 class="sheet-title">${t("simracing.setup_title")}</h2>
     <p class="sheet-sub">${t("simracing.setup_intro")}</p>
     <ul>
-      ${GAMES.map((g) => html`<li key=${g}>
+      ${GAMES.map(
+        (g) => html`<li key=${g}>
         <h3>${t(`simracing.game_${g}`)}</h3>
         <p>${info?.windows === false && WINDOWS.includes(g) ? t("simracing.windows_only") : t(`simracing.steps_${g}`, at)}</p>
-        ${rows.filter((r) => r.game === g).map((r) => html`<div key=${r.id} class="simracing-install">
+        ${rows
+          .filter((r) => r.game === g)
+          .map(
+            (r) => html`<div key=${r.id} class="simracing-install">
           <p><b>${r.name}</b> ${r.text}</p>
           ${r.install && html`<${Key} class="simracing-install-key" label=${`${r.install}, ${r.name}`} onPress=${() => install(r.id)}>${r.install}<//>`}
           ${failed.id === r.id && html`<p role="alert">${failed.text}</p>`}
-        </div>`)}
-      </li>`)}
+        </div>`
+          )}
+      </li>`
+      )}
     </ul>
   </div>`;
 }

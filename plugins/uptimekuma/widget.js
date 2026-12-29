@@ -42,9 +42,11 @@ function Status({ w }) {
         <span class="uptimekuma-big" data-fit>${big}</span>
         <span class="uptimekuma-small">${small}</span>
       </div>
-      ${rows.length
-        ? html`<ul class="uptimekuma-list">${rows.map((m) => html`<${Row} key=${m.id} m=${m} />`)}</ul>`
-        : html`<p class="uptimekuma-calm"><${Icon} name="check" size=${16} />${t("uptimekuma.all_up")}</p>`}
+      ${
+        rows.length
+          ? html`<ul class="uptimekuma-list">${rows.map((m) => html`<${Row} key=${m.id} m=${m} />`)}</ul>`
+          : html`<p class="uptimekuma-calm"><${Icon} name="check" size=${16} />${t("uptimekuma.all_up")}</p>`
+      }
     </div>`;
 }
 

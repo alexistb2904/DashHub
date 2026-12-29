@@ -1,0 +1,88 @@
+import { useMemo } from "preact/hooks";
+import { coverUrl, ink, onPhoto, paint, photoUrl } from "../core/appearance";
+import { hourMinute } from "../core/i18n";
+import { Icon } from "../core/icons";
+import { deck, live as state, type Idle, type Saver } from "../core/store";
+import { useClock } from "../core/useClock";
+import { shuffled, Slideshow } from "../widgets/Gallery";
+import { PHOTO_DIM } from "../widgets/definitions";
+import { PageGrid } from "./PageGrid";
+import { SleepFace, sleepShows } from "./SleepFace";
+
+export function background(idle: Idle) {
+	if (photoUrl(idle.image)) return onPhoto(idle.image, idle.dim ?? PHOTO_DIM);
+	if (!idle.bg) return {};
+	return { ...ink(idle.bg), ...(idle.bg2 ? { background: `linear-gradient(160deg, ${paint(idle.bg)}, ${paint(idle.bg2)})` } : {}) };
+}
+
+function Overlays({ idle, mode }: { idle: Idle; mode: Saver }) {
+	const shows = idle.overlays ?? [];
+	const now = useClock(shows.length > 0, 15000);
+	const media = state.value.media;
+	const playing = shows.includes("music") && media?.has && media.playing ? media : null;
+	const last = shows.includes("notification") ? state.value.notifications?.list?.at(-1) : null;
+	const time = shows.includes("time") && mode !== "clock";
+	if (!time && !playing && !last) return null;
+	// Still pixels wear an OLED panel: the overlays drift a few pixels every minute.
+	const drift = mode === "black" ? { transform: `translate(${(now.getMinutes() % 5) * 3}px, ${-(now.getMinutes() % 3) * 3}px)` } : undefined;
+	return (
+		<div class="saver-over" style={drift}>
+			{time && <time class="saver-time">{hourMinute(now)}</time>}
+			<div class="saver-cards">
+				{playing && (
+					<div class="saver-card">
+						<img src={coverUrl(playing)} alt="" width={44} height={44} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+						<span>
+							<b>{playing.title}</b>
+							<small>{playing.artist}</small>
+						</span>
+					</div>
+				)}
+				{last && (
+					<div class="saver-card">
+						<Icon name="bell" size={22} />
+						<span>
+							<b>{last.title}</b>
+							<small>{[last.app, last.time && hourMinute(new Date(last.time * 1000))].filter(Boolean).join(" · ")}</small>
+						</span>
+					</div>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function Photos({ idle }: { idle: Idle }) {
+	const key = (idle.photos ?? []).join("|");
+	const list = useMemo(() => (idle.shuffle ? shuffled(idle.photos ?? []) : (idle.photos ?? [])), [key, idle.shuffle]);
+	return (
+		<div class="gallery fit-cover">
+			<Slideshow list={list} every={Math.max(3, idle.every ?? 10)} effect="zoom" />
+		</div>
+	);
+}
+
+/** What the screen shows when nobody touches it, for every mode but "dim", which only lowers the brightness. */
+export function SaverFace({ idle, mode, wakes, preview }: { idle: Idle; mode: Saver; wakes?: boolean; preview?: boolean }) {
+	const page = mode === "page" ? deck.value?.pages.find((p) => p.id === idle.page) : undefined;
+	const face = mode === "photos" && idle.photos?.length ? "photos" : mode === "page" && page ? "page" : mode === "black" ? "black" : "clock";
+	const weather = state.value.weather;
+	return (
+		<div class={`saver saver-${face}${wakes ? " wakes" : ""}${preview ? " preview" : ""}`} style={face === "clock" ? background(idle) : undefined} aria-hidden="true">
+			{face === "clock" && (
+				<SleepFace
+					shows={sleepShows()}
+					weather={weather && { ...weather, hours: weather.hours?.slice(1, 6) }}
+					style={idle.image || idle.bg ? { color: "var(--text)" } : undefined}
+				/>
+			)}
+			{face === "photos" && <Photos idle={idle} />}
+			{face === "page" && (
+				<section class="page" inert>
+					<PageGrid page={page!} />
+				</section>
+			)}
+			<Overlays idle={idle} mode={face} />
+		</div>
+	);
+}

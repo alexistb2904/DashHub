@@ -73,7 +73,9 @@
   border-radius: 14px;
   background: var(--raise);
   color: var(--text);
-  transition: transform 120ms var(--ease), background 180ms var(--ease);
+  transition:
+    transform 120ms var(--ease),
+    background 180ms var(--ease);
 }
 
 .jellyfin-btn:active {

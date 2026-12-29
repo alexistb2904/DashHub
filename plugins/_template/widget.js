@@ -1,5 +1,5 @@
 // Loaded as a plain ES module, without a build step. Everything comes from window.DashHub.
-// See docs/PLUGIN_API.md for the full list.
+// See docs/reference/widget-api.md for the full list.
 const { html, state, registerWidget, run, Key, Empty, t } = window.DashHub;
 
 // `w` is the widget as saved in the deck: its id, size, and the values of its fields.

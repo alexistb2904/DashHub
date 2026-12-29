@@ -10,9 +10,9 @@ import time
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, control, field, read_capped, slider
-from dashhub.interfaces import interface_of, networks, refresh_allowed
+from dashhub.platform.interfaces import interface_of, networks, refresh_allowed
 
 SERVICE = "_wled._tcp.local."
 MDNS = True

@@ -1,6 +1,6 @@
 from aiohttp import web
 
-from dashhub import devices
+from dashhub.displays import devices
 from dashhub.api import Plugin, action, button, field, preset
 
 AUTO = "auto"
@@ -97,7 +97,7 @@ class BluetoothInput(Plugin):
 
     @action("text", "bthid.type_text", icon="type", fields=[field("text", "bthid.text", kind="template"), PHONE])
     async def text(self, text="", phone=AUTO):
-        from dashhub.logic import render
+        from dashhub.core.logic import render
 
         if text := render(str(text), self.host.state)[:MAX_TEXT]:
             self._send(phone, do="text", text=text)

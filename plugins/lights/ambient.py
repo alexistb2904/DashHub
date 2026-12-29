@@ -6,8 +6,6 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image, ImageDraw, ImageFilter
-
 from . import effects
 from .grab import HIGH, WIDE, Full, Shared, Shrunk, small, unlocked
 
@@ -102,6 +100,8 @@ def onto(area):
 
 def read(picture, places, vivid=1.25):
     """The color of each place. The blur makes neighbors melt together, corners included."""
+    from PIL import Image, ImageFilter
+
     soft = picture.filter(ImageFilter.GaussianBlur(SOFT)).load()
     whole = {}
 
@@ -142,6 +142,8 @@ def test_picture(at):
         at -= length
     else:
         return None
+    from PIL import Image, ImageDraw, ImageFilter
+
     picture = Image.new("RGB", (WIDE, HIGH))
     draw = ImageDraw.Draw(picture)
     if step == "sides":
@@ -194,6 +196,8 @@ class Sight:
 
     def film(self, picture):
         """The picture without the black bars of a film. New bars have to last, or a dark scene would pass for them."""
+        from PIL import Image
+
         now, seen = time.monotonic(), bars_of(picture)
         if seen is not None:
             if seen != self.guess:
@@ -204,13 +208,13 @@ class Sight:
         return picture.resize((WIDE, HIGH), Image.BOX, box=(x, y, WIDE - x, HIGH - y)) if x or y else picture
 
     def _open(self):
-        from dashhub.vision_display import DisplayCapture
+        from dashhub.screen_vision.display import DisplayCapture
 
         self.display = self.display or DisplayCapture()
         return self.display
 
     def _monitors(self):
-        from dashhub.vision_display import monitor_metadata
+        from dashhub.screen_vision.display import monitor_metadata
 
         display = self._open()
         display.select(1)

@@ -1,8 +1,6 @@
 import asyncio
 import json
-import os
 import re
-import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
@@ -10,7 +8,8 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 API = "https://api.linear.app/graphql"
@@ -52,13 +51,6 @@ PLACES = """{ customViews(first: 100) { nodes { id name modelName team { key } }
 teams(first: 100) { nodes { id key displayName cyclesEnabled } } }"""
 STATES = "query($id: String!) { issue(id: $id) { id team { states(first: 50) { nodes { id name type position } } } } }"
 UPDATE = "mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success } }"
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def today():

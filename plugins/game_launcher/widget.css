@@ -1045,9 +1045,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.2) 62%, transparent),
-    linear-gradient(to right, rgb(0 0 0 / 0.4), transparent 70%);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.2) 62%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.4), transparent 70%);
   content: "";
   pointer-events: none;
 }
@@ -1585,7 +1583,9 @@ button.steam-free-card:active {
   place-items: center;
   border-radius: 9px;
   background: var(--disc-back);
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16), 0 6px 16px rgb(0 0 0 / 0.35);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+    0 6px 16px rgb(0 0 0 / 0.35);
   color: rgb(255 255 255 / 0.85);
   transform-origin: 50% 90%;
   transition: transform 260ms var(--ease);
@@ -1715,7 +1715,9 @@ button.steam-free-card:active {
   color: var(--text);
   font-size: calc(15px * var(--ts, 1));
   font-variant-numeric: tabular-nums;
-  transition: transform 120ms var(--ease), background-color 160ms var(--ease);
+  transition:
+    transform 120ms var(--ease),
+    background-color 160ms var(--ease);
 }
 
 .disc-chip.on {
@@ -2248,7 +2250,9 @@ button.steam-free-card:active {
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px var(--tile), 0 4px 12px rgb(0 0 0 / 0.35);
+  box-shadow:
+    0 0 0 3px var(--tile),
+    0 4px 12px rgb(0 0 0 / 0.35);
   color: var(--on-accent);
   transition: transform 260ms var(--ease);
 }

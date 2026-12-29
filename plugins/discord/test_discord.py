@@ -17,12 +17,12 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("dashhub_ext_discord", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 discord = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = discord
 spec.loader.exec_module(discord)
-from dashhub.usage import Usage  # noqa: E402
+from dashhub.extensions.usage import Usage  # noqa: E402
 rpcmod = sys.modules[discord.Rpc.__module__]
 BACKOFF = rpcmod.backoff
 rpcmod.backoff = lambda failures: 0.01  # no real waits between reconnects
@@ -332,7 +332,7 @@ async def login_tests(http, tokens):
 
 
 def migration_test():
-    from dashhub import host as hostmod
+    from dashhub.extensions import host as hostmod
     data = Path(tempfile.mkdtemp())
     (data / "plugins").mkdir()
     saved = data / "plugins" / "discord.json"
@@ -415,8 +415,7 @@ async def main():
     assert pub()["channel"] == "ana" and names() == ["ana", "Me"], pub()
     assert ("SUBSCRIBE", "dm", "SPEAKING_START") in calls
     opened = []
-    discord.os.startfile = opened.append
-    discord.xdg.spawn = lambda args: opened.append(args[-1])
+    discord.open_url = opened.append
     await plugin.open_call()
     assert opened == ["discord://-/channels/@me/dm"], opened
 

@@ -3,7 +3,7 @@ import math
 import re
 from pathlib import Path
 
-from dashhub import i18n
+from dashhub.core import i18n
 
 LOCALES = Path(__file__).parent / "locales"
 SAFE_TOOLS = {"Read", "Glob", "Grep", "LS", "WebFetch", "WebSearch", "TodoWrite", "AskUserQuestion", "read_file", "list_directory", "glob",

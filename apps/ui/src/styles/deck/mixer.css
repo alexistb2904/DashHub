@@ -1,0 +1,140 @@
+.mixer {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 8px;
+	overflow-y: auto;
+	list-style: none;
+	scrollbar-width: none;
+	touch-action: pan-y;
+}
+
+.mixer-row {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 10px;
+	height: 52px;
+	padding: 0 4px 0 12px;
+	overflow: hidden;
+	border-radius: calc(10px * var(--round));
+	background: var(--raise);
+}
+
+.mixer-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: var(--v);
+	border-right: 2px solid var(--accent-hi);
+	background: color-mix(in oklab, var(--tint) 62%, var(--tile));
+	transition:
+		width 90ms var(--ease),
+		background 180ms var(--ease);
+}
+
+.mixer-row.muted .mixer-fill {
+	border-color: var(--line);
+	background: var(--raise);
+}
+
+.mixer-app,
+.mixer-name,
+.mixer-pct {
+	position: relative;
+	pointer-events: none;
+}
+
+.mixer-app {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	color: var(--text-2);
+}
+
+.mixer-app img {
+	display: block;
+	object-fit: contain;
+}
+
+.mixer-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text);
+	font-size: calc(15px * var(--ts, 1));
+	line-height: 1.2;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.mixer-pct {
+	flex: none;
+	color: var(--text-2);
+	font-size: calc(13px * var(--ts, 1));
+	font-variant-numeric: tabular-nums;
+}
+
+.mixer-row.muted .mixer-pct {
+	color: var(--accent-hi);
+}
+
+.mixer-range {
+	position: absolute;
+	inset: 0 48px 0 0;
+	width: calc(100% - 48px);
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+	touch-action: none;
+}
+
+.mixer-row:has(.mixer-range:focus-visible),
+.mixer-mute:focus-visible {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 2px;
+}
+
+.mixer-mute {
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: calc(10px * var(--round));
+	color: var(--text);
+	transition:
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.mixer-mute:active {
+	transform: scale(0.92);
+}
+
+.mixer-row.muted .mixer-mute {
+	color: var(--accent-hi);
+}
+
+@container (max-width: 220px) {
+	.mixer-pct {
+		display: none;
+	}
+}
+
+@container (max-width: 150px) {
+	.mixer-name {
+		display: none;
+	}
+}

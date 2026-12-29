@@ -8,14 +8,6 @@ const shifted = (ts, offset) => new Date((ts + (offset ?? 0)) * 1000);
 const clock = (ts, offset) => shifted(ts, offset).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const nine = () => new Date(Date.UTC(2000, 0, 1, 9)).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
-function useTick(ms) {
-  const [, set] = hooks.useState(0);
-  hooks.useEffect(() => {
-    const id = setInterval(() => set((n) => n + 1), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
 function when(i, s) {
   const time = clock(i.when, i.offset);
   if (i.done) return t("reminders.done");
@@ -43,27 +35,33 @@ function AddSheet({ w, close }) {
       <h2 class="sheet-title">${t("reminders.new_reminder")}</h2>
       <${TextField} class="rm-field" value=${text} onInput=${setText} label=${t("reminders.text")} placeholder=${t("reminders.what_to_remember")} />
       <div class="rm-chips" role="radiogroup" aria-label=${t("reminders.repeat")}>
-        ${REPEATS.map((r) => html`
+        ${REPEATS.map(
+          (r) => html`
           <button key=${r} class=${`rm-chip${repeat === r ? " on" : ""}`} role="radio" aria-checked=${repeat === r} onClick=${() => setRepeat(r)}>
             ${t(`reminders.repeat_${r}`)}
-          </button>`)}
+          </button>`
+        )}
       </div>
       <span class="rm-ask">${t("reminders.remind_me")}</span>
       <div class="rm-quick">
         ${QUICK.map((n) => html`<${Key} key=${n} class="rm-go" label=${t("reminders.in_n_min", { n })} onPress=${() => add({ minutes: n })}>${t("reminders.in_n_min", { n })}<//>`)}
-        ${s.tomorrow && html`<${Key} class="rm-go" label=${t("reminders.tomorrow_at", { time: nine() })} onPress=${() => add({ at: `${s.tomorrow} 09:00` })}>
-          ${t("reminders.tomorrow_at", { time: nine() })}<//>`}
+        ${
+          s.tomorrow &&
+          html`<${Key} class="rm-go" label=${t("reminders.tomorrow_at", { time: nine() })} onPress=${() => add({ at: `${s.tomorrow} 09:00` })}>
+          ${t("reminders.tomorrow_at", { time: nine() })}<//>`
+        }
       </div>
     </div>`;
 }
 
 function List({ w }) {
-  useTick(30000);
   const s = state.value.reminders;
   if (!s) return html`<${Empty} icon="bell" title=${t("reminders.reminders")} hint=${t("reminders.turn_it_on")} />`;
   const all = s.items ?? [];
   const items = all.filter((i) => w.done || !i.done);
-  const adder = w.add !== false && html`
+  const adder =
+    w.add !== false &&
+    html`
     <${Key} class="rm-add" label=${t("reminders.add_a_reminder")} onPress=${() => !editing.value && openSheet(AddSheet, { w })}>
       <${Icon} name="plus" size=${22} />
     <//>`;

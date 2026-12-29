@@ -43,7 +43,7 @@ def pick(process, over):
     import comtypes.client
     import win32gui
 
-    from dashhub.windows.windowing import bring_forward
+    from dashhub.platform.windows.windowing import bring_forward
 
     before = win32gui.GetForegroundWindow()
     raised = done = False

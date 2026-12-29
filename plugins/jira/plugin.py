@@ -3,9 +3,7 @@ import base64
 import ipaddress
 import json
 import math
-import os
 import re
-import sys
 import time
 from datetime import date, datetime
 from urllib.parse import quote, urlsplit
@@ -13,7 +11,8 @@ from urllib.parse import quote, urlsplit
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, button, field, preset, read_capped
 
 GATEWAY = "https://api.atlassian.com/ex/jira/"
@@ -53,13 +52,6 @@ ISSUE = field("issue", "jira.issue", kind="remote", url="/p/jira/issues", custom
 SOURCE = field("source", "jira.source", kind="remote", url="/p/jira/sources", custom=True, default="mine", help="jira.source_help")
 BOARD_FIELD = field("board", "jira.board", kind="remote", url="/p/jira/boards?q={query}", min_chars=0, custom=True, help="jira.board_help")
 MAY = ["jira.move", "jira.assign", "jira.open"]
-
-
-def open_url(url):
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def today():

@@ -1,0 +1,343 @@
+import { Fragment } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { locale, t } from "../../core/i18n";
+import { Icon } from "../../core/icons";
+import { api, editingServer, hosting, plugins, practicing, type PluginInfo } from "../../core/store";
+import { Detail } from "./ExtensionDetail";
+import { SERVER_BASE, useExtensionMenu, type ServerSide } from "./ExtensionMenu";
+import { updateCount, UpdatesPane } from "./ExtensionUpdates";
+import { alphabetical, groupByCategory, type Grouped } from "../library/groups";
+import { loadSetup, setupView } from "../machines";
+import { Market } from "./Market";
+import { onThisPc, relayedOf } from "../model";
+import { fuzzy } from "../search";
+import { Modal } from "../ui";
+import { themesWanted } from "../themes/themeState";
+
+type Group = Grouped<PluginInfo>;
+type Sections = { favorites: Group[]; system: Group[]; mine: Group[]; relayed: Group[]; off: Group[] };
+
+// An extension that starts when a page uses it is not off, and one that failed to load stays in sight.
+const isOff = (p: PluginInfo) => !p.enabled && !p.load_error && !(p.on_call && !p.turned_off);
+const isOn = (g: Group) => !g.members.every(isOff);
+const byName = (groups: Group[]) =>
+	alphabetical(
+		groups.map((g) => ({ g, name: g.head.name, off: !isOn(g) })),
+		locale()
+	).map((x) => x.g);
+
+// One entry per category, except for the built-in ones. The system ones come first and stay there when they are off, the others go to the end.
+function sections(list: PluginInfo[], favorites: string[]): Sections {
+	const own = list.filter((p) => !relayedOf(p));
+	const builtin = own.filter((p) => p.builtin).map((p) => ({ id: p.id, head: p, members: [p] }));
+	const others = groupByCategory(own.filter((p) => !p.builtin));
+	const liked = (g: Group) => favorites.includes(g.id);
+	const rest = (groups: Group[]) => byName(groups.filter((g) => !liked(g)));
+	const mine = rest(others.filter((g) => !g.head.system));
+	const relayed = groupByCategory(list.filter((p) => relayedOf(p)));
+	return {
+		favorites: byName([...builtin, ...others, ...relayed].filter(liked)),
+		system: rest([...builtin, ...others.filter((g) => g.head.system)]),
+		mine: mine.filter(isOn),
+		relayed: rest(relayed),
+		off: mine.filter((g) => !isOn(g)),
+	};
+}
+
+const everyGroup = (s: Sections) => [...s.favorites, ...s.system, ...s.mine, ...s.relayed, ...s.off];
+const groupOf = (s: Sections, id?: string) => everyGroup(s).find((g) => g.members.some((p) => p.id === id));
+
+// A merged entry looks on while one of its extensions is, and carries the worst of their statuses.
+function summary(g: Group): PluginInfo {
+	if (g.members.length === 1) return g.head;
+	const on = g.members.filter((p) => p.enabled);
+	const worst = on.find((p) => p.status_level === "error") ?? on.find((p) => p.status_level === "warn");
+	return { ...g.head, enabled: on.length > 0, status: worst?.status ?? null, status_level: worst?.status_level ?? null, load_error: undefined, on_call: false };
+}
+
+function Row({ g, on, pick, menu }: { g: Group; on: boolean; pick: (g: Group) => void; menu: ReturnType<typeof useExtensionMenu>["open"] }) {
+	const p = summary(g);
+	return (
+		<li>
+			<button
+				type="button"
+				data-ids={g.members.map((m) => m.id).join(" ")}
+				aria-current={on ? "true" : undefined}
+				class={`ext-row${on ? " on" : ""}${p.enabled ? "" : " off"}`}
+				onClick={() => pick(g)}
+				onContextMenu={(e) => menu(e, { id: g.id, name: g.head.name, members: g.members })}>
+				<Icon name={p.icon} size={18} />
+				<span class="ext-name">
+					{p.name}
+					{p.experimental && <span class="tag ext-experimental">{t("editor.experimental")}</span>}
+				</span>
+				{p.enabled && p.status_level && p.status_level !== "ok" && <span class={`st-dot st-${p.status_level}`} role="img" aria-label={p.status ?? ""} />}
+				{relayedOf(p)?.needs_install && <span class="st-dot st-warn" role="img" aria-label={t("editor.ext_install_on_server")} />}
+				{!p.enabled && (
+					<span class="tag">{t(p.load_error ? "editor.ext_error" : p.on_call ? (p.turned_off ? "editor.ext_blocked" : "editor.ext_on_first_use") : "editor.off_2")}</span>
+				)}
+				{p.enabled && p.on_call && !p.running && <span class="tag">{t("editor.ext_asleep")}</span>}
+			</button>
+		</li>
+	);
+}
+
+type ServerList = { plugins: PluginInfo[]; admin: boolean; server: string };
+
+function GroupDetail({ g, focus, server, onStore }: { g: Group; focus?: string; server?: ServerSide; onStore?: (id: string) => void }) {
+	const box = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (focus && focus !== g.head.id) box.current?.querySelector(`[data-ext="${focus}"]`)?.scrollIntoView();
+	}, [focus]);
+	if (g.members.length === 1) return <Detail p={g.head} server={server} onStore={onStore} />;
+	return (
+		<div class="ext-detail ext-members" ref={box}>
+			{g.members.map((p) => (
+				<div key={p.id} class="ext-member" data-ext={p.id}>
+					<Detail p={p} server={server} onStore={onStore} />
+				</div>
+			))}
+		</div>
+	);
+}
+
+const HEADS = [
+	["favorites", "editor.favorites"],
+	["system", "editor.ext_group_system"],
+	["mine", "editor.ext_tab_installed"],
+	["relayed", "editor.ext_group_relayed"],
+	["off", "editor.ext_group_off"],
+] as const;
+
+function Groups({ list, row }: { list: Sections; row: (g: Group) => any }) {
+	return (
+		<>
+			{HEADS.filter(([id]) => list[id].length).map(([id, label]) => (
+				<Fragment key={id}>
+					<li class="ext-group">
+						<h4>{t(label)}</h4>
+					</li>
+					{list[id].map(row)}
+					{id === "favorites" && (
+						<li class="ext-line" role="presentation">
+							<hr />
+						</li>
+					)}
+				</Fragment>
+			))}
+		</>
+	);
+}
+
+function ServerExtensions({ list, offline, reload }: { list: ServerList | null; offline: boolean; reload: () => void }) {
+	const [current, setCurrent] = useState<string>();
+	const { favorites, menu, open } = useExtensionMenu({ admin: !!list?.admin, reload });
+	if (offline)
+		return (
+			<div class="ext-pane">
+				<p class="hint warn" role="status">
+					{t("editor.ext_server_offline")}
+				</p>
+				<div class="row">
+					<button type="button" class="btn" onClick={reload}>
+						{t("editor.retry")}
+					</button>
+				</div>
+			</div>
+		);
+	if (!list)
+		return (
+			<div class="ext-pane">
+				<p class="hint" role="status">
+					{t("editor.loading")}
+				</p>
+			</div>
+		);
+	const all = sections(list.plugins, favorites);
+	const selected = groupOf(all, current) ?? all.mine[0] ?? everyGroup(all)[0];
+	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => setCurrent(g.head.id)} menu={open} />;
+	return (
+		<div class="ext">
+			<div class="settings-side ext-side">
+				{!list.admin && (
+					<p class="hint" role="note">
+						{t("editor.ext_server_read_only")}
+					</p>
+				)}
+				<ul class="ext-list" aria-label={list.server}>
+					<Groups list={all} row={row} />
+				</ul>
+				{menu}
+			</div>
+			{selected && <GroupDetail key={selected.id} g={selected} server={{ admin: list.admin, reload }} />}
+		</div>
+	);
+}
+
+export const LAST_EXTENSION = "dashhub.editor.lastExtension";
+type Tab = "installed" | "store" | "updates";
+
+export function Extensions({ onClose, install }: { onClose: () => void; install?: string }) {
+	const catalog = onThisPc(plugins.value);
+	const [tab, setTab] = useState<Tab>(install || themesWanted.peek() ? "store" : "installed");
+	const [wanted, setWanted] = useState(install);
+	const openStore =
+		hosting.value === "server"
+			? (id: string) => {
+					setWanted(id);
+					setTab("store");
+				}
+			: undefined;
+	const [current, setCurrent] = useState(() => {
+		let saved: string | null = null;
+		try {
+			saved = localStorage.getItem(LAST_EXTENSION);
+		} catch {
+			/* Storage may be unavailable. */
+		}
+		return (saved && (!catalog.length || catalog.some((p) => p.id === saved)) ? saved : undefined) ?? catalog.find((p) => !p.builtin)?.id ?? catalog[0]?.id;
+	});
+	const selectExtension = (id: string) => {
+		setCurrent(id);
+		try {
+			localStorage.setItem(LAST_EXTENSION, id);
+		} catch {
+			/* Storage may be unavailable. */
+		}
+	};
+	const [query, setQuery] = useState("");
+	const { favorites, menu, open } = useExtensionMenu();
+	const all = sections(catalog, favorites);
+	const selected = groupOf(all, current) ?? groupOf(all, catalog[0]?.id);
+	const updates = updateCount();
+	const searching = query.trim() !== "";
+	const scoreOf = (p: PluginInfo) =>
+		fuzzy(query, `${p.name} ${p.keywords?.join(" ") ?? ""} ${p.description ?? ""} ${p.id} ${(p.settings ?? []).map((f) => f.label).join(" ")}`) + fuzzy(query, p.name);
+	// A merged entry is found by any of its extensions, and opens on the one that matches best.
+	const hits = new Map<Group, { id: string; score: number }>();
+	if (searching)
+		for (const g of everyGroup(all)) {
+			const best = g.members.map((p) => ({ id: p.id, score: scoreOf(p) })).sort((a, b) => b.score - a.score)[0];
+			if (best.score > 0) hits.set(g, best);
+		}
+	const found = (groups: Group[]) => (searching ? groups.filter((g) => hits.has(g)).sort((a, b) => hits.get(b)!.score - hits.get(a)!.score) : groups);
+	const shown: Sections = { favorites: found(all.favorites), system: found(all.system), mine: found(all.mine), relayed: found(all.relayed), off: found(all.off) };
+	const first = [...hits.values()].sort((a, b) => b.score - a.score)[0];
+	const row = (g: Group) => <Row key={g.id} g={g} on={g === selected} pick={(g) => selectExtension(hits.get(g)?.id ?? g.head.id)} menu={open} />;
+	const view = setupView.value;
+	const linkedPc = editingServer || (view?.mode === "local" && view.link.linked);
+	const [scope, setScope] = useState<"pc" | "server">(editingServer && !install && !practicing ? "server" : "pc");
+	const [serverList, setServerList] = useState<ServerList | null>(null);
+	const [offline, setOffline] = useState(false);
+	const loadServer = () => {
+		setOffline(false);
+		api<ServerList>("GET", SERVER_BASE)
+			.then(setServerList)
+			.catch(() => setOffline(true));
+	};
+	useEffect(() => {
+		if (!view) loadSetup();
+	}, []);
+	useEffect(() => {
+		if (linkedPc) loadServer();
+	}, [linkedPc]);
+	const serverName = serverList?.server || t("editor.ext_scope_server");
+	const onServerTab = linkedPc && scope === "server";
+	const tabs: [Tab, string, number][] = [
+		["installed", "editor.ext_tab_installed", 0],
+		["store", "editor.ext_tab_store", 0],
+		["updates", "editor.ext_tab_updates", updates],
+	];
+	return (
+		<Modal title={t("editor.extensions")} wide onClose={onClose}>
+			<div class="ext-shell">
+				<div class="ext-bar">
+					{linkedPc && (
+						<div class="segmented ext-tabs ext-scope" role="tablist" aria-label={t("editor.extensions")}>
+							{(["pc", "server"] as const).map((id) => (
+								<button
+									type="button"
+									key={id}
+									role="tab"
+									id={`ext-scope-${id}`}
+									aria-selected={scope === id}
+									aria-controls="ext-scope-panel"
+									class={scope === id ? "on" : ""}
+									onClick={() => setScope(id)}>
+									<Icon name={id === "pc" ? "computer" : "cloud"} size={16} />
+									{id === "pc" ? t("editor.ext_scope_pc") : serverName}
+								</button>
+							))}
+						</div>
+					)}
+					{!onServerTab && (
+						<div class="segmented ext-tabs" role="tablist" aria-label={t("editor.extensions")}>
+							{tabs.map(([id, label, n]) => (
+								<button
+									type="button"
+									key={id}
+									role="tab"
+									id={`ext-tab-${id}`}
+									aria-selected={tab === id}
+									aria-controls="ext-panel"
+									class={tab === id ? "on" : ""}
+									onClick={() => setTab(id)}>
+									{t(label)}
+									{n > 0 && <span class="badge">{n}</span>}
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+				{onServerTab ? (
+					<div id="ext-scope-panel" role="tabpanel" aria-labelledby="ext-scope-server" class="ext-scope-panel">
+						<ServerExtensions list={serverList} offline={offline} reload={loadServer} />
+					</div>
+				) : (
+					<div id="ext-panel" role="tabpanel" aria-labelledby={`ext-tab-${tab}`} class={tab === "installed" ? "ext" : "ext-pane"}>
+						{tab === "installed" ? (
+							<>
+								<div class="settings-side ext-side">
+									<label class="settings-search">
+										<Icon name="search" size={16} />
+										<input
+											type="search"
+											value={query}
+											placeholder={t("editor.search_extensions")}
+											aria-label={t("editor.search_extensions")}
+											onInput={(e) => setQuery(e.currentTarget.value)}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" && first) {
+													selectExtension(first.id);
+													setQuery("");
+												} else if (e.key === "Escape" && query) {
+													e.preventDefault();
+													e.stopPropagation();
+													setQuery("");
+												}
+											}}
+										/>
+									</label>
+									<ul class="ext-list" aria-label={t("editor.extensions")}>
+										<Groups list={shown} row={row} />
+										{searching && !first && (
+											<li class="hint ext-none" role="status">
+												{t("editor.no_extension_matches")}
+											</li>
+										)}
+									</ul>
+									{menu}
+								</div>
+								{selected && <GroupDetail key={selected.id} g={selected} focus={current} onStore={openStore} />}
+							</>
+						) : tab === "store" ? (
+							<Market key={wanted} initial={wanted} />
+						) : (
+							<UpdatesPane />
+						)}
+					</div>
+				)}
+			</div>
+		</Modal>
+	);
+}

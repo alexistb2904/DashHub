@@ -9,7 +9,7 @@ if sys.platform != "win32":
     raise SystemExit(0)
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ.setdefault("DASHHUB_DATA", tempfile.mkdtemp())
 spec = importlib.util.spec_from_file_location("voicemeeter_plugin", HERE / "plugin.py")
 voicemeeter = importlib.util.module_from_spec(spec)

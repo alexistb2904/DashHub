@@ -34,7 +34,8 @@ function useSize() {
   hooks.useLayoutEffect(() => {
     if (!el) return undefined;
     const watch = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width), h = Math.round(entry.contentRect.height);
+      const w = Math.round(entry.contentRect.width),
+        h = Math.round(entry.contentRect.height);
       setBox((old) => (old.w === w && old.h === h ? old : { w, h }));
     });
     watch.observe(el);
@@ -107,21 +108,27 @@ function One({ u, d }) {
     <div ref=${ref} class=${`nas-one is-${tone(u)}`}>
       <span class="nas-head"><i class="nas-led" /><span class="nas-name" data-fit="0.8">${u.name}</span>${u.temp != null && html`<span class="nas-side">${deg(u.temp)}</span>`}</span>
       <span class="nas-say">${say(u, d.alerts)}</span>
-      ${u.total > 0 && html`
+      ${
+        u.total > 0 &&
+        html`
         <span class="nas-space">
           <b data-fit>${size(u.total - u.used, u.base)}</b>
           <span class="nas-of" data-fit>${t("nas.free_of", { total: size(u.total, u.base) })}</span>
         </span>
-        <${Tank} value=${u.pct} warm=${d.alerts.some((a) => a.kind === "full")} />`}
+        <${Tank} value=${u.pct} warm=${d.alerts.some((a) => a.kind === "full")} />`
+      }
       ${d.disks.length > 0 && bays}
       ${more}
-      ${u.online && html`
+      ${
+        u.online &&
+        html`
         <span class="nas-live">
           <span><small>${t("nas.cpu")}</small><b>${pct(u.cpu)}</b></span>
           <span><small>${t("nas.memory")}</small><b>${pct(u.mem)}</b></span>
           <span class="nas-net"><small>${t("nas.down")}</small><b>${rate(u.down)}</b></span>
           <span class="nas-net"><small>${t("nas.up")}</small><b>${rate(u.up)}</b></span>
-        </span>`}
+        </span>`
+      }
     </div>`;
 }
 
@@ -140,12 +147,14 @@ function Overview({ w }) {
   return html`
     <${Frame} w=${w} name="overview" label=${label}>
       <div ref=${ref} class=${`nas-many${tight ? " is-tight" : ""}`}>
-        ${order.slice(0, fit).map((u) => html`
+        ${order.slice(0, fit).map(
+          (u) => html`
           <div key=${u.slot} class=${`nas-unit is-${tone(u)}`}>
             <span class="nas-head"><i class="nas-led" /><span class="nas-name" data-fit="0.8">${u.name}</span>${tight && html`<span class="nas-say">${say(u, data(u).alerts)}</span>`}<span class="nas-side">${u.online ? pct(u.pct) : ""}</span></span>
             <${Tank} value=${u.online ? u.pct : 0} warm=${data(u).alerts.some((a) => a.kind === "full")} />
             ${!tight && html`<span class="nas-say">${say(u, data(u).alerts)}</span>`}
-          </div>`)}
+          </div>`
+        )}
       </div>
     <//>`;
 }
@@ -169,16 +178,23 @@ function Volumes({ w }) {
   const { units, data, kept } = all;
   const key = units.map((u) => `${u.slot}${u.name}${u.online}${u.ready}`).join();
   const list = hooks.useMemo(() => {
-    const flat = units.flatMap((u) => { const d = data(u), full = fullOnes(d.alerts); return d.volumes.map((v) => ({ u, v, full: full.has(v.name) })); });
+    const flat = units.flatMap((u) => {
+      const d = data(u),
+        full = fullOnes(d.alerts);
+      return d.volumes.map((v) => ({ u, v, full: full.has(v.name) }));
+    });
     const wide = box.w >= 420 && flat.length > 1 ? 2 : 1;
     const fit = Math.max(1, Math.floor((box.h + 10) / VOLUME_ROW)) * wide;
     if (flat.length > fit) flat.sort(byWorst);
     const rows = Math.ceil(Math.min(flat.length, fit) / wide);
     const k = Math.min(2.2, Math.max(1, Math.min(box.h / rows / 90, box.w / wide / 230)));
-    return { flat, view: html`
+    return {
+      flat,
+      view: html`
       <ul class=${`nas-volumes-list${wide > 1 ? " is-wide" : ""}`} style=${{ "--k": k }}>
         ${flat.slice(0, fit).map((x) => html`<${Volume} key=${x.u.slot + x.v.id} v=${x.v} base=${x.u.base} unit=${units.length > 1 ? x.u.name : ""} full=${x.full} />`)}
-      </ul>` };
+      </ul>`,
+    };
   }, [kept, key, box, w.unit]);
   const none = missing(all);
   if (none) return none;
@@ -198,7 +214,8 @@ function bayGrid(groups, w, h) {
   let best = { cols: 1, score: -1, rows: count };
   for (let cols = 1; cols <= count; cols++) {
     const rows = groups.reduce((n, g) => n + Math.ceil(g.disks.length / cols), 0);
-    const cw = w / cols, ch = room / rows;
+    const cw = w / cols,
+      ch = room / rows;
     if (cw < 48) break;
     const score = Math.min(cw, ch * 0.9);
     if (score > best.score) best = { cols, score, rows };
@@ -225,21 +242,30 @@ function Disks({ w }) {
     let more = 0;
     if (box.h && grid.score < 40) {
       // Too many for this tile: the ones to look at come first, and the last bay counts the others.
-      const flat = groups.flatMap((g) => g.disks.map((d) => ({ d, hot: g.hot }))).sort((a, b) => (diskTone(a.d, a.hot) === "ok") - (diskTone(b.d, b.hot) === "ok") || (b.d.temp ?? 0) - (a.d.temp ?? 0));
-      const cols = Math.max(1, Math.floor(box.w / 52)), room = Math.max(1, cols * Math.max(1, Math.floor(box.h / 50)));
+      const flat = groups
+        .flatMap((g) => g.disks.map((d) => ({ d, hot: g.hot })))
+        .sort((a, b) => (diskTone(a.d, a.hot) === "ok") - (diskTone(b.d, b.hot) === "ok") || (b.d.temp ?? 0) - (a.d.temp ?? 0));
+      const cols = Math.max(1, Math.floor(box.w / 52)),
+        room = Math.max(1, cols * Math.max(1, Math.floor(box.h / 50)));
       const kept = flat.slice(0, total > room ? Math.max(1, room - 1) : room);
       more = total - kept.length;
       grid = { cols };
       groups = [{ u: null, disks: kept.map((x) => x.d), hot: new Set(kept.flatMap((x) => [...x.hot])) }];
     }
-    return { total, bad: groups.flatMap((g) => g.disks.filter((d) => diskTone(d, g.hot) !== "ok")), body: groups.map((g) => html`
+    return {
+      total,
+      bad: groups.flatMap((g) => g.disks.filter((d) => diskTone(d, g.hot) !== "ok")),
+      body: groups.map(
+        (g) => html`
       <section class="nas-group" key=${g.u?.slot ?? "all"} style=${{ flexGrow: Math.ceil(g.disks.length / grid.cols) }}>
         ${groups.length > 1 && html`<h3 class="nas-group-name">${g.u.name}</h3>`}
         <div class="nas-bays" style=${{ "--cols": Math.min(grid.cols, g.disks.length + (more ? 1 : 0)) }}>
           ${g.disks.map((d, i) => html`<${Bay} key=${i} d=${d} hot=${g.hot} />`)}
           ${more > 0 && html`<span class="nas-bay is-more"><b>+${more}</b></span>`}
         </div>
-      </section>`) };
+      </section>`
+      ),
+    };
   }, [kept, key, box, w.unit]);
   const none = missing(all);
   if (none) return none;
@@ -269,34 +295,51 @@ const Fact = ({ label, value }) => value && value !== "-" && html`<div><dt>${lab
 
 function Details({ w, u, d }) {
   const slow = hooks.useMemo(() => {
-    const hot = hotOnes(d.alerts), full = fullOnes(d.alerts);
+    const hot = hotOnes(d.alerts),
+      full = fullOnes(d.alerts);
     return html`
       ${d.volumes.length > 0 && html`<ul class="nas-volumes-list nas-card">${d.volumes.map((v) => html`<${Volume} key=${v.id} v=${v} base=${u.base} full=${full.has(v.name)} />`)}</ul>`}
-      ${d.disks.length > 0 && html`
+      ${
+        d.disks.length > 0 &&
+        html`
         <ul class="nas-table nas-card">
-          ${d.disks.map((x, i) => html`
+          ${d.disks.map(
+            (x, i) => html`
             <li key=${i} class=${`is-${diskTone(x, hot)}`}>
               <i class="nas-led" /><span class="nas-table-name">${x.name}<small>${[x.model, size(x.size), x.volume].filter(Boolean).join(", ")}</small></span>
               <span>${x.state === "ok" ? "" : t(`nas.disk_${x.state}`)}</span><b>${deg(x.temp)}</b>
-            </li>`)}
-        </ul>`}
-      ${d.apps.length > 0 && html`
+            </li>`
+          )}
+        </ul>`
+      }
+      ${
+        d.apps.length > 0 &&
+        html`
         <div class="nas-card">
           <h4>${t("nas.apps_running", { n: d.apps.filter((a) => a.state === "up").length, total: d.apps.length })}</h4>
           <ul class="nas-apps">${d.apps.map((a, i) => html`<li key=${i} class=${`is-${a.state}`}><i class="nas-led" />${a.name}</li>`)}</ul>
-        </div>`}`;
+        </div>`
+      }`;
   }, [d, u.base]);
   return html`
     <section class=${`nas-detail is-${tone(u)}`}>
       <h3 class="nas-detail-name"><i class="nas-led" />${u.name}</h3>
       <p class="sheet-sub nas-detail-sub">${[...new Set([BRAND[u.type], u.model, u.version, u.boot ? t("nas.up_for", { time: uptime(u.boot) }) : ""])].filter((x) => x && x !== u.name).join(", ")}</p>
-      ${!u.online ? html`<p class="nas-alert">${loading(u) ? t("nas.looking") : why(u)}</p>`
-        : d.alerts.length ? d.alerts.map((a, i) => html`<p key=${i} class=${`nas-alert is-${a.level}`}>${alertText(a)}</p>`) : html`<p class="nas-alert">${t("nas.all_good")}</p>`}
-      ${u.online && html`
+      ${
+        !u.online
+          ? html`<p class="nas-alert">${loading(u) ? t("nas.looking") : why(u)}</p>`
+          : d.alerts.length
+            ? d.alerts.map((a, i) => html`<p key=${i} class=${`nas-alert is-${a.level}`}>${alertText(a)}</p>`)
+            : html`<p class="nas-alert">${t("nas.all_good")}</p>`
+      }
+      ${
+        u.online &&
+        html`
         <dl class="nas-facts nas-card">
           <${Fact} label=${t("nas.cpu")} value=${pct(u.cpu)} /><${Fact} label=${t("nas.memory")} value=${pct(u.mem)} />
           <${Fact} label=${t("nas.temperature")} value=${deg(u.temp)} /><${Fact} label=${t("nas.down")} value=${rate(u.down)} /><${Fact} label=${t("nas.up")} value=${rate(u.up)} />
-        </dl>`}
+        </dl>`
+      }
       ${slow}
       ${u.online && u.type !== "unraid" && html`<div class="nas-actions"><${Power} w=${w} u=${u} what="restart" icon="refresh" /><${Power} w=${w} u=${u} what="shutdown" icon="power" /></div>`}
     </section>`;

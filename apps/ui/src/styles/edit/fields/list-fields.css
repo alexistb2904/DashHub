@@ -1,0 +1,114 @@
+.var-field {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+}
+
+.var-field > input,
+.var-field > textarea {
+	flex: 1;
+	min-width: 0;
+}
+
+.var-insert .select-btn {
+	font:
+		600 13px ui-monospace,
+		"Cascadia Mono",
+		Consolas,
+		monospace;
+	white-space: nowrap;
+}
+
+.var-insert .select-btn > svg {
+	display: none;
+}
+
+.entries {
+	display: grid;
+	gap: 6px;
+}
+
+.folders,
+.folders-list {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+.folders-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.folders-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 48px;
+	padding: 5px;
+	border-radius: calc(10px * var(--round));
+	background: var(--field);
+}
+
+.level-row {
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: 8px 12px;
+}
+
+.level-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.level-row > .icon {
+	flex: none;
+	color: var(--text-2);
+}
+
+.level-row.off > .level-name,
+.level-row.off > .select {
+	opacity: 0.6;
+}
+
+.level-row > .select {
+	flex: 1;
+	min-width: 0;
+}
+
+.level-row .select-btn {
+	background: var(--raise);
+}
+
+.level-volume {
+	display: flex;
+	flex: 1 0 100%;
+	align-items: center;
+	gap: 12px;
+}
+
+.level-volume > .ed-track {
+	flex: 1;
+	background: var(--raise);
+}
+
+.level-volume > .range-value {
+	min-width: 5ch;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.lead-row > .range-value {
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lead-row > .level-volume {
+	gap: 6px;
+}

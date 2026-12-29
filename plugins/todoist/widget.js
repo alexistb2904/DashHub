@@ -34,8 +34,7 @@ const viewOf = (w) => {
 };
 const rowsOf = (w) => state.value.todoist_views?.[viewOf(w)];
 const count = (view) => `${view.n}${view.more ? "+" : ""}`;
-const named = (w, view) =>
-  view?.name || t({ upcoming: "todoist.next_7_days", project: "todoist.project", filter: "todoist.filter" }[w.view] ?? "todoist.group_today");
+const named = (w, view) => view?.name || t({ upcoming: "todoist.next_7_days", project: "todoist.project", filter: "todoist.filter" }[w.view] ?? "todoist.group_today");
 
 function toggle(w, view, r) {
   if (editing.value) return;
@@ -133,25 +132,34 @@ function Nothing({ w, root, view }) {
 
 function List({ w, root, view, bare }) {
   const goal = (w.view || "today") === "today" && root.goal > 0 ? Math.min(root.done_today / root.goal, 1) : null;
-  const adder = w.add !== false && html`
+  const adder =
+    w.add !== false &&
+    html`
     <${Key} class="td-add" label=${t("todoist.add_a_task")} onPress=${() => openSheet(AddSheet, { w })}><${Icon} name="plus" size=${22} /><//>`;
   return html`
     <div class="td">
-      ${!bare && html`
+      ${
+        !bare &&
+        html`
         <span class="td-head">
           <${Icon} name="todoist" size=${18} /><span class="td-name">${named(w, view)}</span>${view.n > 0 && html`<b>${count(view)}</b>`}
-          ${goal !== null && html`<span class="td-goal" aria-label=${t("todoist.n_of_goal", { n: root.done_today, goal: root.goal })}>
-            <${Icon} name="check" size=${14} />${root.done_today}/${root.goal}</span>`}
+          ${
+            goal !== null &&
+            html`<span class="td-goal" aria-label=${t("todoist.n_of_goal", { n: root.done_today, goal: root.goal })}>
+            <${Icon} name="check" size=${14} />${root.done_today}/${root.goal}</span>`
+          }
           ${adder}
         </span>
-        ${goal !== null && html`<span class="td-bar"><i style=${{ transform: `scaleX(${goal})` }}></i></span>`}`}
+        ${goal !== null && html`<span class="td-bar"><i style=${{ transform: `scaleX(${goal})` }}></i></span>`}`
+      }
       ${view.rows.length ? html`<${Rows} w=${w} view=${view} today=${root.day} />` : html`<div class="td-nothing"><${Nothing} w=${w} root=${root} view=${view} /></div>`}
       ${bare && adder}
     </div>`;
 }
 
 function ListSheet({ w }) {
-  const root = state.value.todoist, view = rowsOf(w);
+  const root = state.value.todoist,
+    view = rowsOf(w);
   return html`
     <div class="sheet-body td-sheet">
       <h2 class="sheet-title">${named(w, view)}</h2>
@@ -161,7 +169,9 @@ function ListSheet({ w }) {
 
 // Every state change of any extension redraws a widget that reads the state, so the drawing itself is kept until its own part changes.
 function useDrawn(w, draw) {
-  const root = state.value.todoist, view = rowsOf(w), lang = locale();
+  const root = state.value.todoist,
+    view = rowsOf(w),
+    lang = locale();
   return hooks.useMemo(() => {
     if (!root?.connected) return html`<${Empty} icon="todoist" title=${t("todoist.not_connected")} hint=${root?.problem || t("todoist.not_connected_hint")} />`;
     if (w.view === "filter" && !w.filter) return html`<${Empty} icon="todoist" title=${t("todoist.pick_a_filter")} hint=${t("todoist.pick_a_filter_hint")} />`;

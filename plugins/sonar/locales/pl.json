@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Głośność i wyciszanie każdego kanału słuchawek Arctis, bateria i ChatMix. Działa przez Arctis Sound Manager, jeśli jest zainstalowany, a w innym przypadku bezpośrednio ze słuchawkami.",
   "sonar.no_steelseries_headset_found": "Nie znaleziono słuchawek SteelSeries. Podłącz je lub uruchom Arctis Sound Manager.",
-  "sonar.no_access_to_the_headset_install": "Brak dostępu do słuchawek dla baterii i ChatMix: zainstaluj regułę udev DashHub (zobacz docs/LINUX.md).",
+  "sonar.no_access_to_the_headset_install": "Brak dostępu do słuchawek dla baterii i ChatMix: zainstaluj regułę udev DashHub (zobacz docs/getting-started/linux.md).",
   "sonar.this_channel_isnt_available": "Ten kanał nie istnieje na tym komputerze. Kanały Game, Chat, Media i Aux pochodzą z Arctis Sound Manager.",
   "sonar.change_a_headset_setting": "Zmień ustawienie słuchawek",
   "sonar.setting": "Ustawienie",

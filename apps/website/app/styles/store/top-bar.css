@@ -1,0 +1,478 @@
+:root {
+	--glow: color-mix(in oklab, var(--accent-hi) 40%, transparent);
+	--lift: 0 18px 40px -18px rgb(0 0 0 / 0.8), 0 0 0 1px color-mix(in oklab, var(--line) 70%, transparent);
+	--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--bar: 69px;
+}
+
+html {
+	scroll-padding-top: calc(var(--bar) + 16px);
+}
+
+.top {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	background: color-mix(in oklab, var(--ground) 78%, transparent);
+	border-bottom: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+	backdrop-filter: blur(18px) saturate(1.4);
+	transition:
+		background-color 200ms var(--arrive),
+		box-shadow 200ms var(--arrive);
+}
+
+.top.stuck {
+	background: color-mix(in oklab, var(--ground) 94%, transparent);
+	box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.9);
+}
+
+.top-in {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	max-width: calc(var(--max) + 2 * var(--pad));
+	height: 68px;
+	margin: 0 auto;
+	padding: 0 var(--pad);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	font-size: 19px;
+	color: var(--on-accent);
+	text-decoration: none;
+}
+
+.brand img {
+	transition: transform 500ms var(--spring);
+}
+
+.brand:hover img {
+	transform: rotate(-12deg) scale(1.08);
+}
+
+.brand small {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--tile);
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.top-nav {
+	display: flex;
+	gap: 2px;
+}
+
+.top-nav a,
+.top-menu summary {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 14px;
+	border-radius: 999px;
+	color: var(--text-2);
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+	text-decoration: none;
+	transition:
+		color 180ms var(--arrive),
+		background-color 180ms var(--arrive);
+}
+
+.top-nav a:hover,
+.top-menu summary:hover,
+.top-menu[open] summary {
+	color: var(--text);
+	background: var(--tile);
+}
+
+.top-nav a[aria-current],
+.top-menu summary[aria-current="page"] {
+	color: var(--on-accent);
+	background: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.top-menu {
+	position: relative;
+}
+
+.top-menu summary {
+	gap: 8px;
+	padding-right: 10px;
+	list-style: none;
+	cursor: pointer;
+	user-select: none;
+}
+
+.top-menu summary::-webkit-details-marker {
+	display: none;
+}
+
+.top-menu summary .icon:last-child {
+	margin-left: -4px;
+	transition: rotate 180ms var(--arrive);
+}
+
+.top-menu[open] summary .icon:last-child {
+	rotate: 180deg;
+}
+
+.top-menu-list {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 0;
+	z-index: 1;
+	display: grid;
+	gap: 2px;
+	min-width: 220px;
+	padding: 6px;
+	border-radius: 18px;
+	background: var(--raise);
+	box-shadow: var(--lift);
+}
+
+.top-menu-list a {
+	justify-content: flex-start;
+	width: 100%;
+	border-radius: 12px;
+	color: var(--text);
+}
+
+.top-menu-list a:hover {
+	background: color-mix(in oklab, var(--line) 70%, transparent);
+}
+
+.top-menu-list a[aria-current="page"] {
+	color: var(--on-accent);
+}
+
+.top-menu-list a.rich {
+	height: auto;
+	min-height: 52px;
+	padding: 8px 14px;
+	white-space: normal;
+}
+
+.top-menu-list a.rich span {
+	display: grid;
+	gap: 1px;
+}
+
+.top-menu-list a.rich small {
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.top-menu-list:has(.rich) {
+	width: max-content;
+	max-width: min(320px, calc(100vw - 2 * var(--pad)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.top-menu[open] .top-menu-list {
+		animation: top-menu-in 180ms var(--arrive);
+	}
+}
+
+@keyframes top-menu-in {
+	from {
+		opacity: 0;
+		translate: 0 -6px;
+	}
+}
+
+.top-search {
+	position: relative;
+	flex: 1;
+	max-width: 380px;
+	margin-left: auto;
+}
+
+.top-search form > .icon {
+	position: absolute;
+	left: 14px;
+	top: 50%;
+	translate: 0 -50%;
+	color: var(--text-2);
+	pointer-events: none;
+}
+
+.top-search input[type="search"] {
+	width: 100%;
+	min-height: 42px;
+	padding: 0 16px 0 40px;
+	border-radius: 999px;
+	background: var(--tile);
+	font-size: 15px;
+	transition:
+		background-color 200ms var(--arrive),
+		box-shadow 200ms var(--arrive);
+}
+
+.top-search input[type="search"]:focus-visible {
+	background: var(--raise);
+	box-shadow:
+		0 0 0 2px var(--accent-hi),
+		0 0 24px var(--glow);
+	outline: none;
+}
+
+.top-account {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.top-account a {
+	display: inline-grid;
+	place-items: center;
+	height: 40px;
+	min-width: 40px;
+	border-radius: 999px;
+	color: var(--text-2);
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+	transition:
+		background-color 180ms var(--arrive),
+		color 180ms var(--arrive),
+		transform 180ms var(--arrive);
+}
+
+.top-account a:hover {
+	color: var(--text);
+	background: var(--tile);
+}
+
+.top-account .sign-in {
+	padding: 0 16px;
+	color: var(--text);
+}
+
+.top-account a[aria-current="page"]:not(.get) {
+	color: var(--on-accent);
+	background: var(--raise);
+}
+
+.top-account .me img {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	display: block;
+}
+
+.top-account .me[aria-current="page"] {
+	background: none;
+	box-shadow: 0 0 0 2px var(--accent-hi);
+}
+
+.top-account .get {
+	display: inline-flex;
+	gap: 8px;
+	padding: 0 18px;
+	margin-left: 4px;
+	background: var(--accent);
+	color: var(--on-accent);
+	overflow: hidden;
+	position: relative;
+}
+
+.top-account .get:hover {
+	background: color-mix(in oklab, var(--accent) 80%, var(--accent-hi));
+	color: var(--on-accent);
+	transform: translateY(-1px);
+	box-shadow: 0 8px 24px -8px var(--glow);
+}
+
+.top-account .get::after,
+.button.primary::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+	translate: -110% 0;
+	pointer-events: none;
+}
+
+.top-account .get:hover::after,
+.button.primary:hover::after {
+	transition: translate 700ms var(--arrive);
+	translate: 110% 0;
+}
+
+.button.primary {
+	position: relative;
+	overflow: hidden;
+}
+
+.button.small {
+	min-height: 42px;
+	padding: 0 18px;
+	font-size: 15px;
+	border-radius: 999px;
+}
+
+/* Between the wrapped phone layout and a wide screen the bar is short on room: it gives up side padding and the link icons before the search. */
+@media (max-width: 1280px) {
+	.top-in {
+		padding: 0 clamp(20px, 3vw, 40px);
+	}
+
+	.top-nav > a .icon,
+	.top-menu summary .icon:first-child {
+		display: none;
+	}
+}
+
+@media (max-width: 1040px) {
+	.top-nav > a,
+	.top-menu summary {
+		padding: 0 10px;
+	}
+
+	.brand small {
+		display: none;
+	}
+}
+
+.top-open,
+.send-link {
+	display: none;
+}
+
+/* On a phone or a tablet the bar is one row, and the button opens the rest under it. */
+@media (max-width: 1000px) {
+	:root {
+		--bar: 60px;
+	}
+
+	.top-in {
+		flex-wrap: wrap;
+		gap: 0 6px;
+		min-height: 59px;
+		height: auto;
+	}
+
+	.top-account {
+		margin-left: auto;
+	}
+
+	.top-account .get span {
+		display: none;
+	}
+
+	.top-account .get {
+		padding: 0 12px;
+	}
+
+	.top-open {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin-right: -10px;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: var(--text);
+		cursor: pointer;
+	}
+
+	.top:not(.open) :is(.top-nav, .top-search) {
+		display: none;
+	}
+
+	.top.open {
+		max-height: 100dvh;
+		overflow: auto;
+		overscroll-behavior: contain;
+		background: var(--ground);
+	}
+
+	.top.open .top-in {
+		padding-bottom: 20px;
+	}
+
+	.top-account {
+		height: 59px;
+	}
+
+	.top-search {
+		order: 3;
+		min-width: 0;
+		flex: 1 1 100%;
+		max-width: none;
+		margin: 4px 0 8px;
+	}
+
+	.top-search input[type="search"] {
+		min-height: 48px;
+		font-size: 16px;
+	}
+
+	.top-search form > .icon {
+		top: 24px;
+	}
+
+	.top-search .found {
+		position: static;
+		width: 100%;
+		max-height: none;
+		margin-top: 8px;
+		box-shadow: none;
+	}
+
+	.top-nav {
+		order: 4;
+		flex: 1 1 100%;
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.top-nav > a,
+	.top-menu summary {
+		min-height: 52px;
+		padding: 0 4px;
+		border-radius: 0;
+		border-bottom: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+		background: none;
+		font-size: 17px;
+	}
+
+	.top-menu summary {
+		width: 100%;
+	}
+
+	.top-menu summary .icon:last-child {
+		margin-left: auto;
+	}
+
+	.top-menu-list,
+	.top-menu-list:has(.rich) {
+		position: static;
+		width: auto;
+		padding: 6px 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.top-in .foot-langs {
+		order: 5;
+		width: 100%;
+		margin: 12px 0 0;
+	}
+
+	.send-link {
+		display: inline-flex;
+	}
+}

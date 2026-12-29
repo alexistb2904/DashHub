@@ -1,0 +1,185 @@
+.select {
+	flex: 1;
+	min-width: 0;
+}
+
+.select-btn,
+.picker {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	text-align: left;
+}
+
+.select-btn.adder {
+	border: 1px dashed var(--line);
+	background: none;
+	color: var(--text-2);
+}
+
+.select-btn.adder:hover {
+	color: var(--text);
+}
+
+.select-text {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.select-text.none {
+	color: var(--placeholder);
+}
+
+.select-pop {
+	position: fixed;
+	inset: auto;
+	top: calc(anchor(bottom) + 6px);
+	left: anchor(left);
+	width: max(anchor-size(width), 240px);
+	max-height: min(360px, 60vh, var(--room, 100vh));
+	margin: 0;
+	padding: 6px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: calc(12px * var(--round));
+	background: var(--raise);
+	color: var(--text);
+	box-shadow: 0 18px 44px rgb(0 0 0 / calc(0.55 * var(--depth)));
+	position-try-fallbacks: flip-block;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition:
+		opacity 140ms var(--ease),
+		transform 140ms var(--ease),
+		display 140ms allow-discrete,
+		overlay 140ms allow-discrete;
+}
+
+.select-pop.fit {
+	width: max-content;
+	min-width: max(anchor-size(width), 240px);
+	max-width: min(36rem, calc(100vw - 24px));
+	translate: var(--shift, 0px) 0;
+	position-try-fallbacks: none;
+}
+
+.select-pop.fit.up {
+	top: auto;
+	bottom: calc(anchor(top) + 6px);
+}
+
+.select-pop.fit .select-text {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.select-pop:is(:popover-open, .popover-open) {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	opacity: 1;
+	transform: none;
+}
+
+/* Without popovers (Chromium 106) the closed ones are hidden here and the open ones sit above the page instead of in the top layer. */
+@supports not selector(:popover-open) {
+	[popover] {
+		z-index: 2147483647;
+	}
+
+	[popover]:not(.popover-open) {
+		display: none;
+	}
+}
+
+@starting-style {
+	.select-pop:popover-open {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+.select-search {
+	flex: none;
+	background: var(--tile) !important;
+}
+
+.select-pop.tile-menu {
+	top: 0;
+	left: 0;
+	width: 240px;
+	max-height: none;
+	gap: 2px;
+	overflow: hidden auto;
+}
+
+.tile-menu .select-opt:is(:hover, :focus-visible):not(:disabled) {
+	background: var(--hover);
+	outline: none;
+}
+
+.tile-menu .select-opt.danger,
+.tile-menu .select-opt.danger:is(:hover, :focus-visible):not(:disabled) {
+	background: var(--danger);
+	color: var(--on-danger);
+}
+
+.tile-menu .select-opt:disabled {
+	opacity: 0.4;
+}
+
+.tile-menu .select-hint {
+	margin-left: auto;
+}
+
+.tile-menu hr {
+	margin: 6px 4px;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
+.select-list {
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.select-group {
+	margin: 10px 8px 4px;
+	color: var(--text);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.select-opt {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 34px;
+	padding: 4px 10px;
+	border-radius: calc(8px * var(--round));
+	text-align: left;
+}
+
+.select-opt.active {
+	background: var(--hover);
+}
+
+.select-opt.on {
+	color: var(--accent-hi);
+}
+
+.select-hint {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.select-empty,
+.pick-empty {
+	margin: 0;
+	padding: 14px 10px;
+	color: var(--text-2);
+	text-align: center;
+}

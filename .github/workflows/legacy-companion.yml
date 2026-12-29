@@ -2,10 +2,10 @@ name: legacy companion
 
 on:
     pull_request:
-        paths: ["legacy-companion/**", ".github/workflows/legacy-companion.yml"]
+        paths: ["apps/android-legacy/**", ".github/workflows/legacy-companion.yml"]
     push:
         branches: [main]
-        paths: ["legacy-companion/**", ".github/workflows/legacy-companion.yml"]
+        paths: ["apps/android-legacy/**", ".github/workflows/legacy-companion.yml"]
     workflow_dispatch:
 
 permissions:
@@ -25,4 +25,4 @@ jobs:
               with:
                   packages: "platform-tools platforms;android-36 build-tools;36.0.0"
             - name: Check that the app builds
-              run: ./legacy-companion/scripts/build-apk.sh
+              run: ./apps/android-legacy/scripts/build-apk.sh

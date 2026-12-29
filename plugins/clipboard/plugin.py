@@ -10,8 +10,8 @@ from pathlib import Path
 
 
 from dashhub.api import Plugin, action, field
-from dashhub.logic import render
-from dashhub.xdg import clean_env, which
+from dashhub.core.logic import render
+from dashhub.platform.xdg import clean_env, which
 
 if sys.platform == "win32":
     import pywintypes

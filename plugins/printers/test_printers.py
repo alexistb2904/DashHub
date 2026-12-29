@@ -16,13 +16,13 @@ import aiohttp
 from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
 spec = importlib.util.spec_from_file_location("dashhub_ext_printers", HERE / "plugin.py", submodule_search_locations=[str(HERE)])
 printers = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = printers
 spec.loader.exec_module(printers)
-from dashhub import mqtt  # noqa: E402
+from dashhub.toolkit import mqtt  # noqa: E402
 printers.BAMBU_FIRST_WAIT = 0.05
 
 KEY, MOON_KEY, CODE, SERIAL = "octo-app-key-123", "moon-key-456", "12345678", "01P00A123456789"

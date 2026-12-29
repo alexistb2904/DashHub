@@ -9,7 +9,7 @@ Because it relies on a private API that Apple can change or close, it only runs 
 user turns on the media extension's "System Now Playing helper" setting, and every failure
 falls back to nowplaying-cli, then AppleScript. Import-safe and testable on every OS.
 
-Build (done by packaging/dashhub-server.spec on macOS; for a source checkout run once):
+Build (done by tools/bundle/dashhub-server.spec on macOS; for a source checkout run once):
     python plugins/media/mediaremote.py build
 """
 import json

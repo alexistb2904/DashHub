@@ -1,13 +1,32 @@
-# Runs the same server, extension and Chromium tests natively on Windows, Linux and both Mac architectures.
-# with every built-in extension on (web/test_ui.py). Runs on every push to main and on pull requests.
+# Runs the server and extension tests natively on Windows, Linux and both Mac architectures, and the interface in Chromium
+# with every built-in extension on. Runs on every push to main and on pull requests.
 # release.yml calls it first, so a version tag never builds installers from code that fails here.
 name: test
 
 on:
     push:
         branches: [main]
-        paths-ignore: ["docs/**", "market/app/**", "market/server/**", "README.md"]
+        paths-ignore: &unrelated
+            - "docs/**"
+            - "README.md"
+            - "CONTRIBUTING.md"
+            - "CODE_OF_CONDUCT.md"
+            - "SECURITY.md"
+            - "LICENSE"
+            - ".github/ISSUE_TEMPLATE/**"
+            - ".github/workflows/checks.yml"
+            - ".github/workflows/website.yml"
+            - "apps/website/app/**"
+            - "apps/website/server/**"
+            - "apps/website/tests/**"
+            - "apps/website/public/**"
+            - "apps/website/drizzle/**"
+            - "apps/android/**"
+            - "apps/android-legacy/**"
+            - "install.*"
+            - "uninstall.*"
     pull_request:
+        paths-ignore: *unrelated
     workflow_call:
     workflow_dispatch:
 
@@ -47,7 +66,7 @@ jobs:
               env:
                   PIP_CACHE_DIR: ${{ runner.temp }}/pip
               run: |
-                  python -m pip install -r server/requirements.txt playwright pyinstaller
+                  python -m pip install -r apps/server/requirements.txt playwright pyinstaller
                   python -m pip check
                   python -m playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
             - uses: actions/cache/save@v6
@@ -57,6 +76,9 @@ jobs:
                   path: ${{ runner.temp }}/pip
                   key: ${{ steps.pip.outputs.key }}
 
+            - name: Documentation links
+              run: python tools/checks/test_docs.py
+
             - uses: pnpm/action-setup@v5
               with:
                   version: 10
@@ -64,9 +86,9 @@ jobs:
               with:
                   node-version: 22
                   cache: pnpm
-                  cache-dependency-path: web/pnpm-lock.yaml
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
             - name: Interface (type check and build)
-              working-directory: web
+              working-directory: apps/ui
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
@@ -76,49 +98,93 @@ jobs:
               run: sudo ifconfig lo0 alias 127.0.0.2 up && sudo ifconfig lo0 alias 127.0.0.3 up && sudo ifconfig lo0 alias 127.0.0.5 up
 
             - name: All server and extension regression tests
-              run: python packaging/test_all.py
+              run: python tools/checks/test_all.py
 
+            - name: Interface unit tests
+              run: node --test "apps/ui/tests/unit/*.test.mjs"
             - name: Hub and editor in a browser
-              # PowerShell would only report the last command of the list.
-              shell: bash
-              run: |
-                  node --test "web/tests/*.test.mjs"
-                  python packaging/test_all.py web/test_ui.py web/test_tour.py web/test_layouts.py web/test_dynamic_lyrics.py web/test_player_sizes.py web/test_catalogue.py web/test_widget_setup.py
+              # The Intel Mac runs it in WebKit, in test-macos.yml.
+              if: matrix.os != 'macos-15-intel'
+              run: python tools/checks/test_all.py apps/ui/tests/browser/test_ui.py apps/ui/tests/browser/test_widget_setup.py
 
-            - name: Clip engine (Windows)
-              if: runner.os == 'Windows'
-              working-directory: native/clip
-              run: cargo test --locked
-            - name: Bundle server (Windows/Linux)
-              if: runner.os != 'macOS'
-              run: python packaging/build.py --skip-web
-            - name: Packaged server lifecycle (Windows/Linux)
-              if: runner.os != 'macOS'
-              run: python packaging/test_bundle.py
-            - name: Linux native Tauri dependencies
-              if: runner.os == 'Linux'
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libxdo-dev
             - uses: dtolnay/rust-toolchain@stable
               if: runner.os != 'macOS'
             - uses: Swatinem/rust-cache@v2
               if: runner.os != 'macOS'
               with:
-                  workspaces: desktop/src-tauri
+                  workspaces: |
+                      apps/desktop/src-tauri
+                      engines/clip
                   save-if: ${{ github.ref == 'refs/heads/main' }}
-            - name: Native Tauri compile check (Windows/Linux)
+            - name: Clip engine (Windows)
+              if: runner.os == 'Windows'
+              working-directory: engines/clip
+              run: cargo test --locked
+            - name: Bundle server (Windows/Linux)
               if: runner.os != 'macOS'
-              working-directory: desktop/src-tauri
+              run: python tools/bundle/build.py --skip-web
+            - name: Packaged server lifecycle (Windows/Linux)
+              if: runner.os != 'macOS'
+              run: python tools/checks/test_bundle.py
+            - name: Linux native Tauri dependencies
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libxdo-dev
+            - name: Native Tauri compile check (Windows)
+              if: runner.os == 'Windows'
+              working-directory: apps/desktop/src-tauri
               run: cargo check --locked
+            - name: Test .deb, with the udev rule only an installer brings (Linux)
+              if: runner.os == 'Linux'
+              env:
+                  CARGO_PROFILE_RELEASE_LTO: "false"
+                  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+              run: |
+                  (cd apps/desktop && pnpm dlx @tauri-apps/cli@2 build --bundles deb)
+                  git diff --exit-code -- apps/desktop/src-tauri/Cargo.lock
+                  dpkg-deb -c apps/desktop/src-tauri/target/release/bundle/deb/*.deb > "$RUNNER_TEMP/deb.txt"
+                  grep usr/lib/udev/rules.d/70-dashhub.rules "$RUNNER_TEMP/deb.txt"
+                  grep 'server/dashhub-server$' "$RUNNER_TEMP/deb.txt"
+
+    interface:
+        name: layouts, players, tutorials and desktop widgets
+        # The same on every system: Linux only, beside the other jobs.
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.11"
+                  cache: pip
+                  cache-dependency-path: apps/server/requirements.txt
+            - name: Python dependencies
+              run: |
+                  python -m pip install -r apps/server/requirements.txt playwright
+                  python -m playwright install --with-deps chromium
+            - uses: pnpm/action-setup@v5
+              with:
+                  version: 10
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: pnpm
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
+            - name: Interface
+              working-directory: apps/ui
+              run: |
+                  pnpm install --frozen-lockfile
+                  pnpm build
+            - run: python tools/checks/test_all.py apps/ui/tests/browser/test_tour.py apps/ui/tests/browser/test_layouts.py apps/ui/tests/browser/test_dynamic_lyrics.py apps/ui/tests/browser/test_player_sizes.py apps/ui/tests/browser/test_catalogue.py apps/ui/tests/browser/test_desktop.py
 
     regression_gate:
         name: all platforms passed
-        needs: test
+        needs: [test, interface]
         if: always()
         runs-on: ubuntu-latest
         steps:
             - name: Require every regression job to pass
               env:
-                  MATRIX_RESULT: ${{ needs.test.result }}
-              run: test "$MATRIX_RESULT" = success
+                  RESULTS: ${{ needs.test.result }} ${{ needs.interface.result }}
+              run: test "$RESULTS" = "success success"

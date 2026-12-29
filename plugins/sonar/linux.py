@@ -2,7 +2,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from dashhub import dbus, pulse
+from dashhub.platform.linux import dbus, pulse
 
 from . import headset
 

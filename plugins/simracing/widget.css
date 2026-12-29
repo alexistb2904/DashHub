@@ -441,7 +441,6 @@
   font-size: min(8.8cqh, 6.2cqw);
 }
 
-
 .is-race .simracing-centre > .simracing-live:first-child {
   font-size: min(36cqh, 27cqw);
 }
@@ -1877,7 +1876,6 @@
   .is-arc.has-notice .simracing-foot {
     display: flex;
   }
-
 
   .simracing-change,
   .is-race .simracing-change {

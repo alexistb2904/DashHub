@@ -1,6 +1,13 @@
 const { html, hooks, live: state = window.DashHub.state, editing, registerWidget, run, guess, Key, Icon, Empty, TextField, openSheet, t } = window.DashHub;
 
-const keyOf = (name) => (name ?? "").trim().split(/\s+/).join(" ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "") || "main";
+const keyOf = (name) =>
+  (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "_")
+    .replace(/^_+|_+$/g, "") || "main";
 const titleOf = (w, list) => list?.name || w.list || t("notes.notes");
 
 function AddSheet({ w, close }) {
@@ -74,19 +81,24 @@ function Checklist({ w, list }) {
       <span class="nt-head">
         <${Icon} name="list" size=${18} /><span data-fit="0.8">${titleOf(w, list)}</span>
         ${list.left > 0 && html`<b class="nt-left">${list.left}</b>`}
-        ${done && html`
+        ${
+          done &&
+          html`
           <${Key} class="nt-clear" label=${t("notes.clear_done_items")} onPress=${() => !editing.value && run(w, "notes.clear_done", { list: w.list ?? "" })}>
             <${Icon} name="trash" size=${18} />
-          <//>`}
+          <//>`
+        }
       </span>
       <ul class="nt-list" data-noswipe>
-        ${items.map((i, at) => html`
+        ${items.map(
+          (i, at) => html`
           <li key=${i.id}>
             <${Key} class=${`nt-item${i.done ? " nt-done" : ""}`} label=${t(i.done ? "notes.item_done" : "notes.item_open", { text: i.text })} onPress=${() => toggle(i, at)}>
               <span class="nt-tick">${i.done && html`<${Icon} name="check" size=${16} />`}</span>
               <span class="nt-text">${i.text}</span>
             <//>
-          </li>`)}
+          </li>`
+        )}
       </ul>
       ${adder}
     </div>`;

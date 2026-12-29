@@ -30,7 +30,7 @@
   "sonar.steelseries_arctis": "SteelSeries Arctis",
   "sonar.volume_and_mute_for_each_channel_of": "Arctis 耳机每个通道的音量和静音、电量以及 ChatMix。安装了 Arctis Sound Manager 时通过它控制，否则直接连接耳机。",
   "sonar.no_steelseries_headset_found": "未找到 SteelSeries 耳机。请插上耳机，或启动 Arctis Sound Manager。",
-  "sonar.no_access_to_the_headset_install": "无法访问耳机的电量和 ChatMix：请安装 DashHub 的 udev 规则（见 docs/LINUX.md）。",
+  "sonar.no_access_to_the_headset_install": "无法访问耳机的电量和 ChatMix：请安装 DashHub 的 udev 规则（见 docs/getting-started/linux.md）。",
   "sonar.this_channel_isnt_available": "此通道在这台电脑上不存在。游戏、聊天、媒体和辅助通道来自 Arctis Sound Manager。",
   "sonar.change_a_headset_setting": "更改耳机设置",
   "sonar.setting": "设置项",

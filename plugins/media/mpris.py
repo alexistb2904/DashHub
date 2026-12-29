@@ -1,7 +1,7 @@
 import os
 from urllib.parse import unquote, urlparse
 
-from dashhub import dbus
+from dashhub.platform.linux import dbus
 
 PREFIX = "org.mpris.MediaPlayer2."
 PATH = "/org/mpris/MediaPlayer2"

@@ -9,9 +9,8 @@ from pathlib import Path
 
 import win32con
 import win32gui
-from PIL import Image
 
-from dashhub.windows.windowing import _monitors, physical
+from dashhub.platform.windows.windowing import _monitors, physical
 
 SPAN, CLONE = 1, 2
 WINDOW = "DashHub"
@@ -43,6 +42,8 @@ def installed():
 
 
 def _shot(hwnd):
+    from PIL import Image
+
     _, _, w, h = win32gui.GetClientRect(hwnd)
     screen = user32.GetDC(hwnd)
     memory, bitmap = gdi32.CreateCompatibleDC(screen), gdi32.CreateCompatibleBitmap(screen, w, h)

@@ -1,0 +1,75 @@
+.nav-field,
+.nav-part {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+	width: 100%;
+	min-width: 0;
+}
+
+.nav-parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px 28px;
+}
+
+.nav-part {
+	flex: 1 1 340px;
+	gap: 8px;
+}
+
+.nav-part > .hint {
+	margin: 0;
+}
+
+.nav-opts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(96px, 132px));
+	gap: 8px;
+}
+
+.nav-opts .look-name {
+	white-space: normal;
+	text-wrap: balance;
+}
+
+.nav-opts .look-opt {
+	align-content: start;
+}
+
+.nav-more {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 32px;
+}
+
+.nav-more > .field.inline {
+	width: auto;
+	gap: 12px;
+}
+
+.nav-more .segmented {
+	flex: none;
+}
+
+.nav-more .segmented button {
+	padding: 0 14px;
+}
+
+.look-readable {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-top: 14px;
+}
+
+.look-readable .hint {
+	display: block;
+	margin-top: 2px;
+	text-wrap: pretty;
+}
+
+.nav-reset {
+	justify-self: start;
+}

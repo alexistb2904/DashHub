@@ -14,6 +14,7 @@
   It downloads DashHub_<version>_x64-setup.exe, checks its SHA-256 checksum against the release, closes a running
   DashHub and runs the installer silently. DashHub installs for your account only, in %LOCALAPPDATA%\DashHub.
   Running it again updates DashHub or repairs it. Your settings and pages in %APPDATA%\com.dashhub.desktop are kept.
+  From DashHub 0.5.6 or older, it shows what the update will do and asks before doing it.
 
   Set DASHHUB_REPO=owner/name to install from another repository's releases (a fork).
 
@@ -51,6 +52,7 @@ function Invoke-DashHubInstaller {
     $Repo = if ($env:DASHHUB_REPO) { $env:DASHHUB_REPO } else { 'alexistb2904/DashHub' }
     $AppId = 'com.dashhub.desktop'
     $Agent = 'dashhub-install'
+    $LastOldVersion = '0.5.6'   # the source folders moved after it: updating from there shows a preview first
     $DataDir = Join-Path $env:APPDATA $AppId
     $state = @{ WasRunning = $false }
 
@@ -64,7 +66,6 @@ function Invoke-DashHubInstaller {
         try { return [Environment]::UserInteractive -and -not [Console]::IsInputRedirected } catch { return $false }
     }
 
-    # Asks a yes/no question; with -Yes or without a console, the default answer is taken.
     function Read-YesNo([string]$Question, [bool]$Default = $true) {
         $hint = if ($Default) { '[Y/n]' } else { '[y/N]' }
         if (-not (Test-Interactive)) {
@@ -163,7 +164,6 @@ function Invoke-DashHubInstaller {
         @{ Sums = $sums; From = "GitHub's file digests" }
     }
 
-    # The per-user entry the DashHub setup writes in Apps > Installed apps, or $null.
     function Get-InstallEntry {
         $keys = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DashHub') +
             @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | ForEach-Object { $_.PSPath })
@@ -186,6 +186,17 @@ function Invoke-DashHubInstaller {
             if ($found) { return $found }
         }
         $null
+    }
+
+    function Test-OldVersion([string]$Text) {
+        $number = ($Text -replace '-.*') -as [version]
+        $number -and $number -le [version]$LastOldVersion
+    }
+
+    function Show-Preview([string]$SetupFile) {
+        Write-Info 'Would close DashHub if it is running.'
+        Write-Info "Would run $SetupFile /S (installs for this account in $env:LOCALAPPDATA\DashHub; settings stay)."
+        if (-not $NoStart) { Write-Info 'Would start DashHub.' }
     }
 
     function Wait-SetupProcesses([string]$SetupName, [scriptblock]$Done, [int]$Seconds) {
@@ -382,11 +393,14 @@ function Invoke-DashHubInstaller {
 
         if ($DryRun) {
             Write-Step 'Dry run finished'
-            Write-Info 'Would close DashHub if it is running.'
-            Write-Info "Would run $asset /S (installs for this account in $env:LOCALAPPDATA\DashHub; settings stay)."
-            if (-not $NoStart) { Write-Info 'Would start DashHub.' }
+            Show-Preview $asset
             Write-Info 'Nothing was changed.'
             return
+        }
+        if ($entry -and (Test-OldVersion $entry.Version) -and -not (Test-OldVersion $ver)) {
+            Write-Step "Preview of the update from DashHub $($entry.Version) to $ver"
+            Show-Preview $asset
+            if (-not (Read-YesNo 'Do it now?')) { Write-Info 'Nothing was changed.'; return }
         }
 
         Write-Step "Installing DashHub $ver"
@@ -454,7 +468,7 @@ try {
 } catch {
     Write-Host ''
     Write-Host "$(if ($Uninstall) { 'Uninstall' } else { 'Install' }) stopped: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Help: https://github.com/$(if ($env:DASHHUB_REPO) { $env:DASHHUB_REPO } else { 'alexistb2904/DashHub' })/blob/main/docs/SETUP.md" -ForegroundColor Red
+    Write-Host "Help: https://github.com/$(if ($env:DASHHUB_REPO) { $env:DASHHUB_REPO } else { 'alexistb2904/DashHub' })/blob/main/docs/getting-started/install.md" -ForegroundColor Red
     # unattended runs must fail visibly; in a console window, an error must not close it
     $unattended = $Yes
     try { if (-not [Environment]::UserInteractive -or [Console]::IsInputRedirected) { $unattended = $true } } catch { $unattended = $true }

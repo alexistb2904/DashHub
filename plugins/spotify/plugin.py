@@ -13,9 +13,11 @@ from urllib.parse import urlencode
 import aiohttp
 from aiohttp import web
 
-from dashhub import i18n, keyart, tiles
+from dashhub.core import i18n
+from dashhub.stream_deck import keyart
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, button, control, field, player, slider
-from dashhub.paths import DATA, read_json, write_json
+from dashhub.core.paths import DATA, read_json, write_json
 
 from . import desktop
 

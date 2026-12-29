@@ -1,8 +1,12 @@
+---
+title: "DashHub extension: AI agent reference"
+description: Everything an AI agent needs to build, test and publish an extension.
+order: 10
+---
+
 # DashHub extension: AI agent reference
 
-Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: `plugins/_template/`.
-Depth: [../PLUGIN_API.md](../PLUGIN_API.md) (reference), [../PLUGINS.md](../PLUGINS.md) (tour).
-Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `discover()` (loader), `web/src/core/registry.ts` (`window.DashHub`).
+Covers: build, test, publish an extension (`plugin.py`, `widget.js`, `widget.css`, `locales/`, `dashhub.json`). Sample: [`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template). One short extension per subject: [examples](https://github.com/alexistb2904/DashHub/blob/main/examples/README.md). Depth: [The Plugin class](../reference/plugin-class.md) (reference), [Write your first extension](../extensions/first-extension.md) (tour). Truth: `apps/server/dashhub/api.py` (Plugin, decorators), `apps/server/dashhub/extensions/host.py` `discover()` (loader), `apps/ui/src/core/registry.ts` (`window.DashHub`).
 
 ## Layout and loading
 
@@ -25,9 +29,9 @@ Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `d
 `from dashhub.api import Plugin, action, control, field, button, preset, slider, read_capped`
 
 | Attr | Default | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `id`, `name`, `description` | `""` | name/description are locale keys |
-| `icon` | `"puzzle"` | core icon (`web/src/core/remix.ts`, PLUGIN_API.md#icons) |
+| `icon` | `"puzzle"` | core icon (`apps/ui/src/core/remix.ts`, see [Icons](../reference/icons.md)) |
 | `interval` | `None` | seconds between `poll()`, `None` = push only |
 | `always` | `False` | poll with no screen |
 | `on_demand` | `False` | poll only while something uses it. Off if it watches events itself |
@@ -38,19 +42,22 @@ Truth: `server/dashhub/api.py` (Plugin, decorators), `server/dashhub/host.py` `d
 | `settings`, `widgets`, `presets` | `()` | see below |
 | `extends` | `()` | other plugins' widget types allowed to run its actions |
 | `category`, `system` | `None`, `False` | id of the plugin this one is a sub-category of, list with built-ins |
-| `keywords` | `()` | brands and products the searches find it with. `button`/`slider`/`preset`/`@action`/widgets take `keywords=` and `section=` (heading inside the category). New after 0.4.8 |
+| `keywords` | `()` | brands and products the searches find it with. `button`/`slider`/`preset`/`@action`/widgets take `keywords=` and `section=` (heading inside the category). The attribute and `section=` are new after 0.4.8 |
 | `private_storage` | `False` | block `storage.of(id)`. Set when storing tokens or history |
 | `private_state` | `False` | state never sent to remote screens |
+| `shown_only` | `False` | only screens use its state: polled every 12 s at most while every open page is hidden |
+| `vision_zones` | `{}` | screen regions the owner calibrates (see [Local Vision](../reference/vision.md)) |
+| `credits` | `()` | `(name, url)` pairs shown under Credits |
 | `setup_help` | `None` | locale key shown when a widget is added |
 | `retired` | `()` | setting keys erased on load |
-| `stream_deck_support` | none | `{"<type>": "full"\|"keys"\|"simple"}` + `stream_deck(self, w, wide, high)` (PLUGINS.md#stream-deck-keys) |
+| `stream_deck_support` | none | `{"<type>": "full"\|"keys"\|"simple"}` + `stream_deck(self, w, wide, high)` (see [Draw a widget on Stream Deck keys](../extensions/stream-deck-keys.md)) |
 
 NEVER name a method `settings`, `presets`, `widgets`.
 
 ## Lifecycle and threads
 
 | Method | When | Rule |
-|---|---|---|
+| --- | --- | --- |
 | `async start()` | start or enable | init state here, NEVER in `__init__`. Raise: stays off |
 | `async poll()` | every `interval`, after any button press, after `self.refresh()` | return dict = new state, `None` = unchanged. Raise: `self.error`, cleared on success |
 | `async configure()` | after settings save, then poll | `self.config` already new |
@@ -58,8 +65,8 @@ NEVER name a method `settings`, `presets`, `widgets`.
 | `status()` | editor lists it (sync) | `None`, `"text"`, `(level, text[, setting_key])`, level `ok`/`warn`/`error`. Say what to do |
 | `redact(key, value)` | before view-only screens | return copy minus private data |
 | `hide_commands(key, value)` | screens hiding agent commands | strip command text |
-| `wanted()`, `watching()` | `on_demand` extras | |
-| `shortcuts()` | `[(keys, action id)]` run from any app, `keys` from a `keys` setting. NEVER listen to the keyboard yourself. New after 0.4.8 | |
+| `wanted()`, `watching()` | `on_demand` extras |  |
+| `shortcuts()` | `[(keys, action id)]` run from any app, `keys` from a `keys` setting. NEVER listen to the keyboard yourself. New after 0.4.8 |  |
 
 All on the server asyncio loop. MUST keep `poll()` and actions fast: blocking work in `await asyncio.to_thread(fn)`, long connections in a task from `start()` cancelled in `stop()`.
 
@@ -87,7 +94,7 @@ All on the server asyncio loop. MUST keep `poll()` and actions fast: blocking wo
 Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=True`, `when="k"` / `when="k=a|b"`, `advanced=True`, `custom=True` (select/remote accept typed value), `placeholder`. Labels, help, choice labels are locale keys.
 
 | kind | value / params |
-|---|---|
+| --- | --- |
 | `text`, `textarea`, `code` | `str` (`code`: HTML editor with preview) |
 | `number`, `range` | number. `range`: `min max step plus minus zero percent` |
 | `datetime` | ms epoch |
@@ -98,6 +105,8 @@ Extras: `quick=True` (setting also in widget settings), `required=True`, `setup=
 | `remote` | `url="/p/<id>/<route>?x={other}"`, route returns `[{"value","label","group"?,"icon"?}]`. `{query}` = server search (`debounce`, `min_chars`). `multi=True` gives `[{value,label}]`. Saves `<key>_label`. NEVER name a field `query` |
 | `list`, `entries` | `list[str]` (`source` state path), rows (`choices` columns, default `name`,`url`) |
 | `link` | button that opens `url`, a page of the plugin, in a new tab. No value. New after 0.5.3 |
+| `order` | every one of `choices`, in the user's order, gives a list. New after 0.5.3 |
+| `installs` | settings only: what the plugin can install in other programs, rows from `url`. New after 0.4.7. See [field()](../reference/fields.md) |
 | `secret` | never sent to browser, empty save keeps it. MUST hold every token/password |
 | `keys`, `app`, `process`, `path`, `paths`, `page`, `icon`, `sound`, `bgcolor`, `inkcolor`, `image`, `images`, `videos`, `folder`, `folders`, `actions` | pickers |
 
@@ -105,13 +114,13 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 
 ## Actions, controls, presets
 
-`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, guess=True, keywords=())`
+`@action(id, label, fields=(), active=None, icon=None, short=None, icon_on=None, hidden=False, select=False, keywords=(), section=None, guess=True)`
 
 - Id `<plugin>.<id>`. Fields arrive as kwargs, give each a default. Prefer `async`.
 - `active`: state path lighting the button (`{field}` substituted). `select`: lit on press, never off. `guess=False`: lit only once the state says so, for a press that may be refused or needs a next step. `short`: library button. `hidden`: only own widgets.
-- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise: screen shows `"<label>: <msg>"`, write msg for users.
+- Return `None` or `{"errors": [...], "client": [{"do": "flow.page", "page": "next"}]}`. Client `{"do": "flow.open", "plugin": "<id>", "params": {...}}` calls the plugin's `registerOpener` function. Raise `RuntimeError`/`ValueError`: screen shows `"<label>: <msg>"`, write msg for users. `OSError` and its children (`FileNotFoundError`, `ConnectionError`, `TimeoutError`, most aiohttp errors): msg goes to the log, screen shows a general sentence.
 
-`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `server/dashhub/pc/integration.py`.
+`@control(id, label, fields=(), value=None, muted=None, tap=None, icon=None, pool=None, section=None)`: method `(self, value, **fields)`, value 0..1. `pool`: state path of the keys active now. With it, declare fields `target` (`app|group|others`), `app`, `apps` (list), `skip` (kind `hidden`, filled by DashHub from the page's other sliders), and use `{app}` in `value`/`muted`. Example: `windows.app_level` in `apps/server/dashhub/platform/pc/integration.py`.
 
 `button(label, icon, do, icon_on=None, **params)`, `slider(label, icon, control, w=2, h=6, **params)`, `preset(label, icon, type, /, w=2, h=2, **props)`.
 
@@ -126,6 +135,8 @@ MUST: knowable values (devices, channels, rooms, accounts, containers) use `kind
 ## Data routes
 
 ```python
+from aiohttp import web
+
 def routes(self):
     return [("GET", "devices", self.devices)]
 
@@ -157,11 +168,11 @@ async def devices(self, req):
 
 - Flat `locales/<lang>.json`, keys `<id>.<short_english>`, `{name}` placeholders. Langs: `de en es fr id it ja ko nb nl pl pt ru tr uk zh`.
 - Keys, never text, in name, description, labels, help, choices. Runtime: `self.t()`, JS `t()`. Missing key: English, then the key.
-- Check: `python server/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
+- Check: `python apps/server/tests/i18n/test_i18n.py` (bundled: same keys as en, every `t("...")` exists, none unused).
 
 ## OS-specific
 
-Top of `plugin.py`: `if sys.platform != "win32": raise ImportError("Windows only")`. Multi-OS backends: pick in `start()` (`plugins/media/`).
+Top of `plugin.py`: `if sys.platform != "win32": raise ImportError("Windows only")`. Multi-OS backends: pick by `sys.platform` when first used (`make_backend` in `plugins/media/plugin.py`).
 
 ## Minimal example
 
@@ -204,7 +215,7 @@ registerWidget("counter.big", Big);
 
 ## Testing
 
-`plugins/<id>/test_<id>.py`: plain script, asserts, no pytest. `packaging/test_all.py` runs each in its own process (temp `DASHHUB_DATA`, 180 s).
+`plugins/<id>/test_<id>.py`: plain script, asserts, no pytest. `tools/checks/test_all.py` runs each in its own process (temp `DASHHUB_DATA`, 180 s).
 
 ```python
 import asyncio, importlib.util, os, sys, tempfile
@@ -212,7 +223,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("counter_plugin", HERE / "plugin.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -239,7 +250,7 @@ asyncio.run(main())
 print("counter: ok")
 ```
 
-- Run with `server/.venv` python (MUST, system cryptography too old): `server/.venv/Scripts/python plugins/<id>/test_<id>.py` (Windows) or `server/.venv/bin/python`. All: `packaging/test_all.py`.
+- Run with `apps/server/.venv` python (MUST, system cryptography too old): `apps/server/.venv/Scripts/python plugins/<id>/test_<id>.py` (Windows) or `apps/server/.venv/bin/python`. All: `tools/checks/test_all.py`.
 - Fake `self.http`, OS APIs, hardware. NEVER call real services.
 - CI = Ubuntu, Windows, macOS 15, macOS 15 Intel. MUST: temp dirs via `Path(tempfile.mkdtemp()).resolve()` and compare resolved paths, pin `mod.sys.platform` when code branches on it (OS-only plugin: skip elsewhere), waits in seconds on the final state, wide margins on measured numbers, long distinctive fixture secrets (`token=abc123xyz`).
 
@@ -249,7 +260,7 @@ print("counter: ok")
 2. Release = tag `v1.0.0`, `1.2.3` or `v2.0.0-beta.1` whose commit has a valid `dashhub.json` (matching `id`). Seen tags are frozen: every fix needs a new tag. Notes from the forge release.
 3. Sign in (GitHub/Discord), submit at `/submit`: name, title, one-line summary, Markdown description, square logo (SVG or 256 px+), pictures, video, dependencies. First version is moderated, later tags auto-publish (about 30 min, or "Check for new versions").
 4. Review rejects: behavior unlike the description, undisclosed data leaving the PC, downloading code to run.
-5. Install: `dashhub://install/<id>`, `/edit?install=<id>`, Editor > Extensions > Get from the marketplace. Limits 2000 files, 80 MB.
+5. Install: `dashhub://install/<id>`, `/edit?install=<id>`, Editor > Extensions > Store. Limits 2000 files, 20 MB zipped, 80 MB unpacked.
 
 ## API breaks (core changes)
 
@@ -265,5 +276,5 @@ A change to `dashhub.api`, `window.DashHub` or the loader that breaks existing p
 - Private routes check `req.remote`/`req["role"]`, private state `redact()`.
 - All text in locales, `en.json` complete, `test_i18n.py` passes.
 - CSS prefixed, theme vars only. `status()` says what to set up.
-- `test_<id>.py` passes with `server/.venv` python and follows CI rules.
+- `test_<id>.py` passes with `apps/server/.venv` python and follows CI rules.
 - Data leaves the PC only when needed, stated in the setting help.

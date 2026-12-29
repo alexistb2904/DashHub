@@ -25,6 +25,7 @@ def make_backend(http, changed):
 HEADERS = {"User-Agent": "DashHub (https://github.com/alexistb2904/DashHub; contact@alexitb.com)", "Accept-Language": "en"}
 LOOKUP_TIMEOUT = 8
 PROFILE_TIMEOUT = 3
+ART_TIMEOUT = 5
 LYRICS_KEPT = 8
 LYRICS_SITES = [["lrclib", "LRCLIB"], ["unison", "Unison"], ["lrcred", "lrc.red"], ["lrcmux", "lrcmux"]]
 
@@ -394,7 +395,10 @@ class Media(Plugin):
         return state
 
     async def art(self, _req):
-        found = await self.backend.art(self.prefer)
+        try:
+            found = await asyncio.wait_for(self.backend.art(self.prefer), ART_TIMEOUT)
+        except asyncio.TimeoutError:
+            found = None
         if not found:
             raise web.HTTPNotFound()
         data, kind = found

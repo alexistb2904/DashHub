@@ -14,7 +14,7 @@ from aiohttp import web
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = str(Path(tempfile.mkdtemp()).resolve())
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("arr_plugin", HERE / "plugin.py")
 arr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(arr)

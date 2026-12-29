@@ -50,7 +50,10 @@ function SearchSheet({ w }) {
     const wait = setTimeout(() => {
       fetch(`/p/radio/stations?${new URLSearchParams({ q: q.trim() })}`, { signal: stop.signal })
         .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.text()) || t("radio.directory_unreachable")))))
-        .then((list) => (setError(null), setFound(list)), (e) => e.name !== "AbortError" && setError(e.message));
+        .then(
+          (list) => (setError(null), setFound(list)),
+          (e) => e.name !== "AbortError" && setError(e.message)
+        );
     }, 400);
     return () => (clearTimeout(wait), stop.abort());
   }, [q]);
@@ -62,12 +65,17 @@ function SearchSheet({ w }) {
       <h2 class="sheet-title">${t("radio.search_stations")}</h2>
       <div class="radio-field"><${Icon} name="search" size=${20} />
         <${TextField} value=${q} onInput=${setQ} label=${t("radio.search")} placeholder=${t("radio.search_placeholder")} /></div>
-      ${error ? html`<${Empty} icon="alert" title=${error} />`
-        : !found ? html`<div class="radio-wait" aria-busy="true">${t("radio.searching")}</div>`
-        : !found.length ? html`<${Empty} icon="search" title=${t("radio.no_result")} />`
-        : html`<ul class="radio-list radio-results" data-noswipe>
+      ${
+        error
+          ? html`<${Empty} icon="alert" title=${error} />`
+          : !found
+            ? html`<div class="radio-wait" aria-busy="true">${t("radio.searching")}</div>`
+            : !found.length
+              ? html`<${Empty} icon="search" title=${t("radio.no_result")} />`
+              : html`<ul class="radio-list radio-results" data-noswipe>
             ${found.map((x) => html`<${Found} key=${x.id} w=${w} s=${x} playing=${x.id === now} favorite=${mine.has(x.id)} />`)}
-          </ul>`}
+          </ul>`
+      }
     </div>`;
 }
 
@@ -88,14 +96,19 @@ function Stations({ w }) {
           <span class="radio-name" data-fit="0.8">${now ? now.name : t("radio.nothing_playing")}</span>
           ${now && html`<span class="radio-sub" data-fit="0.8">${s.title || meta(now)}</span>`}
         </span>
-        ${now && html`<${Key} class="radio-stop" label=${t("radio.stop")} onPress=${() => !editing.value && run(w, "radio.stop")}>
-          <${Icon} name="stop" size=${20} /><//>`}
+        ${
+          now &&
+          html`<${Key} class="radio-stop" label=${t("radio.stop")} onPress=${() => !editing.value && run(w, "radio.stop")}>
+          <${Icon} name="stop" size=${20} /><//>`
+        }
       </div>
-      ${favorites.length
-        ? html`<ul class="radio-list" data-noswipe>
+      ${
+        favorites.length
+          ? html`<ul class="radio-list" data-noswipe>
             ${favorites.map((x) => html`<${Row} key=${x.id} w=${w} s=${x} playing=${x.id === now?.id} />`)}
           </ul>`
-        : html`<${Empty} icon="star" title=${t("radio.no_favorites")} hint=${t("radio.no_favorites_hint")} />`}
+          : html`<${Empty} icon="star" title=${t("radio.no_favorites")} hint=${t("radio.no_favorites_hint")} />`
+      }
       ${search}
     </div>`;
 }

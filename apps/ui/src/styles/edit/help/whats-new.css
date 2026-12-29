@@ -1,0 +1,270 @@
+.modal.wn-modal {
+	width: min(1120px, calc(100vw - 32px));
+	max-height: min(860px, calc(100vh - 40px));
+	max-height: min(860px, calc(100dvh - 40px));
+}
+
+.wn {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.wn-side,
+.wn-notes {
+	min-width: 0;
+}
+
+.wn-head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.wn-head h3 {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+.wn-text .md {
+	max-height: none;
+	overflow: visible;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.55;
+	overflow-wrap: break-word;
+}
+
+.wn-text .md > :last-child {
+	margin-bottom: 0;
+}
+
+.wn-text .md strong {
+	color: var(--text);
+	font-weight: 600;
+}
+
+.wn-text .md a {
+	color: var(--accent-hi);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.wn-text .md code {
+	padding: 1px 5px;
+	border-radius: calc(5px * var(--round));
+	background: var(--field);
+	color: var(--text);
+}
+
+.wn-text .md ul {
+	display: grid;
+	gap: 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.wn-text .wn-intro .md {
+	margin-top: 14px;
+	color: var(--text);
+	font-size: 15px;
+}
+
+.wn-text .wn-intro ul {
+	padding-left: 18px;
+	color: var(--text-2);
+	list-style: disc;
+}
+
+.wn-text .wn-intro li::marker {
+	color: var(--line);
+}
+
+.wn-shot {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: auto 16 / 9;
+	border-radius: calc(12px * var(--round));
+	background: var(--ground);
+}
+
+.wn-text > .wn-shot,
+.wn-text > a {
+	margin-top: 22px;
+}
+
+.wn-text > a {
+	display: block;
+}
+
+.wn-text .md .wn-shot {
+	margin-bottom: 14px;
+}
+
+.wn-highlights {
+	margin-top: 26px;
+}
+
+.wn-highlights .md > ul {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	gap: 18px 32px;
+}
+
+.wn-section {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr);
+	gap: 12px 28px;
+	margin-top: 30px;
+	padding-top: 26px;
+	border-top: 1px solid var(--line);
+}
+
+.wn-section h4 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+	text-wrap: balance;
+}
+
+.wn-notes > .hint {
+	margin: 14px 0 0;
+	font-size: 14px;
+}
+
+.wn-full {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 28px;
+	color: var(--text);
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.wn-side {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.wn-star {
+	display: grid;
+	gap: 14px;
+}
+
+.wn-star p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.wn-form {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.wn-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.wn-form .field {
+	align-self: stretch;
+}
+
+.wn-form textarea {
+	min-height: 92px;
+}
+
+.wn-form .hint {
+	margin: 0;
+}
+
+.wn-sends > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 0;
+	color: var(--text-2);
+	font-size: 12px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.wn-sends > summary::-webkit-details-marker {
+	display: none;
+}
+
+.wn-sends > summary:hover {
+	color: var(--text);
+}
+
+.wn-sends > summary .icon {
+	transition: transform 180ms var(--ease);
+}
+
+.wn-sends[open] > summary .icon {
+	transform: rotate(180deg);
+}
+
+.wn-sent {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 14px;
+}
+
+@media (max-width: 760px) {
+	.wn-section {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (min-width: 761px) {
+	.modal.wn-modal > .modal-head {
+		padding-inline: 32px 24px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.modal.wn-modal > .modal-body {
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.wn {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) 304px;
+		gap: 0;
+		min-height: 0;
+	}
+
+	.wn-side,
+	.wn-notes {
+		min-height: 0;
+		overflow-y: auto;
+		scrollbar-color: var(--line) transparent;
+		scrollbar-width: thin;
+	}
+
+	.wn-side {
+		padding: 24px;
+		background: color-mix(in oklab, var(--ground) 45%, var(--panel));
+	}
+
+	.wn-notes {
+		padding: 28px 32px 32px;
+	}
+}

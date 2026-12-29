@@ -11,7 +11,9 @@ function Item({ w, n }) {
   };
   return html`
     <li class=${`nl-item${n.open || n.page || n.tap ? " nl-open" : ""}`} data-noswipe="x"
-      onPointerDown=${(e) => { if (!editing.value && !e.target.closest(".approval-controls")) drag.current = { x: e.clientX, y: e.clientY, on: false }; }}
+      onPointerDown=${(e) => {
+        if (!editing.value && !e.target.closest(".approval-controls")) drag.current = { x: e.clientX, y: e.clientY, on: false };
+      }}
       onPointerMove=${(e) => {
         const d = drag.current;
         if (!d) return;
@@ -30,7 +32,10 @@ function Item({ w, n }) {
         if (Math.abs(e.clientX - d.x) > 90) run(w, "notifications.dismiss", { id: n.id });
         else slide(e.currentTarget, 0);
       }}
-      onPointerCancel=${(e) => { drag.current = null; slide(e.currentTarget, 0); }}>
+      onPointerCancel=${(e) => {
+        drag.current = null;
+        slide(e.currentTarget, 0);
+      }}>
       <span class="nl-app" data-fit="0.8">${n.app}</span>
       <span class="nl-time">${hour(n.time)}</span>
       <span class="nl-title">${n.title}</span>

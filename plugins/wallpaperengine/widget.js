@@ -11,7 +11,8 @@ function Grid({ w, items, onPick }) {
   const on = engine()?.on ?? {};
   return html`
     <div class="wpe-grid" ref=${grid} style=${onPick ? undefined : fit}>
-      ${items.map((item) => html`
+      ${items.map(
+        (item) => html`
         <${Key} key=${item.value} class="wpe-pic" label=${item.label} active=${!!on[item.value]}
           onPress=${() => {
             if (editing.value) return;
@@ -21,7 +22,8 @@ function Grid({ w, items, onPick }) {
           ${item.v ? html`<img src=${thumb(item)} alt="" loading="lazy" decoding="async" />` : html`<${Icon} name="image" size=${28} />`}
           <${Name} text=${item.label} />
           ${on[item.value] && html`<span class="wpe-on"><${Icon} name="check" size=${16} /></span>`}
-        <//>`)}
+        <//>`
+      )}
     </div>`;
 }
 
@@ -29,7 +31,9 @@ function useLibrary() {
   const [items, setItems] = hooks.useState(null);
   hooks.useEffect(() => {
     const stop = new AbortController();
-    fetch("/p/wallpaperengine/library", { signal: stop.signal }).then((r) => (r.ok ? r.json() : [])).then(setItems, () => {});
+    fetch("/p/wallpaperengine/library", { signal: stop.signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setItems, () => {});
     return () => stop.abort();
   }, [engine()?.running]);
   return items;

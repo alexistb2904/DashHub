@@ -4,7 +4,7 @@ import secrets
 from aiohttp import web
 
 from dashhub.api import Plugin, field
-from dashhub.deck_tools import GUIDE, LEVELS, TOOLS, DeckTools
+from dashhub.ai.deck_tools import GUIDE, LEVELS, TOOLS, DeckTools
 
 LOCAL = {"127.0.0.1", "::1"}
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")

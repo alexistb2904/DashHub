@@ -1,6 +1,6 @@
 from html import escape
 
-from dashhub import setup_page as page
+from dashhub.toolkit import setup_page as page
 
 PERSONAL = "https://console.cloud.google.com/auth/overview/personal"
 LIBRARY = "https://console.cloud.google.com/apis/library/youtube.googleapis.com"

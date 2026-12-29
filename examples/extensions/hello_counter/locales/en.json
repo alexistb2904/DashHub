@@ -1,0 +1,6 @@
+{
+  "hello_counter.name": "Hello counter",
+  "hello_counter.description": "The smallest extension: one action, one value.",
+  "hello_counter.count": "Count",
+  "hello_counter.add_one": "Add one"
+}

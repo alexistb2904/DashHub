@@ -10,8 +10,8 @@ from pathlib import Path
 
 import psutil
 
-from dashhub.linux import deps
-from dashhub.xdg import arun, clean_env, die_with_parent, which
+from dashhub.platform.linux import deps
+from dashhub.platform.xdg import arun, clean_env, die_with_parent, which
 
 from .engine import Failed
 

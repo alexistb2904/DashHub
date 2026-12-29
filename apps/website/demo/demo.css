@@ -1,0 +1,82 @@
+/* The demo bar sits above the real editor, which gives up its height. */
+body {
+	display: flex;
+	flex-direction: column;
+}
+
+.demo-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	height: 44px;
+	padding: 0 12px 0 8px;
+	background: color-mix(in oklab, var(--accent) 22%, #0b0b0c);
+	border-bottom: 1px solid var(--line);
+	font-size: 13px;
+	/* The bar stays dark when the editor is light. */
+	--text: #f4eeee;
+	--text-2: #cfc6c6;
+	--raise: rgb(255 255 255 / 10%);
+}
+
+.demo-bar .btn {
+	height: 30px;
+	padding: 0 12px;
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.demo-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 30px;
+	padding: 0 10px 0 6px;
+	border-radius: 8px;
+	color: var(--text);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.demo-back:hover {
+	background: var(--raise);
+}
+
+.demo-note {
+	flex: 1;
+	min-width: 0;
+	margin: 0 8px;
+	color: var(--text-2);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.demo-note strong {
+	color: var(--text);
+	font-weight: 600;
+}
+
+@media (max-width: 640px) {
+	.demo-note {
+		visibility: hidden;
+	}
+
+	.demo-bar .btn.ghost {
+		padding: 0 8px;
+	}
+
+	.demo-bar .btn.ghost span {
+		display: none;
+	}
+}
+
+#app {
+	flex: 1;
+	min-height: 0;
+}
+
+#app .ed {
+	height: 100%;
+}

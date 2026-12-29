@@ -5,7 +5,9 @@ const shelf = () => state.value.jellyfin_shelf ?? {};
 const art = (item, h) => (item?.poster ? `/p/jellyfin/poster?id=${item.poster}&tag=${item.tag}&h=${h}` : null);
 const clock = (s) => {
   const v = Math.max(0, Math.floor(s ?? 0));
-  const h = Math.floor(v / 3600), m = Math.floor((v % 3600) / 60), sec = String(v % 60).padStart(2, "0");
+  const h = Math.floor(v / 3600),
+    m = Math.floor((v % 3600) / 60),
+    sec = String(v % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 };
 
@@ -99,9 +101,11 @@ function SessionsSheet({ w }) {
   return html`
     <div class="sheet-body jellyfin-sheet">
       <h2 class="sheet-title">${t("jellyfin.now_playing")}</h2>
-      ${list.length
-        ? html`<ul class="jellyfin-sessions">${list.map((x) => html`<${Session} key=${x.id} w=${w} s=${x} big=${true} />`)}</ul>`
-        : html`<${Empty} icon="film" title=${t("jellyfin.nothing_is_playing")} />`}
+      ${
+        list.length
+          ? html`<ul class="jellyfin-sessions">${list.map((x) => html`<${Session} key=${x.id} w=${w} s=${x} big=${true} />`)}</ul>`
+          : html`<${Empty} icon="film" title=${t("jellyfin.nothing_is_playing")} />`
+      }
     </div>`;
 }
 
@@ -133,8 +137,9 @@ function ItemSheet({ w, id }) {
   const all = [...(shelf().resume ?? []), ...(shelf().latest ?? [])];
   const item = all.find((i) => i.id === id);
   if (!item) return html`<div class="sheet-body"><h2 class="sheet-title">${t("jellyfin.no_longer_listed")}</h2></div>`;
-  const facts = [item.year, item.minutes && t("jellyfin.n_min", { n: item.minutes }),
-    item.progress && t("jellyfin.n_watched", { n: Math.round(item.progress * 100) })].filter(Boolean);
+  const facts = [item.year, item.minutes && t("jellyfin.n_min", { n: item.minutes }), item.progress && t("jellyfin.n_watched", { n: Math.round(item.progress * 100) })].filter(
+    Boolean
+  );
   return html`
     <div class="sheet-body jellyfin-item">
       <${Poster} item=${item} h=${720} cls="jellyfin-item-poster" />
@@ -143,14 +148,19 @@ function ItemSheet({ w, id }) {
         ${subtitle(item) && html`<p class="sheet-sub">${subtitle(item)}</p>`}
         ${facts.length > 0 && html`<p class="jellyfin-facts">${facts.join(" · ")}</p>`}
         ${item.overview && html`<p class="jellyfin-overview">${item.overview}</p>`}
-        ${(s.devices ?? []).length > 0 && html`
+        ${
+          (s.devices ?? []).length > 0 &&
+          html`
           <div class="jellyfin-play-on">
             <span>${t("jellyfin.play_on")}</span>
-            ${s.devices.map((d) => html`
+            ${s.devices.map(
+              (d) => html`
               <button key=${d.id} class="jellyfin-device" onClick=${() => !editing.value && run(w, "jellyfin.play_item", { item: item.id, session: d.id })}>
                 <${Icon} name="tv" size=${20} />${d.name}
-              </button>`)}
-          </div>`}
+              </button>`
+            )}
+          </div>`
+        }
       </div>
     </div>`;
 }
@@ -173,9 +183,11 @@ function ListSheet({ w }) {
   return html`
     <div class="sheet-body jellyfin-list">
       <h2 class="sheet-title">${listTitle(w)}</h2>
-      ${items.length
-        ? html`<div class="jellyfin-grid">${items.map((i) => html`<${Card} key=${i.id} w=${w} i=${i} titles=${true} />`)}</div>`
-        : html`<${Empty} icon="film" title=${t(w.list === "latest" ? "jellyfin.nothing_new" : "jellyfin.nothing_to_continue")} />`}
+      ${
+        items.length
+          ? html`<div class="jellyfin-grid">${items.map((i) => html`<${Card} key=${i.id} w=${w} i=${i} titles=${true} />`)}</div>`
+          : html`<${Empty} icon="film" title=${t(w.list === "latest" ? "jellyfin.nothing_new" : "jellyfin.nothing_to_continue")} />`
+      }
     </div>`;
 }
 

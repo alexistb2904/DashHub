@@ -1,0 +1,456 @@
+.ext-head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 20px 24px;
+	align-items: start;
+}
+
+.ext-key {
+	display: grid;
+	place-items: center;
+	width: 88px;
+	height: 88px;
+	border-radius: 14px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 40px;
+	font-weight: 500;
+}
+
+.ext-key.builtin {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.ext-head .by {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-top: 10px;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.ext-head .by span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.ext-head .by a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.ext-head .by a:hover {
+	text-decoration: underline;
+}
+
+.ext-head.solo {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ext-actions {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.ext-actions form {
+	display: contents;
+}
+
+.ext-actions .button {
+	min-height: 48px;
+	font-size: 16px;
+}
+
+.like[aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.ext-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 40px;
+	margin-top: 36px;
+}
+
+.ext-main > section + section {
+	margin-top: 48px;
+}
+
+.ext-main > section > h2 {
+	margin-bottom: 16px;
+}
+
+.ext-side {
+	display: grid;
+	align-content: start;
+	gap: 16px;
+}
+
+.panel {
+	padding: 18px 20px;
+	border-radius: 14px;
+	background: var(--tile);
+}
+
+.panel h2 {
+	font-size: 16px;
+	margin-bottom: 12px;
+}
+
+.panel .chips {
+	gap: 6px;
+}
+
+.facts {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	font-size: 15px;
+}
+
+.facts div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.facts dt {
+	color: var(--text-2);
+}
+
+.facts dd {
+	margin: 0;
+	text-align: right;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.facts a {
+	color: var(--accent-hi);
+}
+
+.compat select {
+	margin: 4px 0 12px;
+}
+
+.compat .ok {
+	display: flex;
+	gap: 8px;
+	font-size: 15px;
+	color: var(--text);
+}
+
+.compat .ok .icon {
+	color: var(--accent-hi);
+	margin-top: 2px;
+}
+
+.gallery {
+	display: grid;
+	gap: 10px;
+}
+
+.stage-view {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	border-radius: 14px;
+	background: var(--panel);
+	overflow: hidden;
+}
+
+.stage-view img,
+.stage-view iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	object-fit: contain;
+}
+
+.stage-view .play {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border: 0;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.stage-view .play img {
+	object-fit: cover;
+	filter: brightness(0.65);
+}
+
+.stage-view .play span {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 52px;
+	padding: 0 22px;
+	border-radius: 14px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font: inherit;
+	font-weight: 500;
+	transition: background-color 180ms var(--arrive);
+}
+
+.stage-view .play:hover span {
+	background: color-mix(in oklab, var(--accent) 86%, var(--accent-hi));
+}
+
+.thumbs {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	padding: 3px;
+}
+
+.thumbs button {
+	flex: none;
+	position: relative;
+	width: 112px;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	padding: 0;
+	border-radius: 10px;
+	background: var(--panel);
+	overflow: hidden;
+	cursor: pointer;
+	opacity: 0.6;
+	transition:
+		opacity 180ms var(--arrive),
+		box-shadow 180ms var(--arrive);
+}
+
+.thumbs button:hover {
+	opacity: 0.9;
+}
+
+.thumbs button[aria-pressed="true"] {
+	opacity: 1;
+	box-shadow: 0 0 0 2px var(--accent-hi);
+}
+
+.thumbs img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.thumbs .icon {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	color: var(--on-accent);
+}
+
+.releases {
+	display: grid;
+	gap: 10px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.release {
+	border-radius: 14px;
+	background: var(--tile);
+}
+
+.release summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	padding: 14px 18px;
+	cursor: pointer;
+	list-style: none;
+	border-radius: 14px;
+}
+
+.release summary::-webkit-details-marker {
+	display: none;
+}
+
+.release summary strong {
+	font-weight: 500;
+	color: var(--on-accent);
+}
+
+.release summary .when {
+	color: var(--text-2);
+	font-size: 14px;
+}
+
+.release summary .tag:first-of-type {
+	margin-left: auto;
+}
+
+.release .body {
+	padding: 0 18px 16px;
+	display: grid;
+	gap: 12px;
+	justify-items: start;
+}
+
+.comments {
+	display: grid;
+	gap: 12px;
+	list-style: none;
+	padding: 0;
+	margin: 20px 0 0;
+}
+
+.comment {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	gap: 12px;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--tile);
+}
+
+.comment header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	font-size: 14px;
+}
+
+.comment header a {
+	color: var(--text);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.comment header time {
+	color: var(--text-2);
+}
+
+.comment header form {
+	margin-left: auto;
+}
+
+.comment p {
+	margin-top: 4px;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	font-size: 15px;
+}
+
+.comment-form {
+	display: grid;
+	gap: 10px;
+}
+
+.comment-form textarea {
+	min-height: 96px;
+}
+
+.comment-form .row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.rating-sum {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+}
+
+.rate {
+	display: grid;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.rate fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+
+.rate legend {
+	margin-bottom: 4px;
+	font-size: 14px;
+}
+
+.rate .stars {
+	display: flex;
+	gap: 2px;
+	color: var(--accent);
+}
+
+.rate .stars label {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.rate .stars label:hover {
+	background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.rate .stars label:has(:focus-visible) {
+	outline: 2px solid var(--accent-hi);
+	outline-offset: 1px;
+}
+
+.rate .row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+@media (max-width: 960px) {
+	.ext-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ext-head.solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ext-head.solo .ext-actions {
+		grid-column: 1;
+	}
+}
+
+@media (max-width: 560px) {
+	.ext-head {
+		grid-template-columns: 1fr;
+	}
+
+	.ext-actions {
+		grid-column: 1;
+	}
+
+	.ext-key {
+		width: 64px;
+		height: 64px;
+		font-size: 30px;
+	}
+}

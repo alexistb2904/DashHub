@@ -7,16 +7,15 @@ tokens), so a message counts as unread when it is newer than the user's read pos
 """
 
 import asyncio
-import os
 import re
-import sys
 import time
 from urllib.parse import urlsplit
 
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, xdg
+from dashhub.stream_deck import keyart
+from dashhub.platform.xdg import open_url
 from dashhub.api import Plugin, action, field, preset
 
 API = "https://slack.com/api/"
@@ -49,14 +48,6 @@ def manifest_yaml():
     lines = ["display_information:", f"  name: {d['name']}", f"  description: {d['description']}", "oauth_config:", "  scopes:", "    user:",
              *[f"      - {s}" for s in user], "settings:", *[f"  {k}: {str(v).lower()}" for k, v in MANIFEST["settings"].items()]]
     return "\n".join(lines) + "\n"
-
-
-def open_url(url):
-    """Opens an address in the PC's default browser (or the Slack app, which claims slack.com links)."""
-    if sys.platform == "win32":
-        os.startfile(url)
-    else:
-        xdg.spawn(["open" if sys.platform == "darwin" else "xdg-open", url])
 
 
 def fold(text, limit):

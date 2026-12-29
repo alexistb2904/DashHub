@@ -1,0 +1,292 @@
+/* --p sizes the phone and the PC: as tall as the screen allows, and never past the room the words need. Together they take 1.16 of it across and 1.14 down. */
+@media (min-width: 1000px) and (min-height: 560px) {
+	.stage {
+		--h: clamp(540px, 100svh - var(--bar), 940px);
+		--w: calc(100vw - 2 * var(--side));
+		--p: min((var(--h) - clamp(36px, 6vh, 84px)) / 1.14, 0.5 * var(--w));
+		grid-template-columns: calc(var(--w) - 1.16 * var(--p) - clamp(28px, 3vw, 72px));
+		align-content: center;
+		height: var(--h);
+		padding: 0 var(--side);
+	}
+
+	.stage > :is(.hero-copy, .hero-actions, .tabs) {
+		z-index: 1;
+	}
+
+	.hero-copy {
+		gap: clamp(14px, 2.6vh, 28px);
+	}
+
+	.home .hero-copy h1 {
+		font-size: clamp(2.3rem, min(0.046 * var(--w), 8svh), 5.6rem);
+	}
+
+	.hero-copy .lede {
+		font-size: clamp(16px, min(0.0145 * var(--w), 2.5svh), 24px);
+	}
+
+	.hero-actions {
+		padding-top: clamp(16px, 3.2vh, 36px);
+	}
+
+	.tabs {
+		margin: clamp(16px, 4.6vh, 60px) 0 0 -8px;
+	}
+
+	.scene {
+		position: absolute;
+		inset: 0;
+	}
+
+	.set {
+		--x: calc(100cqw - var(--side) - 0.95 * var(--p));
+		--y: calc((100cqh - 1.14 * var(--p)) / 2 + 0.15 * var(--p));
+	}
+
+	.wood {
+		bottom: 0;
+		height: auto;
+	}
+
+	@media (max-width: 1240px) {
+		.tabs-row {
+			gap: 0;
+		}
+
+		.tabs-row button {
+			width: 60px;
+			font-size: 12px;
+		}
+
+		.tabs-row .home-icon {
+			width: 40px;
+		}
+	}
+}
+
+@media (max-width: 999px), (max-height: 559px) {
+	.hero-copy {
+		padding: 28px var(--pad) 0;
+	}
+
+	.hero-actions {
+		padding: 22px var(--pad) 24px;
+	}
+
+	.tabs {
+		padding: 0 var(--pad);
+	}
+
+	.scene {
+		height: min(720px, 86vw);
+	}
+
+	.set {
+		--p: min(78cqw, 88cqh);
+		--x: calc(50cqw - 0.36 * var(--p));
+	}
+
+	.say {
+		display: none;
+	}
+}
+
+/* On a phone the scene stays whole, a phone in front of a PC, and plays by itself. The words and the download fit above the fold with it. */
+@media (max-width: 599px) {
+	.top:has(+ .home):not(.open) {
+		position: static;
+		border-bottom-color: transparent;
+	}
+
+	.stage {
+		padding-top: 10px;
+	}
+
+	.hero-copy {
+		display: contents;
+	}
+
+	.hero-copy h1 {
+		order: 1;
+		padding: 0 var(--pad);
+		font-size: clamp(2rem, 9.6vw, 2.75rem);
+	}
+
+	:is(:lang(fr), :lang(es)) .hero-copy h1 {
+		font-size: clamp(1.7rem, 8.7vw, 2.6rem);
+	}
+
+	.scene {
+		--p: min(83vw, 45svh);
+		order: 2;
+		height: calc(1.17 * var(--p));
+	}
+
+	.set {
+		--x: calc((100cqw - 1.196 * var(--p)) / 2 + 0.196 * var(--p));
+		--y: calc(0.18 * var(--p));
+	}
+
+	.tabs {
+		display: grid;
+		justify-items: center;
+		order: 3;
+		gap: 10px;
+		padding: 12px var(--pad) 0;
+		text-align: center;
+	}
+
+	.reel-text {
+		order: -1;
+		display: block;
+		color: var(--on-accent);
+		font-size: 17px;
+		font-weight: 500;
+		text-wrap: balance;
+	}
+
+	.hero-actions {
+		display: grid;
+		order: 4;
+		gap: 10px;
+		padding: 14px var(--pad) 0;
+	}
+
+	.hero-copy .lede {
+		order: 5;
+		padding: 24px var(--pad) 0;
+		font-size: 18px;
+	}
+
+	.hero-actions .button {
+		width: 100%;
+		min-height: 54px;
+	}
+
+	.hero-actions .button.full {
+		display: inline-flex;
+	}
+
+	.hero-actions .fine {
+		max-width: none;
+		text-align: center;
+	}
+
+	.tabs-row button {
+		width: 52px;
+		padding: 6px;
+	}
+
+	.tabs-row button > span:last-child {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.tabs-row .home-icon {
+		width: 100%;
+	}
+
+	.tabs-row .wide-only,
+	.tabs-text,
+	.dock {
+		display: none;
+	}
+
+	.lamp {
+		mask-image: linear-gradient(transparent, #000 30%);
+	}
+
+	.wood {
+		bottom: 0;
+		height: auto;
+		mask-image: linear-gradient(#000 55%, transparent);
+	}
+
+	.pc-stage {
+		inset: 5% 3% 5% 27%;
+	}
+
+	.pc-screen {
+		font-size: clamp(8px, 3cqi, 10.5px);
+	}
+
+	.win-in {
+		padding: 0.8em;
+	}
+
+	.player-keys,
+	.voice-keys,
+	.player small,
+	.term p:nth-of-type(3) {
+		display: none;
+	}
+}
+
+.reel img {
+	opacity: 0;
+	transition: opacity 260ms var(--move);
+}
+
+.reel img.on {
+	opacity: 1;
+}
+
+.finger {
+	position: absolute;
+	width: 26%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.42);
+	box-shadow:
+		0 0 0 2px #fff,
+		0 6px 18px rgb(0 0 0 / 0.5);
+	translate: -50% -50%;
+	animation: touch 1900ms var(--arrive) both;
+}
+
+.finger.drag {
+	animation-name: drag;
+}
+
+@keyframes touch {
+	0%,
+	25% {
+		transform: translate(90%, 160%);
+		opacity: 0;
+	}
+
+	75% {
+		transform: none;
+		opacity: 1;
+	}
+
+	92%,
+	100% {
+		transform: scale(0.72);
+	}
+}
+
+@keyframes drag {
+	0%,
+	15% {
+		transform: translate(300%, 120%);
+		opacity: 0;
+	}
+
+	45% {
+		transform: translate(260%, 0);
+		opacity: 1;
+	}
+
+	55% {
+		transform: translate(260%, 0) scale(0.72);
+	}
+
+	100% {
+		transform: scale(0.72);
+	}
+}

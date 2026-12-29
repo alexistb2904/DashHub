@@ -1,7 +1,12 @@
+---
+title: "DashHub Custom HTML widget: agent reference"
+description: Everything an AI agent needs to write the code of a Custom HTML widget.
+order: 20
+---
+
 # DashHub Custom HTML widget: agent reference
 
-Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing.
-Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `web/src/widgets/core.tsx` (`CustomHtml`, `bridge`), `web/src/widgets/htmlManifest.ts`.
+Covers: writing the code of a `html` widget (sandboxed page on a tile), its manifest, bridge API, theming, limits, sharing. Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `apps/ui/src/widgets/CustomHtml.tsx` (`CustomHtml`, `bridge`), `apps/ui/src/widgets/htmlIsolation.ts`, `apps/ui/src/widgets/htmlManifest.ts`.
 
 ## Runtime
 
@@ -15,16 +20,16 @@ Human guide: https://dashhub.alexistb.com/docs/custom-html. Source of truth: `we
 
 ## Bridge: global `dashhub` (exists before user code runs)
 
-| Member             | Type   | Notes                                                                                                                                                                |
-| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dashhub.state`    | object | Shared variables keyed by full dotted name. `{}` until first message (shortly after load). Missing value: `undefined`.                                               |
-| `dashhub.settings` | object | Manifest setting values by `key`. Present at load.                                                                                                                   |
-| `dashhub.theme`    | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, icon, tile, tile_bg, raise, ground, line}` as `rgb()` or `rgba()` strings. Read inside the tile: `text`, `text_2`, `icon`, `tile_bg` already include the owner's picks and the active look. |
-| `dashhub.tile`     | object | How the owner dressed the tile: `{transparent: bool, own_background, own_text_color, own_icon_color: bool (owner or active look picked one, the drawn value is in theme.tile_bg, text, icon), photo: bool (background photo), text_size: number (0.85, 1, 1.2, 1.45), opacity: 0..1 or null, corners: px or null, look: 1 based index of the active conditional look or null, look_name: string or null}`. With `transparent`, `own_background` and `photo` are false and `theme.tile_bg` holds the deck's tile colour. Looks can test variables the widget was denied, so `look` reveals whether such a condition holds. |
-| `dashhub.on(fn)`   | void   | Calls `fn(state, settings, theme, tile)` immediately, then on every state, setting, theme or tile change. Exceptions in `fn` go to the browser console. Multiple listeners allowed. |
-| `dashhub.press()`  | void   | Runs all widget `actions` in order.                                                                                                                                  |
-| `dashhub.press(n)` | void   | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all.                                  |
-| `dashhub.now()`    | number | PC clock in ms. Use instead of `Date.now()` for state timestamps.                                                                                                    |
+| Member | Type | Notes |
+| --- | --- | --- |
+| `dashhub.state` | object | Shared variables keyed by full dotted name. `{}` until first message (shortly after load). Missing value: `undefined`. |
+| `dashhub.settings` | object | Manifest setting values by `key`. Present at load. |
+| `dashhub.theme` | object | `{mode:"light"\|"dark", accent, accent_hi, on_accent, text, text_2, icon, tile, tile_bg, raise, ground, line}` as `rgb()` or `rgba()` strings. Read inside the tile: `text`, `text_2`, `icon`, `tile_bg` already include the owner's picks and the active look. |
+| `dashhub.tile` | object | How the owner dressed the tile: `{transparent: bool, own_background, own_text_color, own_icon_color: bool (owner or active look picked one, the drawn value is in theme.tile_bg, text, icon), photo: bool (background photo), text_size: number (0.85, 1, 1.2, 1.45), opacity: 0..1 or null, corners: px or null, look: 1 based index of the active conditional look or null, look_name: string or null}`. With `transparent`, `own_background` and `photo` are false and `theme.tile_bg` holds the deck's tile colour. Looks can test variables the widget was denied, so `look` reveals whether such a condition holds. |
+| `dashhub.on(fn)` | void | Calls `fn(state, settings, theme, tile)` immediately, then on every state, setting, theme or tile change. Exceptions in `fn` go to the browser console. Multiple listeners allowed. |
+| `dashhub.press()` | void | Runs all widget `actions` in order. |
+| `dashhub.press(n)` | void | Runs only action `n` (1 based integer). Integer beyond the list: does nothing. Non integer or `<1`: runs all. |
+| `dashhub.now()` | number | PC clock in ms. Use instead of `Date.now()` for state timestamps. |
 | `dashhub.press(n, value)` | void | NEW. As above, and every action field that is exactly `"{value}"` takes `value`. Number (finite) or boolean only, never text. Example: action `{"do":"windows.volume_step","step":"{value}"}`, call `dashhub.press(1, -6)`. |
 | `dashhub.lang` | string | NEW. DashHub's language: `en fr de es it pt nl pl ru uk tr ja zh ko id nb`. The `lang` attribute of `<html>` is set to it. |
 | `dashhub.locale` | string | NEW. Locale for `Intl`, 12 or 24 hour clock of the owner included. |
@@ -56,8 +61,7 @@ Only these, minus names in `denied`:
 - Side effect: any quoted dotted literal (`"logo.png"`) is also requested. Harmless, avoid when easy.
 - Value is resolved by dotted path in the state tree, so `push.temperature` gives an object `{value,unit,level,at}`. Read numbers as `Number(v?.value ?? v)`.
 
-Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.4: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions.
-Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
+Common names: `media.title` `media.artist` `media.app` `media.playing` (bool) `media.pos` `media.dur` (s) `media.at` (PC time, s), `media.cover` (needs a DashHub later than 0.5.6: picture of the current track as a `data:image/jpeg` URL, 480 px at most, `undefined` without one, works in shared code), `system.cpu` `system.ram` (%), `windows.muted` `windows.mic_muted` `discord.mute` (bool), `discord.channel` (name of the voice channel, `null` outside a call), `obs.streaming` `obs.recording`, `clock.minute` (minutes since midnight), `clock.weekday` (1 Monday to 7 Sunday), `vars.<name>` (set with `flow.set`), `push.<key>` (webhooks), `api.<name>` (API requests). Available names depend on enabled extensions. More names: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 7. Live position: `pos + (playing ? dashhub.now()/1000 - at : 0)`.
 
 ## Manifest
 
@@ -77,6 +81,25 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
 ```
 
 - `actions`: max 32. Each `{do, ...options, note?}` in DashHub's stored action format. `do` matches `^[\w-]+(\.[\w-]+)+$`, max 80 chars. `note` max 200. `off`/`review` stripped. Get exact option fields by copying a configured button as code. The owner MUST click `Add these actions` (or `Use these actions`) in the editor. Risky actions (commands, power, keys, open app, `clipboard.read`...) arrive switched off in shared code.
+
+    Verified actions:
+
+    | `do` | fields |
+    | --- | --- |
+    | `media.toggle` `media.next` `media.prev` | none |
+    | `windows.volume_step` | `step` (such as `5` or `-5`) |
+    | `windows.mute` | none |
+    | `windows.app` | `path` |
+    | `keyboard.hotkey` | `keys` (`ctrl+shift+m`) |
+    | `flow.page` | `page` (page id) |
+    | `flow.set` | `name`, `op` (`set` `toggle` `add`), `value` |
+    | `flow.call` | `sequence` (sequence id) |
+    | `homeassistant.entity` | `entity`, `mode` (`toggle` `on` `off`) |
+    | `api.run` | `source` (API request name) |
+    | `push.set` | `key`, `value` |
+
+    Every other action: https://raw.githubusercontent.com/alexistb2904/DashHub/main/HUB_CREATOR.md, section 6. A value from the user's setup (entity, sequence, path, page id) MUST be asked for or left to the editor, NEVER invented.
+
 - `settings`: max 24. `key` matches `^[a-z][a-z0-9_]{0,31}$` (case insensitive), unique ignoring case. `label` max 60 (empty: shows key).
 - `permissions`: only `"webrtc"`, others ignored. Only matters for shared code. Owner picks Allow or Not now.
 - `requires`: NEW. Ids of the extensions the widget can't work without, max 10, matching `^[a-z][a-z0-9_]{1,39}$`: bundled ones (`obs`, `spotify`) and store ones alike. While one is off or not installed, the tile shows `Needs <name>` instead of the page, and the editor offers to turn it on or install it. The owner can still choose `Show it anyway`. The widget field `needs` (same list) adds to it. Do NOT list an extension the page only reads when present: test the variable instead. Older versions ignore this entry.
@@ -84,14 +107,14 @@ First `<script type="application/json" id="dashhub">` in the code. Parsed as JSO
 - `summary` (one English sentence, 10 to 200 chars) and `tags` (max 8, 24 chars each): NEW. What the sharing form of the site asks for. `Copy widget code` puts them at the top level of the code, and pasting that code on the site fills the form in. The widget fields `summary` and `tags` (comma separated text) replace them.
 - `translations`: NEW. Per language, the setting labels, option labels and action notes by the text they replace. A missing text stays as written. The page can read the same block for its own texts: `JSON.parse(document.getElementById("dashhub").textContent).translations[dashhub.lang]`.
 
-| type     | extra keys                                                                               | panel field                                | page value                      | default when missing or invalid                     |
-| -------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- | --------------------------------------------------- |
-| `text`   |                                                                                          | text box                                   | string, max 500                 | `""`                                                |
-| `number` | `min` `max` `step`                                                                       | slider if `min` and `max`, else number box | number clamped to min/max       | `min` or `0`                                        |
-| `bool`   |                                                                                          | switch                                     | boolean                         | `false`                                             |
-| `select` | `options`: `["a",...]` or `[["value","Label"],...]`, max 50, value max 500, label max 60 | dropdown                                   | chosen value                    | first option (no valid option: setting dropped)     |
-| `color`  |                                                                                          | swatches with Auto                         | CSS color string, `""` for Auto | `""`, so write `settings.c \|\| "var(--accent-hi)"` |
-| `path`   |                                                                                          | variable picker                            | variable name (also shared)     | `""`. Value: `state[settings.key]`                  |
+| type | extra keys | panel field | page value | default when missing or invalid |
+| --- | --- | --- | --- | --- |
+| `text` |  | text box | string, max 500 | `""` |
+| `number` | `min` `max` `step` | slider if `min` and `max`, else number box | number clamped to min/max | `min` or `0` |
+| `bool` |  | switch | boolean | `false` |
+| `select` | `options`: `["a",...]` or `[["value","Label"],...]`, max 50, value max 500, label max 60 | dropdown | chosen value | first option (no valid option: setting dropped) |
+| `color` |  | swatches with Auto | CSS color string, `""` for Auto | `""`, so write `settings.c \|\| "var(--accent-hi)"` |
+| `path` |  | variable picker | variable name (also shared) | `""`. Value: `state[settings.key]` |
 
 ## Theme
 
@@ -235,21 +258,21 @@ Pasteable JSON (editor paste, or `.json` file, max 256 KB):
 ```
 
 - `name` max 60. `needs`: extension ids the widget or its actions require (core actions need none). `w`/`h` clamped 1 to 24, default 2.
-- Import strips `id x y machine review off shared allow share grants refused`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
+- Import strips `id x y machine review off shared allow share grants refused soundWhere anyway`, sets `shared:true`, runs the page 3 s in a hidden no network frame and lists every address it tried plus every URL literal in the code. User clicks `Trust and add` to approve them.
 - Publish: https://dashhub.alexistb.com/share?kind=widget (account, 10 shares per day, public at once). Description takes Markdown: list actions to switch on, origins to allow, settings. New versions show in the store `Updates`, keeping user settings, allowed origins and actions.
 - NEVER put secrets, tokens, personal names or LAN addresses in shared code.
 
 ## Common errors
 
-| Symptom                     | Cause                                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Value always `undefined`    | Name built dynamically, typo, name in `denied`, extension off, or read before first state (use `dashhub.on`).   |
-| Blank tile                  | Script error (stops that script, errors in `on` callbacks go to the browser console). Large editor lists problems with line numbers. |
-| Tap does nothing            | In editor preview, no actions added, action switched off, `press(n)` beyond list.                               |
-| `SecurityError` on storage  | Opaque origin. Use `dashhub.save()`.                                                                         |
-| Shared widget loads nothing | Origin not in `allow`, API without CORS, or external font/image. Inline assets.                                 |
-| Settings missing in panel   | Invalid JSON, wrong `id`/`type` on the block, bad `key`, unknown `type`, select without options.                |
-| Manifest not applied        | Only the first `id="dashhub"` block counts.                                                                     |
+| Symptom | Cause |
+| --- | --- |
+| Value always `undefined` | Name built dynamically, typo, name in `denied`, extension off, or read before first state (use `dashhub.on`). |
+| Blank tile | Script error (stops that script, errors in `on` callbacks go to the browser console). Large editor lists problems with line numbers. |
+| Tap does nothing | In editor preview, no actions added, action switched off, `press(n)` beyond list. |
+| `SecurityError` on storage | Opaque origin. Use `dashhub.save()`. |
+| Shared widget loads nothing | Origin not in `allow`, API without CORS, or external font/image. Inline assets. |
+| Settings missing in panel | Invalid JSON, wrong `id`/`type` on the block, bad `key`, unknown `type`, select without options. |
+| Manifest not applied | Only the first `id="dashhub"` block counts. |
 
 ## Checklist
 

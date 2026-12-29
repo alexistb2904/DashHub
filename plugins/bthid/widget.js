@@ -8,12 +8,35 @@ const ROWS = {
   azerty: ["azertyuiop", "qsdfghjklm", "wxcvbn"],
   qwertz: ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
 };
-const MODS = [["ctrl", "Ctrl"], ["alt", "Alt"], ["win", "Win"]];
-const MEDIA = [["previous", "prev"], ["play_pause", "play"], ["next", "next"], ["mute", "volume-off"], ["volume_down", "minus"], ["volume_up", "plus"]];
+const MODS = [
+  ["ctrl", "Ctrl"],
+  ["alt", "Alt"],
+  ["win", "Win"],
+];
+const MEDIA = [
+  ["previous", "prev"],
+  ["play_pause", "play"],
+  ["next", "next"],
+  ["mute", "volume-off"],
+  ["volume_down", "minus"],
+  ["volume_up", "plus"],
+];
 
 const phone = (id) => state.value.bthid?.phones?.[id || "auto"];
-const why = (p) => t(p.ready ? "bthid.no_host" : { old_android: "bthid.why_old", no_bluetooth: "bthid.why_none", off: "bthid.why_off", permission: "bthid.why_permission",
-  unsupported: "bthid.why_unsupported", taken: "bthid.why_taken", stopped: "bthid.why_stopped" }[p.why] ?? "bthid.no_host");
+const why = (p) =>
+  t(
+    p.ready
+      ? "bthid.no_host"
+      : ({
+          old_android: "bthid.why_old",
+          no_bluetooth: "bthid.why_none",
+          off: "bthid.why_off",
+          permission: "bthid.why_permission",
+          unsupported: "bthid.why_unsupported",
+          taken: "bthid.why_taken",
+          stopped: "bthid.why_stopped",
+        }[p.why] ?? "bthid.no_host")
+  );
 
 function Ready({ w, icon, children }) {
   const p = phone(w.phone);
@@ -30,12 +53,18 @@ function useMotion(w, what, line) {
     f.x += x;
     f.y += y;
     if (f.busy) return;
-    const dx = Math.trunc(f.x), dy = Math.trunc(f.y);
+    const dx = Math.trunc(f.x),
+      dy = Math.trunc(f.y);
     if (!dx && !dy) return;
     f.x -= dx;
     f.y -= dy;
     f.busy = true;
-    line.current = line.current.then(() => run(w, what, { phone: w.phone || "auto", x: dx, y: dy })).finally(() => { f.busy = false; go(0, 0); });
+    line.current = line.current
+      .then(() => run(w, what, { phone: w.phone || "auto", x: dx, y: dy }))
+      .finally(() => {
+        f.busy = false;
+        go(0, 0);
+      });
   };
   return go;
 }
@@ -49,13 +78,28 @@ function Trackpad({ w }) {
   const fingers = useRef(new Map());
   const touch = useRef(null);
   const [held, setHeld] = useState("");
-  const click = (button, hold = "click") => { line.current = line.current.then(() => run(w, "bthid.click", { phone: w.phone || "auto", button, hold })); };
+  const click = (button, hold = "click") => {
+    line.current = line.current.then(() => run(w, "bthid.click", { phone: w.phone || "auto", button, hold }));
+  };
   const dragging = useRef("");
-  const drop = () => { if (dragging.current) { click(dragging.current, "up"); dragging.current = ""; setHeld(""); } };
+  const drop = () => {
+    if (dragging.current) {
+      click(dragging.current, "up");
+      dragging.current = "";
+      setHeld("");
+    }
+  };
   // A button left pressed on the other computer is worse than a lost drag.
   useEffect(() => drop, []);
   const hold = (button) => ({
-    onPointerDown: (e) => { if (editing.value) return; e.currentTarget.setPointerCapture(e.pointerId); drop(); dragging.current = button; setHeld(button); click(button, "down"); },
+    onPointerDown: (e) => {
+      if (editing.value) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drop();
+      dragging.current = button;
+      setHeld(button);
+      click(button, "down");
+    },
     onPointerUp: drop,
     onPointerCancel: drop,
     onContextMenu: (e) => e.preventDefault(),
@@ -78,21 +122,33 @@ function Trackpad({ w }) {
         touch.current.most = Math.max(touch.current.most, fingers.current.size);
       }}
       onPointerMove=${(e) => {
-        const was = fingers.current.get(e.pointerId), s = touch.current;
+        const was = fingers.current.get(e.pointerId),
+          s = touch.current;
         if (!was || !s) return;
         if (!s.moved && s.most === 1 && Math.hypot(e.clientX - s.from.x, e.clientY - s.from.y) < SLIP) return;
         if (!s.moved && s.most > 1 && Math.hypot(e.clientX - was.x, e.clientY - was.y) < SLIP) return;
         s.moved = true;
-        const x = e.clientX - was.x, y = e.clientY - was.y;
+        const x = e.clientX - was.x,
+          y = e.clientY - was.y;
         fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (s.most > 1) scroll(-x / NOTCH / s.most, y / NOTCH / s.most);
         else move(x * speed * (1 + Math.min(1.5, Math.hypot(x, y) / 20)), y * speed * (1 + Math.min(1.5, Math.hypot(x, y) / 20)));
       }}
       onPointerUp=${end} onPointerCancel=${end}
-      onKeyDown=${(e) => { const to = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] }[e.key]; if (editing.value) return; if (to) { e.preventDefault(); move(...to); } else if (e.key === "Enter") click("left"); }}>
+      onKeyDown=${(e) => {
+        const to = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] }[e.key];
+        if (editing.value) return;
+        if (to) {
+          e.preventDefault();
+          move(...to);
+        } else if (e.key === "Enter") click("left");
+      }}>
       <span>${p.host}</span></div>
-    ${w.buttons !== false && html`<div class="hid-buttons">
-      ${["left", "right"].map((b) => html`<button type="button" key=${b} class=${`hid-key${held === b ? " on" : ""}`} aria-label=${t(`bthid.${b}`)} ...${hold(b)}>${t(`bthid.${b}`)}</button>`)}</div>`}
+    ${
+      w.buttons !== false &&
+      html`<div class="hid-buttons">
+      ${["left", "right"].map((b) => html`<button type="button" key=${b} class=${`hid-key${held === b ? " on" : ""}`} aria-label=${t(`bthid.${b}`)} ...${hold(b)}>${t(`bthid.${b}`)}</button>`)}</div>`
+    }
   </div>`}<//>`;
 }
 
@@ -105,7 +161,9 @@ function Keyboard({ w }) {
   const to = { phone: w.phone || "auto" };
   // Letters go one after the other: two requests could arrive the other way round.
   const line = useRef(Promise.resolve());
-  const send = (action, params) => { line.current = line.current.then(() => run(w, action, { ...to, ...params })); };
+  const send = (action, params) => {
+    line.current = line.current.then(() => run(w, action, { ...to, ...params }));
+  };
   const press = (key, char) => {
     if (editing.value) return;
     if (char !== undefined && !mods.length) send("bthid.text", { text: shift ? char.toUpperCase() : char });
@@ -113,14 +171,18 @@ function Keyboard({ w }) {
     setMods([]);
     setShift(false);
   };
-  const key = (label, tap, cls = "", on) => html`<button type="button" class=${`hid-key ${cls}${on ? " on" : ""}`} aria-pressed=${on === undefined ? null : on} onClick=${() => !editing.value && tap()}>${label}</button>`;
-  const icon = (name, label, tap, cls = "") => html`<button type="button" class=${`hid-key ${cls}`} aria-label=${label} title=${label} onClick=${() => !editing.value && tap()}><${Icon} name=${name} size=${20} /></button>`;
+  const key = (label, tap, cls = "", on) =>
+    html`<button type="button" class=${`hid-key ${cls}${on ? " on" : ""}`} aria-pressed=${on === undefined ? null : on} onClick=${() => !editing.value && tap()}>${label}</button>`;
+  const icon = (name, label, tap, cls = "") =>
+    html`<button type="button" class=${`hid-key ${cls}`} aria-label=${label} title=${label} onClick=${() => !editing.value && tap()}><${Icon} name=${name} size=${20} /></button>`;
   return html`<${Ready} w=${w} icon="keyboard">${() => html`<div class="hid hid-board" data-noswipe role="group" aria-label=${t("bthid.keyboard")}>
     ${w.media !== false && html`<div class="hid-row hid-media">${MEDIA.map(([name, i]) => icon(i, t(`bthid.${name}`), () => send("bthid.media", { key: name })))}</div>`}
-    ${(digits ? ["1234567890", "-/:()&@\"'", ".,?!+*="] : rows).map((row, i) => html`<div class="hid-row" key=${i}>
+    ${(digits ? ["1234567890", "-/:()&@\"'", ".,?!+*="] : rows).map(
+      (row, i) => html`<div class="hid-row" key=${i}>
       ${i === 2 && icon("arrow-up", "Shift", () => setShift(!shift), shift ? "wide on" : "wide")}
       ${[...row].map((c) => key(shift ? c.toUpperCase() : c, () => press(c, c)))}
-      ${i === 2 && icon("backspace", "Backspace", () => press("backspace"), "wide")}</div>`)}
+      ${i === 2 && icon("backspace", "Backspace", () => press("backspace"), "wide")}</div>`
+    )}
     <div class="hid-row">
       ${key(digits ? "abc" : "123", () => setDigits(!digits))}
       ${MODS.map(([id, label]) => key(label, () => setMods(mods.includes(id) ? mods.filter((m) => m !== id) : [...mods, id]), "small hid-extra", mods.includes(id)))}

@@ -1,0 +1,56 @@
+.prof-hours .row {
+	gap: 12px;
+}
+
+.st-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--text-2);
+}
+
+.ext-row.on .st-dot {
+	box-shadow: 0 0 0 2px var(--on-accent);
+}
+
+.st-dot.st-warn,
+.plugin-status.st-warn .st-dot {
+	background: var(--warn);
+}
+
+.st-dot.st-error,
+.plugin-status.st-error .st-dot {
+	background: var(--bad);
+}
+
+.plugin-status.st-ok .st-dot {
+	background: var(--ok, #4caf7d);
+}
+
+.plugin-status.st-warn,
+.plugin-status.st-error {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	border: 1px solid var(--warn);
+}
+
+.plugin-status.st-error {
+	border-color: var(--bad);
+}
+
+.plugin-status.st-ok {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.plugin-status .st-dot {
+	position: relative;
+	top: -1px;
+}
+
+.plugin-off {
+	display: block;
+}

@@ -1,0 +1,30 @@
+# DashHub Server as a systemd service, from a checkout or an extracted release, without Docker.
+# Install: see docs/server/without-docker.md.
+[Unit]
+Description=DashHub Server
+Documentation=https://github.com/alexistb2904/DashHub/blob/main/docs/server/overview.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dashhub
+Group=dashhub
+Environment=DASHHUB_MODE=server
+Environment=DASHHUB_DATA=/var/lib/dashhub
+WorkingDirectory=/opt/dashhub/apps/server
+ExecStart=/opt/dashhub/.venv/bin/python -m dashhub --server
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+StateDirectory=dashhub
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/dashhub
+
+[Install]
+WantedBy=multi-user.target

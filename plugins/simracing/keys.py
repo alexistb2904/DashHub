@@ -1,5 +1,5 @@
 """The Stream Deck keys: one large figure per key, read in half a second."""
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 
 # The colours of widget.css
 YELLOW, BLUE, GREEN, RED, PIT, PALE = "#f2c200", "#1f6fe0", "#1f9d55", "#d3212c", "#7a35d8", "#f4f4f4"

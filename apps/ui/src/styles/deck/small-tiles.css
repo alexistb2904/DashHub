@@ -1,0 +1,60 @@
+.key-fill {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.key > .key-fill ~ .key-label:not(.at) {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	left: 6px;
+	padding: 3px 6px;
+	border-radius: calc(8px * var(--round));
+	background: rgb(0 0 0 / 0.6);
+}
+
+.key > .key-fill ~ .key-label.at {
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}
+
+@container (max-width: 150px) {
+	.graph {
+		padding: 10px 10px 0;
+	}
+
+	.graph-plot {
+		width: calc(100% + 20px);
+		margin: 0 -10px;
+	}
+}
+
+@container (max-height: 74px) {
+	.bars {
+		gap: 12px;
+		padding: 6px 12px;
+	}
+
+	.bar {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2px;
+	}
+
+	.bar-label {
+		font-size: calc(11px * var(--ts, 1));
+		line-height: 1.1;
+	}
+
+	.bar-text {
+		justify-self: start;
+		font-size: calc(14px * var(--ts, 1));
+		font-weight: 500;
+		line-height: 1.1;
+	}
+
+	.bar-track {
+		height: 3px;
+	}
+}

@@ -1,6 +1,6 @@
 # DashHub Server: the headless mode for a home lab. Tests the server path end to end, builds the Docker image
 # and checks it starts without a screen.
-# The server has its own version (server/VERSION), released apart from the desktop apps: push a tag server-vX.Y.Z
+# The server has its own version (apps/server/VERSION), released apart from the desktop apps: push a tag server-vX.Y.Z
 # matching that file and this publishes ghcr.io/<owner>/dashhub-server:X.Y.Z, X.Y and latest, then a GitHub release
 # that is never marked latest, so the desktop updater keeps reading the apps' own latest.json.
 # A manual run from main with "publish" pushes the edge tag.
@@ -11,27 +11,29 @@ on:
         branches: [main, "feat/**"]
         tags: ["server-v*"]
         paths:
-            - "server/**"
+            - "apps/server/**"
             - "plugins/**"
-            - "web/**"
+            - "apps/ui/**"
             - "Dockerfile"
             - ".dockerignore"
-            - "packaging/docker/**"
-            - "packaging/licenses.py"
+            - "deploy/docker/**"
+            - "tools/bundle/licenses.py"
+            - "tools/bundle/without_docstrings.py"
             - "docker-compose*.yaml"
-            - "packaging/linux/dashhub-server.service"
+            - "deploy/linux/dashhub-server.service"
             - ".github/workflows/server.yml"
     pull_request:
         paths:
-            - "server/**"
+            - "apps/server/**"
             - "plugins/**"
-            - "web/**"
+            - "apps/ui/**"
             - "Dockerfile"
             - ".dockerignore"
-            - "packaging/docker/**"
-            - "packaging/licenses.py"
+            - "deploy/docker/**"
+            - "tools/bundle/licenses.py"
+            - "tools/bundle/without_docstrings.py"
             - "docker-compose*.yaml"
-            - "packaging/linux/dashhub-server.service"
+            - "deploy/linux/dashhub-server.service"
             - ".github/workflows/server.yml"
     workflow_dispatch:
         inputs:
@@ -61,7 +63,7 @@ jobs:
               with:
                   python-version: "3.12"
             - name: Python dependencies
-              run: python -m pip install -r server/requirements.txt
+              run: python -m pip install -r apps/server/requirements.txt
             - uses: pnpm/action-setup@v5
               with:
                   version: 10
@@ -69,17 +71,20 @@ jobs:
               with:
                   node-version: 22
                   cache: pnpm
-                  cache-dependency-path: web/pnpm-lock.yaml
+                  cache-dependency-path: apps/ui/pnpm-lock.yaml
             - name: Interface (type check and build)
-              working-directory: web
+              working-directory: apps/ui
               run: |
                   pnpm install --frozen-lockfile
                   pnpm build
             - name: Translations
-              run: python server/test_i18n.py
+              run: python apps/server/tests/i18n/test_i18n.py
             - name: Server mode, end to end (server and PC processes, pairing, rights, Home Assistant, restart)
-              working-directory: server
-              run: python test_hosting.py
+              working-directory: apps/server/tests/hosting
+              run: |
+                  for test in rights relayed_extensions admin_auth pairing linked_pages linked_devices hosting; do
+                    python "test_$test.py"
+                  done
 
     image:
         name: docker image
@@ -95,9 +100,9 @@ jobs:
                   load: true
                   tags: dashhub-server:ci
                   cache-from: type=gha
-                  cache-to: ${{ github.ref_type == 'branch' && 'type=gha,mode=max' || '' }}
+                  cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
             - name: Start without a screen, set up, restart
-              run: bash packaging/docker/smoke.sh dashhub-server:ci
+              run: bash deploy/docker/smoke.sh dashhub-server:ci
 
     publish:
         name: publish ${{ matrix.arch }}
@@ -122,9 +127,9 @@ jobs:
             - name: Version
               id: version
               run: |
-                  version=$(tr -d '[:space:]' < server/VERSION)
+                  version=$(tr -d '[:space:]' < apps/server/VERSION)
                   if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "server-v$version" ]; then
-                    echo "::error::The tag $GITHUB_REF_NAME does not match server/VERSION ($version)."
+                    echo "::error::The tag $GITHUB_REF_NAME does not match apps/server/VERSION ($version)."
                     exit 1
                   fi
                   echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -144,7 +149,7 @@ jobs:
                   cache-from: type=gha,scope=publish-${{ matrix.arch }}
                   cache-to: ${{ github.ref_type == 'branch' && format('type=gha,scope=publish-{0},mode=max', matrix.arch) || '' }}
             - name: Start without a screen, set up, restart
-              run: bash packaging/docker/smoke.sh dashhub-server:ci
+              run: bash deploy/docker/smoke.sh dashhub-server:ci
             - name: Push by digest
               id: push
               uses: docker/build-push-action@v6
@@ -184,9 +189,9 @@ jobs:
             - name: Version
               id: version
               run: |
-                  version=$(tr -d '[:space:]' < server/VERSION)
+                  version=$(tr -d '[:space:]' < apps/server/VERSION)
                   if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "server-v$version" ]; then
-                    echo "::error::The tag $GITHUB_REF_NAME does not match server/VERSION ($version)."
+                    echo "::error::The tag $GITHUB_REF_NAME does not match apps/server/VERSION ($version)."
                     exit 1
                   fi
                   echo "version=$version" >> "$GITHUB_OUTPUT"

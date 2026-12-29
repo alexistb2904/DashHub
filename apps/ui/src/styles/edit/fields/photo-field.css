@@ -1,0 +1,110 @@
+.photo-one {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.photo-thumb {
+	display: block;
+	width: 100%;
+	max-height: 150px;
+	aspect-ratio: 16 / 9;
+	border-radius: calc(10px * var(--round));
+	background: var(--field);
+	object-fit: cover;
+}
+
+.photo-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+	gap: 8px;
+}
+
+.photo-cell,
+.photo-add {
+	position: relative;
+	aspect-ratio: 1;
+	margin: 0;
+	overflow: hidden;
+	border-radius: calc(10px * var(--round));
+	background: var(--field);
+}
+
+.photo-cell {
+	cursor: grab;
+}
+
+.photo-cell img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.photo-tools {
+	position: absolute;
+	inset: auto 0 0;
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	padding: 3px;
+	background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+	opacity: 0;
+	transition: opacity 140ms var(--ease);
+}
+
+.photo-cell:is(:hover, :focus-within) .photo-tools {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.photo-tools {
+		opacity: 1;
+	}
+}
+
+.photo-tools .mini {
+	width: 26px;
+	height: 26px;
+	color: #fff;
+}
+
+.photo-tools .mini:hover:not(:disabled) {
+	background: rgb(255 255 255 / 0.2);
+	color: #fff;
+}
+
+.photo-add {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	padding: 6px;
+	border: 1px dashed var(--line);
+	background: none;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.25;
+	text-align: center;
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.photo-add:hover:not(:disabled) {
+	background: var(--field);
+	color: var(--text);
+}
+
+.photo-add:disabled {
+	cursor: progress;
+}
+
+.set-control .photo-one {
+	width: min(100%, 300px);
+}
+
+.ink-swatches .swatch.base {
+	background: linear-gradient(135deg, #f4eeeb 50%, #1d1a19 50%);
+}

@@ -21,7 +21,7 @@ Only the latest release gets security fixes: the latest DashHub, the latest Comp
 ## In scope
 
 - A device that wasn't paired or allowed reaching the pages, the editor or any action
-- A screen with View rights that can control the PC, or a linked PC that goes past the rights it was given
+- A screen set to **Display only** that can control the PC, or a linked PC that goes past the rights it was given
 - Pairing codes, tokens or certificates that can be guessed, reused or stolen
 - Reading or writing files outside what DashHub should touch
 - Code execution through a page, a profile import, a webhook or a Companion link
@@ -33,4 +33,4 @@ Only the latest release gets security fixes: the latest DashHub, the latest Comp
 - Attacks that need admin access to the PC, or physical access to an unlocked device
 - A screen you allowed to control the PC doing what you allowed it to do
 
-[docs/PRIVACY.md](docs/PRIVACY.md) describes who can connect, what each right allows and what data leaves the PC.
+[Privacy and security](docs/using/privacy.md) describes who can connect, what each right allows and what data leaves the PC.

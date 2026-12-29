@@ -3,11 +3,11 @@ import sys
 
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, control, field, preset, slider
-from dashhub.manager import Manager
-from dashhub.paths import read_json, write_json
-from dashhub.surface import Surface
+from dashhub.toolkit.manager import Manager
+from dashhub.core.paths import read_json, write_json
+from dashhub.toolkit.surface import Surface
 
 from . import ports
 

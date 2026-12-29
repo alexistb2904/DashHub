@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 os.environ["DASHHUB_DATA"] = tempfile.mkdtemp()
-sys.path.insert(0, str(HERE.parents[1] / "server"))
+sys.path.insert(0, str(HERE.parents[1] / "apps" / "server"))
 spec = importlib.util.spec_from_file_location("reminders_plugin", HERE / "plugin.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)

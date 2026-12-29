@@ -13,7 +13,7 @@ import time
 from collections import Counter, OrderedDict, defaultdict
 from dataclasses import dataclass
 
-from dashhub.storage import LIMIT
+from dashhub.core.storage import LIMIT
 
 MINUTE = 60
 DETAIL_DAYS = 90

@@ -2,7 +2,7 @@
 
 Give this file to an AI assistant (ChatGPT, Claude, Gemini or another one) and it can design a DashHub theme for you: the colors, the font, the corners, the buttons and the navigation bar of your screens.
 
-The easiest way is inside DashHub. Pick a theme and colors you like, click **Let your AI design it** (in the first setup, or under **Themes** in the store), copy the prompt and paste the answer back in the same window. The prompt already holds this guide and your current theme.
+The easiest way is inside DashHub. Pick a theme and colors you like, click **Let your AI design it** (in the first setup, or in **Editor → Extensions → Store → Themes**), copy the prompt and paste the answer back in the same window. The prompt already holds this guide and your current theme.
 
 You can also send this file yourself with a message like this one:
 
@@ -49,7 +49,7 @@ Skip a question they already answered. If they say "surprise me", pick one clear
 ```
 
 | field | what it does |
-|---|---|
+| --- | --- |
 | `dashhub_theme` | always `1` |
 | `id` | lowercase letters, digits and hyphens, 40 characters at most |
 | `name` | the name shown in the list, 40 characters at most |
@@ -64,6 +64,7 @@ Skip a question they already answered. If they say "surprise me", pick one clear
 | `keys` | `"badge"` puts the icon of each button in a tinted circle. Leave it out for plain icons |
 | `clear` | `true` gives the page no background at all, for DashHub shown over something else such as a stream. Leave it out otherwise |
 | `exact` | `true` wears the colors exactly as written. Without it, DashHub adjusts a color only when it hides text. Leave it out unless the user asks for it |
+| `vivid` | `true` keeps the accent exactly as you wrote it, as the builtin themes do, and picks light or dark text on it. Without it, DashHub holds its lightness within a range |
 | `css` | optional custom CSS for the screens, see section 5 |
 
 Colors are written `#rrggbb` and nothing else: no names, no `rgb()`, no transparency.
@@ -85,7 +86,7 @@ The screen stays on all day, often at the edge of someone's sight, so the conten
 - **Dark mode:** a very dark `ground`, and a `tile` just light enough to be told apart. Pure black suits an OLED screen: then add a `desk` such as `#131315`. Prefer a slightly tinted off-white such as `#dbe6ec` to pure white for the text.
 - **Light mode:** a soft `ground` with a lighter `tile`. Don't just swap the dark colors.
 - **Tint the neutrals** slightly toward the accent, so the whole feels like one family. The builtin themes all do.
-- **The accent** fills whole buttons with light text on top. Choose a medium tone. A pastel or a neon color works better a little darker than the user imagines it. DashHub holds its lightness within a range, so describe the hue and don't fight over the exact shade.
+- **The accent** fills whole buttons with light text on top. Choose a medium tone. A pastel or a neon color works better a little darker than the user imagines it. DashHub holds its lightness within a range unless the theme says `"vivid": true`, so describe the hue and don't fight over the exact shade.
 - Use one accent. Colors with a meaning, such as red for an alert, already exist in DashHub.
 
 Don't fall back on the same dark blue with a purple accent for everyone. The theme should come from what this person told you.
@@ -93,13 +94,18 @@ Don't fall back on the same dark blue with a purple accent for everyone. The the
 ### 4. The builtin themes, for reference
 
 | name | accent | dark ground, tile, text | shape |
-|---|---|---|---|
-| Minimal | `#0a84ff` | `#000000`, `#1c1c1e`, `#f5f5f7` | radius 22, slim bar, dots, badge buttons |
-| Ink | `#4f7fe0` | `#080b12`, `#121824`, `#dbe3ef` | radius 12 |
-| Moss | `#5f8f4a` | `#0a0d09`, `#151b13`, `#dfe6d6` | rounded font, radius 20 |
-| Paper | `#b4492f` | `#13100d`, `#1e1915`, `#ede4d6` | serif font, radius 6 |
-| Terminal | `#d99a2b` | `#050504`, `#100f0c`, `#ebdfc2` | mono font, radius 2 |
-| Glass | `#8273ea` | `#0c0b13`, `#1a1827`, `#e7e4f3` | rounded font, radius 22, blur 14, opacity 0.6 |
+| --- | --- | --- | --- |
+| Minimal | `#0a84ff` | `#000000`, `#1c1c1e`, `#f5f5f7` | radius 22, no tile background, hidden slim bar, dots at the bottom, badge buttons |
+| Graphite | `#2f6fe0` | `#0d0e10`, `#1c1e22`, `#f2f3f5` | radius 14 |
+| Midnight | `#6b96ff` | `#0a1026`, `#17213f`, `#e9eefb` | radius 18 |
+| Ocean | `#2caad8` | `#052932`, `#0c3a46`, `#e6f7f9` | rounded font, radius 20 |
+| Forest | `#4fc67c` | `#0b2016`, `#153325`, `#e8f5ec` | rounded font, radius 18 |
+| Grape | `#c084fc` | `#1b0f33`, `#2c1a4e`, `#f4ecff` | radius 22 |
+| Candy | `#ff6fb5` | `#35102a`, `#4d183c`, `#ffeaf5` | rounded font, radius 28 |
+| Coral | `#3a0f08` | `#ff917d`, `#ffb2a4`, `#1f0603` | radius 26 |
+| Cobalt | `#ffd84d` | `#0f2a8c`, `#17349a`, `#ffffff` | radius 12 |
+| Paper | `#c8583a` | `#17130f`, `#251f19`, `#f2e9db` | serif font, radius 8 |
+| Terminal | `#3ddc84` | `#050a07`, `#0e1912`, `#cdf8db` | mono font, radius 2 |
 
 Don't hand one of these back with a new name.
 
@@ -108,7 +114,7 @@ Don't hand one of these back with a new name.
 The fields above cover most wishes, and they keep working when DashHub changes. Write `css` only for something they can't do, such as a thin border around the tiles, and keep it short. It applies to the screens, never to the editor.
 
 - Use the theme's variables so both modes work: `--ground`, `--tile`, `--raise`, `--line`, `--text`, `--text-2`, `--accent`, `--accent-hi`, `--on-accent`, `--r` (the corners).
-- The main names: `.deck` (the whole screen), `.page`, `.tile` (one widget), `.tile[data-type="clock"]` (one kind of widget), `.rail` (the navigation bar), `.rail-btn`, `.rail-btn.on`, `.nav-dots`. The rest is in [the screens' stylesheet](https://github.com/alexistb2904/DashHub/blob/main/web/src/styles/deck.css).
+- The main names: `.deck` (the whole screen), `.page`, `.tile` (one widget), `.tile[data-type="clock"]` (one kind of widget), `.rail` (the navigation bar), `.rail-btn`, `.rail-btn.on`, `.nav-dots`. The rest is in [the screens' stylesheet](https://github.com/alexistb2904/DashHub/tree/main/apps/ui/src/styles/deck).
 - Links to other websites, `@import` and backslashes are removed. So are images, unless they are written as `data:`.
 - Avoid changing sizes and positions: the widgets measure their tile to lay themselves out.
 - Avoid endless animations and large shadows. They drain a phone and stutter on a Nest Hub.
@@ -132,7 +138,7 @@ Then give the user:
 
 1. One or two sentences on the idea behind the theme.
 2. **The whole theme in a single code block**, with nothing cut or shortened, so they can copy it in one go.
-3. How to use it: in DashHub, go back to the window where they copied the prompt and paste the code there. Without that window, save it as `my-theme.json` and import it under **Themes** in the store.
+3. How to use it: in DashHub, go back to the window where they copied the prompt and paste the code there. Without that window, save it as `my-theme.json` and import it in **Editor → Extensions → Store → Themes**.
 
 DashHub adds it next to their other themes and applies it. Nothing is lost: the themes they had stay in the list.
 

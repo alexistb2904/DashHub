@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 import aiohttp
 
-from dashhub.musicapp import AppError, processes
+from dashhub.toolkit.musicapp import AppError, processes
 
 PORT = 47631
 FLAGS = [f"--remote-debugging-port={PORT}"]
@@ -116,7 +116,7 @@ def _store_id():
     packages = Path(os.environ.get("LOCALAPPDATA", "")) / "Packages"
     if not any(packages.glob("Deezer.*")):
         return None
-    from dashhub.windows.windowing import _store_apps
+    from dashhub.platform.windows.windowing import _store_apps
 
     return next((path for _, path in _store_apps() if path.lower().startswith("deezer.") and "!" in path), None)
 

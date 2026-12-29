@@ -1,0 +1,109 @@
+.modal.cmdk {
+	--panel: color-mix(in oklab, var(--shell) 50%, var(--ground));
+	--field: color-mix(in oklab, var(--accent) 6%, var(--well));
+	--placeholder: color-mix(in oklab, var(--text-2) 80%, var(--tile));
+	width: min(620px, calc(100vw - 32px));
+	max-height: min(560px, calc(100vh - 96px));
+	margin-top: 12vh;
+}
+
+.cmdk-field {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--line);
+	color: var(--text-2);
+}
+
+.cmdk-field input {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--text);
+	outline: none;
+	font-size: 16px;
+}
+
+.cmdk-field kbd {
+	flex: none;
+	padding: 2px 6px;
+	border-radius: calc(7px * var(--round));
+	background: var(--raise);
+	font: inherit;
+	font-size: 12px;
+}
+
+.cmdk-list {
+	flex: 1;
+	min-height: 0;
+	padding: 6px 8px 10px;
+	overflow-y: auto;
+}
+
+.cmdk-list:empty {
+	display: none;
+}
+
+.cmdk-group {
+	padding: 10px 10px 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.cmdk-option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 42px;
+	padding: 0 10px;
+	border-radius: calc(10px * var(--round));
+	cursor: pointer;
+}
+
+.cmdk-option.on {
+	background: var(--field);
+}
+
+.cmdk-option svg {
+	flex: none;
+	color: var(--text-2);
+}
+
+.cmdk-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cmdk-hint {
+	flex: none;
+	max-width: 40%;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cmdk-empty {
+	margin: 0;
+	padding: 18px 16px;
+	color: var(--text-2);
+	font-size: 13px;
+}
+
+@media (forced-colors: active) {
+	.cmdk-option.on {
+		outline: 2px solid Highlight;
+	}
+}

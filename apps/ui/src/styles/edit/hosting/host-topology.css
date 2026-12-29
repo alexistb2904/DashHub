@@ -1,0 +1,82 @@
+.host-topology {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	border: 1px solid color-mix(in oklab, var(--accent-hi) 35%, transparent);
+}
+.host-topology > span {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.host-topology > .icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--accent-hi);
+}
+.host-show-muted {
+	opacity: 0.6;
+}
+.host-start {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.host-start > li {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+.host-start > li > div {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	flex: 1;
+}
+.host-start-mark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.host-start > li.done .host-start-mark {
+	border-color: transparent;
+	background: color-mix(in oklab, var(--accent) 35%, var(--raise));
+}
+.host-start > li.done > div > b {
+	color: var(--text-2);
+}
+.host-start-screen {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.host-start-screen img {
+	flex: none;
+	border-radius: calc(8px * var(--round));
+}
+.host-start-screen > div {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1;
+	min-width: 200px;
+}
+.host-after {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border: 1px solid color-mix(in oklab, var(--accent-hi) 35%, transparent);
+	border-radius: calc(14px * var(--round));
+}

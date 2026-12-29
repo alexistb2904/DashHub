@@ -8,7 +8,7 @@ from subprocess import DEVNULL
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field
 
 DISCOVERY = "https://all.api.radio-browser.info/json/servers"
@@ -38,10 +38,10 @@ if sys.platform == "win32":
         return lambda: (player.close(), finish(True)()), done
 
 elif sys.platform == "darwin":
-    from dashhub.macos.player import play_stream as play
+    from dashhub.platform.macos.player import play_stream as play
 
 else:
-    from dashhub.xdg import clean_env, die_with_parent
+    from dashhub.platform.xdg import clean_env, die_with_parent
 
     ORPHAN = {"preexec_fn": die_with_parent}
 

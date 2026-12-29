@@ -11,7 +11,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.api import Plugin, action, button, control, field, slider
-from dashhub.interfaces import interface_of, networks, refresh_allowed
+from dashhub.platform.interfaces import interface_of, networks, refresh_allowed
 
 DISCOVERY = "https://discovery.meethue.com"
 SERVICE = "_hue._tcp.local."

@@ -8,7 +8,7 @@ import time
 
 from aiohttp import web
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, button, field, preset
 
 TIMEOUT = 5

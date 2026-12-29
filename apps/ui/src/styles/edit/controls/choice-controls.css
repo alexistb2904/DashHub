@@ -1,0 +1,268 @@
+.segmented {
+	display: flex;
+	flex: none;
+	gap: 4px;
+	padding: 4px;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+}
+
+.segmented button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	gap: 8px;
+	height: 32px;
+	border-radius: calc(9px * var(--round));
+	color: var(--text-2);
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.segmented button.on {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.speeds {
+	width: 100%;
+	padding: 4px 0;
+	border-collapse: separate;
+	border-spacing: 4px 0;
+	border-radius: calc(12px * var(--round));
+	background: var(--field);
+	table-layout: fixed;
+	font-variant-numeric: tabular-nums;
+}
+
+.speeds thead td {
+	width: 25%;
+}
+
+.speeds th,
+.speeds td {
+	padding: 0;
+	color: var(--text-2);
+	font-size: 13px;
+	font-weight: 400;
+	text-align: center;
+	transition:
+		background 140ms var(--ease),
+		color 140ms var(--ease);
+}
+
+.speeds .on {
+	background: var(--raise);
+	color: var(--text);
+}
+
+.speeds thead th.on {
+	border-radius: calc(9px * var(--round)) calc(9px * var(--round)) 0 0;
+}
+
+.speeds tbody tr:last-child .on {
+	border-radius: 0 0 calc(9px * var(--round)) calc(9px * var(--round));
+}
+
+.speeds thead button {
+	overflow: hidden;
+	width: 100%;
+	height: 32px;
+	padding: 0 2px;
+	border-radius: calc(9px * var(--round));
+	color: inherit;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.speed-input {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.speed-input input {
+	width: 48px;
+	height: 24px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: calc(6px * var(--round));
+	background: var(--field);
+	color: var(--text);
+	font: inherit;
+	font-weight: 500;
+	text-align: center;
+}
+
+.speed-input input:hover {
+	background: color-mix(in oklch, var(--field), var(--raise) 50%);
+}
+
+.speed-input input:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 2px var(--accent-hi);
+}
+
+.speeds thead th:not(.on) button:hover {
+	color: var(--text);
+}
+
+.speeds tbody tr {
+	height: 28px;
+}
+
+.speeds tbody th {
+	overflow: hidden;
+	padding: 0 8px;
+	text-align: left;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.speeds tbody td {
+	cursor: pointer;
+}
+
+.speeds .lead {
+	height: 38px;
+}
+
+.speeds .lead th,
+.speeds .lead td {
+	color: var(--text);
+}
+
+.speeds .lead td {
+	font-weight: 500;
+}
+
+.speeds .group {
+	height: 24px;
+}
+
+.speeds .group th {
+	padding-top: 6px;
+	font-size: 12px;
+}
+
+.speeds .load {
+	height: 38px;
+}
+
+.pips {
+	display: inline-flex;
+	gap: 3px;
+	vertical-align: middle;
+}
+
+.pips i {
+	width: 10px;
+	height: 4px;
+	border-radius: calc(2px * var(--round));
+	background: var(--line);
+}
+
+.pips i.lit {
+	background: var(--text-2);
+}
+
+.speeds .on .pips i.lit {
+	background: var(--text);
+}
+
+.picklist {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 2px;
+	min-height: 200px;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pickrow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 10px 6px 6px;
+	border-radius: calc(12px * var(--round));
+	text-align: left;
+	transition: background 120ms var(--ease);
+}
+
+.pickrow:hover {
+	background: var(--field);
+}
+
+.pickrow.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.pickrow.on .picker-sub {
+	color: var(--on-accent);
+}
+
+.stack-list {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.stack-row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.stack-row .pickrow {
+	flex: 1;
+	min-width: 0;
+}
+
+.icongrid {
+	display: grid;
+	align-content: start;
+	flex: 1 1 0;
+	min-height: 160px;
+	overflow-y: auto;
+	grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+	gap: 4px;
+}
+
+.icon-opt {
+	display: grid;
+	place-items: center;
+	height: 44px;
+	border-radius: calc(10px * var(--round));
+	transition: background 120ms var(--ease);
+}
+
+.icon-opt:hover {
+	background: var(--field);
+}
+
+.icon-opt.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.plugin-status {
+	margin: 0;
+	padding: 9px 12px;
+	border-radius: calc(10px * var(--round));
+	background: var(--panel);
+	font-size: 13px;
+}
+
+.plugin-status a {
+	color: var(--accent-hi);
+	overflow-wrap: anywhere;
+}

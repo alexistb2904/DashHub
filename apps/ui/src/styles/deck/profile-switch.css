@@ -1,0 +1,72 @@
+.rail-profile {
+	position: relative;
+	margin-bottom: 4px;
+	color: var(--text);
+	background: var(--raise);
+}
+
+.rail-profile.locked::after {
+	content: "";
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--accent-hi);
+}
+
+.pf-keys {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 8px 0 4px;
+}
+
+.pf-key {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 150px;
+	min-height: 108px;
+	padding: 12px;
+	border-radius: var(--r);
+	background: var(--tile);
+	color: var(--text);
+	font-size: 14px;
+	text-align: center;
+	transition:
+		background 180ms var(--ease),
+		color 180ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.pf-key:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+.pf-key.on {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.pf-key:disabled {
+	opacity: 0.45;
+}
+
+.pf-key span {
+	max-width: 100%;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.pf-options .pf-key {
+	min-height: 72px;
+	flex-direction: row;
+	width: auto;
+	min-width: 150px;
+	padding: 0 18px;
+}

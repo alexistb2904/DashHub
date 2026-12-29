@@ -1,0 +1,153 @@
+.toast {
+	position: absolute;
+	top: calc(12px + var(--safe-t));
+	left: 50%;
+	z-index: 20;
+	max-width: 70%;
+	padding: 12px 18px;
+	border-radius: calc(12px * var(--round));
+	background: var(--raise);
+	box-shadow: 0 10px 28px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	font-size: calc(15px * var(--ts, 1));
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, -12px);
+	transition:
+		opacity 240ms var(--ease),
+		transform 240ms var(--ease);
+}
+
+.toast.show {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+.dim {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	background: #000;
+	pointer-events: none;
+	transition: opacity 1200ms ease;
+}
+
+.dim.on {
+	pointer-events: auto;
+}
+
+.saver {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	overflow: hidden;
+	background: #000;
+	color: #5a5451;
+	pointer-events: none;
+	animation: saver-in 1200ms ease both;
+}
+
+/* Nobody sees the deck under a saver, so nothing glides there. It stays touchable: a tap still reaches the tile below. */
+[data-covered] .pages {
+	opacity: 0;
+	transition: opacity 0s 1300ms;
+}
+
+[data-covered]:not([data-covered="page"]),
+[data-covered] .pages * {
+	transition-duration: 0s !important;
+}
+
+.saver.wakes {
+	pointer-events: auto;
+}
+
+.saver.preview {
+	position: absolute;
+	animation: none;
+}
+
+@keyframes saver-in {
+	from {
+		opacity: 0;
+	}
+}
+
+.saver .link.sleep {
+	position: absolute;
+	z-index: auto;
+	background: transparent;
+}
+
+.saver-page {
+	background: var(--ground);
+	color: var(--text);
+}
+
+.saver-over {
+	position: absolute;
+	inset: auto 0 0;
+	display: flex;
+	align-items: flex-end;
+	gap: calc(24px * var(--ts, 1));
+	padding: calc(24px * var(--ts, 1)) calc(28px * var(--ts, 1));
+	transition: transform 2s var(--ease);
+}
+
+.saver-photos .saver-over,
+.saver-page .saver-over {
+	background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+	color: #f4eeeb;
+	text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.saver-time {
+	font-size: calc(64px * var(--ts, 1));
+	font-weight: 300;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.saver-cards {
+	display: grid;
+	justify-items: end;
+	gap: calc(12px * var(--ts, 1));
+	margin-left: auto;
+}
+
+.saver-card {
+	display: flex;
+	align-items: center;
+	gap: calc(12px * var(--ts, 1));
+	max-width: min(420px, 60vw);
+	font-size: calc(17px * var(--ts, 1));
+	text-align: start;
+}
+
+.saver-card img {
+	flex: none;
+	width: calc(44px * var(--ts, 1));
+	height: calc(44px * var(--ts, 1));
+	border-radius: calc(8px * var(--round));
+	object-fit: cover;
+}
+
+.saver-card span {
+	display: grid;
+	min-width: 0;
+}
+
+.saver-card b,
+.saver-card small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.saver-card b {
+	font-weight: 500;
+}
+
+.saver-card small {
+	font-size: 0.85em;
+	opacity: 0.75;
+}

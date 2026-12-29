@@ -8,7 +8,7 @@ import aiohttp
 from aiohttp import web
 
 from dashhub.api import Plugin, action, button, field
-from dashhub.player import play
+from dashhub.media.player import play
 
 TYPES = {".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma", ".opus"}
 OUTPUTS = "/p/soundboard/outputs?first="

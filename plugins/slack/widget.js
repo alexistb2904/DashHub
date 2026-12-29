@@ -5,20 +5,19 @@ const slack = () => state.value.slack;
 function when(ts) {
   const d = new Date(ts * 1000);
   const today = new Date(now() * 1000).toDateString() === d.toDateString();
-  return today
-    ? d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString(locale(), { day: "numeric", month: "short" });
+  return today ? d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString(locale(), { day: "numeric", month: "short" });
 }
 
-const channel = (name) => String(name ?? "").trim().replace(/^#/, "").toLowerCase();
-const shown = (w) => (slack()?.recent ?? []).filter((m) =>
-  (w.dms !== false || m.kind === "mention") && (!channel(w.channel) || channel(m.channel) === channel(w.channel)));
+const channel = (name) =>
+  String(name ?? "")
+    .trim()
+    .replace(/^#/, "")
+    .toLowerCase();
+const shown = (w) => (slack()?.recent ?? []).filter((m) => (w.dms !== false || m.kind === "mention") && (!channel(w.channel) || channel(m.channel) === channel(w.channel)));
 
 function Row({ w, m }) {
   const open = m.permalink && !editing.value;
-  const label = m.channel === m.author
-    ? t("slack.message_from", { author: m.author })
-    : t("slack.author_in_channel", { author: m.author, channel: m.channel });
+  const label = m.channel === m.author ? t("slack.message_from", { author: m.author }) : t("slack.author_in_channel", { author: m.author, channel: m.channel });
   return html`
     <li>
       <button class=${`slack-row${m.unread ? " unread" : ""}`} disabled=${!m.permalink} aria-label=${label}
@@ -49,10 +48,13 @@ function Counts({ s, w }) {
       <span class=${`slack-count${mentions ? " on" : ""}`}>
         <b>${mentions}</b><span class="slack-word">${word("mention", mentions)}</span>
       </span>
-      ${w.dms !== false && html`
+      ${
+        w.dms !== false &&
+        html`
         <span class=${`slack-count${s.unread_dms ? " on" : ""}`}>
           <b>${messages}</b><span class="slack-word">${word("message", messages)}</span>
-        </span>`}
+        </span>`
+      }
     </div>`;
 }
 

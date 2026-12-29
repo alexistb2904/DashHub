@@ -3,7 +3,11 @@ const { html, hooks, live: state = window.DashHub.state, registerWidget, Icon, t
 const ARC = "M13.6 71 A42 42 0 1 1 86.4 71";
 const GAP = 8;
 // Ideal cell size of each look and how much it is preferred when several fit.
-const KINDS = [["ring", 96, 104, 1], ["row", 220, 60, 0.95], ["chip", 64, 56, 0.7]];
+const KINDS = [
+  ["ring", 96, 104, 1],
+  ["row", 220, 60, 0.95],
+  ["chip", 64, 56, 0.7],
+];
 
 function plan(width, height, count) {
   let best = { score: 0, kind: "chip", cols: 1 };
@@ -70,9 +74,7 @@ function Batteries() {
     return html`<${Empty} icon="battery" title=${t("battery.no_wireless_devices")} hint=${t("battery.connected_mice_headsets_and_controllers_show")} />`;
   }
   const fit = size ? layout(size.width, size.height, list) : { kind: "row", cols: 1, shown: list.length };
-  const shown = fit.shown < list.length
-    ? [...list].sort((a, c) => Number(!!a.offline) - Number(!!c.offline) || a.level - c.level).slice(0, fit.shown)
-    : list;
+  const shown = fit.shown < list.length ? [...list].sort((a, c) => Number(!!a.offline) - Number(!!c.offline) || a.level - c.level).slice(0, fit.shown) : list;
   return html`
     <div class="bt-box" ref=${ref}>
       <ul class=${`bt bt-${fit.kind}`} style=${{ "--cols": fit.cols, "--rows": Math.ceil(shown.length / fit.cols) }}>

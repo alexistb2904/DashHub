@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from dashhub.paths import BUNDLE, FROZEN
-from dashhub.xdg import clean_env
+from dashhub.core.paths import BUNDLE, FROZEN
+from dashhub.platform.xdg import clean_env
 
 HERE = Path(__file__).resolve().parent
 NAME = "dashhub-clip.exe" if sys.platform == "win32" else "dashhub-clip"
@@ -30,7 +30,7 @@ class Failed(Exception):
 
 
 def program():
-    built = [HERE / "native" / NAME] if FROZEN else [BUNDLE / "native" / "clip" / "target" / "release" / NAME]
+    built = [HERE / "native" / NAME] if FROZEN else [BUNDLE / "engines" / "clip" / "target" / "release" / NAME]
     return next((p for p in built if p.is_file()), None)
 
 

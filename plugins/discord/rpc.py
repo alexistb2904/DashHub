@@ -13,7 +13,7 @@ from pathlib import Path
 
 import aiohttp
 
-from dashhub import i18n
+from dashhub.core import i18n
 
 LOCALES = Path(__file__).parent / "locales"
 REDIRECT = "http://localhost"

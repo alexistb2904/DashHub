@@ -37,7 +37,7 @@ def wake(mac):
     raw = bytes.fromhex(re.sub(r"[^0-9A-Fa-f]", "", str(mac or "")))
     if len(raw) != 6:
         return False
-    from dashhub.interfaces import networks
+    from dashhub.platform.interfaces import networks
 
     packet = b"\xff" * 6 + raw * 16
     for target in dict.fromkeys(["255.255.255.255", *(n["broadcast"] for n in networks() if n["broadcast"])]):

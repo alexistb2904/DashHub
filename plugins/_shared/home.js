@@ -3,19 +3,50 @@ const { useState, useEffect, useRef } = hooks;
 
 const offline = (p) => html`<span class="hm-off" title=${p.offline().hint}><${Icon} name="wifi-off" size=${16} />${p.offline().title}</span>`;
 const SWATCHES = ["#ff3b30", "#ff8a3d", "#ffd60a", "#34c759", "#32d3e6", "#3478f6", "#af52de", "#ff5fa2", "#ffffff", "#ffd9a8"];
-const GROUPS = [["light", "lightbulb", "shared.home_g_light"], ["climate", "thermometer", "shared.home_g_climate"], ["cover", "window", "shared.home_g_cover"],
-  ["media", "speaker", "shared.home_g_media"], ["lock", "lock", "shared.home_g_lock"], ["switch", "plug", "shared.home_g_switch"],
-  ["fan", "windy", "shared.home_g_fan"], ["vacuum", "bot", "shared.home_g_vacuum"], ["scene", "star", "shared.home_g_scene"],
-  ["sensor", "chart", "shared.home_g_sensor"], ["other", "grid", "shared.home_g_other"]];
-const ALERTS = [["leak", "water", "shared.home_a_leak"], ["smoke", "fire", "shared.home_a_smoke"], ["open", "door", "shared.home_a_open"],
-  ["unlocked", "lock-open", "shared.home_a_unlocked"], ["motion", "walk", "shared.home_a_motion"], ["battery", "battery-low", "shared.home_a_battery"],
-  ["offline", "wifi-off", "shared.home_a_offline"]];
+const GROUPS = [
+  ["light", "lightbulb", "shared.home_g_light"],
+  ["climate", "thermometer", "shared.home_g_climate"],
+  ["cover", "window", "shared.home_g_cover"],
+  ["media", "speaker", "shared.home_g_media"],
+  ["lock", "lock", "shared.home_g_lock"],
+  ["switch", "plug", "shared.home_g_switch"],
+  ["fan", "windy", "shared.home_g_fan"],
+  ["vacuum", "bot", "shared.home_g_vacuum"],
+  ["scene", "star", "shared.home_g_scene"],
+  ["sensor", "chart", "shared.home_g_sensor"],
+  ["other", "grid", "shared.home_g_other"],
+];
+const ALERTS = [
+  ["leak", "water", "shared.home_a_leak"],
+  ["smoke", "fire", "shared.home_a_smoke"],
+  ["open", "door", "shared.home_a_open"],
+  ["unlocked", "lock-open", "shared.home_a_unlocked"],
+  ["motion", "walk", "shared.home_a_motion"],
+  ["battery", "battery-low", "shared.home_a_battery"],
+  ["offline", "wifi-off", "shared.home_a_offline"],
+];
 const ALERT_WORDS = Object.fromEntries(ALERTS.map(([a, , key]) => [a, key]));
-const LEVELS = { brightness: "shared.home_brightness", position: "shared.home_position", speed: "shared.home_speed", volume: "shared.home_volume",
-  humidity: "shared.home_humidity", value: "shared.home_value", level: "shared.home_level" };
-const ROOM_ICONS = [[/salon|séjour|living|lounge/i, "sofa"], [/cuisine|kitchen/i, "fire"], [/chambre|bed/i, "moon"], [/bain|bath|douche|shower|wc|toilet/i, "drop"],
-  [/bureau|office|study/i, "monitor"], [/garage/i, "garage"], [/jardin|garden|terrasse|terrace|balcon|balcony|extérieur|outdoor|yard/i, "leaf"],
-  [/entrée|hall|couloir|entry|hallway|corridor/i, "door"], [/enfant|kid|child|bébé|baby|nursery/i, "star"], [/cave|basement|cellier|laundry|buanderie/i, "water"]];
+const LEVELS = {
+  brightness: "shared.home_brightness",
+  position: "shared.home_position",
+  speed: "shared.home_speed",
+  volume: "shared.home_volume",
+  humidity: "shared.home_humidity",
+  value: "shared.home_value",
+  level: "shared.home_level",
+};
+const ROOM_ICONS = [
+  [/salon|séjour|living|lounge/i, "sofa"],
+  [/cuisine|kitchen/i, "fire"],
+  [/chambre|bed/i, "moon"],
+  [/bain|bath|douche|shower|wc|toilet/i, "drop"],
+  [/bureau|office|study/i, "monitor"],
+  [/garage/i, "garage"],
+  [/jardin|garden|terrasse|terrace|balcon|balcony|extérieur|outdoor|yard/i, "leaf"],
+  [/entrée|hall|couloir|entry|hallway|corridor/i, "door"],
+  [/enfant|kid|child|bébé|baby|nursery/i, "star"],
+  [/cave|basement|cellier|laundry|buanderie/i, "water"],
+];
 
 const fmt = (n, digits = 1) => Number(n).toLocaleString(locale(), { maximumFractionDigits: digits });
 const pct = (n) => t("shared.home_n_percent", { n: Math.round(n ?? 0) });
@@ -53,8 +84,13 @@ function useHold(onTap, onHold) {
   const held = useRef(false);
   const stop = () => clearTimeout(timer.current);
   return {
-    onPointerDown: () => { held.current = false; timer.current = setTimeout(() => (held.current = true), 550); },
-    onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
+    onPointerDown: () => {
+      held.current = false;
+      timer.current = setTimeout(() => (held.current = true), 550);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
     onContextMenu: (ev) => ev.preventDefault(),
     onClick: () => (held.current ? onHold() : onTap()),
   };
@@ -72,7 +108,10 @@ function Range({ label, value, min = 0, max = 100, step = 1, show, onSet, compac
         style=${{ "--v": `${max > min ? ((shown - min) / (max - min)) * 100 : 0}%` }}
         onPointerDown=${(ev) => ev.stopPropagation()}
         onInput=${(ev) => setLocal(Number(ev.currentTarget.value))}
-        onChange=${(ev) => { onSet(Number(ev.currentTarget.value)); setTimeout(() => setLocal(null), 2500); }} />
+        onChange=${(ev) => {
+          onSet(Number(ev.currentTarget.value));
+          setTimeout(() => setLocal(null), 2500);
+        }} />
     </label>`;
 }
 
@@ -108,7 +147,7 @@ function Swatches({ onPick, row }) {
 function Stepper({ c, onStep, big }) {
   const ranged = c.target === undefined && c.low !== undefined;
   const main = ranged ? t("shared.home_from_to", { low: degrees(c.low), high: degrees(c.high) }) : degrees(c.target ?? c.current);
-  const sub = c.target === undefined && !ranged ? c.mode ?? "" : c.current !== undefined ? t("shared.home_now_n", { n: degrees(c.current) }) : c.mode ?? "";
+  const sub = c.target === undefined && !ranged ? (c.mode ?? "") : c.current !== undefined ? t("shared.home_now_n", { n: degrees(c.current) }) : (c.mode ?? "");
   const fixed = c.target === undefined && !ranged;
   return html`
     <div class="hm-stepper${big ? " big" : ""}">
@@ -181,7 +220,9 @@ function Controls({ p, w, k, th }) {
   return html`
     <${Facts} facts=${th.facts} />
     ${c && html`<${Stepper} big c=${c} onStep=${(by) => run("temp_step", by * (c.step || 0.5))} />`}
-    ${m && html`
+    ${
+      m &&
+      html`
       <div class="hm-row">
         ${m.skip !== false && html`<${Button} icon="prev" text=${t("shared.home_previous")} onClick=${() => run("previous")} />`}
         <${Button} icon=${m.playing ? "pause" : "play"} text=${t(m.playing ? "shared.home_pause" : "shared.home_play")} onClick=${() => run("play_pause")} />
@@ -189,24 +230,46 @@ function Controls({ p, w, k, th }) {
       </div>
       <div class="hm-row">
         ${m.mute !== false && html`<${Button} icon=${m.muted ? "volume-off" : "volume"} text=${t("shared.home_mute")} on=${m.muted} onClick=${() => run("mute")} />`}
-        ${m.steps && html`<${Button} icon="minus" text=${t("shared.home_quieter")} onClick=${() => run("volume_down")} />
-          <${Button} icon="plus" text=${t("shared.home_louder")} onClick=${() => run("volume_up")} />`}
+        ${
+          m.steps &&
+          html`<${Button} icon="minus" text=${t("shared.home_quieter")} onClick=${() => run("volume_down")} />
+          <${Button} icon="plus" text=${t("shared.home_louder")} onClick=${() => run("volume_up")} />`
+        }
       </div>
-      ${m.tv && html`<div class="hm-row"><${Button} icon="chevron-down" text=${t("shared.home_channel_down")} onClick=${() => run("channel_down")} />
-        <${Button} icon="chevron-up" text=${t("shared.home_channel_up")} onClick=${() => run("channel_up")} /></div>`}`}
-    ${th.power && (th.assumed ? html`<${OnOff} go=${run} />`
-      : html`<${Button} wide icon="power" text=${t(on ? "shared.home_turn_off" : "shared.home_turn_on")} on=${on} onClick=${() => run("toggle")} />`)}
-    ${lv && html`<${Range} label=${levelWord(lv.name)} value=${lv.value} min=${lv.min ?? 0} max=${lv.max ?? 100} step=${lv.step ?? 1}
-      show=${lv.show ?? pct} onSet=${(v) => run("level", v)} />`}
-    ${th.white && html`<${Range} label=${t("shared.home_white")} value=${th.white.value} min=${th.white.min} max=${th.white.max} step=${100}
-      show=${(v) => `${v} K`} onSet=${(v) => run("kelvin", v)} />`}
+      ${
+        m.tv &&
+        html`<div class="hm-row"><${Button} icon="chevron-down" text=${t("shared.home_channel_down")} onClick=${() => run("channel_down")} />
+        <${Button} icon="chevron-up" text=${t("shared.home_channel_up")} onClick=${() => run("channel_up")} /></div>`
+      }`
+    }
+    ${
+      th.power &&
+      (th.assumed
+        ? html`<${OnOff} go=${run} />`
+        : html`<${Button} wide icon="power" text=${t(on ? "shared.home_turn_off" : "shared.home_turn_on")} on=${on} onClick=${() => run("toggle")} />`)
+    }
+    ${
+      lv &&
+      html`<${Range} label=${levelWord(lv.name)} value=${lv.value} min=${lv.min ?? 0} max=${lv.max ?? 100} step=${lv.step ?? 1}
+      show=${lv.show ?? pct} onSet=${(v) => run("level", v)} />`
+    }
+    ${
+      th.white &&
+      html`<${Range} label=${t("shared.home_white")} value=${th.white.value} min=${th.white.min} max=${th.white.max} step=${100}
+      show=${(v) => `${v} K`} onSet=${(v) => run("kelvin", v)} />`
+    }
     ${th.colors && html`<${Swatches} onPick=${(col) => run("color", col)} />`}
-    ${(th.commands ?? []).length > 0 && html`
+    ${
+      (th.commands ?? []).length > 0 &&
+      html`
       <div class="hm-row hm-wrap">
         ${th.commands.map(([intent, icon, text, on]) => html`<${Button} key=${intent} icon=${icon} text=${text} on=${on} onClick=${() => run(intent)} />`)}
-      </div>`}
-    ${(th.choices ?? []).map((ch) => html`<${Choices} key=${ch.intent} title=${ch.title} options=${ch.options} current=${ch.current}
-      onPick=${(v) => run(ch.intent, v)} />`)}
+      </div>`
+    }
+    ${(th.choices ?? []).map(
+      (ch) => html`<${Choices} key=${ch.intent} title=${ch.title} options=${ch.options} current=${ch.current}
+      onPick=${(v) => run(ch.intent, v)} />`
+    )}
     ${p.extra?.(w, k, th)}
     ${th.said && html`<p class="hm-said"><${Icon} name="chat" size=${16} /><span>${th.said}</span></p>`}
     ${(th.via || th.assumed) && html`<p class="hm-note">${th.via ?? t("shared.home_assumed")}</p>`}`;
@@ -256,7 +319,7 @@ function Tile({ p, w }) {
 function Chip({ p, w, k, tap = "auto" }) {
   const th = useThing(p, k);
   const sheet = () => openSheet(Sheet, { p, w, key: k });
-  const press = th ? tapOf(p, { ...w, tap }, k, th) ?? sheet : () => {};
+  const press = th ? (tapOf(p, { ...w, tap }, k, th) ?? sheet) : () => {};
   const hold = useHold(press, sheet);
   if (!th) return null;
   const text = th.text ?? "";
@@ -285,14 +348,20 @@ function RoomLights({ p, w, rk, room, slider = true }) {
   const go = (intent, value) => !editing.value && p.roomDo(w, rk, intent, value);
   return html`
     <div class="hm-room-lights">
-      ${room.assumed ? html`<${OnOff} go=${go} on="shared.home_lights_on" off="shared.home_lights_off" />` : html`
+      ${
+        room.assumed
+          ? html`<${OnOff} go=${go} on="shared.home_lights_on" off="shared.home_lights_off" />`
+          : html`
         <button class="hm-power${room.lit ? " on" : ""}" aria-pressed=${room.lit > 0}
           aria-label=${t(room.lit ? "shared.home_lights_off" : "shared.home_lights_on")} onClick=${() => go("toggle")}>
           <${Icon} name="lightbulb" size=${22} />
-        </button>`}
-      ${slider && room.dim !== false
-        ? html`<${Range} label=${litWord(room)} value=${room.level ?? (room.lit ? 100 : 0)} show=${pct} onSet=${(v) => go("level", v)} />`
-        : html`<span class="hm-room-lit">${litWord(room)}</span>`}
+        </button>`
+      }
+      ${
+        slider && room.dim !== false
+          ? html`<${Range} label=${litWord(room)} value=${room.level ?? (room.lit ? 100 : 0)} show=${pct} onSet=${(v) => go("level", v)} />`
+          : html`<span class="hm-room-lit">${litWord(room)}</span>`
+      }
     </div>`;
 }
 
@@ -366,16 +435,22 @@ function Home({ p, w }) {
   const kinds = ALERTS.filter(([a]) => alerts[a]?.length && (a !== "motion" || w.motion));
   return html`
     <div class="hm-home">
-      ${w.summary !== false && (kinds.length > 0 || p.alerts !== false) && html`
+      ${
+        w.summary !== false &&
+        (kinds.length > 0 || p.alerts !== false) &&
+        html`
         <div class="hm-home-head${kinds.length ? "" : " ok"}" data-noswipe>
           <${Icon} name=${kinds.length ? "alert" : "shield"} size=${20} />
           <span class="hm-home-title">${kinds.length ? t("shared.home_needs_a_look") : t("shared.home_all_good")}</span>
           ${kinds.length > 0 && html`<span class="hm-home-total">${kinds.reduce((n, [a]) => n + alerts[a].length, 0)}</span>`}
-          ${kinds.map(([a, icon, title]) => html`
+          ${kinds.map(
+            ([a, icon, title]) => html`
             <button key=${a} class="hm-badge" onClick=${() => openSheet(AlertSheet, { p, w, kind: a, keys: alerts[a] })}>
               <${Icon} name=${icon} size=${15} /><span>${alerts[a].length}</span><span class="hm-badge-word">${t(title)}</span>
-            </button>`)}
-        </div>`}
+            </button>`
+          )}
+        </div>`
+      }
       <div class="hm-rooms" data-noswipe>
         ${keys.map((rk) => {
           const room = rooms[rk];
@@ -448,11 +523,14 @@ function Lights({ p, w }) {
   return html`
     <div class="hm-list">
       <${ListHead} icon="lightbulb" title=${w.name || t("shared.home_g_light")} sub=${lit.length ? t("shared.home_n_lit", { n: lit.length }) : t("shared.home_lights_are_off")}>
-        ${keys.some((k) => p.thing(k)?.assumed) ? html`
+        ${
+          keys.some((k) => p.thing(k)?.assumed)
+            ? html`
           <${Button} round icon="lightbulb" text=${t("shared.home_lights_on")} onClick=${() => all("on")} />
           <${Button} round icon="moon" text=${t("shared.home_lights_off")} onClick=${() => all("off")} />`
-        : html`<${Button} round icon="power" text=${t(lit.length ? "shared.home_lights_off" : "shared.home_lights_on")} on=${lit.length > 0}
-          onClick=${() => (lit.length ? lit : keys).forEach((k) => go(lit.length ? "off" : "on", k))} />`}
+            : html`<${Button} round icon="power" text=${t(lit.length ? "shared.home_lights_off" : "shared.home_lights_on")} on=${lit.length > 0}
+          onClick=${() => (lit.length ? lit : keys).forEach((k) => go(lit.length ? "off" : "on", k))} />`
+        }
       <//>
       <div class="hm-list-rows" data-noswipe>${keys.map((k) => html`<${LightRow} key=${k} p=${p} w=${w} k=${k} />`)}</div>
     </div>`;
@@ -469,9 +547,11 @@ function LightRow({ p, w, k }) {
       <button class="hm-line-toggle" aria-pressed=${Boolean(th.on)} aria-label=${th.name} ...${hold}>
         <${Icon} name=${th.icon} size=${20} />
       </button>
-      ${th.level
-        ? html`<${Range} compact label=${th.name} value=${th.on ? th.level.value : 0} show=${pct} onSet=${(v) => go("level", k, v)} />`
-        : html`<span class="hm-line-name" data-fit="0.8">${th.name}<small>${th.text}</small></span>`}
+      ${
+        th.level
+          ? html`<${Range} compact label=${th.name} value=${th.on ? th.level.value : 0} show=${pct} onSet=${(v) => go("level", k, v)} />`
+          : html`<span class="hm-line-name" data-fit="0.8">${th.name}<small>${th.text}</small></span>`
+      }
     </div>`;
 }
 
@@ -563,8 +643,13 @@ function Remote({ p, w }) {
   return html`
     <div class="hm-remote">
       <div class="hm-remote-head">
-        ${th.power && (th.assumed ? html`<${OnOff} go=${go} />` : html`<button class="hm-power${th.on ? " on" : ""}" aria-pressed=${Boolean(th.on)} aria-label=${t(th.on ? "shared.home_turn_off" : "shared.home_turn_on")}
-          onClick=${() => go("toggle")}><${Icon} name="power" size=${22} /></button>`)}
+        ${
+          th.power &&
+          (th.assumed
+            ? html`<${OnOff} go=${go} />`
+            : html`<button class="hm-power${th.on ? " on" : ""}" aria-pressed=${Boolean(th.on)} aria-label=${t(th.on ? "shared.home_turn_off" : "shared.home_turn_on")}
+          onClick=${() => go("toggle")}><${Icon} name="power" size=${22} /></button>`)
+        }
         <span class="hm-remote-name"><span data-fit="0.8">${w.name || th.name}</span><span class="hm-state" data-fit="0.8">${th.text}</span></span>
         <button class="hm-round" aria-label=${t("shared.home_all_controls")} onClick=${() => openSheet(Sheet, { p, w, key })}><${Icon} name="grid" size=${20} /></button>
       </div>
@@ -575,26 +660,37 @@ function Remote({ p, w }) {
           ${round("volume_down", "minus", t("shared.home_quieter"))}
         </div>
         <div class="hm-remote-mid">
-          ${m.mute !== false && html`<button class="hm-round${m.muted ? " on" : ""}" aria-pressed=${Boolean(m.muted)} aria-label=${t("shared.home_mute")}
-            onClick=${() => go("mute")}><${Icon} name=${m.muted ? "volume-off" : "volume"} size=${22} /></button>`}
+          ${
+            m.mute !== false &&
+            html`<button class="hm-round${m.muted ? " on" : ""}" aria-pressed=${Boolean(m.muted)} aria-label=${t("shared.home_mute")}
+            onClick=${() => go("mute")}><${Icon} name=${m.muted ? "volume-off" : "volume"} size=${22} /></button>`
+          }
           <div class="hm-transport">
             ${m.skip !== false && round("previous", "prev", t("shared.home_previous"))}
             ${round("play_pause", m.playing ? "pause" : "play", t(m.playing ? "shared.home_pause" : "shared.home_play"))}
             ${m.skip !== false && round("next", "next", t("shared.home_next"))}
           </div>
         </div>
-        ${m.tv && html`
+        ${
+          m.tv &&
+          html`
           <div class="hm-rocker" role="group" aria-label=${t("shared.home_channel")}>
             ${round("channel_up", "chevron-up", t("shared.home_channel_up"))}
             <span class="hm-rocker-label">${t("shared.home_ch")}</span>
             ${round("channel_down", "chevron-down", t("shared.home_channel_down"))}
-          </div>`}
+          </div>`
+        }
       </div>
-      ${sources?.options.length > 0 && html`
+      ${
+        sources?.options.length > 0 &&
+        html`
         <div class="hm-inputs">
-          ${sources.options.map((o) => html`<button key=${o.value} class="hm-btn${o.value === sources.current ? " on" : ""}"
-            aria-pressed=${o.value === sources.current} onClick=${() => go("source", o.value)}>${o.label ?? o.value}</button>`)}
-        </div>`}
+          ${sources.options.map(
+            (o) => html`<button key=${o.value} class="hm-btn${o.value === sources.current ? " on" : ""}"
+            aria-pressed=${o.value === sources.current} onClick=${() => go("source", o.value)}>${o.label ?? o.value}</button>`
+          )}
+        </div>`
+      }
     </div>`;
 }
 
@@ -610,8 +706,10 @@ function Alarm({ p, w }) {
         <span><span class="hm-alarm-name" data-fit="0.8">${w.name || th.name}</span><span class="hm-alarm-word" data-fit="0.8">${th.text}</span></span>
       </button>
       <div class="hm-alarm-modes">
-        ${(th.commands ?? []).map(([intent, icon, text, on]) => html`<${Button} key=${intent} icon=${icon} text=${text} on=${on}
-          onClick=${() => live(p, w)(intent, key)} />`)}
+        ${(th.commands ?? []).map(
+          ([intent, icon, text, on]) => html`<${Button} key=${intent} icon=${icon} text=${text} on=${on}
+          onClick=${() => live(p, w)(intent, key)} />`
+        )}
       </div>
     </div>`;
 }
@@ -619,8 +717,11 @@ function Alarm({ p, w }) {
 function Energy({ p, w }) {
   if (!p.ready()) return offline(p);
   const picked = p.keys(w).length > 0;
-  const keys = picked ? p.keys(w) : p.meters?.() ?? [];
-  const meters = keys.map((k) => [k, p.thing(k)]).filter(([, th]) => typeof th?.watts === "number").sort((a, b) => b[1].watts - a[1].watts);
+  const keys = picked ? p.keys(w) : (p.meters?.() ?? []);
+  const meters = keys
+    .map((k) => [k, p.thing(k)])
+    .filter(([, th]) => typeof th?.watts === "number")
+    .sort((a, b) => b[1].watts - a[1].watts);
   if (!meters.length) return html`<${Empty} icon="bolt" title=${t("shared.home_no_meters")} hint=${t("shared.home_in_the_editor")} />`;
   const top = Math.max(1, meters[0][1].watts);
   const total = meters.reduce((sum, [, th]) => sum + Math.max(0, th.watts), 0);
@@ -631,17 +732,30 @@ function Energy({ p, w }) {
         <span class="hm-list-sub" data-fit="0.8">${w.name || t("shared.home_power_now")}</span>
       </div>
       <div class="hm-energy-list" data-noswipe>
-        ${meters.map(([k, th]) => html`
+        ${meters.map(
+          ([k, th]) => html`
           <button key=${k} class="hm-energy-item" onClick=${() => openSheet(Sheet, { p, w, key: k })}>
             <span class="hm-energy-name" data-fit="0.8">${th.name}</span><span>${fmt(th.watts, 0)} W</span>
             <span class="hm-bar"><span style=${{ transform: `translateX(${(Math.max(0, th.watts) / top) * 100 - 100}%)` }} /></span>
-          </button>`)}
+          </button>`
+        )}
       </div>
     </div>`;
 }
 
-const CARDS = { tile: Tile, room: Room, home: Home, thermostat: Thermostat, lights: Lights, covers: Covers, sensors: Sensors, scenes: Scenes,
-  remote: Remote, alarm: Alarm, energy: Energy };
+const CARDS = {
+  tile: Tile,
+  room: Room,
+  home: Home,
+  thermostat: Thermostat,
+  lights: Lights,
+  covers: Covers,
+  sensors: Sensors,
+  scenes: Scenes,
+  remote: Remote,
+  alarm: Alarm,
+  energy: Energy,
+};
 
 function register(p, types) {
   for (const [card, type] of Object.entries(types)) {

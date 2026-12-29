@@ -48,7 +48,7 @@
   overflow: hidden;
   font-size: clamp(13px, min(22cqh, 12cqw), 28px);
   font-weight: 500;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -140,7 +140,7 @@
 .activity-current > strong > img {
   margin-inline-end: 7px;
   object-fit: contain;
-  vertical-align: -.1em;
+  vertical-align: -0.1em;
 }
 
 .activity-box .goal-dial {

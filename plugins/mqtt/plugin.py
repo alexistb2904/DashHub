@@ -12,9 +12,11 @@ from collections import deque
 
 from aiohttp import web
 
-from dashhub import keyart, logic, tiles
+from dashhub.stream_deck import keyart
+from dashhub.core import logic
+from dashhub.dashboard import tiles
 from dashhub.api import Plugin, action, button, control, field, slider
-from dashhub.mqtt import MqttClient, kind_of
+from dashhub.toolkit.mqtt import MqttClient, kind_of
 
 SLOTS = 16
 MAX_PAYLOAD = 64 * 1024

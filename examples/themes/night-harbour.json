@@ -1,0 +1,9 @@
+{
+	"dashhub_theme": 1,
+	"id": "night-harbour",
+	"name": "Night harbour",
+	"accent": "#ffb454",
+	"dark": { "ground": "#0b1420", "tile": "#15212f", "text": "#e6edf3" },
+	"light": { "ground": "#e8edf2", "tile": "#ffffff", "text": "#17212b" },
+	"radius": 10
+}

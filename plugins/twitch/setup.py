@@ -1,6 +1,6 @@
 from html import escape
 
-from dashhub import setup_page as page
+from dashhub.toolkit import setup_page as page
 
 CONSOLE = "https://dev.twitch.tv/console/apps/create"
 SECURITY = "https://www.twitch.tv/settings/security"

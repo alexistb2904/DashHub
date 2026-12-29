@@ -41,9 +41,18 @@
   list-style: none;
 }
 
-.github-feed-tile { padding: 4px 14px; }
-.github-feed .github-head { gap: 8px; }
-.github-feed .github-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.github-feed-tile {
+  padding: 4px 14px;
+}
+.github-feed .github-head {
+  gap: 8px;
+}
+.github-feed .github-head span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .github-head {
   display: flex;
@@ -367,11 +376,21 @@
   width: 100%;
 }
 
-.github-heat rect { fill: var(--raise); }
-.github-heat .github-heat-1 { fill: color-mix(in srgb, var(--accent-hi) 30%, var(--raise)); }
-.github-heat .github-heat-2 { fill: color-mix(in srgb, var(--accent-hi) 55%, var(--raise)); }
-.github-heat .github-heat-3 { fill: color-mix(in srgb, var(--accent-hi) 78%, var(--raise)); }
-.github-heat .github-heat-4 { fill: var(--accent-hi); }
+.github-heat rect {
+  fill: var(--raise);
+}
+.github-heat .github-heat-1 {
+  fill: color-mix(in srgb, var(--accent-hi) 30%, var(--raise));
+}
+.github-heat .github-heat-2 {
+  fill: color-mix(in srgb, var(--accent-hi) 55%, var(--raise));
+}
+.github-heat .github-heat-3 {
+  fill: color-mix(in srgb, var(--accent-hi) 78%, var(--raise));
+}
+.github-heat .github-heat-4 {
+  fill: var(--accent-hi);
+}
 
 .github-activity-year {
   margin: 0;

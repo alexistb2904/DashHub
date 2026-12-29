@@ -132,7 +132,9 @@ div.printers {
 
 .printers-arc {
   stroke: var(--text-2);
-  transition: stroke-dasharray 600ms var(--ease), stroke 300ms var(--ease);
+  transition:
+    stroke-dasharray 600ms var(--ease),
+    stroke 300ms var(--ease);
 }
 
 .printers-error .printers-arc {
@@ -211,7 +213,6 @@ div.printers {
   align-items: center;
   gap: 3px;
 }
-
 
 @container (min-width: 180px) and (min-height: 96px) and ((min-aspect-ratio: 3/2) or (min-width: 300px)) {
   .printers-card {
@@ -335,7 +336,6 @@ div.printers {
     font-weight: 500;
     line-height: 1.1;
   }
-
 }
 
 @container (min-width: 160px) and (max-height: 60px) {
@@ -438,7 +438,9 @@ div.printers {
   background: var(--raise);
   color: var(--text);
   font-size: calc(14px * var(--ts, 1));
-  transition: transform 120ms var(--ease), background 180ms var(--ease);
+  transition:
+    transform 120ms var(--ease),
+    background 180ms var(--ease);
 }
 
 .printers-command:active {

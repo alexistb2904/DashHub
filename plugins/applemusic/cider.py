@@ -4,7 +4,7 @@ from urllib.parse import quote, urlencode
 
 import aiohttp
 
-from dashhub.musicapp import AppError, card
+from dashhub.toolkit.musicapp import AppError, card
 
 SHOWN = 50
 KINDS = {"songs": "track", "library-songs": "track", "albums": "album", "library-albums": "album", "playlists": "playlist",

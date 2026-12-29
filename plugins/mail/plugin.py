@@ -8,7 +8,7 @@ import ssl
 import time
 from functools import lru_cache
 
-from dashhub import keyart
+from dashhub.stream_deck import keyart
 from dashhub.api import Plugin, action, field, preset
 
 # The tests put fake servers here, None is the real one.

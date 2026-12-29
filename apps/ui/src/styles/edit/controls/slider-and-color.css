@@ -1,0 +1,162 @@
+.advanced > summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: fit-content;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.advanced > summary::-webkit-details-marker {
+	display: none;
+}
+
+.advanced > summary:hover {
+	color: var(--text);
+}
+
+.advanced > summary .icon {
+	transition: transform 200ms var(--ease);
+}
+
+.advanced[open] > summary .icon {
+	transform: rotate(180deg);
+}
+
+.advanced > .fields {
+	margin-top: 12px;
+}
+
+.ed-track {
+	position: relative;
+	height: 28px;
+	border-radius: calc(14px * var(--round));
+	background: var(--field);
+	cursor: pointer;
+	touch-action: none;
+}
+
+.track-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	border-radius: calc(14px * var(--round)) 0 0 calc(14px * var(--round));
+	background: color-mix(in oklab, var(--tint) 70%, var(--field));
+}
+
+.track-fill.from-zero {
+	border-radius: 0;
+}
+
+.track-zero {
+	position: absolute;
+	inset: 7px auto;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--text-2);
+	pointer-events: none;
+}
+
+.track-thumb {
+	position: absolute;
+	top: 3px;
+	width: 6px;
+	height: 22px;
+	margin-left: -3px;
+	border-radius: calc(3px * var(--round));
+	background: var(--text);
+	box-shadow: 0 1px 4px rgb(0 0 0 / calc(0.5 * var(--depth)));
+	pointer-events: none;
+}
+
+.ed-track.strip .track-thumb {
+	background: #fff;
+	box-shadow:
+		0 0 0 1.5px rgb(0 0 0 / 0.65),
+		0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.color-pop {
+	position-try-fallbacks:
+		flip-inline,
+		flip-block,
+		flip-block flip-inline;
+}
+
+.select-pop.color-pop input {
+	width: 100%;
+	font-variant-numeric: tabular-nums;
+}
+
+.color-pop:is(:popover-open, .popover-open) {
+	gap: 10px;
+	width: 248px;
+	padding: 10px;
+	overflow: visible;
+}
+
+.color-area {
+	position: relative;
+	height: 150px;
+	border-radius: calc(8px * var(--round));
+	background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue));
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.color-dot {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	margin: -8px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.5),
+		0 1px 4px rgb(0 0 0 / 0.4);
+	pointer-events: none;
+}
+
+.color-none {
+	justify-content: center;
+	width: 100%;
+}
+
+.color-none.on {
+	box-shadow: inset 0 0 0 1.5px var(--text);
+}
+
+.color-none .swatch {
+	width: 16px;
+	height: 16px;
+}
+
+.color-pop .ed-track {
+	height: 16px;
+}
+
+.color-pop .track-thumb {
+	top: -2px;
+	height: 20px;
+}
+
+.ed-right,
+.modal-body,
+.select-list,
+.picklist,
+.icongrid {
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.modal:has(.picklist),
+.modal:has(.icongrid) {
+	height: min(640px, calc(100vh - 64px));
+}
+
+.modal:has(.picklist) > .modal-body,
+.modal:has(.icongrid) > .modal-body {
+	padding-top: 4px;
+	overflow: hidden;
+}

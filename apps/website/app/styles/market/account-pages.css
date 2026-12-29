@@ -1,0 +1,120 @@
+.rows {
+	display: grid;
+	gap: 8px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.rows > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: var(--tile);
+}
+
+.rows .grow {
+	flex: 1 1 240px;
+	min-width: 0;
+}
+
+.rows .grow > a {
+	font-weight: 500;
+	color: var(--on-accent);
+	text-decoration: none;
+}
+
+.rows .grow > a:hover {
+	text-decoration: underline;
+}
+
+.rows .sub {
+	display: block;
+	color: var(--text-2);
+	font-size: 14px;
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+
+.rows form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.rows select,
+.rows input[type="text"] {
+	width: auto;
+	min-height: 40px;
+}
+
+.status {
+	display: inline-flex;
+	align-items: center;
+	min-height: 26px;
+	padding: 0 10px;
+	border-radius: 13px;
+	background: var(--raise);
+	font-size: 13px;
+	color: var(--text-2);
+	white-space: nowrap;
+}
+
+.status.pending {
+	background: color-mix(in oklab, var(--warn) 22%, var(--tile));
+	color: var(--text);
+}
+
+.status.published {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+.subnav {
+	margin: 20px 0 28px;
+}
+
+.section-gap {
+	margin-top: 56px;
+}
+
+.stack {
+	display: grid;
+	gap: 16px;
+}
+
+.danger-zone {
+	padding: 20px;
+	border-radius: 14px;
+	background: color-mix(in oklab, var(--danger) 14%, var(--tile));
+}
+
+.danger-zone h2 {
+	font-size: 18px;
+}
+
+.danger-zone p {
+	margin: 8px 0 14px;
+	color: var(--text-2);
+	font-size: 15px;
+}
+
+.danger-zone form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.danger-zone input {
+	max-width: 280px;
+}
+
+.profile-head {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}

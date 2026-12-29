@@ -7,7 +7,10 @@ const SEND_MS = 250;
 const FIRST = 48;
 const pct = (v) => `${Math.round(v * 100)}%`;
 const lightsOf = () => state.value.wled?.lights ?? {};
-const keysOf = () => Object.keys(lightsOf()).filter((k) => k !== "all").sort((a, b) => lightsOf()[a].name.localeCompare(lightsOf()[b].name));
+const keysOf = () =>
+  Object.keys(lightsOf())
+    .filter((k) => k !== "all")
+    .sort((a, b) => lightsOf()[a].name.localeCompare(lightsOf()[b].name));
 const paint = (colors) => (!colors?.length ? undefined : colors.length === 1 ? colors[0] : `linear-gradient(90deg, ${colors.join(", ")})`);
 const says = (s) => (!s.online ? t("wled.offline") : !s.on ? t("wled.off") : s.source || s.preset || s.effect || t("wled.on"));
 
@@ -80,12 +83,23 @@ function Strip({ s, light, live, onLevel }) {
   return html`
     <div class="wled-strip${s.on ? "" : " off"}" ref=${box} role="slider" tabindex="0" data-noswipe aria-label=${t("wled.set_brightness")}
       aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(level * 100)} aria-valuetext=${s.on ? pct(level) : t("wled.off")}
-      onPointerDown=${(e) => { if (editing.value || !s.online) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = true; setLocal(at(e)); }}
+      onPointerDown=${(e) => {
+        if (editing.value || !s.online) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = true;
+        setLocal(at(e));
+      }}
       onPointerMove=${(e) => drag.current && set(at(e))} onPointerUp=${end}
-      onPointerCancel=${() => { drag.current = false; setLocal(null); }}
+      onPointerCancel=${() => {
+        drag.current = false;
+        setLocal(null);
+      }}
       onKeyDown=${(e) => {
         const step = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 }[e.key];
-        if (step && !editing.value) { e.preventDefault(); set(level + step, true); }
+        if (step && !editing.value) {
+          e.preventDefault();
+          set(level + step, true);
+        }
       }}>
       <span class="wled-lit" style=${{ background: paint(colors ?? s.look) }}></span>
       <span class="wled-dark" style=${{ transform: `scaleX(${s.on || local !== null ? 1 - level : 1})` }}></span>
@@ -100,7 +114,10 @@ function Scene({ p, on, onPress }) {
     </button>`;
 }
 
-const doer = (w, light, segment = "") => (what, params) => !editing.value && run(w, `wled.${what}`, { light, ...(segment ? { segment } : {}), ...params });
+const doer =
+  (w, light, segment = "") =>
+  (what, params) =>
+    !editing.value && run(w, `wled.${what}`, { light, ...(segment ? { segment } : {}), ...params });
 
 // ---- Everything about one light ----
 
@@ -111,22 +128,30 @@ function Colors({ s, go }) {
     if (final) go("color", { color: hex(h, v / 100) });
   };
   return html`
-    ${s.colors && html`
+    ${
+      s.colors &&
+      html`
       <${Swatches} onPick=${(color) => go("color", { color })} />
       <div class="wled-hues" style=${{ "--hue": `hsl(${hue} 100% 50%)` }}>
         <input class="wled-hue" type="range" min="0" max="359" value=${hue} aria-label=${t("wled.hue")}
           onInput=${(e) => pick(Number(e.currentTarget.value), sat)} onChange=${(e) => pick(Number(e.currentTarget.value), sat, true)} />
         <input class="wled-hue pale" type="range" min="0" max="100" value=${sat} aria-label=${t("wled.saturation")}
           onInput=${(e) => pick(hue, Number(e.currentTarget.value))} onChange=${(e) => pick(hue, Number(e.currentTarget.value), true)} />
-      </div>`}
-    ${s.whites && html`<${Range} label=${t("wled.kelvin")} value=${2700} min=${2000} max=${6500} step=${100} show=${(v) => `${v} K`}
-      onSet=${(kelvin) => go("white", { kelvin })} />`}`;
+      </div>`
+    }
+    ${
+      s.whites &&
+      html`<${Range} label=${t("wled.kelvin")} value=${2700} min=${2000} max=${6500} step=${100} show=${(v) => `${v} K`}
+      onSet=${(kelvin) => go("white", { kelvin })} />`
+    }`;
 }
 
 function hex(h, s) {
   const part = (n) => {
     const k = (n + h / 60) % 6;
-    return Math.round((1 - s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, "0");
+    return Math.round((1 - s * Math.max(0, Math.min(k, 4 - k, 1))) * 255)
+      .toString(16)
+      .padStart(2, "0");
   };
   return `#${part(5)}${part(3)}${part(1)}`;
 }
@@ -141,11 +166,13 @@ function Picks({ items, current, onPick }) {
   return html`
     <${TextField} class="wled-find" value=${find} onInput=${setFind} placeholder=${t("wled.search")} label=${t("wled.search")} />
     <div class="wled-picks">
-      ${shown.map((i) => html`
+      ${shown.map(
+        (i) => html`
         <button key=${i.value} class="wled-pick${i.value === current ? " on" : ""}" aria-pressed=${i.value === current} onClick=${() => onPick(i.value)}>
           ${i.look?.length > 0 && !i.look[0].startsWith("c") && html`<span class="wled-bar" style=${{ background: paint(i.look) }}></span>`}
           <span class="wled-name">${i.label}</span>
-        </button>`)}
+        </button>`
+      )}
     </div>
     ${found.length > shown.length && html`<${Button} wide text=${t("wled.show_all", { n: found.length })} onClick=${() => setAll(true)} />`}
     ${!found.length && html`<p class="wled-hint">${t("wled.nothing_found")}</p>`}`;
@@ -157,22 +184,35 @@ function Effects({ s, light, go }) {
   const [tab, setTab] = useState("effects");
   useEffect(() => {
     let alive = true;
-    const list = (what, set) => fetch(`/p/wled/${what}?light=${encodeURIComponent(light)}`).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((x) => alive && set(x));
+    const list = (what, set) =>
+      fetch(`/p/wled/${what}?light=${encodeURIComponent(light)}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => [])
+        .then((x) => alive && set(x));
     list("effects", setEffects).then(() => alive && list("palettes", setPalettes));
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [light]);
   const now = effects?.find((e) => e.value === String(s.fx));
-  const slide = (name, key, usual) => now?.[key] && html`<${Range} label=${now[key] === "!" ? usual : now[key]} value=${Math.round(s[key] * 100)}
+  const slide = (name, key, usual) =>
+    now?.[key] &&
+    html`<${Range} label=${now[key] === "!" ? usual : now[key]} value=${Math.round(s[key] * 100)}
     show=${(v) => `${v}%`} onSet=${(v) => go("tune", { [name]: v })} />`;
   return html`
     ${slide("speed", "speed", t("wled.speed"))}
     ${slide("intensity", "intensity", t("wled.intensity"))}
     <${Choices} title=${now?.label ?? ""} current=${tab} onPick=${setTab}
-      options=${[{ value: "effects", label: t("wled.effects") }, { value: "palettes", label: t("wled.palettes") }]} />
-    ${tab === "effects"
-      ? html`<${Picks} key="e" items=${effects} current=${String(s.fx)} onPick=${(effect) => go("effect", { effect })} />`
-      : html`${now && !now.palette && html`<p class="wled-hint">${t("wled.no_palette_here")}</p>`}
-        <${Picks} key="p" items=${palettes} current=${String(s.pal)} onPick=${(palette) => go("palette", { palette })} />`}`;
+      options=${[
+        { value: "effects", label: t("wled.effects") },
+        { value: "palettes", label: t("wled.palettes") },
+      ]} />
+    ${
+      tab === "effects"
+        ? html`<${Picks} key="e" items=${effects} current=${String(s.fx)} onPick=${(effect) => go("effect", { effect })} />`
+        : html`${now && !now.palette && html`<p class="wled-hint">${t("wled.no_palette_here")}</p>`}
+        <${Picks} key="p" items=${palettes} current=${String(s.pal)} onPick=${(palette) => go("palette", { palette })} />`
+    }`;
 }
 
 function More({ s, go }) {
@@ -196,7 +236,12 @@ function Sheet({ w, light }) {
   const go = doer(w, light, part ? segment : "");
   const whole = doer(w, light);
   const shown = part ? { ...s, ...part, on: s.on && part.on } : s;
-  const tabs = [["presets", "wled.presets"], ["color", "wled.color"], ["effects", "wled.effects"], ["more", "wled.more"]].filter(([k]) => k !== "presets" || scenes.length);
+  const tabs = [
+    ["presets", "wled.presets"],
+    ["color", "wled.color"],
+    ["effects", "wled.effects"],
+    ["more", "wled.more"],
+  ].filter(([k]) => k !== "presets" || scenes.length);
   return html`
     <div class="sheet-body hm-sheet">
       <h2 class="sheet-title">${s.name}</h2>
@@ -207,13 +252,19 @@ function Sheet({ w, light }) {
           <${Button} round icon="power" on=${shown.on} label=${t(shown.on ? "wled.turn_off" : "wled.turn_on")}
             onClick=${() => (part ? whole("segment", { segment, mode: part.on ? "off" : "on" }) : go("power", { mode: s.on ? "off" : "on" }))} />
         </div>
-        ${Object.keys(parts).length > 1 && html`<${Choices} title=${t("wled.segment")} current=${part ? segment : ""} onPick=${setSegment}
-          options=${[{ value: "", label: t("wled.whole_light") }, ...Object.entries(parts).map(([value, p]) => ({ value, label: p.name }))]} />`}
+        ${
+          Object.keys(parts).length > 1 &&
+          html`<${Choices} title=${t("wled.segment")} current=${part ? segment : ""} onPick=${setSegment}
+          options=${[{ value: "", label: t("wled.whole_light") }, ...Object.entries(parts).map(([value, p]) => ({ value, label: p.name }))]} />`
+        }
         <div class="wled-tabs" role="tablist">
           ${tabs.map(([k, label]) => html`<button key=${k} role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t(label)}</button>`)}
         </div>
-        ${tab === "presets" && html`<div class="wled-scenes">
-          ${scenes.map((p) => html`<${Scene} key=${p.id} p=${p} on=${Boolean(s.playing?.[p.id])} onPress=${() => whole("preset", { preset: p.id })} />`)}</div>`}
+        ${
+          tab === "presets" &&
+          html`<div class="wled-scenes">
+          ${scenes.map((p) => html`<${Scene} key=${p.id} p=${p} on=${Boolean(s.playing?.[p.id])} onPress=${() => whole("preset", { preset: p.id })} />`)}</div>`
+        }
         ${tab === "color" && html`<${Colors} s=${s} go=${go} />`}
         ${tab === "effects" && html`<${Effects} s=${shown} light=${light} go=${go} />`}
         ${tab === "more" && html`<${More} s=${s} go=${whole} />`}
@@ -255,8 +306,11 @@ function One({ w }) {
         <${Button} round icon="power" on=${s.on} label=${`${name}, ${t(s.on ? "wled.turn_off" : "wled.turn_on")}`} onClick=${flip} />
       </div>
       <${Strip} s=${s} light=${light} live=${w.live !== false} onLevel=${(percent) => go("set_brightness", { percent })} />
-      ${scenes.length > 0 && html`<div class="wled-scenes">
-        ${scenes.map((p) => html`<${Scene} key=${p.id} p=${p} on=${Boolean(s.playing?.[p.id])} onPress=${() => go("preset", { preset: p.id })} />`)}</div>`}
+      ${
+        scenes.length > 0 &&
+        html`<div class="wled-scenes">
+        ${scenes.map((p) => html`<${Scene} key=${p.id} p=${p} on=${Boolean(s.playing?.[p.id])} onPress=${() => go("preset", { preset: p.id })} />`)}</div>`
+      }
     </div>
     <${Small} on=${s.on} name=${name} says=${says(s)} look=${s.look} onPress=${flip} onHold=${open} />`;
 }

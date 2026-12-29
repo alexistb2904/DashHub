@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_follow import Bulbs, Host, Keyboard, fails, keep_polling, lights, started, until  # noqa: E402
 
@@ -169,14 +171,14 @@ def places():
     ambient.Shared, ambient.Shrunk, ambient.unlocked = kept
     screen = {"left": 100, "top": 0, "width": 1000, "height": 500}
     assert ambient.inside(screen, {"left": 15, "bottom": "20", "right": 9999, "top": "x"}) == {"left": 115, "top": 0, "width": 535, "height": 480} and ambient.inside(screen, {}) == screen
-    film = ambient.Image.new("RGB", (64, 36))
+    film = Image.new("RGB", (64, 36))
     film.paste((200, 0, 0), (0, 5, 64, 31))
-    assert ambient.bars_of(film) == (0, 6) and ambient.bars_of(halves) == (0, 0) and ambient.bars_of(ambient.Image.new("RGB", (64, 36))) is None
+    assert ambient.bars_of(film) == (0, 6) and ambient.bars_of(halves) == (0, 0) and ambient.bars_of(Image.new("RGB", (64, 36))) is None
     assert ambient.bars_of(ambient.test_picture(7)[0]) == (0, 0), "black below only is a picture, not a film"
     ambient.BARS_LAST, sight = 0.05, ambient.Sight()
     assert sight.film(film).getpixel((30, 0)) == (0, 0, 0)
     time.sleep(0.15)
-    assert sight.film(film).getpixel((30, 0)) == (200, 0, 0) == sight.film(ambient.Image.new("RGB", (64, 36), (200, 0, 0))).getpixel((30, 0)) and sight.bars == (0, 0)
+    assert sight.film(film).getpixel((30, 0)) == (200, 0, 0) == sight.film(Image.new("RGB", (64, 36), (200, 0, 0))).getpixel((30, 0)) and sight.bars == (0, 0)
     assert ambient.glide([(0, 0, 0)], [(100, 0, 1)], 0.5) == [(50, 0, 1)]
     assert [ambient.lift(c, 40) for c in (BLACK, (20, 10, 0), (90, 1, 1))] == [(40, 40, 40), (40, 20, 0), (90, 1, 1)] and ambient.lift((2, 0, 0), 0) == (2, 0, 0)
     faded = [(255, 255, 255)]
@@ -492,14 +494,14 @@ async def screen():
     await asyncio.sleep(0.3)
     sent = len(painted())
     for i in range(20):
-        look["picture"] = ambient.Image.new("RGB", (64, 36), (i * 12, 0, 0))
+        look["picture"] = Image.new("RGB", (64, 36), (i * 12, 0, 0))
         await asyncio.sleep(0.05)
     assert 3 <= len(painted()) - sent <= 7, len(painted()) - sent
     plugin.config["screen_rate"] = 25
 
     # With a minimum, a black picture leaves a faint light.
     plugin.config["screen_least"] = 0.2
-    look["picture"] = ambient.Image.new("RGB", (64, 36))
+    look["picture"] = Image.new("RGB", (64, 36))
     await until(lambda: painted()[-1] == [(51, 51, 51)] * 25)
     plugin.config["screen_least"] = 0
 
@@ -507,7 +509,7 @@ async def screen():
     await plugin.set_brightness("strip", 30)
     look["picture"] = ambient.test_picture(1)[0]
     await until(lambda: strip.got[-1][1].get("level") == 0.3)
-    look["picture"] = ambient.Image.new("RGB", (64, 36))
+    look["picture"] = Image.new("RGB", (64, 36))
     await until(lambda: painted()[-1] == [BLACK] * 25)
     await until(lambda: lamps.bulbs["lamp"]["state"]["level"] <= 0.01)
     assert lamps.bulbs["lamp"]["state"]["on"]
@@ -535,7 +537,7 @@ async def screen():
 
     # Given a color by hand in a dark scene, a lamp is not left in the dark.
     await asyncio.sleep(0.3)
-    look["picture"] = ambient.Image.new("RGB", (64, 36))
+    look["picture"] = Image.new("RGB", (64, 36))
     await plugin.follow("all", "screen")
     await until(lambda: lamps.bulbs["lamp"]["state"]["level"] <= 0.01)
     await plugin.color("lamp", "#ff0000")

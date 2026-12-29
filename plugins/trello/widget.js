@@ -32,12 +32,22 @@ function Card({ w, c, group }) {
         onClick=${() => open && run(w, "trello.open_card", { id: c.id })}>
         <span class="trello-name">${c.name}</span>
         <span class="trello-due">${when(c.due, group)}</span>
-        ${(w.where !== false || (w.labels !== false && c.labels?.length)) && html`
+        ${
+          (w.where !== false || (w.labels !== false && c.labels?.length)) &&
+          html`
           <span class="trello-meta">
-            ${w.labels !== false && c.labels?.filter((l) => COLORS.includes(base(l.color))).map((l, i) => html`
-              <i key=${i} class="trello-label" data-c=${base(l.color)} title=${l.name || ""}></i>`)}
+            ${
+              w.labels !== false &&
+              c.labels
+                ?.filter((l) => COLORS.includes(base(l.color)))
+                .map(
+                  (l, i) => html`
+              <i key=${i} class="trello-label" data-c=${base(l.color)} title=${l.name || ""}></i>`
+                )
+            }
             ${w.where !== false && html`<span class="trello-where">${c.board} · ${c.list}</span>`}
-          </span>`}
+          </span>`
+        }
       </button>
     </li>`;
 }
@@ -51,11 +61,13 @@ function Groups({ w }) {
   for (const c of cards) by[groupOf(c.due)].push(c);
   return html`
     <div class="trello-list">
-      ${GROUPS.filter((g) => by[g].length).map((g) => html`
+      ${GROUPS.filter((g) => by[g].length).map(
+        (g) => html`
         <section key=${g} class="trello-group">
           <h3 class=${`trello-head trello-${g}`}>${t(`trello.group_${g}`)}<span>${by[g].length}</span></h3>
           <ul>${by[g].map((c) => html`<${Card} key=${c.id} w=${w} c=${c} group=${g} />`)}</ul>
-        </section>`)}
+        </section>`
+      )}
     </div>`;
 }
 

@@ -8,7 +8,7 @@ from datetime import datetime
 import aiohttp
 from aiohttp import web
 
-from dashhub import keyart, shots, virtualcam
+from dashhub.toolkit import shots, studio, virtualcam
 from dashhub.api import Plugin, action, button, control, field, preset, slider
 
 MODES = [["toggle", "streamlabs.toggle"], ["start", "streamlabs.start"], ["stop", "streamlabs.stop"]]
@@ -40,11 +40,6 @@ SAMPLES = {
 GONE = (RuntimeError, ConnectionError, asyncio.TimeoutError)
 
 
-def span(seconds):
-    s = int(max(0, seconds))
-    return f"{s // 3600}:{s % 3600 // 60:02}:{s % 60:02}" if s >= 3600 else f"{s // 60:02}:{s % 60:02}"
-
-
 def began(text):
     try:
         return datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
@@ -57,10 +52,6 @@ def whole(value):
         return int(float(value))
     except (TypeError, ValueError):
         return 0
-
-
-class AuthFailed(Exception):
-    pass
 
 
 class Streamlabs(Plugin):
@@ -128,7 +119,7 @@ class Streamlabs(Plugin):
         self.live = {"scene": "", "previous": "", "scenes": [], "streaming": None, "recording": None, "replay": None, "studio": None,
                      "reconnecting": None, "muted": {}, "volume": {}, "inputs": [], "visible": {}, "collection": "", "virtualcam": None, "camera": ""}
         self._offline("connecting")
-        self.task = asyncio.create_task(self._keep())
+        self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
         self.listener = asyncio.create_task(self._listen())
 
     async def stop(self):
@@ -139,7 +130,7 @@ class Streamlabs(Plugin):
 
     async def configure(self):
         await self.stop()
-        self.task = asyncio.create_task(self._keep())
+        self.task = asyncio.create_task(studio.stay_connected(self.id, self._session, self._offline))
         self.listener = asyncio.create_task(self._listen())
 
     def status(self):
@@ -151,48 +142,7 @@ class Streamlabs(Plugin):
         }.get(self.problem, self.problem)
 
     def stream_deck(self, w, wide, high):
-        state, kind, keys = self.host.state, str(w.get("type")).partition(".")[2], wide * high
-        s = state.get(self.id) or {}
-        if kind == "events":
-            feed = (state.get(f"{self.id}_feed") or [])[::-1][:keys]
-            return {"faces": [{"t": "words", "text": e.get("title") or "", "icon": e.get("icon")} for e in feed]} if feed else keyart.away("list")
-        if not s.get("connected"):
-            return keyart.away({"status": "pulse", "mixer": "sliders"}.get(kind, "video"))
-        if kind == "scenes":
-            scenes, now = s.get("scenes") or [], s.get("scene")
-            if not scenes:
-                return keyart.away("video")
-            if keys == 1:
-                after = scenes[(scenes.index(now) + 1) % len(scenes)] if now in scenes else scenes[0]
-                return {"faces": [{"t": "words", "text": now or "", "icon": "broadcast" if s.get("streaming") else "video",
-                                   "do": [{"do": f"{self.id}.scene", "scene": after}]}]}
-            return {"faces": [{"t": "words", "text": n, "fill": "on" if n == now else None,
-                               "do": None if n == now else [{"do": f"{self.id}.scene", "scene": n}]} for n in scenes], "more": True}
-        if kind == "mixer":
-            volume, muted = s.get("volume") or {}, s.get("muted") or {}
-            picked = [n for n in ((x.get("value") if isinstance(x, dict) else x) for x in w.get("inputs") or []) if n in volume]
-            names = picked or [n for n in s.get("mixer") or [] if n in volume]
-            return {"faces": [{"t": "ring", "ratio": keyart.part(keyart.number(volume[n])), "icon": "volume-off" if muted.get(n) else "volume", "foot": n,
-                               "off": bool(muted.get(n)), "do": [{"do": f"{self.id}.mute", "input": n}],
-                               "slide": {"at": keyart.part(keyart.number(volume[n])), "do": {"do": f"{self.id}.set_volume", "input": n}, "key": "level", "most": 100}}
-                              for n in names], "more": True} if names else keyart.away("sliders")
-        if kind != "status":
-            return None
-        st, clock = state.get(f"{self.id}_stats") or {}, state.get(f"{self.id}_time") or {}
-
-        def out(on, icon, spent, alert=False):
-            return keyart.big(spent or "00:00", icon=icon, fill=keyart.ALERT if alert else "on") if on else {"t": "icon", "icon": icon, "off": True}
-
-        stream = out(s.get("streaming"), "broadcast", clock.get("stream"), s.get("reconnecting") or st.get("dropping_now"))
-        record = out(s.get("recording"), "pause" if s.get("paused") else "record", clock.get("record"))
-        stats = [keyart.big(keyart.fmt(keyart.number(st[key]), how), icon=icon, foot=self.t(unit, n="").strip() if unit else "", fill=keyart.ALERT if st.get(alert) else None)
-                 for key, icon, how, unit, alert in (("dropped_pct", "pulse", "percent", "", "dropping_now"), ("bitrate", "upload", "full", "shared.studio_kbps", ""),
-                                                     ("cpu", "cpu", "percent", "", ""), ("fps", "film", None, "shared.studio_fps", ""),
-                                                     ("disk", "disk", "full", "shared.studio_gb", "low_disk"), ("memory", "memory", "full", "shared.studio_mb", ""))
-                 if key in st]
-        if keys == 1:
-            return {"faces": [stream if s.get("streaming") or not s.get("recording") else record]}
-        return {"faces": [stream, record, *stats][:keys]}
+        return studio.stream_deck(self, w, wide, high)
 
     def routes(self):
         def typed(*kinds):
@@ -238,29 +188,9 @@ class Streamlabs(Plugin):
         host = str(self.config.get("host") or "127.0.0.1").strip()
         return f"ws://{'[' + host + ']' if ':' in host else host}:{int(self.config.get('port') or 59650)}/api/websocket"
 
-    async def _keep(self):
-        wait = 2
-        while True:
-            try:
-                await self._session()
-                self._offline("off")
-                wait = 1
-            except AuthFailed:
-                self._offline("auth")
-                wait = 60
-            except (aiohttp.ClientError, OSError, asyncio.TimeoutError, ConnectionError):
-                self._offline("off")
-            except asyncio.CancelledError:
-                raise
-            except Exception as e:
-                print(f"streamlabs: {e!r}", flush=True)
-                self._offline(str(e) or type(e).__name__)
-            await asyncio.sleep(wait)
-            wait = min(wait * 2, 30)
-
     async def _session(self):
         if not self.config.get("token"):
-            raise AuthFailed()
+            raise studio.AuthFailed()
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, connect=5)) as session, \
                 session.ws_connect(self._url(), heartbeat=20) as ws:
             self.ws = ws
@@ -268,9 +198,9 @@ class Streamlabs(Plugin):
             try:
                 try:
                     if not await self.call("auth", "TcpServerService", str(self.config.get("token") or "")):
-                        raise AuthFailed()
+                        raise studio.AuthFailed()
                 except RuntimeError as e:
-                    raise AuthFailed() from e
+                    raise studio.AuthFailed() from e
                 for resource, event in EVENTS:
                     try:
                         await self.call(event, resource)
@@ -515,7 +445,7 @@ class Streamlabs(Plugin):
     def _tick(self):
         now, ready = time.time(), self.problem == "ready"
         if not ready or self._uses("streamlabs.status", "streamlabs_time"):
-            self.publish({key: span(now - at if at else 0) if ready else "" for key, at in self.since.items()}, part="time")
+            self.publish({key: studio.span(now - at if at else 0) if ready else "" for key, at in self.since.items()}, part="time")
         if not ready or self._uses("streamlabs.status", "streamlabs_stats"):
             self.publish(self.stats, part="stats")
 
@@ -542,7 +472,7 @@ class Streamlabs(Plugin):
             try:
                 await self._socket(token)
                 wait = 1
-            except AuthFailed:
+            except studio.AuthFailed:
                 self._feed("auth")
                 wait = 60
             except asyncio.CancelledError:
@@ -573,7 +503,7 @@ class Streamlabs(Plugin):
                     if msg.data == "2":
                         await ws.send_str("3")
                     elif msg.data.startswith("44"):
-                        raise AuthFailed()
+                        raise studio.AuthFailed()
                     elif msg.data.startswith("40"):
                         self._feed("ready")
                     elif msg.data.startswith("42"):

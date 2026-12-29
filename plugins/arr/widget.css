@@ -602,7 +602,7 @@
   .arr-cards {
     --ph: calc(100cqh - 16px);
     grid-template-columns: repeat(auto-fill, max(72px, calc(var(--ph) * 2 / 3)));
-  justify-content: space-between;
+    justify-content: space-between;
     gap: 8px;
   }
 
