@@ -14,6 +14,7 @@ import "../core/fit";
 import "../widgets/charts";
 import "../widgets/pc";
 import "../widgets/core";
+import "../widgets/CustomHtml";
 import "../widgets/Gallery";
 import "../widgets/Mixer";
 import "../widgets/OpenWindows";

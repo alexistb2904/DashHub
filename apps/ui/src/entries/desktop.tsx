@@ -4,6 +4,7 @@ import "../styles/deck.css";
 import "../styles/desktop.css";
 import "../core/fit";
 import "../widgets/core";
+import "../widgets/CustomHtml";
 import "../widgets/Gallery";
 import "../widgets/Mixer";
 import "../widgets/OpenWindows";

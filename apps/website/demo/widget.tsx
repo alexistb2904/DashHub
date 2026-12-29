@@ -7,6 +7,7 @@ import { render } from "preact";
 import "../../ui/src/styles/deck.css";
 import "../../ui/src/core/fit";
 import "../../ui/src/widgets/core";
+import "../../ui/src/widgets/CustomHtml";
 import "../../ui/src/widgets/Gallery";
 import "../../ui/src/widgets/Mixer";
 import "../../ui/src/widgets/Video";

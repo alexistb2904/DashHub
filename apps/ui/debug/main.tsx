@@ -3,6 +3,7 @@ import { render } from "preact";
 import "../src/styles/deck.css";
 import "../src/core/fit";
 import "../src/widgets/core";
+import "../src/widgets/CustomHtml";
 import "../src/widgets/Gallery";
 import "../src/widgets/Mixer";
 import "../src/widgets/OpenWindows";

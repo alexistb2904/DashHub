@@ -11,6 +11,8 @@ import { connect, editing, loadPlugins } from "../core/store";
 import { Setup } from "../setup/Setup";
 import "../widgets/charts";
 import "../widgets/pc";
+import "../widgets/core";
+import "../widgets/CustomHtml";
 import "../widgets/Gallery";
 import "../widgets/Mixer";
 import "../widgets/OpenWindows";
