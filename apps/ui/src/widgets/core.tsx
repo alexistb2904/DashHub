@@ -1574,7 +1574,7 @@ function CustomHtml({ w }: WidgetProps) {
 		const later = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(later);
 	}, [tint, look, mode, drawn]);
-	// The accent glides to its new colour (deck.css), so the colours read when it starts are still the old ones.
+	// The accent glides to its new colour (styles/deck/tokens.css), so the colours read when it starts are still the old ones.
 	useEffect(() => {
 		const settled = (e: TransitionEvent) => e.propertyName === "--accent-raw" && paint();
 		document.addEventListener("transitionend", settled);

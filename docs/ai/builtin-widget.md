@@ -12,7 +12,7 @@ Use `docs/ai/custom-html-widget.md` when a user only wants a one-off tile (type 
 | `apps/ui/src/entries/hub.tsx` and `apps/ui/src/entries/edit.tsx`                                                         | `import "../widgets/<Name>"` (MUST: both, only for a new file)                                                                                                 |
 | `apps/ui/src/core/registry.ts` `CORE_WIDGETS`                                                        | `WidgetMeta` entry: `type, label, icon, w, h, fields, keywords?` (order = Library order)                                                                      |
 | `apps/ui/src/i18n/<lang>/hub.json`, all 16 langs (`de en es fr id it ja ko nb nl pl pt ru tr uk zh`) | every new key (`hub.*` in `hub.json`, `editor.*` in `editor.json`)                                                                                            |
-| `apps/ui/src/styles/deck.css`                                                                        | widget classes                                                                                                                                                |
+| `apps/ui/src/styles/deck/<name>.css` + its `@import` in `apps/ui/src/styles/deck.css`                | widget classes. The import goes before `navigation-styles.css`: the order is the cascade                                                                                                                                                |
 | `apps/server/dashhub/dashboard/widget_code.py` `CORE`                                                           | the type, else pasting or importing widget code refuses it (`core.widget_code_unknown_type`)                                                                  |
 | `apps/server/dashhub/ai/deck_tools.py` `CORE`                                                                   | `"<type>": (w, h, "field list with value sets")` so AI agents over MCP can build it                                                                           |
 | `HUB_CREATOR.md` section 5 table                                                                 | row: type, default size, main fields                                                                                                                          |
@@ -62,7 +62,7 @@ Helpers in registry.ts: `text(key, label, extra)`, `bool(key, label, default)`, 
 
 ## Styling and theme
 
-- Plain CSS in `apps/ui/src/styles/deck.css`, class prefix per widget (`.graph`, `.graph-now`). Reuse `.value-head` for a title row, `.bars`/`.bar` for bars.
+- Plain CSS in a sheet of its own, `apps/ui/src/styles/deck/<name>.css`, class prefix per widget (`.graph`, `.graph-now`). Reuse `.value-head` for a title row, `.bars`/`.bar` for bars.
 - Theme vars only, NEVER hard-coded colours: `--text`, `--text-2` (muted), `--accent`, `--accent-hi`, `--on-accent`, `--ground`, `--tile`, `--raise`, `--line`, `--icon`, `--r` (radius), `--ease`.
 - Respect `prefers-reduced-motion`. Charts as inline SVG with `role="img"` and an `aria-label` via `t()`.
 

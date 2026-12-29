@@ -1,4 +1,4 @@
-"""The theme of the screens as the keys of a Stream Deck wear it. The rules are those of apps/ui/src/core/theme.ts and deck.css."""
+"""The theme of the screens as the keys of a Stream Deck wear it. The rules are those of apps/ui/src/core/theme.ts and apps/ui/src/styles/deck/."""
 import functools
 import json
 import math

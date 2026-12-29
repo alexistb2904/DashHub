@@ -1177,7 +1177,7 @@ export function applyAccent(color = localStorage.getItem("dashhub.accent") ?? ""
 }
 applyAccent();
 
-// The accent tokens of deck.css, for an engine without relative colours.
+// The accent tokens of styles/deck/tokens.css, for an engine without relative colours.
 function oldAccent() {
 	if (RELATIVE) return;
 	const root = document.documentElement,
