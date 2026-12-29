@@ -14,7 +14,8 @@ from aiohttp import web  # noqa: E402
 
 from dashhub.displays import devices  # noqa: E402
 from dashhub.hosting import permissions  # noqa: E402
-from dashhub.hosting.link_server import LinkHub, clean_catalog  # noqa: E402
+from dashhub.hosting.link_server import LinkHub  # noqa: E402
+from dashhub.hosting.offer_checks import clean_catalog  # noqa: E402
 
 
 def test_relayed_extensions():

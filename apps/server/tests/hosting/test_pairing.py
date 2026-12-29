@@ -11,7 +11,8 @@ sys.path.insert(0, str(SERVER))
 
 from dashhub.hosting import permissions, pki  # noqa: E402
 from dashhub.hosting.link_client import LinkClient, parse_link  # noqa: E402
-from dashhub.hosting.link_server import LinkHub, clean_catalog  # noqa: E402
+from dashhub.hosting.link_server import LinkHub  # noqa: E402
+from dashhub.hosting.offer_checks import clean_catalog  # noqa: E402
 
 
 def test_pki(folder):
