@@ -27,11 +27,6 @@
 @import "./edit/library/drag-and-drop.css";
 @import "./edit/extensions/extension-updates.css";
 @import "./edit/automations/studio.css";
-@import "./edit/automations/flow.css";
-@import "./edit/automations/triggers.css";
-@import "./edit/actions/recorder.css";
-@import "./edit/automations/guide.css";
-@import "./edit/automations/studio-pages.css";
 @import "./edit/extensions/extension-store.css";
 @import "./edit/pages/profiles.css";
 @import "./edit/automations/apis.css";
@@ -39,8 +34,6 @@
 @import "./edit/automations/activity-history.css";
 @import "./edit/settings/whats-new.css";
 @import "./edit/settings/settings.css";
-@import "./edit/settings/connection.css";
-@import "./edit/settings/settings-small-screens.css";
 @import "./edit/fields/sound-manager.css";
 @import "./edit/automations/automation-templates.css";
 @import "./edit/pages/catalogue.css";
@@ -74,9 +67,7 @@
 @import "./edit/extensions/agent-places.css";
 @import "./edit/themes/theme-previews.css";
 @import "./edit/themes/navigation-field.css";
-@import "./edit/themes/theme-menu.css";
-@import "./edit/themes/theme-list.css";
-@import "./edit/themes/theme-editor.css";
+@import "./edit/themes/themes.css";
 @import "./edit/library/widget-store.css";
 @import "./edit/settings/feedback-inbox.css";
 @import "./edit/assistant/ai-guide.css";
