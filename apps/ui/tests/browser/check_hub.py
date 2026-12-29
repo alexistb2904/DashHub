@@ -221,7 +221,7 @@ def check_page_swipe(browser, base):
         "frame": {"type": "html", "html": frame.format("auto")}, "pad": {"type": "html", "html": frame.format("none")},
     }
     widgets = [{**w, "id": f"swipe-{k}", "x": i % 4 * 2, "y": i // 4 * 2, "w": 2, "h": 2} for i, (k, w) in enumerate(kinds.items())]
-    pages = [{"id": f"swipe-{i}", "name": f"Swipe {i}", "icon": "grid", "cols": 8, "rows": 4, "widgets": w} for i, w in enumerate((widgets, []))]
+    pages = [{"id": f"swipe-{i}", "name": f"Swipe {i}", "icon": "grid", "cols": 8, "rows": 4, "widgets": w} for i, w in enumerate((widgets, [], []))]
     turned = "() => document.querySelector('.page[aria-hidden=false]').getAttribute('aria-label') === 'Swipe 1'"
     touch = context.new_cdp_session(page)
 
@@ -251,6 +251,9 @@ def check_page_swipe(browser, base):
             page.wait_for_selector(".tile[data-id='swipe-button']")
             page.evaluate(SWIPE_WIDGETS)
             page.wait_for_selector(".tile[data-id='swipe-wide'] li")
+            page.wait_for_function("() => !document.querySelector('.track.moving')")
+            drawn = page.locator(".track > .page").evaluate_all("pages => pages.map(p => getComputedStyle(p).contentVisibility)")
+            assert drawn == ["visible", "visible", "hidden"], f"only the page beside is ready for the finger: {drawn}"
             for kind in kinds:
                 assert swipe(kind, dx, dy) == (kind not in stay), f"a swipe along {way} from {kind}"
             assert way == "y" or swipe("short", dx, dy, mouse=True) and page.evaluate("window.taps") == 0, "a drag that turns the page does not press the button under it"

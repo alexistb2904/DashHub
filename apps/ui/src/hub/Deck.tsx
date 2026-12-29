@@ -505,7 +505,7 @@ export function Deck() {
 			for (const type of ["pointerdown", "scroll", "keydown"]) bar?.removeEventListener(type, later);
 		};
 	}, [navOpen]);
-	// Only the page on screen is drawn. Its neighbours come back for the time of a swipe or a slide.
+	// Only the page on screen is drawn, and on a touch screen the ones beside it once it is settled. Neighbours come back for the time of a swipe or a slide.
 	const slideMs = SLIDE_MS[d?.transition ?? "normal"] ?? SLIDE_MS.normal;
 	const [near, setNear] = useState<[number, number] | null>(null);
 	const [full, canFull, toggleFull] = useFullscreen();
@@ -758,7 +758,12 @@ export function Deck() {
 					{pages.map((p, i) => {
 						const live = i === index || (near !== null && i >= near[0] && i <= near[1]);
 						return (
-							<section key={p.id} class={`page${live ? "" : " away"}`} aria-label={p.name} aria-hidden={i !== index} inert={i !== index || Boolean(sheet.value)}>
+							<section
+								key={p.id}
+								class={`page${live ? "" : near || Math.abs(i - index) > 1 ? " away" : " away beside"}`}
+								aria-label={p.name}
+								aria-hidden={i !== index}
+								inert={i !== index || Boolean(sheet.value)}>
 								{p.widgets.length ? (
 									<PageGrid page={p} live={live} />
 								) : (

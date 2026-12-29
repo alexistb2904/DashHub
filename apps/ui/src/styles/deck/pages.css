@@ -51,6 +51,18 @@
 	content-visibility: hidden;
 }
 
+/* A finger can move the page at any time. Drawing the neighbours at that moment is seen on a slow screen, such as a Nest Hub. */
+@media (pointer: coarse) {
+	.page.beside,
+	.page:not(.away) {
+		will-change: transform;
+	}
+
+	.page.beside {
+		content-visibility: visible;
+	}
+}
+
 /* Animations never finish on a page that is not drawn: the browser would keep each of them, and ask for frames without end. */
 .page.away *,
 .page.away *::before,
