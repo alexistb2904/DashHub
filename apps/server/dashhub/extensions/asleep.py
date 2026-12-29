@@ -15,6 +15,17 @@ class Asleep(Plugin):
         self.builtin, self.config = plugin.builtin, plugin.config
         self._declared = {kind: {key: (meta, None) for key, (meta, _) in plugin.declared(kind).items()} for kind in ("action", "control")}
 
+    def wake(self, cls):
+        """In place: another extension may hold this object since before it was turned on."""
+        slept = type(self), vars(self)
+        self.__class__, self.__dict__ = cls, {}
+        try:
+            self.__init__(slept[1]["host"], slept[1]["folder"])
+        except BaseException:
+            self.__class__, self.__dict__ = slept
+            raise
+        return self
+
     def declared(self, kind):
         return self._declared[kind]
 

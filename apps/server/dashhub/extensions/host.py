@@ -229,7 +229,8 @@ class Host:
         return f"/ext/{pid}/{file}" + (f"?v={self.swapped[pid]}" if pid in self.swapped else "")
 
     def _add(self, cls, folder):
-        plugin = cls(self, folder)
+        slept = self.plugins.get(cls.id)
+        plugin = slept.wake(cls) if isinstance(slept, Asleep) else cls(self, folder)
         plugin.builtin = folder is None
         plugin.config = {f["key"]: f.get("default") for f in plugin.settings}
         stored = read_json(DATA / "plugins" / f"{cls.id}.json", {})

@@ -879,6 +879,5 @@ class DeckTools:
             if plugin.id.startswith("pc-"):
                 raise ValueError("This is a linked PC, not an extension: unlink it in DashHub instead.")
             await self.host.set_enabled(id, bool(enabled))
-        plugin = self.host.plugins[id]
         on = self.host.enabled(plugin)
         return {"on": on, "status": plugin.status() if on else None}

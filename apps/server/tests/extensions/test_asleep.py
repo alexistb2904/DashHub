@@ -2,6 +2,7 @@
 screens, in the same order, as when every extension stays loaded, before and after it is turned on."""
 import asyncio
 import contextlib
+import functools
 import gc
 import io
 import json
@@ -101,6 +102,33 @@ def test_answers_for_an_extension_that_is_off():
     assert host.plugins["mqtt"].storage is host.plugins["mqtt"].storage
 
 
+async def test_kept_reference():
+    host = made()
+    held = {pid: host.plugins[pid] for pid in sleeping(host)}
+    obs = held["obs"]
+    await host.set_enabled("obs", True)
+    obs.configure = functools.partial(Plugin.configure, obs)  # made() starts no connection to renew
+    await host.set_config("obs", {"host": "10.0.0.9"})
+    assert obs.config["host"] == "10.0.0.9" and all(callable(fn) for _, fn in obs.declared("action").values())
+    for pid, plugin in held.items():
+        assert host.awake(plugin) is plugin is host.plugins[pid] and not isinstance(plugin, Asleep), pid
+
+
+def test_failed_wake():
+    host = made()
+    off = host.plugins["hue"]
+
+    class Broken(Plugin):
+        id = "hue"
+
+        def __init__(self, host, folder):
+            raise OSError("no code")
+
+    with contextlib.suppress(OSError):
+        host._add(Broken, off.folder)
+    assert isinstance(off, Asleep) and off.name and host.awake(off) is off
+
+
 async def test_code_that_no_longer_loads():
     host = made()
     with tempfile.TemporaryDirectory() as folder:
@@ -123,5 +151,7 @@ async def test_code_that_no_longer_loads():
 asyncio.run(test_same())
 test_code_is_gone()
 test_answers_for_an_extension_that_is_off()
+asyncio.run(test_kept_reference())
+test_failed_wake()
 asyncio.run(test_code_that_no_longer_loads())
 print("ok")
