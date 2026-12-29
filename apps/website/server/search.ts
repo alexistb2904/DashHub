@@ -5,12 +5,13 @@ import { stringsIn, t } from "../app/i18n";
 import { type Entry, correct, fold, match, wordsOf } from "../app/search";
 import { plain } from "../app/seo";
 import { cached } from "./cache";
+import { developerPages } from "./seo/developers";
 import { categoryName, listCards } from "./extensions/catalog";
 import { listPacks } from "./profiles/packs";
 import { listShares } from "./shares/share-store";
 
 type Hit = { to: string; title: string; text: string; image?: string | null };
-export type Results = { id: "guides" | "questions" | "extensions" | "profiles" | "themes" | "widgets"; total: number; hits: Hit[] }[];
+export type Results = { id: "guides" | "questions" | "extensions" | "profiles" | "themes" | "widgets" | "developers"; total: number; hits: Hit[] }[];
 
 /* The texts of a guide are in the file named after its address. */
 const guides = (): Entry[] =>
@@ -38,6 +39,8 @@ const extensions = async () =>
 		body: `${e.slug} ${e.tags.join(" ")} ${categoryName(e.category)}`,
 	}));
 
+const developers = (): Entry[] => developerPages.map((page) => ({ to: page.path, title: page.title, text: page.description, body: page.words }));
+
 const group = (id: Results[number]["id"], all: Hit[], most = 8) => ({
 	id,
 	total: all.length,
@@ -60,6 +63,7 @@ async function find(q: string): Promise<Results> {
 		group("widgets", widgets.map(at("/widgets"))),
 		group("themes", themes.map(at("/themes"))),
 		group("profiles", packs.map(at("/profiles"))),
+		group("developers", match(q, developers())),
 	]
 		.filter((g) => g.total)
 		.sort((a, b) => named(b) - named(a));
@@ -70,7 +74,7 @@ export async function searchSite(q: string): Promise<{ used: string; results: Re
 	const results = await find(q);
 	if (results.length) return { used: q, results };
 	const cards = await extensions();
-	const known = new Set([...guides(), ...questions(), ...cards].flatMap((e) => wordsOf(e.title)).concat(cards.flatMap((e) => wordsOf(e.body))));
+	const known = new Set([...guides(), ...questions(), ...developers(), ...cards].flatMap((e) => wordsOf(e.title)).concat(cards.flatMap((e) => wordsOf(e.body))));
 	const used = correct(q, known);
 	return used === wordsOf(q).join(" ") ? { used: q, results } : { used, results: await find(used) };
 }

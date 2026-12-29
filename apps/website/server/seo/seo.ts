@@ -8,6 +8,7 @@ import { db, packs, shares, users } from "../db";
 import { faqMarkdown } from "../search";
 import { KINDS } from "../shares/shares";
 import { env } from "../env";
+import { developerLlms, developerMarkdown, developerPages } from "./developers";
 import guideText from "./guide.md?raw";
 
 export const guide = () => guideText.replaceAll("ORIGIN", env.publicUrl);
@@ -39,7 +40,7 @@ const listShared = () =>
 		.orderBy(desc(shares.downloads))
 		.limit(5000);
 
-const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
+export const text = (body: string, type = "text/plain") => new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
 const STATIC = [
 	"/",
@@ -81,6 +82,7 @@ export async function sitemap() {
 	const body = [
 		...STATIC.map(each),
 		...CATEGORIES.map((c) => each(`/extensions?category=${c.id}`)),
+		...["/developers", ...developerPages.map((page) => page.path)].map((path) => url(path)),
 		...items.map((e) => url(`/extensions/${e.slug}`, e.releasedAt ?? e.publishedAt)),
 		...shared.map((p) => url(`/profiles/${p.slug}`, p.updatedAt ?? p.createdAt)),
 		...community.map((s) => url(`${KINDS[s.kind].path}/${s.slug}`, s.updatedAt)),
@@ -167,6 +169,7 @@ export async function llms(full: boolean, type = "text/plain") {
 		`- [AI assistants (MCP)](${o}/docs/mcp): turn on DashHub's MCP server so an AI app on the PC can read, use and build the deck`,
 		`- [Publishing guide](${o}/publishing): how to write and publish an extension (dashhub.json, git tags, review)`,
 		`- [Share a profile](${o}/profiles/submit): list the profiles you exported, from a public repository`,
+		`- [Developer documentation](${o}/developers/llms.txt): write an extension, the reference of the plugin API, the architecture and the pages to give to an AI, in English. Everything in one file: ${o}/developers/llms-full.txt`,
 		`- [Source code](https://github.com/alexistb2904/DashHub): the app, the plugin API and its documentation`,
 		`- [Extensions API](${o}/api/v1/extensions): JSON list of published extensions`,
 		`- [Themes and widgets API](${o}/api/v1/shares?kind=theme): JSON list of shared themes, or widgets with kind=widget`,
@@ -289,7 +292,11 @@ export async function markdownFor(request: Request) {
 					? await llms(false, "text/markdown")
 					: ["/docs", "/publishing"].includes(pathname)
 						? text(guide(), "text/markdown")
-						: null;
+						: pathname === "/developers"
+							? text(developerLlms(), "text/markdown")
+							: pathname.startsWith("/developers/")
+								? text(developerMarkdown(pathname)!, "text/markdown")
+								: null;
 	res?.headers.set("vary", "Accept");
 	return res;
 }

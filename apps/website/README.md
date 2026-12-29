@@ -26,6 +26,7 @@ It's a React Router app rendered on the server, with PostgreSQL through Drizzle.
 | `server` | Everything that runs on the server only. What every subject uses is at the root (`auth.ts`, `search.ts`, `listing.ts`, `comments.ts`, `api.ts`, `cache.ts`, `env.ts`), the rest by subject: `admin`, `announcements`, `downloads`, `extensions`, `feedback`, `pictures`, `profiles`, `releases`, `repositories`, `seo`, `shares`. `server/db` holds the tables |
 | `drizzle` | The database migrations, made by `pnpm db:generate` |
 | `demo` | The real Hub and editor on made-up data, built by `apps/ui` and shown on the landing page |
+| `scripts` | `demo.mjs` builds the demo, `developer-docs.ts` turns the developer folders of `docs/` into the pages at `/developers` during the build |
 | `tests` | The tests |
 
 The tests run on Node without a build step, so a module they reach needs the `.ts` ending on its imports and imports nothing but types from a `.tsx` file.
@@ -118,7 +119,7 @@ Other scripts: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm db:generate` (
 
 ## For search engines and AI assistants
 
-The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the private pages), `llms.txt`, `llms-full.txt`, and a Markdown copy of each extension page at `/extensions/<name>/readme.md`. Pages carry canonical links, Open Graph tags and JSON-LD.
+The site serves `sitemap.xml`, `robots.txt` (AI crawlers allowed outside the private pages), `llms.txt`, `llms-full.txt`, and a Markdown copy of each extension page at `/extensions/<name>/readme.md`. The developer documentation adds its own: `/developers/llms.txt`, `/developers/llms-full.txt`, and each page with `.md` at the end. Pages carry canonical links, Open Graph tags and JSON-LD.
 
 ### App feedback replies
 
