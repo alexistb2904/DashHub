@@ -28,45 +28,45 @@ class Example(Plugin):
 ```
 
 Regions are normalized (x, y, width, height) relative to a physical display
-(index starts at 1). Results have \`value\` and \`confidence\`. Raw pixels stay in
+(index starts at 1). Results have `value` and `confidence`. Raw pixels stay in
 the capture worker. At most eight regions per read; the requested rate is a cap
 per extension, up to 20 Hz. Use small regions and a low rate for slow-changing state.
 
 **Vision without the OCR pack:**
 
-- \`color\`: \`rgb\`, optional per-channel \`tolerance\` (default 20) and
-  \`threshold\` (default 0.85). Confidence is the matching pixel fraction,
+- `color`: `rgb`, optional per-channel `tolerance` (default 20) and
+  `threshold` (default 0.85). Confidence is the matching pixel fraction,
   **not** the average color. Value is whether that fraction meets the threshold.
-- \`gauge\`: \`rgb\`, \`tolerance\`, \`coverage\` (default 0.5), and \`direction\`:
-  \`left-to-right\` (default), \`right-to-left\`, \`top-to-bottom\` or \`bottom-to-top\`.
+- `gauge`: `rgb`, `tolerance`, `coverage` (default 0.5), and `direction`:
+  `left-to-right` (default), `right-to-left`, `top-to-bottom` or `bottom-to-top`.
   Value is the fill percentage from the chosen edge: each successive line must
   have enough pixels matching the fill color. A thin border at the start (at
   most three pixels) is tolerated; a distant patch does not count as fill. Confidence is the matching fraction over the whole region.
-- \`sample\`: approximate dominant RGB (a bounded color sampling), its fraction,
-  and exact center RGB in \`center\`. The local Settings → Vision probe can build
+- `sample`: approximate dominant RGB (a bounded color sampling), its fraction,
+  and exact center RGB in `center`. The local Settings → Vision probe can build
   a region spec without returning a screenshot.
-- \`template\`: grayscale similarity against an extension-relative image.
+- `template`: grayscale similarity against an extension-relative image.
   Use a reference at the displayed pixel scale and a tight search area (up to
   16,384 candidate positions). It detects known appearances, not arbitrary objects,
   and is not invariant to theme, scale or rotation.
-- Boolean \`color\` and \`template\` can set \`hold_ms\` and \`exit_threshold\` (at
+- Boolean `color` and `template` can set `hold_ms` and `exit_threshold` (at
   most the entry threshold) to debounce an alert over successive samples.
-  \`watch(..., changes_only=True, value_only=True)\` ignores confidence-only changes.
+  `watch(..., changes_only=True, value_only=True)` ignores confidence-only changes.
 
-**Vision with the optional official OCR pack:** \`ocr\` (text, optionally
-\`detect=True\`) and \`digits\` (strict ASCII integer) use the local OCR executable.
+**Vision with the optional official OCR pack:** `ocr` (text, optionally
+`detect=True`) and `digits` (strict ASCII integer) use the local OCR executable.
 OCR confidence is a model score, not a calibrated probability. Rejected OCR
-readings return \`None\`. Use small, tightly cropped text regions before enabling
+readings return `None`. Use small, tightly cropped text regions before enabling
 text detection. The other Vision modes work without the pack or Internet.
 
 The extension still declares opt-in and requests the local capture setting.
-Neither \`read()\` nor \`prepare_ocr()\` can start a download. If the pack is
-missing, incompatible or damaged, they raise \`OCRPackRequired\`, a
-\`RuntimeError\` with code \`ocr_pack_required\`. Tell the owner to open
+Neither `read()` nor `prepare_ocr()` can start a download. If the pack is
+missing, incompatible or damaged, they raise `OCRPackRequired`, a
+`RuntimeError` with code `ocr_pack_required`. Tell the owner to open
 **Settings → Vision** to check size and install the matching official pack;
 other extension functionality can remain available. Once installed, the pack
 is shared by extensions and runs offline. Both workers stop independently after
-12 idle seconds. Cancel a consuming \`watch()\` task in your extension's \`stop()\`.
+12 idle seconds. Cancel a consuming `watch()` task in your extension's `stop()`.
 
 **Platform status:** actual capture uses MSS on Windows (GDI), macOS (Quartz,
 with Screen Recording permission), and Linux X11. Wayland is rejected before
@@ -95,7 +95,7 @@ and save its rectangle. Required slots must be configured before reading starts.
 Call read_calibrated() without an aspect override in production; DashHub picks
 the matching profile for the current display. Catch VisionCalibrationRequired
 (from dashhub.vision_profiles) to show a setup hint. A missing OCR pack is
-reported independently. See the [complete HUD example](https://github.com/alexistb2904/DashHub/tree/main/examples/vision-hud).
+reported independently. See the [complete HUD example](https://github.com/alexistb2904/DashHub/tree/main/examples/extensions/vision_hud).
 
 Coordinates are fractions of the display, not pixel counts. A 16:9 profile is
 reused across 16:9 resolutions, including nominal 16:9 1366×768. If the HUD

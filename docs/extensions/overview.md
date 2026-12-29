@@ -34,11 +34,13 @@ DashHub loads plugins from two places:
 
 The data folder is `%APPDATA%\com.dashhub.desktop` on Windows, `~/.local/share/com.dashhub.desktop` on Linux and `~/Library/Application Support/com.dashhub.desktop` on macOS. When you run the server from source, it is `data/` at the root of the repository, unless `DASHHUB_DATA` points elsewhere.
 
+A folder in `extensions/` holds one plugin, whose id is the name of the folder. A built-in folder can hold several: `plugins/game_launcher/` has the game library and one plugin per launcher.
+
 If both places hold a folder with the same name, the one in `plugins/` wins. Restart DashHub (tray icon → Restart the server) after you add or change a plugin's Python code. Changes to `widget.js` and `widget.css` only need a page reload.
 
 ## Platform-specific plugins
 
-If importing `plugin.py` raises `ImportError`, DashHub skips the plugin and writes `Extension <name> is not available on this system` to the log. Import platform-only modules at the top of the file, and the plugin quietly stays away on other systems:
+If importing `plugin.py` raises an error, DashHub skips the plugin, writes `Extension <folder> failed to load:` with the traceback to the log, and goes on with the others. Import platform-only modules at the top of the file, and the plugin stays away on other systems:
 
 ```python
 import sys

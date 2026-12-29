@@ -6,7 +6,7 @@ order: 90
 
 # Translations
 
-DashHub is in English and French. English is the default; the user can pick French, or follow the system language, in the settings. Plugin code holds no text, only keys. Each language has a `locales/<language>.json` file that maps every key to its text:
+DashHub is in 16 languages: `de en es fr id it ja ko nb nl pl pt ru tr uk zh`. It follows the language of the system, or the one picked in the settings. Plugin code holds no text, only keys. Each language has a `locales/<language>.json` file that maps every key to its text:
 
 ```json
 // locales/en.json
@@ -33,4 +33,4 @@ DashHub is in English and French. English is the default; the user can pick Fren
 
 `python apps/server/tests/i18n/test_i18n.py` checks every plugin in `plugins/`: each language has the same keys as English (plugins shipped with DashHub are fully translated), every `t("…")` points to an existing key, and no key is unused. Run it before you open a pull request.
 
-To add a language to the whole of DashHub, declare it in `LANGUAGES` (`apps/server/dashhub/core/i18n.py`), then add `apps/server/dashhub/locales/<language>.json`, a `apps/ui/src/i18n/<language>/` folder (one file per area, as in `en/`) and a `locales/<language>.json` for every plugin.
+To add a language to the whole of DashHub, declare it in `LANGUAGES` (`apps/server/dashhub/core/i18n.py`), then add `apps/server/dashhub/locales/<language>.json`, an `apps/ui/src/i18n/<language>/` folder (one file per area, as in `en/`) and a `locales/<language>.json` for every plugin.

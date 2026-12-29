@@ -8,7 +8,7 @@ order: 20
 
 ## Start from the template
 
-[`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template/) is a working plugin that uses every feature: settings, polling, actions, a lit on/off button, a slider, ready-made buttons, an HTTP route, a custom widget and two languages. Copy it and rename it:
+[`plugins/_template/`](https://github.com/alexistb2904/DashHub/tree/main/plugins/_template/) is a working plugin that uses every feature: settings, polling, actions, a lit on/off button, a slider, ready-made buttons, an HTTP route, a custom widget and the 16 languages of DashHub. Copy it and rename it:
 
 ```sh
 cp -r plugins/_template plugins/my_plugin
@@ -17,6 +17,8 @@ cp -r plugins/_template plugins/my_plugin
 Then replace `template` with your plugin id everywhere: the `id` in `plugin.py`, the widget type, the action paths, the keys in `locales/*.json`, and the class names in `widget.js` and `widget.css`. Keep the folder name, the id and the key prefix identical.
 
 DashHub skips folders whose name starts with `_` or `.`, which is why the template itself never appears in the app.
+
+The template shows everything at once. For something smaller, the [examples](https://github.com/alexistb2904/DashHub/blob/main/examples/README.md) have one short extension per subject: an action and a value, a widget, a web service, a music player.
 
 ## A first plugin
 

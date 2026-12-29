@@ -6,7 +6,9 @@ order: 150
 
 # Design note, extensions across machines
 
-Branch `feat/dashboard-server`. Paths are relative to the repo root. Nothing here was run, it is read from the code.
+> **This is a design note, kept for its reasons.** The design has shipped. The attribute it calls `runs` is `scope` in the code, and file names and line numbers are those of the time. For what an extension can do today, read [How extensions work](../../extensions/overview.md). For the rights of each PC, read [Rights between the server and each PC](../../server/rights.md).
+
+Paths are relative to the repo root. Nothing here was run, it is read from the code.
 
 ## 0. The design in short
 
