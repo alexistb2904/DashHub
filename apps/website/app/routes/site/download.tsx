@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { type Asset, dashhub } from "../../../server/releases/dashhub";
 import { androidDownload } from "../../../server/releases/android-download";
 import { env } from "../../../server/env";
-import { Cmd, mb, Pkg } from "../../components/download/Packages";
-import { JoinDiscord, Thanks } from "../../components/download/Thanks";
 import { Icon, type IconName } from "../../components/ui/Icon";
 import { SendLink } from "../../components/site/SendLink";
 import { NEST_GUIDE, PHONE_GUIDE } from "../../content/discover";
-import { crumbs, seo, webPage } from "../../seo";
+import { crumbs, DISCORD, seo, webPage } from "../../seo";
 import type { Route } from "./+types/download";
 import { rich, t, demoUrl } from "../../i18n";
 import { Link } from "../../link";
@@ -82,6 +80,7 @@ async function macChip(): Promise<Chip | null> {
 	return ua.architecture === "arm" ? "arm" : ua.architecture === "x86" ? "intel" : null;
 }
 
+const mb = (a: Asset) => `${Math.round(a.size / 1e6)} MB`;
 const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 type Screen = "cast" | "android" | "browser";
 const SCREENS: { id: Screen; name: string; sub: string; icon: IconName }[] = [
@@ -517,5 +516,68 @@ export default function Download({ loaderData: d }: Route.ComponentProps) {
 
 			<p className="dl-foot">{rich("download.looking_for_an_older_version_or", [<a key={0} href={d.releases} />])}.</p>
 		</main>
+	);
+}
+
+function Thanks({ children }: { children: React.ReactNode }) {
+	return (
+		<div className="thanks" role="status">
+			<span className="thanks-glyph" aria-hidden="true">
+				<Icon name="check" size={22} />
+			</span>
+			<div>
+				<strong>{t("download.your_download_is_on_its_way")}</strong>
+				<p>{children}</p>
+				<JoinDiscord />
+			</div>
+		</div>
+	);
+}
+
+function JoinDiscord() {
+	return (
+		<div className="join-discord">
+			<p>{t("download.stuck_during_setup_or_want_to")}</p>
+			<a className="button small discord" href={DISCORD} target="_blank" rel="noopener noreferrer" data-track="discord_click" data-track-from="download">
+				<Icon name="discord" size={18} />
+				{t("download.join_the_discord")}
+			</a>
+		</div>
+	);
+}
+
+function Pkg({ title, file, cmd }: { title: string; file: Asset | null; cmd: string | null }) {
+	if (!file || !cmd) return null;
+	return (
+		<div className="pkg">
+			<strong>{title}</strong>
+			<a className="btn" href={file.url}>
+				<Icon name="download" size={18} />.{file.name.split(".").pop()} · {mb(file)}
+			</a>
+			<Cmd text={cmd} />
+		</div>
+	);
+}
+
+function Cmd({ text }: { text: string }) {
+	const [copied, setCopied] = useState(false);
+	return (
+		<div className="cmd">
+			<pre>
+				<code>{text}</code>
+			</pre>
+			<button
+				type="button"
+				className="round"
+				aria-label={copied ? t("common.copied") : t("download.copy_the_command")}
+				onClick={() =>
+					navigator.clipboard.writeText(text).then(() => {
+						setCopied(true);
+						setTimeout(() => setCopied(false), 1600);
+					})
+				}>
+				<Icon name={copied ? "check" : "copy"} size={18} />
+			</button>
+		</div>
 	);
 }
