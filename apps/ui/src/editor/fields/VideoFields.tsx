@@ -4,6 +4,7 @@ import { t } from "../../core/i18n";
 import { Icon } from "../../core/icons";
 import { api, editingServer, say } from "../../core/store";
 import { FFMPEG_URL, videoUrl } from "../../widgets/Video";
+import { MediaTools } from "./PhotoField";
 
 const VIDEO_MAX = 2 * 1024 ** 3;
 const ffmpeg = signal<boolean | null>(null);
@@ -106,23 +107,7 @@ export function VideosField({ id, value, set }: { id: string; value: string[]; s
 								style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
 							/>
 						)}
-						<span class="photo-tools">
-							<button type="button" class="mini" aria-label={t("editor.photo_move_earlier")} title={t("editor.photo_move_earlier")} disabled={i === 0} onClick={() => move(i, i - 1)}>
-								<Icon name="chevron-left" size={16} />
-							</button>
-							<button
-								type="button"
-								class="mini"
-								aria-label={t("editor.photo_move_later")}
-								title={t("editor.photo_move_later")}
-								disabled={i === value.length - 1}
-								onClick={() => move(i, i + 1)}>
-								<Icon name="chevron-right" size={16} />
-							</button>
-							<button type="button" class="mini danger" aria-label={t("editor.video_remove")} title={t("editor.video_remove")} onClick={() => set(value.filter((x) => x !== name))}>
-								<Icon name="x" size={16} />
-							</button>
-						</span>
+						<MediaTools index={i} count={value.length} removeLabel={t("editor.video_remove")} onMove={(to) => move(i, to)} onRemove={() => set(value.filter((x) => x !== name))} />
 					</figure>
 				))}
 				<button type="button" id={id} class="photo-add" disabled={!!busy || off} aria-busy={!!busy} onClick={() => input.current?.click()}>

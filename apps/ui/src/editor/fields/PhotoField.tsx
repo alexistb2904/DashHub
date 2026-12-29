@@ -112,6 +112,23 @@ export function PhotoField({ id, value, set }: { id: string; value: string; set:
 	);
 }
 
+/** The buttons over one item of a list of photos or videos. */
+export function MediaTools({ index, count, removeLabel, onMove, onRemove }: { index: number; count: number; removeLabel: string; onMove: (to: number) => void; onRemove: () => void }) {
+	return (
+		<span class="photo-tools">
+			<button type="button" class="mini" aria-label={t("editor.photo_move_earlier")} title={t("editor.photo_move_earlier")} disabled={index === 0} onClick={() => onMove(index - 1)}>
+				<Icon name="chevron-left" size={16} />
+			</button>
+			<button type="button" class="mini" aria-label={t("editor.photo_move_later")} title={t("editor.photo_move_later")} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
+				<Icon name="chevron-right" size={16} />
+			</button>
+			<button type="button" class="mini danger" aria-label={removeLabel} title={removeLabel} onClick={onRemove}>
+				<Icon name="x" size={16} />
+			</button>
+		</span>
+	);
+}
+
 export function PhotosField({ id, value, set }: { id: string; value: string[]; set: (v: string[]) => void }) {
 	const latest = useRef(value);
 	latest.current = value;
@@ -147,28 +164,7 @@ export function PhotosField({ id, value, set }: { id: string; value: string[]; s
 							dragged.current = null;
 						}}>
 						{photoUrl(name) && <img src={photoUrl(name)} alt={t("hub.gallery_photo_n", { n: i + 1, total: value.length })} loading="lazy" decoding="async" draggable={false} />}
-						<span class="photo-tools">
-							<button type="button" class="mini" aria-label={t("editor.photo_move_earlier")} title={t("editor.photo_move_earlier")} disabled={i === 0} onClick={() => move(i, i - 1)}>
-								<Icon name="chevron-left" size={16} />
-							</button>
-							<button
-								type="button"
-								class="mini"
-								aria-label={t("editor.photo_move_later")}
-								title={t("editor.photo_move_later")}
-								disabled={i === value.length - 1}
-								onClick={() => move(i, i + 1)}>
-								<Icon name="chevron-right" size={16} />
-							</button>
-							<button
-								type="button"
-								class="mini danger"
-								aria-label={t("editor.photo_remove")}
-								title={t("editor.photo_remove")}
-								onClick={() => set(value.filter((x) => x !== name))}>
-								<Icon name="x" size={16} />
-							</button>
-						</span>
+						<MediaTools index={i} count={value.length} removeLabel={t("editor.photo_remove")} onMove={(to) => move(i, to)} onRemove={() => set(value.filter((x) => x !== name))} />
 					</figure>
 				))}
 				<button type="button" id={id} class="photo-add" disabled={!!busy} aria-busy={!!busy} onClick={pick}>
